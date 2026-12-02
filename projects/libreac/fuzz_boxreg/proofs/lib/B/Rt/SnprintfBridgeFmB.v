@@ -17,8 +17,8 @@
      lib/B/Rt/StrncmpViewBInst.v box_ro_owned_pinned (B's AF0mCheck.v box_ro_pinned) and B's TfibB_syms;
    - boxb_snp_canary_got: the .got word 0x99f60 holds 0x5f4390 in a const cell of B's TfibB (B's AF0m.v
      Tfib_const_abs, by computation).
-   Row 19 of lib/B/Prog/BoxBClose.v (H_RT_SNPRINTF_B, BB = lib/B/AD2l.v TfibB; a working branch
-   6ee67028be4): boxb_absnprintf_fm. *)
+   Row 19 of lib/B/Prog/BoxBClose.v (H_RT_SNPRINTF_B, BB = lib/B/AD2l.v TfibB):
+   boxb_absnprintf_fm. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

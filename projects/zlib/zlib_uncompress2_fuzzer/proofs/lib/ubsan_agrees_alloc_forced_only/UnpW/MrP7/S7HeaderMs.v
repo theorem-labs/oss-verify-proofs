@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -52,7 +54,7 @@ Proof.
 Qed.
 
 Section HDR.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (R : bvmap 5 word) (M rom : word -> option byte) (sp0 buf : Z) (content : list byte).
   Let L : Z := Z.of_nat (length content).
   Hypothesis R2 : getr R 2 = Z_to_bv 64 (sp0 - 128).

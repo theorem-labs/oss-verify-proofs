@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -99,7 +101,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition rta_fp (st : mstate) (lo sp : Z) (a : Z) : Prop :=
   lo <= a < sp
   \/ RCTX <= a < RCTX + 928
@@ -560,7 +562,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Section LEVEL.
 Context {R : Type}.
 Variables (f : nat) (k : mstate -> Z -> Malloc.M R) (bail : Malloc.M R) (o : mem) (s : PState) (Q : R -> PState -> machine_state -> Prop).

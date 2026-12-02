@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
@@ -8,8 +10,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import SFModel.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require Import PImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.F_malloc_free. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM12. Import MM12. Import MM12.MallocHINV. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require Import MallocFacts_A. Import MM12.Malloc_iface. Import MM15.InitMem. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM01. Import MM01. Import MM01.F_malloc_top. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM02. Import MM02. Import MM02.Malloc_ifaceP.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM08. Import SM08. Import SM08.MallocCtrl. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM01. Import SM01. Import SM01.Monad.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.ProgDeps.
@@ -25,7 +27,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rregion_addr_facts : forall st m rid r,
   rmrep st m -> (s_regions st) !! rid = Some r ->
   4096 <= r_base r /\ r_base r mod 4096 = 0 /\ r_base r + round_up_pg (r_len r) <= ATOP
@@ -206,7 +208,7 @@ Ltac rimg_chunk NONE m A cs H :=
   | ].
 
 Section CANSEC2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma RHEAP_init_proof : forall (m : mem) (auxv : word),
   (forall a : word, 0x932b8 <= bv_unsigned a < 0x93660 -> m a = None) ->
   rw_cells (run_segments psegs rc_inp rc_sp rc_mb) m 0x93248 [C1 (Z_to_bv 8 1); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C1 (Z_to_bv 8 0); C4 (Z_to_bv 64 0)] ->
@@ -215,7 +217,7 @@ Lemma RHEAP_init_proof : forall (m : mem) (auxv : word),
   rw_cells (run_segments psegs rc_inp rc_sp rc_mb) m 0x21c48 [C8 (Z_to_bv 64 0x93228)] ->
   rw_cells (run_segments psegs rc_inp rc_sp rc_mb) m 0x93228 [C8 CAN] ->
   mem_inv (run_segments psegs rc_inp rc_sp rc_mb) m ->
-  RHEAP (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) [] m  (* a worker (B1) *)
+  RHEAP (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) [] m
   /\ rw_cells (run_segments psegs rc_inp rc_sp rc_mb) m RAUXV_CELL [C8 auxv].
 Proof.
   intros m auxv NONE LC LC2 GOT GUARD MI.

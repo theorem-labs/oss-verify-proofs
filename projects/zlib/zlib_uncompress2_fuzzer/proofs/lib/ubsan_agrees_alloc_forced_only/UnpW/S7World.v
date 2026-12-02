@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -94,7 +96,7 @@ Record main_frame {RCa1 : RunCtx}  (sp0 : Z) (M : word -> option byte) : Prop :=
   mf_s6 : cell M (sp0 - 112) 8 0;
   mf_s7 : cell M (sp0 - 120) 8 0
 }.
-Arguments Build_main_frame {RCa1}.  (* a worker (A1) tool *)
+Arguments Build_main_frame {RCa1}.
 
 (* [comment removed for export] *)
 Record world0 {RCa1 : RunCtx}  (sp0 area gm brkv mas tid can sec : Z) (M : word -> option byte) : Prop := {
@@ -153,7 +155,7 @@ Record world0 {RCa1 : RunCtx}  (sp0 area gm brkv mas tid can sec : Z) (M : word 
   (* [comment removed for export] *)
   w_img     : Forall (fun iv => img_clear M (fst iv) (snd iv)) img_clear_ivs
 }.
-Arguments Build_world0 {RCa1}.  (* a worker (A1) tool *)
+Arguments Build_world0 {RCa1}.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)

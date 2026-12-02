@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -41,7 +43,7 @@ Proof. vm_compute. split; reflexivity. Qed.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require S7World.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.MrP7 Require Import S7SoDefs S7PrintfFirst.
 
-(* a worker port727 (): RefNodes.path_at's TASK_SIZE conjunct for argv[1], from the launch (as S0OpenFail). *)
+(* RefNodes.path_at's TASK_SIZE conjunct for argv[1], from the launch (as S0OpenFail). *)
 Lemma argv1_below_task_size : forall (sp0 brk mbase : word) (rdraw : EntryDraw) (inp : ProcInput) a0s path,
   in_argv inp = [a0s; path] -> entry_launch_ok_va Sv48 (mkEntry sp0 brk mbase rdraw) inp ->
   (bv_unsigned (p1 inp rdraw) + Z.of_nat (length path) < TASK_SIZE)%Z.
@@ -52,7 +54,7 @@ Proof.
 Qed.
 
 Section Front.
-  (* a worker port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK and the
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK and the
      launch's channel reader, as S0PilotOOM (whose model0 / model1g this section's MODEL0 / MODEL1 are). *)
   Variable sp0 : word.
   Variables a0s path : list byte.
@@ -64,7 +66,7 @@ Section Front.
   Variable mem0 : word -> option byte.
   Variable brk : word.
   Variable mbase : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   Variable fdata : list byte.
   Hypothesis Hav : in_argv inp = [a0s; path].
   Hypothesis Hva : valid_argv [a0s; path].
@@ -205,7 +207,7 @@ End Front.
 
 (* [comment removed for export] *)
 Section FrontDot.
-  (* a worker port727 (): as Section Front, with argv = [a0s; dot_path]. *)
+  (* as Section Front, with argv = [a0s; dot_path]. *)
   Variable sp0 : word.
   Variable a0s : list byte.
   Variable inp : ProcInput.
@@ -216,7 +218,7 @@ Section FrontDot.
   Variable mem0 : word -> option byte.
   Variable brk : word.
   Variable mbase : word.
-#[local] Instance RC_a1_2 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_2 : RunCtx := mkRunCtx inp sp0 mbase.
   Hypothesis Hav : in_argv inp = [a0s; dot_path].
   Hypothesis Hva : valid_argv [a0s; dot_path].
   Hypothesis Hve : valid_envp envv.

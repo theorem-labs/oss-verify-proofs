@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AsanMain.v at : amain_open follows AS/MainEntry's amain_at (batch 4) *)
-(* 727b = the A1 split: asan_side_main over the run's list at the run's ROM; halts_asan uses LibA/HaltsB *)
+(* AsanMain.v: amain_open follows AS/MainEntry's amain_at *)
+(* 727b = the split: asan_side_main over the run's list at the run's ROM; halts_asan uses LibA/HaltsB *)
 (* 727c = names amain_open copies from AS/MainEntry, written as AsanMain can reach them (StackLayout.block_items, AsanPlanCore.APC.rseq_z); 727d: the entry pc as AsanW/AImg's a_init_pc (no image module name in this text) *)
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
@@ -48,7 +48,7 @@ Definition amain_open (en : ExecEntry) (inp : ProcInput) (w : bool) (V : nat -> 
         /\ V 3%nat = Z.of_nat (length (nth 0 (in_argv inp) [])) /\ V 7%nat = Z.of_nat (length (nth 1 (in_argv inp) []))
         /\ V 4%nat = Wpad en inp /\ V 5%nat = bv_unsigned (en_brk en) / 4096 /\ V 8%nat = bv_unsigned (in_uid inp)
         /\ V 9%nat = bv_unsigned (in_hwcap inp)
-        (* AS/MainEntry's amain_at, batch 4 rows b-e, copied *)
+        (* AS/MainEntry's amain_at, copied *)
         /\ V 11%nat = Z.of_nat (StackLayout.block_items (in_argv inp) (in_envp inp) mod 2))
     /\ Forall (mfact_ok asegs V m) (asan_mem_facts ++ asan_mem_facts_w w)
     /\ Forall (pfact_ok V) (asan_pure_facts ++ asan_pure_facts_w w)

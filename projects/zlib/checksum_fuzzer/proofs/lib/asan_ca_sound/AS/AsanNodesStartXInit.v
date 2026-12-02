@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanNodesStartXInit = our text + 's own edits to theories/Common/AsanNodesStartXInit.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/AsanNodesStartXInit = our text + 's own edits to theories/Common/AsanNodesStartXInit.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* AS/AsanNodesStartXInit: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanNodesStartXInit.v *)
+(* AS/AsanNodesStartXInit: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanNodesStartXInit.v *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -108,8 +108,8 @@ Section GenericInit.
   Let envc := Z.of_nat (length envp).
   Let s0 := nth 0 argv [].
 
-  (* the r30q2 text's
-     s0_fits, restored byte for byte; 's proofs here no longer use it *)
+  (* the old text's
+     s0_fits, restored byte for byte; linux-process-semantics' proofs here no longer use it *)
   Lemma s0_fits : Z.of_nat (length s0) + 1 <= total_arg_bytes argv.
   Proof.
     unfold s0. rewrite total_arg_bytes_Z. destruct argv as [|a r]; [destruct Hva as [H _]; cbn in H; lia|].

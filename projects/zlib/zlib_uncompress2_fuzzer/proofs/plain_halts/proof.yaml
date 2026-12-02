@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/zlib_uncompress2_fuzzer/plain_halts
+fingerprint: d42dd40f9ad5e87deb8fab75f258684ac22215d19da49fb22b1a7f1654061126

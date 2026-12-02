@@ -48,7 +48,7 @@ Section S.
   Notation GARM cx ly Lb X := (garmv_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
 
-  (* the 1.3.1 register homes of M_W moved to 1.4 by tools/regmap_text_gr.py (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of M_W moved to 1.4 (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   Definition M_W (cx : ictx) (ly : ilay) (st : ist) (wi c : Z) (x1 x5 x7 x12 x14 x15 x16 : word) (m : amem) : machine_state :=
     MS (mkR (Z_to_bv 64 (c_p cx + 8)) (Z_to_bv 64 (l_SPA ly)) gp tp x5 x14 (Z_to_bv 64 (c_p cx + 56)) (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
             (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 wi) x12 (Z_to_bv 64 c) (Z_to_bv 64 (c_p cx + 88)) x15 x16 (* 1.4 holds &state->window in a4 (ld a4,40(s1) at 0x91694); the x14 parameter names t1 *) (Z_to_bv 64 (6336320 + t_cout st))

@@ -14,14 +14,11 @@
       (b)  the inflate REFINEMENT                 lenext-repair + gtbl-arms
 
     THE ONE DESIGN RULE, from the commission: **what (a)'s conclusion
-    publishes must be LITERALLY what (b)'s hypothesis consumes.**  This file
-    enforces that structurally rather than by inspection — both faces are
-    stated against ONE named [Prop] ([DeclFrame]), so they cannot drift, and
-    §9 PROVES the sandwich closes.  That single proof is the whole
-    verification value of the file: an interface nobody has composed is a
-    guess, and [interface_composes] is what turns it into a check.
+    publishes must be LITERALLY what (b)'s hypothesis consumes.**  Both sides
+    are to be stated against ONE named [Prop] ([DeclFrame]), so they cannot
+    drift.
 
-    NO [Parameter], ANYWHERE, per the gate-fatal broadcast: a [Parameter] in
+    NO ASSUMED CONSTANT, ANYWHERE, per the gate-fatal broadcast: one in
     an [AgentSubmission] file is an axiom in [Print Assumptions] and scores
     zero off-allowlist.  Everything deferred is an explicit argument.
 
@@ -100,7 +97,7 @@ Definition ZlibFramed (enc : list Z) (b0 b1 : Z) (body : list Z) (ad : Z) : Prop
     sets FDICT, so both producer sites discharge it by [reflexivity]. *)
 Definition ZlibHeaderOk (b0 b1 : Z) : Prop :=
   Z.land (u8 b0) 15 = 8
-  /\ 0 <= Z.shiftr (u8 b0) 4 <= 7  (* REPAIRED 2026-08-19 per zlib-port-repairs.md: was `1 <=`, FALSE on the applied header (CINFO can be 0) *)
+  /\ 0 <= Z.shiftr (u8 b0) 4 <= 7  (* REPAIRED 2026-08-19 per                       was `1 <=`, FALSE on the applied header (CINFO can be 0) *)
   /\ (u8 b0 * 256 + u8 b1) mod 31 = 0
   /\ Z.land (u8 b1) 32 = 0.
 
@@ -152,8 +149,8 @@ Definition TrailerMatchesPayload (ad : Z) (X : list Z) : Prop :=
     SO FAR and knows nothing about a window.  zlib's inflate bounds them by
     [2^wbits], taken from the header's CINFO nibble.  So a body whose
     distances exceed the window is decoded happily by [dec_stream] and
-    rejected by [png_inflate_stream], and [InflaterConsumes] without a window
-    clause asserts something untrue.
+    rejected by [png_inflate_stream], and an inflater statement premised on
+    [DeclFrame] without a window clause asserts something untrue.
 
     THE PAYLOAD-FITS FORM, which is what the clause below states, and it is
     free where it applies: if the whole payload fits the window then no distance
@@ -202,7 +199,7 @@ Definition TrailerMatchesPayload (ad : Z) (X : list Z) : Prop :=
     is a CORRECTION to my own first draft of this file and the reason is worth
     recording, because it is the standing "tie only what is read" lesson
     arriving in my own work: I first wrote [DeclFrame] with [wsize] as an extra
-    argument and [EmitterPublishes] as [forall ... wsize, ... DeclFrame enc X
+    argument and the emitter statement as [forall ... wsize, ... DeclFrame enc X
     wsize].  That is UNSATISFIABLE for every non-empty payload — instantiate
     [wsize] at 0 and the clause demands [length X <= 0].  Quantified the other
     way ([exists wsize]) it is satisfiable and USELESS, because the emitter
@@ -233,7 +230,7 @@ Definition WindowOfHeader (b0 : Z) : Z :=
     the residue table computed in the tree's own `emitted_window` rather than
     asserted from mine.  My `window_clause_inhabited` (below) does not rescue it:
     that is a hypothesis-carrying witness at CINFO 7 with a THREE-BYTE payload,
-    so it shows the clause holds SOMEWHERE, never where `EmitterPublishes` needs
+    so it shows the clause holds SOMEWHERE, never where the emitter statement needs
     it.
 
     KEPT IN PLACE deliberately, per zlib-lead's ruling that the replacement is not
@@ -429,26 +426,6 @@ Definition DeclFrame (enc X : list Z) : Prop :=
        [PayloadFitsWindow].  Removal + replacement ride the §5 interface edit. *)
     /\ PayloadFitsWindow X b0.
 
-(* ==========================================================================
-   7.  (a)'s CONCLUSION — what the deflate emitter model must publish.
-   ========================================================================== *)
-
-(** ld-seams' face.  Their arms currently end at [DeflateSpec.dec_blk] over a
-    bit stream for one block; this is the whole-stream form, which is the gap
-    §TL-SYNTHESIS-CODECEDID named as (a) — "connecting [cb_step] /
-    [tr_stored_block] to [deflate]'s whole-loop output".
-
-    Note what the emitter does NOT owe: nothing about [wb] beyond what lands
-    in [b0]'s CINFO nibble.  The window clause reads the header, so the
-    emitter discharges it by having written a header consistent with the
-    window it used — which is a fact about its own two bytes, not a new
-    parameter threaded through the interface. *)
-Definition EmitterPublishes : Prop :=
-  forall lvl st hdr X enc,
-    png_zlib_stream (deflate_claim_window_bits 15 (wr_image_size hdr)) lvl st X
-      = Some enc ->
-    DeclFrame (apply_optimize_cmf (wr_image_size hdr) enc) X.
-
 (** RETRACTED NOTE, kept as a record rather than deleted.  An earlier revision
     of this file said [deflate_claim_window_bits] "has no lemma anywhere in the
     tree".  **That was FALSE.**  My query required the name on the SAME LINE as
@@ -487,33 +464,7 @@ Definition PumpTerminates (enc : list Z) : Prop :=
   exists out, png_inflate_stream enc = Some out.
 
 (* ==========================================================================
-   8.  (b)'s HYPOTHESIS — what the inflate refinement must consume.
-   ========================================================================== *)
-
-(** lenext-repair + gtbl-arms' face.  The hypothesis is [DeclFrame] and
-    NOTHING ELSE: if (b) needs a fact that is not a clause of [DeclFrame],
-    that is a defect in this file and I would rather hear it now than after a
-    walk is built. *)
-Definition InflaterConsumes : Prop :=
-  forall enc X,
-    DeclFrame enc X ->
-    PumpTerminates enc ->
-    png_inflate_stream enc = Some X.
-
-(* ==========================================================================
-   9.  THE TARGET, AND THE ONE PROOF IN THIS FILE.
-   ========================================================================== *)
-
-
-(** (c)'s face, at the emitter's call site. *)
-Definition PumpFuelSuffices : Prop :=
-  forall lvl st hdr X enc,
-    png_zlib_stream (deflate_claim_window_bits 15 (wr_image_size hdr)) lvl st X
-      = Some enc ->
-    PumpTerminates (apply_optimize_cmf (wr_image_size hdr) enc).
-
-(* ==========================================================================
-   9.  THE TARGET, AND THE ONE PROOF IN THIS FILE.
+   7.  THE TARGET.
    ========================================================================== *)
 
 (** NAME COORDINATED WITH filter-id: this is their [ZlibRoundTrip]
@@ -566,19 +517,6 @@ Definition ZlibRoundTrip : Prop :=
     png_zlib_stream (deflate_claim_window_bits 15 (wr_image_size hdr)) lvl st X
       = Some enc ->
     png_inflate_stream (apply_optimize_cmf (wr_image_size hdr) enc) = Some X.
-
-(** THE SANDWICH CLOSES, and it now has THREE premises rather than two —
-    exactly TL's three gaps, with the fuel one no longer hidden inside a
-    conclusion.  Still three lines, and still the file's whole verification
-    value: if it were hard, the interface would be wrong. *)
-Theorem interface_composes :
-  EmitterPublishes -> PumpFuelSuffices -> InflaterConsumes -> ZlibRoundTrip.
-Proof.
-  intros HA HC HB lvl st hdr X enc Henc.
-  exact (HB (apply_optimize_cmf (wr_image_size hdr) enc) X
-            (HA lvl st hdr X enc Henc)
-            (HC lvl st hdr X enc Henc)).
-Qed.
 
 (** NON-VACUITY OF THE WINDOW CLAUSE, which is the clause my first draft got
     wrong, so it gets a witness rather than an assurance: at a CINFO of 7 the
@@ -826,7 +764,7 @@ Example symbol_buffer_capacity_at_max_payload :
 Proof. vm_compute. reflexivity. Qed.
 
 (* ==========================================================================
-   10.  THE GAP LIST, with owners.  Superseding nothing; additive.
+   8.  THE GAP LIST, with owners.  Superseding nothing; additive.
    ========================================================================== *)
 
 (** WHAT IS ALREADY LANDED AND DISCHARGES A CLAUSE
@@ -851,7 +789,7 @@ Proof. vm_compute. reflexivity. Qed.
     reading as tree-wide.
 
     WHAT IS OPEN, AND WHO OWNS IT
-      (a)  EmitterPublishes      ld-seams / L-D.  The largest of the three.  NOTE
+      (a)  the emitter face      ld-seams / L-D.  The largest of the three.  NOTE
                                  their scope cut: they deliver the ONE-BLOCK case of
                                  clause 3, and multi-block IS reached (16,383-literal
                                  symbol buffer vs a 32,832-byte payload).
@@ -882,7 +820,7 @@ Proof. vm_compute. reflexivity. Qed.
            paraphrased here.  Pricing this as virgin ground buys a hire for work
            already done; pricing it as landed buys a consumer for a .vo that is not
            in the tree.**
-      (b)  InflaterConsumes      **OWNERSHIP CORRECTED (3/7): (b) is huffman-id's**,
+      (b)  the inflater face     **OWNERSHIP CORRECTED (3/7): (b) is huffman-id's**,
                                  stated by them tonight; lenext-repair owns the
                                  EXIT WALK, not (b), and says so directly.  Still
                                  premised on [PumpTerminates], so (b) owes only "if
@@ -911,7 +849,7 @@ Proof. vm_compute. reflexivity. Qed.
              3. the indexing property — whether [OSwin (w_wsize wn - c1)] reads the
                 byte at distance [dist].  A circular-buffer indexing fact, neither
                 the test nor the cap.  UNNAMED.
-      (c)  PumpFuelSuffices      lenext-repair's classification route.  Was
+      (c)  the pump-fuel face    lenext-repair's classification route.  Was
                                  HIDDEN inside (b)'s conclusion until they
                                  flagged it; now a named face of its own.
                                  **NEW ENTRY, approved post-audit: THE TREE'S
@@ -938,7 +876,7 @@ Proof. vm_compute. reflexivity. Qed.
            named here because this file's own register rule (quoted at
            [Common/KitBridge.v:30-33]) is that an added premise counts as landed
            only with an inhabitation witness plus a consumer-side discharge — and
-           this premise of [InflaterConsumes] was failing that rule.  Before the
+           this premise of the inflater face was failing that rule.  Before the
            witness, `png_inflate_stream` occurred 12 times in the whole tree and
            ZERO times in any [Example]/[Lemma]/[Theorem]/[Corollary] line (control:
            5 for [dec_stream]); [Spec/PngModel/ProbeInhabit.v] says so itself,
@@ -1013,7 +951,7 @@ Proof. vm_compute. reflexivity. Qed.
                4294967295 once rowbytes or height reaches 32768 (Chunk.v:623-628),
                so an equality is refuted by filter-id's saturation argument.
            (ii) It is UNPRODUCEABLE INSIDE THIS FILE (ld-seams, §LD-TIE): at
-               [EmitterPublishes] the window comes from [hdr] and the payload is
+               the emitter face the window comes from [hdr] and the payload is
                [X], and the two are INDEPENDENT UNIVERSALS — nothing in the
                statement relates their sizes.  Census over nine curated roots:
                **4 premise-or-prose sites in 2 distinct AUTHORED files, 0

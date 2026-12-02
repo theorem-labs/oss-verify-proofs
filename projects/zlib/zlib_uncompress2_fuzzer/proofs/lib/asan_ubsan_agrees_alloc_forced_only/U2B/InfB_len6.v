@@ -95,8 +95,8 @@ Section S.
       with (k := k) (nd := nd) (ci := ci') (H := H') (B := B');
       [exact HLXB| exact HLXZ| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close| inf_hid_close| exact KA| exact LOK| exact TOK| exact ND16
       | exact HC'| exact HBE'| exact HH'| exact HEB'| exact HB40'].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 
@@ -136,7 +136,7 @@ Section S.
     - zs. zs. zs. zbr0 K258.
       + eapply (len_slow (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
           [exact HLXB| exact HLXZ| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| exact VISf| exact HID| exact KA].
-      + (* [U14B] A2 2026-11-12: 1.4's third test, bits > 7 -> the slow path. LFAST_STMT keeps its statement (no bits premise is needed by InfB_lenF). *)
+      + (* 1.4's third test, bits > 7 -> the slow path. LFAST_STMT keeps its statement (no bits premise is needed by InfB_lenF). *)
         zs. zs. zbr0 K7.
         * eapply (len_slow (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
             [exact HLXB| exact HLXZ| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| exact VISf| exact HID| exact KA].

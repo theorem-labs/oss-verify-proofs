@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -15,7 +17,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
-From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* a worker port727: vdso_run_init *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* vdso_run_init *)
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec StdModel ShapeAlg ShapeLaws AgentLib ModelAmb Spec. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require U7ReadBase U7ReadStage U7World U7StdioDefs U7ExitBase U7TargetPre.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Walk Arr SysStep ITree Nodes.
@@ -59,12 +61,12 @@ Proof.
 Qed.
 
 Section LEAFHDR.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : word.
 Hypothesis Hvsp : valid_sp sp0.
 Hypothesis HATOP : ATOP = bv_unsigned sp0 - 8388608.
-(* a worker port727 (): over the launch input, as RdTop (a worker's form): RdTop's hdr_cont is stated over
+(* over the launch input, as RdTop (the form): RdTop's hdr_cont is stated over
    inp / rdraw (its GPOST's AmbIn and file system are the launch's), so the leaves are too. *)
 Variables (inp : ProcInput) (rdraw : EntryDraw) (tid : word) (content : list byte).
 Local Notation stdin0 := (ModelAmb.amb_of inp (vdso_run_init (ed_vdso rdraw))) (only parsing).
@@ -126,7 +128,7 @@ Proof.
   split; [exists errv; eapply rw_cells_transport; [exact ERR | exact MU | exact WM |]; apply whd_disjoint; [cbn; lia |];
           right; unfold RERRNO; cbn; lia|].
   split; [eapply mem_inv_munch; [exact MI | exact MU | intros a Ha; apply OUT; lia |];
-          (* a worker (A1) route (A): WHD's stack interval is in rd_base's window; the other is the image *)
+          (* route (A): WHD's stack interval is in rd_base's window; the other is the image *)
           unfold WHD; constructor; [|constructor; [|constructor]]; intros a Ha Hout; cbn [fst snd] in Ha;
           [pose proof ST as (_ & _ & STK); exact (proj1 (STK a ltac:(lia))) | lia]|].
   split.
@@ -202,7 +204,7 @@ Proof.
     + split; [exact SPR | exact SPA].
     + fold L. lia.
     + fold L. lia.
-    + exact (stack_writable_of_base SP SPR tid content M BASE).   (* a worker port727: window, no ATOP *)
+    + exact (stack_writable_of_base SP SPR tid content M BASE).   (* window, no ATOP *)
     + exact (hd_img_of_base M BASE).
     + exact (lf_got _ _ _ HH).
     + exact (lf_guard _ _ _ HH).
@@ -210,7 +212,7 @@ Proof.
     + exact CONT.
   - exact HP.
   - exact FD2.
-  - exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* a worker port727: the far-end reader *)
+  - exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* the far-end reader *)
   - exact Hh.
   - exact Hl.
   - apply OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.ShapeLaws.t_emit_has_nil.
@@ -224,7 +226,7 @@ Proof.
     unfold main_cells in FRM'.
     eapply (main_join_rz_g SP SPR so_ok so_ok_exit so_ok_frame
               _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-              M' mo s pb buf cap fs0 0%nat 2 (bv_unsigned tid) (SP - 6144513) junk _ _ _ _ _ _ _ _ errv wp rp);   (* a worker port727: window *)
+              M' mo s pb buf cap fs0 0%nat 2 (bv_unsigned tid) (SP - 6144513) junk _ _ _ _ _ _ _ _ errv wp rp);   (* window *)
       [ reflexivity | reflexivity | reflexivity | reflexivity | right; reflexivity | exact HH'
       | eapply OWN_weaken; [exact HOWN|]; split; rewrite HG; reflexivity
       | exact AUX' | exact ST' | lia | lia | exact ERR' | exact MI' | exact FRM' | exact PR' | exact FC | lia

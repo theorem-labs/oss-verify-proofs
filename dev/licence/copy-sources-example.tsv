@@ -1,0 +1,11 @@
+# The record of each copy's source and of the words removed from its licence lines.
+row	pr	copy	source_path	source_commit	source_sha256	kept	kind	word
+ambiguous	#1	projects/p/h/proofs/lib/Amb.v	-	4444444444444444444444444444444444444444	-	theorem-own: p/h2, p/h3	-	-
+source	#1	projects/p/h/proofs/lib/Kinds.v	projects/p/h/proofs/lib/Src.v	6666666666666666666666666666666666666666	7777777777777777777777777777777777777777777777777777777777777777	-	-	-
+removed	#1	projects/p/h/proofs/lib/Kinds.v	-	-	-	-	commit	8888888888888888888888888888888888888888
+removed	#1	projects/p/h/proofs/lib/Kinds.v	-	-	-	-	agent	 (AGENT-A 01:00Z / 01:05Z)
+removed	#1	projects/p/h/proofs/lib/Kinds.v	-	-	-	-	agent	AGENT-B's\n   
+source	#1	projects/p/h/proofs/lib/Name.v	projects/p/h2/proofs/lib/Name.v	1111111111111111111111111111111111111111	5555555555555555555555555555555555555555555555555555555555555555	-	-	-
+removed	#1	projects/p/h/proofs/lib/Name.v	-	-	-	-	name	TEAM-X, 
+source	#1	projects/p/h/proofs/lib/Rep.v	projects/p/h2/proofs/lib/Rep.v	1111111111111111111111111111111111111111	2222222222222222222222222222222222222222222222222222222222222222	-	-	-
+replaced	#1	projects/p/h/proofs/lib/Rep.v	-	-	-	example/proofs@aaaaaaaaaaaa	commit	3333333333333333333333333333333333333333

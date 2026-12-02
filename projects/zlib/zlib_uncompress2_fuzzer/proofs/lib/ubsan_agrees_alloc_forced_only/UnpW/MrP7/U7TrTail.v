@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -83,7 +85,7 @@ Ltac forget_regs R :=
   repeat match goal with |- context [reg_get R ?k] => let x := fresh "y" in set (x := reg_get R k); clearbody x end.
 
 Section TAIL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
@@ -118,7 +120,7 @@ Lemma exit_rz : forall (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x
   x2 = wz (sp0 - 48) -> x4 = wz RATP -> x10 = wz code ->
   RHEAP s LB M -> m_halted mo = None -> m_vm_lazy mo = [] ->
   fd_lookup (m_fds mo) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1)) ->
-  (* a worker port727 (): U0Exit's pending-stdout arm also needs the far-end reader (a write to a closed
+  (* U0Exit's pending-stdout arm also needs the far-end reader (a write to a closed
      channel raises SIGPIPE); the callers have it from minv (Lib/Nodes minv_reader). *)
   m_channel_reader mo = true ->
   stk (run_segments psegs rc_inp rc_sp rc_mb) M lo (sp0 - 48) -> lo <= sp0 - 48 - 144 ->

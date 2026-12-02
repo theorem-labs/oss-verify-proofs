@@ -1642,7 +1642,7 @@ Proof.
   - right. apply Z.ltb_ge. lia.
   - left. apply Z.ltb_ge. lia.
 Qed.
-(* port727 (): a grant is now the address Linux's placement gives (linux_place_is), so the
+(* a grant is now the address Linux's placement gives (linux_place_is), so the
    existence lemmas take a PAGE-ALIGNED, POSITIVE length (Placement.linux_place_exists's premises) and get the
    address from linux_place_exists, fed the same pigeonhole candidate as before as a bottom-up gap. *)
 Lemma grant_exists_na_gen : forall hint (m : Model) (N n C : Z),

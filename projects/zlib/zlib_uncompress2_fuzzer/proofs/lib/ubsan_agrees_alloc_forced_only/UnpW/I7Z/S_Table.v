@@ -1,8 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -155,12 +157,12 @@ Definition st_ll (st : ist) (ci H B j : Z) : ist :=
 (* [comment removed for export] *)
 Definition st_ct (st : ist) (m rv lb nx sh : Z) : ist :=
   IST m (t_last st) (t_flags st) (t_cin st) (t_cout st) (t_hold st) (t_bits st) (t_out st) rv
-      (t_length st) (t_offset st) (t_extra st) (CDyn 0) (CDyn 0) lb (t_db st)   (* a worker 1.4: LENLENS sets distcode with lencode (smodel14-r1) *)
+      (t_length st) (t_offset st) (t_extra st) (CDyn 0) (CDyn 0) lb (t_db st)   (* 1.4: LENLENS sets distcode with lencode (smodel14-r1) *)
       (t_ncode st) (t_nlen st) (t_ndist st) sh nx (t_whave st) (t_wnext st).
 (* [comment removed for export] *)
 Definition st_lt (st : ist) (lb nx : Z) : ist :=
   IST (t_mode st) (t_last st) (t_flags st) (t_cin st) (t_cout st) (t_hold st) (t_bits st) (t_out st) (t_ret st)
-      (t_length st) (t_offset st) (t_extra st) (CDyn 0) (CDyn 0) lb (t_db st)   (* a worker 1.4: distcode with lencode *)
+      (t_length st) (t_offset st) (t_extra st) (CDyn 0) (CDyn 0) lb (t_db st)   (* 1.4: distcode with lencode *)
       (t_ncode st) (t_nlen st) (t_ndist st) (t_shave st) nx (t_whave st) (t_wnext st).
 (* [comment removed for export] *)
 Definition st_tb (st : ist) (m ci H B ncode nlen ndist sh : Z) : ist :=
@@ -339,7 +341,7 @@ Proof. st_rest_set_tac. Qed.
 Lemma st_rest_llt {RCa1 : RunCtx}  : forall cx st M v,
   st_rest (run_segments R_segs rc_inp rc_sp rc_mb) cx st M -> 0 <= c_p cx -> c_p cx + 7176 <= two64 ->
   st_rest (run_segments R_segs rc_inp rc_sp rc_mb) cx (st_lt st v 0)
-    (* a worker 1.4: the distcode store (p+128) comes between lencode and lenbits *)
+    (* 1.4: the distcode store (p+128) comes between lencode and lenbits *)
     (wbytes (wbytes (wbytes (wbytes M (w64 (c_p cx + 120)) (Z_to_le_bytes 8 (c_p cx + 1384)))
                             (w64 (c_p cx + 128)) (Z_to_le_bytes 8 (c_p cx + 1384)))
                     (w64 (c_p cx + 136)) (Z_to_le_bytes 4 v))
@@ -418,7 +420,7 @@ Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section TABLE_CODE.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ITABLE : itable_spec_s.
 Hypothesis CLHEAD : clhead_stmt.
 
@@ -470,7 +472,7 @@ Proof.
   unfold st_lt in SR1. cbn [c_p t_mode t_last t_flags t_cin t_cout t_hold t_bits t_out t_ret t_length t_offset t_extra
        t_lc t_dc t_lb t_db t_ncode t_nlen t_ndist t_shave t_nx t_whave t_wnext] in SR1.
   clear SREST Hmode.
-  (* a worker 1.4: FOUR stores here: lencode (p+120), distcode (p+128, new in 1.4), lenbits (p+136), next (p+160) *)
+  (* 1.4: FOUR stores here: lencode (p+120), distcode (p+128, new in 1.4), lenbits (p+136), next (p+160) *)
   zstep Rfd.                          (* sd a1,120(s0) *)
   zstep Rfd.                          (* sd a1,128(s0): 1.4 *)
   zstep Rfd.                          (* sw a0,136(s0) *)

@@ -6,7 +6,7 @@
 
    Walks over a binary's own segments, lifted to the run.
    Adapted from openssl/pem's [Common/Cfg/SRomStable.v] (G3, compiled in
-   a farm round), restated for this tree's [ShapeAlg.realizes] (node_ok over
+   a build-cluster round), restated for this tree's [ShapeAlg.realizes] (node_ok over
    [sstep_cfg segs the_scfg], [rz_node] asking [RomBase.sys_rob]).
 
    At 08b1429 a run reads a binary against [run_segments segs inp sp mb] = [segs ++ vdso_segments ..],
@@ -551,7 +551,7 @@ Section VdsoPair.
 End VdsoPair.
 
 (* [segments_reserved]'s [filter] is stdpp's (through BvBase): by induction and conversion
-   (G4's note, a farm round and a farm round). *)
+   (G4's note, from two build-cluster rounds). *)
 Lemma segments_reserved_app : forall a b,
   segments_reserved (a ++ b) = segments_reserved a ++ segments_reserved b.
 Proof.

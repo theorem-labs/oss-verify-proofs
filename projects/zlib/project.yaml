@@ -12,11 +12,11 @@ library:
   commit: 99623ef7097352da7993ba614161fd6a311e046e
   version: '1.4'
   licence: Zlib
-  patch_count: 8
+  patch_count: 13
 patches:
 - id: zlib-checksum-fuzzer-0001-inflate-memerr-totals
   summary: The public inflate fix of zlib pull request 1390, in the zlib tree that every fuzz target except gzio_fuzzer
-    links.
+    and sysfail_fuzzer links.
   file: zlib-checksum_fuzzer.0001-inflate-memerr-totals.patch
   upstream: reported
   url: https://github.com/madler/zlib/pull/1390
@@ -59,19 +59,43 @@ patches:
   file: zlib-minigzip_fuzzer.0003-oss-fuzz-16429.patch
   upstream: reported
   url: https://github.com/google/oss-fuzz/pull/16429
+- id: zlib-minigzip-fuzzer-0004-uncompress-failure-skips-check
+  summary: A fix to OSS-Fuzz's minigzip_fuzzer.c (the fuzz target, not zlib), offered as google/oss-fuzz pull request
+    16429.
+  file: zlib-minigzip_fuzzer.0004-uncompress-failure-skips-check.patch
+  upstream: reported
+  url: https://github.com/google/oss-fuzz/pull/16429
+- id: zlib-sysfail-fuzzer-0001-inflate-memerr-totals
+  summary: Restore the inflate totals on allocation failure in the zlib tree used by sysfail_fuzzer.
+  file: zlib-sysfail_fuzzer.0001-inflate-memerr-totals.patch
+  upstream: reported
+  url: https://github.com/madler/zlib/pull/1390
+- id: zlib-sysfail-fuzzer-0002-gz-fetch-copy-partial-output-after-read-error
+  summary: Preserve the bytes read by gz_fetch before a read error in the zlib tree used by sysfail_fuzzer.
+  file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
+  upstream: reported
+  url: https://github.com/madler/zlib/pull/1363
+- id: zlib-sysfail-fuzzer-0003-gzseek64-overflow-after-initial-pushback
+  summary: Check the signed seek offset after pushback in the zlib tree used by sysfail_fuzzer.
+  file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch
+  upstream: reported
+  url: https://github.com/madler/zlib/pull/1361
+- id: zlib-sysfail-fuzzer-0004-gzwrite-finish-reset-on-failed-write
+  summary: Finish the gzip stream after a failed write in the zlib tree used by sysfail_fuzzer.
+  file: zlib-sysfail_fuzzer.0004-gzwrite-finish-reset-on-failed-write.patch
+  upstream: reported
+  url: https://github.com/madler/zlib/pull/1399
 harnesses:
 - name: api-driver
-  status: not-included
-  origin: this-repository
-  reason: held
+  status: included
+  origin: oss-verify
 - name: checksum_fuzzer
   status: included
 - name: compress_fuzzer
   status: included
 - name: compress_roundtrip_full_fuzzer
-  status: not-included
+  status: included
   origin: oss-verify
-  reason: held
 - name: example_dict_fuzzer
   status: included
 - name: example_flush_fuzzer
@@ -83,8 +107,10 @@ harnesses:
 - name: gzio_fuzzer
   status: included
 - name: minigzip_fuzzer
-  status: not-included
-  reason: not-attempted
+  status: included
+- name: sysfail_fuzzer
+  status: included
+  origin: oss-verify
 - name: zlib_uncompress2_fuzzer
   status: included
 - name: zlib_uncompress3_fuzzer
@@ -97,26 +123,26 @@ build:
   builder: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
   oss_verify:
     repository: theorem-labs/oss-verify
-    commit: 23e806fe4e4217abcc7fab4419f665f5277a602c
+    commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
     path: projects/zlib
 assets:
   bin:
-    release: v2026.11.3
+    release: v2026.12.0
     file: zlib-bin.tar.zst
-    bytes: 1912423
-    sha256: 07ea992e0d07e50314b8f4feefb6c594efa43fc927ad25e5411013a54a34211e
+    bytes: 2363201
+    sha256: 4ec9158d23b89c9fba31d0663a2634fdce346ff62c71ba86f1fadca441ac04ca
   src:
-    release: v2026.11.3-src
+    release: v2026.12.0-src
     file: zlib-src.tar.zst
-    bytes: 1344591
-    sha256: b75e2eae62532dad6e1bee4c2a1688dbfa340fdf4e976741070b0015f032beb5
+    bytes: 2099066
+    sha256: 1fe6433d1e7b99d6ebd0f153a98055d4677cd2fe5514b94b9ff46008cf102afa
   src_manifest:
-    release: v2026.11.3-src
+    release: v2026.12.0-src
     file: zlib-src.MANIFEST.tsv
-    bytes: 25166
-    sha256: 254b6846d2d4faa362bbb3101cc9b14e7cc2dc7e74fbc0bab26aa9a399aa28e3
+    bytes: 34386
+    sha256: 32ced9c970f3537335d6337c2e5e2cf17a144e006615e630c309fafafa6de0fd
   port:
-    release: v2026.11.3-src
+    release: v2026.12.0-src
     file: zlib-port.tar.zst
-    bytes: 819355
-    sha256: 14f04792d8797c4e96dd7a7326100e52ae4a0dddb340cba86124f09c457c87c0
+    bytes: 984394
+    sha256: 4d030ba29325e7f19946cad0e4c1898b6d069d08312ae858bda8575f07808a1f

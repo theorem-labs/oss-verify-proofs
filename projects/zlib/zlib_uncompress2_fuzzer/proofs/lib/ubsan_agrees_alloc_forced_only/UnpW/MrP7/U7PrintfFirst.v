@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -316,7 +318,7 @@ Lemma pf1_vals_length : forall regs sp can, length (pf1_vals regs sp can) = 34%n
 Proof. intros. unfold pf1_vals. rewrite length_app, junk_vals_length. reflexivity. Qed.
 
 Section Entry.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (regs : bvmap 5 word) (mem : word -> option byte) (sp : word) (can : Z).
   Hypothesis PP : pf_pre mem sp can.
   Hypothesis SO : so_pristine mem.

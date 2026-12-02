@@ -1,16 +1,16 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamNorm.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 17 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x1029e, 0x22e18). *)
-(* The NORMALIZATION layer of the GXA seam at musl vfprintf.
-
-   GXA's statement (lib/CJ/RL/GXA/VfprintfCall.v:23 vfprintf_guarded_stmt) asks `mem_inv img_segs m`
-   (VfprintfCall.v:38) of the store it runs on.  For the harness's store m = cjstore (w_H W) mem that
-   is not derivable (FMgxaSeamInv.v).  So the seam runs GXA on the NORMALIZED store
-     cjnorm H mem := MemNorm.normalize_cj tfibsegs (cjstore H mem)        (lib/MemNorm.v:534)
+(* The NORMALIZATION layer of the GXA seam at musl vfprintf, on fuzz_segconf.asan.
+   (Its code is that of plugin-hostd/fuzz_command's lib/A/FMgxaSeamNorm.v, whose header is the line above, with module paths and image addresses changed: the read-only top, image end, stack guard, its GOT slot, musl prefix.)
+   GXA's statement (lib/CJ/RL/GXA/VfprintfCall.v:29 vfprintf_guarded_stmt) asks `mem_inv img_segs m`
+   (VfprintfCall.v:44) of the store it runs on.  For the harness's store m = cjstore (w_H W) mem that
+   is not derivable (plugin-hostd/fuzz_command's lib/A/FMgxaSeamInv.v).  So the seam runs GXA on the NORMALIZED store
+     cjnorm H mem := MemNorm.normalize_cj tfibsegs (cjstore H mem)        (lib/MemNorm.v:540)
    which drops every stored byte at a read-only address and every stored byte above TASK_SIZE outside
-   the image (MemNorm.cj_drop, :527).  mem_inv holds of it by construction (mem_inv_cjnorm).  This file
+   the image (MemNorm.cj_drop, :533).  mem_inv holds of it by construction (mem_inv_cjnorm).  This file
    moves the run and every fact between the two stores:
    1. read agreement (MemNorm.ro_agree, :41) from the contract's own consts_view
-      (FMsnprintfShared.v:115), when the constant list cr covers the image's read-only bytes
-      (ro_agree_of_consts; fm's instance ro_covered_fm);
+      (lib/A/Rt/RtPFShared.v), when the constant list cr covers the image's read-only bytes
+      (ro_agree_of_consts; this image's instance ro_covered_fm);
    2. the normalized store and its invariant (cjnorm, mem_inv_cjnorm);
    3. each store premise of GXA's statement and of its guard vf_ready_a, from m to cjnorm H mem.
       Two generic facts carry them: a read agrees at every address below TASK_SIZE under ro_agree
@@ -96,14 +96,14 @@ Module GPF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxaSeamPf.
 #[local] Existing Instance A_img.
 
 (* ===================================================================================== *)
-(* 0. fm.asan's segments                                                                   *)
+(* 0. fuzz_segconf.asan's segments                                                       *)
 (* ===================================================================================== *)
 
 (* MemNorm's W^X side condition: no writable executable segment overlaps a read-only one *)
 Lemma wx_apart_tfib : MN.wx_apart tfibsegs = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* every read-only segment lies in [0x10000, 0xa5000) (AE3h.v:1353 tfib_rom_low gives the top) *)
+(* every read-only segment lies in [0x10000, 0xa1000) (AE3h.v:1354 tfib_rom_low gives the top) *)
 Lemma tfib_ro_range : forall x : word, CJM.ro_addr tfibsegs x = true -> 0x10000 <= bv_unsigned x < 0xa1000.
 Proof.
 assert (F : forallb (fun seg => seg_writable seg ||
@@ -125,7 +125,7 @@ intros x Hx. destruct (CJM.ro_addr tfibsegs x) eqn:E; [|reflexivity].
 pose proof (tfib_ro_range x E). lia.
 Qed.
 
-(* GXA's GLOBALS_TOP on A_img (RT_IImgA.v:74) *)
+(* GXA's GLOBALS_TOP on A_img (RT_IImgA.v:76) *)
 Lemma globals_top_A : @GXI.GLOBALS_TOP A_img = 0x601000.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -137,7 +137,7 @@ Proof. vm_compute. reflexivity. Qed.
 Definition ro_covered (cr : list (Z * Z)) : Prop :=
   forall a : word, CJM.ro_addr tfibsegs a = true -> Exists (in_zr (bv_unsigned a)) cr.
 
-(* fm's instance: the one range [0x10000, 0xa5000) *)
+(* this image's instance: the one range [0x10000, 0xa1000) *)
 Lemma ro_covered_fm : ro_covered [(0x10000, 0xa1000 - 0x10000)].
 Proof.
 intros a Ha. apply Exists_cons_hd. unfold in_zr. cbn [fst snd].
@@ -225,7 +225,7 @@ Qed.
 Lemma cj_kept_high : forall lo hi, @GXI.GLOBALS_TOP A_img <= lo -> hi <= TASK_SIZE -> cj_kept lo hi.
 Proof. intros lo hi H1 H2. rewrite globals_top_A in H1. apply cj_kept_off_ro; lia. Qed.
 
-(* GXA's destination: below the image or at or above GLOBALS_TOP (VfprintfCall.v:43) *)
+(* GXA's destination: below the image or at or above GLOBALS_TOP (VfprintfCall.v:49) *)
 Lemma cj_kept_dest : forall D n, 0 <= D -> D + n <= TASK_SIZE ->
   (D + n <= 65536 \/ @GXI.GLOBALS_TOP A_img <= D) -> cj_kept D (D + n).
 Proof. intros D n H0 H1 H2. rewrite globals_top_A in H2. apply cj_kept_off_ro; lia. Qed.
@@ -275,7 +275,7 @@ intros H mem lo hi K (H1 & H2 & H3). split; [exact H1|]. split; [exact H2|]. int
 rewrite wview_cjnorm, mrd_cjnorm_keep by exact (K a Ha). exact (H3 a Ha).
 Qed.
 
-(* ---- GXA's premises, one by one (VfprintfCall.v:30-39) ---- *)
+(* ---- GXA's premises, one by one (VfprintfCall.v:35-49) ---- *)
 Lemma snf_file_size : forall bufp CK, CJC.cells_size (@GVX.snf_file A_img bufp CK) = 232%nat.
 Proof. reflexivity. Qed.
 
@@ -441,7 +441,7 @@ destruct Hl as [Hl1 Hl2]. destruct HA as [HA1 HA2].
 split; [exact (arg_ok_cjnorm H mem Fp B BS RC RCS RE RES lo sp ap w a Hro Hl1 HA1) | exact (IH slots Hl2 HA2)].
 Qed.
 
-(* ---- the guard vf_ready_a at the normalized store (G_vfprintf_snf.v:219) ---- *)
+(* ---- the guard vf_ready_a at the normalized store (G_vfprintf_snf.v:225) ---- *)
 Lemma vf_ready_cjnorm : forall copy_ready set_ready strn_ready H mem (q lo Fp CK D : Z) (dn : nat)
     (N bufp A VA : Z) (fmt : list Z) (slots : list word) (args : list PM.parg),
   A + PR.zlength fmt <= sym 0x22e18 ->
@@ -490,7 +490,7 @@ Qed.
 
 Section Run. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 
-(* the premise in the shape GXA delivers (VfprintfCall.v:45, with the ambient FP state), the
+(* the premise in the shape GXA delivers (VfprintfCall.v:50-52, with the ambient FP state), the
    conclusion in the shape FMgxa_bridge.srr_of_gxa_evt consumes *)
 Theorem evt_from_norm : forall (W : world tfibsegs) (pc : Z) regs mem (Q : machine_state -> Prop),
   MN.ro_agree tfibsegs (cjstore (w_H W) mem) ->
@@ -625,8 +625,8 @@ Qed.
 End View.
 
 (* ---- GXA's post at the harness's final state ---- *)
-(* the post GXA's guarded statement delivers (VfprintfCall.v:44, GX's vfprintf_snf_post at
-   lib/CJ/RL/GX/G_vfprintf_snf.v:203), at the store m the harness's run started from, without
+(* the post GXA's guarded statement delivers (VfprintfCall.v:50, GX's vfprintf_snf_post at
+   lib/CJ/RL/GX/G_vfprintf_snf.v:207), at the store m the harness's run started from, without
    mem_inv: mem_inv comes back only if m had it (mem_inv_from_norm) *)
 Definition vf_post_store (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
     (Fp CK D N : Z) (dn : nat) (junkd : list byte) (r : Z) (o : list Z) (lo : Z) (canary : word)
@@ -677,7 +677,7 @@ split; [exact (rw_cells_from_rel _ m0' _ _ R CKC)|].
 exact (rw_cells_from_rel _ m0' _ _ R FC).
 Qed.
 
-(* the same from GXA's own post form (G_vfprintf_snf.v:60), whatever its INV *)
+(* the same from GXA's own post form (G_vfprintf_snf.v:66), whatever its INV *)
 Theorem post_from_norm_a : forall (INV : (word -> option byte) -> Prop) H mem
     (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word)
     (Fp CK D N : Z) (dn : nat) (junkd : list byte) (r : Z) (o : list Z) (lo : Z) (canary : word)
@@ -723,7 +723,7 @@ Definition shb (a : Z) : bool := andb (AF.LOWMEM_END <=? a) (a <? AF.HIGHMEM_BEG
 (* the 8-aligned word of a meets the range v *)
 Definition word_meets (a : Z) (v : Z * Z) : bool := andb (fst v <? a / 8 * 8 + 8) (a / 8 * 8 <? fst v + snd v).
 
-(* a is in the aligned shadow hull of the range r (the span of shadow_hull_vis, YG0d.v:310-311) *)
+(* a is in the aligned shadow hull of the range r (the span of shadow_hull_vis, YG0d.v:318-319) *)
 Definition hullb (a : Z) (r : Z * Z) : bool :=
   andb (shadow_addr (fst r) / 8 * 8 <=? a) (a <? shadow_addr (fst r + snd r - 1) / 8 * 8 + 8).
 
@@ -877,7 +877,7 @@ intros ly R H mem lo hi K (H1 & H2 & H3). split; [exact H1|]. split; [exact H2|]
 rewrite wview_cjnormv, mrd_cjnormv_keep by exact (K a Ha). exact (H3 a Ha).
 Qed.
 
-(* ---- GXA's premises (VfprintfCall.v:30-39): cjnorm's statements, the data ranges in app memory ---- *)
+(* ---- GXA's premises (VfprintfCall.v:35-49): cjnorm's statements, the data ranges in app memory ---- *)
 Lemma file_cjnormv : forall ly R H mem Fp bufp CK, @GXI.GLOBALS_TOP A_img <= Fp -> Fp + 232 <= TASK_SIZE ->
   AF.app_ivl Fp (Fp + 232) ->
   CJS.rw_cells tfibsegs (cjstore H mem) Fp (GVX.snf_file bufp CK) ->
@@ -965,7 +965,7 @@ Lemma musl_prefix_cjnormv : forall ly R H mem, sh_kept ly R (@sym A_img 0x1029e)
   AF.musl_prefix_addressable (cjstore H mem) -> AF.musl_prefix_addressable (cjnormv ly R H mem).
 Proof. intros ly R H mem K Hp. exact (pf_rng_cjnormv ly R H mem _ _ K Hp). Qed.
 
-(* the shadow bytes args_pf reads: each %s string's (G_vfprintf_snf.v:90-98) *)
+(* the shadow bytes args_pf reads: each %s string's (G_vfprintf_snf.v:96-104) *)
 Fixpoint args_kept (ly : alayout) (R : list (Z * Z)) (slots : list word) (args : list PM.parg) {struct args} : Prop :=
   match args with
   | [] => True
@@ -1059,7 +1059,7 @@ apply (arg_ok_cjnormv ly R H mem Fp B BS RC RCS RE RES lo sp ap w a Hro); [|exac
 destruct a; try exact I. exact (conj Hl1 Ha1).
 Qed.
 
-(* ---- the guard vf_ready_a at the VIS0-aware store (G_vfprintf_snf.v:219) ---- *)
+(* ---- the guard vf_ready_a at the VIS0-aware store (G_vfprintf_snf.v:225) ---- *)
 Lemma vf_ready_cjnormv : forall copy_ready set_ready strn_ready ly R H mem (q lo Fp CK D : Z) (dn : nat)
     (N bufp A VA : Z) (fmt : list Z) (slots : list word) (args : list PM.parg),
   A + PR.zlength fmt <= sym 0x22e18 ->
@@ -1299,7 +1299,7 @@ destruct ws as [|w ws]; [destruct Hp|]. destruct Hp as [H1 H2]. cbn [map args_ke
 - apply IH; [|exact H2]. intros r Hr. apply Hin. destruct a; cbn [str_rngs]; [exact Hr | exact Hr | right; exact Hr].
 Qed.
 
-(* (ii) under the contract's premises (sh_avfprintf_icpt_realizesUx, FMsnprintfSx.v:210-247),
+(* (ii) under the contract's premises (sh_avfprintf_icpt_realizesUx, lib/A/Rt/RtPFSx.v),
    seam_drop at the seam's R keeps the shadow hull of every named range whose shadow the walk reads
    (the destination, the format, the stack window [lo, lo + K), the musl prefix, each %s string: all
    carved), for every ly; and it never drops an application byte cjnorm keeps (the data bytes of the
@@ -1491,8 +1491,8 @@ Qed.
 (* 8. Step 3: vis0_word_pres at cjnormv                                                     *)
 (* ===================================================================================== *)
 
-(* every vis0 zone (YG0f.v:303-306) lies in [0, 2^47) for a layout_ok ly; for the 64 KiB context-map
-   zone, layout_ok bounds only (ly_C, 256) (YG0f.v:296), which is enough *)
+(* every vis0 zone (YG0f.v:308-311) lies in [0, 2^47) for a layout_ok ly; for the 64 KiB context-map
+   zone, layout_ok bounds only (ly_C, 256) (YG0f.v:301), which is enough *)
 Lemma vis0_zone_bounds : forall ly z, layout_ok ly -> In z (vis0_zones ly) -> 0 <= fst z /\ fst z + snd z <= 2 ^ 47.
 Proof.
 intros ly z LO Hz. pose proof ASAN_CEIL_range as [C1 _].

@@ -1,0 +1,283 @@
+(* reloc-zl14c 06b33b49073e96fd5b0cacfee257bb6e *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Zp_drep Zp_dkit Zp_trees_iface Zp_defl_iface Zp_slow_model Zp_slow_frame Zp_slow_kit Zp_ukit Zgp_slow_frame Zgp_fast_model Zgp_fast_kit Zgp_fast_dist2.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
+  RefDeflFast1 RefDeflFastM RefDeflFast2 RefDeflFast3 RefDeflFast6 LmatchModel.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Lemma hash_machr : forall s ih c hsh hm, ds_hash_shift s = hsh -> ds_hash_mask s = hm -> 0 <= hsh < 32 -> 0 <= hm < 2^31 ->
+  Z.land (Z.lxor (bv_swrap 32 (Z.shiftl ih hsh) mod 18446744073709551616) (c mod 18446744073709551616)) hm
+  = update_hash s ih c.
+Proof.
+  intros s ih c hsh hm <- <- H1 H2. rewrite <- (hash_mach s ih c H1 H2).
+  rewrite (Z.mod_small (ds_hash_shift s) 32) by lia. reflexivity.
+Qed.
+
+Section FINS.
+Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (fj : list byte) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : slow_ctx L inp rest0 lo r me.
+
+Definition KINSF (Q : machine_state -> Prop) (Y : deflate_state) (hsh : Z) (v10 v11 : word) : Prop :=
+  forall (y1 y5 y6 y7 y28 y29 y30 y31 : word) (m' : mem),
+    FINV L flush rest0 lo r fj me Y m' ->
+    evt usegs Q (MS (fastR L flush r y1 y5 y6 y7 v10 v11 (wz (ds_strstart Y + 1)) (wz hsh) (wz (dl_Aw L)) (wz (18446744073709551615 - dl_Aw L))
+                           (wz (ds_match_length Y - 1)) (wz (ds_ins_h Y)) y28 y29 y30 y31)
+                    F (wz 0x19e54) fc None m' (seg_rom usegs)).
+
+Definition KIEX (Q : machine_state -> Prop) (Yf : deflate_state) (v10 v11 : word) : Prop :=
+  forall (y1 y5 y6 y7 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word) (m' : mem),
+    FINV L flush rest0 lo r fj me Yf m' ->
+    evt usegs Q (MS (fastR L flush r y1 y5 y6 y7 v10 v11 (wz (ds_strstart Yf + 1)) y13 y14 y15 y16 y17 y28 y29 y30 y31)
+                    F (wz 0x19f08) fc None m' (seg_rom usegs)).
+
+Lemma fast_insl : forall (n : nat) (Q : machine_state -> Prop) (Y : deflate_state) (hsh : Z) (v10 v11 : word),
+  ILIF (dl_ws L) (dl_hs L) Y -> ds_hash_shift Y = hsh -> ds_match_length Y = Z.of_nat n -> (1 <= n)%nat -> Z.of_nat n <= 258 -> ds_strstart Y + Z.of_nat n + 2 < 2 * dl_ws L ->
+  KIEX Q (deflate_fast_insert n Y) v10 v11 ->
+  KINSF Q Y hsh v10 v11.
+Proof using CTX inp.
+  induction n as [|n IH]; intros Q Y hsh v10 v11 HI EHS MLn N1 N258 SSn KEXIT; [lia|].
+  unfold KINSF. intros until m'. intros (DR & DOUT & ROOM & FR & STK & MU & WM & MI).
+  destruct (ILIF_step _ _ Y HI ltac:(pose proof (lo_hs L (sc_lay _ _ _ _ _ _ CTX)); lia)) as (HI' & ESS' & EML').
+  destruct HI as (Rss & Rih & Rhm & Rwm & Rhs & Rwb & Rhb).
+  pose proof CTX as CTX0. destruct CTX0 as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+
+  assert (FIN : forall (a1 a5 a6 a7 a28 a29 a30 a31 : word) (mm : mem),
+    FINV L flush rest0 lo r fj me (insl_st Y) mm ->
+    evt usegs Q (MS (fastR L flush r a1 a5 a6 a7 v10 v11 (wz (ds_strstart Y + 1 + 1)) (wz hsh) (wz (dl_Aw L)) (wz (18446744073709551615 - dl_Aw L))
+                           (wz (ds_match_length Y - 1 + -1)) (wz (ds_ins_h (insl_st Y))) a28 a29 a30 a31)
+                    F (wz 0x19f04) fc None mm (seg_rom usegs))).
+  { intros until mm. intros SI'. unfold fastR. zstep.
+    if_cases KX; zify_cond KX.
+    -
+      assert (N1' : (1 <= n)%nat) by (rewrite MLn in KX; Z.div_mod_to_equations; lia).
+      destruct n as [|n']; [lia|].
+      rewrite (fast_insert_more n' Y MLn) in KEXIT.
+      replace (wz (ds_strstart Y + 2)) with (wz (ds_strstart (insl_st Y) + 1)) by (rewrite ESS'; f_equal; lia).
+      replace (wz (ds_match_length Y - 1 + -1)) with (wz (ds_match_length (insl_st Y) - 1)) by (rewrite EML'; f_equal; lia).
+      unfold KINSF, fastR in IH.
+      eapply (IH Q (insl_st Y) hsh v10 v11 HI'); [rewrite <- EHS; reflexivity| rewrite EML', MLn; lia| lia| lia| rewrite ESS'; lia| exact KEXIT| exact SI'].
+    -
+      assert (N0 : n = 0%nat) by (rewrite MLn in KX; Z.div_mod_to_equations; lia).
+      subst n. rewrite (fast_insert_last Y MLn) in KEXIT. unfold KIEX, fastR in KEXIT.
+      replace (wz (ds_strstart Y + 2)) with (wz (ds_strstart (insl_st Y) + 1)) by (rewrite ESS'; f_equal; lia).
+      eapply KEXIT. exact SI'. }
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1].
+  open_A GA.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  pose proof (lo_h _ LAY) as BKh. unfold blk_ok in BKh. pose proof (lo_p _ LAY) as BKp. unfold blk_ok in BKp. pose proof (lo_w _ LAY) as BKw. unfold blk_ok in BKw.
+  unfold fastR. unfold fast_frame in FR. unfold slow_W in MU.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212); (dl_Ap L, dl_Ap L + 2 * dl_ws L); (dl_Ah L, dl_Ah L + 2 * dl_hs L)] mA) as MUf. pose proof (wmono_refl usegs mA) as WMf.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUs.
+
+  zstep. zstep. zstep. rewrite ?Z.mod_small by lia.
+  zs.
+  name_mem mS.
+  assert (GwinS : dwin mS L Y) by (apply (dwin_munch mA mS L Y _ Gwin MUs WMf); cbn [disjoint_from]; slia).
+  assert (GprevS : dprev mS L Y) by (apply (dprev_munch mA mS L Y _ Gprev MUs WMf); cbn [disjoint_from]; slia).
+  assert (GheadS : dhead mS L Y) by (apply (dhead_munch mA mS L Y _ Ghead MUs WMf); cbn [disjoint_from]; slia).
+  clear Gwin Gprev Ghead MUs. rename GwinS into Gwin. rename GprevS into Gprev. rename GheadS into Ghead.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212); (dl_Ap L, dl_Ap L + 2 * dl_ws L); (dl_Ah L, dl_Ah L + 2 * dl_hs L)] mS) as MUg. pose proof (wmono_refl usegs mS) as WMg.
+  open_u16 Gprev. open_u16 Ghead.
+  pose proof (ln_prev _ _ LENS) as Lprev. pose proof (ln_head _ _ LENS) as Lhead.
+  gF. zstep.
+  ld8 Gwin (ds_window Y) (2 * dl_ws L) (dl_Aw L) (ds_strstart Y + 3) ltac:(apply Rwb; lia).
+
+  zs. zs. zstep. zstep. zstep. rewrite ?(Z.mod_small hsh 32) by lia.
+  rewrite (hash_machr Y (ds_ins_h Y) (arr_get (ds_window Y) (ds_strstart Y + 3)) hsh (ds_hash_mask Y) EHS eq_refl) by lia.
+  pose proof (update_hash_range Y (ds_ins_h Y) (arr_get (ds_window Y) (ds_strstart Y + 3)) ltac:(lia)) as Rhv.
+  remember (update_hash Y (ds_ins_h Y) (arr_get (ds_window Y) (ds_strstart Y + 3))) as h eqn:Eh.
+  zstep. zstep. rewrite (shl32_shr31 h) by lia. zstep.
+  zs.
+
+  gF. zstep. zstep. zstep. gX. gF. zstep.
+  assert (ALh : (dl_Ah L + 2 * h) mod 2 = 0) by (clear - BKh Rhv; Z.div_mod_to_equations; lia).
+  first [rewrite (land1_mod2 _ ALh) | replace (2 * h + dl_Ah L) with (dl_Ah L + 2 * h) by lia; rewrite (land1_mod2 _ ALh)]. gF.
+
+  zs. zs. zstep. zstep. zstep.
+  rewrite ?Z.shiftl_mul_pow2 by lia. change (2^1) with 2. rewrite ?(Z.mul_comm _ 2).
+  pose proof (LmatchModel.land_upper_both (ds_strstart Y + 1) (ds_w_mask Y) ltac:(lia) ltac:(lia)) as Rpi.
+  remember (Z.land (ds_strstart Y + 1) (ds_w_mask Y)) as pi eqn:Epi.
+  gF. zstep. zstep. zstep. gX. gF. zstep.
+  assert (ALp : (dl_Ap L + 2 * pi) mod 2 = 0) by (clear - BKp Rpi; Z.div_mod_to_equations; lia).
+  first [rewrite (land1_mod2 _ ALp) | replace (2 * pi + dl_Ap L) with (dl_Ap L + 2 * pi) by lia; rewrite (land1_mod2 _ ALp) | replace (dl_Ap L + pi * 2) with (dl_Ap L + 2 * pi) by lia; rewrite (land1_mod2 _ ALp)]. gF.
+
+  ld16 Ghead (ds_head Y) (dl_hs L) (dl_Ah L) h ltac:(apply Rhb; lia).
+  pose proof (Rhb h ltac:(lia)) as Rhh.
+  st16 Gprev (ds_prev Y) (dl_ws L) (dl_Ap L) pi (arr_get (ds_head Y) h) ltac:(reflexivity).
+  gF.
+  st16 Ghead (ds_head Y) (dl_hs L) (dl_Ah L) h (wrap16 (ds_strstart Y + 1)) ltac:(apply le2_wz_mod; rewrite unsigned_lit by lia; rewrite wrap16_mod, Z.mod_mod by lia; reflexivity).
+  zs. zs. zs. name_mem mB.
+  tr_groups MUf WMf. tr_groups MUg WMg.
+  assert (EIH : ds_ins_h (insl_st Y) = h) by (rewrite Eh; unfold insl_st, ins_str; dsred; f_equal; f_equal; lia).
+  unfold fastR in FIN. rewrite EIH in FIN.
+  replace (wz (bv_swrap 32 (ds_match_length Y - 1 + -1))) with (wz (ds_match_length Y - 1 + -1)) by (rewrite bv_swrap32_id by lia; reflexivity).
+  replace (wz (bv_swrap 32 (ds_strstart Y + 1 + 1))) with (wz (ds_strstart Y + 1 + 1)) by (rewrite bv_swrap32_id by lia; reflexivity).
+  eapply FIN.
+  unfold insl_st.
+  subst h pi. replace (ds_strstart Y + 3) with (ds_strstart Y + 1 + 2) in * by lia.
+  split; [split|].
+  - exact ZS.
+  - unfold ins_str. constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA | exact GB| exact GC| exact GD
+      | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+      | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens_set LENS | exact LAY1].
+  - split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+    split; [exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption].
+Qed.
+
+Lemma fast_ins0 : forall (Q : machine_state -> Prop) (T : deflate_state) (sn se : Z),
+  ILIF (dl_ws L) (dl_hs L) T -> 1 <= ds_match_length T <= 258 -> ds_strstart T <= 2 * dl_ws L ->
+  KINSF Q (set_match_length T (ds_match_length T - 1)) (ds_hash_shift T) (wz sn) (wz se) ->
+  KDEC L flush rest0 lo r fj F fc me Q Z_FAST_INS T sn se.
+Proof using CTX inp.
+  intros Q T sn se HI Rml Rss65 HK. unfold KDEC. intros until m'. intros (DR & DOUT & ROOM & FR & STK & MU & WM & MI).
+  destruct HI as (Rss & Rih & Rhm & Rwm & Rhs & Rwb & Rhb).
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1].
+  open_A GA.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  pose proof (lo_w _ LAY) as BKw. unfold blk_ok in BKw.
+  unfold fastR, Z_FAST_INS. unfold fast_frame in FR. unfold slow_W in MU.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUf. pose proof (wmono_refl usegs mA) as WMf.
+  zs. zs. zstep. zs. zstep. gF. zs. gF. zs. zstep. rewrite ?(zb_lxor_ones (dl_Aw L)) by lia. zstep. zs.
+  name_mem mB.
+  tr_groups MUf WMf.
+  unfold KINSF, fastR in HK.
+  replace (ds_match_length (set_match_length T (ds_match_length T - 1))) with (ds_match_length T - 1) in HK by reflexivity.
+  replace (ds_ins_h (set_match_length T (ds_match_length T - 1))) with (ds_ins_h T) in HK by reflexivity.
+  replace (ds_strstart (set_match_length T (ds_match_length T - 1))) with (ds_strstart T) in HK by reflexivity.
+  replace (wz (ds_match_length T + -2)) with (wz (ds_match_length T - 1 - 1)) by (f_equal; lia).
+  replace (wz (ds_match_length T + -1 + -1)) with (wz (ds_match_length T - 1 - 1)) by (f_equal; lia).
+  eapply HK.
+  split; [split|].
+  - exact ZS.
+  - constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA | exact GB| exact GC| exact GD
+      | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+      | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY1].
+  - split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+    split; [exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption].
+Qed.
+
+Lemma fast_iexit : forall (Q : machine_state -> Prop) (Yf : deflate_state) (sn se : Z),
+  0 <= ds_strstart Yf <= 2 * dl_ws L -> 0 <= sn < 2^32 -> 0 <= se < 2^32 ->
+  (sn <> se -> FK L flush rest0 lo r fj F fc me Q Z_FAST_HEAD (set_strstart Yf (ds_strstart Yf + 1))) ->
+  (sn = se -> FKA L flush rest0 lo r fj F fc me Q (set_strstart Yf (ds_strstart Yf + 1))) ->
+  KIEX Q Yf (wz sn) (wz se).
+Proof using CTX inp.
+  intros Q Yf sn se Rss Rsn Rse KH0 KA0. unfold KIEX. intros until m'. intros (DR & DOUT & ROOM & FR & STK & MU & WM & MI).
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1].
+  open_A GA.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  unfold fastR. unfold fast_frame in FR. unfold slow_W in MU.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUf. pose proof (wmono_refl usegs mA) as WMf.
+  zs. name_mem mB.
+  tr_groups MUf WMf.
+  assert (SI' : FINV L flush rest0 lo r fj me (set_strstart Yf (ds_strstart Yf + 1)) mB).
+  { split; [split|].
+    - exact ZS.
+    - constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA | exact GB| exact GC| exact GD
+        | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+        | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY1].
+    - split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+      split; [exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+  zstep. if_cases KB; zify_cond KB; rewrite ?unsigned_lit in KB by lia.
+  - unfold FK, fastR, Z_FAST_HEAD in KH0. eapply (KH0 KB). exact SI'.
+  - zstep. specialize (KA0 ltac:(lia)). unfold FKA, fastR, Z_FAST_FBA in KA0.
+    replace (ds_strstart (set_strstart Yf (ds_strstart Yf + 1))) with (ds_strstart Yf + 1) in KA0 by reflexivity.
+    eapply KA0. exact SI'.
+Qed.
+
+Lemma fast_noins : forall (Q : machine_state -> Prop) (T : deflate_state) (sn se : Z),
+  ILIF (dl_ws L) (dl_hs L) T -> 0 <= ds_match_length T <= 258 -> ds_strstart T + ds_match_length T + 2 <= 2 * dl_ws L -> 0 <= sn < 2^32 -> 0 <= se < 2^32 ->
+  (sn <> se -> FK L flush rest0 lo r fj F fc me Q Z_FAST_HEAD (noins_st T)) ->
+  (sn = se -> FKA L flush rest0 lo r fj F fc me Q (noins_st T)) ->
+  KDEC L flush rest0 lo r fj F fc me Q Z_FAST_NOINS T sn se.
+Proof using CTX inp.
+  intros Q T sn se HI Rml SS2 Rsn Rse KH0 KA0. unfold KDEC. intros until m'. intros (DR & DOUT & ROOM & FR & STK & MU & WM & MI).
+  destruct HI as (Rss & Rih & Rhm & Rwm & Rhs & Rwb & Rhb).
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1].
+  open_A GA.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  pose proof (lo_w _ LAY) as BKw. unfold blk_ok in BKw.
+  unfold fastR, Z_FAST_NOINS. unfold fast_frame in FR. unfold slow_W in MU.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUf. pose proof (wmono_refl usegs mA) as WMf.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUs.
+
+  zs. zs. zstep. zstep. zstep. rewrite ?Z.mod_small by lia. zstep. zs. zs.
+  name_mem mS.
+  assert (GwinS : dwin mS L T) by (apply (dwin_munch mA mS L T _ Gwin MUs WMf); cbn [disjoint_from]; slia).
+  clear Gwin MUs. rename GwinS into Gwin.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mS) as MUg. pose proof (wmono_refl usegs mS) as WMg.
+  gF. zstep. zstep. zstep. gX. gF.
+  ld8 Gwin (ds_window T) (2 * dl_ws L) (dl_Aw L) (ds_strstart T + ds_match_length T) ltac:(apply Rwb; lia).
+  pose proof (Rwb (ds_strstart T + ds_match_length T) ltac:(lia)) as Rc0.
+  remember (arr_get (ds_window T) (ds_strstart T + ds_match_length T)) as c0 eqn:Ec0.
+
+  zs. zs.
+  name_mem mS2.
+  assert (GwinS : dwin mS2 L T) by (apply (dwin_munch mS mS2 L T _ Gwin MUg WMg); cbn [disjoint_from]; slia).
+  clear Gwin. rename GwinS into Gwin.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mS2) as MUg2. pose proof (wmono_refl usegs mS2) as WMg2.
+  zstep. gF. zstep. zstep. zstep. rewrite ?Z.mod_small by lia. zstep. rewrite ?(zb_lxor_ones (dl_Aw L)) by lia. gF. zstep.
+  ld8 Gwin (ds_window T) (2 * dl_ws L) (dl_Aw L) (ds_strstart T + ds_match_length T + 1) ltac:(apply Rwb; lia).
+  zs. zstep. zstep. zstep.
+  rewrite (hash_mach T c0 (arr_get (ds_window T) (ds_strstart T + ds_match_length T + 1))) by lia.
+  zs. name_mem mB.
+  tr_groups MUf WMf. tr_groups MUg2 WMg2.
+  assert (ENO : noins_st T = set_ins_h (set_ins_h (set_match_length (set_strstart T (ds_strstart T + ds_match_length T)) 0) c0)
+                                        (update_hash T c0 (arr_get (ds_window T) (ds_strstart T + ds_match_length T + 1))))
+    by (rewrite Ec0; reflexivity).
+  assert (SI' : FINV L flush rest0 lo r fj me (noins_st T) mB).
+  { rewrite ENO. split; [split|].
+    - exact ZS.
+    - constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA | exact GB| exact GC| exact GD
+        | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+        | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens LENS | exact LAY1].
+    - split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+      split; [exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+  zstep. if_cases KB; zify_cond KB; rewrite ?unsigned_lit in KB by lia.
+  - unfold FK, fastR, Z_FAST_HEAD in KH0. eapply (KH0 KB). exact SI'.
+  - zstep. specialize (KA0 ltac:(lia)). unfold FKA, fastR, Z_FAST_FBA in KA0.
+    replace (ds_strstart (noins_st T)) with (ds_strstart T + ds_match_length T) in KA0 by reflexivity.
+    eapply KA0. exact SI'.
+Qed.
+
+Lemma fast_insbr : forall (Q : machine_state -> Prop) (T : deflate_state) (sn se : Z),
+  ILIF (dl_ws L) (dl_hs L) T -> 3 <= ds_match_length T <= 258 -> ds_strstart T + ds_match_length T + 2 <= 2 * dl_ws L -> 0 <= sn < 2^32 -> 0 <= se < 2^32 ->
+  (sn <> se -> FK L flush rest0 lo r fj F fc me Q Z_FAST_HEAD (st_ins T)) ->
+  (sn = se -> FKA L flush rest0 lo r fj F fc me Q (st_ins T)) ->
+  KDEC L flush rest0 lo r fj F fc me Q Z_FAST_INS T sn se.
+Proof using CTX inp.
+  intros Q T sn se TI Rml SS2 Rsn Rse KH0 KA0.
+  pose proof TI as (Rss & Rih & Rhm & Rwm & Rhs & Rwb & Rhb).
+  apply (fast_ins0 Q T); [exact TI| lia| lia|].
+  set (Y0 := set_match_length T (ds_match_length T - 1)).
+  assert (YI : ILIF (dl_ws L) (dl_hs L) Y0).
+  { unfold ILIF, Y0. dsred. split; [lia|]. split; [lia|]. split; [lia|]. split; [lia|]. split; [lia|]. split; [exact Rwb| exact Rhb]. }
+  assert (YML : ds_match_length Y0 = Z.of_nat (Z.to_nat (ds_match_length T - 1))) by (unfold Y0; dsred; rewrite Z2Nat.id; lia).
+  assert (N1 : (1 <= Z.to_nat (ds_match_length T - 1))%nat) by lia.
+  apply (fast_insl (Z.to_nat (ds_match_length T - 1)) Q Y0 (ds_hash_shift T) _ _ YI eq_refl YML N1);
+    [rewrite Z2Nat.id by lia; lia| rewrite Z2Nat.id by lia; unfold Y0; dsred; lia|].
+  destruct (fast_insert_strstart _ Y0 YML N1) as [EYS _]. rewrite Z2Nat.id in EYS by lia.
+  rewrite st_ins_eq in KH0, KA0. cbv zeta in KH0, KA0. fold Y0 in KH0, KA0.
+  apply (fast_iexit Q); [rewrite EYS; unfold Y0; dsred; lia| lia| lia| |].
+  - intros NE. apply KH0. exact NE.
+  - intros EQ. apply KA0. exact EQ.
+Qed.
+End FINS.

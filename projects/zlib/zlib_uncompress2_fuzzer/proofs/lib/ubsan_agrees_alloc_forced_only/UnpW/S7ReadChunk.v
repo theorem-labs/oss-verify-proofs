@@ -1,11 +1,13 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -429,7 +431,7 @@ Proof.
 Qed.
 
 Section PostAlgebra.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (content : list byte) (M : word -> option byte) (sp0 buf len n : Z) (ra : word) (bs : list byte).
   Hypothesis Hlen : (0 <= len)%Z.
   Hypothesis Hn : (0 <= n <= 65536)%Z.
@@ -493,7 +495,7 @@ Proof.
 Qed.
 
 Section ChunkLoop.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (path content : list byte) (stdin0 : AmbIn) (fs0 : Fs) (tid : word) (V : VmMaps).
   Hypothesis Hfile : fs_lookup fs0 path = Some content.
 

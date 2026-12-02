@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC1h.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/B/Prog/YC1h.v, ea5560a967b, carries it): the listing's names are bbsym; frm_off_imgP states fuzz_boxreg's image range as Reusable/YImgTop.v's IMG_LO and IMG_TOP in place of cgif's off_img (as BoxPaLib's blk_off_imgP does); module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC1h.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/B/Prog/YC1h.v carries it): the listing's names are bbsym; frm_off_imgP states fuzz_boxreg's image range as Reusable/YImgTop.v's IMG_LO and IMG_TOP in place of cgif's off_img (as BoxPaLib's blk_off_imgP does); module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: the build-B (asan-ubsan) copy of lib/A/Prog/YC1h.v: names and module paths of the build-B listing layer. frm_off_imgP states fuzz_boxreg.asan-ubsan's image range, which is Reusable/YImgTop.v's [IMG_LO, IMG_TOP) as in build A (BoxBPa.v). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.

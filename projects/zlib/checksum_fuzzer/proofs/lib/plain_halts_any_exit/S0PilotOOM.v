@@ -40,7 +40,7 @@ Definition LIM : Z := source_alloc_limit.
 Lemma LIM_ge : (2 ^ 34 <= LIM)%Z.
 Proof. unfold LIM. rewrite source_alloc_limit_val. apply Z.leb_le. reflexivity. Qed.
 
-(* port727 (): knowledge minus the auxv-tail entries (S0PilotOOM_defs.drop_tail) still holds. *)
+(* knowledge minus the auxv-tail entries (S0PilotOOM_defs.drop_tail) still holds. *)
 Lemma know_ok_drop_tail : forall segs E M kn, know_ok segs E M kn -> know_ok segs E M (drop_tail kn).
 Proof.
   intros segs E M kn H. unfold know_ok, drop_tail in *. apply Forall_forall. intros k Hk.
@@ -48,7 +48,7 @@ Proof.
 Qed.
 
 Section Pilot.
-  (* port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
      the launch's channel reader, as S0OpenFail. The start model is Run.init_config's (with_vdso over init_model);
      fs0 names its file system; after the openat the model is model0 with fd 3 inserted (model1g), so its ledger
      is init_model's: the image's segments PLUS the vDSO pair (State.init_reserved). *)
@@ -90,7 +90,7 @@ Section Pilot.
   Definition fs0 : Fs := m_fs model0.
   Lemma model0_rdr : m_channel_reader model0 = true.
   Proof. exact Hcr. Qed.
-  (* port727: the launch's reserved ledger (the image's segments, then the vDSO pair). *)
+  (* the launch's reserved ledger (the image's segments, then the vDSO pair). *)
   Definition RES : list (word * word) := init_reserved (segments_reserved RSEGS) mbase sp0 (in_kernel inp).
   Definition fds1g (fd3 : FdEntry) : list (word * FdEntry) := fd_insert fds0 (Z_to_bv 64 3) fd3.
   Definition model1g (fd3 : FdEntry) : Model := with_fds (fds1g fd3) model0.
@@ -98,7 +98,7 @@ Section Pilot.
   Definition above_sp0 (M : word -> option byte) : Prop :=
     forall a : word, (bv_unsigned sp0 <= bv_unsigned a)%Z -> M a = mem0 a.
 
-  (* port727 (): the auxv tail (S0MainEntry.kn_auxv_tail: the kernel's words past AT_EXECFN) holds
+  (* the auxv tail (S0MainEntry.kn_auxv_tail: the kernel's words past AT_EXECFN) holds
      in any later state whose env keeps sp0 / auxvp at EVar 0 / 3 and whose memory agrees with mem0 above sp0: the
      tail lies above sp0 (auxvp_u), and the entry's own facts carry it there. *)
   Lemma tail_transfer : forall vals M,
@@ -274,7 +274,7 @@ Section Pilot.
   Lemma brk_al : (bv_unsigned brk mod 4096 = 0)%Z.
   Proof. exact (proj2 (proj2 Hbrk)). Qed.
 
-  (* port727 (): the launch's ledger RES = the image's four segments ++ the vDSO pair
+  (* the launch's ledger RES = the image's four segments ++ the vDSO pair
      (State.init_reserved). The facts the mmap and brk arms need of it: every entry is small, there are few, and
      the brk range [brk, brk + 8192 + page) misses all of it (the image segments end at 0x31000 <= brk; the pair
      lies below min (mbase, sp0 - stack_max_size), far above brk <= 0x80030000, by the launch's mmap base band). *)
@@ -376,7 +376,7 @@ Section Pilot.
     destruct Hva as (_ & _ & _ & Hn & _). inversion Hn as [|x l Hx Hl]; subst. inversion Hl; subst. assumption.
   Qed.
 
-  (* port727 (): RefNodes.path_at's TASK_SIZE conjunct, from the launch (as S0OpenFail). *)
+  (* RefNodes.path_at's TASK_SIZE conjunct, from the launch (as S0OpenFail). *)
   Lemma path_below_task_size_lt :
     (bv_unsigned (p1 inp rdraw) + Z.of_nat (length path) < TASK_SIZE)%Z.
   Proof.
@@ -432,7 +432,7 @@ Section Pilot.
     - regv HR (13 : reg). reflexivity.
     - regv HR (14 : reg). apply bv_eq. reflexivity.
     - regv HR (15 : reg). reflexivity.
-    - (* port727 (): the NULL hint is never declined (place_declined_b's first conjunct). *)
+    - (* the NULL hint is never declined (place_declined_b's first conjunct). *)
       regv HR (10 : reg). reflexivity.
     -
       change (page_round_up_Z 8192) with 8192%Z.
@@ -465,13 +465,13 @@ Section Pilot.
       realizes (run_segments RSEGS rc_inp rc_sp rc_mb)
         (mkCfg (mkst (regupd R 10 (Z_to_bv 64 (bv_unsigned brk + 8192))) (Z_to_bv 64 0x166ec)
                      (zfill brk (Z_to_bv 64 8192) M) (seg_rom (run_segments RSEGS rc_inp rc_sp rc_mb)))
-               (* port727: the grown model as RefNodes.rz_brk_grow gives it (over model1g's ledger). *)
+               (* the grown model as RefNodes.rz_brk_grow gives it (over model1g's ledger). *)
                (with_vmmaps (mkVmMapsFull RES [(brk, Z_to_bv 64 8192)] [] brk
                                           (Z_to_bv 64 (bv_unsigned brk + 8192)) LIM mbase sp0)
                             (model1g fd3))) KB.
   Definition brk_ok_branch : TSet -> Prop := brk_ok_branch_g (FdFile path (Z_to_bv 64 0)).
 
-  (* port727 (): after run D the two kernels' runs have joined (srD / knD, runD_rseq_agrees):
+  (* after run D the two kernels' runs have joined (srD / knD, runD_rseq_agrees):
      the brk-grow step, as before. *)
   Lemma oom_seg2b : forall fd3 KBb KBm vals2 R M,
     brk_ok_branch_g fd3 KBb -> mmap_ok_branch_g fd3 KBm ->
@@ -515,7 +515,7 @@ Section Pilot.
       eapply (HKBb vals2); try eassumption.
   Qed.
 
-  (* port727 (): run C (the rest of get_random_secret's auxv scan, over this kernel's tail), the brk
+  (* run C (the rest of get_random_secret's auxv scan, over this kernel's tail), the brk
      query and run D. One script for both kernels (rs = CONFIG_RSEQ, `all:`); it ends where they join (oom_seg2b). *)
   Lemma oom_seg2c : forall rs fd3 KBb KBm vals1 R M,
     brk_ok_branch_g fd3 KBb -> mmap_ok_branch_g fd3 KBm ->
@@ -647,7 +647,7 @@ Section Pilot.
     clearbody vals1. clear HL P0 P1 P2 P3 P5t. rename HL1 into HL. rename P0' into P0. rename P1' into P1. rename P2' into P2.
     rename P3' into P3. rename P5' into P5t.
     change (Env (vals_ev vals1) (blobs_ev (blobs0 a0s path))) with (ENV vals1) in HR, HK.
-    (* port727 (): the scan goes on past AT_RANDOM to the vector's 0 key, into the kernel's tail:
+    (* the scan goes on past AT_RANDOM to the vector's 0 key, into the kernel's tail:
        add the tail (above sp0, never written: tail_transfer) and go on per kernel (oom_seg2c). *)
     pose proof (tail_transfer vals1 _ P0 P3 HA) as HT.
     pose proof (proj2 (know_ok_app _ _ _ _ _) (conj HK HT)) as HK'. clear HK HT.

@@ -242,7 +242,7 @@ Proof.
   assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
   { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
   assert (Hrf : region_free (vm_reserved h) aw nw = true).
-  { (* port727: kl_resv_top is two-sided now (the vDSO pair sits 4 pages or more above start_brk) *)
+  { (* kl_resv_top is two-sided now (the vDSO pair sits 4 pages or more above start_brk) *)
     apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
     destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia]. }
   assert (Hmc : map_contains (vm_maps h) aw nw = true).
@@ -353,10 +353,10 @@ Proof.
   assert (Hhas : map_has (vm_maps h) aw nw = true).
   { unfold map_has. apply existsb_exists. exists (aw, nw). split; [exact Hin|]. cbn [fst snd]. rewrite !bv_eqb_refl. reflexivity. }
   replace (TASK_SIZE <? a + mmap_len l0) with false in Hst by (symmetry; apply Z.ltb_ge; rewrite (proj2 (proj2 (proj2 max_write_lt))); rewrite alloc_ceiling_val in Hceil; lia).
-  (* LPS : the injected errno arm answers before the kept arm, so the
+  (* In linux-process-semantics, the injected errno arm answers before the kept arm, so the
      node's own refusal filter has to be discharged first.  The granting
      witness is the 0-return exact unmap at the same input and model. *)
-  (* port727 (forced-only kit of this lineage): the node relation already carries the not-spurious
+  (* (forced-only kit of this lineage): the node relation already carries the not-spurious
      conjunct for munmap (Hns_fo); the 0-return exact unmap is not a refusal. *)
   assert (Hgr : nstep (NMunmap a len) mo (mkEffectU (Z_to_bv 64 0) [] [] [(aw, nw)] [] [])
                   (with_mmap_destroyed aw nw (mmap_fixed_destroyed_next h aw nw) mo) []).

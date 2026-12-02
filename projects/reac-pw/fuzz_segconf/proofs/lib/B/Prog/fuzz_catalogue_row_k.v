@@ -9,6 +9,7 @@
    (with cgif's names). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/rec_shape_of.v, with its module paths and module names changed; 388 of its 485 lines of code are new or changed and 221 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on the program points now says seg_text is SegAddr.v's, where it gave SegList.v as the file of both offsets. *)
 (* reac-pw/fuzz_segconf, image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3..., twin 80e82127e8ca...): the walk
    kit of fuzz_catalogue_row (0x8a7d8 = BASE + AF_fuzz_catalogue_row, 200 bytes, 50 instructions, frame 64 bytes, no
    side-stack frame, no UBSan trap branch; catalogue.c:29-35), in plugin-hostd/fuzz_command's lib/A/Prog form (afn_pre
@@ -87,11 +88,11 @@ Open Scope Z_scope.
      the listing's object 77 (SegAddr.v seg_objs index 77 = 0xa20a0; the auipc/addi at 0x8a810 is SegList.v
      `PAddHi (8%bv : reg) (10%bv : reg) 121 (A_OBJ 77) 0x0`); fcr_V77 checks it against the listing.
    - STK_fuzz_catalogue_row = 64 + 2 * ESTACK: the 64-byte frame and below it the deepest window of a callee,
-     bcmp's 2 * ESTACK (abcmp_realizes, lib/B/YG0d.v:366-385; strlen asks ESTACK, lib/B/Rt/RtString.v:84-89);
+     bcmp's 2 * ESTACK (abcmp_realizes, lib/B/YG0d.v:366-385; strlen asks ESTACK, lib/B/Rt/RtString.v:87-97);
      both calls run at sp0 - 64.
    - RLO_A / RHI_A: SegGlob.SEG_RLO / SEG_RHI (image B 0xa1c60 / 0xa3f08); the walk reads only the in_rom
      disjunct of arodata_okP (fcr_rom_view). *)
-(* program points, as listing offsets (SegList.v AF_fuzz_catalogue_row = 0x5a18, seg_text = 0x84dc0) *)
+(* program points, as listing offsets (SegList.v AF_fuzz_catalogue_row = 0x5a18, SegAddr.v seg_text = 0x84dc0) *)
 Definition FCR_HEAD : Z := AF_fuzz_catalogue_row + 0x50.   (* 0x8a828, the loop head *)
 Definition FCR_R1 : Z := AF_fuzz_catalogue_row + 0x64.     (* 0x8a83c, strlen's return *)
 Definition FCR_R2 : Z := AF_fuzz_catalogue_row + 0x78.     (* 0x8a850, bcmp's return *)
@@ -476,13 +477,13 @@ Qed.
 
 (* ------------------------------------------------------------------------------------------------
    The statements of the walk's program points *)
-(* the contract's premises (fuzz_catalogue_row_c.v:78-88) at image B's numbers *)
+(* the contract's premises (fuzz_catalogue_row_c.v:83-93) at image B's numbers *)
 Definition fcr_cx ly S (W : world SEGS) (regs : bvmap 5 word) mem md ch (p n : Z) (sb : list byte) : Prop :=
 afn_pre SEGS B STK_fuzz_catalogue_row ly S W regs mem md ch /\ arodata_okP SEGS RLO_A RHI_A B (rdW W mem) /\
 getr regs 10 = w64 p /\ 0 <= p < 2 ^ 64 /\ getr regs 11 = w64 n /\ 0 <= n < 2 ^ 64 /\ n = Z.of_nat (length sb) /\
 sa_bytes (rdW W mem) p sb /\ sa_addr (rdW W mem) p n /\ sa_loc SEGS B ly S p n /\
 sa_cat SEGS B (rdW W mem) catA.
-(* the contract's post (fuzz_catalogue_row_c.v:89-94) *)
+(* the contract's post (fuzz_catalogue_row_c.v:94-99) *)
 Definition fcr_Q ly S (W : world SEGS) (regs : bvmap 5 word) mem (sb : list byte) :
 alayout -> astate -> world SEGS -> bvmap 5 word -> (word -> option byte) -> Model -> Prop :=
 fun ly' S' W' regs' mem' md' =>

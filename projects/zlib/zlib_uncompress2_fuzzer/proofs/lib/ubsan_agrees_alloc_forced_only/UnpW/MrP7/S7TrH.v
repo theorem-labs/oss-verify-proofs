@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -63,13 +65,13 @@ Proof.
   destruct (Z.eqb_spec (Z.of_nat (length content) - 6 - cfg mod 32768) 0) as [EP|NP].
   - replace (length content - 6 - Z.to_nat (cfg mod 32768))%nat with 0%nat by lia. exact ES.
   - destruct (length content - 6 - Z.to_nat (cfg mod 32768))%nat eqn:EN; [lia|].
-    (* Tier-2b port: the payload copy is always served; no NULL exit on either side. *)
+    (* the payload copy is always served; no NULL exit on either side. *)
     exact ES.
 Qed.
 
 (* [comment removed for export] *)
 Section S0.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 
 Ltac forget_regsR R :=

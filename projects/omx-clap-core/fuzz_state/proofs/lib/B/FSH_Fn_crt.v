@@ -37,8 +37,8 @@ Variable B : asyms.
    what it needs as Section hypotheses. They are listed with their owners and call sites in this lane's
    (internal), and they go into the lane table's "Named hypotheses" rows when the walk lands.
 
-   No call context. The spec once took a CTX list and the premise `In (raZ regs :: spine ch) CTX`; both are DROPPED
-   (stream owner 05:05Z): their only use was to feed the CTX premises of crt's callees, all of which chain down to an
+   No call context. The spec once took a CTX list and the premise `In (raZ regs :: spine ch) CTX`; both are DROPPED:
+   their only use was to feed the CTX premises of crt's callees, all of which chain down to an
    allocator call, and every one of those callee specs dropped its CTX in the same S0 commit. The allocator calls rely
    on C5's `In (call_trace ..) (as_universe B) \/ st_nev S < EV_MAX` instead. MEASURED for the record: check_round_trip
    has exactly ONE call site in the binary, in LLVMFuzzerTestOneInput at 0x81158 (return address 0x8115c). *)

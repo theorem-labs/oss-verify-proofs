@@ -50,14 +50,14 @@ Section S.
       inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m1 ->
       evtF bsegs RNG POST
         (MS (mkR (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 (l_SPA ly)) gp tp y5 y6 y7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
-                 (* [U14B] A2 2026-11-12: the 1.4 homes at 0x93a38 (build c2's goal of inf_leave_dt, tools/regtree.py):
+                 (* the 1.4 homes at 0x93a38 (build c2's goal of inf_leave_dt):
                     s5 = shadow base, s8 = shadow(F0), s10 = the return value (1.3.1: s9, s4, s6); s4 / s6 / s7 / s9 free *)
                  y10 y11 y12 y13 y14 y15 y16 (Z_to_bv 64 (c_n cx - t_cin st)) (Z_to_bv 64 (l_Zs ly)) (Z_to_bv 64 0)
                  y21 (Z_to_bv 64 2147450880) y23 y24 (Z_to_bv 64 (Z.shiftr (l_F0 ly) 3 + 2147450880)) y26 (Z_to_bv 64 rv) (Z_to_bv 64 (l_F0 ly)) y28 y29 y30 y31)
             FR (Z_to_bv 64 0x93a00) fc None m1 (seg_rom bsegs)).
   Definition LV_K2 (cx : ictx) (ly : ilay) (st : ist) (rv : Z) (lf cf wf fo : Z -> Z)
       (v0 v8 v16 v24 v240 v328 v512 j544 j552 zti zto zmsg zopq zadl zres zp1 zp2 zp3 havedict dmax check total back was pad : word) : Prop :=
-    (* [U14B] A2 2026-11-12: at 1.4 the updatewindow call site saves avail_in in s5 (0x939c8 mv s5,a7; 1.3.1: 0x934f4
+    (* at 1.4 the updatewindow call site saves avail_in in s5 (0x939c8 mv s5,a7; 1.3.1: 0x934f4
        mv s7,a7), so NO register holds the shadow base at the call: the 1.3.1 s9 = shadow base becomes the free binder
        y25. The 1.4 file at the call (0x939d8 jal 0x94864): a2 = s4 = out - avail_out, s5 = avail_in, s8 = shadow(F0),
        s10 = the return value; s6 / s7 / s9 free. *)
@@ -83,7 +83,7 @@ Section S.
     LV_K2 cx ly st rv lf cf wf fo v0 v8 v16 v24 v240 v328 v512 j544 j552 zti zto zmsg zopq zadl zres zp1 zp2 zp3 havedict dmax check total back was pad ->
     evtF bsegs RNG POST
       (MS (mkR (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 (l_SPA ly)) gp tp x5 x6 x7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
-               (* [U14B] A2 2026-11-12: a3 is free at 1.4 (0x938e4 ld a3,336(s1) reloads it; 1.3.1 kept S + 12 in a3) *)
+               (* a3 is free at 1.4 (0x938e4 ld a3,336(s1) reloads it; 1.3.1 kept S + 12 in a3) *)
                x10 x11 x12 x13 x14 x15 x16 (Z_to_bv 64 (c_n cx - t_cin st)) (Z_to_bv 64 (l_Zs ly)) x19
                (Z_to_bv 64 (t_out st - (c_osz cx - t_cout st))) (Z_to_bv 64 2147450880) x23 x24 (Z_to_bv 64 (Z.shiftr (l_F0 ly) 3 + 2147450880))
                x26 (Z_to_bv 64 rv) (Z_to_bv 64 (l_F0 ly)) x28 x29 x30 x31)

@@ -20,9 +20,9 @@ This README replaces the slice MANIFEST.md (2026-10-31); the file list and sha25
 Files that the start-up scripts under `provenance/startup-notices/` read for image A (fuzz_boxreg.asan) and image B
 (fuzz_boxreg.asan-ubsan) alike. Each run.sh checks every file's sha256 against its own `inputs.sha256` before it runs.
 
-`inputs/set/` holds the files of the start-up tool set 2026-10-30d (`tools/startup-set/2026-10-30d/` at f1417943331,
+`inputs/set/` holds the files of the start-up tool set 2026-10-30d (`tools/startup-set/2026-10-30d/` at
 a commit outside the release) that may be committed, under their paths in the set (each is byte-equal to the file of
-the same path in 2026-10-30b). The set's other files that the runs read (its tsv, frozen-run.sh, 15 frozen tool
+the same path in 2026-10-30b, except `inputs/set/frozen/wh8.py.frozen-fe8327d6bb7e`, which differs from it in one comment line, line 26, where an internal commit id was taken out, so its name gives the sha256 of the copy before that change). The set's other files that the runs read (its tsv, frozen-run.sh, 15 frozen tool
 copies and 3 pautrlen modules) carry text that the scanner flags in their comments, so they are not committed; each
 run.sh reads them beside SET_TSV and runs frozen-run.sh from one directory assembled from both.
 

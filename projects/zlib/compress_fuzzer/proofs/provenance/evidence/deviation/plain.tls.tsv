@@ -1,0 +1,5 @@
+# oss-fuzz-theorems/tls-scan/1 sha256=73d5513c6945f587b2b26264e99a22a0d2d172aa3d48c966c39f02a6a011c0aa unstripped=00de52581bdcac834656a54e315b01e0afd5964b85f66c6b5d089a591d0e37ad
+openssl	0	-
+gnutls	0	-
+mbedtls	0	-
+wolfssl	0	-

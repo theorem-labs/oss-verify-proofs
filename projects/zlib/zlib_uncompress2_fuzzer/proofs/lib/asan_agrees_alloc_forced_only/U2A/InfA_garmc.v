@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* the LEN-chain arm statement.  garm_stmtA with t2 and
    frame slot 504 (the v504 cell) free.  At 1.4 the codelens DONE path reaches LEN_ (0x90bb0) from the DISTS
    inflate_table return (0x8ffec -> 0x90b68) without reloading t2, and with slot 504 still holding the codelens arm's

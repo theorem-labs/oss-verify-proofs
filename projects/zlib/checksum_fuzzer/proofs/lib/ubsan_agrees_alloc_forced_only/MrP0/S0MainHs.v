@@ -8,13 +8,13 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP0 Require S0TrH.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
-(* port727 (): S8MainH's launch premises (valid_launch, LOK, the channel reader) in place of
+(* S8MainH's launch premises (valid_launch, LOK, the channel reader) in place of
    entry_stack_fits; the realizes stays the chain's own (over rsegs) until the (A) bridge's form is ruled. *)
 Theorem s0_realizes_spec_h :
   forall sp brk mbase (draw : EntryDraw) (inp : ProcInput),
     valid_sp sp -> valid_brk rsegs brk ->
     valid_argv (in_argv inp) -> valid_envp (in_envp inp) -> valid_fs (in_fs inp) ->
-    (* port727: the launch premises, as the corollary below and S0MainH *)
+    (* the launch premises, as the corollary below and S0MainH *)
     valid_launch inp -> entry_launch_ok_va Sv48 (mkEntry sp brk mbase draw) inp -> in_channel_reader inp = true ->
     realizes (run_segments rsegs inp sp mbase)
       (init_config (run_segments rsegs inp sp mbase) rpc rph sp brk mbase draw source_alloc_limit inp)

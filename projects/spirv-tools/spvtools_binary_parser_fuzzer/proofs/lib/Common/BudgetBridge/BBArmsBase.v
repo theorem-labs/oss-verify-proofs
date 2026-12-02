@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (relim lemmas for the kernel, the SIGPIPE action, the channel reader and the Linux placement). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith List Lia.
@@ -76,7 +77,7 @@ Proof. induction r as [|[a n] r IH]; intros L m; [reflexivity|]. cbn [Sys.Mm.Mma
    this lemma [autorewrite with relim] cannot normalise the transformed side and
    [unif_arm]'s closing [reflexivity] is left with
    [map_cr (relim L) (CheckOk m1 evs0)] against [CheckOk m0 evs] - the error
-   an earlier farm round reports at BBArms3.v:15. Same shape as
+   an earlier build-cluster round reports at BBArms3.v:15. Same shape as
    [forget_vm_ranges_relim] above, which is this file's precedent for a transformer. *)
 Lemma unlink_open_model_relim : forall c data L m,
   LinuxProcessSemantics.LinuxProcessSem.Checks.Sys.Fs.Namei.unlink_open_model c data (relim L m)

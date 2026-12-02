@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the VCommon proof library over the revised model). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -134,7 +135,7 @@ Lemma lsvc : forall S, ms_svc_pending (latch S) = Some (rg S 17). Proof. reflexi
 Lemma mrb_latch : forall segs S, ms_rom S = seg_rom segs -> ms_read_byte (latch S) = mrb segs (ms_mem S).
 Proof. intros segs S H. unfold ms_read_byte, mrb, latch. cbn [ms_mem ms_rom]. rewrite H. reflexivity. Qed.
 
-(* WAS, and a farm round measured it false at AsanWSys.v:138 chars 7-18
+(* WAS, and a build-cluster round measured it false at AsanWSys.v:138 chars 7-18
    ("Unable to unify "setx S 10 r (ms_pc_val S + Z_to_bv 64 4) (ms_resv S) (ms_mem S)"
    with "advance_past_svc (set_gpr0 (latch S) r)""):
      Lemma adv_ret_latch : forall S (r : word),
@@ -147,8 +148,8 @@ Proof. intros segs S H. unfold ms_read_byte, mrb, latch. cbn [ms_mem ms_rom]. re
    inside the definition at :221-228; at f1006fe8 that slot read `ms_resv := ms_resv ms`), and
    setx's fifth argument IS that slot (BootStep.v:34), so the literal `None` is what the two
    sides now share.  Nothing is weakened: only the reservation slot of the right-hand side
-   moved, exactly as in AsanWSw.v's adv_latch (:151).  The nine realizes_cfg premises of this
-   file's rzc_* theorems carry the same move; see :409. *)
+   moved, exactly as in AsanWSw.v's adv_latch (:153-154).  The nine realizes_cfg premises of this
+   file's rzc_* theorems carry the same move; see :454-460. *)
 Lemma adv_ret_latch : forall S (r : word),
   advance_past_svc (set_gpr0 (latch S) r) = setx S 10 r (ms_pc_val S + Z_to_bv 64 4) None (ms_mem S).
 Proof. reflexivity. Qed.
@@ -166,7 +167,7 @@ Proof. intros f model lo hi. split; intros H; exact H. Qed.
    theories/LinuxProcessSem/State.v:1493 added `if negb (access_okb a 1) then O` as the
    first test of every step (at f1006fe8 the Fixpoint went straight to `match mp a`), so
    both of these walks are FALSE of a name at or above TASK_SIZE and now ask for the
-   bound.  Measured at AsanWSys.v:173 chars 45-56 in a farm round:
+   bound.  Measured at AsanWSys.v:173 chars 45-56 in a build-cluster round:
    "Unable to unify "S (length [])" with "if negb (access_okb a 1) then 0%nat else
    1%nat"" -- the base case, where the old `reflexivity` met the new guard.  TASK_SIZE
    is 2 ^ 47, so the `<= 2 ^ 64` bounds this file's callers already carry do NOT imply
@@ -175,8 +176,8 @@ Proof. intros f model lo hi. split; intros H; exact H. Qed.
    (read_cstr_of_rdn / read_cstr_aux_toolong_of_rdn): access_okb_one
    (LPS@75d69e00 State.v:1574, `access_okb a 1 = (bv_unsigned a <? TASK_SIZE)`) and
    bv_unsigned_succ_below_task_size (State.v:1583), both reachable through the State
-   import at :9.  Nothing is weakened: the conclusion is untouched and the callers
-   (:394 open_acc_ok, :478 cstr_len_toolong) already hold the bound. *)
+   import at :10.  Nothing is weakened: the conclusion is untouched and the callers
+   (:396 open_acc_ok, :480-482 cstr_len_toolong) already hold the bound. *)
 Lemma cstr_len_of_rdn : forall segs mem (p : list byte) (a : word) (fuel : nat),
   (length p < fuel)%nat -> ~ In (Z_to_bv 8 0) p ->
   (bv_unsigned a + Z.of_nat (length p) < TASK_SIZE)%Z ->
@@ -209,7 +210,7 @@ Qed.
 
 Lemma cstr_len_toolong : forall segs mem (bs : list byte) (a : word),
   ~ In (Z_to_bv 8 0) bs ->
-  (* Same new guard as cstr_len_of_rdn (:181), over every byte this walk steps.  The
+  (* Same new guard as cstr_len_of_rdn (:183), over every byte this walk steps.  The
      model's own twin states it this way too (LPS@75d69e00 Common/FileSim.v:388,
      read_cstr_aux_toolong_of_rdn), with `<=` rather than `<` because the walk stops
      after the last byte instead of reading a terminator past it. *)
@@ -395,7 +396,7 @@ Local Existing Instance PropExec.fx0.
 Lemma open_acc_ok : forall S model (p : list byte),
   ms_rom S = seg_rom segs ->
   (length p <= 4095)%nat -> ~ In (Z_to_bv 8 0) p ->
-  (* NEW, cstr_len_of_rdn's new premise (:181), in path_cstr_latch's slot and with its
+  (* NEW, cstr_len_of_rdn's new premise (:183), in path_cstr_latch's slot and with its
      exact shape so the three callers pass the Hts they already carry.  The `<= 2 ^ 64`
      bound two lines down is the copy-in ledger's, is weaker (TASK_SIZE is 2 ^ 47), and
      does NOT imply this one. *)
@@ -418,9 +419,9 @@ Lemma path_cstr_latch : forall S (p : list byte),
      State.read_cstr_aux now tests `access_okb a 1` at every byte it steps
      (LPS@75d69e00 State.v:1377, Common/FileSim.v:389-399), so read_cstr_of_rdn needs
      the last stepped byte below TASK_SIZE -- the range strncpy_from_user refuses.  Same
-     cause and same cure as NodesOpenCfg.v:176 and Lib/Nodes.v:111; measured in this
+     cause and same cure as NodesOpenCfg.v:178 and Lib/Nodes.v:111; measured in this
      tree at NodesOpenCfg.v:191 ("No such assumption",
-     a farm round), this file being NOT-BUILT in that round. *)
+     a build-cluster round), this file being NOT-BUILT in that round. *)
   (bv_unsigned (rg S 11) + Z.of_nat (length p) < TASK_SIZE)%Z ->
   rdn segs (ms_mem S) (rg S 11) (length p + 1) = Some (p ++ [Z_to_bv 8 0]) ->
   read_cstr (ms_read_byte (latch S)) (ms_gpr (latch S) 1) = CstrOk p.
@@ -452,11 +453,11 @@ Theorem rzc_openat_toolong_nl : forall ms model w (bs : list byte) K,
   no_lazy model (bv_unsigned (rg ms 11)) (bv_unsigned (rg ms 11) + 4096) ->
   (* NEW at this revision, the reservation slot only: advance_past_svc clears ms_resv
      (LPS@75d69e00 Run.v:225), so the successor these premises describe -- the one
-     rzc_ret_copyins_nl (:294) and rzc_det_nl (:271) hand back as
+     rzc_ret_copyins_nl (:326) and rzc_det_nl (:301) hand back as
      `advance_past_svc (set_gpr0 ms r)` -- carries `None` there, and `(ms_resv ms)`
-     named a state the machine never reaches.  Same move at :449, :480, :482, :516,
-     :518, :561, :651 and :675; measured at AsanWSys.v:138 in
-     a farm round. *)
+     named a state the machine never reaches.  Same move at :500, :531, :533, :567,
+     :569, :614, :704 and :728; measured at AsanWSys.v:138 in
+     a build-cluster round. *)
   realizes_cfg segs cfg
     (mkCfg (setx ms 10 (errno_ret ENAMETOOLONG) (ms_pc_val ms + Z_to_bv 64 4) None (ms_mem ms)) model) K ->
   realizes_cfg segs cfg (mkCfg ms model) K.
@@ -474,7 +475,7 @@ Proof.
   - unfold open_copyins. rewrite lg1, (mrb_latch segs ms Hrom). change path_max with 4096%nat.
     rewrite <- Hlen.
     (* cstr_len_toolong's new TASK_SIZE premise, in the slot read_cstr_toolong_of_rdn
-       already has one line up at :425/:429; Hts is this theorem's own and Hlen turns
+       already has one line up at :470/:474; Hts is this theorem's own and Hlen turns
        its 4096 into `Z.of_nat (length bs)`. *)
     rewrite (cstr_len_toolong segs (ms_mem ms) bs (rg ms 11) Hnz
                ltac:(rewrite Hlen; change (Z.of_nat 4096) with 4096%Z; exact Hts))
@@ -491,7 +492,7 @@ Theorem rzc_openat_enoent_nl : forall ms model w (p : list byte) K,
   (length p <= 4095)%nat -> ~ In (Z_to_bv 8 0) p ->
   rdn segs (ms_mem ms) (rg ms 11) (length p + 1) = Some (p ++ [Z_to_bv 8 0]) ->
   (bv_unsigned (rg ms 11) + Z.of_nat (length p) + 1 <= 2 ^ 64)%Z ->
-  (* NEW, path_cstr_latch's new premise; see :358. *)
+  (* NEW, path_cstr_latch's new premise; see :425. *)
   (bv_unsigned (rg ms 11) + Z.of_nat (length p) < TASK_SIZE)%Z ->
   no_lazy model (bv_unsigned (rg ms 11)) (bv_unsigned (rg ms 11) + Z.of_nat (length p) + 1) ->
   (p = [] \/ (openat_plain_name p = true /\ fs_lookup (m_fs model) p = None)) ->
@@ -520,7 +521,7 @@ Theorem rzc_openat_file_nl : forall ms model w (p : list byte) (d : list byte) K
   (length p <= 4095)%nat -> ~ In (Z_to_bv 8 0) p ->
   rdn segs (ms_mem ms) (rg ms 11) (length p + 1) = Some (p ++ [Z_to_bv 8 0]) ->
   (bv_unsigned (rg ms 11) + Z.of_nat (length p) + 1 <= 2 ^ 64)%Z ->
-  (* NEW, path_cstr_latch's new premise; see :358. *)
+  (* NEW, path_cstr_latch's new premise; see :425. *)
   (bv_unsigned (rg ms 11) + Z.of_nat (length p) < TASK_SIZE)%Z ->
   no_lazy model (bv_unsigned (rg ms 11)) (bv_unsigned (rg ms 11) + Z.of_nat (length p) + 1) ->
   path_eqb p [] = false -> openat_plain_name p = true -> fs_lookup (m_fs model) p = Some d ->
@@ -557,7 +558,7 @@ Theorem rzc_openat_dot_nl : forall ms model w KA KB,
   rdn segs (ms_mem ms) (rg ms 11) 2 = Some (dot_path ++ [Z_to_bv 8 0]) ->
   (bv_unsigned (rg ms 11) + 2 <= 2 ^ 64)%Z ->
   (* NEW, path_cstr_latch's new premise, stated over the two bytes this walk reads; see
-     :358. *)
+     :425. *)
   (bv_unsigned (rg ms 11) + 2 <= TASK_SIZE)%Z ->
   no_lazy model (bv_unsigned (rg ms 11)) (bv_unsigned (rg ms 11) + 2) ->
   fd_lookup (m_fds model) (alloc_fd (m_fds model)) = None ->

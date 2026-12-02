@@ -1,0 +1,175 @@
+                                                  
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+
+
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Z_tr_rod Z_tr_kit Z_ukit Z_defl_kit Z_tr_cb1.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
+  RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow6.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+(* kr_t_Zgs_dist1: the encoded 1.3.1 proofs, dropped with them *)
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+(* local copy of the swrap modulus fact (Z_defl_kit.swrap32_mod32 is admitted there) *)
+Lemma swrap_mod_loc : forall (n : N) x k, 0 <= k <= Z.of_N n -> (bv_swrap n x) mod 2^k = x mod 2^k.
+Proof.
+  intros n x k Hk. unfold bv_swrap, bv_wrap, bv_half_modulus, bv_modulus.
+  set (M := 2 ^ Z.of_N n). set (h := M / 2).
+  assert (HM : M = 2^(Z.of_N n - k) * 2^k) by (unfold M; rewrite <- Z.pow_add_r by lia; f_equal; lia).
+  assert (Hk2 : 0 < 2^k) by (apply Z.pow_pos_nonneg; lia).
+  assert (Hr : 0 < 2^(Z.of_N n - k)) by (apply Z.pow_pos_nonneg; lia).
+  assert (HMp : 0 < M) by (rewrite HM; apply Z.mul_pos_pos; assumption).
+  pose proof (Z.div_mod (x + h) M ltac:(lia)) as D.
+  replace ((x + h) mod M - h) with (x + (- ((x + h) / M) * 2^(Z.of_N n - k)) * 2^k).
+  - apply Z.mod_add. lia.
+  - rewrite HM in D at 1. set (q := (x + h) / M) in *. set (r := 2^(Z.of_N n - k)) in *. set (t := 2^k) in *. clearbody q r t. lia.
+Qed.
+
+Lemma swrap32_mod32_loc : forall z, bv_swrap 32 z mod 2^32 = z mod 2^32.
+Proof. intros z. apply (swrap_mod_loc 32). cbn. lia. Qed.
+
+
+
+
+
+
+
+
+
+Lemma wb32_s1 : forall S, bv_swrap 32 (bv_wrap 32 (S mod 18446744073709551616) ≫ 8) = (S mod 4294967296) / 256.
+Proof.
+  intros S. rewrite Z.shiftr_div_pow2 by lia.
+  assert (H1 : bv_wrap 32 (S mod 18446744073709551616) = S mod 4294967296).
+  { unfold bv_wrap, bv_modulus. cbn [Z.of_N]. apply Z.mod_mod_divide. exists (2^32). reflexivity. }
+  rewrite H1. pose proof (Z.mod_pos_bound S 4294967296 ltac:(lia)). apply bv_swrap32_id. lia.
+Qed.
+Lemma b1_srlw_s1 : forall S e, S mod 4294967296 = e mod 4294967296 ->
+  bv_unsigned (wz (bv_swrap 32 (bv_wrap 32 (S mod 18446744073709551616) ≫ 8))) mod 2^8 = wrap8 (Z.shiftr (wrap16 (wrap32 e)) 8) mod 2^8.
+Proof.
+  intros S e E. rewrite wb32_s1. pose proof (Z.mod_pos_bound S 4294967296 ltac:(lia)).
+  rewrite unsigned_wz_pos by lia. rewrite E.
+  pose proof (Z.mod_pos_bound e 4294967296 ltac:(lia)).
+  unfold wrap8, wrap16, wrap32. change 255 with (Z.ones 8). change 65535 with (Z.ones 16). change 4294967295 with (Z.ones 32). rewrite !Z.land_ones by lia.
+  rewrite !Z.shiftr_div_pow2 by lia. change (2^8) with 256 in *. change (2^16) with 65536 in *. change (2^32) with 4294967296 in *.
+  Z.div_mod_to_equations. lia.
+Qed.
+
+Lemma shl48_bridge : forall (T d : Z), Z.land (T mod 18446744073709551616) 65535 = d ->
+  wz ((T mod 18446744073709551616) ≪ 48) = wz (d * 281474976710656).
+Proof.
+  intros T d H. apply Z_to_bv_eqm. rewrite Z.shiftl_mul_pow2 by lia.
+  pose proof (Z.mod_pos_bound T 18446744073709551616 ltac:(lia)) as Hx.
+  change 65535 with (Z.ones 16) in H. rewrite Z.land_ones in H by lia.
+  subst d. set (x := T mod 18446744073709551616) in *. clearbody x.
+  pose proof (Z.div_mod x (2^16) ltac:(lia)) as DM.
+  assert (E : x * 2^48 = (x mod 2^16) * 2^48 + (x / 2^16) * 2^64).
+  { replace (x * 2^48) with ((2^16 * (x / 2^16) + x mod 2^16) * 2^48) at 1 by (f_equal; lia). ring. }
+  rewrite E, Z.mod_add by lia. reflexivity.
+Qed.
+
+Ltac to_if := repeat (lazymatch goal with |- evt _ _ (MS _ _ (if _ then _ else _) _ _ _ _) => fail | _ => zs end).
+
+Section DIST1.
+Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (fj : list byte) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : slow_ctx L inp rest0 lo r me.
+Hypothesis HFL : 0 <= flush <= 5.
+
+Definition KT1 (Q : machine_state -> Prop) (X : deflate_state) : Prop :=
+  forall (y1 y5 y6 y7 y15 y16 y17 y28 y29 y30 y31 : word) (m' : mem),
+    SINV L flush rest0 lo r fj me (sdist1 X) m' ->
+    evt usegs Q (MS (slowR L flush r y1 y5 y6 y7 (wz (ds_strstart X)) (wz (ds_lookahead X)) (wz 0x11af0) (wz (sdist_D X)) (wz (sdist_D X * 281474976710656)) y15 y16 y17 y28 y29 y30 y31)
+                    F (wz 0x1a124) fc None m' (seg_rom usegs)).
+
+Lemma slow_tdist1 : forall (Q : machine_state -> Prop) (X : deflate_state)
+    (y1 y5 y6 y7 y11 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word) (m : mem),
+  SINV L flush rest0 lo r fj me X m ->
+  strip_inv X -> 3 <= ds_prev_length X -> 1 <= ds_lookahead X <= 65536 -> ds_w_size X = 32768 -> ds_lit_bufsize X = 16384 ->
+  KT1 Q X ->
+  evt usegs Q (MS (slowR L flush r y1 y5 y6 y7 (wz (ds_match_length X)) y11 (wz (ds_prev_length X)) y13 y14 y15 y16 y17 y28 y29 y30 y31) F (wz 0x1a02c) fc None m (seg_rom usegs)).
+Proof using CTX inp.
+  intros until m. intros (DR & DOUT & ROOM & FR & STK & MU & WM & MI) SV PL3 RLA WS LBS HK.
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+  destruct SV as [Rstr Rsl Rlook Rih Rhm Rwm Rhs Rml Rms Rpl Rpm Rma Rstrat Rlazy Rsn Rse Rwb Rhb Rpb Rlfc Rdfc].
+  rewrite WS in *.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1].
+  open_A GA. open_D GD. open_pend Gpend. open_ct Glt.
+  pose proof (ln_pend _ LENS) as Lpend. pose proof (ln_ltf _ LENS) as Lltf.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  unfold slowR. unfold slow_frame in FR. unfold slow_W in MU.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L + 212, dl_As L + 2504); (dl_As L + 5881, dl_As L + 5968); (dl_Ab L, dl_Ab L + 65536)] mA) as MUf. pose proof (wmono_refl usegs mA) as WMf.
+  do 9 zs.
+  destruct (dist_reg_facts (ds_strstart X) (ds_prev_match X) ltac:(lia) Rpm) as [Rdv Edv]. unfold dist_reg in Rdv, Edv.
+  remember (bv_swrap 32 (bv_unsigned (wz (ds_strstart X)) + Z.lxor (bv_unsigned (sx32 (wz (ds_prev_match X)))) 18446744073709551615)) as dv eqn:Edvdef.
+  rewrite Edvdef in Edv. rewrite swrap32_mod32_loc in Edv. rewrite unsigned_lit in Edv by lia. apply box in Edv.
+  br_false.
+  do 3 zs. zs. rewrite xor_guard by lia. br_false. zs. br_false. do 2 zs.
+  pb_store Gpend (ds_pending_buf X) 65536 (dl_Ab L) (ds_lit_bufsize X + ds_sym_next X) (wrap8 (sdist X)) ltac:(unfold sdist; apply tally_b0; exact (unbox _ Edv)).
+  do 6 zs. br_false. do 3 zs. zs. rewrite xor_guard by lia. br_false. zs. br_false. do 1 zs.
+  pb_store Gpend (arr_set (ds_pending_buf X) (ds_lit_bufsize X + ds_sym_next X) (wrap8 (sdist X))) 65536 (dl_Ab L) (ds_lit_bufsize X + ds_sym_next X + 1)
+    (wrap8 (Z.shiftr (sdist X) 8)) ltac:(unfold sdist; apply b1_srlw_s1; exact (unbox _ Edv)).
+  do 3 zs.
+  zs.
+  replace (Z.land (ds_prev_length X + -3) 255) with (wrap8 (ds_prev_length X - 3)) by (unfold wrap8; f_equal; lia).
+  assert (Rlc : 0 <= wrap8 (ds_prev_length X - 3) < 256) by (apply wrap8_range).
+  name_mem mB.
+  assert (RLB : relro_clean mB) by (apply (slow_relro L inp rest0 lo r me CTX); unfold slow_W; exact MU).
+  (* 1.4: _length_code is file-static, addressed pc-relative (auipc + add): no GOT read *)
+  clear RLB.
+  to_if. br_false.
+  do 3 zs. zs. rewrite xor_guard by lia. br_false. zs. br_false. do 5 zs.
+  pb_store Gpend (arr_set (arr_set (ds_pending_buf X) (ds_lit_bufsize X + ds_sym_next X) (wrap8 (sdist X))) (ds_lit_bufsize X + ds_sym_next X + 1) (wrap8 (Z.shiftr (sdist X) 8)))
+    65536 (dl_Ab L) (ds_lit_bufsize X + ds_sym_next X + 2) (wrap8 (wrap8 (ds_prev_length X - 3)))
+    ltac:(rewrite unsigned_lit by lia; unfold wrap8; change 255 with (Z.ones 8); rewrite !Z.land_ones by lia; change (2^8) with 256; Z.div_mod_to_equations; lia).
+  zs. assert (HL : 0 <= Z.land (ds_prev_length X + -3) 255 < 256) by (change 255 with (Z.ones 8); rewrite Z.land_ones by lia; pose proof (Z.mod_pos_bound (ds_prev_length X + -3) (2^8) ltac:(lia)); lia).
+  replace (bv_ltu (wz 18446744073709478671) (wz (Z.land (ds_prev_length X + -3) 255))) with false; [cbv iota | symmetry; br_norm; apply Z.ltb_ge; lia].
+  assert (MIB : mem_inv usegs _) by eassumption.
+  pose proof (rod_length_code _ MIB) as TLC. unfold Z_LENGTH_CODE in TLC.
+  zs.
+  ld8ro TLC length_code_a 256 72944 (wrap8 (ds_prev_length X - 3)) lcode Elcode ltac:(pose proof (length_code_range (wrap8 (ds_prev_length X - 3)) Rlc); lia).
+  clear TLC.
+  pose proof (length_code_range (wrap8 (ds_prev_length X - 3)) Rlc) as Rcode. rewrite <- Elcode in Rcode.
+  zs. zs. zs. assert (HD : 0 <= lcode < 256) by lia.
+  replace (bv_ltu (wz (18446744073709551615 - (dl_As L + 212))) (wz ((lcode + 257) ≪ 2))) with false; [cbv iota | symmetry; br_norm; rewrite Z.shiftl_mul_pow2 by lia; rewrite unsigned_lit by lia; apply Z.ltb_ge; lia].
+  replace (wz (lcode ≪ 2 + (dl_As L + 212))) with (wz (dl_As L + 212 + 4 * lcode)) by (f_equal; rewrite Z.shiftl_mul_pow2 by lia; lia).
+  pose proof (u16arr_read usegs _ (dl_As L + 212) (avct (ds_dyn_ltree_fc X) (ds_dyn_ltree_dl X) 573) (2 * (lcode + 257))
+                (wz (arr_get (ds_dyn_ltree_fc X) (lcode + 257))) (wa (dl_As L + 212 + 4 * lcode + 1028)) Glt
+                (avct_nth_fc _ _ 573 (lcode + 257) ltac:(lia)) ltac:(lia) ltac:(unfold wa; f_equal; lia)) as RD.
+  zs. replace (wz (dl_As L + 212 + (lcode + 257) ≪ 2)) with (wa (dl_As L + 212 + 4 * lcode + 1028)) by (unfold wa; f_equal; rewrite Z.shiftl_mul_pow2 by lia; lia).
+  zs. clear RD. zs. zs.
+  pose proof (tally_dd_mod _ (ds_strstart X - 1 - ds_prev_match X) (unbox _ Edv)) as EDD.
+  replace ((ds_strstart X - 1 - ds_prev_match X + -1) mod 2 ^ 16) with (sdist_D X) in EDD by (unfold sdist_D; f_equal; lia).
+  apply box in EDD.
+  assert (Rdd : 0 <= sdist_D X) by (unfold sdist_D; apply Z.mod_pos_bound; lia).
+  remember (sdist_D X) as dd eqn:Edd.
+  ct_store_fc Glt (ds_dyn_ltree_fc X) (ds_dyn_ltree_dl X) 573 (dl_As L + 212) (lcode + 257) (wrap16 (arr_get (ds_dyn_ltree_fc X) (lcode + 257) + 1))
+    ltac:(first [apply le2_swrap16_inc_mod | apply le2_swrap16_inc | apply le2_sx16_inc]; apply Rlfc; lia).
+  do 4 zs.
+  name_mem mC.
+  tr_groups MUf WMf.
+  subst dd lcode. unfold KT1 in HK.
+  pose proof (unbox _ EDD) as EDD0. rewrite (shl48_bridge _ _ EDD0).
+  assert (Ea3 : ((ds_strstart X + Z.lxor (bv_unsigned (sx32 (wz (ds_prev_match X)))) 18446744073709551615 + -1) mod 18446744073709551616) mod 65536 = sdist_D X) by (rewrite <- EDD0; change 65535 with (Z.ones 16); rewrite Z.land_ones by lia; reflexivity).
+  rewrite Ea3.
+  eapply HK.
+  all: try exact (unbox _ EDD).
+  split; [split|].
+  - exact ZS.
+  - unfold sdist1. cbv zeta. constructor;
+      [do 5 eexists; exact GA | exact GB| exact GC| do 5 eexists; unfold dsD_cells; dsred; close_cells GD
+      | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+      | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens_set LENS | exact LAY1].
+  - split; [apply (dout_munch _ mA mC L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+    split; [exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption].
+Qed.
+End DIST1.

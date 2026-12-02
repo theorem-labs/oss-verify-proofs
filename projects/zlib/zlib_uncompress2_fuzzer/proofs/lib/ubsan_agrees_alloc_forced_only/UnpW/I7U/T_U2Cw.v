@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
@@ -37,7 +39,7 @@ Definition L_UW_EPI : Z := 97412.    (* [comment removed for export] *)
 Definition L_UW_TAIL : Z := 97452.   (* [comment removed for export] *)
 
 Section Uw.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis MEMCPY : memcpy_spec_t.
 
 (* [comment removed for export] *)
@@ -414,7 +416,7 @@ Proof.
     zstep Rfd.                        (* [comment removed for export] *)
     zstep Rfd. zlit.                  (* [comment removed for export] *)
     tstep1 Rfd.                       (* sw a2,72(s3): wsize *)
-    (* a worker 1.4 UBSan: whave (p+76) and wnext (p+80) are cleared by two sw (76 is not 8-aligned), not one sd *)
+    (* 1.4 UBSan: whave (p+76) and wnext (p+80) are cleared by two sw (76 is not 8-aligned), not one sd *)
     tstep1 Rfd.                       (* sw zero,76(s3) *)
     tstep1 Rfd.                       (* sw zero,80(s3) *)
     match goal with H1 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 76) 0, H2 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 80) 0 |- _ =>
@@ -655,7 +657,7 @@ Definition fp_check_t (u p : Z) : list (Z * Z) :=
   [(p + 8, 4); (p + 40, 16); (u + -384, 128); (u + 40, 16); (u + 96, 8); (u + -168, 8)].   (* [comment removed for export] *)
 
 Section WITH_ADLER.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLER : adler32_spec_t.
 
 (* [comment removed for export] *)

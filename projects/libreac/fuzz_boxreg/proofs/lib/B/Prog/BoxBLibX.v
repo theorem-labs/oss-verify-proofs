@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCfn.v (origin/ossv/recipes c8557374ad2), the ASan+UBSan twin of lib/A/ACfn.v, as lib/A/Prog/BoxLibX.v copies ACfn.v for the ASan build, with its module paths changed, its addresses moved to libreac/fuzz_boxreg's ASan+UBSan build (fuzz_boxreg.asan-ubsan), its names given the B forms of lib/B/Prog (A_ -> AB_, RA_ -> RAB_, a B suffix on the constants, tfib_ -> tbfib_, so that a file may import both), and the three changes below. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YCfn.v (theorem-labs/oss-verify-proofs@a6839bb9e433), the ASan+UBSan twin of lib/A/ACfn.v, as lib/A/Prog/BoxLibX.v copies ACfn.v for the ASan build, with its module paths changed, its addresses moved to libreac/fuzz_boxreg's ASan+UBSan build (fuzz_boxreg.asan-ubsan), its names given the B forms of lib/B/Prog (A_ -> AB_, RA_ -> RAB_, a B suffix on the constants, tfib_ -> tbfib_, so that a file may import both), and the three changes below. *)
 (* The whole-run contract of LLVMFuzzerTestOneInput on fuzz_boxreg.asan-ubsan (0x7ffac, 1058 instructions): the
    hypothesis that the ported ASan+UBSan top (TFIB_TB, lib/A/BoxTFIB.v) consumes, in cgif's shape (tbfib_lib_pre_x,
    tbfib_lib_post_x, tbfib_lib_contract_x, tbfib_lib_contract_x_all). Statement only.
@@ -31,8 +31,8 @@
      needs it at ak_path), so cgif's sink record has no instance here. The sink and meta invariants are therefore two
      variables of the section, SINKN (in place of asink_none segs tfib_K) and METAI (in place of ameta_inv segs
      tfib_K), which the ported top instantiates; tbfib_lib_contract_x_all takes them as its two last arguments.
-     fuzz_grant instead copies lib/Reusable/YE00.v and lib/Reusable/YE01.v (a working branch f8f56869a0c) and
-     lib/A/AB1v.v and lib/A/AE2k.v (03b974dd117, its tfib_K moved to fuzz_grant.asan), and its lib/A/ACfn.v uses them
+     fuzz_grant instead copies lib/Reusable/YE00.v and lib/Reusable/YE01.v and
+     lib/A/AB1v.v and lib/A/AE2k.v (its tfib_K moved to fuzz_grant.asan), and its lib/A/ACfn.v uses them
      unchanged.
    - arodata_okS segs B RLO RHI is lib/A/Prog/BoxBase.v's arodata_okP segs RLO RHI B: the same read-only predicate
      (in_roP is arodata_okS's premise), with the arguments in BoxBase.v's order.
@@ -100,7 +100,7 @@ Fs.fs_sorted (m_fs md) = true /\
 METAI ly (rd W mem) M /\
 mo_ok MT S (XM_LIB n) /\
 (* the rounding mode at the harness entry, as in lib/A/Prog/BoxLibX.v: the core's fx-slot premise
-   (a Theorem Labs lane, bd0315ce146 ACfn.v:104), handed down to the snprintf wrapper. *)
+   (a Theorem Labs lane, ACfn.v:104), handed down to the snprintf wrapper. *)
 Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0.
 Definition tbfib_lib_post_x (regs : bvmap 5 word) (ly : alayout) (S : astate) (W : world segs) (mem : word -> option byte) (md : Model)
 (p n : Z) (M : Z) (l : lleaf)

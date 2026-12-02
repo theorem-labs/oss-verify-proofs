@@ -89,10 +89,10 @@ jobs:
           fi
           [ -s "$RUNNER_TEMP/units.txt" ] || { echo "::error::no harness to check: nothing examined"; exit 1; }
           # --hosted leaves out each unit whose measured check is longer than any hosted job may run
-          # (pack.SWEEP_TIMES against pack.HOSTED_CAP) and gives the plan a sentence about each, which
-          # the summary below carries: a reader sees which units this week did not check and how old the farm
-          # check that still stands for each is.
-          # 40 shards.  pack.jobs_needed says the units pack.SWEEP_TIMES times, less the three --hosted leaves
+          # (tools/oft/templates/sweep-times.tsv against pack.HOSTED_CAP) and gives the plan a sentence about
+          # each, which the summary below carries: a reader sees which units this week did not check and how
+          # old the farm check that still stands for each is.
+          # 40 shards.  pack.jobs_needed says the units sweep-times.tsv times, less the four --hosted leaves
           # out, need 35 jobs to keep every job holding more than one of them inside pack.CAP, 210 minutes, and
           # the plan gives a job of its own to each proved unit no run ever saw finish as well: 1 of those in
           # the public tree on 2026-11-09 and 3 here.  210 minutes is about 3.8 hours with a shard's own 8-13
@@ -221,10 +221,32 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$SAMPLE" ] || { echo "::error::no planned harness has published builds: nothing to snapshot"; exit 1; }
-          commit="$(python -c 'import yaml; print(yaml.safe_load(open("release.yaml"))["semantics"]["commit"])')"
-          # the model repository keeps elf-snapshot at tools/elf_snapshot.py (2afba80c has no package/tools/)
-          curl -fsSL -o "$RUNNER_TEMP/elf_snapshot.py" \
-            "https://raw.githubusercontent.com/theorem-labs/rocq-linux-process-semantics/$commit/tools/elf_snapshot.py"
+          read -r -a sample <<< "$SAMPLE"
+          # Each unit's elf-snapshot is its model's: release.yaml's semantics.commit, or the one its project names
+          # (projects/<p>/project.yaml `semantics`, OSSV-769), or the one its own harness names over its project's
+          # (projects/<p>/<h>/harness.yaml `semantics`, OSSV-775), as the resolver reads it per unit (`<unit> <commit>
+          # <checker> own|default`), since elf-snapshot differs between models (blob 1161a2e0 at f1006fe8, 40a3bb53 at
+          # c0dd863a).  The model repository keeps it at tools/elf_snapshot.py (2afba80c has no package/tools/), a
+          # file of the cut the checker image is built from, so it runs from that cut once the cut's hash is the one
+          # the image pins: tools/oft/ci/model-cut.sh, which images.yml's line_model step runs too, cuts release.yaml's
+          # model by toolchain/lps-core.paths and holds it to toolchain/checker.Dockerfile's LPS_TREE_SHA256, cuts a
+          # project's or a harness's own model by its line of tools/oft/model.yaml and holds it to that line's sha256,
+          # and leaves only a cut whose hash it checked.  Each model is fetched and checked once.
+          PYTHONPATH=tools python -m oft.unitmodel "${sample[@]}" > "$RUNNER_TEMP/models.txt"
+          mkdir -p "$RUNNER_TEMP/model"
+          declare -A snapshot=()
+          while read -r -u 3 unit commit _checker own; do
+            [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::$unit's model commit is '$commit'"; exit 1; }
+            cut="$RUNNER_TEMP/model/$commit"
+            snapshot[$unit]="$cut/tools/elf_snapshot.py"
+            if [ ! -d "$cut" ]; then
+              if [ "$own" = own ]; then by=line; else by=paths; fi
+              bash tools/oft/ci/model-cut.sh "$by" "$commit" "$cut"
+              [ -f "$cut/tools/elf_snapshot.py" ] ||
+                { echo "::error::the model $commit's cut holds no tools/elf_snapshot.py"; exit 1; }
+            fi
+            echo "$unit: elf-snapshot of the model $commit, from its cut, sha256 $(< "$cut.sha256")"
+          done 3< "$RUNNER_TEMP/models.txt"
           mkdir -p "$RUNNER_TEMP/assets" "$RUNNER_TEMP/snap"
           read -r -a projects <<< "$SAMPLE_PROJECTS"
           releases="$(PYTHONPATH=tools python -c 'from oft import fetch; print("/".join(fetch.RELEASES.split("/")[3:5]))')"
@@ -235,12 +257,11 @@ jobs:
           done
           ./oft fetch --source "$RUNNER_TEMP/assets" "${projects[@]}"
           n=0
-          read -r -a sample <<< "$SAMPLE"
           for unit in "${sample[@]}"; do
             for elf in projects/"${unit%%/*}"/bin/"${unit#*/}"/*; do
               out="$RUNNER_TEMP/snap/${unit//\//__}/$(basename -- "$elf")"
               mkdir -p "$out"
-              python "$RUNNER_TEMP/elf_snapshot.py" "$elf" "$out/Image.v" --prefix Image --module-name M --namespace X
+              python "${snapshot[$unit]}" "$elf" "$out/Image.v" --prefix Image --module-name M --namespace X
               n=$((n + 1))
             done
           done

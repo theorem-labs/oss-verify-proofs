@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the VCommon proof library over the revised model). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -431,13 +432,13 @@ Proof.
     rewrite (access_okb_of_le b1 0) by lia. reflexivity. }
   assert (Hacc : import_iovecs_accesses (ms_read_byte ms) iov (Z_to_bv 64 1) = [(iov, 16%nat)]).
   { unfold import_iovecs_accesses. rewrite (proj2 (bv_eqb_eq _ _) eq_refl).
-    (* `reflexivity` WAS here, and a farm round measured it at :433
+    (* `reflexivity` WAS here, and a build-cluster round measured it at :433
        chars 46-57: "Unable to unify "[(iov, 16%nat)]" with "if negb true then [] else
        iovec_entry_accesses (ms_read_byte ms) iov"".  At this revision the entry's
        ledger is no longer a literal: iovec_entry_accesses reads the descriptor, so the
        tail needs the array, not conversion.  This is the twin of LibWritev.v:611-614,
        already ported in this tree, copied with segs explicit because the section
-       variable is discharged here (same as :428's read_iovec_entry_of_array). *)
+       variable is discharged here (same as :430's read_iovec_entry_of_array). *)
     rewrite (access_okb_of_le iov 16) by lia. cbn [negb].
     exact (iovec_entry_accesses_of_array segs ms b1 (Z_to_bv 64 0) [] iov eq_refl Harr). }
   (* LPS 08b1429: the node reads the same over a larger backing *)

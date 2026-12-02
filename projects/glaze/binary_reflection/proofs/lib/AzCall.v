@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader field co_rdr at the call node's cs_ok constructions). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.glaze.binary_reflection.lib Require BvWfKernel.
 From OSSVerify.Proofs.glaze.binary_reflection.lib Require WdZS.
 #[local] Ltac Zify.zify ::= WdZS.wd_zs_stock.   (* [comment removed for export] *)
@@ -1280,11 +1281,11 @@ Proof. pose proof sfloor_ge as SFG_.
          only rebinds the environment ([bind], [remove_pairs]); it never builds a
          model -- so [HC]'s own reader field discharges it with no model-move fact.
          an earlier commit added the field and patched this file's OTHER construction at
-         :2001 plus the four it enumerated (AzEntry.cs_ok_intro, :1941, AzOpNewTopA/B
+         :1956-2020 plus the four it enumerated (AzEntry.cs_ok_intro, :1941, AzOpNewTopA/B
          entry_cs_ok, As/BoDrvMainBridgeA:787).  The [assert (HCf : GPS.cs_ok ...)]
-         at :1258 is a FIFTH construction site and its sweep did not reach it: the
+         at :1260 is a FIFTH construction site and its sweep did not reach it: the
          sweep looked for 14-identifier destructure patterns, and this site builds
-         with [constructor] instead of destructuring.  Farm
+         with [constructor] instead of destructuring.  Build-cluster
          round reported it as AzCall.v:1277 "This proof is
          focused, but cannot be unfocused this way" -- chars 74-75 are the [}], i.e.
          one goal more than the bullet list covers, which is the signature of a

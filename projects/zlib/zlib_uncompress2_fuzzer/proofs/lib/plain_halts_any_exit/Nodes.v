@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/Nodes.v at 2afba80c0da4 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * Nodes — generic syscall nodes for the shape algebra, via the verified checker.
 

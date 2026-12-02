@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamPf.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfPf -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamPf.v to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMsnprintfPf -> lib.A.Rt. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: MODEL AGREEMENT.
 
    The shared snprintf contract (FMsnprintfShared.v, a Theorem Labs lane) states what a run prints with

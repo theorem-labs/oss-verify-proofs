@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's mmap base; the revised stack window; recorded proofs re-encoded or written as text where the change reaches them). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -404,7 +405,7 @@ Ltac kimg := split; [lia|]; split; [lia|]; intros i Hi;
     - cbn [kentry_ok]. unfold flat, estart, elenZ. cbn [a_base a_off edenot ev E8].
       (* #38 rule 12i: kn8's window row is now [stack_window_depth], so [u_small]
          must be instantiated at that symbol rather than at 8388608, which no
-         longer occurs.  An earlier farm round named this line exactly. *)
+         longer occurs.  An earlier build-cluster round named this line exactly. *)
       rewrite (u_small stack_window_depth) by (rewrite stack_window_depth_val; lia).
       rewrite stack_window_depth_val. split; [lia|]. intros d m Hd Hm.
       apply store_ok_cmem_win; [exact HJ8 | region_side | region_side].

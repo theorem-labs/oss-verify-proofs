@@ -20,7 +20,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Ltac solve_load ::= first [ solve_load_sh0 | solve_load_shlit | solve_load_base | solve_load_image ].
 Local Ltac acc_hint ::= acc_hint_sh.
 
-(* [U14B] A2 2026-11-12: zlib 1.4's inflateInit2_ zeroes the whole state block with memset (combined image: 0x8df00 jal
+(* zlib 1.4's inflateInit2_ zeroes the whole state block with memset (combined image: 0x8df00 jal
    __asan_memset with a0 = state, a1 = 0, a2 = 7176; 1.3.1 wrote the fields one by one).  The 7176 zero bytes as the 1.4
    inflate_state cells of U2AObj.istate_cells (33 head cells, 168 bytes), the 6992-byte arrays and the 16-byte tail
 . *)
@@ -61,7 +61,7 @@ Section S.
       (WLO WHI : Z),
     stk bsegs m lo (SP + -80) -> mem_inv bsegs m ->
     rt_got m -> rt_got_ric m -> rt_shbase m -> rt_inited m -> rt_layout m -> rt_real_mem m ->
-    (* [U14B] A2 2026-11-12: the 1.4 combined inflateInit_ frame: 80 bytes, ra and s0 .. s8 (InitB_pre) *)
+    (* the 1.4 combined inflateInit_ frame: 80 bytes, ra and s0 .. s8 (InitB_pre) *)
     rw_cells bsegs m (SP + -80) [C8 s8; C8 s7; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra] ->
     rw_cells bsegs m Zs (strm_cells next_in avail_in total_in next_out avail_out total_out (Z_to_bv 64 0) state
                                     (Z_to_bv 64 A_ZCALLOC) (Z_to_bv 64 A_ZCFREE) (Z_to_bv 64 0) data_type adler reserved p1 p2 p3) ->
@@ -69,7 +69,7 @@ Section S.
     shadow_bytes m (Z.shiftr Zs 3 + 2147450880) (Z.shiftr Zs 3 + 2147450880 + 14) (fun _ => 0) ->
     shadow_bytes m (Z.shiftr S 3 + 2147450880) (Z.shiftr S 3 + 2147450880 + 897) (fun _ => 0) ->
     wr_at bsegs m (shad Fu) 32 ->
-    (* [U14B] A2 2026-11-12: the state block's 64-aligned shadow window, for __asan_memset(S, 0, 7176) (the premises of
+    (* the state block's 64-aligned shadow window, for __asan_memset(S, 0, 7176) (the premises of
        U2BCall.asan_memset_callz; InitB gets them from AI_block, as UwB.win_hull does for the window) *)
     (WLO <= S /\ S + 7176 <= WHI /\ WLO mod 64 = 0 /\ WHI mod 64 = 0 /\ 0 <= WLO /\ WHI <= KEND) ->
     rng RNG (shad WLO) (shad WHI - shad WLO) -> wr_at bsegs m (shad WLO) (shad WHI - shad WLO) ->
@@ -79,8 +79,8 @@ Section S.
                  FR (ret_pc ra) fc None m' (seg_rom bsegs)
         /\ munch init_finW m m' /\ wmono bsegs m m' /\ mem_inv bsegs m'
         /\ stk bsegs m' lo SP
-        (* [U14B] A2 2026-11-12: zlib 1.4's inflateResetKeep stores strm->data_type = 0 (1.3.1 left it); measured: the
-           strm cells at the closing step of build c19 hold C4 (Z_to_bv 64 0) there (G's U1A cure C43) *)
+        (* zlib 1.4's inflateResetKeep stores strm->data_type = 0 (1.3.1 left it); measured: the
+           strm cells at the closing step of build c19 hold C4 (Z_to_bv 64 0) there (as in the ASan text) *)
         /\ rw_cells bsegs m' Zs (strm_cells next_in avail_in (Z_to_bv 64 0) next_out avail_out (Z_to_bv 64 0) (Z_to_bv 64 0)
                                             (Z_to_bv 64 S) (Z_to_bv 64 A_ZCALLOC) (Z_to_bv 64 A_ZCFREE) (Z_to_bv 64 0) (Z_to_bv 64 0)
                                             (Z_to_bv 64 1) reserved p1 p2 p3)
@@ -91,7 +91,7 @@ Section S.
                                       (Z_to_bv 64 (S + 1384)))
         /\ rw_cells bsegs m' (S + 168) [CB (Z.to_nat 6992) jarr]
         /\ rw_cells bsegs m' (S + 7160) (itail_cells (Z_to_bv 64 1) (Z_to_bv 64 (-1)) was pad))
-      (* [U14B] A2 2026-11-12: the registers InitB_pre's init_pre leaves at the zalloc call, with a0 = S *)
+      (* the registers InitB_pre's init_pre leaves at the zalloc call, with a0 = S *)
       (MS (mkR (Z_to_bv 64 581304) (Z_to_bv 64 (SP + -80)) gp tp t0 t1 t2 (Z_to_bv 64 (Zs + 80)) (Z_to_bv 64 (Zs + 72))
                (Z_to_bv 64 S) a1 a2 a3 a4 a5 a6 a7
                (Z_to_bv 64 7176) s3 (Z_to_bv 64 Zs) (Z_to_bv 64 2147450880)
@@ -114,7 +114,7 @@ Section S.
     assert (DJS : disjoint_from W (Z.shiftr S 3 + 2147450880) (Z.shiftr S 3 + 2147450880 + 897 - (Z.shiftr S 3 + 2147450880))).
     { subst W. cbn [disjoint_from]. rewrite !Z.shiftr_div_pow2 by lia. change (2^3) with 8. unfold ablk, AIMG_HI, KLS in FUB, SB. Z.div_mod_to_equations. lia. }
     pose proof (munch_refl W m) as MU. pose proof (wmono_refl bsegs m) as WM. subst W.
-    (* [U14B] A2 2026-11-12: the 1.4 walk.  (1) memset over the whole state block *)
+    (* the 1.4 walk.  (1) memset over the whole state block *)
     zrunb [0x8dec8].
     zs. (* jal __asan_memset (S, 0, 7176) *)
     callq (asan_memset_callz WLO WHI RNG).

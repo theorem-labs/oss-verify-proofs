@@ -4,28 +4,28 @@
 (* libreac/fuzz_pcap v1.9.0, BOTH ASan images: the deadness of the allocator's environment refusals, stated once, so that
    no walk re-derives it. Every statement is over the SHAPE of the refused request, as cgif_file_fuzzer's
    lib/YG0k.v:11-14 (theorem-labs/oss-verify-proofs@6b32741d849a) writes it: krefusable q = KMapUser | KMapFreeArray | KMmapSec, the
-   three kernel requests of the allocator model (Reusable/YG00.v:98-105) whose refused answer leads to PNull (malloc) or
+   three kernel requests of the allocator model (Reusable/YG00.v kreq) whose refused answer leads to PNull (malloc) or
    to a spin (free). No statement names a program counter; the pcs below are comments, measured on both images.
 
    How cgif makes a refusal dead (the form copied here). A refusal is dead when, at the machine's mmap ecall that answers
    the request, the refused outcome is NOT A STEP of the run's environment: lps's sstep_cfg drops an outcome that is a
    refusal while a non-refusal outcome exists (lps Run.v spurious_refusal_cfg / sstep_cfg_syscall), so with room in the
    budget and a free placement every step is a grant. cgif's allocator walks state this as a node with no spurious
-   branch (cgif lib/A/AFkn.v:767-804 node3, MAP_FIXED maps, sp := fun _ => false at :874; lib/A/AFjs.v:513-544 nodeS,
-   the secondary map, sp := fun _ => false at :595), fed by placement (AFkn.v PLACE; AFia.v sec_grant_exists_AR) and by
-   budget slack (AFkn.v:1203-1210 slack_at, AFjs.v:479-488 slackS, both from YG08.v mroom_slack / rroom_slack). The model
+   branch (cgif lib/A/AFkn.v:767-804 node3, MAP_FIXED maps, sp := fun _ => false in its proof; lib/A/AFjs.v nodeS,
+   the secondary map, sp := fun _ => false in its proof), fed by placement (AFkn.v PLACE; AFia.v sec_grant_exists_AR) and by
+   budget slack (AFkn.v slack_at, AFjs.v slackS, both from YG08.v mroom_slack / rroom_slack). The model
    half is image-free: on a path whose kernel answers are all grants, malloc is not PNull and free does not reach its
    spin (YG0d.v model_laws ml_malloc_ns / ml_free, atok, YG0d.v:185-207 amreal_SRr04).
 
    The two statement families, and the premise that kills a refusal in each (theories/Shapes.v):
    - agrees (asan_agrees / asan_ubsan_agrees, Statements.v:103-118: agrees_in Env.alloc_forced_only Budgets.Asan.lim_source
-     Budgets.Asan.lim_target): the sanitizer run has no budget exemption (Shapes.v:117-127); its limit is
-     Budgets.Asan.lim_target = 2^39 (Shapes.v:68-70), cgif's ASAN_VM_LMIN / ASAN_VM_LIMIT (YG0n.v:283-284, YG08.v:156
+     Budgets.Asan.lim_target): the sanitizer run has no budget exemption (Shapes.v:118-128); its limit is
+     Budgets.Asan.lim_target = 2^39 (Shapes.v:69-71), cgif's ASAN_VM_LMIN / ASAN_VM_LIMIT (this unit's YG0n.v:287-288, YG08.v:170
      vm_budget_slack). Killing premise: the 512 GiB FOOTPRINT, i.e. room eager_used + A_bytes + the request
-     <= vm_limit, which mroom (YG0n.v:545, from vm_budget_slack) gives: arefuse_room_agrees below. Form: *_dead_agrees,
+     <= vm_limit, which mroom (YG0n.v:565, from vm_budget_slack) gives: arefuse_room_agrees below. Form: *_dead_agrees,
      arefuse_node_agrees, over Env.alloc_forced_only (= the core's ACFG, which node_ok and srealizes use).
    - halts (asan_halts / asan_ubsan_halts, Statements.v:78-86: halts_within_budget Budgets.Standard.lim_source
-     Exits.ok_or_refused): Env.forced_only, and the premise ~ run_scfg_budget_refused (Shapes.v:282-287). Killing
+     Exits.ok_or_refused): Env.forced_only, and the premise ~ run_scfg_budget_refused (Shapes.v:283-288). Killing
      premise: at a configuration of such a run, ~ budget_refused_at, whose mmap clause is the negation of lps's own
      budget gate (lps Mmap.v mmap_budget_refused_b). Form: *_dead_halts, over Env.forced_only.
    WHICH FAMILY CITES WHICH IN PCAP'S PORT: both statements come from ONE ASan-side obligation run at the 2^39 limit under
@@ -48,18 +48,18 @@
      called from PopulateFreeArray 0x36330 [0x36380], failure -> NULL (0x36334 [0x36384]). FREE path: called from
      ReturnToAllocator 0x33b3c [0x33b8c] at 0x33c9c [0x33cec]; on failure ReturnToAllocator+0x2ec 0x33e28 [0x33e78] calls
      SealedHangOnAllocationFailure 0x33fac [0x33ffc], which SPINS (`j 0` at 0x33fd0 [0x34020]) when
-     sealed_report_in_progress is 0: the model's `spin` in ensure_free_array (YG00.v:262-279, spin_on_fail = true from
-    return_to_allocator :454-459). Its CHECK new_mapped <= kFreeArrayMax (2^29, loaded by the lui 0x20000 at 0x33ea0) is
+     sealed_report_in_progress is 0: the model's `spin` in ensure_free_array (YG00.v:263-280, spin_on_fail = true from
+    return_to_allocator :455-460). Its CHECK new_mapped <= kFreeArrayMax (2^29, loaded by the lui 0x20000 at 0x33ea0) is
     the bgeu at 0x33ea8 [0x33ef8].
    - KMmapSec (secondary map, flags 0x22 = MAP_PRIVATE|MAP_ANONYMOUS, address 0, prot 3): LargeMmapAllocator::Allocate
     0x35920 [0x35970] calls MmapOrDieOnFatalError 0x65cdc [0x65d2c] at 0x359d8 [0x35a28] (flags word 0x22 set by the addi
     at 0x65d30 [0x65d80], stored by the sw that follows it); internal_mmap call 0x65d60 [0x65db0]; ENOMEM test 0x65dc4-0x65dc8 [0x65e14-0x65e18]; a zero is
      NULL (`beqz a0` 0x359dc [0x35a2c]). The split primary/secondary is kMaxSize = 65536 (`lui a5,0x10` 0x356bc [0x3570c]),
-     the model's from_primary (YG00.v:72).
+     the model's from_primary (YG00.v:73).
    - region ceiling (not an environment refusal, so it has ONE form, used by both families): PopulateFreeArray's test
      mapped_meta + mapped_user + map_size >= 0xE0000001 (`addi a1,zero,7; slli a1,a1,0x1d; addi a1,a1,1; bgeu` 0x36260-
-     0x36274 [0x362b0-0x362c4]), i.e. the per-class ceiling kFreeArrayOffset = 3,758,096,384 (YG00.v:15); the model's
-     mcheck 222820 (YG00.v:286), dead by atok's areq_ok (YG01.v:14-24): arefuse_ceiling_dead below (malloc) and
+     0x36274 [0x362b0-0x362c4]), i.e. the per-class ceiling kFreeArrayOffset = 3,758,096,384 (YG00.v:16); the model's
+     mcheck 222820 (in YG00.v's map_more_user), dead by atok's areq_ok (YG01.v): arefuse_ceiling_dead below (malloc) and
      arefuse_ceiling_dead_free (free, whose quarantine batch refill runs the same test).
    - the free path ALLOCATES: QuarantineCache::Enqueue 0x35464 [0x354b4] (called from Quarantine::Put 0x352b4 [0x35304]
      at 0x35454 [0x354a4]) takes a new 8192-byte batch of class 24 (`addi a3,zero,0x18` 0x35594 [0x355e4]) when the
@@ -68,8 +68,8 @@
      and KMapFreeArray maps above for class 24's region. A failed refill or a null batch goes to 0x355d8 [0x35628],
      which reads the sealed marker (GOT 0x99870 [0x99738]) and sealed_report_in_progress (GOT 0x99878 [0x99740]) and
      SPINS (`j 0` at 0x355f4 [0x35644]); ReportOutOfMemory(8192) at 0x35620 [0x35670] is reached only when the sealed
-     marker is 0. The model has this path: enqueue (YG00.v:444-453) calls cache_alloc kBatchClass (= 24, kBatchBytes
-     8192, kBatchSlots 1021, YG00.v:26-28) and spins (spin 219184) on None. So no new shape: the node facts are
+     marker is 0. The model has this path: enqueue (YG00.v:445-454) calls cache_alloc kBatchClass (= 24, kBatchBytes
+     8192, kBatchSlots 1021, YG00.v:27-29) and spins (spin 219184) on None. So no new shape: the node facts are
      arefuse_primary_dead_* and arefuse_freearray_dead_* at class 24, and arefuse_free_spin_refused /
      arefuse_free_realized, stated over the whole free tree, cover this spin as well as return_to_allocator's.
    - fclose (a Theorem Labs lane's reading, not re-checked here): its first free (`ld a0,0xa8(s0)` = f->getln_buf, call 0x8e2b4
@@ -107,8 +107,9 @@ Definition kreq_fixed (q : kreq) : bool :=
   match q with KMapUser _ _ _ | KMapFreeArray _ _ _ => true | _ => false end.
 Definition kreq_len (q : kreq) : Z :=
   match q with KMapUser _ _ len | KMapFreeArray _ _ len | KMmapSec len => len | _ => 0 end.
-(* base: the primary space's first byte (the core's ly_prim, YG0n.v:315-316). Class c's region starts at region_off c
-   (YG00.v:97); its free array at kFreeArrayOffset inside the region (EnsureFreeArraySpace's 7 << 29, see above). *)
+(* base: the primary space's first byte (the core's ly_prim, YG0f.v:49; by ALedger's al_prim, YG0n.v:335-336, the
+   primary pieces are the maps in the kPrimResvSize bytes from it). Class c's region starts at region_off c
+   (YG00.v:98); its free array at kFreeArrayOffset inside the region (EnsureFreeArraySpace's 7 << 29, see above). *)
 Definition kreq_addr (base : Z) (q : kreq) : Z :=
   match q with
   | KMapUser c off _ => base + region_off c + off
@@ -310,7 +311,7 @@ Qed.
 (* 3. The deadness facts, both forms, generic over the krefusable shape.                                             *)
 (* ---------------------------------------------------------------------------------------------------------------- *)
 
-(* HALTS form: the halts statement's budget premise (Shapes.v:282-287) at this configuration kills the refusal under
+(* HALTS form: the halts statement's budget premise (Shapes.v:283-288) at this configuration kills the refusal under
    Env.forced_only. *)
 Theorem arefuse_dead_halts : forall base q regs pc mem rom md,
   krefusable q = true -> kreq_ecall base q regs -> m_halted md = None -> 0 < kreq_len q < 2 ^ 63 ->
@@ -339,7 +340,7 @@ Proof.
 Qed.
 
 (* The AGREES form as cgif's allocator walks use it: the IAsk obligation of amreal (YG0d.v amreal) at the ecall, with no
-   spurious branch (cgif lib/A/AFkn.v:767-804 node3, lib/A/AFjs.v:513-544 nodeS). *)
+   spurious branch (cgif lib/A/AFkn.v:767-804 node3, lib/A/AFjs.v nodeS). *)
 Theorem arefuse_node_agrees {R : Type} : forall (W : world segs) base q snap (k : Z -> itree astate R)
     (Q : R -> world segs -> config -> Prop) regs pc mem rom md,
   krefusable q = true -> kreq_ecall base q regs -> 0 < kreq_len q < 2 ^ 63 -> kreq_place base q md ->
@@ -365,8 +366,8 @@ Proof.
   intros i _. destruct (Hx i) as (a & Ha & ->). exact (Hk a Ha).
 Qed.
 
-(* The agrees form's room, from the footprint: mroom (ameter + VM_HEAD <= ASAN_VM_LMIN, YG0n.v:545; vm_budget_slack
-   YG08.v:156) through mroom_slack (YG08.v:179). *)
+(* The agrees form's room, from the footprint: mroom (ameter + VM_HEAD <= ASAN_VM_LMIN, in YG0n.v; vm_budget_slack
+   YG08.v:170) through mroom_slack (YG08.v:193). *)
 Lemma arefuse_room_agrees : forall U ly s md0 md (a0 a k n : Z),
   Wf U s -> ALedger segs ly s md0 -> a0 <= abudget s -> mroom s ->
   vm_limit (m_vmmaps md) = vm_limit (m_vmmaps md0) -> eager_used md <= eager_used md0 + k -> a <= a0 + k -> 0 <= k ->

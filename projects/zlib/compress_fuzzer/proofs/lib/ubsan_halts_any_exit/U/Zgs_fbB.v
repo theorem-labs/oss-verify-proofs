@@ -1,0 +1,253 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+
+
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_frame Z_slow_kit Z_flushpend Z_ukit Zgs_fbA.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel DeflateSafe DeflateOverlay
+  RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow6 RefDeflSafeLF RefDeflSafeFB.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+(* kr_t_Zgs_fbB: the encoded 1.3.1 proofs, dropped with them *)
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section SITE.
+Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (fj : list byte) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : slow_ctx L inp rest0 lo r me.
+Hypothesis HTFBLK : tr_flush_block_stmtE.
+Hypothesis HTFB : tr_flush_bits_stmt.
+Hypothesis HFL : 0 <= flush <= 5.
+
+Lemma slow_fbB : forall (Q : machine_state -> Prop) (X : deflate_state)
+    (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word) (m : mem),
+  SINV L flush rest0 lo r fj me X m ->
+  flush_ok X 0 -> fb_entry X 0 -> ds_lit_bufsize X = 16384 -> ds_w_size X = 32768 -> 0 <= cs_avail_out (ds_strm X) < 2^31 ->
+  (length (cs_out_rev (ds_strm (flush_block_only X 0))) <= length rest0)%nat ->
+  SK L flush rest0 lo r fj F fc me Q Z_SLOW_LTAIL (flush_block_only X 0) ->
+  evt usegs Q (MS (slowR L flush r x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31) F (wz 0x1a370) fc None m (seg_rom usegs)).
+Proof using HTFB HTFBLK CTX inp.
+  intros Q X x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 m SI FOK FBE LB WS AV OL SKc.
+  pose proof CTX as CTXc.
+  destruct CTX as [SCLO SCSP SCLAY SCBEL0 SCIO SCRELRO SCDIN]. unfold Z_SLOW_STACK in SCLO.
+  unfold dlay_below in SCBEL0. pose proof SCBEL0 as SCBEL_c.
+  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. change (2 ^ Z.of_N 64)%Z with (2^64)%Z in RSP.
+  unfold SINV in SI. destruct SI as (DR & DO & BX & RW & STK & MU & WM & MI).
+  unfold slow_W in MU.
+  pose proof DR as DRc.
+  unfold DREP in DR. destruct DR as [ZS ST].
+  pose proof ZS as ZSc.
+  open_zs ZS. open_DST ST. pose proof GA as GAc. open_A GA. lay_open LAY.
+  unfold slowR.
+  destruct (flush_ok_fbo X 0 FOK LB) as (FB0 & BI0 & RS0 & LO0 & SS0 & LA0 & WIN0 & BI2 & P9 & P10 & PO1 & PO2 & TO0).
+  assert (Fs : ds_strstart X mod 4294967296 = ds_strstart X) by (apply Z.mod_small; lia).
+  assert (F1 : Z.lxor (ds_block_start X mod 18446744073709551616) 9223372036854775808 = ds_block_start X + 9223372036854775808)
+    by (apply flip63; lia).
+  assert (F2 : (ds_strstart X mod 4294967296 - ds_block_start X mod 18446744073709551616) mod 18446744073709551616
+               = ds_strstart X - ds_block_start X) by (apply subwrap; lia).
+  assert (F3 : Z.lxor (ds_strstart X - ds_block_start X) 9223372036854775808 = ds_strstart X - ds_block_start X + 9223372036854775808)
+    by (apply slk_xor63; lia).
+  assert (F4 : Z.lxor (ds_strstart X mod 4294967296) 9223372036854775808 = ds_strstart X + 9223372036854775808)
+    by (rewrite Fs; apply slk_xor63; lia).
+  zs.
+  zstep.
+  if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia.
+  - (* a0 < 0 : bltz taken to 1a3e0; flush at 1a3f8 *)
+    unfold slow_frame in RW.
+    assert (F2b : (ds_strstart X - ds_block_start X mod 18446744073709551616) mod 18446744073709551616 = ds_strstart X - ds_block_start X).
+    { pose proof (subwrap (ds_strstart X) (ds_block_start X) ltac:(lia) ltac:(lia) ltac:(lia)) as H.
+      rewrite (Z.mod_small (ds_strstart X) 4294967296) in H by lia. exact H. }
+    assert (F4b : Z.lxor (ds_strstart X) 9223372036854775808 = ds_strstart X + 9223372036854775808) by (apply slk_xor63; lia).
+    do 6 zs.
+    if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
+    all: try (rewrite F1, F2b, F3, F4b in K2).
+    all: try (replace (9223372036854775808 <? ds_block_start X + 9223372036854775808) with false in K2 by (symmetry; apply Z.ltb_ge; lia)).
+    all: try (replace (ds_strstart X - ds_block_start X + 9223372036854775808 <? ds_strstart X + 9223372036854775808) with false in K2 by (symmetry; apply Z.ltb_ge; lia)).
+    all: try (exfalso; apply K2; reflexivity).
+    zs. zs. zs.
+    eapply evt_cut.
+    { eapply HTFBLK with (L:=L) (s:=X) (buf:=fb_buf X) (len:=fb_len X) (last:=0) (lo:=lo).
+      all: try first [ exact DRc | exact MI | exact FB0 | exact FBE | exact BI0 | reflexivity
+                 | (rewrite unsigned_lit by lia; exact STK)
+                 | (rewrite unsigned_lit by lia; unfold Z_TRFB_STACK; lia)
+                 | (rewrite unsigned_lit by lia; lia)
+                 | (rewrite unsigned_lit by lia; unfold dlay_below; destruct SCBEL_c as (B1 & B2 & B3 & B4 & B5 & B6 & B7); repeat split; lia)
+                 | (eapply slow_relro; [exact CTXc | eassumption])
+                 | exact (proj1 (fbX_facts X RS0 SS0 WS))
+                 | exact (proj2 (fbX_facts X RS0 SS0 WS))
+                 | (unfold fb_buf; destruct (Z.leb_spec 0 (ds_block_start X)) as [B|B]; [exfalso; lia | reflexivity])
+                 | (apply Z_to_bv_eqm; unfold fb_len; rewrite wrap64_mod, Z.mod_mod; replace (ds_strstart X mod 4294967296) with (ds_strstart X) by (symmetry; apply Z.mod_small; lia); lia)
+                 | lia ].
+    }
+    intros ms' P. unfold tr_flush_block_post in P.
+    destruct P as (t0 & t1 & t2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & t3 & t4 & t5 & t6 & m1 & -> & MUc & WMc & MIc & STc & DRc1).
+    rewrite !unsigned_lit in MUc, STc by lia.
+    pose proof SCIO as I0. io_open I0.
+    pose proof (io_os _ _ _ _ SCIO) as IOs. pose proof (io_ob _ _ _ _ SCIO) as IOb. unfold apart in IOs, IOb.
+    pose proof MUc as MUk. pose proof WMc as WMk.
+    pose proof (dout_munch _ m m1 L rest0 (ds_strm X) DO BX MUk WMk ltac:(cbn [disjoint_from]; repeat split; first [exact I | lia])) as DO1.
+    assert (EOR : cs_out_rev (ds_strm (fbo2 X 0)) = cs_out_rev (ds_strm X))
+      by exact (proj2 (proj2 (proj2 (proj2 (proj2 (fbo2_facts X 0 FOK LB AV)))))).
+    assert (DO1' : dout m1 L rest0 (ds_strm (fbo2 X 0))).
+    { unfold dout, outv in DO1 |- *. rewrite EOR. exact DO1. }
+    assert (BX2 : Box (length (cs_out_rev (ds_strm (fbo2 X 0))) <= length rest0)%nat).
+    { apply box. rewrite EOR. exact (unbox _ BX). }
+    clear DO1.
+    lazymatch type of MUc with munch _ ?mm _ => transport_after_call usegs mm m1 MUc WMc; clear MUc WMc; try clear MI end.
+    fix_ret.
+    clear GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS DO BX hA1 hA2 hA3 hA4 hA5 zhS zhL zhS0 zhL0.
+    unfold DREP in DRc1. destruct DRc1 as [ZS1 ST1].
+    open_zs ZS1. open_DST ST1. open_A GA.
+    pose proof (munch_refl [(dl_As L, dl_As L + 212)] m1) as MUf. pose proof (wmono_refl usegs m1) as WMf.
+    zs. zs. zs. zs.
+    pose proof (dout_munch _ m1 m0 L rest0 (ds_strm (fbo2 X 0)) DO1' BX2 MUf WMf ltac:(cbn [disjoint_from]; repeat split; first [exact I | lia])) as DO3.
+    eapply evt_cut.
+    { eapply flush_pending_spec with (L:=L) (d:=fbo2 X 0) (rest0:=rest0) (nin:=zlength inp) (lo:=lo).
+      all: try first [ exact HTFB | exact (proj1 (fbo2_facts X 0 FOK LB AV))
+                     | exact (proj1 (proj2 (fbo2_facts X 0 FOK LB AV)))
+                     | exact (proj1 (proj2 (proj2 (fbo2_facts X 0 FOK LB AV))))
+                     | exact (proj2 (proj2 (proj2 (fbo2_facts X 0 FOK LB AV))))
+                     | reflexivity | lia | exact LB | exact WS ].
+      1: { unfold fbo2, fbo1. unfold DREP. split.
+        - dsred. do 4 eexists. exact ZS1.
+        - tr_groups MUf WMf.
+          constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+                   | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens_set LENS | exact LAY0].
+  all: (rewrite zx32_wz; [reflexivity | pose proof (proj1 (tfb_keep X 0)) as TK; unfold fbo1 in TK; rewrite TK; lia]). }
+      1: exact DO3.
+      all: try first [ exact MIc | (rewrite unsigned_lit by lia; exact STc) | (rewrite unsigned_lit by lia; lia)
+         | (rewrite unsigned_lit by lia; unfold dlay_below; repeat split; lia) | exact SCIO | (rewrite <- fbo_fp; exact OL) ].
+      }
+    intros ms2 P2.
+    destruct P2 as (u0 & u1 & u2 & c0 & c1 & c2 & c3 & c4 & c5 & c6 & c7 & u3 & u4 & u5 & u6 & m2 & -> & MU2 & WM2 & MI2 & ST2 & DR2 & DO2).
+    rewrite ?unsigned_lit in MU2, ST2 by lia.
+    fix_ret.
+    rewrite <- fbo_fp in DR2, DO2.
+    lazymatch type of MU2 with munch ?W2 _ _ =>
+      assert (MUt : munch W2 m m2) by (
+        eapply munch_trans; [eapply munch_weaken; [| exact MUk]; unfold sub_fp; intros x Hx; cbn [outside] in Hx |- *; repeat split; first [exact I | lia] | exact MU2])
+    end.
+    assert (WMt : wmono usegs m m2) by (exact (wmono_trans usegs _ _ _ WMk WM2)).
+    assert (RW2 : rw_cells usegs m2 (bv_unsigned (r_sp r) + -128) (slow_frame fj r)).
+    { assert (RWf : rw_cells usegs m0 (bv_unsigned (r_sp r) + -128) (slow_frame fj r)) by exact RW.
+      eapply rw_cells_transport; [exact RWf | exact MU2 | exact WM2 | rewrite sframe_size; cbn [disjoint_from]; repeat split; first [exact I | lia]]. }
+    refine (SKc _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ m2 _).
+    unfold SINV.
+    refine (conj DR2 (conj DO2 (conj ltac:(apply box; exact OL) (conj _ (conj ST2 (conj _ (conj (wmono_trans usegs _ _ _ WM WM2) MI2))))))).
+    { exact RW2. }
+    { unfold slow_W. eapply munch_trans; [exact MU|]. eapply munch_weaken; [| exact MU2]. unfold sub_fp; intros x Hx; cbn [outside] in Hx |- *; repeat split; first [exact I | lia]. }
+  - (* a0 >= 0 : fallthrough from bltz; flush at 1a3f8 via beq at 1a338 *)
+    unfold slow_frame in RW.
+    do 5 zs.
+    if_cases K5; zify_cond K5; rewrite ?unsigned_lit in K5 by lia.
+    all: try (rewrite (land32 (ds_block_start X)) in K5 by lia).
+    all: try (exfalso; lia).
+    do 4 zs.
+    if_cases K6; zify_cond K6; rewrite ?unsigned_lit in K6 by lia.
+    all: try (rewrite (land32 (ds_block_start X)) in K6 by lia).
+    all: try (exfalso; lia).
+    all: try (replace (0 <? dl_Aw L) with true in K6 by (symmetry; apply Z.ltb_lt; lia)).
+    all: try (replace ((dl_Aw L + ds_block_start X) mod 18446744073709551616 <? 1) with false in K6 by (symmetry; apply Z.ltb_ge; lia)).
+    all: try (exfalso; cbn in K6; discriminate).
+    do 5 zs.
+    assert (C1 : (9223372036854775808 <? ds_block_start X + 9223372036854775808) = (0 <? ds_block_start X)).
+    { destruct (Z.eq_dec (ds_block_start X) 0) as [Hz|Hz].
+      - rewrite Hz. cbn. reflexivity.
+      - rewrite (proj2 (Z.ltb_lt 0 (ds_block_start X)) ltac:(lia)). rewrite (proj2 (Z.ltb_lt 9223372036854775808 (ds_block_start X + 9223372036854775808)) ltac:(lia)). reflexivity. }
+    assert (F5 : Z.lxor (ds_strstart X - ds_block_start X) 9223372036854775808 = ds_strstart X - ds_block_start X + 9223372036854775808)
+      by (apply slk_xor63; lia).
+    assert (F6 : Z.lxor (ds_block_start X) 9223372036854775808 = ds_block_start X + 9223372036854775808) by (apply slk_xor63; lia).
+    assert (C2 : (ds_strstart X - ds_block_start X + 9223372036854775808 <? ds_strstart X + 9223372036854775808) = (0 <? ds_block_start X)).
+    { destruct (Z.eq_dec (ds_block_start X) 0) as [Hz|Hz].
+      - rewrite Hz. rewrite (proj2 (Z.ltb_ge (ds_strstart X - 0 + 9223372036854775808) (ds_strstart X + 9223372036854775808)) ltac:(lia)). cbn. reflexivity.
+      - rewrite (proj2 (Z.ltb_lt 0 (ds_block_start X)) ltac:(lia)). rewrite (proj2 (Z.ltb_lt (ds_strstart X - ds_block_start X + 9223372036854775808) (ds_strstart X + 9223372036854775808)) ltac:(lia)). reflexivity. }
+    assert (F4b : Z.lxor (ds_strstart X) 9223372036854775808 = ds_strstart X + 9223372036854775808) by (apply slk_xor63; lia).
+    if_cases K7; zify_cond K7; rewrite ?unsigned_lit in K7 by lia.
+    all: try (rewrite F6 in K7).
+    all: try (rewrite F5 in K7).
+    all: try (rewrite F4b in K7).
+    all: try (rewrite C1 in K7).
+    all: try (rewrite C2 in K7).
+    all: try (exfalso; apply K7; reflexivity).
+    zs. zs. zs.
+    eapply evt_cut.
+    { eapply HTFBLK with (L:=L) (s:=X) (buf:=fb_buf X) (len:=fb_len X) (last:=0) (lo:=lo).
+      all: try first [ exact DRc | exact MI | exact FB0 | exact FBE | exact BI0 | reflexivity
+                 | (rewrite unsigned_lit by lia; exact STK)
+                 | (rewrite unsigned_lit by lia; unfold Z_TRFB_STACK; lia)
+                 | (rewrite unsigned_lit by lia; lia)
+                 | (rewrite unsigned_lit by lia; unfold dlay_below; destruct SCBEL_c as (B1 & B2 & B3 & B4 & B5 & B6 & B7); repeat split; lia)
+                 | (eapply slow_relro; [exact CTXc | eassumption])
+                 | exact (proj1 (fbX_facts X RS0 SS0 WS))
+                 | exact (proj2 (fbX_facts X RS0 SS0 WS))
+                 | (unfold fb_buf; destruct (Z.leb_spec 0 (ds_block_start X)) as [B|B]; [exfalso; lia | reflexivity])
+                 | (apply Z_to_bv_eqm; unfold fb_len; rewrite wrap64_mod, Z.mod_mod; replace (ds_strstart X mod 4294967296) with (ds_strstart X) by (symmetry; apply Z.mod_small; lia); lia)
+                 | (unfold fb_buf; destruct (Z.leb 0 (ds_block_start X)) eqn:Eb; [ apply Z.leb_le in Eb; cbv iota beta; rewrite (wrap32_id (ds_block_start X) ltac:(lia)), (land32 (ds_block_start X) ltac:(lia)); reflexivity | apply Z.leb_gt in Eb; exfalso; lia ])
+                 | lia ].
+    }
+    intros ms' P. unfold tr_flush_block_post in P.
+    destruct P as (t0 & t1 & t2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & t3 & t4 & t5 & t6 & m1 & -> & MUc & WMc & MIc & STc & DRc1).
+    rewrite !unsigned_lit in MUc, STc by lia.
+    pose proof SCIO as I0. io_open I0.
+    pose proof (io_os _ _ _ _ SCIO) as IOs. pose proof (io_ob _ _ _ _ SCIO) as IOb. unfold apart in IOs, IOb.
+    pose proof MUc as MUk. pose proof WMc as WMk.
+    pose proof (dout_munch _ m m1 L rest0 (ds_strm X) DO BX MUk WMk ltac:(cbn [disjoint_from]; repeat split; first [exact I | lia])) as DO1.
+    assert (EOR : cs_out_rev (ds_strm (fbo2 X 0)) = cs_out_rev (ds_strm X))
+      by exact (proj2 (proj2 (proj2 (proj2 (proj2 (fbo2_facts X 0 FOK LB AV)))))).
+    assert (DO1' : dout m1 L rest0 (ds_strm (fbo2 X 0))).
+    { unfold dout, outv in DO1 |- *. rewrite EOR. exact DO1. }
+    assert (BX2 : Box (length (cs_out_rev (ds_strm (fbo2 X 0))) <= length rest0)%nat).
+    { apply box. rewrite EOR. exact (unbox _ BX). }
+    clear DO1.
+    lazymatch type of MUc with munch _ ?mm _ => transport_after_call usegs mm m1 MUc WMc; clear MUc WMc; try clear MI end.
+    fix_ret.
+    clear GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS DO BX hA1 hA2 hA3 hA4 hA5 zhS zhL zhS0 zhL0.
+    unfold DREP in DRc1. destruct DRc1 as [ZS1 ST1].
+    open_zs ZS1. open_DST ST1. open_A GA.
+    pose proof (munch_refl [(dl_As L, dl_As L + 212)] m1) as MUf. pose proof (wmono_refl usegs m1) as WMf.
+    zs. zs. zs. zs.
+    pose proof (dout_munch _ m1 m0 L rest0 (ds_strm (fbo2 X 0)) DO1' BX2 MUf WMf ltac:(cbn [disjoint_from]; repeat split; first [exact I | lia])) as DO3.
+    eapply evt_cut.
+    { eapply flush_pending_spec with (L:=L) (d:=fbo2 X 0) (rest0:=rest0) (nin:=zlength inp) (lo:=lo).
+      all: try first [ exact HTFB | exact (proj1 (fbo2_facts X 0 FOK LB AV))
+                     | exact (proj1 (proj2 (fbo2_facts X 0 FOK LB AV)))
+                     | exact (proj1 (proj2 (proj2 (fbo2_facts X 0 FOK LB AV))))
+                     | exact (proj2 (proj2 (proj2 (fbo2_facts X 0 FOK LB AV))))
+                     | reflexivity | lia | exact LB | exact WS ].
+      1: { unfold fbo2, fbo1. unfold DREP. split.
+        - dsred. do 4 eexists. exact ZS1.
+        - tr_groups MUf WMf.
+          constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA| exact GB| exact GC| exact GD| exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+                   | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens_set LENS | exact LAY0].
+  all: (rewrite zx32_wz; [reflexivity | pose proof (proj1 (tfb_keep X 0)) as TK; unfold fbo1 in TK; rewrite TK; lia]). }
+      1: exact DO3.
+      all: try first [ exact MIc | (rewrite unsigned_lit by lia; exact STc) | (rewrite unsigned_lit by lia; lia)
+         | (rewrite unsigned_lit by lia; unfold dlay_below; repeat split; lia) | exact SCIO | (rewrite <- fbo_fp; exact OL) ].
+      }
+    intros ms2 P2.
+    destruct P2 as (u0 & u1 & u2 & c0 & c1 & c2 & c3 & c4 & c5 & c6 & c7 & u3 & u4 & u5 & u6 & m2 & -> & MU2 & WM2 & MI2 & ST2 & DR2 & DO2).
+    rewrite ?unsigned_lit in MU2, ST2 by lia.
+    fix_ret.
+    rewrite <- fbo_fp in DR2, DO2.
+    lazymatch type of MU2 with munch ?W2 _ _ =>
+      assert (MUt : munch W2 m m2) by (
+        eapply munch_trans; [eapply munch_weaken; [| exact MUk]; unfold sub_fp; intros x Hx; cbn [outside] in Hx |- *; repeat split; first [exact I | lia] | exact MU2])
+    end.
+    assert (WMt : wmono usegs m m2) by (exact (wmono_trans usegs _ _ _ WMk WM2)).
+    assert (RW2 : rw_cells usegs m2 (bv_unsigned (r_sp r) + -128) (slow_frame fj r)).
+    { assert (RWf : rw_cells usegs m0 (bv_unsigned (r_sp r) + -128) (slow_frame fj r)) by exact RW.
+      eapply rw_cells_transport; [exact RWf | exact MU2 | exact WM2 | rewrite sframe_size; cbn [disjoint_from]; repeat split; first [exact I | lia]]. }
+    refine (SKc _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ m2 _).
+    unfold SINV.
+    refine (conj DR2 (conj DO2 (conj ltac:(apply box; exact OL) (conj _ (conj ST2 (conj _ (conj (wmono_trans usegs _ _ _ WM WM2) MI2))))))).
+    { exact RW2. }
+    { unfold slow_W. eapply munch_trans; [exact MU|]. eapply munch_weaken; [| exact MU2]. unfold sub_fp; intros x Hx; cbn [outside] in Hx |- *; repeat split; first [exact I | lia]. }
+Qed.
+End SITE.

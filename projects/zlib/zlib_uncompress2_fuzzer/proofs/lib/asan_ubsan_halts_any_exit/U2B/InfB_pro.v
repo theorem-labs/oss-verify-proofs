@@ -40,7 +40,7 @@ Section S.
     stk bsegs m lo SP -> mem_inv bsegs m ->
     rt_got m -> rt_shbase m -> u2_img m -> rt_suar m ->
     evtF bsegs RNG (fun ms' => exists m' (jA : list byte),
-        (* [U14B] A2 2026-11-12: the 1.4 combined prologue leaves the shadow base in s5 (0x8e0d4 ld s5,0(a1)); 1.3.1 had it
+        (* the 1.4 combined prologue leaves the shadow base in s5 (0x8e0d4 ld s5,0(a1)); 1.3.1 had it
            in s9 (0x8db98 ld s9,0(a1)). s3 = 0 (the flush argument) as before. *)
         ms' = MS (mkR (Z_to_bv 64 581808) (Z_to_bv 64 SPA) gp tp t0 t1 t2 sp (Z_to_bv 64 SPA) (Z_to_bv 64 64) (Z_to_bv 64 892344) (Z_to_bv 64 1)
                      a3 a4 a5 a6 a7 (Z_to_bv 64 Zs) (Z_to_bv 64 0) s4 (Z_to_bv 64 2147450880) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)

@@ -4,7 +4,8 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 156 of its 528 lines of code are new or changed and 149 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* The image-B twin of this unit's lib/A/Prog/UciCcLeafb.v, for fuzz_uci.asan-ubsan: the B core's YCbq / YB1v, lib/B's Img0 / AsanCells and the lib/B/Prog modules UciCg / LeafCgKit / AsanKA / UciPImg, the lemmas and their proofs unchanged. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on this file's twin now names this unit's lib/A/Prog/WireCcLeafb.v, fuzz_wire.asan-ubsan and the lib/B/Prog modules WireCg and WirePImg, where it named fuzz_uci's lib/A/Prog/UciCcLeafb.v as this unit's, fuzz_uci.asan-ubsan, UciCg and UciPImg; the header's (c) now names the app_mem lemmas, where it named an off_stk arithmetic this file does not have; and its (d) says asan_cells has nineteen rows, where it said seventeen; the comment on this file's twin now also says that its claim is on the two files' code, where it made the claim of the whole files, whose comments differ. *)
+(* The image-B twin of this unit's lib/A/Prog/WireCcLeafb.v, for fuzz_wire.asan-ubsan: its code is that file's with the modules it imports changed to the B core's YCbq / YB1v, lib/B's Img0 / AsanCells and the lib/B/Prog modules WireCg / LeafCgKit / AsanKA / WirePImg, the lemmas and their proofs unchanged. *)
 (* WireCcLeafb: the shared leaf-call bridge of the image-B walk of reac-repacer/fuzz_wire, over this unit's segments
    tfibsegs and its record B. A program leaf of this unit is stated in lib/B/Prog/<leaf>_cg.v over the kit
    lib/B/Prog/LeafCgKit.v: its premises are footprint facts about the RAW call memory (Frame.stk, Mem.bytes_at,
@@ -17,8 +18,8 @@
        wcc_leafb_rng_block, wcc_leafb_rng_shadow, wcc_leafb_rng_cells.
    (c) the raw byte facts: wcc_leafb_mrd (a visible byte's raw read is its view), wcc_leafb_bytes_garr8,
        wcc_leafb_bytes_le, wcc_leafb_addressable, wcc_leafb_addressable_block, wcc_leafb_wr_at, wcc_leafb_wr_block,
-       the app_mem / off_stk arithmetic.
-   (d) wcc_leafb_asan_cells: AsanCells.asan_cells (its seventeen rows) from wire_cells B (lib/B/Prog/WireCg.v) and
+       the app_mem arithmetic (wcc_leafb_app_of_in_app, wcc_leafb_app_stack).
+   (d) wcc_leafb_asan_cells: AsanCells.asan_cells (its nineteen rows) from wire_cells B (lib/B/Prog/WireCg.v) and
        AR's am_const. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -559,7 +560,7 @@ Section Journal. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {SK : OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable.YI16.sink_head}.
 Variable B : asyms.
 Hypothesis LAWS : AR_laws segs B.
-(* The leaf kit's call pre and leaf post (LeafCgKit.v:73, :86), at this unit's allocator model, as
+(* The leaf kit's call pre and leaf post (LeafCgKit.v:75, :88), at this unit's allocator model, as
    WireCg.v wire_leaf_at instantiates them. *)
 Definition wcc_leafb_ecall_pre := @LCK.ecall_pre (world segs) (@w_H segs) alayout astate (@AR rc segs B)
   ly_stk_lo ly_stk_hi YK0s.ret_ok (as_gp B) (as_tp B).

@@ -1,0 +1,87 @@
+(* Ported from the 1.3.1 proof onto the 1.4 inflate keystone: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+                                                  
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* reloc_lits: moved to the unpatched link (asan) *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_a_dist Z_infl_a_lenlens1.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1 RefInflateA_DISTEXT RefInflateSafeOK2 RefInflateA_DIST1 RefInflateA_DIST2 RefInflateA_DIST RefInflateSafeOK InffastMem RefInflateA_LENEXT RefInflateA_LEN1 RefInflateA_LEN RefInflateA_TABLE RefInflateSafeOK3 RefInflateA_LENLENS1 RefInflateA_LENLENS2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_infl_a_matchA Z_infl_a_distextA Z_infl_a_dist1A Z_infl_a_distA Z_infl_a_lenextA Z_infl_t_kitA Z_infl_a_tableA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_halts_any_exit.Lib.Step.slia ::= islia.
+Local Notation wz := (Z_to_bv 64).
+Import Z_infl_c_pure Z_infl_c_tab.
+
+Definition PC_LL1_H : Z := 0x9d328.
+Definition PC_LL1_P : Z := 0x9d348.
+Definition PC_LL1_B : Z := 0x9d360.
+Definition PC_LL1_O : Z := 0x9d37c.
+Definition PC_LL2 : Z := 0x9da94.
+
+Ltac st16 ARR a n A idx v EQ :=
+  let SOK := fresh "SOK" in
+  pose proof (u16arr_store_ok asegs _ A (av16 a n) idx (wa (A + 2 * idx)) ARR ltac:(rewrite av16_length; lia) eq_refl) as SOK;
+  zstep;
+  lazymatch goal with
+  | |- evt _ _ (MS _ _ _ _ _ (write_to_mem ?m0 ?a0 (le2 ?w)) _) =>
+      let E := addr_expr a0 in
+      let ARR' := fresh "ARRn" in
+      pose proof (av16_write asegs m0 A a n idx w v ARR ltac:(lia) ltac:(lia) ltac:(EQ)) as ARR';
+      unfold u16arr in ARR';
+      replace (A + 2 * idx) with E in ARR' by lia;
+      let LN := fresh "L16" in pose proof (av16_zlength (arr_set a idx v) n ltac:(lia)) as LN;
+      let LA := fresh "LNA" in pose proof (arr_len_set a idx v) as LA;
+      clear ARR; store_done; try clear SOK; rename ARR' into ARR
+  end.
+
+Section A_LENLENS1.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+
+Definition ll1_Q (X : ictx) (s : inflate_state) (r : iregs) (q : iscrh) : Prop :=
+  hhome X r q /\ h11 q = wz (ZA_ORDER + 2 * is_have s) /\ h14 q = wz (ZA_ORDER + 2 * is_have s) /\ h15 q = wz (is_ncode s - is_have s)
+  /\ h16 q = wz (is_have s + 1) /\ h13 q = wz (is_ncode s) /\ h6 q = wz (il_As (ix_L X) + 156) /\ h26 q = wz (Z.shiftr (il_As (ix_L X) + 156) 3 + SHB).
+
+Definition LL2Q (X : ictx) (s : inflate_state) (r : iregs) (q : iscrh) : Prop :=
+  hhome X r q /\ h13 q = wz (is_have s) /\ h6 q = wz (il_As (ix_L X) + 156) /\ h26 q = wz (Z.shiftr (il_As (ix_L X) + 156) 3 + SHB).
+
+Definition ll_W (X : ictx) : list ivl :=
+  [(ix_spb X, ix_spb X + 536); (il_As (ix_L X), il_As (ix_L X) + 808); (il_NO (ix_L X), il_NO (ix_L X) + Z.of_nat (length (ix_rest0 X)))].
+Lemma wclient_llW : forall X Σ, ix_ok X -> IΣ RT X Σ -> wclient (ll_W X) (rt_live RT Σ) (rt_frames RT Σ) (ix_lo X).
+Proof.
+  intros X Σ XO HS. pose proof HS as (LV & FRS & SP0). pose proof (xo_stack _ XO) as XSt. pose proof (xo_state _ XO) as XAs.
+  destruct (xo_noch _ XO) as (q & l & INq & Q1 & Q2 & _). unfold ll_W.
+  apply wclient_cons; [intros x Hx; left; unfold USTACK_TOP; lia|].
+  apply wclient_cons; [intros x Hx; right; right; left; exists (il_As (ix_L X)), ZI_SIZE; rewrite LV; split; [exact (proj2 (proj2 (proj2 XAs)))| lia]|].
+  apply wclient_cons; [intros x Hx; right; right; left; exists q, l; rewrite LV; split; [exact INq| lia]| apply wclient_nil].
+Qed.
+
+Definition LL1POST (X : ictx) (Σ : rts RT) (res : ares unit) : machine_state -> Prop :=
+  match res with
+  | ARun _ w1 => fun ms' => (exists q, ILOOPh RT X w1 Σ PC_LL2 q ms' /\ LL2Q X (w_s w1) (w_r w1) q)
+                            /\ PATI X w1 /\ 0 <= is_have (w_s w1) <= 19 /\ is_mode (w_s w1) = LENLENS
+  | ALeave w' => fun ms' => ILEAVE RT X w' Σ ms' /\ PATI X w'
+  | ARet _ _ => fun _ => False
+  end.
+
+End A_LENLENS1.

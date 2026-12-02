@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v (TFIB_T_of_partsXF,
-   origin/ossv/recipes c8557374ad2) in the form of libreac/fuzz_grant's lib/A/AGrantT.v (a working branch), for
+   theorem-labs/oss-verify-proofs@a6839bb9e433) in the form of libreac/fuzz_grant's lib/A/AGrantT.v (a working branch), for
    libreac/fuzz_boxreg's ASan build (fuzz_boxreg.asan): module paths changed, TfibSyms -> BoxregSyms, the program's
    whole-run contract taken as one hypothesis, fuzz_boxreg.asan's read-only range and fprintf strings, and the
    after-call parts given at every float state with a zero rounding mode (the relocated core's lib/A/AD1q.v

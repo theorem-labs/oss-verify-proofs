@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/zlib_uncompress3_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanNodesMmA.v, with the UnpW.AS module names of these copies in place of AS for AsanPlanCore, AsanPlan, AsanPlanSound, AsanNodesIface, AsanNodesLibE and AsanNodesMmLib. *)
 (* AS/AsanNodesMmA = our text + 727298f3's own edits to theories/Common/AsanNodesMmA.v, 3-way merged (proposal md5 5587eafb); the old text is kept aside *)
 (* A1 split: Section Nodes gains VSEGS + VSEGS_nx; srealizes, cfg and the mmap / mprotect nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r *)
 
@@ -30,8 +30,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma some_inj12 : forall {T : Type} (a b : T), Some a = Some b -> a = b.
 Proof. intros T a b H. injection H. auto. Qed.
 
-(* port727 candidate: a NULL hint never declines a placement (727298f3's place_declined_b; the donor
-   05f10205's Lib/Nodes place_declined_b_null, with AgentLib.u64_lit for the literal). *)
+(* port727 candidate: a NULL hint never declines a placement (727298f3's place_declined_b; the donor's
+   Lib/Nodes place_declined_b_null, with AgentLib.u64_lit for the literal). *)
 Lemma mma_declined_null : forall kb h nZ,
   place_declined_b kb h (Z_to_bv 64 0) nZ = false.
 Proof.

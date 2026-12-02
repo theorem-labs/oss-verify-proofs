@@ -57,8 +57,8 @@ Answer these questions in order. Give `file:line` for each finding.
    [CONTRIBUTING.md](../CONTRIBUTING.md): a fuzz target's `proofs/` and
    `counterexamples/` folders under `projects/<project>/<harness>/`, `docs/`,
    and the fuzz target's page that `./oft generate --skip-shared` renders.
-   The shared pages and the index are rendered after the merge, so it carries
-   none of them. It
+   Each release renders the shared pages and the index, so it carries none
+   of them. It
    changes no statement, fact (`release.yaml`, a `project.yaml` or
    `harness.yaml`, `CHANGELOG.md`, `NOTICE`, `toolchain/allowed-axioms.txt`),
    binary, `tools/`, `theories/`, `.github/`, `LICENSES/` or `LICENSE`, and

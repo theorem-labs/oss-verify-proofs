@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by gabelogan195, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimMove.v at commit f92feaf8b7, whole, with the module path OSSVerify.Proofs.openssl.bndiv.lib.Lib changed to OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim and nothing else. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the move proofs follow mremap's source cut (maps_subtract, region_free_maps_subtract), its TASK_SIZE gate and its in-place grow when there is room (mremap_inplace_room_b), with a comment on each, and the comment on the grow branch of mremap_at_down is left out. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimMove.v as the model update ports it, with its module path changed: the move proofs follow mremap's source cut (maps_subtract, region_free_maps_subtract), its TASK_SIZE gate and its in-place grow when there is room (mremap_inplace_room_b), with a comment on each, and the comment on the grow branch of mremap_at_down is left out. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs.

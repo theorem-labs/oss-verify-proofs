@@ -1,4 +1,4 @@
-# every numeral where derive_y b7b132fb12a7 and alreloc a5c53bb2bed4 (DRY, lib/A at b0cad0df5623 -> fuzz_headamp.asan-ubsan) disagree, decided against fuzz_headamp.asan-ubsan (pin 53edda9bdeeb, .symtab of 1674e30a0698)
+# every numeral where derive_y b7b132fb12a7 and alreloc a5c53bb2bed4 (DRY, lib/A -> fuzz_headamp.asan-ubsan) disagree, decided against fuzz_headamp.asan-ubsan (pin 53edda9bdeeb, .symtab of 1674e30a0698)
 lib/A file:line	lib/AU file:line	A value	derive_y	alreloc	final	decided for	class	evidence (B .symtab / bytes / code)	alreloc rule
 A/AB13.v:22	AU/YB13.v:23	5619712	5619712	5620864	5619712	derive_y	image-count	seg3 size 0x55c000 = AsanUbsan_segment_003 seg_size (same as A); alreloc read it as a .bss address	OBJECT twin
 A/AB13.v:26	AU/YB13.v:27	5619712	5619712	5620864	5619712	derive_y	image-count	seg3 size 0x55c000 = AsanUbsan_segment_003 seg_size (same as A); alreloc read it as a .bss address	OBJECT twin

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mmap decline premise place_declined_b). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -89,7 +90,7 @@ Let find_containing_sound := AsanNodesMmLib.find_containing_sound SEGS A RES_len
 Let fixed_args_sound := AsanNodesMmLib.fixed_args_sound SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok.
 Let fixed_cs1 := AsanNodesMmLib.fixed_cs1 A.
 (* #38: [gap_ok_sound]'s proof no longer uses SHADOW_ok - it reaches the reserved
-   ledger through [co_resx] (AsanNodesMmLib.v:1899) rather than the shadow table - so
+   ledger through [co_resx] (AsanNodesMmLib.v:1925) rather than the shadow table - so
    Coq discharges one section variable fewer and the tenth argument here lands in the
    lemma's own [E : env] slot.  Coq discharges in DECLARATION ORDER, so the overflow
    naming SHADOW_ok is what identifies SHADOW_ok as the one dropped. *)
@@ -135,9 +136,9 @@ Let safe_range_apart := AsanNodesMmLib.safe_range_apart SEGS A RES_len RES_cover
 Let seps_map_disjoint := AsanNodesMmLib.seps_map_disjoint SEGS A RES_len.
 Let shadow_facts_new_ok := AsanNodesMmLib.shadow_facts_new_ok SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok SHADOW_ok.
 (* #38: [slice_args]'s reserved half is now [reserved_free_inside] over [co_mres]
-   (AsanNodesMmLib.v:2943) rather than [reserved_free_above], so its proof no longer
+   (AsanNodesMmLib.v:2979-2980) rather than [reserved_free_above], so its proof no longer
    mentions RES_hull and Coq discharges one section variable fewer.  Read off the
-   proof body, and confirmed by an earlier farm round, whose error at this
+   proof body, and confirmed by an earlier build-cluster round, whose error at this
    line gives RES_hull against RES_cover's expected type. *)
 Let slice_args := AsanNodesMmLib.slice_args SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok.
 Let slice_hyps := AsanNodesMmLib.slice_hyps SEGS A LIMIT SINV argH FS0.
@@ -514,7 +515,7 @@ Proof.
          incl (vdso_reserved (m_kernel model) (vdso_top (m_vmmaps model)))
               (vm_reserved (m_vmmaps model))
        from the cs_ok contract HC already in scope, and Hrfres (destructured at
-       :477 from slice_args) is region_free (vm_reserved (m_vmmaps model)) addr
+       :497-498 from slice_args) is region_free (vm_reserved (m_vmmaps model)) addr
        n = true.  Body copied from boost-beast MmapSim.v:246-253
        region_free_vdso_of_reserved, which this tree does not vendor; its two
        steps are bpA/Start/AsanRefNodes.v:307-310 region_free_intro and
@@ -522,7 +523,7 @@ Proof.
     apply region_free_intro. intros b' s' Hin.
     (* co_vdso is stated inside AsanPlanSound's Section, so outside it takes the
        same six section arguments as its siblings co_resx / co_mres (applied with
-       eleven holes before HC at bpA/Start/AsanNodesMmLib.v:1472 and :2951); five holes
+       eleven holes before HC at bpA/Start/AsanNodesMmLib.v:1497 and :2980); five holes
        put HC where the section's FS0 : Fs.Fs is expected (8d33d8, :519). *)
     exact (region_free_In _ _ _ b' s' Hrfres (co_vdso _ _ _ _ _ _ _ _ _ _ _ HC (b', s') Hin)).
   - exact Hna.

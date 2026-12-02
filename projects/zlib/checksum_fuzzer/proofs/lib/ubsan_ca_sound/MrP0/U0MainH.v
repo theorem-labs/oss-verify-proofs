@@ -41,7 +41,7 @@ Proof.
   - pose proof (bv_unsigned_in_range _ (secret_w draw)) as X. change (bv_modulus 64) with (2 ^ 64)%Z in X. exact X.
 Defined.
 
-(* port727 (): the launch premises (valid_launch, LOK, the channel reader) replace entry_stack_fits;
+(* the launch premises (valid_launch, LOK, the channel reader) replace entry_stack_fits;
    ref_startup hands main the start model with_tid (with_vdso (vdso_run_init (ed_vdso draw))
    (init_model ..)), which is every branch's model0 by conversion. No ProcInput destructuring: the read chain's AmbIn
    and file system are the launch's. *)
@@ -60,7 +60,7 @@ Proof.
   apply (ref_startup sp brk mbase draw LIM inp _ Hsp Hbrk Hva Hve Hvl Hlau).
   intros tid regs mem Htid ME.
   pose (rc := rc_of sp draw Hsp).
-  (* port727: destruct ... eqn rewrites Hva too (it becomes valid_argv [], [_], [_; _]); the usage branches
+  (* destruct ... eqn rewrites Hva too (it becomes valid_argv [], [_], [_; _]); the usage branches
      need it back over in_argv inp, and the open branch already has it over [a0s; path]. *)
   destruct (in_argv inp) as [|a0s [|path [|x l]]] eqn:Hav.
   - pose proof (ref_usage_w sp inp draw tid regs mem brk mbase LIM ltac:(rewrite Hav; exact Hva) Hvl Hlau Hcr Hsp Htid ME
@@ -95,11 +95,11 @@ Proof.
                        (U0RdAI.rule_malloc_first_proof (rc := rc)) (U0RdAI.rule_malloc_grow_proof (rc := rc))
                        (U0RdAI.rule_free_grow_proof (rc := rc)) U0RdAI.AIm_perm U0RdAI.AI_vm U0RdAI.AI_end
                        (TPH _ rc)
-                       (* port727: S0RdLeaf's leaves no longer read ATOP (the stack window), so no HATOP *)
+                       (* S0RdLeaf's leaves no longer read ATOP (the stack window), so no HATOP *)
                        (U0RdLeaf.leaf_oom1 (rc := rc) sp Hsp path stdin0 (in_fs inp) tid data Htid)
                        (U0RdLeaf.leaf_oom (rc := rc) sp Hsp path stdin0 (in_fs inp) tid data Htid)
                        (U0RdLeaf.leaf_refused (rc := rc) sp Hsp path stdin0 (in_fs inp) tid data Htid)
-                       (* port727: RdLeafHdr is over inp / draw, as RdTop's hdr_cont *)
+                       (* RdLeafHdr is over inp / draw, as RdTop's hdr_cont *)
                        (U0RdLeafHdr.leaf_short (rc := rc) sp Hsp eq_refl inp draw tid data Htid U0RdAI.AI)
                        (U0RdLeafHdr.leaf_overrun (rc := rc) sp Hsp eq_refl inp draw tid data Htid U0RdAI.AI)).
            ++ exact (ref_open_fail_absent_w sp a0s path inp draw tid regs mem brk mbase LIM Hav Hva Hvl Hlau Hcr Hsp Htid ME

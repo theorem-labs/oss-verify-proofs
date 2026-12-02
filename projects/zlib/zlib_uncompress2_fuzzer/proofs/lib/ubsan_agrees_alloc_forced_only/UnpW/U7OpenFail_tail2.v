@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -54,7 +56,7 @@ Tactic Notation "run_blk" constr(scr) constr(NX) := OSSVerify.Proofs.zlib.zlib_u
 Tactic Notation "run_blk_keep" constr(scr) constr(NX) := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.SymDriveKN.run_block_gen_kn FUEL STOPS scr NX true.
 
 Section Tail.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable sp0 : word.
   Variable BL : list (list byte).          (* [comment removed for export] *)
   Variable model : Model.
@@ -62,7 +64,7 @@ Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
   Hypothesis Hh : m_halted model = None.
   Hypothesis Hlazy : m_vm_lazy model = [].
   Hypothesis Hfd2 : fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)).
-  Hypothesis Hrdr : m_channel_reader model = true.   (* a worker port727 *)
+  Hypothesis Hrdr : m_channel_reader model = true.
 
   Definition ENV (vals : list word) : env := Env (vals_ev vals) (blobs_ev BL).
 
@@ -832,7 +834,7 @@ Ltac close_exit HR HK P0 Hh Hlazy sp0 :=
   end end end.
 
 Section Tail2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable sp0 : word.
   Variable BL : list (list byte).
   Variable model : Model.
@@ -840,7 +842,7 @@ Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
   Hypothesis Hh : m_halted model = None.
   Hypothesis Hlazy : m_vm_lazy model = [].
   Hypothesis Hfd2 : fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)).
-  Hypothesis Hrdr : m_channel_reader model = true.   (* a worker port727 *)
+  Hypothesis Hrdr : m_channel_reader model = true.
 
   Let SPlo : (0x7fff80000000 <= bv_unsigned sp0)%Z := proj1 Hvsp.
   Let SPhi : (bv_unsigned sp0 <= 0x800000000000)%Z := proj1 (proj2 Hvsp).

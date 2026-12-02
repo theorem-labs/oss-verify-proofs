@@ -1,0 +1,273 @@
+(* B twin (       ,           ; RtM2FileBX stage 2):                   (       's             ) over                  , md5                                  *)
+(* reloc_lits: moved to the unpatched link (b14-asanubsan-dry) *)
+(** * ZL2W.RtReadBXJK — the read callee's K spec at AX (mmap-port,           ;           FUZZJ (A2),        "a NEW J
+    read walk for a heap destination").  NEW.
+    [rta_read_AXJK]: RtM2FileDefsJKB.rta_read_specJK at the AX instance (e := RtMSpecA.reffA, env := envAX, frame :=
+    frameAX, the link RtEnvBXLawsJK2.glk2), from my J text ZL2W/DiagIoJHB.read_implJH (READJH_RTBA in ZL2W/DrvJRtbaH
+    at RTBA) by JM_bind and JM_ret over RtMSpec.s_read.  The destination is the owned block (b, k), a live heap block:
+    - checked_dst / call_ok at the pre: the block is live (envAX's incl), so it is accessible and client memory;
+    - the post: read's munch footprint is the interceptor's 2304 stack bytes plus either the errno cell or the bytes
+      read; every byte frameAX keeps, every other owned block and the libc cells lie off both (the live blocks' place
+      and disjointness from AF, the slot's place from ART_live_ff_apart / ART_flag_place), so env (envAXS_w5a at the
+      same runtime state), frame and keeps are read off the munch, as in ZL2W/RtCloseBXJK.
+    Named hypotheses: [READJH], [AF], [K5] [KSH], RtEnvAXLawsJK2's [ART_flag_place] and [ART_live_ff_apart] word for
+    word, [ERRNS] (pending: see RtCloseAXJK's header; mmap-port's        erratum), [FSTK] (the call's stack covers
+    call_ok's RT_STACK), [COSTC]. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import ITree Nodes Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Gz Require Import GzDefs GzRel GzContracts.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.ImplJA.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.ImplJAProofs.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import PropExec MState Mem Cells Exec Step Arr FP Frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require Import RtImageB RtKitB RtM2ShB RtM2FsB RtEnvB0 RtEnvB5 RtEnvBX.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require Import RtM2FileDefs RtM2FileDefsB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import RtLoop.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_iface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtM2Defs RtM2FileDefsJKB GzCallJB RtEnvBXLawsJK2 RtW5AGlueBX.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require DiagIoJHB RtCloseBXJK.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.D_defs.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.D_libiface OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.L_libA.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.DrvErrnoA.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpec OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.Prog OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.Monad.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib.Fcsr0 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib.Decode.
+Import ListNotations.
+Local Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Module RI := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_iface.
+Module DDF := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.D_defs.
+Module DLI := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.D_libiface.
+Module LLA := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.L_libA.
+Module DEA := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.DrvErrnoA.
+Module IJP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.ImplJAProofs.
+Module RMSp := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpec.
+Module RMSA := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
+Module RMP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMProg.
+Module PRG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.Prog.
+Module SM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.Monad.
+Module FC0 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib.Fcsr0.
+Module DEC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib.Decode.
+Module GLU := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtW5AGlueBX.
+Module DXJ := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.DiagIoJHB.
+Module FXJ := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtCloseBXJK.
+Module CLX := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtCloseBXJK.
+Local Notation mem := (word -> option byte).
+Local Notation psegs := RtImageB.rtb_psegs.
+
+(** RtM2Defs.zbytes undoes map bv_unsigned (ZL2W/RtCalleeBr's lemma, restated here) *)
+Lemma zbytes_unsignedR : forall bs : list byte, RtM2Defs.zbytes (map (fun b => bv_unsigned b) bs) = bs.
+Proof.
+  induction bs as [|b bs IH]; cbn; [reflexivity|]. f_equal; [| exact IH].
+  apply bv_eq. rewrite Z_to_bv_unsigned. apply bv_wrap_small. apply bv_unsigned_in_range.
+Qed.
+
+(** two members of a duplicate-free append are on different sides *)
+Lemma nodup_app_disjR : forall {A : Type} (l1 l2 : list A) x, List.NoDup (l1 ++ l2) -> In x l1 -> In x l2 -> False.
+Proof.
+  intros A l1. induction l1 as [|y l1 IH]; cbn; intros l2 x ND H1 H2; [exact H1|].
+  inversion ND as [|y' l' NI ND' E]; subst.
+  destruct H1 as [<- | H1]; [apply NI; apply in_or_app; right; exact H2| exact (IH l2 x ND' H1 H2)].
+Qed.
+
+Section ReadAXJK.
+Context {CE__ : Ceiling} {AR__ : RMSA.AsanRes}.
+Variable step : node -> Model -> resp -> Model -> list event -> Prop.
+Variable nexit : node -> Model -> word -> Model -> Prop.
+Variable silent : node -> Prop.
+Variable MR : Model -> Model -> Prop.
+Variable RT : RI.rt_sig.
+Local Notation rts := (RI.rts RT).
+Variable rt_slot5 : rts -> Z -> Prop.
+Variable rt_cstatic : Z -> Prop.
+Variable rt_flag5 : rts -> Z -> Z.
+Variable rt_allowB : rts -> Prop.
+Variable fstk : rt_fcallee -> Z.
+Variable cost_read : list (RMSp.gptr * Z) -> list (RMSp.gptr * Z) -> RMSp.gptr -> Z -> Z -> Z -> Z.
+
+(** my J impl of read into a client buffer (DrvJRtbaH.READJH_RTBA at RTBA) *)
+Hypothesis READJH : @DXJ.read_implJH step nexit silent MR RT PRG.PState.
+Hypothesis AF : RI.art_facts RT.
+Hypothesis K5 : forall (Σ Σ' : rts) (m m' : mem),
+  RI.ART RT Σ m -> RI.ART RT Σ' m' -> RI.rt_frames RT Σ' = RI.rt_frames RT Σ -> RI.rt_sp0 RT Σ' = RI.rt_sp0 RT Σ ->
+  (forall f, rt_slot5 Σ f -> rt_slot5 Σ' f) /\ (forall f, rt_flag5 Σ' f = rt_flag5 Σ f) /\ (rt_allowB Σ -> rt_allowB Σ').
+Hypothesis KSH : forall (Σ : rts) (m : mem), RI.ART RT Σ m -> sha_consts m.
+(** RtEnvAXLawsJK2's ART_flag_place and ART_live_ff_apart, word for word at this instance *)
+Hypothesis ART_flag_place : forall Σ m f, RI.ART RT Σ m -> rt_slot5 Σ f ->
+  RTA_SEGTOP <= rt_flag5 Σ f /\ rt_flag5 Σ f + 1 <= RI.rt_sp0 RT Σ - STACK_WIN_X
+  /\ apart_shA (rt_flag5 Σ f, rt_flag5 Σ f + 1)
+  /\ (forall p n, In (p, n) (RI.rt_live RT Σ) -> rt_flag5 Σ f + 1 <= p \/ p + n <= rt_flag5 Σ f)
+  /\ (forall g, rt_slot5 Σ g -> rt_flag5 Σ f + 1 <= g \/ g + rta_ff_cls <= rt_flag5 Σ f).
+Hypothesis ART_live_ff_apart : forall Σ m p n f, RI.ART RT Σ m -> In (p, n) (RI.rt_live RT Σ) ->
+  rt_slot5 Σ f -> p + n <= f \/ f + rta_ff_cls <= p.
+(** the instance's client statics exclude libc's errno cell (pending, as in RtCloseBXJK) *)
+Hypothesis ERRNS : forall a, rt_cstatic a -> ~ (DDF.ERRNO_A <= a < DDF.ERRNO_A + 4).
+(** the call's stack covers call_ok's RT_STACK; the cost table is nonnegative *)
+Hypothesis FSTK : RI.RT_STACK <= fstk RFRead.
+Hypothesis COSTC : forall O1 O2 b k fd want, 0 <= cost_read O1 O2 b k fd want.
+
+Local Notation envX := (envAX (St := PRG.PState) RMSp.gaddr rts (RI.ART RT) (RI.rt_live RT) (RI.rt_frames RT) (RI.rt_sp0 RT)
+                        (RI.rt_ceil RT) rt_slot5 rt_cstatic rt_flag5 rt_allowB).
+Local Notation glk2X := (RtEnvBXLawsJK2.glk2 (St := PRG.PState) RT RMSp.gaddr (RI.ART RT) (RI.rt_live RT) (RI.rt_frames RT)
+                          (RI.rt_sp0 RT) (RI.rt_ceil RT) rt_slot5 rt_cstatic rt_flag5 rt_allowB).
+
+Theorem rta_read_AXJK :
+  RtM2FileDefsJKB.rta_read_specJK step nexit silent MR RT RMSA.reffA RMSp.gaddr envX (frameAX (St := PRG.PState)) fstk
+    glk2X cost_read.
+Proof.
+  unfold RtM2FileDefsJKB.rta_read_specJK, GzCallJB.call_contractJ2.
+  intros kcr rrm O1 O2 b k fd want COST WANT.
+  intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m c s lo Σ.
+  intros _ GL PRE LOS SPA FRM0.
+  cbv beta in PRE. destruct PRE as (A0 & A1 & A2 & (FD & WMX) & B0 & BK & WRB & ACB).
+  destruct GL as ((GLX & KC1 & RM1) & CE1).
+  pose proof GLX as (ART0 & MI0 & STK0 & LOSP & SEGLO & SP0LO & LOCE & CEU & BU & INCL & INCLF & SHC & SHD & SHT & LO8
+                     & APO & APL & LIVLO & FFR & FFLO & FFSH & SLOT & SPB & ND & ELO & FFCLS & STAT & ETP & EFL & ALB & LIBm & SPB0).
+  set (O := O1 ++ (b, k) :: O2) in *.
+  set (B := RMSp.gaddr b) in *.
+  assert (TPE : tp = Z_to_bv 64 DDF.TP_A) by (rewrite ETP; reflexivity).
+  assert (ERRC : RI.errno_cell tp = DDF.ERRNO_A) by (rewrite TPE; reflexivity).
+  pose proof (bv_unsigned_in_range 64 sp) as RSP. unfold bv_modulus in RSP.
+  set (usp := bv_unsigned sp) in *.
+  assert (SW : RI.STACK_WIN = STACK_WIN_X) by reflexivity.
+  assert (RSV : RTA_SEGTOP = 0x5ff000) by reflexivity.
+  assert (ERV : DDF.ERRNO_A = 0x5fd0ac) by reflexivity.
+  assert (SGA : RI.SEGTOP_A = 0x5ff000) by reflexivity.
+  assert (SH0 : shad 0 = 2147450880) by reflexivity.
+  assert (RTS : RI.RT_STACK = 0x10000) by reflexivity.
+  assert (UST : RI.USTACK_TOP = 2 ^ 47) by reflexivity.
+  assert (SHTB : RTA_SEGTOP <= SHTOP) by (unfold SHTOP, shad, UTOP, SHB, RTA_SEGTOP; Z.div_mod_to_equations; lia).
+  assert (FFSEG : RTA_SEGTOP <= rcX_ff c) by (destruct FFR as [(F1 & _)| F2]; lia).
+  pose proof (RI.af_sp0_range RT AF Σ m ART0) as SP0R.
+  (* the destination block is live; its place *)
+  assert (HLB : In (B, k) (RI.rt_live RT Σ)).
+  { apply INCL. apply in_or_app. left. unfold O. rewrite map_app. apply in_or_app. right. left. reflexivity. }
+  pose proof (RI.af_live_range RT AF Σ m B k ART0 HLB) as (PB0 & PBN & PBR).
+  assert (APB : apart_shA (B, B + k)).
+  { rewrite Forall_forall in APO. apply APO. unfold fp_of, O. rewrite map_app. apply in_or_app. right. left. reflexivity. }
+  unfold apart_shA in APB. cbn [fst snd] in APB.
+  (* read at the J level, then the model's return *)
+  change (RMP.e_read RMSA.reffA fd b want) with (RMSp.s_read fd b want). unfold RMSp.s_read.
+  pose proof (@IJP.JM_bind step nexit silent MR RT PRG.PState) as JB. unfold JM_bind_stmt in JB.
+  eapply JB.
+  { refine (READJH Σ ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F
+              (FC0.mkFc fc FRM0) m s fd B want lo A0 A1 A2 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) _
+              ltac:(rewrite ERRC; exact (DEA.errno_any m)) TPE ART0 MI0 _).
+    - split; [intros _; split|split].
+      + apply (acc_sub psegs m B k B want ACB); lia.
+      + left. exists B, k. split; [exact HLB| lia].
+      + intros i Hi. right; right; left. exists B, k. split; [exact HLB| lia].
+      + destruct WRB as (W1 & W2 & W3). split; [lia|]. split; [lia|]. intros i Hi. apply W3. lia.
+    - split; [exact STK0|]. split; [rewrite SW; lia|]. split; [lia|]. split; [lia| exact SPA]. }
+  intros u s' Σ' ms' POST. cbv beta in POST. destruct POST as (-> & -> & m' & ART' & MI' & WM & STK' & BR).
+  apply (@JM_ret step nexit silent MR RT PRG.PState _ _ s _ Σ ms').
+  (* the bytes frameAX keeps, the other owned blocks and the libc cells, off the stack bytes, errno and the block *)
+  assert (KEPT : forall a, 0 <= a < 2 ^ 64 -> keptAX c usp a ->
+            (a < usp - 2304 \/ usp <= a) /\ ~ (DDF.ERRNO_A <= a < DDF.ERRNO_A + 4) /\ ~ (B <= a < B + k)).
+  { intros a Ha K.
+    destruct K as [CB | [(x & CBx & Hx & ->) | [ST | CELL]]].
+    - destruct CB as [Hs | [(p & n & Hin & Hp) | Sl]].
+      + lia.
+      + rewrite Forall_forall in LIVLO. pose proof (LIVLO _ Hin) as (LP0 & LPN). cbn [fst snd] in LP0, LPN.
+        assert (HL : In (p, n) (RI.rt_live RT Σ)) by (apply INCL; apply in_or_app; right; exact Hin).
+        pose proof (RI.af_live_range RT AF Σ m p n ART0 HL) as (_ & _ & PR).
+        assert (NE : (p, n) <> (B, k)).
+        { intros E. apply (nodup_app_disjR _ _ (B, k) ND).
+          - unfold O. rewrite map_app. apply in_or_app. right. left. reflexivity.
+          - rewrite <- E. exact Hin. }
+        destruct (in_split _ _ HLB) as (l1 & l2 & EL).
+        assert (HL' : In (p, n) (l1 ++ l2)).
+        { rewrite EL in HL. apply in_app_or in HL. destruct HL as [H|[H|H]]; [apply in_or_app; left; exact H| congruence|
+            apply in_or_app; right; exact H]. }
+        pose proof (RI.af_live_disj RT AF Σ m B k p n l1 l2 ART0 EL HL') as DJ.
+        split; [lia|]. split; lia.
+      + pose proof (ART_live_ff_apart Σ m B k (rcX_ff c) ART0 HLB SLOT) as AP. unfold rta_ff_cls, rta_ff_size in *. lia.
+    - pose proof (shad_lt_top x Hx) as (S1 & S2). lia.
+    - destruct ST as (p & n & Hin & Hp). rewrite Forall_forall in STAT. destruct (STAT _ Hin) as (P1 & P2 & HS).
+      cbn [fst snd] in P1, P2, HS. pose proof (ERRNS a (HS a Hp)) as NE. lia.
+    - destruct CELL as (iv & Hiv & Hr). unfold ffcellsAX in Hiv. destruct Hiv as [<- | [<- | []]]; cbn [fst snd] in Hr.
+      + pose proof (ART_live_ff_apart Σ m B k (rcX_ff c) ART0 HLB SLOT) as AP. unfold rta_ff_cls in *. lia.
+      + pose proof (ART_flag_place Σ m (rcX_ff c) ART0 SLOT) as (FL1 & FL2 & _ & FL4 & _). rewrite <- EFL in FL1, FL2, FL4.
+        pose proof (FL4 B k HLB) as FB. lia. }
+  assert (SHG : forall a, 0 <= a -> a + 8 <= UTOP ->
+            (shad a < usp - 2304 \/ usp <= shad a) /\ ~ (DDF.ERRNO_A <= shad a < DDF.ERRNO_A + 4) /\ ~ (B <= shad a < B + k)).
+  { intros a H0 Hut. pose proof (shad_lt_top a ltac:(lia)) as (S1 & S2). lia. }
+  assert (OWN : forall x, ~ outside (fp_of RMSp.gaddr (O1 ++ O2)) x ->
+            (x < usp - 2304 \/ usp <= x) /\ ~ (DDF.ERRNO_A <= x < DDF.ERRNO_A + 4) /\ ~ (B <= x < B + k)).
+  { intros x Hx. destruct (FXJ.fp_in_A RMSp.gaddr (O1 ++ O2) x Hx) as (q & Hq & Hr).
+    assert (HLq : In (oblk RMSp.gaddr q) (RI.rt_live RT Σ)).
+    { apply INCL. apply in_or_app. left. unfold O. rewrite map_app. apply in_or_app.
+      apply in_app_or in Hq. destruct Hq as [H|H]; [left; apply in_map; exact H| right; right; apply in_map; exact H]. }
+    pose proof (RI.af_live_range RT AF Σ m _ _ ART0 HLq) as (_ & PN & PR). unfold oblk in PN, PR, HLq. cbn [fst snd] in PN, PR, HLq.
+    assert (NE : (RMSp.gaddr (fst q), snd q) <> (B, k)).
+    { intros E. unfold O in ND. rewrite map_app in ND. cbn [map] in ND.
+      apply in_app_or in Hq. rewrite <- app_assoc in ND.
+      destruct Hq as [H|H].
+      - apply (nodup_app_disjR (map (oblk RMSp.gaddr) O1) _ (B, k) ND).
+        + rewrite <- E. apply (in_map (oblk RMSp.gaddr)) in H. exact H.
+        + left. reflexivity.
+      - apply NoDup_remove_2 in ND. apply ND.
+        replace (oblk RMSp.gaddr (b, k)) with (oblk RMSp.gaddr q) by (unfold oblk; rewrite E; reflexivity).
+        apply in_or_app. right. apply in_or_app. left. apply in_map. exact H. }
+    destruct (in_split _ _ HLB) as (l1 & l2 & EL).
+    assert (HL' : In (RMSp.gaddr (fst q), snd q) (l1 ++ l2)).
+    { pose proof HLq as HL. rewrite EL in HL. apply in_app_or in HL. destruct HL as [H|[H|H]];
+        [apply in_or_app; left; exact H| congruence| apply in_or_app; right; exact H]. }
+    pose proof (RI.af_live_disj RT AF Σ m B k _ _ l1 l2 ART0 EL HL') as DJ.
+    rewrite SW in *. lia. }
+  assert (LIBO : forall x, RI.in_ranges DLI.LIB_FP x ->
+            (x < usp - 2304 \/ usp <= x) /\ ~ (DDF.ERRNO_A <= x < DDF.ERRNO_A + 4) /\ ~ (B <= x < B + k)).
+  { intros x Hx. pose proof (CLX.LIB_FP_lo x Hx). lia. }
+  (* the post from a munch over the stack bytes and one interval inside errno or the block *)
+  assert (GEN : forall w1 w2, (forall a, w1 <= a < w2 -> (DDF.ERRNO_A <= a < DDF.ERRNO_A + 4) \/ (B <= a < B + k)) ->
+            munch [(usp - 2304, usp); (w1, w2)] m m' ->
+            frameAX (St := PRG.PState) c s s m m' sp [] /\ keeps psegs (fp_of RMSp.gaddr (O1 ++ O2)) m m'
+            /\ envAXS (St := PRG.PState) RMSp.gaddr rts (RI.ART RT) (RI.rt_live RT) (RI.rt_frames RT) (RI.rt_sp0 RT)
+                 (RI.rt_ceil RT) rt_slot5 rt_cstatic rt_flag5 rt_allowB Σ c s m' O sp tp lo).
+  { intros w1 w2 WIN MU.
+    assert (OUTW : forall x : word, (bv_unsigned x < usp - 2304 \/ usp <= bv_unsigned x) ->
+                     ~ (DDF.ERRNO_A <= bv_unsigned x < DDF.ERRNO_A + 4) -> ~ (B <= bv_unsigned x < B + k) -> m' x = m x).
+    { intros x H1 H2 H3. apply MU. cbn [outside]. split; [lia| split; [| exact I]].
+      intros Hin. destruct (WIN _ Hin); [apply H2| apply H3]; lia. }
+    split; [split|split].
+    - intros a Ha K _. split; [| exact (WM (wa a))].
+      destruct (KEPT a Ha K) as (K1 & K2 & K3). apply OUTW; rewrite wa_unsigned by exact Ha; assumption.
+    - intros a H0 Hlo Hsp Hut H8 _ Z0. apply (GLU.zshR1_transfer m m' a Z0).
+      pose proof (shad_range a ltac:(lia)) as SR. destruct (SHG a H0 Hut) as (G1 & G2 & G3).
+      apply OUTW; rewrite wa_unsigned by exact SR; assumption.
+    - intros xw Hx. destruct (OWN _ Hx) as (O1' & O2' & O3'). split; [apply OUTW; assumption| exact (WM xw)].
+    - apply (GLU.envAXS_w5a RMSp.gaddr RT rt_slot5 rt_cstatic rt_flag5 rt_allowB K5 KSH c s s m m' O O sp tp lo Σ Σ GLX
+               ART' MI' STK' eq_refl eq_refl eq_refl INCL ND APO).
+      apply (LLA.LIB_A_loc m m' LIBm). intros a Ha. destruct (LIBO _ Ha) as (L1 & L2 & L3). apply OUTW; assumption. }
+  destruct u as [e|bs].
+  - (* an error: errno written; the model answers None *)
+    destruct BR as (RET & MU). rewrite ERRC in MU.
+    destruct (GEN DDF.ERRNO_A (DDF.ERRNO_A + 4) ltac:(intros; left; lia) MU) as (FRAME & KEEP & ENVS').
+    destruct RET as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & EMS). subst ms'.
+    unfold GzCallJB.gz_postJ2, gz_post. cbn [ms_mem].
+    split.
+    + exists u0, u1, u2, (Z_to_bv 64 (-1)), b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F', fc, m'.
+      split; [reflexivity|]. split; [exact FRM0|]. split; [exists Σ; exact ENVS'|]. split; [exact FRAME|].
+      split; [exact KEEP|]. split; [exact (wr_at_transport psegs m m' _ _ WRB WM)| reflexivity].
+    + split; [split; [exact ENVS'| split; [pose proof (COSTC O1 O2 b k fd want); lia| exact RM1]]| exact CE1].
+  - (* r bytes read into the block *)
+    destruct BR as (RET & LEN & MU & BS').
+    destruct (GEN B (B + Z.of_nat (length bs)) ltac:(intros; right; lia) MU) as (FRAME & KEEP & ENVS').
+    destruct RET as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & EMS). subst ms'.
+    unfold GzCallJB.gz_postJ2, gz_post. cbn [ms_mem].
+    split.
+    + exists u0, u1, u2, (Z_to_bv 64 (Z.of_nat (length bs))), b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F', fc, m'.
+      split; [reflexivity|]. split; [exact FRM0|]. split; [exists Σ; exact ENVS'|]. split; [exact FRAME|].
+      split; [exact KEEP|]. split; [exact (wr_at_transport psegs m m' _ _ WRB WM)|].
+      unfold rlen. rewrite length_map.
+      split; [reflexivity|]. split; [lia|].
+      split; [rewrite zbytes_unsignedR; exact BS'|].
+      apply Forall_forall. intros x Hx. apply in_map_iff in Hx. destruct Hx as (y & <- & _).
+      pose proof (bv_unsigned_in_range 8 y) as R8. unfold bv_modulus in R8. cbn in R8. lia.
+    + split; [split; [exact ENVS'| split; [pose proof (COSTC O1 O2 b k fd want); lia| exact RM1]]| exact CE1].
+Qed.
+End ReadAXJK.

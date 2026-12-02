@@ -15,7 +15,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* port727 candidate (2026-11-15): Spec/Gap's walk, keeping the base it finds. At the anonymous grant
+(* Spec/Gap's walk, keeping the base it finds. At the anonymous grant
    is Linux's placement, which a free gap in the bottom-up window [task_unmapped_base, alloc_top) admits
    (Checks/Placement.linux_place_exists, its right disjunct); Gap's walk finds a free gap at or above FLOOR and below
    CEIL, so the window holds (FLOOR > task_unmapped_base, CEIL <= alloc_top). The walk below is Gap's walk_step /
@@ -71,7 +71,7 @@ Proof.
 Qed.
 End WalkW.
 
-(* The grant's two gap facts at once: P04's first fit (vm_gap_available) and 's placement window. *)
+(* The grant's two gap facts at once: P04's first fit (vm_gap_available) and linux-process-semantics' placement window. *)
 Lemma gap_window_intro_N : forall mo nZ N R T,
   0 < nZ <= R -> CEIL <= alloc_top (m_vmmaps mo) ->
   let maps := vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo) in
@@ -216,7 +216,7 @@ Proof.
   replace (a <? bv_unsigned b + bv_unsigned s) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
 Qed.
 
-(* port727 candidate: a range inside a map that is apart from every entry of l is free in l (AsanInv's AMI now
+(* a range inside a map that is apart from every entry of l is free in l (AsanInv's AMI now
    carries "every map is apart from every reserved range" in place of the RES_HI bound) *)
 Lemma region_free_inside_wsep : forall l (e : word * word) (a n : Z),
   Forall (wsep e) l -> bv_unsigned (fst e) <= a -> a + n <= bv_unsigned (fst e) + bv_unsigned (snd e) ->
@@ -282,7 +282,7 @@ Proof.
     unfold EAGER0, CBMAX, K_FREEARR_OFF, K_FREEARR_MAX, K_CHUNKS_BLOCK in *. lia.
 Qed.
 
-(* port727 candidate: INV_resv_hi is LEFT OUT. *)
+(* INV_resv_hi is LEFT OUT. *)
 
 Lemma INV_fixed_aok_high : forall pc pb st mo E a len,
   INV pc pb st mo -> In E (vm_maps (m_vmmaps mo)) -> B E <= a -> a + len <= B E + S E -> RES_HI <= a ->
@@ -294,7 +294,7 @@ Proof.
   assert (HEok : bv_unsigned (fst E) + bv_unsigned (snd E) <= ATOP) by (destruct (proj1 (Forall_forall _ _) M6 E HinE) as (_ & _ & _ & ?); assumption).
   unfold ACEIL, ATOP_MAX in T1, T2. unfold B, S in HE1, HE2. unfold RES_HI in HR.
   apply (INV_fixed_aok pc pb st mo E a len HI HinE); unfold B, S; auto; try lia.
-  (* port727 candidate: from "E is apart from every reserved range" (AMI) in place of the RES_HI bound *)
+  (* from "E is apart from every reserved range" (AMI) in place of the RES_HI bound *)
   pose proof (bv_unsigned_in_range 64 (fst E)) as HE0.
   apply (region_free_inside_wsep _ E a len (proj1 (Forall_forall _ _) M3 E HinE)); lia.
 Qed.
@@ -313,7 +313,7 @@ Proof.
   cbn [AsanNodeSem.aok]. split; [reflexivity|]. split; [lia|]. split; [exact T3|].
   replace (a =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
   rewrite ML. split; [right; reflexivity|]. split; [lia|]. split; [lia|]. split; [lia|]. split; [|split].
-  - (* port727 candidate: as INV_fixed_aok_high *)
+  - (* as INV_fixed_aok_high *)
     apply (region_free_inside_wsep _ E a len (proj1 (Forall_forall _ _) M3 E HinE)); lia.
   - apply (map_contains_In _ E); auto; rewrite !unsigned_lit by lia; lia.
   - apply mmap_fixed_rw_budget_ok_recommit_intro; [reflexivity| exact Hwf| | | | |];
@@ -330,7 +330,7 @@ Proof.
   pose proof HM as (M1 & M2 & M3 & M4 & M5 & M6 & M7 & M8 & M9 & MT & L0 & HP & HS & HB).
   assert (ML : mmap_len ms = ms) by (apply mmap_len_id; lia).
   cbn [AsanNodeSem.aok]. rewrite ML. split; [lia|]. split; [lia|]. split; [lia|]. split; [lia|].
-  split; [| split; [exact M9| exact M6]].   (* port727 candidate: AMI's seps and entry_ok, for aok's AMunmap arm *)
+  split; [| split; [exact M9| exact M6]].   (* AMI's seps and entry_ok, for aok's AMunmap arm *)
   apply map_has_In. eapply Permutation_in; [apply Permutation_sym; exact HP|]. apply in_app_iff. right.
   change (Z_to_bv 64 mb, Z_to_bv 64 ms) with (went (mb, ms)). apply in_map. exact Hin.
 Qed.
@@ -354,7 +354,7 @@ Proof.
     apply Z_mod_mult. }
   cbn [AsanNodeSem.aok]. rewrite Z.eqb_refl. rewrite ML. split; [reflexivity|]. split; [lia|]. split; [exact T3|]. split; [reflexivity|]. split.
   - apply Z.le_trans with HLIMIT; [| exact M2]. unfold HLIMIT. pose proof (INV_backing_vol _ _ _ _ HI) as BV. unfold vroomL, WCAP in HV. rewrite VOL_CONST_val in BV. unfold EAGER0 in *. lia.
-  - (* port727 candidate: both gap facts (P04's first fit and 's placement window) *)
+  - (* both gap facts (P04's first fit and linux-process-semantics' placement window) *)
     apply (gap_window_intro_N _ _ (LEN0 + LEN0 + 16000) (2^30 + 2^20) (RTOT0 + TOT0 + 2^35)); [lia| | | |].
     + rewrite T3. unfold ACEIL in T1. rewrite CEIL_val. exact T1.
     + eapply Z.le_trans. { apply inj_le. apply length_filter_le. }

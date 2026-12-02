@@ -1,7 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
 From Stdlib Require ZArith.
 From Stdlib Require NArith.
 From Stdlib Require List.
@@ -79,7 +81,7 @@ Module RA2 := RMallocKit_A2.
 (* [comment removed for export] *)
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rmrep_agree_but_ctx : forall st st' m m',
   rmrep st m ->
   s_regions st' = s_regions st -> s_metas st' = s_metas st -> s_areas st' = s_areas st ->
@@ -235,7 +237,7 @@ Proof.
     apply ranges_free_intro. intros b n HI.
     pose proof (ranges_free_In _ _ _ _ _ RFr HI) as D1. rewrite LEN, RU in D1.
     assert (D2 := ranges_free_In _ _ _ _ _ RF ltac:(unfold live_ranges; apply in_or_app; left; rewrite (rstatics_reserved _ RS); exact HI)).
-    (* a worker (B1): ref_reserved = the image's entries ++ the vDSO pair's (each of positive length) *)
+    (* ref_reserved = the image's entries ++ the vDSO pair's (each of positive length) *)
     unfold ref_reserved in HI. apply in_app_or in HI. destruct HI as [HI|HI].
     + destruct HI as [E|[E|[E|[E|[]]]]]; inversion E; subst; lia.
     + pose proof (RunHit.vdso_resvZ_pos _ _ _ _ _ HI). lia.
@@ -331,7 +333,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rmrep_set_bounce : forall st m i v,
   rmrep st m -> 0 <= i < 32 ->
   rmrep (set_bounce i v st) (write_to_mem m (wa (RCTX + 880 + i)) [b8 v]).
@@ -395,7 +397,7 @@ Ltac rraw_store_finish0 A bs' MU WM SOK :=
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CANSEC2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rconc_meta_inj : forall st m g q, rmrep st m -> meta_slot st g -> meta_slot st q ->
   conc st q = conc st g -> q = g.
 Proof.
@@ -435,7 +437,7 @@ Ltac rmchunk MR MSq CH :=
   unfold pw in CH; cbn [oconc] in CH; unfold wz in CH.
 
 Section CANSEC3.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rmrep_regroup : forall st m m' b gh g ai (w8' : byte),
   rmrep st m -> (s_groups st) !! b = Some gh ->
   (forall o, 0 <= o < 9 -> exists h, cell_read (get_shadow st (fst b)) (snd b + o) = Unknown h) ->

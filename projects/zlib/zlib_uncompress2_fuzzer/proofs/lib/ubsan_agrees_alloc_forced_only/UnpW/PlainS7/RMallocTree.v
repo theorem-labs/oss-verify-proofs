@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
@@ -27,7 +29,7 @@ Open Scope Z_scope.
 
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition rimplT {R} (o : mem) (t : Malloc.M R) (s : PState)
            (Q : R -> PState -> machine_state -> Prop) (ms : machine_state) : Prop :=
   implM (run_segments psegs rc_inp rc_sp rc_mb) (membed ATOP (mrun o t)) s (fun r s' ms' => Q (snd r) s' ms') ms.
@@ -154,7 +156,7 @@ Ltac riprefixT := apply rimplT_from_evt.
 (* [comment removed for export] *)
 
 Section CANSEC2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rimplM_msys_ret {A B} n (dec : resp -> option A) (f : A -> B) (P : A -> machine_state -> Prop)
       (s : PState) (Q : B -> PState -> machine_state -> Prop) ms :
   impl (run_segments psegs rc_inp rc_sp rc_mb) (at_node (run_segments psegs rc_inp rc_sp rc_mb)) (enode n dec) (epost P) ms ->

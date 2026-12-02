@@ -1,9 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* TRIAL NOT-OFFICIAL (a worker): Lib/PropExec at rocq-LPS , in the dhc1 layout: a
-   re-export of Common/PropExec ('s own, renamed into this namespace) and of Lib/LiaTuning, plus this package's
-   own page_round_up_Z_le, word for word. The r30q2 text is kept aside. *)
+(* Lib/PropExec: a re-export of Common/PropExec (renamed into this namespace) and of
+   Lib/LiaTuning, plus this package's own page_round_up_Z_le. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.plain_halts_any_exit.Common Require Export PropExec.

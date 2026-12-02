@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up plan's fresh-variable indices and the CONFIG_RSEQ flag of its snapshots). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List.
 From OSSVerify.Proofs.bzip2.bzip2_compress_target.lib.K.AS Require Import AxSymExec3 AsanPlanCore AsanPlan.
@@ -978,7 +979,7 @@ Definition startup_plan_via_U_slice (r : Z) : plan :=
    (* LPS 75d69e00 (#38).  The twin of [StartupPlanAsan.v]'s change; read that file's
       comment for the measurement.  Same omission, same cause, same map: this slice
       joins [js_3], which is [js_0] but for [a_abytes], so it needs the same variable
-      correspondence [startup_plan_via_U] carries at line 466, and the walk refused
+      correspondence [startup_plan_via_U] carries at line 468, and the walk refused
       here with the identical via_ok mask 23 and nxt cs 445 once the
       [startup_plan_hmset10] arm was opened. *)
    PRename [(47, 12); (48, 13); (81, 14); (210, 15); (227, 16); (228, 17); (20, 18); (246, 19); (247, 20); (21, 21); (361, 22); (362, 23); (395, 28); (428, 61); (430, 29); (431, 30); (432, 31); (436, 32); (437, 33); (438, 34); (439, 35); (441, 36); (442, 37); (443, 38); (444, 39)]%nat  (* [comment removed for export] *)
@@ -1074,7 +1075,7 @@ Definition startup_plan_hmset9 (r : Z) : plan :=
    read that file's comment for the measurement.  Here too this is the else arm of
    the [PCase2] in [startup_plan_s2U11] below, [startup_plan_hmset9] is the then
    arm, both arms [PMmap] the same 0xb09000 region at the same point of the walk,
-   and the then arm already names [EVar 428].  The farm printed the same refusal
+   and the then arm already names [EVar 428].  The build cluster printed the same refusal
    for this tree at pc 413668, best 428, named 61. *)
 Definition startup_plan_hmset10 (r : Z) : plan :=
   PX XMemset []  (* [comment removed for export] *)

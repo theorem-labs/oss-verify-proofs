@@ -1,4 +1,7 @@
-(** (the pair-29 pilot): classifier B with UNPATCHED originals.
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(** Classifier B with UNPATCHED originals.
 
     Two builds that each agree, error-free, with ONE common partner build agree with each other in the sense of
     [Classifier.agree_s]: their trace sets are equal at every pair of valid entries (both equal the partner's), and

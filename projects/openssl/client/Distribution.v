@@ -35,7 +35,9 @@ Definition path : Fs.path :=
     Z_to_bv 8 110 ].
 Definition envp0 : list (list byte) := [].
 
-Definition fs0 : Fs.Fs := [(path, [])].
+(** argv[1] stays relative; file_core writes the corresponding absolute key. *)
+Definition fs0 := fst (Fs.migrate_image Fs.default_cwd []).
+Definition input_key := Fs.legacy_abs Fs.default_cwd path.
 Definition stdin0 : list byte := [].
 
 Definition hdr : list byte :=
@@ -46,22 +48,22 @@ Proof. apply Qlt_le_weak. reflexivity. Qed.
 Lemma p_le_1 : (p <= 1)%Q.
 Proof. apply Qlt_le_weak. reflexivity. Qed.
 Definition payload : CoreDistribution :=
-  file_geometric_prefix_argv1 hdr p prog envp0 fs0 path stdin0 p_nonneg p_le_1.
+  file_geometric_prefix hdr p (path_argv prog path) envp0 fs0 input_key stdin0 p_nonneg p_le_1.
 Definition m_payload : Q := (90 # 100)%Q.
 Lemma m_payload_nonneg : (0 <= m_payload)%Q.
 Proof. apply Qlt_le_weak. reflexivity. Qed.
 
 Definition m_argv_arity_each : Q := (1 # 100)%Q.
 Definition argv_arity_entries : list (FinCore * Q) :=
-  [ (file_core [prog] envp0 fs0 path stdin0 [], m_argv_arity_each);
-    (file_core [prog; path; [Z_to_bv 8 120]] envp0 fs0 path stdin0 [], m_argv_arity_each) ].
+  [ (file_core [prog] envp0 fs0 input_key stdin0 [], m_argv_arity_each);
+    (file_core [prog; path; [Z_to_bv 8 120]] envp0 fs0 input_key stdin0 [], m_argv_arity_each) ].
 Lemma argv_arity_nonneg : forall e, List.In e argv_arity_entries -> (0 <= snd e)%Q.
 Proof. apply entries_nonneg_of_forallb. reflexivity. Qed.
 Definition argv_arity : CoreDistribution := finite_support argv_arity_entries argv_arity_nonneg.
 
 Definition m_missing_file : Q := (2 # 100)%Q.
 Definition missing_file_entries : list (FinCore * Q) :=
-  [ (mkFinCore (path_argv prog path) envp0 [] stdin0, m_missing_file) ].
+  [ (mkFinCore (path_argv prog path) envp0 fs0 stdin0, m_missing_file) ].
 Lemma missing_file_nonneg : forall e, List.In e missing_file_entries -> (0 <= snd e)%Q.
 Proof. apply entries_nonneg_of_forallb. reflexivity. Qed.
 Definition missing_file : CoreDistribution := finite_support missing_file_entries missing_file_nonneg.

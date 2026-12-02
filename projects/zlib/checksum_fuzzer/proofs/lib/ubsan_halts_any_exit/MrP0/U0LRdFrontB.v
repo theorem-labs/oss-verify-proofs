@@ -40,7 +40,7 @@ Qed.
 
 Section FRONTB.
 Context {rc : runConstT}.
-(* port727 (): over the launch input (av / ev are notations of it) and its mmap base, as MainPreH;
+(* over the launch input (av / ev are notations of it) and its mmap base, as MainPreH;
    brk / Hvl / Hlau are the launch facts MainPreH's me_rauxv reads (RefLayout's 727 layout). *)
 Variables (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (tid : word).
 #[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
@@ -60,7 +60,7 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp0 brk mbase rdraw) inp.
 
 Let SP := bv_unsigned sp0.
 
-(* port727 (): the stack below the call is the ruled window [SP - 6144513, SP) (MainPreH me_stk,
+(* the stack below the call is the ruled window [SP - 6144513, SP) (MainPreH me_stk,
    S8Startup main_entry_store_ok_win); rd_base's stack field starts there. *)
 Lemma rd_base_at_call : forall M : word -> option byte,
   OF.frame_mod mem0 M [(Z_to_bv 64 (SP - 8388608), 8388608)] -> W0.main_frame SP M ->
@@ -115,7 +115,7 @@ Proof.
   - exact (me_tid sp0 inp mbase rdraw tid regs0 mem0 SPlo ME HATOP M AG).
 Qed.
 
-(* port727 (): the model after the openat is PilotOOM model1g over the launch (model0 =
+(* the model after the openat is PilotOOM model1g over the launch (model0 =
    Run.init_config's with_vdso over init_model, tid set, fd 3 inserted); brk / mbase moved up. The launch's channel
    reader (Hcr) is minv's last conjunct, which KLink's KL_init reads. *)
 Variables (content : list byte).
@@ -172,7 +172,7 @@ Proof.
           (G18 : reg_get R (Z_to_bv 5 18) = _), (G20 : reg_get R (Z_to_bv 5 20) = _), (G21 : reg_get R (Z_to_bv 5 21) = _).
   forget_regs R. clear G1 G2 G3 G4 G8 G10 G18 G20 G21.
   pose proof BASE as [ST UP FRM (errv & ERR) MI AUX IMG TIDC].
-  (* port727 (): the launch's mmap base is in Linux's band. *)
+  (* the launch's mmap base is in Linux's band. *)
   assert (Hmb : mmap_base_min <= bv_unsigned mbase).
   { destruct Hlau as (_ & _ & Hb). exact (proj1 (MmapBase.valid_launch_base_sv48_in_band _ _ Hb)). }
   assert (HOWN : OWN [] G (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) MODEL1g).
@@ -180,7 +180,7 @@ Proof.
       [reflexivity | reflexivity | exact MINV1 | reflexivity | exact Hbrk | | | exact Hmb | exact Hcr | apply GM1].
     - unfold sp_window_lo, sp_window_hi. fold SP. lia.
     - rewrite HATOP. reflexivity. }
-  (* port727 (): the malloc call's stack bound is the ruled window's low end SP - 6144513 (>= ATOP). *)
+  (* the malloc call's stack bound is the ruled window's low end SP - 6144513 (>= ATOP). *)
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
     eapply (RMF RR M MODEL1g G (SP - 6144513) SP errv brk U0LPilotOOM.LIM A K) end.  (* route (A): mbase sp0 inp = the RunCtx's *)
   1:{ apply call_pre_intro.
@@ -244,7 +244,7 @@ End FRONTB.
 
 Section FRONTF.
 Context {rc : runConstT}.
-(* port727 (): as FRONTB, over the launch input. The read loop's AmbIn and file system are the
+(* as FRONTB, over the launch input. The read loop's AmbIn and file system are the
    launch's: stdin0 = ModelAmb.amb_of inp, fs0 = in_fs inp;
    MODEL1 is then RS.modelG's model by conversion (ModelAmb init_model_amb). *)
 Variables (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (tid : word).
@@ -304,7 +304,7 @@ Lemma first_malloc_rz : forall (A K : ShapeAlg.TSet) (R : bvmap 5 word) (M : wor
   realizes (run_segments psegs rc_inp rc_sp rc_mb) (mkCfg (OP.mkst (fx := OP.fx0) R (Z_to_bv 64 0x1614c) M (seg_rom (run_segments psegs rc_inp rc_sp rc_mb))) MODEL1) (ShapeAlg.t_alt2 A K).
 Proof.
   intros A K R M G1 G2 G3 G4 G8 G10 G20 G21 FM MF HA0 HK0 KNULL KSOME.
-  (* port727 (): minv's channel-reader conjunct is the launch's (ia_channel_reader of amb_of inp). *)
+  (* minv's channel-reader conjunct is the launch's (ia_channel_reader of amb_of inp). *)
   assert (MINV : minv MODEL1).
   { apply (minv_modelG path stdin0 fs0 tid ltac:(rewrite Hfile; discriminate) Htid Hcr 0).
     destruct Hvsp as (SPlo & SPhi & _). cbn [vm_init_sp]. exact (conj SPlo SPhi). }

@@ -1,4 +1,6 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 From Stdlib Require Import NArith ZArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -7,13 +9,13 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Tgt_zlib_uncompress2_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import ShapeAlg ShapeEF Spec S7LibStmt U7LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.FO Require Import FOCore.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker port727, as a worker's Thm_uncompress3_halts (A1) *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (*, as the Thm_uncompress3_halts *)
 
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP7 Require S7MainHs.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP7 Require U7MainHs.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
-(* pair 23 (uncompress2 UBSan) with UNPATCHED originals, in the FROZEN form of R29U.head.v ().
+(* pair 23 (uncompress2 UBSan) with UNPATCHED originals, in the FROZEN form of R29U.head.v.
    x1_srco_tgt / x2_src_tgto: the two cross agreements, each by thm_of_lib's own proof (copied by the maker from
    Thm_uncompress2_ubsan_mr.v) with ONE realization taken from the unpatched closure UnpW. Both realizations state the
    same harness spec. ca_iff / cb_iff: the accept-all rows of the pair at its unpatched originals. *)
@@ -49,7 +51,7 @@ Proof.
   destruct Hens as [Hrsp [Hrbrk [Hrmb Hrfits]]]. destruct Hent as [Hasp [Habrk [Hamb Hafits]]].
   destruct Hvalid as [Hargv [Henvp [Hfs Hrest]]].
   apply (shape_strong_equiv_ef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (spec (in_argv inp) (in_fs inp))).
-  - (* a worker port727, as a worker's Thm_uncompress3_halts: the 727 launch premises *)
+  - (*, as the Thm_uncompress3_halts: the 727 launch premises *)
     assert (Hvl : valid_launch inp) by (decompose [and] Hrest; assumption).
     assert (Hcr : in_channel_reader inp = true) by (decompose [and] Hrest; assumption).
     exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.MrP7.S7MainHs.s7_realizes_spec_hs (@OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7SW.S_TopI.zlib_contract_S7)
@@ -77,7 +79,7 @@ Proof.
   destruct Hens as [Hrsp [Hrbrk [Hrmb Hrfits]]]. destruct Hent as [Hasp [Habrk [Hamb Hafits]]].
   destruct Hvalid as [Hargv [Henvp [Hfs Hrest]]].
   apply (shape_strong_equiv_ef _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (spec (in_argv inp) (in_fs inp))).
-  - (* a worker port727, as a worker's Thm_uncompress3_halts: the 727 launch premises *)
+  - (*, as the Thm_uncompress3_halts: the 727 launch premises *)
     assert (Hvl : valid_launch inp) by (decompose [and] Hrest; assumption).
     assert (Hcr : in_channel_reader inp = true) by (decompose [and] Hrest; assumption).
     exact (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.MrP7.S7MainHs.s7_realizes_spec_hs (@OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.I7S.S_TopI.zlib_contract_S7)

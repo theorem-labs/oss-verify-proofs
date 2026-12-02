@@ -1,0 +1,147 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState InflateArms Inflate.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require StackA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowE1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem Arr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbRt6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryCtxA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryMemA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryStateA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryEntryMemoryA.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+ 
+Lemma apart_of_forall : forall a n b c, 0 < n -> b < c -> (forall x, a <= x < a + n -> ~ (b <= x < c)) ->
+  a + n <= b \/ c <= a.
+Proof.
+  intros a n b c Hn Hbc H.
+  destruct (Z_le_gt_dec (a + n) b) as [L|L]; [left; exact L|].
+  destruct (Z_le_gt_dec c a) as [L'|L']; [right; exact L'|].
+  exfalso. apply (H (Z.max a b)); lia.
+Qed.
+
+ 
+Lemma sh_sh_apart : forall N P len x, 0 <= N -> N mod 8 = 0 -> 0 <= P -> 0 < len -> (P + len <= N \/ N + 64 <= P) ->
+  shadow_of P <= x < shadow_of P + Z.of_nat (nshz P len) -> ~ (shadow_of N <= x < shadow_of N + 8).
+Proof.
+  intros N P len x HN HN8 HP Hl HD Hx Hy. unfold shadow_of, nshz in *.
+  rewrite !Z.shiftr_div_pow2 in * by lia.
+  rewrite Z2Nat.id in Hx by (Z.div_mod_to_equations; lia).
+  Z.div_mod_to_equations. lia.
+Qed.
+
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+Section Ent.
+  Variable v : icvA.
+  Local Abbreviation sp := (ca_sp v). Local Abbreviation ZP := (ca_ZP v).
+  Local Abbreviation S := (ca_S v). Local Abbreviation I0 := (ca_I0 v). Local Abbreviation P0 := (ca_P0 v).
+  Local Abbreviation WB := (ca_WB v). Local Abbreviation NI := (ca_NI v). Local Abbreviation NO := (ca_NO v).
+  Local Abbreviation WN := (ca_WN v). Local Abbreviation NF := (ca_NF v). Local Abbreviation CSP := (ca_CSP v).
+  Local Abbreviation FA := (fa_ofA (ca_sp v)).
+  Local Abbreviation CS := (ca_CSP v - IA_CSTK).
+
+   
+  Definition en_F : franges := [(FA, sp - FA); (NF, 24); (shadow_of NF, 8); (CS, IA_CSTK)].
+
+  Local Ltac base C :=
+    pose proof (ia_sp v C) as (Csp1 & Csp2 & Csp3 & Csp4); pose proof (ia_NF v C) as (CN1 & CN2 & CN3);
+    pose proof (ia_CSP v C) as (CC1 & CC2 & CC3); pose proof (ia_ZP v C) as (CZ1 & CZ2 & CZ3);
+    pose proof (ia_S v C) as (CS1 & CS2 & CS3); pose proof (ia_I0 v C) as (CI1 & CI2 & CI3);
+    pose proof (ia_P0 v C) as (CP1 & CP2 & CP3); pose proof (ia_WB v C) as (CW1 & CW2 & CW3);
+    pose proof (ia_CShi v C) as CHi; pose proof (ia_nfr8 v C) as N8;
+    pose proof (ia_am v C) as (Am_C & Am_F & Am_N & Am_Z & Am_S & Am_I & Am_P & Am_W & Am_lf & Am_df & Am_or & _);
+    pose proof (fa_ofA_bounds sp) as (Fa1 & Fa2); unfold IA_SAVE, IA_CSTK, IA_NFR, HIGHMEM_LO in *.
+
+  Local Ltac fl := unfold IA_NFR, IA_CSTK, IA_SAVE in *; lia.
+
+   
+  Local Ltac nf_apart Hd x0 :=
+    apply apart_of_forall; [lia | lia | intros x0 ?; exact (proj2 (proj2 (Hd x0 ltac:(lia))))].
+
+   
+  Lemma cma_rd_s_all : ictxA v -> forall a n, cma_rd_s v a n -> disj_franges en_F a n.
+  Proof.
+    intros C a n H x Hx Hin. base C. unfold en_F in Hin. cbn [in_franges] in Hin. unfold IA_NFR, IA_CSTK in Hin.
+    unfold cma_rd_s in H. destruct H as [H|[H|[H|[H|[H|H]]]]].
+    - assert (SHo : 2147450880 <= shadow_of NF).
+      { unfold shadow_of, SHB. pose proof (Z.shiftr_nonneg NF 3) as K. lia. }
+      lia.
+    - destruct (ia_d_sZ v C x ltac:(lia)) as (N1 & N2 & N3).
+      pose proof (no_shadow_inS ZP 112 NF 64 x Am_Z Am_N ltac:(lia) ltac:(lia)) as N4. rewrite N8 in N4. fl.
+    - destruct (ia_d_sI v C x ltac:(lia)) as (N1 & N2 & N3).
+      pose proof (no_shadow_inS I0 NI NF 64 x Am_I Am_N ltac:(lia) ltac:(lia)) as N4. rewrite N8 in N4. fl.
+    - destruct (ia_d_sP v C x ltac:(lia)) as (N1 & N2 & N3).
+      pose proof (no_shadow_inS P0 NO NF 64 x (Am_P ltac:(lia)) Am_N ltac:(lia) ltac:(lia)) as N4. rewrite N8 in N4.
+      fl.
+    - destruct (ia_d_sW v C x ltac:(lia)) as (N1 & N2 & N3).
+      pose proof (no_shadow_inS WB WN NF 64 x (Am_W ltac:(lia)) Am_N ltac:(lia) ltac:(lia)) as N4. rewrite N8 in N4.
+      fl.
+    - destruct H as (P & len & HinP & HL & -> & ->).
+      pose proof (ia_shz_am v C P len HinP HL) as AmP.
+      assert (DPN : P + len <= NF \/ NF + 64 <= P).
+      { unfold ia_shz_rngs in HinP. cbn [In] in HinP.
+        destruct HinP as [E|[E|[E|[E|[E|[E|[E|[E|[]]]]]]]]]; injection E as <- <-.
+        - nf_apart (ia_d_sZ v C) x0.
+        - nf_apart (ia_d_sS v C) x0.
+        - nf_apart (ia_d_sI v C) x0.
+        - nf_apart (ia_d_sP v C) x0.
+        - nf_apart (ia_d_sW v C) x0.
+        - left. unfold IA_LENFIX. lia.
+        - left. unfold IA_DISTFIX. lia.
+        - left. unfold IA_ORDER. lia. }
+      destruct Hin as [Hin|[Hin|[Hin|[Hin|[]]]]].
+      + exact (no_shadow_inS FA (sp - FA) P len x Am_F AmP HL ltac:(lia) Hx).
+      + exact (no_shadow_inS NF 64 P len x Am_N AmP HL ltac:(lia) Hx).
+      + exact (sh_sh_apart NF P len x ltac:(lia) ltac:(Z.div_mod_to_equations; lia) ltac:(unfold amem_rng, SHB, HIGHMEM_LO in AmP; lia) HL DPN Hx Hin).
+      + exact (no_shadow_inS (CSP - 16384) 16384 P len x Am_C AmP HL ltac:(lia) Hx).
+  Qed.
+
+   
+  Lemma disj_S_all : ictxA v -> disj_franges en_F S 7176.
+  Proof.
+    intros C x Hx Hin. base C. unfold en_F in Hin. cbn [in_franges] in Hin. unfold IA_NFR, IA_CSTK in Hin.
+    destruct (ia_d_sS v C x Hx) as (N1 & N2 & N3).
+    pose proof (no_shadow_inS S 7176 NF 64 x Am_S Am_N ltac:(lia) Hx) as N4. rewrite N8 in N4. fl.
+  Qed.
+
+   
+  Lemma cmA_step : forall (s : inflate_state) (c : icall) (M M' : word -> option byte) (F : franges),
+    ictxA v -> CMEMA v s c M -> agree_out F M M' -> (forall x, in_franges F x -> in_franges en_F x) ->
+    (forall x : word, M x <> None -> M' x <> None) ->
+    (forall x : word, shadow_of NF <= bv_unsigned x < shadow_of NF + 8 -> M x <> None) ->
+    0 <= ic_next_out c <= NO -> CMEMA v s c M'.
+  Proof.
+    intros s c M M' F C HM HA HF HG WSH Hput.
+    assert (HA' : agree_out en_F M M') by (exact (agree_out_weaken F en_F M M' HA HF)).
+    apply (cmemA_agree v s c M M' en_F C HM HA' HG); [| exact (cma_rd_s_all C) | exact (disj_S_all C) | | exact Hput].
+    - apply (mem_inv_agree en_F M M' HA'); [| exact (cm_inv _ _ _ _ HM)].
+      intros x Hx. unfold en_F in Hx. cbn [in_franges] in Hx.
+      destruct Hx as [Hx|[Hx|[Hx|[Hx|[]]]]].
+      + exact (cm_map_f _ _ _ _ HM x ltac:(lia)).
+      + exact (cm_map_N _ _ _ _ HM x ltac:(unfold IA_NFR; lia)).
+      + exact (WSH x Hx).
+      + exact (cm_map_cs _ _ _ _ HM x Hx).
+    - pose proof (cm_sh _ _ _ _ HM) as (_ & _ & _ & _ & _ & _ & _ & _ & Stk).
+      eapply stk_shz0_agree; [exact HA' | | exact Stk].
+      base C. pose proof (ia_sh_CN v C) as SCN. unfold IA_CSTK in SCN.
+      intros y Hy Hin. unfold en_F in Hin. cbn [in_franges] in Hin. unfold IA_NFR, IA_CSTK in Hin, Hy.
+      pose proof (no_shadow_inS FA (sp - FA) (CSP - 16384) 16384 y Am_F Am_C ltac:(lia)) as K1.
+      pose proof (no_shadow_inS NF 64 (CSP - 16384) 16384 y Am_N Am_C ltac:(lia)) as K2.
+      pose proof (no_shadow_inS (CSP - 16384) 16384 (CSP - 16384) 16384 y Am_C Am_C ltac:(lia)) as K3.
+      destruct Hin as [Hin|[Hin|[Hin|[Hin|[]]]]].
+      + exact (K1 ltac:(lia) Hy).
+      + exact (K2 ltac:(lia) Hy).
+      + lia.
+      + exact (K3 ltac:(lia) Hy).
+  Qed.
+End Ent.
+End FXG.

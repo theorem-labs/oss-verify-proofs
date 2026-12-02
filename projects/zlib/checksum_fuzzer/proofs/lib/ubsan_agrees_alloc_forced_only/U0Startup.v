@@ -30,7 +30,7 @@ Abbreviation RPH := Tgt_checksum_fuzzer_ubsan.M.phdrs.
 Local Notation rsegs := Tgt_checksum_fuzzer_ubsan.M.loaded_segments (only parsing).
 Local Notation rpc := Tgt_checksum_fuzzer_ubsan.M.init_pc (only parsing).
 Local Notation rph := Tgt_checksum_fuzzer_ubsan.M.phdrs (only parsing).
-(* port727 (): the entry pc as the launch block sees it (Run.init_machine_state's [entry]). *)
+(* the entry pc as the launch block sees it (Run.init_machine_state's [entry]). *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N Tgt_checksum_fuzzer_ubsan.M.init_pc)) (only parsing).
 
 
@@ -42,7 +42,7 @@ Proof.
 Qed.
 
 
-(* port727 (): over the launch (inp / mbase / rdraw); the window starts as the launch's own
+(* over the launch (inp / mbase / rdraw); the window starts as the launch's own
    stack_zero (zero from Run.stack_window_lo, unmapped below), not as all zeros. *)
 Definition J_main (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (s1v : word)
     : word -> option byte :=
@@ -83,7 +83,7 @@ Record main_entry (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDr
 }.
 
 Section Assembly.
-  (* port727 (): the launch as Common/ArgvEnv's Scaffold has it (VLAUNCH + LOK). *)
+  (* the launch as Common/ArgvEnv's Scaffold has it (VLAUNCH + LOK). *)
   Variable sp : word.
   Variable inp : ProcInput.
   Variables brk mbase : word.
@@ -216,7 +216,7 @@ Section Assembly.
 
 End Assembly.
 
-(* port727 (): the launch facts are the ruled VLAUNCH + LOK; the model after the
+(* the launch facts are the ruled VLAUNCH + LOK; the model after the
    vDSO install is Run.init_config's own (with_vdso over init_model). No ProcInput destructuring is needed: the
    Section is over inp. *)
 Theorem ref_startup : forall sp brk mbase draw lim inp K,
@@ -257,7 +257,7 @@ Section Consumers.
 
 
 
-  (* port727 (): the ruled stack figure: every admissible launch maps [sp0 - 6144513, sp0)
+  (* the ruled stack figure: every admissible launch maps [sp0 - 6144513, sp0)
      (MemSplit.wok_lo = sp0 + stack_window_reach - stack_max_size), not the whole 8 MiB below sp0. *)
   Lemma main_entry_store_ok_win : forall segs (a : word) n,
     (bv_unsigned sp0 - 6144513 <= bv_unsigned a)%Z ->

@@ -1,6 +1,8 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunHit. (* reloc-zl14c *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -245,7 +247,7 @@ Qed.
 Lemma wr_rd_R {RCa1 : RunCtx}  : wr_rd_ok (run_segments R_segs rc_inp rc_sp rc_mb).
 Proof.
   assert (E : forallb (fun s => negb (seg_writable s) || seg_readable s) (run_segments R_segs rc_inp rc_sp rc_mb) = true).
-  { (* a worker (A1): vm over the run's list reads back the symbolic vDSO pair (OOM, probe i8sbt1); the image's part
+  { (* vm over the run's list reads back the symbolic vDSO pair (OOM, probe i8sbt1); the image's part
        by vm, the pair by RunHit (it is not writable) *)
     unfold run_segments. rewrite forallb_app. apply andb_true_intro. split; [vm_compute; reflexivity|].
     apply forallb_forall. intros s Hs. rewrite (vdso_segments_not_writable _ _ _ _ Hs). reflexivity. }

@@ -23,10 +23,11 @@
    pin s/fuzz_pcap/fuzz_pcap.asan), from its nm / readelf / objdump dumps in
    (internal path). Addresses are cited at each definition. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried comment above describes libreac/fuzz_pcap's file and images, which this file was copied from; this library has no lib/A/Stdio/PSourceK.v and no file of it builds an asource_syms, so no statement here is given an image's values. The comments of this file that gave fuzz_link's addresses as fuzz_pcap's, or fuzz_pcap's rb and rwa literals, harness buffer and PSourceK.v as this library's, now say whose they are and what this library uses instead: lib/A/AMemFile.v's link_amf and link_asink_head, and lib/A/Rt/LinkFoSpec.v's LA_RWA; the comment lines this change rewrote write those literals without double quotes, and its two references to lib/Reusable/YE00.v's ak_rwa name that field, where they gave another line. The comment on the Require of YI00 and YI04 calls the Reusable layer that gives val_mem, garr8 and bytes_ok this unit's, where it called it pcap's. The comments on the open-file links and on getln_buf now say that the fclose addresses they give are fuzz_pcap.asan's. Ten other line references named other lines and now point at what they name: those to mfile_cells and mstl of fuzz_pcap's plain proof and to mfile_cells of this unit's lib/Prog/StdioModel.v, the two to cgif's lib/YE00.v ak_rwa, those to its pins of prev / next and of getln_buf, and those to this unit's val_mem, ajournal's freed-block footprint clause, and sink_open_fp and sink_open_token; the one to ajournal's fp_spares clause in lib/Reusable/YCbq.v, which named another line, now names that clause; the comment on asource_at's no-wrap conjunct now says that every spec over asource_at gets it, lib/A/Stdio/PFmopsM.v's amseek_rewind_spec here and fuzz_pcap's afflush_source_spec and afread_spec, where it named only those two, which this library lacks, as the specs that get it. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-(* val_mem / garr8 / bytes_ok come from pcap's own Reusable layer, which is
-   cgif_file_fuzzer's vocabulary already copied into this unit (YI04.v:141,
+(* val_mem / garr8 / bytes_ok come from this unit's own Reusable layer, which is
+   cgif_file_fuzzer's vocabulary already copied into this unit (YI04.v:142,
    YI00.v:15-17). Deliberately NOT lib/Lib's bytes_at / le8 idiom: the donor
    states its FILE fields with val_mem, and half (1) composes against that. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YI00 YI04.
@@ -39,7 +40,7 @@ Open Scope Z_scope.
 (* ---------------------------------------------------------------------- *)
 (* 1. The FILE block of an fmemopen stream.                                *)
 (*                                                                         *)
-(* Layout MEASURED from pcap's own plain proof lib/Prog/StdioModel.v:70-80 *)
+(* Layout MEASURED from pcap's own plain proof lib/Prog/StdioModel.v:53-63 *)
 (* (mfile_cells), whose musl code is masked-equal to the ASan image's      *)
 (* (runtime-donors.md section 3: every one of the 29 musl functions in the *)
 (* reach compares eq). Offsets are computed from that cell list, NOT taken *)
@@ -73,17 +74,17 @@ Proof. vm_compute. split; reflexivity. Qed.
 (* ---------------------------------------------------------------------- *)
 (* 2. The symbols the source stream reads, as a record (cgif asink_syms).  *)
 (*                                                                         *)
-(* MEASURED on fuzz_pcap.asan (asan/fuzz_pcap.nm.txt unless noted):        *)
+(* fuzz_link.asan's values, as A/AMemFile.v reads them from link's asan image  *)
 (*   mread    0x96bec   mwrite   0x96cc0   mseek   0x96dd4  mclose 0x96e70 *)
 (*   fmemopen 0x96a1c   ofl_lock 0x652300  ofl_head 0x652308               *)
-(*   the "rb\0" mode literal 0x20d40 (.rodata 0x102e0 + file offset;       *)
-(*     traced to fmemopen's a2: libreac_fuzz_fopen 0x80798 `mv a2,s0`      *)
-(*     then 0x807ac `j 430a8 <__interceptor_trampoline_fmemopen>`, with    *)
-(*     s0 the caller's mode pointer set at 0x81568 `addi a1,a0,2012`)      *)
-(*   the stream's bytes and length come from the globals                   *)
-(*     g_file 0x5d3f60 and g_file_len 0x5d3f40 (objdump 0x80788, 0x80794)  *)
-(* The fields are a record rather than constants so that the asan-ubsan    *)
-(* copy instantiates the same statements at its own addresses.             *)
+(*   (link_amf, link_asink_head); no file of this library puts them in an     *)
+(*   asource_syms. fuzz_pcap's rb mode literal has no counterpart here:        *)
+(*   link's mark_quietly passes fmemopen the mode w at 0x21260 (AMemFile.v     *)
+(*   link_amf_mode_bytes) through the trampoline 0x430a8, and the stream's     *)
+(*   buffer is g_said 0x62fee0, 4096 bytes (link_amf's amf_buf, amf_size),     *)
+(*   not fuzz_pcap's g_file and g_file_len.                                    *)
+(* The fields are a record rather than constants so that, in fuzz_pcap, the   *)
+(* asan-ubsan copy instantiates the same statements at its own addresses.     *)
 (* ---------------------------------------------------------------------- *)
 Record asource_syms : Type := mkASource {
   as_read       : Z;   (* mread  *)
@@ -91,7 +92,7 @@ Record asource_syms : Type := mkASource {
   as_seek       : Z;   (* mseek  *)
   as_close      : Z;   (* mclose *)
   as_mode       : Z;   (* the "rb\0" literal *)
-  as_rwa        : Z;   (* musl's "rwa\0" mode-set literal; the donor's ak_rwa (cgif YE00.v:34, relocated lib/Reusable/YE00.v:35) *)
+  as_rwa        : Z;   (* musl's rwa\0 mode-set literal; the donor's ak_rwa (cgif YE00.v:35, relocated lib/Reusable/YE00.v) *)
   as_threaded   : Z;
   as_need_locks : Z;
   as_ofl_lock   : Z;
@@ -109,11 +110,11 @@ Definition src_mode_Z : list Z := [114; 98].   (* "rb" *)
 
 (* musl's OWN mode-set literal, not pcap's mode string: fmemopen hands it to strchr to test the
    mode character. It is now a FIELD of asource_syms (as_rwa), the donor's own shape (asink_syms'
-   ak_rwa, cgif YE00.v:34 / relocated lib/Reusable/YE00.v:35), not a named constant: naming a constant INSIDE a statement binds it to one
-   image even when the hex sits in a Definition (a Theorem Labs lane 23:06Z / 23:10Z, a Theorem Labs lane's item 4). The
-   address is the same on both images -- MEASURED end to end through each image's own program
-   headers, "rwa\0" occurring exactly once at file offset 0x10026 in each -- so this was a rule
-   violation, not a wrong value; each image's KS now supplies it (PSourceK.v's PCAP_RWA). Only
+   ak_rwa, cgif YE00.v:35 / relocated lib/Reusable/YE00.v), not a named constant: naming a constant INSIDE a statement binds it to one
+   image even when the hex sits in a Definition (a Theorem Labs lane 23:06Z / 23:10Z, a Theorem Labs lane's item 4). This
+   library has no lib/A/Stdio/PSourceK.v and no file of it builds an asource_syms, so nothing here gives as_rwa
+   a value: link's fmemopen statement reads musl's rwa\0 at A/Rt/LinkFoSpec.v's LA_RWA, 0x20291, as the bytes
+   rwa_Z, which A/Prog/mark_quietlyOrel.v's mqoh_ro_lits gives from the image's read-only bytes. Only
    the BYTES, which are image-independent, stay here. *)
 Definition src_modeset_Z : list Z := [114; 119; 97].   (* "rwa" *)
 
@@ -133,7 +134,7 @@ Local Notation fld m f off n v := (val_mem segs m (f + off) n v).
 
 (* ---------------------------------------------------------------------- *)
 (* 3. source_static: the FILE fields that never move while the stream is   *)
-(*    open. Offsets follow StdioModel.v:70-80; the three function pointers *)
+(*    open. Offsets follow StdioModel.v:67-77; the three function pointers *)
 (*    are the cookie ops mread / mwrite / mseek, and the close op mclose.  *)
 (*    fflush moves ONLY the window (section 4), so every walk that touches *)
 (*    the stream keeps this part fixed.                                    *)
@@ -162,8 +163,8 @@ Definition source_static (m : word -> option byte) (f b : Z) (n : Z) : Prop :=
      through it without these (a Theorem Labs lane point 5). *)
   fld m f 32 8 0 /\ fld m f 40 8 0 /\ fld m f 48 8 0 /\ fld m f 56 8 0 /\
   (* the open-file list links at +104 (prev) / +112 (next), PINNED TO 0, as the donor pins them
-     (YE00.v:86). They were existential here until a Theorem Labs lane's MISMATCH #10a (21:17Z), and that
-     made fclose UNPROVABLE: fclose sets *head = f->next (0x8e2a4-0x8e2a8) and writes prev->next /
+     (YE00.v:89). They were existential here until a Theorem Labs lane's MISMATCH #10a (21:17Z), and that
+     made fclose UNPROVABLE: fuzz_pcap.asan's fclose sets *head = f->next (0x8e2a4-0x8e2a8) and writes prev->next /
      next->prev only when those are non-zero (0x8e28c / 0x8e298), so asource_none's `head = 0`
      after the close holds only if next = 0. The fact is that f is the ONLY stream on musl's
      open-file list: __ofl_add inside fmemopen sets f->next = old head and leaves prev 0, and
@@ -171,9 +172,9 @@ Definition source_static (m : word -> option byte) (f b : Z) (n : Z) : Prop :=
      on the list). `as_ofl_head K = f` in asource_at is the other half of the same fact; the
      discharge that the head was 0 before fmemopen belongs to the caller's walk. *)
   fld m f 104 8 0 /\ fld m f 112 8 0 /\
-  (* getln_buf at +168, PINNED TO 0 (donor YE00.v:89; a Theorem Labs lane MISMATCH #10b). fclose loads it
+  (* getln_buf at +168, PINNED TO 0 (donor YE00.v:92; a Theorem Labs lane MISMATCH #10b). fuzz_pcap.asan's fclose loads it
      at 0x8e2b0 and passes it to free at 0x8e2b4; free(0) is a no-op, but a non-zero value would
-     be a block that is not in the block list, and YCbq.v:364's footprint law would fail. musl
+     be a block that is not in the block list, and YCbq.v:376's footprint law would fail. musl
      sets it only inside getline/getdelim, which pcap never calls. *)
   fld m f 168 8 0 /\
   (* +120 is fd (int; musl sets -1 for a memory stream), and +140 / +144 are lock and lbf, all
@@ -221,13 +222,13 @@ Definition asrc_stdio_env (m : word -> option byte) : Prop :=
   val_mem segs m (as_need_locks K) 1 0 /\
   val_mem segs m (as_ofl_lock K) 4 0 /\
   garr8 segs m (as_mode K) (src_mode_Z ++ [0]) /\
-  (* The mode-SET literal "rwa\0" at 0x20026, which musl fmemopen hands to strchr for its mode
-     test (auipc 0x96a58 + addi 0x96a5c -> 0x20026). That strchr result decides fmemopen's
+  (* The mode-SET literal rwa\0, which musl fmemopen hands to strchr for its mode test: in
+     fuzz_link.asan, fmemopen's auipc 0x96a58 + addi 0x96a5c give 0x20291 (A/Rt/LinkFoSpec.v LA_RWA). That strchr result decides fmemopen's
      EINVAL arm, so a spec of fmemopen cannot prove its post without these bytes; a Theorem Labs lane
      raised it as MISMATCH #6a (21:03Z) against the fmemopen spec, and the predicate is the
      right place for it because the bytes belong to the stdio environment, not to one call.
-     MEASURED on the ORIGINAL v1.9.0 image (see the header's IMAGE ROOT): file offset 0x10026
-     = vaddr 0x20026 holds 72 77 61 00. Distinct from as_mode's "rb\0" at 0x20d40 (72 62 00). *)
+     Link has no rb\0 literal for as_mode (A/AMemFileSink.v), and no file of this library gives
+     as_rwa or as_mode a value. *)
   garr8 segs m (as_rwa K) (src_modeset_Z ++ [0]) /\
   (exists cval, 0 <= cval < 2 ^ 64 /\ val_mem segs m (as_canary K) 8 cval).
 
@@ -247,7 +248,7 @@ Definition asrc_stdio_env (m : word -> option byte) : Prop :=
 (* The FILE's flags word (+0). musl's read path sets F_EOF when the cookie  *)
 (* is exhausted; pcap's plain model encodes exactly this as fl = 8 (open)   *)
 (* or fl = 24 (open + EOF), with fl = 24 forcing p = length C              *)
-(* (StdioModel.v:110-114 mstl). a Theorem Labs lane needs the predicate to survive a   *)
+(* (StdioModel.v:93-97 mstl). a Theorem Labs lane needs the predicate to survive a   *)
 (* short read, which is this disjunct.                                      *)
 Definition source_flags (m : word -> option byte) (f : Z) (fl : Z) : Prop :=
   val_mem segs m f 4 fl /\ (fl = 8 \/ fl = 24).
@@ -272,7 +273,7 @@ Definition asource_at (m : word -> option byte) (f b : Z) (C : list Z) (p : Z) :
        `f + 1304 <= b` is equally powerless against a wrapped byte. `n < 2^63` does not stop it,
        because sp is about 2^46. The disjointness premises the specs now carry do not either:
        their `spZ regs <= b` disjunct is exactly the wrapping case.
-       Stated HERE rather than per spec, so afflush_source_spec and afread_spec get it too.
+       Stated HERE rather than per spec, so every spec over asource_at gets it: amseek_rewind_spec here, fuzz_pcap's afflush_source_spec and afread_spec.
        Every caller can discharge it: pcap's buffer is a heap block below alloc_ceiling. *)
     b + n <= 2 ^ 64 /\
     cpos = p + Z.of_nat (length W) /\
@@ -289,13 +290,13 @@ Definition asource_at (m : word -> option byte) (f b : Z) (C : list Z) (p : Z) :
     val_mem segs m (as_ofl_head K) 8 f /\ f <> 0.
 
 (* The footprint of the stream: the FILE block alone. The data buffer b is
-   the caller's (the harness's g_file) and is NOT part of it, which is why
-   fclose frees f and never b. cgif's analogue is asink_fp (YE00.v). *)
-(* PLUS YI16.sink_token, and the token is not decoration: a Theorem Labs lane measured (ajournal,
-   lib/Reusable/YCbq.v:87) that ajournal keeps EVERY image byte outside owned-static / errno unless
+   the caller's (in fuzz_pcap, its harness's g_file; fuzz_link's harness has no read stream) and is NOT
+   part of it, which is why fclose frees f and never b. cgif's analogue is asink_fp (YE00.v). *)
+(* PLUS YI16.sink_token, and the token is not decoration: a Theorem Labs lane measured (ajournal's fp_spares clause,
+   lib/Reusable/YCbq.v) that ajournal keeps EVERY image byte outside owned-static / errno unless
    `fp_spares FP a` spares it, and fp_spares spares musl's open-file-list head
    [AOFL_HEAD, AOFL_HEAD + 8) ONLY when the footprint is sink-open -- `sink_open_fp FP = in_fp FP 0`,
-   which `In sink_token FP` gives (YI16.v:71-73). A footprint of the FILE block alone would therefore
+   which `In sink_token FP` gives (YI16.v:74-76). A footprint of the FILE block alone would therefore
    keep the head pinned at f while fclose's post says asource_none (head 0): unprovable. cgif carries
    the same token in asink_fp (YE00.v:47) for exactly this reason. *)
 Definition asource_fp (f : Z) : list (Z * Z) :=
@@ -307,7 +308,9 @@ Proof. intros f. apply YI16.sink_open_token. right. left. reflexivity. Qed.
 (* The law tying this file's head symbol to the one ajournal spares; cgif states the same equation as
    asink_img_laws' ail_head. Without it nothing connects as_ofl_head K to AOFL_HEAD, so the spared
    range need not be the range this predicate names. AOFL_HEAD is the core's constant, so the law is
-   stated against it and discharged when the core lands. MEASURED: pcap's ofl_head is 0x652308. *)
+   stated against it, to be discharged where an asource_syms is built; no file of this library builds one,
+   so none uses this law. MEASURED: fuzz_link.asan's ofl_head is 0x652308 (A/AMemFile.v link_asink_head,
+   whose law is A/AMemFileSink.v's amf_head_law). *)
 Definition asource_head_law (AOFL_HEAD : Z) : Prop := as_ofl_head K = AOFL_HEAD.
 
 (* The closed state: no FILE is linked in musl's open-file list. cgif's

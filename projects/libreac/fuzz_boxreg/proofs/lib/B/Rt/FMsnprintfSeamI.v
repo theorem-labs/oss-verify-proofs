@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSeamI.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 4 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); GXA / donor symbol keys kept (0x34288: lib/B/RT_IImgA.v maps that key space); name TfibSyms -> BoxregSyms (1x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared, FMsnprintfSx -> lib.A.Rt; RT_IImgA -> lib.B; FMgxaSeamDef, FMgxaSeamGuard, FMgxaSeamNorm, FMgxaSeam, FMgxaSeamFm, FMsnprintfImg -> lib.B.Rt; FMgxa_mem -> lib.B.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.B.RT_gxa_calls; FMH_Base -> lib.B.Rt.SnprintfFmh. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSeamI.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 4 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); GXA / donor symbol keys kept (0x34288: lib/B/RT_IImgA.v maps that key space); name TfibSyms -> BoxregSyms (1x; boxreg's lib/B/AF0m.v record); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared, FMsnprintfSx -> lib.A.Rt; RT_IImgA -> lib.B; FMgxaSeamDef, FMgxaSeamGuard, FMgxaSeamNorm, FMgxaSeam, FMgxaSeamFm, FMsnprintfImg -> lib.B.Rt; FMgxa_mem -> lib.B.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.B.RT_gxa_calls; FMH_Base -> lib.B.Rt.SnprintfFmh. *)
 (* THE GXA SEAM AT fm.asan's MUSL VFPRINTF, INSTANTIATED: FMgxaSeam.fm_vfprintf_seam with fm's three interceptor
    call contracts (RT_gxa_calls_mem.memcpy_stack_contract_A, RT_gxa_calls_mem.memset_stack_contract_A,
    RT_gxa_calls.strnlen_stack_contract_A) and their ready predicates, fm's format family pf_family_ro
@@ -6,7 +6,7 @@
    the stack-protector GOT slot and guard, sn_write and musl vfprintf, each the symbol GXA names (checked by
    vm_compute). READY, the readiness the seam takes, is discharged in FMgxaSeamFm.v, so this file takes no
    hypothesis for it. No function is proved here: this file instantiates the proved seam. New file. *)
-(* Modified by a Theorem Labs lane on a working branch: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
+(* Modified by Theorem Labs, 2026-11: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

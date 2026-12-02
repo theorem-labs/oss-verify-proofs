@@ -33,7 +33,7 @@ usage: copycheck.py REPO [--scanner PATH] [--write-diff] [--write-table]   (--wr
 The scanner runs in a temporary directory (tempfile: $TMPDIR when set)."""
 import argparse, collections, csv, hashlib, os, re, subprocess, sys, tempfile
 
-ORIG = 'fadeeb148437a4303c8c69628e82fb04c844c523'
+ORIG = 'internal'
 DIR = 'proofs/libreac/fuzz_decode/provenance/startup-gen/A/exitdrv'
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEW = ('COPY.md', 'COPY.diff', 'copycheck.py', 'copy-edits.tsv', 'SHA256SUMS', 'README.md')
@@ -133,7 +133,7 @@ def rebuild(data, spans):
 
 
 def redacted_diff(files):
-    rows = ['# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs']
+    rows = ['# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs (later, line 5\'s donor branch and commit in EXITDRV.md were replaced on both sides by the public commit that holds the same donor folder, and line 5 of gate.drvivs.txt no longer names a commit id, which no hunk here shows)']
     for rel, data, new, spans in files:
         rows += ['--- original/%s (sha256 %s)' % (rel, hashlib.sha256(data).hexdigest()),
                  '+++ copy/%s (sha256 %s)' % (rel, hashlib.sha256(new).hexdigest())]

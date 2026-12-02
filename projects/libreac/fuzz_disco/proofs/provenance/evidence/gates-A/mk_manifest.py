@@ -9,7 +9,7 @@ Usage: mk_manifest.py [DIR]   (default: the directory of this script)
 import hashlib, os, sys
 
 HEADER = """\
-# evidence/gates-A: gate records re-run on the series base b1afc3e80791 (gate 10: on the series tree d57e4e79e469) against
+# evidence/gates-A: gate records re-run on the series base (gate 10: on the series tree) against
 # image A (fuzz_disco.asan, sha256 5e39150dd810...)
 # Kind: measurement; proves no function. These records carry the values of the lib/A files that no script reproduces.
 # One line per file: path (relative to this directory), kind, sha256, role.
@@ -126,7 +126,7 @@ ROWS = [
     ('gate-6-address-check-3d2e.md', 'gate', 'port_addr_check 3d2eee813cce, the checker of record now, with gate 1\'s '
      'command and file set: counts (FLAGGED 12439 in 11 classes, as gate 1), the row diff from gate 1 (7 rows, the '
      'dst_res note only; verdicts identical), every flagged row triaged (0 DEFECT), planted control, and the correction '
-     'of gate 1\'s lib/A/AB1v.v:14 hand row to DEFECT (fixed in the series code commit ac99185f1f10); covers the same '
+     'of gate 1\'s lib/A/AB1v.v:14 hand row to DEFECT (fixed in the series code commit); covers the same '
      'proofs/libreac/fuzz_disco/lib/A files as gate 1. ' + PAC_LIMITS),
     ('addr/run_diff.py', 'script', 'pairs the rows of two port_addr_check tables of one file set by the numeral\'s '
      'identity (file, line, sentence, index, kind, values; not by position) and prints the verdict counts of each, every '
@@ -152,7 +152,7 @@ ROWS = [
      'lengths, sizes, slices, extents) recomputed from the A pin and its twin by a stated rule, with cgif\'s own count '
      'recomputed by the same rule: EQUAL 495, TRUE 1, GENERATED 93, NOT-IMAGE 1436, DIFFERS 3 (A/AB1v.v:14, '
      'A/AE34.v:26, A/AE34.v:22: donor counts kept, each ruled a defect by the unit owner and fixed in the series code '
-     'commits ac99185f1f10 / 48b29458d1c3, build check pending), planted control; covers what roundconst v2\'s gaps '
+     'commits, build check pending), planted control; covers what roundconst v2\'s gaps '
      'leave (small kept counts, unnamed runs, function sizes) for proofs/libreac/fuzz_disco/lib/A/**.v'),
     ('counts/count_recompute.py', 'script', 'finds every count of lib/A by nine stated text patterns and recomputes it '
      'from the pin and twin (and the donor\'s from cgif\'s pin and twin) by the rule its docstring states; rulings are '
@@ -166,7 +166,7 @@ ROWS = [
      'gate 6 records, fixed in the series), gate 1\'s planted control (FIRED); covers the same '
      'proofs/libreac/fuzz_disco/lib/A files as gate 1. ' + PAC0D24_LIMITS),
     ('gate-10-address-check-205a.md', 'gate', 'port_addr_check 205a90fd19b8, installed after 0d24592683b6, and '
-     '0d24592683b6, each with gate 1\'s command and file set over the series tree d57e4e79e469 (the base plus the unit '
+     '0d24592683b6, each with gate 1\'s command and file set over the series tree (the base plus the unit '
      'owner\'s code fixes) from an empty cache: counts (FLAGGED 12515 in 12 classes; 0d24592683b6 12526 in 12), the row '
      'diff on that tree (374 rows differ, 328 verdicts moved: 4 into NON-ADDRESS-CHANGED, each the A pin\'s own segment '
      'or image geometry, 13 out of findings, 311 from a pass to a pass, each read by hand; no row from DIFFERENT-SYMBOL '

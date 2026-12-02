@@ -1,0 +1,594 @@
+(* [comment removed for export]
+
+
+ *)
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require DslZlib.
+Import -(notations) DslZlib.
+From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Lib Require Import ITree Nodes Decode.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Spec Require Import Prelim Monad MSafe MSafeP Stdio Malloc PState KLink KEv KEvP ModelInv LB_Tables LB_Inv LB_StmtA LB_Raw LB_Logic LB_Alloc.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Malloc Require Import ProgDeps.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Import KitFacts DslLogic VmRep CapsD ArmSpec DslPrimDFacts DslRunDFacts SpinePure LiveD.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require RefuseDFacts.   (*             patch 13x's serializer refusal *)
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Export DslZlibD.   (* LAST *)
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Import ITree.Exc.
+Open Scope Z_scope.
+
+#[local] Abbreviation DS := (dstate bptr zt zobj).
+#[local] Abbreviation MDP := (DslMonad.MD PState bptr zt zobj).
+
+Section SpineL.
+  Variable zstepD : N -> MDP Z.
+  Variable zkill_def : zstrm -> deflate_state -> MDP unit.
+  Variable zkill_inf : zstrm -> inflate_state -> MDP unit.
+  Variable zser_def : zt -> Z -> zstrm -> deflate_state -> list Z.
+  Variable zser_inf : zt -> Z -> zstrm -> inflate_state -> list Z.
+  Variable libinv : DS -> Prop.
+  Hypothesis AM : arm_model zstepD zkill_def zkill_inf libinv.
+  (** op 27 (mutate) is CONCRETE ([op_mutateD]); its model contract has the shape of [am_specP] and is proved in
+      DslSpec/MutateFacts.v from the [li_*]/[ak_*] fields — a hypothesis of this section until then *)
+  Hypothesis H27L : forall (d : dstate bptr zt zobj) (X : list (bptr * Z)), dinv d -> libinv d -> arm_room d -> callerX X ->
+    mspecL LBUDGET (QD X d) (@op_mutateD PState bptr raw_malloc ps_so set_so_ps zkill_def zkill_inf d)
+           (fun r s mo => let '(rc, d') := r in QD X d' s mo /\ dinv d' /\ libinv d' /\ arm_frame d d' /\ 0 <= rc <= 2).
+
+  #[local] Abbreviation TGT := (zlib_targetDP zstepD zkill_def zkill_inf zser_def zser_inf).
+  #[local] Abbreviation KILL := (@z_killD PState bptr zkill_def zkill_inf).
+  Implicit Types (d : DS).
+  (** the pure vocabulary of DslSpec/SpinePure at this section's parameters *)
+  #[local] Abbreviation dinv2 := (SpinePure.dinv2 libinv).
+  #[local] Abbreviation LI := (SpinePure.LI libinv).
+  #[local] Abbreviation ginv := (SpinePure.ginv libinv).
+  #[local] Abbreviation rinit_post := (SpinePure.rinit_post libinv).
+  #[local] Abbreviation rbody_post := (SpinePure.rbody_post libinv).
+  #[local] Abbreviation dinv_fresh := (SpinePure.dinv_fresh zstepD zkill_def zkill_inf zser_def zser_inf).
+  #[local] Abbreviation summary_state := (SpinePure.summary_state zstepD zkill_def zkill_inf zser_def zser_inf).
+  #[local] Abbreviation zlength_summary_lineD := (SpinePure.zlength_summary_lineD zstepD zkill_def zkill_inf zser_def zser_inf).
+  #[local] Abbreviation libinv_vf := (SpinePure.libinv_vf zstepD zkill_def zkill_inf libinv AM).
+  #[local] Abbreviation libinv_fresh := (SpinePure.libinv_fresh zstepD zkill_def zkill_inf zser_def zser_inf libinv AM).
+  #[local] Abbreviation libinv_empty_t := (SpinePure.libinv_empty_t zstepD zkill_def zkill_inf libinv AM).
+  #[local] Abbreviation libinv_zalloc_push := (SpinePure.libinv_zalloc_push zstepD zkill_def zkill_inf libinv AM).
+  (* (Ltac definitions do not survive SpinePure's section: re-declared) *)
+  Ltac dinv_by Hd :=
+    let W := fresh "W" in
+    destruct Hd as [W ?L ?A ?H00]; destruct W; constructor; [constructor| | | | |]; cbn; try assumption; try lia.
+  Ltac libvm Hl := eapply (li_vm _ _ _ _ AM); [exact Hl| reflexivity| reflexivity| reflexivity].
+
+  (** an [mspecL LBUDGET] fact about [m d0] read as a pointwise [dspecL] triple *)
+  Lemma at_mspecL : forall {A} (m : MDP A) X (d0 : DS) (Q : A * DS -> assn PState),
+    (callerX X -> mspecL LBUDGET (QD X d0) (m d0) Q) -> dspecL (atQ X d0) m (fun a d s mo => Q (a, d) s mo /\ callerX X).
+  Proof.
+    intros A m X d0 Q Hm d s mo [-> [HQ HC]]. eapply etwl_mono; [exact (Hm HC s mo HQ)|]. intros [[a dd] s'] mo'; cbn; auto.
+  Qed.
+
+  (* ----------------------------------------------------------------- *)
+  (** *** the destructor dispatch and dsl_hclear *)
+  (* ----------------------------------------------------------------- *)
+  Lemma z_killD_L : forall X (d0 : DS) slot e, dinv d0 -> libinv d0 -> nthN slot (d_h d0) h_empty = e ->
+    dinv (hclr slot d0) ->
+    dspecL (atQ X (hclr slot d0)) (KILL (h_kind e) (h_p e) (h_n e)) (stQ X (fun d' => dinv2 d' /\ kill_frame (hclr slot d0) d')).
+  Proof.
+    intros X d0 slot e Hd Hl He Hdc. unfold z_killD.
+    assert (KF0 : kill_frame (hclr slot d0) (hclr slot d0)) by (split; [destruct d0; reflexivity| apply incl_refl]).
+    assert (NL : lib_payload (h_p e) = false -> libinv (hclr slot d0)) by (intros Hp; apply (li_clear _ _ _ _ AM); [exact Hl| rewrite He; exact Hp]).
+    destruct (h_p e) as [[bs|bs|z ds|z st]|] eqn:Ep.
+    - eapply resQ_stQ; [apply ret_Q|]. split; [split; [exact Hdc| apply NL; reflexivity]| exact KF0].
+    - eapply resQ_stQ; [apply ret_Q|]. split; [split; [exact Hdc| apply NL; reflexivity]| exact KF0].
+    - eapply dspecL_post; [apply at_mspecL|].
+      + intros HC. replace (QD X (hclr slot d0)) with (QD X d0) by (destruct d0; reflexivity).
+        apply (ak_live_def _ _ _ _ AM); [exact Hd| exact Hl| exact HC| rewrite He; exact Ep].
+      + intros [] d s mo ((HG & H1 & H2 & H3) & HC); cbn in *. split; [split; [split; assumption| exact H3]| split; [exact HG| exact HC]].
+    - eapply dspecL_post; [apply at_mspecL|].
+      + intros HC. replace (QD X (hclr slot d0)) with (QD X d0) by (destruct d0; reflexivity).
+        apply (ak_live_inf _ _ _ _ AM); [exact Hd| exact Hl| exact HC| rewrite He; exact Ep].
+      + intros [] d s mo ((HG & H1 & H2 & H3) & HC); cbn in *. split; [split; [split; assumption| exact H3]| split; [exact HG| exact HC]].
+    - eapply resQ_stQ; [apply ret_Q|]. split; [split; [exact Hdc| apply NL; reflexivity]| exact KF0].
+  Qed.
+
+  Lemma dsl_hclear_L : forall X (d0 : DS) slot, dinv d0 -> libinv d0 ->
+    dspecL (atQ X d0) (dsl_hclear KILL slot) (stQ X (fun d' => dinv2 d' /\ hclear_rel slot d0 d')).
+  Proof.
+    intros X d0 slot Hd Hl. unfold dsl_hclear.
+    eapply bind_Q; [unfold handle_at; apply pure_Q; reflexivity|]. cbn [fst snd].
+    destruct (Z.eqb_spec (h_kind (nthN slot (d_h d0) h_empty)) 0) as [E|NE].
+    - eapply resQ_stQ; [apply ret_Q|]. split; [split; [exact Hd| exact Hl]| left; split; [| reflexivity]].
+      rewrite nthN_nth in *. destruct (Nat.ltb_spec (N.to_nat slot) (length (d_h d0))) as [Hlt|Hge].
+      + apply (proj1 (Forall_forall _ _) (di_h0 _ Hd)); [| exact E]. apply nth_In. exact Hlt.
+      + apply nth_overflow. lia.
+    - eapply bind_Q; [apply modify_Q; reflexivity|]. fold (hclr slot d0).
+      eapply stQ_weaken; [eapply z_killD_L; [exact Hd| exact Hl| reflexivity| apply dinv_clear_slot; exact Hd]|].
+      intros d [H1 H2]. split; [exact H1| right; auto].
+  Qed.
+
+  Lemma clear_kindD_L : forall X (d0 : DS) k, dinv2 d0 ->
+    dspecL (atQ X d0) (clear_kindD TGT k) (stQ X (fun d' => dinv2 d' /\ td_keep d0 d')).
+  Proof.
+    intros X d0 k [Hd Hl]. unfold clear_kindD. eapply bind_stQ.
+    - apply (mrep_stQ _ X (fun _ d => dinv2 d /\ td_keep d0 d)); [| split; [split; [exact Hd| exact Hl]| apply td_keep_refl]]. intros j d Hj [[Hdj Hlj] Kj].
+      eapply bind_Q; [unfold handle_at; apply pure_Q; reflexivity|]. cbn [fst snd].
+      destruct (h_kind (nthN j (d_h d) h_empty) =? k).
+      + eapply stQ_weaken; [apply dsl_hclear_L; [exact Hdj| exact Hlj]|]. intros d' [H1 H2]. split; [exact H1|].
+        eapply td_keep_trans; [exact Kj| eapply hclear_rel_keep; exact H2].
+      + eapply resQ_stQ; [apply ret_Q| split; [split; [exact Hdj| exact Hlj]| exact Kj]].
+    - intros _ d1 H1. eapply resQ_stQ; [apply ret_Q| exact H1].
+  Qed.
+
+  Lemma clear_kinds_descD_L : forall X k (d0 : DS), dinv2 d0 ->
+    dspecL (atQ X d0) (clear_kinds_descD TGT k) (stQ X (fun d' => dinv2 d' /\ td_keep d0 d')).
+  Proof.
+    intros X k. induction k as [|k IH]; intros d0 Hd; cbn [clear_kinds_descD].
+    - eapply resQ_stQ; [apply ret_Q| split; [exact Hd| apply td_keep_refl]].
+    - eapply bind_stQ; [apply clear_kindD_L; exact Hd|]. intros _ d1 [H1 K1].
+      eapply stQ_weaken; [apply IH; exact H1|]. intros d [H2 K2]. split; [exact H2| eapply td_keep_trans; [exact K1| exact K2]].
+  Qed.
+
+  Lemma teardownD_L : forall X (d0 : DS), dinv2 d0 ->
+    dspecL (atQ X d0) (teardownD TGT) (stQ X (fun d' => dinv2 d' /\ td_keep d0 d' /\ slots_empty d')).
+  Proof.
+    intros X d0 Hd. unfold teardownD. eapply bind_stQ; [apply clear_kinds_descD_L; exact Hd|]. intros _ d1 [H1 K1].
+    eapply bind_stQ.
+    - apply (mrep_stQ _ X (fun i d => dinv2 d /\ td_keep d0 d /\ length (d_h d) = 16%nat /\ forall j, (j < i)%N -> nthN j (d_h d) h_empty = h_empty)).
+      + intros j d Hj ([Hdj Hlj] & Kj & Lj & Ej).
+        eapply stQ_weaken; [apply dsl_hclear_L; [exact Hdj| exact Hlj]|]. intros d' [H2 H3]. split; [exact H2|].
+        destruct (hclear_rel_slots _ _ _ H3) as (S1 & S2 & S3).
+        split; [eapply td_keep_trans; [exact Kj| eapply hclear_rel_keep; exact H3]|]. split; [rewrite S3; exact Lj|].
+        intros j' Hj'. destruct (N.eq_dec j' j) as [->|NE]; [exact S1|]. rewrite (S2 _ NE). apply Ej. lia.
+      + split; [exact H1|]. split; [exact K1|]. split; [exact (vw_h_len _ (di_wf _ (proj1 H1)))| intros j Hj; lia].
+    - intros _ d2 (H2 & K2 & L2 & E2). eapply resQ_stQ; [apply ret_Q|]. split; [exact H2|]. split; [exact K2|].
+      apply slots_empty_of; [exact L2| exact E2].
+  Qed.
+
+  #[local] Abbreviation VF X k c f d0 := (stQ X (vf k c f d0)).
+
+  Lemma bind_vf : forall {A B} (m : MDP A) (g : A -> MDP B) X k1 c1 f1 k2 c2 f2 (d0 : DS),
+    dspecL (atQ X d0) m (VF X k1 c1 f1 d0) ->
+    (forall a d1, vf k1 c1 f1 d0 d1 -> dspecL (atQ X d1) (g a) (VF X k2 c2 f2 d1)) ->
+    0 <= k1 -> 0 <= c1 -> 0 <= f1 ->
+    dspecL (atQ X d0) (bindD m g) (VF X (k1 + k2) (c1 + c2) (f1 + f2) d0).
+  Proof.
+    intros A B m g X k1 c1 f1 k2 c2 f2 d0 Hm Hg Hk Hc Hf. eapply bind_stQ; [exact Hm|]. intros a d1 V1.
+    eapply stQ_weaken; [apply Hg; exact V1|]. intros d V2. eapply vf_trans; eauto.
+  Qed.
+
+  Lemma weaken_vf : forall {A} (m : MDP A) X k c f k' c' f' (d0 : DS),
+    dspecL (atQ X d0) m (VF X k c f d0) -> k <= k' -> c <= c' -> f <= f' -> dspecL (atQ X d0) m (VF X k' c' f' d0).
+  Proof. intros A m X k c f k' c' f' d0 Hm Hk Hc Hf. eapply stQ_weaken; [exact Hm|]. intros d V. eapply vf_mono; eauto. Qed.
+
+  Lemma pure_vf : forall {A} (g : DS -> A * DS) X (d0 : DS),
+    vf 0 0 0 d0 (snd (g d0)) -> dspecL (atQ X d0) (pureD g) (VF X 0 0 0 d0).
+  Proof.
+    intros A g X d0 V. eapply resQ_stQ; [apply pure_Q; apply (vf_held 0 0 0); exact V| exact V].
+  Qed.
+
+  Lemma same_vf : forall {A} (m : MDP A) X (a : A) (d0 : DS),
+    dspecL (atQ X d0) m (resQ X a d0) -> dspecL (atQ X d0) m (VF X 0 0 0 d0).
+  Proof. intros A m X a d0 Hm. eapply resQ_stQ; [exact Hm| apply vf_refl; lia]. Qed.
+
+  Lemma ret_vf : forall {A} (a : A) X (d0 : DS), dspecL (atQ X d0) (ret a) (VF X 0 0 0 d0).
+  Proof. intros A a X d0. eapply same_vf. apply ret_Q. Qed.
+
+  Lemma getD_vf : forall X (d0 : DS), dspecL (atQ X d0) getD (VF X 0 0 0 d0).
+  Proof. intros X d0. eapply same_vf. apply getD_Q. Qed.
+
+  (** NEVER [cbn in *] here: the section hypothesis [AM] unfolds into a monster.  [vf_by_cases d0 E] reduces the goal and [E] only. *)
+  Ltac vf_by_cases d0 :=
+    destruct d0; cbn; constructor; cbn; try reflexivity; try lia; try (exists []; reflexivity).
+
+  Lemma dsl_u8_vf : forall X (d0 : DS), dspecL (atQ X d0) (@dsl_u8 PState bptr zt zobj) (VF X 0 0 0 d0).
+  Proof.
+    intros X d0. unfold dsl_u8. apply pure_vf. cbn [snd].
+    destruct (d_fe d0 <=? d_pc d0) eqn:E; [apply vf_refl; lia|]. apply Z.leb_gt in E. destruct d0; cbn in E |- *.
+    constructor; cbn; try reflexivity; try lia. exists []; reflexivity.
+  Qed.
+
+  (** chains of VM steps: [vchain] builds the [vf] bound bottom-up, [weaken_vf] fits it to the stated one.
+      The atom dispatcher matches the HEAD SYMBOL syntactically — never let [apply] try a lemma about another helper:
+      unifying two different monadic terms unfolds both (minutes and gigabytes). *)
+  (* (each dispatcher starts with [idtac;] so that Ltac does not evaluate the [lazymatch] eagerly when it is passed as an argument) *)
+  Ltac vatom_basic :=
+    idtac;
+    lazymatch goal with
+    | |- dspecL _ (pureD _) _ => fail
+    | |- dspecL _ (@dsl_u8 _ _ _ _) _ => apply dsl_u8_vf
+    | |- dspecL _ (ret _) _ => apply ret_vf
+    | |- dspecL _ (retD _) _ => apply ret_vf
+    | |- dspecL _ getD _ => apply getD_vf
+    end.
+  Ltac vchain_with atom :=
+    cbv beta;
+    lazymatch goal with
+    | |- dspecL _ (bindD _ _) _ => eapply bind_vf; [ atom | intros; vchain_with atom | lia | lia | lia ]
+    | |- dspecL _ (bind _ _) _ => eapply bind_vf; [ atom | intros; vchain_with atom | lia | lia | lia ]
+    | |- _ => atom
+    end.
+  Ltac vsolve_with atom := eapply weaken_vf; [ vchain_with atom | cbn; lia | cbn; lia | cbn; lia ].
+
+  Lemma dsl_u16_vf : forall X (d0 : DS), dspecL (atQ X d0) (@dsl_u16 PState bptr zt zobj) (VF X 0 0 0 d0).
+  Proof. intros X d0. unfold dsl_u16. vsolve_with vatom_basic. Qed.
+
+  Ltac vatom2 := idtac; lazymatch goal with |- dspecL _ (@dsl_u16 _ _ _ _) _ => apply dsl_u16_vf | |- _ => vatom_basic end.
+  Lemma dsl_u32_vf : forall X (d0 : DS), dspecL (atQ X d0) (@dsl_u32 PState bptr zt zobj) (VF X 0 0 0 d0).
+  Proof. intros X d0. unfold dsl_u32. vsolve_with vatom2. Qed.
+
+  Ltac vatom3 := idtac; lazymatch goal with |- dspecL _ (@dsl_u32 _ _ _ _) _ => apply dsl_u32_vf | |- _ => vatom2 end.
+  Lemma dsl_u64_vf : forall X (d0 : DS), dspecL (atQ X d0) (@dsl_u64 PState bptr zt zobj) (VF X 0 0 0 d0).
+  Proof. intros X d0. unfold dsl_u64. vsolve_with vatom3. Qed.
+
+  Lemma fr_avail_vf : forall X (d0 : DS), dspecL (atQ X d0) (@fr_avail PState bptr zt zobj) (VF X 0 0 0 d0).
+  Proof. intros X d0. unfold fr_avail. apply pure_vf. cbn [snd]. apply vf_refl; lia. Qed.
+
+  Lemma handle_at_vf : forall X (d0 : DS) i, dspecL (atQ X d0) (@handle_at PState bptr zt zobj i) (VF X 0 0 0 d0).
+  Proof. intros X d0 i. unfold handle_at. apply pure_vf. cbn [snd]. apply vf_refl; lia. Qed.
+
+  Lemma tget_vf : forall X (d0 : DS), dspecL (atQ X d0) (@tget PState bptr zt zobj) (VF X 0 0 0 d0).
+  Proof. intros X d0. unfold tget. apply pure_vf. cbn [snd]. apply vf_refl; lia. Qed.
+
+  Lemma chk_enter_vf : forall X (d0 : DS), dspecL (atQ X d0) (@chk_enter PState bptr zt zobj) (VF X 0 1 0 d0).
+  Proof. intros X d0. unfold chk_enter. eapply resQ_stQ; [apply modify_Q; reflexivity|]. vf_by_cases d0. Qed.
+
+  Lemma chk_fail_vf : forall X (d0 : DS), dspecL (atQ X d0) (@chk_fail PState bptr zt zobj) (VF X 0 0 1 d0).
+  Proof. intros X d0. unfold chk_fail. eapply resQ_stQ; [apply modify_Q; reflexivity|]. vf_by_cases d0. Qed.
+
+  Lemma dsl_vnote_vf : forall X (d0 : DS) line,
+    dspecL (atQ X d0) (dsl_vnote ps_so set_so_ps Lz line) (VF X 1 0 0 d0).
+  Proof.
+    intros X d0 line. unfold dsl_vnote. eapply resQ_stQ; [apply dsl_vnote_v_L|]. apply vnote_upd_vf; [apply Lz_line_239| apply Lz_out_max].
+  Qed.
+
+  (** branching: both arms bounded, the [if] by the max *)
+  Lemma if_vf : forall {A} (b : bool) (m1 m2 : MDP A) X k1 c1 f1 k2 c2 f2 (d0 : DS) P,
+    dspecL P m1 (VF X k1 c1 f1 d0) -> dspecL P m2 (VF X k2 c2 f2 d0) ->
+    dspecL P (if b then m1 else m2) (VF X (Z.max k1 k2) (Z.max c1 c2) (Z.max f1 f2) d0).
+  Proof.
+    intros A b m1 m2 X k1 c1 f1 k2 c2 f2 d0 P H1 H2. destruct b.
+    - eapply stQ_weaken; [exact H1|]. intros d V. eapply vf_mono; [exact V| lia| lia| lia].
+    - eapply stQ_weaken; [exact H2|]. intros d V. eapply vf_mono; [exact V| lia| lia| lia].
+  Qed.
+
+  Lemma z_serD_vf : forall X (d0 : DS) kind p n,
+    dspecL (atQ X d0) (@z_serD PState bptr ps_so set_so_ps zser_def zser_inf kind p n) (VF X 0 0 0 d0).
+  Proof.
+    intros X d0 kind p n. unfold z_serD. destruct p as [[bs|bs|z ds|z st]|]; try apply ret_vf.
+    - destruct (dslp_win13 ds).   (*           , patch 13x: the refusal never returns *)
+      { apply RefuseDFacts.refuseD_L. intros d s mo (_ & QD0 & _). exists (held d0 ++ X). exact QD0. }
+      vsolve_with ltac:(idtac; lazymatch goal with |- dspecL _ (@tget _ _ _ _) _ => apply tget_vf | |- _ => vatom_basic end).
+    - vsolve_with ltac:(idtac; lazymatch goal with |- dspecL _ (@tget _ _ _ _) _ => apply tget_vf | |- _ => vatom_basic end).
+  Qed.
+
+  (** the full atom dispatcher for VM code; [self] is the dispatcher used for the sub-chains under [if]/[match]
+      (so that an extended dispatcher stays in charge below a branch) *)
+  Ltac vatom_gen self :=
+    idtac;
+    lazymatch goal with
+    | |- dspecL _ (@dsl_u8 _ _ _ _) _ => apply dsl_u8_vf
+    | |- dspecL _ (@dsl_u16 _ _ _ _) _ => apply dsl_u16_vf
+    | |- dspecL _ (@dsl_u32 _ _ _ _) _ => apply dsl_u32_vf
+    | |- dspecL _ (@dsl_u64 _ _ _ _) _ => apply dsl_u64_vf
+    | |- dspecL _ (@fr_avail _ _ _ _) _ => apply fr_avail_vf
+    | |- dspecL _ (@handle_at _ _ _ _ _) _ => apply handle_at_vf
+    | |- dspecL _ (@tget _ _ _ _) _ => apply tget_vf
+    | |- dspecL _ (@chk_enter _ _ _ _) _ => apply chk_enter_vf
+    | |- dspecL _ (@chk_fail _ _ _ _) _ => apply chk_fail_vf
+    | |- dspecL _ (dsl_vnote _ _ _ _) _ => apply dsl_vnote_vf
+    | |- dspecL _ (@z_serD _ _ _ _ _ _ _ _ _) _ => apply z_serD_vf
+    | |- dspecL _ (ret _) _ => apply ret_vf
+    | |- dspecL _ (retD _) _ => apply ret_vf
+    | |- dspecL _ getD _ => apply getD_vf
+    | |- dspecL _ (if _ then _ else _) _ => eapply if_vf; [vchain_with self | vchain_with self]
+    | |- dspecL _ (match ?x with _ => _ end) _ => destruct x; vchain_with self
+    end.
+  Ltac vatom := idtac; vatom_gen vatom.
+  Ltac vsolve := vsolve_with vatom.
+
+  Lemma vop_checkD_vf : forall X (d0 : DS) sub,
+    dspecL (atQ X d0) (vop_checkD ps_so set_so_ps TGT sub) (VF X 1 0 0 d0).
+  Proof.
+    intros X d0 sub. unfold vop_checkD. cbn [dtD_serialize zlib_targetDP zlib_targetD dtD_limits]. vsolve.
+  Qed.
+
+  Lemma snap_slotD_vf : forall X (d0 : DS) i,
+    dspecL (atQ X d0) (snap_slotD ps_so set_so_ps TGT i) (VF X 1 0 0 d0).
+  Proof. intros X d0 i. unfold snap_slotD. cbn [dtD_serialize zlib_targetDP zlib_targetD dtD_limits]. vsolve. Qed.
+
+  Lemma snap_slots_vf : forall X (d0 : DS),
+    dspecL (atQ X d0) (mrep 16 (snap_slotD ps_so set_so_ps TGT)) (VF X 16 0 0 d0).
+  Proof.
+    intros X d0. eapply stQ_weaken.
+    - apply (mrep_stQ _ X (fun j d => vf (Z.of_N j) 0 0 d0 d)); [| apply vf_refl; lia].
+      intros j d Hj Vj. eapply stQ_weaken; [apply snap_slotD_vf|]. intros d' V'.
+      replace (Z.of_N (N.succ j)) with (Z.of_N j + 1) by lia. replace 0 with (0 + 0) by lia. eapply vf_trans; [exact Vj| exact V'| lia| lia| lia].
+    - intros d V. exact V.
+  Qed.
+
+  Ltac vatom_snap := idtac; lazymatch goal with |- dspecL _ (mrep _ _) _ => apply snap_slots_vf | |- _ => vatom_gen vatom_snap end.
+  Lemma dsl_snapD_vf : forall X (d0 : DS),
+    dspecL (atQ X d0) (dsl_snapD ps_so set_so_ps TGT) (VF X 17 0 0 d0).
+  Proof.
+    intros X d0. unfold dsl_snapD. cbn [dtD_limits zlib_targetDP zlib_targetD].
+    vsolve_with vatom_snap.
+  Qed.
+
+  Ltac vatom_vop := idtac; lazymatch goal with
+                     | |- dspecL _ (dsl_snapD _ _ _) _ => apply dsl_snapD_vf
+                     | |- dspecL _ (vop_checkD _ _ _ _) _ => apply vop_checkD_vf
+                     | |- _ => vatom_gen vatom_vop end.
+  Lemma dsl_vopD_vf : forall X (d0 : DS),
+    dspecL (atQ X d0) (dsl_vopD ps_so set_so_ps TGT) (VF X 17 1 1 d0).
+  Proof.
+    intros X d0. unfold dsl_vopD. cbn [dtD_limits zlib_targetDP zlib_targetD].
+    vsolve_with vatom_vop.
+  Qed.
+
+  (** the dispatched arm (any k < 28): the library arms by [AM], op 27 by [H27] *)
+  Lemma z_stepD_L : forall X (d0 : DS) k, (k < 28)%N -> dinv d0 -> libinv d0 -> arm_room d0 ->
+    dspecL (atQ X d0) (dtD_step TGT k) (stQv X (fun rc d' => 0 <= rc <= 2 /\ dinv2 d' /\ arm_frame d0 d')).
+  Proof.
+    intros X d0 k Hk Hd Hl Hr. cbn [dtD_step zlib_targetDP zlib_targetD]. unfold z_stepD.
+    destruct (N.eqb_spec k 27) as [->|NE].
+    - eapply dspecL_post; [apply at_mspecL; intros HC; apply H27L; [exact Hd| exact Hl| exact Hr| exact HC]|].
+      intros rc d s mo ((HG & H1 & H2 & H3 & H4) & HC); cbn in *. unfold stQv, dinv2, QC. auto.
+    - eapply dspecL_post; [apply at_mspecL; intros HC; apply (am_live _ _ _ _ AM); [exact Hk| exact NE| exact Hd| exact Hl| exact Hr| exact HC]|].
+      intros rc d s mo ((HG & H1 & H2 & H3 & H4) & HC); cbn in *. unfold stQv, dinv2, QC. auto.
+  Qed.
+
+  Lemma frame_hdrD_L : forall X (d0 : DS) raw p fe, hdrZ (d_prog d0) (d_pc d0) = (raw, p, fe) ->
+    dspecL (atQ X d0) (@frame_hdrD PState bptr zt zobj) (resQ X raw (sd_fe (sd_pc (sd_op_off d0 (d_pc d0)) p) fe)).
+  Proof.
+    intros X d0 raw p fe E. unfold frame_hdrD. apply dspecL_pure. intros d s mo [-> HG]. rewrite E. cbn [fst snd].
+    split; [reflexivity|]. split; [reflexivity|]. exact HG.
+  Qed.
+
+  (** one frame keeps the loop invariant and advances the budget *)
+  Lemma frame_iterD_L : forall nb X (d0 : DS), LI nb d0 -> loop_live d0 = true ->
+    dspecL (atQ X d0) (frame_iterD ps_so set_so_ps TGT)
+           (stQ X (fun d' => LI nb d' /\ d_budget d' = d_budget d0 + 1 /\ d_step_max d' = d_step_max d0 /\ d_prog d' = d_prog d0)).
+  Proof.
+    intros nb X d0 HLI Hlive. destruct HLI as [Hd Hl Hnb Hsm Han Hob Hnc Hnf].
+    unfold loop_live in Hlive. apply andb_prop in Hlive. destruct Hlive as [Hpc Hbud]. apply Z.ltb_lt in Hpc. apply Z.ltb_lt in Hbud.
+    pose proof (vw_cur _ (di_wf _ Hd)) as Hcur.
+    destruct (hdrZ (d_prog d0) (d_pc d0)) as [[raw p] fe] eqn:E.
+    pose proof (dinv_hdr d0 raw p fe Hd E ltac:(lia)) as [Hd1 Hraw].
+    unfold frame_iterD. eapply bind_Q; [apply frame_hdrD_L; exact E|].
+    set (d1 := sd_fe (sd_pc (sd_op_off d0 (d_pc d0)) p) fe) in *.
+    eapply bind_Q; [apply modify_Q; reflexivity|].
+    set (d2 := sd_budget (sd_nbits d1 0) (d_budget d1 + 1)).
+    assert (Hd2 : dinv d2) by (apply dinv_bump; [exact Hd1| subst d1; cbn; lia]).
+    pose proof (hdrZ_pc (d_prog d0) (d_pc d0) ltac:(lia) (vw_prog _ (di_wf _ Hd))) as Hh. rewrite E in Hh.
+    destruct (Z.eqb_spec raw DSL_OP_VM) as [Er|NEr].
+    - (* a VM frame *)
+      eapply bind_stQ; [eapply dsl_vopD_vf|]. intros u d3 V3.
+      pose proof (vw_budget _ (di_wf _ Hd)) as Hbw.
+      assert (Hd3 : dinv d3).
+      { eapply (dinv_vf 17 1 1 d2 d3 Hd2 V3); try lia; subst d2 d1; cbn; unfold FRAME_OUT in Hob; lia. }
+      assert (Hl3 : libinv d3) by (eapply libinv_vf; [| exact V3]; subst d2 d1; libvm Hl).
+      eapply resQ_stQ; [apply modify_Q; reflexivity|].
+      destruct V3. subst d2 d1. cbn in *.
+      split; [| repeat split; cbn; congruence].
+      constructor; cbn; unfold ARM_TICKS_MAX, FRAME_OUT in *; try lia; [apply dinv_pcfe; exact Hd3| libvm Hl3].
+    - (* a library frame: (steps++ ; dsl_step ; accounting) then pc := frame_end *)
+      eapply (bind_stQ _ _ X _ (fun d5 => LI nb (sd_pc d5 (d_fe d5)) /\ d_budget d5 = d_budget d0 + 1 /\ d_step_max d5 = d_step_max d0 /\ d_prog d5 = d_prog d0)).
+      + eapply bind_Q; [apply modify_Q; reflexivity|].
+        set (d3 := sd_steps d2 (d_steps d2 + 1)).
+        assert (Hd3 : dinv d3) by (apply dinv_steps; [exact Hd2| subst d2 d1; cbn; pose proof (vw_steps _ (di_wf _ Hd)); cbn in *; lia]).
+        assert (Hl3 : libinv d3) by (subst d3 d2 d1; libvm Hl).
+        cbv zeta. eapply bind_stQv.
+        * eapply z_stepD_L; [| exact Hd3| exact Hl3|].
+          -- apply N.mod_lt. cbn. lia.
+          -- subst d3 d2 d1. unfold arm_room. cbn. unfold ARM_TICKS_MAX, ARM_OUT_MAX, ARM_NOTES_MAX, FRAME_OUT, NB_MAX in *. lia.
+        * intros rc d4 (Hrc & [Hd4 Hl4] & AF). rewrite accountD_eq.
+          destruct AF. subst d3 d2 d1. cbn in *.
+          pose proof (di_wf _ Hd) as W0. destruct W0.
+          pose proof (account_frame d4 (Z.of_N (Z.to_N raw mod 28)%N) rc) as AFr. cbv zeta in AFr.
+          destruct AFr as (B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 & B10 & B11).
+          assert (Hd5 : dinv (account_fun (Z.of_N (Z.to_N raw mod 28)) rc d4)) by (apply dinv_account; [exact Hd4| lia| lia| lia]).
+          assert (Hl5 : libinv (account_fun (Z.of_N (Z.to_N raw mod 28)) rc d4)).
+          { eapply (li_vm _ _ _ _ AM); [exact Hl4| | |]; unfold account_fun; destruct (norm_rc_cases rc) as [En|[En|En]]; rewrite En; reflexivity. }
+          eapply resQ_stQ; [apply modify_Q; exact B11|].
+          split; [| rewrite ?B1, ?B2, ?B3; repeat split; congruence].
+          constructor; cbn; rewrite ?B1, ?B2, ?B3, ?B4, ?B5, ?B6, ?B7; unfold ARM_TICKS_MAX, FRAME_OUT, ARM_OUT_MAX, ARM_NOTES_MAX in *; try lia;
+            [apply dinv_pcfe; exact Hd5| libvm Hl5].
+      + intros u d5 (K1 & K2 & K3 & K4). eapply resQ_stQ; [apply modify_Q; reflexivity|]. cbn. auto.
+  Qed.
+
+  (** the frame loop: fuel = step_max - budget is exact; [unrD] is never reached *)
+  Lemma run_framesD_L : forall fuel nb X (d0 : DS), LI nb d0 -> Z.of_nat fuel = d_step_max d0 - d_budget d0 ->
+    dspecL (atQ X d0) (run_framesD ps_so set_so_ps TGT fuel)
+           (stQ X (fun d' => LI nb d' /\ loop_live d' = false /\ d_step_max d' = d_step_max d0 /\ d_prog d' = d_prog d0)).
+  Proof.
+    induction fuel as [|f IH]; intros nb X d0 HLI Hfuel; cbn [run_framesD].
+    - eapply bind_Q; [apply getD_Q|]. destruct (loop_live d0) eqn:E.
+      + exfalso. unfold loop_live in E. apply andb_prop in E. destruct E as [_ E]. apply Z.ltb_lt in E. cbn in Hfuel. lia.
+      + eapply resQ_stQ; [apply ret_Q|]. split; [exact HLI| split; [exact E| split; reflexivity]].
+    - eapply bind_Q; [apply getD_Q|]. destruct (loop_live d0) eqn:E.
+      + eapply bind_stQ; [apply frame_iterD_L; [exact HLI| exact E]|]. intros u d1 (L1 & B1 & S1 & P1).
+        eapply stQ_weaken; [apply IH; [exact L1| rewrite B1, S1; lia]|]. intros d (L2 & E2 & S2 & P2).
+        split; [exact L2| split; [exact E2| split; congruence]].
+      + eapply resQ_stQ; [apply ret_Q|]. split; [exact HLI| split; [exact E| split; reflexivity]].
+  Qed.
+
+  (** dsl_unreached: the pure walk then at most one line; afterwards pc = prog_len *)
+  Lemma dsl_unreachedD_L : forall nb X (d0 : DS), LI nb d0 -> loop_live d0 = false ->
+    dspecL (atQ X d0) (dsl_unreachedD ps_so set_so_ps TGT)
+           (stQ X (fun d' => dinv d' /\ d_alloc_n d' = d_alloc_n d0 /\ d_arena d' = d_arena d0 /\ d_blocks d' = d_blocks d0
+                           /\ d_h d' = d_h d0 /\ d_t d' = d_t d0)).
+  Proof.
+    intros nb X d0 HLI Hdead. destruct HLI as [Hd Hl Hnb Hsm Han Hob Hnc Hnf]. pose proof (di_wf _ Hd) as W. 
+    unfold dsl_unreachedD. cbn [dtD_limits zlib_targetDP zlib_targetD].
+    eapply bind_Q; [apply getD_Q|].
+    destruct (Z.leb_spec (zlength (d_prog d0)) (d_pc d0)) as [Hge|Hlt].
+    - eapply resQ_stQ; [apply ret_Q|]. split; [exact Hd| repeat split; reflexivity].
+    - (* the walk *)
+      pose proof (vw_cur _ W) as Hcur. pose proof (vw_prog _ W) as HB.
+      destruct (uloop_fun_total (length (d_prog d0)) 0 d0 HB ltac:(lia) ltac:(unfold zlength; lia)) as [[n d1] E1].
+      pose proof (uloop_fun_frame _ _ _ _ _ HB ltac:(lia) E1) as ([Ueq Upc Ucur] & Un & Uend).
+      assert (Hc1 : 0 <= d_op_off d1 <= d_pc d1 /\ d_pc d1 <= d_fe d1 <= zlength (d_prog d0)).
+      { destruct Ucur as [E|C]; [rewrite E; lia| lia]. }
+      eapply bind_Q.
+      { intros d s mo [-> HG]. rewrite unreached_loopD_eq, E1. cbn. split; [reflexivity|]. split; [reflexivity|].
+        rewrite Ueq. unfold dheld, held. cbn. exact HG. }
+      destruct (Z.eqb_spec n 0) as [->|Hn].
+      + eapply resQ_stQ; [apply ret_Q|]. rewrite Ueq. cbn. split; [| repeat split; reflexivity].
+        destruct Hd as [W' L A H00]. destruct W'; constructor; [constructor| | | | |]; cbn in *; try assumption; try lia.
+      + set (g := fun d : DS => sd_failed (sd_n_fail (sd_n_chk d (d_n_chk d + n)) (d_n_fail d + n)) true).
+        assert (Hd2 : dinv (g d1)).
+        { subst g. rewrite Ueq. pose proof (vw_prog_len _ W). pose proof (vw_budget _ W).
+          destruct Hd as [W' L A H00]. destruct W'; constructor; [constructor| | | | |]; cbn in *; try assumption; unfold zlength in *; try lia. }
+        eapply bind_Q; [apply (modify_Q g); rewrite Ueq; reflexivity|].
+        eapply bind_Q; [apply getD_Q|].
+        eapply resQ_stQ; [apply dsl_vnote_v_L|].
+        match goal with |- context [vnote_upd Lz false ?l (g d1)] => pose proof (vnote_upd_vf Lz l (g d1) Lz_line_239 Lz_out_max) as V end.
+        split.
+        * eapply (dinv_vf 1 0 0 (g d1)); [exact Hd2| exact V| lia| lia| lia| | |];
+            subst g; rewrite Ueq; cbn; pose proof (vw_prog_len _ W); pose proof (vw_budget _ W); unfold FRAME_OUT, zlength in *; lia.
+        * rewrite (vf_alloc_n _ _ _ _ _ V), (vf_arena _ _ _ _ _ V), (vf_blocks _ _ _ _ _ V), (vf_h _ _ _ _ _ V), (vf_t _ _ _ _ _ V).
+          subst g. rewrite Ueq. cbn. repeat split; reflexivity.
+  Qed.
+
+  Lemma dsl_zalloc_stQ : forall X (d0 : DS) n (K : DS -> Prop), dinv d0 -> libinv d0 ->
+    (forall d', dinv d' -> (d' = d0 \/ exists p, d' = zalloc_push Lz n p d0) -> K d') ->
+    dspecL (atQ X d0) (dsl_zalloc raw_malloc Lz n) (stQ X K).
+  Proof.
+    intros X d0 n K Hd Hl HK. eapply dspecL_post; [apply dsl_zalloc_L; [exact Hd| exact (li_facts _ _ _ _ AM _ Hd Hl)]|].
+    intros b d s mo [(-> & Hok & -> & HG)|(-> & Hok & p & -> & HG)]; split; auto.
+    - apply HK; [| right; eexists; reflexivity]. apply dinv_zalloc_push; auto.
+  Qed.
+
+  Lemma rinitD_L : forall nb X (d0 : DS) config payload repeats terse step_max,
+    inputs_ok config payload -> 1 <= repeats <= 4 ->
+    (step_max = 1024 \/ step_max = 4096 \/ step_max = 16384 \/ step_max = 65536) ->
+    ginv nb d0 -> d_arena d0 = [] ->
+    dspecL (atQ X d0) (rinitD TGT config payload repeats terse step_max)
+           (stQ X (rinit_post (d_alloc_n d0) config payload repeats terse step_max)).
+  Proof.
+    intros nb X d0 config payload repeats terse step_max IO Hr Hs G Har. unfold rinitD.
+    eapply bind_Q; [apply getD_Q|].
+    (* NEVER let [cbn] see TGT unapplied to a projection: it would normalise op_mutateD.  Expose the limits first. *)
+    cbn [dtD_begin dtD_limits zlib_targetDP zlib_targetD].
+    set (d1 := fresh_dstate _ config payload repeats terse step_max (d_out d0) (d_sched32 d0) (d_alloc_n d0) (d_arena_calls d0) (d_blocks d0) (d_t d0)).
+    assert (Hd1 : dinv d1) by (subst d1; eapply dinv_fresh; eauto; eapply (SpinePure.ginv_blocks zstepD zkill_def zkill_inf libinv AM); eauto).
+    assert (Hl1 : libinv d1) by (subst d1; eapply libinv_fresh; eauto).
+    assert (HE1 : slots_empty d1) by reflexivity.
+    eapply bind_Q.
+    { apply dspecL_put. intros d s mo [-> HG]. split; [reflexivity|]. split; [reflexivity|].
+      eapply QD_held; [| exact HG]. subst d1. unfold held. rewrite Har. reflexivity. }
+    unfold z_beginD.
+    set (Q := fun d : DS => d_budget d = 0 /\ d_step_max d = step_max /\ d_prog d = payload /\ d_cfg d = config /\ d_repeats d = repeats
+                          /\ d_terse d = terse /\ d_alloc_n d = d_alloc_n d0 /\ d_out_bytes d = 0 /\ d_n_chk d = 0 /\ d_n_fail d = 0 /\ d_pc d = 0
+                          /\ libinv d /\ slots_empty d).
+    assert (HQ1 : Q d1) by (subst Q d1; cbn [fresh_dstate d_budget d_step_max d_prog d_cfg d_repeats d_terse d_alloc_n d_out_bytes d_n_chk d_n_fail d_pc]; repeat split; try reflexivity; assumption).
+    assert (QZ : forall d n p, Q d -> Q (zalloc_push Lz n p d)).
+    { intros d n p. subst Q. cbv beta. intros (Q1 & Q2 & Q3 & Q4 & Q5 & Q6 & Q7 & Q8 & Q9 & Q10 & Q11 & QL & QE).
+      split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split]]]]]]]]]]];
+        [.. | exact (libinv_zalloc_push d n p QL) | revert QE; unfold slots_empty, zalloc_push; destruct d; cbn; intros QE; exact QE];
+        revert Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11; unfold zalloc_push; destruct d; cbn -[Z.add Z.of_N N.add N.succ]; intros; assumption. }
+    assert (QT : forall d t, Q d -> Q (sd_t d t)).
+    { intros d t. subst Q. cbv beta. intros (Q1 & Q2 & Q3 & Q4 & Q5 & Q6 & Q7 & Q8 & Q9 & Q10 & Q11 & QL & QE).
+      split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split; [| split]]]]]]]]]]];
+        [.. | exact (libinv_empty_t d t QL QE) | revert QE; unfold slots_empty; destruct d; cbn; intros QE; exact QE];
+        revert Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11; destruct d; cbn; intros; assumption. }
+    assert (STEP : forall (d : DS) n X', dinv d -> Q d ->
+      dspecL (atQ X' d) (dsl_zalloc raw_malloc Lz n) (stQ X' (fun d' => dinv d' /\ Q d'))).
+    { intros d n X' Hd HQ. apply dsl_zalloc_stQ; auto; [subst Q; cbv beta in HQ; tauto|]. intros d' Hd' [->|[p ->]]; auto. }
+    eapply bind_stQ; [apply STEP; [exact Hd1| exact HQ1]|]. intros a d2 [Hd2 HQ2].
+    eapply bind_stQ; [apply STEP; [exact Hd2| exact HQ2]|]. intros b d3 [Hd3 HQ3].
+    eapply bind_stQ; [apply STEP; [exact Hd3| exact HQ3]|]. intros c d4 [Hd4 HQ4].
+    eapply bind_stQ; [apply STEP; [exact Hd4| exact HQ4]|]. intros w d5 [Hd5 HQ5].
+    unfold tput. eapply resQ_stQ; [apply modify_Q; reflexivity|].
+    match goal with |- rinit_post _ _ _ _ _ _ (sd_t d5 ?t) => pose proof (QT d5 t HQ5) as HQ6; set (d6 := sd_t d5 t) in * end.
+    assert (Hd6 : dinv d6) by (subst d6; destruct Hd5 as [W L A H00 HBY HID]; destruct W; constructor; [constructor| | | | |]; cbn; assumption).
+    clearbody d6. subst Q. destruct HQ6 as (E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 & E9 & E10 & E11 & HL6 & HE6).
+    destruct G as [GL GH GS GA GNB].
+    unfold rinit_post. rewrite E1, E2, E3, E4, E5, E6.
+    split; [| repeat apply conj; try reflexivity].
+    - constructor; try assumption; rewrite ?E1, ?E2, ?E7, ?E8, ?E9, ?E10; unfold ARM_TICKS_MAX, FRAME_OUT, NB_MAX in *; try lia.
+    - unfold loop_live. rewrite E11, E3, E1, E2. reflexivity.
+  Qed.
+  Lemma summaryD_L : forall X (d0 : DS) rep,
+    dspecL (fun d s mo => d = d0 /\ QI (map snd (d_blocks d0) ++ X) Pdsl s mo /\ callerX X)
+           (summaryD ps_so set_so_ps TGT rep) (resQ X tt (summary_state rep d0)).
+  Proof.
+    intros X d0 rep. unfold summaryD. eapply bind_Q; [apply summary_clear_L|].
+    eapply bind_Q; [apply getD_Q|]. unfold emit_raw.
+    eapply bind_Q; [apply modify_Q; reflexivity|].
+    eapply conseq_Q; [apply emitD_L| reflexivity| reflexivity].
+  Qed.
+
+  Lemma rbodyD_L : forall nb X (d0 : DS) config payload repeats terse step_max rep,
+    rinit_post nb config payload repeats terse step_max d0 ->
+    dspecL (atQ X d0) (rbodyD raw_free ps_so set_so_ps TGT rep) (stQv X (fun _ d' => rbody_post nb d')).
+  Proof.
+    intros nb X d0 config payload repeats terse step_max rep (HLI & HB & HS & HP & HC & HR & HT & HLL). unfold rbodyD.
+    pose proof (di_wf _ (li_dinv _ _ _ HLI)) as W. pose proof (vw_budget _ W) as Hbud.
+    eapply bind_Q; [apply getD_Q|].
+    eapply bind_stQ; [apply (run_framesD_L _ nb); [exact HLI| rewrite Z2Nat.id; lia]|]. intros u1 d1 (L1 & E1 & S1 & P1).
+    eapply bind_stQ; [apply (dsl_unreachedD_L nb); [exact L1| exact E1]|]. intros u2 d2 (Hd2 & A2 & Ar2 & B2 & Hh2 & T2).
+    assert (Hl2 : libinv d2) by (eapply (li_vm _ _ _ _ AM); [exact (li_lib _ _ _ L1)| exact Hh2| exact T2| exact B2]).
+    eapply bind_stQ; [apply teardownD_L; split; [exact Hd2| exact Hl2]|]. intros u3 d3 ([Hd3 Hl3] & (A3 & Ar3 & T3) & HE3).
+    cbn [dtD_end zlib_targetDP zlib_targetD]. unfold z_endD, tput.
+    pose proof (libinv_empty_t d3 zt_init Hl3 HE3) as Hl4.
+    eapply bind_Q; [apply modify_Q; reflexivity|].
+    eapply dspecL_bind; [apply arena_releaseD_L|]. intros []. cbv beta.
+    eapply bind_Q; [apply summaryD_L|].
+    eapply bind_Q; [apply getD_Q|].
+    eapply resQ_stQv; [apply ret_Q|].
+    (* the pure bookkeeping *)
+    pose proof (li_alloc_n _ _ _ L1) as HA1. pose proof (li_step_max _ _ _ L1) as HSM1.
+    pose proof (vw_budget _ (di_wf _ (li_dinv _ _ _ L1))) as HB1.
+    unfold rbody_post, summary_state. cbn -[Z.add Z.mul summary_lineD ARM_TICKS_MAX].
+    split; [| split; [| split; [exact HE3| split; [reflexivity|]]]].
+    - destruct Hd3 as [W3 L3 A3' H003]. destruct W3; constructor; [constructor| | | | |]; cbn -[Z.add Z.mul Z.pow summary_lineD]; try assumption; try lia.
+      constructor.
+    - revert Hl4. destruct d3; cbn. intros Hl4. libvm Hl4.
+    - unfold ARM_TICKS_MAX in *. rewrite A3, A2. lia.
+  Qed.
+
+  Lemma run_repeatsD_L : forall k nb X (d0 : DS) rep config payload repeats terse step_max status any_failed,
+    inputs_ok config payload -> 1 <= repeats <= 4 -> step_max_ok step_max ->
+    ginv nb d0 -> d_arena d0 = [] -> nb + 2^22 * Z.of_nat k + 2^23 <= NB_MAX ->
+    dspecL (atQ X d0) (run_repeatsD raw_free ps_so set_so_ps TGT k rep config payload repeats terse step_max status any_failed)
+           (stQv X (fun _ d' => exists nb', ginv nb' d' /\ d_arena d' = [])).
+  Proof.
+    induction k as [|k IH]; intros nb X d0 rep config payload repeats terse step_max status any_failed IO Hr Hs G Har Hroom; cbn [run_repeatsD].
+    - eapply resQ_stQv; [apply ret_Q|]. exists nb. auto.
+    - eapply bind_stQ; [apply (rinitD_L nb); try assumption|]. intros u1 d1 R1.
+      eapply bind_stQv; [eapply rbodyD_L; exact R1|]. intros [failed saw] d2 (Hd2 & Hl2 & HE2 & Har2 & HA2).
+      pose proof (di_wf _ Hd2) as W2.
+      apply (IH (nb + 2^22)); try assumption.
+      + destruct G as [GL GH GS GA GNB]. constructor.
+        * exact Hl2.
+        * exact HE2.
+        * exact (vw_sched32 _ W2).
+        * pose proof (vw_alloc_n _ W2). rewrite ARM_TICKS_rep in HA2. lia.
+        * unfold NB_MAX in *. lia.
+      + lia.
+  Qed.
+
+  Theorem target_runD_specL : forall X bitmap config payload,
+    inputs_ok config payload -> 0 <= bitmap < 2^32 -> callerX X ->
+    mspecL LBUDGET (QI X Pdsl) (target_runD raw_free ps_so set_so_ps TGT bitmap config payload)
+           (fun r s mo => exists J, QI (J ++ X) Pdsl s mo).
+  Proof.
+    intros X bitmap config payload IO Hbm HX. unfold target_runD.
+    set (c0 := nth 0 config 0). set (repeats := 1 + c0 mod 4).
+    set (step_max := Z.shiftl _ _). set (d0 := init_dstate _ _ _ _).
+    pose proof (Z.mod_pos_bound c0 4 ltac:(lia)) as Hm.
+    assert (G0 : ginv 0 d0).
+    { subst d0. unfold init_dstate. constructor; cbn; [| reflexivity| lia| lia| unfold NB_MAX; lia].
+      apply (li_init _ _ _ _ AM); cbn; [| reflexivity].
+      rewrite repeatN_repeat. apply Forall_forall. intros e He. apply repeat_spec in He. subst e. reflexivity. }
+    eapply mspecL_bind.
+    - eapply mspecL_pre.
+      + exact (run_repeatsD_L (Z.to_nat repeats) 0 X d0 0 config payload repeats (Z.testbit c0 2) step_max 0 false
+                 IO ltac:(subst repeats; lia) (step_max_of_scale c0) G0 eq_refl ltac:(subst repeats; unfold NB_MAX; rewrite Z2Nat.id; lia) d0).
+      + intros s mo HG. split; [reflexivity|]. split; [| exact HX]. subst d0. unfold QD, held, init_dstate. cbn. exact HG.
+    - intros [st d'] . cbn [fst snd]. apply mspecL_ret. intros s mo [[nb' [G' Har']] [HG _]].
+      exists (held d'). exact HG.
+  Qed.
+
+End SpineL.

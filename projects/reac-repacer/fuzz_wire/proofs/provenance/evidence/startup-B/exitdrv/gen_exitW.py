@@ -65,10 +65,10 @@ LT = need('LT')
 OVPI = need('HUB')
 UCIREF = LT + '/exitdrv/uciref'    # snapshot of everything the fuzz_uci image-B lane supplies (its live directory is
                                    # rewritten by its owner); every file here is pinned by sha256 below
-DONOR_REV, DONOR_REV2 = 'c8557374ad2e', '25e3d17bdb5059606131377a3722d585415ab5d6'
-DECODE_REV = '7eb81ddb18679c904febe99207b1f7d526d27de3'    # decode B committed lib/B/{YE23,YD1y,YE37}.v
-GRANT_REV = '4f87de75d6772f4c4d7a147cec9da775eaade18d'     # fuzz_grant B released lib/B/{YE23,YD1y,YE37}.v
-A9CORE = 'a8fc5eedae69'                                    # the fuzz_uci image-A core commit (renderer control E2b)
+DONOR_REV, DONOR_REV2 = 'a6839bb9e433', 'a6839bb9e433'  # DONOR_REV: the cgif release; DONOR_REV2: the donor of record; theorem-labs/oss-verify-proofs@a6839bb9e433 holds the cgif files of both
+DECODE_REV = 'internal'                                    # decode B committed lib/B/{YE23,YD1y,YE37}.v
+GRANT_REV = 'internal'                                     # fuzz_grant B released lib/B/{YE23,YD1y,YE37}.v
+A9CORE = 'internal'                                        # the fuzz_uci image-A core commit (renderer control E2b)
 CGIF = need('CB')
 LR = need('LR')
 DPIN, DUNS = LR + '/bin/fuzz_decode/fuzz_decode.asan-ubsan', LR + '/unstripped/fuzz_decode/fuzz_decode.asan-ubsan'
@@ -723,7 +723,7 @@ GENERATOR = {'wire': 'gen_exitW.py (sha256 %s; internal record)' % SELF_SHA12,
 def header(src, extra):
     """the two lane header lines. Header rule: no host path, no agent / lane name, no date, no clock time, no cold
     branch name; the donor unit by its repo-relative path, the donor commit as a bare sha, the image sha256s."""
-    return ('(* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/%s (commit 25e3d17bdb50, donor '
+    return ('(* Modified by Theorem Labs: copied from proofs/cgif/cgif_file_fuzzer/%s (commit a6839bb9e433, donor '  # theorem-labs/oss-verify-proofs@a6839bb9e433
             'image sha256 1c29845fe605), with its module paths changed, its record name changed to %s and its '
             'addresses moved to %s\'s ASan+UBSan build by libreac/fuzz_decode\'s exit-driver method (code by '
             'binmatch\'s identical-function map, data by the image address map (map tool sha256 4d51ec1c0069) and '
@@ -1083,8 +1083,8 @@ A9AE37 = 'proofs/reac-repacer/fuzz_uci/lib/A/AE37.v'   # the fuzz_uci image-A co
 
 def render_desc8(base, ds):
     """the globals-array row stating ALL 8 descriptor words (the donor's YE37 text omits the +24 name cell: a
-    donor-text gap, not an image difference), in the image-A layout of the fuzz_uci unit's lib/A/AE37.v (core
-    a8fc5eedae69, control E2b below):
+    donor-text gap, not an image difference), in the image-A layout of the fuzz_uci unit's lib/A/AE37.v (core,
+    control E2b below):
     per descriptor `(o, 8%N, beg); (o+8, ..size); (o+16, ..swr); (o+24, ..name);` then `(o+32, ..module_name);
     (o+40, ..); (o+48, ..); (o+56, ..odr)`."""
     key = {0: 'beg', 8: 'size', 16: 'swr', 24: 'name', 32: 'mod', 40: 'dyn', 48: 'loc', 56: 'odr'}
@@ -1684,7 +1684,7 @@ def main():
             tr = tokens(mask_xw2(body(rt)) if nm == 'YE23' else body(rt))
             tcr, nodec = tc, False
             if tag == 'decode B' and nm == 'YE23' and len(tr) != len(tc):
-                # decode B's committed YE23 (7eb81ddb186, shape round 3) names its 7 decimal literals (def_eq F_STDOUT
+                # decode B's committed YE23 (shape round 3) names its 7 decimal literals (def_eq F_STDOUT
                 # ...) instead of writing them: pair the hex numerals only; the decimals are checked against uci A / grant B
                 tcr, tr, nodec = [t for t in tc if t[0] == 'h'], [t for t in tr if t[0] == 'h'], True
             # the a9 file pairs with the donor's image-A twin; that pairs with the image-B donor (C1), same positions

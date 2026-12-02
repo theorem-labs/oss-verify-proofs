@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW Require U7LibStmt.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7U Require TBase T_Tok.
@@ -50,7 +52,7 @@ Proof.
 Qed.
 
 Section TYPEDO_CODE.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 
 (* [comment removed for export] *)
 Lemma typedo_drop_t : forall cx fin MD T M0 (B : Z) R M st' lf cf hold1 bits1,
@@ -102,7 +104,7 @@ Proof.
   (* [comment removed for export] *)
   assert (H12 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 12) last) by (unfold st_rest in SREST; icx_cbn; dand SREST as (H12 & _); exact H12).
   pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn.
-  dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Q136 & _ & _ & _ & _ & Q80 & _).   (* a worker 1.4 UBSan: the inflate_fixed reloads read 80(sp), 136(sp) *)
+  dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Q136 & _ & _ & _ & _ & Q80 & _).   (* 1.4 UBSan: the inflate_fixed reloads read 80(sp), 136(sp) *)
   clear ROM Wob Ww FRM CST HK Hmode SREST SRET SLO Hlens Hcodes WIN_ MODE_.
   zkeysb. unfold L_TYPEDO, L_TYPEDO_BODY_T, L_TYPEDO_DROP_T, L_DISP, L_LEAVE_LD2 in *.
   pose proof two64_eq as TW64.
@@ -212,7 +214,7 @@ Proof.
       clear HAGd HSTd.
       zbr Rfd false.                  (* [comment removed for export] *)
       zbr Rfd true.                   (* [comment removed for export] *)
-      (* a worker 1.4 UBSan: TYPE's fixed path CALLS inflate_fixed (0x18b4c; with UBSan's NULL / alignment checks)
+      (* 1.4 UBSan: TYPE's fixed path CALLS inflate_fixed (0x18b4c; with UBSan's NULL / alignment checks)
          instead of inlining fixedtables; ra (16209) and flush come back from the frame (80(sp), 136(sp)) *)
       zstep Rfd. zstep Rfd.                       (* mv a0,s0; jal inflate_fixed *)
       zbr Rfd false.                              (* beqz a0 *)
@@ -360,7 +362,7 @@ Definition L_COPY_MEMCPY_T : Z := 88552.  (* [comment removed for export] *)
 Definition L_COPY_DONE_T : Z := 88688.    (* [comment removed for export] *)
 
 Section WITH_MEMCPY.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis MEMCPY : memcpy_spec_t.
 
 (* [comment removed for export] *)
@@ -592,7 +594,7 @@ Definition L_STORED_BODY_T : Z := 88424.  (* [comment removed for export] *)
 Definition L_LEAVEX_ST_T : Z := 96144.    (* [comment removed for export] *)
 
 Section WITH_MEMCPY.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis MEMCPY : memcpy_spec_t.
 
 (* [comment removed for export] *)
@@ -856,7 +858,7 @@ Definition L_DICT_CALL_T : Z := 88192.    (* [comment removed for export] *)
 Definition L_ADLER_RET1_T : Z := 88208.   (* [comment removed for export] *)
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_t.
 
 (* [comment removed for export] *)
@@ -888,7 +890,7 @@ Proof.
   (* [comment removed for export] *)
   destruct (mem_wr_u32_exists_R M (p + 24) ltac:(eapply mem_wr_sub; [exact Wp | lia | cbv [STATE_SIZE]; lia])) as (hd & Hhd & Rhd).
   pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn.
-  dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Q136 & _ & _ & _ & _ & Q80 & Q72 & _).   (* a worker 1.4 UBSan: the need-dict exit reads in at 72(sp) *)
+  dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Q136 & _ & _ & _ & _ & Q80 & Q72 & _).   (* 1.4 UBSan: the need-dict exit reads in at 72(sp) *)
   unfold s_lo in HL, HO. icx_cbn.
   zkeysb. unfold L_DICT, L_DICT_CALL_T, L_ADLER_RET1_T, L_NEED_DICT, L_RET, L_TYPE in *.
   pose proof two64_eq as TW64.
@@ -897,7 +899,7 @@ Proof.
   destruct (Z.eq_dec hd 0) as [Hd0 | Hd0].
   - (* [comment removed for export] *)
     subst hd. zbr Rfd false.          (* [comment removed for export] *)
-    (* a worker 1.4 UBSan: the need-dictionary exit (0x177ac) also adds the input consumed in this call to
+    (* 1.4 UBSan: the need-dictionary exit (0x177ac) also adds the input consumed in this call to
        strm->total_in; left (112(sp)) and in (72(sp)) come from the frame *)
     destruct (mem_wr_u64_exists_R M (u + 16) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (ti & Hti & Rti).
     zstep Rfd.                        (* j the need-dict exit *)
@@ -994,7 +996,7 @@ Definition L_DICTID_BODY_T : Z := 88096.  (* [comment removed for export] *)
 Definition L_LEAVEX_DI_T : Z := 96124.    (* [comment removed for export] *)
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_t.
 
 (* [comment removed for export] *)
@@ -1206,7 +1208,7 @@ Unset Lia Cache. Unset Nia Cache.
 (* [comment removed for export] *)
 Definition L_HEAD_LOOP_T : Z := 87196.   (* [comment removed for export] *)
 Definition L_HEAD_BODY_T : Z := 90592.   (* [comment removed for export] *)
-Definition L_HEAD_WERR_T : Z := 95704.   (* a worker 1.4 UBSan: 0x17548 *)
+Definition L_HEAD_WERR_T : Z := 95704.   (* 1.4 UBSan: 0x17548 *)
 Definition L_HEAD_FIN_T : Z := 95872.    (* [comment removed for export] *)
 Definition L_LEAVEX_HD_T : Z := 95956.   (* [comment removed for export] *)
 
@@ -1215,7 +1217,7 @@ Definition fp_head_t (u p : Z) : list (Z * Z) :=
   [(p + 8, 4); (p + 28, 20); (u + 48, 8); (u + 96, 8); (u + -384, 128)].  (* [comment removed for export] *)
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_t.
 
 (* [comment removed for export] *)
@@ -1360,7 +1362,7 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ ?RX ?Mx _) _ => apply (EXIT RX Mx BAD flags hold1 bits1 SI1 MB1) end;
       first [zreg | assumption | exact HAGh | cbv; intros EE; discriminate EE]. }
   zbrH Rfd false.                     (* [comment removed for export] *)
-  (* a worker 1.4 UBSan (the HEAD rider, as the plain port's S_Head): len = BITS(4) + 8 is checked against 15 first,
+  (* 1.4 UBSan (the HEAD rider, as the plain port's S_Head): len = BITS(4) + 8 is checked against 15 first,
      then against wbits only when wbits != 0, and wbits is set to len only when it was 0. Here wbits = 15. *)
   zstep Rfd.                          (* 17528 srli a0,s9,4 *)
   zsetreg (Z.shiftr hold1 4) ltac:(rewrite (Z.mod_small hold1) by lia; reflexivity).

@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -95,7 +97,7 @@ Record efH {RCa1 : RunCtx}  (mem : word -> option byte) (c : word)
             rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (start - 2)) 2 = Some (word_to_le_bytes 2 (Z_to_bv 64 o16));
   OK      : store_ok (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (start - 3)) (Z.to_nat (stride - 1)) = true;
   TBL     : sc_tbl_clear mem }.
-Arguments EFH {RCa1}.  (* a worker (A1) tool *)
+Arguments EFH {RCa1}.
 
 (* [comment removed for export] *)
 Record enframe_post {RCa1 : RunCtx}  (mem' : word -> option byte) (idx n stride start off : Z) : Prop := EPOST {
@@ -112,14 +114,14 @@ Record enframe_post {RCa1 : RunCtx}  (mem' : word -> option byte) (idx n stride 
   Ps3   : off <> 0 -> mem' (Z_to_bv 64 (start - 3)) = Some (Z_to_bv 8 224);
   Ps2   : off <> 0 -> rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem' (Z_to_bv 64 (start - 2)) 2 = Some (word_to_le_bytes 2 (Z_to_bv 64 off));
   Pr    : 0 <= P_r /\ 0 <= off <= 255 /\ 0 <= P_q < 65536 }.
-Arguments EPOST {RCa1}.  (* a worker (A1) tool *)
+Arguments EPOST {RCa1}.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
 Section Facts.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (mem0 : word -> option byte) (c : word) (g M W idx n h3 o16 stride start off : Z).
   Hypothesis H : efH mem0 c g M W idx n h3 o16 stride start off.
 

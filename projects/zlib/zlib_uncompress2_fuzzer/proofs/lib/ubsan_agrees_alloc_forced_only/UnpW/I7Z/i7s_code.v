@@ -1,4 +1,6 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.I7Z Require Export i7s_code_0 i7s_code_1 i7s_code_2 i7s_code_3 i7s_code_4.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

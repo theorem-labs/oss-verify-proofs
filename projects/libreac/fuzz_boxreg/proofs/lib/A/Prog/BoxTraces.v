@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the lemma text below the generated part is proofs/cgif/cgif_file_fuzzer/lib/A/ACej.v:528-592 (origin/ossv/recipes c8557374ad2), with the per-function lemmas of fuzz_boxreg.asan's callers; the data is fuzz_boxreg.asan's, written by gen_traces.py. *)
+(* Modified by Theorem Labs, 2026-10: the lemma text below the generated part is proofs/cgif/cgif_file_fuzzer/lib/A/ACej.v:528-592 (theorem-labs/oss-verify-proofs@a6839bb9e433), with the per-function lemmas of fuzz_boxreg.asan's callers; the data is fuzz_boxreg.asan's, written by gen_traces.py. *)
 (* The allocation-trace universe of libreac/fuzz_boxreg's ASan build, in cgif's A/ACej.v form (CTX_<fn>, TRACES_<fn>,
    Tfib_universe, Tfib_universe_ok), for the asyms field as_universe (Reusable/YG0f.v:178).
    Image: the ORIGINAL fuzz_boxreg.asan (sha256 eacfa20547ad7dc0...), symbols from its

@@ -2,7 +2,7 @@
 
 OWNER_WORKER / LANE_1, 2026-10-29. Read-only on every git tree; nothing built, committed or pushed. rule 24:
 no function proved — only numerals moved and module paths renamed. Owner of the decode files: OWNER_WORKER; porter:
-PORTER_WORKER. Donor: `proofs/cgif/cgif_file_fuzzer` at `origin/ossv/recipes c8557374ad2e` (hub `HUB`).
+PORTER_WORKER. Donor: `proofs/cgif/cgif_file_fuzzer` at `theorem-labs/oss-verify-proofs@a6839bb9e433` (hub `HUB`).
 
 ## 0. Deliverables (all under WORKDIR/)
 

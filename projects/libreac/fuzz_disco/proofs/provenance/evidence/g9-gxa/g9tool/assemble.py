@@ -4,7 +4,7 @@
   python3 assemble.py disco-A|disco-Y <fm lib/A path without .v> --pred-dir DIR --table-dir DIR [--wt WORKTREE]
                       [--allow-stop] [--out FILE] [--dry-run] [--src-ref REF] [--not-keyed FILE]
 
-Reads fm 3e35620c52e text from the hub git, the predict table <pred dir>/<target>/<path>.tsv (run predict.sh first),
+Reads the first fm route's text from the hub git, the predict table <pred dir>/<target>/<path>.tsv (run predict.sh first),
 writes <WT>/proofs/libreac/fuzz_disco/lib/{A|B}/<path>.v and <table dir>/<target>/<path>.table (each by rename, never
 half written), and prints every Require'd disco module that is not in the worktree yet.  Exit 3: a STOP module; 4: a
 refused numeral (same-name rule, recorded in the --not-keyed table when given), a P0 numerals.tsv disagreement or a
@@ -105,7 +105,7 @@ def table_problems(rows, raw, summary, ref):
     if int(m.group(1)) != len(rows):
         return ['the table has %d rows but its summary counts %d numerals: a partial table' % (len(rows), int(m.group(1)))]
     r = re.search(r'^# src-ref (\S+)', s, re.M)
-    tref = r.group(1) if r else '3e35620c52e'     # a table predicted before --src-ref existed read the first route
+    tref = r.group(1) if r else 'internal'        # a table predicted before --src-ref existed read the first route
     if commit_of(tref) != commit_of(ref):
         return ['the table was predicted from fm %s, not --src-ref %s' % (tref, ref)]
     return []
@@ -240,7 +240,7 @@ def main():
     ap.add_argument('--not-keyed', help='the NOT-KEYED table refused numerals are added to (default: none)')
     ap.add_argument('--dry-run', action='store_true', help='run every check, write nothing (no .v, table, NOT-KEYED)')
     ap.add_argument('--src-ref', default=reloc.DEFAULT_SRC_REF,
-                    help='fm commit to read the route file from (default %s; R9 rows: 0ddf65fd8cc)' % reloc.DEFAULT_SRC_REF)
+                    help='fm commit to read the route file from (default %s; R9 rows: internal)' % reloc.DEFAULT_SRC_REF)
     a = ap.parse_args()
     if not a.pred_dir or not (a.table_dir or a.dry_run):
         sys.exit('assemble.py: give --pred-dir and --table-dir (or PRED_DIR and TABLE_DIR)')

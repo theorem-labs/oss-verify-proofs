@@ -1,19 +1,19 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* my uncompress2 1.4 UBSan MrP7/U7U2Seg (green, clean view w2) moved to
-   the uncompress3 UBSan image (tools/sq3x.sh's mapA3x: +0x90 from uncompress2 on, +8 in target_run), with
+(* the uncompress2 1.4 UBSan MrP7/U7U2Seg moved to
+   the uncompress3 UBSan image (addresses +0x90 from uncompress2 on, +8 in target_run), with
    uncompress3's harness: u2_seg1_core = the old first segment from LLVMFuzzerTestOneInput's frame allocation
    (0x14d8c; destLen L, sourceLen n', source qc), and u2_seg1_evt = the 1.4 UBSan prefix (0x14d44 .. 0x14d8c: up to
    three size bytes, min(product, 0x40000), three pointer-overflow traps that fall through) in the shape of the 1.3.1
    U8U2Seg and 1.4 plain S8U2Seg; zm (destLen = 0) as in 1.4 S8LibStmt (dest stays BUF). *)
-(* plain MrP8/S7U2Seg with the UBSan parts of uncompress MrP9/U9U2Seg, by tools/gen_u7u2seg14.py. *)
+(* plain MrP8/S7U2Seg with the UBSan parts of uncompress MrP9/U9U2Seg. *)
 (* 1.4 MrP9/S9U2Seg (uncompress) carried to uncompress2. 1.4 puts a new
    48-byte wrapper, uncompress2 (0x14f60), between LLVMFuzzerTestOneInput and uncompress2_z: it saves ra, s0, s1,
    keeps the sourceLen copy at its sp+8 and the destLen copy at its sp+16, calls uncompress2_z with &copies, and on the
    way out writes both lengths back. So uncompress2_z's frame sits 32 bytes deeper than at 1.3.1: UU = sp0 - 448. *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit Require Import RunCtx.
-(* plain MrP7/S7U2Seg with the UBSan parts of uncompress MrP9/U9U2Seg, by tools/gen_u7u2seg14.py. *)
+(* plain MrP7/S7U2Seg with the UBSan parts of uncompress MrP9/U9U2Seg. *)
 (* 1.4 MrP9/S9U2Seg (uncompress) carried to uncompress2. 1.4 puts a new
    48-byte wrapper, uncompress2 (0x14ed0), between LLVMFuzzerTestOneInput and uncompress2_z: it saves ra, s0, s1,
    keeps the sourceLen copy at its sp+8 and the destLen copy at its sp+16, calls uncompress2_z with &copies, and on the

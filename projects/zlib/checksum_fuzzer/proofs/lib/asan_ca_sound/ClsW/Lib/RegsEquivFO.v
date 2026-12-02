@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Lib.RegsEquivFO — register-map equivalence over the filtered step relation
 
     [Lib.RegsEquiv] shows that two machine states with extensionally equal register maps take the same

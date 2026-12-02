@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* the memset spec the I8S walks call, for this binary: musl memset at 0x20518
    (132376) with n = 7168 (inflateInit_'s memset of the inflate_state from state + 8), from
    S8Memset7168R.memset7168_run through IGlueMemset.memset_glue. *)

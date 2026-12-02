@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -92,7 +94,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma ras_ret0 : forall (sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 x1 : word)
     (s9v s8v s7v s6v s5v s4v s3v s2v s1v s0v rav : word) F fc (m : word -> option byte) (junk : list byte) (st' : mstate) (lo : Z),
   rmrep st' m -> mem_inv (run_segments psegs rc_inp rc_sp rc_mb) m ->
@@ -141,7 +143,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition ram_fp (st : mstate) (lo sp : Z) (a : Z) : Prop :=
   lo <= a < sp
   \/ RCTX <= a < RCTX + 928
@@ -325,7 +327,7 @@ Local Ltac OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma ram_carve2 : forall (sp gp tp t0 t1 t2 s0 a0 a1 a2 a3 a4 a5 a6 a7 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 x1 raw s0o s1o s2o s3o s4o : word) F fc
     (m0 m : word -> option byte) (junk : list byte) (lo : Z) (st0 st : mstate) (p : aptr) (r : region),
   rmrep st m -> mem_inv (run_segments psegs rc_inp rc_sp rc_mb) m -> s_regions st = s_regions st0 ->
@@ -603,7 +605,7 @@ Notation RAREACH := (AREACH_from ref_reserved).
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition rcoreQ (o m0 : mem) (st : mstate) (s : PState)
     (ra sp gp tp s5 s6 s7 s8 s9 s10 s11 s0v s1v s2v s3v s4v : word) (F : bvmap 5 word) (fc : bv 32) (n lo : Z)
     (res : mstate * option (aptr * Z)) (s' : PState) (ms' : machine_state) : Prop :=

@@ -41,9 +41,9 @@ Section S.
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
   Notation GARM2 cx ly Lb X := (garm2_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
-  (* the 1.3.1 register homes of ll_post moved to 1.4 by tools/regmap_text_gr.py (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
-  (* the 1.3.1 register homes of ll_post moved to 1.4 by tools/regmap_text_gr.py (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
-  (* the 1.3.1 register homes of ll_post moved to 1.4 by tools/regmap_text_gr.py (ra>t2 t2>ra s4>s8 s5>s7 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s6 t4>s10 t5>t4) *)
+  (* the 1.3.1 register homes of ll_post moved to 1.4 (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of ll_post moved to 1.4 (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
+  (* the 1.3.1 register homes of ll_post moved to 1.4 (ra>t2 t2>ra s4>s8 s5>s7 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s6 t4>s10 t5>t4) *)
   Lemma ll_post : forall (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z)
       (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
       (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word) (m : amem) (rv B : Z),

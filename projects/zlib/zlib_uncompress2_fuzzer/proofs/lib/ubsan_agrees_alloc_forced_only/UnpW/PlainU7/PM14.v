@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -89,7 +91,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rmrep_set_free_head : forall st m v,
   rmrep st m ->
   rmrep (upd_ctx (set_free_meta_head v) st) (write_to_mem m (wa (RCTX + 16)) (le8 (pw st v))).
@@ -153,7 +155,7 @@ Ltac rraw_store_finishF A bs' FR MU WM SOK :=
   end.
 
 Section CANSEC2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Section FAILM.
 Variables (st : mstate) (mt : aptr).
 Let G := conc st mt.
@@ -642,7 +644,7 @@ Ltac raw_store_finishR A bs' FR ST MU WM SOK :=
   end.
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rzeros_bytes_at : forall m x k, 0 <= x -> x + Z.of_nat k <= 2^64 ->
   (forall o, 0 <= o < Z.of_nat k -> bytes_at (run_segments psegs rc_inp rc_sp rc_mb) m (x + o) [b8 0]) -> bytes_at (run_segments psegs rc_inp rc_sp rc_mb) m x (zeros k).
 Proof.

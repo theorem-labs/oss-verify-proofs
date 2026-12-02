@@ -14,7 +14,7 @@ with PYTHONHASHSEED=0 (the checker's notes list aliases in set order).
 
 Steps: the lib tree of SHIPPED_REF is unpacked into OUT/wt (assemble reads the Require'd modules there); predict.sh
 runs once per (fm commit, target) into OUT/pred/<commit>; the fixed tool (this directory) assembles every job into
-OUT/v/fixed/<shipped path>; a job of fm 3e35620c52e whose output differs is assembled again with the first tool version
+OUT/v/fixed/<shipped path>; a job of the first fm route whose output differs is assembled again with the first tool version
 (../g9tool-v1) into OUT/v/first/<shipped path>. Writes:
   OUT/g9-rerun.tsv          one row per shipped file: which version reproduces it byte for byte, else how it differs;
   OUT/g9-table-disco-A.tsv, OUT/g9-table-disco-Y.tsv   the per-numeral tables of the version that reproduced each
@@ -35,7 +35,7 @@ V1 = os.path.join(os.path.dirname(HERE), 'g9tool-v1')
 LIB = 'proofs/libreac/fuzz_disco/lib'
 HEAD = re.compile(r'^\(\* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/(?P<f>.+?)\.v \(\S+ (?P<ref>[0-9a-f]+)\); '
                   r'relocated to libreac/\S+ by g9/tool \(reloc\.py target (?P<t>disco-[AY])\)')
-FIRST_REF = '3e35620c52e'
+FIRST_REF = 'internal'
 HUB = os.environ.get('HUB') or sys.exit('run_g9.py: set HUB')
 sys.path.insert(0, HERE)
 import reloc                                   # noqa: E402  (code_text only)

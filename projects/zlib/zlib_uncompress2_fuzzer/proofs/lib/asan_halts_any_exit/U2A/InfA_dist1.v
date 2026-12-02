@@ -45,9 +45,9 @@ Section S.
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
   Notation GARM cx ly Lb X := (garm_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
-  (* the 1.3.1 register homes of D_E1, d_loop1 moved to 1.4 by tools/regmap_text_gr.py (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
-  (* the 1.3.1 register homes of D_E1 moved to 1.4 by tools/regmap_text_gr.py (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
-  (* the 1.3.1 register homes of D_E1 moved to 1.4 by tools/regmap_text_gr.py (s3>s10 s4>s8 s5>s6 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t4>s3 t5>t4) *)
+  (* the 1.3.1 register homes of D_E1, d_loop1 moved to 1.4 (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of D_E1 moved to 1.4 (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
+  (* the 1.3.1 register homes of D_E1 moved to 1.4 (s3>s10 s4>s8 s5>s6 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t4>s3 t5>t4) *)
   (* D_E1 restated from the g27 call-site probe Pg27dist1 (s3 = bits, s6 = S+28, s10 = D+cin, as in d_loop1); the loop exit at 0x9120c jumps to 0x91238, ld t2,480(s1), so t2 is free at 0x9123c *)
   (* from the 1.4 DIST arm (0x91120..0x9123c, ARM_MS homes): t6 = S+108 throughout the loop, s6 is the arm's free word, and t2 = S+56 at 0x9123c on both paths (the arm's t2, or ld t2,480(s1) at 0x91238). D_E1's x7 parameter now names s6 *)
   Definition D_E1 (cx : ictx) (ly : ilay) (st : ist) (TA : Z) (rd : Z -> Z) (ci H B : Z) (x6 x7 x12 x13 : word) (m : amem) : machine_state :=
@@ -59,8 +59,8 @@ Section S.
             (Z_to_bv 64 (c_p cx + 108)))
        FR (Z_to_bv 64 0x9126c) fc None m (seg_rom asegs).
 
-  (* the 1.3.1 register homes of d_loop1 moved to 1.4 by tools/regmap_text_gr.py (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
-  (* the 1.3.1 register homes of d_loop1 moved to 1.4 by tools/regmap_text_gr.py (s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t4>s6 t5>t4) *)
+  (* the 1.3.1 register homes of d_loop1 moved to 1.4 (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
+  (* the 1.3.1 register homes of d_loop1 moved to 1.4 (s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t4>s6 t5>t4) *)
   Lemma d_loop1 : forall (N : nat) (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z) (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
       (x11 x13 x22 : word) (m : amem) (TA nd XT NS : Z) (rd : Z -> Z) (ci H B : Z),
     inf_ctx cx ly AI RNG LB -> Forall (fun c => 0 <= c < 256) payload -> Z.of_nat (length payload) = c_n cx ->

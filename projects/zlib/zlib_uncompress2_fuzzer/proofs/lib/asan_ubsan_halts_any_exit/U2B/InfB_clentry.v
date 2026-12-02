@@ -65,8 +65,8 @@ Section S.
       rewrite mask_sllw by (clear - LB1 LB15; lia).
       eapply (HEAD (Z.to_nat (nlen + ndist - shave)) (IST mode last flags cin cout hold bits out ret len offset extra (CDyn 0) dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
         [clear; gcbn; lia| clear - KD; gcbn; lia| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close| inf_hid_close| exact KA].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

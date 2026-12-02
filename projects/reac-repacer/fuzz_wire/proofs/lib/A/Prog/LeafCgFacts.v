@@ -1,9 +1,9 @@
-(* LeafCgFacts: LeafCgKit.v's cgif facts proved at decode's own definitions (image A, on the relocated core).
+(* LeafCgFacts: LeafCgKit.v's cgif facts proved at this unit's own definitions (image A, on the relocated core).
    ret_ok_stmt at YK0s.ret_ok (lib/Reusable/YK0s.v:193, the relocated copy of cgif's YK0s.v:192) is the released
-   lemma lib/Prog/KindB.v:189 ret_pc_of_ok.
-   aview_ext_stmt / aview_some_stmt at YG0n.aview segs (lib/Reusable/YG0n.v:20, cgif's YG0n.v:17): one unfolding
-   each, the same steps as lib/Reusable/YCbq.v:150 aview_eq_of / :137 aview_some_of_apresent.
-   bridge_evtF_stmt at YA0n.SRr rsegs: YA0nR.SRr_fevt (lib/Reusable/YA0nR.v + YK04R.v), after reading decode's footprint run
+   lemma lib/Prog/KindB.v:194 ret_pc_of_ok.
+   aview_ext_stmt / aview_some_stmt at YG0n.aview segs (lib/Reusable/YG0n.v:21, cgif's YG0n.v:18): one unfolding
+   each, as lib/Reusable/YCbq.v:160 aview_eq_of and :147 aview_some_of_apresent are proved.
+   bridge_evtF_stmt at YA0n.SRr rsegs: YA0nR.SRr_fevt (lib/Reusable/YA0nR.v + YK04R.v), after reading this unit's footprint run
    ExecF.mstepsF as YK04R.fsteps (the same step predicate: ExecF.mstepF's body is YK04R.fstep's) and with
    wx_segs_nowrap rsegs computed (as libreac/fuzz_decode's decode_wx, proofs/libreac/fuzz_decode/lib/A/DecodeCallocSeed.v:40 at recipes). *)
 From Stdlib Require Import ZArith List.
@@ -32,7 +32,7 @@ Proof.
   destruct (mem (Z_to_bv 64 a)) as [b|]; [cbn; discriminate | contradiction].
 Qed.
 
-(* decode's footprint run is YK04R's (ExecF.mstepF RNG = YK04R.fstep segs RNG, acc_in unfolded). *)
+(* This unit's footprint run is YK04R's (ExecF.mstepF RNG = YK04R.fstep segs RNG, acc_in unfolded). *)
 Lemma fsteps_of_mstepsF : forall segs RNG ms ms',
   ExecF.mstepsF segs RNG ms ms' -> YK04R.fsteps segs RNG ms ms'.
 Proof.
@@ -54,7 +54,7 @@ Proof.
   - exact Hk.
 Qed.
 
-(* The four kit facts cgif proves at its AR (YA0n.v:40, YG0q.v:758, YG0s.v:171), instantiated; AR_sbm by AR_frame_law
+(* The four kit facts cgif proves at its AR (YA0n.v:38, YG0q.v:756, YG0s.v:169), instantiated; AR_sbm by AR_frame_law
    at mem' = mem, the model read as YA0o.v:29 same_but_materialized_wvb (as cgif's AD1y.v:139 / decode's YD1y.v:146). *)
 Lemma SRr_ret_stmt_YA0n : forall segs, @LeafCgKit.SRr_ret_stmt (world segs) (SRr segs).
 Proof. intros segs W c Q HQ. exact (SRr_ret segs W c Q HQ). Qed.

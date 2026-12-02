@@ -1,4 +1,6 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -8,7 +10,7 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -41,10 +43,10 @@ Record mcH {RCa1 : RunCtx}  (mem0 : word -> option byte) (dst src : word) (n : Z
   Hdisj : (bv_unsigned dst + n <= bv_unsigned src \/ bv_unsigned src + n <= bv_unsigned dst)%Z;
   Hnws : (bv_unsigned src + n < 2 ^ 64)%Z;
   Hnwd : (bv_unsigned dst + n < 2 ^ 64)%Z }.
-Arguments MCH {RCa1}.  (* a worker (A1) tool *)
+Arguments MCH {RCa1}.
 
 Section MC.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable mem0 : word -> option byte.
   Variables dst src : word.
   Variable n : Z.

@@ -1,0 +1,285 @@
+(*         (Part D, SEQ_INFL16,          ,           ): InflateIeqArms3's first-run readers and its TABLE / LENLENS /
+   CODELENS arms over the carrier invariant InflateInvC.pinvc (E9p: binv -> bcnt) instead of pinv, so the garbage
+   congruence's loop runs from a CAR state (InfcCall.entryc's padded entry record). Generated from InflateIeqArms3.v
+   (md5         ) by                             the proofs are the plain ones, with InfcKit's invariant tactics and
+   InfcArms5/6's LL1 / LL2 / LLc in place of InflateInvKit's and InflateInvArms5/6's; every copied lemma has a `c`
+   suffix. clt_k / llt_k and their unfolding lemmas are InflateIeqArms3's. *)
+From Stdlib Require Import ZArith List Bool Lia.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import ItableModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import
+  Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase InflateGarb
+  InftreesCoverage ItCovPre ItCovIface ItCovMain ItCovExt
+  InflateInv InflateInvRun InflateInvTab InflateInvDec InflateInvCov InflateInvTbl
+  InflateInvC InfcKit InfcArms5 InfcArms6.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import InflateIeq InflateIeqKit InflateIeqArms1 InflateIeqArms2 InflateIeqArms3.
+Import ListNotations.
+Local Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache.
+Local Open Scope am_scope.
+
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+
+Section C3c.
+  Variables (iv : ivariant) (flush : Z) (NI NO WN TOT0 : Z).
+  Hypothesis NI32 : 0 <= NI < 2 ^ 32.
+  Hypothesis NO32 : 0 <= NO < 2 ^ 32.
+  Local Notation pinv := (pinvc NI NO WN TOT0).
+  Hypothesis AUX : iv_aux iv = true.
+  Hypothesis FASTC : forall s1 s2 c d r, is_mode s1 = LEN -> CC s1 -> SEQX (chk_guard s1 r) s1 s2 ->
+    WEQ (LOAD (inflate_fast (RESTORE (mkW s1 c r)))) (LOAD (inflate_fast (RESTORE (mkW s2 (cdt c d) r)))).
+
+  Ltac prep Hm SQ s1 s2 c r :=
+    dstate1 s1; dstate2 s2; dcall c; dregs r; cdt_red; proj_cbn_in Hm; subst; seq_open SQ.
+
+  (* ------------------------------------------------------------------ *)
+  (** *** what the first run's invariant gives the readers *)
+  (* ------------------------------------------------------------------ *)
+
+  Lemma CC_of_pinvc : forall s c r, pinv (mkW s c r) -> codes_live (is_mode s) = true -> CC s.
+  Proof.
+    intros s c r PI L. destruct PI as (_ & LR & SI & _). cbn [w_s] in SI. apply LRNGq_S in LR.
+    pose proof SI as SI0. destruct SI as (Wh & Wn & _ & QT & _). specialize (QT L). unfold tables_ok in QT.
+    unfold CC, TVL, TVD, WD, TV.
+    destruct (tables_ok_cases _ _ _ _ _ _ QT) as [(E1 & E2 & -> & -> & _ & _) | (o2 & E1 & E2 & R & R2 & T1 & T2)]; rewrite E1, E2.
+    - split; [lia|]. split; [lia|]. unfold SRNGq in LR. repeat split; try lia.
+    - rewrite E1 in T1. rewrite E2 in T2. split; [exists o2; split; [lia|]; split; [lia | exact T1]|].
+      split; [exists (is_next s - o2); split; [lia|]; split; [lia | exact T2]|].
+      unfold SRNGq in LR. repeat split; try lia.
+  Qed.
+
+  Lemma TVC_of_pinvc : forall s c r, pinv (mkW s c r) -> is_mode s = CODELENS -> TVC s.
+  Proof.
+    intros s c r PI M. destruct PI as (_ & _ & SI & _). cbn [w_s] in SI.
+    destruct (code_tab s SI M) as (E & NX & T). unfold TVC, TV. rewrite E.
+    exists (is_next s). split; [lia|]. split; [lia | exact T].
+  Qed.
+
+  Lemma WD_of_pinvc : forall s c r, pinv (mkW s c r) -> WD s.
+  Proof.
+    intros s c r PI. destruct PI as (_ & LR & SI & _). cbn [w_s] in SI. apply LRNGq_S in LR.
+    destruct SI as (Wh & Wn & _). unfold SRNGq in LR. unfold WD. repeat split; try lia.
+  Qed.
+
+  (* ------------------------------------------------------------------ *)
+  (** *** CODELENS *)
+  (* ------------------------------------------------------------------ *)
+
+  (** the arm after its while (verbatim), so the two halves can be treated apart *)
+
+  Lemma I_CLTkc : forall s1 s2 c d r, pinv (mkW s1 c r) ->
+    is_mode s1 = BAD \/ (is_mode s1 = CODELENS /\ is_nlen s1 + is_ndist s1 <= is_have s1) ->
+    SEQX (chk_guard s1 r) s1 s2 -> RREL (InflateIeqArms3.clt_k iv flush (mkW s1 c r)) (InflateIeqArms3.clt_k iv flush (mkW s2 (cdt c d) r)).
+  Proof.
+    intros s1 s2 c d r PI [Hm|[Hm HV]] SQ.
+    { prep Hm SQ s1 s2 c r. unfold InflateIeqArms3.clt_k. wred. replace (BAD =? BAD) with true by reflexivity. wred. weq_auto. }
+    prep Hm SQ s1 s2 c r. cbn [is_nlen is_ndist is_have] in HV. pinv_open PI. sinv_triage.
+    destruct Qcodelens as (QN & QD & QH & QCT & QL15).
+    assert (HVE : f_have = f_nlen + f_ndist) by lia. clear HV QH.
+    unfold InflateIeqArms3.clt_k. wred. replace (CODELENS =? BAD) with false by reflexivity. wred.
+    rewrite (CL 256) by lia.
+    destruct (Z.eqb_spec (arr_get f_lens 256) 0) as [E256|E256]; wred; [weq_auto|].
+    (* the literal/length table, both runs *)
+    assert (pN : 0 <= f_nlen <= 288) by (clear - QN; lia).
+    assert (pAg : forall s, 0 <= s < f_nlen -> arr_get f_lens (0 + s) = arr_get g_lens (0 + s)).
+    { intros s Hs. symmetry. apply CL; clear - Hs HVE QD; lia. }
+    assert (pLv : forall s, 0 <= s < f_nlen -> 0 <= arr_get f_lens (0 + s) <= 15).
+    { intros s Hs. rewrite Z.add_0_l. apply QL15. clear - Hs HVE QD. lia. }
+    assert (pC : LENS = CODES -> f_nlen <= 19 /\ 9 = 7 /\ (forall s, 0 <= s < f_nlen -> arr_get f_lens (0 + s) <= 7)) by (intros X; discriminate X).
+    assert (pD : LENS = DISTS -> f_nlen <= 32) by (intros X; discriminate X).
+    assert (pB : 1 <= 9 <= 15) by (clear; lia).
+    assert (p0 : 0 <= 0) by (clear; lia).
+    assert (pR : 0 + it_room LENS <= arr_len f_codes) by (cbn [it_room]; unfold ENOUGH_LENS; rewrite Acodes; clear; lia).
+    assert (pR2 : 0 + it_room LENS <= arr_len g_codes) by (rewrite ALc; exact pR).
+    assert (pW : f_nlen <= arr_len f_work) by (rewrite Awork; clear - QN; lia).
+    assert (pW2 : f_nlen <= arr_len g_work) by (rewrite ALw; exact pW).
+    pose proof (inflate_table_rel LENS f_lens g_lens 0 f_nlen f_codes g_codes 0 9 f_work g_work pN pAg pLv pC pD pB p0 pR pR2 pW pW2) as R1.
+    pose proof (inflate_table_lengths LENS f_lens 0 f_nlen f_codes 0 9 f_work) as LEN1. cbv zeta in LEN1.
+    pose proof (inflate_table_lengths LENS g_lens 0 f_nlen g_codes 0 9 g_work) as LEN1'. cbv zeta in LEN1'.
+    pose proof (inflate_table_fail_shape LENS f_lens 0 f_nlen f_codes 0 9 f_work) as FL1. cbv zeta in FL1.
+    pose proof (inflate_table_fail_shape LENS g_lens 0 f_nlen g_codes 0 9 g_work) as FL1'. cbv zeta in FL1'.
+    pose proof (tab_ok_of_shape LENS f_lens 0 f_nlen f_codes 0 9 f_work pN pLv pC pD pB p0 pR pW) as TS1.
+    clear pAg pC pD pB pR pR2 pW pW2.
+    destruct (inflate_table LENS f_lens 0 f_nlen f_codes 0 9 f_work) as [[[[ret1 tbl1] nx1] lb1] wk1] eqn:IT1.
+    destruct (inflate_table LENS g_lens 0 f_nlen g_codes 0 9 g_work) as [[[[ret2 tbl2] nx2] lb2] wk2] eqn:IT2.
+    cbn [fst snd] in R1, LEN1, LEN1', FL1, FL1', TS1. destruct R1 as [<- R1]. destruct LEN1 as [LT1 LW1]. destruct LEN1' as [LT1' LW1'].
+    wred. destruct (Z.eqb_spec ret1 0) as [R0|R0]; bsimp; wred.
+    2:{ destruct (FL1 R0) as [-> ->]. destruct (FL1' R0) as [-> ->]. weq_auto; [rewrite LW1, LW1'; exact ALw | rewrite LT1, LT1'; exact ALc]. }
+    destruct (R1 R0) as (<- & <- & Hlb & _ & Hnx & AG1 & OUT1).
+    destruct (TS1 R0) as (TL1 & BL1 & NX1 & _ & _). cbn [it_room] in NX1, Hnx. unfold ENOUGH_LENS in NX1, Hnx.
+    (* the distance table, both runs *)
+    assert (qN : 0 <= f_ndist <= 288) by (clear - QD; lia).
+    assert (qAg : forall s, 0 <= s < f_ndist -> arr_get f_lens (f_nlen + s) = arr_get g_lens (f_nlen + s)).
+    { intros s Hs. symmetry. apply CL; clear - Hs HVE QN; lia. }
+    assert (qLv : forall s, 0 <= s < f_ndist -> 0 <= arr_get f_lens (f_nlen + s) <= 15).
+    { intros s Hs. apply QL15. clear - Hs HVE QN. lia. }
+    assert (qC : DISTS = CODES -> f_ndist <= 19 /\ 6 = 7 /\ (forall s, 0 <= s < f_ndist -> arr_get f_lens (f_nlen + s) <= 7)) by (intros X; discriminate X).
+    assert (qD : DISTS = DISTS -> f_ndist <= 32) by (intros _; clear - QD; lia).
+    assert (qB : 1 <= 6 <= 15) by (clear; lia).
+    assert (q0 : 0 <= nx1) by (clear - Hnx; lia).
+    assert (qR : nx1 + it_room DISTS <= arr_len tbl1) by (cbn [it_room]; unfold ENOUGH_DISTS; rewrite LT1, Acodes; clear - Hnx; lia).
+    assert (qR2 : nx1 + it_room DISTS <= arr_len tbl2) by (rewrite LT1', ALc, <- LT1; exact qR).
+    assert (qW : f_ndist <= arr_len wk1) by (rewrite LW1, Awork; clear - QD; lia).
+    assert (qW2 : f_ndist <= arr_len wk2) by (rewrite LW1', ALw, <- LW1; exact qW).
+    pose proof (inflate_table_rel DISTS f_lens g_lens f_nlen f_ndist tbl1 tbl2 nx1 6 wk1 wk2 qN qAg qLv qC qD qB q0 qR qR2 qW qW2) as R2.
+    pose proof (inflate_table_lengths DISTS f_lens f_nlen f_ndist tbl1 nx1 6 wk1) as LEN2. cbv zeta in LEN2.
+    pose proof (inflate_table_lengths DISTS g_lens f_nlen f_ndist tbl2 nx1 6 wk2) as LEN2'. cbv zeta in LEN2'.
+    pose proof (inflate_table_fail_shape DISTS f_lens f_nlen f_ndist tbl1 nx1 6 wk1) as FL2. cbv zeta in FL2.
+    pose proof (inflate_table_fail_shape DISTS g_lens f_nlen f_ndist tbl2 nx1 6 wk2) as FL2'. cbv zeta in FL2'.
+    pose proof (tab_ok_of_shape DISTS f_lens f_nlen f_ndist tbl1 nx1 6 wk1 qN qLv qC qD qB q0 qR qW) as TS2.
+    clear qAg qC qD qB qR qR2 qW qW2.
+    destruct (inflate_table DISTS f_lens f_nlen f_ndist tbl1 nx1 6 wk1) as [[[[rd1 tb1] ny1] db1] wl1] eqn:IT3.
+    destruct (inflate_table DISTS g_lens f_nlen f_ndist tbl2 nx1 6 wk2) as [[[[rd2 tb2] ny2] db2] wl2] eqn:IT4.
+    cbn [fst snd] in R2, LEN2, LEN2', FL2, FL2', TS2. destruct R2 as [<- R2]. destruct LEN2 as [LT2 LW2]. destruct LEN2' as [LT2' LW2'].
+    wred. destruct (Z.eqb_spec rd1 0) as [Q0|Q0]; bsimp; wred.
+    2:{ destruct (FL2 Q0) as [-> ->]. destruct (FL2' Q0) as [-> ->]. weq_auto; [rewrite LW2, LW2', LW1, LW1'; exact ALw | rewrite LT2, LT2', LT1, LT1'; exact ALc]. }
+    destruct (R2 Q0) as (<- & <- & Hdb & _ & Hny & AG2 & OUT2).
+    destruct (TS2 Q0) as (TD2 & BD2 & NX2 & _ & _). cbn [it_room] in NX2, Hny. unfold ENOUGH_DISTS in NX2, Hny.
+    (* the two tables agree below the new extent; the first run's are valid *)
+    assert (AG : forall i, 0 <= i < ny1 -> arr_get tb2 i = arr_get tb1 i).
+    { intros i Hi. destruct (Z_lt_le_dec i nx1) as [Hl|Hl].
+      - assert (Ho : ~ (nx1 <= i < ny1)) by (clear - Hl; lia). destruct (OUT2 i Ho) as [-> ->]. symmetry. apply AG1. clear - Hi Hl; lia.
+      - symmetry. apply AG2. clear - Hi Hl; lia. }
+    assert (TL2 : tab_ok LENS (cat tb1 (CDyn 0)) lb1 nx1 = true).
+    { apply (tab_ok_ext LENS (cat tbl1 (CDyn 0))). 2:{ replace nx1 with (nx1 - 0) by (clear; lia). exact TL1. }
+      intros i Hi. cbn [cat]. Transparent cat. unfold cat. refine (proj1 (OUT2 _ _)). clear - Hi; lia. }
+    assert (HCC : CC (mkIS LEN_ f_last f_wrap f_havedict f_flags f_dmax f_check f_total f_head f_wbits f_wsize f_whave f_wnext
+                         f_window f_window_blk f_hold f_bits f_length f_offset f_extra (CDyn 0) (CDyn nx1) lb1 db1
+                         f_ncode f_nlen f_ndist f_have ny1 f_lens wl1 tb1 f_sane f_back f_was f_self_blk)).
+    { unfold CC, TVL, TVD, TV, WD. cbn [is_codes is_next is_lencode is_lenbits is_distcode is_distbits is_whave is_wsize is_wnext is_sane].
+      split; [exists nx1; split; [clear; lia|]; split; [clear - Hny NX2; lia | exact TL2]|].
+      split; [exists (ny1 - nx1); split; [exact q0|]; split; [clear; lia | exact TD2]|].
+      repeat split; first [exact Ssane | (clear - Wh Wn Swnh; lia)]. }
+    destruct (iv_flush_exits iv && (flush =? Z_TREES)); wred.
+    - weq_auto; [rewrite LW2, LW2', LW1, LW1'; exact ALw | rewrite LT2, LT2', LT1, LT1'; exact ALc].
+    - apply (I_LEN_ iv AUX FASTC); [reflexivity | exact HCC | weq_auto; [rewrite LW2, LW2', LW1, LW1'; exact ALw | rewrite LT2, LT2', LT1, LT1'; exact ALc]].
+  Qed.
+
+  Lemma I_CODELENSc : forall s1 s2 c d r, pinv (mkW s1 c r) -> is_mode s1 = CODELENS ->
+    SEQX (chk_guard s1 r) s1 s2 -> RREL (arm_CODELENS iv flush (mkW s1 c r)) (arm_CODELENS iv flush (mkW s2 (cdt c d) r)).
+  Proof using iv flush NI NO WN TOT0 NI32 NO32 AUX FASTC.
+    intros s1 s2 c d r PI Hm SQ. rewrite (InflateIeqArms3.arm_CODELENS_eq iv flush). unfold abind.
+    pose proof (LLc NI NO WN TOT0 NI32 NO32 321 _ PI Hm) as WL.
+    assert (F : 0 <= is_have s1 /\ is_nlen s1 + is_ndist s1 <= 320 /\ arr_len (is_lens s1) = 320).
+    { pose proof PI as PI0. destruct PI0 as (_ & LR & SI & _). cbn [w_s] in SI. apply LRNGq_S in LR. unfold SRNGq in LR.
+      destruct SI as (_ & _ & (AL & _ & _) & _ & _ & QC & _). destruct (QC Hm) as (QN & QD & _). split; [lia|]. split; [lia | exact AL]. }
+    destruct F as (F1 & F2 & F3).
+    pose proof (I_cw 321 s1 s2 c d r Hm F1 F2 F3 (TVC_of_pinvc _ _ _ PI Hm) SQ) as RW.
+    destruct (codelens_while 321 (mkW s1 c r)) as [[] w1|w1|rc1 w1];
+      destruct (codelens_while 321 (mkW s2 (cdt c d) r)) as [[] w2|w2|rc2 w2]; cbn [RREL] in RW; try contradiction.
+    2:{ cbn [RREL]. exact RW. }
+    destruct RW as [_ RW]. destruct WL as (PI1 & CASES & _).
+    destruct w1 as [s1' c' r'], w2 as [s2' c2 r2]. destruct RW as (Ec & Er & SQ'). cbn [w_c w_r w_s] in Ec, Er, SQ', CASES, PI1. subst r2. rewrite Ec.
+    apply I_CLTkc; [exact PI1 | | exact SQ'].
+    destruct CASES as [B | (M & EN & ED & HV)]; [left; exact B | right]. split; [exact M|].
+    rewrite EN, ED. destruct HV as [HV | HV]; [exact HV|].
+    destruct PI1 as (_ & _ & SI & _). cbn [w_s] in SI. destruct SI as (_ & _ & _ & _ & _ & QC & _). destruct (QC M) as (_ & _ & QH & _). lia.
+  Qed.
+
+  (* ------------------------------------------------------------------ *)
+  (** *** LENLENS *)
+  (* ------------------------------------------------------------------ *)
+
+
+  Lemma I_LLTkc : forall s1 s2 c d r, pinv (mkW s1 c r) -> is_mode s1 = LENLENS -> is_have s1 = 19 ->
+    SEQX (chk_guard s1 r) s1 s2 -> RREL (InflateIeqArms3.llt_k iv flush (mkW s1 c r)) (InflateIeqArms3.llt_k iv flush (mkW s2 (cdt c d) r)).
+  Proof.
+    intros s1 s2 c d r PI Hm H19 SQ. prep Hm SQ s1 s2 c r. cbn [is_have] in H19. subst f_have. pinv_open PI. sinv_triage.
+    destruct Qlenlens as (QN & QD & QC & QH & QL).
+    unfold InflateIeqArms3.llt_k. wred.
+    assert (L7 : forall s, 0 <= s < 19 -> 0 <= arr_get f_lens (0 + s) <= 7).
+    { intros s Hs. rewrite Z.add_0_l. destruct (order_cover s Hs) as (j & Hj & <-). apply QL. exact Hj. }
+    assert (pN : 0 <= 19 <= 288) by (clear; lia).
+    assert (pAg : forall s, 0 <= s < 19 -> arr_get f_lens (0 + s) = arr_get g_lens (0 + s)).
+    { intros s Hs. rewrite Z.add_0_l. destruct (order_cover s Hs) as (j & Hj & <-). symmetry. apply LL. exact Hj. }
+    assert (pLv : forall s, 0 <= s < 19 -> 0 <= arr_get f_lens (0 + s) <= 15) by (intros s Hs; pose proof (L7 s Hs); lia).
+    assert (pC : CODES = CODES -> 19 <= 19 /\ 7 = 7 /\ (forall s, 0 <= s < 19 -> arr_get f_lens (0 + s) <= 7)).
+    { intros _. split; [clear; lia|]. split; [reflexivity|]. intros s Hs; pose proof (L7 s Hs); lia. }
+    assert (pD : CODES = DISTS -> 19 <= 32) by (intros X; discriminate X).
+    assert (pB : 1 <= 7 <= 15) by (clear; lia).
+    assert (p0 : 0 <= 0) by (clear; lia).
+    assert (pR : 0 + it_room CODES <= arr_len f_codes) by (cbn [it_room]; rewrite Acodes; clear; lia).
+    assert (pR2 : 0 + it_room CODES <= arr_len g_codes) by (rewrite ALc; exact pR).
+    assert (pW : 19 <= arr_len f_work) by (rewrite Awork; clear; lia).
+    assert (pW2 : 19 <= arr_len g_work) by (rewrite ALw; exact pW).
+    pose proof (inflate_table_rel CODES f_lens g_lens 0 19 f_codes g_codes 0 7 f_work g_work pN pAg pLv pC pD pB p0 pR pR2 pW pW2) as R1.
+    pose proof (inflate_table_lengths CODES f_lens 0 19 f_codes 0 7 f_work) as LEN1. cbv zeta in LEN1.
+    pose proof (inflate_table_lengths CODES g_lens 0 19 g_codes 0 7 g_work) as LEN1'. cbv zeta in LEN1'.
+    pose proof (inflate_table_fail_shape CODES f_lens 0 19 f_codes 0 7 f_work) as FL1. cbv zeta in FL1.
+    pose proof (inflate_table_fail_shape CODES g_lens 0 19 g_codes 0 7 g_work) as FL1'. cbv zeta in FL1'.
+    pose proof (tab_ok_of_shape CODES f_lens 0 19 f_codes 0 7 f_work pN pLv pC pD pB p0 pR pW) as TS1.
+    pose proof (rep_ok_of_shape CODES f_lens 0 19 f_codes 0 7 f_work pN pLv pC pD pB p0 pR pW) as RS1.
+    pose proof (ARRB_table CODES f_lens 0 19 f_codes 0 7 f_work Sarrb Acodes Awork) as AR1.
+    clear pAg pC pD pB pR pR2 pW pW2.
+    destruct (inflate_table CODES f_lens 0 19 f_codes 0 7 f_work) as [[[[ret1 tbl1] nx1] lb1] wk1] eqn:IT1.
+    destruct (inflate_table CODES g_lens 0 19 g_codes 0 7 g_work) as [[[[ret2 tbl2] nx2] lb2] wk2] eqn:IT2.
+    cbn [fst snd] in R1, LEN1, LEN1', FL1, FL1', TS1, RS1. destruct R1 as [<- R1]. destruct LEN1 as [LT1 LW1]. destruct LEN1' as [LT1' LW1'].
+    destruct AR1 as (AR1 & _ & _ & _).
+    wred. destruct (Z.eqb_spec ret1 0) as [R0|R0]; bsimp; wred.
+    2:{ destruct (FL1 R0) as [-> ->]. destruct (FL1' R0) as [-> ->]. weq_auto; [rewrite LW1, LW1'; exact ALw | rewrite LT1, LT1'; exact ALc]. }
+    destruct (R1 R0) as (<- & <- & Hlb & _ & Hnx & AG1 & OUT1).
+    destruct (TS1 R0) as (TC1 & BC1 & NX1 & _ & _). cbn [it_room] in NX1, Hnx. rewrite Z.sub_0_r in TC1. specialize (RS1 R0).
+    apply I_CODELENSc; [| reflexivity | weq_auto].
+    2:{ rewrite LW1, LW1'. exact ALw. }
+    2:{ rewrite LT1, LT1'. exact ALc. }
+    2:{ intros _ i Hi [Hi'|Hi']; [| exfalso; clear - Hi Hi'; lia]. destruct (order_cover i ltac:(clear - Hi Hi'; lia)) as (j & Hj & <-). apply LL. exact Hj. }
+    2:{ intros _ i Hi. symmetry. apply AG1. exact Hi. }
+    (* the first run's invariant at CODELENS's entry (as Spec/InflateInvArms7.P_LENLENS) *)
+    pinv_auto.
+    { intros _. split; [clear - QN; lia|]. split; [clear - QD; lia|]. split; [clear - QN QD; lia|]. split; [| intros i Hi; exfalso; clear - Hi; lia].
+      unfold ctab_ok. cbn [is_lencode is_lenbits is_next is_codes]. apply ctab_okf_intro; [clear - Hnx; lia | exact TC1]. }
+  Qed.
+
+  Lemma I_LENLENSc : forall s1 s2 c d r, pinv (mkW s1 c r) -> is_mode s1 = LENLENS ->
+    SEQX (chk_guard s1 r) s1 s2 -> RREL (arm_LENLENS iv flush (mkW s1 c r)) (arm_LENLENS iv flush (mkW s2 (cdt c d) r)).
+  Proof.
+    intros s1 s2 c d r PI Hm SQ. rewrite (InflateIeqArms3.arm_LENLENS_eq iv flush). unfold abind.
+    assert (F : 0 <= is_have s1 /\ is_ncode s1 <= 19 /\ arr_len (is_lens s1) = 320).
+    { pose proof PI as PI0. destruct PI0 as (_ & _ & SI & _). cbn [w_s] in SI.
+      destruct SI as (_ & _ & (AL & _ & _) & _ & QL & _). destruct (QL Hm) as (QN & QD & QC & QH & _). split; [lia|]. split; [lia | exact AL]. }
+    destruct F as (F1 & F2 & F3).
+    pose proof (I_lw1 19 s1 s2 c d r Hm F1 F2 F3 SQ) as R1.
+    pose proof (LL1 NI NO WN TOT0 NI32 NO32 19 _ PI Hm) as P1.
+    destruct (lenlens_while1 19 (mkW s1 c r)) as [[] w1|w1|rc1 w1];
+      destruct (lenlens_while1 19 (mkW s2 (cdt c d) r)) as [[] w2|w2|rc2 w2]; cbn [RREL] in R1; try contradiction.
+    2:{ cbn [RREL]. exact R1. }
+    destruct R1 as [_ R1]. destruct P1 as (P1 & M1 & _).
+    destruct w1 as [s1' c' r'], w2 as [s2' c2 r2]. destruct R1 as (Ec & Er & SQ'). cbn [w_c w_r w_s] in Ec, Er, SQ', P1, M1. subst r2. rewrite Ec in *.
+    assert (F : 0 <= is_have s1' <= 19 /\ arr_len (is_lens s1') = 320).
+    { pose proof P1 as PI0. destruct PI0 as (_ & _ & SI & _). cbn [w_s] in SI.
+      destruct SI as (_ & _ & (AL & _ & _) & _ & QL & _). destruct (QL M1) as (QN & QD & QC & QH & _). split; [lia | exact AL]. }
+    destruct F as (F4 & F5).
+    pose proof (I_lw2 19 s1' s2' c' (ic_data_type c2) r' M1 ltac:(lia) F5 SQ') as R2.
+    destruct (LL2 NI NO WN TOT0 NI32 NO32 19 (mkW s1' c' r') P1 M1 ltac:(cbn [w_s]; lia)) as (w3 & E3 & P3 & M3 & H19 & _ & _).
+    rewrite E3 in R2 |- *.
+    destruct (lenlens_while2 19 (mkW s2' (cdt c' (ic_data_type c2)) r')) as [[] w4|w4|rc4 w4]; cbn [RREL] in R2; try contradiction.
+    destruct R2 as [_ R2]. destruct w3 as [s3 c3 r3], w4 as [s4 c4 r4]. destruct R2 as (Ec4 & Er4 & SQ3). cbn [w_c w_r w_s] in Ec4, Er4, SQ3, P3, M3, H19. subst r4. rewrite Ec4.
+    apply I_LLTkc; [exact P3 | exact M3 | exact H19 | exact SQ3].
+  Qed.
+
+  (* ------------------------------------------------------------------ *)
+  (** *** TABLE *)
+  (* ------------------------------------------------------------------ *)
+
+  Lemma I_TABLEc : forall s1 s2 c d r, pinv (mkW s1 c r) -> is_mode s1 = TABLE ->
+    SEQX (chk_guard s1 r) s1 s2 -> RREL (arm_TABLE iv flush (mkW s1 c r)) (arm_TABLE iv flush (mkW s2 (cdt c d) r)).
+  Proof using iv flush NI NO WN TOT0 NI32 NO32 AUX FASTC.
+    intros s1 s2 c d r PI Hm SQ. prep Hm SQ s1 s2 c r. pinv_open PI. sinv_triage.
+    unfold arm_TABLE. wred.
+    nb_sync. needbits_run 14 RIr NI32 NO32 ClNI Cinb.
+    2:{ needbits_aleave NB r1 RI1. reput_red. weq_auto. }
+    needbits_arun NB r1 RI1. reput_red. wred. rinv_open RI1.
+    destruct ((286 <? BITSv ho1 5 + 257) || (30 <? BITSv (Z.shiftr ho1 5) 5 + 1)) eqn:OR; wred; [weq_auto|].
+    apply Bool.orb_false_elim in OR. destruct OR as [O1 O2]. apply Z.ltb_ge in O1. apply Z.ltb_ge in O2.
+    pose proof (BITSv_root ho1 5 ltac:(lia)) as B5. pose proof (BITSv_root (Z.shiftr ho1 5) 5 ltac:(lia)) as B5'.
+    pose proof (BITSv_root (Z.shiftr (Z.shiftr ho1 5) 5) 4 ltac:(lia)) as B4.
+    change (2 ^ 5) with 32 in B5, B5'. change (2 ^ 4) with 16 in B4.
+    dropbits 5%Z RI1 RI2 NI32 NO32. rinv_open RI2.
+    dropbits 5%Z RI2 RI3 NI32 NO32. rinv_open RI3.
+    dropbits 4%Z RI3 RI4 NI32 NO32. rinv_open RI4.
+    apply I_LENLENSc; [| reflexivity | weq_auto].
+    pinv_auto.
+  Qed.
+End C3c.
+(* LIA_LEAK firewall: the kits loaded above set zify's division flag to false; every loader of this file gets back the
+   default *)
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).

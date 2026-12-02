@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -157,7 +158,7 @@ Section MainEntry.
      KDisj (SA (EVar 0) (-8388608)) 8388608 (SA (EVar 4) 0) 16;
      KAlign (EVar 3) 8; KAlign (EVar 4) 8;
      (* RETABLED to the revision's auxv vector (rule 12k, printed from the model
-        on the farm and confirmed five ways):
+        on the build cluster and confirmed five ways):
           0 AT_SYSINFO_EHDR | 1..8 cache words | 9 AT_MINSIGSTKSZ | 10 AT_HWCAP
           11 AT_PAGESZ | 12 AT_CLKTCK | 13 AT_PHDR | 14 AT_PHENT | 15 AT_PHNUM
           16 AT_BASE | 17 AT_FLAGS | 18 AT_ENTRY | 19..22 UID/EUID/GID/EGID

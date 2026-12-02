@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/A/F_vsnprintf.v, with its module paths and module names changed; 120 of its 167 lines of code are new or changed and 2093 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: copied unchanged from plugin-hostd/fuzz_reply lib/CJ/RL/GXA at 568db058c1d; only the module path prefix is rewritten to this harness. *)
+(* Modified by Theorem Labs, 2026-10: copied unchanged from plugin-hostd/fuzz_reply lib/CJ/RL/GXA; only the module path prefix is rewritten to this harness. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Lib Require Import ITree.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.CJ.Spec Require Import Prelim Monad FmtFp.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch input ProcInput, the CONFIG_RSEQ flag, the new auxv layout and the vDSO). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -41,7 +42,7 @@ Definition sum_ok (segs : list Segment) (cfg : SpuriousCfg) (LIM : Z) (fs0 : Fs.
    segs_pw &&& two pc tests (AxEntryS.v:86-87) and seg_ok1 (AxEntryS.v:68-75) says
    nothing about seg_kernel_map, so there is no img_nk to match img_low.  segs is
    abstract at this point; it is closed at the unit's own ELF image, which is where
-   AsanWLazy.v:100-105 says to discharge it by vm_compute. *)
+   AsanWLazy.v:101-106 says to discharge it by vm_compute. *)
 Theorem asum_ck_ok (T : img_tabs) (segs : list Segment) (pc : N) (cfg : SpuriousCfg) (LIM : Z) :
   img_ok segs pc = true -> tabs_ok T = true -> cks_ok T segs = true ->
   forallb (fun s => negb (seg_kernel_map s)) segs = true ->
@@ -87,8 +88,8 @@ Hypothesis Hcfg2 : sc_alloc cfg = false.
 Variable LIM : Z.
 Hypothesis Himg : img_ok segs pc = true.
 (* NEW: sys_disp2_sound is discharged out of AxDisp's Section Disp with Hnk right
-   after Hlow (AxDisp.v:27-29,69-72), and Himg does not give it -- see the note on
-   asum_ck_ok above.  Discharged at the unit's own ELF image, AsanWLazy.v:100-105. *)
+   after Hlow (AxDisp.v:29-31,71-74), and Himg does not give it -- see the note on
+   asum_ck_ok above.  Discharged at the unit's own ELF image, AsanWLazy.v:101-106. *)
 Hypothesis Hnk : forallb (fun s => negb (seg_kernel_map s)) segs = true.
 Variable sum : Z -> AST -> option (list AST).
 Hypothesis Hsum : forall fs0, sum_ok segs cfg LIM fs0 sum.
@@ -149,9 +150,9 @@ Proof.
     - intros A f cuts Hsp' HSn. exact (split_sound segs cfg LIM (MR segs fs0) KT A f cuts Hsp' HSn).
     - intros A v h k Hok' HSn. exact (fresh_sound segs cfg LIM (MR segs fs0) (MR_agree segs fs0) KT (KTs_agree TT) A v h k Hok' HSn).
     (* `intros A B r k` and `intros A r f cuts` WERE here, and `intros A r k l` at the
-       align bullet.  `r` is this proof's rseq flag, bound by the start_A0 at :144, so
+       align bullet.  `r` is this proof's rseq flag, bound by the start_A0 at :146, so
        Coq refuses the shadowing: "r is already used" at :150 chars 17-18, identically
-       in all three trees (measured on the farm,
+       in all three trees (measured on the build cluster,
        one round per tree).  These three are REGISTER binders; renaming them is the
        whole change, and each is used only inside its own bullet. *)
     - intros A B rg k Hfl HSn. exact (floor_sound segs cfg LIM (MR segs fs0) (MR_agree segs fs0) (MR_next segs fs0) KT (KTs_agree TT) A B rg k Hfl HSn).
@@ -177,7 +178,7 @@ Proof.
      that has cost this file several rounds.  Naming the expanded term is the whole
      cure; dec_argvB_enc is unchanged and its argument order (inp)(sp mbase pcw brk0)
      (draw) is the one AxFdEnc's good_inp_enc already uses.
-     Measured on the farm, PROBE-HZ. *)
+     Measured on the build cluster, PROBE-HZ. *)
   unfold KT, KTs in Hz. cbn iota beta in Hz.
   rewrite (dec_argvB_enc inp sp mbase (Z_to_bv 64 (Z.of_N pc)) brk0 draw Hinp) in Hz. exact Hz.
 Qed.

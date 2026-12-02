@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (Linux's mmap placement, mmap's MAP_FIXED overflow arm, the model's munmap, mremap's grow and move and brk's page-granular ledger). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs.
@@ -295,7 +296,7 @@ Proof.
      cures the revision's TASK_SIZE gate in [mremap_fit]: destruct BEFORE the walk and
      close the refusal arm with [post_auto; exact Hf].  One destruct serves all four
      MAP_FIXED arms; the scrutinee is closed over [addr] and [len] alone. *)
-  (* 727298f3, corrected after a farm round: the two branches need
+  (* 727298f3, corrected after a build-cluster round: the two branches need
      DIFFERENT scripts and merging them is wrong.  With [Eov = true] the four MAP_FIXED
      arms refuse through [mmap_fixed_overflow] and touch no model, while the two
      freely-placed arms are still reachable and DO grant -- which is why the old
@@ -306,7 +307,7 @@ Proof.
      [post_step] also has no case for [mmap_fixed_overflow], so [post_auto] stops on it;
      unfolding lets the walk finish (it is an [alt] of an errno with [ret_only addr]).
      Goals and hypotheses read off the prints of two
-     farm rounds; no box here compiles Rocq. *)
+     build-cluster rounds; no box here compiles Rocq. *)
   destruct (two_pow_64 <=? bv_unsigned addr + page_round_up_Z (bv_unsigned len))%Z eqn:Eov.
   { post_auto; try exact Hf.
     all: try (unfold mmap_fixed_overflow; post_auto; try exact Hf).
@@ -318,12 +319,12 @@ Proof.
     all: repeat first [apply fits_maps_subtract | exact Hf | apply fits_cons].
     all: try exact Hf.
     all: apply (grant_fits (m_vmmaps m)); [apply round_nonneg|].
-    (* A farm round printed the two residual goals with their whole
+    (* A build-cluster round printed the two residual goals with their whole
        context: both ARE freely-placed grants, but the NOACCESS arm's hypothesis is a
        BARE [linux_place …] with no [mmap_noreserve_backed_ok] conjunct -- that arm has
        no budget test -- so a pattern written only for the conjunction misses it.  Hence
        two [linux_place] alternatives, conjunction first. *)
-    (* Reading the reverted print again (a later farm round), the two residual
+    (* Reading the reverted print again (a later build-cluster round), the two residual
        goals of this branch are not bounds at all -- their conclusions are [()] and
        [list event], witness holes [post_auto] left behind.  Give them a value first; the
        bound alternatives below then face only real bounds. *)

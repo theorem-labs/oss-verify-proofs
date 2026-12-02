@@ -57,7 +57,7 @@ Section S.
     zrunb [0x8e500].
     eapply (KD (bad_of (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext)) lf cf wf fo);
       [exact SI| exact ME| exact ARR| unfold bad_of; change BAD with 16209; inf_vis_close| inf_hid_close].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder of KDISP at 1.4 (InfBBase's inf_locals no longer holds it) *)
+    (* v24 is a vestige binder of KDISP at 1.4 (InfBBase's inf_locals no longer holds it) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 

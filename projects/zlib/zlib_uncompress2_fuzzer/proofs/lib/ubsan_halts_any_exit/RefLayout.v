@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/RefLayout.v at b84e73efda97 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * RefLayout — initial-stack layout read-backs beyond argv:
       the argv NULL, the envp pointer slots and their NULL, the auxv

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -3260,10 +3261,10 @@ Definition V_GID : nat := 13.
     bzip2_compress_target K/AS/AsanPlanCore.v:3627-3654, which claims
     pairs 0..9 and 25 key-only under a [KUnk] span and pairs 21/22 with its own
     [V_GID].  bzip2 ALREADY HAD that variable; this tree does not, and [AsanInit.v]
-    has no [gid] in scope at all while its [vals0] (:150-153) is exactly the thirteen
+    has no [gid] in scope at all while its [vals0] (:211-214) is exactly the thirteen
     words [NX0] counts.  Adding a fourteenth would mean a new Section variable, a
     longer [vals0], a [uE0_gid], and NX0 13 -> 14 - and NX0 is a WATERMARK, not a
-    declaration order: [fresh_ok] (:451-455) is [kn_vars_lt (nxt cs) (kn cs)] with
+    declaration order: [fresh_ok] (:453-457) is [kn_vars_lt (nxt cs) (kn cs)] with
     [nxt] starting at NX0, so moving it shifts every fresh index downstream, which is
     66 files in this unit by measurement.  Claiming LESS is never unsound, and the
     [KUnk] span already carries these three loads, so the variable buys nothing and
@@ -4065,7 +4066,7 @@ Definition init_kn_with (atr : kentry) (A : atable) : list kentry :=
      startup code WALKS the vector: 0x102c1c loads pair 0's key and 0x102c24..0x102c54
      loops to AT_NULL, so an unclaimed pair 0 stopped [PRun] at the first load and
      BoStartupCertG1.v:26 failed with CErr 3 at the following PX XPnScan - measured in
-     two farm rounds at pc 1059868, and
+     two build-cluster rounds at pc 1059868, and
      the claims below are measured to carry the walk to x_pnscan exactly (1060040 =
      1060040) in a third.
      KEY-ONLY pairs: 1..8 (keys 40..47) and 9 (key 51), because their keys exceed the
@@ -4085,11 +4086,11 @@ Definition init_kn_with (atr : kentry) (A : atable) : list kentry :=
 
      !! THIS LIST'S ORDER IS LOAD-BEARING, THOUGH ITS CONTENT IS NOT. !!
      The content is conjunctive, so any order denotes the same knowledge; but
-     [AsanInit.v:950 init_kn_with_ok] discharges it with a POSITIONAL [Forall_cons]
+     [AsanInit.v:1110 init_kn_with_ok] discharges it with a POSITIONAL [Forall_cons]
      chain, one tactic per entry in list order.  Sorting the pairs by index - which
      reads better - moved [auxw 10 16 (EVar V_HW)] off the step written for it and
      broke that proof at AsanInit.v:978, "Found no subterm matching bv_unsigned hw"
-     (measured on the farm).  So EVERY PRE-#38 ENTRY STAYS WHERE IT WAS and
+     (measured on the build cluster).  So EVERY PRE-#38 ENTRY STAYS WHERE IT WAS and
      all nine new groups are APPENDED AT THE TAIL, after the [KWr] that used to end
      the list.  If you add a pair, append it at the end too, or re-prove the chain.
      (Same class as NX0 above: there, a watermark that looked like a declaration
@@ -4111,7 +4112,7 @@ Definition init_kn_with (atr : kentry) (A : atable) : list kentry :=
       (* the block readable, so that the loads of the values no plan expression denotes
          - AT_SYSINFO_EHDR's, AT_GID/AT_EGID's and AT_EXECFN's - RESOLVE to an unknown
          rather than stopping the run. 432 is a LITERAL on purpose, not [e_auxsz]: the
-         disjointness tests at :256 and :309 match [KUnk (SA b k) (ELit n)] and fall
+         disjointness tests at :258 and :311 match [KUnk (SA b k) (ELit n)] and fall
          through for a non-literal length, so a [V_R]-shaped span would be a weaker
          entry than it looks. 432 is sound under BOTH builds because the vector is 27
          pairs or 29, never fewer; the 32 bytes above it exist only when V_R = 1 and

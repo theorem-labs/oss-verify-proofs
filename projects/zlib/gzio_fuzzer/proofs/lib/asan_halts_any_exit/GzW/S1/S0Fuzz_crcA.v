@@ -1,0 +1,382 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/S0Fuzz_crcA.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and addresses changed; 69 of its 354 lines of code are new or changed and 68 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.World Require Import Src_zlib_gzio_fuzzer_repro.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzW.S1 Require Import
+  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
+  FuzzLib FuzzZ FuzzCk FuzzMem S0FuzzBase S0Fuzz_code FuzzCrcLib.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzW.S1 Require Import LiaFast.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzW.S1.cks Require Import CkTables CkModel.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope bv_scope.
+Open Scope Z_scope.
+Section GFX.
+Context {fx : FPState}.
+
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+#[local] Opaque ctab btab crc_byte.
+
+Definition KB : list reg := [1; 2; 3; 4; 25; 26; 27]%bv.
+
+Section CRC.
+  Variables (m rom : word -> option byte) (adr0 len0 : Z).
+  Hypothesis Himg : img_ok m.
+  Hypothesis Hrd : forall i, 0 <= i < len0 -> exists b : byte, rdn RSEGS m (Z_to_bv 64 (adr0 + i)) 1 = Some [b].
+  Hypothesis Hnw : adr0 + len0 < two64.
+  Hypothesis Ha0 : 0 <= adr0.
+
+  #[local] Abbreviation BA := (byte_at RSEGS m).
+
+  Lemma rd1 : forall a, adr0 <= a < adr0 + len0 ->
+    exists b : byte, rdn RSEGS m (Z_to_bv 64 a) 1 = Some [b] /\ Z_to_bv 64 (bv_unsigned b) = Z_to_bv 64 (BA a).
+  Proof.
+    intros a Ha. destruct (Hrd (a - adr0) ltac:(lia)) as [b Hb].
+    replace (adr0 + (a - adr0)) with a in Hb by lia.
+    exists b. split; [exact Hb | apply (rdn_byte_at_v RSEGS), Hb].
+  Qed.
+
+  Lemma BA_range : forall a, 0 <= BA a < 256.
+  Proof. intros. apply byte_at_range. Qed.
+
+  Ltac solve_kb := first [ assumption | apply lkeeps_refl | solve_lkeeps
+                         | eapply lkeeps_trans; [eassumption|]; first [assumption | solve_lkeeps | eapply lkeeps_trans; eassumption] ].
+  Ltac zbv := apply (f_equal (fun z : Z => Z_to_bv 64 z)); lia.
+  Ltac post := repeat split; gres; rwR; first [ reflexivity | assumption | zbv | lia | solve_kb ].
+
+  Lemma rng32_64 : forall x, 0 <= x < two32 -> 0 <= x < two64.
+  Proof. intros. lia. Qed.
+  Ltac crc_rng := first [ assumption | apply crc_byte_range; crc_rng | apply crc_bytes_range; crc_rng
+                         | apply rng32_64; crc_rng | lia ].
+
+  Ltac lbu_pl F D Hb Eb :=
+    chain_step;
+    [ reflexivity
+    | eapply step_lbu; [exact F | reflexivity | exact D
+      | gres; imm_norm; rwR; rewrite ?zv_addi;
+        match goal with |- rdn _ _ (Z_to_bv 64 ?x) _ = _ =>
+          match type of Hb with rdn _ _ (Z_to_bv 64 ?y) _ = _ => replace x with y by lia end end;
+        exact Hb ]
+    | step_simpl; gres; rewrite Eb ].
+
+  Ltac lwu_ctab F D idx :=
+    chain_step;
+    [ reflexivity
+    | eapply step_lwu with (v := Z_to_bv 64 (ctab idx));
+      [ exact F | reflexivity | exact D
+      | gres; imm_norm; rwR; rewrite ?zv_addi;
+        match goal with |- rdn _ _ (Z_to_bv 64 ?x) _ = _ => replace x with (CTAB + 4 * idx) by (unfold CTAB; lia) end;
+        apply rd_ctab; [exact Himg | apply land_255_range]
+      | apply ctab_bs_v; apply land_255_range ]
+    | step_simpl; gres ].
+
+  Ltac srli8 F D cv := stepi F D; znorm; rewrite (zv_srli cv 8) by crc_rng.
+
+  Ltac fold_crc :=
+    match goal with |- context [Z_to_bv 64 (Z.lxor (Z.shiftr ?c 8) (ctab (Z.land (Z.lxor ?b ?c) 255)))] =>
+      change (Z.lxor (Z.shiftr c 8) (ctab (Z.land (Z.lxor b c) 255))) with (crc_byte c b) end.
+
+
+  Lemma t1_body : forall regs (c a : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    0 <= c < two32 -> adr0 <= a < adr0 + len0 ->
+    exists r, msteps RSEGS (mkst regs (0x1d528 : word) m rom) (mkst r (0x1d550 : word) m rom)
+      /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 (a + 1) /\ getr r 16 = Z_to_bv 64 (a + 1)
+      /\ getr r 14 = Z_to_bv 64 (crc_byte c (BA a))
+      /\ getr r 12 = getr regs 12 /\ getr r 13 = getr regs 13
+      /\ lkeeps KB regs r.
+  Proof.
+    intros regs c a R10 R11 R14 Hc Ha.
+    destruct (rd1 a Ha) as (b & Hb & Eb).
+    eexists. split.
+    - lbu_pl F_1d140 D_1d140 Hb Eb.
+      stepz F_1d144 D_1d144.
+      stepz F_1d148 D_1d148.
+      stepz F_1d14c D_1d14c.
+      stepz F_1d150 D_1d150.
+      lwu_ctab F_1d154 D_1d154 (Z.land (Z.lxor (BA a) c) 255).
+      srli8 F_1d158 D_1d158 c.
+      stepz F_1d15c D_1d15c.
+      stepz F_1d160 D_1d160. fold_crc.
+      stepz F_1d164 D_1d164.
+      apply mst_refl.
+    - post.
+  Qed.
+
+  Lemma t1_loop : forall (k : nat) regs (c a : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    getr regs 12 = Z_to_bv 64 (a + Z.of_nat (S k)) ->
+    0 <= c < two32 -> adr0 <= a -> a + Z.of_nat (S k) <= adr0 + len0 ->
+    exists r, msteps RSEGS (mkst regs (0x1d528 : word) m rom) (mkst r (0x1d554 : word) m rom)
+      /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a (S k)))
+      /\ getr r 13 = getr regs 13
+      /\ lkeeps KB regs r.
+  Proof.
+    induction k as [|k IH]; intros regs c a R10 R11 R14 R12 Hc Ha Hk.
+    - destruct (t1_body regs c a R10 R11 R14 Hc ltac:(lia)) as (r1 & M1 & S10 & S11 & S16 & S14 & S12 & S13 & K1).
+      rewrite R12 in S12.
+      eexists. split; [|split; [|split]].
+      + eapply msteps_trans; [exact M1|].
+        stepb_ft F_1d168 D_1d168 ltac:(rwR; rewrite zc_eq by lia; apply Z.eqb_eq; lia).
+        apply mst_refl.
+      + gres. rewrite S14. reflexivity.
+      + gres. exact S13.
+      + solve_kb.
+    - destruct (t1_body regs c a R10 R11 R14 Hc ltac:(lia)) as (r1 & M1 & S10 & S11 & S16 & S14 & S12 & S13 & K1).
+      rewrite R12 in S12.
+      assert (S12' : getr r1 12 = Z_to_bv 64 (a + 1 + Z.of_nat (S k))) by (rewrite S12; f_equal; lia).
+      destruct (IH r1 (crc_byte c (BA a)) (a + 1) S10 S11 S14 S12' ltac:(crc_rng) ltac:(lia) ltac:(lia))
+        as (r2 & M2 & T14 & T13 & K2).
+      exists r2. split; [|split; [|split]].
+      + eapply msteps_trans; [exact M1|].
+        stepb_tk F_1d168 D_1d168 ltac:(rwR; rewrite zc_eq by lia; apply Z.eqb_neq; lia).
+        exact M2.
+      + exact T14.
+      + rewrite T13. exact S13.
+      + solve_kb.
+  Qed.
+
+
+  Lemma t8_h1 : forall regs (c a : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    0 <= c < two32 -> adr0 <= a -> a + 8 <= adr0 + len0 ->
+    exists r, msteps RSEGS (mkst regs (0x1d410 : word) m rom) (mkst r (0x1d490 : word) m rom)
+      /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 a
+      /\ getr r 14 = Z_to_bv 64 (crc_byte (crc_byte (crc_byte (crc_byte c (BA a)) (BA (a + 1))) (BA (a + 2))) (BA (a + 3)))
+      /\ getr r 12 = getr regs 12 /\ getr r 13 = getr regs 13 /\ getr r 15 = getr regs 15
+      /\ lkeeps KB regs r.
+  Proof.
+    intros regs c a R10 R11 R14 Hc Ha Ha8.
+    destruct (rd1 a ltac:(lia)) as (b0 & Hb0 & Eb0).
+    destruct (rd1 (a + 1) ltac:(lia)) as (b1 & Hb1 & Eb1).
+    destruct (rd1 (a + 2) ltac:(lia)) as (b2 & Hb2 & Eb2).
+    destruct (rd1 (a + 3) ltac:(lia)) as (b3 & Hb3 & Eb3).
+    eexists. split.
+    - lbu_pl F_1d028 D_1d028 Hb0 Eb0.
+      lbu_pl F_1d02c D_1d02c Hb1 Eb1.
+      lbu_pl F_1d030 D_1d030 Hb2 Eb2.
+      lbu_pl F_1d034 D_1d034 Hb3 Eb3.
+      stepz F_1d038 D_1d038. stepz F_1d03c D_1d03c. stepz F_1d040 D_1d040. stepz F_1d044 D_1d044.
+      lwu_ctab F_1d048 D_1d048 (Z.land (Z.lxor (BA a) c) 255).
+      srli8 F_1d04c D_1d04c c.
+      stepz F_1d050 D_1d050. fold_crc.
+      stepz F_1d054 D_1d054. stepz F_1d058 D_1d058. stepz F_1d05c D_1d05c. stepz F_1d060 D_1d060.
+      lwu_ctab F_1d064 D_1d064 (Z.land (Z.lxor (BA (a + 1)) (crc_byte c (BA a))) 255).
+      srli8 F_1d068 D_1d068 (crc_byte c (BA a)).
+      stepz F_1d06c D_1d06c. fold_crc.
+      stepz F_1d070 D_1d070. stepz F_1d074 D_1d074. stepz F_1d078 D_1d078. stepz F_1d07c D_1d07c.
+      lwu_ctab F_1d080 D_1d080 (Z.land (Z.lxor (BA (a + 2)) (crc_byte (crc_byte c (BA a)) (BA (a + 1)))) 255).
+      srli8 F_1d084 D_1d084 (crc_byte (crc_byte c (BA a)) (BA (a + 1))).
+      stepz F_1d088 D_1d088. fold_crc.
+      stepz F_1d08c D_1d08c. stepz F_1d090 D_1d090. stepz F_1d094 D_1d094. stepz F_1d098 D_1d098.
+      lwu_ctab F_1d09c D_1d09c (Z.land (Z.lxor (BA (a + 3)) (crc_byte (crc_byte (crc_byte c (BA a)) (BA (a + 1))) (BA (a + 2)))) 255).
+      srli8 F_1d0a0 D_1d0a0 (crc_byte (crc_byte (crc_byte c (BA a)) (BA (a + 1))) (BA (a + 2))).
+      stepz F_1d0a4 D_1d0a4. fold_crc.
+      apply mst_refl.
+    - post.
+  Qed.
+
+  Lemma t8_h2 : forall regs (c a n : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    getr regs 12 = Z_to_bv 64 n ->
+    0 <= c < two32 -> adr0 <= a -> a + 8 <= adr0 + len0 ->
+    exists r, msteps RSEGS (mkst regs (0x1d490 : word) m rom) (mkst r (0x1d518 : word) m rom)
+      /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 (a + 8) /\ getr r 12 = Z_to_bv 64 (n - 8)
+      /\ getr r 14 = Z_to_bv 64 (crc_byte (crc_byte (crc_byte (crc_byte c (BA (a + 4))) (BA (a + 5))) (BA (a + 6))) (BA (a + 7)))
+      /\ getr r 13 = getr regs 13 /\ getr r 15 = getr regs 15
+      /\ lkeeps KB regs r.
+  Proof.
+    intros regs c a n R10 R11 R14 R12 Hc Ha Ha8.
+    destruct (rd1 (a + 4) ltac:(lia)) as (b0 & Hb0 & Eb0).
+    destruct (rd1 (a + 5) ltac:(lia)) as (b1 & Hb1 & Eb1).
+    destruct (rd1 (a + 6) ltac:(lia)) as (b2 & Hb2 & Eb2).
+    destruct (rd1 (a + 7) ltac:(lia)) as (b3 & Hb3 & Eb3).
+    eexists. split.
+    - lbu_pl F_1d0a8 D_1d0a8 Hb0 Eb0.
+      lbu_pl F_1d0ac D_1d0ac Hb1 Eb1.
+      lbu_pl F_1d0b0 D_1d0b0 Hb2 Eb2.
+      lbu_pl F_1d0b4 D_1d0b4 Hb3 Eb3.
+      stepz F_1d0b8 D_1d0b8. stepz F_1d0bc D_1d0bc. stepz F_1d0c0 D_1d0c0. stepz F_1d0c4 D_1d0c4.
+      lwu_ctab F_1d0c8 D_1d0c8 (Z.land (Z.lxor (BA (a + 4)) c) 255).
+      srli8 F_1d0cc D_1d0cc c.
+      stepz F_1d0d0 D_1d0d0. fold_crc.
+      stepz F_1d0d4 D_1d0d4. stepz F_1d0d8 D_1d0d8. stepz F_1d0dc D_1d0dc. stepz F_1d0e0 D_1d0e0.
+      lwu_ctab F_1d0e4 D_1d0e4 (Z.land (Z.lxor (BA (a + 5)) (crc_byte c (BA (a + 4)))) 255).
+      srli8 F_1d0e8 D_1d0e8 (crc_byte c (BA (a + 4))).
+      stepz F_1d0ec D_1d0ec. fold_crc.
+      stepz F_1d0f0 D_1d0f0. stepz F_1d0f4 D_1d0f4. stepz F_1d0f8 D_1d0f8. stepz F_1d0fc D_1d0fc.
+      lwu_ctab F_1d100 D_1d100 (Z.land (Z.lxor (BA (a + 6)) (crc_byte (crc_byte c (BA (a + 4))) (BA (a + 5)))) 255).
+      srli8 F_1d104 D_1d104 (crc_byte (crc_byte c (BA (a + 4))) (BA (a + 5))).
+      stepz F_1d108 D_1d108. fold_crc.
+      stepz F_1d10c D_1d10c. stepz F_1d110 D_1d110. stepz F_1d114 D_1d114. stepz F_1d118 D_1d118.
+      lwu_ctab F_1d11c D_1d11c (Z.land (Z.lxor (BA (a + 7)) (crc_byte (crc_byte (crc_byte c (BA (a + 4))) (BA (a + 5))) (BA (a + 6)))) 255).
+      stepz F_1d120 D_1d120.
+      srli8 F_1d124 D_1d124 (crc_byte (crc_byte (crc_byte c (BA (a + 4))) (BA (a + 5))) (BA (a + 6))).
+      stepz F_1d128 D_1d128.
+      stepz F_1d12c D_1d12c. fold_crc.
+      apply mst_refl.
+    - post.
+  Qed.
+
+  Lemma bl8 : forall a, bl BA a 8 = [BA a; BA (a + 1); BA (a + 2); BA (a + 3); BA (a + 4); BA (a + 5); BA (a + 6); BA (a + 7)].
+  Proof.
+    intros a. cbn [bl].
+    repeat match goal with
+           | |- (_ :: _) = (_ :: _) => apply (f_equal2 (@cons Z))
+           | |- byte_at _ _ _ = byte_at _ _ _ => f_equal; lia
+           | |- @nil _ = @nil _ => reflexivity
+           end.
+  Qed.
+
+  Lemma t8_iter : forall regs (c a n : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    getr regs 12 = Z_to_bv 64 n ->
+    0 <= c < two32 -> adr0 <= a -> a + 8 <= adr0 + len0 ->
+    exists r, msteps RSEGS (mkst regs (0x1d410 : word) m rom) (mkst r (0x1d518 : word) m rom)
+      /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 (a + 8) /\ getr r 12 = Z_to_bv 64 (n - 8)
+      /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a 8))
+      /\ getr r 13 = getr regs 13 /\ getr r 15 = getr regs 15
+      /\ lkeeps KB regs r.
+  Proof.
+    intros regs c a n R10 R11 R14 R12 Hc Ha Ha8.
+    destruct (t8_h1 regs c a R10 R11 R14 Hc Ha Ha8) as (r1 & M1 & S10 & S11 & S14 & S12 & S13 & S15 & K1).
+    rewrite R12 in S12.
+    destruct (t8_h2 r1 _ a n S10 S11 S14 S12 ltac:(crc_rng) Ha Ha8) as (r2 & M2 & T10 & T11 & T12 & T14 & T13 & T15 & K2).
+    exists r2. split; [eapply msteps_trans; [exact M1 | exact M2]|].
+    rewrite T13, T15, S13, S15. repeat split; try assumption.
+    - rewrite T14, bl8, crc_bytes8. reflexivity.
+    - solve_kb.
+  Qed.
+
+  Lemma t8_loop : forall (q : nat) regs (c a n : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    getr regs 12 = Z_to_bv 64 n -> getr regs 15 = Z_to_bv 64 7 ->
+    0 <= c < two32 -> adr0 <= a -> a + n <= adr0 + len0 ->
+    (1 <= q)%nat -> 8 * Z.of_nat q <= n < 8 * Z.of_nat q + 8 ->
+    exists r, msteps RSEGS (mkst regs (0x1d410 : word) m rom) (mkst r (0x1d51c : word) m rom)
+      /\ getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 (a + 8 * Z.of_nat q)
+      /\ getr r 12 = Z_to_bv 64 (n - 8 * Z.of_nat q)
+      /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a (8 * q)))
+      /\ getr r 13 = getr regs 13
+      /\ lkeeps KB regs r.
+  Proof.
+    induction q as [|q IH]; intros regs c a n R10 R11 R14 R12 R15 Hc Ha Han Hq Hn; [lia|].
+    destruct (t8_iter regs c a n R10 R11 R14 R12 Hc Ha ltac:(lia)) as (r1 & M1 & S10 & S11 & S12 & S14 & S13 & S15 & K1).
+    rewrite R15 in S15.
+    destruct (Nat.eq_dec q 0) as [-> | Hq'].
+    - eexists. split; [|split; [|split; [|split; [|split; [|split]]]]].
+      + eapply msteps_trans; [exact M1|].
+        stepb_ft F_1d130 D_1d130 ltac:(rwR; rewrite zc_ltu by lia; apply Z.ltb_ge; lia).
+        apply mst_refl.
+      + gres. exact S10.
+      + gres. rewrite S11. zbv.
+      + gres. rewrite S12. zbv.
+      + gres. rewrite S14. change (8 * 1)%nat with 8%nat. reflexivity.
+      + gres. exact S13.
+      + solve_kb.
+    - destruct (IH r1 (crc_bytes c (bl BA a 8)) (a + 8) (n - 8) S10 S11 S14 S12 S15 ltac:(crc_rng) ltac:(lia) ltac:(lia)
+                  ltac:(lia) ltac:(lia)) as (r2 & M2 & T10 & T11 & T12 & T14 & T13 & K2).
+      exists r2. split; [|split; [|split; [|split; [|split; [|split]]]]].
+      + eapply msteps_trans; [exact M1|].
+        stepb_tk F_1d130 D_1d130 ltac:(rwR; rewrite zc_ltu by lia; apply Z.ltb_lt; lia).
+        exact M2.
+      + exact T10.
+      + rewrite T11. zbv.
+      + rewrite T12. zbv.
+      + rewrite T14. replace (8 * S q)%nat with (8 + 8 * q)%nat by lia.
+        rewrite bl_app, crc_bytes_app. change (Z.of_nat 8) with 8. reflexivity.
+      + rewrite T13. exact S13.
+      + solve_kb.
+  Qed.
+
+  Lemma tailB_run : forall regs (c a n : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    getr regs 12 = Z_to_bv 64 n -> getr regs 13 = Z_to_bv 64 (-1) ->
+    0 <= c < two32 -> adr0 <= a -> a + n <= adr0 + len0 -> 0 <= n ->
+    exists r, msteps RSEGS (mkst regs (0x1d51c : word) m rom) (mkst r (0x1d554 : word) m rom)
+      /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a (Z.to_nat n)))
+      /\ getr r 13 = Z_to_bv 64 M32
+      /\ lkeeps KB regs r.
+  Proof.
+    intros regs c a n R10 R11 R14 R12 R13 Hc Ha Han Hn.
+    destruct (Z.eq_dec n 0) as [-> | Hnz].
+    - eexists. split; [|split; [|split]].
+      + stepi F_1d134 D_1d134; znorm.
+        replace (v_srli (Z_to_bv 64 (-1)) 32) with (Z_to_bv 64 M32) by (apply bv_eq; vm_compute; reflexivity).
+        stepb_tk F_1d138 D_1d138 ltac:(rwR; rewrite zc_eq by lia; reflexivity).
+        apply mst_refl.
+      + gres. rewrite R14. change (Z.to_nat 0) with 0%nat. rewrite crc_bytes_nil. reflexivity.
+      + gres. reflexivity.
+      + solve_kb.
+    - eapply (runs_trans RSEGS _ (fun r => mkst r (0x1d528 : word) m rom)
+               (fun r => getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 a /\ getr r 14 = Z_to_bv 64 c
+                         /\ getr r 12 = Z_to_bv 64 (a + Z.of_nat (S (Z.to_nat (n - 1)))) /\ getr r 13 = Z_to_bv 64 M32
+                         /\ lkeeps KB regs r)).
+      { eexists. split.
+        - stepi F_1d134 D_1d134; znorm.
+          replace (v_srli (Z_to_bv 64 (-1)) 32) with (Z_to_bv 64 M32) by (apply bv_eq; vm_compute; reflexivity).
+          stepb_ft F_1d138 D_1d138 ltac:(rwR; rewrite zc_eq by lia; apply Z.eqb_neq; lia).
+          stepz F_1d13c D_1d13c.
+          apply mst_refl.
+        - post. }
+      cbv beta. intros r1 (S10 & S11 & S14 & S12 & S13 & K1).
+      destruct (t1_loop (Z.to_nat (n - 1)) r1 c a S10 S11 S14 S12 Hc Ha ltac:(lia)) as (r2 & M2 & T14 & T13 & K2).
+      exists r2. split; [exact M2|]. split; [|split].
+      + rewrite T14. replace (S (Z.to_nat (n - 1))) with (Z.to_nat n) by lia. reflexivity.
+      + rewrite T13. exact S13.
+      + solve_kb.
+  Qed.
+
+  Lemma tail_run : forall regs (c a n : Z),
+    getr regs 10 = Z_to_bv 64 CTAB -> getr regs 11 = Z_to_bv 64 a -> getr regs 14 = Z_to_bv 64 c ->
+    getr regs 12 = Z_to_bv 64 n ->
+    0 <= c < two32 -> adr0 <= a -> a + n <= adr0 + len0 -> 0 <= n ->
+    exists r, msteps RSEGS (mkst regs (0x1d400 : word) m rom) (mkst r (0x1d554 : word) m rom)
+      /\ getr r 14 = Z_to_bv 64 (crc_bytes c (bl BA a (Z.to_nat n)))
+      /\ getr r 13 = Z_to_bv 64 M32
+      /\ lkeeps KB regs r.
+  Proof.
+    intros regs c a n R10 R11 R14 R12 Hc Ha Han Hn.
+    destruct (Z.lt_ge_cases n 8) as [Hs | Hb].
+    - eapply (runs_trans RSEGS _ (fun r => mkst r (0x1d51c : word) m rom)
+               (fun r => getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 a /\ getr r 14 = Z_to_bv 64 c
+                         /\ getr r 12 = Z_to_bv 64 n /\ getr r 13 = Z_to_bv 64 (-1) /\ lkeeps KB regs r)).
+      { eexists. split.
+        - stepz F_1d018 D_1d018. stepz F_1d01c D_1d01c.
+          stepb_tk F_1d020 D_1d020 ltac:(rwR; rewrite zc_ltu by lia; apply Z.ltb_lt; lia).
+          apply mst_refl.
+        - post. }
+      cbv beta. intros r1 (S10 & S11 & S14 & S12 & S13 & K1).
+      destruct (tailB_run r1 c a n S10 S11 S14 S12 S13 Hc Ha Han Hn) as (r2 & M2 & T14 & T13 & K2).
+      exists r2. split; [exact M2|]. split; [exact T14|]. split; [exact T13 | solve_kb].
+    - eapply (runs_trans RSEGS _ (fun r => mkst r (0x1d410 : word) m rom)
+               (fun r => getr r 10 = Z_to_bv 64 CTAB /\ getr r 11 = Z_to_bv 64 a /\ getr r 14 = Z_to_bv 64 c
+                         /\ getr r 12 = Z_to_bv 64 n /\ getr r 15 = Z_to_bv 64 7 /\ getr r 13 = Z_to_bv 64 (-1)
+                         /\ lkeeps KB regs r)).
+      { eexists. split.
+        - stepz F_1d018 D_1d018. stepz F_1d01c D_1d01c.
+          stepb_ft F_1d020 D_1d020 ltac:(rwR; rewrite zc_ltu by lia; apply Z.ltb_ge; lia).
+          stepz F_1d024 D_1d024.
+          apply mst_refl.
+        - post. }
+      cbv beta. intros r1 (S10 & S11 & S14 & S12 & S15 & S13 & K1).
+      set (q := Z.to_nat (n / 8)).
+      assert (Hq : 8 * Z.of_nat q <= n < 8 * Z.of_nat q + 8).
+      { subst q. rewrite Z2Nat.id by (apply Z.div_pos; lia).
+        pose proof (Z.div_mod n 8 ltac:(lia)). pose proof (Z.mod_pos_bound n 8 ltac:(lia)). lia. }
+      destruct (t8_loop q r1 c a n S10 S11 S14 S12 S15 Hc Ha Han ltac:(subst q; pose proof (Z.div_le_lower_bound n 8 1 ltac:(lia) ltac:(lia)); lia) Hq)
+        as (r2 & M2 & T10 & T11 & T12 & T14 & T13 & K2).
+      rewrite S13 in T13.
+      destruct (tailB_run r2 _ (a + 8 * Z.of_nat q) (n - 8 * Z.of_nat q) T10 T11 T14 T12 T13 ltac:(crc_rng) ltac:(lia) ltac:(lia) ltac:(lia))
+        as (r3 & M3 & U14 & U13 & K3).
+      exists r3. split; [eapply msteps_trans; [exact M2 | exact M3]|]. split; [|split; [exact U13 | solve_kb]].
+      rewrite U14. replace (Z.to_nat n) with (8 * q + Z.to_nat (n - 8 * Z.of_nat q))%nat by lia.
+      rewrite bl_app, crc_bytes_app. replace (Z.of_nat (8 * q)) with (8 * Z.of_nat q) by lia. reflexivity.
+  Qed.
+End CRC.
+End GFX.

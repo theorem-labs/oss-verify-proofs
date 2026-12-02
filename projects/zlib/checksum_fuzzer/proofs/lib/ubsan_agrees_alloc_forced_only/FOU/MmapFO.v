@@ -59,7 +59,7 @@ Proof. intros segs ms model x8 r Hno. unfold refusal_b. rewrite in_sysno_sys_inp
 Lemma mmap_errno_spurious : forall segs ms model x8 a0 e,
   bv_unsigned x8 = 222%Z -> mmap_args_ok ms ->
   place_declined_b (m_kernel model) (m_vmmaps model) (ms_gpr ms 0)
-    (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = false ->  (* port727: mmap_succ_ok's decline premise *)
+    (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = false ->  (* mmap_succ_ok's decline premise *)
   grant_ok (ms_gpr ms 0) model a0 (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = true ->
   In e mmap_errnos ->
   spurious_refusal_cfg alloc_forced_cfg (sys_input segs ms x8) model (mkEffect (errno_ret e) [] []).
@@ -72,7 +72,7 @@ Proof.
     + exact (mmap_grant_not_refusal segs ms model x8 a0 Hno Ha0).
 Qed.
 
-(** port727: munmap (215) is an allocation arm at (FO/FOStep alloc_sysnos), and its arm admits an
+(** munmap (215) is an allocation arm at (FO/FOStep alloc_sysnos), and its arm admits an
     errno answer that changes nothing (MmapSim munmap_fail_ok). At [alloc_forced_cfg], beside the cut (munmap_ok),
     every such answer is a spurious refusal, so the filtered munmap step only cuts ([sstep_cfg_munmap_inv] below).
     These mirror the mmap lemmas above. *)
@@ -106,7 +106,7 @@ Lemma sstep_cfg_mmap_inv_grant : forall ms model x8 evs st a0,
   bv_unsigned x8 = 222%Z ->
   mmap_args_ok ms ->
   place_declined_b (m_kernel model) (m_vmmaps model) (ms_gpr ms 0)
-    (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = false ->  (* port727: mmap_succ_ok's decline premise *)
+    (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = false ->  (* mmap_succ_ok's decline premise *)
   grant_ok (ms_gpr ms 0) model a0 (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = true ->
   sstep_cfg segs alloc_forced_cfg (mkCfg ms model) evs st ->
   evs = [] /\
@@ -177,11 +177,11 @@ Proof.
     | H2 : ms_svc_pending ms = Some ?x,
       H3 : syscall_spec (sys_input segs ms ?x) model Unmodeled |- _ =>
       assert (Hx : x = x8) by congruence; subst x;
-      exact (mmap_no_unmodeled segs ms x8 model Hno Hargs Hdecl H3)  (* port727: the decline premise *)
+      exact (mmap_no_unmodeled segs ms x8 model Hno Hargs Hdecl H3)  (* the decline premise *)
     end.
 Qed.
 
-(** port727: the filtered munmap step only cuts (the errno answer is a spurious refusal, above). *)
+(** the filtered munmap step only cuts (the errno answer is a spurious refusal, above). *)
 Lemma sstep_cfg_munmap_inv : forall ms model x8 evs st,
   m_halted model = None ->
   m_vm_lazy model = [] ->

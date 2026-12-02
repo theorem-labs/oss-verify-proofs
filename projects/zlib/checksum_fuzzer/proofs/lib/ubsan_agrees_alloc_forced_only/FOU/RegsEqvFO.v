@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** * FOU.RegsEqvFO — register-equivalent configurations step alike under the filtered relation
 
     [Mr.MrRegsEqvW.sstep_eqv] / [sstep_cfg_eqv] over [Run.sstep_cfg]: two machine states that agree on
@@ -23,7 +26,7 @@ Lemma sstep_scfg_eqv : forall ms ms' mo evs X, ms_eqv ms ms' ->
 Proof.
   intros ms ms' mo evs X Heqv Hst.
   pose proof (mi_account_step_eqv segs ms ms' mo Heqv) as Hres.
-  pose proof Heqv as (_ & _ & Hpc0 & Hsvc & _ & _ & _ & _).  (* port727: the pc equality, for the 727 arms *)
+  pose proof Heqv as (_ & _ & Hpc0 & Hsvc & _ & _ & _ & _).  (* the pc equality, for the 727 arms *)
   pose proof (fun x8 => sys_input_eqv segs ms ms' x8 Heqv) as Hsi.
   inversion Hst; subst.
   - match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
@@ -36,7 +39,7 @@ Proof.
   - match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
     destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
     exists SError. split; [apply sstep_cfg_instr_unmodeled; auto; unfold ms_pc in *; congruence| exact I].
-  - (* port727 (): the three vDSO arms of sstep_cfg, as Lib/RegsEquivFO *)
+  - (* the three vDSO arms of sstep_cfg, as Lib/RegsEquivFO *)
     match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
     destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
     eexists. split.

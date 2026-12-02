@@ -2,39 +2,39 @@
 # One line per file of this slice: <path relative to this directory> <kind> <sha256 of the file as committed> <role>.
 # This MANIFEST names every file of the slice except itself.
 B-ceg-const.patch input 9587e9c0c95f4b8ac1c63dbe2ea3a13fbae3618f5bba3ec279225d86629b564f run.sh --patch: B/YCeg.v lib_const_addr states the program's four own .rodata constant reads (cutceg-B.py)
-B-g-YCfn.patch input 9a4697881e31e3049866b6f2b6deb7883c8ba9ae7194f2c741ef2e3dcf1596e9 run.sh --patch (G): the slot takes the program-global ranges G, libreac/fuzz_pcap's G form
-B-g-YD1m.patch input e8d23e4e4a90d6ee37f2184cdaf1e392f995596f430448f34f1bd2c4ecb69a32 run.sh --patch (G): B/YD1m.v in libreac/fuzz_pcap's G form
-B-g-YD1p.patch input ee7e35af6406106e7eae9a42780860c37c9642e91c626842bc0a6c3a7ad7ff5c run.sh --patch (G): B/YD1p.v in libreac/fuzz_pcap's G form
-B-g-YD1q.patch input cdf6cb9106e45b2457a4e027ac9e45576b38a70151a31aafae80f3fd9aeb333b run.sh --patch (G): B/YD1q.v in libreac/fuzz_pcap's G form
-B-g-YD1r.patch input c7468066d9f1980a66967beef6c3bd335e335a318c4cad29726290d91ad4d948 run.sh --patch (G): B/YD1r.v in libreac/fuzz_pcap's G form
-B-g-YD1w.patch input b899f4c690fca792d16494efdcb05c1c1b78f3ba8a5c8b6c99800bb48acec669 run.sh --patch (G): B/YD1w.v in libreac/fuzz_pcap's G form
-B-g-YD2f.patch input e2d7f0fd661bfbb942274c77baad0f3a9b0271e964b905b1589d7542d975bda5 run.sh --patch (G): B/YD2f.v in libreac/fuzz_pcap's G form
+B-g-YCfn.patch input f82bf58729a98d4de5f18848fe341c1fa45d8525a5aa563822a324e398d8de5c run.sh --patch (G): the slot takes the program-global ranges G, libreac/fuzz_pcap's G form
+B-g-YD1m.patch input 8a0076667710aa9467fbb949191a8d49dcb8cb6c8eebf6dacdb6a06fd805eca0 run.sh --patch (G): B/YD1m.v in libreac/fuzz_pcap's G form
+B-g-YD1p.patch input 0368f27418141109e9873ac3059defdada39c831bc0573ada1c4a86768063915 run.sh --patch (G): B/YD1p.v in libreac/fuzz_pcap's G form
+B-g-YD1q.patch input ff42ce4e1bac061ed6075efe7ecc3889a9799a8cdb3cd466e2ba6e2c7f321d14 run.sh --patch (G): B/YD1q.v in libreac/fuzz_pcap's G form
+B-g-YD1r.patch input 05daa16a49743c0506809d756a084e1415fab657035f9c41b8a313068f702775 run.sh --patch (G): B/YD1r.v in libreac/fuzz_pcap's G form
+B-g-YD1w.patch input 1d83f5bf95d7034e22d48bcf73c87dc6cf659ca68334581debb58badafb2dd45 run.sh --patch (G): B/YD1w.v in libreac/fuzz_pcap's G form
+B-g-YD2f.patch input 622356d1ba848186c2ab0a61134fb61c5df8a08f81caea8822e9aba204d5a271 run.sh --patch (G): B/YD2f.v in libreac/fuzz_pcap's G form
 B-model-tags.patch input 109e1eae71b6ffc30c50560d86412bf7859fea67f41c0792e97eb6882c7f4d12 run.sh --patch: the 14 allocator-model labels written as the tags 1..14 in the seven image-B twins (cuttags-B.sh)
 B-noodr.patch input 9defbce9fce4b59219a168eb791473db7490b94d83437df85c3f69f491fb942f run.sh --patch: the donor's ODR-page hunks of B/YD1d.v, YD1e.v, YD1f.v, YD1g.v reversed (noodr-B.py)
 B-qcache.patch input c83a5fcd1a0ca570cdf431f6d21264cdb9e5de32bd74307d924edbab4f146c56 run.sh --patch: the donor's 0x32dd0 case split in B/YFgg.v and B/YFgh.v removed (qcsplit-B.py)
 B-sec-cells.patch input cb73a09df2566b242d113dd7db5871ec6096e600b266d7c85d11f08a63c59ba3 run.sh --patch: the comment above tfib_img_lo / tfib_img_hi in B/YB1w.v names the pinned image and its header values (SECHI-B.py)
 B-stops-more.patch input 34a7f5d948608a1cad4a80c5e583c9217cd4b06e93e3743ac50bc99a25269849 run.sh --patch: B/YB1w.v tfib_at_stops_more gains the 13th self-loop site 0x6effc (cutstops-B.py)
-B-tfib-wrong.patch input b39850d4f0d9d9e8c1203940deecd70583c3581b5b20981acc533fb9643c3183 run.sh --patch: the 91 cell pairs of B/YB1w.v that README.md and TFIB-TABLE-B.tsv give, deleted (the 79 of git diff 5ce997ee04cb af222741584e and the 12 that fail rule (f), paths B/YB1w.v)
-B-untime.patch input eee5c97c63d8f6b4b5003dacc3004bb1496be782a7d5165fe2f99b4df0ee2bb0 run.sh --patch: the timeout token and timeout-ok marker of shok_auto_with's first arm out of B/YCeg.v, as 3b8ca450689 in A/ACeg.v (cutuntime-B.sh)
+B-tfib-wrong.patch input b39850d4f0d9d9e8c1203940deecd70583c3581b5b20981acc533fb9643c3183 run.sh --patch: the 91 cell pairs of B/YB1w.v that README.md and TFIB-TABLE-B.tsv give, deleted (the 79 of a git diff between two commits and the 12 that fail rule (f), paths B/YB1w.v)
+B-untime.patch input eee5c97c63d8f6b4b5003dacc3004bb1496be782a7d5165fe2f99b4df0ee2bb0 run.sh --patch: the timeout token and timeout-ok marker of shok_auto_with's first arm out of B/YCeg.v, as a commit in A/ACeg.v (cutuntime-B.sh)
 B-yd1g-arm.patch input 2c5953d03216d67eef1a1c9f528a86f60bb78d3319ac7657864140746976ed54 run.sh --patch: the dead alternation arm of B/YD1g.v tfib_layout_ok removed (cutarm-B.py)
 B-yd1q-shape.patch input b27dbc6177888517766ad72b1f88f8be520d004e8381f464e1e45d2cc9324d34 run.sh --patch: B/YD1q.v Requires A.TransportShape, not A.DecodeShape and YO08 (cutyd1q-B.py)
 B-yfet-cost.patch input 0ac1e361398543a64955f34157f4296779e0b8863e57a7dbc5293d83875249bf run.sh --patch: B/YFet.v's four quadratic membership blocks each replaced by one forallb check decided by vm_compute (cutfet-B.py)
-MANIFEST.md doc 6e26bbad6c3f5bb0c20face867f23bafe3539769089a418a501ae0d42f8c752b the role of each file, in prose
+MANIFEST.md doc 0ee9601a4adf7327a15843e7dcd0183cd15f3db639cdf4865bb835bd8068dbec the role of each file, in prose
 PAC-B.md record 8d2af1c137b5e15d0730dd375a7d4193c7fc2b0b7e58a59ef9b4040c95730529 port_addr_check 45b78aaa48c3 on run r17: run line, checker sha256, flag counts against 205a90fd19b8, the rows decided by hand (CZONE, B/YE7d.v:78)
 PAC-B.r17.flagged.tsv record 0f2478c676217befa873b27ca4351737e18bc02e3e5070959f2b342396723f0f port_addr_check 45b78aaa48c3 on run r17: the 670 flagged rows with the checker's columns
 README.md doc c5e9797c665f7114cf70d6728c499977efb37fcabde2ce95c5863a5df454735a the 91 cell pairs deleted from lib/B/YB1w.v; the driver files and TransportDriverB.v's Require; the 25 section cells and B-sec-cells.patch; the untimed arm of B/YCeg.v
 SECHI-B.out record e19db9eb59d091783e8ee523ee1b8fa8fd34ca13d1b414f33430ed14d451350e SECHI-B.py's output: the twin's section headers, the comments checked, the verdict of each cell
-SECHI-B.py script 2a803c011825a2e71be15b81d155c6e5396fa4f203fec7065a3d0aacf20a690d every section _lo / _hi cell of image B against the twin's section headers; writes SECHI-B.tsv and B-sec-cells.patch
+SECHI-B.py script b54b89f2ebd78ae847f1ec547e2524131362a5cb7a890679e15fc88c1d547ffe every section _lo / _hi cell of image B against the twin's section headers; writes SECHI-B.tsv and B-sec-cells.patch
 SECHI-B.tsv record 7d3cf30f9ce58f90bc58b913374b81860ff1c3b158fdfb834c62c27c8c5d0280 SECHI-B.py's cells: 25 section cells, 0 FALSE, 14 MATCH-ABUTS, 11 MATCH-PADDED, each with readers and writer
-TFIB-TABLE-B.tsv record 27b21ee74f791b2dfb004a924b3d62813c69ccd74ed5ff40f552da7565e70cc9 tfibtable-B.py's table at tree 5ce997ee04cb: 1211 function-table cells, each with its class (WRONG 182) and the alias screen
+TFIB-TABLE-B.tsv record 27b21ee74f791b2dfb004a924b3d62813c69ccd74ed5ff40f552da7565e70cc9 tfibtable-B.py's table: 1211 function-table cells, each with its class (WRONG 182) and the alias screen
 applied-r17.txt record 43bec4d347a404448c300a206b5360e64a6766ca99d91655078ee634feb73ef5 apply-B.sh's list of the 388 files copied from run r17's stage-out into the lib
 apply-B.sh script 99aafabf3cefd58ee0266986463997c75eac74e30696440272381591b20354c2 copies a run's stage-out into LIB by port_core --apply's own rule and lists the copied paths
 cutarm-B.py script 21fdd10279b99be7e9a0888fa19ea58376dce914cb329c8a3205ea2bde6807ae writes B-yd1g-arm.patch from a stage-out
 cutceg-B.py script c89d3f11fd20a269162048eda5f29b2fc4d0b0003996a082d64f40b43e3ff21c writes B-ceg-const.patch from a stage-out
 cutfet-B.py script d489488bbcee24506ee0aad465d49ae7f2e36dd13031d41ed819714f702c2124 writes B-yfet-cost.patch from a stage-out
 cutstops-B.py script 4c3b5f4e894921103133da5bbffe001ac74d3976c04282595c9774ff0abc4696 writes B-stops-more.patch from a stage-out and lib/B/YB12.v
-cuttags-B.sh script 73d959694b3a788ac3fed8c177fb822981b6e2a847e5923b339b2d0a39d13719 writes B-model-tags.patch: model_tags.py e1cb9c4fb27f on the pre-tag lib with a run's stage-out applied, the lib/B diff
-cutuntime-B.sh script c3edc4d631c18ed5fcc4228aa18403e6530b2694f7be724779b8b27dc02b855d writes B-untime.patch: untime --commit on the tree the run is applied to, its lib/B change; the --report before and after
+cuttags-B.sh script 4127d3dd7406ee14e40a66070cae3ac846856eff59eaebb4837e1d808b7eb4b9 writes B-model-tags.patch: model_tags.py e1cb9c4fb27f on the pre-tag lib with a run's stage-out applied, the lib/B diff
+cutuntime-B.sh script 17c4ebef6435a87e4e88133d3bb5fd4c6c4317f959ddf2fb5b839580c344487d writes B-untime.patch: untime --commit on the tree the run is applied to, its lib/B change; the --report before and after
 cutyd1q-B.py script dae91a33d8489532d81f417dfa509b1288a4db1b0e2df671bd350fa11bc31478 writes B-yd1q-shape.patch from a stage-out
 files-B-core.txt input 0e9727f4d209f9ddd77d900ab1d12b64c019e438c01dc5f058e62ca48fd8dea5 run.sh --files: fuzz_decode's image-B core list (625 entries) less YI0j.v and YO08.v
 hypaudit-B.py script e7776986b269fd6543392aa1780d1e505f283ea0c43eb0bd20b7c3cd3396b0f0 every numeral in a hypothesis position of a run, paired with its donor line
@@ -46,7 +46,7 @@ model-tags-B.run.txt record 327b6b6adf1139a82d3d3376951b54a44ae02db5d60b20cb17ea
 no-stage-B.txt input 1a583dc7ce44f5de2bcd7c88bbecb5c4bb48e1990ee539d0c0d6286ab397c529 run.sh --no-stage list: the 19 image-B start-up files, and YI0a.v, YI17.v
 noodr-B.py script 3a64d082b41cbc72c382420b2afc46a2eb10da0e82cf20b29d8af601e48105ea writes B-noodr.patch from a stage-out and the donor's four edit diffs
 overrides-B.tsv input 4b5e1725b6c0d1bfa32925c85f0e344d068cc5c97bc758177d8f3216094a49fa run.sh --override rows (114), each with its measured reason
-pins-B.py script bfb477590da26220fb806c2260ef27740e7a78621087f7d39be8f2ee00837afa the pins and the donor inputs, each with its control
+pins-B.py script f592c75e766885bdb0872e2c09393b8acf33ccacb56f083a758b3d006327d889 the pins and the donor inputs, each with its control
 placement-B.tsv input a1b4807555afbbdc26c133e826a8368b8192f688d192f7f97237b860cffc7869 run.sh --placement table: 12 modules, each with its placement and why
 qcsplit-B.py script 5ae3553338811c8a3cd858d31f8a408d1c6425f165d75bd27cb9c4882d92e4ee computes the case-split rule on both images and writes B-qcache.patch
 run.sh script 0471ac0304b621945e283727e761b82e953c441ce2421ae4c5aa0b733f26d285 the relocation run: port_core onto fuzz_transport.asan-ubsan with this directory's inputs, pins checked

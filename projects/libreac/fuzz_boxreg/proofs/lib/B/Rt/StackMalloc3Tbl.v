@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/A/Rt/StackMalloc3Tbl.v of a working branch 64a4f4538fe (a Theorem Labs lane's StackMalloc4Tbl.v, cgif_file_fuzzer's lib/A/AF0r.v for class 4) as the tables of stack_malloc_3 at 0x3d98c of libreac/fuzz_disco's asan-ubsan build: the same class-3 constants, the asan-ubsan core (lib/Reusable AB1v AE34 AF0l AF0m AF0x AE2y, the twins of cgif_file_fuzzer's lib/AB1v.. AE2y), asan-ubsan addresses; the Zify division flag is set #[local]. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/Y/Rt/StackMalloc3Tbl.v of a working branch 8c8d813930e, with its module paths changed (lib.Y.Rt -> lib.B.Rt) and its addresses moved to libreac/fuzz_boxreg's asan-ubsan build (port_core.py f28701802a32). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/A/Rt/StackMalloc3Tbl.v of a commit (a Theorem Labs lane's StackMalloc4Tbl.v, cgif_file_fuzzer's lib/A/AF0r.v for class 4) as the tables of stack_malloc_3 at 0x3d98c of libreac/fuzz_disco's asan-ubsan build: the same class-3 constants, the asan-ubsan core (lib/Reusable AB1v AE34 AF0l AF0m AF0x AE2y, the twins of cgif_file_fuzzer's lib/AB1v.. AE2y), asan-ubsan addresses; the Zify division flag is set #[local]. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_disco/lib/Y/Rt/StackMalloc3Tbl.v of a commit, with its module paths changed (lib.Y.Rt -> lib.B.Rt) and its addresses moved to libreac/fuzz_boxreg's asan-ubsan build (port_core.py f28701802a32). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

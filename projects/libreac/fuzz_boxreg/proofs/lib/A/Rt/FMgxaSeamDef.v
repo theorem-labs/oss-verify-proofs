@@ -1,8 +1,8 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamDef.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamDef.v to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt. *)
 (* THE SEAM'S FAMILY, and why the seam's statement has the shape it has.
 
-   The statement, `sh_avfprintf_icpt_realizesUx`, has one home: a Theorem Labs lane's lib/A/FMsnprintfSx.v
-   (a working branch 53d633d5fe5), copied verbatim from this file's earlier text.  It is
+   The statement, `sh_avfprintf_icpt_realizesUx`, has one home: a Theorem Labs lane's lib/A/FMsnprintfSx.v,
+   copied verbatim from this file's earlier text.  It is
    Param's `sh_avfprintf_icpt_realizesU` (lib/A/FMsnprintfShared.v) with
 
    FOUR PREMISES ADDED, each a fact the released GXA statement asks for
@@ -19,7 +19,7 @@
    The contract's dest_off_globals (the destination off the image range (ilo, ihi), which the caller
    names) gives GXA's `D + dn <= 65536 \/ GLOBALS_TOP <= D` (VfprintfCall.v:42, second disjunction)
    when ilo <= 65536 and GLOBALS_TOP <= ihi.
-   The post's FP state is existential, as Param's text already states it (since 401616133a7): fa0
+   The post's FP state is existential, as Param's text already states it (since a commit): fa0
    is caller-saved and printf_core writes it through pop_arg for a double argument, so the released
    theorem states only `reg_get Ft k = reg_get F k` for k <> 10 and `frm0 fc'`
    (G_vfprintf_snf.v:69-70), while the harness's `cfg_at` pins both to the ambient FPState.  The

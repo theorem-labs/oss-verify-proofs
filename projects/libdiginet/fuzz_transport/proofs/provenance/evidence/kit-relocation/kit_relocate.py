@@ -6,7 +6,7 @@ usage:
   kit_relocate.py [--project reac-repacer] --unit fuzz_uci --out <worktree>/proofs/<project>/<unit>/lib \
       --plain PIN:TWIN --ubsan PIN:TWIN --work <scratch dir> --git <hub clone> --pac <port_addr_check.py frozen 5033540ba83b>
       --decode-bin <dir with bin/fuzz_decode and unstripped/fuzz_decode> --donor-bin <dir with the second donors' pins>
-      [--donor-ref 25e3d17bdb50] [--kit-ref <ref>]
+      [--donor-ref <ref>] [--kit-ref <ref>]
 
 --project (default reac-repacer) names the unit's project: module paths become <project with - as _>.<unit>, and the
 notices say <project>/<unit>.  --kit-ref (default: --donor-ref) names the commit whose file list is the kit: K1 copies
@@ -53,8 +53,8 @@ What it does (each step prints what it changed; every change goes into <work>/k2
 Controls: the decode pin run through steps (d) reproduces decode's own released values (printed first).  K1 stops on a
 Prog file that fits no class above, on a file it would drop although the unit links its function, and on a kept Prog
 file that Requires a Prog module not kept.
-  K3  libc walks decode's kit lacks, from a second released donor (SECOND_DONORS: strlen from libreac/fuzz_disco at
-      25e3d17bdb50, memmove from libreac/fuzz_pcap at bdfe881c79c), copied only when the unit links the function and the
+  K3  libc walks decode's kit lacks, from a second released donor (SECOND_DONORS: strlen from libreac/fuzz_disco,
+      memmove from libreac/fuzz_pcap), copied only when the unit links the function and the
       kit has no walk of it.  Controls: the donor image's sha256 is the donor's pin; the donor's entry (symbol, or the
       unique occurrence of the unit's bytes in a stripped pin) equals the released entry literal; the two function bodies
       agree instruction by instruction, a pc-relative auipc / ld pair only when it loads equal 8 bytes.  Every hex literal
@@ -354,14 +354,14 @@ def predict(work, ref, files, tag, src_path, dst_img):
 # ref of its release, the donor files (lib-relative; the U/ twin is taken for ubsan), the pinned donor images
 # (path, sha256 of the pin, optional symbol file) and the definition that holds the released entry pc (the control).
 SECOND_DONORS = [
-    {'fn': 'strlen', 'unit': 'libreac/fuzz_disco', 'ref': '25e3d17bdb50',
+    {'fn': 'strlen', 'unit': 'libreac/fuzz_disco', 'ref': 'internal',
      'files': ['R_strlen.v', 'Prog/strlen_c.v', 'Prog/strlen.v'],
      'img': {'plain': ('{B}/libreac/plain/fuzz_disco', '04988e3ab31341965e44f0ca1bb0e5ed18fe6892e2c753df7a87bec197576f7c',
                        '{B}/libreac/plain/fuzz_disco.debug'),
              'ubsan': ('{B}/libreac/ubsan/fuzz_disco', '56121de6ba4cff85e0fa262e9783f384e35fb8642d057f7a3a4290bcc245b22e',
                        '{B}/libreac/ubsan/fuzz_disco.debug')},
      'entry': ('R_strlen.v', r'Definition strlen_entry := (0x[0-9a-fA-F]+)%Z\.')},
-    {'fn': 'memmove', 'unit': 'libreac/fuzz_pcap', 'ref': 'bdfe881c79c',
+    {'fn': 'memmove', 'unit': 'libreac/fuzz_pcap', 'ref': 'internal',
      'files': ['Prog/memmove_c.v', 'Prog/memmove.v'],
      'img': {'plain': ('{B}/pau-libreac-v190/libreac/bin/fuzz_pcap/fuzz_pcap.plain',
                        '1e8e7da32456ca11f5e70cba9413adf96bbeb09fb14d1c68e2a3c29a6cb0de01', None),
@@ -512,7 +512,7 @@ def main():
     ap.add_argument('--ubsan', required=True)
     ap.add_argument('--work', required=True)
     ap.add_argument('--project', default='reac-repacer', help='the unit\'s project (module path <project with - as _>.<unit>)')
-    ap.add_argument('--donor-ref', default='25e3d17bdb50')
+    ap.add_argument('--donor-ref', default='internal')
     ap.add_argument('--kit-ref', default=None, help='commit whose decode lib file list is the kit (default: --donor-ref)')
     ap.add_argument('--month', required=True, help='YYYY-MM of the notices this run writes ("Modified by Theorem Labs, YYYY-MM: ...")')
     ap.add_argument('--git', required=True, help='hub clone holding --donor-ref and the second donors\' refs')

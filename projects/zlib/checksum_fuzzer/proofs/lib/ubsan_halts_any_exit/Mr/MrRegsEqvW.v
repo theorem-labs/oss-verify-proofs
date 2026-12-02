@@ -268,7 +268,7 @@ Proof.
   unfold advance_past_svc, ms_pc; simpl. repeat split; auto.
 Qed.
 
-(* port727 (): the vDSO call arms of Run.sstep. These seven lemmas are port of
+(* the vDSO call arms of Run.sstep. These seven lemmas are port of
    Lib/RegsEquiv (edition text , l.242-292), carried over with the one change this file needs: the integer
    registers are related by regs_eqvW here, so set_reg_eqv also uses regs_eqvW_set. *)
 Lemma set_reg_eqv : forall ms ms' r v, ms_eqv ms ms' -> ms_eqv (set_reg ms r v) (set_reg ms' r v).

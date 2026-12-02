@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the initial state is restated over valid_sp_va, entry_launch_ok_va, the cache words and min_sigframe_size; zero_window bounds stack_window_lo by a vendored mmap-base floor; the launch ledger holds the vDSO pair and the channel reader); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import PrimString.
@@ -13,7 +14,7 @@ From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord
    BootLayout, so the module was always loaded; what was missing is the IMPORT that puts
    the name in scope here, and Require is transitive for loading while Import is not.
    length_bsb is the only one of BootLayout's 51 top-level names this file uses.  Placed
-   inside the Require block at :5-17, above `Local Open Scope Z_scope` at :21 (shape 6). *)
+   inside the Require block at :7-24, above `Local Open Scope Z_scope` at :28 (shape 6). *)
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep BootLayout.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AsanWEntry AsanWEb.
@@ -652,12 +653,12 @@ Proof.
   pose proof (sp_rng segs pc ph sp brk0 mbase draw inp Hinp Hcw Hmss Hsp Hmb Hl Himg) as [[S1 S2] S3]. unfold sp_window_lo, sp_window_hi in *.
   constructor; rewrite ?init_vmmaps; cbn [vm_reserved vm_maps vm_noaccess vm_start_brk vm_brk entry_model am_maps am_brk0 am_brk am_tid am_shadow
                                            am_atop am_exp am_fd map].
-  (* WAS: reflexivity.  The farm measured it at AxEntryS.v:654, "Cannot find a relation
+  (* WAS: reflexivity.  The build cluster measured it at AxEntryS.v:654, "Cannot find a relation
      to rewrite" -- mr_res is an EXISTENTIAL now, so reflexivity has no relation to
      work on.  This is ported from bignum, which I had applied THERE and
      not here: the same first bullet, the same cause, and the port is why bndiv kept
      failing after bignum's entry_MR was closed.  The field is character for character
-     init_res_ok's conclusion, proved above at :618 from the tree's own launch facts
+     init_res_ok's conclusion, proved above at :620 from the tree's own launch facts
      with no kernel field destructed, pinned or vm_computed. *)
   - exact init_res_ok.
   - reflexivity.
@@ -705,7 +706,7 @@ Proof.
         rewrite Et
     end.
     unfold init_reserved. intros q Hq. apply in_or_app. right. exact Hq.
-  (* mr_rdr, the launch case.  init_rdr (:646) is exactly this field, proved from
+  (* mr_rdr, the launch case.  init_rdr (:648) is exactly this field, proved from
      valid_input_channel_reader against this tree's own input -- the bit is free in the
      Model (LPS@75d69e00 State.v:4921-4923) and enters the proof only here. *)
   - exact init_rdr.

@@ -1,0 +1,532 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: relocate SendTree6a_5 to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6U/SendTree6u_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import
+  SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux DSLayout FillWinMem TreeMem BitsModel BitsModel2 BitsLib TrSmallModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import
+  ZIface DeflateState Trees LmatchModel FillWinModel TreeModel SendModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Import CompressBlk6u_1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require SendTree6u_1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DS6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TreesApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TrApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowE1. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowSym. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TreesApiF6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require TrAlign6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require SendTree6a_1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import BuildTreeLib.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Local Ltac symex_read_hook ::= sh_rd.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Definition stCA : cfg :=
+  CFG [(0%nat, 65536); (1%nat, 65536); (2%nat, 65536)] [] [EVar 1%nat]
+      [(addr! (AddrAS.f_send_tree + 0xfc)); (addr! (AddrAS.f_send_tree + 0xf0)); (addr! (AddrAS.f_send_tree + 0x130));
+       (addr! (AddrAS.f_send_tree + 0x154)); (addr! (AddrAS.f_send_tree + 0x25c)); (addr! (AddrAS.f_send_tree + 0x2ec));
+       (addr! (AddrAS.f_send_tree + 0x600)); (addr! (AddrAS.f_send_tree + 0x708)); (addr! (AddrAS.f_send_tree + 0x3f8));
+       (addr! (AddrAS.f_send_tree + 0x7f4)); (addr! (AddrAS.f_send_tree + 0x8c4)); (addr! (AddrAS.f_send_tree + 0x9d0))] [].
+
+Definition VBS : bounds :=
+  [(32%nat, 2 ^ 63); (33%nat, 2 ^ 63); (34%nat, 2 ^ 63); (35%nat, 17); (36%nat, 2 ^ 63); (37%nat, 600); (38%nat, 600);
+   (39%nat, 16); (40%nat, 65536); (41%nat, 200); (42%nat, 65536); (43%nat, 200); (44%nat, 10); (45%nat, 2 ^ 63);
+   (46%nat, 200); (47%nat, 65536); (48%nat, 2 ^ 64);
+   (49%nat, 2 ^ 64); (50%nat, 2 ^ 64); (51%nat, 2 ^ 64); (52%nat, 2 ^ 64); (53%nat, 2 ^ 64); (54%nat, 2 ^ 64);
+   (55%nat, 2 ^ 64); (56%nat, 2 ^ 64); (57%nat, 2 ^ 64); (58%nat, 2 ^ 64); (59%nat, 2 ^ 64); (60%nat, 2 ^ 64);
+   (61%nat, 2 ^ 64)].
+
+Section Walk.
+Variables (F : franges) (mem0 mem : word -> option byte).
+Variables (S : Z) (p : ds_ptrs) (PBL : Z) (ds : deflate_state) (ra : word) (sp : Z).
+Variables (t : tree_id) (mc : Z) (RNG : footprint).
+Local Abbreviation PB := (p_pending_buf p).
+Local Abbreviation T := (S + toff t).
+Local Abbreviation SP := (sp - 160).
+Local Abbreviation BRm := (BR6a F mem0 S p PBL).
+Local Abbreviation L i := (Len ds t i).
+Local Abbreviation BC c := (arr_get (ds_bl_tree_fc ds) c).
+Local Abbreviation BL c := (arr_get (ds_bl_tree_dl ds) c).
+
+Hypothesis HH : SendTree6a_1.STHa F mem0 mem S p PBL ds ra sp t mc RNG.
+
+Let HLb : BRH F S p PBL := SendTree6a_1.sta_L _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HCF : call_frame F mem S PB PBL sp ST_FRAME6a := SendTree6a_1.sta_fr _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Ht : t = TL \/ t = TD := SendTree6a_1.sta_t _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Hmc : 0 <= mc /\ mc + 1 < tsize t := SendTree6a_1.sta_mc _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Hlen : forall i, 0 <= i <= mc -> 0 <= Len ds t i <= 15 := SendTree6a_1.sta_len _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Hdl : forall i, 0 <= i < tsize t -> 0 <= arr_get (tree_dl ds t) i < 65536 :=
+  SendTree6a_1.sta_dl _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HbC : forall c, 0 <= c < 19 -> 0 <= arr_get (ds_bl_tree_fc ds) c < 2 ^ 15 :=
+  SendTree6a_1.sta_bc _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HbL : forall c, 0 <= c < 19 -> 0 <= arr_get (ds_bl_tree_dl ds) c < 16 :=
+  SendTree6a_1.sta_bl _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HPBL : 0 < PBL := SendTree6a_1.sta_pbl _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HUB : UBT S p := SendTree6a_1.sta_ub _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HAS : amem_rng S dsl_SIZE := SendTree6a_1.sta_AS _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HAP : amem_rng PB PBL := SendTree6a_1.sta_AP _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HSPH : HIGHMEM_LO + ST_FRAME6a <= sp := SendTree6a_1.sta_SPH _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HSP47 : sp <= 2 ^ 47 := SendTree6a_1.sta_SP47 _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRI : rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) := SendTree6a_1.sta_RI _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRF : rng RNG (sp - ST_FRAME6a) ST_FRAME6a := SendTree6a_1.sta_RF _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRS : rng RNG S dsl_SIZE := SendTree6a_1.sta_RS _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRSs : rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) := SendTree6a_1.sta_RSs _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRP : rng RNG PB PBL := SendTree6a_1.sta_RP _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRPs : rng RNG (shadow_of PB) (Z.of_nat (nshz PB PBL)) := SendTree6a_1.sta_RPs _ _ _ _ _ _ _ _ _ _ _ _ HH.
+
+Local Abbreviation PURE := (SendTree6a_1.PURE PBL ds).
+Local Abbreviation GI := (SendTree6a_1.GI S p PBL).
+Local Abbreviation GIF := (SendTree6a_1.GIF S p PBL sp).
+Local Abbreviation CI := (SendTree6a_1.CI F mem0 S p PBL ds).
+Local Abbreviation FRMS := (SendTree6a_1.FRMS S sp).
+Local Abbreviation KREGSA := (SendTree6a_1.KREGSA S sp t mc).
+Local Abbreviation HREGSA := (SendTree6a_1.HREGSA S sp t mc).
+Local Abbreviation DREGSA := (SendTree6a_1.DREGSA S sp t mc).
+Local Abbreviation E2REGSA := (SendTree6a_1.E2REGSA S sp t mc).
+Local Abbreviation RREGSA := (SendTree6a_1.RREGSA S sp t mc).
+Local Abbreviation R6REGSA := (SendTree6a_1.R6REGSA S sp t mc).
+Local Abbreviation R6BREGSA := (SendTree6a_1.R6BREGSA S sp t mc).
+Local Abbreviation ZREGSA := (SendTree6a_1.ZREGSA S sp t mc).
+Local Abbreviation Z3REGSA := (SendTree6a_1.Z3REGSA S sp t mc).
+Local Abbreviation GREGSA := (SendTree6a_1.GREGSA S sp t mc).
+Local Abbreviation JREGSA := (SendTree6a_1.JREGSA S sp t mc).
+Local Abbreviation CLOBI := SendTree6a_1.CLOBI.
+Local Abbreviation KP := (SendTree6a_1.KP).
+Local Abbreviation SHP := (SendTree6a_1.SHP).
+Local Abbreviation stF := (SendTree6a_1.stF ds t).
+Local Abbreviation SHM_of := (SendTree6a_1.SHM_of F mem0 mem S p PBL ds ra sp t mc RNG HH).
+Local Abbreviation agree_GIF_GI := (SendTree6a_1.agree_GIF_GI F mem0 mem S p PBL ds ra sp t mc RNG HH).
+Local Abbreviation PURE_send := (SendTree6a_1.PURE_send PBL ds).
+Local Abbreviation Htt2 := (SendTree6a_1.Htt2 F mem0 mem S p PBL ds ra sp t mc RNG HH).
+
+Lemma HRF' : rng RNG (sp - 160) 160.
+Proof. exact HRF. Qed.
+Lemma HRS' : rng RNG S 5968.
+Proof. exact HRS. Qed.
+Lemma HRSd : rng RNG (S / 2 ^ 3 + 2147450880) ((S + 5968 - 1) / 2 ^ 3 - S / 2 ^ 3 + 1).
+Proof. pose proof HLb as (HS' & _). unfold dsl_SIZE in HS'. apply TrAlign6a.shz_rng_divA; [lia | lia | exact HRSs]. Qed.
+Lemma HRPd : rng RNG (PB / 2 ^ 3 + 2147450880) ((PB + PBL - 1) / 2 ^ 3 - PB / 2 ^ 3 + 1).
+Proof. pose proof HLb as (_ & HPB & _). apply TrAlign6a.shz_rng_divA; [lia | lia | exact HRPs]. Qed.
+Lemma HAS5 : amem_rng S 5968.
+Proof. exact HAS. Qed.
+Lemma HAF : amem_rng (sp - 160) 160.
+Proof. pose proof HSPH. pose proof HSP47. unfold amem_rng, SHB, HIGHMEM_LO, ST_FRAME6a in *. lia. Qed.
+Lemma div2_as_div8 : forall X, X / 2 ^ 1 = (X * 4) / 2 ^ 3.
+Proof. intros X. change (2 ^ 1) with 2. change (2 ^ 3) with (2 * 4). rewrite Z.div_mul_cancel_r by lia. reflexivity. Qed.
+Lemma div4_as_div8 : forall X, X / 2 ^ 2 = (X * 2) / 2 ^ 3.
+Proof. intros X. change (2 ^ 2) with 4. change (2 ^ 3) with (4 * 2). rewrite Z.div_mul_cancel_r by lia. reflexivity. Qed.
+
+Local Ltac nf := cbn [SendTree6a_1.stF].
+
+Local Ltac is_arithZ T :=
+  lazymatch T with
+  | ?A /\ ?B => is_arithZ A; is_arithZ B
+  | @eq Z _ _ => idtac
+  | ~ (@eq Z _ _) => idtac
+  | Z.le _ _ => idtac
+  | Z.lt _ _ => idtac
+  | Z.ge _ _ => idtac
+  | Z.gt _ _ => idtac
+  end.
+Local Ltac keep_arith :=
+  repeat match goal with
+         | H : ?T |- _ =>
+             lazymatch type of T with Prop => idtac end;
+             tryif is_arithZ T then fail else clear H
+         end.
+Local Ltac div_lia0 :=
+  first [ (repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+           keep_arith; Z.div_mod_to_equations; lia)
+        | (repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+           Z.div_mod_to_equations; lia) ].
+Local Ltac acc_by H := eapply (rng_acc_litZ _ _ _ _ _ _ H); [reflexivity | lia | lia].
+Local Ltac acc_div H := eapply (rng_acc_litZ _ _ _ _ _ _ H); [reflexivity | lia | div_lia0].
+Local Ltac symexF_acc_hook0 ::=
+  nf; rewrite ?div2_as_div8, ?div4_as_div8; lazymatch goal with
+  | |- acc_in _ (zw (?X / 2 ^ 3 + _), _) =>
+      lazymatch X with
+      | context [p_pending_buf p] => acc_div HRPd
+      | _ => acc_div HRSd
+      end
+  | |- acc_in _ (zw ?E, _) =>
+      lazymatch E with
+      | context [sp] => acc_by HRF'
+      | context [p_pending_buf p] => acc_by HRP
+      | context [S] => acc_by HRS'
+      | _ => acc_by HRI
+      end
+  end.
+
+Local Ltac umod1 := first [ rewrite zmod64_neg by lia; lia | rewrite Z.mod_small by lia; lia ].
+Local Ltac umod := first [ umod1 | match goal with Hc : _ \/ _ = _ |- _ => destruct Hc; umod1 end
+                         | match goal with Hc : _ < _ \/ _ |- _ => destruct Hc; umod1 end ].
+Local Ltac zc :=
+  change (2 ^ 3) with 8 in *; change (2 ^ 1) with 2 in *;
+  repeat (rewrite (szwrap_small 32) by lia);
+  first [ lazymatch goal with
+          | |- _ mod _ = 0 => keep_mod_facts; Z.to_euclidean_division_equations; lia
+          end
+        | zcond_close
+        | umod ].
+
+Local Ltac sepA :=
+  first [ apply (sh_apart_sub S 5968 S 5968 _ _ _ HAS5 HAS5); lia
+        | apply (sh_apart_sub (p_pending_buf p) PBL S 5968 _ _ _ HAP HAS5); lia
+        | apply (sh_apart_sub S 5968 (p_pending_buf p) PBL _ _ _ HAS5 HAP); lia
+        | apply (sh_apart_sub (p_pending_buf p) PBL (p_pending_buf p) PBL _ _ _ HAP HAP); lia
+        | apply (sh_apart_sub S 5968 (sp - 160) 160 _ _ _ HAS5 HAF); lia ].
+
+Local Ltac st_read :=
+  lazymatch goal with
+  | |- exists bs, rdn ?sg ?m (zw ?a) ?n = Some bs /\ bytes_le_to_Z bs = pb ?tt ?i =>
+      match goal with H : cells sg m ?P 4 2%nat ?len (arr_get tt) |- _ =>
+        eapply (pb_read4m sg m P len tt i a H); [lia | lia] end
+  end.
+
+Local Ltac side_closer :=
+  try solve [ lazymatch goal with
+    | |- acc_in _ _ => symexF_acc
+    | |- exists bs, rdn _ _ (zw (_ / 2 ^ 3 + 2147450880)) 1 = Some bs /\ _ => nf; sh_rd
+    | |- exists bs, rdn _ _ (zw (_ / 2 ^ 1 + 2147450880)) 1 = Some bs /\ _ => rewrite div2_as_div8; nf; sh_rd
+    | |- exists bs, rdn _ _ (zw (_ / 2 ^ 2 + 2147450880)) 1 = Some bs /\ _ => rewrite div4_as_div8; nf; sh_rd
+    | |- exists bs, rdn _ _ _ _ = Some bs /\ _ => first [ nf; st_read | nf; symex_read_auto ]
+    | |- getr ?rs ?r = zw _ =>
+        first [ rewrite zw_u; reflexivity
+              | match goal with H : getr rs r = zw _ |- _ =>
+                  rewrite H; first [ reflexivity | f_equal; nf; lia
+                                   | lazymatch goal with |- zw ?a = zw ?b =>
+                                       lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                                         apply bv_eq; vm_compute; reflexivity end end end ] end ]
+    | |- _ / 2 ^ 3 + 2147450881 <= _ \/ _ => sepA
+    | |- _ <= _ / 2 ^ 3 + 2147450880 \/ _ => sh_sep
+    | |- context [_ / 2 ^ 3] => nf; first [ lia | div_lia0 ]
+    | |- context [_ / 2 ^ 1] => nf; first [ lia | div_lia0 ]
+    | |- context [_ / 2 ^ 2] => nf; first [ lia | div_lia0 ]
+    | |- _ => first [ assumption
+                    | rewrite zw_u; reflexivity
+                    | nf; first [ assumption | lia
+                                | repeat (rewrite (szwrap_small 32) by lia); repeat (rewrite (szwrap_small 64) by lia); lia ]
+                    | nf; symex_store_auto
+                    | nf; symex_sok_auto
+                    | nf; zc
+                    | intros; nf; apply pb_range ]
+    end ].
+
+Local Ltac run fuel dirs rds pins pv :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vbv := eval vm_compute in VBS in
+  let rdv := eval vm_compute in rds in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF s6a_segs stCA fuel dirs rdv pinsv vbv NoRegions pv NoVals (SendTree6a_1.stF ds t) F0' RNG
+      (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end;
+  match goal with
+  | _ : regs_ok _ _ _ |- _ => idtac
+  | |- _ => side_closer
+  end.
+
+Local Ltac open_br HB HP HAG HAG0 :=
+  let P1 := fresh "Pbinv" in let P2 := fresh "Pfc" in let P3 := fresh "Pdl" in let P4 := fresh "Plen" in let P5 := fresh "Plens" in
+  pose proof HP as HP'; destruct HP' as (P1 & P2 & P3 & P4 & P5);
+  let Hbv := fresh "Hbv" in let Hbb := fresh "Hbb" in let Hpd := fresh "Hpd" in
+  pose proof P1 as HBI'; destruct HBI' as (Hbv & Hbb & Hpd);
+  let HS' := fresh "HS'" in let HPB' := fresh "HPB'" in let HD := fresh "HD" in
+  pose proof HLb as HL'; destruct HL' as (HS' & HPB' & HD & _); unfold dsl_SIZE in HS', HD;
+  let MS := fresh "MS" in let MP := fresh "MP" in let Hsc := fresh "Hsc" in let Har := fresh "Har" in
+  destruct (BR_out _ _ _ _ _ _ _ _ _ _ _ HB) as (Hsc & Har & _ & _ & _ & MS & MP & _); unfold mapped, dsl_SIZE in MS, MP;
+  let C40 := fresh "C40" in let C16 := fresh "C16" in let C5936 := fresh "C5936" in let C5940 := fresh "C5940" in
+  let Cpb := fresh "Cpb" in
+  destruct (BR_cells _ _ _ _ _ _ _ _ _ _ _ HB) as (C40 & C16 & C5936 & C5940 & Cpb); dsred in C40; dsred in C5940; dsred in C5936; dsred in Cpb;
+  unfold cell in C40, C16, C5936, C5940;
+  let TDl := fresh "TDl" in let BLc := fresh "BLc" in let BLd := fresh "BLd" in
+  pose proof (arrays_dl s6a_segs _ _ _ t Har) as TDl; pose proof (arrays_fc s6a_segs _ _ _ TB Har) as BLc;
+  pose proof (arrays_dl s6a_segs _ _ _ TB Har) as BLd; cbn [toff tsize] in BLc, BLd;
+  rewrite ?SendTree6u_1.tree_dl_set_bi_buf in TDl; rewrite ?SendTree6u_1.tree_fc_set_bi_buf in BLc;
+  rewrite ?SendTree6u_1.tree_dl_set_bi_buf in BLd;
+  try rewrite (P3 t) in TDl; try rewrite (P2 TB) in BLc; try rewrite (P3 TB) in BLd;
+  cbn [tree_fc tree_dl] in BLc, BLd;
+  replace (S + 2748 + 2) with (S + 2750) in BLd by lia;
+  clear Hsc Har;
+  let Hmc' := fresh "Hmc'" in pose proof Hmc as Hmc';
+  let HfS := fresh "HfS" in let HfP := fresh "HfP" in
+  pose proof HCF as Hcf'; destruct Hcf' as (_ & _ & _ & HfS & HfP); unfold dsl_SIZE, ST_FRAME6a in HfS, HfP;
+  let Htt2' := fresh "Htt2'" in pose proof Htt2 as Htt2';
+  let BS := fresh "BS" in pose proof (SendTree6a_1.amem_bnd _ _ HAS5) as BS;
+  let BP := fresh "BP" in pose proof (SendTree6a_1.amem_bnd _ _ HAP) as BP;
+  let HSPH' := fresh "HSPH'" in pose proof HSPH as HSPH'; unfold HIGHMEM_LO, ST_FRAME6a in HSPH';
+  let SH := fresh "SH" in pose proof (SHM_of _ (agree_GIF_GI _ _ HAG0 HAG)) as SH;
+  let S1 := fresh "SH" in let S2 := fresh "SH" in destruct SH as (S1 & S2).
+
+Local Ltac ag_tower HAG :=
+  repeat (apply agree_out_wbytes;
+          [ | lia | rewrite ?length_Z_to_le_bytes; cbn; lia
+            | rewrite ?length_Z_to_le_bytes; unfold SendTree6a_1.GI;
+              first [ apply sub_franges_here; cbn; lia | apply sub_franges_later; apply sub_franges_here; cbn; lia ] ]);
+  exact HAG.
+
+Local Ltac kregs HR Hfr :=
+  unfold SendTree6a_1.KREGSA; repeat split;
+  lazymatch goal with |- getr ?R ?r = _ =>
+    first [ rewrite (Hfr r eq_refl); assumption
+          | let A := fresh "A" in symex_reg HR r as A; rewrite A;
+            first [ reflexivity | f_equal; lia
+                  | lazymatch goal with |- zw ?a = zw ?b =>
+                      lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                        apply bv_eq; vm_compute; reflexivity end end end ] ]
+  end.
+Local Ltac fr_weak Hfr :=
+  let r := fresh "r" in let Hr := fresh "Hr" in
+  intros r Hr; apply Hfr; eapply reg_in_sub; [| exact Hr]; reflexivity.
+Local Ltac reg1 HR Hfr :=
+  first [ fr_weak Hfr
+        | lazymatch goal with |- getr ?R ?r = _ => rewrite (Hfr r eq_refl); assumption end
+        | let A := fresh "A" in lazymatch goal with |- getr ?R ?r = _ => symex_reg HR r as A; rewrite A; nf;
+            first [reflexivity | assumption | f_equal; lia | f_equal; f_equal; lia
+                  | f_equal; repeat (rewrite (szwrap_small 32) by lia); lia
+                  | rewrite zw_u; assumption
+                  | lazymatch goal with |- zw ?a = zw ?b =>
+                      lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                        apply bv_eq; vm_compute; reflexivity end end end ] end
+        | idtac ].
+Local Ltac regs_of HR Hfr := repeat split; reg1 HR Hfr.
+Local Ltac sregs HR Hfr :=
+  unfold SendTree6a_1.SHRA; repeat split;
+  lazymatch goal with |- getr ?R ?r = _ =>
+    first [ rewrite (Hfr r eq_refl); assumption | let A := fresh "A" in symex_reg HR r as A; rewrite A; reflexivity ]
+  end.
+
+Local Ltac sregsB HR Hfr :=
+  unfold SendTree6a_1.SHRB; repeat split;
+  lazymatch goal with |- getr ?R ?r = _ =>
+    first [ rewrite (Hfr r eq_refl); assumption | let A := fresh "A" in symex_reg HR r as A; rewrite A; reflexivity ]
+  end.
+
+Local Ltac vcongr := first [ reflexivity | apply pb_mod16 | apply szwrap32_mod16 | rewrite szwrap32_mod16; reflexivity
+                           | rewrite Z.mod_mod by lia; reflexivity
+                           | rewrite szwrap32_mod16, wrap32_mod, mod_pow2_mod_pow2 by lia; reflexivity
+                           | apply SendTree6u_1.mod16_congr; lia
+                           | apply SendTree6u_1.mod16_up; lia
+                           | rewrite SendTree6u_1.land16_mod; first [apply SendTree6u_1.mod16_congr; lia | apply SendTree6u_1.mod16_up; lia]
+                           | rewrite ?szwrap32_mod16, ?Z.mod_mod by lia;
+                             first [apply SendTree6u_1.mod16_congr; lia | apply SendTree6u_1.mod16_up; lia] ].
+Local Ltac vwrap := first [ reflexivity | apply pb_wrap16 | symmetry; apply wrap16_id; lia
+                          | rewrite wrap16_mod'; reflexivity | rewrite wrap16_mod', szwrap32_mod16; reflexivity
+                          | rewrite wrap16_mod', wrap32_mod, mod_pow2_mod_pow2 by lia; reflexivity
+                          | apply SendTree6u_1.wrap16_id'; lia
+                          | apply SendTree6u_1.land16_wrap16; first [apply SendTree6u_1.mod16_congr; lia | apply SendTree6u_1.mod16_up; lia]
+                          | rewrite wrap16_mod'; first [apply SendTree6u_1.mod16_up; lia | apply SendTree6u_1.mod16_congr; lia] ].
+Local Ltac vrange := first [ apply pb_range | lia | apply Z.mod_pos_bound; lia | apply SendTree6u_1.land16_range ].
+Local Ltac rbm := first [ assumption | apply szwrap16_mod; assumption | apply szwrap16_mod; lia | apply Z.mod_small; lia ].
+Local Ltac bv_flush r HR :=
+  let A := fresh "A" in symex_reg HR r as A; rewrite A; f_equal;
+  rewrite send_bits_flush_eq by (unfold Buf_size; lia); rewrite upd4_bi_valid;
+  nf; repeat (rewrite (szwrap_small 32) by lia); unfold Buf_size; lia.
+Local Ltac bv_keep r HR :=
+  let A := fresh "A" in symex_reg HR r as A; rewrite A; f_equal;
+  rewrite send_bits_keep_eq by (unfold Buf_size; lia); rewrite upd4_bi_valid;
+  nf; repeat (rewrite (szwrap_small 32) by lia); lia.
+
+Local Ltac st_flushA :=
+  rewrite send_bits_flush_eq by (unfold Buf_size; lia); st_eq;
+  [ nf; f_equal;
+    [ f_equal; [lia | apply byte0_eq; unfold sb_nb; first [eapply nb_eqm2 | eapply nb_eqm2']; [lia | rbm | nf; vcongr]]
+    | lia
+    | apply byte1_eq2; unfold sb_nb; first [eapply nb_eqm2 | eapply nb_eqm2']; [lia | rbm | nf; vcongr] ]
+  | lia
+  | nf; rewrite ?(szwrap_small 32 (0 - ds_bi_valid _ + 16)) by lia; apply srl_eq64'; [vrange | vwrap | lia]
+  | nf; repeat (rewrite (szwrap_small 32) by lia); unfold Buf_size; lia ].
+Local Ltac st_keep :=
+  rewrite send_bits_keep_eq by (unfold Buf_size; lia); st_eq;
+  [ reflexivity
+  | reflexivity
+  | first [reflexivity | nf; unfold sb_nb; first [eapply nb_eqm2 | eapply nb_eqm2']; [lia | rbm | nf; vcongr]]
+  | first [reflexivity | nf; repeat (rewrite (szwrap_small 32) by lia); lia] ].
+Local Ltac pure_fin HP := first [exact HP | apply PURE_send; [exact HP | lia | unfold sb_room, Buf_size; intros; lia]].
+
+Local Ltac site_fin Hms HR Hfr HB HP HAG tst tregs :=
+  lazymatch type of Hms with
+  | mstepsF _ _ _ (mkst ?R _ ?M _) =>
+      br_fwd HB M;
+      lazymatch goal with
+      | HB2 : BR _ _ _ _ _ _ _ _ _ M ?s1 |- _ =>
+          exists R, M; split; [exact Hms|]; clear Hms;
+          split; [ split; [eapply BR_eqst; [exact HB2|]; clear HB2; tst
+                        | split; [pure_fin HP | ag_tower HAG] ]
+                 | tregs ]
+      end
+  end.
+
+Local Ltac cnt_reg HR :=
+  lazymatch goal with |- getr ?R ?r = _ =>
+    let A := fresh "A" in symex_reg HR r as A; rewrite A; f_equal;
+    rewrite ?SendTree6u_1.lxor_ltb1 by lia; rewrite ?Z.eqb_refl;
+    try (replace (_ =? _) with false by (symmetry; apply Z.eqb_neq; lia));
+    vm_compute; reflexivity
+  end.
+
+Local Ltac hregs H := destruct H as ((K10 & K11 & K13 & K14 & K15 & K30 & K18 & K20 & K21 & K23 & K2) & P9 & P8 & P26 & P6 & P17 & P5).
+
+Local Ltac zregs H :=
+  destruct H as ((K10 & K11 & K13 & K14 & K15 & K30 & K18 & K20 & K21 & K23 & K2) & (P1 & P7 & P25 & P24) & P27 & P9 & P8 & P26).
+Local Ltac z3regs H :=
+  destruct H as ((K10 & K11 & K13 & K14 & K15 & K30 & K18 & K20 & K21 & K23 & K2) & (P1 & P25 & P24) & P27 & P9 & P8 & P26
+                 & P12 & P17 & P28).
+
+Definition ZPS : list (Z * expr) :=
+  KP ++ SHP ++ [(27, ELit 0); (9, EAdd (EVar 38) (ELit 1)); (8, EVar 40); (26, EVar 41)].
+Definition SH36 : expr := EAdd (EShr (EAdd (EVar 32) (ELit 5936)) 3) (ELit 2147450880).
+Definition SH40 : expr := EAdd (EShr (EAdd (EVar 32) (ELit 5940)) 3) (ELit 2147450880).
+
+Local Ltac z_post HR Hfr tbv :=
+  split; [unfold SendTree6a_1.Z3REGSA; split; [kregs HR Hfr|]; split; [sregsB HR Hfr|];
+          repeat split; first [solve [tbv] | reg1 HR Hfr]
+         | fr_weak Hfr].
+Definition Z3PS : list (Z * expr) :=
+  KP ++ SendTree6a_1.SHPB ++ [(27, ELit 0); (9, EAdd (EVar 38) (ELit 1)); (8, EVar 40); (26, EVar 41); (12, EVar 35);
+                 (17, SH36); (28, SH40)].
+
+Lemma z10aA : forall regs m0 m s regs0 n nl k,
+  CI m0 m s -> agree_out GIF mem m0 -> FRMS m0 regs0 -> ZREGSA regs n nl k -> 0 <= n <= mc -> 0 <= nl < 65536 ->
+  2 <= k <= 9 -> sb_room PBL s (BL 17) ->
+  let s2 := send_bits s (BC 17) (BL 17) in
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_send_tree + 0x3f8)) : word) m s6a_rom)
+           (mkst R ((waddr! (AddrAS.f_send_tree + 0x7f4)) : word) m' s6a_rom)
+    /\ CI m0 m' s2
+    /\ (Z3REGSA R n nl k (ds_bi_valid s2) /\ (forall r : reg, reg_in r CLOBI = false -> getr R r = getr regs r)).
+Proof.
+  intros regs m0 m s regs0 n nl k (HB & HPu & HAG) HAG0 HF HR0 Hn Hnl Hk Hroom. cbv zeta.
+  pose proof (SendTree6a_1.FRMS_keep F mem0 mem S p PBL ds ra sp t mc RNG HH m0 m regs0 HAG HF) as HFm.
+  destruct HFm as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & F24 & F16 & F8). unfold cell in F24, F16, F8.
+  open_br HB HPu HAG HAG0. zregs HR0.
+  pose proof (HbC 17 ltac:(lia)) as VC. pose proof (HbL 17 ltac:(lia)) as VL.
+  assert (EC : pb (ds_bl_tree_fc ds) 17 = BC 17) by (apply pb_small; lia).
+  assert (EL : pb (ds_bl_tree_dl ds) 17 = BL 17) by (apply pb_small; lia).
+  unfold sb_room, Buf_size in Hroom.
+  destruct (Z.ltb_spec (16 - BL 17) (ds_bi_valid s)) as [CF|CF]; [specialize (Hroom ltac:(unfold Buf_size; lia))|].
+  - Time run 200%nat [false; false; false; false; false; false; false; false; false; false; false; false; false; false]
+        [RVal (ELit 0); RVal (ELit 0); RVal (EVar 35); RVal (EAdd (EVar 32) (ELit 2820)); RVal (EAdd (EVar 32) (ELit 2822));
+         RVal (EAdd (EVar 32) (ELit 2816)); RVal (EVar 47); RVal (ELit 0); RVal (ELit 0); RVal (EApp1 2 (ELit 17));
+         RVal (EApp1 1 (ELit 17));
+         RVal (ELit 0); RVal (ELit 0); RVal (EVar 34); RVal (EVar 33); RVal (ELit 0); RVal (ELit 0)]
+        ZPS [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_flushA) ltac:(z_post HR Hfr ltac:(bv_flush (12%bv : reg) HR)).
+  - Time run 200%nat [false; false; false; false; false; false; true; false]
+        [RVal (ELit 0); RVal (ELit 0); RVal (EVar 35); RVal (EAdd (EVar 32) (ELit 2820)); RVal (EAdd (EVar 32) (ELit 2822));
+         RVal (EAdd (EVar 32) (ELit 2816)); RVal (EVar 47); RVal (ELit 0); RVal (ELit 0); RVal (EApp1 2 (ELit 17));
+         RVal (EApp1 1 (ELit 17))]
+        ZPS [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_keep) ltac:(z_post HR Hfr ltac:(bv_keep (12%bv : reg) HR)).
+Qed.
+
+Lemma z138aA : forall regs m0 m s regs0 n nl k,
+  CI m0 m s -> agree_out GIF mem m0 -> FRMS m0 regs0 -> ZREGSA regs n nl k -> 0 <= n <= mc -> 0 <= nl < 65536 ->
+  10 <= k <= 137 -> sb_room PBL s (BL 18) ->
+  let s2 := send_bits s (BC 18) (BL 18) in
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_send_tree + 0x3f8)) : word) m s6a_rom)
+           (mkst R ((waddr! (AddrAS.f_send_tree + 0x8c4)) : word) m' s6a_rom)
+    /\ CI m0 m' s2
+    /\ (Z3REGSA R n nl k (ds_bi_valid s2) /\ (forall r : reg, reg_in r CLOBI = false -> getr R r = getr regs r)).
+Proof.
+  intros regs m0 m s regs0 n nl k (HB & HPu & HAG) HAG0 HF HR0 Hn Hnl Hk Hroom. cbv zeta.
+  pose proof (SendTree6a_1.FRMS_keep F mem0 mem S p PBL ds ra sp t mc RNG HH m0 m regs0 HAG HF) as HFm.
+  destruct HFm as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & F24 & F16 & F8). unfold cell in F24, F16, F8.
+  open_br HB HPu HAG HAG0. zregs HR0.
+  pose proof (HbC 18 ltac:(lia)) as VC. pose proof (HbL 18 ltac:(lia)) as VL.
+  assert (EC : pb (ds_bl_tree_fc ds) 18 = BC 18) by (apply pb_small; lia).
+  assert (EL : pb (ds_bl_tree_dl ds) 18 = BL 18) by (apply pb_small; lia).
+  unfold sb_room, Buf_size in Hroom.
+  destruct (Z.ltb_spec (16 - BL 18) (ds_bi_valid s)) as [CF|CF]; [specialize (Hroom ltac:(unfold Buf_size; lia))|].
+  - Time run 200%nat [false; false; true; false; false; false; false; false; false; false; false; false; false; false]
+        [RVal (ELit 0); RVal (ELit 0); RVal (EVar 35); RVal (EAdd (EVar 32) (ELit 2820)); RVal (EAdd (EVar 32) (ELit 2822));
+         RVal (EAdd (EVar 32) (ELit 2816)); RVal (EVar 47); RVal (ELit 0); RVal (ELit 0); RVal (EApp1 2 (ELit 18));
+         RVal (EApp1 1 (ELit 18));
+         RVal (ELit 0); RVal (ELit 0); RVal (EVar 34); RVal (EVar 33); RVal (ELit 0); RVal (ELit 0)]
+        ZPS [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_flushA) ltac:(z_post HR Hfr ltac:(bv_flush (12%bv : reg) HR)).
+  - Time run 200%nat [false; false; true; false; false; false; true; false]
+        [RVal (ELit 0); RVal (ELit 0); RVal (EVar 35); RVal (EAdd (EVar 32) (ELit 2820)); RVal (EAdd (EVar 32) (ELit 2822));
+         RVal (EAdd (EVar 32) (ELit 2816)); RVal (EVar 47); RVal (ELit 0); RVal (ELit 0); RVal (EApp1 2 (ELit 18));
+         RVal (EApp1 1 (ELit 18))]
+        ZPS [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_keep) ltac:(z_post HR Hfr ltac:(bv_keep (12%bv : reg) HR)).
+Qed.
+
+Lemma z10bA : forall regs m0 m s regs0 n nl k,
+  CI m0 m s -> agree_out GIF mem m0 -> FRMS m0 regs0 -> Z3REGSA regs n nl k (ds_bi_valid s) -> 0 <= n <= mc ->
+  0 <= nl < 65536 -> 2 <= k <= 9 -> sb_room PBL s 3 ->
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_send_tree + 0x7f4)) : word) m s6a_rom)
+           (mkst R ((waddr! (AddrAS.f_send_tree + 0x9d0)) : word) m' s6a_rom)
+    /\ CI m0 m' (send_bits s (k + 1 - 3) 3)
+    /\ (GREGSA R n 0 nl /\ (forall r : reg, reg_in r CLOBI = false -> getr R r = getr regs r)).
+Proof.
+  intros regs m0 m s regs0 n nl k (HB & HPu & HAG) HAG0 HF HR0 Hn Hnl Hk Hroom.
+  pose proof (SendTree6a_1.FRMS_keep F mem0 mem S p PBL ds ra sp t mc RNG HH m0 m regs0 HAG HF) as HFm.
+  destruct HFm as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & F48 & _). unfold cell in F48.
+  open_br HB HPu HAG HAG0. z3regs HR0.
+  unfold sb_room, Buf_size in Hroom.
+  destruct (Z.ltb_spec (16 - 3) (ds_bi_valid s)) as [CF|CF]; [specialize (Hroom ltac:(unfold Buf_size; lia))|].
+  - Time run 200%nat [false; false; false; false; false; false; false; false]
+        [RVal (ELit 65535); RVal (ELit 0); RVal (EVar 47); RVal (ELit 0); RVal (ELit 0); RVal (EVar 34); RVal (EVar 33);
+         RVal (ELit 0); RVal (ELit 0); RVal (ELit 0); RVal (EVar 35)]
+        Z3PS
+        [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_flushA)
+      ltac:(split; [unfold SendTree6a_1.GREGSA; split; [kregs HR Hfr|]; regs_of HR Hfr | fr_weak Hfr]).
+  - Time run 200%nat [true; false; false]
+        [RVal (ELit 65535); RVal (ELit 0); RVal (EVar 47); RVal (ELit 0)]
+        Z3PS
+        [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_keep)
+      ltac:(split; [unfold SendTree6a_1.GREGSA; split; [kregs HR Hfr|]; regs_of HR Hfr | fr_weak Hfr]).
+Qed.
+
+Lemma z138bA : forall regs m0 m s regs0 n nl k,
+  CI m0 m s -> agree_out GIF mem m0 -> FRMS m0 regs0 -> Z3REGSA regs n nl k (ds_bi_valid s) -> 0 <= n <= mc ->
+  0 <= nl < 65536 -> 10 <= k <= 137 -> sb_room PBL s 7 ->
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_send_tree + 0x8c4)) : word) m s6a_rom)
+           (mkst R ((waddr! (AddrAS.f_send_tree + 0x9d0)) : word) m' s6a_rom)
+    /\ CI m0 m' (send_bits s (k + 1 - 11) 7)
+    /\ (GREGSA R n 0 nl /\ (forall r : reg, reg_in r CLOBI = false -> getr R r = getr regs r)).
+Proof.
+  intros regs m0 m s regs0 n nl k (HB & HPu & HAG) HAG0 HF HR0 Hn Hnl Hk Hroom.
+  pose proof (SendTree6a_1.FRMS_keep F mem0 mem S p PBL ds ra sp t mc RNG HH m0 m regs0 HAG HF) as HFm.
+  destruct HFm as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & F48 & _). unfold cell in F48.
+  open_br HB HPu HAG HAG0. z3regs HR0.
+  unfold sb_room, Buf_size in Hroom.
+  destruct (Z.ltb_spec (16 - 7) (ds_bi_valid s)) as [CF|CF]; [specialize (Hroom ltac:(unfold Buf_size; lia))|].
+  - Time run 200%nat [false; false; false; false; false; false; false; false]
+        [RVal (ELit 65535); RVal (ELit 0); RVal (EVar 47); RVal (ELit 0); RVal (ELit 0); RVal (EVar 34); RVal (EVar 33);
+         RVal (ELit 0); RVal (ELit 0); RVal (ELit 0); RVal (EVar 35)]
+        Z3PS
+        [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_flushA)
+      ltac:(split; [unfold SendTree6a_1.GREGSA; split; [kregs HR Hfr|]; regs_of HR Hfr | fr_weak Hfr]).
+  - Time run 200%nat [true; false; false]
+        [RVal (ELit 65535); RVal (ELit 0); RVal (EVar 47); RVal (ELit 0)]
+        Z3PS
+        [S; PB; ds_pending s; ds_bi_valid s; T; mc; n; 0; nl; k; 0; 0; 0; SP; 0; ds_bi_buf s].
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HPu HAG ltac:(st_keep)
+      ltac:(split; [unfold SendTree6a_1.GREGSA; split; [kregs HR Hfr|]; regs_of HR Hfr | fr_weak Hfr]).
+Qed.
+
+End Walk.
+End FXG.

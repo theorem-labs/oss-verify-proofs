@@ -1,0 +1,229 @@
+(* unit-d            ((R'),           s3:           's ovl/mr RtM2ZDefs r10): the room's whole block's writability [wr_at psegs m (RMSp.gaddr pq) kq] ends the pre and the post (                ). *)
+(* unit-d            (RtEnvLX r3,           s1): rt_client's third case, an empty range at a static address (                ). *)
+(*                    (the iinit re-point,           s3, part C): REPLACE of live M0J/IBrRT.v md5                                 ; the inflate arm over W5N (zlib windowBits 0 and 9..15, every window size); edits marked [C]. *)
+(* unit-d            (W6 restate,          ): copy of             md5                                  by                   ; module paths of the W6 cone moved W5R -> W6 (1 refs); flush bound 0..4 -> 0..6 (0). *)
+(* unit-d            (W6 + the next_in = NULL case): the pre's NAMED premises are GONE: fl <= 4 (W6's flush 0..6,
+   window IR) and P <> 0 (Zr_inflate_top_rgM's P = 0 case). rt_inflate_specU is now           's rt_inflate_spec
+   (ovl/gw ZL2W/RtM2ZDefs.v) word for word but for the instance's names. *)
+(* unit-d            (M0 inflate bridge, the rt_inflate arm):           's rt_inflate_spec (ZL2W/RtM2ZDefs r5
+           ), stated here at the RtEnvLX instance over rzc_spec (rt_inflate_specU, word for word but for the instance's
+   names), from W5R's region-form inflate statement at any totals (Zr_closed_rgM.inflate_closedGR_PM), route (A)'s step
+   (IStepE.istep / ask_agree), IWb15 (the ask is 32768 bytes), IBrEnv (the stream's blocks) and IBrProg (rzc_spec's arm
+   is W5R's program, then the model's answer).
+   NAMED premises, in the pre's last conjunct until they land: fl <= 4 (W6, g-residue: Z_BLOCK / Z_TREES) and P <> 0
+   (the next_in = NULL case, unit-d). Section hypothesis ITOT: the model's stream totals after a call (to discharge).
+   NEW file. *)
+From Stdlib Require Import ZArith List Lia Bool Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Tac Image ZBridge Arr Mem Cells Step FP Frame Ceiling Exec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Prelim Stdio Prog ZApi ZInst Monad ZHarness.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.MallocP.RMalloc_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.MallocP.RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P Require Import Rnd.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Drv_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Zlib_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Zh_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Zs_rtz.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Z_dview.
+(*                (          ,                    ): no longer Requires P.Z_deflate. It was used once, for the
+   generic list lemma zstore_split, and it brought        compress_fuzzer interface (P/Zlib_iface, 1.3.1) into the
+   1.4 top closure. The lemma is restated below as ibr_zstore_split, word for word. *)
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Z_irep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5R.P.Zr_infl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zr_infl_fl.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zr_infl_rg.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zr_infl_rgM.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zr_closed_rgM.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zg_inflate_mem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Gz Require Import GzRel GzContracts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2 Require Import RtLoop RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMSpec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W Require Import RtImage RtEnvLX.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W Require RtWrBytes.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Tr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.TrLeave
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.IStepE OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.IStepK
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.IRep OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.IWb15
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.IBrEnv OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.IBrProg.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation psegs := RtImage.rt_psegs.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+#[local] Transparent the_zapi.
+
+(** ** small facts *)
+Lemma bytes_mod_id : forall l : list Z, Forall (fun x => 0 <= x < 256) l -> map (fun v => v mod 256) l = l.
+Proof.
+  induction l as [|v l IH]; intros H; [reflexivity|]. inversion H as [|? ? Hv Hl]; subst.
+  cbn [map]. rewrite (Z.mod_small v 256 Hv). rewrite (IH Hl). reflexivity.
+Qed.
+
+(** P.Z_deflate's upd_nat_app and zstore_split, word for word (version-free list lemmas) *)
+Lemma ibr_upd_nat_app : forall (pre post : list Z) x b, upd_nat (pre ++ x :: post) (length pre) b = pre ++ b :: post.
+Proof. induction pre as [|a pre IH]; intros post x b; cbn; [reflexivity| rewrite IH; reflexivity]. Qed.
+
+Lemma ibr_zstore_split : forall (bs pre post : list Z), (length bs <= length post)%nat ->
+  zstore (pre ++ post) (Z.of_nat (length pre)) bs = pre ++ bs ++ skipn (length bs) post.
+Proof.
+  induction bs as [|b bs IH]; intros pre post HL; cbn; [reflexivity|].
+  destruct post as [|x post]; [cbn in HL; lia|]. cbn in HL.
+  unfold zupd. replace (Z.of_nat (length pre) <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
+  rewrite Nat2Z.id, ibr_upd_nat_app.
+  replace (pre ++ b :: post) with ((pre ++ [b]) ++ post) by (rewrite <- app_assoc; reflexivity).
+  replace (Z.of_nat (length pre) + 1) with (Z.of_nat (length (pre ++ [b]))) by (rewrite length_app; cbn; lia).
+  rewrite IH by lia. rewrite <- app_assoc. reflexivity.
+Qed.
+
+Lemma zstore0_appU : forall (bs old : list Z), (length bs <= length old)%nat -> zstore old 0 bs = bs ++ skipn (length bs) old.
+Proof.
+  intros bs old HL. pose proof (ibr_zstore_split bs [] old HL) as E.
+  cbn [app length Z.of_nat] in E. exact E.
+Qed.
+
+(** the instance's zreps: W5R's inflate representation (no deflate stream is read here) *)
+Definition RI : zreps.
+Proof.
+  refine (mkZreps (fun _ _ _ _ => False) Z_irep.zr_i_def _ Z_irep.zr_i_def_frame _ Z_irep.zr_i_def_stream);
+    intros; contradiction.
+Defined.
+
+Section Br.
+Context {CE__ : Ceiling} {RN__ : RunRnd}.
+Variable cu : list Z -> Z -> Z * list Z * Z.
+Variable u2win : list Z -> Z -> bool.
+Local Notation z := (RMSp.rzc_spec cu u2win).
+Variable istk : Z.
+Hypothesis ISTK : istk = Z_INFLATE_STACK.
+
+Definition in_ownedU (O : list (RMSp.gptr * Z)) (A n : Z) : Prop :=
+  exists p k, In (p, k) O /\ RMSp.gaddr p <= A /\ A + n <= RMSp.gaddr p + k.
+Definition zbytesU (l : list Z) : list byte := map (fun x => Z_to_bv 8 x) l.
+Definition rwintU (x : Z) : word := wz (x mod 2 ^ 64).
+
+Local Notation call := (call_contract psegs rt_env rt_frame).
+
+(**           's rt_inflate_spec (r5) at this instance; the pre's last conjunct is the NAMED premises *)
+Definition rt_inflate_specU : Prop :=
+  forall (O1 O2 : list (RMSp.gptr * Z)) (pq : RMSp.gptr) (kq : Z) (is : GR.istate RMSp.gptr) (S P Q room fl : Z)
+         (iin : list Z) (p1 p2 : list byte),
+  call Z_INFLATE istk ((O1 ++ (pq, kq) :: O2) ++ isown is) (zc_icall z is iin room fl)
+    [(S, S + 112)] ((P, P + rlen iin) :: fp_of RMSp.gaddr (O1 ++ O2))
+    (fun r => (O1 ++ (pq, kq) :: O2) ++ isown (snd (fst (fst r))))
+    (fun c s m sp a0 a1 _ _ _ _ _ _ =>
+       a0 = wz S /\ a1 = wz fl /\ isr is m S
+       /\ rw_cells psegs m S (zs_pub P (rlen iin) (zc_itin z is) Q room (zc_itout z is) p1 p2)
+       /\ bytes_at psegs m P (zbytesU iin) /\ Forall (fun x => 0 <= x < 256) iin
+       /\ (iin = [] \/ (in_ownedU (O1 ++ O2) P (rlen iin) /\ (P + rlen iin <= Q \/ Q + room <= P)))
+       /\ RMSp.gaddr pq <= Q /\ Q + room <= RMSp.gaddr pq + kq /\ wr_at psegs m Q room
+       /\ bv_unsigned sp <= S /\ 0 <= rlen iin < 2 ^ 31 /\ 0 <= room < 2 ^ 31 /\ 0 <= fl <= 6
+       /\ 0 <= P /\ P + rlen iin < 2 ^ 64 /\ 0 <= Q /\ Q + room < 2 ^ 64
+       /\ (iin = [] -> P = 0 \/ (in_ownedU (O1 ++ O2) P 0 /\ (P <= Q \/ Q + room <= P)))
+       /\ (rt_client c s sp S 112 /\ S mod 8 = 0) /\ wr_at psegs m (RMSp.gaddr pq) kq)
+    (fun r s' m' a0' =>
+       let '(rc, is1, used, outb) := r in
+       a0' = rwintU rc /\ - 2 ^ 31 <= rc < 2 ^ 31 /\ isr is1 m' S
+       /\ (rc <> 2 -> rc <> -4 -> rc <> -2 -> zc_itin z is1 = (zc_itin z is + used) mod 2 ^ 64)
+       /\ (rc <> 2 -> rc <> -4 -> rc <> -2 -> zc_itout z is1 = (zc_itout z is + rlen outb) mod 2 ^ 64)
+       /\ (exists p1' p2' : list byte,
+             rw_cells psegs m' S (zs_pub (P + used) (rlen iin - used) (zc_itin z is1) (Q + rlen outb) (room - rlen outb)
+                                       (zc_itout z is1) p1' p2'))
+       /\ bytes_at psegs m' Q (zbytesU outb) /\ Forall (fun x => 0 <= x < 256) outb
+       /\ 0 <= used <= rlen iin /\ rlen outb <= room /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])
+       /\ wr_at psegs m' (RMSp.gaddr pq) kq).
+
+(** ** the env's blocks *)
+Lemma lb_room : forall c (O1 O2 : list (RMSp.gptr * Z)) pq kq, In (rblk (pq, kq)) (map rblk (O1 ++ (pq, kq) :: O2) ++ rc_lb c).
+Proof. intros. apply in_or_app. left. apply in_map. apply in_or_app. right. left. reflexivity. Qed.
+
+Lemma lb_other : forall c (O1 O2 : list (RMSp.gptr * Z)) pq kq q, In q (O1 ++ O2) ->
+  In (rblk q) (map rblk (O1 ++ (pq, kq) :: O2) ++ rc_lb c).
+Proof.
+  intros c O1 O2 pq kq q Hq. apply in_or_app. left. apply in_map.
+  apply in_app_or in Hq. apply in_or_app. destruct Hq as [Hq|Hq]; [left; exact Hq| right; right; exact Hq].
+Qed.
+
+Lemma lb_caller : forall c (O : list (RMSp.gptr * Z)) b, In b (rc_lb c) -> In b (map rblk O ++ rc_lb c).
+Proof. intros c O b Hb. apply in_or_app. right. exact Hb. Qed.
+
+(** the room's block is apart from every other block of the env's list *)
+Lemma room_apart : forall s m (OW RC : list block) (O1 O2 : list (RMSp.gptr * Z)) pq kq b,
+  RHEAP s (OW ++ map rblk (O1 ++ (pq, kq) :: O2) ++ RC) m ->
+  In b (OW ++ map rblk (O1 ++ O2) ++ RC) ->
+  blk_addr b + blk_size b <= snd pq \/ snd pq + kq <= blk_addr b.
+Proof.
+  intros s m OW RC O1 O2 pq kq b HP Hb.
+  assert (PERM : Permutation (OW ++ map rblk (O1 ++ (pq, kq) :: O2) ++ RC) ((fst pq, snd pq, kq) :: (OW ++ map rblk (O1 ++ O2) ++ RC))).
+  { rewrite !map_app. cbn [map]. change (rblk (pq, kq)) with (fst pq, snd pq, kq).
+    apply Permutation_sym.
+    replace (OW ++ (map rblk O1 ++ (fst pq, snd pq, kq) :: map rblk O2) ++ RC)
+      with ((OW ++ map rblk O1) ++ (fst pq, snd pq, kq) :: (map rblk O2 ++ RC)) by (rewrite <- !app_assoc; reflexivity).
+    replace (OW ++ (map rblk O1 ++ map rblk O2) ++ RC) with ((OW ++ map rblk O1) ++ (map rblk O2 ++ RC))
+      by (rewrite <- !app_assoc; reflexivity).
+    apply Permutation_middle. }
+  pose proof (RHEAP_perm _ _ _ _ HP PERM) as HP'.
+  pose proof (heap_sep s [(fst pq, snd pq, kq)] (OW ++ map rblk (O1 ++ O2) ++ RC) m (fst pq, snd pq, kq) b
+                RHEAP_blocks_nodup_proof RHEAP_blocks_disjoint_proof HP' ltac:(left; reflexivity) Hb) as X.
+  cbn [blk_addr blk_size fst snd] in X. lia.
+Qed.
+
+(** the stream is in the caller's frame: a caller block lies at or below lo <= sp <= S *)
+Lemma strm_frame : forall c s m (L : list block) sp lo S,
+  RHEAP s L m -> (forall b, In b (rc_lb c) -> In b L) -> alloc_ceiling <= lo -> lo <= bv_unsigned sp ->
+  rt_client c s sp S 112 -> bv_unsigned sp <= S -> S mod 8 = 0 -> strm_in_frame sp S (rc_b c).
+Proof.
+  intros c s m L sp lo S HP HL LOC LO CLI SPS S8.
+  unfold strm_in_frame, ZS_SIZEOF. destruct CLI as [(C1 & C2)|[(b & Hb & B1 & B2)|(N0 & _)]].
+  - split; [exact SPS|]. split; [exact C2| exact S8].
+  - exfalso. pose proof (RHEAP_block_range_proof _ _ _ _ HP (HL b Hb)) as (_ & _ & _ & X1 & _). lia.
+  - exfalso. lia.
+Qed.
+
+(** isr from W5R's representation at the stream's blocks and route (A)'s relation *)
+Lemma isr_of_rep : forall (i : GR.istate RMSp.gptr) x s_z m S,
+  Z_irep.zr_i_def m S (iblks i) x -> IREL2 i x s_z -> isr i m S.
+Proof.
+  intros i x s_z m S ZR HR. apply (isr_intro i m S x s_z ZR HR).
+  pose proof ZR as (s_a & L & w0 & sp0 & ES & EL & HWa & _ & IRa & _).
+  pose proof HR as (IRz & _).
+  unfold ZTI.IREL, ZEUb.ICALL, ZEDb.IEQ in IRa, IRz. cbv zeta in IRa, IRz.
+  destruct IRa as (((_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & BLa & _) & _) & _).
+  destruct IRz as (((_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & BLz & _) & _) & _).
+  assert (EW : GR.ii_w i = None <-> w0 = None).
+  { unfold iblks, Z_irep.iblk_list in EL.   (* [C] W5N's block list *)
+    destruct (GR.ii_w i) as [p|]; destruct w0 as [q|]; cbn [option_map app] in EL;
+      split; intros E; try reflexivity; try discriminate E; discriminate EL. }
+  rewrite EW, HWa, <- BLa, BLz. reflexivity.
+Qed.
+
+(** fp_of's intervals: a point not outside them lies in one of the blocks *)
+Lemma fp_in : forall (l : list (RMSp.gptr * Z)) a, ~ outside (fp_of RMSp.gaddr l) a ->
+  exists q, In q l /\ RMSp.gaddr (fst q) <= a < RMSp.gaddr (fst q) + snd q.
+Proof.
+  intros l a. unfold fp_of. induction l as [|q l IH]; cbn [map outside]; [tauto|].
+  intros Hx.
+  destruct (Z_le_gt_dec (RMSp.gaddr (fst q)) a) as [H1|H1];
+    [destruct (Z_lt_ge_dec a (RMSp.gaddr (fst q) + snd q)) as [H2|H2]|].
+  - exists q. split; [left; reflexivity| lia].
+  - destruct IH as (q' & Hq' & Hr); [intros Ho; apply Hx; split; [lia| exact Ho]|].
+    exists q'. split; [right; exact Hq'| exact Hr].
+  - destruct IH as (q' & Hq' & Hr); [intros Ho; apply Hx; split; [lia| exact Ho]|].
+    exists q'. split; [right; exact Hq'| exact Hr].
+Qed.
+
+(** ** The model facts of one call (Section hypothesis, discharged separately): the answer's code is a C int, the
+    output is bytes, the input taken and the output given fit the call, and the stream totals move mod 2^64 *)
+Definition zfacts : Prop :=
+  forall (i : GR.istate RMSp.gptr) (inb : list Z) (ao : Z) (a : option (RMSp.gptr * list Z)) (fl : Z) x s_z,
+    IREL2 i x s_z -> SS.is_head (GR.ii_x i) = 0 -> GR.izc_ok inb ao = true ->
+    (GR.ii_w i = None -> iaskL i inb ao fl <> None -> a <> None) ->
+    let '(i1, used, outb, rc, _) := zstepL i inb ao a fl in
+    - 2 ^ 31 <= rc < 2 ^ 31 /\ Forall (fun b => 0 <= b < 256) outb
+    /\ 0 <= used <= rlen inb /\ rlen outb <= ao
+    /\ (rc <> 2 -> rc <> -4 -> rc <> -2 -> GR.i_tout i1 = (GR.i_tout i + rlen outb) mod 2 ^ 64)
+    /\ (rc <> 2 -> rc <> -4 -> rc <> -2 -> GR.i_tin i1 = (GR.i_tin i + used) mod 2 ^ 64).
+
+Hypothesis ZFACTS : zfacts.
+
+End Br.

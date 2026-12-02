@@ -1,7 +1,10 @@
-(* NEW text AS/StartupHSBoth727, the Both twin of AS/StartupHSAsan727 () *)
-(* the Both start-up hand-off states at , one per rseq value (r = 0 / 1).
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* AS/StartupHSBoth727, the Both twin of AS/StartupHSAsan727 *)
+(* the Both start-up hand-off states, one per rseq value (r = 0 / 1).
    Each is the state the plan checker computed at that hand-off (the meet of every branch reaching it: their common
-   facts, the loosest budgets), from the r30q2 Both plans moved by AsanRenum. The checker re-checks every entailment. *)
+   facts, the loosest budgets), from the old Both start-up plans moved by AsanRenum. The checker re-checks every entailment. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_ca_sound.AS Require Import AxSymExec3.

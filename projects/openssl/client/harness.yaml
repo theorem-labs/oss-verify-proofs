@@ -249,3 +249,11 @@ statements:
     - 2
     binds_checks: false
     status: open
+semantics:
+  name: rocq-linux-process-semantics-core
+  version: unreleased
+  repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+  commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+  published: true
+images:
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7e7fbd7eab21f717ea5d76ea90757e75ea2230a856e739394cab4bfeb13e155a

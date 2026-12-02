@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1p.v (theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build. ADAPTED to pcap's program contract (the porter, 2026-10-28: "the program contract is tfib_lib_contract_x_all {rc} (SK : YI16.sink_head) stk G B MT XM_LIB XN_LIB RLO RHI KS, SK EXPLICIT, never inferred"): the donor's LIBC (cgif lib/A/ACfn.v tfib_lib_contract_x, AD1p.v:49) is lib/A/Prog/PcapEntry.v's at the ASan image (SK explicit, G_HARNESS, pcap_KS; RLO / RHI fixed to PcapRelro.v's PCAP_RLO / PCAP_RHI, which lib/A/ACeg.v's in_ro_tfa names, so the donor's RO_IN goes); the output shape is fixed to AgreePcap.ag_out_shape (the one PcapEntry.v states LIBK at; = PcapAsanTop.pcap_shape) instead of the donor's generic {LS}; the sink head is the Section's SK with pcap_head (lib/A/AD1u.v). The proof of tfib_drv_main is the donor's. rule 24: no function proved anew. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise; the CONFIG_RSEQ auxv layout; the launch's kernel record, exec file name and SIGPIPE disposition; the start-up states computed per CONFIG_RSEQ flag; the launch's channel-reader flag fdchan reads, carried as cs_ok's co_rdr (reac-repacer/fuzz_uci's form); the section lemmas instantiated by a proof-local tactic); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file and names files and declarations of fuzz_pcap that this library lacks, among them lib/A/Prog/PcapEntry.v, the source record pcap_KS, AgreePcap and PcapAsanTop; the addresses of this file's code, which it says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's: the three formats 0x1d858, 0x1d86d and 0x15903, lib/A/AE3j.v's FMT_open, AE3k.v's FMT_rderr and AE3n.v's FMT_usage; in this file LIBC is lib/A/Prog/LinkEntry.v's tfib_lib_contract_xP at link_amf and LA_NUL, with no source record, and the output shape instance is ZTraceSpec.checksum_shape, the shape that contract states LIBK at; the comments on the two now say so, and the comment on the fully qualified type of SK, which gave fuzz_pcap's AgreePcap as a module this file loads, now says that this library has no AgreePcap. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -40,10 +41,10 @@ Proof. intros. unfold diag. apply wr_has_nil. Qed.
 Lemma t_alt2_has_nil_l : forall A B, A [] -> t_alt2 A B [].
 Proof. intros A B H. left. exact H. Qed.
 #[local] Existing Instance YK11.fx0.
-(* The output shape pcap's program contract states LIBK at (PcapEntry.v:51; = PcapAsanTop.pcap_shape). *)
+(* The output shape link's program contract states LIBK at (lib/A/Prog/LinkEntry.v, LS := ZTraceSpec.checksum_shape). *)
 #[local] Existing Instance ZTraceSpec.checksum_shape.
 Section b. Context {rc : YM05.RunCeil}.
-(* Fully qualified: AgreePcap loads lib/U's twin of YI16, so the short qualifier `YI16` is ambiguous here. *)
+(* Fully qualified as in libreac/fuzz_pcap's A/AD1p.v, whose AgreePcap loads lib/U's twin of YI16; this library has no AgreePcap and no module this file loads reaches lib/U/Reusable/YI16.v, so here the short qualifier `YI16` would name lib/Reusable/YI16.v alone. *)
 Context {SK : OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable.YI16.sink_head} {PH : pcap_head}.
 Section c.
 Variable P : YK11.FPState -> Prop.
@@ -58,7 +59,7 @@ Hypothesis AICPY : aintrin_realizes tfibsegs B OCpy (pc_wrap_memcpy (as_code B))
 Hypothesis ARDCHK : aread_check_stmt B.
 Variables (MT : ameter_ops) (XM_LIB XN_LIB : Z -> Z).
 Hypothesis MT_FREE : forall S m, mo_ok MT S m.
-(* donor AD1p.v:49 LIBC, at pcap's program contract (lib/A/Prog/PcapEntry.v, SK explicit; RLO / RHI are
+(* donor AD1p.v:49 LIBC, at link's program contract (lib/A/Prog/LinkEntry.v tfib_lib_contract_xP, SK explicit; RLO / RHI are
    PCAP_RLO / PCAP_RHI, which in_ro_tfa already names, so the donor's RO_IN is not needed). *)
 Hypothesis LIBC : forall fx : YK11.FPState, P fx ->
 tfib_lib_contract_xP (fx := fx) SK tfibsegs PCAP_RLO PCAP_RHI A_LLVMF RA_LLVMF A_EMPTY LLVMF_STK G_HARNESS B MT XM_LIB XN_LIB link_amf LA_NUL P.

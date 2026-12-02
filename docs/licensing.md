@@ -106,6 +106,11 @@ every component compiled into its binaries, copied verbatim, as
 `projects/<project>/bin/LICENSES/`. Each proof's build record also lists these
 components with their licence texts. No `harness.yaml` records the combined
 licence of its binaries yet (`licence: NOASSERTION`).
+The licence texts of the build image's libraries whose source is not in the
+release's `sysroot-src.tar.zst` are in
+[tools/enroll/image-library-texts/](../tools/enroll/image-library-texts/): copies,
+byte for byte, of the upstream licence files, each under its own licence;
+its `PROVENANCE.tsv` names the source and the SHA-256 of each file.
 
 The same holds for the classifiers and the originals a harness publishes
 (harness.yaml `classifiers`, `originals`; [facts.md](facts.md#classifiers)).
@@ -119,6 +124,52 @@ them in one sentence. While a harness publishes a classifier or an original,
 `oft lint` refuses a tree whose NOTICE does not hold that sentence
 (`NOTICE_IMAGES` in [tools/oft/lint.py](../tools/oft/lint.py), rule
 `licence`).
+
+In Theorem Labs' internal repository, `tools/enroll/facts-tree.sh` packs an
+enrolled project's binary archive again after `facts.py` writes the build
+records (`tools/enroll/assets.py licences`, `repack`). The archive then holds
+each licence text that the build records of its fuzz targets name, at
+`LICENSES/<component>/<record file name>`, with the record's bytes
+(`licence_set`). It holds no other `LICENSES/` member. `component_name` gives
+the `<component>` name of each licence component of a record, by the first of
+these rules that applies:
+
+- The library takes the project's name, which is its `component`.
+- A component that names no text takes its `component` text, with each run of
+  characters outside `[A-Za-z0-9._+-]` made one `-` and the ends trimmed.
+- A component whose texts all map to one name of `FIXED_TEXTS` takes that
+  name: `musl`, `llvm`, `static-asan`, `oss-verify`, `go` or `oss-fuzz`.
+- Any other component takes the longest common prefix of its texts' names,
+  counted in `-`-separated tokens. A component of one text takes all the
+  tokens of the text's name but the last. When that prefix rule gives an empty
+  name (texts that share no first token, or one text whose name is one token),
+  the component takes its `component` text made a name, as for a component
+  that names no text.
+
+Components with texts that get one name share one folder. A text that
+components of two names share is in the folder of each. `licence_set` stops
+the step when a component with no text and a component with texts get one
+name. It also stops the step on a name outside the licence rule's pattern
+`[A-Za-z0-9][A-Za-z0-9._+-]*`, and on one text name with two contents in two
+records.
+
+A record component that names no text gets no folder. Its row of
+`tools/publish/licence-components-bin.tsv` has an empty `licence_files`
+(`licence_rows`), so the licence rule (R11, `tools/publish/plan.py`
+`licence_files_check`) refuses the archive. The one check of a binary archive
+(`tools/enroll/ci/archive_check.py check`) runs that rule on the archive,
+beside the member rule, in three places: the facts job on the new archive,
+`tools/enroll/upload` before any upload, and the `archive_check` job of a pull
+request that changes an input of the check. A failure of the licence rule
+stops each of them for a public project. A person then supplies a licence text
+in the judgement (`licence_texts`, or the `texts` of an `extra_components`
+entry), or marks the project `release: private`.
+
+The archive holds only the folders of the fuzz targets that `project.yaml`
+lists as `included` and that are not held (`pack_bin`). Each component has its
+own folder, as in Buildroot (`legal-info/licenses/<package>/`) and in Yocto
+(`deploy/licenses/<recipe>/`). As in both, each component is declared, here in
+the build record of each harness, and is not read from the link.
 
 ## Copyleft binaries
 

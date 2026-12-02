@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (proofs that the revised model no longer lets replay, written as text in place of the recorded proofs). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require AW_0Gc.
@@ -246,7 +247,7 @@ Proof.
     (* LPS revision repair (#38 / 75d69e00, checker 2c6b6db8).  The recorded KReplay term
        was built against the pre-revision [exec] of Sc, whose failure arm was [EDone ...];
        at 75d69e00 theories/Riscv/Sem.v:543-546 the failure arm also loads and stores, so
-       the kernel rejected the replayed congruence motive (an earlier farm round:
+       the kernel rejected the replayed congruence motive (an earlier build-cluster round:
        ":245 ... has type ... while it is expected to have type ... lift_result ... (exec
        ... (Sc AD false true 10 18 0) ...)").  Re-authored as explicit text, ported from
        boost-beast/http_request As/AW_RecyclePrim.v rp_mid (as repaired there), whose Section

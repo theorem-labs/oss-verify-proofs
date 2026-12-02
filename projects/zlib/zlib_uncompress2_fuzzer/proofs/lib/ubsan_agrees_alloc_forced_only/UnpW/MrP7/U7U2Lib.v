@@ -1,13 +1,15 @@
 (* reloc-zl14c *)
-(* (uncompress 1.4 UBSan): the plain 1.4 U8U2Lib moved to the UBSan image by tools/gen_u9u2lib14.py:
+(* (uncompress 1.4 UBSan): the plain 1.4 U8U2Lib moved to the UBSan image:
    U7 names, zfree in a3 at inflateEnd (x13 = 0x17dc8), image top 0x75000. *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require PImgRun. (* reloc-zl14c *)
-(* (uncompress 1.4 UBSan): the plain 1.4 U7U2Lib moved to the UBSan image by tools/gen_u9u2lib14.py:
+(* (uncompress 1.4 UBSan): the plain 1.4 U7U2Lib moved to the UBSan image:
    U7 names, zfree in a3 at inflateEnd (x13 = 0x17d38), image top 0x75000. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -146,14 +148,14 @@ Qed.
 
 (* [comment removed for export] *)
 Section FACTS.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
 
-Abbreviation UU := (sp0 - 448).   (* a worker 1.4: UU = u, uncompress2_z's sp (the z_stream is at UU + 0); 1.4's uncompress2 wrapper (48 bytes) sits between it and the harness *)
+Abbreviation UU := (sp0 - 448).   (* 1.4: UU = u, uncompress2_z's sp (the z_stream is at UU + 0); 1.4's uncompress2 wrapper (48 bytes) sits between it and the harness *)
 
-(* a worker 1.4: the caller cells u2_frames reads: uncompress2_z's saves (UU+112 .. UU+160), uncompress2's s1, s0 and ra
+(* 1.4: the caller cells u2_frames reads: uncompress2_z's saves (UU+112 .. UU+160), uncompress2's s1, s0 and ra
    (UU+184 .. UU+208) and LLVMFuzzerTestOneInput's ra (UU+232 .. UU+240). *)
 Lemma u2_frames_same_on : forall (P : Z -> Prop) (M M' : word -> option byte) q payl v2 v3 v4 v5,
   u2_frames sp0 M q payl v2 v3 v4 v5 -> same_on P M M' ->
@@ -230,7 +232,7 @@ Proof.
   repeat split; try lia; try assumption.
   - intros i Hi. destruct (M (Z_to_bv 64 i)) as [b|] eqn:E; [|reflexivity].
     pose proof (MI _ _ E) as X.
-    rewrite PImgRun.run_p_ro_addr_in, p_ro_addr, unsigned_lit in X by (rewrite ?unsigned_lit by lia; lia).  (* a worker (A1) *)
+    rewrite PImgRun.run_p_ro_addr_in, p_ro_addr, unsigned_lit in X by (rewrite ?unsigned_lit by lia; lia).
     exfalso. apply andb_false_iff in X. destruct X as [X|X]; [apply Z.leb_gt in X | apply Z.ltb_ge in X]; lia.
   - apply (store_ok_of_stk M lo (sp0 - 208)); [exact ST | lia | lia].
   - pose proof (wr_at_store_ok (run_segments psegs rc_inp rc_sp rc_mb) M p 7176 0 (Z.to_nat 7176) WR ltac:(lia) ltac:(lia)) as X.

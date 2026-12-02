@@ -896,7 +896,7 @@ Import SX2. Import SX2S.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Section Usage.
-  (* port727 (): over the launch input (av / envv are its notations), the ruled VLAUNCH + LOK,
+  (* over the launch input (av / envv are its notations), the ruled VLAUNCH + LOK,
      and the launch's channel reader; the start model is Run.init_config's; fs0 names its file system. *)
   Variable sp0 : word.
   Variable inp : ProcInput.

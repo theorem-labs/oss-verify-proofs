@@ -95,8 +95,8 @@ PIN_SHA = {
     'ubsan': '9743b17ae4e0077df225ced728f295d5446473b1666c1a6a04a256fd306a373b',
 }
 DONORS = {
-    'fuzz_frame': dict(ref='9bd29914ffdef650a37285056a472ff186b4331a'),
-    'fuzz_codec': dict(ref='d8e4e696562a3ec070d61f99e264ce9d80f5a5bd'),
+    'fuzz_frame': dict(ref='internal'),
+    'fuzz_codec': dict(ref='internal'),
 }
 BOTH = ('plain', 'ubsan')
 # (function, donor unit, builds that hold the function in fuzz_transport and the donor)
@@ -119,8 +119,8 @@ FUNCS = [
 # the fuzz_frame tree of --frame-ref.  WIDE: (function, build, donor unit, wide ref name); the files relocated are
 # {,U/}Prog/<function>_w_c.v (the wide contract) and _w.v (its walk and <function>_contract_of_w).
 WIDE_DONORS = {
-    'widep': dict(ref='b8f2ecf2c3ff0406d93584348ebba6e5957c14ce'),
-    'wideu': dict(ref='bb3053036017d1d92db6eca9e973ce610be16c08'),
+    'widep': dict(ref='internal'),
+    'wideu': dict(ref='internal'),
 }
 WIDE = [
     ('diginet_body_check', 'plain', 'fuzz_frame', 'widep'),

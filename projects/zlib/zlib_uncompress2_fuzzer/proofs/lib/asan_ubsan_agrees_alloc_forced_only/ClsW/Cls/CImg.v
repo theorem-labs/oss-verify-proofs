@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* the release classifier image (sha256 ...), in the place of package 3's Plain/PImg.v.
    The image is the elf-snapshot X.v of (logical root N). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

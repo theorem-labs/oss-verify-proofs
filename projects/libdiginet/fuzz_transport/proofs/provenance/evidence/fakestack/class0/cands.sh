@@ -17,7 +17,7 @@
 set -eu
 CLS=$1 HUB=$2 DD=$3 TD=$4 OUT=$5
 here=$(cd "$(dirname "$0")" && pwd)
-OLD=e10f488c53fc
+OLD=internal
 TIP=$(git -C "$HUB" rev-parse refs/remotes/origin/ossv/recipes | cut -c1-12)
 kit=$(cd "${KIT:?KIT: the cmpkit 86da41d3ef68 directory (inputs/cmpkit-86da41d3ef68/ of the internal record)}" && pwd); KIT=$kit; export KIT
 (cd "$kit" && sha256sum -c --quiet SHA256SUMS) || { echo "cands.sh: the comparison kit copy does not match its SHA256SUMS" >&2; exit 1; }

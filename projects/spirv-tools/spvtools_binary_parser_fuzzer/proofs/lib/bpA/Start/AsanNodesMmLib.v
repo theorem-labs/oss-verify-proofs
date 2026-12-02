@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the run's mmap base; the model's channel reader as a premise of the writes; the mmap decline premise place_declined_b; the robustness of each node's system call over a larger read-only backing (RomBase.sys_rob), which the walk's nodes now ask, proved at each node). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -922,11 +923,11 @@ Lemma srz_mprotect1 {AF : AllocForced SC} : forall regs (pc : word) mem rom mode
      asks that the range is clear of it.  This tree's [mprotect_outcome_si]
      (bpA/Start/AsanRefNodes.v) was ported and gained the premise AHEAD of the
      two [map_contains] ones; this caller was not, so [Hna] landed in the vdso
-     slot positionally - the farm's 'The term "Hna" has type "map_contains
+     slot positionally - the build cluster's 'The term "Hna" has type "map_contains
      (vm_noaccess ...) = true" while it is expected to have type "region_free
      (vdso_reserved (m_kernel model) (vdso_top (m_vmmaps model))) addr ... =
      true"' at :915.  Character-identical cause to boost-beast
-     As/AsanNodesMmLib.v:1060, repaired the same way there. *)
+     As/AsanNodesMmLib.v:1063-1072, repaired the same way there. *)
   region_free (vdso_reserved (m_kernel model) (vdso_top (m_vmmaps model))) addr n = true ->
   map_contains (vm_noaccess (m_vmmaps model)) addr n = true ->
   map_contains (vm_maps (m_vmmaps model)) addr n = true ->
@@ -1492,7 +1493,7 @@ Proof.
      [co_resx] (:334) gives [vm_reserved = segments_reserved SEGS ++ rx] for the launch's
      extra intervals.  So the old `rewrite (co_res ...)` has nothing to rewrite with.
      Split the ledger instead and keep the image half, which is the only half
-     [region_free_hull] (:1381) speaks about.  Same idiom as :1824. *)
+     [region_free_hull] (:1460-1462) speaks about.  Same idiom as :1925. *)
   destruct (co_resx _ _ _ _ _ _ _ _ _ _ _ HC) as (rx & Hres & _ & _ & _).
   rewrite Hres, region_free_app in Hrf1. apply andb_prop in Hrf1 as [Hrf1 _].
   pose proof (region_free_hull a n nZ Hrf1 Un HnZ) as Hhull. split; [exact Hhull|].

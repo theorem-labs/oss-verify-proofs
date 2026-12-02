@@ -30,7 +30,7 @@ Proof.
   intros L G s0 mo len HK Hlen [a Hg].
   destruct (nstep_mmap_grant len mo a Hlen Hg) as [mo' Hst].
   pose proof Hg as Hg'. unfold MmapSim.grant_ok in Hg'.
-  (* port727 (): grant_ok now leads with Linux's placement (linux_place_is). *)
+  (* grant_ok now leads with Linux's placement (linux_place_is). *)
   apply andb_prop in Hg' as [Hg' _]. apply andb_prop in Hg' as [Hg' _]. apply andb_prop in Hg' as [Hg' Htop].
   apply andb_prop in Hg' as [Hg' Hpos]. apply andb_prop in Hg' as [_ Hal].
   apply Z.leb_le in Htop. apply Z.ltb_lt in Hpos.

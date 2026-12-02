@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* an answer the IMAGE gives is the RUN's answer.  [find_segment] is a
    first-match scan and the run's list is the image's list with the vDSO pair appended ([Run.run_segments]), so
    every HIT in the image is the same hit in the run.  These lemmas carry the kits' closed image-level checks to the
@@ -39,7 +40,7 @@ Lemma wseg_ok_run : forall segs inp sp mb a n,
 Proof. intros. unfold run_segments. apply wseg_ok_app. assumption. Qed.
 
 (* ========================================================================= *)
-(* MISSES (the (A1) miss kit).  A MISS in the  *)
+(* MISSES (the miss kit).  A MISS in the  *)
 (* image is a miss in the run only OFF the vDSO pair.  The pair lies in       *)
 (* [vdso_top - vdso_len, vdso_top) (Run.vdso_segments' own placement), below  *)
 (* the ruled stack window [sp - 6144513, sp); it is read-only ("r--").        *)

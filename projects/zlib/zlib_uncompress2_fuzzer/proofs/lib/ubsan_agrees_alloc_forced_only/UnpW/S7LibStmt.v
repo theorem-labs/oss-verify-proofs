@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -40,8 +42,8 @@ Definition S7_ZB     : Z := 0x170b8.   (* [comment removed for export] *)
 Definition S7_T_ZE1  : Z := 0x1722c.   (* [comment removed for export] *)
 Definition S7_T_ZE2  : Z := 0x17244.   (* [comment removed for export] *)
 Definition S7_ZC     : Z := 0x17248.   (* [comment removed for export] *)
-Definition S7_RA2    : Z := 0x14ee4.   (* a worker 1.4: uncompress2_z after jal inflateEnd *)
-Definition S7_HARN_RA : Z := 0x14f64. (* a worker 1.4: the uncompress2 wrapper after jal uncompress2_z *)
+Definition S7_RA2    : Z := 0x14ee4.   (* 1.4: uncompress2_z after jal inflateEnd *)
+Definition S7_HARN_RA : Z := 0x14f64. (* 1.4: the uncompress2 wrapper after jal uncompress2_z *)
 Definition S7_T_RET  : Z := 0x14c34.   (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -82,14 +84,14 @@ Definition end_cells_S7 {RCa1 : RunCtx}  (mem : word -> option byte) (u p : Z) :
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 80)) 8 = Some (Z_to_le_bytes 8 0).
 
 (* [comment removed for export] *)
-(* a worker 1.4: uncompress2_z does not save s5, so the caller's s5 is carried with s6 .. s11 *) Definition S_ENTRY5 : list reg := [21]%bv ++ S_ENTRY. Definition end_regs_S7 (regs regs' : bvmap 5 word) (u blk : Z) (sE : list Z) : Prop :=
+(* 1.4: uncompress2_z does not save s5, so the caller's s5 is carried with s6 .. s11 *) Definition S_ENTRY5 : list reg := [21]%bv ++ S_ENTRY. Definition end_regs_S7 (regs regs' : bvmap 5 word) (u blk : Z) (sE : list Z) : Prop :=
   getr regs' 14 = Z_to_bv 64 S7_ZCFREE /\ getr regs' 11 = Z_to_bv 64 blk /\ getr regs' 10 = Z_to_bv 64 0 /\
   getr regs' 8 = Z_to_bv 64 (u) /\ getr regs' 2 = Z_to_bv 64 (u - 16) /\
   getr regs' 3 = getr regs 3 /\ getr regs' 4 = getr regs 4 /\
   sregs regs' S_ENTRY5 = sE.
 
 Section CONTRACTS.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variable zw_inv : ZWINV.
 
 (* [comment removed for export] *)
@@ -182,7 +184,7 @@ Definition zc_stmt_S7 {RCa1 : RunCtx}  : Prop :=
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 128)) 8 = Some (word_to_le_bytes 8 v2) ->
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 120)) 8 = Some (word_to_le_bytes 8 v3) ->
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 112)) 8 = Some (word_to_le_bytes 8 v4) ->
-  (* a worker 1.4: uncompress2_z saves ra and s0..s4 only (frame 160); v5 is kept, unused, so the arity is unchanged *)
+  (* 1.4: uncompress2_z saves ra and s0..s4 only (frame 160); v5 is kept, unused, so the arity is unchanged *)
   exists (regs' : bvmap 5 word) (mem' : word -> option byte),
     msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (mkst regs (Z_to_bv 64 S7_ZC) mem (seg_rom (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb))) (mkst regs' (Z_to_bv 64 S7_HARN_RA) mem' (seg_rom (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb)))
     /\ frame_mod mem mem' [(Z_to_bv 64 (u + 56), 8)]
@@ -201,4 +203,4 @@ Record zlib_u2_contract_S7 {RCa1 : RunCtx}  : Type := ZU2C_S7 {
   run_zb_S7   : zb_stmt_S7 zw_inv_S7;
   run_zb0_S7  : zb0_stmt_S7 zw_inv_S7;
   run_zc_S7   : zc_stmt_S7 }.
-Arguments ZU2C_S7 {RCa1}.  (* a worker (A1) tool *)
+Arguments ZU2C_S7 {RCa1}.

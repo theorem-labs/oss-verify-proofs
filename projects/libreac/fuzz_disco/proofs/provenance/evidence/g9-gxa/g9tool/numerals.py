@@ -38,7 +38,7 @@ BY_HAND = [
     ('FMgxaSeamReady', '0x20d00', '0x20f98', '0x20f98', _ZSH),
     ('FMgxaSeamShadow', '0x20d00', '0x20f98', '0x20f98', _ZSH),
     ('FMpfArmPdCtl', '0x20fe0', KEEP, KEEP,
-     'already a disco address (fm 0ddf65fd8cc): ctl_f is disco\'s own "%dx%d" (fuzz_disco.c:621), bytes 25 64 78 25 64 00 '
+     'already a disco address (fm internal): ctl_f is disco\'s own "%dx%d" (fuzz_disco.c:621), bytes 25 64 78 25 64 00 '
      'at 0x20fe0 in both disco images; fm.asan has other bytes there'),
 ]
 TARGETS = ('disco-A', 'disco-Y')
@@ -248,13 +248,13 @@ def p0_rows():
     return out
 
 
-P0_REF = '3e35620c52e'                 # the fm text numerals.tsv describes
+P0_REF = 'internal'                    # the fm text numerals.tsv describes
 
 
 def p0_check(path, target, srctext, kept):
     """STOP lines: every substitution the tool makes must be P0's resolved disco value for that file and image; a
     numeral P0 left UNRESOLVED (decided DROP in g9/P0/numerals-rest.md) stops wherever it is in the code.  P0 describes
-    fm 3e35620c52e: for a file whose text changed since (or is new), only the numerals P0 has a row for are compared."""
+    the first fm route: for a file whose text changed since (or is new), only the numerals P0 has a row for are compared."""
     rows = p0_rows().get('A/%s.v' % path)
     col = 'disco A' if target == 'disco-A' else 'disco Y'
     made = sorted({(k[1], k[2]) for k in kept if k[4] in ('applied', 'propagated', 'hand')})

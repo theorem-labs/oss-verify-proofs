@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/YL0v.v, with its module paths, addresses and numbers changed; 9 of its 714 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the exec file name in the launch's string area; explicit reduction flags for the launch's runs; bytes_at_app named). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -629,9 +630,9 @@ apply (bytes_at_wbytes_out m (zsp + woff + Z.of_nat (length s)) bs) in HKb;
 replace d2 with (Z_to_bv 64 (zsp + woff + Z.of_nat (length s))) in * by (f_equal; evalE; lia);
 (* `bytes_at_app` must be NAMED. YN3e's Section e carries `Local Set Default Proof Using "All"`
    over (inp, mbase, sp, brk, rnd, Hsp, Hva, Hve, Hvl, Hlau), so YN3e.bytes_at_app discharges
-   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:17), so it
+   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:18), so it
    shadows the parameter-free YN3v.bytes_at_app this tactic's four `_`s were written against.
-   Measured at a farm round: HKb and the posed `bytes_at_wbytes_same` both have
+   Measured at a build-cluster round: HKb and the posed `bytes_at_wbytes_same` both have
    exactly the types bytes_at_app wants, and the application still fails. *)
 let HK' := fresh "HK'" in
 pose proof (YN3v.bytes_at_app _ _ _ _ HKb (bytes_at_wbytes_same m (zsp + woff + Z.of_nat (length s)) bs

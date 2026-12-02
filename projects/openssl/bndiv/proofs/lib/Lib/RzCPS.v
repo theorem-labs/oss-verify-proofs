@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (ast_nodeI takes the RomBase.sys_rob premise; imports RomBase; msteps_CatSim names AS.CatSim.msteps, since the new import loads a second CatSim). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -263,12 +264,12 @@ Proof.
   exact (lazy_cover_mkH (m_vm_lazy mo) A (m_vm_lazy mo) (incl_refl _) w Hl Hw).
 Qed.
 
-(* This file Requires VCommon.Cfg.RomBase (:12), which bignum's otherwise byte-identical
+(* This file Requires VCommon.Cfg.RomBase (:14), which bignum's otherwise byte-identical
    Lib/RzCPS.v does NOT -- the single differing import between the two.  RomBase transitively
    loads VCommon/CatSim.v, so this unit has TWO CatSim modules with DIFFERENT blobs, each
    defining msteps/mst_refl/mst_step at line 484.  The short name [CatSim] in this statement
    then resolved to the later-loaded VCommon.CatSim, while the constructors [mst_refl] and
-   [mst_step] below come from AS.CatSim, the one actually Imported at :10 -- which is the
+   [mst_step] below come from AS.CatSim, the one actually Imported at :12 -- which is the
    measured error, Rocq's own rendering naming both: "Unable to unify AS.CatSim.msteps ...
    with CatSim.msteps ..." (:267).
    The CONSUMER settles which one is wanted, read from its own declaration rather than guessed:
@@ -276,7 +277,7 @@ Qed.
    at :51, and that file Imports AS CatSim at :11 -- so it wants AS.CatSim.msteps, which is
    exactly what mst_refl/mst_step produce.  The statement is the thing that drifted, so the
    statement is what gets qualified; the proof and the consumer are already consistent.
-   bignum's copy is ok in two farm rounds and
+   bignum's copy is ok in two build-cluster rounds and
    needs no qualification only because it never loads the second CatSim. *)
 Lemma msteps_CatSim : forall ms ms', Exec.msteps segs ms ms' -> AS.CatSim.msteps segs ms ms'.
 Proof.

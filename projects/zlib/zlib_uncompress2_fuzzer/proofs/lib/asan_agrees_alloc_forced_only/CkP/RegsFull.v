@@ -109,7 +109,7 @@ Lemma interp_eff_accesses_full : forall t, eff_full t -> forall m,
   end.
 Proof.
   intros t H. induction H; intros m; cbn [interp_eff_accesses access_value fst]; auto.
-  - (* port727: a declined load is MachineUnmodeled on the vvar range at , as in Lib/RegsEquiv *)
+  - (* a declined load is MachineUnmodeled on the vvar range, as in Lib/RegsEquiv *)
     destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|]; [|destruct (range_meets_vvar segs a (width_bytes n)); exact I].
     specialize (H0 (bv_extract 0 n (le_bytes_to_word bs)) m).
     destruct (interp_eff_accesses segs (k _) m) as [r| |]; cbn [access_value] in *; auto.
@@ -143,7 +143,7 @@ Proof.
   destruct (fetch_word_ov segs (ms_mem ms) (ms_pc ms)); [apply decode_exec_accesses_full; exact HR|].
   destruct (fetch_tail_any segs (ms_mem ms) (ms_pc ms)); [apply decode_exec_accesses_full; exact HR|].
   unfold fetch_failure.
-  (* port727: a pc in the vDSO text is MachineUnmodeled at (); split every test, as in
+  (* a pc in the vDSO text is MachineUnmodeled; split every test, as in
      Lib/RegsEquiv *)
   repeat match goal with |- context [if ?b then _ else _] => destruct b end; exact I.
 Qed.

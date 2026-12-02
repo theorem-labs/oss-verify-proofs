@@ -1,4 +1,7 @@
-(* 1.4 pilot: crc32_combine_op at the 1.4 plain image (0x14c44 .. 0x14cb8), re-walked; cop_run keeps its 1.3.1 statement. *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* 1.4: crc32_combine_op at the 1.4 plain image (0x14c44 .. 0x14cb8), re-walked; cop_run keeps its 1.3.1 statement. *)
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith NArith List Lia Bool.

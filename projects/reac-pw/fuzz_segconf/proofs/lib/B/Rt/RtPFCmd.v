@@ -4,25 +4,25 @@
    journal at a reflexive and transitive world relation R (binders first; the call keeps the world, so no law of R is
    read); aj_snprintf_at_xrom keeps its statement and is the instance at wle. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSnp.v, with its module paths and module names changed; 228 of its 279 lines of code are new or changed and 211 lines of the source are left out. *)
-(* plugin-hostd/fuzz_command's snprintf and sprintf contracts in the shared shape of
-   omx-clap-core/fuzz_manifest's FMsnprintfShared.v, which this tree carries unchanged
-   except module paths as RtPFShared.v, with RtPFPf.v (FMsnprintfPf.v), RtPFupoison.v (FMupoison.v) and RtPFSx.v
-   (FMsnprintfSx.v: sh_asnprintf_mono(U), the GXA-route forms
+(* this unit's snprintf and sprintf contracts in the shared shape of
+   RtPFShared.v,
+   with RtPFPf.v, RtPFupoison.v and RtPFSx.v
+   (sh_asnprintf_mono(U), the GXA-route forms
    sh_avsnprintf_realizesUa / sh_avsnprintf_icpt_realizesUa / sh_avfprintf_icpt_realizesUx, sh_apcommon_realizesUz with
    its 2^47 slot bound, and the measurement helpers va_slots_below_47 / amem8_of_high / amem8_of_stack).
-   - FR_cmd: the format family of fuzz_command's printf language (lib/Prog/printf_facts_c.v:10-89: literal bytes,
+   - FR_cmd: the format family of fuzz_command's printf language (this unit's lib/Prog/printf_facts_c.v:15-94: literal bytes,
      %d %c %04x %02x %llu %s %.*s), as the shared contracts take their family parameter; pf_parse_cmd / pf_text_cmd
      say that RtPFPf's parser and renderer are printf_facts_c's on every piece. Since 2026-10-29 it has the shape of
-     fuzz_manifest's FF_fm (lib/A/FMsnprintfFmI.v:31-36), the family the
+     FF_fm (this image's copy, lib/B/FMsnprintfFmI.v), the family the
      GXA route is proved for: the format is a nonempty literal of the image below the GOT word CMD_GOTW (GXA reads it
-     as image data, lib/CJ/RL/GXA/G_vfprintf_snf.v:211), and each string argument has its slack word and 8 bytes past
-     its NUL in application memory (cmd_args_slack / cmd_args_amem, local copies of the route's pf_args_slack and
-     pf_args_amem). On image A every snprintf / sprintf call of fuzz_command passes a .rodata literal and no string
-     argument (measured at image A's call sites); the same program code is measured on this image at its call sites.
+     as image data, lib/CJ/RL/GXA/G_vfprintf_snf.v:216), and each string argument has its slack word and 8 bytes past
+     its NUL in application memory (cmd_args_slack / cmd_args_amem,
+     local copies of the route's pf_args_slack and
+     pf_args_amem).
    - asnprintf_sh: our snprintf text cmd_asnprintf_realizes at FR_cmd, with the window CMD_SNP_K, the image range
-     0x10000 .. 0x606000 for dest_off_globals, and the read-only list CMD_SNP_CR, whose body is CMD_CR's: every
-     read-only byte of the image (its two non-writable segments), as the route's seam asks (ro_covered, fuzz_manifest's
-     FMgxaSeam.v:345). cmd_asnprintf_realizes is the shared sh_asnprintf_realizes (the U = [] form, RtPFShared.v)
+     0x10000 .. 0x602000 for dest_off_globals, and the read-only list CMD_SNP_CR, whose body is CMD_CR's: every
+     read-only byte of the image (its two non-writable segments), as the route's seam asks (ro_covered, the
+     seam, this unit's copy FMgxaSeam.v:356). cmd_asnprintf_realizes is the shared sh_asnprintf_realizes (the U = [] form, RtPFShared.v)
      with one premise changed: consts_view over cr becomes RtDefs.rt_rom_view, the UNOWNED read-only bytes (a call
      site carries no AR for the runtime-owned ones; a proof gets those from AR, RtPFCv.v).
    - sh_asprintf_realizes(U): the sprintf text in the same shape, with no size (the ASan wrapper reaches musl's
@@ -31,20 +31,21 @@
      2026-10-29 it carries the two premises the GXA-route vsnprintf interceptor
      (sh_avsnprintf_icpt_realizesUa) needs from its caller, in the snprintf top's shape: the caller's argument slots
      below 2^47 and the destination's slack word (amem_range d (sp_len T + 8)).
-   - dest_off_globals for a destination in an ASan fake frame of S: RtPFDog.v (it needs the image's segments, which
+   - dest_off_globals for a destination in an ASan fake frame of S: fuzz_command's RtPFDog.v, which this unit does not carry (it needs the image's segments, which
      this file does not, so RtFormat.v can import this file alone).
-   The entry addresses on the pinned image (nm, objdump): snprintf 0x451d0, sprintf 0x451cc (the interceptor
-   trampolines); the stack-protector cells musl vfprintf reads, the GOT word 0xa6bf8 (ld s2 at 0x9aeec) and
-   __stack_chk_guard 0x604158.
-   The windows (prologue addi sp of each function on the path, objdump): snprintf 0x451d0 -> ___interceptor_snprintf
+   The entry address on the pinned image: snprintf 0x43af0 (the interceptor trampoline, CMD_SNPRINTF_PC; this image's
+   CMD_SPRINTF_PC is 0, as RtAPI's PC_sprintf); the stack-protector cells musl vfprintf reads, the GOT word 0xa3e98
+   (ld s2 at 0x97408) and __stack_chk_guard 0x5ff838.
+   The windows (prologue addi sp of each function on the path, objdump): snprintf 0x43af0 -> ___interceptor_snprintf
    96 -> ___interceptor_vsnprintf 2,160 -> musl vsnprintf 304 -> ___interceptor_vfprintf 48 -> musl vfprintf, so the
    glue to musl vfprintf's entry is 2,608 (0xa30, fm's number too), and with GXA's VF_DEPTH 5,552 below that entry
-   the route needs 8,160 <= 2 * ESTACK; printf_common (frame 2,240) is entered at 2,256 and 2,608. sprintf 0x451cc ->
+   the route needs 8,160 <= 2 * ESTACK; printf_common (frame 2,240) is entered at 2,256 and 2,608. fuzz_command's sprintf 0x451cc ->
    ___interceptor_sprintf 80 -> ___interceptor_vsprintf 2,160 -> musl vsprintf 0 (tail jump to the vsnprintf
    trampoline) -> ___interceptor_vsnprintf 2,160 -> musl vsnprintf 304 -> ___interceptor_vfprintf 48: glue 4,752,
    route 10,304 <= 3 * ESTACK. sh_asnprintf_mono lifts a window to any larger one. *)
 (* Modified by Theorem Labs, 2026-10: copied from lib/A/Rt/RtPFCmd.v for fuzz_command.asan-ubsan: module paths and that image's addresses (the two entry PCs, the stack-guard cells, the image hull and the image's read-only segments CMD_CR). *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the header gives this image's numbers where it gave fuzz_command.asan-ubsan's: the range 0x10000 .. 0x602000 for dest_off_globals (CMD_IMG_HI is kImgEnd of B/YG0f.v), the snprintf trampoline 0x43af0, the GOT word 0xa3e98 that musl vfprintf loads at 0x97408 and __stack_chk_guard 0x5ff838; CMD_SPRINTF_PC is 0 here, so the sprintf window chain is marked as fuzz_command's. The comment on the read-only list gives this image's read-only PT_LOADs, [0x10000, 0x31000) and [0x31000, 0xa1000) (the (base, size) pairs of CMD_SNP_CR), in place of fuzz_command.asan-ubsan's; RtPFDog.v, which this unit does not carry, is named as fuzz_command's. Its references to FMsnprintfFmI.v, FMsnprintfCr.v and FMgxaSeam.v now say that they cite this unit's copies of those files, the lib/B copies of this image, no longer call FF_fm, fm_cr or the seam fuzz_manifest's, name FF_fm and fm_cr, where they gave line numbers, and point at the seam's ro_covered premise there, where they gave another line; its references to lib/Prog/printf_facts_c.v, GXA's G_vfprintf_snf.v and GXA's VfprintfCall.v point at the printf pieces through pf_text, at the format-bound premise of vfprintf_snf_a_stmt and at the frm0 premise, where they named other lines; the comment on cmd_asnprintf_realizes no longer says how its other lines compare with the shared text's or calls that text fuzz_manifest's; the head comment names RtPFShared.v, RtPFPf.v, RtPFupoison.v and RtPFSx.v, where it gave them as copies of fuzz_manifest files, three of which fuzz_manifest does not have at main, no longer gives fuzz_command's call-site measurement and names lib/Prog/printf_facts_c.v as this unit's; it, the headings of the constants and of the two contracts and the comment on FR_cmd_intro no longer call the contracts, the constants and printf_facts_c's parse and text fuzz_command's. The 2026-10 line above on the copy from lib/A/Rt/RtPFCmd.v describes fuzz_command's lib/B/Rt/RtPFCmd.v, made for fuzz_command.asan-ubsan; this file's entry PCs, stack-guard cells, image hull and read-only segments are those of fuzz_segconf.asan-ubsan. The Modified by line above the made from line that names omx-clap-core/fuzz_preset's lib/Reusable/YGcallSnp.v is that file's own line, carried with it, and describes it. The comment on CMD_SNP_K and CMD_SP_K calls them the windows of the two contracts and gives 8,160 as the snprintf entry's route and 10,304 as fuzz_command's sprintf route, where it called them the windows at two entries, which this image, with no sprintf entry, does not have; the comment on cmd_args_slack and cmd_args_amem names pf_args_slack and pf_args_amem as this image's, of lib/B/FMgxaSeamDef.v and lib/B/RT_pf_sh.v, where it called them fuzz_manifest's, which at main has neither. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -66,7 +67,7 @@ Local Open Scope Z_scope.
 
 Module PF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Prog.printf_facts_c.
 
-(* ---- fuzz_command's constants ---- *)
+(* ---- this image's constants ---- *)
 Definition CMD_IMG_LO : Z := 0x10000.
 Definition CMD_IMG_HI : Z := kImgEnd.
 Definition CMD_SNPRINTF_PC : Z := 0x43af0.
@@ -74,7 +75,7 @@ Definition CMD_SPRINTF_PC : Z := 0.
 
 Definition CMD_GOTW : Z := 0xa3e98.
 Definition CMD_GUARD : Z := 0x5ff838.
-(* the windows at the two entries (header: glue + GXA's VF_DEPTH, 8,160 and 10,304) *)
+(* the windows of the two contracts (header: glue + GXA's VF_DEPTH): 8,160 at the snprintf entry, 10,304 on fuzz_command's sprintf route, this image having no sprintf entry *)
 Definition CMD_SNP_K : Z := 2 * ESTACK.
 Definition CMD_SP_K : Z := 3 * ESTACK.
 
@@ -82,8 +83,8 @@ Definition CMD_SP_K : Z := 3 * ESTACK.
 (* fuzz_command's conversions: every piece of its pf_parse *)
 Definition pf_cmd_piece (p : pf_piece) : Prop :=
 match p with PLit _ | Pd | Pc | Px04 | Px02 | Pllu | Ps | Pps => True end.
-(* the slack word after each string argument, and 8 bytes past its NUL, lie in application memory: fuzz_manifest's
-   FMgxaSeamDef.pf_args_slack and RT_pf_sh.pf_args_amem, copied so that this statement file needs no
+(* the slack word after each string argument, and 8 bytes past its NUL, lie in application memory: this image's
+   lib/B/FMgxaSeamDef.v pf_args_slack and lib/B/RT_pf_sh.v pf_args_amem, copied so that this statement file needs no
    route module *)
 Fixpoint cmd_args_slack (ws : list Z) (args : list pf_arg) : Prop :=
   match args, ws with
@@ -98,7 +99,7 @@ Fixpoint cmd_args_amem (ws : list Z) (args : list pf_arg) : Prop :=
   | _ :: a', _ :: w' => cmd_args_amem w' a'
   | _, _ => True
   end.
-(* fuzz_command's family in the shape of fuzz_manifest's FF_fm (FMsnprintfFmI.v:31-36): our pieces, the format a
+(* fuzz_command's family in the shape of FF_fm (this image's copy, FMsnprintfFmI.v): our pieces, the format a
    nonempty literal of the image below the GOT word, and the two argument facts *)
 Definition FR_cmd : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (ps : list pf_piece) (args : list pf_arg),
@@ -163,7 +164,7 @@ intros ps. induction ps as [|p ps IH]; intros args.
     destruct ((0 <=? k) && (k <=? Z.of_nat (length s2))); [|reflexivity]. rewrite IH. reflexivity.
 Qed.
 
-(* the family from fuzz_command's own parse and text, with the boolean check of the format and the arguments *)
+(* the family from printf_facts_c's parse and text, with the boolean check of the format and the arguments *)
 Lemma FR_cmd_intro : forall rd rs f ws T fmt ps args,
   fmt_at rd rs f fmt -> PF.pf_parse fmt = Some ps -> pf_args_asan rd rs ws (map arg_of args) ->
   PF.pf_text ps args = Some T -> pf_prec_pos (map piece_of ps) (map arg_of args) ->
@@ -191,10 +192,10 @@ exact (conj Hpos (conj Hlo (conj Hhi (conj Hsl (conj Hne' Ham))))).
 Qed.
 
 (* Every read-only byte of the image the proofs run on: the non-writable segments of its loaded image (tfibsegs,
-   lib/B/YB1v.v = images.AsanUbsan's loaded_segments: the R-- and R-X PT_LOADs of fuzz_command.asan-ubsan bbe55d24
-   rounded out to whole pages, [0x10000, 0x33000) and [0x33000, 0xa5000); lib/B/Rt/RtPFCv.v cmd_cr_segs pins it by
-   computation), the list the GXA route's seam asks of a contract (ro_covered, FMgxaSeam.v:345 of fuzz_manifest, whose
-   fm_cr, FMsnprintfCr.v:22, is the same expression). The lists of the two contracts, CMD_SNP_CR and CMD_SP_CR, have
+   lib/B/YB1v.v = images.AsanUbsan's loaded_segments: the R-- and R-X PT_LOADs of fuzz_segconf.asan-ubsan c3796c0b
+   rounded out to whole pages, [0x10000, 0x31000) and [0x31000, 0xa1000); lib/B/Rt/RtPFCv.v cmd_cr_segs pins it by
+   computation), the list the GXA route's seam asks of a contract (ro_covered, this unit's copy FMgxaSeam.v:356;
+   fm_cr, this image's copy FMsnprintfCr.v, is the same expression). The lists of the two contracts, CMD_SNP_CR and CMD_SP_CR, have
    the same literal body (each is CMD_CR by reflexivity), so a call site's premise unfolds to the two ranges; before
    2026-10-29 they were the word lists each chain named. *)
 Definition CMD_CR : list (Z * Z) := [(0x10000, 0x21000); (0x31000, 0x70000)].
@@ -251,7 +252,7 @@ dest_ok segs B ly S W regs mem d (sp_len T) -> amem_range d (sp_len T) ->
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sp_len T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sp_len T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sp_len T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:44) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 (* the argument slots below 2^47 (the vsnprintf interceptor's GXA-route premise) *) spZ regs + 8 * Z.of_nat (length xs) <= 2 ^ 47 ->
 (* the destination's slack word (GXA's range check asks app_mem (D + i + 7)) *) amem_range d (sp_len T + 8) ->
 SRr segs W (cfg_at segs pc regs mem md)
@@ -288,7 +289,7 @@ dest_ok segs B ly S W regs mem d (sp_len T) -> amem_range d (sp_len T) ->
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sp_len T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sp_len T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sp_len T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:44) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 (* the argument slots below 2^47 (the vsnprintf interceptor's GXA-route premise) *) spZ regs + 8 * Z.of_nat (length xs) <= 2 ^ 47 ->
 (* the destination's slack word (GXA's range check asks app_mem (D + i + 7)) *) amem_range d (sp_len T + 8) ->
 SRr segs W (cfg_at segs pc regs mem md)
@@ -314,11 +315,11 @@ eapply SRr_mono.
   split; [reflexivity|]. split; [exact Hf1|]. split; [exact Hf2|]. split; [apply ARU_nil in HA; exact HA | exact R].
 Qed.
 
-(* ---- snprintf in our text: fuzz_manifest's shared sh_asnprintf_realizes (RtPFShared.v) with ONE premise changed ----
+(* ---- snprintf in our text: the shared sh_asnprintf_realizes (RtPFShared.v) with ONE premise changed ----
    The shared text asks consts_view over cr; with cr the whole read-only image that covers the runtime-owned
    read-only bytes too, whose values come only from AR, which a call site does not carry. Our text asks instead the
-   unowned half, RtDefs.rt_rom_view (the premise the string contracts take), and keeps every other line of the shared
-   text verbatim; cmd_asnprintf_of_sh carries the shared text to ours given that rt_rom_view and the state give
+   unowned half, RtDefs.rt_rom_view (the premise the string contracts take);
+   cmd_asnprintf_of_sh carries the shared text to ours given that rt_rom_view and the state give
    consts_view over cr (for this image: RtPFCv.cmd_cr_consts_view, the owned half from AR). *)
 Definition cmd_asnprintf_realizes (FF : fmt_fam) (K gc gv img_lo img_hi : Z) (cr : list (Z * Z)) (pc : Z) : Prop :=
 forall ly S W regs mem md d n f (xs ws T : list Z) cval,
@@ -342,7 +343,7 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:44) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 SRr segs W (cfg_at segs pc regs mem md)
 (fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',
 c' = @cfg_at fx' segs (raZ regs) regs' mem' md' /\
@@ -364,7 +365,7 @@ intros FF K gc gv img_lo img_hi cr pc DV HS ly S W regs mem md d n f xs ws T cva
 exact (HS ly S W regs mem md d n f xs ws T cval Hpre HK HW R10 R11 R12 (DV ly S W regs mem md Hpre Hrom)).
 Qed.
 
-(* ---- fuzz_command's two contracts at FR_cmd ---- *)
+(* ---- the two contracts at FR_cmd ---- *)
 Definition asnprintf_sh (pc gotw guard : Z) : Prop :=
 cmd_asnprintf_realizes FR_cmd CMD_SNP_K gotw guard CMD_IMG_LO CMD_IMG_HI CMD_SNP_CR pc.
 Definition asprintf_shU (pc gotw guard : Z) : Prop :=

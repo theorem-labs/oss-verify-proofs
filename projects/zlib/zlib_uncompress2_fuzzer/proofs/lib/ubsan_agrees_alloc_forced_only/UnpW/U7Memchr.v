@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -8,7 +10,7 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -213,10 +215,10 @@ Record mchrH {RCa1 : RunCtx}  (mem : word -> option byte) (s : word) (buf : list
   HKn  : (K + 8 <= n)%Z;
   Hn64 : (n < 2 ^ 64)%Z;
   Hro  : rodata_clear mem }.
-Arguments MCHRH {RCa1}.  (* a worker (A1) tool *)
+Arguments MCHRH {RCa1}.
 
 Section MCHR.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable mem : word -> option byte.
   Variable s : word.
   Variable buf : list byte.

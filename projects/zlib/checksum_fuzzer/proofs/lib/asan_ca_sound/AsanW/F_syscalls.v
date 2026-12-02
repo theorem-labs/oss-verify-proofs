@@ -251,7 +251,7 @@ Lemma open_spec : forall RNG ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 
   (errno_addr tp + 4 <= ssp_guard \/ ssp_guard + 8 <= errno_addr tp)%Z ->
   (got_ssp + 8 <= errno_addr tp \/ errno_addr tp + 4 <= got_ssp)%Z ->
   (164 <= bv_unsigned tp)%Z ->
-  (* port727 (, LPS ): at_node NOpen's new conjunct, the path and its NUL below TASK_SIZE *)
+  (* at_node NOpen's new conjunct, the path and its NUL below TASK_SIZE *)
   (bv_unsigned a0 + Z.of_nat (length path) < 0x800000000000)%Z ->
   rng RNG lo (bv_unsigned sp - lo) ->
   rng RNG (errno_addr tp) 4 ->

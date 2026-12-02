@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamBase.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); short module qualifiers Mem., MState. written CJ.Lib.Mem/MState. (15x): in boxreg's require closure the short name Mem also matches lib.Lib.Mem, which shadows lib.CJ.Lib.Mem (Locate Module, build log seama-build-20261029T104119Z.log); fm's resolve to lib.CJ.Lib.* only (Locate on fm 7e395de08f5). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamBase.v to libreac/fuzz_boxreg.asan: module paths changed; 0 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); short module qualifiers Mem., MState. written CJ.Lib.Mem/MState. (15x): in boxreg's require closure the short name Mem also matches lib.Lib.Mem, which shadows lib.CJ.Lib.Mem (Locate Module, build log seama-build-20261029T104119Z.log); fm's resolve to lib.CJ.Lib.* only (Locate on fm). *)
 (* Step 1 of the evt -> SRr seam at musl vfprintf: the PRIMITIVE BRIDGES between the harness's
    view of memory and the CJ tree's.
 
@@ -27,7 +27,7 @@ Local Open Scope Z_scope.
 Definition cjstore (H : word -> bool) (mem : word -> option byte) : word -> option byte :=
   mrestrict H mem.
 
-(* a Theorem Labs lane's premise (a working branch 445e498a469 lib/A/FMbz_str.v:288), restated here because
+(* a Theorem Labs lane's premise (lib/A/FMbz_str.v:288), restated here because
    a Theorem Labs lane dropped it from asnprintf_realizes (design/SNPRINTF-SHARED.md section 3): the mutable
    store holds no byte at a read-only address and none above the user address limit.  The CJ engine
    asks for it under the name mem_inv at every walk. *)

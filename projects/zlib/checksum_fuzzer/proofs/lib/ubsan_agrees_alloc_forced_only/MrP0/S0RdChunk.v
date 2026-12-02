@@ -140,7 +140,7 @@ Proof.
   pose proof HOWN as [(Ld & _ & HKL & _) [_ HG]]. unfold G_rd in HG.
   pose proof (kl_minv _ _ _ HKL) as MINV.
   assert (SPW : sp_window_lo <= bv_unsigned (vm_init_sp (m_vmmaps mo)) <= sp_window_hi)
-    by (destruct MINV as (_ & _ & _ & _ & _ & _ & _ & _ & _ & X & _); exact X).   (* port727: minv + reader *)
+    by (destruct MINV as (_ & _ & _ & _ & _ & _ & _ & _ & _ & X & _); exact X).   (* minv + reader *)
   set (V := m_vmmaps mo) in *.
   rewrite HG.
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>

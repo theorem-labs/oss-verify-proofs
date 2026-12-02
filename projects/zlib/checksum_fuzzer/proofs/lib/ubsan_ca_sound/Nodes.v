@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, module paths for zlib/checksum_fuzzer *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * Nodes — generic syscall nodes for the shape algebra, via the verified checker.
 
@@ -140,7 +143,7 @@ Proof.
   - apply materialize_model_accesses_no_lazy. exact Hlazy.
 Qed.
 
-(** Tier-2b port: a syscall with a single checked outcome never has a spurious refusal (a spurious
+(** a syscall with a single checked outcome never has a spurious refusal (a spurious
     refusal needs a second, non-refusal outcome). *)
 Lemma no_spurious_det : forall i model eff0 m0 evs0,
   (forall eff m' evs, check_syscall i eff model = CheckOk m' evs -> eff = eff0) ->
@@ -200,7 +203,7 @@ Proof.
   apply (node_chk_ev ms model x8 I effs ms' (fun _ => []) Hh Hsvc Hok); auto.
 Qed.
 
-(** Tier-2b port: an allocation arm whose successors are its grants (non-refusals), with at least one
+(** an allocation arm whose successors are its grants (non-refusals), with at least one
     grant [i0].  Its family is off at [alloc_forced_cfg], so beside the grant every refusal is spurious
     and the filtered step only grants; the converse only has to cover the non-refusal answers. *)
 Lemma node_chk_w : forall ms model x8 (I : Type) (effs : I -> SyscallEffect) (ms' : I -> Model) (i0 : I),

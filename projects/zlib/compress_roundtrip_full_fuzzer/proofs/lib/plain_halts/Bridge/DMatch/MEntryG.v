@@ -1,0 +1,378 @@
+(** * Bridge.DMatch.MEntryG — B5 (            ,           ): the deflate entry at EVERY harness geometry.
+
+    [MEntryGz] relates gzio's entry (deflateInit2 at wrap 2, windowBits 15, memLevel 8) to RT's.  This file is the
+    same entry at any wrap (0 raw, 1 zlib, 2 gzip), any window bits [w] and any memory level [m]:
+    - S5: [RefDeflSafeI5b.dFg] at (wrap, w, m) over the malloc junk [G] ([dinitG]; already parametric);
+    - RT: [deflate_reset (cf_geom_g wrap lv w m sg) wrap] with S5's junk installed ([rt_t0g]);
+    - [dm_entry_g]: [dst_rel] at the entry, for every junk, level 0-9 and strategy;
+    - [dm_entry_g_mt]: [mt_inv_g w m] at RT's entry ([DMatchDefsG]), at [geom_ok w m];
+    - [dinitG_gz] / [rt_t0g_gz]: [MEntryGz]'s states are the case (2, 15, 8), by reflexivity.
+    NEW; it Requires [MEntryGz] for its junk machinery and changes nothing there.  Pure Gallina; no axiom. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState DeflateLz Deflate DeflateSafe RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate Checksum BuildChain.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts Require ZRepro SwTally ZRTreeFacts ZRTreeState RtGzJ RtGzK.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require BrCrc.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch Require Import DMatchDefs DMatchDefsG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch Require MEntry MEntryGz.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.Risk Require MsDefs.
+Import ListNotations.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Open Scope Z_scope.
+
+Module SI5b := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI5b.
+Module ZD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.
+Module RK2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.
+Module MG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch.MEntryGz.
+
+(* ------------------------------------------------------------------------- *)
+(* 1.  The two entry states                                                  *)
+(* ------------------------------------------------------------------------- *)
+
+Definition dinitG (G : N -> Z -> Z) (wrap w m lv sg : Z) : DS.deflate_state :=
+  SI5b.dFg 0%N 1%N 2%N 3%N 4%N (G 0%N) (G 1%N) (G 2%N) (G 3%N) (G 4%N) MG.cs0g wrap w m lv sg 8.
+
+Definition s5_callg (G : N -> Z -> Z) (wrap w m lv sg : Z) (inp : list Z) (ao : Z) : DS.cstrm :=
+  DS.cstrm_of_call (mkZCall (map (fun v => v mod 256) inp) ao (DS.zstrm_of_cs (DS.ds_strm (dinitG G wrap w m lv sg)))).
+
+Definition s5_entryg (G : N -> Z -> Z) (wrap w m lv sg : Z) (inp : list Z) (ao : Z) : DS.deflate_state :=
+  DS.set_strm (dinitG G wrap w m lv sg) (s5_callg G wrap w m lv sg inp ao).
+
+Definition rt_t0g (G : N -> Z -> Z) (wrap w m lv sg : Z) : RD.DSt :=
+  RK2.setD_junkk (MG.jk_of (dinitG G wrap w m lv sg)) (RD.deflate_reset (cf_geom_g wrap lv w m sg) wrap).
+
+Definition rt_entryg (G : N -> Z -> Z) (wrap w m lv sg : Z) (inp : list Z) (ao : Z) : RD.DSt :=
+  RD.setD_strm (RD.setZ_availout ao (RD.setZ_in inp (RD.d_strm (rt_t0g G wrap w m lv sg)))) (rt_t0g G wrap w m lv sg).
+
+(** gzio's states are the case (2, 15, 8) *)
+Lemma dinitG_gz : forall G lv sg, dinitG G 2 15 8 lv sg = MG.dinitG2s G lv sg.
+Proof. reflexivity. Qed.
+Lemma rt_entryg_gz : forall G lv sg inp ao, rt_entryg G 2 15 8 lv sg inp ao = MG.rt_gz_entrys G lv sg inp ao.
+Proof. reflexivity. Qed.
+Lemma s5_entryg_gz : forall G lv sg inp ao, s5_entryg G 2 15 8 lv sg inp ao = MG.s5_gz_entrys G lv sg inp ao.
+Proof. reflexivity. Qed.
+
+(* ------------------------------------------------------------------------- *)
+(* 2.  Sizes                                                                 *)
+(* ------------------------------------------------------------------------- *)
+
+Lemma shl1_pos : forall k, 0 <= k -> 1 <= Z.shiftl 1 k.
+Proof.
+  intros k Hk. rewrite Z.shiftl_1_l. pose proof (Z.pow_le_mono_r 2 0 k ltac:(lia) Hk). cbn in *. lia.
+Qed.
+
+Lemma shl1_w : forall w, 9 <= w <= 15 -> 512 <= Z.shiftl 1 w <= 32768.
+Proof.
+  intros w Hw. rewrite Z.shiftl_1_l.
+  pose proof (Z.pow_le_mono_r 2 9 w ltac:(lia) ltac:(lia)).
+  pose proof (Z.pow_le_mono_r 2 w 15 ltac:(lia) ltac:(lia)).
+  change (2 ^ 9) with 512 in *. change (2 ^ 15) with 32768 in *. lia.
+Qed.
+
+(* ------------------------------------------------------------------------- *)
+(* 3.  The relations at the entry                                            *)
+(* ------------------------------------------------------------------------- *)
+
+Lemma g_cfg_eq : forall G wrap w m lv sg, 0 <= lv <= 9 ->
+  DS.ds_good_match (dinitG G wrap w m lv sg) = RC.dg_good_match (cf_geom_g wrap lv w m sg)
+  /\ DS.ds_max_lazy_match (dinitG G wrap w m lv sg) = RC.dg_max_lazy_match (cf_geom_g wrap lv w m sg)
+  /\ DS.ds_nice_match (dinitG G wrap w m lv sg) = RC.dg_nice_match (cf_geom_g wrap lv w m sg)
+  /\ DS.ds_max_chain_length (dinitG G wrap w m lv sg) = RC.dg_max_chain_length (cf_geom_g wrap lv w m sg).
+Proof.
+  intros G wrap w m lv sg Hl.
+  destruct (MG.gz_levels lv Hl) as [ -> | [ -> | [ -> | [ -> | [ -> | [ -> | [ -> | [ -> | [ -> | -> ] ] ] ] ] ] ] ] ];
+    (split; [|split; [|split]]); reflexivity.
+Qed.
+
+Lemma g_geom_rel : forall G wrap w m lv sg inp ao, 0 <= lv <= 9 ->
+  geom_rel (s5_entryg G wrap w m lv sg inp ao) (rt_entryg G wrap w m lv sg inp ao).
+Proof.
+  intros G wrap w m lv sg inp ao Hl.
+  destruct (g_cfg_eq G wrap w m lv sg Hl) as (C1 & C2 & C3 & C4).
+  unfold geom_rel. cbv zeta.
+  change (RD.d_cfg (rt_entryg G wrap w m lv sg inp ao)) with (cf_geom_g wrap lv w m sg).
+  unfold s5_entryg. autorewrite with s5f_strm.
+  split; [cbn [DS.ds_level dinitG SI5b.dFg]; unfold cf_geom_g, RC.defl_geom_wrap; cbn [RC.dg_level];
+          symmetry; apply MEntry.m_zdefl_level; lia|].
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [exact C1|]. split; [exact C2|]. split; [exact C3|]. split; [exact C4|].
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  reflexivity.
+Qed.
+
+Lemma g_head_len : forall G wrap w m lv sg,
+  arr_len (DS.ds_head (dinitG G wrap w m lv sg)) = Z.shiftl 1 (m + 7).
+Proof.
+  intros G wrap w m lv sg. cbn [DS.ds_head dinitG SI5b.dFg].
+  rewrite arr_len_fill, arr_len_set. unfold ZD.blk_ush. rewrite arr_len_init. reflexivity.
+Qed.
+
+Lemma g_head0 : forall G wrap w m lv sg i, 0 <= i < Z.shiftl 1 (m + 7) ->
+  arr_get (DS.ds_head (dinitG G wrap w m lv sg)) i = 0.
+Proof. intros G wrap w m lv sg i Hi. unfold dinitG. apply SI5b.dFg_head0. exact Hi. Qed.
+
+Lemma rt_g_head : forall G wrap w m lv sg inp ao i, 0 <= i < Z.shiftl 1 (m + 7) ->
+  RD.ls_head (RD.d_ls (rt_entryg G wrap w m lv sg inp ao)) i = 0.
+Proof.
+  intros G wrap w m lv sg inp ao i Hi.
+  change (RD.ls_head (RD.d_ls (rt_entryg G wrap w m lv sg inp ao)) i)
+    with (if (0 <=? i) && (i <? RC.dg_hash_size (cf_geom_g wrap lv w m sg)) then RD.NIL else Base.zzero i).
+  change (RC.dg_hash_size (cf_geom_g wrap lv w m sg)) with (Z.shiftl 1 (m + 7)).
+  replace ((0 <=? i) && (i <? Z.shiftl 1 (m + 7))) with true
+    by (symmetry; rewrite andb_true_iff, Z.leb_le, Z.ltb_lt; lia).
+  reflexivity.
+Qed.
+
+Lemma g_lz_rel : forall G wrap w m lv sg inp ao,
+  lz_rel (s5_entryg G wrap w m lv sg inp ao) (rt_entryg G wrap w m lv sg inp ao).
+Proof.
+  intros G wrap w m lv sg inp ao.
+  unfold lz_rel. cbv zeta.
+  unfold s5_entryg. autorewrite with s5f_strm.
+  pose proof (SI5b.init_u32_range (G 0%N) 164 0) as Rpm.
+  pose proof (SI5b.init_u32_range (G 0%N) 176 0) as Rms.
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [rewrite g_head_len; reflexivity|].
+  split; [intros i _; reflexivity|].
+  split; [intros i _; reflexivity|].
+  split.
+  { intros i Hi. change (DS.ds_hash_size (dinitG G wrap w m lv sg)) with (Z.shiftl 1 (m + 7)) in Hi.
+    rewrite (g_head0 G wrap w m lv sg i Hi), (rt_g_head G wrap w m lv sg inp ao i Hi). reflexivity. }
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split.
+  { change (DS.ds_prev_match (dinitG G wrap w m lv sg)) with (init_u32 (G 0%N) 164 0).
+    change (RD.ls_prevmatch (RD.d_ls (rt_entryg G wrap w m lv sg inp ao))) with (init_u32 (G 0%N) 164 0).
+    symmetry. apply wrap32_id. exact Rpm. }
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split.
+  { change (DS.ds_match_start (dinitG G wrap w m lv sg)) with (init_u32 (G 0%N) 176 0).
+    change (RD.ls_matchstart (RD.d_ls (rt_entryg G wrap w m lv sg inp ao))) with (init_u32 (G 0%N) 176 0).
+    symmetry. apply wrap32_id. exact Rms. }
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; reflexivity.
+Qed.
+
+Lemma g_bw_rel : forall G wrap w m lv sg inp ao, 0 <= m ->
+  bw_rel (s5_entryg G wrap w m lv sg inp ao) (RT.ts_bw (RD.d_ts (rt_entryg G wrap w m lv sg inp ao))).
+Proof.
+  intros G wrap w m lv sg inp ao Hm. unfold bw_rel, pend_rel.
+  unfold s5_entryg. autorewrite with s5f_strm.
+  pose proof (shl1_pos (m + 6) ltac:(lia)) as P.
+  split; [|split; reflexivity].
+  split; [cbn [DS.ds_pending_out dinitG SI5b.dFg]; lia|].
+  split; [cbn [DS.ds_pending dinitG SI5b.dFg]; lia|].
+  split; [cbn [DS.ds_pending_out DS.ds_pending DS.ds_pending_buf dinitG SI5b.dFg];
+          unfold ZD.blk_bytes; rewrite arr_len_init; lia|].
+  reflexivity.
+Qed.
+
+Lemma g_sym_rel : forall G wrap w m lv sg inp ao, 0 <= m ->
+  sym_rel (s5_entryg G wrap w m lv sg inp ao) (rt_entryg G wrap w m lv sg inp ao).
+Proof.
+  intros G wrap w m lv sg inp ao Hm. unfold sym_rel. cbv zeta.
+  unfold s5_entryg. autorewrite with s5f_strm.
+  pose proof (shl1_pos (m + 6) ltac:(lia)) as P.
+  cbn [DS.ds_sym_next DS.ds_sym_end DS.ds_lit_bufsize DS.ds_pending_buf DS.ds_pending_out DS.ds_pending
+       dinitG SI5b.dFg].
+  unfold ZD.blk_bytes. rewrite arr_len_init.
+  split; [reflexivity|].
+  split; [lia|].
+  split; [intros i Hi; lia|].
+  split; [lia|].
+  intros H. lia.
+Qed.
+
+Local Ltac tsx :=
+  cbn [RD.d_ts RD.setD_strm RD.setD_ts RD.setD_ls rt_entryg rt_t0g RK2.setD_junkk MG.jk_of RK2.jk_ts].
+
+(** The trees: [MEntryGz.gz_tree_rel]'s proof never reads the geometry, so it carries verbatim. *)
+Lemma g_tree_rel : forall G wrap w m lv sg inp ao,
+  tree_rel (s5_entryg G wrap w m lv sg inp ao) (rt_entryg G wrap w m lv sg inp ao).
+Proof.
+  intros G wrap w m lv sg inp ao. unfold tree_rel. cbv zeta.
+  unfold s5_entryg. autorewrite with s5f_strm. tsx.
+  set (S := dinitG G wrap w m lv sg).
+  change (RT.ts_trees (RT.tr_init (RK2.ts_keep (MG.ts_of S))) RT.TK_L)
+    with (RT.t_setfreq (RT.tree_zero_freq (Z.to_nat RT.L_CODES) 0
+            (MG.tree_of 573 (DS.ds_dyn_ltree_fc S) (DS.ds_dyn_ltree_dl S))) RT.END_BLOCK 1).
+  change (RT.ts_trees (RT.tr_init (RK2.ts_keep (MG.ts_of S))) RT.TK_D)
+    with (RT.tree_zero_freq (Z.to_nat RT.D_CODES) 0 (MG.tree_of 61 (DS.ds_dyn_dtree_fc S) (DS.ds_dyn_dtree_dl S))).
+  change (RT.ts_trees (RT.tr_init (RK2.ts_keep (MG.ts_of S))) RT.TK_BL)
+    with (RT.tree_zero_freq (Z.to_nat RT.BL_CODES) 0 (MG.tree_of 39 (DS.ds_bl_tree_fc S) (DS.ds_bl_tree_dl S))).
+  split.
+  { intros i Hi. unfold DS.HEAP_SIZE in Hi.
+    unfold RT.t_setfreq. cbn [RT.tr_fc]. unfold Base.zset. unfold MG.tree_of. rewrite MG.tzf_fc. cbv beta.
+    change (Z.of_nat (Z.to_nat RT.L_CODES)) with 286. unfold RT.END_BLOCK.
+    unfold S, dinitG. cbn [DS.ds_dyn_ltree_fc SI5b.dFg]. unfold DS.END_BLOCK, DS.L_CODES.
+    rewrite !arr_get_set.
+    assert (Hinb : arr_inb (arr_fill (DS.arr_u16_of (G 0%N) 212 4 573) 0 286 0) 256 = true).
+    { unfold arr_inb. rewrite arr_len_fill. unfold DS.arr_u16_of. rewrite arr_len_init. reflexivity. }
+    rewrite Hinb.
+    destruct (Z.eqb_spec i 256) as [->|Hne].
+    - reflexivity.
+    - rewrite (proj2 (Z.eqb_neq 256 i)) by lia. cbn [andb].
+      symmetry. apply MG.fill_tzf; [unfold DS.arr_u16_of; rewrite arr_len_init; lia | lia]. }
+  split.
+  { intros i Hi.
+    change (RT.tr_dl (RT.t_setfreq (RT.tree_zero_freq (Z.to_nat RT.L_CODES) 0
+              (MG.tree_of 573 (DS.ds_dyn_ltree_fc S) (DS.ds_dyn_ltree_dl S))) RT.END_BLOCK 1) i)
+      with (RT.t_len (RT.t_setfreq (RT.tree_zero_freq (Z.to_nat RT.L_CODES) 0
+              (MG.tree_of 573 (DS.ds_dyn_ltree_fc S) (DS.ds_dyn_ltree_dl S))) RT.END_BLOCK 1) i).
+    rewrite BuildChain.dl_setfreq, ZRTreeFacts.tree_zero_freq_len.
+    unfold RT.t_len, MG.tree_of. cbn [RT.tr_dl].
+    symmetry. apply MG.nn_in_eq; [unfold DS.HEAP_SIZE in Hi; lia|].
+    unfold S, dinitG. cbn [DS.ds_dyn_ltree_dl SI5b.dFg]. apply SI5b.u16_cells. }
+  split.
+  { intros i Hi. unfold MG.tree_of. rewrite MG.tzf_fc. cbv beta.
+    change (Z.of_nat (Z.to_nat RT.D_CODES)) with 30.
+    unfold S, dinitG. cbn [DS.ds_dyn_dtree_fc SI5b.dFg]. unfold DS.D_CODES in *.
+    symmetry. apply MG.fill_tzf; [unfold DS.arr_u16_of; rewrite arr_len_init; lia | lia]. }
+  split.
+  { intros i Hi. rewrite MG.tzf_dl. unfold MG.tree_of. cbn [RT.tr_dl].
+    symmetry. apply MG.nn_in_eq; [unfold DS.D_CODES in Hi; lia|].
+    unfold S, dinitG. cbn [DS.ds_dyn_dtree_dl SI5b.dFg]. apply SI5b.u16_cells. }
+  split.
+  { intros i Hi. unfold MG.tree_of. rewrite MG.tzf_fc. cbv beta.
+    change (Z.of_nat (Z.to_nat RT.BL_CODES)) with 19.
+    unfold S, dinitG. cbn [DS.ds_bl_tree_fc SI5b.dFg]. unfold DS.BL_CODES in *.
+    symmetry. apply MG.fill_tzf; [unfold DS.arr_u16_of; rewrite arr_len_init; lia | lia]. }
+  split.
+  { intros i Hi. rewrite MG.tzf_dl. unfold MG.tree_of. cbn [RT.tr_dl].
+    symmetry. apply MG.nn_in_eq; [unfold DS.BL_CODES in Hi; lia|].
+    unfold S, dinitG. cbn [DS.ds_bl_tree_dl SI5b.dFg]. apply SI5b.u16_cells. }
+  split.
+  { intros i Hi. unfold DS.MAX_BITS in Hi.
+    change (RT.ts_blcount (RT.tr_init (RK2.ts_keep (MG.ts_of S))) i)
+      with (if (0 <=? i) && (i <? 16) then arr_get (DS.ds_bl_count S) i else 0).
+    replace ((0 <=? i) && (i <? 16)) with true by (symmetry; rewrite andb_true_iff, Z.leb_le, Z.ltb_lt; lia).
+    reflexivity. }
+  split; [intros i _; reflexivity|].
+  split; [intros i _; reflexivity|].
+  split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+  split; [reflexivity|]. split; [reflexivity|].
+  split; [reflexivity|]. split; [reflexivity|].
+  reflexivity.
+Qed.
+
+(** The stream: the call on both sides; the check value is the wrap's start (gzip: crc32's, through
+    [BrCrc.br_crc32_init]; zlib / raw: the same term on both sides). *)
+Lemma g_strm_rel : forall G wrap w m lv sg inp ao, Forall (fun b => 0 <= b < 256) inp ->
+  strm_rel (s5_entryg G wrap w m lv sg inp ao) (rt_entryg G wrap w m lv sg inp ao) [] [].
+Proof.
+  intros G wrap w m lv sg inp ao Hb.
+  unfold strm_rel. cbv zeta.
+  unfold s5_entryg, s5_callg. autorewrite with s5f_strm.
+  rewrite (MG.map_mod_bytes inp Hb).
+  cbn [DS.cstrm_of_call DS.cs_input DS.cs_next_in DS.cs_avail_in zc_input zc_avail_out zc_strm].
+  assert (Hz0 : 0 <= zlength inp) by apply zlength_nonneg.
+  split; [lia|]. split; [exact Hz0|]. split; [rewrite arr_len_of_list; lia|].
+  split.
+  { intros i Hi. rewrite arr_len_of_list in Hi. rewrite MEntry.m_arr_get_of_list by exact Hi.
+    apply (Forall_nth (fun b => 0 <= b < 256) inp); [exact Hb | unfold zlength in Hi; lia]. }
+  split; [apply MEntry.m_slice_of_list|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [reflexivity|].
+  split; [|reflexivity].
+  (* the check value: gzip's crc32 start, or the same adler start on both sides *)
+  destruct (Z.eqb_spec wrap 2) as [->|_]; [exact (eq_sym BrCrc.br_crc32_init)|reflexivity].
+Qed.
+
+Theorem dm_entry_g : forall G wrap w m lv sg inp ao, 0 <= m -> 0 <= lv <= 9 -> Forall (fun b => 0 <= b < 256) inp ->
+  dst_rel (s5_entryg G wrap w m lv sg inp ao) (rt_entryg G wrap w m lv sg inp ao) [] [].
+Proof.
+  intros G wrap w m lv sg inp ao Hm Hl Hb. unfold dst_rel.
+  split; [exact (g_geom_rel G wrap w m lv sg inp ao Hl)|].
+  split; [exact (g_lz_rel G wrap w m lv sg inp ao)|].
+  split; [exact (g_bw_rel G wrap w m lv sg inp ao Hm)|].
+  split; [exact (g_sym_rel G wrap w m lv sg inp ao Hm)|].
+  split; [exact (g_tree_rel G wrap w m lv sg inp ao)|].
+  exact (g_strm_rel G wrap w m lv sg inp ao Hb).
+Qed.
+
+(* ------------------------------------------------------------------------- *)
+(* 4.  mt_inv_g at RT's entry                                                *)
+(* ------------------------------------------------------------------------- *)
+
+Lemma rt_g_scalars : forall G wrap w m lv sg inp ao,
+  let l := RD.d_ls (rt_entryg G wrap w m lv sg inp ao) in
+  RD.ls_strstart l = 0 /\ RD.ls_lookahead l = 0 /\ RD.ls_blockstart l = 0 /\ RD.ls_insert l = 0
+  /\ RD.ls_matchlen l = 2 /\ RD.ls_prevlen l = 2 /\ RD.ls_matchavail l = 0 /\ RD.ls_highwater l = 0
+  /\ RD.ls_windowsize l = 2 * Z.shiftl 1 w.
+Proof. intros G wrap w m lv sg inp ao l. repeat split; reflexivity. Qed.
+
+Theorem dm_entry_g_mt : forall G wrap w m lv sg inp ao,
+  geom_ok w m -> 0 <= wrap <= 2 -> 0 <= lv <= 9 -> 0 <= sg <= 4 -> Chunk.zlen inp < 67108864 ->
+  mt_inv_g w m (rt_entryg G wrap w m lv sg inp ao).
+Proof.
+  intros G wrap w m lv sg inp ao Hg Hwr Hl Hsg Hcap.
+  pose proof Hg as (Hw & Hm).
+  assert (Hlv : RC.dg_level (cf_geom_g wrap lv w m sg) = lv)
+    by (unfold cf_geom_g, RC.defl_geom_wrap; cbn [RC.dg_level]; apply MEntry.m_zdefl_level; lia).
+  assert (Hz0 : 0 <= Chunk.zlen inp) by (unfold Chunk.zlen; lia).
+  pose proof (shl1_w w Hw) as Ws.
+  pose proof (shl1_pos (m + 7) ltac:(lia)) as Hs.
+  destruct (rt_g_scalars G wrap w m lv sg inp ao) as (Ss & Sla & Sbs & Sins & Sml & Spl & Sma & Shw & Sws).
+  assert (Ewr : RD.d_wrap (rt_entryg G wrap w m lv sg inp ao) = wrap) by reflexivity.
+  assert (Ein : RD.zs_in (RD.d_strm (rt_entryg G wrap w m lv sg inp ao)) = inp) by reflexivity.
+  assert (Edn : RD.zs_done (RD.d_strm (rt_entryg G wrap w m lv sg inp ao)) = []) by reflexivity.
+  assert (Eti : RD.zs_totalin (RD.d_strm (rt_entryg G wrap w m lv sg inp ao)) = 0) by reflexivity.
+  constructor.
+  all: try change (RD.d_cfg (rt_entryg G wrap w m lv sg inp ao)) with (cf_geom_g wrap lv w m sg).
+  - exact Hg.
+  - rewrite Hlv. lia.
+  - rewrite Ewr, Hlv. reflexivity.
+  - rewrite Ewr. exact Hwr.
+  - unfold rb_ok. rewrite Ewr, Eti, Ein. split; [lia|]. lia.
+  - constructor.
+    all: try change (RD.d_cfg (rt_entryg G wrap w m lv sg inp ao)) with (cf_geom_g wrap lv w m sg).
+    + unfold MsDefs.ms_chain_ok. split.
+      * intros i Hi. change (RC.dg_hash_size (cf_geom_g wrap lv w m sg)) with (Z.shiftl 1 (m + 7)) in Hi.
+        rewrite (rt_g_head G wrap w m lv sg inp ao i Hi). unfold RD.NIL. split; [lia | left; reflexivity].
+      * exists (fun _ => False). unfold MsDefs.ms_prev_cl. split; [|intros q Hq; destruct Hq].
+        intros i Hi. left. change (RC.dg_hash_size (cf_geom_g wrap lv w m sg)) with (Z.shiftl 1 (m + 7)) in Hi.
+        exact (rt_g_head G wrap w m lv sg inp ao i Hi).
+    + change (RC.dg_w_size (cf_geom_g wrap lv w m sg)) with (Z.shiftl 1 w). lia.
+    + reflexivity.
+    + rewrite Sws. reflexivity.
+    + rewrite Ss. lia.
+    + rewrite Sla. lia.
+    + rewrite Ss, Sla, Sws. lia.
+    + rewrite Sins, Ss. lia.
+    + reflexivity.
+    + split; [change (RC.dg_hash_size (cf_geom_g wrap lv w m sg)) with (Z.shiftl 1 (m + 7)); lia | reflexivity].
+    + exists w. split; [lia|]. change (RC.dg_w_size (cf_geom_g wrap lv w m sg)) with (Z.shiftl 1 w).
+      apply Z.shiftl_1_l.
+  - intros _. unfold MsDefs.ms_fast_inv. rewrite Sml, Spl. unfold RC.MIN_MATCH. lia.
+  - intros _. unfold MsDefs.ms_slow_inv. rewrite Sml. unfold RC.MIN_MATCH.
+    split; [left; lia | intros H; lia].
+  - intros i Hi.
+    change (RD.ls_window (RD.d_ls (rt_entryg G wrap w m lv sg inp ao)) i)
+      with (arr_get (DS.ds_window (dinitG G wrap w m lv sg)) i).
+    unfold dinitG. cbn [DS.ds_window SI5b.dFg]. unfold ZD.blk_bytes. rewrite arr_get_init.
+    apply SI5b.init_u8_range.
+  - left. exact Sma.
+  - rewrite Sml, Spl. lia.
+  - rewrite Sbs, Ss. lia.
+  - rewrite Shw. pose proof (Z.pow_pos_nonneg 2 w ltac:(lia) ltac:(lia)). lia.
+  - exists 0. rewrite Edn, Ss, Sla, Sbs, Sml. change (Chunk.zlen (@nil Z)) with 0.
+    unfold RC.MIN_MATCH. split; [lia|]. split; [lia|]. split; [lia|]. split; intros H; lia.
+  - (* B4: the entry's block is empty (block_start = strstart = 0, no symbol); the call's input is inp *)
+    split; [apply blk_ok_flushed; [reflexivity | rewrite Sws; pose proof (shl1_pos w ltac:(lia)); lia | rewrite Ss, Sbs, Sma; lia]|].
+    rewrite Ein. change (2 ^ 16) with 65536. change (2 ^ 32) with 4294967296. lia.
+  - rewrite Sml. unfold RC.MIN_MATCH. intros H; lia.
+  - unfold cf_strat. change (RC.dg_strategy (cf_geom_g wrap lv w m sg)) with sg. unfold RT.Z_FIXED. lia.
+Qed.

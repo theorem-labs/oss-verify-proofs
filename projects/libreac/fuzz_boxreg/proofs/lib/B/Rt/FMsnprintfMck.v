@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE30.v, with its module paths and addresses changed; 29 of its 61 lines of code are new or changed and 1526 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfMck.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); names TfibSyms -> BoxregSyms; re-pointed Requires: FMupoison -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfMck.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); names TfibSyms -> BoxregSyms; re-pointed Requires: FMupoison -> lib.A.Rt. *)
 (* ARU entry facts for the ports of the donor's memcpy and memset interceptor proofs (FMsnprintfMc*.v, FMsnprintfMs*.v): the
    fields of ecall_preU (Poison's FMupoison.v) on the real memory, and the interceptors' constant regions
    (A/AE2y.v icpt_rodata_ok) on the real memory. The stack window and the image cells are not user-poisoned shadow

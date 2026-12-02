@@ -47,7 +47,7 @@ Section S.
   Notation GARM cx ly Lb X := (garm_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
 
-  (* the 1.3.1 register homes of M_A, M_L moved to 1.4 by tools/regmap_text_gr.py (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of M_A, M_L moved to 1.4 (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   (* in M_L and M_A, ra = S+8 (the mode pointer; 1.4 stores the mode through ra at 0x91798, sw a1,0(ra)) and s7 is the free x7, from the g27 probe Pg27match2; the 1.3.1 homes map had put S+8 in s7 and a free word in ra *)
   Definition M_L (cx : ictx) (ly : ilay) (st : ist) (from copy k : Z) (x1 x5 x6 x7 : word) (m : amem) : machine_state :=
     MS (mkR (Z_to_bv 64 (c_p cx + 8)) (Z_to_bv 64 (l_SPA ly)) gp tp x5 x6 (Z_to_bv 64 (c_p cx + 56)) (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))

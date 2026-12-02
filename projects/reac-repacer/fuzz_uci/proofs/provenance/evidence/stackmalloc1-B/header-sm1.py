@@ -29,7 +29,7 @@ LINES = {
     'B/Rt/YF0r.v': (
         'copied from proofs/libreac/fuzz_grant/lib/Rt/YF0r.v',
         '(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/B/Rt/YF0r.v of the release at recipes commit '
-        f'4f87de75d67 (donor image {DONOR}) to reac-repacer/fuzz_uci image B ({TARGET}) by port_core 0e4e065eab9f: module '
+        f'internal (donor image {DONOR}) to reac-repacer/fuzz_uci image B ({TARGET}) by port_core 0e4e065eab9f: module '
         'paths changed and every image value read from image B: the probe points FS_ENTRY 0x3c1b8, FS_LOOP 0x3c24c, FS_FOUND '
         '0x3c2c4 (its bit-vector literal 246468), FS_SDFF 0x3c2f0, FS_SDSH 0x3c30c; TP 0x5d2090 and TSD 0x5f3438; the code '
         "table's ranges at fuzz_uci's symbols, without fuzz_grant's __asan_stack_malloc_0 / _2 / _4 (fuzz_uci links class 1 "
@@ -41,7 +41,7 @@ LINES = {
     'B/Rt/YF0s.v': (
         'copied from proofs/libreac/fuzz_grant/lib/Rt/YF0s.v',
         '(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/B/Rt/YF0s.v of the release at recipes commit '
-        f'4f87de75d67 (donor image {DONOR}) to reac-repacer/fuzz_uci image B ({TARGET}) by port_core 0e4e065eab9f: module '
+        f'internal (donor image {DONOR}) to reac-repacer/fuzz_uci image B ({TARGET}) by port_core 0e4e065eab9f: module '
         'paths changed, GrantSyms renamed UciSyms, and the image values read from image B: the image end IMG_TOP 0x5f4000 = '
         '6242304 of lib/B/YImgTop.v, its eighth 780288 and the low-shadow bound kLowShadowBeg + 780288 = 2148227072; the '
         "thread-object cells T + 48 / T + 56 holding 0x5d27c8 / 0x5d28a4 of fuzz_uci's certificate lib/B/YF0m.v. The "
@@ -49,7 +49,7 @@ LINES = {
     'Reusable/YF0v.v': (
         'copied from proofs/libreac/fuzz_grant/lib/YF0v.v',
         '(* Modified by Theorem Labs: copied from proofs/libreac/fuzz_grant/lib/Reusable/YF0v.v of the release at recipes '
-        f'commit 4f87de75d67 (donor image {DONOR}) to reac-repacer/fuzz_uci, for image B ({TARGET}) by port_core '
+        f'commit internal (donor image {DONOR}) to reac-repacer/fuzz_uci, for image B ({TARGET}) by port_core '
         '0e4e065eab9f: module paths changed; the file states no image value, so it is shared (lib/Reusable). *)'),
 }
 

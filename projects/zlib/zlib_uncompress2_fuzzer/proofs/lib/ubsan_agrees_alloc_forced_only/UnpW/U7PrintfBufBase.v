@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -61,7 +63,7 @@ Record pfH {RCa1 : RunCtx}  (mem : word -> option byte) (sp : word) (w can : Z) 
   Plbf   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 0x240b8) 4 = Some (word_to_le_bytes 4 (Z_to_bv 64 4294967295));
   Pcan   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 0x944d8) 8 = Some (word_to_le_bytes 8 (Z_to_bv 64 can));
   Pcan64 : 0 <= can < 2 ^ 64 }.
-Arguments PFH {RCa1}.  (* a worker (A1) tool *)
+Arguments PFH {RCa1}.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -119,7 +121,7 @@ Proof.
 Qed.
 
 Section Entry.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (regs : bvmap 5 word) (mem : word -> option byte) (sp : word) (w can : Z).
   Hypothesis PH : pfH mem sp w can.
   Hypothesis R1 : getr regs 1 = Z_to_bv 64 0x14c70.

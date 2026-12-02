@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.boost_json.fuzz_parse.lib Require Top0Gc4. (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool.
@@ -26,7 +27,7 @@ Definition A_MAIN : Z := 0xbe920.   (* [comment removed for export] *)
    names changed shape, so it is written out here as explicit text.
    [AsanInit.SINV0] is now TWENTY-SIX arguments (ph sp rdraw brk0 mbase, then every
    [ProcInput] field, then apc) and [AsanInit.argH0] lost ph/uid/hw and gained
-   kern/execfn -- measured, a farm round.  Both are spelled through the
+   kern/execfn -- measured, a build-cluster round.  Both are spelled through the
    packed interface in AsanInitP.v, which is the SAME term: [SINVp] and [argHp] are
    [SINV0]/[argH0] at the projections of this [inp], by [unfold].
    Nothing else about the statement moves: the eight validity conjuncts, the six

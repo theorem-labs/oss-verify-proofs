@@ -1,0 +1,866 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+Import ListNotations.
+Unset Lia Cache.
+Unset Nia Cache.
+Unset Nra Cache.
+
+Ltac gap7wrappersd_fs_shed :=
+  repeat match goal with
+  | H : (_ <= _)%Z |- _ => revert H
+  | H : (_ < _)%Z |- _ => revert H
+  | H : (_ >= _)%Z |- _ => revert H
+  | H : (_ > _)%Z |- _ => revert H
+  | H : @eq Z _ _ |- _ => revert H
+  | H : not _ |- _ => revert H
+  | H : @eq bool _ _ |- _ => revert H
+  | H : @eq nat _ _ |- _ => revert H
+  | H : (_ <= _)%nat |- _ => revert H
+  | H : (_ < _)%nat |- _ => revert H
+  | H : (_ >= _)%nat |- _ => revert H
+  | H : (_ > _)%nat |- _ => revert H
+  | H : @eq N _ _ |- _ => revert H
+  | H : (_ <= _)%N |- _ => revert H
+  | H : (_ < _)%N |- _ => revert H
+  | H : _ /\ _ |- _ => revert H
+  | H : _ \/ _ |- _ => revert H
+  | H : _ <-> _ |- _ => revert H
+  end;
+  repeat match goal with H : _ |- _ => clear H end.
+Ltac Zify.zify_pre_hook ::= gap7wrappersd_fs_shed.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec.PngModel Require Import
+  Base Checksum Chunk Bits ZBitsIn Inflate DeflateSpec StepReach
+  DynTblOkHolds.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import
+  DeclIface ZRepro ZReproL0E ZReproL0C ZReproQ6A ZReproQ6I ZReproQ6W
+  W2Stream Q6AsmSupport Q6RawTail Q6ZlibEntry Q6GzipEntry GtInfTotal
+  GtAdlerChunk GtCrcChunk GtDecPump ZRRawShell ZrRawAsm ZREmitClose
+  Gap7Strict.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Decapp DecappStrict
+  Q6TailPos ZREmitDecode ZReproG6RawLen GtBodySelect BsAsm.
+Import SymbolIdDeclIface.
+Unset Lia Cache.
+Unset Nia Cache.
+Unset Nra Cache.
+Local Open Scope Z_scope.
+
+(* ==========================================================================
+   0.  Supply arithmetic: the deflateBound ceiling fits the u32 budget at
+       the 64 MiB input cap, at every config.
+   ========================================================================== *)
+
+Lemma zr_bound_fits : forall wb n,
+  0 <= n < 67108864 ->
+  zr_deflate_bound wb n <= 4294967290.
+Proof.
+  intros wb n [Hn0 Hn].
+  unfold zr_deflate_bound, zr_wraplen.
+  rewrite !Z.shiftr_div_pow2 by lia.
+  change (2 ^ 12) with 4096.
+  change (2 ^ 14) with 16384.
+  change (2 ^ 25) with 33554432.
+  assert (H12 : n / 4096 <= n) by (apply Z.div_le_upper_bound; lia).
+  assert (H14 : n / 16384 <= n) by (apply Z.div_le_upper_bound; lia).
+  assert (H25 : n / 33554432 <= n) by (apply Z.div_le_upper_bound; lia).
+  destruct (wb <? 0); [lia | destruct (15 <? wb); lia].
+Qed.
+
+Lemma rawlen_from_face : ZRepro_Emitter_l1_raw ->
+  forall x enc, ZR_Input x -> zr_deflate 1 (-15) x = Some enc ->
+  zlen enc <= 4294967290.
+Proof.
+  intros HFace x enc Hx Hdef.
+  destruct (HFace x Hx) as (enc' & Hdef' & Hbound & _ & _).
+  rewrite Hdef in Hdef'. injection Hdef' as <-.
+  assert (Hxr : 0 <= zlen x < 67108864)
+    by (split; [unfold zlen; lia | exact (proj2 Hx)]).
+  pose proof (zr_bound_fits (-15) (zlen x) Hxr). lia.
+Qed.
+
+
+(** Single-bit tests through division: both directions of
+    [Z.land v (2^p) = 0  <->  (v / 2^p) mod 2 = 0] at [0 <= v]. *)
+Lemma zr_land_pow2_of_div : forall v p,
+  0 <= v -> 0 <= p ->
+  (v / 2 ^ p) mod 2 = 0 ->
+  Z.land v (2 ^ p) = 0.
+Proof.
+  intros v p Hv Hp Hb.
+  apply Z.bits_inj'. intros n Hn.
+  rewrite Z.land_spec, Z.bits_0.
+  destruct (Z.eqb_spec n p) as [->|Hne].
+  - rewrite Z.pow2_bits_true by lia.
+    rewrite andb_true_r.
+    destruct (Z.testbit v p) eqn:E; [|reflexivity].
+    apply Z.testbit_true in E; [|lia]. lia.
+  - rewrite Z.pow2_bits_false by lia.
+    apply andb_false_r.
+Qed.
+
+Lemma zr_div_of_land_pow2 : forall v p,
+  0 <= v -> 0 <= p ->
+  Z.land v (2 ^ p) = 0 ->
+  (v / 2 ^ p) mod 2 = 0.
+Proof.
+  intros v p Hv Hp HL.
+  pose proof (Z.mod_pos_bound (v / 2 ^ p) 2 ltac:(lia)) as HM.
+  destruct (Z.eqb_spec ((v / 2 ^ p) mod 2) 1) as [E1|E1]; [|lia].
+  exfalso.
+  assert (ET : Z.testbit v p = true)
+    by (apply Z.testbit_true; [lia | exact E1]).
+  assert (EB : Z.testbit (Z.land v (2 ^ p)) p = true)
+    by (rewrite Z.land_spec, ET, Z.pow2_bits_true by lia; reflexivity).
+  rewrite HL, Z.bits_0 in EB. discriminate.
+Qed.
+
+(** The 2-byte LE hold, normalised. *)
+Lemma zr_hold2_val : forall b0 b1,
+  Z.shiftl b0 0 + Z.shiftl b1 8 = b0 + b1 * 256.
+Proof.
+  intros b0 b1.
+  rewrite Z.shiftl_0_r, Z.shiftl_mul_pow2 by lia.
+  change (2 ^ 8) with 256. lia.
+Qed.
+
+Lemma zr_hold2_land255 : forall b0 b1,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  Z.land (b0 + b1 * 256) (Z.shiftl 1 8 - 1) = b0.
+Proof.
+  intros b0 b1 H0 H1.
+  change (Z.shiftl 1 8 - 1) with (Z.ones 8).
+  rewrite Z.land_ones by lia.
+  change (2 ^ 8) with 256.
+  rewrite Z.mod_add by lia.
+  apply Z.mod_small. lia.
+Qed.
+
+Lemma zr_hold2_shr8 : forall b0 b1,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  Z.shiftr (b0 + b1 * 256) 8 = b1.
+Proof.
+  intros b0 b1 H0 H1.
+  rewrite Z.shiftr_div_pow2 by lia.
+  change (2 ^ 8) with 256.
+  rewrite Z.div_add by lia.
+  rewrite Z.div_small by lia. lia.
+Qed.
+
+Lemma zr_hold2_land15 : forall b0 b1,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  Z.land (b0 + b1 * 256) (Z.shiftl 1 4 - 1) = b0 mod 16.
+Proof.
+  intros b0 b1 H0 H1.
+  change (Z.shiftl 1 4 - 1) with (Z.ones 4).
+  rewrite Z.land_ones by lia.
+  change (2 ^ 4) with 16.
+  replace (b0 + b1 * 256) with (b0 + (b1 * 16) * 16) by lia.
+  rewrite Z.mod_add by lia. reflexivity.
+Qed.
+
+(** [hold >> 4] decomposed: quotient/remainder form for the CINFO and
+    FDICT reads. *)
+Lemma zr_hold2_shr4 : forall b0 b1,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  Z.shiftr (b0 + b1 * 256) 4 = b0 / 16 + b1 * 16.
+Proof.
+  intros b0 b1 H0 H1.
+  rewrite Z.shiftr_div_pow2 by lia.
+  change (2 ^ 4) with 16.
+  replace (b0 + b1 * 256) with (b0 + (b1 * 16) * 16) by lia.
+  rewrite Z.div_add by lia. lia.
+Qed.
+
+Lemma zr_hold2_cinfo : forall b0 b1,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  Z.land (b0 / 16 + b1 * 16) (Z.shiftl 1 4 - 1) = b0 / 16.
+Proof.
+  intros b0 b1 H0 H1.
+  change (Z.shiftl 1 4 - 1) with (Z.ones 4).
+  rewrite Z.land_ones by lia.
+  change (2 ^ 4) with 16.
+  rewrite Z.mod_add by lia.
+  apply Z.mod_small.
+  split; [apply Z.div_le_lower_bound; lia | apply Z.div_lt_upper_bound; lia].
+Qed.
+
+Lemma zr_hold2_fdict : forall b0 b1,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  Z.land (u8 b1) 32 = 0 ->
+  Z.land (b0 / 16 + b1 * 16) 512 = 0.
+Proof.
+  intros b0 b1 H0 H1 HFD.
+  assert (Hq : 0 <= b0 / 16 < 16)
+    by (split; [apply Z.div_le_lower_bound; lia
+               | apply Z.div_lt_upper_bound; lia]).
+  unfold u8 in HFD.
+  rewrite (Z.mod_small b1 256) in HFD by lia.
+  change 32 with (2 ^ 5) in HFD.
+  apply (zr_div_of_land_pow2 b1 5 ltac:(lia) ltac:(lia)) in HFD.
+  change (2 ^ 5) with 32 in HFD.
+  change 512 with (2 ^ 9).
+  apply zr_land_pow2_of_div; [lia | lia |].
+  change (2 ^ 9) with 512.
+  replace (b0 / 16 + b1 * 16) with
+    (b0 / 16 + (b1 mod 32) * 16 + (b1 / 32) * 512) by (rewrite (Z.div_mod b1 32) at 2 by lia; lia).
+  rewrite Z.div_add by lia.
+  rewrite (Z.div_small (b0 / 16 + b1 mod 32 * 16) 512)
+    by (pose proof (Z.mod_pos_bound b1 32 ltac:(lia)); lia).
+  rewrite Z.add_0_l. exact HFD.
+Qed.
+
+(** THE POSITIVE ENTRY. *)
+Lemma zr_zl_entry_pos : forall z b0 b1 rest obuf put cap,
+  0 <= b0 < 256 -> 0 <= b1 < 256 ->
+  ZlibHeaderOk b0 b1 ->
+  Z.land (u8 b1) 32 = 0 ->
+  exists z' dm,
+    inf_step zr_ic (zrq zr_zi0 z ([b0; b1] ++ rest) 0 obuf put cap)
+    = InfCont (zrq (zr_zist_t M_TYPE dm) z' ([b0; b1] ++ rest) 2 obuf put cap).
+Proof.
+  intros z b0 b1 rest obuf put cap Hb0 Hb1 HOK HFD.
+  destruct HOK as (HCM & HCINFO & HCHK & _). (* 4th clause (FDICT, F2) discarded: the HFD premise carries it here *)
+  unfold u8 in HCM, HCINFO, HCHK.
+  rewrite (Z.mod_small b0 256) in HCM, HCINFO, HCHK by lia.
+  rewrite (Z.mod_small b1 256) in HCHK by lia.
+  assert (Hr : 0 <= zlen rest) by (unfold zlen; lia).
+  assert (Hlen : zlen ([b0; b1] ++ rest) = 2 + zlen rest).
+  { rewrite zlen_app. unfold zlen. cbn [length]. lia. }
+  unfold inf_step.
+  replace (q_mode (zrq zr_zi0 z ([b0; b1] ++ rest) 0 obuf put cap))
+    with M_HEAD by reflexivity.
+  cbv iota.
+  unfold inf_HEAD. cbv zeta.
+  replace (h_wrap (s_hdr (q_st (zrq zr_zi0 z ([b0; b1] ++ rest) 0 obuf put cap))))
+    with 5 by reflexivity.
+  change (5 =? 0) with false. cbv beta iota.
+  match goal with |- context [inf_nb 16 ?br] =>
+    replace br with {| br_in := zlist ([b0; b1] ++ rest);
+                       br_have := zlen ([b0; b1] ++ rest) - 0;
+                       br_next := 0; br_hold := 0; br_bits := 0 |}
+      by reflexivity end.
+  rewrite inf_nb_pull2 by lia.
+  replace (zlist ([b0; b1] ++ rest) 0) with b0 by reflexivity.
+  replace (zlist ([b0; b1] ++ rest) (0 + 1)) with b1 by reflexivity.
+  cbn [br_hold br_bits br_in br_next br_have].
+  rewrite (zr_hold2_val b0 b1).
+  replace (Z.land 5 2) with 0 by reflexivity.
+  change (0 =? 0) with true. cbn [negb andb].
+  replace (Z.land 5 1) with 1 by reflexivity.
+  change (1 =? 0) with false. cbn [orb].
+  (* FCHECK: passes by clause 3 *)
+  match goal with |- context [if negb (?T =? 0) then _ else _] =>
+    destruct (Z.eqb_spec T 0) as [EF|EF] end.
+  2:{ exfalso. apply EF.
+      unfold br_bits_of. cbn [br_hold].
+      rewrite (zr_hold2_land255 b0 b1 Hb0 Hb1).
+      rewrite (zr_hold2_shr8 b0 b1 Hb0 Hb1).
+      rewrite Z.shiftl_mul_pow2 by lia.
+      change (2 ^ 8) with 256.
+      exact HCHK. }
+  cbn [negb].
+  (* CM: passes by clause 1 *)
+  match goal with |- context [if negb (?C =? Z_DEFLATED) then _ else _] =>
+    destruct (Z.eqb_spec C Z_DEFLATED) as [EC|EC] end.
+  2:{ exfalso. apply EC.
+      unfold br_bits_of. cbn [br_hold].
+      rewrite (zr_hold2_land15 b0 b1 Hb0 Hb1).
+      unfold Z_DEFLATED.
+      rewrite <- HCM.
+      change 15 with (Z.ones 4).
+      rewrite Z.land_ones by lia.
+      change (2 ^ 4) with 16. reflexivity. }
+  cbn [negb]. cbv zeta.
+  replace (w_wbits (s_win (q_st (zrq zr_zi0 z ([b0; b1] ++ rest) 0 obuf put cap))))
+    with 15 by reflexivity.
+  change (15 =? 0) with false. cbv beta iota.
+  (* the window test: CINFO <= 7 makes len <= 15 *)
+  unfold br_dropbits. cbn [br_hold br_bits].
+  rewrite (zr_hold2_shr4 b0 b1 Hb0 Hb1).
+  unfold br_bits_of. cbn [br_hold].
+  rewrite (zr_hold2_cinfo b0 b1 Hb0 Hb1).
+  assert (HCsh : b0 / 16 = Z.shiftr b0 4)
+    by (rewrite Z.shiftr_div_pow2 by lia; reflexivity).
+  replace (w_wbits (s_win (q_st (zrq zr_zi0 z ([b0; b1] ++ rest) 0 obuf put cap))))
+    with 15 by reflexivity.
+  match goal with |- context [if ?T1 || ?T2 then _ else _] =>
+    replace T1 with false; [replace T2 with false|] end.
+  2:{ symmetry. apply Z.ltb_ge. lia. }
+  2:{ symmetry. apply Z.ltb_ge. lia. }
+  cbn [orb]. cbv beta iota.
+  (* FDICT: clear by the premise *)
+  match goal with |- context [if Z.land ?H 512 =? 0 then M_TYPE else M_DICTID] =>
+    replace (Z.land H 512) with 0 end.
+  2:{ symmetry.
+      apply (zr_hold2_fdict b0 b1 Hb0 Hb1).
+      exact HFD. }
+  change (0 =? 0) with true. cbv beta iota.
+  (* the pass arm: assemble the explicit post-header state *)
+  do 2 eexists.
+  f_equal.
+  lazy [qmode qcheck qset_br qset_st qset_z set_mode set_flags
+        set_dmax set_wbits br_initbits zrq zr_zist_t zr_zi0
+        q_st q_z q_br q_ob q_in q_out q_ret
+        br_in br_have br_next br_hold br_bits
+        s_hdr s_win s_cur s_tab s_bld s_hold s_bits
+        h_mode h_last h_wrap h_havedict h_flags h_dmax h_check h_total
+        h_head].
+  f_equal; first [reflexivity | lia | f_equal; first [reflexivity | lia]].
+Qed.
+
+
+(* ==========================================================================
+   2.  The wrappers.
+   ========================================================================== *)
+
+
+
+
+Theorem ZRepro_Pump_l1_raw_holds : ZRepro_Pump_l1_raw.
+Proof.
+  unfold ZRepro_Pump_l1_raw, ZR_PumpSucceeds.
+  intros x enc flush cap Hx Hdef HF Hcap Hcap32.
+  assert (Hxn : 0 <= zlen x) by (unfold zlen; lia).
+  destruct (zr_emitter_l1_raw_frame x enc Hx Hdef) as [HBy _].
+  pose proof (ZReproG6RawLen.hrawlen x enc Hx Hdef) as Hlen.
+  assert (Hln : 0 <= zlen enc) by (unfold zlen; lia).
+  (* reduce to the Z_FINISH run *)
+  assert (HFIN : exists y, zr_inflate Z_FINISH (-15) cap enc = Some y).
+  2:{ destruct HFIN as [y Hy]. exists y.
+      destruct HF as [-> | ->].
+      - apply zr_inflate_transfer;
+          [ unfold Z_NO_FLUSH, Z_BLOCK; lia
+          | unfold Z_NO_FLUSH, Z_TREES; lia
+          | exact Hy ].
+      - exact Hy. }
+  pose proof ZREmitDecode.raw_body_strict_holds as Hrawstrict.
+  destruct (Hrawstrict x enc Hx Hdef) as (rem & EDS).
+  (* open the driver *)
+  unfold zr_inflate.
+  rewrite zr_init_m15.
+  unfold zr_inf_call.
+  match goal with |- context [inflate_model ?a] => set (A := a) end.
+  set (Q0 := inf_st0 A).
+  set (C0 := inf_ctx A).
+  assert (HC0 : zr_cflush_ok C0).
+  { unfold zr_cflush_ok, C0, A, inf_ctx. cbn [n_flush g_flush].
+    unfold Z_FINISH, Z_BLOCK, Z_TREES. split; lia. }
+  (* totality at the entry record *)
+  assert (HR : ReachSt Q0).
+  { apply (reach_entry_fresh zr_rz0 zr_ri0 (-15) A zr_init_m15).
+    - reflexivity.
+    - exact (zlist_bytes enc HBy).
+    - unfold A. cbn [g_avail_in]. lia.
+    - unfold A. cbn [g_avail_out]. lia.
+    - intros j. unfold A. cbn [g_outbuf]. cbv [zzero zconst]. lia. }
+  destruct (inflate_model_total_reach DynTblOk_holds A
+              eq_refl eq_refl eq_refl HR) as (r & Hrun & _).
+  (* the entry band at Q0 *)
+  assert (Hentry : zr_body_entry Q0).
+  { unfold zr_body_entry.
+    refine (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _
+             (conj _ (conj _ (conj _ _)))))))))).
+    - exact (zr_init_brwf enc HBy).
+    - unfold Q0, A. cbn. lia.
+    - unfold Q0, A. cbn. lia.
+    - reflexivity.
+    - exact Hcap32.
+    - reflexivity.
+    - unfold Q0, A. cbn. lia.
+    - reflexivity.
+    - reflexivity.
+    - apply zr_haligned_bits0. reflexivity.
+    - exact (zr_init_budget enc Hlen). }
+  (* the dec premise at Q0 *)
+  assert (Hdec : dec_stream_from_strict (br_stream (q_br Q0))
+                   (ob_slice (q_ob Q0) 0 (o_put (q_ob Q0)))
+                 = Some (x, rem)).
+  { replace (br_stream (q_br Q0)) with (bytes_bits enc)
+      by (symmetry; exact (zr_br_stream_at [] enc 0)).
+    replace (ob_slice (q_ob Q0) 0 (o_put (q_ob Q0))) with (@nil Z)
+      by reflexivity.
+    exact EDS. }
+  pose proof BsAsm.zr_body_select_head0_holds as Hsel0.
+  destruct (Hsel0 C0 Q0 x rem HC0 Hentry
+              ltac:(reflexivity) ltac:(reflexivity)
+              Hdec ltac:(exact Hcap))
+    as (k & q' & HI & Hrem & HS & Hwf' & Hop' & Hol' & Hsum & Hm' & Hl'
+        & Hr' & Hin' & Hout' & Hwr' & Hfl' & Hws' & Hwh' & Hsn' & Hha'
+        & Hbud').
+  (* the raw tail *)
+  destruct (zr_raw_tail C0 q' HC0
+              ltac:(rewrite Hwr'; reflexivity) Hm' Hl')
+    as (q2 & HT & Hret2 & Hob2 & Hmd2 & Hwsz2).
+  pose proof (zr_iterloop_compose k C0 Q0 q' 2 _ HI HT) as HC.
+  (* the driver's own loop, resolved by totality + uniqueness *)
+  pose proof Hrun as HrunG.
+  unfold inflate_model in Hrun.
+  cbv beta zeta in Hrun.
+  replace (g_state_null A || g_out_null A
+           || g_in_null A && negb (g_avail_in A =? 0))%bool
+    with false in Hrun by reflexivity.
+  cbv beta iota in Hrun.
+  change (inf_st0 A) with Q0 in Hrun.
+  change (inf_ctx A) with C0 in Hrun.
+  destruct (inf_loop (inf_fuel Q0) C0 Q0) as [s|] eqn:ELOOP;
+    [| discriminate Hrun].
+  assert (Es : s = InfLeave q2)
+    by (exact (zr_loop_uniq _ _ _ _ _ _ ELOOP HC)).
+  subst s.
+  cbv beta iota in Hrun.
+  destruct (inf_leave C0 q2) as [q3 r0] eqn:ELV.
+  cbv beta iota in Hrun.
+  injection Hrun as Hr. subst r.
+  destruct (zr_leave_done_fin C0 q2 ltac:(reflexivity) Hret2 Hmd2
+              ltac:(rewrite Hwsz2, Hws'; reflexivity))
+    as (Hr3 & _).
+  rewrite ELV in Hr3. cbn [snd] in Hr3. subst r0.
+  rewrite HrunG.
+  cbn [r_ret r_q].
+  rewrite Z.eqb_refl.
+  eexists. reflexivity.
+Qed.
+
+
+(* No Variable HselC here: the head is proved
+   elsewhere; the zlib and gzip wrappers pose
+   BsAsm.zr_body_select_holds as [HselC] at their use sites. *)
+
+(* No Hdecapp Hypothesis: supplied by the strict twin
+   DecappStrict.dec_stream_from_strict_app (+ the same forced mod-8
+   premise, discharged per call site by Decapp.bytes_bits_mod8 -- both
+   T instances are bytes_bits of a trailer; the strict counterexample
+   twin is machine-checked in DecappStrict). *)
+
+
+(* STRICT SUPPLY (zlib): proved as
+   ZREmitDecode.zlib_body_strict (same text); derived in-proof
+   below. *)
+
+Theorem ZRepro_Pump_default_zlib_holds : ZRepro_Pump_default_zlib.
+Proof.
+  unfold ZRepro_Pump_default_zlib, ZR_PumpSucceeds.
+  intros x enc flush cap Hx Hdef HF Hcap Hcap32.
+  assert (Hxn : 0 <= zlen x) by (unfold zlen; lia).
+  (* supply: the emitter face + Some-injection *)
+  destruct (ZRepro_Emitter_default_zlib_holds x Hx)
+    as (enc' & Hdef' & Hbound & HBy & HFr).
+  rewrite Hdef in Hdef'. injection Hdef' as <-.
+  destruct HFr as (b0 & b1 & body & ad & Hfr & Hhok & HBD & Htm).
+  unfold ZlibFramed in Hfr.
+  clear HBD.
+  pose proof ZREmitDecode.zlib_body_strict_holds as Hzlstrict.
+  destruct (Hzlstrict x Hx)
+    as (encV & b0V & b1V & bodyV & adV & HdefV & HfrV & _ & HvalV).
+  rewrite Hdef in HdefV. injection HdefV as <-.
+  unfold ZlibFramed in HfrV.
+  rewrite Hfr in HfrV.
+  destruct (zr_app_inj [b0; b1] [b0V; b1V] _ _ eq_refl HfrV) as [_ Htl].
+  assert (HLb : length body = length bodyV).
+  { pose proof (f_equal (@length Z) Htl) as HLL.
+    rewrite !length_app in HLL.
+    change (length (be32 ad)) with 4%nat in HLL.
+    change (length (be32 adV)) with 4%nat in HLL.
+    lia. }
+  destruct (zr_app_inj body bodyV (be32 ad) (be32 adV) HLb Htl)
+    as [HbodyE _].
+  subst bodyV.
+  destruct HvalV as (remb & EDS & Hpadb).
+  set (REST := body ++ be32 ad) in *.
+  assert (Hlen : zlen enc <= 4294967290).
+  { assert (Hxr : 0 <= zlen x < 67108864)
+      by (split; [lia | exact (proj2 Hx)]).
+    pose proof (zr_bound_fits 15 (zlen x) Hxr). lia. }
+  assert (Hln : 0 <= zlen enc) by (unfold zlen; lia).
+  (* byte facts through the frame split *)
+  pose proof HBy as HBy2.
+  rewrite Hfr in HBy2.
+  apply Forall_app in HBy2. destruct HBy2 as [Hhd _].
+  assert (Hb0 : 0 <= b0 < 256) by (exact (Forall_inv Hhd)).
+  assert (Hb1 : 0 <= b1 < 256)
+    by (exact (Forall_inv (Forall_inv_tail Hhd))).
+  (* the trailer value's range *)
+  assert (HAD : 0 <= ad < 4294967296).
+  { rewrite Htm. unfold adler_init.
+    assert (HV : AdVal (adler32_z (adler32_z 0 true []) false x)).
+    { apply adval_step; [exact adval_init|].
+      split; [| intro K; discriminate K].
+      intros b Hb. destruct Hx as [HxF _].
+      rewrite Forall_forall in HxF. exact (HxF b Hb). }
+    exact (proj2 HV). }
+  (* reduce to the Z_FINISH run *)
+  assert (HFIN : exists y, zr_inflate Z_FINISH 15 cap enc = Some y).
+  2:{ destruct HFIN as [y Hy]. exists y.
+      destruct HF as [-> | ->].
+      - apply zr_inflate_transfer;
+          [ unfold Z_NO_FLUSH, Z_BLOCK; lia
+          | unfold Z_NO_FLUSH, Z_TREES; lia
+          | exact Hy ].
+      - exact Hy. }
+  (* open the driver *)
+  unfold zr_inflate.
+  rewrite zr_init_15'.
+  unfold zr_inf_call.
+  match goal with |- context [inflate_model ?a] => set (A := a) end.
+  assert (HR : ReachSt (inf_st0 A)).
+  { apply (reach_entry_fresh zr_zz0 zr_zi0 15 A zr_init_15').
+    - reflexivity.
+    - exact (zlist_bytes enc HBy).
+    - unfold A. cbn [g_avail_in]. lia.
+    - unfold A. cbn [g_avail_out]. lia.
+    - intros j. unfold A. cbn [g_outbuf]. cbv [zzero zconst]. lia. }
+  destruct (inflate_model_total_reach DynTblOk_holds A
+              eq_refl eq_refl eq_refl HR) as (r & Hrun & _).
+  (* the driver's entry state, in the walk's zrq spelling *)
+  assert (E0 : inf_st0 A = zrq zr_zi0 zr_zz0 ([b0; b1] ++ REST) 0 zzero 0 cap).
+  { rewrite <- Hfr.
+    unfold A, inf_st0, zrq.
+    cbn [g_st g_z g_inbuf g_avail_in g_next_in g_outbuf g_next_out
+         g_avail_out g_flush].
+    replace (h_mode (s_hdr zr_zi0)) with M_HEAD by reflexivity.
+    cbn [s_hold s_bits].
+    f_equal; f_equal; first [reflexivity | lia
+                            | f_equal; first [reflexivity | lia]]. }
+  assert (EC : inf_ctx A = zr_ic) by reflexivity.
+  assert (HCfl : zr_cflush_ok zr_ic).
+  { unfold zr_cflush_ok, zr_ic. cbn [n_flush].
+    unfold Z_FINISH, Z_BLOCK, Z_TREES. split; lia. }
+  destruct (zr_zl_entry_pos zr_zz0 b0 b1 REST zzero 0 cap Hb0 Hb1 Hhok
+              (proj2 (proj2 (proj2 Hhok))))
+    as (z1 & dm & Hstep).
+  set (q1 := zrq (zr_zist_t M_TYPE dm) z1 ([b0; b1] ++ REST) 2 zzero 0 cap).
+  pose proof (inf_iter_one zr_ic _ q1 Hstep) as HI1.
+  (* length bookkeeping *)
+  assert (HLE : zlen ([b0; b1] ++ REST) = zlen enc) by (rewrite Hfr; reflexivity).
+  assert (HL2 : zlen ([b0; b1] ++ REST) = 2 + zlen REST).
+  { rewrite zlen_app. replace (zlen [b0; b1]) with 2 by reflexivity. lia. }
+  assert (HRn : 0 <= zlen REST) by (unfold zlen; lia).
+  (* the entry band at the post-header state *)
+  assert (Hwf1 : br_wf (q_br q1)).
+  { unfold q1, zrq, br_wf. cbn [q_br br_bits br_hold br_have br_in].
+    refine (conj _ (conj _ (conj _ _))).
+    - lia.
+    - change (Z.shiftl 1 0) with 1. lia.
+    - lia.
+    - intros i. apply zlist_bytes. rewrite <- Hfr. exact HBy. }
+  assert (Hentry1 : zr_body_entry q1).
+  { unfold zr_body_entry.
+    refine (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _
+             (conj _ (conj _ (conj _ _)))))))))).
+    - exact Hwf1.
+    - unfold q1, zrq. cbn. lia.
+    - unfold q1, zrq. cbn. lia.
+    - unfold q1, zrq. cbn. lia.
+    - exact Hcap32.
+    - reflexivity.
+    - unfold q1, zrq. cbn. lia.
+    - reflexivity.
+    - reflexivity.
+    - apply zr_haligned_bits0. reflexivity.
+    - unfold q1, zrq. cbn [q_br br_have br_bits].
+      change (0 / 8) with 0. lia. }
+  (* the stream view at the post-header state *)
+  assert (EBR : q_br q1 = {| br_in := zlist ([b0; b1] ++ REST);
+                             br_have := zlen REST;
+                             br_next := zlen [b0; b1];
+                             br_hold := 0; br_bits := 0 |}).
+  { unfold q1, zrq. cbn [q_br].
+    f_equal; first [reflexivity | lia]. }
+  assert (EST : br_stream (q_br q1) = bytes_bits REST)
+    by (rewrite EBR; exact (zr_br_stream_at [b0; b1] REST 0)).
+  assert (Hdec1 : dec_stream_from_strict (br_stream (q_br q1))
+                    (ob_slice (q_ob q1) 0 (o_put (q_ob q1)))
+                  = Some (x, remb ++ bytes_bits (be32 ad))).
+  { rewrite EST. unfold REST.
+    rewrite w2_bytes_bits_app.
+    replace (ob_slice (q_ob q1) 0 (o_put (q_ob q1))) with (@nil Z)
+      by reflexivity.
+    exact (DecappStrict.dec_stream_from_strict_app _ _ _ _ _
+             (Decapp.bytes_bits_mod8 _) EDS). }
+  (* THE SELECTION — the head proof, posed here *)
+  pose proof BsAsm.zr_body_select_holds as HselC.
+  destruct (HselC zr_ic q1 x (remb ++ bytes_bits (be32 ad))
+              HCfl Hentry1 ltac:(reflexivity) Hdec1 ltac:(exact Hcap))
+    as (k & q' & HI & Hrem & HS & Hwf' & Hop' & Hol' & Hsum & Hm' & Hl'
+        & Hr' & Hin' & Hout' & Hwr' & Hfl' & Hws' & Hwh' & Hsn' & Hha'
+        & Hbud' & Hck' & Htot').
+  destruct (Q6TailPos.zr_zl_tail_pos q' remb ad
+              ltac:(rewrite Hwr'; reflexivity)
+              ltac:(rewrite Hfl'; reflexivity)
+              Hm' Hl' Hwf' Hha'
+              ltac:(rewrite Hout', Hsum; unfold q1, zrq; cbn; lia)
+              Hrem
+              Hpadb
+              HAD
+              ltac:(rewrite Hfl', Hck', HS;
+                    replace (h_flags (s_hdr (q_st q1))) with 0
+                      by reflexivity;
+                    replace (h_check (s_hdr (q_st q1)))
+                      with (adler32_z 0 true []) by reflexivity;
+                    unfold upd_check;
+                    change (0 =? 0) with true; cbv iota;
+                    rewrite Htm; unfold adler_init; reflexivity)
+              ltac:(rewrite Hfl', Hck';
+                    replace (h_flags (s_hdr (q_st q1))) with 0
+                      by reflexivity;
+                    replace (h_check (s_hdr (q_st q1)))
+                      with (adler32_z 0 true []) by reflexivity;
+                    unfold upd_check;
+                    change (0 =? 0) with true; cbv iota;
+                    exact (Q6TailPos.adler32_z_nil_fix _ adval_init)))
+    as (n & q2 & HL & Hret2 & Hmd2 & Hwsz2).
+  (* compose the run *)
+  assert (HIall : inf_iter (1 + k) zr_ic
+                    (zrq zr_zi0 zr_zz0 ([b0; b1] ++ REST) 0 zzero 0 cap)
+                  = Some q').
+  { rewrite (inf_iter_add 1 k zr_ic _ q1 HI1). exact HI. }
+  pose proof (zr_iterloop_compose (1 + k) zr_ic _ q' n _ HIall HL) as HC.
+  (* resolve the driver's loop *)
+  pose proof Hrun as HrunG.
+  unfold inflate_model in Hrun.
+  cbv beta zeta in Hrun.
+  replace (g_state_null A || g_out_null A
+           || g_in_null A && negb (g_avail_in A =? 0))%bool
+    with false in Hrun by reflexivity.
+  cbv beta iota in Hrun.
+  rewrite E0, EC in Hrun.
+  destruct (inf_loop
+              (inf_fuel (zrq zr_zi0 zr_zz0 ([b0; b1] ++ REST) 0 zzero 0 cap))
+              zr_ic (zrq zr_zi0 zr_zz0 ([b0; b1] ++ REST) 0 zzero 0 cap))
+    as [s|] eqn:ELOOP;
+    [| discriminate Hrun].
+  assert (Es : s = InfLeave q2)
+    by (exact (zr_loop_uniq _ _ _ _ _ _ ELOOP HC)).
+  subst s.
+  cbv beta iota in Hrun.
+  destruct (inf_leave zr_ic q2) as [q3 r0] eqn:ELV.
+  cbv beta iota in Hrun.
+  injection Hrun as Hr. subst r.
+  destruct (zr_leave_done_fin zr_ic q2 ltac:(reflexivity) Hret2 Hmd2
+              ltac:(rewrite Hwsz2, Hws'; reflexivity))
+    as (Hr3 & _).
+  rewrite ELV in Hr3. cbn [snd] in Hr3. subst r0.
+  rewrite HrunG.
+  cbn [r_ret r_q].
+  rewrite Z.eqb_refl.
+  eexists. reflexivity.
+Qed.
+
+
+(* STRICT SUPPLY (gzip): proved as
+   ZREmitDecode.gzip_body_strict (same text); derived in-proof
+   below. *)
+
+Theorem ZRepro_Pump_l9_gzip_holds : ZRepro_Pump_l9_gzip.
+Proof.
+  unfold ZRepro_Pump_l9_gzip, ZR_PumpSucceeds.
+  intros x enc flush cap Hx Hdef HF Hcap Hcap32.
+  assert (Hxn : 0 <= zlen x) by (unfold zlen; lia).
+  (* supply: the emitter face + Some-injection *)
+  destruct (ZRepro_Emitter_l9_gzip_holds x Hx)
+    as (enc' & Hdef' & Hbound & HBy & HFr).
+  rewrite Hdef in Hdef'. injection Hdef' as <-.
+  destruct HFr as (body & Heq & HBD).
+  clear HBD.
+  pose proof ZREmitDecode.gzip_body_strict_holds as Hgzstrict.
+  destruct (Hgzstrict x Hx)
+    as (encV & bodyV & HdefV & HeqV & _ & HvalV).
+  rewrite Hdef in HdefV. injection HdefV as <-.
+  rewrite Heq in HeqV.
+  destruct (zr_app_inj (zr_gzip_header 9) (zr_gzip_header 9) _ _
+              eq_refl HeqV) as [_ HeqT].
+  assert (HLb : length body = length bodyV).
+  { pose proof (f_equal (@length Z) HeqT) as HLL.
+    rewrite !length_app in HLL. lia. }
+  destruct (zr_app_inj body bodyV _ _ HLb HeqT) as [HbodyE _].
+  subst bodyV.
+  destruct HvalV as (remb & EDS & Hpadb).
+  set (CRCV := crc32_z zr_crc_init false 0 x) in *.
+  set (TRL := zr_le32 CRCV ++ zr_le32 (zlen x)) in *.
+  set (REST := body ++ TRL) in *.
+  assert (Hlen : zlen enc <= 4294967290).
+  { assert (Hxr : 0 <= zlen x < 67108864)
+      by (split; [lia | exact (proj2 Hx)]).
+    pose proof (zr_bound_fits 31 (zlen x) Hxr). lia. }
+  assert (Hln : 0 <= zlen enc) by (unfold zlen; lia).
+  (* trailer value facts *)
+  assert (HCRCv : 0 <= CRCV < 4294967296).
+  { unfold CRCV, zr_crc_init.
+    change (crc32_z (crc32_z 0 true 0 []) false 0 x)
+      with (crc32_z_at (crc32_z 0 true 0 []) 0 x).
+    apply crc32_z_at_val.
+    intros b Hb. destruct Hx as [HxF _].
+    rewrite Forall_forall in HxF. exact (HxF b Hb). }
+  assert (HISZ : 0 <= zlen x < 4294967296) by lia.
+  (* reduce to the Z_FINISH run *)
+  assert (HFIN : exists y, zr_inflate Z_FINISH 31 cap enc = Some y).
+  2:{ destruct HFIN as [y Hy]. exists y.
+      destruct HF as [-> | ->].
+      - apply zr_inflate_transfer;
+          [ unfold Z_NO_FLUSH, Z_BLOCK; lia
+          | unfold Z_NO_FLUSH, Z_TREES; lia
+          | exact Hy ].
+      - exact Hy. }
+  (* open the driver *)
+  unfold zr_inflate.
+  rewrite zr_init_31.
+  unfold zr_inf_call.
+  match goal with |- context [inflate_model ?a] => set (A := a) end.
+  assert (HR : ReachSt (inf_st0 A)).
+  { apply (reach_entry_fresh zr_gz0 (zr_gist M_HEAD 0 (-1) 0 0) 31 A
+             zr_init_31).
+    - reflexivity.
+    - exact (zlist_bytes enc HBy).
+    - unfold A. cbn [g_avail_in]. lia.
+    - unfold A. cbn [g_avail_out]. lia.
+    - intros j. unfold A. cbn [g_outbuf]. cbv [zzero zconst]. lia. }
+  destruct (inflate_model_total_reach DynTblOk_holds A
+              eq_refl eq_refl eq_refl HR) as (r & Hrun & _).
+  (* the driver's entry state, in the walk's zrq spelling *)
+  assert (E0 : inf_st0 A
+               = zrq (zr_gist M_HEAD 0 (-1) 0 0) zr_gz0
+                     (zr_gzip_header 9 ++ REST) 0 zzero 0 cap).
+  { rewrite <- Heq.
+    unfold A, inf_st0, zrq.
+    cbn [g_st g_z g_inbuf g_avail_in g_next_in g_outbuf g_next_out
+         g_avail_out g_flush].
+    replace (h_mode (s_hdr (zr_gist M_HEAD 0 (-1) 0 0))) with M_HEAD
+      by reflexivity.
+    cbn [s_hold s_bits].
+    f_equal; f_equal; first [reflexivity | lia
+                            | f_equal; first [reflexivity | lia]]. }
+  assert (EC : inf_ctx A = zr_ic) by reflexivity.
+  assert (HCfl : zr_cflush_ok zr_ic).
+  { unfold zr_cflush_ok, zr_ic. cbn [n_flush].
+    unfold Z_FINISH, Z_BLOCK, Z_TREES. split; lia. }
+  (* the positive header walk *)
+  destruct (zr_gz_entry zr_gz0 REST zzero 0 cap) as (z2 & HI2).
+  set (q1 := zrq (zr_gist M_TYPE 0 8 (crc32_z 0 true 0 []) 0) z2
+                 (zr_gzip_header 9 ++ REST) 10 zzero 0 cap).
+  (* length bookkeeping *)
+  pose proof zr_gz_hdr_len as HL10.
+  assert (HLE : zlen (zr_gzip_header 9 ++ REST) = zlen enc)
+    by (rewrite Heq; reflexivity).
+  assert (HL2 : zlen (zr_gzip_header 9 ++ REST) = 10 + zlen REST).
+  { rewrite zlen_app. lia. }
+  assert (HRn : 0 <= zlen REST) by (unfold zlen; lia).
+  (* the entry band at the post-header state *)
+  assert (Hwf1 : br_wf (q_br q1)).
+  { unfold q1, zrq, br_wf. cbn [q_br br_bits br_hold br_have br_in].
+    refine (conj _ (conj _ (conj _ _))).
+    - lia.
+    - change (Z.shiftl 1 0) with 1. lia.
+    - lia.
+    - intros i. apply zlist_bytes. rewrite <- Heq. exact HBy. }
+  assert (Hentry1 : zr_body_entry q1).
+  { unfold zr_body_entry.
+    refine (conj _ (conj _ (conj _ (conj _ (conj _ (conj _ (conj _
+             (conj _ (conj _ (conj _ _)))))))))).
+    - exact Hwf1.
+    - unfold q1, zrq. cbn. lia.
+    - unfold q1, zrq. cbn. lia.
+    - unfold q1, zrq. cbn. lia.
+    - exact Hcap32.
+    - reflexivity.
+    - unfold q1, zrq. cbn. lia.
+    - reflexivity.
+    - reflexivity.
+    - apply zr_haligned_bits0. reflexivity.
+    - unfold q1, zrq. cbn [q_br br_have br_bits].
+      change (0 / 8) with 0. lia. }
+  (* the stream view at the post-header state *)
+  assert (EBR : q_br q1 = {| br_in := zlist (zr_gzip_header 9 ++ REST);
+                             br_have := zlen REST;
+                             br_next := zlen (zr_gzip_header 9);
+                             br_hold := 0; br_bits := 0 |}).
+  { unfold q1, zrq. cbn [q_br].
+    f_equal; first [reflexivity | lia]. }
+  assert (EST : br_stream (q_br q1) = bytes_bits REST)
+    by (rewrite EBR; exact (zr_br_stream_at (zr_gzip_header 9) REST 0)).
+  assert (Hdec1 : dec_stream_from_strict (br_stream (q_br q1))
+                    (ob_slice (q_ob q1) 0 (o_put (q_ob q1)))
+                  = Some (x, remb ++ bytes_bits TRL)).
+  { rewrite EST. unfold REST.
+    rewrite w2_bytes_bits_app.
+    replace (ob_slice (q_ob q1) 0 (o_put (q_ob q1))) with (@nil Z)
+      by reflexivity.
+    exact (DecappStrict.dec_stream_from_strict_app _ _ _ _ _
+             (Decapp.bytes_bits_mod8 _) EDS). }
+  (* THE SELECTION — the head proof, posed here *)
+  pose proof BsAsm.zr_body_select_holds as HselC.
+  destruct (HselC zr_ic q1 x (remb ++ bytes_bits TRL)
+              HCfl Hentry1 ltac:(reflexivity) Hdec1 ltac:(exact Hcap))
+    as (k & q' & HI & Hrem & HS & Hwf' & Hop' & Hol' & Hsum & Hm' & Hl'
+        & Hr' & Hin' & Hout' & Hwr' & Hfl' & Hws' & Hwh' & Hsn' & Hha'
+        & Hbud' & Hck' & Htot').
+  (* output length *)
+  assert (Hput : o_put (q_ob q') = zlen x).
+  { rewrite <- HS. rewrite zlen_ob_slice; [reflexivity | exact Hop']. }
+  destruct (Q6TailPos.zr_gz_tail_pos q' remb CRCV (zlen x)
+              ltac:(rewrite Hwr'; reflexivity)
+              ltac:(rewrite Hfl'; reflexivity)
+              Hm' Hl' Hwf' Hha'
+              ltac:(rewrite Hout', Hsum; unfold q1, zrq; cbn; lia)
+              Hrem
+              Hpadb
+              HCRCv HISZ
+              ltac:(rewrite Hck', HS;
+                    replace (h_check (s_hdr (q_st q1)))
+                      with (crc32_z 0 true 0 []) by reflexivity;
+                    unfold CRCV, zr_crc_init; reflexivity)
+              ltac:(rewrite Hck';
+                    replace (h_check (s_hdr (q_st q1)))
+                      with (crc32_z 0 true 0 []) by reflexivity;
+                    apply Q6TailPos.crc32_z_nil_fix;
+                    change (crc32_z 0 true 0 []) with 0; lia)
+              ltac:(rewrite Htot', Hput;
+                    replace (h_total (s_hdr (q_st q1))) with 0
+                      by reflexivity;
+                    replace (0 + zlen x) with (zlen x) by lia;
+                    change 4294967295 with (Z.ones 32);
+                    rewrite Z.land_ones by lia;
+                    apply Z.mod_small;
+                    split; [lia | change (2 ^ 32) with 4294967296; lia]))
+    as (n & q2 & HL & Hret2 & Hmd2 & Hwsz2).
+  (* compose the run *)
+  assert (HIall : inf_iter (2 + k) zr_ic
+                    (zrq (zr_gist M_HEAD 0 (-1) 0 0) zr_gz0
+                         (zr_gzip_header 9 ++ REST) 0 zzero 0 cap)
+                  = Some q').
+  { rewrite (inf_iter_add 2 k zr_ic _ q1 HI2). exact HI. }
+  pose proof (zr_iterloop_compose (2 + k) zr_ic _ q' n _ HIall HL) as HC.
+  (* resolve the driver's loop *)
+  pose proof Hrun as HrunG.
+  unfold inflate_model in Hrun.
+  cbv beta zeta in Hrun.
+  replace (g_state_null A || g_out_null A
+           || g_in_null A && negb (g_avail_in A =? 0))%bool
+    with false in Hrun by reflexivity.
+  cbv beta iota in Hrun.
+  rewrite E0, EC in Hrun.
+  destruct (inf_loop
+              (inf_fuel (zrq (zr_gist M_HEAD 0 (-1) 0 0) zr_gz0
+                             (zr_gzip_header 9 ++ REST) 0 zzero 0 cap))
+              zr_ic (zrq (zr_gist M_HEAD 0 (-1) 0 0) zr_gz0
+                         (zr_gzip_header 9 ++ REST) 0 zzero 0 cap))
+    as [s|] eqn:ELOOP;
+    [| discriminate Hrun].
+  assert (Es : s = InfLeave q2)
+    by (exact (zr_loop_uniq _ _ _ _ _ _ ELOOP HC)).
+  subst s.
+  cbv beta iota in Hrun.
+  destruct (inf_leave zr_ic q2) as [q3 r0] eqn:ELV.
+  cbv beta iota in Hrun.
+  injection Hrun as Hr. subst r.
+  destruct (zr_leave_done_fin zr_ic q2 ltac:(reflexivity) Hret2 Hmd2
+              ltac:(rewrite Hwsz2, Hws'; reflexivity))
+    as (Hr3 & _).
+  rewrite ELV in Hr3. cbn [snd] in Hr3. subst r0.
+  rewrite HrunG.
+  cbn [r_ret r_q].
+  rewrite Z.eqb_refl.
+  eexists. reflexivity.
+Qed.
+
+
+Ltac Zify.zify_pre_hook ::= idtac.

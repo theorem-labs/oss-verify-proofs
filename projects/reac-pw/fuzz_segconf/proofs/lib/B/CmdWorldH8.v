@@ -4,23 +4,24 @@
 (* Modified by Theorem Labs, 2026-10: adapted from proofs/omx-clap-core/fuzz_manifest/lib/A/FMworldH8.v for plugin-hostd/fuzz_command's ASan build: module paths changed, the hand-off list comes from class StartData (A/CmdStartCert.v), so fm's computed avis8_all is the field of class TfibAvis8 (proved in A/CmdStartInst.v), the image hull ends at 0x606000, and the line references are this tree's; lia's euclidean-division flag is set Local (the file exports no setting). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/CmdWorldH8.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv layout over the CONFIG_RSEQ flag; the start-up hand-off states computed per CONFIG_RSEQ flag; the launch's ProcInput). *)
-(* w_H8 (YA0n.v:24) for the entry world W1 (AD2i.v:772): on the two shadow bands, H1 is constant on
-   each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 and this file proves it;
-   AD1d, AD1f and AD1p pass the proof in.
+(* w_H8 (lib/B/YA0n.v:25) for the entry world W1 (lib/B/YD2i.v:1042): on the two shadow bands, H1 is constant on
+   each 8-byte-aligned word.  YD2i states it as its section hypothesis H1_8 and this file proves it;
+   YD1d, YD1f and YD1p pass the proof in.
 
-   Why it holds.  On a band byte every disjunct of vis (YA0e.v:137-143) but in_allow is decided:
+   Why it holds.  On a band byte every disjunct of vis (YA0e.v:140-146) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy, the image hull ends at
-   0x606000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
-   in_allow runs over a_vis ch (YA0e.v:124-134).  Every entry of every a_vis of HS_tfib_list_all
-   (YB01r.v, both CONFIG_RSEQ flags, checked by avis8_all below) has a base and a length that are multiples of 4096, except STK_P
-   (AD1g.v:101); a multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in
+   0x602000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
+   in_allow runs over a_vis ch (YA0e.v:127-137).  Every entry of every a_vis of HS_tfib_list_all
+   (lib/B/YB01r.v, both CONFIG_RSEQ flags, checked by avis8_all below) has a base and a length that are multiples of 4096, except STK_P
+   (YD1g.STK_P, lib/B/YD1g.v); a multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in
    shadow space, so every window of every other entry has ends that are multiples of 8.  STK_P's app
    window starts at usp - 8388608, above both bands, and its shadow window is [SL, SHE) with
    SL = shadow_off + (usp - 8388608) / 8, which usp's 16-alignment can leave unaligned, and
-   SHE = shadow_off + 2 ^ 47 / 8.  sliverb (YD1h.v:10) is exactly [S0, SL) with
+   SHE = shadow_off + 2 ^ 47 / 8.  sliverb (lib/B/YD1h.v:12) is exactly [S0, SL) with
    S0 = shadow_off + run_ceil usp / 8, so the union of the two is [S0, SHE), whose ends are multiples
    of 8 (run_ceil is page-aligned). *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/CmdWorldH8.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
+(* Modified by Theorem Labs, 2026-11: the 2026-10 line above that says adapted from fuzz_manifest's FMworldH8.v, which main does not have (fuzz_manifest has it), describes fuzz_command's CmdWorldH8.v, the file that lib/A/CmdWorldH8.v was copied from: here the hand-off list is HS_tfib_list_all of B/YB01r.v, which this file Requires in place of A/CmdStartCert.v, avis8_all is a Lemma proved by vm_compute over it, not the field of a class, this file's sections neither take nor specialize a StartData, TfibHolesChk or TfibAvis8 context, and this library has no class StartData or TfibAvis8 and no A/CmdStartCert.v or A/CmdStartInst.v; the 2026-10 line above that calls the comments the A file's no longer holds for the comments this pull request changed, which are image B's: the head comment names lib/B's YA0n.v, YD2i.v and YD1h.v, YD2i, YD1d, YD1f and YD1p, the HS_tfib_list_all of lib/B/YB01r.v, the STK_P of lib/B/YD1g.v and this image's hull end 0x602000, where it named YA0n.v, YB01r.v and YD1h.v without their library, image A's AD2i.v, AD2i, AD1d, AD1f, AD1p and AD1g.v and fuzz_command's 0x606000; the comment on avis8_all names lib/B/YB01r.v, where it named fm and YB01r.v without its library; the heading of band_in_maps names band_in_maps and band_facts of lib/B/YD1d.v, where it named lines of AD1d.v; and the comments on vis0_word_gen, on the companion fact and on the negative control name lib/B's YG0f.v, YG0n.v, YD1g.v and YA0n.v and fuzz_segconf.asan-ubsan, where they named AD1g.v, the other files without their library, and fuzz_command.asan. The head comment also cites vis and sh_lo .. in_allow of YA0e.v at its lines 140-146 and 127-137, as the A file does, where it cited 137-143 and 124-134. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -61,7 +62,7 @@ end.
 Definition avis8_chk (c : acs) : bool :=
 (existsb (fun p => pair_eqb p YD1g.STK_P) (a_vis c)
  && forallb (fun p => pair_eqb p YD1g.STK_P || (pa (fst p) && pa (snd p)))%bool (a_vis c))%bool.
-(* as fm does, by computation over the hand-off states of both CONFIG_RSEQ flags, HS_tfib_list_all of YB01r.v. *)
+(* by computation over the hand-off states of both CONFIG_RSEQ flags, HS_tfib_list_all of lib/B/YB01r.v. *)
 Lemma avis8_all : forallb avis8_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -135,7 +136,7 @@ cbn [andb orb]; first [reflexivity | exfalso; lia].
 Qed.
 
 (* in_vis0 is constant on an 8-byte-aligned word whenever every ly_vis0 range has ends that are
-   multiples of 8.  layout_ok does not give that (lo_vis0, YG0f.v:337-338, only places each range
+   multiples of 8.  layout_ok does not give that (lo_vis0, lib/B/YG0f.v:338-339, only places each range
    inside the shadow of a vis0 zone), so the hypothesis is explicit; vis0_ends discharges it below. *)
 Lemma vis0_word_gen : forall ly : alayout,
 Forall (fun v => fst v mod 8 = 0 /\ (fst v + snd v) mod 8 = 0) (ly_vis0 ly) ->
@@ -190,7 +191,7 @@ Ltac get L := let H := fresh "L" in pose proof L as H; inst H; exact H.
 #[local] Definition usp_range := ltac:(get @YD1g.usp_range).
 #[local] Ltac vin := apply vm_In'; cbn; tauto.
 
-(* ---- the bands are mapped, not noaccess, and lazy (AD1d.v:113-135) ---- *)
+(* ---- the bands are mapped, not noaccess, and lazy (as band_in_maps and band_facts of lib/B/YD1d.v) ---- *)
 Lemma band_in_maps : forall a, in_band_rw a ->
 (bv_unsigned (fst (YD1g.dLow E)) <= a < bv_unsigned (fst (YD1g.dLow E)) + bv_unsigned (snd (YD1g.dLow E)))
 \/ (bv_unsigned (fst (YD1g.dHigh E)) <= a < bv_unsigned (fst (YD1g.dHigh E)) + bv_unsigned (snd (YD1g.dHigh E))).
@@ -419,11 +420,11 @@ apply (existsb_one_out _ YD1g.STK_P (a_vis ch) (fun p => Qc p a) (fun p => Qc p 
 Qed.
 
 (* ---- the companion fact: in_vis0 is constant on an 8-byte-aligned band word ----
-   ahs_pres (YG0n.v:442-444) gives presence only for a band byte that is hidden or not in_vis0, so a
+   ahs_pres (lib/B/YG0n.v:467-469) gives presence only for a band byte that is hidden or not in_vis0, so a
    reader of a whole 8-byte-aligned shadow word needs to know that its eight bytes agree on in_vis0.
-   They do: our ly_vis0 is VIS0 = map shz VZ (AD1g.v:744-746), and every zone of VZ is a vm map or
+   They do: our ly_vis0 is VIS0 = map shz VZ (lib/B/YD1g.v:768-770), and every zone of VZ is a vm map or
    one of ly_T, ly_C, ly_D and the region-info page, each with a base and a length that are multiples
-   of 4096 (vm_bound AD1g.v:472, uT/uC/uD :378-380, uSp :421), so each VIS0 range has both ends at a
+   of 4096 (vm_bound lib/B/YD1g.v:496, uT/uC/uD :402-404, uSp :445), so each VIS0 range has both ends at a
    multiple of 8. *)
 Context {rc : YM05.RunCeil}.
 Hypothesis Hceil : YM05.ceil_of_top (bv_unsigned sp - stack_max_size).
@@ -473,8 +474,8 @@ End f.
 
 (* ---- negative control: a one-byte change of a hidden set breaks w_H8 ----
    Hpoke hides exactly kHighShadowBeg + 1 and nothing else.  It satisfies the world's other law on
-   its hidden set, w_Hoff = H_off_segments (YA0n.v:23), because that address lies outside every
-   segment of fuzz_command.asan; w_H8 is what stops it.  So no world over TSEGS has it as its hidden set, and
+   its hidden set, w_Hoff = H_off_segments (lib/B/YA0n.v:23), because that address lies outside every
+   segment of fuzz_segconf.asan-ubsan; w_H8 is what stops it.  So no world over TSEGS has it as its hidden set, and
    the field is not vacuous. *)
 Definition POKE : Z := kHighShadowBeg + 1.
 Definition Hpoke : word -> bool := fun a => Z.eqb (bv_unsigned a) POKE.

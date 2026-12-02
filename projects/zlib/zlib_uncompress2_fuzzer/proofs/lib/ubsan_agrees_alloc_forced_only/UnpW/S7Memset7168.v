@@ -1,9 +1,12 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* (uncompress 1.4): musl memset(d, 0, 7168) at 0x20518, for inflateInit_'s memset of the
    inflate_state (state + 8, 7176 - 8 bytes). Same style and code facts as S8Memset's memset304_run (whose opening
    steps this reuses with n = 7168), with the 32-byte loop (0x205f0 .. 0x20608, 223 passes) as an induction instead
    of unrolled. The final memory is wbytes mem d (zeros 7168) (ZStores.zstores_cover, as memset304_run). *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* a worker 2026-11-07 (uncompress 1.4): musl memset(d, 0, 7168) at 0x20518, for inflateInit_'s memset of the
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* (uncompress 1.4): musl memset(d, 0, 7168) at 0x20518, for inflateInit_'s memset of the
    inflate_state (state + 8, 7176 - 8 bytes). Same style and code facts as S7Memset's memset304_run (whose opening
    steps this reuses with n = 7168), with the 32-byte loop (0x205f0 .. 0x20608, 223 passes) as an induction instead
    of unrolled. The final memory is wbytes mem d (zeros 7168) (ZStores.zstores_cover, as memset304_run). *)

@@ -1,0 +1,53 @@
+(* w5a-carry (            ): A/ZA_ikit.v, source md5                                  *)
+(* [comment removed for export] *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac ImageA Arr.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Layout.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.Shadow.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.R_unwind_chain.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.D_clx.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.ZG_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.ZA_kit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImageA.
+Local Notation asegs := RtImageA.rta_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation mem := (word -> option byte).
+
+Lemma uw_chain_agree : forall T (m m' : mem) ras f fp,
+  uw_chain T m f fp ras -> 0 <= f -> T <= 2^64 -> (forall a, f <= a < T -> m' (wa a) = m (wa a)) -> uw_chain T m' f fp ras.
+Proof.
+  intros T m m' ras. induction ras as [|r ras IH]; intros f fp CH Hf HT AG; cbn [uw_chain] in *; [exact CH|].
+  destruct CH as (H1 & H2 & H3 & fp' & R & CE & CH). split; [exact H1|]. split; [exact H2|]. split; [exact H3|].
+  exists fp'. split; [exact R|]. split.
+  - apply (rw_cells_agree asegs m m' _ _ CE). intros a Ha. cbn [cells_size csize Nat.add] in Ha. apply AG. lia.
+  - apply (IH fp fp' CH); [lia| exact HT|]. intros a Ha. apply AG. lia.
+Qed.
+
+Lemma uw_chain_lower : forall T (m : mem) r ras f f' fp, uw_chain T m f fp (r :: ras) -> f' <= f -> uw_chain T m f' fp (r :: ras).
+Proof.
+  intros T m r ras f f' fp CH LE. cbn [uw_chain] in *. destruct CH as (H1 & H2 & H3 & REST). split; [lia|]. split; [exact H2|]. split; [exact H3| exact REST].
+Qed.
+
+Section Fresh.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+
+Lemma fresh_chunk_nclient : forall Σ1 (m : mem) A n live sp a,
+  ART RT Σ1 m -> rt_live RT Σ1 = (A, n) :: live -> A + n <= sp ->
+  aclient live (rt_frames RT Σ1) sp a -> ~ (A <= a < A + n).
+Proof using AF.
+  intros Σ1 m A n live sp a HA LV LE H. assert (INA : In (A, n) (rt_live RT Σ1)) by (rewrite LV; left; reflexivity).
+  pose proof (af_live_range RT AF Σ1 m A n HA INA) as (R0 & R1 & R2).
+  destruct H as [H|[H|[H|[H|H]]]].
+  - lia.
+  - pose proof (client_static_range a H). lia.
+  - destruct H as (p & k & Hin & Hx). pose proof (af_live_disj RT AF Σ1 m A n p k [] live HA LV Hin). lia.
+  - destruct H as (f & k & Hin & Hx). pose proof (af_frames_range RT AF Σ1 m f k HA Hin) as (_ & _ & _ & FL). pose proof (FL A n INA). lia.
+  - destruct H as (f & k & Hin & Hx). pose proof (proj1 (af_fshadow_apart RT AF Σ1 m f k HA Hin) A n INA). lia.
+Qed.
+End Fresh.

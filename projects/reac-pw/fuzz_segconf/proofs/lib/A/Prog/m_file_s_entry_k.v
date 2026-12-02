@@ -3,7 +3,7 @@
    S_MF_ENTRY (lib/A/Prog/m_file_s_entry.v). Proves no function: invariant lemmas over any state whose AR holds.
 
    The callee contract is lib/A/Rt/RtPFCmd.v `asnprintf_sh pc gotw guard` = cmd_asnprintf_realizes FR_cmd CMD_SNP_K
-   ... (:310-343, :355-356), its family FR_cmd (:90-95), over the vocabulary of lib/A/Rt/RtPFShared.v:39-102. These
+   ... (:318-351, :363-364), its family FR_cmd (:98-103), over the vocabulary of lib/A/Rt/RtPFShared.v:45-108. These
    lemmas turn the reader-level facts of lib/A/Prog/SegABase.v (sa_str, sa_addr, sa_heap, sa_fframe, sa_img, sa_lit,
    sa_disj) into that contract's premises, so the walk supplies only reader-level facts:
    - mf_str_end_span: RtPFShared.str_end's slack is seg_spec.cstr_span (the read span SegABase keeps apart);

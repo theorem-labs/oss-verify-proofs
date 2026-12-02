@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: proof script changed to cut its build time; the statements are unchanged. *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_halts_any_exit.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_halts_any_exit.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
@@ -1424,6 +1425,17 @@ Definition PIc (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (st : 
   ty = CODES -> exists j, 0 <= j < N (lensA lf) lens_ofs codes /\
     IS ty (lensA lf) lens_ofs codes (rootA lf lens_ofs codes bits) nx j st.
 
+(* pic_complete's step from itm_reject, over an abstract k: with the concrete kraft value in place, the
+   kernel's re-check of `unfold itm_reject` took over two minutes at Qed. *)
+Local Lemma pic_reject_full : forall mx k : Z,
+  itm_reject CODES mx (if 2 ^ 15 <? k then None else Some (2 ^ 15 - k)) = false -> k = 2 ^ 15.
+Proof.
+  intros mx k H. unfold itm_reject in H.
+  destruct (Z.ltb_spec (2 ^ 15) k); [discriminate|].
+  cbn [codetype_eqb orb andb] in H.
+  destruct (Z.ltb_spec 0 (2 ^ 15 - k)); [discriminate | lia].
+Qed.
+
 Section PI.
 Variables (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z -> Z).
 Hypothesis Hc : 0 <= codes <= 288.
@@ -1440,10 +1452,7 @@ Lemma pic_complete : ty = CODES -> kraft (lensA lf) lens_ofs codes 15 = 2 ^ 15.
 Proof.
   intros Ety. pose proof (left_eq (lensA lf) lens_ofs codes Hc Hl) as LE.
   change (it_left_check (cntA lf lens_ofs codes)) with (it_left_check (count (lensA lf) lens_ofs codes)) in Hrj.
-  rewrite LE in Hrj. unfold itm_reject in Hrj.
-  destruct (Z.ltb_spec (2 ^ 15) (kraft (lensA lf) lens_ofs codes 15)); [discriminate|].
-  rewrite Ety in Hrj. cbn [codetype_eqb orb andb] in Hrj.
-  destruct (Z.ltb_spec 0 (2 ^ 15 - kraft (lensA lf) lens_ofs codes 15)); [discriminate | lia].
+  rewrite LE, Ety in Hrj. exact (pic_reject_full _ _ Hrj).
 Qed.
 
 Lemma pic_init : it_not_enough ty (itm_used (rootA lf lens_ofs codes bits)) = false ->

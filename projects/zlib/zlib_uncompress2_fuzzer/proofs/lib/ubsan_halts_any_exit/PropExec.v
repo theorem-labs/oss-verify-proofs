@@ -23,7 +23,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit Requ
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Import ListNotations.
 Open Scope bv_scope.
-(* port727 (a worker): this copy's own header lines, kept verbatim *)
+(* this copy's own header lines, kept verbatim *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Ltac bvwf_has_var t := match t with context [?x] => is_var x end.
 Ltac solve_BvWf_fast :=

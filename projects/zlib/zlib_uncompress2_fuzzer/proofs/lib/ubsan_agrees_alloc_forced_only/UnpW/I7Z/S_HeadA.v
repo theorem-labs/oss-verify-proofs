@@ -1,8 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -125,7 +127,7 @@ Proof. intros cx st lf cf (_ & _ & _ & Mo) H1 H2 Hf. destruct (proj1 (proj2 Mo) 
 (* [comment removed for export] *)
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_s.
 
 (* [comment removed for export] *)
@@ -166,7 +168,7 @@ Proof.
   destruct (Z.eq_dec hd 0) as [Hd0 | Hd0].
   - (* [comment removed for export] *)
     subst hd. zbr Rfd false.          (* [comment removed for export] *)
-    (* a worker 1.4: the need-dictionary exit also adds the input consumed in this call to strm->total_in *)
+    (* 1.4: the need-dictionary exit also adds the input consumed in this call to strm->total_in *)
     destruct (mem_wr_u64_exists_R M (u + 16) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (ti & Hti & Rti).
     zstep Rfd.                        (* j the need-dict exit *)
     tstep1 Rfd.                       (* sw ra,32(a0): avail_out *)

@@ -703,7 +703,7 @@ Proof.
   change (mmap_anon_b (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS))) with true in H. cbn [negb] in H.
   rewrite w_is0_lit in H by lia. replace (len =? 0)%Z with false in H by (symmetry; apply Z.eqb_neq; lia).
   change (mmap_modeled_b (Z_to_bv 64 (PROT_READ + PROT_WRITE)) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with true in H.
-  rewrite place_declined_b_null in H.  (* port727: the NULL-hint decline (LPS #146) *)
+  rewrite place_declined_b_null in H.  (* the NULL-hint decline (LPS #146) *)
   cbv iota beta in H. destruct ws; [|discriminate]. destruct us; [|destruct zs; discriminate].
   destruct cs; [|destruct zs; discriminate]. destruct ci; [|destruct zs; discriminate].
   fold h in H. rewrite unsigned_lit in H by lia. fold (mmap_len len) in H.
@@ -715,7 +715,7 @@ Proof.
     match type of H with (if ?c then _ else _) = _ => destruct c eqn:E; [|discriminate] end.
     unfold with_mmap_backing in H. rewrite mmap_flags_plain in H.
     inversion H; subst; clear H.
-    (* LPS : [check_mmap]'s modeled arm (model Checks/Sys/Mm/Mmap.v:111)
+    (* In linux-process-semantics, [check_mmap]'s modeled arm (model Checks/Sys/Mm/Mmap.v:111)
        now gates on the single predicate
        [linux_place_is (m_vmmaps m) (kb_thp (m_kernel m)) addr nZ r], so this
        conjunction is THREE conjuncts (placement gate, [mmap_noreserve_backed_ok],
@@ -723,7 +723,7 @@ Proof.
        old [E1..E4] carried - alignment, positivity, the top bound and
        [region_free] - are exactly what [Placement.linux_place_is_admissible]
        gives at Linux's own address, so they are taken from there.  Same port as
-       the sibling unit simdjson/fuzz_atpointer (, ).
+       the sibling unit simdjson/fuzz_atpointer.
        [Htop : alloc_top h <= atop] stays load-bearing in the [Z.leb_le] step
        below, so this lemma's STATEMENT and every caller are unchanged. *)
     apply andb_prop in E as [E E6]. apply andb_prop in E as [Epl E5].
@@ -769,7 +769,7 @@ Proof.
   rewrite w_is0_lit in H by lia. replace (len =? 0)%Z with false in H by (symmetry; apply Z.eqb_neq; lia).
   change (mmap_modeled_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with false in H.
   change (mmap_noaccess_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 (MAP_PRIVATE + MAP_ANONYMOUS)) (Z_to_bv 64 0)) with true in H.
-  rewrite place_declined_b_null in H.  (* port727: the NULL-hint decline (LPS #146) *)
+  rewrite place_declined_b_null in H.  (* the NULL-hint decline (LPS #146) *)
   cbv iota beta in H. destruct ws; [|discriminate]. destruct zs; [|destruct us; discriminate].
   destruct cs; [|destruct us; discriminate]. destruct ci; [|destruct us; discriminate].
   fold h in H. rewrite unsigned_lit in H by lia. fold (mmap_len len) in H.
@@ -806,7 +806,7 @@ Qed.
 Lemma m_vmmaps_with_mmap_destroyed : forall a n h m, m_vmmaps (with_mmap_destroyed a n h m) = h.
 Proof. reflexivity. Qed.
 
-(* LPS : [mmap_fixed_destroyed_next] (model Sys/Mm/Mmap.v:1488) builds the
+(* In linux-process-semantics, [mmap_fixed_destroyed_next] (model Sys/Mm/Mmap.v:1488) builds the
    surviving [vm_maps] with [maps_subtract] over the request, not with
    [map_remove] of the whole entry.  The two agree as soon as every other entry
    is a positive-sized interval lying apart from the request.  [Spec.KLink]'s
@@ -906,10 +906,10 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _). exists (RgErr EINVAL). split; [|auto].
     unfold dec_munmap. rewrite errno_of_errno_ret by (unfold EINVAL; lia). reflexivity. }
   destruct (map_has (vm_maps h) a n) eqn:Hhas.
-  - (* LPS : the injected errno arm answers before the kept arm, so the
+  - (* In linux-process-semantics, the injected errno arm answers before the kept arm, so the
        node's own refusal filter has to be discharged first.  The granting
        witness is the 0-return exact unmap at the same input and model. *)
-    (* port727 (forced-only kit of this lineage): the node relation already carries the
+    (* (forced-only kit of this lineage): the node relation already carries the
        not-spurious conjunct for munmap ([Hns_fo]); the 0-return exact unmap is not a refusal. *)
     assert (Hgr : nstep (NMunmap addr len) mo (mkEffectU (Z_to_bv 64 0) [] [] [(a, n)] [] [])
                     (with_mmap_destroyed a n (mmap_fixed_destroyed_next h a n) mo) []).
@@ -1002,7 +1002,7 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _). exists (RgErr ENOMEM). split; [|auto].
     unfold dec_mprotect. rewrite errno_of_errno_ret by (unfold ENOMEM; lia). reflexivity. }
   cbv zeta in H.
-  (* port727: declines (unmodeled) a range meeting the vDSO pair first
+  (* declines (unmodeled) a range meeting the vDSO pair first
      (Checks/Sys/Mm/Mprotect.v l.32-37); an Ok answer is past that test (as Decode ). *)
   match type of H with (if negb ?c then CheckUnmodeled else _) = _ => destruct c; cbn [negb] in H; [|discriminate] end.
   destruct (map_contains (vm_noaccess h) a n && map_contains (vm_maps h) a n) eqn:Hc.

@@ -45,7 +45,7 @@ Definition mc_store : sentry := SE (SA (EVar 0) (-384)) 8 (EVar 7).
 Definition knB2 {RCa1 : RunCtx}  : list kentry := Eval vm_compute in fst (fst (carry [mc_store] knB [])).
 Definition srC0 {RCa1 : RunCtx}  : list expr := Eval vm_compute in sr_after_call_j srB (map ridx callee_kept) 40.
 
-(* port727 (): musl's get_random_secret scans the auxv to its 0 key, and at the vector's
+(* musl's get_random_secret scans the auxv to its 0 key, and at the vector's
    tail past AT_EXECFN depends on the kernel build (CONFIG_RSEQ adds two pairs). So run C starts over
    knB2 ++ kn_auxv_tail rs (S0MainEntry; rs = kb_rseq (in_kernel inp)). Both runs stop at the brk ecall 0x16670 with
    the same registers except a2 (the loop pointer, dead after the call); after run D the registers agree and the

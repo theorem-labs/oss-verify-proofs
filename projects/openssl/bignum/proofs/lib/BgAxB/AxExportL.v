@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger, the CONFIG_RSEQ flag and the stack-top bound of the entry block). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
 
@@ -224,7 +225,7 @@ Proof.
      absorb the remaining conjunction, so [Hs2] was conjuncts 13..20 bundled and
      [Hs1] was conjunct 12 -- [v_uid], not the sp_window bound the name claims.  The
      pattern below is the one bndiv's AxB/AxExportL.v carries, and
-     a farm round BUILT that file with it; an anonymous slot DISCARDS
+     a build-cluster round BUILT that file with it; an anonymous slot DISCARDS
      its hypothesis, which is what took the stack-gap and envc bounds out of the
      context the [lia] at :236 reads (:236 characters
      93-96, "No applicable tactic"). *)

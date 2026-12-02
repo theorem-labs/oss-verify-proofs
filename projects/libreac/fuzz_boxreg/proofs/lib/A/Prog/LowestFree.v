@@ -32,8 +32,8 @@
        t, boxreg_B1..B3; afobj and the bytes are those of this function's pre, kept by range_free's journal (it
        keeps frames S, the frames' bytes and their shadow outside its footprint [], lib/Reusable/YCbq.v ajournal).
    (5) No f* or csr instruction occurs in the 36 instructions (measured), so the fixed {fx} is sound.
-   (6) The model premises are those of the old walk (a working branch 67b70ae1ec3
-       proofs/libreac/fuzz_boxreg/lib/A/Prog/lowest_free_c.v). The harness meets them from check (r, fabric) on the
+   (6) The model premises are those of the old walk
+       (proofs/libreac/fuzz_boxreg/lib/A/Prog/lowest_free_c.v). The harness meets them from check (r, fabric) on the
        registry it copied (boxreg_B16), from legal_width (2 <= nch <= 40) and from its fabric (1..40).
    Image difference: the asan-ubsan build has no lowest_free function: it inlines the loop into
    LLVMFuzzerTestOneInput (0x80910 .. 0x80950 and 0x80960 .. 0x809a0, calling range_free at 0x80940 / 0x80994,
@@ -109,7 +109,7 @@ SRr SEGS W (cfg_at SEGS A_lowest_freeP regs mem md) (tlowest_free_post regs ly S
    - pb_lowest_free: the entry run up to the loop head, then lf_loop with base = 0.
    lowest_free_res is Pau's (lib/Prog/lowest_free_c.v), as the plain walk lib/Prog/lowest_free.v:9 (lowest_free_holds)
    proves it from range_free's contract; the loop's induction follows the old walk's LOOP
-   (a working branch 67b70ae1ec3 proofs/libreac/fuzz_boxreg/lib/A/Prog/lowest_free.v:64-114). *)
+   (proofs/libreac/fuzz_boxreg/lib/A/Prog/lowest_free.v:64-114). *)
 #[local] Notation VAL := (@pa_val _ box_listing PI).
 #[local] Notation SIGMA := (@pa_sigma _ box_listing PI).
 Definition LF_SB : Z := 0x7fff8000.

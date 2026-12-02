@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -24,7 +26,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition renframe_tail_mem (m : word -> option byte) (P E n k q : Z) : word -> option byte :=
   let m1 := write_to_mem m (wa (P - 3)) [b8 k] in
   let m2 := write_to_mem m1 (wa (P - 2)) (le2 (wz q)) in
@@ -68,7 +70,7 @@ Ltac sok off len addr := lazymatch goal with W : wr_at (run_segments psegs rc_in
 
 (* [comment removed for export] *)
 Section CANSEC2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma renframe_tail_walk : forall (ra sp gp tp t0 t1 t2 s0 s1 gw a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 p0w nw : word) F fc m
     (P0 P E B n k stride : Z),
   bv_unsigned p0w = P0 -> bv_unsigned nw = n -> E = P0 + stride - 4 ->

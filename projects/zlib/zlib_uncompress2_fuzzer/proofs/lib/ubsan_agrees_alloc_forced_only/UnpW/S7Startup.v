@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -10,7 +12,7 @@
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunHit. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -45,7 +47,7 @@ Abbreviation RPH := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs.
 Local Notation rsegs := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.loaded_segments (only parsing).
 Local Notation rpc := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc (only parsing).
 Local Notation rph := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs (only parsing).
-(* a worker port727 (): the entry pc as the launch block sees it (Run.init_machine_state's [entry]). *)
+(* the entry pc as the launch block sees it (Run.init_machine_state's [entry]). *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc)) (only parsing).
 
 (* [comment removed for export] *)
@@ -63,7 +65,7 @@ Qed.
 (* [comment removed for export] *)
 
 (* [comment removed for export] *)
-(* a worker port727 (): over the launch (inp / mbase / rdraw); the window starts as the launch's own
+(* over the launch (inp / mbase / rdraw); the window starts as the launch's own
    stack_zero (zero from Run.stack_window_lo, unmapped below), not as all zeros. *)
 Definition J_main (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (s1v : word)
     : word -> option byte :=
@@ -105,11 +107,11 @@ Record main_entry (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDr
 }.
 
 Section Assembly.
-  (* a worker port727 (): the launch as Common/ArgvEnv's Scaffold has it (VLAUNCH + LOK). *)
+  (* the launch as Common/ArgvEnv's Scaffold has it (VLAUNCH + LOK). *)
   Variable sp : word.
   Variable inp : ProcInput.
   Variables brk mbase : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp mbase.
   Variable draw : EntryDraw.
   Hypothesis Hva : valid_argv (in_argv inp).
   Hypothesis Hve : valid_envp (in_envp inp).
@@ -151,7 +153,7 @@ Section Assembly.
     intros lim K HK.
     pose proof Hlo as Hlo'. pose proof Hhi as Hhi'. pose proof Hal as Hal'.
     pose proof (u64_range sp) as Hsp.
-    unfold init_config. cbn [cfg_ms cfg_model]. rewrite segments_reserved_run.  (* a worker (A1) *)
+    unfold init_config. cbn [cfg_ms cfg_model]. rewrite segments_reserved_run.
     set (model := with_vdso (vdso_run_init (ed_vdso draw))
                     (init_model (segments_reserved rsegs) brk mbase sp lim inp)).
     assert (Hh : m_halted model = None) by reflexivity.
@@ -244,7 +246,7 @@ Section Assembly.
 
 End Assembly.
 
-(* a worker port727 (): the launch facts are the ruled VLAUNCH + LOK (a worker); the model after the
+(* the launch facts are the ruled VLAUNCH + LOK; the model after the
    vDSO install is Run.init_config's own (with_vdso over init_model). No ProcInput destructuring is needed: the
    Section is over inp. *)
 Theorem ref_startup : forall sp brk mbase draw lim inp K,
@@ -270,7 +272,7 @@ Section Consumers.
   Variable sp0 : word.
   Variable inp : ProcInput.
   Variable mbase : word.
-#[local] Instance RC_a1_2 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_2 : RunCtx := mkRunCtx inp sp0 mbase.
   Variable rdraw : EntryDraw.   (* [comment removed for export] *)
   Variable tid : word.
   Variable regs : bvmap 5 word.
@@ -292,7 +294,7 @@ Section Consumers.
   (* [comment removed for export] *)
   (* [comment removed for export] *)
 
-  (* a worker port727 (): the ruled stack figure: every admissible launch maps [sp0 - 6144513, sp0)
+  (* the ruled stack figure: every admissible launch maps [sp0 - 6144513, sp0)
      (MemSplit.wok_lo = sp0 + stack_window_reach - stack_max_size), not the whole 8 MiB below sp0. *)
   Lemma main_entry_store_ok_win : forall segs (a : word) n,
     (bv_unsigned sp0 - 6144513 <= bv_unsigned a)%Z ->

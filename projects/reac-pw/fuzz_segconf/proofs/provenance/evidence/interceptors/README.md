@@ -4,7 +4,7 @@ This directory holds the interceptor (library-wrapper) layer's evidence for imag
 Image: pin sha256 48c5355bdacbc5ba2e0a9ff843627969cb5d2913316654369904b549fc904ef8; unstripped twin sha256 4362701197e4cecdb46108f7694774021f7b8d5e7bd85cfe200fa90ad7a63c32.
 
 - `INTERFACE-A-interceptors.md`: the accepted interface: one row per wrapper the program calls, with its contract name and its closing.
-- `PATHMAP.tsv`: every file of this layer COPIED from a released or donor tree (`<unit path>\thub:<commit>:<donor path>`); files written for this unit have no row.
+- `PATHMAP.tsv`: every file of this layer COPIED from a released or donor tree (`<unit path>\thub:<commit>:<donor path>`, or `<unit path>\ttheorem-labs/oss-verify-proofs@<commit>:<path>` where a public commit holds the donor file, at its path there); files written for this unit have no row.
 
 ## Closings
 

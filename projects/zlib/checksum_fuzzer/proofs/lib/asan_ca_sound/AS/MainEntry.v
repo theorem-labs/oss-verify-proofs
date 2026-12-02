@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/MainEntry at (statement batch 4): amodel + am_rdr / am_mres / the reservation tail; amain_at's argument area, stack window and rseq argv facts; the bridge over the per-rseq hand-off states through the plans' rename *)
-(* s8 = the A1 split in ITreeA-lift form: amain_at keeps the image ROM; the bridge, the boot and the tail over the run's list asegs ++ vdso_segments at TopLevel.set_rom (seg_rom (asegs ++ ..)); the tail rewritten for 's ProcInput (kernel, AT_EXECFN, reader, SIGPIPE) *)
+(* AS/MainEntry: amodel + am_rdr / am_mres / the reservation tail; amain_at's argument area, stack window and rseq argv facts; the bridge over the per-rseq hand-off states through the plans' rename *)
+(* s8 = the split in ITreeA-lift form: amain_at keeps the image ROM; the bridge, the boot and the tail over the run's list asegs ++ vdso_segments at TopLevel.set_rom (seg_rom (asegs ++ ..)); the tail rewritten for linux-process-semantics' ProcInput (kernel, AT_EXECFN, reader, SIGPIPE) *)
 (* reloc14 *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -76,7 +76,7 @@ Record amodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := AMO
   am_mat      : forall p, In p (m_vm_materialized mo) ->
                   bv_unsigned p mod 4096 = 0 /\ page_in_ranges p (m_vm_lazy mo) = true /\ aallowed (allow_of ASHOFF V asan_vis) p;
   (* every map is apart from every reserved range (cs_ok co_mres; AMI's third
-     conjunct at ) *)
+     conjunct) *)
   am_mres     : Forall (fun iv => Forall (APS.iv_disjoint iv) (vm_reserved (m_vmmaps mo))) (vm_maps (m_vmmaps mo));
   (* the channel reader (cs_ok co_rdr), which
      minv's last conjunct asks for at the main entry *)
@@ -85,7 +85,7 @@ Record amodel (V : nat -> Z) (sp : word) (fs : Fs.Fs) (mo : Model) : Prop := AMO
 
 (* the launch block's padding (AsanInit's start variable V 4) and the
    argument memory the start-up leaves untouched: the envp array, and the strings from the first argv string up to
-   the stack top (AsanInit.argH0's two ranges). r30q2's Wblk (words after a 10-pair auxv) cannot be stated at . *)
+   the stack top (AsanInit.argH0's two ranges). the old model's Wblk (words after a 10-pair auxv) cannot be stated in the current model. *)
 Definition Wpad (en : ExecEntry) (inp : ProcInput) : Z :=
   Z.of_nat (block_pad_len (kb_rseq (in_kernel inp)) (en_sp en) (ed_top (en_draw en)) (in_argv inp) (in_envp inp) (in_execfn inp)).
 
@@ -210,7 +210,7 @@ Proof.
 Qed.
 
 
-(* the plans' rename (AsanRenum.rv 15 4) and the main-entry exports. The lists keep the r30q2
+(* the plans' rename (AsanRenum.rv 15 4) and the main-entry exports. The lists keep the old
    numbering (MainFactsAsan); the states are read through V := uev E o rv 15 4. *)
 Lemma zv_rz : forall V e, zv V (rz e) = zv (fun n => V (rv 15 4 n)) e.
 Proof. intros V e. induction e; cbn [rz zv]; try reflexivity; rewrite ?IHe1, ?IHe2; reflexivity. Qed.

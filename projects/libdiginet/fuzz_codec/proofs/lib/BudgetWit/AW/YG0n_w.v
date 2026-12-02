@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YG0n.v (fuzz_knock's released ASan tree); module paths changed to libdiginet/fuzz_codec. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pages; the reserved ledger with the vvar/vDSO pair; the run's segment list; addresses relocated); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: inside Record ALedger, the note on the missing al_limit clause now keeps Reusable/YG08.v's meter_room, mroom_slack and rroom_slack as the readers of the field by name only, and adds Reusable/YG0n.v's ALedger_same and Reusable/YG0h.v's ALedger_kept, among others, as released proofs that hold it by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -412,9 +413,9 @@ Definition esec (na lz : list (word * word)) (E : list (Z * Z)) : Z :=
 YK0g.sum_count (fun x => negb (YK0g.covered (na ++ lz) x)) (map wiv E).
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Among fuzz_codec's released lemmas, by name al_limit appears only in meter_room, mroom_slack and rroom_slack, all three in Reusable/YG08.v
+   and on the allocator's growth path, which the usage path does not take; lib/BudgetWit holds no copy of any of them. A proof can also carry the clause without naming it: Reusable/YG0n.v's ALedger_same and Reusable/YG0h.v's
+   ALedger_kept, among others, split an ALedger with destruct and put it back with constructor, field by field, by position, and the twin of ALedger_same below does that for this smaller record. *)
 (* 75d69e00: the launch's reserved ledger is [State.init_reserved] -- the image's
    segments with the vvar/vDSO pair appended (State.v:7716-7721, equation
    [State.vm_reserved_init_model] State.v:7844, read at the contract sha).  An

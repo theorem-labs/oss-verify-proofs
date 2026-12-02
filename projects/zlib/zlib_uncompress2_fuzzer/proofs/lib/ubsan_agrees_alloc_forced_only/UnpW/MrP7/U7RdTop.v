@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -36,13 +38,13 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 Section TOP.
 Context {rc : runConstT}.
-(* a worker port727 (): over the launch input (argv = [a0s; path] by Hav), as RdFrontA (a worker's S0 form): the
+(* over the launch input (argv = [a0s; path] by Hav), as RdFrontA (the S0 form): the
    ruled VLAUNCH + LOK and the launch's channel reader replace entry_stack_fits. The read loop's AmbIn and file system
-   are the launch's (a worker's ModelAmb edition: the run's vDSO run rides inside the AmbIn), as RdFrontB's FRONTF. *)
+   are the launch's (the ModelAmb edition: the run's vDSO run rides inside the AmbIn), as RdFrontB's FRONTF. *)
 Variables (sp0 : word) (a0s path : list byte) (inp : ProcInput) (rdraw : EntryDraw) (tid : word).
 Local Notation envv := (in_envp inp) (only parsing).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (brk mbase : word) (fdata : list byte).
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
 Local Notation stdin0 := (ModelAmb.amb_of inp (vdso_run_init (ed_vdso rdraw))) (only parsing).
 Local Notation fs0 := (in_fs inp) (only parsing).
 Hypothesis Hav : in_argv inp = [a0s; path].
@@ -93,7 +95,7 @@ Definition oom1_cont : Prop :=
                                    x22 x23 x24 x25 x26 x27 y28 y29 y30 y31)
                               bvmap_empty (Z_to_bv 64 0x14ba4) fc0 None M' (seg_rom (run_segments psegs rc_inp rc_sp rc_mb))) mo') TOOM.
 (* [comment removed for export] *)
-(* a worker (A1) route (A): hdr_cont takes its own run, as RdLeafHdr's leaves (a generic RunCtx) state it; RdTop's
+(* route (A): hdr_cont takes its own run, as RdLeafHdr's leaves (a generic RunCtx) state it; RdTop's
    uses below take RC_a1_1, and its parameters stay those of the leaves' calls (no mbase). *)
 Definition hdr_cont {RCa1 : RunCtx} (P : Prop) (T : ShapeAlg.TSet) : Prop :=
   forall (j : nat) (pb : bptr) (buf cap : Z) (M : word -> option byte) (s : PState) (mo : Model)
@@ -171,8 +173,8 @@ Proof.
       apply Z.ltb_ge in EL. unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.t_body.
       replace (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.MAX_INPUT <=? Z.of_nat (length fdata)) with true by (symmetry; apply Z.leb_le; unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.MAX_INPUT; fold L; lia).
       apply ShapeAlg.t_eq_refl. }
-  (* a worker port727 (): RdFrontA's front_to_malloc and the carried open-fail branch are stated over the launch
-     (a worker's S0 forms); their launch premises are this section's. *)
+  (* RdFrontA's front_to_malloc and the carried open-fail branch are stated over the launch
+     (the S0 forms); their launch premises are this section's. *)
   eapply (front_to_malloc sp0 a0s path inp rdraw tid regs0 mem0 brk mbase); try eassumption.
   - eapply U7OpenFailBranch.open_err_branch_cannot_open; eassumption.
   - intros R M G1 G2 G3 G4 G8 G10 G18 G20 G21 FM MF.

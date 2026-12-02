@@ -38,7 +38,7 @@ Section S.
   Hypothesis RZ : rng RNG Zs 112.
   Hypothesis RSZ : rng RNG (Z.shiftr Zs 3 + 2147450880) 14.
 
-  (* [U14B] A2 2026-11-12: the 1.4 combined inflateInit_ has an 80-byte frame (0x8ddb8 add sp,sp,-80; 1.3.1: 96): it
+  (* the 1.4 combined inflateInit_ has an 80-byte frame (0x8ddb8 add sp,sp,-80; 1.3.1: 96): it
      saves ra, s0 .. s8 (no s9, no unused slot) *)
   Definition init_W : list (Z * Z) := [(SP - 80, SP); (Zs, Zs + 112)].
 
@@ -49,9 +49,9 @@ Section S.
     rw_cells bsegs m Zs (strm_cells next_in avail_in total_in next_out avail_out total_out msg state
                                     (Z_to_bv 64 0) (Z_to_bv 64 0) opaque data_type adler reserved p1 p2 p3) ->
     shadow_bytes m (Z.shiftr Zs 3 + 2147450880) (Z.shiftr Zs 3 + 2147450880 + 14) (fun _ => 0) ->
-    (* [U14B] A2 2026-11-12: the version string "1.4" has 4 addressable bytes (U2BIface.ver_sh; 1.3.1 "1.3.1": 6) *)
+    (* the version string "1.4" has 4 addressable bytes (U2BIface.ver_sh; 1.3.1 "1.3.1": 6) *)
     shadow_bytes m 2147468524 2147468525 (fun _ => 4) ->
-    (* [U14B] A2 2026-11-12: the state at malloc's entry, as the 1.4 code leaves it (measured: build c17's goal at the
+    (* the state at malloc's entry, as the 1.4 code leaves it (measured: build c17's goal at the
        old closing step): s2 = 7176 (0x8dee0 addw s2,a1,-1016), s3 the caller's, s4 = strm (0x8dec0 mv s4,a0), s5 the
        shadow base, s6 / s7 the shadows of strm + 72 / strm + 80; s9 is not touched *)
     evtF bsegs RNG (fun ms' => exists m',

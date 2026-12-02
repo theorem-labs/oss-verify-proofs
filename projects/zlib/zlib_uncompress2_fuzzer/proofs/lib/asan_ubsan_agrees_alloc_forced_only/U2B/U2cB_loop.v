@@ -1,14 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
-   Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run loop1): the view's
-   text (1.3.1 combined), the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_loop moved to the combined image by tools/g2b.py; all 16 conflicts take G's side (tools/resolve.py), then the
-   combined image's registers by hand (marked [U14B]): s3 = destLen, s5 = left, the return code in s6, and frame slot
-   16 = shadow(sourceLen).  The comment below is G's and names the ASan registers. *)
+(* the 1.4 uncompress chain on the combined image: the 1.4 ASan proof U2cA_loop moved to the combined image, with the
+   combined image's registers: s3 = destLen, s5 = left, the return code in s6, and frame slot
+   16 = shadow(sourceLen).  The comment below is the ASan twin's and names the ASan registers. *)
 (* The 1.4 uncompress2_z loop (0x8d138 .. 0x8d228): after inflateInit
    returns at 0x8cfb8 the code stores dest (from the frame cell SPA + 24) to next_out, then sets avail_out and avail_in
    from left (s3) and len (s11) against max (s6 = 0xffffffff), and calls inflate from two sites (ra 0x8d1d0 after the
@@ -53,7 +48,7 @@ Section S.
   (* the 1.4 loop register file; v10 rides in s6 (D before the loop, max in it) *)
   Notation LOOP pc x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 len v10 left x28 x29 x30 x31 mm :=
     (MS (mkR x1 (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) x10 x11 x12 x13 x14 x15 x16 x17
-             (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = left (0x8d194 mv a0,s5; 0x8d1a4 sub s5,s5,a0);
+             (* the COMBINED 1.4 image: s3 = destLen, s5 = left (0x8d194 mv a0,s5; 0x8d1a4 sub s5,s5,a0);
                 the ASan 1.4 image has left in s3 and shadow(sourceLen) in s5 (dis/unc2-asan14-both14-r1.txt) *)
              (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 left) v10 (Z_to_bv 64 Zs)
              (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 len) x28 x29 x30 x31)
@@ -162,7 +157,7 @@ Section S.
     0 <= rcode < 2^64 ->
     evtF bsegs RNG (fun ms' => exists m' (slv' dlv' y11 y12 q27 : word),
         ms' = MS (mkR (Z_to_bv 64 0x8d1f4) (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 Zs) y11 y12 x13 x14 x15 x16 x17
-                     (* [U14B] A2 2026-11-12: the COMBINED 1.4 image at the inflateEnd call: s3 = destLen, s5 = left = 0, and the
+                     (* the COMBINED 1.4 image at the inflateEnd call: s3 = destLen, s5 = left = 0, and the
                         inflate return code in s6 (0x8d1ec mv s6,a0, over max); ASan: left in s3, the code in s5, max in s6 *)
                      (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 0) (Z_to_bv 64 rcode) (Z_to_bv 64 Zs)
                      (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) q27 x28 x29 x30 x31)

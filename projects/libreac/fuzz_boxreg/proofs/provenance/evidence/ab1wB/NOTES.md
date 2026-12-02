@@ -17,9 +17,9 @@ names, same order, same comments, same 51 tail definitions.
   symbols `$PIPELINE_ROOT/unstripped/fuzz_boxreg/fuzz_boxreg.asan-ubsan` (sha256 `1d548458eac37ae17f9e8dfb06a5dfef3c606ec9e03eca8ef291d5fec9dce495`).
 - Every emitted function value: the asan-ubsan symtab read with revcheck's `Elf` (`rc.Elf(p).syms`, tuples
   `(name, type, st_value, st_size)`; only `type == 2`, FUNC). `tfib_A_x = st_value`, `tfib_E_x = st_value + st_size`.
-- Code comparison: capstone through elfdis (`217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py`, sha256 `ed45f6bea2e54eff8a6fa9bed0bd4fec353f7c6887c0ce3472a53725f41ccab2`; `elfdis.load`, `elfdis.disasm`), mnemonic + register
+- Code comparison: capstone through elfdis (`internal:audit-tools/elfdis.py`, sha256 `ed45f6bea2e54eff8a6fa9bed0bd4fec353f7c6887c0ce3472a53725f41ccab2`; `elfdis.load`, `elfdis.disasm`), mnemonic + register
   sequence over the whole function, immediates allowed to differ (the A lane's `port_verdict` rule).
-  The elfdis named here is `217c0af79e0d:audit-tools/elfdis.py` (sha256 ed45f6bea2e5); its `--diff` mode is fail-open on the comparison-tool registry's false-equal plant set (23 plants, manifest sha256 31c4dfb2053aacc591d627bcc3a94a97415cb0b58778172df0bef374ce10b2b2: EQUAL on 23 of 23). The old verdict table below (resolve.py's SAME / IMM / SHAPE) used `elfdis.disasm`'s full output, mnemonics and operands; it is superseded by `RERUN-cmpkit-4bbd3a74be89.md` (independent decode and kit), and no standing verdict rests on elfdis in either mode. The Commands section uses elfdis only in decode mode to regenerate `AB1w.v`, whose values are checked independently in `../ab1w/RERUN-cmpkit-4bbd3a74be89.md`, section "The ab1wB generator scripts and the values of lib/A/AB1w.v and lib/B/AB1w.v"; the kit's verdicts on the 524 rows are audited against cmpkit 86da41d3ef68's fail-open shapes in the same file, section "Address-shape audit against cmpkit 86da41d3ef68's fail-open list (a)-(h)" (0 DIFFERENT; per-row results in `SHAPE-AUDIT-rows.tsv` here).
+  The elfdis named here is `internal:audit-tools/elfdis.py` (sha256 ed45f6bea2e5); its `--diff` mode is fail-open on the comparison-tool registry's false-equal plant set (23 plants, manifest sha256 31c4dfb2053aacc591d627bcc3a94a97415cb0b58778172df0bef374ce10b2b2: EQUAL on 23 of 23). The old verdict table below (resolve.py's SAME / IMM / SHAPE) used `elfdis.disasm`'s full output, mnemonics and operands; it is superseded by `RERUN-cmpkit-4bbd3a74be89.md` (independent decode and kit), and no standing verdict rests on elfdis in either mode. The Commands section uses elfdis only in decode mode to regenerate `AB1w.v`, whose values are checked independently in `../ab1w/RERUN-cmpkit-4bbd3a74be89.md`, section "The ab1wB generator scripts and the values of lib/A/AB1w.v and lib/B/AB1w.v"; the kit's verdicts on the 524 rows are audited against cmpkit 86da41d3ef68's fail-open shapes in the same file, section "Address-shape audit against cmpkit 86da41d3ef68's fail-open list (a)-(h)" (0 DIFFERENT; per-row results in `SHAPE-AUDIT-rows.tsv` here).
 
 ## Method: how each row was paired
 
@@ -248,8 +248,8 @@ Six flags, all accounted for:
 
 ## Commands
 
-Run from the repository root, with the scripts in `work/` (this directory). They are those of commit
-`0ec8bd3fae71ca36acb3467a84b0dd52f3cf3893` except `check.py` (sha256 21c2cd4c570e3ddb52b6047f350ebdcaa4ef4e222a1db1183f26204f9d9d5814),
+Run from the repository root, with the scripts in `work/` (this directory). They are those of
+a commit except `check.py` (sha256 21c2cd4c570e3ddb52b6047f350ebdcaa4ef4e222a1db1183f26204f9d9d5814),
 which differs from that commit's `check.py` (sha256 4c71e079b0c27662467ec9d573bec7160b5162cb333ea1bf725e5cc55c4c0d0f) only
 in its docstring (line 1).
 They read three variables, none with a default (a script stops with a message when one is not set):
@@ -259,16 +259,16 @@ They read three variables, none with a default (a script stops with a message wh
   `bin/fuzz_boxreg/fuzz_boxreg.asan-ubsan` 7620eb05e0adf5cb5ea350a6fe814d02d6ddb2685ec03477d0d4a85d249b0d85,
   `unstripped/fuzz_boxreg/fuzz_boxreg.asan` 4532568b621d62be2c79a1e2cf52cd1393008542eeb32e465d50b90d68e8f7a3,
   `unstripped/fuzz_boxreg/fuzz_boxreg.asan-ubsan` 1d548458eac37ae17f9e8dfb06a5dfef3c606ec9e03eca8ef291d5fec9dce495.
-- `REVCHECK_DIR`: a directory with `revcheck.py` from `002698d25b7653ae4f5ef9096c4f8a3da4dac534:frame/revcheck.py`
+- `REVCHECK_DIR`: a directory with `revcheck.py` from `internal:frame/revcheck.py`
   (sha256 06fc9cefdb2080f7c4c577f572114f544a1c47330d7837661a532a608953653d).
-- `ELFDIS_DIR`: a directory with `elfdis.py` from `217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py`
+- `ELFDIS_DIR`: a directory with `elfdis.py` from `internal:audit-tools/elfdis.py`
   (sha256 ed45f6bea2e54eff8a6fa9bed0bd4fec353f7c6887c0ce3472a53725f41ccab2); it needs capstone 5.0.7.
 
-The address checker is `aba86b55203fd33bb7e87c049f3c8de0f37b5ded:audit-tools/port_addr_check.py.frozen-39e67a7eb166`
+The address checker is `internal:audit-tools/port_addr_check.py.frozen-39e67a7eb166`
 (sha256 39e67a7eb1664338976f92f8d71c66c9c48ef2bcd7c88acf79735a93de962f97) with `scan_literals.py` from the same commit
 beside it (sha256 ae01d69b2ee4af269258982bef0de35a38a44d2b8832b62ef217e58439cd5804); it needs pyelftools (0.33 used).
 
-Re-run with the commands below from a clean checkout of `0ec8bd3fae71ca36acb3467a84b0dd52f3cf3893`, three times (twice
+Re-run with the commands below from a clean checkout of a commit, three times (twice
 inside `work/`, once with every script started from the repository root): `../AB1w.v` is byte-identical to
 `lib/B/AB1w.v` (sha256 27b8781cd69c6a92b7ccee4971304eb28cf713c4f50a447d9302def8d69d5844, all three); `rows.json`,
 `resolved.json` and `pac.tsv` are byte-identical to the run of record; the output of `check.py`, `interior.py`,
@@ -281,10 +281,10 @@ from the repository root, gives: `../AB1w.v` is byte-identical to `lib/B/AB1w.v`
 the output of `check.py`, `interior.py`, `facts.py`, `tail.py` and `spot.py` are identical to the run of record, and so
 are `syms.json` and the output of `sec.py` with the object addresses masked; no file is left outside `work/`.
 
-History of header line 5 of `AB1w.v`: the generator before `0ec8bd3fae71` wrote `(tfib_A_* / tfib_E_*)` there; its
+History of header line 5 of `AB1w.v`: the generator before a commit wrote `(tfib_A_* / tfib_E_*)` there; its
 `*)` closes the Coq comment early, so the shipped `AB1w.v` was edited by hand at that line after generation (`gen.py`
 was last changed at 2026-10-28 23:45:53Z, the address checker wrote `pac.tsv` from the file at 23:47:49Z, and the file
-was last changed at 2026-10-29 02:57:05Z). `0ec8bd3fae71` makes `gen.py` write the shipped text, `(the tfib_A_ and
+was last changed at 2026-10-29 02:57:05Z). A commit makes `gen.py` write the shipped text, `(the tfib_A_ and
 tfib_E_ rows)`, so the regenerated file is the shipped file byte for byte.
 
 ```bash
@@ -293,11 +293,11 @@ D=proofs/libreac/fuzz_boxreg/provenance/core-reloc/ab1wB
 G=$(mktemp -d)              # a throwaway repository: the fetch leaves this clone unchanged
 git -C "$G" init -q
 git -C "$G" remote add origin "$(git remote get-url origin)"
-git -C "$G" fetch --depth=1 --filter=blob:none origin 002698d25b7653ae4f5ef9096c4f8a3da4dac534 \
-  217c0af79e0d8be29b6aa5f568b03cfe250712ab aba86b55203fd33bb7e87c049f3c8de0f37b5ded
+git -C "$G" fetch --depth=1 --filter=blob:none origin internal \
+  internal internal
 export REVCHECK_DIR=$(mktemp -d) ELFDIS_DIR=$(mktemp -d)
-git -C "$G" show 002698d25b7653ae4f5ef9096c4f8a3da4dac534:frame/revcheck.py > "$REVCHECK_DIR/revcheck.py"
-git -C "$G" show 217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py > "$ELFDIS_DIR/elfdis.py"
+git -C "$G" show internal:frame/revcheck.py > "$REVCHECK_DIR/revcheck.py"
+git -C "$G" show internal:audit-tools/elfdis.py > "$ELFDIS_DIR/elfdis.py"
 cd "$D/work"
 python3 dump.py         # both symtabs -> syms.json (revcheck rc.Elf)
 python3 sec.py          # section tables, PT_LOADs, e_phoff/e_phentsize/e_phnum of both images
@@ -311,9 +311,9 @@ python3 gen.py          # write ../AB1w.v
 python3 check.py        # the checks listed above
 cd -
 X=$(mktemp -d)
-git -C "$G" show aba86b55203fd33bb7e87c049f3c8de0f37b5ded:audit-tools/port_addr_check.py.frozen-39e67a7eb166 \
+git -C "$G" show internal:audit-tools/port_addr_check.py.frozen-39e67a7eb166 \
   > "$X/port_addr_check.py.frozen-39e67a7eb166"
-git -C "$G" show aba86b55203fd33bb7e87c049f3c8de0f37b5ded:audit-tools/scan_literals.py > "$X/scan_literals.py"
+git -C "$G" show internal:audit-tools/scan_literals.py > "$X/scan_literals.py"
 R=$PIPELINE_ROOT
 python3 "$X/port_addr_check.py.frozen-39e67a7eb166" \
   --src proofs/libreac/fuzz_boxreg/lib/A/AB1w.v \

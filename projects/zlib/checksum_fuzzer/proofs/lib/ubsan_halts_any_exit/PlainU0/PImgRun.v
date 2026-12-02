@@ -1,6 +1,7 @@
-(* my PlainU0 twin of (A1) miss kit PlainU8/PImgRun.v (md5 ), the import and the image's bounds from PlainU0/PImg.v substituted (AgentSubmission.PlainU8 Require Import PImg. -> AgentSubmission.PlainU0 Require Import PImg.: 1; 0x75000 -> 0x31000: 7; 0x22000 -> 0x1e000: 3). *)
-(* 2026-11-16: the U8 TWIN of PlainS8/PImgRun.v (bounds 0x1e000 / 0x31000 from PlainU8/PImg.v).
-   2026-11-15: PImg's six image-MISS facts over the
+(* SPDX-License-Identifier: MIT *)
+(* the PlainU0 twin of miss kit PlainU8/PImgRun.v, the import and the image's bounds from PlainU0/PImg.v substituted (the import of PlainU8's PImg replaced by that of PlainU0, once; 0x75000 -> 0x31000, 7 times; 0x22000 -> 0x1e000, 3 times). *)
+(* the U8 TWIN of PlainS8/PImgRun.v (bounds 0x1e000 / 0x31000 from PlainU8/PImg.v).
+   PImg's six image-MISS facts over the
    RUN's segments.  PImg itself stays over the image.  Over the run a miss also needs the address OFF the vDSO pair
    ([RunHit.off_vdso]), except for the writable view: the pair is read-only, so [wview] still answers the overlay.
    Every proof is PImg's own image miss plus RunHit's first-match lemmas. *)

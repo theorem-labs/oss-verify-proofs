@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the VCommon proof library over the revised model). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -170,7 +171,7 @@ Section Openat.
      (lib/strncpy_from_user.c, max_addr = TASK_SIZE_MAX).  This tree's vendored copy
      already carries it (FileSim.v:376, :414); what was missing is the bound at the call
      sites, measured as "No such assumption" at :191 chars 28-38
-     (on the farm).  One hypothesis serves both: a path buffer is at
+     (on the build cluster).  One hypothesis serves both: a path buffer is at
      most path_max bytes, so `regs 11 + 4096 <= TASK_SIZE` bounds every byte either walk
      steps.  It is a premise of this section's openat lemmas, which have no callers
      outside this file. *)

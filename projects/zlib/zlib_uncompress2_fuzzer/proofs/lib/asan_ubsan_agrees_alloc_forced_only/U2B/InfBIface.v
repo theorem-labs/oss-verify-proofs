@@ -44,8 +44,8 @@ Definition inf_emem (cx : ictx) (Zs : Z) (st : ist) (lf cf wf fo : Z -> Z) (payl
                                        (Z_to_bv 64 (cp_addrA S (t_lc st))) (Z_to_bv 64 (cp_addrA S (t_dc st)))
                                        (Z_to_bv 64 (t_lb st)) (Z_to_bv 64 (t_db st)) (Z_to_bv 64 (t_ncode st)) (Z_to_bv 64 (t_nlen st))
                                        (Z_to_bv 64 (t_ndist st)) (Z_to_bv 64 (t_shave st)) (Z_to_bv 64 (S + 1384 + 4 * t_nx st)))
-  (* [U14B] A2 2026-11-12: inflate_state arrays at their 1.4 offsets (lens 168, work 808, codes 1384, sane 7160; 1.3.1: 152,
-     792, 1368, 7144), as InfBBase's inf_vis and U2BIface's init post already state them (G's C40 on InfAIface) *)
+  (* inflate_state arrays at their 1.4 offsets (lens 168, work 808, codes 1384, sane 7160; 1.3.1: 152,
+     792, 1368, 7144), as InfBBase's inf_vis and U2BIface's init post already state them (the C40 on InfAIface) *)
   /\ f16arr bsegs m (S + 168) 320 lf /\ f16arr bsegs m (S + 808) 288 wf /\ f32arr bsegs m (S + 1384) 1444 cf
   /\ rw_cells bsegs m (S + 7160) (itail_cells (Z_to_bv 64 1) back was pad)
   /\ f8arr bsegs m OB (Z.to_nat osz) fo

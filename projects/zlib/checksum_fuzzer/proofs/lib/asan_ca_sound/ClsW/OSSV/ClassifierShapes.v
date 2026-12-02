@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: 81 of its 123 lines of code are new or changed; from linux-process-semantics theories/EquivalenceDefinition/Classifier.v *)
 (** * OSSVerify.Core.ClassifierShapes: the statements about a named classifier
 
     theories/Shapes.v leaves the classifier open: [agreement_decidable] says
@@ -10,7 +13,7 @@
     A classifier answers yes, no or maybe: it exits 0 for yes, 1 for no and
     2 for maybe.  A crash, a hang or another exit code is not an answer.
     At one valid entry, an answer is an exit code that every run there
-    gives.  This is the form the project owner decided on 2026-11-03.  Each pair of builds has two classifiers, A and B, and
+    gives.  Each pair of builds has two classifiers, A and B, and
     these statements about them:
     - each always answers ([classifier_total3]);
     - each is sound: a yes means the property holds, and where the property
@@ -30,7 +33,7 @@
     carries their text VERBATIM, in module [LpsBet618] at the end, and
     proves each shape equal to its copy by [reflexivity] ([_is_copy]).
     [oft lint] checks that the copy is still byte for byte the text of
-    (rules.py, LPS_BET618_COPY), so a change to either cannot pass
+    (tools/oft/rules.py), so a change to either cannot pass
     unseen.
 
     FOLLOW-UP, named so it is not lost: when release.yaml pins an lps that
@@ -257,12 +260,12 @@ Proof. intros env plain_o plain san_o san C H f Hf en Hen. exact (proj2 (H f Hf 
 
 (** ** The lps text these shapes copy
 
-    The definitions added to lps at commit
-    , VERBATIM, out of
+    The definitions added to lps,
+    VERBATIM, out of
     theories/EquivalenceDefinition/Classifier.v and Measure.v.  Nothing in
     this repository states anything with them; they are here so that each
     shape above is proved equal to the lps text ([_is_copy]).  oft lint
-    pins these bytes (rules.py, LPS_BET618_COPY).  This section goes when
+    pins these bytes (tools/oft/rules.py).  This section goes when
     the follow-up in this file's header is done. *)
 Module LpsBet618.
 Definition verdict_maybe : word := Z_to_bv 64 2.

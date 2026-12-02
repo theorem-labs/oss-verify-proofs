@@ -1,4 +1,7 @@
-(* AS/DivergeSim := 's own theories/Common/DivergeSim.v IN PLACE (md5 ), Common requires -> AS/; the old text is kept aside *)
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/DivergeSim.v at 1a1828e5835d *)
+(* AS/DivergeSim: theories/Common/DivergeSim.v of linux-process-semantics, its Common requires pointing to AS/ *)
 (** * Common.DivergeSim — reusable trace-semantics infrastructure for a
       SILENTLY DIVERGING branch: execution reaches a machine state from
       which it loops forever without issuing another effectful step.

@@ -21,7 +21,7 @@ Definition eff_mem (m : word -> option byte) (e : resp) : word -> option byte :=
   apply_writes (apply_copies m (apply_zeros (apply_unmaps m (eff_unmaps e)) (eff_zeros e)) (eff_copies e)) (eff_writes e).
 
 Lemma nret_MSsvc_gen : forall R F pc x8 fc rv m ro e,
-  (* port727 (): the return from a syscall clears the LR/SC reservation (Run.v advance_past_svc) *)
+  (* the return from a syscall clears the LR/SC reservation (Run.v advance_past_svc) *)
   nret (MSsvc R F pc x8 fc rv m ro) e = MS (bvmap_set 10 (eff_ret e) R) F (pc + Z_to_bv 64 4) fc None (eff_mem m e) ro.
 Proof. intros. destruct e. reflexivity. Qed.
 

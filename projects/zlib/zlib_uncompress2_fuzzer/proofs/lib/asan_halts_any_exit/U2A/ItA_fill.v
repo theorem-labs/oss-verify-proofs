@@ -19,7 +19,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Ltac solve_load ::= first [ solve_load_base | solve_load_sh0 | solve_load_image ].
 Local Ltac acc_hint ::= acc_hint_sh.
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
 Lemma zbv8_congr : forall x y, (x - y) mod 256 = 0 -> Z_to_bv 8 x = Z_to_bv 8 y.
 Proof.
   intros x y H. apply bv_eq. rewrite !Z_to_bv_unsigned. unfold bv_wrap, bv_modulus. change (2 ^ Z.of_N 8) with 256.

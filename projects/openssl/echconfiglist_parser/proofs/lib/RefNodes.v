@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (syscall nodes discharge RomBase.sys_rob premises; openat paths are bounded below TASK_SIZE; munmap cuts vm_maps via maps_subtract; brk grants are page ranges and the brk budget counts brk_grow_bytes; rz_munmap binds its AllocForced instance); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -502,11 +503,11 @@ Proof. intros. reflexivity. Qed.
 (* [AF] IS DECLARED ON THE LEMMA, which is the whole repair.  [ShapeAlg.rz_munmap] takes
    [{AF : AllocForced SC}] (the shape every sibling user of it uses: AsanNodesLibE.v:319
    [Lemma srz_munmap_lazy {AF : AllocForced SC}], :753, AsanNodesMmLib.v:580/:635/:722/:861,
-   AllocNodes.v:70), but this Section's Context at :92 declares only [{SC : StepCfg}].  So
+   AllocNodes.v:72), but this Section's Context at :94 declares only [{SC : StepCfg}].  So
    [eapply] shelved the instance argument and nothing in scope could discharge it: the
    predecessor's [Unshelve. first [exact _ | assumption | typeclasses eauto]] failed all
    three ways and reported "No applicable tactic." at :536 characters 12-61
-   (two farm rounds, both at a pushed sha).
+   (two build-cluster rounds, both at a pushed sha).
    [exact _] and [typeclasses eauto] cannot invent an instance that is not in scope, and
    [assumption] cannot find one the Section never bound.  Binding it on the lemma rather
    than widening the Section's Context keeps the other 40-odd lemmas of [WithSegs]
@@ -558,7 +559,7 @@ Lemma munmap_model_simple : forall (a n : word) m,
    mmap_fixed_destroyed_next, whose vm_maps field is
    maps_subtract (vm_maps h) (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n).
    Where the map is exact the two agree, and MmapSim.maps_subtract_exact is the bridge
-   (used at Spec/MmNodes.v:489-495); this lemma now states the general form. *)
+   (used at Spec/MmNodes.v:503-509); this lemma now states the general form. *)
   = with_vmmaps (mkVmMapsFull (vm_reserved (m_vmmaps m))
                    (maps_subtract (vm_maps (m_vmmaps m)) (bv_unsigned a) (bv_unsigned a + bv_unsigned n))
                    (maps_subtract (vm_noaccess (m_vmmaps m)) (bv_unsigned a) (bv_unsigned a + bv_unsigned n))
@@ -639,7 +640,7 @@ Proof.
   rewrite Pb, Preq. unfold Mmap.brk_page_range.
   rewrite (proj2 (Z.ltb_lt (bv_unsigned b) (bv_unsigned req))) by lia.
   cbn [app maps_subtract_ranges fold_left].
-  (* Same defect as AsanRefNodes.v:270, found by a cross-file sweep rather than by a round:
+  (* Same defect as AsanRefNodes.v:272-276, found by a cross-file sweep rather than by a round:
      `Z_to_bv_bv_unsigned`'s FIRST explicit argument is the WIDTH (`n : N`), so passing `b`
      puts a `word` in the `N` slot.  `_` keeps the rewrite aimed at `b` without naming the
      width, as every other use in these two trees does. *)
@@ -858,7 +859,7 @@ Proof.
      - page_round_up_Z (bv_unsigned (vm_brk h))).  The released form spelled the grown
      amount as the bare [d], so the old closing rewrite looked for the subterm
      `vm_backing_used m + d <=? vm_limit h`, which no longer occurs - measured as
-     "Error: Found no subterm matching" at :862 in a farm round
+     "Error: Found no subterm matching" at :862 in a build-cluster round
      (source, on origin).  This is LITERAL-BECAME-CONSTANT's sibling: a bare
      term became a function application, so nothing names the missing piece.
      Unfolding it HERE rather than at the end is what makes the two

@@ -70,7 +70,7 @@ Definition wr_full (buf : list byte) (Hnb : (1 <= length buf)%nat)
 
 (** A single [write(ch, ...)] of buffer [buf]: the environment delivers
     a chosen nonempty prefix, then the continuation. *)
-(* port727: upstream ShapeAlg's t_write_ch, verbatim (AgentNodes / LibWritev at 727 use it) *)
+(* upstream ShapeAlg's t_write_ch, verbatim (AgentNodes / LibWritev at 727 use it) *)
 Definition t_write_ch (ch : word) (buf : list byte) (T : TSet) : TSet :=
   t_alt (fun i : wr_index buf =>
            t_emit (map (WriteEv ch) (firstn (proj1_sig i) buf)) T).
@@ -400,7 +400,7 @@ Proof.
   - intros []. apply (sstep_cfg_syscall_ns segs alloc_forced_cfg ms model x8 (munmap_eff ms)
                         (munmap_model (ms_gpr ms 0) (page_round_up (ms_gpr ms 1)) model)
                         (munmap_model (ms_gpr ms 0) (page_round_up (ms_gpr ms 1)) model) []).
-    + (* port727: munmap (215) is an allocation arm at (FO/FOStep alloc_sysnos), so its
+    + (* munmap (215) is an allocation arm at (FO/FOStep alloc_sysnos), so its
          success is shown not a refusal (by number, as FOU/MmapFO's refusal_b_mmap) *)
       apply spurious_refusal_not_refusal. unfold refusal_b. rewrite in_sysno_sys_input_fo, Hno. reflexivity.
     + exact Hh.
@@ -409,7 +409,7 @@ Proof.
     + rewrite munmap_model_halted; exact Hh.
     + apply materialize_model_accesses_no_lazy.
       exact (munmap_model_no_lazy _ _ _ Hlazy).
-  - (* port727: the filtered step's inversion (FOU/MmapFO sstep_cfg_munmap_inv); the errno answer of
+  - (* the filtered step's inversion (FOU/MmapFO sstep_cfg_munmap_inv); the errno answer of
        727's arm is excluded by the step's own no-spurious-refusal premise *)
     intros e st Hss.
     destruct (sstep_cfg_munmap_inv segs ms model x8 e st Hh Hlazy Hsvc Hno Hargs Hss)
@@ -434,9 +434,9 @@ Lemma rz_mmap : forall ms model x8 A B,
   (exists a, grant_ok (ms_gpr ms 0) model a (page_round_up_Z (bv_unsigned (ms_gpr ms 1))) = true) ->
   realizes (mkCfg ms model) B.
 Proof.
-  (* Tier-2b port: at memory forced-only, beside the grant witness every errno answer is a spurious
+  (* at memory forced-only, beside the grant witness every errno answer is a spurious
      refusal, so the filtered step only grants; the refusal continuation [HA] is no longer reached. *)
-  (* port727: mmap_succ_ok's decline premise (Hdecl), placed as tier-1 ShapeAlg's 727 rz_mmap has it *)
+  (* mmap_succ_ok's decline premise (Hdecl), placed as tier-1 ShapeAlg's 727 rz_mmap has it *)
   intros ms model x8 A B Hh Hlazy Hsvc Hno Hargs Hdecl _ HB Hex.
   set (n := page_round_up (ms_gpr ms 1)).
   set (nZ := page_round_up_Z (bv_unsigned (ms_gpr ms 1))).
@@ -474,7 +474,7 @@ Qed.
 
 End WithSegs.
 
-(* port727: upstream ShapeAlg's node_write_ch / rz_write_ch (AgentNodes rz_write_chan at 727 uses
+(* upstream ShapeAlg's node_write_ch / rz_write_ch (AgentNodes rz_write_chan at 727 uses
    rz_write_ch), in the forced-only form: the statements verbatim over FO's node_ok / realizes; node_write_ch's step
    is sstep_cfg_syscall_ns (write, 64, is no allocation arm), its inversion through sstep_cfg_sub. *)
 Lemma node_write_ch : forall segs ms model fd ch x8 buf,

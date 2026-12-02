@@ -1,0 +1,76 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts DState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibS SysState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA kill_stmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import LibRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_hsiteS DriverKillA DriverGzipSiteA DriverCloseSiteA
+  DriverCloseDepthA DriverRuntimeKitA RuntimeInsertionA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require FdHandleA FdSlotA.
+Local Open Scope Z_scope.
+
+Lemma clear fd d ps i : length (d_h d)=16%nat -> FdHandleA.separate fd (d_h d) ps ->
+ FdHandleA.separate fd (d_h (hclr i d)) (set_nthN i ps 0).
+Proof.
+ intros L SEP j J LIVE NF.
+ change (d_h (hclr i d)) with (set_nthN i (d_h d) h_empty) in *.
+ rewrite !set_nthN_set_nth in *. destruct (Nat.eq_dec j (N.to_nat i)) as [EQ|NE].
+ - subst j. rewrite nth_set_nth_same in LIVE by lia. contradiction.
+ - rewrite nth_set_nth_other in LIVE,NF by exact NE. rewrite nth_set_nth_other by exact NE.
+   exact (SEP j J LIVE NF).
+Qed.
+Section Insertion.
+ Context {rc:runConstT}.
+ Variable resv:list (Z*Z).
+ Variable native:DriverCloseSiteA.close_spec resv.
+ Local Notation LR := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA.
+ Local Notation AI := AInstanceFSA.AI_SA.
+ Local Notation kit := DriverRuntimeKitA.kit.
+ Local Notation depth := DriverCloseDepthA.depth.
+ Local Notation laws := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.lib_lawsA_full.
+ Local Notation D := (ZArmsModelSA.ZKDA resv).
+ Local Notation I := (ZArmsModelSA.ZKIA resv).
+ Local Notation G := (ZArmsModelSA.ZKGA resv).
+ Lemma kill fd F d i victim : FD_BASE<=fd<FD_BASE+NFD ->
+  RuntimeInsertionA.kill_at kit D I G hpA AI depth resv (FdHandleA.pending fd) victim F i d.
+ Proof.
+  intro FR. unfold RuntimeInsertionA.kill_at.
+  destruct (h_p (nthN i (d_h d) h_empty)) as [[b|b|z ds|z iz|g|f]|] eqn:E;try exact Logic.I.
+  3: intro reserved;unfold DriverGzipSiteA.kill.
+  all: try unfold kill_stmtSA.kill_stmtPSA; intros until LBL;
+       intros ctx fp (err & vat & vm & wf & chain & scratch & heap & (lr & sep) & tail) di;intros.
+  all: eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.implMDA_mono.
+  1,3,5: first [eapply (DriverKillA.deflate resv _ _ _ _ _ victim E)
+               |eapply (DriverKillA.inflate resv _ _ _ _ _ victim E)
+               |eapply (DriverCloseSiteA.close resv native _ _ _ _ victim E reserved)];
+       try eassumption;exists err;do 7 (split;[eassumption|]);exact tail.
+  all: intros r st rng ms (kept & ret); split;[exact kept|].
+  all: unfold kill_stmtSA.kill_postPSA in ret |- *;
+       repeat lazymatch type of ret with ex _ => let w:=fresh in destruct ret as [w ret];exists w end.
+  all: destruct ret as (pc & fc' & mrep & pres & ar & stk & inv & frame & writes).
+  all: split;[exact pc|];split;[exact fc'|];split;[eapply FdSlotA.at_site;eassumption|].
+  all: split;[exact pres|];split;[exact ar|];split;[exact stk|];split;[exact inv|];split;assumption.
+ Qed.
+ Theorem placement fd : FD_BASE<=fd<FD_BASE+NFD ->
+  RuntimeInsertionA.pend_lawsA kit D I G LR hpA AI depth resv (FdHandleA.pending fd) K_FD (ZO_fd fd) (fd+1) fd.
+ Proof.
+  intro FR. assert (POS:0<fd+1<2^64) by (unfold FD_BASE,NFD in FR;lia).
+  constructor;[exact POS| | | | | | |].
+  - intros m m' d ps la lb [lr S] frame arena. split;[eapply (ll_frameA _ _ laws);eassumption|exact S].
+  - intros m d d' ps la lb [lr S] H T B A. split;[eapply (ll_vmA _ _ laws);eassumption|now rewrite H].
+  - intros m d ps la lb e [lr S] INS. exact (ll_kindsA _ _ laws _ _ _ _ _ _ lr INS).
+  - intros m d ps la lb i o [lr S] IX E ZS. eapply (ll_zstrmA _ _ laws);eassumption.
+  - intros m d ps la lb i [lr S] H. split;[eapply (ll_clearA _ _ laws); eassumption|].
+    eapply clear;[destruct lr as (ha & _ & _ & _ & _ & _ & _ & len & _);exact len|exact S].
+  - intros;now apply kill.
+  - intros;eapply FdHandleA.file;eassumption.
+ Qed.
+End Insertion.

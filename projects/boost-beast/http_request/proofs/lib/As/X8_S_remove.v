@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.As Require TP_0Gc. (* [comment removed for export] *)
@@ -96,7 +97,7 @@ Proof.
      below is a [Local Ltac] whose body contains [destruct (SIDE ...)], and a
      constr in an Ltac body is resolved when the tactic is DEFINED, not when it
      runs - so a proof-local hypothesis is not in scope for it, which is what
-     a farm round answered at :103 with "The reference SIDE was
+     a build-cluster round answered at :103 with "The reference SIDE was
      not found in the current environment".  It is now a section-level Lemma
      above, which is exactly the shape the twin file already uses: Bo's
      [spw_side] (Bo/X8_S_remove.v:62) is a top-level Lemma for the same reason,
@@ -300,7 +301,7 @@ Proof.
   (* At :299: the walk leaves a1 as
      [Z_to_bv 64 (bv_signed (Z_to_bv 64 (vb + 8 + - bv_unsigned (Z_to_bv 64 vb))) >> 3)]
      (the element count, unreduced), where annotate's spec is applied at k = 1.
-     Bring a1 to that literal first, as :274 does for the shadow address. *)
+     Bring a1 to that literal first, as :276-277 does for the shadow address. *)
   try rewrite (unsigned_lit vb) by lia.
   try replace (vb + 8 + - vb) with 8 by lia.
   try replace (Z_to_bv 64 (Z.shiftr (bv_signed (Z_to_bv 64 8)) 3)) with (Z_to_bv 64 1)

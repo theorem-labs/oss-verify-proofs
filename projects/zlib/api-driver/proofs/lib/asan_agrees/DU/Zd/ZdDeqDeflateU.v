@@ -1,0 +1,788 @@
+(*         (E1b(2) S6.4,           ): DEQ_DEFLATE's bridge, part 1: what every path shares.
+   - [wproj]: the fields no front step (checks, pending flush, headers) and no trailer writes (window, hash chains,
+     match position, sizes), with a frame lemma for each step;
+   - the front twin (f1, f2, the zlib header, then S6.1's hdr_g_rel) and the tail twin (core_tail: the trailer);
+   - the bad-window path of DEQ_DEFLATE (S6.2's guard_no_blocks).
+   Proof style as in ZdDeqEarlyU: conversions of big model terms on the goal (on_hyp), frames over abstract states.
+   r16 rider (       ,           , DEQs' 8th conjunct ZdDeqU.deq_gze as in             's env28): the one bridge
+   gze_deq_gze (DeflateDeqGz.GZE <-> deq_gze); F3R / FR carry GZE on their return cases (S6.1's hdr_g_rel gives it on
+   the header pass, f1 / f2's early returns keep status and gzindex, the rest end off the header states);
+   deqs_frame takes the result pair's GZE. *)
+From Stdlib Require Import ZArith List Bool Lia.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import
+  ZIface GzHeader DeflateState Trees DeflateLz Deflate DeflateInvHash DeflateSetters DeflateParams DeflateApi2 DeflateGz.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import
+  RefDeflateEnd1 RefDeflateHdr1 RefDeflateHdr2 RefDeflateHdr3 RefDeflateHdr5.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import DeflateDeq DeflateDeqSend DeflateDeqCore DeflateDeqGz.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import ZArmsD.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require Import ZdDeqU ZdDeqEarlyU.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Local Ltac on_hyp E tac := revert E; tac; intros E.
+
+(* ===================================================================== *)
+(** ** The window fields: frames *)
+(* ===================================================================== *)
+
+(** the fields no front step and no trailer writes *)
+Definition wproj (s : deflate_state) :=
+  (ds_window s, ds_prev s, ds_head s, ds_strstart s, ds_lookahead s, ds_block_start s, ds_high_water s,
+   ds_matches s, ds_level s, ds_w_size s, ds_hash_size s, ds_insert s).
+
+Lemma wp_put : forall s c, wproj (put_byte s c) = wproj s. Proof. intros [] c; reflexivity. Qed.
+Lemma wp_status : forall s v, wproj (set_status s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_gzindex : forall s v, wproj (set_gzindex s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_last_flush : forall s v, wproj (set_last_flush s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_pending : forall s v, wproj (set_pending s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_pending_buf : forall s v, wproj (set_pending_buf s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_strm : forall s v, wproj (set_strm s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_pending_out : forall s v, wproj (set_pending_out s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_bi_buf : forall s v, wproj (set_bi_buf s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_bi_valid : forall s v, wproj (set_bi_valid s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_wrap : forall s v, wproj (set_wrap s v) = wproj s. Proof. intros [] v; reflexivity. Qed.
+Lemma wp_copy_extra : forall gzh s n, wproj (copy_extra gzh s n) = wproj s. Proof. intros gzh [] n; reflexivity. Qed.
+Lemma wp_crc : forall s b, wproj (crc_pending s b) = wproj s. Proof. intros [] b; reflexivity. Qed.
+
+Create HintDb wpdb.
+#[local] Hint Rewrite wp_put wp_status wp_gzindex wp_last_flush wp_pending wp_pending_buf wp_strm wp_pending_out
+  wp_bi_buf wp_bi_valid wp_wrap wp_copy_extra wp_crc : wpdb.
+
+Lemma wp_hcrc : forall gzh s b, wproj (hcrc_update gzh s b) = wproj s.
+Proof. intros gzh s b. unfold hcrc_update. destruct (_ && _); [apply wp_crc | reflexivity]. Qed.
+#[local] Hint Rewrite wp_hcrc : wpdb.
+
+Lemma wp_psm : forall s b, wproj (putShortMSB s b) = wproj s.
+Proof. intros s b. unfold putShortMSB. cbv zeta. autorewrite with wpdb. reflexivity. Qed.
+#[local] Hint Rewrite wp_psm : wpdb.
+
+Lemma wp_bi_flush : forall s, wproj (bi_flush s) = wproj s.
+Proof.
+  intros s. unfold bi_flush, put_short. destruct (_ =? 16); [|destruct (8 <=? _)]; cbv zeta; autorewrite with wpdb;
+    reflexivity.
+Qed.
+#[local] Hint Rewrite wp_bi_flush : wpdb.
+
+(** split every boolean test in the goal (each branch keeps the window fields) *)
+Local Ltac ifs :=
+  repeat match goal with
+  | |- context [if ?b then _ else _] => lazymatch b with true => fail | false => fail | _ => destruct b end
+  end.
+
+(*     (        ): split only the tests that choose a STATE (or a state pair); `ifs` also split the byte values
+   (header bits, level flags), which no projection here looks at *)
+Local Ltac ifs_st :=
+  repeat match goal with
+  | |- context [if ?b then ?x else _] =>
+      lazymatch b with true => fail | false => fail | _ =>
+        let T := type of x in
+        lazymatch T with deflate_state => destruct b | prod deflate_state _ => destruct b end end
+  end.
+
+Lemma wp_flush : forall s, wproj (flush_pending s) = wproj s.
+Proof. intros s. unfold flush_pending, tr_flush_bits. cbv zeta. ifs; autorewrite with wpdb; reflexivity. Qed.
+#[local] Hint Rewrite wp_flush : wpdb.
+
+Lemma wp_puts : forall cs s, wproj (puts s cs) = wproj s.
+Proof. induction cs as [|c r IH]; intros s; [reflexivity|]. cbn [puts]. rewrite IH. apply wp_put. Qed.
+#[local] Hint Rewrite wp_puts : wpdb.
+
+(*     (        ): wk_zlib / wk_gzipg without `ifs` (it split every test, byte values included). wproj is peeled
+   setter by setter (syntactic match, fully instantiated rewrite), pushed through the state-level tests, and the tests
+   are merged once every branch is `wproj s` *)
+Lemma wp_if_r30d : forall (b : bool) (x y : deflate_state), wproj (if b then x else y) = if b then wproj x else wproj y.
+Proof. intros [] x y; reflexivity. Qed.
+Lemma fst_if_r30d : forall {A B : Type} (b : bool) (p q : A * B), fst (if b then p else q) = if b then fst p else fst q.
+Proof. intros A B [] p q; reflexivity. Qed.
+Lemma if_eq_r30d : forall {A : Type} (b : bool) (x y z : A), x = z -> y = z -> (if b then x else y) = z.
+Proof. intros A [] x y z X Y; assumption. Qed.
+Local Ltac wp_peel_r30d :=
+  repeat match goal with
+  | |- context [wproj (if ?b then ?x else ?y)] => rewrite (wp_if_r30d b x y)
+  | |- context [wproj (put_byte ?x ?a)] => rewrite (wp_put x a)
+  | |- context [wproj (set_status ?x ?a)] => rewrite (wp_status x a)
+  | |- context [wproj (set_gzindex ?x ?a)] => rewrite (wp_gzindex x a)
+  | |- context [wproj (set_last_flush ?x ?a)] => rewrite (wp_last_flush x a)
+  | |- context [wproj (set_pending ?x ?a)] => rewrite (wp_pending x a)
+  | |- context [wproj (set_pending_buf ?x ?a)] => rewrite (wp_pending_buf x a)
+  | |- context [wproj (set_strm ?x ?a)] => rewrite (wp_strm x a)
+  | |- context [wproj (set_pending_out ?x ?a)] => rewrite (wp_pending_out x a)
+  | |- context [wproj (set_bi_buf ?x ?a)] => rewrite (wp_bi_buf x a)
+  | |- context [wproj (set_bi_valid ?x ?a)] => rewrite (wp_bi_valid x a)
+  | |- context [wproj (set_wrap ?x ?a)] => rewrite (wp_wrap x a)
+  | |- context [wproj (copy_extra ?g ?x ?a)] => rewrite (wp_copy_extra g x a)
+  | |- context [wproj (crc_pending ?x ?a)] => rewrite (wp_crc x a)
+  | |- context [wproj (hcrc_update ?g ?x ?a)] => rewrite (wp_hcrc g x a)
+  | |- context [wproj (putShortMSB ?x ?a)] => rewrite (wp_psm x a)
+  | |- context [wproj (bi_flush ?x)] => rewrite (wp_bi_flush x)
+  | |- context [wproj (flush_pending ?x)] => rewrite (wp_flush x)
+  | |- context [wproj (puts ?x ?a)] => rewrite (wp_puts a x)
+  end.
+Local Ltac wp_fin_r30d :=
+  cbv beta iota;
+  repeat match goal with |- context [fst (if ?b then ?p else ?q)] => rewrite (@fst_if_r30d _ _ b p q) end;
+  cbn [fst]; wp_peel_r30d; repeat apply if_eq_r30d; reflexivity.
+
+(** a step's result keeps the window fields *)
+Definition wkeep {A} (s : deflate_state) (r : deflate_state * A) : Prop := wproj (fst r) = wproj s.
+
+Local Ltac wp_fin := cbv beta iota; cbn [fst]; autorewrite with wpdb; reflexivity.
+
+Lemma wk_zlib : forall s, wkeep s (deflate_zlib_header s).
+Proof. intros s. unfold wkeep. rewrite deflate_zlib_header_spec. unfold zlib_s3_spec. cbv zeta. wp_fin_r30d. Qed.
+
+Lemma wk_gzip0 : forall s, wkeep s (deflate_gzip_header s).
+Proof. intros s. unfold wkeep, deflate_gzip_header. cbv zeta. ifs; wp_fin. Qed.
+
+Lemma wk_gzipg : forall gzh s, wkeep s (deflate_gzip_header_g gzh s).
+Proof.
+  intros gzh s. unfold deflate_gzip_header_g. destruct (ds_gzhead s =? 0); [apply wk_gzip0|].
+  unfold wkeep. cbv zeta. destruct (gzh_extra gzh); wp_fin_r30d.
+Qed.
+
+(** the state a loop ends with, either way *)
+Definition el_st (r : (deflate_state * Z * Z) + deflate_state) : deflate_state :=
+  match r with inl (t, _, _) => t | inr t => t end.
+Definition sl_st (r : (deflate_state * Z) + deflate_state) : deflate_state :=
+  match r with inl (t, _) => t | inr t => t end.
+
+Lemma wk_extra_loop : forall f gzh s beg lft, wproj (el_st (extra_loop f gzh s beg lft)) = wproj s.
+Proof.
+  induction f as [|f IH]; intros gzh s beg lft; [reflexivity|].
+  rewrite extra_loop_S. cbv zeta. ifs; cbv beta iota; cbn [el_st]; rewrite ?IH; unfold ex_fill; cbv zeta;
+    autorewrite with wpdb; reflexivity.
+Qed.
+
+Lemma wk_str_loop : forall f gzh str s beg, wproj (sl_st (str_loop f gzh str s beg)) = wproj s.
+Proof.
+  induction f as [|f IH]; intros gzh str s beg; [reflexivity|].
+  rewrite str_loop_S. unfold str_room. cbv zeta. ifs; cbv beta iota; cbn [sl_st]; rewrite ?IH;
+    autorewrite with wpdb; reflexivity.
+Qed.
+
+Lemma wk_extra : forall gzh s, wkeep s (deflate_extra_state gzh s).
+Proof.
+  intros gzh s. unfold wkeep, deflate_extra_state. destruct (negb (ds_status s =? EXTRA_STATE)); [reflexivity|].
+  destruct (gzh_extra gzh); [| cbv beta iota; cbn [fst]; autorewrite with wpdb; reflexivity].
+  cbv zeta.
+  match goal with |- context [extra_loop ?f gzh s ?b ?l] =>
+    pose proof (wk_extra_loop f gzh s b l) as W; destruct (extra_loop f gzh s b l) as [[[t bb] ll] | t] end;
+    cbn [el_st] in W; cbv beta iota; cbn [fst]; autorewrite with wpdb; exact W.
+Qed.
+
+Lemma wk_name : forall gzh s, wkeep s (deflate_name_state gzh s).
+Proof.
+  intros gzh s. unfold wkeep, deflate_name_state. destruct (negb (ds_status s =? NAME_STATE)); [reflexivity|].
+  destruct (gzh_name gzh); [| cbv beta iota; cbn [fst]; autorewrite with wpdb; reflexivity].
+  cbv zeta.
+  match goal with |- context [str_loop ?f gzh ?str s ?b] =>
+    pose proof (wk_str_loop f gzh str s b) as W; destruct (str_loop f gzh str s b) as [[t bb] | t] end;
+    cbn [sl_st] in W; cbv beta iota; cbn [fst]; autorewrite with wpdb; exact W.
+Qed.
+
+Lemma wk_comment : forall gzh s, wkeep s (deflate_comment_state gzh s).
+Proof.
+  intros gzh s. unfold wkeep, deflate_comment_state. destruct (negb (ds_status s =? COMMENT_STATE)); [reflexivity|].
+  destruct (gzh_comment gzh); [| cbv beta iota; cbn [fst]; autorewrite with wpdb; reflexivity].
+  cbv zeta.
+  match goal with |- context [str_loop ?f gzh ?str s ?b] =>
+    pose proof (wk_str_loop f gzh str s b) as W; destruct (str_loop f gzh str s b) as [[t bb] | t] end;
+    cbn [sl_st] in W; cbv beta iota; cbn [fst]; autorewrite with wpdb; exact W.
+Qed.
+
+Lemma wk_hcrcst : forall gzh s, wkeep s (deflate_hcrc_state gzh s).
+Proof. intros gzh s. unfold wkeep, deflate_hcrc_state, need_room. cbv zeta. ifs; wp_fin. Qed.
+
+(** a chain step: the first step keeps the fields, and so does every continuation *)
+Lemma wk_bind : forall s (r : deflate_state * option Z) (K : deflate_state -> deflate_state * option Z),
+  wkeep s r -> (forall t, wkeep t (K t)) ->
+  wkeep s (match r with (t, Some rc) => (t, Some rc) | (t, None) => K t end).
+Proof. intros s [t [rc|]] K W KW; unfold wkeep in *; cbn [fst] in *; [exact W | rewrite KW; exact W]. Qed.
+
+Lemma wk_from_extra : forall gzh s, wkeep s (from_extra gzh s).
+Proof.
+  intros gzh s. unfold from_extra. apply wk_bind; [apply wk_extra|].
+  intros v. unfold from_name. apply wk_bind; [apply wk_name|].
+  intros w. unfold from_comment. apply wk_bind; [apply wk_comment|].
+  intros x. apply wk_hcrcst.
+Qed.
+
+Lemma wk_trans : forall {A} s s0 (r : deflate_state * A), wproj s0 = wproj s -> wkeep s0 r -> wkeep s r.
+Proof. intros A s s0 r E W. unfold wkeep in *. rewrite W. exact E. Qed.
+
+Lemma wk_f3g : forall gzh s, wkeep s (f3g_spec gzh s).
+Proof.
+  intros gzh s. unfold f3g_spec. cbv zeta.
+  set (s0 := if (ds_status s =? INIT_STATE) && (ds_wrap s =? 0) then set_status s BUSY_STATE else s).
+  assert (W0 : wproj s0 = wproj s) by (unfold s0; ifs; autorewrite with wpdb; reflexivity).
+  clearbody s0. apply (wk_trans s s0 _ W0).
+  apply wk_bind; [destruct (ds_status s0 =? INIT_STATE); [apply wk_zlib | reflexivity]|].
+  intros t. apply wk_bind; [destruct (ds_status t =? GZIP_STATE); [apply wk_gzipg | reflexivity]|].
+  intros u. apply wk_from_extra.
+Qed.
+
+(** the state each phase hands on *)
+Definition f2_st (o : f2_out) : deflate_state := match o with F2Ret a _ => a | F2Hdr a => a | F2Fin a => a end.
+Definition fo_st (o : front_out) : deflate_state :=
+  match o with FrontRet a _ => a | FrontBlocks a => a | FrontIdle a => a end.
+
+Lemma wk_f2 : forall s f, wproj (f2_st (f2_spec s f)) = wproj s.
+Proof. intros s f. unfold f2_spec, err_return. cbv zeta. ifs; cbv beta iota; cbn [f2_st]; autorewrite with wpdb; reflexivity. Qed.
+
+Lemma fo_boi : forall s f, fo_st (blocks_or_idle s f) = s.
+Proof. intros s f. unfold blocks_or_idle. ifs; reflexivity. Qed.
+
+Lemma wk_front : forall gzh s f, wproj (fo_st (front_spec_g gzh s f)) = wproj s.
+Proof.
+  intros gzh s f. unfold front_spec_g.
+  destruct (f1_spec s f) as [[a c]|] eqn:F1.
+  - cbn [fo_st]. revert F1. unfold f1_spec, err_return. ifs; intros F1; first [discriminate | injection F1 as <- <-; autorewrite with wpdb;
+      reflexivity].
+  - pose proof (wk_f2 s f) as W2. destruct (f2_spec s f) as [a c | a | a]; cbn [f2_st] in W2.
+    + exact W2.
+    + pose proof (wk_f3g gzh a) as W3. unfold wkeep in W3.
+      destruct (f3g_spec gzh a) as [b [rc|]]; cbn [fst] in W3; cbn [fo_st]; rewrite ?fo_boi; congruence.
+    + rewrite fo_boi. exact W2.
+Qed.
+
+Lemma wk_tail : forall s f, wkeep s (core_tail s f).
+Proof.
+  intros s f. unfold wkeep, core_tail. ifs; [reflexivity | reflexivity |].
+  rewrite trailer_puts. cbv zeta. ifs; cbn [fst]; autorewrite with wpdb; reflexivity.
+Qed.
+
+(* ===================================================================== *)
+(** ** The front twin *)
+(* ===================================================================== *)
+
+(** the control fields DRELh makes equal *)
+Lemma dr_ctl : forall hb s1 s2, DRELh hb s1 s2 ->
+  ds_status s2 = ds_status s1 /\ ds_pending s2 = ds_pending s1 /\ ds_pending_out s2 = ds_pending_out s1
+  /\ ds_last_flush s2 = ds_last_flush s1 /\ ds_bi_valid s2 = ds_bi_valid s1 /\ ds_strm s2 = ds_strm s1
+  /\ ds_wrap s2 = ds_wrap s1 /\ ds_lookahead s2 = ds_lookahead s1 /\ ds_strstart s2 = ds_strstart s1
+  /\ ds_pending_buf_size s2 = ds_pending_buf_size s1 /\ ds_gzhead s2 = ds_gzhead s1.
+Proof. intros hb s1 s2 [CORE _]. unfold dcoreq in CORE. injection CORE; intros; repeat split; assumption. Qed.
+
+Lemma f1_twin : forall hb s1 s2 f, DRELh hb s1 s2 ->
+  match f1_spec s1 f, f1_spec s2 f with
+  | Some (a1, c1), Some (a2, c2) => c2 = c1 /\ DRELh hb a1 a2
+  | None, None => True
+  | _, _ => False
+  end.
+Proof.
+  intros hb s1 s2 f DR. pose proof (dr_ctl _ _ _ DR) as (Es & _ & _ & _ & _ & Em & _).
+  unfold f1_spec, err_return. rewrite (deflateStateCheck_rel _ _ _ DR), Es, Em.
+  ifs; cbv beta iota; first [exact I | split; [reflexivity | first [exact DR | rewrite <- Em; apply set_strm_relh; exact DR]]].
+Qed.
+
+(** the first twin's light facts at the call's entry (srep_def / DEQs / dinv fields; S6.4 names their sources).
+    E15 (                   ): a call can enter mid-header (an earlier call returned Z_OK at EXTRA..HCRC), so no
+    header state is excluded; bi_valid < 8 in every header state (op_def_prime resets a mid-header stream first) *)
+Definition LF (s : deflate_state) : Prop :=
+  0 <= ds_pending_out s /\ 0 <= ds_pending s /\ ds_pending_out s + ds_pending s <= ds_pending_buf_size s
+  /\ ds_pending_buf_size s = arr_len (ds_pending_buf s) /\ 16 <= ds_pending_buf_size s /\ ds_pending_buf_size s + 4 < 2 ^ 32
+  /\ 0 <= ds_bi_valid s <= 16
+  /\ (8 * (ds_pending_out s + ds_pending s) + ds_bi_valid s <= 8 * ds_pending_buf_size s
+      \/ ds_bi_valid s < 8)
+  /\ (ds_pending_out s <> 0 -> ds_bi_valid s < 8)
+  /\ (ds_pending s = 0 -> ds_pending_out s = 0)
+  /\ 0 <= cs_avail_out (ds_strm s)
+  /\ (ds_status s = INIT_STATE \/ ds_status s = GZIP_STATE \/ ds_status s = EXTRA_STATE \/ ds_status s = NAME_STATE
+      \/ ds_status s = COMMENT_STATE \/ ds_status s = HCRC_STATE -> ds_bi_valid s < 8).
+
+Lemma bf_po : forall s, ds_pending_out (bi_flush s) = ds_pending_out s.
+Proof. intros s. unfold bi_flush, put_short, put_byte. ifs; reflexivity. Qed.
+
+Lemma bf_len : forall s, arr_len (ds_pending_buf (bi_flush s)) = arr_len (ds_pending_buf s).
+Proof. intros s. unfold bi_flush, put_short, put_byte. ifs; cbv zeta; cbn; rewrite ?arr_len_set; reflexivity. Qed.
+
+Lemma fp_len : forall s, arr_len (ds_pending_buf (flush_pending s)) = arr_len (ds_pending_buf s).
+Proof.
+  intros s. unfold flush_pending, tr_flush_bits. rewrite <- (bf_len s). set (t := bi_flush s). clearbody t. cbv zeta.
+  ifs; reflexivity.
+Qed.
+
+(** a flush that leaves nothing pending leaves pending_out at 0 *)
+Lemma fp_po0 : forall s, 0 <= ds_bi_valid s <= 16 -> 0 <= ds_pending s -> (ds_pending s = 0 -> ds_pending_out s = 0) ->
+  ds_pending (flush_pending s) = 0 -> ds_pending_out (flush_pending s) = 0.
+Proof.
+  intros s Hb Hp P0. pose proof (bi_flush_counts s Hb) as (P1 & _). pose proof (bf_po s) as PO.
+  assert (BB : 0 <= dslp_bit_bytes (ds_bi_valid s) <= 2) by (unfold dslp_bit_bytes; repeat destruct (_ <=? _); lia).
+  unfold flush_pending, tr_flush_bits. set (t := bi_flush s) in *. clearbody t. cbv zeta.
+  destruct (_ =? 0) eqn:L0.
+  - intros Q. rewrite PO. apply P0. lia.
+  - match goal with |- context [if ?c =? 0 then _ else _] => destruct (Z.eqb_spec c 0) as [Z0 | Z0] end;
+      cbn; intros Q; [reflexivity | exfalso; apply Z0; exact Q].
+Qed.
+
+(** the first twin after f2 (the checks and the pending flush), against the call's entry state [s] *)
+Definition F2O (s a : deflate_state) : Prop :=
+  ds_pending a = 0 /\ ds_pending_out a = 0 /\ 0 <= ds_bi_valid a <= 16
+  /\ (ds_bi_valid a < 8 \/ ds_bi_valid a = ds_bi_valid s)
+  /\ ds_status a = ds_status s /\ cs_avail_in (ds_strm a) = cs_avail_in (ds_strm s) /\ ds_lookahead a = ds_lookahead s
+  /\ ds_gzindex a = ds_gzindex s /\ ds_strstart a = ds_strstart s /\ ds_gzhead a = ds_gzhead s /\ ds_wrap a = ds_wrap s
+  /\ ds_pending_buf_size a = ds_pending_buf_size s /\ arr_len (ds_pending_buf a) = arr_len (ds_pending_buf s)
+  /\ 0 <= cs_avail_out (ds_strm a).
+
+Definition F2R (hb : Z) (s1 : deflate_state) (o1 o2 : f2_out) : Prop :=
+  match o1, o2 with
+  | F2Ret a1 c1, F2Ret a2 c2 => c2 = c1 /\ DRELh hb a1 a2 /\ (ds_pending a1 = 0 -> ds_pending_out a1 = 0)
+  | F2Fin a1, F2Fin a2 => DRELh hb a1 a2 /\ F2O s1 a1 /\ ds_status a1 = FINISH_STATE
+  | F2Hdr a1, F2Hdr a2 => DRELh hb a1 a2 /\ F2O s1 a1 /\ ds_status a1 <> FINISH_STATE
+  | _, _ => False
+  end.
+
+Lemma slf_proj : forall s v, ds_pending (set_last_flush s v) = ds_pending s /\ ds_pending_out (set_last_flush s v) = ds_pending_out s
+  /\ ds_bi_valid (set_last_flush s v) = ds_bi_valid s /\ ds_strm (set_last_flush s v) = ds_strm s
+  /\ ds_status (set_last_flush s v) = ds_status s /\ ds_lookahead (set_last_flush s v) = ds_lookahead s
+  /\ ds_gzindex (set_last_flush s v) = ds_gzindex s /\ ds_strstart (set_last_flush s v) = ds_strstart s
+  /\ ds_gzhead (set_last_flush s v) = ds_gzhead s /\ ds_wrap (set_last_flush s v) = ds_wrap s
+  /\ ds_pending_buf_size (set_last_flush s v) = ds_pending_buf_size s
+  /\ arr_len (ds_pending_buf (set_last_flush s v)) = arr_len (ds_pending_buf s).
+Proof. intros [] v; repeat split; reflexivity. Qed.
+
+Lemma err_proj : forall s e, ds_pending (fst (err_return s e)) = ds_pending s
+  /\ ds_pending_out (fst (err_return s e)) = ds_pending_out s.
+Proof. intros [] e; split; reflexivity. Qed.
+
+Lemma f2_twin : forall hb s1 s2 f, DRELh hb s1 s2 -> LF s1 -> F2R hb s1 (f2_spec s1 f) (f2_spec s2 f).
+Proof.
+  intros hb s1 s2 f DR L. destruct L as (Lpo & Lp & Lpp & Lz & Lz16 & Lzw & Lb & Lpop & Lpob & Lpo0 & Lo & _).
+  pose proof (dr_ctl _ _ _ DR) as (Es & Ep & Epo & Elf & Eb & Em & _).
+  unfold f2_spec. cbv zeta. rewrite Elf.
+  pose proof (set_last_flush_relh hb s1 s2 f DR) as DT.
+  pose proof (slf_proj s1 f) as (Tp & Tpo & Tb & Tm & Ts & Tl & Tg & Tt & Th & Tw & Tz & Tlen).
+  pose proof (dr_ctl _ _ _ DT) as (Es2 & Ep2 & _ & _ & _ & Em2 & _).
+  set (t1 := set_last_flush s1 f) in *. set (t2 := set_last_flush s2 f) in *. clearbody t1 t2.
+  rewrite Ep2, Em2.
+  destruct (Z.eqb_spec (ds_pending t1) 0) as [P0 | P0]; cbn [negb].
+  - (* nothing pending *)
+    destruct ((cs_avail_in (ds_strm t1) =? 0) && (RANK f <=? RANK (ds_last_flush s1)) && negb (f =? Z_FINISH)) eqn:C5.
+    + unfold err_return. cbv beta iota. split; [reflexivity|]. split; [rewrite <- Em2; apply set_strm_relh; exact DT|].
+      cbn. rewrite Tp, Tpo. intros _. apply Lpo0. lia.
+    + cbv beta iota. rewrite ?Es2, ?Em2.
+      destruct ((ds_status t1 =? FINISH_STATE) && negb (cs_avail_in (ds_strm t1) =? 0)) eqn:C4.
+      * unfold err_return. cbv beta iota. split; [reflexivity|]. split; [rewrite <- Em2; apply set_strm_relh; exact DT|].
+        cbn. rewrite Tp, Tpo. intros _. apply Lpo0. lia.
+      * assert (FO : F2O s1 t1).
+        { unfold F2O. rewrite Tp, Tpo, Tb, Tm, Ts, Tl, Tg, Tt, Th, Tw, Tz, Tlen. rewrite Tp in P0.
+          repeat split; try lia; try reflexivity; try (right; reflexivity). }
+        destruct (Z.eqb_spec (ds_status t1) FINISH_STATE) as [FI | FI]; cbn; (split; [exact DT | split; [exact FO | exact FI]]).
+  - (* pending bytes: flush them *)
+    rewrite Tp in P0.
+    assert (Hb : 0 <= ds_bi_valid t1 <= 16) by (rewrite Tb; exact Lb).
+    pose proof (flush_pending_counts t1 Hb ltac:(lia) ltac:(rewrite Tm; exact Lo) ltac:(lia)) as (Q1 & Q2 & Q3 & Q4 & Q5 & Q6).
+    cbv zeta in Q1, Q2. rewrite Tp, Tm, Tb in Q1, Q2. rewrite Tm in Q3. rewrite Ts in Q4. rewrite Tl in Q5.
+    pose proof (fp_keep t1) as (Kg & Kz & Kt & Kh & Kw). rewrite Tg in Kg. rewrite Tz in Kz. rewrite Tt in Kt.
+    rewrite Th in Kh. rewrite Tw in Kw.
+    pose proof (fp_len t1) as Klen. rewrite Tlen in Klen.
+    assert (DU : DRELh hb (flush_pending t1) (flush_pending t2)).
+    { destruct Lpop as [X | X].
+      - apply flush_pending_relG; [exact DT | rewrite Tpo; exact Lpo | lia | exact Hb | rewrite Tpo, Tp, Tlen, <- Lz; lia
+                                   | rewrite Tm; exact Lo | unfold POB; rewrite Tpo, Tb; exact Lpob].
+      - (*          fewer than 8 bits held, the bit flush writes nothing (S6.1's header-state lemma) *)
+        apply flush_pending_relh; [exact DT | rewrite Tpo; exact Lpo | lia | rewrite Tb; lia | rewrite Tm; exact Lo]. }
+    pose proof (dr_ctl _ _ _ DU) as (Es3 & Ep3 & _ & _ & _ & Em3 & _).
+    pose proof (fp_po0 t1 Hb ltac:(lia) ltac:(rewrite Tp, Tpo; intros; lia)) as PZ.
+    set (u1 := flush_pending t1) in *. set (u2 := flush_pending t2) in *. clearbody u1 u2.
+    assert (BB : 0 <= dslp_bit_bytes (ds_bi_valid s1) <= 2) by (unfold dslp_bit_bytes; repeat destruct (_ <=? _); lia).
+    rewrite ?Em3, ?Es3.
+    destruct (Z.eqb_spec (cs_avail_out (ds_strm u1)) 0) as [O0 | O0]; cbv beta iota; rewrite ?Es3, ?Em3.
+    + split; [reflexivity|]. split; [apply set_last_flush_relh; exact DU|].
+      pose proof (slf_proj u1 (-1)) as (Up & Upo & _). rewrite Up, Upo. exact PZ.
+    + assert (U0 : ds_pending u1 = 0) by lia.
+      destruct ((ds_status u1 =? FINISH_STATE) && negb (cs_avail_in (ds_strm u1) =? 0)) eqn:C4.
+      * unfold err_return. cbv beta iota. split; [reflexivity|]. split; [rewrite <- Em3; apply set_strm_relh; exact DU|].
+        cbn. intros _. exact (PZ U0).
+      * assert (FO : F2O s1 u1).
+        { pose proof (PZ U0). unfold F2O. repeat split; try lia; try congruence. }
+        destruct (Z.eqb_spec (ds_status u1) FINISH_STATE) as [FI | FI]; cbn; (split; [exact DU | split; [exact FO | exact FI]]).
+Qed.
+
+(* ===================================================================== *)
+(** ** The header pass twin *)
+(* ===================================================================== *)
+
+Local Ltac sne := unfold INIT_STATE, GZIP_STATE, EXTRA_STATE, NAME_STATE, COMMENT_STATE, HCRC_STATE, BUSY_STATE,
+  FINISH_STATE in *; lia.
+
+(** the first twin when the front hands deflate_blocks / the tail its state *)
+Definition FO (a : deflate_state) : Prop :=
+  ds_pending a = 0 /\ ds_pending_out a = 0 /\ 0 <= ds_bi_valid a <= 16
+  /\ ds_pending_buf_size a = arr_len (ds_pending_buf a) /\ 16 <= ds_pending_buf_size a /\ 0 <= cs_avail_out (ds_strm a)
+  /\ (ds_status a = BUSY_STATE \/ ds_status a = FINISH_STATE).
+
+(** r16 (GZE in DEQs): the one bridge between DeflateDeqGz's GZE and DEQs' conjunct (            's               
+    ZdDeqU states its own copy, so that it loads no DeflateDeqGz closure) *)
+Lemma gze_deq_gze : forall s1 s2, GZE s1 s2 <-> deq_gze s1 s2.
+Proof. intros s1 s2. reflexivity. Qed.
+(** a pair whose first state is off the header states has GZE vacuously *)
+Lemma gze_of_busy : forall a1 a2, ds_status a1 = BUSY_STATE \/ ds_status a1 = FINISH_STATE -> GZE a1 a2.
+Proof. intros a1 a2 S. unfold GZE. intros X. exfalso. destruct S as [S | S]; rewrite S in X; destruct X as [X | [X | X]]; sne. Qed.
+(** a step that keeps the status of the first twin and gzindex of both keeps GZE *)
+Lemma gze_keep : forall s1 s2 a1 a2, ds_status a1 = ds_status s1 -> ds_gzindex a1 = ds_gzindex s1 ->
+  ds_gzindex a2 = ds_gzindex s2 -> GZE s1 s2 -> GZE a1 a2.
+Proof. intros s1 s2 a1 a2 S G1 G2 GE. unfold GZE in *. rewrite S, G1, G2. exact GE. Qed.
+
+Definition F3R (hb : Z) (o1 o2 : deflate_state * option Z) : Prop :=
+  match o1, o2 with
+  | (a1, Some c1), (a2, Some c2) => c2 = c1 /\ DRELh hb a1 a2 /\ (ds_pending a1 = 0 -> ds_pending_out a1 = 0) /\ GZE a1 a2
+  | (a1, None), (a2, None) => DRELh hb a1 a2 /\ FO a1
+  | _, _ => False
+  end.
+
+Lemma zs3_keep : forall s, ds_bi_valid (zlib_s3_spec s) = ds_bi_valid s
+  /\ ds_pending_buf_size (zlib_s3_spec s) = ds_pending_buf_size s /\ ds_status (zlib_s3_spec s) = BUSY_STATE.
+Proof.
+  intros s. unfold zlib_s3_spec, putShortMSB. cbv zeta.
+  ifs_st; rewrite ?pj_bi_valid_status, ?pj_bi_valid_strm, ?pb_bi, ?pj_pending_buf_size_status, ?pj_pending_buf_size_strm,
+    ?pb_size, ?pj_status_status; repeat split; reflexivity.
+Qed.
+
+Lemma ss_proj : forall s v, ds_pending (set_status s v) = ds_pending s /\ ds_pending_out (set_status s v) = ds_pending_out s
+  /\ ds_bi_valid (set_status s v) = ds_bi_valid s /\ ds_pending_buf_size (set_status s v) = ds_pending_buf_size s
+  /\ arr_len (ds_pending_buf (set_status s v)) = arr_len (ds_pending_buf s) /\ ds_strm (set_status s v) = ds_strm s
+  /\ ds_status (set_status s v) = v.
+Proof. intros [] v; repeat split; reflexivity. Qed.
+
+Lemma fp_status : forall s, ds_status (flush_pending s) = ds_status s.
+Proof.
+  (*     (        ): bi_flush's status first, then only flush_pending's two state-level tests (each branch's status
+     is bi_flush's by conversion through the setters) *)
+  intros s. unfold flush_pending, tr_flush_bits. cbv zeta.
+  assert (B : ds_status (bi_flush s) = ds_status s)
+    by (unfold bi_flush, put_short, put_byte; destruct (_ =? 16); [|destruct (8 <=? _)]; reflexivity).
+  set (t := bi_flush s) in *. clearbody t.
+  destruct (_ =? 0); [exact B|]. destruct (_ =? 0); exact B.
+Qed.
+
+(** r16: the status (and gzindex) through the front's early returns and the trailer *)
+Lemma st_slf : forall s v, ds_status (set_last_flush s v) = ds_status s. Proof. intros [] v; reflexivity. Qed.
+Lemma st_strm : forall s v, ds_status (set_strm s v) = ds_status s. Proof. intros [] v; reflexivity. Qed.
+Lemma gz_strm : forall s v, ds_gzindex (set_strm s v) = ds_gzindex s. Proof. intros [] v; reflexivity. Qed.
+Lemma st_wrap : forall s v, ds_status (set_wrap s v) = ds_status s. Proof. intros [] v; reflexivity. Qed.
+Lemma st_pb : forall s c, ds_status (put_byte s c) = ds_status s. Proof. intros [] c; reflexivity. Qed.
+Lemma st_puts : forall cs s, ds_status (puts s cs) = ds_status s.
+Proof. induction cs as [|c r IH]; intros s; [reflexivity|]. cbn [puts]. rewrite IH. apply st_pb. Qed.
+
+Lemma f1_ret_keep : forall s f a c, f1_spec s f = Some (a, c) -> ds_status a = ds_status s /\ ds_gzindex a = ds_gzindex s.
+Proof.
+  intros s f a c. unfold f1_spec, err_return. ifs; cbv beta iota; intros E; try discriminate; injection E as <- _;
+    split; first [reflexivity | apply st_strm | apply gz_strm].
+Qed.
+Lemma f2_ret_status : forall s f a c, f2_spec s f = F2Ret a c -> ds_status a = ds_status s.
+Proof.
+  intros s f a c. unfold f2_spec, err_return. cbv zeta. ifs; cbv beta iota; intros E; try discriminate; injection E; intros _ <-;
+    repeat first [rewrite st_slf | rewrite fp_status | rewrite st_strm]; reflexivity.
+Qed.
+
+Lemma f3g_busy : forall gzh s, ds_status s = BUSY_STATE -> f3g_spec gzh s = (s, None).
+Proof. intros gzh s S. apply f3g_other; rewrite S; sne. Qed.
+
+Lemma f3g_init0 : forall gzh s, ds_status s = INIT_STATE -> ds_wrap s = 0 ->
+  f3g_spec gzh s = (set_status s BUSY_STATE, None).
+Proof.
+  intros gzh s S W. unfold f3g_spec. cbv zeta. rewrite S, W, Z.eqb_refl. cbn [andb Z.eqb]. cbv beta iota.
+  rewrite pj_status_status. change (BUSY_STATE =? INIT_STATE) with false. change (BUSY_STATE =? GZIP_STATE) with false.
+  cbv beta iota. apply from_extra_busy. reflexivity.
+Qed.
+
+Lemma f3g_zlib : forall gzh s, ds_status s = INIT_STATE -> ds_wrap s <> 0 -> f3g_spec gzh s = deflate_zlib_header s.
+Proof.
+  intros gzh s S W.
+  assert (ZS : ds_status (fst (deflate_zlib_header s)) = BUSY_STATE).
+  { rewrite deflate_zlib_header_spec. cbv zeta. pose proof (zs3_keep s) as (_ & _ & Zs).
+    destruct (negb (ds_pending (flush_pending (zlib_s3_spec s)) =? 0)); cbn [fst];
+      rewrite ?pj_status_last_flush, fp_status; exact Zs. }
+  unfold f3g_spec. cbv zeta. rewrite S, (proj2 (Z.eqb_neq (ds_wrap s) 0) W), Z.eqb_refl. cbn [andb]. cbv beta iota.
+  rewrite S, Z.eqb_refl. cbv beta iota.
+  destruct (deflate_zlib_header s) as [t [rc|]]; cbv beta iota; [reflexivity|].
+  cbn [fst] in ZS. rewrite ZS. change (BUSY_STATE =? GZIP_STATE) with false. cbv beta iota. apply from_extra_busy. exact ZS.
+Qed.
+
+Lemma f3g_gzip : forall gzh s, ds_status s = GZIP_STATE -> f3g_spec gzh s = hdr_g gzh s.
+Proof.
+  intros gzh s S. unfold f3g_spec, hdr_g, from_extra, from_name, from_comment. cbv zeta.
+  assert (I0 : (ds_status s =? INIT_STATE) = false) by (rewrite S; reflexivity).
+  assert (G0 : (ds_status s =? GZIP_STATE) = true) by (rewrite S; reflexivity).
+  rewrite I0. cbv beta iota delta [andb]. rewrite I0, G0. cbv beta iota. reflexivity.
+Qed.
+
+(** past INIT_STATE the header pass is S6.1's hdr_g: from GZIP_STATE, or from the header state an earlier call
+    returned in (EXTRA / NAME / COMMENT / HCRC), or a no-op at BUSY_STATE *)
+Lemma f3g_hdr : forall gzh s, ds_status s <> INIT_STATE -> f3g_spec gzh s = hdr_g gzh s.
+Proof.
+  intros gzh s I. destruct (Z.eqb_spec (ds_status s) GZIP_STATE) as [G | G]; [exact (f3g_gzip gzh s G)|].
+  unfold f3g_spec, hdr_g, from_extra, from_name, from_comment. cbv zeta.
+  assert (I0 : (ds_status s =? INIT_STATE) = false) by (apply Z.eqb_neq; exact I).
+  assert (G0 : (ds_status s =? GZIP_STATE) = false) by (apply Z.eqb_neq; exact G).
+  rewrite I0. cbv beta iota delta [andb]. rewrite I0, G0. cbv beta iota. reflexivity.
+Qed.
+
+Lemma f3g_twin : forall gzh hb a1 a2, DRELh hb a1 a2 -> GZE a1 a2 -> gzp gzh a1 ->
+  ds_pending a1 = 0 -> ds_pending_out a1 = 0 -> 0 <= ds_bi_valid a1 <= 16
+  -> ds_pending_buf_size a1 = arr_len (ds_pending_buf a1) -> 16 <= ds_pending_buf_size a1
+  -> ds_pending_buf_size a1 + 4 < 2 ^ 32 -> 0 <= cs_avail_out (ds_strm a1)
+  -> (ds_status a1 <> BUSY_STATE -> ds_bi_valid a1 < 8)
+  -> RefDeflateEnd1.dstatus_ok (ds_status a1) -> ds_status a1 <> FINISH_STATE
+  -> F3R hb (f3g_spec gzh a1) (f3g_spec gzh a2).
+Proof.
+  intros gzh hb a1 a2 DR GE GP P0 PO0 Hb Lz Lz16 Lzw Lo Hbi DS NF.
+  pose proof (dr_ctl _ _ _ DR) as (Es & Ep & Epo & Elf & Eb & Em & Ew & El & Est & Ez & Eh).
+  destruct (Z.eqb_spec (ds_status a1) INIT_STATE) as [S | SI];
+    [| destruct (Z.eqb_spec (ds_status a1) BUSY_STATE) as [S | SB0]].
+  - (* INIT_STATE *)
+    pose proof (Hbi ltac:(rewrite S; sne)) as Hb8.
+    destruct (Z.eqb_spec (ds_wrap a1) 0) as [W0 | W0].
+    + rewrite (f3g_init0 gzh a1 S W0), (f3g_init0 gzh a2 ltac:(congruence) ltac:(congruence)). cbn [F3R].
+      split; [apply set_status_relh; exact DR|]. unfold FO.
+      pose proof (ss_proj a1 BUSY_STATE) as (X1 & X2 & X3 & X4 & X5 & X6 & X7).
+      rewrite X1, X2, X3, X4, X5, X6, X7. repeat split; try lia; left; reflexivity.
+    + rewrite (f3g_zlib gzh a1 S W0), (f3g_zlib gzh a2 ltac:(congruence) ltac:(congruence)).
+      rewrite !deflate_zlib_header_spec. cbv zeta.
+      destruct (zlib_s3_rel hb a1 a2 DR P0 PO0 ltac:(lia)) as (DZ & Zp & Zpo & Zlen & Zo & _).
+      pose proof (zs3_keep a1) as (Zb & Zz & Zs).
+      set (z1 := zlib_s3_spec a1) in *. set (z2 := zlib_s3_spec a2) in *. clearbody z1 z2.
+      assert (DF : DRELh hb (flush_pending z1) (flush_pending z2)).
+      { apply flush_pending_relG; [exact DZ | lia | lia | lia | rewrite Zpo, Zlen, <- Lz; lia | lia
+                                   | unfold POB; rewrite Zpo; intros C; contradiction]. }
+      pose proof (dr_ctl _ _ _ DF) as (_ & Ep3 & _).
+      pose proof (flush_pending_counts z1 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as (Q1 & Q2 & Q3 & Q4 & Q5 & Q6).
+      pose proof (fp_keep z1) as (_ & Kz & _). pose proof (fp_len z1) as Kl. pose proof (fp_status z1) as Ks.
+      pose proof (fp_po0 z1 ltac:(lia) ltac:(lia) ltac:(intros; exact Zpo)) as PZ.
+      rewrite Ep3.
+      destruct (Z.eqb_spec (ds_pending (flush_pending z1)) 0) as [F0 | F0]; cbn [negb]; cbv beta iota; cbn [F3R].
+      * split; [exact DF|]. pose proof (PZ F0). unfold FO. cbv zeta in Q2. repeat split; try lia; try (left; congruence).
+      * split; [reflexivity|]. split; [apply set_last_flush_relh; exact DF|].
+        pose proof (slf_proj (flush_pending z1) (-1)) as (Up & Upo & _). rewrite Up, Upo. split; [exact PZ|].
+        apply gze_of_busy. left. rewrite st_slf, Ks. exact Zs.
+  - (* BUSY_STATE: no header *)
+    rewrite (f3g_busy gzh a1 S), (f3g_busy gzh a2 ltac:(congruence)). cbn [F3R].
+    split; [exact DR|]. unfold FO. repeat split; try lia; try (left; exact S).
+  - (* GZIP_STATE (S6.1) or a header state an earlier call returned in: the rest of hdr_g *)
+    rewrite (f3g_hdr gzh a1 SI), (f3g_hdr gzh a2 ltac:(congruence)).
+    assert (GH : GHR a1) by (unfold GHR; specialize (Hbi SB0); repeat split; lia).
+    pose proof (hdr_g_rel gzh hb a1 a2 DR GE GH PO0 (fun _ => P0)) as (Er & DRr & GEr & GHr & SFr & POr).
+    assert (AC : acc a1) by (unfold acc; repeat split; lia).
+    pose proof (f3g_acc gzh a1) as FA. rewrite (f3g_hdr gzh a1 SI) in FA.
+    destruct (hdr_g gzh a1) as [b1 [c1|]]; destruct (hdr_g gzh a2) as [b2 [c2|]]; cbn [fst snd F3R] in *;
+      try discriminate.
+    + injection Er as ->. destruct GHr as (_ & _ & _ & _ & _ & _ & _ & GP0). split; [reflexivity|]. split; [assumption|].
+      split; [assumption | exact GEr].
+    + destruct (FA b1 AC P0 GP DS NF eq_refl) as (_ & SB & _ & PB).
+      destruct GHr as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8).
+      split; [exact DRr|]. unfold FO. repeat split; try lia; try (left; exact SB).
+Qed.
+
+(* ===================================================================== *)
+(** ** The front twin *)
+(* ===================================================================== *)
+
+Definition FR (hb : Z) (o1 o2 : front_out) : Prop :=
+  match o1, o2 with
+  | FrontRet a1 c1, FrontRet a2 c2 => c2 = c1 /\ DRELh hb a1 a2 /\ (ds_pending a1 = 0 -> ds_pending_out a1 = 0) /\ GZE a1 a2
+  | FrontBlocks a1, FrontBlocks a2 => DRELh hb a1 a2 /\ FO a1
+  | FrontIdle a1, FrontIdle a2 => DRELh hb a1 a2 /\ FO a1
+  | _, _ => False
+  end.
+
+Lemma boi_twin : forall hb a1 a2 f, DRELh hb a1 a2 -> FO a1 -> FR hb (blocks_or_idle a1 f) (blocks_or_idle a2 f).
+Proof.
+  intros hb a1 a2 f DR F. pose proof (dr_ctl _ _ _ DR) as (Es & _ & _ & _ & _ & Em & _ & El & _).
+  assert (BC : blocks_cond a2 f = blocks_cond a1 f) by (unfold blocks_cond; rewrite Es, Em, El; reflexivity).
+  unfold blocks_or_idle. rewrite BC.
+  destruct (blocks_cond a1 f); [cbn [FR]; exact (conj DR F)|].
+  destruct (f =? Z_NO_FLUSH); cbn [FR]; [| exact (conj DR F)].
+  destruct F as (_ & Fpo & _ & _ & _ & _ & Fs). split; [reflexivity|]. split; [exact DR|].
+  split; [intros; exact Fpo | apply gze_of_busy; exact Fs].
+Qed.
+
+(** f2 (the last-flush update, the pending flush, its error returns) keeps gzindex, on either twin *)
+Lemma f2_gzindex : forall s f, ds_gzindex (f2_st (f2_spec s f)) = ds_gzindex s.
+Proof.
+  intros s f.
+  assert (L : forall t v, ds_gzindex (set_last_flush t v) = ds_gzindex t) by (intros [] v; reflexivity).
+  assert (M : forall t c, ds_gzindex (set_strm t c) = ds_gzindex t) by (intros [] c; reflexivity).
+  unfold f2_spec, err_return. cbv zeta. ifs; cbv beta iota; cbn [f2_st];
+    rewrite ?M, ?L, ?flush_pending_gzindex, ?L; reflexivity.
+Qed.
+
+(** the twins agree on gzindex where the header pass reads it, and the first twin's gzindex is in range there ([gzp]):
+    from the call's caller, since DRELh does not relate gzindex *)
+Theorem front_twin : forall gzh hb s1 s2 f, DRELh hb s1 s2 -> GZE s1 s2 -> gzp gzh s1 -> LF s1 ->
+  FR hb (front_spec_g gzh s1 f) (front_spec_g gzh s2 f).
+Proof.
+  intros gzh hb s1 s2 f DR GE G L. unfold front_spec_g.
+  pose proof (f1_twin hb s1 s2 f DR) as T1.
+  pose proof L as (Lpo & Lp & Lpp & Lz & Lz16 & Lzw & Lb & Lpop & Lpob & Lpo0 & Lo & Lib).
+  destruct (f1_spec s1 f) as [[a1 c1]|] eqn:F1; destruct (f1_spec s2 f) as [[a2 c2]|] eqn:F2; try contradiction.
+  - destruct T1 as [-> DA]. cbn [FR]. split; [reflexivity|]. split; [exact DA|].
+    pose proof (f1_ret_keep _ _ _ _ F1) as (K1s & K1g). pose proof (f1_ret_keep _ _ _ _ F2) as (_ & K2g).
+    split; [| exact (gze_keep s1 s2 a1 a2 K1s K1g K2g GE)].
+    revert F1. unfold f1_spec, err_return. ifs; intros F1; first [discriminate | injection F1 as <- <-; cbn; exact Lpo0].
+  - assert (CK : deflateStateCheck s1 = false).
+    { revert F1. unfold f1_spec. destruct (deflateStateCheck s1); [discriminate | reflexivity]. }
+    apply RefDeflateEnd1.deflateStateCheck_ok in CK.
+    pose proof (f2_twin hb s1 s2 f DR L) as T2.
+    pose proof (f2_gzindex s1 f) as X1. pose proof (f2_gzindex s2 f) as X2. pose proof (f2_ret_status s1 f) as RS.
+    destruct (f2_spec s1 f) as [b1 d1 | b1 | b1]; destruct (f2_spec s2 f) as [b2 d2 | b2 | b2]; cbn [F2R f2_st] in T2, X1, X2;
+      try contradiction.
+    + destruct T2 as (-> & DB & PB). cbn [FR]. split; [reflexivity|]. split; [exact DB|].
+      split; [exact PB | exact (gze_keep s1 s2 b1 b2 (RS b1 d1 eq_refl) X1 X2 GE)].
+    + destruct T2 as (DB & (Bp & Bpo & Bb & Bb8 & Bs & Bi & Bl & Bg & Bt & Bh & Bw & Bz & Blen & Bo) & NF).
+      assert (GB : GZE b1 b2).
+      { unfold GZE in *. rewrite Bs, X2, Bg. exact GE. }
+      assert (PB : gzp gzh b1) by (unfold gzp in *; rewrite Bs, Bg; exact G).
+      (*     (        ): f3g_twin's premises proved one sentence each (the same goals, the same context) *)
+      assert (R30Z1 : ds_pending_buf_size b1 = arr_len (ds_pending_buf b1)) by lia.
+      assert (R30Z2 : 16 <= ds_pending_buf_size b1) by lia.
+      assert (R30Z3 : ds_pending_buf_size b1 + 4 < 2 ^ 32) by lia.
+      assert (R30Z4 : ds_status b1 <> BUSY_STATE -> ds_bi_valid b1 < 8)
+        by (intros X; destruct Bb8 as [Y | Y]; [exact Y|]; rewrite Y; apply Lib;
+            first [ (clear - X Bs CK NF; unfold RefDeflateEnd1.dstatus_ok in CK; sne)   (* sne over the facts it needs *)
+                  | (unfold RefDeflateEnd1.dstatus_ok in CK; sne) ]).
+      assert (R30Z5 : RefDeflateEnd1.dstatus_ok (ds_status b1)) by (rewrite Bs; exact CK).
+      pose proof (f3g_twin gzh hb b1 b2 DB GB PB Bp Bpo Bb R30Z1 R30Z2 R30Z3 Bo R30Z4 R30Z5 NF) as T3.
+      clear R30Z1 R30Z2 R30Z3 R30Z4 R30Z5.
+      destruct (f3g_spec gzh b1) as [e1 [g1|]]; destruct (f3g_spec gzh b2) as [e2 [g2|]]; cbn [F3R] in T3;
+        try contradiction.
+      * destruct T3 as (-> & DE & PE & GE3). cbn [FR]. split; [reflexivity|]. split; [exact DE|]. split; [exact PE | exact GE3].
+      * destruct T3 as (DE & FE). apply boi_twin; assumption.
+    + destruct T2 as (DB & (Bp & Bpo & Bb & Bb8 & Bs & Bi & Bl & Bg & Bt & Bh & Bw & Bz & Blen & Bo) & FI).
+      apply boi_twin; [exact DB|]. unfold FO. repeat split; try lia; try (right; exact FI).
+Qed.
+
+(* ===================================================================== *)
+(** ** The tail twin (core_tail: the trailer) *)
+(* ===================================================================== *)
+
+Lemma puts_kp : forall cs s, ds_bi_valid (puts s cs) = ds_bi_valid s /\ ds_wrap (puts s cs) = ds_wrap s
+  /\ ds_pending_buf_size (puts s cs) = ds_pending_buf_size s.
+Proof.
+  induction cs as [|c r IH]; intros s; [repeat split; reflexivity|]. cbn [puts].
+  destruct (IH (put_byte s c)) as (A & B & C). rewrite A, B, C, pb_bi, pb_wrap, pb_size. repeat split; reflexivity.
+Qed.
+
+Lemma sw_proj : forall s v, ds_pending (set_wrap s v) = ds_pending s /\ ds_pending_out (set_wrap s v) = ds_pending_out s.
+Proof. intros [] v; split; reflexivity. Qed.
+
+(** the trailer's bytes, the flush and the wrap negation keep the twins related *)
+Lemma trailer_tail : forall hb a1 a2 L, DRELh hb a1 a2 -> ds_pending a1 = 0 -> ds_pending_out a1 = 0 ->
+  0 <= ds_bi_valid a1 <= 16 -> ds_pending_buf_size a1 = arr_len (ds_pending_buf a1) -> 16 <= ds_pending_buf_size a1 ->
+  0 <= cs_avail_out (ds_strm a1) -> zlength L <= 8 ->
+  let x1 := flush_pending (puts a1 L) in let x2 := flush_pending (puts a2 L) in
+  let y1 := if 0 <? ds_wrap x1 then set_wrap x1 (- ds_wrap x1) else x1 in
+  let y2 := if 0 <? ds_wrap x2 then set_wrap x2 (- ds_wrap x2) else x2 in
+  (if negb (ds_pending y2 =? 0) then Z_OK else Z_STREAM_END) = (if negb (ds_pending y1 =? 0) then Z_OK else Z_STREAM_END)
+  /\ DRELh hb y1 y2 /\ (ds_pending y1 = 0 -> ds_pending_out y1 = 0).
+Proof.
+  intros hb a1 a2 L DR P0 PO0 Hb Lz Lz16 Lo LL. cbv zeta.
+  pose proof (zlength_nonneg L) as L0.
+  assert (POa : PO a1) by (unfold PO; split; [exact PO0 | lia]).
+  destruct (puts_rel L hb a1 a2 DR POa ltac:(lia)) as (DP & (Ppo & Pp) & PP & HP).
+  pose proof (puts_kp L a1) as (Kb & Kw & Kz).
+  unfold HF in HP. injection HP as Hpo Hlen Hstrm Hsf.
+  assert (DF : DRELh hb (flush_pending (puts a1 L)) (flush_pending (puts a2 L))).
+  { apply flush_pending_relG; [exact DP | lia | lia | lia | rewrite Ppo, PP, Hlen, Kb; lia | rewrite Hstrm; lia
+                               | unfold POB; rewrite Ppo; intros C; contradiction]. }
+  pose proof (fp_po0 (puts a1 L) ltac:(lia) ltac:(lia) ltac:(intros; exact Ppo)) as PZ.
+  pose proof (dr_ctl _ _ _ DF) as (_ & Ep & _ & _ & _ & _ & Ew & _).
+  set (x1 := flush_pending (puts a1 L)) in *. set (x2 := flush_pending (puts a2 L)) in *. clearbody x1 x2.
+  rewrite Ew. destruct (0 <? ds_wrap x1).
+  - pose proof (sw_proj x1 (- ds_wrap x1)) as (S1 & S2). pose proof (sw_proj x2 (- ds_wrap x1)) as (S3 & _).
+    rewrite S1, S2, S3, Ep. split; [reflexivity|]. split; [apply set_wrap_relh; exact DF | exact PZ].
+  - rewrite Ep. split; [reflexivity|]. split; [exact DF | exact PZ].
+Qed.
+
+(** r16: the trailer keeps the status *)
+Lemma tail_status : forall s f, ds_status (fst (core_tail s f)) = ds_status s.
+Proof.
+  intros s f. unfold core_tail. ifs; [reflexivity | reflexivity |]. rewrite trailer_puts. cbv zeta.
+  ifs; cbn [fst]; repeat first [rewrite st_wrap | rewrite fp_status | rewrite st_puts]; reflexivity.
+Qed.
+
+Lemma tail_twin : forall hb a1 a2 f, DRELh hb a1 a2 -> FO a1 ->
+  snd (core_tail a2 f) = snd (core_tail a1 f) /\ DRELh hb (fst (core_tail a1 f)) (fst (core_tail a2 f))
+  /\ (ds_pending (fst (core_tail a1 f)) = 0 -> ds_pending_out (fst (core_tail a1 f)) = 0).
+Proof.
+  intros hb a1 a2 f DR F. destruct F as (P0 & PO0 & Hb & Lz & Lz16 & Lo & _).
+  pose proof (dr_ctl _ _ _ DR) as (_ & _ & _ & _ & _ & Em & Ew & _).
+  unfold core_tail. rewrite Ew.
+  destruct (negb (f =? Z_FINISH)); [cbn; split; [reflexivity|]; split; [exact DR | intros; exact PO0]|].
+  destruct (ds_wrap a1 <=? 0); [cbn; split; [reflexivity|]; split; [exact DR | intros; exact PO0]|].
+  rewrite !trailer_puts. cbv zeta. rewrite Em, Ew.
+  destruct (ds_wrap a1 =? 2); cbn [fst snd];
+    match goal with |- context [puts a1 ?L] =>
+      pose proof (trailer_tail hb a1 a2 L DR P0 PO0 Hb Lz Lz16 Lo ltac:(cbv; congruence)) as T; cbv zeta in T; exact T
+    end.
+Qed.
+
+(* ===================================================================== *)
+(** ** The bad-window path of DEQ_DEFLATE *)
+(* ===================================================================== *)
+
+(** DEQs's other conjuncts carry over a step that keeps the window fields on both twins *)
+Lemma deqs_frame : forall s1 s2 t1 t2, DEQs s1 s2 -> DREL t1 t2 -> wproj t1 = wproj s1 -> wproj t2 = wproj s2 ->
+  (ds_pending t1 = 0 -> ds_pending_out t1 = 0) -> GZE t1 t2 -> DEQs t1 t2.
+Proof.
+  intros s1 s2 t1 t2 (DR & HZ0 & PO & BS & LK & DC & HW & _) DT W1 W2 P G.
+  unfold wproj in W1, W2.
+  injection W1 as Wwin Wprev Whead Wss Wlk Wbs Whw Wma Wlv Wws Whs Wins.
+  injection W2 as Vwin Vprev Vhead Vss Vlk Vbs Vhw Vma Vlv Vws Vhs Vins.
+  unfold DEQs. split; [exact DT|]. split.
+  - (* zlib 1.4 (the HZ restatement): the pair reads fields wproj holds *)
+    apply (HZ14_by s1 s2 t1 t2 HZ0); [unfold hz14f; congruence | exact Vprev].
+  - split; [exact P|]. rewrite Wbs, Wss, Wlk, Whw. unfold dcells in *. rewrite Wwin, Wprev, Whead, Wws, Whs.
+    split; [exact BS|]. split; [exact LK|]. split; [exact DC|]. split; [exact HW | exact (proj1 (gze_deq_gze t1 t2) G)].
+Qed.
+
+Lemma wb_strm : forall s st, dslp_window_bad (set_strm s st) = dslp_window_bad s.
+Proof. intros [] st; reflexivity. Qed.
+Lemma guard_strm : forall gzh s st ai ao f, dslp_deflate_bad gzh (set_strm s st) ai ao f = dslp_deflate_bad gzh s ai ao f.
+Proof. intros gzh [] st ai ao f; reflexivity. Qed.
+Lemma gzp_strm : forall gzh s st, gzp gzh (set_strm s st) <-> gzp gzh s.
+Proof. intros gzh [] st; reflexivity. Qed.
+Lemma gze_strm : forall s1 s2 st, GZE (set_strm s1 st) (set_strm s2 st) <-> GZE s1 s2.
+Proof. intros [] [] st; reflexivity. Qed.
+
+(** DEQ_DEFLATE when the 14x guard lets a call with a bad window through: the call returns before any compressor,
+    so the twins stay related and the window fields stay as they were.  [GZE]: the twins' gzindex agrees in the
+    header states that read it (a call can enter mid-header, E15) *)
+Theorem deq_deflate_badwin : forall gzh ds1 ds2 zc f,
+  DEQs ds1 ds2 -> GZE ds1 ds2 -> LF (set_strm ds1 (cstrm_of_call zc)) -> gzp gzh ds1 -> dslp_window_bad ds1 = true ->
+  dslp_deflate_bad gzh ds1 (zlength (zc_input zc)) (zc_avail_out zc) f = false ->
+  snd (deflate_gm gzh ds1 zc f) = snd (deflate_gm gzh ds2 zc f)
+  /\ DEQs (fst (deflate_gm gzh ds1 zc f)) (fst (deflate_gm gzh ds2 zc f)).
+Proof.
+  intros gzh ds1 ds2 zc f DQ GZ L G W B.
+  unfold deflate_gm. cbv zeta.
+  set (st := cstrm_of_call zc) in *.
+  assert (DS : DREL (set_strm ds1 st) (set_strm ds2 st)) by (apply set_strm_relh; exact (proj1 DQ)).
+  pose proof (wp_strm ds1 st) as WS1. pose proof (wp_strm ds2 st) as WS2.
+  set (s1 := set_strm ds1 st) in *. set (s2 := set_strm ds2 st) in *.
+  assert (W1 : dslp_window_bad s1 = true) by (unfold s1; rewrite wb_strm; exact W).
+  assert (B1 : dslp_deflate_bad gzh s1 (cs_avail_in (ds_strm s1)) (cs_avail_out (ds_strm s1)) f = false)
+    by (unfold s1; rewrite guard_strm; exact B).
+  assert (G1 : gzp gzh s1) by (unfold s1; apply gzp_strm; exact G).
+  assert (GZ1 : GZE s1 s2) by (unfold s1, s2; apply gze_strm; exact GZ).
+  assert (A1 : acc s1) by (destruct L as (Lpo & Lp & Lpp & Lz & Lz16 & Lzw & Lb & _ & _ & _ & Lo & _);
+                           unfold acc; repeat split; lia).
+  clearbody s1 s2.
+  rewrite !deflate_core_g_front.
+  pose proof (front_twin gzh 0 s1 s2 f DS GZ1 G1 L) as T.
+  pose proof (wk_front gzh s1 f) as WF1. pose proof (wk_front gzh s2 f) as WF2.
+  pose proof (guard_no_blocks gzh s1 f) as NB.
+  destruct (front_spec_g gzh s1 f) as [a1 c1 | a1 | a1] eqn:F1;
+    destruct (front_spec_g gzh s2 f) as [a2 c2 | a2 | a2]; cbn [FR fo_st] in T, WF1, WF2; try contradiction.
+  - destruct T as (-> & DA & PA & GA). cbn [fst snd].
+    pose proof (dr_ctl _ _ _ DA) as (_ & _ & _ & _ & _ & Em & _). rewrite Em. split; [reflexivity|].
+    apply (deqs_frame ds1 ds2 a1 a2 DQ DA); [congruence | congruence | exact PA | exact GA].
+  - exfalso. exact (NB a1 A1 G1 W1 B1 eq_refl).
+  - destruct T as (DA & FA). pose proof (tail_twin 0 a1 a2 f DA FA) as (E & DT & PT).
+    pose proof (wk_tail a1 f) as WT1. pose proof (wk_tail a2 f) as WT2. unfold wkeep in WT1, WT2.
+    pose proof (tail_status a1 f) as TS1. pose proof FA as (_ & _ & _ & _ & _ & _ & FS).
+    destruct (core_tail a1 f) as [b1 r1]; destruct (core_tail a2 f) as [b2 r2]; cbn [fst snd] in *.
+    pose proof (dr_ctl _ _ _ DT) as (_ & _ & _ & _ & _ & Em & _). rewrite Em, E. split; [reflexivity|].
+    apply (deqs_frame ds1 ds2 b1 b2 DQ DT); [congruence | congruence | exact PT | apply gze_of_busy; rewrite TS1; exact FS].
+Qed.
+

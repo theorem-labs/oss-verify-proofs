@@ -1,0 +1,122 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipLayoutBinder.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipReadStaticCallA GzipFetchLayoutA.
+From Stdlib Require Import List ZArith Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Tac Mem Walk FP Cells Arr ZBridge.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS GzStateBlkA LibBlkMapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzBoundS GzReadM GzRdSFuel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzReadP GzReadPW2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ArmStmtSA LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS GzReadSA GzReadSAW2 GzRepsCA GzWriteSA GzCallA GzCallInstSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AMalloc_iface ABase AInstanceFSA AciLocaleSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require GzRhinvCA AciRowsSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzipReadStaticA GzipReadZeroContractA GzipGetcInvokeA
+  GzipGetcReadTraceA GzWriteIdlePfA GzipRuntimePinA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA ImplAKit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require ZHooksS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require RunDraw.
+Import ListNotations. Local Open Scope Z_scope.
+Module C := GzCallInstSA.
+Module H := AMalloc_iface.
+Module S := GzReadSAW2.
+Module Invoke := GzipGetcInvokeA.
+Module Read := GzipGetcReadTraceA.
+Local Notation wz := (Z_to_bv 64).
+Local Notation img := psegsAS.
+Local Notation io := AddrAS.d_sc_io.
+Local Notation loc := AciLocaleSA.LOCP_SA.
+Local Notation gd := GzRepsCA.gz_defrepCA.
+Local Notation gi := GzRepsCA.gz_infrepCA.
+Local Notation handle := (GzWriteSA.gz_ahandleA gd gi GzRhinvCA.gz_rhinvCA).
+Local Notation table d lib := (bmapA (DState.d_blocks d) lib).
+Local Notation impl := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA).
+Section ReadCall.
+Context {rc:runConstT} (resv:list (Z*Z)).
+Local Notation AI := AInstanceFSA.AI_SA.
+Local Notation pre := (@GzCallA.gz_call_preA rc img AddrAS.img_lo AddrAS.img_hi (H.AHEAP AI) C.gzc_sched_repA
+  C.gzc_rauxv_okA C.gzc_sys_preA C.gzc_errno_preA C.gzc_errno_addrA C.gzc_RATPA C.gzc_rt_cellsA C.gzc_glob_shzA
+  atraces_okA (fun l=>H.aresv_ok l resv)).
+Local Notation post := (@GzCallA.gz_call_postA rc img (H.AHEAP AI) (C.gzc_apresA AI)
+  C.gzc_sched_repA C.gzc_sched_fpA C.gzc_rauxv_okA C.gzc_sys_cellsA C.gzc_errno_addrA C.gzc_sys_fpA
+  C.gzc_rt_cellsA C.gzc_glob_shzA).
+Local Notation lift := (ZHooksS.zliftS (ModelA.amallocD resv) ModelA.afreeD ZHooksD.G0).
+
+
+
+Definition specification D g n : Prop :=
+  ltac:(GzipLayoutBinder.after_layout (GzipReadStaticCallA.at_handle_pinned resv D g n)
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout
+    (list OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock)
+    GzipFetchLayoutA.required).
+
+Lemma from_pinned D g n :
+  GzipReadStaticCallA.at_handle_pinned resv D g n -> specification D g n.
+Proof.
+  intros native p address count width f sf fuel skip L R d st lb lib fk m _.
+  exact (native p address count width f sf fuel skip L R d st lb lib fk m).
+Qed.
+
+Definition call_for (runtime:(word->option byte)->word->Prop) (child:Z->gzst->Z->Prop) : Prop :=
+  forall F D L R m st d lb lib fk lo B p g n f sf
+    (ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word)
+    (fr:bvmap 5 word) (fc:bv 32) (Q:_ -> _ -> _ -> _ -> Prop),
+  let X:=fun a=>gzfpA (table d lib) p g a \/ GzReadP.in_buf io n a in
+  child D g n -> GzipFetchLayoutA.required L fk -> 0<=n<=32768 -> 0<p<2^64 -> 0<D ->
+  pre D GzReadPW2.GZREAD_TICKS_W L R m st d lb lib fk ra sp tp fc lo B ->
+  fpA F R -> sbufs_cellsA m -> runtime m tp -> handle m d lib p g ->
+  gz_mode g=GZ_READ -> Invoke.conditions g -> GzBoundS.gz_bndU g -> S.rd_f2sA g d ->
+  (GzReadM.GZ_RD_FUEL<=f)%nat -> (GzRdSFuel.GZ_RD_SFUEL g<=sf)%nat ->
+  (forall bytes g' d' st' R' i0 i1 i2 y1 y2 y3 y4 y5 y6 y7 i3 i4 i5 i6 fr' fc' final lib',
+    post D sp tp L R lb lib fk X lo m st' d' final lib' fc' B R' ->
+    GzCallA.gz_lkeepA d d' lib lib' -> gz_in_heapA (table d' lib') g' lib' ->
+    GzCallA.gz_bkeepA d d' lib (gzfpA (table d lib) p g) ->
+    S.rd_hpostW2A gd gi snd p (bytes,g') final (table d' lib') ->
+    GzReadSA.buf_bytesA io bytes final -> S.blk_mkeepA g g' (table d lib) (table d' lib') ->
+    (exists junk,rw_cells img final io [CB (Z.to_nat n) junk]) -> Z.of_nat (length bytes)<=n ->
+    Q ((bytes,g'),d') st' R' (MS (mkR ra sp gp tp i0 i1 i2 s0 s1 (wz (Z.of_nat (length bytes))) y1 y2 y3 y4 y5 y6 y7
+      s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 i3 i4 i5 i6) fr' (ret_pc ra) fc' None final (seg_rom img))) ->
+  impl R (lift (Read.read_n n g f sf) d) st Q
+    (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz p) (wz io) (wz n) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+      fr (wz AddrAS.f_gz_read) fc None m (seg_rom img)).
+Theorem run : call_for (GzipRuntimePinA.pin img loc) specification.
+Proof.
+  intros F D L R m st d lb lib fk lo B p g n f sf ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 fr fc Q X native layout width ptr depth entered fp scbuf pinned hand mode [eof fresh] bounded dpre fuel_ok skip_ok next.
+  pose proof (proj1 pinned) as locale_pin.
+  pose proof entered as [(_ & _ & _ & _ & ceiling & sys & _ & _ & floor & _) (thread & _)].
+  destruct (C.gzc_sys_pre_lawA _ _ _ _ _ _ sys) as (_ & _ & room).
+  change (ATOP+4096<=lo) in floor. pose proof (@RunDraw.atop_range rc) as atop.
+  pose proof (proj1 (proj2 (proj1 hand)) mode) as (rh & wq & ui & wb & copy).
+  assert (buffer:GzReadSA.buf_preA C.gzc_sched_fpA C.gzc_errno_addrA C.gzc_sys_fpA p g io n m (table d lib) tp).
+  { destruct (Z.eq_dec n 0) as [->|positive].
+    - split;[|split;[lia|intros x within;unfold GzReadP.in_buf in within;lia]].
+      exists []. split;[split;[cbn;tauto|apply bytes_at_nil;lia]|]. unfold wr_at;split;[lia|]. split;[cbn;lia|intros j within;cbn in within;lia].
+    - destruct (GzipReadStaticA.arguments resv D GzReadPW2.GZREAD_TICKS_W F L R m st d lb lib fk ra sp tp fc lo B p g
+        (Z.to_nat n) entered fp scbuf hand ltac:(rewrite Z2Nat.id;lia)) as [buf _].
+      cbv zeta in buf;now rewrite Z2Nat.id in buf by lia. }
+  eapply ImplAKit.implMDA_mono.
+  { eapply (native p eq_refl ltac:(apply unsigned_lit;lia) width f sf fuel_ok skip_ok L R d st
+      lb lib fk m layout ra sp gp tp t0 t1 t2 s0 s1 (wz p) (wz io) (wz n) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+      t3 t4 t5 t6 fr fc lo B pinned).
+    - split;[apply unsigned_lit;lia|auto].
+    - exact entered.
+    - exact (proj1 (proj1 hand)).
+    - apply GzWriteIdlePfA.gzwi_in_heap_app;exact (proj2 hand).
+    - repeat first [exact rh|exact wq|exact ui|exact wb|exact copy|exact (Invoke.msgok m d lib p g hand)|exact bounded|exact eof|exact fresh|split].
+    - exact dpre.
+    - split;[exact buffer|]. subst tp.
+      assert (tls:io+32768<=bv_unsigned (wz C.gzc_RATPA)-48) by (apply Z.leb_le;reflexivity).
+      assert (locale_off:io+32768<=loc+40 \/ loc+48<=io) by (first [left;apply Z.leb_le;reflexivity|right;apply Z.leb_le;reflexivity]).
+      split;[intros;lia|]. split;[apply Z.ltb_lt;reflexivity|].
+      split;[unfold GzReadP.in_buf,GzCallA.gz_locale_fpA;intros;lia|exact locale_pin].
+    - assert (bottom:io+32768<=ATOP_MIN) by (apply Z.leb_le;reflexivity).
+      unfold GzReadP.in_buf;intros a within;split;[left|];lia.
+    - intros a within. right;left. rewrite AInstanceFSA.AI_SA_aci.
+      apply (AciRowsSA.covb_in_ranges _ a io (io+32769));[unfold GzReadP.in_buf in within;lia|vm_compute;reflexivity]. }
+  intros [[bytes g'] dx] sx Rx ms (i0 & i1 & i2 & y1 & y2 & y3 & y4 & y5 & y6 & y7 & i3 & i4 & i5 & i6 &
+    fr' & fc' & final & lib' & -> & after & kept & owned & blocks & fields & data & ids & cells & count).
+  eapply next with (lib':=lib');eassumption.
+Qed.
+End ReadCall.

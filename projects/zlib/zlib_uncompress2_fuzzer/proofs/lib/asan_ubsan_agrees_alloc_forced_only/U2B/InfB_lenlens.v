@@ -150,8 +150,8 @@ Section S.
                 (fupd lf (order_f shave) (hold1 mod 8)) cf wf fo);
         [exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI'| exact ARR| inf_vis_close_sn| inf_hid_close
         | eapply KALL_mono; [| exact KA]; exact ME'].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

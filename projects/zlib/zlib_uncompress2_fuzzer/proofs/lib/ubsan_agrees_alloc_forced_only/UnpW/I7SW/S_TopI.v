@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -36,7 +38,7 @@ Import ListNotations. Open Scope bv_scope. Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache.
 
-(* a worker 1.4: uncompress2_z's epilogue (0x14eac): ld ra, s0 .. s4 (frame 160, no s5), addi, ret. *)
+(* 1.4: uncompress2_z's epilogue (0x14eac): ld ra, s0 .. s4 (frame 160, no s5), addi, ret. *)
 Definition L_EPI_S : Z := 0x14f10.
 
 (* [comment removed for export] *)
@@ -48,7 +50,7 @@ Ltac zkeys := cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 k
                    kS2 kS3 kS4 kS5 kS6 kS7 kS8 kS9 kS10 kS11 kT3 kT4 kT5 kT6] in *.
 
 Section ZC.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 
 (* [comment removed for export] *)
 Lemma zc_epi : forall Rb l M MD T (u v0 v1 v2 v3 v4 v5 : Z),
@@ -83,7 +85,7 @@ Lemma zsetreg_lemma : forall segs pc Rb k (e v : Z) rest M MD T, v = e ->
 Proof. intros. subst. assumption. Qed.
 Ltac zsetreg v tac := eapply (zsetreg_lemma _ _ _ _ _ v); [tac|].
 
-(* a worker 1.4: inflateEnd's tail from the zfree return (S7_ZC), back in uncompress2_z at RA2: the err in s0 (inflateEnd
+(* 1.4: inflateEnd's tail from the zfree return (S7_ZC), back in uncompress2_z at RA2: the err in s0 (inflateEnd
    restores it) is mapped (Z_STREAM_END -> Z_OK, Z_NEED_DICT -> Z_DATA_ERROR, Z_BUF_ERROR with len + avail_in = 0 ->
    Z_DATA_ERROR), then the epilogue. Every branch reaches the epilogue; the return value is not stated. *)
 Lemma zc_cps : forall Rb l M MD T (u v0 v1 v2 v3 v4 v5 s16 s3v : Z),
@@ -249,7 +251,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
 (* [comment removed for export] *)
-Definition L_HEAD_LOOP : Z := 87060.   (* a worker 2026-11-17, unpatched: the U twin of each label (SIDE-inflate-plain-r1) *)
+Definition L_HEAD_LOOP : Z := 87060.   (* unpatched: the U twin of each label *)
 Definition L_HEAD_BODY : Z := 89536.
 Definition L_HEAD_WERR : Z := 93380.
 Definition L_HEAD_FIN : Z := 93536.
@@ -265,7 +267,7 @@ Tactic Notation "zbrH" tactic0(fd) constr(bv) :=
 Definition fp_head (u p : Z) : list (Z * Z) := [(p + 8, 4); (p + 28, 20); (u + 48, 8); (u + 96, 8)].  (* [comment removed for export] *)
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_s.
 
 (* [comment removed for export] *)
@@ -324,7 +326,7 @@ Proof.
     zget RX kSP = u + -240 -> zget RX kGP = K0 kGP -> zget RX kTP = K0 kTP -> zget RX kS0 = p ->
     zget RX kA0 = u -> zget RX kS6 = 16209 -> zget RX kS10 = q + cin1 -> zget RX kS9 = n - cin1 ->
     zget RX kS4 = ob + cout -> zget RX kS3 = osz - cout -> zget RX kS8 = hold' -> zget RX kS1 = bits' ->
-    zget RX kS7 = out -> (ra1 = true -> zget RX kA1 = 0) ->     (* a worker, unpatched: out stays in s7; ra and t5 are reloaded at the reload labels *)
+    zget RX kS7 = out -> (ra1 = true -> zget RX kA1 = 0) ->     (* , unpatched: out stays in s7; ra and t5 are reloaded at the reload labels *)
     mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 8) m' -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) Mq (p + 28) flags' ->
     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M Mq [(p + 8, 4); (p + 28, 20); (u + 48, 8); (u + 96, 8)] ->
     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) (if ra1 then L_RELOAD_RA else L_RELOAD_A1) (zupd RX []) Mq MD) T).
@@ -388,7 +390,7 @@ Proof.
         [ exact STD | split; [exact Hmode | exact SREST] | exact SRET | exact SOUT | exact Hlens | exact Hcodes | exact HP0 ]. }
   (* [comment removed for export] *)
   zbrH Rfd true.                      (* [comment removed for export] *)
-  zstep Rfd.                          (* a worker, unpatched: no copy of ra into s1 here (one step fewer) *)
+  zstep Rfd.                          (* , unpatched: no copy of ra into s1 here (one step fewer) *)
   zgenreg mth.
   zstep Rfd.                          (* [comment removed for export] *)
   destruct (zcond BC_NE mth 8) eqn:Hcm.
@@ -398,7 +400,7 @@ Proof.
     zstep Rfd. zstep Rfd. zlit.       (* [comment removed for export] *)
     tstep1 Rfd.                       (* [comment removed for export] *)
     tstep1 Rfd.                       (* [comment removed for export] *)
-    tstep1 Rfd.                       (* a worker, unpatched: the BAD value is s6 itself, no frame reload (one step fewer) *)
+    tstep1 Rfd.                       (* , unpatched: the BAD value is s6 itself, no frame reload (one step fewer) *)
     zstep Rfd.                        (* [comment removed for export] *)
     pose proof (sinv_hd _ _ lf cf BAD flags cin1 hold1 bits1 SI0 eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(left; reflexivity) ltac:(intros _; right; reflexivity)
                   ltac:(cbn; lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(cbn; lia)) as SI1.
@@ -408,7 +410,7 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ ?RX ?Mx _) _ => apply (EXIT false RX Mx BAD flags hold1 bits1 SI1 MB1) end;
       first [zreg | assumption | intros; discriminate | exact HAGh]. }
   zbrH Rfd false.                     (* bne a0,a1: the method is 8 *)
-  (* a worker 1.4 (the HEAD rider): len = BITS(4) + 8 is checked against 15 first, then against wbits only when wbits != 0,
+  (* 1.4 (the HEAD rider): len = BITS(4) + 8 is checked against 15 first, then against wbits only when wbits != 0,
      and wbits is set to len only when it was 0 (1.3.1 set it before the check). Here wbits = 15, so the state is as at
      1.3.1; only the instruction order moved. *)
   zstep Rfd.                          (* 16bec srli a1,s7,4 *)
@@ -430,7 +432,7 @@ Proof.
     zstep Rfd. zstep Rfd. zlit.       (* auipc; addi: the message *)
     tstep1 Rfd.                       (* ld a0,96(sp) *)
     tstep1 Rfd.                       (* sd a2,48(a0) *)
-    tstep1 Rfd.                       (* sw s6,8(s0): a worker, unpatched, no frame reload of the BAD value *)
+    tstep1 Rfd.                       (* sw s6,8(s0):, unpatched, no frame reload of the BAD value *)
     zstep Rfd.                        (* mv s7,a1 *)
     zstep Rfd.                        (* j *)
     pose proof (sinv_hd _ _ lf cf BAD flags cin1 (Z.shiftr hold1 4) (bits1 - 4) SI0 eq_refl ltac:((first [solve [zkeep_section; tauto] | tauto])) ltac:(left; reflexivity)
@@ -485,7 +487,7 @@ Proof.
     assert (Rm' : 0 <= m' < 4294967296) by (destruct Hm' as [-> | ->]; cbv [DICTID TYPE]; lia).
     zstep Rfd. zstep Rfd.             (* [comment removed for export] *)
     tstep1 Rfd.                       (* [comment removed for export] *)
-    tstep1 Rfd.                       (* a worker, unpatched: the a1 and BAD reloads are the reload block's (two steps fewer) *)
+    tstep1 Rfd.                       (* , unpatched: the a1 and BAD reloads are the reload block's (two steps fewer) *)
     zstep Rfd.                        (* [comment removed for export] *)
     pose proof (sinv_hd _ _ lf cf m' 0 cin1 0 0 SI0 eq_refl ltac:(destruct Hm' as [-> | ->]; (first [solve [zkeep_section; tauto] | tauto])) ltac:(right; reflexivity)
                   ltac:(intros E; discriminate E)
@@ -678,11 +680,11 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
 (* [comment removed for export] *)
-Definition L_DICTID_LOOP : Z := 87244.  (* a worker 2026-11-17, unpatched: the U twin of each label (SIDE-inflate-plain-r1) *)
+Definition L_DICTID_LOOP : Z := 87244.  (* unpatched: the U twin of each label *)
 Definition L_DICTID_BODY : Z := 87712.
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_s.
 
 (* [comment removed for export] *)
@@ -936,7 +938,7 @@ Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CONTRACT.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 (* [comment removed for export] *)
 Hypothesis A_TABLE : arm_stmt L_TABLE TABLE.
 Hypothesis A_LENLENS : arm_stmt L_LENLENS LENLENS.

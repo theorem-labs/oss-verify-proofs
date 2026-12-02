@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -427,7 +429,7 @@ Record read_post {RCa1 : RunCtx}  (k : Z) (sp0 p1 mb gm B e cw sw : word) (conte
   rk_know : exists extra : list word, length extra = 32%nat /\
       know_ok (run_segments RSEGS rc_inp rc_sp rc_mb) (ENV_RD sp0 p1 mb gm (Z.of_nat (length content)) B e cw sw extra content) M (kn_POST k);
   rk_vm : vm_stage VM sp0 mb B (nb_of k) }.
-Arguments READ_POST {RCa1}.  (* a worker (A1) tool *)
+Arguments READ_POST {RCa1}.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)

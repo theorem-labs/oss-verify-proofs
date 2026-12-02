@@ -36,8 +36,8 @@ Section T.
         [ intros a Ha; rewrite <- (Z_to_bv_bv_unsigned a); apply R; rewrite length_le8 in Ha; unfold ARELRO_LO, ARELRO_HI; lia
         | vm_compute; reflexivity | lia | rewrite length_le8; lia ]
         | cbn; split; exact I | reflexivity | reflexivity].
-    - (* [U14B] A2 2026-11-12: u2_img's second conjunct is True at 1.4 (the 1.4 image holds no zcalloc / zcfree GOT words;
-         inflateInit_ forms them pc-relative), as G's twin InfA_itcall *)
+    - (* u2_img's second conjunct is True at 1.4 (the 1.4 image holds no zcalloc / zcfree GOT words;
+         inflateInit_ forms them pc-relative), as the twin InfA_itcall *)
       exact I.
   Qed.
 

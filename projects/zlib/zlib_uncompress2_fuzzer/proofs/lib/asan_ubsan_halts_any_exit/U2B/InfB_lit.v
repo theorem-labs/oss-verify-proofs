@@ -61,8 +61,8 @@ Section S.
       zrung [0x9366c].
       eapply (KLV (IST mode last flags cin osz hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) ret lf cf wf fo);
         [exact SI| exact ARR| unfold inf_vis, inf_locals; cbn [c_osz t_cout]; replace (osz - osz) with 0 by lia; inf_vis_close| inf_hid_close].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder of KDISP / KLEAVE at 1.4 (InfBBase's inf_locals no longer holds it:
-       frame slot 24 is Zs + 32 now), so eapply leaves it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder of KDISP / KLEAVE at 1.4 (InfBBase's inf_locals no longer holds it:
+       frame slot 24 is Zs + 32 now), so eapply leaves it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

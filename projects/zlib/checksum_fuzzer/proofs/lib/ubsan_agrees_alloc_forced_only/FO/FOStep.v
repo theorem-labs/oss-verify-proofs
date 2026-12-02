@@ -1,3 +1,8 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rzc_node and its derived rules take the new sys_rob premise, from RomBase; shape_strong_equiv_ef_cfg is over the run's segment list `run_segments`; the step inversion covers the three new vDSO steps). *)
+(* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/VCommon/ShapeAlgCfg.v; 62 of its 87 lines of code are new or changed and 523 lines of the source are left out. *)
 (** * FO.FOStep — moving step-level proofs onto the filtered run at memory forced-only
 
     Proofs that build or invert [Run.sstep] steps move onto [Run.sstep_cfg] with three facts: an
@@ -14,8 +19,8 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 
 (** The families [alloc_forced_cfg] reads as forced-only are the allocation arms: brk, munmap, mremap, mmap,
-    mprotect.  sem727: a STATEMENT change of this library list, because
-    rocq-LPS 's [Run.injected_table] adds munmap (215, munmap_errnos) to [FamAlloc]; r30q2 had 214 / 216 /
+    mprotect.  This is a STATEMENT change of this library list, because
+    LPS's [Run.injected_table] adds munmap (215, munmap_errnos) to [FamAlloc]; the old model had 214 / 216 /
     222 / 226 only. *)
 Definition alloc_sysnos : list Z := [214; 215; 216; 222; 226]%Z.
 
@@ -49,7 +54,7 @@ Proof.
   intros segs ms x8 m eff Hn. apply no_spurious_nonalloc. rewrite in_sysno_sys_input_fo. exact Hn.
 Qed.
 
-(* STATEMENT change, one more conjunct [z <> 215] (munmap is an allocation arm at ) *)
+(* STATEMENT change, one more conjunct [z <> 215] (munmap is an allocation arm) *)
 Lemma not_alloc_sysno : forall z,
   (z <> 214 /\ z <> 215 /\ z <> 216 /\ z <> 222 /\ z <> 226)%Z -> ~ In z alloc_sysnos.
 Proof.
@@ -90,7 +95,7 @@ Proof.
   - eapply sstep_cfg_instr; eassumption.
   - eapply sstep_cfg_instr_fault; eassumption.
   - eapply sstep_cfg_instr_unmodeled; eassumption.
-  (* 's sstep / sstep_cfg gain the three vDSO-call arms, here (proof only: a vDSO
+  (* linux-process-semantics' sstep / sstep_cfg gain the three vDSO-call arms, here (proof only: a vDSO
      arm of sstep_cfg takes no spurious-refusal premise, so the statement needs nothing more) *)
   - eapply sstep_cfg_vdso_call; eassumption.
   - eapply sstep_cfg_vdso_materialization_fault; eassumption.

@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 U = 'proofs/libreac/fuzz_disco/'
-KIT = ('the comparison kit 4bbd3a74be89 (a check tool, cited and not copied: commit 3c3e62ee278, tools/cmpkit/'
+KIT = ('the comparison kit 4bbd3a74be89 (a check tool, cited and not copied: tools/cmpkit/'
        '4bbd3a74be89/, SHA256SUMS sha256 4bbd3a74be8994d014875952efdb79ef6516680988de43e95a3e217194f0ec33; strictcmp2.py '
        '16982e3ef42b8773ae979f587eebc32ad365a4012e874047f194779412d1a57c, jtcheck.py '
        '824905e2621161bc7e85cd99db6e724f496e493ee3dae0868d10854b6d8be4c2, drvcmp.py '
@@ -20,7 +20,7 @@ KIT = ('the comparison kit 4bbd3a74be89 (a check tool, cited and not copied: com
        '1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f, repin_check-4c05cadaeba3.py '
        '4c05cadaeba3b2ca013e56c056a39afe0f840d6662c6150ed1394e869d3b4353)')
 KIT3 = ('the comparison kit 86da41d3ef68, the kit of record, which supersedes 4bbd3a74be89 (a check tool, cited and not '
-        'copied: commit 98e50c029045, tools/cmpkit/86da41d3ef68/, SHA256SUMS sha256 '
+        'copied: tools/cmpkit/86da41d3ef68/, SHA256SUMS sha256 '
         '86da41d3ef68abf071a843e599786e5eb0a6ed77c4a6b6eb645e7498bffbee60; strictcmp3.py '
         '65688e94214a74664ffa83a21c283412a64b81f8a7eaa40f970a91f4eb1319b7, jtcheck.py '
         '8b0ea3862423e3941fd9d70ccc9bcb89cfd89b824fa348140e168880c9745fb7, luiscan.py '
@@ -30,22 +30,22 @@ KIT3 = ('the comparison kit 86da41d3ef68, the kit of record, which supersedes 4b
         'e6883477399df80d35e1810dd93f2d5c85aa4d07cb16fbc887ad625851d98a66, bytecmp-1480ca2faea0.py '
         '1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f)')
 G9PAC = ('the address checker kit 0767e70e074a, a producing input of the G9 tool (its predict tables give every moved '
-         'numeral), cited and not copied: commit 088272ccecac, directory tools/<checker>/0767e70e074a/ (port_addr_check.py '
+         'numeral), cited and not copied: directory tools/<checker>/0767e70e074a/ (port_addr_check.py '
          '0767e70e074a7c95a7c42753b3c1232c8126b39a96c8b40081157c58a07e9f1a, scan_literals.py '
          'ae01d69b2ee4af269258982bef0de35a38a44d2b8832b62ef217e58439cd5804, insn-targets/insn_targets.py '
          '2ac3f0c7c1773741406039b27bf302d147fbcca7471c2958dbbbab8f01890f8f); the runs of record named it by this id '
          '(a constant of assemble.py)')
-PAC = ('the address checker kit 16f8a030c869 (a check tool, cited and not copied: commit 088272ccecac, found there by '
+PAC = ('the address checker kit 16f8a030c869 (a check tool, cited and not copied: found by '
        'its id; port_addr_check.py 16f8a030c869fb97eff621fc97728d6c446c4d5ee1b005a8fedc9fc5768dfcbf, scan_literals.py '
        'ae01d69b2ee4af269258982bef0de35a38a44d2b8832b62ef217e58439cd5804, insn-targets/insn_targets.py '
        '2a46b7498ec8746c998476f2146b7cb059903a98c9f5036eed1290a7064b4e73)')
-VERSIONS = ('The records name no checker version for the image-A runs; the address checker kits at 088272ccecac were '
+VERSIONS = ('The records name no checker version for the image-A runs; the address checker kits were '
             're-run on the inputs of all 32 recorded runs (30 kept here, 2 superseded): 16f8a030c869 and 5033540ba83b '
             're-make all 32 byte for byte, 21510b61d94a 30 (not the two IDENT-MISMATCH runs), 0767e70e074a 28; '
             '200cfdf54be5, 309d2e5f7e01, 731a9c531ccd and 7f287b9f87dd do not re-make the two memset-walk runs (not '
             'tried further); the image-B note names 16f8a030c869.')
-G9RUN = ('the 167 lib files whose line 1 is the G9 tool header in the tree as shipped, b1afc3e80791 (fm 3e35620c52e: 61 '
-         'image A, 56 image B; fm 0ddf65fd8cc: 27 A, 23 B; among them ' + U + 'lib/A/Prog/memchr.v, lib/A/Prog/memchr_c.v, '
+G9RUN = ('the 167 lib files whose line 1 is the G9 tool header in the tree as shipped (the first fm route: 61 '
+         'image A, 56 image B; the fm extended route: 27 A, 23 B; among them ' + U + 'lib/A/Prog/memchr.v, lib/A/Prog/memchr_c.v, '
          'lib/A/R_memchr.v)')
 
 HEAD = [
@@ -54,14 +54,14 @@ HEAD = [
     'kind: script = script of record or extract script; table = per-value table; gate = gate record; input = input a '
     'script reads.',
     'run.sh holds every re-run command; each step compares its outputs with cmp to the file, or the shipped file, they '
-    're-derive. Shipped tree compared with: the series head b25fd6d02e9 (the tree PR 413 and the YH03 fix shipped, '
-    'b1afc3e80791, with the post-ship changes, among them the clean-room restatement 52c05855c1ae of ' + U +
-    'lib/A/Bz/A/I_strchrw.v and lib/B/Bz/A/I_strchrw.v); the G9 job list is read from line 1 of the files at '
-    'b1afc3e80791.',
+    're-derive. Shipped tree compared with: the series head (the tree PR 413 and the YH03 fix shipped'
+    ', with the post-ship changes, among them the clean-room restatement of ' + U +
+    'lib/A/Bz/A/I_strchrw.v and lib/B/Bz/A/I_strchrw.v); the G9 job list is read from line 1 of the files'
+    '.',
     'Cited, not copied (check tools, rule 7): the audit table of record audit-tools/tables/premise-check-fuzz_disco.md '
-    'at commit cb2449ee9e4 (sha256 1c58103a97f754ddd2c33636fc9d1d39d4a4ba1222d28f22b953bb57c620e7a0; its G9 and GXA '
+    'at a commit (sha256 1c58103a97f754ddd2c33636fc9d1d39d4a4ba1222d28f22b953bb57c620e7a0; its G9 and GXA '
     'rows) with its tools g9check.py 995060e26f44, intaudit.py 846779ff881e, w9new.py 9f1243539416 at that commit; the '
-    'walk relocator alreloc FROZEN 4f91f0addae64a2d (commit f7ad5277b9f, frame/alreloc.py).',
+    'walk relocator alreloc FROZEN 4f91f0addae64a2d (frame/alreloc.py).',
 ]
 
 ENTRIES = [
@@ -94,7 +94,7 @@ ENTRIES = [
      'each fm file at --src-ref (source image to target image, symbol + offset). Changed: every image, the checker '
      'directory, the repository and the output, cache and temporary directories are environment variables. Uses ' +
      G9PAC + '. The first tool version predict.sh (eab23e575255) is not shipped: it ran the same checker command on '
-     'the same images at fm 3e35620c52e, and this script with --src-ref 3e35620c52e writes the same tables (the order '
+     'the same images at the first fm route, and this script with --src-ref internal writes the same tables (the order '
      'of alias names in the checker notes follows the Python hash seed; run.sh fixes it).'),
     ('g9tool/validate.py', 'script', 'Check script of the G9 tool, new version (validate.py sha256 '
      'ce6b6d27a8a2313b01708ebf6cc483de51c4295c347d8d3459799c7cf35d86cb): relocates every class a/b/c route file with '
@@ -103,7 +103,7 @@ ENTRIES = [
     ('g9tool/run_g9.py', 'script', 'Driver of the G9 re-run: reads the job list from line 1 of the files the tool wrote '
      'at the tree as shipped (--jobs-ref: fm path, fm commit, target, --allow-stop when the header lists hand checks), '
      'runs predict.sh per (fm commit, target), the fixed tool on every job and, where its output differs from the '
-     'shipped bytes on fm 3e35620c52e, the first tool version; compares each output with the file at the series head '
+     'shipped bytes on the first fm route, the first tool version; compares each output with the file at the series head '
      'byte for byte; a file a --clean-room commit wrote anew is checked to be that commit blob at the head, and its row '
      'says so, with whether every distinct address literal (>= 0x10000) of its code is in the tool code. Writes '
      'g9-rerun.tsv and the two combined tables. Re-run by run.sh g9.'),
@@ -124,7 +124,7 @@ ENTRIES = [
      'address literal (>= 0x10000) of the shipped code is in the tool output: 11 in comments or white space only (lib/A '
      'and lib/B Bz/A/I_musl.v, FMpfArmPdCtl.v, FMsnprintfMck.v, RT_pf_Tbl.v; lib/A Bz/K/I_vprintfw.v, FMgxaSeam02x.v; '
      'lib/B Bz/A/I_pcxlist.v); 2 in the grouping of Require statements only (lib/B Bz/A/I_strnlen.v, I_strnlenw.v); 2 '
-     'by the clean-room restatement 52c05855c1ae after ship (lib/A and lib/B Bz/A/I_strchrw.v: the proof text was '
+     'by the clean-room restatement after ship (lib/A and lib/B Bz/A/I_strchrw.v: the proof text was '
      'written anew from the statements, so it is not the tool output; the tool output is the same bytes as before, and '
      'the 19 distinct address literals, 27 in all, of each restated file code are the same as in the tool code; the tree '
      'as shipped had lib/A Bz/A/I_strchrw.v byte for byte from the fixed tool and lib/B Bz/A/I_strchrw.v differing in '
@@ -140,7 +140,7 @@ ENTRIES = [
      'same-value, kept-by-hand, refused, NOT-KEYED), fm file:line, fm value, image A value, why; 85 files have rows. '
      'Line 1 of the 88 ' + U + 'lib/A files of g9-rerun.tsv: 79 cite their rows here as their relocation table (the '
      'rows equal the table of the run of record, or the version that wrote them re-makes the file byte for byte as it '
-     'was at b25fd6d02e9, the tree run.sh compares with; every "re-makes" of this entry is against that tree, since line '
+     'was at the tree run.sh compares with; every "re-makes" of this entry is against that tree, since line '
      '1 of each relocated file now carries the citation text of the g9 citation fix); 3 '
      'say their relocation table has no rows (FMgxaSeamCall.v, FMmch.v, Prog/memchr.v); 6 say it is not kept '
      '(Bz/A/I_musl.v, Bz/A/I_tramp.v, Bz/K/I_vprintfw.v, FMgxaSeamReady.v, FMsnprintfMck.v, RT_pf_Tbl.v: the table '
@@ -235,7 +235,7 @@ ENTRIES = [
      'image) and LLVMFuzzerTestOneInput (fm 0, A 3, B 3; not compared, its sizes differ); every other compared function '
      'exposure 0 in all three, so rule 8 leaves its old verdict unchanged. The two exposed functions were re-run on the '
      'kit of record (codeid-kit.tsv). Re-derived by run.sh codeid (cmp).'),
-    ('codeid/addrsite.py', 'script', 'Scan for the kit fail-opens the registry entry of commit 7f2e3c70626 lists for '
+    ('codeid/addrsite.py', 'script', 'Scan for the kit fail-opens the registry entry of a commit lists for '
      'cmpkit 86da41d3ef68: a value built from an immediate word reaches a load / store / FP load / FP store / jalr / '
      'AMO base through a shape the kit does not follow (the word own immediate, addi / addiw chains, ori / xori / slli, '
      'stack spills, FP register moves, CSR round trips, a jump-table arm reached only by fall-through, an in-function '
@@ -364,7 +364,7 @@ ENTRIES = [
      'functions absent from the image (confirmed by name). Absolute jump tables are compared by full bytes, lui-built '
      'in-section values need a hand argument, and immediate-built values that reach a base through a shape the kit '
      'does not follow need a hand trace (the kit documented fail-closed class, its OPEN KNOWN LIMIT 1 and the '
-     'fail-opens of the registry entry of commit 7f2e3c70626); the function reviewers confirm pop_arg, printf_core and '
+     'fail-opens of the registry entry of a commit); the function reviewers confirm pop_arg, printf_core and '
      'fmt_fp (review.tsv, review2.tsv, review3.tsv). MemToShadow: its three copies compared by address are = on both '
      'kits, with no address site; the old kit compare of the lowest-address copies (what a lookup by name took) is =; '
      'the kit of record refuses that name. fm harness functions: target_run certified (= on both kits, 2 store rows '
@@ -380,8 +380,8 @@ ENTRIES = [
      'lib/A/RT_gxa_mem_Tbl.v and lib/B/RT_gxa_mem_Tbl.v: the new version of gen_tbl.py (image A, sha256 6a2ca83f4e42) '
      'and gen_tbl_B.py (image B, 7bea1de0003a), joined into one script with an IMAGE argument (the two differed in 7 '
      'lines: paths, the Require prefix, the sha256 name); every input is an argument: the lib files read from git at '
-     'the generators heads 8816cefba36 (A) and 79bf1bd8f6d (B) (their 18 files are the same as at b1afc3e80791), the '
-     'donor files at 86b50358d34, the nm lines from the gxamem/nm-*.txt extracts, the pins by sha256. It measures 15 '
+     'the generators heads of A and B (their 18 files are the same as in the tree as shipped), the '
+     'donor files, the nm lines from the gxamem/nm-*.txt extracts, the pins by sha256. It measures 15 '
      'functions of the fuzz_reply asan image and the fuzz_disco image, paired by name and code, 8 data cells, the copy '
      'and set stack frames, the trampoline jumps and how many address numerals of the 18 Bz / Prog / R_memset / Strw '
      'files moved from the donor or stayed, and states them as facts the kernel checks. Re-derived by run.sh gxamem: '
@@ -406,8 +406,8 @@ ENTRIES = [
     # ---- gate records of the hand relocations ----
     ('gates/addrcheck.py', 'script', 'Driver that re-makes the address checker records by running the checker itself on '
      'the committed files: 30 runs, each one ported file against its source file and images as the record ran it '
-     '(source 86b50358d34 fuzz_reply lib/A files against image A at 3e25af8fd621 and d44a6f47bca7; lib/A at '
-     '8816cefba36 against image B at 406eaba3f51 and 79bf1bd8f6dc, with the recorded renames); the two runs the record '
+     '(source fuzz_reply lib/A files against image A; lib/A'
+     ' against image B, with the recorded renames); the two runs the record '
      'superseded by a renamed run are not repeated. It checks the kit files\' sha256 and that PT_LOAD 2..4 of each '
      'twin and its pin are byte-equal; extract/gates.py addrcheck-A / addrcheck-B turn its outputs into '
      'gates/addrcheck-A.tsv and gates/addrcheck-B.tsv (run.sh addrcheck). Uses ' + PAC + '.'),
@@ -467,7 +467,7 @@ ENTRIES = [
     ('gates/old-vs-fixed.tsv', 'gate', 'Every numeral whose output differs between the first G9 tool (reloc.py '
      '4506c4099b45, numerals.py 88e6de21e497, assemble.py 6e1c1063d31e, predict.sh eab23e575255) and the fixed one '
      '(reloc.py 7692f99a0617, numerals.py 0a3bdd93f6be, assemble.py 3f1258796637, predict.sh e13f55b0c7ce), both run '
-     'on fm 3e35620c52e, the same predict tables (all 157 route files, both images, checker 0767e70e074a) and P0 '
+     'on the first fm route, the same predict tables (all 157 route files, both images, checker 0767e70e074a) and P0 '
      'numerals.tsv sha256 196ed2900783: 581 rows (291 image A, 290 image B, written Y) in 45 fm files, the reason in '
      'each row; old output ABORT on 210 rows (the first tool stopped on 9 files with a literal written twice on one '
      'line), new output STOP on 387 rows (a hand decision: 296 numerals of files with no P0 row, 66 UNRESOLVED rows '
@@ -478,15 +478,15 @@ ENTRIES = [
      'the 15 shipped files the first version wrote (g9tool/g9-rerun.tsv). The writer is not saved: not re-derivable: '
      'input lost. Its comment lines are not kept (their facts are here); extracted by extract/gates.py old-vs-fixed.'),
     ('gates/alreloc-moves.tsv', 'table', 'The 128 numerals the image-A memcpy-side walk move rewrote in 22 fm files '
-     '(alreloc FROZEN 4f91f0addae64a2d = commit f7ad5277b9f frame/alreloc.py; resolve file = that commit\'s '
+     '(alreloc FROZEN 4f91f0addae64a2d = a commit\'s frame/alreloc.py; resolve file = that commit\'s '
      'frame/align/walk-resolve.txt and 3 lines for the MemToShadow copies): file, line, fm value, A value, rule '
      '(symbol 122, got 3, symbol-multicopy-jal 3) and the reverse resolution in both images (target image A '
      'sha256 5e39150dd810..., symbols from its unstripped twin ec656cf105cb...). Covers ' + U + 'lib/A/Bz/A/{F_memset, '
      'I_amemcpy, I_amemcpyw, I_amemcpyw2, I_consts, I_memcpy, I_memcpyw, I_memcpyw2, R_isPoisoned, R_m2s, R_memiszero, '
      'R_small}.v (78 rows) and lib/A/Prog/{memcpy, memcpy_c, memcpy_same, memcpy_same_c, memset_c}.v (39 rows); 11 '
-     'rows are in 5 moved files not shipped. Measured now: each of the 17 shipped files is the blob of d8b9c4a96d3 '
+     'rows are in 5 moved files not shipped. Measured now: each of the 17 shipped files is the blob of a commit '
      '(the move) and holds each A value at its line with the fm value gone (117 of 117). Checks of the move (host '
-     'record): 0 of 128 rewritten values on the keep list (keep-numerals.txt of 653ac31b139, sha256 '
+     'record): 0 of 128 rewritten values on the keep list (keep-numerals.txt of a commit, sha256 '
      'd945a2b4fb33850a...), 0 address ranges, 0 PVar lines. Code identity of the 11 walked functions: relocmp.py '
      '(sha256 40638925c9cd..., host only; its own decoder, no comparison kit) found no non-relocation difference in 11 '
      'of 11; the comparison kit 4bbd3a74be89 gives = for the same 11 pairs, fm against images A and B '
@@ -494,23 +494,23 @@ ENTRIES = [
      'lost. The header line (it named a machine path) is replaced by column names; extracted by extract/gates.py '
      'alreloc-moves.'),
     ('gates/addrcheck-A.tsv', 'gate', 'The address checker on image A against the fuzz_reply donor files of '
-     '86b50358d34 (donor image fuzz_reply.asan sha256 42c58610e125...), every numeral of 4 files: ' + U +
+     'a commit (donor image fuzz_reply.asan sha256 42c58610e125...), every numeral of 4 files: ' + U +
      'lib/A/Bz/A/I_memsetw.v (8 SAME-SYMBOL, 7 NON-ADDRESS-SAME) and lib/A/Bz/A/I_imemset.v (11 SAME-SYMBOL, 192 '
-     'NON-ADDRESS-SAME), the hand relocation of the memset walk (3e25af8fd621): 0 flags; lib/A/RT_gxa_mem_Tbl.v, the '
-     'generated A table (d44a6f47bca7): 8 SAME-SYMBOL, 19 NON-ADDRESS-SAME, 164 UNPAIRED-PORTED (numerals of '
+     'NON-ADDRESS-SAME), the hand relocation of the memset walk: 0 flags; lib/A/RT_gxa_mem_Tbl.v, the '
+     'generated A table: 8 SAME-SYMBOL, 19 NON-ADDRESS-SAME, 164 UNPAIRED-PORTED (numerals of '
      'definitions and lemmas the donor table has no counterpart of), 4 NON-ADDRESS-CHANGED and 1 '
      'SAME-VALUE-DIFFERENT-OBJECT (0x35f693), all instruction words of rt_gxa_mem_build_identity, kernel-checked; '
      'lib/A/RT_gxa_calls_mem.v: 50 NON-ADDRESS-SAME, 2 SAME-VALUE-DIFFERENT-OBJECT (0x21334, 0x21738: the GXA record '
      'keys of memcpy and memset, not image addresses; kernel-checked). Each checked file is the shipped blob, except '
-     'lib/A/RT_gxa_calls_mem.v, changed later by 97f92fff44e8 (premise 0 <= n of set_ready; no numeral changed). ' +
+     'lib/A/RT_gxa_calls_mem.v, changed later by a commit (premise 0 <= n of set_ready; no numeral changed). ' +
      VERSIONS + ' Re-made byte for byte by gates/addrcheck.py from the committed files and the images (run.sh '
      'addrcheck) and extracted from the records by extract/gates.py addrcheck-A (run.sh gates).'),
-    ('gates/addrcheck-B.tsv', 'gate', 'The address checker on each image-B twin against its image-A source (lib/A at '
-     '8816cefba36; images fuzz_disco.asan and fuzz_disco.asan-ubsan), every numeral of 26 files: the 22 twins of '
-     '406eaba3f51 (' + U + 'lib/B/Bz/A/{F_memset, I_amemcpy, I_amemcpyw, I_amemcpyw2, I_consts, I_imemset, I_memcpy, '
+    ('gates/addrcheck-B.tsv', 'gate', 'The address checker on each image-B twin against its image-A source (lib/A'
+     '; images fuzz_disco.asan and fuzz_disco.asan-ubsan), every numeral of 26 files: the 22 twins of '
+     'a commit (' + U + 'lib/B/Bz/A/{F_memset, I_amemcpy, I_amemcpyw, I_amemcpyw2, I_consts, I_imemset, I_memcpy, '
      'I_memcpyw, I_memcpyw2, I_memsetw, R_isPoisoned, R_m2s, R_memiszero, R_small}.v, lib/B/Bz/Lib/ImageA.v (no '
      'numeral), lib/B/Prog/{memcpy, memcpy_c, memcpy_same, memcpy_same_c, memset_c}.v, lib/B/RT_mem_bz.v, '
-     'lib/B/R_memset.v) and, of 79bf1bd8f6dc, lib/B/RT_gxa_bridge.v, lib/B/RT_gxa_mem_Tbl.v, lib/B/RT_gxa_calls_mem.v '
+     'lib/B/R_memset.v) and, of a commit, lib/B/RT_gxa_bridge.v, lib/B/RT_gxa_mem_Tbl.v, lib/B/RT_gxa_calls_mem.v '
      '(renames stack_contract_A=stack_contract_B, A_sym_=B_sym_) and lib/CJ/RL/I/RecAsanB.v against RecAsanA.v '
      '(renames RecAsanA=RecAsanB, _asan=_asan_ubsan). 3144 rows: 198 SAME-SYMBOL (140 of them the moved numerals of '
      'the twins, every one outside comments), 2 SAME-CONTENT, 2908 NON-ADDRESS-SAME; flags: 5 IDENT-MISMATCH '
@@ -520,19 +520,19 @@ ENTRIES = [
      'UNRESOLVED on the CP_* / DP_* donor fields (fuzz_reply addresses, the same in the A and B tables), 1 '
      'SAME-VALUE-DIFFERENT-OBJECT on the instruction word 0x35f693, 1 NON-ADDRESS-CHANGED (the differing-word count of '
      'MemToShadow copy 5: 15 on A, 14 on B), 1 UNPAIRED-SOURCE and 1 UNPAIRED-PORTED (FUZZ_DISCO_ASAN_SHA256 renamed '
-     'FUZZ_DISCO_ASAN_UBSAN_SHA256). Each checked file is the shipped blob, except lib/B/RT_gxa_calls_mem.v (later '
-     '97f92fff44e8: premise 0 <= n, no numeral changed). The superseded runs without the renames (RT_gxa_calls_mem.v: '
+     'FUZZ_DISCO_ASAN_UBSAN_SHA256). Each checked file is the shipped blob, except lib/B/RT_gxa_calls_mem.v (changed later '
+     'by a commit: premise 0 <= n, no numeral changed). The superseded runs without the renames (RT_gxa_calls_mem.v: '
      '26 UNPAIRED-SOURCE and 26 UNPAIRED-PORTED; RecAsanB.v: 12 and 12, only the renamed declarations) are cut. ' +
      VERSIONS + ' Re-made byte for byte by gates/addrcheck.py (run.sh addrcheck) and extracted from the records by '
      'extract/gates.py addrcheck-B (run.sh gates).'),
-    ('gates/inventory-B.tsv', 'table', 'The inventory of the image-B twins (the hand relocation of 406eaba3f51): 59 '
+    ('gates/inventory-B.tsv', 'table', 'The inventory of the image-B twins (the hand relocation of a commit): 59 '
      'files of ' + U + 'lib/B (20 relocated: lib/B/Bz/A/{F_memset, I_consts, I_imemset, I_memsetw, I_memcpy, '
      'I_memcpyw, I_memcpyw2, I_amemcpy, I_amemcpyw, I_amemcpyw2, R_isPoisoned, R_m2s, R_memiszero, R_small}.v, '
      'lib/B/Prog/{memcpy, memcpy_c, memcpy_same, memcpy_same_c, memset_c}.v, lib/B/R_memset.v; 36 copies with the '
      'module path only; lib/B/Bz/Lib/ImageA.v the image module; lib/B/RT_mem_bz.v a copy with 2 comment numerals; '
-     'lib/B/Spec/StrFun.v a copy), with the B blob, the A donor blob (lib/A at 8816cefba36) and the twins at '
-     '63064ea86fe (53 the same; I_amemcpy, I_amemcpyw, I_amemcpyw2, I_memcpy, R_isPoisoned differ only in the '
-     'wrapping of one Require line; RT_mem_bz.v has none) and 4c529cf6485; and per moved numeral (142 occurrences, '
+     'lib/B/Spec/StrFun.v a copy), with the B blob, the A donor blob (lib/A) and the twins at '
+     'two commits (53 the same; I_amemcpy, I_amemcpyw, I_amemcpyw2, I_memcpy, R_isPoisoned differ only in the '
+     'wrapping of one Require line; RT_mem_bz.v has none); and per moved numeral (142 occurrences, '
      '111 rows) the A value, the B value, the symbol + offset in image A and the lines. Method: every integer >= '
      '0x10000 of a donor file resolved in image A\'s symbol table and mapped to the same symbol + offset in image B; '
      'the two .got slots (0xa0510 -> 0xa08b0, 0xa1078 -> 0xa1418) by their 8-byte value; geometry constants kept. '

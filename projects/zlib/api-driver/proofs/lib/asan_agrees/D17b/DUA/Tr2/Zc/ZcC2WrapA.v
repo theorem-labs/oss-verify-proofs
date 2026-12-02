@@ -1,0 +1,1118 @@
+(*                           (zlib 1.4;             's YES of       , point 1): compress2_stmtA and compress_stmtA
+   from ONE inner statement about compress2_z, by the two 32-byte ASan wrappers (ZcC2EpiA.c2w_pro_a / c2w_epi_a,
+   cw_pro_a / cw_epi_a). The inner statement [compress2z_stmtA] is compress2_stmtA at compress2_z's entry with
+   - the stack budget ZC_STACK_Z = ZC_STACK_A - 64 (the wrappers' frames sit between the statement's sp and
+     compress2_z's; the walks ZcC2EntA4 / ZcC2TopA1 ask 65472 bytes),
+   - the length cell AT the entry sp (the wrapper's frame word; a1 = sp), not in a fake frame of FK (zc_cbufsA's r4
+     conjunct becomes dlc = sp; c2_to_dinit takes either: a client address at sp),
+   - zc_preA / zc_postA with the budget as a parameter (zc_preK / zc_postK: the same text, ZC_STACK_A -> K; checked
+     equal at K = ZC_STACK_A below).
+   ZcC2MainA proves [compress2z_stmtA] (the walk from pcz_c2); this text closes the two statements the arms take.
+   NEW. *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require ZIface DeflateState InflateState Deflate InflateHead.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require DslZlib.
+Import -(notations) DslZlib.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require AsanCtrl Stdio.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require ITreeAU2.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW Require ABase AMalloc_iface AFake_iface AFpZone.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require Import DAImg. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import StackA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import RTlsA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Import ImplA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require RtCellsA DeflPremA TreesApiF6a FrameOccA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AUB21 Require Ck6aStmt.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import LayoutA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require ShadowWrA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require LibRepA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zi Require A_hookStmt A_i2wStmt ZiBackStmtA A_infwStmt.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zd Require ZdStmtA A_d2wStmt ZdDeflRepA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zc Require ZcStmtA ZcLiftA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zc Require ZcKitA ZcC2EntA1 ZcC2EntA4 ZcC2EpiA ZcC2TopA0 ZcC2TopA1.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Segs6a ShadowE1 ShadowSym CalleeF6a.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require AsanEmbed.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require IbRt6a.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.CkP Require BridgeKit RegsFull.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require PropExec.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1 Require Import SymEx2Expr MemRel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Mem MState CellBridge Cells.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require ShadowKitA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zc Require ZcC2KeepA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require SysStepF.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmRepA ZHooksD ArmSpecA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
+Import ListNotations.
+Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+(*               steps 1 + 3 (                      method, text-local; measured against the plain build) *)
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require LiaFastL.
+#[local] Ltac Stdlib.micromega.Lia.lia ::= LiaFastL.lia_fast.
+Local Ltac dlia_l := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib.LiaTuning.dlia.
+
+Local Notation aptrA := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec.AsanCtrl.aptr.
+#[local] Abbreviation DS := (dstate aptrA DslZlib.zt DslZlib.zobj).
+#[local] Abbreviation mem := (word -> option byte).
+#[local] Abbreviation ablock := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.ablock.
+#[local] Abbreviation alayout := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.alayout.
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+Local Notation wz z := (Z_to_bv 64 z).
+Module AB := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.
+Module AM := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.AMalloc_iface.
+Module BK := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.CkP.BridgeKit.
+Module RF := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.CkP.RegsFull.
+Module OP := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.PropExec.
+Module S6 := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A.Segs6a.
+
+(** the inner budget: ZC_STACK_A less the wrappers' frames (uncompress2's 64 the largest) *)
+Definition ZC_STACK_Z : Z := ZcStmtA.ZC_STACK_A - 64.
+
+Lemma ret_pc_c2wr : ret_pc (zw ZcC2EpiA.pcz_c2wr) = zw ZcC2EpiA.pcz_c2wr.
+Proof. apply bv_eq. vm_compute. reflexivity. Qed.
+Lemma ret_pc_cwr : ret_pc (zw ZcC2EpiA.pcz_cwr) = zw ZcC2EpiA.pcz_cwr.
+Proof. apply bv_eq. vm_compute. reflexivity. Qed.
+Lemma even_c2wr : bv_unsigned (zw ZcC2EpiA.pcz_c2wr) mod 2 = 0.
+Proof. vm_compute. reflexivity. Qed.
+Lemma even_cwr : bv_unsigned (zw ZcC2EpiA.pcz_cwr) mod 2 = 0.
+Proof. vm_compute. reflexivity. Qed.
+
+(* ===================================================================================================== *)
+(** ** The two wrappers at the machine-state level of the statements                                     *)
+(* ===================================================================================================== *)
+Section Wrap.
+  Context {rc : runConstT}.
+
+  (** a 32-byte wrapper's prologue over compress2_z (entry pcw, the call's return pcwr, a4 at the call [A4 a4]):
+      from the statement's entry state to compress2_z's entry, the length word at sp - 32 *)
+  Definition wrap_pro (pcw pcwr : Z) (A4 : word -> word) : Prop :=
+    forall (Q : machine_state -> Prop) (RNG : footprint) (m : mem) (FR : bvmap 5 word) (fc : bv 32)
+      (ra sp gp tp t0 t1 t2 s0 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+      (lo dlc dlen : Z),
+    Mem.mem_inv S6.s6a_segs m -> RtCellsA.rt_cellsA m -> stk psegs m lo (bv_unsigned sp) -> HIGHMEM_LO <= lo ->
+    lo + 32 <= bv_unsigned sp -> bv_unsigned sp <= 2 ^ 47 -> bv_unsigned sp mod 16 = 0 ->
+    rng RNG lo (bv_unsigned sp - lo) -> rng RNG AddrA.img_lo (AddrA.img_hi - AddrA.img_lo) ->
+    AddrA.img_hi <= dlc -> dlc + 8 <= lo -> dlc mod 8 = 0 -> 0 <= dlen < 2 ^ 64 ->
+    rw_cells psegs m dlc [C8 (wz dlen)] -> ZdStmtA.slice_okA RNG m dlc 8 ->
+    (forall (m1 : mem) (x15 : word),
+       Mem.mem_inv S6.s6a_segs m1 -> RtCellsA.rt_cellsA m1 ->
+       OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m1 (bv_unsigned sp - 32) 8 dlen ->
+       OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m1 (bv_unsigned sp - 24) 8 (bv_unsigned s1) ->
+       OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m1 (bv_unsigned sp - 16) 8 (bv_unsigned s0) ->
+       OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m1 (bv_unsigned sp - 8) 8 (bv_unsigned ra) ->
+       (forall x : word, ~ (bv_unsigned sp - 32 <= bv_unsigned x < bv_unsigned sp) -> m1 x = m x) ->
+       (forall x : word, m x <> None -> m1 x <> None) ->
+       evtF psegs RNG Q
+         (MS (mkR (zw pcwr) (zw (bv_unsigned sp - 32)) gp tp t0 t1 t2 (zw dlc)
+                  (zw (dlc / 2 ^ 3 + 2147450880)) a0 (zw (bv_unsigned sp - 32)) a2 a3 (A4 a4) x15 a6 a7
+                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             FR (zw ZcC2EntA1.pcz_c2) fc None m1 (seg_rom psegs))) ->
+    evtF psegs RNG Q
+      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 (zw dlc) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          FR (zw pcw) fc None m (seg_rom psegs)).
+
+  (** its epilogue: from compress2_z's return to the caller, the length word copied out to *destLen *)
+  Definition wrap_epi (pcwr : Z) : Prop :=
+    forall (Q : machine_state -> Prop) (RNG : footprint) (m : mem) (FR : bvmap 5 word) (fc : bv 32)
+      (gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+      (SPw dlc dl' v1 v8 v9 : Z),
+    AddrA.img_hi + 1024 <= SPw -> SPw + 32 <= 2 ^ 47 -> SPw mod 16 = 0 ->
+    AddrA.img_hi <= dlc -> dlc + 8 <= 2 ^ 47 -> dlc mod 8 = 0 -> (SPw + 32 <= dlc \/ dlc + 8 <= SPw) ->
+    0 <= dl' < 2 ^ 64 -> 0 <= v1 < 2 ^ 64 -> v1 mod 2 = 0 -> 0 <= v8 < 2 ^ 64 -> 0 <= v9 < 2 ^ 64 ->
+    OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m (dlc / 2 ^ 3 + 2147450880) 1 0 ->
+    OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m SPw 8 dl' -> OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m (SPw + 8) 8 v9 -> OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m (SPw + 16) 8 v8 ->
+    OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m (SPw + 24) 8 v1 ->
+    (forall x : word, dlc <= bv_unsigned x < dlc + 8 -> m x <> None) ->
+    rng RNG SPw 32 -> rng RNG dlc 8 -> rng RNG (dlc / 2 ^ 3 + 2147450880) 1 ->
+    (forall (m' : mem) (a1' : word),
+       OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m' dlc 8 dl' ->
+       (forall x : word, ~ (dlc <= bv_unsigned x < dlc + 8) -> m' x = m x) ->
+       (forall x : word, m x <> None -> m' x <> None) ->
+       evtF psegs RNG Q
+         (MS (mkR (zw v1) (zw (SPw + 32)) gp tp t0 t1 t2 (zw v8) (zw v9) a0 a1' a2 a3 a4 a5 a6 a7
+                  s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             FR (zw v1) fc None m' (seg_rom psegs))) ->
+    evtF psegs RNG Q
+      (MS (mkR (zw pcwr) (zw SPw) gp tp t0 t1 t2 (zw dlc) (zw (dlc / 2 ^ 3 + 2147450880))
+               a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          FR (zw pcwr) fc None m (seg_rom psegs)).
+
+  (** compress2's prologue *)
+  Lemma c2w_top_pro : wrap_pro ZcC2EpiA.pcz_c2w ZcC2EpiA.pcz_c2wr (fun w => w).
+  Proof.
+    unfold wrap_pro.
+    intros Q RNG m FR fc ra sp gp tp t0 t1 t2 s0 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+      lo dlc dlen MI RTC STK HHI LOSP SPH SP16 RLO RIMG DIMG DLO D8 DLN DLC DSL K.
+    set (SP := bv_unsigned sp) in *.
+    assert (SPb : 0 <= SP < 2 ^ 64) by (subst SP; apply bv_unsigned_in_range).
+    let v := eval vm_compute in AddrA.img_hi in assert (Ei : AddrA.img_hi = v) by reflexivity.
+    unfold HIGHMEM_LO in HHI.
+    pose proof RTC as (SHB0 & _ & _).
+    pose proof (ShadowE1.shbase_cells S6.s6a_segs m SHB0) as (CSG & CSV).
+    pose proof (ZdDeflRepA.mapped_of_stkA m lo SP (SP - 32) 32 STK ltac:(lia) ltac:(lia) ltac:(unfold HIGHMEM_LO; lia))
+      as MF.
+    (* *destLen: its cell, its shadow byte (zero, from its slice), its footprint *)
+    pose proof (DSL dlc 8 ltac:(lia) ltac:(lia) ltac:(lia)) as (DSZ & DWIN & DRNG & DWSR).
+    assert (CD : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m dlc 8 dlen) by exact (ZdDeflRepA.rw8_cellA m dlc dlen DLC).
+    assert (DD : 0 <= dlc / 2 ^ 3 /\ dlc / 2 ^ 3 + 1 <= 2 ^ 44) by (Z.div_mod_to_equations; lia).
+    assert (ESD : shadow_of dlc = dlc / 2 ^ 3 + 2147450880) by apply ShadowSym.shadow_of_div.
+    assert (SD0 : m (Z_to_bv 64 (dlc / 2 ^ 3 + 2147450880)) = Some (Z_to_bv 8 0)).
+    { destruct DSZ as (r & Hr & U). unfold shz_bytes in U.
+      replace (nshz dlc 8) with 1%nat in U
+        by (unfold nshz; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; Z.div_mod_to_equations; lia).
+      cbn [Nat.pred repeat app] in U.
+      assert (R0 : r = 0) by (unfold shz_last_ok in Hr; Z.div_mod_to_equations; lia). subst r.
+      destruct U as (_ & _ & U). specialize (U 0%nat ltac:(cbn; lia)). cbn [nth_error] in U.
+      rewrite Z.add_0_r, ESD in U. rewrite ref_mrd_overlay in U by (rewrite Mem.wa_unsigned by lia; lia).
+      exact U. }
+    assert (CDS : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m (dlc / 2 ^ 3 + 2147450880) 1 0)
+      by (apply ZcC2TopA0.cell1_0_of_byte; [lia| exact SD0]).
+    assert (RDS : rng RNG (dlc / 2 ^ 3 + 2147450880) 1).
+    { unfold CalleeF6a.win_shad_rng, AsanEmbed.shad, AsanEmbed.ASHOFF in DWSR.
+      rewrite !Z.shiftr_div_pow2 in DWSR by lia. change (2 ^ 3) with 8 in *.
+      eapply rng_sub; [exact DWSR | Z.div_mod_to_equations; lia | Z.div_mod_to_equations; lia]. }
+    (* the walk *)
+    destruct (@ZcC2EpiA.c2w_pro_a (OP.mkFP FR fc) RNG m
+                (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 (zw dlc) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                SP dlc dlen ltac:(subst SP; rewrite zw_u; reflexivity) eq_refl ltac:(unfold HIGHMEM_LO; lia) SPH SP16
+                DIMG ltac:(lia) D8 DLN ltac:(lia) CSG CSV CDS CD ltac:(intros x Hx; apply MF; lia)
+                ltac:(eapply rng_sub; [exact RLO | lia | lia]) DRNG RDS RIMG)
+      as (R1 & M1 & MS1 & R1_1 & R1_2 & R1_8 & R1_9 & R1_11 & FR1 & C32 & C24 & C16 & C8 & AG1 & G1).
+    (* the memory after the prologue: only the wrapper's frame changed *)
+    assert (AG1' : agree_out [(SP - 32, 32)] m M1).
+    { intros x Hx. apply AG1. intros Hin. apply Hx. cbn [in_franges]. left. lia. }
+    assert (D1 : disj_franges [(SP - 32, 32)] 0 AddrA.img_hi).
+    { intros x Hx Hin. cbn [in_franges] in Hin. lia. }
+    pose proof (IbRt6a.rt_cellsA_agree _ m M1 AG1' D1 RTC) as RTC1.
+    assert (MI1 : Mem.mem_inv S6.s6a_segs M1).
+    { eapply IbRt6a.mem_inv_agree; [exact AG1' | | exact MI]. intros x Hx. cbn [in_franges] in Hx. apply MF. lia. }
+    eapply (ZcC2EntA4.zc_evtF_of_mstepsF_mkR' psegs RNG _ _ FR (zw ZcC2EpiA.pcz_c2w) (zw ZcC2EntA1.pcz_c2) fc m M1
+              (seg_rom psegs) R1).
+    { apply RF.rfull_mkR. }
+    { exact MS1. }
+    intros x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30
+      x31 ER1.
+    subst R1.
+    destruct (BK.getr_mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26
+                x27 x28 x29 x30 x31)
+      as (g1 & g2 & g3 & g4 & g5 & g6 & g7 & g8 & g9 & g10 & g11 & g12 & g13 & g14 & g15 & g16 & g17 & g18 & g19 & g20
+          & g21 & g22 & g23 & g24 & g25 & g26 & g27 & g28 & g29 & g30 & g31).
+    destruct (BK.getr_mkR ra sp gp tp t0 t1 t2 s0 s1 a0 (zw dlc) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+                t3 t4 t5 t6)
+      as (h1 & h2 & h3 & h4 & h5 & h6 & h7 & h8 & h9 & h10 & h11 & h12 & h13 & h14 & h15 & h16 & h17 & h18 & h19 & h20
+          & h21 & h22 & h23 & h24 & h25 & h26 & h27 & h28 & h29 & h30 & h31).
+    rewrite g1 in R1_1. rewrite g2 in R1_2. rewrite g8 in R1_8. rewrite g9 in R1_9. rewrite g11 in R1_11.
+    rewrite h1 in C8. rewrite h8 in C16. rewrite h9 in C24.
+    pose proof (FR1 3%bv eq_refl) as X3. rewrite g3, h3 in X3.
+    pose proof (FR1 4%bv eq_refl) as X4. rewrite g4, h4 in X4.
+    pose proof (FR1 5%bv eq_refl) as X5. rewrite g5, h5 in X5.
+    pose proof (FR1 6%bv eq_refl) as X6. rewrite g6, h6 in X6.
+    pose proof (FR1 7%bv eq_refl) as X7. rewrite g7, h7 in X7.
+    pose proof (FR1 10%bv eq_refl) as X10. rewrite g10, h10 in X10.
+    pose proof (FR1 12%bv eq_refl) as X12. rewrite g12, h12 in X12.
+    pose proof (FR1 13%bv eq_refl) as X13. rewrite g13, h13 in X13.
+    pose proof (FR1 14%bv eq_refl) as X14. rewrite g14, h14 in X14.
+    pose proof (FR1 16%bv eq_refl) as X16. rewrite g16, h16 in X16.
+    pose proof (FR1 17%bv eq_refl) as X17. rewrite g17, h17 in X17.
+    pose proof (FR1 18%bv eq_refl) as X18. rewrite g18, h18 in X18.
+    pose proof (FR1 19%bv eq_refl) as X19. rewrite g19, h19 in X19.
+    pose proof (FR1 20%bv eq_refl) as X20. rewrite g20, h20 in X20.
+    pose proof (FR1 21%bv eq_refl) as X21. rewrite g21, h21 in X21.
+    pose proof (FR1 22%bv eq_refl) as X22. rewrite g22, h22 in X22.
+    pose proof (FR1 23%bv eq_refl) as X23. rewrite g23, h23 in X23.
+    pose proof (FR1 24%bv eq_refl) as X24. rewrite g24, h24 in X24.
+    pose proof (FR1 25%bv eq_refl) as X25. rewrite g25, h25 in X25.
+    pose proof (FR1 26%bv eq_refl) as X26. rewrite g26, h26 in X26.
+    pose proof (FR1 27%bv eq_refl) as X27. rewrite g27, h27 in X27.
+    pose proof (FR1 28%bv eq_refl) as X28. rewrite g28, h28 in X28.
+    pose proof (FR1 29%bv eq_refl) as X29. rewrite g29, h29 in X29.
+    pose proof (FR1 30%bv eq_refl) as X30. rewrite g30, h30 in X30.
+    pose proof (FR1 31%bv eq_refl) as X31. rewrite g31, h31 in X31.
+    clear g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g22 g23 g24 g25 g26 g27 g28 g29
+          g30 g31 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27
+          h28 h29 h30 h31 FR1 MS1.
+    subst x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31.
+    exact (K M1 x15 MI1 RTC1 C32 C24 C16 C8 AG1 G1).
+  Qed.
+
+  (** compress2's epilogue: from compress2_z's return (+0x40) to the caller, the length word copied out to *destLen *)
+  Lemma c2w_top_epi : wrap_epi ZcC2EpiA.pcz_c2wr.
+  Proof.
+    unfold wrap_epi.
+    intros Q RNG m FR fc gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+      SPw dlc dl' v1 v8 v9 HSP HSP2 SP16 DIMG D47 D8 DSEP DLN V1 V1E V8 V9 CDS C0 C8 C16 C24 WD RS RD RDS K.
+    let eiw := eval vm_compute in (AddrA.d___asan_option_detect_stack_use_after_return + 68) in assert (Ei : eiw + 4096 < AddrA.img_hi) by (vm_compute; reflexivity).
+    assert (DD : 0 <= dlc / 2 ^ 3 < 2 ^ 44) by (Z.div_mod_to_equations; lia).
+    destruct (@ZcC2EpiA.c2w_epi_a (OP.mkFP FR fc) RNG m
+                (mkR (zw ZcC2EpiA.pcz_c2wr) (zw SPw) gp tp t0 t1 t2 (zw dlc) (zw (dlc / 2 ^ 3 + 2147450880))
+                     a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                SPw dlc dl' v1 v8 v9 eq_refl eq_refl eq_refl HSP HSP2 SP16 DIMG D47 D8 DSEP DLN V1 V1E V8 V9
+                CDS C0 C8 C16 C24 WD RS RD RDS)
+      as (R1 & M1 & MS1 & R1_1 & R1_2 & R1_8 & R1_9 & R1_11 & FR1 & CD1 & AG1 & G1).
+    eapply (ZcC2EntA4.zc_evtF_of_mstepsF_mkR' psegs RNG _ _ FR (zw ZcC2EpiA.pcz_c2wr) (zw v1) fc m M1
+              (seg_rom psegs) R1).
+    { apply RF.rfull_mkR. }
+    { exact MS1. }
+    intros x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30
+      x31 ER1.
+    subst R1.
+    destruct (BK.getr_mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26
+                x27 x28 x29 x30 x31)
+      as (g1 & g2 & g3 & g4 & g5 & g6 & g7 & g8 & g9 & g10 & g11 & g12 & g13 & g14 & g15 & g16 & g17 & g18 & g19 & g20
+          & g21 & g22 & g23 & g24 & g25 & g26 & g27 & g28 & g29 & g30 & g31).
+    destruct (BK.getr_mkR (zw ZcC2EpiA.pcz_c2wr) (zw SPw) gp tp t0 t1 t2 (zw dlc) (zw (dlc / 2 ^ 3 + 2147450880))
+                a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+      as (h1 & h2 & h3 & h4 & h5 & h6 & h7 & h8 & h9 & h10 & h11 & h12 & h13 & h14 & h15 & h16 & h17 & h18 & h19 & h20
+          & h21 & h22 & h23 & h24 & h25 & h26 & h27 & h28 & h29 & h30 & h31).
+    rewrite g1 in R1_1. rewrite g2 in R1_2. rewrite g8 in R1_8. rewrite g9 in R1_9. rewrite g11 in R1_11.
+    pose proof (FR1 3%bv eq_refl) as X3. rewrite g3, h3 in X3.
+    pose proof (FR1 4%bv eq_refl) as X4. rewrite g4, h4 in X4.
+    pose proof (FR1 5%bv eq_refl) as X5. rewrite g5, h5 in X5.
+    pose proof (FR1 6%bv eq_refl) as X6. rewrite g6, h6 in X6.
+    pose proof (FR1 7%bv eq_refl) as X7. rewrite g7, h7 in X7.
+    pose proof (FR1 10%bv eq_refl) as X10. rewrite g10, h10 in X10.
+    pose proof (FR1 12%bv eq_refl) as X12. rewrite g12, h12 in X12.
+    pose proof (FR1 13%bv eq_refl) as X13. rewrite g13, h13 in X13.
+    pose proof (FR1 14%bv eq_refl) as X14. rewrite g14, h14 in X14.
+    pose proof (FR1 15%bv eq_refl) as X15. rewrite g15, h15 in X15.
+    pose proof (FR1 16%bv eq_refl) as X16. rewrite g16, h16 in X16.
+    pose proof (FR1 17%bv eq_refl) as X17. rewrite g17, h17 in X17.
+    pose proof (FR1 18%bv eq_refl) as X18. rewrite g18, h18 in X18.
+    pose proof (FR1 19%bv eq_refl) as X19. rewrite g19, h19 in X19.
+    pose proof (FR1 20%bv eq_refl) as X20. rewrite g20, h20 in X20.
+    pose proof (FR1 21%bv eq_refl) as X21. rewrite g21, h21 in X21.
+    pose proof (FR1 22%bv eq_refl) as X22. rewrite g22, h22 in X22.
+    pose proof (FR1 23%bv eq_refl) as X23. rewrite g23, h23 in X23.
+    pose proof (FR1 24%bv eq_refl) as X24. rewrite g24, h24 in X24.
+    pose proof (FR1 25%bv eq_refl) as X25. rewrite g25, h25 in X25.
+    pose proof (FR1 26%bv eq_refl) as X26. rewrite g26, h26 in X26.
+    pose proof (FR1 27%bv eq_refl) as X27. rewrite g27, h27 in X27.
+    pose proof (FR1 28%bv eq_refl) as X28. rewrite g28, h28 in X28.
+    pose proof (FR1 29%bv eq_refl) as X29. rewrite g29, h29 in X29.
+    pose proof (FR1 30%bv eq_refl) as X30. rewrite g30, h30 in X30.
+    pose proof (FR1 31%bv eq_refl) as X31. rewrite g31, h31 in X31.
+    clear g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g22 g23 g24 g25 g26 g27 g28 g29
+          g30 g31 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27
+          h28 h29 h30 h31 FR1 MS1.
+    subst x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29
+          x30 x31.
+    exact (K M1 _ CD1 AG1 G1).
+  Qed.
+
+  (** compress's prologue (li a4,-1 before the call) *)
+  Lemma cw_top_pro : wrap_pro ZcC2EpiA.pcz_cw ZcC2EpiA.pcz_cwr (fun _ => Z_to_bv 64 (-1)).
+  Proof.
+    unfold wrap_pro.
+    intros Q RNG m FR fc ra sp gp tp t0 t1 t2 s0 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+      lo dlc dlen MI RTC STK HHI LOSP SPH SP16 RLO RIMG DIMG DLO D8 DLN DLC DSL K.
+    set (SP := bv_unsigned sp) in *.
+    assert (SPb : 0 <= SP < 2 ^ 64) by (subst SP; apply bv_unsigned_in_range).
+    let v := eval vm_compute in AddrA.img_hi in assert (Ei : AddrA.img_hi = v) by reflexivity.
+    unfold HIGHMEM_LO in HHI.
+    pose proof RTC as (SHB0 & _ & _).
+    pose proof (ShadowE1.shbase_cells S6.s6a_segs m SHB0) as (CSG & CSV).
+    pose proof (ZdDeflRepA.mapped_of_stkA m lo SP (SP - 32) 32 STK ltac:(lia) ltac:(lia) ltac:(unfold HIGHMEM_LO; lia))
+      as MF.
+    (* *destLen: its cell, its shadow byte (zero, from its slice), its footprint *)
+    pose proof (DSL dlc 8 ltac:(lia) ltac:(lia) ltac:(lia)) as (DSZ & DWIN & DRNG & DWSR).
+    assert (CD : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m dlc 8 dlen) by exact (ZdDeflRepA.rw8_cellA m dlc dlen DLC).
+    assert (DD : 0 <= dlc / 2 ^ 3 /\ dlc / 2 ^ 3 + 1 <= 2 ^ 44) by (Z.div_mod_to_equations; lia).
+    assert (ESD : shadow_of dlc = dlc / 2 ^ 3 + 2147450880) by apply ShadowSym.shadow_of_div.
+    assert (SD0 : m (Z_to_bv 64 (dlc / 2 ^ 3 + 2147450880)) = Some (Z_to_bv 8 0)).
+    { destruct DSZ as (r & Hr & U). unfold shz_bytes in U.
+      replace (nshz dlc 8) with 1%nat in U
+        by (unfold nshz; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; Z.div_mod_to_equations; lia).
+      cbn [Nat.pred repeat app] in U.
+      assert (R0 : r = 0) by (unfold shz_last_ok in Hr; Z.div_mod_to_equations; lia). subst r.
+      destruct U as (_ & _ & U). specialize (U 0%nat ltac:(cbn; lia)). cbn [nth_error] in U.
+      rewrite Z.add_0_r, ESD in U. rewrite ref_mrd_overlay in U by (rewrite Mem.wa_unsigned by lia; lia).
+      exact U. }
+    assert (CDS : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m (dlc / 2 ^ 3 + 2147450880) 1 0)
+      by (apply ZcC2TopA0.cell1_0_of_byte; [lia| exact SD0]).
+    assert (RDS : rng RNG (dlc / 2 ^ 3 + 2147450880) 1).
+    { unfold CalleeF6a.win_shad_rng, AsanEmbed.shad, AsanEmbed.ASHOFF in DWSR.
+      rewrite !Z.shiftr_div_pow2 in DWSR by lia. change (2 ^ 3) with 8 in *.
+      eapply rng_sub; [exact DWSR | Z.div_mod_to_equations; lia | Z.div_mod_to_equations; lia]. }
+    (* the walk *)
+    destruct (@ZcC2EpiA.cw_pro_a (OP.mkFP FR fc) RNG m
+                (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 (zw dlc) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                SP dlc dlen ltac:(subst SP; rewrite zw_u; reflexivity) eq_refl ltac:(unfold HIGHMEM_LO; lia) SPH SP16
+                DIMG ltac:(lia) D8 DLN ltac:(lia) CSG CSV CDS CD ltac:(intros x Hx; apply MF; lia)
+                ltac:(eapply rng_sub; [exact RLO | lia | lia]) DRNG RDS RIMG)
+      as (R1 & M1 & MS1 & R1_1 & R1_2 & R1_8 & R1_9 & R1_11 & R1_14 & FR1 & C32 & C24 & C16 & C8 & AG1 & G1).
+    (* the memory after the prologue: only the wrapper's frame changed *)
+    assert (AG1' : agree_out [(SP - 32, 32)] m M1).
+    { intros x Hx. apply AG1. intros Hin. apply Hx. cbn [in_franges]. left. lia. }
+    assert (D1 : disj_franges [(SP - 32, 32)] 0 AddrA.img_hi).
+    { intros x Hx Hin. cbn [in_franges] in Hin. lia. }
+    pose proof (IbRt6a.rt_cellsA_agree _ m M1 AG1' D1 RTC) as RTC1.
+    assert (MI1 : Mem.mem_inv S6.s6a_segs M1).
+    { eapply IbRt6a.mem_inv_agree; [exact AG1' | | exact MI]. intros x Hx. cbn [in_franges] in Hx. apply MF. lia. }
+    eapply (ZcC2EntA4.zc_evtF_of_mstepsF_mkR' psegs RNG _ _ FR (zw ZcC2EpiA.pcz_cw) (zw ZcC2EntA1.pcz_c2) fc m M1
+              (seg_rom psegs) R1).
+    { apply RF.rfull_mkR. }
+    { exact MS1. }
+    intros x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30
+      x31 ER1.
+    subst R1.
+    destruct (BK.getr_mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26
+                x27 x28 x29 x30 x31)
+      as (g1 & g2 & g3 & g4 & g5 & g6 & g7 & g8 & g9 & g10 & g11 & g12 & g13 & g14 & g15 & g16 & g17 & g18 & g19 & g20
+          & g21 & g22 & g23 & g24 & g25 & g26 & g27 & g28 & g29 & g30 & g31).
+    destruct (BK.getr_mkR ra sp gp tp t0 t1 t2 s0 s1 a0 (zw dlc) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+                t3 t4 t5 t6)
+      as (h1 & h2 & h3 & h4 & h5 & h6 & h7 & h8 & h9 & h10 & h11 & h12 & h13 & h14 & h15 & h16 & h17 & h18 & h19 & h20
+          & h21 & h22 & h23 & h24 & h25 & h26 & h27 & h28 & h29 & h30 & h31).
+    rewrite g1 in R1_1. rewrite g2 in R1_2. rewrite g8 in R1_8. rewrite g9 in R1_9. rewrite g11 in R1_11. rewrite g14 in R1_14.
+    rewrite h1 in C8. rewrite h8 in C16. rewrite h9 in C24.
+    pose proof (FR1 3%bv eq_refl) as X3. rewrite g3, h3 in X3.
+    pose proof (FR1 4%bv eq_refl) as X4. rewrite g4, h4 in X4.
+    pose proof (FR1 5%bv eq_refl) as X5. rewrite g5, h5 in X5.
+    pose proof (FR1 6%bv eq_refl) as X6. rewrite g6, h6 in X6.
+    pose proof (FR1 7%bv eq_refl) as X7. rewrite g7, h7 in X7.
+    pose proof (FR1 10%bv eq_refl) as X10. rewrite g10, h10 in X10.
+    pose proof (FR1 12%bv eq_refl) as X12. rewrite g12, h12 in X12.
+    pose proof (FR1 13%bv eq_refl) as X13. rewrite g13, h13 in X13.
+    pose proof (FR1 16%bv eq_refl) as X16. rewrite g16, h16 in X16.
+    pose proof (FR1 17%bv eq_refl) as X17. rewrite g17, h17 in X17.
+    pose proof (FR1 18%bv eq_refl) as X18. rewrite g18, h18 in X18.
+    pose proof (FR1 19%bv eq_refl) as X19. rewrite g19, h19 in X19.
+    pose proof (FR1 20%bv eq_refl) as X20. rewrite g20, h20 in X20.
+    pose proof (FR1 21%bv eq_refl) as X21. rewrite g21, h21 in X21.
+    pose proof (FR1 22%bv eq_refl) as X22. rewrite g22, h22 in X22.
+    pose proof (FR1 23%bv eq_refl) as X23. rewrite g23, h23 in X23.
+    pose proof (FR1 24%bv eq_refl) as X24. rewrite g24, h24 in X24.
+    pose proof (FR1 25%bv eq_refl) as X25. rewrite g25, h25 in X25.
+    pose proof (FR1 26%bv eq_refl) as X26. rewrite g26, h26 in X26.
+    pose proof (FR1 27%bv eq_refl) as X27. rewrite g27, h27 in X27.
+    pose proof (FR1 28%bv eq_refl) as X28. rewrite g28, h28 in X28.
+    pose proof (FR1 29%bv eq_refl) as X29. rewrite g29, h29 in X29.
+    pose proof (FR1 30%bv eq_refl) as X30. rewrite g30, h30 in X30.
+    pose proof (FR1 31%bv eq_refl) as X31. rewrite g31, h31 in X31.
+    clear g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g22 g23 g24 g25 g26 g27 g28 g29
+          g30 g31 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27
+          h28 h29 h30 h31 FR1 MS1.
+    subst x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31.
+    exact (K M1 x15 MI1 RTC1 C32 C24 C16 C8 AG1 G1).
+  Qed.
+
+  (** compress's epilogue: from compress2_z's return (+0x44) to the caller, the length word copied out to *destLen *)
+  Lemma cw_top_epi : wrap_epi ZcC2EpiA.pcz_cwr.
+  Proof.
+    unfold wrap_epi.
+    intros Q RNG m FR fc gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+      SPw dlc dl' v1 v8 v9 HSP HSP2 SP16 DIMG D47 D8 DSEP DLN V1 V1E V8 V9 CDS C0 C8 C16 C24 WD RS RD RDS K.
+    let eiw := eval vm_compute in (AddrA.d___asan_option_detect_stack_use_after_return + 68) in assert (Ei : eiw + 4096 < AddrA.img_hi) by (vm_compute; reflexivity).
+    assert (DD : 0 <= dlc / 2 ^ 3 < 2 ^ 44) by (Z.div_mod_to_equations; lia).
+    destruct (@ZcC2EpiA.cw_epi_a (OP.mkFP FR fc) RNG m
+                (mkR (zw ZcC2EpiA.pcz_cwr) (zw SPw) gp tp t0 t1 t2 (zw dlc) (zw (dlc / 2 ^ 3 + 2147450880))
+                     a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+                SPw dlc dl' v1 v8 v9 eq_refl eq_refl eq_refl HSP HSP2 SP16 DIMG D47 D8 DSEP DLN V1 V1E V8 V9
+                CDS C0 C8 C16 C24 WD RS RD RDS)
+      as (R1 & M1 & MS1 & R1_1 & R1_2 & R1_8 & R1_9 & R1_11 & FR1 & CD1 & AG1 & G1).
+    eapply (ZcC2EntA4.zc_evtF_of_mstepsF_mkR' psegs RNG _ _ FR (zw ZcC2EpiA.pcz_cwr) (zw v1) fc m M1
+              (seg_rom psegs) R1).
+    { apply RF.rfull_mkR. }
+    { exact MS1. }
+    intros x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30
+      x31 ER1.
+    subst R1.
+    destruct (BK.getr_mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26
+                x27 x28 x29 x30 x31)
+      as (g1 & g2 & g3 & g4 & g5 & g6 & g7 & g8 & g9 & g10 & g11 & g12 & g13 & g14 & g15 & g16 & g17 & g18 & g19 & g20
+          & g21 & g22 & g23 & g24 & g25 & g26 & g27 & g28 & g29 & g30 & g31).
+    destruct (BK.getr_mkR (zw ZcC2EpiA.pcz_cwr) (zw SPw) gp tp t0 t1 t2 (zw dlc) (zw (dlc / 2 ^ 3 + 2147450880))
+                a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+      as (h1 & h2 & h3 & h4 & h5 & h6 & h7 & h8 & h9 & h10 & h11 & h12 & h13 & h14 & h15 & h16 & h17 & h18 & h19 & h20
+          & h21 & h22 & h23 & h24 & h25 & h26 & h27 & h28 & h29 & h30 & h31).
+    rewrite g1 in R1_1. rewrite g2 in R1_2. rewrite g8 in R1_8. rewrite g9 in R1_9. rewrite g11 in R1_11.
+    pose proof (FR1 3%bv eq_refl) as X3. rewrite g3, h3 in X3.
+    pose proof (FR1 4%bv eq_refl) as X4. rewrite g4, h4 in X4.
+    pose proof (FR1 5%bv eq_refl) as X5. rewrite g5, h5 in X5.
+    pose proof (FR1 6%bv eq_refl) as X6. rewrite g6, h6 in X6.
+    pose proof (FR1 7%bv eq_refl) as X7. rewrite g7, h7 in X7.
+    pose proof (FR1 10%bv eq_refl) as X10. rewrite g10, h10 in X10.
+    pose proof (FR1 12%bv eq_refl) as X12. rewrite g12, h12 in X12.
+    pose proof (FR1 13%bv eq_refl) as X13. rewrite g13, h13 in X13.
+    pose proof (FR1 14%bv eq_refl) as X14. rewrite g14, h14 in X14.
+    pose proof (FR1 15%bv eq_refl) as X15. rewrite g15, h15 in X15.
+    pose proof (FR1 16%bv eq_refl) as X16. rewrite g16, h16 in X16.
+    pose proof (FR1 17%bv eq_refl) as X17. rewrite g17, h17 in X17.
+    pose proof (FR1 18%bv eq_refl) as X18. rewrite g18, h18 in X18.
+    pose proof (FR1 19%bv eq_refl) as X19. rewrite g19, h19 in X19.
+    pose proof (FR1 20%bv eq_refl) as X20. rewrite g20, h20 in X20.
+    pose proof (FR1 21%bv eq_refl) as X21. rewrite g21, h21 in X21.
+    pose proof (FR1 22%bv eq_refl) as X22. rewrite g22, h22 in X22.
+    pose proof (FR1 23%bv eq_refl) as X23. rewrite g23, h23 in X23.
+    pose proof (FR1 24%bv eq_refl) as X24. rewrite g24, h24 in X24.
+    pose proof (FR1 25%bv eq_refl) as X25. rewrite g25, h25 in X25.
+    pose proof (FR1 26%bv eq_refl) as X26. rewrite g26, h26 in X26.
+    pose proof (FR1 27%bv eq_refl) as X27. rewrite g27, h27 in X27.
+    pose proof (FR1 28%bv eq_refl) as X28. rewrite g28, h28 in X28.
+    pose proof (FR1 29%bv eq_refl) as X29. rewrite g29, h29 in X29.
+    pose proof (FR1 30%bv eq_refl) as X30. rewrite g30, h30 in X30.
+    pose proof (FR1 31%bv eq_refl) as X31. rewrite g31, h31 in X31.
+    clear g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14 g15 g16 g17 g18 g19 g20 g21 g22 g23 g24 g25 g26 g27 g28 g29
+          g30 g31 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27
+          h28 h29 h30 h31 FR1 MS1.
+    subst x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29
+          x30 x31.
+    exact (K M1 _ CD1 AG1 G1).
+  Qed.
+End Wrap.
+
+(* ===================================================================================================== *)
+(** ** The inner statement                                                                               *)
+(* ===================================================================================================== *)
+Section Inner.
+  Context {rc : runConstT}.
+  Variable AI : AM.AMallocIface.
+  Local Notation AHEAPa := (AM.AHEAP AI).
+  Local Notation CI := (AM.aci AI).
+  Variable RESV : list (Z * Z).
+
+  (** ZcStmtA.zc_preA with its stack budget K (three places) *)
+  Definition zc_preK (K : Z) (L : alayout) (RNG : footprint) (d : DS) (s : PStateA) (LB LBL : list ablk3)
+      (FK : list ablock) (m : mem) (ra sp tp : word) (fc : bv 32) (lo : Z) (MALLOCS FREES : list Z) (vp : Z) : Prop :=
+    AHEAPa L RNG (psa_m s) (map to_ablock (LB ++ LBL) ++ FK) m
+    /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.AMalloc_iface.aresv_ok L RESV
+    /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zi.A_hookStmt.hook_ciA CI
+    /\ LibRepA.lbl_relA (d_blocks d) LBL /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m d
+    /\ 0 <= d_sched32 d < 2^32 /\ 0 <= d_alloc_n d /\ d_alloc_n d + ZcStmtA.ZC_TICKS_A < 2^31
+    /\ Forall (fun b => 0 <= b < 256) (d_cfg d) /\ ids_ok (d_blocks d) (d_alloc_n d)
+    /\ AFake_iface.afake_rng L RNG
+    /\ uar_on psegs m /\ OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A.FrameOccA.sm_free L (map to_ablock (LB ++ LBL) ++ FK) 2
+    /\ mem_inv psegs m /\ RtCellsA.rt_cellsA m /\ (exists errv, rw_cells psegs m RERRNO_A [C4 errv])
+    /\ stk psegs m lo (bv_unsigned sp) /\ ATOP + 4096 <= lo /\ HIGHMEM_LO <= lo /\ lo + K <= bv_unsigned sp
+    /\ bv_unsigned sp <= OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.al_top L /\ bv_unsigned sp mod 16 = 0
+    /\ stk_shz0 psegs m (bv_unsigned sp) K /\ ShadowWrA.stk_shw psegs m (bv_unsigned sp) K
+    /\ tp = wz RATP_A /\ bv_unsigned ra mod 2 = 0 /\ frm0 fc
+    /\ Forall (fun r => In [OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.AMALLOC_PC; r]
+                          (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.al_U L)) MALLOCS
+    /\ In [OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.AMALLOC_PC] (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.al_U L)
+    /\ Forall (fun r => In [OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.AFREE_PC; r]
+                          (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.al_U L)) FREES
+    /\ bytes_at psegs m vp [Z_to_bv 8 49]
+    /\ (exists vk, u8ro psegs m (shadow_of vp) [Z_to_bv 8 vk] /\ addr_ok vp vk /\ 0 <= vk < 256)
+    /\ rng RNG lo (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.al_top L - lo)
+    /\ rng RNG (shadow_of lo) (shadow_of (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.ABase.al_top L) - shadow_of lo)
+    /\ rng RNG AddrA.img_lo (AddrA.img_hi - AddrA.img_lo)
+    /\ rng RNG (shadow_of AddrA.img_lo) (shadow_of AddrA.img_hi - shadow_of AddrA.img_lo).
+
+  Lemma zc_preK_A : forall L RNG d s LB LBL FK m ra sp tp fc lo MALLOCS FREES vp,
+    ZcStmtA.zc_preA AI RESV L RNG d s LB LBL FK m ra sp tp fc lo MALLOCS FREES vp
+    <-> zc_preK ZcStmtA.ZC_STACK_A L RNG d s LB LBL FK m ra sp tp fc lo MALLOCS FREES vp.
+  Proof. intros. reflexivity. Qed.
+
+  (** ZcStmtA.zc_postA with its stack budget K (one place) *)
+  Definition zc_postK (K : Z) (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (L : alayout)
+      (RNG : footprint) (d : DS) (s : PStateA) (LB LBL : list ablk3) (FK : list ablock) (m : mem)
+      (lo dst dcap dlc slc : Z) (rcv : Z) (out : list Z) (dlen' slen' : Z) (d' : DS) (s' : PStateA)
+      (RNG' : footprint) (ms' : machine_state) : Prop :=
+    OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.AFpZone.fpk L RNG RNG' /\
+    exists (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (FR' : bvmap 5 word) (fc' : bv 32) (m' : mem)
+           (junk' : list byte),
+      ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz rcv) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+                    t3 t4 t5 t6)
+               FR' (ret_pc ra) fc' None m' (seg_rom psegs)
+      /\ frm0 fc'
+      /\ d' = sd_alloc_n d (d_alloc_n d') /\ d_alloc_n d <= d_alloc_n d' <= d_alloc_n d + ZcStmtA.ZC_TICKS_A
+      /\ AHEAPa L RNG' (psa_m s') (map to_ablock (LB ++ LBL) ++ FK) m' /\ psa_so s' = psa_so s
+      /\ aef_cells psegs PAEF_BLOCK PAEF_EXT m' d'
+      /\ mem_inv psegs m' /\ RtCellsA.rt_cellsA m' /\ (exists errv', rw_cells psegs m' RERRNO_A [C4 errv'])
+      /\ stk psegs m' lo (bv_unsigned sp)
+      /\ stk_shz0 psegs m' (bv_unsigned sp) K
+      /\ (forall a, 0 <= a < 2^64 ->
+            OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.AMalloc_iface.aclient_addr CI (map to_ablock (LB ++ LBL) ++ FK)
+              (bv_unsigned sp) a -> ~ ZcStmtA.zcXA dst dcap dlc slc a ->
+            m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None))
+      /\ zlength out <= dcap /\ Forall (fun b => 0 <= b < 256) out
+      /\ rw_cells psegs m' dst [CB (length out) (Stdio.to_bytes out); CB (Z.to_nat (dcap - zlength out)) junk']
+      /\ rw_cells psegs m' dlc [C8 (wz dlen')]
+      /\ (slc <> 0 -> rw_cells psegs m' slc [C8 (wz slen')])
+      /\ -2^31 <= rcv < 2^31 /\ dlen' = zlength out /\ 0 <= slen' < 2^64.
+
+  Lemma zc_postK_A : forall ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L RNG d s LB LBL FK m lo dst dcap dlc slc
+      rcv out dlen' slen' d' s' RNG' ms',
+    ZcStmtA.zc_postA AI ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L RNG d s LB LBL FK m lo dst dcap dlc slc
+      rcv out dlen' slen' d' s' RNG' ms'
+    <-> zc_postK ZcStmtA.ZC_STACK_A ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L RNG d s LB LBL FK m lo dst
+          dcap dlc slc rcv out dlen' slen' d' s' RNG' ms'.
+  Proof. intros. reflexivity. Qed.
+
+  (** the compress side's buffers at compress2_z's entry: ZcStmtA.zc_cbufsA but for the length cell, which is the
+      wrapper's frame word AT sp (its last conjunct, r4's fake-frame placement, becomes [dlc = sp]); the cell's slice
+      facts are the ones the walks read (zero shadow, application memory, footprint, the shadow byte's footprint) *)
+  Definition zc_cbufsZ (RNG : footprint) (m : mem) (LB : list ablk3) (FK : list ablock) (sp : word)
+      (dst dlc src dlen : Z) (inb : list Z) (junk : list byte) : Prop :=
+    bytes_at psegs m src (Stdio.to_bytes inb) /\ Forall (fun b => 0 <= b < 256) inb /\ zlength inb < 2^31 /\ 0 < src
+    /\ rw_cells psegs m dst [CB (Z.to_nat dlen) junk] /\ 0 <= dlen < 2^31 /\ 0 < dst
+    /\ rw_cells psegs m dlc [C8 (wz dlen)] /\ dlc mod 8 = 0
+    /\ ZcStmtA.zc_clientA AI LB FK (bv_unsigned sp) (src - 1) (zlength inb + 1)
+    /\ ZcStmtA.zc_clientA AI LB FK (bv_unsigned sp) (dst - 1) (dlen + 1)
+    /\ ZcStmtA.zc_clientA AI LB FK (bv_unsigned sp) dlc 8
+    /\ (src + zlength inb <= dst - 1 \/ dst + dlen <= src - 1) /\ (dlc + 8 <= dst \/ dst + dlen <= dlc)
+    /\ (dlc + 8 <= src \/ src + zlength inb <= dlc)
+    /\ AddrA.img_hi <= src - 1 /\ AddrA.img_hi <= dst - 1 /\ AddrA.img_hi <= dlc
+    /\ src + zlength inb <= 2^47 /\ dst + dlen <= 2^47 /\ dlc + 8 <= 2^47
+    /\ ZdStmtA.slice_okA RNG m src (Z.max 1 (zlength inb)) /\ ZdStmtA.slice_okA RNG m dst (Z.max 1 dlen)
+    /\ (shz0 psegs m dlc 8 /\ amem_rng dlc 8 /\ rng RNG dlc 8 /\ rng RNG (dlc / 2 ^ 3 + 2147450880) 1)
+    /\ (exists p A n, In (p, A, n) LB /\ A <= src - 1 /\ src + zlength inb <= A + n)
+    /\ (exists p A n, In (p, A, n) LB /\ A <= dst - 1 /\ dst + dlen <= A + n)
+    /\ dlc = bv_unsigned sp.
+
+  (** compress2_z(dest = dst, destLen = dlc, source = src, sourceLen = |inb|, level), entered by a wrapper: the
+      statement ZcC2MainA proves *)
+  Definition compress2z_stmtA : Prop :=
+    forall (L : alayout) (RNG : footprint) (d : DS) (s : PStateA) (LB LBL : list ablk3) (FK : list ablock) (m : mem)
+           (ra sp gp tp t0 t1 t2 s0 s1 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+           (FR : bvmap 5 word) (fc : bv 32) (lo dst dlc src dlen level : Z) (inb : list Z) (junk : list byte),
+      zc_preK ZC_STACK_Z L RNG d s LB LBL FK m ra sp tp fc lo ZcStmtA.ZC_DMALLOCS A_d2wStmt.D2W_FREE_RAS
+        ZcStmtA.ZC_VER_C ->
+      TreesApiF6a.trees_tab_shz m -> DeflPremA.dcfg_okA m -> Ck6aStmt.ck_tabs_shz0 m ->
+      zc_cbufsZ RNG m LB FK sp dst dlc src dlen inb junk -> -1 <= level <= 9 ->
+      implMDA RNG
+        (zliftD (amallocD RESV) afreeD req_zc G0 (fun hk => Deflate.compress2_m hk dlen inb level) d) s
+        (fun r s' RNG' ms' => let '(res, d') := r in let '(rcv, out, dlen') := res in
+           zc_postK ZC_STACK_Z ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L RNG d s LB LBL FK m lo dst dlen dlc 0
+             rcv out dlen' 0 d' s' RNG' ms')
+        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz dst) (wz dlc) (wz src) (wz (zlength inb)) (wz level) a5 a6 a7
+                 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+            FR (wz ZcC2EntA1.pcz_c2) fc None m (seg_rom psegs)).
+End Inner.
+
+(* ===================================================================================================== *)
+(** ** Kit                                                                                               *)
+(* ===================================================================================================== *)
+Lemma bvu64 : forall w : word, 0 <= bv_unsigned w < 2 ^ 64.
+Proof.
+  intros w. pose proof (bv_unsigned_in_range 64 w) as R. unfold bv_modulus in R.
+  change (2 ^ Z.of_N 64) with (2 ^ 64) in R. exact R.
+Qed.
+
+(** image cells across a run whose writes lie above the image (ZcC2MainA's) *)
+Lemma img_cells_agreeW : forall (m m' : mem) W A cs, rw_cells psegs m A cs -> agree_out W m m' ->
+  (forall A n, 0 <= A -> A + n <= AddrA.img_hi -> disj_franges W A n) ->
+  0 <= A -> A + Z.of_nat (Cells.cells_size cs) <= AddrA.img_hi -> rw_cells psegs m' A cs.
+Proof.
+  intros m m' W A cs H AG IMG HA0 HAn. eapply (ShadowKitA.rw_cells_agree psegs _ m m'); [exact H| exact AG|].
+  intros x Hx. apply (IMG A (Z.of_nat (Cells.cells_size cs)) HA0 HAn). lia.
+Qed.
+
+Lemma aef_cells_agreeW : forall (m m' : mem) (d : DS) W, aef_cells psegs PAEF_BLOCK PAEF_EXT m d ->
+  agree_out W m m' -> (forall A n, 0 <= A -> A + n <= AddrA.img_hi -> disj_franges W A n) ->
+  aef_cells psegs PAEF_BLOCK PAEF_EXT m' d.
+Proof.
+  intros m m' d W AEF AG IMG.
+  assert (EPB : PAEF_BLOCK + 24 <= AddrA.img_hi /\ PAEF_EXT + 4096 <= AddrA.img_hi /\ 0 <= PAEF_BLOCK /\ 0 <= PAEF_EXT)
+    by (vm_compute; repeat split; discriminate).
+  destruct AEF as (A1 & A2 & A3 & (rest & Hr & A4)).
+  assert (B1 := img_cells_agreeW m m' W _ _ A1 AG IMG ltac:(lia) ltac:(cbn; lia)).
+  assert (B2 := img_cells_agreeW m m' W _ _ A2 AG IMG ltac:(lia) ltac:(cbn; lia)).
+  assert (B3 := img_cells_agreeW m m' W _ _ A3 AG IMG ltac:(lia) ltac:(cbn; lia)).
+  assert (B4 := img_cells_agreeW m m' W _ _ A4 AG IMG ltac:(lia) ltac:(cbn; lia)).
+  exact (conj B1 (conj B2 (conj B3 (ex_intro _ rest (conj Hr B4))))).
+Qed.
+
+(** writability carried address by address (ZcC2MainA's) *)
+Lemma wr_at_pwW : forall (m m' : mem) A n, Mem.wr_at psegs m A n ->
+  (forall x : word, A <= bv_unsigned x < A + n -> wview psegs m x <> None -> wview psegs m' x <> None) ->
+  Mem.wr_at psegs m' A n.
+Proof.
+  intros m m' A n (H0 & H1 & H) K. split; [exact H0|]. split; [exact H1|].
+  intros i Hi. apply K; [rewrite Mem.wa_unsigned by lia; lia| exact (H i Hi)].
+Qed.
+
+(** an 8-byte cell from its writability and a value read (ZcC2MainA's) *)
+Lemma rw8_of_wrW : forall (m : mem) a v, Mem.wr_at psegs m a 8 -> OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m a 8 v ->
+  rw_cells psegs m a [C8 (Z_to_bv 64 v)].
+Proof.
+  intros m a v W C. pose proof W as (W0 & W1 & _). split; [| exact W].
+  apply CellBridge.cell_ro_cells_C8; [exact C | exact W0 | lia].
+Qed.
+
+(** a range's slice facts across a change that keeps its shadow bytes and grows the memory *)
+Lemma slice_okA_frame : forall RNG (m m' : mem) A k W, ZdStmtA.slice_okA RNG m A k -> agree_out W m m' ->
+  (forall x : word, m x <> None -> m' x <> None) ->
+  (forall P n, A <= P -> P + n <= A + k -> 0 < n -> disj_franges W (shadow_of P) (Z.of_nat (nshz P n))) ->
+  ZdStmtA.slice_okA RNG m' A k.
+Proof.
+  intros RNG m m' A k W SL AG G DJ P n H1 H2 H3.
+  destruct (SL P n H1 H2 H3) as (S & (W1 & W2 & RLO & RHI & R1 & R2 & R3 & R4 & SW) & RR & WS).
+  pose proof W1 as W1'. unfold amem_rng, SHB, HIGHMEM_LO in W1'.
+  split; [| split; [| split]].
+  - exact (ShadowE1.shz_agree psegs W m m' P n ltac:(lia) H3 AG (DJ P n H1 H2 H3) S).
+  - split; [exact W1|]. split; [exact W2|]. exists RLO, RHI. do 4 (split; [assumption|]).
+    exact (IbRt6a.shw_grow m m' _ _ G SW).
+  - exact RR.
+  - exact WS.
+Qed.
+
+(** a stack range whose bytes a run keeps and whose writability it grows *)
+Lemma stk_keep_grow : forall (m m' : mem) lo hi, stk psegs m lo hi -> AddrA.img_hi <= lo -> hi <= 2 ^ 64 ->
+  (forall a, lo <= a < hi -> m' (Mem.wa a) = m (Mem.wa a)
+                              /\ (wview psegs m (Mem.wa a) <> None -> wview psegs m' (Mem.wa a) <> None)) ->
+  stk psegs m' lo hi.
+Proof.
+  intros m m' lo hi (H0 & H1 & H) Hlo Hhi K. split; [lia|]. split; [lia|]. intros a Ha.
+  destruct (H a ltac:(lia)) as (W & b & B). destruct (K a Ha) as (E & G).
+  split; [exact (G W)|].
+  rewrite ref_mrd_overlay in B by (rewrite Mem.wa_unsigned by lia; lia).
+  exists b. rewrite ref_mrd_overlay by (rewrite Mem.wa_unsigned by lia; lia). rewrite E. exact B.
+Qed.
+
+(** what the calls may write, at addresses above the image: the destination and the length cell only *)
+Lemma zcXA_out : forall dst dcap dlc a, AddrA.img_hi <= a -> ~ (dst <= a < dst + dcap) -> ~ (dlc <= a < dlc + 8) ->
+  ~ ZcStmtA.zcXA dst dcap dlc 0 a.
+Proof.
+  intros dst dcap dlc a Ha H1 H2 X. unfold ZcStmtA.zcXA, A_hookStmt.hook_XA in X.
+  assert (E : PAEF_BLOCK + 12 <= AddrA.img_hi /\ AddrA.d_fa_n + 4 <= AddrA.img_hi /\ RERRNO_A + 4 <= AddrA.img_hi)
+    by (vm_compute; repeat split; discriminate).
+  destruct X as [X|[X|[(X0 & _)|[[X|X]|X]]]]; [lia | lia | exact (X0 eq_refl) | lia | lia | lia].
+Qed.
+
+(** a machine continuation after an implMDA (A_fr_V0A.implMDA_post_evtV's form) *)
+Lemma implMDA_post_evtW : forall {rc : runConstT} {A} RNG (c : Monad.M PStateA A) s
+    (Q Q' : A -> PStateA -> footprint -> machine_state -> Prop) ms,
+  implMDA RNG c s Q' ms ->
+  (forall a s' RNG' ms', Q' a s' RNG' ms' -> evtF psegs RNG' (Q a s' RNG') ms') ->
+  implMDA RNG c s Q ms.
+Proof.
+  intros rc A RNG c s Q Q' ms H HQ. unfold ImplA.implMDA in *.
+  eapply OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA.SysStepF.implF_epost_evtF; [exact H|].
+  intros [a s'] RNG' ms' Hp. cbn in *. apply HQ. exact Hp.
+Qed.
+
+(** a client address below sp lies below the stack: the image's client ranges, a block, or a shadow byte *)
+Lemma client_below_sp {rc : runConstT} : forall (AI : AM.AMallocIface) L RNG st LBk (m : mem) SP lo a,
+  AM.AHEAP AI L RNG st LBk m -> ATOP + 4096 <= lo -> HIGHMEM_LO <= lo ->
+  AM.aclient_addr (AM.aci AI) LBk SP a -> a < SP -> a < lo.
+Proof.
+  intros AI L RNG st LBk m SP lo a AH ATL HHI HC Ha.
+  pose proof (@ATOP_lo rc) as ALo. pose proof (@ATOP_hi rc) as AHi.
+  destruct HC as [H|[(iv & Hiv & H1 & H2)|[(b & Hb & H1 & H2)|(a' & Ha' & ->)]]].
+  - lia.
+  - pose proof (AM.AI_aci_img AI iv Hiv). unfold AB.AIMG_HI in *. lia.
+  - pose proof (AM.AI_block_bounds AI _ _ _ _ _ b AH Hb) as (_ & _ & B3). lia.
+  - assert (A47 : 0 <= a' < 2 ^ 47).
+    { destruct Ha' as [X|[(iv & Hiv & X1 & X2)|(c & A & n & Hin & X)]].
+      - split; [lia | exact (proj2 X)].
+      - pose proof (AM.AI_aci_img AI iv Hiv). pose proof (AM.AI_aci_lo AI iv Hiv). unfold AB.AIMG_HI in *. lia.
+      - pose proof (AM.AI_block_bounds AI _ _ _ _ _ _ AH Hin) as (B1 & B2 & B3). cbn in B1, B2, B3.
+        unfold AB.AIMG_HI in B1. lia. }
+    unfold AsanEmbed.shad, AsanEmbed.ASHOFF, HIGHMEM_LO in *. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
+    Z.div_mod_to_equations. lia.
+Qed.
+
+(* ===================================================================================================== *)
+(** ** compress2_stmtA from the inner statement                                                          *)
+(* ===================================================================================================== *)
+Section Gen.
+  Context {rc : runConstT}.
+  Variable AI : AM.AMallocIface.
+  Local Notation AHEAPa := (AM.AHEAP AI).
+  Local Notation CI := (AM.aci AI).
+  Variable RESV : list (Z * Z).
+  (** the wrapper: its entry, the return address of its call, what it puts in a4 *)
+  Variables (pcw pcwr : Z) (A4 : word -> word).
+  Hypothesis RETW : ret_pc (zw pcwr) = zw pcwr.
+  Hypothesis EVENW : bv_unsigned (zw pcwr) mod 2 = 0.
+  Hypothesis PRO : wrap_pro pcw pcwr A4.
+  Hypothesis EPI : wrap_epi pcwr.
+
+  (** compress2_stmtA's form at the wrapper's entry, a4 any word the wrapper turns into the level *)
+  Theorem wrap_of_z : compress2z_stmtA AI RESV ->
+    forall (L : alayout) (RNG : footprint) (d : DS) (s : PStateA) (LB LBL : list ablk3) (FK : list ablock) (m : mem)
+           (ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+           (FR : bvmap 5 word) (fc : bv 32) (lo dst dlc src dlen level : Z) (inb : list Z) (junk : list byte),
+      ZcStmtA.zc_preA AI RESV L RNG d s LB LBL FK m ra sp tp fc lo ZcStmtA.ZC_DMALLOCS A_d2wStmt.D2W_FREE_RAS
+        ZcStmtA.ZC_VER_C ->
+      TreesApiF6a.trees_tab_shz m -> DeflPremA.dcfg_okA m -> Ck6aStmt.ck_tabs_shz0 m ->
+      ZcStmtA.zc_cbufsA AI RNG m LB FK sp dst dlc src dlen inb junk -> -1 <= level <= 9 -> A4 a4 = wz level ->
+      implMDA RNG
+        (zliftD (amallocD RESV) afreeD req_zc G0 (fun hk => Deflate.compress2_m hk dlen inb level) d) s
+        (fun r s' RNG' ms' => let '(res, d') := r in let '(rcv, out, dlen') := res in
+           ZcStmtA.zc_postA AI ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L RNG d s LB LBL FK m lo dst dlen dlc 0
+             rcv out dlen' 0 d' s' RNG' ms')
+        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz dst) (wz dlc) (wz src) (wz (zlength inb)) a4 a5 a6 a7
+                 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+            FR (wz pcw) fc None m (seg_rom psegs)).
+  Proof.
+    intros INNER.
+    intros L RNG d s LB LBL FK m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
+      lo dst dlc src dlen level inb junk PRE TT DC CK BUF LV A4E.
+    destruct PRE as (AH & ARS & HCI & LBR & AEF & DS32 & DAN & DAT & DCF & IDS & RFK & UAR & SMF & MI & RT & ERR & STK
+                     & ATL & HHI & LOSP & SPT & SP16 & SZ & SW & TP & RA2 & FRM & MAL & MAL0 & FRE & VB & VS & RLO & RLS
+                     & RIM & RIS).
+    destruct BUF as (INB & INBB & INL & SRC0 & DSTC & DL & DST0 & DLC & D8 & CSRC & CDST & CDLC & AP1 & AP2 & AP3
+                     & SRCI & DSTI & DLCI & SRC47 & DST47 & DLC47 & SLS & SLD & SLC & HBS & HBD & HBC).
+    set (LBk := map to_ablock (LB ++ LBL) ++ FK) in *.
+    set (SP := bv_unsigned sp) in *.
+    pose proof (bvu64 sp) as SPb. fold SP in SPb.
+    pose proof (AM.AI_layout AI _ _ _ _ _ AH) as (Ly1 & Ly2 & Ly3 & Ly4 & _ & _ & AF1 & AF2).
+    pose proof (AM.AI_zone AI _ _ _ _ _ AH) as (_ & ZF).
+    pose proof (@ATOP_lo rc) as ALo. pose proof (@ATOP_hi rc) as AHi.
+    let v := eval vm_compute in AddrA.img_hi in assert (Eih : AddrA.img_hi = v) by reflexivity.
+    pose proof HHI as HHI'. unfold HIGHMEM_LO in HHI'. pose proof LOSP as LOSP'. unfold ZcStmtA.ZC_STACK_A in LOSP'.
+    unfold AB.AIMG_HI in AF1.
+    pose proof (ZIface.zlength_nonneg inb) as ZIN.
+    (* *destLen in a fake frame of FK: inside the fake region, below the stack *)
+    destruct HBC as (fc0 & FA0 & fk0 & HFK & HF1 & HF2).
+    assert (HFKb : In (AB.mkABlock (AB.ABFake fc0) FA0 fk0) LBk) by (apply in_or_app; right; exact HFK).
+    pose proof (ZF fc0 FA0 fk0 HFKb) as (ZF1 & ZF2 & _).
+    assert (DLO : dlc + 8 <= lo) by lia.
+    (* the two buffers in heap blocks, below ATOP *)
+    assert (SRCB : src + zlength inb <= ATOP).
+    { destruct HBS as (p & A & n & Hin & H1 & H2).
+      assert (Hb : In (to_ablock (p, A, n)) LBk)
+        by (apply in_or_app; left; apply in_map; apply in_or_app; left; exact Hin).
+      pose proof (AM.AI_block_bounds AI _ _ _ _ _ _ AH Hb) as (B1 & B2 & B3). cbn in B1, B2, B3. lia. }
+    assert (DSTB : dst + dlen <= ATOP).
+    { destruct HBD as (p & A & n & Hin & H1 & H2).
+      assert (Hb : In (to_ablock (p, A, n)) LBk)
+        by (apply in_or_app; left; apply in_map; apply in_or_app; left; exact Hin).
+      pose proof (AM.AI_block_bounds AI _ _ _ _ _ _ AH Hb) as (B1 & B2 & B3). cbn in B1, B2, B3. lia. }
+    (* *destLen's slice facts *)
+    pose proof (SLC dlc 8 ltac:(lia) ltac:(lia) ltac:(lia)) as (DSZ & DWIN & DRNG & DWSR).
+    assert (DD : 0 <= dlc / 2 ^ 3 /\ dlc / 2 ^ 3 + 1 <= 2 ^ 44) by (Z.div_mod_to_equations; lia).
+    assert (ESD : shadow_of dlc = dlc / 2 ^ 3 + 2147450880) by apply ShadowSym.shadow_of_div.
+    assert (SD0 : m (Z_to_bv 64 (dlc / 2 ^ 3 + 2147450880)) = Some (Z_to_bv 8 0)).
+    { destruct DSZ as (r & Hr & U). unfold shz_bytes in U.
+      replace (nshz dlc 8) with 1%nat in U
+        by (unfold nshz; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; Z.div_mod_to_equations; lia).
+      cbn [Nat.pred repeat app] in U.
+      assert (R0 : r = 0) by (unfold shz_last_ok in Hr; Z.div_mod_to_equations; lia). subst r.
+      destruct U as (_ & _ & U). specialize (U 0%nat ltac:(cbn; lia)). cbn [nth_error] in U.
+      rewrite Z.add_0_r, ESD in U. rewrite ref_mrd_overlay in U by (rewrite Mem.wa_unsigned by lia; lia).
+      exact U. }
+    assert (RDS : rng RNG (dlc / 2 ^ 3 + 2147450880) 1).
+    { unfold CalleeF6a.win_shad_rng, AsanEmbed.shad, AsanEmbed.ASHOFF in DWSR.
+      rewrite !Z.shiftr_div_pow2 in DWSR by lia. change (2 ^ 3) with 8 in *.
+      eapply rng_sub; [exact DWSR | Z.div_mod_to_equations; lia | Z.div_mod_to_equations; lia]. }
+    assert (DMAP : forall x : word, dlc <= bv_unsigned x < dlc + 8 -> m x <> None).
+    { destruct DLC as (_ & W). cbn [Cells.cells_size Cells.csize] in W.
+      exact (ZdDeflRepA.mapped_of_wr_atA m dlc 8 W ltac:(right; lia)). }
+    (* ================= the prologue ================= *)
+    match goal with |- implMDA ?R ?C ?S ?Q ?MS0 =>
+      refine (ZcLiftA.implMDA_evtF R C S Q (fun ms => implMDA R C S Q ms) MS0 _ (fun ms' H => H)) end.
+    refine (PRO _ RNG m FR fc ra sp gp tp t0 t1 t2 s0 s1 (wz dst) (wz src) (wz (zlength inb)) a4
+              a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 lo dlc dlen MI RT STK HHI ltac:(lia) ltac:(lia) SP16
+              ltac:(eapply rng_sub; [exact RLO | lia | lia]) RIM DLCI DLO D8 ltac:(lia) DLC SLC _).
+    intros m1 x15 MI1 RTC1 C32 C24 C16 C8 AG1 G1.
+    apply evtF_done. rewrite A4E.
+    assert (AGW : agree_out [(SP - 32, 32)] m m1).
+    { intros x Hx. apply AG1. intros Hin. apply Hx. cbn [in_franges]. left. lia. }
+    assert (IMGK : forall A n, 0 <= A -> A + n <= AddrA.img_hi -> disj_franges [(SP - 32, 32)] A n).
+    { intros A n HA0 HAn x Hx Hin. cbn [in_franges] in Hin. lia. }
+    assert (IOT : ZcC2KeepA.img_sh_out [(SP - 32, 32)]).
+    { intros x Hx Hin. cbn [in_franges] in Hin. unfold shadow_of, SHB in Hx. rewrite Z.shiftr_div_pow2 in Hx by lia.
+      change (2 ^ 3) with 8 in Hx. Z.div_mod_to_equations. lia. }
+    (* a shadow range of an address of [lo, 2^47) is apart from the wrapper's frame *)
+    assert (SHO : forall P n, 0 <= P -> P + n <= 2 ^ 47 -> 0 < n -> disj_franges [(SP - 32, 32)] (shadow_of P) (Z.of_nat (nshz P n))).
+    { intros P n HP0 HPn Hn x Hx Hin. cbn [in_franges] in Hin. unfold nshz, shadow_of, SHB in Hx.
+      rewrite !Z.shiftr_div_pow2 in Hx by lia. change (2 ^ 3) with 8 in Hx.
+      rewrite Z2Nat.id in Hx by (Z.div_mod_to_equations; lia). Z.div_mod_to_equations. lia. }
+    assert (USP : bv_unsigned (zw (SP - 32)) = SP - 32) by (apply u_zw_small; lia).
+    (* ---- the heap and the image across the prologue ---- *)
+    assert (HA1 : AHEAPa L RNG (psa_m s) LBk m1).
+    { eapply (AM.AI_frame AI L RNG (psa_m s) _ m m1 [(SP - 32, SP)] AH).
+      - intros x Hx. cbn [outside] in Hx. apply AG1. lia.
+      - exact (ShadowKitA.wmono_grow _ m m1 G1).
+      - constructor; [| constructor]. cbn [fst snd]. left. left. split; lia. }
+    pose proof (ZcC2KeepA.trees_tab_agreeA _ m m1 AGW IOT TT) as TT1.
+    pose proof (ZcC2KeepA.ck_tabs_agreeA _ m m1 AGW IOT CK) as CK1.
+    assert (DC1 : DeflPremA.dcfg_okA m1).
+    { pose proof DC as (_ & DCS). split; [exact (AM.AI_relro AI _ _ _ _ _ HA1)|].
+      eapply (ZcC2KeepA.img_shz0_agree _ m m1); [exact AGW| exact IOT| vm_compute; discriminate| reflexivity
+                                                | vm_compute; discriminate| exact DCS]. }
+    (* ---- the inner pre ---- *)
+    assert (PREK : zc_preK AI RESV ZC_STACK_Z L RNG d s LB LBL FK m1 (zw pcwr) (zw (SP - 32)) tp fc lo
+                     ZcStmtA.ZC_DMALLOCS A_d2wStmt.D2W_FREE_RAS ZcStmtA.ZC_VER_C).
+    { unfold zc_preK. rewrite !USP. fold LBk.
+      pose proof RTC1 as (_ & UAR1 & _).
+      split; [exact HA1|]. split; [exact ARS|]. split; [exact HCI|]. split; [exact LBR|].
+      split; [exact (aef_cells_agreeW m m1 d _ AEF AGW IMGK)|].
+      split; [exact DS32|]. split; [exact DAN|]. split; [exact DAT|]. split; [exact DCF|]. split; [exact IDS|].
+      split; [exact RFK|]. split; [exact UAR1|]. split; [exact SMF|]. split; [exact MI1|]. split; [exact RTC1|].
+      split.
+      { destruct ERR as (errv & HE). exists errv.
+        apply (img_cells_agreeW m m1 _ _ _ HE AGW IMGK); [vm_compute; discriminate | cbn; vm_compute; discriminate]. }
+      split; [exact (ZcC2TopA0.stk_growZ m m1 lo SP (SP - 32) STK G1 ltac:(lia) ltac:(lia))|].
+      split; [exact ATL|]. split; [exact HHI|]. split; [unfold ZC_STACK_Z, ZcStmtA.ZC_STACK_A; lia|].
+      split; [lia|]. split; [Z.div_mod_to_equations; lia|].
+      split.
+      { unfold stk_shz0 in SZ |- *. unfold ZC_STACK_Z, ZcStmtA.ZC_STACK_A in *.
+        assert (S0 : shz0 S6.s6a_segs m (SP - 32 - (65536 - 64)) (65536 - 64)).
+        { exact (ShadowKitA.shz0_sub psegs m (SP - 65536) 65536 (SP - 32 - (65536 - 64)) (65536 - 64)
+                   ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) SZ). }
+        eapply (ShadowE1.shz0_agree S6.s6a_segs _ m m1); [exact AGW | | exact S0].
+        apply SHO; lia. }
+      split.
+      { unfold ShadowWrA.stk_shw, ShadowWrA.shw in SW |- *. unfold ZC_STACK_Z, ZcStmtA.ZC_STACK_A in *.
+        apply (wr_at_pwW m m1).
+        - destruct SW as (W0 & W1 & W). unfold nshz, shadow_of, SHB in *.
+          rewrite !Z.shiftr_div_pow2 in * by lia. change (2 ^ 3) with 8 in *.
+          rewrite Z2Nat.id in * by (Z.div_mod_to_equations; lia).
+          split; [dlia_l|]. split; [Z.div_mod_to_equations; lia|].
+          intros i Hi. replace ((SP - 32 - (65536 - 64)) / 8 + 2147450880 + i)
+            with ((SP - 65536) / 8 + 2147450880 + (i + 4)) by (Z.div_mod_to_equations; lia).
+          apply W. Z.div_mod_to_equations; lia.
+        - intros x Hx Hw. exact (ShadowKitA.wmono_grow _ m m1 G1 x Hw). }
+      split; [exact TP|]. split; [exact EVENW|]. split; [exact FRM|].
+      split; [exact MAL|]. split; [exact MAL0|]. split; [exact FRE|].
+      assert (EVP : 0 <= ZcStmtA.ZC_VER_C /\ ZcStmtA.ZC_VER_C + 1 <= AddrA.img_hi) by (vm_compute; split; discriminate).
+      split.
+      { eapply (ShadowKitA.bytes_at_agree psegs _ m m1); [exact VB| exact AGW|]. intros i Hi. cbn in Hi.
+        apply (IMGK ZcStmtA.ZC_VER_C 1); lia. }
+      split.
+      { destruct VS as (vk & HU & Hk1 & Hk2). exists vk. split; [| split; assumption].
+        eapply (ShadowKitA.bytes_at_agree psegs _ m m1); [exact HU| exact AGW|]. intros i Hi. cbn in Hi.
+        replace i with 0%nat by lia. rewrite Z.add_0_r. intros Hin. cbn [in_franges] in Hin.
+        unfold shadow_of, SHB in Hin. rewrite Z.shiftr_div_pow2 in Hin by lia. change (2 ^ 3) with 8 in Hin.
+        Z.div_mod_to_equations. lia. }
+      split; [exact RLO|]. split; [exact RLS|]. split; [exact RIM|]. exact RIS. }
+    (* ---- the inner buffers ---- *)
+    assert (BUFZ : zc_cbufsZ AI RNG m1 LB FK (zw (SP - 32)) dst (SP - 32) src dlen inb junk).
+    { unfold zc_cbufsZ. rewrite !USP.
+      split.
+      { eapply (ShadowKitA.bytes_at_agree psegs _ m m1); [exact INB| exact AGW|]. intros i Hi Hin.
+        cbn [in_franges] in Hin. unfold Stdio.to_bytes in Hi. rewrite length_map in Hi. unfold zlength in *. lia. }
+      split; [exact INBB|]. split; [exact INL|]. split; [exact SRC0|].
+      split.
+      { eapply (ShadowKitA.rw_cells_agree psegs _ m m1); [exact DSTC| exact AGW|]. intros x Hx Hin.
+        cbn [in_franges] in Hin. cbn [Cells.cells_size Cells.csize] in Hx. rewrite Nat.add_0_r, Z2Nat.id in Hx by lia.
+        lia. }
+      split; [exact DL|]. split; [exact DST0|].
+      split.
+      { apply rw8_of_wrW; [| exact C32].
+        pose proof (ZcC2TopA0.stk_growZ m m1 lo SP SP STK G1 ltac:(lia) ltac:(lia)) as (_ & _ & SK).
+        split; [lia|]. split; [lia|]. intros i Hi. exact (proj1 (SK (SP - 32 + i) ltac:(lia))). }
+      split; [Z.div_mod_to_equations; lia|].
+      split; [intros x Hx; exact (ZcC2KeepA.aclient_addr_sp _ _ SP (SP - 32) x ltac:(lia) (CSRC x Hx))|].
+      split; [intros x Hx; exact (ZcC2KeepA.aclient_addr_sp _ _ SP (SP - 32) x ltac:(lia) (CDST x Hx))|].
+      split; [intros x Hx; left; lia|].
+      split; [exact AP1|]. split; [right; lia|]. split; [right; lia|].
+      split; [exact SRCI|]. split; [exact DSTI|]. split; [lia|].
+      split; [exact SRC47|]. split; [exact DST47|]. split; [lia|].
+      split; [apply (slice_okA_frame RNG m m1 _ _ _ SLS AGW G1); intros P n H1 H2 H3; apply SHO; lia|].
+      split; [apply (slice_okA_frame RNG m m1 _ _ _ SLD AGW G1); intros P n H1 H2 H3; apply SHO; lia|].
+      split.
+      { split.
+        - unfold stk_shz0 in SZ. unfold ZcStmtA.ZC_STACK_A in SZ.
+          assert (S0 : shz0 S6.s6a_segs m (SP - 32) 8)
+            by exact (ShadowKitA.shz0_sub psegs m (SP - 65536) 65536 (SP - 32) 8
+                        ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) SZ).
+          eapply (ShadowE1.shz0_agree S6.s6a_segs _ m m1); [exact AGW | | exact S0]. apply SHO; lia.
+        - split; [unfold amem_rng; right; unfold HIGHMEM_LO; lia|].
+          split; [eapply rng_sub; [exact RLO | lia | lia]|].
+          eapply rng_sub; [exact RLS | |]; unfold shadow_of, SHB; rewrite !Z.shiftr_div_pow2 by lia;
+            change (2 ^ 3) with 8; Z.div_mod_to_equations; lia. }
+      split; [exact HBS|]. split; [exact HBD|]. reflexivity. }
+    (* ================= the inner call ================= *)
+    eapply (implMDA_post_evtW RNG _ s _
+              (fun r s' RNG' ms' => let '(res, d') := r in let '(rcv, out, dlen') := res in
+                 zc_postK AI ZC_STACK_Z (zw pcwr) (zw (SP - 32)) gp tp (zw dlc)
+                   (zw (dlc / 2 ^ 3 + 2147450880)) s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L RNG d s LB LBL FK m1 lo dst dlen
+                   (SP - 32) 0 rcv out dlen' 0 d' s' RNG' ms')).
+    { exact (INNER L RNG d s LB LBL FK m1 (zw pcwr) (zw (SP - 32)) gp tp t0 t1 t2 (zw dlc)
+               (zw (dlc / 2 ^ 3 + 2147450880)) x15 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc lo dst
+               (SP - 32) src dlen level inb junk PREK TT1 DC1 CK1 BUFZ LV). }
+    intros [[[rcv out] dlen'] d'] s' RNG' ms' POST. cbv beta iota in POST.
+    destruct POST as (FPK & t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & FR'
+                      & fc' & m2 & junk' & -> & FRM' & ED2 & TK2 & HA2 & SO2 & AEF2 & MI2 & RT2 & ERR2 & ST2 & SZ2
+                      & PR2 & OL2 & OB2 & OUT2 & DLC2 & _ & RCV & DLE & _).
+    rewrite RETW. rewrite !USP in ST2, SZ2, PR2.
+    (* ---- what the inner call kept of the caller's addresses ---- *)
+    assert (K2 : forall a, 0 <= a < 2 ^ 64 -> AM.aclient_addr CI LBk (SP - 32) a -> AddrA.img_hi <= a ->
+                 ~ (dst <= a < dst + dlen) -> ~ (SP - 32 <= a < SP - 32 + 8) ->
+                 m2 (Mem.wa a) = m1 (Mem.wa a)
+                 /\ (wview psegs m1 (Mem.wa a) <> None -> wview psegs m2 (Mem.wa a) <> None)).
+    { intros a Ha HC Hi H1 H2. apply PR2; [exact Ha | exact HC | apply zcXA_out; assumption]. }
+    assert (KW2 : forall x : word, SP - 24 <= bv_unsigned x < SP -> m2 x = m1 x).
+    { intros x Hx. pose proof (bvu64 x) as Bx.
+      destruct (K2 (bv_unsigned x) Bx ltac:(left; lia) ltac:(lia) ltac:(lia) ltac:(lia)) as (E & _).
+      unfold Mem.wa in E. rewrite MState.Z_to_bv_bv_unsigned in E. exact E. }
+    (* the destination's block, apart from the shadow band *)
+    assert (DSH : forall a, SHB <= a < HIGHMEM_LO -> ~ (dst <= a < dst + dlen)).
+    { destruct HBD as (p & A & n & Hin & H1 & H2).
+      assert (Hb : In (to_ablock (p, A, n)) LBk)
+        by (apply in_or_app; left; apply in_map; apply in_or_app; left; exact Hin).
+      pose proof (AM.AI_block AI _ _ _ _ _ p A n AH Hb) as (_ & (BK & _) & _).
+      intros a Ha Hd. unfold AB.ablk, AB.AIMG_HI, AB.KLS, SHB, HIGHMEM_LO in *. lia. }
+    pose proof DWIN as (DAM & _). unfold amem_rng, SHB, HIGHMEM_LO in DAM.
+    (* *destLen's client facts at sp - 32 *)
+    assert (DCL : forall a, dlc <= a < dlc + 8 -> AM.aclient_addr CI LBk (SP - 32) a).
+    { intros a Ha. right. right. left. exists (AB.mkABlock (AB.ABFake fc0) FA0 fk0). split; [exact HFKb|]. cbn. dlia_l. }
+    (* ---- the epilogue's premises ---- *)
+    assert (C0' : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m2 (SP - 32) 8 dlen') by exact (ZdDeflRepA.rw8_cellA m2 (SP - 32) dlen' DLC2).
+    assert (C8' : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m2 (SP - 32 + 8) 8 (bv_unsigned s1)).
+    { replace (SP - 32 + 8) with (SP - 24) by ring.
+      apply (ZcC2TopA1.cell_keep_pw m1 m2); [lia | cbn; lia | | exact C24]. intros x Hx. cbn in Hx. apply KW2. lia. }
+    assert (C16' : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m2 (SP - 32 + 16) 8 (bv_unsigned s0)).
+    { replace (SP - 32 + 16) with (SP - 16) by ring.
+      apply (ZcC2TopA1.cell_keep_pw m1 m2); [lia | cbn; lia | | exact C16]. intros x Hx. cbn in Hx. apply KW2. lia. }
+    assert (C24' : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m2 (SP - 32 + 24) 8 (bv_unsigned ra)).
+    { replace (SP - 32 + 24) with (SP - 8) by ring.
+      apply (ZcC2TopA1.cell_keep_pw m1 m2); [lia | cbn; lia | | exact C8]. intros x Hx. cbn in Hx. apply KW2. lia. }
+    assert (CDS2 : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1.MemRel.cell S6.s6a_segs m2 (dlc / 2 ^ 3 + 2147450880) 1 0).
+    { apply ZcC2TopA0.cell1_0_of_byte; [lia|].
+      assert (EX : AsanEmbed.shad dlc = dlc / 2 ^ 3 + 2147450880).
+      { unfold AsanEmbed.shad, AsanEmbed.ASHOFF. rewrite Z.shiftr_div_pow2 by lia. lia. }
+      destruct (K2 (dlc / 2 ^ 3 + 2147450880) ltac:(lia)
+                  ltac:(right; right; right; exists dlc; split; [right; right; exists fc0, FA0, fk0; split;
+                                                                [exact HFKb| lia] | symmetry; exact EX])
+                  ltac:(lia) ltac:(apply DSH; unfold SHB, HIGHMEM_LO; lia) ltac:(lia)) as (E & _).
+      unfold Mem.wa in E. rewrite E.
+      assert (E1 : m1 (Z_to_bv 64 (dlc / 2 ^ 3 + 2147450880)) = m (Z_to_bv 64 (dlc / 2 ^ 3 + 2147450880))).
+      { apply AG1. change (Z_to_bv 64 (dlc / 2 ^ 3 + 2147450880)) with (zw (dlc / 2 ^ 3 + 2147450880)).
+        rewrite u_zw_small by lia. lia. }
+      rewrite E1. exact SD0. }
+    assert (WD2 : forall x : word, dlc <= bv_unsigned x < dlc + 8 -> m2 x <> None).
+    { intros x Hx. pose proof (bvu64 x) as Bx.
+      destruct (K2 (bv_unsigned x) Bx (DCL _ Hx) ltac:(dlia_l) ltac:(dlia_l) ltac:(dlia_l)) as (E & _).
+      unfold Mem.wa in E. rewrite MState.Z_to_bv_bv_unsigned in E. rewrite E, AG1 by lia. exact (DMAP x Hx). }
+    assert (RS' : rng RNG' (SP - 32) 32)
+      by (apply (ZcC2KeepA.rng_fpk_atop L RNG RNG' (SP - 32) 32 FPK ltac:(lia)); eapply rng_sub; [exact RLO | lia | lia]).
+    assert (ZD : AFpZone.zapart L dlc 8).
+    { apply (AFpZone.zapart_sub L (AB.al_fake L) 11571200); [| dlia_l | dlia_l].
+      apply AFpZone.zapart_sclr. exact (AM.AI_fakez AI _ _ _ _ _ AH). }
+    assert (RD' : rng RNG' dlc 8) by exact (AFpZone.rng_fpk L RNG RNG' dlc 8 FPK DRNG ZD).
+    assert (RDS' : rng RNG' (dlc / 2 ^ 3 + 2147450880) 1).
+    { apply (ZcC2KeepA.rng_fpk_fake L RNG RNG' _ 1 FPK); [| | exact RDS];
+        unfold AsanEmbed.shad, AsanEmbed.ASHOFF; rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8;
+        Z.div_mod_to_equations; lia. }
+    assert (DLN' : 0 <= dlen' < 2 ^ 64) by (pose proof (ZIface.zlength_nonneg out); dlia_l).
+    (* ================= the epilogue ================= *)
+    refine (EPI _ RNG' m2 FR' fc' gp tp t0' t1' t2' (wz rcv) a1' a2' a3' a4' a5' a6' a7'
+              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6' (SP - 32) dlc dlen' (bv_unsigned ra) (bv_unsigned s0)
+              (bv_unsigned s1) ltac:(dlia_l) ltac:(dlia_l) ltac:(Z.div_mod_to_equations; dlia_l) DLCI ltac:(dlia_l) D8
+              ltac:(right; dlia_l) DLN' (bvu64 ra) RA2 (bvu64 s0) (bvu64 s1) CDS2 C0' C8' C16' C24' WD2 RS' RD' RDS' _).
+    intros m3 a1'' CD3 AG3 G3.
+    apply evtF_done. cbv beta iota. unfold ZcStmtA.zc_postA.
+    split; [exact FPK|].
+    exists t0', t1', t2', a1'', a2', a3', a4', a5', a6', a7', t3', t4', t5', t6', FR', fc', m3, junk'.
+    split.
+    { replace (SP - 32 + 32) with SP by ring. unfold SP. rewrite !zw_u.
+      assert (RP : ret_pc ra = ra).
+      { rewrite <- (zw_u ra). unfold zw. apply MState.ret_pc_even; [exact (bvu64 ra) | exact RA2]. }
+      rewrite RP. reflexivity. }
+    split; [exact FRM'|]. split; [exact ED2|]. split; [exact TK2|].
+    assert (AG3' : agree_out [(dlc, 8)] m2 m3).
+    { intros x Hx. apply AG3. intros Hin. apply Hx. cbn [in_franges]. left. lia. }
+    assert (IMGK3 : forall A n, 0 <= A -> A + n <= AddrA.img_hi -> disj_franges [(dlc, 8)] A n).
+    { intros A n HA0 HAn x Hx Hin. cbn [in_franges] in Hin. lia. }
+    split.
+    { eapply (AM.AI_frame AI L RNG' (psa_m s') _ m2 m3 [(dlc, dlc + 8)] HA2).
+      - intros x Hx. cbn [outside] in Hx. apply AG3. lia.
+      - exact (ShadowKitA.wmono_grow _ m2 m3 G3).
+      - constructor; [| constructor]. cbn [fst snd]. right. left.
+        exists (AB.mkABlock (AB.ABFake fc0) FA0 fk0). split; [exact HFKb|]. cbn. lia. }
+    split; [exact SO2|].
+    split; [exact (aef_cells_agreeW m2 m3 d' _ AEF2 AG3' IMGK3)|].
+    split.
+    { eapply IbRt6a.mem_inv_agree; [exact AG3' | | exact MI2]. intros x Hx. cbn [in_franges] in Hx. apply WD2. lia. }
+    split; [exact (IbRt6a.rt_cellsA_agree _ m2 m3 AG3' (IMGK3 0 AddrA.img_hi ltac:(lia) ltac:(lia)) RT2)|].
+    split.
+    { destruct ERR2 as (errv & HE). exists errv.
+      apply (img_cells_agreeW m2 m3 _ _ _ HE AG3' IMGK3); [vm_compute; discriminate | cbn; vm_compute; discriminate]. }
+    split.
+    { assert (STa : stk psegs m2 lo SP).
+      { apply (stk_merge psegs m2 lo (SP - 32) SP ST2); [| lia].
+        apply (stk_merge psegs m2 (SP - 32) (SP - 24) SP).
+        - pose proof (stk_of_rw_cells psegs m2 _ _ DLC2) as SB.
+          match type of SB with stk _ _ _ ?B => replace B with (SP - 24) in SB by (cbn; lia) end. exact SB.
+        - pose proof (ZcC2TopA0.stk_growZ m m1 lo SP SP STK G1 ltac:(lia) ltac:(lia)) as SK1.
+          destruct (stk_split psegs m1 lo (SP - 24) SP SK1 ltac:(lia)) as (_ & SK1').
+          apply (stk_keep_grow m1 m2 (SP - 24) SP SK1' ltac:(lia) ltac:(lia)).
+          intros a Ha. apply K2; [dlia_l | left; dlia_l | dlia_l | dlia_l | dlia_l].
+        - lia. }
+      apply (stk_keep_grow m2 m3 lo SP STa ltac:(lia) ltac:(lia)).
+      intros a Ha. split.
+      - apply AG3. rewrite Mem.wa_unsigned by dlia_l. lia.
+      - intros W. exact (ShadowKitA.wmono_grow _ m2 m3 G3 _ W). }
+    split.
+    { unfold stk_shz0 in SZ |- *. unfold ZcStmtA.ZC_STACK_A in *.
+      apply (ZcC2KeepA.shz0_keep_pw m m3 (SP - 65536) 65536);
+        [unfold shadow_of, SHB; rewrite Z.shiftr_div_pow2 by lia; Z.div_mod_to_equations; lia
+        | unfold nshz, shadow_of, SHB; rewrite !Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8;
+          rewrite Z2Nat.id by (Z.div_mod_to_equations; lia); Z.div_mod_to_equations; lia
+        | | exact SZ].
+      intros x Hx. pose proof (bvu64 x) as Bx.
+      unfold nshz, shadow_of, SHB in Hx. rewrite !Z.shiftr_div_pow2 in Hx by lia. change (2 ^ 3) with 8 in Hx.
+      rewrite Z2Nat.id in Hx by (Z.div_mod_to_equations; lia).
+      assert (XS : SHB <= bv_unsigned x < HIGHMEM_LO) by (unfold SHB, HIGHMEM_LO; Z.div_mod_to_equations; lia).
+      assert (HCx : AM.aclient_addr CI LBk (SP - 32) (bv_unsigned x)).
+      { right. right. right. exists (8 * (bv_unsigned x - AsanEmbed.ASHOFF)).
+        split; [left; unfold AsanEmbed.ASHOFF; Z.div_mod_to_equations; lia|].
+        symmetry. apply AM.shad_unshad. }
+      destruct (K2 (bv_unsigned x) Bx HCx ltac:(unfold SHB, HIGHMEM_LO in XS; dlia_l) (DSH _ XS)
+                  ltac:(unfold SHB, HIGHMEM_LO in XS; dlia_l)) as (E2 & _).
+      unfold Mem.wa in E2. rewrite MState.Z_to_bv_bv_unsigned in E2.
+      rewrite AG3 by (unfold SHB, HIGHMEM_LO in XS; dlia_l). rewrite E2. apply AG1.
+      unfold SHB, HIGHMEM_LO in XS. dlia_l. }
+    split.
+    { intros a Ha HC NX.
+      assert (NS : a < SP - 32 \/ SP <= a).
+      { destruct (Z_lt_le_dec a SP) as [L1|L1]; [left | right; exact L1].
+        pose proof (client_below_sp AI _ _ _ _ _ SP lo a AH ATL HHI HC L1). lia. }
+      assert (NXo : ~ ZcStmtA.zcXA dst dlen (SP - 32) 0 a).
+      { intros X. apply NX. unfold ZcStmtA.zcXA in X |- *.
+        destruct X as [X|[X|[X|X]]]; [left; exact X | lia | right; right; left; exact X | right; right; right; exact X]. }
+      pose proof (PR2 a Ha (ZcC2KeepA.aclient_addr_sp _ _ SP (SP - 32) a ltac:(lia) HC) NXo) as (E2 & W2).
+      assert (NXd : ~ (dlc <= a < dlc + 8)) by (intros X; apply NX; unfold ZcStmtA.zcXA; right; left; exact X).
+      assert (E1 : m1 (Mem.wa a) = m (Mem.wa a)) by (apply AG1; rewrite Mem.wa_unsigned by dlia_l; dlia_l).
+      assert (E3 : m3 (Mem.wa a) = m2 (Mem.wa a)) by (apply AG3; rewrite Mem.wa_unsigned by lia; lia).
+      split; [rewrite E3, E2, E1; reflexivity|].
+      intros W. apply (ShadowKitA.wmono_grow _ m2 m3 G3). apply W2. exact (ShadowKitA.wmono_grow _ m m1 G1 _ W). }
+    split; [exact OL2|]. split; [exact OB2|].
+    split.
+    { eapply (ShadowKitA.rw_cells_agree psegs _ m2 m3); [exact OUT2| exact AG3'|]. intros x Hx Hin.
+      cbn [in_franges] in Hin. cbn [Cells.cells_size Cells.csize] in Hx.
+      rewrite Nat.add_0_r, Nat2Z.inj_add, Z2Nat.id in Hx by lia. unfold zlength in *. lia. }
+    split.
+    { apply rw8_of_wrW; [| exact CD3].
+      destruct DLC as (_ & WD0). cbn [Cells.cells_size Cells.csize] in WD0.
+      apply (wr_at_pwW m m3 dlc 8 WD0). intros x Hx W. pose proof (bvu64 x) as Bx.
+      apply (ShadowKitA.wmono_grow _ m2 m3 G3).
+      destruct (K2 (bv_unsigned x) Bx (DCL _ Hx) ltac:(dlia_l) ltac:(dlia_l) ltac:(dlia_l)) as (_ & W2).
+      unfold Mem.wa in W2. rewrite MState.Z_to_bv_bv_unsigned in W2. apply W2.
+      exact (ShadowKitA.wmono_grow _ m m1 G1 _ W). }
+    split; [intros C; exfalso; exact (C eq_refl)|].
+    split; [exact RCV|]. split; [exact DLE|]. lia.
+  Qed.
+End Gen.
+
+Section Inst.
+  Context {rc : runConstT}.
+  Variable AI : AM.AMallocIface.
+  Variable RESV : list (Z * Z).
+
+  (** compress2 (the arms' statement, unchanged) from the inner statement *)
+  Theorem compress2_of_z : compress2z_stmtA AI RESV -> ZcStmtA.compress2_stmtA AI RESV.
+  Proof.
+    intros INNER. unfold ZcStmtA.compress2_stmtA.
+    intros L RNG d s LB LBL FK m ra sp gp tp t0 t1 t2 s0 s1 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
+      lo dst dlc src dlen level inb junk PRE TT DC CK BUF LV.
+    exact (wrap_of_z AI RESV ZcC2EpiA.pcz_c2w ZcC2EpiA.pcz_c2wr (fun w => w) ret_pc_c2wr even_c2wr c2w_top_pro c2w_top_epi INNER
+             L RNG d s LB LBL FK m ra sp gp tp t0 t1 t2 s0 s1 (wz level) a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+             t3 t4 t5 t6 FR fc lo dst dlc src dlen level inb junk PRE TT DC CK BUF LV eq_refl).
+  Qed.
+
+  (** compress (zlib 1.4: its own wrapper, level -1 = Z_DEFAULT_COMPRESSION) from the same inner statement *)
+  Theorem compress_of_z : compress2z_stmtA AI RESV -> ZcStmtA.compress_stmtA AI RESV.
+  Proof.
+    intros INNER. unfold ZcStmtA.compress_stmtA, Deflate.compress_m.
+    intros L RNG d s LB LBL FK m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc
+      lo dst dlc src dlen inb junk PRE TT DC CK BUF.
+    exact (wrap_of_z AI RESV ZcC2EpiA.pcz_cw ZcC2EpiA.pcz_cwr (fun _ => Z_to_bv 64 (-1)) ret_pc_cwr even_cwr cw_top_pro
+             cw_top_epi INNER L RNG d s LB LBL FK m ra sp gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10
+             s11 t3 t4 t5 t6 FR fc lo dst dlc src dlen ZIface.Z_DEFAULT_COMPRESSION inb junk PRE TT DC CK BUF
+             ltac:(unfold ZIface.Z_DEFAULT_COMPRESSION; lia) eq_refl).
+  Qed.
+End Inst.

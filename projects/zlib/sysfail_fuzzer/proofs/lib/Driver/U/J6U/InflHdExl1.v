@@ -1,0 +1,142 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms Inflate
+  InflateInv InflateInvKit InflateInvRun GzHeader InflateHead InflatePHead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.D6U Require Import Segs6u.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout InflMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import IS6 IS6h InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import InflA_Check1 Callee6c InflGzChk InflGzHcrc2 InflGzLib InflGzExt1 InflGzExl1 InflGzExlM InflGzExl3 InflGzExl4.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require Import InflHdS InflHd1 InflHd2 InflHdTm1 InflHdFl1.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. Local Ltac symex_open segs C fuel dirs rds pins vbx decl pvals rvals F1 F2 ms R HR Hfr Hms := symex_closed C; symex_closed dirs; symex_closed rds; symex_closed pins; symex_closed vbx; symex_closed decl; lazymatch ms with | mkst ?regs ?pcw ?mem ?rom => let pcz := lazymatch pcw with | zw ?z => z | Z_to_bv 64 ?z => z | _ => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.StepTac.vm_eval (bv_unsigned pcw) end in let nv := symex_len pvals in let sok := symex_decl2 segs C fuel dirs rds pins vbx decl nv pcz in let ss0 := constr:(entry_state pcz pins vbx nv sok) in let res := eval vm_compute in (run segs C fuel true dirs rds ss0 []) in lazymatch res with | (?ss1, ?scs) => let scsr := eval vm_compute in (rev scs) in let EE := constr:(mkE regs (pvals ++ rvals) F1 F2) in let Hsc := fresh "Hsc" in let Hpins := fresh "Hpins" in let Hvb := fresh "Hvb" in let Hfb := fresh "Hfb" in let Hsok := fresh "Hsok" in let Hinv := fresh "Hinv" in assert (Hsc : scs_denot segs mem EE scsr); [ idtac | let Hsc0 := fresh "Hsc0" in assert (Hsc0 : scs_denot segs mem EE scs) by (unfold scs_denot in Hsc |- *; apply Forall_of_rev; exact Hsc); clear Hsc; rename Hsc0 into Hsc; assert (Hpins : pins_ok EE regs pins); [ idtac | assert (Hvb : vb_goals EE vbx); [ idtac | let fbv := eval vm_compute in (c_fb C) in assert (Hfb : fb_goals EE fbv); [ idtac | assert (Hsok : rg_goals segs mem EE sok); [ idtac | destruct (symex_sound segs C fuel dirs rds pins vbx sok regs pvals rvals F1 F2 pcz pcw mem rom ss1 scs ltac:(vm_compute; reflexivity) ltac:(reflexivity) ltac:(first [ reflexivity | apply bv_eq; vm_compute; reflexivity ]) Hsc Hpins Hvb Hfb Hsok) as (R & HR & Hfr & Hinv & Hms); clear Hsc Hpins Hvb Hfb Hsok; let ch := eval vm_compute in (changed (sr_pins pins sr_id) (s_regs ss1)) in change (changed (sr_pins pins sr_id) (s_regs ss1)) with ch in Hfr; cbn [s_regs s_pc s_log] in HR, Hms, Hinv; symex_cbn_in Hms; symex_pc_lit_in Hms ] ] ] ] ] end end. Local Ltac arm_openP P C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms := let pins := eval vm_compute in (P ++ xpins) in let vb := eval vm_compute in (arm_vb ++ xvb) in let pv := eval cbn [arm_pvals app] in (arm_pvals v r ++ xvals) in symex_open s6u_segs C fuel dirs rds pins vb NoRegions pv rvals Fam F0' ms R HR Hfr Hms. Local Ltac arm_open C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms := arm_openP arm_pins C fuel dirs rds xpins xvb v r xvals rvals Fam ms R HR Hfr Hms. Local Ltac ob_sc := unfold scs_denot; repeat first [ apply Forall_nil | apply Forall_cons ]; symex_cbn; symex_auto. Local Ltac ob_pins := cbn [pins_ok]; repeat match goal with | |- context [reg_of_nat (Z.to_nat ?z)] => let n := eval vm_compute in (reg_of_nat (Z.to_nat z)) in change (reg_of_nat (Z.to_nat z)) with n end; symex_cbn; repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto. Local Ltac ob_vb := cbn [vb_goals]; symex_cbn; repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto. Local Ltac ob_fb := cbn [fb_goals]; symex_cbn; repeat match goal with |- _ /\ _ => split end; try exact I; try (intros; symex_cbn; solve [auto | split; auto | lia]); symex_auto. Local Ltac ob_sok := cbn [rg_goals]; repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end; try exact I; unfold rg_goal; cbn [fst snd]; symex_cbn; repeat match goal with | |- context [Z.to_nat ?e] => let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n end; try (split; [lia|]); try (split; [lia|]); symex_auto. Local Ltac ob_sok_split := cbn [rg_goals]; repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end. Local Ltac ob_sok_one := try exact I; unfold rg_goal; cbn [fst snd]; symex_cbn; repeat match goal with | |- context [Z.to_nat ?e] => let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n end; try (split; [lia|]); try (split; [lia|]); symex_auto. Local Ltac ob_sok_pc := lazymatch goal with |- rg_goal _ _ _ _ => ob_sok_one | |- True => exact I end.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Section ExlHead.
+  Variable v : icv.
+  Hypothesis C : ictx v.
+
+  Ltac open_elje HJ :=
+    let X := fresh in pose proof HJ as X; unfold ELJE in X;
+    destruct X as (HF & G12 & G9 & G22 & G24 & G25); open_fix HF.
+  Ltac reg_close HR1 Hfr :=
+    repeat match goal with |- _ /\ _ => split end;
+    first [ lazymatch goal with |- getr _ ?n = _ => rewrite (Hfr n eq_refl); assumption end
+          | lazymatch goal with |- getr _ ?n = _ =>
+              let G := fresh "G" in symex_reg HR1 n as G; rewrite G; rewrite ?szwrap32_small by lia;
+              first [ reflexivity | apply zw_neg_mod | f_equal; lia | match goal with |- ?GG => idtac "EXLH REG" GG end ] end
+          | lia
+          | match goal with |- ?GG => idtac "EXLH CLOSE LEFT" GG end ].
+
+   
+  Lemma exlh_clear : forall s c r R M hb g,
+    cv_hd v <> 0 -> hctx6 v hb g -> hrep6 M (cv_hd v) hb g ->
+    LMEM v (mkW s c r) M -> LFIX v R -> LVARS v (mkW s c r) R -> RINV (cv_NI v) (cv_NO v) r ->
+    exists R1, msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x13e0))) M s6u_rom)
+                 (mkst R1 (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x14ac)))
+                    (wbytes (wbytes M (zw (cv_hd v + 24)) (Z_to_le_bytes 8 0)) (zw (cv_S v + 8)) (Z_to_le_bytes 4 16185)) s6u_rom)
+               /\ LFIX v R1 /\ LVARS v (mkW s c r) R1.
+  Proof.
+    intros s c r R M hb g Hhd HC HH HM HF HV RI.
+    pose proof (hfield_off_136 v hb g 24 8 HC ltac:(lia) ltac:(lia) ltac:(lia)) as Hsep136.
+    open_ictx C. open_lmem HM. open_frame Mfr. open_fix HF. open_vars HV. open_rinv RI. unfold mapped in *.
+    pose proof (pins_of_regs _ _ _ _ _ HF HV) as (P2 & P27 & P13 & P8 & P11 & P1 & P24 & P9 & P22 & P18 & P25).
+    pose proof (is6_head_h _ _ _ _ Msc) as C48.
+    pose proof HH as HH'. destruct HH' as (Hh0 & Hhal & Hh80 & Hhoff & Hhmap & _). unfold mapped in Hhmap.
+    arm_open ilS 14%nat [false; true] [RVal (EVar 45%nat); RVal (EVar 35%nat)] (@nil (Z * expr)) [(45%nat, 2 ^ 63)] v r [cv_hd v]
+      NoVals (famA c s) (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x13e0))) M s6u_rom) R1 HR1 Hfr Hms. 5: ob_sok_split. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 4: ob_fb. 3: ob_vb. 2: ob_pins. 1: ob_sc.
+    all: try arm_side.
+    all: match goal with |- exists _, msteps _ _ _ /\ _ => idtac | |- ?G => idtac "EXLHC LEFT" G end.
+    exists R1. split; [by_run Hms|]. unfold LFIX, LVARS, INF_FRAME; cbn [w_r]. reg_close HR1 Hfr.
+  Qed.
+
+   
+  Lemma exlh_tail_nocrc : forall s c r R M hb g,
+    hcrc_on s = false -> cv_hd v <> 0 -> hctx6 v hb g -> hrep6 M (cv_hd v) hb g -> 0 <= is_wrap s < 8 ->
+    LMEM v (mkW s c r) M -> RINV (cv_NI v) (cv_NO v) r -> ELJE v (is_flags s mod 2 ^ 32) c r R ->
+    exists R1,
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1464))) M s6u_rom)
+        (mkst R1 (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x14ac)))
+           (wbytes (wbytes (wbytes M (zw (cv_S v + 108)) (Z_to_le_bytes 4 (ir_hold r))) (zw (cv_hd v + 32)) (Z_to_le_bytes 4 (ir_hold r)))
+                   (zw (cv_S v + 8)) (Z_to_le_bytes 4 16185)) s6u_rom)
+      /\ LFIX v R1 /\ LVARS v (mkW s c (irset_bits (irset_hold r 0) 0)) R1.
+  Proof.
+    intros s c r R M hb g Hon Hhd HC HH Hwr HM RI HJ.
+    pose proof (hfield_off_136 v hb g 32 4 HC ltac:(lia) ltac:(lia) ltac:(lia)) as Hsep136.
+    pose proof (hstruct_off_S v hb g HC) as HsepS.
+    open_elje HJ. open_ictx C. open_lmem HM. open_frame Mfr. open_rinv RI. unfold mapped in *.
+    pose proof (is6_head_h _ _ _ _ Msc) as C48.
+    pose proof HH as HH'. destruct HH' as (Hh0 & Hhal & Hh80 & Hhoff & Hhmap & _). unfold mapped in Hhmap.
+    pose proof (is6_wrap_h _ _ _ _ Msc) as C16. pose proof (cell_lo1_4 _ _ _ C16) as C16b.
+    pose proof (Z.mod_pos_bound (is_flags s) (2 ^ 32) ltac:(lia)) as Hflr.
+    unfold hcrc_on in Hon.
+    destruct (Z.eq_dec (Z.land (is_flags s) 512) 0) as [F0 | F1].
+    - assert (F0' : Z.land (is_flags s mod 2 ^ 32) 512 = 0) by (rewrite land_mod32_m by lia; exact F0).
+      arm_openP elje_pins ilS 16%nat [false; true; true] [RVal (EVar 46%nat); RVal (EVar 35%nat)] (@nil (Z * expr))
+        [(45%nat, 2 ^ 32); (46%nat, 2 ^ 63)] v r [is_flags s mod 2 ^ 32; cv_hd v] NoVals (famA c s)
+        (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1464))) M s6u_rom) R1 HR1 Hfr Hms. 5: ob_sok_split. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 4: ob_fb. 3: ob_vb. 2: ob_pins. 1: ob_sc.
+      all: try arm_side.
+      all: match goal with |- exists _, msteps _ _ _ /\ _ => idtac | |- ?G => idtac "EXLHN0 LEFT" G end.
+      exists R1. split; [by_run Hms|].
+      unfold LFIX, LVARS, INF_FRAME; cbn [w_r]. reg_close HR1 Hfr.
+    - assert (W0 : Z.land (is_wrap s) 4 = 0).
+      { rewrite (proj2 (Z.eqb_neq _ _) F1) in Hon. cbn [negb andb] in Hon. apply Bool.negb_false_iff in Hon. apply Z.eqb_eq. exact Hon. }
+      assert (F1' : Z.land (is_flags s mod 2 ^ 32) 512 <> 0) by (rewrite land_mod32_m by lia; exact F1).
+      arm_openP elje_pins ilS 18%nat [false; true; false; false] [RVal (EVar 46%nat); RVal (EVar 35%nat); RVal (EVar 47%nat)]
+        (@nil (Z * expr)) [(45%nat, 2 ^ 32); (46%nat, 2 ^ 63); (47%nat, 8)] v r [is_flags s mod 2 ^ 32; cv_hd v; is_wrap s] NoVals (famA c s)
+        (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1464))) M s6u_rom) R1 HR1 Hfr Hms. 5: ob_sok_split. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 4: ob_fb. 3: ob_vb. 2: ob_pins. 1: ob_sc.
+      all: try arm_side.
+      all: match goal with |- exists _, msteps _ _ _ /\ _ => idtac | |- ?G => idtac "EXLHN1 LEFT" G end.
+      exists R1. split; [by_run Hms|].
+      unfold LFIX, LVARS, INF_FRAME; cbn [w_r]. reg_close HR1 Hfr.
+  Qed.
+
+   
+  Lemma exlh_tc_call : forall s c r R M hb g,
+    hcrc_on s = true -> cv_hd v <> 0 -> hctx6 v hb g -> hrep6 M (cv_hd v) hb g -> 0 <= is_wrap s < 8 -> 0 <= is_check s < 2 ^ 64 ->
+    LMEM v (mkW s c r) M -> RINV (cv_NI v) (cv_NO v) r -> ELJE v (is_flags s mod 2 ^ 32) c r R ->
+    exists R1,
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1464))) M s6u_rom)
+        (mkst R1 (Z_to_bv 64 AddrUS.f_crc32)
+           (wbytes (wbytes (wbytes (wbytes M (zw (cv_S v + 108)) (Z_to_le_bytes 4 (ir_hold r))) (zw (cv_hd v + 32)) (Z_to_le_bytes 4 (ir_hold r)))
+              (zw (cv_sp v - 256 + 148)) (Z_to_le_bytes 1 (ir_hold r))) (zw (cv_sp v - 256 + 149)) (Z_to_le_bytes 1 (ir_hold r / 2 ^ 8))) s6u_rom)
+      /\ ECALL v r s R1.
+  Proof.
+    intros s c r R M hb g Hon Hhd HC HH Hwr Hck HM RI HJ.
+    pose proof (hfield_off_136 v hb g 32 4 HC ltac:(lia) ltac:(lia) ltac:(lia)) as Hsep136.
+    pose proof (hstruct_off_S v hb g HC) as HsepS.
+    assert (Hsep148 : cv_sp v - 256 + 150 <= cv_hd v + 32 \/ cv_hd v + 36 <= cv_sp v - 256 + 136).
+    { destruct HC as (HCf & _).
+      destruct (Z_le_gt_dec (cv_sp v - 256 + 150) (cv_hd v + 32)) as [A | A]; [left; exact A|].
+      destruct (Z_le_gt_dec (cv_hd v + 36) (cv_sp v - 256 + 136)) as [B | B]; [right; exact B|].
+      exfalso. destruct (HCf (Z.max (cv_hd v + 32) (cv_sp v - 256 + 136))) as (N1 & _); [unfold hfp6; left; lia|].
+      apply N1. unfold INF_FRAME, INF_SCRATCH. lia. }
+    open_elje HJ. open_ictx C. open_lmem HM. open_frame Mfr. open_rinv RI. unfold mapped in *.
+    pose proof (is6_head_h _ _ _ _ Msc) as C48.
+    pose proof HH as HH'. destruct HH' as (Hh0 & Hhal & Hh80 & Hhoff & Hhmap & _). unfold mapped in Hhmap.
+    pose proof (is6_wrap_h _ _ _ _ Msc) as C16. pose proof (cell_lo1_4 _ _ _ C16) as C16b. pose proof (is6_check_h _ _ _ _ Msc) as C32.
+    pose proof (Z.mod_pos_bound (is_flags s) (2 ^ 32) ltac:(lia)) as Hflr.
+    unfold hcrc_on in Hon. apply andb_prop in Hon. destruct Hon as [F1 W1].
+    apply Bool.negb_true_iff, Z.eqb_neq in F1. apply Bool.negb_true_iff, Z.eqb_neq in W1.
+    assert (F1' : Z.land (is_flags s mod 2 ^ 32) 512 <> 0) by (rewrite land_mod32_m by lia; exact F1).
+    arm_openP elje_pins ilS 28%nat [false; true; false; true; true] [RVal (EVar 48%nat); RVal (EVar 35%nat); RVal (EVar 46%nat); RVal (EVar 47%nat)]
+      (@nil (Z * expr)) [(45%nat, 2 ^ 32); (46%nat, 8); (47%nat, 2 ^ 64); (48%nat, 2 ^ 63)] v r
+      [is_flags s mod 2 ^ 32; is_wrap s; is_check s; cv_hd v] NoVals (famA c s)
+      (mkst R (Z_to_bv 64 (addr! (AddrUS.f_inflate + 0x1464))) M s6u_rom) R1 HR1 Hfr1 Hms1. 5: ob_sok_split. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 5: ob_sok_pc. 4: ob_fb. 3: ob_vb. 2: ob_pins. 1: ob_sc.
+    all: try arm_side.
+    all: match goal with |- exists _, msteps _ _ _ /\ _ => idtac | |- ?G => idtac "EXLHTC LEFT" G end.
+    exists R1. split; [by_run Hms1|].
+    unfold ECALL. repeat match goal with |- _ /\ _ => split end;
+      first [ lazymatch goal with |- getr _ ?n = _ => rewrite (Hfr1 n eq_refl); assumption end
+            | lazymatch goal with |- getr _ ?n = _ => let G := fresh "G" in symex_reg HR1 n as G; rewrite G; reflexivity end
+            | match goal with |- ?GG => idtac "EXLHTC CLOSE LEFT" GG end ].
+  Qed.
+End ExlHead.
+End FXG.

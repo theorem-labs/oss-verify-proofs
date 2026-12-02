@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -199,7 +200,7 @@ Section LargeAlloc.
      [large_alloc_sreach], whose only consumer is AS_CombinedLarge's body.
 
      THE FIVE-CONJUNCT FORM BELOW IS TOP-DISCHARGEABLE, and this is the term:
-     AG_MallocLarge.v:74 carries [AGP : AGAP msz mo], and AllocRepX.v:358-360
+     AG_MallocLarge.v:76 carries [AGP : AGAP msz mo], and AllocRepX.v:551-553
      defines [AGAP n mo] as AHI_LO + cost n AHI_LO (vm_reserved h ++ vm_maps h)
      + n <= alloc_top h, which is exactly [gap_witness_fit_top_window]'s
      premise set at B := AHI_LO >= task_unmapped_base, so
@@ -246,7 +247,7 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.ex Sort Prop.
        (Illegal application, eq_ind_r at Z).  A KReplay body cannot be patched in part, so the
        proof is re-authored as explicit text, ported from the name-for-name identical Section
        of openssl/echconfiglist_parser As/AS_LargeAlloc.v:226-362 - the same donor boost-json
-       used, GREEN on the farm.  Every binary-specific literal is re-keyed from
+       used, GREEN on the build cluster.  Every binary-specific literal is re-keyed from
        THIS tree's own statements: the mmap ecall pc from As/SecLazy.v:330 ecall_85b04
        (0x08598c; the ecall_<hex> NAME is stale in every tree), AINST from As/AllocRep.v:29
        (0x125e18), AIMG_TOP / the Owin LO0 floor from As/AsMainSyms.v:22 and As/SecLazy.v:288

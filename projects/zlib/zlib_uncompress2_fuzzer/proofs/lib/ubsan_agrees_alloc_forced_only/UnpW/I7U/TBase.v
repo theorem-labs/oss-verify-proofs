@@ -1,9 +1,11 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -38,7 +40,7 @@ Definition FR_AD : Z := 128.          (* [comment removed for export] *)
 (* [comment removed for export] *)
 Definition L_INFLATE : Z := 86740.   (* [comment removed for export] *)
 Definition L_DISP    : Z := 87108.   (* [comment removed for export] *)
-Definition L_REDISP  : Z := 88676.   (* a worker 1.4 UBSan: 0x159d8, the trampoline (mv a3; ld a1,136(sp); j disp) *)
+Definition L_REDISP  : Z := 88676.   (* 1.4 UBSan: 0x159d8, the trampoline (mv a3; ld a1,136(sp); j disp) *)
 Definition L_REDISP_A1 : Z := 91144. (* [comment removed for export] *)
 Definition L_BADMSG_A0 : Z := 91128. (* [comment removed for export] *)
 Definition L_BADMSG_A5 : Z := 90396. (* [comment removed for export] *)
@@ -51,7 +53,7 @@ Definition L_LEAVE_L0 : Z := 96448.  (* [comment removed for export] *)
 (* [comment removed for export] *)  (* [comment removed for export] *)
 Definition L_RET     : Z := 96956.   (* [comment removed for export] *)
 Definition L_RET_S10 : Z := 96952.   (* [comment removed for export] *)
-Definition L_NEED_DICT : Z := 96316. (* a worker 1.4 UBSan: 0x177ac, DICTID's Z_NEED_DICT exit (1.4 adds the total_in update) *)
+Definition L_NEED_DICT : Z := 96316. (* 1.4 UBSan: 0x177ac, DICTID's Z_NEED_DICT exit (1.4 adds the total_in update) *)
 Definition L_MEM     : Z := 96536.   (* [comment removed for export] *)
 (* [comment removed for export] *)
 Definition L_HEAD : Z := 87160.      (* [comment removed for export] *)
@@ -564,7 +566,7 @@ Ltac fp_frame_from HP0 :=
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section K.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 
 (* [comment removed for export] *)

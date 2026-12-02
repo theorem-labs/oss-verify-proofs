@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # port_addr_check predict, one run per file in parallel: fm.asan fuzz_manifest -> fuzz_disco.
 #   PRED_DIR=<dir> ./predict.sh [--src-ref <fm sha>] disco-A|disco-Y <fm lib/A path without .v> ...
-# fm text is read from the git repository HUB at --src-ref (default 0ddf65fd8cc, the fm extended route; 3e35620c52e for
+# fm text is read from the git repository HUB at --src-ref (default internal, the fm extended route; another commit for
 # the first route), not from a checkout.  Output: <PRED_DIR>/<target>/<path>.tsv (+ .summary, whose last line names the
 # src ref).  Each run writes temp files in the output directory and renames them into place only when port_addr_check
 # exits 0 and read the file, so a reader sees the old complete table or the new complete table, never a partial or
@@ -12,7 +12,7 @@
 # (required); CACHE_DIR (default <PRED_DIR>/cache); TMPDIR (default <PRED_DIR>/tmp); PREDICT_JOBS (default 12).
 # pyelftools 0.33 must be importable (PYTHONPATH).
 set -u
-REF=0ddf65fd8cc
+REF=internal
 if [ "${1:-}" = --src-ref ]; then REF=${2:?predict.sh: --src-ref needs a commit}; shift 2; fi
 T=${1:?usage: predict.sh [--src-ref SHA] disco-A|disco-Y files...}; shift
 : "${HUB:?predict.sh: set HUB}" "${PAC_DIR:?predict.sh: set PAC_DIR}" "${FM_IMAGE:?}" "${FM_DEBUG:?}" "${PRED_DIR:?}"

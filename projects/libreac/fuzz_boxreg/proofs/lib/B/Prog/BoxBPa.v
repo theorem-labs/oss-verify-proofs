@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC4a.v for libreac/fuzz_boxreg's ASan+UBSan program walk (as fuzz_identity's lib/B/Prog/IdentBPa.v, ea5560a967b), as lib/A/Prog/BoxPa.v for the ASan build: module paths changed; the listing is fuzz_boxreg.asan-ubsan's one listing over bbsym (cgif's two listings, PAImg2 and the cross-listing calls are left out); the image range is Reusable/YImgTop.v's [IMG_LO, IMG_TOP) and pa_obj_img covers its 14 objects. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC4a.v for libreac/fuzz_boxreg's ASan+UBSan program walk (as fuzz_identity's lib/B/Prog/IdentBPa.v), as lib/A/Prog/BoxPa.v for the ASan build: module paths changed; the listing is fuzz_boxreg.asan-ubsan's one listing over bbsym (cgif's two listings, PAImg2 and the cross-listing calls are left out); the image range is Reusable/YImgTop.v's [IMG_LO, IMG_TOP) and pa_obj_img covers its 14 objects. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -16,7 +16,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import PaRun PaShadow.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import BoxBSyms BoxBList.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YI5b YI5c.
-(* Guard (a Theorem Labs lane 22:56Z; fuzz_state S0 bffd3c8f802): the PLAIN build's sink instances of YI5b / YI5c are removed as
+(* Guard (a Theorem Labs lane 22:56Z; fuzz_state S0): the PLAIN build's sink instances of YI5b / YI5c are removed as
    hints for the whole B walk layer (every B file Requires BoxBPa); see lib/A/Prog/BoxPa.v. *)
 (* global on purpose: keeps the plain sink instances out of every importer of this file (knock-case defect, a Theorem Labs lane's 06:30Z sweep; a Theorem Labs lane 10:42Z) *)
 #[global] Remove Hints YI5b.src0_sink_head YI5c.src0_sink YI5c.src0_sink_laws : typeclass_instances.

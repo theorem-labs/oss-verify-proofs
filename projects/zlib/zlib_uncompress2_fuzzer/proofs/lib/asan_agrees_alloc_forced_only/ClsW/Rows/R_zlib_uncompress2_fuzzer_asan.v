@@ -1,4 +1,7 @@
-(** a worker: the classifier rows of zlib_uncompress2_fuzzer / asan from cls_accepts_all that name no original: the two totality
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(** the classifier rows of zlib_uncompress2_fuzzer / asan from cls_accepts_all that name no original: the two totality
     rows and the two bound rows.  No iff row here (4-row form, rule 5).
 
     World: zlib-85kb-rcp-c0dd-r2-clf: every Cla_ / Clb_ module there is the snapshot of

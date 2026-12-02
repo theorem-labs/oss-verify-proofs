@@ -87,7 +87,7 @@ Proof.
     + intros [[| |] H]; tauto.
     + intros [H | [H | H]]; [exists T1 | exists T2 | exists T3]; exact H.
 Qed.
-(* port727: the tier-1 port's new node_of_iff, in the forced-only form (FO ShapeAlg's node_ok is over the
+(* the tier-1 port's new node_of_iff, in the forced-only form (FO ShapeAlg's node_ok is over the
    filtered step sstep_cfg segs alloc_forced_cfg) *)
 Lemma node_of_iff : forall c (I : Type) (evs : I -> list event) (nx : I -> config),
   (forall i, sstep_cfg segs alloc_forced_cfg c (evs i) (SNext (nx i))) ->
@@ -459,7 +459,7 @@ Lemma rz_mmap_anon : forall regs (pc : word) mem model w (len : Z) KA KB,
                          (mmap_model a (Z_to_bv 64 n) model)) KB) ->
   realizes segs (mkCfg (mkst regs pc mem (seg_rom segs)) model) KB.
 Proof.
-  (* Tier-2b port: grant-only ([ShapeAlg.rz_mmap]); [HA] is kept in the statement but not reached. *)
+  (* grant-only ([ShapeAlg.rz_mmap]); [HA] is kept in the statement but not reached. *)
   intros regs pc mem model w len KA KB HF HE Hh Hlazy H17 H11 Hlen H12 H13 H14 H15 n Hdecl Hex HA HB.
   eapply rz_sys; [exact Hh | exact Hlazy | exact HF | exact HE |].
   set (ms := epend regs pc mem (seg_rom segs) (getr regs 17)).
@@ -510,8 +510,8 @@ Proof.
   { unfold munmap_args_ok. rewrite H0, Hu1, Hpr. split; [assumption|]. split; [|split; [lia|assumption]].
     intro Hz. apply (f_equal bv_unsigned) in Hz. rewrite Hu1 in Hz.
     change (bv_unsigned (Z_to_bv 64 0)) with 0%Z in Hz. lia. }
-  (* port727: the tier-1 port's errno continuation [HAe] is kept in the statement but not reached here
-     (Tier-2b: at alloc_forced_cfg munmap's errno answer is a spurious refusal, FOU/MmapFO sstep_cfg_munmap_inv) *)
+  (* the tier-1 port's errno continuation [HAe] is kept in the statement but not reached here
+     (at alloc_forced_cfg munmap's errno answer is a spurious refusal, FOU/MmapFO sstep_cfg_munmap_inv) *)
   eapply (ShapeAlg.rz_munmap segs ms model (getr regs 17));
     [exact Hh | exact Hlazy | reflexivity | rewrite H17; apply u64_lit; lia | exact Hargs |].
   unfold munmap_eff. rewrite H0, Hpr. unfold ms. rewrite adv_unmaps1_epend. exact Hc.
@@ -525,7 +525,7 @@ Proof.
 Qed.
 
 
-(* Tier-2b port: the brk node over the filtered step.  Its successors are the resolutions that are not
+(* the brk node over the filtered step.  Its successors are the resolutions that are not
    refusals, given one exists (a refusal beside it is spurious, [FOU.BrkFO.brk_refusal_spurious]). *)
 Definition brk_nr (model : Model) (req : word) : Type :=
   {r : word | brk_resolution_ok model req r /\ brk_refusal_b model req r = false}.
@@ -670,7 +670,7 @@ Lemma rz_brk_grow : forall regs (pc : word) mem model w (d : Z) KA KB,
                                       (vm_init_sp h)) model)) KB ->
   realizes segs (mkCfg (mkst regs pc mem (seg_rom segs)) model) KB.
 Proof.
-  (* Tier-2b port: the model can grow the break, so keeping the old one is a spurious refusal and the
+  (* the model can grow the break, so keeping the old one is a spurious refusal and the
      filtered step grows; the keep continuation [HA] is no longer reached. *)
   intros regs pc mem model w d KA KB HF HE Hh Hlazy H17 h b Hbal Hdal Hd Hb0 Hnw Hs H10 Hadm _ HB.
   pose proof (u64_range b) as Hbr.
@@ -848,8 +848,8 @@ Lemma rz_mmap_noaccess : forall regs (pc : word) mem model w (len : Z) KA KB,
                          (noaccess_model a (Z_to_bv 64 n) model)) KB) ->
   realizes segs (mkCfg (mkst regs pc mem (seg_rom segs)) model) KB.
 Proof.
-  (* Tier-2b port: grant-only ([Nodes.node_chk_w]); [HA] is kept in the statement but not reached. *)
-  (* port727: the tier-1 port's edit of this lemma (map row 155, RefNodes -> ) by hand:
+  (* grant-only ([Nodes.node_chk_w]); [HA] is kept in the statement but not reached. *)
+  (* the port's edit of this lemma by hand:
      the decline premise (Hdecl, Hdecl' into mmap_noaccess_check), and the index set over grant_ok_na_pin. *)
   intros regs pc mem model w len KA KB HF HE Hh Hlazy H17 H11 Hlen H12 H13 H14 H15 n Hdecl [a0 Ha0] HA HB.
   eapply rz_sys; [exact Hh | exact Hlazy | exact HF | exact HE |].
@@ -993,7 +993,7 @@ Lemma rz_mprotect : forall regs (pc : word) mem model w (addr : word) (len : Z) 
                        (mprotect_model addr n model)) KB ->
   realizes segs (mkCfg (mkst regs pc mem (seg_rom segs)) model) KB.
 Proof.
-  (* Tier-2b port: grant-only ([Nodes.node_chk_w]); [HA] is kept in the statement but not reached. *)
+  (* grant-only ([Nodes.node_chk_w]); [HA] is kept in the statement but not reached. *)
   intros regs pc mem model w addr len KA KB HF HE Hh Hlazy H17 H10 Hal H11 Hlen Hnw H12 n Hvd Hna Hma Hbud HA HB.
   eapply rz_sys; [exact Hh | exact Hlazy | exact HF | exact HE |].
   set (ms := epend regs pc mem (seg_rom segs) (getr regs 17)).
@@ -1149,7 +1149,7 @@ Lemma rz_mmap_fixed_noaccess : forall regs (pc : word) mem model w (addr : word)
                           (fixed_destroyed_model addr n model)) KC) ->
   realizes segs (mkCfg (mkst regs pc mem (seg_rom segs)) model) KB.
 Proof.
-  (* Tier-2b port: grant-only ([Nodes.node_chk_w]); both errno answers (the mapping kept or lost) are
+  (* grant-only ([Nodes.node_chk_w]); both errno answers (the mapping kept or lost) are
      refusals beside the grant, so [HA] and [HC] are kept in the statement but not reached. *)
   intros regs pc mem model w addr len KA KB KC HF HE Hh Hlazy H17 H10 Hal Hpos H11 Hlen Hce H12 H13 H14 H15 n Hrf Hmc HA HB HC.
   alloc_top_bounds. pose proof (u64_range addr) as Har.
@@ -1670,7 +1670,7 @@ Proof.
   - right. apply Z.ltb_ge. lia.
   - left. apply Z.ltb_ge. lia.
 Qed.
-(* port727 (): a grant is now the address Linux's placement gives (linux_place_is), so the
+(* a grant is now the address Linux's placement gives (linux_place_is), so the
    existence lemmas take a PAGE-ALIGNED, POSITIVE length (Placement.linux_place_exists's premises) and get the
    address from linux_place_exists, fed the same pigeonhole candidate as before as a bottom-up gap. *)
 Lemma grant_exists_na_gen : forall hint (m : Model) (N n C : Z),

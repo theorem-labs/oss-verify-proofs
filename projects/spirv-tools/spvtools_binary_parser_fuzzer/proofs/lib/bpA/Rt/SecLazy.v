@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mmap decline premise place_declined_b). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -92,7 +93,7 @@ Lemma is_ecall_ECALLW : is_ecall ECALLW = true. Proof. reflexivity. Qed.
 (* This tree's [sysret] ALREADY clears [ms_resv] (bpA/HF/LazyNodes.v:271-276,
    "at 08b1429 [Run.advance_past_svc] clears the reservation"); this lemma and
    the POST-syscall literals below were the part of that port left behind, which
-   is the farm's "Unable to unify MS (bvmap_set 10 r R) F (pc + Z_to_bv 64 4)
+   is the build cluster's "Unable to unify MS (bvmap_set 10 r R) F (pc + Z_to_bv 64 4)
    fc rv M ro with sysret (MSsvc R F pc x8 fc rv m ro) r M" at :93.
    The PRE-syscall [MSsvc ... rv ...] keeps a generic reservation: a reservation
    may be live when the ecall is taken; it is the RETURN that drops it. *)

@@ -9,8 +9,8 @@ follows [the adding-a-proof skill](.claude/skills/adding-a-proof/SKILL.md).
 Its licence step holds for every proof: a file made from a proof library here
 keeps the licence lines of its case (requirement 7 of docs/adding-a-proof.md).
 Run `./oft generate --skip-shared` and commit what it renders with your change,
-since a new proof changes your fuzz target's page; the shared pages and the
-index are rendered after the merge, so your pull request carries none of them.
+since a new proof changes your fuzz target's page. Each release renders the
+shared pages and the index, so your pull request carries none of them.
 Before you open the pull request, run the commands of step 3 of
 [docs/adding-a-proof.md](docs/adding-a-proof.md#steps): they lint the change
 from its merge base, with the kind that CI gives the pull request (step 3

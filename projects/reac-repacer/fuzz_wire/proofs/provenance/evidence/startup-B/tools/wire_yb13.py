@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""wire_yb13.py -- reac-repacer/fuzz_wire image-B YB13.v: cgif's released lib/YB13.v (commit 25e3d17bdb50,
+"""wire_yb13.py -- reac-repacer/fuzz_wire image-B YB13.v: cgif's released lib/YB13.v (theorem-labs/oss-verify-proofs@8f5f46768858,
 blob 7bf6329799b9) with every image numeral recomputed from fuzz_wire.asan-ubsan by the rule the donor's own numeral
 follows. The rules and the token-substitution engine are fuzz_decode's gen.py (gen_dec.py beside this file, sha256
 6ccd419c977f, imported unchanged): slots_AB13 (TFIB_BSS = the start of the last PT_LOAD's zero suffix up to img_hi, the
@@ -32,7 +32,7 @@ def sha(p):
 
 
 def git(path):
-    return subprocess.run(['git', '-C', HUB, 'show', '25e3d17bdb50:proofs/cgif/cgif_file_fuzzer/lib/' + path],
+    return subprocess.run(['git', '-C', HUB, 'show', 'a6839bb9e433:proofs/cgif/cgif_file_fuzzer/lib/' + path],  # theorem-labs/oss-verify-proofs@a6839bb9e433
                           check=True, capture_output=True, text=True).stdout
 
 
@@ -99,7 +99,7 @@ def main():
     check('zero scan == [TFIB_BSS, img_hi) inside segment 3', (int(mz.group(1)), int(mz.group(2))) == (lo - base, hi - lo),
           mz.group(0))
     line = ('(* Modified by Theorem Labs: generated from proofs/cgif/cgif_file_fuzzer/lib/YB13.v (commit '
-            '25e3d17bdb50) with its module paths changed and every image numeral recomputed from reac-repacer/fuzz_wire\'s '
+            '8f5f46768858) with its module paths changed and every image numeral recomputed from reac-repacer/fuzz_wire\'s '  # theorem-labs/oss-verify-proofs@8f5f46768858
             'asan-ubsan image by the rule the donor\'s own numeral follows (decode\'s gen.py slots_AB13 + segment 1\'s base): '
             'its four PT_LOAD pages (bases, sizes, byte counts), the writable window %#x..%#x and TFIB_BSS = (%#x, %#x), the '
             'start of the image\'s zero suffix up to img_hi; the rules reproduce cgif\'s released text on cgif\'s image. *)'

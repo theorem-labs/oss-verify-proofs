@@ -1,14 +1,15 @@
 (* Modified by Theorem Labs: copied from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/B/Prog/LeafCgGlue.v at recipes (a recipes commit newer than the unit's base) for reac-repacer/fuzz_uci; module path OSSVerify.Proofs.reac_repacer.fuzz_uci.lib. *)
-(* LeafCgGlue: proof of the ONE generic leaf translation of decode image B's shared leaf kit (LeafCgKit.v):
+(* Theorem Labs, 2026-11: the line above describes reac-repacer/fuzz_uci's lib/B/Prog/LeafCgGlue.v; this file is that file for reac-repacer/fuzz_wire, with its module paths changed from fuzz_uci to fuzz_wire, with other line numbers in its comments: the header cites this unit's AR_frame_law in YG0d.v and AR_same_but_materialized in B/YD1y.v, and the comments of the Section variables give this unit's lines in YA0n.v, YG0f.v, YG00.v, YG0n.v, YK04.v and YK0s.v, and with the header calling the leaf kit image B's and the MS / mkR form and RegisterBridge.msteps_register_transport this unit's, and the heading of the return state calling the MS form and lf_eqv_mkst this unit's, where they called them decode's. Its references into this unit's files point at the lines they name; the header's reference to SRr_ret in cgif_file_fuzzer's YA0n.v, which named its proof line, now names the line that declares it, and the header no longer cites cgif for SRr_fevt, a name that no file of cgif_file_fuzzer has, and the header says that the file is made from fuzz_decode's port to the released cgif_file_fuzzer structure, where it called the file that port. *)
+(* LeafCgGlue: proof of the ONE generic leaf translation of image B's shared leaf kit (LeafCgKit.v):
    a footprint run of a leaf (ExecF.evtF at the call state, its post read off the return state) gives the cgif_file
-   leaf obligation (SRr world walk to dleaf_post / dleaf_post_fx). Port of fuzz_decode to the released
+   leaf obligation (SRr world walk to dleaf_post / dleaf_post_fx). Made from fuzz_decode's port to the released
    cgif_file_fuzzer structure (the port recipe, sec. 3); no function body
    is proved here.
-   * Start state: the footprint run starts at the kit's ms_of_regs (decode's MS / mkR form), the SRr goal at cgif's
+   * Start state: the footprint run starts at the kit's ms_of_regs (this unit's MS / mkR form), the SRr goal at cgif's
      cfg_at (YK11.mkst): they are register-equivalent (Regs6ss.ms_eqv), and a footprint run moves across ms_eqv with
-     the same accesses (mstepsF_eqv, the footprint form of decode's RegisterBridge.msteps_register_transport).
-   * The run then enters the world walk through the kit's bridge_evtF_stmt (cgif YA0nR.v SRr_fevt) at RNG_W W, and
-     returns through SRr_ret_stmt (cgif YA0n.v:40 SRr_ret).
+     the same accesses (mstepsF_eqv, the footprint form of this unit's RegisterBridge.msteps_register_transport).
+   * The run then enters the world walk through the kit's bridge_evtF_stmt at RNG_W W, and
+     returns through SRr_ret_stmt (cgif YA0n.v:38 SRr_ret).
    * Post: AR by AR_frame_stmt (YG0d.v:449) + AR_stack_stmt + AR_sbm_stmt (B/YD1y.v:144); the bytes the leaf may
      write are visible (stack window: ecall_pre's apresent; WR: the premise) and present after the run (stack
      window: every run grows memory, YI04.v step_mem_grows; WR: mrd outside the image is the overlay byte);
@@ -69,7 +70,7 @@ Proof.
   exact (mstepsF_grows segs RNG ms1 ms1' HT).
 Qed.
 
-(* ---- the return state: decode's MS form, register-equivalent, is a cgif mkst (decode's lf_eqv_mkst) ---- *)
+(* ---- the return state: this unit's MS form, register-equivalent, is a cgif mkst (lib/Prog/LLVMFuzzerTestOneInput_fr.v's lf_eqv_mkst) ---- *)
 Lemma eqv_MS_mkst : forall R F pc fc m ro ms,
   Regs6ss.ms_eqv (MS R F pc fc None m ro) ms ->
   exists R', ms = @YK11.mkst (YK11.mkFP F fc) R' pc m ro /\ Regs6ss.xregs_eqv R R'.
@@ -171,13 +172,13 @@ Variable w_H : world -> word -> bool.                                 (* YA0n.v:
 Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:37 *)
 Variable alayout : Type.                                              (* YG0f.v:46 *)
 Variable astate : Type.                                               (* YG00.v:159 *)
-Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:795 *)
-Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:20 *)
-Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:540 *)
+Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:816 *)
+Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:21 *)
+Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:542 *)
 Variable ly_stk_lo ly_stk_hi : alayout -> Z.                          (* YG0f.v *)
 Variable ret_ok : word -> Prop.                                       (* YK0s.v:193 *)
 Variable as_gp as_tp : Z.                                             (* asyms B *)
-Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:419 *)
+Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:420 *)
 (* The kit's definitions and facts at these names (LeafCgKit.v; argument order = the kit's Section order). *)
 Let ecall_pre := @LeafCgKit.ecall_pre world w_H alayout astate AR ly_stk_lo ly_stk_hi ret_ok as_gp as_tp.
 Let RNG_W := @LeafCgKit.RNG_W world w_H.

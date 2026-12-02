@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: copied unchanged; from linux-process-semantics theories/Common/MallocDefs.v at 2afba80c0da4 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * MallocDefs — shared pure definitions for the musl mallocng summaries
       (enframe / malloc side and free side).  No proofs about code here,

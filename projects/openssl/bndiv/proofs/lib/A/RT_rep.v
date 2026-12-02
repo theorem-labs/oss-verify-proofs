@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved clause of [ARTM_A] admits the launch's vDSO tail, at most two reserved entries kept apart from every mapping; helper lemmas [artm_rf_apart], [artm_res_free_in_maps], [artm_res_cons] and [artm_res_incl] added); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import Permutation.
@@ -221,7 +222,7 @@ Definition artm_sys (Σ : rtsA) (mo : Model) : Prop :=
   (* [comment removed for export] *)
   /\ NodesA_madv.noaccess_pos mo.
 
-(* The reserved clause ADMITS A TAIL.  Measured: a farm round
+(* The reserved clause ADMITS A TAIL.  Measured: a build-cluster round
     reports AxA/BridgeA.v:146 "The term M1 has type
    [exists rx, vm_reserved (m_vmmaps model) = segments_reserved asegs ++ rx /\ ...]
    while it is expected to have type [vm_reserved (m_vmmaps model) =
@@ -232,7 +233,7 @@ Definition artm_sys (Σ : rtsA) (mo : Model) : Prop :=
 
    ARTM_A is tree-local: it is named in no published file of this unit (0 hits in
    Statements.v and in all thirteen proofs/*/Proof.v), so restating it surfaces nothing.
-   Ported per hunk from bignum BgA/RT_rep.v:232-330 (itself from openssl/ct
+   Ported per hunk from bignum BgA/RT_rep.v:234-354 (itself from openssl/ct
    CtA/RT_rep.v:255-261), with the names checked at both ends rather
    than sed'd: the two trees' RT_sys files differ by 19 to 72 lines, so they are twins
    in shape and not in text. *)
@@ -248,7 +249,7 @@ Definition ARTM_A (Σ : rtsA) (mo : Model) : Prop :=
    single application and the argument is written down once.  PRIVATE copy of
    [region_free_apart]: the unit's own copy lives in A/RT_sys_grant.v, which is
    DOWNSTREAM of this file, so calling it here would fail to resolve -- bignum hit
-   exactly that in a farm round. *)
+   exactly that in a build-cluster round. *)
 Lemma artm_rf_apart : forall l (lo n : word) e, region_free l lo n = true -> In e l ->
   apart (bv_unsigned lo) (bv_unsigned n) (bv_unsigned (fst e)) (bv_unsigned (snd e)).
 Proof.
@@ -298,7 +299,7 @@ Proof.
   unfold apart in X. cbn [fst snd] in X. unfold iv_apart.
   (* THE SAME DEFECT I ALREADY FIXED IN bignum, AND I SHIPPED IT HERE MYSELF:
      copied this helper from bignum's then-current text, which still carried it.
-     a farm round reports :298 characters 8-22 "Unable to apply lemma of
+     a build-cluster round reports :298 characters 8-22 "Unable to apply lemma of
      type b1 && b2 = false <-> ... on hypothesis of type bv_unsigned p.1 + bv_unsigned
      p.2 <= bv_unsigned b \/ ...".  [artm_rf_apart] concludes [apart ...] and the
      [unfold apart] above has ALREADY turned it into that disjunction, so there is no

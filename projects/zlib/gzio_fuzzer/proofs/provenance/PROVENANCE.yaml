@@ -1,0 +1,225 @@
+schema: oss-verify-proofs build record v1
+entry_point:
+  project: zlib
+  harness: gzio_fuzzer
+  function: LLVMFuzzerTestOneInput
+  records:
+  - projects/zlib/project.yaml
+  - projects/zlib/gzio_fuzzer/harness.yaml
+upstream:
+  name: zlib
+  repository: https://github.com/madler/zlib
+  commit: 99623ef7097352da7993ba614161fd6a311e046e
+  licence: Zlib
+  patch_count: 13
+  licence_evidence: 'LICENSE of the repository at the pinned commit 99623ef7 ((C) 1995-2026 Jean-loup Gailly and Mark Adler:
+    the Zlib licence), the text in LICENSES/zlib-LICENSE'
+oss_fuzz:
+  repository: https://github.com/google/oss-fuzz
+  commit: bd2ce21991a94a362b92fb1bf25f86d5a1a60842
+  path: projects/zlib
+harness:
+  origin: oss-fuzz
+  source:
+    files:
+    - source/gzio_fuzzer.c
+    from:
+      repository: https://github.com/google/oss-fuzz
+      commit: fadbcdfb9e96aaa26734fbc936ab64a6f4f18ab4
+      path: projects/zlib/gzio_fuzzer.c
+    modified: true
+    licence: Apache-2.0
+  modifications:
+  - Linked against zlib 1.4 at commit 99623ef7.
+  - zlib carries the public inflate fix https://github.com/madler/zlib/pull/1390 in every build.
+  - zlib carries the public gzseek fix https://github.com/madler/zlib/pull/1361 in every build.
+  - The harness source differs from the upstream file at the pinned commit, by the OSS-Fuzz harness fixes google/oss-fuzz
+    pull requests 16316 and 16411; the copy in source/ is the file as built.
+  - In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only
+    on its input.
+  - A small driver reads the input file, calls the harness one to four times and prints each return value.
+port:
+  repository: theorem-labs/oss-verify
+  commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
+  path: projects/zlib
+  tools:
+    commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
+    paths:
+    - src/
+    - seeds/
+    - infra/
+    built: 7d8606d83a8b0e57b3e149512c4c3542021fcf76
+    how: 'the build ran oss-verify''s src/, seeds/ and infra/ at this commit on its own projects/zlib/ (oss-verify check --no-shell
+      --twice zlib): the commit built (oss_verifier.commit in port/manifest.yaml, modified false) is 7d8606d83a8b0e57b3e149512c4c3542021fcf76,
+      which tools/enroll/port-commit makes of this commit'
+  asset:
+    file: zlib-port.tar.zst
+    bytes: 984394
+    sha256: 4d030ba29325e7f19946cad0e4c1898b6d069d08312ae858bda8575f07808a1f
+  files: port/projects/zlib/ (the port's files for the project at the commit, less its seed corpora and other binary or derived
+    files, which the port archive carries) and port/manifest.yaml (the manifest of PYTHONPATH=src python3 -P -m oss_verify
+    check --twice, less its host keys)
+  patches:
+  - file: zlib-checksum_fuzzer.0001-inflate-memerr-totals.patch
+    sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
+    harness: checksum_fuzzer
+  - file: zlib-gzio_fuzzer.0001-inflate-memerr-totals.patch
+    sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
+    harness: gzio_fuzzer
+  - file: zlib-gzio_fuzzer.0002-gzseek-after-pushback.patch
+    sha256: 5ed509604e4fe644ab757b7f84cc435acd4a6c903d33d12dd8d3b0b84701614d
+    harness: gzio_fuzzer
+  - file: zlib-compress_fuzzer.0001-oss-fuzz-16582.patch
+    sha256: 86b2a60a857b390112ae2c9861239023ff3bc0e076855b238b23deac06f81911
+    harness: compress_fuzzer
+  - file: zlib-gzio_fuzzer.0003-oss-fuzz-16316.patch
+    sha256: e5ef8c228e95b04a780a8503f99d4a784de05929b06d82e8fd6e6dba842ff3c0
+    harness: gzio_fuzzer
+  - file: zlib-gzio_fuzzer.0004-oss-fuzz-16411.patch
+    sha256: 1fb11c086e4b25366679dfbb76f6c94cba7c3ea5fa4e4991735be126483adf70
+    harness: gzio_fuzzer
+  - file: zlib-minigzip_fuzzer.0002-oss-fuzz-16428.patch
+    sha256: 14c07eb4fa20d22731c990453538c4f77f69e9eda63b56c1ff49754c8d677636
+    harness: minigzip_fuzzer
+  - file: zlib-minigzip_fuzzer.0003-oss-fuzz-16429.patch
+    sha256: 3aa6a715c6f40375527941e2da7451c95f148f5b8b0d6aadf0a82c58df101a7b
+    harness: minigzip_fuzzer
+  - file: zlib-minigzip_fuzzer.0004-uncompress-failure-skips-check.patch
+    sha256: 1c1bb4839fa1422a1885ffcad9d94014e671c9058f2c5e7a1b8795d883c81a05
+    harness: minigzip_fuzzer
+  - file: zlib-sysfail_fuzzer.0001-inflate-memerr-totals.patch
+    sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
+    harness: sysfail_fuzzer
+  - file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
+    sha256: fc618f25df243634ce717ac90700287ee75da061c134b7f4816e152319da2488
+    harness: sysfail_fuzzer
+  - file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch
+    sha256: deb5cfcea724ffd480e2418e89242a4b8b6e9b77a3e2c610b6f890d1c931a127
+    harness: sysfail_fuzzer
+  - file: zlib-sysfail_fuzzer.0004-gzwrite-finish-reset-on-failed-write.patch
+    sha256: b9e4b8a7249203792c17889963e39186176dbbaf880fff0ccbd86c971862b6b8
+    harness: sysfail_fuzzer
+  build_system: 'cmake (projects/zlib/build.sh of the port: oft_build_cmake)'
+  how_to_rebuild: 'as docs/reproducing.md: unpack zlib-port.tar.zst and, from it, run PYTHONPATH=src python3 -P -m oss_verify
+    check --no-shell --lock <projects/zlib/gzio_fuzzer/harness.yaml of this repository> zlib; it builds zlib at the commit
+    the lock names, on the builder image project.yaml names, and compares each binary'
+toolchain:
+  clang: 20.1.8
+  builder_image: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  images:
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:c7c5abdc2676e121ca7532b553a83148b384001a553b6ffea63b1911848fd711
+  static_asan:
+    repository: https://github.com/theorem-labs/static-asan
+    commit: b05061352064fa2be1813ac5429149f3de5f057d
+    note: 'the published source of the compiler image''s static AddressSanitizer: its toolchain/ and patches/ are those the
+      image was built from, with comments and patch descriptions edited for publication (toolchain-src.tar.zst holds this
+      commit). Building it gives the image''s libclang_rt.builtins.a and musl libc.a byte for byte; its libclang_rt.asan.a
+      and asan_cxx.a differ from the image''s only in DWARF line tables, which --strip-all removes from the binaries'
+    image_runtime_md5:
+      libclang_rt.asan.a: 91ba024da5ddacd96dc1c7588e5763b3
+      libclang_rt.asan_cxx.a: 2c6e776abd494934481b3f47ff030052
+      libclang_rt.builtins.a: 1f3d379aa7d4de2dcf11254b8f493a29
+      libc.a: 485eb64c0b7397bfea554a9cdf8e352c
+binaries:
+- build: plain
+  file: gzio_fuzzer.plain
+  bytes: 114352
+  sha256: 422241d8c41a29c9dcbdc3fd982615aa9bb222a7f6e843122422fe30cab67cc6
+- build: ubsan
+  file: gzio_fuzzer.ubsan
+  bytes: 128336
+  sha256: 6b00e7bb527f1b99f69898ecd6f492d21cc16d416cbf24bf6b16925acdb01ca5
+- build: asan
+  file: gzio_fuzzer.asan
+  bytes: 758696
+  sha256: 2ba17c6d4200b42164bf09e5f46006f9b54719d70916c7821a3ec0597f5381c5
+- build: asan-ubsan
+  file: gzio_fuzzer.asan-ubsan
+  bytes: 769224
+  sha256: ad203ded4638fb44d1238b0ff1aed11a737a22b8a7418184dbfbe7701eddfe54
+binary_asset:
+  file: zlib-bin.tar.zst
+  bytes: 2363201
+  sha256: 4ec9158d23b89c9fba31d0663a2634fdce346ff62c71ba86f1fadca441ac04ca
+source_asset:
+  src:
+    file: zlib-src.tar.zst
+    bytes: 2099066
+    sha256: 1fe6433d1e7b99d6ebd0f153a98055d4677cd2fe5514b94b9ff46008cf102afa
+  src_manifest:
+    file: zlib-src.MANIFEST.tsv
+    bytes: 34386
+    sha256: 32ced9c970f3537335d6337c2e5e2cf17a144e006615e630c309fafafa6de0fd
+rebuild:
+- 'the port''s second build (port/manifest.yaml, rebuild: kind same-host, result identical) gave all 56 binaries of the 14
+  harnesses the SHA-256s of the first, these four among them'
+proofs:
+  licence: Apache-2.0 OR MIT for the 1207 library files of lib/plain_halts_any_exit/ and the 1479 of
+    lib/ubsan_halts_any_exit/ and the 1690 of lib/ubsan_agrees_alloc_forced_only/ and the 2055 of
+    lib/asan_halts_any_exit/ and the 2447 of lib/asan_agrees_alloc_forced_only/ and the 2068 of
+    lib/asan_ubsan_halts_any_exit/ and the 2458 of lib/asan_ubsan_agrees_alloc_forced_only/ that carry Anthropic's
+    licence header; for the 1 proof file of lib/plain_halts_any_exit/ and the 1 of lib/ubsan_halts_any_exit/ and the 1
+    of lib/ubsan_agrees_alloc_forced_only/ and the 8 of lib/asan_halts_any_exit/ and the 8 of
+    lib/asan_agrees_alloc_forced_only/ and the 13 of lib/asan_ubsan_halts_any_exit/ and the 13 of
+    lib/asan_ubsan_agrees_alloc_forced_only/ whose first line says that they state or restate instruction words of the
+    task's compiled program, the licences of the components below, whose object code those instruction words are
+    (LICENSES/anthropic-proofs-NOTICE, class 3); MIT, the repository's licence (LICENSE), for the other files, which
+    were written for this repository
+  texts:
+  - LICENSES/anthropic-proofs-LICENSE
+  - LICENSES/anthropic-proofs-LICENSE-MIT
+  - LICENSES/anthropic-proofs-NOTICE
+  texts_location: the repository's top directory
+  modified: each changed file carries one line under its licence header saying so; the 0 files that are byte for byte their
+    source carry none
+licence:
+  components:
+  - component: zlib
+    files: '-'
+    licence: Zlib
+    evidence: 'LICENSE of the repository at the pinned commit 99623ef7 ((C) 1995-2026 Jean-loup Gailly and Mark Adler: the
+      Zlib licence), the text in LICENSES/zlib-LICENSE'
+    texts:
+    - LICENSES/zlib-LICENSE
+  - component: OSS-Fuzz harness
+    files: gzio_fuzzer.c
+    licence: Apache-2.0
+    evidence: the file's own header, source/gzio_fuzzer.c:1-16 (Copyright 2025 Google LLC; Licensed under the Apache License,
+      Version 2.0); it is projects/zlib/gzio_fuzzer.c of google/oss-fuzz at fadbcdfb, the commit harness.yaml names, with
+      the harness fixes of google/oss-fuzz pull requests 16316 and 16411 applied (port.patches zlib-gzio_fuzzer.0003-oss-fuzz-16316.patch
+      and zlib-gzio_fuzzer.0004-oss-fuzz-16411.patch); without them it is the same bytes as its copy in zlib-src.tar.zst
+    texts:
+    - LICENSES/oss-fuzz-LICENSE
+  - component: musl libc (static)
+    files: '-'
+    licence: MIT
+    evidence: musl COPYRIGHT; linked in every build
+    texts:
+    - LICENSES/musl-COPYRIGHT
+  - component: 'LLVM runtimes: compiler-rt builtins; in ASan builds the sanitizer runtime and libunwind; libc++/libc++abi
+      in C++ programs'
+    files: '-'
+    licence: Apache-2.0 WITH LLVM-exception
+    evidence: LICENSE.TXT of compiler-rt, libunwind, libc++ and libc++abi at llvmorg-20.1.8 (87f0227c)
+    texts:
+    - LICENSES/llvm-compiler-rt-LICENSE.TXT
+    - LICENSES/llvm-libunwind-LICENSE.TXT
+    - LICENSES/llvm-libcxx-LICENSE.TXT
+    - LICENSES/llvm-libcxxabi-LICENSE.TXT
+  - component: static-asan patches compiled into the ASan runtime and musl
+    files: '-'
+    licence: MIT
+    evidence: LICENSE of theorem-labs/static-asan at b0506135 (MIT for Theorem Labs work; the LLVM and musl code it patches
+      keeps its own licence)
+    texts:
+    - LICENSES/static-asan-LICENSE
+  - component: 'the OSS Verify port''s driver (infra/base-builder/driver/: cli.c, adapter.c and the headers they include,
+      and the seals wrap_getenv.c, wrap_mkstemp.c and wrap_getpid.c), linked into every build'
+    files: '-'
+    licence: MIT OR Apache-2.0
+    evidence: 'NOTICE of theorem-labs/oss-verify at 4cea2ff, lines 7 and 8: "The driver, infra/base-builder/driver/, is licensed
+      under the MIT licence (LICENSES/MIT.txt) or the Apache License, Version 2.0, at your option (MIT OR Apache-2.0)"'
+    texts:
+    - LICENSES/oss-verify-MIT.txt
+    - LICENSES/oss-verify-LICENSE

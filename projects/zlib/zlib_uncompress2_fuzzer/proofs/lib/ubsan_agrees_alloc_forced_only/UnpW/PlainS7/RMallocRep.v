@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -11,9 +13,9 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Export MM15.MallocRep.
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require Export PImg.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require Import PImgRun.  (* a worker (A1) miss kit *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require Import PImgRun.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM08. Import SM08. Import SM08.MallocCtrl.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.ProgDeps.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require PM01.
@@ -26,7 +28,7 @@ Open Scope Z_scope.
 (* [comment removed for export] *)
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition RCTX : Z := 0x932c0.
 Definition RMLOCK : Z := 0x932b8.
 Definition RLIBC : Z := 0x93248.
@@ -57,7 +59,7 @@ Definition runlock_entry : Z := 0x20a60.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* a worker (A1) route (A) (B1): the malloc model's reserved list = the image's reservations ++ the run's vDSO pair
+(* route (A): the malloc model's reserved list = the image's reservations ++ the run's vDSO pair
    in the model's (base, length) form (RunHit.vdso_resvZ = Spec/KLink vdso_resv_of unfolded) *)
 Definition ref_reserved : list (Z * Z) := [(0x10000, 0x4000); (0x14000, 0xd000); (0x21000, 0x1000); (0x22000, 0x72000)] ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb.
 
@@ -290,7 +292,7 @@ Lemma rreserved_disjoint : forall b n, ranges_free ref_reserved b n = true ->
   (b + n <= 0x10000 \/ 0x14000 <= b) /\ ((b + n <= 0x14000 \/ 0x21000 <= b)
   /\ (b + n <= 0x21000 \/ 0x22000 <= b) /\ (b + n <= 0x22000 \/ 0x94000 <= b)).
 Proof.
-  intros b n H. unfold ranges_free, ref_reserved in H. rewrite forallb_app in H. apply andb_prop in H as [H _].  (* a worker (B1): the image part *)
+  intros b n H. unfold ranges_free, ref_reserved in H. rewrite forallb_app in H. apply andb_prop in H as [H _].  (* the image part *)
   cbn [forallb fst snd] in H.
   unfold iv_disjoint in H. rewrite !Bool.andb_true_iff, !Bool.orb_true_iff, !Z.leb_le in H. lia.
 Qed.

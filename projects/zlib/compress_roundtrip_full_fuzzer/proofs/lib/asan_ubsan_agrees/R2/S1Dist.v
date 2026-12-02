@@ -1,0 +1,246 @@
+(** * R2.S1Dist — the distance decode and its extra bits, both machines, into MATCH (            ,           ; S1)
+
+    [LB2]: from the distance decode's entry ([DCtx]) the fast [dodist 4] and the slow DIST .. DISTEXT reach either
+    the invalid-distance-code break or MATCH's context ([MCtx]), which S1_match finishes. *)
+
+From Stdlib Require Import ZArith List Bool Lia.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.R2 Require Import ZSem ZMore S1Fast S1Bits S1Copy S1Fwd S1Slow S1Arms S1Pre
+  S1Len S1Lit S1Mat S1Mrun S1Ext.
+Local Open Scope Z_scope.
+
+(** The distance's extra-bit pulls stay inside the bytes the position budget allows. *)
+Lemma dextra_ok : forall x f r E L5,
+  BS (x_input x) f r -> 0 <= E <= 16 -> f_bits f < 64 -> f_in f <= L5 ->
+  8 * f_in f - f_bits f + E <= 8 * L5 -> Bytes (x_input x) (ir_next r) L5 ->
+  BS (x_input x) (dextra x E f) r /\ E <= f_bits (dextra x E f) /\ f_bits (dextra x E f) < 64
+  /\ 8 * f_in (dextra x E f) - f_bits (dextra x E f) = 8 * f_in f - f_bits f /\ f_in (dextra x E f) <= L5
+  /\ f_out (dextra x E f) = f_out f /\ f_ob (dextra x E f) = f_ob f /\ f_len (dextra x E f) = f_len f
+  /\ f_dist (dextra x E f) = f_dist f.
+Proof.
+  intros x f r E L5 Hbs HE H64 Hin Hpos Hby.
+  pose proof (bs_bits_nonneg _ _ _ Hbs) as B0. pose proof (bs_bits _ _ _ Hbs) as Bi. pose proof (bs_ahead _ _ _ Hbs) as Ah.
+  unfold dextra. destruct (Z.ltb_spec (f_bits f) E) as [Lt|Ge].
+  - assert (B1 : BS (x_input x) (fpull x f) r)
+      by (apply BS_fpull; [exact Hbs | apply (Bytes_sub _ _ _ _ _ Hby); lia | lia]).
+    destruct (fpull_fields x f) as (O1 & Ob1 & L1 & D1 & P1 & Fr1 & I1 & Bt1). rewrite wrap32_id in Bt1 by lia.
+    destruct (Z.ltb_spec (f_bits (fpull x f)) E) as [Lt2|Ge2].
+    + assert (B2 : BS (x_input x) (fpull x (fpull x f)) r)
+        by (apply BS_fpull; [exact B1 | apply (Bytes_sub _ _ _ _ _ Hby); lia | lia]).
+      destruct (fpull_fields x (fpull x f)) as (O2 & Ob2 & L2 & D2 & P2 & Fr2 & I2 & Bt2).
+      rewrite wrap32_id in Bt2 by lia.
+      split; [exact B2|]. repeat split; first [lia | congruence].
+    + split; [exact B1|]. repeat split; first [lia | congruence].
+  - split; [exact Hbs|]. repeat split; first [lia | reflexivity].
+Qed.
+
+Lemma dbase_fields : forall x ed g, f_out (dbase x ed g) = f_out (dextra x (Z.land (code_op ed) 15)
+    (fset_dist (fdrop g (code_bits ed)) (code_val ed)))
+  /\ f_ob (dbase x ed g) = f_ob (dextra x (Z.land (code_op ed) 15) (fset_dist (fdrop g (code_bits ed)) (code_val ed)))
+  /\ f_len (dbase x ed g) = f_len (dextra x (Z.land (code_op ed) 15) (fset_dist (fdrop g (code_bits ed)) (code_val ed)))
+  /\ f_in (dbase x ed g) = f_in (dextra x (Z.land (code_op ed) 15) (fset_dist (fdrop g (code_bits ed)) (code_val ed))).
+Proof. intros. repeat split. Qed.
+
+Lemma LB2 : forall fl x s f v g2 wZ, TabOK s (is_distcode s) (is_distbits s) false -> DCtx fl x s f v g2 wZ ->
+  match dodist 4 x s (code_at s (is_distcode s) (Z.land (f_hold (fpull2_if x g2)) (x_dmask x))) (fpull2_if x g2) with
+  | FCont f' => exists v', Steps ivar_slow fl v v' /\ FR x s f' v' /\ SAME v v' /\ ir_bits (w_r v') < 8
+  | FBreak f' mode msg =>
+      exists v', Steps ivar_slow fl v v' /\ is_mode (w_s v') = mode /\ FRc x s f' v' /\ SAME v v'
+                 /\ ic_msg (w_c v') = match msg with Some m => m | None => ic_msg (w_c v) end
+                 /\ ir_bits (w_r v') < 8
+  end.
+Proof.
+  intros fl x s f v g2 wZ Td D.
+  pose proof D as [Dfr Dx Dout Din Dby Dsane Ddisp Dc Ds Dlen Drs Dav Dbs Db8 DL Dpos D64 Do Dob Dinb].
+  pose proof Dfr as [Hm Fr]. pose proof Fr as [Fs Fi Fo Fp Fl Fw Fa Fah Fb Fh Fc F64 Fn0 Finb Fbeg Frm].
+  pose proof Dx as (Xws & Xwh & Xwn & Xwi & Xlm & Xdm & Xsa & Xw0 & Xbeg & Xend & Xlast).
+  destruct (iclean_fields _ _ Ds) as (Ec & Elc & Elb & Edc & Edb & Ewin & Ews & Ewh & Ewn & Esa).
+  pose proof Drs as (Rp & Rl & Ri & Ro & Rr & Rn).
+  assert (Fb0 : 0 <= f_bits f) by (rewrite Fb; pose proof (bs_bits_nonneg _ _ _ (BS_of_FRc _ _ _ _ Fr)); lia).
+  (* the fast pre-pull *)
+  destruct (fpull2_ok x g2 (w_r wZ) Dbs D64 ltac:(intros Hlt i Hi; apply Dby; lia))
+    as (Bs3 & L15 & L64 & Cs3 & O3 & Ob3 & Ln3 & D3).
+  set (f3 := fpull2_if x g2) in *.
+  assert (P3 : 8 * f_in f3 - f_bits f3 = 8 * f_in g2 - f_bits g2 /\ f_in f3 <= f_in g2 + 2)
+    by (destruct Cs3 as [(Lt & I & Bt)|(Ge & E)]; [lia | rewrite E; lia]).
+  destruct P3 as [P3 I3].
+  (* the fast decode *)
+  rewrite dodist_dec by (first [exact Td | exact Xdm | exact (proj1 (BS_fhold_range _ _ _ Bs3
+                          ltac:(intros i Hi; apply Dby; lia)))]).
+  destruct (fdec s (is_distcode s) (is_distbits s) f3) as [ed g3] eqn:Fde. cbn [fst snd].
+  (* the slow decode *)
+  assert (T0 : TabOK (w_s wZ) (is_distcode (w_s wZ)) (is_distbits (w_s wZ)) false)
+    by (rewrite Edc, Edb; apply (TabOK_codes s); [symmetry; exact Ec | exact Td]).
+  destruct (SDEC_ok (is_distcode (w_s wZ)) (is_distbits (w_s wZ)) false TD DISTK f3 (x_last x + 5) wZ T0
+              (fun i Hi => TD_iff _ _ _ _ T0 Hi) ltac:(rewrite Dc, Fi; exact Bs3) L15 L64 Dav ltac:(lia) ltac:(lia)
+              ltac:(rewrite Dc, Fi; intros i Hi; apply Dby; lia))
+    as (w4 & E4 & C4 & (b4 & S4) & Bs4 & Rs4 & Av4 & Lf4 & Fb4 & Dis4).
+  assert (Fd : fdec (w_s wZ) (is_distcode (w_s wZ)) (is_distbits (w_s wZ)) f3 = fdec s (is_distcode s) (is_distbits s) f3)
+    by (rewrite Edc, Edb; apply fdec_codes; exact Ec).
+  unfold dec_g, dec_e in *. rewrite Fd, Fde in *. cbn [fst snd] in *.
+  assert (B48 : ir_bits (w_r w4) < 8) by (destruct Dis4 as [Lt|[Le Eq]]; [exact Lt|];
+                                          pose proof (cons_at_nonneg (w_s wZ) (is_distcode (w_s wZ))
+                                                        (is_distbits (w_s wZ)) (ir_hold (w_r wZ))); lia).
+  assert (G3 : f_in g3 = f_in f3 /\ f_out g3 = f_out f3 /\ f_ob g3 = f_ob f3 /\ f_len g3 = f_len f3
+               /\ f_dist g3 = f_dist f3 /\ f_bits g3 <= f_bits f3 /\ f_bits f3 - f_bits g3 + code_bits ed <= 15
+               /\ f_bits (fdrop g3 (code_bits ed)) = f_bits g3 - code_bits ed).
+  { unfold fdec in Fde. cbv zeta in Fde. destruct Td as (Hr & _ & Hent).
+    assert (Ri' : 0 <= f_hold f3 mod 2 ^ is_distbits s < 2 ^ is_distbits s)
+      by (apply Z.mod_pos_bound; apply pow2_pos; lia).
+    pose proof (code_bits_range ed) as Cre.
+    destruct ((1 <=? code_op (code_at s (is_distcode s) (f_hold f3 mod 2 ^ is_distbits s)))
+              && (code_op (code_at s (is_distcode s) (f_hold f3 mod 2 ^ is_distbits s)) <=? 15)) eqn:Lk;
+      injection Fde as <- <-.
+    - destruct (Hent _ Ri') as [[[Lf0 _] _]|(_ & Cb & Ro' & _ & Sub)].
+      + exfalso. apply andb_true_iff in Lk. destruct Lk as [K1 K2]. apply Z.leb_le in K1, K2.
+        cbv beta iota in Lf0. destruct Lf0 as [L|[_ L]]; [lia|].
+        destruct (link_bits _ (conj K1 K2)) as (_ & B & _). contradiction.
+      + assert (Rj : 0 <= (f_hold f3 / 2 ^ code_bits (code_at s (is_distcode s) (f_hold f3 mod 2 ^ is_distbits s)))
+                          mod 2 ^ code_op (code_at s (is_distcode s) (f_hold f3 mod 2 ^ is_distbits s))
+                     < 2 ^ code_op (code_at s (is_distcode s) (f_hold f3 mod 2 ^ is_distbits s)))
+          by (apply Z.mod_pos_bound; apply pow2_pos; pose proof (code_op_range
+                (code_at s (is_distcode s) (f_hold f3 mod 2 ^ is_distbits s))); lia).
+        destruct (Sub _ Rj) as [_ Cs]. rewrite Cb in *.
+        unfold fdrop; cbn [fset_bits fset_hold f_in f_out f_ob f_len f_dist f_bits].
+        rewrite (wrap32_id (f_bits f3 - is_distbits s)) by lia. rewrite wrap32_id by lia.
+        repeat split; try reflexivity; lia.
+    - destruct (Hent _ Ri') as [[_ Cb]|(Lk2 & _)].
+      + unfold fdrop; cbn [fset_bits fset_hold f_bits]. rewrite wrap32_id by lia.
+        repeat split; try reflexivity; lia.
+      + exfalso. unfold is_link in Lk2. apply andb_false_iff in Lk.
+        destruct Lk as [K|K]; apply Z.leb_gt in K; lia. }
+  destruct G3 as (G3i & G3o & G3ob & G3l & G3d & G3b & G3c & G3g).
+  pose proof Lf4 as [Lf4o _].
+  pose proof (code_op_range ed) as Ror.
+  assert (Fdisp4 : dispatch ivar_slow fl v = DISTK ed w4) by (rewrite Ddisp, arm_DIST_slow; exact E4).
+  pose proof Rs4 as (Rp4 & Rl4 & Ri4 & Ro4 & Rr4 & Rn4).
+  cbv beta iota in Lf4o. destruct Lf4o as [Lb|[L16 L64']].
+  - (* a distance base *)
+    rewrite dodist1_base by lia.
+    destruct (base_bits (code_op ed) ltac:(lia)) as (B16 & B32 & B64 & B240 & B15 & B0).
+    set (E2 := Z.land (code_op ed) 15) in *.
+    set (gd := fdrop g3 (code_bits ed)) in *.
+    set (gdd := fset_dist gd (code_val ed)).
+    pose proof (code_val_range ed) as Cv.
+    assert (Bsdd : BS (x_input x) gdd (w_r w4)) by (apply (BS_ext _ gd _ (w_r w4)); [rewrite <- Fi, <- Dc, <- C4 in *; exact Bs4 | reflexivity..]).
+    pose proof (code_bits_range ed) as Cre0.
+    assert (Bgd : f_bits gdd = f_bits g3 - code_bits ed) by (change (f_bits gdd) with (f_bits gd); exact G3g).
+    assert (Ingd : f_in gdd = f_in g3) by reflexivity.
+    assert (Pgd : 8 * f_in gdd - f_bits gdd <= 8 * f_in f - f_bits f + 35) by (rewrite Bgd, Ingd; lia).
+    assert (Igd : f_in gdd <= x_last x + 5) by (rewrite Ingd; lia).
+    destruct (dextra_ok x gdd (w_r w4) E2 (x_last x + 5) Bsdd ltac:(lia) ltac:(rewrite Bgd; lia)
+                Igd ltac:(lia) ltac:(intros i Hi; apply Dby; lia))
+      as (Bsx & Ex & E64 & Px & Ix & Ox & Obx & Lx & Dx2).
+    set (fdd := dextra x E2 gdd) in *.
+    assert (Edbase : dbase x ed g3 = fdrop (fset_dist fdd (wrap32 (f_dist fdd + Z.land (wrap32 (f_hold fdd)) (zmask E2)))) E2)
+      by reflexivity.
+    rewrite Edbase.
+    rewrite land_wrap32_zmask by lia.
+    pose proof (Z.mod_pos_bound (f_hold fdd) (2 ^ E2) ltac:(apply pow2_pos; lia)) as Mb.
+    assert (P2E : 2 ^ E2 <= 2 ^ 13) by (apply Z.pow_le_mono_r; [lia | unfold E2 in *; lia]).
+    change (2 ^ 13) with 8192 in P2E.
+    assert (Fdx : f_dist fdd = code_val ed) by (rewrite Dx2; reflexivity).
+    (* the slow DISTEXT up to MATCH *)
+    set (sE := iset_extra (iset_offset (w_s w4) (code_val ed)) E2).
+    set (wE := wset_s (wset_s w4 sE) (iset_mode sE DISTEXT)).
+    assert (EE : DISTK ed w4 = arm_DISTEXT ivar_slow wE)
+      by (unfold DISTK; apply Z.eqb_eq in B64; rewrite B64; reflexivity).
+    assert (XE : is_extra (w_s wE) = E2) by reflexivity.
+    assert (OE : is_offset (w_s wE) = code_val ed) by reflexivity.
+    assert (CE : w_c wE = w_c w4) by reflexivity. assert (RE : w_r wE = w_r w4) by reflexivity.
+    assert (SE : iclean (w_s wE) = iclean s)
+      by (unfold wE, sE; cbn [w_s wset_s]; rewrite iclean_mode, iclean_extra, iclean_offset, S4, iclean_back; exact Ds).
+    assert (LE : is_length (w_s wE) = f_len g2) by (unfold wE, sE; cbn [w_s wset_s is_length iset_mode iset_extra iset_offset];
+                                                    rewrite S4; cbn [is_length iset_back]; exact Dlen).
+    assert (Hlen5 : f_len (fdrop (fset_dist fdd (wrap32 (f_dist fdd + f_hold fdd mod 2 ^ E2))) E2) = f_len g2)
+      by (cbn [f_len fdrop fset_dist fset_bits fset_hold]; rewrite Lx; unfold gdd, gd; cbn [f_len fset_dist fdrop fset_bits
+           fset_hold]; rewrite G3l; exact Ln3).
+    destruct (Z.eqb_spec E2 0) as [E20|E2n].
+    + (* no distance extra bits *)
+      set (wM := wset_s wE (iset_mode (w_s wE) MATCH)).
+      assert (Bd0 : BS (x_input x) (fdrop (fset_dist fdd (wrap32 (f_dist fdd + f_hold fdd mod 2 ^ E2))) E2) (w_r wM)).
+      { apply (BS_ext _ fdd _ (w_r w4)); [exact Bsx | cbn [f_in fdrop fset_dist fset_bits fset_hold]; reflexivity
+        | cbn [f_bits fdrop fset_dist fset_bits fset_hold]; rewrite E20; rewrite wrap32_id by lia; lia
+        | cbn [f_hold fdrop fset_dist fset_bits fset_hold]; rewrite E20; apply Z.shiftr_0_r | reflexivity..]. }
+      apply (S1_match fl x s f v _ wM).
+      constructor; try exact Dfr; try exact Dx; try exact Dout; try exact Dsane.
+      * rewrite Fdisp4, EE, arm_DISTEXT_slow, XE, E20. reflexivity.
+      * reflexivity.
+      * unfold wM; cbn [w_c wset_s]. rewrite CE, C4. exact Dc.
+      * unfold wM; cbn [w_s wset_s]. rewrite iclean_mode. exact SE.
+      * unfold wM; cbn [w_r wset_s]. rewrite RE. exact (RegsSame_trans _ _ _ Drs Rs4).
+      * unfold wM; cbn [w_r wset_s]. rewrite RE. exact Av4.
+      * exact Bd0.
+      * unfold wM; cbn [w_r wset_s]. rewrite RE. exact B48.
+      * unfold wM; cbn [w_s wset_s is_offset iset_mode]. rewrite OE.
+        cbn [f_dist fdrop fset_dist fset_bits fset_hold]. rewrite Fdx, E20. change (2 ^ 0) with 1.
+        rewrite Z.mod_1_r, Z.add_0_r, wrap32_id by lia. reflexivity.
+      * unfold wM; cbn [w_s wset_s is_length iset_mode]. rewrite LE, Hlen5. reflexivity.
+      * rewrite Hlen5. exact DL.
+      * cbn [f_dist fdrop fset_dist fset_bits fset_hold]. rewrite Fdx. rewrite wrap32_id by lia. lia.
+      * cbn [f_out fdrop fset_dist fset_bits fset_hold]. rewrite Ox. unfold gdd, gd; cbn [f_out fset_dist fdrop fset_bits
+          fset_hold]. rewrite G3o, O3. exact Do.
+      * cbn [f_ob fdrop fset_dist fset_bits fset_hold]. rewrite Obx. unfold gdd, gd; cbn [f_ob fset_dist fdrop fset_bits
+          fset_hold]. rewrite G3ob, Ob3. exact Dob.
+      * cbn [f_bits fdrop fset_dist fset_bits fset_hold]. rewrite wrap32_id by lia. lia.
+      * cbn [f_in fdrop fset_dist fset_bits fset_hold]. exact Ix.
+    + (* E2 distance extra bits *)
+      assert (HE2 : 1 <= E2 <= 13) by (unfold E2 in *; lia).
+      destruct (XB_ok (fun s v => iset_offset s (wrap32 (is_offset s + v))) E2 fdd (x_last x + 5) wE
+                  ltac:(rewrite CE, C4, Dc, Fi, RE; exact Bsx) ltac:(lia) ltac:(lia) E64
+                  ltac:(rewrite RE; exact Av4) Ix ltac:(lia)
+                  ltac:(rewrite CE, C4, Dc, Fi, RE; intros i Hi; apply Dby; pose proof Rs4 as (_ & _ & _ & _ & _ & R4n); lia)
+                  ltac:(rewrite RE; exact B48))
+        as (wN & EX & SN & CN & BN & NbN & RsN & AvN & BtN).
+      rewrite CE, C4, Dc, Fi in BN. rewrite RE in RsN.
+      pose proof (bs_bits _ _ _ BN) as BbN. pose proof (bs_ahead _ _ _ BN) as BaN.
+      destruct (drop_regs_same E2 (w_r wN) ltac:(lia) ltac:(lia)) as (Rd & Bd & Nd & Hd).
+      set (wX := back_drop E2 (wset_s wN (iset_offset (w_s wN) (wrap32 (is_offset (w_s wN) + f_hold fdd mod 2 ^ E2))))).
+      set (wM := wset_s wX (iset_mode (w_s wX) MATCH)).
+      apply (S1_match fl x s f v _ wM).
+      constructor; try exact Dfr; try exact Dx; try exact Dout; try exact Dsane.
+      * rewrite Fdisp4, EE, arm_DISTEXT_slow, XE.
+        replace (negb (E2 =? 0)) with true by (symmetry; apply negb_true_iff, Z.eqb_neq; exact E2n).
+        rewrite (abind_ARun _ _ _ _ _ EX). reflexivity.
+      * reflexivity.
+      * unfold wM, wX; cbn [w_c wset_s wset_r back_drop]. rewrite CN, CE, C4. exact Dc.
+      * unfold wM, wX; cbn [w_s wset_s wset_r back_drop]. rewrite iclean_mode, iclean_back, iclean_offset, SN. exact SE.
+      * unfold wM, wX; cbn [w_r wset_s wset_r back_drop].
+        exact (RegsSame_trans _ _ _ Drs (RegsSame_trans _ _ _ Rs4 (RegsSame_trans _ _ _ RsN Rd))).
+      * unfold wM, wX; cbn [w_r wset_s wset_r back_drop]. exact (Avail_drop _ _ _ AvN).
+      * unfold wM, wX; cbn [w_r wset_s wset_r back_drop].
+        apply BS_drop; [apply (BS_ext _ fdd _ (w_r wN)); [exact BN | reflexivity..] | lia | cbn [f_bits fset_dist]; lia].
+      * unfold wM, wX; cbn [w_r wset_s wset_r back_drop]. lia.
+      * unfold wM, wX; cbn [w_s wset_s wset_r back_drop is_offset iset_mode iset_back iset_offset].
+        rewrite SN, OE. cbn [f_dist fdrop fset_dist fset_bits fset_hold]. rewrite Fdx. reflexivity.
+      * unfold wM, wX; cbn [w_s wset_s wset_r back_drop is_length iset_mode iset_back iset_offset].
+        rewrite SN, LE, Hlen5. reflexivity.
+      * rewrite Hlen5. exact DL.
+      * cbn [f_dist fdrop fset_dist fset_bits fset_hold]. rewrite Fdx. rewrite wrap32_id by lia. lia.
+      * cbn [f_out fdrop fset_dist fset_bits fset_hold]. rewrite Ox. unfold gdd, gd; cbn [f_out fset_dist fdrop fset_bits
+          fset_hold]. rewrite G3o, O3. exact Do.
+      * cbn [f_ob fdrop fset_dist fset_bits fset_hold]. rewrite Obx. unfold gdd, gd; cbn [f_ob fset_dist fdrop fset_bits
+          fset_hold]. rewrite G3ob, Ob3. exact Dob.
+      * cbn [f_bits fdrop fset_dist fset_bits fset_hold]. rewrite wrap32_id by lia. lia.
+      * cbn [f_in fdrop fset_dist fset_bits fset_hold]. exact Ix.
+  - (* an invalid distance code *)
+    rewrite dodist1_bad by assumption. pose proof (code_bits_range ed) as Cre1.
+    set (w5 := wset_s (wset_c w4 (icset_msg (w_c w4) MSG_invalid_distance_code)) (iset_mode (w_s w4) BAD)).
+    assert (E5 : DISTK ed w4 = ARun tt w5)
+      by (unfold DISTK; apply Z.eqb_neq in L64'; rewrite L64'; reflexivity).
+    exists w5. split; [eapply St_step; [rewrite Fdisp4; exact E5 | apply St_refl]|].
+    split; [reflexivity|].
+    split.
+    { unfold w5. apply (FRc_after x s f _ v w4); try assumption;
+        cbn [w_s w_c w_r wset_s wset_c ic_input ic_outbuf icset_msg f_out f_ob f_in f_bits fdrop fset_bits fset_hold];
+        first [ rewrite <- Fi, <- Dc; exact Bs4
+              | exact (RegsSame_trans _ _ _ Drs Rs4)
+              | reflexivity | lia | (rewrite wrap32_id by lia; lia)
+              | (rewrite iclean_mode, S4, iclean_back; exact Ds)
+              | (rewrite C4, Dc; exact Fi)
+              | (rewrite C4, Dc, Fo, G3ob, Ob3, Dob; reflexivity)
+              | (rewrite Rp4, Rp, Fp, G3o, O3, Do; reflexivity)
+              | (rewrite Rl4, Rl, Fl, G3o, O3, Do; reflexivity) ]. }
+    split; [unfold SAME, w5; cbn [w_c w_r wset_s wset_c]; rewrite crest_msg, C4, Dc; split; [reflexivity | lia]|].
+    split; [reflexivity|]. exact B48.
+Qed.

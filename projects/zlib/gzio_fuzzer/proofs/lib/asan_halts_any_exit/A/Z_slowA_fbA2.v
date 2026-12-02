@@ -1,0 +1,325 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_slow_fbA.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module names changed; 296 of its 307 lines of code are new or changed and 155 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Z_defl_iface Z_slow_kit Z_slow_model Z_flushpend Z_dkit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel DeflateSafe RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow6.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require DeflateOverlay RefFlushBlk13.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit D_libiface L_libA I_lift X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_env Z_trees_iface Z_defl_iface D_rlkit Z_flushpendA2
+  Z_slowA_defs Z_slowA_kit Z_slowA_pass Z_slowA_kit2 Z_slowA_fbA.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import Fcsr0.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+
+Section FAG.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Hypothesis TRFBLK : tr_flush_block_cpsA RT.
+Hypothesis TRFB : tr_flush_bits_stmtA RT.
+Hypothesis MCPY : memcpy_icontract RT e_asan_memcpy.
+Variables (Σ0 : rts RT) (PMc : Model -> Prop) (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo sp_ : Z).
+Variables (gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (me : mem).
+Hypothesis FDO : fdfs_only PMc.
+Hypothesis MST : mat_stable PMc.
+Hypothesis LO : lo + ZA_SLOW_STACK <= sp_.
+Hypothesis LOS : 0x7fff7f800000 <= lo.
+Hypothesis SPH : sp_ + 16 <= 2^47.
+Hypothesis LAY : dlay_okA haI L.
+Hypothesis BEL : dlay_below L lo sp_.
+Hypothesis IO : dio_sep haI L (zlength inp) (Z.of_nat (length rest0)) lo sp_.
+Hypothesis AL : sp_ mod 16 = 0.
+Hypothesis INO : inp = [] \/ in_chunk (rt_live RT Σ0) (dl_NI L) (zlength inp) \/ in_stk RT Σ0 sp_ (dl_NI L) (zlength inp).
+Hypothesis ONO : rest0 = [] \/ in_chunk (rt_live RT Σ0) (dl_NO L) (Z.of_nat (length rest0)).
+
+Local Notation SI := (SINVA RT Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me).
+Local Ltac walk_cps W c Hc Σ MST := to_cps RT AF W c Hc Σ MST.
+
+Lemma slowA_fbA : forall (T : TSet) (Σc : rts RT) (k : Z) (X : deflate_state),
+  flush_ok X 0 -> ds_lit_bufsize X = 16384 -> ds_w_size X = 32768 -> 0 <= cs_avail_out (ds_strm X) < 2^31 ->
+  (length (cs_out_rev (ds_strm (flush_block_only X 0))) <= length rest0)%nat ->
+  ZA_TRFB_COST <= rt_credit RT Σc ->
+  (forall Σ', cs_avail_out (ds_strm (flush_block_only X 0)) = 0 -> SKAret RT Σ0 PMc L flush inp rest0 lo sp_ gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me T Σ' (k + ZA_TRFB_COST) 0 (flush_block_only X 0)) ->
+  (forall Σ', cs_avail_out (ds_strm (flush_block_only X 0)) <> 0 -> SKA RT Σ0 PMc L flush inp rest0 lo sp_ gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me T Σ' (k + ZA_TRFB_COST) SL_HEAD (flush_block_only X 0)) ->
+  KSA RT Σ0 PMc L flush inp rest0 lo sp_ gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me T Σc k X.
+Proof using ONO INO AL IO BEL LAY SPH LOS LO MST FDO MCPY TRFB TRFBLK AF.
+  intros T Σc k X FOK LBS WSX RAO ROOMF CRED KRET KHEAD. unfold KSA. intros x6 x7 x11 x13 x14 x28 F fc m j16 j24 j32 zp1 zp2 zp3 zresv c SINV Hc.
+  pose proof SINV as (SAME & ENV & PRES & WMe & FR & ST & ZS & OUT & ROOM & DIN).
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
+  pose proof LO as G_LO'. unfold ZA_SLOW_STACK, RT_STACK in G_LO'. assert (G_LO : lo + 512 <= sp_) by lia.
+  pose proof (de_live _ _ _ _ _ _ ENV) as LV. pose proof (de_low _ _ _ _ _ _ ENV) as LOW. pose proof (de_top _ _ _ _ _ _ ENV) as TOP. unfold USTACK_TOP in TOP.
+  pose proof (SINVA_AM RT AF Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me SPH ONO _ _ _ _ _ _ _ _ _ _ _ _ SINV) as AM.
+  pose proof (WINV_refl RT Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me _ _ _ _ _ _ _ _ _ _ _ _ SINV) as W0.
+  assert (EU : bv_unsigned (wz (sp_ + -368)) = sp_ + -368) by (apply unsigned_lit; lia).
+
+  destruct (P.Z_slow_model.fbo_buf_ok X 0 FOK WSX) as (BOK & ELEN & EBP & EBN).
+  destruct (P.Z_slow_model.flush_ok_fbo X 0 FOK LBS) as (FBS & BI & Rdiff & Rbs & Rss & Rla & Rwb & BI9 & PB10 & RP10 & RPO10 & RPOL & RTO).
+  rewrite WSX in Rss, Rla.
+  destruct (P.Z_slow_model.tfb_keep X 0) as (E1 & E1' & EO & EAO). pose proof (P.Z_slow_model.fbo3_strm X 0) as ES. pose proof (P.Z_slow_model.fbo_eq X 0) as EFB.
+  set (X1 := P.Z_slow_model.fbo1 X 0) in *. set (d1 := P.Z_slow_model.fbo3 X 0) in *. set (flen := fp_len d1) in *.
+  assert (FL : 0 <= flen <= cs_avail_out (ds_strm X) /\ flen <= ds_pending d1).
+  { subst flen. unfold fp_len. rewrite ES, EAO, wrap32_id by lia. destruct (Z.ltb_spec (cs_avail_out (ds_strm X)) (ds_pending d1)); lia. }
+
+  pose proof (fbA_w1 RT AF TRFB Σc L flush inp rest0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH LAY BEL IO LV LOW X FOK LBS WSX RAO ROOMF
+                m x6 x7 x11 x13 x14 x28 F fc m j16 j24 j32 zp1 zp2 zp3 zresv AM W0) as W.
+  walk_cps W c Hc Σc MST. intros c1 Hc1. clear Hc.
+  destruct (ASTA_unpack RT Σc _ _ c1 Hc1) as (ms1 & (w15 & ->) & Hc1'). clear Hc1.
+
+  apply (TRFBLK Σc PMc (wz SL_FBA_RA) (wz (sp_ + -368)) gp (wz TP_A) (wz (dl_As L + 164)) x6 x7
+           (wz (Z.shiftr (dl_As L + 152) 3 + SHB)) (wz (dl_As L + 172))
+           (wz (dl_As L)) (wz (match DeflateOverlay.fb_buf X with Some off => dl_Aw L + off | None => 0 end)) (wz (DeflateOverlay.fb_len X)) (wz 0) x14 w15
+           (wz (dl_As L + 176)) (wz (dl_As L + 160)) (wz (dl_As L + 180))
+           (wz (Z.shiftr (dl_As L + 128) 3)) (wz (Z.shiftr (dl_As L + 112) 3)) (wz (Z.shiftr (dl_As L + 88) 3)) (wz (Z.shiftr (dl_As L + 144) 3)) (wz SHB)
+           (wz (Z.shiftr (dl_As L + 172) 3 + SHB)) (wz (Z.shiftr (dl_As L + 140) 3)) (wz (dl_As L + 184)) (wz (Z.shiftr (dl_As L + 120) 3)) x28
+           (wz (dl_As L)) (wz (dl_As L + 96)) (wz (dl_As L + 5900)) F fc m L X (DeflateOverlay.fb_buf X) (DeflateOverlay.fb_len X) 0 lo FDO MST eq_refl eq_refl).
+  - destruct (DeflateOverlay.fb_buf X); reflexivity.
+  - reflexivity.
+  - reflexivity.
+  - split; [exists zp1, zp2, zp3, zresv; exact ZS| exact ST].
+  - rewrite EU. exact ENV.
+  - rewrite EU. unfold ZA_TRFB_STACK, RT_STACK. lia.
+  - exact CRED.
+  - exact BI.
+  - exact FBS.
+  - exact BOK.
+  - unfold DeflateOverlay.fb_len. apply wrap64_range.
+  - lia.
+  - exact Hc1'.
+  - intros c2 (Σ' & Hc2 & SAME'). clear Hc1'.
+    destruct (ASTA_unpack RT Σ' _ _ c2 Hc2) as (ms2 & (v & m1 & RST & RA & PRESc & DREP1) & Hc2'). clear Hc2.
+    destruct RST as (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & F1 & fc1 & ->).
+    rewrite EU in RA, PRESc. unfold SL_FBA_RA in Hc2'. rewrite (ret_pc_even 0x98020) in Hc2' by lia.
+    change (tr_flush_block X (DeflateOverlay.fb_buf X) (DeflateOverlay.fb_len X) 0) with X1 in DREP1.
+    destruct DREP1 as [(zq1 & zq2 & zq3 & zqv & ZS1) ST1].
+    pose proof (io_no _ _ _ _ _ _ IO) as NO0. pose proof (io_os _ _ _ _ _ _ IO) as SEPos. pose proof (io_ob _ _ _ _ _ _ IO) as SEPob. pose proof (io_oS _ _ _ _ _ _ IO) as SEPoS. pose proof (io_zo _ _ _ _ _ _ IO) as SEPzo. unfold apart, sh_apart in SEPos, SEPob, SEPoS, SEPzo.
+    pose proof (SINVA_call RT AF Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me LOS SPH LAY BEL IO INO ONO Σc Σ' k ZA_TRFB_COST X X1 m m1
+                  _ _ _ _ _ _ _ _ _ _ _ _ _ SINV RA SAME' PRESc
+                  ltac:(intros x Hx; unfold slow_W in Hx; cbn [outside] in Hx |- *; destruct Hx as (H1 & H2 & H3 & _ & _ & _ & H7 & _);
+                        refine (conj _ (conj H2 (conj H3 (conj H7 I)))); clear - H1; lia)
+                  ltac:(intros x Hx; cbn [outside]; clear - Hx G_LO' Bs Bb BS; repeat split; lia)
+                  ltac:(intros x Hx; cbn [outside]; clear - Hx NO0 G_LO' SEPos SEPob SEPoS; repeat split; lia)
+                  ST1 ZS1 EO) as SINV1.
+    pose proof RA as (ART1 & MI1 & WM1 & STK1).
+    pose proof (SINVA_AM RT AF Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me SPH ONO _ _ _ _ _ _ _ _ _ _ _ _ SINV1) as AM1.
+    pose proof (WINV_refl RT Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me _ _ _ _ _ _ _ _ _ _ _ _ SINV1) as W1.
+    pose proof SAME' as (EL' & EF' & _ & _). pose proof SAME as (EL & EF & _ & _).
+    assert (LV' : forall cc, In cc (dchunks L) -> In cc (rt_live RT Σ')) by (intros cc Hcc; rewrite EL'; exact (LV cc Hcc)).
+    assert (LOW' : rt_sp0 RT Σ' - STACK_WIN <= lo) by exact (de_low _ _ _ _ _ _ (proj1 (proj2 SINV1))).
+
+    pose proof (fbA_w2 RT AF TRFB Σ' L flush inp rest0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH LAY BEL IO LV' LOW' X FOK LBS WSX RAO ROOMF
+                  m1 t0 t1 t2 v a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F1 fc1 m1 j16 j24 j32 zq1 zq2 zq3 zqv AM1 W1) as W.
+    walk_cps W c2 Hc2' Σ' MST. intros c3 Hc3. clear Hc2'.
+    destruct (ASTA_unpack RT Σ' _ _ c3 Hc3) as (ms3 & (m2 & y6 & y7 & y10 & y11 & y12 & y13 & y14 & y15 & y28 & F2 & fc2 & -> & W2) & Hc3'). clear Hc3.
+    pose proof (SINVA_of_WINV RT AF Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me LOS SPH LAY BEL IO ONO _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ SINV1 W2) as SINV2.
+    destruct (Z.eq_dec flen 0) as [F0|F0].
+    +
+      assert (EX : flush_block_only X 0 = d1) by (rewrite EFB; fold d1; fold flen; rewrite F0; reflexivity).
+      pose proof (fbA_w2z RT AF TRFB Σ' L inp rest0 lo sp_ gp (wz TP_A) G_LO LOS SPH LAY BEL IO LV' LOW' X FOK LBS WSX RAO ROOMF
+                    y6 y7 y10 y11 y12 y13 y14 y15 y28 F2 fc2 m2 F0) as W.
+      walk_cps W c3 Hc3' Σ' MST. intros c4 Hc4. clear Hc3'.
+      destruct (ASTA_unpack RT Σ' _ _ c4 Hc4) as (ms4 & -> & Hc4'). clear Hc4. unfold fbAR in Hc4'.
+
+      assert (RAO1 : 0 <= cs_avail_out (ds_strm d1) < 2^31) by (rewrite ES, EAO; exact RAO).
+      pose proof (fbA_wx RT AF TRFB Σ' L flush inp rest0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH LAY BEL IO LV' LOW' X FOK LBS WSX RAO ROOMF
+                    m1 d1 (wz (dl_As L + 5888)) (wz (dl_As L + 164)) y6 y7 (wz (dl_As L)) (wz (dl_As L + 172)) y10 y11 y12 y13 y14 y15 (wz (dl_As L + 176)) (wz (dl_As L + 160))
+                    (wz (Z.shiftr (dl_As L + 40) 3 + SHB)) (wz flen) (wz (Z.shiftr (dl_S L + 32) 3 + SHB)) (wz (dl_S L)) (wz (dl_S L + 32))
+                    (wz (Z.shiftr (dl_As L + 172) 3 + SHB)) (wz (dl_As L + 40)) (wz (dl_As L + 184)) (wz (Z.shiftr (dl_As L + 120) 3)) y28 (wz (dl_As L + 96)) (wz (dl_As L + 5900))
+                    F2 fc2 m2 j16 j24 j32 zq1 zq2 zq3 zqv AM1 W2 RAO1) as W.
+      walk_cps W c4 Hc4' Σ' MST. intros c5 Hc5. clear Hc4'.
+      destruct (ASTA_unpack RT Σ' _ _ c5 Hc5) as (ms5 & (y11' & ->) & Hc5'). clear Hc5.
+      rewrite EX in KRET, KHEAD.
+      destruct (Z.eq_dec (cs_avail_out (ds_strm d1)) 0) as [A0|A0].
+      * replace (cs_avail_out (ds_strm d1) =? 0) with true in Hc5' by (symmetry; apply Z.eqb_eq; exact A0). rewrite A0 in Hc5'.
+        specialize (KRET Σ' A0). unfold SKAret in KRET.
+        eapply KRET; [exact SINV2| exact Hc5'].
+      * replace (cs_avail_out (ds_strm d1) =? 0) with false in Hc5' by (symmetry; apply Z.eqb_neq; exact A0).
+        specialize (KHEAD Σ' A0). unfold SKA, slowRA in KHEAD.
+        eapply KHEAD; [exact SINV2| exact Hc5'].
+    +
+      assert (FP : 0 < flen) by lia.
+      assert (EX : flush_block_only X 0 = fp_tail d1 flen).
+      { rewrite EFB. fold d1. fold flen. replace (flen =? 0) with false by (symmetry; apply Z.eqb_neq; exact F0). reflexivity. }
+      pose proof (fbA_w2m RT AF TRFB Σ' L flush inp rest0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH LAY BEL IO LV' LOW' X FOK LBS WSX RAO ROOMF
+                    m1 y6 y7 y10 y11 y12 y13 y14 y15 y28 F2 fc2 m2 j16 j24 j32 zq1 zq2 zq3 zqv FP AM1 W2) as W.
+      walk_cps W c3 Hc3' Σ' MST. intros c4 Hc4. clear Hc3'.
+      destruct (ASTA_unpack RT Σ' _ _ c4 Hc4) as (ms4 & (m2' & -> & W2m) & Hc4'). clear Hc4. unfold fbAR in Hc4'.
+      clear SINV2. pose proof (SINVA_of_WINV RT AF Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me LOS SPH LAY BEL IO ONO _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ SINV1 W2m) as SINV2.
+      clear W2 W2m. rename m2 into m2old. rename m2' into m2.
+
+      pose proof SINV2 as (SAME2 & ENV2 & PRES2 & WMe2 & FR2 & ST2 & ZS2 & OUT2 & ROOM2 & DIN2).
+      pose proof ENV2 as [ART2 MI2 STK2 _ _ _ _ _ HOME ZSH2 _ LIB2].
+      pose proof (shome_range RT AF Σ' m2 _ _ ART2 HOME) as (FR0 & FRr1).
+      pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+      destruct (st_A _ _ _ _ _ _ ST2) as (h1 & h2 & h3 & h4 & h5 & GA2).
+      rewrite ES in ZS2, OUT2, ROOM2.
+      set (kk := length (cs_out_rev (ds_strm X1))) in *.
+      set (sl := arr_slice (ds_pending_buf d1) (ds_pending_out d1) flen).
+      pose proof (st_pend _ _ _ _ _ _ ST2) as Gpend. unfold dpend in Gpend.
+      pose proof (u8arr_sub_bytes asegs m2 (dl_Ab L) _ (Z.to_nat (ds_pending_out d1)) (Z.to_nat flen) Gpend ltac:(rewrite av8_length; lia)) as SRC.
+      rewrite av8_slice in SRC by lia. rewrite Z2Nat.id in SRC by lia. fold sl in SRC. fold (zb8 sl) in SRC.
+      assert (LBSl : length (zb8 sl) = Z.to_nat flen) by (unfold zb8; rewrite length_map; subst sl; apply P.Z_dkit.arr_slice_length').
+      assert (LBZ : Z.of_nat (length (zb8 sl)) = flen) by (rewrite LBSl; lia).
+      unfold dout in OUT2.
+      assert (KL : (kk + Z.to_nat flen <= length rest0)%nat).
+      { pose proof ROOMF as RM. rewrite EX in RM. unfold fp_tail in RM. cbv zeta in RM. rewrite ES in RM.
+        destruct (ds_pending d1 - flen =? 0); dsred in RM; unfold cs_emit in RM; dsred in RM; rewrite rev_append_rev, length_app, length_rev, P.Z_dkit.arr_slice_length' in RM; lia. }
+      assert (OL0 : (kk <= length rest0)%nat) by lia.
+      pose proof (outv_length rest0 (ds_strm X1) OL0) as OL.
+      destruct (u8arr_split3 asegs m2 (dl_NO L) _ kk (Z.to_nat flen) OUT2 ltac:(rewrite OL; exact KL)) as (O1 & _ & O3).
+      pose proof (proj2 OUT2) as WR1. rewrite OL in WR1.
+      assert (NE : rest0 <> []) by (intros E; rewrite E in KL; cbn in KL; lia).
+      destruct ONO as [E|(p & pk & INp & P1 & P2)]; [exact (False_ind _ (NE E))|]. rewrite <- EL, <- EL' in INp.
+      assert (INb : In (dl_Ab L, 65536) (rt_live RT Σ')) by (apply LV'; left; reflexivity).
+      assert (INs : In (dl_As L, 5968) (rt_live RT Σ')) by (apply LV'; do 4 right; left; reflexivity).
+      apply (MCPY Σ' PMc (wz SL_MCA_RA) (wz (sp_ + -368)) gp (wz TP_A) (wz (dl_As L + 164)) y6 y7 (wz (dl_As L)) (wz (dl_As L + 172))
+               (wz (dl_NO L + Z.of_nat kk)) (wz (dl_Ab L + ds_pending_out d1)) (wz flen) y13 y14 y15 (wz (dl_As L + 176)) (wz (dl_As L + 160))
+               (wz (Z.shiftr (dl_As L + 40) 3 + SHB)) (wz flen) (wz (Z.shiftr (dl_S L + 32) 3 + SHB)) (wz (dl_S L)) (wz (dl_S L + 32)) (wz SHB) (SH32 L) (wz (dl_As L + 40))
+               (wz (dl_As L + 184)) (wz (dl_As L + 32)) y28 (wz (dl_As L)) (wz (dl_As L + 96)) (wz (dl_As L + 5900)) F2 fc2 m2
+               (dl_NO L + Z.of_nat kk) (dl_Ab L + ds_pending_out d1) (zb8 sl) lo FDO MST).
+      * reflexivity.
+      * reflexivity.
+      * rewrite LBZ. reflexivity.
+      * lia.
+      * lia.
+      * lia.
+      * exact SRC.
+      * rewrite LBZ. exact (checked_src_live RT AF Σ' m2 (wz (sp_ + -368)) lo (dl_Ab L) 65536 (dl_Ab L + ds_pending_out d1) flen ART2 INb ltac:(lia) ltac:(lia) LOW').
+      * rewrite LBZ. exact (checked_dst_live RT AF Σ' m2 (wz (sp_ + -368)) p pk (dl_NO L + Z.of_nat kk) flen ART2 INp ltac:(lia) ltac:(lia) ltac:(lia)).
+      * rewrite LBZ. lia.
+      * exact ART2.
+      * exact MI2.
+      * unfold call_ok. rewrite EU. split; [exact STK2|]. split; [exact LOW'|]. unfold RT_STACK, USTACK_TOP. split; [lia|]. split; [lia|].
+        replace (sp_ + -368) with (sp_ + (-23) * 16) by lia. rewrite Z_mod_plus_full. exact AL.
+      * unfold SL_MCA_RA, e_asan_memcpy in Hc4' |- *. exact Hc4'.
+      * intros c5 Hc5. clear Hc4'.
+        destruct (ASTA_unpack RT Σ' _ _ c5 Hc5) as (ms5 & (m3 & RS3 & (ART3 & MI3 & WM3 & ST3) & PRES3 & BS3) & Hc5'). clear Hc5.
+        destruct RS3 as (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F3 & ->).
+        rewrite EU in ST3, PRES3. rewrite LBZ in PRES3. unfold SL_MCA_RA in Hc5'. rewrite (ret_pc_even 0x98104) in Hc5' by lia.
+        set (dd := dl_NO L + Z.of_nat kk) in *.
+        assert (PW : forall a : word, (fun x => aclient (rt_live RT Σ') (rt_frames RT Σ') (sp_ + -368) x /\ ~ (dd <= x < dd + flen)) (bv_unsigned a) -> m3 a = m2 a)
+          by (intros a [HX1 HX2]; exact (PRES3 a HX1 HX2)).
+        assert (FR3 : rw_cells asegs m3 (sp_ + -368) (FRMA L flush ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 j16 j24 j32 (SHA L))).
+        { apply (rw_cells_agree asegs m2 m3 _ _ FR2). apply (agree_iv_of_pw _ m2 m3 _ _ PW); [lia| |].
+          - unfold FRMA, slowA_slots, slowA_saved. cbn [cells_size csize Nat.add app length]. lia.
+          - intros x Hx. unfold FRMA, slowA_slots, slowA_saved in Hx. cbn [cells_size csize Nat.add app length] in Hx. split; [left; unfold USTACK_TOP; lia| lia]. }
+        assert (ZS3 : rw_cells asegs m3 (dl_S L) (zs_call_cells haI L (ds_strm X1) zq1 zq2 zq3 zqv)).
+        { apply (rw_cells_agree asegs m2 m3 _ _ ZS2). apply (agree_iv_of_pw _ m2 m3 _ _ PW); [lia| |].
+          - unfold zs_call_cells, zs_priv_cells. cbn [cells_size csize Nat.add app]. lia.
+          - intros x Hx. unfold zs_call_cells, zs_priv_cells in Hx. cbn [cells_size csize Nat.add app] in Hx.
+            split; [home_ac| lia]. }
+        assert (GA3 : rw_cells asegs m3 (dl_As L) (dsA_cells L d1 h1 h2 h3 h4 h5)).
+        { apply (rw_cells_agree asegs m2 m3 _ _ GA2). apply (agree_iv_of_pw _ m2 m3 _ _ PW); [lia| |].
+          - unfold dsA_cells. cbn [cells_size csize Nat.add]. lia.
+          - intros x Hx. unfold dsA_cells in Hx. cbn [cells_size csize Nat.add] in Hx. split; [right; right; left; exists (dl_As L), 5968; split; [exact INs| lia]| lia]. }
+        assert (DST3 : DST haI asegs m3 L d1).
+        { apply (DST_agree haI asegs m2 m3 L d1 ST2). apply (ag_blocks_of_pw haI _ m2 m3 L LAY PW).
+          intros x Hx. destruct (in_dchunks L x Hx) as (q & qn & INq & Rq). split.
+          - right; right; left. exists q, qn. split; [apply LV'; exact INq| exact Rq].
+          - pose proof (io_ow _ _ _ _ _ _ IO) as S1'. pose proof (io_op _ _ _ _ _ _ IO) as S2'. pose proof (io_oh _ _ _ _ _ _ IO) as S3'.
+            unfold apart in S1', S2', S3'. unfold in_dblocks in Hx. lia. }
+        assert (O1' : u8arr asegs m3 (dl_NO L) (firstn kk (outv rest0 (ds_strm X1)))).
+        { apply (u8arr_agree asegs m2 m3 _ _ O1). rewrite length_firstn, OL, Nat.min_l by lia.
+          apply (agree_iv_of_pw _ m2 m3 _ _ PW); [lia| lia|]. intros x Hx. split; [right; right; left; exists p, pk; split; [exact INp| lia]| lia]. }
+        assert (O3' : u8arr asegs m3 (dd + flen) (skipn (kk + Z.to_nat flen) (outv rest0 (ds_strm X1)))).
+        { replace (dd + flen) with (dl_NO L + Z.of_nat kk + Z.of_nat (Z.to_nat flen)) by lia.
+          apply (u8arr_agree asegs m2 m3 _ _ O3). rewrite length_skipn, OL.
+          apply (agree_iv_of_pw _ m2 m3 _ _ PW); [lia| lia|]. intros x Hx. split; [right; right; left; exists p, pk; split; [exact INp| lia]| lia]. }
+        assert (NEW : u8arr asegs m3 dd (zb8 sl)).
+        { split; [exact BS3|]. rewrite LBZ. apply (wr_at_transport asegs m2 m3); [| exact WM3].
+          apply (wr_at_sub m2 (dl_NO L) (Z.of_nat (length rest0))); [exact WR1| lia| lia| lia]. }
+        assert (OUT3 : u8arr asegs m3 (dl_NO L) (outv rest0 (cs_emit (ds_strm X1) sl))).
+        { rewrite outv_emit by (subst sl kk; rewrite P.Z_dkit.arr_slice_length'; exact KL).
+          apply u8arr_app. split; [exact O1'|]. rewrite length_firstn, OL, Nat.min_l by lia.
+          apply u8arr_app. split; [exact NEW|]. rewrite LBZ. subst sl. rewrite P.Z_dkit.arr_slice_length'. exact O3'. }
+        clear O1 O3 O1' O3' NEW WR1.
+        assert (ENV3 : denvA RT Σ' m3 L (sp_ + -368) lo).
+        { apply (denvA_icpt RT AF Σ' m2 m3 L (sp_ + -368) lo dd flen ENV2 ltac:(lia) (conj ART3 (conj MI3 (conj WM3 ST3))) PRES3).
+          - intros x Hx. clear - Hx SEPzo KL FP SR. lia.
+          - intros x Hx. pose proof (LIB_FP_range x Hx) as Rx. unfold SEGTOP_A in Rx. pose proof (io_img _ _ _ _ _ _ IO) as IMG. cbn [di_top haI] in IMG. unfold ZA_SEGTOP in IMG.
+            clear - Rx IMG KL FP NO0. lia. }
+        assert (PR3 : rt_pres_fp (rt_live RT Σ0) (rt_frames RT Σ0) sp_ (slow_W L rest0 lo sp_) me m3).
+        { intros a Ha Ho. rewrite (PRES3 a); [exact (PRES2 a Ha Ho)| |].
+          - rewrite EL', EL, EF', EF. apply (aclient_mono (rt_live RT Σ0) (rt_frames RT Σ0) sp_); [exact Ha| auto| auto| lia].
+          - unfold slow_W in Ho. cbn [outside] in Ho. destruct Ho as (_ & _ & _ & _ & _ & _ & _ & HNO & _). clear - HNO KL FP. lia. }
+        assert (DIN3 : din asegs m3 L inp).
+        { unfold din in DIN2. unfold din. apply (bytes_at_agree asegs m2 m3 _ _ DIN2). rewrite zb8_length. fold (zlength inp).
+          destruct (Z.eq_dec (zlength inp) 0) as [Z0|NZ]; [rewrite Z0; intros a Ha; lia|]. pose proof (io_io _ _ _ _ _ _ IO ltac:(unfold zlength in *; lia)) as SEPio. pose proof (io_ni _ _ _ _ _ _ IO ltac:(unfold zlength in *; lia)) as NI0. unfold apart in SEPio.
+          destruct INO as [E0|[(pi & ki & INi & Q1 & Q2)|(K1 & K2 & _)]]; [rewrite E0; intros a Ha; unfold zlength in Ha; cbn in Ha; lia| |];
+            (apply (agree_iv_of_pw _ m2 m3 _ _ PW); [lia| lia| intros x Hx]).
+          - split; [right; right; left; exists pi, ki; split; [rewrite EL', EL; exact INi| lia]| clear - Hx SEPio KL FP; lia].
+          - split; [left; lia| clear - Hx SEPio KL FP; lia]. }
+
+        assert (AM3 : forall m', munch [(dl_S L, dl_S L + 112); (dl_As L, dl_As L + 212)] m3 m' -> wmono asegs m3 m' -> ART RT Σ' m').
+        { intros m' MU WM. apply (ART_of_munch RT AF Σ' m3 m' _ lo ART3 LOW' MU WM).
+          apply wclient_cons; [intros x Hx; home_ac|].
+          apply wclient_cons; [| apply wclient_nil]. intros x Hx. right; right; left. exists (dl_As L), 5968. split; [exact INs| lia]. }
+
+        pose proof (fbA_w3 RT AF TRFB Σ' L flush inp rest0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH LAY BEL IO LV' LOW' X FOK LBS WSX RAO ROOMF
+                      u0 u1 u2 (wz dd) b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 F3 fc2 m3 j16 j24 j32 zq1 zq2 zq3 zqv h1 h2 h3 h4 h5 FP MI3 AM3 FR3 ZS3 (de_zsh _ _ _ _ _ _ ENV3) GA3) as W.
+        walk_cps W c5 Hc5' Σ' MST. intros c6 Hc6. clear Hc5'.
+        destruct (ASTA_unpack RT Σ' _ _ c6 Hc6) as (ms6 & (m4 & z6 & z7 & z10 & z11 & z12 & z13 & z14 & z15 & z28 & -> & MU4 & WM4 & MI4 & FR4 & ZS4 & ZSH4 & (k1 & k2 & k3 & k4 & k5 & GA4)) & Hc6'). clear Hc6.
+        unfold fbAR in Hc6'.
+
+        assert (SINV4 : SI Σ' (k + ZA_TRFB_COST) (flush_block_only X 0) m4 j16 j24 j32 (SHA L) zq1 zq2 zq3 zqv).
+        { rewrite EX.
+          pose proof (la_zs _ _ LAY) as Z1. pose proof (la_zS _ _ LAY) as Z6. unfold sh_apart in Z1, Z6.
+          assert (STK4 : stk asegs m4 lo (sp_ + -368)) by (apply (stk_transport_disjoint asegs _ m3 m4 lo (sp_ + -368) ST3 MU4 WM4); cbn [disjoint_from]; lia).
+          split; [exact SAME2|]. split.
+          { apply (denvA_ret RT AF Σ' Σ' m3 m4 L (sp_ + -368) lo 0 [(dl_S L, dl_S L + 112); (dl_As L, dl_As L + 212)] ENV3 ltac:(lia)).
+            - split; [exact (AM3 m4 MU4 WM4)| split; [exact MI4| split; [exact WM4| exact STK4]]].
+            - split; [reflexivity| split; [reflexivity| split; [reflexivity| split; [reflexivity|]; lia]]].
+            - intros a Ha Ho. apply MU4. exact Ho.
+            - intros x Hx. cbn [outside]. clear - Hx Z1 Z6 SR. lia.
+            - intros x Hx. pose proof (LIB_FP_range x Hx) as Rx. unfold SEGTOP_A in Rx. clear Hx.
+              pose proof (la_s _ _ LAY) as (_ & _ & _ & Is). cbn [di_top haI] in Is, RS. unfold ZA_SEGTOP in *. clear - Rx Is RS. cbn [outside]. lia. }
+          split.
+          { intros a Ha Ho. rewrite (MU4 a); [exact (PR3 a Ha Ho)|]. unfold slow_W in Ho. cbn [outside] in Ho |- *.
+            destruct Ho as (_ & HS & HAs & _). refine (conj HS (conj _ I)). clear - HAs. lia. }
+          split; [exact (wmono_trans _ _ _ _ WMe2 (wmono_trans _ _ _ _ WM3 WM4))|].
+          split; [exact FR4|].
+          split; [exact (fp_tail_DST m3 m4 L d1 flen k1 k2 k3 k4 k5 DST3 MU4 GA4)|].
+          split; [exact ZS4|].
+          split.
+          { assert (OUT4 : u8arr asegs m4 (dl_NO L) (outv rest0 (cs_emit (ds_strm X1) sl))).
+            { apply (u8arr_agree asegs m3 m4 _ _ OUT3). rewrite outv_length by (rewrite P.Z_dkit.cs_emit_out_len; subst sl kk; rewrite P.Z_dkit.arr_slice_length'; exact KL).
+              apply (agree_iv_of_munch _ m3 m4 _ _ MU4); [lia| lia| cbn [disjoint_from]; clear - NO0 SEPos SEPoS; lia]. }
+            unfold dout, fp_tail. cbv zeta. destruct (ds_pending d1 - flen =? 0); dsred; rewrite ES; dsred; exact OUT4. }
+          split; [apply P.Z_slow_kit.box; rewrite <- EX; exact ROOMF|].
+          unfold din in DIN3. unfold din. apply (bytes_at_agree asegs m3 m4 _ _ DIN3). rewrite zb8_length. fold (zlength inp).
+          destruct INO as [E0|INn]; [rewrite E0; intros a Ha; unfold zlength in Ha; cbn in Ha; lia|].
+          destruct (Z.eq_dec (zlength inp) 0) as [Z0|NZ]; [rewrite Z0; intros a Ha; lia|]. pose proof (io_is _ _ _ _ _ _ IO ltac:(unfold zlength in *; lia)) as SEPis. pose proof (io_iS _ _ _ _ _ _ IO ltac:(unfold zlength in *; lia)) as SEPiS. pose proof (io_ni _ _ _ _ _ _ IO ltac:(unfold zlength in *; lia)) as NI0. unfold apart in SEPis, SEPiS.
+          eapply agree_iv_munch; [exact MU4| lia| lia|]. cbn [disjoint_from]. clear - SEPis SEPiS NI0. unfold io_low in NI0. lia. }
+
+        rewrite EX in SINV4, KRET, KHEAD.
+        assert (RAO4 : 0 <= cs_avail_out (ds_strm (fp_tail d1 flen)) < 2^31).
+        { unfold fp_tail. cbv zeta. destruct (ds_pending d1 - flen =? 0); dsred; rewrite ES, EAO; lia. }
+        pose proof (SINVA_AM RT AF Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me SPH ONO _ _ _ _ _ _ _ _ _ _ _ _ SINV4) as AM4.
+        pose proof (WINV_refl RT Σ0 L flush inp rest0 lo sp_ ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me _ _ _ _ _ _ _ _ _ _ _ _ SINV4) as W4.
+        pose proof (fbA_wx RT AF TRFB Σ' L flush inp rest0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH LAY BEL IO LV' LOW' X FOK LBS WSX RAO ROOMF
+                      m4 (fp_tail d1 flen) (wz (dl_As L + 5888)) (wz (dl_As L + 164)) z6 z7 (wz (dl_As L)) (wz (dl_As L + 172)) z10 z11 z12 z13 z14 z15 (wz (dl_As L + 176)) (wz (dl_As L + 160))
+                      (wz (Z.shiftr (dl_As L + 40) 3 + SHB)) (wz flen) (wz (Z.shiftr (dl_S L + 32) 3 + SHB)) (wz (dl_S L)) (wz (dl_S L + 32))
+                      (SH32 L) (wz (dl_As L + 40)) (wz (dl_As L + 184)) (wz (dl_As L + 32)) z28 (wz (dl_As L + 96)) (wz (dl_As L + 5900))
+                      F3 fc2 m4 j16 j24 j32 zq1 zq2 zq3 zqv AM4 W4 RAO4) as W.
+        walk_cps W c6 Hc6' Σ' MST. intros c7 Hc7. clear Hc6'.
+        destruct (ASTA_unpack RT Σ' _ _ c7 Hc7) as (ms7 & (y11' & ->) & Hc7'). clear Hc7.
+        destruct (Z.eq_dec (cs_avail_out (ds_strm (fp_tail d1 flen))) 0) as [A0|A0].
+        -- replace (cs_avail_out (ds_strm (fp_tail d1 flen)) =? 0) with true in Hc7' by (symmetry; apply Z.eqb_eq; exact A0). rewrite A0 in Hc7'.
+           specialize (KRET Σ' A0). unfold SKAret in KRET.
+           eapply KRET; [exact SINV4| exact Hc7'].
+        -- replace (cs_avail_out (ds_strm (fp_tail d1 flen)) =? 0) with false in Hc7' by (symmetry; apply Z.eqb_neq; exact A0).
+           specialize (KHEAD Σ' A0). unfold SKA, slowRA in KHEAD.
+           eapply KHEAD; [exact SINV4| exact Hc7'].
+Qed.
+End FAG.

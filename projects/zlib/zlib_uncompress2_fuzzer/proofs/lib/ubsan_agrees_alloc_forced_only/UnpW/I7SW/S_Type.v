@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -186,7 +188,7 @@ Lemma i_frame_flush5 {RCa1 : RunCtx}  : forall cx M, i_frame cx M -> mem_u64 (ru
 Proof. intros cx M H. unfold i_frame in H. destr_conj H. assumption. Qed.
 
 Section TYPEDO_CODE.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 
 (* [comment removed for export] *)
 Lemma typedo_drop : forall cx fin MD T M0 (B : Z) R M st' lf cf hold1 bits1,
@@ -240,7 +242,7 @@ Proof.
   (* [comment removed for export] *)
   assert (H12 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (p + 12) last) by (unfold st_rest in SREST; icx_cbn; dand SREST as (H12 & _); exact H12).
   (* [comment removed for export] *)
-  clear ROM Wob Ww CST HK Hmode SREST SRET SOUT Hlens Hcodes WIN_ MODE_. unfold i_frame in FRM; icx_cbn; dand FRM as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & FR120 & FR128 & FR136 & FR144 & FR152 & _ & _ & _ & _ & _ & _ & _ & _). (* a worker 1.4: the frame slots the inflate_fixed reloads read *)
+  clear ROM Wob Ww CST HK Hmode SREST SRET SOUT Hlens Hcodes WIN_ MODE_. unfold i_frame in FRM; icx_cbn; dand FRM as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & FR120 & FR128 & FR136 & FR144 & FR152 & _ & _ & _ & _ & _ & _ & _ & _). (* 1.4: the frame slots the inflate_fixed reloads read *)
   zkeysb. unfold L_TYPEDO, L_TYPEDO_LAST, L_TYPEDO_BODY, L_TYPEDO_DROP, L_SETMODE, L_DISP, L_LEAVE_LD in *.
   pose proof two64_eq as TW64.
   fp_frame_from HP0.
@@ -339,7 +341,7 @@ Proof.
       clear HAGd HSTd.
       zbr Rfd false.                  (* [comment removed for export] *)
       zbr Rfd true.                   (* [comment removed for export] *)
-      (* a worker 1.4: TYPE's fixed path CALLS inflate_fixed (0x17c90) instead of inlining fixedtables *)
+      (* 1.4: TYPE's fixed path CALLS inflate_fixed (0x17c90) instead of inlining fixedtables *)
       zstep Rfd. zstep Rfd.                       (* U: mv a0,s0; jal inflate_fixed *)
       zstep Rfd. zstep Rfd. zstep Rfd.            (* auipc a1; li a2,5; auipc a3 *)
       zstep Rfd. zlit.                            (* addi a1: lenfix *)

@@ -127,7 +127,7 @@ Proof.
     split; [exact HACC'|]. repeat split; try lia. exact HL'.
 Qed.
 
-(* s7 port727 (): an entry of a list is no larger than the list's live_bytes. *)
+(* s7: an entry of a list is no larger than the list's live_bytes. *)
 Lemma live_bytes_nonneg_ai : forall l : list (word * word), 0 <= live_bytes l.
 Proof. induction l as [|[a n] l IH]; cbn [live_bytes]; [lia|]. pose proof (bv_unsigned_in_range 64 n). lia. Qed.
 Lemma live_bytes_each_ai : forall (l : list (word * word)) (K : Z),
@@ -144,7 +144,7 @@ Proof.
          HA0 HB0 HK.
   (* route (A): the launch triple is the RunCtx's *)
   set (inp := rc_inp) in *. set (sp := rc_sp) in *. set (mbase := rc_mb) in *.
-  (* s7 port727 (): the launch's VmMaps written out: init_model's reserved list is the image's
+  (* s7: the launch's VmMaps written out: init_model's reserved list is the image's
      segments ++ the vDSO pair (State.init_reserved). The lines below read Evm as before. *)
   assert (Evm : m_vmmaps mo = mkVmMapsFull (init_reserved (segments_reserved psegs) mbase sp (in_kernel inp)) [] [] brk0 brk0 lim mbase sp)
     by (rewrite Evm0; reflexivity).
@@ -152,7 +152,7 @@ Proof.
   pose proof (kl_minv _ _ _ HKL) as (_ & _ & _ & _ & _ & _ & _ & _ & Hmat & Hsp).
   pose proof (kl_start _ _ _ HKL) as (S1 & S2 & S3 & S4).
   pose proof (KL_atop_lt _ _ _ HKL) as Hat.
-  assert (HACC : acc 6 0 mo).   (* s7 port727: four image segments + at most two vDSO entries *)
+  assert (HACC : acc 6 0 mo).   (* s7: four image segments + at most two vDSO entries *)
   { apply acc_of_empty.
     - unfold AsanCeil.init_sp_ok. lia.
     - rewrite Evm. reflexivity.

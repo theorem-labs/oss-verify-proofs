@@ -27,7 +27,7 @@ Import OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only.
 Import ListNotations.
 Open Scope bv_scope.
 Import SX2. Import SX2S.
-(* port727 (): the entry pc as the launch block sees it. *)
+(* the entry pc as the launch block sees it. *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N Src_zlib_checksum_fuzzer_repro.M.init_pc)) (only parsing).
 Local Notation RPH := Src_zlib_checksum_fuzzer_repro.M.phdrs (only parsing).
 
@@ -54,7 +54,7 @@ Proof.
 Qed.
 
 Section OpenFail.
-  (* port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
      the launch's channel reader (valid_input's in_channel_reader; LibWritev's premise). The start model is
      Run.init_config's (with_vdso over init_model); fs0 names its file system. *)
   Variable sp0 : word.
@@ -114,7 +114,7 @@ Section OpenFail.
     pose proof (argv_str_below_task_size inp mbase sp0 brk rdraw 1%nat Hlau ltac:(rewrite Hav; cbn; lia)) as H.
     unfold p1. rewrite Hav in H |- *. cbn [nth] in H. lia.
   Qed.
-  (* port727 (): the strict form, for RefNodes.path_at's TASK_SIZE conjunct. *)
+  (* the strict form, for RefNodes.path_at's TASK_SIZE conjunct. *)
   Lemma path_below_task_size_lt :
     (bv_unsigned (p1 inp rdraw) + Z.of_nat (length path) < TASK_SIZE)%Z.
   Proof.

@@ -417,7 +417,7 @@ Proof.
   assert (Un : bv_unsigned (Z_to_bv 64 PGSZ) = PGSZ) by (apply unsigned_lit; unfold PGSZ; lia).
   splits; auto; try lia.
   - rewrite Ha, Ecur. exact S2.
-  - (* port727: kl_resv_top is two-sided at (the vDSO pair sits 4 pages or more above
+  - (* kl_resv_top is two-sided at (the vDSO pair sits 4 pages or more above
        start_brk), so the guard page misses every reserved entry, as in Spec/KEv and Spec/LB_KCount. *)
     apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
     destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia].
@@ -490,7 +490,7 @@ Proof.
 Qed.
 
 
-(* nstep_munmap_inv_has left out: unused; at check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the donor apartness premise (sim_munmap rests on it) *)
+(* nstep_munmap_inv_has left out: unused; check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the source proofs' apartness premise (sim_munmap rests on it) *)
 
 Lemma group_facts : forall L pbrk mo a l, KL L pbrk mo -> In (a, l) (ld_groups L) ->
   let n := mmap_len l in
@@ -500,7 +500,7 @@ Proof.
   pose proof (mmap_len_pos_pg l ltac:(lia)). unfold PGSZ in G3. splits; auto; lia.
 Qed.
 
-(* sim_munmap left out: unused; at check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the donor apartness premise (sim_munmap rests on it) *)
+(* sim_munmap left out: unused; check_munmap answers the injected ENOMEM first and its kept arm returns mmap_fixed_destroyed_next, so the inversion needs real proof work and the source proofs' apartness premise (sim_munmap rests on it) *)
 
 
 Lemma meta_facts : forall L pbrk mo b l k, KL L pbrk mo -> In (b, l, k) (ld_metas L) -> (2 + k) * PGSZ <= round_up_pg l ->

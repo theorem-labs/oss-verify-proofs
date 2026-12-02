@@ -1,6 +1,6 @@
 schema: oss-fuzz-theorems/release/1
-release: 2026.11.3
-date: '2026-11-21'
+release: 2026.12.0
+date: '2026-12-02'
 namespace: OSSVerify
 opam_stem: oss-verify
 oss_fuzz:
@@ -18,7 +18,7 @@ rocq:
   version: 9.2.0
 images:
   checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f
-  runner: ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:2eb5afc7b37095cbab0e290966b991cda8bdedbefe8fdb4ce44f56d0c30834c0
+  runner: ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:3dfef99e63dd3efa3b8097fdb8dcf8399a4c5af00bbd05cd41805215f15e8602
   builder:
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:c7c5abdc2676e121ca7532b553a83148b384001a553b6ffea63b1911848fd711
@@ -28,8 +28,8 @@ binaries:
 counts:
   projects: 1388
   available: 434
-  harnesses: 2183
-  binaries: 8718
+  harnesses: 2187
+  binaries: 8734
 recipes:
 - release: v2026.10.0-src
   file: recipe.tar.zst

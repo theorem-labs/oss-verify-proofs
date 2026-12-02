@@ -1,0 +1,201 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require DslZlib.
+Import -(notations) DslZlib.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.LinuxProcessSem.Sys.Fs Require Import Namei.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst Cells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl Driver.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF ITreeAU2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AFake_iface. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AMalloc_iface. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require F_syscalls.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplAKit. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require FrameOccA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DeflPremA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StdioFilesA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import RTlsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowWrA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_mnPcA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRepA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import ArmSpecA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DriverD. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import PenvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StderrW0A.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mainStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnCtxA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnDiagA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnW0A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnWUA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnWRA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnWHA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnBrA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnBrB. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnBrE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnLoopA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnRdAllA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_mnXitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Import ITree.Exc.
+Open Scope Z_scope.
+Open Scope mspec_scope.
+
+Local Notation mem := (word -> option byte).
+Local Notation wz z := (Z_to_bv 64 z).
+Local Notation footprint := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.footprint.
+Local Notation rng := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng.
+Local Notation alayout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout.
+Local Notation ablock := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock.
+Local Notation astate := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.astate.
+Local Notation aptr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+Local Notation HB p A n := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.mkABlock
+                              (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ABHeap p) A n).
+Local Notation IO := (Driver.io_S psa_so set_so_psa).
+Local Notation got_ssp := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.F_syscalls.got_ssp.
+Local Notation ssp_guard := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.F_syscalls.ssp_guard.
+
+Section MnMain.
+  Context {rc : runConstT}.
+  Variable RESV : list (Z * Z).
+  Variable runD : Z -> list Z -> list Z -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.Monad.M PStateA (Z * Z).
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AMallocIface.
+  Local Notation AHEAPa := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI).
+  Local Notation CI := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aci AI).
+  Variable exit_kitA : mem -> Prop.
+  Variables (L : alayout) (usp lo : Z) (m1 : mem) (RNG0 : footprint) (st1 : astate) (LB1 : list ablock) (so0 : stdout_st).
+  Hypothesis HUSP : HIGHMEM_LO <= lo /\ ATOP + 4096 <= lo /\ lo <= usp - 48 - MN_STACK_A /\ usp mod 16 = 0
+                    /\ usp + 192 <= 2 ^ 47.
+  Hypothesis HRSTK : rng RNG0 lo (usp + -48 - lo).
+  Hypothesis HRSTKS : rng RNG0 (shadow_of lo) (shadow_of (usp - 128) - shadow_of lo).
+  Hypothesis HRTOP : rng RNG0 lo (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_top L - lo).
+  Hypothesis HRIMG : rng RNG0 AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo).
+  Hypothesis HRIMGS : rng RNG0 (shadow_of AddrAS.img_lo) (shadow_of AddrAS.img_hi - shadow_of AddrAS.img_lo).
+  Hypothesis ACI_ERRNO : exists iv, In iv CI /\ fst iv <= RERRNO_A /\ RERRNO_A + 4 <= snd iv.
+  Hypothesis ACI_STAGE : exists iv, In iv CI /\ fst iv <= A_STG_WLO /\ A_STG_WHI <= snd iv.
+  Hypothesis ACI_EFILE : exists iv, In iv CI /\ fst iv <= RSTDERR /\ RSTDERR + 232 <= snd iv.
+  Hypothesis ACI_FILE : exists iv, In iv CI /\ fst iv <= RSTDOUT /\ RSTDOUT + 232 <= snd iv.
+  Hypothesis ACI_BUF : exists iv, In iv CI /\ fst iv <= RSTDOUT_BUF /\ RSTDOUT_BUF + 1024 <= snd iv.
+  Hypothesis ACI_SSP : exists iv, In iv CI /\ fst iv <= ssp_guard /\ ssp_guard + 8 <= snd iv.
+  Hypothesis ACI_R : forall a, AddrAS.img_lo <= a < AddrAS.seg1_lo + 0x1000 -> exists iv, In iv CI /\ fst iv <= a < snd iv.
+  Hypothesis HRESV : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok L RESV.
+  Hypothesis H1_heap : AHEAPa L RNG0 st1 LB1 m1.
+  Hypothesis H1_rt : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.RtCellsA.rt_cellsA m1.
+  Hypothesis H1_shz : shz psegsAS m1 A_READ_STAGE A_READ_STAGE_LEN.
+  Hypothesis H1_shw : shw psegsAS m1 A_STG_WLO (A_STG_WHI - A_STG_WLO).
+  Hypothesis H1_stderr : stderr_wfile0A m1.    
+  Hypothesis H1_stdout : stdout_file m1 so0.
+  Hypothesis H1_exit : exit_kitA m1.
+  Hypothesis H1_got : rw_cells psegsAS m1 A_GOT_STDERR [C8 (wz A_STDERR_CONST)]
+                      /\ rw_cells psegsAS m1 A_STDERR_CONST [C8 (wz RSTDERR)].
+  Variable canary : word.
+  Hypothesis H1_ssp : rw_cells psegsAS m1 got_ssp [C8 (wz ssp_guard)] /\ rw_cells psegsAS m1 ssp_guard [C8 canary].
+  Hypothesis H1_cli : cli_strs_okA m1.    
+  Hypothesis EK : forall m m', exit_kitA m -> stderr_file m' -> DrvAgree.magree psegsAS (mn_ekeep AI) m m' -> exit_kitA m'.
+  Hypothesis AFPR : afprintf_diag_stmtA.
+  Hypothesis AFWR : afwrite_diag_stmtA.
+  Hypothesis UM1 : In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC; A_MN_M1_RA]
+                      (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+  Hypothesis UM2 : In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC; A_MN_M2_RA]
+                      (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+  Hypothesis UMZ : In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AMALLOC_PC] (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+  Hypothesis UFR : In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AFREE_PC; A_MN_READ]
+                      (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+  Hypothesis UFE : In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AFREE_PC; A_MN_EPI]
+                      (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+  Hypothesis UFZ : In [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AFREE_PC] (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_U L).
+  Variables (gp s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32) (LF : list ablock).
+   
+  Variables (j8 : list byte) (v0 v1 v2 v3 v4 v5 v6 v7 : word).
+  Hypothesis H1_frame : mn_frame usp j8 v0 v1 v2 v3 v4 v5 v6 v7 m1.
+  Hypothesis HFRM : frm0 fc.    
+  Local Notation MRC := (mrc AI L usp lo m1 RNG0).
+  Local Notation SP := (wz (usp + -128)).
+  Local Notation POST := (fun r s' RNG' ms' => amain_postA exit_kitA lo r s' RNG' ms').
+
+   
+  Hypothesis MN_RUN : forall RNG (s : PStateA) (m : mem) (p : aptr) (A cap : Z) (content : list Z)
+      (ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s2 s4 s5 s6 s7 t3 t4 t5 t6 : word),
+    MRC RNG (psa_m s) (HB p A cap :: LF) m -> psa_so s = so0 -> rd_binv m A cap content -> In cap mn_caps ->
+    zlength content < cap -> 6 + Z.land (Driver.le16 content) 0x7fff <= zlength content ->
+    implMDA RNG
+      ('(status, n) <- runD (hdr_bitmap (Z.land (Driver.le16 content) 0x7fff) content)
+                            (hdr_config (Z.land (Driver.le16 content) 0x7fff) content)
+                            (hdr_payload (Z.land (Driver.le16 content) 0x7fff) content) ;;
+       afreeD p ;;; mret (if Z.testbit (Driver.le16 content) 15 then count_status n else status)) s POST
+      (MS (mkR ra SP gp (wz RATP_A) t0 t1 t2 (wz 2) (wz A) a0 a1 a2 a3 a4 a5 a6 a7
+               s2 (wz (zlength content)) s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          F (wz A_MN_CL_RA) fc None m (seg_rom psegsAS)).
+
+   
+  Lemma mn_main_usage : forall (s : PStateA) (argv0 : list Z) (P0 : Z)
+      (ra t0 t1 t2 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 : word),
+    MRC RNG0 (psa_m s) LF m1 -> psa_so s = so0 ->
+    rw_cells psegsAS m1 (usp + 8) [C8 (wz P0)] -> rng RNG0 (usp + 8) 8 -> afdiag_str RNG0 m1 P0 argv0 lo (usp - 128) ->
+    implMDA RNG0 (Driver.io_diag IO (Driver.DUsage argv0) ;;; mret 2) s POST
+      (MS (mkR ra SP gp (wz RATP_A) t0 t1 t2 (wz 2) s1 a0 (wz (usp + 8)) a2 a3 a4 a5 a6 a7
+               s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          F (wz A_MN_USAGE) fc None m1 (seg_rom psegsAS)).
+  Proof using ACI_BUF ACI_EFILE ACI_ERRNO ACI_FILE ACI_R ACI_SSP AFPR EK H1_cli H1_exit H1_frame H1_got H1_heap H1_rt H1_ssp H1_stderr H1_stdout HFRM HRIMG HRIMGS HRSTK HRSTKS HUSP.
+    intros s argv0 P0 ra t0 t1 t2 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 MR SO AV RAV AS.
+    exact (mn_usage_exit AI exit_kitA L usp lo m1 RNG0 st1 LB1 so0 HUSP HRSTK HRSTKS HRIMG HRIMGS ACI_ERRNO ACI_EFILE
+             ACI_FILE ACI_BUF H1_heap H1_rt H1_stderr H1_stdout H1_exit EK AFPR H1_got j8 v0 v1 v2 v3 v4 v5 v6 v7 gp H1_frame
+             canary ACI_SSP H1_ssp ACI_R H1_cli s LF argv0 P0 ra t0 t1 t2 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc
+             MR SO AV RAV AS HFRM).
+  Qed.
+
+   
+  Variables (P1 : Z) (pathb : list byte) (path : list Z).
+  Hypothesis HPB : path = map bv_unsigned pathb.
+  Hypothesis HP1 : usp + 8 <= P1.
+  Hypothesis HPATH : afdiag_str RNG0 m1 P1 path lo (usp - 128).
+  Hypothesis HPBY : bytes_at psegsAS m1 P1 (pathb ++ [Z_to_bv 8 0]).
+  Hypothesis HPR : rng RNG0 P1 (Z.of_nat (length pathb) + 1).
+  Hypothesis HNUL : ~ In (Z_to_bv 8 0) pathb.
+  Hypothesis HNSL : path_has_slash pathb = false.
+  Hypothesis HARGV : rw_cells psegsAS m1 (usp + 16) [C8 (wz P1)].
+  Hypothesis HRARGV : rng RNG0 (usp + 16) 8.
+
+  Lemma mn_main_read : forall (s : PStateA) (ra t0 t1 t2 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 : word),
+    MRC RNG0 (psa_m s) LF m1 -> psa_so s = so0 ->
+    implMDA RNG0
+      (ra <- Driver.read_all IO (amallocD RESV) afreeD A_READ_STAGE path ;;
+       match ra with
+       | Driver.RdExit => mret 2
+       | Driver.RdDone buf content =>
+           let len := zlength content in
+           if len <? Driver.HDR_MIN then Driver.io_diag IO Driver.DShortHdr ;;; afreeD buf ;;; mret 2
+           else
+             let cfg_word := Driver.le16 content in
+             let count_allocs := Z.testbit cfg_word 15 in
+             let config_len := Z.land cfg_word 0x7fff in
+             if len <? Driver.HDR_MIN + config_len then Driver.io_diag IO Driver.DCfgOverrun ;;; afreeD buf ;;; mret 2
+             else
+               '(status, n) <- runD (hdr_bitmap config_len content) (hdr_config config_len content)
+                                    (hdr_payload config_len content) ;;
+               afreeD buf ;;;
+               mret (if count_allocs then count_status n else status)
+       end) s POST
+      (MS (mkR ra SP gp (wz RATP_A) t0 t1 t2 (wz 2) s1 a0 (wz (usp + 8)) a2 a3 a4 a5 a6 a7
+               s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          F (wz A_MN_ARGV) fc None m1 (seg_rom psegsAS)).
+  Proof using ACI_BUF ACI_EFILE ACI_ERRNO ACI_FILE ACI_R ACI_SSP ACI_STAGE AFPR AFWR EK H1_cli H1_exit H1_frame H1_got H1_heap H1_rt H1_shw H1_shz H1_ssp H1_stderr H1_stdout HARGV HFRM HNSL HNUL HP1 HPATH HPB HPBY HPR HRARGV HRESV HRIMG HRIMGS HRSTK HRSTKS HRTOP HUSP MN_RUN UFE UFR UFZ UM1 UM2 UMZ.
+    intros s ra t0 t1 t2 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 MR SO.
+    eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.implMDA_bind.
+    - exact (mn_read_all RESV AI exit_kitA L usp lo m1 RNG0 st1 LB1 so0 HUSP HRSTK HRSTKS HRTOP HRIMG HRIMGS ACI_ERRNO
+               ACI_STAGE ACI_EFILE ACI_FILE ACI_BUF ACI_SSP ACI_R HRESV H1_heap H1_rt H1_shz H1_shw H1_stderr H1_stdout H1_exit
+               H1_got canary H1_ssp H1_cli EK AFPR UM1 UM2 UMZ UFR UFZ gp s8 s9 s10 s11 F fc P1 pathb path LF HPB HP1 HPATH HPBY HPR
+               HNUL HNSL HARGV HRARGV HFRM s ra t0 t1 t2 s1 a0 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 t3 t4 t5 t6 MR SO).
+    - intros [|p content] s' RNG' ms' H; cbv beta iota zeta.
+      + apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplAKit.implMDA_ret. apply evtF_done. exact H.
+      + destruct H as (A & cap & ra' & u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & c2 & c4 & c5 & c6 & c7
+                       & u3 & u4 & u5 & u6 & m & -> & MR' & BV & SO' & CAPS & HLT).
+        unfold Driver.HDR_MIN.
+        destruct (Z.ltb_spec (zlength content) 6) as [SH|NSH]; cbv iota.
+        * exact (mn_short_exit AI exit_kitA L usp lo m1 RNG0 st1 LB1 so0 HUSP HRSTK HRSTKS HRTOP HRIMG HRIMGS ACI_ERRNO
+                   ACI_EFILE ACI_FILE ACI_BUF H1_heap H1_rt H1_stderr H1_stdout H1_exit EK AFWR H1_got UFE UFZ
+                   j8 v0 v1 v2 v3 v4 v5 v6 v7 gp H1_frame canary ACI_SSP H1_ssp ACI_R H1_cli RNG' s' LF m p A cap content
+                   ra' u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 c2 c4 c5 c6 c7 s8 s9 s10 s11 u3 u4 u5 u6 F fc
+                   MR' SO' ltac:(lia)).
+        * destruct (Z.ltb_spec (zlength content) (6 + Z.land (Driver.le16 content) 0x7fff)) as [OV|NOV]; cbv iota.
+          -- exact (mn_over_exit AI exit_kitA L usp lo m1 RNG0 st1 LB1 so0 HUSP HRSTK HRSTKS HRTOP HRIMG HRIMGS ACI_ERRNO
+                      ACI_EFILE ACI_FILE ACI_BUF H1_heap H1_rt H1_stderr H1_stdout H1_exit EK AFWR H1_got UFE UFZ
+                      j8 v0 v1 v2 v3 v4 v5 v6 v7 gp H1_frame canary ACI_SSP H1_ssp ACI_R H1_cli RNG' s' LF m p A cap content
+                      ra' u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 c2 c4 c5 c6 c7 s8 s9 s10 s11 u3 u4 u5 u6 F fc
+                      MR' SO' BV NSH OV).
+          -- exact (MN_RUN RNG' s' m p A cap content ra' u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 c2 c4 c5 c6 c7 u3 u4 u5 u6
+                      MR' SO' BV CAPS HLT NOV).
+  Qed.
+End MnMain.

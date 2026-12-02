@@ -16,7 +16,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* port727 candidate (2026-11-15): 's own mmap placement and munmap, by full name *)
+(* linux-process-semantics' own mmap placement and munmap, by full name *)
 Module LMm := LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.
 Module LPl := LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.
 
@@ -53,7 +53,7 @@ Proof.
   split; [exact Hoff | split; [exact Hr | exists eff0, m0, evs0; split; assumption]].
 Qed.
 
-(* port727 candidate: the window the grant's gap lies in. At the anonymous grant is Linux's
+(* the window the grant's gap lies in. At the anonymous grant is Linux's
    placement (LPl.linux_place_is behind place_declined_b); a NULL hint never declines (Lib/Nodes
    place_declined_b_null), and a gap in the bottom-up window [task_unmapped_base, alloc_top) is a placement
    (LPl.linux_place_exists, its right disjunct). The ASan model's gaps lie at or above Spec/Gap's FLOOR, far above
@@ -249,13 +249,13 @@ Proof.
   destruct (fixed_step addr len flags mo Hfl Hlen Ha Hal Htop Hce Hrf Hmc Hbud) as (mo' & Hs & _). eauto.
 Qed.
 
-(* port727 candidate: 's munmap. (1) Its check answers an errno (the ENOMEM arm) before the kept arm,
+(* linux-process-semantics' munmap. (1) Its check answers an errno (the ENOMEM arm) before the kept arm,
    and under alloc_forced_cfg that errno is a spurious refusal whenever the 0-return exact unmap is admitted, so
    the node's own refusal filter rules it out (as the mmap grant's). (2) Its kept arm rebuilds vm_maps with
    maps_subtract over the request (Sys/Mm/Mmap mmap_fixed_destroyed_next), where AsanInv.munmap_model names
    map_remove; the two agree on a separated ledger of nonempty entries (Lib/Decode.dec_maps_subtract_remove), which
    is exactly AsanInv.AMI's own seps and Forall (entry_ok ATOP) conjuncts: aok's AMunmap arm carries those two
-   (FORCED by 's munmap; the donor 's form, its anm_ lemmas below). *)
+   (FORCED by linux-process-semantics' munmap; the source proofs' form, its anm_ lemmas below). *)
 Lemma refusal_b_pure_munmap : forall l m r, refusal_b (pure_input 215 l) m r = errno_ret_in munmap_errnos r.
 Proof. intros l m r. reflexivity. Qed.
 
@@ -368,7 +368,7 @@ Definition aok (e : aev) (mo : Model) : Prop :=
       if addr =? 0 then
         flags = F_ANON /\ vm_backing_used mo + mmap_len len <= vm_limit (m_vmmaps mo)
         /\ Mmap.vm_gap_available (m_vmmaps mo) (mmap_len len) = true
-        (* port727 candidate: + the bottom-up window of 's Linux placement *)
+        (* + the bottom-up window of linux-process-semantics' Linux placement *)
         /\ grant_window mo (mmap_len len)
       else
         (flags = F_FIXED \/ flags = F_FIXNORES) /\ 0 < addr /\ addr mod 4096 = 0 /\ addr + mmap_len len <= atop
@@ -378,7 +378,7 @@ Definition aok (e : aev) (mo : Model) : Prop :=
   | AMunmap addr len =>
       0 < len <= 2^40 /\ 0 <= addr /\ addr mod 4096 = 0 /\ addr + mmap_len len <= atop
       /\ map_has (vm_maps (m_vmmaps mo)) (Z_to_bv 64 addr) (Z_to_bv 64 (mmap_len len)) = true
-      (* port727 candidate: + AMI's own two conjuncts, for 's maps_subtract rebuild *)
+      (* + AMI's own two conjuncts, for linux-process-semantics' maps_subtract rebuild *)
       /\ seps (vm_maps (m_vmmaps mo))
       /\ Forall (entry_ok atop) (vm_maps (m_vmmaps mo))
   | _ => False

@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/AsanCeil.v *)
 (** * Common.AsanCeil — the reflective ASan plan checker's CONSTANT allocation
       ceiling and floor, bridged to the run-dependent spec.
 

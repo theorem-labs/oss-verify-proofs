@@ -6,49 +6,50 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YGcallSnp.v, with its module paths and module names changed; 317 of its 380 lines of code are new or changed and 199 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_reply/lib/A/FMsnprintfSx.v, with its module paths and module names changed; 112 of its 159 lines of code are new or changed and 333 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on the grammar now says RtPFPf.v is carried verbatim, RtPFShared.v and RtPFSx.v with only module paths changed and YA0n, YG0f, YG0n and YG0d required from lib/B, and RtPFCmd.v's code also at this image's numbers, CMD_IMG_HI as kImgEnd, where it said all four are carried verbatim; the comment on the vsnprintf wrapper adds that its two GXA VfprintfCall.v references give this unit's line numbers, not the Ua text's. *)
 (* reac-pw/fuzz_segconf's snprintf and vsnprintf contracts for image B (fuzz_segconf.asan-ubsan): the image-B twin of
    lib/A/Rt/RtPFSeg.v (sha256 5fcabfce1726; rows 4 and 5 of
    proofs/reac-pw/fuzz_segconf/provenance/evidence/interceptors/INTERFACE-A-interceptors.md), over a grammar
    that adds segconf's three conversions to the released one. Statements only; no walk, no proof.
 
    - The grammar. segconf's formats use literal bytes, %s, %d (released pieces) and %u, %zu, %.24s (not in the
-     released grammar RtPFPf.v:8). RtPFPf.v, RtPFShared.v, RtPFSx.v and RtPFCmd.v are carried verbatim, so the
-     released Inductive pf_piece stays as it is; seg_piece is a NEW type beside it: PRel p embeds every released
-     piece, and Pu, Pzu, P24s are the new ones. A released per-piece proof stated over pf_piece (RT_pf_d.v,
-     RT_pf_llu.v, FMpfArm*Seam.v, RT_pf_sh.v's arms) is untouched; at PRel p it is carried over by
-     seg_step (PRel p) = pf_step p and the same format code. seg_parse reads a released code exactly as pf_parse does
-     (the released branch is tried first at every byte), so seg_parse f = Some (map PRel ps) whenever
-     pf_parse f = Some ps. (The constructor is not called SP: segconf's lib/Spec/SegModel.v has Notation SP := 32.)
+     released grammar RtPFPf.v:14). RtPFPf.v is carried verbatim, RtPFShared.v and RtPFSx.v with only module paths changed and
+     YA0n, YG0f, YG0n and YG0d required from lib/B (RtPFCmd.v's code also at this image's numbers, CMD_IMG_HI as kImgEnd), so the
+     released Inductive pf_piece stays as it is; seg_piece is a NEW type beside it: PRel p embeds every released piece, and Pu, Pzu,
+     P24s are the new ones. A released per-piece proof stated over pf_piece (RT_pf_d.v, RT_pf_llu.v, FMpfArm*Seam.v, RT_pf_sh.v's
+     arms) is untouched; at PRel p it is carried over by seg_step (PRel p) = pf_step p and the same format code. seg_parse reads a
+     released code exactly as pf_parse does (the released branch is tried first at every byte), so seg_parse f = Some (map PRel ps)
+     whenever pf_parse f = Some ps. (The constructor is not called SP: segconf's lib/Spec/SegModel.v has Notation SP := 32.)
    - The new pieces, with the text musl's printf_core writes and the argument shape the released predicates already
-     state (pf_args_asan, RtPFShared.v:45-63, is reused unchanged):
+     state (pf_args_asan, RtPFShared.v:69-74, is reused unchanged):
        Pu   "%u"    one AInt v (a 32-bit int in a 64-bit slot, as RISC-V passes an unsigned int), text the decimal
-                    digits of v mod 2^32 (GXA's model: PA_u (v mod 2^32), Printf_text.v:629 pt_conv_u);
+                    digits of v mod 2^32 (GXA's model: PA_u (v mod 2^32), Printf_text.v:633 pt_conv_u);
        Pzu  "%zu"   one AU64 u (the 64-bit word), text the decimal digits of u (GXA's model: PA_ull u at T_SIZET,
-                    Printf_text.v:616-621);
+                    Printf_text.v:620-625);
        P24s "%.24s" one APtr s, text firstn 24 s (musl: strnlen (s, 24) bytes). The precision is the fixed literal 24,
                     as the released grammar has fixed-width pieces (%04x, %02x) and no general width.
-   - The family FR_seg lo hi has FR_cmd's eleven conjuncts in FR_cmd's order (RtPFCmd.v:91-96), over seg_parse,
+   - The family FR_seg lo hi has FR_cmd's eleven conjuncts in FR_cmd's order (RtPFCmd.v:104-109), over seg_parse,
      seg_text and seg_prec_pos, with RtPFCmd's own cmd_args_slack / cmd_args_amem; lo / hi are the image range the
      format lies in (FR_cmd: CMD_IMG_LO and the GOT word CMD_GOTW). seg_pk takes every piece, so FR_cmd rd rs f ws T
      gives FR_seg CMD_IMG_LO CMD_GOTW rd rs f ws T, and row 4 at RtPFCmd's constants gives
      RtFormat.asnprintf_realizes pc CMD_GOTW guard.
-   - Row 4 (snprintf) is the released text RtPFCmd.cmd_asnprintf_realizes (RtPFCmd.v:311, the text of
-     RtFormat.asnprintf_realizes, RtFormat.v:85) at FR_seg: no premise is new.
+   - Row 4 (snprintf) is the released text RtPFCmd.cmd_asnprintf_realizes (RtPFCmd.v:324, the text of
+     RtFormat.asnprintf_realizes, RtFormat.v:92) at FR_seg: no premise is new.
    - Row 5 (the vsnprintf wrapper, called by refuse with its own va_list): the released route proves the vsnprintf
-     interceptor ONLY in the GXA-route form sh_avsnprintf_icpt_realizesUa (RtPFSx.v:167, FMsnprintfSvsni.v:981
-     svsni_ok), which has four premises the frozen sh_avsnprintf_icpt_realizes (RtPFShared.v:227) lacks. So
+     interceptor ONLY in the GXA-route form sh_avsnprintf_icpt_realizesUa (RtPFSx.v:178, FMsnprintfSvsni.v:985
+     svsni_ok), which has four premises the frozen sh_avsnprintf_icpt_realizes (RtPFShared.v:238) lacks. So
      seg_avsnprintf_icpt_realizes is the Ua text at U = [] (ecall_pre, AR in the post), with ONE premise changed as
      cmd_asnprintf_realizes changes it: consts_view over cr becomes RtDefs.rt_rom_view (a call site has no AR for the
-     runtime-owned read-only bytes; RtPFCmd.v:305-310).
+     runtime-owned read-only bytes; RtPFCmd.v:318-323).
    - The windows are kit constants, as in RtString.v: 2 * ESTACK at both entries. Measured on image A (pin sha256
      48c5355bdacb..., read from neutral excerpts of the pin); image B's code is the same up to pc-relative words (by
      measurement, pin c3796c0b38f3...), and its addresses are given here: the trampolines are one `j` each
      (snprintf 0x43af0 -> 0x490e0, vsnprintf 0x43ae8 -> 0x48cf0); frames ___interceptor_snprintf 96,
      ___interceptor_vsnprintf 2032 + 128, musl vsnprintf 304, ___interceptor_vfprintf 48, fuzz_command's numbers
-     (RtPFCmd.v:33-36). snprintf: glue 2,608 + GXA's VF_DEPTH 5,552 = 8,160; vsnprintf: 2,512 + 5,552 = 8,064.
+     (RtPFCmd.v:39-42). snprintf: glue 2,608 + GXA's VF_DEPTH 5,552 = 8,160; vsnprintf: 2,512 + 5,552 = 8,064.
    - Every image number is a parameter: pc, gotw (the GOT word musl vfprintf loads its guard pointer from, image B
      0xa3e98: `ld s2` at 0x97408; also the formats' upper bound, as GXA reads a format as image data below that word,
-     G_vfprintf_snf.v:210), guard, img_lo / img_hi (dest_off_globals, and img_lo the formats' lower bound), cr (the
+     G_vfprintf_snf.v:216), guard, img_lo / img_hi (dest_off_globals, and img_lo the formats' lower bound), cr (the
      image's read-only ranges). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -72,7 +73,7 @@ Local Open Scope Z_scope.
 (* every released piece (PRel p), and segconf's three new conversions *)
 Inductive seg_piece : Type := PRel (p : pf_piece) | Pu | Pzu | P24s.
 
-(* RtPFPf.v:11-44 with three branches added: 'u' (117), 'z' 'u' (122 117), '.' '2' '4' 's' (46 50 52 115). At every
+(* RtPFPf.v:17-50 with three branches added: 'u' (117), 'z' 'u' (122 117), '.' '2' '4' 's' (46 50 52 115). At every
    byte the released branch is tried first. *)
 Fixpoint seg_parse (f : list Z) : option (list seg_piece) :=
   match f with
@@ -123,7 +124,7 @@ Fixpoint seg_parse (f : list Z) : option (list seg_piece) :=
     else None
   end.
 
-(* one piece: what it renders and the arguments it leaves; at PRel p the bodies are pf_text's (RtPFPf.v:73-86) *)
+(* one piece: what it renders and the arguments it leaves; at PRel p the bodies are pf_text's (RtPFPf.v:76-93) *)
 Definition seg_step (q : seg_piece) (args : list pf_arg) : option (list Z * list pf_arg) :=
   match q, args with
   | PRel (PLit b), _ => Some ([b], args)
@@ -152,7 +153,7 @@ Fixpoint seg_text (qs : list seg_piece) (args : list pf_arg) : option (list Z) :
       end
   end.
 
-(* every %.*s precision is at least 1 (RtPFShared.v:85-93 pf_prec_pos; the new pieces take one argument each) *)
+(* every %.*s precision is at least 1 (RtPFShared.v:96-104 pf_prec_pos; the new pieces take one argument each) *)
 Fixpoint seg_prec_pos (qs : list seg_piece) (args : list pf_arg) : Prop :=
   match qs, args with
   | [], _ => True
@@ -169,7 +170,7 @@ Fixpoint seg_prec_pos (qs : list seg_piece) (args : list pf_arg) : Prop :=
 Definition seg_pk (q : seg_piece) : Prop :=
   match q with PRel _ | Pu | Pzu | P24s => True end.
 
-(* FR_cmd's shape (RtPFCmd.v:91-96) over seg_parse / seg_text for the conversions PK covers, the format a nonempty
+(* FR_cmd's shape (RtPFCmd.v:104-109) over seg_parse / seg_text for the conversions PK covers, the format a nonempty
    literal in [lo, hi) *)
 Definition seg_fam (PK : seg_piece -> Prop) (lo hi : Z) : fmt_fam := fun rd rs f ws T =>
   exists (fmt : list Z) (qs : list seg_piece) (args : list pf_arg),
@@ -190,9 +191,9 @@ Section c.
 Variable segs : list Segment.
 Variable B : asyms.
 
-(* ---- the vsnprintf wrapper (d, n, f, ap), the arguments the words at ap: RtPFSx.v:167 sh_avsnprintf_icpt_realizesUa
-   with U = [] (RtPFShared.v:227's ecall_pre and AR) and consts_view over cr replaced by RtDefs.rt_rom_view;
-   every other line is the Ua text's ---- *)
+(* ---- the vsnprintf wrapper (d, n, f, ap), the arguments the words at ap: RtPFSx.v:178 sh_avsnprintf_icpt_realizesUa
+   with U = [] (RtPFShared.v:238's ecall_pre and AR) and consts_view over cr replaced by RtDefs.rt_rom_view;
+   every other line is the Ua text's, but the two GXA VfprintfCall.v references give this unit's line numbers ---- *)
 Definition seg_avsnprintf_icpt_realizes (FF : fmt_fam) (K gc gv img_lo img_hi : Z) (cr : list (Z * Z)) (pc : Z) : Prop :=
 forall ly S W regs mem md d n f ap (ws T : list Z) cval,
 ecall_pre segs B ly S W regs mem md ->
@@ -215,10 +216,10 @@ dest_ok segs B ly S W regs mem d (sn_len (n - 1) T) -> amem_range d (sn_len (n -
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF d (sn_len (n - 1) T) ->
 shadow_hull_vis (aview segs (w_H W) mem) d (sn_len (n - 1) T) ->
 (* dest_off_globals: the caller discharges it by measurement *) zdisjoint (d, sn_len (n - 1) T) (img_lo, img_hi - img_lo) ->
-(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:38) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
+(* frm0_entry: rounding mode 0 at entry (GXA VfprintfCall.v:44) *) Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->
 (* order: the arguments lie at or above the entry sp (every caller's va area is its own spill or above it) *)
 spZ regs <= ap ->
-(* the destination is below the window or above the argument slots (GXA VfprintfCall.v:43, first disjunction) *)
+(* the destination is below the window or above the argument slots (GXA VfprintfCall.v:49, first disjunction) *)
 (d + sn_len (n - 1) T <= spZ regs - K \/ ap + 8 * Z.of_nat (length ws) <= d) ->
 (* the argument slots below 2^47 (the normalized store GXA and printf_common's cleaned run read drops higher bytes) *)
 ap + 8 * Z.of_nat (length ws) <= 2 ^ 47 ->
@@ -238,7 +239,7 @@ getr regs' 10 = w64 (Z.of_nat (length T)) /\
 
 (* ---- the two rows a walker takes ---- *)
 (* Row 4. snprintf (d, n, f, ...) at the trampoline pc: RtFormat.asnprintf_realizes's text (RtPFCmd.cmd_asnprintf_realizes,
-   RtPFCmd.v:311) at segconf's family, formats in [img_lo, gotw) *)
+   RtPFCmd.v:324) at segconf's family, formats in [img_lo, gotw) *)
 Definition seg_asnprintf_realizes (img_lo img_hi : Z) (cr : list (Z * Z)) (pc gotw guard : Z) : Prop :=
 cmd_asnprintf_realizes segs B (FR_seg img_lo gotw) SEG_SNP_K gotw guard img_lo img_hi cr pc.
 

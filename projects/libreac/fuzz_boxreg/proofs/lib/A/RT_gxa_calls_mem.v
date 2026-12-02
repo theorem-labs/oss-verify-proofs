@@ -1,10 +1,10 @@
-(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg.asan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 2 address numeral(s) rewritten, module paths changed; GXA sym KEYS (the donor key space, `sym RTA.A_img 0x...`) kept unrelocated. *)
+(* Modified by Theorem Labs, 2026-10: relocated from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg.asan by symbol + offset pairing (port_addr_check 5033540ba83b predict mode; boxreg's interceptor and runtime code is instruction-for-instruction fuzz_reply's modulo numerals): 2 address numeral(s) rewritten, module paths changed; GXA sym KEYS (the donor key space, `sym RTA.A_img 0x...`) kept unrelocated. *)
 (* GXA's interceptor call contracts for memcpy and memset (lib/CJ/RL/GXA/CopyCall.v:29-41 memcpy_stack_contract,
    SetCall.v:28-37 memset_stack_contract), discharged at the ASan instance A_img (RT_IImgA.v) on the pinned
    fuzz_reply.asan.  The twin of RT_gxa_calls.v (strnlen), in the same shape.
 
    This file proves no new function.  It composes walks that are already in the tree, relocated from
-   a working branch 840c4afa7e2 (proofs/omx-clap-core/fuzz_state/lib) by code pairing
+   a commit (proofs/omx-clap-core/fuzz_state/lib) by code pairing
    (RT_gxa_mem_Tbl.v holds the table, the counts and the stack measurement):
    - memcpy: the Bz walk of ___interceptor_memcpy 0x53464 (lib/A/Bz/A/I_memcpy.v imemcpy_spec, over I_memcpyw.v /
      I_memcpyw2.v), with its two Section hypotheses rip_stmt (R_isPoisoned.v rip_proof) and memcpy_stmt (musl

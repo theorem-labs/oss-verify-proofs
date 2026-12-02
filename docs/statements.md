@@ -7,13 +7,13 @@ harness's `proofs/` folder prove some of them;
 Every statement under `projects/` is a definition in a harness's
 `Statements.v`. Most have the form `Definition <name> : Prop`. A bound
 statement takes its bound first: `Definition <name> (b : Q) : Prop`. Each
-definition applies one of the shapes in [theories/Shapes.v](../theories/Shapes.v)
-or, for a classifier statement, one in
-[theories/ClassifierShapes.v](../theories/ClassifierShapes.v), to the memory
-images of that harness's binaries. Each agreement shape and each
-halting shape is proved equal, by `reflexivity`, to the LPS definition that it
-stands for. So what `Shapes.v` says is exactly what LPS means. The other shapes
-are built from LPS definitions only. A statement file admits nothing and adds
+definition applies a shape to the memory images of that harness's binaries.
+The shared agreement and halting shapes in [theories/Shapes.v](../theories/Shapes.v)
+are proved equal, by `reflexivity`, to their LPS definitions. Classifier
+statements also use [theories/ClassifierShapes.v](../theories/ClassifierShapes.v).
+For a counting split, the target's `ScriptedShapes.v` adds an input premise
+to the budgeted halting shape. The other shapes are built from LPS definitions
+only. A statement file admits nothing and adds
 no axiom. Whether a statement is open, proved or false is recorded in the
 harness README, never in the `.v` file.
 
@@ -50,20 +50,28 @@ has an input distribution (`Distribution.v`), each sanitizer pair also has a
 bound statement and a decidability statement. So a harness has between 5 and
 15 statements, up to eight more for each sanitizer pair whose classifiers it
 publishes (six without an input distribution; classifier statements, below),
-and one more for each twin (Twins, below). An API driver (harness
-`api-driver`, origin `this-repository`) is a harness this repository wrote:
-a program that drives the library through its API from the input, in place of
-an OSS-Fuzz fuzz target, with statements of the same kinds. zlib's
-`api-driver` is one.
+and one more for each twin (Twins, below). An API driver is a program that
+drives the library through its API from the input, in place of an OSS-Fuzz
+fuzz target, with statements of the same kinds. Every DSL fuzz target that
+OSS Verify builds is an API driver, whatever its name: its origin is
+`oss-verify` and its entry `target_run`, and that entry is what makes it one.
+A project that has none may keep a held placeholder named `api-driver` in
+project.yaml, with origin `this-repository`; zlib's `api-driver` will be the
+first one enrolled. A DSL fuzz target's `target_run` returns the driver's own
+status codes, so its enrollment may give its halts statements `exits: any`
+(`halts_exits: any` in tools/enroll/JUDGEMENT.md); the enrollment refuses
+`halts_exits` on any other fuzz target.
 
 ## Halting: `<build>_halts`, `<build>_halts_may_fail`
 
-`plain_halts` (shape `halts_within_budget`) has two premises. The build is
+For a harness without a counting split, `plain_halts` (shape
+`halts_within_budget`) has two premises. The build is
 never refused memory for exceeding 16 GiB, and the environment refuses nothing
 that the process's state does not force. On every input that meets them, every
 execution exits with an allowed status: status 0 or 2 for most harnesses,
 status 0, 2 or 78 for a harness that lists `rejects` (below), and any status
-for espeak-ng's `ssml-fuzzer`. So no execution of a covered input runs forever,
+for espeak-ng's `ssml-fuzzer` and for a DSL fuzz target enrolled with
+`halts_exits: any` (above). So no execution of a covered input runs forever,
 crashes, fails an assertion or a sanitizer check, or leaves LPS. Nothing is
 said about output. In a Rust, Python or Go fuzz target a failed assertion ends
 the process with an exit status rather than an abort, so there only a
@@ -77,30 +85,41 @@ while the interpreter starts or the harness module runs before the first call
 (status 2 when that failure is an uncaught `MemoryError`)
 ([building.md](building.md)).
 
-Status 78 means that a call of the fuzz target returned a value other than 0
-or -1. libFuzzer's documentation reserves those values, and a libFuzzer built
+A scripted DSL fuzz target with entry `target_run` and reading `budget` can
+split its halting statement at bit 15 of the driver's configuration word.
+Outside counting mode, `<build>_halts` uses `halts_within_budget_not_counting`
+and allows 0, 2 or 3. For zlib’s sysfail driver, status 3 reports a failed expectation frame in the input script.
+On inputs that request counting mode, `<build>_halts_counting` uses
+`halts_within_budget_counting` and allows every status from 0 through 251.
+The driver caps the count it reports at 251. A proof of the counting statement
+establishes that the run exits in that range. It does not establish that the
+status equals the number of allocations made. Both statements retain the budget and environment
+premises, and the harness must list both.
+
+Outside counting mode, status 78 means that a call of the fuzz target returned
+a value other than 0 or -1. libFuzzer's documentation reserves those values, and a libFuzzer built
 without assertions treats them as -1: the input is turned away, and nothing is
 reported. Some fuzz targets return 1 to turn away an input they do not take,
 for example one outside a size range. Where a harness.yaml lists those places
-(`rejects`), its halts statements with a finite exit set allow 78 too: status
-0, 2 or 78. The
-status does not say which line returned, so in such a harness every return of
+(`rejects`), its halts statements with an explicit exit list allow 78 too: status
+0, 2 or 78. The status does not say which line returned, so in such a harness every return of
 a value other than 0 or -1 is allowed, including one from a check that reports
 a failure by returning (`stops_with: return-only`). Such a check binds no halts
 statement in any harness (`binds_checks`), and the harness's page names it
 beside the inputs turned away. A fuzz target that returns a value other than 0
 or -1 only to report a failure lists no `rejects`, and its halts statements
-with a finite exit set do not allow 78.
+with an explicit exit list do not allow 78.
 
 Not every fuzz target that returns 1 to turn an input away lists its `rejects`
-yet. Where one lists none, its halts statements with a finite exit set do not
+yet. Where one lists none, its halts statements with an explicit exit list do not
 allow 78, and a covered input on which the run then ends with status 78 makes
 them false. Not every such input does: in counting mode (bit 15 of the config
 word) the driver exits with the count instead of 78 (`theories/Driver.v`).
 
-Status 77, a call of `exit()` from the fuzz target, is allowed by no halts
-statement with a finite set. libFuzzer's documentation says that a fuzz target
-must not call `exit()` on any input, and libFuzzer reports such a call as a
+The driver's exit guard uses status 77 for a call of `exit()` from the fuzz
+target. No explicit halts exit list allows 77. A counting twin allows 77
+within its range, as it allows 78. libFuzzer's documentation says that a fuzz
+target must not call `exit()` on any input, and libFuzzer reports such a call as a
 crash ("fuzz target exited").
 
 The 16 GiB is a premise. An input on which the build needs more memory is not
@@ -108,16 +127,16 @@ covered, and the statement says nothing about it. It is not a claim that the
 build uses at most 16 GiB.
 
 Where the harness checks a property, the check is in the binary, and a failed
-check ends the process, a proof of its halts statement proves that property for
-every input that the statement covers. The harness README names the checks
+check ends the process in a way the halts statement excludes, its proof
+establishes that property for every input that the statement covers. The harness README names the checks
 this covers: those seen in the binary, that no linked code can end with a status
 of its own, and, where the check fails by calling `exit()`, whose `exit()`
-reaches the driver's guard ([facts.md](facts.md), "A check" and "Failure
+reaches the driver's guard and the statement excludes status 77 ([facts.md](facts.md), "A check" and "Failure
 handlers").
 
 `plain_halts_may_fail` (shape `halts_may_fail`) is stronger in one way. Every
-execution exits, with a status its exit set allows (`any`, or a finite set as
-above), even when the environment may refuse any request at any time, and there
+execution exits, with a status its exit set allows (`any`, `[0, 2]` or
+`[0, 2, 78]`), even when the environment may refuse any request at any time, and there
 is no memory premise. It is stated only for the
 plain and UBSan builds. The AddressSanitizer runtime spins forever when its
 start-up reservation is refused, so such a statement about an ASan build would
@@ -202,9 +221,11 @@ of either build.
 `Distribution.v` is written out in full. Its header says in words how an input
 is drawn. `oft lint` checks the fields that the header is rendered from
 against the definitions under it, and `oft generate --check` checks that the
-header is their rendering and that the body, in the one form
+header is their rendering and that the body, in one of the two forms
 `tools/oft/claims.py` reads, defines the weights `harness.yaml` gives, each
-above 0.
+above 0. The first form is for a model whose file system is a list of files.
+The second is for a model whose file system is a record, and only for a
+payload of plain bytes with no envp component.
 
 ## Deciding where they agree: `<build>_agreement_decidable`
 
@@ -323,10 +344,15 @@ A statement's identifier is `project/harness/statement`, for example
 [index/statements.tsv](../index/statements.tsv)) is a SHA-256 over what fixes
 its meaning: its identifier, its definition, the SHA-256 of each binary it
 names, the code of `theories/Shapes.v` and `theories/Images.v` (not their
-comments or layout), the LPS version string from release.yaml (`unreleased` in
-this release; the commit is not hashed) and, for a bound, its distribution.
+comments or layout), the LPS version string of its model (release.yaml's,
+`unreleased` in this release, or that of the model that its fuzz target's
+`harness.yaml` names, else that of the model that its project's
+`project.yaml` names; the commit is not hashed) and, for a bound, its
+distribution.
 A classifier statement's fingerprint also hashes the SHA-256 of its classifier
 and of each original it names, and the code of `theories/ClassifierShapes.v`.
+A halting statement split at the counting bit also hashes the code of the
+target's `ScriptedShapes.v`, rendered with the fixed namespace `OssFuzzTheorems`.
 The two theories are hashed with the release's Rocq namespace (`namespace` in
 release.yaml, `OssFuzzTheorems` while it names none) read as `OssFuzzTheorems`
 wherever it starts a dotted path, so renaming the namespace moves no
@@ -334,17 +360,19 @@ fingerprint. Cite a statement with its revision,
 `project/harness/statement@r1`; the revision changes whenever its meaning does
 ([versioning.md](versioning.md)). A withheld statement has no fingerprint.
 
-## Twins: `<build>_halts_any_exit`, `<build>_agrees_alloc_forced_only`
+<a id="twins-build_halts_any_exit-build_agrees_alloc_forced_only"></a>
 
-A harness may carry a second statement beside one it has, when a proof proves
-a statement that differs from it in one way. The second statement is a twin
-(harness.yaml `twin`), and the one it sits beside is its first. A twin never
-replaces its first: both stay, each with its own status and proof.
+## Twins: `<build>_halts_any_exit`, `<build>_agrees_alloc_forced_only`, `<build>_halts_counting`
+
+A twin (harness.yaml `twin`) is a second statement beside its first. Each has
+its own status and proof. The counting twin and its first cover the two halves
+of the counting split, so a harness that states either half must state both.
 
 | `twin` | kind | the twin | its first | name |
 |---|---|---|---|---|
 | `any-exit` | halts | `exits: any` | the same kind, build and reading, with a finite exit set | `plain_halts_any_exit` beside `plain_halts` |
 | `alloc-forced-only` | agreement | read `alloc-forced-only` | the same pair, read `may-fail` | `asan_agrees_alloc_forced_only` beside `asan_agrees` |
+| `counting` | halts | `exits: count` on inputs that request counting mode | the same build, read `budget`, with `exits: [0, 2, 3]` outside counting mode | `plain_halts_counting` beside `plain_halts` |
 
 The twin's term is the one its fields give, as for any statement; only its
 name says that it is a twin. `oft lint` refuses a twin whose first the harness

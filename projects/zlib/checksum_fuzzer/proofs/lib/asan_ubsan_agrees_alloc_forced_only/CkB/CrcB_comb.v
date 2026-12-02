@@ -1,4 +1,7 @@
-(* 1.4 pilot (2026-11-06): crc32_combine at the 1.4 both image (0x81c00 .. 0x81d5c; crc32_combine64 with
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* 1.4: crc32_combine at the 1.4 both image (0x81c00 .. 0x81d5c; crc32_combine64 with
    crc32_combine_gen64, x2nmodp, multmodp and crc32_combine_op inlined, the ASan shadow check on the x2n_table load),
    re-walked; crc32_combine_proofA keeps its 1.3.1 statement (crc32_combine_stmtA). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

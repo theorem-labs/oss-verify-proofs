@@ -1,0 +1,152 @@
+schema: oss-verify-proofs build record v1
+entry_point:
+  project: omx-dsp
+  harness: fuzz_delay
+  function: LLVMFuzzerTestOneInput
+  records:
+  - projects/omx-dsp/project.yaml
+  - projects/omx-dsp/fuzz_delay/harness.yaml
+upstream:
+  name: omx-dsp
+  repository: https://github.com/FreeMixer/omx-dsp
+  commit: a0ee1dfeefff63c25bf37e95d31683ec12c0f690
+  licence: GPL-3.0-or-later
+  patch_count: 0
+  licence_evidence: LICENSE (the GPL version 3 text) and the SPDX-License-Identifier GPL-3.0-or-later line of each include/,
+    src/ and fuzz/ file at a0ee1dfe
+oss_fuzz: null
+harness:
+  origin: upstream
+  source:
+    files:
+    - source/fuzz_delay.c
+    - source/fuzz.h
+    from:
+      repository: https://github.com/FreeMixer/omx-dsp
+      commit: a0ee1dfeefff63c25bf37e95d31683ec12c0f690
+      path: fuzz/fuzz_delay.c
+    modified: false
+    licence: GPL-3.0-or-later
+port:
+  repository: theorem-labs/oss-verify
+  commit: e50b6f9cb4bf28b71ec22ad478d23f15406164f5
+  path: projects/omx-dsp
+  tools:
+    commit: 3237208ba06d5849cf6b7f5fcb5ab96746629cde
+    paths:
+    - infra/
+    - tools/
+    built: c6468ed8536bcd4a6039649603d169241d3c37ed
+    how: 'the build ran oss-verify''s main''s tools/ and infra/ at this commit on projects/omx-dsp/ at the port''s commit:
+      tools/enroll/port-commit makes the commit built (oss_verifier.commit in port/manifest.yaml) of the two'
+  asset:
+    file: omx-dsp-port.tar.zst
+    bytes: 297190
+    sha256: 123b5f6071ee37e1a5d80ecff8d7617d7ea699a026d4466178a86404524ad266
+  files: port/projects/omx-dsp/ (the port's files for the project at the commit, less its seed corpora and other binary or
+    derived files, which the port archive carries) and port/manifest.yaml (the manifest of tools/check --twice, less its host
+    keys)
+  patches: []
+  build_system: build.sh (clang, ar; omx-dsp's Makefile is not used)
+  how_to_rebuild: 'as docs/reproducing.md: unpack omx-dsp-port.tar.zst and, from it, run tools/check --no-shell --lock <projects/omx-dsp/fuzz_delay/harness.yaml
+    of this repository> omx-dsp; it builds omx-dsp at the commit the lock names, on the builder image project.yaml names,
+    and compares each binary'
+toolchain:
+  clang: 20.1.8
+  builder_image: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  images:
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+  static_asan:
+    repository: https://github.com/theorem-labs/static-asan
+    commit: b05061352064fa2be1813ac5429149f3de5f057d
+    note: the builder image's static AddressSanitizer, as in the rc.2 records
+binaries:
+- build: plain
+  file: fuzz_delay.plain
+  bytes: 57656
+  sha256: 5532446ccadbee4ac6705db26f11cd757da958a897214c7da378a4c9a78ad385
+- build: ubsan
+  file: fuzz_delay.ubsan
+  bytes: 59120
+  sha256: bba7f78ae9aaf31e59f6f9f7af9d0cccc178a29a4bfde2fdb1a206279c1ab69b
+- build: asan
+  file: fuzz_delay.asan
+  bytes: 595080
+  sha256: e35f444a4ec9aa9ccbd93688fbee78099dba052ee929090618d62bfa70657ca3
+- build: asan-ubsan
+  file: fuzz_delay.asan-ubsan
+  bytes: 596392
+  sha256: 91c9a89a8db49ecab994088b582adec9c940dcf24ed1cf5e68bcac2dbeb938fe
+binary_asset:
+  file: omx-dsp-bin.tar.zst
+  bytes: 1579099
+  sha256: 227a515945c8b61fdf043ba948b15dd68079c63d3b63120fb53c2457b48a9018
+source_asset:
+  src:
+    file: omx-dsp-src.tar.zst
+    bytes: 1750361
+    sha256: 2756fc6017a87c64a117f4be05c0609db3e74b6d2fbac2412cc91a762122a2a1
+  src_manifest:
+    file: omx-dsp-src.MANIFEST.tsv
+    bytes: 1677
+    sha256: 563b19c940526481dbd1b4fe2a4495a956bfe63d2f975335a793d8da68bf6651
+rebuild:
+- 'the port''s projects/omx-dsp/ at e50b6f9c with tools/ and infra/ of oss-verify''s main at 3237208b (the commit c6468ed8
+  port-commit makes of them; oss_verifier.modified: false), tools/check --twice omx-dsp on the builder image: all 24 binaries
+  of the 6 harnesses identical in the second build (port/manifest.yaml, rebuild.result identical), with these SHA-256s'
+- omx-dsp-bin.tar.zst and the source assets packed by tools/enroll/assets.py from those files; every member of omx-dsp-src.tar.zst
+  is a git blob of an upstream tree its MANIFEST names
+licence:
+  components:
+  - component: omx-dsp
+    files: src/omx_align_fit.c, src/omx_fbs_detect.c, src/omx_oversampler.c, src/omx_room.c and src/omx_sweep.c (into libomxdsp.a),
+      the inline library headers under include/omxdsp/ that each fuzz target includes, fuzz/fuzz.h, and the fuzz target
+    licence: GPL-3.0-or-later
+    evidence: LICENSE (the GPL version 3 text) and the SPDX-License-Identifier GPL-3.0-or-later line of each include/, src/
+      and fuzz/ file at a0ee1dfe
+    texts:
+    - LICENSES/omx-dsp-LICENSE
+  - component: omx-contract
+    files: include/omxcontract/omx_contract_limits.h, the generated limits and rate tables (headers only, compiled into every
+      binary)
+    licence: GPL-3.0-or-later
+    evidence: the SPDX-License-Identifier GPL-3.0-or-later line of include/omxcontract/omx_contract_limits.h at 1169c701 (tag
+      v3.4.0)
+    texts:
+    - LICENSES/omx-contract-LICENSE
+  - component: musl libc (static)
+    files: '-'
+    licence: MIT
+    evidence: musl COPYRIGHT; linked in every build
+    texts:
+    - LICENSES/musl-COPYRIGHT
+  - component: 'LLVM runtimes: compiler-rt builtins; in ASan builds the sanitizer runtime and libunwind'
+    files: '-'
+    licence: Apache-2.0 WITH LLVM-exception
+    evidence: LICENSE.TXT of compiler-rt and libunwind at llvmorg-20.1.8 (87f0227c), as in the rc.2 records
+    texts:
+    - LICENSES/llvm-compiler-rt-LICENSE.TXT
+    - LICENSES/llvm-libunwind-LICENSE.TXT
+  - component: static-asan patches compiled into the ASan runtime and musl
+    files: '-'
+    licence: MIT
+    evidence: LICENSE of theorem-labs/static-asan at b0506135 (MIT for Theorem Labs work; the LLVM and musl code it patches
+      keeps its own licence)
+    texts:
+    - LICENSES/static-asan-LICENSE
+  - component: 'the OSS Verify port''s driver (infra/base-builder/driver/: cli.c, adapter.c and the headers they include,
+      and the seals wrap_getenv.c, wrap_mkstemp.c and wrap_getpid.c), linked into every build'
+    files: '-'
+    licence: MIT OR Apache-2.0
+    evidence: the SPDX-License-Identifier line of each of those files at theorem-labs/oss-verify 3237208
+    texts:
+    - LICENSES/oss-verify-MIT.txt
+    - LICENSES/oss-verify-LICENSE
+  not_in_binaries: []
+  source_bundle:
+  - file: omx-dsp-src.tar.zst
+    sha256: 2756fc6017a87c64a117f4be05c0609db3e74b6d2fbac2412cc91a762122a2a1
+  - file: omx-dsp-src.MANIFEST.tsv
+    sha256: 563b19c940526481dbd1b4fe2a4495a956bfe63d2f975335a793d8da68bf6651
+  - file: omx-dsp-port.tar.zst
+    sha256: 123b5f6071ee37e1a5d80ecff8d7617d7ea699a026d4466178a86404524ad266

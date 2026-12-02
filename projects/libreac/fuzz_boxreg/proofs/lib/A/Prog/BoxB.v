@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: box_code is proofs/libreac/fuzz_grant/lib/A/AF0l.v's Tfib_code
-   (a working branch ac3f475adac) for fuzz_boxreg.asan (image eacfa205..., ET_EXEC, no PT_DYNAMIC). Each entry is
+   for fuzz_boxreg.asan (image eacfa205..., ET_EXEC, no PT_DYNAMIC). Each entry is
    the same runtime symbol, at the same offset into it, as in fuzz_grant.asan; the entries were read from the
    symbol table of the unstripped fuzz_boxreg.asan, and the bytes at each address are the same in the stripped image.
    Each function that holds an entry has the same size and the same instruction sequence (opcodes and destination

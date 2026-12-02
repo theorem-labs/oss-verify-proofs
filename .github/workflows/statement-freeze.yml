@@ -3,14 +3,16 @@
 name: statement-freeze
 # WHAT THIS IS FOR. This repository publishes every theorem OSS Verify claims, and the table that
 # says which of them are proved. A change to either is a change to what we assert. The owner of
-# this work put it plainly on 2026-11-07: he does not want top-level theorem statements changing.
+# this work put it plainly on 2026-11-07: he does not want top-level theorem statements changing
+# (in Dispatch, OSSV-286/comment/c9fadcb6-ad6b-49e3-89c1-584b2d215975).
 #
 # WHAT IT WATCHES
 #   **/Statements.v        the text of the theorem statements themselves
 #   index/statements.tsv   the kind, builds, reading, exits and status of a row
 #
 # WHAT IT NEVER WATCHES: any proof body, anywhere. "It is correct that the proof body needs no
-# Human Reviewer" -- the owner of this repository, 2026-11-07. The kernel is the reviewer for a
+# Human Reviewer" -- the owner of this repository, 2026-11-07 (in Dispatch,
+# OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29). The kernel is the reviewer for a
 # proof. If this check ever fires on a proof file that is a defect in it, not caution, and the
 # scanner's self-test holds it to that with fixtures that change a proof and must pass.
 #

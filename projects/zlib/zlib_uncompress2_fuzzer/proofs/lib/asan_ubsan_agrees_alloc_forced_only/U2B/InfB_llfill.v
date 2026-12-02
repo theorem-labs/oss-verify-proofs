@@ -64,7 +64,7 @@ Section S.
     inf_vis cx ly (st_cin st cs) lf cf wf fo payload v0 v8 v16 v24 v240 v328 (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) j544 j552 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m ->
     HIDm cx ly m -> KALLB cx ly (meas cx st) ->
     evtF bsegs RNG POST
-      (* [U14B] A2 2026-11-12: the 1.4 combined fill loop (0x8f65c .. 0x8f6bc; 1.3.1 0x8f120 .. 0x8f180): the loop offset
+      (* the 1.4 combined fill loop (0x8f65c .. 0x8f6bc; 1.3.1 0x8f120 .. 0x8f180): the loop offset
          2 j is in a3 (1.3.1 t0), codes in t0 (0x8f644 ld t0,88(s1); 1.3.1 t1), bits saved in s6 (0x8f620 mv s6,t0;
          1.3.1 t2), the have shadow in s3 (0x8f624; 1.3.1 s6), avail_in in s4, next_in in s10, hold in s7, shadow base
          in s5, shadow(F0) in s8 (1.3.1 s3, s5, s8, s9, s4). &next is no longer kept in a register (0x8f700 loads it). *)
@@ -106,7 +106,7 @@ Section S.
         | exact (proj1 (sinv_have _ _ lf cf shave (fupd lf (order_f j) 0) SI MODE SH0 SH1 RLF' ltac:(intros i Hi; apply L7'; icx_cbn; lia)))
         | exact L7'| exact ARR| inf_vis_close_sn| inf_hid_close| exact KA].
     -
-      (* [U14B] A2 2026-11-12: ll_call's 1.4 entry is the join 0x8f700 (see InfB_llcall) *)
+      (* ll_call's 1.4 entry is the join 0x8f700 (see InfB_llcall) *)
       zrung [0x8f6c8].
       assert (L19 : forall i, 0 <= i < 19 -> fupd lf (order_f j) 0 (order_f i) <= 7) by (intros i Hi; apply L7'; lia).
       destruct (sinv_have _ _ lf cf 19 (fupd lf (order_f j) 0) SI MODE ltac:(lia) ltac:(lia) RLF' L19) as (SI19 & ME19).
@@ -115,8 +115,8 @@ Section S.
                 (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist 19 nx whave wnext) cs (fupd lf (order_f j) 0) cf wf fo);
         [exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| reflexivity| exact SI19| exact ARR| inf_vis_close_sn| inf_hid_close
         | eapply KALL_mono; [| exact KA]; exact ME19].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -128,7 +128,7 @@ Section S.
     inf_vis cx ly (st_cin st cs) lf cf wf fo payload v0 v8 v16 v24 v240 v328 (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) j544 j552 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m ->
     HIDm cx ly m -> KALLB cx ly (meas cx st) ->
     evtF bsegs RNG POST
-      (* [U14B] A2 2026-11-12: the 1.4 file at 0x8f624: bits in t0 and already saved in s6 (0x8f620 mv s6,t0), avail_in in
+      (* the 1.4 file at 0x8f624: bits in t0 and already saved in s6 (0x8f620 mv s6,t0), avail_in in
          s4, next_in in s10, hold in s7, shadow base in s5, shadow(F0) in s8; s3 is free (0x8f624 sets it) *)
       (MS (mkR x1 (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (t_bits st)) x6 x7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
                (Z_to_bv 64 (c_p cx + 156)) x11 (Z_to_bv 64 141376) x13 x14 x15 x16 x17
@@ -147,7 +147,7 @@ Section S.
                 (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) cs lf cf wf fo);
         [exact ENV| exact HCL| exact CTX0| exact PAYR| exact PLEN| exact MODE| icx_cbn; lia| exact SI| exact ARR| exact VISf| exact HID| exact KA].
     - zrung [0x8f624].
-      (* [U14B] A2 2026-11-12: the order table is at 141408 (0x22860) at 1.4; the mover had moved one of the two literals *)
+      (* the order table is at 141408 (0x22860) at 1.4; the mover had moved one of the two literals *)
       rewrite ?shl1_2x. replace (2 * shave + 141376) with (141376 + 2 * shave) by lia.
       eapply (ll_fill_loop (Z.to_nat (19 - shave)) (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) cs lf cf wf fo
                 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ shave);

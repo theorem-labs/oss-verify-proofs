@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: made from the TFIB_T definition of proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v for fuzz_boxreg's ASan image (TFIB_T) and ASan+UBSan image (TFIB_TB, the form of cgif_file's lib/YZ03.v and lib/Halts_tfib.v image; the text of fuzz_decode's lib/A/DecodeTFIB.v TFIB_TB, a working branch 21b040f5808, with its unit names changed) and box_shape; module paths changed. *)
+(* Modified by Theorem Labs, 2026-10: made from the TFIB_T definition of proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v for fuzz_boxreg's ASan image (TFIB_T) and ASan+UBSan image (TFIB_TB, the form of cgif_file's lib/YZ03.v and lib/Halts_tfib.v image; the text of fuzz_decode's lib/A/DecodeTFIB.v TFIB_TB, with its unit names changed) and box_shape; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed TFIB_T, TFIB_TB. *)
 (* What the ASan side of fuzz_boxreg's ASan statements proves: from every valid start, the ASan build realizes
    the same trace set SPECX as the plain build (lib/Reusable/YK18.v srealizes, no cut). TFIB_TB is the same for the

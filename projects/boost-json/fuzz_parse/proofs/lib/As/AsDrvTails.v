@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -37,7 +38,7 @@ Section Tails.
      [m_channel_reader mo = true] (As/AsRefused.v:284), so this application of it was one
      argument short: "Unable to unify is_prefix [] [ExitEv ?code ?fs] \/ ... with
      m_channel_reader mo = true" at As/AsDrvTails.v:38, characters 79-93 (the
-     [apply t_exit_has_nil] bullet landed in the reader slot) -- a farm round,
+     [apply t_exit_has_nil] bullet landed in the reader slot) -- a build-cluster round,
      the source branch, image sha256:2c6b6db8.
      THE PROOF HERE WAS ALREADY PLAIN TEXT, so only the STATEMENT is written out (the old
      encoded one plus the premise after fd_lookup) and `Hrd2` is added to the intros;

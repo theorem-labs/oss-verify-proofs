@@ -1,6 +1,7 @@
+(* SPDX-License-Identifier: MIT *)
 (** * FOU.MrNonNull — under memory forced-only, malloc never returns NULL where the model has room
 
-    The bundle's malloc rules realize an alternative: [t_alt2 A Bs], the NULL continuation [A] (out of
+    The malloc rules realize an alternative: [t_alt2 A Bs], the NULL continuation [A] (out of
     memory) beside the block continuation [Bs], with both made feasible by one path each ([MrFeasLift]:
     refuse every allocation; [MrFeasLift2] / [MrFeasFirst]: grant them).  Under [FOCore.alloc_forced_cfg]
     an allocation that the model can grant is never refused (the refusal is spurious), so where the
@@ -208,7 +209,7 @@ Proof.
   rewrite (unsigned_lit PGSZ) in H by (unfold PGSZ; lia). change (page_round_up_Z PGSZ) with PGSZ in H.
   replace (two_pow_64 <=? addr + PGSZ) with false in H by (symmetry; apply Z.leb_gt; unfold two_pow_64; lia).
   change (mprotect_modeled_b (Z_to_bv 64 PROT_RW)) with true in H. cbn [negb] in H. cbv iota zeta in H.
-  (* port727 (): check_mprotect first answers unmodeled for a request meeting the vDSO pair *)
+  (* check_mprotect first answers unmodeled for a request meeting the vDSO pair *)
   match type of H with (if negb ?c then _ else _) = _ => destruct c; cbn [negb] in H; [|discriminate] end.
   match type of H with (if ?c then _ else _) = _ => destruct c end.
   - destruct ws; [|discriminate]. destruct us; [|discriminate]. destruct cs; [|discriminate]. destruct ci; [|discriminate].
@@ -250,7 +251,7 @@ Proof.
     replace (bv_unsigned (fst (went b nb)) + bv_unsigned (snd (went b nb))) with (b + nb) by (symmetry; exact B6).
     rewrite (proj2 (Z.leb_le _ _)) by lia. rewrite (proj2 (Z.leb_le _ _)) by lia. reflexivity. }
   assert (Hrng : 0 < a < 2 ^ 63) by (unfold PGSZ in *; lia).
-  (* port727 (): nstep_mprotect_rw_grant's vDSO premise, proved as Mr/MrFeasFirst's
+  (* nstep_mprotect_rw_grant's vDSO premise, proved as Mr/MrFeasFirst's
      ev_grant_mprotect_path (its twin here) proves it: the page lies in a mapped entry, every mapped entry is free of
      the reserved ledger (kl_mres), and the pair is in that ledger (kl_vin). *)
   assert (Hvd : region_free (vdso_reserved (m_kernel mo) (vdso_top h)) aw nw = true).

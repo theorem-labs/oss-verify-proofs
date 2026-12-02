@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the mmap decline premise place_declined_b; the revised stack window; recorded proofs re-encoded or written as text where the change reaches them). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require AW_0Gc.
@@ -187,20 +188,20 @@ Section LargeAlloc.
 Proof.
     (* LPS revision repair (#38 / 75d69e00, checker 2c6b6db8).  large_alloc_head's recorded
        KReplay term was typed against the pre-revision contract and the kernel rejects it
-       (an earlier farm round: Illegal application, eq_ind_r at Z).  A KReplay body
+       (an earlier build-cluster round: Illegal application, eq_ind_r at Z).  A KReplay body
        cannot be patched in part, so the proof is re-authored as explicit text, ported from
        boost-beast/http_request As/AS_LargeAlloc.v large_alloc_head (as repaired there), whose
        Section is name-for-name this one and which compiled on the pinned checker in
-       a farm round.  Every binary-specific literal is re-keyed from THIS
+       a build-cluster round.  Every binary-specific literal is re-keyed from THIS
        tree's own statements: the mmap ecall pc 0xcc928 from bpA/Rt/AW_LargeAlloc1.v:121
-       (large_alloc_seg1's post) with its fetch lemma ecall_aa368 at bpA/Rt/SecLazy.v:316
+       (large_alloc_seg1's post) with its fetch lemma ecall_aa368 at bpA/Rt/SecLazy.v:323
        (NOT SecLazyMadvise's ecall_aa3ac at 0xcc96c, which is the madvise ecall); AINST
        0x18c098 (1622168) from bpA/Rt/AllocRep.v:24; the Owin LO0 floor and AIMG_TOP
-       7233536 from bpA/Rt/SecLazy.v:264 and bpA/Rt/ASegs.v:40; the shadow floor
+       7233536 from bpA/Rt/SecLazy.v:275 and bpA/Rt/ASegs.v:40; the shadow floor
        2148355072 from bpA/Rt/AllocRep.v:115 aapp_sh_env.  The aceil floor 140735332483072
        (0x7fff7f800000, HeapCeil hceil_range) and AHI_LO 17594332446720 are the same in
        both trees.  GAP is used as stated - its five conjuncts are textually the GAP premise
-       of this tree's sr_mmap_kernel_MS (bpA/Rt/SecLazy.v:134-136), and the vDSO pair is in
+       of this tree's sr_mmap_kernel_MS (bpA/Rt/SecLazy.v:140-142), and the vDSO pair is in
        vm_reserved (LPS 75d69e00 State.v init_reserved), so [exact GAP] needs no vDSO
        conjunct.  No statement, Shapes.v or Statements.v moves. *)
     intros K.

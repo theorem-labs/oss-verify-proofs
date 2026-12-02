@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimFit.v at commit theorem-labs/oss-verify-proofs@f92feaf8b7e6, with its module paths changed to libpcap/fuzz_pcap. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking openssl/bndiv's ported copy of Lib/LimFit.v whole (mmap's MAP_FIXED overflow arm and Linux placement, munmap's and mremap's range cuts, mremap's TASK_SIZE gate and split grow arm, brk's page-granular ledger), with its module paths changed to libpcap/fuzz_pcap; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs.
@@ -285,7 +286,7 @@ Proof.
      and [mmap_fixed_overflow] (:1804-1807) is an [alt] of an errno with [ret_only addr],
      or [err_ret ENOMEM] -- NONE of which touches the model.
 
-     The obligation was READ, not guessed: a farm round reports :277
+     The obligation was READ, not guessed: a build-cluster round reports :277
      characters 14-37 with E4 [mmap_fixed_noaccess_b prot flags off = true] and E5
      [(two_pow_64 <=? bv_unsigned addr + page_round_up_Z (bv_unsigned len))%Z = true] in
      the environment, and the failure is "Unable to unify ... with SyscallEffect" -- the
@@ -293,7 +294,7 @@ Proof.
      arm, not an arithmetic goal.  So the arm must never reach the [grant_fits] stage.
 
      Cured the way this file already cures the revision's other new gate: the TASK_SIZE
-     test at :201 is destructed BEFORE the walk and its refusal arm closed by
+     test at :214 is destructed BEFORE the walk and its refusal arm closed by
      [post_auto; exact Hf].  ONE destruct serves all four MAP_FIXED arms, because the
      scrutinee is closed over [addr] and [len] alone. *)
   (* TWO separate faults here, and only one of them is #146's.
@@ -310,7 +311,7 @@ Proof.
      MAP_FIXED arms and the next tactic meets a goal it cannot apply to -- which reads
      as "Unable to unify ... with SyscallEffect", i.e. like an effect-valued hole, and
      is an unwalked [alt].  Unfolding it lets the walk run.
-     The eight residual goals below are NOT these arms': the farm's goal print puts them
+     The eight residual goals below are NOT these arms': the build cluster's goal print puts them
      in the two FREELY PLACED arms, over [x] the PLACED address, not over [addr].  Their
      bound comes from [linux_place_admissible]'s third conjunct, which is why the closing
      [first] applies it rather than deriving anything. *)

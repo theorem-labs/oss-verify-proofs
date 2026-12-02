@@ -1,10 +1,12 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit. (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -128,7 +130,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-(* a worker (A1) route (A): [iv]'s bytes OFF the image were writable before the write.  Over the run the vDSO
+(* route (A): [iv]'s bytes OFF the image were writable before the write.  Over the run the vDSO
    pair is a read-only range off the image, so a byte that was writable is off the pair. *)
 Definition wv_out {RCa1 : RunCtx} (m : word -> option byte) (iv : Z * Z) : Prop :=
   forall a, fst iv <= a < snd iv -> (a < 0x10000 \/ 0x95000 <= a) ->
@@ -145,7 +147,7 @@ Proof.
   - left. split; [lia | exact O].
 Qed.
 
-(* a worker (A1) route (A): on the image the run's first match is the image's. *)
+(* route (A): on the image the run's first match is the image's. *)
 Lemma run_ro_addr_img {RCa1 : RunCtx} : forall a : word, 0x10000 <= bv_unsigned a < 0x95000 ->
   ro_addr (run_segments psegs rc_inp rc_sp rc_mb) a = ro_addr psegs a.
 Proof.
@@ -162,7 +164,7 @@ Qed.
 
 Lemma mem_inv_munch {RCa1 : RunCtx}  : forall W m m', mem_inv (run_segments psegs rc_inp rc_sp rc_mb) m -> munch W m m' ->
   (forall a, 0x10000 <= a < 0x22000 -> outside W a) ->
-  Forall (wv_out m) W ->  (* a worker (A1) route (A): the bytes written off the image were writable *)
+  Forall (wv_out m) W ->  (* route (A): the bytes written off the image were writable *)
   mem_inv (run_segments psegs rc_inp rc_sp rc_mb) m'.
 Proof.
   intros W m m' MI MU HW HV a b Hab. pose proof (bv_unsigned_in_range 64 a) as Ra.

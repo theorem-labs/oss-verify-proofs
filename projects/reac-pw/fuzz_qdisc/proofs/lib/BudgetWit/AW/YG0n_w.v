@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YG0n.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_qdisc. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the reserved ledger; segments_reserved's filter of the kernel-installed segments); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the comment where Record ALedger leaves out al_limit says that Reusable/YG08.v's meter_room, mroom_slack and rroom_slack are the released lemmas that read it by name, and that sixteen proofs of Reusable/YG0h.v, YG0i.v and YG0j.v destruct an ALedger, those that rebuild one with constructor, such as ALedger_kept and ALedger_munmap, carrying it by position, as Reusable/YG0n.v's ALedger_same does. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -412,9 +413,9 @@ Definition esec (na lz : list (word * word)) (E : list (Z * Z)) : Z :=
 YK0g.sum_count (fun x => negb (YK0g.covered (na ++ lz) x)) (map wiv E).
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Reusable/YG08.v's meter_room, mroom_slack and rroom_slack read it by name; they are on the allocator's growth path, which the usage path does not
+   take, and they are not twinned here. No other released proof names it, but more proofs hold it unnamed, among them sixteen in Reusable/YG0h.v, YG0i.v and YG0j.v that destruct an ALedger into its fifteen fields; those
+   that rebuild one with constructor, such as YG0h.v's ALedger_kept and YG0j.v's ALedger_munmap, carry the clause by position, as Reusable/YG0n.v's ALedger_same does; its twin below does the same without this clause. *)
 (* 75d69e00: the launch's reserved ledger is [State.init_reserved] -- the image's
    segments with the vvar/vDSO pair appended (State.v:7716-7721, equation
    [State.vm_reserved_init_model] State.v:7844, read at the contract sha).  An

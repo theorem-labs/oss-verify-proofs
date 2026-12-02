@@ -476,7 +476,7 @@ Qed.
 (* ---- the strncmp interceptor (lib/B/Rt/StrncmpDefB.v abstrncmp_realizes, through the cut's journal) ----
    The two read-only premises of the contract that no cut, AR or journal gives are discharged HERE, in one place
    (the two lines marked (PREMISE)).
-   - The FROZEN walk interface (pa ce9883a29ab, on this branch) states them as a Theorem Labs lane's `abfm_rom_viewN W mem`
+   - The FROZEN walk interface (on this branch) states them as a Theorem Labs lane's `abfm_rom_viewN W mem`
      and `abfm_rom_viewO W mem`: rom_viewN is lx_base's arodata_okP read at a read-only byte that is no
      allocator-owned static and no errno byte (the journal keeps it: c3_rodata), and rom_viewO comes from AR at the
      call and BLxLib's blx_pinned (every owned read-only byte is a const cell carrying the image's word). *)

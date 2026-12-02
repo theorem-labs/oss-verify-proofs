@@ -2,7 +2,7 @@
 """earlierscrub.py -- the writer of the rewrites of a shipped ARCHIVE of prior versions of this record (`earlier/`,
 each `earlier/<version>/` written by that version's own run). Writes in place, and prints one row per file it changed.
 RAN is the same versions as their runs wrote them (`earlier-raw/`, outside the slice): the archive is that, except
-exactly the rewrites below, and each file that differs from its RAN copy has its row in DIR/SCRUB.tsv.
+exactly the rewrites below, and each file that differs from its RAN copy has its row in DIR/SCRUB.tsv (those rows record this scrub only: a later change that took internal commit ids out of files of DIR is not in them).
 
 The rewrites, applied by this writer and no hand edit; every rewritten line keeps its place:
   - ROLE: a prior version was written before the rule that a ruling is cited by the ROLE that made it (`rolenames.py`),

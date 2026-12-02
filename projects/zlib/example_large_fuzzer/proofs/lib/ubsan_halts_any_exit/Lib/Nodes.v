@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: module paths for zlib/example_large_fuzzer; ported to the current LPS model (open paths below TASK_SIZE, four new fd kinds and the channel reader in minv, mmap's decline and mprotect's vDSO premises, munmap's injected arm, the kernel build kept); node facts over the forced-only step relation sstep_cfg; read_cstr_aux_bytes_in, read_cstr_aux_toolong_bytes_in and place_declined_b_null copied unchanged from projects/simdjson/fuzz_parser/proofs/lib/Lib/Nodes.v of theorem-labs/oss-verify-proofs@07c9dc0b0c67 (its lines 140-162, 164-180 and 803-810). *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -91,7 +91,7 @@ Proof.
 Qed.
 
 (* LPS 727298f3 read_cstr_aux tests access_okb a 1 at EVERY byte (State.v l.1551-1566),
-   so both lemmas take the TASK_SIZE bound; the two texts are the simdjson donor's (05f10205 Lib/Nodes.v l.139-180)
+   so both lemmas take the TASK_SIZE bound; the two texts are the simdjson donor's (Lib/Nodes.v l.139-180)
    verbatim. *)
 Lemma read_cstr_aux_bytes_in : forall str fuel mp a,
   (length str < fuel)%nat -> ~ In (Z_to_bv 8 0) str ->
@@ -303,7 +303,7 @@ Definition at_node (n : node) (ms : machine_state) : Prop :=
       ms_rom ms = seg_rom segs /\
       bytes_at segs (ms_mem ms) (bv_unsigned (areg ms 11)) (path ++ [Z_to_bv 8 0]) /\
       (* lps 727298f3: read_cstr_aux tests access_okb at every byte, so the NUL lies below
-         TASK_SIZE (APPENDED; the simdjson donor 05f10205 Lib/Nodes.v l.489-490) *)
+         TASK_SIZE (APPENDED; the simdjson donor Lib/Nodes.v l.489-490) *)
       bv_unsigned (areg ms 11) + Z.of_nat (length path) < 0x800000000000
   | NRead fd buf count =>
       ms_svc_pending ms = Some (Z_to_bv 64 63) /\
@@ -467,7 +467,7 @@ Definition minv (mo : Model) : Prop :=
   m_vm_materialized mo = [] /\
   (* LPS 727298f3 adds four fd kinds (State.v l.3268-3271), excluded like the others,
      and the launch fact m_channel_reader that writev reads (pinned true by Run.valid_input, l.4606; no node step
-     writes it), carried as the simdjson donor carries it (05f10205 Lib/Nodes.v l.685). APPENDED, so every pattern
+     writes it), carried as the simdjson donor carries it (Lib/Nodes.v l.685). APPENDED, so every pattern
      that names a prefix of minv keeps its meaning. *)
   (forall k i s st, fd_lookup (m_fds mo) k <> Some (FdStream i s st)) /\
   (forall k c, fd_lookup (m_fds mo) k <> Some (FdEventfd c)) /\
@@ -476,7 +476,7 @@ Definition minv (mo : Model) : Prop :=
   m_channel_reader mo = true.
 
 (* the launch fact in_channel_reader inp = true is a premise now (Run.valid_input
-   pins it at 727298f3, Run.v l.4606), as in the simdjson donor (05f10205 Lib/Nodes.v l.718-721). *)
+   pins it at 727298f3, Run.v l.4606), as in the simdjson donor (Lib/Nodes.v l.718-721). *)
 Lemma minv_init : forall reserved brk mbase sp lim inp,
   in_channel_reader inp = true ->
   minv (init_model reserved brk mbase sp lim inp).
@@ -584,7 +584,7 @@ Definition mmap_safe_b (addr len prot flags fd off : word) (h : VmMaps) : bool :
           || region_free (vm_reserved h) addr n
    else false).
 
-(* the donor's terminus lemma, verbatim (simdjson 05f10205 Lib/Nodes.v l.802-809):
+(* the donor's terminus lemma, verbatim (simdjson Lib/Nodes.v l.802-809):
    a NULL hint is never declined. *)
 Lemma place_declined_b_null : forall kb h nZ,
   place_declined_b kb h (Z_to_bv 64 0) nZ = false.
@@ -1403,7 +1403,7 @@ Definition vm_only (m m' : Model) : Prop :=
   (* the launch fact minv now carries (appended; prefix patterns keep their meaning) *)
   /\ m_channel_reader m' = m_channel_reader m
   (* the vDSO pair sits under vdso_top, read off the kernel build,
-     vm_mmap_base and alloc_top (State.v l.3466-3483); the donor carries the same two (05f10205 l.1822-1823). *)
+     vm_mmap_base and alloc_top (State.v l.3466-3483); the donor carries the same two (l.1822-1823). *)
   /\ m_kernel m' = m_kernel m /\ vm_mmap_base (m_vmmaps m') = vm_mmap_base (m_vmmaps m).
 
 Lemma vm_only_refl : forall m, vm_only m m.
@@ -1587,7 +1587,7 @@ Qed.
 
 Lemma mprotect_safe_no_unmodeled : forall addr len prot eff m,
   mprotect_safe_b addr len prot (m_vmmaps m) = true ->
-  (* the donor's vDSO premise (simdjson 05f10205 l.1969) *)
+  (* the donor's vDSO premise (simdjson l.1969) *)
   region_free (vdso_reserved (m_kernel m) (vdso_top (m_vmmaps m))) addr (Z_to_bv 64 (page_round_up_Z (bv_unsigned len))) = true ->
   check_mprotect addr len prot eff m <> CheckUnmodeled.
 Proof.
@@ -1603,7 +1603,7 @@ Proof.
 Qed.
 
 Lemma mmap_safe_no_unmodeled : forall addr len prot flags fd off eff m,
-  (* the donor's ARM-SPECIFIC decline premise (simdjson 05f10205 l.2019-2027);
+  (* the donor's ARM-SPECIFIC decline premise (simdjson l.2019-2027);
      LPS 727298f3 carries the guard in the [mmap_modeled_b] and [mmap_noaccess_b] arms only. *)
   (mmap_modeled_b prot flags off = true \/ mmap_noaccess_b prot flags off = true ->
    place_declined_b (m_kernel m) (m_vmmaps m) addr (page_round_up_Z (bv_unsigned len)) = false) ->
@@ -1791,7 +1791,7 @@ Qed.
 (* at LPS 727298f3 munmap (215) has an injected arm in the alloc family
    (Run.v alloc_mark_sysnos_dispatched, munmap_budget_refused_b), so under alloc_forced_cfg its node
    relation carries the not-spurious conjunct like brk / mmap / mprotect (the donor's shape, simdjson
-   05f10205 l.2237-2244). *)
+   l.2237-2244). *)
 Lemma nstep_munmap_iff : forall addr len mo eff mo' evs,
   nstep (NMunmap addr len) mo eff mo' evs <->
   (check_munmap (Z_to_bv 64 addr) (Z_to_bv 64 len) eff mo = CheckOk mo' evs
@@ -1823,7 +1823,7 @@ Proof.
   - apply nstep_mprotect_iff in H. destruct H as [H _]. eapply check_mprotect_shape; exact H.
 Qed.
 
-(* the two lemmas take the decline as a premise, as the donor's do (simdjson 05f10205
+(* the two lemmas take the decline as a premise, as the donor's do (simdjson
    l.2297-2307); a NULL-hint caller discharges it with [place_declined_b_null]. *)
 Lemma nsafe_mmap_rw : forall addr len mo,
   place_declined_b (m_kernel mo) (m_vmmaps mo) (Z_to_bv 64 addr)

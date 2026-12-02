@@ -13,7 +13,7 @@ in a file with no REASONS entry, a REASONS entry for an equal file, or a record 
 (exit 2, nothing written). A HEAD older than the per-project layout is read at the path it holds. The text passes
 textguard.py before it is written (exit 2 and nothing written on a forbidden token).
 
-  python3 mk_gdexpect.py b4dc8707252afd0001c6461acc83580493ed3ccf gates/GD.expect
+  python3 mk_gdexpect.py internal gates/GD.expect
 """
 import hashlib
 import os
@@ -37,7 +37,7 @@ LIB = 'projects/reac-repacer/fuzz_wire/proofs/lib/B/%s.v'
 BASE_LIB = 'proofs/reac-repacer/fuzz_wire/lib/B/%s.v'   # lib/B at BASE: it predates the per-project layout, so it is read at the path it holds
 # The run of record: the 19 files it gated are lib/B of RECORD (read at the path it holds), and RECORD_SHA256 is their
 # sha256 as that run's logs/SHA256.inputs.txt lists them (that list's sha256 11dc740bb741)
-RECORD = '56e88deda11edb8aa66cce8a6d9087225292341f'
+RECORD = 'internal'
 RECORD_SHA256 = {
     'YB01': '65f4fb770ada68039677b304f32ed911025821b71834a1af28e6cda5b0bce75a',
     'YB03': '53a57742c23d22145c6a399369367456061513fa777885b93fa483383be73ab9',
@@ -73,12 +73,12 @@ REASONS = {
             'bracket list unclosed (the B core build stopped there); YE37.vo compiles in the B core with it (Build '
             'section); lines 4 and 5: ' + TOOLNAMES,
     'YF0m': 'NOTICE lines only: nsW.py cd059cec21be keeps the record rename out of the provenance notice (line 4), and af0m '
-            'f8201f503394 of the start-up set at commit f141794333162b writes the notice heads with their month and names '
+            'f8201f503394 of the start-up set at commit internal writes the notice heads with their month and names '
             'itself (lines 3-5)',
 }
 HEAD = """# GD.expect -- what gate GD (run_gates.sh) expects of the 19 lib/B files against a BASE commit. GD reads this file, and
 # the WANT of every GD step on the 19 comes from it; nothing about GD's expected result is kept anywhere else.
-# Written by gates/mk_gdexpect.py from the trunk clone (base..HEAD); do not edit by hand.
+# Written by gates/mk_gdexpect.py from the trunk clone (base..HEAD); do not edit by hand. Its commit ids were later replaced by the word internal.
 #   base <full commit sha>   the commit whose proofs/reac-repacer/fuzz_wire/lib/B/<name>.v each file is compared with
 #   <name> equal             byte-equal to the base
 #   <name> <class> <commit>[,<commit>...] lines <n>[,<n>...] <reason>
@@ -89,7 +89,7 @@ HEAD = """# GD.expect -- what gate GD (run_gates.sh) expects of the 19 lib/B fil
 #     require                Require sentences only (reqdiff); comment-stripped different
 #     code                   a code change: comment-stripped different and not Require-only; nothing in GD can show it
 #                            is right, so the reason names the check that does (a build, a gate)
-# The base is the last delivered head before the current changes: b4dc8707252a, the commit that released the push
+# The base is the last delivered head before the current changes: the commit that released the push
 # hold (G9p passes against the B core's re-guarded YD1g).
 """
 # written only when a row is comment-pass, before the base line's note, so a GD.expect without one is unchanged

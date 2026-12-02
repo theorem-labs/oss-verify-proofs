@@ -12,8 +12,8 @@ released files, and a planted kernel-level setting. libdiginet/fuzz_decode's gat
 Environment (defaults in brackets):
   GS     a directory holding global_settings.py 439f8e3bd463, its SHA256SUMS and the control files SHA256SUMS names
          [OUT/tools/global_settings/439f8e3bd463, extracted from the hub HUB at TOOLS_REF when absent]
-  DONWT  a tree holding fuzz_grant's released lib at 25e3d17bdb50 (proofs/libreac/fuzz_grant/lib, NOT normalised)
-         [OUT/work/v10/donwt, extracted from the hub at 25e3d17bdb50 when absent]
+  DONWT  a tree holding fuzz_grant's released lib (proofs/libreac/fuzz_grant/lib, NOT normalised)
+         [OUT/work/v10/donwt, extracted from the hub when absent]
   DON    run.sh's DON, the same lib normalised: every donor file read must equal its released file once the module text
          ...fuzz_grant.lib.Reusable is written ...fuzz_grant.lib [required]
   HUB    the hub repository [required; no host path is written here]
@@ -40,8 +40,8 @@ if len(sys.argv) != 4:
     refuse('usage: v10-gate.py WORK LIB OUT')
 RUN, LIB, OUT = (os.path.abspath(a) for a in sys.argv[1:4])
 HUB = os.environ.get('HUB') or refuse('set HUB to the hub repository')
-TOOLS_REF = os.environ.get('TOOLS_REF', '91ef630666824d85906ae28a461aec2ae1e9653d')
-DON_REF = '25e3d17bdb50'
+TOOLS_REF = os.environ.get('TOOLS_REF', 'internal')
+DON_REF = 'internal'
 W = f'{OUT}/work/v10'
 os.makedirs(W, exist_ok=True)
 os.makedirs(f'{OUT}/records', exist_ok=True)
@@ -271,7 +271,7 @@ out = [
     f'# this core: the {len(files) - 1} files of the run\'s stage-out (A/ {nA}, Reusable/ {nR}) + lib/Reusable/YImgTop.v '
     f'(taken by path); kept by lib (not added): {len(rec["kept"])}',
     f'{tsum} rc {trc}',
-    f'# fuzz_grant\'s released counterparts of the same {len(files)} (released at 25e3d17bdb50, lib/A/X.v and '
+    f'# fuzz_grant\'s released counterparts of the same {len(files)} (released at internal, lib/A/X.v and '
     'lib/Reusable/X.v)',
     f'{dsum} rc {drc}',
     f'# every one of the {len(rows)} target rows is paired with the identical setting of its donor file '

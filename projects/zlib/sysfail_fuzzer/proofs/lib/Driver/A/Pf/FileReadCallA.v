@@ -1,0 +1,102 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval Image Arr Mem Frame RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Walk Cells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells VmRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS SysState.
+Import -(notations) DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS TrampSysStmtSA TrampSysStmt2SA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ShadowA StackA StdioFilesA RTlsA LayoutA SASpFrame ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShadowKitA MinvcSysSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA ASpPresSA ASpKitSA.
+Import ListNotations.
+Open Scope Z_scope.
+Unset Lia Cache.
+
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA ArmFrameKitSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Local Notation librep := LibRepFullA.librepFullA.
+Local Notation hp := LibRepA.hpA.
+Local Notation AI := AInstanceFSA.AI_SA.
+Local Notation tab := (TrampSysStmt.PLAN_TAB AddrAS.d_fabsent).
+Local Notation fin := (TrampSysStmt.SYS_END AddrAS.d_fabsent).
+Local Notation ptr := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+Local Notation DS := (dstate ptr zt zobj).
+Local Notation wz := (Z_to_bv 64).
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import CoreCallsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require SystemOperationsA FileReadEnvA FileReadStateA FileReadMemoryA FileReadCellsA FileWindowA BufferSourceA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AciRowsSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Stdio Prelim.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require ReadKitP SysCellsP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Pf Require SU_A30_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require F_tramp_sysm_file_get TrampSysStmt3SA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Local Notation buf := AddrAS.d_sc_file.
+Local Notation dep := TrampSysStmt2SA.FGET_DEPTH_A.
+Local Notation cap := (Z.of_N FILE_GET_MAX).
+Local Notation sy d := (zt_sys (d_t d)) (only parsing).
+Local Ltac num := first [reflexivity|apply Z.leb_le;vm_compute;reflexivity|apply Z.ltb_lt;vm_compute;reflexivity].
+Section Read.
+ Context {rc:runConstT}.
+ Lemma memory : FileReadMemoryA.statement librep hp AI.
+ Proof. assert (BI:A_DSLC_LO<=buf /\ buf+65536<=A_DSLC_HI) by (split;num).
+  apply FileReadMemoryA.restore;first [operation_frame|operation_cell|rewrite AInstanceFSA.AI_SA_aci;apply AciRowsSA.covb_ok;vm_compute;reflexivity]. Qed.
+ Variables (F:actxA) (FB:Z) (R:ExecF.footprint) (Q:machine_state->Prop) (d:DS) (s:PStateA) (m:mem) (c:vmc) (lo mid:list BvBase.byte) (sv:list word).
+ Variables (ra t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word) (FR:bvmap 5 word) (fc:bv 32).
+ #[local] Abbreviation sp := (ac_s1 F).
+ #[local] Abbreviation gp := (wz (ac_gp F)).
+ #[local] Abbreviation G := (arm_ctxA F FB).
+ Let point pc mx u0 u1 u2 b0 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 :=
+    MS (mkR ra (wz sp) gp (wz RATP_A) u0 u1 u2 s0 s1 b0 b1 b2 b3 b4 b5 b6 b7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 u3 u4 u5 u6)
+     FR pc fc None mx (seg_rom psegsAS).
+ Theorem run r bs : actx_okA F -> ac_sp F=sp+SA_DS_FRAME -> ABase.ablk FB (FB+1024) -> fpA F R ->
+  MemInvAc librep hp AI G R d s m c -> length sv=13%nat -> dframeA F FB lo mid sv m -> dfkA FB m ->
+  SysState.sysm_file_get (sy d) cap false=(r,bs) ->
+  (forall mx u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6,MemInvAc librep hp AI G R d s mx c -> dframeA F FB lo mid sv mx -> dfkA FB mx ->
+    presFA AI G (winArmSA F FB) m mx -> Forall (fun b=>0<=b<256) bs -> 0<=zlength bs<=cap ->
+    bytes_at psegsAS mx buf (to_bytes bs) -> -2^31<=SysState.sysm_file_present (sy d)<2^31 -> 0<=SysState.sysm_file_size (sy d)<2^64 ->
+    ExecF.evtF psegsAS R Q (point (ret_pc ra) mx u0 u1 u2 (wz (zlength bs)) b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6)) ->
+  ExecF.evtF psegsAS R Q (point (wz AddrAS.f_tramp_sysm_file_get) m t0 t1 t2 (wz buf) (wz cap) a2 a3 a4 a5 a6 a7 t3 t4 t5 t6).
+ Proof.
+  intros ctx top fake fp inv len df fk model K.
+  destruct (FileReadEnvA.get_call_environment30SA librep hp AI F FB R d s m ctx top fp (ex_intro _ c inv)) as (pre & ic & ri & rs).
+  pose proof (SysCellsP.sys_cells_wf _ _ _ _ (proj1 pre)) as wf.
+  destruct (SU_A30_proof.fget_facts30 (sy d) r bs wf model) as (count & extent & valid).
+  pose proof wf as (_ & _ & _ & _ & _ & _ & _ & _ & sz & _).
+  assert (file_size:0<=SysState.sysm_file_size (sy d)<2^64) by (unfold SysState.sysm_file_size;destruct SysState.s_absent;lia).
+  assert (present:-2^31<=SysState.sysm_file_present (sy d)<2^31) by (unfold SysState.sysm_file_present;destruct SysState.s_absent;lia).
+  assert (count_bound:0<=r<=cap) by (change (0<=r<=16384);rewrite count;unfold SysState.zmin;destruct (Z.ltb_spec (SysState.sysm_file_size (sy d)) 16384);lia).
+  destruct (proj1 (MemInvAc_iff _ _ _ _ _ _ _ _ _) inv) as (la & lb & er & opened).
+  pose proof opened as (_ & _ & _ & _ & _ & _ & old & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & (_ & (buffer & cells) & _) & _).
+  destruct (FileReadCellsA.split_file30SA m 65536 buffer (Z.to_nat r) ltac:(apply Nat2Z.inj_le;rewrite Z2Nat.id by lia;change (r<=65536);change cap with 16384 in *;lia) cells) as (head & tail & front & back).
+  pose proof ctx as (_ & floor & depth & high & ceiling & _). pose proof (@ATOP_lo rc) as atop.
+  assert (bound:HIGHMEM_LO<=sp-dep /\ sp<=2^47) by (change dep with 4144;unfold ARM_STACK_A,SA_DS_FRAME,HIGHMEM_LO in *;lia).
+  assert (stack:bv_unsigned (wz sp)=sp) by (apply wa_unsigned;unfold HIGHMEM_LO in bound;change dep with 4144 in bound;lia).
+  assert (ap:TrampSysStmt.buf_apart AddrAS.d_fabsent dep buf r (wz sp) (wz RATP_A)).
+  { right;rewrite stack. assert (buf+65536<=tab /\ buf+65536<=HIGHMEM_LO /\ buf+65536<=SysStep.errno_addr (wz RATP_A) \/ False) by (left;repeat split;num).
+    change cap with 16384 in count_bound. repeat split;first [left;lia|lia]. }
+  pose proof (FileWindowA.window F FB R d s m c r ctx top fp inv ltac:(change cap with 16384 in *;lia)) as (_ & win & _).
+  assert (runtime:TrampSysStmt3SA.buf_rt_apartA buf r).
+  { right;split;[intros x [slot|[slot|[slot|[slot|[slot|slot]]]]];left;change cap with 16384 in count_bound;lia|repeat split;left;change cap with 16384 in count_bound;lia]. }
+  pose proof (F_tramp_sysm_file_get.tramp_sysm_file_getSA_spec rc R ra (wz sp) gp (wz RATP_A) t0 t1 t2 s0 s1 (wz buf) (wz cap) a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 FR fc m (sy d) cap (ac_lo F) head pre eq_refl ltac:(change cap with 16384;lia)) as call.
+  cbv zeta in call;rewrite (wa_unsigned buf ltac:(lia)),<-count in call. change (buf =? 0) with false in call.
+  specialize (call (fun _=>conj front ap) ic (fun _=>win) (fun _=>runtime) ri ltac:(rewrite stack;exact rs)). rewrite model in call.
+  eapply ExecF.evtF_cut;[exact call|].
+  intros ms (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & mx & -> & mu & mono & good & st & sh & sys & write).
+  specialize (write ltac:(lia)). pose proof (FileReadStateA.get_writes_post30SA _ _ _ _ ctx top mu) as w.
+  rewrite stack in sh. destruct (FileReadStateA.file_get_close30SA librep hp AI memory SystemOperationsA.syscall_state F FB R d s c m mx lo mid sv r _ ctx top fake fp inv len df fk count count_bound
+    (SystemOperationsA.syscall_errno _ _ _ _ _ old) w mono good sh sys write) as (inv' & df' & fk' & pr).
+  rewrite <-extent. eapply K;first [exact inv'|exact df'|exact fk'|exact pr|exact valid|lia|eapply ReadKitP.rw_CB_bytes_at;exact write|exact present|exact file_size].
+ Qed.
+End Read.

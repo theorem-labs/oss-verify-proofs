@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/Z/Placement.v at , lines 14-14, 84-88. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/Z/Placement.v at theorem-labs/oss-verify-proofs@6d15d8457aee, lines 14-14, 84-88. *)
 (** * FO.P04.Mprotect — lps patch 04's mprotect refusal condition, as agent-side definitions
 
     See [FO.P04.Mmap]: the one fallible [mprotect] arm was forced to fail under the patch exactly when

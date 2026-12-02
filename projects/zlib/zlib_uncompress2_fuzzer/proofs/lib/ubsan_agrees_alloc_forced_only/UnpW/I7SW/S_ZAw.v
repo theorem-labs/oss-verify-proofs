@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
@@ -34,7 +36,7 @@ Definition L_UW_EPI : Z := 94568.   (* [comment removed for export] *)
 Definition L_UW_TAIL : Z := 94604.  (* [comment removed for export] *)
 
 Section Uw.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis MEMCPY : memcpy_spec_s.
 
 (* [comment removed for export] *)
@@ -396,7 +398,7 @@ Proof.
     zstep Rfd.                        (* [comment removed for export] *)
     zstep Rfd. zlit.                  (* [comment removed for export] *)
     tstep1 Rfd.                       (* sw a1,72(s3): wsize *)
-    (* a worker 1.4: whave (p+76) and wnext (p+80) are cleared by two sw (76 is not 8-aligned), not one sd *)
+    (* 1.4: whave (p+76) and wnext (p+80) are cleared by two sw (76 is not 8-aligned), not one sd *)
     tstep1 Rfd.                       (* sw zero,76(s3) *)
     tstep1 Rfd.                       (* sw zero,80(s3) *)
     match goal with H1 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 76) 0, H2 : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (p + 80) 0 |- _ =>
@@ -610,7 +612,7 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
-(* a worker 1.4: the za walk is new code at 1.4. inflateInit_ (from the zalloc return, 0x150f0) memsets the state
+(* 1.4: the za walk is new code at 1.4. inflateInit_ (from the zalloc return, 0x150f0) memsets the state
    (memset(p + 8, 0, 7168), SMemsetOk.memset7168_ok), stores strm / mode / strm->state, wrap 5 and wbits 15, then calls
    the one 1.4 inflateReset (0x14f0c; window unchanged, keep-reset inline); inflateInit_ returns 0 to uncompress2_z
    (0x14dc0), which sets next_out = BUF, avail_out = BUF_N, avail_in = n (len and left fall to 0, s2 = max) and
@@ -632,7 +634,7 @@ Proof.
   rewrite <- (Z_to_le_bytes_mod32 4 e) in H by lia. rewrite E, Z_to_le_bytes_mod32 in H by lia. exact H.
 Qed.
 
-(* a worker 1.4: a u32 / u64 zero inside a memset region *)
+(* 1.4: a u32 / u64 zero inside a memset region *)
 Lemma mz_u32 {RCa1 : RunCtx}  : forall M a len off, mem_zero (run_segments R_segs rc_inp rc_sp rc_mb) M a len -> 0 <= off -> off + 4 <= len -> 0 <= a + off ->
   a + off + 4 <= two64 -> mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) M (a + off) 0.
 Proof.
@@ -646,7 +648,7 @@ Proof.
   rewrite (mem_zero_sub (run_segments R_segs rc_inp rc_sp rc_mb) M a len off 8 Hz) by lia. reflexivity.
 Qed.
 
-(* a worker 1.4: split the u64 fact at a (on the current memory) into its two u32 halves *)
+(* 1.4: split the u64 fact at a (on the current memory) into its two u32 halves *)
 Ltac split64 a ahi nlo nhi :=
   lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
     match goal with H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) Mx a _ |- _ =>

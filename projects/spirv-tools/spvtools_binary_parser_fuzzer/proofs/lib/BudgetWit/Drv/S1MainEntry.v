@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from Drv/S1MainEntry.v for the budget-premise witness: the same proofs over BudgetWit.SRealizes.srealizes, the released srealizes with a no-allocation-call check at each node; only module paths change. *)
 (* Modified by Theorem Labs, 2026-11: launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); ported to LPS 727298f3 (the revised entry stack block, with the strings at its top, and the launch facts; the group id in the auxv; the run's mmap base; the revised stack window). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -318,9 +319,9 @@ Section MainRegs.
 
   (* [main_entry]'s projections take its seven parameters, then the record. *)
   (* [spx_val] is discharged over Section MainEntryProofs' own [Let E]; THIS Section
-     rebinds its own [Let E] at :312, and [rewrite] does not delta-unfold a section
+     rebinds its own [Let E] at :318, and [rewrite] does not delta-unfold a section
      [Let] to unify, so the rewrite has to unfold [E] first.  Measured without it
-     (an earlier farm round): registers 2, 12 and 19 -- the only [spx] entries
+     (an earlier build-cluster round): registers 2, 12 and 19 -- the only [spx] entries
      of [sr_main] -- reach the close block as [edenot E (spx k)], no branch applies,
      and the miss surfaces at [Qed] naming no register. *)
   Ltac reg_case :=
@@ -410,7 +411,7 @@ Section KnowProofs.
     - split; [lia | exact Hal].
     - lia.
     - (* [stack_window_depth] is an opaque model constant: [lia] does not unfold it
-         (an earlier farm round: "Cannot find witness" here), so name its value. *)
+         (an earlier build-cluster round: "Cannot find witness" here), so name its value. *)
       rewrite ?stack_window_depth_val. split; [lia|]. intros d m Hd Hm.
       (* #38 rule 12i: [main_entry_store_ok_win]'s low premise is now [wok_lo sp0]
          and the row's own bound is [stack_window_depth]; both are normalised to
@@ -499,7 +500,7 @@ Section KnowProofs.
        abstracts a non-arithmetic application as an ATOM and matches atoms
        syntactically, so it sees A's bound and the goal's term as two unrelated
        variables and answers "Cannot find witness".
-       PRINTED, not inferred (a diagnostic farm round):
+       PRINTED, not inferred (a diagnostic build-cluster round):
          A    bv_unsigned sp0 <= bv_unsigned (at_random_ptr sp0
                 (kb_rseq (in_kernel (mkProcInputC av envv fs0 stdin0)))
                 (in_argv (mkProcInputC ...)) (in_envp (mkProcInputC ...)))
@@ -509,12 +510,12 @@ Section KnowProofs.
        normalise the HYPOTHESES with [reflexivity] equations and [rewrite ? .. in A,B,
        C,D,F] DID NOTHING -- the same round printed A still in the input spelling --
        so that route is gone rather than left in place: `?` makes a no-op silent,
-       which is the fallthrough class this file was already bitten by at :344.
+       which is the fallthrough class this file was already bitten by at :347-350.
        Instead, restate the two bounds in THE GOAL'S OWN SPELLING and discharge them
        by [exact], which goes through conversion.  Both discharges are round-backed:
        the very next line already proves these two statements, by [exact A] and by
        [eapply Z.le_trans; [exact B | lia]], and both SUCCEEDED in
-       a later farm round -- the failure there was strictly later.  No bound
+       a later build-cluster round -- the failure there was strictly later.  No bound
        is adjusted and nothing is assumed. *)
     assert (RA : (bv_unsigned sp0
                   <= bv_unsigned (at_random_ptr sp0 (kb_rseq a_kernel) av envv))%Z)

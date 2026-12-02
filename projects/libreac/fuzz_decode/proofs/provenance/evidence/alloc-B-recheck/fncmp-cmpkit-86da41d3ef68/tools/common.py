@@ -1,6 +1,6 @@
 """common.py -- the inputs every script of this record shares, from the environment (tools/run.sh sets them all):
   CMPREC        the record root (holds out/ and scans/; default: the parent of this script's directory)
-  CMPKIT        the cmpkit 86da41d3ef68 files AS RUN (`git archive 98e50c029045 tools/cmpkit/86da41d3ef68`; default CMPREC/kit)
+  CMPKIT        the cmpkit 86da41d3ef68 files AS RUN (`git archive internal tools/cmpkit/86da41d3ef68`; default CMPREC/kit)
   CGIF_B_PIN, CGIF_B_TWIN, DECODE_B_PIN, DECODE_B_TWIN   the four images (sha256 in RECORD.md)
 The kit's file names: CMP_PY (the one compare), CLOSURE_PY (the closure), JT_PY (the table check); the record's output
 names for them: CMP_OUT, CLOSURE_OUT, REPORTED (the members the closure reports), JT_OUT."""

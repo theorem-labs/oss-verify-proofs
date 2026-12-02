@@ -4,7 +4,7 @@
   python3 assemble.py disco-A|disco-Y <fm lib/A path without .v> --pred-dir DIR --table-dir DIR [--wt WORKTREE]
                       [--allow-stop] [--out FILE]
 
-Reads fm 3e35620c52e text from the hub git, the predict table <pred dir>/<target>/<path>.tsv (run predict.sh first),
+Reads the first fm route's text from the hub git, the predict table <pred dir>/<target>/<path>.tsv (run predict.sh first),
 writes <WT>/proofs/libreac/fuzz_disco/lib/{A|B}/<path>.v and <table dir>/<target>/<path>.table, and prints every
 Require'd disco module that is not in the worktree yet.
 New version of the first G9 tool version's assemble.py (sha256 6e1c1063d31e871344af08eb533f5a9bd9c97ceb7dffafec263c6ec9ac2ddd4a):

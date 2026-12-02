@@ -75,7 +75,7 @@ with open(f'{out}/byvalue.txt', 'w') as fh:
 copy('decval.tsv', 'byvalue-rows.tsv')
 copy('decval-review.tsv', 'byvalue-review.tsv')
 with open(f'{out}/settings-count.txt', 'w') as fh:
-    for tag, p in (('the five files', 'v10-wireB.out'), ("fuzz_pcap's released counterparts (recipes 5098883da0b)", 'v10-pcap-counterparts.out'),
+    for tag, p in (('the five files', 'v10-wireB.out'), ("fuzz_pcap's released counterparts (recipes internal)", 'v10-pcap-counterparts.out'),
                    ("control: Memmove.v's Local Zify flag made global", 'v10-plant.out')):
         section(fh, tag, keep(f'{g}/{p}', lambda l: l.startswith(('SUMMARY', 'TOOL', 'read ', '   :', 'rc='))))
 for f in sorted(os.listdir(out)):

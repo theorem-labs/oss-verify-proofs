@@ -1,21 +1,22 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamPost.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 6 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
+(* Theorem Labs, 2026-11: the line above describes the file relocated for plugin-hostd/fuzz_command.asan, fuzz_command's lib/A/FMgxaSeamPost.v; this file is reac-pw/fuzz_segconf's copy of it, with, among its changes, its module paths changed, its image end moved to fuzz_segconf.asan's and a Require list set on one line; and this change names this image and gives its image end where the comments named fm.asan and gave another, names RT_IImgA.v's KV 0x35000 row where it gave a line number, names ush_facts as RtPFupoison's where it named a module FMupoison, which this unit does not have, and its line references into G_vfprintf_snf.v, YG0d.v and YK04.v point at what they name, where they named other lines. *)
 (* Step 3 of the evt -> SRr seam at musl vfprintf: GXA's post read as the harness's post, every
    piece of it except the final assembly (FMgxaSeam.v does that).
 
-   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:203 vfprintf_snf_post)
+   GXA's walk ends in a store m' with (lib/CJ/RL/GX/G_vfprintf_snf.v:207 vfprintf_snf_post)
      munch Wn m m'       every byte outside the window list Wn is the old one
                          (Wn = [(lo, sp); (Fp, Fp + 232); (CK, CK + 16); (D, D + dn)], each (lo, hi))
      wmono img_segs m m' every byte the old store could write is still writable
    and the bridge (FMgxa_bridge.v srr_of_cj_evt) hands the harness the store
-   `munrestrict (w_H W) mem m'` (lib/Reusable/YK04.v:20).  This file reads those two facts as
+   `munrestrict (w_H W) mem m'` (lib/Reusable/YK04.v:22).  This file reads those two facts as
    the harness's frame (win_view_out), its presence post (win_present), the destination bytes
    (view_of_bytes_at) and ARU (aru_of_window, by RtPFupoison.ARU_frame, the U form of the harness's
-   frame law AR_frame_law, lib/Reusable/YG0d.v:439).  The machine-state shapes the assembly needs
+   frame law AR_frame_law, lib/Reusable/YG0d.v:447).  The machine-state shapes the assembly needs
    are frm0_mkFP and cfg_of_ms.
 
-   Two facts about fm.asan's four segments (tfibsegs) are checked by vm_compute: a writable segment
+   Two facts about fuzz_segconf.asan's four segments (tfibsegs) are checked by vm_compute: a writable segment
    is readable (so a writable byte is a byte the harness can read), and every segment lies in
-   [0x10000, 0x606000) (0x606000 = sym 0x35000 = GXA's GLOBALS_TOP on A_img, RT_IImgA.v:74). *)
+   [0x10000, 0x601000) (0x601000 = sym 0x35000 = GXA's GLOBALS_TOP on A_img, RT_IImgA.v's KV 0x35000 row). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -37,7 +38,7 @@ Module CJF := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.Frame.
 Module CJMS := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.MState.
 Module CJFP := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.CJ.Lib.FP.
 
-(* ---- fm.asan's segments ---- *)
+(* ---- fuzz_segconf.asan's segments ---- *)
 Lemma tfib_wr_rd : forall seg, In seg tfibsegs -> seg_writable seg = true -> seg_readable seg = true.
 Proof.
 assert (F : forallb (fun seg => negb (seg_writable seg) || seg_readable seg)%bool tfibsegs = true)
@@ -187,7 +188,7 @@ rewrite E, (HB i Hi), En. reflexivity.
 Qed.
 
 (* every byte the harness could read before, it can read after: a stored byte the walk dropped is
-   still writable (wmono), and a writable byte of fm.asan is a readable segment byte *)
+   still writable (wmono), and a writable byte of fuzz_segconf.asan is a readable segment byte *)
 Lemma win_visible : forall H mem m',
   CJF.wmono tfibsegs (cjstore H mem) m' ->
   (forall a, aview tfibsegs H mem a <> None -> aview tfibsegs H (munrestrict H mem m') a <> None).
@@ -224,8 +225,8 @@ Qed.
 (* 4. ARU after the walk.  RtPFupoison.ARU_frame (YG0d.v AR_frame_law with U) asks: every owned byte
    keeps its view, every visible byte stays visible, the model's maps are the same, the hidden
    bytes are the old ones.  munch gives the first for an owned byte outside Wn, so the window
-   premise is that no owned byte lies in Wn (a user-poisoned shadow byte is owned, FMupoison
-   ush_facts, so none lies there either); wmono with fm.asan's segments gives the second; the
+   premise is that no owned byte lies in Wn (a user-poisoned shadow byte is owned, RtPFupoison
+   ush_facts, so none lies there either); wmono with fuzz_segconf.asan's segments gives the second; the
    model does not change (md' = md); munrestrict gives the hidden bytes back. *)
 Lemma aru_of_window : forall ly S U W regs mem md m' (Wn : list (Z * Z)),
   ecall_preU tfibsegs B ly S U W regs mem md ->

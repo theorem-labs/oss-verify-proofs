@@ -20,8 +20,8 @@
    0 <= k, b + k <= fabric and the row bounds 0 <= base, 0 <= nch, base + nch <= fabric <= 40. The alignment and
    pointer-overflow checks on r and the branches to __asan_report_load4 are refuted by the allocator's block and
    shadow laws (r a multiple of 16, r + 288 <= alloc_ceiling, every byte of the struct addressable).
-   The model premises are those of the old walk (a working branch 67b70ae1ec3
-   proofs/libreac/fuzz_boxreg/lib/B/Prog/range_taken_c.v), weaker than boxreg_B2 and boxreg_B3: lowest_free_base
+   The model premises are those of the old walk
+   (proofs/libreac/fuzz_boxreg/lib/B/Prog/range_taken_c.v), weaker than boxreg_B2 and boxreg_B3: lowest_free_base
    meets them from boxreg_B1..B3 and its loop guard b + k <= fabric, reac_boxreg_declare from boxreg_inv and its
    pinned-base test base <= fabric - nch. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.

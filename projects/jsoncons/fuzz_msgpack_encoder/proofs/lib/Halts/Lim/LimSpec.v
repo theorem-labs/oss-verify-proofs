@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by gabelogan195, 2026-11: copied from projects/openssl/bndiv/proofs/lib/Lib/LimSpec.v at commit f92feaf8b7, whole, with the module path OSSVerify.Proofs.openssl.bndiv.lib.Lib changed to OSSVerify.Proofs.jsoncons.fuzz_msgpack_encoder.lib.Halts.Lim and nothing else. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the budget specification follows brk_grow_bytes (brk_mark_up), the refusal's vDSO and vvar test (mprotect_mark_up), mremap's room gate (mremap_mark_up) and TASK_SIZE gate (mremap_has_outcome), and munmap in the allocation family (alloc_mark_up), with a comment on each of these five, and spec_table_blind also covers arms 99, 114 and 287. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 by taking every line below these licence lines from projects/skcms/iccprofile_info/proofs/lib/Halts/Lim/LimSpec.v as the model update ports it, with its module path changed: the budget specification follows brk_grow_bytes (brk_mark_up), the refusal's vDSO and vvar test (mprotect_mark_up), mremap's room gate (mremap_mark_up) and TASK_SIZE gate (mremap_has_outcome), and munmap in the allocation family (alloc_mark_up), with a comment on each of these five, and spec_table_blind also covers arms 99, 114 and 287. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Specs Run.

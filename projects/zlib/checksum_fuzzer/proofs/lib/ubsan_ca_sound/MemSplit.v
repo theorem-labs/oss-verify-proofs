@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/MemSplit.v at bbf6ab1635b1 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * MemSplit — a three-region view of the writable overlay for walks
       that start from [Run.init_machine_state].

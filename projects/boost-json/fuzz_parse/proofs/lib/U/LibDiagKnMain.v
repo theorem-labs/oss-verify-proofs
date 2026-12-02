@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -60,8 +61,8 @@ Section AtMain.
      Tactic text: a donor tree
      :projects/boost-beast/http_request/proofs/lib/LibDiagKnMain.v:37-77 (the plain-text twin),
      with D_cxx for beast's D_cx and the argument lists re-threaded.
-     THE EXPORTED ORDER WAS READ OFF A FARM ROUND, NOT GUESSED --
-     a farm round printed it in full:
+     THE EXPORTED ORDER WAS READ OFF A BUILD-CLUSTER ROUND, NOT GUESSED --
+     a build-cluster round printed it in full:
        main_entry_rdn_image : forall AMB inp mbase entry sp0 rnd tid,
          (140735340871680 <= bv_unsigned sp0)%Z -> forall regs mem,
          main_entry inp mbase entry sp0 rnd tid regs mem -> forall segs a n, ...

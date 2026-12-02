@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSx.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg lib/A/Rt (image-neutral; both images use it): module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared -> lib.A.Rt. Supersedes the older relocation of this file. Re-pointed from 7e395de08f5 to 3e35620c52e by applying fm's own diff of this file (the destination slack premise in the four GXA-route forms and the helpers amem_range_le / amem8_of_high / amem8_of_stack; 0 address numerals). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfSx.v to libreac/fuzz_boxreg lib/A/Rt (image-neutral; both images use it): module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison, FMsnprintfPf, FMsnprintfShared -> lib.A.Rt. Supersedes the older relocation of this file. Re-pointed from one fm commit to a later one by applying fm's own diff of this file (the destination slack premise in the four GXA-route forms and the helpers amem_range_le / amem8_of_high / amem8_of_stack; 0 address numerals). *)
 (* Image-neutral companion of the frozen shared text (FMsnprintfShared.v): nothing here names an image, so every unit
    relocates it once.
    - ff_stable64: ff_stable with the memory change asked only at 64-bit addresses (a reader reads Z_to_bv 64 a, so at an
@@ -206,8 +206,8 @@ getr regs' 10 = w64 (Z.of_nat (length T)) /\
 (forall a, 0 <= a < 2 ^ 64 -> ~ (d <= a < d + sn_len (n - 1) T) ->
 ~ (spZ regs - K <= a < spZ regs) -> aview segs (w_H W) mem' a = aview segs (w_H W) mem a) /\
 (forall a, apresent (w_H W) mem a -> apresent (w_H W) mem' a)).
-(* the vfprintf interceptor / musl vfprintf with GXA's four premises (a Theorem Labs lane's text, a working branch
-   1eccd2160c1 lib/A/FMgxaSeamDef.v, verbatim; this file is its one definition) *)
+(* the vfprintf interceptor / musl vfprintf with GXA's four premises (a Theorem Labs lane's text,
+   lib/A/FMgxaSeamDef.v, verbatim; this file is its one definition) *)
 Definition sh_avfprintf_icpt_realizesUx
     (FF : fmt_fam) (K gc gv img_lo img_hi : Z) (cr : list (Z * Z)) (snw pc : Z) : Prop :=
 forall ly S (U : list (Z * Z)) W regs mem md fp f ap bp cp s0 n0 (ws T : list Z) cval,

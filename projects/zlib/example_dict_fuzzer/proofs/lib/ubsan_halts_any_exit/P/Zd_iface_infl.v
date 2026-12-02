@@ -1,0 +1,78 @@
+(* reloc-zl14c e6c0aee5c78f0ba554d373fd5898fd2a *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocP Require Import RMalloc_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prelim Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target Prog.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Layout Zlib_iface Zg_zlib_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState Inflate HarnessSmall ZApiInst ZInflDict.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+#[local] Transparent the_zapi.
+
+Definition ZD_ISETDICT : Z := 0x1f440.
+Definition ZD_ISD_RA_ADL0 : Z := 0x1f4f8.
+Definition ZD_ISD_RA_ADL1 : Z := 0x1f504.
+Definition ZD_ISD_RA_UPDW : Z := 0x1f528.
+
+Definition Z_ISETDICT_STACK : Z := 128 + RMALLOC_STACK.
+
+Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
+Notation za := the_zapi.
+
+Definition isd_wants (is : IS za) (dict : list Z) (w : option bptr) : bool :=
+  zi_setdict_asks is dict && (match w with None => true | Some _ => false end).
+Definition isd_ok (is : IS za) (dict : list Z) (w r : option bptr) : bool :=
+  if isd_wants is dict w then (match r with Some _ => true | None => false end) else true.
+Definition isd_window (is : IS za) (dict : list Z) (w r : option bptr) : option bptr :=
+  if isd_wants is dict w then r else w.
+
+Section Api.
+Variable R : zreps.
+
+Definition inflateSetDictionary_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word)
+    (s : PState) (LB : list block) (S : Z) (dict : list Z) (is : IS za)
+    (w : option bptr) (Aw : Z) (sp_ : bptr) (As : Z) (ni ai ti no ao to : Z) (p1 p2 : list byte)
+    (lo B : Z) (canary : word) (m : mem)
+    (r : option bptr) (s' : PState) : machine_state -> Prop :=
+  fun ms' => exists t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F' fc' m' Aw',
+    let '(is', rc) := zi_setdict is dict (isd_ok is dict w r) in
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             F' (ret_pc ra) fc' None m' (seg_rom psegs)
+    /\ lx_post_env m m' s s' (iblocks (isd_window is dict w r) Aw' sp_ As) LB sp tp B lo canary [] fc'
+    /\ (w <> None -> Aw' = Aw)
+    /\ a0 = wint rc
+    /\ rw_cells psegs m' S (zs_pub ni ai ti no ao to p1 p2)
+    /\ zr_i R m' S (iblocks (isd_window is dict w r) Aw' sp_ As) is'.
+
+Definition isd_chk (is : IS za) : Prop := is_mode (iz_s is) = DICT -> 0 <= is_check (iz_s is) < 2 ^ 32.
+
+Definition inflateSetDictionary_stmt : Prop :=
+  forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem)
+         (s : PState) (LB : list block) (S D : Z) (dict : list Z) (is : IS za)
+         (w : option bptr) (Aw : Z) (sp_ : bptr) (As : Z) (ni ai ti no ao to : Z) (p1 p2 : list byte)
+         (lo B : Z) (errv canary : word),
+  lx_env m s (iblocks w Aw sp_ As) LB sp tp B lo errv canary ->
+  rw_cells psegs m S (zs_pub ni ai ti no ao to p1 p2) ->
+  zr_i R m S (iblocks w Aw sp_ As) is -> isd_chk is ->
+  bytes_at psegs m D (to_bytes dict) -> Forall (fun c => 0 <= c < 256) dict -> zlength dict < 2^31 -> 0 < D ->
+  (exists b, In b LB /\ blk_addr b <= D /\ D + zlength dict <= blk_addr b + blk_size b) ->
+  strm_in_frame sp S B ->
+  lo <= bv_unsigned sp - Z_ISETDICT_STACK -> bv_unsigned sp mod 16 = 0 ->
+  frm0 fc ->
+  a0 = wz S -> a1 = wz D -> a2 = wz (zlength dict) ->
+  implM psegs (if isd_wants is dict w then lib_malloc lops (z_wsize za) else ret lops None) s
+        (inflateSetDictionary_post ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s LB S dict is w Aw sp_ As ni ai ti no ao to p1 p2 lo B canary m)
+        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+            F (wz ZD_ISETDICT) fc None m (seg_rom psegs)).
+End Api.
+End WithCeiling0.

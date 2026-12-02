@@ -1,10 +1,12 @@
 (* reloc-zl14c *)
-(* (uncompress2 1.4 UBSan): uncompress's U9LibStmt (itself the plain 1.4 S9LibStmt moved by tools/gen_u9libstmt14.py) moved to uncompress2 by tools/reloc_u9u7.py, with uncompress2_z's s0 / s1 pointing at the uncompress2 frame's destLen / sourceLen copies (u+176 / u+168):
+(* (uncompress2 1.4 UBSan): uncompress's U9LibStmt (itself the plain 1.4 S9LibStmt moved to the UBSan image) moved to uncompress2, with uncompress2_z's s0 / s1 pointing at the uncompress2 frame's destLen / sourceLen copies (u+176 / u+168):
    U7 names, the 1.4 UBSan addresses, zfree in a3 at inflateEnd, and za's entry registers s2 = strm, s1 = 7176, s3 = len, s4 = left. *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From LinuxProcessSemantics.LinuxProcessSem Require State Run.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
@@ -40,7 +42,7 @@ Definition U7_ZB     : Z := 0x17b94.   (* [comment removed for export] *)
 Definition U7_T_ZE1  : Z := 0x17d5c.   (* [comment removed for export] *)
 Definition U7_T_ZE2  : Z := 0x17d74.   (* [comment removed for export] *)
 Definition U7_ZC     : Z := 0x17d78.   (* [comment removed for export] *)
-Definition U7_RA2    : Z := 0x14f24.   (* a worker 1.4: uncompress2_z after jal inflateEnd *)
+Definition U7_RA2    : Z := 0x14f24.   (* 1.4: uncompress2_z after jal inflateEnd *)
 Definition U7_HARN_RA : Z := 0x14fc0. (* [comment removed for export] *)
 Definition U7_T_RET  : Z := 0x14c64.   (* [comment removed for export] *)
 
@@ -82,15 +84,15 @@ Definition end_cells_U7 {RCa1 : RunCtx}  (mem : word -> option byte) (u p : Z) :
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 80)) 8 = Some (Z_to_le_bytes 8 0).
 
 (* [comment removed for export] *)
-(* a worker 1.4: uncompress2_z does not save s5, so the caller's s5 is carried with s6 .. s11 *) Definition S_ENTRY5 : list reg := [21]%bv ++ S_ENTRY. Definition end_regs_U7 (regs regs' : bvmap 5 word) (u blk : Z) (sE : list Z) : Prop :=
-  getr regs' 13 = Z_to_bv 64 U7_ZCFREE /\   (* a worker 1.4 UBSan: inflateEnd loads zfree into a3 *)
+(* 1.4: uncompress2_z does not save s5, so the caller's s5 is carried with s6 .. s11 *) Definition S_ENTRY5 : list reg := [21]%bv ++ S_ENTRY. Definition end_regs_U7 (regs regs' : bvmap 5 word) (u blk : Z) (sE : list Z) : Prop :=
+  getr regs' 13 = Z_to_bv 64 U7_ZCFREE /\   (* 1.4 UBSan: inflateEnd loads zfree into a3 *)
   getr regs' 11 = Z_to_bv 64 blk /\ getr regs' 10 = Z_to_bv 64 0 /\
   getr regs' 8 = Z_to_bv 64 (u) /\ getr regs' 2 = Z_to_bv 64 (u - 16) /\
   getr regs' 3 = getr regs 3 /\ getr regs' 4 = getr regs 4 /\
   sregs regs' S_ENTRY5 = sE.
 
 Section CONTRACTS.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variable zw_inv : ZWINV.
 
 (* [comment removed for export] *)
@@ -183,7 +185,7 @@ Definition zc_stmt_U7 {RCa1 : RunCtx}  : Prop :=
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 128)) 8 = Some (word_to_le_bytes 8 v2) ->
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 120)) 8 = Some (word_to_le_bytes 8 v3) ->
   rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (u + 112)) 8 = Some (word_to_le_bytes 8 v4) ->
-  (* a worker 1.4: uncompress2_z saves ra and s0..s4 only (frame 160); v5 is kept, unused, so the arity is unchanged *)
+  (* 1.4: uncompress2_z saves ra and s0..s4 only (frame 160); v5 is kept, unused, so the arity is unchanged *)
   exists (regs' : bvmap 5 word) (mem' : word -> option byte),
     msteps (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb) (mkst regs (Z_to_bv 64 U7_ZC) mem (seg_rom (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb))) (mkst regs' (Z_to_bv 64 U7_HARN_RA) mem' (seg_rom (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments RSEGS rc_inp rc_sp rc_mb)))
     /\ frame_mod mem mem' [(Z_to_bv 64 (u + 56), 8)]
@@ -202,4 +204,4 @@ Record zlib_u2_contract_U7 {RCa1 : RunCtx}  : Type := ZU2C_U7 {
   run_zb_U7   : zb_stmt_U7 zw_inv_U7;
   run_zb0_U7  : zb0_stmt_U7 zw_inv_U7;
   run_zc_U7   : zc_stmt_U7 }.
-Arguments ZU2C_U7 {RCa1}.  (* a worker (A1) tool *)
+Arguments ZU2C_U7 {RCa1}.

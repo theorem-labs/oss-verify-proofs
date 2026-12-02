@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
@@ -140,7 +142,7 @@ Proof.
 Qed.
 
 Section KDefs.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -181,7 +183,7 @@ Definition KW : Prop :=
 End KDefs.
 
 Section Leave.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 Hypothesis CX : ctx_ok ROMHI_S cx.
 Hypothesis Hh : m_halted MD = None.
@@ -275,7 +277,7 @@ Proof.
   zstep Rfd. zlit.                    (* and a5,a5,4 *)
   tstep1 Rfd.                         (* sd a4,48(s0) *)
   zbr Rfd false.                      (* beqz a5: wrap & 4 is set *)
-  (* a worker: the return-code test at 0x16f5c, as the patched FIN (the same address and registers) *)
+  (* the return-code test at 0x16f5c, as the patched FIN (the same address and registers) *)
   assert (FIN : forall RJ Mj (j : Z),
     zget RJ kSP = c_u cx + -240 -> zget RJ kGP = c_K cx kGP -> zget RJ kTP = c_K cx kTP ->
     zget RJ kS2 = rv -> zget RJ kA1 = j ->
@@ -294,7 +296,7 @@ Proof.
       zstep Rfd.
       lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (RET R' Mj (-5)) end;
         [ zreg | zreg | zreg | zreg | intros Hrc; exfalso; revert Hrc; cbv; discriminate | exact FRMj | exact EMj | exact HAGj ]. }
-  (* a worker: the data_type and return-code block 0x16ee0 .. 0x16f58, every value generalised (data_type is
+  (* the data_type and return-code block 0x16ee0 .. 0x16f58, every value generalised (data_type is
      only stored); the return-code bit a1 is generalised too, and FIN's condition is closed by the case facts *)
   Local Ltac dt_B :=
     zstep Rfd; zgen;                  (* lw a2,104(s0) *)
@@ -524,7 +526,7 @@ Unset Lia Cache. Unset Nia Cache.
 
 
 Section Leave.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 Hypothesis CX : ctx_ok ROMHI_S cx.
 Hypothesis Hh : m_halted MD = None.
@@ -715,7 +717,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
 Section Inflate.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet).
 Hypothesis CX : ctx_ok ROMHI_S cx.
 Hypothesis Hh : m_halted MD = None.
@@ -791,7 +793,7 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
-(* a worker 1.4: uncompress2_z's exit is new code at 1.4: *sourceLen -= len + avail_in; *destLen -= left + avail_out;
+(* 1.4: uncompress2_z's exit is new code at 1.4: *sourceLen -= len + avail_in; *destLen -= left + avail_out;
    err kept in s0 over inflateEnd (no dest == buf case, no *destLen = total_out). inflateEnd is 1.3.1's code. *)
 Definition L_EXIT : Z := 85680.    (* 0x14e4c: uncompress2_z's exit from the inflate loop *)
 Definition T_ZE1 : Z := 94764.     (* 0x17168: inflateEnd, jalr zfree for the window *)
@@ -910,16 +912,16 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
-Definition L_TAIL : Z := 85668.    (* a worker 1.4: 0x14e40, lw a0,32(sp) once an inflate call returned Z_OK *)
-Definition L_C1 : Z := 85584.      (* a worker 1.4: 0x14dec, call site 1 (mv a0,sp) *)
-Definition L_C2 : Z := 85652.      (* a worker 1.4: 0x14e30, call site 2 (mv a0,sp) *)
+Definition L_TAIL : Z := 85668.    (* 1.4: 0x14e40, lw a0,32(sp) once an inflate call returned Z_OK *)
+Definition L_C1 : Z := 85584.      (* 1.4: 0x14dec, call site 1 (mv a0,sp) *)
+Definition L_C2 : Z := 85652.      (* 1.4: 0x14e30, call site 2 (mv a0,sp) *)
 Definition RA_C1 : Z := 85596.     (* [comment removed for export] *)
 Definition RA_C2 : Z := 85664.     (* [comment removed for export] *)
 Definition pc_site (site : bool) : Z := if site then L_C1 else L_C2.
 Definition ra_site (site : bool) : Z := if site then RA_C1 else RA_C2.
 
 Section U2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (u p q n gp tp s5 s6 s7 s8 s9 s10 s11 : Z) (fin : Z -> Z) (MD : Model) (T : TSet) (Mza : mem).
 (* [comment removed for export] *)
 Variable zc : Z.
@@ -1373,7 +1375,7 @@ Proof.
 Qed.
 
 Section ZA.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (u p q n gp tp s5 s6 s7 s8 s9 s10 s11 : Z) (fin : Z -> Z) (MD : Model) (T : TSet).
 Variable zc : Z.   (* [comment removed for export] *)
 Hypothesis Hh : m_halted MD = None.

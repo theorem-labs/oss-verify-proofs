@@ -152,8 +152,9 @@ Proof.
   intros L ms mb evs c' HL Hnb H216 Hss.
   (* [sstep_cfg] ([c0dd863a:theories/LinuxProcessSem/Run.v:2278]) has 11 constructors, the
      vDSO arms at slots 4-6.  This lemma is indexed on [SNext c'], so the two SError vdso arms
-     discharge themselves and [vdso_call] is the one goal they add.  Binders as the sites in
-     Asan/SpinAlgCfg.v:384/:438/:490. *)
+     discharge themselves and [vdso_call] is the one goal they add.  Its binders keep the order
+     of the vDSO arms at Asan/SpinAlgCfg.v:379-381, :433-435 and :485-487 ([fn n eff], the two
+     models, the events), and its hypotheses are Hh Hsvc Hacc1 Hfn Hn Hs Hef Hh1 Hmat. *)
   inversion Hss as
     [ ms0 m0 ms1 m1 Hh Hsvc Hacc
     | | | ms0 m0 fn n eff m1 m2 evs0 Hh Hsvc Hacc1 Hfn Hn Hs Hef Hh1 Hmat

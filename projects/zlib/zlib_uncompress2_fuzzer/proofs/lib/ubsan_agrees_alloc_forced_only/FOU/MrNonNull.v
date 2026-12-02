@@ -1,6 +1,7 @@
+(* SPDX-License-Identifier: MIT *)
 (** * FOU.MrNonNull — under memory forced-only, malloc never returns NULL where the model has room
 
-    The bundle's malloc rules realize an alternative: [t_alt2 A Bs], the NULL continuation [A] (out of
+    The malloc rules realize an alternative: [t_alt2 A Bs], the NULL continuation [A] (out of
     memory) beside the block continuation [Bs], with both made feasible by one path each ([MrFeasLift]:
     refuse every allocation; [MrFeasLift2] / [MrFeasFirst]: grant them).  Under [FOCore.alloc_forced_cfg]
     an allocation that the model can grant is never refused (the refusal is spurious), so where the

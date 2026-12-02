@@ -6,7 +6,7 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Re
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
-From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* port727: vdso_run_init (stdin0's run) *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* vdso_run_init (stdin0's run) *)
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_forced_only Require PropExec StdModel ShapeAlg ShapeLaws ModelAmb DrawDefs Spec S0ReadBase S0ReadStage
   S0Startup S0PilotOOM S0OpenFailBranch S0TargetPre.
@@ -29,7 +29,7 @@ Module OTP := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_agrees_alloc_force
 
 Section TOP.
 Context {rc : runConstT}.
-(* port727 (): over the launch input (argv = [a0s; path] by Hav), as RdFrontA: the
+(* over the launch input (argv = [a0s; path] by Hav), as RdFrontA: the
    ruled VLAUNCH + LOK and the launch's channel reader replace entry_stack_fits. The read loop's AmbIn and file system
    are the launch's, as RdFrontB's FRONTF. *)
 Variables (sp0 : word) (a0s path : list byte) (inp : ProcInput) (rdraw : EntryDraw) (tid : word).
@@ -156,7 +156,7 @@ Proof.
       apply Z.ltb_ge in EL. unfold OSp.t_body.
       replace (OSp.MAX_INPUT <=? Z.of_nat (length fdata)) with true by (symmetry; apply Z.leb_le; unfold OSp.MAX_INPUT; fold L; lia).
       apply ShapeAlg.t_eq_refl. }
-  (* port727 (): RdFrontA's front_to_malloc and the carried open-fail branch are stated over the launch
+  (* RdFrontA's front_to_malloc and the carried open-fail branch are stated over the launch
 ; their launch premises are this section's. *)
   eapply (front_to_malloc sp0 a0s path inp rdraw tid regs0 mem0 brk mbase); try eassumption.
   - eapply S0OpenFailBranch.open_err_branch_cannot_open; eassumption.

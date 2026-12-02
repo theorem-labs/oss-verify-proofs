@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.Proofs.boost_json.fuzz_parse.lib Require Import AxSymExec3 AsanPlanCore AsanPlan AsHSTab
@@ -16,13 +17,13 @@ Unset Lia Cache.
    r = 1, selected by [_k]), and only the main-phase entry table ([AsStartupHSF]) is joined over
    both values.  A table joined earlier fails: segment 90 run from the state at 90 joined over
    both values stops before any hand-off (probe record notes/probe-boost-json__fuzz_parse.md,
-   Probe 4, a farm round), and per value every segment checks COk (Probe 4,
-   a farm round).
+   Probe 4, a build-cluster round), and per value every segment checks COk (Probe 4,
+   a build-cluster round).
    The root plan is checked renumbered: at the revision the launch has three variables of its
    own more than the plans were written against ([V_G] 11, [V_R] 12, [V_GID] 13, [NX0] 14), so
    every new variable the run adds moves up.  The map is read from the run (Probe 3): the
    unrenumbered root run stops at its first [PRangeGaps 94] with a0 = 4096 * EVar 99, so from
-   main's first fresh variable 11 every number moves by 5 (a farm round). *)
+   main's first fresh variable 11 every number moves by 5 (a build-cluster round). *)
 Definition G0 : nat -> nat := vshift 11 5.
 Definition startup_plan_k : plan := psh G0 startup_plan.
 

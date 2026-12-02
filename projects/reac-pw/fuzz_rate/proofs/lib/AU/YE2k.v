@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AE2k.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_rate's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: proofs/reac-pw/fuzz_rate/lib/A/AE2k.v, derived by derive_y.py: addresses moved from reac-pw/fuzz_rate's asan image (image A) to its asan-ubsan image (image B), the image module Asan -> AsanUbsan; the Modified-by lines above describe how lib/A/AE2k.v was made and quote that file's image-A values; the code below carries image B's values. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the FF_mask comment gives where this library holds the constant, 0x103c8 in this asan-ubsan image and 0x103c0 in the asan one, where it gave fuzz_scene's 0x103a0 for both images, and a Theorem Labs lane stands for internal names; the 2026-10 line that says the file was copied from cgif_file_fuzzer's A/AE2k.v with its addresses moved to libreac/fuzz_scene's ASan build is, word for word, a 2026-10 line of fuzz_scene's A/AE2k.v and describes that file, from which this library's A/AE2k.v was copied with fuzz_rate's addresses, as the line after it says, and this file derived from that one with its asan-ubsan addresses, as the derive_y line says. *)
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.reac_pw.fuzz_rate.lib.Reusable Require Import YI16 YE00.
@@ -38,7 +39,7 @@ Definition FF_canary : Z := 0x5f7f10.
 #[export] Instance tfib_sink_head : YI16.sink_head := {| YI16.sk_ofl_head := A_ofl_head |}.
 Definition FF_mask : Z := 0x103c8.
 Definition FF_mask_val : Z := 0xafffff00000fffff.
-(* FF_mask / FF_mask_val re-measured on scene's pins: the 8 bytes at 0x103a0 are 0xafffff00000fffff in both images, an anonymous .rodata constant that scene's own code loads (h-rw-pre-6 13:55Z; h-rw-kno-3 14:27Z: 39 ld in 38 functions). *)
+(* FF_mask / FF_mask_val: FF_mask is 0x103c8 in this asan-ubsan image, and its 8 bytes are 0xafffff00000fffff (const_vals of AU/YFfi.v); the asan image holds the constant at 0x103c0 (A/AE2k.v, const_vals of A/AFfi.v). The address 0x103a0 is fuzz_scene's: that unit's lib/A/AE2k.v, where this text comes from through lib/A/AE2k.v of this library, re-measured the constant on scene's pins at 0x103a0 in both of its images, an anonymous .rodata constant that scene's own code loads (a Theorem Labs lane 13:55Z; a Theorem Labs lane 14:27Z: 39 ld in 38 functions). *)
 Definition tfib_icells : list (Z * Z) :=
 [(FF_got_fflush, FF_real_fflush); (FF_got_fwrite, FF_real_fwrite); (FF_got_strchr, FF_real_strchr); (FF_mask, FF_mask_val)].
 (* The sink's own static cells, as (address, size): __libc.threaded, __libc.need_locks, ofl_lock and __stack_chk_guard. *)

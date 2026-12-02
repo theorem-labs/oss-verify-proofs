@@ -1,0 +1,237 @@
+(** * R2.ZHistDisp — layer 2 at the dispatch level (pc-inflate,           ; Z1's S2)
+
+    One dispatch of the slow machine, on the run with the history in its window ([y]) and on the run with the
+    history in its output buffer ([u]):
+    - before CHECK's accounting ([RelH], with the per-mode facts [QH]) a trip is matched up to a stutter
+      ([Rel2]) or, at CHECK, ends after the accounting ([RelHC]);
+    - after it ([RelHC], modes LENGTH / DONE / BAD / MEM / SYNC) the trips are in lockstep.
+    A leave or a return keeps [RX] (= [RelH] or [RelHC]). *)
+
+From Stdlib Require Import ZArith List Bool Lia.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZlibSpec.zmodel Require Import Prog ZIface InflateState Inftrees InflateFast
+  InflateArms InflateGarbBase InflateInv InflateInvTab.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.R2 Require Import ZSem ZMore ZArmsF ZHist ZHistA ZHistB ZHistC ZHistD ZHistE
+  ZHistR ZHistU ZHistTG ZHistWG ZHistYG ZHistLX ZHistLM ZHistCL ZHistLL ZHistHC ZHistCK ZHistHD.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Open Scope am_scope.
+
+Definition DOut (fl a b : Z) (m : AM unit) (y u : iw) : Prop :=
+  (forall y1, m y = ARun tt y1 -> exists u1, m u = ARun tt u1 /\ (Rel2 fl a b y1 u1 \/ RelHC a b y1 u1))
+  /\ (forall rc y1, m y = ARet rc y1 -> exists u1, m u = ARet rc u1 /\ RX a b y1 u1)
+  /\ (forall y1, m y = ALeave y1 -> exists u1, m u = ALeave u1 /\ RX a b y1 u1).
+
+Lemma DOut_LockR : forall Q fl (m : AM unit) a b y u, LockR Q fl m -> RelH a b y u -> Q a b y u -> DOut fl a b m y u.
+Proof.
+  intros Q fl m a b y u H R Qy. destruct (H a b y u R Qy) as (H1 & H2 & H3). split; [|split].
+  - intros y1 E. destruct (H1 y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | left; exact R1].
+  - intros rc y1 E. destruct (H2 rc y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | left; exact R1].
+  - intros y1 E. destruct (H3 y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | left; exact R1].
+Qed.
+
+Lemma DOut_LockH : forall (P : Z -> Z -> iw -> Prop) fl (m : AM unit) a b y u, LockH P m -> RelH a b y u -> P a b y ->
+  DOut fl a b m y u.
+Proof.
+  intros P fl m a b y u H R Py. destruct (H a b y u R Py) as (H1 & H2 & H3). split; [|split].
+  - intros y1 E. destruct (H1 tt y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | left; apply Rel2_of, R1].
+  - intros rc y1 E. destruct (H2 rc y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | left; exact R1].
+  - intros y1 E. destruct (H3 y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | left; exact R1].
+Qed.
+
+Lemma DOut_LockHC : forall fl (m : AM unit) a b y u, LockHC T3 m -> RelHC a b y u -> DOut fl a b m y u.
+Proof.
+  intros fl m a b y u H R. destruct (H a b y u R I) as (H1 & H2 & H3). split; [|split].
+  - intros y1 E. destruct (H1 tt y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | right; exact R1].
+  - intros rc y1 E. destruct (H2 rc y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | right; exact R1].
+  - intros y1 E. destruct (H3 y1 E) as (u1 & Eu & R1). exists u1. split; [exact Eu | right; exact R1].
+Qed.
+
+Lemma DOut_CHECK : forall fl a b y u, RelH a b y u -> PCK a b y u -> DOut fl a b arm_CHECK y u.
+Proof.
+  intros fl a b y u R P. destruct (LockX_CHECK a b y u R P) as (H1 & H2 & H3). split; [|split].
+  - intros y1 E. destruct (H1 y1 E) as (u1 & Eu & [R1 | R1]); exists u1; split; try exact Eu.
+    + left. apply Rel2_of, R1.
+    + right. exact R1.
+  - exact H2.
+  - exact H3.
+Qed.
+
+(** LEN_ on its own. *)
+Definition QLEN_ (a b : Z) (y u : iw) : Prop :=
+  is_mode (w_s y) = LEN_
+  /\ (exists ext, tab_ok LENS (fun i => cat (is_codes (w_s y)) (is_lencode (w_s y)) i) (is_lenbits (w_s y)) ext = true)
+  /\ (exists ext, tab_ok DISTS (fun i => cat (is_codes (w_s y)) (is_distcode (w_s y)) i) (is_distbits (w_s y)) ext
+                 = true)
+  /\ RoomG a b y u.
+
+Lemma LockR_LEN__g : forall fl, LockR QLEN_ fl (arm_LEN_ ivar_slow).
+Proof.
+  intros fl. unfold arm_LEN_. apply (LockR_bind _ (fun _ => QLENG)).
+  { apply LockH_set_mode. }
+  { intros a b y u x y' u' (_ & TL & TD & Rm) R Ey Eu R'. unfold set_mode, us in Ey, Eu.
+    injection Ey as _ <-. injection Eu as _ <-. apply QLENG_of; [reflexivity | exact TL | exact TD | exact Rm]. }
+  intros _. apply LockR_LEN_s_g.
+Qed.
+
+(** The per-mode facts before CHECK's accounting. *)
+Definition QH (a b : Z) (y u : iw) : Prop :=
+  let m := is_mode (w_s y) in
+  (m = HEAD \/ m = FLAGS \/ m = TIME \/ m = OS \/ m = EXLEN \/ m = NAME \/ m = COMMENT \/ m = HCRC -> b = 0)
+  /\ (m = EXTRA -> PE a b y)
+  /\ (m <> DICTID /\ m <> DICT)
+  /\ (m = COPY_ \/ m = COPY -> 0 <= is_length (w_s y))
+  /\ (m = TABLE -> QTB a b y u)
+  /\ (m = LENLENS -> QLL a b y u)
+  /\ (m = CODELENS -> QCL a b y u)
+  /\ (m = LEN_ -> QLEN_ a b y u)
+  /\ (m = LEN -> QLENG a b y u)
+  /\ (m = LENEXT -> QLENEXTG a b y u)
+  /\ (m = DIST -> QDISTG a b y u)
+  /\ (m = DISTEXT -> QDXG a b y u)
+  /\ (m = MATCH -> GOk a b y u)
+  /\ (m = CHECK -> PCK a b y u)
+  /\ m <> LENGTH.
+
+Theorem dispatch_relH : forall fl a b y u, RelH a b y u -> QH a b y u -> DOut fl a b (dispatch ivar_slow fl) y u.
+Proof.
+  intros fl a b y u R Q.
+  assert (Em : is_mode (w_s y) = is_mode (w_s u)) by (rewrite (rh_s _ _ _ _ R); reflexivity).
+  destruct Q as (QHd & QEx & (QD1 & QD2) & QCp & QTb & QLl & QCl & QL_ & QLn & QLe & QDi & QDx & QMa & QCk & QLg).
+  rewrite Em in QHd, QEx, QD1, QD2, QCp, QTb, QLl, QCl, QL_, QLn, QLe, QDi, QDx, QMa, QCk, QLg.
+  unfold DOut. cbv [dispatch abind gs]. rewrite Em.
+  destruct (Z.eqb_spec (is_mode (w_s u)) HEAD) as [M|M].
+  { exact (DOut_LockH B0 fl _ a b y u (LockH_HEAD0 ivar_slow) R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) FLAGS) as [M1|M1].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_FLAGS0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) TIME) as [M2|M2].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_TIME0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) OS) as [M3|M3].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_OS0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) EXLEN) as [M4|M4].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_EXLEN0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) EXTRA) as [M5|M5].
+  { exact (DOut_LockH PE fl _ a b y u LockH_EXTRA0 R (QEx M5)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) NAME) as [M6|M6].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_NAME0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) COMMENT) as [M7|M7].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_COMMENT0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) HCRC) as [M8|M8].
+  { exact (DOut_LockH B0 fl _ a b y u LockH_HCRC0 R (QHd ltac:(tauto))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) DICTID) as [M9|M9]; [contradiction|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) DICT) as [M10|M10]; [contradiction|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) TYPE) as [M11|M11].
+  { exact (DOut_LockH T3 fl _ a b y u (LockH_TYPE ivar_slow fl) R I). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) TYPEDO) as [M12|M12].
+  { exact (DOut_LockH T3 fl _ a b y u (LockH_TYPEDO ivar_slow fl) R I). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) STORED) as [M13|M13].
+  { exact (DOut_LockH T3 fl _ a b y u (LockH_STORED ivar_slow fl) R I). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) COPY_) as [M14|M14].
+  { exact (DOut_LockH (QL LenNN) fl _ a b y u LockH_COPY_ R (QCp (or_introl M14))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) COPY) as [M15|M15].
+  { exact (DOut_LockH (fun _ _ y => 0 <= is_length (w_s y)) fl _ a b y u LockH_COPY R (QCp (or_intror M15))). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) TABLE) as [M16|M16].
+  { exact (DOut_LockR QTB fl _ a b y u (LockR_TABLE_g fl) R (QTb M16)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) LENLENS) as [M17|M17].
+  { exact (DOut_LockR QLL fl _ a b y u (LockR_LENLENS_g fl) R (QLl M17)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) CODELENS) as [M18|M18].
+  { exact (DOut_LockR QCL fl _ a b y u (LockR_CODELENS_g fl) R (QCl M18)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) LEN_) as [M19|M19].
+  { exact (DOut_LockR QLEN_ fl _ a b y u (LockR_LEN__g fl) R (QL_ M19)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) LEN) as [M20|M20].
+  { exact (DOut_LockR QLENG fl _ a b y u (LockR_LEN_s_g fl) R (QLn M20)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) LENEXT) as [M21|M21].
+  { exact (DOut_LockR QLENEXTG fl _ a b y u (LockR_LENEXT_g fl) R (QLe M21)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) DIST) as [M22|M22].
+  { exact (DOut_LockR QDISTG fl _ a b y u (LockR_DIST_g fl) R (QDi M22)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) DISTEXT) as [M23|M23].
+  { exact (DOut_LockR QDXG fl _ a b y u (LockR_DISTEXT_g fl) R (QDx M23)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) MATCH) as [M24|M24].
+  { exact (DOut_LockR GOk fl _ a b y u (LockR_MATCH_g fl) R (QMa M24)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) LIT) as [M25|M25].
+  { exact (DOut_LockH T3 fl _ a b y u LockH_LIT R I). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) CHECK) as [M26|M26].
+  { exact (DOut_CHECK fl a b y u R (QCk M26)). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) LENGTH) as [M27|M27]; [contradiction|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) DONE) as [M28|M28].
+  { exact (DOut_LockH T3 fl _ a b y u LockH_DONE R I). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) BAD) as [M29|M29].
+  { exact (DOut_LockH T3 fl _ a b y u LockH_BAD R I). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) MEM) as [M30|M30].
+  { exact (DOut_LockH T3 fl _ a b y u LockH_MEM R I). }
+  exact (DOut_LockH T3 fl _ a b y u LockH_SYNC R I).
+Qed.
+
+(** After CHECK's accounting. *)
+Definition QHC (y : iw) : Prop :=
+  let m := is_mode (w_s y) in m = LENGTH \/ m = DONE \/ m = BAD \/ m = MEM \/ m = SYNC.
+
+Theorem dispatch_relHC : forall fl a b y u, RelHC a b y u -> QHC y -> DOut fl a b (dispatch ivar_slow fl) y u.
+Proof.
+  intros fl a b y u R Q.
+  assert (Em : is_mode (w_s y) = is_mode (w_s u)) by (rewrite (rc_s _ _ _ _ R); reflexivity).
+  unfold QHC in Q. rewrite Em in Q.
+  unfold DOut. cbv [dispatch abind gs]. rewrite Em.
+  destruct (Z.eqb_spec (is_mode (w_s u)) HEAD) as [M|M];
+    [exfalso; rewrite M in Q; unfold HEAD, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) FLAGS) as [M1|M1];
+    [exfalso; rewrite M1 in Q; unfold FLAGS, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) TIME) as [M2|M2];
+    [exfalso; rewrite M2 in Q; unfold TIME, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) OS) as [M3|M3];
+    [exfalso; rewrite M3 in Q; unfold OS, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) EXLEN) as [M4|M4];
+    [exfalso; rewrite M4 in Q; unfold EXLEN, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) EXTRA) as [M5|M5];
+    [exfalso; rewrite M5 in Q; unfold EXTRA, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) NAME) as [M6|M6];
+    [exfalso; rewrite M6 in Q; unfold NAME, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) COMMENT) as [M7|M7];
+    [exfalso; rewrite M7 in Q; unfold COMMENT, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) HCRC) as [M8|M8];
+    [exfalso; rewrite M8 in Q; unfold HCRC, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) DICTID) as [M9|M9];
+    [exfalso; rewrite M9 in Q; unfold DICTID, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) DICT) as [M10|M10];
+    [exfalso; rewrite M10 in Q; unfold DICT, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) TYPE) as [M11|M11];
+    [exfalso; rewrite M11 in Q; unfold TYPE, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) TYPEDO) as [M12|M12];
+    [exfalso; rewrite M12 in Q; unfold TYPEDO, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) STORED) as [M13|M13];
+    [exfalso; rewrite M13 in Q; unfold STORED, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) COPY_) as [M14|M14];
+    [exfalso; rewrite M14 in Q; unfold COPY_, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) COPY) as [M15|M15];
+    [exfalso; rewrite M15 in Q; unfold COPY, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) TABLE) as [M16|M16];
+    [exfalso; rewrite M16 in Q; unfold TABLE, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) LENLENS) as [M17|M17];
+    [exfalso; rewrite M17 in Q; unfold LENLENS, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) CODELENS) as [M18|M18];
+    [exfalso; rewrite M18 in Q; unfold CODELENS, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) LEN_) as [M19|M19];
+    [exfalso; rewrite M19 in Q; unfold LEN_, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) LEN) as [M20|M20];
+    [exfalso; rewrite M20 in Q; unfold LEN, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) LENEXT) as [M21|M21];
+    [exfalso; rewrite M21 in Q; unfold LENEXT, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) DIST) as [M22|M22];
+    [exfalso; rewrite M22 in Q; unfold DIST, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) DISTEXT) as [M23|M23];
+    [exfalso; rewrite M23 in Q; unfold DISTEXT, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) MATCH) as [M24|M24];
+    [exfalso; rewrite M24 in Q; unfold MATCH, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) LIT) as [M25|M25];
+    [exfalso; rewrite M25 in Q; unfold LIT, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) CHECK) as [M26|M26];
+    [exfalso; rewrite M26 in Q; unfold CHECK, LENGTH, DONE, BAD, MEM, SYNC in Q; lia|].
+  destruct (Z.eqb_spec (is_mode (w_s u)) LENGTH) as [M27|M27].
+  { exact (DOut_LockHC fl _ a b y u LockHC_LENGTH R). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) DONE) as [M28|M28].
+  { exact (DOut_LockHC fl _ a b y u LockHC_DONE R). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) BAD) as [M29|M29].
+  { exact (DOut_LockHC fl _ a b y u LockHC_BAD R). }
+  destruct (Z.eqb_spec (is_mode (w_s u)) MEM) as [M30|M30].
+  { exact (DOut_LockHC fl _ a b y u LockHC_MEM R). }
+  exact (DOut_LockHC fl _ a b y u LockHC_SYNC R).
+Qed.

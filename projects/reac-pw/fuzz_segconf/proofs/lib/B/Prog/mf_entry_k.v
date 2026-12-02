@@ -2,20 +2,21 @@
    c3796c0b38f3666f32a3ecff43c9fdb55ead356833af6013a07c404bd0254509, unstripped twin 80e82127e8ca; m_file at 0x86140):
    the premise bundle of m_file's snprintf call at 0x862a8 (the jal to the snprintf trampoline),
    snprintf(c->reading, 96, "%s", label ? label : "reac-pw.conf"), for the segment S_MF_ENTRY
-   (lib/B/Prog/mf_entry_1.v takes these lemmas at that call).
+   (lib/B/Prog/mf_entry_1b.v and mf_entry_1s.v take mf_heap_addr, mf_label_arg and mf_str_end_span at that call).
    proves no function (kind: invariant lemma; the premise bundle of m_file's image-B snprintf call at 0x862a8, for the
    segment S_MF_ENTRY): invariant lemmas over any state whose AR holds; no instruction is executed in this file.
 
-   Adapted from image A's lib/A/Prog/m_file_s_entry_k.v on a working branch (image A
-   fuzz_segconf.asan, call at 0x86014). Only the Require lines (image B's kit copies lib.B.YA0n / YG0f / YG0n / YG0d /
-   YCbq, lib.B.Rt.RtPFPf / RtPFShared, lib.B.Prog.SegPgBase / SegABase) and this comment differ; every name, statement
+   Adapted from image A's lib/A/Prog/m_file_s_entry_k.v on a working branch (image A fuzz_segconf.asan,
+   call at 0x86014). Only the Requires (image B's kit copies lib.B.YA0n / YG0f / YG0n / YG0d / YCbq, lib.B.Rt.RtPFPf /
+   RtPFShared, lib.B.Prog.SegPgBase / SegABase), this comment and mf_dest_heap's (it cites image B's SegPa.v), and
+   twelve vernacular lines (About and Print Assumptions of the six mfk_ lemmas, not in A) differ; every name, statement
    and proof is A's. The statements are over a Variable segs, a Variable B and Hypothesis LAWS : AR_laws segs B, so no
    image number appears in them; the image bound kImgEnd they name is image B's (lib/B/YG0f.v:20, 0x602000), and every
    image-bound step takes it from AR (al_img and lo_img of image B's kit), never from image A's 0x601000.
 
-   The callee contract is lib/B/Rt/RtPFSeg.v:235-236 `seg_asnprintf_realizes img_lo img_hi cr pc gotw guard` =
-   RtPFCmd.cmd_asnprintf_realizes (lib/B/Rt/RtPFCmd.v:317) at the family FR_seg (RtPFSeg.v:166-174: fmt_at,
-   pf_args_asan, cmd_args_slack / cmd_args_amem of RtPFCmd.v:82-94), over the vocabulary of lib/B/Rt/RtPFShared.v:48-76.
+   The callee contract is lib/B/Rt/RtPFSeg.v:243-244 `seg_asnprintf_realizes img_lo img_hi cr pc gotw guard` =
+   RtPFCmd.cmd_asnprintf_realizes (lib/B/Rt/RtPFCmd.v:324) at the family FR_seg (RtPFSeg.v:175-183: fmt_at,
+   pf_args_asan, cmd_args_slack / cmd_args_amem of RtPFCmd.v:89-101), over the vocabulary of lib/B/Rt/RtPFShared.v:54-82 (str_end to snp_out).
    These lemmas turn the reader-level facts of lib/B/Prog/SegABase.v (sa_str, sa_addr, sa_heap, sa_fframe, sa_img,
    sa_lit, sa_disj) into that contract's premises, so the walk supplies only reader-level facts:
    - mf_str_end_span: RtPFShared.str_end's slack is seg_spec.cstr_span (the read span SegABase keeps apart);
@@ -190,7 +191,7 @@ split; [exact A2|]. split; [exact A3|]. apply A4. lia.
 Qed.
 
 (* 4: the destination, a range of one live heap block. The first premise is the image cover of the layout, the type
-   of the listing's PAImg field pa_img_cover (SegPa.v:53): with it the block, a client range, misses
+   of the listing's PAImg field pa_img_cover (SegPa.v:55): with it the block, a client range, misses
    [0x10000, kImgEnd) (al_client_img) *)
 Lemma mf_dest_heap : forall ly S (W : world segs) (regs : bvmap 5 word) mem md (d w : Z),
   (forall ly' S' md', ALedger segs ly' S' md' ->

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2l.v (origin/ossv/recipes c8557374ad2) in the form of libreac/fuzz_grant's lib/A/AD2l.v (a working branch ac3f475adac), with its module paths changed, TfibSyms -> BoxregSyms (the name lib/A/AF0m.v has), its addresses measured on libreac/fuzz_boxreg's ASan build, and the four aso_const_law cells found in Tfib_const_abs by search instead of by position. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2l.v (theorem-labs/oss-verify-proofs@a6839bb9e433) in the form of libreac/fuzz_grant's lib/A/AD2l.v, with its module paths changed, TfibSyms -> BoxregSyms (the name lib/A/AF0m.v has), its addresses measured on libreac/fuzz_boxreg's ASan build, and the four aso_const_law cells found in Tfib_const_abs by search instead of by position. *)
 (* libreac/fuzz_boxreg's asyms instance for its ASan build (fuzz_boxreg.asan, sha256 eacfa20547ad7dc0...): TfibB, with
    asyms_ok (TfibB_ok) and BoxregSyms (TfibB_syms). Rule 24: no function is proved here.
    Its data is lib/A/AF0m.v, the file a Theorem Labs lane's run of a Theorem Labs lane's tools/startup/af0m.py writes (TFIB_*, DRV_TRACES,

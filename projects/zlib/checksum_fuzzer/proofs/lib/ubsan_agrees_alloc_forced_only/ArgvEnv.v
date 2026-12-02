@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/ArgvEnv.v at bbf6ab1635b1 *)
 (** * Common/ArgvEnv.v — parametric argv/envp/stack-window startup scaffolding
 
     Every example's source/target proof rebuilds the same startup

@@ -88,8 +88,8 @@ Section S.
       + intros NE. destruct (HBAD1 NE) as (SB1 & MB1). split; [exact SB1| exact MB1].
       + intros E0. destruct (HOK1 E0) as (ITC2 & RN2 & RW2 & HOK2 & HBAD2).
         split; [exact ITC2|]. split; [exact ER2|]. split; [exact RN2|]. split; [exact RW2|]. split; [exact HOK2| exact HBAD2].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 End S.

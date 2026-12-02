@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed img_covered_b, esec, ALedger; added res_tail_ok). *)
+(* Modified by Theorem Labs, 2026-11: the al_limit note inside Record ALedger now names Reusable/YG08.v's meter_room, mroom_slack and rroom_slack as this unit's only released by-name readers of that clause, and Reusable/YG0n.v's ALedger_same and A/AFex.v's ALedger_S' as released lemmas that carry it by position. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -314,9 +315,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit): in this unit's released text only Reusable/YG08.v reads that clause by name, in meter_room, mroom_slack and rroom_slack; these
+   three serve the allocator's growth path, which the usage path does not take, and lib/BudgetWit holds a twin of none of them. Each released lemma that destructs an ALedger and builds it again, such as Reusable/YG0n.v's
+   ALedger_same and A/AFex.v's ALedger_S', passes al_limit along by position with the other fields; the twin of ALedger_same later in this file rebuilds this record, which lacks the clause, in the same way. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

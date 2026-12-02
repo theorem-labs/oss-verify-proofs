@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (with_brk_grow gains page-alignment premises for the page-ranged brk grant; the section takes the no-kernel-map premise Hnk; a syscall return clears the reservation; rzc_sys_silent and rzc_chk_silent take the rob_sys_214 obligation). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -102,7 +103,7 @@ Proof.
   pose proof (bv_unsigned_in_range 64 req). pose proof (bv_unsigned_in_range 64 old). lia.
 Qed.
 
-(* WAS, and a farm round measured it false at AxSysBrk.v:105:
+(* WAS, and a build-cluster round measured it false at AxSysBrk.v:105:
      Lemma with_brk_grow (m : Model) (req : word) :
        w_is0 req = false -> 0 < bv_unsigned (vm_brk (m_vmmaps m)) ->
        bv_unsigned (vm_brk (m_vmmaps m)) < bv_unsigned req ->
@@ -113,10 +114,10 @@ Qed.
    `maps_subtract_ranges (vm_noaccess h) []` (LPS@75d69e00 Sys/Mm/Mmap.v:167, :198,
    :463-485), where it used to prepend the single entry (vm_brk h, req - vm_brk h).
    The two collapse exactly when both ends are page-aligned, so the lemma gains the
-   two alignment premises -- the same pair brk_zeros_aligned (:124-134, the sibling
-   that was already ported) and brk_gate_aligned (:109) carry, and sys_brk2 proves
-   both at :273-275 before either is used.  brk_grow_maps itself is unchanged, so
-   every consumer of it (:303, :307, :334, :340) is untouched. *)
+   two alignment premises -- the same pair brk_zeros_aligned (:154-164, the sibling
+   that was already ported) and brk_gate_aligned (:139) carry, and sys_brk2 proves
+   both at :300-302 before either is used.  brk_grow_maps itself is unchanged, so
+   every consumer of it (:330, :334, :361, :367) is untouched. *)
 Lemma with_brk_grow (m : Model) (req : word) :
   w_is0 req = false -> 0 < bv_unsigned (vm_brk (m_vmmaps m)) -> bv_unsigned (vm_brk (m_vmmaps m)) < bv_unsigned req ->
   bv_unsigned (vm_brk (m_vmmaps m)) mod page_size = 0 -> bv_unsigned req mod page_size = 0 ->

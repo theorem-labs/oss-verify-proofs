@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the MAP_FIXED overflow answer check_mmap_fixed_overflow; the start-up over the run's entry stack; the string bound below USTACK_TOP); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -145,7 +146,7 @@ Proof.
      1)` once AUX_OFF cancels, so it needs Hg0; Hz, no_lazy_above and the two
      Z.mod_small side conditions at the foot of this proof keep AUX_OFF FOLDED (Hlk2
      and Hsa speak in it) and so need HA0 rather than an unfold.  Derived as
-     AxSumLibc.v:366-369 derives them; v_te and v_xl already arrive just below Hlk,
+     AxSumLibc.v:355-358 derives them; v_te and v_xl already arrive just below Hlk,
      from the facts_xl/facts_win poses, which is why only these two are hoisted here.
      The dummy PhdrInfo is the one those poses already use and is sound because
      neither conclusion mentions eb_image. *)
@@ -199,7 +200,7 @@ Proof.
      is `a_facts A`, whose sat hypothesis is Hsat; the local `s` is the register word
      `rg ms 10%bv`, not a store.  DISCHARGE IS GOVERNED BY `Proof Using`, NOT BY THE
      BODY -- that is the general lesson.  This remains the only Section-Cls call in
-     the four files I own.  Measured on the farm. *)
+     the four files I own.  Measured on the build cluster. *)
   pose proof (AsanWEbLoad.cl_len r ph ρ (a_facts A) Hsat HF) as HBlen.
   pose proof (reg_lit ρ (a_regs A) ms 11%bv 11%uint63 _ Hregs eq_refl E11) as H11v.
   pose proof (reg_lit ρ (a_regs A) ms 12%bv 12%uint63 _ Hregs eq_refl E12) as H12v.
@@ -217,13 +218,13 @@ Proof.
     replace (s + Z_to_bv 64 j)%bv with (Z_to_bv 64 (sp_val ρ + (bv_unsigned s + j - sp_val ρ))); [rewrite Hbyte; reflexivity|].
     apply bv_eq. rewrite bv_add_unsigned, !Z_to_bv_unsigned. unfold bv_wrap. change (bv_modulus 64) with (2 ^ 64).
     (* `unfold SE in HWE` WAS the scope, in both this side condition and the bullet
-       below.  SE is `set ... in *` at :175, so Htop -- the ONLY upper bound on it,
-       from facts_win via :179 -- was folded to mention SE too.  Unfolding in HWE
+       below.  SE is `set ... in *` at :177, so Htop -- the ONLY upper bound on it,
+       from facts_win via :181 -- was folded to mention SE too.  Unfolding in HWE
        alone leaves HWE expanded and Htop folded, two spellings of one number, and
        lia reports "Cannot find witness" at :218 chars 50-53
-       (measured on the farm).  `in *` specialises both together and is
+       (measured on the build cluster).  `in *` specialises both together and is
        scoped to the side condition, so the main goal keeps SE folded. *)
-    (* `unfold SE in *` alone was still short: Htop is created AFTER :140's
+    (* `unfold SE in *` alone was still short: Htop is created AFTER :142's
        `unfold sp_window_lo, sp_window_hi in *`, so it carries sp_window_hi FOLDED
        and lia sees an opaque constant where it needs the numeral -- "Cannot find
        witness" again, at :225 chars 48-51.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (KL's vDSO clause and its frame lemmas; munmap's cut by maps_subtract and its forced errno; mprotect's vDSO gate; nsafe's place_declined_b conjunct, guarded by mmap_modeled_b or mmap_noaccess_b, proved at the NULL-hint mmap and, from the state, at the MAP_FIXED guard page); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -1347,7 +1348,7 @@ Proof.
       assert (Kfst : forall b l, b <> a -> 0 < b < 2^64 -> fst (went b (mmap_len l)) <> aw).
       { intros b l Hne Hb E. apply Hne. apply (f_equal bv_unsigned) in E. cbn [fst went] in E. rewrite unsigned_wz, Ua in E by lia. exact E. }
       (* The [kl_vdso] field is discharged HERE, across every goal [constructor]
-         produces, instead of from a bullet.  A farm round reported at
+         produces, instead of from a bullet.  A build-cluster round reported at
          :1322 that the bullet's [kl_vdso_incl _ _ _ Kvd Hsub] -- type
          [forall r, In r (vm_reserved (m_vmmaps mo)) -> forall e, In e maps' -> edisj e r]
          -- was facing the GROUPS goal instead, "cannot unify Z and (word * word)".  So

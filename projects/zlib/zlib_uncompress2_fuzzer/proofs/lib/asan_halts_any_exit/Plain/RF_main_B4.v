@@ -105,7 +105,7 @@ Section B4.
     apply evt_done.
     lazymatch goal with |- impl _ _ (?tm _) _ ?msx => change (implM psegs tm (ps_init (reservedZ psegs) ATOP) POSTB msx) end.
     replace (map (Z_to_bv 8) (map bv_unsigned arg1)) with arg1 by (symmetry; apply zbytes_map_unsigned').
-    (* port727: open_spec's TS premise ('s NOpen TASK_SIZE conjunct): argv[1] ends inside the entry block,
+    (* open_spec's TS premise (linux-process-semantics' NOpen TASK_SIZE conjunct): argv[1] ends inside the entry block,
        which ends at RL_top <= 2^47 (pimg_end) *)
     pose proof VSP as VSP0. destruct VSP0 as (_ & _ & _ & ROK0).
     destruct (pimg_end sp0 argv envp uid hw draw ROK0) as [PE0 TW0].

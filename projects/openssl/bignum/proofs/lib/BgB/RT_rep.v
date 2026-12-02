@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger and the vDSO). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
@@ -277,7 +278,7 @@ Proof.
      line, hypothesis names and goal are character-identical to these and which is
      GREEN (ct's acceptance round).  The previous text
      here was reasoned out from the sibling bullet rather than from a donor and got
-     the goal shape wrong in both bullets: a farm round
+     the goal shape wrong in both bullets: a build-cluster round
      reported :287 characters 26-31 -- the [right] -- as "Not an
      inductive goal with 2 constructors", i.e. the goal [region_free_intro] leaves
      is the BOOLEAN [iv_overlap ... = false], not a disjunction, so the missing step
@@ -314,9 +315,9 @@ Proof.
      for [andb_false_iff] to take apart; the A twin's round reported exactly that at
      BgA/RT_rep.v:313 characters 8-22.  Destruct it and
      let [solve] pick the arm rather than assuming an orientation. *)
-  (* A farm round reports the A twin's :320, characters 2-181 -- the
+  (* A build-cluster round reports the A twin's :320, characters 2-181 -- the
      WHOLE block -- as "No applicable tactic", so NONE of the four arms closed it, and
-     this file's :316 is the same block.  The arms already cover both orientations of a
+     this file's :327-331 is the same block.  The arms already cover both orientations of a
      disjunction goal and both of a boolean one, so the shape is not what is wrong: it
      is the ATOMS.  The round's printing of [X] spells its components [bv_unsigned p.1]
      and [bv_unsigned p.2] -- PRIMITIVE PROJECTIONS, untouched by [cbn [fst snd] in X]

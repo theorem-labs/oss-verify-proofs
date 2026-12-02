@@ -134,7 +134,7 @@ Section T.
                 cx SPA Zs F0 lo Fu st' (rv mod 2 ^ 64) lf' cf' wf' fo' fw);
         [exact CTX| exact NOL| exact AM1| exact SHOME| exact PAYW| exact PAYR| exact PLEN| exact CIN0R| exact RF0| exact RSF0| exact SI'| exact ARR'| exact RRV| exact VIS3| exact HID3].
     -
-      (* [U14B] A2 2026-11-12: LV_K2 has the extra binder u25 at 1.4 (no register holds the shadow base at the updatewindow call) *)
+      (* LV_K2 has the extra binder u25 at 1.4 (no register holds the shadow base at the updatewindow call) *)
       intros zti2 zto2 zadl2 check2 total2. unfold LV_K2. intros zdt2 u5 u6 u7 u13 u14 u15 u16 u17 u24 u25 u26 u28 u29 u30 u31 m3 VIS3 HID3 DEC.
       cbn [l_SP l_SPA l_Zs l_F0 l_lo].
       pose proof CTX as (S16 & SB & (ps & HPS & PAYH) & _ & RZ & RSZ & HF0 & F064 & F0B & RS & RSS & OBE & OSZ' & OCI & ROB & ROBS & WDC

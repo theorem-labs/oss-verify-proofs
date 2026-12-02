@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* memset(d, 0, 7168): the opening steps (memset304_run's, offsets moved) and
    the whole run, over S8Memset7168's loop. Split from S8Memset7168.v (one file went over 300 s). *)
 

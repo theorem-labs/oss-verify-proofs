@@ -27,7 +27,7 @@ Proof.
   intros len mo a Hlen Hg n.
   assert (Hn0 : 0 <= page_round_up_Z len) by (apply page_round_up_Z_nonneg; lia).
   unfold RefNodes.grant_ok_na in Hg.
-  (* port727 (): grant_ok_na = Linux's placement && the four ledger facts && the hint check; the
+  (* grant_ok_na = Linux's placement && the four ledger facts && the hint check; the
      noaccess arm grants exactly the placed address, after the decline gate the NULL hint never takes. *)
   apply andb_prop in Hg as [Hg Hhint]. apply andb_prop in Hg as [Hg Hfree]. apply andb_prop in Hg as [Hg Htop].
   apply andb_prop in Hg as [Hg Hpos]. apply andb_prop in Hg as [Hplace Hal].
@@ -53,7 +53,7 @@ Lemma mmap_none_grant_exists : forall B len mo,
 Proof.
   intros B len mo (Hisp & Hsz & Hcnt & _) Hlen Hr Hlt.
   assert (Hn0 : 0 <= page_round_up_Z len) by (apply page_round_up_Z_nonneg; lia).
-  (* port727 (): Linux's placement takes a positive, page-aligned length. *)
+  (* Linux's placement takes a positive, page-aligned length. *)
   assert (Hr0 : 0 < page_round_up_Z len) by (apply AsanCeil.page_round_up_Z_pos'; lia).
   assert (Hral : page_round_up_Z len mod page_size = 0) by (unfold page_round_up_Z; apply Z_mod_mult).
   apply RefNodes.grant_exists_na; try assumption; lia.
@@ -67,7 +67,7 @@ Lemma nstep_mprotect_rw_grant : forall p mo,
   map_contains (vm_noaccess (m_vmmaps mo)) (Z_to_bv 64 p) (Z_to_bv 64 4096) = true ->
   map_contains (vm_maps (m_vmmaps mo)) (Z_to_bv 64 p) (Z_to_bv 64 4096) = true ->
   MrAccSpec.mapped mo <= vm_limit (m_vmmaps mo) ->
-  (* port727 (): check_mprotect answers unmodeled for a range that meets the vDSO pair. *)
+  (* check_mprotect answers unmodeled for a range that meets the vDSO pair. *)
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) (Z_to_bv 64 p) (Z_to_bv 64 4096) = true ->
   nstep (NMprotect p 4096 PROT_RW) mo (mkEffectU (Z_to_bv 64 0) [] [(Z_to_bv 64 p, Z_to_bv 64 4096)] [] [] [])
         (mprotect_model_next mo (Z_to_bv 64 p) (Z_to_bv 64 4096)) [].

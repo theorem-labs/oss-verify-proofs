@@ -16,11 +16,12 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/A/DecodeARtStackMalloc.v, with its module paths and module names changed; 213 of its 232 lines of code are new or changed and 40 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/Prog/CmdRecRest.v for reac-pw/fuzz_segconf's image A (fuzz_segconf.asan): module paths; Cmd*/cmd_* -> Seg*/seg_*, PB_cmd -> PB_seg (CmdRep -> SegRep: the contract side's file for aval_mem); the program statics are fuzz_segconf's one range, LLVMFuzzerTestOneInput.longl [0x5de680, 0x5de6f9); the use-after-return flag cell 0xb10c0 -> 0xac000 and its .got word 0xa6448 -> 0xa2aa8 (listing object 1); the side-stack classes 0, 1, 3, 5 (fuzz_command: 0, 1, 3, 4, 5, 7); palf_uar_img's bound is YG0f.kImgEnd. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* The remaining per-binary facts of fuzz_command.asan: the whole of aread_ok for an image range (cmd_aread_ok_img),
-   the read-only bytes apart from the program's statics (cmd_ro_prog_apart, cmd_prog_img), facts kept across a
-   callee (cmd_ro_kept, cmd_atail_kept, cmd_rodata_kept: the names the recorder-B walks carry), the
-   reader-to-memory bridge val_mem_of_aval, and for the pinned listing the PALib record (cmd_palib) and CmdObj.v's
-   bridges (cmd_val_objs_PB, cmd_val_his_PB, cmd_sig_prog_PB, cmd_val_relro_PB). *)
+(* Modified by Theorem Labs, 2026-11: the comment on seg_prog_rom gives the bound of A/AB13.v's tfib_rom_all in this unit, 0x601000, in place of fuzz_command's image end 0x606000, and the program's one static, longl (seg_PG), in place of fuzz_command's three, and names rec_repA, GI_cmdA and the file it cites as fuzz_command's; the comments name this image, fuzz_segconf.asan, and this library's names (the seg_* names, SegObj.v) where they gave fuzz_command's, name RecBClosed.v and pin_set_words.v as fuzz_command's, and no longer name recorder-B walks; the image cover reference points at A/ACeg.v's tfib_img_cover and the one to cgif_file_fuzzer's A/ACfi.v ends on link_ASF, where they named other lines, and two references that named lines of earlier versions of fuzz_command's pin_set_words.v and LLVMFuzzerTestOneInput_s10.v now name only the file. The 2026-10 comment above on fuzz_decode's ASan image, carried from fuzz_decode's lib/A/DecodeARtStackMalloc.v, gives line numbers into fuzz_decode's lib/A/DecodeClose.v for H_RT_STACK_MALLOC0, HB_PC_STACK_MALLOC0, HB_SMP, HB_ASF and HB_FFL that name other lines of that file, and these five are lemmas there, not Section hypotheses. The Modified by line above the made from line that names libreac/fuzz_decode's lib/A/DecodeARtStackMalloc.v is that file's own line, carried with it, and describes it. Beyond what the 2026-10 line on the copy from fuzz_command's CmdRecRest.v names, this file Requires SegPgBase and has SEG_RLO and SEG_RHI where that file has CMD_RLO and CMD_RHI. *)
+(* The remaining per-binary facts of fuzz_segconf.asan: the whole of aread_ok for an image range (seg_aread_ok_img),
+   the read-only bytes apart from the program's statics (seg_ro_prog_apart, seg_prog_img), facts kept across a
+   callee (seg_ro_kept, seg_atail_kept, seg_rodata_kept), the
+   reader-to-memory bridge val_mem_of_aval, and for the pinned listing the PALib record (seg_palib) and SegObj.v's
+   bridges (seg_val_objs_PB, seg_val_his_PB, seg_sig_prog_PB, seg_val_relro_PB). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -49,7 +50,7 @@ Variable segs : list Segment.
 Variable B : asyms.
 Hypothesis LAWS : AR_laws segs B.
 Hypothesis HB : SegBSyms B.
-(* a literal's word tail from cmd_ro_ok *)
+(* a literal's word tail from seg_ro_ok *)
 Lemma seg_tail_vis : forall (W : world segs) mem e, seg_ro_ok (aview segs (w_H W) mem) -> In e seg_ro_ends ->
 atail_vis segs W mem e.
 Proof using LAWS HB. intros W mem e [_ HT] He a Ha. exact (HT e He a Ha). Qed.
@@ -88,7 +89,7 @@ unfold inFP, seg_PG, A_LONGL.
 destruct Hr as [<-|[]]; unfold in_zr in Har; cbn [fst snd] in Har.
 exists (0x5de680, 0x5de680 + 121). split; [left; reflexivity | cbn [fst snd]; lia].
 Qed.
-(* cmd_ro_ok at a later state that also has arodata_okP *)
+(* seg_ro_ok at a later state that also has arodata_okP *)
 Lemma seg_ro_kept : forall ly S (W : world segs) mem md ly' S' (W' : world segs) mem' md',
 AR segs B ly S W mem md -> AR segs B ly' S' W' mem' md' ->
 arodata_okP segs SEG_RLO SEG_RHI B (aview segs (w_H W) mem) -> arodata_okP segs SEG_RLO SEG_RHI B (aview segs (w_H W') mem') ->
@@ -110,7 +111,7 @@ intros ly S W mem md ly' S' W' mem' md' p n e _ HAR' [(_ & Hin' & He) | (Hro & _
 - apply crf_rom_view_some. exact (cif_ro_word_some _ _ IMG e a Hro Ha).
 Qed.
 (* arodata_okP across a callee journal whose footprint holds only program statics and live blocks (of the state
-   before or after). The recorder-B walks' form plus the premise `AR segs B ly S W mem md` (the state before), which the
+   before or after). It takes the premise `AR segs B ly S W mem md` (the state before), which the
    blocks before the call need to be off the image. *)
 Lemma seg_rodata_kept : forall ly S (W : world segs) mem md ly' S' (W' : world segs) mem' md' STK sp0 FP own k,
 AR segs B ly S W mem md ->
@@ -133,7 +134,7 @@ Qed.
 End rest.
 
 (* a value read through the ASan reader is a value of the restricted memory (the pin_set_words walk's val_mem_of_aval,
-   an earlier version of lib/A/Prog/pin_set_words.v:86-99, over any segments) *)
+   an earlier version of fuzz_command's lib/A/Prog/pin_set_words.v, over any segments) *)
 Lemma val_mem_of_aval : forall segs H mem a n v,
 aval_mem (aview segs H mem) a n v -> val_mem segs (mrestrict H mem) a n v.
 Proof.
@@ -151,17 +152,17 @@ Qed.
 (** * The pinned listing *)
 Lemma crf_errno_img : crf_img_rangeb tfibsegs (TFIB_ERRNO, 4) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* the program's statics (g_rec, record.spill, g_quitting) are readable through the image's rom at tfibsegs
-   (LLVMFuzzerTestOneInput's entry builds rec_repA from GI_cmdA's zeros, an earlier version of
-   lib/A/Prog/LLVMFuzzerTestOneInput_s10.v:235), from AB13.v's tfib_rom_all over [0x10000, 0x606000) *)
+(* the program's statics (longl) are readable through the image's rom at tfibsegs
+   (fuzz_command's LLVMFuzzerTestOneInput entry builds rec_repA from GI_cmdA's zeros, an earlier version of
+   fuzz_command's lib/A/Prog/LLVMFuzzerTestOneInput_s10.v), from AB13.v's tfib_rom_all over [0x10000, 0x601000) *)
 Lemma seg_prog_rom : forall a, inFP seg_PG a -> seg_rom tfibsegs (Z_to_bv 64 a) <> None.
 Proof.
 intros a (r & Hr & Ha). apply tfib_rom_all. unfold seg_PG, A_LONGL in Hr.
 destruct Hr as [<-|[]]; cbn [fst snd] in Ha; lia.
 Qed.
 (* the side-stack laws the side-stack walks carry (cgif's names: SMP, FFL, ASF), at tfibsegs:
-   cgif_file_fuzzer's A/ACfi.v:74-91 (link_SMP, link_FFL, link_ASF) and A/ACed.v:129-144, from the model's
-   stack_malloc_progress (YG05.v:71), AR's flag and client-image laws with the image cover (A/ACeg.v:86), and
+   cgif_file_fuzzer's A/ACfi.v:74-89 (link_SMP, link_FFL, link_ASF) and A/ACed.v:129-144, from the model's
+   stack_malloc_progress (YG05.v:71), AR's flag and client-image laws with the image cover (A/ACeg.v:87), and
    YG0t.v:474 *)
 Section ss. Context {rc : YM05.RunCeil}.
 Lemma seg_stack_malloc_progress : forall B, stack_malloc_progressP B.
@@ -183,8 +184,8 @@ Lemma seg_astack_free_law : forall B, astack_free_law tfibsegs B.
 Proof. intros B. exact (YG0t.astack_free_law_ok tfibsegs B). Qed.
 End ss.
 (* TLF: the use-after-return flag cell and its GOT word are the record's (aso_const_law names them among the
-   constant cells, as cmd_shadow_cells does the shadow-base cell), and the side-stack entries are the listing's
-   (crb_uar_cells / crb_palibf of an earlier version of lib/A/Prog/RecBClosed.v) *)
+   constant cells, as seg_shadow_cells does the shadow-base cell), and the side-stack entries are the listing's
+   (crb_uar_cells / crb_palibf of an earlier version of fuzz_command's lib/A/Prog/RecBClosed.v) *)
 Definition seg_z4_addrs (l : list acell) (v : Z) : list Z :=
 flat_map (fun c => match c with ACell (ANum a) w (AV (ANum x)) => if Nat.eqb w 4 && Z.eqb x v then [a] else [] | _ => [] end) l.
 Lemma seg_z4_addrs_in : forall l a v, In (z4 (ANum a) v) l -> In a (seg_z4_addrs l v).
@@ -234,7 +235,7 @@ intros B HB. destruct (seg_shadow_cells B HB) as [C1 C2]. constructor.
 - rewrite (ts_code B HB). reflexivity.
 - rewrite (ts_code B HB). split; apply Z.ltb_lt; vm_compute; reflexivity.
 Qed.
-(* the bridges of CmdObj.v for the pinned listing *)
+(* the bridges of SegObj.v for the pinned listing *)
 Lemma crf_val_obj : forall i, (i < length seg_objs)%nat -> seg_val (A_OBJ i) = nth i seg_objs 0.
 Proof.
 intros i Hi. assert (L : (length seg_objs < 159)%nat) by (apply Nat.ltb_lt; vm_compute; reflexivity).
@@ -255,7 +256,7 @@ Proof. intros i Hi. exact (crf_val_obj i Hi). Qed.
 Lemma seg_val_his_PB : seg_val_his (PI := PB_seg).
 Proof. intros j Hj. exact (crf_val_hi j Hj). Qed.
 (* PRW: the program's statics lie in tfibsegs' read-write window (crb_prw_tfib of an earlier version of
-   lib/A/Prog/RecBClosed.v; one copy for every walk's closed file) *)
+   fuzz_command's lib/A/Prog/RecBClosed.v; one copy for every walk's closed file) *)
 Lemma seg_prw_tfib : forall B, SegBSyms B -> prog_rw tfibsegs B.
 Proof.
 intros B HB m a Ha. rewrite (ts_prog B HB) in Ha. unfold TFIB_PROG_STATIC in Ha.

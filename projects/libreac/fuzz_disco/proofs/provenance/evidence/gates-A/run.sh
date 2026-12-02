@@ -7,9 +7,9 @@
 # the repository tree. Each tool's sha256 is checked before it runs (exit 2 on a mismatch).
 #
 #   HUB         git dir that holds BASE, SERIES and CGIF_REF (read with ls-tree / show / archive only)
-#   BASE        b1afc3e80791ebe54b1034a568112da851f005f0, the series base
-#   SERIES      d57e4e79e469316d9e26c20fd6bb5ff3a086dd55, the series tree: the base plus the unit owner's code fixes (gate 10)
-#   CGIF_REF    c8557374ad2e6c079948f0813d37e31638d1c0d1, cgif's released commit (its cgif lib tree a1d0c41e6861 = BASE's)
+#   BASE        the series base
+#   SERIES      the series tree: the base plus the unit owner's code fixes (gate 10)
+#   CGIF_REF    cgif's released commit (its cgif lib tree a1d0c41e6861 = BASE's)
 #   LIB         a checkout of BASE:proofs/libreac/fuzz_disco/lib
 #   CGIF_LIB    a checkout of CGIF_REF:proofs/cgif/cgif_file_fuzzer/lib
 #   PINS        directory of the four fuzz_disco pins fuzz_disco.{asan,asan-ubsan,plain,ubsan} (harness.yaml sha256)

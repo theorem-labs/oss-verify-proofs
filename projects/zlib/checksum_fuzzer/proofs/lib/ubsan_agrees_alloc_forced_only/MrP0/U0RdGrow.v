@@ -78,7 +78,7 @@ Proof.
   pose proof RI as [HH _ (bs & BLK & PRE) LEN BASE].
   pose proof BASE as [ST UP (junk & FRM) (errv & ERR) MI AUX IMG TIDC].
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
-    eapply (RM j RR M mo s [(pb, buf, cap)] [pb] (GRD cap) (2 * cap) (sp0 - 6144513) sp0 errv A K) end.   (* port727: the stack window *)
+    eapply (RM j RR M mo s [(pb, buf, cap)] [pb] (GRD cap) (2 * cap) (sp0 - 6144513) sp0 errv A K) end.   (* the stack window *)
   1:{ apply call_pre_intro.
       - exact HH.
       - exact HOWN.

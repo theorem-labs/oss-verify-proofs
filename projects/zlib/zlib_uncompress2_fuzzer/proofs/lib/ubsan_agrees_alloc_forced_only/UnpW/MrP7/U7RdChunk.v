@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -33,7 +35,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* kitfix4 alias stage: Module RC := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7ReadChunk expanded *)
 
 Section CHUNK.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
@@ -155,7 +157,7 @@ Proof.
   pose proof HOWN as [(Ld & _ & HKL & _) [_ HG]]. unfold G_rd in HG.
   pose proof (kl_minv _ _ _ HKL) as MINV.
   assert (SPW : sp_window_lo <= bv_unsigned (vm_init_sp (m_vmmaps mo)) <= sp_window_hi)
-    by (destruct MINV as (_ & _ & _ & _ & _ & _ & _ & _ & _ & X & _); exact X).   (* a worker port727: minv + reader *)
+    by (destruct MINV as (_ & _ & _ & _ & _ & _ & _ & _ & _ & X & _); exact X).   (* minv + reader *)
   set (V := m_vmmaps mo) in *.
   rewrite HG.
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>

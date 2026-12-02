@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -30,7 +32,7 @@ Open Scope Z_scope.
 (* [comment removed for export] *)
 Section SHAPE.
 Variables (fd : FdState) (io : IoState) (fsys : FsState) (proc : ProcState) (lim : LimState) (time : TimeState).
-(* a worker port727 (): VmState's two new fields, the kernel build and the vDSO run; vm_only keeps both
+(* VmState's two new fields, the kernel build and the vDSO run; vm_only keeps both
    (Lib/Nodes ), so the shape keeps them. *)
 Variables (kb : KernelBuild) (vd : Vdso.VdsoRun).
 
@@ -60,7 +62,7 @@ Lemma frame_ok_G_post : frame_ok G_post.
 Proof. unfold G_post, OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7ReadBase.model_post, ModelAmb.mkModelA. apply frame_ok_G_shape. Qed.
 
 (* [comment removed for export] *)
-(* a worker port727 (): a G_rd model's far-end reader is its AmbIn's; minv (Lib/Nodes) reads it. *)
+(* a G_rd model's far-end reader is its AmbIn's; minv (Lib/Nodes) reads it. *)
 Lemma rdr_of_OWN_rd : forall X off s mo, OWN X (G_rd off) s mo -> ModelAmb.ia_channel_reader stdin0 = true.
 Proof.
   intros X off s mo [(L & _ & HKL & _) [_ HG]]. pose proof (minv_reader _ (kl_minv _ _ _ HKL)) as R.
@@ -69,7 +71,7 @@ Qed.
 
 Hypothesis Hfile : fs_lookup fs0 path <> None.
 Hypothesis Htid : 0 < bv_unsigned tid < 2 ^ 22.
-Hypothesis Hrdr : ModelAmb.ia_channel_reader stdin0 = true.   (* a worker port727: minv's reader conjunct *)
+Hypothesis Hrdr : ModelAmb.ia_channel_reader stdin0 = true.   (* minv's reader conjunct *)
 
 Lemma minv_modelG : forall off V, sp_window_lo <= bv_unsigned (vm_init_sp V) <= sp_window_hi ->
   minv (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7ReadStage.modelG path stdin0 fs0 tid off V).
@@ -166,7 +168,7 @@ Definition rd_ivs : list (Z * Z) :=
    (0x74248, 0x74260); (0x74270, 0x74280); (0x74288, 0x94298); (0x942b0, 0x944d8); (0x944e0, 0x944e8); (0x94918, 0x95000)].
 
 Section INV.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
@@ -210,7 +212,7 @@ Qed.
 
 (* [comment removed for export] *)
 Definition fp_rd (iv : Z * Z) : Prop :=
-     (sp0 - 6144513 <= fst iv /\ snd iv <= sp0 - 128)   (* a worker (A1) route (A): rd_base's stk window *)
+     (sp0 - 6144513 <= fst iv /\ snd iv <= sp0 - 128)   (* route (A): rd_base's stk window *)
   \/ (snd iv <= ATOP /\ (snd iv <= 0x10000 \/ 0x95000 <= fst iv))
   \/ (0x24169 <= fst iv /\ snd iv <= 0x34169).
 
@@ -224,7 +226,7 @@ Proof.
 Qed.
 
 Lemma rd_base_munch : forall W M M', rd_base M -> munch W M M' -> wmono (run_segments psegs rc_inp rc_sp rc_mb) M M' -> Forall fp_rd W ->
-  Forall (fun iv => snd iv <= ATOP -> (snd iv <= 0x10000 \/ 0x95000 <= fst iv) -> wv_out M iv) W ->  (* a worker (A1) route (A) *)
+  Forall (fun iv => snd iv <= ATOP -> (snd iv <= 0x10000 \/ 0x95000 <= fst iv) -> wv_out M iv) W ->
   rd_base M'.
 Proof.
   intros W M M' [ST UP (junk & FRM) (errv & ERR) MI AUX IMG TIDC] MU WM FW FV.
@@ -239,13 +241,13 @@ Proof.
   - exists errv. eapply rw_cells_transport; [exact ERR | exact MU | exact WM |]. apply DJ; [cbn; lia |]. right. unfold RERRNO. cbn. lia.
   - eapply mem_inv_munch; [exact MI | exact MU | |].
     + intros a Ha. apply (disjoint_outside W a 1); [|lia]. apply DJ; [lia | right; lia].
-    + (* a worker (A1) route (A): the stack class is in rd_base's window, the heap class is FV's *)
+    + (* route (A): the stack class is in rd_base's window, the heap class is FV's *)
       rewrite Forall_forall in FW, FV |- *. intros [l0 h0] IN a Ha Hout. cbn [fst snd] in Ha.
       pose proof (FW _ IN) as H. unfold fp_rd in H. cbn [fst snd] in H. destruct H as [H|[H|H]].
       * pose proof ST as (_ & _ & STK). exact (proj1 (STK a ltac:(lia))).
       * exact (FV (l0, h0) IN ltac:(cbn [fst snd]; lia) ltac:(cbn [fst snd]; lia) a ltac:(cbn [fst snd]; lia) Hout).
       * lia.
-  - (* a worker port727: through rauxv_ok_frame, so this text does not open rauxv_ok (either auxv form). *)
+  - (* through rauxv_ok_frame, so this text does not open rauxv_ok (either auxv form). *)
     eapply rauxv_ok_frame; [exact AUX | exact MU | exact WM |].
     eapply Forall_impl; [|exact FW]. intros [lo hi] H. unfold fp_rd in H. cbn [fst snd] in H |- *.
     unfold RAUXV_CELL. lia.
@@ -330,7 +332,7 @@ Proof.
   - exact BLK.
   - lia.
   - eapply rd_base_munch; try eassumption.
-    (* a worker (A1) route (A): W's heap class lies in the buffer (FB), which was writable (ri_blk) *)
+    (* route (A): W's heap class lies in the buffer (FB), which was writable (ri_blk) *)
     destruct RBLK as (bs0 & (_ & (_ & _ & WA)) & _). cbn [cells_size csize] in WA.
     rewrite Nat.add_0_r, Z2Nat.id in WA by lia.
     eapply Forall_impl; [|exact FB]. intros [l0 h0] H H1 H2 a Ha _. cbn [fst snd] in *.

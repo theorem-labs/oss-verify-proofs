@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: added must_exit_bpB and halts_bpB, copied from projects/spirv-tools/spvtools_binary_parser_fuzzer/proofs/lib/Rows/RowsBpA.v lines 36-51 at commit 874e3397a35, with ASA replaced by this file's ASB. *)
+(* Modified by Theorem Labs, 2026-11: added must_exit_bpB and halts_bpB, copied from projects/spirv-tools/spvtools_binary_parser_fuzzer/proofs/lib/Rows/RowsBpA.v lines 36-51 at theorem-labs/oss-verify-proofs@6d15d8457aee, with ASA replaced by this file's ASB. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool QArith.

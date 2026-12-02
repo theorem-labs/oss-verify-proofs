@@ -1,8 +1,11 @@
-(** a worker (JOB 1 PART B): the six classifier rows of zlib_uncompress2_fuzzer / ubsan from cls_accepts_all.
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(** (JOB 1 PART B): the six classifier rows of zlib_uncompress2_fuzzer / ubsan from cls_accepts_all.
 
-    World of record: zlib-85kb-rcp-c0dd-r2-clf (a worker; MANIFEST ): every Cla_ / Clb_ module there is the
+    World of record: zlib-85kb-rcp-c0dd-r2-clf (MANIFEST ): every Cla_ / Clb_ module there is the
     snapshot of the release classifier ELF sha256 , and every SrcO_ / TgtO_ module there has the same image
-    as its Src_ / Tgt_ module (the originals ARE the #1390 builds: D2, a worker).  Each image equality
+    as its Src_ / Tgt_ module (the originals ARE the #1390 builds: D2).  Each image equality
     below is decided by vm_compute; nothing else here computes.
 
     The two iff rows take the pair agreement [strong_universal_error_free_T_scfg cfg Src Tgt] as a hypothesis (the

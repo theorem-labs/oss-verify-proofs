@@ -331,7 +331,7 @@ End b.
 End a.
 
 (* ---- the FP state across the snprintf wrapper ----
-   reac_boxreg_declare and reac_boxreg_set_name return at SOME FP state fx' (BoxBase.v apost_baseF, pa 82db7cf8c7c):
+   reac_boxreg_declare and reac_boxreg_set_name return at SOME FP state fx' (BoxBase.v apost_baseF):
    its f registers are the entry's except f10, and its fcsr is the entry's or has rounding mode 0. lx_fxr is that
    relation (the B twin's BoxBLxDefs.v name and text); it is reflexive and transitive. A cut is always taken at the
    fx of the Section it is used in, and gb_from is POST-generic; a phase that calls declare / set_name lands its next

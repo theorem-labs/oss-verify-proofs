@@ -1,24 +1,24 @@
-(* Our runtime contract for the strtol interceptor: astrtol_realizes (RtNumber.v) at 0x451e0, the one-instruction
-   trampoline `j 0x4d048` (the image's objdump listing, line 18800), with the stack-protector pair 0xa7098 -> 0x6045d8 that
+(* Our runtime contract for the strtol interceptor: astrtol_realizes (RtNumber.v) at 0x43ab8, the one-instruction
+   trampoline `j 0x4b62c` (fuzz_command.asan's `j 0x4d048` is its listing's line 18800), with the stack-protector pair 0xa36d8 -> 0x5ff078 that
    musl's strtol reads. The walk is A/Bz/A/I_strtolw.v istrtol_spec, which starts AT the trampoline (its first step
-   is the jump, so A/Bz/A/I_tramp.v tramp_strtol is not needed here) and runs the interceptor body 0x4d048, musl's
-   strtol through the slot 0xa8288 and the *endptr fix-up StrtolFixAndCheck 0x57168 (A/Bz/A/I_strtolfix.v
+   is the jump, so A/Bz/A/I_tramp.v tramp_strtol is not needed here) and runs the interceptor body 0x4b62c, musl's
+   strtol through the slot 0xa48c0 and the *endptr fix-up StrtolFixAndCheck 0x55418 (A/Bz/A/I_strtolfix.v
    sfixE_spec) to the return. Its two Section hypotheses are discharged by A/Bz/A/R_isPoisoned.v rip_proof (the
-   range check) and A/Prog/strtol_wrap_sb.v sb_proof (musl's strtol at 0x9e984).
+   range check) and A/Prog/strtol_wrap_sb.v sb_proof (musl's strtol at 0x9a23c).
    - pre side: RtBzAdapt.v turns our premises into the walk's (stack window, string, guard pair, range checks,
      separation from the callee's window) and RtBzClean.v moves them to the cleaned store. The end pointer's cell:
      its eight bytes lie outside the image (the contract's ly_img premise), so no segment supplies them and
      awrite_ok's writable_at makes each one a byte of the store; the cleaned store keeps them (Dc is false there).
      The errno cell: the walk names it tp - 164, our contract as_errno B; SegBSyms gives as_tp B = TFIB_TP and
-     as_errno B = TFIB_ERRNO = TFIB_TP - 164 (A/AF0m.v:14,18), and ecall_pre gives tp = as_tp B. The interceptor's
-     fixed cells (the slots 0xa8288 and 0xa63e8, the flag byte 0xae8b8 + 29, the asan-inited byte 0xb1d98 and
+     as_errno B = TFIB_ERRNO = TFIB_TP - 164 (A/AF0m.v:17,22), and ecall_pre gives tp = as_tp B. The interceptor's
+     fixed cells (the slots 0xa48c0 and 0xa2a48, the flag byte 0xa97f8 + 29, the asan-inited byte 0xaccd8 and
      I_strtolfix.v icells_sx) are read from the record's constant table, as RtLStrncmp.v reads the strncmp
      interceptor's.
    - post side: the walk writes its stack window, the end pointer's cell and the errno cell, so
      RtBzAdaptP.art_post_clean gives our art_post with E = the endptr cell and the errno cell; each written byte is
      read off the walk's rw_cells post.
    - the answer: the walk returns lib/A/Prog/__intscan_c.v's s10_val / s10_end / s10_errno, the contract states
-     lib/Prog/__intscan_c.v's; the two files state the same definitions over the same CType (s10_*_same). *)
+     lib/Prog/__intscan_c.v's: the same definitions over byte-equal CType.v files (lib/A/Spec, lib/Spec; s10_*_same). *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -64,7 +64,7 @@ Proof. intros s. reflexivity. Qed.
 Lemma s10_errno_same : forall s w, APIS.s10_errno s w = LPIS.s10_errno s w.
 Proof. intros s w. reflexivity. Qed.
 
-(* the end the walk returns lies inside the string (lib/Prog/number.v:20-65, end_le) *)
+(* the end the walk returns lies inside the string (end_le below, over lib/Prog/__intscan_c.v's s10_end) *)
 Lemma ndig_le : forall l, (LPIS.ndig l <= length l)%nat.
 Proof. induction l as [|b l IH]; cbn [LPIS.ndig length]; [lia|]. destruct (LCT.c_digit b); lia. Qed.
 
@@ -307,7 +307,7 @@ Hypothesis TB : SegBSyms B.
 Local Ltac c8 M := eapply (ro_c8 B TB _ _ _ _ _ _ M); [vm_compute; reflexivity | lia | lia | lia].
 Local Ltac c1 M := eapply (ro_c1 B TB _ _ _ _ _ _ M); [vm_compute; reflexivity | lia | lia | lia].
 
-(* I_strtolfix.v:325 *)
+(* icells_sx, I_strtolfix.v:330-331 *)
 Lemma icells_sx_clean : forall ly S H mem, RtBzClean.rom_eq (mrestrict H mem) ->
   ARm B ly S (aview tfibsegs H mem) -> SFX.icells_sx (RtBzClean.clean (mrestrict H mem)).
 Proof.
@@ -316,7 +316,7 @@ Proof.
   - apply (RtBzClean.ro_cells_clean _ _ _ RE); [cbn; unfold BM.UTOP; lia | c1 M].
 Qed.
 
-(* the asan-inited byte 0xb1d98, written in place (I_strtolw.v:100) *)
+(* the asan-inited byte 0xaccd8, written in place (I_strtolw.v:106) *)
 Lemma inited_clean : forall ly S H mem, RtBzClean.rom_eq (mrestrict H mem) ->
   ARm B ly S (aview tfibsegs H mem) ->
   BS.rw_cells BI.asegs (RtBzClean.clean (mrestrict H mem)) 0xaccd8 [BC.C1 (Z_to_bv 8 1)].
@@ -327,7 +327,7 @@ Proof.
   apply (RtBzClean.rw_cells_clean _ _ _ RE); [lia | cbn; unfold BM.UTOP; lia | vm_compute; reflexivity | exact C].
 Qed.
 
-(* REAL(strtol)'s slot 0xa8288, the flag pointer 0xa63e8 and the replace_str flag byte (I_strtolw.v:101-102) *)
+(* REAL(strtol)'s slot 0xa48c0, the flag pointer 0xa2a48 and the replace_str flag byte (I_strtolw.v:107-108) *)
 Lemma slots_clean : forall ly S H mem, RtBzClean.rom_eq (mrestrict H mem) -> ARm B ly S (aview tfibsegs H mem) ->
   BM.bytes_at BI.asegs (RtBzClean.clean (mrestrict H mem)) 0xa48c0 (BM.le8 (Z_to_bv 64 0x9a23c)) /\
   BM.bytes_at BI.asegs (RtBzClean.clean (mrestrict H mem)) 0xa2a48 (BM.le8 (Z_to_bv 64 0xa97f8)) /\

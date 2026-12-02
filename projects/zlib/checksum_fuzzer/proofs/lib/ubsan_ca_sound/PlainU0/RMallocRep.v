@@ -48,7 +48,7 @@ Definition rnontrivial_free_entry : Z := 0x1642c.
 Definition rlock_entry : Z := 0x1d594.
 Definition runlock_entry : Z := 0x1d81c.
 
-(* route (A) (B1): the malloc model's reserved list = the image's reservations ++ the run's vDSO pair
+(* route (A): the malloc model's reserved list = the image's reservations ++ the run's vDSO pair
    in the model's (base, length) form (RunHit.vdso_resvZ = Spec/KLink vdso_resv_of unfolded) *)
 Definition ref_reserved : list (Z * Z) := [(0x10000, 0x3000); (0x13000, 0xb000); (0x1e000, 0x1000); (0x1f000, 0x32000)] ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb.
 

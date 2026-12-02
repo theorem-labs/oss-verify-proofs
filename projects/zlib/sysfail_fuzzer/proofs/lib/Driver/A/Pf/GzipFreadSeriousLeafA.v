@@ -1,0 +1,63 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import PropExec MState Mem Cells Step Frame Exec Bytes.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg GzHandleSA ShadowA LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import GzWKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Pf Require GzRdOpsWalkKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzRdOpsNrLeafPfA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShadowKitA.
+Import ListNotations.
+Local Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Notation wz := (Z_to_bv 64).
+Local Notation image := psegsAS.
+Local Notation pc off := (wz (AddrAS.f_gzgetc+off)).
+
+Module Native := GzRdOpsNrLeafPfA.
+Section Leaf.
+Context {rc:runConstT}.
+Theorem read (R:footprint) (Q:machine_state->Prop) (fr:bvmap 5 word) (fc:bv 32) (m:word->option byte) (p sp lo err:Z)
+    (ra gp tp t0 t1 t2 s0 s1 a0 a1 a2 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6:word) :
+  0<p -> gz_blkA m p -> gz_fpA R p -> shbase_ok image m ->
+  rw_cells image m (p+24) [C4 (wz GZ_READ)] -> rw_cells image m (p+120) [C4 (wz err)] ->
+  rw_cells image m (p+76) [C4 (wz 0)] -> rw_cells image m p [C4 (wz 0)] ->
+  -2^31<=err<2^31 -> err<>0 -> err<> -5 -> mem_inv image m -> stk image m lo sp ->
+  Native.nrl_geoA 64 sp lo -> Native.nrl_fpA R 64 sp -> (p+248<=sp-64 \/ sp<=p) ->
+  (forall mm b4 b5 b6 b7 y0, munch [(sp-64,sp)] m mm -> mem_inv image mm -> stk image mm lo sp -> wmono image m mm ->
+    Q (MS (mkR ra (wz sp) gp tp y0 t1 t2 s0 s1 (wz 0) a1 a2 (wz p) b4 b5 b6 b7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+       fr (ret_pc ra) fc None mm (seg_rom image))) ->
+  evtF image R Q (MS (mkR ra (wz sp) gp tp t0 t1 t2 s0 s1 a0 a1 a2 (wz p) a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+       fr (wz AddrAS.f_gzfread) fc None m (seg_rom image)).
+Proof.
+  intros pos (al & sz & rv) (fp & fps) (got & shv) mode err_cell again_cell have_cell er ne0 ne5 mi ST
+     (low & aligned & high & floor & img) (imagefp & stackfp) apart finish.
+  pose proof (munch_refl [(sp-64,sp)] m) as MU. pose proof (wmono_refl image m) as WM.
+  unfold A_SHGOT,A_SHVAR in got,shv. gz_blk_open p pos al sz rv fps.
+  assert (shadow_below:Z.shiftr p 3 + SHB+31<=sp-64) by (unfold amem_rng,SHB,HIGHMEM_LO in *;rewrite Z.shiftr_div_pow2 by lia;Z.div_mod_to_equations;lia).
+  assert (shadow_low:0<=Z.shiftr p 3+SHB) by (unfold SHB;rewrite Z.shiftr_div_pow2 by lia;Z.div_mod_to_equations;lia).
+  assert (shadow_apart:Z.shiftr p 3+SHB+31<=p \/ p+248<=Z.shiftr p 3+SHB) by (unfold amem_rng,SHB,HIGHMEM_LO in *;rewrite Z.shiftr_div_pow2 by lia;Z.div_mod_to_equations;lia).
+  set (sv:=Z.shiftr p 3+SHB) in *. assert (esv:id (sv=Z.shiftr p 3+SHB)) by reflexivity;clearbody sv.
+  unfold HIGHMEM_LO in floor. unfold GZ_READ in mode.
+  zstep. carve_frame 64%nat ST. do 8 zstep. brF_f nonnull. clear nonnull.
+  
+  do 6 zstep. vsh p 24 sv esv. shz_rd sz 3. do 2 zstep. if_false. zstep. rewrite sx32_small by lia.
+  do 3 zstep. if_false.
+  do 3 zstep. vsh p 120 sv esv. shz_rd sz 15. do 2 zstep. if_false. zstep. rewrite sx32_small by lia.
+  do 3 zstep.
+  pose proof (GzRdOpsWalkKitP.rdk_eqb_s32 err (-5) er ltac:(lia) ne5) as n5.
+  pose proof (GzRdOpsWalkKitP.rdk_eqb_s32 err 0 er ltac:(lia) ne0) as n0.
+  rewrite sx32_small in n0,n5 by lia. rewrite n5. zstep. rewrite n0.
+  do 2 zstep. vsh p 76 sv esv. shz_rd sz 9. do 2 zstep. if_false. do 2 zstep. if_false.
+  do 2 zstep. unfold id in esv. rewrite <-esv. shz_rd sz 0. match goal with h:context [sv+0] |- _=>rewrite Z.add_0_r in h end.
+  do 2 zstep. if_false. do 2 zstep. if_true. do 9 zstep. release_frame FR ST sp. zstep.
+  apply evtF_done. eapply finish;eassumption.
+Qed.
+End Leaf.

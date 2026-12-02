@@ -1,0 +1,72 @@
+(** * ZL2W.RtM2DStepFileDefsJ — RtM2DStepFileDefsA's deflate_step (file mode) contract at J (g-residue,           ;
+      R1 option 2; my statement layer).  NEW.  STATEMENTS ONLY.  Word for word, with GzCallJ.call_contractJ. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame ITree Nodes.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Gz Require Import GzDefs GzRel GzContracts GzEnvLaws.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.ImplJA.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require Import RtImageA RtKitA RtM2Defs RtM2MemDefs RtM2ShA RtM2MemDefsA.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require Import RtM2DStepFileDefsA GzCallJ.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Local Notation wz := (Z_to_bv 64).
+Local Notation mem := (word -> option byte).
+Local Notation psegs := RtImageA.rta_psegs.
+
+Section DStepFileJ.
+Variable step : node -> Model -> resp -> Model -> list event -> Prop.
+Variable nexit : node -> Model -> word -> Model -> Prop.
+Variable silent : node -> Prop.
+Variable MR : Model -> Model -> Prop.
+Variable RT : RT_iface.rt_sig.
+Context {St ptr Cl : Type}.
+Variable e : rt_eff (@M St) ptr.
+Variable z : rt_zc (@M St) ptr.
+Variable addr : ptr -> Z.
+Variable env : Cl -> St -> mem -> list (ptr * Z) -> word -> word -> Z -> Prop.
+Variable frame : Cl -> St -> St -> mem -> mem -> word -> list (Z * Z) -> Prop.
+Variable client : Cl -> St -> word -> Z -> Z -> Prop.
+Variable hstk : rt_hcallee -> Z.
+Variable rcore : mrun z -> St -> mem -> Z -> Z -> Prop.
+Variable rown : mrun z -> list (ptr * Z).
+Variable FCMP : mrun z -> St -> mem -> Z -> Prop.
+Variable Oc : list (ptr * Z).
+Variable gl : RT_iface.rts RT -> Cl -> St -> mem -> list (ptr * Z) -> word -> word -> Z -> Prop.
+
+Local Notation call := (call_contractJ step nexit silent MR RT env frame gl).
+
+Definition rta_deflate_step_file_specJ : Prop :=
+  forall (Ob : list (ptr * Z)) (pl : rt_plan) (fuel : nat) (r : mrun z) (R PL Q : Z) (p : list Z) (fl room : Z)
+         (pb : ptr) (kb : Z),
+  call (rta_hcallee_pc HDeflateStep) (hstk HDeflateStep) ((Oc ++ Ob) ++ rown r) (mdeflate_step e z pl fuel r p fl room)
+    [(R, R + RT_RUN)] [(addr pb, addr pb + kb)] (fun res => (Oc ++ Ob) ++ rown (snd res))
+    (fun c s m sp a0 a1 a2 a3 a4 _ _ _ =>
+       a0 = wz R /\ a1 = wz Q /\ a2 = wz (rlen p) /\ a3 = wz fl /\ a4 = wz room
+       /\ rcore r s m R PL /\ es_relA addr (m_es z r) 0 m R /\ (exists fd eb buf, m_es z r = MFile fd eb buf)
+       /\ FCMP r s m R
+       /\ plan_cellsA m PL pl /\ plan_ok pl
+       /\ bytes_at psegs m Q (zbytes p) /\ Forall (fun x => 0 <= x < 256) p
+       /\ In (pb, kb) Ob /\ addr pb <= Q /\ Q + rlen p <= addr pb + kb
+       /\ 0 <= R /\ 0 <= PL
+       /\ R + RT_RUN <= 2 ^ 64 /\ PL + 432 <= 2 ^ 64 /\ (R + RT_RUN <= PL \/ PL + 432 <= R)
+       /\ 0 <= Q /\ Q + rlen p < 2 ^ 64 /\ 0 <= fl <= 5 /\ 0 <= room <= RT_PIECE_MAX /\ rlen p <= RT_PIECE_MAX
+       /\ m_iin z r = []
+       /\ (exists j : list byte, rw_cells psegs m R [CB 320 j]) /\ client c s sp R RT_RUN
+       /\ 0 < room /\ (R mod 8 = 0 /\ iflush_ok pl) /\ 0 <= zc_itout z (m_is z r) < 2 ^ 64
+       /\ rsha m R PL /\ client c s sp PL 432
+       /\ zshR psegs m (bv_unsigned sp - 112) 1
+       /\ 0 <= zc_dtin z (m_ds z r) /\ zc_dtin z (m_ds z r) + rlen p < 2 ^ 64)
+    (fun res s' m' a0' =>
+       a0' = wz (if fst res then 0 else 1)
+       /\ rcore (snd res) s' m' R PL /\ es_relA addr (m_es z (snd res)) 0 m' R /\ FCMP (snd res) s' m' R
+       /\ 0 <= zc_dtin z (m_ds z (snd res)) < 2 ^ 64 /\ (fst res = true -> m_iin z (snd res) = [])
+       /\ (exists j : list byte, rw_cells psegs m' R [CB 320 j])
+       /\ 0 <= zc_itout z (m_is z (snd res)) < 2 ^ 64
+       /\ zc_dtin z (m_ds z (snd res)) <= zc_dtin z (m_ds z r) + rlen p).
+
+End DStepFileJ.

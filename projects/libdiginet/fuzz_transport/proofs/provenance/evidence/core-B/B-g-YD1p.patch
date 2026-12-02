@@ -6,7 +6,7 @@ index 4d00b9d44e8..d04f2f38bca 100644
  (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1p.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
  (* Modified by Theorem Labs, 2026-10: tfib_drv_main takes the float-state invariant P (P YK11.fx0): the slot tfib_lib_contract_xP and the hypotheses the call loop uses after a call (AFREE, PF1, PFN, EXS) hold at every float state with P; the walk before the loop is at YK11.fx0. *)
  (* Modified by Theorem Labs, 2026-10: YC5d and YCbq are Required from lib/Reusable: the lib/B copies were the Reusable files' text under lib.B (so lib/B had a second ameter_ops type beside the statement's), and they are deleted. *)
-+(* Modified by Theorem Labs, 2026-10: LIBC is the slot at the harness's globals G := G_HARNESS_B (lib/B/TransportGB.v), libreac/fuzz_pcap's G form (Reusable/YD1p.v:60 at origin/ossv/recipes 198234fa4d3, G_HARNESS_U there). *)
++(* Modified by Theorem Labs, 2026-10: LIBC is the slot at the harness's globals G := G_HARNESS_B (lib/B/TransportGB.v), libreac/fuzz_pcap's G form (Reusable/YD1p.v:60, G_HARNESS_U there). *)
  From OssFuzzTheorems.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
  From Stdlib Require Import ZArith NArith List Lia Bool String.
  From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.

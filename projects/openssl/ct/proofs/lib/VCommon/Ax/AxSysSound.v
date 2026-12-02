@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the VCommon proof library over the revised model). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -25,7 +26,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Definition eff_mem (m : word -> option byte) (eff : SyscallEffect) : word -> option byte :=
   apply_writes (apply_copies m (apply_zeros (apply_unmaps m (eff_unmaps eff)) (eff_zeros eff)) (eff_copies eff)) (eff_writes eff).
 
-(* WAS, and the farm measured it false at AxSysSound.v:30:
+(* WAS, and the build cluster measured it false at AxSysSound.v:30:
      Lemma adv_effect (ms : machine_state) (eff : SyscallEffect) :
        advance_past_svc (apply_effect (latch ms) eff)
        = setx ms (Z_to_bv 5 10) (eff_ret eff) (ms_pc_val ms + Z_to_bv 64 4)%bv
@@ -66,7 +67,7 @@ Notation MRm := (MR segs fs0).
 Notation RR ρ := (R segs amodel (MRm ρ) LIM ρ).
 
 (* [comment removed for export] *)
-(* WAS, and the farm measured the consumer side false at AxSysSound.v:97:
+(* WAS, and the build cluster measured the consumer side false at AxSysSound.v:97:
      Lemma R_sys_post ... -> a_resv B = a_resv A -> ...
        RR ρ B (mkCfg (setx ms (Z_to_bv 5 10) ret (ms_pc_val ms + Z_to_bv 64 4)%bv
                            (ms_resv ms) mem') m').

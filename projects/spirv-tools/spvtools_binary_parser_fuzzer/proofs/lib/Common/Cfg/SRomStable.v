@@ -564,7 +564,7 @@ Section VdsoPair.
 End VdsoPair.
 
 (* [segments_reserved]'s [filter] is stdpp's (through BvBase): by induction and conversion
-   (leptonica's note, from two of its farm rounds). *)
+   (leptonica's note, from two of its build-cluster rounds). *)
 Lemma segments_reserved_app : forall a b,
   segments_reserved (a ++ b) = segments_reserved a ++ segments_reserved b.
 Proof.

@@ -1,0 +1,165 @@
+(*                           (round B of the 1.4 top, M0J at 1.4): rt14 REPLACE; sizeof(deflate_state) is 5968 at zlib
+   1.4 (ZL2/RtMSpec SIZEOF_deflate_state, my RtM0DRep), was 5952.  Edits: 5952 -> 5968 only. *)
+(* unit-d            (          s1: the output-total premise is false at every size): on               's W3 rebase (M0J/DRebaseStmt.dm0w, DRebaseDone.dm0w_call: one call with NO output-total premise) and unit-d's M0J/DRebaseFaces (                 ). *)
+(* unit-d            (E2,            the streaming bridge's deflateEnd arm):           's rt_dend_spec (ovl/gw
+   ZL2W/RtM2ZDefs.v), stated here at the RtEnvLX instance over rzc_spec (rt_dend_specU, word for word but for the
+   instance's names), with               's deflate stream rep (ZL2W/RtM0DRep: dsr / dsown), from W5R's deflateEnd walk
+   at every status deflateStateCheck passes (rtw W5R/P/Zg_dend2.deflateEnd_drep2: Z_DATA_ERROR at BUSY, else Z_OK) and
+   DM0Pure.dm0_status (the model's status is the machine's). No named premise. NEW file. *)
+From Stdlib Require Import ZArith List Lia Bool Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Lib Require Import Tac Image ZBridge Arr Mem Cells Step FP Frame Ceiling Exec Nodes ITree.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec Require Import Prelim Stdio Prog ZApi ZInst Monad ZHarness ZTarget.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.MallocP.RMalloc_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.MallocP.RMalloc_ifaceP.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.MallocP.RF_free_spec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.P Require Import Rnd.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.P.Drv_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.P.Zlib_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.P.Zh_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.P.Zs_rtz.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5R.P.Z_drep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5R.P.Z_zrd.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5R.P.Zg_dend2.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.DeflateState OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.RefDeflSafeI1
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.RefDeflateRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Gz Require Import GzRel GzContracts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import RtLoop RtMProg DhRt.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.RtMSpec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W Require Import RtImage RtEnvLX.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRep.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.DM0Pure OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.Dinv6.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.DRebaseStmt.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.Tr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.TrLeave
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.IRep OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.IBrEnv
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.IBrRT OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.IBeRT.
+Module RMSp := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.RtMSpec.
+Module RDR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRep.
+Module DMP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.DM0Pure.
+Module DRW := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.DRebaseStmt.
+Module DSt5d := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.DeflateState.
+Module DSI1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.RefDeflSafeI1.
+Module DRel := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.RefDeflateRel.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation psegs := RtImage.rt_psegs.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+#[local] Transparent the_zapi.
+
+Section De.
+Context {CE__ : Ceiling} {RN__ : RunRnd}.
+Variable cu : list Z -> Z -> Z * list Z * Z.
+Variable u2win : list Z -> Z -> bool.
+Local Notation z := (RMSp.rzc_spec cu u2win).
+Variable destk : Z.
+Hypothesis DESTK : destk = Z_DEFLATEEND_STACK.
+
+Local Notation call := (call_contract psegs rt_env rt_frame).
+
+(**           's rt_dend_spec at this instance *)
+Definition rt_dend_specU : Prop :=
+  forall (Ob : list (RMSp.gptr * Z)) (ds : option RMSp.dblk * RDR.RDf.DSt) (S : Z),
+  call Z_DEFLATEEND_A destk (Ob ++ RDR.dsown RMSp.gptr ds) (zc_dend z ds) [(S, S + 112)] (fp_of RMSp.gaddr Ob) (fun _ => Ob)
+    (fun c s m sp a0 _ _ _ _ _ _ _ =>
+       a0 = wz S /\ RDR.dsr RMSp.gptr RMSp.gaddr ds m S
+       /\ (exists (nin ain tin nout aout tout : Z) (p1 p2 : list byte),
+             rw_cells psegs m S (zs_pub nin ain tin nout aout tout p1 p2))
+       /\ bv_unsigned sp <= S /\ (rt_client c s sp S 112 /\ S mod 8 = 0))
+    (fun dret _ m' a0' =>
+       a0' = rwintU dret /\ - 2 ^ 31 <= dret < 2 ^ 31 /\ (exists j : list byte, rw_cells psegs m' S [CB 112 j])).
+
+(** W5R's five block pointers *)
+Definition dbp (b : RMSp.dblk) : bptr * bptr * bptr * bptr * bptr :=
+  let '(b0, b1, b2, b3, b4) := b in (fst b0, fst b1, fst b2, fst b3, fst b4).
+
+(** rzc_spec's deflateEnd arm with the blocks there is W5R's program, then the model's answer *)
+Lemma dend_prog : forall (b : RMSp.dblk) t,
+  zc_dend z (Some b, t) = mbind (deflate_end lops (dbp b)) (fun _ => mret (rt_dend t)).
+Proof. intros [[[[b0 b1] b2] b3] b4] t. reflexivity. Qed.
+
+(** the stream's blocks: dsown in lx_env's terms is W5R's zd_blocks, reversed *)
+Lemma dsown_perm : forall (b : RMSp.dblk) t L, RDR.dblk_at RMSp.gptr RMSp.gaddr b L ->
+  Permutation (map rblk (RDR.dsown RMSp.gptr (Some b, t))) (zd_blocks (dbp b) L).
+Proof.
+  intros [[[[[p0 a0] [p1 a1]] [p2 a2]] [p3 a3]] [p4 a4]] t L (E0 & E1 & E2 & E3 & E4).
+  unfold RMSp.gaddr in *. cbn [snd] in E0, E1, E2, E3, E4. subst.
+  unfold RDR.dsown, zd_blocks, dbp, rblk. cbn [fst snd map].
+  change [(p4, dl_Ab L, 65536); (p3, dl_Ah L, 65536); (p2, dl_Ap L, 65536); (p1, dl_Aw L, 65536); (p0, dl_As L, 5968)]
+    with (rev [(p0, dl_As L, 5968); (p1, dl_Aw L, 65536); (p2, dl_Ap L, 65536); (p3, dl_Ah L, 65536); (p4, dl_Ab L, 65536)]).
+  apply Permutation_rev.
+Qed.
+
+Lemma rt_dend_range : forall t, - 2 ^ 31 <= rt_dend t < 2 ^ 31.
+Proof.
+  intros t. unfold rt_dend. destruct (Z.eqb _ _).
+  - change RZ_DATA_ERROR with (-3). lia.
+  - change RZ_OK with 0. lia.
+Qed.
+
+Theorem rt_dend_br : rt_dend_specU.
+Proof.
+  unfold rt_dend_specU, call_contract.
+  intros Ob ds S.
+  intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m c s lo.
+  intros ENV PRE LOSP SP16 FRM.
+  destruct PRE as (-> & DSR & (ni & ai & ti & no & ao & to & p1 & p2 & PUB) & SPS & (CLI & S8)).
+  destruct ds as [ob t].
+  destruct (RDR.dsr_elim RMSp.gptr RMSp.gaddr ob t m S DSR) as (b & L & sa & -> & DB & ES & DRQ & DC & DM0 & DINV).
+  subst S.
+  assert (ENV' : (exists errv, ZLI.lx_env m s (zd_blocks (dbp b) L) (map rblk Ob ++ rc_lb c) sp tp (rc_b c) lo errv (rc_canary c))
+                 /\ lo <= bv_unsigned sp).
+  { destruct ENV as ((errv & HP & REST) & LO). split; [| exact LO]. exists errv. split; [| exact REST].
+    eapply RHEAP_perm; [exact HP|]. rewrite map_app. apply perm_mid. apply dsown_perm. exact DB. }
+  destruct ENV' as ((errv & ENV') & LOSPe).
+  pose proof ENV' as (HP & _ & _ & _ & _ & _ & _ & _ & _ & LOC & _).
+  assert (SIF : strm_in_frame sp (dl_S L) (rc_b c)).
+  { apply (strm_frame c s m _ sp lo (dl_S L) HP); [| exact LOC| exact LOSPe| exact CLI| exact SPS| exact S8].
+    intros b0 Hb. apply in_or_app. right. apply in_or_app. right. exact Hb. }
+  pose proof DINV as ((DDs & _) & _). destruct DDs as (DW & _). pose proof (DRel.df_status _ DW) as CHK.
+  pose proof (deflateEnd_drep2 rfree_spec_proof RHEAP_blocks_nodup_proof RHEAP_block_range_proof RHEAP_frame_proof
+                L sa (DSt5d.zstrm_of_cs (DSt5d.ds_strm sa))
+                ra sp gp tp t0 t1 t2 s0 s1 (wz (dl_S L)) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+                F fc m s (map rblk Ob ++ rc_lb c) (dbp b) ni ai ti no ao to p1 p2 lo (rc_b c) errv (rc_canary c)
+                ENV' PUB DRQ CHK SIF ltac:(rewrite <- DESTK; exact LOSP) SP16 FRM eq_refl) as W5.
+  rewrite dend_prog.
+  eapply implM_bind; [exact W5|].
+  intros [] s' ms' POST.
+  apply implM_ret. apply evt_done.
+  unfold deflateEnd_post2 in POST.
+  destruct POST as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F' & fc' & m' & POST).
+  destruct POST as (EMS & PENV & EA0 & (j & J)).
+  destruct PENV as ((errv2 & ENV2) & FRM2 & PRES & ESO & EFA).
+  unfold gz_post.
+  exists u0, u1, u2, b0, b1, b2, b3, b4, b5, b6, b7, u3, u4, u5, u6, F', fc', m'.
+  split; [exact EMS|]. split; [exact FRM2|].
+  split; [exact (env_join0 c s' m' Ob sp tp lo errv2 ENV2 LOSPe)|].
+  split.
+  { unfold rt_frame. split; [| split; [exact ESO| exact EFA]].
+    eapply lx_pres_sub; [exact PRES|]. intros av (NX & HCL). split; [exact NX|].
+    destruct HCL as [Hs|[(bb & Hb & Hr)|Hst]];
+      [left; exact Hs| right; left; exists bb; split; [apply lb_caller; exact Hb| exact Hr]| right; right; exact Hst]. }
+  split.
+  { unfold keeps. intros xw Hx.
+    pose proof (bv_unsigned_in_range 64 xw) as RX. unfold bv_modulus in RX. cbn in RX.
+    set (av := bv_unsigned xw) in *.
+    destruct (fp_in Ob av Hx) as (q & Hq & Hr). destruct q as [[qb qa] qn].
+    assert (HqL : In (rblk ((qb, qa), qn)) (map rblk Ob ++ rc_lb c)) by (apply in_or_app; left; apply in_map; exact Hq).
+    assert (HqL' : In (rblk ((qb, qa), qn)) (zd_blocks (dbp b) L ++ map rblk Ob ++ rc_lb c)) by (apply in_or_app; right; exact HqL).
+    pose proof (RHEAP_block_range_proof _ _ _ _ HP HqL') as (_ & _ & _ & QC & _).
+    unfold rblk, RMSp.gaddr in QC, Hr. cbn [blk_addr blk_size fst snd] in QC, Hr.
+    rewrite <- (wa_unsigned_id xw). apply (PRES av); [lia|].
+    split.
+    - cbn [rin_ivs fst snd]. unfold ZS_SIZEOF. intros [HS|[]]. lia.
+    - right. left. exists (rblk ((qb, qa), qn)). split; [exact HqL| unfold rblk; cbn [blk_addr blk_size fst snd]; exact Hr]. }
+  cbv beta.
+  split.
+  { rewrite EA0, (DRW.dm0w_status sa t DM0). unfold rwintU, wint, rt_dend. reflexivity. }
+  split.
+  { exact (rt_dend_range t). }
+  exists j. exact J.
+Qed.
+
+End De.

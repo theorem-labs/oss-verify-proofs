@@ -269,7 +269,7 @@ Proof using A1 AR AUX CLO ER FIT HK LO MR RQ SC TP.
     { assert (RFimg : ranges_free ref_reserved xa nd = true).
       { apply ranges_free_intro. intros b kk HI. apply (ranges_free_In _ _ _ _ _ XRF). unfold live_ranges. apply in_or_app. left. rewrite (rstatics_reserved _ RS6). exact HI. }
       apply (rreserved_disjoint1 _ _ RFimg). lia. }
-    (* route (A) (B1): the model's reserved list (ref_reserved) holds the vDSO pair, so the fresh region is off it *)
+    (* route (A): the model's reserved list (ref_reserved) holds the vDSO pair, so the fresh region is off it *)
     assert (OFFV : RunHit.off_vdso rc_inp rc_sp rc_mb xa nd).
     { apply RunHit.off_vdso_of_resv_free; [lia|]. change (ranges_free (RunHit.vdso_resvZ rc_inp rc_sp rc_mb) xa nd = true).
       apply ranges_free_intro. intros b kk HI. apply (ranges_free_In _ _ _ _ _ XRF). unfold live_ranges. apply in_or_app. left.

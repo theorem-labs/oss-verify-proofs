@@ -229,7 +229,7 @@ Definition crt_base (cx : crt_cx) : Prop :=
      here so no positional destruct of crt_base moves; a Theorem Labs lane 07:4xZ, ENTRY pays it) *)
   Forall (fun q => c_t cx + Z.of_nat (length (c_tb cx)) + 1 <= fst q \/ fst q + snd q <= c_t cx) (c_U cx).
 
-(* the post's Q over the record's fields, in the stream owner's restated count form (a Theorem Labs lane 23:58Z): g_count is
+(* the post's Q over the record's fields, in the restated count form (a Theorem Labs lane 23:58Z): g_count is
    bumped by allocations only, never by a free, so the increment is at most the released CRT_ALLOCS = 68
    (lib/Prog/check_round_trip_c.v:17, :54 `cnt <= cnt' <= cnt + CRT_ALLOCS`), not EV_check_round_trip = 78, which counts
    the frees too. S0 carries that form since a working branch, so crt_allocs IS FSH_Fn_crt.CRT_ALLOCS

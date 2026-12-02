@@ -8,7 +8,7 @@
    (cfacts, lib/Reusable/YG0s.v:229) and ck_extent k - ck_rz k is a multiple of 8 (ck_rz k mod 16 = 0, YG0s.v:228; a
    primary chunk's extent is class_size c with class_size c mod 32 = 0, YG0a.v:28-30; a secondary chunk's extent is
    sec_map_size n - kPage with sec_map_size n mod kPage = 0, YG0a.v:112).
-   Rule 24 (record): proof-index snprintf (exit 0, index main@e966c513ee6 / recipes@566eb6ffa5d) lists no
+   Rule 24 (record): proof-index snprintf (exit 0, index main / recipes) lists no
    heap-tail lemma; git grep of blk_tail_vis / chunk_junk_vis / junk_tail over main, ossv/recipes, ossv/candidates and
    release/pau-projects-recipes: none. Cold refs: PROVISIONAL, a full (an internal command) search is
    running (a Theorem Labs lane, 2026-10-29); if it finds an equivalent lemma this file is replaced by it or cites it. *)

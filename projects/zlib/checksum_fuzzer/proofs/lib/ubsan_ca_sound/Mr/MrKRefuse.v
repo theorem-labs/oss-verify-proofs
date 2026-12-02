@@ -11,7 +11,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* Tier-2b port: a refusal is a node step only where the model forces it (premise [Hns]). *)
+(* a refusal is a node step only where the model forces it (premise [Hns]). *)
 Lemma nstep_mmap_refuse : forall len prot mo,
   0 < len < 2^64 -> (prot = PROT_NONE \/ prot = PROT_RW) ->
   ~ spurious_refusal_cfg alloc_forced_cfg
@@ -55,7 +55,7 @@ Lemma nstep_mprotect_refuse : forall a mo,
   0 < a -> a + PGSZ < 2^64 -> a mod 4096 = 0 ->
   map_contains (vm_noaccess (m_vmmaps mo)) (Z_to_bv 64 a) (Z_to_bv 64 PGSZ) = true ->
   map_contains (vm_maps (m_vmmaps mo)) (Z_to_bv 64 a) (Z_to_bv 64 PGSZ) = true ->
-  (* port727 (), as in rows 15 / 16's MrKRefuse: check_mprotect answers unmodeled for a range that
+  (* , as in rows 15 / 16's MrKRefuse: check_mprotect answers unmodeled for a range that
      meets the vDSO pair. *)
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) (Z_to_bv 64 a) (Z_to_bv 64 PGSZ) = true ->
   ~ spurious_refusal_cfg alloc_forced_cfg

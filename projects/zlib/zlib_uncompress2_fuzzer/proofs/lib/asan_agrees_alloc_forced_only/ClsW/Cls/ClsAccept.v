@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [accepts_all] of the release classifier image (sha256 ..., its elf-snapshot X.v), on
    linux-process-semantics .  The walk (Cls/ClsStartup.cls_startup_spec) is a node tree with one
    set_tid_address node and then the exit_group(0) node; Lib/ITreeFO.impl_run_must_exit2_cfg turns it into

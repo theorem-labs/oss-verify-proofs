@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-(* a worker 1.4 (uncompress3 plain): my uncompress2 1.4 MrP7/S7U2Seg carried to uncompress3, with uncompress3's
+(* 1.4 (uncompress3 plain): the uncompress2 1.4 MrP7/S7U2Seg carried to uncompress3, with uncompress3's
    harness prefix (the destLen it computes from the first input bytes) kept from its 1.3.1 file. 1.4 puts a new
    48-byte wrapper, uncompress2 (0x14f38), between LLVMFuzzerTestOneInput and uncompress2_z (0x14db0): it saves ra,
    s0, s1, keeps the sourceLen copy at its sp+8 and the destLen copy at its sp+16, calls uncompress2_z with &copies,
@@ -10,7 +12,7 @@
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* a worker 1.4 (uncompress2 plain): a worker's 1.4 MrP9/S9U2Seg (uncompress) carried to uncompress2. 1.4 puts a new
+(* 1.4 (uncompress2 plain): the 1.4 MrP9/S9U2Seg (uncompress) carried to uncompress2. 1.4 puts a new
    48-byte wrapper, uncompress2 (0x14ed0), between LLVMFuzzerTestOneInput and uncompress2_z: it saves ra, s0, s1,
    keeps the sourceLen copy at its sp+8 and the destLen copy at its sp+16, calls uncompress2_z with &copies, and on the
    way out writes both lengths back. So uncompress2_z's frame sits 32 bytes deeper than at 1.3.1: UU = sp0 - 448. *)
@@ -71,12 +73,12 @@ Ltac br_true := lazymatch goal with |- evt _ _ (MS _ _ (if ?c then _ else _) _ _
     [ unfold bv_eqb; rewrite !unsigned_lit by lia; first [apply Z.eqb_eq; lia | apply negb_true_iff, Z.eqb_neq; lia] | rewrite C; cbv iota; clear C ] end.
 
 Section SEG.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
 
-(* a worker 1.4: UU = u, uncompress2_z's sp (the z_stream is at its sp+0). 1.4's frames: LLVMFuzzerTestOneInput 32
+(* 1.4: UU = u, uncompress2_z's sp (the z_stream is at its sp+0). 1.4's frames: LLVMFuzzerTestOneInput 32
    (sp0-240), uncompress2 48 (sp0-288), uncompress2_z 160 (sp0-448 = UU), inflateInit_ 32 (sp0-480 = UU-32). *)
 Abbreviation UU := (sp0 - 448).
 
@@ -84,7 +86,7 @@ Definition T_RET : Z := 0x14c68.
 
 (* the return point in LLVMFuzzerTestOneInput after `jal uncompress2` (1.4: 0x14d34 + 4) *)
 Definition S7_UNC_RA : Z := 0x14d98.
-(* a worker 1.4: the saved cells of the caller frames. LLVMFuzzerTestOneInput saves ra (UU+232); uncompress2 (1.4)
+(* 1.4: the saved cells of the caller frames. LLVMFuzzerTestOneInput saves ra (UU+232); uncompress2 (1.4)
    saves ra (UU+200), s0 (the harness's payl, UU+192) and s1 (the harness's q, UU+184); uncompress2_z saves ra and
    s0..s4 (no s5 at 1.4: v5 is kept as an unused parameter so the consumers' arity is unchanged). uncompress2's s0 /
    s1 are &sourceLen / &destLen in the harness frame (sp0-232, sp0-224). *)
@@ -101,7 +103,7 @@ Record u2_frames (M : word -> option byte) (q payl : Z) (v2 v3 v4 v5 : word) : P
   uf_s4  : OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M (Z_to_bv 64 (UU + 112)) 8 = Some (word_to_le_bytes 8 v4)
 }.
 
-(* a worker 1.4: inflateInit_'s saved cells (its frame is UU-32 .. UU) and the z_stream fields uncompress2_z set. *)
+(* 1.4: inflateInit_'s saved cells (its frame is UU-32 .. UU) and the z_stream fields uncompress2_z set. *)
 Record u2_za_cells (M : word -> option byte) (q : Z) : Prop := U2_ZA_CELLS {
   uz_s2 : OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M (Z_to_bv 64 (UU - 32)) 8 = Some (Z_to_le_bytes 8 OL.S7_BUF);
   uz_s1 : OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M (Z_to_bv 64 (UU - 24)) 8 = Some (Z_to_le_bytes 8 (UU + 168));
@@ -114,13 +116,13 @@ Record u2_za_cells (M : word -> option byte) (q : Z) : Prop := U2_ZA_CELLS {
   uz_op : OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M (Z_to_bv 64 (UU + 80)) 8 = Some (Z_to_le_bytes 8 0)
 }.
 
-(* a worker 1.4: LLVMFuzzerTestOneInput -> uncompress2 -> uncompress2_z -> inflateInit_ -> zcalloc -> malloc's entry,
+(* 1.4: LLVMFuzzerTestOneInput -> uncompress2 -> uncompress2_z -> inflateInit_ -> zcalloc -> malloc's entry,
    with ra = 0x1510c (inflateInit_ after the zalloc call). *)
 Lemma u2_seg1_evt : forall (Q : machine_state -> Prop) (q payl lo : Z) (M : word -> option byte)
     (x3 x4 x5 x6 x7 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
   lo <= sp0 - 208 - 65536 -> 0 <= payl < 2^26 -> 0 <= q < 2^64 -> 1 <= q ->
   stk (run_segments psegs rc_inp rc_sp rc_mb) M lo (sp0 - 208) -> mem_inv (run_segments psegs rc_inp rc_sp rc_mb) M ->
-  (* a worker 1.4: no GOT premise: inflateInit_ forms zcalloc / zcfree with auipc + addi *)
+  (* 1.4: no GOT premise: inflateInit_ forms zcalloc / zcfree with auipc + addi *)
   (forall (M1 : word -> option byte),
      munch [(sp0 - 480, sp0 - 208)] M M1 -> wmono (run_segments psegs rc_inp rc_sp rc_mb) M M1 -> mem_inv (run_segments psegs rc_inp rc_sp rc_mb) M1 ->
      u2_frames M1 q payl x18 x19 x20 x21 -> u2_za_cells M1 q ->
@@ -146,13 +148,13 @@ Proof.
   step. carve_frame 48%nat ST.
   replace (sp0 + -240 + -48) with (sp0 + -288) in * by lia.
   do 12 step.
-  (* uncompress2_z: frame 160; the argument checks (a worker's 1.4 walk, the same code) *)
+  (* uncompress2_z: frame 160; the argument checks (the 1.4 walk, the same code) *)
   step. carve_frame 160%nat ST.
   replace (sp0 + -288 + -160) with (sp0 + -448) in * by lia.
   do 9 step. br_false.                (* 6 sd; mv s2,a0; li a0,-2; beqz a3 (&sourceLen) *)
   do 2 step. br_false.                (* mv s0,a1; beqz a1 (&destLen) *)
   do 6 step.                          (* mv s1,a3; ld s3; snez; seqz; and; bnez a1 *)
-  (* a worker 1.4: the (sourceLen > 0 && source == NULL) test is false: source = q >= 1 *)
+  (* 1.4: the (sourceLen > 0 && source == NULL) test is false: source = q >= 1 *)
   lazymatch goal with |- evt _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) =>
     let C := fresh "C" in assert (C : c = false);
     [ rewrite v_sltiu_b2z; rewrite (unsigned_lit q) by lia;
@@ -200,7 +202,7 @@ Proof.
     + cell_fact FR1 80%nat.
 Qed.
 
-(* a worker 1.4: from uncompress2's return point (0x14f04, after jal uncompress2_z) to T_RET. 1.4's uncompress2 writes
+(* 1.4: from uncompress2's return point (0x14f04, after jal uncompress2_z) to T_RET. 1.4's uncompress2 writes
    *sourceLen and *destLen (the harness's cells at sp0-232 and sp0-224) from its copies, restores s0 / s1 (payl / q)
    and returns; then LLVMFuzzerTestOneInput's tail. Its two frames are given as rw_cells (a load after the store needs
    cells the step transports). *)
@@ -235,7 +237,7 @@ Proof.
   apply HK; assumption.
 Qed.
 
-(* a worker 1.4: zalloc returned NULL. inflateInit_ (from 0x1510c) returns Z_MEM_ERROR, and uncompress2_z returns it
+(* 1.4: zalloc returned NULL. inflateInit_ (from 0x1510c) returns Z_MEM_ERROR, and uncompress2_z returns it
    at once to uncompress2 (0x14f04, S7_HARN_RA), restoring s0 (= sp0-232), s1 (= sp0-224) and s2..s4. *)
 Lemma u2_seg_null_evt : forall (Q : machine_state -> Prop) (q payl : Z) (M : word -> option byte) (v2 v3 v4 v5 : word)
     (x1 x3 x4 x5 x6 x7 x8 x9 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),

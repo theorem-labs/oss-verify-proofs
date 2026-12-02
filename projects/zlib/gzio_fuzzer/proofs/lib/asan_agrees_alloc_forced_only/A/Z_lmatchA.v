@@ -1,0 +1,383 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_lmatch.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and numbers changed; 211 of its 349 lines of code are new or changed and 254 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/A/Z_lmatchA.v of this fuzz target, with its module paths changed. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep Z_lmatch_model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState DeflateLz LmatchModel FillWinModel RefDeflFastM RefDeflFast6.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift X_atexit Zh_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Fcsr0.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+
+Local Notation wz := (Z_to_bv 64).
+
+Definition ZA_LONGEST_MATCH : Z := 0x99100.
+Definition LMA_FRAME : Z := 144.
+
+Definition lm_postA (ra : word) (sp : Z) (gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : fcsr0)
+    (L : dlay) (dF : deflate_state) (res lo : Z) (m : mem) : machine_state -> Prop :=
+  fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
+    ms' = MS (mkR ra (wz sp) gp tp t0 t1 t2 s0 s1 (wz res) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             F (ret_pc ra) fc None m' (seg_rom asegs)
+    /\ munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] m m'
+    /\ wmono asegs m m' /\ mem_inv asegs m'
+    /\ stk asegs m' lo sp
+    /\ DST haI asegs m' L dF.
+
+Definition lmA_saved (s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra : word) : list cell :=
+  [C8 s11; C8 s10; C8 s9; C8 s8; C8 s7; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra].
+
+Ltac ck3 := zstep; zstep; zstep.
+Ltac sl := zstep; if_false.
+
+Section LM.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Variables (Σ : rts RT) (L : dlay) (d : deflate_state) (lo sp : Z).
+Variables (ra gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : fcsr0) (me : mem).
+Hypothesis Hwb : forall i, 0 <= i < 65536 -> 0 <= arr_get (ds_window d) i < 256.
+Hypothesis Hpb : forall i, 0 <= i < 32768 -> 0 <= arr_get (ds_prev d) i < 65536.
+Hypothesis Hss : 0 <= ds_strstart d /\ ds_strstart d + 258 < 65536.
+Hypothesis Hla : 0 <= ds_lookahead d < 2^31.
+Hypothesis HREST : forall m' ms, munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] me m' -> wmono asegs me m' ->
+  dsA asegs m' L (set_match_start d ms) -> DST haI asegs m' L (set_match_start d ms).
+Hypothesis LOsp : lo + 144 <= sp.
+Hypothesis LOS : 0x7fff7f800000 <= lo.
+Hypothesis SPH : sp + 16 <= 2^47.
+Hypothesis LAY : dlay_okA haI L.
+Hypothesis Bs : dl_As L + 5968 <= lo.
+
+Hypothesis LOW : rt_sp0 RT Σ - STACK_WIN <= lo.
+Hypothesis INs : In (dl_As L, 5968) (rt_live RT Σ).
+Hypothesis INw : In (dl_Aw L, 65536) (rt_live RT Σ).
+Hypothesis INp : In (dl_Ap L, 65536) (rt_live RT Σ).
+Hypothesis AM : forall m', munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] me m' -> wmono asegs me m' -> ART RT Σ m'.
+
+Lemma LM_EU144 : bv_unsigned (wz (sp + -144)) = sp + -144. Proof. apply unsigned_lit. lia. Qed.
+
+Lemma lmA_exit : forall (msF bF : Z) (x1 x5 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x31 : word) (m : mem)
+    (j0 j1 j2 j3 j4 : word) (h1 h2 h3 h4 h5 : list byte),
+  rw_cells asegs m (dl_As L) (dsA_cells L (set_match_start d msF) h1 h2 h3 h4 h5) ->
+  rw_cells asegs m (sp + -144) ([C8 j0; C8 j1; C8 j2; C8 j3; C8 j4] ++ lmA_saved s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra) ->
+  stk asegs m lo (sp + -144) ->
+  munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] me m -> wmono asegs me m -> mem_inv asegs m ->
+  0 <= bF <= 258 ->
+  evt asegs (lm_postA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc L (set_match_start d msF) (if bF <=? ds_lookahead d then bF else ds_lookahead d) lo me)
+    (MS (mkR x1 (wz (sp + -144)) gp tp x5 (wz (ds_lookahead d)) x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 (wz bF) x31)
+        F (wz 0x99714) fc None m (seg_rom asegs)).
+Proof using HREST LOsp LOS SPH Hla.
+  intros until h5. intros GA FR STK MU WM MI HB. unfold lmA_saved in FR. cbn [app] in FR.
+  pose proof LM_EU144 as EU144.
+  eapply (evt_cut asegs (fun ms' => ms' = _)).
+  { zstep. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia.
+    - replace (wz bF) with (wz (if bF <=? ds_lookahead d then bF else ds_lookahead d)) by (f_equal; destruct (Z.leb_spec bF (ds_lookahead d)); lia).
+      apply evt_done. reflexivity.
+    - zstep. apply evt_done. repeat f_equal. destruct (Z.leb_spec bF (ds_lookahead d)); lia. }
+  intros ms' ->.
+  do 15 zstep.
+  release_frame FR STK sp.
+  zstep.
+  apply evt_done. unfold lm_postA. do 14 eexists. exists m.
+  split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [exact MI|]. split; [exact STK|].
+  apply HREST; [exact MU| exact WM|]. exists h1, h2, h3, h4, h5. exact GA.
+Qed.
+
+Variables (nice limit : Z).
+Definition lmRA (x1 x8 x9 x10 x11 x15 x16 x18 x19 x20 x22 x25 x26 x27 x29 x30 : word) : bvmap 5 word :=
+  mkR x1 (wz (sp + -144)) gp tp (wz (dl_Aw L)) (wz (ds_lookahead d)) (wz (dl_Ap L)) x8 x9 x10 x11
+      (wz (dl_Aw L + ds_strstart d)) (wz (dl_As L + 176)) (wz (dl_Aw L + ds_strstart d + 1)) x15 x16 (wz SHB) x18 x19 x20
+      (wz (Z.shiftr (dl_Aw L + ds_strstart d) 3 + SHB)) x22 (wz (Z.shiftr (dl_Aw L + ds_strstart d + 1) 3 + SHB)) (wz 250)
+      x25 x26 x27 (wz (ds_w_mask d)) x29 x30 (wz limit).
+
+Ltac lmA_rdS Gwin i k :=
+  pose proof (Hwb (ds_strstart d + i + k) ltac:(lia));
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (ds_strstart d + i + k) ltac:(assumption).
+Ltac lmA_rdM Gwin i cur k :=
+  pose proof (Hwb (cur + i + k) ltac:(lia));
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (cur + i + k) ltac:(assumption).
+
+Lemma lmA_inner : forall (Q : machine_state -> Prop) (cur best : Z) (x8 x18 x22 x29 x30 : word) (m : mem),
+  u8arr asegs m (dl_Aw L) (av8 (ds_window d) 65536) ->
+  munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] me m -> wmono asegs me m -> mem_inv asegs m ->
+  0 <= cur < ds_strstart d -> 0 <= best <= 258 ->
+  (forall v9 v15 v16 v20 v25 v26 v27,
+     evt asegs Q (MS (lmRA (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) x8 v9 (wz (dl_Aw L + cur)) (wz cur) v15 v16 x18
+                        (wz (dl_Aw L + 5 + cur)) v20 x22 v25 v26 v27 x29 x30) F (wz 0x995f8) fc None m (seg_rom asegs))) ->
+  forall (n : nat) (i : Z) (v1 v9 v15 v16 v20 v25 v27 : word), (1 <= n <= 32)%nat -> i = 8 * (32 - Z.of_nat n) ->
+  lm_cmp_loop (S n) (ds_window d) (ds_strstart d + 2 + i) (cur + 2 + i) (ds_strstart d + 258) = lm_len (ds_window d) (ds_strstart d) cur + ds_strstart d ->
+  evt asegs Q (MS (lmRA v1 x8 v9 (wz (dl_Aw L + cur)) (wz cur) v15 v16 x18 (wz (dl_Aw L + 5 + cur)) v20 x22 v25 (wz i) v27 x29 x30)
+                  F (wz 0x99370) fc None m (seg_rom asegs)).
+Proof using AF AM INw LAY Hwb Hss LOsp LOS SPH.
+  intros Q cur best x8 x18 x22 x29 x30 m Gwin MU WM MI Hcur Hbest HX.
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS).
+  pose proof (av8_zlength (ds_window d) 65536 ltac:(lia)) as LW.
+  induction n as [|n IH]; intros i v1 v9 v15 v16 v20 v25 v27 Hn Hi RES; [lia|].
+  pose proof (lm_len_bound (ds_window d) (ds_strstart d) cur) as LB.
+  unfold lmRA in *.
+
+  zstep. zstep. ck3. sl. zstep. zstep. ck3. lmA_rdS Gwin i 3. sl. zstep. lmA_rdM Gwin i cur 3.
+  zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 3).
+    { rewrite (cmp_round_mis _ _ _ _ _ 1%nat) in RES; [change (Z.of_nat 1) with 1 in RES; lia| lia| change (Z.of_nat 1) with 1; intros t Ht; lia|].
+      change (Z.of_nat 1) with 1. replace (ds_strstart d + 2 + i + 1) with (ds_strstart d + i + 3) by lia. replace (cur + 2 + i + 1) with (cur + i + 3) by lia. exact K1. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 3)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E1 : arr_get (ds_window d) (ds_strstart d + 2 + i + 1) = arr_get (ds_window d) (cur + 2 + i + 1))
+    by (replace (ds_strstart d + 2 + i + 1) with (ds_strstart d + i + 3) by lia; replace (cur + 2 + i + 1) with (cur + i + 3) by lia; exact K1).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 4. sl. lmA_rdM Gwin i cur 4.
+  zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 4).
+    { rewrite (cmp_round_mis _ _ _ _ _ 2%nat) in RES; [change (Z.of_nat 2) with 2 in RES; lia| lia| change (Z.of_nat 2) with 2; intros t Ht; assert (C : t = 1) by lia; subst t; assumption|].
+      change (Z.of_nat 2) with 2. replace (ds_strstart d + 2 + i + 2) with (ds_strstart d + i + 4) by lia. replace (cur + 2 + i + 2) with (cur + i + 4) by lia. exact K2. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 4)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E2 : arr_get (ds_window d) (ds_strstart d + 2 + i + 2) = arr_get (ds_window d) (cur + 2 + i + 2))
+    by (replace (ds_strstart d + 2 + i + 2) with (ds_strstart d + i + 4) by lia; replace (cur + 2 + i + 2) with (cur + i + 4) by lia; exact K2).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 5. sl. lmA_rdM Gwin i cur 5.
+  zstep. if_cases K3; zify_cond K3; rewrite ?unsigned_lit in K3 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 5).
+    { rewrite (cmp_round_mis _ _ _ _ _ 3%nat) in RES; [change (Z.of_nat 3) with 3 in RES; lia| lia| change (Z.of_nat 3) with 3; intros t Ht; assert (C : t = 1 \/ t = 2) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption|].
+      change (Z.of_nat 3) with 3. replace (ds_strstart d + 2 + i + 3) with (ds_strstart d + i + 5) by lia. replace (cur + 2 + i + 3) with (cur + i + 5) by lia. exact K3. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 5)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E3 : arr_get (ds_window d) (ds_strstart d + 2 + i + 3) = arr_get (ds_window d) (cur + 2 + i + 3))
+    by (replace (ds_strstart d + 2 + i + 3) with (ds_strstart d + i + 5) by lia; replace (cur + 2 + i + 3) with (cur + i + 5) by lia; exact K3).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 6. sl. lmA_rdM Gwin i cur 6.
+  zstep. if_cases K4; zify_cond K4; rewrite ?unsigned_lit in K4 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 6).
+    { rewrite (cmp_round_mis _ _ _ _ _ 4%nat) in RES; [change (Z.of_nat 4) with 4 in RES; lia| lia| change (Z.of_nat 4) with 4; intros t Ht; assert (C : t = 1 \/ t = 2 \/ t = 3) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption|].
+      change (Z.of_nat 4) with 4. replace (ds_strstart d + 2 + i + 4) with (ds_strstart d + i + 6) by lia. replace (cur + 2 + i + 4) with (cur + i + 6) by lia. exact K4. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 6)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E4 : arr_get (ds_window d) (ds_strstart d + 2 + i + 4) = arr_get (ds_window d) (cur + 2 + i + 4))
+    by (replace (ds_strstart d + 2 + i + 4) with (ds_strstart d + i + 6) by lia; replace (cur + 2 + i + 4) with (cur + i + 6) by lia; exact K4).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 7. sl. lmA_rdM Gwin i cur 7.
+  zstep. if_cases K5; zify_cond K5; rewrite ?unsigned_lit in K5 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 7).
+    { rewrite (cmp_round_mis _ _ _ _ _ 5%nat) in RES; [change (Z.of_nat 5) with 5 in RES; lia| lia| change (Z.of_nat 5) with 5; intros t Ht; assert (C : t = 1 \/ t = 2 \/ t = 3 \/ t = 4) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption|].
+      change (Z.of_nat 5) with 5. replace (ds_strstart d + 2 + i + 5) with (ds_strstart d + i + 7) by lia. replace (cur + 2 + i + 5) with (cur + i + 7) by lia. exact K5. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 7)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E5 : arr_get (ds_window d) (ds_strstart d + 2 + i + 5) = arr_get (ds_window d) (cur + 2 + i + 5))
+    by (replace (ds_strstart d + 2 + i + 5) with (ds_strstart d + i + 7) by lia; replace (cur + 2 + i + 5) with (cur + i + 7) by lia; exact K5).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 8. sl. lmA_rdM Gwin i cur 8.
+  zstep. if_cases K6; zify_cond K6; rewrite ?unsigned_lit in K6 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 8).
+    { rewrite (cmp_round_mis _ _ _ _ _ 6%nat) in RES; [change (Z.of_nat 6) with 6 in RES; lia| lia| change (Z.of_nat 6) with 6; intros t Ht; assert (C : t = 1 \/ t = 2 \/ t = 3 \/ t = 4 \/ t = 5) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption|].
+      change (Z.of_nat 6) with 6. replace (ds_strstart d + 2 + i + 6) with (ds_strstart d + i + 8) by lia. replace (cur + 2 + i + 6) with (cur + i + 8) by lia. exact K6. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 8)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E6 : arr_get (ds_window d) (ds_strstart d + 2 + i + 6) = arr_get (ds_window d) (cur + 2 + i + 6))
+    by (replace (ds_strstart d + 2 + i + 6) with (ds_strstart d + i + 8) by lia; replace (cur + 2 + i + 6) with (cur + i + 8) by lia; exact K6).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 9. sl. lmA_rdM Gwin i cur 9.
+  zstep. if_cases K7; zify_cond K7; rewrite ?unsigned_lit in K7 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 9).
+    { rewrite (cmp_round_mis _ _ _ _ _ 7%nat) in RES; [change (Z.of_nat 7) with 7 in RES; lia| lia| change (Z.of_nat 7) with 7; intros t Ht; assert (C : t = 1 \/ t = 2 \/ t = 3 \/ t = 4 \/ t = 5 \/ t = 6) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption|].
+      change (Z.of_nat 7) with 7. replace (ds_strstart d + 2 + i + 7) with (ds_strstart d + i + 9) by lia. replace (cur + 2 + i + 7) with (cur + i + 9) by lia. exact K7. }
+    replace (wz (dl_Aw L + ds_strstart d + i + 9)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E7 : arr_get (ds_window d) (ds_strstart d + 2 + i + 7) = arr_get (ds_window d) (cur + 2 + i + 7))
+    by (replace (ds_strstart d + 2 + i + 7) with (ds_strstart d + i + 9) by lia; replace (cur + 2 + i + 7) with (cur + i + 9) by lia; exact K7).
+
+  zstep. ck3. sl. zstep. ck3. lmA_rdS Gwin i 10. sl. lmA_rdM Gwin i cur 10. zstep.
+  zstep. if_cases K8; zify_cond K8; rewrite ?unsigned_lit in K8 by lia.
+  { assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 10).
+    { rewrite (cmp_round_mis _ _ _ _ _ 8%nat) in RES; [change (Z.of_nat 8) with 8 in RES; lia| lia| change (Z.of_nat 8) with 8; intros t Ht; assert (C : t = 1 \/ t = 2 \/ t = 3 \/ t = 4 \/ t = 5 \/ t = 6 \/ t = 7) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption|].
+      change (Z.of_nat 8) with 8. replace (ds_strstart d + 2 + i + 8) with (ds_strstart d + i + 10) by lia. replace (cur + 2 + i + 8) with (cur + i + 10) by lia. exact K8. }
+    zstep. zstep.
+    replace (wz (dl_Aw L + ds_strstart d + (i + 8) + 2)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX. }
+  assert (E8 : arr_get (ds_window d) (ds_strstart d + 2 + i + 8) = arr_get (ds_window d) (cur + 2 + i + 8))
+    by (replace (ds_strstart d + 2 + i + 8) with (ds_strstart d + i + 10) by lia; replace (cur + 2 + i + 8) with (cur + i + 10) by lia; exact K8).
+  rewrite cmp_round_all in RES
+    by (intros t Ht; assert (C : t = 1 \/ t = 2 \/ t = 3 \/ t = 4 \/ t = 5 \/ t = 6 \/ t = 7 \/ t = 8) by lia; repeat (destruct C as [C|C]; [subst t; assumption|]); subst t; assumption).
+  zstep. zstep. zstep. if_cases KL; zify_cond KL; rewrite ?unsigned_lit in KL by lia.
+  -
+    replace (i + 10 <? 258) with true in RES by (symmetry; apply Z.ltb_lt; lia).
+    apply (IH (i + 8)); [lia| lia| exact RES].
+  -
+    replace (i + 10 <? 258) with false in RES by (symmetry; apply Z.ltb_ge; lia).
+    assert (LEN : lm_len (ds_window d) (ds_strstart d) cur = i + 10) by lia.
+    zstep. zstep. zstep.
+    replace (wz (dl_Aw L + ds_strstart d + (i + 8) + 2)) with (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) by (f_equal; lia).
+    apply HX.
+Qed.
+
+Hypothesis Hnice : 0 <= nice <= 258.
+Hypothesis Hlimit : 0 <= limit < 65536.
+Hypothesis Hwm : ds_w_mask d = 32767.
+
+Definition lmA_frame (j0 j1 : word) : list cell :=
+  [C8 j0; C8 j1; C8 (wz nice); C8 (wz (dl_Aw L + 5)); C8 (wz (dl_Aw L + ds_strstart d + 258))] ++ lmA_saved s11 s10 s9 s8 s7 s6 s5 s4 s3 s2 s1 s0 ra.
+
+Notation Kloop := (fun s' c ch b e1 e => longest_match_loop _ s' c ch b nice limit e1 e).
+
+Lemma lmA_loop : forall (f : nat) (msk cur chain best se1 se : Z) (v1 v9 v10 v15 v16 v19 v20 x22 v25 v26 v27 : word) (m : mem) (j0 j1 : word) (h1 h2 h3 h4 h5 : list byte),
+  rw_cells asegs m (dl_As L) (dsA_cells L (set_match_start d msk) h1 h2 h3 h4 h5) ->
+  rw_cells asegs m (sp + -144) (lmA_frame j0 j1) ->
+  stk asegs m lo (sp + -144) ->
+  munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] me m -> wmono asegs me m -> mem_inv asegs m ->
+  u8arr asegs m (dl_Aw L) (av8 (ds_window d) 65536) -> u8arr asegs m (dl_Ap L) (u16s (av16 (ds_prev d) 32768)) ->
+  f = Z.to_nat chain -> 1 <= chain < 2^31 -> 0 <= best <= 258 -> 1 <= cur + best -> 0 <= se1 < 256 -> 0 <= se < 256 ->
+  Forall (fun c => 0 <= c < ds_strstart d) (lm_curs f (set_match_start d msk) cur chain best nice limit se1 se) ->
+  evt asegs (lm_postA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc L
+               (fst (longest_match_loop f (set_match_start d msk) cur chain best nice limit se1 se))
+               (if snd (longest_match_loop f (set_match_start d msk) cur chain best nice limit se1 se) <=? ds_lookahead d
+                then snd (longest_match_loop f (set_match_start d msk) cur chain best nice limit se1 se) else ds_lookahead d) lo me)
+    (MS (lmRA v1 (wz se) v9 v10 (wz cur) v15 v16 (wz chain) v19 v20 x22 v25 v26 v27 (wz se1) (wz best)) F (wz 0x992dc) fc None m (seg_rom asegs)).
+Proof using AF AM INs INw INp LAY LOW Hwb Hpb Hss Hla HREST LOsp LOS SPH Bs Hnice Hlimit Hwm.
+  induction f as [|f IH]; intros until h5; intros GA FR STK MU WM MI Gwin Gprev Hf Hchain Hbest Hcb Hse1 Hse VIS; [lia|].
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS).
+
+  pose proof (la_sw _ _ LAY) as SEPw. pose proof (la_sp _ _ LAY) as SEPp. unfold apart in SEPw, SEPp.
+  pose proof (av8_zlength (ds_window d) 65536 ltac:(lia)) as LW. pose proof (av16_zlength (ds_prev d) 32768 ltac:(lia)) as L16.
+  pose proof LM_EU144 as EU144.
+  rewrite lm_loop_S. rewrite lm_curs_S in VIS. apply Forall_cons_iff in VIS. destruct VIS as [Hcur VIS].
+  remember (lm_tripG (fun s' c ch b e1 e => longest_match_loop f s' c ch b nice limit e1 e) (fun s' b => (s', b))
+                     (set_match_start d msk) cur chain best nice limit se1 se) as R eqn:ER.
+  unfold lm_tripG in ER, VIS. cbv zeta in ER, VIS.
+  change (ds_window (set_match_start d msk)) with (ds_window d) in *. change (ds_strstart (set_match_start d msk)) with (ds_strstart d) in *.
+  change (ds_prev (set_match_start d msk)) with (ds_prev d) in *. change (ds_w_mask (set_match_start d msk)) with (ds_w_mask d) in *.
+  change (set_match_start (set_match_start d msk) cur) with (set_match_start d cur) in *.
+
+  assert (HNEXT : forall (msk' best' se1' se' : Z) (w1 w9 w10 w15 w16 w19 w20 w25 w26 w27 : word) (m' : mem) (k1 k2 k3 k4 k5 : list byte),
+    rw_cells asegs m' (dl_As L) (dsA_cells L (set_match_start d msk') k1 k2 k3 k4 k5) ->
+    rw_cells asegs m' (sp + -144) (lmA_frame j0 j1) ->
+    stk asegs m' lo (sp + -144) ->
+    munch [(sp - 144, sp); (dl_As L, dl_As L + 212)] me m' -> wmono asegs me m' -> mem_inv asegs m' ->
+    u8arr asegs m' (dl_Aw L) (av8 (ds_window d) 65536) -> u8arr asegs m' (dl_Ap L) (u16s (av16 (ds_prev d) 32768)) ->
+    0 <= best' <= 258 -> 0 <= se1' < 256 -> 0 <= se' < 256 ->
+    R = lm_restG (fun s' c ch b e1 e => longest_match_loop f s' c ch b nice limit e1 e) (fun s' b => (s', b))
+                 (ds_prev d) (ds_w_mask d) limit (set_match_start d msk') cur chain best' se1' se' ->
+    Forall (fun c => 0 <= c < ds_strstart d)
+      (lm_restG (fun s' c ch b e1 e => lm_curs f s' c ch b nice limit e1 e) (fun _ _ => []) (ds_prev d) (ds_w_mask d) limit (set_match_start d msk') cur chain best' se1' se') ->
+    evt asegs (lm_postA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc L R.1 (if R.2 <=? ds_lookahead d then R.2 else ds_lookahead d) lo me)
+      (MS (lmRA w1 (wz se') w9 w10 (wz cur) w15 w16 (wz chain) w19 w20 x22 w25 w26 w27 (wz se1') (wz best')) F (wz 0x9965c) fc None m' (seg_rom asegs))).
+  { intros until k5. intros GA' FR' STK' MU' WM' MI' Gwin' Gprev' Hb' He1' He' ER' VIS'.
+    unfold lmRA. unfold lmA_frame, lmA_saved in FR'. cbn [app] in FR'.
+    assert (RL : 0 <= Z.land cur (ds_w_mask d) < 32768).
+    { rewrite Hwm. change 32767 with (Z.ones 15). rewrite Z.land_ones by lia. apply Z.mod_pos_bound. lia. }
+    pose proof (Hpb (Z.land cur (ds_w_mask d)) RL) as RPV.
+    assert (RWM : 0 <= ds_w_mask d < 2^31) by (rewrite Hwm; lia).
+    do 3 zs. rewrite ?Z.shiftl_mul_pow2 by lia. change (2 ^ 1) with 2.
+    ck3. sl.
+    ld16 Gprev' (ds_prev d) 32768 (dl_Ap L) (Z.land cur (ds_w_mask d)) ltac:(assumption).
+    unfold lm_restG in ER', VIS'. cbv zeta in ER', VIS'.
+    zstep. if_cases KX; zify_cond KX; rewrite ?unsigned_lit in KX by lia.
+    -
+      replace (limit <? arr_get (ds_prev d) (Z.land cur (ds_w_mask d))) with false in ER' by (symmetry; apply Z.ltb_ge; lia).
+      rewrite ER'. cbn [fst snd].
+      eapply lmA_exit; [exact GA'| exact FR'| exact STK'| exact MU'| exact WM'| exact MI'| lia].
+    - replace (limit <? arr_get (ds_prev d) (Z.land cur (ds_w_mask d))) with true in ER', VIS' by (symmetry; apply Z.ltb_lt; lia).
+      rewrite wrap32_id in ER', VIS' by lia.
+      zs. zstep. if_cases KC; zify_cond KC; rewrite ?unsigned_lit in KC by lia.
+      +
+        replace (chain - 1 =? 0) with false in ER', VIS' by (symmetry; apply Z.eqb_neq; lia). cbn [negb] in ER', VIS'.
+        rewrite ER'. replace (wz (chain + -1)) with (wz (chain - 1)) by (f_equal; lia).
+        eapply (IH msk' (arr_get (ds_prev d) (Z.land cur (ds_w_mask d))) (chain - 1) best' se1' se');
+          [exact GA'| unfold lmA_frame, lmA_saved; cbn [app]; exact FR'| exact STK'| exact MU'| exact WM'| exact MI'| exact Gwin'| exact Gprev'| lia| lia| lia| lia| lia| lia| exact VIS'].
+      + replace (chain - 1 =? 0) with true in ER' by (symmetry; apply Z.eqb_eq; lia). cbn [negb] in ER'.
+        rewrite ER'. cbn [fst snd]. zstep.
+        eapply lmA_exit; [exact GA'| exact FR'| exact STK'| exact MU'| exact WM'| exact MI'| lia]. }
+  assert (LB := lm_len_bound (ds_window d) (ds_strstart d) cur).
+
+  assert (HX : forall w9 w15 w16 w20 w25 w26 w27 : word, lm_early (ds_window d) (ds_strstart d) cur best se1 se = false ->
+    evt asegs (lm_postA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc L R.1 (if R.2 <=? ds_lookahead d then R.2 else ds_lookahead d) lo me)
+      (MS (lmRA (wz (dl_Aw L + ds_strstart d + lm_len (ds_window d) (ds_strstart d) cur)) (wz se) w9 (wz (dl_Aw L + cur)) (wz cur) w15 w16 (wz chain)
+                 (wz (dl_Aw L + 5 + cur)) w20 x22 w25 w26 w27 (wz se1) (wz best)) F (wz 0x995f8) fc None m (seg_rom asegs))).
+  { intros w9 w15 w16 w20 w25 w26 w27 HEARLY. unfold lmRA. unfold dsA_cells in GA. unfold lmA_frame, lmA_saved in FR. cbn [app] in FR.
+    rewrite HEARLY in ER, VIS.
+    remember (lm_len (ds_window d) (ds_strstart d) cur) as len eqn:Elen.
+    zs. zs. zs. rewrite ?swrap32_mod64 by lia.
+    replace (wz (dl_Aw L + ds_strstart d + len + - (dl_Aw L + ds_strstart d + 258) + 258)) with (wz len) by (f_equal; lia).
+    replace (wz (dl_Aw L + ds_strstart d + len + - (dl_Aw L + ds_strstart d + 258))) with (wz (len - 258)) by (f_equal; lia).
+    zstep. if_cases KB; zify_cond KB; rewrite ?signed_wz in KB by lia.
+    -
+      replace (best <? len) with false in ER, VIS by (symmetry; apply Z.ltb_ge; lia).
+      eapply (HNEXT msk best se1 se); [exact GA| unfold lmA_frame, lmA_saved; cbn [app]; exact FR| exact STK| exact MU| exact WM| exact MI| exact Gwin| exact Gprev| lia| lia| lia| exact ER| exact VIS].
+    - replace (best <? len) with true in ER, VIS by (symmetry; apply Z.ltb_lt; lia).
+      ck3. sl. zs.
+      zs. zstep. if_cases KN; zify_cond KN; rewrite ?signed_wz in KN by lia.
+      +
+        replace (nice <=? len) with true in ER by (symmetry; apply Z.leb_le; lia).
+        rewrite ER. cbn [fst snd]. zs.
+        eapply (lmA_exit cur len); [exact GA| exact FR| exact STK| exact MU| exact WM| eassumption| lia].
+      + replace (nice <=? len) with false in ER, VIS by (symmetry; apply Z.leb_gt; lia).
+        pose proof (Hwb (ds_strstart d + len - 1) ltac:(lia)). pose proof (Hwb (ds_strstart d + len) ltac:(lia)).
+        zs. rewrite ?swrap32_mod64 by lia.
+        replace (wz (len - 258 + 257)) with (wz (len - 1)) by (f_equal; lia).
+        zs. ck3. sl. zs. ck3.
+        ld8 Gwin (ds_window d) 65536 (dl_Aw L) (ds_strstart d + len - 1) ltac:(assumption).
+        sl.
+        ld8 Gwin (ds_window d) 65536 (dl_Aw L) (ds_strstart d + len) ltac:(assumption).
+        zs.
+        eapply (HNEXT cur len (arr_get (ds_window d) (ds_strstart d + len - 1)) (arr_get (ds_window d) (ds_strstart d + len)));
+          [exact GA| exact FR| exact STK| exact MU| exact WM| eassumption| exact Gwin| exact Gprev| lia| lia| lia| exact ER| exact VIS]. }
+
+  assert (HREJ : forall w1 w9 w10 w15 w16 w19 w20 w25 w26 w27 : word, lm_early (ds_window d) (ds_strstart d) cur best se1 se = true ->
+    evt asegs (lm_postA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc L R.1 (if R.2 <=? ds_lookahead d then R.2 else ds_lookahead d) lo me)
+      (MS (lmRA w1 (wz se) w9 w10 (wz cur) w15 w16 (wz chain) w19 w20 x22 w25 w26 w27 (wz se1) (wz best)) F (wz 0x9965c) fc None m (seg_rom asegs))).
+  { intros w1 w9 w10 w15 w16 w19 w20 w25 w26 w27 HE. rewrite HE in ER, VIS.
+    eapply (HNEXT msk best se1 se); [exact GA| exact FR| exact STK| exact MU| exact WM| exact MI| exact Gwin| exact Gprev| lia| lia| lia| exact ER| exact VIS]. }
+  clear HNEXT IH.
+  pose proof (Hwb (cur + best) ltac:(lia)). pose proof (Hwb (cur + best - 1) ltac:(lia)).
+  pose proof (Hwb (ds_strstart d) ltac:(lia)). pose proof (Hwb cur ltac:(lia)).
+  pose proof (Hwb (ds_strstart d + 1) ltac:(lia)). pose proof (Hwb (cur + 1) ltac:(lia)).
+  unfold lmRA. unfold lmA_frame, lmA_saved in FR. cbn [app] in FR.
+  zs. zs. ck3. sl.
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (cur + best) ltac:(assumption).
+  zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia.
+  { eapply HREJ. unfold lm_early. replace (arr_get (ds_window d) (cur + best) =? se) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. }
+  zs. ck3. sl.
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (cur + best - 1) ltac:(assumption).
+  zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
+  { eapply HREJ. unfold lm_early. replace (arr_get (ds_window d) (cur + best - 1) =? se1) with false by (symmetry; apply Z.eqb_neq; lia).
+    rewrite orb_true_r. reflexivity. }
+  ck3. sl. zstep.
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) cur ltac:(assumption).
+  sl.
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (ds_strstart d) ltac:(assumption).
+  zstep. if_cases K3; zify_cond K3; rewrite ?unsigned_lit in K3 by lia.
+  { eapply HREJ. unfold lm_early. replace (arr_get (ds_window d) cur =? arr_get (ds_window d) (ds_strstart d)) with false by (symmetry; apply Z.eqb_neq; lia).
+    rewrite orb_true_r. reflexivity. }
+  zs. ck3. sl. zstep.
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (cur + 1) ltac:(assumption).
+  sl.
+  ld8 Gwin (ds_window d) 65536 (dl_Aw L) (ds_strstart d + 1) ltac:(assumption).
+  zstep. if_cases K4; zify_cond K4; rewrite ?unsigned_lit in K4 by lia.
+  { eapply HREJ. unfold lm_early. replace (arr_get (ds_window d) (cur + 1) =? arr_get (ds_window d) (ds_strstart d + 1)) with false by (symmetry; apply Z.eqb_neq; lia).
+    rewrite orb_true_r. reflexivity. }
+  assert (HE : lm_early (ds_window d) (ds_strstart d) cur best se1 se = false).
+  { unfold lm_early. rewrite !(proj2 (Z.eqb_eq _ _)) by lia. reflexivity. }
+  zs. zs. zs.
+  replace (wz 0) with (wz (8 * (32 - Z.of_nat 32))) by reflexivity.
+  replace (wz (dl_Aw L + 5 + cur)) with (wz (dl_Aw L + 5 + cur)) by reflexivity.
+  eapply (lmA_inner _ cur best (wz se) (wz chain) x22 (wz se1) (wz best) m Gwin MU WM MI ltac:(lia) Hbest) with (n := 32%nat) (i := 8 * (32 - Z.of_nat 32)).
+  - intros. eapply HX. exact HE.
+  - lia.
+  - reflexivity.
+  - change (8 * (32 - Z.of_nat 32)) with 0. rewrite !Z.add_0_r. unfold lm_len. lia.
+Qed.
+End LM.

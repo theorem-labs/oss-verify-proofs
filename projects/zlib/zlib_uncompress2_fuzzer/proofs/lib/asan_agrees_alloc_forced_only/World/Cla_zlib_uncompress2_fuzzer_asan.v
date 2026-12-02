@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** [Cla_zlib_uncompress2_fuzzer_asan]: the names that the texts of this proof library use for the memory image of the ClassifierAAsan build.
     Each is an alias of the repository's image of that build, [OSSVerify.zlib.zlib_uncompress2_fuzzer.images.ClassifierAAsan], which the build makes
     from the ELF file that harness.yaml pins.  This file defines nothing new. *)

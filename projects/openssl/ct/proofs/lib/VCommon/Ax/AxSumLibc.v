@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the MAP_FIXED overflow answer check_mmap_fixed_overflow; the start-up over the run's entry stack; the string bound below USTACK_TOP). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -114,7 +115,7 @@ Proof.
      a different PhdrInfo from the one HF, HL and the goal are about, which is what the
      donor tree's lia failures measured (in one round at :58, then
      in the next at :65 once the first was fixed).  The argument that
-     makes them agree is this proof's own ph, bound at :88. *)
+     makes them agree is this proof's own ph, bound at :102. *)
   { pose proof (facts_xl r ph ρ HF). pose proof (facts_g r ph ρ HF). pose proof (facts_par r ph ρ HF).
     destruct HF as (_ & _ & _ & _ & _ & Hte & _). rewrite Hte. pose proof (total_arg_bytes_nonneg (dec_envp ρ)).
     pose proof (Z.mod_pos_bound (ρ v_argc + ρ v_envc + 1) 2 ltac:(lia)). lia. }
@@ -143,7 +144,7 @@ Proof.
        against envc, which Hj carries in nat against the `set` variable k, invisible to
        lia until k is unfolded, and (b) the sign of `ρ v_ta`, which Hq0 does not cover --
        it gives only te, xl and g.  Both are derived here by this file's own idioms
-       (two farm rounds in the donor tree). *)
+       (two build-cluster rounds in the donor tree). *)
     assert (Hta0 : 0 <= ρ v_ta) by (destruct HF as (_ & _ & _ & _ & Hta & _); rewrite Hta; apply total_arg_bytes_nonneg).
     assert (Hjz : 8 * Z.of_nat j <= 8 * ρ v_envc) by (unfold k in Hj; lia).
     pose proof (rd_block segs r ph ρ (ms_mem ms) nR 8 (16 + 8 * ρ v_argc + 8 * Z.of_nat j) _ Heb ltac:(lia) ltac:(unfold AUX_OFF in *; lia) Ea) as Hrd.
@@ -179,7 +180,7 @@ Proof.
     + exact F1.
     + apply (RRegs_frame ρ (a_regs A) _ ms ms' [9%bv; 10%bv] Hregs F7).
       (* `intros r Hr` and `intros r [...]` WERE here.  At this revision rkind's KEntry
-         carries a leading rseq flag, so `destruct (find_entry ...) as [[r ph]|]` at :88
+         carries a leading rseq flag, so `destruct (find_entry ...) as [[r ph]|]` at :102
          binds `r` in this proof's context and Coq refuses the shadowing: "r is already
          used" (in the donor tree).  The binder is a
          register and is never used by name here; renaming it is the whole change. *)
@@ -242,7 +243,7 @@ Proof.
   (* rdn_of_nth's `0 <= a` is over sp_val + AUX_OFF r + 8*argc + 8*envc + g, and the
      sign of `ρ v_g` is the one summand this proof never put in context: HF is
      destructed here only as (Hargc & Henvc & Hstr & _).  Derived the way
-     sum_envp_sound's Hq0 derives it at :117-119, from facts_g and facts_par with
+     sum_envp_sound's Hq0 derives it at :119-121, from facts_g and facts_par with
      mod_pos_bound; nothing new is assumed. *)
   assert (Hg0 : 0 <= ρ v_g).
   { pose proof (facts_g r ph ρ HF). pose proof (facts_par r ph ρ HF).
@@ -262,7 +263,7 @@ Proof.
        `sp_val ρ + AUX_OFF r + 8*argc + 8*envc + g`, which HL and Hs2 bound using the
        Definition AUX_OFF (AsanWEbLoad.v:33): lia sees an atom and says "Cannot find
        witness" -- measured here at :244 chars 23-26 in
-       a farm round, and in the donor at its twin line
+       a build-cluster round, and in the donor at its twin line
        (in its own round).  The unfold is scoped to these two subgoals
        because Hbyte below is built with AUX_OFF folded and `rewrite Hbyte` has to
        match. *)
@@ -270,7 +271,7 @@ Proof.
     intros j Hj. rewrite length_app in Hj. cbn [length] in Hj.
     (* Every remaining side condition of this proof is an offset bound against the
        eb_image length, which HL states with the Definition AUX_OFF, so each one needs
-       the same unfold; they are strengthened together rather than one farm round at a
+       the same unfold; they are strengthened together rather than one build-cluster round at a
        time.  Each unfold is scoped to its own side goal, so the MAIN goal keeps
        AUX_OFF folded and `rewrite Hbyte` below still matches (donor:
        its measurement of the same step). *)
@@ -376,7 +377,7 @@ Proof.
     rewrite (same_addr_sound ρ _ _ _ _ _ Hsat Ets). unfold smod. rewrite teval_app. fold (sp_val ρ). unfold t_aeg. cbn [teval].
     (* `(Z.mod_small 489)` WAS here.  489 is `AUX_OFF r + 1` for the OLD ten-pair auxv
        table (24 + 464 + 1); at this revision the auxv size depends on the launch's
-       rseq flag, and sum_prog's own check at :301/:333 already writes the offset
+       rseq flag, and sum_prog's own check at :303/:335 already writes the offset
        parametrically as `wofZ (AUX_OFF r + 1)`, so the goal carries that term and the
        literal matches nothing: "Found no subterm matching 489 mod ?M"
        (measured in the donor at its twin line).  Naming
@@ -385,7 +386,7 @@ Proof.
     (* `unfold AUX_OFF` gives lia only `0 <= Z.of_nat (auxv_size r)` and no UPPER bound,
        so `AUX_OFF r + 1 < two64` is still out of reach -- "Cannot find witness", the
        donor's measurement.  AUX_OFF_rng (AsanWEbLoad.v:35) is the
-       bound, and is what AxSumStr's already-ported sibling branch (:126) uses. *)
+       bound, and is what AxSumStr's already-ported sibling branch (:189) uses. *)
     rewrite wZ_wofZ, (Z.mod_small (AUX_OFF r + 1)) by (pose proof (AUX_OFF_rng r); unfold two64; lia).
     rewrite bv_add_unsigned, Hupn. change (bv_unsigned (Z_to_bv 64 1)) with 1.
     rewrite bv_wrap_small by (change (bv_modulus 64) with (2 ^ 64); unfold PN; lia).
@@ -443,7 +444,7 @@ Proof.
     + exact Epc.
     + exact F1.
     + apply (RRegs_frame ρ (a_regs A) _ ms ms' [11%bv; 13%bv] Hregs F6).
-      (* Same rseq shadowing as at :185; the binder is a register, never used by name. *)
+      (* Same rseq shadowing as at :187; the binder is a register, never used by name. *)
       * intros rr Hr. change 13%uint63 with (ri 13%bv). change 11%uint63 with (ri 11%bv).
         rewrite aget_aset_other by (intros E; apply Hr; right; left; apply bv_eq; exact E).
         rewrite aget_aset_other by (intros E; apply Hr; left; apply bv_eq; exact E). reflexivity.
@@ -455,7 +456,7 @@ Proof.
            rewrite teval_app. fold (sp_val ρ). unfold t_aeg0. cbn [teval]. rewrite wZ_wofZ.
            rewrite (bv_wrap_small 64 (Z.of_nat (length bs) + 1)) by (change (bv_modulus 64) with (2 ^ 64); lia).
            (* Second `(Z.mod_small 489)` of this proof; same pin, same parametric cure
-              as :388, discharged the same way, from AUX_OFF_rng. *)
+              as :390, discharged the same way, from AUX_OFF_rng. *)
            unfold bv_wrap. change (bv_modulus 64) with two64. rewrite (Z.mod_small (AUX_OFF r + 1)) by (pose proof (AUX_OFF_rng r); unfold two64; lia). f_equal. unfold PN. lia.
         -- change 13%uint63 with (ri 13%bv). rewrite aget_aset_same by (vm_compute; discriminate). cbn [xv_val]. rewrite H13'. reflexivity.
     + destruct (a_resv A); cbn [resv_drop RResv] in *; try exact I. destruct F5 as [X|X]; rewrite X; [exact Hres | reflexivity].

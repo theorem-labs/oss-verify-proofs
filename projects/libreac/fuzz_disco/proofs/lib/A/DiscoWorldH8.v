@@ -2,15 +2,16 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core fuzz_manifest's lib/A/FMworldH8.v (a working branch, whose only change over is the #[local] euclidean-division Zify flag) to fuzz_disco's asan image: module paths changed, the image end 0x5f7000 -> 0x5fe000 (YImgTop.IMG_TOP), the companion fact vis0_word / vis0_word_gen dropped (no fuzz_disco user). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the hand-off states of A/AB01r.v per CONFIG_RSEQ flag, the stack invariant abstract and the input's own fields, as libreac/fuzz_boxreg's A/AWH8.v was ported. *)
-(* w_H8 (YA0n.v:26) for fuzz_disco's entry world W1 (AD2i.v:771): on the two shadow bands, H1 is constant on
+(* Modified by Theorem Labs, 2026-11: the comment on w_H8 below gives the lines of A/AD2i.v, A/AD1g.v and YA0e.v that hold W1, STK_P and vis, where it gave other lines of them; it names in_allow of YA0e.v, through in_vis and in_sh, where it gave YA0e.v:124-134. *)
+(* w_H8 (YA0n.v:26) for fuzz_disco's entry world W1 (A/AD2i.v:1041): on the two shadow bands, H1 is constant on
    each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 and this file proves it;
    AD1d, AD1f and AD1p pass the proof in.
 
-   Why it holds.  On a band byte every disjunct of vis (YA0e.v:137-143) but in_allow is decided:
+   Why it holds.  On a band byte every disjunct of vis (YA0e.v:140-146) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy, the image hull ends at
    0x5fe000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
-   in_allow runs over a_vis ch (YA0e.v:124-134).  Every entry of every a_vis of HS_tfib_list_all
-   (AB01r.v) has a base and a length that are multiples of 4096, except STK_P (AD1g.v:99); a
+   in_allow runs over a_vis ch (YA0e.v in_allow, through in_vis and in_sh).  Every entry of every a_vis of HS_tfib_list_all
+   (AB01r.v) has a base and a length that are multiples of 4096, except STK_P (A/AD1g.v:108); a
    multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in shadow space, so
    every window of every other entry has ends that are multiples of 8.  STK_P's app window starts at
    usp - 8388608, above both bands, and its shadow window is [SL, SHE) with

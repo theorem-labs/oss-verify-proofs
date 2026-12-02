@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -177,7 +179,7 @@ Record read_pre {RCa1 : RunCtx}  (sp0 p1 mb gm cw sw : word) (R : bvmap 5 word) 
   rp_malloc : forall (x0 x1 x4 x5 x6 x9 : word) (extra : list word) (ebs : list (list byte)),
       know_ok (run_segments RSEGS rc_inp rc_sp rc_mb) (Env (vals_ev ([x0; x1; mb; gm; x4; x5; x6; cw; sw; x9] ++ extra)) (blobs_ev ebs)) M kn_M1
 }.
-Arguments READ_PRE {RCa1}.  (* a worker (A1) tool *)
+Arguments READ_PRE {RCa1}.
 
 (* [comment removed for export] *)
 Definition iv_disjoint (p q : word * word) : Prop :=
@@ -229,7 +231,7 @@ Record read_post0 {RCa1 : RunCtx}  (sp0 p1 gm : word) (content : list byte)
   rq_content : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) M (Z_to_bv 64 (bv_unsigned gm + 32)) (length content) = Some content;
   rq_stack : stack_writable M sp0;
   rq_group : group_writable M gm }.
-Arguments READ_POST0 {RCa1}.  (* a worker (A1) tool *)
+Arguments READ_POST0 {RCa1}.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -269,7 +271,7 @@ Proof.
 Qed.
 
 Section EntrySym.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (sp0 p1 b gm : word) (L : Z) (cw sw : word) (R : bvmap 5 word) (M : word -> option byte) (content : list byte).
   Hypothesis RP : read_pre sp0 p1 b gm cw sw R M.
   Let vals := valsr sp0 p1 b gm L cw sw R.

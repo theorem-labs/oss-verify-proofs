@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: whole copy of projects/jsoncons/fuzz_json_cursor/proofs/lib/NoSpinSite.v at bde727a7971, with OSSVerify.Proofs.jsoncons.fuzz_json_cursor.lib renamed to OSSVerify.Proofs.jsoncons.fuzz_bigint.lib. No other change. *)
+(* Modified by Theorem Labs, 2026-11: whole copy of projects/jsoncons/fuzz_json_cursor/proofs/lib/NoSpinSite.v at theorem-labs/oss-verify-proofs@c5665593c2d8, with OSSVerify.Proofs.jsoncons.fuzz_json_cursor.lib renamed to OSSVerify.Proofs.jsoncons.fuzz_bigint.lib. No other change. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

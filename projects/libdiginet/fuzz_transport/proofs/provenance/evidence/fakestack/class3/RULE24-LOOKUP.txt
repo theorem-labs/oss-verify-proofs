@@ -1,5 +1,5 @@
 # Rule 24 lookup for class 3 on image B (fuzz_transport.asan-ubsan): every released donor of the class-3 contract.
-# The released set: origin/ossv/recipes 9b0ac6f0e6780f75e0353041e71b055f15384ff0, path-scoped per unit, one git grep at a time.
+# The released set: path-scoped per unit, one git grep at a time.
 # Pass 1: the class-3 statement of this unit's form (astack_malloc_realizes <segs> <B> 3), the five projects of this proof family.
 # one git grep per unit: git grep -n -E 'astack_malloc_realizes [A-Za-z_]+ [A-Za-z_]+ 3\b' origin/ossv/recipes -- projects/<p>/<u>/proofs/lib
 ## projects/libreac/fuzz_boxreg: 8 lines
@@ -333,7 +333,7 @@ projects/omx-clap-core/fuzz_preset/proofs/lib/A/Prog/Cno102A_Base.v:121:(* LENGT
 projects/omx-clap-core/fuzz_state/proofs/lib/A/AB1w.v:173:Definition tfib_A___asan_stack_malloc_3 : Z := 0x3d788.  Definition tfib_E___asan_stack_malloc_3 : Z := 0x3d934.
 projects/omx-clap-core/fuzz_state/proofs/lib/A/FCimg.v:23:(* class 3: __asan_stack_malloc_3 [0x3d788,0x3d934) 107 words; donor proofs/cgif/cgif_file_fuzzer/lib/A/AF0t.v on 7093581aab040cfd.. FDE [0x3ca34,0x3cbd0) 103 words *)
 projects/omx-clap-core/fuzz_state/proofs/lib/A/FCm3r.v:4:(* Modified by Theorem Labs, 2026-10: the class-3 walk of omx-clap-core/fuzz_preset's __asan_stack_malloc_3, adapted from
-projects/omx-clap-core/fuzz_state/proofs/lib/A/FCm3r.v:15:(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_preset (<internal branch> b120217aa206) to omx-clap-core/fuzz_state's ASan image A as the cla
+projects/omx-clap-core/fuzz_state/proofs/lib/A/FCm3r.v:15:(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_preset to omx-clap-core/fuzz_state's ASan image A as the cla
 projects/omx-clap-core/fuzz_state/proofs/lib/A/FCm3s.v:5:   __asan_stack_malloc_3, adapted from proofs/cgif/cgif_file_fuzzer/lib/A/AF0u.v (class 2) over the walk lib/A/FCm3r.v.
 projects/omx-clap-core/fuzz_state/proofs/lib/A/FCm3s.v:527:Corollary stack_malloc3_contract_x : forall B ARx, fs_iface tfibsegs B ARx -> TfibSyms B -> astack_malloc_realizes_x tfibsegs B ARx 3.
 projects/omx-clap-core/fuzz_state/proofs/lib/A/FSClose.v:46:       A15 H_stack_malloc_3      lemma fs_stack_malloc_3 <- FSxU.stack_malloc3_contractU_x (A/FSxU.v:39)
@@ -431,13 +431,13 @@ projects/omx-clap-core/fuzz_state/proofs/lib/A/FCm3s.v:527:Corollary stack_mallo
 projects/omx-clap-core/fuzz_state/proofs/lib/B/FCm3s.v:528:Corollary stack_malloc3_contract_x : forall B ARx, fs_iface tfibsegs B ARx -> TfibSyms B -> astack_malloc_realizes_x tfibsegs B ARx 3.
 
 # Result: six image-B donors of this form (lib dir of the asan-ubsan image, release ref = last commit touching the files
-# before the move 48907dc7e8ca, so proofs/<unit>/lib/... exists there and the ref's projects/<unit>/harness.yaml pins the image):
-#   plugin-hostd/fuzz_command  B/Rt/RtSM3T.v + RtSM3.v (+ RtSMxA.v, shared with class 5)   781f46bc05cd (merge of the release 6b559e1f0184; same blobs)
-#   libreac/fuzz_boxreg        B/Rt/StackMalloc3Tbl.v + StackMalloc3.v                     ee71d1fd3fcf (release)
-#   libreac/fuzz_identity      B/Rt/StackMalloc3Tbl.v + StackMalloc3.v                     cffeac4df63e (release)
-#   libreac/fuzz_disco         Y/Rt/StackMalloc3Tbl.v + StackMalloc3.v                     b5cf457a8820 (release; it releases no asan_ubsan theorem)
-#   omx-clap-core/fuzz_state   B/FCimg.v + FCm3r.v + FCm3s.v                               d0e2eea9a341 (release)
-#   omx-clap-core/fuzz_preset  AU/FCimgB.v + FCm3r.v + FCm3s.v                             4cda83dac850 (the port re-pin with its proofs)
+# before the move, so proofs/<unit>/lib/... exists there and the ref's projects/<unit>/harness.yaml pins the image):
+#   plugin-hostd/fuzz_command  B/Rt/RtSM3T.v + RtSM3.v (+ RtSMxA.v, shared with class 5)   (merge of the release; same blobs)
+#   libreac/fuzz_boxreg        B/Rt/StackMalloc3Tbl.v + StackMalloc3.v                     (release)
+#   libreac/fuzz_identity      B/Rt/StackMalloc3Tbl.v + StackMalloc3.v                     (release)
+#   libreac/fuzz_disco         Y/Rt/StackMalloc3Tbl.v + StackMalloc3.v                     (release; it releases no asan_ubsan theorem)
+#   omx-clap-core/fuzz_state   B/FCimg.v + FCm3r.v + FCm3s.v                               (release)
+#   omx-clap-core/fuzz_preset  AU/FCimgB.v + FCm3r.v + FCm3s.v                             (the port re-pin with its proofs)
 # The other class-3 walks pass 3 lists state another predicate (stack_malloc_contract RTA 3, stack_malloc3_contract RTA,
 # N5_stack_malloc3, stack_malloc_x_contract RTA 3, stack_malloc_contract_g RTA 3, astack_mallocA_stmt): other frameworks, not
 # astack_malloc_realizes, so not donors of this unit's hypothesis.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proof terms re-threaded to the revision's definitions, statements written out as text. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -113,7 +114,7 @@ Section MallocLarge.
      into alloc_sec_sreach's disjunction by lia.  Stating it this way keeps the frozen
      As/AG_MallocLarge.v proof applicable unchanged.
      FAITHFULNESS CONTROL (rule 22c): `About GAP` on the encoded original here, printed by
-     a farm round (image 2c6b6db8), reads this text minus the last
+     a build-cluster round (image 2c6b6db8), reads this text minus the last
      conjunct, character for character, and identically on both sides. *)
   Hypothesis GAP : exists g : word, bv_unsigned g mod page_size = 0 /\ 0 < bv_unsigned g /\ bv_unsigned g + msz <= alloc_top (m_vmmaps mo)
                                     /\ region_free (vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo)) g (wz msz) = true
@@ -150,14 +151,14 @@ Section MallocLarge.
 Proof.
     (* LPS revision repair (75d69e00, checker 2c6b6db8).  The frozen KReplay.run1z proof of this
        theorem transported GAP under a hard-coded FOUR-conjunct motive, so it cannot carry the
-       fifth conjunct the revision added to GAP: a farm round reports
+       fifth conjunct the revision added to GAP: a build-cluster round reports
        "Illegal application ... eq_ind_r ... which should be a subtype of (fun v => ...)
        (m_vmmaps mo)".  There is no recorder and a blob is never edited or re-encoded, so the
        proof is written out as explicit Rocq text (rule 11g), in the shape As/AS_CombinedLarge.v
        and As/AS_LargeAlloc.v already use in this tree, where the transport motive is recomputed
        from GAP at application time by rewrite ?(same_but_materialized_vmmaps _ _ SBM1) ...;
        try eassumption.  Every literal is this tree's own, printed from this file's own
-       definitions by a farm round: AINST = 1821656, and malloc_large_head_post's
+       definitions by a build-cluster round: AINST = 1821656, and malloc_large_head_post's
        frame aframe (sp + -2144) (wz 430168) sp (wz size) (wz 593408) (wz 1) (sp + -2128)
        (sp + -81) s6 .. s11.  No donor address is transposed: the caller's return address is
        taken from the goal by a match. *)

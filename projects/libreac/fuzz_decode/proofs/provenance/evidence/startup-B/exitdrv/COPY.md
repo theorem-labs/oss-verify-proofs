@@ -5,7 +5,7 @@ named in a record they cited by its path in the start-up writer's work directory
 since that commit line 5 cites this directory's `EXITDRV.md` (`README.md`, "Where the headers point"). This directory
 holds that record, `EXITDRV.md`, and `exitdrv.run2.out`, the stdout of the run that wrote both files. In both, a named
 token is put in where the original names a host path, a worker, an internal tool, a lane, or a path into a worker's
-own work directory. Nothing else differs. `copycheck.py` beside this file proves it from the original's bytes in git.
+own work directory. Nothing else differs, except that line 5 of EXITDRV.md now names, in place of the donor's internal branch and commit, the public commit that holds the same donor folder. For the copy as it was before that change to line 5, `copycheck.py` beside this file proves it from the original's bytes in git.
 `README.md` states the record's one erratum (image B) and where the lib headers point.
 
 ## 1. The record the image-B headers cite
@@ -64,7 +64,7 @@ number, and no line is added or removed.
 
 `EXITDRV.md` has 26 spans (HUB 1, OWNER_WORKER 2, PORTER_WORKER 4, MAP_TOOL 3, MAP_KIT 1, LANE_1 1, LANE_2 1, LANE_3 1,
 WORKDIR 7, WORKDIR_NOTE_1 2, WORKDIR_NOTE_2 2, WORKDIR_LOG 1) and `exitdrv.run2.out` 47 (MAP_TOOL). Dates are kept as
-the original has them, and so is the donor's branch name.
+the original has them; line 5's donor branch and commit were later replaced by the public commit that holds the same donor folder.
 
 `COPY.diff` is the diff original -> copy (one hunk per changed line; the `-` line shows every removed span as
 `<redacted>`). `copy-edits.tsv` lists every span: file, line, byte offset, length, the sha256 of the removed bytes, the
@@ -91,9 +91,9 @@ this table from the originals in git and the files here, and copycheck.py checks
 
 | file | original file sha256 (12 hex) | sha256 as shipped | spans |
 |---|---|---|---|
-| `COPY.diff` | - | `88deff6e22607231096e214c0d0efcd34123fcca8049662e194692222c80196d` | 0 |
-| `EXITDRV.md` | `337cd4a543e5` | `25ddc26fb32cb9b34c3f30b97be458b723f089af0eec37a548ad51582c3d7cf9` | 26 |
+| `COPY.diff` | - | `dae836728811aa119e44494ef9d184927438a0aa8f1110d075848220a79d58e9` | 0 |
+| `EXITDRV.md` | `337cd4a543e5` | `c092e76d22bd5027a6638e37c3d10b593be9dd1e7fad6c55e1a19029f5fdca99` | 26 |
 | `README.md` | - | `0ade8911a3c66275c4e0da380d6f33293ffeca08d5866f35ed2fcff639311639` | 0 |
 | `copy-edits.tsv` | - | `91d9a7055a1b1fb085a3c394e7cf71aff8438cc50b7d291d47dea17e1f68c6a5` | 0 |
-| `copycheck.py` | - | `f143fc4f14cadf4e4d7bb234276c7a54a7ecd17b0a1c4f13614131de1aa74c7c` | 0 |
+| `copycheck.py` | - | `4806c257fee08f5b00f34c0949ecbcdbbdbdf6309427d0bfbbc4100739c457bb` | 0 |
 | `exitdrv.run2.out` | `2dec73eee925` | `24a4e1bdf3c74e45de9635a465f286df217302e93a2a7919b05cc83308bf2d42` | 47 |

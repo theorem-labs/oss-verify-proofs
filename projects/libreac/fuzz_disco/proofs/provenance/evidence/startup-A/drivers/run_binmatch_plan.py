@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """run_binmatch_plan.py DONOR_AB05.v OUT.v --binmatch BINMATCH.json --cgif CGIF_IMAGE --disco DISCO_IMAGE --funcs FUNCS.tsv
 --names TWIN_LISTING -- run binmatch_plan.py and the imgref.py it imports (copy as found, not of record: the tools that
-produced the AB05 plan body, tools/startup-cited/binmatch_plan/7f058fcb8e4a/ at registry commit 5fd6732f0003, sha256
+produced the AB05 plan body, tools/startup-cited/binmatch_plan/7f058fcb8e4a/, sha256
 7f058fcb8e4a, 064874159929), both unchanged, from TOOLS/plan/ on these inputs.
 
 binmatch_plan names its function pairing as a host-path constant (BM) and takes DONOR_AB05.v OUT.v from sys.argv; imgref

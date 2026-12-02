@@ -1,6 +1,6 @@
-# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs
+# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs (later, line 5's donor branch and commit were replaced on both sides by the public commit that holds the same donor folder)
 --- original/EXITDRV.md (sha256 337cd4a543e524427f97317c58e593077da71c65186ba04ddd41b09402f15c6f)
-+++ copy/EXITDRV.md (sha256 25ddc26fb32cb9b34c3f30b97be458b723f089af0eec37a548ad51582c3d7cf9)
++++ copy/EXITDRV.md (sha256 c092e76d22bd5027a6638e37c3d10b593be9dd1e7fad6c55e1a19029f5fdca99)
 @@ -3,1 +3,1 @@
 -<redacted> / <redacted>, 2026-10-29. Read-only on every git tree; nothing built, committed or pushed. rule 24:
 +OWNER_WORKER / LANE_1, 2026-10-29. Read-only on every git tree; nothing built, committed or pushed. rule 24:
@@ -8,8 +8,8 @@
 -no function proved — only numerals moved and module paths renamed. Owner of the decode files: <redacted>; porter:
 +no function proved — only numerals moved and module paths renamed. Owner of the decode files: OWNER_WORKER; porter:
 @@ -5,1 +5,1 @@
--<redacted>. Donor: `proofs/cgif/cgif_file_fuzzer` at `origin/ossv/recipes c8557374ad2e` (hub `<redacted>`).
-+PORTER_WORKER. Donor: `proofs/cgif/cgif_file_fuzzer` at `origin/ossv/recipes c8557374ad2e` (hub `HUB`).
+-<redacted>. Donor: `proofs/cgif/cgif_file_fuzzer` at `theorem-labs/oss-verify-proofs@a6839bb9e433` (hub `<redacted>`).
++PORTER_WORKER. Donor: `proofs/cgif/cgif_file_fuzzer` at `theorem-labs/oss-verify-proofs@a6839bb9e433` (hub `HUB`).
 @@ -7,1 +7,1 @@
 -## 0. Deliverables (all under <redacted>/)
 +## 0. Deliverables (all under WORKDIR/)

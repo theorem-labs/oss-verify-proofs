@@ -1,9 +1,11 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -98,7 +100,7 @@ Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section Prologue.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Lemma it_prologue_t : forall Rb l M MD T (sp v1 v4 v5 v8 v9 v10 v11 v12 v13 v14 v15 v18 v19 v20 v21 v22 v23 v24 v25 v26 v27 : Z),
   m_halted MD = None ->
   zget_l Rb l kSP = sp -> zget_l Rb l kRA = v1 -> zget_l Rb l kGP = v4 -> zget_l Rb l kTP = v5 ->
@@ -158,7 +160,7 @@ Ltac clear_regs := repeat match goal with H : zget _ _ = _ |- _ => clear H | H :
 Ltac close_pregs := unfold pregs; split_conj; zreg.
 
 Section U7IT.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (ty : codetype) (lf : Z -> Z) (lens_ofs codes nx bits : Z) (cf wf : Z -> Z) (p pb sp ret vgp vtp zc : Z).
 Hypothesis C : itc ty lf lens_ofs codes nx bits cf wf p pb sp ret 208 zc.
 
@@ -625,8 +627,8 @@ Proof.
   assert (D : exists q, p = 16 * q). { apply Z.mod_divide in Hpal; [|lia_std]. destruct Hpal as [q Hq]. exists q. lia_std. }
   destruct D as [q Hq]. change (2 ^ 2) with 4.
   destruct Hpb as [E|E]; rewrite E; (split; [rewrite Hq | lia_std]).
-  - replace (16 * q + 136) with ((4 * q + 34) * 4) by lia_std. apply Z_mod_mult.   (* a worker 1.4: lenbits at 136 *)
-  - replace (16 * q + 140) with ((4 * q + 35) * 4) by lia_std. apply Z_mod_mult.   (* a worker 1.4: distbits at 140 *)
+  - replace (16 * q + 136) with ((4 * q + 34) * 4) by lia_std. apply Z_mod_mult.   (* 1.4: lenbits at 136 *)
+  - replace (16 * q + 140) with ((4 * q + 35) * 4) by lia_std. apply Z_mod_mult.   (* 1.4: distbits at 140 *)
 Qed.
 
 (* [comment removed for export] *)

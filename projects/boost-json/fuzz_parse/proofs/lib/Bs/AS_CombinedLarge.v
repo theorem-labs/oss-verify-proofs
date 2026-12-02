@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -72,7 +73,7 @@ Section CombinedLarge.
      sr_mmap_kernel_MS, exactly as As//Bs AS_LargeAlloc.v now carry it: large_alloc_sreach, which
      this file applies, demands it, and g is GAP's own witness, so it must come from above.
      FAITHFULNESS CONTROL (rule 22c): `About GAP` on the encoded original, printed by
-     a farm round, reads this text minus the last conjunct, character for
+     a build-cluster round, reads this text minus the last conjunct, character for
      character.  It carries no address and no literal, and is the same on both sides. *)
   Hypothesis GAP : exists g : word, bv_unsigned g mod page_size = 0 /\ 0 < bv_unsigned g /\ bv_unsigned g + msz <= alloc_top (m_vmmaps mo)
                                     /\ region_free (vm_reserved (m_vmmaps mo) ++ vm_maps (m_vmmaps mo)) g (wz msz) = true
@@ -154,14 +155,14 @@ Proof.
     clear ENV INST64 NRES SST MTX GST TST PA PAJ ST1 ENV1.
     transport_after_call asegs m m1 MU1 WM1. clear MU1 WM1.
     (* LPS revision repair (75d69e00, checker 2c6b6db8).  transport_after_call DROPS the
-       saved-register frame FR1 here — a farm round printed
+       saved-register frame FR1 here — a build-cluster round printed
        "note: dropping hypothesis (not provably disjoint from callee footprint): FR1" and then
        the unclosed goal rw_cells asegs m2 (bv_unsigned sp + -48) [...], which is exactly that
        frame.  So carry it over by hand, with the same lemma the tactic uses, and discharge the
        disjointness from this tree's own stack bound (HI: lo + 512 <= bv_unsigned sp; the callee
        was entered at sp - 48, so its footprint stops below this frame). *)
     (* The one region region_decide cannot place is the shadow of the new chunk
-       (a farm round printed exactly that conjunct and no other).  It is below
+       (a build-cluster round printed exactly that conjunct and no other).  It is below
        the stack by this tree's own chain: BND gives sh a + msz / 8 <= sh aceil, acb's ACEILB
        gives sh aceil <= 0x10007fef8000 < 0x7fff7f800000 <= aceil, LO gives aceil <= lo and HI
        gives lo + 512 <= bv_unsigned sp.  No literal of mine: every number is ACEILB's. *)
@@ -197,7 +198,7 @@ Proof.
     replace ((msz - 4096 - size) / 8) with (msz / 8 - 512 - size8) in SHT2 by (clear - SZ MQ; Z.div_mod_to_equations; lia).
     senv_at ENV2 MU3 WM3 ENV3. clear ENV2.
     (* Same shape as FR1: transport_after_call drops the poisoned-header shadow over seg2
-       (a farm round left exactly u8arr asegs m3 (sh a) (repeat (b8 250) 512)
+       (a build-cluster round left exactly u8arr asegs m3 (sh a) (repeat (b8 250) 512)
        unproved on the last line).  Carry every m2 u8arr over by hand first. *)
     lazymatch type of MU3 with
     | munch ?W _ _ =>

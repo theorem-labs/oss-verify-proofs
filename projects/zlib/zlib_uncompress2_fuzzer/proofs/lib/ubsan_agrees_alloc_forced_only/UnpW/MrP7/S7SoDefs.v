@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -55,7 +57,7 @@ Record so_wmode {RCa1 : RunCtx}  (mem : word -> option byte) (k : nat) : Prop :=
   som_lbf   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 0x22e08) 4 = Some (word_to_le_bytes 4 (Z_to_bv 64 4294967295));
   som_bytes : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 0x93690) (length (Spec.zero_lines k)) = Some (Spec.zero_lines k)
 }.
-Arguments SO_WMODE {RCa1}.  (* a worker (A1) tool *)
+Arguments SO_WMODE {RCa1}.
 
 (* [comment removed for export] *)
 Definition so_agree (mem mem' : word -> option byte) : Prop :=
@@ -154,7 +156,7 @@ Record pf_pre {RCa1 : RunCtx}  (mem : word -> option byte) (sp : word) (can : Z)
   pp_got   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 0x21c48) 8 = Some (word_to_le_bytes 8 (Z_to_bv 64 0x93228));
   pp_can   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 0x93228) 8 = Some (word_to_le_bytes 8 (Z_to_bv 64 can));
   pp_can64 : 0 <= can < 2 ^ 64 }.
-Arguments PF_PRE {RCa1}.  (* a worker (A1) tool *)
+Arguments PF_PRE {RCa1}.
 
 (* [comment removed for export] *)
 Definition so_regions (sp : word) : list (word * Z) :=
@@ -183,7 +185,7 @@ Definition printf0_first_stmt {RCa1 : RunCtx}  : Prop :=
     pf_pre mem sp can -> so_pristine mem ->
     getr regs 1 = Z_to_bv 64 0x14c78 -> getr regs 2 = sp -> getr regs 11 = Z_to_bv 64 0 ->
     fd_lookup (m_fds model) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1)) ->
-    m_channel_reader model = true ->   (* a worker port727: LibWritev's premise *)
+    m_channel_reader model = true ->   (* LibWritev's premise *)
     m_halted model = None -> m_vm_lazy model = [] ->
     K [] ->
     (forall regs' mem',

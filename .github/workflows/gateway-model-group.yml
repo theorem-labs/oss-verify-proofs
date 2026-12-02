@@ -1,0 +1,175 @@
+# gateway-model-group.yml: the jobs that build the model gateway's formal model (dev/gateway-model/)
+# and run its checks in a merge queue group.  pr.yml's job gateway_model calls this workflow in every merge
+# queue group that plan and lint passed, and its `required` reads the call's result.  This file's first job, route,
+# decides whether the others run: only in a group that changes what they read (dev/gateway-model/ci/README.md of the
+# internal repository says when and why).  The checks are `gateway_model / route`, `gateway_model / build`,
+# `gateway_model / mutants (K)` and `gateway_model / gather`.
+#
+# .github/workflows/gateway-model.yml runs the same jobs on demand on a pull request (build, mutants and model).
+# dev/gateway-model/tests/workflow.py holds the jobs of the two files to the same local actions, runners, time limits,
+# scopes, matrix and sparse checkouts, so the steps exist once, under dev/gateway-model/ci/.  A local action is read
+# from the checked-out tree when its step runs, so each job checks out first, and a job that does not run reads
+# nothing.
+#
+# A release carries this file, because the pr.yml it carries calls it: GitHub fails to start a run whose called
+# workflow is missing, whatever the calling job's `if:` says.  A released tree holds no dev/gateway-model/, so there
+# route answers false and nothing else runs.  The jobs ask for no scope that the calling job does not grant
+# (contents: read and packages: read): GitHub fails to start a run whose called job asks for more.
+name: gateway-model-group
+on:
+  workflow_call:
+permissions: {}
+# No job reads or writes the Actions cache (CI rule 9).
+cache-mode: none
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  route:
+    name: route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read   # the checkout, and the fetch of the group's base
+    outputs:
+      run: ${{ steps.route.outputs.run }}
+    env:
+      BASE: ${{ github.event.merge_group.base_sha }}
+      ROUTE: dev/gateway-model/ci/route.sh
+    steps:
+      # The group's head without blobs but the two files the base's route.sh reads from it, release.yaml and pr.yml.
+      # The credentials stay for git: the steps fetch the group's base, and read the blobs of the base's route.sh,
+      # inputs.ere, tools/oft/requirements.txt, release.yaml and pr.yml, with contents: read.  Nothing else of the head
+      # is checked out: the route runs the base's copies.
+      - if: github.event_name == 'merge_group'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: true
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /release.yaml
+            /.github/workflows/pr.yml
+      - id: base
+        if: github.event_name == 'merge_group'
+        run: |
+          git cat-file -e HEAD:dev/gateway-model 2>/dev/null || { echo "model=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          echo "model=true" >> "$GITHUB_OUTPUT"
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$BASE"
+          [ -z "$(git ls-tree --name-only "$BASE" -- "$ROUTE")" ] || echo "script=true" >> "$GITHUB_OUTPUT"
+      # Python, and the PyYAML that the base's route.sh reads release.yaml and pr.yml with, only where the route step
+      # runs the base's script.  The packages are the pins of the base's tools/oft/requirements.txt, hash-pinned and
+      # read from git, as pr.yml's steps that run the base's tools install them, and never the head's: pip would
+      # install the packages a change names, with their console scripts ahead of git and grep on PATH, in the job that
+      # routes the change's own build, so the change could skip it.
+      - if: steps.base.outputs.script == 'true'
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - if: steps.base.outputs.script == 'true'
+        run: |
+          git cat-file blob "$BASE:tools/oft/requirements.txt" > "$RUNNER_TEMP/gw-requirements.txt"
+          python -m pip install --quiet --require-hashes -r "$RUNNER_TEMP/gw-requirements.txt"
+      # The route itself is dev/gateway-model/ci/route.sh of the internal repository, beside the jobs' local actions,
+      # and the step runs the group's base's copy, read with git cat-file blob, so that a change cannot narrow it to
+      # skip its own build.  A base without the script (the group that adds it) routes the jobs; a base script that
+      # git cannot read as a blob (a directory, or a blob git cannot fetch), or that fails, fails the step; and a
+      # released tree, which holds no dev/gateway-model/, answers false.
+      - id: route
+        env:
+          EVENT: ${{ github.event_name }}
+          MODEL: ${{ steps.base.outputs.model }}
+          SCRIPT: ${{ steps.base.outputs.script }}
+        run: |
+          if [ "$EVENT" != merge_group ]; then
+            why="this $EVENT run is no merge queue group (on a pull request the label check-model runs .github/workflows/gateway-model.yml)"
+          elif [ "$MODEL" = false ]; then
+            why="the head tree holds no dev/gateway-model/"
+          elif [ "$MODEL" != true ]; then
+            echo "::error::the step base answered model=$MODEL, neither true nor false: the gateway_model jobs cannot be routed"; exit 1
+          elif [ "$SCRIPT" != true ]; then
+            echo "gateway_model: the group's base holds no $ROUTE: the gateway_model jobs build the model and run its checks"; echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          else git cat-file blob "$BASE:$ROUTE" > "$RUNNER_TEMP/gw-route.sh"; exec bash --noprofile --norc -eo pipefail "$RUNNER_TEMP/gw-route.sh"; fi
+          echo "gateway_model: $why: the gateway_model jobs do not run"; echo "run=false" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build
+    needs: route
+    if: needs.route.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    # 180 minutes rest on the build measured in run 45362438484 of gateway-model.yml, as dev/gateway-model/ci/README.md
+    # of the internal repository records.
+    timeout-minutes: 180
+    permissions:
+      contents: read   # the sparse checkout
+      packages: read   # to pull the pinned checker image from ghcr.io
+    steps:
+      # Only what the checks read: the full tree and the checker image do not fit together on a hosted runner's disk.
+      # tests/workflow.py reads the three workflow files, and tests/cut.py reads pr.yml.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dev/gateway-model/
+            /tools/
+            /toolchain/allowed-axioms.txt
+            /release.yaml
+            /.github/workflows/gateway-model.yml
+            /.github/workflows/gateway-model-group.yml
+            /.github/workflows/pr.yml
+      - uses: ./dev/gateway-model/ci/build
+
+  mutants:
+    name: mutants (${{ matrix.leg }})
+    needs: route
+    if: needs.route.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    # 180 minutes, the build's limit, rest on the slowest leg measured, in run 45727495974 of gateway-model.yml, as
+    # dev/gateway-model/ci/README.md of the internal repository records.
+    timeout-minutes: 180
+    permissions:
+      contents: read   # the sparse checkout
+      packages: read   # to pull the pinned checker image from ghcr.io
+    strategy:
+      # a failure in one leg must not cancel the others: each leg's answer is about other mutants
+      fail-fast: false
+      matrix:
+        leg: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dev/gateway-model/
+            /tools/
+            /toolchain/allowed-axioms.txt
+            /release.yaml
+      - uses: ./dev/gateway-model/ci/mutants
+        with:
+          index: ${{ strategy.job-index }}
+          total: ${{ strategy.job-total }}
+
+  gather:
+    name: gather
+    needs: [route, build, mutants]
+    # !cancelled(): a build or a leg that failed still gets its verdict here, from the gather action's first step
+    if: ${{ !cancelled() && needs.route.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    # 10 minutes rest on the gathering measured in run 45362438484 of gateway-model.yml, as
+    # dev/gateway-model/ci/README.md of the internal repository records.
+    timeout-minutes: 10
+    permissions:
+      contents: read   # the sparse checkout
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dev/gateway-model/
+      - uses: ./dev/gateway-model/ci/gather
+        with:
+          build: ${{ needs.build.result }}
+          mutants: ${{ needs.mutants.result }}

@@ -103,7 +103,7 @@ Section S.
              v0 v8 v16 v24 v240 v328 v512 j544 j552 zti zto zmsg zopq zadl' zres zp1 zp2 zp3 havedict dmax check' total back was pad) ->
     evtF bsegs RNG POST
       (MS (mkR (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 (l_SPA ly)) gp tp x5 x6 x7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
-               (* [U14B] A2 2026-11-12: the 1.4 file at 0x937ec (LV_RS's file at 0x937d4, then 0x937d4 .. 0x937e8): a3 = &flags
+               (* the 1.4 file at 0x937ec (LV_RS's file at 0x937d4, then 0x937d4 .. 0x937e8): a3 = &flags
                   (S + 28; 1.3.1 had it in a4), a4 free; the 1.4 homes s4 = out - avail_out, s5 = shadow base,
                   s8 = shadow(F0), s10 = the return value (1.3.1: s5, s9, s4, s6) *)
                x10 (Z_to_bv 64 ((t_out st - (c_osz cx - t_cout st)) mod 4294967296)) x12 (Z_to_bv 64 (c_p cx + 28)) x14 x15 x16

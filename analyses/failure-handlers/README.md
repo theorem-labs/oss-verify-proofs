@@ -18,7 +18,9 @@ cannot stand for a new commit. `facts.py --from-tree` (a refresh, or a
 hold-state run) adds the pin to a carried `none` row that names no commit when
 the carried facts pin the library commit of the tree they are written onto: for
 a refresh, the base's tip; for a hold-state run, which writes a tree's facts
-back onto itself, whenever the project pins one. The scan is
+back onto itself, whenever the project pins one. For a refresh of a project the
+base does not have, such a row came with the carried facts and was read at their
+pin: it gets that pin, or the refresh stops if they pin nothing. The scan is
 `tools/enroll/ci/handler-scan`, which reads each fuzz target's binaries in the
 build job; the judgement's `failure_handlers_evidence` names it as
 `handlers/<harness>.txt` ([tools/enroll/JUDGEMENT.md](../../tools/enroll/JUDGEMENT.md)).
@@ -26,11 +28,13 @@ The rows before the enrollment workflow were written by hand, from the survey
 that set the fact.
 
 `tools/enroll/ci/ledger-pins analyses/failure-handlers/failure_handlers.tsv`,
-run from the repository's root, prints each `none` row and the pin it names,
-and exits 1 for a row that does not name its project's `library.commit` (or
-`archive_sha256`), or, for a project with no `library` block, any commit. No CI
-job runs it: a facts pull request written before `facts.py` named the pin holds
-rows that would fail it.
+run from the repository's root, prints each `none` row and the pin it names, and
+exits 1 for a row that does not name its project's `library.commit` (or
+`archive_sha256`), or, for a project with no `library` block, any commit.
+`pr.yml`'s `outside_inputs` job runs the base's copy of it, and `required` fails
+on it, for each pull request (merged with its base) and merge queue group that
+changes a file here, a `projects/<p>/project.yaml` or the script: a pull request
+that moves a project's pin brings that project's `none` rows to the new pin.
 
 | column | meaning |
 |---|---|

@@ -11,7 +11,7 @@ upstream:
   repository: https://github.com/madler/zlib
   commit: 99623ef7097352da7993ba614161fd6a311e046e
   licence: Zlib
-  patch_count: 8
+  patch_count: 13
   licence_evidence: 'LICENSE of the repository at the pinned commit 99623ef7 ((C) 1995-2026 Jean-loup Gailly and Mark Adler:
     the Zlib licence), the text in LICENSES/zlib-LICENSE'
 oss_fuzz:
@@ -37,25 +37,25 @@ harness:
   - A small driver reads the input file, calls the harness one to four times and prints each return value.
 port:
   repository: theorem-labs/oss-verify
-  commit: 23e806fe4e4217abcc7fab4419f665f5277a602c
+  commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
   path: projects/zlib
   tools:
-    commit: 23e806fe4e4217abcc7fab4419f665f5277a602c
+    commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
     paths:
     - src/
     - seeds/
     - infra/
-    built: 23e806fe4e4217abcc7fab4419f665f5277a602c
+    built: 7d8606d83a8b0e57b3e149512c4c3542021fcf76
     how: 'the build ran oss-verify''s src/, seeds/ and infra/ at this commit on its own projects/zlib/ (oss-verify check --no-shell
-      --twice zlib): the commit built (oss_verifier.commit in port/manifest.yaml, modified false) is this commit'
+      --twice zlib): the commit built (oss_verifier.commit in port/manifest.yaml, modified false) is 7d8606d83a8b0e57b3e149512c4c3542021fcf76,
+      which tools/enroll/port-commit makes of this commit'
   asset:
     file: zlib-port.tar.zst
-    bytes: 819355
-    sha256: 14f04792d8797c4e96dd7a7326100e52ae4a0dddb340cba86124f09c457c87c0
+    bytes: 984394
+    sha256: 4d030ba29325e7f19946cad0e4c1898b6d069d08312ae858bda8575f07808a1f
   files: port/projects/zlib/ (the port's files for the project at the commit, less its seed corpora and other binary or derived
     files, which the port archive carries) and port/manifest.yaml (the manifest of PYTHONPATH=src python3 -P -m oss_verify
-    check --twice, less its host keys and the local ids of its docker images, and with the full path in the toolchain image
-    of each file its uninstrumented lists name, from the same run's link records)
+    check --twice, less its host keys)
   patches:
   - file: zlib-checksum_fuzzer.0001-inflate-memerr-totals.patch
     sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
@@ -81,6 +81,21 @@ port:
   - file: zlib-minigzip_fuzzer.0003-oss-fuzz-16429.patch
     sha256: 3aa6a715c6f40375527941e2da7451c95f148f5b8b0d6aadf0a82c58df101a7b
     harness: minigzip_fuzzer
+  - file: zlib-minigzip_fuzzer.0004-uncompress-failure-skips-check.patch
+    sha256: 1c1bb4839fa1422a1885ffcad9d94014e671c9058f2c5e7a1b8795d883c81a05
+    harness: minigzip_fuzzer
+  - file: zlib-sysfail_fuzzer.0001-inflate-memerr-totals.patch
+    sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
+    harness: sysfail_fuzzer
+  - file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
+    sha256: fc618f25df243634ce717ac90700287ee75da061c134b7f4816e152319da2488
+    harness: sysfail_fuzzer
+  - file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch
+    sha256: deb5cfcea724ffd480e2418e89242a4b8b6e9b77a3e2c610b6f890d1c931a127
+    harness: sysfail_fuzzer
+  - file: zlib-sysfail_fuzzer.0004-gzwrite-finish-reset-on-failed-write.patch
+    sha256: b9e4b8a7249203792c17889963e39186176dbbaf880fff0ccbd86c971862b6b8
+    harness: sysfail_fuzzer
   build_system: 'cmake (projects/zlib/build.sh of the port: oft_build_cmake)'
   how_to_rebuild: 'as docs/reproducing.md: unpack zlib-port.tar.zst and, from it, run PYTHONPATH=src python3 -P -m oss_verify
     check --no-shell --lock <projects/zlib/example_flush_fuzzer/harness.yaml of this repository> zlib; it builds zlib at the
@@ -122,22 +137,22 @@ binaries:
   sha256: 3a2562dbf13147b0e4e76fe53e7424b1b1a48d7219c9d8e83b91683085cc066d
 binary_asset:
   file: zlib-bin.tar.zst
-  bytes: 1912423
-  sha256: 07ea992e0d07e50314b8f4feefb6c594efa43fc927ad25e5411013a54a34211e
+  bytes: 2363201
+  sha256: 4ec9158d23b89c9fba31d0663a2634fdce346ff62c71ba86f1fadca441ac04ca
 source_asset:
   src:
     file: zlib-src.tar.zst
-    bytes: 1344591
-    sha256: b75e2eae62532dad6e1bee4c2a1688dbfa340fdf4e976741070b0015f032beb5
+    bytes: 2099066
+    sha256: 1fe6433d1e7b99d6ebd0f153a98055d4677cd2fe5514b94b9ff46008cf102afa
   src_manifest:
     file: zlib-src.MANIFEST.tsv
-    bytes: 25166
-    sha256: 254b6846d2d4faa362bbb3101cc9b14e7cc2dc7e74fbc0bab26aa9a399aa28e3
+    bytes: 34386
+    sha256: 32ced9c970f3537335d6337c2e5e2cf17a144e006615e630c309fafafa6de0fd
 rebuild:
-- 'the port''s second build (port/manifest.yaml, rebuild: kind same-host, result identical) gave all 44 binaries of the 11
+- 'the port''s second build (port/manifest.yaml, rebuild: kind same-host, result identical) gave all 56 binaries of the 14
   harnesses the SHA-256s of the first, these four among them'
 proofs:
-  licence: Apache-2.0 OR MIT for the 0 library files that carry Anthropic's licence header; for the proof files whose first
+  licence: Apache-2.0 OR MIT for the 7455 library files that carry Anthropic's licence header; for the proof files whose first
     line says that they state or restate instruction words of the task's compiled program, the licences of the components
     below, whose object code those instruction words are (LICENSES/anthropic-proofs-NOTICE, class 3); MIT, the repository's
     licence (LICENSE), for the other files, which were written for this repository
@@ -188,9 +203,12 @@ licence:
       keeps its own licence)
     texts:
     - LICENSES/static-asan-LICENSE
-  - component: Theorem Labs file-input driver and build recipe (recipe/src/, recipe/targets/*/plugin.c)
+  - component: 'the OSS Verify port''s driver (infra/base-builder/driver/: cli.c, adapter.c and the headers they include,
+      and the seals wrap_getenv.c, wrap_mkstemp.c and wrap_getpid.c), linked into every build'
     files: '-'
-    licence: MIT
-    evidence: LICENSE of this repository (MIT, Theorem Labs, PBC)
+    licence: MIT OR Apache-2.0
+    evidence: 'NOTICE of theorem-labs/oss-verify at 4cea2ff, lines 7 and 8: "The driver, infra/base-builder/driver/, is licensed
+      under the MIT licence (LICENSES/MIT.txt) or the Apache License, Version 2.0, at your option (MIT OR Apache-2.0)"'
     texts:
-    - LICENSES/oss-fuzz-theorems-LICENSE
+    - LICENSES/oss-verify-MIT.txt
+    - LICENSES/oss-verify-LICENSE

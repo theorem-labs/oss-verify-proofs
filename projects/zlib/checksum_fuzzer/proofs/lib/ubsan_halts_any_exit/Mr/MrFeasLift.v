@@ -116,7 +116,7 @@ Proof.
     { unfold map_contains. apply existsb_exists. exists (went b nb). split; [exact A5|]. rewrite Ua, Un. unfold elo, ehi in B5, B6. rewrite B5.
       replace (bv_unsigned (fst (went b nb)) + bv_unsigned (snd (went b nb))) with (b + nb) by (symmetry; exact B6).
       rewrite (proj2 (Z.leb_le _ _)) by lia. rewrite (proj2 (Z.leb_le _ _)) by lia. reflexivity. }
-    (* port727 (): the range misses the vDSO pair: it lies in a mapped entry, every mapped entry is
+    (* the range misses the vDSO pair: it lies in a mapped entry, every mapped entry is
        free of the reserved ledger (kl_mres), and the pair is in that ledger (kl_vin). *)
     assert (Hvd : region_free (vdso_reserved (m_kernel mo) (vdso_top h)) aw nw = true).
     { apply region_free_sep. intros y Hy.

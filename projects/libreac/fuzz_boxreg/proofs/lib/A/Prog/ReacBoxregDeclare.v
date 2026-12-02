@@ -23,7 +23,7 @@
    8160 bytes, more than one ESTACK, so the stack below the call's sp is 2 * ESTACK and
    REAC_BOXREG_DECLARE_STK = own frame 96 + max (LOWEST_FREE_BASE_STK, 2 * ESTACK); __asan_memset needs only
    ESTACK. The snprintf post lets f10 and fcsr change (a Theorem Labs lane's A/Prog/vsnprintf_wrap_c.v 88-100, and a Theorem Labs lane's
-   shared post 401616133a7 FMsnprintfShared.v:142-145), so since 82db7cf8c7c asnprintf_realizes returns at some fx'
+   shared post FMsnprintfShared.v:142-145), so since a commit asnprintf_realizes returns at some fx'
    and this function's post is apost_baseF's: f registers equal except f10, fcsr the entry's or rounding mode 0.
    Format strings (.rodata): 0x20d40 "%s" (bytes 25 73 00) is the listing's A_OBJ 10, built by the auipc/addi
    pair at 0x81974 / 0x81978 (A_declare_fmtP). 0x20d60 (A_OBJ 11) is "" (one 00 byte), reac_boxreg_set_name's
@@ -163,7 +163,7 @@ SRr SEGS W (cfg_at SEGS A_reac_boxreg_declareP regs mem md)
    each piece starts the symbolic engine afresh. Every __asan_report_* branch is refuted by the engine's shadow
    entries: the registry block (and a row of it) is addressable by the block law of AR (dshent_block). *)
 (* a Theorem Labs lane's continuation lemma srr_fx_continue, relocated (lib/A/Rt/FMsnprintfSx.v, from
-   a working branch ad235a56db0 proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSx.v); cited
+   proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSx.v); cited
    qualified at the snprintf call. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require FMsnprintfSx.
 (* amem8_of_block (lib/A/Rt/SnprintfAmem.v): the name's amem_range over |s| + 8 bytes (R2's P3) from its heap

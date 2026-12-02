@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YK15.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from this unit's Reusable/YK15.v as libreac/fuzz_identity's lib/BudgetWit/Rzb.v is made from that unit's Reusable/YK15.v: the code is identity's Rzb.v cut to grant_ok, grant_ok_instr, grant_ok_nonalloc, grant_ok_no, grant_ok_exit, grant_ok_budget and sstep_acfg_of_grant, with this unit's module paths, over this unit's Reusable/YK15.v and Reusable/R/Cfg.v (this unit's YK15.v is libreac/fuzz_knock's byte for byte after module-path normalisation, not identity's); the module here is BudgetWit.AW.Rzb_w.  This unit's own lib/BudgetWit/Rzb.v is not used: it defines four of the six names YK18_w needs (grant_ok, grant_ok_instr, grant_ok_no, grant_ok_exit), its grant_ok asks only for the budget mark's answer, and it has neither grant_ok_budget nor sstep_acfg_of_grant, which YK18_w's bnode_of_grant needs; the second cannot be derived from it, since it needs Cfg.acfg_nonspurious, whose premise is that the pending call is none of the four allocation numbers, which that grant_ok does not give. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pages; the model's step and syscall-input changes). *)
+(* Modified by Theorem Labs, 2026-11: the doc comment at the head of the code says that grant_ok is a definition and the six other names are lemmas, here as in libreac/fuzz_identity's lib/BudgetWit/Rzb.v, and that the rest of that file also holds YK15's node lemmas restated over rzb. *)
 From OSSVerify.Proofs.libdiginet.fuzz_codec.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
@@ -30,9 +31,9 @@ Open Scope bv_scope.
     It gives the budget mark's answer as well ([grant_ok_budget],
     [Run.alloc_budget_refused_b_outside]).
 
-    These are libreac/fuzz_identity's lib/BudgetWit/Rzb.v lemmas of the same
-    names, with their proofs.  The rest of that file, the relation [rzb] and its
-    soundness, is not used on the usage path and is not kept here. *)
+    These are libreac/fuzz_identity's lib/BudgetWit/Rzb.v declarations of the same names, with their proofs:
+    the definition [grant_ok] and six lemmas. The rest of that file, the relation [rzb], its soundness
+    and YK15's node lemmas restated over [rzb], is not used on the usage path and is not kept here. *)
 
 
 (** If a syscall is pending at [c], it is not an allocation call. *)

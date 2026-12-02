@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (a node's new sys_rob premise, via RomBase; write's new `access_okb` premise; munmap's error arm in node_munmap and srz_munmap; the place_declined_b premise of mmap; spin_shape lemmas over the run's segment list `run_segments`). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
@@ -531,7 +532,7 @@ End WithSegs.
    so the walk is over that list.  Same change, same shape, as THIS FILE'S SIBLING
    [AS/ShapeAlg.shape_run_scfg] (:885-895), which is this lemma with [realizes] for
    [srealizes], already carries the identical repair with this identical citation, and is
-   `ok` in a farm round -- the round in which this file reads `fail`.  So the
+   `ok` in a build-cluster round -- the round in which this file reads `fail`.  So the
    donor is in-unit, already green, and measured by the same instrument as the defect.
    openssl/ct AS/SpinAlg.v:525-548 agrees independently (normalised floor 24 lines against
    this file, i.e. near-identical twins).

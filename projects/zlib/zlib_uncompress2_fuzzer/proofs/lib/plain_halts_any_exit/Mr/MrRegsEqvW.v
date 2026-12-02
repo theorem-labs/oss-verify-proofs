@@ -268,7 +268,7 @@ Proof.
   unfold advance_past_svc, ms_pc; simpl. repeat split; auto.
 Qed.
 
-(* a worker port727 (): the vDSO call arms of Run.sstep. These seven lemmas are a worker's port of
+(* the vDSO call arms of Run.sstep. These seven lemmas are the port of
    Lib/RegsEquiv (edition text , l.242-292), carried over with the one change this file needs: the integer
    registers are related by regs_eqvW here, so set_reg_eqv also uses regs_eqvW_set. *)
 Lemma set_reg_eqv : forall ms ms' r v, ms_eqv ms ms' -> ms_eqv (set_reg ms r v) (set_reg ms' r v).
@@ -353,7 +353,7 @@ Proof.
     exists SError. split; [apply sstep_instr_fault; auto; congruence| exact I].
   - match goal with Hm : mi_account_step segs ms mo = _ |- _ => rewrite Hm in Hres end. destruct (mi_account_step segs ms' mo) as [[ms1' mo1']| |] eqn:E; simpl in Hres; try contradiction.
     exists SError. split; [apply sstep_instr_unmodeled; auto; unfold ms_pc in *; congruence| exact I].
-  - (* a worker port727 (), from a worker's Lib/RegsEquiv port: sstep_vdso_call *)
+  - (*, from the Lib/RegsEquiv port: sstep_vdso_call *)
     match goal with H : mi_account_step segs ms mo = _ |- _ => rewrite H in Hres end.
     destruct (mi_account_step segs ms' mo) as [[ms1' mo1]| |] eqn:E; simpl in Hres; try contradiction.
     eexists. split.

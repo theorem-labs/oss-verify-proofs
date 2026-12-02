@@ -20,7 +20,7 @@
 # the run is the two-image run of record.
 set -eu
 WT=$1 HUB=$2 DD=$3 TD=$4 AL=$5 MODE=${6:---dry}
-REF=781f46bc05cd
+REF=internal
 here=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-$here/out}
 mkdir -p "$OUT"

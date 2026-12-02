@@ -4,7 +4,7 @@
     where every modeled anonymous mmap also offers its errnos.  At [FOCore.alloc_forced_cfg] an errno
     answer is a refusal the state did not force as soon as one grant exists ([mmap_errno_spurious]),
     so beside a grant witness the filtered step only grants ([sstep_cfg_mmap_inv_grant]).  The same
-    facts a worker proved for submission 21 (its MmapSim patch), here over submission 1's own
+    facts proved for submission 21 (its MmapSim patch), here over submission 1's own
     [MmapSim] names. *)
 
 From Stdlib Require Import NArith ZArith List Lia Bool.

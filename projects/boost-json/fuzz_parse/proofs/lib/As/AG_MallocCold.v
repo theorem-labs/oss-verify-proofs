@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -205,7 +206,7 @@ Section MallocColdGlue.
        AMODELX_mat) only ever use NOV/NW/NWA and discard IL1, so the restated guard is never
        discharged and the donor's shape ports unchanged.
        Every literal is THIS tree's own, read out of its own interfaces in
-       a farm round: AIMG_LO = 65536, AIMG_TOP = 7430144,
+       a build-cluster round: AIMG_LO = 65536, AIMG_TOP = 7430144,
        AHI_LO = 17594333495296, ASHADOW_BASE = 2147450880 (so sh AHI_LO = 2201439137792),
        kSpaceSize = 2 ^ 37, and the depot slab is 8 * 32768.  Where a pc or a frame word would
        otherwise be transcribed, the goal supplies it instead: the return address handed to
@@ -518,7 +519,7 @@ Section MallocColdGlue.
          the TH-based intervals (outside by TH's band) and AB / sh AB (above AHI_LO and above
          sh AHI_LO), Wt carries the static region [2760984, 6955312) of this tree, which sits
          between the first two cells and the last two.  Measured on the goal itself in
-         a farm round. *)
+         a build-cluster round. *)
       assert (ZT : forall a, (65536 <= a < 2695432 \/ 6955312 <= a < 7430144) -> outside Wt a).
       { intros a Ha. unfold Wt, depot_W. cbn [outside app]. bands_as (BT & _).
         assert (SHAB : 2201439137792 <= sh AB) by (unfold sh, ASHADOW_BASE; clear - ABlo BND; try acb; Z.div_mod_to_equations; lia).

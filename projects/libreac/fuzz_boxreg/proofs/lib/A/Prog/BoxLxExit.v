@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the journal rule of a call to the stack-frame release entry (aj_stack_free_at of proofs/cgif/cgif_rgb_fuzzer/lib/YC05.v) and the write rule it uses (ajournal_after_write_win of that file), restated over the journal of the cgif_file_fuzzer proof (YCbq.ajournal) as libreac/fuzz_grant holds it; module names. The released shadow span is sf_span cid n (StackFreeDef.v), not n / 8. The rule has no frame_flag_law hypothesis: the facts it needs about the frame's flag byte (owned, an application address, outside the image) come from AR_laws (al_flag, al_client_img). *)
-(* Modified by Theorem Labs, 2026-10: copied by path from libreac/fuzz_grant (a working branch 16327857853; the same text as a working branch c3bfa00452c) with only the module prefix changed to libreac.fuzz_disco. *)
+(* Modified by Theorem Labs, 2026-10: copied by path from libreac/fuzz_grant (a working branch 16327857853; the same text as a commit) with only the module prefix changed to libreac.fuzz_disco. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_disco/lib/Reusable/StackFreeJournal.v, with its module paths and module names changed; 698 of its 821 lines of code are new or changed and 116 lines of the source are left out. *)
 (* The walk of LLVMFuzzerTestOneInput's exit phase X (fuzz_boxreg.asan 0x80e14 .. the `ret` at 0x80f5c) on the
    ASan build, from the cut GI_X of BoxLxDefs.v to the post-condition gb_post of the whole call.

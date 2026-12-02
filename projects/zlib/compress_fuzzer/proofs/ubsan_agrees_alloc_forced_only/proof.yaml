@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/compress_fuzzer/ubsan_agrees_alloc_forced_only
+fingerprint: ff5209f2c70b9bec99d1276ecc013fc22e1826f79f72324f140537152dc7e248

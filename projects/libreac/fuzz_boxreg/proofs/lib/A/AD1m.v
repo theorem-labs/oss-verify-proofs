@@ -3,7 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1m.v, with its module paths changed, names TfibSyms -> BoxregSyms. *)
 (* Modified by Theorem Labs, 2026-10: tfib_lib_site_x proves the call site at the float-state invariant P from the slot tfib_lib_contract_xP (lib/A/ACfn.v), whose call returns at some float state fx' with P fx'. *)
-(* Modified by Theorem Labs, 2026-10: the call site takes the rounding-mode fact FRM0 at fx, which the last conjunct of BoxLibX.v tfib_lib_pre_x now asks (freeze 4 + 5, -pa 86a3b6dc9e3). *)
+(* Modified by Theorem Labs, 2026-10: the call site takes the rounding-mode fact FRM0 at fx, which the last conjunct of BoxLibX.v tfib_lib_pre_x now asks (freeze 4 + 5). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

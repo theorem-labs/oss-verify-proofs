@@ -224,7 +224,7 @@ Section S.
     evtF bsegs RNG POST (MS (mkR x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 (Z_to_bv 64 A) x12 x13 x14 x15 x16 x17 x18 x22 x19 x25 x26 x24 x20 x23 x21 x27 (Z_to_bv 64 sb) x29 x30 x31) FR (Z_to_bv 64 0x8fadc) fc None m (seg_rom bsegs)).
   Proof.
     intros until sb. intros AR CK K.
-    (* [U14B] A2 2026-11-12: the 1.4 check temp is s9 = x25 (0x8fb44 and s9,a1,7), as mover had it *)
+    (* the 1.4 check temp is s9 = x25 (0x8fb44 and s9,a1,7), as mover had it *)
     ck_branchJ 25 0x8fae0 CK. apply K.
   Qed.
 

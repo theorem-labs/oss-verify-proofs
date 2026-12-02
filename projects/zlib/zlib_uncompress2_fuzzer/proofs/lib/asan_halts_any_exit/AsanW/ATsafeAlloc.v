@@ -860,8 +860,8 @@ Proof.
            ++ exact Hk.
            ++ exact HKC.
     +
-      (* port727 c2: aok's AMunmap arm carries AMI's seps and entry_ok ('s maps_subtract munmap,
-         Spec/AsanNodeSem); nothing here reads them (the donor 's own second hunk) *)
+      (* aok's AMunmap arm carries AMI's seps and entry_ok (linux-process-semantics' maps_subtract munmap,
+         Spec/AsanNodeSem); nothing here reads them (the source proofs' own second hunk) *)
       destruct Hok as (Hlen & Ha & Haal & Hce & Hmh & _ & _). cbn [aev_node] in En. injection En as <- <-.
       cbn [evq] in HE.
       rewrite aembed_vis. cbn [aev_tree]. apply TS_event.

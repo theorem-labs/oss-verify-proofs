@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from Drv/U1MainEntry.v for the budget-premise witness: the same proofs over BudgetWit.SRealizes.srealizes, the released srealizes with a no-allocation-call check at each node; only module paths change. *)
 (* Modified by Theorem Labs, 2026-11: launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); ported to LPS 727298f3 (the revised entry stack block, with the strings at its top, and the launch facts; the group id in the auxv; the run's mmap base; the revised stack window). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -319,9 +320,9 @@ Section MainRegs.
 
   (* [main_entry]'s projections take its seven parameters, then the record. *)
   (* [spx_val] is discharged over Section MainEntryProofs' own [Let E]; THIS Section
-     rebinds its own [Let E] at :313, and [rewrite] does not delta-unfold a section
+     rebinds its own [Let E] at :319, and [rewrite] does not delta-unfold a section
      [Let] to unify, so the rewrite has to unfold [E] first.  Measured without it
-     (an earlier farm round, the S twin): registers 2, 12 and 19 -- the only
+     (an earlier build-cluster round, the S twin): registers 2, 12 and 19 -- the only
      [spx] entries of [sr_main] -- reach the close block as [edenot E (spx k)], no
      branch applies, and the miss surfaces at [Qed] naming no register. *)
   Ltac reg_case :=
@@ -411,7 +412,7 @@ Section KnowProofs.
     - split; [lia | exact Hal].
     - lia.
     - (* [stack_window_depth] is an opaque model constant: [lia] does not unfold it
-         (an earlier farm round: "Cannot find witness" here), so name its value. *)
+         (an earlier build-cluster round: "Cannot find witness" here), so name its value. *)
       rewrite ?stack_window_depth_val. split; [lia|]. intros d m Hd Hm.
       (* #38 rule 12i: [main_entry_store_ok_win]'s low premise is now [wok_lo sp0]
          and the row's own bound is [stack_window_depth]; both are normalised to
@@ -500,7 +501,7 @@ Section KnowProofs.
        abstracts a non-arithmetic application as an ATOM and matches atoms
        syntactically, so it sees A's bound and the goal's term as two unrelated
        variables and answers "Cannot find witness".
-       PRINTED on the S twin, not inferred (a diagnostic farm
+       PRINTED on the S twin, not inferred (a diagnostic build-cluster
        round): A came out in the input spelling while the [u_small] side condition
        came out as
          0 <= bv_unsigned (at_random_ptr sp0 (kb_rseq a_kernel) av envv)
@@ -508,11 +509,11 @@ Section KnowProofs.
        -- two spellings of one term.  The same round showed that normalising the
        HYPOTHESES with [reflexivity] equations and [rewrite ? .. in A,B,C,D,F] DID
        NOTHING, so that route is removed rather than left in place: `?` makes a no-op
-       silent, the fallthrough class this file was already bitten by at :345.
+       silent, the fallthrough class this file was already bitten by at :348-351.
        Instead restate the two bounds in THE GOAL'S OWN SPELLING and discharge them by
        [exact], which goes through conversion.  Both are round-backed: the next line
        already proves exactly these two statements and both SUCCEEDED in
-       a later farm round.  No bound is adjusted and nothing is assumed. *)
+       a later build-cluster round.  No bound is adjusted and nothing is assumed. *)
     assert (RA : (bv_unsigned sp0
                   <= bv_unsigned (at_random_ptr sp0 (kb_rseq a_kernel) av envv))%Z)
       by exact A.

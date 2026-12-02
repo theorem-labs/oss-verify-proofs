@@ -1,0 +1,553 @@
+(* reloc14 d6df5dac714aa93fcabe38b761a0b82a *)
+(* assembled by                *)
+(* unit-d            (ASan trees.c): compress_block on the dsl ASan image, part 3: the length code and its extra bits. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux DSLayout FillWinMem TreeMem BitsModel BitsModel2 RomRead TreesRod BitsLib TrSmallModel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import ZIface DeflateState Trees LmatchModel FillWinModel TreeModel SendModel TreesTab CompressModel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6U Require Import CompressBlk6u_1.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowA LayoutA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Import Segs6a DS6a TreesApi6a TrApi6a ShadowE1 ShadowSym TrSmall6a TreesRod6a TreesRodA6a TreesApiF6a.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require TrAlign6a CompressBlk6a_1.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (*      step 1 *)
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Local Opaque length_code_a dist_code_a extra_lbits_a base_length_a extra_dbits_a base_dist_a
+             static_ltree_fc static_ltree_dl static_dtree_fc static_dtree_dl bl_order_a extra_blbits_a.
+Local Ltac symex_read_hook ::= sh_rd.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.PropExec.FPState}.
+
+(* the sites' stops: the loop head, END_BLOCK, the literal and match entries, after each bi_valid store, and the
+   distance code's table index *)
+Definition cbCA : cfg :=
+  CFG FBc [] [EVar 1%nat]
+      [(addr! (AddrA.f_compress_block + 0xc8)); (addr! (AddrA.f_compress_block + 0x9ec));
+       (addr! (AddrA.f_compress_block + 0x26c)); (addr! (AddrA.f_compress_block + 0x148));
+       (addr! (AddrA.f_compress_block + 0x740)); (addr! (AddrA.f_compress_block + 0x384));
+       (addr! (AddrA.f_compress_block + 0x4c8)); (addr! (AddrA.f_compress_block + 0x4dc));
+       (addr! (AddrA.f_compress_block + 0x60c))] [].
+
+Section Walk.
+Variables (F : franges) (mem0 mem : word -> option byte).
+Variables (S : Z) (p : ds_ptrs) (PBL : Z) (ds : deflate_state) (ra : word) (sp : Z).
+Variables (LT DT : Z) (lfc ldl dfc ddl : arr) (RNG : footprint).
+Local Abbreviation PB := (p_pending_buf p).
+Local Abbreviation LB := (ds_lit_bufsize ds).
+Local Abbreviation sn := (ds_sym_next ds).
+Local Abbreviation SP := (sp - 128).
+Local Abbreviation BRm := (BR6a F mem0 S p PBL).
+
+Hypothesis HH : CompressBlk6a_1.CBHa F mem0 mem S p PBL ds ra sp LT DT lfc ldl dfc ddl RNG.
+
+Let HLb : BRH F S p PBL := CompressBlk6a_1.cba_L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HCF : call_frame F mem S PB PBL sp CB_FRAME6a := CompressBlk6a_1.cba_fr _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HT := CompressBlk6a_1.cba_T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HLT : 0 <= LT /\ LT + 1144 <= 2 ^ 63 := CompressBlk6a_1.cba_LT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HDT : 0 <= DT /\ DT + 120 <= 2 ^ 63 := CompressBlk6a_1.cba_DT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Hsn : 0 <= sn /\ sn + 3 < 2 ^ 31 := CompressBlk6a_1.cba_sn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HLBr : 0 <= LB < 2 ^ 32 := CompressBlk6a_1.cba_LB _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HPBL : 0 < PBL := CompressBlk6a_1.cba_PBL _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HS8 : S mod 8 = 0 := CompressBlk6a_1.cba_al _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HPB0 : 0 < PB := CompressBlk6a_1.cba_pb0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HLT0 : 0 < LT /\ LT mod 2 = 0 := CompressBlk6a_1.cba_lt0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HDT0 : 0 < DT /\ DT mod 2 = 0 := CompressBlk6a_1.cba_dt0 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Hlfc15 : forall i, 0 <= i < 286 -> 0 <= arr_get lfc i < 2 ^ 15 :=
+  CompressBlk6a_1.cba_lfc15 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let Hdfc15 : forall i, 0 <= i < 30 -> 0 <= arr_get dfc i < 2 ^ 15 :=
+  CompressBlk6a_1.cba_dfc15 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HSPH : HIGHMEM_LO + CB_FRAME6a <= sp := CompressBlk6a_1.cba_SPH _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HSP47 : sp <= 2 ^ 47 := CompressBlk6a_1.cba_SP47 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HAS : amem_rng S dsl_SIZE := CompressBlk6a_1.cba_AS _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HAP : amem_rng PB PBL := CompressBlk6a_1.cba_AP _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HALT : amem_rng LT 1144 := CompressBlk6a_1.cba_ALT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HADT : amem_rng DT 120 := CompressBlk6a_1.cba_ADT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRI : rng RNG AddrA.img_lo (AddrA.img_hi - AddrA.img_lo) := CompressBlk6a_1.cba_RI _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRF : rng RNG (sp - CB_FRAME6a) CB_FRAME6a := CompressBlk6a_1.cba_RF _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRS : rng RNG S dsl_SIZE := CompressBlk6a_1.cba_RS _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRSs : rng RNG (shadow_of S) (Z.of_nat (nshz S dsl_SIZE)) := CompressBlk6a_1.cba_RSs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRP : rng RNG PB PBL := CompressBlk6a_1.cba_RP _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRPs : rng RNG (shadow_of PB) (Z.of_nat (nshz PB PBL)) := CompressBlk6a_1.cba_RPs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRTAB : rng RNG TAB_SH_LO (TAB_SH_HI - TAB_SH_LO) := CompressBlk6a_1.cba_RTAB _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRLTs : rng RNG (shadow_of LT) (Z.of_nat (nshz LT 1144)) := CompressBlk6a_1.cba_RLTs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRDTs : rng RNG (shadow_of DT) (Z.of_nat (nshz DT 120)) := CompressBlk6a_1.cba_RDTs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRLT : rng RNG LT 1144 := CompressBlk6a_1.cba_RLT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+Let HRDT : rng RNG DT 120 := CompressBlk6a_1.cba_RDT _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ HH.
+
+Local Abbreviation PURE := (CompressBlk6a_1.PURE PBL ds).
+Local Abbreviation GI := (CompressBlk6a_1.GI S p PBL).
+Local Abbreviation GIF := (CompressBlk6a_1.GIF S p PBL sp).
+Local Abbreviation CI := (CompressBlk6a_1.CI F mem0 S p PBL ds).
+Local Abbreviation KREGSA := (CompressBlk6a_1.KREGSA S sp LT DT).
+Local Abbreviation SHM := (CompressBlk6a_1.SHM S p PBL LT DT).
+Local Abbreviation cbF := (CompressBlk6u_1.cbF lfc ldl dfc ddl).
+Local Abbreviation SHM_of := (CompressBlk6a_1.SHM_of F mem0 mem S p PBL ds ra sp LT DT lfc ldl dfc ddl RNG HH).
+Local Abbreviation agree_GIF_GI := (CompressBlk6a_1.agree_GIF_GI F mem0 mem S p PBL ds ra sp LT DT lfc ldl dfc ddl RNG HH).
+Local Abbreviation PURE_send := (CompressBlk6a_1.PURE_send F mem0 mem S p PBL ds ra sp LT DT lfc ldl dfc ddl RNG HH).
+
+(* the footprint: each object, and each object's shadow in the division form the checks compute *)
+Lemma HRF' : rng RNG (sp - 128) 128.
+Proof. exact HRF. Qed.
+Lemma HRS' : rng RNG S 5968.
+Proof. exact HRS. Qed.
+Lemma HRSd : rng RNG (S / 2 ^ 3 + 2147450880) ((S + 5968 - 1) / 2 ^ 3 - S / 2 ^ 3 + 1).
+Proof. pose proof HLb as (HS' & _). unfold dsl_SIZE in HS'. apply TrAlign6a.shz_rng_divA; [lia | lia | exact HRSs]. Qed.
+Lemma HRPd : rng RNG (PB / 2 ^ 3 + 2147450880) ((PB + PBL - 1) / 2 ^ 3 - PB / 2 ^ 3 + 1).
+Proof. pose proof HLb as (_ & HPB & _). apply TrAlign6a.shz_rng_divA; [lia | lia | exact HRPs]. Qed.
+Lemma HRLTd : rng RNG (LT / 2 ^ 3 + 2147450880) ((LT + 1144 - 1) / 2 ^ 3 - LT / 2 ^ 3 + 1).
+Proof. apply TrAlign6a.shz_rng_divA; [lia | lia | exact HRLTs]. Qed.
+Lemma HRDTd : rng RNG (DT / 2 ^ 3 + 2147450880) ((DT + 120 - 1) / 2 ^ 3 - DT / 2 ^ 3 + 1).
+Proof. apply TrAlign6a.shz_rng_divA; [lia | lia | exact HRDTs]. Qed.
+Lemma HRTABd : rng RNG (addr! (shadow_of AddrA.d__dist_code)) 425.
+Proof. exact HRTAB. Qed.
+Lemma HAS5 : amem_rng S 5968.
+Proof. exact HAS. Qed.
+(* the static tables, _dist_code through base_dist's redzone *)
+Lemma HATAB : amem_rng AddrA.d__dist_code 3392.
+Proof. unfold amem_rng, SHB, HIGHMEM_LO. lia. Qed.
+(* symex folds a table's shadow address (A + 4 i) / 8 into (A / 4 + i) / 2: back to the division by 8 *)
+Lemma div2_as_div8 : forall X, X / 2 ^ 1 = (X * 4) / 2 ^ 3.
+Proof. intros X. change (2 ^ 1) with 2. change (2 ^ 3) with (2 * 4). rewrite Z.div_mul_cancel_r by lia. reflexivity. Qed.
+Lemma div4_as_div8 : forall X, X / 2 ^ 2 = (X * 2) / 2 ^ 3.
+Proof. intros X. change (2 ^ 2) with 4. change (2 ^ 3) with (4 * 2). rewrite Z.div_mul_cancel_r by lia. reflexivity. Qed.
+
+Local Ltac nf := cbn [CompressBlk6u_1.cbF].
+(*          (    , proof only; the keep_arith idea of            's                ): keep only the Z-arithmetic
+   facts before a whole-context Z.div_mod_to_equations. The 11-15 tactics stay as the fallback of each first [..]. *)
+Local Ltac is_arithZ T :=
+  lazymatch T with
+  | ?A /\ ?B => is_arithZ A; is_arithZ B
+  | @eq Z _ _ => idtac
+  | ~ (@eq Z _ _) => idtac
+  | Z.le _ _ => idtac
+  | Z.lt _ _ => idtac
+  | Z.ge _ _ => idtac
+  | Z.gt _ _ => idtac
+  end.
+Local Ltac keep_arith :=
+  repeat match goal with
+         | H : ?T |- _ =>
+             lazymatch type of T with Prop => idtac end;
+             tryif is_arithZ T then fail else clear H
+         end.
+Local Ltac div_lia0 :=
+  first [ (repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+           keep_arith; Z.div_mod_to_equations; lia)
+        | (repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+           Z.div_mod_to_equations; lia) ].
+Local Ltac acc_by H := eapply (rng_acc_litZ _ _ _ _ _ _ H); [reflexivity | lia | lia].
+Local Ltac acc_div H := eapply (rng_acc_litZ _ _ _ _ _ _ H); [reflexivity | lia | div_lia0].
+Local Ltac symexF_acc_hook0 ::=
+  nf; rewrite ?div2_as_div8, ?div4_as_div8; lazymatch goal with
+  | |- acc_in _ (zw (?X / 2 ^ 3 + _), _) =>
+      lazymatch X with
+      | context [p_pending_buf p] => acc_div HRPd
+      | context [LT] => acc_div HRLTd
+      | context [DT] => acc_div HRDTd
+      | context [S] => acc_div HRSd
+      | _ => nf; acc_div HRTABd
+      end
+  | |- acc_in _ (zw ?E, _) =>
+      lazymatch E with
+      | context [sp] => acc_by HRF'
+      | context [p_pending_buf p] => acc_by HRP
+      | context [LT] => acc_by HRLT
+      | context [DT] => acc_by HRDT
+      | context [S] => acc_by HRS'
+      | _ => nf; acc_by HRI
+      end
+  end.
+
+Local Ltac umod1 := first [ rewrite zmod64_neg by lia; lia | rewrite Z.mod_small by lia; lia ].
+Local Ltac umod := first [ umod1 | match goal with Hc : _ \/ _ = _ |- _ => destruct Hc; umod1 end
+                         | match goal with Hc : _ < _ \/ _ |- _ => destruct Hc; umod1 end ].
+Local Ltac zc :=
+  change (2 ^ 3) with 8 in *; change (2 ^ 1) with 2 in *;
+  repeat (rewrite (szwrap_small 32) by lia);
+  rewrite ?srlw_not_zero by lia; rewrite ?srlw_not_zero_mod by lia;
+  first [ lazymatch goal with
+          | |- _ mod _ = 0 => keep_mod_facts; Z.to_euclidean_division_equations; lia
+          end
+        | zcond_close
+        | umod ].
+
+(* a shadow byte of one object apart from a store into another (sh_sep's match cannot take one range twice) *)
+Local Ltac sepA :=
+  first [ apply (sh_apart_sub S 5968 S 5968 _ _ _ HAS5 HAS5); lia
+        | apply (sh_apart_sub (p_pending_buf p) PBL S 5968 _ _ _ HAP HAS5); lia
+        | apply (sh_apart_sub S 5968 (p_pending_buf p) PBL _ _ _ HAS5 HAP); lia
+        | apply (sh_apart_sub (p_pending_buf p) PBL (p_pending_buf p) PBL _ _ _ HAP HAP); lia
+        | apply (sh_apart_sub LT 1144 S 5968 _ _ _ HALT HAS5); lia
+        | apply (sh_apart_sub LT 1144 (p_pending_buf p) PBL _ _ _ HALT HAP); lia
+        | apply (sh_apart_sub DT 120 S 5968 _ _ _ HADT HAS5); lia
+        | apply (sh_apart_sub DT 120 (p_pending_buf p) PBL _ _ _ HADT HAP); lia
+        | apply (sh_apart_sub AddrA.d__dist_code 3392 S 5968 _ _ _ HATAB HAS5); lia
+        | apply (sh_apart_sub AddrA.d__dist_code 3392 (p_pending_buf p) PBL _ _ _ HATAB HAP); lia ].
+
+(* by the goal's shape: an access, a shadow read, a cell read, a pin, a shadow byte apart from a store, a bound *)
+Local Ltac side_closer :=
+  try solve [ lazymatch goal with
+    | |- acc_in _ _ => symexF_acc
+    | |- exists bs, rdn _ _ (zw (_ / 2 ^ 3 + 2147450880)) 1 = Some bs /\ _ => nf; sh_rd
+    | |- exists bs, rdn _ _ (zw (_ / 2 ^ 1 + 2147450880)) 1 = Some bs /\ _ => rewrite div2_as_div8; nf; sh_rd
+    | |- exists bs, rdn _ _ (zw (_ / 2 ^ 2 + 2147450880)) 1 = Some bs /\ _ => rewrite div4_as_div8; nf; sh_rd
+    | |- exists bs, rdn _ _ _ _ = Some bs /\ _ => first [ nf; cb_read | nf; symex_read_auto ]
+    | |- getr ?rs ?r = zw _ =>
+        match goal with H : getr rs r = zw _ |- _ =>
+          rewrite H; first [ reflexivity | f_equal; nf; lia
+                           | lazymatch goal with |- zw ?a = zw ?b =>
+                               lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                                 apply bv_eq; vm_compute; reflexivity end end end ] end
+    | |- _ / 2 ^ 3 + 2147450881 <= _ \/ _ => sepA
+    | |- _ <= _ / 2 ^ 3 + 2147450880 \/ _ => sh_sep
+    | |- context [_ / 2 ^ 3] => nf; first [ lia | div_lia0 ]
+    | |- context [_ / 2 ^ 1] => nf; first [ lia | div_lia0 ]
+    | |- context [_ / 2 ^ 2] => nf; first [ lia | div_lia0 ]
+    | |- _ => first [ assumption
+                    | nf; first [ assumption | lia
+                                | repeat (rewrite (szwrap_small 32) by lia); repeat (rewrite (szwrap_small 64) by lia); lia ]
+                    | nf; symex_store_auto
+                    | nf; symex_sok_auto
+                    | nf; zc
+                    | intros; nf; tab_range ]
+    end ].
+
+Local Ltac run fuel dirs rds pins pv A :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vbv := eval vm_compute in VB in
+  let rdv := eval vm_compute in rds in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF s6a_segs cbCA fuel dirs rdv pinsv vbv NoRegions pv NoVals (cbF A) F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end;
+  match goal with
+  | _ : regs_ok _ _ _ |- _ => idtac
+  | |- _ => side_closer
+  end.
+Local Ltac run_dbg fuel dirs rds pins pv :=
+  let pinsv := eval vm_compute in pins in
+  let vbv := eval vm_compute in VB in
+  let rdv := eval vm_compute in rds in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symex_dbg s6a_segs cbCA fuel dirs rdv pinsv vbv NoRegions pv (mkst regs pc m s6a_rom)
+  end.
+
+(* U's open_br, with the shadow facts (SHM) and every cell in rdn form (the read hook is sh_rd) *)
+Local Ltac open_br HB HRC HP HAG HAG0 :=
+  let P1 := fresh "Ppb" in let P2 := fresh "Pbinv" in let P3 := fresh "Pfc" in let P4 := fresh "Pdl" in
+  let P5 := fresh "PLB" in let P6 := fresh "Psn" in let P7 := fresh "Plen" in
+  pose proof HP as HP'; destruct HP' as (P1 & P2 & P3 & P4 & P5 & P6 & P7); unfold PBB in P1;
+  let Hbv := fresh "Hbv" in let Hbb := fresh "Hbb" in let Hpd := fresh "Hpd" in
+  pose proof P2 as HBI'; destruct HBI' as (Hbv & Hbb & Hpd);
+  let HS' := fresh "HS'" in let HPB' := fresh "HPB'" in let HD := fresh "HD" in
+  pose proof HLb as HL'; destruct HL' as (HS' & HPB' & HD & _); unfold dsl_SIZE in HS', HD;
+  let MS := fresh "MS" in let MP := fresh "MP" in let Hsc := fresh "Hsc" in
+  destruct (BR_out _ _ _ _ _ _ _ _ _ _ _ HB) as (Hsc & _ & _ & _ & _ & MS & MP & _); unfold mapped, dsl_SIZE in MS, MP;
+  let Csn := fresh "Csn" in let Csb := fresh "Csb" in
+  pose proof (dsl_sym_next _ _ _ _ _ _ _ _ Hsc) as Csn; pose proof (dsl_sym_buf _ _ _ _ _ _ _ _ Hsc) as Csb;
+  dsred in Csn; dsred in Csb; try rewrite P6 in Csn; try rewrite P5 in Csb; clear Hsc;
+  let C40 := fresh "C40" in let C16 := fresh "C16" in let C5936 := fresh "C5936" in let C5940 := fresh "C5940" in
+  let Cpb := fresh "Cpb" in
+  destruct (BR_cells _ _ _ _ _ _ _ _ _ _ _ HB) as (C40 & C16 & C5936 & C5940 & Cpb); dsred in C40; dsred in C5936; dsred in C5940; dsred in Cpb;
+  unfold cell in Csn, Csb, C40, C16, C5936, C5940;
+  let TL1 := fresh "TL1" in let TL2 := fresh "TL2" in let TD1 := fresh "TD1" in let TD2 := fresh "TD2" in
+  destruct (HT _ _ HB P3 P4 HRC) as (TL1 & TL2 & TD1 & TD2);
+  let HLT' := fresh "HLT'" in pose proof HLT as HLT';
+  let HDT' := fresh "HDT'" in pose proof HDT as HDT';
+  let Tlc := fresh "Tlc" in let Tdc := fresh "Tdc" in let Txl := fresh "Txl" in let Tbl := fresh "Tbl" in
+  let Txd := fresh "Txd" in let Tbd := fresh "Tbd" in
+  pose proof (length_code_cellsA _ _ trodA_ok6a HRC) as Tlc; pose proof (dist_code_cellsA _ _ trodA_ok6a HRC) as Tdc;
+  pose proof (extra_lbits_cellsA _ _ trodA_ok6a HRC) as Txl; pose proof (base_length_cellsA _ _ trodA_ok6a HRC) as Tbl;
+  pose proof (extra_dbits_cellsA _ _ trodA_ok6a HRC) as Txd; pose proof (base_dist_cellsA _ _ trodA_ok6a HRC) as Tbd;
+  cbn [tr_length_code tr_dist_code tr_extra_lbits tr_base_length tr_extra_dbits tr_base_dist R6a] in Tlc, Tdc, Txl, Tbl, Txd, Tbd;
+  let SH := fresh "SH" in pose proof (SHM_of _ (agree_GIF_GI _ _ HAG0 HAG)) as SH;
+  let S1 := fresh "SH" in let S2 := fresh "SH" in let S3 := fresh "SH" in let S4 := fresh "SH" in
+  let S5 := fresh "SH" in let S6 := fresh "SH" in let S7 := fresh "SH" in let S8 := fresh "SH" in
+  let S9 := fresh "SH" in let S10 := fresh "SH" in let S11 := fresh "SH" in
+  destruct SH as (S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S9 & S10 & S11).
+
+Local Ltac wr_tower MS MP :=
+  repeat (apply wr_ok_wbytes;
+          [ | let x := fresh "x" in let Hx := fresh "Hx" in
+              intros x Hx; rewrite ?length_Z_to_le_bytes in Hx; cbn [Z.of_nat Pos.of_succ_nat Pos.succ] in Hx;
+              first [ apply MS; lia | apply MP; lia ]
+            | lia | rewrite ?length_Z_to_le_bytes; cbn; lia ]);
+  apply wr_ok_refl.
+Local Ltac ag_tower HAG :=
+  repeat (apply agree_out_wbytes;
+          [ | lia | rewrite ?length_Z_to_le_bytes; cbn; lia
+            | rewrite ?length_Z_to_le_bytes; unfold CompressBlk6a_1.GI;
+              first [ apply sub_franges_here; cbn; lia | apply sub_franges_later; apply sub_franges_here; cbn; lia ] ]);
+  exact HAG.
+
+Local Ltac kregs HR Hfr :=
+  unfold CompressBlk6a_1.KREGSA, CompressBlk6a_1.EREGS; repeat split;
+  lazymatch goal with |- getr ?R ?r = _ =>
+    first [ rewrite (Hfr r eq_refl); assumption
+          | let A := fresh "A" in symex_reg HR r as A; rewrite A;
+            first [ reflexivity | f_equal; lia
+                  | lazymatch goal with |- zw ?a = zw ?b =>
+                      lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                        apply bv_eq; vm_compute; reflexivity end end end ] ]
+  end.
+Local Ltac fr_weak Hfr :=
+  let r := fresh "r" in let Hr := fresh "Hr" in
+  intros r Hr; apply Hfr; eapply reg_in_sub; [| exact Hr]; reflexivity.
+Local Ltac reg1 HR Hfr :=
+  first [ fr_weak Hfr
+        | lazymatch goal with |- getr ?R ?r = _ => rewrite (Hfr r eq_refl); assumption end
+        | let A := fresh "A" in lazymatch goal with |- getr ?R ?r = _ => symex_reg HR r as A; rewrite A; nf;
+            first [reflexivity | f_equal; lia | f_equal; f_equal; lia | f_equal; repeat (rewrite (szwrap_small 32) by lia); lia
+                  | rewrite zw_u; assumption ] end
+        | idtac ].
+Local Ltac regs_of HR Hfr := repeat split; reg1 HR Hfr.
+
+Local Ltac vcongr := first [ reflexivity | apply pb_mod16 | apply szwrap32_mod16 | rewrite szwrap32_mod16; reflexivity
+                           | rewrite Z.mod_mod by lia; reflexivity
+                           | rewrite szwrap32_mod16, wrap32_mod, mod_pow2_mod_pow2 by lia; reflexivity ].
+Local Ltac vwrap := first [ reflexivity | apply pb_wrap16 | symmetry; apply wrap16_id; lia
+                          | rewrite wrap16_mod'; reflexivity | rewrite wrap16_mod', szwrap32_mod16; reflexivity
+                          | rewrite wrap16_mod', wrap32_mod, mod_pow2_mod_pow2 by lia; reflexivity ].
+Local Ltac vrange := first [ apply pb_range | lia | apply Z.mod_pos_bound; lia ].
+Local Ltac rbm := first [ assumption | apply szwrap16_mod; assumption | apply szwrap16_mod; lia ].
+Local Ltac st_flush vnorm :=
+  rewrite send_bits_flush_eq by (unfold Buf_size; lia); st_eq;
+  [ vnorm; f_equal;
+    [ f_equal; [lia | apply byte0_eq; unfold sb_nb; eapply nb_eqm2; [lia | rbm | vnorm; vcongr]]
+    | lia
+    | apply byte1_eq2; unfold sb_nb; eapply nb_eqm2; [lia | rbm | vnorm; vcongr] ]
+  | lia
+  | first [reflexivity | vnorm; apply srl_eq64'; [vrange | vwrap | lia]]
+  | first [reflexivity | vnorm; repeat (rewrite (szwrap_small 32) by lia); unfold Buf_size; lia] ].
+Local Ltac st_keep vnorm :=
+  rewrite send_bits_keep_eq by (unfold Buf_size; lia); st_eq;
+  [ reflexivity
+  | reflexivity
+  | first [reflexivity | vnorm; unfold sb_nb; eapply nb_eqm2; [lia | rbm | vnorm; vcongr]]
+  | first [reflexivity | vnorm; repeat (rewrite (szwrap_small 32) by lia); lia] ].
+(* the ASan forms: subw's shift amount is sign-extended (szwrap 32), so strip it before srl_eq64' (apply would otherwise
+   unfold szwrap trying to match 0 - bv + 16) *)
+Local Ltac st_flushA :=
+  rewrite send_bits_flush_eq by (unfold Buf_size; lia); st_eq;
+  [ nf; f_equal;
+    [ f_equal; [lia | apply byte0_eq; unfold sb_nb; eapply nb_eqm2; [lia | rbm | nf; vcongr]]
+    | lia
+    | apply byte1_eq2; unfold sb_nb; eapply nb_eqm2; [lia | rbm | nf; vcongr] ]
+  | lia
+  | nf; rewrite (szwrap_small 32 (0 - ds_bi_valid _ + 16)) by lia; apply srl_eq64'; [vrange | vwrap | lia]
+  | nf; repeat (rewrite (szwrap_small 32) by lia); unfold Buf_size; lia ].
+Local Ltac bv_flush r HR vnorm :=
+  let A := fresh "A" in symex_reg HR r as A; rewrite A; f_equal;
+  rewrite send_bits_flush_eq by (unfold Buf_size; lia); rewrite upd4_bi_valid;
+  vnorm; repeat (rewrite (szwrap_small 32) by lia); unfold Buf_size; lia.
+Local Ltac bv_keep r HR vnorm :=
+  let A := fresh "A" in symex_reg HR r as A; rewrite A; f_equal;
+  rewrite send_bits_keep_eq by (unfold Buf_size; lia); rewrite upd4_bi_valid;
+  vnorm; repeat (rewrite (szwrap_small 32) by lia); lia.
+Local Ltac pure_fin HP := first [exact HP | apply PURE_send; [exact HP | lia | unfold sb_room, Buf_size; intros; lia]].
+
+Local Ltac site_fin Hms HR Hfr HB HRC HP HAG MS MP tst tregs :=
+  lazymatch type of Hms with
+  | mstepsF _ _ _ (mkst ?R _ ?M _) =>
+      br_fwd HB M;
+      lazymatch goal with
+      | HB2 : BR _ _ _ _ _ _ _ _ _ M ?s1 |- _ =>
+          exists R, M; split; [exact Hms|]; clear Hms;
+          split; [ split; [eapply BR_eqst; [exact HB2|]; clear HB2; tst
+                        | split; [ apply (trees_rod_clearA_wr _ _ HRC); wr_tower MS MP
+                                 | split; [pure_fin HP | ag_tower HAG] ] ]
+                 | tregs ]
+      end
+  end.
+
+(* ---- the length code: send_bits (lfc[code + 257], ldl[code + 257]), from +0x148 to after the bi_valid store
+   (+0x384), with s10 = code, t2 = 4 code and s11 = the new bi_valid ---- *)
+Lemma lcode_siteA : forall regs m0 m s sx lc d1,
+  CI m0 m s -> agree_out GIF mem m0 -> 0 <= lc < 256 -> 0 <= sx /\ sx + 3 < 2 ^ 31 -> 0 <= d1 < 32768 ->
+  let code := arr_get length_code_a lc in
+  sb_room PBL s (arr_get ldl (code + 257)) -> 0 <= arr_get ldl (code + 257) <= 15 ->
+  KREGSA regs sx -> getr regs 25 = zw lc -> getr regs 24 = zw (d1 + 1) ->
+  let s2 := send_bits s (arr_get lfc (code + 257)) (arr_get ldl (code + 257)) in
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrA.f_compress_block + 0x148)) : word) m s6a_rom)
+           (mkst R ((waddr! (AddrA.f_compress_block + 0x384)) : word) m' s6a_rom)
+    /\ CI m0 m' s2
+    /\ (KREGSA R sx /\ getr R 25 = zw lc /\ getr R 24 = zw (d1 + 1) /\ getr R 26 = zw code
+        /\ getr R 7 = zw (code * 4) /\ getr R 27 = zw (ds_bi_valid s2)
+        /\ (forall r : reg, reg_in r CompressBlk6a_1.CLOBI = false -> getr R r = getr regs r)).
+Proof.
+  intros regs m0 m s sx lc d1 (HB & HRC & HP & HAG) HAG0 Hlc Hsx Hd1. cbv zeta. intros Hroom Vdl HK P25 P24.
+  open_br HB HRC HP HAG HAG0.
+  destruct HK as ((P11 & P10 & P15 & P13 & P16 & P28 & P2) & P12 & P5 & P30 & P18 & P19 & P20 & P22 & P9 & P31 & P23
+                  & P17 & P29).
+  pose proof (length_code_bound lc) as Hcode.
+  assert (Edl : pb ldl (arr_get length_code_a lc + 257) = arr_get ldl (arr_get length_code_a lc + 257))
+    by (apply pb_small; lia).
+  pose proof (Hlfc15 (arr_get length_code_a lc + 257) ltac:(lia)) as Vfc.
+  assert (Efc : pb lfc (arr_get length_code_a lc + 257) = arr_get lfc (arr_get length_code_a lc + 257))
+    by (apply pb_small; lia).
+  pose proof HLT0 as (HLTa & HLTb). pose proof HPB0 as HPB0'.
+  pose proof (CompressBlk6a_1.amem_bnd _ _ HAS5) as BS. pose proof (CompressBlk6a_1.amem_bnd _ _ HAP) as BP.
+  pose proof (CompressBlk6a_1.amem_bnd _ _ HALT) as BL.
+  pose proof HSPH as HSPH'. unfold HIGHMEM_LO, CB_FRAME6a in HSPH'.
+  unfold sb_room, Buf_size in Hroom.
+  destruct (Z.ltb_spec (16 - arr_get ldl (arr_get length_code_a lc + 257)) (ds_bi_valid s)) as [CF|CF];
+    [specialize (Hroom ltac:(unfold Buf_size; lia))|].
+  - Time run 160%nat [false; false; false; false; false; false; false; false; false; false; false; false; false]
+        [RVal (ELit 0); RVal (EApp1 5 (EVar 39)); RVal (ELit 0); RVal (ELit 0);
+         RVal (EApp1 2 (EAdd (EApp1 5 (EVar 39)) (ELit 257))); RVal (ELit 0); RVal (EVar 36); RVal (ELit 0);
+         RVal (EApp1 1 (EAdd (EApp1 5 (EVar 39)) (ELit 257))); RVal (EVar 47);
+         RVal (ELit 0); RVal (ELit 0); RVal (EVar 34); RVal (EVar 33); RVal (ELit 0); RVal (ELit 0); RVal (EVar 33);
+         RVal (ELit 0); RVal (ELit 0); RVal (EVar 36); RVal (ELit 0)]
+        (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 40) (ELit 1))])
+        [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; d1; sx; sn; 0; SP; 0; 0; ds_bi_buf s] (ds_pending_buf s).
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HRC HP HAG MS MP ltac:(st_flushA)
+      ltac:(split; [kregs HR Hfr|]; split; [reg1 HR Hfr|]; split; [reg1 HR Hfr|]; split; [reg1 HR Hfr|];
+            split; [reg1 HR Hfr|]; split; [bv_flush (27%bv : reg) HR nf|]; fr_weak Hfr).
+  - Time run 160%nat [false; false; false; false; false; true; false]
+        [RVal (ELit 0); RVal (EApp1 5 (EVar 39)); RVal (ELit 0); RVal (ELit 0);
+         RVal (EApp1 2 (EAdd (EApp1 5 (EVar 39)) (ELit 257))); RVal (ELit 0); RVal (EVar 36); RVal (ELit 0);
+         RVal (EApp1 1 (EAdd (EApp1 5 (EVar 39)) (ELit 257))); RVal (EVar 47); RVal (ELit 0)]
+        (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 40) (ELit 1))])
+        [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; d1; sx; sn; 0; SP; 0; 0; ds_bi_buf s] (ds_pending_buf s).
+    all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+    site_fin Hms HR Hfr HB HRC HP HAG MS MP ltac:(st_keep nf)
+      ltac:(split; [kregs HR Hfr|]; split; [reg1 HR Hfr|]; split; [reg1 HR Hfr|]; split; [reg1 HR Hfr|];
+            split; [reg1 HR Hfr|]; split; [bv_keep (27%bv : reg) HR nf|]; fr_weak Hfr).
+Qed.
+
+Lemma land_ffff_small : forall x, 0 <= x < 65536 -> Z.land x 65535 = x.
+Proof.
+  intros x Hx. change 65535 with (Z.ones 16). rewrite Z.land_ones by lia. apply Z.mod_small. lia.
+Qed.
+
+(* ---- the length's extra bits, from +0x384 to +0x4c8: extra_lbits[code]'s shadow check (code 28 reads the table's
+   last, partial granule: its shadow byte k is 0 or above 3, the slow path's test), then, for 8 <= code <= 27,
+   send_bits (lc - base_length[code], extra) with s11 = bi_valid ---- *)
+Lemma lx_siteA : forall regs m0 m s sx lc d1 code,
+  CI m0 m s -> agree_out GIF mem m0 -> 0 <= lc < 256 -> 0 <= sx /\ sx + 3 < 2 ^ 31 -> 0 <= d1 < 32768 ->
+  code = arr_get length_code_a lc ->
+  let extra := arr_get extra_lbits_a code in
+  (extra <> 0 -> sb_room PBL s extra) ->
+  KREGSA regs sx -> getr regs 25 = zw lc -> getr regs 24 = zw (d1 + 1) -> getr regs 26 = zw code ->
+  getr regs 7 = zw (code * 4) -> getr regs 27 = zw (ds_bi_valid s) ->
+  let s3 := if extra =? 0 then s else send_bits s (lc - arr_get base_length_a code) extra in
+  exists R m',
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrA.f_compress_block + 0x384)) : word) m s6a_rom)
+           (mkst R ((waddr! (AddrA.f_compress_block + 0x4c8)) : word) m' s6a_rom)
+    /\ CI m0 m' s3
+    /\ (KREGSA R sx /\ getr R 24 = zw (d1 + 1)
+        /\ (forall r : reg, reg_in r CompressBlk6a_1.CLOBI = false -> getr R r = getr regs r)).
+Proof.
+  intros regs m0 m s sx lc d1 code (HB & HRC & HP & HAG) HAG0 Hlc Hsx Hd1 Hcd. cbv zeta.
+  intros Hroom HK P25 P24 P26 P7 P27.
+  pose proof (SHM_of _ (agree_GIF_GI _ _ HAG0 HAG)) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & X11).
+  open_br HB HRC HP HAG HAG0.
+  destruct HK as ((P11 & P10 & P15 & P13 & P16 & P28 & P2) & P12 & P5 & P30 & P18 & P19 & P20 & P22 & P9 & P31 & P23
+                  & P17 & P29).
+  pose proof (length_code_bound lc) as Hcode. rewrite <- Hcd in Hcode.
+  pose proof (extra_lbits_bound code) as Hxl.
+  pose proof (base_length_bound code) as Hbl.
+  pose proof (base_length_le lc Hlc) as Hlb. rewrite <- Hcd in Hlb.
+  pose proof (extra_lbits_zero_iff code Hcode) as Hz.
+  pose proof HLT0 as (HLTa & HLTb). pose proof HPB0 as HPB0'.
+  pose proof (CompressBlk6a_1.amem_bnd _ _ HAS5) as BS. pose proof (CompressBlk6a_1.amem_bnd _ _ HAP) as BP.
+  pose proof (CompressBlk6a_1.amem_bnd _ _ HALT) as BL.
+  pose proof HSPH as HSPH'. unfold HIGHMEM_LO, CB_FRAME6a in HSPH'.
+  destruct (Z.eqb_spec (arr_get extra_lbits_a code) 0) as [EZ|EZ].
+  - (* no extra bits: code < 8, or code 28 *)
+    assert (Hc : code < 8 \/ code = 28)
+      by (symmetry in Hz; apply orb_prop in Hz;
+          destruct Hz as [Hz'|Hz']; [left; apply Z.ltb_lt in Hz' | right; apply Z.eqb_eq in Hz']; lia).
+    destruct Hc as [C8|C28].
+    + Time run 20%nat [false; true] [RVal (ELit 0)]
+          (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 45) (ELit 1)); (26, EVar 40); (7, EShl (EVar 40) 2);
+                                   (27, EVar 36)])
+          [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; code; sx; sn; 0; SP; d1; 0; ds_bi_buf s]
+          (ds_pending_buf s).
+      all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+      exists R, m. split; [exact Hms|]. split; [split; [exact HB | split; [exact HRC | split; [exact HP | exact HAG]]]|].
+      split; [kregs HR Hfr|]. split; [reg1 HR Hfr | fr_weak Hfr].
+    + subst code.
+      destruct (shz_cell s6a_segs m AddrA.d_extra_lbits 116 (AddrA.d_extra_lbits + 115) ltac:(lia) ltac:(lia)
+                  ltac:(lia) X11 ltac:(lia)) as (k & Ck & Ak & Bk).
+      unfold cell in Ck.
+      assert (XR : exists bs, rdn s6a_segs m (zw (addr! (shadow_of (AddrA.d_extra_lbits + 0x70)))) 1 = Some bs /\ bytes_le_to_Z bs = k).
+      { exists (Z_to_le_bytes 1 k). split; [exact Ck|]. rewrite bytes_le_to_Z_of_Z. apply Z.mod_small. cbn. lia. }
+      unfold addr_ok in Ak.
+      assert (E3 : (AddrA.d_extra_lbits + 115) mod 8 = 3) by reflexivity. rewrite E3 in Ak.
+      destruct (Z.eq_dec k 0) as [K0|K0].
+      * subst k.
+        Time run 20%nat [false; true] [RVal (ELit 0)]
+            (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 45) (ELit 1)); (26, EVar 40);
+                                     (7, EShl (EVar 40) 2); (27, EVar 36)])
+            [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; 28; sx; sn; 0; SP; d1; 0; ds_bi_buf s]
+            (ds_pending_buf s).
+        all: try (lazymatch goal with |- exists bs, rdn _ _ (zw ?a) 1 = Some bs /\ _ =>
+                    change a with (addr! (shadow_of (AddrA.d_extra_lbits + 0x70))); exact XR end).
+        all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+        exists R, m. split; [exact Hms|]. split; [split; [exact HB | split; [exact HRC | split; [exact HP | exact HAG]]]|].
+        split; [kregs HR Hfr|]. split; [reg1 HR Hfr | fr_weak Hfr].
+      * assert (K3 : 3 < k) by lia.
+        Time run 20%nat [true; true; true] [RVal (EVar 43)]
+            (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 45) (ELit 1)); (26, EVar 40);
+                                     (7, EShl (EVar 40) 2); (27, EVar 36)])
+            [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; 28; sx; sn; k; SP; d1; 0; ds_bi_buf s]
+            (ds_pending_buf s).
+        all: try (lazymatch goal with |- exists bs, rdn _ _ (zw ?a) 1 = Some bs /\ _ =>
+                    change a with (addr! (shadow_of (AddrA.d_extra_lbits + 0x70))); exact XR end).
+        all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+        exists R, m. split; [exact Hms|]. split; [split; [exact HB | split; [exact HRC | split; [exact HP | exact HAG]]]|].
+        split; [kregs HR Hfr|]. split; [reg1 HR Hfr | fr_weak Hfr].
+  - (* extra bits: 8 <= code <= 27 *)
+    specialize (Hroom EZ).
+    assert (Hc : 8 <= code <= 27)
+      by (symmetry in Hz; apply orb_false_elim in Hz; destruct Hz as [Hz1 Hz2];
+          apply Z.ltb_ge in Hz1; apply Z.eqb_neq in Hz2; lia).
+    assert (Hlb2 : 0 <= lc - arr_get base_length_a code < 65536) by lia.
+    unfold sb_room, Buf_size in Hroom.
+    destruct (Z.ltb_spec (16 - arr_get extra_lbits_a code) (ds_bi_valid s)) as [CF|CF];
+      [specialize (Hroom ltac:(unfold Buf_size; lia))|].
+    + Time run 160%nat [false; false; false; false; false; false; false; false; false; false; false]
+          [RVal (ELit 0); RVal (ELit 0); RVal (EApp1 7 (EVar 40)); RVal (EApp1 8 (EVar 40)); RVal (ELit 0); RVal (EVar 47);
+           RVal (ELit 0); RVal (ELit 0); RVal (EVar 34); RVal (EVar 33); RVal (ELit 0); RVal (ELit 0);
+           RVal (ELit 0); RVal (EVar 36); RVal (ELit 0)]
+          (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 45) (ELit 1)); (26, EVar 40); (7, EShl (EVar 40) 2);
+                                   (27, EVar 36)])
+          [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; code; sx; sn; 0; SP; d1; 0; ds_bi_buf s]
+          (ds_pending_buf s).
+      all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+      site_fin Hms HR Hfr HB HRC HP HAG MS MP
+        ltac:(rewrite send_bits_flush_eq by (unfold Buf_size; lia); st_eq;
+              [ nf; f_equal;
+                [ f_equal; [lia | apply byte0_eq; unfold sb_nb; eapply nb_eqm2; [lia | rbm | nf; vcongr]]
+                | lia
+                | apply byte1_eq2; unfold sb_nb; eapply nb_eqm2; [lia | rbm | nf; vcongr] ]
+              | lia
+              | nf; rewrite (szwrap_small 32 (0 - ds_bi_valid _ + 16)) by lia;
+                rewrite (Z.mod_small (lc - _) (2 ^ 16)) by lia;
+                apply srl_eq64'; [lia | symmetry; apply wrap16_id; lia | lia]
+              | nf; repeat (rewrite (szwrap_small 32) by lia); unfold Buf_size; lia ])
+        ltac:(split; [kregs HR Hfr|]; split; [reg1 HR Hfr | fr_weak Hfr]).
+    + Time run 160%nat [false; false; false; true; false; false]
+          [RVal (ELit 0); RVal (ELit 0); RVal (EApp1 7 (EVar 40)); RVal (EApp1 8 (EVar 40)); RVal (ELit 0); RVal (EVar 47);
+           RVal (ELit 0)]
+          (CompressBlk6a_1.KPA ++ [(25, EVar 39); (24, EAdd (EVar 45) (ELit 1)); (26, EVar 40); (7, EShl (EVar 40) 2);
+                                   (27, EVar 36)])
+          [S; PB; ds_pending s; LB; ds_bi_valid s; LT; DT; lc; code; sx; sn; 0; SP; d1; 0; ds_bi_buf s]
+          (ds_pending_buf s).
+      all: try (lazymatch goal with _ : regs_ok _ _ _ |- _ => fail | |- ?g => idtac "SIDE" g end).
+      site_fin Hms HR Hfr HB HRC HP HAG MS MP ltac:(st_keep nf)
+        ltac:(split; [kregs HR Hfr|]; split; [reg1 HR Hfr | fr_weak Hfr]).
+Qed.
+
+End Walk.
+End FXG.

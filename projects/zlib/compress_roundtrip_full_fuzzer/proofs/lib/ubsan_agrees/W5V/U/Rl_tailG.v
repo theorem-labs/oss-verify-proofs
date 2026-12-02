@@ -1,0 +1,205 @@
+(** * W5V.U.Rl_tailG — deflate_rle's exits at every deflateInit2 geometry, on the UBSan round-trip image
+      (                  , roots follow-on DRAFT; the U twin of plain               ; the text is               's
+      (ported from        's ACCEPTED U Zg_fast_tailG) over the U rle kit              ).
+
+    UBSan code (w5u/startup-dis/all.dis):
+      AOUT        : strm (null / align checks), avail_out: non-zero back to the head        , zero returns 0;
+      TAIL        : insert = 0 ([sw zero,44(s8)], s + 5932); FINISH goes to FBB        , anything else to SYMC
+                            (no flush = 0 test here: rle returns need_more right after its fill, at        );
+      SYMC        : sym_next = 0 returns 1 (       ), else FBC        ;
+      FINB        : (strm checks) 1.4: avail_out != 0 returns 3; else pending or wrap nonzero returns 2, else 3
+                    (mmap-port             the 1.3.1 `seqz; xor 3` is gone; see rle_finBG / rle_finB14G);
+      FINC        : (strm checks) returns avail_out = 0 ? 0 : 1.
+    The statements are plain's, except that FINB / FINC keep the loop's register shape ([RKG]): on this image
+    flush_pending is a call, so no s register is scratch.  NEW. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.P Require Import InitMem Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.U.Z_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_drep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_dkit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_trees_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_defl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.U.Z_slow_model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_slow_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_ukit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_drepG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_dkitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_trees_ifaceG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_defl_ifaceG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_slow_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Z_tr_kitG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
+  RefDeflFast1 RefDeflFastM RefDeflFast6.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5V.U.Rl_kitG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2W Require RtImageU.
+Local Notation usegs := RtImageU.rtu_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section RTAIL.
+Variables (L : dlay) (WS HS LB : Z) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs)
+  (fj : list byte) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : slow_ctxG L WS HS LB inp rest0 lo r me.
+
+Local Notation RKq := (RKG L WS HS LB flush rest0 lo r fj F fc me).
+Local Notation RKr := (RKretG L WS HS LB flush rest0 lo r fj F fc me).
+
+Lemma rle_aexitG : forall (Q : machine_state -> Prop) (Z0 : deflate_state),
+  0 <= cs_avail_out (ds_strm Z0) < 2^31 ->
+  (cs_avail_out (ds_strm Z0) = 0 -> RKr Q 0 Z0) ->
+  (cs_avail_out (ds_strm Z0) <> 0 -> RKq Q Z_RLE_HEAD Z0) ->
+  RKq Q Z_RLE_AOUT Z0.
+Proof using All.
+  intros Q Z0 Rao KR KH0.
+  unfold RKG. intros until m'. intros SI. pose proof SI as (DR & _).
+  destruct DR as [ZS ST]. destruct ST as [GA _ _ _ _ _ _ _ _ _ _ _ _ _ _ LAY1 _].
+  open_zs ZS. open_A GA. unfold Z_RLE_AOUT, rleR.
+  unfold RKretG, Z_RLE_EPI in KR. unfold RKG, rleR, Z_RLE_HEAD in KH0.
+  pose proof (lgo_S _ _ _ _ LAY1) as (S0 & S8 & S1).
+  zs. zstep. if_cases K0; zify_cond K0; rewrite ?unsigned_lit in K0 by lia. { exfalso. lia. }
+  assert (Land7 : Z.land (dl_S L) 7 = 0) by (change 7 with (Z.ones 3); rewrite Z.land_ones by lia; change (2^3) with 8; lia).
+  zs. zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia. { exfalso. lia. }
+  zs. zstep. if_cases KB; zify_cond KB; rewrite ?unsigned_lit in KB by lia.
+  - eapply (KH0 KB). exact SI.
+  - zs. replace (wz (cs_avail_out (ds_strm Z0))) with (wz 0) by (f_equal; lia).
+    eapply (KR KB). exact SI.
+Qed.
+
+Lemma rle_tailG : forall (Q : machine_state -> Prop) (Y : deflate_state),
+  0 <= flush <= 5 ->
+  (flush = Z_FINISH -> RKq Q Z_RLE_FBB (set_insert Y 0)) ->
+  (flush <> Z_FINISH -> RKq Q Z_RLE_SYMC (set_insert Y 0)) ->
+  RKq Q Z_RLE_TAIL Y.
+Proof using All.
+  intros Q Y HFL KB KC.
+  unfold RKG. intros until m'. intros SI. pose proof SI as (DR & SZ & DOUT & ROOM & FR & STK & MU & WM & MI).
+  pose proof CTX as CTX'. destruct CTX' as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1 GEO].
+  open_A GA. open_D GD.
+  pose proof SZ as (SZw & SZh & SZl). pose proof (geoG_ranges _ GEO) as (Rgw & Rgh & Rgl).
+  lay_openG LAY. below_openG BEL. pose proof IO as I0. io_openG I0.
+  unfold rleR, Z_RLE_TAIL. unfold rle_frame in FR. unfold slow_WG in MU. unfold Z_FINISH in KB, KC.
+  unfold RKG, rleR, Z_RLE_FBB, Z_RLE_SYMC in KB, KC.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L + 5881, dl_As L + 5968)] mA) as MUf. pose proof (wmono_refl usegs mA) as WMf.
+  zs. zs. name_mem mB.
+  assert (SI' : RINVG L WS HS LB flush rest0 lo r fj me (set_insert Y 0) mB).
+  { tr_groupsG MUf WMf.
+    split; [split|].
+    - exact ZS.
+    - constructor; [do 5 eexists; exact GA | exact GB| exact GC| do 5 eexists; unfold dsD_cells; dsred; close_cells GD
+        | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+        | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lensG LENS | exact LAY1 | exact GEO].
+    - split; [exact SZ|]. split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|].
+      split; [exact ROOM|].
+      split; [exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+  zstep. if_cases KF; zify_cond KF; rewrite ?unsigned_lit in KF by lia.
+  - eapply (KC ltac:(lia)). exact SI'.
+  - eapply (KB ltac:(lia)). exact SI'.
+Qed.
+
+Lemma rle_symCG : forall (Q : machine_state -> Prop) (Z1 : deflate_state),
+  0 <= ds_sym_next Z1 < 2^31 ->
+  (ds_sym_next Z1 = 0 -> RKr Q 1 Z1) ->
+  (ds_sym_next Z1 <> 0 -> RKq Q Z_RLE_FBC Z1) ->
+  RKq Q Z_RLE_SYMC Z1.
+Proof using All.
+  intros Q Z1 Rsn K0 KC.
+  unfold RKG. intros until m'. intros SI. pose proof SI as (DR & _).
+  destruct DR as [ZS ST]. destruct ST as [GA _ _ GD _ _ _ _ _ _ _ _ _ _ _ LAY1 _]. open_D GD. open_A GA.
+  unfold Z_RLE_SYMC, rleR.
+  unfold RKretG, Z_RLE_EPI, rleR in K0. unfold RKG, rleR, Z_RLE_FBC in KC.
+  zs. zstep. if_cases KS; zify_cond KS; rewrite ?unsigned_lit in KS by lia.
+  - zs. eapply (K0 ltac:(lia)). exact SI.
+  - eapply (KC ltac:(lia)). exact SI.
+Qed.
+
+(* mmap-port           , UBSan 1.4: FINB         (strm's null / align checks), lw a0,32(a0) (avail_out); beqz a0 ->        ;
+   else li a0,3; j EPI.                                                                                               ;
+   else           (li a0,3; j EPI).  As W5V/U/Hf_tailG (and plain ZL2D3/Hf_tailG): rle_finBG takes wrap <> 0 (the 1.3.1
+   answer code), and rle_finB14G is the 1.4 model's answer code. *)
+Lemma rle_finBG : forall (Q : machine_state -> Prop) (Z0 : deflate_state),
+  0 <= cs_avail_out (ds_strm Z0) < 2^31 ->
+  ds_wrap Z0 <> 0 -> - 2^31 <= ds_wrap Z0 < 2^31 ->
+  RKr Q (if cs_avail_out (ds_strm Z0) =? 0 then 2 else 3) Z0 ->
+  RKq Q Z_RLE_FINB Z0.
+Proof using All.
+  intros Q Z0 Rao W0 Rw KR.
+  unfold RKG. intros until m'. intros SI. pose proof SI as (DR & _).
+  destruct DR as [ZS ST]. destruct ST as [GA _ _ _ _ _ _ _ _ _ _ _ _ _ _ LAY1 _].
+  open_zs ZS. open_A GA. unfold Z_RLE_FINB, rleR.
+  unfold RKretG, Z_RLE_EPI, rleR in KR.
+  pose proof (lgo_S _ _ _ _ LAY1) as (S0 & S8 & S1).
+  assert (Land7 : Z.land (dl_S L) 7 = 0) by (change 7 with (Z.ones 3); rewrite Z.land_ones by lia; change (2^3) with 8; lia).
+  zs. zstep. if_cases K0; zify_cond K0; rewrite ?unsigned_lit in K0 by lia. { exfalso. lia. }
+  zs. zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia. { exfalso. lia. }
+  zs. zstep. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia.
+  - replace (cs_avail_out (ds_strm Z0) =? 0) with true in KR by (symmetry; apply Z.eqb_eq; lia).
+    zs. zs. zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
+    + eapply KR. exact SI.
+    + zs. zstep. if_cases K3; zify_cond K3.
+      * eapply KR. exact SI.
+      * exfalso. apply W0. Z.div_mod_to_equations. lia.
+  - replace (cs_avail_out (ds_strm Z0) =? 0) with false in KR by (symmetry; apply Z.eqb_neq; lia).
+    zs. zstep. eapply KR. exact SI.
+Qed.
+
+Lemma rle_finB14G : forall (Q : machine_state -> Prop) (Z0 : deflate_state),
+  0 <= cs_avail_out (ds_strm Z0) < 2^31 ->
+  0 <= ds_pending Z0 < 2^64 -> - 2^31 <= ds_wrap Z0 < 2^31 ->
+  RKr Q (if cs_avail_out (ds_strm Z0) =? 0 then (if negb (ds_pending Z0 =? 0) || negb (ds_wrap Z0 =? 0) then 2 else 3) else 3) Z0 ->
+  RKq Q Z_RLE_FINB Z0.
+Proof using All.
+  intros Q Z0 Rao Rp Rw KR.
+  unfold RKG. intros until m'. intros SI. pose proof SI as (DR & _).
+  destruct DR as [ZS ST]. destruct ST as [GA _ _ _ _ _ _ _ _ _ _ _ _ _ _ LAY1 _].
+  open_zs ZS. open_A GA. unfold Z_RLE_FINB, rleR.
+  unfold RKretG, Z_RLE_EPI, rleR in KR.
+  pose proof (lgo_S _ _ _ _ LAY1) as (S0 & S8 & S1).
+  assert (Land7 : Z.land (dl_S L) 7 = 0) by (change 7 with (Z.ones 3); rewrite Z.land_ones by lia; change (2^3) with 8; lia).
+  zs. zstep. if_cases K0; zify_cond K0; rewrite ?unsigned_lit in K0 by lia. { exfalso. lia. }
+  zs. zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia. { exfalso. lia. }
+  zs. zstep. if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia.
+  - replace (cs_avail_out (ds_strm Z0) =? 0) with true in KR by (symmetry; apply Z.eqb_eq; lia).
+    zs. zs. zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit in K2 by lia.
+    + replace (ds_pending Z0 =? 0) with false in KR by (symmetry; apply Z.eqb_neq; Z.div_mod_to_equations; lia).
+      eapply KR. exact SI.
+    + replace (ds_pending Z0 =? 0) with true in KR by (symmetry; apply Z.eqb_eq; Z.div_mod_to_equations; lia).
+      zs. zstep. if_cases K3; zify_cond K3.
+      * replace (ds_wrap Z0 =? 0) with false in KR by (symmetry; apply Z.eqb_neq; Z.div_mod_to_equations; lia).
+        eapply KR. exact SI.
+      * replace (ds_wrap Z0 =? 0) with true in KR by (symmetry; apply Z.eqb_eq; Z.div_mod_to_equations; lia).
+        zs. zs. zstep. eapply KR. exact SI.
+  - replace (cs_avail_out (ds_strm Z0) =? 0) with false in KR by (symmetry; apply Z.eqb_neq; lia).
+    zs. zstep. eapply KR. exact SI.
+Qed.
+
+Lemma rle_finCG : forall (Q : machine_state -> Prop) (Z0 : deflate_state),
+  0 <= cs_avail_out (ds_strm Z0) < 2^31 ->
+  RKr Q (if cs_avail_out (ds_strm Z0) =? 0 then 0 else 1) Z0 ->
+  RKq Q Z_RLE_FINC Z0.
+Proof using All.
+  intros Q Z0 Rao KR.
+  unfold RKG. intros until m'. intros SI. pose proof SI as (DR & _).
+  destruct DR as [ZS ST]. destruct ST as [GA _ _ _ _ _ _ _ _ _ _ _ _ _ _ LAY1 _].
+  open_zs ZS. open_A GA. unfold Z_RLE_FINC, rleR.
+  unfold RKretG, Z_RLE_EPI, rleR in KR.
+  pose proof (lgo_S _ _ _ _ LAY1) as (S0 & S8 & S1).
+  assert (Land7 : Z.land (dl_S L) 7 = 0) by (change 7 with (Z.ones 3); rewrite Z.land_ones by lia; change (2^3) with 8; lia).
+  zs. zstep. if_cases K0; zify_cond K0; rewrite ?unsigned_lit in K0 by lia. { exfalso. lia. }
+  zs. zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia. { exfalso. lia. }
+  zs. zstep. if_cases KAO; zify_cond KAO; rewrite ?unsigned_lit in KAO by lia.
+  - replace (wz (cs_avail_out (ds_strm Z0))) with (wz (if cs_avail_out (ds_strm Z0) =? 0 then 0 else 1))
+      by (replace (cs_avail_out (ds_strm Z0) =? 0) with true by (symmetry; apply Z.eqb_eq; lia); f_equal; lia).
+    eapply KR. exact SI.
+  - (* s7 also holds wz 1 on this frame, so rewrite KR's code, not the goal's wz 1 *)
+    zs. assert (E1 : (cs_avail_out (ds_strm Z0) =? 0) = false) by (apply Z.eqb_neq; lia).
+    rewrite E1 in KR. eapply KR. exact SI.
+Qed.
+End RTAIL.

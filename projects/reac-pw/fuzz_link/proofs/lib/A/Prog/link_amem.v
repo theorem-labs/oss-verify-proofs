@@ -10,12 +10,12 @@
    whoever started it (in a run: LLVMFuzzerTestOneInput's, with G = link's globals); the Post is the SAME journal
    with its event index raised by the function's EV, and a kept clause relative to the call. Three reasons:
    - link's functions store into image globals (g_nl, g_names, g_say, ...). The donor's `ajournal`
-     (Reusable/YCbq.v:347-369) keeps every image byte outside the allocator's statics and errno, so no contract over
-     it can say "fuzz_close writes g_nl.open". `ajournal_gx G` keeps them outside G only (W_journalG.v:198-209).
+     (Reusable/YCbq.v:359-381) keeps every image byte outside the allocator's statics and errno, so no contract over
+     it can say "fuzz_close writes g_nl.open". `ajournal_gx G` keeps them outside G only (W_journalG.v).
    - they store through pointers into their CALLERS' side-stack frames (copy_attr into nl_talk's caller's buffer,
      fuzz_recv into nl_talk's class-9 frame, attr_text / nl_error into kernel's class-8 frame). The journal lets a
-     callee write a frame its owner took (`awr_byte`'s `in_frames ly own`, YCbq.v:457-461); a journal that starts at
-     the callee's own entry cannot hand those bytes on (W_journalG.v:478-487 `ajournal_gx_sub` asks every callee
+     callee write a frame its owner took (`awr_byte`'s `in_frames ly own`, YCbq.v:469-473); a journal that starts at
+     the callee's own entry cannot hand those bytes on (W_journalG.v `ajournal_gx_sub` asks every callee
      footprint byte to be a heap-block byte).
    - text_of stores into slots of LLVMFuzzerTestOneInput's REAL frame (link-a/design/ACEJ-WILD.md
      (internal record, sha256 6ee1df95f779) section 1); those lie inside the journal's window [sp0 - STK, sp0).
@@ -29,17 +29,17 @@
    - `K` is image A's: the function's frame (link-a/facts/asan-facts.tsv (internal record, sha256 05ab19b7928f) column `frame`)
      plus the deepest stack window of a callee on the covered path, where a runtime callee's window is the one its contract
      takes (ESTACK = 4096 for ecall_pre callees, 2 * ESTACK for the strnlen / bcmp wrappers, ASTACK = 16384 for the allocator).
-   - `regs_preserved` becomes `aregs_preserved` (YG0d.v:22), the return to `ret_pc (getr regs 1)` becomes the
+   - `regs_preserved` becomes `aregs_preserved` (YG0d.v), the return to `ret_pc (getr regs 1)` becomes the
      return config `mkst regs2 (getr regs 1) mem2 (seg_rom segs)`, and `wmono` / `mem_inv` / `stk` become the
      journal (its AR, its window presence).
    - `munch ((sp - K, sp) :: Wr)` becomes `akept ... (spZ regs - K) (spZ regs) (inFP Wr)`, which is acall_kept
-     (YCbq.v:822-833) with the write set excepted in the stack and image clauses too.
+     (YCbq.v:834-845) with the write set excepted in the stack and image clauses too.
    - added: the journal and the four register facts of every pcap own-function contract, `gx_ok G`,
      `arodata_okP`, the event room `st_nev S + k + EV <= EV_MAX` (against the journal), the side-stack room
      `aside_room Sc SIDE`, and the
      shadow facts the instrumented checks need, which each contract states (`range_addressable (ard m) SHADOW_OFF`).
      The shadow base is not a premise: the code loads it from the .got cell `as_got_shadow B`, whose content AR's
-     const law fixes (YG0f.v:193-195).
+     const law fixes (aso_const_law, YG0f.v).
    - added to the Post: `frames S2 = frames Sc` (the side stack is back), `ashadow_kept` (the shadow of every heap
      block the call keeps is unchanged), and the descriptors and the file system kept.
 
@@ -142,7 +142,7 @@ Definition ares (regs : bvmap 5 word) : Z := bv_unsigned (getr regs 10).
 Definition ares_i32 (regs : bvmap 5 word) : Z :=
   let v := ares regs mod 2 ^ 32 in if v <? 2 ^ 31 then v else v - 2 ^ 32.
 
-(* separations (link_mem.v:229-254, unchanged in meaning) *)
+(* separations: apart_frame and apart as link_mem.v:229-254 states them, apart_gnl with the fake kernel's base g an argument *)
 Definition apart_frame (regs : bvmap 5 word) (K a n : Z) : Prop := a + n <= spZ regs - K \/ spZ regs <= a.
 Definition apart_gnl (g a n : Z) : Prop := a + n <= g \/ g + NK_SIZE <= a.
 Definition apart (a n b k : Z) : Prop := a + n <= b \/ b + k <= a.
@@ -170,8 +170,8 @@ Proof. intros W mem. reflexivity. Qed.
 
 (* A byte the caller's journal lets a callee write: a byte the journal's runner admits (its window but not an
    out-cell byte, a heap block of FP, a block allocated since the journal began, a side frame the journal's owner
-   took), a byte of a program global of G, or an out cell. This is the per-byte condition of W_journalG.v:260-263
-   awr_ok_x and of ajournal_gx_exec (W_journalG.v:304-305). *)
+   took), a byte of a program global of G, or an out cell. This is the per-byte condition of W_journalG.v
+   awr_ok_x and of ajournal_gx_exec (W_journalG.v). *)
 Definition ajw (G : list (Z * Z)) (XO : Z) (OUT : list (Z * Z)) (STK sp0 : Z) (FP : list (Z * Z))
     (ly : alayout) (S : astate) (lyc : alayout) (Sc : astate) (own : list (Z * Z)) (a : Z) : Prop :=
   (awr_byte STK sp0 FP (ablocks B ly S) (ablocks B lyc Sc) lyc own a /\ ~ (sp0 <= a < sp0 + XO)) \/
@@ -194,7 +194,7 @@ Definition akept (lyc : alayout) (Sc : astate) (W : world segs) (memc : word -> 
   (forall a, slo <= a < shi -> apresent (w_H W2) mem2 a).
 
 (* The shadow of every heap block the call keeps is unchanged. The shadow of the side frames of Sc is in akept's
-   frame clause; the real stack's and the image's shadow are fixed by AR at both ends (zshadow_ok, YG0n.v:188-191,
+   frame clause; the real stack's and the image's shadow are fixed by AR at both ends (zshadow_ok, YG0n.v,
    and the const cells of the redzones). This is what lets a caller re-state `range_addressable` of a heap buffer
    after the call (ra_shadow_eq), e.g. op_read's text buffer between model_read and check_bounds. *)
 Definition ashadow_kept (lyc : alayout) (Sc : astate) (ly2 : alayout) (S2 : astate)
@@ -205,7 +205,7 @@ Definition ashadow_kept (lyc : alayout) (Sc : astate) (ly2 : alayout) (S2 : asta
 (* Room on the side stack: for each (class, depth) of SIDE, depth more frames of that class fit. A function that
    calls frame_alloc_<c> lists (c, d) with d the most frames of class c that are live at once in its call tree
    (its own and its callees'). With this premise the side stack always hands out a frame
-   (YCbq.v:803-805 stack_malloc_progressP, YG0d.v:285-300 astack_malloc_realizes), so the real-stack fallback arm
+   (YCbq.v:815-817 stack_malloc_progressP, YG0d.v astack_malloc_realizes), so the real-stack fallback arm
    after `beqz` on the frame address is not taken. *)
 Definition aside_room (S : astate) (SIDE : list (Z * Z)) : Prop :=
   Forall (fun cd => count_cid (fst cd) (frames S) + snd cd <= fs_frames (fst cd)) SIDE.
@@ -230,7 +230,7 @@ Definition apost (K EV : Z) (E : Z -> Prop)
 
 (* The premises every A contract takes, at a call with registers regs on the caller's journal.
    The event room is stated against the JOURNAL (its start S and its index k), as cgif's trfc_spec does
-   (Reusable/YC20.v:282): after a callee the index is k + EV, so a caller re-derives the room of its next callee from
+   (trfc_spec's event-room premise, Reusable/YC20.v): after a callee the index is k + EV, so a caller re-derives the room of its next callee from
    its own room, with no fact about st_nev at the call (finding 1 of link-a/form/audit.md
    (internal record, sha256 47ace00055b4)). The LAST conjunct (library-walk option c, accepted 2026-10-30): every byte
    the function writes is outside the read-only set `in_roP segs rlo rhi` (non-writable segments and the relro window).
@@ -275,19 +275,19 @@ Definition aleaf (pc K EV : Z) (SIDE : list (Z * Z))
             Post regs (rdW W memc) regs2 (rdW W2 mem2))).
 
 (* SHAPE 2: a call that reaches the allocator (text_buf, text_of, mark_quietly; LLVMFuzzerTestOneInput is the
-   frame's, AD1m.v / PcapEntry.v tfib_lib_contract_x). Beside SHAPE 1's premises it takes
+   frame's, AD1m.v / LinkEntry.v tfib_lib_contract_xP). Beside SHAPE 1's premises it takes
    - the live-byte room and the meter room for what it may allocate (LIVE, MO under the meter MT), as pcap's
      tpcap_source_open_specX (PcapSourceOpenDefs.v:168-206) does;
    - the frame chain at the call and its spine in CTX, the contexts whose allocator traces the start-up universe
      lists (`In (raZ regs :: spine ch) CTX`, YC20.v:272);
    - `LedPre Sc`: the depot conjuncts of the cf layer's trace carrier (the frame reviewer's ruling 09:59Z,
      link-a/design/ACEJ-WILD.md (internal record, sha256 6ee1df95f779); adopted by the unit's owner 12:20Z: +1 per text_of call, the slot carries +96);
-   and it gives, beside SHAPE 1's post without the block Permutation,
+   and it gives, beside apost (SHAPE 1's post without `S2 = set_fs (st_fs S2) Sc` and the block Permutation),
    - `mo_le MT Sc S2 MO` and `LedPost Sc S2`,
    - `PostA`, which also sees the block lists before and after, so it can name the fresh block.
-   The intended instances, against the cf layer's names (`Univ` with field `u_wmax` in YG00.v, `wild_part` in
-   YG01.v, `as_universe B : Univ` in YG0f.v; the wild-count lemmas in cgif lib/YGwildCount.v,
-   on link lib/Reusable/YGwildCount.v), which come onto link with the lib/A frame:
+   The instances, over the cf layer's names (`Univ` with field `u_wmax` in YG00.v, `wild_part` in
+   YG01.v, `as_universe B : Univ` in YG0f.v; the wild-count lemmas in lib/Reusable/YGwildCount.v), all of
+   which this library has:
      text_of:      LedPre  := fun Sc => (length (wild_part (as_universe B) (st_depot Sc)) + 1
                                           <= u_wmax (as_universe B))%nat
                    LedPost := fun Sc S2 => (length (wild_part (as_universe B) (st_depot S2))
@@ -299,7 +299,7 @@ Definition aleaf (pc K EV : Z) (SIDE : list (Z * Z))
                    (the count does not grow; with `True` a caller could not state text_of's LedPre after a
                    text_buf call, e.g. LLVMFuzzerTestOneInput's text_of at 0x837d8 after text_buf at 0x835f4;
                    the form audit's finding 2).
-   Until then they are parameters of this shape, so the contract files of the three compile now. *)
+   LedPre / LedPost are parameters of this shape: text_of_c.v and text_buf_c.v give these instances, and mark_quietly_c.v keeps them parameters, which LLVMFuzzerTestOneInput.v sets to these. *)
 Definition aleaf_alloc (MT : ameter_ops) (pc K EV LIVE MO : Z) (SIDE : list (Z * Z)) (CTX : list (list Z))
     (LedPre : astate -> Prop) (LedPost : astate -> astate -> Prop)
     (Pre : bvmap 5 word -> (word -> option byte) -> Prop)
@@ -328,8 +328,8 @@ Definition aleaf_alloc (MT : ameter_ops) (pc K EV LIVE MO : Z) (SIDE : list (Z *
    bytes the Pre read, is false of the bytes the code reads. The `_rd` shapes take a read set `Rd`, a predicate on
    the bytes (over the memory the walk sees), and ask each of its bytes to be one `akept` keeps across the call
    (`akb`); `akept_akb` is that fact. A predicate, not a list, because several reads are C strings whose length the
-   Pre gives only through an existential (fuzz_if_nametoindex / index_of's name, attr_text's string and strlen's
-   slack, kernel's texts): `fun regs m a => exists s, acstr_at segs m p s /\ p <= a <= p + Z.of_nat (length s)`.
+   Pre gives only through an existential (fuzz_if_nametoindex / index_of's name, attr_text's string and its
+   NUL, kernel's texts): `fun regs m a => exists s, acstr_at segs m p s /\ p <= a <= p + Z.of_nat (length s)`.
    `rd_ivl lo hi` and `rd_of_fp FP` keep range-style read sets one-liners. With `Rd = fun _ _ _ => False` the
    shapes are `aleaf` / `aleaf_alloc` (`aleaf_rd_none`, `aleaf_alloc_rd_none`).
    ========================================================================== *)
@@ -339,7 +339,7 @@ Definition rd_ivl (lo hi : Z) : Z -> Prop := fun a => lo <= a < hi.
 Definition rd_of_fp (FP : list (Z * Z)) : Z -> Prop := fun a => inFP FP a.
 
 (* the bytes `akept lyc Sc W memc W2 mem2 slo shi E` keeps (outside E) AND whose shadow AR pins at both ends: in the
-   real-stack row [ly_stk_lo lyc, ly_stk_hi lyc) outside the window [slo, shi) (AR's zshadow_ok, YG0n.v:188-191), in
+   real-stack row [ly_stk_lo lyc, ly_stk_hi lyc) outside the window [slo, shi) (AR's zshadow_ok, YG0n.v), in
    a heap block of Sc (AR's shadow_ok), in the image but not the runtime's statics or errno (the image granules'
    const cells), or in a side frame of Sc (its shadow: akept's frame clause).
    NARROWED (accepted by a Theorem Labs lane 2026-10-30): clause 1 was every byte above `alloc_ceiling` outside
@@ -479,7 +479,7 @@ Proof.
 Qed.
 
 (* ==========================================================================
-   THE WRITE SET IS OFF THE READ-ONLY SET (apre's last conjunct): discharges. `in_roP segs rlo rhi` is YC20.v:43-45
+   THE WRITE SET IS OFF THE READ-ONLY SET (apre's last conjunct): discharges. `in_roP segs rlo rhi` is defined in YC20.v
    (a byte of a non-writable segment, or of the relro window [rlo, rhi)).
    ========================================================================== *)
 
@@ -541,8 +541,8 @@ Qed.
    apostF at fx' back to its own entry fx with `srr_apostF_lift` (fxr is transitive, `fxr_trans`). A callee
    stated at a fixed fx is applied in that form through `aleaf_fx_of_rd` / `aleaf_fx_of_rdb` (and the alloc
    twins): fx' := fx.
-   Models: boxreg (libreac/fuzz_boxreg, origin/ossv/recipes) Prog/BoxBase.v:72-106 apost_baseF / fxr /
-   apost_baseF_continue, Prog/BoxLxDefs.v:337-355 lx_fxr_trans / lx_fxr_frm0, Rt/FMsnprintfSx.v:87-105
+   Models: boxreg (libreac/fuzz_boxreg) Prog/BoxBase.v:71-105 apost_baseF / fxr /
+   apost_baseF_continue, Prog/BoxLxDefs.v:349-360 lx_fxr_trans / lx_fxr_frm0, Rt/FMsnprintfSx.v:87-105
    srr_fx_continue; plugin-hostd/fuzz_command Prog/PaFx.v fxrel_of_frm0 and srr_apost_baseF_lift. boxreg's
    apost_baseF and apost_baseF_continue do not fit link as they are: their journal is the donor's ajournal, and
    their continuation asks the world unchanged (`W' = W`), which a journal post does not give.

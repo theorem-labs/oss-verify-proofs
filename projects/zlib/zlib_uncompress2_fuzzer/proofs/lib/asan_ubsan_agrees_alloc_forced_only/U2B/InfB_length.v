@@ -66,7 +66,7 @@ Section S.
     zrung [0x9366c].
     eapply (KLV (ck_st (IST LENGTH last 0 cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) DONE cin hold bits out) 1 lf cf wf fo);
       [exact SID| exact ARR| change DONE with 16208; unfold ck_st; inf_vis_close| inf_hid_close].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder of KLEAVE at 1.4 (InfBBase's inf_locals no longer holds it) *)
+    (* v24 is a vestige binder of KLEAVE at 1.4 (InfBBase's inf_locals no longer holds it) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 

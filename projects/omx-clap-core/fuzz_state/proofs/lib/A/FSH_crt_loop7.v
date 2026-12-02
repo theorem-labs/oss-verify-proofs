@@ -5,7 +5,7 @@
    rule 24: proves no function (kind: segment lemma of check_round_trip's walk, PORTED from
    proofs/omx-clap-core/fuzz_state/lib/A/Prog/check_round_trip_loops.v - cs_pre / cs_j / cs_facts :806-809,
    crt_canonical :1032, ws_bit :717). The lane head's checker verdict (a Theorem Labs lane, role check, 04:3xZ) stands on
-   that hit: "The new lane head meets the condition I set ... Its full Require closure (334 files on d25a984c903) has
+   that hit: "The new lane head meets the condition I set ... Its full Require closure (334 files on a commit) has
    no Admitted, Axiom or Parameter."
    RE-KEYED, as the head requires: the bespoke proof's crt_canonical ends at 0x82044; this lane's exit boundary is
    0x82028, so the invariant is carried to the header 0x81fb8 and the exit is cut at 0x82028, and the tail

@@ -61,7 +61,7 @@ Section P.
 
   Definition here_post (st : ItSt) (m : amem) (x7 x29 x30 x31 : word) : machine_state -> Prop :=
     fun ms' => exists (q5 q11 q16 : word),
-      (* [U14B] A2 2026-11-12: the 1.4 homes (see mst in ItB_ldefs): drop t0, len t1, op t2 (0x97480 li t2,0; 0x97504 lbu
+      (* the 1.4 homes (see mst in ItB_ldefs): drop t0, len t1, op t2 (0x97480 li t2,0; 0x97504 lbu
          t2,0(a0); 1.3.1 t1), huff t4; the scratch q5 is a7 (1.3.1 t0); x7 / x29 / x30 / x31 are t3 / t5 / t6 / s9. *)
       ms' = bst SP SPA S F PB LP (cty ty) gp tp FR fc (Z_to_bv 64 (S + 1384 + 4 * t_next st)) (Z_to_bv 64 (t_drop st)) (Z_to_bv 64 (t_len st))
                 (Z_to_bv 64 (tr_op X st)) (Z_to_bv 64 (tr_val X st)) q11
@@ -80,8 +80,8 @@ Section P.
     MINV m st v0 v8 v16 v56 v128 v136 of -> spure work1Ar rt nx st ->
     0 <= t_sym st < 288 -> 0 <= tr_w st < 65536 ->
     (it_match ty <= tr_w st -> tr_w st - it_match ty < NE ty) ->
-    (* [U14B] A2 2026-11-12: zlib 1.4 stores null base / extra for CODES, and the combined code traps on the null flag
-       (0x974c4 beqz a7,0x97c30), so here needs the CODES bound "the symbol is below match = 20" (G's U1A cure C48) *)
+    (* zlib 1.4 stores null base / extra for CODES, and the combined code traps on the null flag
+       (0x974c4 beqz a7,0x97c30), so here needs the CODES bound "the symbol is below match = 20" (as in the ASan text) *)
     (ty = CODES -> tr_w st < 20) ->
     evtF bsegs RNG (here_post st m x7 x29 x30 x31)
       (MST st x5 x6 x7 x11 x16 x29 x30 x31 0x97420 m).
@@ -113,7 +113,7 @@ Section P.
     pose proof (it_tabsh_mu _ m1 m SHT MU DJT) as (TSH1 & TSH2 & TSH3 & TSH4).
     destruct (ty_cases ty S) as [(ET & ECT & EM & EEX & EBS & ENE & EL & ED) | [(ET & ECT & EM & EEX & EBS & ENE & EL & ED) | (ET & ECT & EM & EEX & EBS & ENE & EL & ED)]];
       rewrite ?EEX, ?EBS, ?EM in *; rewrite ENE in Hwm.
-    - (* [U14B] A2 2026-11-12: CODES never reaches the extra / base arm at 1.4: the symbol is below 20 = match *)
+    - (* CODES never reaches the extra / base arm at 1.4: the symbol is below 20 = match *)
       exfalso. unbox Hw20. specialize (Hw20 ET). lia.
     -
       replace (XFL ty) with 1 in * by (rewrite ET; reflexivity).
@@ -121,7 +121,7 @@ Section P.
       pose proof (f16ro_read_lo bsegs m A_LEXT 31 (arr_get lext_a) (w1 (t_sym st) - 257) _ (lext_bytes m MI) ltac:(lia) eq_refl) as RDX.
       change A_LEXT with 149312 in RDX.
       pose proof (lbase_read m (w1 (t_sym st) - 257) _ MI ltac:(lia) eq_refl) as RDB.
-      (* [U14B] A2 2026-11-12: the 1.4 combined arm (0x974a4 .. 0x9750c): extra from slot 16, the flag from slot 56, base
+      (* the 1.4 combined arm (0x974a4 .. 0x9750c): extra from slot 16, the flag from slot 56, base
          from slot 48; the UBSan pointer checks are bltu / seqz-xor-flag / flag / bltu / beqz; no alignment checks *)
       zs. zs. zs. ubg.                 (* ld a7,16(s1); add a0,a7,a6; bltu a0,a7 *)
       zs. seqz0 17. zs. zs. zs. ubg.   (* seqz a7,a0; ld t2,56(s1); xor a7,t2,a7; beqz a7 *)
@@ -148,7 +148,7 @@ Section P.
       pose proof (f16ro_read_lo bsegs m A_DEXT 32 (arr_get dext_a) (w1 (t_sym st) - 0) _ (dext_bytes m MI) ltac:(lia) eq_refl) as RDX.
       change A_DEXT with 149504 in RDX.
       pose proof (dbase_read m (w1 (t_sym st) - 0) _ MI ltac:(lia) eq_refl) as RDB.
-      (* [U14B] A2 2026-11-12: the 1.4 combined arm, as LENS above *)
+      (* the 1.4 combined arm, as LENS above *)
       zs. zs. zs. ubg.
       zs. seqz0 17. zs. zs. zs. ubg.
       zs. zs. ubg.

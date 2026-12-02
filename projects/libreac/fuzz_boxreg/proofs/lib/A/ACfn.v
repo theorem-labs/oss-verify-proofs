@@ -1,13 +1,13 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made for libreac/fuzz_boxreg's ASan build from the module of the same name in
-   proofs/cgif/cgif_file_fuzzer/lib/A/ACfn.v (origin/ossv/recipes c8557374ad2): its names and statement shapes,
+   proofs/cgif/cgif_file_fuzzer/lib/A/ACfn.v (theorem-labs/oss-verify-proofs@a6839bb9e433): its names and statement shapes,
    boxreg's content. *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): the float state at return of LLVMFuzzerTestOneInput left open, in
-   fuzz_grant's shape (a working branch bd0315ce146, proofs/libreac/fuzz_grant/lib/A/ACfn.v:73-141): the slot
+(* Modified by Theorem Labs, 2026-10: the float state at return of LLVMFuzzerTestOneInput left open, in
+   fuzz_grant's shape (proofs/libreac/fuzz_grant/lib/A/ACfn.v:73-141): the slot
    tfib_lib_contract_xP P, cgif's exists-fx' form tfib_lib_contract_xf / _all (lib/Reusable/YL0g.v:58-64 lib_contract),
    and the lemmas from lib/A/Prog/BoxLibX.v's contract into them. BoxLibX.v's tfib_lib_contract_x already returns at some fx' (since
-   a working branch ac56ab8e8ff: the f registers but f10 kept, and fp_csr kept or a zero rounding
+   a commit: the f registers but f10 kept, and fp_csr kept or a zero rounding
    mode), so it is NOT the pinned slot: grant's tfib_lib_contract_xP_pinned has no boxreg form, and the two
    disjuncts of the clause give frm_zero (fp_csr fx') at an entry with frm_zero (fp_csr fx)
    (tfib_lib_contract_xf_of_x). *)
@@ -37,8 +37,8 @@
      BoxLibX.v's arodata_okP segs RLO RHI B unfolds to the body of cgif's YE01.v arodata_okS segs B RLO RHI.
    No value is defined here. BoxLibX.v's proof of the contract (a Theorem Labs lane) is not used here: the core
    takes the contract as a hypothesis, and lib/A/Prog/BoxClose.v supplies it. *)
-(* Modified by Theorem Labs, 2026-10 (a Theorem Labs lane): BoxLibX.v tfib_lib_pre_x reads fx since freeze 4 + 5 (-pa 86a3b6dc9e3,
-   its last conjunct is the rounding mode at fx), so the two explicit uses below pass fx before rc. *)
+(* Modified by Theorem Labs, 2026-10: BoxLibX.v tfib_lib_pre_x reads fx since freeze 4 + 5
+   (its last conjunct is the rounding mode at fx), so the two explicit uses below pass fx before rc. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YK11 YM05 YO09 YG0f YC5d YI16 YE00 YE01.

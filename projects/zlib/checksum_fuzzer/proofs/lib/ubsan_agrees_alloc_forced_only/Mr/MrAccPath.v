@@ -46,7 +46,7 @@ Proof.
     destruct T as (dc & du & Hc & T). apply (IH rsp mo' (C + dc) (U + du)); [eapply Hk; exact Hst | apply T|].
     destruct n; cbn in Hc; try contradiction.
     + destruct Hc as (Hl & -> & ->). replace (U + (len + 4096)) with (U + len + 4096) by lia. eapply acc_mmap; eassumption.
-    (* port727 (): the node is safe (Hs), so the munmap never splits an entry. *)
+    (* the node is safe (Hs), so the munmap never splits an entry. *)
     + destruct Hc as (-> & ->). rewrite !Z.add_0_r. eapply acc_munmap_safe; eassumption.
     + destruct Hc as (-> & ->). rewrite !Z.add_0_r. eapply acc_mprotect; eassumption.
 Qed.

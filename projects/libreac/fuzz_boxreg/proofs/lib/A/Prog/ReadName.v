@@ -50,7 +50,7 @@
    [p + 1, p + 1 + k)); for n = 0 the memcpy source is the empty range at p, hence amem_range p n and
    p + n <= 2 ^ 63. The store s[k] and the memcpy destination are in the new block (AR's block law after malloc).
    The only image reads are the GOT word of the shadow base and the shadow cell, both fixed by AR (AR_const_law).
-   Hazards: the old walk's contract (a working branch 67b70ae1ec3 lib/A/Prog/read_name_c.v) is stated over AsanRT's RT,
+   Hazards: the old walk's contract (lib/A/Prog/read_name_c.v) is stated over AsanRT's RT,
    which pins malloc_context_size = 1 and is VACUOUS on this image: only its functional content is taken here
    (rn_k, the name bytes, the advanced cursor); no f* or csr instruction occurs in the 96 instructions (capstone
    scan, PROGRAM.md P1), so the fixed {fx} is sound.

@@ -1,8 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require PImgRun. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -32,7 +34,7 @@ Module A2 := MallocKit_A2.
 Module RA2 := RMallocKit_A2.
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rmagree_of_pres C m m' : rpres_except C m m' -> magree C m m'.
 Proof. intros P a Ha Hc. exact (proj1 (P a Ha Hc)). Qed.
 Lemma rpres_of_magree C m m' : magree C m m' -> rpres_except C m m'.
@@ -237,7 +239,7 @@ Proof using AMP KH LO LOLE TK TP.
   pose proof (conc_region' stY p r Hr) as Cp. pose proof (round_up_pg_ge (r_len r)) as RU. pose proof (lr_lo_ge r) as LRG.
   assert (PAL : conc stY p mod 4096 = 0) by (rewrite Cp; unfold pgal in SAL; clear - RBAL SAL; Z.div_mod_to_equations; lia).
   assert (IMG : conc stY p + 4096 <= 0x10000 \/ 0x95000 <= conc stY p) by (pose proof (rreserved_disjoint1 _ _ RF ltac:(lia)); lia).
-  (* a worker (A1) route (A) (B1): the region is clear of ref_reserved, which holds the vDSO pair, so the page is off it *)
+  (* route (A): the region is clear of ref_reserved, which holds the vDSO pair, so the page is off it *)
   assert (OFFP : RunHit.off_vdso rc_inp rc_sp rc_mb (conc stY p) 4096).
   { apply (RunHit.off_vdso_sub _ _ _ (r_base r) (round_up_pg (r_len r))); [| rewrite Cp; lia | rewrite Cp; lia].
     apply RunHit.off_vdso_of_resv_free; [lia|]. change (ranges_free (RunHit.vdso_resvZ rc_inp rc_sp rc_mb) (r_base r) (round_up_pg (r_len r)) = true).
@@ -607,7 +609,7 @@ Proof.
     (* [comment removed for export] *)
     assert (Ho1 : 0 <= old < 2^64) by lia. assert (Hn1 : 0 <= 4096 < 2^64) by lia. assert (Hon : old + 4096 <= 2^64) by lia.
     pose proof (rimage_range_clear stI old 4096 (rstatics_reserved _ RS) RF ltac:(lia)) as IMG.
-    (* a worker (A1) route (A) (B1): brk pages pass the model's ranges_free over ref_reserved, which holds the vDSO pair *)
+    (* route (A): brk pages pass the model's ranges_free over ref_reserved, which holds the vDSO pair *)
     assert (OFFB : RunHit.off_vdso rc_inp rc_sp rc_mb old 4096).
     { apply RunHit.off_vdso_of_resv_free; [lia|]. change (ranges_free (RunHit.vdso_resvZ rc_inp rc_sp rc_mb) old 4096 = true).
       apply ranges_free_intro. intros xb xn XHI. apply (ranges_free_In _ _ _ _ _ RF). unfold live_ranges. apply in_or_app. left.
@@ -810,7 +812,7 @@ Proof using AMP ERR KH LO LOLE TK TP.
     atop_facts.
     rewrite (brk_new_pages_aligned cur 8192) by (first [lia | exact CAL | reflexivity]).
     pose proof (rimage_range_clear stI cur 8192 (rstatics_reserved _ RS) RF ltac:(lia)) as IMG.
-    (* a worker (A1) route (A) (B1): brk pages pass the model's ranges_free over ref_reserved, which holds the vDSO pair *)
+    (* route (A): brk pages pass the model's ranges_free over ref_reserved, which holds the vDSO pair *)
     assert (OFFB : RunHit.off_vdso rc_inp rc_sp rc_mb cur 8192).
     { apply RunHit.off_vdso_of_resv_free; [lia|]. change (ranges_free (RunHit.vdso_resvZ rc_inp rc_sp rc_mb) cur 8192 = true).
       apply ranges_free_intro. intros xb xn XHI. apply (ranges_free_In _ _ _ _ _ RF). unfold live_ranges. apply in_or_app. left.

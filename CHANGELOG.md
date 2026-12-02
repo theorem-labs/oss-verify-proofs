@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.0 (2026-12-02)
+
+- The release no longer includes opam files. To check a proof, run `./oft check` in the checker image that the fuzz target's page names.
+- openssl/client is now checked at its own model: the Linux process model at linux-process-semantics commit 3de439ea, in the checker image that its page names. Its 13 statements stay open. The fuzz target is OpenSSL built in fuzzing mode (`FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION`), which changes these checks: it accepts a Finished or renegotiation_info value that does not match, it accepts a TLS 1.2 MAC-then-encrypt record that fails its MAC check, and `CRYPTO_memcmp` is plain `memcmp`. So a statement about openssl/client is about that build, not about OpenSSL as it is shipped.
+- zlib adds the fuzz targets api-driver and sysfail_fuzzer, which also makes system calls such as file reads fail. api-driver, compress_roundtrip_full_fuzzer, minigzip_fuzzer and sysfail_fuzzer are now checked at the same model and checker image as openssl/client. A new patch makes minigzip_fuzzer skip its check of an input when it cannot create or open the `.gz` file or open the output file.
+
 ## 2026.11.3 (2026-11-21)
 
 - 20,659 statements: 695 proved, 58 known false (56 shown by a counterexample, 2 witnessed false), 3 suspected false, 478 blocked by the model, 19,425 open. 524 of the 526 statements that 2026.11.2 proved are still proved, and their statements do not change. Their proofs, on 89 fuzz targets, are repaired for this release's model and checked at it. The other 2 change (below).

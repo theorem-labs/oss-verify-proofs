@@ -1,0 +1,40 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_defl_closed.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 14 of its 27 lines of code are new or changed and 10 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import RefDeflSafeFB.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.P Require Import Z_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Z_dview Z_drep Z_trees_iface Z_defl_iface Z_tr_stored Z_tr_fbubsan Z_trees_closed
+     Zg_adler32_iface Zg_adler32 Zg_defl_iface Zg_sto Zg_fw Zg_slow Zg_defl.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_Zg_defl_closed_r2 () := "C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U;Z_tr_storedDtr_stored_block_specC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U>Z_trees_closedDtr_flush_bits_closedI47Corelib4Init9Datatypes6option00K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums1N02I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums8positive01C4ELinuxProcessSemantics5Riscv7Prelude5bvmapC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U6Z_drep4DREPC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only3Lib3Mem7mem_invC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U6Z_drep;relro_cleanC45stdpp9bitvector;definitions;bv_unsignedC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only3Lib5Frame3stkC56Stdlib6ZArith6BinInt1Z3subC56Stdlib6ZArith6BinInt1Z2leK47Corelib7Numbers7BinNums1Z02C56Stdlib6ZArith6BinInt1Z6moduloI47Corelib4Init5Logic2eq00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U6Z_drep:dlay_belowC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z9SendModel4BINVC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z=RefFlushBlk137fb_safeI99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z=RefDeflSafeFB8fb_entry00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U<Z_tr_fbubsanAflush_ubsan_factsC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U>Z_trees_closedEtr_flush_block_finalUI99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U6Z_drep4dlay00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z<DeflateState=deflate_state00I47Corelib7Numbers7BinNums1Z00K47Corelib7Numbers7BinNums8positive03C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only3Lib5Image5usegsC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U=Z_trees_iface<Z_TRFB_STACKK47Corelib7Numbers7BinNums1Z01C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U<Z_defl_ifaceDtr_flush_block_stmtEC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U5Zg_fwAfill_window_specgC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U:Zg_adler329adler32_gC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U6Zg_stoCdeflate_stored_specc99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U>Zg_defl_closedAtr_stored_block_gc99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U>Zg_defl_closed?tr_flush_bits_gC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U7Zg_slowBdeflate_slow_specgc99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U>Zg_defl_closed=fill_window_gc99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1U>Zg_defl_closedAtr_flush_block_gE".
+
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Lemma tr_stored_block_g : tr_stored_block_stmt.
+Proof.
+ltac2:(KReplay.run1 (kr_t_Zg_defl_closed_r2 ()) [] "g0000o"). Qed.
+
+Lemma tr_flush_bits_g : tr_flush_bits_stmt.
+Proof.
+ltac2:(KReplay.run1 (kr_t_Zg_defl_closed_r2 ()) [] "g001Zo"). Qed.
+
+Lemma tr_flush_block_gE : tr_flush_block_stmtE.
+Proof.
+ltac2:(KReplay.run1 (kr_t_Zg_defl_closed_r2 ()) [] "h02ALh13BELh22BIh32DRh41Fh53FBSh62FEh71Lh82LOh92MIh:2RCh;3STKh<2a0h=2a1h>2a2h?2a3h@2a4hA2a5hB2a6hC2a7hD3bufhE2fchF2gphG4lasthH3lenhI2lohJ1mhK2rahL1shM2s0hN2s1hO3s10hP3s11hQ2s2hR2s3hS2s4hT2s5hU2s6hV2s7hW2s8hX2s9hY2sphZ2t0h[2t1h\2t2h]2t3h^2t4h_2t5h`2t6ha2tpp;1p;2p;3p;4p;5p;bg003Gj16Tg003ij11Tg004Nj12Tg004lj14Tg005Oj1DTg0064j2=Tg006`j3<Tg0085j2:Tg009Lj18Tg00:hj23Tg00;Rj47Tg00<gj29Tg00=Dj2FTg00=`j15Tg00>>j2ETg00>^j3CTg00?8j3BTg00@Sj2>Tg00Akj4?Tg00CJj2@Tg00Dlj5ATg00FTlb;Tf0R0#1#1p=0g00HBg00IYg00K?R1#6g00K]#1R2#0R3#1R4#1R5#1R6#2R7#4R8%D2#2/=8%25#4%23#4#6\8fWR3fVR55<0g00LBR2f1R9':f2R:#8P2f3R2fUR;fSR<,37C7fTR=,37g00MY'9,F5137;%54'Eg00O=5C1f]R4fXR>13753B%06#0#0#0#0#5/>4f^R6P4f\R7f[R?C?f_R@/@7faf`RAP@P6P4P7P?fZfYP>P3P5P;P=P<fRfQfPfOfNfMfLfKfJfIfHfGfFfEfDfCfBfAf@f?f>f=f<f;f:f9f8f7f6f5f4P2P:P9PAP4P0P@P6DAMb;W6W5W2W1W0W8W;W:W9W3WJWEW4X`8X_8X^8X]8XP8XO8XX8XW8XV8XU8XT8XS8XR8XQ8XC8XB8XA8X@8X?8X>8X=8X<8XN8XM8X\8X[8XZ8Xa8XF8XY8WKXI1XG1XH1WDWLW7g00O[eo"). Qed.
+
+Theorem fill_window_g : fill_window_stmtg.
+Proof.
+ltac2:(KReplay.run1 (kr_t_Zg_defl_closed_r2 ()) [] "p;1g00QFj10Tg00Rg#0o"). Qed.
+
+Theorem deflate_stored_g : deflate_stored_stmt.
+Proof.
+ltac2:(KReplay.run1 (kr_t_Zg_defl_closed_r2 ()) [] "p;3g00TEj30Tg00Uig00WSg00Rg30o"). Qed.
+
+Theorem deflate_slow_g : deflate_slow_stmtg.
+Proof.
+ltac2:(KReplay.run1 (kr_t_Zg_defl_closed_r2 ()) [] "p;3g00Y;j30Tg00Z_g00\Eg00WS30o"). Qed.
+

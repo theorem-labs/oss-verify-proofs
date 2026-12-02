@@ -40,6 +40,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a8b_d.v; 203 of its 258 lines of code are new or changed and 60 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a8b_k.v, with its module paths and module names changed; 66 of its 95 lines of code are new or changed and 229 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the comment on the five pieces says they lie in four files, pf_a11a_e.v holding the first two, where it said one file each; its line references point at the lines they name. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): segment A11a of reac_segconf_parse_file's walk,
    ASSEMBLED. pf_pieces.v states the segment as
 
@@ -50,8 +51,8 @@
    84 instructions, checks 18, 19, 26 and 27, one program call and two snprintf calls.
    Segment A11a's proof, by the G3 walk owner, 2026-10-30.
 
-   THE FIVE PIECES, one file each, in the order the walk meets them (the cut points and the state at each
-   are lib/A/Prog/pf_a11a_k.v):
+   THE FIVE PIECES, in four files (pf_a11a_e.v holds the first two), in the order the walk meets them (the cut
+   points and the state at each are lib/A/Prog/pf_a11a_k.v):
      pf_a11a_e.v  a11a_model_ok  MODEL 0x8826c -> CHK: the three shadow stores that put low146 in scope
      pf_a11a_e.v  a11a_chk_ok    CHK 0x88278 -> LOOP 0 or ZST 0: check #18, val[0], s4 = low146
      pf_a11a_l.v  a11a_loop_ok   LOOP 0x8829c, the fold loop, by induction on 23 - li
@@ -154,16 +155,16 @@ End g.
 (* The five pieces discharged. Between them they take exactly the callee texts pf_pieces.v's list names for
    A11a, at the listing's terms, each at every FP state, and two listing facts:
      BT    reac_box_catalogue_by_token_contract at BASE + AF_reac_box_catalogue_by_token,
-           STK_reac_box_catalogue_by_token, RLO_A, RHI_A, catA (pf_pieces.v:686)       -- the ZST piece
+           STK_reac_box_catalogue_by_token, RLO_A, RHI_A, catA (pf_pieces.v:689)       -- the ZST piece
      SIGP  seg_sig_prog: the call target pa_sigma SS_reac_box_catalogue_by_token
            is BASE + AF_reac_box_catalogue_by_token (SegObj.v)                         -- the ZST piece
      SNP   RtFormat.asnprintf_realizes at pa_sigma SS___interceptor_trampoline_snprintf,
-           gotwA, guardA (pf_pieces.v:672-673)                                          -- the hit piece
+           gotwA, guardA (pf_pieces.v:675-676)                                          -- the hit piece
      OBJ   seg_val_objs: the format literal's listing atom A_OBJ 35 is 0x21340 = seg_litA_rc F_s
            (SegObj.v)                                                                    -- the hit piece
    The entry and the loop take none. No SSPX, no VRO, no ROMV: A11a calls no refuse, and both of its calls
    carry an address keep clause in their post (reac_box_catalogue_by_token_c.v's sa_kept ... (fun _ => False);
-   RtPFCmd.v:342-344 for snprintf) that reaches gotwA, guardA and RLO_A .. RHI_A. *)
+   RtPFCmd.v:349-351 for snprintf) that reaches gotwA, guardA and RLO_A .. RHI_A. *)
 Section h.
 Hypothesis BT : forall fx0 : YK11.FPState,
   reac_box_catalogue_by_token_contract (fx := fx0) SEGS B

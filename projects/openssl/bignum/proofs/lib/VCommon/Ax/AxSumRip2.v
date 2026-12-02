@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger and the CONFIG_RSEQ flag). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.openssl.bignum.lib.VCommon.Ax Require Import ExTrie.
    through xaddr rather than str_k, so it never needed AsanWEbLoad's closure; the
    HA0/Hg0 block below is the first use and it failed with "The variable AUX_OFF was
    not found in the current environment" at :215 chars 21-28
-   (measured on the farm).  The modules were already LOADED transitively via
+   (measured on the build cluster).  The modules were already LOADED transitively via
    AxSumStr on the next line, so this widens the IMPORT closure only, adds no new
    dependency edge and cannot create a cycle.  facts_g and facts_par come from
    AsanWEb, AUX_OFF and AUX_OFF_rng from AsanWEbLoad, so both are needed. *)
@@ -220,7 +221,7 @@ Proof.
      column).  This is the ATOM-SIGN case, not the unfold case: AUX_OFF occurs only
      inside Hs2 and never in a term a later rewrite must match, so unfolding it would
      buy nothing and cost the folded spelling.  ta >= 1 comes from Hq0 with Hl0.
-     Derived as AxSumLibc.v:366-369 derives them.  Hv72 just below and the SP - 72
+     Derived as AxSumLibc.v:368-371 derives them.  Hv72 just below and the SP - 72
      bounds after it are the siblings this one block also covers. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
   assert (Hg0 : 0 <= ρ v_g).

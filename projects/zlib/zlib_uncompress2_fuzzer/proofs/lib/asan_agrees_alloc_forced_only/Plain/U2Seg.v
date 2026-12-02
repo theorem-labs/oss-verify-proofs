@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* (tier 1, unc2 asan, 1.4): the plain uncompress2 segments at 1.4, ported from a worker w2 MrP7/S7U2Seg
-   (a worker's 1.4 walk: frames LLVMFuzzerTestOneInput 32 at usp-32, uncompress2 48 at usp-80, uncompress2_z 160 at
-   UU = usp-240, inflateInit_ 32 at usp-272) with this lineage's generalisation, as a worker's C33 port did for
+(* (tier 1, unc2 asan, 1.4): the plain uncompress2 segments at 1.4, ported from w2 MrP7/S7U2Seg
+   (the 1.4 walk: frames LLVMFuzzerTestOneInput 32 at usp-32, uncompress2 48 at usp-80, uncompress2_z 160 at
+   UU = usp-240, inflateInit_ 32 at usp-272) with this lineage's generalisation, as the C33 port did for
    unc: usp = sp0 - 208, the caller's ra and s0 .. s5 as variables, F / fc for the fp state. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.

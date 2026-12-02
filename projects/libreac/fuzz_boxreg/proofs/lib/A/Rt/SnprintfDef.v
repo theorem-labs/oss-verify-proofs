@@ -15,18 +15,18 @@
    pf_bytes (firstn (Z.to_nat (n - 1)) T ++ [0]) with T = s; asn_out below) and returns length s (snprintf_c's
    Z.of_nat (length T)). It writes nothing else outside its 2 * ESTACK window.
    Form: cgif_file_fuzzer's abcmp_realizes (lib/Reusable/YG0d.v:353-372) and fuzz_identity's astrlen_realizes
-   (lib/A/Rt/StrlenDef.v at a working branch ea5560a967b): 2 * ESTACK of present stack below sp, the
+   (lib/A/Rt/StrlenDef.v): 2 * ESTACK of present stack below sp, the
    ranges it reads and writes outside that window, AR kept with the same ly S W, callee-saved registers kept, memory
    outside the window and the written bytes kept, presence kept.
-   Stack: 8160 bytes below sp (amig's measure, SNPRINTF_WRAP_K in lib/A/Prog/snprintf_wrap_c.v at
-   a working branch 67b70ae1ec3), inside the 2 * ESTACK = 8192 window; so a caller's STK is its frame at the
+   Stack: 8160 bytes below sp (amig's measure, SNPRINTF_WRAP_K in lib/A/Prog/snprintf_wrap_c.v),
+   inside the 2 * ESTACK = 8192 window; so a caller's STK is its frame at the
    call + 2 * ESTACK (CONVENTIONS section 4, as for bcmp).
-   Floating-point state: a Theorem Labs lane's shared post (a working branch 401616133a7,
-   FMsnprintfShared.v:142-145), verbatim: the return configuration is built with SOME fx' whose f registers equal the
+   Floating-point state: a Theorem Labs lane's shared post
+   (FMsnprintfShared.v:142-145), verbatim: the return configuration is built with SOME fx' whose f registers equal the
    pre's except f10 and whose fcsr has rounding mode 0. A Theorem Labs lane measured the same freedom on the plain contract
    (printf_post, lib/Prog/printf_facts_c.v), and GXA's released pop_arg contract loses fa0 for every conversion
    (G_pop_arg.v:470-479), so a pinned-fx post is not provable from GXA as released (a Theorem Labs lane 03:44Z). A caller
-   continues at fx' with a Theorem Labs lane's srr_fx_continue (FMsnprintfSx.v at ad235a56db0) and its `forall fx` contracts.
+   continues at fx' with a Theorem Labs lane's srr_fx_continue (FMsnprintfSx.v) and its `forall fx` contracts.
    Read footprint: the format bytes f .. f + 2 and their shadow (printf_common's check of the format, done when the flag
    byte check_printf *(0x98ea8) + 84 is set: `lbu a1,0x54(s4)` at 0x44f28); the string bytes x .. x + k and their shadow
    (printf_common's check of a %s argument; the checks of the strnlen and memchr interceptors that musl's printf_core
@@ -37,7 +37,7 @@
    AR's as_const fixes it); and the runtime cells the wrappers read, which AR
    (as_const of this image's asyms) must fix, as for abcmp_realizes: real_vsnprintf 0x9ac28, real_strnlen 0x9acd0,
    real_memchr 0x9abe8, the flags pointer 0x98ea8, the shadow base pointer 0x98eb8 (amig's model of the same wrapper,
-   lib/A/Prog/vsnprintf_wrap_c.v at 67b70ae1ec3, also names real_vfprintf 0x9ac20 and the guard word 0x99b40 ->
+   lib/A/Prog/vsnprintf_wrap_c.v, also names real_vfprintf 0x9ac20 and the guard word 0x99b40 ->
    0x5f3f50). The destination's presence, ownership and shadow come from AR's block and shadow laws (al_blocks,
    al_shadow) for the heap block (p, m); ___interceptor_vsnprintf's write check covers d .. d + min (n, k + 1) - 1.
    Why asn_rom_kept and not rom_view (YG0d.v:382): a caller calls snprintf after other calls, and an ajournal keeps
@@ -124,7 +124,7 @@ In (p, m) (ablocks B ly S) -> p <= d -> d + n <= p + m ->
 (forall i, 0 <= i < 3 -> aview segs (w_H W) mem (f + i) = Some (nth (Z.to_nat i) ASN_FMT 0)) ->
 0 < f -> amem_range f 3 ->
 (* R2 (a Theorem Labs lane 15:05Z): the GXA route proves snprintf only for a format in the read-only image below the GOT canary
-   slot (a Theorem Labs lane's FMsnprintfFmI.v:32-37 FF_fm at 3e35620c52e; the seam's 65536 <= fam_lo, fam_hi <= GOT slot) *)
+   slot (a Theorem Labs lane's FMsnprintfFmI.v:32-37 FF_fm; the seam's 65536 <= fam_lo, fam_hi <= GOT slot) *)
 0x10000 <= f -> f + 3 <= 0x99b40 ->
 (forall a, f <= a < f + 3 -> ~ (spZ regs - 2 * ESTACK <= a < spZ regs)) -> (f + 3 <= d \/ d + n <= f) ->
 range_addressable (aview segs (w_H W) mem) SHADOW_OFF f 3 -> shadow_hull_vis (aview segs (w_H W) mem) f 3 ->
@@ -141,7 +141,7 @@ range_addressable (aview segs (w_H W) mem) SHADOW_OFF x (Z.of_nat (length s) + 1
 shadow_hull_vis (aview segs (w_H W) mem) x (Z.of_nat (length s) + 1) ->
 asn_rom_kept W mem ->
 (* frm0 at entry: GXA's released VfprintfCall.v:37 needs rounding mode 0 at musl vfprintf's entry, so a Theorem Labs lane's
-   shared contract takes it (a working branch a3877b821d6). The caller supplies it: fx0's fcsr
+   shared contract takes it. The caller supplies it: fx0's fcsr
    is 0 (lib/Reusable/YK11.v:16) and no boxreg program function holds an f* or csr* instruction (measured on both
    originals), so the rounding mode is the start-up one at every call. *)
 Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0 ->

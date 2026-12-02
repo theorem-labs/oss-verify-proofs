@@ -2,7 +2,7 @@
 # cuttags-B.sh <workdir> <LIB0> <MODEL_TAGS> <OUT.patch> [RECORDS_DIR]: B-model-tags.patch for libdiginet/fuzz_transport's
 # image-B core.
 #
-# The image-A core's commit 0ece7baefb1 ran model_tags.py e1cb9c4fb27f (the tool registry's tools/model-tags/
+# The image-A core's commit ran model_tags.py e1cb9c4fb27f (the tool registry's tools/model-tags/
 # e1cb9c4fb27f/) on the unit: the 14 allocator-model labels of lib/Reusable/YG00.v (201364 .. 469488) became the tags
 # 1..14 in the shared lib/Reusable files and in image A's twins. The image-B twins this run stages restate the same
 # labels, so they must carry the tags too. This script runs the same tool, unchanged, on a unit tree made of LIB0 (the

@@ -29,7 +29,7 @@ Definition regs_init (sp0 : word) : bvmap 5 word :=
   regupd (regupd bvmap_empty 10 (Z_to_bv 64 0)) 2 sp0.
 
 Section P1.
-  (* port727 (): the launch as Common/ArgvEnv's Scaffold has it: one ProcInput, the mmap base,
+  (* the launch as Common/ArgvEnv's Scaffold has it: one ProcInput, the mmap base,
      the stack pointer and break, the draw, with valid_launch and entry_launch_ok_va. *)
   Variable sp0 : word.
   Variable inp : ProcInput.

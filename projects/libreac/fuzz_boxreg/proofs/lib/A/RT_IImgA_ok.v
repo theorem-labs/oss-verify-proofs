@@ -1,5 +1,5 @@
-(* Modified by Theorem Labs, 2026-10: copied from omx-clap-core/fuzz_manifest lib/A/RT_IImgA_ok.v at
-   a working branch efa2842e125 (itself plugin-hostd/fuzz_reply's at a working branch e51895d5655 plus the six
+(* Modified by Theorem Labs, 2026-10: copied from omx-clap-core/fuzz_manifest lib/A/RT_IImgA_ok.v
+   (itself plugin-hostd/fuzz_reply's plus the six
    A_img_vsn facts); the module path prefix is this harness's and the instance is RT_IImgA.v's A_img on
    fuzz_boxreg.asan; the statements and proofs are unchanged, and one lemma is added: fr_RO_fmt_emit, the check of
    RT_IImgA.v's FMT_emit row. *)

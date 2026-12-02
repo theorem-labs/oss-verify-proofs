@@ -452,7 +452,7 @@ Proof.
   pose proof MT as [[T1 T2] T3]. unfold ACEIL, ATOP_MAX in T1, T2.
   unfold AMI, grant_model. cbn -[Z.add Z.mul Z.pow Z_to_bv bv_unsigned sum_count Pm live_bytes zlen].
   repeat match goal with |- _ /\ _ => split end; try assumption.
-  - (* port727 candidate: the new map is apart from every reserved range (Hrf's reserved half) *)
+  - (* the new map is apart from every reserved range (Hrf's reserved half) *)
     constructor; [|exact M3]. rewrite region_free_app in Hrf. apply andb_true_iff in Hrf as [Hrf _].
     exact (region_free_wsep _ _ _ Hrf).
   - constructor; [|exact M6]. unfold entry_ok. cbn [fst snd]. rewrite !unsigned_lit by lia. repeat split; lia.
@@ -568,7 +568,7 @@ Proof.
   all: try exact (proj1 MT).
   all: try (unfold alloc_top in *; cbn [vm_init_sp] in *; lia).
   - reflexivity.
-  - (* port727 candidate: munmap only removes maps *)
+  - (* munmap only removes maps *)
     unfold map_remove. rewrite Forall_forall in *. intros e He. apply M3. apply (incl_filter _ _ _ He).
   - unfold map_remove. rewrite Forall_forall in *. intros e He. apply M6. apply (incl_filter _ _ _ He).
   - apply maps_subtract_wf; [exact Wn| lia].

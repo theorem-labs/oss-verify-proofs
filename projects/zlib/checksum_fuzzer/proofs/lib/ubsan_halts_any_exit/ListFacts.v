@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: copied unchanged; from linux-process-semantics theories/Common/ListFacts.v at 2afba80c0da4 *)
 (** * Common.ListFacts — designated home for generic list facts.
 
     TRUST BOUNDARY: shared proof library, not the trusted specification.

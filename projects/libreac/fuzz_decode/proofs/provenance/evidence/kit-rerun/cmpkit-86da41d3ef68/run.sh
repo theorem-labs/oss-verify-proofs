@@ -1,5 +1,5 @@
 #!/bin/sh
-# run.sh -- the exposure scans of cmpkit 86da41d3ef68 (tools/cmpkit/86da41d3ef68 at the tools commit 98e50c029045; kit id
+# run.sh -- the exposure scans of cmpkit 86da41d3ef68 (tools/cmpkit/86da41d3ef68 at the tools commit; kit id
 # = first 12 hex of sha256(SHA256SUMS)) on every alloc-reloc record made on cmpkit 4bbd3a74be89 (paths relative to
 # provenance/evidence/kit-rerun/, the directory above this one):
 #   A/kit-rerun-4bbd3a74be89/ (7 pairs, donor twin C : decode A twin)       -> A/kit-rerun-4bbd3a74be89.scans-86da41d3ef68.log
@@ -55,7 +55,7 @@ FB="$FA,_ZN11__sanitizer9TryMemCpyEPvPKvm"
 
 hdr() {  # hdr TITLE
   echo "# $1"
-  echo "# cmpkit $KITID (tools/cmpkit/86da41d3ef68 at the tools commit 98e50c029045): $SUMS"
+  echo "# cmpkit $KITID (tools/cmpkit/86da41d3ef68 at the tools commit internal): $SUMS"
   echo "# $VERS; provenance/evidence/kit-rerun/cmpkit-86da41d3ef68/$SELF; twin proofs: kit-rerun/cmpkit-86da41d3ef68/twins.log"
 }
 run() {  # run TITLE COMMAND...: the command line, then its output; a nonzero exit is printed, not fatal

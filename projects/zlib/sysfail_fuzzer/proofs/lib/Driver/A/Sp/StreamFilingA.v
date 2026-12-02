@@ -1,0 +1,80 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image Walk Arr Frame RunConst Cells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslState.
+Import -(notations) DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.PrintfL Require Printf_model Printf_zfmts.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DState VmCells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+Import -(notations) DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites Require want_def_tail_stmtOSU_proof.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ShadowA SASpFrame StdioFilesA StackA RTlsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS LibRepFullA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AInstanceFSA AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_zallocA A_wdsegA A_nsiteS A_nsiteA PendingStreamA LibRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ArmFrameKitSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CoreCallsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AcquireWalkA AcquireReturnA RuntimeInsertionA DriverCloseDepthA DriverCloseSiteA DriverRuntimeKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require kill_stmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require RuntimeHandleA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzCloseM DslZlibDS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Module Note := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_nsiteS.
+Module Native := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_nsiteA.
+Module Words := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Sites.want_def_tail_stmtOSU_proof.
+Import ListNotations.
+Local Open Scope Z_scope.
+#[local] Abbreviation DS := (dstate AsanCtrl.aptr zt zobj).
+#[local] Abbreviation hp := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA.
+#[local] Abbreviation AI := AInstanceFSA.AI_SA.
+#[local] Abbreviation wz z := (Z_to_bv 64 z).
+Section File.
+Context {rc:runConstT}.
+Variables (resv:list (Z*Z)) (F:actxA) (FB:Z) (R:ExecF.footprint) (s:PStateA) (d:DS) (m:mem) (c:vmc).
+Variables (LA LBL:list (AsanCtrl.aptr*Z*Z)) (er:word) (frame:list cell).
+Variables (z:ZIface.zstrm) (ds:DeflateState.deflate_state) (nb:list (N*(AsanCtrl.aptr*Z))).
+Variables (hn q lv wb ml st:Z) (ra t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s9 s10 s11 t3 t4 t5 t6:word) (FR:bvmap 5 word) (fc:bv 32).
+#[local] Abbreviation G := (arm_ctxA F FB).
+#[local] Abbreviation sp := (ac_s1 F + -96).
+#[local] Abbreviation V := (V_A F).
+#[local] Abbreviation n := (wb + 64).
+#[local] Abbreviation o := (ZO_def z ds).
+#[local] Abbreviation rep := (PendingStreamA.librepPendA o q n nb).
+#[local] Abbreviation LR := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA).
+#[local] Abbreviation ret := (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_wdsegA.A_WD_RET_HPUT).
+#[local] Abbreviation killD := (@DslZlibDS.z_killS PStateA AsanCtrl.aptr (ZArmsModelSA.ZKDA resv) (ZArmsModelSA.ZKIA resv) (ZArmsModelSA.ZKGA resv)).
+Definition entry := MS (mkR ra (wz sp) (wz (ac_gp F)) (wz RATP_A) t0 t1 t2 (wz hn) (wz q) a0 a1 a2 a3 a4 a5 a6 a7
+    (wz V) (wz lv) (wz wb) (wz ml) (wz st) (wz 0) (wz SHB) s9 s10 s11 t3 t4 t5 t6) FR (ret_pc (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_wdsegA.A_WD_RET_NOTE)) fc None m (seg_rom psegsAS).
+Definition post r s' R' ms' := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.fpk (ac_L F) R R' /\
+  RuntimeInsertionA.hinsA_postA LR hp AI G d m LA sp frame 3 o q n ret (wz hn) (wz q)
+    (wz V) (wz n) (wz wb) (wz ml) (wz st) (wz 0) (wz SHB) s9 s10 s11 r s' R' ms'.
+Theorem call (native:DriverCloseSiteA.close_spec resv) : actx_okA F -> ac_sp F = ac_s1 F+SA_DS_FRAME -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk FB (FB+1024) ->
+  fpA F R -> MemInvAo rep hp AI G R d s m c LA LBL er -> ArmSpecSA.dinv d -> 0 < zlength (d_prog d) ->
+  rw_cells psegsAS m sp frame -> sp+Z.of_nat (cells_size frame)=ac_sp F -> 0 < q < 2^64 -> 0<=n<2^64 ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.kill_stmtSA.LOCALE_OK_SA m -> DriverRuntimeKitA.kit m -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aresv_ok (ac_L F) resv ->
+  d_alloc_n d + GzCloseM.GZCLOSE_TICKS_S < 2^31 -> frm0 fc ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.ImplA.implMDA R (DslPrimD.dsl_hput DslZlib.Lz killD 3 (Some o) n d) s post entry.
+Proof.
+  intros ctx top fake fp inv di prog cells size ptr range loc kit reserved ticks f0.
+  pose proof (proj1 (arm_site_ofSA F FB ctx fake)) as site. pose proof ctx as (align & _).
+  unfold SA_DS_FRAME in top. unfold entry. apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_zallocA.implMDA_prefix.
+  eapply AcquireWalkA.wd_putA. apply ExecF.evtF_done. unfold post.
+  eapply (RuntimeHandleA.insert_handle resv DriverCloseDepthA.depth rep G R d s m c LA LBL er 3 o q n sp frame);
+    first [apply (AcquireReturnA.insertion resv native o q n nb);exact ptr|exact site|exact fp|exact inv|exact di|exact prog|exact cells|exact size|exact loc|exact kit|exact reserved|exact ticks|exact f0|exact range|reflexivity|idtac].
+  - change (sp<=ac_sp F-32);lia.
+  - Z.div_mod_to_equations;lia.
+  - change (ac_sp F-131072+Z.max OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.kill_stmtSA.KILL_STACK_SA DriverCloseDepthA.depth+64<=sp).
+    change (Z.max OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.kill_stmtSA.KILL_STACK_SA DriverCloseDepthA.depth) with 49152. lia.
+  - discriminate.
+  - intros bytes [E|E];discriminate.
+Qed.
+End File.

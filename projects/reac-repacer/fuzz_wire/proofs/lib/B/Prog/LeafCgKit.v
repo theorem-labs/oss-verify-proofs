@@ -1,13 +1,14 @@
 (* Modified by Theorem Labs: copied from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/B/Prog/LeafCgKit.v at recipes (a recipes commit newer than the unit's base) for reac-repacer/fuzz_uci; comments that named work branches and lanes reworded without them; module path OSSVerify.Proofs.reac_repacer.fuzz_uci.lib. *)
-(* LeafCgKit: the ONE shared interface for decode image B's program-leaf translations (footprint walk ->
-   cgif_file leaf form). Port of fuzz_decode to the released cgif_file_fuzzer structure (the port recipe,
+(* Theorem Labs, 2026-11: the line above describes reac-repacer/fuzz_uci's lib/B/Prog/LeafCgKit.v; this file is that file for reac-repacer/fuzz_wire, with its module paths changed from fuzz_uci to fuzz_wire, with its references into cgif_file_fuzzer's files for w_H, apresent, woff, range_avoids, AR, aview, aowned, ecall_pre, SRr_ret, AR_frame_law, AR_same_but_materialized and the exists-fx' form of lib_contract giving those names where they gave line numbers, all of which but those for w_H and ecall_pre named other lines: the one for SRr_ret named its proof line in YA0n.v, the one for AR_frame_law named the line above it in YG0d.v, and the range of the exists-fx' form in lib/YL0g.v ran one line past lib_contract onto the end of its Section; with its reference for same_but_materialized giving the line of YK04.v that states it, where it gave another line; with its reference for fp_avoids naming this unit's YK04R.v, which cgif_file_fuzzer does not have; with its header saying that the comments cite those files with a line or the name, and no longer saying that its Section Variables and hypotheses wait for the relocated core, which this unit has; with the comment on bridge_evtF_stmt no longer naming fevt_of_evtF, which this unit does not have, as glue; and with its comments calling the leaf translations, the footprint contracts, their MS / mkR form, ExecF.footprint, ExecF.mstepsF, MState.ret_pc and lib/Lib/PropExec.v this unit's, where they called them decode's, and no longer calling its copies of small cgif definitions and the body of ecall_pre verbatim, though in_img still is: they read a register with YK11.getr at a Z_to_bv 5 index, where cgif_file_fuzzer's YG0d.v reads it with getr at a numeral, in spZ, raZ and ecall_pre; the comment on the float-state-changing variant dleaf_post_fx now says that no leaf proof of this unit uses it, where it named reac_braid_encode, a function that libreac/fuzz_decode's harness calls and this unit does not have, and the header says that the file is made from fuzz_decode's port to the released cgif_file_fuzzer structure, where it called the file that port. *)
+(* LeafCgKit: the ONE shared interface for this unit's image-B program-leaf translations (footprint walk ->
+   cgif_file leaf form). Made from fuzz_decode's port to the released cgif_file_fuzzer structure (the port recipe,
    sec. 3).
    * cgif names are Section Variables named exactly as in cgif_file_fuzzer (
-     proofs/cgif/cgif_file_fuzzer/lib/<file>:<line> in the comments); when the relocated core lands they become
-     the core's names (a rename).
-   * Small cgif definitions are copied verbatim (marked), at segs := rsegs and the unit's asyms B.
+     proofs/cgif/cgif_file_fuzzer/lib/<file>, with a line
+     or the name, in the comments).
+   * Small cgif definitions are copied (marked), at segs := rsegs and the unit's asyms B; they read registers with YK11.getr at Z_to_bv 5 indices.
    * The cgif FACTS the leaf translations need are stated once below as `_stmt` Props (each the text of, or a direct
-     consequence of, a cgif lemma, cited), and taken as Section hypotheses by the proofs until the core lands.
+     consequence of, a cgif lemma, cited), and taken as Section hypotheses by the proofs.
    * `leaf_cg_of_evtF_stmt` is the ONE generic translation every leaf proof applies (proof: LeafCgGlue.v). *)
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -19,8 +20,8 @@ From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.B Require Import Img0.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* ---- cgif definitions copied verbatim (YG0d.v:19, :20-25, :28, :213-214; YG0n.v:27; YK04.v:43-46;
-   YK04R.v:130 fp_avoids at decode's ExecF.footprint), at segs := rsegs ---- *)
+(* ---- cgif definitions copied (YG0d.v:18, :19-24, :27, :212-213; YG0n.v apresent; YK04.v woff, range_avoids;
+   fp_avoids of this unit's YK04R.v:131 at this unit's ExecF.footprint), at segs := rsegs ---- *)
 Definition ESTACK : Z := 4096.
 Definition acallee_saved (r : Z) : Prop :=
   r = 2 \/ r = 3 \/ r = 4 \/ r = 8 \/ r = 9 \/ (18 <= r <= 27).
@@ -43,12 +44,12 @@ Definition in_wr (WR : list (Z * Z)) (x : Z) : Prop := Exists (fun p => fst p <=
 Definition in_img (a : Z) : Prop :=
   exists sg, In sg rsegs /\ Z.of_N (seg_base sg) <= a < Z.of_N (seg_base sg) + Z.of_N (seg_size sg).
 
-(* The machine state decode's footprint contracts start from, read off cgif's (regs, mem): decode's MS / mkR form. *)
+(* The machine state this unit's footprint contracts start from, read off cgif's (regs, mem): their MS / mkR form. *)
 Definition ms_of_regs {fx : YK11.FPState} (pc : Z) (regs : bvmap 5 word) (mem : word -> option byte) : machine_state :=
   MS (mkR (YK11.getr regs (Z_to_bv 5 1)) (YK11.getr regs (Z_to_bv 5 2)) (YK11.getr regs (Z_to_bv 5 3)) (YK11.getr regs (Z_to_bv 5 4)) (YK11.getr regs (Z_to_bv 5 5)) (YK11.getr regs (Z_to_bv 5 6)) (YK11.getr regs (Z_to_bv 5 7)) (YK11.getr regs (Z_to_bv 5 8)) (YK11.getr regs (Z_to_bv 5 9)) (YK11.getr regs (Z_to_bv 5 10)) (YK11.getr regs (Z_to_bv 5 11)) (YK11.getr regs (Z_to_bv 5 12)) (YK11.getr regs (Z_to_bv 5 13)) (YK11.getr regs (Z_to_bv 5 14)) (YK11.getr regs (Z_to_bv 5 15)) (YK11.getr regs (Z_to_bv 5 16)) (YK11.getr regs (Z_to_bv 5 17)) (YK11.getr regs (Z_to_bv 5 18)) (YK11.getr regs (Z_to_bv 5 19)) (YK11.getr regs (Z_to_bv 5 20)) (YK11.getr regs (Z_to_bv 5 21)) (YK11.getr regs (Z_to_bv 5 22)) (YK11.getr regs (Z_to_bv 5 23)) (YK11.getr regs (Z_to_bv 5 24)) (YK11.getr regs (Z_to_bv 5 25)) (YK11.getr regs (Z_to_bv 5 26)) (YK11.getr regs (Z_to_bv 5 27)) (YK11.getr regs (Z_to_bv 5 28)) (YK11.getr regs (Z_to_bv 5 29)) (YK11.getr regs (Z_to_bv 5 30)) (YK11.getr regs (Z_to_bv 5 31)))
      fp_regs (w64 pc) fp_csr None mem (YK11.seg_rom rsegs).
 
-(* decode's lib/Lib/PropExec.v and YK11 define getr / seg_rom with the same bodies: the footprint contracts use the
+(* This unit's lib/Lib/PropExec.v and YK11 define getr / seg_rom with the same bodies: the footprint contracts use the
    former, the cgif side the latter. *)
 Lemma seg_rom_eq : PropExec.seg_rom = YK11.seg_rom.
 Proof. reflexivity. Qed.
@@ -57,20 +58,20 @@ Proof. reflexivity. Qed.
 
 Section LeafCgKit.
 Context {fx : YK11.FPState}.
-Variable world : Type.                                                (* YA0n.v:18 Record world *)
-Variable w_H : world -> word -> bool.                                 (* YA0n.v:19 field w_H *)
-Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:35 *)
-Variable alayout : Type.                                              (* YG0f.v:43 *)
-Variable astate : Type.                                               (* YG00.v:154 *)
-Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v:489, at B *)
-Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v:17 *)
-Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:538 *)
+Variable world : Type.                                                (* YA0n.v:17 Record world *)
+Variable w_H : world -> word -> bool.                                 (* YA0n.v field w_H *)
+Variable SRr : world -> config -> (world -> config -> Prop) -> Prop.    (* YA0n.v:34 *)
+Variable alayout : Type.                                              (* YG0f.v:42 *)
+Variable astate : Type.                                               (* YG00.v:153 *)
+Variable AR : alayout -> astate -> world -> (word -> option byte) -> Model -> Prop.  (* YG0n.v AR, at B *)
+Variable aview : (word -> bool) -> (word -> option byte) -> Z -> option Z.          (* YG0n.v aview *)
+Variable same_but_materialized : Model -> Model -> Prop.              (* YK04.v:542 *)
 Variable ly_stk_lo ly_stk_hi : alayout -> Z.                          (* YG0f.v alayout fields *)
 Variable ret_ok : word -> Prop.                                       (* YK0s.v:192 *)
 Variable as_gp as_tp : Z.                                             (* asyms B fields *)
-Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v:235, at B *)
+Variable aowned : alayout -> astate -> Z -> Prop.                     (* YG0n.v aowned, at B *)
 
-(* ecall_pre, verbatim body of YG0d.v:278-284 over the names above. *)
+(* ecall_pre, its YG0d.v body over the names above, with YK11.getr at Z_to_bv 5 indices for getr. *)
 Definition ecall_pre (ly : alayout) (S : astate) (W : world) (regs : bvmap 5 word)
     (mem : word -> option byte) (md : Model) : Prop :=
   AR ly S W mem md /\
@@ -98,15 +99,15 @@ Definition dleaf_post (ly : alayout) (S : astate) (W : world) (regs : bvmap 5 wo
 
 (* ---- the cgif facts, stated once ---- *)
 (* SRr_fevt (lib/Reusable/YA0nR.v) with its fsteps run read
-   as decode's ExecF.mstepsF (ExecF.mstepF is YK04R.fstep's body; glue fsteps_of_mstepsF / fevt_of_evtF). *)
+   as this unit's ExecF.mstepsF (ExecF.mstepF is YK04R.fstep's body; glue fsteps_of_mstepsF). *)
 Definition bridge_evtF_stmt : Prop :=
   forall (W : world) ms model (RNG : ExecF.footprint) (P : machine_state -> Prop) (Q : world -> config -> Prop),
     ExecF.evtF rsegs RNG P ms -> fp_avoids (w_H W) RNG ->
     (forall ms' model', P ms' -> same_but_materialized model model' -> SRr W (mkCfg ms' model') Q) ->
     SRr W (mkCfg ms model) Q.
-(* YA0n.v:40 SRr_ret (without it no kit fact concludes SRr from its post). *)
+(* YA0n.v SRr_ret (without it no kit fact concludes SRr from its post). *)
 Definition SRr_ret_stmt : Prop := forall (W : world) (c : config) (Q : world -> config -> Prop), Q W c -> SRr W c Q.
-(* YG0d.v:438 AR_frame_law at md' = md (the in_band_rw condition taken for every hidden byte, which implies it). *)
+(* YG0d.v AR_frame_law at md' = md (the in_band_rw condition taken for every hidden byte, which implies it). *)
 Definition AR_frame_stmt : Prop :=
   forall ly S W mem md mem', AR ly S W mem md ->
     (forall a, 0 <= a < 2 ^ 64 -> aowned ly S a -> aview (w_H W) mem' a = aview (w_H W) mem a) ->
@@ -116,15 +117,15 @@ Definition AR_frame_stmt : Prop :=
 (* YG0d.v AR_stack_law. *)
 Definition AR_stack_stmt : Prop :=
   forall ly S W mem md a, AR ly S W mem md -> ly_stk_lo ly <= a < ly_stk_hi ly -> ~ aowned ly S a.
-(* A/AD1y.v:139 AR_same_but_materialized. *)
+(* A/AD1y.v AR_same_but_materialized. *)
 Definition AR_sbm_stmt : Prop :=
   forall ly S W mem md md', AR ly S W mem md -> same_but_materialized md md' -> AR ly S W mem md'.
-(* From YG0n.v:17's body (aview H mem a = option_map bv_unsigned (mbyte segs (mrestrict H mem) a)). *)
+(* From the body of YG0n.v's aview (aview H mem a = option_map bv_unsigned (mbyte segs (mrestrict H mem) a)). *)
 Definition aview_ext_stmt : Prop :=
   forall H mem mem' a, mem' (Z_to_bv 64 a) = mem (Z_to_bv 64 a) -> aview H mem' a = aview H mem a.
 Definition aview_some_stmt : Prop :=
   forall H mem a, H (Z_to_bv 64 a) = false -> mem (Z_to_bv 64 a) <> None -> aview H mem a <> None.
-(* From YK0s.v:192 (ret_ok k := v_jalr k 0 = k) and decode's MState.ret_pc (bit 0 cleared). *)
+(* From YK0s.v:192 (ret_ok k := v_jalr k 0 = k) and this unit's MState.ret_pc (bit 0 cleared). *)
 Definition ret_ok_stmt : Prop := forall k, ret_ok k -> ret_pc k = k.
 
 (* ---- the ONE generic translation (proof: LeafCgGlue.v) ---- *)
@@ -144,8 +145,8 @@ Definition leaf_cg_of_evtF_stmt : Prop :=
        X mem') ->
     SRr W (cfg_at PC regs mem md) (dleaf_post ly S W regs mem md RES WR X).
 
-(* The float-state-changing variant (reac_braid_encode): the return keeps fp_csr and every float register but
-   f10..f15, stated in cgif's exists-fx' form (lib/YL0g.v:58-64). *)
+(* The float-state-changing variant (no leaf proof of this unit uses it): the return keeps fp_csr and every float
+   register but f10..f15, stated in the exists-fx' form of cgif's lib_contract (lib/YL0g.v). *)
 Definition dleaf_post_fx (ly : alayout) (S : astate) (W : world) (regs : bvmap 5 word) (mem : word -> option byte)
     (md : Model) (WR : list (Z * Z)) (X : (word -> option byte) -> Prop) : world -> config -> Prop :=
   fun W' c' => W' = W /\ exists (fx' : YK11.FPState) regs' mem' md',

@@ -1,17 +1,17 @@
-(* Our runtime contract for the strspn interceptor: astrspn_realizes (RtString.v) at the trampoline 0x45194
-   (`j 0x4685c`, the image's objdump listing, line 18686), with the stack-protector pair 0xa6bf8 -> 0x604158 that musl's
-   strspn reads. The walk is B/Bz/A/I_strspnw.v isspn_spec (from 0x45194 to the return); its two Section
+(* Our runtime contract for the strspn interceptor: astrspn_realizes (RtString.v) at the trampoline 0x43abc (its jump target is
+   not recorded here; fuzz_command.asan-ubsan's trampoline 0x45194 is `j 0x4685c`, that image's objdump listing, line 18686),
+   with the stack-protector pair 0xa3e98 -> 0x5ff838 that musl's strspn reads. The walk is B/Bz/A/I_strspnw.v isspn_spec (from 0x43abc to the return); its two Section
    hypotheses are discharged by B/Bz/A/R_isPoisoned.v rip_proof (the range check) and B/Prog/strspn_wrap_sp.v
-   sp_proof (musl's strspn at 0x9f268).
+   sp_proof (musl's strspn at 0x9b6b4).
    - pre side: RtBzAdapt.v turns our premises into the walk's (stack window, bytes, guard pair, range checks,
      separation from the callee's window) and RtBzClean.v moves them to the cleaned store; the interceptor's fixed
-     cells (I_strspnw.v icells_sp and the asan-inited flag 0xb1918) are read here from the record's constant table,
+     cells (I_strspnw.v icells_sp and the asan-inited flag 0xad498) are read here from the record's constant table,
      as RtLStrncmp.v reads the strncmp interceptor's;
    - post side: the walk writes only its stack window, so RtBzAdaptP.art_post_ro_clean gives our art_post, with
      RtBzPre.bz_window on the walk's munch;
    - the answer: the walk returns I_strspnw.spn_len, the contract states lib/Prog/strspn_c.v spn_len; they are the
      same fixpoint over the same byte lists (spn_len_same). *)
-(* The image-B twin of lib/A/Rt/RtLStrspn.v, for fuzz_command.asan-ubsan (no function proved): the B kit's
+(* The image-B twin of lib/A/Rt/RtLStrspn.v, for fuzz_segconf.asan-ubsan (no function proved): the B kit's
    walk (lib/B/Bz) and body proof (lib/B/Prog), B's contract (lib/B/Rt/RtString.v), the B bridge and adapter, and
    every A address replaced by its B twin (each re-read from image B); the proof text is the A file's. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
@@ -62,7 +62,7 @@ Qed.
 Lemma amem_top : forall p n, amem_range p n -> p + n <= 2 ^ 47.
 Proof. intros p n H. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in H. lia. Qed.
 
-(* ---- the strspn interceptor's fixed cells (I_strspnw.v:38) and the asan-inited flag ---- *)
+(* ---- the strspn interceptor's fixed cells (I_strspnw.v:39) and the asan-inited flag ---- *)
 Section k. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Hypothesis TB : SegBSyms B.

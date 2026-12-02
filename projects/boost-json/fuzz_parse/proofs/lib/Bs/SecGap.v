@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -125,7 +126,7 @@ ltac2:(KReplay.run1z (kr_t_SecGap ()) [] "##x'h02H0h14__x1h22H6h36__sat5h4!s/%6h
    Written out as explicit text (rule 11g) because the statement changes; its blob proof is
    replaced by the three lines the corollary always was.  FAITHFULNESS CONTROL (rule 22c): the
    pre-change statement is the text below minus the last conjunct, printed character for
-   character by a farm round (image 2c6b6db8), identically on both sides. *)
+   character by a build-cluster round (image 2c6b6db8), identically on both sides. *)
 Corollary gap_witness_fit_top : forall (h : VmMaps) (B n : Z),
   0 < n -> 0 < B -> B mod 4096 = 0 -> alloc_top h < 2 ^ 64 ->
   B + cost n B (vm_reserved h ++ vm_maps h) + n <= alloc_top h ->

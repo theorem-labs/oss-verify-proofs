@@ -4,19 +4,19 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 
 | tool | copy sha256 | original sha256 | source | changed lines |
 |---|---|---|---|---|
-| `bytecmp-1480ca2faea0.py` | `145447a50bb2b51b84f7b39214a53261d63bd4ac7a8403b61846c4cbf91518a2` | `1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f` | tool registry, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, tools/insnflow/a36c2b82eb44/insnflow.py at the same commit) | 12 removed, 12 added (195 lines in, 195 lines out) |
+| `bytecmp-1480ca2faea0.py` | `90f59d00fc3cec8998a6c22c69661ad78ef2257fa367208df824014fc1c6c3d7` | `1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f` | tool registry, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, tools/insnflow/a36c2b82eb44/insnflow.py at the same commit) | 12 removed, 12 added (195 lines in, 195 lines out) |
 | `cietable.py` | `c82414f4b6d78d45d1fc214f8634985143635cdc03e512a7b4f7bee102eaa845` | - | written for these records: reads parseCIE's jump table | - |
 | `closure.py` | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` | image-B donor survey scripts (repacer/B-DONORS.md): closure.py (the same bytes as, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/closure.py) | unchanged |
-| `drvcmp.py` | `a4c8056e896a102b67e1c872ae0b0da02ac08c4387e02dd939594202d735e2d8` | `27f7a0e92bb9fdd59033bcdc5e7fcb349a20e97f7c02c43f3f5ffbb55347f89e` |, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/drvcmp.py (the drvcmp.py of the image-B donor survey scripts (repacer/B-DONORS.md) with bytecmp switched to 1480ca2faea0) | 2 removed, 2 added (70 lines in, 70 lines out) |
+| `drvcmp.py` | `34cd9df88a680cf5a3d86f9bcbdb3d6d355a9ae5f90fd60288782d0b5e41dd37` | `27f7a0e92bb9fdd59033bcdc5e7fcb349a20e97f7c02c43f3f5ffbb55347f89e` |, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/drvcmp.py (the drvcmp.py of the image-B donor survey scripts (repacer/B-DONORS.md) with bytecmp switched to 1480ca2faea0) | 2 removed, 2 added (70 lines in, 70 lines out) |
 | `jtcheck.py` | `2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce` | `2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce` | image-B donor survey scripts (repacer/B-DONORS.md): jtcheck.py | unchanged |
 | `paircl.py` | `16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4` | `16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4` | image-B donor survey scripts (repacer/B-DONORS.md): paircl.py (superseded by a88c2822a0f2) | unchanged |
 | `pairtable.py` | `1429e829dbe650240aee4ec398f59d2be36c883f74d589e637210330c5d0d135` | - | written for these records: runs paircl.py via runpy; one TSV row per pair | - |
-| `repin_check-9cbc3553c09e.py` | `a406b7c1b76e325501c4c9584128ec0e86c8a402e8915365e64ac82c18f6313c` | `9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a` | tool registry, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8) | 9 removed, 9 added (339 lines in, 339 lines out) |
+| `repin_check-9cbc3553c09e.py` | `213474a097cfd33e10fe801e36200512398cfdae9c195b9f15d54d53018006ac` | `9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a` | tool registry, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8) | 9 removed, 9 added (339 lines in, 339 lines out) |
 | `syms.py` | `ebf764d5cdf2407a8172a220e5a9ac605a3a95b1b6341abb91bfdc4fb7d4100c` | - | written for these records: symbol lookup | - |
 
 ## bytecmp-1480ca2faea0.py
 
-- copy sha256 `145447a50bb2b51b84f7b39214a53261d63bd4ac7a8403b61846c4cbf91518a2`
+- copy sha256 `90f59d00fc3cec8998a6c22c69661ad78ef2257fa367208df824014fc1c6c3d7`
 - original sha256 `1480ca2faea075e866800faab4e18aea5fb4a96dcea17ef1fe8981f1bdd0f98f`: tool registry, tools/bytecmp/1480ca2faea0/bytecmp.py (its lines 39-151 are insnflow a36c2b82eb44, tools/insnflow/a36c2b82eb44/insnflow.py at the same commit)
 - sha256 of the unredacted diff: `f1e81d36c95e547346054f743cb1455b09bfa5c6ec8a2404cdfff1affc99b0ed`
 
@@ -57,7 +57,7 @@ bytecmp-1480ca2faea0.py: reworded after this version ran (a time of day dropped;
 
 ## drvcmp.py
 
-- copy sha256 `a4c8056e896a102b67e1c872ae0b0da02ac08c4387e02dd939594202d735e2d8`
+- copy sha256 `34cd9df88a680cf5a3d86f9bcbdb3d6d355a9ae5f90fd60288782d0b5e41dd37`
 - original sha256 `27f7a0e92bb9fdd59033bcdc5e7fcb349a20e97f7c02c43f3f5ffbb55347f89e`:, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/drvcmp.py (the drvcmp.py of the image-B donor survey scripts (repacer/B-DONORS.md) with bytecmp switched to 1480ca2faea0)
 - sha256 of the unredacted diff: `2aea8ead56bff0ecc685654c8192e3baf32db8e14cd70b61a5b42f43b701fef7`
 
@@ -73,7 +73,7 @@ bytecmp-1480ca2faea0.py: reworded after this version ran (a time of day dropped;
 
 ## repin_check-9cbc3553c09e.py
 
-- copy sha256 `a406b7c1b76e325501c4c9584128ec0e86c8a402e8915365e64ac82c18f6313c`
+- copy sha256 `213474a097cfd33e10fe801e36200512398cfdae9c195b9f15d54d53018006ac`
 - original sha256 `9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a`: tool registry, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8)
 - sha256 of the unredacted diff: `49d5ef8b583334a1095457b74f6d7cbad08e2b426b016994a844107716b3e4af`
 

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * FO.FOCore — moving a halting proof onto a spurious-failure configuration
 
     The forced-only statements (zlib re-issued with memory set to "fails only if forced",
@@ -7,8 +8,7 @@
     [MustExit.must_exit_in_scfg_of_must_exit_in], once the filter's question is answered at every
     reachable configuration ([MustExit.run_decided]).  That question, [Run.refusal_decided], is
     "either a non-refusal outcome exists or every outcome is a refusal": an excluded middle, which is
-    all this file uses to answer it.  [Classical_Prop.classic] is on the permitted-axiom list
-    (the project owner, 2026-09-03).
+    all this file uses to answer it.  [Classical_Prop.classic] is on the permitted-axiom list.
 
     [halts_core] is the claim the port proves once per binary: every execution, at every valid entry
     and input, halts with an allowed status under [cfg], with no budget premise.  The statement shells
@@ -120,7 +120,7 @@ Proof.
   exact (must_exit_in_scfg_of_must_exit_in_classic cfg S img lim en inp (H en inp Hen Hv)).
 Qed.
 
-(** From the may-fail statement the bundle trees prove ([HaltsAllowed.halts_allowed_T_scfg] at
+(** From the may-fail statement ([HaltsAllowed.halts_allowed_T_scfg] at
     [Run.may_fail_cfg], at the shipped budget). *)
 Lemma halts_core_of_halts_allowed_may_fail : forall cfg S img,
   halts_allowed_T_scfg may_fail_cfg S img -> halts_core cfg source_alloc_limit S img.
@@ -150,8 +150,7 @@ Lemma halts_allowed_T_scfg_of_core : forall cfg S img,
   halts_core cfg source_alloc_limit S img -> halts_allowed_T_scfg cfg S img.
 Proof. intros cfg S img H en inp Hen Hv. exact (H en inp Hen Hv). Qed.
 
-(** The forced-only configuration of the zlib re-issue: memory only (the project owner, 2026-10-08 and
-    2026-10-19). *)
+(** The forced-only configuration of the zlib re-issue: memory only. *)
 Definition alloc_forced_cfg : SpuriousCfg := mkSpuriousCfg false true true true true true.
 
 Lemma alloc_forced_cfg_is_alloc_only : alloc_forced_cfg = alloc_only_cfg false.

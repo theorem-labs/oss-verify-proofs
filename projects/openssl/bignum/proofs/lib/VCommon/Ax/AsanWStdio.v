@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reservation a system-call return or a failing store-conditional clears and the m_channel_reader premise). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -72,7 +73,7 @@ Hypothesis Hs6_0 : rg ms0 22 = Z_to_bv 64 tot0.
    it the two calls below handed `Hh : m_halted model = None` to the reader slot:
    measured at :437 chars 10-12, "The term "Hh" has type "m_halted model = None" while
    it is expected to have type "m_channel_reader model = true""
-   (measured on the farm).  It is DISCHARGED, not assumed: AxEntryS's init_rdr
+   (measured on the build cluster).  It is DISCHARGED, not assumed: AxEntryS's init_rdr
    proves it at the launch from this tree's own input. *)
 Hypothesis Hcr : m_channel_reader model = true.
 Hypothesis HK : forall ms', SWF ms0 ms' iovp0 (iovp0 + 16 * cnt0) -> ms_pc_val ms' = pcw b 0x94 ->
@@ -371,11 +372,11 @@ Proof.
         by (rewrite F7 by (cbn [In]; intuition discriminate); rgn; exact Hs6).
   all: assert (R18 : rg S2 18 = Z_to_bv 64 (Z.of_nat (length ents)))
         by (rewrite F7 by (cbn [In]; intuition discriminate); rgn; exact Hs2).
-  (* Both setx layers here come from `rewrite adv_latch` at :341, whose reservation slot
+  (* Both setx layers here come from `rewrite adv_latch` at :354, whose reservation slot
      is now the literal `None` (advance_past_svc clears it, LPS@75d69e00 Run.v:221-227),
      so SWF_setx's `r = ms_resv S` no longer closes by reflexivity: measured as
      "Unable to unify "ms_resv S" with "None"" at chars 70-81, the inner call's third
-     argument.  SWF_setx_none (AsanWSw.v:101) is the same
+     argument.  SWF_setx_none (AsanWSw.v:102) is the same
      lemma for that slot; the SWF record already carries the None disjunct. *)
   all: assert (HS2 : SWF ms0 S2 iovp0 (iovp0 + 16 * cnt0))
         by (eapply SWF_FR1; [| exact (conj F1 (conj F2 (conj F3 (conj F4 (conj F5 (conj F6 F7)))))) | cbn [In CLOB]; intros r [->|[]]; inclob];
@@ -525,7 +526,7 @@ Theorem stdio_write_loop :
          (ents : list (word * word)) (bss : list (list byte)),
   ms_svc_pending ms = None -> ms_rom ms = seg_rom segs -> ms_pc_val ms = pcw b 0x88 ->
   m_halted model = None ->
-  (* NEW, see the Hcr hypothesis of Section L at :66. *)
+  (* NEW, see the Hcr hypothesis of Section L at :78. *)
   m_channel_reader model = true ->
   rg ms 17 = Z_to_bv 64 66 -> rg ms 10 = Z_to_bv 64 fd ->
   rg ms 11 = Z_to_bv 64 iovp -> rg ms 19 = Z_to_bv 64 iovp ->

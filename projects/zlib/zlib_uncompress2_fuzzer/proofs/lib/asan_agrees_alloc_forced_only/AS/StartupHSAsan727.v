@@ -1,7 +1,10 @@
-(* AS/StartupHSAsan727 for ROW 21 (uncompress2 ASan). row-27 text except the hand-off states, which are row 21's own: computed from row 21's plans (StartupPlanAsan , StartupPlan2Asan ) by row-27 probe recipe (probes/r21: R21Seg0, R21SegB, R21SegC, R21SegD, R21Seg2) *)
-(* the ASan start-up hand-off states at , one per rseq value (r = 0 / 1).
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* AS/StartupHSAsan727 for the uncompress2 ASan build: the source text except the hand-off states, which are this build's own, computed from its plans (StartupPlanAsan, StartupPlan2Asan) *)
+(* the ASan start-up hand-off states, one per rseq value (r = 0 / 1).
    Each is the state the plan checker computed at that hand-off (the meet of every branch reaching it: their common
-   facts, the loosest budgets), from the r30q2 plans moved by AsanRenum. The checker re-checks every entailment. *)
+   facts, the loosest budgets), from the old start-up plans moved by AsanRenum. The checker re-checks every entailment. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3.

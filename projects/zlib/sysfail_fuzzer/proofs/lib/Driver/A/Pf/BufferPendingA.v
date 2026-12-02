@@ -1,0 +1,77 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Mem Step.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import DState KitFacts.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require ZArmsModelSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require LibRepFullA ZtRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA LibRepAP RuntimeInsertionA DriverRuntimeKitA A_minvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ArmStmtSA ArmStmtSAx.
+Local Open Scope Z_scope.
+Local Notation DS := (dstate AsanCtrl.aptr zt zobj).
+Local Notation lr := LibRepFullA.librepFullAH.
+Local Notation hp := LibRepA.hpA.
+Local Notation AI := AInstanceFSA.AI_SA.
+
+Definition distinct (d:DS) (ps:list Z) pv := forall j, (j<16)%nat -> h_p (nth j (d_h d) h_empty)<>None -> nth j ps 0<>pv.
+Definition view (bs:list Z) pv (m:mem) (d:DS) ps LA LBL := exists tab,
+ lr tab m d ps LA LBL /\ LibRepA.in_lib_arenaA LA pv (zlength bs) /\ bytes_at psegsAS m pv (to_bytes bs) /\
+ (forall a, pv<=a<pv+zlength bs -> ~ ZtRepA.tfpA (d_t d) LA tab a) /\ distinct d ps pv.
+
+Lemma bytes_keep bs pv LA (m mx:mem) :
+ LibRepA.in_lib_arenaA LA pv (zlength bs) -> bytes_at psegsAS m pv (to_bytes bs) ->
+ (forall x, 0<=x<2^64 -> in_ablk3 (A_minvA.lib_arenaA LA) x -> pv<=x<pv+zlength bs -> mx (wa x)=m (wa x)) ->
+ bytes_at psegsAS mx pv (to_bytes bs).
+Proof.
+ intros (b & pay & E & size) (low & high & read) keep. assert (len:length (to_bytes bs)=length bs) by apply length_map.
+ split;[exact low|]. split;[exact high|]. intros k K. rewrite <- (read k K).
+ unfold mrd. rewrite keep;try reflexivity;unfold zlength in *;try lia.
+ exists b. split;[now apply LibRepAP.pay_arenaA_sub|lia].
+Qed.
+
+Lemma clear_words i d ps pv : distinct d ps pv -> distinct (hclr i d) (set_nthN i ps 0) pv.
+Proof.
+ unfold distinct;intros old j J occupied. change (h_p (nth j (set_nthN i (d_h d) h_empty) h_empty)<>None) in occupied.
+ rewrite !set_nthN_set_nth in *. destruct (Nat.eq_dec j (N.to_nat i)) as [->|NE].
+ - exfalso;apply occupied. destruct (Nat.lt_ge_cases (N.to_nat i) (length (d_h d))) as [L|L].
+   + rewrite nth_set_nth_same by assumption;reflexivity.
+   + rewrite nth_overflow;[reflexivity|rewrite length_set_nth;exact L].
+ - rewrite !nth_set_nth_other in * by exact NE. now apply old.
+Qed.
+
+Section Insert.
+ Context {rc:runConstT}. Variable resv:list (Z*Z). Variable depth:Z.
+ Local Notation site := (RuntimeInsertionA.kill_at DriverRuntimeKitA.kit (ZArmsModelSA.ZKDA resv) (ZArmsModelSA.ZKIA resv) (ZArmsModelSA.ZKGA resv) hp AI depth resv).
+ Lemma laws bs pv kind o : 0<pv<2^64 -> (kind=K_RAW /\ o=ZO_raw bs) \/ (kind=K_ZBUF /\ o=ZO_zbuf bs) ->
+  (forall F d i victim,site (view bs pv) victim F i d) ->
+  RuntimeInsertionA.pend_lawsA DriverRuntimeKitA.kit (ZArmsModelSA.ZKDA resv) (ZArmsModelSA.ZKIA resv) (ZArmsModelSA.ZKGA resv)
+      LibRepFullA.librepFullA hp AI depth resv (view bs pv) kind o pv (zlength bs).
+ Proof.
+  intros range kind_ok kill. constructor.
+  - exact range.
+  - intros m mx d ps LA LBL (tab & rep & inside & data & apart & words) keep arena.
+    exists tab. split;[eapply (LibRepA.ll_frameA _ _ (LibRepFullA.lib_lawsAH_full tab));eassumption|].
+    split;[exact inside|]. split;[eapply bytes_keep;[exact inside|exact data|intros x X B _;exact (proj1 (keep x X (or_intror (or_introl B)) ))]|tauto].
+  - intros m d dx ps LA LBL (tab & rep & inside & data & apart & words) dh dt db da.
+    exists tab. split;[eapply (LibRepA.ll_vmA _ _ (LibRepFullA.lib_lawsAH_full tab));eassumption|].
+    unfold distinct in *. rewrite dh, dt;tauto.
+  - intros m d ps LA LBL e (tab & rep & _) member.
+    exact (LibRepA.ll_kindsA _ _ (LibRepFullA.lib_lawsAH_full tab) m d ps LA LBL e rep member).
+  - intros m d ps LA LBL i obj (tab & rep & _) idx get kind'.
+    exact (LibRepA.ll_zstrmA _ _ (LibRepFullA.lib_lawsAH_full tab) m d ps LA LBL i obj rep idx get kind').
+  - intros m d ps LA LBL i (tab & rep & inside & data & apart & words) clear.
+    exists tab. split;[eapply (LibRepA.ll_clearA _ _ (LibRepFullA.lib_lawsAH_full tab));eassumption|].
+    split;[exact inside|]. split;[exact data|]. split;[exact apart|now apply clear_words].
+  - exact kill.
+  - intros m d ps LA LBL i (tab & rep & inside & data & apart & words) idx empty. exists tab.
+    rewrite !set_nthN_set_nth. rewrite nthN_nth in empty.
+    eapply LibRepAP.lu_file_bytesA;first [exact rep|exact empty|exact kind_ok|exact range|exact data|exact inside|exact apart
+       |solve [intros;apply words;assumption]|reflexivity|lia].
+ Qed.
+End Insert.

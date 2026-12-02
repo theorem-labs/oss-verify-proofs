@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made for libreac/fuzz_boxreg's ASan build from the module of the same name in
-   proofs/cgif/cgif_file_fuzzer/lib/A/ACfl.v (origin/ossv/recipes c8557374ad2): its names, boxreg's values. *)
+   proofs/cgif/cgif_file_fuzzer/lib/A/ACfl.v (theorem-labs/oss-verify-proofs@a6839bb9e433): its names, boxreg's values. *)
 (* boxreg content behind cgif's module name; source BoxLibX.v / BoxShape.v.
    cgif's ACfl.v holds the constants of the entry function's call (A_LLVMF, RA_LLVMF, A_EMPTY, EV_LIB, LIVE_LIB,
    LLVMF_STK; the same values as its lib/A/ACfn.v) and tfib_lib_contract, an older form of LLVMFuzzerTestOneInput's

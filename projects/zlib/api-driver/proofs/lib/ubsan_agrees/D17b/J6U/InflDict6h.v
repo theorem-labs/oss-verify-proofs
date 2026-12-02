@@ -1,0 +1,155 @@
+(*        (E11,           ): DICT with a dictionary set (havedict = 1, the state inflateSetDictionary leaves).
+   Machine (inflate + 0x5a0): `lw a0, havedict; bnez`, a0 = a1 = a2 = 0, `jal adler32` (the laid adler_null6: returns 1),
+   then a3 = s0, mode := TYPE, state->check := 1, strm->adler := 1, a1 := flush, and the code falls into TYPE's code at
+   + 0x5dc. Model: set_adler_check iadler32_init ;; set_mode TYPE ;; arm_TYPE. dict1_core walks to + 0x5dc and chains
+   into arm_TYPE_sim; its pinvc premise comes from InflDict6m. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU Require AddrU.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms Inflate InflateInv InflateInvKit InflateInvRun InflateInvC.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.D6U Require Import Segs6u.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.J6S Require Import ISLayout InflMem.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.J6U Require Import IS6 InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.J6U Require InflA_Head3 InflA_Type2.
+Import ListNotations.
+Local Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (*     (             ;          step 1): no cleanup pass in lia *)
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.PropExec.FPState}.
+
+(** the model: DICT with havedict <> 0 is TYPE's arm on the updated world *)
+Lemma arm_DICT_run1 : forall iv flush s c r, is_havedict s <> 0 ->
+  arm_DICT iv flush (mkW s c r) = arm_TYPE iv flush (mkW (iset_mode (iset_check s iadler32_init) TYPE) (icset_adler c iadler32_init) r).
+Proof.
+  intros iv flush s c r Hhd. unfold arm_DICT. mstep1 (@gs_eq inflate_state). rewrite (proj2 (Z.eqb_neq _ _) Hhd). cbv beta iota.
+  mstep1 set_adler_check_eq. mstep1 set_mode_eq. reflexivity.
+Qed.
+
+Lemma arm_DICTID_run1 : forall iv flush s c r r1, is_havedict s <> 0 ->
+  NEEDBITS 32 (mkW s c r) = ARun tt (mkW s c r1) ->
+  arm_DICTID iv flush (mkW s c r)
+  = arm_TYPE iv flush (mkW (iset_mode (iset_check (iset_mode (iset_check s (ZSWAP32 (ir_hold r1))) DICT) iadler32_init) TYPE)
+                           (icset_adler (icset_adler c (ZSWAP32 (ir_hold r1))) iadler32_init) (irset_bits (irset_hold r1 0) 0)).
+Proof.
+  intros iv flush s c r r1 Hhd HN. unfold arm_DICTID. rewrite abind_run, HN. mstep1 HOLD_eq.
+  mstep1 set_adler_check_eq. mstep1 INITBITS_eq. mstep1 set_mode_eq.
+  rewrite arm_DICT_run1 by (destruct s; exact Hhd). reflexivity.
+Qed.
+
+Section DictH.
+  Variable v : icv.
+  Hypothesis C : ictx v.
+
+  (** the registers at DICT's code (+ 0x5a0) that its havedict <> 0 path reads *)
+  Definition DREGh (r : iregs) (R : bvmap 5 word) : Prop :=
+    getr R 2 = zw (cv_sp v - 256) /\ getr R 8 = zw (cv_S v) /\ getr R 18 = zw (cv_ZP v)
+    /\ getr R 23 = zw (ir_have r) /\ getr R 9 = zw (cv_P0 v + ir_put r)
+    /\ getr R 25 = zw (ir_hold r) /\ getr R 19 = zw (ir_bits r) /\ getr R 26 = zw (cv_I0 v + ir_next r)
+    /\ getr R 3 = getr (cv_R0 v) 3 /\ getr R 4 = getr (cv_R0 v) 4.
+  Definition dh_pins : list (Z * expr) :=
+    [(2, EVar 32%nat); (8, EVar 33%nat); (18, EVar 34%nat); (23, EVar 36%nat); (9, EAdd (EVar 37%nat) (EVar 38%nat));
+     (25, EVar 40%nat); (19, EVar 41%nat); (26, EAdd (EVar 43%nat) (EVar 44%nat))].
+
+  Lemma dict1_core : forall s c r R M,
+    is_havedict s = 1 -> is_mode s = DICT ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M -> LX v (mkW s c r) -> DREGh r R ->
+    RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    pinvc (cv_NI v) (cv_NO v) (cv_WN v) (cv_TOT0 v) (mkW (iset_mode (iset_check s iadler32_init) TYPE) (icset_adler c iadler32_init) r) ->
+    exists R' M' pc',
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x5a0))) M s6u_rom) (mkst R' (Z_to_bv 64 pc') M' s6u_rom)
+      /\ arm_post v (mkW s c r) M
+           (arm_TYPE ivar_16 (cv_flush v) (mkW (iset_mode (iset_check s iadler32_init) TYPE) (icset_adler c iadler32_init) r)) R' M' pc'.
+  Proof.
+    intros s c r R M Hhd Hmode HM HRC HX HD RI CI HP2.
+    destruct HD as (P2 & P27 & P8 & P24 & P9 & P22 & P18 & P25 & P3 & P4).
+    open_ictx C. open_lmem HM. open_frame Mfr. open_retc HRC. open_lx HX. open_rinv RI. open_cinv CI.
+    unfold mapped in *.
+    assert (NH : is_mode s <> HEAD) by (rewrite Hmode; cbv; discriminate).
+    assert (NB : is_mode s <> BAD) by (rewrite Hmode; cbv; discriminate).
+    assert (Hput : 0 <= ir_put r <= cv_NO v) by (clear - Rpt0 Rpl Rlf0; lia).
+    pose proof (is6_havedict_h _ _ _ _ Msc) as C20. rewrite Hhd in C20.
+    (* + 0x5a0 .. the call: havedict <> 0, a0 = a1 = a2 = 0, jal adler32 *)
+    arm_symexP dh_pins ilS 12%nat [true] [RVal (ELit 1)] (@nil (Z * expr)) (@nil (nat * Z)) v r (@nil Z) NoVals (famA c s)
+      (mkst R (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x5a0))) M s6u_rom) R1 HR1 Hfr1 Hms1.
+    all: try arm_side.
+    all: match goal with |- exists _ _ _, _ => idtac | |- ?G => idtac "DH1 LEFT" G end.
+    symex_reg HR1 (11%bv : reg) as A11. symex_reg HR1 (12%bv : reg) as A12. symex_reg HR1 (1%bv : reg) as A1.
+    assert (A2 : getr R1 2 = zw (cv_sp v - 256)) by (rewrite (Hfr1 (2%bv : reg) eq_refl); exact P2).
+    destruct (InflA_Head3.InflA_Head2.adler_null6 v C R1 M (addr! (AddrU.f_inflate + 0x5bc)) A11 A12 A1 A2 ltac:(lia) ltac:(reflexivity)
+                (lm_map_f _ _ _ HM)) as (R2 & M' & Hms2 & B10 & Hfr2 & HagA & HgA).
+    assert (HM' : LMEM v (mkW s c r) M') by (exact (LMEM_agree_scratch v C s c r M M' HM Hput HagA HgA)).
+    assert (B2 : getr R2 2 = zw (cv_sp v - 256)) by (rewrite (Hfr2 (2%bv : reg) eq_refl); exact A2).
+    assert (B27 : getr R2 8 = zw (cv_S v)) by (rewrite (Hfr2 (8%bv : reg) eq_refl), (Hfr1 (8%bv : reg) eq_refl); exact P27).
+    assert (B8 : getr R2 18 = zw (cv_ZP v)) by (rewrite (Hfr2 (18%bv : reg) eq_refl), (Hfr1 (18%bv : reg) eq_refl); exact P8).
+    assert (B24 : getr R2 23 = zw (ir_have r)) by (rewrite (Hfr2 (23%bv : reg) eq_refl), (Hfr1 (23%bv : reg) eq_refl); exact P24).
+    assert (B9 : getr R2 9 = zw (cv_P0 v + ir_put r)) by (rewrite (Hfr2 (9%bv : reg) eq_refl), (Hfr1 (9%bv : reg) eq_refl); exact P9).
+    assert (B22 : getr R2 25 = zw (ir_hold r)) by (rewrite (Hfr2 (25%bv : reg) eq_refl), (Hfr1 (25%bv : reg) eq_refl); exact P22).
+    assert (B18 : getr R2 19 = zw (ir_bits r)) by (rewrite (Hfr2 (19%bv : reg) eq_refl), (Hfr1 (19%bv : reg) eq_refl); exact P18).
+    assert (B25 : getr R2 26 = zw (cv_I0 v + ir_next r)) by (rewrite (Hfr2 (26%bv : reg) eq_refl), (Hfr1 (26%bv : reg) eq_refl); exact P25).
+    assert (B3 : getr R2 3 = getr (cv_R0 v) 3) by (rewrite (Hfr2 (3%bv : reg) eq_refl), (Hfr1 (3%bv : reg) eq_refl); exact P3).
+    assert (B4 : getr R2 4 = getr (cv_R0 v) 4) by (rewrite (Hfr2 (4%bv : reg) eq_refl), (Hfr1 (4%bv : reg) eq_refl); exact P4).
+    clear HR1.
+    (* the frame facts of M' (the call changed only the scratch below the frame) *)
+    pose proof HM' as HM''. clear Mrod Msc Mlens Mwork Mcodes Mwin Minp Mout Mzs Mfr Moutc Mleftc Mmap_f Mmap_Z Mmap_S Mmap_P Mmap_W.
+    clear Fsv Fflush Flens Fnlens Fm16224 Fjtab Fbad Fin Fsane Ffl5 Fnext Fwork Fcodes Flenb Fdistb.
+    open_lmem HM''. open_frame Mfr. unfold mapped in *.
+    (* + 0x5bc .. + 0x5dc: a3 = s0, mode := TYPE, check := 1, strm->adler := 1, a1 := flush, a0 := -2 *)
+    arm_symexP (dh_pins ++ [(10, ELit 1)]) ilS 20%nat (@nil bool) [RVal (ELit 16209); RVal (EVar 35%nat)] (@nil (Z * expr)) (@nil (nat * Z)) v r (@nil Z) NoVals F0
+      (mkst R2 (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x5bc))) M' s6u_rom) R3 HR3 Hfr3 Hms3.
+    all: try arm_side.
+    all: match goal with |- exists _ _ _, _ => idtac | |- ?G => idtac "DH2 LEFT" G end.
+    set (Ma := wbytes M' (zw (cv_S v + 8)) (Z_to_le_bytes 4 16191)) in *.
+    set (Mb := wbytes Ma (zw (cv_S v + 40)) (Z_to_le_bytes 8 1)) in *.
+    set (Mc := wbytes Mb (zw (cv_ZP v + 96)) (Z_to_le_bytes 8 1)) in *.
+    assert (Hms3' : msteps s6u_segs (mkst R2 (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x5bc))) M' s6u_rom)
+                                    (mkst R3 (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x5dc))) Mc s6u_rom)) by (by_run Hms3).
+    set (s2 := iset_mode (iset_check s iadler32_init) TYPE). set (c2 := icset_adler c iadler32_init).
+    assert (HMa : LMEM v (mkW (iset_mode s TYPE) c r) Ma).
+    { apply (LMEM_store_scalar v C s c r _ M' 8 _ HM'); [lia | cbn; lia | exact Hput | | reflexivity | reflexivity | reflexivity | reflexivity].
+      apply (is6_upd_mode_h M' (cv_S v) _ s TYPE (lm_sc _ _ _ HM')); [clear - CS; lia | clear - CS; unfold is6_SIZE; lia]. }
+    assert (HMb : LMEM v (mkW (iset_check (iset_mode s TYPE) 1) c r) Mb).
+    { apply (LMEM_store_scalar v C _ c r _ Ma 40 _ HMa); [lia | cbn; lia | exact Hput | | reflexivity | reflexivity | reflexivity | reflexivity].
+      apply (is6_upd_check_h Ma (cv_S v) _ _ 1 (lm_sc _ _ _ HMa)); [clear - CS; lia | clear - CS; unfold is6_SIZE; lia]. }
+    assert (HMc : LMEM v (mkW s2 c2 r) Mc).
+    { replace s2 with (iset_check (iset_mode s TYPE) 1) by (subst s2; unfold iadler32_init; destruct s; reflexivity).
+      exact (LMEM_store_adler v C _ c r Mb 1 HMb Hput). }
+    assert (HRC2 : RETC v (mkW s2 c2 r) Mc).
+    { subst Mc Mb Ma. apply (RETC_regs v (mkW s c r)); [| reflexivity].
+      do 3 (apply (RETC_other _ C); [| solve [cbn; lia] | solve [cbn [length Z_to_le_bytes Z.of_nat Pos.of_succ_nat Pos.succ]; lia] | solve [retc_disj] ]).
+      apply (RETC_agree_scratch v C _ M M'); [exact HRC | exact HagA]. }
+    pose proof (icset_adler_facts c iadler32_init) as (U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8 & U9 & U10 & U11).
+    assert (HX2 : LX v (mkW s2 c2 r)).
+    { apply (LX_step0 v s c r s2 c2 r HX NH NB); subst s2 c2; try reflexivity; [live_mode_tac | exact Xret | rewrite U9; exact Xmsg | bk_side]. }
+    symex_reg HR3 (13%bv : reg) as Q13. symex_reg HR3 (11%bv : reg) as Q11. symex_reg HR3 (1%bv : reg) as Q1.
+    assert (HL2 : LREG_arm v (mkW s2 c2 r) R3).
+    { unfold LREG_arm, LFIX, LVARS, INF_FRAME; cbn [w_r w_s]. split; [| split].
+      - repeat match goal with |- _ /\ _ => split end;
+          first [ exact Q13 | exact Q11 | exact Q1
+                | lazymatch goal with |- getr _ ?n = _ => rewrite (Hfr3 n eq_refl); assumption end
+                | match goal with |- ?G => idtac "DH LFIX LEFT" G end ].
+      - repeat match goal with |- _ /\ _ => split end;
+          first [ lazymatch goal with |- getr _ ?n = _ => rewrite (Hfr3 n eq_refl); assumption end
+                | match goal with |- ?G => idtac "DH LVARS LEFT" G end ].
+      - subst s2. intros E. exfalso. destruct s; cbv in E; discriminate E. }
+    destruct (InflA_Type2.arm_TYPE_sim v (mkW s2 c2 r) R3 Mc C ltac:(subst s2; destruct s; reflexivity)
+                (conj HMc (conj HRC2 (conj HX2 HL2))) HP2) as (R' & M'' & pc' & Hms4 & HPOST).
+    rewrite dispatch_eq in HPOST. cbn [w_s] in HPOST.
+    replace (is_mode s2) with TYPE in HPOST by (subst s2; destruct s; reflexivity).
+    change (arm_for ivar_16 (cv_flush v) TYPE) with (arm_TYPE ivar_16 (cv_flush v)) in HPOST.
+    change (arm6_pc TYPE) with (addr! (AddrU.f_inflate + 0x5dc)) in Hms4.
+    exists R', M'', pc'. split.
+    { eapply msteps_trans; [| exact Hms4]. eapply msteps_trans; [| exact Hms3']. eapply msteps_trans; [| exact Hms2]. by_run Hms1. }
+    apply (arm_post_chain v (mkW s c r) (mkW s2 c2 r) M Mc); [subst s2; split; [destruct s; reflexivity | split; destruct s; reflexivity] | | exact HPOST].
+    cbn [w_r]. subst Mc Mb Ma.
+    apply (MFRAME_store v (ir_put r) (ir_put r) (ir_put r)); [| lia | clear - CZP; lia | clear - CZP; cbn; lia | right; right; left; clear; cbn; lia].
+    apply (MFRAME_store v (ir_put r) (ir_put r) (ir_put r)); [| lia | clear - CS; lia | clear - CS; cbn; lia | right; left; clear; cbn; lia].
+    apply (MFRAME_store v (ir_put r) (ir_put r) (ir_put r)); [| lia | clear - CS; lia | clear - CS; cbn; lia | right; left; clear; cbn; lia].
+    exact (InflA_Head3.InflA_Head2.MFRAME_of_scratch v (ir_put r) M M' HagA HgA).
+  Qed.
+End DictH.
+End FXG.

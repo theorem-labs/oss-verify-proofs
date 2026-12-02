@@ -1,4 +1,5 @@
-(* my Plain twin of (A1) miss kit PlainS8/PImgRun.v (md5 ), the import and the image's bounds from Plain/PImg.v substituted (AgentSubmission.PlainS8 Require Import PImg. -> AgentSubmission.Plain Require Import PImg.: 1; 0x74000 -> 0x31000: 6; 0x21000 -> 0x1e000: 2). *)
+(* SPDX-License-Identifier: MIT *)
+(* the Plain twin of miss kit PlainS8/PImgRun.v, the import and the image's bounds from Plain/PImg.v substituted (the import of PlainS8's PImg replaced by that of Plain, once; 0x74000 -> 0x31000, 6 times; 0x21000 -> 0x1e000, 2 times). *)
 (* PImg's six image-MISS facts over the
    RUN's segments.  PImg itself stays over the image.  Over the run a miss also needs the address OFF the vDSO pair
    ([RunHit.off_vdso]), except for the writable view: the pair is read-only, so [wview] still answers the overlay.

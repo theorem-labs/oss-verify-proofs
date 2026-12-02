@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (eb_of_R, eb_span, eb_argv0 and the envp and prog summaries take the rseq flag and use AUX_OFF, the new auxv layout, in place of the fixed offsets 184 and 185; the prog proof takes the seg_kernel_map premise for no_lazy_img). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -59,7 +60,7 @@ Proof.
      (1) `facts_win r _ ρ HF` WAS on the next line and let Coq infer the PhdrInfo;
          facts_win does not determine it, measured HERE as "Cannot infer this
          placeholder of type PhdrInfo" at :57 chars 78-79
-         (measured on the farm).  The name that makes HL and H2 speak about
+         (measured on the build cluster).  The name that makes HL and H2 speak about
          the same PhdrInfo is this lemma's own ph.
      (2) The lia that follows then fails for a second reason, already measured in the
          donor at this line: `unfold dec_top, str_off`
@@ -112,7 +113,7 @@ Proof.
   (* `_` WAS in all three PhdrInfo slots on this line, and in every other call of an
      AsanWEb section lemma below.  Each inferred PhdrInfo differs from the one HF, HL
      and the goal are about, which is what the donor's lia failures measured
-     (one farm round, then another once the first
+     (one build-cluster round, then another once the first
      was fixed).  The argument that makes them agree is this proof's own ph. *)
   { pose proof (facts_xl r ph ρ HF). pose proof (facts_g r ph ρ HF). pose proof (facts_par r ph ρ HF).
     destruct HF as (_ & _ & _ & _ & _ & Hte & _). rewrite Hte. pose proof (total_arg_bytes_nonneg (dec_envp ρ)).
@@ -140,7 +141,7 @@ Proof.
        The SECOND side condition is rd_block's
        `z0 + Z.of_nat n <= Z.of_nat (length (eb_image r ph ρ))`, and HL gives that
        length as `AUX_OFF r + 8*argc + 8*envc + g + ta + te + xl + 9`.  Unfolding
-       AUX_OFF is necessary and not sufficient (one farm round, then
+       AUX_OFF is necessary and not sufficient (one build-cluster round, then
        the next): two linear facts are missing as well -- (a) j's bound
        against envc, which Hj carries in nat against the `set` variable k, invisible
        to lia until k is unfolded, and (b) the sign of `ρ v_ta`, which Hq0 does not
@@ -267,7 +268,7 @@ Proof.
     (* Both of rdn_of_nth's arithmetic side conditions are over
        `sp_val ρ + AUX_OFF r + 8*argc + 8*envc + g`, which HL and Hs2 bound using the
        Definition AUX_OFF: lia sees an atom and says "Cannot find witness"
-       (two farm rounds).  Each unfold is scoped
+       (two build-cluster rounds).  Each unfold is scoped
        to its own side goal, so the MAIN goal keeps AUX_OFF folded and `rewrite Hbyte`
        below still matches. *)
     apply rdn_of_nth; [unfold AUX_OFF in *; lia | rewrite length_app; cbn [length]; unfold AUX_OFF in *; lia |].
@@ -280,7 +281,7 @@ Proof.
     (* R5_str0's left-hand side indexes eb_image with AsanWEb's Let SO (:528), i.e.
        `24 + Z.of_nat (auxv_size r) + ...` ALREADY UNFOLDED, while the goal carries
        AUX_OFF folded: "Found no subterm matching" with exactly that index printed
-       (measured on the farm).  Hbyte has been consumed by the rewrite above,
+       (measured on the build cluster).  Hbyte has been consumed by the rewrite above,
        so the goal can be unfolded here without breaking it. *)
     rewrite Hbyte. f_equal. unfold AUX_OFF in *.
     rewrite (R5_str0 r ph ρ HF (Z.of_nat j) ltac:(lia)).
@@ -373,8 +374,8 @@ Proof.
     rewrite (same_addr_sound ρ _ _ _ _ _ Hsat Ets). unfold smod. rewrite teval_app. fold (sp_val ρ). unfold t_aeg. cbn [teval].
     (* 489 WAS the literal: it is `AUX_OFF r + 1` for the OLD ten-pair auxv table, and
        at this revision AUX_OFF takes the rseq flag (AsanWEbLoad.v:33), so the wofZ at
-       :300 is `wofZ (AUX_OFF r + 1)` and the pin no longer names the same number.
-       AxSumStr.v:126 is the already-ported shape; the side condition needs AUX_OFF_rng
+       :304 is `wofZ (AUX_OFF r + 1)` and the pin no longer names the same number.
+       AxSumStr.v:189 is the already-ported shape; the side condition needs AUX_OFF_rng
        because unfolding AUX_OFF gives lia the sign and no upper bound (measured,
        in the donor). *)
     rewrite wZ_wofZ, (Z.mod_small (AUX_OFF r + 1)) by (pose proof (AUX_OFF_rng r); unfold two64; lia).
@@ -434,7 +435,7 @@ Proof.
     + exact Epc.
     + exact F1.
     + apply (RRegs_frame ρ (a_regs A) _ ms ms' [11%bv; 13%bv] Hregs F6).
-      (* `intros r Hr` and `intros r [...]`: same rseq shadowing as at :189, this
+      (* `intros r Hr` and `intros r [...]`: same rseq shadowing as at :191, this
          proof's `r` coming from find_entry.  The binder is a register. *)
       * intros rr Hr. change 13%uint63 with (ri 13%bv). change 11%uint63 with (ri 11%bv).
         rewrite aget_aset_other by (intros E; apply Hr; right; left; apply bv_eq; exact E).
@@ -447,7 +448,7 @@ Proof.
            rewrite teval_app. fold (sp_val ρ). unfold t_aeg0. cbn [teval]. rewrite wZ_wofZ.
            rewrite (bv_wrap_small 64 (Z.of_nat (length bs) + 1)) by (change (bv_modulus 64) with (2 ^ 64); lia).
            unfold bv_wrap. change (bv_modulus 64) with two64.
-           (* 489 again; see :326. *)
+           (* 489 again; see :375-381. *)
            rewrite (Z.mod_small (AUX_OFF r + 1)) by (pose proof (AUX_OFF_rng r); unfold two64; lia). f_equal. unfold PN. lia.
         -- change 13%uint63 with (ri 13%bv). rewrite aget_aset_same by (vm_compute; discriminate). cbn [xv_val]. rewrite H13'. reflexivity.
     + destruct (a_resv A); cbn [resv_drop RResv] in *; try exact I. destruct F5 as [X|X]; rewrite X; [exact Hres | reflexivity].

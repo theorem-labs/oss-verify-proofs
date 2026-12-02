@@ -29,7 +29,7 @@ Lemma acc_munmap : forall addr len mo rsp mo' evs C U,
   nstep (NMunmap addr len) mo rsp mo' evs -> acc C U mo -> acc (C + 2) U mo'.
 Proof. intros addr len mo rsp mo' evs C U H Hacc. apply nstep_munmap_iff in H. exact (MrAccSpec.accs_munmap _ _ _ _ _ _ C U H Hacc). Qed.
 
-(* port727 (): a SAFE munmap (nsafe: an exact entry or a free range) costs no entry. *)
+(* a SAFE munmap (nsafe: an exact entry or a free range) costs no entry. *)
 Lemma acc_munmap_safe : forall addr len mo rsp mo' evs C U,
   nsafe (NMunmap addr len) mo ->
   nstep (NMunmap addr len) mo rsp mo' evs -> acc C U mo -> acc C U mo'.

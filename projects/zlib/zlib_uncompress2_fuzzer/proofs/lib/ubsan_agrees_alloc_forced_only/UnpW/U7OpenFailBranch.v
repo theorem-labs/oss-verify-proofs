@@ -1,4 +1,6 @@
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -23,7 +25,7 @@ Open Scope bv_scope.
 Import SX2. Import SX2S.
 
 Section Branch.
-  (* a worker port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK and the
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK and the
      launch's channel reader, as S0OpenFail / S0PilotOOM; the file system is the launch's (in_fs inp). *)
   Variable sp0 : word.
   Variables a0s path : list byte.

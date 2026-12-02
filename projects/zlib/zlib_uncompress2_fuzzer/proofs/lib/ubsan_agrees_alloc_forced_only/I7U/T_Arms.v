@@ -856,7 +856,7 @@ Proof.
   destruct (Z.eq_dec hd 0) as [Hd0 | Hd0].
   -
     subst hd. zbr Rfd false.
-    (* a worker 1.4 UBSan: the need-dictionary exit (0x177d8) also adds the input consumed in this call to
+    (* 1.4 UBSan: the need-dictionary exit (0x177d8) also adds the input consumed in this call to
        strm->total_in; left (112(sp)) and in (72(sp)) come from the frame *)
     destruct (mem_wr_u64_exists_R M (u + 16) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (ti & Hti & Rti).
     zstep Rfd.                        (* j the need-dict exit *)

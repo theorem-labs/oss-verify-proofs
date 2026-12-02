@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* headrow-r1 (ruling 2): istate_cells is the zlib 1.4 inflate_state head, 168 bytes; reqwrap = 5 and reqbits = 15 as constants, the two holes = 0 (1.4 inflateInit2_ zeroes the state). *)
+(* istate_cells is the zlib 1.4 inflate_state head, 168 bytes; reqwrap = 5 and reqbits = 15 as constants, the two holes = 0 (1.4 inflateInit2_ zeroes the state). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.

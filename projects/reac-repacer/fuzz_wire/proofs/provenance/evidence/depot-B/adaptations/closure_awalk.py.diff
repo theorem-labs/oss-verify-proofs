@@ -1,4 +1,4 @@
---- 4483a8de6e6f:proofs/reac-repacer/fuzz_wire/provenance/evidence/depot/closure_awalk.py
+--- theorem-labs/oss-verify-proofs@6d15d8457aee:projects/reac-repacer/fuzz_wire/proofs/provenance/evidence/depot/closure_awalk.py
 +++ depot-B/closure_awalk.py
 @@ -1,21 +1,34 @@
  #!/usr/bin/env python3

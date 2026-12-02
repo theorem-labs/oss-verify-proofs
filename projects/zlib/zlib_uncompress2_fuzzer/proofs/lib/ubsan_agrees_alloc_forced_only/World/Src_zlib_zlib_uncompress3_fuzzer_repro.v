@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** [Src_zlib_zlib_uncompress3_fuzzer_repro]: the names that the texts of this proof library use for the memory image of the Plain build.
     Each is an alias of this library's own copy of that image, [OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.World.Plain], which holds
     the segment bytes as string literals equal to the release's segment text of the zlib_uncompress3_fuzzer Plain build (from the ELF file its harness.yaml pins).  This file defines nothing new. *)

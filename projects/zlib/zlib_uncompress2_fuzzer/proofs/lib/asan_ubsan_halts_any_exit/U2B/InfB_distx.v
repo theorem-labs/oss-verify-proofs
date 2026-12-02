@@ -77,7 +77,7 @@ Section S.
     st_norm SI1. st_norm ME1. st_norm SI2. st_norm ME2.
     eapply (HMATCH (IST MATCH last flags ci cout (H / 2 ^ extra) (B - extra) out ret len (offset + H mod 2 ^ extra) extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
       [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI2| exact ARR| change MATCH with 16204; inf_vis_close| inf_hid_close| eapply KALL_mono; [| exact KA]; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder of the arm statement at 1.4 (InfBBase's inf_locals no longer holds it) *)
+    (* v24 is a vestige binder of the arm statement at 1.4 (InfBBase's inf_locals no longer holds it) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -134,8 +134,8 @@ Section S.
       st_norm SI1.
       eapply (KL (IST mode last flags n cout H B out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
         [exact SI1| exact ARR| reflexivity| inf_vis_close| inf_hid_close].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -176,8 +176,8 @@ Section S.
         eapply (distx_loop (Z.to_nat (n - cin) + 1) (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo
                   _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ m cin hold bits);
           [exact HMATCH| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| exact VISf| exact HID| exact KA| | | | | ]; icx_cbn; lia.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 

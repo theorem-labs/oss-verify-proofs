@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanPlanSound = our text + 's own edits to theories/Common/AsanPlanSound.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/AsanPlanSound = our text + 's own edits to theories/Common/AsanPlanSound.v, 3-way merged (proposal md5 ); the old text is kept aside. r3: cs_ok + co_rdr, the channel reader *)
-(* r4 = the A1 split: Section variable VSEGS + VSEGS_nx after SEGS; srealizes and cfg_of over SEGSr = SEGS ++ VSEGS; run_block_sound's ROM over SEGSr and its restricted-step call gets the tail; every checker-side SEGS (SEGSc) is unchanged *)
+(* AS/AsanPlanSound: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanPlanSound.v *)
+(* AS/AsanPlanSound: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanPlanSound.v; cs_ok + co_rdr, the channel reader *)
+(* r4 = the split: Section variable VSEGS + VSEGS_nx after SEGS; srealizes and cfg_of over SEGSr = SEGS ++ VSEGS; run_block_sound's ROM over SEGSr and its restricted-step call gets the tail; every checker-side SEGS (SEGSc) is unchanged *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.

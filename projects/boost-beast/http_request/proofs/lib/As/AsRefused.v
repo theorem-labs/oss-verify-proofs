@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -166,7 +167,7 @@ Scheme kc__1 := Elimination for Corelib.Init.Logic.and Sort Prop.
     (* LPS 75d69e00: the channel-reader premise, after fd_lookup, as stdio_call_sound_post now
        takes it.  rf_sound and as_refused_k are plain text: their recordings applied it one
        argument short.  Donor, read per proof: boost-json/fuzz_parse As/AsRefused.v
-        (an earlier repair's copy), ok in a farm round.  Its statements are
+        (an earlier repair's copy), ok in a build-cluster round.  Its statements are
        this file's plus this premise; its rf_itinerary, rfH and rfPost have this file's exact
        shape (same conjuncts, same fields, same -464/38-byte message and -426 wp, which are
        program structure, not addresses).  Re-keyed: entry 0x0beb68 -> 0x0a2f18 (this file's

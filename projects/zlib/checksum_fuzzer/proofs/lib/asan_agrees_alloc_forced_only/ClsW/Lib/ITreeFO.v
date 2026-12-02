@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * Lib.ITreeFO — the itree-of-syscall-nodes run lemmas over a spurious-failure configuration
 
     [Lib.ITree] relates a node tree to the UNFILTERED step relation [Run.sstep] through [node_sound].

@@ -36,8 +36,10 @@ place, with the flags and the result of an independent rebuild
   the build record of each of its proofs.
 - `<project>-port.tar.zst`, for a port-built project that attaches its source:
   `git archive` output, at the commit that `build.oss_verify` names, of the OSS
-  Verify port's `infra/`, `tools/` and `projects/<project>/` files: its build
-  scripts and the source of the driver linked into the binaries
+  Verify port's checker, `infra/` and `projects/<project>/` files. In the older
+  `tools/` layout, the checker is `tools/check` with the files that it imports.
+  In the newer layout, the checker is `src/` and `seeds/`. These files hold the
+  build scripts and the source of the driver linked into the binaries
   (`infra/base-builder/driver/`). No recipe built such a project's binaries, so
   its `project.yaml` pins none.
 

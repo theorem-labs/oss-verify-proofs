@@ -79,8 +79,8 @@ Section S.
     st_norm SI1. st_norm ME1. st_norm SI2. st_norm ME2.
     eapply (HDIST (IST DIST last flags ci cout (H / 2 ^ extra) (B - extra) out ret (len + H mod 2 ^ extra) offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
       [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI2| exact ARR| change DIST with 16202; inf_vis_close_bk ltac:(unfold back_ok; cbn [t_mode]; split; intros E; [exfalso; lazy in E; discriminate E| eexists; split; [reflexivity| clear - BKR EX15 HE; lia]])| inf_hid_close| eapply KALL_mono; [| exact KA]; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 
@@ -137,8 +137,8 @@ Section S.
       replace (D + cin + (n - cin) mod 4294967296) with (D + n) in * by (rewrite Z.mod_small by lia; lia).
       eapply (KL (IST mode last flags n cout H B out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
         [exact SI1| exact ARR| reflexivity| inf_vis_close| inf_hid_close].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 
@@ -186,8 +186,8 @@ Section S.
     st_norm SI2. st_norm ME2.
     eapply (HDIST (IST DIST last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
       [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI2| exact ARR| change DIST with 16202; inf_vis_close_bk ltac:(unfold back_ok; cbn [t_mode]; split; intros E; [exfalso; lazy in E; discriminate E| eexists; split; [reflexivity| clear - BKR; lia]])| inf_hid_close| eapply KALL_mono; [| exact KA]; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 

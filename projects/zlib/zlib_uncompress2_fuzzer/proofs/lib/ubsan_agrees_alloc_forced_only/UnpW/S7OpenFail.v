@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -35,7 +37,7 @@ Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forc
 Import ListNotations.
 Open Scope bv_scope.
 Import SX2. Import SX2S.
-(* a worker port727 (): the entry pc as the launch block sees it. *)
+(* the entry pc as the launch block sees it. *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.init_pc)) (only parsing).
 Local Notation RPH := SrcO_zlib_zlib_uncompress2_fuzzer_repro.M.phdrs (only parsing).
 
@@ -62,7 +64,7 @@ Proof.
 Qed.
 
 Section OpenFail.
-  (* a worker port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
      the launch's channel reader (valid_input's in_channel_reader; LibWritev's premise). The start model is
      Run.init_config's (with_vdso over init_model); fs0 names its file system. *)
   Variable sp0 : word.
@@ -75,7 +77,7 @@ Section OpenFail.
   Variable mem0 : word -> option byte.
   Variable brk : word.
   Variable mbase : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   (* [comment removed for export] *)
   Variable lim : Z.
   Hypothesis Hav : in_argv inp = [a0s; path].
@@ -125,7 +127,7 @@ Section OpenFail.
     pose proof (argv_str_below_task_size inp mbase sp0 brk rdraw 1%nat Hlau ltac:(rewrite Hav; cbn; lia)) as H.
     unfold p1. rewrite Hav in H |- *. cbn [nth] in H. lia.
   Qed.
-  (* a worker port727 (): the strict form, for RefNodes.path_at's TASK_SIZE conjunct. *)
+  (* the strict form, for RefNodes.path_at's TASK_SIZE conjunct. *)
   Lemma path_below_task_size_lt :
     (bv_unsigned (p1 inp rdraw) + Z.of_nat (length path) < TASK_SIZE)%Z.
   Proof.

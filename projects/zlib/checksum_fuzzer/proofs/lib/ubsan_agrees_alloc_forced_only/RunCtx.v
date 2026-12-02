@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* the run's launch parameters -- input, stack top, mmap base -- as ONE
    instance binder.  A text the tool lifts to [run_segments S rc_inp rc_sp rc_mb] takes {RCa1 : RunCtx}; a Section
    that names them (inp / sp0 / mbase) declares one local instance [mkRunCtx inp sp0 mbase]; typeclass resolution

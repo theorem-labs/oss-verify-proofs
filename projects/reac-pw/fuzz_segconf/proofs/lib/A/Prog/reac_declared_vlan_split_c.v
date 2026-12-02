@@ -20,20 +20,20 @@
    FOOTPRINT: split_W below is the plain write list (:106-109) without its first two ranges. The first,
    [sp - SPLIT_STACK, sp), is the stack window, which apost_base keeps by STK_reac_declared_vlan_split. The second,
    the errno cell [tp - 164, tp - 160), is as_errno B here, which the kit treats as runtime scratch (ascratch,
-   lib/Reusable/YG0d.v:216-217): the journal exempts it and does not keep it (lib/Reusable/YCbq.v:479, :487), and a
+   lib/Reusable/YG0d.v:216-217): the journal exempts it and does not keep it (lib/Reusable/YCbq.v:489, :497), and a
    range of it in the footprint would break every caller's composition, because awr_byte admits a callee's
-   footprint byte only in a block, a frame, the caller's real stack or a program static (YCbq.v:594-603, :962).
+   footprint byte only in a block, a frame, the caller's real stack or a program static (YCbq.v:604-613, :972).
    ERRNO: the plain post keeps the errno cell at ev (:122). The A post has no errno conjunct of its own: its sa_kept
-   gives it, because the errno cell is an image byte (api_env, YCbq.v:1100-1101), outside the stack window and off
+   gives it, because the errno cell is an image byte (api_env, YCbq.v:1109-1111), outside the stack window and off
    both footprint ranges (parent and vid lie in a side-stack frame, a heap block or the real stack above sp, and no
    image byte is any of these). The walk proves it kept: strtol runs only on a tail of 1 to 13 digits (dot[1] is a
    digit, every tail byte is a digit, length s < 16 and di >= 1), so __intscan sets neither EINVAL nor ERANGE, and
-   row 3's errno value, its template's s10_errno str ev (fuzz_command lib/A/Rt/RtNumber.v:81-104), is ev (the plain
+   row 3's errno value, its template's s10_errno str ev (fuzz_command lib/A/Rt/RtNumber.v:81-111), is ev (the plain
    build's argument, CMD's __intscan_c.v: s10_errno str ev = ev when s10_nd str <> 0 and s10_inrange str); strrchr,
    strlen and the checked memcpy keep every byte outside their windows and destinations, name_ok by its own
    sa_kept. The plain errno_ok premise (:85-87) goes: row 3's template asks rd32 of the errno cell at the call,
-   which the walk gets from the kit's AR_errno_present (YCbq.v:1126) under errno_rom segs B (YCbq.v:1103-1104), an
-   image fact the walk takes as a Section hypothesis, as the kit's own Section d0 takes api_env (YCbq.v:1152).
+   which the walk gets from the kit's AR_errno_present (YCbq.v:1136) under errno_rom segs B (YCbq.v:1113-1114), an
+   image fact the walk takes as a Section hypothesis, as the kit's own Section d0 takes api_env (YCbq.v:1162).
    strtol's string does not hold the errno cell (row 3's template asks it): every arm of sa_loc keeps the segment
    off it.
    No abort site (provenance/evidence/image-tables/program.asan.tsv line 31).
@@ -49,7 +49,7 @@
    - interceptor ranges: strrchr and strlen read [segment, segment + length s + 1), strtol reads the tail [dot + 1,
      segment + length s + 1): sa_addr rd segment (length s + 1), with sa_str's slack (the atail_vis the RtString
      forms of rows 11 and 16 ask) and amem_range segment (length s + 8), the band room row 3's template asks of its
-     string (amem_range x (astr_len str + 8), RtNumber.v:81-104, where x + astr_len str = segment + length s);
+     string (amem_range x (astr_len str + 8), RtNumber.v:82-105, where x + astr_len str = segment + length s);
      length s < 16 gives the n < 2 ^ 32 of each range (aread_ok). The checked memcpy reads [segment, segment +
      plen) and writes [parent, parent + plen): aintrin_realizes OCpy (lib/Reusable/YG0d.v:326) asks both ranges
      addressable (sa_addr), the destination in a place the call may write (sa_dst) and the two apart (sa_disj
@@ -91,9 +91,9 @@
    The WALK takes these runtime entries as Section hypotheses (the interceptor lane's interface
    provenance/evidence/interceptors/INTERFACE-A-interceptors.md: rows 3 and 11 as,
    row 16 in the accepted v1; strlen is that file's DECISION 2, option (b)):
-     RtSeg.astrrchr_realizes (pc) (row 11, lib/A/Rt/RtSeg.v:173), at the
+     RtSeg.astrrchr_realizes (pc) (row 11, lib/A/Rt/RtSeg.v:181), at the
        strrchr trampoline (image A 0x43a2c);
-     RtSeg.astrtol0_realizes (pc gotw guard) (row 3, lib/A/Rt/RtSeg.v:226: the NULL end pointer
+     RtSeg.astrtol0_realizes (pc gotw guard) (row 3, lib/A/Rt/RtSeg.v:234: the NULL end pointer
        form, written for exactly this call site, 0x89c68 with a1 = 0; its template RtNumber.astrtol_realizes
        needs 0 < e), at the strtol trampoline (image A 0x43ab8);
      RtString.astrlen_realizes (row 16), at the strlen trampoline (image A 0x43a0c);

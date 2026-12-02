@@ -1,0 +1,312 @@
+(*            (shared C5               , rules               ):                              ,                 11-15 text                       (unreplayed copy, md5                                 ):
+   module paths, short qualifiers and NAME-ruled names only. Image values: see the RETARGET notes below (none yet =
+   the 11-15 values). *)
+(* ZIB_A, arm group Stored (g-residue,           ): the STORED copy on the dsl ASan image (            +0x800 copy =
+   min(length, have, left) with s4 = s11 parked, s11 = left, s6 = copy (zero-extended), __asan_memcpy(put, next, copy)
+   by jal, return +0x834; then next += copy, the shadow of state+92 checked through s3, length -= copy stored, put +=
+   copy, have -= copy, left -= copy, s11 = s4, s4 = S + 144 from frame 360, and the head +0x77c, or the end +0xa58 when
+   length is 0). *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbFp6a.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import ZIface InflateState InflateArms InfBack.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require DAImg.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import LayoutA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Import ShadowE1. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Import ShadowSym.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.J6S Require Import InflMem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbCtx6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbLib6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbIn6a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbA_Sto1a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbA_Sto2a. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require Import IbA_Sto3a.
+Import ListNotations.
+Local Open Scope Z_scope.
+#[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.PropExec.FPState}.
+(* A08 speed kit v1 (            , shared with         ): TEXT-LOCAL symexF access-goal fast path, word for word the
+   replay-free         IbA_Cl1a.v hooks (its l.41-83). Profile of IbA_DistSym2a.ds_link (round p6): symexF_acc 60% of the
+   sentence (250 calls, every rng fact tried with lia). The hooks try only the rng fact whose base occurs in the address. *)
+Local Ltac symexF_acc_hook0 ::=
+  lazymatch goal with
+  | |- acc_in _ (zw (shadow_of _), _) => rewrite ShadowSym.shadow_of_div; symexF_acc_div
+  | |- acc_in _ (zw ?E, _) =>
+      lazymatch E with
+      | context [zaluw] => idtac
+      | ?X / 2 ^ 3 + ?c =>
+          lazymatch goal with
+          | |- acc_in ?RNG (_, ?n) =>
+              match goal with
+              | H : rng RNG (?P / 2 ^ 3 + c) ?len |- _ =>
+                  lazymatch X with context [P] => idtac end;
+                  apply (rng_acc_litZ RNG (P / 2 ^ 3 + c) len E n (Z.of_nat n));
+                    [exact H | reflexivity | lia | Z.div_mod_to_equations; lia]
+              end
+          end
+      | _ =>
+          lazymatch goal with
+          | |- acc_in ?RNG (_, ?n) =>
+              match goal with
+              | H : rng RNG ?lo ?len |- _ =>
+                  lazymatch E with context [lo] => idtac end;
+                  apply (rng_acc_litZ RNG lo len E n (Z.of_nat n)); [exact H | reflexivity | lia | lia]
+              end
+          end
+      end
+  end.
+Local Ltac symexF_acc_hook ::=
+  lazymatch goal with
+  | |- acc_in ?RNG (zw (?X / 2 ^ 3 + ?c), ?n) =>
+      match goal with
+      | H : rng RNG (?P / 2 ^ 3 + c) ?len |- _ =>
+          apply (rng_acc_litZ RNG (P / 2 ^ 3 + c) len (X / 2 ^ 3 + c) n (Z.of_nat n));
+            [exact H | reflexivity | lia | Z.div_mod_to_equations; lia]
+      end
+  | |- acc_in ?RNG (zw ?E, ?n) =>
+      match goal with
+      | H : rng RNG ?lo ?len |- _ => apply (rng_acc_litZ RNG lo len E n (Z.of_nat n)); [exact H | reflexivity | lia | lia]
+      end
+  end.
+(*      (           's              block, copied word for word by             's A08 kit): text-local OPEN form of E1/SymEx2F.symexF, word for word except that its six side assertions are
+   left open (first branch idtac) and closed by their own sentences `6: sfo_acc. 5: sfo_sok. 4: sfo_fb. 3: sfo_vb.
+   2: sfo_pins. 1: sfo_sc.` (the branch tactics word for word), so no ENGINE sentence is over the      gate. *)
+Local Ltac sfo_sc := unfold scs_denot; repeat first [ apply Forall_nil | apply Forall_cons ]; symex_cbn; symex_auto.
+Local Ltac sfo_pins := cbn [pins_ok];
+  repeat match goal with
+         | |- context [reg_of_nat (Z.to_nat ?z)] =>
+             let n := eval vm_compute in (reg_of_nat (Z.to_nat z)) in
+             change (reg_of_nat (Z.to_nat z)) with n
+         end;
+  symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto.
+Local Ltac sfo_vb := cbn [vb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto.
+Local Ltac sfo_fb := cbn [fb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I;
+  try (intros; symex_cbn; solve [auto | split; auto | lia]); symex_auto.
+Local Ltac sfo_sok := cbn [rg_goals];
+  repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end; try exact I;
+  unfold rg_goal; cbn [fst snd]; symex_cbn;
+  repeat match goal with
+         | |- context [Z.to_nat ?e] =>
+             let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n
+         end;
+  try (split; [lia|]); try (split; [lia|]); symex_auto.
+Local Ltac sfo_acc := unfold accs_ok;
+  repeat first [ apply Forall_nil | apply Forall_cons ];
+  cbv beta iota; symex_cbn; try symexF_acc.
+Local Ltac symexF_open segs C fuel dirs rds pins vbx decl pvals rvals F1 F2 RNG ms R HR Hfr Hms :=
+  symex_closed C; symex_closed dirs; symex_closed rds; symex_closed pins; symex_closed vbx;
+  symex_closed decl;
+  lazymatch ms with
+  | mkst ?regs ?pcw ?mem ?rom =>
+    let pcz := lazymatch pcw with
+               | zw ?z => z | Z_to_bv 64 ?z => z
+               | _ => StepTac.vm_eval (bv_unsigned pcw) end in
+    let nv := symex_len pvals in
+    let sok := symex_decl2 segs C fuel dirs rds pins vbx decl nv pcz in
+    let ss0 := constr:(entry_state pcz pins vbx nv sok) in
+    let res := eval vm_compute in (run segs C fuel true dirs rds ss0 []) in
+    let accs := eval vm_compute in (run_accs segs C fuel true dirs rds ss0) in
+    lazymatch res with
+    | (?ss1, ?scs) =>
+      let scsr := eval vm_compute in (rev scs) in
+      let EE := constr:(mkE regs (pvals ++ rvals) F1 F2) in
+      let Hsc := fresh "Hsc" in
+      let Hpins := fresh "Hpins" in
+      let Hvb := fresh "Hvb" in
+      let Hfb := fresh "Hfb" in
+      let Hsok := fresh "Hsok" in
+      let Hacc := fresh "Hacc" in
+      let Hinv := fresh "Hinv" in
+      assert (Hsc : scs_denot segs mem EE scsr);
+      [ idtac
+      | let Hsc0 := fresh "Hsc0" in
+        assert (Hsc0 : scs_denot segs mem EE scs)
+          by (unfold scs_denot in Hsc |- *; apply Forall_of_rev; exact Hsc);
+        clear Hsc; rename Hsc0 into Hsc;
+        assert (Hpins : pins_ok EE regs pins);
+        [ idtac
+        | assert (Hvb : vb_goals EE vbx);
+          [ idtac
+          | let fbv := eval vm_compute in (c_fb C) in
+            assert (Hfb : fb_goals EE fbv);
+            [ idtac
+            | assert (Hsok : rg_goals segs mem EE sok);
+              [ idtac
+              | assert (Hacc : accs_ok RNG EE accs);
+                [ idtac
+                | let Haccs := fresh "Haccs" in
+                  assert (Haccs : run_accs segs C fuel true dirs rds (entry_state pcz pins vbx (length pvals) sok)
+                                  = accs) by (vm_compute; reflexivity);
+                  destruct (symexF_sound segs C fuel dirs rds pins vbx sok regs pvals rvals F1 F2 pcz pcw mem rom
+                            ss1 scs RNG
+                            ltac:(vm_compute; reflexivity)
+                            ltac:(reflexivity)
+                            ltac:(first [ reflexivity | apply bv_eq; vm_compute; reflexivity ])
+                            Hsc Hpins Hvb Hfb Hsok
+                            ltac:(rewrite Haccs; exact Hacc))
+                  as (R & HR & Hfr & Hinv & Hms);
+                clear Hsc Hpins Hvb Hfb Hsok Hacc Haccs;
+                let ch := eval vm_compute in (changed (sr_pins pins sr_id) (s_regs ss1)) in
+                change (changed (sr_pins pins sr_id) (s_regs ss1)) with ch in Hfr;
+                cbn [s_regs s_pc s_log] in HR, Hms, Hinv;
+                symex_cbn_in Hms; symex_pc_lit_in Hms
+              ] ] ] ] ] ]
+    end
+  end.
+
+Local Ltac side :=
+  lazymatch goal with
+  | |- @ex _ _ => fail
+  | |- _ =>
+    rewrite ?szwrap64_32_small by lia; rewrite ?szwrap64_small by lia; rewrite ?szwrap32_small by lia;
+    rewrite ?Z.mod_small by lia; first [ sep_solve | lia ]
+  end.
+Local Ltac fr_done Hfr := first [exact Hfr | intros q Hq; apply Hfr; eapply reg_in_sub; [| exact Hq]; reflexivity].
+Local Ltac rz := f_equal; rewrite ?szwrap32_small by lia; rewrite ?Z.mod_small by lia; lia.
+
+(** the copy proper (zlib 1.4, + 0x79c, copy already in s8 = min(length, have, left), IbA_Sto3a): s10 = left, s3 =
+    copy, s11 = put, __asan_memcpy(put, next, copy) by `jal` at + 0x7b8 (ra = + 0x7bc) *)
+Lemma sto_m_copy : forall (RNG : footprint) (M : word -> option byte) (R : bvmap 5 word) (NF cp left pp nx : Z),
+  getr R 23 = zw (NF + 32) -> getr R 24 = zw cp -> getr R 19 = zw left -> getr R 12 = zw pp ->
+  0 < NF < 2 ^ 47 -> 0 < cp < 2 ^ 31 -> 0 < left < 2 ^ 31 -> 0 <= pp < 2 ^ 63 -> 0 <= nx < 2 ^ 63 ->
+  cell s6a_segs M (NF + 32) 8 nx -> rng RNG (NF + 32) 8 ->
+  exists R', mstepsF s6a_segs RNG (mkst R (zw sto_M) M s6a_rom) (mkst R' (zw AddrA.f___asan_memcpy) M s6a_rom)
+    /\ getr R' 10 = zw pp /\ getr R' 11 = zw nx /\ getr R' 12 = zw cp /\ getr R' 1 = zw sto_MR
+    /\ getr R' 26 = zw left /\ getr R' 19 = zw cp /\ getr R' 27 = zw pp
+    /\ (forall q, reg_in q [1; 10; 11; 12; 19; 26; 27]%bv = false -> getr R' q = getr R q).
+Proof.
+  intros RNG M R NF cp left pp nx H23 H24 H19 H12 HNF Hc Hl Hpp Hnx Cnx Rn.
+  unfold sto_M, sto_MR. symex_pc_lit.
+  symexF_open s6a_segs icA_C 20%nat (@nil bool) [RVal (EVar 36%nat)]
+    [(23, EVar 32%nat); (24, EVar 33%nat); (19, EVar 34%nat); (12, EVar 35%nat)]
+    [(32%nat, 2^48); (33%nat, 2^31); (34%nat, 2^31); (35%nat, 2^63); (36%nat, 2^63)]
+    NoRegions [NF + 32; cp; left; pp; nx] NoVals F0 F0' RNG
+    (mkst R (zw (addr! (AddrA.f_inflateBack + 0x79c))) M s6a_rom) R' HR Hfr Hms.
+  6: sfo_acc. 5: sfo_sok. 4: sfo_fb. 3: sfo_vb. 2: sfo_pins. 1: sfo_sc.
+  all: try side.
+  all: lazymatch goal with |- @ex _ _ => idtac | |- ?G => idtac "LEFT-MC" G end.
+  exists R'. split; [symex_pc_lit; first [exact Hms | match type of Hms with ?T => idtac "HMS-MC" T end; fail]|].
+  split; [symex_reg HR (10%bv : reg) as A; rewrite A; reflexivity|].
+  split; [symex_reg HR (11%bv : reg) as A; rewrite A; reflexivity|].
+  split; [symex_reg HR (12%bv : reg) as A; rewrite A; first [reflexivity | rz | match goal with |- ?G => idtac "G12" G end; fail]|].
+  split; [symex_reg HR (1%bv : reg) as A; rewrite A; reflexivity|].
+  split; [symex_reg HR (26%bv : reg) as A; rewrite A; reflexivity|].
+  split; [symex_reg HR (19%bv : reg) as A; rewrite A; first [reflexivity | rz | match goal with |- ?G => idtac "G19" G end; fail]|].
+  split; [symex_reg HR (27%bv : reg) as A; rewrite A; reflexivity| fr_done Hfr].
+Qed.
+
+(** after __asan_memcpy (zlib 1.4, + 0x7bc): next += copy (its slot through s7), the length cell's shadow byte through
+    s4, length from the cell (frame 416's pointer), put = s11 + copy into a2, have -= copy, left = s10 - copy into s3,
+    length -= copy into s8 and back to the cell; the head when it is not 0, else the end (+ 0x9e4) *)
+Section Back.
+  Variables (M : word -> option byte) (R : bvmap 5 word) (FA S NF len cp have left pp nx : Z).
+  Variable RNG : footprint.
+  Hypothesis H9 : getr R 9 = zw FA.
+  Hypothesis H23 : getr R 23 = zw (NF + 32).
+  Hypothesis H19 : getr R 20 = zw ((S + 108) / 2 ^ 3 + SHB).
+  Hypothesis H22 : getr R 19 = zw cp.
+  Hypothesis H25 : getr R 24 = zw cp.
+  Hypothesis H27 : getr R 26 = zw left.
+  Hypothesis H18 : getr R 27 = zw pp.
+  Hypothesis H21 : getr R 21 = zw have.
+  Hypothesis HFA : 0 < FA < 2 ^ 59.
+  Hypothesis HS : 0 < S < 2 ^ 59.
+  Hypothesis HSa : S mod 16 = 0.
+  Hypothesis HNF : 0 < NF < 2 ^ 47.
+  Hypothesis Hc : 0 < cp <= len.
+  Hypothesis HL : len < 2 ^ 31.
+  Hypothesis Hcl : cp <= left < 2 ^ 31.
+  Hypothesis Hch : cp <= have < 2 ^ 31.
+  Hypothesis Hpp : 0 <= pp /\ pp + cp < 2 ^ 63.
+  Hypothesis Hnx : 0 <= nx /\ nx + cp < 2 ^ 63.
+  Hypothesis DS : S + 7176 <= FA \/ FA + 472 <= S.
+  Hypothesis DNF : NF + 40 <= FA \/ FA + 472 <= NF + 32.
+  Hypothesis DNS : NF + 40 <= S \/ S + 7176 <= NF + 32.
+  Hypothesis AmS : LayoutA.amem_rng S 7176.
+  Hypothesis AmN : LayoutA.amem_rng NF 64.
+  Hypothesis ZS : shz0 s6a_segs M S 7176.
+  Hypothesis Cnx : cell s6a_segs M (NF + 32) 8 nx.
+  Hypothesis C416 : cell s6a_segs M (FA + 416) 8 (S + 108).
+  Hypothesis Clen : cell s6a_segs M (S + 108) 4 len.
+  Hypothesis WN : forall x : word, NF + 32 <= bv_unsigned x < NF + 40 -> M x <> None.
+  Hypothesis W92 : forall x : word, S + 108 <= bv_unsigned x < S + 112 -> M x <> None.
+  Hypothesis Rf : rng RNG FA 472.
+  Hypothesis Rs : rng RNG S 7176.
+  Hypothesis Rsh : rng RNG (S / 2 ^ 3 + 2147450880) 897.
+  Hypothesis Rn : rng RNG (NF + 32) 8.
+
+  Local Ltac pre :=
+    pose proof (LayoutA.shadow_apart_or S 7176 S 7176 (S + 108) AmS AmS ltac:(lia)) as A92;
+    pose proof (LayoutA.shadow_apart_or S 7176 NF 64 (S + 108) AmS AmN ltac:(lia)) as N92;
+    pose proof (shadow_of_range (S + 108) ltac:(lia)) as R92; rewrite shadow_of_div in R92; unfold SHB in R92, H19;
+    assert (D92 : 0 <= (S + 108) / 2 ^ 3 < 2 ^ 57)
+      by (split; [apply Z.div_pos; lia | apply Z.div_lt_upper_bound; lia]).
+
+  Lemma sto_m_back : len - cp <> 0 ->
+    exists R', mstepsF s6a_segs RNG (mkst R (zw sto_MR) M s6a_rom)
+                  (mkst R' (zw sto_C)
+                        (wbytes (wbytes M (zw (NF + 32)) (Z_to_le_bytes 8 (nx + cp))) (zw (S + 108))
+                                (Z_to_le_bytes 4 (len - cp))) s6a_rom)
+      /\ getr R' 12 = zw (pp + cp) /\ getr R' 21 = zw (have - cp) /\ getr R' 19 = zw (left - cp)
+      /\ getr R' 24 = zw (len - cp)
+      /\ (forall q, reg_in q [10; 11; 12; 19; 21; 24]%bv = false -> getr R' q = getr R q).
+  Proof using H9 H23 H19 H22 H25 H27 H18 H21 HFA HS HSa HNF Hc HL Hcl Hch Hpp Hnx DS DNF DNS AmS AmN ZS
+              Cnx C416 Clen WN W92 Rf Rs Rsh Rn.
+    intros Hz. pre. rewrite shadow_of_div in N92, A92. unfold sto_MR, sto_C. symex_pc_lit.
+    symexF_open s6a_segs icB_C 30%nat [false; true]
+      [RVal (EVar 39%nat); RVal (ELit 0); RVal (EVar 40%nat); RVal (EVar 41%nat)]
+      [(9, EVar 32%nat); (23, EVar 33%nat); (20, EVar 34%nat); (19, EVar 35%nat); (24, EVar 35%nat);
+       (26, EVar 36%nat); (27, EVar 37%nat); (21, EVar 38%nat)]
+      [(32%nat, 2^59); (33%nat, 2^48); (34%nat, 2^60); (35%nat, 2^31); (36%nat, 2^31); (37%nat, 2^63);
+       (38%nat, 2^31); (39%nat, 2^63); (40%nat, 2^60); (41%nat, 2^31)]
+      NoRegions [FA; NF + 32; (S + 108) / 2 ^ 3 + 2147450880; cp; left; pp; have; nx; S + 108; len]
+      NoVals F0 F0' RNG
+      (mkst R (zw (addr! (AddrA.f_inflateBack + 0x7bc))) M s6a_rom) R' HR Hfr Hms.
+    6: sfo_acc. 5: sfo_sok. 4: sfo_fb. 3: sfo_vb. 2: sfo_pins. 1: sfo_sc.
+    all: try sh_rd.
+    all: try side.
+    all: lazymatch goal with |- @ex _ _ => idtac | |- ?G => idtac "LEFT-MB" G end.
+    exists R'. split; [symex_pc_lit; rewrite ?szwrap32_small in Hms by lia; first [exact Hms | match type of Hms with ?T => idtac "HMS-MB" T end; fail]|].
+    split; [symex_reg HR (12%bv : reg) as A; rewrite A; first [reflexivity | rz]|].
+    split; [symex_reg HR (21%bv : reg) as A; rewrite A; first [reflexivity | rz]|].
+    split; [symex_reg HR (19%bv : reg) as A; rewrite A; first [reflexivity | rz]|].
+    split; [symex_reg HR (24%bv : reg) as A; rewrite A; first [reflexivity | rz]| fr_done Hfr].
+  Qed.
+
+  Lemma sto_m_back0 : len - cp = 0 ->
+    exists R', mstepsF s6a_segs RNG (mkst R (zw sto_MR) M s6a_rom)
+                  (mkst R' (zw sto_Z)
+                        (wbytes (wbytes M (zw (NF + 32)) (Z_to_le_bytes 8 (nx + cp))) (zw (S + 108))
+                                (Z_to_le_bytes 4 (len - cp))) s6a_rom)
+      /\ getr R' 12 = zw (pp + cp) /\ getr R' 21 = zw (have - cp) /\ getr R' 19 = zw (left - cp)
+      /\ getr R' 24 = zw (len - cp)
+      /\ (forall q, reg_in q [10; 11; 12; 19; 21; 24]%bv = false -> getr R' q = getr R q).
+  Proof using H9 H23 H19 H22 H25 H27 H18 H21 HFA HS HSa HNF Hc HL Hcl Hch Hpp Hnx DS DNF DNS AmS AmN ZS
+              Cnx C416 Clen WN W92 Rf Rs Rsh Rn.
+    intros Hz. pre. rewrite shadow_of_div in N92, A92. unfold sto_MR, sto_Z. symex_pc_lit.
+    symexF_open s6a_segs icB_C 30%nat [false; false]
+      [RVal (EVar 39%nat); RVal (ELit 0); RVal (EVar 40%nat); RVal (EVar 41%nat)]
+      [(9, EVar 32%nat); (23, EVar 33%nat); (20, EVar 34%nat); (19, EVar 35%nat); (24, EVar 35%nat);
+       (26, EVar 36%nat); (27, EVar 37%nat); (21, EVar 38%nat)]
+      [(32%nat, 2^59); (33%nat, 2^48); (34%nat, 2^60); (35%nat, 2^31); (36%nat, 2^31); (37%nat, 2^63);
+       (38%nat, 2^31); (39%nat, 2^63); (40%nat, 2^60); (41%nat, 2^31)]
+      NoRegions [FA; NF + 32; (S + 108) / 2 ^ 3 + 2147450880; cp; left; pp; have; nx; S + 108; len]
+      NoVals F0 F0' RNG
+      (mkst R (zw (addr! (AddrA.f_inflateBack + 0x7bc))) M s6a_rom) R' HR Hfr Hms.
+    6: sfo_acc. 5: sfo_sok. 4: sfo_fb. 3: sfo_vb. 2: sfo_pins. 1: sfo_sc.
+    all: try sh_rd.
+    all: try side.
+    all: lazymatch goal with |- @ex _ _ => idtac | |- ?G => idtac "LEFT-MB0" G end.
+    exists R'. split; [symex_pc_lit; rewrite ?szwrap32_small in Hms by lia; first [exact Hms | match type of Hms with ?T => idtac "HMS-MB0" T end; fail]|].
+    split; [symex_reg HR (12%bv : reg) as A; rewrite A; first [reflexivity | rz]|].
+    split; [symex_reg HR (21%bv : reg) as A; rewrite A; first [reflexivity | rz]|].
+    split; [symex_reg HR (19%bv : reg) as A; rewrite A; first [reflexivity | rz]|].
+    split; [symex_reg HR (24%bv : reg) as A; rewrite A; first [reflexivity | rz]| fr_done Hfr].
+  Qed.
+End Back.
+End FXG.

@@ -2,13 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (Init takes the whole ProcInput with the launch and channel-reader premises; the stack image is Linux's whole block, auxv 27 or 29 pairs by CONFIG_RSEQ; the ledger holds the vDSO/vvar pair; a narrower zero window below sp; init_cs_ok over init_kn_r); and launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); no ghost range at the launch (co_gres); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* Ported to LPS 08b1429: the entry stack image is Linux's whole block (strings at the
    top, the AT_RANDOM bytes and the [arch_align_stack] pad below them, a 27- or 29-pair
    auxv by CONFIG_RSEQ), the launch reserves the vDSO/vvar pair, and the Section takes
    the run's whole [ProcInput]. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
-(* Vdso added: :461's vdso_run_init is Vdso's, written unqualified here.  Require is
+(* Vdso added: :526's vdso_run_init is Vdso's, written unqualified here.  Require is
    transitive for LOADING but Import is not, so the module was loaded and the name was
    not in scope - "The reference vdso_run_init was not found in the current environment".
    Control: four files in this tree write it unqualified and the other three all list
@@ -341,9 +342,9 @@ Section Init.
   Qed.
 
   (* OLD: 8 * argc + 8 * envc + 506 <= Z.of_nat (length bsb).
-     NEW: ... + 482 <= ... .  length_bsb_sum (:253) gives length bsb = CHEAD + W + LSTR + 8,
+     NEW: ... + 482 <= ... .  length_bsb_sum (:326) gives length bsb = CHEAD + W + LSTR + 8,
      and the four bounds under it are tight: chead_eq's CHEAD = 8*argc + 8*envc + 472 +
-     32*R + 8*G with R_range and gap_range each 0 at the low end, pad_range (:252)
+     32*R + 8*G with R_range and gap_range each 0 at the low end, pad_range (:317)
      0 <= W, and lstr_lo 2 <= LSTR.  So the least value is 472 + 0 + 2 + 8 = 482 above
      8*argc + 8*envc, and 506 is FALSE - which is why lia answers "Cannot find witness".
      506 - 482 = 24, the SAME offset by which chead_range's lower bound was stale
@@ -832,7 +833,7 @@ Section Init.
          What IS true at or above [sp] is that [wrap_mem]'s zero-fill branch is
          unreachable, because that branch is gated on [a <? sp].  LPS states exactly
          that as [PropExec.wrap_above_sp], and this same file already uses it that way
-         at :706 and :980.  RULE 25 is kept on the closing [lia]. *)
+         at :765 and :1098.  RULE 25 is kept on the closing [lia]. *)
       unfold FULL0.
       rewrite (wrap_above_sp inp mbase ph entryw sp rdraw) by (unfold usp in *; lia).
       fold bsb.
@@ -840,7 +841,7 @@ Section Init.
          across when I made it: `clear - Ha Hlo Hhi` SUCCEEDS at this goal and takes `segs`
          with it, and `stack_to_mem_defined` is a Section lemma over `segs`, so the round
          reported "stack_to_mem_defined depends on the variable segs which is not declared
-         in the context" (echconfiglist :782 in one farm round; punycode's
+         in the context" (echconfiglist :782 in one build-cluster round; punycode's
          identical copy reported it at :974 in another and was fixed).
          The two goals here are two-term linear facts over Ha/Hlo/Hhi; the
          hang rule 25 guards against was never measured at THIS goal. *)
@@ -907,14 +908,14 @@ Section Init.
     (* THE SAME DEFECT AS punycode's Common/AsanInit.v `auxk_ok`, which I repaired
         and did not carry here - the third time in this lane that a twin was left
        behind, so this time I checked the twin before the round did.
-       Measured on the farm (echconfiglist, source...975cbe,
+       Measured on the build cluster (echconfiglist, source...975cbe,
        image sha256:2c6b6db8...e590fe, build-nosandbox, --cpu 4 --cpu-limit 4 -j 4, exit 0,
        no `^VOID:`, COMPILED 1691) reports `:853 Tactic failure: Cannot find witness` at
        characters 42-45, which is the `lia` inside `[reflexivity | lia]` - u64_lit's side
        condition
          0 <= bv_unsigned (edenot E0 (fst e_auxb)) + (snd e_auxb + 16 * i + 8) < 2 ^ 64.
        This proof posed NOTHING, so lia had no bound on the auxv base at all.
-       The prelude is THIS FILE's own `auxv_word_ok` (:805-812), re-read here rather than
+       The prelude is THIS FILE's own `auxv_word_ok` (:864-871), re-read here rather than
        transposed from punycode (22b): same eleven layout facts, same `split_u` on `e_auxv`
        keyed through `u_e_auxv`, same `snd e_auxb = 24` by computation.  I do NOT `set`
        ab/ak as that lemma does, because this one's bullets name `fst e_auxb` and
@@ -939,7 +940,7 @@ Section Init.
         [ rewrite u64_lit; [reflexivity | lia]
         | rewrite u64_lit by lia; lia
         | rewrite u64_lit by lia; lia
-        (* The prelude above cleared bullets 1-3; a farm round moved this
+        (* The prelude above cleared bullets 1-3; a build-cluster round moved this
            lemma's first error from :853 to :884, i.e. from the FIRST bullet to this one -
            four bullets on, not the 27 lines my comment inserted, so the prelude landed.
            This closing `lia` needs `Hx` in numeric form for the same reason the earlier
@@ -1180,7 +1181,7 @@ Section Init.
        added to init_kn_with make twenty-six, so every bullet below it shifted and the
        failure surfaced further down rather than here.  Dispatch by the goal's own shape
        instead, which is independent of how many groups there are.  Measured in punycode
-       first: a farm round moved Common/AsanInit.v from :1221 to :924,
+       first: a build-cluster round moved Common/AsanInit.v from :1221 to :924,
        proving the dispatch works and isolating the fault to the helper. *)
     all: try (first [ apply auxk_ok | apply auxw_ok ];
               [ lia
@@ -1432,7 +1433,7 @@ Section Init.
          `mkProcState` are record CONSTRUCTORS, not definitions (75d69e00 State.v:4873
          `Record Model := mkModelOf {`, :4279 `Record ProcState := mkProcState {`), so the
          round reported "Cannot coerce mkModelOf to an evaluable reference"
-         (farm/20261106t211157z, AsanInit.v:1269).  Constructor applications are reduced by
+         (build-cluster run 20261106t211157z, AsanInit.v:1269).  Constructor applications are reduced by
          IOTA, which `cbn` performs regardless of the delta-list, so the two names are
          dropped rather than replaced.  The projections and the two real definitions stay. *)
       unfold model0, m_channel_reader. cbn [with_vdso m_proc init_model procst_channel_reader].

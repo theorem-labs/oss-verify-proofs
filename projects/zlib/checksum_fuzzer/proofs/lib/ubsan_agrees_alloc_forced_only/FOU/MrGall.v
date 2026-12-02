@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * FOU.MrGall — malloc returns a block on every path whose allocations are granted
 
     [Mr.MrFeasSome.gsome] walks [cmalloc] along the answers of ONE kind of run: brk never grows, every

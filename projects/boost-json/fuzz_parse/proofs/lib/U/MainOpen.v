@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -111,7 +112,7 @@ Section Open.
   Hypothesis Hvsp : ltac2:(zQ "10!otf@1$0?3sp0").
   Hypothesis Htid : ltac2:(zQ "50!ine!oub!kg5!hv8!jv7@2$3@2$1Z@2$2@1$0#k0?3tid@2$1@2$2@1$0#k0?3tid@2$4+2+h6").
   (* LPS #38: [main_entry] is over the ProcInput; the encoded form above held the
-     pre-revision argument list.  Measured from a farm round, which
+     pre-revision argument list.  Measured from a build-cluster round, which
      printed the callee's whole expected type and the eight terms it was given at
      U/MainOpen.v:112 -- "The 2nd term has type word which should be a subtype of
      ProcInput".  A KReplay/CDef blob is never re-encoded, so the statement is written
@@ -132,7 +133,7 @@ Section Open.
   Definition ENV : ltac2:(zQ "40!h8!ine!ko8!kif>4vals@1$0@1$3@1$1#k0$2") := ltac2:(zQ "70!h8!ine!ks9!kt5!lh4!lm0!kif\4vals@1$0@1$6@1$1#k0@2$3@1$4^1@1$2@2$5?3a0s?4path").
   Let SPlo : (0x7fff80000000 <= bv_unsigned sp0)%Z := proj1 Hvsp.
   Let SPhi : (bv_unsigned sp0 <= 0x800000000000)%Z := proj1 (proj2 Hvsp).
-  (* LPS #38: [p1] is over the ProcInput and the drawn entry (U/RefMainEntry.v:124-125); the
+  (* LPS #38: [p1] is over the ProcInput and the drawn entry (U/RefMainEntry.v:127); the
      input is the one [ME] and [model0] name.  Shape donor, statement only: the 75d69e00
      port of boost-beast/http_request (its lib/Ub/MainOpen.v, the same [Let pp]). *)
   Let pp : word := p1 (mkProcInputC [a0s; path] envv fs0 stdin0) a0s path envv rdraw.

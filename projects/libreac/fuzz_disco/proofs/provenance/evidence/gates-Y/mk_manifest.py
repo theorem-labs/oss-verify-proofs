@@ -12,7 +12,7 @@ import os
 import sys
 
 HEADER = """\
-# evidence/gates-Y: gate records re-run on the series base b1afc3e80791 against the image B pin (fuzz_disco.asan-ubsan,
+# evidence/gates-Y: gate records re-run on the series base against the image B pin (fuzz_disco.asan-ubsan,
 # sha256 cee6f04ad3d4928e242405689ae058bb9e8b6533000c90bde984a2f0d5ff5146): lib/Reusable/Y* (and the start-up files
 # YB01 YB03 YB05 YB12 YD1k YD2i YD2j YF0m YCej YB13 YB1q YF0l), lib/Y and lib/B. Proves no function (kind: measurement).
 # These records carry the values of the image B files no script reproduces. Each gate record gives the command with
@@ -20,7 +20,7 @@ HEADER = """\
 # planted control that fired. Tools that only check are cited by name and sha256 and are not copied. G7-G9 add the
 # address checker of record 3d2eee813cce, roundconst v2 (kept donor geometry by value) and the count recompute; G10
 # adds the address checker 0d24592683b6 (installed 2026-10-30 23:46Z) beside G7; G11 adds 205a90fd19b8 (installed
-# 2026-10-31 08:00Z), run with 0d24592683b6 on the series tree d57e4e79e469 (the base with the unit's later fixes).
+# 2026-10-31 08:00Z), run with 0d24592683b6 on the series tree (the base with the unit's later fixes).
 # One line per file: path (relative to this directory), kind, sha256, role.
 # kind: script = script of record; table = per-value table; gate = gate record; input = input a script reads.
 """
@@ -73,8 +73,8 @@ ROLES = [
      "G9-counts.tsv, G10-rows.tsv, G11-rows.tsv and this MANIFEST with the shipped bytes (cmp)"),
     ("mk_manifest.py", "script", "writes this MANIFEST from its role table and the measured sha256 of each file"),
     ("G1-address-check.md", "gate",
-     "address checker port_addr_check efa19b81e92b (images keyed A / B / P / U, --fail-on-flags) over the cgif donor lib "
-     "c8557374ad2e paired with lib/Reusable/Y*: command, counts, verdict, planted control; lib/Y and lib/B have no cgif "
+     "address checker port_addr_check efa19b81e92b (images keyed A / B / P / U, --fail-on-flags) over the cgif donor lib"
+     " paired with lib/Reusable/Y*: command, counts, verdict, planted control; lib/Y and lib/B have no cgif "
      "counterpart file (stated with counts). " + PAC_LIMITS),
     ("G1-flagged-rows.tsv", "gate",
      "per-row triage of all 27544 rows G1-address-check.md flags (verdict, image, file:line, values, rule, measured "
@@ -98,7 +98,7 @@ ROLES = [
      "for the files both ASan builds read); re-derived by run.sh (cmp)"),
     ("donordec/funnel_Y.txt", "table", "funnel.py output on donordec/scan_Y.tsv; re-derived by run.sh (cmp)"),
     ("donordec/control_neg.tsv", "table",
-     "negative control: donor_decimals.py with cgif as the target over cgif's own lib c8557374ad2e: 0 rows; "
+     "negative control: donor_decimals.py with cgif as the target over cgif's own lib: 0 rows; "
      "re-derived by run.sh (cmp)"),
     ("donordec/control_pos_AE23.tsv", "table",
      "positive control: cgif's lib/A/AE23.v line 471 planted as a fuzz_disco lib/A file: 1 row; re-derived by run.sh (cmp)"),
@@ -148,7 +148,7 @@ ROLES = [
      "every image-derived count of lib/Reusable/Y*.v (1364: code range and build_table word counts, table lengths, "
      "sizes, slices, segment spans, extents) recomputed from the four pins and their twins by a stated rule, with cgif's "
      "own count beside it: MEASURED TRUE 494, NOT-A-COUNT 868, DIFFERS 2 (lib/Reusable/YE34.v:24 38 -> 36 and :20 435 "
-     "-> 383: donor code-range counts kept, ruled defects by the unit owner, fixed in the series commit b0078622dec, "
+     "-> 383: donor code-range counts kept, ruled defects by the unit owner, fixed in the series commit, "
      "build check pending); YB1v.v:10 16102 MEASURED TRUE; YB1t.v:28 (0x64c74, 30) ruled KEEP; planted control fired; "
      "covers what roundconst v2's gaps leave (small kept counts, unnamed runs, function sizes) for "
      "proofs/libreac/fuzz_disco/lib/Reusable/Y*.v"),
@@ -181,8 +181,8 @@ ROLES = [
      "lemma statements, table extents, readers of a cell); checks that every row g1_triage.py leaves untriaged is one "
      "of them; every path an argument; exit 0 only when no row is untriaged"),
     ("G11-address-check-205a.md", "gate",
-     "port_addr_check 205a90fd19b8 (installed 2026-10-31 08:00Z) with G1's command and file set on the series tree "
-     "d57e4e79e469, fresh caches, and 0d24592683b6 run again on the same tree: FLAGGED 27574 in 14 classes against "
+     "port_addr_check 205a90fd19b8 (installed 2026-10-31 08:00Z) with G1's command and file set on the series tree"
+     ", fresh caches, and 0d24592683b6 run again on the same tree: FLAGGED 27574 in 14 classes against "
      "27583 (PIN:TWIN 27575 against 27584); the row diff: 715 rows, 98 in the note only and 617 in the verdict (599 "
      "passes stay passes, 11 findings become passes by G10's rules, 5 findings change class, 2 passes become "
      "NON-ADDRESS-CHANGED findings at YB13.v:150 and YD1g.v:1277, which hold the target's own measured geometry); 0 rows "

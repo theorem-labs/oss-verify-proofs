@@ -158,7 +158,7 @@ Proof.
   intros maps lo hi x [Hb _] Hlo Hhi Hx. destruct (maps_subtract_In _ _ _ _ Hx) as (e & He & Hx').
   pose proof (Hb e He) as B. unfold elo, ehi in B.
   destruct (iv_subtract_sub (fst e) (snd e) lo hi x ltac:(lia) Hlo Hhi Hx') as (X1 & X2 & _).
-  (* port727: this lineage's lia does not unfold elo / ehi (the donor's redefined lia did) *)
+  (* this lineage's lia does not unfold elo / ehi (the source proofs' redefined lia did) *)
   exists e. split; [exact He|]. unfold elo, ehi in *. split; lia.
 Qed.
 
@@ -449,10 +449,10 @@ Proof.
     rewrite errno_of_lit by (unfold PGSZ in *; lia). reflexivity.
 Qed.
 
-(* port727: KL (this lineage's Spec/KLink, the donor's port) has two more fields, kl_mres and kl_vin. *)
+(* KL (this lineage's Spec/KLink, the source proofs' port) has two more fields, kl_mres and kl_vin. *)
 Ltac kl_open HK := destruct HK as [Kminv Khalt Kwf Kresv Krt Kstart Kgr Kme Kdis Kreg Kph Katop Kmres Kvin].
 
-(* port727: kl_resv is the donor's R0 ++ rx form (the vDSO pair joins vm_reserved at launch); the
+(* kl_resv is the source proofs' R0 ++ rx form (the vDSO pair joins vm_reserved at launch); the
    ledger's reserved entries are R0's, and R0 is a prefix of vm_reserved. *)
 Lemma KL_resv_in : forall L pbrk mo x, KL L pbrk mo -> In x (ld_resv L) ->
   exists e, wwZ e = x /\ In e (vm_reserved (m_vmmaps mo)).
@@ -480,7 +480,7 @@ Lemma KL_vm_eq : forall L pbrk mo mo',
   vm_only mo mo' ->
   KL L pbrk mo'.
 Proof.
-  (* port727: + vm_only (as CHANGE-LIST row 17 for the dhc1 lineage): kl_vin reads the kernel build
+  (* + vm_only: kl_vin reads the kernel build
      and vdso_top, which vm_only keeps (Lib/Nodes vm_only_kernel, vm_only_vdso_top). *)
   intros L pbrk mo mo' K Hmi Hh H1 H2 H3 H4 H5 H6 Hvo. kl_open K; constructor; rewrite ?H1, ?H2, ?H3, ?H4, ?H5; auto.
   - rewrite (alloc_top_of_init_sp _ _ H6). exact Katop.
@@ -651,11 +651,11 @@ Proof.
       rewrite Z_to_bv_bv_unsigned in Hrf.
       assert (Hn : bv_unsigned (Z_to_bv 64 (req - bv_unsigned (vm_brk h))) = 2 * PGSZ) by (rewrite unsigned_lit; unfold PGSZ in *; lia).
       split; [|exact HPG].
-      (* port727: the donor's KL adds kl_mres and kl_vin; both are proved at the end of this branch. *)
+      (* the source proofs' KL adds kl_mres and kl_vin; both are proved at the end of this branch. *)
       kl_open HK. constructor; rewrite ?Emo', ?m_vmmaps_with_vmmaps; cbn [set_brkph ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop];
         rewrite ?P1, ?P2, ?P3, ?P4, ?P5; auto.
       all: try (katop Katop).
-      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* port727: kl_vin where auto left it *)
+      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* kl_vin where auto left it *)
       + apply vmwf_cons; [exact Kwf| rewrite Hn; unfold PGSZ in *; lia| eapply region_free_app_r; exact Hrf].
       + rewrite unsigned_lit by (unfold PGSZ in *; lia). splits; try lia; auto.
       + intros b l Hin. specialize (Kgr b l Hin). unfold brk_disj in *. cbn. intuition auto with datatypes.
@@ -744,7 +744,7 @@ Proof.
       kl_open HK. constructor; rewrite ?Emo', ?m_vmmaps_with_vmmaps; cbn [set_brkreg ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop];
         rewrite ?P1, ?P2, ?P3, ?P4, ?P5; auto.
       all: try (katop Katop).
-      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* port727: kl_vin where auto left it *)
+      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* kl_vin where auto left it *)
       + apply vmwf_cons; [exact Kwf| rewrite Hn; unfold PGSZ in *; lia| eapply region_free_app_r; exact Hrf].
       + rewrite unsigned_lit by (unfold PGSZ in *; lia). splits; try lia; auto.
       + intros b0 l0 Hin. pose proof (WB b0 l0 (or_introl Hin)) as (B1 & B2 & B3 & B4 & B5 & B6).
@@ -763,7 +763,7 @@ Proof.
           -- destruct (Rcov x ltac:(lia)) as (e & He & Hr'). exists e. split; [right; exact He| exact Hr'].
           -- exists (vm_brk h, Z_to_bv 64 (req - bv_unsigned (vm_brk h))). split; [left; reflexivity|]. rewrite elo_pair, ehi_pair, Hn. lia.
       + rewrite Hph. exists b, (l + PGSZ). rewrite unsigned_lit by (unfold PGSZ in *; lia). splits; auto; lia.
-      + (* port727: kl_mres for the grown model (the new brk page is free of the reserved list) *)
+      + (* kl_mres for the grown model (the new brk page is free of the reserved list) *)
         intros e He. destruct He as [<-|He]; [cbn [fst snd]; eapply region_free_app_l; exact Hrf| exact (Kmres e He)].
     -
       destruct Hr as [-> | [-> Hgo]]; rewrite with_brk_next_noshrink in Emo' by (fold h; rewrite ?unsigned_lit by (unfold PGSZ in *; lia); lia).
@@ -818,7 +818,7 @@ Lemma KL_mmap_new : forall L pbrk mo mo' a len (isnone : bool),
   KL (if isnone then set_metas ((a, len, 0) :: ld_metas L) L else set_groups ((a, len) :: ld_groups L) L) pbrk mo'
   /\ mmap_answer_ok (ld_atop L) (lranges L) len a = true /\ is_err a = false.
 Proof.
-  (* port727: + the kernel build is kept (CHANGE-LIST row 17 pattern): kl_vin reads it. *)
+  (* + the kernel build is kept: kl_vin reads it. *)
   intros L pbrk mo mo' a len isnone HK Hq Hlen h n Hok Hrf Hmi' Hh' Evm Hk. pose proof (KL_atop_lt _ _ _ HK) as Hcl.
   apply mmap_addr_ok_true in Hok as [(A1 & A2 & A3) _]. rewrite page_size_eq in A1. fold n in A3.
   pose proof (mmap_len_ge len ltac:(lia)) as Hn1. pose proof (mmap_len_pos_pg len ltac:(lia)) as Hn2. fold n in Hn1, Hn2.
@@ -875,7 +875,7 @@ Proof.
           | apply (Hph' (set_groups _ L)); reflexivity
           | rewrite ?Evm; cbn [vm_reserved vm_maps vm_noaccess vm_start_brk vm_brk set_metas set_groups ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop]; auto ].
   all: try (katop Katop).
-      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* port727: kl_vin where auto left it *)
+      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* kl_vin where auto left it *)
   - apply vmwf_cons; [exact Kwf| rewrite Ua, Un; lia| exact Hrfm].
   - intros b0 l0 Hin. specialize (Kgr b0 l0 Hin). unfold brk_disj in *; cbn. intuition auto with datatypes.
   - intros b0 l0 k [E|Hin].
@@ -888,7 +888,7 @@ Proof.
       intros q Hq1 Hq2. destruct (G9 q Hq1 Hq2) as (e & He & Hr). exists e. split; [right; exact He| exact Hr].
   - cbn [map fst app]. eapply Permutation_NoDup; [apply Permutation_middle|]. constructor; [exact Hnotin| exact Kdis].
   - intros b0 l0 E. specialize (Kreg b0 l0 E). destruct Kreg as (R1 & R2 & R3 & R4 & R5 & Rcov). splits; auto. eapply wcov_mono; [|exact Rcov]. intros e He; right; exact He.
-  - (* port727: kl_mres; the granted range is free of the reserved list (Hrf) *)
+  - (* kl_mres; the granted range is free of the reserved list (Hrf) *)
     intros e He. destruct He as [<-|He]; [cbn [fst snd]; eapply region_free_app_l; exact Hrf| exact (Kmres e He)].
   - apply vmwf_cons; [exact Kwf| rewrite Ua, Un; lia| exact Hrfm].
   - intros b0 l0 [E|Hin].
@@ -926,7 +926,7 @@ Proof.
                             /\ mmap_answer_ok (ld_atop L) (lranges L) len a = true /\ is_err a = false
                 end)).
     intros s mo (-> & HK & HGs). pose proof (KL_atop_lt _ _ _ HK) as HKat. pose proof (kl_atop _ _ _ HK) as HKtop. split.
-    { (* port727: nsafe_mmap_* take the decline premise (Lib/Nodes); the NULL hint discharges it *)
+    { (* nsafe_mmap_* take the decline premise (Lib/Nodes); the NULL hint discharges it *)
       subst prot. destruct isnone; [apply nsafe_mmap_none| apply nsafe_mmap_rw];
         first [apply place_declined_b_null | unfold LEN_MAX in *; lia]. }
     intros rsp mo' evs Hst.
@@ -1003,7 +1003,7 @@ Proof.
     assert (Uhi : bv_unsigned (aw + nw)%bv = a + PGSZ).
     { rewrite bv_add_unsigned, Ua, Un. apply bv_wrap_small. unfold bv_modulus, PGSZ in *. lia. }
     assert (Hrf : region_free (vm_reserved h) aw nw = true).
-    { (* port727: kl_resv_top is the donor's two-sided form (the vDSO pair sits 4 pages or more above
+    { (* kl_resv_top is the source proofs' two-sided form (the vDSO pair sits 4 pages or more above
          start_brk), so the guard page [start_brk, start_brk + PGSZ) misses every reserved entry *)
       apply region_free_sep. intros e He. rewrite Ua, Un, Ha, Ecur.
       destruct (kl_resv_top _ _ _ HK e He) as [E|E]; [left; exact E| right; fold h in E; unfold PGSZ in *; lia]. }
@@ -1026,7 +1026,7 @@ Proof.
         change (mmap_noaccess_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 MAPFX) (Z_to_bv 64 0)) with false.
         change (mmap_fixed_noaccess_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 MAPFX) (Z_to_bv 64 0)) with true.
         change (w_is0 nw) with false. cbn [orb andb]. reflexivity.
-      - (* port727: the decline premise is ARM-SPECIFIC (modeled / noaccess arms); MAP_FIXED is neither *)
+      - (* the decline premise is ARM-SPECIFIC (modeled / noaccess arms); MAP_FIXED is neither *)
         change (mmap_modeled_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 MAPFX) (Z_to_bv 64 0)) with false.
         change (mmap_noaccess_b (Z_to_bv 64 PROT_NONE) (Z_to_bv 64 MAPFX) (Z_to_bv 64 0)) with false.
         intros [M|M]; discriminate M. }
@@ -1051,7 +1051,7 @@ Proof.
     { intros maps' noacc' Hwf' Hkeep Hback Hna Hcov' Evm. subst L'.
       kl_open HK. constructor; rewrite ?Evm; cbn [vm_reserved vm_maps vm_noaccess vm_start_brk vm_brk set_brkph set_brkreg ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop]; auto.
       all: try (katop Katop).
-      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* port727: kl_vin where auto left it *)
+      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* kl_vin where auto left it *)
       - intros b0 l0 Hin. pose proof (WB b0 l0 (or_introl Hin)) as (B1 & B2 & B3 & B4 & B5 & B6). pose proof (Dgm b0 l0 (or_introl Hin)) as D.
         specialize (Kgr b0 l0 Hin). destruct Kgr as ([G0 G1] & G2 & G3 & G4 & G5 & G6). splits; try assumption.
         + apply Hkeep; [exact B4|]. rewrite B5, B6. clear -D. unfold PGSZ in *. lia.
@@ -1070,7 +1070,7 @@ Proof.
         + lia.
         + intros z Hz. destruct Hcov' as (e' & He' & H1 & H2). exists e'. split; [exact He'|]. lia.
       - exists a, (2 * PGSZ). splits; [reflexivity| lia| lia].
-      - (* port727: kl_mres; maps' keeps old maps or pieces of them (maps_subtract) *)
+      - (* kl_mres; maps' keeps old maps or pieces of them (maps_subtract) *)
         intros e He. destruct (Hback e He) as [Ho|Hs]; [exact (Kmres e Ho)|].
         destruct (maps_subtract_sub (vm_maps h) a (a + PGSZ) e Kwf ltac:(unfold PGSZ in *; lia) ltac:(unfold PGSZ in *; lia) Hs) as (e9 & He9 & L1 & L2).
         exact (region_free_subrange _ e9 e (Kmres e9 He9) L1 L2). }
@@ -1162,7 +1162,7 @@ Proof.
       destruct (TASK_SIZE <? a + n); [reflexivity|]. rewrite Hhas. reflexivity. }
     intros rsp mo' evs Hst.
     pose proof (minv_preserved _ _ _ _ _ (kl_minv _ _ _ HK) (kl_halt _ _ _ HK) Hst) as [Hh' Hmi'].
-    (* LPS : [nstep_dec_munmap] now asks for the entries other than the
+    (* In linux-process-semantics, [nstep_dec_munmap] now asks for the entries other than the
        unmapped one to be positive and apart from it -- [Lib.Decode] cannot
        name [vmwf], so the ledger invariant is unfolded here. *)
     pose proof (nstep_dec_munmap a len mo rsp mo' evs ltac:(lia) ltac:(lia) ltac:(rewrite Hlen2; lia)
@@ -1199,14 +1199,14 @@ Proof.
               m_vmmaps mo' = mkVmMapsFull (vm_reserved h) maps' noacc' (vm_start_brk h) (vm_brk h) (vm_limit h) (vm_mmap_base h) (vm_init_sp h) ->
               (forall e, In e maps' -> In e (vm_maps h)) ->
               KL L' (ps_brk s0) mo').
-    { (* port727: + maps' within the old maps (for kl_mres); the unmap only removes entries *)
+    { (* + maps' within the old maps (for kl_mres); the unmap only removes entries *)
       intros maps' noacc' Hwf' Hkeep Hna Evm Hsub.
       assert (Hph' : phase_inv (ld_brk L') L' (ps_brk s0) mo') by (eapply phase_quiet; [exact HK| exact Hq| reflexivity| reflexivity| rewrite Evm; reflexivity| rewrite Evm; reflexivity]).
       assert (Kfst : forall b l, b <> a -> 0 < b < 2^64 -> fst (went b (mmap_len l)) <> aw).
       { intros b l Hne Hb E. apply Hne. apply (f_equal bv_unsigned) in E. cbn [fst went] in E. rewrite unsigned_wz, Ua in E by lia. exact E. }
       subst L'. kl_open HK. constructor; try exact Hph'; rewrite ?Evm; cbn [vm_reserved vm_maps vm_noaccess vm_start_brk vm_brk set_groups ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop]; auto.
       all: try (katop Katop).
-      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* port727: kl_vin where auto left it *)
+      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* kl_vin where auto left it *)
       - intros b0 l1 Hin0. destruct (Hg' b0 l1 Hin0) as [Hin1 Hne]. specialize (Kgr b0 l1 Hin1). destruct Kgr as ([G0 G1] & G2 & G3 & G4 & G5 & G6). splits; try assumption.
         apply Hkeep; [exact G5|]. apply Kfst; auto. pose proof (mmap_len_ge l1 G0). lia.
       - intros b0 l1 k Hin0. pose proof (Hm' b0 l1 k Hin0) as Hne. specialize (Kme b0 l1 k Hin0). destruct Kme as ([G0 G1] & G2 & G3 & G4 & G5 & G6 & G7 & G8 & G9). splits; try assumption.
@@ -1221,7 +1221,7 @@ Proof.
         destruct (pwdisj_In _ _ _ (proj2 Kwf) He A5) as [->|D].
         + rewrite B5, B6 in Hr. clear -Hr A6 Hz R3. unfold PGSZ in *. lia.
         + pose proof (proj1 Kwf e He) as W. unfold edisj, elo, ehi in D, W. rewrite Efst in D, W. cbn [fst snd went] in D. unfold wz in D. fold aw nw in D. rewrite Un in D. lia.
-      (* port727: kl_mres is closed by auto above from Hsub and Kmres (the kept maps are old maps) *) }
+      (* kl_mres is closed by auto above from Hsub and Kmres (the kept maps are old maps) *) }
     assert (Hlohi : a < a + n) by lia.
     assert (Hhi64 : a + n < 2^64) by lia.
     destruct x as [e|[|]].
@@ -1298,7 +1298,7 @@ Proof.
   { apply check_ret_only_ok_iff in H as (-> & -> & _).
     unfold dec_mprotect in Hd. cbn in Hd. rewrite errno_of_errno_ret in Hd by (unfold ENOMEM; lia). discriminate. }
   cbv zeta in H.
-  (* port727: declines (unmodeled) a range meeting the vDSO pair first
+  (* declines (unmodeled) a range meeting the vDSO pair first
      (Checks/Sys/Mm/Mprotect.v l.32-37); an Ok answer is past that test. *)
   match type of H with (if negb ?c then CheckUnmodeled else _) = _ => destruct c; cbn [negb] in H; [|discriminate] end.
   rewrite Hcn, Hrf in H. cbn [andb] in H. rewrite andb_false_r in H.
@@ -1353,7 +1353,7 @@ Proof.
         change (mprotect_grows_conflict_b (Z_to_bv 64 PROT_RW)) with false. change (mprotect_modeled_b (Z_to_bv 64 PROT_RW)) with true.
         rewrite Ua, page_size_eq, Hamod. change (w_is0 nw) with false. cbv iota. cbn [Z.eqb negb]. rewrite Un. change (page_round_up_Z PGSZ) with PGSZ.
         replace (two_pow_64 <=? a + PGSZ) with false by (symmetry; apply Z.leb_gt; unfold two_pow_64, PGSZ in *; lia). cbv zeta. fold nw. rewrite Hcn, Hcm. reflexivity.
-      - (* port727: nsafe NMprotect's vDSO premise (Lib/Nodes). The page lies inside the meta group's
+      - (* nsafe NMprotect's vDSO premise (Lib/Nodes). The page lies inside the meta group's
            mapping, which is free of the reserved list (kl_mres), and the vDSO pair is in that list (kl_vin). *)
         pose proof (region_free_subrange _ (went b nb) (aw, nw) (kl_mres _ _ _ HK _ A5)) as Hres.
         cbn [fst snd] in Hres.
@@ -1392,7 +1392,7 @@ Proof.
       assert (Hph' : phase_inv (ld_brk L') L' (ps_brk s0) mo') by (eapply phase_quiet; [exact HK| exact Hq| reflexivity| reflexivity| rewrite Evm; reflexivity| rewrite Evm; reflexivity]).
       subst L'. kl_open HK. constructor; try exact Hph'; rewrite ?Evm; cbn [vm_reserved vm_maps vm_noaccess vm_start_brk vm_brk set_metas ld_resv ld_groups ld_metas ld_brkreg ld_brk ld_live ld_atop]; auto.
       all: try (katop Katop).
-      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* port727: kl_vin where auto left it *)
+      all: try (rewrite (vm_only_kernel _ _ Hvo); exact Kvin).  (* kl_vin where auto left it *)
       - intros b0 l0 k0' Hin0. apply in_map_iff in Hin0 as ([[b1 l1] k0] & Eb & Hin1).
         specialize (Kme b1 l1 k0 Hin1). destruct Kme as ([G0 G1] & G2 & G3 & G4 & G5 & G6 & G7 & G8 & G9).
         unfold bump_meta in Eb. destruct (Z.eqb_spec (b1 + (1 + k0) * PGSZ) a) as [Ea|Na]; injection Eb as -> -> <-.

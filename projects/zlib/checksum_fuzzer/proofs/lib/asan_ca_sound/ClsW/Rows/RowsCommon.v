@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** (JOB 1 PART B), RowsCommon: the bound rows of an accept-all classifier, at any bound [b]
     with [0 <= b * M].  The proof is the one of AcceptAllGeneric.rejects_at_most_zero_of_accepts_all with the last
     step generalised: an accept-all classifier rejects no input, so the only rejected list is the empty one, whose

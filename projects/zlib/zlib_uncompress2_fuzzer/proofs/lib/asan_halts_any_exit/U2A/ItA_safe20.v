@@ -1,5 +1,6 @@
-(* the U1A twin of A-series
-   W5A/A/ZA_itab_safe29.v (), over the spec/zmodel model (ItableModel, ItCov* ).
+(* SPDX-License-Identifier: MIT *)
+(* the twin of
+   ZA_itab_safe29.v, over the spec/zmodel model (ItableModel, ItCov* ).
    1.4's inflate_table stores base = extra = 0 for CODES ("dummy value--not used"), so its table loop must never take the
    extra / base arm for CODES: every symbol the loop reads is below codes <= 19 < match = 20.  This text proves that about
    the model run (it_w20 / it_loop20 / it_safe20), from ItCovLoop's loop invariant IS and ItCovStep's W_range.

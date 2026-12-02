@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* uncompress's U9LibStmt (itself the plain 1.4 S9LibStmt moved by tools/gen_u9libstmt14.py) moved to uncompress2 by tools/reloc_u9u7.py, with uncompress2_z's s0 / s1 pointing at the uncompress2 frame's destLen / sourceLen copies (u+176 / u+168):
+(* uncompress's U9LibStmt (itself the plain 1.4 S9LibStmt moved to the UBSan image) moved to uncompress2, with uncompress2_z's s0 / s1 pointing at the uncompress2 frame's destLen / sourceLen copies (u+176 / u+168):
    U7 names, the 1.4 UBSan addresses, zfree in a3 at inflateEnd, and za's entry registers s2 = strm, s1 = 7176, s3 = len, s4 = left. *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_halts_any_exit Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run.

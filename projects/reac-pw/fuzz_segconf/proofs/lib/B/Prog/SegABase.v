@@ -4,7 +4,7 @@
    IMAGE-INDEPENDENT: this file Requires no image module, and the contracts built on it take every image number
    (the entry, the stack a call needs, the read-only cells a function loads, a trampoline's pc) as a PARAMETER or
    a Section variable. segconf's two images do not share a listing: 30 of its 34 functions have a different size
-   in fuzz_segconf.asan-ubsan than in fuzz_segconf.asan (segA/evidence/program.asan-ubsan.tsv), so every AF_<F>
+   in fuzz_segconf.asan-ubsan than in fuzz_segconf.asan (provenance/evidence/image-tables/program.asan-ubsan.tsv), so every AF_<F>
    offset differs and a `Context {PI : PAImg seg_listing}` would fix one image. Each image's walk instantiates the
    parameters with its own measured values, as fuzz_qdisc's lib/A/QPgCSpec.v takes the divisor cell's address as
    the parameter `am`.
@@ -56,6 +56,7 @@
    a contract file writes exactly the arity it reads here. The three Contexts (fx, rc, SK) are implicit and are
    inferred at every use. *)
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Prog/SegABase.v, derived mechanically (bkit derive_b.py): its Require lines name the lib/B copies; nothing else differs. The comments are the A file's. *)
+(* Theorem Labs, 2026-11: the line above describes the copy as derived; beside that line and this one, the comments now differ from the A file's in four places: on sa_frm0, where this file cites lib/Lib/FP.v's frm0; on sa_kept, where it gives 0x857a4 as image A's; on a3_amem_slack, where it gives image B's kImgEnd 0x602000 beside image A's 0x601000; and on sa_lit, where it names reac_segconf.c's 39 literals by their .str labels where the A file gives SegInstA's address ranges of the 57. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -194,8 +195,8 @@ rdword rd gotw = Some guard /\ exists g, rdword rd guard = Some g.
 Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Context {SK : YI16.sink_head}.
 
-(* the rounding mode musl's printf_core needs: fcsr's frm field (bits 5..7) is 0 (seg_env.frm0; fuzz_command's
-   frm0_entry). Stated in the contract of every function that reaches a printf wrapper. *)
+(* the rounding mode musl's printf_core needs: fcsr's frm field (bits 5..7) is 0 (lib/Lib/FP.v's frm0, which
+   seg_env.printf_env asks; fuzz_command's frm0_entry). Stated in the contract of every function that reaches a printf wrapper. *)
 Definition sa_frm0 : Prop := Z.land (Z.shiftr (bv_unsigned (@fp_csr fx)) 5) 7 = 0.
 
 (* ======================================= where objects lie ======================================= *)
@@ -222,13 +223,13 @@ sa_heap B ly S q n \/ sa_fframe ly S q n \/ sa_img segs B q n.
    property of the arm, not of those two functions, so it is fixed here once). A caller keeps such a pointer in
    s0 across a call -- role 0x89600 `mv s0,a2` across `jal reac_segconf_find` 0x89610, split 0x89bcc
    `mv s0,a3` across `jal name_ok` 0x89d08 -- and the callee's afn_pre asks `achain ly rd sp s0 ch`
-   (lib/Reusable/YCbq.v:264), whose chain needs the words at s0 - 8 and s0 - 16 (YG00.v:370-372). The frame and
-   heap arms give it for nothing: those addresses are below alloc_ceiling, so achain_low (YCbq.v:225) applies.
+   (lib/Reusable/YCbq.v:274), whose chain needs the words at s0 - 8 and s0 - 16 (YG00.v:370-372). The frame and
+   heap arms give it for nothing: those addresses are below alloc_ceiling, so achain_low (YCbq.v:279) applies.
    The real-stack arm does not: it made only [d, d + n) present, and AR gives nothing above sp. With
-   astack_pres the walk takes achain_any with astack_rd_of_pres (YCbq.v:401, :939).
+   astack_pres the walk takes achain_any with astack_rd_of_pres (YCbq.v:411, :949).
    Every caller can supply it: the only real-stack destination in segconf is the harness's own cell passed to
    reac_segconf_role, and LLVMFuzzerTestOneInput has astack_pres at its entry
-   (lib/A/Prog/LLVMFuzzerTestOneInput_c.v:136) and keeps it across a call by astack_pres_journal (YCbq.v:941);
+   (lib/A/Prog/LLVMFuzzerTestOneInput_c.v:172) and keeps it across a call by astack_pres_journal (YCbq.v:951);
    check_absent passes out = 0; every other destination of every other contract (trim's p, name_ok's s,
    reac_box_catalogue's c, reac_declared_vlan_add's count cell, split's parent and vid at their real call site)
    is a side-stack frame slot and takes the frame arm. The conjunct also implies the presence of [d, d + n),
@@ -240,15 +241,15 @@ Definition sa_dst (segs : list Segment) (B : asyms) (ly : alayout) (S : astate) 
 (spZ regs <= d /\ d + n <= ly_top ly /\ (forall i, 0 <= i < n -> apresent (w_H W) mem (d + i)) /\
  astack_pres ly (w_H W) mem (spZ regs)).
 (* What a call keeps BESIDES what the journal keeps: every byte outside its own stack window and outside the
-   byte set E it may write. apost_base's ajournal keeps only four classes -- bytes at or above alloc_ceiling
-   outside [sp0 - STK, sp0), the live blocks, the image bytes the runtime does not own, and the side-stack
-   frames of the entry state with their shadow -- and the SHADOW of an image object is in none of them: a
-   shadow address is below alloc_ceiling and is not in_img. So a caller that holds `sa_addr rd name n` or
-   `sa_tail rd e` of a .rodata string, and calls twice, cannot carry those facts past the first call. Found by
-   the G4 / G5 walk lane's walk of check_absent, which calls reac_segconf_find, _role, _ignored and _model one
-   after the other with the harness's image name "nosuch0" (passed at 0x857a4) and must re-give query_pre at
-   each. The wording is fuzz_command's art_post keep clause (its lib/A/Rt/RtDefs.v), with the window and the
-   write set as parameters.
+   byte set E it may write. apost_base's ajournal keeps only five classes -- bytes at or above alloc_ceiling
+   outside [sp0 - STK, sp0), the live blocks, the image bytes the runtime does not own, the side-stack frames of
+   the entry state with their shadow, and the layout's extra extents (ly_extra) outside the errno cell -- and the
+   SHADOW of an image object is in none of them: a shadow address is below alloc_ceiling, is not in_img and lies
+   in no extra extent (lo_extra). So a caller that holds `sa_addr rd name n` or `sa_tail rd e` of a .rodata
+   string, and calls twice, cannot carry those facts past the first call. Found by the G4 / G5 walk lane's walk of
+   check_absent, which calls reac_segconf_find, _role, _ignored and _model one after the other with the harness's
+   image name "nosuch0" (passed at 0x857a4 in image A) and must re-give query_pre at each. The wording is fuzz_command's
+   art_post keep clause (its lib/A/Rt/RtDefs.v), with the window and the write set as parameters.
    A contract may state this only where it is TRUE of the code: a function that takes a side-stack frame also
    writes that frame and its shadow, which lie outside both the window and the footprint, so for those the
    clause is stated over the smaller set each of them names, or not at all. *)
@@ -258,12 +259,12 @@ forall a, 0 <= a < 2 ^ 64 -> ~ (spZ regs - STK <= a < spZ regs) -> ~ E a ->
 aview segs (w_H W') mem' a = aview segs (w_H W) mem a.
 (* room for one more side-stack frame: segconf nests at most LLVMFuzzerTestOneInput (class 3) ->
    reac_segconf_parse_file (class 5) -> refuse (class 0), with m_file (class 1) and reac_segconf_declared
-   (class 1) beside them (segA/evidence/program.asan.tsv) *)
+   (class 1) beside them (provenance/evidence/image-tables/program.asan.tsv) *)
 Definition sa_room (S : astate) : Prop := Z.of_nat (length (frames S)) <= 8.
 (* Room for n side-stack frames taken one inside the other: the call's own and those of the callees it is
    inside at the time. segconf nests three deep: LLVMFuzzerTestOneInput (class 3) -> reac_segconf_parse_file
    (class 5) -> refuse (class 0), so the harness needs 3, parse_file 2 and refuse 1
-   (segA/evidence/program.asan.tsv). sa_room S is the n = 1 bound, written out: `length (frames S) <= 8` and
+   (provenance/evidence/image-tables/program.asan.tsv). sa_room S is the n = 1 bound, written out: `length (frames S) <= 8` and
    `length (frames S) + 1 <= 9` are the same bound, and either shape is discharged by lia. A callee's contract
    asks its own n at ITS entry, where the caller's frames are already there; that is why one Prop does not
    serve a nest. Found by a contracts check, 2026-10-30. *)
@@ -271,7 +272,7 @@ Definition sa_room_n (n : Z) (S : astate) : Prop := Z.of_nat (length (frames S))
 
 (* ============================ band room past a string, from where it lies ============================ *)
 (* The printf rows' family ends with cmd_args_amem (fuzz_command lib/A/Rt/RtPFCmd.v:83-88, taken by the interceptor lane's
-   FR_seg, RtPFSeg.v:160-168): each %s / %.24s argument w of a string s needs amem_range w (|s| + 8), the
+   FR_seg, RtPFSeg.v:169-177): each %s / %.24s argument w of a string s needs amem_range w (|s| + 8), the
    arithmetic application-range predicate (lib/Reusable/YG0d.v:325), which sa_addr gives only over |s| + 1. It
    needs no premise: it follows from where every contract already places the string (a G3 walk lane
    raised it as STOP #5 and withdrew it after checking image A; image B's G3 walk lane found the same). A live
@@ -279,9 +280,9 @@ Definition sa_room_n (n : Z) (S : astate) : Prop := Z.of_nat (length (frames S))
    (YG0f.v:282), whose low arm ends at kLowShadowBeg = 0x7fff7000 while amem_range's ends at
    kLowMemEnd - 1 = 0x7fff7fff (YG0f.v:18, :21), 4,095 bytes further, and whose high arm ends at
    ASAN_CEIL <= 0x7fffff800000 (YG0f.v:16), far below kHighMemEnd - 1: a3_amem_slack. An image string ends at or
-   below kImgEnd = 0x601000 (YG0f.v:19): a3_amem_img. A literal's address is a number the walk computes with.
-   a3_amem_slack is the G3 walk lane's general step (its pf_a3.v), stated as that lane states it; the proof here is
-   this lane's own text. *)
+   below kImgEnd, image B's 0x602000 (lib/B/YG0f.v; image A's 0x601000, YG0f.v:19): a3_amem_img. A literal's
+   address is a number the walk computes with. a3_amem_slack is the G3 walk lane's general step (its pf_a3.v), stated as
+   that lane states it; the proof here is this lane's own text. *)
 Lemma a3_amem_slack : forall lo len p k, in_app lo len -> lo <= p -> 0 <= k -> p + k <= lo + len + 4095 ->
 amem_range p k.
 Proof.
@@ -311,7 +312,7 @@ Proof. intros p k H1 H2. unfold amem_range, kImgEnd, kLowMemEnd in *. left. lia.
 Definition sa_pinned (segs : list Segment) (B : asyms) (q n : Z) : Prop :=
 forall ly S (W : world segs) mem md, AR segs B ly S W mem md -> sa_addr (aview segs (w_H W) mem) q n.
 (* The slack after a literal's NUL is NOT kept by the journal either: it lies in the global's right redzone
-   (image A: .str at 0x21340 has size 3 and a 29-byte redzone, segA/evidence/asan_globals.asan.tsv line 27), a
+   (image A: .str at 0x21340 has size 3 and a 29-byte redzone, provenance/evidence/image-tables/asan_globals.asan.tsv line 27), a
    redzone's shadow is not zero, so the record can pin it only as a constant cell, and am_const_owned
    (lib/Reusable/YG0n.v:212, :201-202) then makes the redzone an owned static, which the journal's image clause
    (YCbq.v:479-480) does not keep. fuzz_command's record shows the same (its lib/A/AF0m.v:5209 lists the redzone
@@ -340,14 +341,14 @@ Lemma sa_pinned_tail_of_romtail : forall segs B e, sa_romtail segs e -> sa_pinne
 Proof. intros segs B e HR ly S W mem md _. exact (sa_tail_of_romtail segs (w_H W) mem e HR). Qed.
 (* A .rodata literal the code passes to an interceptor: the C string s at a with its slack, its bytes and NUL
    addressable at every allocator state (sa_pinned), its slack mapped at every state (sa_romtail), and every
-   byte an image byte the runtime does not own. segconf's code passes 41 of them (reac_segconf.c's .str ..
-   .str.42 at image A 0x21340..0x21be0, and the formats of fuzz_segconf.c). A contract does not name an
+   byte an image byte the runtime does not own. segconf's code forms 57 of them (reac_segconf.c's 39, .str .. .str.42
+   at image A 0x21340..0x21be0, .str.44 and .str.45, and fuzz_segconf.c's 18). A contract does not name an
    address: it takes a function `lit : list Z -> Z` from a literal's text to its address and asks
    `forall s, In s <F>_LITS -> sa_lit segs B rd (lit s) s`, with <F>_LITS the SegModel texts of that function.
    Each image's walk gives its own lit. The address is positive: the string interceptors' released contracts
    ask it (fuzz_command lib/A/Rt/RtString.v astrlen_realizes and astrcmp_realizes, the interceptor lane's rows 16 and 17,
    take `0 < x`), and no kit fact gives a lower bound for an image address - the walk hypothesis segs_low gives
-   only `in_img segs a -> 0 <= a`. Found by a contracts check, 2026-10-30. *)
+   only `in_img segs a -> 0 <= a < kLowMemEnd`. Found by a contracts check, 2026-10-30. *)
 Definition sa_lit (segs : list Segment) (B : asyms) (rd : reader) (a : Z) (s : list Z) : Prop :=
 0 < a /\ sa_str rd a s /\ sa_pinned segs B a (Z.of_nat (length s) + 1) /\
 sa_romtail segs (a + Z.of_nat (length s)) /\ sa_img segs B a (Z.of_nat (length s) + 1).

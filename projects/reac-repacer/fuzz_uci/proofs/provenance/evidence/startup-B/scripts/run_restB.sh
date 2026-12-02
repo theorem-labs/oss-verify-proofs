@@ -1,9 +1,9 @@
 #!/bin/bash
 # run_restB.sh -- reac-repacer/fuzz_uci image B (asan-ubsan): YB12, YD2i + YD2j, YD1k, YE3i (lib/B), the B twins of
 # the image-A uci-sg/start/{ab12,ad2,ad1k,ae3i}/run_*.sh, after tools/af0mB/run_af0mB.sh (work/raw/YF0m.v).
-# rule 24: proves no function (kind: start-up facts). Tools: the corrected start-up set of record = commit dbb5a97ad14
+# rule 24: proves no function (kind: start-up facts). Tools: the corrected start-up set of record
 # (atable 42e18a7eef50, gen_ad2 979c52cd71c6, gen_ad1k 43a0cf0abc67). The first generation ran on
-# commit 8cd71d3a4bb's earlier set (atable 2d236e51ad70, gen_ad2 195f6e6ef088, gen_ad1k 814c81b8966e): byte-equal outside the header and ae3i 3cf49addef7e (not in the set; run through
+# a commit's earlier set (atable 2d236e51ad70, gen_ad2 195f6e6ef088, gen_ad1k 814c81b8966e): byte-equal outside the header and ae3i 3cf49addef7e (not in the set; run through
 # frozen-run.sh with the one-line bundle bundle/ae3i-3cf49addef7e.tsv, as a9). Every generator writes the donor's module
 # paths; tools/nsB.py rewrites them to the lib/B layout afterwards (and gates the Require set against grant B's twin).
 set -uo pipefail
@@ -53,7 +53,7 @@ $FR3 gen_ad2.py --side B --states $C/YB01.v --atable $C/YB12.v --tsegs $C/YB1h.v
 cmp $CT/YD2i.cgif.v $C/YD2i.v; rc "control YD2i BYTE-EQUAL" $?
 cmp $CT/YD2j.cgif.v $C/YD2j.v; rc "control YD2j BYTE-EQUAL" $?
 echo "=== YD2i / YD2j on fuzz_uci B ==="
-MOD="generated for reac-repacer/fuzz_uci image B by gen_ad2.py (frozen 979c52cd71c6, start-up tool set of commit dbb5a97ad14) from fuzz_uci.asan-ubsan, its atable (lib/B/YB12.v), its TSEGS window (lib/B/YB1h.v), its owned statics (lib/B/YF0m.v) and the 50 hand-off states of lib/B/YB01.v; the donor lib/YD2i.v and lib/YD2j.v at commit 25e3d17bdb50 give the text only"
+MOD="generated for reac-repacer/fuzz_uci image B by gen_ad2.py (frozen 979c52cd71c6, start-up tool set of commit internal) from fuzz_uci.asan-ubsan, its atable (lib/B/YB12.v), its TSEGS window (lib/B/YB1h.v), its owned statics (lib/B/YF0m.v) and the 50 hand-off states of lib/B/YB01.v; the donor lib/YD2i.v and lib/YD2j.v at commit 8f5f46768858 give the text only"  # theorem-labs/oss-verify-proofs@8f5f46768858
 $FR3 gen_ad2.py --side B --states $R/YB01.v --atable $R/YB12.v --tsegs $R/YB1h.v --owned $R/YF0m.v --image $UB --twin $UBs \
   --tmpl-ad2i $C/YD2i.v --tmpl-ad2j $C/YD2j.v --tmpl-image $CB --world-core $CORE/Reusable/YA0n.v --argh0 $CORE/B/YA02.v \
   --out-ad2i $R/YD2i.v --out-ad2j $R/YD2j.v --modified "$MOD" --report $L/ad2.uciB.report --gate-table $L/ad2.uciB.gates.md \
@@ -73,7 +73,7 @@ $FR3 gen_ad1k.py --tmpl-ad1k $C/YD1k.v --tmpl-ad2j $C/YD2j.v --tmpl-owned $C/YF0
   > $CT/ad1k.cgif.log 2>&1; rc "gen_ad1k control cgif B" $?
 cmp $CT/YD1k.cgif.v $C/YD1k.v; rc "control YD1k BYTE-EQUAL" $?
 echo "=== YD1k on fuzz_uci B ==="
-MOD="generated for reac-repacer/fuzz_uci image B (asan-ubsan) by gen_ad1k.py (frozen 43a0cf0abc67, start-up tool set of commit dbb5a97ad14) from fuzz_uci.asan-ubsan, the regions of its generated lib/B/YD2j.v and the owned statics of its generated lib/B/YF0m.v; the donor lib/YD1k.v at commit 25e3d17bdb50 gives the text only"
+MOD="generated for reac-repacer/fuzz_uci image B (asan-ubsan) by gen_ad1k.py (frozen 43a0cf0abc67, start-up tool set of commit internal) from fuzz_uci.asan-ubsan, the regions of its generated lib/B/YD2j.v and the owned statics of its generated lib/B/YF0m.v; the donor lib/YD1k.v at commit 8f5f46768858 gives the text only"  # theorem-labs/oss-verify-proofs@8f5f46768858
 $FR3 gen_ad1k.py --tmpl-ad1k $C/YD1k.v --tmpl-ad2j $C/YD2j.v --tmpl-owned $C/YF0m.v --tmpl-image $CB \
   --ad2j $R/YD2j.v --owned $R/YF0m.v --image $UB --twin $UBs --modified "$MOD" \
   --out $R/YD1k.v --sites $L/ad1k.uciB.sites.md --label 'YD1k.v' > $L/gen_ad1k.uciB.log 2>&1; rc "gen_ad1k fuzz_uci B" $?

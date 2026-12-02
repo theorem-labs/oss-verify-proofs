@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: changed A_bytes_flat_map_split, BINV_awf, BINV_elim and 299 more; added grant_exists_na, grant_ok_na, grant_ok_na_pin_of_grant_ok_na and 9 more; removed grant_ok_na_pin_eq; taken in part from projects/jsoncons/fuzz_bigint/proofs/lib/AsanNodesMmLibK.v, 1699 lines within its lines 24-4133. *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/jsoncons/fuzz_msgpack_encoder/proofs/lib/Mh_0109.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module names changed, and from projects/zlib/zlib_uncompress3_fuzzer/proofs/lib/zlib_uncompress3_fuzzer_asan_ubsan/AS/AsanNodesMmLib.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; against the first, 138 of its 195 lines of code are new or changed and 7015 lines of the source are left out; against the second, 158 of its 195 lines of code are new or changed and 3118 lines of the source are left out. *)
 (* AS/NodesFO = our text + 's own edits to theories/Common/NodesFO.v, 3-way merged (proposal md5 ); the old text is kept aside *)
 (** * AS.NodesFO — lazy-syscall node lemmas over the filtered step at memory forced-only
 

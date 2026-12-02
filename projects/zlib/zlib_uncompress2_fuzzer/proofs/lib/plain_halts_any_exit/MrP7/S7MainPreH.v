@@ -334,8 +334,8 @@ Proof.
   apply OP.rdn_ext; [exact Hn|]. intros x Hx. apply AGhi. lia.
 Qed.
 
-(* a worker port727 (): the auxv mallocng's __malloc_init scans is Linux's whole vector, StackLayout.auxv_entries
-   (27 pairs, 29 under CONFIG_RSEQ: the keys rauxv_list states, PlainS8/RMallocTree as carried from row 27's port).
+(* the auxv mallocng's __malloc_init scans is Linux's whole vector, StackLayout.auxv_entries
+   (27 pairs, 29 under CONFIG_RSEQ: the keys rauxv_list states, PlainS8/RMallocTree as carried from the source text's port).
    Its values are the launch's, read off RefLayout's 727 layout through me_rdn_above; the VALUES list [VS] is the
    flush port's (Plain/RDriver_kit rauxv_ok_init), in auxv_entries' order. The launch facts (Hvl / Hlau / brk) enter
    here only. *)

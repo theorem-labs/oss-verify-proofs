@@ -6,7 +6,7 @@
 #   CGIF_B  the donor image B, cgif_file_fuzzer.asan-ubsan (index/binaries.tsv row cgif cgif_file_fuzzer asan-ubsan)
 #   OUT     where to write (default: ./out)
 #   TWIN_B  optional: the unstripped twin of IMG_B; when given, twin_syms.B.tsv is re-extracted from it first
-#   REPO    optional: a git repository that holds commit 7bae547bef80; when given, the output is also compared with
+#   REPO    optional: a git repository that holds a commit; when given, the output is also compared with
 #           that commit's YB12.v (the tool's recorded output)
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
@@ -26,11 +26,11 @@ python3 "$HERE/atable.py" --side B --prefix OssFuzzTheorems.Proofs.libreac.fuzz_
   --img-names YImgTop.IMG_LO,YImgTop.IMG_TOP --donor-image "$CGIF_B" \
   --donor-atable "$TREE/proofs/cgif/cgif_file_fuzzer/lib/YB12.v" --header "$OUT/hdr_disco.v" \
   "$IMG_B" "$SYMS" > "$OUT/YB12.v"
-# 3. the shipped file is this output plus one hand edit (commit a34e82e078a1): header line 8 added and
+# 3. the shipped file is this output plus one hand edit: header line 8 added and
 #    TFIB_TEXT_N 112697 -> 112841. Undo that edit on the shipped file and compare.
 sed -e 8d -e 's/^Definition TFIB_TEXT_N : nat := 112841\.$/Definition TFIB_TEXT_N : nat := 112697./' "$SHIP" \
   | cmp - "$OUT/YB12.v"
 if [ -n "${REPO:-}" ]; then
-  git -C "$REPO" show 7bae547bef80:proofs/libreac/fuzz_disco/lib/Reusable/YB12.v | cmp - "$OUT/YB12.v"
+  git -C "$REPO" show internal:proofs/libreac/fuzz_disco/lib/Reusable/YB12.v | cmp - "$OUT/YB12.v"
 fi
 echo "yb12: YB12.v reproduced byte for byte up to the hand edit of TFIB_TEXT_N (112697 -> 112841) and header line 8"

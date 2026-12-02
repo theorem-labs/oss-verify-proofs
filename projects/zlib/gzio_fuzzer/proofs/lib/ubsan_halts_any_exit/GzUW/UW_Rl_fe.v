@@ -1,0 +1,31 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState DeflateLz DeflateBlk RefDeflSafeFB.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzDA Require Import DA_Model.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+(** the state the trip's tally gives (the mid-trip flush site flushes it when the symbol buffer is full) *)
+Definition rtrip_fe (s : deflate_state) (flush : Z) : Prop :=
+  snd (rl_fill s flush) = None -> fb_entry (fst (rl_tally (rl_scan (fst (rl_fill s flush))))) 0.
+
+(** the tail's flush sites: the last block at Z_FINISH, else a block if symbols are pending *)
+Definition rtail_fe1 (s1 : deflate_state) (flush : Z) : Prop :=
+  (flush = Z_FINISH -> fb_entry (set_insert s1 0) 1)
+  /\ (flush <> Z_FINISH -> ds_sym_next s1 <> 0 -> fb_entry (set_insert s1 0) 0).
+
+Fixpoint rfe_ok (fuel : nat) (s : deflate_state) (flush : Z) : Prop :=
+  match fuel with
+  | O => True
+  | S f => rtrip_fe s flush
+           /\ match snd (deflate_rle_body s flush) with
+              | LCont => rfe_ok f (fst (deflate_rle_body s flush)) flush
+              | LBreak => rtail_fe1 (fst (deflate_rle_body s flush)) flush
+              | LRet _ => True
+              end
+  end.
+
+(** [UW_DA_Stmt.deflate_rle_stmtg]'s premise, in the shape of deflate_fast_stmtg's [fast_fe d flush] *)
+Definition rle_fe (d : deflate_state) (flush : Z) : Prop := rfe_ok (lz_fuel d) d flush.

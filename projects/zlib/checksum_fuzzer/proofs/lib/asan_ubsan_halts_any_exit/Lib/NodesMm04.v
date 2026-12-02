@@ -13,11 +13,11 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-(* port727 (2026-11-15, TRIAL): 's own mmap placement, beside FO/P04's local Mmap. *)
+(* linux-process-semantics' own mmap placement, beside FO/P04's local Mmap. *)
 Module LMm := LinuxProcessSemantics.LinuxProcessSem.Sys.Mm.Mmap.
 Module LPl := LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.
 
-(* port727: FO/P04's
+(* FO/P04's
    first-fit base is a Linux placement (Checks/Placement.v l.867 linux_place_exists) once the top-down window
    reaches [task_unmapped_base + nZ]: a base below task_unmapped_base then ends below mmap_top, and any other base
    lies in the fallback window [task_unmapped_base, alloc_top). Every reachable state meets the premise
@@ -203,7 +203,7 @@ Proof.
   rewrite (bv_eqb_errno_small ENOMEM r NOERR) by (unfold ENOMEM; lia). reflexivity.
 Qed.
 
-(* port727: at the anonymous grant is Linux's placement ([linux_place_is], Checks/Sys/Mm/
+(* at the anonymous grant is Linux's placement ([linux_place_is], Checks/Sys/Mm/
    Mmap.v l.111) behind the hinted decline ([place_declined_b], #146). Two premises are ADDED (statement change):
    the decline premise (the ruled hint = 0 / no-decline form; a NULL hint discharges it by place_declined_b_null)
    and OPTION 4's window premise. The P04 refusability premise stays and gives the base. *)
@@ -271,7 +271,7 @@ Proof.
   - rewrite ia_refusal_errno_in. exact HE.
 Qed.
 
-(* port727: + OPTION 4's window premise (the grant needs it). The decline is read off the step
+(* + OPTION 4's window premise (the grant needs it). The decline is read off the step
    itself: an Ok answer of the modeled arm is past [place_declined_b]. The success guard is linux_place_is. *)
 Lemma nstep_mmap_rw_err_refusable : forall mo rsp mo' evs e,
   mmap_modeled_b (Z_to_bv 64 prot) (Z_to_bv 64 flags) (Z_to_bv 64 0) = true ->
@@ -520,7 +520,7 @@ Proof. intros mo. reflexivity. Qed.
 Lemma ipx_refusal_zero : forall mo, refusal_b ipx mo (Z_to_bv 64 0) = false.
 Proof. intros mo. reflexivity. Qed.
 
-(* port727: 's check_mprotect answers unmodeled for a range meeting the vDSO pair
+(* linux-process-semantics' check_mprotect answers unmodeled for a range meeting the vDSO pair
    (Checks/Sys/Mm/Mprotect.v l.32-37), ahead of the arms below. An Ok answer is past that test. *)
 Lemma mprotect_rw_vdso : forall eff mo mo' evs,
   check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE)) eff mo = CheckOk mo' evs ->
@@ -540,7 +540,7 @@ Proof.
 Qed.
 
 (** The guard of the exposing arm, read off the checker the same way the step lemma reads it. *)
-(* port727: + the vDSO premise (statement change, the CHANGE-LIST row 15 mprotect pattern). *)
+(* + the vDSO premise (statement change, as for mprotect). *)
 Lemma mprotect_rw_unfold : forall eff mo,
   region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo))) aw nw = true ->
   check_mprotect aw (Z_to_bv 64 len) (Z_to_bv 64 (PROT_READ + PROT_WRITE)) eff mo =

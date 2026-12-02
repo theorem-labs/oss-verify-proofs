@@ -92,11 +92,11 @@ Section P.
   Lemma it_tail : forall (st : ItSt) (m : amem) (v0 v8 v16 v128 v136 : word) (of : Z -> Z)
       (x5 x6 x7 x10 x11 x12 x16 x17 x25 x29 x30 x31 : word),
     MINV m st v0 v8 v16 (Z_to_bv 64 (Z.shiftl (t_len st - t_drop st) 8)) v128 v136 of -> SPU st ->
-    (* [U14B] A2 2026-11-12: 81920 = 65536 + 16384 as at 1.3.1 (the mover had moved the bound as an address, to 81908) *)
+    (* 81920 = 65536 + 16384 as at 1.3.1 (the mover had moved the bound as an address, to 81908) *)
     0 <= t_len st - t_drop st <= 15 -> 0 <= t_used st < 65536 -> 0 <= t_huff st < 81920 ->
     (t_huff st <> 0 -> 0 <= t_next st + t_huff st < 1444) ->
     evtF bsegs RNG (RET 0 w1 (arr_get (fin_tbl st)) (Z_to_bv 64 (S + 1384 + 4 * (nx + t_used st))) (Z_to_bv 64 rt))
-      (* [U14B] A2 2026-11-12: huff is in t4 (x29) at 1.4 (0x97904 beqz t4; 1.3.1 t3 = x28), as break_post in ItB_loop *)
+      (* huff is in t4 (x29) at 1.4 (0x97904 beqz t4; 1.3.1 t3 = x28), as break_post in ItB_loop *)
       (BST (Z_to_bv 64 (S + 1384 + 4 * t_next st)) x5 x6 x7 x10 x11 x12 SHPB (Z_to_bv 64 rt) (Z_to_bv 64 mx) x16 x17 x25
            x29 (Z_to_bv 64 (t_huff st)) x30 x31 0x978cc m).
   Proof using All.

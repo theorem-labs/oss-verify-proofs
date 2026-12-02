@@ -1,0 +1,291 @@
+schema: oss-fuzz-theorems/harness/1
+project: zlib
+harness: sysfail_fuzzer
+rocq: OSSVerify.zlib.sysfail_fuzzer
+origin: oss-verify
+summary: >-
+  Runs the API driver’s 28 operations, seven operations for the failure schedule, in-memory file and descriptors,
+  and 24 zlib gz operations. The driver prints return codes and stream-state digests. The script can make zlib’s
+  open, read, write, lseek and close calls fail.
+entry: target_run
+source:
+  files:
+  - source/dsl.c
+  - source/dsl.h
+  - source/emit.h
+  - source/faultalloc.h
+  - source/sys.allow
+  - source/target.h
+  - source/tramp_alloc.c
+  - source/tramp_alloc.h
+  - source/tramp_alloc.redefs
+  - source/tramp_sys.c
+  - source/tramp_sys.h
+  - source/tramp_sys.redefs
+  from:
+    repository: https://github.com/theorem-labs/oss-verify
+    commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
+    path: projects/zlib/sysfail_fuzzer.dsl.c
+  modified: false
+  licence: MIT
+library:
+  repository: https://github.com/madler/zlib
+  commit: 99623ef7097352da7993ba614161fd6a311e046e
+  version: '1.4'
+  licence: Zlib
+modifications:
+- Linked against zlib 1.4 at commit 99623ef7.
+- zlib carries the public inflate fix https://github.com/madler/zlib/pull/1390 in every build.
+- zlib also carries three fixes of its gz layer in every build, those of https://github.com/madler/zlib/pull/1363 (gz_fetch),
+  https://github.com/madler/zlib/pull/1361 (gzseek64) and https://github.com/madler/zlib/pull/1399 (gzwrite).
+- In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only on
+  its input.
+- Every build redirects zlib's open, read, write, lseek, close and fcntl calls to the driver's in-memory file and descriptors.
+  The failure schedule applies to the first five calls. The fcntl wrapper handles descriptor flags and reports invalid
+  descriptors or commands.
+- Every build redirects zlib's allocation calls to the driver's allocation wrappers, which can fail allocations selected
+  by the input mask.
+builds:
+  plain:
+    file: sysfail_fuzzer.plain
+    bytes: 160080
+    sha256: 33d122366e28a7ce393e2560b4a09bba140244290bad960bc63e3630dbb439e2
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+  ubsan:
+    file: sysfail_fuzzer.ubsan
+    bytes: 173696
+    sha256: 156452c3eaef811d339fb3d0295f21739915b0df155f286d19dabb037d8877b7
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+  asan:
+    file: sysfail_fuzzer.asan
+    bytes: 873224
+    sha256: 4d62c1f67a693f277efafabd4c41662b8173ceb3b0d43fc7b9d53ea037aee664
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.asan.a
+      kind: sanitizer-runtime
+      sha256: 078168dea88da7f13cccc6ca7305c6e2df0202f4f0364c7caa23a20a1faa5418
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+    - name: libunwind.a
+      kind: cxx-runtime
+      sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
+  asan-ubsan:
+    file: sysfail_fuzzer.asan-ubsan
+    bytes: 874056
+    sha256: 81d0212ec9e9d768b0fafc2cd352b9208e0287b68f848b4057f9fbe6635311bc
+    segments:
+    - 1
+    - 1
+    - 1
+    - 1
+    uninstrumented:
+    - name: clang_rt.crtbegin.o
+      kind: compiler-rt
+      sha256: 0ba7749fe1a9cfc61b7b4dbb8616ce4cffad430bdd04ec029cd291d030925e72
+    - name: libclang_rt.asan.a
+      kind: sanitizer-runtime
+      sha256: 078168dea88da7f13cccc6ca7305c6e2df0202f4f0364c7caa23a20a1faa5418
+    - name: libclang_rt.builtins.a
+      kind: compiler-rt
+      sha256: 7e376dbc917599242272aa6e70e66b249ed063d78bd707e88e607e6ed375fa29
+    - name: crt1.o
+      kind: libc
+      sha256: 111e0dda16a02983fee66cc70e332b41860dccad42d8fb0990776814ef70930a
+    - name: libc.a
+      kind: libc
+      sha256: f19509197da87e158d2111bde83f0943296a4ee5506b024004f1d68c63c496e9
+    - name: libunwind.a
+      kind: cxx-runtime
+      sha256: 80167e95a699a1a21d3933967631fe5484817812aeda2cb98a55b652d608f812
+licence: NOASSERTION
+checks: []
+statements:
+  ubsan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - ubsan
+    reading: alloc-forced-only
+    budgets: standard
+    status: open
+  asan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - asan
+    reading: alloc-forced-only
+    budgets: asan
+    status: open
+  asan_ubsan_agrees:
+    kind: agreement
+    builds:
+    - plain
+    - asan-ubsan
+    reading: alloc-forced-only
+    budgets: asan
+    status: open
+  plain_halts:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  plain_halts_counting:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  ubsan_halts:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  ubsan_halts_counting:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  asan_halts:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  asan_halts_counting:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  asan_ubsan_halts:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits:
+    - 0
+    - 2
+    - 3
+    binds_checks: false
+    status: open
+  asan_ubsan_halts_counting:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits: count
+    twin: counting
+    status: open
+  plain_halts_any_exit:
+    kind: halts
+    builds:
+    - plain
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+  ubsan_halts_any_exit:
+    kind: halts
+    builds:
+    - ubsan
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+  asan_halts_any_exit:
+    kind: halts
+    builds:
+    - asan
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+  asan_ubsan_halts_any_exit:
+    kind: halts
+    builds:
+    - asan-ubsan
+    reading: budget
+    exits: any
+    twin: any-exit
+    status: open
+semantics:
+  name: rocq-linux-process-semantics-core
+  version: unreleased
+  repository: https://github.com/theorem-labs/rocq-linux-process-semantics
+  commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+  published: true
+images:
+  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7e7fbd7eab21f717ea5d76ea90757e75ea2230a856e739394cab4bfeb13e155a

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (ram_entry's AT_RANDOM search is re-walked over the new auxv table: AT_RANDOM at pair 24, AT_EXECFN skipped, and AT_NULL at pair 26 or 28 by a case split on CONFIG_RSEQ). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -207,7 +208,7 @@ Proof. try hcb. try hsb.
     st1; change (bv_eqb (wz 0) (Z_to_bv 64 25)) with false; cbv iota;
     st1; change (negb (bv_eqb (wz 0) (Z_to_bv 64 0))) with false; cbv iota.
   (* The post-loop tail is written out in BOTH rseq arms rather than factored into a
-     local Ltac.  A farm round named the reason: an Ltac1 body's constrs
+     local Ltac.  A build-cluster round named the reason: an Ltac1 body's constrs
      are elaborated in the GLOBAL environment, so a proof-local hypothesis must be a
      parameter -- and worse, a name the body INTRODUCES (MUc, WMc, MRX, stI, MRI, J2) is
      not visible to a later sentence of the same body, which the round reported as

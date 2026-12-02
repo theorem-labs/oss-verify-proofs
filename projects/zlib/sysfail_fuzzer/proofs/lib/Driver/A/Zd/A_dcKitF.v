@@ -1,0 +1,415 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame Cells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require Startup_kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA StackA LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Segs6a RtCellsA Callee6a CalleeF6a CalleeR6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel SymEx2Expr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanEmbed.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShadowKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require A_diStmtS A_dikitFS A_dkitF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Zd Require Import A_dcCells.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+Import ListNotations.
+Open Scope Z_scope.
+
+#[local] Abbreviation mem := (word -> option byte).
+#[local] Abbreviation sl := A_diStmtS.sl.
+#[local] Abbreviation AM_STK := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Callee6a.AM_STK.
+#[local] Abbreviation rt_cellsA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.RtCellsA.rt_cellsA.
+#[local] Abbreviation asan_win := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Callee6a.asan_win.
+#[local] Abbreviation win_shad_rng := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.CalleeF6a.win_shad_rng.
+
+Lemma rw_cells_cons2A : forall m A c1 c2 cs,
+  rw_cells psegsAS m A (c1 :: c2 :: cs) <-> rw_cells psegsAS m A [c1] /\ rw_cells psegsAS m (A + Z.of_nat (csize c1)) (c2 :: cs).
+Proof.
+  intros. change (c1 :: c2 :: cs) with ([c1] ++ (c2 :: cs)). rewrite Startup_kit.rw_cells_app. cbn [cells_size].
+  rewrite Nat.add_0_r. reflexivity.
+Qed.
+
+Lemma zs_cellsA_split : forall m A z0 state za zf opq z1,
+  rw_cells psegsAS m A (zs_cellsA z0 state za zf opq z1) <->
+  rw_cells psegsAS m A [CB 56 z0] /\ rw_cells psegsAS m (A + 56) [C8 (Z_to_bv 64 state)]
+  /\ rw_cells psegsAS m (A + 64) [C8 (Z_to_bv 64 za)] /\ rw_cells psegsAS m (A + 72) [C8 (Z_to_bv 64 zf)]
+  /\ rw_cells psegsAS m (A + 80) [C8 (Z_to_bv 64 opq)] /\ rw_cells psegsAS m (A + 88) [CB 24 z1].
+Proof.
+  intros. unfold zs_cellsA. rewrite !rw_cells_cons2A. cbn [csize].
+  change (Z.of_nat 56) with 56. change (Z.of_nat 8) with 8.
+  replace (A + 56 + 8) with (A + 64) by lia. replace (A + 64 + 8) with (A + 72) by lia.
+  replace (A + 72 + 8) with (A + 80) by lia. replace (A + 80 + 8) with (A + 88) by lia.
+  reflexivity.
+Qed.
+
+Lemma dc_cells_hd : forall m S c, rw_cells psegsAS m S (dc_cells c) ->
+  rw_cells psegsAS m S [C8 (Z_to_bv 64 (c_strm c))] /\ rw_cells psegsAS m (S + 8) [C4 (Z_to_bv 64 (c_st c))].
+Proof.
+  intros m S c H. unfold dc_cells in H. apply rw_cells_cons2A in H. destruct H as [H0 H1].
+  apply rw_cells_cons2A in H1. destruct H1 as [H1 _]. cbn [csize] in H1. change (Z.of_nat 8) with 8 in H1.
+  split; [exact H0| exact H1].
+Qed.
+
+Lemma recast_CBA : forall (m : mem) A n bs cs, rw_cells psegsAS m A [CB n bs] -> cells_wf cs -> bs = cells_bytes cs ->
+  cells_size cs = n -> rw_cells psegsAS m A cs.
+Proof.
+  intros m A n bs cs H W E Sz. eapply InitMem.rw_cells_recast; [exact H| exact W| |].
+  - cbn [cells_bytes cbytes]. rewrite app_nil_r. symmetry. exact E.
+  - cbn [cells_size csize]. rewrite Nat.add_0_r. exact Sz.
+Qed.
+
+Definition adc_slots (j : list byte) : list cell :=
+  [CB 8 (sl j 0 8); CB 8 (sl j 8 8); CB 8 (sl j 16 8); CB 8 (sl j 24 8); CB 8 (sl j 32 8); CB 8 (sl j 40 8);
+   CB 8 (sl j 48 8); CB 8 (sl j 56 8); CB 8 (sl j 64 8); CB 8 (sl j 72 8); CB 8 (sl j 80 8); CB 8 (sl j 88 8);
+   CB 8 (sl j 96 8); CB 8 (sl j 104 8); CB 8 (sl j 112 8); CB 8 (sl j 120 8); CB 8 (sl j 128 8); CB 8 (sl j 136 8);
+   CB 8 (sl j 144 8); CB 8 (sl j 152 8); CB 8 (sl j 160 8); CB 8 (sl j 168 8); CB 8 (sl j 176 8); CB 8 (sl j 184 8);
+   CB 8 (sl j 192 8); CB 8 (sl j 200 8)].
+
+Lemma adc_frame_split : forall (m : mem) A j,
+  rw_cells psegsAS m A [CB 208 j] -> rw_cells psegsAS m A (adc_slots j).
+Proof.
+  intros m A j H.
+  assert (L : length j = 208%nat) by (destruct H as [[WF _] _]; cbn [cells_wf cell_wf] in WF; tauto).
+  eapply InitMem.rw_cells_recast; [exact H| | |].
+  - unfold adc_slots. cbn [cells_wf cell_wf].
+    repeat (split; [apply A_dikitFS.sl_len; rewrite L; apply Nat.leb_le; reflexivity|]). exact I.
+  - unfold adc_slots. cbn [cells_bytes cbytes]. rewrite !app_nil_r.
+    repeat (rewrite A_dikitFS.sl_cat by reflexivity).
+    unfold sl, A_diStmtS.sl. cbn [skipn]. apply firstn_all2. rewrite L. apply Nat.leb_le. reflexivity.
+  - reflexivity.
+Qed.
+
+Lemma rw_CB_transportA : forall W (m m' : mem) A n bs,
+  rw_cells psegsAS m A [CB n bs] -> munch W m m' -> wmono psegsAS m m' -> disjoint_from W A (Z.of_nat n) ->
+  rw_cells psegsAS m' A [CB n bs].
+Proof.
+  intros W m m' A n bs H MU WM D. eapply rw_cells_transport; [exact H| exact MU| exact WM|].
+  cbn [cells_size csize]. rewrite Nat.add_0_r. exact D.
+Qed.
+
+Lemma rw_cells_nthA : forall (m : mem) A pre c post,
+  rw_cells psegsAS m A (pre ++ c :: post) -> rw_cells psegsAS m (A + Z.of_nat (cells_size pre)) [c].
+Proof.
+  intros m A pre c post H. apply Startup_kit.rw_cells_app in H. destruct H as [_ H].
+  change (c :: post) with ([c] ++ post) in H. apply Startup_kit.rw_cells_app in H. exact (proj1 H).
+Qed.
+
+Lemma dc_cells_ws : forall (m : mem) S c, rw_cells psegsAS m S (dc_cells c) ->
+  rw_cells psegsAS m (S + 80) [C4 (Z_to_bv 64 (c_ws c))].
+Proof.
+  intros m S c H. unfold dc_cells in H.
+  exact (rw_cells_nthA m S [C8 (Z_to_bv 64 (c_strm c)); C4 (Z_to_bv 64 (c_st c)); CB 4 (c_b1 c);
+                            C8 (Z_to_bv 64 (c_pb c)); CB 8 (c_b2 c); C8 (Z_to_bv 64 (c_po c));
+                            C8 (Z_to_bv 64 (c_pn c)); CB 32 (c_b3 c)] _ _ H).
+Qed.
+
+Definition dc_hdA (c : dcs) : list cell :=
+  [C8 (Z_to_bv 64 (c_strm c)); C4 (Z_to_bv 64 (c_st c)); CB 4 (c_b1 c); C8 (Z_to_bv 64 (c_pb c)); CB 8 (c_b2 c);
+   C8 (Z_to_bv 64 (c_po c)); C8 (Z_to_bv 64 (c_pn c)); CB 32 (c_b3 c); C4 (Z_to_bv 64 (c_ws c)); CB 12 (c_b4 c);
+   C8 (Z_to_bv 64 (c_win c)); CB 8 (c_b5 c); C8 (Z_to_bv 64 (c_prv c)); C8 (Z_to_bv 64 (c_hd c)); CB 4 (c_b6 c);
+   C4 (Z_to_bv 64 (c_hs c)); CB 36 (c_b7 c); C4 (Z_to_bv 64 (c_ss c))].
+Definition dc_midA (c : dcs) : list cell :=
+  [C8 (Z_to_bv 64 (c_ld c)); CB 16 (c_b9 c); C8 (Z_to_bv 64 (c_dd c)); CB 16 (c_b10 c); C8 (Z_to_bv 64 (c_bd c));
+   CB 48 (c_b11 c)].
+Definition dc_tlA (c : dcs) : list cell :=
+  [C8 (Z_to_bv 64 (c_sb c)); C4 (Z_to_bv 64 (c_lb c)); C4 (Z_to_bv 64 (c_sn c)); CB 28 (c_b13 c);
+   C4 (Z_to_bv 64 (c_ins c)); CB 16 (c_b14 c); C8 (Z_to_bv 64 (c_hw c)); C4 (Z_to_bv 64 (c_sld c)); CB 4 (c_b15 c)].
+
+Lemma rw_cells_app5A : forall segs (m : mem) A a b c d e,
+  rw_cells segs m A (a ++ b ++ c ++ d ++ e) <->
+  rw_cells segs m A a /\ rw_cells segs m (A + Z.of_nat (cells_size a)) b
+  /\ rw_cells segs m (A + Z.of_nat (cells_size a) + Z.of_nat (cells_size b)) c
+  /\ rw_cells segs m (A + Z.of_nat (cells_size a) + Z.of_nat (cells_size b) + Z.of_nat (cells_size c)) d
+  /\ rw_cells segs m (A + Z.of_nat (cells_size a) + Z.of_nat (cells_size b) + Z.of_nat (cells_size c)
+                      + Z.of_nat (cells_size d)) e.
+Proof. intros segs m A a b c d e. rewrite !Startup_kit.rw_cells_app. reflexivity. Qed.
+
+Lemma dc_cells_split3 : forall (m : mem) A c,
+  rw_cells psegsAS m A (dc_cells c) <->
+  rw_cells psegsAS m A (dc_hdA c) /\ rw_cells psegsAS m (A + 176) [CB 2728 (c_b8 c)]
+  /\ rw_cells psegsAS m (A + 2904) (dc_midA c) /\ rw_cells psegsAS m (A + 3008) [CB 2880 (c_b12 c)]
+  /\ rw_cells psegsAS m (A + 5888) (dc_tlA c).
+Proof.
+  intros m A c.
+  change (dc_cells c) with (dc_hdA c ++ [CB 2728 (c_b8 c)] ++ dc_midA c ++ [CB 2880 (c_b12 c)] ++ dc_tlA c).
+
+  apply (iff_trans (rw_cells_app5A psegsAS m A (dc_hdA c) [CB 2728 (c_b8 c)] (dc_midA c) [CB 2880 (c_b12 c)] (dc_tlA c))).
+  assert (E1 : cells_size (dc_hdA c) = 176%nat) by reflexivity.
+  assert (E2 : cells_size [CB 2728 (c_b8 c)] = 2728%nat) by reflexivity.
+  assert (E3 : cells_size (dc_midA c) = 104%nat) by reflexivity.
+  assert (E4 : cells_size [CB 2880 (c_b12 c)] = 2880%nat) by reflexivity.
+  rewrite E1, E2, E3, E4.
+  change (Z.of_nat 176) with 176. change (Z.of_nat 2728) with 2728. change (Z.of_nat 104) with 104.
+  change (Z.of_nat 2880) with 2880.
+  replace (A + 176 + 2728) with (A + 2904) by lia. replace (A + 2904 + 104) with (A + 3008) by lia.
+  replace (A + 3008 + 2880) with (A + 5888) by lia.
+  reflexivity.
+Qed.
+
+Lemma or_swA : forall A B : Prop, A \/ B -> B \/ A.
+Proof. intros A B [H|H]; [right|left]; exact H. Qed.
+
+Definition adc_amem2 (a b : Z) : Prop := (0 <= a /\ b <= SHB) \/ (HIGHMEM_LO <= a /\ b <= 2 ^ 47).
+
+Lemma rw_cumA : forall (L : list (Z * Z)) (m m' : mem) A cs R0 len lo sp SVW,
+  rw_cells psegsAS m A cs -> munch ((sp - 208 - 4096, sp - 208) :: (SVW, SVW + 512) :: L) m m' -> wmono psegsAS m m' ->
+  R0 <= A -> A + Z.of_nat (cells_size cs) <= R0 + len ->
+  amem_rng R0 len -> (R0 + len <= lo \/ sp <= R0) -> lo + 208 + 4096 <= sp ->
+  2147450880 <= SVW /\ SVW + 512 <= 17594333495296 ->
+  Forall (fun r => R0 + len <= fst r \/ snd r <= R0) L -> rw_cells psegsAS m' A cs.
+Proof.
+  intros L m m' A cs R0 len lo sp SVW H MU WM L0 L1 AM OF LO SV FA.
+  eapply rw_cells_transport; [exact H| exact MU| exact WM|]. clear H MU WM.
+  unfold amem_rng, HIGHMEM_LO, SHB in AM.
+  cbn [disjoint_from]. split; [lia|]. split; [lia|].
+  induction FA as [|[a b] L' HA FA' IH]; cbn [disjoint_from]; [exact I|].
+  split; [| exact IH]. cbn [fst snd] in HA. lia.
+Qed.
+
+Lemma fr_cumA : forall (L : list (Z * Z)) (m m' : mem) cs sp lo SVW,
+  rw_cells psegsAS m (sp - 208) cs -> munch ((sp - 208 - 4096, sp - 208) :: (SVW, SVW + 512) :: L) m m' ->
+  wmono psegsAS m m' -> Z.of_nat (cells_size cs) = 208 -> SVW + 512 <= sp - 208 -> lo + 208 + 4096 <= sp ->
+  Forall (fun r => snd r <= lo \/ sp <= fst r) L -> rw_cells psegsAS m' (sp - 208) cs.
+Proof.
+  intros L m m' cs sp lo SVW H MU WM SZ SV LO FA.
+  eapply rw_cells_transport; [exact H| exact MU| exact WM|]. rewrite SZ. clear H MU WM SZ.
+  cbn [disjoint_from]. split; [lia|]. split; [lia|].
+  induction FA as [|[a b] L' HA FA' IH]; cbn [disjoint_from]; [exact I|].
+  split; [| exact IH]. cbn [fst snd] in HA. lia.
+Qed.
+
+Lemma u8ro_cumA : forall (L : list (Z * Z)) (m m' : mem) A bs len sp SVW,
+  u8ro psegsAS m A bs -> munch ((sp - 208 - 4096, sp - 208) :: (SVW, SVW + 512) :: L) m m' ->
+  Z.of_nat (length bs) = len -> 2147450880 <= A -> A + len <= 17594333495296 -> 17594333495296 <= sp - 208 - 4096 ->
+  (A + len <= SVW \/ SVW + 512 <= A) -> Forall (fun r => adc_amem2 (fst r) (snd r)) L -> u8ro psegsAS m' A bs.
+Proof.
+  intros L m m' A bs len sp SVW H MU EL A0 A1 SW AV FA.
+  unfold u8ro in *. eapply bytes_at_transport; [exact H| exact MU|]. rewrite EL. clear H MU EL.
+  cbn [disjoint_from]. split; [lia|]. split; [lia|].
+  induction FA as [|[a b] L' HA FA' IH]; cbn [disjoint_from]; [exact I|].
+  split; [| exact IH]. unfold adc_amem2, HIGHMEM_LO, SHB in HA. cbn [fst snd] in HA. lia.
+Qed.
+
+Lemma shz0_cumA : forall (L : list (Z * Z)) (m m' : mem) X k sp SVW,
+  shz0 psegsAS m X k -> munch ((sp - 208 - 4096, sp - 208) :: (SVW, SVW + 512) :: L) m m' ->
+  0 <= X -> 0 < k -> amem_rng X k -> SVW = Z.shiftr (sp - 208 - 4096) 3 + 2147450880 -> sp mod 16 = 0 ->
+  17594333495296 <= sp - 208 - 4096 -> sp <= 2 ^ 47 -> (X + k <= sp - 208 - 4096 \/ sp - 208 <= X) ->
+  Forall (fun r => adc_amem2 (fst r) (snd r)) L -> shz0 psegsAS m' X k.
+Proof.
+  intros L m m' X k sp SVW H MU X0 K0 AX ESVW SP16 SPL SPH SEP FA.
+  unfold shz0, u8ro in *. eapply bytes_at_transport; [exact H| exact MU|]. clear H MU.
+  rewrite repeat_length.
+  assert (NV : Z.of_nat (nshz X k) = (X + k - 1) / 8 - X / 8 + 1).
+  { unfold nshz. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
+    rewrite Z2Nat.id; [lia|]. Z.div_mod_to_equations. lia. }
+  rewrite NV. clear NV. subst SVW.
+  unfold shadow_of, amem_rng, HIGHMEM_LO, SHB in *. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
+  assert (B0 : 2147450880 <= X / 8 + 2147450880
+               /\ X / 8 + 2147450880 + ((X + k - 1) / 8 - X / 8 + 1) <= 17594333495296)
+    by (Z.div_mod_to_equations; lia).
+  cbn [disjoint_from]. split; [Z.div_mod_to_equations; lia|]. split; [Z.div_mod_to_equations; lia|].
+  clear - FA B0. induction FA as [|[a b] L' HA FA' IH]; cbn [disjoint_from]; [exact I|].
+  split; [| exact IH]. unfold adc_amem2, HIGHMEM_LO, SHB in HA. cbn [fst snd] in HA. lia.
+Qed.
+
+Lemma rw_locA : forall (L : list (Z * Z)) (m m' : mem) A cs R0 len,
+  rw_cells psegsAS m A cs -> munch L m m' -> wmono psegsAS m m' -> R0 <= A -> A + Z.of_nat (cells_size cs) <= R0 + len ->
+  Forall (fun r => R0 + len <= fst r \/ snd r <= R0) L -> rw_cells psegsAS m' A cs.
+Proof.
+  intros L m m' A cs R0 len H MU WM L0 L1 FA.
+  eapply rw_cells_transport; [exact H| exact MU| exact WM|]. clear H MU WM.
+  induction FA as [|[a b] L' HA FA' IH]; cbn [disjoint_from]; [exact I|].
+  split; [| exact IH]. cbn [fst snd] in HA. lia.
+Qed.
+
+Lemma rw_mcR : forall (m m' : mem) A cs R0 len D n Db Dl spw spc SVW,
+  rw_cells psegsAS m A cs -> munch [(D, D + n); (spw, spc); (SVW, SVW + 512)] m m' -> wmono psegsAS m m' ->
+  R0 <= A -> A + Z.of_nat (cells_size cs) <= R0 + len -> Db <= D -> D + n <= Db + Dl ->
+  amem_rng R0 len -> (R0 + len <= Db \/ Db + Dl <= R0) -> (R0 + len <= spw \/ spc <= R0) ->
+  2147450880 <= SVW /\ SVW + 512 <= 17594333495296 -> rw_cells psegsAS m' A cs.
+Proof.
+  intros m m' A cs R0 len D n Db Dl spw spc SVW H MU WM L0 L1 D0 D1 AM AD AS SV.
+  unfold amem_rng, HIGHMEM_LO, SHB in AM.
+  eapply rw_cells_transport; [exact H| exact MU| exact WM|]. cbn [disjoint_from].
+  repeat split; try exact I; lia.
+Qed.
+
+Lemma outside_inA : forall (L : list (Z * Z)) a b x, In (a, b) L -> outside L x -> ~ (a <= x < b).
+Proof.
+  induction L as [|[lo hi] L IH]; intros a b x HI HO; [destruct HI|].
+  cbn [outside] in HO. destruct HO as [H1 H2]. destruct HI as [E|HI].
+  - injection E as E1 E2. subst lo hi. exact H1.
+  - exact (IH a b x HI H2).
+Qed.
+
+Lemma outside_snocA : forall (L : list (Z * Z)) r x, outside (L ++ [r]) x -> outside L x.
+Proof.
+  induction L as [|[lo hi] L IH]; intros r x HO; [exact I|].
+  cbn [app outside] in HO |- *. destruct HO as [H1 H2]. split; [exact H1| exact (IH r x H2)].
+Qed.
+
+Lemma munch_stepA : forall (L : list (Z * Z)) (m0 m m1 : mem) D n a b SVW Db De,
+  munch ((a, b) :: (SVW, SVW + 512) :: L) m0 m ->
+  munch [(D, D + n); (a, b); (SVW, SVW + 512)] m m1 ->
+  In (Db, De) L -> Db <= D -> D + n <= De ->
+  munch ((a, b) :: (SVW, SVW + 512) :: L) m0 m1.
+Proof.
+  intros L m0 m m1 D n a b SVW Db De MU0 MU1 HI L0 L1.
+  eapply munch_trans; [exact MU0|]. eapply munch_weaken; [| exact MU1].
+  intros x HO. cbn [outside] in HO |- *. destruct HO as (H1 & H2 & H3).
+  pose proof (outside_inA L Db De x HI H3) as H4.
+  split; [lia|]. split; [exact H1|]. split; [exact H2| exact I].
+Qed.
+
+Lemma munch_snocA : forall (L : list (Z * Z)) (m0 m : mem) a b SVW r,
+  munch ((a, b) :: (SVW, SVW + 512) :: L) m0 m -> munch ((a, b) :: (SVW, SVW + 512) :: (L ++ [r])) m0 m.
+Proof.
+  intros L m0 m a b SVW r MU. eapply munch_weaken; [| exact MU].
+  intros x HO. cbn [outside] in HO |- *. destruct HO as (H1 & H2 & H3).
+  split; [exact H1|]. split; [exact H2| exact (outside_snocA L r x H3)].
+Qed.
+
+Lemma CB_subA : forall (m : mem) A N J o n, rw_cells psegsAS m A [CB N J] -> 0 <= o -> 0 <= n -> o + n <= Z.of_nat N ->
+  rw_cells psegsAS m (A + o) [CB (Z.to_nat n) (firstn (Z.to_nat n) (skipn (Z.to_nat o) J))].
+Proof.
+  intros m A N J o n H O0 N0 LE.
+  pose proof (rw_cells_split_CB psegsAS m A [] N J [] [Z.to_nat o; Z.to_nat n; (N - Z.to_nat o - Z.to_nat n)%nat] H
+                ltac:(cbn [sum_nat]; lia)) as H3.
+  cbn [app mk_CB_cells] in H3.
+  pose proof (rw_cells_nthA m A [CB (Z.to_nat o) (firstn (Z.to_nat o) J)] _ _ H3) as H4.
+  cbn [cells_size csize] in H4. rewrite Nat.add_0_r in H4. rewrite Z2Nat.id in H4 by lia. exact H4.
+Qed.
+
+Lemma CB_sub0A : forall (m : mem) A N J n, rw_cells psegsAS m A [CB N J] -> 0 <= n -> n <= Z.of_nat N ->
+  rw_cells psegsAS m A [CB (Z.to_nat n) (firstn (Z.to_nat n) J)].
+Proof.
+  intros m A N J n H N0 LE.
+  pose proof (CB_subA m A N J 0 n H ltac:(lia) N0 ltac:(lia)) as X.
+  rewrite Z.add_0_r in X. change (Z.to_nat 0) with 0%nat in X. cbn [skipn] in X. exact X.
+Qed.
+
+Lemma CB_blitA : forall (m m' : mem) A N J o n src len spw spc SVW,
+  rw_cells psegsAS m A [CB N J] ->
+  munch [(A + o, A + o + n); (spw, spc); (SVW, SVW + 512)] m m' -> wmono psegsAS m m' ->
+  rw_cells psegsAS m' (A + o) [CB (Z.to_nat n) src] ->
+  0 <= o -> 0 <= n -> o + n <= Z.of_nat N -> Z.of_nat N = len ->
+  amem_rng A len -> (A + len <= spw \/ spc <= A) -> 2147450880 <= SVW /\ SVW + 512 <= 17594333495296 ->
+  rw_cells psegsAS m' A [CB N (bblit J o src)].
+Proof.
+  intros m m' A N J o n src len spw spc SVW H MU WM HS O0 N0 LE EN AM AS SV.
+  unfold amem_rng, HIGHMEM_LO, SHB in AM.
+  assert (LJ : length J = N) by (destruct H as [[WF _] _]; cbn [cells_wf cell_wf] in WF; tauto).
+  assert (LS : length src = Z.to_nat n) by (destruct HS as [[WF _] _]; cbn [cells_wf cell_wf] in WF; tauto).
+  destruct H as [[_ HB] HW]. destruct HS as [[_ HSB] _].
+  cbn [cells_bytes cbytes] in HB, HSB. rewrite app_nil_r in HB, HSB.
+  cbn [cells_size csize] in HW. rewrite Nat.add_0_r in HW.
+  assert (E1 : length (firstn (Z.to_nat o) J) = Z.to_nat o) by (apply firstn_length_le; lia).
+
+  pose proof HB as HB1. rewrite <- (firstn_skipn (Z.to_nat o) J) in HB1. apply bytes_at_app in HB1.
+  destruct HB1 as [HB1 _].
+  pose proof HB as HB3. rewrite <- (firstn_skipn (Z.to_nat o + Z.to_nat n) J) in HB3. apply bytes_at_app in HB3.
+  destruct HB3 as [_ HB3].
+  assert (E3 : length (firstn (Z.to_nat o + Z.to_nat n) J) = (Z.to_nat o + Z.to_nat n)%nat)
+    by (apply firstn_length_le; lia).
+  rewrite E3 in HB3.
+  assert (L3 : length (skipn (Z.to_nat o + Z.to_nat n) J) = (N - (Z.to_nat o + Z.to_nat n))%nat)
+    by (rewrite skipn_length; lia).
+  split; [split|].
+  - cbn [cells_wf cell_wf]. split; [| exact I]. rewrite bblit_len by lia. exact LJ.
+  - cbn [cells_bytes cbytes]. rewrite app_nil_r. unfold bblit. rewrite LS.
+    apply bytes_at_app. split.
+    + eapply bytes_at_transport; [exact HB1| exact MU|]. rewrite E1. cbn [disjoint_from].
+      repeat split; try exact I; lia.
+    + rewrite E1. apply bytes_at_app. split.
+      * replace (A + Z.of_nat (Z.to_nat o)) with (A + o) by lia. exact HSB.
+      * rewrite LS.
+        replace (A + Z.of_nat (Z.to_nat o) + Z.of_nat (Z.to_nat n)) with (A + Z.of_nat (Z.to_nat o + Z.to_nat n)) by lia.
+        eapply bytes_at_transport; [exact HB3| exact MU|]. rewrite L3. cbn [disjoint_from].
+        repeat split; try exact I; lia.
+  - cbn [cells_size csize]. rewrite Nat.add_0_r. exact (wr_at_transport psegsAS m m' _ _ HW WM).
+Qed.
+
+Lemma CB_blit0A : forall (m m' : mem) A N J n src len spw spc SVW,
+  rw_cells psegsAS m A [CB N J] ->
+  munch [(A, A + n); (spw, spc); (SVW, SVW + 512)] m m' -> wmono psegsAS m m' ->
+  rw_cells psegsAS m' A [CB (Z.to_nat n) src] ->
+  0 <= n -> n <= Z.of_nat N -> Z.of_nat N = len ->
+  amem_rng A len -> (A + len <= spw \/ spc <= A) -> 2147450880 <= SVW /\ SVW + 512 <= 17594333495296 ->
+  rw_cells psegsAS m' A [CB N (bblit J 0 src)].
+Proof.
+  intros m m' A N J n src len spw spc SVW H MU WM HS N0 LE EN AM AS SV.
+  eapply (CB_blitA m m' A N J 0 n src len spw spc SVW);
+    [exact H | rewrite !Z.add_0_r; exact MU | exact WM | rewrite Z.add_0_r; exact HS | lia | exact N0 | lia | exact EN
+    | exact AM | exact AS | exact SV].
+Qed.
+
+Lemma sl32_sr31A : forall x, 0 <= x < 2 ^ 31 -> Z.shiftr (Z.land (Z.shiftl x 32) 18446744073709551615) 31 = 2 * x.
+Proof.
+  intros x Hx. rewrite Z.shiftl_mul_pow2 by lia. change 18446744073709551615 with (Z.ones 64).
+  rewrite Z.land_ones by lia.
+  rewrite Z.mod_small by (change (2 ^ 32) with 4294967296; change (2 ^ 64) with 18446744073709551616; lia).
+  rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 32) with (2 * 2 ^ 31). rewrite Z.mul_assoc, Z.div_mul by lia. lia.
+Qed.
+
+Lemma zx32_fitD : forall w, 0 <= w < 2 ^ 32 -> zx32 (Z_to_bv 64 w) = Z_to_bv 64 w.
+Proof. intros w Hw. unfold zx32. rewrite (unsigned_lit w) by lia. rewrite (Z.mod_small w) by lia. reflexivity. Qed.
+
+Section Calls.
+Context {rc : runConstT}.
+Hypothesis MCR : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.CalleeR6a.asan_memcpy_run6aR.
+
+Lemma amcRD : forall RNG (Q : machine_state -> Prop) (m : mem) (F : bvmap 5 word) (fc : bv 32)
+    (ra spw gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+    (spc D Sr n : Z) (src junk : list byte),
+  spw = Z_to_bv 64 spc -> 0 <= spc < 2 ^ 64 ->
+  0 <= D -> D + n < 2 ^ 64 -> 0 <= Sr -> Sr + n < 2 ^ 64 -> 0 <= n ->
+  bytes_at psegsAS m Sr src -> length src = Z.to_nat n -> rw_cells psegsAS m D [CB (Z.to_nat n) junk] ->
+  (D + n <= Sr \/ Sr + n <= D) ->
+  (0 < n -> shz psegsAS m Sr n /\ shz psegsAS m D n /\ asan_win m Sr n /\ asan_win m D n) ->
+  rt_cellsA m -> mem_inv psegsAS m ->
+  HIGHMEM_LO <= spc - AM_STK -> spc <= 2 ^ 47 -> stk_shz0 psegsAS m spc AM_STK ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.mapped m (spc - AM_STK) AM_STK ->
+  (D + n <= spc - AM_STK \/ spc <= D) -> (Sr + n <= spc - AM_STK \/ spc <= Sr) ->
+  rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo) -> rng RNG (spc - AM_STK) AM_STK -> rng RNG Sr n -> rng RNG D n ->
+  (0 < n -> win_shad_rng RNG Sr n /\ win_shad_rng RNG D n) ->
+  (forall (t0' t1' t2' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word) (m' : mem),
+     rw_cells psegsAS m' D [CB (Z.to_nat n) src] ->
+     munch [(D, D + n); (spc - AM_STK, spc);
+            (shadow_of (spc - AM_STK), shadow_of (spc - AM_STK) + Z.of_nat (nshz (spc - AM_STK) AM_STK))] m m' ->
+     wmono psegsAS m m' -> stk_shz0 psegsAS m' spc AM_STK -> mem_inv psegsAS m' ->
+     evtF psegsAS RNG Q (MS (mkR ra spw gp tp t0' t1' t2' s0 s1 (Z_to_bv 64 D) a1' a2' a3' a4' a5' a6' a7'
+                              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+                          F (ret_pc ra) fc None m' (seg_rom psegsAS))) ->
+  evtF psegsAS RNG Q
+    (MS (mkR ra spw gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 D) (Z_to_bv 64 Sr) (Z_to_bv 64 n) a3 a4 a5 a6 a7
+             s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+        F (Z_to_bv 64 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Callee6a.A6A_ASAN_MEMCPY) fc None m (seg_rom psegsAS)).
+Proof.
+  intros until junk. intros ESP SPR D0 DH S0 SH N0 SRC LEN DST SEP SHZ RT MI SPL SPH SZ0 MAP SEPD SEPS RIMG RSTK RS RD RWIN K.
+  assert (BSP : bv_unsigned spw = spc) by (subst spw; apply unsigned_lit; lia).
+  assert (RDN : rdn OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs m (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw Sr) (Z.to_nat n) = Some src).
+  { change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS.
+    pose proof (bytes_at_rdn psegsAS m Sr src 0 (length src) SRC ltac:(lia)) as R.
+    rewrite Z.add_0_r, skipn_O, firstn_all in R. rewrite LEN in R. exact R. }
+  eapply evtF_cut.
+  { change (seg_rom psegsAS) with (seg_rom OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AImg.asegs).
+    change psegsAS with OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AImg.asegs at 1.
+    eapply (MCR RNG ra spw gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 D) (Z_to_bv 64 Sr) (Z_to_bv 64 n) a3 a4 a5 a6 a7
+              s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m D Sr (Z.to_nat n) src junk);
+      rewrite ?BSP, ?Z2Nat.id by lia;
+      change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS in *;
+      first [ exact RDN | exact DST | exact RT | exact MI | exact SZ0 | exact MAP | exact RIMG | exact RSTK | exact RS
+            | exact RD | exact RWIN | exact SHZ | reflexivity | lia ]. }
+  intros ms' (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & m' & E & DC & AG & SZ & GR & MI').
+  subst ms'. rewrite BSP in AG, SZ. rewrite LEN, Z2Nat.id in AG by lia.
+  change OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Segs6a.s6a_segs with psegsAS in *.
+  change (seg_rom OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AImg.asegs) with (seg_rom psegsAS).
+  rewrite LEN in DC.
+  eapply K; [exact DC | exact (A_dkitF.agree_munch3 _ _ _ _ _ _ AG) | exact (wmono_grow psegsAS m m' GR) | exact SZ | exact MI'].
+Qed.
+
+End Calls.

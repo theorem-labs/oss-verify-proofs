@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -46,7 +48,7 @@ Lemma reach_bounds : forall m, reach m -> 16180 <= m <= 16210.
 Proof. intros m H. unfold reach in H. cbv [HEAD DICTID MEM] in H. lia. Qed.
 
 Section Loop.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 Hypothesis CX : ctx_ok ROMHI_S cx.
 Hypothesis Hh : m_halted MD = None.
@@ -136,7 +138,7 @@ Proof.
   zstep Rfd.                          (* [comment removed for export] *)
   zstep Rfd.                          (* [comment removed for export] *)
   zstep Rfd.                          (* [comment removed for export] *)
-  zstep Rfd.                          (* a worker U: ld t5,104(sp) *)
+  zstep Rfd.                          (* U: ld t5,104(sp) *)
   lazymatch goal with |- realizes _ (zcfg _ _ ?R' ?Mx _) _ =>
     eapply (K R' Mx (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf SI MB) end.
   - regs_tac.
@@ -147,7 +149,7 @@ Lemma kreload_ra_of_kdisp : forall B, KDISP cx fin MD T M0 B -> KRELOAD_RA cx fi
 Proof.
   intros B K R M st lf cf SI MB RE KM. pose proof (kreload_of_kdisp B K) as K'. open_join KM SI RE CX st.
   repeat match goal with H : ?b = ?b -> _ |- _ => specialize (H eq_refl) | H : true = false -> _ |- _ => clear H | H : false = true -> _ |- _ => clear H end.
-  pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn. destr_conj FRM'.  (* a worker U: ld ra,88(sp) *)
+  pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn. destr_conj FRM'.  (* U: ld ra,88(sp) *)
   zstep Rfd.                          (* [comment removed for export] *)
   lazymatch goal with |- realizes _ (zcfg _ _ ?R' ?Mx _) _ =>
     eapply (K' R' Mx (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf SI MB) end.
@@ -545,7 +547,7 @@ Proof.
     tstep1 Rfd.                       (* [comment removed for export] *)
     tstep1 Rfd. tstep1 Rfd. tstep1 Rfd. tstep1 Rfd.   (* [comment removed for export] *)
     zstep Rfd.                        (* [comment removed for export] *)
-    zstep Rfd.                        (* a worker U: the j after the extra mv s7,s3 *)
+    zstep Rfd.                        (* U: the j after the extra mv s7,s3 *)
     lazymatch goal with |- realizes _ (zcfg _ _ ?R' ?Mx _) _ =>
       eapply (K R' Mx (st_load (ICX u p q n ob osz w cin cout W0 K0 zc)
                  (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext)) lf cf SI) end.

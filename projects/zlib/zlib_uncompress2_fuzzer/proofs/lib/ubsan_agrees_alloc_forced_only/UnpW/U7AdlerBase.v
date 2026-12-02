@@ -1,9 +1,11 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -42,7 +44,7 @@ Lemma wview_ro_none {RCa1 : RunCtx}  : forall m x, (0x10000 <= x < 0x14000)%Z ->
   m (Z_to_bv 64 x) = None -> wview (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 x) = None.
 Proof.
   intros m x Hx Hm. unfold wview. rewrite Hm. rewrite u64_lit by lia.
-  unfold LinuxProcessSemantics.LinuxProcessSem.Run.run_segments.  (* a worker (A1): the hit, over the run's list *)
+  unfold LinuxProcessSemantics.LinuxProcessSem.Run.run_segments.  (* the hit, over the run's list *)
   cbn [app find_segment M.loaded_segments TgtO_zlib_uncompress2_fuzzer_ubsan_loaded_segments seg_base seg_size
        TgtO_zlib_uncompress2_fuzzer_ubsan_segment_000 Z.of_N].
   replace ((65536 <=? x)%Z && (x + 1 <=? 65536 + 16384)%Z)%bool with true

@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamNormG.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg lib/A/Rt (image-neutral: nothing here names an image): module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode: the file holds no address numeral). New file. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamNormG.v to libreac/fuzz_boxreg lib/A/Rt (image-neutral: nothing here names an image): module paths changed; 0 address numerals relocated (port_addr_check 0767e70e074a predict mode: the file holds no address numeral). New file. *)
 (* Modified by Theorem Labs, 2026-10: drop set parametrised. *)
 (* lib/MemNorm.v's normalization simulation (its section WithSegsCJ, :524-967) with the drop set a
    PARAMETER `drop` instead of MemNorm.cj_drop (:527).  The statements and proofs are MemNorm's with

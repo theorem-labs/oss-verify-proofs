@@ -1,0 +1,105 @@
+(* reloc-zl14c 0ed807c515d3d2e17cdd800cbc5da573 *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+(* reloc_lits: moved to the unpatched link (asan) *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ImageA ZBridge Arr RzCPS.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_dkit Zh_kit Z_itab_pure Z_itab_ldefs Z_itab_kraft.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Z_infl_iface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface InflateState Inftrees ItableModel ItableModel2 RefInflateSafeTY.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow RT_iface R_cache_defs R_isPoisoned D_defs ZG_dview ZG_drep ZG_dkit ZA_kit ZG_irep Z_iimgA ZA_itab_kit Z_infl_ifaceA Z_itabA_defs Z_itabA_ldefs Z_itabA_cnt Z_itabA_exit Z_itabA_max Z_itabA_offs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Step.simpl_sizes ::=
+  try match goal with |- context [length (_ ++ _)] => rewrite !length_app end;
+  cbn [cells_size csize length cbytes Nat.add Z.of_nat Pos.of_succ_nat Pos.succ];
+  rewrite ?length_le8, ?length_le4, ?length_le2, ?length_le1;
+  try match goal with |- context [length (_ ++ _)] => rewrite !length_app end; cbn [length].
+
+Lemma kraft_flagA : forall ty (max : Z),
+  Z.land (Z.b2z (0 <? ity_code ty)) (if max =? 1 then 1 else 0) = Z.b2z (negb (codetype_eqb ty CODES || negb (max =? 1))).
+Proof. intros [| |] max; destruct (max =? 1); reflexivity. Qed.
+Lemma beq_b2z : forall b, bv_eqb (wz (Z.b2z b)) (wz 0) = negb b.
+Proof. intros [|]; reflexivity. Qed.
+
+Section KRAFT.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Variable Σ : rts RT.
+
+Ltac kst LCK FAIL cnt k k' :=
+  lazymatch type of LCK with _ = left_rec _ _ _ ?Ep =>
+    zs; rewrite zx16_small by lia; zs; rewrite shl1; zstep; try rewrite (bv_swrap32_id (2 * Ep - arr_get cnt k)) by lia;
+    zs; lazymatch goal with |- context [bv_lts (wz ?e) (wz 0)] =>
+      rewrite (sltz_small e) by lia; let K := fresh "K" in destruct (Z.ltb_spec e 0) as [K|K];
+      [ apply FAIL; rewrite (lc_stop _ cnt _ k Ep e LCK ltac:(lia) ltac:(lia) K); apply reject_none
+      | let L := fresh "LCK" in pose proof (lc_next _ cnt _ k k' Ep e LCK ltac:(lia) ltac:(lia) ltac:(lia) K) as L; clear LCK; rename L into LCK ] end end.
+
+Lemma itab_kraft : forall X loc cnt wk tb (m : mem) o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12 o13 o14 o15 (max min root : Z)
+    (x1 x5 x6 x7 x10 x16 x17 x28 x29 x30 x31 : word),
+  ITCM X loc (ofs_junk o1 o2 o3 o4 o5 o6 o7 o8 o9 o10 o11 o12 o13 o14 o15) cnt wk tb m -> Z.of_nat (cells_size loc) = 88 ->
+  itx_okA X -> IST haII asegs (tx_m0 X) (tx_L X) (tx_s X) -> ty16 cnt -> arr_len cnt = 16 -> arr_len wk = 288 -> arr_len tb = 1444 ->
+  (itm_reject (tx_ty X) max (it_left_check cnt) = true -> tx_call X = (-1, tb, tx_table X, tx_bits X, wk)) ->
+  (itm_reject (tx_ty X) max (it_left_check cnt) = false -> forall x5' x10' x11' x16' x17' : word,
+     evt asegs (itab_postA X)
+       (MS (mx_regs X x1 x5' x6 x7 x10' x11' (wz (tx_bitsSh X)) (wz root) (wz max) (wz min) x16' x17' x28 x29 x30 x31) (tx_F X) (wz PC_IT_OFFS) (tx_fc X) None m (seg_rom asegs))) ->
+  evt asegs (itab_postA X)
+    (MS (mx_regs X x1 x5 x6 x7 x10 (wz (if max =? 1 then 1 else 0)) (wz (tx_bitsSh X)) (wz root) (wz max) (wz min) x16 x17 x28 x29 x30 x31)
+        (tx_F X) (wz PC_IT_KRAFT) (tx_fc X) None m (seg_rom asegs)).
+Proof.
+  intros until x31; intros CM SZ XO IST0 TYC LC LW LT REJ K.
+  pose proof XO as XO'. destruct XO as [XSPA XLO XFR XAS XWIN XSH XSF XSEPH XSA XCO ARRS LAY]. unfold mx_regs in *.
+  pose proof CM as [LOC OFSC CNT Gw Gc Gl ZC ZO MI MU WM].
+  pose proof (cnt_cells_of_arr _ _ _ CNT) as CC. unfold cnt_cells in CC.
+  pose proof (TYC 1) as R1. pose proof (TYC 2) as R2. pose proof (TYC 3) as R3. pose proof (TYC 4) as R4. pose proof (TYC 5) as R5.
+  pose proof (TYC 6) as R6. pose proof (TYC 7) as R7. pose proof (TYC 8) as R8. pose proof (TYC 9) as R9. pose proof (TYC 10) as R10.
+  pose proof (TYC 11) as R11. pose proof (TYC 12) as R12. pose proof (TYC 13) as R13. pose proof (TYC 14) as R14. pose proof (TYC 15) as R15.
+  pose proof (it_left_check_rec cnt) as LCK. pose proof (ity_code_range (tx_ty X)) as Rity.
+  assert (FAIL : forall (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x19 x20 x21 x22 x23 x24 x25 x28 x29 x30 x31 : word),
+    itm_reject (tx_ty X) max (it_left_check cnt) = true ->
+    evt asegs (itab_postA X) (MS (mkR x1 (wz (tx_spa X)) (tx_gp X) (tx_tp X) x5 x6 x7 (wz (tx_usp X)) (wz (tx_spa X)) (wz (-1)) x11 x12 x13 x14 x15 x16 x17
+                                  (wz (tx_Fr X)) x19 x20 x21 x22 x23 x24 x25 (wz (shad (tx_Fr X))) (wz (tx_Fr X)) x28 x29 x30 x31) (tx_F X) (wz 0xa3528) (tx_fc X) None m (seg_rom asegs))).
+  { intros; eapply (itab_ret_exit' X); [exact Gw| exact Gc| exact MI| exact MU| exact WM| exact XO'| exact IST0| exact LW| exact LT| apply REJ; assumption| reflexivity]. }
+  unfold PC_IT_KRAFT. zs. rewrite zx16_small by lia. zs. zs. zs. br_cases K1.
+  {
+    apply FAIL. rewrite (lc_stop _ cnt _ 1 1 (2 - arr_get cnt 1) LCK ltac:(lia) ltac:(lia) ltac:(lia)). apply reject_none. }
+  pose proof (lc_next _ cnt _ 1 2 1 (2 - arr_get cnt 1) LCK ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as LCK1. clear LCK; rename LCK1 into LCK.
+
+  zs. rewrite zx16_small by lia. zs. rewrite shl1. zs. zs. zs.
+  zs. lazymatch goal with |- context [bv_lts (wz ?e) (wz 0)] =>
+      rewrite (sltz_small e) by lia; destruct (Z.ltb_spec e 0) as [K2|K2];
+      [ apply FAIL; rewrite (lc_stop _ cnt _ 2 (2 - arr_get cnt 1) e LCK ltac:(lia) ltac:(lia) K2); apply reject_none
+      | pose proof (lc_next _ cnt _ 2 3 (2 - arr_get cnt 1) e LCK ltac:(lia) ltac:(lia) ltac:(lia) K2) as LCK1; clear LCK; rename LCK1 into LCK ] end.
+  kst LCK FAIL cnt 3 4. kst LCK FAIL cnt 4 5. kst LCK FAIL cnt 5 6. kst LCK FAIL cnt 6 7. kst LCK FAIL cnt 7 8. kst LCK FAIL cnt 8 9.
+  kst LCK FAIL cnt 9 10. kst LCK FAIL cnt 10 11. kst LCK FAIL cnt 11 12. kst LCK FAIL cnt 12 13. kst LCK FAIL cnt 13 14. kst LCK FAIL cnt 14 15.
+
+  lazymatch type of LCK with _ = left_rec _ _ _ ?Ep =>
+    zs; rewrite zx16_small by lia; zs; rewrite shl1, bv_swrap32_id by lia; zs; br_cases K15;
+    [ apply FAIL; rewrite (lc_stop _ cnt _ 15 Ep (2 * Ep - arr_get cnt 15) LCK ltac:(lia) ltac:(lia) ltac:(lia)); apply reject_none
+    | pose proof (lc_next _ cnt _ 15 16 Ep (2 * Ep - arr_get cnt 15) LCK ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as LCK1; clear LCK;
+      lazymatch type of LCK1 with _ = left_rec cnt 1 16 ?e => assert (LCK : it_left_check cnt = Some e) by (rewrite LCK1; reflexivity); clear LCK1 end ] end.
+  zs. br_cases K16.
+  {   unfold PC_IT_OFFS in K. apply K. rewrite LCK. unfold itm_reject.
+    lazymatch goal with |- context [0 <? ?e] => replace (0 <? e) with false by (symmetry; apply Z.ltb_ge; lia) end. reflexivity. }
+  zs. zs. rewrite kraft_flagA. zs. if_cases K17; rewrite beq_b2z in K17.
+  { apply FAIL. rewrite LCK. unfold itm_reject. rewrite Bool.negb_involutive in K17. rewrite K17.
+    lazymatch goal with |- context [0 <? ?e] => replace (0 <? e) with true by (symmetry; apply Z.ltb_lt; lia) end. reflexivity. }
+  unfold PC_IT_OFFS in K. apply K. rewrite LCK. unfold itm_reject. rewrite Bool.negb_involutive in K17. rewrite K17.
+  lazymatch goal with |- context [0 <? ?e] => replace (0 <? e) with true by (symmetry; apply Z.ltb_lt; lia) end. reflexivity.
+Qed.
+End KRAFT.

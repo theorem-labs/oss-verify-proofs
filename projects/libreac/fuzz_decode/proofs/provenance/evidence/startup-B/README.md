@@ -14,23 +14,23 @@ are now here.
 run (control `YB12: EQUAL` on cgif; `gen/YB12.v` `5df6a75e1044b150fe2eeb8208d18143ab189eb9c22145e9eb693715ddd3267b`,
 `lib-B/YB12.v` `569fc9ef5bb65daa9622b78b00a102fcbd1dc1f84529707207c356fdf692b3cf`) differs from the committed file in line 21
 only: the tool writes `Definition TFIB_TEXT_N : nat := 106159.`, the file has `106303`, the declared one-line change of
-commit `3f139df4e82a` (`provenance/startup-gen/B/GATES-decB.md`, "TFIB_TEXT_N 106303 earned"). Line 4, which `mk_hdr12.py`
+a commit (`provenance/startup-gen/B/GATES-decB.md`, "TFIB_TEXT_N 106303 earned"). Line 4, which `mk_hdr12.py`
 writes, is the same in both, so it keeps the image's host directory name: owed (a defect of `mk_hdr12.py`'s text).
 
 `lib/B/YD1y.v` and `lib/B/YE23.v` (exitdrv, `provenance/startup-gen/A/exitdrv/exitdrv.py` `663779408ab9`, which writes both
 sides; run as `../startup-A/README.md` states, outputs `YD1y.v` `5ef83a69f163...` and `YE23.v` `1520ab6f4101...`) are
 not regenerated: the run differs from them beyond the header. Each differing line of the files as committed before
-`8529e243afd7`, with the commit that wrote it (blame at `9841b5ca99b6`, the tree commit `b7730c7823ac` took them from by
+a commit, grouped by the commit that wrote it (blame at the tree a later commit took them from by
 path):
 
 - `YD1y.v` 1 and 5 (header), 16-17 (Require lines split to lib.B), 23 and 42 (`DRV_IVS` / `DRVW_cases`: the third window
-  cut at `0x5d39c0..0x5d39c3`), 69 (`TfibSyms`): `b9d6a97ebe5c`.
-- `YE23.v` 1 and 5 (header), 23 (Require lib.B), 451 and 453 (`TfibSyms`): `b9d6a97ebe5c`; 358-359, 363-364, 480, 485, 535,
+  cut at `0x5d39c0..0x5d39c3`), 69 (`TfibSyms`).
+- `YE23.v` 1 and 5 (header), 23 (Require lib.B), 451 and 453 (`TfibSyms`); 358-359, 363-364, 480, 485, 535,
   568, 573, 623, 656, 661, 674, 713, 804, 835-837, 1033-1035, 1231-1233, 1431-1433 (image B's named constants for donor
-  values, `def_eq`): `b5a5f994474f`; 487, 575, 663 (tactic repair): `aefc59507a23`.
+  values, `def_eq`); 487, 575, 663 (tactic repair).
 
-Since `469e6875cc0a` exitdrv.py's header lines 1 and 5 name no worker. In the shipped files they name none since commit
-`8529e243afd7`: only lines 1 and 5 were rewritten there, every other byte kept, by `exitdrv_header.py`
+Since a commit exitdrv.py's header lines 1 and 5 name no worker. In the shipped files they name none since
+a commit: only lines 1 and 5 were rewritten there, every other byte kept, by `exitdrv_header.py`
 `08ee0e66ac66` (`tools/exitdrv/c4a86fa61d82`, of record), from the files as committed before it (`lib/B/YD1y.v`
 `b9a96875fb935460ea98cd36736124e2a55d08364547c4050d0f54ba008b3fd3`, `lib/B/YE23.v`
 `cc18ca5b91f3b0c8751a926077c04aab927efb22e6966cd747974fd7fca32b1f`). Shipped sha256: `lib/B/YD1y.v`
@@ -69,7 +69,7 @@ file as `../startup-A/inputs/scrub_input.py`.
 
 Identity: `provenance/startup-gen/B/run_gen.sh` steps 1 (YB01: hsform `hs`; YB03: hsform `js`) and 3 (reqfix) for those
 two files ran four times, with hsform.py `b1d794ec6122` and its af0m.py `98d4aadc6ed2` / pins.py `88e69cd871f8` (the tool
-files of the released run), reqfix.py `81bc7dbf9243`, the donor `YB01.v` / `YB03.v` at `c8557374ad2e`, the nm listing
+files of the released run), reqfix.py `81bc7dbf9243`, the donor `YB01.v` / `YB03.v` at `theorem-labs/oss-verify-proofs@8f5f46768858`, the nm listing
 below, and the pinned image `5d05689f...` with its unstripped twin `6744989b...` read from the image path (about 4.1 GB for
 `hs`). The released run's `--modified` texts with the original logs give its known answers (`gen/YB01.v` `2714ad3e37f7`,
 `gen/YB03.v` `05d8ddd12043`) and, after reqfix, the released `lib/B/YB01.v` / `lib/B/YB03.v` byte for byte. With each of
@@ -98,11 +98,11 @@ paths, and its pin checks print the file name only; it imports gen.py from `prov
 `6ccd419c977f`, checked; unchanged), not from its own directory; its docstring and the YB13 notice name no worker, and the
 target is "the pinned original"; its `Read from` line has the pins.py form, without the image's host directory.
 `run_yb13.sh` takes the donor text from the checkout, the images from `$IMG` / `$TWIN` / `$CG`, and gives reqfix
-(`ad1k64/reqfix.py` `81bc7dbf9243`) the module names of `lib/B` / `lib/Reusable` at `5607400a019c`, as `run_gen.sh` step 3
+(`ad1k64/reqfix.py` `81bc7dbf9243`) the module names of `lib/B` / `lib/Reusable`, as `run_gen.sh` step 3
 does.
 
 Identity: the original runB13.py, with only its cgif image path changed to a copy of the same bytes (`1c29845f...`), and
-reqfix (with the run's own module lists and with the `5607400a019c` lists alike) give the previous `lib/B/YB13.v`
+reqfix (with the run's own module lists and with the lists alike) give the previous `lib/B/YB13.v`
 (`ca859c2d6df9f5381cc958b77e36f4f2161f340706feeae9c0d59bd02ce05d7c`) byte for byte. `run_yb13.sh` from an empty work dir:
 all checks pass, `out/YB13.v` `d43c730f4909b33b7b1dbf5a5422bb5ed6c04349a4964193ba1eacf3aa22f257`, `lib-B/YB13.v`
 `7d6117f61f3431cec16bc8d6358c0e0c40feb31d8e0b522bcb167187d64df299` (-> `lib/B/YB13.v`), which differs from the previous
@@ -114,14 +114,14 @@ file in lines 4 and 5 only.
 ## exitdrv/: the record the YD1y / YE23 headers cite
 
 `lib/B/YD1y.v` and `lib/B/YE23.v` say in header line 5 that every numeral is named in
-`provenance/evidence/startup-B/exitdrv/EXITDRV.md`, this slice's `exitdrv/EXITDRV.md`. Until `8529e243afd7` they cited
+`provenance/evidence/startup-B/exitdrv/EXITDRV.md`, this slice's `exitdrv/EXITDRV.md`. Until the header-only rewrite (whose `exitdrv/EXITDRV.md` is the one at `theorem-labs/oss-verify-proofs@6d15d8457aee`) they cited
 the record by its path in the start-up writer's work directory, never in git. That file is the record: its sha256
 `337cd4a543e524427f97317c58e593077da71c65186ba04ddd41b09402f15c6f` is that of
-`provenance/startup-gen/A/exitdrv/EXITDRV.md` at `fadeeb148437` (one record for both images); its section 0 lists
+`provenance/startup-gen/A/exitdrv/EXITDRV.md` (one record for both images); its section 0 lists
 the run's `YD1y.v` / `YE23.v` by the sha256 of the `YD1y.v` / `YE23.v` beside it in the work directory, whose header
-lines 1-5 were byte-equal to those of `lib/B/YD1y.v` / `lib/B/YE23.v` before `8529e243afd7`; and it names, as a hex
+lines 1-5 were byte-equal to those of `lib/B/YD1y.v` / `lib/B/YE23.v` before a commit; and it names, as a hex
 value, every numeral value of `lib/B/YD1y.v` (13) and `lib/B/YE23.v` (56) that cgif's `lib/YD1y.v` / `lib/YE23.v` at
-`c8557374ad2e` does
+`theorem-labs/oss-verify-proofs@8f5f46768858` does
 not hold. `exitdrv/` holds it and the run's stdout `exitdrv.run2.out` as token copies, the same bytes as
 `../startup-A/exitdrv/EXITDRV.md` and `../startup-A/exitdrv/exitdrv.run2.out` (73 spans: a host path, two worker
 names, an internal tool and its kit, three lanes, and paths into the writer's own work directory; no number in any).
@@ -130,15 +130,15 @@ originals in the internal records ref; `exitdrv/copycheck.py` proves the copies 
 (`python3 exitdrv/copycheck.py <hub clone> --scanner <scanner of record>`); `exitdrv/SHA256SUMS` lists the directory.
 
 Erratum (also in `exitdrv/README.md`, with the measuring command): record row DEC 0x5f9920 -> 0x5f49e0 (buf, 8) for
-image B is WRONG; the shipped YE23 uses STDOUT_BUFA = 0x5f49e8 (lib/B/YE3m.v:34, since b5a5f994474f), and the B pin
+image B is WRONG; the shipped YE23 uses STDOUT_BUFA = 0x5f49e8 (lib/B/YE3m.v:34, since a commit), and the B pin
 holds 0x5f49e8 at __stdout_FILE+0x58 (measured: `exitdrv/README.md`'s command on the pin `5d05689fd5b1...` at
 `0x9da00` prints `['0x5f49e8']`; on the A pin `5973b76807d8...` at `0x9d458` it prints `['0x5f4468']`, the row's A
 value). The row is line 81 of `exitdrv/exitdrv.run2.out`; the copies keep it as the source has it. The shipped value's
-derivation: `lib/B/YE3m.v:34` is `Definition STDOUT_BUFA : Z := 0x5f49e8.` (written by `3eb6dc398951`, the B core
-relocation), and `b5a5f994474f` replaced YE23's unrelocated cgif values by B's named constants (its message: "YE23
+derivation: `lib/B/YE3m.v:34` is `Definition STDOUT_BUFA : Z := 0x5f49e8.` (written by a commit, the B core
+relocation), and a commit replaced YE23's unrelocated cgif values by B's named constants (its message: "YE23
 held seven cgif values (... STDOUT_BUFA 6265120 ...) -> B's named constants (B: ... STDOUT_BUFA 0x5f49e8 ...)").
 
-Since `8529e243afd7` (header-only rewrite, see "`lib/B/YD1y.v` and `lib/B/YE23.v`" above) the 4 lib headers cite the
+Since a commit (header-only rewrite, see "`lib/B/YD1y.v` and `lib/B/YE23.v`" above) the 4 lib headers cite the
 record here and in `../startup-A/exitdrv/`; before, they cited the old record locations (`lib/B`: the record's path in
 the start-up writer's work directory; `lib/A`: the prover-only working directory).
 

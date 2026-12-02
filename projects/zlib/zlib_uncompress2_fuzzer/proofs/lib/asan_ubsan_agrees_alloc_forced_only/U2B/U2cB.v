@@ -1,14 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
-   Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run top1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA (cure C36 / C43) moved to the combined image by
-   tools/g2b.py.  Of the 20 conflicts, 8 keep the view's side (the combined image's constants and its depot-chain
-   hypotheses UI0 / UINB), 12 take G's side (tools/resolve.py), then by hand (marked [U14B]): the combined registers
+(* the 1.4 uncompress chain: the 1.4 ASan twin U2cA moved to the combined image and merged with the
+   1.3.1 combined text, keeping the combined image's constants and its depot-chain hypotheses UI0 / UINB; then by hand: the combined registers
    (s3 = destLen, s5 = *destLen / left), the combined outbuf shadow end 2148276368, INIT's binder tr, UINB. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -220,7 +214,7 @@ Lemma uc_head : forall (t0 t1 t2 a4 a5 a6 a7 t3 t4 t5 t6 : word),
   evtF bsegs RNG (fun ms3 => exists (Fu : Z) (m3 : amem) (y5 y6 y7 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word) (j8 j16 : list byte)
                                  (p1 ti no ao p2 to msg state dt p3 adler reserved : word),
       ms3 = MS (mkR (Z_to_bv 64 0x8cf80) (Z_to_bv 64 SPA) gp tp y5 y6 y7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 (Fu + 32)) (Z_to_bv 64 141152) (Z_to_bv 64 112)
-                    (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = *destLen (U2cB_pre's uc_hdr) *)
+                    (* the COMBINED 1.4 image: s3 = destLen, s5 = *destLen (U2cB_pre's uc_hdr) *)
                     y13 y14 y15 y16 y17 (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL)
                     (Z_to_bv 64 262144) (Z_to_bv 64 D) (Z_to_bv 64 (Fu + 32))
                     (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 n) y28 y29 y30 y31)
@@ -389,7 +383,7 @@ Notation LBN := (LBn Fu S p LB).
 Notation UINV := (uc_inv AI ra sp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 L SPA Fu (fflag L 2 Fu) lo S D n payload p LB j8 j16 n trc m RNG s SL).
 Notation LOOP pc x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 len v10 left x28 x29 x30 x31 mm :=
   (MS (mkR x1 (Z_to_bv 64 SPA) gp tp x5 x6 x7 sp (Z_to_bv 64 SPA) x10 x11 x12 x13 x14 x15 x16 x17
-           (* [U14B] A2 2026-11-12: the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
+           (* the COMBINED 1.4 image: s3 = destLen, s5 = left (as LOOP in U2cB_loop) *)
            (Z_to_bv 64 Fu) (Z_to_bv 64 DL) (Z_to_bv 64 SL) (Z_to_bv 64 left) v10 (Z_to_bv 64 Zs)
            (Z_to_bv 64 (Z.shiftr Fu 3 + 2147450880)) (Z_to_bv 64 Fu) (Z_to_bv 64 2147450880) (Z_to_bv 64 len) x28 x29 x30 x31)
       FR (Z_to_bv 64 pc) fc None mm (seg_rom bsegs)).
@@ -600,7 +594,7 @@ Proof.
   eapply implMAC_lift_bind.
   { apply implMA_unfold.
     eapply (INIT L RNG (Z_to_bv 64 577408) (Z_to_bv 64 SPA) gp tp y5 y6 y7 sp (Z_to_bv 64 SPA) (Z_to_bv 64 (Fu + 32)) (Z_to_bv 64 141152) (Z_to_bv 64 112)
-                 (* [U14B] A2: the combined inflateInit_stmtA keeps its (unused) binder tr; G's ASan statement dropped it *)
+                 (* the combined inflateInit_stmtA keeps its (unused) binder tr; the ASan statement dropped it *)
                  y13 y14 y15 y16 y17 _ _ _ _ _ _ _ _ _ _ y28 y29 y30 y31 FR fc m3 s (FB2 Fu :: LB) Fu (Fu + 32) lo (bv_unsigned ra :: trc));
       [exact AH3| split; [left; reflexivity| split; [reflexivity| split; [exact F256| exact FBK]]]
       | | exact STRM3| exact (u2_img_of_aheap AI _ _ _ _ _ AH3)| destruct US3 as (V & _); exact V

@@ -1,8 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require PImgRun. (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -21,7 +23,7 @@ Open Scope Z_scope.
 (* [comment removed for export] *)
 Lemma wview_above {RCa1 : RunCtx}  : forall (m : word -> option byte) a, 0x94000 <= a < 2^64 -> wview (run_segments psegs rc_inp rc_sp rc_mb) m (wa a) = m (wa a).
 Proof.
-  (* a worker (A1) route (A): over the run the vDSO pair is read-only, so off the image the writable view is the
+  (* route (A): over the run the vDSO pair is read-only, so off the image the writable view is the
      overlay *)
   intros m a Ha. apply PImgRun.run_ref_wview_overlay. rewrite wa_unsigned by lia. lia.
 Qed.

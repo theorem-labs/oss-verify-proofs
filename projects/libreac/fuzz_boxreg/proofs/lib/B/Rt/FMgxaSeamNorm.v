@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamNorm.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 17 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: RT_IImgA, FMgxa_bridge -> lib.B; FMgxaSeamBase, FMgxaSeamCall, FMgxaSeamGuard, FMgxaSeamPf, FMgxaSeamNormG -> lib.B.Rt; FMsnprintfShared, FMsnprintfPf, FMupoison -> lib.A.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamNorm.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 17 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: RT_IImgA, FMgxa_bridge -> lib.B; FMgxaSeamBase, FMgxaSeamCall, FMgxaSeamGuard, FMgxaSeamPf, FMgxaSeamNormG -> lib.B.Rt; FMsnprintfShared, FMsnprintfPf, FMupoison -> lib.A.Rt. *)
 (* The NORMALIZATION layer of the GXA seam at musl vfprintf.
 
    GXA's statement (lib/CJ/RL/GXA/VfprintfCall.v:22 vfprintf_guarded_stmt) asks `mem_inv img_segs m`

@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanBoot = our text + 's own edits to theories/Common/AsanBoot.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Boot gains VSEGS + VSEGS_nx + VSEGS_res; asan_boot(_shape) over the run's list ASEGS ++ VSEGS; the node lemmas get the tail *)
+(* AS/AsanBoot: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanBoot.v *)
+(* split: Section Boot gains VSEGS + VSEGS_nx + VSEGS_res; asan_boot(_shape) over the run's list ASEGS ++ VSEGS; the node lemmas get the tail *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
