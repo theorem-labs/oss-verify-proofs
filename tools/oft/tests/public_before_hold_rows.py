@@ -55,7 +55,9 @@ import urllib.request
 from oft import disclosure, yamlio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # tools/oft/tests -> the repository
+# the repository whose record and history are read: this checkout, or the one OFT_PUBLIC_ROWS_ROOT names, as pr.yml's
+# public_rows job names the change's checkout while it runs the base's copy of this file
+REPO = os.environ.get("OFT_PUBLIC_ROWS_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PUBLIC = "theorem-labs/oss-verify-proofs"
 API = "https://api.github.com"
 # a git object id as GitHub's API gives it

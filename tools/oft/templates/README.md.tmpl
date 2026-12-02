@@ -31,7 +31,7 @@ $proved_table
 
 [index/PROOFS.md](index/PROOFS.md) has one row for each entry point: the statements proved, the system-call failures they allow, the binaries, and where the proof is.
 
-Every proof is about the binaries of this release and the statements under `projects/`. All of them use one LPS version and one static AddressSanitizer ([Versions](#versions)). [docs/origin.md](docs/origin.md) says how the proofs were made: the proving task, its submissions and its checker, and how a proof enters this repository.
+Every proof is about the binaries of this release and the statements under `projects/`. $one_model [docs/origin.md](docs/origin.md) says how the proofs were made: the proving task, its submissions and its checker, and how a proof enters this repository.
 
 ## The theorem, in words
 Every proof here proves one or more agreement statements, halts statements, or both. There is one agreement statement for each sanitizer build: AddressSanitizer (ASan), UndefinedBehaviorSanitizer (UBSan), or both (ASan+UBSan). An agreement statement says:
@@ -46,11 +46,13 @@ Every proof here proves one or more agreement statements, halts statements, or b
 
 So an agreement proof rules out every error that the sanitizer build detects, on every input that the statement covers.
 
-A halts statement is about one build alone. It says that on every covered input, every execution of that build ends, and that it ends with a status the statement allows: status 0 or 2 for most harnesses, status 0, 2 or 78 for a harness that lists the inputs it turns away (`rejects`), and any status for espeak-ng's `ssml-fuzzer`. Its premises are its own: the build is never refused memory for exceeding 16 GiB, and the environment refuses nothing that the process's state does not force. A `_halts_may_fail` statement drops both premises and $may_fail_exits.
+A halts statement is about one build alone. On every covered input, every execution ends with a status the statement allows. Most harnesses allow 0 or 2. A harness that lists the inputs it turns away (`rejects`) also allows 78. Some statements, including espeak-ng's `ssml-fuzzer` halts statement, allow any status. The budgeted form assumes that the build is never refused memory for exceeding 16 GiB and that the environment refuses nothing the process's state does not force. A `_halts_may_fail` statement drops both premises and $may_fail_exits.
+
+A scripted driver can split its budgeted halts statement by input mode. The input requests counting mode when the driver's single file argument names a reachable regular file with bit 7 set in its second byte. Outside counting mode, `<build>_halts` allows 0, 2 or 3. Status 3 reports a failed check in the input script. In counting mode, `<build>_halts_counting` allows 0 through 251. The driver reports an allocation count capped at 251, or status 2 if it refuses the input. The statement bounds the exit status. An optional `<build>_halts_any_exit` covers both modes and allows any exit status.
 
 If the harness checks a property with `assert()`, `abort()` or a trap, and the check is in the binary, an agreement proof shows that the property holds on every covered input. A halts proof shows it only for the checks that the fuzz target's page names: a check seen in the binary, of a fuzz target whose linked code installs no handler that could end a failed check with a status of its own (`failure_handlers: none`). A failed check of these kinds then kills the process, which no halts statement allows. A check that ends the process with `exit()` instead is shown only when the call reaches the driver's exit guard (`exit_reaches_guard: true`), which ends the process with status 77 whatever status the source passes, and only by a halts statement whose allowed statuses leave out 77 ([docs/facts.md](docs/facts.md), [docs/exploring.md](docs/exploring.md), [docs/statements.md](docs/statements.md)).
 
-The Rocq definitions are in [theories/Shapes.v](theories/Shapes.v). Each agreement and halts form is proved equal to its LPS definition: an agreement form to `strong_universal_error_free_T_budgets` or one of its variants, a halts form to `halts_allowed_T_scfg_budgets` or `halts_allowed_T_scfg`. [docs/statements.md](docs/statements.md) explains each form.
+Each agreement and halts form in [theories/Shapes.v](theories/Shapes.v) is proved equal to its LPS definition. The agreement forms correspond to `strong_universal_error_free_T_budgets` or one of its variants, and the halts forms to `halts_allowed_T_scfg_budgets` or `halts_allowed_T_scfg`. [docs/statements.md](docs/statements.md) explains those forms. The two halts forms in a scripted target's `ScriptedShapes.v` add a premise that selects inputs by the counting bit.
 
 ## What a proof does not say
 - It does not say that the library is correct. Errors that the sanitizers cannot detect are not excluded: for example, a wrong result or a memory leak.
@@ -64,7 +66,7 @@ The Rocq definitions are in [theories/Shapes.v](theories/Shapes.v). Each agreeme
 |---|---|
 | Rocq | $rocq_version, the official release (opam package `rocq-core`). The proofs load their libraries with plain `Require`. |
 | checker image | `$checker_image`. It holds Rocq, LPS with its `elf-snapshot` tool, the Rocq libraries that the proofs use, dune and Python 3, and LPS's proof library `LinuxProcessSemantics.Common` with its tactics ([toolchain/checker.Dockerfile](toolchain/checker.Dockerfile), [toolchain/lps-core.paths](toolchain/lps-core.paths)). |
-| LPS | [rocq-linux-process-semantics](https://github.com/theorem-labs/rocq-linux-process-semantics) $lps_version, for every statement and every proof ([docs/semantics.md](docs/semantics.md)) |
+| LPS | [rocq-linux-process-semantics](https://github.com/theorem-labs/rocq-linux-process-semantics) $lps_version, for every statement and every proof$lps_but ([docs/semantics.md](docs/semantics.md)) |$own_model_rows
 | static AddressSanitizer | [static-asan](https://github.com/theorem-labs/static-asan) commit [`b0506135`](https://github.com/theorem-labs/static-asan/commit/b05061352064fa2be1813ac5429149f3de5f057d): the published source of the static AddressSanitizer that built every ASan binary of this release ([docs/building.md](docs/building.md#the-addresssanitizer-runtime)) |
 | OSS-Fuzz | [`$oss_fuzz_commit8`](https://github.com/google/oss-fuzz/tree/$oss_fuzz_commit) |
 | axioms | only the axioms in [toolchain/allowed-axioms.txt](toolchain/allowed-axioms.txt): the primitive integer, array and string types of Rocq with their specifications, and six axioms of the standard library (`classic`, `functional_extensionality_dep`, `constructive_indefinite_description`, `propositional_extensionality`, `sig_forall_dec` and `sig_not_dec`) |
@@ -75,10 +77,8 @@ You need Docker, zstd, and Python 3 with the packages `tools/oft/requirements.tx
     git clone https://github.com/theorem-labs/oss-verify-proofs && cd oss-verify-proofs
     $fetch_command# the project's binaries, each checked against its SHA-256
     python3 -m pip install --require-hashes --target "$$HOME/oft-pydeps" -r tools/oft/requirements.txt
-    docker run --rm --network none --ulimit stack=-1:-1 -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
-      -v "$$HOME/oft-pydeps:/pydeps:ro" -v "$$PWD:/work" -w /work $checker_image \
-      $check_command --parts statements,proofs
-
+$docker_check
+$check_own_model
 `oft check` does these steps. It checks each binary against its SHA-256. It builds the memory images and the statements. It compiles each proof. It compiles a small wrapper that gives the proof's theorem the type of the statement. Then it reads what `Print Assumptions` prints for the wrapper, and it refuses every assumption that is not in the allowed list ([docs/checking.md](docs/checking.md)).
 
 CI runs the same check. The [release-check](.github/workflows/release-check.yml) workflow checks what each push to `main` changes, and the badge at the top shows its result. The [pr](.github/workflows/pr.yml) workflow checks what a pull request changes. A publication checks the parts whose content keys it changes. Every Monday the [weekly](.github/workflows/weekly.yml) workflow checks every statement and every proof, with no cache; after a release, it also checks the fuzz targets of the projects whose files that release attached ([docs/checking.md](docs/checking.md#what-ci-runs)).
@@ -113,7 +113,7 @@ To prove or refute a statement, see [docs/proving.md](docs/proving.md) and [CONT
 
 ## What you have to trust
 - The Rocq kernel, with its bytecode machine (`vm_compute`), and the axioms in [toolchain/allowed-axioms.txt](toolchain/allowed-axioms.txt).
-- LPS, at the commit that [release.yaml](release.yaml) names ([docs/semantics.md](docs/semantics.md)).
+- LPS, at the commit that [release.yaml](release.yaml) names$own_model_trust ([docs/semantics.md](docs/semantics.md)).
 - The tools that turn an ELF file into an LPS memory image: LPS's `elf-snapshot`, and `rocq-read-file` 0.0.2, an OCaml plugin that reads the image's bytes into Rocq at compile time.
 - `oft check`: the wrapper that it writes, and its reading of `Print Assumptions` ([tools/oft/check.py](tools/oft/check.py)).
 
@@ -144,6 +144,37 @@ What we wrote is under the MIT licence ([LICENSE](LICENSE)): the statements, the
 
 **Nothing here can be checked from outside yet.** LPS ([rocq-linux-process-semantics](https://github.com/theorem-labs/rocq-linux-process-semantics)) and the checker image that carries it are not published yet, so `./oft check` cannot be run by a reader today. This release candidate is for reading and review; [Check a proof](#check-a-proof) works once they are published.
 
+@@ docker_check
+    docker run --rm --network none --ulimit stack=-1:-1 -u "$$(id -u):$$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
+      -v "$$HOME/oft-pydeps:/pydeps:ro" -v "$$PWD:/work" -w /work $image \
+      ./oft check $unit --parts $parts
+@@ check_own_model
+The page of a fuzz target at a model of its own ([Versions](#versions)) that has a published build gives its checker image and the command that checks it in that image, in the section "Check it".
+
+@@ one_model
+All of them use one LPS version and one static AddressSanitizer ([Versions](#versions)).
+@@ one_model_but
+All of them use one static AddressSanitizer. The proofs of $projects use the LPS commit and the checker image that their own `project.yaml` names, and all other proofs use one LPS version ([Versions](#versions)).
+@@ one_model_but_harnesses
+All of them use one static AddressSanitizer. The proofs of $fuzz_targets $harnesses use the LPS commit and the checker image that their own `harness.yaml` names, and all other proofs use one LPS version ([Versions](#versions)).
+@@ one_model_but_both
+All of them use one static AddressSanitizer. The proofs of $fuzz_targets $harnesses use the LPS commit and the checker image that their own `harness.yaml` names, the other proofs of $projects the ones that their own `project.yaml` names, and all other proofs use one LPS version ([Versions](#versions)).
+@@ lps_but
+ of every project that names no model of its own
+@@ lps_but_harnesses
+ of every fuzz target whose own `harness.yaml` and whose project's `project.yaml` name no model of their own
+@@ own_model_row
+| LPS of `$project` | $commit, in the checker image `$checker`, for every statement and every proof of `$project`$but: [projects/$project/project.yaml](projects/$project/project.yaml) names them |
+@@ own_model_row_but
+ but those of $harnesses
+@@ own_model_harness_row
+| LPS of `$unit` | $commit, in the checker image `$checker`, for every statement and every proof of the fuzz target `$unit`: [projects/$unit/harness.yaml](projects/$unit/harness.yaml) names them |
+@@ own_model_trust
+, and for $projects at the commit that the project's own `project.yaml` names
+@@ own_model_trust_harnesses
+, and for $harnesses at the commit that the fuzz target's own `harness.yaml` names
+@@ own_model_trust_both
+, and for $harnesses at the commit that the fuzz target's own `harness.yaml` names, and for the other fuzz targets of $projects at the commit that the project's own `project.yaml` names
 @@ statement_kinds
 four kinds of statement: a build halts; a sanitizer build agrees with the plain build; the two builds disagree on at most a fraction *b* of a stated input distribution; and the inputs on which they agree are decidable
 @@ statement_kinds_classifier
@@ -156,9 +187,9 @@ five kinds of statement: a build halts; a sanitizer build agrees with the plain 
       $example_body.
 
 @@ example_binds
-on every input on which the $build build is never refused memory for exceeding $budget, and when the environment refuses nothing that it is not forced to (both are premises), every execution exits with $exits. The harness `$harness` asserts that $whats, so a proof shows that these hold on every input it covers.
+on every input${input_mode} on which the $build build is never refused memory for exceeding $budget, and when the environment refuses nothing that it is not forced to (${premises}), every execution exits with $exits. The harness `$harness` asserts that $whats, so a proof shows that these hold on every input it covers.
 @@ example_plain
-on every input on which the $build build is never refused memory for exceeding $budget, and when the environment refuses nothing that it is not forced to (both are premises), every execution exits with $exits: $never.
+on every input${input_mode} on which the $build build is never refused memory for exceeding $budget, and when the environment refuses nothing that it is not forced to (${premises}), every execution exits with $exits: $never.
 @@ example_never
 it never crashes, fails an assertion or hangs
 @@ example_never_any

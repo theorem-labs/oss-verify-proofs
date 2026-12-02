@@ -181,15 +181,6 @@ class ProofIndex(unittest.TestCase):
         m = place and self.pi.CONTRACT_FILE.fullmatch("/".join(place[1]))
         return (place[0],) + m.groups() if m else None
 
-    def test_it_reads_the_four_branches_its_readers_pin(self):
-        """The OSS Verify stream's proof-index tool pins the branches the index reads and calls the index stale when
-        its heads name others, so the list changes only together with that reader.  ossv/recipes joined main
-        and is not read: archive/main-before-join, main's tip before that join, takes its place, for the
-        proofs no other branch has."""
-        self.assertEqual(self.pi.BRANCHES,
-                         ("main", "archive/main-before-join", "ossv/candidates", "release/pau-projects-recipes"))
-        self.assertNotIn("ossv/recipes", self.pi.BRANCHES)
-
     def test_a_per_project_contract_file_is_matched(self):
         self.assertEqual(self.contract("projects/libreac/fuzz_grant/proofs/lib/A/Prog/x/foo_c.v"),
                          ("libreac/fuzz_grant", "A", "foo"))

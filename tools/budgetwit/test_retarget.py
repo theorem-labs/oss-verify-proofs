@@ -1,12 +1,16 @@
-"""Pure text cases for the common image/sibling correspondence checker."""
+"""Pure text cases for the common image/sibling correspondence checker, and end-to-end sibling
+cases (SiblingTests): each builds two harness trees and runs `python -m tools.budgetwit sibling`
+over them in a subprocess."""
 import json
 from pathlib import Path
+import subprocess
+import sys
 from types import SimpleNamespace
 from tempfile import TemporaryDirectory
 import unittest
 
-from .retarget import Rewriter, checked_addresses, merge_twin, profile_adaptations, provenance_modules, render_files, reviewed_renames
-from . import carriers, units
+from .retarget import (Rewriter, checked_addresses, merge_twin, referenced_modules, render_files, reviewed_lines,
+                       reviewed_renames)
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -14,6 +18,20 @@ REPO = Path(__file__).resolve().parents[2]
 
 def source(name, text):
     return SimpleNamespace(path=name, src=text)
+
+
+def harness(root, name, files):
+    """projects/NAME/h with the plain image, a ShapeAlg carrier and FILES in its proof library."""
+    unit = root / 'projects' / name / 'h'
+    lib = unit / 'proofs/lib'
+    lib.mkdir(parents=True)
+    (lib / 'dune').write_text(f'(include_subdirs qualified)\n(rocq.theory\n (name T.Proofs.{name}.h.lib))\n')
+    (unit / 'Images.v').write_text('Definition plain : Image := mkImage Plain.M.loaded_segments Plain.M.init_pc '
+                                   'Plain.M.phdrs.\n')
+    for relative, text in {'ShapeAlg.v': 'Inductive realizes : Prop := rz_node : realizes.\n', **files}.items():
+        path = lib / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
 
 
 class CorrespondenceTests(unittest.TestCase):
@@ -53,11 +71,16 @@ class CorrespondenceTests(unittest.TestCase):
         self.assertEqual(rewrite('From P.Old Require Import A.\n', 'a.v').text,
                          'From P.New Require Import A.\n')
 
-    def test_combined_walk_provenance_keeps_every_released_owner(self):
-        unit = units.load('libreac/fuzz_knock', repo=REPO)
-        text = '(* made from Reusable/YP0n.v, YP03.v and YN35.v: released lemmas *)'
-        self.assertEqual(provenance_modules(text, unit),
-                         tuple(unit.qualify('Reusable.' + name) for name in ('YP0n', 'YP03', 'YN35')))
+    def test_referenced_modules_are_the_module_names_the_text_spells(self):
+        index = SimpleNamespace(pkg='P.lib', files=dict.fromkeys(
+            ('P.lib.A', 'P.lib.A.X', 'P.lib.A.Y', 'P.lib.A.Z', 'P.lib.B.W', 'P.lib.B.V', 'P.lib.C.R', 'P.lib.C.S')))
+        unit = SimpleNamespace(qualify=lambda name: 'P.lib.' + name)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'twin.v'
+            path.write_text("Check P.lib.A.X.foo. Check Q.P.lib.B.W.\n(* P.lib.C.R *)\nCheck P.lib.A.Y'. Check xP.lib.A.Z.\n"
+                            "From P.lib.B Require Import V.\n(* made from C/S.v: lemmas *)\n", encoding='utf8')
+            self.assertEqual(referenced_modules([path], index, unit),
+                             {'P.lib.A', 'P.lib.A.X', 'P.lib.B.W', 'P.lib.C.R', 'P.lib.B.V', 'P.lib.C.S'})
 
     def test_comments_and_strings_do_not_relocate_as_addresses(self):
         original = 'Check 0x10.\n(*\n0x10\n*)\nDefinition message := "0x10".\n'
@@ -82,6 +105,12 @@ class CorrespondenceTests(unittest.TestCase):
         self.assertEqual(len(failures), 1)
         self.assertEqual(failures[0]['line'], 1)
 
+    def test_a_string_image_keeps_is_no_rename_it_made(self):
+        # Image renames in code only, and lists with strings blanked (reviewed_lines's default):
+        # the "A" its string keeps is no rename A -> B it made, though B stands after it.
+        self.assertEqual(reviewed_lines('Check Y "A" B.\n', 'Check X "A" B.\n', {'X': 'Y', 'A': 'B'}),
+                         [(1, [('X', 'Y')])])
+
 
 class ThreeWayTests(unittest.TestCase):
     def test_disjoint_address_and_relation_changes_merge(self):
@@ -97,6 +126,63 @@ class ThreeWayTests(unittest.TestCase):
         self.assertGreater(conflicts, 0)
         for text in ('<<<<<<<', '|||||||', '=======', '>>>>>>>', 'Check twin.', 'Check base.', 'Check target.'):
             self.assertIn(text, merged)
+
+
+class SiblingTests(unittest.TestCase):
+    def run_sibling(self, root, twin):
+        """Run sibling with the reviewed rename old_helper -> new_helper, from p/h's twin BudgetWit/W.v
+        (text TWIN, made from Reusable/YK09.v) to q/h: (the run, its output directory)."""
+        harness(root, 'p', {
+            'Reusable/YK09.v': 'From T.p.h.images Require Import Plain.\n'
+                               'Definition old_helper (n : nat) := n.\nLemma k : old_helper 0x10 = 0x10.\n',
+            'BudgetWit/W.v': twin})
+        harness(root, 'q', {
+            'Reusable/YK09.v': 'From T.q.h.images Require Import Plain.\n'
+                               'Definition new_helper (n : nat) := n.\nLemma k : new_helper 0x20 = 0x20.\n'})
+        renames, out = root / 'reviewed.json', root / 'out'
+        renames.write_text(json.dumps({'renames': [{'from': 'old_helper', 'to': 'new_helper',
+                                                    'reason': 'the target names it so', 'reviewed_by': 'reviewer'}]}))
+        result = subprocess.run([sys.executable, '-B', '-m', 'tools.budgetwit', 'sibling', '--repo', str(root),
+                                 '--unit', 'p/h', '--to-unit', 'q/h', '--renames', str(renames), '--files', 'W',
+                                 '--out-dir', str(out)], cwd=REPO, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result, out
+
+    def test_each_twin_line_whose_code_a_reviewed_rename_changes_is_listed(self):
+        # A reviewed rename changes every occurrence in every twin: the run names each line of
+        # the written twin whose code it changes. A comment is not code, and is not listed.
+        with TemporaryDirectory() as directory:
+            result, out = self.run_sibling(Path(directory), '(* made from Reusable/YK09.v: the walk *)\n'
+                                           'From T.Proofs.p.h.lib.Reusable Require Import YK09.\n'
+                                           'Lemma w : old_helper 0x10 = 0x10.\n(* old_helper steps once *)\n'
+                                           'Definition v := old_helper.\n')
+            twin = out / 'W.v'
+            self.assertEqual(twin.read_text(), '(* made from Reusable/YK09.v: the walk *)\n'
+                                               'From T.Proofs.q.h.lib.Reusable Require Import YK09.\n'
+                                               'Lemma w : new_helper 0x20 = 0x20.\n(* new_helper steps once *)\n'
+                                               'Definition v := new_helper.\n')
+            self.assertEqual([line for line in result.stdout.splitlines() if ': reviewed rename ' in line],
+                             [f'{twin}:3: reviewed rename old_helper -> new_helper',
+                              f'{twin}:5: reviewed rename old_helper -> new_helper'])
+            report = json.loads((out / 'budgetwit-retarget.json').read_text())
+            self.assertEqual(report['reviewed_rename_lines'],
+                             [{'file': 'W.v', 'line': 3, 'renames': [['old_helper', 'new_helper']]},
+                              {'file': 'W.v', 'line': 5, 'renames': [['old_helper', 'new_helper']]}])
+
+    def test_a_line_whose_string_alone_a_reviewed_rename_changes_is_listed(self):
+        # Sibling renames in a string too, and in Rocq a string in code is code (an expected
+        # output line, say): the line is listed although no code outside the string changes.
+        with TemporaryDirectory() as directory:
+            result, out = self.run_sibling(Path(directory), '(* made from Reusable/YK09.v: the walk *)\n'
+                                           'From T.Proofs.p.h.lib.Reusable Require Import YK09.\n'
+                                           'Definition expected := "old_helper 16"%string.\n')
+            twin = out / 'W.v'
+            self.assertEqual(twin.read_text().splitlines()[2], 'Definition expected := "new_helper 16"%string.')
+            self.assertEqual([line for line in result.stdout.splitlines() if ': reviewed rename ' in line],
+                             [f'{twin}:3: reviewed rename old_helper -> new_helper'])
+            report = json.loads((out / 'budgetwit-retarget.json').read_text())
+            self.assertEqual(report['reviewed_rename_lines'],
+                             [{'file': 'W.v', 'line': 3, 'renames': [['old_helper', 'new_helper']]}])
 
 
 class ReviewedRenameTests(unittest.TestCase):
@@ -122,17 +208,6 @@ class ReviewedRenameTests(unittest.TestCase):
         row = {'from': 'grant_ok', 'to': 'wrong_budget', 'reason': 'reviewed', 'reviewed_by': 'reviewer'}
         with self.assertRaisesRegex(ValueError, 'disagrees with the carrier profiles'):
             self.check_policy({'renames': [row]}, {'grant_ok': 'budget_ok'})
-
-
-class ProfileAdaptationTests(unittest.TestCase):
-    def test_mayfail_to_fixed_derives_grants_and_context_not_arbitrary_helpers(self):
-        a = carriers.detect(units.load('libreac/fuzz_knock', repo=REPO).lib_dir)
-        b = carriers.detect(units.load('zlib/checksum_fuzzer', repo=REPO).lib_dir)
-        renames, context, _ = profile_adaptations(a, b)
-        self.assertEqual(context, 'AllocMode')
-        self.assertEqual(renames['grant_ok'], 'budget_ok')
-        self.assertEqual(renames['grant_ok_no'], 'budget_ok_no')
-        self.assertNotIn('mcfg_nonspurious_no', renames)
 
 
 if __name__ == '__main__':

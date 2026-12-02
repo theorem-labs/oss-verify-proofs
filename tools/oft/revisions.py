@@ -5,16 +5,19 @@ These tools fingerprint both trees, so a change to how a fingerprint is computed
 statement, and a statement whose two fingerprints differ changed its meaning.  Taking PREVIOUS's facts through these
 tools would also hide a change to how a statement is rendered (shapes.py, templates/): so a statement of PREVIOUS whose
 generated code, written by that release's own tools, is not what these tools render from the same facts is
-re-rendered, and its meaning changed too.  So does every statement's when the model (its name, version or commit) or
-the Rocq package or version differs (model-changed): the fingerprint hashes only the model's version, which reads
-`unreleased` until the model is released.  Withheld in either tree, a statement has no fingerprint to compare and no
-expected revision.  A statement whose meaning changed has the previous revision plus one; any
-other keeps its revision; a statement new in this tree has revision 1.  A proof whose statement kept its meaning
-carries forward; one whose statement changed is re-checked; one that is gone is retired.  With write_pins, the pin of
-each proof that carries forward is set to its statement's fingerprint here, when it still holds the pin it had in
-PREVIOUS; with repin_changed, also the pin of each proof that holds its statement's fingerprint in PREVIOUS when that
-fingerprint changed (stale_pins).  With write_revisions, each statement whose revision is not the one it must have is
-given that one in harness.yaml (revised).
+re-rendered, and its meaning changed too.  So does a statement's when the model its unit is stated in (its name,
+version, repository or commit: its harness.yaml's own when it names one, else its project.yaml's, else release.yaml's,
+as unitmodel.py reads them), or release.yaml's Rocq package or version, differs (model-changed): the fingerprint
+hashes only the model's version, which reads `unreleased` until the model is released.  So a change of release.yaml's
+model marks the statements of every unit at none of its own, a change of a project's own model marks those of its units
+that take it, and a change of a harness's own model marks that harness's alone (OSSV-292's spec v33, part 7;
+OSSV-775).  Withheld in either tree, a statement has no fingerprint to compare and no expected revision.  A statement
+whose meaning changed has the previous revision plus one; any other keeps its revision; a statement new in this tree
+has revision 1.  A proof whose statement kept its meaning carries forward; one whose statement changed is re-checked;
+one that is gone is retired.  With write_pins, the pin of each proof that carries forward is set to its statement's
+fingerprint here, when it still holds the pin it had in PREVIOUS; with repin_changed, also the pin of each proof that
+holds its statement's fingerprint in PREVIOUS when that fingerprint changed (stale_pins).  With write_revisions, each
+statement whose revision is not the one it must have is given that one in harness.yaml (revised).
 
 A release leaves out what a finding or `release: private` holds back, so a statement can be missing from PREVIOUS and
 back in this tree.  Its identifier is never reused (docs/versioning.md), so it is compared with the newest of the
@@ -29,7 +32,7 @@ import sys
 
 import yaml
 
-from . import claims, facts, generate, port, release_tree, rocq, shapes, yamlio
+from . import claims, facts, generate, port, release_tree, rocq, shapes, unitmodel, yamlio
 
 COLUMNS = ("id", "previous_revision", "revision", "expected_revision", "statement", "proof")
 STATEMENT = ("same", "changed", "re-rendered", "model-changed", "new", "gone", "unfingerprinted")
@@ -39,14 +42,22 @@ _SENTENCE_END = re.compile(r"\.(?: |$)")
 _DEFINITION = re.compile(r"Definition ([^\s(]+)")
 
 
-def model(tree):
-    """What a statement's meaning rests on beside its fingerprint: the model's name, version and commit and the Rocq
-    package and version of tree's release.yaml.  The fingerprint hashes only the model's version, which reads
-    `unreleased` until the model is released."""
-    r = tree.release or {}
-    sem, rq = r.get("semantics") or {}, r.get("rocq") or {}
-    return tuple((k, sem.get(k)) for k in ("name", "version", "commit")) + tuple(
-        ("rocq " + k, rq.get(k)) for k in ("package", "version"))
+def model(tree, harness=None):
+    """What the meaning of a statement of harness, a facts.Harness of tree, rests on beside its fingerprint: the model
+    it is stated in (OSSV-292's semantic-environment model, unitmodel.MODEL_FIELDS: its harness.yaml's own when it
+    names one, else its project.yaml's, else release.yaml's, Harness.own_model) and the Rocq package and version of
+    tree's release.yaml, which every unit shares.  With no harness, release.yaml's: what a unit at no model of its own
+    rests on.  The fingerprint hashes only the model's version, which reads `unreleased` until the model is released.
+    UnitModelError for a harness.yaml, a project.yaml or a release.yaml the resolver refuses, which a tree that loads
+    cleanly has not (facts.load)."""
+    rq = (tree.release or {}).get("rocq") or {}
+    m = (harness and harness.own_model()) or unitmodel.resolve(tree.release)
+    return tuple(m.model().items()) + tuple(("rocq " + k, rq.get(k)) for k in ("package", "version"))
+
+
+def unit_of(harness):
+    """The unit "<project>/<harness>" of a facts.Harness."""
+    return "%s/%s" % (harness.project.name, harness.name)
 
 
 def _code(path):
@@ -74,9 +85,9 @@ def _definitions(code, names):
 
 def rerendered(tree):
     """The ids of tree's statements whose generated code in tree is not what these tools render from tree's facts:
-    the code of their Definition in Statements.v, of the rest of Statements.v or of the harness's Images.v, or, for a
-    statement that takes a bound (a bound, a classifier bound, a classifier maybe bound), of Distribution.v.  Comments
-    and layout do not count."""
+    the code of their Definition in Statements.v, of the rest of Statements.v or of the harness's Images.v,
+    of ScriptedShapes.v for a halts statement split at the counting bit, or of Distribution.v for a statement
+    that takes a bound. Comments and layout do not count."""
     ids = set()
     for h in tree.harnesses():
         if not h.builds():
@@ -89,6 +100,10 @@ def rerendered(tree):
         bounds = "distribution" in h.data and (
             _code(tree.path(h.dir, "Distribution.v")) != rocq.code(
                 claims.distribution_v(h.project.name, h.name, h.data, h.distribution_body())))
+        split = {st.id for st in h.statements.values() if st.rendered() and shapes.scripted(st.data)}
+        if split and _code(tree.path(h.dir, shapes.SCRIPTED_SHAPES + ".v")) != rocq.code(
+                claims.scripted_shapes_v(h.tree.namespace, h.project.name, h.name)):
+            ids.update(split)
         for st in h.statements.values():
             if whole or defs.get(st.name) != new_defs.get(st.name) or (bounds and shapes.takes_bound(st.kind, True)):
                 ids.add(st.id)
@@ -105,11 +120,12 @@ def release_order(tree):
 def compare(cur, releases):
     """One row per statement of cur or of the previous release: (id, its Statement in the release it is compared with or
     None, in cur or None, expected revision or None, statement, proof).  releases: (tree, its rerendered ids
-    (rerendered), whether its model() differs from cur's) for the previous release and each before it, newest first;
-    a statement of cur is compared with the newest of them that has it.  statement is one of STATEMENT: re-rendered
-    when its fingerprints are the same but its id is in that release's rerendered ids; model-changed when its
-    fingerprints are the same but that release's model differs; unfingerprinted when it is withheld in a tree, so that
-    there is nothing to compare and no revision is expected.  proof is one of PROOF, or "-"."""
+    (rerendered), the units whose model() differs from cur's) for the previous release and each before it, newest
+    first; a statement of cur is compared with the newest of them that has it.  statement is one of STATEMENT:
+    re-rendered when its fingerprints are the same but its id is in that release's rerendered ids; model-changed when
+    its fingerprints are the same but the model of its unit in that release differs; unfingerprinted when it is
+    withheld in a tree, so that there is nothing to compare and no revision is expected.  proof is one of PROOF, or
+    "-"."""
     old = {}
     for tree, ids, changed in releases:
         for s in tree.statements():
@@ -118,7 +134,7 @@ def compare(cur, releases):
     new = {s.id: s for s in cur.statements()}
     rows = []
     for sid in sorted(in_prev | set(new)):
-        a, ids, changed = old.get(sid, (None, frozenset(), False))
+        a, ids, changed = old.get(sid, (None, frozenset(), frozenset()))
         b = new.get(sid)
         if b is None:
             what, expected = "gone", None
@@ -130,7 +146,7 @@ def compare(cur, releases):
             what, expected = "changed", a.revision + 1
         elif sid in ids:
             what, expected = "re-rendered", a.revision + 1
-        elif changed:
+        elif unit_of(a.harness) in changed:
             what, expected = "model-changed", a.revision + 1
         else:
             what, expected = "same", a.revision
@@ -243,8 +259,9 @@ def not_released(tree):
 
 def render_command(root):
     """The command that renders root's generated files again, as root's own tools spell it: `./oft generate`, with
-    --skip-shared when they offer it (port.offers_skip_shared, the one reading of the flag; the shared files, the index
-    among them, are then rendered after the merge)."""
+    --skip-shared when they offer it (port.offers_skip_shared, the one reading of the flag).  With --skip-shared the
+    command renders no shared file, the index among them: each release renders them, and `./oft generate
+    --shared-only` renders them in a checkout."""
     return "./oft generate --skip-shared" if port.offers_skip_shared(root) else "./oft generate"
 
 
@@ -290,16 +307,43 @@ def run(root, previous, write_pins=False, earlier=(), out=sys.stdout, write_revi
         if any(files for _name, files in held):
             print("oft revisions: --write-revisions needs checkouts of releases: nothing compared", file=out)
             return 1
-    models, new_model = [model(t) for t in trees], model(cur)
-    rows = compare(cur, [(t, rerendered(t), m != new_model) for t, m in zip(trees, models)])
+    # each unit's statements rest on its own model: a statement is model-changed when its unit's model() in the
+    # release it is compared with is not the one here
+    harnesses = {unit_of(h): h for h in cur.harnesses()}
+    new_models = {u: model(cur, h) for u, h in harnesses.items()}
+    changed = []
+    for t in trees:
+        theirs = {unit_of(h): h for h in t.harnesses()}
+        changed.append({u for u, h in theirs.items() if u in new_models and model(t, h) != new_models[u]})
+    rows = compare(cur, [(t, rerendered(t), moved) for t, moved in zip(trees, changed)])
     print("\t".join(COLUMNS), file=out)
     for sid, a, b, expected, what, proof in rows:
         print("\t".join(str(v) for v in (sid, a.revision if a else "-", b.revision if b else "-",
                                          "-" if expected is None else expected, what, proof)), file=out)
-    for (k, v), (_k, w) in zip(models[0], new_model):
+    # release.yaml's model, which every unit at none of its own rests on, and its Rocq, which every unit does
+    for (k, v), (_k, w) in zip(model(prev), model(cur)):
         if v != w:
-            print("note: the model changed: %s is %s, was %s, so every statement's meaning may have changed" % (
-                k, w, v), file=out)
+            print("note: the model changed: %s is %s, was %s, so %s may have changed" % (
+                k, w, v, "every statement's meaning" if k.startswith("rocq ") else
+                "the meaning of every statement of a unit at release.yaml's model"), file=out)
+    # a unit's own model, in either tree (its Rocq is release.yaml's, said above), named as the file that names it is:
+    # a harness's own by its unit, a project's own by the project, once for every unit of it that takes it
+    notes = []
+    for h in prev.harnesses():
+        unit = unit_of(h)
+        if unit not in harnesses:
+            continue
+        was, now = h.own_model(), harnesses[unit].own_model()
+        if not (was or now):
+            continue
+        who = unit if h.own_harness_model() or harnesses[unit].own_harness_model() else h.project.name
+        for (k, v), (_k, w) in zip(model(prev, h), new_models[unit]):
+            note = ("note: the model of %s changed: %s is %s, was %s, so the meaning of each of its statements may "
+                    "have changed" % (who, k, w, v))
+            if v != w and not k.startswith("rocq ") and note not in notes:
+                notes.append(note)
+    for note in notes:
+        print(note, file=out)
     wrong = [r for r in rows if r[3] is not None and r[2].revision != r[3]]
     stale = stale_pins(rows, changed=repin_changed)
     repin = write_pins or repin_changed

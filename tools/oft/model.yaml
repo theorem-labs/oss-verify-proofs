@@ -1,13 +1,39 @@
-# The process model the checker image is built from (lint rule `model`, with --release).  The image takes a cut of
-# the model's repository at release.yaml's semantics.commit: the files toolchain/lps-core.paths lists, when the tree
-# has that file, or else the package/ directory.  toolchain/checker.Dockerfile pins a hash over the cut's files
-# (LPS_TREE_SHA256: the sha256 over `sha256sum` of every file, by path, in C order), and the cut must hash to the one
-# this file requires for the commit.
+# The process models the checker images are built from (lint rule `model`, with --release, and CI's lps_pin).  An
+# image takes a cut of the model's repository at a model commit that release.yaml, a project.yaml or a harness.yaml
+# names, as tools/oft/unitmodel.py resolves it (docs/checking.md, "A project or a harness at its own model", gives the
+# rule).  A line's cut is `cut:`, a file
+# of this repository that lists the cut's git pathspecs (toolchain/lps-core.paths), or `package/`, the package/
+# directory; or `paths:`, the pathspec lines themselves, inline, as lps-core.paths lists them, for a model whose cut
+# a later change to that file must leave as it is, or for a model whose cut
+# is not the one that file lists today.  The image pins a hash over the cut's files (LPS_TREE_SHA256 of
+# toolchain/checker.Dockerfile, or the build argument images.yml gives a project's or a harness's model: the sha256
+# over `sha256sum` of every file, by path, in C order), and the cut must hash to the one this file requires for the
+# commit.
 #
-# A commit is on a line when the line's commit, or a commit with the line's git tree, is the commit or one of its
-# ancestors: the public repository holds the model as a fresh commit with that tree, and a later model commit
-# descends from it.  A commit on no line takes `other`.
+# Lines run newest first.  A commit is on a line when the line's commit, or a commit with the line's git tree, is the
+# commit or one of its ancestors: the public repository holds the model as a fresh commit with that tree, and a later
+# model commit descends from it.  A commit on several lines takes the line whose `commit` is that commit when there is
+# one, and else the first line that holds it.  A commit on no line takes `other`.
+#
+# A project or a harness may name only a model that is the `commit` of a line here, and lint and lps_pin hold the cut
+# of that commit to the line's hash, as the Dockerfile's hash holds release.yaml's model.  So this file is code-owned
+# (.github/CODEOWNERS): a change to it, which adds or moves a model a project or a harness may name, waits for a code
+# owner.
 lines:
+- # the model of linux-process-semantics #2049 (OSSV-545), as public rocq-linux-process-semantics #153 holds it: the
+  # files toolchain/lps-core.paths lists, inline, so that a later change to that file leaves this line's cut as it is
+  paths:
+  - dune-project
+  - dune
+  - rocq-linux-process-semantics-core.opam
+  - LICENSE
+  - theories
+  - :(exclude)theories/Examples
+  - tools/elf_snapshot.py
+  - tools/gen_fd_lemmas.py
+  commit: 3de439eaddb18f04bdf05e5bdd184489a074a8e5
+  tree: a84e1b2d18a9be889ac695dfa368f86bbd378abe
+  sha256: 832ed3fa2501e5dbc71377b954378d73c06aab58c6a4a9cee998b3ac97dc31d7
 - # the opam package rocq-linux-process-semantics-core with theories/Common, the files toolchain/lps-core.paths lists
   cut: toolchain/lps-core.paths
   commit: c0dd863a0f8f307beca7f2ee5cb4d7686a875779
@@ -28,8 +54,18 @@ lines:
   commit: 727298f32ef9f0a2571e9ae66e8a70bd4064766d
   tree: dc21c34b4a44106e67747c9958de88cdb1936d0b
   sha256: e9065750d7e98411c41e22c6baf1d21452c8bb506073b23be59da8523336d1b2
-- # the core package without theories/Common: the files toolchain/lps-core.paths listed before it took theories/Common
-  cut: toolchain/lps-core.paths
+- # the core package without theories/Common: the files toolchain/lps-core.paths listed before it took theories/Common,
+  # inline, since that file now lists theories/Common and its cut of this commit hashes to 72f7a8cc
+  paths:
+  - dune-project
+  - dune
+  - rocq-linux-process-semantics-core.opam
+  - LICENSE
+  - theories
+  - :(exclude)theories/Common
+  - :(exclude)theories/Examples
+  - tools/elf_snapshot.py
+  - tools/gen_fd_lemmas.py
   commit: 2afba80c0da41869607bbdbf2be6a5af3c7fd9e9
   tree: 4ce9f996ed298321707fed3d5959d7304e3c4749
   sha256: c69c38f381767a112d0b4d5692548369f65cbf3a73ba198f76f98310894dd4de

@@ -1,6 +1,9 @@
 # plan-drafts: the draft binaries of a plan, for pr.yml's lint job and release-check.yml's plan job: which planned
 # binary archives are in a release that the job's read-only token cannot see (a draft), which groups need each, and
-# the legs of fetch-drafts (.github/workflows/fetch-drafts.yml) that download them.
+# the legs of fetch-drafts (.github/workflows/fetch-drafts.yml) that download them.  Given plan-out, it also writes the
+# output plan's JSON to that file: pr.yml's plan job reads the plan there in a later step, since a plan of every harness
+# is longer than one string of a step's environment may be (131,072 bytes on Linux), and a value written into a run:
+# text would be read as shell.
 name: plan-drafts
 description: >-
   Each group of an oft plan with `drafts`, the draft archives its projects pin, and the fetch-drafts legs, each draft
@@ -15,6 +18,10 @@ inputs:
   root:
     description: the tree whose pins the check jobs read
     required: true
+  plan-out:
+    description: a file to write the output plan's JSON to as well, byte for byte; none when empty
+    required: false
+    default: ""
 outputs:
   plan:
     description: the plan's groups, each with `drafts`, the names of the draft archives its projects pin
@@ -32,21 +39,29 @@ runs:
         PLAN: ${{ inputs.plan-file }}
         TOOLS: ${{ inputs.tools }}
         ROOT: ${{ inputs.root }}
+        PLAN_OUT: ${{ inputs.plan-out }}
         GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
+        # plan-out, when given, gets the output plan's value, byte for byte
+        plan_out() { if [ -n "${PLAN_OUT:-}" ]; then printf '%s' "$1" > "$PLAN_OUT"; fi; }
+        # emit PLAN LEGS: the outputs plan and draft_legs, and plan-out's copy of PLAN
+        emit() { { echo "plan=$1"; echo "draft_legs=$2"; } >> "$GITHUB_OUTPUT"; plan_out "$1"; }
         if [ ! -s "$PLAN" ]; then
-          { echo 'plan=[]'; echo 'draft_legs=[]'; } >> "$GITHUB_OUTPUT"; echo "no plan: no binary to fetch"; exit 0
+          emit '[]' '[]'
+          echo "no plan: no binary to fetch"; exit 0
         fi
         if [ "$(jq '.units | length' "$PLAN")" -eq 0 ]; then
-          { echo "plan=$(jq -c '[.jobs[] + {drafts: []}]' "$PLAN")"; echo 'draft_legs=[]'; } >> "$GITHUB_OUTPUT"
+          plan="$(jq -c '[.jobs[] + {drafts: []}]' "$PLAN")"
+          emit "$plan" '[]'
           echo "no harness planned: no binary to fetch"; exit 0
         fi
         jq -r '[.jobs[].projects | split(" ")[] | select(length > 0)] | unique | .[]' "$PLAN" > "$RUNNER_TEMP/projects.txt"
         mapfile -t projects < "$RUNNER_TEMP/projects.txt"
         # a harness that withholds every build has a finding to re-run and no binary: no group needs an archive
         if [ "${#projects[@]}" -eq 0 ]; then
-          { echo "plan=$(jq -c '[.jobs[] + {drafts: []}]' "$PLAN")"; echo 'draft_legs=[]'; } >> "$GITHUB_OUTPUT"
+          plan="$(jq -c '[.jobs[] + {drafts: []}]' "$PLAN")"
+          emit "$plan" '[]'
           echo "no planned harness has published builds: no binary to fetch"; exit 0
         fi
         # Only the planned projects' binary archives are listed, never a finding's unpatched archive
@@ -89,9 +104,7 @@ runs:
                   legs: [range($n) as $i | {index: $i,
                                             pins: [$drafts | to_entries[] | select(.key % $n == $i) | .value]}]}
             end' > "$RUNNER_TEMP/drafts.json"
-        {
-          echo "plan=$(jq -c .plan "$RUNNER_TEMP/drafts.json")"
-          echo "draft_legs=$(jq -c .legs "$RUNNER_TEMP/drafts.json")"
-        } >> "$GITHUB_OUTPUT"
+        plan="$(jq -c .plan "$RUNNER_TEMP/drafts.json")"
+        emit "$plan" "$(jq -c .legs "$RUNNER_TEMP/drafts.json")"
         echo "draft archives: $(jq '[.legs[].pins[]] | length' "$RUNNER_TEMP/drafts.json"), in $(jq '.legs | length' "$RUNNER_TEMP/drafts.json") fetch-drafts jobs, for $(jq '[.plan[] | select(.drafts | length > 0)] | length' "$RUNNER_TEMP/drafts.json") of $(jq '.jobs | length' "$PLAN") groups"
         jq -r '.legs[] | .index as $i | .pins[] | "fetch-drafts \($i): \(.release) \(.file) \(.sha256)"' "$RUNNER_TEMP/drafts.json"

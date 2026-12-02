@@ -9,11 +9,14 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import unittest
 from unittest import mock
 
-from oft import check, facts, fetch
+from oft import check, facts, fetch, yamlio
 from oft.tests.helpers import tree
+from oft.tests.test_classifier_images import block_text, shapes_file
+from oft.tests.test_fetch_check import OWN_CHECKER, name_own_model
 
 UNIT_DIR = "projects/zlib/checksum_fuzzer"
 LIB = "proofs/zlib/checksum_fuzzer/lib"
@@ -96,6 +99,51 @@ class StatementSide(unittest.TestCase):
                 check.check_statements(t.root, h, set(), work, out)
                 check.check_statements(t.root, h, set(), work, out)
             self.assertEqual(out.getvalue().count("; 1 rules run, 1 under theories/\n"), 2, out.getvalue())
+
+    def test_a_unit_at_another_model_builds_the_core_of_theories_and_never_its_default_alias(self):
+        """OSSV-769: a unit whose project names a model and checker that are not release.yaml's builds of theories/
+        the .vo of each file of unitmodel.CORE_AT_EVERY_MODEL, never @@theories/default, which would build
+        theories/Premises.v; the rest of its targets, and every target of a unit at release.yaml's model, are as they
+        were.  A unit's facts, as --facts-to writes them for its view, give the same targets.  A project that names
+        release.yaml's model and checker is not at another model; one that names its model with another checker is."""
+        unit, hdir = "json/fuzzer-parse_bjdata", "projects/json/fuzzer-parse_bjdata"
+
+        def targets(t):
+            return check.statement_targets(t.root, facts.load(t.root).projects["json"].harnesses["fuzzer-parse_bjdata"])
+
+        with tree() as t:
+            t.write("theories/Driver.v", "Definition driver := 0.\n")
+            # with the lps copy that check.run holds the file to (rules._classifier_shapes_copy)
+            t.write("theories/ClassifierShapes.v", shapes_file(block_text()))
+            t.write("theories/Premises.v", "Definition premise := 0.\n")
+            default = targets(t)
+            self.assertEqual(default[0], "@@theories/default")
+            self.assertTrue(default[1:] and all(x.startswith((hdir + "/", "@@" + hdir + "/")) for x in default[1:]))
+            release = t.yaml("release.yaml")
+            for blocks, another in ((("semantics", "images"), True),
+                                    ({"semantics": release["semantics"], "images": {"checker": OWN_CHECKER}}, True),
+                                    ({"semantics": release["semantics"],
+                                      "images": {"checker": release["images"]["checker"]}}, False)):
+                with self.subTest(blocks=blocks):
+                    if isinstance(blocks, tuple):
+                        name_own_model(t, "json", blocks=blocks)
+                    else:
+                        t.put_yaml("projects/json/project.yaml", dict(t.yaml("projects/json/project.yaml"),
+                                                                      release="private", **blocks))
+                    core = ["theories/Shapes.vo", "theories/Images.vo", "theories/Driver.vo",
+                            "theories/ClassifierShapes.vo"]
+                    self.assertEqual(targets(t), (core if another else default[:1]) + default[1:])
+            name_own_model(t, "json")
+            got = targets(t)
+            with tempfile.TemporaryDirectory() as d:
+                self.assertEqual(check.run(t.root, [unit], facts_to=d, out=io.StringIO()), 0)
+                h = facts.load_unit(t.root, yamlio.load_file(check.facts_file(d, unit)), unit, ["statements"])
+            self.assertEqual(check.statement_targets(t.root, h), got)
+            self.assertNotIn("@@theories/default", got)
+            h.tree.release = None
+            with self.assertRaisesRegex(check.CheckError, "^%s: which model it is checked at cannot be read: "
+                                                          "release.yaml: missing" % hdir):
+                check.statement_targets(t.root, h)
 
 
 class LibrarySide(unittest.TestCase):

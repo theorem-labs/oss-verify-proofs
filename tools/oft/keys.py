@@ -7,21 +7,38 @@ that part's check reads, so a part whose key has a recorded pass is not checked 
     every part      the statement folder projects/<p>/<h>/, but its README.md (generated, and no check reads it) and
                     the proofs, counterexamples and findings the per-project layout puts in it;
                     projects/<p>/project.yaml and every projects/<p>/*/harness.yaml (`oft fetch` unpacks a project's
-                    archive only when every harness's builds are in it); the checker (NOT_THE_CHECKER says what is not)
+                    archive only when every harness's builds are in it), each harness.yaml that may name a model by
+                    its text less its two blocks (_project; OSSV-775 plan, D6); the checker (NOT_THE_CHECKER says
+                    what is not)
     build           the unit's proofs folder, but two parts of its build record that no check reads: its prose
                     (provenance/PROVENANCE.md) and its licence evidence with the tooling that makes it
                     (provenance/evidence/licence/); unitpaths.PROOFS_DROP names both, and the record itself,
-                    provenance/PROVENANCE.yaml, which the rules read, stays keyed.  theories/;
+                    provenance/PROVENANCE.yaml, which the rules read, stays keyed.  theories/, or for a unit at
+                    another model (unitmodel.at_another_model) only its files that compile at every model and
+                    theories/dune (unitpaths.theories_drop), so a change to theories/Premises.v re-keys no such unit;
                     toolchain/allowed-axioms.txt (the rest of toolchain/ builds
                     the images, whose digests are keyed); every dune file of its build path, the generated barriers
                     among them (_dune_path); of dune-project, what the project's build reads (dune_project); the
-                    checker image; whether rocqchk runs
-    counterexamples the unit's counterexamples folder; the runner image
+                    checker image the unit is checked in (unit_models: its harness.yaml's own when it names its own
+                    model, else its project.yaml's, else release.yaml's, as unitmodel.py reads them); whether
+                    rocqchk runs
+    counterexamples the unit's counterexamples folder; the runner image (runner_image: release.yaml's)
     findings        the unit's findings folder and its project's unpatched.yaml; the runner image
 
-unitpaths.py defines the paths of this table, and what each leaves out (unitpaths.own, unitpaths.drop).  CI checks
-each part in a view that holds those paths and the unit's fetched binaries, and no other file of the tree
-(tools/oft/ci/check-units.sh), so a check cannot read a file that its key does not hold.
+unitpaths.py defines the paths of this table, and what each leaves out (unitpaths.own, unitpaths.drop,
+unitpaths.theories_drop).  CI checks each part in a view that holds those paths and the unit's fetched binaries, and
+no other file of the tree (tools/oft/ci/check-units.sh), so a check cannot read a file that its key does not hold: a
+sibling's harness.yaml that may name a model is in the view as the same filtered text the key digests
+(unitpaths.filtered, `python3 -m oft.unitpaths --siblings-to`).
+
+A unit's model is in its key by its own files alone (R3 of OSSV-775): its harness's blocks by its statement folder,
+which holds its harness.yaml whole, its project's by project.yaml, and the model and checker it is checked at by its
+image component and, at another model, by what its theories component leaves out.  No other harness's blocks are in
+it: _project digests each harness.yaml whose bytes hold `semantics` or `images` (unitmodel.may_name) as the git blob
+id of unitmodel.strip_model of its text, the text less its two blocks and the comment and blank lines directly above
+the first of them.  A harness.yaml that holds neither word is there by its object id, as project.yaml is: on a tree
+where no harness.yaml holds either word every component is the bytes it is with no filter, so the filter needs no
+VERSION of its own (VERSION is 4), and keys.checker, which digests these tools, moves with them.
 
 The proofs, counterexamples and findings are in either layout (layout.py): the proofs folder is proofs/<p>/<h>/ or
 projects/<p>/<h>/proofs/, and so on; a unit with one of them in both layouts has no key.  A part's components come
@@ -76,7 +93,7 @@ import subprocess
 
 import yaml
 
-from . import layout, names, paths, unitpaths
+from . import layout, names, paths, unitmodel, unitpaths
 
 # What each part's key holds by path is in unitpaths.py, which the views that CI checks each part in hold, too.
 PARTS = unitpaths.PARTS
@@ -94,13 +111,21 @@ VERSION = "4"
 # and oft/ci/port-check.sh move a tree to the per-project layout and check the moved tree, and oft/nsrename.py renames
 # a tree's Rocq namespace (`oft rename-namespace`); no check opens any of them.  oft/disclosure.py is here because
 # only oft/lint.py and oft/release_tree.py import it, and both are here too; oft/model.py and oft/model.yaml
-# because only oft/lint.py's release rules `model` and `pins` read them; oft/third-party-proofs.yaml and the schema of
-# its rows, oft/schemas/third-party-proofs.yaml, because only oft/lint.py's licence and private-data rules read them;
+# because only oft/lint.py, whose release rules `model` and `pins` read them, publish/plan.py, for the required tree
+# of release.yaml's model (R4), each model commit's line of model.yaml and the branches and tags that hold it,
+# publish/overlay.py, for whether each unit's or project's model commit is public (KEPT_OFT), and the workflows
+# (lps_pin and images.yml take a model's cut from model.yaml) read them: which model a unit is checked at is its
+# checker image's, and unitmodel.py, which is the checker, reads which image
+# that is; oft/third-party-proofs.yaml and the schema of its
+# rows, oft/schemas/third-party-proofs.yaml, because only oft/lint.py's licence and private-data rules read them;
 # oft/migration-pin.yaml because
 # only pr.yml's plan step and release-check.yml's read it, from the base, and the pin's own digests leave that file
 # out (pr.yml's plan step); oft/ci/pr-steps.sh and oft/ci/pin-digests.sh because they are run by hand on a clone, to
 # rehearse a pull request's run and to print the digests a pin names; oft/ci/regenerate-shared.sh because index.yml
-# runs it after a merge to render the shared generated files.  oft/symbols.py and oft/elf.py write a build's symbol
+# runs it after a merge to render the shared generated files; oft/ci/project-models/ and oft/ci/model-projects.py
+# because they are the lps_pin job's action and the plan's comparison of each project.yaml with the base's, which no
+# check opens; oft/ci/model-cut.sh because only images.yml's line_model step and weekly.yml's determinism job run it,
+# to cut a model and hold the cut to its pin.  oft/symbols.py and oft/elf.py write a build's symbol
 # fact (`oft symbols`), oft/classify.py compares two (`oft classify`), oft/contracts.py keys each contract file for
 # work (`oft plan --contracts`), oft/prove.py reports a change's functions and contracts from them (`oft prove`),
 # oft/check_run.py posts that report as a pull request check (`oft prove --post-check`) and oft/ci/prove-pr runs both
@@ -121,7 +146,7 @@ NOT_THE_CHECKER = re.compile(
     r"|oft/lps_impact\.py|oft/release_tree\.py|oft/revisions\.py|oft/plan\.py|oft/pack\.py|oft/proof-times\.tsv"
     r"|oft/port\.py|oft/nsrename\.py|oft/disclosure\.py|oft/model\.py|oft/model\.yaml|oft/migration-pin\.yaml"
     r"|oft/README\.md|oft/symbols\.py|oft/elf\.py|oft/classify\.py|oft/contracts\.py|oft/prove\.py|oft/check_run\.py"
-    r"|oft/change_ledger\.py|oft/deviation\.py"
+    r"|oft/change_ledger\.py|oft/deviation\.py|oft/ci/project-models/.*|oft/ci/model-projects\.py|oft/ci/model-cut\.sh"
     r"|oft/templates/(?!(?:proof|harness)-dune\.tmpl$).*|oft/tests/.*|oft/ci/facts-review-.*|oft/ci/port-check\.sh"
     r"|budgetwit/.*"
     # This line ends the pattern, and tools/publish/tests/test_dry_run.py reads '|publish/.*)' from it to tell a
@@ -165,6 +190,40 @@ def object_ids(repo, specs):
     return {s: ("-" if l.endswith(" missing") else l) for s, l in zip(specs, lines)}
 
 
+def blob_bytes(repo, specs):
+    """{spec: (object id, the object's bytes), or None for a path that does not exist} for each "<commit>:<path>" in
+    specs, from one `git cat-file --batch`, read as bytes: no line end is translated, as git's text mode (git) would
+    translate one, so a blob id computed from them (blob_id) is git's own."""
+    specs = list(dict.fromkeys(specs))
+    if not specs:
+        return {}
+    done = subprocess.run(["git", "-C", repo, "cat-file", "--batch"], input="".join(s + "\n" for s in specs).encode(),
+                          capture_output=True)
+    if done.returncode != 0:
+        raise NoKey("git cat-file --batch: %s" % done.stderr.decode("utf-8", "replace").strip())
+    out, at, got = done.stdout, 0, {}
+    for spec in specs:
+        end = out.find(b"\n", at)
+        if end < 0:
+            raise NoKey("git cat-file --batch answered %d of %d paths" % (len(got), len(specs)))
+        header = out[at:end].decode("utf-8", "replace").split(" ")
+        at = end + 1
+        if header[-1] == "missing":
+            got[spec] = None
+            continue
+        if len(header) != 3 or not header[2].isdigit():
+            raise NoKey("%s: git cat-file --batch answered %s" % (spec, " ".join(header)))
+        size = int(header[2])
+        got[spec], at = (header[0], out[at:at + size]), at + size + 1
+    return got
+
+
+def blob_id(data, like):
+    """The git object id of a blob of the bytes data, what `git hash-object` gives, in the object format of the object
+    id like: SHA-1 for one of 40 hex digits, SHA-256 for one of 64."""
+    return (hashlib.sha1 if len(like) == 40 else hashlib.sha256)(b"blob %d\0" % len(data) + data).hexdigest()
+
+
 def ls_tree(repo, *args):
     """[(mode, type, object id, path)] of `git ls-tree -z args`."""
     rows = []
@@ -193,13 +252,39 @@ def checker(repo, commit):
     return digest("%s=%s %s" % (path, oid, attrs.of(path)) for oid, path in rows)
 
 
-def images(repo, commit):
-    """(checker image, runner image) as release.yaml at commit pins them."""
+def unit_models(repo, commit, units):
+    """(release.yaml's unitmodel.UnitModel, {unit: its UnitModel}) at commit, for each of units, as
+    unitmodel.unit_models_at_commit reads them, in a fixed number of gits whatever their number: its harness.yaml's own
+    model and checker when it names them, else its project.yaml's, else release.yaml's.  A unit whose harness.yaml the
+    commit's tree does not list takes its project's answer: a harness a change enrols, keyed on a base that has it not,
+    and a name that is no unit, which keys() refuses by no_unit.  NoKey for a name that is no <project>/<harness> pair
+    (unit_name); for what git cannot read at commit, the commit's tree or a harness.yaml it lists whose object is gone
+    (unitmodel.GitReadError), never a unit at its project's model; and, naming the file, for a harness.yaml, a
+    project.yaml or a release.yaml the resolver refuses: a unit whose harness or project names one block alone has no
+    key, never one at another file's checker."""
+    units = list(dict.fromkeys(units))
+    for u in units:
+        unit_name(u)
     try:
-        data = yaml.safe_load(git(repo, "show", "%s:release.yaml" % commit))
-        return data["images"]["checker"], data["images"]["runner"]
+        return unitmodel.unit_models_at_commit(repo, commit, units)
+    except unitmodel.UnitModelError as e:
+        raise NoKey(str(e)) from None
+
+
+def checker_images(repo, commit, units):
+    """{unit: the checker image its build part is checked in} for each of units at commit (unit_models): its
+    harness.yaml's own images.checker when it names its own model, else its project.yaml's, else release.yaml's.
+    contracts.py keys a contract's environment with it too."""
+    return {u: m.checker for u, m in unit_models(repo, commit, units)[1].items()}
+
+
+def runner_image(repo, commit):
+    """The runner image release.yaml at commit pins, which the counterexamples and findings of every project run in:
+    a project may name its own checker, never its own runner (OSSV-292's spec v33, part 7)."""
+    try:
+        return yaml.safe_load(git(repo, "show", "%s:release.yaml" % commit))["images"]["runner"]
     except (NoKey, yaml.YAMLError, TypeError, KeyError) as e:
-        raise NoKey("release.yaml at %s names no images.checker and images.runner (%s)" % (commit, e))
+        raise NoKey("release.yaml at %s names no images.runner (%s)" % (commit, e))
 
 
 def release_names(repo, commit):
@@ -317,12 +402,33 @@ def _project(repo, commit, p, attrs):
     """A digest of unitpaths.project_files of project p at commit, projects/<p>/project.yaml and each
     projects/<p>/*/harness.yaml, with their attributes; a proof re-renders the README, which no check reads.  A
     folder of projects/<p>/ that is no fuzz target's (layout.NOT_A_HARNESS: its patches/ in the per-project layout)
-    has no harness.yaml here."""
+    has no harness.yaml here.  Each file is in it by its object id, but a harness.yaml whose bytes hold `semantics` or
+    `images` (unitmodel.may_name; OSSV-775 plan, D4), which is in it by the git blob id of unitpaths.filtered of those
+    bytes: its text less its two blocks and the comment and blank lines directly above them (unitmodel.strip_model;
+    OSSV-775 plan, D6).  This one id is a component of every part of every unit of p, so it holds no harness's model,
+    which each unit's statement folder holds for its own harness.yaml alone, whole; and a harness.yaml that holds
+    neither word is in it by its object id, as project.yaml is.  The bytes are git's own, from one `git cat-file
+    --batch` (blob_bytes), which gives each object id too.  NoKey, naming the file, for a harness.yaml that holds
+    either word and is not UTF-8, or whose blocks strip_model cannot cut."""
     rows = ls_tree(repo, commit, "--", "projects/%s/" % p)
     folders = [path.rsplit("/", 1)[-1] for _mode, kind, _oid, path in rows if kind == "tree"]
     files = unitpaths.project_files(p, folders)
-    ids = object_ids(repo, ["%s:%s" % (commit, f) for f in files])
-    paths = {f: ids["%s:%s" % (commit, f)] for f in files}
+    blobs = blob_bytes(repo, ["%s:%s" % (commit, f) for f in files])
+    paths = {}
+    for f in files:
+        got = blobs["%s:%s" % (commit, f)]
+        if got is None:
+            paths[f] = "-"
+            continue
+        oid, data = got
+        if f != files[0]:
+            try:
+                kept = unitpaths.filtered(data, "%s at %s" % (f, commit))
+            except ValueError as e:
+                raise NoKey(str(e)) from None
+            if kept != data:
+                oid = blob_id(kept, oid)
+        paths[f] = oid
     if paths[files[0]] == "-":
         del paths[files[0]]  # a missing project.yaml is in no digest; a missing harness.yaml is, as "-"
     return digest("%s=%s %s" % (path, oid, attrs.of(path)) for path, oid in paths.items())
@@ -398,6 +504,35 @@ def _dune_path(project, harness, facts, change, attrs):
     dune file of the build path changes the key."""
     return digest("%s=%s" % (path, attrs[change if layout.is_change(path) else facts].id(path))
                   for path in dune_path_files(project, harness))
+
+
+def project_of(path):
+    """p when path, a repository path, is a file of project p outside its harness folders that a key of p's units
+    reads; else None.  Each such file lies directly in a folder of p's own, projects/<p>/ or the old layout's
+    proofs/<p>/ and findings/<p>/ (three path parts, p the second), and is one of:
+
+        projects/<p>/project.yaml       unitpaths.project_files: _project digests it for every part of every unit
+        p's unpatched.yaml              layout.unpatched_path, in either layout: every findings part holds it
+                                        (unitpaths.own)
+        a dune file in such a folder    dune_path_files: each name of layout.DUNE_FILES in projects/<p>/ and
+                                        proofs/<p>/ is on the build path of every unit of p (_dune_path)
+
+    A file of p that no key reads, its generated README.md or the opam file an older tree has beside project.yaml, is
+    none of them; nor is a file of a harness folder, which its own unit owns (release-check.yml reads the unit from
+    the path), and of which every other unit's key holds the harness.yaml alone, less its model blocks (_project), or
+    a dune file above p's folders (the root's, projects/dune), which every project's builds read.  release-check.yml
+    reads this: a push that changes one of these files owns every harness of p, and one that changes only a file of p
+    no key reads owns none."""
+    parts = path.split("/")
+    if len(parts) != 3 or not parts[1]:
+        return None
+    p = parts[1]
+    # The dune paths of a unit of p that name none of its folders: NUL, which no path git lists holds, stands for the
+    # harness, and each path that holds it is left out.  Of the rest, only those of three parts can equal path: the
+    # ones in p's own folders, not the root's or projects/'s.
+    dune = [rel for rel in dune_path_files(p, "\0") if "\0" not in rel]
+    read = [unitpaths.project_files(p, ())[0]] + [layout.unpatched_path(p, lay) for lay in layout.LAYOUTS] + dune
+    return p if path in read else None
 
 
 # The dune files oft generate writes, which lint holds to their rendering, each naming only its own unit's theories,
@@ -504,17 +639,26 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
     """{(unit, part): (key, {component: id})} for each (unit, part) in wanted, with the statements of commit facts,
     the proofs, counterexamples and findings of commit change, in either layout, and the checker of the tools at
     commit tools.  A component's id is a digest of its entries and a digest of its files' checkout attributes
-    (Attributes.id); "-" is a path that does not exist.  NoKey for a unit with what a part of it reads (its proofs,
-    counterexamples or findings, or its project's unpatched.yaml) in both layouts at change, and for a name that is
-    a fuzz target's statement folder at neither commit (no_unit, by a_harness_folder: a folder under projects/<p>/
-    whose name is none of layout.NOT_A_HARNESS, so a typo, a harness nobody enrolled, a name that lands on a file
-    of the project and one of the project's own reserved folders are each refused)."""
+    (Attributes.id); "-" is a path that does not exist.  A build part's image is its unit's checker at facts
+    (unit_models: its harness's own, else its project's, else release.yaml's), and every other part's is release.yaml's
+    runner there (runner_image).  The theories component of a build of a unit at another model at facts
+    (unitmodel.at_another_model: a harness at its own model is, though its project is not, and a sibling of it at its
+    project's model is not) holds only the files of theories/ that compile at every model and theories/dune
+    (unitpaths.theories_drop), all of theories/ that such a unit builds; at release.yaml's model it holds all of
+    theories/.  NoKey for a unit with what a part of it reads (its proofs, counterexamples or findings, or its project's
+    unpatched.yaml) in both layouts at change, for a unit whose harness.yaml, project.yaml or release.yaml the resolver
+    refuses at facts (unit_models), and for a name that is a fuzz target's statement folder at neither commit (no_unit,
+    by a_harness_folder: a folder under projects/<p>/ whose name is none of layout.NOT_A_HARNESS, so a typo, a harness
+    nobody enrolled, a name that lands on a file of the project and one of the project's own reserved folders are each
+    refused)."""
     checker_id = checker(repo, tools)
-    checker_image, runner_image = images(repo, facts)
+    release, models = unit_models(repo, facts, [u for u, _ in wanted])
+    projects = sorted({unit_name(u)[0] for u in models})
+    elsewhere = {u for u, m in models.items() if unitmodel.at_another_model(m, release)}
+    runner = runner_image(repo, facts)
     attrs = {facts: Attributes(repo, facts, FACTS_PATHS + (layout.OLD_TOPS if change == facts else ()))}
     if change != facts:
         attrs[change] = Attributes(repo, change, layout.OLD_TOPS + ("projects",))
-    projects = sorted({u.split("/", 1)[0] for u, _ in wanted})
     project = {p: _project(repo, facts, p, attrs[facts]) for p in projects}
     dune_ids = dune_project(repo, facts, projects, attrs[facts], release_names(repo, facts)[1])
     if any(part == "build" for _u, part in wanted):
@@ -538,9 +682,12 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
                 own[name] = (change,) + at.either(unit, rel, old[name], unitpaths.drop(name, layout.NEW),
                                                  unitpaths.drop(name, layout.OLD))
             else:
-                own[name] = (facts, rel, unitpaths.drop(name, layout.NEW))
+                drop = unitpaths.drop(name, layout.NEW)
+                if name == "theories" and unit in elsewhere:
+                    drop = unitpaths.theories_drop(e for e, _path in attrs[facts].children.get(rel, ()))
+                own[name] = (facts, rel, drop)
         comp = {"version": VERSION, "unit": unit, "part": part, "checker": checker_id,
-                "project": project[p], "image": checker_image if part == "build" else runner_image}
+                "project": project[p], "image": models[unit].checker if part == "build" else runner}
         for name, (commit, root, drop) in own.items():
             comp[name] = attrs[commit].id(root, drop)
         if part == "build":

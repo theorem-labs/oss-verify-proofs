@@ -22,7 +22,7 @@ import os
 import re
 import stat
 
-from . import claims, layout, names, render, rocq, schema, shapes, yamlio
+from . import claims, layout, names, render, rocq, schema, shapes, unitmodel, yamlio
 
 PHRASEBOOK = yamlio.load_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phrasebook.yaml"))
 # The version of the fingerprint.  Version 2 hashes the code of theories/Shapes.v and theories/Images.v (rocq.code),
@@ -124,6 +124,15 @@ class Project:
     def dir(self):
         return os.path.join("projects", self.name)
 
+    def own_model(self):
+        """The model and the checker this project's own project.yaml names (unitmodel.own: a UnitModel, own), or None
+        when it names neither block, so that its units are checked at release.yaml's, but a unit whose own harness.yaml
+        names a model (Harness.own_model).  unitmodel.UnitModelError, naming its project.yaml, for one block without
+        the other or a block that is not a mapping: load records it once, and no statement of the project gets a
+        fingerprint built on release.yaml's model in its place.  release.yaml is never read here, so a unit's facts
+        (load_unit), which hold of the release its names, its model and its checker alone, answer it too."""
+        return unitmodel.own(self.data, where=os.path.join(self.dir, "project.yaml"))
+
     def patch_path(self, name):
         """Where the public patch a patches entry names (its `file`, a bare file name) lies: in the project's patches
         folder, patches/<p>/ in the old layout and projects/<p>/patches/ in the per-project one (layout.patches_dir):
@@ -159,6 +168,37 @@ class Harness:
     @property
     def dir(self):
         return os.path.join("projects", self.project.name, self.name)
+
+    def own_model(self):
+        """The model and the checker this unit is checked at when they are not release.yaml's (unitmodel.UnitModel,
+        own): its own harness.yaml's (own_harness_model, where: its harness.yaml), else its project's own
+        (Project.own_model, where: its project.yaml), else None, so that it is checked at release.yaml's (OSSV-775).
+        unitmodel.UnitModelError as own_harness_model says: naming its project.yaml for one the resolver refuses,
+        whatever this harness names, and naming its harness.yaml for one block without the other or a block that is
+        not a mapping: load records each once, and no statement of the unit gets a fingerprint built on another file's
+        model in its place.  release.yaml is never read here, so a unit's facts (load_unit), which hold of the release
+        its names, its model and its checker alone, answer it too."""
+        return self.own_harness_model() or self.project.own_model()
+
+    def own_harness_model(self):
+        """The model and the checker this unit's own harness.yaml names (unitmodel.own: a UnitModel, own, where: its
+        harness.yaml), or None when it names neither block: a unit at its project's own model or at release.yaml's.
+        unitmodel.UnitModelError naming its project.yaml for one the resolver refuses, whatever this harness names
+        (fail closed: the project's is read first, Project.own_model), and naming its harness.yaml for one block
+        without the other or a block that is not a mapping.  release.yaml is never read here."""
+        self.project.own_model()   # fail closed: a project.yaml the resolver refuses is refused whatever this names
+        return unitmodel.own(self.data, where=os.path.join(self.dir, "harness.yaml"), harness=True)
+
+    def at_another_model(self):
+        """Whether this unit is at another model than release.yaml's (unitmodel.at_another_model): it is at a model of
+        its own (own_model, its harness's or its project's), and that model and checker are not release.yaml's.  It
+        then builds of theories/ only the files that compile at every model (check.statement_targets): a harness at
+        its own model is at another model when its project is not, and a sibling of it at its project's model is not.
+        unitmodel.UnitModelError as own_model says, or naming release.yaml when the unit is at a model of its own and
+        release.yaml names none.  A unit's facts (load_unit) hold release.yaml's model and checker, so it answers the
+        same in a unit's view as in the whole tree."""
+        m = self.own_model()
+        return m is not None and unitmodel.at_another_model(m, unitmodel.resolve(self.tree.release))
 
     def builds(self, published_only=True):
         """[(build, record)] in the fixed order plain, ubsan, asan, asan-ubsan."""
@@ -476,6 +516,12 @@ def load(root, record=False, jobs=None):
                 shapes.project_pair(data, key)
             except shapes.ShapeError as e:
                 tree.err(rel, str(e))
+        project_model = True
+        try:                        # once here; its statements get no fingerprint (_derive)
+            proj.own_model()
+        except unitmodel.UnitModelError as e:
+            tree.err(e.where, e.why)
+            project_model = False
         for h in hs:
             hrel = os.path.join("projects", name, h, "harness.yaml")
             hdata = _yaml(tree, hrel, "harness", parsed[hrel])
@@ -486,6 +532,11 @@ def load(root, record=False, jobs=None):
             for sname, sdata in (hdata.get("statements") or {}).items():
                 if isinstance(sdata, dict):
                     har.statements[sname] = Statement(har, sname, sdata)
+            if project_model:
+                try:                # once here, as the project's above; its statements get no fingerprint (_derive)
+                    har.own_model()
+                except unitmodel.UnitModelError as e:
+                    tree.err(e.where, e.why)
     _load_contrib(tree, units)
     for rel in records:
         key = tuple(layout.unit_of(rel).split("/"))
@@ -508,8 +559,9 @@ def load(root, record=False, jobs=None):
 
 
 # The version of the file in which `oft check --facts-to` writes one unit's facts and `--facts-from` reads them
-# (unit_facts, load_unit).  Raised when what the file holds changes.  2: the release's names (OSSV-162).
-UNIT_FACTS_VERSION = 2
+# (unit_facts, load_unit).  Raised when what the file holds changes.  2: the release's names (OSSV-162).  3: the
+# release's model and checker, which say whether the unit is at another model (Harness.at_another_model, OSSV-769).
+UNIT_FACTS_VERSION = 3
 # The groups of a unit's files that its facts come from, beside project.yaml and harness.yaml (which every part reads),
 # and the parts of `oft check` that read each: the unit's proofs folder the statements and the proofs (one part of a
 # key, keys.py's build), its counterexamples folder the counterexamples, and its findings folder with its project's
@@ -535,14 +587,24 @@ def _unit_dirs(tree, p, h):
     return out
 
 
+def _release_model(release):
+    """What a unit's facts hold of release.yaml's data release beside its names, in release.yaml's form: its model
+    (unitmodel.MODEL_FIELDS of its semantics) and its checker, {"semantics": {...}, "images": {"checker": ...}}, which
+    say whether a unit is at another model (Harness.at_another_model).  unitmodel.UnitModelError, naming
+    release.yaml, for data that names no model and checker."""
+    m = unitmodel.resolve(release)
+    return {"semantics": m.model(), "images": {"checker": m.checker}}
+
+
 def unit_facts(tree, h):
     """What `oft check` reads of the facts of harness h, of a tree loaded whole that the rules passed, as data for
     yamlio: its project's data and its own, each statement's data with its proof and its counterexample (one that
     another statement's run gives too), the unit's findings and its project's unpatched.yaml, and the release's names
-    (Tree.namespace, Tree.opam_stem), which name the unit's theories and packages.  With them, for each group of the
-    unit's files (UNIT_GROUPS, and "unit" for project.yaml and harness.yaml), the SHA-256 of each file these came from
-    and the list of the unit's directories (_unit_dirs), which load_unit compares.  Nothing of another unit and nothing
-    else of the whole tree: those only decide whether the rules pass, and they did."""
+    (Tree.namespace, Tree.opam_stem), which name the unit's theories and packages, and its model and checker
+    (_release_model), which say whether the unit is at another model.  With them, for each group of the unit's files
+    (UNIT_GROUPS, and "unit" for project.yaml and harness.yaml), the SHA-256 of each file these came from and the list
+    of the unit's directories (_unit_dirs), which load_unit compares.  Nothing of another unit and nothing else of the
+    whole tree: those only decide whether the rules pass, and they did."""
     proj = h.project
     unit = "%s/%s" % (proj.name, h.name)
     sources = {"unit": [os.path.join(proj.dir, "project.yaml"), os.path.join(h.dir, "harness.yaml")],
@@ -563,6 +625,7 @@ def unit_facts(tree, h):
                                    or layout.unpatched_path(proj.name, tree.unit_layout(unit)))
     return {"version": UNIT_FACTS_VERSION, "unit": unit,
             "names": {"namespace": tree.namespace, "opam_stem": tree.opam_stem},
+            "release": _release_model(tree.release),
             "project": {"name": proj.name, "data": proj.data},
             "harness": {"name": h.name, "data": h.data},
             "statements": statements,
@@ -587,10 +650,12 @@ def load_unit(root, data, unit, parts):
     compares the unit's files at root with the ones the facts came from, project.yaml and harness.yaml and each group
     of UNIT_GROUPS that parts read: the SHA-256 of each file the facts were read from, and the list of the unit's
     directories, so that no proof, counterexample or finding the facts do not have passes unexamined.  The unit's
-    layout is root's (layout.of_tree: a view holds this unit's files alone), and the release's names are the facts'
-    (Tree.release holds them alone).  Raises UnitFactsError when data is of another version or of another unit, when
-    its data does not have the form of the facts (schema.py), when harness.yaml's rocq is not the name the facts'
-    namespace gives the unit, or when one of those files or lists differs at root.
+    layout is root's (layout.of_tree: a view holds this unit's files alone), and the release's names, model and
+    checker are the facts' (Tree.release holds them alone, so Harness.at_another_model answers in the view as in the
+    whole tree).  Raises UnitFactsError when data is of another version (one of version 2 holds no model or checker of
+    the release) or of another unit, when its data does not have the form of the facts (schema.py, and _release_model
+    for the release's), when harness.yaml's rocq is not the name the facts' namespace gives the unit, or when one of
+    those files or lists differs at root.
 
     It compares nothing else.  The rules read more, in the unit (source/, Distribution.v, the build record under
     provenance/) and in the rest of the tree (theories/Shapes.v, which every fingerprint hashes), so it cannot show
@@ -634,7 +699,15 @@ def load_unit(root, data, unit, parts):
     if not (isinstance(release_names, dict) and set(release_names) == {"namespace", "opam_stem"}
             and all(isinstance(v, str) and v for v in release_names.values())):
         raise UnitFactsError("names: not a namespace and an opam stem (write them again with this oft's --facts-to)")
-    tree.release = dict(release_names)
+    release = data["release"]
+    try:
+        whole = _release_model(release) == release   # its model and checker, and nothing else
+    except unitmodel.UnitModelError:
+        whole = False
+    if not whole:
+        raise UnitFactsError("release: not release.yaml's model (semantics: %s) and checker (images: checker) "
+                             "(write them again with this oft's --facts-to)" % ", ".join(unitmodel.MODEL_FIELDS))
+    tree.release = dict(release_names, **release)
     if h.data["rocq"] != names.rocq_harness(tree.namespace, p, hn):
         raise UnitFactsError("harness.yaml's rocq %s is not %s, the name the namespace %s gives %s"
                              % (h.data["rocq"], names.rocq_harness(tree.namespace, p, hn), tree.namespace, unit))
@@ -1023,7 +1096,8 @@ def _held_statements(tree):
     a fix that a reader could compare with the source; and when it publishes a classifier or an original (harness.yaml
     classifiers, originals), since a classifier of a held pair rejects the finding's input whatever its statements
     say.  A held agreement holds the bound, decidability and classifier statements of its pair with it, and a held
-    statement holds each twin of it, which goes with its first statement (rules._twin)."""
+    statement holds each twin of it, which goes with its first statement (rules._twin); a held counting twin holds its
+    first statement too, which goes with it (rules._scripted), and that statement's other twins."""
     out = {}
     for p, fs in holding(tree).items():
         proj = tree.projects.get(p)
@@ -1035,9 +1109,10 @@ def _held_statements(tree):
             if h is None:
                 continue
             runs = f.data.get("input") or {}
+            head = input_head(tree.path(f.path, "input.bin"))
             agreements = set(f.data["statements"])
             agreements |= {st.name for st in h.statements.values()
-                           if st.kind in ("agreement", "halts") and _recorded_false(st, runs)}
+                           if st.kind in ("agreement", "halts") and _recorded_false(st, runs, head)}
             for name in agreements:
                 held.add("%s/%s" % (f.harness, name))
                 st = h.statements.get(name)
@@ -1051,6 +1126,17 @@ def _held_statements(tree):
             held.update("%s/%s" % (f.harness, s.name) for s in h.statements.values()
                         if "twin" in s.data and s.kind in ("agreement", "halts")
                         and names.statement_name(s.kind, s.data["builds"], s.data.get("reading")) in agreements)
+            # and the other way for a counting twin: its first, exits [0, 2, 3], leaves counting mode out and goes with
+            # it (rules._scripted), and an input of the counting half can show the twin false and not its first
+            # (in_half), so a held counting twin holds its first statement and that statement's other twins
+            for s in list(h.statements.values()):
+                if s.data.get("twin") != "counting" or "%s/%s" % (f.harness, s.name) not in held:
+                    continue
+                first = names.statement_name(s.kind, s.data["builds"], s.data.get("reading"))
+                held.add("%s/%s" % (f.harness, first))
+                held.update("%s/%s" % (f.harness, t.name) for t in h.statements.values()
+                            if "twin" in t.data and t.kind == s.kind
+                            and names.statement_name(t.kind, t.data["builds"], t.data.get("reading")) == first)
         if any(_emptied(n, h, held) for n, h in proj.harnesses.items()):
             continue
         # a fuzz target's proof library ships unchecked and may hold anything, a held statement's proof or the finding's
@@ -1086,13 +1172,18 @@ def _emptied(name, h, held):
                         and {s.data.get("status") for s in rest} != {"withdrawn"})
 
 
-def _recorded_false(st, runs):
-    """Whether one input's recorded runs (build -> run), which may lack a build st names, show st false.  A death by a
-    signal of any build st names does: it is false for a halts statement of that build, and for every agreement that
-    names it, whatever the other build does (_refute_agreements).  Otherwise shows_false decides, when every build st
-    names has a run."""
+def _recorded_false(st, runs, data=None):
+    """Whether one input's recorded runs (build -> run), which may lack a build st names, show st false; data is the
+    input file's bytes, or None when they cannot be read.  A death by a signal of any build st names does: it is false
+    for a halts statement of that build, and for every agreement that names it, whatever the other build does
+    (_refute_agreements).  Otherwise the runs decide (shows_false), when every build st names has a run.  A split
+    halts statement (shapes.scripted) is false only on an input of its half (in_half); when the bytes are not known
+    the runs alone decide, so that the hold keeps back a statement it cannot clear."""
+    half = in_half(st.data, data)
+    if half is False:
+        return False
     ran = [runs[b] for b in st.data["builds"] if b in runs]
-    return any("signal" in r for r in ran) or (len(ran) == len(st.data["builds"]) and shows_false(st, runs))
+    return any("signal" in r for r in ran) or (len(ran) == len(st.data["builds"]) and _false_by_runs(st, runs))
 
 
 def held_form(data):
@@ -1107,17 +1198,71 @@ def held_form(data):
 RUN_FIELDS = ("exit", "signal", "stdout_sha256", "stderr_sha256")
 
 
-def shows_false(st, runs):
-    """Whether the runs of one input (build -> run) show the statement false.  An agreement is false when its two
-    builds differ in exit, signal, stdout or stderr, or when either dies by a signal: it requires both runs to be
-    error-free (_refute_agreements).  A halts statement is false when its build dies by a signal or exits with a
-    status the statement does not allow."""
+def counting_requested(data):
+    """Whether an input file whose bytes are `data` asks a scripted driver for counting mode, as the fuzz target's
+    ScriptedShapes.v reads it (counting_requested) when the run's argument vector names that file: the file has at
+    least 2 bytes and bit 7 of its second byte is set, which is bit 15 of the driver header's little-endian config
+    word (driver_header_bytes reads its low 15 bits)."""
+    return len(data) >= 2 and bool(data[1] & 0x80)
+
+
+def in_half(fields, data):
+    """Whether a run on the input file whose bytes are `data` is one the statement with these fields speaks about.
+    A halts statement split at the counting bit (shapes.scripted) speaks about one half of the inputs only: its
+    counting twin (exits: count) about those that ask for counting mode, [0, 2, 3] about the others; a run on an input
+    of the other half neither shows it false nor shows it true.  None for a split statement when data is None (its
+    bytes are not known); True for every other statement, which speaks about every input."""
+    if not shapes.scripted(fields):
+        return True
+    if data is None:
+        return None
+    return counting_requested(data) == (fields.get("exits") == "count")
+
+
+def half_problem(fields, data, what):
+    """The sentence that says the input `what` (whose bytes are `data`) is about the other half of the split statement
+    with these fields, or None when it is about this half, the bytes are not known, or the statement is not split."""
+    if in_half(fields, data) is not False:
+        return None
+    if counting_requested(data):
+        return ("%s asks for counting mode (bit 7 of its second byte is set), which this statement leaves out: a run "
+                "on it is about the counting twin" % what)
+    return ("%s does not ask for counting mode (it has fewer than 2 bytes, or bit 7 of its second byte is clear), and "
+            "this counting twin speaks only about inputs that do: a run on it is about the twin's first, exits "
+            "[0, 2, 3]" % what)
+
+
+def input_head(path, n=2, cap=1 << 40):
+    """The first n bytes of the regular file at path, read without following a symbolic link (open_bounded), or None
+    when it cannot be read; a caller that judges a split statement needs only the counting bit (counting_requested).
+    The loader reports a missing or unreadable input itself."""
+    try:
+        fd = open_bounded(path, cap)
+    except (BoundedFileError, OSError):
+        return None
+    with os.fdopen(fd, "rb") as f:
+        return f.read(n)
+
+
+def _false_by_runs(st, runs):
     if st.kind == "agreement":
         a, b = (runs[x] for x in st.data["builds"])
         return "signal" in a or "signal" in b or any(a.get(k) != b.get(k) for k in RUN_FIELDS)
     r = runs[st.data["builds"][0]]
-    exits = st.data.get("exits", "any")
-    return "signal" in r or (exits != "any" and r["exit"] not in exits)
+    codes = shapes.exit_codes(st.data.get("exits", "any"))
+    return "signal" in r or (codes is not None and r["exit"] not in codes)
+
+
+def shows_false(st, runs, data=None):
+    """Whether the runs of one input (build -> run) show the statement false; data is the input file's bytes (a
+    prefix of them is enough: in_half reads the counting bit).  An agreement is false when its two builds differ in
+    exit, signal, stdout or stderr, or when either dies by a signal: it requires both runs to be error-free
+    (_refute_agreements).  A halts statement is false when its build dies by a signal or exits with a status the
+    statement does not allow; a split one (shapes.scripted) only when the input is of its half (in_half), so a run
+    whose input bytes are not given shows it nothing."""
+    if st.kind != "agreement" and in_half(st.data, data) is not True:
+        return False
+    return _false_by_runs(st, runs)
 
 
 def cut(tree, shipped, held):
@@ -1351,7 +1496,18 @@ def _derive(tree):
     digests = {}
     for f in THEORIES + (CLASSIFIER_THEORY,):
         digests[f] = code_sha256(tree.path(f), tree.namespace) if os.path.isfile(tree.path(f)) else None
+    # A statement is stated in its unit's model: the one its harness.yaml names, else the one its project.yaml names
+    # (Harness.own_model), else release.yaml's, read as it always was, so a unit at none of its own hashes the same
+    # line as before.  A unit whose harness.yaml or project.yaml the resolver refuses has no version here, and its
+    # statements no fingerprint (load said why).
     lps = ((tree.release or {}).get("semantics") or {}).get("version")
+    versions = {}   # harness: the version of the model its statements are stated in
+    for h in tree.harnesses():
+        try:
+            m = h.own_model()
+        except unitmodel.UnitModelError:
+            continue
+        versions[h] = lps if m is None else m.semantics["version"]
     _refute_agreements(tree)
     for st in by_id.values():
         exported = st.data.get("status")
@@ -1366,13 +1522,15 @@ def _derive(tree):
             st.status = "counterexample"
         if exported == "withheld":
             continue                # no fingerprint: it would let anyone test a guess at a withheld binary
+        if st.harness not in versions:
+            continue                # no fingerprint: no model it is stated in can be read; reported at load
         try:
-            st.fingerprint = fingerprint(st, digests, lps)
+            st.fingerprint = fingerprint(st, digests, versions[st.harness])
         except shapes.PairError:
             pass                    # no fingerprint; reported once, against project.yaml, above
         except UnpinnedImage:
             pass                    # no fingerprint; rules._classifier_statement or rules._published_image reports it
-        except (shapes.ShapeError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError) as e:
             tree.err(st.id, "cannot be stated: %s" % e)
 
 
@@ -1410,7 +1568,8 @@ class UnpinnedImage(Exception):
 def fingerprint(st, digests, lps):
     """SHA-256 over what fixes the statement's meaning, and nothing else:
     no docstring, no image, .hex or .vo digest.  digests: the SHA-256 of the
-    code of each of THEORIES."""
+    code of each of THEORIES.  lps: the version of the model the statement is
+    stated in, its unit's own (its harness's, else its project's) or release.yaml's (_derive)."""
     if digests["theories/Shapes.v"] is None or digests["theories/Images.v"] is None:
         raise KeyError("theories/Shapes.v and theories/Images.v")
     params, body = st.term()
@@ -1436,6 +1595,9 @@ def fingerprint(st, digests, lps):
             raise shapes.ShapeError("%s is missing, which a classifier statement's fingerprint reads"
                                     % CLASSIFIER_THEORY)
         lines.append("classifier-shapes %s" % digests[CLASSIFIER_THEORY])
+    if shapes.scripted(st.data):
+        code = rocq.code(claims.scripted_shapes_v(FINGERPRINT_NAMESPACE, st.harness.project.name, st.harness.name))
+        lines.append("scripted-shapes %s" % hashlib.sha256(code.encode()).hexdigest())
     if st.takes_bound():
         dist = st.harness.distribution_body()
         if dist is None:

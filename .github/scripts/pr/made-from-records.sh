@@ -109,8 +109,47 @@ for u in "${todo[@]}"; do
   kept+=("$u")
 done
 [ "$KIND" != contributor ] || exit "$rc"
+# The code that decides is the base's (pr.yml's header says why): the shared generator dev/licence/made_from.py,
+# which each unit file loads from the checkout it is in and which checks that unit file, and oft lint's lexer
+# tools/oft/rocq.py, which the generator loads from that checkout too.  So the base's copies of the two take the
+# head's places in head/ before any unit runs, and the head's go back when this step ends, for the tests step after
+# it, whose subject they are.  A unit file is its unit's data and the fixed block alone (the --unit-file check
+# below, by the base's generator), so nothing else of the change runs here.  A directory on the way to either file
+# that is a symbolic link would take the copy somewhere else, so it stops the step.
+deciding=(dev/licence/made_from.py tools/oft/rocq.py)
+for f in "${deciding[@]}"; do
+  [ -f "base/$f" ] && [ ! -L "base/$f" ] || {
+    echo "::error::the base has no $f, the code this step judges the records with"; exit 1; }
+  for d in "$(dirname "$f")" "$(dirname "$(dirname "$f")")"; do
+    [ ! -L "head/$d" ] || { echo "::error::head/$d is a symbolic link: the base's $f cannot take its place"; exit 1; }
+  done
+done
+saved="$RUNNER_TEMP/made-from-head-files"
+rm -rf -- "$saved"
+# shellcheck disable=SC2329  # `trap restore EXIT` below calls it
+restore() {
+  local f
+  for f in "${deciding[@]}"; do
+    rm -f -- "head/$f"
+    if [ -e "$saved/$f" ] || [ -L "$saved/$f" ]; then cp -P -- "$saved/$f" "head/$f"; fi
+  done
+}
+for f in "${deciding[@]}"; do
+  mkdir -p -- "$saved/$(dirname "$f")" "head/$(dirname "$f")"
+  if [ -e "head/$f" ] || [ -L "head/$f" ]; then cp -P -- "head/$f" "$saved/$f"; fi
+done
+trap restore EXIT
+for f in "${deciding[@]}"; do
+  rm -f -- "head/$f"
+  cp -- "base/$f" "head/$f"
+done
 # Then the made_from.py of each unit that the step kept: the strict units, then the proofs-only units, each in
-# sorted order.  The change's code runs with no command file of the runner in its environment.
+# sorted order.  The unit file runs with no command file of the runner in its environment.  Both calls run Python
+# isolated (`python3 -I`).  Python puts the directory of the script it runs first on sys.path, and both directories,
+# head/dev/licence/ and the unit's licence folder, are the change's (lint admits dev/licence/**).  So a module there
+# with the name of one the generator imports (argparse, ast) would run before the base's code decides.  -I leaves
+# that directory off, with every PYTHON* variable and the user's site-packages, and the base's generator starts each
+# run of a unit file the same way (generate, in dev/licence/made_from.py).
 for u in "${kept[@]}"; do
   if [ "${kind[$u]}" = strict ]; then
     why="strict: its provenance tree or its images/dune changed, or the change can move every record"
@@ -125,7 +164,7 @@ for u in "${kept[@]}"; do
     echo "dev/licence/made_from.py --unit-file $rel"
     src=0
     out=$(cd head && env -u GITHUB_OUTPUT -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
-      timeout 60 python3 dev/licence/made_from.py --unit-file "$rel" 2>&1) || src=$?
+      timeout 60 python3 -I dev/licence/made_from.py --unit-file "$rel" 2>&1) || src=$?
     guard "$out"
     case "$src" in
       0) ;;
@@ -137,7 +176,7 @@ for u in "${kept[@]}"; do
   started=$(date +%s)
   src=0
   out=$(cd head && env -u GITHUB_OUTPUT -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
-    timeout 1800 python3 "$rel" --check 2>&1) || src=$?
+    timeout 1800 python3 -I "$rel" --check 2>&1) || src=$?
   guard "$out"
   echo "$u: $rel --check exited $src in $(( $(date +%s) - started )) s ($why)"
   case "$src" in

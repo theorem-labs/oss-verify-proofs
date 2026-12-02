@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 from oft import ledger, names, port, schema, yamlio
-from oft.tests.helpers import FINDINGS, FIXTURE, REPO
+from oft.tests.helpers import FINDINGS, FIXTURE, REPO, with_scripts
 
 KEY = "zlib/checksum_fuzzer/stand-in-abort"
 DIR = "findings/" + KEY
@@ -265,15 +265,15 @@ class Deletion(unittest.TestCase):
             self.assertEqual(r.ledger(tip=gone), deleted(KEY, r.base))
 
     def test_pr_yml_ledger_step_reads_the_whole_history_of_a_push_with_no_base(self):
-        """pr.yml's ledger step, as the lint job runs it in a clone one commit deep: for a push with no base to
-        compare with (routed false: before all zeros, or a base that cannot be fetched) its base is the pushed commit
-        itself, so BASE..TIP would hold nothing; the step judges the tip's whole history instead, and a record that
-        history deleted is a finding, while a clean history passes.  A routed run with the same BASE judges nothing,
-        as the base step's fallback alone would."""
+        """pr.yml's ledger step, as the lint job runs it in a clone one commit deep (the text of the script it calls,
+        helpers.with_scripts): for a push with no base to compare with (routed false: before all zeros, or a base that
+        cannot be fetched) its base is the pushed commit itself, so BASE..TIP would hold nothing; the step judges the
+        tip's whole history instead, and a record that history deleted is a finding, while a clean history passes.  A
+        routed run with the same BASE judges nothing, as the base step's fallback alone would."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
             self.skipTest("no .github/workflows/pr.yml beside tools/oft")
-        step = next(s for s in yamlio.load_file(path)["jobs"]["lint"]["steps"]
+        step = next(s for s in with_scripts(yamlio.load_file(path))["jobs"]["lint"]["steps"]
                     if s.get("name") == "the findings ledger over the change's history, by the base's rules")
         never_deleted = "a finding is never deleted"
         for deletes, routed, rc in ((True, "false", 1), (True, "true", 0), (False, "false", 0)):

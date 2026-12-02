@@ -396,8 +396,7 @@ def _project(tree, proj):
                      % (n, e["reason"]))
         if n in names.RESERVED_HARNESS_NAMES:
             tree.err(where, "%r is a reserved name" % n)
-        if (n == names.API_DRIVER) != (e.get("origin") == "this-repository"):
-            tree.err(where, "%s: api-driver, and only api-driver, has origin this-repository" % n)
+        _api_driver_entry(tree, where, e)
         if "oss_fuzz" not in d and e.get("origin", "oss-fuzz") == "oss-fuzz":
             tree.err(where, "%s: OSS-Fuzz has no such project (no oss_fuzz), so no fuzz target of it is OSS-Fuzz's file "
                      "(origin oss-fuzz; an entry with no origin is oss-fuzz)" % n)
@@ -490,6 +489,22 @@ def _project(tree, proj):
             tree.err(where, "withheld.source_bundle, but no binary waits for its source bundle")
 
 
+def _api_driver_entry(tree, where, e):
+    """A project.yaml entry and the API driver (names.API_DRIVER). OSS Verify builds the API driver as a DSL fuzz target,
+    so its origin is oss-verify. Origin this-repository is left only on the API driver's held placeholder (status
+    not-included, reason held), the form every project.yaml entry of it had before OSS Verify built it; no other
+    entry, and no harness.yaml (_harness), has that origin. The placeholder is told by its name and its reason: an
+    included entry with a reason is refused already (_project, "an included harness has no reason")."""
+    n, origin = e["name"], e.get("origin", "oss-fuzz")
+    placeholder = n == names.API_DRIVER and e.get("reason") == "held"
+    if origin == "this-repository" and not placeholder:
+        tree.err(where, "%s: origin this-repository is only on the held placeholder of %s (status not-included, reason "
+                        "held); OSS Verify builds the API driver, origin oss-verify" % (n, names.API_DRIVER))
+    if n == names.API_DRIVER and origin not in ("this-repository", "oss-verify"):
+        tree.err(where, "%s: the API driver has origin oss-verify (this-repository only on its held placeholder), not %s"
+                 % (n, origin))
+
+
 def _harness(tree, h):
     d, where = h.data, os.path.join(h.dir, "harness.yaml")
     if d["project"] != h.project.name or d["harness"] != h.name:
@@ -497,8 +512,18 @@ def _harness(tree, h):
     rocq_name = names.rocq_harness(tree.namespace, h.project.name, h.name)
     if d["rocq"] != rocq_name:
         tree.err(where, "rocq must be %s" % rocq_name)
-    if (d["origin"] == "this-repository") != (h.name == names.API_DRIVER):
-        tree.err(where, "api-driver, and only api-driver, has origin this-repository")
+    # the API driver is OSS Verify's DSL fuzz target: origin this-repository is only its held placeholder's, which has
+    # no harness.yaml (_api_driver_entry)
+    if d["origin"] == "this-repository":
+        tree.err(where, "origin this-repository is only on the held placeholder of %s in project.yaml, which has no "
+                        "harness.yaml; OSS Verify builds the API driver, origin oss-verify" % names.API_DRIVER)
+    if h.name == names.API_DRIVER and d.get("entry") != names.DSL_ENTRY:
+        tree.err(where, "the API driver is a DSL fuzz target, so its entry is %s, not %s"
+                 % (names.DSL_ENTRY, d.get("entry")))
+    # entry target_run is a DSL fuzz target's, and OSS Verify builds every DSL fuzz target
+    if d.get("entry") == names.DSL_ENTRY and d["origin"] != "oss-verify":
+        tree.err(where, "entry %s is a DSL fuzz target's, and OSS Verify builds those: origin oss-verify, not %s"
+                 % (names.DSL_ENTRY, d["origin"]))
     entry = [e for e in h.project.entries() if e["name"] == h.name]
     if entry and entry[0].get("origin", "oss-fuzz") != d["origin"]:
         tree.err(where, "origin differs from project.yaml")
@@ -554,7 +579,8 @@ def _harness(tree, h):
                 tree.err(where, "checks[%d]: %s goes with stops_with: exit, and only there" % (i, k))
     for name, s in d["statements"].items():
         ex = s.get("exits", "any")
-        if s["kind"] != "halts" or ex == "any":
+        # count is a counting-mode allocation count, which can be 78 with no harness that rejects
+        if s["kind"] != "halts" or ex in ("any", "count"):
             continue
         if (shapes.REJECTED in ex) != bool(d.get("rejects")):
             tree.err(where, "statements.%s: exits include %d exactly when the harness lists rejects"
@@ -633,9 +659,12 @@ def _go_harness(tree, h, where):
     """A Go fuzz target has only the plain build (Go's -asan needs cgo, which the port's build turns off, and -msan
     does not target riscv64), so its one statement is plain_halts, reading budget, allowing exactly the statuses 0 and
     2: its driver gives no status 3, and every other status it ends with (79, 77, 80, 139) is a failure
-    (docs/building.md, "Go fuzz targets").  It is OSS-Fuzz's or the project's Go fuzz target, never an API driver."""
-    if h.data["origin"] == "this-repository":
-        tree.err(where, "a Go project has no API driver: its driver_api header describes a C driver")
+    (docs/building.md, "Go fuzz targets").  It is OSS-Fuzz's or the project's Go fuzz target, never an API driver: an
+    API driver is a DSL fuzz target (entry target_run), and a Go harness named api-driver is refused already by
+    _harness, whose API driver's entry is target_run."""
+    if h.data.get("entry") == names.DSL_ENTRY:
+        tree.err(where, "a Go project has no API driver (no entry %s): its driver_api header describes a C driver"
+                 % names.DSL_ENTRY)
     for b in sorted(set(h.data["builds"]) - {"plain"}):
         tree.err(where, "builds.%s: a Go fuzz target has only the plain build" % b)
     for i, c in enumerate(h.data["checks"]):
@@ -839,6 +868,8 @@ def _statement(tree, h, st, where):
         tree.err(w, "its fields give the name %s" % expect)
     if "twin" in d:
         _twin(tree, h, d, w)
+    if shapes.scripted(d):
+        _scripted(tree, h, d, w)
     for b in d["builds"]:
         if b not in h.data["builds"]:
             tree.err(w, "names build %s, which harness.yaml does not list" % b)
@@ -924,10 +955,20 @@ def witness_problems(d, harness):
         # which one build's exit cannot show differ
         if d["kind"] != "halts":
             out.append("a witness that ends in an exit refutes only a halts statement")
-        elif d.get("exits") == "any" or wt.get("exit") in (d.get("exits") or []):
+        elif d.get("exits") == "any" or wt.get("exit") in (shapes.exit_codes(d.get("exits") or [])):
             out.append("the witness exits with status %s, which the statement allows" % wt.get("exit"))
     if wt["outcome"] == "exit" and "after" in wt:
         out.append("`after` is for a witness that ends in a signal")
+    # a statement split at the counting bit speaks about one half of the inputs only (facts.in_half): a run on an input
+    # of the other half refutes it neither by its exit nor by a signal, and only the input's bytes say which half it is
+    if shapes.scripted(d):
+        if "input_hex" not in wt:
+            out.append("a witness of a statement split at the counting bit gives its input's bytes (input_hex): the "
+                       "counting bit, bit 7 of the input's second byte, says which half of the split the run is about")
+        else:
+            problem = facts.half_problem(d, bytes.fromhex(wt["input_hex"]), "the witness's input")
+            if problem:
+                out.append(problem)
     # only classifier-sound of the classifier kinds has a reading (shapes.READING_KINDS)
     reading = d.get("reading")
     if "refused" in wt and reading is not None and reading != REFUSING_READING:
@@ -954,6 +995,27 @@ def _twin(tree, h, d, w):
     if twin == "alloc-forced-only" and (d.get("reading") != "alloc-forced-only" or f.get("reading") != "may-fail"):
         tree.err(w, "twin alloc-forced-only is read alloc-forced-only, beside its first %s, which is read may-fail"
                  % first_name)
+    if twin == "counting" and (d.get("exits") != "count"
+                               or shapes.exits_key(f.get("exits", "any")) != shapes.CHECK_FAILED_SET):
+        tree.err(w, "twin counting allows the counting-mode statuses (exits: count), beside its first %s, which "
+                    "allows exactly 0, 2 and 3" % first_name)
+
+
+def _scripted(tree, h, d, w):
+    """A halts statement split at the counting bit (shapes.SPLIT_SHAPES) is a scripted driver's: a DSL fuzz target
+    (entry target_run), which ends with 3 when a check its script states fails and reports an allocation count in
+    counting mode.  The split covers every input only as a pair, so each half goes with the other: [0, 2, 3] with its
+    counting twin (exits: count), and the twin with its first."""
+    if h.data.get("entry") != names.DSL_ENTRY:
+        tree.err(w, "exits %s is a scripted driver's, split at the counting bit: entry %s only"
+                 % (d.get("exits"), names.DSL_ENTRY))
+    if d.get("exits") == "count" and d.get("twin") != "counting":
+        tree.err(w, "exits count is a counting twin's (twin: counting)")
+    if shapes.exits_key(d.get("exits")) == shapes.CHECK_FAILED_SET and "twin" not in d:
+        twin = names.statement_name("halts", d["builds"], d.get("reading"), twin="counting")
+        if twin not in h.statements:
+            tree.err(w, "exits [0, 2, 3] leaves counting mode out, so it goes with its counting twin %s, which "
+                        "harness.yaml does not list" % twin)
 
 
 def _proof(tree, sid, pd):
@@ -994,10 +1056,19 @@ def _counterexample(tree, sid, cx):
     obs = cx.data["observed"]
     if obs["build"] != st.data["builds"][0]:
         tree.err(y, "observed.build must be the statement's build")
-    ex = st.data.get("exits", "any")
-    if "signal" not in obs and (ex == "any" or obs["exit"] in ex):
+    # a split statement (shapes.scripted) speaks about one half of the inputs: the input must be of that half to refute
+    # it, and the control of that half for its allowed status to say the program runs normally there (facts.in_half);
+    # the loader reports a missing input file
+    if shapes.scripted(st.data):
+        for which in ("input", "control"):
+            problem = facts.half_problem(st.data, facts.input_head(tree.path(cx.path, which + ".bin")),
+                                         "the %s (%s.bin)" % (which, which))
+            if problem:
+                tree.err(y, problem)
+    ex = shapes.exit_codes(st.data.get("exits", "any"))
+    if "signal" not in obs and (ex is None or obs["exit"] in ex):
         tree.err(y, "the observed exit %d is allowed by the statement: this is not a counterexample" % obs["exit"])
-    if ex != "any" and cx.data["control"]["exit"] not in ex:
+    if ex is not None and cx.data["control"]["exit"] not in ex:
         tree.err(y, "the control input must exit with an allowed status")
 
 
@@ -1049,16 +1120,25 @@ def _finding(tree, f, patches):
     for which in ("input", "control"):
         for b in sorted(set(d[which]) - named, key=schema.BUILDS.index):
             tree.err(y, "%s runs build %s, which none of its statements names" % (which, b))
+    # the input files' first bytes: a split statement (shapes.scripted) is shown false only by a run on an input of its
+    # half (facts.in_half); the loader reports a missing or unreadable file
+    heads = {which: facts.input_head(tree.path(f.path, which + ".bin")) for which in ("input", "control")}
     for st in sts:
         if any(b not in d["input"] or b not in d["control"] for b in st.data["builds"]):
             continue            # the loader names the missing run
-        false = facts.shows_false(st, d["input"])
+        false = facts.shows_false(st, d["input"], heads["input"])
         if d["state"] == "pruned" and false:
             tree.err(y, "pruned, but its record shows %s false" % st.name)
         elif d["state"] != "pruned" and not false:
-            tree.err(y, "the input does not show %s false" % st.name)
-        if facts.shows_false(st, d["control"]):
+            problem = facts.half_problem(st.data, heads["input"], "the input")
+            tree.err(y, "the input does not show %s false%s" % (st.name, ": " + problem if problem else ""))
+        if facts.shows_false(st, d["control"], heads["control"]):
             tree.err(y, "the control does not behave normally: it shows %s false" % st.name)
+        # a run on an input of the other half of a split statement shows it nothing (facts.in_half), so a control of
+        # that half would pass whatever it did: the control must be of the statement's half, as a counterexample's is
+        problem = facts.half_problem(st.data, heads["control"], "the control")
+        if problem:
+            tree.err(y, "the control is not of %s's half: %s" % (st.name, problem))
 
 
 PATCH_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.patch")

@@ -1,0 +1,195 @@
+# What each weekly sweep read of each unit's proof check, and what one merge queue group's check job read (below),
+# which `oft plan` deals units into check jobs by (tools/oft/pack.py): one row per unit per run, as the unit, the
+# run, the minutes and whether that run's check finished.  These are the readings, not the rows the packer uses:
+# pack.sweep derives a unit's row from all of its readings through pack.best_reading, so the rule that a finished
+# reading beats a cut one lives in code and a reading added here cannot quietly set a unit's weight from a cancelled
+# job.
+#   The minutes are measured on the machine the sweep runs on, one 16-core 64 GB GitHub-hosted runner, from the
+# unit's `view of <unit> build` line in the job log to its `peak memory` line.  They are not proof-times.tsv's
+# minutes, which are the release gate's 32-vCPU figures and which the build cluster's job sizing projects widths
+# from (minutes * 60 * 32/n); proof-times.tsv still gives each unit its `cpus` and its peak memory.
+#   `finished` means that run saw the check end.  `cut` means the job was cancelled while the check was running, by
+# the 6-hour limit or by the merge queue (below), so the reading is only a floor.  A unit no run ever finished is
+# untimed for packing and takes a job of its own, never its partial time as a weight, while the hosted cap still
+# reads the floor, since a floor already over the cap settles it.  `minutes` is a positive whole number, and a unit
+# is read at most once a run.
+#   The two sweep runs are 42556340137 and 42597756616, both of 2026-11-09 in theorem-labs/oss-verify-proofs; a
+# unit has one reading rather than two where a shard died before it ran.  Run 46257439393, of 2026-11-29 in the
+# internal repository, is no sweep: it is a merge queue group's run, whose check job, on the sweep's 16-core runner,
+# checked one unit alone and was cancelled by GitHub when the queue removed the group, so its one reading is a floor.
+# That job's log has no `view of` line, so its minutes start at the start of the job's `check` step, and they take
+# in the pull of the checker image and the making of the views, which that step does before the unit's check.
+#   This is a data file and no template: pack.py says why it is in templates/.  A release carries the rows of the
+# units it carries alone (oft release-tree), since a row names a fuzz target.
+unit	run	minutes	outcome
+boost-beast/http_request	42597756616	73	finished
+boost-json/fuzz_parse	42556340137	38	finished
+boost-json/fuzz_parse	42597756616	48	finished
+bzip2/bzip2_compress_target	42556340137	45	finished
+bzip2/bzip2_compress_target	42597756616	50	finished
+cgif/cgif_file_fuzzer	42556340137	145	finished
+cgif/cgif_file_fuzzer	42597756616	139	finished
+cgif/cgif_rgb_fuzzer	42556340137	274	finished
+cgif/cgif_rgb_fuzzer	42597756616	302	finished
+cjson/cjson_read_fuzzer	42556340137	24	finished
+cjson/cjson_read_fuzzer	42597756616	27	finished
+coturn/FuzzStunClient	42556340137	13	finished
+coturn/FuzzStunClient	42597756616	14	finished
+double-conversion/string_to_double_fuzzer	42556340137	15	finished
+double-conversion/string_to_double_fuzzer	42597756616	16	finished
+fast_float/from_chars	42556340137	31	finished
+fast_float/from_chars	42597756616	34	finished
+glaze/binary_reflection	42556340137	16	finished
+glaze/binary_reflection	42597756616	17	finished
+json-c/json_object_fuzzer	42556340137	113	finished
+json-c/json_object_fuzzer	42597756616	142	finished
+jsoncons/fuzz_bigint	42556340137	91	finished
+jsoncons/fuzz_bigint	42597756616	114	finished
+jsoncons/fuzz_bson_parser_max	42597756616	80	finished
+jsoncons/fuzz_json_cursor	42556340137	131	finished
+jsoncons/fuzz_json_cursor	42597756616	140	finished
+jsoncons/fuzz_json_encoder	42556340137	104	finished
+jsoncons/fuzz_json_encoder	42597756616	112	finished
+jsoncons/fuzz_msgpack_encoder	42556340137	25	finished
+jsoncons/fuzz_msgpack_encoder	42597756616	30	finished
+jsoncons/fuzz_ubjson_encoder	42556340137	78	finished
+jsoncons/fuzz_ubjson_encoder	42597756616	93	finished
+jsoncons/fuzz_ubjson_parser_max	42556340137	63	finished
+jsoncons/fuzz_ubjson_parser_max	42597756616	68	finished
+leptonica/bilateral_fuzzer	42597756616	52	finished
+leptonica/colorfill_fuzzer	42556340137	41	finished
+leptonica/colorfill_fuzzer	42597756616	46	finished
+leptonica/edge_fuzzer	42556340137	89	finished
+leptonica/edge_fuzzer	42597756616	101	finished
+leptonica/fhmtgen_fuzzer	42556340137	78	finished
+leptonica/fhmtgen_fuzzer	42597756616	75	finished
+leptonica/graymorph_fuzzer	42556340137	49	cut
+leptonica/graymorph_fuzzer	42597756616	98	finished
+leptonica/grayquant_fuzzer	42556340137	122	finished
+leptonica/grayquant_fuzzer	42597756616	121	finished
+leptonica/jpegiostub_fuzzer	42556340137	40	finished
+leptonica/jpegiostub_fuzzer	42597756616	40	finished
+leptonica/kernel_fuzzer	42556340137	45	finished
+leptonica/kernel_fuzzer	42597756616	45	finished
+leptonica/paintcmap_fuzzer	42556340137	122	finished
+leptonica/paintcmap_fuzzer	42597756616	97	finished
+leptonica/pix1_fuzzer	42556340137	55	finished
+leptonica/pix1_fuzzer	42597756616	43	finished
+leptonica/pix_orient_fuzzer	42556340137	62	finished
+leptonica/pix_orient_fuzzer	42597756616	70	finished
+libdiginet/fuzz_codec	42556340137	138	finished
+libdiginet/fuzz_codec	42597756616	143	finished
+libdiginet/fuzz_decode	42556340137	16	finished
+libdiginet/fuzz_decode	42597756616	18	finished
+libdiginet/fuzz_frame	42597756616	16	finished
+libdiginet/fuzz_transport	42556340137	236	finished
+libdiginet/fuzz_transport	42597756616	194	finished
+libpcap/fuzz_pcap	42556340137	42	finished
+libpcap/fuzz_pcap	42597756616	46	finished
+libreac/fuzz_boxreg	42556340137	114	finished
+libreac/fuzz_boxreg	42597756616	120	finished
+libreac/fuzz_ctrl	42556340137	181	finished
+libreac/fuzz_ctrl	42597756616	215	finished
+libreac/fuzz_decode	42556340137	96	finished
+libreac/fuzz_decode	42597756616	100	finished
+libreac/fuzz_disco	42556340137	193	finished
+libreac/fuzz_disco	42597756616	198	finished
+libreac/fuzz_grant	42556340137	116	finished
+libreac/fuzz_grant	42597756616	117	finished
+libreac/fuzz_identity	42556340137	120	finished
+libreac/fuzz_identity	42597756616	130	finished
+libreac/fuzz_knock	42556340137	83	finished
+libreac/fuzz_knock	42597756616	89	finished
+libreac/fuzz_pcap	42556340137	152	finished
+libreac/fuzz_pcap	42597756616	168	finished
+libreac/fuzz_scene	42597756616	119	finished
+mbedtls/fuzz_pkcs7	42556340137	73	finished
+mbedtls/fuzz_pkcs7	42597756616	82	finished
+msgpack-c/unpack_pack_fuzzer	42556340137	74	finished
+msgpack-c/unpack_pack_fuzzer	42597756616	92	finished
+omx-clap-core/fuzz_manifest	42556340137	80	finished
+omx-clap-core/fuzz_manifest	42597756616	93	finished
+omx-clap-core/fuzz_preset	42556340137	191	finished
+omx-clap-core/fuzz_preset	42597756616	260	finished
+omx-clap-core/fuzz_state	42556340137	177	finished
+omx-clap-core/fuzz_state	42597756616	187	finished
+openssl/bignum	42556340137	60	finished
+openssl/bignum	42597756616	67	finished
+openssl/bndiv	42556340137	38	finished
+openssl/bndiv	42597756616	42	finished
+openssl/ct	42556340137	67	finished
+openssl/ct	42597756616	88	finished
+openssl/echconfiglist_parser	42556340137	68	finished
+openssl/echconfiglist_parser	42597756616	35	cut
+openssl/hashtable	42556340137	345	cut
+openssl/hashtable	42597756616	347	cut
+openssl/pem	42556340137	64	finished
+openssl/pem	42597756616	67	finished
+openssl/punycode	42556340137	33	finished
+openssl/punycode	42597756616	36	finished
+plugin-hostd/fuzz_command	42556340137	209	finished
+plugin-hostd/fuzz_command	42597756616	219	finished
+plugin-hostd/fuzz_reply	42556340137	157	finished
+plugin-hostd/fuzz_reply	42597756616	201	finished
+pupnp/FuzzHttp	42556340137	57	finished
+pupnp/FuzzHttp	42597756616	60	finished
+reac-pw/fuzz_headamp	42556340137	112	finished
+reac-pw/fuzz_headamp	42597756616	116	finished
+reac-pw/fuzz_link	42556340137	107	finished
+reac-pw/fuzz_link	42597756616	127	finished
+reac-pw/fuzz_pin	42556340137	88	finished
+reac-pw/fuzz_pin	42597756616	96	finished
+reac-pw/fuzz_qdisc	42556340137	74	finished
+reac-pw/fuzz_qdisc	42597756616	91	finished
+reac-pw/fuzz_rate	42597756616	112	finished
+reac-pw/fuzz_role	42556340137	100	finished
+reac-pw/fuzz_role	42597756616	102	finished
+reac-pw/fuzz_segconf	42556340137	166	finished
+reac-pw/fuzz_segconf	42597756616	168	finished
+reac-repacer/fuzz_egress	42597756616	18	finished
+reac-repacer/fuzz_lock	42597756616	17	finished
+reac-repacer/fuzz_uci	42556340137	53	cut
+reac-repacer/fuzz_uci	42597756616	85	finished
+reac-repacer/fuzz_wire	42556340137	83	finished
+reac-repacer/fuzz_wire	42597756616	84	cut
+simdjson/fuzz_atpointer	42556340137	51	finished
+simdjson/fuzz_atpointer	42597756616	52	finished
+simdjson/fuzz_dump	42556340137	60	finished
+simdjson/fuzz_dump	42597756616	62	finished
+simdjson/fuzz_dump_raw_tape	42556340137	63	finished
+simdjson/fuzz_dump_raw_tape	42597756616	62	finished
+simdjson/fuzz_element	42556340137	73	finished
+simdjson/fuzz_element	42597756616	86	finished
+simdjson/fuzz_implementations	42556340137	57	finished
+simdjson/fuzz_implementations	42597756616	60	finished
+simdjson/fuzz_minifyimpl	42556340137	55	finished
+simdjson/fuzz_minifyimpl	42597756616	65	finished
+simdjson/fuzz_ondemand	42556340137	39	finished
+simdjson/fuzz_ondemand	42597756616	41	finished
+simdjson/fuzz_parser	42556340137	47	finished
+simdjson/fuzz_parser	42597756616	48	finished
+simdjson/fuzz_print_json	42556340137	53	finished
+simdjson/fuzz_print_json	42597756616	54	finished
+simdjson/fuzz_utf8	42556340137	26	finished
+simdjson/fuzz_utf8	42597756616	24	finished
+skcms/iccprofile_info	42556340137	19	finished
+skcms/iccprofile_info	42597756616	21	finished
+speex/speex_decode_fuzzer_float	42556340137	84	finished
+speex/speex_decode_fuzzer_float	42597756616	93	finished
+spirv-tools/spvtools_binary_parser_fuzzer	42597756616	65	finished
+tinyobjloader/fuzz_tobj_c	42556340137	54	finished
+tinyobjloader/fuzz_tobj_c	42597756616	74	finished
+varnish/esi_parse_fuzzer	42556340137	44	finished
+varnish/esi_parse_fuzzer	42597756616	50	finished
+yajl-ruby/json_fuzzer	42556340137	49	finished
+yajl-ruby/json_fuzzer	42597756616	56	finished
+zlib/checksum_fuzzer	42556340137	9	finished
+zlib/checksum_fuzzer	42597756616	11	finished
+zlib/gzio_fuzzer	46257439393	342	cut
+zstd/fse_read_ncount	42556340137	26	finished
+zstd/fse_read_ncount	42597756616	26	finished
+zstd/huf_decompress	42556340137	169	finished
+zstd/huf_decompress	42597756616	179	cut
+zstd/simple_decompress	42597756616	152	cut
+zstd/zstd_frame_info	42556340137	29	finished
+zstd/zstd_frame_info	42597756616	33	finished

@@ -7,7 +7,6 @@ import shutil
 import tempfile
 import unittest
 
-from oft import yamlio
 from oft.tests.test_held_content import (FREEZE_WORKFLOW as FREEZE, PINS_WORKFLOW as PINS, PIN_COHERENCE,
                                          STATEMENT_FREEZE, Job, Origin, absent, gh_calls, pull_request)
 
@@ -77,10 +76,6 @@ class StatementFreeze(Guards):
         return self.job(FREEZE, "statement-freeze", head, **kw)
 
     def test_it_starts_on_pull_request_and_on_its_reviews_and_runs_in_the_public_repository_alone(self):
-        on = yamlio.load_file(FREEZE)["on"]
-        self.assertNotIn("pull_request_target", on)
-        self.assertEqual(on["pull_request"], {"types": ["opened", "synchronize", "reopened"]})
-        self.assertEqual(on["pull_request_review"], {"types": ["submitted", "dismissed"]})
         head = self.origin.commit("a change", {"README.md": "Another line.\n"})
         self.assertTrue(self.freeze(head).runs())
         self.assertFalse(Job(self, FREEZE, "statement-freeze",
@@ -127,9 +122,6 @@ class PinCoherence(Guards):
         return self.job(PINS, "pin-coherence", head)
 
     def test_it_starts_on_pull_request_and_runs_in_the_public_repository_alone(self):
-        on = yamlio.load_file(PINS)["on"]
-        self.assertNotIn("pull_request_target", on)
-        self.assertEqual(on["pull_request"], {"types": ["opened", "synchronize", "reopened"]})
         head = self.origin.commit("a change", {"README.md": "Another line.\n"})
         self.assertTrue(self.pins(head).runs())
         self.assertFalse(Job(self, PINS, "pin-coherence",

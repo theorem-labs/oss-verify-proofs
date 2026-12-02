@@ -503,7 +503,7 @@ class HeldBack(HeldFixture, unittest.TestCase):
     def test_a_public_finding_of_a_port_build_with_no_copied_port_record_is_refused(self):
         """The cross-model review's reproduction: the finding public with its entry, the project port-built, and no
         copied port directory to show that the build carries the patch."""
-        public_patch(self.t)
+        public_patch(self.t, port_record=False)
         port_built(self.t, "zlib")
         self.t.generate()
         self.assertRefused("error: proofs/zlib/checksum_fuzzer/provenance/port/projects/zlib/series: does not list "
@@ -775,7 +775,7 @@ class EnrolledHold(HeldFixture, unittest.TestCase):
         """A build record ships whole: proofs.written_here naming a held statement would leave that name in the
         release's PROVENANCE.yaml, where the cut's facts no longer have the statement (rules._written_here)."""
         self.t.write("proofs/%s/provenance/PROVENANCE.yaml" % APPROVED,
-                     build_record(proofs={"origin": PACKAGE, "written_here": ["asan_agrees", "plain_halts"]}))
+                     build_record(None, proofs={"origin": PACKAGE, "written_here": ["asan_agrees", "plain_halts"]}))
         self.assertHeldWhole()
         out = self.release()
         self.assertIn("held back by a finding that is not public: zlib\n", out)
@@ -787,7 +787,7 @@ class EnrolledHold(HeldFixture, unittest.TestCase):
         """Only a held statement in proofs.written_here holds the project whole: plain_halts, which the hold leaves,
         keeps the hold per statement."""
         self.t.write("proofs/%s/provenance/PROVENANCE.yaml" % APPROVED,
-                     build_record(proofs={"origin": PACKAGE, "written_here": ["plain_halts"]}))
+                     build_record(None, proofs={"origin": PACKAGE, "written_here": ["plain_halts"]}))
         self.assertEqual(self.t.generate(), 0, self.t.last_output)
         self.assertEqual(hold(self.t),
                          facts.Hold(set(), set(), {"zlib": {"checksum_fuzzer/" + s for s in HELD_WITH_PAIR}}))

@@ -18,11 +18,13 @@
 # they push.
 #
 # The other half of that check reads for content this repository holds back. Those patterns name
-# what they look for, so they are not in a public file: they are loaded from the Actions secret
-# HELD_CONTENT_RULES, in exactly this format, and pinned by row count and sha256 in
-# .github/held/private-detectors.sha256. A missing, short or altered private table is an `error` of
-# .github/workflows/held-content-private.yml, which scans with both tables.
-# .github/workflows/held-content.yml scans with this table alone, and its log says so.
+# what they look for, so they are not in a public file: they are the private table, in the Actions
+# secret HELD_CONTENT_RULES, in exactly this format, and pinned by row count and sha256 in
+# .github/held/private-detectors.sha256. The private rows run in
+# .github/workflows/held-content-private.yml, a workflow that no release carries, and its output
+# is not public. A missing, short or altered private table is a fault of that workflow, which
+# scans with both tables. .github/workflows/held-content.yml scans with this table alone, and its
+# log says so.
 #
 # A format match is refused even in a test fixture: this check cannot tell a throwaway key from a
 # live one. Write a fixture credential so it does not match (see must-pass-lines.txt), or do not

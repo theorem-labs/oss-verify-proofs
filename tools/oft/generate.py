@@ -46,6 +46,49 @@ def _t(template, block, **v):
     return render.fill(template, block, **v)
 
 
+def _own_models(tree, projects=None):
+    """[(project, its unitmodel.UnitModel)] of each project of tree, or of each name in projects, whose project.yaml
+    names its own model and checker (facts.Project.own_model), by name: the projects whose units are checked at a
+    model that is not release.yaml's (OSSV-769), but a unit whose own harness.yaml names one (_own_harness_models),
+    which the pages name apart.  While both lists are empty (no project and no harness names one), every page reads as
+    it did before: the same text, byte for byte."""
+    out = []
+    for name in sorted(tree.projects if projects is None else projects):
+        m = tree.projects[name].own_model()
+        if m is not None:
+            out.append((name, m))
+    return out
+
+
+def _own_harness_models(tree, harnesses=None):
+    """[("<project>/<harness>", its unitmodel.UnitModel)] of each harness of tree, or of harnesses, whose own
+    harness.yaml names its own model and checker (facts.Harness.own_harness_model), in project and harness order: the
+    units checked at a model their own file names over their project's (OSSV-775), which the pages name apart, each
+    with its harness.yaml.  While both lists are empty (no harness and no project names one, as _own_models gives the
+    projects), every page reads as it did before."""
+    out = []
+    for h in tree.harnesses() if harnesses is None else harnesses:
+        m = h.own_harness_model()
+        if m is not None:
+            out.append(("%s/%s" % (h.project.name, h.name), m))
+    return out
+
+
+def _model_commit(sem):
+    """The words for the model commit of sem, a semantics block (release.yaml's, or a project's own): `commit <12
+    hex>`, linked to that commit in the model's repository when the model is published (a released version, or
+    `published`), after the version when it is released."""
+    released = sem["version"] != "unreleased"
+    at = "`%s`" % sem["commit"][:12]
+    if released or sem.get("published", False):
+        at = "[%s](%s/commit/%s)" % (at, sem["repository"], sem["commit"])
+    return "version %s, commit %s" % (sem["version"], at) if released else "commit " + at
+
+
+def _docker_check(image, unit, parts="statements,proofs"):
+    return _t("README.md.tmpl", "docker_check", image=image, unit=unit, parts=parts)
+
+
 def _stop(c):
     return "exit(%d)" % c["exit_status"] if c["stops_with"] == "exit" else STOP_WORDS[c["stops_with"]]
 
@@ -54,7 +97,15 @@ def _exits_words(st):
     ex = st.get("exits", "any")
     if ex == "any":
         return "any status"
+    if ex == "count":
+        return "a status from 0 to %d" % shapes.COUNT_MAX
     return "status " + render.join_words([str(e) for e in sorted(ex)], "or")
+
+
+def _input_mode(st):
+    if not shapes.scripted(st):
+        return ""
+    return " asking for counting mode" if st["exits"] == "count" else " not asking for counting mode"
 
 
 def _library(h):
@@ -78,8 +129,15 @@ def _order(h):
                                  build_rank(s), s.data.get("classifier") or ""))
 
 
+def _api_driver(h):
+    """Whether the fuzz target is an API driver, whose input is a script of calls into the library's API: a DSL fuzz
+    target that OSS Verify builds (entry target_run; a Go project has none, rules._go_harness). Its pages describe the
+    driver so, and not as a harness the driver calls, and index/projects.tsv's api_driver column counts it."""
+    return h.data.get("entry") == names.DSL_ENTRY
+
+
 def _who(h):
-    return "driver" if h.data["origin"] == "this-repository" else "harness"
+    return "driver" if _api_driver(h) else "harness"
 
 
 def _origin(h):
@@ -106,8 +164,6 @@ DRIVER_NOTES = ("rust", "python", "go")
 COMPILED = {"rust": "compiled_rust", "python": "compiled_python", "go": "compiled_go"}
 # the languages whose failed assertion ends the process with status 79 rather than abort(): a Rust or Go panic, an
 # uncaught Python exception in a call of the harness, t.Fatal, t.Error or t.Fail in a Go fuzz test (shapes.STOP_STATUS).
-# A halts statement that allows any status allows 79, so its text does not say that it rules out a failed assertion,
-# and says what it does not rule out from a block per language (never_any_<language>, family_halts_any_<language>).
 # There is no Go block: rules._go_harness refuses every Go statement but plain_halts read budget with exits exactly
 # [0, 2], so no Go statement allows any status and a Go block would be unreachable.  If that rule is relaxed, render
 # fails on the missing block instead of printing text no test has read.
@@ -116,7 +172,13 @@ EXIT_ON_FAILURE = ("rust", "python", "go")
 
 def _allows_failure_exit(h, d):
     """Does halts statement `d` (its fields) of `h` allow the status a failed assertion of its language ends with?"""
-    return h.project.data["language"] in EXIT_ON_FAILURE and d.get("exits", "any") == "any"
+    return h.project.data["language"] in EXIT_ON_FAILURE and d.get("exits", "any") in ("any", "count")
+
+
+def _failure_exit_clause(statements):
+    if any(s.data.get("exits") == "count" for s in statements):
+        return "that allows the counting-mode range or any status"
+    return "that allows any status"
 
 
 def _lang(h, block):
@@ -179,7 +241,7 @@ def statements_v(h):
                            harness=h.name, project=h.project.name, library=lib),
                 build_table="\n".join(_t(T, _lang(h, "build_" + b)) for b in builds),
                 driver=(_t(T, "driver_api", library_name=lib_name, source=_source_words(h), namespace=h.tree.namespace)
-                        if h.data["origin"] == "this-repository"
+                        if _api_driver(h)
                         else _t(T, _lang(h, "driver_harness"), entry=h.data["entry"], namespace=h.tree.namespace)
                         + (_t(T, "driver_" + h.project.data["language"],
                               **({"go": h.project.data["build"]["go"]} if h.project.data["language"] == "go" else {}))
@@ -247,10 +309,10 @@ NO_CHECK_CLAIMS = (
 NO_CHECK_HALTS_ANY = {
     "rust": ("Its halts statements say only that the code it calls never crashes or hangs, and that no ASan report or "
              "failed UBSan check in C code fires.",
-             "One that allows any status says nothing about a panic, a failed assertion included, or a failed rustc UB "
+             "One %s says nothing about a panic, a failed assertion included, or a failed rustc UB "
              "check, which exit with status 79."),
     "python": (NO_CHECK_HALTS,
-               "One that allows any status says nothing about an uncaught Python exception in a call of the harness "
+               "One %s says nothing about an uncaught Python exception in a call of the harness "
                "other than MemoryError (status 2) and SystemExit (status 77), a failed check included, which exits "
                "with status 79."),
 }
@@ -267,7 +329,7 @@ def _no_check_claim(h, sep=" "):
         if kind not in kinds:
             continue
         if kind == "halts" and any(s.kind == "halts" and _allows_failure_exit(h, s.data) for s in live):
-            text = sep.join(NO_CHECK_HALTS_ANY[h.project.data["language"]])
+            text = sep.join(NO_CHECK_HALTS_ANY[h.project.data["language"]]) % _failure_exit_clause(live)
         out.append(text)
     return sep.join(out) or "No statement here says anything about the code it calls."
 
@@ -334,19 +396,22 @@ def _statement_doc(h, st, first, rendered, lib_name):
             binds = ""          # the same as the statement this one is stated like
         ex = d.get("exits", "any")
         block = _lang(h, "note_" + san)
-        if block in ("note_ubsan_rust", "note_asan-ubsan_rust") and ex == "any":
+        if block in ("note_ubsan_rust", "note_asan-ubsan_rust") and _allows_failure_exit(h, d):
             block += "_any"     # a failed rustc UB check exits with status 79, which such a statement allows
         note = _t(T, block)
         rejected = ""
-        if ex != "any" and shapes.REJECTED in ex:
+        if ex not in ("any", "count") and shapes.REJECTED in ex:
             rejected = _t(T, "rejected", where=render.join_words([r["where"] for r in h.data["rejects"]], "and"))
         if d["reading"] == "budget":
             if first:
                 return "As [%s], for the %s build.%s%s" % (first, words, binds, note)
             never = (_t(T, "never_any_" + h.project.data["language"]) if _allows_failure_exit(h, d)
                      else _t(T, "never"))
-            return _t(T, "doc_halts_budget", build=words, budget=shapes.HALTS_BUDGET[1], exits=_exits_words(d),
-                      never=never, rejected=rejected, binds=binds, note=note, library_name=lib_name)
+            block = {shapes.CHECK_FAILED_SET: "doc_halts_not_counting", "count": "doc_halts_counting"}.get(
+                shapes.exits_key(ex), "doc_halts_budget")
+            return _t(T, block, build=words, budget=shapes.HALTS_BUDGET[1], exits=_exits_words(d),
+                      never=never, rejected=rejected, binds=binds, note=note, library_name=lib_name,
+                      count_max=shapes.COUNT_MAX)
         twin = names.statement_name("halts", d["builds"], "budget")
         stronger = ""
         if any(s.name == twin for s in rendered):
@@ -524,17 +589,6 @@ def dune_project(tree):
               opam_stem=tree.opam_stem) + "\n"
 
 
-def project_opam(tree, proj):
-    r = tree.release
-    rv = r["rocq"]["version"].split(".")
-    a = proj.data["assets"]["bin"]
-    return _t("project.opam.tmpl", "file", package=names.opam_package(tree.opam_stem, proj.name),
-              opam_stem=tree.opam_stem, release=r["release"],
-              project=proj.name, subject=_project_subject(proj), rocq_min="%s.%s" % (rv[0], rv[1]),
-              rocq_next="%s.%d" % (rv[0], int(rv[1]) + 1), lps_name=r["semantics"]["name"],
-              bin_file=a["file"], bin_release=a["release"], bin_sha256=a["sha256"]) + "\n"
-
-
 # --------------------------------------------------------------- READMEs
 
 def _check_place(c):
@@ -559,7 +613,7 @@ def _statement_line(h, st):
                 binds = "; so the %s at %s above %s" % ("check" if len(bound) == 1 else "checks",
                                                         render.join_words(bound), "holds" if len(bound) == 1 else "hold")
             return _t(T, "line_halts_budget", budget=shapes.HALTS_BUDGET[1], build=san, exits=_exits_words(d),
-                      binds=binds)
+                      input_mode=_input_mode(d), binds=binds)
         return _t(T, "line_halts_may_fail", build=san, exits=_exits_words(d))
     if st.kind == "agreement":
         v = []
@@ -743,13 +797,18 @@ def harness_readme(tree, h):
         files.append("[Characterise.v](Characterise.v)")
     if "distribution" in h.data:
         files.append("[Distribution.v](Distribution.v)")
+    # the model and the checker the page names: its unit's own (facts.Harness.own_model), its harness.yaml's (OSSV-775)
+    # or its project's (OSSV-769), each by the file that names it, or release.yaml's
+    own_model = h.own_model()
+    mine = h.own_harness_model() is not None
+    whose = _t(T, ("whose_own_harness" if mine else "whose_own") if own_model else "whose_release")
     gap = ""
     if h.data.get("model_gap"):
-        gap = "\n" + _t(T, "model_gap", features=facts.feature_words(h.data["model_gap"])) + "\n"
+        gap = "\n" + _t(T, "model_gap", features=facts.feature_words(h.data["model_gap"]), whose=whose) + "\n"
     else:
         own = sorted({f for s in h.statements.values() if s.status == "model-gap" for f in s.data.get("gap", [])})
         if own:
-            gap = "\n" + _t(T, "model_gap_some", features=facts.feature_words(own)) + "\n"
+            gap = "\n" + _t(T, "model_gap_some", features=facts.feature_words(own), whose=whose) + "\n"
     rows = [_t(T, "row", name=s.name, line=_statement_line(h, s), status=status_cell(tree, s, h.dir))
             for s in _order(h)]
     brows = []
@@ -759,7 +818,17 @@ def harness_readme(tree, h):
         else:
             brows.append(_t(T, "build_row", build=b, file=rec["file"], bytes=render.thousands(rec["bytes"]),
                             sha=rec["sha256"]))
-    check_it = (_t(T, "check_it", project=h.project.name, harness=h.name) if h.builds()
+    if own_model:
+        proved = any(st.proof for st in h.statements.values())
+        command = _docker_check(own_model.checker, "%s/%s" % (h.project.name, h.name),
+                                "statements,proofs" if proved else "statements")
+        needs = (_t(T, "needs_own_harness" if mine else "needs_own", checker=own_model.checker,
+                    commit=_model_commit(own_model.semantics)) + "\n\n"
+                 + _t(T, "check_own" if proved else "check_own_statements",
+                      project=h.project.name, command=command))
+    else:
+        needs = _t(T, "needs_release")
+    check_it = (_t(T, "check_it", project=h.project.name, harness=h.name, needs=needs) if h.builds()
                 else _t(T, "check_it_none"))
     urows = []
     for b, rec in h.builds():
@@ -836,29 +905,32 @@ def _check_summary(ch):
     return "%s (%s)" % (render.plural(len(ch), "check", "checks"), "; ".join(parts))
 
 
-def _coverage(T, block, targets, included, api_note, **values):
+def _coverage(T, block, targets, included, **values):
     """One coverage sentence of the status line: of these harness entries (targets), how many (included) have
     statements."""
     return _t(T, block, n_included=len(included), n_targets=len(targets),
               have=("fuzz target" if len(targets) == 1 else "fuzz targets")
               + (" has" if len(included) == 1 else " have"),
-              api_note=api_note, **values)
+              **values)
 
 
-def _exit_sets_words(family):
-    """The exit sets of a family of a project's halts statements (one reading), each attributed to the statements it
-    holds for: the commonest set, then each other one with its harnesses, a harness whose statements differ in exit
-    set named with the builds of each."""
+def _exit_sets_words(family, split_modes):
+    """Name the harnesses for each exit set. An ordinary family uses its commonest set as the default."""
     by_words = {}           # exit words -> harness name -> its builds' words
     for s in family:
-        by_words.setdefault(_exits_words(s.data), {}).setdefault(s.harness.name, []).append(
-            names.BUILD_WORDS[s.data["builds"][-1]])
+        words = _exits_words(s.data)
+        mode = _input_mode(s.data)
+        if mode:
+            words += " on inputs" + mode
+        by_words.setdefault(words, {}).setdefault(s.harness.name, []).append(names.BUILD_WORDS[s.data["builds"][-1]])
     split = {n for n, c in collections.Counter(n for g in by_words.values() for n in g).items() if c > 1}
 
     def who(w):
         return render.join_words(
             n if n not in split else "%s's %s build%s" % (n, render.join_words(b, "and"), "s" if len(b) > 1 else "")
             for n, b in sorted(by_words[w].items()))
+    if split_modes:
+        return render.join_words(("%s for %s" % (w, who(w)) for w in sorted(by_words)), "or")
     common = max(sorted(by_words), key=lambda w: len(by_words[w]))
     others = ["%s for %s" % (w, who(w)) for w in sorted(by_words) if w != common]
     return common + (" (%s)" % "; ".join(others) if others else "")
@@ -876,7 +948,6 @@ def project_readme(tree, proj):
     oss_verify_targets = proj.targets(("oss-verify",))
     included = [e for e in oss_fuzz_targets if e["status"] == "included"]
     oss_verify_included = [e for e in oss_verify_targets if e["status"] == "included"]
-    api = any(e["name"] == names.API_DRIVER and e["status"] == "included" for e in proj.entries())
     stmts = [s for h in hs for s in h.statements.values()]
     c = _counts(stmts)
     builds = [(h, b, rec) for h in hs for b, rec in h.builds()]
@@ -909,15 +980,20 @@ def project_readme(tree, proj):
         family = [s for s in stmts if s.kind == "halts" and s.data["reading"] == reading and s.status != "withdrawn"]
         if not family:
             continue
-        # a statement that allows any status allows the status a failed assertion of these languages exits with, so
-        # the line says "failing an assertion" only when no statement of the family allows that status; otherwise it
-        # says what such a statement does not rule out
+        split = any(shapes.scripted(s.data) for s in family)
+        family_names = ["`<build>_halts`"]
+        if split:
+            family_names.append("`<build>_halts_counting`")
+            if any(s.data.get("twin") == "any-exit" for s in family):
+                family_names.append("`<build>_halts_any_exit`")
         if reading == "budget" and any(_allows_failure_exit(s.harness, s.data) for s in family):
             without = _t(T, "family_halts_without_any_" + d["language"])
-            any_note = _t(T, "family_halts_any_" + d["language"])
+            any_note = _t(T, "family_halts_any_" + d["language"], allowed=_failure_exit_clause(family))
         else:
             without, any_note = _t(T, "family_halts_without"), ""
-        fams.append(_t(T, block, exits=_exit_sets_words(family), without=without, any_note=any_note))
+        fams.append(_t(T, block, names=render.join_words(family_names, "and"),
+                       input_scope=" covered by that statement and" if split else "",
+                       exits=_exit_sets_words(family, split), without=without, any_note=any_note))
     for k in ("agreement", "bound", "decidability") + shapes.CLASSIFIER_KINDS:
         if any(s.kind == k for s in stmts):
             fams.append(_t(T, "family_" + k + ("_rust" if k == "agreement" and d["language"] == "rust" else "")))
@@ -1016,19 +1092,16 @@ def project_readme(tree, proj):
     port = facts.port(proj)
     copyleft_sentence = _copyleft_sources(tree, T, hs)
     # each group of fuzz targets has its own coverage sentence: OSS-Fuzz's, the project's own when OSS-Fuzz does not
-    # have the project, and those OSS Verify builds; an API driver is noted with the first
-    api_note = _t(T, "api_note") if api else ""
+    # have the project, and those OSS Verify builds, the API driver among them
     sentences = []
     if "oss_fuzz" in d:
-        sentences.append(_coverage(T, "coverage", oss_fuzz_targets, included, api_note))
-        api_note = ""
+        sentences.append(_coverage(T, "coverage", oss_fuzz_targets, included))
     own_targets = [] if "oss_fuzz" in d else proj.targets(("upstream",))
     if own_targets:
         sentences.append(_coverage(T, "coverage_own", own_targets, [e for e in own_targets if e["status"] == "included"],
-                                   api_note, project=proj.name))
-        api_note = ""
+                                   project=proj.name))
     if oss_verify_targets:
-        sentences.append(_coverage(T, "coverage_oss_verify", oss_verify_targets, oss_verify_included, api_note))
+        sentences.append(_coverage(T, "coverage_oss_verify", oss_verify_targets, oss_verify_included))
     coverage = " ".join(sentences)
     return _t(T, "file_available", project=proj.name, lead=_lead(tree, proj), coverage=coverage,
               sources=(("project.yaml, */harness.yaml, proofs/, counterexamples/ and notes/%s.md" % proj.name
@@ -1150,12 +1223,10 @@ def status_md(tree):
         d = proj.data
         c = _project_row_counts(proj)
         if d["status"] == "available":
-            # every fuzz target: OSS-Fuzz's, the project's own and those OSS Verify builds; not the API driver
+            # every fuzz target: OSS-Fuzz's, the project's own and those OSS Verify builds, the API driver among them
             targets = proj.targets(facts.OSS_FUZZ_ORIGINS + ("oss-verify",))
             inc = sum(1 for e in targets if e["status"] == "included")
             t = "%d of %d" % (inc, len(targets))
-            if any(e["name"] == names.API_DRIVER and e["status"] == "included" for e in proj.entries()):
-                t += " + API driver"
             bins = "%d" % _n_builds(proj, True)
             held = _n_builds(proj, False)
             if held:
@@ -1225,11 +1296,11 @@ def readme(tree):
         shown = [render.lower_first(ex.harness.data["checks"][ord(x) - 97]["what"].rstrip(".")) for x in letters[:2]]
         if len(letters) > 2:
             shown[-1] += " (and %s more)" % render.plural(len(letters) - 2, "check", "checks")
-        # in a Rust or Python fuzz target a failed assertion in a call of the fuzz target exits with status 79, which
-        # `exits: any` allows (a Python one before the first call exits with status 80)
+        mode = _input_mode(ex.data)
         never = _t(T, "example_never_any" if _allows_failure_exit(ex.harness, ex.data) else "example_never")
         words = _t(T, "example_binds" if letters else "example_plain", build=names.BUILD_WORDS[ex.data["builds"][0]],
                    exits=_exits_words(ex.data), budget=shapes.HALTS_BUDGET[1], harness=ex.harness.name,
+                   input_mode=mode, premises="all three are premises" if mode else "both are premises",
                    whats="; ".join(shown), never=never)
         example = _t(T, "example", example_id=ex.id, example_path="%s/Statements.v" % ex.harness.dir,
                      example_words=words, example_name=ex.name + params, example_body=body)
@@ -1250,7 +1321,7 @@ def readme(tree):
     if not unreleased:
         lps_version, lps_plain = "version %s" % sem["version"], "%s %s" % (sem["name"], sem["version"])
     elif published:
-        at = "commit [`%s`](%s/commit/%s)" % (sem["commit"][:12], sem["repository"], sem["commit"])
+        at = _model_commit(sem)
         lps_version, lps_plain = at, "%s at %s" % (sem["name"], at)
     else:
         lps_version = "the version the checker image pins (not released yet)"
@@ -1288,6 +1359,25 @@ def readme(tree):
     not_in_oss_fuzz = tree.not_in_oss_fuzz()
     projects = render.join_words("[`%s`](projects/%s/)" % (n, n) for n in not_in_oss_fuzz)
     any_port = any(facts.port(p) for p in tree.projects.values())
+    # the projects and the harnesses at a model of their own (OSSV-769, OSSV-775), which the README names apart from
+    # release.yaml's model, each by the file that names it; while none names one the text is what it always was
+    own, own_harnesses = _own_models(tree), _own_harness_models(tree)
+    own_names = render.join_words("`%s`" % n for n, _m in own)
+    harness_names = render.join_words("`%s`" % u for u, _m in own_harnesses)
+    of_project = collections.defaultdict(list)   # project: its harnesses at their own model, as the README names them
+    for u, _m in own_harnesses:
+        of_project[u.split("/", 1)[0]].append("`%s`" % u)
+    rows = [_t(T, "own_model_row", project=n, commit=_model_commit(m.semantics), checker=m.checker,
+               but=_t(T, "own_model_row_but", harnesses=render.join_words(of_project[n])) if of_project.get(n) else "")
+            for n, m in own]
+    rows += [_t(T, "own_model_harness_row", unit=u, commit=_model_commit(m.semantics), checker=m.checker)
+             for u, m in own_harnesses]
+    own_rows = "".join("\n" + row for row in rows)
+    which = ("both" if own and own_harnesses else "harnesses" if own_harnesses else "projects" if own else None)
+    # the fuzz target "Check a proof" checks is checked in its own checker: its harness's, else its project's
+    checked_harness = (tree.projects[checked[0]].harnesses.get(checked[1]) if checked[0] in tree.projects else None)
+    checked_model = checked_harness.own_model() if checked_harness is not None else None
+    checked_unit_image = checked_model.checker if checked_model else r["images"]["checker"]
     # the sentence that names the kinds of statement gives the classifier statements a clause once the tree has one
     classifier = any(s.kind in shapes.CLASSIFIER_KINDS for s in stmts)
     return _t(T, "file", record_place=_t(T, "record_place_" + tree.layout),
@@ -1318,11 +1408,22 @@ def readme(tree):
               not_checkable="" if published else _t(T, "not_checkable"),
               lps_name=sem["name"], lps_version=lps_version, lps_plain=lps_plain, lps_commit8=sem["commit"][:8],
               rocq_version=r["rocq"]["version"], four_builds=four_builds, checker_image=r["images"]["checker"],
+              one_model=_t(T, {"both": "one_model_but_both", "harnesses": "one_model_but_harnesses",
+                               "projects": "one_model_but", None: "one_model"}[which],
+                           projects=own_names, harnesses=harness_names,
+                           fuzz_targets="the fuzz target" if len(own_harnesses) == 1 else "the fuzz targets"),
+              lps_but=_t(T, "lps_but_harnesses" if own_harnesses else "lps_but") if which else "",
+              own_model_rows=own_rows,
+              own_model_trust=_t(T, {"both": "own_model_trust_both", "harnesses": "own_model_trust_harnesses",
+                                     "projects": "own_model_trust"}[which], projects=own_names,
+                                 harnesses=harness_names) if which else "",
+              docker_check=_docker_check(checked_unit_image, "%s/%s" % checked),
+              # each page of a fuzz target at a model of its own gives its own command (harness_readme)
+              check_own_model="\n" + _t(T, "check_own_model") + "\n" if which else "",
               example_id=eid, example_revision=erev,
               # "Check a proof" fetches and checks a proved fuzz target the release carries (a held one is cut from
               # the proofs, so it is never named); the fetch comment lines up at one column whatever its name
-              fetch_command=_padded("./oft fetch %s" % checked[0], 37),
-              check_command="./oft check %s/%s" % checked) + "\n"
+              fetch_command=_padded("./oft fetch %s" % checked[0], 37)) + "\n"
 
 
 def _padded(command, width):
@@ -1374,15 +1475,19 @@ def index_files(tree):
         c = _project_row_counts(proj)
         prow.append([proj.name, d["language"], d["status"], d.get("reason") or "-", len(targets),
                      sum(1 for e in targets if e["status"] == "included"),
-                     "yes" if any(e["name"] == names.API_DRIVER and e["status"] == "included"
-                                  for e in proj.entries()) else "no",
+                     "yes" if any(_api_driver(proj.harnesses[e["name"]]) for e in proj.entries()
+                                  if e["status"] == "included" and e["name"] in proj.harnesses) else "no",
                      _n_builds(proj, True), _n_builds(proj, False),
                      c["n"], c["open"], c["proved"], c["false"], c["suspected"], c["model_gap"], c["withheld"]])
+    r = tree.release
     for h in tree.harnesses():
         c = _counts(h.statements.values())
+        # the unit's model commit and checker (D1 of OSSV-798): its own (facts.Harness.own_model), else release.yaml's
+        m = h.own_model()
         hrow.append([h.project.name, h.name, h.data["origin"], ",".join(b for b, _ in h.builds()) or "-",
                      c["n"], c["open"], c["proved"], c["false"], c["suspected"], c["model_gap"], c["withheld"],
-                     ",".join(h.data.get("model_gap", [])) or "-"])
+                     ",".join(h.data.get("model_gap", [])) or "-",
+                     m.commit if m else r["semantics"]["commit"], m.checker if m else r["images"]["checker"]])
         for s in _order(h):
             d = s.data
             ex = d.get("exits", "-")
@@ -1405,7 +1510,8 @@ def index_files(tree):
                                       "api_driver", "binaries", "binaries_withheld", "statements", "open", "proved",
                                       "false", "suspected_false", "blocked_by_model", "withheld"], prow)
     out["index/harnesses.tsv"] = _tsv(["project", "harness", "origin", "builds", "statements", "open", "proved",
-                                       "false", "suspected_false", "blocked_by_model", "withheld", "model_gap"], hrow)
+                                       "false", "suspected_false", "blocked_by_model", "withheld", "model_gap", "model",
+                                       "checker"], hrow)
     out["index/statements.tsv"] = _tsv(["id", "kind", "builds", "reading", "exits", "status", "detail", "revision",
                                         "fingerprint", "proof"], srow)
     out["index/binaries.tsv"] = _tsv(["project", "harness", "build", "file", "status", "withheld_reason", "bytes",
@@ -1414,7 +1520,7 @@ def index_files(tree):
                                                       "text_in_binary", "binds", "where", "what"], crow)
     out["index/STATUS.md"] = status_md(tree)
     proved = proved_rows(tree)
-    out["index/PROOFS.md"] = proofs_md(proved)
+    out["index/PROOFS.md"] = proofs_md(tree, proved)
     out["index/proofs.tsv"] = proofs_tsv(proved)
     issues = ["<!-- generated by oft generate; do not edit -->", "# Known issues", "",
               "Every statement in this release that is not open or proved.", "",
@@ -1467,13 +1573,37 @@ def proved_rows(tree):
     return rows
 
 
-def proofs_md(rows):
+def proofs_md(tree, rows):
+    # the proofs at a model of their own are listed with that model and its checker, by the file that names it: a
+    # harness's own by its fuzz target and its harness.yaml (OSSV-775), a project's own by the project and its
+    # project.yaml (OSSV-769), for the proved fuzz targets of it that take it; while no proof is at one, the text is
+    # what it always was
+    proved = [tree.projects[r["library"]].harnesses[r["entry"]] for r in rows]
+    harnesses = _own_harness_models(tree, proved)
+    mine = {u for u, _m in harnesses}
+    own = _own_models(tree, {h.project.name for h in proved if "%s/%s" % (h.project.name, h.name) not in mine})
+    uses = "Every proof uses the LPS version and the checker image that [release.yaml](../release.yaml) names"
+    if own and harnesses:
+        uses += (", except the proofs of these fuzz targets and projects, which use the LPS commit and the checker "
+                 "image that the fuzz target's own `harness.yaml` names, else its project's `project.yaml`:")
+    elif harnesses:
+        uses += (", except the proofs of these fuzz targets, which use the LPS commit and the checker image that "
+                 "their own `harness.yaml` names:")
+    elif own:
+        uses += (", except the proofs of these projects, which use the LPS commit and the checker image that their own "
+                 "`project.yaml` names:")
+    else:
+        uses += "."
     out = ["<!-- generated by oft generate; do not edit -->", "# The proved entry points", "",
            "One row for each entry point that has a proof. [README.md](../README.md#the-theorem-in-words) says what "
-           "the statements mean, and [docs/statements.md](../docs/statements.md) gives each form. Every proof uses "
-           "the LPS version and the checker image that [release.yaml](../release.yaml) names.", "",
-           "| library | entry point | statements proved | system-call failures the statements allow | binaries | proof |",
-           "|---|---|---|---|---|---|"]
+           "the statements mean, and [docs/statements.md](../docs/statements.md) gives each form. " + uses, ""]
+    if own or harnesses:
+        out += ["- `%s`: LPS %s, in the checker image `%s` ([harness.yaml](../projects/%s/harness.yaml))"
+                % (u, _model_commit(m.semantics), m.checker, u) for u, m in harnesses]
+        out += ["- `%s`: LPS %s, in the checker image `%s` ([project.yaml](../projects/%s/project.yaml))"
+                % (n, _model_commit(m.semantics), m.checker, n) for n, m in own] + [""]
+    out += ["| library | entry point | statements proved | system-call failures the statements allow | binaries | proof |",
+            "|---|---|---|---|---|---|"]
     for r in rows:
         stmts = ", ".join("`%s`" % s.name for s in r["statements"])
         out.append("| %s | %s | %s ([statements](../%s)) | %s | [build record](../%s) | [%s](../%s) |" % (
@@ -1514,9 +1644,6 @@ def render_all(tree):
     out.update(index_files(tree))
     for proj in tree.projects.values():
         out[os.path.join(proj.dir, "README.md")] = project_readme(tree, proj)
-        if proj.data["status"] == "available" and "assets" in proj.data:
-            out[os.path.join(proj.dir, names.opam_package(tree.opam_stem, proj.name) + ".opam")] = \
-                project_opam(tree, proj)
     for h in tree.harnesses():
         out[os.path.join(h.dir, "README.md")] = harness_readme(tree, h)
         if "distribution" in h.data:
@@ -1532,6 +1659,9 @@ def render_all(tree):
         out[os.path.join(h.dir, "images", "dune")] = claims.images_dune(h.tree.namespace, h.project.name, h.name,
                                                                         h.data)
         out[os.path.join(h.dir, "Statements.v")] = statements_v(h)
+        if any(shapes.scripted(s.data) for s in h.statements.values() if s.rendered()):
+            out[os.path.join(h.dir, shapes.SCRIPTED_SHAPES + ".v")] = claims.scripted_shapes_v(
+                h.tree.namespace, h.project.name, h.name)
         ch = characterise_v(h)
         if ch is not None:
             out[os.path.join(h.dir, "Characterise.v")] = ch

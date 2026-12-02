@@ -36,8 +36,12 @@
     free-text     every free-text field has a place in the rendering
     proofs        no axioms, admits, plugins or file effects in a fuzz target's
                   proofs folder, no file reads (Load, Cd, Extra Dependency) in
-                  the generated Rocq files of projects/, and no wall-clock
-                  limits in a Rocq file
+                  the generated Rocq files of projects/, no wall-clock
+                  limits in a Rocq file, and nothing but a theory's name,
+                  package and theories and an include_subdirs mode in a build
+                  file oft check builds from: a statement folder's dune, the
+                  proofs folder's barrier dune and a proof library's lib/dune
+                  (scan_build_file)
     licence       a proof file's licence lines agree with NOTICE, or, in a
                   third-party proof file, with its row of
                   tools/oft/third-party-proofs.yaml, which pins its bytes,
@@ -64,12 +68,43 @@
                   counted and reported rather than passed in silence
                   (scan_read_from, split_donors)
     withheld      a withheld item shows no detail anywhere
-    records       (--release) every proof's build record is complete and says
-                  what the facts say of its binaries and what built them
+    held          (with --changed, in the internal tree) no file a change
+                  touches names what the release holds back where the
+                  release keeps it, read as `oft release-tree`'s search
+                  reads it, with the cut's own needles and plan (check_held)
+    model-field   a project or a harness names its own model and checker
+                  (unitmodel.py) in its project.yaml or harness.yaml with
+                  both semantics and images.checker or neither, the package
+                  release.yaml names at another commit, a checker images.yml
+                  pushes, each block's key a line `semantics:` or `images:`
+                  and nothing else, and a harness.yaml's two blocks its last
+                  top-level entries
+    model-import  a Rocq file at one model requires no file checked at
+                  another: a fuzz target's file no file of another fuzz
+                  target at another model, of its own project or another,
+                  nor, at a model other than release.yaml's, a file of
+                  theories/ but Shapes.v, Images.v, Driver.v and
+                  ClassifierShapes.v, or of tests/ (check_model_import)
+    records       each build record names its project.yaml's binary archive
+                  and source archives, a port record (no fallback) its port
+                  and port archive, and a port-built project with a binary
+                  archive has a port archive; each port patch of a project
+                  that ships (one facts.hold does not hold whole) has the
+                  bytes of a patches entry of its project.yaml that is a fix
+                  disclosed upstream (reported or fixed-upstream, with a url)
+                  or build glue (not-a-defect), and port.patches follows the
+                  record's copy of the port's series (every lint, with or
+                  without --release: check_records_every_lint); (--release)
+                  every proof's build record is complete and says what the
+                  facts say of its binaries and what built them
+                  (check_records, check_static_asan)
     model         (--release) the checker image pins the hash of the model's
-                  files at release.yaml's commit, which model.yaml requires
+                  files at release.yaml's commit, which model.yaml requires,
+                  and each model commit a project or a harness names is a
+                  line of model.yaml whose hash its files have
     pins          (--release) each commit the release pins in another
-                  repository is on a branch or tag there
+                  repository, each model commit a project or a harness names
+                  among them, is on a branch or tag there
 
 The per-file text rules (private-data, links, proofs) read an internal path
 (is_internal: INTERNAL in paths.py, a row of the internal class or one of
@@ -84,6 +119,23 @@ information.
 Every rule fails when it examined nothing, but `records` in a tree with no
 proof and no build record.  `run` returns the findings; the command exits 1 if
 there is any.
+
+`oft lint` runs whole, or in one of two modes (Dispatch issue OSSV-887), each
+with or without --release.  The per-project mode (--project P, --inputs DIR)
+runs the rules whose findings read one project's files, for the projects it
+names, and gives only their findings; what those rules read of the rest of the
+tree and of the flags comes from each project's input file, which
+`oft lint-inputs` writes from the whole tree (write_inputs), and none of them
+reads the clock.  The cross-project mode (--cross-project) runs every other
+rule, as the whole run does, among them the two rules of a licence-pending
+entry that read the date (_settle_late), for every project's entries, and the
+per-project rules of each project that facts.load loads, or that a proof folder
+or a build record names, and that is no subject (a projects/<p> that is a
+symbolic link, or that git's exclude files leave out of walk).  The
+findings of the per-project mode for every project, with those of the
+cross-project mode, are the findings of the whole run, each one time.
+mode_files gives the files that each mode reads, and rule_files the paths whose
+change can change its findings (W4's path rule).
 
 A whole-tree run also prints, on stderr, how many proof files carry no licence
 line at all, in total and per fuzz target (bare_licence, bare_report).  That is
@@ -104,10 +156,12 @@ import bisect
 import collections
 import concurrent.futures
 import concurrent.futures.process
+import contextlib
 import datetime
 import functools
 import hashlib
 import ipaddress
+import json
 import multiprocessing
 import os
 import re
@@ -120,7 +174,7 @@ import time
 import urllib.parse
 
 from . import (deviation, facts, generate, layout, model, names, nsrename, paths, rocq, rules, schema, shapes, symbols,
-               urls, yamlio)
+               unitmodel, urls, yamlio)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -152,7 +206,9 @@ def walk(root):
     """Every file that could be committed, as relative paths: in a git
     checkout, the tracked files and the untracked ones .gitignore does not
     exclude; elsewhere, every file outside _build/, projects/*/bin/ and
-    projects/*/unpatched-bin/.
+    projects/*/unpatched-bin/.  Elsewhere a symbolic link to a directory is listed as a file and not entered, as git
+    lists it (os.walk lists it among the directories), so check_paths refuses it in a copy of a tree as it does in a
+    checkout (Dispatch issue OSSV-887, plan D13).
 
     A git that will not answer raises IndexUnreadable, and `run` turns that into a finding naming the tree.  It
     used to be `check=True`, which ended the whole lint with git's exit 128 and no message of this tool's: a
@@ -168,13 +224,15 @@ def walk(root):
     out = []
     for dp, dns, fns in os.walk(root):
         rel_dir = os.path.relpath(dp, root)
-        keep = []
+        keep, linked = [], []
         for d in sorted(dns):
             rel = os.path.normpath(os.path.join(rel_dir, d))
-            if not paths.ignored(rel):
+            if os.path.islink(os.path.join(dp, d)):
+                linked.append(d)
+            elif not paths.ignored(rel):
                 keep.append(d)
         dns[:] = keep
-        for f in sorted(fns):
+        for f in sorted(fns + linked):
             rel = os.path.normpath(os.path.join(rel_dir, f))
             if not paths.ignored(rel):
                 out.append(rel)
@@ -232,11 +290,11 @@ PORT_RECORD = re.compile(layout.PROOF_HARNESS_RE + "/provenance/port/")
 def verbatim(rel, text=None):
     """Bytes that ship as they are: the jargon and link rules do not apply.  Upstream copies (a harness's source/, the
     licence texts of a build record), the slice of its recipe a build record carries, and the files of
-    PINNED_VERBATIM when text is their pinned content.  The API driver's and an OSS Verify target's source are this
-    repository's own text, so they are held to those rules."""
+    PINNED_VERBATIM when text is their pinned content.  The source of a fuzz target OSS Verify builds (the API
+    driver's among them) is the port's own text: the callers hold it to those rules (oss_verify_source)."""
     if rel in PINNED_VERBATIM:
         return text is not None and hashlib.sha256(text.encode()).hexdigest() == PINNED_VERBATIM[rel]
-    return bool(re.match(r"projects/[^/]+/(?!api-driver/)[^/]+/source/", rel) or RECORD_COPY.match(rel))
+    return bool(re.match(r"projects/[^/]+/[^/]+/source/", rel) or RECORD_COPY.match(rel))
 
 
 # The directories this repository keeps to itself, whose text no release carries: `oft release-tree` removes each of
@@ -330,7 +388,11 @@ def scan_port_manifest(text, where):
 # /home/opam/ is the home of the user of the official OCaml/opam container
 # images that toolchain/*.Dockerfile builds on; it names no host.  /mnt/disks/
 # and /mnt/nvme/ are the data disks of our machines.
-HOST_PATH = re.compile(r"(?<![\w.~-])/(?:data|home(?!/opam\b)|srv|Users|root|mnt/disks|mnt/nvme)/[\w.@+-]+")
+# /legion is the volume of our agent pods (workspaces, scratch files, repository caches);
+# a path under it names a machine.
+# Unlike the paths before it, /legion has no slash after it. Do not add one. The release scanner
+# dev/stream/bin/ossv-binscan flags /legion with a slash on each side here, in the release tree and the checker image.
+HOST_PATH = re.compile(r"(?<![\w.~-])/(?:data|home(?!/opam\b)|srv|Users|legion|root|mnt/disks|mnt/nvme)/[\w.@+-]+")
 # The change ledgers (oft change-ledger): each records the paths of the logs and inputs it was summed from, on the
 # machine that summed it, so that it can be summed again there; `oft release-tree` removes changes/, so no host path
 # there reaches a release.  The other private-data shapes still count there.
@@ -447,16 +509,24 @@ def _internal_port_lines(tree, where, text):
     return frozenset(range(node.start_mark.line + 1, node.end_mark.line + 2))
 
 
-def _library_name(project):
-    """{the name of the project's library repository} for a project whose project.yaml says `release: private`, which
-    builds from the port's internal copy, and whose library.repository is the https URL of an ORG repository on GitHub,
-    owner and name alone: a library that is not public, which builds in the internal mode alone (OSSV-618).  Empty for
-    every other project.  The name is read as scan_shapes reads one (lower case, trailing dots and one .git off), and
-    there is none when what is left still ends in . or .git, or is the port's internal copy, which names only its own
-    fields (_internal_port_lines)."""
+def _private_internal(project):
+    """Whether project's project.yaml says `release: private` and the project builds from the port's internal copy
+    (build.oss_verify.repository): a library that is not public, which builds in the internal mode alone (OSSV-618).
+    Only such a project's files may name its own library (_library_name), and only its fuzz targets' source copies may
+    name the port's internal copy as free text (_internal_port_source)."""
     port = facts.port(project) if project is not None else None
-    if project is None or project.data.get("release") != "private" or not isinstance(port, dict) \
-            or port.get("repository") != schema.INTERNAL_PORT_REPOSITORY:
+    return (project is not None and project.data.get("release") == "private" and isinstance(port, dict)
+            and port.get("repository") == schema.INTERNAL_PORT_REPOSITORY)
+
+
+def _library_name(project):
+    """{the name of the project's library repository} for a project that is `release: private` and builds from the
+    port's internal copy (_private_internal), and whose library.repository is the https URL of an ORG repository on
+    GitHub, owner and name alone.  Empty for every other project.  The name is read as scan_shapes reads one (lower
+    case, trailing dots and one .git off), and there is none when what is left still ends in . or .git, or is the
+    port's internal copy, which names only its own fields (_internal_port_lines) and its fuzz targets' source copies
+    (_internal_port_source)."""
+    if not _private_internal(project):
         return frozenset()
     library = project.data.get("library")
     repo = library.get("repository") if isinstance(library, dict) else None
@@ -494,6 +564,18 @@ def _own_library(tree, where, text):
         return lambda no: rows.get(no, frozenset())
     own = _library_name(_project_of(tree, where)[0])
     return lambda no: own
+
+
+def _internal_port_source(tree, where):
+    """Whether where is a file of a fuzz target's source copy, projects/<p>/<h>/source/ (one place in either layout),
+    of a project that is `release: private` and builds from the port's internal copy (_private_internal): the
+    condition under which its files may name its own library (_own_library).  That copy is the harness's own bytes,
+    and the harness may name the port's internal copy, which builds it (as the repository it reads a default corpus
+    from, say), so each line of the file may name that copy as owner/name (scan_shapes).  No other file may, but the
+    two fields of _internal_port_lines: no release carries the project's files."""
+    project, parts = _project_of(tree, where)
+    return (project is not None and len(parts) > 4 and parts[2] in project.harnesses and parts[3] == "source"
+            and _private_internal(project))
 
 
 def _repository_value(line, match):
@@ -535,8 +617,36 @@ def _key(text):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
+# For each private-data pattern of scan_shapes, the texts one of which each of its matches holds, searched with the
+# pattern's own IGNORECASE (whose folding is not str.lower's: it matches `ı` and `ſ` with i and s): a host path holds
+# one of its directories between two `/`, a key its BEGIN line, a token its prefix, a private address its first
+# octet (192.168 and 169.254 their first two), a theorem-labs path the organisation's name, a private host name `.`
+# and its suffix; an e-mail address holds `@`, which scan_shapes asks for itself.  scan_shapes searches a text with a
+# pattern only when the text holds one: searching each line of a proof's .v file with every pattern took 17 s of the
+# 33 s that lint's per-file rules took on 1,500 of them, more than half of a whole-tree lint, while almost no .v file
+# holds any of these texts (Dispatch issue INFRA-5358).  test_lint.py's PrivateDataGates plants every form of each
+# pattern.
+_SHAPE_TEXTS = {
+    # each directory between its two `/` written apart, so that this file holds no host path the release scan reads
+    HOST_PATH: tuple("/%s/" % d for d in ("data", "home", "srv", "Users", "legion", "root", "mnt/disks", "mnt/nvme")),
+    PRIVATE_KEY: ("-----BEGIN ",),
+    TOKEN: ("ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "AKIA", "xoxa-", "xoxb-", "xoxp-", "xoxr-", "xoxs-",
+            "AIza", "ya29."),
+    PRIVATE_IP: ("10.", "100.", "172.", "192.168.", "169.254."),
+    REPOSITORY_PATH: ("theorem-labs",),
+    PRIVATE_HOST_NAME: tuple("." + s for s in PRIVATE_SUFFIXES),
+}
+_SHAPE_GATES = {r: re.compile("|".join(re.escape(t) for t in texts), r.flags & re.IGNORECASE)
+                for r, texts in _SHAPE_TEXTS.items()}
+
+
+def _shapes_in(text, patterns):
+    """The (what, pattern) of PATTERNS that can match in TEXT: those whose _SHAPE_TEXTS it holds."""
+    return [(what, r) for what, r in patterns if _SHAPE_GATES[r].search(text)]
+
+
 def scan_shapes(text, where, source=False, internal=False, email_text=None, internal_port_lines=frozenset(),
-                host_paths=True, own_library=_no_library):
+                host_paths=True, own_library=_no_library, internal_port_source=False):
     """private-data.  Upstream copies (source=True) keep their authors'
     addresses and their own example addresses, so there only paths, keys,
     tokens and private repository names count.  In a directory no release
@@ -551,7 +661,10 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
     where its inputs live and is removed by release-tree; every other shape
     still counts.  own_library: a function of a line's number, the repository
     names that line may name as its private project's own library's
-    (_own_library)."""
+    (_own_library).  internal_port_source: every line may name the port's
+    internal copy as owner/name, as a private project's source copy may
+    (_internal_port_source); else only the lines of internal_port_lines may,
+    as a repository key's value."""
     out = []
     # a key and a token are literal credential material: they count wherever they are written
     rx = [("a private key", PRIVATE_KEY), ("an access token", TOKEN)]
@@ -563,8 +676,11 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
             rx += [("a private address", PRIVATE_IP)]
             names += [("a private host name", PRIVATE_HOST_NAME)]
     markdown = urls.MARKDOWN.search(where) is not None
+    # the patterns this text can match in; an unescaped variant of a line, which may hold a name the text does not,
+    # is asked again below
+    rx_here, names_here = _shapes_in(text, rx), _shapes_in(text, names)
     for no, line in enumerate(text.split("\n"), 1):
-        for what, r in rx:
+        for what, r in rx_here:
             for m in r.finditer(line):
                 out.append(Finding("private-data", "%s:%d" % (where, no), what, key=_key(m.group())))
         seen, variants = set(), [line]
@@ -572,7 +688,7 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
             variants.append(urls.unescape_markdown(line))
         variants += [urllib.parse.unquote(urls.unescape(v)) for v in variants if "%" in v or "&" in v]
         for variant in dict.fromkeys(variants):
-            for what, r in names:
+            for what, r in names_here if variant is line else _shapes_in(variant, names):
                 for m in r.finditer(variant):
                     if r is REPOSITORY_PATH:
                         if _github_org_page(variant, m):
@@ -580,8 +696,8 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
                         name = (m.group(1) or m.group(2)).lower().rstrip(".").removesuffix(".git")
                         bare = m.group(1) is not None and m.group()[:1].lower() == "t"
                         if name in PUBLIC_REPOS or name in own_library(no) or (
-                                no in internal_port_lines and bare and name == INTERNAL_PORT_REPO
-                                and _repository_value(variant, m)):
+                                bare and name == INTERNAL_PORT_REPO and (internal_port_source or (
+                                    no in internal_port_lines and _repository_value(variant, m)))):
                             continue
                     if r is PRIVATE_HOST_NAME and _ordinary_code_name(where, variant, m):
                         continue
@@ -589,8 +705,9 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
                         seen.add(m.group().lower())
                         out.append(Finding("private-data", "%s:%d" % (where, no), what, key=_key(m.group())))
     if not source:
-        for no, line in enumerate((text if email_text is None else email_text).split("\n"), 1):
-            for m in EMAIL.finditer(line):
+        mail = text if email_text is None else email_text
+        for no, line in enumerate(mail.split("\n") if "@" in mail else (), 1):
+            for m in EMAIL.finditer(line) if "@" in line else ():
                 if EMAIL_OK.search(m.group()):
                     continue
                 # user:password@host or user@host after a scheme's //: a URL's user information, which can be
@@ -707,16 +824,22 @@ def public_repository(u):
     return len(parts) > 2 and parts[1] == "theorem-labs" and parts[2].removesuffix(".git") in PUBLIC_REPOS
 
 
+def _segment_prefix(path, n):
+    """Whether path[:n], a prefix of path, ends where a segment of path ends: it is the whole path, ends in /, or /
+    follows it in path.  What _prefix_of asks with segment=True, and so the prefixes that admitting looks up."""
+    return n == len(path) or (n > 0 and path[n - 1] == "/") or path[n] == "/"
+
+
 def _prefix_of(u, allowed, segment=False):
     """Whether allowed (a URL) names the same scheme, host and port as u and a prefix of its path; with segment=True,
-    a prefix that ends where a path segment ends."""
+    a prefix that ends where a path segment ends (_segment_prefix)."""
     try:
         a = urls.parse(allowed)
     except urls.Unreadable:
         return False
     if a is None or (u.scheme, u.host, u.port) != (a.scheme, a.host, a.port) or not u.path.startswith(a.path):
         return False
-    return not segment or len(u.path) == len(a.path) or a.path.endswith("/") or u.path[len(a.path)] == "/"
+    return not segment or _segment_prefix(u.path, len(a.path))
 
 
 def sanitizer_url(ref):
@@ -762,45 +885,76 @@ def _bases(where):
     return [urls.parse(b) for b in bases]
 
 
+def link_targets(text, where):
+    """(link, target) of each link a reader can follow in text, the file at where (urls.links): an absolute URL alone,
+    and a Markdown or HTML link against each page that shows the file (_bases), in that order.  target is what a
+    browser opens for it (urls.parse): None for a link that opens nothing, and False for one that urls.parse cannot
+    read for sure.  What scan_links judges, and what write_inputs asks of the facts' URLs for a project's files."""
+    bases = None
+    for link in urls.links(text, bool(urls.MARKDOWN.search(where))):
+        if link.kind == "link":
+            bases = bases or _bases(where)
+        for base in (bases if link.kind == "link" else [None]):
+            try:
+                target = urls.parse(link.ref, base)
+            except urls.Unreadable:
+                target = False
+            yield link, target
+
+
 def scan_links(text, where, known, strict=True, own_library=_no_library):
-    """links.  Every link a reader can follow (urls.links), judged by what a browser opens for it: an absolute URL
+    """links.  Every link a reader can follow (link_targets), judged by what a browser opens for it: an absolute URL
     alone, a Markdown or HTML link against each page that shows the file, and another reading of the same text
     (GitHub's extent of a bare URL, the text with character references decoded, a line of Markdown as GitHub shows
     its text) for privacy only.  A URL urls.parse cannot read for sure is refused wherever this rule reads; one that
     opens nothing, only in rendered text, docs and facts (strict), and only as an absolute URL.  One finding per line
     and target.  own_library: as scan_shapes takes it, of the link's line."""
     out, reported, judged = [], set(), set()
-    bases = None
-    for link in urls.links(text, bool(urls.MARKDOWN.search(where))):
-        if link.kind == "link":
-            bases = bases or _bases(where)
-        targets = []
-        for base in (bases if link.kind == "link" else [None]):
-            try:
-                targets.append(urls.parse(link.ref, base))
-            except urls.Unreadable:
-                targets.append(False)
-        for target in targets:
-            key = (link.line, link.ref if target is None or target is False else str(target))
-            if (key, link.kind == "reading") in judged:
-                continue
-            judged.add((key, link.kind == "reading"))
-            if target is False:
-                ok = False
-            elif target is None:
-                ok = link.kind != "url" or not strict
-            else:
-                ok = judge(target, known, strict, full=link.kind != "reading", ref=link.ref,
-                           own_library=own_library(link.line))
-            if not ok and key not in reported:
-                reported.add(key)
-                out.append(Finding("links", "%s:%d" % (where, link.line),
-                                   "a link that is not on the allowlist: %s" % link.text))
+    for link, target in link_targets(text, where):
+        key = (link.line, link.ref if target is None or target is False else str(target))
+        if (key, link.kind == "reading") in judged:
+            continue
+        judged.add((key, link.kind == "reading"))
+        if target is False:
+            ok = False
+        elif target is None:
+            ok = link.kind != "url" or not strict
+        else:
+            ok = judge(target, known, strict, full=link.kind != "reading", ref=link.ref,
+                       own_library=own_library(link.line))
+        if not ok and key not in reported:
+            reported.add(key)
+            out.append(Finding("links", "%s:%d" % (where, link.line),
+                               "a link that is not on the allowlist: %s" % link.text))
     for no, line in enumerate(text.split("\n"), 1):
         for m in GHCR.finditer(line):
             if not m.group(1).startswith("oss-fuzz-theorems-"):
                 out.append(Finding("links", "%s:%d" % (where, no), "an image that is not one of ours: %s" % m.group()))
     return out
+
+
+def fact_url_index(known):
+    """{(scheme, host, port, path): [each URL of known that urls.parse reads so]}: what _prefix_of compares of an
+    allowed URL, for admitting."""
+    index = {}
+    for k in known:
+        try:
+            a = urls.parse(k)
+        except urls.Unreadable:
+            continue
+        if a is not None:
+            index.setdefault((a.scheme, a.host, a.port, a.path), []).append(k)
+    return index
+
+
+def admitting(u, index):
+    """Each URL of index (fact_url_index) k with _prefix_of(u, k, segment=True), for the parsed link u: the URLs that
+    judge finds among the facts' for u.  Such a k has u's scheme, host and port, and a path that is a prefix of u's that
+    _segment_prefix admits; so only those prefixes are looked up."""
+    path = u.path
+    for n in range(len(path) + 1):
+        if _segment_prefix(path, n):
+            yield from index.get((u.scheme, u.host, u.port, path[:n]), ())
 
 
 # ------------------------------------------------------------------- proofs
@@ -1513,6 +1667,101 @@ def scan_project_rocq(text, where):
     return _file_commands(rocq.strip(text), where, "proofs", "a file of projects/")
 
 
+# The build files oft check builds a fuzz target's proofs from, in either layout: the statement folder's dune, which is
+# the statement theory; the barrier dune of the per-project proofs folder, which shuts that folder out of it; and the
+# proof library's lib/dune (check._guard_above, check._lib_targets).
+BUILD_FILE = re.compile(r"(?:projects/[^/]+/[^/]+/(?:proofs/)?|%s/lib/)dune" % layout.PROOF_HARNESS_RE)
+# What such a file may hold: the rule of check.build_file_problems in pull request #2900 (OSSV-688), which oft check
+# applies itself once that merges.  At most one rocq.theory stanza, whose fields are name,
+# package and theories alone, each of plain names, and at most one include_subdirs stanza of a mode.  A (flags ...)
+# field there, or an (env ...) stanza, reaches `rocq compile` of the statements or of the library, and the audit cannot
+# see every flag: a library typed with -impredicative-set loads into the wrapper without a word, since Rocq 9.2.0
+# checks only the rewrite-rules flag of a library it loads (kernel/safe_typing.ml, check_flags_for_library), and Print
+# Assumptions names no constant typed under it (vernac/assumptions.ml).  The set is written here, not read from the
+# templates: generate --check holds each of these files to its template's rendering, so a template that renders a
+# field puts that field in a file this rule reads.
+THEORY_FIELDS = ("name", "package", "theories")
+SUBDIRS_MODES = ("no", "unqualified", "qualified")
+# The reader takes blanks, ; comments, parentheses and atoms of printable ASCII but ( ) ; " # |, and stops at anything
+# else: a string, a block string, #| and #; (comments to some dune versions) and any other character are refused, not
+# read, so nothing dune reads otherwise than this reader does gets through.
+_DUNE_TOKEN = re.compile(r"[ \t\r\n\f]+|;[^\n]*|[()]|[!$-'*-:<-{}~]+")
+_DUNE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
+
+
+def _dune_forms(text):
+    """The forms of the build file text as nested lists of atoms (_DUNE_TOKEN); ValueError for text it does not
+    read."""
+    top, stack, i = [], [], 0
+    cur = top
+    while i < len(text):
+        m = _DUNE_TOKEN.match(text, i)
+        if m is None:
+            raise ValueError("%r at character %d is not read here" % (text[i], i))
+        tok, i = m.group(), m.end()
+        if tok == "(":
+            stack.append(cur)
+            cur.append([])
+            cur = cur[-1]
+        elif tok == ")":
+            if not stack:
+                raise ValueError("a ')' with no '('")
+            cur = stack.pop()
+        elif tok[0] not in " \t\r\n\f;":
+            cur.append(tok)
+    if stack:
+        raise ValueError("a '(' with no ')'")
+    return top
+
+
+def _shown(form):
+    return form if isinstance(form, str) else "(%s)" % " ".join(_shown(f) for f in form)
+
+
+def build_file_problems(text):
+    """What in text, a build file oft check builds from (BUILD_FILE), THEORY_FIELDS and SUBDIRS_MODES do not allow
+    (the comment above them), one line each; [] when nothing.  A text the reader cannot read is one problem."""
+    try:
+        stanzas = _dune_forms(text)
+    except ValueError as e:
+        return ["it cannot be read: %s" % e]
+    out, seen = [], set()
+    for s in stanzas:
+        head = s[0] if isinstance(s, list) and s and isinstance(s[0], str) else None
+        if head not in ("rocq.theory", "include_subdirs"):
+            out.append("%s is no rocq.theory or include_subdirs stanza" % _shown(s))
+        elif head in seen:
+            out.append("a second %s stanza" % head)
+        elif head == "include_subdirs":
+            if len(s) != 2 or s[1] not in SUBDIRS_MODES:
+                out.append("%s names no mode of %s" % (_shown(s), ", ".join(SUBDIRS_MODES)))
+        else:
+            fields = set()
+            for f in s[1:]:
+                name = f[0] if isinstance(f, list) and f and isinstance(f[0], str) else None
+                values = f[1:] if name else []
+                if name not in THEORY_FIELDS:
+                    out.append("%s in rocq.theory, which may hold only %s" % (
+                        _shown(f), ", ".join("(%s ...)" % n for n in THEORY_FIELDS)))
+                elif name in fields:
+                    out.append("a second (%s ...) in rocq.theory" % name)
+                elif (not values or (name != "theories" and len(values) != 1)
+                      or not all(isinstance(v, str) and _DUNE_NAME.fullmatch(v) for v in values)):
+                    out.append("%s in rocq.theory names %s" % (
+                        _shown(f), "no list of plain names" if name == "theories" else "no one plain name"))
+                fields.add(name)
+        seen.add(head)
+    return out
+
+
+def scan_build_file(text, where):
+    """proofs.  One finding for each thing the build file text at where (BUILD_FILE) holds that build_file_problems
+    does not allow, naming it."""
+    return [Finding("proofs", where, "%s; oft check builds from this file, so it holds a theory's name, package and "
+                                     "theories and an include_subdirs mode alone" % p)
+            for p in build_file_problems(text)]
+
+
 # -------------------------------------------------------- contract-literals
 
 # A contract file: the contract of one function, <fn>_c.v, under the Prog/ folder of a fuzz target's proof library for
@@ -1970,10 +2219,11 @@ def _link_refusal(full, rel, indexed):
 # And the files of the three checks that each pull request of the public repository gets, which OSSV-553's change,
 # the one after this one, adds: here first, since pr.yml lints a change by its base's rules.  The held-content
 # workflow scans the text a pull request adds for keys and names that must stay private; its scanner, its pattern
-# table, the lines no pattern may match and the digest of its private patterns are under .github/held/, and
-# held-content-private.yml runs the private patterns.  The statement-freeze and pin-coherence workflows have their
-# scripts under .github/guards/.  Each is named by its exact path, so a new file in .github/held/ or .github/guards/
-# has no class until a change names it; and a release carries them, since release_tree.INTERNAL does not name them.
+# table, the lines no pattern may match and the digest of its private patterns are under .github/held/.  The workflow
+# that scans the public repository's pull requests with the private patterns is internal (LINT_ONLY_INTERNAL, below;
+# Dispatch issue OSSV-898), and no release carries it.  The statement-freeze and pin-coherence workflows have their
+# scripts under .github/guards/.  Each is named by its exact path, so a new file in .github/held/ or .github/guards/ has
+# no class until a change names it; and a release carries them, since release_tree.INTERNAL does not name them.
 # The tests of the three checks, which OSSV-553 adds under tools/oft/tests/, have the class of a paths.TABLE row.
 # And the files of the public repository's review that Dispatch issue OSSV-612 adds and that no paths.TABLE row
 # matches (a row of paths.TABLE matches its other new files, such as docs/review-answer.md).  Under .github/review/:
@@ -1991,6 +2241,33 @@ def _link_refusal(full, rel, indexed):
 # that limit: each holds one step's run text byte for byte, and the step's whole `run:` calls it from the commit the
 # workflow runs from.  Here first, since pr.yml lints a change by its base's rules.  Each is named by its exact path, so
 # a new file in .github/scripts/ has no class until a change names it; a release carries them, as it carries pr.yml.
+# One script there is internal (LINT_ONLY_INTERNAL, below), so this list does not name it: the script of the step of the
+# stream_tools job that fetches the blobs the job's tests read, which holds the ids of two internal commits.  No release
+# carries it.
+# And the four scripts of pr.yml's unread_tables job, which OSSV-299's R6 adds with the job (pull request #3566):
+# unread-tables-touched.sh, unread-tables-overlay.sh, unread-tables-install.sh and unread-tables-ratchet.sh, each the
+# run text of one of the job's steps, as OSSV-299's R10 asks of a body over 10 lines.  Here first, for the same reason.
+# And .github/repo-pair-import-paths, a path of the move of this repository's export to the public repository
+# (Dispatch issue OSSV-602): here first, since pr.yml lints a change by its base's rules.  The export publishes the file
+# from .public/ (LINT_ONLY_INTERNAL, below).  Lint must admit the file on the public repository's main, where main-gate
+# runs lint on each pull request.  So it is hand and not internal, and the cut keeps it.  It is named by its exact path,
+# so a neighbour gets no class.
+# And .github/workflows/service.yml, which Dispatch issue OSSV-299 adds: a workflow that pr.yml and release-check.yml
+# call, which holds the jobs of a half of a run on the shared Rocq build service.  Here first, since pr.yml lints a
+# change by its base's rules; a release carries it, as it carries pr.yml, which calls it.  It is named by its exact
+# path, so a neighbour gets no class.
+# And .github/workflows/gateway-model-group.yml, which Dispatch issue OSSV-498 adds: a workflow that pr.yml calls,
+# which holds the model gateway's formal model's jobs of a merge queue group.  Here first, since pr.yml lints a change
+# by its base's rules; a release carries it, as it carries pr.yml, which calls it.  It is named by its exact path, so
+# a neighbour gets no class.
+# And .github/workflows/search-rows-rocq.yml, which Dispatch issue OSSV-464 adds: a workflow that pr.yml calls, which
+# holds the compiled rows' test job.  Here first, since pr.yml lints a change by its base's rules; a release carries it,
+# as it carries pr.yml, which calls it.  It is named by its exact path, so a neighbour gets no class.
+# And the files that OSSV-299's R10 adds: the five workflows that pr.yml calls once its jobs are split among them
+# (pr-check.yml, pr-after-lint.yml, pr-after-plan.yml, pr-drafts.yml and pr-queue.yml), the scripts under
+# .github/scripts/pr/ of the long step bodies that R10 moves out of pr.yml and those workflows, and the two scripts of
+# the check_rules job of .github/workflows/service.yml.  Here first, since pr.yml lints a change by its base's rules; a
+# release carries them, as it carries pr.yml.  Each is named by its exact path, so a neighbour gets no class.
 # And a project's NOTICE (PROJECT_NOTICE), which a maintainer writes for a project whose proof files are under it
 # (private_projects, scan_licence): here first, since pr.yml lints a change by its base's rules, and the change that
 # adds a NOTICE can pass only a lint whose base admits it.  No key reads it (keys.py reads a project's project.yaml
@@ -2005,7 +2282,6 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   "toolchain/rocq-patches/*.patch",
                   "dev/licence/**",
                   ".github/workflows/held-content.yml",
-                  ".github/workflows/held-content-private.yml",
                   ".github/held/held_content_scan.py",
                   ".github/held/detectors.tsv",
                   ".github/held/must-pass-lines.txt",
@@ -2033,6 +2309,9 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/lint-left-out.sh",
                   ".github/scripts/pr/lint-since.sh",
                   ".github/scripts/pr/lint-strip.sh",
+                  ".github/scripts/pr/lps-pin-labels.sh",
+                  ".github/scripts/pr/lps-pin-manifest.sh",
+                  ".github/scripts/pr/lps-pin-packages.sh",
                   ".github/scripts/pr/made-from-records.sh",
                   ".github/scripts/pr/made-from-tests.sh",
                   ".github/scripts/pr/plan-elsewhere.sh",
@@ -2064,9 +2343,21 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/unread-tables-overlay.sh",
                   ".github/scripts/pr/unread-tables-install.sh",
                   ".github/scripts/pr/unread-tables-ratchet.sh",
+                  ".github/repo-pair-import-paths",
+                  ".github/workflows/service.yml",
+                  ".github/workflows/gateway-model-group.yml",
+                  ".github/workflows/search-rows-rocq.yml",
+                  ".github/workflows/pr-check.yml",
+                  ".github/workflows/pr-after-lint.yml",
+                  ".github/workflows/pr-after-plan.yml",
+                  ".github/workflows/pr-drafts.yml",
+                  ".github/workflows/pr-queue.yml",
                   ".github/scripts/pr/plan-hold.sh",
                   ".github/scripts/pr/plan-workflow-size.sh",
+                  ".github/scripts/pr/plan-pr-head.sh",
+                  ".github/scripts/pr/plan-reach.sh",
                   ".github/scripts/pr/lint-base.sh",
+                  ".github/scripts/pr/tests-reviewed.sh",
                   ".github/scripts/pr/tests-released-pin.sh",
                   ".github/scripts/pr/check-work.sh",
                   ".github/scripts/pr/lps-pin-verifier-base.sh",
@@ -2084,6 +2375,9 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/rekey-own.sh",
                   ".github/scripts/pr/release-window-window.sh",
                   ".github/scripts/pr/release-window-drift.sh",
+                  ".github/scripts/pr/required-collect.sh",
+                  ".github/scripts/pr/service-check-rules-work.sh",
+                  ".github/scripts/pr/service-check-rules-tree.sh",
                   PROJECT_NOTICE)
 # What only this repository has, as paths.TABLE's internal rows are, that only lint judges, here for the same reason:
 # a row of paths.TABLE is part of the checker, and the INTERNAL of paths.py is made of those rows.  dev/enroll/, the
@@ -2106,31 +2400,87 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # dev/evals/, the tools that run this repository's evals (OSSV-643: dev/evals/paired-run/, the runner and the
 # sandbox of a paired run), which no check opens and no release carries, so the cut removes it whole and no unit's
 # key moves; and .github/workflows/paired-run.yml, the workflow that runs the paired run's tests.
-# The two files of OSSV-299, which moves the proof checks to the shared Rocq build service:
-# .github/workflows/rocq-release.yml, the release test on the service's test instance, the one workflow whose token the
-# service's release-test account accepts (INFRA-4207); and .github/theorem-rule-classes.tsv, the table of memory classes
-# that the service's client `theorem check` reads at the commit it checks (OSSV-654).  `oft check` opens neither, so no
-# release carries them.  No public check reads the table: the public checks run the public README's command with no
-# build service.  And a commit with no table gives every action `std`, which can make an action fail at its memory limit
-# but never make a check pass.
+# repo-pairs/ and nine workflows of the move of this repository's export to the public repository (Dispatch issue
+# OSSV-602): here first, since pr.yml lints a change by its base's rules.  They are the parts and the workflows of the
+# repository pair on this repository's side, so no release carries them: the cut removes them, and lint reads them for
+# secrets alone.  repo-pairs/ holds the parts of the pair.  Dispatch issue OSSV-860 adds it with four workflows:
+# .github/workflows/repo-pair-export.yml, .github/workflows/repo-pair-import.yml,
+# .github/workflows/repo-pair-preview.yml and .github/workflows/repo-pair-scan.yml.  Dispatch issue OSSV-862 adds
+# .github/workflows/maintainer-holds.yml, .github/workflows/repo-pairs-ready.yml,
+# .github/workflows/public-projection.yml and .github/workflows/public-scan.yml.  The last pull request of Dispatch
+# issue OSSV-602 adds .github/workflows/release-pull-request.yml.  Each workflow is named by its exact path, so a
+# neighbour gets no class.
+# .public/ is a path of the same move (Dispatch issue OSSV-602): the public text of files that the export publishes at
+# other paths.  Dispatch issue OSSV-862 commits its first files, so it is here first for the same reason.  The paths
+# rule gives each file of .public/ the class internal at its .public/ path, and its byte rules read that path too: the
+# size cap, and the refusal of a NUL byte, of an ELF file and of a Git LFS pointer.  The cap is facts.file_cap of the
+# .public/ path, for example 5,242,880 bytes for .public/index/statements.tsv against 67,108,864 for
+# index/statements.tsv.  No lint exception clears a paths finding.  The per-file text rules read each file of .public/
+# for a private key or an access token alone (SECRETS),
+# as they read every internal path.  At a .public/ path, the text rules that depend on where a path starts would judge
+# the file wrongly, so they do not read it.  Another check judges the published text: the public repository's CI lints
+# the published tree at its real paths.  Later pull requests of the move add two more checks.  The guard of the export
+# (Dispatch issue OSSV-860) reads the lines that each export commit adds.  The check public-projection (Dispatch issue
+# OSSV-862) holds each file of .public/ equal to what the cut writes.  The cut removes .public/, so no release carries
+# the directory at its own path.
+# .github/workflows/rocq-release.yml, the release test of the shared Rocq build service (OSSV-299) on the service's
+# test instance, the one workflow whose token the service's release-test account accepts (INFRA-4207).  `oft check`
+# does not open it, so no release carries it.
 # The two files of the CI reviewer, which the pull request of Dispatch issue OSSV-774 adds:
 # .github/workflows/ci-review.yaml, the caller that runs agent-infra's CI reviewer on each pull request that Legion does
 # not run, and .github/ci-review.md, the rules file that holds this repository's own check for that reviewer.
 # `oft check` opens neither.  No release carries them, because the public repository can use neither: the caller calls a
 # workflow of agent-infra, and the rules file holds this repository's own check for agent-infra's CI reviewer.
+# .github/workflows/platform-release.yml, which the pull request of Dispatch issue OSSV-838 adds: the release workflow
+# of this repository, which makes each platform release from this repository's main.  It is here first, since
+# pr.yml lints a change by its base's rules.  It never ships: only this repository makes a release, as with
+# publish.yml and publish-gate.yml, which paths.py holds internal.
 # .github/workflows/held-refscan.yml, the daily scan of the public refs for held fuzz targets, which the pull request
 # of Dispatch issue OSSV-377 adds: the cut removes it too.
+# .github/workflows/held-content-private.yml, the scan of the public repository's pull requests with the private rows,
+# which no release carries (Dispatch issue OSSV-898).  It runs in this repository alone, so the cut removes it too.
 # .github/workflows/verdicts.yml, the one writer of the store of build-cluster results (Dispatch issue OSSV-832), which
 # no check opens and no release carries: here first, since pr.yml lints a change by its base's rules, and the cut
 # removes it too.
+# .github/workflows/rocq-dev.yml, which the pull request of Dispatch issue OSSV-868 adds: the weekly check of every
+# unit on a checker built from upstream Rocq's dev, which gates nothing and calls agent-infra's CI route; it is here
+# first, since pr.yml lints a change by its base's rules; no release carries it.
+# .github/workflows/dequeued.yml, which the pull request of Dispatch issue INFRA-5358 adds: on pull_request_target's
+# `dequeued`, it cancels the pr.yml runs of the merge queue groups a pull request left.  The public repository has no
+# merge queue, so no release carries it; it is here first, since pr.yml lints a change by its base's rules.
 # .github/README.md, the page GitHub shows on this repository's front page in place of the root README.md, which
 # OSSV-668 stops committing: here first, since pr.yml lints a change by its base's rules.  It is internal, so the cut
 # removes it, and a release's front page is its own rendered README.md.  It is named by its exact path.
-LINT_ONLY_INTERNAL = ("dev/enroll/**", ".github/rekey-window", "dev/gateway-model/**",
+# .github/workflows/candidate.yml, the workflow that makes a release candidate at each push to this repository's main
+# (Dispatch issue OSSV-892), which no check opens and no release carries: here first, since pr.yml lints a change by
+# its base's rules, and the cut removes it too.
+# .github/actions/check-route/action.yml, the internal local action that the pull request of Dispatch issue OSSV-1011
+# adds: it holds the route of the proof checks of a pull request and calls agent-infra's action, which the public
+# repository cannot use.  It is here first, since pr.yml lints a change by its base's rules.  It is named by its exact
+# path, so a neighbour gets no class.  No release carries it, so the cut removes it too.
+# .github/scripts/pr/stream-tools-test-blobs.sh, the script of the step of pr.yml's stream_tools job that fetches the
+# blobs the job's tests read: it holds the full ids of two internal commits, so the release gate's check of commits
+# refuses a release that carries it.  Only the internal stream_tools job uses it, and pr.yml runs that step only where
+# the base holds the script (the step's `if:` ends in hashFiles of that path), so on public main the step is skipped.
+# It is not in LINT_ONLY_HAND with the other scripts of pr.yml's steps, so lint reads it for secrets alone, and the cut
+# removes it.  It is the last entry here.
+# .github/workflows/search-rows.yml, the first entry, publishes the search rows of main's commits with this
+# repository's own account (OSSV-464): only this repository publishes them, so the cut removes it too.
+LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
+                      "dev/enroll/**", ".github/rekey-window", "dev/gateway-model/**",
                       ".github/workflows/gateway-model.yml", "dev/evals/**", ".github/workflows/paired-run.yml",
-                      ".github/workflows/rocq-release.yml", ".github/theorem-rule-classes.tsv",
-                      ".github/workflows/ci-review.yaml", ".github/ci-review.md", ".github/workflows/held-refscan.yml",
-                      ".github/workflows/verdicts.yml", ".github/README.md")
+                      "repo-pairs/**", ".github/workflows/repo-pair-export.yml",
+                      ".github/workflows/repo-pair-import.yml", ".github/workflows/repo-pair-preview.yml",
+                      ".github/workflows/repo-pair-scan.yml", ".github/workflows/maintainer-holds.yml",
+                      ".github/workflows/repo-pairs-ready.yml", ".github/workflows/public-projection.yml",
+                      ".github/workflows/public-scan.yml", ".github/workflows/release-pull-request.yml", ".public/**",
+                      ".github/workflows/rocq-release.yml",
+                      ".github/workflows/ci-review.yaml", ".github/ci-review.md",
+                      ".github/workflows/platform-release.yml", ".github/workflows/held-refscan.yml",
+                      ".github/workflows/held-content-private.yml", ".github/workflows/verdicts.yml",
+                      ".github/workflows/rocq-dev.yml", ".github/workflows/dequeued.yml", ".github/README.md",
+                      ".github/workflows/candidate.yml", ".github/actions/check-route/action.yml",
+                      ".github/scripts/pr/stream-tools-test-blobs.sh")
 
 
 def classify_path(rel):
@@ -2148,31 +2498,46 @@ def is_internal(rel):
     return paths.is_internal(rel) or any(paths.match(p, rel) is not None for p in LINT_ONLY_INTERNAL)
 
 
-def check_paths(tree, files, unread=()):
-    """paths: every file's name, and the bytes of every file on disk.  unread: the tracked files a sparse checkout
-    leaves off disk (left_out).  Their names are judged as every other file's (pattern, project, harness, statement,
-    case, layout), so a stray path under a proof library still fails; their bytes are not read, and a symbolic link
-    among them is a finding, since its target cannot be judged.  pr.yml's pull-request lint takes such a checkout
-    (lint_files_left_out) only when it reads only the changed files, and the lint job then checks out each left-out
-    file that changed: a file still left out did not change, and keeps the verdict its bytes had there.  The merge
-    queue's lint reads the whole tree."""
-    out, notes = [], []
+def _secret_only(rel):
+    """Whether the per-file text rules read rel for secrets alone (scan_internal_secrets): an internal path
+    (is_internal), which no release carries, where dev/stream/bin/ holds the publishing scanner's needles, host paths
+    and addresses on purpose.  The directories the cut removes whose files keep a row of their own
+    (paths.INTERNAL_DIRS) are read as those rows say: dev/stream/ by internal_only, docs/reference/ and changes/ by
+    every rule."""
+    return is_internal(rel) and not rel.startswith(paths.INTERNAL_DIRS)
+
+
+def check_paths(tree, files, unread=(), links=None):
+    """paths, path by path: each file's name, and the bytes of each file on disk.  unread: the tracked files a sparse
+    checkout leaves off disk (left_out).  Their names are judged as every other file's (pattern, project, harness,
+    statement), so a stray path under a proof library still fails; their bytes are not read, and a symbolic link
+    among them is a finding, since its target cannot be judged.  links: the paths of unread that git's index holds as
+    symbolic links (index_links), or None to ask git here; a per-project run takes them from its input file.
+    pr.yml's pull-request lint takes such a checkout (lint_files_left_out) only when it reads only the changed files,
+    and the lint job then checks out each left-out file that changed: a file still left out did not change, and keeps
+    the verdict its bytes had there.  The merge queue's lint reads the whole tree.  Each finding names its path, so a
+    run gives it to the part of that path's project (project_of).  The rules over every name of the tree are
+    check_tree_paths', and the size of each proof folder is check_proof_folders'."""
+    out = []
     programs = classifier_programs(tree)
-    indexed = index_files(tree.path(""))
+    # git's index, read only for a link where links are allowed: _link_refusal reads it there alone
+    indexed, asked = None, False
     unread = {rel for rel in unread if not paths.ignored(rel)}
-    links = index_links(tree.path(""), unread)
-    every_name = sorted(set(files) | unread)
-    # the files the patch entries of each project name, in its patches folder (facts.Project.patch_path)
-    entry_files = {p: {proj.patch_path(e["file"]) for e in proj.data.get("patches", [])}
-                   for p, proj in tree.projects.items()}
-    for rel in every_name:
-        if tree.projects and rel.startswith("notes/") and rel[len("notes/"):-len(".md")] not in tree.projects:
-            notes.append(Finding("paths", rel, "notes for a project this release does not list"))
+    links = index_links(tree.path(""), unread) if links is None else links
+    # the files the patch entries of each project name, in its patches folder (facts.Project.patch_path), as needed
+    entry_files = {}
+    for rel in sorted(set(files) | unread):
         if QUOTED_NAME.search(rel):
             # git lists such a name quoted (even with core.quotePath=false), and the changed-path list CI reads
             # (pr.yml, check_changes, oft plan) holds it in that form: no path pattern can judge it
             out.append(Finding("paths", rel, "a name with a '\"', a '\\' or a control character"))
             continue
+        if os.path.basename(rel) == ".gitattributes" and rel != ".gitattributes":
+            # It sets how git checks out the files under it, so their bytes on disk, which the text rules read, can
+            # differ from their blobs (a working-tree-encoding hides a file's text).  The top one alone is allowed, and
+            # its lines are judged below.
+            out.append(Finding("paths", rel, "a .gitattributes below the top of the tree, which changes how the files "
+                               "under it are checked out"))
         m = classify_path(rel)
         if len(m) != 1:
             out.append(Finding("paths", rel, "matches no path pattern" if not m else
@@ -2195,11 +2560,12 @@ def check_paths(tree, files, unread=()):
             build = os.path.basename(rel)[:-len(".tsv")] if pat == SYMBOL_FACT else None
             if build is not None and build not in dict(proj.harnesses[h].builds()):
                 out.append(Finding("paths", rel, "%r is no build %s/%s publishes" % (build, p, h)))
-        if pat.endswith(".opam") and os.path.basename(rel) != names.opam_package(tree.opam_stem, p) + ".opam":
-            out.append(Finding("paths", rel, "the opam file of %s is %s.opam"
-                               % (p, names.opam_package(tree.opam_stem, p))))
-        if pat in PATCH_PATTERNS and rel not in entry_files[p]:
-            out.append(Finding("paths", rel, "no patches entry of %s names it" % p))
+        if pat in PATCH_PATTERNS:
+            if p not in entry_files:
+                entry_files[p] = {tree.projects[p].patch_path(e["file"])
+                                  for e in tree.projects[p].data.get("patches", [])}
+            if rel not in entry_files[p]:
+                out.append(Finding("paths", rel, "no patches entry of %s names it" % p))
         if pat == PROJECT_NOTICE and tree.projects[p].data.get("release") != "private":
             out.append(Finding("paths", rel, "a project's NOTICE is the licence of the proof files of a project whose "
                                              "project.yaml says `release: private` (docs/adding-a-proof.md, "
@@ -2213,6 +2579,8 @@ def check_paths(tree, files, unread=()):
         full = tree.path(rel)
         st = os.lstat(full)
         if stat.S_ISLNK(st.st_mode):
+            if not asked and rel.startswith(LINKS_ALLOWED):
+                indexed, asked = index_files(tree.path("")), True
             refusal = _link_refusal(full, rel, indexed)
             if refusal is not None:
                 out.append(Finding("paths", rel, refusal))
@@ -2257,6 +2625,15 @@ def check_paths(tree, files, unread=()):
             # a checkout in another encoding than the blob's hides a file's text from the text rules
             if "working-tree-encoding" in attributes:
                 out.append(Finding("paths", rel, "a working-tree-encoding"))
+    return out
+
+
+def check_tree_paths(tree, files, unread=()):
+    """paths, over every name of the tree (files and the unread ones, as check_paths takes them): two paths equal up
+    to case, a note of a project the tree does not list, and an old-layout path beside a per-project one.  Each reads
+    every name, so it is the cross-project part's."""
+    out = []
+    every_name = sorted(set(files) | {rel for rel in unread if not paths.ignored(rel)})
     # A checkout on a case-insensitive file system (macOS, Windows) keeps one of two paths equal up to case and
     # silently drops or overwrites the other: every path, and every directory on it, must differ from the rest in more
     # than case.
@@ -2271,25 +2648,35 @@ def check_paths(tree, files, unread=()):
                     out.append(Finding("paths", p, "equal up to case to %s: a case-insensitive checkout keeps only one"
                                        % seen[0]))
                 seen.append(p)
-    out += notes
+    out += [Finding("paths", rel, "notes for a project this release does not list") for rel in every_name
+            if tree.projects and rel.startswith("notes/") and rel[len("notes/"):-len(".md")] not in tree.projects]
     # an unported pull request lays old-layout files over a per-project base: `oft port-layout` moves them
     if any(layout.of_path(rel) == layout.NEW for rel in every_name):
         out += [Finding("paths", rel, "an old-layout path in a per-project tree: run ./oft port-layout")
                 for rel in every_name if layout.of_path(rel) == layout.OLD]
+    return out
+
+
+def check_proof_folders(tree, projects=None):
+    """paths: each proof folder of projects (None: every project) holds no more than PROOF_DIR_CAP bytes."""
+    out = []
     for sid, pd in tree.proofs.items():
+        if projects is not None and sid.split("/")[0] not in projects:
+            continue
         total = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(tree.path(pd.path)) for f in fs)
         if total > PROOF_DIR_CAP:
             out.append(Finding("paths", pd.path, "%d bytes of proof, over the %d-byte cap" % (total, PROOF_DIR_CAP)))
     return out
 
 
-def check_symbols(tree, files):
+def check_symbols(tree, files, projects=None):
     """schema: a build's symbol fact (`oft symbols`) reads whole, and is of the binary harness.yaml pins for the build:
     a rebuild that changes the binary leaves the fact stale until `oft symbols` runs again.  Only a fact among files
-    is read, and symbols.load reads no symbolic link, special file or file over its cap: check_paths reports each."""
+    is read, of a fuzz target of projects (None: every project), and symbols.load reads no symbolic link, special
+    file or file over its cap: check_paths reports each."""
     listed = set(files)
     out = []
-    for h in tree.harnesses():
+    for h in _harnesses_of(tree, projects):
         for build, rec, rel in h.symbol_facts():
             if rel not in listed:
                 continue
@@ -2307,13 +2694,24 @@ def check_symbols(tree, files):
     return out
 
 
-def check_deviation(tree):
+def _projects_of(tree, projects):
+    """The loaded projects of tree that projects names (None: every one), in tree.projects' order: what a step of the
+    per-project mode reads of the facts (plan D1)."""
+    return [proj for name, proj in tree.projects.items() if projects is None or name in projects]
+
+
+def _harnesses_of(tree, projects):
+    """tree.harnesses() of the projects that projects names (None: every one), in its order."""
+    return [h for h in tree.harnesses() if projects is None or h.project.name in projects]
+
+
+def check_deviation(tree, projects=None):
     """schema: a fuzz target of a project in shapes.REQUIRED carries `deviation`, and every `deviation` says what
     its build record (deviation.from_recipe) and the TLS scans of its builds that are not withheld
     (deviation.load_scans, deviation.compare) say.  A build record that from_recipe cannot read is a finding that names
-    the file and the line."""
+    the file and the line.  projects: the projects whose fuzz targets are judged (None: every one)."""
     out = []
-    for h in tree.harnesses():
+    for h in _harnesses_of(tree, projects):
         rel = "%s/harness.yaml" % h.dir
         record = h.data.get("deviation")
         if record is None:
@@ -2376,15 +2774,16 @@ def _instance(tree, h, name, inst):
     return out
 
 
-def check_instances(tree):
+def check_instances(tree, projects=None):
     """schema: every statement of a project in shapes.REQUIRED carries `instance`, and each `instance` names a
     regular file in evidence/instances/ of the build record's folder, of fewer than facts.INSTANCE_MAX_BYTES bytes,
     with the record's size and SHA-256, on which the driver calls the harness when the record's path is
     reaches-harness (at least the driver's header and the config bytes it asks for; refused-by-driver runs with no
     input file argument, so any size is that path).  Each message names the field.  A classifier statement
-    (shapes.CLASSIFIER_KINDS) is left out: it has no instance form, so it takes none (rules._classifier_statement)."""
+    (shapes.CLASSIFIER_KINDS) is left out: it has no instance form, so it takes none (rules._classifier_statement).
+    projects: the projects whose fuzz targets are judged (None: every one)."""
     out = []
-    for h in tree.harnesses():
+    for h in _harnesses_of(tree, projects):
         rel = "%s/harness.yaml" % h.dir
         statements = h.data.get("statements")
         for name, s in sorted(statements.items()) if isinstance(statements, dict) else ():
@@ -2400,12 +2799,12 @@ def check_instances(tree):
     return out
 
 
-def check_project_pages(tree):
-    """Every project folder holds the project page `oft generate` renders.  Only a release tree must: on the line
-    the page is the render's after the merge (paths.SHARED), so a new project's facts pull request does not carry
-    it, and a release cut renders every file."""
+def check_project_pages(tree, projects=None):
+    """Every project folder holds the project page `oft generate` renders.  Only a release tree must: the page is a
+    shared generated file (paths.SHARED), so a new project's facts pull request does not carry it, and a release cut
+    renders every file.  projects: the projects judged (None: every one)."""
     out = []
-    for proj in tree.projects.values():
+    for proj in _projects_of(tree, projects):
         if not os.path.isfile(tree.path(proj.dir, "README.md")):
             out.append(Finding("paths", proj.dir, "no README.md (run ./oft generate)"))
     return out
@@ -2519,8 +2918,11 @@ def _fixed_evidence(tree, base, ledger, held):
     return out
 
 
-SHARED_FILE = ("a shared generated file: only a release pull request changes it, to the render; the line's render "
-               "after the merge writes it (./oft generate --skip-shared renders every other generated file)")
+SHARED_INTERNAL = ("a shared generated file: the internal repository's main holds none, so no pull request there adds "
+                   "or changes one, a release included. Each release renders it, and ./oft generate --shared-only "
+                   "renders it in a checkout (./oft generate --skip-shared renders every other generated file)")
+SHARED_FILE = ("a shared generated file: only a release pull request changes it, to the render (./oft generate "
+               "--skip-shared renders every other generated file)")
 SHARED_DIFFERS = ("a shared generated file that differs from the render: a release pull request carries one only as "
                   "./oft generate renders it from this tree (run ./oft generate)")
 SHARED_UNRENDERED = ("a shared generated file, and ./oft generate renders nothing from this tree (%s): a release pull "
@@ -2562,10 +2964,11 @@ def check_changes(tree, changed, kind, base=None):
     its project has a base finding, and what a base finding's runs are of stays as it is (_fixed_evidence).  The base
     is walked as well as changed read, since a diff that detects renames lists a moved file only where it went.  A
     file is the same in either layout (layout.canonical): a finding the pull request moves to the other layout is
-    neither deleted nor free to change.  A pull request carries no shared generated file (paths.SHARED), except a
-    release, which carries each one byte for byte as `oft generate` renders it from the proposed tree
-    (_shared_render, made once, and only for a release that carries one): the public line has no render after the
-    merge, so the release commit is that render."""
+    neither deleted nor free to change.  A deletion of a shared generated file (paths.SHARED) passes.  In the internal
+    tree (it has PUBLISH_DIR), no pull request carries one, a release included.  In the public tree, any pull request
+    but a release carries none, and a release carries each one byte for byte as `oft generate` renders it from the
+    proposed tree (_shared_render, made once, and only for a release that carries one): the public line has no render
+    after the merge, so the release commit is that render."""
     out = []
     ledger = _ledger(base) if base else {}
     held = _ledger(tree.root)
@@ -2591,11 +2994,15 @@ def check_changes(tree, changed, kind, base=None):
                                              "files"))
         if kind != "release" and (rel.startswith("theories/") or rel.startswith("toolchain/")):
             out.append(Finding("paths", rel, "changes every statement: only a release pull request changes it"))
-        # A shared generated file is the line's render's.  A deletion passes: the render puts it back on the line,
-        # and on main they go for good.  Any pull request but a release leaves the file to the line's render after
-        # the merge.  A release carries the file only as `oft generate` renders it from this tree: the public line
-        # has no render after the merge, so the release commit is that render.
+        # A shared generated file.  A deletion passes.  The internal repository (its tree has PUBLISH_DIR) holds none
+        # of them on main, and each release renders them, so no pull request there carries one, a release included.
+        # In the public repository, any pull request but a release carries none.  A release there carries the file
+        # only as `oft generate` renders it from this tree: the public line has no render after the merge, so the
+        # release commit is that render.
         if not (paths.is_shared(rel) and os.path.lexists(tree.path(rel))):
+            continue
+        if os.path.isdir(tree.path(PUBLISH_DIR)):
+            out.append(Finding("paths", rel, SHARED_INTERNAL))
             continue
         if kind != "release":
             out.append(Finding("paths", rel, SHARED_FILE))
@@ -2612,20 +3019,34 @@ WITHHELD_FLAG = {"source-bundle": "source_bundle", "not-yet-published": "unpubli
 BUILD_DETAIL = ("bytes", "sha256", "segments")
 
 
-def check_disclosure(tree):
+def withheld_reasons(h):
+    """The reasons (the `withheld` values of harness.yaml) for which an item of harness h is withheld: a withheld
+    build, a withheld image (a classifier or an original, which asks for the project's flag as a build does;
+    rules._published_image checks that it shows no pin), and each statement of status withheld.  check_disclosure holds
+    a project's flags to them, and oft release-tree drops each flag that no item it keeps gives
+    (release_tree.cut_withheld)."""
+    images = (list(h.data["builds"].values()) + [rec for _role, _b, rec in h.classifier_builds(False)]
+              + [rec for _b, rec in h.original_builds(False)])
+    reasons = {rec["withheld"] for rec in images if rec.get("withheld")}
+    reasons.update(s.data.get("withheld") for s in h.statements.values() if s.data["status"] == "withheld")
+    return reasons
+
+
+def check_disclosure(tree, projects=None):
     """withheld: a withheld item shows no detail, and the project says, by
     reason and without counting, that it withholds something.  A withheld
     build carries no size, digest or segment count (a digest of a build that
     is not published would let anyone test a guess at its bytes), and a
-    withheld statement carries no evidence and no fingerprint."""
+    withheld statement carries no evidence and no fingerprint.  projects: the
+    projects judged (None: every one)."""
     out = []
-    for proj in tree.projects.values():
+    for proj in _projects_of(tree, projects):
         reasons = set()
         for h in proj.harnesses.values():
             where = os.path.join(h.dir, "harness.yaml")
+            reasons |= withheld_reasons(h)
             for b, r in h.data["builds"].items():
                 if r.get("withheld"):
-                    reasons.add(r["withheld"])
                     shown = [k for k in BUILD_DETAIL if k in r]
                     if shown:
                         out.append(Finding("withheld", where, "builds.%s is withheld but shows %s" % (b, ", ".join(shown))))
@@ -2633,16 +3054,9 @@ def check_disclosure(tree):
                     missing = [k for k in BUILD_DETAIL if k not in r]
                     if missing:
                         out.append(Finding("withheld", where, "builds.%s is published but has no %s" % (b, ", ".join(missing))))
-            # an image a project withholds (a classifier, an original) asks for the project's flag as a build does;
-            # rules._published_image checks that it shows no pin
-            images = ([rec for _role, _b, rec in h.classifier_builds(False)]
-                      + [rec for _b, rec in h.original_builds(False)])
-            reasons.update(rec["withheld"] for rec in images if rec.get("withheld"))
             for s in h.statements.values():
-                if s.data["status"] == "withheld":
-                    reasons.add(s.data.get("withheld"))
-                    if s.fingerprint:
-                        out.append(Finding("withheld", where, "statements.%s is withheld but has a fingerprint" % s.name))
+                if s.data["status"] == "withheld" and s.fingerprint:
+                    out.append(Finding("withheld", where, "statements.%s is withheld but has a fingerprint" % s.name))
         wh = proj.data.get("withheld") or {}
         for reason, flag in WITHHELD_FLAG.items():
             if reason in reasons and not wh.get(flag):
@@ -2656,14 +3070,14 @@ def check_disclosure(tree):
 PLACEHOLDER_VALUE = re.compile(r"(?<![0-9a-f])0{40}(?:0{24})?(?![0-9a-f])")
 
 
-def check_placeholders(tree):
+def check_placeholders(tree, rels):
     """schema: a digest or commit of all zeros is a placeholder for something not
     published yet (an image, a tag).  It must never read as a pin, so each line
     that still holds one is a finding until the real value replaces it.  The
     finding names the line and what it pins, so that replacing one placeholder
-    visibly clears its finding while the others stay."""
+    visibly clears its finding while the others stay.  rels: the files read."""
     out = []
-    for rel in ["release.yaml"] + [os.path.join(p.dir, "project.yaml") for p in tree.projects.values()]:
+    for rel in rels:
         p = tree.path(rel)
         if not os.path.isfile(p):
             continue
@@ -2694,7 +3108,6 @@ PIN = ("file", "bytes", "sha256")
 STATIC_ASAN = "https://github.com/theorem-labs/static-asan"
 DOCKERFILE = "toolchain/checker.Dockerfile"
 LPS_PATHS = "toolchain/lps-core.paths"
-MODEL_PIN = re.compile(r"^ARG LPS_TREE_SHA256=(.*)$", re.M)
 
 
 def record_units(tree):
@@ -2816,44 +3229,56 @@ def bundle_problems(bundle, project, pins):
     return out
 
 
-def static_asan_commits(tree):
-    """({commit: [record]}, {commit: [record]}): the full commit ids of static-asan the build records name, each with
-    the records that name it: toolchain.static_asan.commit of each record a recipe or a port built, and
-    fallback.static_asan.public_commit of each fallback record (whose original binaries the unpublished internal
-    recipe built)."""
-    own, fallback = {}, {}
+def static_asan_pins(tree):
+    """(field, value, record) for each build record that reads as a mapping, in the order of record_units.  A fallback
+    record gives the field fallback.static_asan.public_commit, since the unpublished internal recipe built its original
+    binaries.  Each other record gives the field toolchain.static_asan.commit.  VALUE is what the record holds there,
+    as YAML reads it (None when it holds nothing): it can be a full commit id or any other value.  RECORD is the
+    record's path."""
     for p, h in record_units(tree):
         where = record_path(tree, p, h)
         r = _read_record(tree, where)
         if r is None:
             continue
         if r.get("fallback"):
-            named, c = fallback, _mapping(_mapping(r["fallback"]).get("static_asan")).get("public_commit")
+            yield ("fallback.static_asan.public_commit",
+                   _mapping(_mapping(r["fallback"]).get("static_asan")).get("public_commit"), where)
         else:
-            named, c = own, _mapping(_mapping(r.get("toolchain")).get("static_asan")).get("commit")
+            yield ("toolchain.static_asan.commit",
+                   _mapping(_mapping(r.get("toolchain")).get("static_asan")).get("commit"), where)
+
+
+def static_asan_commits(tree):
+    """({commit: [record]}, {commit: [record]}): the full commit ids of static-asan the build records name, each with
+    the records that name it: toolchain.static_asan.commit of each record a recipe or a port built, and
+    fallback.static_asan.public_commit of each fallback record (whose original binaries the unpublished internal
+    recipe built).  The values come from static_asan_pins, and a value that is no full commit id is left out."""
+    own, fallback = {}, {}
+    for field, c, where in static_asan_pins(tree):
         if isinstance(c, str) and COMMIT.fullmatch(c):
-            named.setdefault(c, []).append(where)
+            (fallback if field == "fallback.static_asan.public_commit" else own).setdefault(c, []).append(where)
     return own, fallback
 
 
-def check_records(tree):
+def check_records(tree, projects=None):
     """records (with --release): every fuzz target with a proof has a build record, and each record is complete and
     says what the facts say: no unfinished value; its binaries are the published builds of its harness.yaml, all four;
     what built them (a builder image of release.yaml that its project.yaml's build.builder names, images.builder[0]
-    when a recipe built them, since both publish paths rebuild every recipe-built target in that image; the one
-    static-asan commit every record of its kind names; a port record's port and port archive those of its
-    project.yaml; a fallback record's complete fallback block);
-    its binary and source archives those of its project.yaml, by file, bytes and sha256 (Contract C1: a record names
-    no release, and one written before C1 names project.yaml's); LICENSES/ exactly the texts its components name; the
-    upstream licence; for a GPL- or LGPL-licensed component, a source bundle (Contract C1's list of {file, sha256})
+    when a recipe built them, since both publish paths rebuild every recipe-built target in that image; a port record
+    names no recipe; a fallback record's complete fallback block); LICENSES/ exactly the texts its components name;
+    the upstream licence; for a GPL- or LGPL-licensed component, a source bundle (Contract C1's list of {file, sha256})
     that cites the project's source archive and only files its project.yaml or release.yaml pins with those sha256s
     (the release gate asks more: that each is published on its release); build glue only among its recipe's patches;
     and its overlay files as recipe/MANIFEST.tsv pins them.  The recipe a record cites is the schema rule's
-    (rules._records).  A port-built project's binary archive also goes with its port archive (assets.port)."""
+    (rules._records).  A record's port and archives, and its port patches, are compared with the facts on every lint,
+    not here (check_records_every_lint).  projects: the projects whose fuzz targets are judged (None: every one).  The
+    one static-asan commit every record of its kind names, which reads every record, is check_static_asan's."""
     out = []
     release = tree.release or {}
     builders = (release.get("images") or {}).get("builder") or []
     for p, h in record_units(tree):
+        if projects is not None and p not in projects:
+            continue
         where = record_path(tree, p, h)
         base = os.path.dirname(where)
         add = lambda msg: out.append(Finding("records", where, msg))   # noqa: E731
@@ -2906,17 +3331,8 @@ def check_records(tree):
                     % (rb.get("by"), rb.get("verdict")))
         else:
             ported = r.get("port") is not None
-            if ported:
-                port = _mapping(r["port"])
-                if r.get("recipe") is not None:
-                    add("the record names a port and a recipe: a port built the binaries, or a recipe did")
-                named = facts.port(proj) if proj else None
-                if named is None or {k: port.get(k) for k in ("repository", "commit", "path")} != named:
-                    add("port is not %s's build.oss_verify" % project_yaml)
-                pin, error = _pin(port.get("asset"), "port.asset")
-                want = (proj.data.get("assets") or {}).get("port") if proj else None
-                if error or not _is_pin(pin, want):
-                    add("port.asset is not %s's assets.port%s" % (project_yaml, ": " + error if error else ""))
+            if ported and r.get("recipe") is not None:
+                add("the record names a port and a recipe: a port built the binaries, or a recipe did")
             image = tc.get("builder_image")
             own = ((proj.data.get("build") or {}).get("builder") if proj else None)
             if image not in builders:
@@ -2929,24 +3345,6 @@ def check_records(tree):
             c = _mapping(tc.get("static_asan")).get("commit")
             if not (isinstance(c, str) and COMMIT.fullmatch(c)):
                 add("toolchain.static_asan.commit is %.50r, not a full commit id" % (c,))
-        # the archives they ship in, and their source
-        pa = (proj.data.get("assets") or {}) if proj else {}
-        pin, error = _pin(r.get("binary_asset"), "binary_asset")
-        if error or not _is_pin(pin, pa.get("bin")):
-            add("binary_asset is not %s's assets.bin%s" % (project_yaml, ": " + error if error else ""))
-        record_src, errors = {}, []
-        for k, kind in (("src", "asset"), ("src_manifest", "manifest_asset")):
-            if _mapping(r.get("source_asset")).get(k):
-                pin, error = _pin(r["source_asset"][k], "source_asset." + k, kind)
-                record_src[k] = pin
-                errors += [error] if error else []
-        project_src = [k for k in ("src", "src_manifest") if pa.get(k)]
-        if errors or sorted(record_src) != project_src or not all(_is_pin(record_src[k], pa[k]) for k in project_src):
-            why = errors or [("the record has %ssource_asset.%s, and project.yaml has %sassets.%s"
-                              % ("" if k in record_src else "no ", k, "" if k in project_src else "no ", k))
-                             for k in ("src", "src_manifest") if (k in record_src) != (k in project_src)]
-            add("source_asset is not %s's assets.src and assets.src_manifest%s"
-                % (project_yaml, ": " + "; ".join(why) if why else ""))
         # the licences: every component's texts in LICENSES/ and nothing else, and the upstream licence
         lic = _mapping(r.get("licence"))
         comps = [c for c in lic.get("components") or [] if isinstance(c, dict)] \
@@ -3000,7 +3398,13 @@ def check_records(tree):
             if bad:
                 add("recipe.overlay files missing, or not of the sha256 recipe/MANIFEST.tsv gives: %s"
                     % "; ".join(bad))
-    # every record of a kind names one static-asan commit: the one commit most of them name, if one is, else each
+    return out
+
+
+def check_static_asan(tree):
+    """records (with --release): every build record of a kind names one static-asan commit: the one commit most of
+    them name, if one is, else each.  It reads every build record, so it is the cross-project part's."""
+    out = []
     for what, named in zip(("toolchain.static_asan.commit", "fallback.static_asan.public_commit"),
                            static_asan_commits(tree)):
         top = max((len(w) for w in named.values()), default=0)
@@ -3012,12 +3416,187 @@ def check_records(tree):
             out += [Finding("records", w, "%s is %s, and other build records name %s: every build record names the "
                             "one static-asan commit its kind of record was built with" % (what, c, others))
                     for w in wheres]
+    return out
+
+
+def check_records_every_lint(tree, projects=None):
+    """records, on every lint, with or without --release or --changed-only: each build record agrees with its
+    project's pins, and each port patch of a project that ships names its source (Dispatch issue OSSV-887).
+    The pins: a record with a port and no fallback block names its project.yaml's build.oss_verify (repository, commit
+    and path) and port archive (assets.port); every record names its project.yaml's binary archive (assets.bin) and
+    source archives (assets.src and assets.src_manifest), by file, bytes and sha256 (Contract C1: a record names no
+    release, and one written before C1 names project.yaml's); and a port-built project's binary archive goes with its
+    port archive (assets.port).  So a change of a pin alone fails each record it leaves behind.
+    The port patches (_port_patch_sources) of each record with a port mapping, of a project that ships (one that
+    facts.hold does not hold whole; a fallback record among them, since the patches of its port copy ship too), name
+    their sources and follow the record's copy of the port's series.  The match reads no finding, so the lint of a
+    cut, which holds none, gives the same answer: a public finding's patch passes through its own patches entry, which
+    rules._public_entries holds to the finding's bytes and url.
+    A record that is missing or cannot be read gives nothing here (check_records names a missing one, and facts.load
+    one it cannot read), and the port patches of a project whose project.yaml did not load are not judged (the schema
+    rule refuses that file).  projects: the projects whose records and project.yaml are judged (None: every one)."""
+    out = []
+    wanted = None if projects is None else set(projects)
+    whole = facts.hold(tree).whole
+    digests = {}
+    for p, h in record_units(tree):
+        if wanted is not None and p not in wanted:
+            continue
+        where = record_path(tree, p, h)
+        r = _read_record(tree, where)
+        if r is None:
+            continue
+        add = lambda msg: out.append(Finding("records", where, msg))   # noqa: E731
+        proj = tree.projects.get(p)
+        project_yaml = "projects/%s/project.yaml" % p
+        pa = (proj.data.get("assets") or {}) if proj else {}
+        # the port that built them, and its archive
+        if not r.get("fallback") and r.get("port") is not None:
+            port = _mapping(r["port"])
+            named = facts.port(proj) if proj else None
+            if named is None or {k: port.get(k) for k in ("repository", "commit", "path")} != named:
+                add("port is not %s's build.oss_verify" % project_yaml)
+            pin, error = _pin(port.get("asset"), "port.asset")
+            if error or not _is_pin(pin, pa.get("port")):
+                add("port.asset is not %s's assets.port%s" % (project_yaml, ": " + error if error else ""))
+        # the archives they ship in, and their source
+        pin, error = _pin(r.get("binary_asset"), "binary_asset")
+        if error or not _is_pin(pin, pa.get("bin")):
+            add("binary_asset is not %s's assets.bin%s" % (project_yaml, ": " + error if error else ""))
+        record_src, errors = {}, []
+        for k, kind in (("src", "asset"), ("src_manifest", "manifest_asset")):
+            if _mapping(r.get("source_asset")).get(k):
+                pin, error = _pin(r["source_asset"][k], "source_asset." + k, kind)
+                record_src[k] = pin
+                errors += [error] if error else []
+        project_src = [k for k in ("src", "src_manifest") if pa.get(k)]
+        if errors or sorted(record_src) != project_src or not all(_is_pin(record_src[k], pa[k]) for k in project_src):
+            why = errors or [("the record has %ssource_asset.%s, and project.yaml has %sassets.%s"
+                              % ("" if k in record_src else "no ", k, "" if k in project_src else "no ", k))
+                             for k in ("src", "src_manifest") if (k in record_src) != (k in project_src)]
+            add("source_asset is not %s's assets.src and assets.src_manifest%s"
+                % (project_yaml, ": " + "; ".join(why) if why else ""))
+        # the patches the port's build applies
+        if isinstance(r.get("port"), dict) and proj is not None and p not in whole:
+            if p not in digests:
+                digests[p] = _entry_digests(tree, proj)
+            out += _port_patch_sources(tree, where, proj, r["port"], digests[p])
     for name, proj in sorted(tree.projects.items()):
         a = proj.data.get("assets") or {}
-        if "bin" in a and facts.port(proj) and "port" not in a:
+        if (wanted is None or name in wanted) and "bin" in a and facts.port(proj) and "port" not in a:
             out.append(Finding("records", "projects/%s/project.yaml" % name, "a port-built project's binary archive "
                                "goes with its port archive, and assets.port is missing"))
     return out
+
+
+def _entry_digests(tree, proj):
+    """{sha256: [(index, entry)]} of the patches entries of proj's project.yaml, by the bytes of each entry's file: a
+    regular file within its cap, where facts.Project.patch_path places it (in the old layout's patches folder when the
+    file is there, else in that of the tree's facts layout, facts.Tree.layout, which the per-project mode takes from
+    its input files: _InputTree).  A file that is missing, or is not a regular file within its cap, has no bytes
+    (rules._entry_files reports it)."""
+    out = {}
+    for i, entry in enumerate(proj.data.get("patches") or []):
+        name = _mapping(entry).get("file")
+        if not isinstance(name, str):
+            continue
+        rel = proj.patch_path(name)
+        digest = file_sha256(tree.path(rel), facts.file_cap(rel))
+        if digest is not None:
+            out.setdefault(digest, []).append((i, entry))
+    return out
+
+
+def _names_its_source(entry):
+    """Whether a patches entry of project.yaml names its patch's source: a fix disclosed upstream (upstream reported or
+    fixed-upstream, with a url), or build glue (upstream not-a-defect)."""
+    upstream = entry.get("upstream")
+    return upstream == "not-a-defect" or (upstream in ("reported", "fixed-upstream") and bool(entry.get("url")))
+
+
+def _record_series(tree, where, path):
+    """(the copy of the port's series that the build record at where keeps, None), or (None, why it is not read):
+    <its provenance folder>/port/<path>/series, path its port.path.  A path that is not a string, is absolute or has a
+    .. part, and a symbolic link on the way to the series, would lead the read out of the record, so then nothing is
+    read (rules._port_record guards the copy at project.yaml's port.path so)."""
+    if not isinstance(path, str):
+        return None, "port.path is %.80r, not a path, so the record's copy of the port's series is not read" % (path,)
+    if os.path.isabs(path) or ".." in path.split("/"):
+        return None, ("port.path %s is absolute or has a .. part, so it leaves the record, and no copy of the port's "
+                      "series there is read" % path)
+    series = os.path.join(os.path.dirname(where), "port", path, "series")
+    parts = series.split("/")
+    for n in range(1, len(parts) + 1):
+        rel = "/".join(parts[:n])
+        if os.path.islink(tree.path(rel)):
+            return None, ("%s is a symbolic link on the way to the record's copy of the port's series, which the rules "
+                          "do not follow out of the checkout" % rel)
+        if not os.path.lexists(tree.path(rel)):
+            break
+    return series, None
+
+
+def _port_patch_sources(tree, where, proj, port, digests):
+    """The records findings on the port patches of the build record at where, of proj, a project that ships, whose
+    port mapping is port.  Each entry of port.patches, a patch file name and a sha256, has the bytes of a patches entry
+    of proj's project.yaml that names its source (digests, _entry_digests; _names_its_source), whatever file that entry
+    names; one such entry among several with those bytes is enough.  And port.patches lists, in order, the names that
+    the record's copy of the port's series lists (_record_series, read as rules.series_names reads a series), so a
+    record that lists a patch has that copy.  No finding is read."""
+    out = []
+    add = lambda msg: out.append(Finding("records", where, msg))   # noqa: E731
+    project_yaml = "%s/project.yaml" % proj.dir
+    patches = port.get("patches", [])
+    if not isinstance(patches, list):
+        add("port.patches is %.80r, not a list of entries of a patch file name and its sha256" % (patches,))
+    for i, x in enumerate(patches if isinstance(patches, list) else []):
+        name, digest = _mapping(x).get("file"), _mapping(x).get("sha256")
+        if not (isinstance(name, str) and rules.PATCH_NAME.fullmatch(name)
+                and isinstance(digest, str) and SHA256.fullmatch(digest)):
+            add("port.patches[%d] is %.80r, not a mapping of a patch file name and its sha256 (64 lower-case hex "
+                "digits)" % (i, x))
+            continue
+        having = digests.get(digest, [])
+        if not having:
+            add("port.patches[%d] %s (sha256 %s): no patches entry of %s has its bytes, so the patch names no source "
+                "(a patches entry, its file in the project's patches folder, of a fix disclosed upstream: upstream "
+                "reported or fixed-upstream, with a url; or of build glue: upstream not-a-defect)"
+                % (i, name, digest, project_yaml))
+        elif not any(_names_its_source(e) for _, e in having):
+            add("port.patches[%d] %s: of the patches entries of %s, %s %s its bytes, and none names its source (a fix "
+                "disclosed upstream is reported or fixed-upstream, with a url; build glue is not-a-defect)"
+                % (i, name, project_yaml, ", ".join("patches[%d] %s (upstream %s, %s)"
+                                                    % (j, e.get("file"), e.get("upstream"),
+                                                       "url %s" % e["url"] if e.get("url") else "no url")
+                                                    for j, e in having), "has" if len(having) == 1 else "have"))
+    series, why = _record_series(tree, where, port.get("path"))
+    if why:
+        add(why)
+        return out
+    if not isinstance(patches, list):
+        return out
+    named = [x.get("file") if isinstance(x, dict) else x for x in patches]
+    if not os.path.lexists(tree.path(series)):
+        if patches:
+            add("port.patches lists %s, and the record has no copy of the port's series, %s, which says what its build "
+                "applies" % (_patch_names(named), series))
+        return out
+    try:
+        raw = facts.read_bounded(tree.path(series), facts.file_cap(series)).decode()
+    except (facts.BoundedFileError, UnicodeDecodeError) as e:
+        add("%s, the record's copy of the port's series, cannot be read (%s), so the order of port.patches is not "
+            "known" % (series, e))
+        return out
+    listed = [n for _, n in rules.series_names(raw)]
+    if named != listed:
+        add("port.patches lists %s, and the record's copy of the port's series, %s, lists %s: port.patches names the "
+            "patches that series applies, in its order" % (_patch_names(named), series, _patch_names(listed)))
+    return out
+
+
+def _patch_names(names):
+    """names, a list of patch file names, as a finding says them."""
+    return ", ".join(str(n) for n in names) or "no patch"
 
 
 # `enrolled` as the enrollment writes it (tools/enroll/facts.py, enrolled_fields): a primary_contact that is a
@@ -3033,7 +3612,7 @@ def takes_part(contact):
     return contact is not None and str(contact).strip().lower() not in ("", "n/a", "null")
 
 
-def check_enrolled(tree):
+def check_enrolled(tree, projects=None):
     """schema: `enrolled` says what the maintainers' own project.yaml says, and nothing else sets it.
 
     The field is not the enrollment list: that list is theorem-labs/oss-verify's `projects/`, and a project of it
@@ -3050,9 +3629,12 @@ def check_enrolled(tree):
     it; this rule does, on every lint.
 
     Only a record whose `port` is the project's own build.oss_verify is read: a record of another port commit says
-    nothing about the maintainers at this one.  A recipe-built project has no such copy, and no finding here."""
+    nothing about the maintainers at this one.  A recipe-built project has no such copy, and no finding here.
+    projects: the projects judged (None: every one)."""
     out = []
     for name, proj in sorted(tree.projects.items()):
+        if projects is not None and name not in projects:
+            continue
         where = "projects/%s/project.yaml" % name
         field = proj.data.get("enrolled")
         if field is not None and field is not True:
@@ -3086,6 +3668,320 @@ def check_enrolled(tree):
                                   "add `enrolled: true` after status" if party
                                   else "remove `enrolled`, which no seeded project has")))
     return out
+
+
+# A top-level key of project.yaml or harness.yaml whose name reads as a way to name a model or a checker: model-field
+# refuses one the schema does not list, naming the form a project or a harness names its own model with, so that a
+# model spelled another way is refused as the model it tried to name and not as an unknown key alone (OSSV-769)
+MODEL_SPELLING = re.compile(r"model|semantic|checker|lps|image", re.IGNORECASE)
+
+
+def check_model_field(tree):
+    """model-field: a project names its own model and checker in its project.yaml, and a harness its own in its
+    harness.yaml (tools/oft/unitmodel.py), only in the form OSSV-292's spec v33 (part 7) fixes.  Any project, public or
+    private, and any harness may (OSSV-775, R1), and a release keeps the blocks of each file it publishes while their
+    model commit is public (OSSV-798); `ossv-gate publish`'s refusal of such a source (R2) is that route's, not this
+    rule's.  On every lint, not only with --release.
+
+    In each file: both blocks or neither, each a mapping (unitmodel.resolve refuses the rest, fail closed);
+    semantics.name is release.yaml's, since a file's own model is the same package at another commit; images.checker
+    is a checker images.yml pushes, by digest (unitmodel.CHECKER_PATTERN).  Each block the file's parsed top-level keys
+    hold is a line of its text that is `semantics:` or `images:` and nothing else: no quote, no escape, no flow
+    mapping, so that the plain line is the one spelling of a block key, and the resolver, which parses a harness.yaml
+    only when its bytes hold the name of a block, misses no block this rule passes (OSSV-775 plan, D4).  In a
+    harness.yaml the two blocks are the file's last top-level entries (OSSV-775 plan, D1), so that the key and the view
+    of each sibling, which hold the file less its blocks (unitmodel.strip_model), cut them as whole lines, and
+    strip_model, given the file's text with no line break translated, cuts them: a file it refuses (a line break other
+    than \\n and \\r\\n, a kept block scalar just above the blocks, ...) would leave every sibling with no key and no
+    view, so its refusal is this rule's finding.  A project.yaml holds its blocks where the enrollment writes them
+    (tools/enroll/facts.py), since no key cuts one.  A top-level key the schema does not list whose name reads as a
+    model's (MODEL_SPELLING: `model:`, `checker:`, `lps_commit:`, ...) is refused naming the form, so that it is read
+    as the model it tried to name and not as an unknown key alone.  A file the schema refused is read here from its
+    file, since the loader keeps none of it.  The resolver's refusal of a file the loader judged is the loader's
+    (facts.load records it, a schema finding), so this rule does not say it again; the loader judges a harness.yaml
+    only when its project.yaml resolves, so this rule says the refusal of any other.  Each finding names the file."""
+    out = []
+    try:
+        name = unitmodel.resolve(tree.release).semantics["name"]
+    except unitmodel.UnitModelError:
+        name = None   # the schema rule says what release.yaml lacks
+    pdir = tree.path("projects")
+    for p in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
+        proj = tree.projects.get(p)
+        judged = proj is not None   # whether facts.load judged the project's harnesses (its project.yaml resolves)
+        if judged:
+            try:
+                proj.own_model()
+            except unitmodel.UnitModelError:
+                judged = False
+        out += _model_field(tree, "project", "projects/%s/project.yaml" % p, None if proj is None else proj.data,
+                            proj is not None, name)
+        hdir = os.path.join(pdir, p)
+        for h in sorted(os.listdir(hdir)) if os.path.isdir(hdir) else []:
+            if h in layout.NOT_A_HARNESS:
+                continue
+            har = proj.harnesses.get(h) if proj is not None else None
+            out += _model_field(tree, "harness", "projects/%s/%s/harness.yaml" % (p, h),
+                                None if har is None else har.data, har is not None and judged, name)
+    return out
+
+
+def _model_field(tree, owner, where, data, recorded, name):
+    """check_model_field's findings on where, a project.yaml or a harness.yaml (owner "project" or "harness"): data is
+    what the loader kept of it, or None for a file it kept nothing of, which is read here (none for a file that is not
+    there); recorded, whether the loader recorded the resolver's refusal of it; name, release.yaml's semantics.name, or
+    None when release.yaml names no model."""
+    text = None
+    if data is None:
+        text = _facts_text(tree, where)
+        if text is None:
+            return []
+        try:
+            data = yamlio.load(text, where)
+        except yamlio.YamlError:
+            return []   # the schema rule says why
+    if not isinstance(data, dict):
+        return []
+    out = []
+    fields = schema.load_schema(owner)["defs"][owner]["fields"]
+    for key in sorted(k for k in data if isinstance(k, str) and k not in fields and MODEL_SPELLING.search(k)):
+        out.append(Finding("model-field", where, "%.60r is no key of %s.yaml: a %s names its own model and checker "
+                           "with %s" % (key, owner, owner, unitmodel.FORM)))
+    named = [k for k in unitmodel.BLOCKS if k in data]
+    if not named:
+        return out
+    try:
+        m = unitmodel.own(data, where=where, harness=owner == "harness")
+    except unitmodel.UnitModelError as e:
+        if not recorded:   # else facts.load recorded this refusal, which the schema rule reports
+            out.append(Finding("model-field", where, e.why))
+        return out
+    lines = set((text if text is not None else _facts_text(tree, where) or "").split("\n"))
+    for key in named:
+        if key + ":" not in lines:
+            out.append(Finding("model-field", where, "%s is a top-level key of this file, and no line of it is `%s:` "
+                               "and nothing else: write the key at the start of its line, with no quote and no "
+                               "escape, and its mapping in block style on the lines below it (no `{...}`), since "
+                               "tools/oft/unitmodel.py parses a harness.yaml only when its bytes hold the name of a "
+                               "block" % (key, key)))
+    keys = list(data)
+    if owner == "harness" and set(keys[-len(unitmodel.BLOCKS):]) != set(unitmodel.BLOCKS):
+        first = min(keys.index(k) for k in unitmodel.BLOCKS)
+        after = next(k for k in keys[first:] if k not in unitmodel.BLOCKS)
+        out.append(Finding("model-field", where, "semantics and images are not the file's last two top-level entries "
+                           "(%.60r comes after %s), and a harness names its own model with its two blocks as the last "
+                           "entries of its harness.yaml, so that the key and the view of each of its siblings, which "
+                           "hold the file less them (tools/oft/unitmodel.py, strip_model), cut them as whole lines: "
+                           "move both to the end of the file" % (after, keys[first])))
+    elif owner == "harness":
+        # strip_model reads the file's line breaks as they are, so its text is read with none translated
+        raw = _facts_text(tree, where, newline="")
+        try:
+            unitmodel.strip_model(raw or "", where)
+        except unitmodel.UnitModelError as e:
+            out.append(Finding("model-field", where, "%s; the key and the view of each of its siblings hold the file "
+                               "less them (tools/oft/unitmodel.py, strip_model), so none of them can be computed while "
+                               "it holds them so" % e.why))
+    if name is not None and m.semantics["name"] != name:
+        out.append(Finding("model-field", where, "semantics.name is %.80r and release.yaml's is %r: a %s's own model "
+                           "is that package at another commit, so write `name: %s`"
+                           % (m.semantics["name"], name, owner, name)))
+    if not unitmodel.CHECKER_PATTERN.fullmatch(m.checker):
+        out.append(Finding("model-field", where, "images.checker is %.120r, no checker images.yml pushes: write "
+                           "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>, the checker built "
+                           "at semantics.commit, by digest" % (m.checker,)))
+    return out
+
+
+def _facts_text(tree, rel, newline=None):
+    """The text of the facts file rel, its line breaks read as open's newline says (None: each \\r\\n and lone \\r is
+    read as \\n; "": none is translated), or None when there is no such file or it cannot be read as UTF-8 (the schema
+    rule says why)."""
+    try:
+        with open(tree.path(rel), encoding="utf-8", newline=newline) as f:
+            return f.read()
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _unit_models(tree):
+    """(release.yaml's unitmodel.UnitModel, or None when release.yaml names no model; {unit: its UnitModel}) of every
+    fuzz target the loader read, "<project>/<harness>": its harness's own model, else its project's own
+    (facts.Harness.own_model), else release.yaml's.  A unit whose project.yaml or harness.yaml the resolver refuses is
+    left out: the schema rule (facts.load records the refusal) or model-field says why, and fails the lint."""
+    try:
+        release = unitmodel.resolve(tree.release)
+    except unitmodel.UnitModelError:
+        release = None   # the schema rule says what release.yaml lacks
+    models = {}
+    for p, proj in sorted(tree.projects.items()):
+        for h, har in sorted(proj.harnesses.items()):
+            try:
+                m = har.own_model() or release
+            except unitmodel.UnitModelError:
+                continue
+            if m is not None:
+                models["%s/%s" % (p, h)] = m
+    return release, models
+
+
+def _model_words(m, where):
+    """How a finding names what a file is at, m a unitmodel.UnitModel: the file that names it, the package, version and
+    commit of its model, and the checker that checks it, since two checkers built from two models can stand beside
+    the same model fields (OSSV-766's window)."""
+    model = m.model()
+    return "%s's model (%s %s at %s) in checker %s" % (where, model["name"], model["version"], model["commit"],
+                                                       m.checker)
+
+
+def _logical_path(namespace, rel):
+    """The logical path oft check loads the Rocq file rel under (the -Q mappings of check.py: _loadpath, compile_lib,
+    a proof's own, and the controls' <namespace>.Tests), or None for a file no compile loads as a library.
+    theories/<f>.v is <namespace>.Core.<f> and tests/<f>.v <namespace>.Tests.<f>; of a fuzz target, in either layout,
+    a file of its proof library is <namespace>.Proofs.<p>.<h>.lib.<f>, a file of a proof
+    <namespace>.Proofs.<p>.<h>.<statement>.<f>, and a file of its statement folder <namespace>.<p>.<h>.<f>; <f> is the
+    path below the mapped folder, a dot for each slash.  A counterexample's or a finding's folder holds no library."""
+    parts = layout.canonical(rel)[:-len(".v")].split("/")
+    if parts[0] == "theories" and len(parts) > 1:
+        return ".".join([names.rocq_core(namespace)] + parts[1:])
+    if parts[0] == "tests" and len(parts) > 1:
+        return ".".join([names.rocq_tests(namespace)] + parts[1:])
+    if parts[0] != "projects" or len(parts) < 4 or parts[2] in layout.NOT_A_HARNESS:
+        return None
+    p, h = parts[1], parts[2]
+    if parts[3] == "proofs":
+        return ".".join([names.rocq_proof(namespace, p, h, parts[4])] + parts[5:]) if len(parts) > 5 else None
+    if parts[3] in layout.CHANGE_NAMES:
+        return None
+    return ".".join([names.rocq_harness(namespace, p, h)] + parts[3:])
+
+
+# where contracts._REQUIRE ends a Require sentence: a full stop before a blank or the end (not _SENTENCE_END's rule)
+_REQUIRE_END = re.compile(r"\.(?=\s|\Z)")
+
+
+def _require_text(text):
+    """rocq.strip(text) as far as contracts._REQUIRE reads it, or None for a text with no Require.  A long generated
+    file requires its libraries at its top, so it is lexed only up to the first full stop in code after its last
+    `Require`: every Require keyword is before that stop, so every Require sentence ends at it or earlier, and the
+    prefix lexes as it does in the whole text.  When that stop is in a comment or a string, the whole text is lexed."""
+    last = text.rfind("Require")
+    if last < 0:
+        return None
+    stop = _REQUIRE_END.search(text, last)
+    if stop is not None:
+        stripped = rocq.strip(text[:stop.end()])
+        if stripped[stop.start()] == ".":
+            return stripped
+    return rocq.strip(text)
+
+
+def check_model_import(tree, files, scope=None, jobs=1):
+    """model-import (R3 of OSSV-769: two models never meet in one proof): a Rocq file at one model requires no file
+    that is checked at another.  What a file is at is its model together with the checker that checks it (a
+    UnitModel's model() and checker), since a checker is built from one model: a project or a harness that names
+    release.yaml's model commit with another checker is at another model (OSSV-766's window, when release.yaml's
+    images.checker was built from a model other than its semantics.commit).  A fuzz target's files are at its own
+    unit's model (unitmodel.py: its harness's own, else its project's own, else release.yaml's), so two harnesses of
+    one project can be at two models (OSSV-775, D5); theories/ and tests/ are at release.yaml's, but the files of
+    theories/ that compile at every model (unitmodel.CORE_AT_EVERY_MODEL), which each unit builds in its own view and
+    checker, and which are all of theories/ that a unit at another model (unitmodel.at_another_model) builds, keys and
+    views.  So a file at model M is refused when it requires (a) a file of another fuzz target, of its own project or
+    of another, whose model is not M, or (b) a file of theories/ outside CORE_AT_EVERY_MODEL, or of tests/, while M is
+    not release.yaml's model: theories/Premises.v differs at the first model a project names, curl's, and tests/
+    requires it.  A unit at another model keeps its own copy, at that model, of what it needs in its proof library.
+    The finding is on the requiring file, and names the required file and both models, each with the file that names
+    it and its checker.
+
+    Each Require is read as contracts.py reads one (_REQUIRE in the text with its comments and strings blanked, the
+    `From X Require Y.` form and the qualified `Require X.Y.` alike) and resolved as contracts._libraries resolves it,
+    as Rocq 9.2 finds a library, against the logical path of every Rocq file of files at once (_logical_path), every
+    unit's, so that a build file that maps another unit's library hides nothing.  A name with no From prefix is taken
+    whole only: Rocq takes a partly qualified name without a prefix only in a -R path, and oft check maps every
+    library with -Q.
+
+    Cheap on a whole tree: with no unit at a model of its own it reads no file.  With one, it lexes every Rocq file of
+    such a unit, and of the other Rocq files, whose bytes it reads, only those that hold the identifier of the project
+    or of the fuzz target of such a unit beside a dot (`.curl`, `curl.`, `fuzz_bufq.`), each only as far as its last
+    Require (_require_text).  A Require reaches a file of such a fuzz target only by a name that holds one of them as
+    a part, but a partial name under <namespace> or <namespace>.Proofs alone (`From OSSVerify Require lib.X.`), which
+    Rocq looks up only in the libraries a compile maps, and for a fuzz target those are its own and the core's.  A
+    file over its cap, or no regular file, is not read: check_paths reports it.  The files are read on up to jobs
+    processes (forked_map), as the per-file rules read theirs, and the findings come back in the order of the files,
+    so they do not depend on jobs.
+
+    scope: the files whose bytes it reads, the per-file rules' scope of a --changed-only run (_run), or None for
+    every file.  It resolves against the logical path of every file whatever the scope, but under --changed-only
+    reads only the changed files, as the per-file rules do: a finding there can come only from a changed file, or
+    from a change to the facts (a project.yaml, a harness.yaml, release.yaml) or to the running tools, and for either
+    _run reads every file (read_by_every_verdict, running_tools)."""
+    release, models = _unit_models(tree)
+    own = {u for u, m in models.items() if m.own}
+    if release is None or not own:
+        return []
+    from . import contracts   # contracts imports lint at its top, so lint takes its Require reading here
+    default = (release.model(), release.checker)   # what a file of no fuzz target is at
+    logical = {rel: m for rel, m in ((rel, _logical_path(tree.namespace, rel)) for rel in files if rel.endswith(".v"))
+               if m is not None}
+    modules = {}   # contracts._libraries's form: {last name: [(logical path, file)]}
+    for rel, m in logical.items():
+        modules.setdefault(m.rsplit(".", 1)[-1], []).append((m, rel))
+    idents = {names.ident(part) for u in own for part in u.split("/")}
+    needles = [n.encode() for i in sorted(idents) for n in ("." + i, i + ".")]
+    # (what the file is at, its model as model() with the checker that checks it, and its words, which name the file
+    # that names the model) of a file of no fuzz target, and of each unit's
+    home = (default, _model_words(release, release.where))
+    placed = {u: ((m.model(), m.checker), _model_words(m, m.where)) for u, m in models.items()}
+
+    def at(rel):
+        """(what the file rel is at, its model as model() with its checker, and its words), or None when its unit's
+        project.yaml or harness.yaml does not resolve, or the loader read no harness.yaml of its unit."""
+        unit = layout.unit_of(rel)
+        return home if unit is None else placed.get(unit)
+
+    def judge(rel):
+        """The findings of rel, a file whose unit resolves (at)."""
+        unit = layout.unit_of(rel)
+        mine = at(rel)
+        try:
+            data = facts.read_bounded(tree.path(rel), facts.file_cap(rel))
+        except facts.BoundedFileError:
+            return []
+        if unit not in own and not any(n in data for n in needles):
+            return []
+        stripped = _require_text(data.decode("utf-8", "replace"))
+        if stripped is None:
+            return []
+        out, named = [], set()
+        for req, _words, libraries in contracts._requires(stripped):
+            prefix = req.group(1)
+            for library in libraries:
+                for d in contracts._libraries(modules, prefix, library):
+                    if d == rel or d in named or (prefix is None and logical[d] != library):
+                        continue
+                    named.add(d)
+                    to = layout.unit_of(d)
+                    if to is not None:
+                        theirs = at(d)
+                        if to == unit or theirs is None or theirs[0] == mine[0]:
+                            continue
+                        why = ("a file of %s, which is at %s" % (to, theirs[1]),
+                               "a fuzz target's files are compiled at its own model alone, so two models would meet "
+                               "in one proof")
+                    elif mine[0] != default and d.startswith(("theories/", "tests/")) \
+                            and d not in unitmodel.CORE_AT_EVERY_MODEL:
+                        why = ("which is checked at %s alone" % home[1],
+                               "only %s compile at every model, so keep a copy of what it needs, at this model, in the "
+                               "fuzz target's proof library" % ", ".join(unitmodel.CORE_AT_EVERY_MODEL))
+                    else:
+                        continue
+                    out.append(Finding("model-import", rel, "line %d requires %s (%s), %s, and this file%s is at %s: "
+                                       "%s" % (stripped.count("\n", 0, req.start()) + 1, d, logical[d], why[0],
+                                               ", of %s," % unit if unit else "", mine[1], why[1])))
+        return out
+
+    to_read = [rel for rel in sorted(logical) if (scope is None or rel in scope) and at(rel) is not None]
+    return [f for found in forked_map(judge, to_read, jobs) for f in found]
 
 
 # The form of a name in a project's private_harnesses: the harness half of HELD_ENTRY, the form of a held entry
@@ -3286,6 +4182,251 @@ def check_port_none(tree):
     return out
 
 
+# The rule `held`: what it says of a file a change touches that names what the release holds back, after the label the
+# cut's search gives (`oft release-tree` prints "error: <path> names <label>"), and of one it cannot read
+HELD_NAMED = "names %s: the release keeps this file, so oft release-tree stops on it"
+HELD_LEFT_OUT = ("this sparse checkout leaves this file out, and git cannot give its bytes here, so the rule held "
+                 "cannot read it: check it out, or lint the whole tree")
+
+
+def _proofs_at(root, commit, folder):
+    """The names of the statement folders of the proofs folder `folder` that held a proof at commit (a folder named as a
+    statement, directly under it, but lib/ and provenance/, with a proof.yaml and a Proof.v and no Refutation.v; a
+    library's or a build record's file of that name is none, and a refutation may keep a stale Proof.v beside its
+    Refutation.v), by git's tree there (no file is read), or None when git cannot say.  A proof with a stale
+    Refutation.v is counted as none, so the rule then reads its proofs folder once more, which can only add a read."""
+    try:
+        listed = subprocess.run(["git", "-C", root, "ls-tree", "-r", "-z", "--name-only", commit, "--", folder + "/"],
+                                capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    names = collections.defaultdict(set)
+    for rel in listed.decode("utf-8", "surrogateescape").split("\0"):
+        parts = rel[len(folder) + 1:].split("/") if rel.startswith(folder + "/") else []
+        if len(parts) == 2 and parts[0] not in ("lib", "provenance") and _STATEMENT_NAME.fullmatch(parts[0]):
+            names[parts[0]].add(parts[1])
+    return {s for s, files in names.items() if {"proof.yaml", "Proof.v"} <= files and "Refutation.v" not in files}
+
+
+# a statement's name, as the facts' schema allows it: the name of a statement folder of a proofs folder
+_STATEMENT_NAME = re.compile(schema.SCALARS["statement-name"])
+
+
+def _kept_again(root, tree, kept, hold, rels, compare):
+    """(statement folders, proofs folders) whose files the release keeps and may not have kept before the change
+    rels: of the statement folders the release keeps (kept, their paths), each that a path of rels is in (a
+    refutation that became a proof keeps the folder's other files); and the proofs folder of each fuzz target that rels
+    touch (layout.unit_of) of which the release keeps a statement folder but kept no proof at compare, the commit
+    --changed-only compares with (no statement folder with a proof there that the hold does not hold back, by git's
+    tree: _proofs_at), or, where git cannot say, of which every kept statement folder holds a path of rels.  The cut
+    keeps a proofs folder, its proof library and build record with it, only beside a proof it keeps."""
+    statements, proofs = set(), set()
+    kept = [k.replace(os.sep, "/") for k in kept]
+    for unit in sorted({layout.unit_of(rel) for rel in rels} - {None}):
+        p, h = unit.split("/")
+        d = layout.proofs_dir(p, h, tree.unit_layout(unit)).replace(os.sep, "/")
+        mine = [k for k in kept if k.startswith(d + "/")]
+        if not mine:
+            continue
+        statements.update(k for k in mine if any(rel == k or rel.startswith(k + "/") for rel in rels))
+        before = _proofs_at(root, compare, d) if compare else None
+        if before is None:
+            again = all(any(rel.startswith(k + "/") for rel in rels) for k in mine)
+        else:
+            again = all("%s/%s/%s" % (p, h, s) in hold.ids for s in before)
+        if again:
+            proofs.add(d)
+    return statements, proofs
+
+
+def newly_kept(root, tree, cut, hold, rels, unread, compare):
+    """[path]: the files the release keeps that the change rels may have made it keep, beside rels: each file of each
+    folder _kept_again gives, on disk or left out of a sparse checkout (unread), but one under a path the cut
+    removes."""
+    removed = [r.rstrip("/") for r in cut.removed]
+    statements, proofs = _kept_again(root, tree, cut.kept, hold, rels, compare)
+    found = set()
+    for folder in sorted(statements | proofs):
+        for dirpath, _, files in os.walk(os.path.join(root, folder)):
+            rd = os.path.relpath(dirpath, root).replace(os.sep, "/")
+            found.update(rd + "/" + f for f in files)
+        found.update(rel for rel in unread if rel.startswith(folder + "/")
+                     and not any(rel.startswith(r + "/") for r in removed))
+    return sorted(found - set(rels))
+
+
+def _head_blobs(root, rels):
+    """({path: bytes}, [path]): the bytes at HEAD of each of rels, tracked files that this checkout leaves out, read
+    from git's objects, and the paths whose bytes git cannot give.  The blobs a partial clone lacks are fetched from
+    origin in one request first, as pr.yml's lint job fetches the left-out files it checks out
+    (.github/scripts/pr/lint-left-out.sh); no blob is fetched one at a time."""
+    quiet = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+    git = ["git", "-C", root, "-c", "core.quotePath=false"]
+    wanted, oids = set(rels), {}
+    try:
+        listed = subprocess.run(git + ["ls-tree", "-r", "-z", "HEAD"], check=True, capture_output=True,
+                                env=quiet).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}, sorted(wanted)
+    for rec in listed.split(b"\0"):
+        meta, _, path = rec.partition(b"\t")
+        rel = path.decode("utf-8", "surrogateescape")
+        fields = meta.split(b" ")
+        if rel in wanted and len(fields) == 3 and fields[1] == b"blob":
+            oids[rel] = fields[2]
+
+    def read(ids):
+        """{oid: bytes} of each of ids that git has here."""
+        try:
+            data = subprocess.run(git + ["cat-file", "--batch"], input=b"".join(o + b"\n" for o in ids),
+                                  check=True, capture_output=True, env=quiet).stdout
+        except (OSError, subprocess.CalledProcessError):
+            return {}
+        got, at = {}, 0
+        while at < len(data):
+            end = data.index(b"\n", at)
+            head = data[at:end].split(b" ")
+            at = end + 1
+            if len(head) == 3:
+                size = int(head[2])
+                got[head[0]] = data[at:at + size]
+                at += size + 1
+        return got
+    ids = sorted(set(oids.values()))
+    got = read(ids) if ids else {}
+    absent = [o for o in ids if o not in got]
+    if absent:
+        subprocess.run(git + ["-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags", "--no-write-fetch-head",
+                              "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin"],
+                       input=b"".join(o + b"\n" for o in absent), capture_output=True)
+        got.update(read(absent))
+    blobs = {rel: got[oid] for rel, oid in oids.items() if oid in got}
+    return blobs, sorted(wanted - set(blobs))
+
+
+def release_search(root, tree, hold):
+    """(needles, plan) of the release cut of the tree at root, whose facts lint has loaded and checked (tree), and
+    whose hold is hold (facts.hold of tree): the cut's own needles (disclosure.needles) and its own Plan
+    (release_tree.plan, which loads the facts a second time, as `oft release-tree` does, without the two checks that
+    decide neither which files the release keeps nor what it reads in them).  facts.BoundedFileError when a holding
+    finding's evidence cannot be read within its cap, as disclosure.needles raises it.  disclosure and release_tree are
+    imported here and not at load: each imports this module at load, so an import at load is a cycle."""
+    from . import disclosure, release_tree
+    needles = disclosure.needles(tree, hold)
+    return needles, release_tree.plan(tree, hold, whole=False)
+
+
+def _cut_search(root, tree, hold):
+    """(needles, plan, findings) for the search of the rule held over the tree at root (release_search): findings is []
+    when the search can run, and else the findings that say why it cannot -- a holding finding's evidence that cannot
+    be read within its cap, or a stop of the cut before its search (release_tree.Plan.stop), in the cut's words --
+    with needles and plan None."""
+    try:
+        needles, cut = release_search(root, tree, hold)
+    except facts.BoundedFileError as e:
+        return None, None, [Finding("held", root, "a holding finding's evidence cannot be read within its cap, so "
+                                                  "what the release may not keep is not known: %s" % e)]
+    if cut.stop is not None:
+        return None, None, [Finding("held", root, "oft release-tree stops on this tree (%s), so which files the "
+                                                  "release keeps is not known" % e) for e in cut.stop[0]]
+    return needles, cut, []
+
+
+def _cut_texts(cut, rendered=True):
+    """{path: text} that the cut's search reads in place of a file on disk (release_tree.run): the render of the
+    release's facts (cut.public), but each internal path, when rendered, and then each file the cut writes
+    (cut.writes) over it."""
+    from . import generate
+    if not rendered:
+        return dict(cut.writes)
+    texts = {rel: text for rel, text in generate.render_all(cut.public).items() if not paths.is_internal(rel)}
+    texts.update(cut.writes)
+    return texts
+
+
+def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, compare=None, jobs=None):
+    """held: no file that a change touches (changed, the paths --changed lists) names what the release holds back, where
+    the release keeps it, nor a file the change makes the release keep, nor a file the cut writes.  The search of `oft
+    release-tree`, with the cut's own needles and plan (release_search), over those files (disclosure.search_files),
+    each file read as the cut reads it -- a file the cut writes as the text it writes (a project.yaml without its
+    private_harnesses, AGENTS.md and .github/workflows/pr.yml without their marked blocks, the build records,
+    lint-exceptions.yaml and the tables it rewrites, tools/oft/templates/farm-checks.tsv from the corpus check table), a
+    generated file as rendered from the release's facts (render_all), any other on disk -- and none that the cut removes
+    or a path that is no file.  So a change that would stop the cut ("nothing changed") fails its own pull request,
+    where before the cut was the first to read it: a comment that named a held fuzz target in a workflow the release
+    keeps stopped the cut of a platform release, after the merge of the pull request that added it.  A finding names
+    the file and what it names, in the cut's words (HELD_NAMED).
+
+    It reads nothing in a tree without tools/publish/ (the public repository, or a release), which no cut cuts, nor in
+    one whose facts have an error, which the cut refuses and the schema rule fails, nor in one with no release.yaml,
+    which the cut cannot cut: facts.load names that file missing, but lint --skeleton clears the facts' errors of a tree
+    with no project and no release.yaml (_run).  The needles and the plan are the cut's, so they read what the cut reads
+    for them: the facts, the holding findings, and the files the cut rewrites or cuts (the build records' copies of the
+    port, the tables, AGENTS.md, .github/workflows/pr.yml, .gitignore, lint-exceptions.yaml).  It reads the files the
+    change touches, of those the per-file rules read (scope, as _run gives it: those that differ from since under
+    --changed-only, else every one).  A file that the change does not touch can stop the cut when the change makes the
+    release keep it: the rest of a statement folder the change touches, and the proofs folder of a fuzz target whose
+    first kept proof it brings (newly_kept, by git's tree at compare, the commit --changed-only compares with); the rule
+    reads those too.  A file the cut writes can take its text from a file the release does not keep (the corpus check
+    table, dev/stream/data/corpus-checks.tsv), so the rule reads each, whatever the change touches: there are few (10 on
+    the real tree, 2026-11-24).
+
+    Left to the cut: a change to what the release holds back (a new hold, a row taken out of
+    tools/publish/public-before-hold.tsv) that makes text already in a kept file the change does not read name what is
+    held.  No such case has been seen (each disclosure that stopped a cut was text a change added to a kept file), and
+    `oft release-tree` still finds it at the cut.
+
+    The stops of the cut before its search that the rule reports, in the cut's words, and then reads no file: a stray
+    file of a proofs folder, a symbolic link where the cut removes, a file it cannot edit line by line, a table,
+    AGENTS.md, .github/workflows/pr.yml or .gitignore it cannot write, a marker line in a file under .github/ other than
+    pr.yml (release_tree.Plan.stop), and a holding finding's evidence it cannot read within its cap; on each, which
+    files the release keeps, or what it looks for, is not known.  It does not repeat the cut's two other stops
+    (release_tree.plan, whole=False): a file git tracks at an ignored path (tracked_ignored, which lists the whole tree
+    through git) and the rules over the facts as the release has them (rules.check of the cut's facts, the schema rules
+    a second time).  Neither decides which files the release keeps nor what text it reads in them, so the search runs as
+    the cut's would; lint's own rules check the tree's facts, and `oft release-tree` still runs both at the release.  A
+    file it reads that a sparse checkout leaves out (unread, left_out: a proof library, in pr.yml's lint checkout of a
+    pull request) is read from git's objects (_head_blobs), but a touched one that differs from since, which is lint's
+    paths finding and which the lint job checks out; one whose bytes git cannot give is this rule's finding
+    (HELD_LEFT_OUT).  The render runs only when the change touches a generated file (some 3.5 s on the real tree).
+    jobs: the processes that read the files (forked_map; default: as the per-file rules choose).  No exception clears a
+    finding of this rule: the cut reads none."""
+    from . import disclosure
+    if not os.path.isdir(tree.path(PUBLISH_DIR)) or tree.errors or not os.path.isfile(tree.path("release.yaml")):
+        return []
+    rels = [rel for rel in sorted(set(changed)) if scope is None or rel in scope]
+    if not rels:
+        return []
+    hold = facts.hold(tree)
+    out = []
+    left = [rel for rel in rels if rel in unread and (since is None or rel not in since)]
+    needles, cut, stopped = _cut_search(root, tree, hold)
+    if stopped:
+        return stopped
+    again = newly_kept(root, tree, cut, hold, rels, unread, compare)
+    # every file the cut writes, too: its text can come from a file the change touches that the release does not keep
+    # (tools/oft/templates/farm-checks.tsv from dev/stream/data/corpus-checks.tsv, cut_pack_data), and there are few
+    read = rels + again + [rel for rel in sorted(cut.writes) if rel not in rels and rel not in again]
+    # a generated file is read as the cut reads it, rendered from the release's facts (render_all), so the render runs
+    # only when the change touches one
+    texts = _cut_texts(cut, rendered=any(paths.is_gen(rel) for rel in rels + again))
+    # a file the change touches or makes the release keep that this checkout leaves out is read from git's objects
+    # (_head_blobs), when the search reads it from disk (no text in its place, not where the cut removes, not ignored
+    # or generated: disclosure.reads_blob), but one that differs from since, which lint's rule paths names and the lint
+    # job checks out.  The cut skips each entry of release_tree.INTERNAL that is on disk; one this checkout leaves out
+    # is not on disk, and the cut removes it all the same, so it is skipped here too.
+    from . import release_tree
+    skip = {s.rstrip("/") for s in cut.skip} | {f.rstrip("/") for f in release_tree.INTERNAL}
+    want = sorted(rel for rel in set(left) | {rel for rel in again if rel in unread}
+                  if rel not in texts and disclosure.reads_blob(rel, skip))
+    blobs, missing = _head_blobs(root, want) if want else ({}, [])
+    out += [Finding("held", rel, HELD_LEFT_OUT) for rel in missing]
+    check_rss()   # before the workers fork: each starts with what this process holds
+    named = disclosure.search_files(root, needles, read, skip, texts,
+                                    jobs or (default_jobs() if len(read) >= PARALLEL_FILES else 1), blobs)
+    return out + [Finding("held", rel, HELD_NAMED % label) for rel, label in named]
+
+
 def _text(tree, rel):
     """The text of the regular file at rel of at most its cap, or None."""
     try:
@@ -3295,13 +4436,51 @@ def _text(tree, rel):
 
 
 def check_model(tree, public):
-    """model (with --release): the checker image's model is the one release.yaml names.  The cut of the model at
-    semantics.commit (the files toolchain/lps-core.paths lists, or without it package/), as public reads it, hashes
-    to the LPS_TREE_SHA256 toolchain/checker.Dockerfile pins, and model.yaml requires that hash of the commit."""
+    """model (with --release): each model a checker image is built from is the one the tree names, with its files.
+    release.yaml's: the cut of the model at semantics.commit (the files toolchain/lps-core.paths lists, or without it
+    package/), as public reads it, hashes to the LPS_TREE_SHA256 toolchain/checker.Dockerfile pins, and model.yaml
+    requires that hash of the commit.  Each model a project.yaml or a harness.yaml names (model.named_models:
+    any project's or harness's, in an uncut tree and in a release, which keeps the blocks of each file it publishes
+    while their model commit is public (OSSV-798); on a pull request lps_pin holds them): its commit is the `commit` of
+    a line of model.yaml, since a project or a harness may name only a model that code-owned file carries, and the cut
+    of the commit with that line's cut (model.required_cut) hashes to the line's sha256, which images.yml's build of
+    its checker pins.  Such a finding names the file that names the model; public reads each model once, however many
+    files name it.  A file the resolver refuses, and each harness.yaml of a project whose project.yaml it refuses, is
+    left out: the schema rule (facts.load records the refusal) or model-field says why, and fails the lint."""
+    out = _release_model(tree, public)
+    read = {}   # (repository, commit) -> what public answers for it, or the ModelError it raised
+    for where, m in model.named_models(tree, skip_refused=True):
+        url, commit = m.semantics["repository"], m.commit
+        if (url, commit) not in read:
+            try:
+                line, specs, want = public.required_cut(url, commit, tree.root)
+                got = public.cut_sha256(url, commit, specs) if line and line["commit"] == commit else None
+                read[url, commit] = line, want, got
+            except model.ModelError as e:
+                read[url, commit] = e
+        if isinstance(read[url, commit], model.ModelError):
+            out.append(Finding("model", where, "could not read the model: %s" % read[url, commit]))
+            continue
+        line, want, got = read[url, commit]
+        if not line or line["commit"] != commit:
+            out.append(Finding("model", where, "semantics.commit %s is the commit of no line of tools/oft/model.yaml: "
+                               "a project or a harness may name only a model that code-owned file carries, so add "
+                               "the commit's line there (its cut, its tree and the sha256 of its cut) in a change its "
+                               "code owners review" % commit))
+        elif got != want:
+            out.append(Finding("model", where, "the %s cut of semantics.commit %s hashes to %s, and the line of "
+                               "tools/oft/model.yaml for that commit requires %s: the checker built for it pins that "
+                               "hash, so these are not the files of the model the line holds"
+                               % (model.cut_name(line), commit, got, want)))
+    return out
+
+
+def _release_model(tree, public):
+    """check_model's half for release.yaml's model."""
     sem = (tree.release or {}).get("semantics")
     if not sem:
         return []
-    pins = MODEL_PIN.findall(_text(tree, DOCKERFILE) or "")
+    pins = model.pins(_text(tree, DOCKERFILE) or "")
     if len(pins) != 1 or not re.fullmatch(r"[0-9a-f]{64}", pins[0].strip()):
         return [Finding("model", DOCKERFILE, "no ARG LPS_TREE_SHA256=<sha256>: the checker image pins the hash of the "
                         "model's files" if not pins else "ARG LPS_TREE_SHA256 is not one sha256: the checker image "
@@ -3322,20 +4501,28 @@ def check_model(tree, public):
 
 def check_pins(tree, public):
     """pins (with --release): each commit the release pins in another repository is on a branch or tag of that
-    repository, as public reads it: release.yaml's semantics.commit in the model's, and the static-asan commits of the
-    build records (static_asan_commits) in theorem-labs/static-asan."""
-    out = []
+    repository, as public reads it: release.yaml's semantics.commit, and each model commit a project.yaml or a
+    harness.yaml names (model.named_models, as check_model reads them), in the model's, and the static-asan
+    commits of the build records (static_asan_commits) in theorem-labs/static-asan.  Each finding names a file that
+    pins the commit; public reads each commit once, however many files pin it."""
+    out, read = [], {}   # read: (repository, commit) -> what public answers for it, or the ModelError it raised
 
     def on_a_ref(url, commit, where, what):
-        try:
-            if not public.containing(url, commit):
-                out.append(Finding("pins", where, "%s is on no branch or tag of %s" % (what, url)))
-        except model.ModelError as e:
-            out.append(Finding("pins", where, "could not read %s" % e))
+        if (url, commit) not in read:
+            try:
+                read[url, commit] = bool(public.containing(url, commit))
+            except model.ModelError as e:
+                read[url, commit] = e
+        if isinstance(read[url, commit], model.ModelError):
+            out.append(Finding("pins", where, "could not read %s" % read[url, commit]))
+        elif not read[url, commit]:
+            out.append(Finding("pins", where, "%s is on no branch or tag of %s" % (what, url)))
 
     sem = (tree.release or {}).get("semantics")
     if sem:
         on_a_ref(sem["repository"], sem["commit"], "release.yaml", "semantics.commit %s" % sem["commit"])
+    for where, m in model.named_models(tree, skip_refused=True):
+        on_a_ref(m.semantics["repository"], m.commit, where, "semantics.commit %s" % m.commit)
     for what, named in zip(("toolchain.static_asan.commit", "fallback.static_asan.public_commit"),
                            static_asan_commits(tree)):
         for c, wheres in sorted(named.items()):
@@ -3343,12 +4530,13 @@ def check_pins(tree, public):
     return out
 
 
-def check_free_text(tree):
+def check_free_text(tree, projects=None):
     """free-text: a free-text field the rendering has no place for would still be
-    published, as YAML; refuse it."""
+    published, as YAML; refuse it.  projects: the projects judged (None: every
+    one)."""
     out = []
     pb = facts.PHRASEBOOK
-    for proj in tree.projects.values():
+    for proj in _projects_of(tree, projects):
         d = proj.data
         t = (d.get("reason_args") or {}).get("text")
         if t is not None and d["status"] != "available":
@@ -3444,6 +4632,12 @@ def base_pending_entries(root):
     return {e.get("unit"): e for e in entries if isinstance(e, dict) and e.get("rule") == PENDING}
 
 
+def _base_entries(changed, pending_base):
+    """The base commit's licence-pending entries (base_pending_entries) of the checkout pending_base, for a run that
+    judges a change (changed) and names that checkout; else None."""
+    return base_pending_entries(pending_base) if changed is not None and pending_base else None
+
+
 def apply_pending(found, entries, scope=None, today=None, pending=None, base=None, present=None, changed=None,
                   expired=None, unread=frozenset()):
     """The licence findings of a fuzz target that a licence-pending entry of lint-exceptions.yaml lists do not fail:
@@ -3467,54 +4661,121 @@ def apply_pending(found, entries, scope=None, today=None, pending=None, base=Non
         list its unit and the pull request changes a file of a fuzz target's proofs folder (changed): a proof pull
         request adds no entry, for any unit; a tools pull request adds one, and review judges it."""
     today = utc_today() if today is None else today
-    units, out = {}, []
-    for e in entries:
+    units, malformed = pending_units(list(enumerate(entries)))
+    named, edits_exceptions, proof_change = change_units(changed, base)
+    late = late_units(units, today)
+    kept, held, made = _settle_pending(found, units, malformed, scope, proof_change, base, present, unread)
+    touched = pending_touched(late, named, edits_exceptions, base)
+    dated, overdue = _settle_late(late, licence_units(found), scope, touched, present, unread)
+    if pending is not None:
+        pending += held
+    if expired is not None:
+        expired += [f for _, f in overdue]
+    return kept + [f for _, f in sorted(made + dated, key=lambda m: m[0])]
+
+
+def pending_units(entries):
+    """({unit: entry} of the exact licence-pending entries among entries, [(index, entry)]; [(index, finding)] of each
+    entry that is not exact, as apply_pending says: a second entry for a unit is not, so all of a unit's entries
+    belong to one part of a run)."""
+    units, malformed = {}, []
+    for i, e in entries:
         if (set(e) != _PENDING_KEYS or not all(isinstance(e[k], str) and e[k] for k in _PENDING_KEYS)
                 or _UNIT.fullmatch(e["unit"]) is None or _SERIES.fullmatch(e["series"]) is None
                 or _due(e["due"]) is None or e["unit"] in units):
-            out.append(Finding("paths", EXCEPTIONS, "an exception for licence-pending %s must have exactly unit "
-                               "(<project>/<fuzz target>), rule, due (YYYY-MM-DD), series (pending or #<number>) and "
-                               "reason, once per unit" % e.get("unit")))
+            malformed.append((i, Finding("paths", EXCEPTIONS, "an exception for licence-pending %s must have exactly "
+                                         "unit (<project>/<fuzz target>), rule, due (YYYY-MM-DD), series (pending or "
+                                         "#<number>) and reason, once per unit" % e.get("unit"))))
             continue
         units[e["unit"]] = e
-    kept, with_licence = [], set()
+    return units, malformed
+
+
+def late_units(units, today):
+    """{unit: entry} of the entries of units (pending_units) whose due date is before today."""
+    return {u: e for u, e in units.items() if _due(e["due"]) < today}
+
+
+def licence_units(findings):
+    """The units (finding_unit) that have a licence finding among findings: the licence verdict that a licence-pending
+    entry's rule of a unit with no licence finding reads."""
+    return {finding_unit(f) for f in findings if f.rule == "licence"} - {None}
+
+
+def change_units(changed, base):
+    """What apply_pending reads of a change, read once for every entry: (the units the changed paths name
+    (layout.unit_of, in either layout), None with no change; whether the change edits lint-exceptions.yaml;
+    proof_change, whether the change, with base, changes a file of a fuzz target's proofs folder)."""
+    if changed is None:
+        return None, False, False
+    return ({layout.unit_of(rel) for rel in changed}, EXCEPTIONS in changed,
+            base is not None and any(PROOFS_FOLDER.match(rel) for rel in changed))
+
+
+def pending_touched(units, named, edits_exceptions, base):
+    """Those of the entries units (pending_units) whose late entry the change (change_units) fails: each one whose
+    unit a changed path names, and each one the change adds or edits, compared with base; None for every one, with no
+    change, or with a change of lint-exceptions.yaml and no base to compare with."""
+    if named is None or (edits_exceptions and base is None):
+        return None
+    return {u for u, e in units.items() if u in named or (edits_exceptions and base.get(u) != e)}
+
+
+def _settle_pending(found, units, malformed, scope, proof_change, base, present, unread):
+    """apply_pending's rules that read no date, on found, with its entries (pending_units) and what the change gave
+    (change_units), each read before: a per-project run reads them from its input file, as the change and the base
+    gave them where the file was written.  base: the units the base's entries list (read only with proof_change).
+    (kept, the pending licence findings, the entries' findings as [(order, finding)]), order placing each where
+    apply_pending puts it: by unit, then each entry that is not exact by its index.  The rules that read the date are
+    _settle_late's."""
+    kept, held, with_licence = [], [], set()
     for f in found:
         unit = finding_unit(f) if f.rule == "licence" else None
         if unit is not None:
             with_licence.add(unit)
             if unit in units:
-                if pending is not None:
-                    pending.append(f)
+                held.append(f)
                 continue
         kept.append(f)
-    proof_change = base is not None and any(PROOFS_FOLDER.match(rel) for rel in changed or ())
-    if changed is None:
-        touched = None
-    else:
-        touched = {layout.unit_of(rel) for rel in changed}
-        if EXCEPTIONS in changed:
-            # the entries the change adds or edits; with no base to compare with, all of them
-            touched = None if base is None else touched | {u for u, e in units.items() if base.get(u) != e}
+    made = []
     for unit, e in sorted(units.items()):
-        late = _due(e["due"]) < today
-        if late:
-            finding = Finding("paths", EXCEPTIONS, "unit %s: its licence series %s was due %s"
-                              % (unit, e["series"], e["due"]))
-            if touched is None or unit in touched:
-                kept.append(finding)
-            elif expired is not None:
-                expired.append(finding)
-        # an entry whose series is the pull request that brings the unit's files waits for it until its due date
-        waiting = e["series"] != "pending" and not late
-        if (scope is None and unit not in with_licence and (present is None or unit in present) and not waiting
-                and unit not in unread):
-            kept.append(Finding("paths", EXCEPTIONS, "unit %s has no licence finding: its licence series %s removes "
-                                "its licence-pending entry" % (unit, e["series"])))
+        # an entry whose series is the pull request that brings the unit's files waits for it until its due date, so
+        # its rule reads the date (_settle_late)
+        if e["series"] == "pending":
+            made += _stale(unit, e, with_licence, scope, present, unread)
         if proof_change and unit not in base:
-            kept.append(Finding("paths", EXCEPTIONS, "unit %s: a licence-pending entry that the base does not have, "
-                                "in a pull request that changes proof files: a tools pull request adds an entry, and "
-                                "review judges it" % unit))
-    return kept + out
+            made.append(((0, unit, 2), Finding("paths", EXCEPTIONS, "unit %s: a licence-pending entry that the base "
+                                               "does not have, in a pull request that changes proof files: a tools "
+                                               "pull request adds an entry, and review judges it" % unit)))
+    return kept, held, made + [((1, i), f) for i, f in malformed]
+
+
+def _settle_late(late, licensed, scope, touched, present, unread):
+    """apply_pending's two rules that read the date, on late ({unit: entry} of the exact entries past their due date,
+    late_units): each such entry is a finding, which goes to expired when the change does not touch it (touched,
+    pending_touched; None: every one); and one whose series is '#<number>', which waits no longer for the pull request
+    it names, is held to the rule a `pending` entry is held to at once (_stale), with licensed, the units that have a
+    licence finding (licence_units).  (made, expired) as [(order, finding)], order as _settle_pending's.  A run reads
+    the date in its cross-project part alone, which runs these for the entries of every part (OSSV-887, R3): so the
+    date moves no input file and no project's part."""
+    made, expired = [], []
+    for unit, e in sorted(late.items()):
+        finding = Finding("paths", EXCEPTIONS, "unit %s: its licence series %s was due %s"
+                          % (unit, e["series"], e["due"]))
+        (made if touched is None or unit in touched else expired).append(((0, unit, 0), finding))
+        if e["series"] != "pending":
+            made += _stale(unit, e, licensed, scope, present, unread)
+    return made, expired
+
+
+def _stale(unit, e, licensed, scope, present, unread):
+    """[(order, finding)] of the licence-pending entry e of unit when its unit has no licence finding (licensed: the
+    units that have one), as apply_pending says, and [] otherwise: only when the per-file rules read every file (scope
+    None), the unit has a Rocq file (present; None: every unit), and none of its files is left out (unread)."""
+    if scope is None and unit not in licensed and (present is None or unit in present) and unit not in unread:
+        return [((0, unit, 1), Finding("paths", EXCEPTIONS, "unit %s has no licence finding: its licence series %s "
+                                       "removes its licence-pending entry" % (unit, e["series"])))]
+    return []
 
 
 def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
@@ -3542,8 +4803,24 @@ def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
     in either (layout.canonical): the entries stay in the old layout's form, since the base's lint judges a pull
     request's tree and matches them by path, and keep clearing their findings once the tree moves.  A message names
     an entry as it is written."""
-    budget, exact, out = {}, {}, []
-    for e in exceptions:
+    kept, made = _settle_exceptions(findings, list(enumerate(exceptions)), own, *canonical_paths(scope, unread))
+    return kept + [f for _, f in made]
+
+
+def canonical_paths(scope, unread):
+    """(scope, unread) as _settle_exceptions takes them: each path in the per-project layout (layout.canonical), and
+    scope None (every file) kept so.  A run reads them once for all its parts."""
+    return (None if scope is None else {layout.canonical(rel) for rel in scope},
+            {layout.canonical(rel) for rel in unread})
+
+
+def _settle_exceptions(findings, exceptions, own, scope, unread):
+    """apply_exceptions on findings with exceptions, [(index, entry)], and scope and unread as canonical_paths gives
+    them: (kept, the entries' findings as [(order, finding)]), order placing each where apply_exceptions puts it (the
+    unused entries that clear a count, then the unused exact ones, then the ones that are not exact, each by its
+    index)."""
+    budget, exact, made = {}, {}, []
+    for i, e in exceptions:
         if e.get("rule") not in EXCEPTION_RULES:
             continue
         if e.get("rule") == "proofs":
@@ -3551,12 +4828,14 @@ def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
                     or type(e["count"]) is not int or e["count"] != 1 or type(e["line"]) is not int
                     or not all(isinstance(e[k], str) and e[k] for k in ("path", "message", "key", "reason"))
                     or ("%s:%d" % (layout.canonical(e["path"]), e["line"]), e["message"], e["key"]) in exact):
-                out.append(Finding("paths", EXCEPTIONS, "an exception for proofs %s must name exactly its path, line, "
-                                   "message and key, with count 1 and a reason, once" % e.get("path")))
+                made.append(((2, i), Finding("paths", EXCEPTIONS, "an exception for proofs %s must name exactly its "
+                                             "path, line, message and key, with count 1 and a reason, once"
+                                             % e.get("path"))))
                 continue
-            exact[("%s:%d" % (layout.canonical(e["path"]), e["line"]), e["message"], e["key"])] = e
+            exact[("%s:%d" % (layout.canonical(e["path"]), e["line"]), e["message"], e["key"])] = (i, e)
         else:
-            budget[(layout.canonical(e["path"]), e["rule"], e["key"])] = e
+            key = (layout.canonical(e["path"]), e["rule"], e["key"])
+            budget[key] = (budget[key][0] if key in budget else i, e)
     used = {}
     kept = []
     for f in findings:
@@ -3572,22 +4851,20 @@ def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
                                                        and f.msg == "an e-mail address")
                                                    or internal_only(path)
                                                    or (verbatim(path) and not oss_verify_source(own, path)))
-        if clearable and key in budget and used.get(key, 0) < budget[key]["count"]:
+        if clearable and key in budget and used.get(key, 0) < budget[key][1]["count"]:
             used[key] = used.get(key, 0) + 1
             continue
         kept.append(f)
-    scope = None if scope is None else {layout.canonical(rel) for rel in scope}
-    unread = {layout.canonical(rel) for rel in unread}
-    for key, e in budget.items():
+    for key, (i, e) in budget.items():
         if used.get(key, 0) < e["count"] and (scope is None or key[0] in scope) and key[0] not in unread:
-            kept.append(Finding("paths", EXCEPTIONS, "an exception for %s %s that is not used %d time(s)"
-                                % (e["rule"], e["path"], e["count"])))
-    for key, e in exact.items():
+            made.append(((0, i), Finding("paths", EXCEPTIONS, "an exception for %s %s that is not used %d time(s)"
+                                         % (e["rule"], e["path"], e["count"]))))
+    for key, (i, e) in exact.items():
         path = layout.canonical(e["path"])
         if key not in used and (scope is None or path in scope) and path not in unread:
-            kept.append(Finding("paths", EXCEPTIONS, "an exception for proofs %s:%d that is not used 1 time(s)"
-                                % (e["path"], e["line"])))
-    return kept + out
+            made.append(((1, i), Finding("paths", EXCEPTIONS, "an exception for proofs %s:%d that is not used 1 "
+                                         "time(s)" % (e["path"], e["line"]))))
+    return kept, sorted(made, key=lambda m: m[0])
 
 
 # the finding for a file that still names the default namespace in a tree whose release.yaml renames it (OSSV-162): a
@@ -3607,19 +4884,43 @@ def scan_namespace(text, rel, tree):
 
 # --------------------------------------------------------------------- run
 
+def rule_texts(rel, text, own):
+    """What two per-file rules read of rel, whose text is text: (blanked, the text with its string literals blanked
+    for a proof file that may hold an address or a link, else None; the text the link rule reads (scan_links), None
+    where it reads none; the text the read-from rule reads (scan_read_from), None where it reads none).  own:
+    oss_verify_sources.  scan_file reads rel so, and write_inputs asks the same of a project's files."""
+    src = verbatim(rel, text)
+    proof_v = proof_rocq(rel)
+    # In a proof, a string literal holds encoded data whose random byte runs can take the shape of an address or a
+    # link: the e-mail and link checks read the file with string literals blanked (comments are still read).
+    blanked = None
+    if proof_v and (EMAIL.search(text) or URL.search(text) or GHCR.search(text)):
+        blanked = rocq.strip(text, comments=False)
+    # the link rule judges a link by what a reader's browser would open; no reader opens this directory's text
+    # (internal_only), and its lock file pins every package by its URL
+    links = None
+    if (not src or oss_verify_source(own, rel)) and not internal_only(rel):
+        links = text if blanked is None else blanked
+    # a build record's copy of someone else's text ships as it is and describes the donor's image, not this fuzz
+    # target's: the recipe slice and the licence texts (`src`), and the port's own files (port_record)
+    read_from = text if proof_v and not src and not port_record(rel) else None
+    return blanked, links, read_from
+
+
 def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_party=None, private=None):
     """(the findings of the per-file text rules on rel, whether it is a text file, whether it is a proof file that
     carries no licence line: bare_licence, which no rule reads and a whole-tree run counts).  A binary file, or one
     that is not a regular file of at most its cap, is not read.  known: the links the facts record (fact_urls); own:
     the source directories of the fuzz targets OSS Verify builds (oss_verify_sources); tree: the facts, which say
-    which project.yaml and build records may name the port's internal copy (_internal_port_lines) and which lines may
-    name a private project's own library (_own_library); targets: the fuzz targets whose build record lists every
-    licence text that a file made from the upstream proofs ships with (anthropic_targets), or None to leave the
-    records unchecked (scan_licence); contracts: the symbol facts of the fuzz targets whose contract files are read
-    (contract_symbols), or None to leave the contract files unchecked (scan_contract); third_party: the rows of the
-    table of third-party proof files (load_third_party), or None for none; private: the projects that are
-    `release: private`, each with whether it has a NOTICE (private_projects, scan_licence).  A text of PINNED_VERBATIM
-    is held to its pin whether it is read as text or not (scan_pinned)."""
+    which project.yaml and build records may name the port's internal copy (_internal_port_lines), which source
+    copies may name it too (_internal_port_source) and which lines may name a private project's own library
+    (_own_library); targets: the fuzz targets whose build record lists every licence text that a file made from the
+    upstream proofs ships with (the function that lists them), or None to leave the records unchecked (scan_licence); contracts:
+    the symbol facts of the fuzz targets whose contract files are read (contract_symbols), or None to leave the
+    contract files unchecked (scan_contract); third_party: the rows of the table of third-party proof files
+    (load_third_party), or None for none; private: the projects that are `release: private`, each with whether it has
+    a NOTICE (private_projects, scan_licence).  A text of PINNED_VERBATIM is held to its pin whether it is read as text
+    or not (scan_pinned)."""
     path = os.path.join(root, rel)
     pinned = scan_pinned(path, rel)
     text = read_text(path, facts.file_cap(rel))
@@ -3629,6 +4930,11 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
         if proof_rocq(rel) or rel.endswith(".v") and rel.startswith("projects/"):
             return [Finding("proofs", rel, "a Rocq file that is not read as text (it holds a NUL byte, or it is not a "
                                            "regular file of at most its cap) is not allowed")], False, False
+        # nor is a build file oft check builds from that this rule cannot read (build_file_problems)
+        if BUILD_FILE.fullmatch(rel):
+            return [Finding("proofs", rel, "a build file oft check builds from that is not read as text (it holds a "
+                                           "NUL byte, or it is not a regular file of at most its cap) is not "
+                                           "allowed")], False, False
         return pinned, False, False
     out = pinned + scan_namespace(text, rel, tree)
     src = verbatim(rel, text)
@@ -3636,11 +4942,7 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
     own_source = oss_verify_source(own, rel)
     port_text = port_record(rel)
     proof_v = proof_rocq(rel)
-    # In a proof, a string literal holds encoded data whose random byte runs can take the shape of an address or a
-    # link: the e-mail and link checks read the file with string literals blanked (comments are still read).
-    blanked = None
-    if proof_v and (EMAIL.search(text) or URL.search(text) or GHCR.search(text)):
-        blanked = rocq.strip(text, comments=False)
+    blanked, link_text, read_from_text = rule_texts(rel, text, own)
     # A third-party proof file's row of THIRD_PARTY decides, in one step, whether the file is under the row's licence
     # and which of its lines the private-data rule reads (_row_licence).  Every other rule reads it as any proof's.
     row = third_party.get(layout.canonical(rel)) if third_party and proof_v else None
@@ -3648,12 +4950,11 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
     library = _own_library(tree, rel, text)
     out += scan_shapes(shapes_text, rel, source=src and not own_source, internal=inside, email_text=email_text,
                        internal_port_lines=_internal_port_lines(tree, rel, text),
-                       host_paths=not rel.startswith(CHANGE_LEDGERS), own_library=library)
-    # the link rule judges a link by what a reader's browser would open; no reader opens this directory's text
-    # (internal_only), and its lock file pins every package by its URL
-    if (not src or own_source) and not inside:
-        out += scan_links(text if blanked is None else blanked, rel, known,
-                          strict=link_strict(rel) and not port_text and not own_source, own_library=library)
+                       host_paths=not rel.startswith(CHANGE_LEDGERS), own_library=library,
+                       internal_port_source=_internal_port_source(tree, rel))
+    if link_text is not None:
+        out += scan_links(link_text, rel, known, strict=link_strict(rel) and not port_text and not own_source,
+                          own_library=library)
     if PORT_MANIFEST.match(rel):
         out += scan_port_manifest(text, rel)
     bare = False
@@ -3664,15 +4965,15 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
         # a bare file of a private project with a NOTICE is a licence finding (scan_licence), not a count (bare_licence)
         unit = layout.unit_of(rel)
         bare = bare_licence(text) and not (private or {}).get(unit.split("/")[0] if unit else None)
-        # a build record's copy of someone else's text ships as it is and describes the donor's image, not this
-        # fuzz target's: the recipe slice and the licence texts (`src`), and the port's own files (`port_text`)
-        if not src and not port_text:
-            out += scan_read_from(text, rel, tree)
+        if read_from_text is not None:
+            out += scan_read_from(read_from_text, rel, tree)
         builds = None if contracts is None or not CONTRACT_FILE.match(rel) else contracts.get(unit)
         if builds:
             out += scan_contract(text, rel, builds)
     elif rel.startswith("projects/") and rel.endswith(".v"):
         out += scan_project_rocq(text, rel)
+    if BUILD_FILE.fullmatch(rel):
+        out += scan_build_file(text, rel)
     if not proof_v and wall_clock_scanned(rel):
         out += scan_wall_clock(text, rel)
     return out, True, bare
@@ -3688,7 +4989,19 @@ MAX_RSS_GIB = 4
 WORKER_GIB = 1
 MAX_RSS_EXIT = 3   # the exit status of a process that passes its bound, and of `oft lint` when the run stops so
 WATCH_SECONDS = 0.2
-_MAX_RSS = None   # bytes: the bound of each process of the current run (run sets it; forked workers inherit it)
+_MAX_RSS = None   # bytes: the bound of each process of the current run (_rss_bound sets it; forked workers inherit it)
+
+
+@contextlib.contextmanager
+def _rss_bound(gib):
+    """_MAX_RSS bound to gib GiB (None: no bound) while the block runs, and set back after it: the memory bound of a
+    run, and of a write of input files."""
+    global _MAX_RSS
+    previous, _MAX_RSS = _MAX_RSS, None if gib is None else int(gib * 2 ** 30)
+    try:
+        yield
+    finally:
+        _MAX_RSS = previous
 
 
 class ResourceStop(Exception):
@@ -3978,20 +5291,426 @@ def running_tools(root):
     return None if rel == ".." or rel.startswith(".." + os.sep) else rel.replace(os.sep, "/")
 
 
+def _reads_every_file(root, since):
+    """The paths of since (changed_since) that make the per-file rules read every file under --changed-only: a file
+    that a verdict on another file may read (read_by_every_verdict), or one of the code running this lint
+    (running_tools), sorted."""
+    tools = running_tools(root)
+    return sorted(rel for rel in since if read_by_every_verdict(rel)
+                  or (tools is not None and (tools == "." or rel.startswith(tools + "/"))))
+
+
+# ---------------------------------------------------------------- the two modes
+
+# oft lint in two modes (Dispatch issue OSSV-887, R3).  A step of _run whose findings each read the files of one
+# project, and the shared values its input file holds, runs in the per-project mode, for the projects that the run
+# names (its subjects); every other step runs in the cross-project mode (plan D1, D7, D9), and so do the per-project
+# steps of each project that the steps judge and that is no subject (_run's strays).  The whole run is the
+# cross-project part and every subject's part, in one process: it loads the facts once, reads each file once on one
+# pool of processes, and gives each finding to the part of the step that made it (run's parts, plan D3).  The modes
+# run the same step code.
+
+# beside its own files, each project's part reads the table of third-party proof files (THIRD_PARTY) and the licence
+# texts its rows name, directly under LICENSES/ (scan_third_party_text): mode_files
+LICENSES = "LICENSES/"
+# the old layout's top folders of a fuzz target's proofs, counterexamples and findings, and so of findings/<p>/
+# unpatched.yaml: a file under one can make the facts layout old (facts.Tree.layout; patches/ cannot), so rule_files
+# leaves out nothing while the tree holds one
+_OLD_UNIT_TOPS = tuple(top + "/" for top in layout.CHANGE_NAMES)
+# the per-project input file (write_inputs) and the values of release.yaml it holds: the ones the steps of the
+# per-project mode read, the namespace (scan_namespace, and the logical names of the proof files), the recipes and
+# source archives a source bundle may cite (bundle_pins), and images with builder alone (check_records).  An enrolment
+# changes counts and image_libraries, which it leaves out, and opam_stem names no file a release ships (OSSV-798), so
+# it is left out too.
+INPUT_FORMAT = "oft lint project input v1"
+INPUT_RELEASE = ("namespace", "recipe", "recipes", "sources")
+# the report of a run (oft lint --report, report)
+REPORT_FORMAT = "oft lint report v1"
+# the lists of each part of a run (run's parts) and of the report: the findings, and the three side lists
+PART_LISTS = ("findings", "pending", "donors", "expired")
+
+
+class Refused(ValueError):
+    """A run, or a write of input files, that lint refuses before it judges anything: an argument the mode does not
+    take, an input file it cannot take, a name that is no subject of the tree.  `oft lint` and `oft lint-inputs` exit
+    2 on it."""
+
+
+def _refuse_strangers(names, every, root):
+    """Refused, naming each of names that is no subject of the tree at root (every: its subjects)."""
+    strangers = sorted(set(names) - set(every))
+    if strangers:
+        raise Refused("%s: no project of the tree at %s (lint.subjects)" % (", ".join(strangers), root))
+
+
+def canonical_json(data):
+    """data as the text of the input file and the report: JSON with its keys sorted, an indent of one, no escape of
+    a character that is not ASCII, and a final line break."""
+    return json.dumps(data, sort_keys=True, indent=1, ensure_ascii=False) + "\n"
+
+
+def report(mode, parts):
+    """The report of a run whose parts (run's parts) are parts: its mode, "whole", "cross" or "project"; each
+    subject's part under projects, and the cross-project part under cross (None when the run has none); each list the
+    sorted str() of its findings."""
+    def lists(part):
+        return {k: sorted(str(f) for f in part[k]) for k in PART_LISTS}
+    return {"format": REPORT_FORMAT, "mode": mode,
+            "projects": {p: lists(part) for p, part in parts.items() if p is not None},
+            "cross": lists(parts[None]) if None in parts else None}
+
+
+def project_of(rel):
+    """The project the tree's file rel belongs to (plan D2): p when layout.canonical(rel) is projects/<p>/<one or more
+    parts>, so a file of p's proofs, counterexamples, findings, unpatched.yaml or patches in the old layout too; None
+    for notes/<p>.md, proofs/lib/ and every path outside projects/."""
+    parts = layout.canonical(rel).split("/")
+    return parts[1] if len(parts) > 2 and parts[0] == "projects" and parts[1] else None
+
+
+def subjects(paths):
+    """The projects of a tree whose files are paths (as git ls-tree -r --name-only or walk gives them): each project
+    that project_of gives for one of them, sorted.  A directory with no project.yaml, or with one that fails its
+    schema, is one."""
+    return sorted({p for p in map(project_of, paths) if p is not None})
+
+
+def mode_files(paths, project=None):
+    """The sorted paths of paths (a tree's files, as subjects takes them) that a mode reads: for a project, each of its
+    files (project_of) and, where paths holds them, THIRD_PARTY and each file directly under LICENSES/; for None, the
+    cross-project mode, every path (plan D8).  These are the files the mode opens, not every path whose change can
+    change its findings (rule_files): the input file it reads too is not a file of the tree and is built from the
+    files of every project, and the code that runs is not among them.  The tools are among rule_files' paths, as
+    every path that is not another project's proof or counterexample file is."""
+    if project is None:
+        return sorted(paths)
+    # project_of(rel) is project only for a path under projects/<project>/ or under <project>/ of an old-layout top
+    # folder, the places layout.canonical moves to projects/<project>/: so only those paths are asked
+    prefixes = tuple("%s/%s/" % (top, project) for top in ("projects",) + layout.OLD_TOPS)
+    return sorted(rel for rel in paths if (rel.startswith(prefixes) and project_of(rel) == project)
+                  or rel == THIRD_PARTY or (rel.startswith(LICENSES) and "/" not in rel[len(LICENSES):]))
+
+
+def rule_files(paths, project=None):
+    """The sorted paths of paths (a tree's files, as subjects takes them) whose change can change a mode's findings:
+    W4's path rule.  For a project P, every path but the files of another project's fuzz targets that no value of P's
+    input file (write_inputs) reads: the files under projects/<Q>/<h>/proofs/ and projects/<Q>/<h>/counterexamples/,
+    for each project Q other than P, that read_by_every_verdict does not name.  So mode_files' paths are among them, and
+    the files that P's input file is built from: every fact (a source/ file is one, paths.py), lint-exceptions.yaml,
+    every finding, and every build record, symbol fact and .gitattributes.  The rule is what it leaves out, the paths
+    of paths that are not here, so that a path it does not name, one that a change adds, is in it.  While paths holds
+    a path under proofs/, counterexamples/ or findings/ at the top of the tree (an old-layout unpatched.yaml is one),
+    it leaves out nothing: the tree's facts layout, which every input file holds, can then change with a file of any
+    project.  For None, the cross-project mode, every path."""
+    if project is None or any(rel.startswith(_OLD_UNIT_TOPS) for rel in paths):
+        return sorted(paths)
+    return sorted(rel for rel in paths if not _out_of_rule(rel, project))
+
+
+def _out_of_rule(rel, project):
+    """Whether rel is a file that rule_files leaves out of project's rule: a file under projects/<Q>/<h>/proofs/ or
+    projects/<Q>/<h>/counterexamples/ of a fuzz target h of a project Q other than project, that
+    read_by_every_verdict does not name."""
+    parts = rel.split("/", 4)
+    return (len(parts) == 5 and all(parts) and parts[0] == "projects" and parts[1] != project
+            and parts[2] not in layout.NOT_A_HARNESS and "/".join(parts[:4]) in layout.barrier_dirs(parts[1], parts[2])
+            and not read_by_every_verdict(rel))
+
+
+def _where_path(where):
+    """The file or folder that a finding's where names: where without its line, a trailing :<digits>, so a path that
+    holds a colon and no line keeps it."""
+    return re.sub(r":[0-9]+$", "", where)
+
+
+def _step_project(where):
+    """The project of the file or folder that a finding of a per-project step names: each such step names its
+    project's folder, projects/<p>, or one of its files (project_of), with its line after a colon.  None for any
+    other."""
+    path = _where_path(where)
+    parts = path.split("/")
+    if len(parts) == 2 and parts[0] == "projects" and parts[1]:
+        return parts[1]
+    return project_of(path)
+
+
+def _entry_project(e):
+    """The project an entry of lint-exceptions.yaml belongs to (plan D2): a licence-pending entry's, the project of its
+    unit when that is a string of _UNIT's form; another entry's, the project of its path (project_of) when that is a
+    string.  None for any other; an entry of a project that is no subject of the run is the cross-project part's."""
+    if not isinstance(e, dict):
+        return None
+    if e.get("rule") == PENDING:
+        unit = e.get("unit")
+        return unit.split("/")[0] if isinstance(unit, str) and _UNIT.fullmatch(unit) else None
+    path = e.get("path")
+    return project_of(path) if isinstance(path, str) else None
+
+
+def _input_release(release):
+    """What an input file holds of release.yaml's values (tree.release): INPUT_RELEASE and images with builder
+    alone, those it has; None for none."""
+    if release is None:
+        return None
+    out = {k: release[k] for k in INPUT_RELEASE if k in release}
+    if isinstance(release.get("images"), dict):
+        out["images"] = {k: v for k, v in release["images"].items() if k == "builder"}
+    return out
+
+
+def _input_reads(root, rel, own, index, donor_names):
+    """What the per-project mode asks the whole tree's values about rel, a project's file, when the per-file rules
+    read it (rule_texts): (the URLs of index, fact_url_index of fact_urls, that admit a link of it, the names of
+    donor_names, read_from_donor_names, that its `Read from:` comments name).  A file that is not read as text asks
+    nothing."""
+    text = read_text(os.path.join(root, rel), facts.file_cap(rel))
+    if text is None:
+        return frozenset(), frozenset()
+    _, links, read_from = rule_texts(rel, text, own)
+    admitted = frozenset() if links is None else frozenset(
+        k for _, u in link_targets(links, rel) if u for k in admitting(u, index))
+    named = frozenset() if read_from is None or "Read from:" not in read_from else (
+        frozenset(m.group(1) for m in READ_FROM.finditer(read_from)) & donor_names)
+    return admitted, named
+
+
+def write_inputs(root, out_dir, projects=None, changed=None, pr_kind=None, changed_only=None, pending_base=None,
+                 jobs=None):
+    """Write <out_dir>/<P>.json, the input file of the per-project mode, for each subject P of the tree at root (or
+    each of projects), and return their paths, in the order of the subjects.  It holds each value that a step of P's
+    part reads and that is no file of P or of mode_files (plan D5): of the whole tree, release.yaml's values that the
+    steps read (_input_release), its facts layout, the URLs of fact_urls that admit a link of P's files, the names of
+    read_from_donor_names that their `Read from:` comments name, P's entries of oss_verify_sources,
+    private_projects and anthropic_targets (None for every input with pr_kind contributor), P's entries of
+    lint-exceptions.yaml in file order, P's paths a sparse checkout leaves out and those of them git holds as symbolic
+    links; and what the flags give P's steps: changed with pr_kind and pending_base (apply_pending's proof_change, and
+    the units of P the base's entries list), and changed_only (whether the per-file rules read every file, and P's
+    paths that differ from it).  So one project's change moves no other project's input file.  It reads no clock: the
+    rules of a licence-pending entry that read the date are the cross-project part's (_settle_late), so the date moves
+    no input file.  It loads the facts once and reads each text file of the projects once, on jobs processes
+    (forked_map) under run's default memory bound.  The tree at root is the one the per-project runs judge: an input
+    file written from another tree gives wrong findings and no error.  Refused (a ValueError) for a name of projects
+    that is no subject of the tree; IndexUnreadable, which writes nothing, when git will not list the checkout's files
+    (walk, left_out)."""
+    with _rss_bound(MAX_RSS_GIB):
+        return _write_inputs(os.path.abspath(root), out_dir, projects, changed, pr_kind, changed_only, pending_base,
+                             jobs)
+
+
+def _write_inputs(root, out_dir, projects, changed, pr_kind, changed_only, pending_base, jobs):
+    since = None if changed_only is None else changed_since(root, changed_only)
+    tree = facts.load(root)
+    files, unread = walk(root), left_out(root)
+    owner = {rel: project_of(rel) for rel in set(files) | unread}
+    every = sorted(set(owner.values()) - {None})   # the subjects of the tree (subjects)
+    named = every if projects is None else sorted(set(projects))
+    _refuse_strangers(named, every, root)
+    if not named:
+        return []
+    own = oss_verify_sources(tree)
+    donor_names = read_from_donor_names(tree)
+    targets = None if pr_kind == "contributor" else anthropic_targets(root)
+    private = private_projects(tree)
+    links = index_links(root, unread)
+    base = _base_entries(changed, pending_base)
+    reads_every = None if since is None else bool(_reads_every_file(root, since))
+    entries = {p: [] for p in named}
+    for e in load_exceptions(root):
+        p = _entry_project(e)
+        if p in entries:
+            entries[p].append(e)
+    unread_of, since_of = collections.defaultdict(list), collections.defaultdict(list)
+    for rel in sorted(unread):
+        unread_of[owner[rel]].append(rel)
+    for rel in sorted(since or ()):
+        since_of[project_of(rel)].append(rel)
+    # the files of the projects whose links and `Read from:` lines the per-file rules read: but an internal path, which
+    # they read for secrets alone (_secret_only)
+    read = [rel for rel in files if owner[rel] in entries and not _secret_only(rel)]
+    index = fact_url_index(fact_urls(tree))
+    if jobs is None:
+        jobs = default_jobs(explain=True) if len(read) >= PARALLEL_FILES else 1
+    check_rss()   # before the workers fork: each starts with what this process holds
+    admitted, named_donors = collections.defaultdict(set), collections.defaultdict(set)
+    for rel, (urls_of, names_of) in zip(read, forked_map(lambda rel: _input_reads(root, rel, own, index, donor_names),
+                                                          read, jobs)):
+        admitted[owner[rel]] |= urls_of
+        named_donors[owner[rel]] |= names_of
+    _, _, proof_change = change_units(changed, base)
+    targets_of, base_of = (_units_by_project(units or ()) for units in (targets, base))
+    own_of = collections.defaultdict(list)
+    for s in sorted(own):   # projects/<p>/<h>/source/
+        own_of[s.split("/")[1]].append(s)
+    release, tree_layout = _input_release(tree.release), tree.layout
+    os.makedirs(out_dir, exist_ok=True)
+    written = []
+    for p in named:
+        data = {"format": INPUT_FORMAT, "project": p, "release": release, "layout": tree_layout,
+                "fact_urls": sorted(admitted[p]), "donor_names": sorted(named_donors[p]),
+                "oss_verify_sources": own_of[p], "private": private.get(p),
+                "anthropic_targets": None if targets is None else targets_of[p],
+                "exceptions": entries[p], "unread": unread_of[p],
+                "unread_links": sorted(links.intersection(unread_of[p])),
+                "changed": None if changed is None else {
+                    "proof_change": proof_change, "base_units": None if base is None else base_of[p]},
+                "changed_only": None if since is None else {"every": reads_every, "since": since_of[p]}}
+        path = os.path.join(out_dir, p + ".json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(canonical_json(data))
+        written.append(path)
+    return written
+
+
+def _units_by_project(units):
+    """{project: its units, sorted} of units ("<project>/<fuzz target>", among other values, which are left out)."""
+    out = collections.defaultdict(list)
+    for u in sorted(u for u in units if isinstance(u, str)):
+        out[u.split("/")[0]].append(u)
+    return out
+
+
+def _strings(v):
+    """Whether v is a list of strings."""
+    return isinstance(v, list) and all(isinstance(x, str) for x in v)
+
+
+# each key of an input file, and what its value is
+_INPUT_KEYS = {
+    "format": lambda v: v == INPUT_FORMAT, "project": lambda v: isinstance(v, str),
+    "release": lambda v: v is None or isinstance(v, dict), "layout": lambda v: v in layout.LAYOUTS,
+    "fact_urls": _strings, "donor_names": _strings, "oss_verify_sources": _strings,
+    "private": lambda v: v is None or isinstance(v, bool),
+    "anthropic_targets": lambda v: v is None or _strings(v),
+    "exceptions": lambda v: isinstance(v, list) and all(isinstance(e, dict) for e in v),
+    "unread": _strings, "unread_links": _strings,
+    "changed": lambda v: v is None or (
+        isinstance(v, dict) and set(v) == {"proof_change", "base_units"}
+        and isinstance(v["proof_change"], bool) and (v["base_units"] is None or _strings(v["base_units"]))),
+    "changed_only": lambda v: v is None or (
+        isinstance(v, dict) and set(v) == {"every", "since"} and isinstance(v["every"], bool)
+        and _strings(v["since"])),
+}
+
+
+def read_inputs(inputs, projects):
+    """{P: the data of its input file, <inputs>/<P>.json} for each P of projects (write_inputs).  Refused (a
+    ValueError), naming the file, for one that is missing, is not JSON, or is not of the format or of P; and for input
+    files that differ in release, in layout or in whether anthropic_targets is null, which were written from different
+    trees or with different pr_kind, so that no run takes them together."""
+    given, where = {}, {}
+    for p in sorted(set(projects)):
+        path = where[p] = os.path.join(inputs, p + ".json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError) as e:
+            raise Refused("%s: no input file of oft lint's per-project mode: %s" % (path, e)) from e
+        if not isinstance(data, dict) or set(data) != set(_INPUT_KEYS):
+            raise Refused("%s: not an input file of format %r: its keys are not %s"
+                          % (path, INPUT_FORMAT, ", ".join(sorted(_INPUT_KEYS))))
+        bad = sorted(k for k, ok in _INPUT_KEYS.items() if not ok(data[k]))
+        if bad or data["project"] != p:
+            raise Refused("%s: not the input file of format %r of %s: %s"
+                          % (path, INPUT_FORMAT, p, ", ".join(bad or ["project"])))
+        given[p] = data
+    first = min(given)
+    for p, data in sorted(given.items()):
+        for what, same in (("release", data["release"] == given[first]["release"]),
+                           ("layout", data["layout"] == given[first]["layout"]),
+                           ("whether anthropic_targets is null",
+                            (data["anthropic_targets"] is None) == (given[first]["anthropic_targets"] is None))):
+            if not same:
+                raise Refused("%s and %s differ in %s: they were written from different trees or with different "
+                              "pr_kind, and one run takes neither with the other" % (where[first], where[p], what))
+    return given
+
+
+class _InputTree(facts.Tree):
+    """A loaded tree whose facts layout is the whole tree's, as its input files give it (facts.Tree.layout reads the
+    tree at hand, and a copy of one project's files can be in another layout than the whole tree)."""
+
+    @property
+    def layout(self):
+        return self.input_layout
+
+
+def _confine(tree, given):
+    """Give the loaded tree what the per-project mode reads of the whole tree from its input files, given (read_inputs):
+    release.yaml's values, the facts layout, and the donor names that its files' `Read from:` comments name, which
+    read_from_donor_names gives from its cache.  Each is the same in every input file of one tree or, for the names, a
+    part of the whole tree's that each file asks only of its own."""
+    first = given[min(given)]
+    tree.release = first["release"]
+    tree.__class__ = _InputTree
+    tree.input_layout = first["layout"]
+    tree._read_from_donor_names = {n for data in given.values() for n in data["donor_names"]}
+
+
+# What the steps of one part of a run read beyond its files (plan D5): entries, its entries of lint-exceptions.yaml
+# but the licence-pending ones, as [(index, entry)]; units and malformed, its licence-pending ones (pending_units);
+# proof_change, whether the change changes a proof file (change_units); base, the set of the units the base's
+# licence-pending entries list (None: no base); scope, the files the per-file rules read (None: every file);
+# canonical, scope and its left-out files as canonical_paths gives them; unread_units, the units of its left-out
+# files; late, {unit: entry} of the entries past their due date whose rules that read the date the part runs
+# (late_units, _settle_late), and touched, those of their units that the change touched (pending_touched).  The
+# cross-project part's late is every part's, a subject's part's is empty: so the date moves no input file and no
+# subject's part (OSSV-887, R3).  The whole run and the cross-project mode build a part from the whole tree, the
+# clock, the change and git, each read once for all the parts; the per-project mode from its input file.
+_Part = collections.namedtuple("_Part", "entries units malformed proof_change base scope canonical unread_units late "
+                                        "touched")
+
+
+def _part(entries, units, malformed, proof_change, base, scope, canonical, unread_units):
+    """The _Part of a part with no entry past its due date to judge: _run gives the cross-project part every one."""
+    return _Part([(i, e) for i, e in entries if e.get("rule") != PENDING], units, malformed, proof_change, base, scope,
+                 canonical, unread_units, {}, set())
+
+
+def _live_part(entries, proof_change, base, scope, canonical, unread_units):
+    """The _Part of entries ([(index, entry)]) in the whole run or the cross-project mode: proof_change, of the change
+    read once for every part (change_units); base, the base's licence-pending entries (base_pending_entries)."""
+    units, malformed = pending_units([(i, e) for i, e in entries if e.get("rule") == PENDING])
+    return _part(entries, units, malformed, proof_change, None if base is None else set(base), scope, canonical,
+                 unread_units)
+
+
+def _given_part(data):
+    """The _Part of a subject in the per-project mode: its input file's data."""
+    entries = list(enumerate(data["exceptions"]))
+    units, malformed = pending_units([(i, e) for i, e in entries if e.get("rule") == PENDING])
+    changed, only = data["changed"], data["changed_only"]
+    scope = None if only is None or only["every"] else set(only["since"])
+    return _part(entries, units, malformed, changed is not None and changed["proof_change"],
+                 None if changed is None or changed["base_units"] is None else set(changed["base_units"]), scope,
+                 canonical_paths(scope, data["unread"]), {layout.unit_of(rel) for rel in data["unread"]} - {None})
+
+
+def _stopped(parts, keys, finding):
+    """[finding], the one finding of a run that stops before its steps (IndexUnreadable, no files): in parts, each
+    part of keys holds it.  No finding of the tree, it is outside the equality of the modes (plan D9)."""
+    if parts is not None:
+        parts.update((k, dict({name: [] for name in PART_LISTS}, findings=[finding])) for k in keys)
+    return [finding]
+
+
 def run(root, changed=None, pr_kind=None, base=None, skeleton=False, release=False, changed_only=None, jobs=None,
         public=None, pending=None, today=None, max_rss_gib=MAX_RSS_GIB, pending_base=None, expired=None,
-        donors=None):
+        donors=None, projects=None, cross=False, inputs=None, parts=None):
     """All findings for the tree at root.  skeleton=True accepts a tree with
     no facts at all (no release.yaml, no projects/): the text rules still run
     over every file (unless changed_only narrows them), which is how the
     repository's own tools are checked before a release has been exported
-    into it.  release=True adds what only a release must satisfy: no
-    placeholder digest or commit is left, every project folder holds its
-    project page (on the line that page is the render's after the merge),
-    every build record is complete (records), and, read from the
-    public repositories through public (default: a model.Public, which reads
-    GitHub), the checker image pins the model's files (model) and every commit
-    the release pins is public (pins).  base: the trusted base tree CI
+    into it.  Every run compares each build record with its project's pins
+    and judges the port patches of each project that ships
+    (check_records_every_lint, rule records).  release=True adds what only a
+    release must satisfy: no placeholder digest or commit is left, every
+    project folder holds its project page (a shared generated file, which
+    only a release of the public repository carries), every build record is
+    complete and says what the facts say (the rest of records: check_records,
+    check_static_asan), and, read from the public repositories through public
+    (default: a model.Public, which reads GitHub), the checker image pins the
+    model's files (model) and every commit the release pins is public (pins).
+    base: the trusted base tree CI
     compares the findings ledger with (check_changes).  changed_only=BASE runs the
     per-file text rules only over the files that differ from commit BASE, or
     over every file when one that a verdict may read differs from it
@@ -4014,127 +5733,324 @@ def run(root, changed=None, pr_kind=None, base=None, skeleton=False, release=Fal
     checkout of the base commit, which may be sparse) compares the entries
     with the base commit's (base_pending_entries).  The exempt donor
     `Read from:` lines of relocated proof files go to donors (a list, when
-    given), not to the result (split_donors)."""
-    global _MAX_RSS
-    previous, _MAX_RSS = _MAX_RSS, None if max_rss_gib is None else int(max_rss_gib * 2 ** 30)
-    try:
+    given), not to the result (split_donors).
+
+    The two modes (Dispatch issue OSSV-887, R3).  projects, a list of
+    subjects of the tree (subjects), runs the per-project mode: the steps
+    whose findings read one project's files, for those projects, with the
+    values of the whole tree and of the flags from the input files in
+    inputs (write_inputs), and no release.yaml, lint-exceptions.yaml, git
+    (but walk's) or clock.  It refuses (Refused, a ValueError) changed,
+    pr_kind, changed_only and pending_base, whose effect on its steps its
+    input files hold, and base, skeleton and today, which change only
+    cross-project steps; input files that read_inputs refuses; and a name
+    that is no subject.
+    cross=True runs the cross-project mode: every other step,
+    with every argument, as the whole run, and the per-project steps for each
+    project they judge that is no subject (walk lists none of its files: its
+    folder is a symbolic link to a folder, say, or git's exclude files leave
+    it out), as the whole run judges it.  Among them are the two rules of a
+    licence-pending entry that read the date (_settle_late), for the entries
+    of every project: an entry past its due date, and the rule of an entry
+    whose series is '#<number>' and whose unit has no licence finding, after
+    that date.  The whole run reads that unit's licence verdict from its own
+    findings; the cross-project mode runs the per-file rules over the unit's
+    files for it, and files none of their findings, which are the unit's
+    project's.  Neither runs the whole run, which
+    is the cross-project part and every subject's part.  parts, a dict, is
+    filled with {subject: {"findings", "pending", "donors", "expired"}} and
+    None for the cross-project part, each a list of Finding: each finding in
+    the part of the step that made it (plan D3), but a per-project step's
+    finding of a project that is no subject, which is the cross-project
+    part's; and each part the run has, also one with no finding."""
+    if projects is not None:
+        flags = [name for name, value in (("changed", changed), ("base", base), ("pr_kind", pr_kind),
+                                          ("changed_only", changed_only), ("pending_base", pending_base),
+                                          ("today", today)) if value is not None]
+        flags += ["skeleton"] * bool(skeleton)
+        if flags:
+            raise Refused("the per-project mode takes no %s: its input files (write_inputs) hold what the flags give "
+                          "its steps, and base, skeleton and today change only cross-project steps" % ", ".join(flags))
+        if cross or not projects or inputs is None:
+            raise Refused("the per-project mode names one or more projects and the directory of their input files, "
+                          "and is not the cross-project mode")
+    elif inputs is not None:
+        raise Refused("input files are the per-project mode's: name its projects")
+    with _rss_bound(max_rss_gib):
         return _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, public, pending, today,
-                    pending_base, expired, donors)
-    finally:
-        _MAX_RSS = previous
+                    pending_base, expired, donors, projects, cross, inputs, parts)
 
 
 def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, public, pending, today, pending_base,
-         expired, donors):
+         expired, donors, projects, cross, inputs, parts):
     root = os.path.abspath(root)
+    given = None if projects is None else read_inputs(inputs, projects)   # first: a refused input file reads nothing
     since = None if changed_only is None else changed_since(root, changed_only)   # first: it may refuse the run
     tree = facts.load(root)
-    if skeleton and not tree.projects and not os.path.exists(tree.path("release.yaml")):
-        tree.errors = []
-    rules.check(tree)
-    found = [Finding("schema", e.split(":", 1)[0], e.split(":", 1)[1].strip() if ":" in e else e)
-             for e in tree.errors]
+    # (its part, finding) of each step's findings, in the order the whole run has always given them; a part is None,
+    # the cross-project part, or a subject
+    found = []
+    if given is None:
+        if skeleton and not tree.projects and not os.path.exists(tree.path("release.yaml")):
+            tree.errors = []
+        rules.check(tree)
+        found += [(None, Finding("schema", e.split(":", 1)[0], e.split(":", 1)[1].strip() if ":" in e else e))
+                  for e in tree.errors]
+    else:
+        _confine(tree, given)   # and no tree.errors: rules.check reads every project, so they are the cross part's
+    # the parts of a run that stops before its steps: the cross-project part, or each project the run names
+    stop = [None] if given is None else sorted(given)
     try:
         files = walk(root)
-        unread = left_out(root)
+        unread = left_out(root) if given is None else {rel for data in given.values() for rel in data["unread"]}
     except IndexUnreadable as err:
-        return [Finding("paths", root, "git could not list this checkout's files (%s), so nothing was examined"
-                        % (str(err) or "no message"))]
+        return _stopped(parts, stop, Finding("paths", root, "git could not list this checkout's files (%s), so "
+                                             "nothing was examined" % (str(err) or "no message")))
+    owner = {rel: project_of(rel) for rel in set(files) | unread}
+    every = {p for p in owner.values() if p is not None}   # the subjects of the tree (subjects)
+    if given is not None:
+        _refuse_strangers(given, every, root)
+    keys = stop + ([] if given is not None or cross else sorted(every))
+    covered = set(keys)
     if unread:
         print("oft lint: %d tracked file(s) are left out of this sparse checkout (%s first): the paths rules judge "
-              "their names and read no byte of them, no other rule reads them, and an exception or a licence-pending "
+              "their names and read no byte of them, the rule held reads from git's objects those it must read, no "
+              "other rule reads them, and an exception or a licence-pending "
               "entry that names one, or its unit, is left to a lint of the whole tree" % (len(unread), min(unread)),
               file=sys.stderr)
     # a file that differs from the commit --changed-only compares with is read by this lint, so it must be on disk
     changed_unread = sorted(unread & since) if since is not None else []
     if changed_unread:
-        found.append(Finding("paths", changed_unread[0], "this file differs from %s, and this sparse checkout leaves "
-                             "it out (%d such file(s)): check it out, or lint the whole tree"
-                             % (changed_only, len(changed_unread))))
+        found.append((None, Finding("paths", changed_unread[0], "this file differs from %s, and this sparse checkout "
+                                    "leaves it out (%d such file(s)): check it out, or lint the whole tree"
+                                    % (changed_only, len(changed_unread)))))
     check_rss()
     if not files:
-        return [Finding("paths", root, "no files: nothing examined")]
-    found += check_paths(tree, files, unread)
-    found += check_symbols(tree, files)
-    found += check_deviation(tree)
-    found += check_instances(tree)
-    found += check_disclosure(tree)
-    found += check_enrolled(tree)
-    found += check_private_harnesses(tree)
-    found += check_port_none(tree)
-    found += check_free_text(tree)
+        return _stopped(parts, stop, Finding("paths", root, "no files: nothing examined"))
+    mine = [rel for rel in files if owner[rel] in covered]   # the files of the run's parts
+    mine_unread = {rel for rel in unread if owner[rel] in covered}
+    # the strays: the projects that the per-project steps judge when they judge every one (each project facts.load
+    # loads, and the project of each fuzz target with a proof folder or a build record: record_units) and that are no
+    # subjects, since walk lists none of their files (their folder is a symbolic link to a folder, say, or git's
+    # exclude files leave it out).  They have no part of their own, so the per-project steps' findings of them are the
+    # cross part's, and the cross-project mode judges them; the per-project mode, which names subjects alone, never
+    # does
+    strays = set() if given is not None else (set(tree.projects) | {p for p, _ in record_units(tree)}) - every
+    cross_part, per_project = None in covered, covered != {None} or bool(strays)
+    # the projects the per-project steps judge: the run's own, the strays in the cross-project mode, and every one
+    # (None) in the whole run
+    sel = set(given) if given is not None else strays if cross else None
+
+    def add(key, findings):
+        found.extend((key, f) for f in findings)
+
+    def by_project(findings):
+        # each finding of a per-project step names a file or folder of its project (_step_project), and goes to that
+        # project's part, or to the cross part for a stray.  One that names no part of this run (in the per-project
+        # mode, another project or none; in the cross-project mode, a subject; in any run, a project that is neither
+        # a subject nor a stray) would go to one part in the whole run and to another in a mode, and the modes would
+        # differ with no error to show it: so it stops the run
+        for f in findings:
+            key = _step_project(f.where)
+            part = None if key in strays else key
+            if part not in covered:
+                raise RuntimeError("oft lint: a per-project step gave a finding of %s, which is no part of this run: %s"
+                                   % ("no project" if key is None else "project %s" % key, f))
+            found.append((part, f))
+
+    links = None if given is None else {rel for data in given.values() for rel in data["unread_links"]}
+    found += [(project_of(f.where), f) for f in check_paths(tree, mine, mine_unread, links)]
+    if cross_part:
+        add(None, check_tree_paths(tree, files, unread))
+    if per_project:
+        by_project(check_proof_folders(tree, sel))
+        by_project(check_symbols(tree, mine, sel))
+        by_project(check_deviation(tree, sel))
+        by_project(check_instances(tree, sel))
+        by_project(check_disclosure(tree, sel))
+        by_project(check_enrolled(tree, sel))
+    if cross_part:
+        add(None, check_model_field(tree))
+        add(None, check_private_harnesses(tree))
+        add(None, check_port_none(tree))
+    if per_project:
+        by_project(check_free_text(tree, sel))
     third_party, table_found = load_third_party(root)
-    found += table_found
-    found += check_notice(tree)
+    if cross_part:
+        add(None, table_found)
+        add(None, check_notice(tree))
+    # the records compared with their pins, and the port patches: every lint, so a stale record fails its own change
+    if per_project:
+        by_project(check_records_every_lint(tree, sel))
     if release:
-        found += check_placeholders(tree)
-        found += check_project_pages(tree)
-        found += check_records(tree)
-        reader = public or model.Public()
-        try:
-            found += check_model(tree, reader)
-            found += check_pins(tree, reader)
-        finally:
-            if public is None:
-                reader.close()
-    if changed is not None:
-        found += check_changes(tree, changed, pr_kind or "maintainer", base)
-    known = fact_urls(tree)
-    own = oss_verify_sources(tree)
-    # the per-file text rules read an internal path for secrets alone (scan_internal_secrets, below): no release
-    # carries it, and dev/stream/bin/ holds the publishing scanner's needles, host paths and addresses on purpose.  The
-    # directories the cut removes whose files keep a row of their own (paths.INTERNAL_DIRS) are read as those rows
-    # say: dev/stream/ by internal_only, docs/reference/ and changes/ by every rule.
-    internal = [rel for rel in files if is_internal(rel) and not rel.startswith(paths.INTERNAL_DIRS)]
-    secret_only = set(internal)
-    scanned, scope = [rel for rel in files if rel not in secret_only], None
+        if cross_part:
+            add(None, check_placeholders(tree, ["release.yaml"]))
+        if per_project:
+            by_project(check_placeholders(tree, [os.path.join(p.dir, "project.yaml") for p in _projects_of(tree, sel)]))
+            by_project(check_project_pages(tree, sel))
+            by_project(check_records(tree, sel))
+        if cross_part:
+            add(None, check_static_asan(tree))
+            reader = public or model.Public()
+            try:
+                add(None, check_model(tree, reader))
+                add(None, check_pins(tree, reader))
+            finally:
+                if public is None:
+                    reader.close()
+    if cross_part and changed is not None:
+        add(None, check_changes(tree, changed, pr_kind or "maintainer", base))
+    scope = None   # the files the per-file rules read in the whole run and the cross-project mode: None for every one
     if since is not None:
         # a file's verdict reads the facts, the findings and the lint exceptions (the links they record, the sources
         # that are OSS Verify's own, the projects a finding holds back, the findings an entry clears), and is made by
         # the running code: a change to one can change the verdict on a file that did not change, so then every
         # file is read
-        tools = running_tools(root)
-        every = sorted(rel for rel in since if read_by_every_verdict(rel)
-                       or (tools is not None and (tools == "." or rel.startswith(tools + "/"))))
-        if every:
-            what = every[0] if len(every) == 1 else "%s and %d more" % (every[0], len(every) - 1)
+        every_file = _reads_every_file(root, since)
+        if every_file:
+            what = every_file[0] if len(every_file) == 1 else "%s and %d more" % (every_file[0], len(every_file) - 1)
             print("oft lint --changed-only: %s changed, and the verdict on a file that did not change can depend on "
-                  "%s: the per-file rules read every file" % (what, "it" if len(every) == 1 else "them"),
+                  "%s: the per-file rules read every file" % (what, "it" if len(every_file) == 1 else "them"),
                   file=sys.stderr)
         else:
-            scanned, scope = [rel for rel in scanned if rel in since], since
-            internal = [rel for rel in internal if rel in since]
+            scope = since
+    if cross_part and changed is not None:
+        # what the change touches, of the files the per-file rules read, as the release cut's search reads it
+        add(None, check_held(root, tree, changed, unread, since, scope, changed_only, jobs))
+    if given is None:
+        today = utc_today() if today is None else today
+        base_entries = _base_entries(changed, pending_base)
+        canonical = canonical_paths(scope, unread)
+        unread_units = {layout.unit_of(rel) for rel in unread} - {None}
+        # each entry in its part, whether the run has that part or not: an entry of a project that is no subject is the
+        # cross part's
+        entries = collections.defaultdict(list)
+        for i, e in enumerate(load_exceptions(root)):
+            p = _entry_project(e)
+            entries[p if p in every else None].append((i, e))
+        named, edits_exceptions, proof_change = change_units(changed, base_entries)
+        context = {k: _live_part(entries[k], proof_change, base_entries, scope, canonical, unread_units)
+                   for k in keys}
+        # the cross part, the one part that reads the date, runs its rules for the entries of every part
+        # (_settle_late): so the date moves no subject's part, nor its input file
+        late = {}
+        for part_entries in entries.values():
+            units, _ = pending_units([(i, e) for i, e in part_entries if e.get("rule") == PENDING])
+            late.update(late_units(units, today))
+        context[None] = context[None]._replace(
+            late=late, touched=pending_touched(late, named, edits_exceptions, base_entries))
+        known, own, private = fact_urls(tree), oss_verify_sources(tree), private_projects(tree)
+    else:
+        context = {p: _given_part(data) for p, data in given.items()}
+        known = {u for data in given.values() for u in data["fact_urls"]}
+        own = frozenset(s for data in given.values() for s in data["oss_verify_sources"])
+        private = {p: data["private"] for p, data in given.items() if data["private"] is not None}
+    # the per-file text rules read an internal path for secrets alone (_secret_only, scan_internal_secrets, below)
+    internal = [rel for rel in mine if _secret_only(rel)]
+    secret_only = set(internal)
+
+    def read(rel):   # whether the per-file rules read rel: every file of its part, or those its part's scope names
+        part_scope = context[owner[rel]].scope
+        return part_scope is None or rel in part_scope
+    scanned = [rel for rel in mine if rel not in secret_only and read(rel)]
+    internal = [rel for rel in internal if read(rel)]
+    if jobs is None:   # a run told --jobs knows its own number; one that chose it says so, on stderr (default_jobs)
+        jobs = default_jobs(explain=True) if len(scanned) >= PARALLEL_FILES else 1
+    if cross_part:
+        check_rss()   # before model-import's workers fork: each starts with what this process holds
+        add(None, check_model_import(tree, files, scope, jobs))
     contracts = contract_symbols(tree, scanned)
     check_rss()   # before the workers fork: each starts with what this process holds
     n_text = 0
     bare = collections.Counter()
-    if jobs is None:   # a run told --jobs knows its own number; one that chose it says so, on stderr (default_jobs)
-        jobs = default_jobs(explain=True) if len(scanned) >= PARALLEL_FILES else 1
-    targets = None if pr_kind == "contributor" else anthropic_targets(root)
-    private = private_projects(tree)
+    # the build records name the texts of Anthropic's licence for a proof file's licence lines alone, so a run that
+    # reads no proof file, the cross-project mode among them, does not read the records for them
+    if given is not None:
+        targets = (None if any(data["anthropic_targets"] is None for data in given.values()) else
+                   frozenset(u for data in given.values() for u in data["anthropic_targets"]))
+    else:
+        targets = None if pr_kind == "contributor" or not any(map(proof_rocq, scanned)) else anthropic_targets(root)
     for rel, (file_found, is_text, is_bare) in zip(scanned, scan_files(root, tree, known, own, scanned, jobs, targets,
                                                                        contracts, third_party, private)):
-        found += file_found
-        n_text += is_text
+        add(owner[rel], file_found)
+        n_text += is_text and owner[rel] is None   # the canary reads the cross-project part's files (plan D9)
         if is_bare:
             bare[layout.unit_of(rel)] += 1
     # The proof files that carry no licence line: a count, not a finding (bare_licence).  Only a whole-tree run says
     # it, since over the changed files alone the number is of those files and not of the tree, which reads as a
     # smaller debt than there is.
-    if bare and scope is None:
+    if bare and all(context[k].scope is None for k in keys):
         print(bare_report(bare), file=sys.stderr)
-    found += scan_internal_secrets(root, internal)
+    found += [(owner[_where_path(f.where)], f) for f in scan_internal_secrets(root, internal)]
     check_rss()
     # The canary: a whole tree always holds a text file, so none read back means the reading itself broke.  Under
     # --changed-only the files to read are the changed ones, and a change of binary files alone (a finding's
-    # input.bin) legitimately holds no text, so the canary cannot speak there.
-    if not n_text and scope is None:
-        found.append(Finding("private-data", root, "no text files: nothing examined"))
-    exceptions = load_exceptions(root)
-    found = apply_exceptions(found, [e for e in exceptions if e.get("rule") != PENDING], own, scope, unread)
-    present = {layout.unit_of(rel) for rel in files if _PROJECT_PROOF.match(rel)}   # the units with a Rocq file
-    return split_donors(
-        apply_pending(found, [e for e in exceptions if e.get("rule") == PENDING], scope, today, pending,
-                      base_pending_entries(pending_base) if changed is not None and pending_base else None, present,
-                      changed, expired, {layout.unit_of(rel) for rel in unread} - {None}),
-        donors)
+    # input.bin) legitimately holds no text, so the canary cannot speak there.  Every real tree holds a text file
+    # outside projects/ (release.yaml, tools/), so it is the cross-project part's.
+    if cross_part and not n_text and context[None].scope is None:
+        add(None, [Finding("private-data", root, "no text files: nothing examined")])
+    # a unit's Rocq files are its project's, so a part reads alike which of its units have one in the run's files or
+    # in every file; and the cross part's rules of the late entries judge every part's units (_settle_late)
+    present = {layout.unit_of(rel) for rel in files if _PROJECT_PROOF.match(rel)}
+    # the units with a licence finding, which the cross part's rule of a late '#<number>' entry reads: the run's own
+    # per-file rules give them, but for a unit whose project's part the run does not have (the cross-project mode),
+    # whose files it reads for that verdict alone
+    licensed = licence_units(f for _, f in found)
+    if cross_part and context[None].scope is None:
+        absent = {u for u, e in context[None].late.items()
+                  if e["series"] != "pending" and u.split("/")[0] not in covered}
+        if absent:
+            licensed |= _licence_verdicts(root, tree, [rel for rel in files if layout.unit_of(rel) in absent], known,
+                                          own, jobs, pr_kind, third_party, private)
+    return _settle(found, keys, context, own, present, licensed, parts, pending, donors, expired)
+
+
+def _licence_verdicts(root, tree, rels, known, own, jobs, pr_kind, third_party, private):
+    """licence_units of the per-file rules over rels, files of projects whose parts the run does not have, read as the
+    whole run reads them (scan_files, but an internal path, which they read for secrets alone): the licence verdicts
+    that the cross-project mode's rule of a late '#<number>' entry reads (_settle_late).  The run files none of their
+    findings, which are those projects' parts'."""
+    rels = [rel for rel in rels if not _secret_only(rel)]
+    if not rels:
+        return set()
+    # as _run's: the build records name the texts of Anthropic's licence for a proof file's licence lines alone
+    targets = None if pr_kind == "contributor" or not any(map(proof_rocq, rels)) else anthropic_targets(root)
+    check_rss()   # before the workers fork: each starts with what this process holds
+    return licence_units(f for file_found, _, _ in scan_files(root, tree, known, own, rels, jobs, targets, None,
+                                                                 third_party, private) for f in file_found)
+
+
+def _settle(found, keys, context, own, present, licensed, parts, pending, donors, expired):
+    """The findings of a run: apply_exceptions and apply_pending once for each part, on the part's findings and its
+    entries (context, _Part), and split_donors; parts filled, the side lists given; and the findings returned.  present:
+    the units with a Rocq file among the tree's files; licensed, the units with a licence finding (licence_units),
+    which the rules of the late entries read (_settle_late).  Each list keeps the order a whole run has always given
+    it: a step's finding at its place among found, then the entries' findings of apply_exceptions and of
+    apply_pending, each in its order (_settle_exceptions, _settle_pending, _settle_late)."""
+    rank = {id(f): (0, i) for i, (_, f) in enumerate(found)}
+    of = {k: [] for k in keys}
+    for key, f in found:
+        of[key].append(f)
+    out = {}
+    for k in keys:
+        c = context[k]
+        kept, made = _settle_exceptions(of[k], c.entries, own, *c.canonical)
+        rank.update((id(f), (1,) + order) for order, f in made)
+        kept, held, made = _settle_pending(kept + [f for _, f in made], c.units, c.malformed, c.scope, c.proof_change,
+                                           c.base, present, c.unread_units)
+        dated, overdue = _settle_late(c.late, licensed, c.scope, c.touched, present, c.unread_units)
+        made += dated
+        rank.update((id(f), (2,) + order) for order, f in made + overdue)
+        part = out[k] = {"pending": held, "donors": [], "expired": [f for _, f in overdue]}
+        part["findings"] = split_donors(kept + [f for _, f in made], part["donors"])
+        for name in PART_LISTS:
+            part[name].sort(key=lambda f: rank[id(f)])
+    if parts is not None:
+        parts.update(out)
+
+    def merged(name):
+        return sorted((f for part in out.values() for f in part[name]), key=lambda f: rank[id(f)])
+    for name, side in (("pending", pending), ("donors", donors), ("expired", expired)):
+        if side is not None:
+            side += merged(name)
+    return merged("findings")

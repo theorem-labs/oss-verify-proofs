@@ -1,4 +1,11 @@
 set -euo pipefail
+# The narrow mode of pr.yml's stream_tools job (STREAM_NARROW, the plan's `stream_narrow`): the change touches
+# nothing under dev/stream/, so no entry point of it can import differently from the base's.
+if [ -n "${STREAM_NARROW:-}" ]; then
+  echo "narrow run ($STREAM_NARROW): the change touches nothing under dev/stream/, so no entry point of it" \
+       "changed: nothing to run"
+  exit 0
+fi
 # The subjects.  Two shapes name the package:
 #   * `from ossv import` / `from ossv.` / `import ossv` -- the third deliberately loose, because
 #     `import ossv_statements` is the flat form of exactly the same dependency and is the defect this
@@ -103,10 +110,10 @@ def imports_the_package(blob):
     set in silence, which is exactly the hand-kept count's one real job.
 
     It reads `importlib.import_module("ossv.x")` and `__import__("ossv.x")` as imports,
-    because they are: bin/ossv-dashboard loads ossv.statements and ossv.dashboard_collect
-    that way on purpose, to defer the cost, and it is a subject today only because one
-    other line also imports statically. Remove that line and the file still needs the
-    package, which is the whole question this step asks.
+    because they are: the dashboard's server, removed by OSSV-275, loaded two
+    modules of the package that way on purpose, to defer the cost, and was a subject only
+    because one other line also imported statically. Without that line the file would
+    still have needed the package, which is the whole question this step asks.
 
     It is tried on EVERY file, not only one whose first line names python. A second review
     on 2026-11-06 found three shebangs that are python and do not say so --

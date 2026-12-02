@@ -11,7 +11,7 @@ import unittest
 from unittest import mock
 
 from oft import facts, layout, paths, port, rules, schema
-from oft.tests.helpers import (FINDING as DIR, KEY, add_findings, edit, entry_patch, errors, older_shape, port_built,
+from oft.tests.helpers import (FINDING as DIR, KEY, add_findings, recipe_built_zlib, edit, entry_patch, errors, older_shape, port_built,
                                public_patch, tree)
 
 
@@ -353,6 +353,7 @@ class Record(unittest.TestCase):
         """Neither a recipe release.yaml lists (recipes, or the shape before it, its one recipe) nor the one a binary
         archive pins is attached to a findings-<project> release."""
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             release = t.yaml("release.yaml")
             release["recipes"][0]["release"] = "findings-zlib"
             self.assertEqual(schema.validate("release", release), [
@@ -540,6 +541,7 @@ class Rules(unittest.TestCase):
             del y["assets"]["bin"]["recipe"]   # a port-built archive names no recipe
         with tree(render=False) as t:
             add_findings(t)
+            recipe_built_zlib(t)
             edit(t, zlib, port)
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertNotIn(INTERNAL, t.read("projects/zlib/README.md"))
@@ -608,6 +610,7 @@ class Rules(unittest.TestCase):
 
     def test_an_asset_on_another_projects_enroll_draft_is_refused(self):
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             self.own_drafts(t)
             self.assertEqual(finding_errors(t), [], "zlib's own drafts")
             for release in ("enroll-json-0123456789ab", "enroll-zlib-ng-0123456789ab"):
@@ -617,6 +620,7 @@ class Rules(unittest.TestCase):
 
     def test_bin_on_the_src_draft_is_refused(self):
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             # the source assets' release: the rule every binary archive has says so too
             self.own_drafts(t, bin=self.OWN + "-src")
             self.assertEqual(finding_errors(t), [
@@ -631,6 +635,7 @@ class Rules(unittest.TestCase):
         # the binaries of one commit and the source assets of another: each asset whose commit is not the first's
         other = "enroll-zlib-ba9876543210"
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             self.own_drafts(t, bin=other)
             self.assertEqual(finding_errors(t), [self.enroll_error(self.ZLIB, "src", self.OWN + "-src"),
                                                  self.enroll_error(self.ZLIB, "src_manifest", self.OWN + "-src")])
@@ -814,7 +819,7 @@ class PatchEntries(unittest.TestCase):
         build_only = b"--- a/zutil.c\n+++ b/zutil.c\n@@ -1 +1 @@\n-a stand-in line\n+a build-only line\n"
         with tree(render=False) as t:
             add_findings(t)
-            public_patch(t)
+            public_patch(t, port_record=False)
             port_built(t, "zlib")
             t.write(record + "build.sh", "make\n")
             self.assertEqual(errors(t), [record + "series: does not list the patch of public finding stand-in-abort, "
@@ -856,7 +861,7 @@ class PatchEntries(unittest.TestCase):
         record = ZLIB_RECORD
         with tree(render=False) as t:
             add_findings(t)
-            public_patch(t)
+            public_patch(t, port_record=False)
             port_built(t, "zlib")
             self.assertFalse(os.path.lexists(t.path(record)))
             self.assertEqual(errors(t), [record + "series: does not list the patch of public finding stand-in-abort, "

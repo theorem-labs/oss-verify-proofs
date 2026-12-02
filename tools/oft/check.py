@@ -3,9 +3,11 @@
 `check PROJECT/HARNESS` does what CI does for one harness:
 
   statements       verify every published ELF's SHA-256; `dune build`, with
-                   a dune cache of its own, the statement side (theories/ and the
-                   harness directory's own aliases: the images, built by
-                   elf-snapshot, Images.v, Statements.v, Characterise.v),
+                   a dune cache of its own, the statement side (theories/, or
+                   at another model only its files that compile at every
+                   model, and the harness directory's own aliases: the
+                   images, built by elf-snapshot, Images.v, Statements.v,
+                   Characterise.v),
                    counting the rules it ran; then compile a file that
                    names each statement harness.yaml lists (but a withheld or
                    withdrawn one, which Statements.v does not carry) and
@@ -62,8 +64,9 @@ can be checked in a view that holds only its own files:
   --facts-to DIR    load the facts and check the rules of the whole tree, then
                     write the facts each unit's check reads, and nothing of
                     another unit or of the whole tree but the release's names
-                    (its namespace and opam stem, which a view's missing
-                    release.yaml would give), to
+                    (its namespace and opam stem) and its model and checker
+                    (whether the unit is at another model), which a view's
+                    missing release.yaml would give, to
                     DIR/<project>/<harness>.yaml (facts.unit_facts), with the
                     SHA-256 of each unit file they came from and the list of
                     the unit's proof, counterexample and finding directories.
@@ -88,6 +91,18 @@ file: another unit's file holds that unit's facts, which a view leaves out.  The
 file's format is part of the checker, whose files are in every unit's key
 (keys.py), so a change to it re-keys every unit.
 
+A unit whose harness or project names its own model and checker
+(projects/<p>/<h>/harness.yaml or projects/<p>/project.yaml, unitmodel.py: the
+harness's own over its project's) is checked as any other, in whatever image
+runs this: the model is the checker image's (toolchain/checker.Dockerfile), and
+CI chooses the image (ci/check-units.sh).  Before such a unit, a line `<unit>:
+model <commit>, checker <ref> (<file>)` says which checker it is checked in on
+main, and which file names it (unitmodel.UnitModel.where).  When that model
+and checker are not release.yaml's (facts.Harness.at_another_model), the
+statement side builds of theories/ only the files that compile at every model
+(unitmodel.CORE_AT_EVERY_MODEL, statement_targets), never theories/Premises.v,
+and its view holds no other file of theories/ but theories/dune.
+
 CI runs `python3 -m oft.check`, which loads the checker and none of the other
 commands' modules (keys.py says which files the checker is).
 """
@@ -108,7 +123,7 @@ import time
 
 import yaml
 
-from . import facts, fetch, layout, names, render, rules, schema, shapes, yamlio
+from . import facts, fetch, layout, names, render, rules, schema, shapes, unitmodel, yamlio
 
 # VOID is not a verdict. Elsewhere 0, 1, 2, 124, 134, 137, 139, 141, 143 and 255 are in use;
 # 3 and 4 are the n6 pod's own "nothing was checked" codes, which it writes today.  The n6 pod and
@@ -147,14 +162,16 @@ Redirect "assumptions" Print Assumptions certified.
 # The wrapper of a statement's instance (check_instance): the input rendered from the instance file's bytes
 # (shapes.instance_input), and the instance lemma ascribed the type the statement's shape gives it
 # (shapes.instance_type).  A lemma about other bytes, another input or another type does not type-check.  The imports
-# are those of theories/Premises.v, and Shapes and the harness's Images as Statements.v imports them, with the
-# library that defines core_input and file_core.  The input and the type are Definitions made BEFORE the wrapper
+# are the ones theories/Premises.v makes, and Shapes and the harness's Images as Statements.v imports them, with the
+# library that defines core_input and file_core; of theories/ the wrapper requires Shapes alone, which compiles at
+# every model (unitmodel.CORE_AT_EVERY_MODEL).  The input and the type are Definitions made BEFORE the wrapper
 # requires the lemma's library, so every name in them (Images.<build>, Budgets.*, Env.*, and the list notation) is
 # resolved against the checker's own libraries.  The library is the proof's pull request's own: once it is loaded, a
 # library file of it with the same suffix (an Images.v that defines plain) would take the partly qualified name, and
 # the type would be of another image (tests/instances/shadowed_images, a control).  After the Require the wrapper
 # names only its own oft_instance_type, a short name that a Require does not make visible from another library, and
-# the lemma by its full name.
+# the lemma by its full name.  A statement split at the counting bit (shapes.scripted) has one more premise, the
+# fuzz target's ScriptedShapes.counting_requested, so its wrapper requires that file too, beside Images.
 INSTANCE_WRAPPER = """(* written by oft check; never supplied by a pull request *)
 From Stdlib Require Import ZArith List.
 From stdpp.bitvector Require Import bitvector.
@@ -162,7 +179,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs MemImageType
 From LinuxProcessSemantics.EquivalenceDefinition Require Import FinInput MeasureLib.
 From {core} Require Import Shapes.
 From {rocq} Require Images.
-Import ListNotations.
+{scripted}Import ListNotations.
 Definition {input} : {input_type} := {input_term}.
 Definition oft_instance_type : Prop := {type}.
 Require {lemma_mod}.
@@ -687,12 +704,25 @@ NOT_STATEMENTS = ("proofs", "counterexamples", "findings")
 
 
 def statement_targets(root, h):
-    """What dune builds of the statement side: theories/'s default alias, the .vo of each .v at the top of h.dir, and
-    the default alias of each directory below h.dir (but NOT_STATEMENTS) that holds a .v or a dune file (images/, whose
-    rule writes the .v files Images.v loads).  Never h.dir's own default alias: in the per-project layout dune 3.23.0
-    builds the proofs folder under it with it (coturn/FuzzStunClient, 2026-11-02: 1,091 library rules and each proof
-    directory's), which would compile the proofs here, outside build_proof_dirs and its check of their flags."""
-    out = ["@@theories/default"]
+    """What dune builds of the statement side: of theories/, its default alias, or for a unit at another model
+    (facts.Harness.at_another_model: its harness's or its project's own model and checker, read from the tree or, in a
+    unit's view, from its facts) the .vo of each file of unitmodel.CORE_AT_EVERY_MODEL that root holds, so that no file
+    of theories/ that compiles at release.yaml's model alone (theories/Premises.v) is built at another; then the .vo
+    of each .v at the top of h.dir, and the default alias of each directory below h.dir (but NOT_STATEMENTS) that holds
+    a .v or a dune file (images/, whose rule writes the .v files Images.v loads).  Never h.dir's own default alias: in
+    the per-project layout dune 3.23.0 builds the proofs folder under it with it (coturn/FuzzStunClient, 2026-11-02:
+    1,091 library rules and each proof directory's), which would compile the proofs here, outside build_proof_dirs and
+    its check of their flags.  CheckError when the resolver refuses the unit's harness.yaml, its project.yaml or
+    release.yaml (unitmodel.UnitModelError), so that no build guesses the model."""
+    try:
+        another = h.at_another_model()
+    except unitmodel.UnitModelError as e:
+        raise CheckError("%s: which model it is checked at cannot be read: %s" % (h.dir, e)) from None
+    if another:
+        out = [rel[:-len(".v")] + ".vo" for rel in unitmodel.CORE_AT_EVERY_MODEL
+               if os.path.isfile(os.path.join(root, rel))]
+    else:
+        out = ["@@theories/default"]
     top = os.path.join(root, h.dir)
     for dp, dn, fn in os.walk(top):
         if dp == top:
@@ -1310,9 +1340,10 @@ def instance_wrapper(st, data, lemma_mod, core):
     <s>_instance of module lemma_mod; core is the core's theory.  Raises shapes.ShapeError for fields that choose no
     shape."""
     h = st.harness
+    scripted = ("From %s Require %s.\n" % (h.data["rocq"], shapes.SCRIPTED_SHAPES)) if shapes.scripted(st.data) else ""
     return INSTANCE_WRAPPER.format(
-        core=core, rocq=h.data["rocq"], lemma_mod=lemma_mod, lemma=st.name + "_instance", input=shapes.INSTANCE_INPUT,
-        input_type="FinProcInput" if shapes.instance_finite(st.data) else "ProcInput",
+        core=core, rocq=h.data["rocq"], scripted=scripted, lemma_mod=lemma_mod, lemma=st.name + "_instance",
+        input=shapes.INSTANCE_INPUT, input_type="FinProcInput" if shapes.instance_finite(st.data) else "ProcInput",
         input_term=shapes.instance_input(h.data, st.data, data), type=shapes.instance_type(st.data, h.project.data))
 
 
@@ -1621,8 +1652,8 @@ def check_counterexample(root, st, cx, qemu, timeout, work, out):
 def check_finding(root, h, f, qemu, timeout, work, out, record=False):
     """Run the finding's input.bin, then its control.bin, on each build its statements name, on the unpatched
     binaries, as check_counterexample runs a counterexample, and compare every run's exit, signal, stdout and stderr
-    with finding.yaml.  A pruned finding is checked the same way, and fails first if its input still shows a statement
-    false.  With record, a finding that has no runs yet prints the input and control to commit instead, and only when
+    with finding.yaml.  A pruned finding fails if its input still shows a statement false.  With record, a finding
+    that has no runs yet prints the input and control to commit instead, and only when
     they are evidence: every run ended within the timeout (a timeout is not a fixed outcome: a slower or faster machine
     gives another) and has the shape a finding records (rules.run_ok, which `oft ledger` anchors a record by), the
     input shows each statement false (none, when it is pruned) and the control shows none false.  Runs that are not
@@ -1658,7 +1689,13 @@ def check_finding(root, h, f, qemu, timeout, work, out, record=False):
                                     else "the record is not reproduced")) from None
             got[which][b] = dict([("exit", ex)] + ([("signal", sig)] if sig else []) +
                                  [("stdout_sha256", so), ("stderr_sha256", se)])
-    false = [st.name for st in sts if facts.shows_false(st, got["input"])]
+    heads = {which: facts.input_head(os.path.join(root, f.path, which + ".bin")) for which in ("input", "control")}
+    # A control from the other half could pass even if it crashed.
+    for st in sts:
+        problem = facts.half_problem(st.data, heads["control"], "control.bin")
+        if problem:
+            raise CheckError("the control is not of %s's half: %s" % (st.name, problem))
+    false = [st.name for st in sts if facts.shows_false(st, got["input"], heads["input"])]
     if f.data["state"] == "pruned" and false:
         raise CheckError("pruned, but still reproduces: on the unpatched binaries the input shows %s false"
                          % render.join_words(false))
@@ -1675,7 +1712,7 @@ def check_finding(root, h, f, qemu, timeout, work, out, record=False):
         if unshown:
             raise CheckError("on the unpatched binaries the input does not show %s false, so there are no runs to "
                              "record" % render.join_words(unshown))
-        control = [st.name for st in sts if facts.shows_false(st, got["control"])]
+        control = [st.name for st in sts if facts.shows_false(st, got["control"], heads["control"])]
         if control:
             raise CheckError("the control does not behave normally: on the unpatched binaries it shows %s false, so "
                              "there are no runs to record" % render.join_words(control))
@@ -2006,6 +2043,18 @@ def run(root, units, parts=None, allowed="toolchain/allowed-axioms.txt",
                 reason = str(e) if isinstance(e, facts.UnitFactsError) else "facts that do not read at %s: %s" % (
                     facts_file(facts_from, unit), e)
                 return void(out, reason)
+        # The model is the image's, whichever image runs this check (toolchain/checker.Dockerfile), so a unit whose
+        # harness or project names its own model and checker is checked as any other; it says which first, and the file
+        # that names it (UnitModel.where), so that a check of it in another image is seen to be one.  facts.load
+        # refuses a harness.yaml or a project.yaml that names one block alone.
+        try:
+            own = h.own_model()
+        except unitmodel.UnitModelError as e:
+            print("FAIL %s: %s" % (unit, e), file=out)
+            bad += 1
+            continue
+        if own:
+            print("%s: model %s, checker %s (%s)" % (unit, own.commit, own.checker, own.where), file=out)
         steps = []    # (label, step, whether its success alone passes it)
         checked = []  # (label, what check_proof returned) of the proofs whose compile and audit passed
         if lib is not None:

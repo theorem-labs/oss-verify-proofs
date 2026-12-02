@@ -1,8 +1,10 @@
 """./oft <command> ...  (see tools/oft/README.md)"""
 import argparse
+import json
 import os
 import re
 import sys
+import tempfile
 
 # The packages tools/oft/requirements.txt pins are no part of the interpreter: ./oft runs with the ones the
 # environment has, else in a virtual environment of its own that it builds once from that file (./oft, and
@@ -102,16 +104,105 @@ def cmd_generate(a):
     return generate.run(_root(a), check=a.check, shared=a.shared)
 
 
-def cmd_lint(a):
-    changed = None
-    if a.changed:
-        with open(a.changed, encoding="utf-8") as f:
-            changed = [l.strip() for l in f if l.strip()]
-    pending, expired, donors = [], [], []
+def _changed(path):
+    """The paths the file of --changed lists, one per line; None with no file."""
+    if not path:
+        return None
+    with open(path, encoding="utf-8") as f:
+        return [l.strip() for l in f if l.strip()]
+
+
+def _lint_refusal(a):
+    """Why the flags of `oft lint` do not go together (plan D6), or None."""
+    if a.projects:
+        given = [flag for flag, value in (("--changed", a.changed), ("--base", a.base), ("--pr-kind", a.pr_kind),
+                                          ("--changed-only", a.changed_only), ("--pending-base", a.pending_base))
+                 if value is not None]
+        given += ["--skeleton"] * a.skeleton + ["--cross-project"] * a.cross_project
+        if given:
+            return ("--project takes no %s: its input files (oft lint-inputs) hold what --changed, --pr-kind, "
+                    "--changed-only and --pending-base give its rules, and --base, --skeleton and --cross-project "
+                    "are the cross-project mode's" % ", ".join(given))
+        if a.inputs is None:
+            return "--project needs --inputs DIR, the folder of the input files that oft lint-inputs writes"
+    elif a.inputs is not None:
+        return "--inputs is the per-project mode's: name its projects with --project"
+    return None
+
+
+class _Stdout:
+    """The report of `oft lint` when --report names the file of its own standard output (`--report /dev/stdout >
+    out.txt`, or the path of out.txt itself): written through sys.stdout, after the lines the lint printed.  A second
+    open() of that file would start at its own offset 0, and "w" would empty it: the report would be written over
+    those lines, and over what a `>>` file held before.  It is written as UTF-8, as the file opened by path would be
+    (the text layer is flushed first, so the order of the lines holds).  close() flushes sys.stdout and leaves it
+    open."""
+
+    def write(self, text):
+        sys.stdout.flush()
+        return sys.stdout.buffer.write(text.encode("utf-8"))
+
+    def close(self):
+        sys.stdout.flush()
+        sys.stdout.buffer.flush()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+def _open_output(path):
+    """(file, None), file the file at path (the value of --report) opened for writing, or (None, `--report PATH:
+    why`) when it cannot be opened.  `oft lint` opens its report before the run, as argparse.FileType does, and
+    refuses one it cannot open as a usage error (exit 2), not after a run of minutes that then fails to write; it
+    writes the report through the file after the run.  What open() takes is taken (/dev/stdout, the /dev/fd/N of a
+    pipe, a file that may be written in a folder that may not), and what it refuses is refused (a folder, a path below
+    a file, a link into no folder); the file is made, or emptied, here.  A path that names the file of this process's
+    standard output is not opened again: its file is a _Stdout."""
     try:
-        found = lint.run(_root(a), changed=changed, pr_kind=a.pr_kind, base=a.base, skeleton=a.skeleton,
-                         release=a.release, changed_only=a.changed_only, jobs=a.jobs, pending=pending,
-                         max_rss_gib=a.max_rss_gib, pending_base=a.pending_base, expired=expired, donors=donors)
+        if os.path.samestat(os.stat(path), os.fstat(sys.stdout.fileno())):
+            return _Stdout(), None
+    except (OSError, ValueError):
+        # not stdout: no file at path (open() then makes it or says why not), or a sys.stdout with no file descriptor
+        # (a StringIO's fileno() raises io.UnsupportedOperation, both an OSError and a ValueError)
+        pass
+    try:
+        return open(path, "w", encoding="utf-8"), None
+    except OSError as e:   # IsADirectoryError, NotADirectoryError, FileNotFoundError and PermissionError among them
+        return None, "--report %s: %s" % (path, e.strerror or e)
+
+
+def cmd_lint(a):
+    refusal, report = _lint_refusal(a), None
+    if not refusal and a.report:
+        # an output path it cannot open is a usage error too, refused before the run (_open_output)
+        report, refusal = _open_output(a.report)
+    if refusal:
+        print("oft lint: %s" % refusal, file=sys.stderr)
+        return 2
+    try:
+        return _run_lint(a, report)
+    finally:
+        if report is not None:
+            report.close()
+
+
+def _run_lint(a, report):
+    """The run of `oft lint` whose flags _lint_refusal took: prints its lines, writes the report into report, the open
+    file of --report (None with none), and returns the exit status."""
+    mode = "project" if a.projects else "cross" if a.cross_project else "whole"
+    pending, expired, donors, parts = [], [], [], {}
+    try:
+        found = lint.run(_root(a), changed=_changed(a.changed), pr_kind=a.pr_kind, base=a.base, skeleton=a.skeleton,
+                         release=a.release, changed_only=a.changed_only, jobs=a.jobs,
+                         pending=pending, max_rss_gib=a.max_rss_gib, pending_base=a.pending_base, expired=expired,
+                         donors=donors, projects=a.projects, cross=a.cross_project, inputs=a.inputs, parts=parts)
+    except lint.Refused as e:
+        # a usage error: an input file it cannot take, or a name that is no project of the tree
+        print("oft lint: %s" % e, file=sys.stderr)
+        return 2
     except lint.ChangedOnlyError as e:
         print("FAIL oft lint --changed-only: %s" % e)
         return 1
@@ -152,7 +243,49 @@ def cmd_lint(a):
         summary += ("; %d expired licence-pending entr(ies) that this change does not touch, which do not fail"
                     % len(expired))
     print(summary)
+    if report is not None:
+        # the lines above go first, so that --report /dev/stdout gives them and then the report
+        sys.stdout.flush()
+        report.write(lint.canonical_json(lint.report(mode, parts)))
     return 1 if found else 0
+
+
+def cmd_lint_inputs(a):
+    # a DIR it cannot make or make files in is a usage error, refused before the tree is read: it is made here, with
+    # its parents, and a file is made in it and removed, so that the system says what it allows and nothing guesses
+    why = None
+    try:
+        os.makedirs(a.out, exist_ok=True)
+    except OSError as e:
+        # a file at the path fails makedirs with no more than "File exists"
+        why = "is not a folder" if os.path.exists(a.out) else "the folder cannot be made (%s)" % (e.strerror or e)
+    else:
+        try:
+            with tempfile.TemporaryFile(dir=a.out):
+                pass
+        except OSError as e:
+            why = "no file can be made in the folder (%s)" % (e.strerror or e)
+    if why:
+        print("oft lint-inputs: --out %s: %s" % (a.out, why), file=sys.stderr)
+        return 2
+    try:
+        written = lint.write_inputs(_root(a), a.out, projects=a.projects, changed=_changed(a.changed),
+                                    pr_kind=a.pr_kind, changed_only=a.changed_only, pending_base=a.pending_base,
+                                    jobs=a.jobs)
+    except lint.Refused as e:
+        print("oft lint-inputs: %s" % e, file=sys.stderr)
+        return 2
+    except lint.ChangedOnlyError as e:
+        print("FAIL oft lint-inputs --changed-only: %s" % e)
+        return 1
+    except lint.IndexUnreadable as e:
+        print("FAIL oft lint-inputs: git could not list this checkout's files (%s)" % (str(e) or "no message"))
+        return 1
+    except lint.ResourceStop as e:
+        print("FAIL %s" % e)
+        return lint.MAX_RSS_EXIT
+    print("oft lint-inputs: %d input file(s) in %s" % (len(written), a.out))
+    return 0
 
 
 def cmd_ledger(a):
@@ -190,19 +323,41 @@ def cmd_plan(a):
                   file=sys.stderr)
             return 2
         return contracts.run(_root(a), a.contracts, change=a.change, base=a.base)
+    if a.store:
+        # a store in another folder is a usage error, before the tree is read (plan.parse_store)
+        try:
+            plan.parse_store(a.store)
+        except ValueError as e:
+            print("oft plan: %s" % e, file=sys.stderr)
+            return 2
     units = None
     if a.units:
         with open(a.units, encoding="utf-8") as f:
             units = {l.strip() for l in f if l.strip()}
-    if a.explain:
-        return plan.explain(_root(a), a.explain, change=a.change, base=a.base, kind=a.pr_kind, tools=a.tools,
-                            store=a.store, rocqchk=a.rocqchk)
-    return plan.plan(_root(a), change=a.change, base=a.base, kind=a.pr_kind, tools=a.tools, store=a.store,
-                     units=units, max_jobs=a.max_jobs, rocqchk=a.rocqchk, hosted=a.hosted)
+    try:
+        if a.explain:
+            return plan.explain(_root(a), a.explain, change=a.change, base=a.base, kind=a.pr_kind, tools=a.tools,
+                                store=a.store, rocqchk=a.rocqchk)
+        return plan.plan(_root(a), change=a.change, base=a.base, kind=a.pr_kind, tools=a.tools, store=a.store,
+                         units=units, max_jobs=a.max_jobs, rocqchk=a.rocqchk, hosted=a.hosted)
+    except plan.StoreError as e:
+        # a store that cannot be read fails the plan, and is never read as empty
+        print("oft plan: %s" % e, file=sys.stderr)
+        return 1
+
+
+def cmd_plan_drop(a):
+    with open(a.plan, encoding="utf-8") as f:
+        planned = json.load(f)
+    with open(a.units, encoding="utf-8") as f:
+        units = {l.strip() for l in f if l.strip()}
+    json.dump(plan.drop_units(planned, units), sys.stdout)
+    sys.stdout.write("\n")
+    return 0
 
 
 def cmd_release_tree(a):
-    return release_tree.run(_root(a))
+    return release_tree.run(_root(a), kept_public=a.kept_public, archives_with_held=a.publish_archives_with_held)
 
 
 def cmd_port_layout(a):
@@ -288,26 +443,31 @@ def main(argv=None):
 
     g = sub.add_parser("generate", help="render every generated file from the facts")
     g.add_argument("--check", action="store_true", help="compare instead of writing")
-    # the shared generated files (tools/oft/paths.py SHARED) are rendered from the whole tree: the line's render
-    # after each merge owns them, so a pull request neither carries nor compares them
+    # the shared generated files (tools/oft/paths.py SHARED) are rendered from the whole tree, so a pull request neither
+    # carries nor compares them: --shared-only renders them in a checkout, and each release renders its cut whole
     scope = g.add_mutually_exclusive_group()
     scope.add_argument("--skip-shared", dest="shared", action="store_const", const=False, default=None,
-                       help="leave the shared generated files (tools/oft/paths.py SHARED) to the line's render")
+                       help="do not render or compare the shared generated files (tools/oft/paths.py SHARED): no "
+                            "pull request carries them")
     scope.add_argument("--shared-only", dest="shared", action="store_const", const=True,
-                       help="render the shared generated files alone, as the line's render after a merge does")
+                       help="render the shared generated files alone (the internal repository's main holds none of "
+                            "them)")
     g.set_defaults(fn=cmd_generate)
 
     li = sub.add_parser("lint", help="the repository's rules (tools/oft/README.md)")
     li.add_argument("--changed", help="a file listing the paths a pull request changes")
     li.add_argument("--base",
                     help="trusted base tree for finding-ledger deletions in a pull-request change")
-    li.add_argument("--pr-kind", choices=["release", "maintainer", "contributor"], default="maintainer")
+    # pr.yml's KIND.  Not given (None): lint.run reads it as maintainer, and the per-project mode refuses a given one
+    li.add_argument("--pr-kind", choices=plan.KINDS)
     li.add_argument("--skeleton", action="store_true",
                     help="accept a tree with no facts yet (no release.yaml, no projects/)")
     li.add_argument("--release", action="store_true",
                     help="what only a release must satisfy: no placeholder digest or commit (all zeros), complete "
-                         "build records (rule records), and, read from GitHub, the model the checker image pins "
-                         "(model) and every pinned commit on a branch or tag of its public repository (pins)")
+                         "build records (the rest of rule records: every lint compares each build record with its "
+                         "project.yaml's pins and judges the sources of the port patches), and, read from GitHub, the "
+                         "model the checker image pins (model) and every pinned commit on a branch or tag of its "
+                         "public repository (pins)")
     li.add_argument("--changed-only", metavar="BASE",
                     help="run the per-file text rules only over the files that differ from commit BASE, or over "
                          "every file when a fact (a file tools/oft/paths.py classes as facts), a finding's "
@@ -332,7 +492,47 @@ def main(argv=None):
     li.add_argument("--list-donors", action="store_true",
                     help="print each exempt donor `Read from:` line of a relocated proof file, not one line per "
                          "fuzz target with its count")
+    li.add_argument("--project", dest="projects", action="append", metavar="PROJECT",
+                    help="run the per-project mode for PROJECT, a project of the tree (repeat for each): the rules "
+                         "whose findings read one project's files, with what the rest of the tree and the flags give "
+                         "them read from PROJECT's input file in --inputs; it takes --release, --jobs, "
+                         "--max-rss-gib, --list-pending, --list-donors and --report, and no other flag")
+    li.add_argument("--inputs", metavar="DIR",
+                    help="with --project: the folder of the input files that `oft lint-inputs` wrote from this tree, "
+                         "DIR/<PROJECT>.json for each PROJECT")
+    li.add_argument("--cross-project", action="store_true",
+                    help="run the cross-project mode: every rule that the per-project mode does not run, and the "
+                         "per-project rules of a project folder that is no subject (a symbolic link, or a folder that "
+                         "git's exclude files leave out of walk), with every other flag as the whole lint takes it "
+                         "(the whole lint is the two modes together)")
+    li.add_argument("--report", metavar="FILE",
+                    help="also write the findings, pending and donor lines and expired entries of each part of the "
+                         "run, each project's and the cross-project one, to FILE as JSON (format %r); FILE is opened "
+                         "for writing, and so emptied, before the run, and a FILE that cannot be opened for writing "
+                         "is refused there, and the command exits 2; the file of the command's own stdout (as "
+                         "/dev/stdout) is not emptied: the report follows the lines printed" % lint.REPORT_FORMAT)
     li.set_defaults(fn=cmd_lint)
+
+    lin = sub.add_parser("lint-inputs", help="write the input file of `oft lint --project` for each project of the "
+                                             "tree: what its rules read of the rest of the tree and of the flags")
+    lin.add_argument("--out", required=True, metavar="DIR",
+                     help="the folder of the input files, DIR/<PROJECT>.json (made when missing); a DIR that cannot "
+                          "be made or written in is refused before the tree is read, and the command exits 2")
+    lin.add_argument("--project", dest="projects", action="append", metavar="PROJECT",
+                     help="only PROJECT, a project of the tree (repeat for each; default: every one)")
+    lin.add_argument("--changed", help="as oft lint's: a file listing the paths a pull request changes")
+    lin.add_argument("--pr-kind", choices=plan.KINDS,
+                     help="as oft lint's: with contributor, no input file names the fuzz targets whose build record "
+                          "lists Anthropic's licence texts, and a file under that licence is not held to one")
+    lin.add_argument("--changed-only", metavar="BASE",
+                     help="as oft lint's: whether the per-file text rules read every file, and each project's files "
+                          "that differ from commit BASE; --root must be the top of a git checkout")
+    lin.add_argument("--pending-base", metavar="DIR",
+                     help="as oft lint's (with --changed): a git checkout of the base commit, whose licence-pending "
+                          "entries a pull request that changes proof files may have")
+    lin.add_argument("--jobs", type=_processes,
+                     help="processes that read the projects' text files, 1 or more (default: as oft lint's)")
+    lin.set_defaults(fn=cmd_lint_inputs)
 
     le = sub.add_parser("ledger", help="the findings ledger over a change's history: every record a commit had from "
                                        "its anchor on is in the tip, with its anchor's evidence")
@@ -361,13 +561,16 @@ def main(argv=None):
                     help="the kind of change (pr.yml's KIND): for maintainer and contributor the statements are the "
                          "base's, as pr.yml's check job takes them (default: release, the change's own)")
     pl.add_argument("--tools", help="the commit of the tools the check jobs run (default: --base, else --change)")
-    pl.add_argument("--store", help="a commit of the branch check-results; without it nothing is recorded")
+    pl.add_argument("--store", metavar="gs://<bucket>/verdicts/oft-check",
+                    help="the store of pass records: a part whose key has a valid pass record there is not checked, "
+                         "and its why names the record. The access token comes from OFT_STORE_TOKEN. A store that "
+                         "cannot be read fails the plan. Without --store nothing is recorded")
     pl.add_argument("--units", metavar="FILE", help="only the units FILE lists, one per line")
     pl.add_argument("--max-jobs", type=int, default=20)
     pl.add_argument("--rocqchk", action="store_true", help="the check jobs run rocqchk")
     pl.add_argument("--hosted", action="store_true",
                     help="plan for GitHub-hosted runners: leave out each unit whose measured check is longer than "
-                         "any hosted job may run (pack.SWEEP_TIMES against pack.HOSTED_CAP) and put a "
+                         "any hosted job may run (templates/sweep-times.tsv against pack.HOSTED_CAP) and put a "
                          "sentence about each in the plan's `skipped`, for the run's summary")
     what = pl.add_mutually_exclusive_group()
     what.add_argument("--explain", metavar="PROJECT/HARNESS",
@@ -381,8 +584,27 @@ def main(argv=None):
                            "symbol changes the key), and no address; with --base, which inputs differ")
     pl.set_defaults(fn=cmd_plan)
 
+    pd = sub.add_parser("plan-drop", help="a plan's jobs without some units, whose verdict comes from elsewhere, as "
+                                          "JSON on standard output")
+    pd.add_argument("--plan", required=True, metavar="FILE", help="the plan, as `oft plan` wrote it")
+    pd.add_argument("--units", required=True, metavar="FILE",
+                    help="the units to take out of its jobs, one per line; each job's projects and cpus follow what "
+                         "it keeps, a job left with no unit goes, the jobs are numbered again from 0, and the plan's "
+                         "parts stay as they were")
+    pd.set_defaults(fn=cmd_plan_drop)
+
     rt = sub.add_parser("release-tree", help="keep, in place, each proof that nothing holds back (a held project, fuzz "
                                              "target or statement, or a refutation), and render again")
+    rt.add_argument("--kept-public", action="append", default=[], metavar="PROJECT/HARNESS",
+                    help="a fuzz target whose folder projects/<project>/<harness> holds public main's bytes (the "
+                         "platform release's cut, `release keep-public`): the plan of the proofs folders removes "
+                         "nothing there, and the checks of a file where only a directory belongs, of what the release "
+                         "discloses and of the generated files do not read that folder, whose only check is that "
+                         "byte-equality; repeatable")
+    rt.add_argument(release_tree.ARCHIVES_WITH_HELD, action="append", default=[], metavar="ENTRY",
+                    help="a held fuzz target, <project>/<harness>, whose folder a published -bin archive of its "
+                         "project carries: the cut writes its entry in project.yaml as name, status not-included, its "
+                         "origin when it has one, and reason held, so oft fetch skips that folder.  Repeatable")
     rt.set_defaults(fn=cmd_release_tree)
 
     po = sub.add_parser("port-layout", help="move an old-layout tree (proofs/, counterexamples/, findings/, patches/) "

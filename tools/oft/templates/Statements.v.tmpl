@@ -9,7 +9,7 @@ $header *)
 
 From Stdlib Require Import QArith.
 From $namespace.Core Require Import Shapes$classifier_shapes.
-From $rocq Require Images$distribution_require.
+From $rocq Require Images$distribution_require.$scripted_shapes
 $sections
 (** ** Proving a statement
 
@@ -32,9 +32,6 @@ $count build$s of $project's own fuzz target [$harness], as OSS-Fuzz builds it, 
 
 @@ subject_upstream_no_oss_fuzz
 $count build$s of $project's own fuzz target [$harness], which OSS-Fuzz does not run, for $library
-
-@@ subject_this-repository
-$count build$s of the API driver written for this collection, over $library
 
 @@ subject_oss-verify
 $count build$s of the fuzz target [$harness], which OSS Verify builds and OSS-Fuzz does not run, for $library
@@ -117,6 +114,19 @@ How much each classifier does not accept
 On every input on which the $build build is never refused memory for exceeding $budget, and when the environment refuses nothing it is not forced to, every execution of the $build build exits with $exits.$never$rejected$binds$note
 
 Not claimed: anything about what the program writes; anything about other compilers, architectures or $library_name commits.
+
+@@ doc_halts_not_counting
+On every input on which the $build build is never refused memory for exceeding $budget, when the environment refuses nothing it is not forced to, and which does not ask the driver for counting mode (bit 15 of the config word, [counting_requested] in ScriptedShapes), every execution of the $build build exits with $exits.$never  Status 3 means that a check the script states failed.  A check is part of the input: it says what value the script expects, and a script can expect a wrong value, so 3 alone is no finding against $library_name.$rejected$binds$note
+
+Not claimed: anything about a run in counting mode, which the counting statements state; anything about what the program writes; anything about other compilers, architectures or $library_name commits.
+
+@@ doc_halts_counting
+On every input on which the $build build is never refused memory for exceeding $budget, when the environment refuses nothing it is not forced to, and which asks the driver for counting mode (bit 15 of the config word, [counting_requested] in ScriptedShapes), every execution of the $build build exits with $exits.$never  In counting mode the driver exits with the allocation count it reports, capped at $count_max, in place of the run's own status.$rejected$binds$note
+
+Not claimed: that the status is the number of allocations the run made; anything about what the program writes; anything about other compilers, architectures or $library_name commits.
+
+@@ scripted_require
+From $rocq Require Import $module.
 
 @@ never
   It never crashes, fails an assertion, hangs, or leaves the model.
@@ -221,7 +231,7 @@ Each binary that this statement is about contains $library_name built with its d
 @@ debug_setting
 $name
 @@ debug_additions
-The $who calls these functions, which only the debug configuration exports:
+The $who calls these functions, which this build makes callable from outside their file:
 $items
 
 The maintainers of $library_name can refuse a witness found only through these functions.

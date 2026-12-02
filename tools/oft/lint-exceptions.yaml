@@ -593,6 +593,114 @@ exceptions:
   count: 1
   reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
     copied as it is into the build record
+- path: projects/omx-dsp/fuzz_delay/proofs/provenance/port/projects/omx-dsp/Dockerfile
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's Dockerfile copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_delay/proofs/provenance/port/projects/omx-dsp/build.sh
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's build.sh copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_delay/proofs/provenance/port/projects/omx-dsp/project.yaml
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/omx-dsp/fuzz_eq/proofs/provenance/port/projects/omx-dsp/Dockerfile
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's Dockerfile copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_eq/proofs/provenance/port/projects/omx-dsp/build.sh
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's build.sh copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_eq/proofs/provenance/port/projects/omx-dsp/project.yaml
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/omx-dsp/fuzz_fx/proofs/provenance/port/projects/omx-dsp/Dockerfile
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's Dockerfile copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_fx/proofs/provenance/port/projects/omx-dsp/build.sh
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's build.sh copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_fx/proofs/provenance/port/projects/omx-dsp/project.yaml
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/omx-dsp/fuzz_laws/proofs/provenance/port/projects/omx-dsp/Dockerfile
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's Dockerfile copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_laws/proofs/provenance/port/projects/omx-dsp/build.sh
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's build.sh copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_laws/proofs/provenance/port/projects/omx-dsp/project.yaml
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/omx-dsp/fuzz_note_map/proofs/provenance/port/projects/omx-dsp/Dockerfile
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's Dockerfile copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_note_map/proofs/provenance/port/projects/omx-dsp/build.sh
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's build.sh copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_note_map/proofs/provenance/port/projects/omx-dsp/project.yaml
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
+- path: projects/omx-dsp/fuzz_src/proofs/provenance/port/projects/omx-dsp/Dockerfile
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's Dockerfile copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_src/proofs/provenance/port/projects/omx-dsp/build.sh
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the enrollment author's address in the port's build.sh copyright line, copied as it is into
+    the build record
+- path: projects/omx-dsp/fuzz_src/proofs/provenance/port/projects/omx-dsp/project.yaml
+  rule: private-data
+  key: 903e818207c85212
+  count: 1
+  reason: the maintainer's address that the enrollment gives as primary_contact, in the port's project.yaml
+    copied as it is into the build record
 - path: proofs/plugin-hostd/fuzz_command/provenance/port/projects/plugin-hostd/Dockerfile
   rule: private-data
   key: 903e818207c85212

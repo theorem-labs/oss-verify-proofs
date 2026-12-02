@@ -10,10 +10,16 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-from oft import claims, facts, generate, layout, names, paths, port, rocq, rules, schema, shapes, symbols, yamlio
+from oft import (check, claims, facts, fetch, generate, layout, names, paths, port, rocq, rules, schema, shapes,
+                 symbols, unitmodel, yamlio)
 from oft.tests import test_classifier_images as ci
-from oft.tests.helpers import NEW_NAMESPACE, REPO, git, git_repo, rename_namespace, tree
+from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, HERE, NEW_NAMESPACE, OWN, OWN_YAML,
+                               PUB_YAML, REPO, SIB, git, git_repo, name_harness_model, name_project_model,
+                               pub_fixture, recipe_built_zlib, rename_namespace, tree)
+from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, OWN_COMMIT, Tools, make_release, name_own_model,
+                                        run as run_oft)
 from oft.tests.test_layout import old_layout_tree
 
 
@@ -27,6 +33,20 @@ class Rendering(unittest.TestCase):
 
     def test_check_passes_on_a_rendered_tree(self):
         with tree() as t:
+            self.assertEqual(t.generate(check=True), 0, t.last_output)
+
+    def test_no_project_gets_an_opam_file(self):
+        """The release ships no opam files (OSSV-798): render_all writes none, and dune-project still has the package
+        of each available project with binaries, the projects that each had an opam file before."""
+        with tree() as t:
+            loaded = facts.load(t.root)
+            out = generate.render_all(loaded)
+            packaged = [proj.name for proj in loaded.available() if "assets" in proj.data]
+            self.assertTrue(packaged)
+            self.assertEqual([rel for rel in out if rel.endswith(".opam")], [])
+            self.assertEqual([rel for rel in t.files() if rel.endswith(".opam")], [])
+            for p in packaged:
+                self.assertIn("(name %s)" % names.opam_package(loaded.opam_stem, p), out["dune-project"])
             self.assertEqual(t.generate(check=True), 0, t.last_output)
 
     def test_a_hand_edit_fails_the_check(self):
@@ -75,6 +95,30 @@ class DistributionBody(unittest.TestCase):
             text = text.replace(old, "(* %s *)\nDefinition %s : Q := (%s)%%Q." % (old, name, value))
         t.write(self.DIST, text)
 
+    # the record form's fs0 sentence, as claims.sentences gives it
+    FS0 = "Definition fs0 := fst (Fs.migrate_image Fs.default_cwd [])"
+    # the fixture body's text that the record form (claims.distribution_form, record=True) changes:
+    # {name: (the first form's text, how often the body holds it, the record form's text)}
+    RECORD = {"fs0": ("Definition fs0 : Fs.Fs := [(path, [])].", 1,
+                      FS0 + ".\nDefinition input_key := Fs.legacy_abs Fs.default_cwd path."),
+              "payload": ("file_geometric_prefix_argv1 hdr p prog envp0 fs0 path stdin0 ", 1,
+                          "file_geometric_prefix hdr p (path_argv prog path) envp0 fs0 input_key stdin0 "),
+              "argv_arity": ("envp0 fs0 path stdin0 [], m_argv_arity_each)", 2,
+                             "envp0 fs0 input_key stdin0 [], m_argv_arity_each)"),
+              "missing_file": ("(mkFinCore (path_argv prog path) envp0 [] stdin0, m_missing_file)", 1,
+                               "(mkFinCore (path_argv prog path) envp0 fs0 stdin0, m_missing_file)")}
+
+    def record_form(self, t, but=()):
+        """Write the fixture's Distribution.v with its body in the record form but for the sentences but names, and
+        return the body."""
+        text = t.read(self.DIST)
+        for name, (old, n, new) in self.RECORD.items():
+            if name not in but:
+                self.assertEqual(text.count(old), n, name)
+                text = text.replace(old, new)
+        t.write(self.DIST, text)
+        return facts.split_distribution(text)[1]
+
     def test_harness_yaml_s_weights_pass(self):
         with tree() as t:
             body = facts.split_distribution(t.read(self.DIST))[1]
@@ -110,6 +154,118 @@ class DistributionBody(unittest.TestCase):
             self.assertEqual(t.generate(check=True), 1)
             self.assertIn(self.DIST + ": its component weights 89/100, 1/50, 1/50, None, 7/100 are not harness.yaml's "
                           "components, each above 0", t.last_output)
+
+    def test_the_record_form_passes(self):
+        """The second form claims.py reads, for a model whose Fs.Fs is a record."""
+        with tree(render=False) as t:
+            self.assertIsNone(claims.distribution_body_error(self.record_form(t), t.yaml(self.HARNESS)))
+            # a tree(render=False), so this render is its first, with the body in the record form
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.generate(check=True), 0, t.last_output)
+
+    def test_the_record_form_s_values_are_checked(self):
+        with tree() as t:
+            self.record_form(t)
+            self.defining(t, m_payload="89 # 100")
+            self.assertEqual(t.generate(check=True), 1)
+            self.assertIn(self.DIST + ": its component weights 89/100, 1/50, 1/50, None, 3/50 are not harness.yaml's "
+                          "components, each above 0", t.last_output)
+        with tree(render=False) as t:
+            old = "Definition path : Fs.path :=\n  [ Z_to_bv 8 105;"
+            body = self.record_form(t)
+            self.assertEqual(body.count(old), 1)
+            self.assertEqual(claims.distribution_body_error(body.replace(old, old.replace("105", "106")),
+                                                            t.yaml(self.HARNESS)),
+                             "prog, path or the third argv word is not harness.yaml's")
+
+    def test_another_fs0_in_the_record_form_fails(self):
+        """A negative control: an fs0 that the model may accept but neither form writes."""
+        with tree(render=False) as t:
+            other = "Definition fs0 : Fs.Fs := Fs.fs_create_file Fs.fs_empty path []"
+            body = self.record_form(t).replace(self.RECORD["fs0"][2], other + ".")
+            self.assertIn(other, body)
+            self.assertEqual(claims.distribution_body_error(body, t.yaml(self.HARNESS)),
+                             "it is not the form tools/oft/claims.py reads, from its sentence 9: %r" % other)
+
+    def test_a_body_mixing_the_forms_fails(self):
+        """A body follows one form whole; the message names where it departs from the form it follows longest."""
+        with tree(render=False) as t:
+            body = self.record_form(t, but=("payload",))
+            self.assertEqual(claims.distribution_body_error(body, t.yaml(self.HARNESS)),
+                             "it is not the form tools/oft/claims.py reads, from its sentence 24: %r" % (
+                                 "Definition payload : CoreDistribution := file_geometric_prefix_argv1 hdr p prog "
+                                 "envp0 fs0 path stdin0 p_nonneg p_le_1"))
+        with tree(render=False) as t:
+            body = self.record_form(t, but=("fs0",))
+            self.assertEqual(claims.distribution_body_error(body, t.yaml(self.HARNESS)),
+                             "it is not the form tools/oft/claims.py reads, from its sentence 23: %r" % (
+                                 "Definition payload : CoreDistribution := file_geometric_prefix hdr p "
+                                 "(path_argv prog path) envp0 fs0 input_key stdin0 p_nonneg p_le_1"))
+
+    def test_the_record_form_with_an_envp_component_fails(self):
+        """The record form is for the plain bytes payload with no envp component alone: with an envp component, a body
+        that passes in the first form is refused in the record form."""
+        def with_envp(body, key):
+            missing, components = "missing_file_entries missing_file_nonneg.\n", "missing_file; cd_scale"
+            self.assertEqual((body.count(missing), body.count(components)), (1, 1))
+            return body.replace(missing, missing + (
+                "Definition m_envp_each : Q := (2 # 100)%Q.\n"
+                "Definition envp_entries : list (FinCore * Q) :=\n"
+                "  [ (file_core (path_argv prog path) [" + shapes.bytes_term(b"A=1") + "] fs0 " + key
+                + " stdin0 [], m_envp_each) ].\n"
+                "Lemma envp_nonneg : forall e, List.In e envp_entries -> (0 <= snd e)%Q.\n"
+                "Proof. apply entries_nonneg_of_forallb. reflexivity. Qed.\n"
+                "Definition envp : CoreDistribution := finite_support envp_entries envp_nonneg.\n")).replace(
+                components, "missing_file; envp; cd_scale")
+        with tree(render=False) as t:
+            data = t.yaml(self.HARNESS)
+            data["distribution"]["envp"] = ["A=1"]
+            data["distribution"]["components"]["envp"] = "1/50"
+            first = with_envp(facts.split_distribution(t.read(self.DIST))[1], "path")
+            self.assertIsNone(claims.distribution_body_error(first, data))
+            self.assertEqual(claims.distribution_body_error(with_envp(self.record_form(t), "input_key"), data),
+                             "it is not the form tools/oft/claims.py reads, from its sentence 9: %r" % self.FS0)
+        with self.assertRaises(ValueError):
+            claims.distribution_form(False, 1, 0, record=True)
+
+    def test_the_record_form_with_an_alphabet_fails(self):
+        """As with an envp component: a body that passes in the first form with an alphabet is refused in the record
+        form."""
+        alpha = ("Definition alpha : list byte :=\n  List.nodup (fun x y => decide (x = y)) %s.\n"
+                 "Lemma alpha_nodup : List.NoDup alpha.\nProof. apply List.NoDup_nodup. Qed.\n"
+                 "Lemma alpha_ne : alpha <> [].\nProof. intros H. vm_compute in H. discriminate H. Qed.\n"
+                 % shapes.bytes_term(claims.ALPHABETS["digits"]))
+
+        def with_alpha(body, payload, over):
+            p, call = "Definition p : Q :=", payload + " hdr p "
+            self.assertEqual((body.count(p), body.count(call)), (1, 1))
+            return body.replace(p, alpha + p).replace(call, over + " alpha alpha_nodup alpha_ne hdr p ")
+        with tree(render=False) as t:
+            data = t.yaml(self.HARNESS)
+            data["distribution"]["payload"].update(alphabet="digits", alphabet_size=10)
+            first = with_alpha(facts.split_distribution(t.read(self.DIST))[1], "file_geometric_prefix_argv1",
+                               "file_geometric_prefix_over_argv1")
+            self.assertIsNone(claims.distribution_body_error(first, data))
+            # with an alphabet, the first form is the one form compared, and a record-form body leaves it at its fs0,
+            # sentence 9: the 8 sentences before it (the three Requires, Import ListNotations, Open Scope, prog, path,
+            # envp0) are in both forms
+            self.assertEqual(claims.distribution_body_error(
+                with_alpha(self.record_form(t), "file_geometric_prefix", "file_geometric_prefix_over"), data),
+                "it is not the form tools/oft/claims.py reads, from its sentence 9: %r" % self.FS0)
+        with self.assertRaises(ValueError):
+            claims.distribution_form(True, None, 0, record=True)
+
+    def test_the_record_form_files_pass(self):
+        """The record-form Distribution.v files of openssl/client, zlib/compress_roundtrip_full_fuzzer and
+        zlib/minigzip_fuzzer, which the record form was made for, each with its harness.yaml's distribution block
+        (fixtures/record-form/README.md says how each relates to main's)."""
+        fixtures = os.path.join(HERE, "fixtures", "record-form")
+        for unit in ("openssl/client", "zlib/compress_roundtrip_full_fuzzer", "zlib/minigzip_fuzzer"):
+            with self.subTest(unit=unit):
+                body = facts.split_distribution(facts.read_raw(os.path.join(fixtures, unit, "Distribution.v")))[1]
+                self.assertIn(self.FS0 + ".", body)
+                data = yamlio.load_file(os.path.join(fixtures, unit, "distribution.yaml"))
+                self.assertIsNone(claims.distribution_body_error(body, data))
 
 
 class StatementText(unittest.TestCase):
@@ -387,7 +543,9 @@ class StatementText(unittest.TestCase):
             im = t.read("projects/imagemagick/README.md")
             top = t.read("README.md")
             status = t.read("index/STATUS.md")
-        self.assertIn("1 of OSS-Fuzz's 2 fuzz targets has statements, plus an API driver", z)
+        self.assertIn("1 of OSS-Fuzz's 2 fuzz targets has statements. Of the fuzz targets OSS Verify builds and "
+                      "OSS-Fuzz does not run, statements cover 1 of 1.", z)
+        self.assertNotIn("plus an API driver", z)
         self.assertIn("**minigzip_fuzzer** (not built yet)", z)
         self.assertIn("Some builds are not in this release yet.", z)
         for word in ("disclosure", "finding", "withheld patch"):
@@ -395,7 +553,7 @@ class StatementText(unittest.TestCase):
         self.assertIn("**Status: not yet built.** Needs Ghostscript in the build image. [What the statuses mean]", im)
         self.assertIn("[`zlib/checksum_fuzzer/plain_halts`]", top)
         self.assertIn("0 proved", top)
-        self.assertIn("| [zlib](../projects/zlib/) | c++ | available | 1 of 2 + API driver | 8 |", status)
+        self.assertIn("| [zlib](../projects/zlib/) | c++ | available | 2 of 3 | 8 |", status)
 
     def test_a_rebuild_is_invited_only_beside_a_source_bundle(self):
         """A rebuild needs the build scripts, which come with the source bundle:
@@ -403,6 +561,7 @@ class StatementText(unittest.TestCase):
         digest = "ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:" + "3" * 64
         invite = "A binary whose SHA-256 differs after a rebuild with it is a bug"
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             z = t.read("projects/zlib/README.md")       # has a source bundle
             j = t.read("projects/json/README.md")       # has none
             self.assertIn("Builder image: `%s`. %s" % (digest, invite), z)
@@ -636,6 +795,91 @@ class Fingerprints(unittest.TestCase):
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertEqual(t.generate(check=True), 0, t.last_output)
 
+    def test_a_statement_hashes_the_version_of_its_project_s_model(self):
+        """OSSV-769: a statement is stated in its project's model.  The fingerprint's `semantics` line holds the
+        version of the model json's project.yaml names, `x`, and release.yaml's for zlib, which names none.  A model
+        of release.yaml's version at another commit, as curl's (`unreleased` both), moves no fingerprint: oft
+        revisions says that the model changed (model-changed)."""
+        with tree() as t:
+            before = fingerprints(t)
+            name_own_model(t, "json")
+            self.assertEqual(fingerprints(t), before)
+            name_own_model(t, "json", version="x")
+            loaded = facts.load(t.root)
+            self.assertEqual(loaded.errors, [])
+            digests = {f: facts.code_sha256(t.path(f), loaded.namespace) for f in facts.THEORIES}
+            release = t.yaml("release.yaml")["semantics"]["version"]
+            self.assertNotEqual(release, "x")
+            stated = [st for st in loaded.statements() if st.fingerprint]
+            self.assertEqual({st.harness.project.name for st in stated}, {"json", "zlib"})
+            for st in stated:
+                version = "x" if st.harness.project.name == "json" else release
+                self.assertEqual(st.fingerprint, facts.fingerprint(st, digests, version), st.id)
+                self.assertEqual(st.fingerprint == before[st.id], version == release, st.id)
+
+    def test_a_project_that_names_one_block_alone_gives_no_fingerprint(self):
+        """unitmodel.resolve fails closed: a project.yaml with semantics and no images is an error of the facts, once,
+        naming the file, and its statements get no fingerprint built on release.yaml's version in its place; other
+        projects' keep theirs."""
+        with tree() as t:
+            before = fingerprints(t)
+            name_own_model(t, "json", blocks=("semantics",), version="x")
+            loaded = facts.load(t.root)
+            self.assertEqual(len(loaded.errors), 1, loaded.errors)
+            self.assertTrue(loaded.errors[0].startswith("projects/json/project.yaml: names semantics and no images: "),
+                            loaded.errors)
+            after = {s.id: s.fingerprint for s in loaded.statements()}
+            self.assertTrue(any(before[k] for k in before if k.startswith("json/")))
+            self.assertEqual({k: v for k, v in after.items() if k.startswith("json/")},
+                             {k: None for k in before if k.startswith("json/")})
+            self.assertEqual({k: v for k, v in after.items() if not k.startswith("json/")},
+                             {k: v for k, v in before.items() if not k.startswith("json/")})
+
+    def test_a_statement_hashes_the_version_of_its_harness_s_model(self):
+        """OSSV-775, on the shared fixture: a statement is stated in its unit's model (facts.Harness.own_model).  The
+        fingerprint's `semantics` line holds the version of the model pub/own's harness.yaml names, `y`, over pub's;
+        pub/sib's statements hash pub's, `x`; and dflt's release.yaml's, since its project names none.  Models at
+        release.yaml's version, at other commits, move no fingerprint (oft revisions says that the model changed)."""
+        with tree() as t:
+            before = fingerprints(t)
+            pub_fixture(t)
+            self.assertEqual(fingerprints(t), before)
+            name_project_model(t, version="x")
+            name_harness_model(t, version="y")
+            loaded = facts.load(t.root)
+            self.assertEqual(loaded.errors, [])
+            digests = {f: facts.code_sha256(t.path(f), loaded.namespace) for f in facts.THEORIES}
+            release = t.yaml("release.yaml")["semantics"]["version"]
+            self.assertNotIn(release, ("x", "y"))
+            stated = [st for st in loaded.statements() if st.fingerprint]
+            want = {OWN: "y", SIB: "x"}
+            self.assertLessEqual({OWN, SIB, DFLT}, {"%s/%s" % (st.harness.project.name, st.harness.name)
+                                                    for st in stated})
+            for st in stated:
+                version = want.get("%s/%s" % (st.harness.project.name, st.harness.name), release)
+                self.assertEqual(st.fingerprint, facts.fingerprint(st, digests, version), st.id)
+                self.assertEqual(st.fingerprint == before[st.id], version == release, st.id)
+
+    def test_a_harness_that_names_one_block_alone_gives_no_fingerprint(self):
+        """unitmodel.resolve fails closed on a harness.yaml too: with semantics and no images, or images and no
+        semantics, it is an error of the facts, once, naming that file, and its statements get no fingerprint built on
+        its project's model in its place; its sibling's and every other unit's keep theirs."""
+        for block, other in (("semantics", "images"), ("images", "semantics")):
+            with self.subTest(block=block), tree() as t:
+                before = fingerprints(t)
+                name_project_model(t)
+                name_harness_model(t, blocks=(block,), version="y")
+                loaded = facts.load(t.root)
+                self.assertEqual(len(loaded.errors), 1, loaded.errors)
+                self.assertTrue(loaded.errors[0].startswith("%s: names %s and no %s: " % (OWN_YAML, block, other)),
+                                loaded.errors)
+                after = {s.id: s.fingerprint for s in loaded.statements()}
+                own = [k for k in before if k.startswith(OWN + "/")]
+                self.assertTrue(any(before[k] for k in own))
+                self.assertEqual({k: after[k] for k in own}, {k: None for k in own})
+                self.assertEqual({k: v for k, v in after.items() if k not in own},
+                                 {k: v for k, v in before.items() if k not in own})
+
 
 class Namespace(unittest.TestCase):
     """release.yaml's `namespace` and `opam_stem` name the theories and the opam packages (OSSV-162).  A fingerprint
@@ -651,7 +895,7 @@ class Namespace(unittest.TestCase):
             rename_namespace(t)
             out = generate.render_all(facts.load(t.root))
             gen = {p: text for p, text in out.items()
-                   if p == "dune-project" or p.endswith(("Statements.v", "Images.v", "Characterise.v", "/dune", ".opam"))}
+                   if p == "dune-project" or p.endswith(("Statements.v", "Images.v", "Characterise.v", "/dune"))}
             self.assertTrue(gen)
             self.assertEqual([p for p, text in gen.items() if any(o in text for o in self.OLD)], [])
             self.assertIn("From OSSVerify.Core Require Import Shapes.", out["projects/zlib/checksum_fuzzer/Statements.v"])
@@ -660,10 +904,9 @@ class Namespace(unittest.TestCase):
             self.assertIn("From OSSVerify.Core Require Import Images.", out["projects/zlib/checksum_fuzzer/Images.v"])
             self.assertIn("(theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core)",
                           out["projects/zlib/checksum_fuzzer/dune"])
-            self.assertIn("projects/zlib/rocq-oss-verify-zlib.opam", out)
-            self.assertNotIn("projects/zlib/rocq-oss-fuzz-theorems-zlib.opam", out)
             for line in ("(name oss-verify)", "(name rocq-oss-verify-core)", "(name rocq-oss-verify)",
-                         "(depends rocq-oss-verify-core)", "(name rocq-oss-verify-zlib-proofs)"):
+                         "(depends rocq-oss-verify-core)", "(name rocq-oss-verify-zlib)",
+                         "(name rocq-oss-verify-zlib-proofs)"):
                 self.assertIn(line, out["dune-project"])
             # the tree renders, checks against its rendering and lints clean under its new names
             self.assertEqual(t.generate(), 0, t.last_output)
@@ -694,9 +937,8 @@ class Namespace(unittest.TestCase):
             before = generate.render_all(facts.load(t.root))
             self.assertIn("From OssFuzzTheorems.Core Require Import Shapes.",
                           before["projects/zlib/checksum_fuzzer/Statements.v"])
-            self.assertIn("projects/zlib/rocq-oss-fuzz-theorems-zlib.opam", before)
             for line in ("(name oss-fuzz-theorems)", "(name rocq-oss-fuzz-theorems-core)",
-                         "(depends rocq-oss-fuzz-theorems-core)"):
+                         "(depends rocq-oss-fuzz-theorems-core)", "(name rocq-oss-fuzz-theorems-zlib)"):
                 self.assertIn(line, before["dune-project"])
             rename_namespace(t, names.NAMESPACE_DEFAULT, names.OPAM_STEM_DEFAULT)
             self.assertEqual(generate.render_all(facts.load(t.root)), before)
@@ -850,8 +1092,435 @@ class PublishedModel(unittest.TestCase):
             self.assertEqual(t.read("index/statements.tsv"), before)
 
 
+class OwnModel(unittest.TestCase):
+    """OSSV-769 and OSSV-775: a project may name its own model and checker in its project.yaml, and one harness in its
+    harness.yaml, over its project's.  Its harness pages, the README and index/PROOFS.md then name each with its model
+    commit, its checker and the file that names them, and keep release.yaml's words for the rest.  While no project or
+    harness names one, every page reads as before, byte for byte: the exact text below is what the tools rendered
+    before OSSV-769."""
+
+    RELEASE_CHECK = ("\n\nChecking needs the checker image that release.yaml names "
+                     "([docs/checking.md](../../../docs/checking.md)).\n")
+    RELEASE_PROOFS = ("gives each form. Every proof uses the LPS version and the checker image that "
+                      "[release.yaml](../release.yaml) names.\n\n| library |")
+    RELEASE_README = (
+        "statements under `projects/`. All of them use one LPS version and one static AddressSanitizer "
+        "([Versions](#versions)). [docs/origin.md]",
+        " version 1.0.0, for every statement and every proof ([docs/semantics.md](docs/semantics.md)) |\n"
+        "| static AddressSanitizer |",
+        "\n- LPS, at the commit that [release.yaml](release.yaml) names ([docs/semantics.md](docs/semantics.md)).\n")
+    # what name_own_model and name_project_model give a project: release.yaml's semantics (version 1.0.0, released) at
+    # OWN_COMMIT, model A of the shared fixture; and what name_harness_model gives a harness, model B
+    OWN_LPS = ("version 1.0.0, commit [`%s`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/%s)"
+               % (OWN_COMMIT[:12], OWN_COMMIT))
+    B_LPS = ("version 1.0.0, commit [`%s`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/%s)"
+             % (B_COMMIT[:12], B_COMMIT))
+
+    @staticmethod
+    def fixture(t):
+        """t with a proof of zlib/checksum_fuzzer/plain_halts (a row of PROOFS.md, and the fuzz target the README
+        checks), a statement of it blocked by the model, and zlib's api-driver blocked by the model, rendered."""
+        st = next(s for s in facts.load(t.root).statements() if s.id == "zlib/checksum_fuzzer/plain_halts")
+        t.put_yaml("proofs/zlib/checksum_fuzzer/plain_halts/proof.yaml", {
+            "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
+        t.write("proofs/zlib/checksum_fuzzer/plain_halts/Proof.v",
+                "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n")
+        y = t.yaml(CHECKSUM + "harness.yaml")
+        y["statements"]["asan_agrees"].update(status="model-gap", gap=["vector-instructions"])
+        t.put_yaml(CHECKSUM + "harness.yaml", y)
+        y = t.yaml(API_DRIVER + "harness.yaml")
+        y["model_gap"] = ["vector-instructions"]
+        for d in y["statements"].values():
+            if d["status"] == "open":
+                d["status"] = "model-gap"
+        t.put_yaml(API_DRIVER + "harness.yaml", y)
+        assert t.generate() == 0, t.last_output
+
+    def test_with_no_project_or_harness_at_its_own_model_the_text_is_as_before(self):
+        """The text before OSSV-769, byte for byte."""
+        with tree() as t:
+            self.fixture(t)
+            checker = t.yaml("release.yaml")["images"]["checker"]
+            readme, proofs = t.read("README.md"), t.read("index/PROOFS.md")
+            pages = {p: t.read(p + "README.md") for p in (CHECKSUM, API_DRIVER, "projects/json/fuzzer-parse_bjdata/")}
+        for text in self.RELEASE_README:
+            self.assertIn(text, readme)
+        self.assertIn("-w /work %s \\\n      ./oft check zlib/checksum_fuzzer --parts" % checker, readme)
+        self.assertIn(self.RELEASE_PROOFS, proofs)
+        for page in pages.values():
+            self.assertIn(self.RELEASE_CHECK, page)
+        self.assertIn("advertises the vector extension, which this release's model does not decode, so the statements",
+                      pages[CHECKSUM])
+        self.assertIn("advertises the vector extension, which this release's model treats as an error, so every",
+                      pages[API_DRIVER])
+        for text in [readme, proofs, *pages.values()]:
+            self.assertNotIn(OWN_COMMIT[:12], text)
+            self.assertNotIn("project.yaml` names", text)
+            self.assertNotIn("harness.yaml` names", text)
+            self.assertNotIn("this project's model", text)
+            self.assertNotIn("this harness's model", text)
+            self.assertNotIn("this project's [project.yaml]", text)
+            self.assertNotIn("this harness's [harness.yaml]", text)
+
+    def test_a_public_project_at_its_own_model_is_named(self):
+        """OSSV-775 (R1): a public project, one with no `release: private`, may name its own model too, and the pages
+        name it as they name a private one's: each harness page of it, the README and PROOFS.md, with its
+        project.yaml."""
+        with tree() as t:
+            self.fixture(t)
+            name_project_model(t)
+            self.assertNotIn("release", t.yaml(PUB_YAML))
+            self.assertEqual(t.generate(), 0, t.last_output)
+            readme, proofs = t.read("README.md"), t.read("index/PROOFS.md")
+            for page in (t.read(CHECKSUM + "README.md"), t.read(API_DRIVER + "README.md")):
+                self.assertIn("\n\nChecking needs the checker image that this project's "
+                              "[project.yaml](../project.yaml) names, `%s`, and not the one that release.yaml names. "
+                              "This image holds LPS at %s, the model of this project's statements and proofs"
+                              % (A_CHECKER, self.OWN_LPS), page)
+            self.assertIn("The proofs of `zlib` use the LPS commit and the checker image that their own `project.yaml` "
+                          "names, and all other proofs use one LPS version", readme)
+            self.assertIn("| LPS of `zlib` | %s, in the checker image `%s`, for every statement and every proof of "
+                          "`zlib`: [projects/zlib/project.yaml](projects/zlib/project.yaml) names them |"
+                          % (self.OWN_LPS, A_CHECKER), readme)
+            self.assertIn("-w /work %s \\\n      ./oft check zlib/checksum_fuzzer --parts" % A_CHECKER, readme)
+            self.assertIn("\n\n- `zlib`: LPS %s, in the checker image `%s` "
+                          "([project.yaml](../projects/zlib/project.yaml))\n\n| library |" % (self.OWN_LPS, A_CHECKER),
+                          proofs)
+
+    def test_a_harness_at_its_own_model_is_named_on_its_page_and_in_the_readme_and_proofs_md(self):
+        """OSSV-775, on the shared fixture: pub/own's page names the checker and the model its harness.yaml names,
+        and that file, over pub's; pub/sib's page names pub's, with its project.yaml; dflt's page is as before, and
+        only these four files change.  The README names both files with their models (pub's row says which fuzz
+        target of pub is at a model of its own), and checks the proved pub/own in B's checker; PROOFS.md lists
+        pub/own with its harness.yaml, and not pub, whose model no proved fuzz target is at.  With neither file
+        naming one again, every file is what it was."""
+        with tree() as t:
+            self.fixture(t)
+            release = t.yaml("release.yaml")["images"]["checker"]
+            before = generate.render_all(facts.load(t.root))
+            kept = {rel: t.read(rel) for rel in (PUB_YAML, OWN_YAML)}
+            pub_fixture(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            after = generate.render_all(facts.load(t.root))
+            self.assertEqual(sorted(k for k in before if after[k] != before[k]),
+                             ["README.md", "index/PROOFS.md", "index/harnesses.tsv", API_DRIVER + "README.md",
+                              CHECKSUM + "README.md"])
+            page = after[CHECKSUM + "README.md"]
+            self.assertIn("\n\nChecking needs the checker image that this harness's [harness.yaml](harness.yaml) "
+                          "names, `%s`, and not the one that release.yaml names. This image holds LPS at %s, the model "
+                          "of this harness's statements and proofs ([docs/checking.md](../../../docs/checking.md"
+                          "#a-project-or-a-harness-at-its-own-model)).\n" % (B_CHECKER, self.B_LPS), page)
+            self.assertIn("advertises the vector extension, which this harness's model does not decode, so the", page)
+            sib = after[API_DRIVER + "README.md"]
+            self.assertIn("\n\nChecking needs the checker image that this project's [project.yaml](../project.yaml) "
+                          "names, `%s`, and not the one that release.yaml names. This image holds LPS at %s, the "
+                          "model of this project's statements and proofs" % (A_CHECKER, self.OWN_LPS), sib)
+            self.assertIn("advertises the vector extension, which this project's model treats as an error, so every",
+                          sib)
+            readme = after["README.md"]
+            self.assertIn("statements under `projects/`. All of them use one static AddressSanitizer. The proofs of "
+                          "the fuzz target `zlib/checksum_fuzzer` use the LPS commit and the checker image that their "
+                          "own `harness.yaml` names, the other proofs of `zlib` the ones that their own `project.yaml` "
+                          "names, and all other proofs use one LPS version ([Versions](#versions)). [docs/origin.md]",
+                          readme)
+            self.assertIn("| checker image | `%s`. It holds Rocq" % release, readme)
+            self.assertIn(" version 1.0.0, for every statement and every proof of every fuzz target whose own "
+                          "`harness.yaml` and whose project's `project.yaml` name no model of their own "
+                          "([docs/semantics.md](docs/semantics.md)) |\n| LPS of `zlib` | %s, in the checker image "
+                          "`%s`, for every statement and every proof of `zlib` but those of `zlib/checksum_fuzzer`: "
+                          "[projects/zlib/project.yaml](projects/zlib/project.yaml) names them |\n| LPS of "
+                          "`zlib/checksum_fuzzer` | %s, in the checker image `%s`, for every statement and every proof "
+                          "of the fuzz target `zlib/checksum_fuzzer`: [projects/zlib/checksum_fuzzer/harness.yaml]"
+                          "(projects/zlib/checksum_fuzzer/harness.yaml) names them |\n| static AddressSanitizer |"
+                          % (self.OWN_LPS, A_CHECKER, self.B_LPS, B_CHECKER), readme)
+            # "Check a proof" checks zlib/checksum_fuzzer, in the checker its own harness.yaml names
+            self.assertIn("-w /work %s \\\n      ./oft check zlib/checksum_fuzzer --parts" % B_CHECKER, readme)
+            self.assertIn("\n- LPS, at the commit that [release.yaml](release.yaml) names, and for "
+                          "`zlib/checksum_fuzzer` at the commit that the fuzz target's own `harness.yaml` names, and "
+                          "for the other fuzz targets of `zlib` at the commit that the project's own `project.yaml` "
+                          "names ([docs/semantics.md](docs/semantics.md)).\n", readme)
+            self.assertIn("gives each form. Every proof uses the LPS version and the checker image that "
+                          "[release.yaml](../release.yaml) names, except the proofs of these fuzz targets, which use "
+                          "the LPS commit and the checker image that their own `harness.yaml` names:\n\n"
+                          "- `zlib/checksum_fuzzer`: LPS %s, in the checker image `%s` "
+                          "([harness.yaml](../projects/zlib/checksum_fuzzer/harness.yaml))\n\n| library |"
+                          % (self.B_LPS, B_CHECKER), after["index/PROOFS.md"])
+            self.assertNotIn("project.yaml", after["index/PROOFS.md"])
+            for rel, text in kept.items():
+                t.write(rel, text)
+            self.assertEqual(generate.render_all(facts.load(t.root)), before)
+
+    def test_the_readme_s_noun_agrees_with_the_number_of_harnesses_at_their_own_model(self):
+        """The README names one harness at its own model as "the fuzz target" and two as "the fuzz targets", whether
+        its project names a model (the shared fixture) or not."""
+        with tree() as t:
+            self.fixture(t)
+            name_harness_model(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertIn("The proofs of the fuzz target `zlib/checksum_fuzzer` use the LPS commit and the checker "
+                          "image that their own `harness.yaml` names, and all other proofs", t.read("README.md"))
+            name_harness_model(t, unit=SIB)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertIn("The proofs of the fuzz targets `zlib/api-driver` and `zlib/checksum_fuzzer` use the LPS "
+                          "commit and the checker image that their own `harness.yaml` names, and all other proofs",
+                          t.read("README.md"))
+            name_project_model(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertIn("The proofs of the fuzz targets `zlib/api-driver` and `zlib/checksum_fuzzer` use the LPS "
+                          "commit and the checker image that their own `harness.yaml` names, the other proofs of "
+                          "`zlib` the ones", t.read("README.md"))
+
+    def test_a_project_at_its_own_model_is_named_with_its_commit_and_checker(self):
+        with tree() as t:
+            self.fixture(t)
+            release = t.yaml("release.yaml")["images"]["checker"]
+            before = generate.render_all(facts.load(t.root))
+            kept = {p: t.read("projects/%s/project.yaml" % p) for p in ("json", "zlib")}
+            name_own_model(t, "zlib")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            after = generate.render_all(facts.load(t.root))
+            self.assertEqual(sorted(k for k in before if after[k] != before[k]),
+                             ["README.md", "index/PROOFS.md", "index/harnesses.tsv", API_DRIVER + "README.md",
+                              CHECKSUM + "README.md"])
+            page = after[CHECKSUM + "README.md"]
+            self.assertIn("\n\nChecking needs the checker image that this project's [project.yaml](../project.yaml) "
+                          "names, `%s`, and not the one that release.yaml names. This image holds LPS at %s, the "
+                          "model of this project's statements and proofs ([docs/checking.md]"
+                          "(../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).\n"
+                          % (OWN_CHECKER, self.OWN_LPS),
+                          page)
+            self.assertIn("advertises the vector extension, which this project's model does not decode, so the",
+                          page)
+            self.assertIn("names, `%s`, and not the one" % OWN_CHECKER, after[API_DRIVER + "README.md"])
+            self.assertIn("advertises the vector extension, which this project's model treats as an error, so every",
+                          after[API_DRIVER + "README.md"])
+            readme = after["README.md"]
+            self.assertIn("statements under `projects/`. All of them use one static AddressSanitizer. The proofs of "
+                          "`zlib` use the LPS commit and the checker image that their own `project.yaml` names, and "
+                          "all other proofs use one LPS version ([Versions](#versions)). [docs/origin.md]", readme)
+            self.assertIn("| checker image | `%s`. It holds Rocq" % release, readme)
+            self.assertIn(" version 1.0.0, for every statement and every proof of every project that names no model "
+                          "of its own ([docs/semantics.md](docs/semantics.md)) |\n| LPS of `zlib` | %s, in the "
+                          "checker image `%s`, for every statement and every proof of `zlib`: "
+                          "[projects/zlib/project.yaml](projects/zlib/project.yaml) names them |\n"
+                          "| static AddressSanitizer |" % (self.OWN_LPS, OWN_CHECKER), readme)
+            # "Check a proof" checks zlib/checksum_fuzzer, in zlib's own checker
+            self.assertIn("-w /work %s \\\n      ./oft check zlib/checksum_fuzzer --parts" % OWN_CHECKER, readme)
+            self.assertIn("\n- LPS, at the commit that [release.yaml](release.yaml) names, and for `zlib` at the "
+                          "commit that the project's own `project.yaml` names ([docs/semantics.md](docs/semantics.md))."
+                          "\n", readme)
+            self.assertIn("gives each form. Every proof uses the LPS version and the checker image that "
+                          "[release.yaml](../release.yaml) names, except the proofs of these projects, which use the "
+                          "LPS commit and the checker image that their own `project.yaml` names:\n\n- `zlib`: LPS %s, "
+                          "in the checker image `%s` ([project.yaml](../projects/zlib/project.yaml))\n\n| library |"
+                          % (self.OWN_LPS, OWN_CHECKER), after["index/PROOFS.md"])
+            # a second project at its own model, unreleased and unpublished, with no proof: the README names both and
+            # links no commit of json's, and PROOFS.md names zlib alone
+            name_own_model(t, "json", version="unreleased")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            readme, proofs = t.read("README.md"), t.read("index/PROOFS.md")
+            json_page = t.read("projects/json/fuzzer-parse_bjdata/README.md")
+            self.assertIn("The proofs of `json` and `zlib` use the LPS commit", readme)
+            self.assertIn("names, and for `json` and `zlib` at the commit that the project's own", readme)
+            self.assertIn("| LPS of `json` | commit `%s`, in the checker image `%s`, for every statement and every "
+                          "proof of `json`:" % (OWN_COMMIT[:12], OWN_CHECKER), readme)
+            self.assertEqual(proofs.count("\n- `"), 1, proofs)
+            self.assertIn("names, `%s`, and not the one that release.yaml names. This image holds LPS at commit `%s`, "
+                          "the model of this project's" % (OWN_CHECKER, OWN_COMMIT[:12]), json_page)
+            # neither names one again: every page is what it was
+            for p, text in kept.items():
+                t.write("projects/%s/project.yaml" % p, text)
+            self.assertEqual(generate.render_all(facts.load(t.root)), before)
+
+
+def docker_command(checker, unit, parts="statements,proofs"):
+    """The `docker run` command of the README's "Check a proof" (README.md.tmpl docker_check) in checker for unit,
+    written out here so that a change to it fails, with the newline that ends it."""
+    return ('    docker run --rm --network none --ulimit stack=-1:-1 -u "$(id -u):$(id -g)" -e HOME=/tmp '
+            '-e PYTHONPATH=/pydeps \\\n      -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work %s \\\n'
+            '      ./oft check %s --parts %s\n' % (checker, unit, parts))
+
+
+# The sentence the README's "Check a proof" gives while a fuzz target is at a model of its own
+CHECK_OWN_README = ("The page of a fuzz target at a model of its own ([Versions](#versions)) that has a published "
+                    "build gives its checker image and the command that checks it in that image, in the section "
+                    "\"Check it\".")
+CHECK_OWN_PAGE = ("\n\nThe command below checks the statements and the proofs of this fuzz target in that image. The "
+                  "part `proofs` needs a unit with a proof: `oft check` refuses it for a fuzz target that has none. To "
+                  "check a fuzz target with no proof, end the command with `--parts statements` in place of `--parts "
+                  "statements,proofs`; that checks its statements. Run the command in the top folder of the "
+                  "repository, after `./oft fetch zlib` and the `pip install` command of [Check a proof]"
+                  "(../../../README.md#check-a-proof):\n\n")
+
+
+class MovedUnitCommand(unittest.TestCase):
+    """OSSV-798 (its plan, D1 and t3): the page of a fuzz target at a model of its own gives, in its section "Check it",
+    its model commit, its checker, the file that names them (harness.yaml or project.yaml) and then the complete command
+    for checking its statements and, when the target has a proof, its proofs.  A fuzz target at
+    release.yaml's model keeps today's sentence.  The README's "Check a proof" says that such a page gives the command,
+    and index/harnesses.tsv gives each fuzz target's model commit and checker in its last two columns."""
+
+    @staticmethod
+    def check_it(t, rel):
+        """The section "Check it" of the page of the fuzz target folder rel, to the end of the page."""
+        page = t.read(rel + "README.md")
+        return page[page.index("\n## Check it\n"):]
+
+    def assert_release_check(self, t, rel, unit):
+        """The page of unit, at rel, keeps today's section "Check it", byte for byte."""
+        self.assertEqual(self.check_it(t, rel), "\n## Check it\n    ./oft fetch %s && ./oft check %s%s"
+                         % (unit.split("/")[0], unit, OwnModel.RELEASE_CHECK))
+
+    def test_a_harness_at_its_own_model_gives_its_command_in_its_checker(self):
+        with tree() as t:
+            OwnModel.fixture(t)
+            release_checker = t.yaml("release.yaml")["images"]["checker"]
+            name_harness_model(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            own = self.check_it(t, CHECKSUM)
+            self.assertIn("Checking needs the checker image that this harness's [harness.yaml](harness.yaml) names, "
+                          "`%s`, and not the one that release.yaml names." % B_CHECKER, own)
+            self.assertIn("/commit/%s)" % B_COMMIT, own)
+            command = docker_command(B_CHECKER, OWN)
+            self.assertTrue(own.endswith("#a-project-or-a-harness-at-its-own-model))." + CHECK_OWN_PAGE + command), own)
+            self.assertNotIn(release_checker, own)
+            self.assertNotIn("project.yaml", own)
+            # the README checks the same fuzz target in the same checker: the same command, byte for byte
+            self.assertIn("\n" + command + "\n" + CHECK_OWN_README + "\n\n`oft check` does these steps.",
+                          t.read("README.md"))
+            # its sibling and json's fuzz target are at release.yaml's model
+            self.assert_release_check(t, API_DRIVER, SIB)
+            self.assert_release_check(t, DFLT_PAGE, DFLT)
+
+    def test_a_project_at_its_own_model_gives_each_of_its_fuzz_targets_its_command(self):
+        with tree() as t:
+            OwnModel.fixture(t)
+            name_project_model(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            for rel, unit in ((CHECKSUM, OWN), (API_DRIVER, SIB)):
+                with self.subTest(unit=unit):
+                    text = self.check_it(t, rel)
+                    self.assertIn("Checking needs the checker image that this project's [project.yaml](../project.yaml)"
+                                  " names, `%s`, and not the one that release.yaml names." % A_CHECKER, text)
+                    self.assertIn("/commit/%s)" % A_COMMIT, text)
+                    parts = "statements,proofs" if unit == OWN else "statements"
+                    self.assertTrue(text.endswith(docker_command(A_CHECKER, unit, parts)), text)
+                    self.assertNotIn("harness.yaml", text)
+            self.assert_release_check(t, DFLT_PAGE, DFLT)
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_moved_fuzz_target_with_no_proof_is_told_the_command_that_checks_it(self):
+        """Run both published commands through oft check. The fixture's checksum_fuzzer has a proof and
+        api-driver has only statements."""
+        with tree() as t, tempfile.TemporaryDirectory() as d:
+            assets = os.path.join(d, "assets")
+            os.mkdir(assets)
+            make_release(t, assets)
+            self.assertEqual(run_oft(fetch.fetch, t.root, ["zlib"], source=assets)[0], 0)
+            t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+            OwnModel.fixture(t)
+            name_project_model(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            pages = {unit: self.check_it(t, rel) for rel, unit in ((CHECKSUM, OWN), (API_DRIVER, SIB))}
+            (proved_parts,) = re.findall(r"\./oft check %s --parts (\S+)\n" % OWN, pages[OWN])
+            (statement_parts,) = re.findall(r"\./oft check %s --parts (\S+)\n" % SIB, pages[SIB])
+            self.assertEqual(proved_parts, "statements,proofs")
+            self.assertEqual(statement_parts, "statements")
+            stand_ins = Tools(d)
+            with mock.patch.dict(os.environ, {"PATH": stand_ins.bin + os.pathsep + os.environ["PATH"]}):
+                rc, out = run_oft(check.run, t.root, [OWN], parts=proved_parts)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("proves zlib/checksum_fuzzer/plain_halts", out)
+                self.assertIn("2 step(s) passed, 0 failed", out)
+                rc, out = run_oft(check.run, t.root, [SIB], parts=statement_parts)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("1 step(s) passed, 0 failed", out)
+                self.assertNotIn("nothing to check for part proofs", out)
+
+    def test_the_readme_says_where_a_moved_fuzz_target_s_command_is_and_names_both_kinds(self):
+        """The sentence comes after the README's command while a harness or a project is at a model of its own, and
+        the README names both; with neither, the README is as before, byte for byte."""
+        with tree() as t:
+            OwnModel.fixture(t)
+            before = t.read("README.md")
+            self.assertIn(docker_command(t.yaml("release.yaml")["images"]["checker"], OWN)
+                          + "\n`oft check` does these steps.", before)
+            self.assertNotIn(CHECK_OWN_README, before)
+            kept = {rel: t.read(rel) for rel in (PUB_YAML, OWN_YAML)}
+            for name in ("harness", "project", "both"):
+                with self.subTest(name=name):
+                    if name in ("harness", "both"):
+                        name_harness_model(t)
+                    if name in ("project", "both"):
+                        name_project_model(t)
+                    self.assertEqual(t.generate(), 0, t.last_output)
+                    readme = t.read("README.md")
+                    checker = B_CHECKER if name != "project" else A_CHECKER
+                    self.assertIn(docker_command(checker, OWN) + "\n" + CHECK_OWN_README
+                                  + "\n\n`oft check` does these steps.", readme)
+                    self.assertEqual(readme.count(CHECK_OWN_README), 1)
+                    if name in ("harness", "both"):
+                        self.assertIn("| LPS of `zlib/checksum_fuzzer` | %s, in the checker image `%s`" % (
+                            OwnModel.B_LPS, B_CHECKER), readme)
+                        self.assertIn("[projects/zlib/checksum_fuzzer/harness.yaml]", readme)
+                    if name in ("project", "both"):
+                        self.assertIn("| LPS of `zlib` | %s, in the checker image `%s`" % (OwnModel.OWN_LPS, A_CHECKER),
+                                      readme)
+                        self.assertIn("[projects/zlib/project.yaml](projects/zlib/project.yaml) names them", readme)
+                    for rel, text in kept.items():
+                        t.write(rel, text)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual(t.read("README.md"), before)
+
+    def test_index_harnesses_tsv_gives_each_fuzz_target_s_model_and_checker(self):
+        """Its header ends `model` and `checker`, and each row gives its fuzz target's model commit and checker, its
+        harness.yaml's, else its project.yaml's, else release.yaml's: the default ones too."""
+        with tree() as t:
+            release = t.yaml("release.yaml")
+            default = [release["semantics"]["commit"], release["images"]["checker"]]
+            units = sorted("%s/%s" % (h.project.name, h.name) for h in facts.load(t.root).harnesses())
+            for moved, want in ((None, {}),
+                                (pub_fixture, {OWN: [B_COMMIT, B_CHECKER], SIB: [A_COMMIT, A_CHECKER]})):
+                with self.subTest(moved=sorted(want)):
+                    if moved:
+                        moved(t)
+                        self.assertEqual(t.generate(), 0, t.last_output)
+                    lines = t.read("index/harnesses.tsv").splitlines()
+                    header = lines[0].split("\t")
+                    self.assertEqual(header[-3:], ["model_gap", "model", "checker"])
+                    rows = {}
+                    for line in lines[1:]:
+                        cells = line.split("\t")
+                        self.assertEqual(len(cells), len(header), line)
+                        rows["/".join(cells[:2])] = cells[-2:]
+                    self.assertEqual(sorted(rows), units)
+                    self.assertIn(DFLT, rows)
+                    self.assertEqual(rows, {u: want.get(u, default) for u in units})
+
+
+class MovedUnitPages(unittest.TestCase):
+    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "release.yaml"))
+                         and os.path.isdir(os.path.join(REPO, "projects")),
+                         "no release.yaml or projects/ around tools/oft: the runner image holds tools/oft alone")
+    def test_every_published_moved_unit_names_the_parts_available_to_check(self):
+        loaded = facts.load(REPO)
+        models = unitmodel.units_of_tree(REPO)
+        self.assertGreater(len(models), 1000, "a wrong tree cannot pass empty")
+        for unit, model in models.items():
+            if not model.own:
+                continue
+            project, harness = unit.split("/")
+            h = loaded.projects[project].harnesses[harness]
+            if not h.builds():
+                continue
+            parts = "statements,proofs" if any(st.proof for st in h.statements.values()) else "statements"
+            with self.subTest(unit=unit), open(loaded.path(h.dir, "README.md"), encoding="utf-8") as f:
+                self.assertIn(docker_command(model.checker, unit, parts), f.read())
+
+
 CHECKSUM = "projects/zlib/checksum_fuzzer/"
 API_DRIVER = "projects/zlib/api-driver/"
+DFLT_PAGE = "projects/json/fuzzer-parse_bjdata/"
 # two scenarios of the upstream fuzz target and two functions of a debug build: stand-ins, not facts of zlib
 SCENARIOS = [{"name": "gzip-stream", "reason": "The recipe builds zlib without its gzip file functions."},
              {"name": "large-window", "reason": "The driver caps the window at 15 bits."}]
@@ -898,14 +1567,14 @@ EXCLUDED_README = ("No binary that the statements here are about runs these scen
                    "- `large-window`: The driver caps the window at 15 bits.")
 DEBUG_DOC = ("Each binary that this statement is about contains zlib built with its debug configuration: ENABLE_DEBUG "
              "and UNITTESTS. The statement claims only the exact binary of each build that it is about. It claims "
-             "nothing about zlib built without this configuration. The harness calls these functions, which only the "
-             "debug configuration exports: - [z_debug_dump] in zutil.c - [inflate_table_check] in "
+             "nothing about zlib built without this configuration. The harness calls these functions, which this "
+             "build makes callable from outside their file: - [z_debug_dump] in zutil.c - [inflate_table_check] in "
              "contrib/debug/inftrees_check.c The maintainers of zlib can refuse a witness found only through these "
              "functions.")
 DEBUG_README = ("Each binary that the statements here are about contains zlib built with its debug configuration: "
                 "`ENABLE_DEBUG` and `UNITTESTS`. Each statement claims only the exact binary of each build that it is "
                 "about. It claims nothing about zlib built without this configuration.\n\n"
-                "The harness calls these functions, which only the debug configuration exports:\n\n"
+                "The harness calls these functions, which this build makes callable from outside their file:\n\n"
                 "- `z_debug_dump` in `zutil.c`\n- `inflate_table_check` in `contrib/debug/inftrees_check.c`\n\n"
                 "The maintainers of zlib can refuse a witness found only through these functions.")
 
@@ -1037,7 +1706,8 @@ class ExcludedScenariosAndDebugBuild(unittest.TestCase):
             self.assertNotIn("asan_ubsan_agrees", docs)
             for name, doc in docs.items():
                 self.assertIn(EXCLUDED_DOC, doc, name)
-                self.assertIn("The driver calls these functions, which only the debug configuration exports", doc)
+                self.assertIn("The driver calls these functions, which this build makes callable from outside their "
+                              "file", doc)
             self.assertEqual(flat(s).count("No binary that this statement is about"), len(docs))
 
     def test_the_fields_change_no_definition_no_fingerprint_and_no_other_file(self):
@@ -1134,6 +1804,9 @@ _CB = ("sp: '/*' with the projects and proofs folders out and, back in, proofs/l
 # a proof library's lib/dune without its other sources.  A new such line, or a changed one, fails InstanceList until a
 # person reads it and writes it here.
 UNREAD = {
+    (".github/scripts/pr/unread-tables-touched.sh", 'git -C head sparse-checkout add "${dirs[@]}"'):
+        "the touched step of pr.yml's unread_tables job (#3566): the folders /projects/<p>/<h>/ of the fuzz targets "
+        "the change touches, added to the job's non-cone set /dev/stream/: " + _FOLDERS,
     (".github/workflows/pr.yml",
      "sparse='sparse-checkout[^A-Za-z0-9_-]+(set|add)([^A-Za-z0-9_-]|$)|info/sparse-checkout'"):
         "the pattern the reach step searches the changed files for, to run these tests: it makes no checkout",
@@ -1156,15 +1829,27 @@ UNREAD = {
         "the name under which the script records the time of the add above it",
     ("dev/stream/bin/ossv-measure-clone", 'record "B1 sparse-checkout add proofs/$t2" . "$s"'):
         "the name under which the script records the time of the add above it",
+    ("dev/stream/bin/ossv-queue-check", '`info/sparse-checkout`, and each checkout of `base/` applies it with'):
+        "docstring text, which makes no checkout: it names the base worktree's pattern /tools/, no file of a proof "
+        "library",
     ("dev/stream/bin/ossv-queue-check",
-     'must(["git", "-C", str(path), "sparse-checkout", "set", "--no-cone", sparse], "the sparse checkout")'):
-        "each caller gives the one pattern tools: no file of a proof library",
+     'patterns = Path(path, git(path, "rev-parse", "--git-path", "info/sparse-checkout", what="the sparse checkout"))'):
+        "the base worktree's own sparse-checkout file, which worktree() fills with the one pattern /tools/ (each "
+        "caller gives sparse=\"tools\"): no file of a proof library",
+    ("dev/stream/bin/ossv-queue-check",
+     'f\'      https://github.com/{REPO} "$d" && git -C "$d" sparse-checkout set {stream} {oft}\\n\''):
+        "a command line that --help prints, which makes no checkout here; the clone it names takes dev/stream and "
+        "tools/oft in cone mode: no file of a proof library",
     ("dev/stream/bin/ossv-wt-add",
      '${sparse_lock[@]+"${sparse_lock[@]}"} git -C "$destination" sparse-checkout set --cone -- "${sparse[@]}"'):
         "top-level directories, proofs/lib and the folders of the projects in the lane: " + _WHOLE,
     ("tools/oft/ci/facts-review-gather",
      'git -C "$git_dir" sparse-checkout set --no-cone "${paths[@]/#//}" "${sparse[@]}" "${moved[@]/#//}"'):
         "no file of a proof library: of a fuzz target's proofs it takes the provenance folder alone, in either layout",
+    (".github/scripts/pr/lint-binscan.sh", 'git("sparse-checkout", "set", "--no-cone", *SPARSE, where=was)'):
+        "the base's worktree of the name scan, in Python inside the step's script: SPARSE, the patterns of pr.yml's "
+        "lint checkout without the proof libraries (lib/dune and Instances/ kept), which this test reads in pr.yml; "
+        "test_workflow_verdicts' SparseCheckoutTest holds the two equal",
     ("tools/oft/ci/pr-steps.sh",
      "printf '/*\\n!/proofs/*/*/lib/\\n!/projects/*/*/proofs/lib/\\n' > \"$checkout/.git/info/sparse-checkout\""):
         "release-check.yml's plan set (test_workflow_verdicts holds them equal): no library, dune included",
@@ -1191,10 +1876,42 @@ UNREAD = {
         _CB,
     ("dev/stream/lane/tools/cb-5a64e42d3e50", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
         _CB,
+    ("dev/stream/lane/tools/cb-81ef408cda51", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
+        _CB,
     ("dev/stream/lane/tools/cb-8b16df1d4b9f", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
         _CB,
     ("dev/stream/lane/tools/cb-d02a58a345b9", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
         _CB,
+    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh",
+     'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
+        "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
+        "to them: it makes no checkout",
+    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh",
+     'git -C "$P/head" sparse-checkout set --no-cone "${sparse[@]}"'):
+        "nolib_patterns (lines 288-291): '/*' without the old layout's libraries, and without the per-project "
+        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
+    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh",
+     'else git -C "$P/base" sparse-checkout set --no-cone "${sparse[@]}"; fi'):
+        "nolib_patterns (lines 288-291): '/*' without the old layout's libraries, and without the per-project "
+        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
+    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh", 'git -C "$L/base" sparse-checkout set "${sparse[@]}"'):
+        "lint_base_sparse_args (lines 294-300): --cone tools findings, or --no-cone '/*' '!/*/' with /tools/, "
+        "/findings/ and the projects' unpatched.yaml and findings folders back in: no file of a proof library",
+    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh",
+     'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
+        "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
+        "to them: it makes no checkout",
+    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh",
+     'git -C "$P/head" sparse-checkout set --no-cone "${sparse[@]}"'):
+        "nolib_patterns (lines 272-275): '/*' without the old layout's libraries, and without the per-project "
+        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
+    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh",
+     'else git -C "$P/base" sparse-checkout set --no-cone "${sparse[@]}"; fi'):
+        "nolib_patterns (lines 272-275): '/*' without the old layout's libraries, and without the per-project "
+        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
+    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh", 'git -C "$L/base" sparse-checkout set "${sparse[@]}"'):
+        "lint_base_sparse_args (lines 278-284): --cone tools findings, or --no-cone '/*' '!/*/' with /tools/, "
+        "/findings/ and the projects' unpatched.yaml and findings folders back in: no file of a proof library",
     ("dev/stream/lane/tools/pr-vm-check-0f9b9814dfc0.sh",
      'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
         "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
@@ -1235,7 +1952,24 @@ UNREAD = {
     ("dev/stream/lane/tools/zdraftbase.py", "git('sparse-checkout', 'set', '--no-cone', *pats, cwd=wt)"):
         "sparse_patterns (lines 79-86): the unit's proofs folder, /projects/ (without its proofs folders in the "
         "per-project layout) and /theories/: " + _FOLDERS,
+    ("dev/stream/bin/ossv-verdicts",
+     'repo, "sparse-checkout", "set", "--no-cone", "--stdin", stdin="".join(f"{p}\\n" for p in patterns).encode()'):
+        "check_out (the inputs of a check job of verdicts.yml): '/*' with the projects and dev folders out and, back "
+        "in, projects/.gitattributes and each project of the leg whole, proofs and libraries in it: " + _FOLDERS,
 }
+
+# check_route's two sets (OSSV-1011), the head's checkout and the base's worktree: '/*' without every proof library and,
+# back in, "${libs[@]}", /projects/<p>/*/proofs/lib/ and /proofs/<p>/*/lib/ for each project of the route entry, so
+# whole projects/<p>/*/proofs/lib/ folders.  They lie in a marked block of pr.yml, which the cut takes out of the
+# public copy, so only this repository's pr.yml holds them: dev/stream/, which the cut removes too, tells the two
+# checkouts apart, as test_workflow_verdicts' ROUTE_HERE does.
+if os.path.isdir(os.path.join(REPO, "dev", "stream")):
+    UNREAD.update({
+        (".github/workflows/pr.yml", "git -C %s sparse-checkout set --no-cone '/*' '!/proofs/*/*/lib/' "
+                                     "'!/projects/*/*/proofs/lib/' \"${libs[@]}\"" % side):
+            "check_route's %s: '/*' without every proof library and, back in, each library of the route entry's "
+            "projects, as /projects/<p>/*/proofs/lib/ and /proofs/<p>/*/lib/: %s" % (what, _FOLDERS)
+        for side, what in (("head", "checkout of the head"), ("base", "worktree of the base"))})
 
 
 def _sparse_set(verb, words):
@@ -1553,15 +2287,15 @@ class InstanceList(unittest.TestCase):
                          "no .github/workflows or no git: tools/oft without the checkout around it")
     def test_a_checkout_without_the_library_sources_renders_the_same_readme(self):
         """Each partial checkout of the repository (partial_checkouts) that keeps a proof library's lib/dune is a tree
-        that `oft generate` may render.  Three of them leave out the library's other sources and are rendered: pr.yml's
-        lint job (`generate --check`), enroll.yml's facts job (facts-tree.sh: `generate`) and regenerate-shared.sh
-        (`generate --check --skip-shared`).  Each one, applied by git, renders every generated file as the whole tree
-        does, in both layouts, whether it leaves out the library's other sources (here lib/Helper.v) or keeps the
-        whole library.  A checkout that `oft generate` refuses before it renders (generate.run: an error of the facts,
-        or a proof library left unwritten) is not compared: such a tree gets no README from oft generate, so it cannot
-        render a wrong one.  The controls: without its Instances/ lines a set that leaves out the other sources leaves
-        out the lemma, and the row is recorded, not yet proved; and a set that keeps lib/dune and lib/Helper.v but not
-        lib/Instances/ is rendered and compared, and its README differs, so its comparison fails.
+        that `oft generate` may render.  Two of them leave out the library's other sources and are rendered: pr.yml's
+        lint job (`generate --check`) and enroll.yml's facts job (facts-tree.sh: `generate`).  Each one, applied by
+        git, renders every generated file as the whole tree does, in both layouts, whether it leaves out the library's
+        other sources (here lib/Helper.v) or keeps the whole library.  A checkout that `oft generate` refuses before
+        it renders (generate.run: an error of the facts, or a proof library left unwritten) is not compared: such a
+        tree gets no README from oft generate, so it cannot render a wrong one.  The controls: without its Instances/
+        lines a set that leaves out the other sources leaves out the lemma, and the row is recorded, not yet proved;
+        and a set that keeps lib/dune and lib/Helper.v but not lib/Instances/ is rendered and compared, and its README
+        differs, so its comparison fails.
 
         What the test reads: the `sparse-checkout` of each step of a workflow or an action, and each `git
         sparse-checkout set` with --cone or --no-cone and patterns of text, in a shell or Python file (a value that is
@@ -1622,8 +2356,7 @@ class InstanceList(unittest.TestCase):
                 got = self.rendering(work)
                 self.assertIsNotNone(got, "oft generate refuses the control's checkout")
                 self.assertIn(self.HALTS_ROW + "recorded, not yet proved |", got[CHECKSUM + "README.md"])
-                for where in (".github/workflows/pr.yml: lint", ".github/workflows/enroll.yml: facts",
-                              "tools/oft/ci/regenerate-shared.sh:"):
+                for where in (".github/workflows/pr.yml: lint", ".github/workflows/enroll.yml: facts"):
                     if os.path.exists(os.path.join(REPO, where.split(":")[0])):
                         self.assertTrue([w for w in rendered if w.startswith(where)], (where, rendered))
 
@@ -1975,7 +2708,8 @@ class HeldAndExitWitness(unittest.TestCase):
         y = t.yaml("projects/zlib/project.yaml")
         for e in y["harnesses"]:
             if e["name"] == "api-driver":
-                e.update(status="not-included", reason="held")
+                # the held placeholder, as every project on main has it
+                e.update(status="not-included", reason="held", origin="this-repository")
                 if not origin:
                     e.pop("origin")
         y.pop("withheld")           # the fixture's only withheld statement is the API driver's
@@ -1999,10 +2733,11 @@ class HeldAndExitWitness(unittest.TestCase):
         self.assertNotIn("plus an API driver", page)
         self.assertIn("| [zlib](../projects/zlib/) | c++ | available | 1 of 2 |", status)
         self.assertEqual(row[0].split("\t")[6], "no")
-        # control: the included API driver is counted in both
+        # control: the included API driver, the DSL fuzz target OSS Verify builds, is counted with the fuzz
+        # targets OSS Verify builds, and index/projects.tsv's api_driver column says yes
         with tree() as t:
-            self.assertIn("| [zlib](../projects/zlib/) | c++ | available | 1 of 2 + API driver |",
-                          t.read("index/STATUS.md"))
+            self.assertIn("| [zlib](../projects/zlib/) | c++ | available | 2 of 3 |", t.read("index/STATUS.md"))
+            self.assertNotIn("API driver", t.read("index/STATUS.md"))
             row = [r for r in t.read("index/projects.tsv").splitlines() if r.startswith("zlib\t")]
             self.assertEqual(row[0].split("\t")[6], "yes")
 
@@ -2010,8 +2745,8 @@ class HeldAndExitWitness(unittest.TestCase):
         with tree() as t:
             self.hold_zlib_api_driver(t, origin=False)
             t.generate()
-            self.assertTrue(any("api-driver, and only api-driver, has origin this-repository" in f.msg
-                                for f in t.lint()))
+            self.assertTrue(any("api-driver: the API driver has origin oss-verify (this-repository only on its "
+                                "held placeholder), not oss-fuzz" in f.msg for f in t.lint()))
 
     def exit_witness(self, t, **w):
         y = t.yaml("projects/zlib/checksum_fuzzer/harness.yaml")
@@ -2270,8 +3005,8 @@ class SymbolsModule(unittest.TestCase):
 
 
 class SharedFiles(unittest.TestCase):
-    """The shared generated files (paths.SHARED): the ones `oft generate` renders from the whole tree, which the
-    line's render writes after each merge instead of a pull request."""
+    """The shared generated files (paths.SHARED): the ones `oft generate` renders from the whole tree.  main holds
+    none of them and no pull request carries one; `oft generate --shared-only` renders them in a checkout."""
 
     def run_generate(self, root, **kw):
         buf = io.StringIO()
@@ -2287,7 +3022,6 @@ class SharedFiles(unittest.TestCase):
                     "analyses/known-issues.md", "analyses/harness-checks/checks.tsv", "projects/zlib/README.md"):
             self.assertTrue(paths.is_shared(rel), rel)
         for rel in ("dune-project", "projects/zlib/checksum_fuzzer/README.md",
-                    "projects/zlib/rocq-oss-fuzz-theorems-zlib.opam",
                     "proofs/zlib/checksum_fuzzer/plain_halts/dune", "proofs/zlib/checksum_fuzzer/lib/dune",
                     "index/x/statements.tsv", "docs/statements.md", "tools/publish/private-harnesses.txt"):
             self.assertFalse(paths.is_shared(rel), rel)
@@ -2439,8 +3173,8 @@ class PrivateHarnessesFile(unittest.TestCase):
                         rc, out = self.check(t, shared)
                         self.assertEqual(rc, 1, out)
                         self.assertIn("%s: %s" % (self.FILE, said), out)
-                    # no shared file: the line's render, which writes the shared files alone, leaves it to the pull
-                    # request
+                    # no shared file: --shared-only renders the shared files alone, in a checkout, and a pull request,
+                    # which carries no shared generated file, carries this one
                     rc, out = self.check(t, shared=True)
                     self.assertEqual(rc, 0, out)
                     t.write(self.FILE, good)
@@ -2698,8 +3432,9 @@ class ClaimsFollowDeclarations(unittest.TestCase):
         not attach its source (the fixture's json: a recipe and no source archive, as mosquitto is) says that no
         published archive holds them.  Neither page says they ship in a source bundle."""
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             z = t.yaml("projects/zlib/project.yaml")
-            del z["withheld"]
+            z.pop("withheld", None)
             z["library"]["patch_count"] = 3
             t.put_yaml("projects/zlib/project.yaml", z)
             j = t.yaml("projects/json/project.yaml")

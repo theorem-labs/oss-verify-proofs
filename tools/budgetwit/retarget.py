@@ -14,14 +14,17 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from . import carriers
-from .rocqparse import Index, QID, blank_text
+from .rocqparse import IDENT, Index, QID, TOKEN_AFTER, TOKEN_BEFORE, blank_text, token_re
 from .units import ImageReferences
 
-HEX = re.compile(r"(?<![A-Za-z0-9_'])0[xX][0-9A-Fa-f]+(?![A-Za-z0-9_'])")
+HEX = re.compile(TOKEN_BEFORE + r"0[xX][0-9A-Fa-f]+" + TOKEN_AFTER)
 TOKEN = re.compile(r"(?:" + QID + r"|[0-9]+)\Z")
 PROVENANCE = re.compile(r"made from\s+([^:\n]+\.v)\s*:")
-SOURCE_FILE = re.compile(r"(?:[A-Za-z_][A-Za-z0-9_']*/)*[A-Za-z_][A-Za-z0-9_']*\.v")
+SOURCE_FILE = re.compile(r"(?:" + IDENT + r"/)*" + IDENT + r"\.v")
 REQUIRE = re.compile(r"(\bFrom\s+)(" + QID + r")(\s+Require(?:\s+(?:Import|Export))?\s+)([^.]*)(\.)")
+DOTTED = re.compile(TOKEN_BEFORE + QID)
+CHUNK = re.compile(r'(?:"(?:[^"]|"")*"|[^\s"])+')
+NUMBER = re.compile(TOKEN_BEFORE + r"(?:0[xX][0-9A-Fa-f]+|[0-9]+)" + TOKEN_AFTER)
 
 
 @dataclass
@@ -33,14 +36,24 @@ class Rewritten:
 
 
 class Rewriter:
-    def __init__(self, replacements, pairs, drop_context=None):
+    def __init__(self, replacements, pairs, drop_context=None, code_only=()):
         self.replacements = dict(replacements)
         self.pairs = pairs
-        self.pattern = re.compile(r"(?<![A-Za-z0-9_'])((?:" + "|".join(
-            re.escape(n) for n in sorted(replacements, key=len, reverse=True)) + r"))(?![A-Za-z0-9_'])") if replacements else None
-        binder = r"[A-Za-z_][A-Za-z0-9_']*\s*:\s*(?:[A-Za-z_][A-Za-z0-9_']*\.)*"
+        self.drop_context = drop_context
+        # Names replaced in code only, never in a comment or string (short module names).
+        self.code_only = frozenset(code_only)
+        self.pattern = re.compile(TOKEN_BEFORE + r"((?:" + "|".join(
+            re.escape(n) for n in sorted(replacements, key=len, reverse=True)) + r"))" + TOKEN_AFTER) if replacements else None
+        binder = IDENT + r"\s*:\s*(?:" + IDENT + r"\.)*"
         self.context = re.compile(r"\s*Context\s+(?:\{" + binder + re.escape(drop_context) + r"\}|\(" + binder
                                   + re.escape(drop_context) + r"\))\.\s*\Z") if drop_context else None
+
+    def keeping(self, names):
+        """This rewriter, every option the same, with each of NAMES (names it replaces) kept as it
+        is. Image and sibling render their twins again with it to list what a reviewed rename
+        changed: the same names match at the same places, so a line where the two renderings
+        differ is one that a rename of NAMES changed."""
+        return Rewriter({**self.replacements, **dict(zip(names, names))}, self.pairs, self.drop_context, self.code_only)
 
     def __call__(self, text, context):
         lines, kept, removed = [], [], []
@@ -52,45 +65,67 @@ class Rewriter:
                 lines.append(number)
                 kept.append(line)
         text = ''.join(kept)
+        code = blank_text(text) if self.code_only else None
         count = 0
 
-        def module(match):
+        def module(match, offset):
             nonlocal count
+            if match[1] in self.code_only and code[offset + match.start(1)] == ' ':
+                return match[1]
             replacement = self.replacements[match[1]]
             count += int(replacement != match[1])
             return replacement
 
-        def replace(value):
-            return self.pattern.sub(module, value) if self.pattern else value
+        def replace(value, offset):
+            return self.pattern.sub(lambda match: module(match, offset), value) if self.pattern else value
 
         out, cursor = [], 0
         for match in REQUIRE.finditer(text):
-            out.append(replace(text[cursor:match.start()]))
+            out.append(replace(text[cursor:match.start()], cursor))
             prefix = match[2]
             words = match[4].split()
-            mapped = [self.pairs[prefix + '.' + name] for name in words if prefix + '.' + name in self.pairs]
-            if mapped:
-                parents = {name.rsplit('.', 1)[0] for name in mapped}
-                if len(parents) != 1 or (len(mapped) != len(words) and parents != {prefix}):
-                    line = text.count('\n', 0, match.start())
-                    original = lines[line] if line < len(lines) else line + 1
-                    raise ValueError(f'{context}:{original}: mixed shared/relocated imports cannot be renamed without changing command structure')
-                parent = next(iter(parents))
-                count += int(parent != prefix)
+            if any(prefix + '.' + name in self.pairs for name in words):
+                # Each module goes to its counterpart's directory, and one with none (a shared
+                # module) stays where it was. A run of modules going to one directory is one
+                # command, in the order they were imported: jsoncons/fuzz_json_cursor's plain
+                # Pm10Exit.v imports Frame and Pm10StdioDefs in one command, and U/Pm10Exit_u.v
+                # has `From lib Require Import ... Frame. From lib.U Require Import Pm10StdioDefs_u ...`.
+                runs = []
+                pieces = re.split(r'(\s+)', match[4])
+                for word, space in zip(pieces[0::2], pieces[1::2] + ['']):
+                    after = self.pairs.get(prefix + '.' + word)
+                    here = after.rsplit('.', 1)[0] if after else (runs[-1][0] if runs and not word else prefix)
+                    if not runs or runs[-1][0] != here:
+                        runs.append((here, []))
+                    runs[-1][1].append((word, space, after))
+                names, offset = [], match.start(4)
+                keyword = ' '.join(match[3].split())
+                for n, (here, run) in enumerate(runs):
+                    count += int(here != prefix)
+                    names.append(match[1] + here + match[3] if n == 0 else f'From {here} {keyword} ')
+                    for k, (word, space, after) in enumerate(run):
+                        # A counterpart can have another basename (A/AB13 -> AU/YB13): name it as the pair does.
+                        names.append(after.rsplit('.', 1)[1] if after else replace(word, offset))
+                        count += int(bool(after) and after.rsplit('.', 1)[1] != word)
+                        names.append('.' + space if k == len(run) - 1 and n < len(runs) - 1 else space)
+                        offset += len(word) + len(space)
+                out.append(''.join(names) + match[5])
             else:
-                parent = replace(prefix)
-            out.append(match[1] + parent + match[3] + replace(match[4]) + match[5])
+                out.append(match[1] + replace(prefix, match.start(2)) + match[3] + replace(match[4], match.start(4)) + match[5])
             cursor = match.end()
-        out.append(replace(text[cursor:]))
+        out.append(replace(text[cursor:], cursor))
         return Rewritten(''.join(out), count, lines, removed)
 
 
-def provenance_modules(text, unit):
-    """Expand a made-from list in order, inheriting its explicit directory."""
+def provenance_modules(text, unit, strict=True):
+    """Expand a made-from list in order, inheriting its explicit directory.
+
+    Not strict, a made-from sentence that is not a file list (an image twin's
+    "made from this unit's Reusable/YK15.v as ...") still gives the files it names."""
     found = {}
     for match in PROVENANCE.finditer(text):
         residue = SOURCE_FILE.sub('', match[1])
-        if re.sub(r"\band\b|[, \t]+", '', residue):
+        if strict and re.sub(r"\band\b|[, \t]+", '', residue):
             raise ValueError(f'unrecognized released-source provenance list: {match[1]!r}')
         directory = Path()
         for name in SOURCE_FILE.findall(match[1]):
@@ -104,30 +139,39 @@ def provenance_modules(text, unit):
 
 
 def referenced_modules(files, index, unit):
+    # Every module name begins with the package, so a name occurs exactly when a
+    # dotted name of the text has it as a run of components starting at the
+    # package's first component; one scan per file, not one search per module.
     found = set()
+    first = index.pkg.split('.', 1)[0]
     for path in files:
         text = path.read_text(encoding='utf8')
-        for module in index.files:
-            if re.search(r"(?<![A-Za-z0-9_'])" + re.escape(module) + r"(?![A-Za-z0-9_'])", text):
-                found.add(module)
-        found.update(name for name in provenance_modules(text, unit) if name in index.files)
+        for dotted in DOTTED.findall(text):
+            parts = dotted.split('.')
+            for start in (n for n, part in enumerate(parts) if part == first):
+                found.update(name for end in range(start + 1, len(parts) + 1)
+                             if (name := '.'.join(parts[start:end])) in index.files)
+        # Provenance only adds released files to check here; a sibling's walk owners are read strictly.
+        found.update(name for name in provenance_modules(text, unit, strict=False) if name in index.files)
         for match in REQUIRE.finditer(blank_text(text)):
             found.update(match[2] + '.' + short for short in match[4].split()
                          if match[2] + '.' + short in index.files)
     return found
 
 
-def corresponding_module(original, source_root, target_root, candidates, label):
+def corresponding_module(original, source_root, target_root, candidates, label, names=None):
+    """The one candidate named `names` (default: the original's basename), nearest by folder suffix."""
     relative = Path(original.path).relative_to(source_root)
-    candidates = [(name, vf) for name, vf in candidates if Path(vf.path).name == relative.name]
+    names = {relative.stem} if names is None else set(names)
+    candidates = [(name, vf) for name, vf in candidates if Path(vf.path).stem in names]
     exact = [(name, vf) for name, vf in candidates if Path(vf.path).relative_to(target_root) == relative]
     if exact:
         candidates = exact
 
     def score(candidate):
-        parts = Path(candidate[1].path).relative_to(target_root).parts
+        parts = Path(candidate[1].path).relative_to(target_root).parent.parts
         count = 0
-        for a, b in zip(reversed(relative.parts), reversed(parts)):
+        for a, b in zip(reversed(relative.parent.parts), reversed(parts)):
             if a != b:
                 break
             count += 1
@@ -146,33 +190,81 @@ def _code_hex_sub(replace, text, code):
     return HEX.sub(lambda m: replace(m) if code[m.start():m.end()] == m[0] else m[0], text)
 
 
+def code_chunks(text):
+    """The code of `text` as (0-based line, chunk) in order: whitespace-separated
+    runs, a string literal kept whole. Comments are not code, and neither is how
+    much whitespace, or which line break, separates two chunks."""
+    code = blank_text(text, strings=False)
+    chunks, line, cursor = [], 0, 0
+    for match in CHUNK.finditer(code):
+        line += code.count('\n', cursor, match.start())
+        cursor = match.start()
+        chunks.append((line, match[0]))
+    return chunks
+
+
+def _numbers(chunk):
+    """The number literals in a chunk's code (not in a string), with the chunk skeleton around them."""
+    code = blank_text(chunk)
+    found = [m for m in NUMBER.finditer(chunk) if code[m.start():m.end()] == m[0]]
+    skeleton, cursor = [], 0
+    for m in found:
+        skeleton.append(chunk[cursor:m.start()])
+        cursor = m.end()
+    skeleton.append(chunk[cursor:])
+    return [m[0] for m in found], skeleton
+
+
+def _address_pairs(x, y):
+    """(source, target) hex literal pairs of two code chunks that differ only in addresses, else None.
+    A hex literal against a decimal of the same value is one number spelled two ways, not moved."""
+    (xs, x_skeleton), (ys, y_skeleton) = _numbers(x), _numbers(y)
+    if len(xs) != len(ys) or x_skeleton != y_skeleton:
+        return None
+    found = []
+    for u, v in zip(xs, ys):
+        u_hex, v_hex = u[:2] in ('0x', '0X'), v[:2] in ('0x', '0X')
+        if u_hex and v_hex:
+            found.append((u, v))
+        elif u_hex != v_hex:
+            if int(u, 16 if u_hex else 10) != int(v, 16 if v_hex else 10):
+                return None
+            if u_hex:
+                found.append((u, u))
+        elif u != v:
+            return None
+    return found
+
+
 def checked_addresses(pairs, rewrite):
-    """Account for all source differences; retain full hunks for every bad file."""
+    """Account for all source differences in code; retain full hunks for every bad file."""
     addresses, evidence, failures = {}, {}, []
     for left, right in pairs:
         prepared = rewrite(left.src, left.path)
         a, b = prepared.text.splitlines(), right.src.splitlines()
-        a_code, b_code = blank_text(prepared.text).splitlines(), blank_text(right.src).splitlines()
+        a_chunks, b_chunks = code_chunks(prepared.text), code_chunks(right.src)
         problem = None
-        if len(a) != len(b):
-            n = min(len(a), len(b))
-            line = prepared.lines[n] if n < len(prepared.lines) else len(left.src.splitlines()) + 1
-            problem = (line, f'line count {len(a)} differs from {right.path} ({len(b)}); not address-only')
-        else:
-            for n, (x, y) in enumerate(zip(a, b)):
-                line = prepared.lines[n]
-                old, new = HEX.findall(a_code[n]), HEX.findall(b_code[n])
-                if len(old) != len(new) or (_code_hex_sub(lambda _: '<address>', x, a_code[n])
-                                             != _code_hex_sub(lambda _: '<address>', y, b_code[n])):
-                    problem = problem or (line, f'difference is not address-only against {right.path}:{n + 1}\n  source: {x}\n  target: {y}')
-                    continue
-                for before, after in zip(old, new):
-                    if before in addresses and addresses[before] != after:
-                        problem = problem or (line, f'address {before} has inconsistent targets {addresses[before]} '
-                                               f'({evidence[before]}) and {after}')
-                    else:
-                        addresses[before] = after
-                        evidence.setdefault(before, f'{left.path}:{line}')
+        for (m, x), (n, y) in zip(a_chunks, b_chunks):
+            line = prepared.lines[m]
+            moved = _address_pairs(x, y)
+            if moved is None:
+                problem = problem or (line, f'difference is not address-only against {right.path}:{n + 1}\n'
+                                            f'  source: {a[m]}\n  target: {b[n]}')
+                if len(a_chunks) != len(b_chunks):
+                    break  # past an insertion the chunks no longer correspond
+                continue
+            for before, after in moved:
+                if before in addresses and addresses[before] != after:
+                    problem = problem or (line, f'address {before} has inconsistent targets {addresses[before]} '
+                                           f'({evidence[before]}) and {after}')
+                else:
+                    addresses[before] = after
+                    evidence.setdefault(before, f'{left.path}:{line}')
+        if not problem and len(a_chunks) != len(b_chunks):
+            k = min(len(a_chunks), len(b_chunks))
+            line = prepared.lines[a_chunks[k][0]] if k < len(a_chunks) else len(left.src.splitlines()) + 1
+            problem = (line, f'code continues differently from {right.path} after {k} matching code tokens '
+                             f'({len(a_chunks)} against {len(b_chunks)}); not address-only')
         if problem:
             diff = ''.join(difflib.unified_diff([s + '\n' for s in a], [s + '\n' for s in b],
                                                 str(left.path) + ' (after declared/profile rewrites)', str(right.path)))
@@ -205,6 +297,28 @@ def render_files(files, source_dir, output, rewrite, addresses):
     return rendered, address_count, rename_count, changes
 
 
+def reviewed_lines(text, unrenamed, declared, strings=True):
+    """(line, [(from, to)]) for each line of a rendered twin whose code a reviewed rename changed:
+    each line whose code in TEXT differs from that in UNRENAMED, the twin rendered with every
+    reviewed rename keeping its token (Rewriter.keeping), with each rename whose `from` the line's
+    code holds in UNRENAMED and whose `to` it holds in TEXT. A comment is not code: a line where
+    only a comment changed (sibling renames in comments too) is not listed. STRINGS is
+    blank_text's. Sibling renames in strings, and in Rocq a string in code is code (an expected
+    output line, say), so it passes False. Image renames in code only: a string keeps its `from`,
+    and with the default it is not read as a place the rename changed."""
+    if text == unrenamed:
+        return []
+    after_code = blank_text(text, strings=strings).splitlines()
+    before_code = blank_text(unrenamed, strings=strings).splitlines()
+    numbers = [number for number, (after, before) in enumerate(zip(after_code, before_code), 1) if after != before]
+    if not numbers:
+        return []
+    token = {name: token_re(name) for pair in declared.items() for name in pair}
+    return [(number, [(a, b) for a, b in declared.items()
+                      if token[a].search(before_code[number - 1]) and token[b].search(after_code[number - 1])])
+            for number in numbers]
+
+
 def write_files(rendered):
     for path, text in rendered:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -229,11 +343,18 @@ def profile_adaptations(source, target):
     return renames, drop, reasons
 
 
-def reviewed_renames(path, source_text, target_text, automatic, derived):
+def reviewed_renames(path, source_text, target_text, automatic=None, derived=None, unused=None):
+    """The reviewed renames of PATH, each checked to occur in the source and the target code.
+
+    A rename of a carrier-profile name (grant_ok..., budget_ok..., AllocMode) must be the one
+    sibling's carrier profiles give (AUTOMATIC, DERIVED); image mode reads no carrier profile,
+    passes neither, and such a rename is refused.
+    With a list for `unused`, a rename that occurs on neither side (a full unit's file on a run
+    over some twins) is appended to it and not declared; one that occurs on one side only is refused."""
     metadata = json.loads(Path(path).read_text(encoding='utf8'))
     if not isinstance(metadata, dict) or set(metadata) - {'renames', 'manual_patches'} or not isinstance(metadata.get('renames'), list):
         raise ValueError(f'{path}: expected an object with renames list and optional manual_patches list')
-    declared = {}
+    declared, seen = {}, set()
     source_code, target_code = blank_text(source_text), blank_text(target_text)
     for row in metadata['renames']:
         if (not isinstance(row, dict) or set(row) != {'from', 'to', 'reason', 'reviewed_by'}
@@ -243,17 +364,24 @@ def reviewed_renames(path, source_text, target_text, automatic, derived):
         before, after = row['from'], row['to']
         if not TOKEN.fullmatch(before) or not TOKEN.fullmatch(after) or before == after:
             raise ValueError(f'{path}: rename is not a changed identifier/decimal token: {before!r} -> {after!r}')
-        if before in declared:
+        if before in seen:
             raise ValueError(f'{path}: duplicate rename for {before}')
+        seen.add(before)
         short = before.rsplit('.', 1)[-1]
         if short.startswith(('grant_ok', 'budget_ok')) or short == 'AllocMode':
+            if automatic is None:
+                raise ValueError(f'{path}: {before} -> {after} renames a carrier-profile name; image mode reads '
+                                 'no carrier profile and takes no carrier-profile rename')
             expected = automatic(before, path).text
             if short not in derived or after != expected:
                 raise ValueError(f'{path}: {before} -> {after} disagrees with the carrier profiles (expected {expected})')
         else:
-            old = re.compile(r"(?<![A-Za-z0-9_'])" + re.escape(before) + r"(?![A-Za-z0-9_'])")
-            new = re.compile(r"(?<![A-Za-z0-9_'])" + re.escape(after) + r"(?![A-Za-z0-9_'])")
-            if not old.search(source_code) or not new.search(target_code):
+            old, new = token_re(before), token_re(after)
+            in_source, in_target = bool(old.search(source_code)), bool(new.search(target_code))
+            if unused is not None and not in_source and not in_target:
+                unused.append(row)
+                continue
+            if not in_source or not in_target:
                 raise ValueError(f'{path}: reviewed rename {before} -> {after} is not present in the corresponding source/target text')
         declared[before] = after
     patches = metadata.get('manual_patches', [])
@@ -395,7 +523,14 @@ def sibling(source_unit, target_unit, source, target, out_dir, renames, source_d
                              f'{len(failures)} source files need manual patches; no witness files written; report {report_path}')
         raise ValueError(f"{merge_conflicts[0]['candidate']}: three-way result has conflicts or unaccounted changes; "
                          f'no witness files written; report {report_path}')
+    # The lines are the written twin's (in three-way mode, the canonical result), and a string is
+    # code: sibling renames in strings too.
+    kept = render_files(files, source_dir, output, rewrite.keeping(declared), addresses)[0] if declared else rendered
+    reviewed = [(path, number, found) for (path, text), (_, unrenamed) in zip(rendered, kept)
+                for number, found in reviewed_lines(text, unrenamed, declared, strings=False)]
     write_files(rendered)
-    report.update(written=True, files=changes, substituted_addresses=count, renames=renamed)
+    report.update(written=True, files=changes, substituted_addresses=count, renames=renamed,
+                  reviewed_rename_lines=[{'file': path.relative_to(output).as_posix(), 'line': number,
+                                          'renames': [[a, b] for a, b in found]} for path, number, found in reviewed])
     report_path.write_text(json.dumps(report, indent=2, default=str) + '\n', encoding='utf8')
-    return len(rendered), count, renamed, report_path
+    return len(rendered), count, renamed, report_path, reviewed

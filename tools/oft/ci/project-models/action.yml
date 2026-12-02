@@ -1,0 +1,523 @@
+# project-models: the models and checker images projects and harnesses name (OSSV-769, OSSV-775), held as the lps_pin
+# job holds release.yaml's.  pr.yml's and release-check.yml's lps_pin jobs run it after their runner image steps, the
+# base's copy (their verifier/ checkout), as pr.yml runs each local action, with the job's values as its inputs.
+name: project-models
+description: >-
+  Each model and checker image a project.yaml or a harness.yaml names, read by the base's resolver: its line of
+  tools/oft/model.yaml, its attestation, and, as the plan's answers say, the rollback rule, the opam packages and the
+  statement core's compile.
+inputs:
+  theories:
+    description: the plan's theories, whether this change touches theories/ (true or false)
+    required: true
+  model_yaml:
+    description: the plan's model_yaml, whether this change touches tools/oft/model.yaml (true or false)
+    required: true
+  model_projects:
+    description: >-
+      the plan's model_projects, a JSON list of the files whose `semantics` or `images` moved: a project.yaml by its
+      project, a harness.yaml by its unit <project>/<harness> (tools/oft/ci/model-projects.py)
+    required: true
+  checker_projects:
+    description: the plan's checker_projects, a JSON list of those of them whose images.checker moved or is new
+    required: true
+  checker_repin:
+    description: the plan's checker_repin, whether release.yaml's images.checker moves (true or false)
+    required: true
+  image:
+    description: release.yaml's images.checker, by digest (the job's image step)
+    required: true
+  commits:
+    description: the commits images.yml built that image at, on a repin (the job's attestation step)
+    required: true
+  pin:
+    description: the hash of release.yaml's model, its LPS_TREE_SHA256 (the job's pin step)
+    required: true
+runs:
+  using: composite
+  steps:
+    # The models and checker images projects and harnesses name (OSSV-769, OSSV-775): any projects/<p>/project.yaml
+    # may name a model commit and a checker image, `semantics` and `images.checker`, in place of release.yaml's for
+    # every unit of it, and any projects/<p>/<h>/harness.yaml in place of its project's for that unit alone.  The
+    # base's resolver (tools/oft/unitmodel.py of the plan's `base`, the verifier checkout) reads them from this
+    # change's files, fail closed: a file that names one block and not the other is refused by name, and so is every
+    # unit of a project whose project.yaml it refuses.  It reads every project.yaml, whether or not a unit is at its
+    # model (a project whose every harness names its own still names one), and each fuzz target folder's harness.yaml
+    # (units_of_tree).  The steps after this one hold each distinct pair of a model commit and a checker image as the
+    # lps_pin job's steps hold release.yaml's: its line of model.yaml, its attestation, and, as the plan's answers
+    # say, the rollback rule, the opam packages and the compile; each pair carries the files that name it, which every
+    # message of those steps names.  A pair is compiled, and held to the rollback rule, when the plan lists one of its
+    # files: a project.yaml by its project, a harness.yaml by its unit.
+    - name: the model and the checker image each project or harness names, read by the base's resolver (fail closed)
+      id: projects
+      shell: bash
+      working-directory: head
+      env:
+        THEORIES: ${{ inputs.theories }}
+        MODEL_YAML: ${{ inputs.model_yaml }}
+        MODEL_PROJECTS: ${{ inputs.model_projects }}
+        CHECKER_PROJECTS: ${{ inputs.checker_projects }}
+      run: |
+        set -euo pipefail
+        case "$THEORIES $MODEL_YAML" in "true true" | "true false" | "false true" | "false false") ;; *)
+          echo "::error::the plan answered theories '$THEORIES' and model_yaml '$MODEL_YAML', each to be true or false"
+          exit 1 ;;
+        esac
+        for answer in "model_projects=$MODEL_PROJECTS" "checker_projects=$CHECKER_PROJECTS"; do
+          jq -e 'type == "array" and
+                 all(.[]; type == "string" and test("^[a-z0-9][a-z0-9_-]*(/[A-Za-z0-9][A-Za-z0-9._+-]*)?$"))' \
+            <<< "${answer#*=}" > /dev/null 2>&1 || {
+              echo "::error::the plan answered ${answer%%=*} '${answer#*=}', not a JSON list of project names and <project>/<harness> units"
+              exit 1; }
+        done
+        PYTHONPATH="$GITHUB_WORKSPACE/verifier/tools" python - "$MODEL_PROJECTS" "$CHECKER_PROJECTS" \
+          "$THEORIES $MODEL_YAML" <<'PY'
+        import json, os, sys
+        from oft import model, unitmodel
+        moved, checkers = set(json.loads(sys.argv[1])), set(json.loads(sys.argv[2]))
+        every = "true" in sys.argv[3].split()
+        repository = "https://github.com/theorem-labs/rocq-linux-process-semantics"
+        try:
+            # {file: UnitModel} of each file whose blocks are in force for its own: every project.yaml, and each
+            # unit's harness.yaml
+            files = model.own_files(".")
+        except unitmodel.UnitModelError as e:
+            print("::error::%s" % e)
+            sys.exit(1)
+        pairs, refused = {}, False
+        for where, m in sorted(files.items()):
+            # the plan's name for the file: projects/<p>/project.yaml's <p>, projects/<p>/<h>/harness.yaml's <p>/<h>
+            named = "/".join(where.split("/")[1:-1])
+            if m.semantics["repository"] != repository or not unitmodel.CHECKER_PATTERN.fullmatch(m.checker):
+                print("::error::%s must name the model of %s and its checker image by digest, "
+                      "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>, not %s and %s"
+                      % (where, repository, m.semantics["repository"], m.checker))
+                refused = True
+                continue
+            pair = pairs.setdefault((m.commit, m.checker), {"commit": m.commit, "checker": m.checker, "files": [],
+                                                            "compile": every, "repin": False})
+            pair["files"].append(where)
+            pair["compile"] = pair["compile"] or named in moved
+            pair["repin"] = pair["repin"] or named in checkers
+            print("%s: model %s, checker %s (moved: %s; its checker moved: %s)"
+                  % (where, m.commit, m.checker, named in moved, named in checkers))
+        if refused:
+            sys.exit(1)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("models=%s\n" % json.dumps(list(pairs.values())))
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write("### the models projects and harnesses name\n" + ("".join(
+                "- %s: model `%s`, checker `%s`\n" % (", ".join(p["files"]), p["commit"], p["checker"])
+                for p in pairs.values()) or "- none\n"))
+        print("%d distinct model(s) and checker image(s) that a project or a harness names" % len(pairs))
+        PY
+    # Each model a project or a harness names is the commit of a line of tools/oft/model.yaml, and that commit, cut by
+    # the line's cut (its inline `paths:`, or the file its `cut:` names in this change's tree), hashes to the line's
+    # sha256, as the image build hashes the cut images.yml hands it: model.yaml's rule, read by the base's model.py
+    # (required_cut, cut_sha256) over this change's model.yaml.  A commit on no line, or on a line by ancestry
+    # alone, is refused, naming the files that name it: a project or a harness names only a model a line names, since
+    # that line's hash, in a code-owned file, pins its files as the Dockerfile's LPS_TREE_SHA256 pins release.yaml's.
+    # Each commit is fetched one commit deep from the model's public repository, as the pin step above fetches
+    # release.yaml's.
+    - name: each model a project or a harness names is the commit of a line of tools/oft/model.yaml, whose cut hashes to that line's sha256
+      id: project_pins
+      shell: bash
+      working-directory: head
+      env:
+        MODELS: ${{ steps.projects.outputs.models }}
+      run: |
+        set -euo pipefail
+        commits=$(jq -r '[.[].commit] | unique | .[]' <<< "$MODELS")
+        if [ -z "$commits" ]; then
+          echo "cuts={}" >> "$GITHUB_OUTPUT"
+          echo "no project or harness names its own model: no line of tools/oft/model.yaml to hold"
+          exit 0
+        fi
+        git init -q "$RUNNER_TEMP/project-lps"
+        for c in $commits; do
+          [[ "$c" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::$(jq -r --arg c "$c" '[.[] | select(.commit == $c) | .files[]] | join(", ")' <<< "$MODELS") name the semantics.commit '$c'"
+            exit 1; }
+          git -C "$RUNNER_TEMP/project-lps" fetch -q --depth=1 \
+            https://github.com/theorem-labs/rocq-linux-process-semantics "$c"
+        done
+        # shellcheck disable=SC2086 # one argument per commit
+        PYTHONPATH="$GITHUB_WORKSPACE/verifier/tools" python - "$RUNNER_TEMP/project-lps" $commits <<'PY'
+        import json, os, sys
+        from oft import model, yamlio
+        git_dir, commits = sys.argv[1], sys.argv[2:]
+        # the files that name each model, which each message names
+        named = {}
+        for pair in json.loads(os.environ["MODELS"]):
+            named.setdefault(pair["commit"], []).extend(pair["files"])
+        data = yamlio.load_file("tools/oft/model.yaml")
+        cuts, refused = {}, False
+        for commit in commits:
+            by = ", ".join(named[commit])
+            try:
+                line, paths, sha256 = model.required_cut(git_dir, commit, ".", data)
+                if line is None or line["commit"] != commit:
+                    print("::error::%s name the model %s, and no line of tools/oft/model.yaml has that commit: a "
+                          "project or a harness names only a model a line of that code-owned file names" % (by, commit))
+                    refused = True
+                    continue
+                got = model.cut_sha256(git_dir, commit, paths)
+            except model.ModelError as e:
+                print("::error::the model %s that %s name cannot be cut by its line of tools/oft/model.yaml: %s"
+                      % (commit, by, e))
+                refused = True
+                continue
+            print("model %s (%s), cut by its line of tools/oft/model.yaml (%s), hashes to %s; the line's sha256: %s"
+                  % (commit, by, model.cut_name(line), got, sha256))
+            if got != sha256:
+                print("::error::the model %s that %s name, cut by its line of tools/oft/model.yaml (%s), hashes to %s, "
+                      "not to the line's sha256 %s: the line does not pin that model's files"
+                      % (commit, by, model.cut_name(line), got, sha256))
+                refused = True
+                continue
+            cuts[commit] = {"sha256": sha256, "paths": paths}
+        if refused:
+            sys.exit(1)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("cuts=%s\n" % json.dumps(cuts))
+        print("each model a project or a harness names is a line of tools/oft/model.yaml, and its cut hashes to that "
+              "line's sha256")
+        PY
+    # Each checker image a project or a harness names is one images.yml built and attested on main, verified as
+    # release.yaml's is above, with the same command, signer and gh check, whether or not this change moves it.  For
+    # one this change moves (the plan's checker_projects: a changed images.checker, or a project or a harness new to
+    # the base), the step names the commits the attestation says images.yml built it at, which the rollback rule below
+    # holds.
+    - name: images.yml built and attested each checker image a project or a harness names on main, and the commit it built it at when it moves
+      id: project_attestations
+      shell: bash
+      working-directory: head
+      env:
+        GH_TOKEN: ${{ github.token }}
+        MODELS: ${{ steps.projects.outputs.models }}
+      run: |
+        set -euo pipefail
+        images=$(jq -r '[.[].checker] | unique | .[]' <<< "$MODELS")
+        if [ -z "$images" ]; then
+          echo "commits={}" >> "$GITHUB_OUTPUT"
+          echo "no project or harness names its own checker image"
+          exit 0
+        fi
+        # as for release.yaml's checker image: the public repository holds no attestation
+        if [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ]; then
+          echo "commits={}" >> "$GITHUB_OUTPUT"
+          echo "theorem-labs/oss-verify-proofs holds no attestation of a checker image a project or a harness names: the repository whose images.yml built it verifies it"
+          exit 0
+        fi
+        gh_version=$(gh --version)
+        echo "$gh_version"
+        gh_version=${gh_version%%$'\n'*}
+        if ! [[ "$gh_version" =~ ^gh\ version\ ([0-9]+)\.([0-9]+)\. ]] ||
+           (( 10#${BASH_REMATCH[1]} < 2 || (10#${BASH_REMATCH[1]} == 2 && 10#${BASH_REMATCH[2]} < 67) )); then
+          echo "::error::gh 2.67 or newer is needed, not '$gh_version': gh 2.49 to 2.66 could exit 0 for a digest" \
+            "with no attestation of the predicate type asked for (CVE-2025-25204)"
+          exit 1
+        fi
+        identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/images.yml@refs/heads/main"
+        commits='{}' refused=0
+        for image in $images; do
+          of=$(jq -r --arg i "$image" '[.[] | select(.checker == $i) | .files[]] | join(", ")' <<< "$MODELS")
+          # three tries, 10 and 20 s apart, for a passing error of the API or the registry
+          verified=
+          for try in 1 2 3; do
+            if gh attestation verify "oci://$image" --repo "$GITHUB_REPOSITORY" --cert-identity "$identity" \
+                 --source-ref refs/heads/main --format json > "$RUNNER_TEMP/project-attestation.json"; then
+              verified=1
+              break
+            fi
+            [ "$try" = 3 ] || sleep $((try * 10))
+          done
+          if [ -z "$verified" ]; then
+            echo "::error::gh attestation verify refused $image in 3 tries: the images.checker of $of is no image images.yml built and attested on main"
+            echo "- $image ($of): attestation refused" >> "$GITHUB_STEP_SUMMARY"
+            refused=1
+            continue
+          fi
+          # A checker this change leaves as the base's: gh's exit status is the verdict, and nothing it printed is
+          # read.  One it moves: the commits it names, read as the step for release.yaml's checker reads them.
+          if ! jq -e --arg i "$image" 'any(.[]; .checker == $i and .repin)' <<< "$MODELS" > /dev/null; then
+            echo "attested: gh attestation verify passed $image ($of), built by images.yml on refs/heads/main; this change does not move it, and it was held to its build definition when it was named: its attestation alone is verified here"
+            echo "- $image ($of): attestation verified" >> "$GITHUB_STEP_SUMMARY"
+            continue
+          fi
+          built=$(jq -r '[.[].verificationResult.signature.certificate.sourceRepositoryDigest] | unique | .[]' \
+            "$RUNNER_TEMP/project-attestation.json") || built=
+          if ! [[ "$built" =~ ^[0-9a-f]{40}($'\n'[0-9a-f]{40})*$ ]]; then
+            echo "::error::gh attestation verify passed $image and named '${built//$'\n'/ }' as the commit images.yml built it at, not one commit or more"
+            refused=1
+            continue
+          fi
+          echo "attested: images.yml built $image ($of) on refs/heads/main at ${built//$'\n'/ }"
+          echo "- $image ($of): attestation verified, images.yml on refs/heads/main at \`${built//$'\n'/ }\`" >> "$GITHUB_STEP_SUMMARY"
+          commits=$(jq -c --arg i "$image" --arg c "$built" '. + {($i): ($c | split("\n"))}' <<< "$commits")
+        done
+        [ "$refused" = 0 ] || exit 1
+        echo "commits=$commits" >> "$GITHUB_OUTPUT"
+    # The rollback rule, for release.yaml's checker image and one a project or a harness names alike: an image this
+    # change moves (release.yaml's on a repin, a project's or a harness's when its images.checker changes or the
+    # project or the harness is new) was built by images.yml at commits (its attestation's, which the attestation steps
+    # above name) whose toolchain/checker.Dockerfile, less its `ARG LPS_TREE_SHA256=` line, is this change's, and which
+    # hold the image's model's cut with the same pathspec lines and the same sha256.  This change's cut of
+    # release.yaml's model is toolchain/lps-core.paths and the Dockerfile's LPS_TREE_SHA256; of a model a project or a
+    # harness names, its model.yaml line's.  A commit holds a model's cut as release.yaml's leg holds it (its
+    # lps-core.paths, and its Dockerfile's one LPS_TREE_SHA256), or as the leg of that model's line holds it (the line
+    # of its model.yaml whose commit is the model's, from which images.yml builds such a model and its `model` input,
+    # with the line's sha256 as a build argument).  That argument is why the ARG line is left out of the comparison:
+    # the pin step still holds the ARG line to release.yaml's model, and each compile step holds the image's own model
+    # files to the hash.  So an image built from an older recipe stays refused (stock Rocq 9.2.0 accepts public proofs
+    # of False, Dispatch issue OSSV-644), and an image images.yml built from its `model` input can later become
+    # release.yaml's images.checker, once this change's lps-core.paths and LPS_TREE_SHA256 are that line's.  Each
+    # commit is fetched one commit deep and without its blobs, over git with the job's token in a header, never in a
+    # URL or an argument; the few files read are fetched as git reads them, with the same header.  The tools that read
+    # a line's cut are the base's model.py, as in the steps above.
+    - name: the rollback rule, for each checker image this change moves, release.yaml's and a project's or a harness's alike
+      shell: bash
+      working-directory: head
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPIN: ${{ inputs.checker_repin }}
+        IMAGE: ${{ inputs.image }}
+        COMMITS: ${{ inputs.commits }}
+        PIN: ${{ inputs.pin }}
+        MODELS: ${{ steps.projects.outputs.models }}
+        CUTS: ${{ steps.project_pins.outputs.cuts }}
+        PROJECT_COMMITS: ${{ steps.project_attestations.outputs.commits }}
+      run: |
+        set -euo pipefail
+        case "$REPIN" in true|false) ;; *)
+          echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
+        if [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ]; then
+          echo "theorem-labs/oss-verify-proofs holds no attestation, so no commit a checker image was built at: the repository whose images.yml built it holds it to this rule"
+          exit 0
+        fi
+        if [ "$REPIN" = false ] && ! jq -e 'any(.[]; .repin)' <<< "$MODELS" > /dev/null; then
+          echo "this change moves no checker image: each was held to this rule when it was pinned"
+          exit 0
+        fi
+        auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+        built="$RUNNER_TEMP/built-from"
+        git init -q "$built"
+        git -C "$built" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+        GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="$auth" \
+          GIT_TERMINAL_PROMPT=0 PYTHONPATH="$GITHUB_WORKSPACE/verifier/tools" python - "$built" <<'PY'
+        import json, os, re, subprocess, sys, tempfile
+        import yaml
+        from oft import model
+        built, env = sys.argv[1], os.environ
+
+
+        def show(commit, path):
+            # path's text at commit; None where the commit has no such file
+            r = subprocess.run(["git", "-C", built, "show", "%s:%s" % (commit, path)], capture_output=True)
+            return r.stdout.decode("utf-8") if r.returncode == 0 else None
+
+
+        def cut(line, commit):
+            # the pathspecs of a line's cut at commit (model.cut_pathspecs over that commit's file); False for none
+            root = tempfile.mkdtemp(dir=env["RUNNER_TEMP"])
+            if line.get("cut") not in (None, model.PACKAGE):
+                text = show(commit, line["cut"])
+                if text is None:
+                    return False
+                os.makedirs(os.path.dirname(os.path.join(root, line["cut"])), exist_ok=True)
+                with open(os.path.join(root, line["cut"]), "w", encoding="utf-8") as f:
+                    f.write(text)
+            try:
+                return model.cut_pathspecs(line, root)
+            except model.ModelError:
+                return False
+
+
+        def held(commit, m):
+            # the cuts of the model m that commit holds, (how, sha256, pathspecs): release.yaml's leg's, and the leg's
+            # of the line of its model.yaml whose commit is m
+            out = []
+            pins = model.pins(show(commit, "toolchain/checker.Dockerfile") or "")
+            paths = cut({"cut": "toolchain/lps-core.paths"}, commit)
+            if len(pins) == 1 and paths is not False:
+                out.append(("its toolchain/lps-core.paths and LPS_TREE_SHA256", pins[0], paths))
+            try:
+                data = yaml.safe_load(show(commit, "tools/oft/model.yaml") or "")
+            except yaml.YAMLError:
+                data = None
+            line = model.line_named(m, data)
+            paths = False if line is None else cut(line, commit)
+            if paths is not False:
+                out.append(("its tools/oft/model.yaml line for %s" % m, line.get("sha256"), paths))
+            return out
+
+
+        checks = []
+        if env["REPIN"] == "true":
+            if not re.fullmatch(r"[0-9a-f]{64}", env["PIN"]) or not env["COMMITS"].split():
+                print("::error::release.yaml's images.checker moves, and the steps above gave no pin ('%s') or no "
+                      "commit it was built at ('%s')" % (env["PIN"], env["COMMITS"]))
+                sys.exit(1)
+            with open("release.yaml", encoding="utf-8") as f:
+                commit = yaml.safe_load(f)["semantics"]["commit"]
+            checks.append({"image": env["IMAGE"], "of": "release.yaml's images.checker", "model": commit,
+                           "sha256": env["PIN"],
+                           "paths": model.cut_pathspecs({"cut": "toolchain/lps-core.paths"}, "."),
+                           "commits": env["COMMITS"].split()})
+        cuts, attested = json.loads(env["CUTS"]), json.loads(env["PROJECT_COMMITS"])
+        for pair in json.loads(env["MODELS"]):
+            if pair["repin"]:
+                checks.append({"image": pair["checker"], "model": pair["commit"],
+                               "of": "the images.checker of %s" % ", ".join(pair["files"]),
+                               "sha256": cuts[pair["commit"]]["sha256"], "paths": cuts[pair["commit"]]["paths"],
+                               "commits": attested[pair["checker"]]})
+        with open("toolchain/checker.Dockerfile", encoding="utf-8") as f:
+            here = model.recipe(f.read())
+        refused, fetched = False, set()
+        for check in checks:
+            for c in check["commits"]:
+                if c not in fetched and subprocess.run(["git", "-C", built, "fetch", "-q", "--no-tags", "--depth=1",
+                                                        "--filter=blob:none", "origin", c]).returncode:
+                    print("::error::%s, the commit images.yml built %s at, cannot be fetched from %s"
+                          % (c, check["image"], env["GITHUB_REPOSITORY"]))
+                    sys.exit(1)
+                fetched.add(c)
+                there = show(c, "toolchain/checker.Dockerfile")
+                if model.recipe(there) != here:
+                    print("::error::%s, %s, was built from another toolchain/checker.Dockerfile than this change's, "
+                          "less its ARG LPS_TREE_SHA256= line: images.yml built it at %s"
+                          % (check["image"], check["of"], c))
+                    refused = True
+                else:
+                    print("toolchain/checker.Dockerfile, less its ARG LPS_TREE_SHA256= line: the one images.yml "
+                          "built %s from at %s" % (check["image"], c))
+                cuts_at = held(c, check["model"])
+                how = [h for h, sha256, paths in cuts_at if (sha256, paths) == (check["sha256"], check["paths"])]
+                if how:
+                    print("the model %s's cut, sha256 %s over this change's pathspecs: %s holds it as %s"
+                          % (check["model"], check["sha256"], c, how[0]))
+                else:
+                    print("::error::%s, %s, was built at %s, which holds the model %s's cut as %s, not with this "
+                          "change's pathspecs %s and sha256 %s"
+                          % (check["image"], check["of"], c, check["model"],
+                             "; ".join("%s, sha256 %s over %s" % h for h in cuts_at) or "nothing", check["paths"],
+                             check["sha256"]))
+                    refused = True
+        with open(env["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write("- the rollback rule: %s\n" % ("refused" if refused else "held, for %s" % ", ".join(
+                "%s (%s)" % (check["image"], check["of"]) for check in checks)))
+        if refused:
+            sys.exit(1)
+        print("each checker image this change moves was built from this change's toolchain/checker.Dockerfile, less "
+              "its ARG LPS_TREE_SHA256= line, at a commit that holds its model's cut")
+        PY
+    # Each checker image a project or a harness names that this change moves holds the opam packages this change's
+    # toolchain/checker.Dockerfile pins, each at its version, read as the lps_pin job's step reads release.yaml's.
+    - name: each checker image a project or a harness names that this change moves holds each opam package toolchain/checker.Dockerfile pins
+      shell: bash
+      working-directory: head
+      env:
+        MODELS: ${{ steps.projects.outputs.models }}
+      run: |
+        set -euo pipefail
+        images=$(jq -r '[.[] | select(.repin) | .checker] | unique | .[]' <<< "$MODELS")
+        if [ -z "$images" ]; then
+          echo "this change moves no checker image a project or a harness names, and each was held to its build definition when it was named: no package is read here"
+          exit 0
+        fi
+        # as for release.yaml's: one ARG OPAM_PACKAGES with a value, one NAME.VERSION list
+        declared=$(grep -c '^ARG OPAM_PACKAGES=' toolchain/checker.Dockerfile || true)
+        [ "$declared" = 1 ] || {
+          echo "::error::toolchain/checker.Dockerfile gives ARG OPAM_PACKAGES a value $declared time(s): the checker image pins one list of opam packages"
+          exit 1; }
+        read -r -a pinned <<< "$(sed -n 's/^ARG OPAM_PACKAGES="\([^"]*\)"$/\1/p' toolchain/checker.Dockerfile)"
+        [ "${#pinned[@]}" -gt 0 ] || {
+          echo "::error::toolchain/checker.Dockerfile's ARG OPAM_PACKAGES is not one quoted list of NAME.VERSION"; exit 1; }
+        refused=0
+        for image in $images; do
+          docker pull --quiet "$image"
+          installed=$(docker run --rm --network none "$image" opam list --installed --short --columns=package) || {
+            echo "::error::opam cannot list the packages installed in the checker image $image"; refused=1; continue; }
+          unset have
+          declare -A have=()
+          while read -r line; do
+            if [ -n "$line" ]; then have["${line%%.*}"]=${line#*.}; fi
+          done <<< "$installed"
+          for p in "${pinned[@]}"; do
+            name=${p%%.*} version=${p#*.}
+            if [ "$name" = "$p" ] || [ -z "$name" ] || [ -z "$version" ]; then
+              echo "::error::toolchain/checker.Dockerfile's OPAM_PACKAGES names '$p', not NAME.VERSION"
+              refused=1
+            elif [ -z "${have[$name]+set}" ]; then
+              echo "::error::the checker image $image holds no opam package $name, and toolchain/checker.Dockerfile pins $p"
+              refused=1
+            elif [ "${have[$name]}" != "$version" ]; then
+              echo "::error::the checker image $image holds $name.${have[$name]}, and toolchain/checker.Dockerfile pins $p"
+              refused=1
+            else
+              echo "$image: $p installed"
+            fi
+          done
+        done
+        [ "$refused" = 0 ] || {
+          echo "- the opam packages of a checker image a project or a harness names differ from toolchain/checker.Dockerfile's OPAM_PACKAGES" >> "$GITHUB_STEP_SUMMARY"
+          exit 1; }
+        echo "each checker image a project or a harness names that this change moves holds each of the ${#pinned[@]} opam packages toolchain/checker.Dockerfile pins, at its version" |
+          tee -a "$GITHUB_STEP_SUMMARY"
+    # The statement core in each checker image a project or a harness names, against its model: every such checker
+    # when theories/ or tools/oft/model.yaml changes, else each one a file the plan lists names (the plan's
+    # model_projects: a project.yaml or a harness.yaml whose model or checker moved, a change of `semantics` alone
+    # among them, since neither file has a code owner).  First the image's own model files, kept in ~opam/lps, hashed
+    # as the image build hashed them, must be the sha256 of the model's line of model.yaml: a project or a harness
+    # that names another model and keeps its checker is refused here when that checker holds another.  Then
+    # theories/Shapes.v, Images.v, Driver.v and ClassifierShapes.v (unitmodel.CORE_AT_EVERY_MODEL), and the files they
+    # require, are built in it, with no network.  theories/Premises.v is never built here: it is release.yaml's model's
+    # alone, and a unit at its own model keeps its own copy in its proof library.  Each build has a build directory of
+    # its own inside its container, so nothing built in one image is read in another.
+    - name: the statement core every model shares compiles in each checker image a project or a harness names, against its model
+      shell: bash
+      env:
+        MODELS: ${{ steps.projects.outputs.models }}
+        CUTS: ${{ steps.project_pins.outputs.cuts }}
+      run: |
+        set -euo pipefail
+        mapfile -t pairs < <(jq -c '.[] | select(.compile)' <<< "$MODELS")
+        if [ "${#pairs[@]}" = 0 ]; then
+          echo "theories/ and tools/oft/model.yaml unchanged, and no model or checker a project or a harness names moved: each such checker's model and statement core are as they were before this change"
+          exit 0
+        fi
+        refused=0
+        for pair in "${pairs[@]}"; do
+          image=$(jq -r .checker <<< "$pair")
+          commit=$(jq -r .commit <<< "$pair")
+          of=$(jq -r '.files | join(", ")' <<< "$pair")
+          pin=$(jq -r --arg c "$commit" '.[$c].sha256 // empty' <<< "$CUTS")
+          [[ "$pin" =~ ^[0-9a-f]{64}$ ]] || {
+            echo "::error::the project pin step gave no hash for the model $commit ('$pin')"; exit 1; }
+          docker pull --quiet "$image"
+          got=$(docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp "$image" \
+            bash -c 'cd ~opam/lps && find . -type f -printf "%P\n" | LC_ALL=C sort |
+              xargs -d "\n" -r sha256sum | sha256sum | cut -c1-64') || {
+                echo "::error::the model's files cannot be read in the checker image $image"; refused=1; continue; }
+          echo "the checker image $image ($of) holds model files that hash to $got; the line of tools/oft/model.yaml for $commit: $pin"
+          if [ "$got" != "$pin" ]; then
+            echo "::error::the checker image $image that $of names was built from another model: its files hash to $got, and the line of tools/oft/model.yaml for the model $commit they name has $pin"
+            echo "- $image ($of) was built from another model: \`$got\` against \`$pin\`" >> "$GITHUB_STEP_SUMMARY"
+            refused=1
+            continue
+          fi
+          docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE/head:/work:ro" -w /work "$image" \
+            bash -c 'dune build --root . --build-dir /tmp/build theories/Shapes.vo theories/Images.vo theories/Driver.vo theories/ClassifierShapes.vo &&
+              for v in Shapes Images Driver ClassifierShapes; do
+                [ -f "/tmp/build/default/theories/$v.vo" ] || { echo "no theories/$v.vo was built"; exit 1; }
+              done &&
+              [ ! -e /tmp/build/default/theories/Premises.vo ] &&
+              echo "compiled: theories/Shapes.vo, theories/Images.vo, theories/Driver.vo and theories/ClassifierShapes.vo"' || {
+              echo "::error::this change's theories/Shapes.v, Images.v, Driver.v and ClassifierShapes.v do not compile in the checker image $image that $of names, against its model $commit"
+              echo "- the statement core does not compile in $image ($of)" >> "$GITHUB_STEP_SUMMARY"
+              refused=1
+              continue; }
+          echo "the statement core compiles in $image ($of), against the model $commit" | tee -a "$GITHUB_STEP_SUMMARY"
+        done
+        [ "$refused" = 0 ] || exit 1

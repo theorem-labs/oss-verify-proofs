@@ -2,7 +2,9 @@
 
 Each statement in a harness.yaml names one definition of
 theories/Shapes.v (<namespace>.Core.Shapes), or for a classifier statement
-of theories/ClassifierShapes.v, and its arguments.  This module is the only
+of theories/ClassifierShapes.v, or for a scripted driver's halts statement
+split at the counting bit of its fuzz target's ScriptedShapes.v
+(SPLIT_SHAPES), and its arguments.  This module is the only
 place that choice is made; a combination it does not list is an error,
 never a guess.
 """
@@ -44,7 +46,7 @@ AGREEMENT = {
 # The driver's status when a call of the fuzz target returns a value other than 0 or -1.  libFuzzer reserves
 # those values; a libFuzzer built without assertions treats them as -1 (the input is rejected, not a crash).  A
 # harness whose fuzz target returns one to turn an input away lists where (harness.yaml `rejects`).  A halts
-# statement with a finite exit set includes this status exactly when the harness lists `rejects` (rules.py lints
+# statement with an explicit list of exit statuses includes this status exactly when the harness lists `rejects` (rules.py lints
 # it); a halts statement with `exits: any` allows every status.
 REJECTED = 78
 
@@ -52,8 +54,23 @@ REJECTED = 78
 # theories/Shapes.v moves every statement's fingerprint, through its digest.  Statements.v opens neither list_scope
 # nor a scope with N numerals (QArith's Q scope is open), so the term uses `cons` and lets the word width (64)
 # come from `list word`; it elaborates to Z_to_bv 64 78 :: [Z_to_bv 64 0; Z_to_bv 64 2].
+#
+# A SCRIPTED driver (a DSL fuzz target, entry target_run, whose input is a script of library calls that states its own
+# checks) ends with 3 when a check its script states fails, and in the driver's counting mode (bit 15 of the config
+# word) with an allocation count from 0 to COUNT_MAX, 251, in place of the run's own status.  Its halts statements
+# are split at that bit: [0, 2, 3] on the inputs that do not ask for counting mode, `count` (0 to 251) on those that
+# do.  The two sets and the two split shapes are not in theories/Shapes.v, for the same reason as the set with 78:
+# they are in a file of the fuzz target's own statement folder, ScriptedShapes.v, which `oft generate` renders from
+# templates/ScriptedShapes.v.tmpl and Statements.v imports after Shapes.  Its module Exits holds only the two new
+# sets, so Exits.any and Exits.ok_or_refused still name theories/Shapes.v's.
+CHECK_FAILED = 3
+CHECK_FAILED_SET = (0, 2, CHECK_FAILED)
+COUNT_MAX = 251
+SCRIPTED_SHAPES = "ScriptedShapes"
 EXIT_SETS = {"any": "Exits.any", (0, 2): "Exits.ok_or_refused",
-             (0, 2, REJECTED): "(cons (stdpp.bitvector.definitions.Z_to_bv _ %d%%Z) Exits.ok_or_refused)" % REJECTED}
+             (0, 2, REJECTED): "(cons (stdpp.bitvector.definitions.Z_to_bv _ %d%%Z) Exits.ok_or_refused)" % REJECTED,
+             CHECK_FAILED_SET: "Exits.ok_refused_or_check_failed", "count": "Exits.count_status"}
+SPLIT_SHAPES = {CHECK_FAILED_SET: "halts_within_budget_not_counting", "count": "halts_within_budget_counting"}
 
 
 class ShapeError(ValueError):
@@ -73,7 +90,19 @@ def ident(name):
 
 
 def exits_key(exits):
-    return "any" if exits == "any" else tuple(sorted(set(exits)))
+    return exits if exits in ("any", "count") else tuple(sorted(set(exits)))
+
+
+def exit_codes(exits):
+    """The statuses an exit set allows, as a list, or None for `any`."""
+    if exits == "any":
+        return None
+    return list(range(COUNT_MAX + 1)) if exits == "count" else list(exits)
+
+
+def scripted(st):
+    """Does halts statement `st` (its fields) use a shape of ScriptedShapes.v, the split at the counting bit?"""
+    return st.get("kind") == "halts" and exits_key(st.get("exits", "any")) in SPLIT_SHAPES
 
 
 def image(build):
@@ -180,9 +209,15 @@ def term(st, project=None, *, distribution):
     if kind == "halts":
         if len(builds) != 1:
             raise ShapeError("a halts statement names exactly one build")
-        ex = EXIT_SETS.get(exits_key(st.get("exits", "any")))
+        key = exits_key(st.get("exits", "any"))
+        ex = EXIT_SETS.get(key)
         if ex is None:
             raise ShapeError("exit set %r has no name in Shapes.Exits" % (st.get("exits"),))
+        if key in SPLIT_SHAPES:
+            if reading != "budget":
+                raise ShapeError("exit set %r is a scripted driver's, split at the counting bit: reading budget only"
+                                 % (st.get("exits"),))
+            return "", "%s %s %s %s" % (SPLIT_SHAPES[key], HALTS_BUDGET[0], ex, image(builds[0]))
         if reading == "budget":
             return "", "halts_within_budget %s %s %s" % (HALTS_BUDGET[0], ex, image(builds[0]))
         if reading == "may-fail":
@@ -430,7 +465,12 @@ def instance_type(st, project=None):
         img = image(builds[0])
         entry = r"exists en, valid_entry %s en %s /\ valid_input %s" % (img, i, i)
         if st["reading"] == "budget":
-            return entry + r" /\ ~ run_scfg_budget_refused forced_only_cfg %s %s en %s" % (img, HALTS_BUDGET[0], i)
+            entry += r" /\ ~ run_scfg_budget_refused forced_only_cfg %s %s en %s" % (img, HALTS_BUDGET[0], i)
+        if scripted(st):
+            # a split shape's one more premise (ScriptedShapes.v): the input does not ask for counting mode, or, for
+            # the counting twin, does; the instance wrapper requires the fuzz target's ScriptedShapes for it
+            negation = "" if st.get("exits") == "count" else "~ "
+            entry += r" /\ %s%s.counting_requested %s" % (negation, SCRIPTED_SHAPES, i)
         return entry
     plain, san = image("plain"), image(builds[1])
     if kind == "agreement":
@@ -490,7 +530,7 @@ def binds(check, st, harness):
     if stop in STOP_STATUS:
         if stop == "exit" and check.get("exit_reaches_guard") is not True:
             return False
-        exits = st.get("exits", "any")
+        codes = exit_codes(st.get("exits", "any"))
         status = STOP_STATUS[stop]
-        return exits != "any" and status not in exits
+        return codes is not None and status not in codes
     return False

@@ -18,9 +18,16 @@ from .shapes import (BUILD_IDENT, BUILD_MODULE, classifier_ident, classifier_mod
 # namespace or the stem from its caller, which reads it from the tree: nothing here knows which release it names.
 NAMESPACE_DEFAULT = "OssFuzzTheorems"
 OPAM_STEM_DEFAULT = "oss-fuzz-theorems"
-# plus api-driver for OSS-Fuzz targets; patches and unpatched-bin are a project's own folders (tools/oft/layout.py)
+# plus api-driver, the API driver's alone (API_DRIVER); patches and unpatched-bin are a project's own folders
+# (tools/oft/layout.py)
 RESERVED_HARNESS_NAMES = {"images", "source", "bin", "proofs", "patches", "unpatched-bin"}
+# The API driver: a driver whose input is a script of calls into the library's API, which OSS Verify builds as a DSL
+# fuzz target (origin oss-verify, entry DSL_ENTRY). Origin this-repository is left only on its held placeholder in
+# project.yaml (status not-included, reason held); no harness.yaml has it (rules.py).
 API_DRIVER = "api-driver"
+# A DSL fuzz target's entry (oss-verify's docs/build-contract.md, "DSL fuzz targets"): the function the driver calls,
+# which the target's own driver objects define. Its pages describe it as an API driver (generate.py).
+DSL_ENTRY = "target_run"
 
 BUILD_WORDS = {"plain": "plain", "ubsan": "UBSan", "asan": "ASan", "asan-ubsan": "ASan+UBSan"}
 
@@ -127,8 +134,10 @@ CLASSIFIER_SUFFIX = {("classifier-total", "a"): "_ca_total", ("classifier-total"
 # with that difference after it.  any-exit: a halts statement that allows any exit status, beside one that allows a
 # finite set; alloc-forced-only: an agreement statement read alloc-forced-only, beside one read may-fail
 # (docs/statements.md, "Twins").
-TWIN_SUFFIX = {"any-exit": "_any_exit", "alloc-forced-only": "_alloc_forced_only"}
-TWIN_KIND = {"any-exit": "halts", "alloc-forced-only": "agreement"}
+# counting: a scripted driver's halts statement about the inputs that ask for its counting mode (exits: count), beside
+# the one about the inputs that do not (exits [0, 2, 3]; shapes.SPLIT_SHAPES).
+TWIN_SUFFIX = {"any-exit": "_any_exit", "alloc-forced-only": "_alloc_forced_only", "counting": "_counting"}
+TWIN_KIND = {"any-exit": "halts", "alloc-forced-only": "agreement", "counting": "halts"}
 
 
 def statement_name(kind, builds, reading, classifier=None, twin=None):
@@ -154,7 +163,8 @@ _STATEMENT_BUILDS = dict(
     [(statement_name("halts", (b,), r), (b,)) for b in BUILD_IDENT for r in ("budget", "may-fail")] +
     [(statement_name("agreement", ("plain", b), None, twin="alloc-forced-only"), ("plain", b))
      for b in BUILD_IDENT if b != "plain"] +
-    [(statement_name("halts", (b,), r, twin="any-exit"), (b,)) for b in BUILD_IDENT for r in ("budget", "may-fail")])
+    [(statement_name("halts", (b,), r, twin="any-exit"), (b,)) for b in BUILD_IDENT for r in ("budget", "may-fail")] +
+    [(statement_name("halts", (b,), "budget", twin="counting"), (b,)) for b in BUILD_IDENT])
 
 
 def statement_builds(name):

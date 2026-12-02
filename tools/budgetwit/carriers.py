@@ -4,7 +4,7 @@ from functools import cached_property
 from pathlib import Path
 import re
 
-from .rocqparse import QID, blank_text, parse_file
+from .rocqparse import QID, TOKEN_AFTER, TOKEN_BEFORE, _top_level_split, blank_text, header_blocks, parse_file
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,8 @@ class NodeStep:
     configuration: str
     soundness_mode: str
     evidence: Evidence
+    # node_ok's conjuncts as read: "steps", "complete", "sys_rob", or the text of one not known
+    conjuncts: tuple[str, ...] = ()
 
     @property
     def requires_transparency(self):
@@ -62,6 +64,11 @@ class CarrierProfile:
 
     @property
     def template_path(self):
+        if not self.soundness_template:
+            step = self.node_step
+            raise ValueError(f"{self.family}: no soundness template for a {step.soundness_mode} node_ok over "
+                             f"{step.configuration} with conjuncts {list(step.conjuncts)} ({step.evidence.file}:"
+                             f"{step.evidence.line}); refusing rather than render one written for another node_ok")
         return Path(__file__).parent / self.soundness_template
 
     @property
@@ -85,14 +92,15 @@ class CarrierProfile:
     @cached_property
     def node_re(self):
         names = set(self.node_builders) | {self.twin_name(n) for n in self.node_builders}
+        # TOKEN_BEFORE and no dot: a qualified name matches from its first component, qualifier included.
         return re.compile(r"(?<![A-Za-z0-9_'.])(?:" + QID + r"\.)?(?:" +
-                          "|".join(re.escape(n) for n in sorted(names)) + r")(?![A-Za-z0-9_'])")
+                          "|".join(re.escape(n) for n in sorted(names)) + r")" + TOKEN_AFTER)
 
     @cached_property
     def tactic_words(self):
         names = self.seed_names + self.node_builders + ("node_ok", "node_chk")
-        return re.compile(r"(?<![A-Za-z0-9_'])(?:" +
-                          "|".join(re.escape(n) for n in names) + r")(?:_[A-Za-z0-9_']+)?(?![A-Za-z0-9_'])")
+        return re.compile(TOKEN_BEFORE + r"(?:" +
+                          "|".join(re.escape(n) for n in names) + r")(?:_[A-Za-z0-9_']+)?" + TOKEN_AFTER)
 
     def seeds(self, ix):
         out = set()
@@ -114,9 +122,12 @@ class CarrierProfile:
         supplied.update(re.findall(r"^\|\s*(\w+)\s*:", template, re.M))
         out = {}
         carrier_files = {e.file.resolve() for e in self.evidence}
+        # whether each module's file is a carrier file, its path resolved once and not once per declaration of it
+        carrier = {}
         for name, item in ix.by_full.items():
-            path = ix.files[item.module].path
-            if Path(path).resolve() not in carrier_files:
+            if item.module not in carrier:
+                carrier[item.module] = Path(ix.files[item.module].path).resolve() in carrier_files
+            if not carrier[item.module]:
                 continue
             short = name.rsplit(".", 1)[-1]
             twin = self.twin_name(short)
@@ -131,13 +142,18 @@ class CarrierProfile:
         if self.family == "YK15" and (self.node_step is None
                                       or self.node_step.soundness_mode not in ("MayFail", "fixed")):
             raise ValueError("YK15: no supported node_ok step configuration was detected")
+        wanted = TEMPLATE_CONFIGURATION.get(self.soundness_template)
+        if wanted and self.node_step.configuration != wanted:
+            raise ValueError(f"{self.template_path.name} is written for node_ok over {wanted}; this carrier's is over "
+                             f"{self.node_step.configuration} ({self.node_step.evidence})")
         carrier = self.evidence[0].file.relative_to(unit.lib_dir).with_suffix("")
         directory = ".".join(carrier.parts[:-1])
         values = {"package": unit.package, "carrier_directory": directory,
                   "carrier_module": carrier.name, "prelude_module": self.prelude_module,
                   "support_modules": " ".join(self.support_modules),
-                  "cfg_module": ".".join(part for part in (directory, self.cfg_directory) if part)}
-        for mod in (self.prelude_module,) + self.support_modules:
+                  "cfg_module": ".".join(part for part in (directory, self.cfg_directory) if part),
+                  "carrier_header": leading_comments(self.evidence[0].file.read_text(encoding="utf8"))}
+        for mod in (self.prelude_module,) + self.support_modules + TEMPLATE_MODULES.get(self.soundness_template, ()):
             if not mod:
                 continue
             path = unit.lib_dir.joinpath(*carrier.parts[:-1], mod + ".v")
@@ -195,7 +211,60 @@ def detect_node_step(vf, indices):
     start = re.search(r"\bDefinition\s+node_ok\b", text)
     line = vf.lineno(node.start + start.start()) if start else node.line
     evidence = Evidence(Path(vf.path), line, "node_ok", vf.src.splitlines()[line - 1])
-    return NodeStep("sstep_cfg", configuration, mode, evidence)
+    return NodeStep("sstep_cfg", configuration, mode, evidence, node_ok_conjuncts(text, configuration))
+
+
+# The conjuncts of node_ok a soundness template is written for, over the node's step configuration.
+NODE_CONJUNCTS = {
+    "forall i, sstep_cfg segs {cfg} c (evs i) (SNext (nx i))": "steps",
+    "forall e st, sstep_cfg segs {cfg} c e st -> exists i, e = evs i /\\ st = SNext (nx i)": "complete",
+    # LPS 727298f3: the node's system call reads no byte a larger read-only backing adds
+    "sys_rob segs c": "sys_rob",
+    "RomBase.sys_rob segs c": "sys_rob",
+}
+
+
+def node_ok_conjuncts(text, configuration):
+    """The top-level conjuncts of node_ok's body (comments blanked), each named when it is
+    one a template is written for, else given as its text."""
+    body = text.split(":=", 1)[1].strip().rstrip(".")
+    parts = [body[a:b] for a, b in _top_level_split(body, ["/\\"])]
+    known = {form.format(cfg=configuration): name for form, name in NODE_CONJUNCTS.items()}
+    named = []
+    for part in parts:
+        part = " ".join(part.split())
+        while part.startswith("(") and part.endswith(")") and _wraps(part):
+            part = part[1:-1].strip()
+        named.append(known.get(part, part))
+    return tuple(named)
+
+
+def _wraps(text):
+    """Whether text's first parenthesis closes at its last character."""
+    depth = 0
+    for k, ch in enumerate(text):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0:
+            return k == len(text) - 1
+    return False
+
+
+# The soundness template written for each (soundness mode, node_ok conjuncts); any other
+# node_ok has none, and rendering refuses.
+YK15_TEMPLATES = {
+    ("MayFail", ("steps", "complete")): "carriers/YK15.v.in",
+    ("fixed", ("steps", "complete")): "carriers/YK15Fixed.v.in",
+    ("fixed", ("steps", "complete", "sys_rob")): "carriers/YK15FixedRob.v.in",
+}
+# Modules of the carrier's directory a template imports besides the profile's support modules.
+TEMPLATE_MODULES = {"carriers/YK15FixedRob.v.in": ("RomBase", "RomStable")}
+# The node_ok configuration a template names in its text.
+TEMPLATE_CONFIGURATION = {"carriers/YK15FixedRob.v.in": "ACFG"}
+
+
+def leading_comments(text):
+    """The lines of a file's leading comments (its licence and Modified lines), as written."""
+    return "\n".join(line for block in header_blocks(text)[0] for line in block)
 
 
 RZ_RULES = (("realizes", "rzb"), ("rz", "rzb"))
@@ -239,7 +308,8 @@ def specialize(profile, evidence, vf):
     indices = tuple(n for n in profile.index_arguments
                     if re.search(r"\b" + re.escape(n) + r"\b", vf.blank[:relation.start]))
     step = detect_node_step(vf, indices) if profile.family == "YK15" else None
-    template = "carriers/YK15Fixed.v.in" if step and step.requires_transparency else profile.soundness_template
+    template = (YK15_TEMPLATES.get((step.soundness_mode, step.conjuncts), "") if step
+                else profile.soundness_template)
     return replace(profile, relation=primary.declaration if profile.family != "FwSafety" else "star_cfg",
                    evidence=tuple(evidence), cut_constructors=cuts, node_constructors=nodes,
                    index_arguments=indices, node_step=step, soundness_template=template,

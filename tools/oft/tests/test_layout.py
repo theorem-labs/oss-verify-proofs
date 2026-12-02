@@ -22,13 +22,14 @@ def canon(error):
 
 def old_layout_tree(t):
     """The fixture with a proof, a proof library, a build record, its counterexample and its findings, all in the old
-    layout."""
+    layout.  Each build record names zlib's archives, as every lint asks."""
     helpers.add_findings(t)
     add_proof(t, "zlib/checksum_fuzzer/plain_halts")
     t.write("proofs/zlib/checksum_fuzzer/lib/A.v", "Definition a := 0.\n")
-    t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", helpers.build_record())
+    record = helpers.build_record(None, archives=helpers.archive_pins(t.root, "zlib"))
+    t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", record)
     # a fuzz target with only a build record (15 of ossv/recipes' 90 proofs folders)
-    t.write("proofs/zlib/api-driver/provenance/PROVENANCE.yaml", helpers.build_record())
+    t.write("proofs/zlib/api-driver/provenance/PROVENANCE.yaml", record)
 
 
 class Paths(unittest.TestCase):
@@ -300,7 +301,7 @@ class Loader(unittest.TestCase):
         """proofs/<p>/patches/, counterexamples/<p>/bin/ and the like are no fuzz target's folder either: the loader
         skips them (lint refuses their files, which match no row) rather than failing on them."""
         with helpers.tree() as t:
-            t.write("proofs/zlib/patches/provenance/PROVENANCE.yaml", helpers.build_record())
+            t.write("proofs/zlib/patches/provenance/PROVENANCE.yaml", helpers.build_record(None))
             t.write("proofs/zlib/unpatched-bin/plain_halts/proof.yaml", "proves: zlib/unpatched-bin/plain_halts\n")
             t.write("counterexamples/zlib/bin/plain_halts/expect.yaml", "not a counterexample\n")
             t.write("findings/zlib/patches/s/finding.yaml", "not a finding\n")

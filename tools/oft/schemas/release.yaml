@@ -26,7 +26,7 @@ defs:
       semantics:
         type: object
         fields:
-          # the model's opam package, which every generated opam file and dune-project depends on
+          # the model's opam package, which dune-project depends on
           name: {type: str, pattern: '^[a-z][a-z0-9-]*$'}
           version: {type: str, pattern: '^[0-9A-Za-z][0-9A-Za-z.+-]*$'}
           repository: {type: const, value: https://github.com/theorem-labs/rocq-linux-process-semantics}

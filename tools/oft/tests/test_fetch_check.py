@@ -1,11 +1,13 @@
 """oft fetch, verify-sha and check, against stand-in archives and tools."""
 import contextlib
+import functools
 import hashlib
 import io
 import json
 import os
 import re
 import resource
+import shlex
 import shutil
 import stat
 import subprocess
@@ -16,9 +18,11 @@ import types
 import unittest
 from unittest import mock
 
-from oft import check, facts, fetch, generate, layout, plan, port, rules, schema, symbols, unitpaths, yamlio
-from oft.tests.helpers import (NEXT_RECIPE, OWN_RECIPE, REPO, add_findings, git_repo, later_release, older_shape,
-                               own_recipe, recipe_only_rebuild, rename_namespace, tree, with_scripts)
+from oft import check, facts, fetch, generate, layout, plan, port, rules, schema, symbols, unitmodel, unitpaths, yamlio
+from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, NEXT_RECIPE, OWN, OWN_RECIPE, OWN_YAML,
+                               PUB_YAML, REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, git_commit, git_repo,
+                               later_release, name_harness_model, older_shape, own_recipe, pub_fixture,
+                               recipe_built_zlib, recipe_only_rebuild, rename_namespace, tree, with_scripts)
 
 HAVE_ZSTD = shutil.which("zstd") is not None
 PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
@@ -82,6 +86,45 @@ def json_binary(t, content="stand-in", pin=True):
     return JSON_PLAIN
 
 
+# A project's own model and checker (OSSV-769, tools/oft/unitmodel.py): release.yaml's semantics at the commit curl's
+# port names, and a checker of the form images.yml pushes, the shared fixture's model A (helpers), by the names this
+# file's cases and the files that import it use
+OWN_COMMIT, OWN_CHECKER = A_COMMIT, A_CHECKER
+
+
+def name_own_model(t, project, blocks=("semantics", "images"), **semantics):
+    """Make project in t a `release: private` project that names its own model, as OSSV-292's spec v33 (part 7) says
+    one does: its project.yaml's semantics is release.yaml's at OWN_COMMIT with semantics' fields over it, and its
+    images.checker is OWN_CHECKER.  Only the blocks named are written and the other is removed, so that one block
+    alone can be written too."""
+    rel = "projects/%s/project.yaml" % project
+    y = t.yaml(rel)
+    y["release"] = "private"
+    given = {"semantics": {**t.yaml("release.yaml")["semantics"], "commit": OWN_COMMIT, **semantics},
+             "images": {"checker": OWN_CHECKER}}
+    for block, value in given.items():
+        y.pop(block, None)
+        if block in blocks:
+            y[block] = value
+    t.put_yaml(rel, y)
+
+
+def place_binaries(t, project, harness):
+    """Put stand-in bytes where each published build of project/harness goes and pin them in its harness.yaml, as a
+    fetched tree has them, with no release asset (make_release packs zlib's); rendered again."""
+    rel = "projects/%s/%s/harness.yaml" % (project, harness)
+    y = t.yaml(rel)
+    for b, rec in y["builds"].items():
+        data = b"\x7fELF stand-in for " + rec["file"].encode()
+        t.write("projects/%s/bin/%s/%s" % (project, harness, rec["file"]), data.decode())
+        rec.update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+        fact = layout.symbol_fact(project, harness, b)
+        if os.path.exists(t.path(fact)):
+            t.write(fact, symbols.HEADER % rec["sha256"] + "\n" + t.read(fact).partition("\n")[2])
+    t.put_yaml(rel, y)
+    assert t.generate() == 0, t.last_output
+
+
 def regular(name):
     return tarfile.TarInfo(name)
 
@@ -92,18 +135,16 @@ def directory(name):
     return info
 
 
-def release_with(t, assets, extra):
+def release_with(t, assets, extra, before=()):
     """make_release's archive with `extra`, a list of (TarInfo, its bytes or None for a member that has none),
-    written after the pinned binaries and pinned in project.yaml.  For the members a dict of name to bytes cannot
-    express: a directory, a symbolic link."""
+    written after the pinned binaries, and `before`, a list of the same written ahead of them; pinned in
+    project.yaml.  For the members a dict of name to bytes cannot express: a directory, a symbolic link, a member
+    that must come first, a pax record."""
     files = make_release(t, assets)
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w") as tf:
-        for name, data in files.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(data)
-            tf.addfile(info, io.BytesIO(data))
-        for info, data in extra:
+        pinned = [(tarfile.TarInfo(name), data) for name, data in files.items()]
+        for info, data in [*before, *pinned, *extra]:
             if data is not None:
                 info.size = len(data)
             tf.addfile(info, io.BytesIO(data) if data is not None else None)
@@ -177,6 +218,8 @@ def unit_view(t, unit, dest):
 # `python3 -m oft.*` (what follows the image, which is the first argument that is not an option), on the host with
 # /work and /facts as those copies, the trusted tools at $TOOLS, and each --ulimit stack=SOFT:HARD (bytes) set, and
 # copies a writable /facts back to its source.  So a check sees what its mounts give it, and nothing else of the tree.
+# With FAKE_DOCKER_KEEP set to a folder, it copies the /work of each run of a unit's part (`--facts-from /facts UNIT
+# --parts PARTS`) there first, as <UNIT with / as __>.<PARTS>, so that a test reads the bytes the view gave the check.
 FAKE_DOCKER = r'''import os, resource, shutil, stat, subprocess, sys, tempfile
 with open(os.environ["CHECK_UNITS_LOG"], "a") as f:
     f.write("docker " + " ".join(sys.argv[1:]) + "\n")
@@ -193,6 +236,14 @@ while args[i].startswith("-"):
         stack = tuple(int(x) for x in args[i + 1][len("stack="):].split(":"))
     i += 2 if args[i] in ("-v", "-u", "-e", "-w", "--network", "--cpuset-cpus", "--ulimit") else 1
 i += 1  # the image
+if args[i + 1:i + 2] == ["-c"]:
+    # check-units.sh's probe of an image's own CPython: FAKE_IMAGE_PYTHON gives, per image, the version it answers
+    # ("<image>=<major.minor> ..."); any other image answers with this python's
+    said = dict(w.split("=", 1) for w in os.environ.get("FAKE_IMAGE_PYTHON", "").split())
+    if args[i - 1] in said:
+        print(said[args[i - 1]])
+        sys.exit(0)
+    sys.exit(subprocess.run([sys.executable, "-c", args[i + 2]]).returncode)
 root = tempfile.mkdtemp(prefix="container-")
 for src, dst, _ro in sorted(mounts, key=lambda m: m[1].count("/")):
     if dst in ("/tools", "/pydeps"):
@@ -205,6 +256,12 @@ for src, dst, _ro in sorted(mounts, key=lambda m: m[1].count("/")):
     else:
         os.makedirs(os.path.dirname(at), exist_ok=True)
         shutil.copy2(src, at)
+
+keep = os.environ.get("FAKE_DOCKER_KEEP")
+if keep and "--facts-from" in args:
+    unit = args[args.index("--facts-from") + 2]
+    shutil.copytree(root + "/work", os.path.join(keep, "%s.%s" % (unit.replace("/", "__"),
+                                                                  args[args.index("--parts") + 1])), symlinks=True)
 
 def chmod_tree(top, writable):
     paths = [top] if not os.path.isdir(top) else [top] + [os.path.join(dp, n) for dp, dn, fn in os.walk(top)
@@ -321,6 +378,21 @@ class Fetch(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertRegex(out, r"(?m)^zlib: zstd failed on \S+\.tar\.zst$")
             self.assertIn("imagemagick: imagemagick has no binaries in this release", out)
+            self.assertEqual(os.listdir(t.path("projects/zlib/bin")), [])
+
+    def test_an_archive_whose_first_tar_header_tarfile_cannot_parse(self):
+        """OSSV-918: the pinned archive's first member, which tarfile writes in PAX format, has the pax record
+        GNU.sparse.size "zz", on which tarfile raises ValueError, not a TarError: the project's fetch fails by name as
+        an archive that is no readable tar, and nothing is unpacked or left staged.  The member is the first, so its
+        header is the first one tarfile reads, before _stage refuses any member it does not expect."""
+        bad = tarfile.TarInfo("x.txt")
+        bad.pax_headers = {"GNU.sparse.size": "zz"}
+        with tree() as t, tempfile.TemporaryDirectory() as a:
+            release_with(t, a, [], before=[(bad, b"x")])
+            rc, out = run(fetch.fetch, t.root, ["zlib"], source=a)
+            self.assertEqual(rc, 1)
+            self.assertRegex(out, r"(?m)^zlib: \S+\.tar\.zst: not a readable tar archive: invalid literal for int\(\) "
+                                  r"with base 10: 'zz'$")
             self.assertEqual(os.listdir(t.path("projects/zlib/bin")), [])
 
     def test_a_member_that_is_not_a_harness_file(self):
@@ -484,6 +556,7 @@ class Listing(unittest.TestCase):
 
     def test_a_source_release_lists_the_source_assets_and_the_recipe_and_the_release_the_binaries(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             for name in ("zlib", "json"):
                 p = t.yaml("projects/%s/project.yaml" % name)
                 for k in ("src", "src_manifest"):
@@ -531,6 +604,7 @@ class Listing(unittest.TestCase):
 
     def test_the_shape_before_recipes_lists_the_same_files(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             newer = self.listed(t, "v2026.11.0")
             older_shape(t)
             self.assertEqual(t.generate(), 0, t.last_output)
@@ -543,6 +617,7 @@ class Listing(unittest.TestCase):
         the shape before recipes, release.yaml's one recipe stands in for it, and release.yaml is named."""
         for shape in ("newer", "older"):
             with self.subTest(shape=shape), tree() as t, tempfile.TemporaryDirectory() as a:
+                recipe_built_zlib(t, regenerate=True)
                 if shape == "older":
                     older_shape(t)
                 make_release(t, a)
@@ -711,7 +786,149 @@ class Tools:
             return f.read()
 
 
-class Check(unittest.TestCase):
+# The proofs of zlib/checksum_fuzzer's statements plain_halts and plain_halts_may_fail that most of oft check's tests
+# give the fixture (add_proof): each a theorem of True, which the stand-in tools compile and prove (Tools)
+PLAIN_HALTS_PROOF = "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n"
+MAY_FAIL_PROOF = "Theorem plain_halts_may_fail_holds : True. Proof. exact I. Qed.\n"
+
+
+def fetched(t, assets):
+    """Fetch zlib into t from make_release's archive of it, written in assets, and allow the one axiom the stand-in
+    rocq and rocqchk print (Tools): the tree the checks of zlib's units run on (CheckCase.ready)."""
+    make_release(t, assets)
+    rc, out = run(fetch.fetch, t.root, ["zlib"], source=assets)
+    assert rc == 0, out
+    t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+
+
+def add_proof(t, body=PLAIN_HALTS_PROOF, s="plain_halts"):
+    """Give zlib/checksum_fuzzer's statement s a proof whose Proof.v is body, and render t again."""
+    st = next(x for x in facts.load(t.root).statements() if x.id == "zlib/checksum_fuzzer/" + s)
+    t.put_yaml("proofs/zlib/checksum_fuzzer/%s/proof.yaml" % s, {
+        "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
+    t.write("proofs/zlib/checksum_fuzzer/%s/Proof.v" % s, body)
+    assert t.generate() == 0, t.last_output
+
+
+def add_refutation(t, s):
+    """Give zlib/checksum_fuzzer's statement s a refutation, and render t again."""
+    st = next(x for x in facts.load(t.root).statements() if x.id == "zlib/checksum_fuzzer/" + s)
+    t.put_yaml("proofs/zlib/checksum_fuzzer/%s/proof.yaml" % s, {
+        "schema": "oss-fuzz-theorems/proof/1", "refutes": st.id, "fingerprint": st.fingerprint})
+    t.write("proofs/zlib/checksum_fuzzer/%s/Refutation.v" % s,
+            "Theorem %s_refuted : True. Proof. exact I. Qed.\n" % s)
+    assert t.generate() == 0, t.last_output
+
+
+def two_proofs_and_a_library(t):
+    """Give zlib/checksum_fuzzer a proof library of two files, and proofs of plain_halts and plain_halts_may_fail."""
+    t.write("proofs/zlib/checksum_fuzzer/lib/Base.v", "Definition one := 1.\n")
+    t.write("proofs/zlib/checksum_fuzzer/lib/Sub/Deep.v", "Definition two := 2.\n")
+    add_proof(t)
+    add_proof(t, MAY_FAIL_PROOF, s="plain_halts_may_fail")
+
+
+def port_layout(t):
+    """Move t to the per-project layout, as `oft port-layout` does, and render it again: its proofs folder gets its
+    barrier dune."""
+    assert port.port_worktree(t.root, out=io.StringIO()) == 0
+    assert t.generate() == 0, t.last_output
+
+
+def two_units(t, assets):
+    """After the two proofs of zlib/checksum_fuzzer, a refutation of its ubsan_halts; and json/fuzzer-parse_bjdata with
+    the binary its counterexample runs on (and not its other binaries, so its statements fail)."""
+    add_refutation(t, "ubsan_halts")
+    json_binary(t)
+
+
+# The trees most of oft check's tests start from, by name: (the name of the tree it is made from, None for the fixture
+# as tree() renders it, and what is done to a copy of that one, given the folder of zlib's release asset).  A class
+# makes each tree once, when a test first asks for it, and gives each test that asks a copy of its own, its files as
+# they are and not rendered again (CheckCase.prepared, helpers.TreeCopy), which no other test sees.  A render of the
+# fixture takes 0.2 to 0.35 s in the pod, zlib's release packed and fetched 0.35 s more, and each proof these trees hold
+# 0.3 s, where a copy of a tree made takes about 0.05 s; most of the tests of the CheckCase classes start from one of
+# these trees.
+PREPARED = {
+    "rendered": (None, lambda t, assets: None),
+    # zlib fetched, with the allowlist (CheckCase.ready)
+    "ready": ("rendered", fetched),
+    # and the proof of plain_halts (CheckCase._proof)
+    "proof": ("ready", lambda t, assets: add_proof(t)),
+    # and that of plain_halts_may_fail
+    "two proofs": ("proof", lambda t, assets: add_proof(t, MAY_FAIL_PROOF, s="plain_halts_may_fail")),
+    # and two units (two_units)
+    "two units": ("two proofs", two_units),
+    # zlib fetched, with its proof library and both proofs (CheckCase._two_proofs_and_a_library)
+    "library": ("ready", lambda t, assets: two_proofs_and_a_library(t)),
+    # and moved to the per-project layout (port_layout)
+    "ported": ("library", lambda t, assets: port_layout(t)),
+}
+
+
+def probe_cc(bin_dir, cc):
+    """bin_dir, made to hold a `cc` that answers check.measure_stack's compile of the stack probe (`cc -O0 -o EXE
+    tools/oft/stackprobe.c`) with a copy of the probe the cc at `cc` compiled here once, and hands any other call to
+    that cc.  Each check.run, and each python3 -m oft.check that check-units.sh starts, compiles the same source with
+    the same flags before it runs the probe it built: 0.3 s of each in the pod, more than the rest of most checks of
+    the stand-in tools.  The check then runs this copy, a file of the same bytes, as it would run its own build."""
+    os.makedirs(bin_dir)
+    probe = os.path.join(bin_dir, "stackprobe")
+    subprocess.run([cc, "-O0", "-o", probe, check.STACK_PROBE], check=True, capture_output=True)
+    path = os.path.join(bin_dir, "cc")
+    with open(path, "w") as f:
+        f.write('#!/bin/sh\nif [ "$#" -eq 4 ] && [ "$1" = -O0 ] && [ "$2" = -o ] && [ "$4" = %s ]; then\n'
+                '  exec cp %s "$3"\nfi\nexec %s "$@"\n'
+                % (shlex.quote(check.STACK_PROBE), shlex.quote(probe), shlex.quote(cc)))
+    os.chmod(path, 0o755)
+    return bin_dir
+
+
+class CheckCase:
+    """What the classes of oft check's tests share: a folder of each test's own (self.d), for the stand-in tools
+    (tools), the release asset and what else the test writes; the trees of PREPARED, made once a class; and the steps
+    and the checks its tests make."""
+
+    ZLIB, JSON = "zlib/checksum_fuzzer", "json/fuzzer-parse_bjdata"
+    LIB_MOD = "OssFuzzTheorems.Proofs.zlib.checksum_fuzzer.lib"
+    NEW_LIB = "projects/zlib/checksum_fuzzer/proofs/lib"
+    GUARD_REFUSALS = {
+        # a .v below the directory's top, for which oft generate's dune file gives dune no rule
+        "a .v below the top": ("Sub/Helper.v", "Definition h := 1.\n", "a proof directory's .v files are at its top"),
+        # a dune file that is not oft generate's
+        "a dune file of its own": ("dune", "(rocq.theory (name X) (flags -type-in-type))\n",
+                                   "differs from its rendering (run ./oft generate)"),
+    }
+    # while the class runs: ({name: the Tree of PREPARED made for it}, the folder of zlib's release asset in them)
+    _prepared = None
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        made = tempfile.TemporaryDirectory(prefix="oft-prepared-")
+        cls.addClassCleanup(made.cleanup)
+        assets = os.path.join(made.name, "assets")
+        os.makedirs(assets)
+        cls._prepared = ({}, assets)
+
+        def close():
+            for t in cls._prepared[0].values():
+                t.close()
+            cls._prepared = None
+        cls.addClassCleanup(close)
+        # PYTHONDONTWRITEBYTECODE=1 for every process the class's tests start, which this process's -B does not reach:
+        # the python -m oft.check of each statement that check.run starts for --proof-jobs (check.proofs_apart) has
+        # this environment, and without it writes tools/oft/__pycache__ into the checkout, which its lint refuses
+        environ = mock.patch.dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        environ.start()
+        cls.addClassCleanup(environ.stop)
+        # the stack probe's cc (probe_cc) first on PATH for the class's tests and every process they start; where
+        # there is no cc the check says it did not measure
+        cc = shutil.which("cc")
+        if cc:
+            cls.addClassCleanup(os.environ.__setitem__, "PATH", os.environ["PATH"])
+            os.environ["PATH"] = probe_cc(os.path.join(made.name, "cc-bin"), cc) + os.pathsep + os.environ["PATH"]
+
     def setUp(self):
         self.d = tempfile.TemporaryDirectory()
         self.old_path = os.environ["PATH"]
@@ -736,9 +953,34 @@ class Check(unittest.TestCase):
     def ready(self, t):
         assets = os.path.join(self.d.name, "assets")
         os.makedirs(assets)
-        make_release(t, assets)
-        self.assertEqual(run(fetch.fetch, t.root, ["zlib"], source=assets)[0], 0)
-        t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+        fetched(t, assets)
+
+    def _made(self, name):
+        """The Tree of PREPARED named name, made for this class when a test first asks for it."""
+        trees, assets = type(self)._prepared
+        if name not in trees:
+            source, step = PREPARED[name]
+            t = Tree() if source is None else TreeCopy(self._made(source).root)
+            try:
+                step(t, assets)
+            except BaseException:
+                t.close()
+                raise
+            trees[name] = t
+        return trees[name]
+
+    @contextlib.contextmanager
+    def prepared(self, name):
+        """A copy of its own of the tree of PREPARED named name, as tree() gives one of the fixture; with zlib's
+        release asset in self.d/assets, where ready puts it, when the tree is made from ready's."""
+        source = self._made(name)
+        made_from = name
+        while made_from not in (None, "ready"):
+            made_from = PREPARED[made_from][0]
+        if made_from == "ready":
+            shutil.copytree(type(self)._prepared[1], os.path.join(self.d.name, "assets"))
+        with TreeCopy(source.root) as t:
+            yield t
 
     def assert_void(self, rc, out, cause):
         self.assertEqual(rc, 7, out)
@@ -749,8 +991,83 @@ class Check(unittest.TestCase):
         self.assertNotRegex(out, r"(?m)^(?:proofs|projects)/\S+: (proves|refutes) ")
         self.assertNotRegex(out, r"(?m)^oft check: [1-9][0-9]* step\(s\) passed")
 
+    def _assert_guard_fail(self, rc, out, tl, refused):
+        """rc and out of a run whose every proof directory (refused) the guard refused: a FAIL of each, never VOID, with
+        COMPILED 0, since nothing was compiled or given to dune."""
+        self.assertEqual(rc, 1, "a proof directory the guard refuses is a FAILED proof: %s" % out)
+        self.assertNotIn("VOID:", out)
+        for d, why in refused:
+            self.assertRegex(out, r"(?m)^FAIL %s: .*%s" % (re.escape(d), re.escape(why)))
+        self.assertIn("\nCOMPILED 0 file(s) with dune -j -\n", out)
+        self.assertIn("oft check: 0 step(s) passed, %d failed; " % len(refused), out)
+        self.assertNotIn("dune build", tl.calls())
+
+    def _check_units(self, t, tl, **env):
+        """Run check-units.sh over t with a docker that runs oft here; (the completed process, the docker calls)."""
+        log = os.path.join(self.d.name, "check-units.log")
+        open(log, "w").close()
+        fake_docker(tl, self.d.name)
+        tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        env = dict(os.environ, WORK=t.root, TOOLS=os.path.dirname(tools), PROJECTS="zlib", CX_UNITS="", FINDINGS="",
+                   ASSETS=os.path.join(self.d.name, "assets"),  # ready() and prepared() put the release asset here
+                   PYDEPS=self.d.name, GITHUB_REPOSITORY="example/proofs",
+                   CHECK_UNITS_LOG=log, PYTHONDONTWRITEBYTECODE="1", **env)
+        r = subprocess.run(["bash", os.path.join(tools, "ci", "check-units.sh")], env=env, capture_output=True,
+                           text=True)
+        with open(log) as f:
+            return r, f.read()
+
+    def _another_commits_binary(self, t, build="plain"):
+        """Put another build's bytes where one published ELF of zlib/checksum_fuzzer is, as a bins archive staged
+        at another commit does: the file is in place, and it is not the one harness.yaml pins.  Returns its path."""
+        h = facts.load(t.root).projects["zlib"].harnesses["checksum_fuzzer"]
+        rel, other = h.elf_path(build), h.elf_path("ubsan" if build != "ubsan" else "asan")
+        with open(t.path(other), "rb") as f:
+            bytes_of_another_build = f.read()
+        os.chmod(t.path(rel), 0o644)
+        with open(t.path(rel), "wb") as f:
+            f.write(bytes_of_another_build)
+        return rel
+
+    def _proof(self, t, body=PLAIN_HALTS_PROOF, s="plain_halts"):
+        add_proof(t, body, s)
+
+    def _two_proofs_and_a_library(self, t):
+        two_proofs_and_a_library(t)
+
+    def _lib_dir(self, t, ported=False):
+        """Where compile_lib's dune build leaves the library (with ported, in the per-project layout): root's _build
+        copy of it, on every proof's -Q path."""
+        return t.path("_build", "default", self.NEW_LIB if ported else "proofs/zlib/checksum_fuzzer/lib")
+
+    def _refused_with(self, rel, text, ported=False, mode="w"):
+        """check's output for a harness library that also holds file rel (with ported, in the per-project layout),
+        written with text (with mode "a", text added to the file there); nothing is built."""
+        with self.prepared("ported" if ported else "library") as t:
+            t.write(rel, text, mode)
+            tl = self.tools()
+            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
+            self.assert_void(rc, out, "COMPILED 0")
+            self.assertNotIn("dune build", tl.calls())
+            return out
+
+    def _facts_dir(self):
+        return os.path.join(self.d.name, "facts")
+
+    def _python(self, *args):
+        """python3 args from tools/, as CI runs the checker."""
+        return subprocess.run([sys.executable] + list(args),
+                              cwd=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                              env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), capture_output=True, text=True)
+
+
+class CheckStatements(CheckCase, unittest.TestCase):
+    """oft check of a unit's statements, the counts of what it compiled and the runs it voids, and CI's check job
+    (check-units.sh) on a plan's job.  oft check's 98 tests, which take 180 to 300 s in the pod together as its load
+    varies, where a class has 60 s on CI's runner, are this class's and those of the five below it."""
+
     def test_missing_facts_are_void_and_stop_before_the_next_unit(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             t.write("toolchain/allowed-axioms.txt", "x\n")
             tl = self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB, self.JSON], facts_from=self._facts_dir())
@@ -760,23 +1077,57 @@ class Check(unittest.TestCase):
             self.assertEqual(tl.calls(), "")
 
     def test_wrong_facts_format_is_void(self):
-        with tree() as t:
+        """Version 1, and version 2, which holds release.yaml's names and not its model and checker (so a check could
+        not say whether its unit is at another model), are refused by their version, naming the file."""
+        for version in (1, 2):
+            with self.subTest(version=version), self.prepared("rendered") as t:
+                t.write("toolchain/allowed-axioms.txt", "x\n")
+                d = self._facts_dir()
+                shutil.rmtree(d, ignore_errors=True)
+                self.assertEqual(run(check.run, t.root, [self.ZLIB], facts_to=d)[0], 0)
+                path = check.facts_file(d, self.ZLIB)
+                data = yamlio.load_file(path)
+                self.assertEqual(data["version"], 3)
+                data["version"] = version
+                del data["release"]
+                with open(path, "w") as f:
+                    f.write(yamlio.dump(data))
+                rc, out = run(check.run, t.root, [self.ZLIB, self.JSON], facts_from=d)
+                self.assert_void(rc, out, "format version %d, not 3" % version)
+                self.assertIn(path, out)
+                self.assertNotIn("FAIL ", out)
+                self.assertNotIn(self.JSON, out)
+
+    def test_facts_that_hold_no_model_and_checker_of_the_release_are_void(self):
+        """A version 3 file whose release is missing, not of release.yaml's form, or names no checker: the check of a
+        unit at another model would not know it is one, so none is read."""
+        with self.prepared("rendered") as t:
             t.write("toolchain/allowed-axioms.txt", "x\n")
             d = self._facts_dir()
             self.assertEqual(run(check.run, t.root, [self.ZLIB], facts_to=d)[0], 0)
             path = check.facts_file(d, self.ZLIB)
             data = yamlio.load_file(path)
-            data["version"] = 1
+            release = data["release"]
+            self.assertEqual(sorted(release), ["images", "semantics"])
+            self.assertEqual(list(release["semantics"]), list(unitmodel.MODEL_FIELDS))
+            self.assertEqual(release["images"], {"checker": t.yaml("release.yaml")["images"]["checker"]})
+            for bad, why in (({"images": release["images"]}, "release: not release.yaml's model"),
+                             ({"semantics": release["semantics"], "images": {}}, "release: not release.yaml's model"),
+                             (dict(release, semantics=dict(release["semantics"], published=True)),
+                              "release: not release.yaml's model"),
+                             (None, "release: not release.yaml's model")):
+                with self.subTest(bad=bad):
+                    with open(path, "w") as f:
+                        f.write(yamlio.dump(dict(data, release=bad)))
+                    rc, out = run(check.run, t.root, [self.ZLIB], facts_from=d)
+                    self.assert_void(rc, out, why)
             with open(path, "w") as f:
-                f.write(yamlio.dump(data))
-            rc, out = run(check.run, t.root, [self.ZLIB, self.JSON], facts_from=d)
-            self.assert_void(rc, out, "format version 1, not 2")
-            self.assertIn(path, out)
-            self.assertNotIn("FAIL ", out)
-            self.assertNotIn(self.JSON, out)
+                f.write(yamlio.dump({k: v for k, v in data.items() if k != "release"}))
+            rc, out = run(check.run, t.root, [self.ZLIB], facts_from=d)
+            self.assert_void(rc, out, "not a facts file of version 3: KeyError 'release'")
 
     def test_unparseable_facts_are_void_on_one_line(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             t.write("toolchain/allowed-axioms.txt", "x\n")
             d = self._facts_dir()
             self.assertEqual(run(check.run, t.root, [self.ZLIB], facts_to=d)[0], 0)
@@ -792,8 +1143,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_nothing_compiled_for_statements_and_proofs_is_void(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
             self.assert_void(rc, out, "COMPILED 0")
@@ -807,9 +1157,7 @@ class Check(unittest.TestCase):
         is no "no job count" case to void HERE. The case is real one layer out, in the n6 pod, which can run
         a job for which no width was ever determined; it keeps that rule and reads its own record (#2108).
         What this class adds is that the count is RECORDED, which is what a reader needs."""
-        with tree() as t, mock.patch.object(check.os, "sched_getaffinity", return_value=set()):
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t, mock.patch.object(check.os, "sched_getaffinity", return_value=set()):
             tl = self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
             self.assertEqual(rc, 0, out)
@@ -821,9 +1169,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_compilation_counts_targets_cache_hits_and_proof_compiles(self):
-        with tree() as t, self.four_cpus():
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t, self.four_cpus():
             tl = self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
             self.assertEqual(rc, 0, out)
@@ -845,9 +1191,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_real_proof_compile_failure_is_not_void(self):
-        with tree() as t, self.four_cpus():
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t, self.four_cpus():
             tl = self.tools(dune_fails_on="/Proof.v")
             rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs")
             self.assertEqual(rc, 1, out)
@@ -865,8 +1209,7 @@ class Check(unittest.TestCase):
         That is a FAIL. What this tool counts is the compiling work it ATTEMPTED -- every .vo target given to
         dune and every rocq compile started, failed ones included -- never the targets that succeeded, so a
         cone that compiled makes the count non-zero and no void rule can reach the round."""
-        with tree() as t, self.four_cpus():
-            self.ready(t)
+        with self.prepared("ready") as t, self.four_cpus():
             self._proof(t, body="Theorem plain_halts_holds : True. Proof. exact nonsense. Qed.\n")
             tl = self.tools(dune_fails_on="/Proof.v")
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
@@ -884,9 +1227,7 @@ class Check(unittest.TestCase):
         printed after it would leave every passing check of record `unresolved` (the second non-author
         review of #2109, 2026-11-06).  The farm runner's RUN_SCRIPT and docs/check-of-record.md say the
         same.  So the counts go on the line BEFORE it, and that order is the contract."""
-        with tree() as t, mock.patch.object(check.os, "sched_getaffinity", return_value={0, 1, 2, 3}):
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t, mock.patch.object(check.os, "sched_getaffinity", return_value={0, 1, 2, 3}):
             self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
             self.assertEqual(rc, 0, out)
@@ -912,9 +1253,7 @@ class Check(unittest.TestCase):
                              "%s's old parameters must keep their places and their order" % fn.__name__)
             self.assertEqual(names[len(before):], ["compilation"])
             self.assertIsNone(inspect.signature(fn).parameters["compilation"].default)
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools()
             h = facts.load(t.root).projects["zlib"].harnesses["checksum_fuzzer"]
             work = tempfile.mkdtemp()
@@ -929,9 +1268,7 @@ class Check(unittest.TestCase):
         proof directory's dune build (build_proof_dirs, option D) is the FIRST thing that touches a .v file;
         uncounted, a proof that does not compile would leave the round at COMPILED 0 and VOID, and the farm
         reruns a void unit for ever, so the broken proof would never be reported.  Its targets are counted."""
-        with tree() as t, self.four_cpus():
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t, self.four_cpus():
             # a proof dune cannot build: the case the review found, and the one that was voided
             tl = self.tools(dune_fails_on="/Proof.v")
             rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs", statements=["plain_halts"])
@@ -944,25 +1281,6 @@ class Check(unittest.TestCase):
             self.assertIn("\nCOMPILED 1 file(s) with dune -j 4\n", out)
             self.assertIn("/plain_halts/Proof.vo", tl.calls())
 
-    GUARD_REFUSALS = {
-        # a .v below the directory's top, for which oft generate's dune file gives dune no rule
-        "a .v below the top": ("Sub/Helper.v", "Definition h := 1.\n", "a proof directory's .v files are at its top"),
-        # a dune file that is not oft generate's
-        "a dune file of its own": ("dune", "(rocq.theory (name X) (flags -type-in-type))\n",
-                                   "differs from its rendering (run ./oft generate)"),
-    }
-
-    def _assert_guard_fail(self, rc, out, tl, refused):
-        """rc and out of a run whose every proof directory (refused) the guard refused: a FAIL of each, never VOID, with
-        COMPILED 0, since nothing was compiled or given to dune."""
-        self.assertEqual(rc, 1, "a proof directory the guard refuses is a FAILED proof: %s" % out)
-        self.assertNotIn("VOID:", out)
-        for d, why in refused:
-            self.assertRegex(out, r"(?m)^FAIL %s: .*%s" % (re.escape(d), re.escape(why)))
-        self.assertIn("\nCOMPILED 0 file(s) with dune -j -\n", out)
-        self.assertIn("oft check: 0 step(s) passed, %d failed; " % len(refused), out)
-        self.assertNotIn("dune build", tl.calls())
-
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_split_job_of_a_library_less_unit_fails_on_a_proof_directory_the_guard_refuses(self):
         """The same route as the test above, when the guard refuses the proof directory (review 1 of OSSV-300, finding
@@ -971,11 +1289,9 @@ class Check(unittest.TestCase):
         files, so the run FAILs with it; COMPILED stays 0, the compiles started."""
         pd = "proofs/zlib/checksum_fuzzer/plain_halts"
         for case, (rel, text, why) in self.GUARD_REFUSALS.items():
-            with self.subTest(case=case), tree() as t, self.four_cpus():
-                self.d.cleanup()
-                self.d = tempfile.TemporaryDirectory()
-                self.ready(t)
-                self._proof(t)
+            self.d.cleanup()
+            self.d = tempfile.TemporaryDirectory()
+            with self.subTest(case=case), self.prepared("proof") as t, self.four_cpus():
                 t.write("%s/%s" % (pd, rel), text)
                 tl = self.tools()
                 rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs", statements=["plain_halts"])
@@ -987,10 +1303,7 @@ class Check(unittest.TestCase):
         no line announces one) and nothing is compiled; the run FAILs both, never VOID.  A --proofs-built process runs
         no guard, so it cannot reach this case."""
         rel, text, why = self.GUARD_REFUSALS["a .v below the top"]
-        with tree() as t, self.four_cpus():
-            self.ready(t)
-            self._proof(t)
-            self._proof(t, self.SECOND, s="plain_halts_may_fail")
+        with self.prepared("two proofs") as t, self.four_cpus():
             dirs = ["proofs/zlib/checksum_fuzzer/plain_halts", "proofs/zlib/checksum_fuzzer/plain_halts_may_fail"]
             for d in dirs:
                 t.write("%s/%s" % (d, rel), text)
@@ -1001,10 +1314,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_parallel_proof_compiles_count_without_a_library(self):
-        with tree() as t, self.four_cpus():
-            self.ready(t)
-            self._proof(t)
-            self._proof(t, self.SECOND, s="plain_halts_may_fail")
+        with self.prepared("two proofs") as t, self.four_cpus():
             self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs", proof_jobs=2)
             self.assertEqual(rc, 0, out)
@@ -1017,8 +1327,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_statements(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
             self.assertEqual(rc, 0, out)
@@ -1031,8 +1340,7 @@ class Check(unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_statements_v_that_defines_no_statement_harness_yaml_lists_fails(self):
         """It compiles, but it is a check of no statement: the kernel is asked for each one harness.yaml lists."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools()
             stmts = "projects/zlib/checksum_fuzzer/Statements.v"
             text = t.read(stmts)
@@ -1045,8 +1353,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_missing_statements_v_fails_before_any_build(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             tl = self.tools()
             os.remove(t.path("projects/zlib/checksum_fuzzer/Statements.v"))
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
@@ -1058,8 +1365,7 @@ class Check(unittest.TestCase):
     def test_a_unit_whose_every_statement_is_withdrawn_has_no_statement_to_check(self):
         """The schema takes a harness with published builds whose every statement is withdrawn; its Statements.v then
         defines none."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             tl = self.tools()
             withdraw_every_statement(t, "checksum_fuzzer")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
@@ -1070,8 +1376,7 @@ class Check(unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_proofs_asked_of_a_unit_with_no_proof_fail(self):
         """--parts statements,proofs of a unit with no proof would pass on its statements alone."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs")
             self.assert_void(rc, out, "COMPILED 0")
@@ -1087,8 +1392,7 @@ class Check(unittest.TestCase):
     def test_without_parts_a_unit_is_checked_on_the_parts_it_has(self):
         """`./oft check p/h`, as every harness README and docs/proving.md say to run it: an unproved unit passes on its
         statements, and a proved one is checked with its proofs."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"])
             self.assertEqual(rc, 0, out)
@@ -1112,8 +1416,7 @@ class Check(unittest.TestCase):
                     "Definition plain_halts : Prop.\nAdmitted.\n"):
             self.tearDown()  # a fresh stand-in directory for each
             self.setUp()
-            with self.subTest(how=how), tree() as t:
-                self.ready(t)
+            with self.subTest(how=how), self.prepared("ready") as t:
                 self.tools()
                 stmts = "projects/zlib/checksum_fuzzer/Statements.v"
                 text = t.read(stmts)
@@ -1125,37 +1428,19 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_statements_that_assume_an_axiom_outside_the_allowlist_fail(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools()
             t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.other\n")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
             self.assertEqual(rc, 1, out)
             self.assertIn("the statements assume axioms outside the allowlist: Corelib.Init.Something.prim", out)
 
-    def _check_units(self, t, tl, **env):
-        """Run check-units.sh over t with a docker that runs oft here; (the completed process, the docker calls)."""
-        log = os.path.join(self.d.name, "check-units.log")
-        open(log, "w").close()
-        fake_docker(tl, self.d.name)
-        tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        env = dict(os.environ, WORK=t.root, TOOLS=os.path.dirname(tools), PROJECTS="zlib", CX_UNITS="", FINDINGS="",
-                   ASSETS=os.path.join(self.d.name, "assets"),  # ready() put the release asset here
-                   PYDEPS=self.d.name, GITHUB_REPOSITORY="example/proofs",
-                   CHECK_UNITS_LOG=log, PYTHONDONTWRITEBYTECODE="1", **env)
-        r = subprocess.run(["bash", os.path.join(tools, "ci", "check-units.sh")], env=env, capture_output=True,
-                           text=True)
-        with open(log) as f:
-            return r, f.read()
-
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_check_units_checks_a_unit_with_no_proof_by_its_statements_and_one_with_a_proof_with_its_proofs(self):
         """CI's check job (check-units.sh) on the plan's job: a unit the plan leaves out of proof_units is a
         statements-only run, which passes; one in it is checked with its proofs."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
-            self._proof(t)
             # the plan, of a commit of this tree (a stand-in checker in tools/oft/, as keys.checker reads one)
             t.write("tools/oft/check.py", "check\n")
             git = ["git", "-C", t.root, "-c", "user.name=t", "-c", "user.email=t" + "@" + "example.invalid",
@@ -1197,16 +1482,22 @@ class Check(unittest.TestCase):
             want = {"/work/%s:ro" % rel for rel in work} | {
                 "/work", "/work/dune-project:ro", "/facts/zlib/checksum_fuzzer.yaml:ro", "/tools:ro", "/pydeps:ro"}
             self.assertEqual(set(mounts), want)
+            # each path is mounted from the tree, but the view's dune-project, which check-units.sh writes (no sibling
+            # here names a model, so no filtered copy of a sibling's harness.yaml is mounted)
             for dst, src in mounts.items():
                 if dst.startswith("/work/") and dst != "/work/dune-project:ro":
                     self.assertEqual(src, os.path.join(os.path.realpath(t.root), dst[len("/work/"):-len(":ro")]))
+
+
+class CheckUnits(CheckCase, unittest.TestCase):
+    """check-units.sh: a unit whose view cannot be made, the parts a view leaves out, a job that does not say which
+    units have proofs, and each unit in its project's checker."""
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_check_units_fails_a_unit_whose_view_cannot_be_made_and_checks_the_rest(self):
         """A unit's binaries directory that is a symbolic link, which a mount would follow out of the view: that unit
         fails, the next unit is still checked, and the job fails."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             tl = self.tools()
             outside = os.path.join(self.d.name, "outside-bin")
             shutil.move(t.path("projects/zlib/bin/checksum_fuzzer"), outside)
@@ -1226,10 +1517,8 @@ class Check(unittest.TestCase):
         (provenance/PROVENANCE.md) and its licence evidence (provenance/evidence/licence/: the made-from record and
         the script that writes it) -- are in no key, so check-units.sh mounts neither; the build check reads nothing
         there and passes without them."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
-            self._proof(t)
             record = "proofs/zlib/checksum_fuzzer/provenance"
             licence = record + "/evidence/licence"
             t.write(licence + "/made-from.tsv", "path\tdecision\nlib/Common.v\tmade from lib/Other.v\n")
@@ -1256,10 +1545,8 @@ class Check(unittest.TestCase):
     def test_check_units_refuses_a_job_that_does_not_say_which_units_have_proofs(self):
         """A plan without proof_units (null through toJSON), no PROOF_UNITS at all, or one that names a unit the job
         does not build: no unit is checked without its proofs because the plan said nothing."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
-            self._proof(t)
             for env, why in (({}, "PROOF_UNITS is not set"), ({"PROOF_UNITS": "null"}, "PROOF_UNITS is null"),
                              ({"PROOF_UNITS": '"zlib/api-driver"'}, "PROOF_UNITS names zlib/api-driver")):
                 with self.subTest(env=env):
@@ -1269,14 +1556,235 @@ class Check(unittest.TestCase):
                     self.assertNotIn("docker run", calls)
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_check_units_checks_each_unit_in_its_project_s_checker(self):
+        """OSSV-769: json names its own model and checker in project.yaml, so its unit is checked in that checker, as
+        python3 -m oft.unitmodel says, and check.py names them first; zlib's units are checked in release.yaml's with
+        the docker run they had before json named one, and the facts step stays in release.yaml's checker.  Each
+        checker is pulled once.  A project.yaml with one block alone fails the job before any image is pulled,
+        naming the file: no unit is checked in release.yaml's checker in its place."""
+        json_unit, zlib_units = "json/fuzzer-parse_bjdata", ("zlib/api-driver", "zlib/checksum_fuzzer")
+        units = " ".join((json_unit,) + zlib_units)
+
+        def runs(calls):
+            """{unit: its build's docker run, the scratch folder's random name left out}."""
+            return {u: re.sub(r"check-units\.\w+", "check-units.X", next(
+                l for l in calls.splitlines() if " --facts-from /facts %s --parts " % u in l)) for u in units.split()}
+
+        with self.prepared("ready") as t:
+            place_binaries(t, "json", "fuzzer-parse_bjdata")
+            tl = self.tools()
+            release = t.yaml("release.yaml")["images"]["checker"]
+            r, calls = self._check_units(t, tl, UNITS=units, PROOF_UNITS='""')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            before = runs(calls)
+            self.assertNotIn(" python3 -c ", calls)  # no CPython probe when every unit keeps release.yaml's checker
+            name_own_model(t, "json")
+            r, calls = self._check_units(t, tl, UNITS=units, PROOF_UNITS='""')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual([l for l in calls.splitlines() if l.startswith("docker pull ")],
+                             ["docker pull --quiet " + release, "docker pull --quiet " + OWN_CHECKER])
+            facts_run = next(l for l in calls.splitlines() if " --facts-to " in l)
+            self.assertIn(":/pydeps:ro %s python3 -m oft.check --root /work --facts-to /facts %s\n"
+                          % (release, " ".join(sorted(units.split()))), facts_run + "\n")
+            after = runs(calls)
+            for u in zlib_units:
+                self.assertEqual(after[u], before[u])
+                self.assertTrue(after[u].endswith(":/pydeps:ro %s python3 -m oft.check --root /work --facts-from "
+                                                  "/facts %s --parts statements" % (release, u)), after[u])
+            self.assertEqual(after[json_unit], before[json_unit].replace(" %s python3 " % release,
+                                                                         " %s python3 " % OWN_CHECKER))
+            self.assertNotIn(release, after[json_unit])
+            self.assertIn("%s: model %s, checker %s (projects/json/project.yaml)\n"
+                          % (json_unit, OWN_COMMIT, OWN_CHECKER), r.stdout)
+            self.assertEqual(r.stdout.count(": model "), 1, r.stdout)
+            # the project's checker runs release.yaml's checker's CPython (here both answer this python's), which
+            # each tells before any unit runs; a job of release.yaml's checker alone asked neither
+            probe = " python3 -c import sys; print(\"%d.%d\" % sys.version_info[:2])"
+            self.assertEqual([l for l in calls.splitlines() if l.endswith(probe)],
+                             ["docker run --rm --network none " + release + probe,
+                              "docker run --rm --network none " + OWN_CHECKER + probe])
+            self.assertLess(calls.index(OWN_CHECKER + probe), calls.index(" --facts-to "))
+            with self.subTest("a project's checker of another CPython"):
+                r, calls = self._check_units(t, tl, UNITS=units, PROOF_UNITS='""',
+                                             FAKE_IMAGE_PYTHON=OWN_CHECKER + "=3.99")
+                self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                self.assertIn("FAIL: the checker %s (projects/json/project.yaml) runs CPython 3.99 and release.yaml's "
+                              "checker %s runs CPython %d.%d;" % ((OWN_CHECKER, release) + sys.version_info[:2]),
+                              r.stderr)
+                self.assertIn("so none is checked", r.stderr)
+                self.assertNotIn(" --facts-to ", calls)
+                self.assertNotIn(" --facts-from ", calls)
+            for block in ("semantics", "images"):
+                with self.subTest(block=block):
+                    name_own_model(t, "json", blocks=(block,))
+                    r, calls = self._check_units(t, tl, UNITS=units, PROOF_UNITS='""')
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertIn("oft.unitmodel: projects/json/project.yaml: names %s and no " % block, r.stderr)
+                    self.assertIn("so none is checked", r.stderr)
+                    self.assertEqual(calls, "")
+
+
+class Check(CheckCase, unittest.TestCase):
+    """check-units.sh on units at a model of their own (OSSV-769, OSSV-775) and in the per-project layout, and the load
+    path of a check.  test_unitmodel.READERS names two of its tests in this class, and test_stack borrows CheckCase's
+    helpers through it."""
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_check_units_checks_a_unit_at_another_model_in_a_view_without_premises_v(self):
+        """OSSV-769: theories/ holds Premises.v, which compiles at release.yaml's model alone.  json names its own
+        model and checker, so its build view holds of theories/ only the files that compile at every model and
+        theories/dune (unitpaths.view reads its model from WORK's release.yaml and project.yaml), and its check, which
+        reads that from its facts, builds their .vo and not theories/'s default alias.  zlib's unit, at release.yaml's
+        model, mounts theories/ whole and builds its default alias, as before."""
+        json_unit, zlib_unit = "json/fuzzer-parse_bjdata", "zlib/checksum_fuzzer"
+        with self.prepared("ready") as t:
+            place_binaries(t, "json", "fuzzer-parse_bjdata")
+            t.write("theories/Premises.v", "Definition premise := 0.\n")
+            t.write("theories/dune", "(rocq.theory (name OssFuzzTheorems.Core))\n")
+            name_own_model(t, "json")
+            tl = self.tools()
+            r, calls = self._check_units(t, tl, UNITS="%s %s" % (json_unit, zlib_unit), PROOF_UNITS='""')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+            def theories(unit):
+                """The mount points under /work/theories of unit's build."""
+                line = next(l for l in calls.splitlines() if " --facts-from /facts %s --parts " % unit in l)
+                return sorted(m.split(":")[1] for m in re.findall(r"-v (\S+)", line) if ":/work/theories" in m)
+            self.assertEqual(theories(json_unit),
+                             ["/work/theories/Images.v", "/work/theories/Shapes.v", "/work/theories/dune"])
+            self.assertEqual(theories(zlib_unit), ["/work/theories"])
+            builds = [l for l in tl.calls().splitlines() if l.startswith("dune build")]
+            mine = {u: [l for l in builds if " projects/%s/" % u.split("/")[0] in l] for u in (json_unit, zlib_unit)}
+            self.assertTrue(all(mine.values()), builds)
+            for line in mine[json_unit]:
+                self.assertIn(" theories/Shapes.vo theories/Images.vo projects/json/", line)
+                self.assertNotIn("@@theories/default", line)
+                self.assertNotIn("Premises", line)
+            for line in mine[zlib_unit]:
+                self.assertIn(" @@theories/default projects/zlib/", line)
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_check_units_checks_a_harness_at_its_own_model_in_its_checker_and_its_sibling_in_its_project_s(self):
+        """OSSV-775 (R1: oft check, pr.yml's check job), on the shared fixture, where zlib/checksum_fuzzer stands for
+        pub/own and zlib/api-driver for pub/sib: python3 -m oft.unitmodel names each unit's checker, so pub/own is
+        checked in the checker its harness.yaml names, and check.py's notice before it names that model, that checker
+        and that harness.yaml (UnitModel.where); pub/sib is checked in pub's, its notice naming pub's project.yaml;
+        and dflt's unit in release.yaml's, with no notice.  Each checker is pulled once.  Both of pub's units are at
+        another model, so each builds of theories/ only the files that compile at every model, in a view that holds
+        them and theories/dune alone; dflt's unit builds and views all of theories/.  A harness.yaml that names one
+        block alone fails the job before any image is pulled, naming that file."""
+        units = (OWN, SIB, DFLT)
+        with self.prepared("ready") as t:
+            place_binaries(t, "json", "fuzzer-parse_bjdata")
+            t.write("theories/Premises.v", "Definition premise := 0.\n")
+            t.write("theories/dune", "(rocq.theory (name OssFuzzTheorems.Core))\n")
+            pub_fixture(t)
+            tl = self.tools()
+            release = t.yaml("release.yaml")["images"]["checker"]
+            r, calls = self._check_units(t, tl, UNITS=" ".join(units), PROOF_UNITS='""')
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual([l for l in calls.splitlines() if l.startswith("docker pull ")],
+                             ["docker pull --quiet " + c for c in (release, A_CHECKER, B_CHECKER)])
+            lines = calls.splitlines()
+            runs = {u: next(l for l in lines if " --facts-from /facts %s --parts " % u in l) for u in units}
+            for u, checker in ((OWN, B_CHECKER), (SIB, A_CHECKER), (DFLT, release)):
+                self.assertTrue(runs[u].endswith(":/pydeps:ro %s python3 -m oft.check --root /work --facts-from /facts "
+                                                 "%s --parts statements" % (checker, u)), runs[u])
+            self.assertIn("%s: model %s, checker %s (%s)\n" % (OWN, B_COMMIT, B_CHECKER, OWN_YAML), r.stdout)
+            self.assertIn("%s: model %s, checker %s (%s)\n" % (SIB, A_COMMIT, A_CHECKER, PUB_YAML), r.stdout)
+            self.assertEqual(r.stdout.count(": model "), 2, r.stdout)
+
+            def theories(unit):
+                """The mount points under /work/theories of unit's build."""
+                return sorted(m.split(":")[1] for m in re.findall(r"-v (\S+)", runs[unit]) if ":/work/theories" in m)
+            core = ["/work/theories/Images.v", "/work/theories/Shapes.v", "/work/theories/dune"]
+            self.assertEqual({u: theories(u) for u in units}, {OWN: core, SIB: core, DFLT: ["/work/theories"]})
+            builds = [l for l in tl.calls().splitlines() if l.startswith("dune build")]
+            mine = {u: [l for l in builds if " projects/%s/" % u in l] for u in units}
+            self.assertTrue(all(mine.values()), builds)
+            for u in units:
+                for line in mine[u]:
+                    if u == DFLT:
+                        self.assertIn(" @@theories/default projects/%s/" % u, line)
+                        continue
+                    self.assertIn(" theories/Shapes.vo theories/Images.vo projects/%s/" % u, line)
+                    self.assertNotIn("@@theories/default", line)
+                    self.assertNotIn("Premises", line)
+            for block, other in (("semantics", "images"), ("images", "semantics")):
+                with self.subTest(block=block):
+                    name_harness_model(t, blocks=(block,))
+                    r, calls = self._check_units(t, tl, UNITS=" ".join(units), PROOF_UNITS='""')
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertIn("oft.unitmodel: %s: names %s and no %s" % (OWN_YAML, block, other), r.stderr)
+                    self.assertIn("so none is checked", r.stderr)
+                    self.assertEqual(calls, "")
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_sibling_at_its_own_model_is_mounted_as_its_filtered_copy(self):
+        """OSSV-775 plan, D6 (R3 of OSSV-775), on the shared fixture: every view of pub/sib holds pub/own's
+        harness.yaml, which names a model, as the filtered copy unitpaths writes (--siblings-to: its text less its two
+        blocks and the blank and comment lines directly above them, unitmodel.strip_model), the text keys._project
+        digests, and never the tree's; pub/own's own view holds its harness.yaml whole, from the tree, in its statement
+        folder; and pub/sib's harness.yaml, which names none, is mounted whole from the tree in both.  The bytes are
+        those the containers were given (FAKE_DOCKER_KEEP).  python3 -m oft.unitpaths without --siblings-to refuses a
+        view with such a sibling, naming the file, so that no caller mounts the tree's copy."""
+        with self.prepared("ready") as t:
+            text = t.read(OWN_YAML)
+            pub_fixture(t)
+            whole = t.read(OWN_YAML)
+            self.assertNotEqual(whole, text)
+            self.assertEqual(unitmodel.strip_model(whole), text)
+            tl = self.tools()
+            keep = os.path.join(self.d.name, "kept")
+            os.makedirs(keep)
+            r, calls = self._check_units(t, tl, UNITS="%s %s" % (OWN, SIB), PROOF_UNITS='""', FAKE_DOCKER_KEEP=keep)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+            def mounts(unit):
+                """{mount point: its source} of unit's build."""
+                line = next(l for l in calls.splitlines() if " --facts-from /facts %s --parts " % unit in l)
+                return dict(reversed(m.split(":", 1)) for m in re.findall(r"-v (\S+)", line))
+
+            def seen(unit, rel):
+                """What unit's build was given at /work/rel."""
+                with open(os.path.join(keep, unit.replace("/", "__") + ".statements", rel), encoding="utf-8") as f:
+                    return f.read()
+            work = os.path.realpath(t.root)
+            own, sib = mounts(OWN), mounts(SIB)
+            self.assertRegex(sib["/work/%s:ro" % OWN_YAML], r"/check-units\.\w+/siblings/%s\Z" % re.escape(OWN_YAML))
+            self.assertEqual(own["/work/%s:ro" % OWN_YAML], os.path.join(work, OWN_YAML))
+            for unit in (own, sib):
+                self.assertEqual(unit["/work/%s:ro" % SIB_YAML], os.path.join(work, SIB_YAML))
+            self.assertEqual(seen(SIB, OWN_YAML), text)
+            self.assertEqual(seen(OWN, OWN_YAML), whole)
+            self.assertEqual(seen(OWN, SIB_YAML), seen(SIB, SIB_YAML))
+            self.assertEqual(seen(SIB, SIB_YAML), t.read(SIB_YAML))
+            # the command line: without --siblings-to it refuses the view; with it, it writes the copy and lists the
+            # path, whose mount is the copy
+            env = dict(os.environ, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
+                __file__)))), PYTHONDONTWRITEBYTECODE="1")
+            argv = [sys.executable, "-m", "oft.unitpaths", "--root", t.root, "--part", "findings"]
+            done = subprocess.run(argv + [SIB], capture_output=True, text=True, env=env)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertIn("%s may name a model" % OWN_YAML, done.stderr)
+            self.assertIn("give --siblings-to DIR", done.stderr)
+            self.assertEqual(done.stdout, "")
+            copies = os.path.join(self.d.name, "copies")
+            done = subprocess.run(argv + ["--siblings-to", copies, SIB], capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn(OWN_YAML, done.stdout.splitlines())
+            with open(os.path.join(copies, OWN_YAML), encoding="utf-8") as f:
+                self.assertEqual(f.read(), text)
+            self.assertEqual(sorted(os.path.relpath(os.path.join(dp, n), copies) for dp, _d, fs in os.walk(copies)
+                                    for n in fs), [OWN_YAML])
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_check_units_builds_a_per_project_proof_library_by_these_tools_rule(self):
         """The same in the per-project layout (review F2): the library is projects/<p>/<h>/proofs/lib/, and its view's
         proofs folder is a read-only mount too, so check-units.sh writes this tool's lib/dune there before the view;
         the check loads the unit's facts in its view (--facts-from) with that library (Tree.proof_libs, review F3)."""
         rel = "projects/zlib/checksum_fuzzer/proofs/lib/dune"
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertFalse(os.path.lexists(t.path("proofs/zlib/checksum_fuzzer")))
@@ -1316,14 +1824,18 @@ class Check(unittest.TestCase):
             self.assertEqual(check._loadpath("/b", h), want)
             self.assertEqual((h.tree.namespace, h.tree.opam_stem), ("OSSVerify", "oss-verify"))
 
+
+class CheckLibraries(CheckCase, unittest.TestCase):
+    """check-units.sh on a proof library under a renamed namespace and in a read-only view, the facts of a per-project
+    unit, rocqchk on the statements, the published binaries a check is asked for, and a harness library built once."""
+
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_check_units_checks_a_renamed_per_project_unit(self):
         """check-units.sh on a tree whose release.yaml names another namespace: step 1b writes the proof library's
         dune in the new names, the view's dune-project keeps the new packages, the facts carry the names into the
         view, and every tool call names the new namespace and never the old one."""
         rel = "projects/zlib/checksum_fuzzer/proofs/lib/dune"
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             rename_namespace(t)
             self.assertEqual(t.generate(), 0, t.last_output)
             self._two_proofs_and_a_library(t)
@@ -1347,7 +1859,7 @@ class Check(unittest.TestCase):
     def test_facts_from_loads_a_per_project_unit_with_its_proof_library(self):
         """load_unit takes the unit's layout from the view, which holds that unit alone, and its proof library from
         it (review F3): in a ported tree, the library is the per-project one, and the facts --facts-to wrote match."""
-        with tree() as t:
+        with self.prepared("rendered") as t:
             self._two_proofs_and_a_library(t)
             self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
             self.assertEqual(t.generate(), 0, t.last_output)
@@ -1369,9 +1881,7 @@ class Check(unittest.TestCase):
         read-only, so check-units.sh writes these tools' lib/dune on the host before the view is made, and the proofs
         pass with this tool's rule.  A lib/dune that is a symbolic link is not written through: the check refuses it."""
         rel = "proofs/zlib/checksum_fuzzer/lib/dune"
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             want = t.read(rel)
             t.write(rel, want + "(rule (targets Base.vo) (action (copy x Base.vo)))\n")
             tl = self.tools()
@@ -1386,9 +1896,7 @@ class Check(unittest.TestCase):
             self.assertNotIn("%s: written as this oft generate renders it" % rel, r.stdout)
         self.d.cleanup()
         self.d = tempfile.TemporaryDirectory()
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             outside = os.path.join(self.d.name, "outside-dune")
             with open(outside, "w") as f:
                 f.write("(rule)\n")
@@ -1404,8 +1912,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_statements_with_rocqchk(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements", rocqchk=True)
             self.assertEqual(rc, 0, out)
@@ -1413,8 +1920,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_an_axiom_outside_the_allowlist(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools(extra_axiom="Top.cheat")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements", rocqchk=True)
             self.assertEqual(rc, 1)
@@ -1422,41 +1928,26 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_unsafe_fixpoints(self):
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools(unsafe="Top.loop")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements", rocqchk=True)
             self.assertEqual(rc, 1)
             self.assertIn("rocqchk failed", out)
 
     def test_binaries_not_fetched(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
             self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
             self.assert_void(rc, out, "COMPILED 0")
             self.assertIn("run ./oft fetch zlib", out)
 
-    def _another_commits_binary(self, t, build="plain"):
-        """Put another build's bytes where one published ELF of zlib/checksum_fuzzer is, as a bins archive staged
-        at another commit does: the file is in place, and it is not the one harness.yaml pins.  Returns its path."""
-        h = facts.load(t.root).projects["zlib"].harnesses["checksum_fuzzer"]
-        rel, other = h.elf_path(build), h.elf_path("ubsan" if build != "ubsan" else "asan")
-        with open(t.path(other), "rb") as f:
-            bytes_of_another_build = f.read()
-        os.chmod(t.path(rel), 0o644)
-        with open(t.path(rel), "wb") as f:
-            f.write(bytes_of_another_build)
-        return rel
-
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_proofs_run_refuses_a_binary_that_is_not_the_pinned_one(self):
         """OSSV-462.  `--parts proofs` with no statements part compared nothing with harness.yaml, so
         the farm's split per-proof jobs (`--parts proofs --statements S`) compiled the images of whatever ELF the
         staged archive held, and dune, which reads no hash, let that pass."""
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
             rel = self._another_commits_binary(t)
             rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs")
@@ -1469,9 +1960,7 @@ class Check(unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_proofs_run_passes_on_the_binaries_the_tree_pins(self):
         """The same run on the archive this tree pins: the check goes through and the proof is checked."""
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs")
             self.assertEqual(rc, 0, out)
@@ -1482,9 +1971,7 @@ class Check(unittest.TestCase):
     def test_a_statements_and_proofs_run_refuses_it_before_the_statements_compile(self):
         """The part set that did compare them refused only in its statements step, and the proofs of the unit
         compiled after it; now the unit is refused before anything of it is built."""
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
             rel = self._another_commits_binary(t)
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
@@ -1497,9 +1984,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_statements_and_proofs_run_passes_on_the_binaries_the_tree_pins(self):
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools()
             rc, out = run(check.run, t.root, [self.ZLIB], parts="statements,proofs")
             self.assertEqual(rc, 0, out)
@@ -1510,9 +1995,7 @@ class Check(unittest.TestCase):
     def test_a_split_proof_process_refuses_it_too_with_the_facts_of_the_unit(self):
         """The farm's split runs each statement's proof in a process of its own, with --facts-from; the pins come
         from the harness.yaml the facts were written from, so that process refuses the wrong binary as well."""
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             self.tools()
             d = self._facts_dir()
             self.assertEqual(run(check.run, t.root, [self.ZLIB], facts_to=d)[0], 0)
@@ -1525,8 +2008,7 @@ class Check(unittest.TestCase):
     def test_a_findings_run_is_not_asked_for_the_published_binaries(self):
         """findings runs the unpatched binaries and checks each against unpatched.yaml itself (check_finding); its
         view holds no projects/<p>/bin, so the published pins are not its to answer for."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             self.tools()
             self._another_commits_binary(t)
             rc, out = run(check.run, t.root, [self.ZLIB], parts="findings")
@@ -1535,26 +2017,9 @@ class Check(unittest.TestCase):
             self.assertIn("nothing to check for parts findings", out)
             self.assertEqual(rc, 1, out)
 
-    def _proof(self, t, body="Theorem plain_halts_holds : True. Proof. exact I. Qed.\n", s="plain_halts"):
-        st = next(x for x in facts.load(t.root).statements() if x.id == "zlib/checksum_fuzzer/" + s)
-        t.put_yaml("proofs/zlib/checksum_fuzzer/%s/proof.yaml" % s, {
-            "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint})
-        t.write("proofs/zlib/checksum_fuzzer/%s/Proof.v" % s, body)
-        self.assertEqual(t.generate(), 0, t.last_output)
-
-    LIB_MOD = "OssFuzzTheorems.Proofs.zlib.checksum_fuzzer.lib"
-
-    def _two_proofs_and_a_library(self, t):
-        t.write("proofs/zlib/checksum_fuzzer/lib/Base.v", "Definition one := 1.\n")
-        t.write("proofs/zlib/checksum_fuzzer/lib/Sub/Deep.v", "Definition two := 2.\n")
-        self._proof(t)
-        self._proof(t, "Theorem plain_halts_may_fail_holds : True. Proof. exact I. Qed.\n", s="plain_halts_may_fail")
-
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_harness_library_is_built_once_by_dune_and_is_on_every_load_path(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 0, out)
@@ -1576,16 +2041,14 @@ class Check(unittest.TestCase):
                 self.assertIn(mapping, c)
             self.assertNotIn("rocqchk", tl.calls(), "rocqchk runs only when asked")
 
-    def _lib_dir(self, t, ported=False):
-        """Where compile_lib's dune build leaves the library (with ported, in the per-project layout): root's _build
-        copy of it, on every proof's -Q path."""
-        return t.path("_build", "default", self.NEW_LIB if ported else "proofs/zlib/checksum_fuzzer/lib")
+
+class CheckProofs(CheckCase, unittest.TestCase):
+    """The proofs of a unit: in processes of their own (--proof-jobs), --statements and --lib, what a proof library
+    and the folders above it may hold, rocqchk over a harness's proofs, and a library that does not compile."""
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_proof_jobs_check_each_statement_in_a_process_of_its_own_after_one_library_build(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs", proof_jobs=2)
             self.assertEqual(rc, 0, out)
@@ -1613,10 +2076,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_proof_jobs_hand_each_process_the_build_of_a_new_layout_library(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
-            self._ported(t)
+        with self.prepared("ported") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements,proofs", proof_jobs=2)
             self.assertEqual(rc, 0, out)
@@ -1641,9 +2101,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_proof_jobs_a_statement_whose_process_does_not_prove_it_fails(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             self.tools(wrapper_fails=True)
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs", proof_jobs=2)
             self.assertEqual(rc, 1, out)
@@ -1666,9 +2124,7 @@ class Check(unittest.TestCase):
                     '  pass) echo "$line"; exit 0 ;;\n  silent) echo "compiled"; exit 0 ;;\n'
                     '  line1) echo "$line"; exit 1 ;;\n  killed) echo "$line"; kill -9 $$ ;;\nesac\n')
         os.chmod(stub, 0o755)
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             self.tools()
             for mode, rc_want, why in (("pass", 0, None), ("silent", 1, "its process exited 0 without check_proof's "
                                        "line for zlib/checksum_fuzzer/%s"), ("line1", 1, "its process exited 1"),
@@ -1691,9 +2147,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_proof_jobs_a_library_that_does_not_build_fails_each_proof_and_starts_no_process(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools(dune_fails_on="/lib/")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs", proof_jobs=2)
             self.assertEqual(rc, 1)
@@ -1717,9 +2171,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_statements_names_only_statements_with_a_proof(self):
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs", statements=["plain_halts"])
             self.assertEqual(rc, 0, out)
@@ -1738,9 +2190,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_lib_is_used_only_when_it_holds_the_library_s_own_sources(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 0, out)
@@ -1768,10 +2218,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_lib_of_a_new_layout_harness_is_only_this_checkout_s_build_of_its_library(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
-            self._ported(t)
+        with self.prepared("ported") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 0, out)
@@ -1801,13 +2248,11 @@ class Check(unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_lib_for_a_harness_with_no_library_names_where_its_layout_keeps_one(self):
         for ported, folder in ((False, "proofs/zlib/checksum_fuzzer"), (True, "projects/zlib/checksum_fuzzer/proofs")):
-            with self.subTest(ported=ported), tree() as t:
-                self.d.cleanup()
-                self.d = tempfile.TemporaryDirectory()
-                self.ready(t)
-                self._proof(t)
+            self.d.cleanup()
+            self.d = tempfile.TemporaryDirectory()
+            with self.subTest(ported=ported), self.prepared("proof") as t:
                 if ported:
-                    self._ported(t)
+                    port_layout(t)
                 tl = self.tools()
                 lib = os.path.join(self.d.name, "lib")
                 os.makedirs(lib)
@@ -1817,27 +2262,6 @@ class Check(unittest.TestCase):
                 self.assertIn("FAIL %s/plain_halts: --lib names %s, but projects/zlib/checksum_fuzzer has no proof "
                               "library (%s/lib)" % (folder, lib, folder), out)
                 self.assertNotIn("rocq compile", tl.calls())
-
-    def _ported(self, t):
-        """Move t to the per-project layout, as `oft port-layout` does, and render it again: its proofs folder gets
-        its barrier dune."""
-        self.assertEqual(port.port_worktree(t.root, out=io.StringIO()), 0)
-        self.assertEqual(t.generate(), 0, t.last_output)
-
-    def _refused_with(self, rel, text, ported=False, mode="w"):
-        """check's output for a harness library that also holds file rel (with ported, in the per-project layout),
-        written with text (with mode "a", text added to the file there); nothing is built."""
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
-            if ported:
-                self._ported(t)
-            t.write(rel, text, mode)
-            tl = self.tools()
-            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
-            self.assert_void(rc, out, "COMPILED 0")
-            self.assertNotIn("dune build", tl.calls())
-            return out
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_harness_library_with_a_build_file_of_its_own_is_refused(self):
@@ -1860,14 +2284,9 @@ class Check(unittest.TestCase):
                 out = self._refused_with(rel, "(subdir lib (rule (targets Base.vo) (action (copy x Base.vo))))\n")
                 self.assertIn("%s: no directory above a proof library holds a build file" % rel, out)
 
-    NEW_LIB = "projects/zlib/checksum_fuzzer/proofs/lib"
-
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_new_layout_library_accepts_the_barrier_and_the_statement_dune_above_it(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
-            self._ported(t)
+        with self.prepared("ported") as t:
             self.assertEqual(t.read("projects/zlib/checksum_fuzzer/proofs/dune"), generate.barrier_dune())
             h = facts.load(t.root).projects["zlib"].harnesses["checksum_fuzzer"]
             self.assertEqual(t.read("projects/zlib/checksum_fuzzer/dune"), generate.harness_dune(h))
@@ -1913,10 +2332,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_with_rocqchk_a_new_layout_harness_is_named_by_its_proofs_folder(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
-            self._ported(t)
+        with self.prepared("ported") as t:
             self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs", rocqchk=True)
             self.assertEqual(rc, 0, out)
@@ -1925,6 +2341,7 @@ class Check(unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_symbolic_link_above_a_harness_library_is_refused(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             self.ready(t)
             self._two_proofs_and_a_library(t)
             os.rename(t.path("proofs/zlib/checksum_fuzzer"), t.path("elsewhere"))
@@ -1937,9 +2354,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_symbolic_link_in_a_harness_library_is_refused(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             os.makedirs(t.path("elsewhere"))
             t.write("elsewhere/dune", "(rule)\n")
             os.symlink(t.path("elsewhere"), t.path("proofs/zlib/checksum_fuzzer/lib/x"))
@@ -1952,9 +2367,7 @@ class Check(unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_lib_dune_is_built_as_this_tool_renders_it(self):
         # a tree rendered by other tools (a maintainer's change to the template) is built with this tool's rule
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             rel = "proofs/zlib/checksum_fuzzer/lib/dune"
             want = t.read(rel)
             t.write(rel, want + "(rule (targets Base.vo) (action (copy x Base.vo)))\n")
@@ -1966,9 +2379,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_with_rocqchk_one_run_checks_every_proof_of_a_harness(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs", rocqchk=True)
             self.assertEqual(rc, 0, out)
@@ -1982,9 +2393,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_harness_library_that_does_not_compile_fails_each_proof(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools(dune_fails_on="Deep.vo")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 1)
@@ -1996,9 +2405,7 @@ class Check(unittest.TestCase):
     def test_a_library_that_does_not_compile_quotes_the_error_from_deep_in_a_large_log(self):
         """The Release lane's case of 2026-11-02: the one error of a 362,395-line dune log, at line 220,381, among the
         rules dune ran and the warnings it printed.  The FAIL line quotes its block, the error first, and no other."""
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             error = ['File "proofs/zlib/checksum_fuzzer/lib/Sub/Deep.v", line 7, characters 2-9:',
                      "Error: The reference foo was not found in the current environment."]
             body = []   # what dune prints; the log's first line is check's own `$ dune build ...`
@@ -2035,11 +2442,14 @@ class Check(unittest.TestCase):
                           % log, out)
             self.assertLess(len(out), 2 * check.ERROR_BYTES)
 
+
+class CheckWrapperAndFacts(CheckCase, unittest.TestCase):
+    """The wrapper a proof is checked through and the assumptions it prints, the counterexamples, and --facts-to and
+    --facts-from."""
+
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_proof_goes_through_the_wrapper(self):
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 0, out)
@@ -2059,9 +2469,7 @@ class Check(unittest.TestCase):
         """A note the proof makes Rocq print while the wrapper compiles (a #[deprecated] or #[warn] note on the theorem
         that prints "Closed under the global context") is not read: only what Print Assumptions wrote through Redirect
         is, so the axiom the proof rests on still fails it (the Verified Linux team's payload, 2026-10-29)."""
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools(extra_axiom="Top.cheat : False",
                        wrapper_says="Warning: Reference Top.plain_halts_holds is deprecated.\n"
                                     "Closed under the global context\n")
@@ -2088,8 +2496,7 @@ class Check(unittest.TestCase):
     def test_a_bound_proof_s_wrapper_imports_the_notation_its_bound_is_written_in(self):
         """A bound's b reaches the wrapper as `(n # d)`, QArith's notation, which Rocq parses only after QArith is
         imported: without the import every bound proof is refused as not of its statement."""
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             st = next(x for x in facts.load(t.root).statements() if x.id == "zlib/checksum_fuzzer/asan_disagrees_at_most")
             t.put_yaml("proofs/zlib/checksum_fuzzer/asan_disagrees_at_most/proof.yaml", {
                 "schema": "oss-fuzz-theorems/proof/1", "proves": st.id, "fingerprint": st.fingerprint,
@@ -2111,9 +2518,7 @@ class Check(unittest.TestCase):
     def test_rocq_runs_with_the_largest_stack_allowed(self):
         # large proof terms overflow the usual 8 MiB stack: rocq runs with soft = min(hard, 2 GiB), an unlimited hard
         # limit counted as infinite (the CI/CD lead, 2026-11-01), so 2097152 KiB unless the hard limit is lower
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             tl = self.tools()
             soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
             try:
@@ -2128,9 +2533,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_proof_of_another_statement(self):
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools(wrapper_fails=True)
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 1)
@@ -2138,9 +2541,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_an_axiom_outside_the_allowlist_fails_the_proof(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             self.tools(extra_axiom="Top.cheat : False")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 1)
@@ -2151,9 +2552,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_unsafe_fixpoints_in_the_assumptions_fail_the_proof(self):
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             self.tools(unsafe="Top.loop")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assertEqual(rc, 1)
@@ -2192,9 +2591,7 @@ class Check(unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_with_rocqchk_an_axiom_fails_every_proof_of_the_harness(self):
-        with tree() as t:
-            self.ready(t)
-            self._two_proofs_and_a_library(t)
+        with self.prepared("library") as t:
             tl = self.tools(extra_axiom="Top.cheat : False")
             os.remove(os.path.join(self.d.name, "wrapper.out"))
             with open(os.path.join(self.d.name, "wrapper.out"), "w") as f:
@@ -2207,14 +2604,14 @@ class Check(unittest.TestCase):
             self.assertEqual(len([c for c in tl.calls().splitlines() if c.startswith("rocqchk")]), 1)
 
     def test_nothing_to_check(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             t.write("toolchain/allowed-axioms.txt", "x\n")
             rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="proofs")
             self.assert_void(rc, out, "COMPILED 0")
             self.assertIn("nothing to check", out)
 
     def test_a_counterexample_reproduces(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             json_binary(t)
             self.tools()
             rc, out = run(check.run, t.root, ["json/fuzzer-parse_bjdata"], parts="counterexamples")
@@ -2229,7 +2626,7 @@ class Check(unittest.TestCase):
         """OSSV-462: the run is evidence only about the program this tree pins, and the check used to
         ask no more than that the file was there, so an archive staged at another commit reproduced on the wrong
         bytes."""
-        with tree() as t:
+        with self.prepared("rendered") as t:
             rel = json_binary(t)                       # the build the counterexample names, pinned
             json_binary(t, "another commit's bytes", pin=False)   # and then another archive's bytes in its place
             self.tools()
@@ -2243,7 +2640,7 @@ class Check(unittest.TestCase):
     def test_a_counterexample_run_needs_only_the_build_it_names(self):
         """The tree holds the plain build and none of the other three published ones, as a counterexamples view
         may: the run passes, because only the build this counterexample runs has to be the pinned one."""
-        with tree() as t:
+        with self.prepared("rendered") as t:
             json_binary(t)
             self.tools()
             h = facts.load(t.root).projects["json"].harnesses["fuzzer-parse_bjdata"]
@@ -2262,7 +2659,7 @@ class Check(unittest.TestCase):
             self.skipTest("the core file limit cannot be raised here, so this test could not tell")
         resource.setrlimit(resource.RLIMIT_CORE, (raised, hard))
         try:
-            with tree() as t:
+            with self.prepared("rendered") as t:
                 json_binary(t)
                 self.tools()
                 rc, out = run(check.run, t.root, ["json/fuzzer-parse_bjdata"], parts="counterexamples")
@@ -2275,7 +2672,7 @@ class Check(unittest.TestCase):
         self.assertEqual(set(limits), {"0"}, "qemu must start with no core file")
 
     def test_a_counterexample_that_stopped_reproducing(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             json_binary(t)
             t.write("counterexamples/json/fuzzer-parse_bjdata/plain_halts/input.bin", "\0" * 6)
             self.tools()
@@ -2285,35 +2682,6 @@ class Check(unittest.TestCase):
 
     # --facts-to and --facts-from: the facts and rules of the whole tree once, then each unit in a view of its own
 
-    ZLIB, JSON = "zlib/checksum_fuzzer", "json/fuzzer-parse_bjdata"
-    SECOND = "Theorem plain_halts_may_fail_holds : True. Proof. exact I. Qed.\n"
-
-    def _refutation(self, t, s):
-        st = next(x for x in facts.load(t.root).statements() if x.id == "zlib/checksum_fuzzer/" + s)
-        t.put_yaml("proofs/zlib/checksum_fuzzer/%s/proof.yaml" % s, {
-            "schema": "oss-fuzz-theorems/proof/1", "refutes": st.id, "fingerprint": st.fingerprint})
-        t.write("proofs/zlib/checksum_fuzzer/%s/Refutation.v" % s,
-                "Theorem %s_refuted : True. Proof. exact I. Qed.\n" % s)
-        self.assertEqual(t.generate(), 0, t.last_output)
-
-    def _two_units(self, t):
-        """zlib/checksum_fuzzer fetched, with two proofs and a refutation; json/fuzzer-parse_bjdata with the binary its
-        counterexample runs on (and not its other binaries, so its statements fail)."""
-        self.ready(t)
-        self._proof(t)
-        self._proof(t, self.SECOND, s="plain_halts_may_fail")
-        self._refutation(t, "ubsan_halts")
-        json_binary(t)
-
-    def _facts_dir(self):
-        return os.path.join(self.d.name, "facts")
-
-    def _python(self, *args):
-        """python3 args from tools/, as CI runs the checker."""
-        return subprocess.run([sys.executable] + list(args),
-                              cwd=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                              env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), capture_output=True, text=True)
-
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_facts_to_then_facts_from_gives_the_steps_and_verdict_of_a_plain_run(self):
         """zlib/checksum_fuzzer's statements, two proofs and a refutation pass, in the order of harness.yaml;
@@ -2322,8 +2690,7 @@ class Check(unittest.TestCase):
         run: a unit whose published builds are not the ones harness.yaml pins fails whole, and its counterexamples
         are checked by the run that asks for them alone (`--parts counterexamples`), which the test below does."""
 
-        with tree() as t:
-            self._two_units(t)
+        with self.prepared("two units") as t:
             tl = self.tools()
             units = [self.ZLIB, self.JSON]
             rc, out = run(check.run, t.root, units, facts_to=self._facts_dir())
@@ -2357,8 +2724,7 @@ class Check(unittest.TestCase):
         """A plain run fails in the view: it loads the facts of the whole tree, and the view has no release.yaml.  With
         the facts --facts-to wrote from the whole tree, the same check passes there.  Both phases run by the command
         line, the first as `oft check`, the second as check-units.sh runs it."""
-        with tree() as t:
-            self._two_units(t)
+        with self.prepared("two units") as t:
             self.tools()
             d = self._facts_dir()
             r = self._python("-m", "oft", "--root", t.root, "check", self.ZLIB, self.JSON, "--facts-to", d)
@@ -2384,8 +2750,7 @@ class Check(unittest.TestCase):
         finding_yaml = FINDING + "/finding.yaml"
         sources = ("projects/zlib/project.yaml", "projects/zlib/checksum_fuzzer/harness.yaml", proof_yaml, expect_yaml,
                    finding_yaml, UNPATCHED)
-        with tree() as t:
-            self._two_units(t)
+        with self.prepared("two units") as t:
             add_findings(t)
             tl = self.tools()
             d = self._facts_dir()
@@ -2442,15 +2807,13 @@ class Check(unittest.TestCase):
         proof = "proofs/zlib/checksum_fuzzer/plain_halts_may_fail"
         counterexample = "counterexamples/json/fuzzer-parse_bjdata/extra"
         finding = "findings/zlib/checksum_fuzzer/extra"
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             add_findings(t)
             json_binary(t)
             self.tools(dune_fails_on="plain_halts_may_fail")
             d = self._facts_dir()
             self.assertEqual(run(check.run, t.root, [self.ZLIB, self.JSON], facts_to=d)[0], 0)
-            self._proof(t, self.SECOND, s="plain_halts_may_fail")
+            self._proof(t, MAY_FAIL_PROOF, s="plain_halts_may_fail")
             rc, out = run(check.run, t.root, [self.ZLIB], parts="proofs")
             self.assertEqual(rc, 1, out)
             self.assertIn("FAIL %s: %s: dune built no" % (proof, proof), out)
@@ -2470,9 +2833,7 @@ class Check(unittest.TestCase):
     def test_facts_from_compares_the_view_s_files_of_the_parts_it_checks(self):
         """A view of the build part's key holds no findings/: its statements and proofs pass, and its findings fail.  A
         file the facts came from that differs in the view alone fails the unit: the files are read under --root."""
-        with tree() as t:
-            self.ready(t)
-            self._proof(t)
+        with self.prepared("proof") as t:
             add_findings(t)
             self.tools()
             d = self._facts_dir()
@@ -2498,8 +2859,7 @@ class Check(unittest.TestCase):
         """zlib/api-driver has no finding; zlib/checksum_fuzzer has one.  The facts of zlib/api-driver hold none, so a
         view of zlib/api-driver, which holds no file of zlib/checksum_fuzzer, passes with its findings part."""
         api = "zlib/api-driver"
-        with tree() as t:
-            self.ready(t)
+        with self.prepared("ready") as t:
             add_findings(t)
             self.tools()
             d = self._facts_dir()
@@ -2518,8 +2878,7 @@ class Check(unittest.TestCase):
     def test_facts_from_voids_malformed_facts_and_stops_before_the_next_unit(self):
         """Keys missing, data of the wrong type, a statement's data that is not its harness.yaml's, and a proof's
         refutes that is not true or false: no unit receives a verdict from unreadable facts."""
-        with tree() as t:
-            self._two_units(t)
+        with self.prepared("two units") as t:
             self.tools()
             d = self._facts_dir()
             self.assertEqual(run(check.run, t.root, [self.ZLIB, self.JSON], facts_to=d)[0], 0)
@@ -2543,7 +2902,7 @@ class Check(unittest.TestCase):
                     self.assertNotIn(self.JSON, out)
 
     def test_facts_to_writes_nothing_for_a_tree_the_rules_refuse(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             r = t.yaml("release.yaml")
             r["counts"]["binaries"] += 1
             t.put_yaml("release.yaml", r)
@@ -2554,7 +2913,7 @@ class Check(unittest.TestCase):
             self.assertFalse(os.path.exists(self._facts_dir()) and os.listdir(self._facts_dir()), "no file is written")
 
     def test_facts_to_names_a_unit_with_no_harness(self):
-        with tree() as t:
+        with self.prepared("rendered") as t:
             rc, out = run(check.run, t.root, [self.ZLIB, "zlib/no_such_fuzzer"], facts_to=self._facts_dir())
             self.assertEqual(rc, 1, out)
             self.assertIn("zlib/no_such_fuzzer: no such harness\n", out)
@@ -2564,8 +2923,7 @@ class Check(unittest.TestCase):
     def test_facts_from_never_loads_the_tree(self):
         """Neither the facts of the whole tree nor its rules: --facts-to ran them, and a view would fail them.  The
         statements' check of the binaries reads the unit's harness alone, not a fresh load of the tree."""
-        with tree() as t:
-            self._two_units(t)
+        with self.prepared("two units") as t:
             self.tools()
             d = self._facts_dir()
             self.assertEqual(run(check.run, t.root, [self.ZLIB], facts_to=d)[0], 0)
@@ -2704,24 +3062,105 @@ class LogErrors(unittest.TestCase):
         self.assertEqual([l for l in got.splitlines() if l.startswith("oft check")], [])
 
 
-class ReachStep(unittest.TestCase):
+@functools.cache
+def reach_step():
+    """The text of pr.yml's reach step, its script in place of its call (with_scripts), read once a process: pr.yml
+    parsed whole and the script read in took about 0.1 s in the pod for each of the 175 runs of the step below.  No
+    case writes it."""
+    return next(s for s in with_scripts(yamlio.load_file(PR_YML))["jobs"]["plan"]["steps"]
+                if s.get("id") == "reach")["run"]
+
+
+def head_checkout(head, head_release, projects):
+    """Make head/ as the plan job checks it out, and give back BASE: a git repository whose HEAD holds release.yaml
+    with the text head_release (None: no such file) and, with projects, {path: (the base's text, the change's text)}
+    (None: no such file), the change's texts (the made-from block lists HEAD's tree and shows pr.yml at BASE).  BASE
+    is that one commit, or, with projects, the commit before it, which holds the base's texts.  The step takes the
+    changed paths from changed.txt, so the one commit can stand for the base and for the pushed commit."""
+    os.makedirs(head)
+    if head_release is not None:
+        with open(os.path.join(head, "release.yaml"), "w") as f:
+            f.write(head_release)
+
+    def write(side):
+        for rel, texts in (projects or {}).items():
+            path = os.path.join(head, rel)
+            if texts[side] is None:
+                if os.path.exists(path):
+                    os.remove(path)
+                continue
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as f:
+                f.write(texts[side])
+    write(0)
+    base = git_repo(head)
+    if projects:
+        write(1)
+        git_commit(head, "the change")
+    return base
+
+
+class ReachCase:
+    """pr.yml's reach step, run as the workflow runs it (pr_reach_step), for ReachStep and the classes beside it, which
+    share its cases between them so that each class ends within its time: the step itself, its python, git, grep and
+    jq, takes 0.6 to 1.6 s a run in the pod, and the cases run it 175 times, 217 to 228 s in all."""
+
+    # While the class runs: (a folder, {(release.yaml's text, the projects): (head/ in that folder, its BASE)}), each
+    # head/ made by head_checkout at the first case that writes those texts and copied for each case that does
+    # (_head).  The git init, add and commit of head/ took about 0.35 s of each case's 1.0 to 1.7 s in the pod, and
+    # most of the cases write the same texts: the fixture's release.yaml alone, or one change of projects for each
+    # event; a copy takes about 0.08 s.
+    _heads = None
+
+    # projects/curl/project.yaml as the reach step reads it: its `semantics` and `images` blocks (OSSV-769), and
+    # another key; the rest of the file is no business of the step's
+    CURL = "project: curl\nrelease: private\n"
+    SEMANTICS = ("semantics:\n  name: rocq-linux-process-semantics-core\n  version: unreleased\n"
+                 "  repository: https://github.com/theorem-labs/rocq-linux-process-semantics\n  commit: %s\n")
+    IMAGES = "images:\n  checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:%s\n"
+
+    def own(self, commit="c" * 40, digest="5" * 64):
+        return self.CURL + self.SEMANTICS % commit + self.IMAGES % digest
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        made = tempfile.TemporaryDirectory(prefix="oft-reach-heads-")
+        cls.addClassCleanup(made.cleanup)
+        cls._heads = (made.name, {})
+        cls.addClassCleanup(setattr, cls, "_heads", None)
+
+    def _head(self, head, head_release, projects):
+        """head/ (head_checkout's) and its BASE: a copy of the one the class made for these texts; made in place for a
+        caller that runs the step outside the class (test_budgetwit_tools), where no class made any."""
+        if self._heads is None:
+            return head_checkout(head, head_release, projects)
+        top, made = self._heads
+        key = (head_release, tuple(sorted((projects or {}).items())))
+        if key not in made:
+            # a folder of its own, which no later build gets: a build that fails leaves its folder behind, and a name
+            # by the count of the builds made would give the next build of the class that folder
+            at = os.path.join(tempfile.mkdtemp(prefix="head-", dir=top), "head")
+            made[key] = (at, head_checkout(at, head_release, projects))
+        at, base = made[key]
+        shutil.copytree(at, head, symlinks=True)
+        return base
+
     def pr_reach_step(self, head_release, base_release, changed, routed="true", event="pull_request",
-                      old_base_tools=False):
+                      old_base_tools=False, projects=None, run_once=None):
         """pr.yml's reach step, run as the workflow runs it for this event, with this text as the change's
         release.yaml and the base's (None: no such file), these changed paths and the base step's `routed`: (its
         exit, its output, the outputs it wrote).  With old_base_tools, the base's tools are an oft whose plan module
-        has no images_differ.  head/ is a git checkout of one commit, as the plan job's is, and BASE is that commit."""
+        has no images_differ.  head/ is a git checkout of one commit, as the plan job's is, and BASE is that commit;
+        with projects, {path: (the base's text, the change's text)} (None: no such file), BASE is a commit of the
+        base's texts and head/'s one commit after it holds the change's.  run_once is the step's RUN_ONCE, `true` for
+        a pull request into main of a repository whose main merges through a queue; None leaves it unset."""
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "head"))
             os.makedirs(os.path.join(d, "base"))
-            for side, text in (("head", head_release), ("base", base_release)):
-                if text is not None:
-                    with open(os.path.join(d, side, "release.yaml"), "w") as f:
-                        f.write(text)
-            # head/ as the plan job checks it out: a git repository whose HEAD holds what is written there (the
-            # made-from block lists HEAD's tree and shows pr.yml at BASE).  BASE is that one commit.  The step takes
-            # the changed paths from changed.txt, so the one commit can stand for the base and for the pushed commit.
-            base = git_repo(os.path.join(d, "head"))
+            if base_release is not None:
+                with open(os.path.join(d, "base", "release.yaml"), "w") as f:
+                    f.write(base_release)
+            base = self._head(os.path.join(d, "head"), head_release, projects)
             if old_base_tools:
                 os.makedirs(os.path.join(d, "base", "tools", "oft"))
                 for name in ("__init__.py", "plan.py"):
@@ -2739,16 +3178,17 @@ class ReachStep(unittest.TestCase):
             with open(os.path.join(tmp, "changed.txt"), "w", encoding="utf-8", errors="surrogateescape") as f:
                 f.write("".join(rel + "\n" for rel in changed))
             script = os.path.join(d, "reach.sh")
-            step = next(s for s in with_scripts(yamlio.load_file(PR_YML))["jobs"]["plan"]["steps"]
-                        if s.get("id") == "reach")
             with open(script, "w") as f:
-                f.write(step["run"])
+                f.write(reach_step())
             out = os.path.join(d, "output")
             # the step starts python itself, and -B of this process does not reach that child: without this the run
             # leaves tools/oft/__pycache__ behind, which the repository's own lint then refuses
             env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], RUNNER_TEMP=tmp,
                        GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=os.path.join(d, "summary"), BASE=base, ROUTED=routed,
                        GITHUB_EVENT_NAME=event, PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8")  # a runner's locale
+            env.pop("RUN_ONCE", None)
+            if run_once is not None:
+                env["RUN_ONCE"] = run_once
             r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], cwd=d, env=env,
                                capture_output=True, text=True)
             got = {}
@@ -2756,6 +3196,10 @@ class ReachStep(unittest.TestCase):
                 with open(out) as f:
                     got = dict(line.rstrip("\n").split("=", 1) for line in f if "=" in line)
             return r.returncode, r.stdout + r.stderr, got
+
+
+class ReachStepControls(ReachCase, unittest.TestCase):
+    """The reach step runs the controls when release.yaml names other images."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_runs_the_controls_when_release_yaml_names_another_image(self):
@@ -2792,6 +3236,11 @@ class ReachStep(unittest.TestCase):
         rc, output, got = self.pr_reach_step(other_date, base, ["release.yaml"], old_base_tools=True)
         self.assertEqual(rc, 0, output)
         self.assertEqual((got.get("controls"), got.get("checker")), ("true", checker), output)
+
+
+class ReachStepRoutes(ReachCase, unittest.TestCase):
+    """The reach step routes every event by its changed paths: 48 runs of the step in one test, 45 to 54 s in the pod,
+    in a class of its own."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_routes_every_event_by_its_change_alone(self):
@@ -2832,6 +3281,142 @@ class ReachStep(unittest.TestCase):
                     self.assertEqual(rc, 0, output)
                     self.assertEqual((got.get("repository_lint"), got.get("tests"), got.get("controls")), want,
                                      output)
+
+
+class ReachStepRunOnce(ReachCase, unittest.TestCase):
+    """The reach step and the stream_tools job's steps under the run-once rule (RUN_ONCE)."""
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_a_pull_request_into_main_leaves_the_slow_suites_to_its_merge_group(self):
+        """Root R46 of OSSV-276: a test job whose p90 is over 5 billed minutes on pull requests runs in the merge group
+        only, whole, so a slow test runs once.  With RUN_ONCE true (a pull request into main of a repository whose
+        main merges through a queue) the step plans none of the tools' tests with their whole-tree lint, the
+        controls, the farm suites and the made-from records, whatever the change touches; with it false or unset (a
+        merge queue group, a push, a pull request into another base or into a main with no queue) the paths plan
+        them as before.  Each change below plans its job by its paths alone: that is the control."""
+        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
+            release = f.read()
+        record = "projects/zlib/checksum_fuzzer/proofs/provenance/made-from.tsv"
+        proof = "projects/zlib/checksum_fuzzer/proofs/Proof.v"
+        tree = {"dev/stream/bin/test_ossv_job_farm.py": ("x\n", "x\n"), record: ("a\tb\n", "a\tc\n"),
+                proof: ("x\n", "y\n")}
+        cases = [
+            # (what the change touches, its paths, the outputs its paths plan, and their values then)
+            ("a workflow and a tool", [".github/workflows/pr.yml", "tools/oft/lint.py"],
+             ("repository_lint", "tests", "controls"), ("true", "true", "true")),
+            ("a file a farm suite reads", ["dev/stream/bin/ossv-job-farm"], ("farm_tests",), ("true",)),
+            ("a made-from record", [record], ("made_from",), ("true",)),
+            ("a proof of a unit with a made-from record", [proof], ("made_from_proofs",),
+             ('["projects/zlib/checksum_fuzzer"]',)),
+        ]
+        for name, changed, outputs, routed in cases:
+            for event, run_once in (("pull_request", "true"), ("pull_request", "false"), ("pull_request", None),
+                                    ("merge_group", "false"), ("push", "false")):
+                with self.subTest(case=name, event=event, run_once=run_once):
+                    rc, output, got = self.pr_reach_step(release, release, changed, event=event, projects=tree,
+                                                         run_once=run_once)
+                    self.assertEqual(rc, 0, output)
+                    once = {"repository_lint": "false", "tests": "false", "controls": "false",
+                            "farm_tests": "false", "made_from": "false", "made_from_proofs": "[]"}
+                    want = tuple(once[o] for o in outputs) if run_once == "true" else routed
+                    self.assertEqual(tuple(got.get(o) for o in outputs), want, output)
+                    said = "run in its merge group, whole, and not here"
+                    self.assertEqual(said in output, run_once == "true", output)
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_the_run_once_rule_holds_for_a_pull_request_into_main_of_a_queued_repository_alone(self):
+        """The reach step's RUN_ONCE and the stream_tools job's test steps read one rule from GitHub's context: a
+        pull request into main of a repository other than theorem-labs/oss-verify-proofs, whose main merges with no
+        queue.  RUN_ONCE is true there and false for every other event, base and repository; each of the four test
+        steps of stream_tools is skipped there and runs everywhere else (and after a failed step, by !cancelled()), in
+        a job whose base/ holds the blobs step's script (that step's own condition: the test after this one) and whose
+        env holds NS_TEST_OLD, as the step before them sets it from dev/stream/data/test-commits.env.  Without it (a
+        tree without that file, the public one) the two steps of the proofs clone skip everywhere."""
+        from oft.tests.test_facts_review_gate import evaluate
+        jobs = with_scripts(yamlio.load_file(PR_YML))["jobs"]
+        reach = next(s for s in jobs["plan"]["steps"] if s.get("id") == "reach")
+        tests = {"the stream tools' tests", "a proofs clone of the four commits the lane/tools tests read",
+                 "the other three commits, and the blobs the tests read",
+                 "the bin/, lane/ and cloudbuild/ tests that need no lane VM"}
+        steps = [s for s in jobs["stream_tools"]["steps"] if s.get("name") in tests]
+        clone = {"a proofs clone of the four commits the lane/tools tests read",
+                 "the other three commits, and the blobs the tests read"}
+        env = {"NS_TEST_OLD": "0" * 40}
+        self.assertEqual(len(steps), len(tests), [s.get("name") for s in jobs["stream_tools"]["steps"]])
+        # any repository but the public one merges main through a queue (as required's QUEUED reads it)
+        internal, public = "example/a-copy-whose-main-merges-through-a-queue", "theorem-labs/oss-verify-proofs"
+        contexts = [
+            ("pull_request", "main", internal, True), ("pull_request", "release/1", internal, False),
+            ("pull_request", "main", public, False), ("merge_group", "", internal, False),
+            ("push", "", internal, False), ("workflow_dispatch", "", internal, False),
+        ]
+        for event, base, repository, once in contexts:
+            github = {"event_name": event, "base_ref": base, "repository": repository}
+            with self.subTest(event=event, base=base, repository=repository):
+                self.assertEqual(evaluate(reach["env"]["RUN_ONCE"], {}, github=github), once)
+                # a job that made base/: hashFiles of the blobs step's script finds it
+                held = {"hashFiles": lambda *paths: "the hash of the files"}
+                for s in steps:
+                    self.assertEqual(evaluate(s["if"], {}, github=github, env=env, extra=held), not once, s["name"])
+                    self.assertEqual(evaluate(s["if"], {"x": {"result": "failure"}}, github=github, env=env,
+                                              extra=held), not once, s["name"])
+                    self.assertFalse(evaluate(s["if"], {}, cancelled=True, github=github, env=env, extra=held),
+                                     s["name"])
+                    if s["name"] in clone:
+                        self.assertFalse(evaluate(s["if"], {}, github=github, env={"NS_TEST_OLD": ""}, extra=held),
+                                         s["name"])
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_the_blobs_step_of_stream_tools_runs_only_where_base_holds_its_script(self):
+        """The step that fetches the blobs the lane/tools tests read is the call of the base's
+        stream-tools-test-blobs.sh, in base/, which the job's checkout of the plan's base makes.  Its text before it
+        was a call needed nothing of base/, so a job that failed before base/ was there (its checkout of head/, the
+        test of the plan's base, or that checkout) still ran it, by !cancelled(); the call cannot open its script
+        there and fails a second step.  So the step's condition is the run-once rule (the test above), the commits
+        the step fetches (NS_TEST_OLD in the job's env, as the test above gives it) and hashFiles of the very script
+        the step calls, which GitHub reads under GITHUB_WORKSPACE, where base/ is: with no base/ the step is skipped,
+        after a failed step as after none; with base/ holding the script it runs.  A release's tree has no such
+        script: the cut removes it (release_tree.INTERNAL), since it holds the ids of two internal commits, and so on
+        public main the step is skipped.  There base/ holds a stand-in, since hashFiles reads only whether the file
+        is there.  The condition's own subtest is the control: a call with no hashFiles of its script, or with
+        hashFiles of another file, fails it in either tree."""
+        from oft.tests.helpers import SCRIPT_CALL
+        from oft.tests.test_check_logs import hash_files
+        from oft.tests.test_facts_review_gate import evaluate
+        step = next(s for s in yamlio.load_file(PR_YML)["jobs"]["stream_tools"]["steps"]
+                    if s.get("name") == "the other three commits, and the blobs the tests read")
+        call = SCRIPT_CALL.fullmatch(step["run"])
+        self.assertIsNotNone(call, step["run"])
+        rule = ("!cancelled() && env.NS_TEST_OLD != '' && !(github.event_name == 'pull_request' "
+                "&& github.base_ref == 'main' && github.repository != 'theorem-labs/oss-verify-proofs')")
+        with self.subTest(part="the condition is the run-once rule and the script the step calls"):
+            self.assertEqual(" ".join(step["if"].split()),
+                             "${{ " + rule + f" && hashFiles('base/{call.group(1)}') != '' " + "}}")
+        # a merge queue group, which the run-once rule runs the step for
+        github = {"event_name": "merge_group", "base_ref": "", "repository": "example/a-copy-of-the-repository"}
+        with tempfile.TemporaryDirectory(prefix="oft-test-") as ws:
+            def runs(needs):
+                return evaluate(step["if"], needs, github=github, env={"NS_TEST_OLD": "0" * 40},
+                                extra={"hashFiles": hash_files(ws)})
+            for needs in ({}, {"x": {"result": "failure"}}):
+                with self.subTest(base="none", failed=bool(needs)):
+                    self.assertFalse(runs(needs))
+            script = os.path.join(ws, "base", call.group(1))
+            os.makedirs(os.path.dirname(script))
+            # this tree's script, or a stand-in in a tree without it
+            source = os.path.join(REPO, call.group(1))
+            if os.path.isfile(source):
+                shutil.copy(source, script)
+            else:
+                with open(script, "w", encoding="utf-8") as f:
+                    f.write("# a stand-in for %s, which this tree does not have\n" % call.group(1))
+            for needs in ({}, {"x": {"result": "failure"}}):
+                with self.subTest(base="holds the script", failed=bool(needs)):
+                    self.assertTrue(runs(needs))
+
+
+class ReachStepDune(ReachCase, unittest.TestCase):
+    """The reach step on a change of a dune file."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_a_proof_s_generated_dune_file_alone_runs_no_controls(self):
@@ -2874,14 +3459,14 @@ class ReachStep(unittest.TestCase):
                 self.assertEqual(rc, 0, output)
                 self.assertEqual(got.get("controls"), controls, output)
 
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
-        """A path under theories/ or toolchain/, a quoted one too, and release.yaml run that job; nothing else does.
-        theories/ alone has it compile theories/.  A release.yaml whose images.checker is not the base's is a checker
-        repin, one whose images.runner is not the base's a runner repin, and one either side the step cannot read is
-        both; another key is neither, and each image's move is its own.  Every change that moves either image runs
-        the job, on a pull request and in a merge queue group alike.  A run with no base to compare with (routed
-        false) reads every path of the tree as changed, theories/ among them, and each image as a repin."""
+
+class LpsPinCases(ReachCase):
+    """ReachCase, and the cases of the reach step's answer for the lps_pin job on a change of the pins or theories,
+    which a pull request and a merge queue group each run: their 37 runs of the step take 56 s in the pod together."""
+
+    def pins_or_theories_for_the_lps_pin_job(self, event):
+        """The cases of test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job, run for event;
+        the fixture's release.yaml, which they compare with."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             base = f.read()
         other_checker = base.replace("1" * 64, "a" * 64)
@@ -2925,15 +3510,188 @@ class ReachStep(unittest.TestCase):
                  ("false", "false", "false", "false")),
                 ("a file named release.yaml elsewhere", base, base, ["docs/release.yaml"],
                  ("false", "false", "false", "false"))):
-            for event in ("pull_request", "merge_group"):
-                with self.subTest(case=name, event=event):
-                    rc, output, got = self.pr_reach_step(head_release, base_release, changed, event=event)
-                    self.assertEqual(rc, 0, output)
-                    self.assertEqual((got.get("lps_pin"), got.get("theories"), got.get("checker_repin"),
-                                      got.get("runner_repin")), want, output)
+            with self.subTest(case=name, event=event):
+                rc, output, got = self.pr_reach_step(head_release, base_release, changed, event=event)
+                self.assertEqual(rc, 0, output)
+                self.assertEqual((got.get("lps_pin"), got.get("theories"), got.get("checker_repin"),
+                                  got.get("runner_repin")), want, output)
+        return base
+
+
+class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
+    """The reach step's answer for the lps_pin job on a pull request, and for a run with no base to compare with."""
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
+        """A path under theories/ or toolchain/, a quoted one too, and release.yaml run that job; nothing else does.
+        theories/ alone has it compile theories/.  A release.yaml whose images.checker is not the base's is a checker
+        repin, one whose images.runner is not the base's a runner repin, and one either side the step cannot read is
+        both; another key is neither, and each image's move is its own.  Every change that moves either image runs
+        the job, on a pull request and in a merge queue group alike.  A run with no base to compare with (routed
+        false) reads every path of the tree as changed, theories/ among them, and each image as a repin.  This test
+        runs the cases (LpsPinCases) on a pull request, and ReachStepLpsPinMergeGroup's runs them in a merge queue
+        group."""
+        base = self.pins_or_theories_for_the_lps_pin_job("pull_request")
         rc, output, got = self.pr_reach_step(base, base, ["theories/Shapes.v"], routed="false", event="push")
         self.assertEqual((rc, got.get("lps_pin"), got.get("theories"), got.get("checker_repin"),
                           got.get("runner_repin")), (0, "true", "true", "true", "true"), output)
+
+
+class ReachStepLpsPinMergeGroup(LpsPinCases, unittest.TestCase):
+    """The reach step's answer for the lps_pin job in a merge queue group."""
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_a_merge_queue_group_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
+        """The cases of test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job, in a merge queue
+        group."""
+        self.pins_or_theories_for_the_lps_pin_job("merge_group")
+
+
+class ReachStepProjectModel(ReachCase, unittest.TestCase):
+    """The reach step runs the lps_pin job for a project's own model and for model.yaml."""
+
+    def project_models_for_the_lps_pin_job(self, event, once):
+        """The cases of test_the_reach_step_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml, run for
+        event; with once, also its checks that are of no event of a case: the resolver's answer each case covers, and
+        the runs for a push with no base and for several project.yaml files.  Its 24 runs of the step take 25 to 45 s
+        in the pod together."""
+        import yaml
+        from oft import unitmodel
+        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
+            release = f.read()
+        rel = "projects/curl/project.yaml"
+        a, b = "a" * 40, "b" * 40
+        # (case, (the base's project.yaml, the change's), changed, (lps_pin, model_yaml, model_projects,
+        # checker_projects))
+        for name, texts, changed, want in (
+                ("model.yaml alone", None, ["tools/oft/model.yaml"], ("true", "true", "[]", "[]")),
+                ("a new project naming its own model", (None, self.own()), [rel],
+                 ("true", "false", '["curl"]', '["curl"]')),
+                ("a project's semantics alone moves", (self.own(a), self.own(b)), [rel],
+                 ("true", "false", '["curl"]', "[]")),
+                ("a project's checker moves", (self.own(), self.own(digest="6" * 64)), [rel],
+                 ("true", "false", '["curl"]', '["curl"]')),
+                ("its published flag alone",
+                 (self.own(), self.own().replace("  commit:", "  published: true\n  commit:")), [rel],
+                 ("true", "false", '["curl"]', "[]")),
+                ("the blocks removed", (self.own(), self.CURL), [rel], ("true", "false", '["curl"]', '["curl"]')),
+                ("one block added alone", (self.CURL, self.CURL + self.SEMANTICS % a), [rel],
+                 ("true", "false", '["curl"]', "[]")),
+                ("a project.yaml that does not parse", (self.own(), "semantics: [\n"), [rel],
+                 ("true", "false", '["curl"]', '["curl"]')),
+                ("another key of project.yaml", (self.own(), self.own() + "homepage: https://curl.se\n"), [rel],
+                 ("false", "false", "[]", "[]")),
+                ("a new project naming neither", (None, self.CURL), [rel], ("false", "false", "[]", "[]")),
+                ("a project.yaml the change does not touch", (self.own(a), self.own(b)), ["docs/checking.md"],
+                 ("false", "false", "[]", "[]"))):
+            with self.subTest(case=name, event=event):
+                rc, output, got = self.pr_reach_step(release, release, changed, event=event,
+                                                     projects={rel: texts} if texts else None)
+                self.assertEqual(rc, 0, output)
+                self.assertEqual((got.get("lps_pin"), got.get("model_yaml"), got.get("model_projects"),
+                                  got.get("checker_projects")), want, output)
+            if not once or texts is None or rel not in changed:
+                continue
+
+            # the resolver's answer, which the lps_pin job reads the head's models with
+            def resolved(text):
+                try:
+                    return unitmodel.resolve(yaml.safe_load(release), None if text is None else yaml.safe_load(text),
+                                             where=rel)
+                except (unitmodel.UnitModelError, yaml.YAMLError):
+                    return "refused"
+            there, here = resolved(texts[0]), resolved(texts[1])
+            with self.subTest(case=name, held="to the resolver's answer"):
+                if there != here or "refused" in (there, here):
+                    self.assertEqual(want[2], '["curl"]')
+                if "refused" not in (there, here) and there.checker != here.checker:
+                    self.assertEqual(want[3], '["curl"]')
+        if not once:
+            return
+        zlib = "projects/zlib/project.yaml"
+        rc, output, got = self.pr_reach_step(release, release, [rel, zlib], routed="false", event="push",
+                                             projects={rel: (None, self.own()), zlib: (None, "project: zlib\n")})
+        self.assertEqual((rc, got.get("lps_pin"), got.get("model_projects"), got.get("checker_projects")),
+                         (0, "true", '["curl"]', '["curl"]'), output)
+        # several project.yaml files of one change, read from the base by one git ls-tree and one git cat-file --batch:
+        # one the base has, one it lacks, one that does not parse there, and one that is a directory there
+        nghttp2, libpng = "projects/nghttp2/project.yaml", "projects/libpng/project.yaml"
+        rc, output, got = self.pr_reach_step(release, release, [rel, nghttp2, libpng, zlib], projects={
+            rel: (self.own(a), self.own(b)), zlib: (None, "project: zlib\n"), nghttp2: ("semantics: [\n", self.own()),
+            libpng + "/x": ("x\n", None)})
+        self.assertEqual((rc, got.get("model_projects"), got.get("checker_projects")),
+                         (0, '["curl", "libpng", "nghttp2"]', '["libpng", "nghttp2"]'), output)
+        self.assertIn("%s: not compared (a tree at " % libpng, output)
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_the_reach_step_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml(self):
+        """A change of tools/oft/model.yaml runs the job (model_yaml), and so does a project.yaml whose `semantics`
+        or `images` differs from the base's, a new project's among them, read with the base's PyYAML: it lists those
+        projects (model_projects) and, of them, those whose images.checker moved (checker_projects), a change of
+        `semantics` alone among the first.  A project.yaml either side that does not parse counts as moved, both
+        blocks.  Another key of project.yaml, or a new project that names neither block, runs nothing.  With no base
+        to compare with, every project that names a block is new.  Its answer covers the resolver's: whenever
+        unitmodel.resolve gives the project another model or checker than the base's, or refuses either side, the
+        project is listed, and whenever it gives another checker on both sides, it is listed as such.  This test runs
+        the cases on a pull request, and the next one in a merge queue group."""
+        self.project_models_for_the_lps_pin_job("pull_request", once=True)
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_a_merge_queue_group_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml(self):
+        """The cases of test_the_reach_step_runs_the_lps_pin_job_for_a_project_s_own_model_and_for_model_yaml, in a
+        merge queue group."""
+        self.project_models_for_the_lps_pin_job("merge_group", once=False)
+
+
+class ReachStep(ReachCase, unittest.TestCase):
+    """The reach step runs the lps_pin job for a harness's own model (OSSV-775), the case test_unitmodel.READERS names
+    in this class.  test_budgetwit_tools runs the step through this class's pr_reach_step (ReachCase's)."""
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_the_reach_step_runs_the_lps_pin_job_for_a_harness_s_own_model(self):
+        """OSSV-775 (R1: pr.yml's plan job): a harness.yaml whose `semantics` or `images` differs from the base's, a new
+        harness's among them, runs the lps_pin job as a project.yaml's does: tools/oft/ci/model-projects.py lists it by
+        its unit, <project>/<harness>, in model_projects, and in checker_projects when its images.checker moved, beside
+        the projects whose project.yaml moved.  Another key of a harness.yaml, a folder of the project's own
+        (layout.NOT_A_HARNESS) and a harness.yaml the change does not list run nothing.  A base without the script
+        counts each listed harness.yaml as moved, both lists, as it counts a project.yaml."""
+        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
+            release = f.read()
+        rel, project = "projects/curl/h1/harness.yaml", "projects/curl/project.yaml"
+        bare, a, b = "project: curl\nharness: h1\nsummary: A fuzz target of curl.\n", "a" * 40, "b" * 40
+
+        def own(commit="c" * 40, digest="5" * 64):
+            return bare + "\n# its own model\n" + self.SEMANTICS % commit + self.IMAGES % digest
+
+        # (case, {path: (the base's text, the change's)}, changed, (lps_pin, model_projects, checker_projects))
+        for name, files, changed, want in (
+                ("a new harness naming its own model", {rel: (None, own())}, [rel],
+                 ("true", '["curl/h1"]', '["curl/h1"]')),
+                ("a harness takes its own model", {rel: (bare, own())}, [rel], ("true", '["curl/h1"]', '["curl/h1"]')),
+                ("a harness's semantics alone moves", {rel: (own(a), own(b))}, [rel], ("true", '["curl/h1"]', "[]")),
+                ("a harness's checker moves", {rel: (own(), own(digest="6" * 64))}, [rel],
+                 ("true", '["curl/h1"]', '["curl/h1"]')),
+                ("the blocks removed", {rel: (own(), bare)}, [rel], ("true", '["curl/h1"]', '["curl/h1"]')),
+                ("its project's and its own move", {rel: (own(a), own(b)), project: (self.own(a), self.own(b))},
+                 [project, rel], ("true", '["curl", "curl/h1"]', "[]")),
+                ("another key of harness.yaml", {rel: (own(), own().replace("A fuzz target", "The fuzz target"))},
+                 [rel], ("false", "[]", "[]")),
+                ("a folder of the project's own", {"projects/curl/bin/harness.yaml": (None, own())},
+                 ["projects/curl/bin/harness.yaml"], ("false", "[]", "[]")),
+                ("a harness.yaml the change does not list", {rel: (own(a), own(b))}, ["docs/checking.md"],
+                 ("false", "[]", "[]"))):
+            for event in ("pull_request", "merge_group"):
+                with self.subTest(case=name, event=event):
+                    rc, output, got = self.pr_reach_step(release, release, changed, event=event, projects=files)
+                    self.assertEqual(rc, 0, output)
+                    self.assertEqual((got.get("lps_pin"), got.get("model_projects"), got.get("checker_projects")),
+                                     want, output)
+        with self.subTest(case="a base without the script"):
+            rc, output, got = self.pr_reach_step(release, release, [rel], old_base_tools=True,
+                                                 projects={rel: (own(a), own(b))})
+            self.assertEqual(rc, 0, output)
+            self.assertEqual((got.get("lps_pin"), got.get("model_projects"), got.get("checker_projects")),
+                             ("true", '["curl/h1"]', '["curl/h1"]'), output)
 
 
 class ImagesDailyRun(unittest.TestCase):
@@ -3009,7 +3767,9 @@ class ImagesDailyRun(unittest.TestCase):
                 rc, output, got = self.plan_step([failed, finished], attested, labels)
                 self.assertEqual(rc, 0, output)
                 self.assertIn("runner ghcr.io/theorem-labs/oss-fuzz-theorems-runner@%s" % finished, output)
-                self.assertEqual(got.get("images"), '["runner"]', output)
+                # one leg per image (the checker has one per model, OSSV-769, and two builds of release.yaml's,
+                # OSSV-582): the runner's stock build
+                self.assertEqual(got.get("images"), '[{"image":"runner","build":"stock"}]', output)
         rc, output, got = self.plan_step([finished], {finished: 1}, {finished: self.PUBLIC_TREE})
         self.assertEqual((rc, got.get("images")), (0, "[]"), output)
 
@@ -3228,6 +3988,40 @@ class Findings(unittest.TestCase):
             self.assertIn("projects/zlib/unpatched-bin/checksum_fuzzer/checksum_fuzzer.asan does not match its SHA-256 "
                           "in findings/zlib/unpatched.yaml (run ./oft fetch --findings zlib)", out)
 
+    def test_a_control_of_the_other_half_of_a_split_statement_is_refused(self):
+        """check_finding reads the first bytes of control.bin (facts.in_half): a control of the other half of a split
+        halts statement (test_scripted_split) would show it nothing whatever it did, so it is refused before the runs
+        are compared; a control of its half is compared as any other.  Lint refuses that control too
+        (rules._finding), so check_finding is called here on the loaded facts, as `oft check --parts findings` calls
+        it on each finding."""
+        from oft.tests.test_scripted_split import COUNTING, DSL, ORDINARY, SPLIT_FINDING, with_split
+        ran = {"exit": 0, "stdout_sha256": hashlib.sha256(b"ran\n").hexdigest(),
+               "stderr_sha256": hashlib.sha256(b"").hexdigest()}
+        with tree() as t:
+            self.ready(t)
+            y = t.yaml(DSL)
+            with_split(y)
+            t.put_yaml(DSL, y)
+            t.put_yaml(SPLIT_FINDING + "/finding.yaml", {
+                "schema": "oss-fuzz-theorems/finding/1", "statements": ["plain_halts"], "state": "open",
+                "summary": "A stand-in finding for these tests; it describes no bug in zlib.", "calls": 1,
+                "input": {"plain": ran}, "control": {"plain": ran}})
+            t.write(SPLIT_FINDING + "/input.bin", ORDINARY, mode="wb")
+            for control, refused in ((ORDINARY + b"c", False), (COUNTING, True)):
+                t.write(SPLIT_FINDING + "/control.bin", control, mode="wb")
+                loaded = facts.load(t.root)
+                h = loaded.projects["zlib"].harnesses["api-driver"]
+                f = loaded.findings["zlib/api-driver/split-stand-in"]
+                out = io.StringIO()
+                with tempfile.TemporaryDirectory(dir=self.d.name) as work:
+                    if refused:
+                        with self.assertRaisesRegex(check.CheckError, "the control is not of plain_halts's half: "
+                                                                      "control.bin asks for counting mode"):
+                            check.check_finding(t.root, h, f, "qemu-riscv64", 30, work, out)
+                    else:
+                        check.check_finding(t.root, h, f, "qemu-riscv64", 30, work, out)
+                        self.assertIn("2 runs match the record", out.getvalue())
+
     def test_a_new_layout_finding_is_checked_against_its_unpatched_yaml(self):
         with tree() as t:
             self.ready(t, ported=True)
@@ -3258,6 +4052,63 @@ class Findings(unittest.TestCase):
             rc, out = self.check(t)
             self.assertEqual(rc, 0, out)
             self.assertIn(FINDING + ": 6 runs match the record; pruned: the input shows no statement false\n", out)
+
+    def record_split_finding(self, statement, input_bytes, control_bytes, state="open"):
+        from oft.tests.test_scripted_split import DSL, SPLIT_FINDING, with_split
+
+        self.tl.put("qemu-riscv64", 'if grep -qax "exit 17" "$2"; then exit 17; fi\n' + QEMU_BY_BUILD)
+        with tree() as t:
+            self.ready(t)
+            harness = t.yaml(DSL)
+            with_split(harness)
+            t.put_yaml(DSL, harness)
+            finding = {"schema": "oss-fuzz-theorems/finding/1", "statements": [statement], "state": state,
+                       "summary": "A stand-in for the scripted driver record tests.", "calls": 1}
+            if state == "pruned":
+                finding["patch"] = "0002-split-stand-in.patch"
+                fixture_patch = t.yaml(FINDING + "/finding.yaml")["patch"]
+                t.write(SPLIT_FINDING + "/" + finding["patch"], t.read(FINDING + "/" + fixture_patch))
+            t.put_yaml(SPLIT_FINDING + "/finding.yaml", finding)
+            t.write(SPLIT_FINDING + "/input.bin", input_bytes, mode="wb")
+            t.write(SPLIT_FINDING + "/control.bin", control_bytes, mode="wb")
+            return run(check.run, t.root, ["zlib/api-driver"], parts="findings", record=True)
+
+    def test_record_counts_a_signal_on_a_counting_input(self):
+        from oft.tests.test_scripted_split import COUNTING, SPLIT_FINDING
+
+        rc, out = self.record_split_finding("plain_halts_counting", COUNTING + b"\nplain: abort\n", COUNTING)
+        self.assertEqual(rc, 0, out)
+        start = "# %s/finding.yaml: add these runs\n" % SPLIT_FINDING
+        self.assertIn(start, out)
+        recorded = yamlio.load(out.split(start, 1)[1].split("\noft check:", 1)[0])
+        self.assertEqual(recorded["input"]["plain"]["signal"], "SIGABRT")
+        self.assertEqual(recorded["input"]["plain"]["exit"], 134)
+        self.assertEqual(recorded["control"]["plain"]["exit"], 0)
+
+    def test_record_refuses_a_counting_input_for_an_open_ordinary_halts(self):
+        from oft.tests.test_scripted_split import COUNTING, ORDINARY
+
+        rc, out = self.record_split_finding("plain_halts", COUNTING + b"\nexit 17\n", ORDINARY)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("the input does not show plain_halts false", out)
+        self.assertNotIn("add these runs", out)
+
+    def test_record_accepts_a_pruned_ordinary_halts_finding_with_a_counting_input(self):
+        from oft.tests.test_scripted_split import COUNTING, ORDINARY, SPLIT_FINDING
+
+        rc, out = self.record_split_finding("plain_halts", COUNTING + b"\nexit 17\n", ORDINARY, state="pruned")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("# %s/finding.yaml: add these runs" % SPLIT_FINDING, out)
+        self.assertIn("exit: 17", out)
+
+    def test_record_refuses_a_signal_on_a_counting_control(self):
+        from oft.tests.test_scripted_split import COUNTING
+
+        aborts = COUNTING + b"\nplain: abort\n"
+        rc, out = self.record_split_finding("plain_halts_counting", aborts, aborts + b"control\n")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("the control does not behave normally", out)
+        self.assertNotIn("add these runs", out)
 
     def test_record_prints_the_runs_to_commit(self):
         with tree() as t:

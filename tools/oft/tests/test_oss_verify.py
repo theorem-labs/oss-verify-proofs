@@ -7,8 +7,8 @@ import subprocess
 import tempfile
 import unittest
 
-from oft import facts, fetch, layout, lint, rules, schema
-from oft.tests.helpers import FIXTURE_RECIPE, build_record, older_shape, tree
+from oft import facts, fetch, layout, lint, rules, schema, yamlio
+from oft.tests.helpers import FIXTURE_RECIPE, build_record, older_shape, recipe_built_zlib, tree
 
 
 PORT = {
@@ -23,6 +23,14 @@ PORT_ASSET = {
     "file": "standin-port.tar.zst",
     "bytes": 1000,
     "sha256": "9" * 64,
+}
+
+# the stand-in project's archives, as its project.yaml pins them (add_standin)
+STANDIN_ASSETS = {
+    "bin": {"release": "v2026.11.0", "file": "standin-bin.tar.zst", "bytes": 1000, "sha256": "e" * 64},
+    "src": {"release": "v2026.11.0", "file": "standin-src.tar.zst", "bytes": 1000, "sha256": "f" * 64},
+    "src_manifest": {"release": "v2026.11.0", "file": "standin-src.MANIFEST.tsv", "bytes": 1000, "sha256": "0" * 64},
+    "port": PORT_ASSET,
 }
 
 def add_standin(t, port=True):
@@ -55,12 +63,7 @@ def add_standin(t, port=True):
             "licence": "GPL-3.0-or-later",
         },
         "harnesses": [{"name": "standin_eval_fuzzer", "status": "included", "origin": "oss-verify"}],
-        "assets": {
-            "bin": {"release": "v2026.11.0", "file": "standin-bin.tar.zst", "bytes": 1000, "sha256": "e" * 64},
-            "src": {"release": "v2026.11.0", "file": "standin-src.tar.zst", "bytes": 1000, "sha256": "f" * 64},
-            "src_manifest": {"release": "v2026.11.0", "file": "standin-src.MANIFEST.tsv", "bytes": 1000, "sha256": "0" * 64},
-            "port": PORT_ASSET,
-        },
+        "assets": STANDIN_ASSETS,
         "build": build,
     })
     t.put_yaml("projects/standin/standin_eval_fuzzer/harness.yaml", {
@@ -349,9 +352,12 @@ def add_go_target(t):
 
 # a port-built build record in the shape docs/adding-a-proof.md gives: the port's project directory and the
 # tools/check manifest under port/, in place of recipe/.  The port's project has no build patches, so its directory has
-# no series, as in oss-verify (docs/project-yaml.md: `*.patch` and `series` are optional)
+# no series, as in oss-verify (docs/project-yaml.md: `*.patch` and `series` are optional).  Its PROVENANCE.yaml names
+# the stand-in's archives as its project.yaml pins them, which every lint compares (lint.check_records_every_lint)
 MAKE_RECORD = {
-    "PROVENANCE.yaml": "schema: x\n",
+    "PROVENANCE.yaml": "schema: x\n" + yamlio.dump({
+        "binary_asset": {k: STANDIN_ASSETS["bin"][k] for k in lint.PIN},
+        "source_asset": {k: {f: STANDIN_ASSETS[k][f] for f in lint.PIN} for k in ("src", "src_manifest")}}),
     "PROVENANCE.md": "# Build record\n",
     "port/manifest.yaml": "project: standin\n",
     "port/projects/standin/Dockerfile": "RUN fetch-commit $SRC/standin\n",
@@ -462,13 +468,11 @@ class Rendering(unittest.TestCase):
             self.assertEqual([str(f) for f in t.lint()], [])
             page = t.read("projects/json/README.md")
             status = t.read("index/STATUS.md")
-            opam = t.read("projects/json/rocq-oss-fuzz-theorems-json.opam")
             dune = t.read("dune-project")
             projects = t.read("index/projects.tsv")
         self.assertIn("OSS Verify builds and OSS-Fuzz does not run", page)
         self.assertIn("statements cover 1 of 1", page)
         self.assertIn("| 2 of 2 |", next(line for line in status.splitlines() if "../projects/json/" in line))
-        self.assertIn("Theorem statements about json's fuzz targets, in Rocq", opam)
         self.assertIn('(synopsis "Theorem statements about json\'s fuzz targets")', dune)
         self.assertIn("; a testcase needs", page)
         self.assertNotIn("an OSS-Fuzz testcase", page)
@@ -522,6 +526,7 @@ class Rendering(unittest.TestCase):
 
     def test_a_port_only_release_omits_the_recipe_source_description(self):
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             add_standin(t)
             # every binary archive port-built, so that release.yaml lists no recipe
             for name in ("zlib", "json"):
@@ -555,7 +560,11 @@ class Rendering(unittest.TestCase):
                 del project["assets"][k]
             t.put_yaml("projects/json/project.yaml", project)
             self.assertEqual(t.generate(), 0, t.last_output)
-            self.assertEqual([str(f) for f in t.lint()], [])
+            # every lint asks a port-built project with a binary archive for its port archive (records), and that
+            # is the one finding of this tree
+            self.assertEqual([str(f) for f in t.lint()],
+                             ["records projects/json/project.yaml: a port-built project's binary archive goes with its "
+                              "port archive, and assets.port is missing"])
             readme = t.read("README.md")
             page = t.read("projects/json/README.md")
         self.assertNotIn("Corresponding source", page)
@@ -1053,7 +1062,7 @@ class GoTargets(unittest.TestCase):
 
     def test_a_go_project_has_no_api_driver(self):
         def api(h):
-            h["origin"] = "this-repository"
+            h["entry"] = "target_run"
         found = self.lint(harness=api)
         self.assertTrue(any("a Go project has no API driver" in f for f in found), found)
 
@@ -1107,6 +1116,166 @@ class GoTargets(unittest.TestCase):
             t.put_yaml("projects/pyhtml/fuzz_html/harness.yaml", harness)
             found = [str(f) for f in t.lint()]
         self.assertTrue(any("stops_with: fail is t.Fatal, t.Error or t.Fail in a Go fuzz test" in f for f in found),
+                        found)
+
+
+def add_json_api_driver(t, origin="oss-verify", name="api-driver"):
+    """add_json_oss_verify_target's fuzz target as an API driver OSS Verify builds as a DSL fuzz target: named `name`
+    (api-driver unless given), entry target_run, its halts statement of any exit status, with `origin`."""
+    add_json_oss_verify_target(t)
+    project = t.yaml("projects/json/project.yaml")
+    project["harnesses"][-1].update(name=name, origin=origin)
+    t.put_yaml("projects/json/project.yaml", project)
+    os.rename(t.path("projects/json/fuzz-extra"), t.path("projects/json", name))
+    rel = "projects/json/%s/harness.yaml" % name
+    h = t.yaml(rel)
+    h.update(harness=name, rocq="OssFuzzTheorems.json." + name.replace("-", "_"), origin=origin, entry="target_run")
+    h["builds"] = {"plain": dict(h["builds"]["plain"], file=name + ".plain")}
+    h["statements"]["plain_halts"]["exits"] = "any"
+    t.put_yaml(rel, h)
+
+
+class ApiDriverOrigin(unittest.TestCase):
+    """The API driver (api-driver) is a DSL fuzz target that OSS Verify builds: origin oss-verify and entry target_run.
+    Origin this-repository is left only on its held placeholder in project.yaml (status not-included, reason held),
+    which has no harness.yaml; no other fuzz target has it, and entry target_run is only on a harness of origin
+    oss-verify."""
+
+    def test_an_api_driver_oss_verify_builds(self):
+        with tree(render=False) as t:
+            add_json_api_driver(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual([str(f) for f in t.lint()], [])
+            # its pages describe it as an API driver, not as a harness the driver calls, and call it the driver
+            # (generate._who): it has no checks (add_json_oss_verify_target), so Statements.v says so of the driver
+            text = t.read("projects/json/api-driver/Statements.v")
+            self.assertIn("runs the payload as a program of calls into", text)
+            self.assertNotIn("calls target_run(payload, length)", text)
+            self.assertIn("The driver makes no check of its own beyond not crashing", " ".join(text.split()))
+            readme = t.read("projects/json/api-driver/README.md")
+            self.assertIn("## What the driver checks", readme)
+            self.assertIn("The driver makes no check of its own beyond not crashing", readme)
+            # it is counted with the fuzz targets OSS Verify builds, with no note of an API driver written here
+            self.assertNotIn("plus an API driver", t.read("projects/json/README.md"))
+
+    def test_an_api_driver_of_another_origin_is_refused(self):
+        with tree(render=False) as t:
+            add_json_api_driver(t, origin="upstream")
+            t.generate()
+            found = [f.msg for f in t.lint()]
+        self.assertTrue(any("api-driver: the API driver has origin oss-verify (this-repository only on its held "
+                            "placeholder), not upstream" in m for m in found), found)
+
+    def test_no_other_fuzz_target_has_origin_this_repository(self):
+        with tree(render=False) as t:
+            add_json_oss_verify_target(t)
+            edit_origin = t.yaml("projects/json/project.yaml")
+            edit_origin["harnesses"][-1]["origin"] = "this-repository"
+            t.put_yaml("projects/json/project.yaml", edit_origin)
+            h = t.yaml("projects/json/fuzz-extra/harness.yaml")
+            h["origin"] = "this-repository"
+            t.put_yaml("projects/json/fuzz-extra/harness.yaml", h)
+            t.generate()
+            found = [f.msg for f in t.lint()]
+        self.assertTrue(any("fuzz-extra: origin this-repository is only on the held placeholder of api-driver" in m
+                            for m in found), found)
+        self.assertTrue(any("origin this-repository is only on the held placeholder of api-driver in project.yaml, "
+                            "which has no harness.yaml" in m for m in found), found)
+
+    def test_an_included_api_driver_of_origin_this_repository_is_refused(self):
+        """The hand-written form, an included api-driver with origin this-repository and a harness.yaml, is gone:
+        project.yaml keeps that origin only on the held placeholder, and no harness.yaml has it."""
+        with tree(render=False) as t:
+            add_json_api_driver(t, origin="this-repository")
+            t.generate()
+            found = [str(f) for f in t.lint()]
+        self.assertTrue(any("projects/json/project.yaml" in m and "api-driver: origin this-repository is only on "
+                            "the held placeholder of api-driver (status not-included, reason held)" in m
+                            for m in found), found)
+        self.assertTrue(any("projects/json/api-driver/harness.yaml" in m and "origin this-repository is only on "
+                            "the held placeholder" in m for m in found), found)
+
+    def test_the_api_driver_is_a_dsl_fuzz_target(self):
+        with tree(render=False) as t:
+            add_json_api_driver(t)
+            h = t.yaml("projects/json/api-driver/harness.yaml")
+            h["entry"] = "LLVMFuzzerTestOneInput"
+            t.put_yaml("projects/json/api-driver/harness.yaml", h)
+            t.generate()
+            found = [str(f) for f in t.lint()]
+        self.assertTrue(any("projects/json/api-driver/harness.yaml" in m and "the API driver is a DSL fuzz target, "
+                            "so its entry is target_run, not LLVMFuzzerTestOneInput" in m for m in found), found)
+
+    def test_entry_target_run_is_refused_on_a_harness_oss_verify_does_not_build(self):
+        """entry target_run is a DSL fuzz target's, and OSS Verify builds every one: a harness of another origin (the
+        fixture's json/fuzzer-parse_bjdata, origin upstream) that sets it is refused (rules._harness)."""
+        rel = "projects/json/fuzzer-parse_bjdata/harness.yaml"
+        with tree(render=False) as t:
+            h = t.yaml(rel)
+            self.assertEqual(h["origin"], "upstream")
+            h["entry"] = "target_run"
+            t.put_yaml(rel, h)
+            t.generate()
+            found = [str(f) for f in t.lint()]
+        self.assertTrue(any(rel in m and "entry target_run is a DSL fuzz target's, and OSS Verify builds those: origin "
+                            "oss-verify, not upstream" in m for m in found), found)
+
+    def test_the_api_driver_column_counts_the_dsl_api_driver(self):
+        """index/projects.tsv's api_driver column uses the test the pages use (generate._api_driver): yes for the
+        DSL fuzz target OSS Verify builds as api-driver, no for a project that has none."""
+        with tree(render=False) as t:
+            add_json_api_driver(t)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            rows = {r.split("\t")[0]: r.split("\t") for r in t.read("index/projects.tsv").splitlines()}
+            status = t.read("index/STATUS.md")
+        header = rows["project"]
+        self.assertEqual(rows["json"][header.index("api_driver")], "yes")
+        self.assertEqual(rows["imagemagick"][header.index("api_driver")], "no")
+        self.assertNotIn("+ API driver", status)
+
+    def test_the_api_driver_column_counts_a_dsl_fuzz_target_of_another_name(self):
+        """The column reads the entry, not the name: an included DSL fuzz target named sysfail_fuzzer, beside the held
+        api-driver placeholder, makes the project's api_driver yes, and the target's Statements.v calls it the
+        API driver.  A test of the name (an included entry named api-driver) would give no."""
+        with tree(render=False) as t:
+            add_json_api_driver(t, name="sysfail_fuzzer")
+            y = t.yaml("projects/json/project.yaml")
+            y["harnesses"].append({"name": "api-driver", "status": "not-included", "reason": "held",
+                                   "origin": "this-repository"})
+            t.put_yaml("projects/json/project.yaml", y)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            self.assertEqual([str(f) for f in t.lint()], [])
+            rows = {r.split("\t")[0]: r.split("\t") for r in t.read("index/projects.tsv").splitlines()}
+            text = t.read("projects/json/sysfail_fuzzer/Statements.v")
+        self.assertEqual(rows["json"][rows["project"].index("api_driver")], "yes")
+        self.assertIn("runs the payload as a program of calls into", text)
+
+    def test_a_held_entry_of_another_name_with_origin_this_repository_is_refused(self):
+        """The held placeholder is the API driver's alone (rules._api_driver_entry's name test): a not-included entry
+        with reason held and origin this-repository that is not named api-driver is refused."""
+        with tree(render=False) as t:
+            y = t.yaml("projects/json/project.yaml")
+            y["harnesses"].append({"name": "fuzz-held", "status": "not-included", "reason": "held",
+                                   "origin": "this-repository"})
+            t.put_yaml("projects/json/project.yaml", y)
+            t.generate()
+            found = [str(f) for f in t.lint()]
+        self.assertTrue(any("projects/json/project.yaml" in m and "fuzz-held: origin this-repository is only on the "
+                            "held placeholder of api-driver (status not-included, reason held)" in m for m in found),
+                        found)
+
+    def test_a_not_included_api_driver_of_origin_this_repository_that_is_not_held_is_refused(self):
+        """Origin this-repository is left only on the held placeholder (status not-included, reason held): a
+        not-included api-driver of that origin with another reason is refused (rules._api_driver_entry)."""
+        with tree(render=False) as t:
+            y = t.yaml("projects/json/project.yaml")
+            y["harnesses"].append({"name": "api-driver", "status": "not-included", "reason": "not-attempted",
+                                   "origin": "this-repository"})
+            t.put_yaml("projects/json/project.yaml", y)
+            t.generate()
+            found = [str(f) for f in t.lint()]
+        self.assertTrue(any("projects/json/project.yaml" in m and "api-driver: origin this-repository is only on the "
+                            "held placeholder of api-driver (status not-included, reason held)" in m for m in found),
                         found)
 
 
@@ -1212,6 +1381,7 @@ class Linting(unittest.TestCase):
 
     def test_a_port_archive_requires_a_port_built_project(self):
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             project = t.yaml("projects/zlib/project.yaml")
             project["assets"]["port"] = dict(PORT_ASSET, file="zlib-port.tar.zst")
             t.put_yaml("projects/zlib/project.yaml", project)
@@ -1371,6 +1541,7 @@ class Linting(unittest.TestCase):
 
     def test_a_recipe_built_project_cannot_have_a_port_build_record(self):
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             add_record(t, "zlib", "checksum_fuzzer", {"port/manifest.yaml": "project: zlib\n"})
             found = t.lint()
         self.assertTrue(any("checksum_fuzzer's build record carries a port build" in f.msg for f in found),
@@ -1398,6 +1569,7 @@ class Linting(unittest.TestCase):
     def test_a_recipe_built_project_cannot_have_a_per_project_port_build_record(self):
         record = layout.provenance_dir("zlib", "checksum_fuzzer", layout.NEW)
         with tree(render=False) as t:
+            recipe_built_zlib(t)
             t.write(record + "/port/manifest.yaml", "project: zlib\n")
             loaded = facts.load(t.root)
             rules.check(loaded)

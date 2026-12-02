@@ -3,11 +3,14 @@ the tree whole and moves nothing; in commit mode it gives the tree the working t
 old-layout branch onto a layout commit in a worktree, checks that its change is the same after the move, and pushes
 nothing.  tools/oft/ci/port-check.sh ports, renders and lints a tree, then checks it as CI's check job does."""
 import contextlib
+import importlib.util
 import io
 import os
+import py_compile
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -49,7 +52,7 @@ def old_layout(t):
     helpers.add_findings(t)
     proof(t, "zlib/checksum_fuzzer/plain_halts")
     t.write(UNIT_PROOFS + "/lib/A.v", "Definition a := 0.\n")
-    t.write(UNIT_PROOFS + "/provenance/PROVENANCE.yaml", helpers.build_record())
+    t.write(UNIT_PROOFS + "/provenance/PROVENANCE.yaml", helpers.build_record(None))
     t.write("patches/zlib/0001-x.patch", "a stand-in patch\n")
 
 
@@ -60,11 +63,15 @@ def port_worktree(t):
     return rc, out.getvalue()
 
 
+# what every git the tools start reads in place of a global and a system configuration: nothing
+NO_GIT_CONFIG = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
+
 class GitTests(unittest.TestCase):
     """Every git the tools start reads no global or system configuration."""
 
     def setUp(self):
-        env = mock.patch.dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        env = mock.patch.dict(os.environ, NO_GIT_CONFIG)
         env.start()
         self.addCleanup(env.stop)
 
@@ -268,32 +275,138 @@ class PortLayout(GitTests):
             self.assertIn("projects/zlib/patches/0001-x.patch", t.files())
 
 
-class PortBranch(GitTests):
-    """A repository whose base, main, is in the old layout (base0, rendered), with a branch recipes that is the layout
-    commit LC's per-project base, and branches made from base0 as contributors made them.  The repository holds these
-    tools (tools/oft, less their tests), as every branch does: step 4 renders with the branch's own tools."""
+def commit_on(t, branch, start, files=None, delete=()):
+    """A commit on branch of t's repository, made from start with files (path: text) written and delete removed; the
+    commit."""
+    helpers.git(t.root, "checkout", "-q", "-B", branch, start)
+    for rel, text in (files or {}).items():
+        t.write(rel, text)
+    for rel in delete:
+        os.remove(t.path(rel))
+    return helpers.git_commit(t.root, "a change on " + branch)
+
+
+def bytecode_of(root, cache):
+    """Fill cache, a folder for PYTHONPYCACHEPREFIX, with the bytecode that the Python children of a port in a worktree
+    of root's repository read (port._own_python: `python -m oft generate --help`, `python -m oft generate` and a
+    `python -c` over oft.paths, each with the worktree's tools/ on PYTHONPATH); the folder of cache that holds the
+    bytecode of root's tools/.
+
+    _own_python starts each child with PYTHONDONTWRITEBYTECODE=1, so that no __pycache__ appears in the worktree, and
+    the worktree is a checkout made a moment before: each child compiled the whole of tools/oft afresh, about 0.5 s of
+    each `generate --help` and each render in the pod (1.0 to 1.1 s against 0.5 s for the help, 1.1 to 1.2 s against
+    0.6 to 0.7 s for a render, three of each measured in turn under the same load).  A child reads bytecode
+    under the PYTHONPYCACHEPREFIX it inherits from this process, where Python keys a module's bytecode by the absolute
+    path of its source (os.path.abspath, links not followed) and checks it by default against the source's mtime,
+    which each checkout sets anew.  So the bytecode of the tools here is checked by the hash of the source instead
+    (CHECKED_HASH), which a checkout keeps, and the cache's folder of a worktree's tools/ is made a link to the one
+    this returns (PreparedRepository.setUp).  A module whose source a test changes (fake_tools's stand-ins, a branch's
+    own facts.py) does not match its hash and is compiled afresh, as every module is without the cache.
+
+    Python reads no other bytecode while the prefix is set, the standard library's __pycache__ among it, so the
+    bytecode of each module this process has loaded from one is linked into cache where a child looks for it: that
+    holds what a child imports, since this module imports oft.__main__ as a child does and the class's prepare renders
+    (a child that wrote the 123 files of the standard library and PyYAML that `generate --help` imports took 2.2 s; the
+    help and a render import the same 232 modules, measured with -X importtime over the fixture).  A module that a
+    child imports and that is not linked there is compiled afresh, and the child goes on as it would without the
+    cache.  The names of the files in cache are those Python gives them while sys.pycache_prefix is cache (cached)."""
+    def cached(source, optimization=None):
+        """importlib.util.cache_from_source's name of the bytecode of source, sys.pycache_prefix being cache."""
+        with mock.patch.object(sys, "pycache_prefix", cache):
+            return importlib.util.cache_from_source(source, optimization=optimization)
+
+    for dp, _dns, fns in os.walk(os.path.join(root, "tools")):
+        for fn in fns:
+            if fn.endswith(".py"):
+                py_compile.compile(os.path.join(dp, fn), doraise=True,
+                                   cfile=cached(os.path.join(os.path.abspath(dp), fn), optimization=""),
+                                   invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+    for module in list(sys.modules.values()):
+        spec = getattr(module, "__spec__", None)
+        if (spec is None or not spec.has_location or not spec.origin.endswith(".py") or not spec.cached
+                or not os.path.isfile(spec.cached)):
+            continue
+        link = cached(os.path.abspath(spec.origin))
+        if not os.path.lexists(link):
+            os.makedirs(os.path.dirname(link), exist_ok=True)
+            os.symlink(spec.cached, link)
+    return os.path.join(cache, os.path.abspath(root).lstrip(os.sep), "tools")
+
+
+class PreparedRepository(GitTests):
+    """A class whose tests each start from the same repository, which the class's prepare makes once from the rendered
+    fixture (helpers.Tree) in setUpClass: setUp gives each test a copy of it of its own (helpers.TreeCopy) as self.t,
+    with self.dir, where the test's port-branch makes its worktree, beside it, so that what a test writes in its copy,
+    or beside it (port-branch's worktree, origin.git), reaches no other test.  The copy has the repository's files,
+    commits, branches, HEAD and index: no file of a repository that has no worktree yet names the folder it is in (`git
+    worktree add` would write it under .git/worktrees/).  Making the repository (a copy and a render of the fixture,
+    the class's files and a copy of these tools written, a second render, a commit of it all, and for
+    PortBranchNamespace a second commit and a rename of the whole tree) takes 0.8 s for a test of PortBranch and 1.2 to
+    1.5 s for one of PortBranchNamespace in the pod, where a copy of the repository made takes 0.2 to 0.3 s (four of
+    each, in turn).  The Python children of each port read the bytecode of the class's cache (bytecode_of).  The class
+    holds no test."""
+
+    @classmethod
+    def prepare(cls, t):
+        """Make the class's repository of t, the rendered fixture, and keep on the class the commits its tests name."""
+        raise NotImplementedError
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        scratch = tempfile.TemporaryDirectory(prefix="oft-class-")
+        cls.addClassCleanup(scratch.cleanup)
+        cls.prepared = helpers.Tree()
+        cls.addClassCleanup(cls.prepared.close)
+        with mock.patch.dict(os.environ, NO_GIT_CONFIG):
+            cls.prepare(cls.prepared)
+            # one pack in place of the loose object files of every blob and tree, and no hook samples, which each copy
+            # would write again (ready_for_copies): a copy of PortBranch's repository took 1.4 to 1.7 s with its 223
+            # files under .git, 0.5 to 0.6 s with 28 once its objects were packed (four copies of each, one after the
+            # other, in the pod while other work loaded it)
+            helpers.ready_for_copies(cls.prepared)
+        cls.bytecode = os.path.join(scratch.name, "bytecode")
+        cls.tools_bytecode = bytecode_of(cls.prepared.root, cls.bytecode)
 
     def setUp(self):
         super().setUp()
-        self.t = helpers.Tree()
+        self.t = helpers.TreeCopy(self.prepared.root)
         self.addCleanup(self.t.close)
-        old_layout(self.t)
-        shutil.copytree(OFT, self.t.path("tools", "oft"), ignore=shutil.ignore_patterns("tests", "__pycache__"))
-        self.assertEqual(self.t.generate(), 0, self.t.last_output)
-        self.base0 = helpers.git_repo(self.t.root)
         self.dir = os.path.join(os.path.dirname(self.t.root), "port")
+        # the port's Python children read the class's bytecode (bytecode_of): the cache's folder of the tools/ of the
+        # worktree at self.dir is a link to the one that holds the bytecode of the prepared repository's tools/
+        env = mock.patch.dict(os.environ, PYTHONPYCACHEPREFIX=self.bytecode)
+        env.start()
+        self.addCleanup(env.stop)
+        helpers.bytecode_alias(self.bytecode, os.path.join(os.path.abspath(self.dir), "tools"), self.tools_bytecode)
+
+
+class PortBranchCase(PreparedRepository):
+    """What PortBranch's parts share: a repository whose base, main, is in the old layout (base0, rendered), with a
+    branch recipes that is the layout commit LC's per-project base, and branches made from base0 as contributors made
+    them.  The repository holds these tools (tools/oft, less their tests), as every branch does: step 4 renders with the
+    branch's own tools.  With its repository made once for the class and copied for each test (PreparedRepository),
+    PortBranch's 18 tests take 42 to 60 s in the pod as other work loads it, most of it in the git and Python processes
+    port-branch itself starts (665 of them, 35 s of a 60 s run), where a class has 60 s on CI's runner; so they are in
+    two classes: PortBranch, the ports that end in a port, and PortBranchStopsAndRenders, 18 to 19 s and 18 to 21 s
+    alone in the quiet pod.  A helper that the tests of one part uses stays beside them, in that part.  The class holds
+    no test."""
+
+    @classmethod
+    def prepare(cls, t):
+        """base0: t with the old-layout files (old_layout) and these tools, rendered, the first commit of main."""
+        old_layout(t)
+        shutil.copytree(OFT, t.path("tools", "oft"), ignore=shutil.ignore_patterns("tests", "__pycache__"))
+        if t.generate() != 0:
+            raise AssertionError(t.last_output)
+        cls.base0 = helpers.git_repo(t.root)
 
     def git(self, *args, where=None, input=None):
         return helpers.git(where or self.t.root, *args, input=input)
 
     def commit(self, branch, start, files=None, delete=()):
         """A commit on branch, made from start with files (path: text) written and delete removed; the commit."""
-        self.git("checkout", "-q", "-B", branch, start)
-        for rel, text in (files or {}).items():
-            self.t.write(rel, text)
-        for rel in delete:
-            os.remove(self.t.path(rel))
-        return helpers.git_commit(self.t.root, "a change on " + branch)
+        return commit_on(self.t, branch, start, files, delete)
 
     def move(self, lp):
         """The layout commit: lp's tree ported, its parent lp; branch recipes is it."""
@@ -320,8 +433,8 @@ class PortBranch(GitTests):
     def assert_rendered(self, onto):
         """The port's generated files are current as its own tools check them, the way a pull request's CI does: with
         --skip-shared when those tools take it (port.offers_skip_shared, as step 4 reads it).  Then step 4 gave each
-        shared generated file onto's bytes (or removed it where onto has none): the line renders them after a merge,
-        so here they are onto's, not their render, and a full check would report them."""
+        shared generated file onto's bytes (or removed it where onto has none): no pull request carries them, so here
+        they are onto's, not their render, and a full check would report them."""
         skip = port.offers_skip_shared(self.dir)
         self.assertEqual(generate.run(self.dir, check=True, out=io.StringIO(), shared=False if skip else None), 0)
         if skip:
@@ -329,6 +442,12 @@ class PortBranch(GitTests):
             self.assertTrue(paths.is_shared("README.md") and "README.md" in self.files(final))
             self.assertEqual([row for row in sorted(self.changes(onto, final))
                               if paths.is_shared(row.split("\t", 1)[1])], [])
+
+
+class PortBranch(PortBranchCase):
+    """`oft port-branch --layout-commit LC` over PortBranchCase's repository, the first of its parts: the ports that end
+    in a port (exit 0), what each holds, the commands it prints in place of a push, and a port through LC and a
+    namespace commit after it."""
 
     def test_a_branch_with_a_new_proof_ports_and_its_change_is_the_same_after_moving(self):
         lp = self.commit("main", self.base0, {"notes/zlib.md": "zlib, as the base has it now\n"})
@@ -370,6 +489,89 @@ class PortBranch(GitTests):
         self.assertEqual([f for f in self.files(final) if f.split("/")[0] in layout.OLD_TOPS], [])
         self.assertIn(layout.moved(UNIT_PROOFS + "/lib/B.v"), self.files(final))
         self.assert_rendered("recipes")
+
+    def test_a_stray_file_travels_with_its_folder(self):
+        lc = self.move(self.base0)
+        self.commit("proofs/wip", self.base0, {UNIT_PROOFS + "/lib/B.v.wip": "Definition b := 0.\n"})
+        rc, out = self.port("proofs/wip", lc)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("projects/zlib/checksum_fuzzer/proofs/lib/B.v.wip", self.files(self.head()))
+
+    def test_a_change_to_a_file_that_does_not_move_is_the_same_after_the_port(self):
+        lc = self.move(self.base0)
+        self.commit("proofs/docs", self.base0, {"notes/zlib.md": "notes the branch wrote\n",
+                                                "tools/oft/README.md": "a file of the tools\n",
+                                                UNIT_PROOFS + "/lib/A.v": "Definition a := 1.\n"})
+        rc, out = self.port("proofs/docs", lc)
+        self.assertEqual(rc, 0, out)
+        self.assertLessEqual({"M\tnotes/zlib.md", "M\ttools/oft/README.md",
+                              "M\tprojects/zlib/checksum_fuzzer/proofs/lib/A.v"}, self.changes(lc, self.head()))
+
+    def test_it_pushes_nothing(self):
+        """The branch is only on origin; afterwards no ref of the repository or of origin has moved, DIR holds the
+        port, and the commands that would push it and tell the pull request are printed.  The push turns off git's
+        sparse object walk (pack.useSparse=false): with it, a push of a commit on top of the move sends every moved
+        file again (measured on the real tree: a 2.41 GB pack against 462 KB; GitHub refuses a push over 2 GB).  Run
+        as printed, the push is a fast-forward of the branch to the port."""
+        origin = os.path.join(os.path.dirname(self.t.root), "origin.git")
+        self.git("init", "-q", "--bare", origin)
+        self.git("remote", "add", "origin", origin)
+        lc = self.move(self.base0)
+        self.git("checkout", "-q", "--detach", self.base0)
+        self.t.write(UNIT_PROOFS + "/lib/A.v", "Definition a := 1.\n")
+        tip = helpers.git_commit(self.t.root, "a proof library change")
+        self.git("push", "-q", "origin", "main", "recipes", "HEAD:refs/heads/proofs/only-there")
+        self.git("fetch", "-q", "origin")
+        refs = (self.git("for-each-ref"), self.git("for-each-ref", where=origin))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = oft_main.main(["--root", self.t.root, "port-branch", "proofs/only-there", "--layout-commit", lc,
+                                "--worktree", self.dir, "--onto", "recipes"])
+        self.assertEqual(rc, 0, out.getvalue())
+        self.assertEqual((self.git("for-each-ref"), self.git("for-each-ref", where=origin)), refs)
+        final = self.head()
+        self.assertNotEqual(final, tip)
+        push = "git -c pack.useSparse=false push origin %s:refs/heads/proofs/only-there" % final
+        self.assertIn("\n  %s\n" % push, out.getvalue())
+        self.assertIn("\n  gh pr comment proofs/only-there --body 'Ported to the per-project layout by oft port-branch: "
+                      "%s'\n" % final, out.getvalue())
+        subprocess.run(shlex.split(push), cwd=self.dir, check=True, capture_output=True)
+        self.assertEqual(self.git("rev-parse", "refs/heads/proofs/only-there", where=origin), final)
+
+    def test_an_old_layout_branch_is_ported_through_both(self):
+        """An old-layout branch ported through the layout commit LC, then the namespace commit NC, the rename of LC
+        (OSSV-162)."""
+        lc = self.move(self.base0)
+        self.git("checkout", "-q", "-B", "renamed", lc)
+        out = io.StringIO()
+        self.assertEqual(nsrename.rename_tree(self.t.root, NEW, NS, out=out, jobs=1), 0, out.getvalue())
+        nc = helpers.git_commit(self.t.root, "the rename")
+        self.git("checkout", "-q", "-B", "proofs/both", self.base0)
+        proof(self.t, "zlib/checksum_fuzzer/ubsan_halts",
+              "From OssFuzzTheorems.zlib.checksum_fuzzer Require Import Statements.\nTheorem t : True. Proof. "
+              "exact I. Qed.\n")
+        helpers.git_commit(self.t.root, "an old-layout proof naming the old namespace")
+        out = io.StringIO()
+        rc = port.port_branch(self.t.root, "proofs/both", self.dir, layout_commit=lc, namespace_commit=nc,
+                              onto="renamed", out=out)
+        self.assertEqual(rc, 0, out.getvalue())
+        final = self.head()
+        self.assertEqual([f for f in self.files(final) if f.split("/")[0] in layout.OLD_TOPS], [])
+        moved = layout.moved("proofs/zlib/checksum_fuzzer/ubsan_halts/Proof.v")
+        self.assertEqual(self.git("show", final + ":" + moved),
+                         "From OSSVerify.zlib.checksum_fuzzer Require Import Statements.\nTheorem t : True. Proof. "
+                         "exact I. Qed.")
+        self.assertIn("ported onto the per-project layout and the Rocq namespace OSSVerify", out.getvalue())
+        buf = io.StringIO()
+        self.assertEqual(generate.run(self.dir, check=True, out=buf, shared=False), 0, buf.getvalue())
+
+
+class PortBranchStopsAndRenders(PortBranchCase):
+    """The second part of PortBranch (PortBranchCase): the ports that stop, each with its exit status (a hand conflict,
+    and the run that goes on once its owner resolved it; a worktree it cannot go on in; a path with no place; a layout
+    commit that is no pure port; a port that loses a change; a branch with no merge base), and what step 4 renders: a
+    conflict in a generated file rendered again, and with stand-in tools (fake_tools) the options it gives `oft
+    generate` and the shared generated files it restores."""
 
     def test_generated_conflicts_are_rendered_again(self):
         """A conflict in a generated file takes onto's side and is rendered again: the proof library's lib/dune (not a
@@ -438,54 +640,6 @@ class PortBranch(GitTests):
         rc, out = self.port("proofs/lean", lc)
         self.assertEqual(rc, 3, out)
         self.assertIn("refused proofs/lib-lean/A.lean: proofs/lib-lean/ has no place in the per-project layout\n", out)
-
-    def test_a_stray_file_travels_with_its_folder(self):
-        lc = self.move(self.base0)
-        self.commit("proofs/wip", self.base0, {UNIT_PROOFS + "/lib/B.v.wip": "Definition b := 0.\n"})
-        rc, out = self.port("proofs/wip", lc)
-        self.assertEqual(rc, 0, out)
-        self.assertIn("projects/zlib/checksum_fuzzer/proofs/lib/B.v.wip", self.files(self.head()))
-
-    def test_a_change_to_a_file_that_does_not_move_is_the_same_after_the_port(self):
-        lc = self.move(self.base0)
-        self.commit("proofs/docs", self.base0, {"notes/zlib.md": "notes the branch wrote\n",
-                                                "tools/oft/README.md": "a file of the tools\n",
-                                                UNIT_PROOFS + "/lib/A.v": "Definition a := 1.\n"})
-        rc, out = self.port("proofs/docs", lc)
-        self.assertEqual(rc, 0, out)
-        self.assertLessEqual({"M\tnotes/zlib.md", "M\ttools/oft/README.md",
-                              "M\tprojects/zlib/checksum_fuzzer/proofs/lib/A.v"}, self.changes(lc, self.head()))
-
-    def test_it_pushes_nothing(self):
-        """The branch is only on origin; afterwards no ref of the repository or of origin has moved, DIR holds the
-        port, and the commands that would push it and tell the pull request are printed.  The push turns off git's
-        sparse object walk (pack.useSparse=false): with it, a push of a commit on top of the move sends every moved
-        file again (measured on the real tree: a 2.41 GB pack against 462 KB; GitHub refuses a push over 2 GB).  Run
-        as printed, the push is a fast-forward of the branch to the port."""
-        origin = os.path.join(os.path.dirname(self.t.root), "origin.git")
-        self.git("init", "-q", "--bare", origin)
-        self.git("remote", "add", "origin", origin)
-        lc = self.move(self.base0)
-        self.git("checkout", "-q", "--detach", self.base0)
-        self.t.write(UNIT_PROOFS + "/lib/A.v", "Definition a := 1.\n")
-        tip = helpers.git_commit(self.t.root, "a proof library change")
-        self.git("push", "-q", "origin", "main", "recipes", "HEAD:refs/heads/proofs/only-there")
-        self.git("fetch", "-q", "origin")
-        refs = (self.git("for-each-ref"), self.git("for-each-ref", where=origin))
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            rc = oft_main.main(["--root", self.t.root, "port-branch", "proofs/only-there", "--layout-commit", lc,
-                                "--worktree", self.dir, "--onto", "recipes"])
-        self.assertEqual(rc, 0, out.getvalue())
-        self.assertEqual((self.git("for-each-ref"), self.git("for-each-ref", where=origin)), refs)
-        final = self.head()
-        self.assertNotEqual(final, tip)
-        push = "git -c pack.useSparse=false push origin %s:refs/heads/proofs/only-there" % final
-        self.assertIn("\n  %s\n" % push, out.getvalue())
-        self.assertIn("\n  gh pr comment proofs/only-there --body 'Ported to the per-project layout by oft port-branch: "
-                      "%s'\n" % final, out.getvalue())
-        subprocess.run(shlex.split(push), cwd=self.dir, check=True, capture_output=True)
-        self.assertEqual(self.git("rev-parse", "refs/heads/proofs/only-there", where=origin), final)
 
     def test_a_layout_commit_that_is_not_a_pure_port_is_refused(self):
         self.move(self.base0)
@@ -565,8 +719,8 @@ class PortBranch(GitTests):
             return rc, out, [line.split()[2:] for line in f.read().splitlines()]
 
     def test_step_4_renders_with_skip_shared_when_the_branchs_tools_take_it(self):
-        """Shared generated files are rendered after each merge, never in a pull request; a branch whose
-        tools (the per-project base's, merged) take --skip-shared renders the rest only.  The help is #416's."""
+        """No pull request carries a shared generated file: a branch whose tools (the per-project base's, merged) take
+        --skip-shared renders the rest only.  The help is #416's."""
         rc, out, calls = self.renders(self.fake_tools(HELP_416))
         self.assertEqual(rc, 0, out)
         self.assertEqual(calls, [["generate", "--help"], ["generate", "--skip-shared"]])
@@ -617,37 +771,13 @@ class PortBranch(GitTests):
         self.assertEqual(self.changes(lc, final), {"M\tnotes/zlib.md", "M\t" + layout.moved(UNIT_PROOFS + "/lib/A.v")})
         self.assertEqual(self.git("status", "--porcelain", where=self.dir), "")
 
-    def test_an_old_layout_branch_is_ported_through_both(self):
-        """An old-layout branch ported through the layout commit LC, then the namespace commit NC, the rename of LC
-        (OSSV-162)."""
-        lc = self.move(self.base0)
-        self.git("checkout", "-q", "-B", "renamed", lc)
-        out = io.StringIO()
-        self.assertEqual(nsrename.rename_tree(self.t.root, NEW, NS, out=out, jobs=1), 0, out.getvalue())
-        nc = helpers.git_commit(self.t.root, "the rename")
-        self.git("checkout", "-q", "-B", "proofs/both", self.base0)
-        proof(self.t, "zlib/checksum_fuzzer/ubsan_halts",
-              "From OssFuzzTheorems.zlib.checksum_fuzzer Require Import Statements.\nTheorem t : True. Proof. "
-              "exact I. Qed.\n")
-        helpers.git_commit(self.t.root, "an old-layout proof naming the old namespace")
-        out = io.StringIO()
-        rc = port.port_branch(self.t.root, "proofs/both", self.dir, layout_commit=lc, namespace_commit=nc,
-                              onto="renamed", out=out)
-        self.assertEqual(rc, 0, out.getvalue())
-        final = self.head()
-        self.assertEqual([f for f in self.files(final) if f.split("/")[0] in layout.OLD_TOPS], [])
-        moved = layout.moved("proofs/zlib/checksum_fuzzer/ubsan_halts/Proof.v")
-        self.assertEqual(self.git("show", final + ":" + moved),
-                         "From OSSVerify.zlib.checksum_fuzzer Require Import Statements.\nTheorem t : True. Proof. "
-                         "exact I. Qed.")
-        self.assertIn("ported onto the per-project layout and the Rocq namespace OSSVerify", out.getvalue())
-        buf = io.StringIO()
-        self.assertEqual(generate.run(self.dir, check=True, out=buf, shared=False), 0, buf.getvalue())
-
 
 NEW, NS = "OSSVerify", "oss-verify"
 OLD = "OssFuzzTheorems"
 PROJ_PROOFS = "projects/zlib/checksum_fuzzer/proofs"
+# the opam file `oft generate` wrote for zlib before a release shipped none, under the stem before the rename
+OPAM = "projects/zlib/rocq-oss-fuzz-theorems-zlib.opam"
+OPAM_TEXT = 'opam-version: "2.0"\nname: "rocq-oss-fuzz-theorems-zlib"\n'
 
 
 def per_project_proof(t, statement, body):
@@ -663,43 +793,51 @@ NEW_PROOF = ("From OssFuzzTheorems.zlib.checksum_fuzzer Require Import Statement
              "Theorem holds : True. Proof. exact I. Qed.\n")
 
 
-class PortBranchNamespace(GitTests):
-    """`oft port-branch --namespace-commit NC`: a repository in the per-project layout whose base0 holds a proof with a
-    proof library of the stored encodings, rendered, with these tools (less their tests); main moves on to base1, and
-    NC, on branch renamed, is base1 renamed by `oft rename-namespace`.  Branches are made as lanes made them."""
+def rename_on(t, branch, start, also=None):
+    """The namespace commit: start renamed by `oft rename-namespace` (and also's files written in the same commit), on
+    branch of t's repository."""
+    helpers.git(t.root, "checkout", "-q", "-B", branch, start)
+    out = io.StringIO()
+    rc = nsrename.rename_tree(t.root, NEW, NS, out=out, jobs=1)
+    if rc != 0:
+        raise AssertionError("rename-namespace exits %d, not 0: %s" % (rc, out.getvalue()))
+    for rel, text in (also or {}).items():
+        t.write(rel, text)
+    return helpers.git_commit(t.root, "oft rename-namespace --to %s --opam-stem %s" % (NEW, NS))
 
-    def setUp(self):
-        super().setUp()
-        self.t = helpers.Tree()
-        self.addCleanup(self.t.close)
-        per_project_proof(self.t, "plain_halts", NEW_PROOF)
-        self.t.write(PROJ_PROOFS + "/lib/T.v", test_nsrename.WHOLE_FILE)
-        shutil.copytree(OFT, self.t.path("tools", "oft"), ignore=shutil.ignore_patterns("tests", "__pycache__"))
-        self.assertEqual(self.t.generate(), 0, self.t.last_output)
-        self.base0 = helpers.git_repo(self.t.root)
-        self.base1 = self.commit("main", self.base0, {"notes/zlib.md": "zlib, as the base has it now\n"})
-        self.nc = self.rename("renamed", self.base1)
-        self.dir = os.path.join(os.path.dirname(self.t.root), "port")
+
+class PortBranchNamespaceCase(PreparedRepository):
+    """What PortBranchNamespace's parts share: a repository in the per-project layout whose base0 holds a proof with a
+    proof library of the stored encodings, rendered, with these tools (less their tests); main moves on to base1, and
+    NC, on branch renamed, is base1 renamed by `oft rename-namespace`.  Branches are made as lanes made them.
+    With its repository and its rename made once for the class and copied for each test (PreparedRepository),
+    PortBranchNamespace's 14 tests take 43 s in the pod while other work loads it, about half of each port in the git
+    and Python processes port-branch itself starts, close to a class's 60 s on CI's runner; so they are in two classes:
+    PortBranchNamespace and PortBranchNamespaceKeptAndDroppedFiles, 18 and 14 to 15 s alone in the quiet pod.  A
+    helper that the tests of one part uses stays beside them, in that part.  The class holds no test."""
+
+    @classmethod
+    def prepare(cls, t):
+        """base0: t with a proof of plain_halts, a proof library of the stored encodings and these tools, rendered, the
+        first commit of main; base1, main moved on from it; and NC, base1 renamed, on branch renamed."""
+        per_project_proof(t, "plain_halts", NEW_PROOF)
+        t.write(PROJ_PROOFS + "/lib/T.v", test_nsrename.WHOLE_FILE)
+        shutil.copytree(OFT, t.path("tools", "oft"), ignore=shutil.ignore_patterns("tests", "__pycache__"))
+        if t.generate() != 0:
+            raise AssertionError(t.last_output)
+        cls.base0 = helpers.git_repo(t.root)
+        cls.base1 = commit_on(t, "main", cls.base0, {"notes/zlib.md": "zlib, as the base has it now\n"})
+        cls.nc = rename_on(t, "renamed", cls.base1)
 
     def git(self, *args, where=None, input=None):
         return helpers.git(where or self.t.root, *args, input=input)
 
     def commit(self, branch, start, files=None, delete=()):
-        self.git("checkout", "-q", "-B", branch, start)
-        for rel, text in (files or {}).items():
-            self.t.write(rel, text)
-        for rel in delete:
-            os.remove(self.t.path(rel))
-        return helpers.git_commit(self.t.root, "a change on " + branch)
+        return commit_on(self.t, branch, start, files, delete)
 
     def rename(self, branch, start, also=None):
         """The namespace commit: start renamed (and also's files written in the same commit), on branch."""
-        self.git("checkout", "-q", "-B", branch, start)
-        out = io.StringIO()
-        self.assertEqual(nsrename.rename_tree(self.t.root, NEW, NS, out=out, jobs=1), 0, out.getvalue())
-        for rel, text in (also or {}).items():
-            self.t.write(rel, text)
-        return helpers.git_commit(self.t.root, "oft rename-namespace --to %s --opam-stem %s" % (NEW, NS))
+        return rename_on(self.t, branch, start, also)
 
     def port(self, branch, nc=None, lc=None, onto="renamed"):
         out = io.StringIO()
@@ -729,6 +867,12 @@ class PortBranchNamespace(GitTests):
 
     def port_commit_of(self, final, name):
         return self.git("log", "--format=%H", "--grep=^oft port-branch: %s onto the Rocq namespace" % name, final)
+
+
+class PortBranchNamespace(PortBranchNamespaceCase):
+    """`oft port-branch --namespace-commit NC` over PortBranchNamespaceCase's repository, the first of its parts: what
+    the port renames in a branch made before NC and in one past it, where it stops, each with its exit status, and the
+    commands it prints in place of a push."""
 
     def test_a_branch_with_a_new_proof_naming_the_old_namespace_ports_to_the_new_one(self):
         self.git("checkout", "-q", "-B", "proofs/new", self.base0)
@@ -820,6 +964,34 @@ class PortBranchNamespace(GitTests):
         self.assertIn("is no rename of the Rocq namespace", out)
         self.assertFalse(os.path.exists(self.dir))
 
+    def test_it_pushes_nothing(self):
+        origin = os.path.join(os.path.dirname(self.t.root), "origin.git")
+        self.git("init", "-q", "--bare", origin)
+        self.git("remote", "add", "origin", origin)
+        self.git("checkout", "-q", "--detach", self.base0)
+        self.t.write(PROJ_PROOFS + "/lib/A.v", "Definition a := %s.Core.x.\n" % OLD)
+        helpers.git_commit(self.t.root, "a proof library change")
+        self.git("push", "-q", "origin", "main", "renamed", "HEAD:refs/heads/proofs/only-there")
+        self.git("fetch", "-q", "origin")
+        refs = (self.git("for-each-ref"), self.git("for-each-ref", where=origin))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = oft_main.main(["--root", self.t.root, "port-branch", "proofs/only-there", "--namespace-commit",
+                                self.nc, "--worktree", self.dir, "--onto", "renamed"])
+        self.assertEqual(rc, 0, out.getvalue())
+        self.assertEqual((self.git("for-each-ref"), self.git("for-each-ref", where=origin)), refs)
+        final = self.head()
+        self.assertIn("\n  git -c pack.useSparse=false push origin %s:refs/heads/proofs/only-there\n" % final,
+                      out.getvalue())
+        self.assertIn("\n  gh pr comment proofs/only-there --body 'Ported to the Rocq namespace OSSVerify by oft "
+                      "port-branch: %s'\n" % final, out.getvalue())
+
+
+class PortBranchNamespaceKeptAndDroppedFiles(PortBranchNamespaceCase):
+    """The second part of PortBranchNamespace (PortBranchNamespaceCase): the files a port keeps as the branch has them,
+    those the rename leaves alone, in a branch made before NC and in one past it; and the opam files it drops, which a
+    release no longer ships, whether the branch changed one, added one past NC, or changed one the base changed too."""
+
     def test_the_files_the_rename_leaves_alone_keep_the_branch_s_bytes(self):
         """A branch made before the rename that changes tools/oft/facts.py (where the fingerprint's fixed name lives)
         and docs/statements.md (which states it): the port keeps both as the branch has them, and exits 0, not 4."""
@@ -846,27 +1018,42 @@ class PortBranchNamespace(GitTests):
         self.assertIn('NAMESPACE_DEFAULT = "%s"' % OLD, self.show(final, "tools/oft/names.py"))
         self.assertEqual(self.show(final, "docs/versioning.md"), "read as `%s` where it starts a dotted path" % OLD)
 
-    def test_it_pushes_nothing(self):
-        origin = os.path.join(os.path.dirname(self.t.root), "origin.git")
-        self.git("init", "-q", "--bare", origin)
-        self.git("remote", "add", "origin", origin)
-        self.git("checkout", "-q", "--detach", self.base0)
-        self.t.write(PROJ_PROOFS + "/lib/A.v", "Definition a := %s.Core.x.\n" % OLD)
-        helpers.git_commit(self.t.root, "a proof library change")
-        self.git("push", "-q", "origin", "main", "renamed", "HEAD:refs/heads/proofs/only-there")
-        self.git("fetch", "-q", "origin")
-        refs = (self.git("for-each-ref"), self.git("for-each-ref", where=origin))
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            rc = oft_main.main(["--root", self.t.root, "port-branch", "proofs/only-there", "--namespace-commit",
-                                self.nc, "--worktree", self.dir, "--onto", "renamed"])
-        self.assertEqual(rc, 0, out.getvalue())
-        self.assertEqual((self.git("for-each-ref"), self.git("for-each-ref", where=origin)), refs)
+    def opam_files(self, commit):
+        return [rel for rel in self.files(commit) if rel.endswith(".opam")]
+
+    def test_an_opam_file_the_branch_changed_is_dropped(self):
+        """A release ships no opam file: a branch made while `oft generate` wrote one ports without it."""
+        self.commit("proofs/opam", self.base0, {OPAM: OPAM_TEXT,
+                                                PROJ_PROOFS + "/lib/A.v": "Definition a := %s.Core.x.\n" % OLD})
+        rc, out = self.port("proofs/opam")
+        self.assertEqual(rc, 0, out)
         final = self.head()
-        self.assertIn("\n  git -c pack.useSparse=false push origin %s:refs/heads/proofs/only-there\n" % final,
-                      out.getvalue())
-        self.assertIn("\n  gh pr comment proofs/only-there --body 'Ported to the Rocq namespace OSSVerify by oft "
-                      "port-branch: %s'\n" % final, out.getvalue())
+        self.assertEqual(self.opam_files(final), [])
+        self.assertEqual(self.opam_files(self.port_commit_of(final, "proofs/opam")), [])
+        self.assertEqual(self.show(final, PROJ_PROOFS + "/lib/A.v"), "Definition a := %s.Core.x." % NEW)
+        self.assertEqual(self.old_names_left(final), [])
+
+    def test_a_branch_past_the_rename_loses_the_opam_files_it_added_later(self):
+        self.commit("proofs/later-opam", self.nc, {
+            OPAM: OPAM_TEXT, PROJ_PROOFS + "/lib/L.v": "From %s.Core Require Import Shapes.\n" % OLD})
+        rc, out = self.port("proofs/later-opam")
+        self.assertEqual(rc, 0, out)
+        final = self.head()
+        self.assertEqual(self.opam_files(final), [])
+        self.assertEqual(self.show(final, PROJ_PROOFS + "/lib/L.v"), "From %s.Core Require Import Shapes." % NEW)
+        self.assertIn("oft port-branch: dropped 1 opam file(s) the branch changed since\n", out)
+        self.assertEqual(self.old_names_left(final), [])
+
+    def test_a_conflict_in_an_opam_file_does_not_stop_the_port(self):
+        """The branch and the base both changed an opam file: the merge takes the base's side, as for a generated
+        file, and the port goes on (the file stays as NC has it, since the branch's merged copy is the base's)."""
+        x0 = self.commit("main-x0", self.base0, {OPAM: OPAM_TEXT})
+        self.commit("proofs/opam-conflict", x0, {OPAM: OPAM_TEXT + "# the branch\n"})
+        x1 = self.commit("main-x1", x0, {OPAM: OPAM_TEXT + "# the base\n"})
+        nc = self.rename("renamed-x", x1)
+        rc, out = self.port("proofs/opam-conflict", nc=nc, onto="renamed-x")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.show(self.head(), OPAM), self.show(nc, OPAM))
 
 
 

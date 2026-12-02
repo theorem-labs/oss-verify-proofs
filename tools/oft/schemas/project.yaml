@@ -40,6 +40,21 @@ defs:
       # removes the rest of it (harnesses, statements, proofs, counterexamples, notes); it removes a project OSS-Fuzz
       # does not have whole. release.yaml's counts and image libraries are those of the public release
       release: {type: enum, values: [private], optional: true}
+      # A project's own model: its units are checked at this semantics and in this checker in place of release.yaml's
+      # semantics and images.checker, all but a harness whose harness.yaml names its own (OSSV-769, OSSV-775;
+      # tools/oft/unitmodel.py is the reader of the two that resolves a unit's model, and
+      # tools/oft/ci/model-projects.py, which lists the files whose blocks moved, and ossv-gate publish read them on
+      # their own).  Both or neither, in any project, public or private.  A release keeps the two blocks of each
+      # project.yaml it publishes while their model commit is public (OSSV-798).  semantics has release.yaml's form,
+      # and its name is release.yaml's (the same package at another commit); images holds the checker alone, since the
+      # runner stays release.yaml's (OSSV-292 spec v33, part 7); docs/checking.md, "A project or a harness at its own
+      # model", gives the form and its place
+      semantics: {type: ref, name: semantics, optional: true}
+      images:
+        type: object
+        optional: true
+        fields:
+          checker: {type: image}      # Rocq and the model at semantics.commit (toolchain/checker.Dockerfile)
       # enrolled: the project's maintainers take part (oss-verify's primary_contact); absent for a seeded project.  An
       # open finding of an enrolled project holds back only the statements it names (facts.hold); any other
       # unpublished finding holds the whole project
@@ -107,6 +122,20 @@ defs:
         fields:
           address: {type: list, items: {type: ref, name: size}, min: 2, optional: true}
           undefined: {type: list, items: {type: ref, name: size}, min: 2, optional: true}
+
+  # release.yaml's semantics (schemas/release.yaml, release.semantics), copied, since a schema names no definition of
+  # another file (schema.py); test_unitmodel holds the two equal
+  semantics:
+    type: object
+    fields:
+      # the model's opam package, which dune-project depends on
+      name: {type: str, pattern: '^[a-z][a-z0-9-]*$'}
+      version: {type: str, pattern: '^[0-9A-Za-z][0-9A-Za-z.+-]*$'}
+      repository: {type: const, value: https://github.com/theorem-labs/rocq-linux-process-semantics}
+      commit: {type: commit}
+      # the model is public at that commit, even while its version is still "unreleased"; not part of any
+      # fingerprint (only version is), so publishing the model leaves every statement and proof as it is
+      published: {type: bool, optional: true}
 
   # a memory size: bytes, or a whole number of KiB, MiB, GiB or TiB
   size: {type: str, pattern: '^[1-9][0-9]{0,15}(KiB|MiB|GiB|TiB)?$'}

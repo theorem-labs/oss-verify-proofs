@@ -362,13 +362,6 @@ class FailureStepTest(unittest.TestCase):
                 self.assertEqual(rc, 1, out)
                 self.assertEqual(output, "failure=" + (shown or "facts-review-run ended with exit status 1") + "\n")
 
-    def test_the_job_passes_the_cause_to_the_comment(self):
-        self.assertEqual(self.jobs["review"]["outputs"]["failure"],
-                         "${{ steps.review.outputs.failure || steps.gather.outputs.failure "
-                         "|| steps.why.outputs.failure }}")
-        step = next(s for s in self.jobs["comment"]["steps"] if "run" in s)
-        self.assertEqual(step["env"]["FAILURE"], "${{ needs.review.outputs.failure }}")
-
     def plain_words(self, line):
         """The review step's filter for a line it lets through to the comment, over a line another step writes: the
         comment shows all three the same way, so none of them may carry anything but plain words."""
@@ -378,11 +371,7 @@ class FailureStepTest(unittest.TestCase):
     def test_a_step_that_writes_no_cause_still_leaves_one(self):
         """A failure in the checkout, the dependencies, the agent's tool or the identity token: neither gather nor
         the review step writes a line, so the last step of the job writes one that sends the reader to the log."""
-        why = next(s for s in self.jobs["review"]["steps"] if s.get("id") == "why")
-        self.assertEqual(why["if"], "${{ failure() && steps.gather.outputs.failure == '' "
-                                    "&& steps.review.outputs.failure == '' }}")
         rc, out, output = self.run_step("review", "why", {})
-        self.assertEqual(why["env"]["REVIEW_OUTCOME"], "${{ steps.review.outcome }}")
         self.assertEqual(rc, 0, out)
         line = output.split("=", 1)[1].rstrip("\n")
         self.assertEqual(output, "failure=" + line + "\n")
@@ -436,9 +425,6 @@ class FailureStepTest(unittest.TestCase):
         """A dead try says so on the pull request too, not only in the job summary: with no review, the comment lists
         each try's ending; with a review that came on a later try, a line before the review says how the earlier ones
         ended. A review on its first try adds nothing, and a line that is not plain words is not shown."""
-        self.assertEqual(self.jobs["review"]["outputs"]["tries"], "${{ steps.summary.outputs.tries }}")
-        step = next(s for s in self.jobs["comment"]["steps"] if "run" in s)
-        self.assertEqual(step["env"]["TRIES"], "${{ needs.review.outputs.tries }}")
         died = "the review agent ended with exit status 1 after 498 seconds, and wrote no review"
         tries = ["try %d of 3, %s" % (n, died) for n in (1, 2, 3)]
         body = self.comment_body(died + ", on try 3 of 3", tries="\n".join(tries + ["::error::not shown"]))

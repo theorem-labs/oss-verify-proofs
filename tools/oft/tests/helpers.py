@@ -1,7 +1,10 @@
 """Shared pieces of the tests: a fresh copy of the fixture tree, rendered, the edits several modules make to it, the
-forms a held finding's text takes, test git repositories, and the environment of a script a test runs."""
+forms a held finding's text takes, test git repositories, the environment of a script a test runs, and the readers of
+the stream's check-of-record tool."""
+import ast
 import contextlib
 import glob
+import hashlib
 import html
 import io
 import os
@@ -11,7 +14,9 @@ import subprocess
 import tempfile
 import urllib.parse
 
-from oft import facts, generate, layout, lint, rules, yamlio
+import yaml
+
+from oft import facts, generate, layout, lint, model, names, release_tree, rules, unitmodel, yamlio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(HERE, "fixtures", "tree")
@@ -24,13 +29,28 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # tools/oft/tes
 THEOREM = os.path.join(REPO, "theorem")
 HAVE_THEOREM = os.path.exists(THEOREM)
 NO_THEOREM = "no ./theorem: tools/oft without the checkout around it"
+# .github/CODEOWNERS is a path of release_tree.INTERNAL that a release's tree holds too: the release puts public
+# main's own file in its tree (`release keep-codeowners`), so the file is no sign of this repository's tree.
+KEPT_BY_A_RELEASE = (".github/CODEOWNERS",)
+
+
+def internal_paths():
+    """The sign of this repository's own tree: the paths of release_tree.INTERNAL outside tools/ that this tree holds,
+    in INTERNAL's order, other than those of KEPT_BY_A_RELEASE.  `oft release-tree` drops each of them, so a release's
+    tree holds none, and tools/oft alone holds none.  Empty everywhere but in this repository's tree."""
+    return tuple(rel for rel in release_tree.INTERNAL
+                 if not rel.startswith("tools/") and rel not in KEPT_BY_A_RELEASE
+                 and os.path.exists(os.path.join(REPO, rel)))
+
+
 KEY = "zlib/checksum_fuzzer/stand-in-abort"
 FINDING = "findings/" + KEY      # the fixture finding add_findings lays down
-# A step of pr.yml whose whole `run:` is SCRIPT_CALL runs .github/scripts/pr/<name>.sh, which holds that step's text
-# byte for byte (Dispatch issue OSSV-841 moved the long ones there, so that pr.yml stays under GitHub's 500 KB limit).
-# A test of a step's text reads the script through with_scripts, so it tests the text the step runs.
+# A step of pr.yml whose whole `run:` is SCRIPT_CALL runs .github/scripts/pr/<name>.sh of the base's checkout, which
+# holds that step's text byte for byte (Dispatch issue OSSV-841 moved the long ones there, so that pr.yml stays under
+# GitHub's 500 KB limit; the base's, so that a pull request's own copy decides no verdict).  A test of a step's text
+# reads the script through with_scripts, so it tests the text the step runs.
 SCRIPT_CALL = re.compile(
-    r'exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/head/(\.github/scripts/pr/[a-z0-9-]+\.sh)"')
+    r'exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)"')
 
 
 def with_scripts(doc, root=REPO):
@@ -162,31 +182,98 @@ class Tree:
         return lint.run(self.root, **kw)
 
 
+class TreeCopy(Tree):
+    """A tree as Tree gives one, in a temporary directory of its own, but a copy of the tree at root (shutil.copytree,
+    a symbolic link copied as a link), its git repository with it, rather than of the fixture, and not rendered again.
+    A test class makes a tree once and hands each test a copy: what a test writes in its copy, or beside it (`..`),
+    reaches no other test, and the tree at root serves the next test as it was made."""
+
+    def __init__(self, root):
+        self._tmp = tempfile.TemporaryDirectory(prefix="oft-test-")
+        self.root = os.path.join(self._tmp.name, "tree")
+        shutil.copytree(root, self.root, symlinks=True)
+
+
+def drop_hook_samples(*git_dirs):
+    """Remove the hooks/*.sample of each of git_dirs (a repository's .git, or a bare repository), which git copies in
+    from its template when it makes a repository and never runs: each copy of a repository made once for a test class
+    then writes 14 files fewer, and gVisor makes each file a copy writes dear."""
+    for git_dir in git_dirs:
+        for sample in glob.glob(os.path.join(git_dir, "hooks", "*.sample")):
+            os.remove(sample)
+
+
+def ready_for_copies(t, pack=True):
+    """Make t, a tree with its git repository that a test class keeps and copies for each test (TreeCopy), cheaper to
+    copy: with pack, its objects in one pack, in place of a loose file for each blob and tree; and no hook samples
+    (drop_hook_samples).  A caller that removes a loose object of the tree from a copy asks for no pack."""
+    if pack:
+        git(t.root, "repack", "-a", "-d", "-q")
+    drop_hook_samples(t.path(".git"))
+
+
+def bytecode_env(cache, env=os.environ, **more):
+    """The environment of a Python child that keeps the bytecode of what it imports in cache, a test class's bytecode
+    cache outside the checkout (PYTHONPYCACHEPREFIX), where the class's later children read it: env without
+    PYTHONDONTWRITEBYTECODE, with more over it.  CI sets PYTHONDONTWRITEBYTECODE for every process, and children that
+    all keep it each compile what they import afresh; a child that wrote its bytecode beside tools/oft would leave
+    tools/oft/__pycache__, which the repository's own lint refuses."""
+    out = {k: v for k, v in env.items() if k != "PYTHONDONTWRITEBYTECODE"}
+    out.update(more)
+    out["PYTHONPYCACHEPREFIX"] = cache
+    return out
+
+
+def bytecode_alias(cache, path, shared):
+    """Make the folder of cache, a bytecode cache (PYTHONPYCACHEPREFIX), that holds the bytecode of the sources under
+    path, an absolute path, a link to shared, another folder of cache.  Python keys a module's bytecode there by the
+    path it imports the module from, and not by the file that path leads to: a tools/ that a child reaches through a
+    link, or in a checkout of its own, has a folder of its own in the cache, and the link makes the children of every
+    test read and write the one copy in shared."""
+    alias = os.path.join(cache, path.lstrip(os.sep))
+    os.makedirs(os.path.dirname(alias), exist_ok=True)
+    os.symlink(shared, alias)
+
+
 # what the fixture's toolchain/checker.Dockerfile pins as the model's files (LPS_TREE_SHA256)
 FIXTURE_LPS_TREE = "7a" * 32
 
 
 class Public:
-    """Stands in for the public repositories `oft lint --release` reads (model.Public): every commit is on the
-    branches and tags of refs, the model's cut hashes to cut at any commit, and model.yaml requires the hash required
-    of the cut line."""
+    """Stands in for the public repositories `oft lint --release` reads (model.Public).  refs, the branches and tags
+    that hold a commit, and cut, the hash of the model's cut at a commit, are each one answer for every commit or a
+    map by commit ({commit: refs}, {commit: hash}): a commit a map lacks is on no branch or tag, and its cut cannot be
+    read.  model.yaml requires the hash required of release.yaml's model, on the line whose cut is line
+    (required_tree); a project's own model takes the one of lines, model.yaml's lines in their form, whose commit is
+    its commit, and else model.yaml's `other` (required_cut, which reads no history)."""
 
     def __init__(self, refs=("heads/main",), cut=FIXTURE_LPS_TREE, required=FIXTURE_LPS_TREE,
-                 line="toolchain/lps-core.paths"):
-        self.refs, self.cut, self.required, self.line = list(refs), cut, required, line
+                 line="toolchain/lps-core.paths", lines=()):
+        self.refs = dict(refs) if isinstance(refs, dict) else list(refs)
+        self.cut, self.required, self.line, self.lines = cut, required, line, list(lines)
         self.read = []   # (method, url, commit, pathspecs or None) of every read, in order
 
     def containing(self, url, commit):
         self.read.append(("containing", url, commit, None))
-        return list(self.refs)
+        return list(self.refs.get(commit, ()) if isinstance(self.refs, dict) else self.refs)
 
     def cut_sha256(self, url, commit, pathspecs):
         self.read.append(("cut_sha256", url, commit, tuple(pathspecs) if pathspecs else None))
-        return self.cut
+        if not isinstance(self.cut, dict):
+            return self.cut
+        if commit not in self.cut:
+            raise model.ModelError("git archive: fatal: not a valid object name %s" % commit)
+        return self.cut[commit]
 
     def required_tree(self, url, commit):
         self.read.append(("required_tree", url, commit, None))
         return self.required, self.line
+
+    def required_cut(self, url, commit, root):
+        self.read.append(("required_cut", url, commit, None))
+        line = next((l for l in self.lines if l["commit"] == commit), None)
+        held = line or model.load()["other"]
+        return line, model.cut_pathspecs(held, root), held["sha256"]
 
     def close(self):
         pass
@@ -214,25 +301,93 @@ OWN_RECIPE = {"release": "v2026.11.7-src", "file": recipe_file(90), "bytes": 400
 OTHER_OWN_RECIPE = {"release": "v2026.11.7-src", "file": recipe_file(91), "bytes": 4100000, "sha256": "7c" * 32}
 
 
-def build_record(recipe=FIXTURE_RECIPE, proofs=None):
+def build_record(recipe=FIXTURE_RECIPE, proofs=None, archives=None):
     """The text of a build record (PROVENANCE.yaml) that cites `recipe` and, with proofs, says where the proofs came
-    from (proofs.origin and proofs.written_here): the only parts of it oft reads."""
-    doc = {"schema": "oss-verify-proofs build record v1", "recipe": {"asset": dict(recipe)}}
+    from (proofs.origin and proofs.written_here), and with archives (archive_pins), names the project's archives: the
+    parts of it oft reads.  Every lint compares the archives with project.yaml's pins (lint.check_records_every_lint),
+    so a record with no archives gets a records finding on every lint.  With recipe None it cites none, as a record
+    of a port-built project does (the fixture's zlib is port-built: recipe_built_zlib)."""
+    doc = {"schema": "oss-verify-proofs build record v1"}
+    if recipe is not None:
+        doc["recipe"] = {"asset": dict(recipe)}
     if proofs is not None:
         doc["proofs"] = dict(proofs)
+    doc.update(archives or {})
     return yamlio.dump(doc)
+
+
+def archive_pins(root, project):
+    """{"binary_asset", "source_asset"} of a build record of project, as the project.yaml of the tree at root pins its
+    archives (assets.bin, assets.src and assets.src_manifest): each by file, bytes and SHA-256, and with no release,
+    since project.yaml names it (Contract C1)."""
+    assets = yamlio.load_file(os.path.join(root, "projects", project, "project.yaml")).get("assets") or {}
+    return {"binary_asset": {k: assets["bin"][k] for k in lint.PIN},
+            "source_asset": {k: {f: assets[k][f] for f in lint.PIN} for k in ("src", "src_manifest") if k in assets}}
 
 
 def own_recipe(t, project, recipe, record=None):
     """Make project `release: private`, its binary archive built with `recipe`, a recipe of its own; with record, the
-    path of a build record of the project, write that record citing it."""
+    path of a build record of the project, write that record citing it, with the project's archives."""
+    if project == "zlib" and "oss_verify" in t.yaml("projects/zlib/project.yaml")["build"]:
+        recipe_built_zlib(t)     # the fixture's zlib is port-built; a recipe of its own needs a recipe-built zlib
     rel = "projects/%s/project.yaml" % project
     p = t.yaml(rel)
     p["release"] = "private"
     p["assets"]["bin"]["recipe"] = dict(recipe)
     t.put_yaml(rel, p)
     if record is not None:
-        t.write(record, build_record(recipe))
+        t.write(record, build_record(recipe, archives=archive_pins(t.root, project)))
+
+
+# The shared fixture of every reader's case of a harness at its own model (OSSV-775 plan, "The inventory test"), laid
+# over the fixture tree, whose units stand in for its names: zlib for the public project pub, whose project.yaml names
+# model A (commit A_COMMIT, checker A_CHECKER); zlib/checksum_fuzzer for pub/own, whose harness.yaml names model B
+# (B_COMMIT, B_CHECKER); zlib/api-driver for pub/sib, which names none and so is at A; and json/fuzzer-parse_bjdata
+# for dflt, whose project names none, at release.yaml's.  test_unitmodel's trees, which need no other fact, use the
+# names themselves.
+PUB, OWN, SIB, DFLT = "zlib", "zlib/checksum_fuzzer", "zlib/api-driver", "json/fuzzer-parse_bjdata"
+PUB_YAML, OWN_YAML, SIB_YAML = ("projects/zlib/project.yaml", "projects/zlib/checksum_fuzzer/harness.yaml",
+                                "projects/zlib/api-driver/harness.yaml")
+A_COMMIT = "c0dd863a0f8f307beca7f2ee5cb4d7686a875779"
+A_CHECKER = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "5" * 64
+B_COMMIT = "b0" * 20
+B_CHECKER = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "6" * 64
+
+
+def model_semantics(t, commit, **semantics):
+    """release.yaml's semantics block in t at commit, with semantics' fields over it: a model's block in release.yaml's
+    form."""
+    return {**t.yaml("release.yaml")["semantics"], "commit": commit, **semantics}
+
+
+def name_project_model(t, project=PUB, commit=A_COMMIT, checker=A_CHECKER, **semantics):
+    """Make project in t name its own model in its project.yaml, as any project may (OSSV-775): no `release: private`,
+    and the blocks model_semantics(t, commit, **semantics) and images: {checker: checker}."""
+    rel = "projects/%s/project.yaml" % project
+    t.put_yaml(rel, dict(t.yaml(rel), semantics=model_semantics(t, commit, **semantics), images={"checker": checker}))
+
+
+def name_harness_model(t, unit=OWN, commit=B_COMMIT, checker=B_CHECKER, blocks=("semantics", "images"), **semantics):
+    """Make unit's harness.yaml in t name its own model in the form docs/checking.md gives it: its two blocks, block
+    mappings, semantics first, as the file's last entries, with a blank line and a comment line directly above them;
+    semantics is model_semantics(t, commit, **semantics) and images.checker is checker.  Only the blocks named are
+    written, so one alone can be.  The blocks the file named before go (unitmodel.strip_model), and every other byte
+    stays but the file's line breaks at its end, which become one (the .rstrip("\\n") below), so strip_model of the new
+    text is the text the file had with no blocks, ended by one line break, when that text ends in no comment line
+    (strip_model takes the comment lines directly above the blocks with them).  Its path."""
+    rel = "projects/%s/harness.yaml" % unit
+    named = {"semantics": model_semantics(t, commit, **semantics), "images": {"checker": checker}}
+    text = yaml.safe_dump({k: v for k, v in named.items() if k in blocks}, sort_keys=False, default_flow_style=False)
+    t.write(rel, unitmodel.strip_model(t.read(rel), rel).rstrip("\n")
+            + "\n\n# this harness's own model and checker, over its project's (OSSV-775)\n" + text)
+    return rel
+
+
+def pub_fixture(t):
+    """Lay the shared fixture over t: PUB names model A in its project.yaml, OWN model B in its harness.yaml, and SIB
+    and DFLT none."""
+    name_project_model(t)
+    name_harness_model(t)
 
 
 def _next_release(t):
@@ -258,28 +413,35 @@ def _rebuilt(t, project, src=False):
 def later_release(t):
     """The fixture one release on, without copying: json is rebuilt with v2026.12.0-src's recipe and gains source
     assets there, while zlib's archive, source assets and recipe stay in v2026.11.0; each harness with a build record
-    cites its project's archive recipe."""
+    cites its project's archive recipe and names its project's archives. zlib is recipe-built here
+    (recipe_built_zlib)."""
+    recipe_built_zlib(t)
     _next_release(t)
     _rebuilt(t, "json", src=True)
-    t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record())
-    t.write("proofs/json/fuzzer-parse_bjdata/provenance/PROVENANCE.yaml", build_record(NEXT_RECIPE))
+    t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml",
+            build_record(archives=archive_pins(t.root, "zlib")))
+    t.write("proofs/json/fuzzer-parse_bjdata/provenance/PROVENANCE.yaml",
+            build_record(NEXT_RECIPE, archives=archive_pins(t.root, "json")))
     assert t.generate() == 0, t.last_output
 
 
 def recipe_only_rebuild(t, record=True):
     """The fixture one release on, after zlib is rebuilt with a new recipe and no new source: its archive (and its
     build record, with record) cites the recipe of v2026.12.0-src, and its source asset and MANIFEST stay in
-    v2026.11.0."""
+    v2026.11.0. zlib is recipe-built here (recipe_built_zlib)."""
+    recipe_built_zlib(t)
     _next_release(t)
     _rebuilt(t, "zlib")
     if record:
-        t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(NEXT_RECIPE))
+        t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml",
+                build_record(NEXT_RECIPE, archives=archive_pins(t.root, "zlib")))
     assert t.generate() == 0, t.last_output
 
 
 def older_shape(t):
     """The fixture in the shape before recipes, as a published tree still has it: release.yaml's one `recipe`, and
-    no recipe on any binary archive."""
+    no recipe on any binary archive. zlib is recipe-built here (recipe_built_zlib), as every project was then."""
+    recipe_built_zlib(t)
     r = t.yaml("release.yaml")
     r["recipe"] = r.pop("recipes")[0]
     t.put_yaml("release.yaml", r)
@@ -295,15 +457,11 @@ NEW_NAMESPACE, NEW_OPAM_STEM = "OSSVerify", "oss-verify"
 
 def rename_namespace(t, namespace=NEW_NAMESPACE, opam_stem=NEW_OPAM_STEM):
     """The fixture's facts under other names, as `oft rename-namespace` leaves them before it renders: release.yaml
-    names them (`namespace`, `opam_stem`), each harness.yaml states its theory in the new namespace, and the opam files
-    of the old stem are gone."""
-    release = t.yaml("release.yaml")
-    old, old_stem = release.get("namespace", "OssFuzzTheorems"), release.get("opam_stem", "oss-fuzz-theorems")
+    names them (`namespace`, `opam_stem`), and each harness.yaml states its theory in the new namespace."""
+    old = t.yaml("release.yaml").get("namespace", "OssFuzzTheorems")
     edit(t, "release.yaml", lambda r: r.update(namespace=namespace, opam_stem=opam_stem))
     for rel in sorted(glob.glob(t.path("projects", "*", "*", "harness.yaml"))):
         edit(t, os.path.relpath(rel, t.root), lambda y: y.update(rocq=namespace + y["rocq"][len(old):]))
-    for path in glob.glob(t.path("projects", "*", "rocq-%s-*.opam" % old_stem)) if opam_stem != old_stem else ():
-        os.remove(path)
 
 
 def add_findings(t):
@@ -372,15 +530,25 @@ def entry_patch(t, project, entry_id, name, text, summary="A stand-in patch for 
     edit(t, "projects/%s/project.yaml" % project, lambda y: y.setdefault("patches", []).append(entry))
 
 
-def public_patch(t):
+def public_patch(t, port_record=True):
     """Make the fixture finding public, reported at a stand-in URL, and give zlib the patches entry that ships its
-    patch, as a release does."""
+    patch, as a release does. The fixture's zlib is port-built, so its fuzz target's build record also carries the
+    port's copy of its project directory with the patch in its series, which shows that the published build carries
+    it (rules._port_records); port_record=False leaves that copy out."""
     finding = t.yaml(FINDING + "/finding.yaml")
     finding.update(state="public", upstream="https://bugs.example.org/stand-in-abort")
     t.put_yaml(FINDING + "/finding.yaml", finding)
     with open(t.path(FINDING, finding["patch"]), "rb") as f:
-        entry_patch(t, "zlib", "stand-in-abort", finding["patch"], f.read(), summary=finding["summary"],
-                    upstream="reported", url=finding["upstream"])
+        data = f.read()
+    entry_patch(t, "zlib", "stand-in-abort", finding["patch"], data, summary=finding["summary"],
+                upstream="reported", url=finding["upstream"])
+    port = (t.yaml("projects/zlib/project.yaml").get("build") or {}).get("oss_verify")
+    if port and port_record:
+        unit = KEY.rsplit("/", 1)[0]
+        p, h = unit.split("/")
+        base = os.path.join(layout.provenance_dir(p, h, facts.load(t.root).unit_layout(unit)), "port", port["path"])
+        t.write(os.path.join(base, finding["patch"]), data, mode="wb")
+        t.write(os.path.join(base, "series"), finding["patch"] + "\n")
 
 
 def port_built(t, project):
@@ -398,6 +566,80 @@ def port_built(t, project):
         assets["port"] = {"release": "v2026.11.0", "file": project + "-port.tar.zst", "bytes": 1000,
                           "sha256": "9" * 64}
     edit(t, "projects/%s/project.yaml" % project, change)
+
+
+def _recipe_built_text(text):
+    """The fixture's zlib project.yaml text made recipe-built line by line, in its own style (one flow mapping per
+    harness and per asset): the API driver's line becomes the held placeholder's, the withheld, port and oss_verify
+    lines go, and the recipe's line follows the binary archive's sha256.  None when a line it changes is not there
+    once."""
+    held = "- {name: api-driver, status: not-included, reason: held, origin: this-repository}\n"
+    recipe = "    recipe: {%s}\n" % ", ".join("%s: %s" % kv for kv in FIXTURE_RECIPE.items())
+    out, seen = [], {"api": 0, "withheld": 0, "port": 0, "oss_verify": 0, "bin_sha": 0}
+    in_bin = False
+    for line in text.splitlines(True):
+        if line == "- {name: api-driver, status: included, origin: oss-verify}\n":
+            seen["api"] += 1
+            out.append(held)
+            continue
+        if line == "withheld: {unpublished: true}\n":
+            seen["withheld"] += 1
+            continue
+        if re.match(r"  port: \{.*\}\n\Z", line):
+            seen["port"] += 1
+            continue
+        if re.match(r"  oss_verify: \{.*\}\n\Z", line):
+            seen["oss_verify"] += 1
+            continue
+        out.append(line)
+        if line == "  bin:\n":
+            in_bin = True
+        elif in_bin and line.startswith("    sha256: "):
+            seen["bin_sha"] += 1
+            out.append(recipe)
+            in_bin = False
+        elif in_bin and not line.startswith("    "):
+            in_bin = False
+    return "".join(out) if all(n == 1 for n in seen.values()) else None
+
+
+def recipe_built_zlib(t, regenerate=False):
+    """The fixture's zlib as a recipe-built project, the shape the tests of recipes read: its binary archive built with
+    release.yaml's recipe (FIXTURE_RECIPE), and no build.oss_verify and no port archive. The fixture's zlib is
+    port-built, as zlib is on main, because its API driver is the DSL fuzz target that OSS Verify builds (origin
+    oss-verify needs build.oss_verify). A recipe-built project has no such driver, so the API driver becomes the held
+    placeholder that a project keeps until OSS Verify builds one (origin this-repository, no directory), and
+    release.yaml counts it no more. A zlib already recipe-built is left as it is; with regenerate, the pages are
+    rendered again. t is a tree in either layout with path, read, write, yaml and put_yaml (a Tree, or
+    tools/publish's Checkout). project.yaml keeps the fixture's own line style where its lines are the fixture's
+    (_recipe_built_text), so a test that edits its text finds the lines it looks for."""
+    rel = "projects/zlib/project.yaml"
+    y = t.yaml(rel)
+    if "oss_verify" not in y["build"]:
+        return
+    del y["build"]["oss_verify"]
+    del y["assets"]["port"]
+    y["assets"]["bin"]["recipe"] = dict(FIXTURE_RECIPE)
+    y["harnesses"] = [e if e["name"] != "api-driver" else
+                      {"name": "api-driver", "status": "not-included", "reason": "held", "origin": "this-repository"}
+                      for e in y["harnesses"]]
+    y.pop("withheld", None)     # the fixture's only withheld statement is the API driver's
+    text = _recipe_built_text(t.read(rel))
+    if text is not None and yamlio.load(text) == y:
+        t.write(rel, text)
+    else:
+        t.put_yaml(rel, y)
+    for rel in (layout.unpatched_path("zlib", lay) for lay in layout.LAYOUTS):    # in either layout
+        if os.path.exists(t.path(rel)):
+            edit(t, rel, lambda u: u["harnesses"].pop("api-driver", None))
+    n_builds = len(t.yaml("projects/zlib/api-driver/harness.yaml")["builds"])
+    shutil.rmtree(t.path("projects/zlib/api-driver"))
+    r = t.yaml("release.yaml")
+    r["counts"]["harnesses"] -= 1
+    r["counts"]["binaries"] -= n_builds
+    t.put_yaml("release.yaml", r)
+    if regenerate:
+        assert t.generate() == 0, t.last_output
 
 
 def alias_patch(t, text, project="json"):
@@ -435,6 +677,111 @@ def git_repo(root):
     for key, value in TEST_GIT_CONFIG:
         git(root, "config", key, value)
     return git_commit(root, "the first commit")
+
+
+# The mixed-model fixture of OSSV-798 (its plan, L1 and the contract case of t2): the fixture tree with three more
+# projects, each built by the OSS Verify port, each of whose fuzz targets has one statement, MIXED_STATEMENT, with a
+# proof that approvals.yaml lists.  MIXED_PROJECT names model M in its project.yaml, so both its fuzz targets are at M
+# (a move of a project); MIXED_HARNESS_UNIT names M in its harness.yaml, as the file's last two entries (OSSV-775's
+# form), and its sibling names none and stays at release.yaml's model (a move of one harness); MIXED_DEFAULT names none
+# (a project at the default).  M is a model commit that tools/oft/model.yaml lists, a commit of public
+# rocq-linux-process-semantics, and its checker has a digest of its own.  The fixture's own fuzz targets (json's and
+# zlib's) stay at release.yaml's model too.
+MIXED_MODEL_COMMIT = "20f40762d6574cfd7020190e0d027c570b9be9ef"
+MIXED_MODEL_CHECKER = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "7980" * 16
+MIXED_PROJECT, MIXED_DEFAULT = "alpha", "gamma"
+MIXED_PROJECT_UNITS = ("alpha/one", "alpha/two")     # at M, which their project.yaml names
+MIXED_HARNESS_UNIT = "beta/one"                     # at M, which its harness.yaml names
+MIXED_DEFAULT_UNITS = ("beta/two", "gamma/one")      # at release.yaml's model
+MIXED_UNITS = MIXED_PROJECT_UNITS + (MIXED_HARNESS_UNIT,) + MIXED_DEFAULT_UNITS
+MIXED_STATEMENT = "plain_halts"
+
+
+def mixed_model_blocks(release):
+    """The two blocks that name M, in release.yaml's form, from release, release.yaml's parsed data (the package's name
+    and repository): semantics at MIXED_MODEL_COMMIT, published, and images.checker MIXED_MODEL_CHECKER."""
+    return {"semantics": dict(release["semantics"], version="unreleased", commit=MIXED_MODEL_COMMIT, published=True),
+            "images": {"checker": MIXED_MODEL_CHECKER}}
+
+
+def _port_project(t, project, harnesses, blocks=None, harness_blocks=None):
+    """Add project to t, built by the OSS Verify port (build.oss_verify), with its four assets and the fuzz targets
+    harnesses, each with a plain build and the statement MIXED_STATEMENT.  blocks: the two blocks its project.yaml
+    names (mixed_model_blocks), else none; harness_blocks: {harness: the two blocks}, that harness.yaml's last two
+    entries."""
+    release = t.yaml("release.yaml")
+    namespace = names.release_names(release)[0]
+    library = {"repository": "https://github.com/example/" + project, "commit": "a" * 40, "version": "1.0",
+               "licence": "MIT"}
+
+    def digest(*parts):
+        return hashlib.sha256("/".join((project,) + parts).encode()).hexdigest()
+
+    def pin(kind, file):
+        return {"release": "v2026.11.0", "file": file, "bytes": 1000, "sha256": digest(kind)}
+    data = {"schema": "oss-fuzz-theorems/project/1", "project": project, "description": "A stand-in library",
+            "homepage": "https://example.org/" + project, "language": "c", "status": "available",
+            "library": dict({"name": project}, **library),
+            "harnesses": [{"name": h, "status": "included", "origin": "oss-verify"} for h in harnesses],
+            "assets": {"bin": pin("bin", project + "-bin.tar.zst"), "src": pin("src", project + "-src.tar.zst"),
+                       "src_manifest": pin("src_manifest", project + "-src.MANIFEST.tsv"),
+                       "port": pin("port", project + "-port.tar.zst")},
+            "build": {"system": "make", "clang": "20.1.8", "builder": release["images"]["builder"][0],
+                      "oss_verify": {"repository": "theorem-labs/oss-verify", "commit": "d" * 40,
+                                     "path": "projects/" + project}}}
+    data.update(blocks or {})
+    t.put_yaml("projects/%s/project.yaml" % project, data)
+    for h in harnesses:
+        hdata = {"schema": "oss-fuzz-theorems/harness/1", "project": project, "harness": h,
+                 "rocq": names.rocq_harness(namespace, project, h), "origin": "oss-verify",
+                 "summary": "Parses its input.", "entry": "LLVMFuzzerTestOneInput",
+                 "source": {"files": ["source/%s.c" % h],
+                            "from": {"repository": "theorem-labs/oss-verify", "commit": "d" * 40,
+                                     "path": "projects/%s/%s.c" % (project, h)},
+                            "modified": False, "licence": "MIT"},
+                 "library": library, "modifications": [],
+                 "builds": {"plain": {"file": h + ".plain", "bytes": 1000, "sha256": digest(h, "plain"),
+                                      "segments": [1]}},
+                 "licence": "MIT", "checks": [],
+                 "statements": {MIXED_STATEMENT: {"kind": "halts", "builds": ["plain"], "reading": "budget",
+                                                  "exits": [0, 2], "status": "open"}}}
+        hdata.update((harness_blocks or {}).get(h, {}))
+        t.put_yaml("projects/%s/%s/harness.yaml" % (project, h), hdata)
+        t.write("projects/%s/%s/source/%s.c" % (project, h, h), "int LLVMFuzzerTestOneInput(void) { return 0; }\n")
+
+
+@contextlib.contextmanager
+def mixed_models_tree():
+    """The fixture tree with the mixed-model projects above (MIXED_UNITS), each fuzz target's MIXED_STATEMENT proved
+    in the tree's layout and listed in approvals.yaml, release.yaml's counts recounted, rendered, and committed: a git
+    repository (git_repo) whose one commit holds it, so that the resolver reads it at a commit too.  Each proof's
+    fingerprint is the one this checkout's loader gives its statement."""
+    with tree() as t:
+        release = t.yaml("release.yaml")
+        by_project = {}
+        for unit in MIXED_UNITS:
+            p, h = unit.split("/")
+            by_project.setdefault(p, []).append(h)
+        moved = mixed_model_blocks(release)
+        for p, harnesses in sorted(by_project.items()):
+            _port_project(t, p, harnesses, blocks=moved if p == MIXED_PROJECT else None,
+                          harness_blocks={h: moved for h in harnesses if "%s/%s" % (p, h) == MIXED_HARNESS_UNIT})
+        recount(t)
+        assert t.generate() == 0, t.last_output
+        fingerprints = {s.id: s.fingerprint for s in facts.load(t.root).statements()}
+        lay = layout.of_tree(t.root)
+        for unit in MIXED_UNITS:
+            sid = "%s/%s" % (unit, MIXED_STATEMENT)
+            d = layout.proof_dir(*sid.split("/"), lay)
+            t.put_yaml(d + "/proof.yaml", {"schema": "oss-fuzz-theorems/proof/1", "proves": sid,
+                                           "fingerprint": fingerprints[sid]})
+            t.write(d + "/Proof.v", "Theorem holds : True. Proof. exact I. Qed.\n")
+        t.put_yaml("approvals.yaml", {"schema": "oss-fuzz-theorems/approvals/1", "fuzz_targets": [
+            {"fuzz_target": unit, "statements": [MIXED_STATEMENT], "approved_by": "approver", "date": "2026-11-20",
+             "origin": "this-repository"} for unit in MIXED_UNITS]})
+        assert t.generate() == 0, t.last_output
+        git_repo(t.root)
+        yield t
 
 # A holding finding's fix, shaped like the patches of a real one: a `git format-patch` file with its envelope, C code
 # with `->`, `&`, `<`, `"` and `'`, and no `index` line (as `git diff` writes some).  It is a stand-in: it describes no
@@ -534,6 +881,25 @@ def folded(text, width, indent=""):
     return "".join("%s%s\n" % (indent, w) for w in lines + [line])
 
 
+def check_of_record_readers(test, *names):
+    """Each of NAMES of the stream's check-of-record tool, by which it reads the lines the workflows print, from the
+    tool's syntax tree: the pattern a `re.compile(...)` compiles, or a text as it is.  TEST is skipped in a clone
+    without the tool's file: the release cut removes dev/stream."""
+    path = os.path.join(REPO, "dev", "stream", "bin", "ossv-check-of-record")
+    if not os.path.isfile(path):
+        test.skipTest("no dev/stream/bin/ossv-check-of-record in this clone")
+    with open(path, encoding="utf-8") as f:
+        body = ast.parse(f.read()).body
+    found = {}
+    for node in body:
+        for target in node.targets if isinstance(node, ast.Assign) else ():
+            if getattr(target, "id", None) in names:
+                value = node.value
+                found[target.id] = re.compile(value.args[0].value) if isinstance(value, ast.Call) else value.value
+    test.assertEqual(set(found), set(names))
+    return [found[name] for name in names]
+
+
 def add_build_record(t, unit="zlib/checksum_fuzzer"):
     """Give a fuzz target the complete build record of fixtures/record (its PROVENANCE.yaml and the licence texts
     it names), with the binaries, the archives and the recipe the tree's facts pin for it.  The record goes in the
@@ -547,11 +913,14 @@ def add_build_record(t, unit="zlib/checksum_fuzzer"):
     r["binaries"] = [{"build": b, "file": v["file"], "bytes": v["bytes"], "sha256": v["sha256"]}
                      for b, v in builds.items() if not v.get("withheld")]
     assets = t.yaml("projects/%s/project.yaml" % p).get("assets") or {}
-    # each archive by file, bytes and SHA-256, and no release: project.yaml names it (Contract C1)
-    r["binary_asset"] = {k: assets["bin"][k] for k in ("file", "bytes", "sha256")}
-    r["source_asset"] = {k: {f: assets[k][f] for f in ("file", "bytes", "sha256")}
-                         for k in ("src", "src_manifest") if k in assets}
-    if "recipe" in assets["bin"]:
+    r.update(archive_pins(t.root, p))
+    port = (t.yaml("projects/%s/project.yaml" % p).get("build") or {}).get("oss_verify")
+    if port:
+        # the OSS Verify port built the binaries, and no recipe did: the record names the port and its archive
+        # (facts.py writes the same), and no recipe
+        r.pop("recipe", None)
+        r["port"] = dict(port, asset={k: assets["port"][k] for k in ("file", "bytes", "sha256")})
+    elif "recipe" in assets["bin"]:
         r["recipe"]["asset"] = dict(assets["bin"]["recipe"])
     t.put_yaml(rel, r)
     return rel

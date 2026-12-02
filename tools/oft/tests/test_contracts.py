@@ -8,7 +8,9 @@ import sys
 import unittest
 
 from oft import contracts, keys, layout, names, symbols
-from oft.tests.helpers import NEW_NAMESPACE, rename_namespace, tree
+from oft.tests.helpers import (A_CHECKER, B_CHECKER, NEW_NAMESPACE, SIB, name_harness_model, name_project_model,
+                               rename_namespace, tree)
+from oft.tests.test_fetch_check import OWN_CHECKER, name_own_model
 from oft.tests.test_keys import CX_UNIT, TOOLS, UNIT, commit, repo
 
 
@@ -197,6 +199,44 @@ class ContractKeys(unittest.TestCase):
                     text = t.read(path) + "(generate_opam_files false)\n"
                 t.write(path, text)
                 self.assertEqual(set(self.whys(t, commit(t), base).values()), {"changed: " + component})
+
+    def test_the_image_is_the_checker_its_project_names(self):
+        """OSSV-769: a proof is checked in its project's checker, which the build key holds (keys.checker_images):
+        when zlib names its own model and checker in project.yaml, every contract key of its unit changes in the image
+        component alone, to that checker, the build key's image."""
+        with tree() as t:
+            base = contract_repo(t)
+            release = t.yaml("release.yaml")["images"]["checker"]
+            self.assertEqual({c.comp["image"] for c in contracts._contract_components(t.root, UNIT, base, {}).values()},
+                             {release})
+            name_own_model(t, "zlib")
+            head = commit(t)
+            self.assertEqual(self.whys(t, head, base), {p: "changed: image" for p in (CRC, ENTRY, STATE, TABLE)})
+            build = keys.keys(t.root, [(UNIT, "build")], head, head, head)[(UNIT, "build")][1]
+            self.assertEqual(build["image"], OWN_CHECKER)
+            self.assertEqual({c.comp["image"] for c in contracts._contract_components(t.root, UNIT, head, {}).values()},
+                             {OWN_CHECKER})
+
+    def test_the_image_is_the_checker_its_harness_names(self):
+        """OSSV-775, on the shared fixture: a proof is checked in its unit's checker, which the build key holds
+        (keys.checker_images, per unit).  With zlib at model A in its project.yaml and its sibling zlib/api-driver at
+        model B in its harness.yaml, every contract key of zlib/checksum_fuzzer has A's checker, its project's, which
+        the sibling's does not reach; once zlib/checksum_fuzzer's harness.yaml names B, each changes in the image
+        component alone, to B's checker, the build key's image."""
+        with tree() as t:
+            contract_repo(t)
+            name_project_model(t)
+            name_harness_model(t, SIB)
+            base = commit(t)
+            images = {c.comp["image"] for c in contracts._contract_components(t.root, UNIT, base, {}).values()}
+            self.assertEqual(images, {A_CHECKER})
+            name_harness_model(t, UNIT)
+            head = commit(t)
+            self.assertEqual(self.whys(t, head, base), {p: "changed: image" for p in (CRC, ENTRY, STATE, TABLE)})
+            build = keys.keys(t.root, [(UNIT, "build")], head, head, head)[(UNIT, "build")][1]
+            self.assertEqual(build["image"], B_CHECKER)
+            self.assertEqual({c.comp["image"] for c in contracts._contract_components(t.root, UNIT, head, {}).values()},
+                             {B_CHECKER})
 
     def test_the_image_pins_and_addresses_are_in_no_key(self):
         """harness.yaml (its pins name the image, its statement fields reach Statements.v), images/ (the rules that

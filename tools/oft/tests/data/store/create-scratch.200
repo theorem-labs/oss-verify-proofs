@@ -1,0 +1,20 @@
+{
+  "kind": "storage#object",
+  "id": "theorem-build-io/in/ossv/ossv839-fixture/t1-create-twice.json/1795204184253454",
+  "selfLink": "left out: a link to the object, which lint refuses in released text",
+  "mediaLink": "left out: a link to the object's bytes, which lint refuses in released text",
+  "name": "in/ossv/ossv839-fixture/t1-create-twice.json",
+  "bucket": "theorem-build-io",
+  "generation": "1795204184253454",
+  "metageneration": "1",
+  "contentType": "application/json",
+  "storageClass": "STANDARD",
+  "size": "33",
+  "md5Hash": "1Jtx3Mhjor6F8j4da5LSww==",
+  "crc32c": "s/IdWA==",
+  "etag": "CI7Izt2ol5gDEAE=",
+  "timeCreated": "2026-11-20T19:49:44.257Z",
+  "updated": "2026-11-20T19:49:44.257Z",
+  "timeStorageClassUpdated": "2026-11-20T19:49:44.257Z",
+  "timeFinalized": "2026-11-20T19:49:44.257Z"
+}

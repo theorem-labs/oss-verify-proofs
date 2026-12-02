@@ -27,6 +27,7 @@ import signal
 import stat
 import sys
 import tempfile
+import threading
 
 # The directory this process made for itself, as "<pid>:<path>", so that a second call in one process -- a test that
 # loads this module, or a stream conftest that ran first -- gives back the one directory instead of nesting another
@@ -39,9 +40,13 @@ def make_removable(top):
     """Give this process the right to empty every directory of the tree at top, top itself included.
 
     A file is unlinked by writing the directory that holds it, not the file, so repairing the directories is enough
-    for a read-only file too.  A symbolic link is left alone: what it points at is not ours to change, and os.walk
-    does not follow one.
+    for a read-only file too.  A symbolic link is left alone: what it points at is not ours to change.  os.walk does
+    not follow a link below top, but it does walk the target of a top that is itself a link, so such a top is not
+    walked at all.
     """
+    if os.path.islink(top):
+        return
+
     def repair(path):
         try:
             mode = os.lstat(path).st_mode
@@ -72,7 +77,14 @@ def remove_tree(top):
     are repaired first; then every error is collected rather than raised, since raising on the first one would
     leave behind everything the walk had not reached yet, and the caller reports them.
     """
-    if not os.path.exists(top):
+    if not os.path.lexists(top):
+        return []
+    if os.path.islink(top):
+        # the link alone, never walked (make_removable says why): what it points at is not ours
+        try:
+            os.unlink(top)
+        except OSError as error:
+            return [(top, error)]
         return []
     make_removable(top)
     left = []
@@ -99,24 +111,40 @@ def keep_nothing_behind(top):
 
     atexit covers a normal end and an exception.  It does not cover SIGTERM, which is how `timeout -s TERM`, a
     cancelled lane job and the OOM killer end a run, so that signal is caught and the process then dies of it,
-    leaving a caller the status it sent.  SIGKILL cannot be caught.  SIGINT needs nothing: it raises
-    KeyboardInterrupt and the interpreter exits through atexit.
+    leaving a caller the status it sent.  SIGKILL cannot be caught.  Nor does the handler stop a subprocess still
+    running, a checker or a container stand-in a case started: it outlives the run, and what it writes after the
+    removal stays, or is still being written while the removal runs.  On dev/stream/conftest.py's copy, a SIGTERM
+    to pytest at a random moment of a case whose driver was running left part of the TMPDIR in 2 of 20 runs (a
+    review of round 4 of pull request 3675).  SIGINT needs nothing: it raises KeyboardInterrupt and the
+    interpreter exits through atexit.
 
-    A forked child must not be left holding either one.  It owns no part of the directory, so the atexit
-    registration it inherits is answered by the pid it was made under.  The handler is worse than useless there and
-    is taken down for the length of every fork: `os.fork()` clears the interpreter's pending-signal flags in the
-    child (`_PySignal_AfterFork`), so a SIGTERM that lands in that window is dropped instead of killing the child --
-    and `terminate()` on a process that has only just started is exactly that window.  Measured on sami-devbox, a
-    fork and an immediate `terminate()`, 200 times each: with the handler inherited **about half the children
-    outlived their SIGTERM** (91 of 200 in one run, 106 of 200 in another); with SIG_DFL across the fork, and with
-    no handler at all, none did.  `lint.forked_map` stops its pool's workers that way, and a pool that cannot stop
-    a worker is a hung run -- a worse failure than the one this exists to fix.  The cost of taking it down is the
-    fork itself: a SIGTERM to the parent in that window leaves the directory behind, as it was left before this
-    file existed.
+    A forked child inherits both and owns no part of the directory, so each is answered by the pid it was made
+    under: in a child, the registration removes nothing, and the handler removes nothing and then dies of the
+    signal.  Nor does a forked child keep the handler (hand_back_in_a_child): while it is still the one installed,
+    the child gets back what was in place before it, SIG_DFL, and the kernel ends the child at the signal.  An
+    inherited Python-level handler runs only once the child's main thread is back in Python, so a SIGTERM its
+    C-level half took just before a blocking call waited out that call: a forked worker waiting in `os.system`, or
+    one the signal reached just before `time.sleep` entered the kernel, outlived its SIGTERM (round 5 of pull
+    request 3675).
 
-    `after_in_child` is not redundant beside `before`: a fork off a thread that is not the main one cannot change
-    the disposition in the parent (`signal.signal` raises there), and the child would keep the handler.  In the
-    child it can, because the surviving thread becomes the main one.
+    The parent's handler is never swapped out around a fork.  Until the review of pull request 3675 it was, by fork
+    hooks that took it down and put it back, and that swap left the wrong handler in the parent twice over: another
+    module's fork callback that installed a handler had it replaced, and two threads forking at once left the parent
+    at SIG_DFL.  The child's handler is changed in the child alone, which has one thread and a handler table of its
+    own, so neither comes back.
+
+    What a fork does need is SIGTERM blocked across it, in the thread that forks (block_sigterm_across_forks).
+    `os.fork()` clears the interpreter's pending-signal flags in the child (`_PySignal_AfterFork`), so a SIGTERM the
+    inherited handler caught in that window is dropped instead of killing the child -- and `terminate()` on a
+    process that has only just started is exactly that window.  Measured on sami-devbox, a fork and an immediate
+    `terminate()`, 200 times each: with the handler inherited **about half the children outlived their SIGTERM**
+    (91 of 200 in one run, 106 of 200 in another); with SIG_DFL across the fork, and with no handler at all, none
+    did.  `lint.forked_map` stops its pool's workers that way, and a pool that cannot stop a worker is a hung run --
+    a worse failure than the one this exists to fix.  A blocked SIGTERM waits in the kernel and arrives once the
+    mask is put back, after that clearing, in the child as in the parent; so neither loses it, and the parent's
+    handler is not touched.  Measured again on 2026-11-24, in an agent box, with a pid-checked handler, 200 times
+    each: with nothing blocked 113 children outlived their SIGTERM, and with SIGTERM blocked across the fork none
+    did.
     """
     owner = os.getpid()
 
@@ -131,21 +159,60 @@ def keep_nothing_behind(top):
         signal.signal(signum, signal.SIG_DFL)
         os.kill(os.getpid(), signum)
 
-    def listen(to):
-        try:
-            signal.signal(signal.SIGTERM, to)
-        except ValueError:      # a fork from a thread that is not the main one; nothing to do there
-            pass
-
+    on_sigterm.in_a_fork_child = signal.SIG_DFL     # what was in place before it, which a forked child gets back
     try:
         if signal.getsignal(signal.SIGTERM) is not signal.SIG_DFL:
             return              # somebody else's handler; atexit still holds the normal end
         signal.signal(signal.SIGTERM, on_sigterm)
     except ValueError:          # not the main thread
         return
-    os.register_at_fork(before=lambda: listen(signal.SIG_DFL),
-                        after_in_parent=lambda: listen(on_sigterm),
-                        after_in_child=lambda: listen(signal.SIG_DFL))
+    hand_back_in_a_child(on_sigterm)    # first: in a child it runs before the mask hook puts the mask back
+    block_sigterm_across_forks()
+
+
+def hand_back_in_a_child(handler):
+    """In a forked child, put back the SIGTERM handler that was in place before HANDLER, `handler.in_a_fork_child`,
+    while HANDLER is still the one installed (keep_nothing_behind says why a child must not keep it).  A handler
+    another module installed over it, after it or in its own fork callback, is left where it is.
+
+    `after_in_child` callbacks run in the order they were registered, and this one is registered before
+    block_sigterm_across_forks, so it runs while the child still has SIGTERM blocked: a SIGTERM sent during the
+    fork waits, and meets the handler put back.  The child has one thread, the one that forked, and a handler table
+    of its own, so nothing here touches the parent's handler, and a fork in another thread of the parent can
+    neither see the change nor undo it."""
+    def put_back():
+        if signal.getsignal(signal.SIGTERM) is handler:
+            signal.signal(signal.SIGTERM, handler.in_a_fork_child)
+
+    os.register_at_fork(after_in_child=put_back)
+
+
+def block_sigterm_across_forks():
+    """Block SIGTERM in the thread that forks, for the length of each fork, and give that thread its own mask back
+    after it, in the parent and in the child (keep_nothing_behind says why).  The mask is the forking thread's alone
+    and is kept per thread, so a fork in another thread at the same time, or another module's fork callback, neither
+    sees it nor changes it.
+
+    Each thread keeps a stack of saved masks: each `before` pushes the mask it found, and each `after` pops that
+    entry and puts it back.  A fork made inside a fork callback -- another module's `before`, say -- runs its own
+    `before` and `after` between the outer fork's, so its entry goes on top of the outer one and comes off first.
+    With one saved mask per thread, that inner `before` overwrote the outer one's with a mask that already blocked
+    SIGTERM, and its `after` then took it away: the outer fork left SIGTERM blocked for good, in the parent and in
+    the child, and a SIGTERM then neither ended the run nor removed its directory (the Sol review of round 4 of pull
+    request 3675).  An `after` with nothing on the stack -- a callback registered while a fork was being made --
+    does nothing."""
+    masks = threading.local()
+
+    def before():
+        saved = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+        masks.__dict__.setdefault("saved", []).append(saved)
+
+    def after():
+        saved = masks.__dict__.get("saved")
+        if saved:
+            signal.pthread_sigmask(signal.SIG_SETMASK, saved.pop())
+
+    os.register_at_fork(before=before, after_in_parent=after, after_in_child=after)
 
 
 def own_tmpdir(environ=None):

@@ -1,4 +1,11 @@
 set -euo pipefail
+# The narrow mode of pr.yml's stream_tools job (STREAM_NARROW, the plan's `stream_narrow`): the next step counts no
+# collection then, so it needs no base.
+if [ -n "${STREAM_NARROW:-}" ]; then
+  echo "narrow run ($STREAM_NARROW): the change touches nothing under dev/stream/, so no count needs the base"
+  echo "tree=" >> "$GITHUB_OUTPUT"
+  exit 0
+fi
 base="$EVENT_BASE"
 if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
   read -r -a parents <<< "$(git cat-file -p HEAD | sed -n 's/^parent //p' | tr '\n' ' ')"

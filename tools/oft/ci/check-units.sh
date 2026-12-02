@@ -59,7 +59,17 @@
 # paths its content key holds and the unit's binaries, and no other file of
 # the tree (python3 -m oft.unitpaths; tools/oft/unitpaths.py says which), each
 # mounted read-only.  So a check cannot read another unit's files, and a change
-# that its key misses cannot change its result.  `oft check --facts-to` first
+# that its key misses cannot change its result.  The build view of a unit at
+# another model (its harness.yaml's model and checker, else its project.yaml's,
+# are not release.yaml's: unitmodel.at_another_model, which unitpaths reads from
+# WORK's release.yaml, project.yaml and harness.yaml, as keys.py reads them at
+# the commit it keys) holds of theories/ only the files that compile at every
+# model and theories/dune, as its key does, and its check builds only those.
+# Every view of a unit holds the harness.yaml of each other fuzz target of its
+# project that may name a model (its bytes hold `semantics` or `images`) as the
+# filtered copy that unitpaths writes (--siblings-to: the text less its two
+# blocks, unitmodel.strip_model), which is what the key holds of it, so no check
+# reads another unit's model (OSSV-775, D6).  `oft check --facts-to` first
 # loads the facts of the whole tree and checks its rules, once, in a container
 # that mounts the tree read-only; each part's check then reads its unit's
 # facts with --facts-from, from a read-only mount of that unit's file alone.
@@ -179,16 +189,55 @@ for unit in sys.argv[2:]:
 PY
 fi
 
-# 2. The facts of the whole tree and its rules, once, with no network: in the
-#    checker image when there is a build to check, else in the runner image,
-#    so that a job pulls only the images it checks in.  The images are read
-#    from release.yaml here, outside any container.
+# 2. The facts of the whole tree and its rules, once, with no network: in
+#    release.yaml's checker image when there is a build to check, else in the
+#    runner image, so that a job pulls only the images it checks in.  The
+#    images are read here, outside any container: release.yaml's, and the
+#    checker each unit of step 3 is checked in, its harness's own when its
+#    harness.yaml names one, else its project's own when its project.yaml
+#    names one, else release.yaml's (python3 -m oft.unitmodel --json, the one
+#    reader of a unit's model: tools/oft/unitmodel.py, whose "where" names the
+#    file whose blocks are in force).  A harness.yaml or a project.yaml the
+#    resolver refuses (one block without the other) fails the job here, naming
+#    the file, so no unit is checked, in release.yaml's checker or in any
+#    other.  Each distinct checker is pulled once.  The units run with PYDEPS,
+#    the packages installed for release.yaml's checker's CPython, so a unit's
+#    own checker of another CPython could import no compiled extension of
+#    them, and every unit in it would fail as if its proofs did: each such
+#    checker's CPython is compared with release.yaml's checker's before any
+#    unit runs, and a difference fails the job, naming both checkers, both
+#    versions and each file that names the unit's checker.  A job whose units
+#    all keep release.yaml's checker runs no such comparison, and no docker
+#    call more.
 checker="$(image checker)"
 if [ "${#cx_units[@]}" -gt 0 ] || [ "${#finding_units[@]}" -gt 0 ]; then runner="$(image runner)"; fi
+declare -A unit_checker=() checker_where=()
+if [ "${#units[@]}" -gt 0 ]; then
+  # one JSON object per unit, in the order given: {"unit", "model", "checker", "own", "where", "from"}
+  models="$(PYTHONPATH="$TOOLS" python3 -m oft.unitmodel --root "$WORK" --json "${units[@]}")" || {
+    echo "FAIL: python3 -m oft.unitmodel cannot say which checker each of UNITS is checked in (it names the file" \
+      "above), so none is checked" >&2
+    exit 1
+  }
+  while IFS=$'\t' read -r u c where; do
+    unit_checker[$u]="$c"
+    # the files that name each checker, once each: a project.yaml names it for every unit of the project it holds
+    case " ${checker_where[$c]:-} " in
+      *" $where "*) ;;
+      *) checker_where[$c]="${checker_where[$c]:+${checker_where[$c]} }$where" ;;
+    esac
+  done < <(python3 -c 'import json, sys
+for line in sys.stdin:
+    m = json.loads(line)
+    print("%s\t%s\t%s" % (m["unit"], m["checker"], m["where"]))' <<< "$models")
+  for u in "${units[@]}"; do
+    [ -n "${unit_checker[$u]:-}" ] || { echo "FAIL $u: python3 -m oft.unitmodel names no checker for it" >&2; exit 1; }
+  done
+fi
 # the views and the facts, beside the tree, on its disk
 scratch="$(mktemp -d "$(dirname -- "$WORK")/check-units.XXXXXX")"
 trap 'rm -rf -- "$scratch"' EXIT
-facts="$scratch/facts" views="$scratch/view"
+facts="$scratch/facts" views="$scratch/view" siblings="$scratch/siblings"
 mkdir -- "$facts"
 read -r -a all_units <<< "$(printf '%s\n' "${units[@]}" "${cx_units[@]}" "${finding_units[@]}" | sort -u | tr '\n' ' ')"
 checker_env=(-e PYTHONPATH=/tools:/pydeps -v "$PYDEPS:/pydeps:ro")
@@ -197,6 +246,27 @@ runner_env=(-e PYTHONPATH=/tools:/opt/oss-fuzz-theorems/pydeps)
 stack=(--ulimit stack=2147483648:2147483648)
 if [ "${#units[@]}" -gt 0 ]; then
   docker pull --quiet "$checker"
+  # each unit's own checker that step 3 checks a unit in, its harness's or its project's, once per digest
+  own_checkers=()
+  while read -r c; do
+    [ "$c" = "$checker" ] || own_checkers+=("$c")
+  done < <(printf '%s\n' "${unit_checker[@]}" | sort -u)
+  if [ "${#own_checkers[@]}" -gt 0 ]; then
+    pyver() { docker run --rm --network none "$1" python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])'; }
+    for c in "${own_checkers[@]}"; do docker pull --quiet "$c"; done
+    want="$(pyver "$checker")" || { echo "FAIL: release.yaml's checker $checker says no CPython version" >&2; exit 1; }
+    for c in "${own_checkers[@]}"; do
+      got="$(pyver "$c")" || {
+        echo "FAIL: the checker $c (${checker_where[$c]}) says no CPython version, so no unit is checked" >&2
+        exit 1
+      }
+      [ "$got" = "$want" ] || {
+        echo "FAIL: the checker $c (${checker_where[$c]}) runs CPython $got and release.yaml's checker $checker runs" \
+          "CPython $want; the packages every unit is given (PYDEPS) are installed for $want, so none is checked" >&2
+        exit 1
+      }
+    done
+  fi
   facts_image=("${stack[@]}" "${checker_env[@]}" "$checker")
 else
   docker pull --quiet "$runner"
@@ -212,17 +282,21 @@ docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONT
 # _build; it holds only an empty mount point for each path of the view, so
 # docker creates nothing in it, and each path is a read-only mount of the
 # tree's own.  The build's dune-project is the one unitpaths writes: the forms
-# of the tree's that its key holds.  It returns non-zero, with a line on
+# of the tree's that its key holds.  So is each harness.yaml of another fuzz
+# target of the unit's project that may name a model, in every part's view: the
+# path stays in unitpaths' list, and its mount is the filtered copy unitpaths
+# wrote under $siblings (--siblings-to), the text its key holds, never the
+# tree's, which holds that unit's model.  It returns non-zero, with a line on
 # stderr, when the view cannot be made; the caller fails that unit and goes on
 # (set -e does not apply inside a function called with ||, so each step is
 # checked here).
 make_view() {
-  local part="$1" unit="$2" list rel started="$EPOCHREALTIME"
-  rm -rf -- "$views" "$scratch/dune-project" && mkdir -- "$views" || return
+  local part="$1" unit="$2" list rel src started="$EPOCHREALTIME"
+  rm -rf -- "$views" "$scratch/dune-project" "$siblings" && mkdir -- "$views" || return
   local dune_project=()
   [ "$part" != build ] || dune_project=(--dune-project-to "$scratch/dune-project")
-  list="$(PYTHONPATH="$TOOLS" python3 -m oft.unitpaths --root "$WORK" --part "$part" "${dune_project[@]}" "$unit")" \
-    || { echo "FAIL $unit: its $part view could not be made" >&2; return 1; }
+  list="$(PYTHONPATH="$TOOLS" python3 -m oft.unitpaths --root "$WORK" --part "$part" "${dune_project[@]}" \
+    --siblings-to "$siblings" "$unit")" || { echo "FAIL $unit: its $part view could not be made" >&2; return 1; }
   view=(-v "$views:/work")
   while IFS= read -r rel; do
     [ -n "$rel" ] || continue
@@ -231,7 +305,9 @@ make_view() {
     else
       mkdir -p -- "$(dirname -- "$views/$rel")" && : > "$views/$rel" || return
     fi
-    view+=(-v "$WORK/$rel:/work/$rel:ro")
+    src="$WORK/$rel"
+    [ ! -f "$siblings/$rel" ] || src="$siblings/$rel"
+    view+=(-v "$src:/work/$rel:ro")
   done <<< "$list"
   if [ "$part" = build ]; then
     : > "$views/dune-project" || return
@@ -244,7 +320,7 @@ make_view() {
 status=0
 failed() { [ "$status" -ne 0 ] || status="$1"; }
 
-# 3. Statements and proofs, each unit in the checker image, with no network,
+# 3. Statements and proofs, each unit in its checker (step 2), with no network,
 #    at the 2 GiB stack.
 if [ "${#units[@]}" -gt 0 ]; then
   cpuset=()
@@ -263,8 +339,8 @@ if [ "${#units[@]}" -gt 0 ]; then
     docker run --rm --network none -u "$(id -u):$(id -g)" "${cpuset[@]}" "${stack[@]}" \
       -e HOME=/tmp -e DUNE_CACHE=disabled -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONSAFEPATH=1 \
       "${view[@]}" -v "$TOOLS:/tools:ro" -w /work \
-      "${checker_env[@]}" "$checker" python3 -m oft.check --root /work --facts-from /facts "$u" --parts "$parts" \
-      || failed "$?"
+      "${checker_env[@]}" "${unit_checker[$u]}" python3 -m oft.check --root /work --facts-from /facts "$u" \
+      --parts "$parts" || failed "$?"
   done
 fi
 

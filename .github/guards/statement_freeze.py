@@ -13,12 +13,11 @@ WHAT IT WATCHES, and what it deliberately does not.
     watched   index/statements.tsv            the kind, builds, reading, exits and status of a row
     NOT       any proof body, anywhere        the kernel is the reviewer for a proof
 
-That last line is a ruling, not a preference: "It is correct that the proof body needs no Human
-Reviewer" -- the owner of this work, 2026-11-07, answering the question directly. (The reference
-for it is an internal one, and this repository's own lint refuses an internal tracker link in a
-published file, so it is not written here; the maintainers have it.) If this check ever fires on
-a proof file, that is a defect in this file, not caution. The self-test holds it to that with
-fixtures that change a proof and must pass.
+That last line is an answer, not a preference: "It is correct that the proof body needs no Human
+Reviewer" -- the owner of this work, 2026-11-07, answering the question directly (in Dispatch,
+OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29). If this check ever fires on a proof file,
+that is a defect in this file, not caution. The self-test holds it to that with fixtures that
+change a proof and must pass.
 
 WHAT THIS ADDS OVER CODEOWNERS, stated without inflation. CODEOWNERS already requires a code
 owner's approval on these paths, and the ruleset already enforces it. **This check is not a second
@@ -243,9 +242,10 @@ FIXTURES = (
     ("a comment in a Statements.v changed, which is part of what it asserts",
      {"projects/p/h/Statements.v": "(* holds for the plain build *)\nTheorem t : 1 = 1.\n"},
      {"projects/p/h/Statements.v": "(* holds for every build *)\nTheorem t : 1 = 1.\n"}, True),
-    # The ones that MUST NOT fire. A check that fires on a proof body re-imposes a human gate the
-    # owner of this repository ruled unnecessary, so each of these is as load-bearing as the five
-    # above.
+    # The ones that MUST NOT fire. A check that fires on a proof body re-imposes a human gate that
+    # the owner of this repository answered is not needed (in Dispatch,
+    # OSSV-286/comment/c7500b0c-e76c-4cb0-bf86-9dea75718d29), so each of these is as load-bearing
+    # as the five above.
     ("a proof body changed", {"projects/p/h/proofs/lib/A/Pf.v": "Proof. lia. Qed.\n"},
      {"projects/p/h/proofs/lib/A/Pf.v": "Proof. now lia. Qed.\n"}, False),
     ("a Statements.v inside a proofs/ tree changed, which is a proof file",

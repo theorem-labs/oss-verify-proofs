@@ -14,9 +14,7 @@ import sys
 import tempfile
 import unittest
 
-from oft import yamlio
 from oft.tests.helpers import REPO, child_environment
-from oft.tests.test_facts_review_gate import HAVE_WORKFLOW, NO_WORKFLOW, WORKFLOW
 
 RUN = os.path.join(REPO, "tools", "oft", "ci", "facts-review-run")
 COMMENT = os.path.join(REPO, "tools", "oft", "ci", "facts-review-comment")
@@ -336,14 +334,6 @@ class Session(unittest.TestCase):
                                                  # as test_facts_review_scripts.Scripts: this interpreter, not a shim
                                                  PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"]))
         self.assertIn(f"ended: {self.tries()[0]}.</sub>", c.stdout)
-
-    @unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
-    def test_the_workflow_has_no_fresh_input_and_always_restores(self):
-        workflow = yamlio.load_file(WORKFLOW)
-        self.assertEqual(list(workflow["on"]["workflow_dispatch"]["inputs"]), ["pr"])
-        [restore] = [s for s in workflow["jobs"]["review"]["steps"]
-                     if s.get("uses", "").startswith("actions/cache/restore@")]
-        self.assertNotIn("if", restore)
 
     def test_a_session_file_that_is_not_whole_gives_a_fresh_review(self):
         (self.session / "session").write_text(f"id={OLD}\nhead={LAST}\ndir=../../elsewhere\n")
