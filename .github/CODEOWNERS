@@ -6,9 +6,9 @@
 #   A person approves a change to what we ASSERT, or to what DECIDES whether an assertion is checked.
 #   A machine catches everything else, and reads every line rather than a path name.
 #
-# The owners are @sjawhar and @JasonGross, the two people who own /theories/ in the internal repository.  The ruleset
-# of main requires a code owner's approval and no other approval, so a change that touches none of the paths below
-# needs nobody, and a change that touches one of them needs one of those two.
+# The owners are @sjawhar and @JasonGross, the two people who own /theories/ in the internal repository, and @tewaro.
+# The ruleset of main requires a code owner's approval and no other approval, so a change that touches none of the
+# paths below needs nobody, and a change that touches one of them needs one of those three.
 #
 # tools/oft/paths.py already sorts every path in this repository into hand, facts, gen and contrib, and the lines
 # below follow it rather than a second opinion: every `facts` row is owned but CHANGELOG.md, the release notes that
@@ -114,34 +114,34 @@
 skills/ @theorem-labs/engineering
 #
 # The last pattern that matches a file decides its owner, so these lines stay the last ones in this file.
-/release.yaml @sjawhar @JasonGross
-/NOTICE @sjawhar @JasonGross
-/theories/ @sjawhar @JasonGross
-/index/ @sjawhar @JasonGross
-/projects/*/project.yaml @sjawhar @JasonGross
-/projects/*/unpatched.yaml @sjawhar @JasonGross
-/projects/*/patches/ @sjawhar @JasonGross
-/projects/*/*/harness.yaml @sjawhar @JasonGross
-/projects/*/*/Statements.v @sjawhar @JasonGross
-/projects/*/*/Distribution.v @sjawhar @JasonGross
-/projects/*/*/source/ @sjawhar @JasonGross
-/projects/*/*/symbols/ @sjawhar @JasonGross
-/projects/*/*/findings/ @sjawhar @JasonGross
-/patches/ @sjawhar @JasonGross
-/findings/ @sjawhar @JasonGross
-/.github/ @sjawhar @JasonGross
-/tools/ @sjawhar @JasonGross
-/oft @sjawhar @JasonGross
-/theorem @sjawhar @JasonGross
-/toolchain/ @sjawhar @JasonGross
-/tests/ @sjawhar @JasonGross
-/.claude/ @sjawhar @JasonGross
+/release.yaml @sjawhar @JasonGross @tewaro
+/NOTICE @sjawhar @JasonGross @tewaro
+/theories/ @sjawhar @JasonGross @tewaro
+/index/ @sjawhar @JasonGross @tewaro
+/projects/*/project.yaml @sjawhar @JasonGross @tewaro
+/projects/*/unpatched.yaml @sjawhar @JasonGross @tewaro
+/projects/*/patches/ @sjawhar @JasonGross @tewaro
+/projects/*/*/harness.yaml @sjawhar @JasonGross @tewaro
+/projects/*/*/Statements.v @sjawhar @JasonGross @tewaro
+/projects/*/*/Distribution.v @sjawhar @JasonGross @tewaro
+/projects/*/*/source/ @sjawhar @JasonGross @tewaro
+/projects/*/*/symbols/ @sjawhar @JasonGross @tewaro
+/projects/*/*/findings/ @sjawhar @JasonGross @tewaro
+/patches/ @sjawhar @JasonGross @tewaro
+/findings/ @sjawhar @JasonGross @tewaro
+/.github/ @sjawhar @JasonGross @tewaro
+/tools/ @sjawhar @JasonGross @tewaro
+/oft @sjawhar @JasonGross @tewaro
+/theorem @sjawhar @JasonGross @tewaro
+/toolchain/ @sjawhar @JasonGross @tewaro
+/tests/ @sjawhar @JasonGross @tewaro
+/.claude/ @sjawhar @JasonGross @tewaro
 /.claude/skills/ @theorem-labs/engineering @theorem-labs/research
 AGENTS*.md @theorem-labs/engineering @theorem-labs/research
 CLAUDE*.md @theorem-labs/engineering @theorem-labs/research
-/.mcp.json @sjawhar @JasonGross
-/docs/review*.md @sjawhar @JasonGross
-made_from.py @sjawhar @JasonGross
-/dev/licence/ @sjawhar @JasonGross
-/.gitattributes @sjawhar @JasonGross
-/.github/CODEOWNERS @sjawhar @JasonGross
+/.mcp.json @sjawhar @JasonGross @tewaro
+/docs/review*.md @sjawhar @JasonGross @tewaro
+made_from.py @sjawhar @JasonGross @tewaro
+/dev/licence/ @sjawhar @JasonGross @tewaro
+/.gitattributes @sjawhar @JasonGross @tewaro
+/.github/CODEOWNERS @sjawhar @JasonGross @tewaro
