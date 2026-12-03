@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
@@ -47,7 +49,7 @@ Definition L_LVX_LL2_T : Z := 96252. (* [comment removed for export] *)
 
 (* [comment removed for export] *)
 Definition KS_E1T : list positive := [2; 3; 4; 5; 9; 10; 11; 14; 16; 19; 20; 23; 24; 25; 26; 27; 28; 30; 31; 32]%positive.   (* [comment removed for export] *)
-Definition KS_E2T : list positive := [2; 3; 4; 5; 6; 8; 9; 10; 11; 12; 14; 15; 16; 17; 18; 20; 26; 27; 28; 29; 30; 31]%positive.   (* a worker 1.4 UBSan: the len loop writes s7 (24); 1.3.1's kept s8 stays key 25 *)
+Definition KS_E2T : list positive := [2; 3; 4; 5; 6; 8; 9; 10; 11; 12; 14; 15; 16; 17; 18; 20; 26; 27; 28; 29; 30; 31]%positive.   (* 1.4 UBSan: the len loop writes s7 (24); 1.3.1's kept s8 stays key 25 *)
 Definition KS_XLT : list positive := [2; 3; 4; 5; 8; 9; 10; 11; 12; 13; 15; 17; 19; 20; 22; 23; 24; 26; 28; 29; 30; 31; 32]%positive.   (* [comment removed for export] *)
 Ltac keptc_closeT ::= cbv [keptc KS_D1T KS_D2T KS_XDT KS_L1T KS_XST KS_E1T KS_E2T KS_XLT]; split_conj; try exact I; zreg.
 Ltac keptc_chainT HK ::= cbv [keptc KS_D1T KS_D2T KS_XDT KS_L1T KS_XST KS_E1T KS_E2T KS_XLT] in HK |- *; destr_conj HK; split_conj; try exact I;
@@ -180,7 +182,7 @@ Lemma l_loop2_t {RCa1 : RunCtx}  : forall (N : nat) Rb l M MD T (q n la na lb lo
      zget R' kA2 = n - ci' -> zget R' kS4 = H' ->
      zget R' kS5 = cellv (rdL (v + Z.land H' m2 / 2 ^ lb)) ->
      zget R' kS6 = code_bits (rdL (v + Z.land H' m2 / 2 ^ lb)) + 256 * code_val (rdL (v + Z.land H' m2 / 2 ^ lb)) ->
-     zget R' kS8 = code_bits (rdL (v + Z.land H' m2 / 2 ^ lb)) + lb ->   (* a worker 1.4 UBSan: the len loop keeps s7 (region map s7 -> s7) *)
+     zget R' kS8 = code_bits (rdL (v + Z.land H' m2 / 2 ^ lb)) + lb ->   (* 1.4 UBSan: the len loop keeps s7 (region map s7 -> s7) *)
      ci <= ci' -> ci' <= n -> B' = b1 + 8 * (ci' - c1) -> B' <= 40 -> lb + code_bits (rdL (v + Z.land H' m2 / 2 ^ lb)) <= B' ->
      0 <= H' -> H' < 2 ^ B' -> B' <= 8 * ci' ->
      keptc Rb l R' KS_E2T ->
@@ -780,7 +782,7 @@ Proof.
 Qed.
 
 Section LenF.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis IFAST : ifast_spec_t.
 Hypothesis LEN_SLOW : len_slow_stmt.
 
@@ -837,7 +839,7 @@ Proof.
                 lf cf CX0 Hh Hfin eq_refl SI0) end; [| exact KM0 | exact K].
     unfold d_entry, s_vars; icx_cbn; zkeys; split_conj; zreg. }
   zbr Rfd false.
-  (* a worker 1.4 UBSan: the fast path also needs bits < 8 (li a1,7; bltu a1,s3 -> the slow path), as plain S_LenF *)
+  (* 1.4 UBSan: the fast path also needs bits < 8 (li a1,7; bltu a1,s3 -> the slow path), as plain S_LenF *)
   zstep Rfd.                          (* li a1,7 *)
   destruct (Z_lt_dec 7 bits) as [Hb8 | Hb8].
   { zbr Rfd true.                     (* bits >= 8: the slow path *)

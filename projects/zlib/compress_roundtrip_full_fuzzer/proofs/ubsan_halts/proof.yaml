@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/compress_roundtrip_full_fuzzer/ubsan_halts
+fingerprint: 51ddc96113980b6fe9f5f7226957341fcfc446222f1567e19455ed56bd1116fc

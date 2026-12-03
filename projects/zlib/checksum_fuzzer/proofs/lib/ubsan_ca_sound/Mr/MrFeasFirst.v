@@ -87,7 +87,7 @@ Proof.
     replace (bv_unsigned (fst (went b nb)) + bv_unsigned (snd (went b nb))) with (b + nb) by (symmetry; exact B6).
     rewrite (proj2 (Z.leb_le _ _)) by lia. rewrite (proj2 (Z.leb_le _ _)) by lia. reflexivity. }
   assert (Hrng : 0 < a < 2 ^ 63) by (unfold PGSZ in *; lia).
-  (* port727 (): the page misses the vDSO pair: it lies in a mapped entry, every mapped entry is
+  (* the page misses the vDSO pair: it lies in a mapped entry, every mapped entry is
      free of the reserved ledger (kl_mres), and the pair is in that ledger (kl_vin). *)
   assert (Hvd : region_free (vdso_reserved (m_kernel mo) (vdso_top h)) aw nw = true).
   { apply region_free_sep. intros y Hy.

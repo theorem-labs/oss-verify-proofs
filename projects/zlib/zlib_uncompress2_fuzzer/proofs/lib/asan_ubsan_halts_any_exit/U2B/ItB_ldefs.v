@@ -20,10 +20,10 @@ Local Ltac solve_load ::= first [ solve_load_base | solve_load_sh0 | solve_load_
 Local Ltac acc_hint ::= acc_hint_sh.
 
 Definition lowS (z : Z) : Z := if z =? 4294967295 then -1 else z.
-(* [U14B] A2 2026-11-12: zlib 1.4's CODES case stores null base / extra (0x97320 sd zero,48(s1); 0x97328 sd zero,16(s1);
+(* zlib 1.4's CODES case stores null base / extra (0x97320 sd zero,48(s1); 0x97328 sd zero,16(s1);
    1.3.1 stored the work pointer, 0x96e30 / 0x96e34), and a new frame word, XFL, the UBSan "extra is not null" flag
    (slot 56: 0x97324 sd zero for CODES, 0x97314 / 0x97364 sd 1 for LENS / DISTS). CODES never reads base / extra
-   (every code-length symbol is below match = 20; G's U1A cure C48). *)
+   (every code-length symbol is below match = 20; as in the ASan text). *)
 Definition EXA (ty : codetype) (S : Z) : Z := match ty with CODES => 0 | LENS => 149312 | DISTS => 149504 end.
 Definition BSA (ty : codetype) (S : Z) : Z := match ty with CODES => 0 | LENS => 149216 | DISTS => 149408 end.
 Definition XFL (ty : codetype) : Z := match ty with CODES => 0 | _ => 1 end.
@@ -108,9 +108,9 @@ Section CANSEC1. Context {rc : runConstT}.
 
 Definition mst (SP SPA S F PB LP TY : Z) (gp tp : word) (FR : bvmap 5 word) (fc : bv 32) (rt mx : Z) (st : ItSt)
     (x5 x6 x7 x11 x16 x29 x30 x31 : word) (pc : Z) (m : amem) : machine_state :=
-  (* [U14B] A2 2026-11-12: the 1.4 combined table loop keeps drop in t0 (1.3.1 a7: 0x973f4 li t0,0), len in t1 (1.3.1 s9:
+  (* the 1.4 combined table loop keeps drop in t0 (1.3.1 a7: 0x973f4 li t0,0), len in t1 (1.3.1 s9:
      0x9742c mv t1,a2) and huff in t4 (1.3.1 t3: 0x973f0 li t4,0); the 1.3.1 temporaries t0 / t1 / t2 / t4 / t5 / t6 are
-     a7 / t2 / t3 / t5 / t6 / s9 at 1.4. The binders keep their 1.3.1 order and meaning (as G's U1A mst). *)
+     a7 / t2 / t3 / t5 / t6 / s9 at 1.4. The binders keep their 1.3.1 order and meaning (as the ASan text's mst). *)
   bst SP SPA S F PB LP TY gp tp FR fc (Z_to_bv 64 (S + 1384 + 4 * t_next st)) (Z_to_bv 64 (t_drop st)) (Z_to_bv 64 (t_len st)) x6
       (Z_to_bv 64 (S + 808 + 2 * t_sym st)) x11
       (Z_to_bv 64 (t_len st - t_drop st)) (Z_to_bv 64 (Z.shiftr PB 3 + 2147450880))
@@ -118,7 +118,7 @@ Definition mst (SP SPA S F PB LP TY : Z) (gp tp : word) (FR : bvmap 5 word) (fc 
 
 Definition minv (SPA S F PB : Z) (m1 m : amem) (ty : codetype) (rt nx bits : Z) (lf w1 : Z -> Z) (st : ItSt)
     (v0 v8 v16 v56 v128 v136 : word) (of : Z -> Z) : Prop :=
-  (* [U14B] A2 2026-11-12: the 1.4 combined frame: extra in slot 16 (1.3.1 48), base in 48 (1.3.1 64), the flag XFL in 56,
+  (* the 1.4 combined frame: extra in slot 16 (1.3.1 48), base in 48 (1.3.1 64), the flag XFL in 56,
      and the spill v56 of 1.3.1's slot 56 in 64 (0x97538 sd a2,64(s1)). The binder v16 stays (unused: slot 16 is extra). *)
   itb_inv SPA S F PB m1 m v0 v8 (Z_to_bv 64 (EXA ty S)) (Z_to_bv 64 (Z.shiftr (S + 160) 3 + 2147450880))
           (Z_to_bv 64 (2 ^ rt - 1)) (Z_to_bv 64 (t_used st)) (Z_to_bv 64 (BSA ty S)) (Z_to_bv 64 (XFL ty)) v56 (Z_to_bv 64 (it_match ty))

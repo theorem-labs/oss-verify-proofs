@@ -17,6 +17,11 @@ files. Their licence text, a copy of the LICENSE file of coq-community/huffman,
 comes into this repository with the files, as
 LICENSES/coq-community-huffman-LICENSE.
 
+The files in tools/enroll/image-library-texts/ are copies, byte for byte, of the
+upstream licence files of libraries of the build image. Each file is under its
+own licence. tools/enroll/image-library-texts/PROVENANCE.tsv names the source
+and the SHA-256 of each file.
+
 Files under projects/*/*/source/ are copies of fuzz targets exactly as they were
 built. Each copy keeps its upstream licence, which its harness.yaml names, or
 gives as NOASSERTION where it is not recorded yet. Where a harness has no

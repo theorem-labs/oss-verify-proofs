@@ -92,8 +92,8 @@ Section S.
       | exact LOK| exact HC1| exact RB15| exact OP1| exact OP15| exact VND| exact ND16| exact SUB
       | gcbn; clear - HC; lia| gcbn; clear; lia| clear - HB40 HBE HC BITS0; lia| gcbn; exact HRB
       | gcbn; clear; lia| gcbn; clear; lia| clear - HB40 HBE HC BITS0; lia| clear - HC NR CIN0; lia| clear - HC NR CIN0; lia| clear - D1 HC DL2 ATR CIN0; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 End S.

@@ -1,0 +1,38 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SnapshotContextA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require StreamAccessA StreamViewA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require A_minvA LibRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_irwStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require Import ZdStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl.
+Import ListNotations.
+Open Scope Z_scope.
+Section Access.
+Context {rc:runConstT}.
+Variables (F:actxA) (R:footprint) (st:AsanCtrl.astate) (m:mem) (pv floor:Z)
+  (LA LBL:list (AsanCtrl.aptr*Z*Z)) (bl:list (N*(AsanCtrl.aptr*Z))%type).
+Let LB:=A_minvA.LBa F LA LBL. Let lm:=LibRepA.bmapA bl LBL.
+Hypotheses (heap:AMalloc_iface.AHEAP AI (ac_L F) R st LB m) (obj:StreamViewA.obj_block LB pv) (low:ATOP<=floor).
+Lemma mapped b blk : lm b=Some blk -> In (to_ablock blk) LB.
+Proof. intros e. apply A_minvA.In_LBa_l,in_or_app;right;apply in_or_app;right;eapply StreamAccessA.bmap_in;exact e. Qed.
+Lemma below blk : In (to_ablock blk) LB -> ab3_addr blk + ab3_size blk <= floor.
+Proof. intros inc. destruct blk as [[p a] n]. destruct (AMalloc_iface.AI_block_bounds AI _ _ _ _ _ _ heap inc) as (_ & _ & t).
+  change (a+n<=ATOP) in t. change (a+n<=floor);lia. Qed.
+Lemma slice blk : In (to_ablock blk) LB -> A_irwStmt.slice_okIA R m (ab3_addr blk) (ab3_size blk).
+Proof. destruct blk as [[p a] n];intros inc k l k0 k1 l0. exact (StreamAccessA.slice _ _ _ _ _ p a n k l heap inc k0 k1 l0). Qed.
+Lemma deflate ds sp sz : rng R AddrAS.img_lo (AddrAS.img_hi-AddrAS.img_lo) ->
+ rng R (shadow_of AddrAS.img_lo) (shadow_of AddrAS.img_hi-shadow_of AddrAS.img_lo) -> rng R (bv_unsigned sp-sz) sz ->
+ ZdStmtA.stk_apartA lm pv ds floor sp /\ ZdStmtA.zd_fpA R m lm pv ds sp sz.
+Proof.
+ intros img sh stk. destruct obj as (p & a & n & inc & lb & ub).
+ split.
+ - constructor;[right;pose proof (below (p,a,n) inc) as t;change (a+n<=floor) in t;cbn;lia|].
+   apply StreamAccessA.block_ranges. intros b blk _ e;right;apply below,(mapped b);exact e.
+ - split;[exact img|]. split;[exact sh|]. split;[exact stk|]. split.
+   + intros k l k0 k1 l0. eapply (slice (p,a,n) inc);cbn;lia.
+   + intros b blk _ e. exact (slice blk (mapped b blk e)).
+Qed.
+End Access.

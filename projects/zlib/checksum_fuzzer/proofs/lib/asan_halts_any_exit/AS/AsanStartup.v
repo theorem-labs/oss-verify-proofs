@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanStartup = our text + 's own edits to theories/Common/AsanStartup.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: XAll and Startup gain VSEGS + VSEGS_nx (+ VSEGS_res); asan_startup is stated over the run's list ASEGS ++ VSEGS (init_cfg_eq_run) *)
+(* AS/AsanStartup: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanStartup.v *)
+(* split: XAll and Startup gain VSEGS + VSEGS_nx (+ VSEGS_res); asan_startup is stated over the run's list ASEGS ++ VSEGS (init_cfg_eq_run) *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

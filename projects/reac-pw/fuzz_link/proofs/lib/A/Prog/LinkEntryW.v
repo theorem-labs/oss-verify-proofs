@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AD1d.v, with its module paths and module names changed; 315 of its 356 lines of code are new or changed and 270 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the launch's string area with the exec file name). *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on lw_pre_link_empty and lw_pre_link_block now says they state conjuncts 4-6, 8-13, 15 and 16, where it said 4-6 and 8-16; the comment on the first call says that the start-up hands main a state of lib/A/AB01r.v HS_tfib_r at the run's CONFIG_RSEQ flag, where it said one of the 50 states of lib/A/AB01.v HS_tfib_list. *)
 (* The satisfiability witness of LLVMFuzzerTestOneInput's image-A entry Pre: lib/A/Prog/LinkEntry.v tfib_lib_pre_x at
    lib/A/Prog/LinkEntryA.v's instance (tfibsegs, PCAP_RLO / PCAP_RHI, A_LLVMF, RA_LLVMF, A_EMPTY, LLVMF_STK, G_HARNESS,
    link_amf, LA_NUL), at link's own start state. Image: fuzz_link.asan, the PUBLISHED pin (sha256 059dae63e07c...); listings
@@ -10,10 +11,10 @@
    (internal record, sha256 ff5ac23f2c4c) (made by link-a/tools/adis.py (internal record, sha256 ba8c20cb31c5)).
    Proves no function (kind: start-up facts).
 
-   THE FIRST CALL. The start-up certificate (lib/A/AB1n.v tfib_startup_T1) hands main (0x81d2c) one of the 50 states
-   of lib/A/AB01.v HS_tfib_list (AB1n.v HS_ok h ... c, c = cfg_of TSEGS R (pc ch) FULL model), with the world
-   AD2i.v W1 (w_H = AD2i.H1) and the memory FULL, which the contract reads as m1 = mrestrict H1 FULL (AD2i.v:508-513);
-   the allocator is at init_state (AD1g.v tfib_ARm at ly0: no block, no frame, empty depot, st_nev 0). Then:
+   THE FIRST CALL. The start-up certificate (lib/A/AB1n.v tfib_startup_T1) hands main (0x81d2c) a state of lib/A/AB01r.v
+   HS_tfib_r at the run's CONFIG_RSEQ flag (AB1n.v HS_ok h ... c, c = cfg_of TSEGS R (pc ch) FULL model), with the world
+   AD2i.v W1 (w_H = AD2i.H1) and the memory FULL, which the contract reads as m1 = mrestrict H1 FULL (AD2i.v:736); the
+   allocator is at init_state (AD1g.v tfib_ARm at ly0: no block, no frame, empty depot, st_nev 0). Then:
    - main opens argv[1] (0x81d68) and mallocs its 65536-byte buffer (0x81d7c, trace [0x5436c; 0x81d80]); it reads
      the file into read_stage [0x5cca90, 0x5dca90) (read at 0x81e10) and copies each piece into the buffer (0x81da8);
      a full buffer doubles (malloc 0x81dd0, copy, free 0x81df4), up to 2^26 bytes. It closes the file (0x81e24),
@@ -25,7 +26,7 @@
      0x820b8) and calls LLVMFuzzerTestOneInput at 0x820c4.
    - For an input file shorter than 65536 bytes the allocator at the call is lw_S1 n (n > 0: two live blocks
      (buffer, 65536) and (copy, n), st_nev 2, depot LW_DEPOT1) or lw_S0 (n = 0: the buffer, st_nev 1, depot
-     LW_DEPOT0); for every input, the driver's tail_at (staged AD1w.v:47-56: blocks [(pb, cap)], st_nev <= 64,
+     LW_DEPOT0); for every input, the driver's tail_at (staged AD1w.v:49-59: blocks [(pb, cap)], st_nev <= 64,
      65536 <= cap <= 2^26, length < cap) plus target_run's one malloc give st_nev <= 65, blocks_bytes <= 2^27 and a
      depot of driver traces only (lw_budget_drv, lw_wild_drv).
    - The memory at the call is m1 changed only by the driver: its stack frames (main and target_run, 0x50 bytes
@@ -37,24 +38,24 @@
      start-up's regions, from which AD2j.v:4 cuts the harness bodies (g_sink, g_say, long_alias).
 
    THE WHOLE PRE AT THAT CALL: tfib_lib_pre_x SK regs ly S W mem md p n pl T, at SK = link_asink_head, B = PcapB,
-   MT = ameter_triv, XM_LIB = fun _ => 0 (the driver's instance, staged AD2o.v:54), T = []. Registers after the jal
+   MT = ameter_triv, XM_LIB = fun _ => 0 (the driver's instance, staged AD2o.v:55), T = []. Registers after the jal
    at 0x820c4: pc = A_LLVMF = 0x827d4, ra = 0x820c8, a0 = p (0x820bc mv a0, s1), a1 = n (0x820c0 mv a1, s0),
    sp = main's entry sp - 0x50 - 0x50 (0x81d2c, 0x81ffc), gp = as_gp B and tp = as_tp B as the start-up left them.
    The journal of the post starts at this state (ly, S, W, mem, md) with the footprint amf_harness_fp [] =
    [sink_token] (AMemFile.v amf_harness_fp_nil). Conjunct by conjunct:
    1. afn_pre segs B LLVMF_STK ly S W regs mem md []: AR, ret_ok ra, 4096 <= ra, gp / tp, astk_ok LLVMF_STK at sp,
       the LLVMF_STK bytes below sp present, the empty chain, qtight S. These need AR at the call state: the driver's
-      lib_pre (staged AD1w.v:78-85), given to the contract by the staged AD1m.v tfib_lib_site_x, which is
+      lib_pre (staged AD1w.v:93-100), given to the contract by the staged AD1m.v tfib_lib_site_x, which is
       re-pointed.
-   2. raZ regs = RA_LLVMF: lib_pre (AD1w.v:79).
-   3. getr regs 10 = w64 p, getr regs 11 = w64 n: lib_site_x premises (AD1w.v:89).
-   4. (n = 0 /\ p = A_EMPTY) \/ (0 < n < 2^26 /\ In (p, n) (ablocks B ly S)): lib_site_x premise (AD1w.v:90);
+   2. raZ regs = RA_LLVMF: lib_pre (AD1w.v:94).
+   3. getr regs 10 = w64 p, getr regs 11 = w64 n: lib_site_x premises (AD1w.v:117).
+   4. (n = 0 /\ p = A_EMPTY) \/ (0 < n < 2^26 /\ In (p, n) (ablocks B ly S)): lib_site_x premise (AD1w.v:118);
       lw_args_empty, lw_args_block.
-   5. n = Z.of_nat (length pl) /\ garr8 segs (rd W mem) p pl: lib_site_x premise (AD1w.v:91); lw_args_empty,
+   5. n = Z.of_nat (length pl) /\ garr8 segs (rd W mem) p pl: lib_site_x premise (AD1w.v:119); lw_args_empty,
       lw_args_block.
    6. frames S = [] /\ st_nev S + EV_LIB <= EV_MAX /\ blocks_bytes S + LIVE_LIB <= LIVE_MAX: lib_site_x premise
-      (AD1w.v:92); lw_frames0 / lw_frames1, lw_ev0 / lw_ev1, lw_live0 / lw_live1; lw_budget_drv.
-   7. arodata_okP segs PCAP_RLO PCAP_RHI B (aview segs (w_H W) mem): the driver's arodata_ok B (AD1w.v:93), through
+      (AD1w.v:120); lw_frames0 / lw_frames1, lw_ev0 / lw_ev1, lw_live0 / lw_live1; lw_budget_drv.
+   7. arodata_okP segs PCAP_RLO PCAP_RHI B (aview segs (w_H W) mem): the driver's arodata_ok B (AD1w.v:121), through
       the re-pointing.
    8. amf_gi segs link_amf [] (rd W mem), its first arm (g_sink = g_say = ofl_head = 0, lw_heads0 /
       lw_gi_nil_heads): lw_amf_gi; lw_handoff; lw_rd_not_*.
@@ -65,12 +66,12 @@
    13. val_mem segs (rd W mem) LA_NUL 1 0: lw_la_nul (long_alias[300] is 0 in the image: lw_la_nul_rom);
        lw_handoff; lw_rd_not_*.
    14. Namei.fd_names_path (m_fds md) sink_path = false, Fs.fs_sorted (m_fs md) = true: lib_site_x premises
-       (AD1w.v:96-97).
+       (AD1w.v:125-126).
    15. mo_ok MT S (XM_LIB n): lw_meter (MT = ameter_triv).
    16. link_wild_room (as_universe B) S: lw_wild0 / lw_wild1 (LinkWildRoom.v link_wild_room_state from the start-up's
        empty depot, lw_wild_start, and link_wild_room_fits; the depot's wild part is [] at the call, lw_wild_part0 /
        lw_wild_part1); lw_wild_drv.
-   lw_pre_link_empty and lw_pre_link_block state 4-6 and 8-16 together at the named states and memories. The
+   lw_pre_link_empty and lw_pre_link_block state 4-6, 8-13, 15 and 16 together at the named states and memories. The
    contract's other premises are not Pre conjuncts: AI (the driver) and the zero rounding mode, which holds at the
    start-up's float state fx0 (lw_frm0, YK0o.v fp_frm_zero_fx0). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.

@@ -1,8 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
@@ -130,7 +132,7 @@ Proof.
 Qed.
 
 Section RUN.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
@@ -279,7 +281,7 @@ Qed.
 
 (* [comment removed for export] *)
 Definition fp_u (LBx : list block) (iv : Z * Z) : Prop :=
-  (lo <= fst iv /\ snd iv <= sp0 - 208)   (* a worker (A1) route (A): rx_stk's window *)
+  (lo <= fst iv /\ snd iv <= sp0 - 208)   (* route (A): rx_stk's window *)
   \/ (0x32ef0 <= fst iv /\ snd iv <= 0x72ef0)
   \/ (exists c : block, In c LBx /\ blk_addr c <= fst iv /\ snd iv <= blk_addr c + blk_size c).
 Definition fp_x (LBx : list block) (iv : Z * Z) : Prop := fp_u LBx iv \/ fp_so iv.
@@ -294,7 +296,7 @@ Definition fp_cls (own : option (bptr * Z)) (iv : Z * Z) : Prop :=
 Lemma fp_x_cls : forall LBx cb own M s mo iv, run_invX LBx cb own M s mo -> fp_x LBx iv -> fp_cls own iv.
 Proof.
   intros LBx cb own M s mo [a b] RI [[H|[H|(c & IN & H1 & H2)]]|H]; unfold fp_cls; cbn [fst snd] in *.
-  - left. lia.   (* a worker (A1) route (A): ATOP <= lo (ALO) *)
+  - left. lia.   (* route (A): ATOP <= lo (ALO) *)
   - right; left. lia.
   - right; right. destruct (blkX_facts _ _ _ _ _ _ c RI IN) as [(R1 & R2 & R3 & R4 & R5) DJ].
     split; [lia|]. split; [lia|]. destruct own as [[q D]|]; [lia | exact I].
@@ -362,7 +364,7 @@ Proof.
     cbn [cells_size csize]. apply (fp_cls_zone own); [exact FC | unfold zone_x, RERRNO; lia | lia].
   - eapply mem_inv_munch; [exact MI | exact MU | |].
     + intros a Ha. apply (disjoint_outside W a 1); [|lia]. apply (fp_cls_zone own); [exact FC | unfold zone_x; lia | lia].
-    + (* a worker (A1) route (A): the stack class is in rx_stk's window, the blocks are rx_wr's; the rest is the image *)
+    + (* route (A): the stack class is in rx_stk's window, the blocks are rx_wr's; the rest is the image *)
       rewrite Forall_forall in FW, WR |- *. intros [l0 h0] IN a Ha Hout. cbn [fst snd] in Ha.
       destruct (FW _ IN) as [[H|[H|(c & INc & H1 & H2)]]|H]; unfold fp_so in *; cbn [fst snd] in *.
       * pose proof ST as (_ & _ & STK). exact (proj1 (STK a ltac:(lia))).
@@ -381,7 +383,7 @@ Qed.
 (* [comment removed for export] *)
 Lemma run_inv_fm : forall cb own M M' s mo rs,
   run_inv cb own M s mo -> OF.frame_mod M M' rs ->
-  Forall (fun iv => (lo <= fst iv /\ snd iv <= sp0 - 208) \/ fp_so iv) (fm_ivs rs) ->  (* a worker (A1) route (A): fp_u's stack class *)
+  Forall (fun iv => (lo <= fst iv /\ snd iv <= sp0 - 208) \/ fp_so iv) (fm_ivs rs) ->  (* route (A): fp_u's stack class *)
   run_inv cb own M' s mo.
 Proof.
   intros cb own M M' s mo rs RI FM FW. destruct (munch_of_frame_mod _ _ _ FM) as [MU WM].
@@ -544,7 +546,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-Abbreviation UU := (sp0 - 448).   (* a worker 1.4: uncompress2_z's sp; 1.4's 48-byte uncompress2 wrapper sits above it *)
+Abbreviation UU := (sp0 - 448).   (* 1.4: uncompress2_z's sp; 1.4's 48-byte uncompress2 wrapper sits above it *)
 
 Lemma dptr_range : forall LBx cb own M s mo, run_invX LBx cb own M s mo -> 1 <= dptr own /\ dptr own + payl <= ATOP.
 Proof.
@@ -579,7 +581,7 @@ Proof.
   - exact (proj1 (Forall_forall _ _) (rx_wr _ _ _ _ _ _ RI) (pp, p, OL.S7_INFL_N) IN).
 Qed.
 
-(* a worker 1.4: the cells the library writes stay off the caller frames UF reads: uncompress2_z's saves (UU+112 ..
+(* 1.4: the cells the library writes stay off the caller frames UF reads: uncompress2_z's saves (UU+112 ..
    UU+160), uncompress2's s1, s0 and ra (UU+184 .. UU+208) and LLVMFuzzerTestOneInput's ra (UU+232 .. UU+240). *)
 Lemma u2_fm_transport : forall LBx cb own M M' s mo rs q v2 v3 v4 v5,
   run_invX LBx cb own M s mo -> OF.frame_mod M M' rs ->
@@ -595,7 +597,7 @@ Proof.
   - exact (u2_frames_same_on sp0 SP0 _ _ _ _ _ _ _ _ _ UF (same_on_munch _ _ _ MU WM) OUT).
 Qed.
 
-(* a worker 1.4: WA_S7 = inflate's frame down to u - 1024 (up to u + 112), uncompress2's sourceLen / destLen copies
+(* 1.4: WA_S7 = inflate's frame down to u - 1024 (up to u + 112), uncompress2's sourceLen / destLen copies
    (u+168, u+176), the state block and the output buffer. *)
 Lemma wa_fp : forall (pp : bptr) (p : Z) LBx, In (pp, p, OL.S7_INFL_N) LBx -> 0 <= p < 2 ^ 64 ->
   Forall (fp_u LBx) (fm_ivs (OL.WA_S7 UU p)) /\
@@ -628,7 +630,7 @@ Proof.
   - intros x PA WA Hx. cbn [outside]. lia.
 Qed.
 
-(* a worker 1.4: the wrapper's tail (uncompress2 at 1.4: 0x14f04 ..) reads and writes the harness's frames, so its segment takes them as
+(* 1.4: the wrapper's tail (uncompress2 at 1.4: 0x14f04 ..) reads and writes the harness's frames, so its segment takes them as
    rw_cells. These lemmas carve them from the stack and give the saved cells the values UF reads there. *)
 Lemma rw_cells_peel8 : forall (M : word -> option byte) A pre (n : nat) j post,
   rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M A (pre ++ CB (8 + n) j :: post) ->
@@ -680,7 +682,7 @@ Proof.
   rewrite <- E. exact RW.
 Qed.
 
-(* a worker 1.4: uncompress2's tail (0x14f04 ..) reads its own frame and writes the harness's two length cells, so its
+(* 1.4: uncompress2's tail (0x14f04 ..) reads its own frame and writes the harness's two length cells, so its
    segment takes both frames as rw_cells: the harness's (32 at sp0-240: pad, sourceLen, destLen, ra) and uncompress2's
    (48 at sp0-288: pad, the sourceLen copy, the destLen copy, saved s1 = q, saved s0 = payl, ra). *)
 Lemma u2_ret_cells : forall (M : word -> option byte) q v2 v3 v4 v5,
@@ -730,12 +732,12 @@ Hypothesis HK : forall (M' : word -> option byte) (s' : PState) (mo' : Model) (y
                                  x22 x23 x24 x25 x26 x27 y28 y29 y30 y31)
                             bvmap_empty (Z_to_bv 64 0x14d24) fc0 None M' (seg_rom (run_segments psegs rc_inp rc_sp rc_mb))) mo') T.
 
-(* a worker 1.4: UF = the caller frames; SE = the entry registers the library returns: s5 (target_run's r, which
+(* 1.4: UF = the caller frames; SE = the entry registers the library returns: s5 (target_run's r, which
    uncompress2_z does not save at 1.4) and s6 .. s11. *)
 Abbreviation UF M := (u2_frames sp0 M (dptr own) payl (Z_to_bv 64 (oreg own)) x19 (Z_to_bv 64 0x32ec0) (Z_to_bv 64 r)).
 Abbreviation SE := [bv_unsigned (Z_to_bv 64 r); bv_unsigned x22; bv_unsigned x23; bv_unsigned x24; bv_unsigned x25; bv_unsigned x26; bv_unsigned x27].
 
-(* a worker 1.4: from uncompress2's return point (0x14f04, sp0-288; s0 / s1 = &sourceLen / &destLen) through
+(* 1.4: from uncompress2's return point (0x14f04, sp0-288; s0 / s1 = &sourceLen / &destLen) through
    uncompress2's and LLVMFuzzerTestOneInput's tails to target_run's emit_printf call (HK). *)
 Lemma u2_ret_rz : forall (M : word -> option byte) (s : PState) (mo : Model)
     (y1 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word),
@@ -768,7 +770,7 @@ Proof.
   eapply HK; [exact RI2 | eapply so_agree_trans; [exact AG1 | apply so_agree_munch_icb; exact MU]].
 Qed.
 
-(* a worker 1.4: inflateEnd's tail and uncompress2_z's epilogue (zc) back to uncompress; s5 rides through. *)
+(* 1.4: inflateEnd's tail and uncompress2_z's epilogue (zc) back to uncompress; s5 rides through. *)
 Lemma u2_zc_rz : forall (R' : bvmap 5 word) (M : word -> option byte) (s : PState) (mo : Model),
   reg_get R' (Z_to_bv 5 2) = Z_to_bv 64 (UU - 16) -> reg_get R' (Z_to_bv 5 8) = Z_to_bv 64 (UU) ->
   reg_get R' (Z_to_bv 5 3) = x3 -> reg_get R' (Z_to_bv 5 4) = Z_to_bv 64 RATP ->
@@ -1003,7 +1005,7 @@ Proof.
     eapply (u2_ze2_rz pp p M4 s3 mo3); [exact RI4 | exact UF4 | eapply so_agree_trans; eassumption | exact (proj1 EC)].
 Qed.
 
-(* a worker 1.4: the za walk's entry (inflateInit_ after zalloc returned p): s1 = strm = UU, s3 = sourceLen, s4 = left,
+(* 1.4: the za walk's entry (inflateInit_ after zalloc returned p): s1 = strm = UU, s3 = sourceLen, s4 = left,
    s5 = target_run's r. *)
 Lemma u2_za_rz : forall (R' : bvmap 5 word) (pp : bptr) (p : Z) (M : word -> option byte) (s : PState) (mo : Model),
   reg_get R' (Z_to_bv 5 2) = Z_to_bv 64 (UU - 32) -> reg_get R' (Z_to_bv 5 9) = Z_to_bv 64 (UU) ->
@@ -1067,7 +1069,7 @@ Proof.
   intros own M s mo T r x1 x3 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x19 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 RI HK.
   destruct (own_live _ _ _ _ (ri_own _ _ _ _ _ RI)) as [Hh Hl].
   (* [comment removed for export] *)
-  (* a worker 1.4: no GOT cells here: inflateInit_ forms zcalloc / zcfree with auipc + addi *)
+  (* 1.4: no GOT cells here: inflateInit_ forms zcalloc / zcfree with auipc + addi *)
   (* (1.3.1 read them from the GOT at 0x21af0) *)
   (* [comment removed for export] *)
   pose proof (ri_icb _ _ _ _ _ RI) as ICB. pose proof (ri_mi _ _ _ _ _ RI) as MI.
@@ -1088,7 +1090,7 @@ Proof.
   pose proof (so_agree_trans _ _ _ AGc (so_agree_mu [] 1 own Mc M1 s mo _ RX MU FW)) as AG1.
   destruct (rx_err _ _ _ _ _ _ RX1) as [errv ERR].
   destruct (stk_split (run_segments psegs rc_inp rc_sp rc_mb) M1 lo (sp0 - 480) (sp0 - 208) (rx_stk _ _ _ _ _ _ RX1) ltac:(lia)) as [STl _].
-  (* a worker 1.4: zalloc(7176): the 1.4 inflate_state *)
+  (* 1.4: zalloc(7176): the 1.4 inflate_state *)
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
     eapply (malloc_rz_any RR M1 mo s ([] ++ LBT own) (map blk_id [] ++ XT own) (G_std fs) 7176 lo sp0 errv) end.
   1: exact (rx_heap _ _ _ _ _ _ RX1). 1: exact (rx_own _ _ _ _ _ _ RX1). 1: apply frame_ok_G_std.
@@ -1141,7 +1143,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-Lemma so_regions_fp : Forall (fun iv => (lo <= fst iv /\ snd iv <= sp0 - 208) \/ fp_so iv)  (* a worker (A1) route (A) *)
+Lemma so_regions_fp : Forall (fun iv => (lo <= fst iv /\ snd iv <= sp0 - 208) \/ fp_so iv)
                              (fm_ivs (so_regions (Z_to_bv 64 (sp0 - 208)))).
 Proof.
   unfold so_regions, fm_ivs, PF1_FR, fp_so. cbn [map fst snd].
@@ -1185,7 +1187,7 @@ Proof.
   1: exact (so_pristine_frame _ _ SOP AG1).
   1: reflexivity. 1: reflexivity. 1: reflexivity.
   1: exact (fd1_of_G_std _ _ _ HG).
-  1: exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* a worker port727: the stdio call's far-end reader *)
+  1: exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* the stdio call's far-end reader *)
   1: exact Hh. 1: exact Hl. 1: exact T0.
   intros regs' M2 KCS FM SOW.
   assert (RI2 : run_inv 0 own M2 s1 mo1) by (eapply run_inv_fm; [exact RI1 | exact FM | exact so_regions_fp]).
@@ -1508,7 +1510,7 @@ Proof.
       [ unfold bv_eqb; rewrite !unsigned_lit by lia; apply Z.eqb_neq; lia | rewrite C; cbv iota; clear C ] end.
     (* [comment removed for export] *)
     lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mx _) =>
-      pose proof (bytes_at_read (run_segments psegs rc_inp rc_sp rc_mb) mx (buf + 2) [Z_to_bv 8 c2] 0 1%nat ltac:(eassumption) ltac:(lia) ltac:(cbn; lia)) as HR end.  (* a worker (A1): the run's instance is still an evar inside the term, so `assumption` cannot match CB *)
+      pose proof (bytes_at_read (run_segments psegs rc_inp rc_sp rc_mb) mx (buf + 2) [Z_to_bv 8 c2] 0 1%nat ltac:(eassumption) ltac:(lia) ltac:(cbn; lia)) as HR end.  (* the run's instance is still an evar inside the term, so `assumption` cannot match CB *)
     cbn [firstn skipn Z.to_nat] in HR.
     zstep. zstep. zstep. zstep.
     pose proof (land3_range c2 ltac:(lia)) as L3.
@@ -1531,7 +1533,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-(* Tier-2b port: the payload copy's malloc is always served, so its NULL exit is not an execution of the
+(* the payload copy's malloc is always served, so its NULL exit is not an execution of the
    filtered run. *)
 Definition T_run (n : nat) : ShapeAlg.TSet := T_succ n.
 

@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -48,11 +50,11 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Section P6.
   Variable sp0 : word.
   Variable Jb : word -> option byte.
-  (* a worker port727 (): the launch as Common/ArgvEnv's Scaffold has it (a worker's VLAUNCH +
+  (* the launch as Common/ArgvEnv's Scaffold has it (the VLAUNCH +
      LOK); av / ev / uid / hw / gid / rseq are notations of inp. *)
   Variable inp : ProcInput.
   Variables mbase brk : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   Variable rdraw : EntryDraw.   (* [comment removed for export] *)
   Local Notation av := (in_argv inp) (only parsing).
   Local Notation ev := (in_envp inp) (only parsing).
@@ -146,7 +148,7 @@ Section P6.
     intros G HG regs rom s1v tid HJ H2 H3 H4 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     unfold J_aux, J_aux0, J_lsm, D_libc, aux_base, argv_w in *.
-    (* a worker port727: J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
+    (* J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
     destruct (kb_rseq (in_kernel inp)) eqn:RSQ; rewrite ?RSQ in *; cbn iota in *.
     {
     eapply HG.
@@ -287,7 +289,7 @@ Section P6.
     intros G HG regs rom s1v tid HJ H2 H3 H4 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     unfold J_aux, J_aux0, J_lsm, D_libc, aux_base, argv_w in *.
-    (* a worker port727: J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
+    (* J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
     destruct (kb_rseq (in_kernel inp)) eqn:RSQ; rewrite ?RSQ in *; cbn iota in *.
     {
     eapply HG.
@@ -398,7 +400,7 @@ Section P6.
     intros G HG regs rom s1v tid HJ H1 H2 H3 H4 H8 H9 H10 H11 H12 H18 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     unfold J_aux, J_aux0, J_lsm, D_libc, aux_base, argv_w in *.
-    (* a worker port727: J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
+    (* J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
     destruct (kb_rseq (in_kernel inp)) eqn:RSQ; rewrite ?RSQ in *; cbn iota in *.
     {
     eapply HG.
@@ -511,7 +513,7 @@ Section P6.
     intros G HG regs rom s1v tid HJ H1 H2 H3 H4 H8 H9 H18 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     unfold J_aux, J_aux0, J_lsm, D_libc, aux_base, argv_w in *.
-    (* a worker port727: J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
+    (* J_aux's two AT_RSEQ_* stores follow the kernel's CONFIG_RSEQ. *)
     destruct (kb_rseq (in_kernel inp)) eqn:RSQ; rewrite ?RSQ in *; cbn iota in *.
     {
     eapply HG.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the VCommon proof library over the revised model). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -68,7 +69,7 @@ Proof.
      -- KEntry carries a BOOL as well as the PhdrInfo, and the comparison is FOUR
      conjuncts.  The old pattern `[| | |w1 i1|p1]` gives the last constructor ONE
      binder, so `p1` was bound to the bool and the PhdrInfo was auto-named: that is
-     why the farm's error read `(if eqb p1 p2 then (ph_addr ph =? ph_addr ph0)%N
+     why the build cluster's error read `(if eqb p1 p2 then (ph_addr ph =? ph_addr ph0)%N
      else false) = true` with `ph`/`ph0` names that appear nowhere in this file.
      `&&&` is the lazy and, which is where the `if` comes from.  So this is the
      grown-field shape and not a tactic problem: the binder list and the conjunct

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: renamed a definition to f_arm, with its use. *)
 
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
@@ -43,11 +44,11 @@ Definition F1 (q r B : nat) (K : plan) : plan :=
 
 Fixpoint fulls (jz : Z) (m : nat) (k : plan) : plan :=
   match m with O => k | S m' => rd_full jz (fulls (jz + 1) m' k) end.
-Definition farm (q0 : Z) (m : nat) (q r B : nat) (K : plan) : plan := PExt 24 [] (fulls q0 m (rarms (q0 + Z.of_nat m) q r B K)).
+Definition f_arm (q0 : Z) (m : nat) (q r B : nat) (K : plan) : plan := PExt 24 [] (fulls q0 m (rarms (q0 + Z.of_nat m) q r B K)).
 Fixpoint fcases (q0 : Z) (m n : nat) (q r B : nat) (K : plan) : plan :=
   match n with
   | O => PContra
-  | S n' => PCase2 (EVar q) (q0 + Z.of_nat m) (farm q0 m q r B K) (fcases q0 (S m) n' q r B K)
+  | S n' => PCase2 (EVar q) (q0 + Z.of_nat m) (f_arm q0 m q r B K) (fcases q0 (S m) n' q r B K)
   end.
 Definition Fj (j : nat) (q r B : nat) (K : plan) : plan :=
   let q0 := 2 ^ (Z.of_nat j - 1) in

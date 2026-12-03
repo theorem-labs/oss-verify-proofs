@@ -5,6 +5,7 @@
    changed, shape AgreePcap.ag_out_shape (PcapAsanTop.pcap_shape), fuzz_pcap's images. The asan-ubsan twin (donor
    lib/YD2o.v, YD2p.v and YD1q.v) is lib/B/PcapCloseB.v. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's channel-reader fact for fdchan's third conjunct; the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the reader fact threaded through the read loop; fdchan's third conjunct, the channel-reader flag, carried in cs_ok (co_rdr) and threaded to the fd sites; the launch's string area with the exec file name); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on this unit's closers now says this file is its one ASan closer and that plain_halts closes in lib/Prog/Slot/LTop.v, where it said this file is its one closer; the comment on rows 1-2 names the hand-off states lib/A/AB01r.v HS_tfib_r, where it named lib/A/AB01.v HS_tfib. *)
 (* The closing side of fuzz_link's two ASan statements, asan_halts and asan_agrees (proves no function; kind:
    statement close). The shape is the file named above, row for row, at fuzz_link's ASan image, B := lib/A/AD2l.v
    PcapB and SK := lib/A/AMemFile.v link_asink_head.
@@ -18,7 +19,7 @@
    fuzz_link.c:156), not an input stream. The donor's KS described fuzz_pcap's read source, a memory stream. The
    driver proves the exit with that memory FILE still open. The notice above was written for fuzz_pcap's closer,
    lib/A/PcapClose.v, and names its asan-ubsan twin lib/B/PcapCloseB.v. This unit has neither, and no lib/B: its
-   one closer is this file.
+   one ASan closer is this file; plain_halts closes in lib/Prog/Slot/LTop.v (plain_halts_holds).
 
    Which part is where:
    - PROVED here, from this tree: H_STARTUP (lib/A/AB1n.v tfib_startup_T1), H_ALLOC_MALLOC (lib/A/AF0w.v
@@ -26,10 +27,10 @@
      memcpy_icpt_realizes, by the two-line proof of the donor's lib/A/AD2m.v tfib_AICPY).
    - PROVED here, now that both files are in this tree: H_PROG_LIBCONTRACT_of, the program contract, by the slot's
      closed lemma lib/A/Prog/LLVMFuzzerTestOneInputClose.v LLVMFuzzerTestOneInput_closed; and H_DRIVER, the ASan
-     driver, by lib/A/AD2o.v:64-70 link_H_DRIVER. LIBX_T is no longer a Section variable: it IS
+     driver, by lib/A/AD2o.v:65-71 link_H_DRIVER. LIBX_T is no longer a Section variable: it IS
      lib/A/Prog/LinkEntryA.v:82 tfib_lib_contract_xf_all_A (the same arguments, the run ceiling explicit here).
    The two names of lib/A/LinkDriver.v that H_DRIVER's statement uses are written out: its sink head link_drv_SK is
-   link_asink_head (LinkDriver.v:25), and its conclusion drv_mainX_stmt (LinkDriver.v:56-68) is drv_mainA below.
+   link_asink_head (LinkDriver.v:26), and its conclusion drv_mainX_stmt (LinkDriver.v:59-78) is drv_mainA below.
    The discharge is done: LIBX_T is the definition it stood for, and each former hypothesis is a Lemma with the SAME
    statement, proved by the lemma named above. About, after the Section, lists nothing open. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -63,11 +64,11 @@ Section asan.
 Local Notation segs := OSSVerify.reac_pw.fuzz_link.images.Asan.M.loaded_segments.
 Local Notation ph := OSSVerify.reac_pw.fuzz_link.images.Asan.M.phdrs.
 
-(* START-UP. Rows 1-2: the hand-off states lib/A/AB01.v HS_tfib and the image table of the start-up certificate
+(* START-UP. Rows 1-2: the hand-off states lib/A/AB01r.v HS_tfib_r and the image table of the start-up certificate
    lib/A/AB12.v TFIB, by name: lib/A/AB1n.v states HS_ok at them and drv_mainA below names them. *)
 (* Row 3 (727298f3: the launch's kernel record, exec file name and SIGPIPE disposition, and its premises).
    H_STARTUP: PROVED, lib/A/AB1n.v tfib_startup_T1 (TSEGS / TPH are Asan.M.loaded_segments / phdrs,
-   lib/A/AB1h.v:18-19; HS_ok is AB1n.v:48). *)
+   lib/A/AB1h.v:18-19; HS_ok is AB1n.v:52). *)
 Lemma H_STARTUP :
 forall (sp : word) (rdraw : EntryDraw) (brk0 mbase : word) (argv envp : list (list byte)) (fs : Fs.Fs) (stdin : InputStream)
 (uid gid hw : word) (groups : list word) (net : NetQueue) (nofile sigmask : word) (urnd : InputStream) (tmp : Fs.Fs)
@@ -86,20 +87,20 @@ srealizes segs (init_config segs OSSVerify.reac_pw.fuzz_link.images.Asan.M.init_
 Proof. exact OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AB1n.tfib_startup_T1. Qed.
 
 (* THE PARTS THE DRIVER CONSUMES. *)
-(* Row 4. B := lib/A/AD2l.v:18 PcapB, the image's symbol and trace table. *)
+(* Row 4. B := lib/A/AD2l.v:19 PcapB, the image's symbol and trace table. *)
 Definition B : asyms := OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AD2l.PcapB.
 (* Row 5. RLO / RHI: bound inside the program contract's type (lib/A/Prog/LinkEntryA.v: PcapRelro.v PCAP_RLO /
    PCAP_RHI, link's measured read-only range), so no free row. *)
 (* Row 6. KS: none (see the head of this file). *)
 (* Row 7. SK := lib/A/AMemFile.v:611 link_asink_head (ofl_head 0x652308), the ASan image's sink head, passed by name
-   in rows 11 and 13 (the driver's lib/A/LinkDriver.v:25 link_drv_SK is this definition). *)
-(* Row 8. H_ALLOC_MALLOC: PROVED, lib/A/AF0w.v:53 pcap_amalloc_realizes. *)
+   in rows 11 and 13 (the driver's lib/A/LinkDriver.v:26 link_drv_SK is this definition). *)
+(* Row 8. H_ALLOC_MALLOC: PROVED, lib/A/AF0w.v:54 pcap_amalloc_realizes. *)
 Lemma H_ALLOC_MALLOC : forall (rc : YM05.RunCeil) (fx : YK11.FPState), @amalloc_realizes fx rc segs B.
 Proof. exact OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AF0w.pcap_amalloc_realizes. Qed.
-(* Row 9. H_ALLOC_FREE: PROVED, lib/A/AF0q.v:19 pcap_afree_realizes. *)
+(* Row 9. H_ALLOC_FREE: PROVED, lib/A/AF0q.v:20 pcap_afree_realizes. *)
 Lemma H_ALLOC_FREE : forall (rc : YM05.RunCeil) (fx : YK11.FPState), @afree_realizes fx rc segs B.
 Proof. exact OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AF0q.pcap_afree_realizes. Qed.
-(* Row 10. H_RT_MEMCPY: PROVED, lib/A/AE31.v:170 memcpy_icpt_realizes at PcapB with lib/A/AD2l.v:74 PcapB_syms, by
+(* Row 10. H_RT_MEMCPY: PROVED, lib/A/AE31.v:170 memcpy_icpt_realizes at PcapB with lib/A/AD2l.v:75 PcapB_syms, by
    the proof of the donor's lib/A/AD2m.v tfib_AICPY (the memcpy interceptor). *)
 Lemma H_RT_MEMCPY : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   @aintrin_realizes fx rc segs B OCpy (pc_wrap_memcpy (as_code B)).
@@ -123,7 +124,7 @@ Definition LIBX_T (rc : YM05.RunCeil) := @OSSVerify.Proofs.reac_pw.fuzz_link.lib
    SK := link_asink_head, B := PcapB, the trivial meter and XM_LIB = XN_LIB = fun _ => 0, at every run ceiling:
    the conclusion of lib/A/Prog/LLVMFuzzerTestOneInputInst.v:90 LLVMFuzzerTestOneInput_aproof_A, with its walk
    (LF_WHOLE_A) discharged by the slot's closing. PROVED by lib/A/Prog/LLVMFuzzerTestOneInputClose.v
-   LLVMFuzzerTestOneInput_closed, whose premise lib/A/AD2o.v:68 link_H_DRIVER takes. *)
+   LLVMFuzzerTestOneInput_closed, whose premise lib/A/AD2o.v:69 link_H_DRIVER takes. *)
 Lemma H_PROG_LIBCONTRACT_of : forall rc : YM05.RunCeil,
   LIBX_T rc OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AMemFile.link_asink_head
     OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AD2l.PcapB
@@ -153,7 +154,7 @@ Definition drv_mainA (rc : YM05.RunCeil) : Prop :=
   FULL a = wrap_mem inp mbase TPH (Z_to_bv 64 (Z.of_N Asan.M.init_pc)) sp rdraw a) ->
   srealizes TSEGS (cfg_of TSEGS R (pc ch) FULL model) (CLOSEDX (LS:=LS) inp).
 
-(* Row 13. H_DRIVER: the statement of lib/A/AD2o.v:64-69 link_H_DRIVER, with LinkDriver.v's link_drv_SK and
+(* Row 13. H_DRIVER: the statement of lib/A/AD2o.v:65-70 link_H_DRIVER, with LinkDriver.v's link_drv_SK and
    drv_mainX_stmt written out (link_asink_head, drv_mainA). PROVED by that lemma. *)
 Lemma H_DRIVER : forall (rc : YM05.RunCeil),
   (forall fx : YK11.FPState, @amalloc_realizes fx rc tfibsegs OSSVerify.Proofs.reac_pw.fuzz_link.lib.A.AD2l.PcapB) ->

@@ -1,4 +1,4 @@
-# alreloc per-numeral report: libreac/fuzz_grant lib/A/Rt/AF0r.v at e10f488c53fc -> libdiginet/fuzz_transport asan lib/A/Rt/AF0r.v: dry run
+# alreloc per-numeral report: libreac/fuzz_grant lib/A/Rt/AF0r.v -> libdiginet/fuzz_transport asan lib/A/Rt/AF0r.v: dry run
 # source image <LIBREAC_V190>/x/unstripped/fuzz_grant/fuzz_grant.asan; unit image <WORK>/target/unstripped/fuzz_transport/fuzz_transport.asan
 file:line	old	new	rule	old in source image	new in unit image
 A/Rt/AF0r.v:4	0x3cf18	0x3cf18	resolve (identity)	__asan_stack_malloc_1	_ZN6__asan9FakeStack6CreateEm+0x74

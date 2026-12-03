@@ -9,7 +9,7 @@ Local Open Scope Z_scope.
 
 Definition ev_ok (e : ev) (kb : option Z) : Prop :=
   match e with
-  (* port727 (): brk grants whole pages (Run.brk_page_range), so a grow may back up to one page
+  (* brk grants whole pages (Run.brk_page_range), so a grow may back up to one page
      more than asked; the request bound leaves room for it (MrAccSpec.accs_brk). *)
   | EBrk req => match kb with Some b => req = 0 \/ (b <= req /\ req - b <= 2 ^ 30 - 4096) | None => req = 0 end
   | EMmap _ len _ _ => 0 <= len <= 2 ^ 30 - 4096
@@ -20,11 +20,11 @@ Definition ev_ans (e : ev) (kb : option Z) (z : Z) : Prop :=
 Definition ev_kb (e : ev) (kb : option Z) : option Z :=
   match e with EBrk req => if req =? 0 then kb else None | _ => None end.
 Definition ev_dc (e : ev) : Z :=
-  (* port727 (): munmap removes a RANGE and can split an entry: two more entries. *)
+  (* munmap removes a RANGE and can split an entry: two more entries. *)
   match e with EBrk req => if req =? 0 then 0 else 1 | EMmap _ _ _ _ => 2 | EMunmap _ _ => 2 | _ => 0 end.
 Definition ev_du (e : ev) (kb : option Z) : Z :=
   match e with
-  (* port727 (): plus the page a brk grow may round up to. *)
+  (* plus the page a brk grow may round up to. *)
   | EBrk req => if req =? 0 then 0 else match kb with Some b => req - b + 4096 | None => 0 end
   | EMmap _ len _ _ => len + 4096
   | _ => 0

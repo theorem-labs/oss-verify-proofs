@@ -45,7 +45,7 @@ Section S.
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
   Notation GARM cx ly Lb X := (garm_stmtA cx ly AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh Lb X).
 
-  (* the 1.3.1 register homes of LXB_STMT, l_term moved to 1.4 by tools/regmap_text_gr.py (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of LXB_STMT, l_term moved to 1.4 (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   Definition LXB_STMT (cx : ictx) (ly : ilay) : Prop :=
     forall (st : ist) (lf cf wf fo : Z -> Z) (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
       (x1 x6 x11 x12 x14 x15 x16 x17 x27 : word) (m : amem),
@@ -69,8 +69,8 @@ Section S.
     VIS cx ly st lf cf wf fo v0 v8 (Z_to_bv 64 (Z.shiftr (c_p cx + 108) 3)) (Z_to_bv 64 (Z.shiftr (c_p cx + 56) 3)) v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m -> HIDm cx ly m -> KALLB cx ly (meas cx st) ->
     evtF asegs RNG POST (GARM_MS cx ly gp tp FR fc 0x91108 st x1 x5 x6 x11 x12 x13 x14 x15 x16 x17 x27 m).
 
-  (* the 1.3.1 register homes of l_term moved to 1.4 by tools/regmap_text_gr.py (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
-  (* the 1.3.1 register homes of l_term moved to 1.4 by tools/regmap_text_gr.py (s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>s6) *)
+  (* the 1.3.1 register homes of l_term moved to 1.4 (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
+  (* the 1.3.1 register homes of l_term moved to 1.4 (s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>s6) *)
   (* s7 = S+116 (&state->extra) in l_term, from the g27 probe Pg27len2: 1.4 writes extra through s7 at 0x910b0 (sw a3,0(s7)) after its shadow check at 0x91098 *)
   Lemma l_term : forall (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z) (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)
       (x5 x6 x12 x16 x17 x19 x22 : word) (m : amem) (op val hb ci H B : Z),

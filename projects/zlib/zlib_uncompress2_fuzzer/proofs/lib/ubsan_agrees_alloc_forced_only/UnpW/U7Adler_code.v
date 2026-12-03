@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 
 From Stdlib Require Import ZArith.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
@@ -1570,7 +1572,7 @@ Proof. vm_refl. Qed.
 
 (* [comment removed for export] *)
 Definition W_18000 : bv 32 := 0x1ab2ea63.
-Lemma F_18000 : fetch_word TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments (0x18124 : word) = Some W_18000.   (* a worker 2026-11-07: the relocation left this one fetch at its 1.3.1 address (every other fact moved by 0xb8) *)
+Lemma F_18000 : fetch_word TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments (0x18124 : word) = Some W_18000.   (* the relocation left this one fetch at its 1.3.1 address (every other fact moved by 0xb8) *)
 Proof. vm_refl. Qed.
 Lemma D_18000 : decode_any W_18000 = Some (Branch BC_LTU 5 11 436, 4%Z).
 Proof. vm_refl. Qed.

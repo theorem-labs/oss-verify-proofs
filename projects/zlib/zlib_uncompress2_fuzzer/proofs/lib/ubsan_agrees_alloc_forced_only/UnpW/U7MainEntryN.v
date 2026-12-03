@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -36,17 +38,17 @@ Import SX2. Import SX2S.
 
 Abbreviation RSEGS := TgtO_zlib_uncompress2_fuzzer_ubsan.M.loaded_segments.
 Abbreviation RPH := TgtO_zlib_uncompress2_fuzzer_ubsan.M.phdrs.
-(* a worker port727 (): the entry pc as the launch block sees it. *)
+(* the entry pc as the launch block sees it. *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N TgtO_zlib_uncompress2_fuzzer_ubsan.M.init_pc)) (only parsing).
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Section MainEntryN.
-  (* a worker port727 (): over the launch input and the ruled VLAUNCH + LOK; av / envv are notations. *)
+  (* over the launch input and the ruled VLAUNCH + LOK; av / envv are notations. *)
   Variable sp0 : word.
   Variable inp : ProcInput.
   Variables mbase brk : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   Local Notation av := (in_argv inp) (only parsing).
   Local Notation envv := (in_envp inp) (only parsing).
   Variable rdraw : EntryDraw.   (* [comment removed for export] *)
@@ -76,7 +78,7 @@ Section MainEntryN.
 
   Definition kn_stackN : list kentry :=
     [KAlign (EVar 0) 16; KRange (EVar 0) 0x7fff80000000 0x800000000000;
-     KWr (SA (EVar 0) (-6144513)) 6144513;   (* a worker port727: the ruled stack figure *)
+     KWr (SA (EVar 0) (-6144513)) 6144513;   (* the ruled stack figure *)
      KWord (SA (EVar 0) 8) 8 (EVar 1);
      KRange (EVar 1) 0x7fff80000000 0x800000400000].
 

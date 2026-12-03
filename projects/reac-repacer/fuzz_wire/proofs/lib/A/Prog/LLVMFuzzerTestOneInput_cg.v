@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: Section h of proofs/libreac/fuzz_decode/lib/A/Prog/LLVMFuzzerTestOneInput_cg.v (cgif_file_fuzzer lib/A/ACfn.v / lib/A/ACfj.v) for reac-repacer/fuzz_uci's image A: the slot is the relocated core's lib/A/ACfn.v tfib_lib_contract_x_all (so decode's own slot, Section a, is not copied) at the core's lib_shape checksum_shape, the core's sink names in place of Section Variables, and fuzz_uci's three callees; module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes reac-repacer/fuzz_uci's lib/A/Prog/LLVMFuzzerTestOneInput_cg.v; this file was made from it for reac-repacer/fuzz_wire's image A, with, among other changes, its module paths and names changed: it states the walk of fuzz_wire.asan's LLVMFuzzerTestOneInput, whose eight callees check_forward, check_ret, check_downstream, check_meter, check_counter, check_width, check_read and check_copy take the place of fuzz_uci's callees, with fuzz_wire.asan's return addresses and the entry's own malloc, free and memcpy premises; its line reference into Reusable/YG0d.v for chain_pre, which ended on the line before chain_pre's last line, now ends on it; the head comment now cites Reusable/YG0d.v AR_blocks_law, the bound of every live block, for the heap block lying below alloc_ceiling, where it cited Reusable/YG0n.v:365, a line of sec_placed, which bounds only the secondary allocator's chunks and not these primary blocks. *)
 (* LLVMFuzzerTestOneInput_cg: the statement of the walk of fuzz_wire.asan's LLVMFuzzerTestOneInput (wire_text of
    lib/A/Prog/WirePAddr.v, AF_LLVMFuzzerTestOneInput = 0 of lib/A/Prog/WirePList.v; ACfn.A_LLVMF = 0x7fe58), as a
    STATEMENT only (no proof): its own allocator and memcpy calls and the contracts of its eight callees give the core's
@@ -20,7 +21,7 @@
    r <> 0; free(s3) +0x148, free(s0) +0x150; returns 0. A NULL return of either malloc (`beqz` at +0x7c / +0x104)
    goes to __asan_handle_no_return / abort at +0x180 / +0x184. s0 is never a frame pointer: at the first malloc it
    holds the caller's s0 (an empty chain by the slot's entry premise), afterwards a heap block, which lies below
-   alloc_ceiling <= ly_stk_lo <= sp (YG0n.v:365, YCbq.v:336), so bad_next holds in chain_pre (YG0d.v:221-225) and the
+   alloc_ceiling <= ly_stk_lo <= sp (YG0d.v AR_blocks_law, YCbq.v:346), so bad_next holds in chain_pre (YG0d.v:221-226) and the
    chain is empty; so every trace the entry's allocator calls record is [pc0; return address]
    (lib/A/ACej.v TRACES_LLVMFuzzerTestOneInput). *)
 From Stdlib Require Import ZArith NArith List Permutation.

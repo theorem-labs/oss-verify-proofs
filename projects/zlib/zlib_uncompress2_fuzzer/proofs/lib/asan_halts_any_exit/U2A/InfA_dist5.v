@@ -50,7 +50,7 @@ Section S.
 
   Notation SIX val rb op H := (H mod 2 ^ (rb + op) / 2 ^ rb + val).
 
-  (* the 1.3.1 register homes of D_L2 moved to 1.4 by tools/regmap_text_gr.py (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of D_L2 moved to 1.4 (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   (* D_L2 restated from the 1.4 second-level pull loop (0x912bc..0x91340): t2 = t4 = B (bit counts), t3 = the second-level mask, s3 = bits, s6 = left (0x912ac), s10 = next, s11 = have, t6 = S+108; t5 is a temporary *)
   Definition D_L2 (cx : ictx) (ly : ilay) (st : ist) (TA : Z) (rd : Z -> Z) (op val rb ci0 B0 ci H B : Z) (x30 : word) (m : amem) : machine_state :=
     MS (mkR (Z_to_bv 64 (c_p cx + 8)) (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (c_n cx - ci0)) (Z_to_bv 64 val) (Z_to_bv 64 B) (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))

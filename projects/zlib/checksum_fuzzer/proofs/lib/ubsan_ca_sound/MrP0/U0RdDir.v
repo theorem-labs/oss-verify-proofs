@@ -5,7 +5,7 @@ From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound Require Import Run
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import base decidable list.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
-From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* port727: vdso_run_init (stdin0's run) *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* vdso_run_init (stdin0's run) *)
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_ca_sound Require PropExec StdModel ShapeAlg ShapeLaws ModelAmb DrawDefs Spec U0ReadBase U0ReadStage U0World
   U0Startup U0MainEntry U0MainEntryN U0PilotOOM U0OpenFailBranch SymDriveX.
@@ -41,7 +41,7 @@ Lemma frame_ok_G_dir : frame_ok G_dir.
 Proof. unfold G_dir, modelDir, ModelAmb.mkModelA. apply frame_ok_G_shape. Qed.
 
 Hypothesis Htid : 0 < bv_unsigned tid < 2 ^ 22.
-(* port727 (): Lib/Nodes' minv ends with the channel reader; mkModelA reads it off the AmbIn. *)
+(* Lib/Nodes' minv ends with the channel reader; mkModelA reads it off the AmbIn. *)
 Hypothesis Hrdr : ModelAmb.ia_channel_reader stdin0 = true.
 
 Lemma minv_modelDir : forall V, sp_window_lo <= bv_unsigned (vm_init_sp V) <= sp_window_hi -> minv (modelDir V).
@@ -90,7 +90,7 @@ End GDIR.
 
 Section DIR.
 Context {rc : runConstT}.
-(* port727 (): as RdTop, over the launch input (argv = [a0s; dot_path] by Hav): VLAUNCH + LOK and the
+(* as RdTop, over the launch input (argv = [a0s; dot_path] by Hav): VLAUNCH + LOK and the
    channel reader replace entry_stack_fits; the AmbIn and file system are the launch's. *)
 Variables (sp0 : word) (a0s : list byte) (inp : ProcInput) (rdraw : EntryDraw) (tid : word).
 Local Notation envv := (in_envp inp) (only parsing).
@@ -129,7 +129,7 @@ Proof.
   pose proof (proj1 Hvsp) as SPlo. pose proof (proj1 (proj2 Hvsp)) as SPhi. unfold sp_window_lo, sp_window_hi in SPlo, SPhi.
   assert (Hva' : valid_argv (in_argv inp)) by (rewrite Hav; exact Hva).
   set (pp := OME.p1 inp rdraw).
-  (* port727 (): argv[1]'s string sits at the launch's cat_argv_ptr (StackLayout's block top). *)
+  (* argv[1]'s string sits at the launch's cat_argv_ptr (StackLayout's block top). *)
   edestruct (OMN.main_strN sp0 inp mbase brk rdraw tid regs0 mem0 Hva' Hvl Hlau Hvsp ME 1%nat) as (Sr & Slo & Shi & Slen & t8 & Ht8);
     [rewrite Hav; cbn; lia|].
   change (CatExec.cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 1) with pp in Sr, Slo, Shi, Ht8.
@@ -138,7 +138,7 @@ Proof.
   change (Z.of_nat 1) with 1 in Ht8.
   pose proof (bv_unsigned_in_range _ pp) as Hppr. change (bv_modulus 64) with (2 ^ 64) in Hppr.
   unfold OSp.t_opened_dir.
-  (* port727 (): RdFrontA's front_to_malloc_dot and the carried open-fail branch take the launch
+  (* RdFrontA's front_to_malloc_dot and the carried open-fail branch take the launch
      premises of this section. *)
   eapply (front_to_malloc_dot sp0 a0s inp rdraw tid regs0 mem0 brk mbase); try eassumption.
   - eapply U0OpenFailBranch.open_err_branch_cannot_open; eassumption.
@@ -154,7 +154,7 @@ Proof.
     +
       intros M' s' mo' y1 y5 y6 y7 x8 x9 y11 y12 y13 y14 y15 y16 y17 x18 x19 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31 BASE HH HOWN.
       destruct (dir_model stdin0 fs0 tid _ _ _ HOWN) as (Hh & Hl & FD2 & _ & FS).
-      pose proof HOWN as [(Lr & _ & HKLr & _) _].   (* port727: the far-end reader, from KL's minv *)
+      pose proof HOWN as [(Lr & _ & HKLr & _) _].   (* the far-end reader, from KL's minv *)
       rewrite <- FS.
       lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
         exact (ref_oom_tail sp0 [] mo' Hvsp Hh Hl FD2 (minv_reader _ (kl_minv _ _ _ HKLr)) (bv_unsigned tid) RR M' eq_refl eq_refl eq_refl
@@ -165,13 +165,13 @@ Proof.
       intros pb buf M' s' mo' y1 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 x24 x25 x26 x27 y28 y29 y30 y31 RI HAI ABOVE.
       pose proof (ri_base _ _ _ _ _ _ _ _ _ _ _ RI) as BASE. pose proof (ri_heap _ _ _ _ _ _ _ _ _ _ _ RI) as HH.
       destruct (dir_model stdin0 fs0 tid _ _ _ (ri_own _ _ _ _ _ _ _ _ _ _ _ RI)) as (Hh & Hl & FD2 & FD3 & FS).
-      pose proof (ri_own _ _ _ _ _ _ _ _ _ _ _ RI) as [(Lr & _ & HKLr & _) _].   (* port727: the reader *)
+      pose proof (ri_own _ _ _ _ _ _ _ _ _ _ _ RI) as [(Lr & _ & HKLr & _) _].   (* the reader *)
       rewrite <- FS.
       lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
         refine (dir_read_leaf sp0 pp (bv_unsigned tid) (bv_unsigned CAN) t8 RR M' mo' Hvsp _ Hh Hl FD3 FD2
                   (minv_reader _ (kl_minv _ _ _ HKLr))) end.
       constructor; try reflexivity.
-      * exact (lf_stack sp0 Hvsp tid [] M' BASE).   (* port727: lf_stack has no ATOP now *)
+      * exact (lf_stack sp0 Hvsp tid [] M' BASE).   (* lf_stack has no ATOP now *)
       * exact (lf_img sp0 tid Htid M' BASE).
       * exact (lf_tid sp0 tid M' BASE).
       * exact Htid.

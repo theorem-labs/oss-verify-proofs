@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair and its reserved region; the reserved-region ledger); with libreac/fuzz_boxreg's repair of its copy of this file (its proofs/lib/BudgetWit/AW/YG0n_w.v). *)
+(* Modified by Theorem Labs, 2026-11: the comment in Record ALedger where al_limit is left out says that Reusable/YG08.v's meter_room, mroom_slack and rroom_slack are its only released readers by name, and that Reusable/YG0n.v's ALedger_same and the ALedger_S' lemmas of A/FSRealloc_S1_f.v and B/FSRealloc_S1_f.v pass it on by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.omx_clap_core.fuzz_state.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -313,9 +314,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Reusable/YG08.v's meter_room, mroom_slack and rroom_slack are the released lemmas that read it by name; they are on the allocator's
+   growth path, which the usage path does not take, and they are not twinned here. Other released proofs pass the clause on by position when they destruct an ALedger and rebuild it with
+   constructor, such as Reusable/YG0n.v's ALedger_same, whose twin below does the same over the fields this record keeps, and the ALedger_S' lemmas of A/FSRealloc_S1_f.v and B/FSRealloc_S1_f.v. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

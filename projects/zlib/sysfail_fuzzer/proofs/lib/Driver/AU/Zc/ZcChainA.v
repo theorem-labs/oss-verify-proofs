@@ -1,0 +1,151 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AMalloc_iface. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_updwinStmtS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require UncompressHookStmtA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc Require UncompressInflateStmtA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require PropExec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem PropExec.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel SymEx2 SymEx2Expr.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Segs6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require InflCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require InflMem6a.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation mem := (word -> option byte).
+Local Notation wz z := (Z_to_bv 64 z).
+#[local] Abbreviation uchain := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.uchain.
+#[local] Abbreviation al_top := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.al_top.
+#[local] Abbreviation al_U := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.al_U.
+#[local] Abbreviation AMALLOC_PC := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.AMALLOC_PC.
+#[local] Abbreviation UDEPTH := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.UDEPTH.
+
+ 
+Lemma uchain_len_leA : forall (m : mem) top pc prev frame k tr, uchain m top pc prev frame k tr -> (length tr <= k)%nat.
+Proof.
+  intros m top pc prev frame k tr H.
+  induction H as [prev frame k Hn | prev frame k fp ra H1 H2 H3 H4 B1 B2 Hra
+                 | prev frame k fp ra tr H1 H2 H3 H4 B1 B2 Hra Hfp HC IH]; cbn [length]; [lia| lia|].
+  destruct (Z.eqb_spec ra pc) as [E|N]; cbv iota in IH |- *; cbn [app length]; lia.
+Qed.
+
+ 
+Lemma bytes_at_of_rdnA : forall (m : mem) n a bs,
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.rdn OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.wa a) n = Some bs -> 0 <= a -> a + Z.of_nat n <= 2 ^ 64 ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.bytes_at OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS m a bs.
+Proof.
+  intros m n. induction n as [|n IH]; intros a bs H A0 AN.
+  - cbn in H. injection H as <-. split; [lia|]. split; [cbn [length]; lia|]. intros i Hi; cbn [length] in Hi; lia.
+  - cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.rdn] in H.
+    destruct (match m (wa a) with Some b => Some b
+              | None => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.seg_rom psegsAUS (wa a) end) as [b|] eqn:E;
+      [|discriminate].
+    destruct (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.rdn psegsAUS m (wa a + 1) n) as [r|] eqn:R; [|discriminate].
+    injection H as <-.
+    rewrite OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.wa_succ in R.
+    pose proof (IH (a + 1) r R ltac:(lia) ltac:(lia)) as (_ & BL & B).
+    split; [lia|]. split; [cbn [length]; lia|].
+    intros [|i] Hi; cbn [nth_error].
+    + rewrite Z.add_0_r. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.mrd,
+        OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.PropExec.seg_rom.
+      unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.seg_rom in E. exact E.
+    + replace (a + Z.of_nat (S i)) with (a + 1 + Z.of_nat i) by lia. apply B. cbn [length] in Hi. lia.
+Qed.
+
+ 
+Lemma bytes_le8_of_cellA : forall (M : mem) a (w : word),
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cell OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs M a 8
+    (bv_unsigned w) -> 0 <= a -> a + 8 <= 2 ^ 64 ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.bytes_at OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS M a (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.le8 w).
+Proof.
+  intros M a w H A0 A8. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cell in H.
+  rewrite <- (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2.word_to_le_bytes_zw 8 (bv_unsigned w)) in H by lia.
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw in H. rewrite Z_to_bv_bv_unsigned in H.
+  apply (bytes_at_of_rdnA M 8 a); [exact H| lia| cbn; lia].
+Qed.
+
+ 
+Lemma uw_record_of_lmemaA : forall `{rc : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.RunConst.runConstT} v w (M : mem),
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ictxA v ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.LMEMA v w M ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.bytes_at OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS M (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_sp v - 16)
+    (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.le8 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.PropExec.getr (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_R0 v) (Z_to_bv 5 8)))
+  /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.bytes_at OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.DAUSImg.psegsAUS M (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_sp v - 8)
+       (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.le8 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.PropExec.getr (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_R0 v) (Z_to_bv 5 1))).
+Proof.
+  intros rc v w M ICX LM.
+  pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.la_fr v w M LM) as (SV & _).
+  pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ia_sp v ICX) as (SPL & SPH & _ & _).
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.IA_SAVE in SPL.
+  split.
+  - pose proof (SV 8 656 ltac:(cbn; tauto)) as C.
+    replace (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_sp v - OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.IA_SAVE + 656)
+      with (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_sp v - 16) in C
+      by (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.IA_SAVE; lia).
+    apply bytes_le8_of_cellA; [exact C| lia| lia].
+  - pose proof (SV 1 664 ltac:(cbn; tauto)) as C.
+    replace (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_sp v - OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.IA_SAVE + 664)
+      with (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.ca_sp v - 8) in C
+      by (unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.IA_SAVE; lia).
+    apply bytes_le8_of_cellA; [exact C| lia| lia].
+Qed.
+
+
+
+Lemma keep_above_of_agreeA : forall (F : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.franges) (m M : mem) sp0 top,
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.agree_out F m M -> Forall (fun r => fst r + snd r <= sp0) F ->
+  0 <= sp0 -> top <= 2 ^ 64 ->
+  forall a, sp0 <= a < top -> M (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.wa a) = m (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.Mem.wa a).
+Proof.
+  intros F m M sp0 top AG FE S0 T64 a Ha.
+  apply AG. rewrite wa_unsigned by lia.
+  clear AG. induction FE as [|[lo n] F' H1 _ IH]; cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.in_franges]; [tauto|].
+  cbn [fst snd] in H1. intros [X|X]; [lia| exact (IH X)].
+Qed.
+
+ 
+Lemma upw_mra_eqA : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc.UncompressInflateStmtA.UPW_MRA = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.A_updwinStmtS.A_UW_RA_ZA.
+Proof. reflexivity. Qed.
+
+
+
+Theorem uw_chainZA : forall `{rc : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.RunConst.runConstT} (M : mem) (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.alayout)
+    (RNG : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.footprint) (lo csp : Z),
+   
+  In [AMALLOC_PC; OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc.UncompressInflateStmtA.UPW_MRA] (al_U L) ->
+   
+  1 <= csp -> csp + 16 < al_top L -> al_top L <= 2 ^ 47 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG lo (al_top L - lo) ->
+  exists tr, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aunw M L RNG lo AMALLOC_PC (wz csp) (wz 1)
+               (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.A_updwinStmtS.A_UW_RA_ZA) tr.
+Proof.
+  intros rc M L RNG lo csp UIN C1 STOP T47 FSTK.
+  exists (@nil Z).
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aunw. left.
+  rewrite !unsigned_lit by (unfold A_updwinStmtS.A_UW_RA_ZA; lia).
+  split; [lia|].
+  split; [apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.uc_stop; intros (X & _); lia|].
+  split; [cbn [length]; lia|].
+  split; [| exact FSTK].
+  rewrite upw_mra_eqA in UIN. exact UIN.
+Qed.
+
+
+
+Theorem zchainA : forall `{rc : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib.RunConst.runConstT} (L : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.alayout) (RNG : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.footprint)
+    (M : mem) (lo : Z) (sp : word),
+  1024 <= bv_unsigned sp -> al_top L <= 2 ^ 47 -> bv_unsigned sp + 16 < al_top L ->
+  In [AMALLOC_PC; OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zc.UncompressInflateStmtA.UPW_MRA] (al_U L) ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG lo (al_top L - lo) ->
+  exists tr, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.aunw M L RNG lo AMALLOC_PC
+               (wz (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.fa_ofA (bv_unsigned sp) - 112))
+               (wz 1) (wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi.A_updwinStmtS.A_UW_RA_ZA) tr.
+Proof.
+  intros rc L RNG M lo sp SPL T47 STOP UIN FSTK.
+  pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflMem6a.fa_ofA_bounds (bv_unsigned sp)) as (Fa1 & _).
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.IA_SAVE in Fa1.
+  apply (uw_chainZA M L RNG lo _ UIN); [lia| lia| exact T47| exact FSTK].
+Qed.

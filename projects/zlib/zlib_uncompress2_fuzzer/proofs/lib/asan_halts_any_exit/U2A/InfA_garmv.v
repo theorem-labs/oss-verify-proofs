@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* garmV, the arm statement for the 1.4 fall-through
    chain LENEXT / DIST / DISTEXT / MATCH.  It is garm_stmtA (InfA_w7base) with frame slot 504 free: the codelens DONE path
    reaches LEN_ (0x90bb0) with slot 504 = shadow(S+148) (stored at 0x8f430), and no instruction from 0x90bb0 to the jump back

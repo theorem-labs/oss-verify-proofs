@@ -20,7 +20,7 @@ Module RS := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.ubsan_halts_any_exit.U0Re
 
 Section SHAPE.
 Variables (fd : FdState) (io : IoState) (fsys : FsState) (proc : ProcState) (lim : LimState) (time : TimeState).
-(* port727 (): VmState's two new fields, the kernel build and the vDSO run; vm_only keeps both
+(* VmState's two new fields, the kernel build and the vDSO run; vm_only keeps both
    (Lib/Nodes ), so the shape keeps them. *)
 Variables (kb : KernelBuild) (vd : Vdso.VdsoRun).
 
@@ -49,7 +49,7 @@ Proof. intros off. unfold G_rd, RS.modelG, ModelAmb.mkModelA. apply frame_ok_G_s
 Lemma frame_ok_G_post : frame_ok G_post.
 Proof. unfold G_post, RB.model_post, ModelAmb.mkModelA. apply frame_ok_G_shape. Qed.
 
-(* port727 (): a G_rd model's far-end reader is its AmbIn's; minv (Lib/Nodes) reads it. *)
+(* a G_rd model's far-end reader is its AmbIn's; minv (Lib/Nodes) reads it. *)
 Lemma rdr_of_OWN_rd : forall X off s mo, OWN X (G_rd off) s mo -> ModelAmb.ia_channel_reader stdin0 = true.
 Proof.
   intros X off s mo [(L & _ & HKL & _) [_ HG]]. pose proof (minv_reader _ (kl_minv _ _ _ HKL)) as R.
@@ -58,7 +58,7 @@ Qed.
 
 Hypothesis Hfile : fs_lookup fs0 path <> None.
 Hypothesis Htid : 0 < bv_unsigned tid < 2 ^ 22.
-Hypothesis Hrdr : ModelAmb.ia_channel_reader stdin0 = true.   (* port727: minv's reader conjunct *)
+Hypothesis Hrdr : ModelAmb.ia_channel_reader stdin0 = true.   (* minv's reader conjunct *)
 
 Lemma minv_modelG : forall off V, sp_window_lo <= bv_unsigned (vm_init_sp V) <= sp_window_hi ->
   minv (RS.modelG path stdin0 fs0 tid off V).

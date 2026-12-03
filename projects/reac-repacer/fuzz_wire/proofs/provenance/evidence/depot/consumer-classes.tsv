@@ -1,4 +1,4 @@
-file	hunk	class	grant (4f87de75d67)	knock (88154566652a)	residue	cgif c8557374ad2e lineage
+file	hunk	class	grant (internal)	knock (internal)	residue	cgif internal lineage
 AB1w.v	1	other	proofs/reac-repacer/fuzz_wire/lib/A/AB1w.v:8-8	knock-relocated:A/AB1w.v:7-7	delete grant[Import] -> knock[]	knock = cgif, grant changed
 AB1w.v	2	other	proofs/reac-repacer/fuzz_wire/lib/A/AB1w.v:11-12	knock-relocated:A/AB1w.v:10-11	replace grant[x2254c] -> knock[x2258c]; replace grant[x97250] -> knock[x9724c]	neither = cgif
 AB1w.v	3	other	proofs/reac-repacer/fuzz_wire/lib/A/AB1w.v:22-22	knock-relocated:A/AB1w.v:20-20	replace grant[IMG_LO] -> knock[YImgTop.IMG_LO]; replace grant[IMG_TOP] -> knock[YImgTop.IMG_TOP]	neither = cgif

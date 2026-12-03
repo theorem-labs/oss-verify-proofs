@@ -1,0 +1,56 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+Import ListNotations.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Spec.PngModel Require Import
+  Base Checksum Chunk ZBitsIn ZBitsOut InflateFast Inflate Deflate Codec.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require Import
+  ZRepro Q6HuffResidue Q6FaceFinal Composite RtL3ZEmit RtL3ZPump.
+Unset Lia Cache.
+Unset Nia Cache.
+Unset Nra Cache.
+Local Open Scope Z_scope.
+
+(** compress_fuzzer's compress2 + uncompress pair at level 3. *)
+Theorem zr_l3z_compress_path : forall x : list Z,
+  ZR_Input x ->
+  exists enc,
+    zr_deflate 3 15 x = Some enc
+    /\ zlen enc <= zlen x + Z.shiftr (zlen x) 12 + Z.shiftr (zlen x) 14
+                   + Z.shiftr (zlen x) 25 + 13
+    /\ zr_inflate Z_NO_FLUSH 15 (zlen x) enc = Some x.
+Proof.
+  intros x Hx.
+  pose proof (proj2 Hx) as Hxlen.
+  assert (Hxnn : 0 <= zlen x) by (unfold zlen; lia).
+  destruct (ZRepro_Emitter_l3z_holds x Hx)
+    as [enc [Henc [Hlen [Hbytes Hframe]]]].
+  assert (Hcap : zlen x <= 4294967295)
+    by (unfold ZR_MAX_INPUT in Hxlen; lia).
+  assert (Hin : zlen enc <= 4294967290)
+    by (pose proof (zr_bound_small 15 (zlen x) (conj Hxnn Hxlen)); lia).
+  exists enc. split; [exact Henc|]. split.
+  { rewrite <- zr_compress_bound_agrees. exact Hlen. }
+  apply (zr_zlib_face_final zr_huff_dyn_leg_holds
+           x enc Z_NO_FLUSH (zlen x) Hx Hframe (or_introl eq_refl)
+           ltac:(lia) Hcap Hin Hbytes).
+  exact (ZRepro_Pump_l3z_holds
+           x enc Z_NO_FLUSH (zlen x) Hx Henc (or_introl eq_refl)
+           ltac:(lia) Hcap).
+Qed.
+
+(** ZRepro's round_trip shape (Z_FINISH both ways, avail_out = n + 1). *)
+Theorem ZRepro_RoundTrip_l3z_holds : ZR_RoundTrip 3 15.
+Proof.
+  exact (ZR_composes 3 15 ZR_FramedZlib
+           ZRepro_Emitter_l3z_holds ZRepro_Pump_l3z_holds
+           (zr_zlib_face_final zr_huff_dyn_leg_holds)).
+Qed.
+
+Set Printing All.
+Set Printing Fully Qualified.
+Set Printing Depth 10000000000.
+Set Printing Width 2000.
+Print Assumptions zr_l3z_compress_path.
+Print Assumptions ZRepro_RoundTrip_l3z_holds.
+Unset Printing All.

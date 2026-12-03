@@ -23,7 +23,7 @@ Proof.
   - discriminate.
   - discriminate.
   - discriminate.
-  - (* port727: 's interp_eff_accesses answers a failed load by the
+  - (* linux-process-semantics' interp_eff_accesses answers a failed load by the
        vvar test (Unmodeled / Fault), as Lib/StepFast's interp_eff0 mirrors it: neither is MachineOk *)
     destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|];
       [|destruct (RiscvSemantics.range_meets_vvar segs a (width_bytes n)); discriminate].
@@ -55,7 +55,7 @@ Qed.
 Lemma fetch_failure_not_ok : forall m a st', RiscvSemantics.fetch_failure segs m a <> MachineOk st'.
 Proof.
   intros m a st'. unfold RiscvSemantics.fetch_failure.
-  (* port727: fetch_failure has more tests at (a pc in the vDSO
+  (* fetch_failure has more tests at (a pc in the vDSO
      text is Unmodeled): split every test; no leaf is MachineOk (the form of the ported TopLevel) *)
   cbv zeta.
   repeat match goal with |- context [if ?c then _ else _] => destruct c end; discriminate.

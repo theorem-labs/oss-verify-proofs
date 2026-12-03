@@ -1,0 +1,54 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+From Stdlib Require Import ZArith Lia.
+From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit HaltsAllowed.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType State Run.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_example_large_fuzzer_asan.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Src_zlib_example_large_fuzzer_repro.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import RT_iface RT_state RT_rep RT_malcore_stmt RT_refillstmt RT_sys_stmt RT_sys_fixed
+  RT_sys_grant RT_sys_madvise RT_sys_munmap RT_refill RT_contracts RT_malsec RT_freestmt RT_drain_ldefs RT_drain_istmt RT_drain_fin
+  RT_freeFin RT_dsec RT_io I_iodefs TopA_io Zlib_iface Zh_needs Zl_needs Zl_iface Zl_closed N_calz N_needs TopA_cert TopA_final RT_xfacts
+  D_libiface L_libA Zlib_closedAL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import ZApiL ZInstL ZIloopL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require InflateCallsL.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only Require Import ProofBase TopLevelA.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Rnd Zlib_iface Zl_iface Zlib_closed Impl_closed.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require ProgNoEnomem.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_ThmAsan () := "K47Corelib4Init9Datatypes4list01I47Corelib4Init9Datatypes4list00K46Stdlib9micromega6VarMap1t01I46Stdlib9micromega6VarMap1t00I46Stdlib9micromega=RingMicromega7Formula00K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums1Z02K46Stdlib9micromega7EnvRing5PExpr01K46Stdlib9micromega=RingMicromega7Formula01K46Stdlib9micromega5Tauto8GFormula04C46Stdlib9micromega5Tauto8BFormulaK47Corelib4Init5Logic2eq01C46Stdlib9micromega:ZMicromega=ZTautoCheckerI47Corelib4Init5Logic2eq00C46Stdlib9micromega6VarMap4findC46Stdlib9micromega:ZMicromegaCZTautoChecker_soundC56Stdlib6ZArith6BinInt1Z2leC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only4Spec7ZIloopL?iloopL_few_monoC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only4Spec6ZInstL9the_zapiLC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1Z=InflateCallsL9ZIL_CALLSC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1A8Zl_iface:ZLA_ICALLSI46Stdlib9micromega:ZMicromega;ZArithProof00I47Corelib7Numbers7BinNums1Z00C46Stdlib9micromega5Tauto5eKindI47Corelib4Init9Datatypes4unit00K46Stdlib9micromega5Tauto4kind01K47Corelib7Numbers7BinNums8positive03K46Stdlib9micromega=RingMicromega3Op203K47Corelib4Init9Datatypes4unit01I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01K47Corelib7Numbers7BinNums1Z01C99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1Z=InflateCallsL:iloopL_fewC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1A:TopA_final9base_asanc89OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only7ThmAsan2M1c89OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only7ThmAsan5IMPLPC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1A:TopA_final@fuzz_one_closedLC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1A9TopA_cert8s3s_A_rcC89OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only9TopLevelAAerror_free_of_S3sC79OSSVerify4zlibDexample_large_fuzzer6images4Asan1M?loaded_segmentsC79OSSVerify4zlibDexample_large_fuzzer6images4Asan1M7init_pcC79OSSVerify4zlibDexample_large_fuzzer6images4Asan1M5phdrsC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only4Spec<ProgNoEnomem@prog_no_enomem_Pc89OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only7ThmAsan3RCAC99OSSVerify6Proofs4zlibDexample_large_fuzzer3libMasan_agrees_alloc_forced_only1A:TopA_final:halts_asan".
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.FO Require FOCore.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Definition IMPLP : impl_P_stmt :=
+  P.Impl_closed.impl_P_of_zlib (fun CE => @P.Zlib_closed.zR CE) P.Zlib_closed.zlib_closed_all.
+
+Definition RCA : rt_contracts RTA :=
+  rta_contracts (refill_ok fixed_commit_ok) (mal_core_sec grant_node_ok fixed_commit_pab_ok)
+                (rta_free (drain_ok fixed_commit_ok ((fun MN AN p HOK => item_sec_ok p MN AN HOK) munmap_ok madvise_ok)) fixed_commit_ok).
+
+#[local] Transparent the_zapiL.
+Lemma M1 : iloopL_few_stmt the_zapiL ZLA_ICALLS.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "h07__arithh14__ffh28__varmaph35__witp;1p;2p;4p;7p;3p;5g0000j1CTg000Pj1BTg0010j17Tg001Nj16Tg001lj1ATg002Wj11Tg003<j10Tg003aj13Tg004?j24Tg004bj48Tg005Mj79Tg0061j2:Tg006Sj2@Tg006mj2?Tg007Yj3>Tg0083j3<Tg008Rj4=Tg009Dj25Tg009`j5;Tf0R0#1#1p=2g00;Lg00=1R1g00>ZR2g00@?R3#C%B3g00@kR3#7%63%A3R4g00AIg00AhR5P5g00BHR5P3g00Bh#1R6#2#2#0#1#2#2#3R7,43g00CM%06#0#0#1#0#0#0#1#2#3R6,43C8g00D4F91:45P0f2R5g00DTR4g00E4R8'@1?05=>48dg00ETf15<3C=b1b2b31576P0b01512eg00F2D;o"). Qed.
+
+Theorem base_asan_budgets :
+  strong_universal_error_free_T_scfg_budgets FOCore.alloc_forced_cfg SanitizerBudgets.lim_source SanitizerBudgets.lim_target
+    (mkImage Src_zlib_example_large_fuzzer_repro.M.loaded_segments Src_zlib_example_large_fuzzer_repro.M.init_pc Src_zlib_example_large_fuzzer_repro.M.phdrs)
+    (mkImage Tgt_example_large_fuzzer_asan.M.loaded_segments Tgt_example_large_fuzzer_asan.M.init_pc Tgt_example_large_fuzzer_asan.M.phdrs).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;2g00G\j20Tg00IBg00J\'0o"). Qed.
+
+Theorem base_asan :
+  strong_universal_error_free_T_scfg FOCore.alloc_forced_cfg
+    (mkImage Src_zlib_example_large_fuzzer_repro.M.loaded_segments Src_zlib_example_large_fuzzer_repro.M.init_pc Src_zlib_example_large_fuzzer_repro.M.phdrs)
+    (mkImage Tgt_example_large_fuzzer_asan.M.loaded_segments Tgt_example_large_fuzzer_asan.M.init_pc Tgt_example_large_fuzzer_asan.M.phdrs).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;2p;6g00L9j22Tg00Mfj21Tg00OJj60Tg00Q5g00R9g00S5g00J\g00Sog00UaR0g00IB,20'1E0o"). Qed.
+
+Theorem halts_asan :
+  halts_allowed_T_scfg FOCore.alloc_forced_cfg AnyExit.codes
+    (mkImage Tgt_example_large_fuzzer_asan.M.loaded_segments Tgt_example_large_fuzzer_asan.M.init_pc Tgt_example_large_fuzzer_asan.M.phdrs).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ThmAsan ()) [] "p;1g00W<j10Tg00IB#0o"). Qed.

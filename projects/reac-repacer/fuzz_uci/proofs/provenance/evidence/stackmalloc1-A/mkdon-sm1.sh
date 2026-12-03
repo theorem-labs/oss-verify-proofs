@@ -1,7 +1,7 @@
 #!/bin/bash
 # mkdon-sm1.sh <rev> <out>: fuzz_grant's RELEASED lib at <rev>, normalised as core-A's run.sh says (its DON): Reusable/*
 # moved to the lib root, module text ...fuzz_grant.lib.Reusable -> ...fuzz_grant.lib. Prints DON.
-#   HUB=<clone of the proofs repository> mkdon-sm1.sh 4f87de75d67 <out>
+#   HUB=<clone of the proofs repository> mkdon-sm1.sh internal <out>
 set -euo pipefail
 REV=$1 OUT=$2
 HUB=${HUB:?set HUB to a clone of the proofs repository holding <rev>}

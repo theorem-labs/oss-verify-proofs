@@ -12,9 +12,9 @@ import re, sys
 # lane or worker token before a possessive or a tool path), not by the literal name, so this file holds no such name.
 SUBS = [
     (r'Modified by Theorem Labs, 20\d\d-\d\d(?:-\d\d)?:', 'Modified by Theorem Labs:'),
-    (r'\([\w.-]+/[\w.-]+ dbb5a97ad14 startup-set-2026-10-30, frozen ([0-9a-f]{12})\)',
-     r'(frozen \1, start-up tool set of commit dbb5a97ad14)'),
-    (r', [\w.-]+/[\w.-]+ dbb5a97ad14 startup-set-2026-10-30\)', ', start-up tool set of commit dbb5a97ad14)'),
+    (r'\([\w.-]+/[\w.-]+ internal startup-set-2026-10-30, frozen ([0-9a-f]{12})\)',
+     r'(frozen \1, start-up tool set of commit internal)'),
+    (r', [\w.-]+/[\w.-]+ internal startup-set-2026-10-30\)', ', start-up tool set of commit internal)'),
     (r'\bport-[a-z]+ tools/startup/', ''),
     (r'origin/ossv/recipes (?=[0-9a-f]{7,})', 'commit '),
     (r'origin/[a-z]+/[a-z]+-tools (?=[0-9a-f]{7,})', 'commit '),

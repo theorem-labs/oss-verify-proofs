@@ -51,4 +51,10 @@ Each build also links code that no sanitizer instruments, as its link recorded i
 ## Check it
     ./oft fetch openssl && ./oft check openssl/client
 
-Checking needs the checker image that release.yaml names ([docs/checking.md](../../../docs/checking.md)).
+Checking needs the checker image that this harness's [harness.yaml](harness.yaml) names, `ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7e7fbd7eab21f717ea5d76ea90757e75ea2230a856e739394cab4bfeb13e155a`, and not the one that release.yaml names. This image holds LPS at commit [`3de439eaddb1`](https://github.com/theorem-labs/rocq-linux-process-semantics/commit/3de439eaddb18f04bdf05e5bdd184489a074a8e5), the model of this harness's statements and proofs ([docs/checking.md](../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).
+
+The command below checks the statements of this fuzz target in that image. Run the command in the top folder of the repository, after `./oft fetch openssl` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
+
+    docker run --rm --network none --ulimit stack=-1:-1 -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
+      -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:7e7fbd7eab21f717ea5d76ea90757e75ea2230a856e739394cab4bfeb13e155a \
+      ./oft check openssl/client --parts statements

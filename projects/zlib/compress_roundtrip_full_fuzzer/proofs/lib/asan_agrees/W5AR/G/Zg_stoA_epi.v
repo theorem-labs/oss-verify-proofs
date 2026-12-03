@@ -1,0 +1,181 @@
+(* W5AR geo mover (mmap-port           ): W5A/A/Zg_stoA_epi.v md5                                  *)
+(* w5a-carry (            ): A/Zg_stoA_epi.v, source md5                                  *)
+(* ASan 1.4 re-walk (mmap-port           ): frame sp-320 (j168 j192 j200); EPI        : 13 restores, add sp,sp,320, ret. *)
+(* [comment removed for export] *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Z_defl_iface Z_slow_kit Z_dkit Zg_sto_head Zg_sto_emit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk SendModel FillWinModel DeflateSafe RefDeflFast1 RefDeflFastM RefDeflStored2 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflStored8 RefDeflSafeS BitsModel.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Layout.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.Shadow.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.R_cache_defs.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.R_isPoisoned.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.D_defs.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.D_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.I_lift.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.X_atexit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Zlib_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Zh_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.ZG_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.ZG_drep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.ZA_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Z_dimgA.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.ZG_dkit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.ZA_env.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Z_trees_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Z_defl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.ZA_trkit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.ZA_tremit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Z_slowA_pass.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Z_fwA.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_stoA_defs.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_stoA_kit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Fcsr0.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RetF.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZG_drepG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZG_drepGs.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZG_dkitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZG_dioG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.Zr_dinit_ifaceAR.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZAr_envL.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZAr_envG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZAr_fwmodelG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZAr_slowframeG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZAr_fastframeG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZAr_modelG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImageA.
+Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZG_dioG.slia_W5AR_A_ZG_dioG. (* slia pin (        applier): winner W5AR/A/ZG_dioG.v *)
+Local Ltac shz_sc ::= first [ reflexivity | lia | solve [ geo_facts; lia ] ].
+Local Notation asegs := RtImageA.rta_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.simpl_sizes ::= simpl_sizes_goal.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+Ltac ck3 := zstep; zstep; zstep.
+Ltac sl := zstep; if_false.
+Ltac slT := zstep; if_true.
+Ltac brF := let K := fresh "K" in if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia; [exfalso; lia | clear K].
+Ltac brT := let K := fresh "K" in if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia; [clear K | exfalso; lia].
+Ltac pick_inside :=
+  lazymatch goal with
+  | |- _ \/ _ => first [ left; pick_inside | right; pick_inside ]
+  | |- _ /\ _ => split; lia
+  | |- False => fail
+  end.
+Local Ltac footprint_after_store_with segs m a bs n Hn Ha Hl ::=
+  repeat match goal with
+  | MU : munch ?Wq ?mq m |- _ =>
+      first [ apply (munch_write_n Wq mq m a bs n Hn Ha Hl) in MU; [ | cbn [inside]; pick_inside ]
+            | fail 100 "store outside the declared footprint:" a ]
+  | WMo : wmono segs ?mq m |- _ => apply (wmono_write segs mq m (wa a) bs) in WMo
+  | STq : stk segs m ?loq ?hiq |- _ =>
+      first [ apply (stk_write_n segs m loq hiq a bs n Hn Ha Hl) in STq
+            | fail 100 "cannot transport stk hypothesis" STq ]
+  end.
+Ltac name_mem id := lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => is_var mm; rename mm into id end.
+Ltac dsred_in H :=
+  cbn [set_status set_pending_buf set_pending_buf_size set_pending_out set_pending set_wrap set_gzhead
+       set_gzindex set_method set_last_flush set_w_size set_w_bits set_w_mask set_window set_window_size
+       set_prev set_head set_ins_h set_hash_size set_hash_bits set_hash_mask set_hash_shift set_block_start
+       set_match_length set_prev_match set_match_available set_strstart set_match_start set_lookahead
+       set_prev_length set_max_chain_length set_max_lazy_match set_level set_strategy set_good_match
+       set_nice_match set_dyn_ltree_fc set_dyn_ltree_dl set_dyn_dtree_fc set_dyn_dtree_dl set_bl_tree_fc
+       set_bl_tree_dl set_l_max_code set_d_max_code set_bl_max_code set_bl_count set_heap set_heap_len
+       set_heap_max set_depth set_lit_bufsize set_sym_next set_sym_end set_opt_len set_static_len
+       set_matches set_insert set_bi_buf set_bi_valid set_high_water set_self_blk set_window_blk
+       set_prev_blk set_head_blk set_pending_buf_blk set_strm
+       ds_status ds_pending_buf ds_pending_buf_size ds_pending_out ds_pending ds_wrap ds_gzhead
+       ds_gzindex ds_method ds_last_flush ds_w_size ds_w_bits ds_w_mask ds_window ds_window_size
+       ds_prev ds_head ds_ins_h ds_hash_size ds_hash_bits ds_hash_mask ds_hash_shift ds_block_start
+       ds_match_length ds_prev_match ds_match_available ds_strstart ds_match_start ds_lookahead
+       ds_prev_length ds_max_chain_length ds_max_lazy_match ds_level ds_strategy ds_good_match
+       ds_nice_match ds_dyn_ltree_fc ds_dyn_ltree_dl ds_dyn_dtree_fc ds_dyn_dtree_dl ds_bl_tree_fc
+       ds_bl_tree_dl ds_l_max_code ds_d_max_code ds_bl_max_code ds_bl_count ds_heap ds_heap_len
+       ds_heap_max ds_depth ds_lit_bufsize ds_sym_next ds_sym_end ds_opt_len ds_static_len
+       ds_matches ds_insert ds_bi_buf ds_bi_valid ds_high_water ds_self_blk ds_window_blk
+       ds_prev_blk ds_head_blk ds_pending_buf_blk ds_strm
+       cset_input cset_next_in cset_avail_in cset_out_rev cset_avail_out cset_total_in cset_total_out
+       cset_msg cset_data_type cset_adler
+       cs_input cs_next_in cs_avail_in cs_out_rev cs_avail_out cs_total_in cs_total_out cs_msg
+       cs_data_type cs_adler
+       fst snd] in H.
+Section FE.
+Variables (L : dlay).
+Context {wsG hsG lbG : Z} `{GR : geoR wsG hsG lbG}.
+Variables (flush used0 : Z) (lo sp : Z).
+Variables (gp tp : word) (ra0 s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word).
+Hypothesis LO : lo + 512 <= sp.
+Hypothesis LOS : 0x7fff7f800000 <= lo.
+Hypothesis SPH : sp + 16 <= 2^47.
+
+Lemma stoA_epiw : forall (x1 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
+    (F : bvmap 5 word) (fc : fcsr0) (m : mem) (j168 j192 j200 : word),
+  mem_inv asegs m -> stk asegs m lo (sp + -320) ->
+  rw_cells asegs m (sp + -320) (FRMS L wsG hsG lbG flush used0 ra0 s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 j168 j192 j200) ->
+  evt asegs (fun ms => ms = MS (mkR ra0 (wz sp) gp tp x5 x6 x7 s0 s1 x10 x11 x12 x13 x14 x15 x16 x17 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 x28 x29 x30 x31)
+                            F (ret_pc ra0) fc None m (seg_rom asegs) /\ stk asegs m lo sp)
+    (MS (mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
+        F (wz STA_EPI) fc None m (seg_rom asegs)).
+Proof using LO LOS SPH GR. pose proof GR as [GRw GRh GRl GRwa GRha GRla]. pose proof (mbG_range wsG lbG GRw GRl) as MBR.
+  intros until j200. intros MI STK FR. unfold STA_EPI, FRMS, stoA_slots, stoA_saved in *. cbn [app] in FR.
+  assert (EU : bv_unsigned (wz (sp + -320)) = sp + -320) by (apply unsigned_lit; lia).
+  do 13 zstep.
+  release_frame FR STK sp. zstep. zstep.
+  apply evt_done. split; [reflexivity| exact STK].
+Qed.
+End FE.
+
+Section EPI.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Variables (Σ0 : rts RT) (PMc : Model -> Prop) (L : dlay).
+Context {wsG hsG lbG : Z} `{GR : geoR wsG hsG lbG}.
+Variables (flush used0 : Z) (inp : list Z) (rest0 : list byte) (lo sp_ : Z).
+Variables (gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (me : mem).
+Hypothesis MST : mat_stable PMc.
+Hypothesis LO : lo + ZA_STO_STACK <= sp_.
+Hypothesis LOS : 0x7fff7f800000 <= lo.
+Hypothesis SPH : sp_ + 16 <= 2^47.
+
+Lemma stoA_epi : forall (T : TSet) (Σc : rts RT) (k code : Z) (X : deflate_state),
+  k <= ZA_STO_COST ->
+  (forall c', dpostA RT Σ0 PMc ra (wz sp_) gp (wz TP_A) s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L wsG hsG lbG rest0 lo sp_) ZA_STO_COST me
+               (fun v m' => v = wz code /\ DREPAGs haR asegs m' L X wsG hsG lbG /\ dout asegs m' L rest0 (ds_strm X)) c' -> realizes asegs c' T) ->
+  SKSret RT Σ0 PMc L wsG hsG lbG flush used0 inp rest0 lo sp_ gp ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 me T Σc k code X.
+Proof. pose proof GR as [GRw GRh GRl GRwa GRha GRla]. pose proof (mbG_range wsG lbG GRw GRl) as MBR.
+  intros T Σc k code X HK Hk. unfold SKSret. intros until zresv. intros c SINV Hc.
+  pose proof SINV as (SAME & ENV & PRES & WMe & FR & ST & ZS & OUT & ROOM & DIN).
+  pose proof LO as G_LO'. unfold ZA_STO_STACK, RT_STACK in G_LO'. assert (G_LO : lo + 512 <= sp_) by lia.
+  assert (EU : bv_unsigned (wz sp_) = sp_) by (apply unsigned_lit; lia).
+  pose proof (stoA_epiw L flush used0 lo sp_ gp (wz TP_A) ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 G_LO LOS SPH
+                x1 x5 x6 x7 x8 x9 (wz code) x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m j168 j192 j200
+                (deg_mi _ _ _ _ _ _ _ _ _ ENV) (deg_stk _ _ _ _ _ _ _ _ _ ENV) FR) as W.
+  to_cps RT AF W c Hc Σc MST. intros c1 Hc1. clear Hc.
+  apply Hk. exists Σc. split.
+  - eapply ASTA_conseq; [exact Hc1|]. intros ms (-> & STK'). exists (wz code), m.
+    split; [unfold ret_stF; do 16 eexists; reflexivity|].
+    split; [split; [exact (deg_art _ _ _ _ _ _ _ _ _ ENV)| split; [exact (deg_mi _ _ _ _ _ _ _ _ _ ENV)| split; [exact WMe| rewrite EU; exact STK']]]|].
+    split; [rewrite EU; exact PRES|].
+    split; [reflexivity|]. split; [split; [exists zp1, zp2, zp3, zresv; exact ZS| exact ST]| exact OUT].
+  - destruct SAME as (Z1 & Z2 & Z3 & Z5 & Z4 & ZAtr). split; [exact Z1|]. split; [exact Z2|]. split; [exact Z3|]. split; [exact Z5|]. split; [lia| exact ZAtr].
+Qed.
+End EPI.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (section hypothesis Hnk, that no segment is kernel-mapped, is passed to the ck-gated sound lemmas and asum_sound, since segments_reserved now filters seg_kernel_map). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -134,7 +135,7 @@ Hypothesis Hlow : segs_low segs.
    immediately after Hlow, because no_lazy_img/no_lazy_imgn gained the discriminant
    (AxSum.v:216,251) when segments_reserved began filtering seg_kernel_map
    (LPS@75d69e00 Run.v:253-254).  Ported from openssl/bignum's built copy, where the
-   kernel confirmed it in a farm round (144/145, AxSumCk.vo built). *)
+   kernel confirmed it in a build-cluster round (144/145, AxSumCk.vo built). *)
 Hypothesis Hnk : forallb (fun s => negb (seg_kernel_map s)) segs = true.
 Hypothesis KT_emit : forall ρ o bs, KT ρ (o ++ bs) [] -> t_eq (KT ρ o) (t_emit (W 2 bs) (KT ρ (o ++ bs))).
 

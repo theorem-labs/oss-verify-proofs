@@ -1,5 +1,8 @@
-(* AS/BothStartupCertC = our text + AS/AsanStartupCertC port, carried by port_by_analogy727_r5 () with --lit StartupHSAsan727=StartupHSBoth727; the old text is kept aside *)
-(* certificate C at , for both rseq values (r = 0 / 1). *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* AS/BothStartupCertC: this library's text with the port of AS/AsanStartupCertC, StartupHSAsan727 read as StartupHSBoth727 *)
+(* certificate C, for both rseq values (r = 0 / 1). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit AsanNodesWJoin BothStartup StartupPlanBoth StartupHSBoth BothStartupCert AsanRenum StartupHSBoth727.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -11,7 +14,7 @@ Lemma ITC_ok : itab_sound BSEGS ITC.
 Proof. apply APS.mk_itab_ranges_sound. Qed.
 Definition NXC : nat := nx727 344.
 Lemma NXC_ge : (NX0 <= NXC)%nat. Proof. vm_compute. lia. Qed.
-(* the r30q2 shape; its e_atr8 cases move with the layout (AsanRenum.shape727) *)
+(* the old shape; its e_atr8 cases move with the layout (AsanRenum.shape727) *)
 Definition startup_shapeC_r30 : shape := SCase (EVar 6) 10 (SCase e_atr8 17592186044384 (SHole 12) (SCase e_atr8 17592186044385 (SHole 12) (SCase e_atr8 17592186044386 (SHole 12) (SCase e_atr8 17592186044387 (SHole 12) (SCase e_atr8 17592186044388 (SHole 12) (SCase e_atr8 17592186044389 (SHole 12) (SCase e_atr8 17592186044390 (SHole 12) (SHole 12)))))))) (SCase e_atr8 17592186044384 (SHole 12) (SCase e_atr8 17592186044385 (SHole 12) (SCase e_atr8 17592186044386 (SHole 12) (SCase e_atr8 17592186044387 (SHole 12) (SCase e_atr8 17592186044388 (SHole 12) (SCase e_atr8 17592186044389 (SHole 12) (SCase e_atr8 17592186044390 (SHole 12) (SHole 12)))))))).
 Definition startup_shapeC (r : Z) : shape := shape727 r startup_shapeC_r30.
 From Ltac2 Require Import Ltac2 Constr Std Control.

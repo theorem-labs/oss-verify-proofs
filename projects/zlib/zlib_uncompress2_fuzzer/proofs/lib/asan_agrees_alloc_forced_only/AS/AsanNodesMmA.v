@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanNodesMmA = our text + 's own edits to theories/Common/AsanNodesMmA.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Nodes gains VSEGS + VSEGS_nx; srealizes, cfg and the mmap / mprotect nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r *)
+(* AS/AsanNodesMmA: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanNodesMmA.v *)
+(* split: Section Nodes gains VSEGS + VSEGS_nx; srealizes, cfg and the mmap / mprotect nodes' configurations over SEGS ++ VSEGS; the ecall fetch lifted by is_ecall_at_sound_r *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -30,8 +30,8 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Lemma some_inj12 : forall {T : Type} (a b : T), Some a = Some b -> a = b.
 Proof. intros T a b H. injection H. auto. Qed.
 
-(* port727 candidate: a NULL hint never declines a placement ('s place_declined_b; the donor
-   's Lib/Nodes place_declined_b_null, with AgentLib.u64_lit for the literal). *)
+(* a NULL hint never declines a placement (linux-process-semantics' place_declined_b; the source proofs'
+   Lib/Nodes place_declined_b_null, with AgentLib.u64_lit for the literal). *)
 Lemma mma_declined_null : forall kb h nZ,
   place_declined_b kb h (Z_to_bv 64 0) nZ = false.
 Proof.
@@ -446,8 +446,8 @@ Proof.
     eapply (mmap_fixed_grant_sound1 cs (a_maps cs) (Z.min CEIL (a_ylo cs)) b off ne nlo nhi kd fl eager visible cs' E R FULL model TB
               HC Hec H17 H12 H13 Hfl H14 H15 Hkind Hkfog Hvisible HFA (Z.le_min_l _ _) Hbud
               HC0 Hrf Hholes Hn HK).
-  - (* port727 candidate: the hole branch is reached now that AsanPlanCore r5's two tops differ
-       (Z.min CEIL (a_ylo cs) above, CEIL here); lps Common 's proof at our arity *)
+  - (* the hole branch is reached now that AsanPlanCore r5's two tops differ
+       (Z.min CEIL (a_ylo cs) above, CEIL here); lps Common's proof at our arity *)
     destruct (fixed_args A cs CEIL) as [[[[[b off] ne] nlo] nhi]|] eqn:HFA2; [|discriminate].
     destruct (find_hole (kn cs) (a_maps cs) (reg cs 10) ne) as [h|] eqn:Hfh; [|discriminate].
     match type of Hn with (if ?c then _ else _) = _ => destruct c eqn:Hcond; [|discriminate] end.
@@ -503,7 +503,7 @@ Proof.
   eapply (srz_mprotect1 (SEGS ++ VSEGS) R (Z_to_bv 64 (pc cs)) FULL (seg_rom (SEGS ++ VSEGS)) model w addr len TB Hf He Hhalt R17 R10 Hal R11 ltac:(lia)).
   - unfold two_pow_64. fold nZ. lia.
   - exact R12.
-  - (* port727 candidate: the vDSO gate, from co_vdso (lps Common 's proof) *)
+  - (* the vDSO gate, from co_vdso (lps Common's proof) *)
     cbv zeta. apply RefNodes.region_free_intro. intros a' sz Hin.
     exact (RefNodes.region_free_In _ _ _ a' sz Hrfres (co_vdso _ _ _ _ _ _ _ _ _ _ _ HC (a', sz) Hin)).
   - exact Hna.

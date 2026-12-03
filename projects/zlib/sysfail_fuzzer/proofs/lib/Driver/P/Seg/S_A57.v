@@ -1,0 +1,35 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateS DslZlibS.                                           
+Import -(notations) DslZlibS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio PState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import DPSImg.                                          
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import SSpFrame ArmStmtS.                                       
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Section ArmS.
+  Context {rc : runConstT}.
+   
+  Variable zstepS : N -> MD PState bptr DslZlibS.zt DslZlibS.zobj Z.
+  Variable zkill_def : zstrm -> deflate_state -> MD PState bptr DslZlibS.zt DslZlibS.zobj unit.
+  Variable zkill_inf : zstrm -> inflate_state -> MD PState bptr DslZlibS.zt DslZlibS.zobj unit.
+  Variable zkill_gz : GzStateS.gzst -> MD PState bptr DslZlibS.zt DslZlibS.zobj unit.
+  Variable zser_def : DslZlibS.zt -> Z -> zstrm -> deflate_state -> list Z.
+  Variable zser_inf : DslZlibS.zt -> Z -> zstrm -> inflate_state -> list Z.
+  Variable zser_gz : DslZlibS.zt -> Z -> GzStateS.gzst -> list Z.
+  Variable zser_fd : DslZlibS.zt -> Z -> list Z.
+  Variable librep : (word -> option byte) -> dstate bptr DslZlibS.zt DslZlibS.zobj -> list Z -> list block -> list block -> Prop.
+  Variable hp : option DslZlibS.zobj -> Z -> Prop.
+
+  Definition S_A57_stmt : Prop :=
+    arm_stmtSxB zstepS zkill_def zkill_inf zkill_gz zser_def zser_inf zser_gz zser_fd librep hp 57%N.
+End ArmS.

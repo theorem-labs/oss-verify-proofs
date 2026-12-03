@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -27,7 +29,7 @@ Local Unset Keyed Unification.
 (* [comment removed for export] *)
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition rcoarse_post (sp gp tp s5 s6 s7 s8 s9 s10 s11 t0 t1 t2 a4 a5 a6 a7 t3 t4 t5 t6 ra' : word) (F : bvmap 5 word) (fc : bv 32)
     (m : mem) (st : mstate) (n sc' : Z) : machine_state -> Prop :=
   fun ms' => exists a0 a1 a2 a3,
@@ -292,7 +294,7 @@ Ltac mem_after_store ::=
 
 (* [comment removed for export] *)
 Section CANSEC2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma mul_srliw27_sxv k : 0 <= k < 32 ->
   bv_swrap 32 (Z.shiftr (bv_wrap 32 (bv_unsigned (Z_to_bv 64 (bv_unsigned (wz (sxv (2 ^ k))) * rDB32)))) 27) = rdbi k.
 Proof.
@@ -407,7 +409,7 @@ Ltac mem_after_store ::=
 
 (* [comment removed for export] *)
 Section CANSEC3.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rcore0_walk : forall (sp gp tp t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 ra' nw : word) F fc (m : mem),
   evt (run_segments psegs rc_inp rc_sp rc_mb) (fun ms' => exists a1', ms' = MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -48)) gp tp t0 t1 t2 nw (Z_to_bv 64 RMLOCK) (wz (sxv 0)) a1' a2 a3 a4 a5 a6 a7
                                       s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) F (Z_to_bv 64 0x1a0f4) fc None m (seg_rom (run_segments psegs rc_inp rc_sp rc_mb)))

@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
@@ -142,7 +144,7 @@ Proof.
 Qed.
 
 Section KDefs.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -171,7 +173,7 @@ Definition KW : Prop :=
     zget R kS4 = t_out st -> zget R kS5 = v4 ->
     zget R kSP = c_u cx + -320 -> zget R kGP = c_K cx kGP -> zget R kTP = c_K cx kTP ->
     zget R kS6 = v5 -> zget R kS8 = c_n cx - t_cin st -> zget R kS10 = c_q cx + t_cin st -> zget R kS11 = rv ->
-    (* a worker W04 U: the unpatched inflate's registers at updatewindow's zcalloc call: s4 = out (reloaded from its frame
+    (* W04 U: the unpatched inflate's registers at updatewindow's zcalloc call: s4 = out (reloaded from its frame
        slot before the call), s8 = have, s10 = next, s11 = ret; hold is in no register (stored to the state first);
        s7 and s9 hold no model value. updatewindow's own s0 .. s3 unchanged. Its frame holds ra and the unpatched
        inflate's s0 .. s5: p, strm, bits, put, out, v4. *)
@@ -187,7 +189,7 @@ Definition KW : Prop :=
 End KDefs.
 
 Section Leave.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 Hypothesis CX : ctx_ok ROMHI_T cx.
 Hypothesis Hh : m_halted MD = None.
@@ -233,12 +235,12 @@ Proof.
   intros Rb l M st rv lf cf SI Lsp Lgp Ltp La1 Ls11 Ls8 Ls2 La3 STD SAT STRM SLO SBK Hlens Hcodes HP0.
   pose proof STD as STD0. open_std STD. open_leave CX SI st HP0.
   fp_call_frame HP0.
-  (* a worker W04 U: the unpatched return-code block reads in (frame), have (s8), out (frame), left (s2, not reloaded),
+  (* W04 U: the unpatched return-code block reads in (frame), have (s8), out (frame), left (s2, not reloaded),
      flush (a1) and ret (s11), and stores data_type (a0) through strm (a3) before the final branch on a1. *)
   pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn.
   dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & C72f & _).
   pose proof SLO as SLO'. unfold s_lo in SLO'. icx_cbn. destruct SLO' as [HL HO].
-  (* a worker W04 U: the return (memory after the data_type store: any memory with the frame and e_mem) *)
+  (* W04 U: the return (memory after the data_type store: any memory with the frame and e_mem) *)
   assert (RET : forall RQ MQ rc,
     zget RQ kSP = c_u cx + -256 -> zget RQ kGP = c_K cx kGP -> zget RQ kTP = c_K cx kTP -> zget RQ kS11 = rc ->
     hideP (rc mod two64 = 0 -> cin <> c_cin0 cx \/ out <> c_osz cx - cout) ->
@@ -246,7 +248,7 @@ Proof.
     mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 MQ (fp_call cx) ->
     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 96952 (zupd RQ []) MQ MD) T).
   { intros RQ MQ rc Qsp Qgp Qtp Qs11 PRG QFRM QEM QHP. zkeys.
-    zstep Rfd.                        (* a worker U: mv a0,s11 *)
+    zstep Rfd.                        (* U: mv a0,s11 *)
     eapply (ret_t cx _ _ MQ MD T rc CX Hh).
     - unfold s_regs_ret; icx_cbn; zkeys; split_conj; zreg.
     - exact QFRM.
@@ -259,7 +261,7 @@ Proof.
       + exact QEM.
       + exact QFRM.
       + exact QHP. }
-  (* a worker W04 U: the final branch, on a1 (the patched block branched on a0) *)
+  (* W04 U: the final branch, on a1 (the patched block branched on a0) *)
   assert (FIN : forall RJ MJ (j : Z),
     zget RJ kSP = c_u cx + -256 -> zget RJ kGP = c_K cx kGP -> zget RJ kTP = c_K cx kTP ->
     zget RJ kS11 = rv -> zget RJ kA1 = j ->
@@ -269,46 +271,46 @@ Proof.
     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) 96944 (zupd RJ []) MJ MD) T).
   { intros RJ MJ j Rsp Rgp Rtp Rs11 Ra1 PROGRESS JFRM JEM JHP. zkeys.
     destruct (Z.eq_dec (j mod two64) 0) as [Ej|Ej].
-    - zbr Rfd true.                   (* a worker U: beqz a1 taken *)
+    - zbr Rfd true.                   (* U: beqz a1 taken *)
       lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (RET R' MJ rv) end;
         [ zreg | zreg | zreg | zreg | intros Hrc; exact (PROGRESS Ej Hrc) | exact JFRM | exact JEM | exact JHP ].
-    - zbr Rfd false.                  (* a worker U: beqz a1 not taken *)
-      zstep Rfd.                      (* a worker U: li s11,-5 *)
+    - zbr Rfd false.                  (* U: beqz a1 not taken *)
+      zstep Rfd.                      (* U: li s11,-5 *)
       lazymatch goal with |- realizes _ (zcfg _ _ ?R' _ _) _ => apply (RET R' MJ (-5)) end;
         [ zreg | zreg | zreg | zreg | intros Hrc; exfalso; revert Hrc; cbv; discriminate | exact JFRM | exact JEM | exact JHP ]. }
-  (* a worker W04 U: in = have, out = left, ret = 0: the flag is known *)
+  (* W04 U: in = have, out = left, ret = 0: the flag is known *)
   Local Ltac rc_steps_A :=
-    zstep Rfd;                        (* a worker U: ld a2 (in) *)
-    zstep Rfd; zsetreg 0 ltac:(symmetry; apply Z.lxor_nilpotent);                  (* a worker U: xor a2,a2,s8 *)
-    zstep Rfd;                        (* a worker U: ld a4 (out) *)
-    zstep Rfd; zsetreg 0 ltac:(symmetry; apply Z.lxor_nilpotent);                  (* a worker U: xor a4,a4,s2 *)
-    zstep Rfd;                        (* a worker U: add a1,a1,-4 *)
-    zstep Rfd; zlit;                  (* a worker U: or a2,a2,a4 *)
-    zstep Rfd; zlit;                  (* a worker U: seqz a1,a1 *)
-    zstep Rfd; zlit;                  (* a worker U: seqz a2,a2 *)
-    zstep Rfd; zlit;                  (* a worker U: or a1,a1,a2 *)
-    zstep Rfd; match goal with H : _ mod 18446744073709551616 = 0 |- _ => zsetreg 1 ltac:(rewrite H; reflexivity) end;   (* a worker U: seqz a2,s11 *)
-    zstep Rfd; zlit;                  (* a worker U: and a1,a1,a2 *)
-    tstep1 Rfd.                       (* a worker U: sw a0 (data_type) *)
-  (* a worker W04 U: the general case: every value generalized *)
+    zstep Rfd;                        (* U: ld a2 (in) *)
+    zstep Rfd; zsetreg 0 ltac:(symmetry; apply Z.lxor_nilpotent);                  (* U: xor a2,a2,s8 *)
+    zstep Rfd;                        (* U: ld a4 (out) *)
+    zstep Rfd; zsetreg 0 ltac:(symmetry; apply Z.lxor_nilpotent);                  (* U: xor a4,a4,s2 *)
+    zstep Rfd;                        (* U: add a1,a1,-4 *)
+    zstep Rfd; zlit;                  (* U: or a2,a2,a4 *)
+    zstep Rfd; zlit;                  (* U: seqz a1,a1 *)
+    zstep Rfd; zlit;                  (* U: seqz a2,a2 *)
+    zstep Rfd; zlit;                  (* U: or a1,a1,a2 *)
+    zstep Rfd; match goal with H : _ mod 18446744073709551616 = 0 |- _ => zsetreg 1 ltac:(rewrite H; reflexivity) end;   (* U: seqz a2,s11 *)
+    zstep Rfd; zlit;                  (* U: and a1,a1,a2 *)
+    tstep1 Rfd.                       (* U: sw a0 (data_type) *)
+  (* W04 U: the general case: every value generalized *)
   Local Ltac rc_steps_B :=
-    zstep Rfd;                        (* a worker U: ld a2 (in) *)
-    zstep Rfd; zgen;                  (* a worker U: xor a2,a2,s8 *)
-    zstep Rfd;                        (* a worker U: ld a4 (out) *)
-    zstep Rfd; zgen;                  (* a worker U: xor a4,a4,s2 *)
-    zstep Rfd;                        (* a worker U: add a1,a1,-4 *)
-    zstep Rfd; zgen;                  (* a worker U: or a2,a2,a4 *)
-    zstep Rfd; zlit;                  (* a worker U: seqz a1,a1 *)
-    zstep Rfd; zgen;                  (* a worker U: seqz a2,a2 *)
-    zstep Rfd; zgen;                  (* a worker U: or a1,a1,a2 *)
-    zstep Rfd; zgen;                  (* a worker U: seqz a2,s11 *)
-    zstep Rfd; zgen;                  (* a worker U: and a1,a1,a2 *)
-    tstep1 Rfd.                       (* a worker U: sw a0 (data_type) *)
+    zstep Rfd;                        (* U: ld a2 (in) *)
+    zstep Rfd; zgen;                  (* U: xor a2,a2,s8 *)
+    zstep Rfd;                        (* U: ld a4 (out) *)
+    zstep Rfd; zgen;                  (* U: xor a4,a4,s2 *)
+    zstep Rfd;                        (* U: add a1,a1,-4 *)
+    zstep Rfd; zgen;                  (* U: or a2,a2,a4 *)
+    zstep Rfd; zlit;                  (* U: seqz a1,a1 *)
+    zstep Rfd; zgen;                  (* U: seqz a2,a2 *)
+    zstep Rfd; zgen;                  (* U: or a1,a1,a2 *)
+    zstep Rfd; zgen;                  (* U: seqz a2,s11 *)
+    zstep Rfd; zgen;                  (* U: and a1,a1,a2 *)
+    tstep1 Rfd.                       (* U: sw a0 (data_type) *)
   Local Ltac rc_apply FIN FRM HAG :=
     lazymatch goal with |- realizes _ (zcfg _ _ ?R' ?Mx _) _ => eapply (FIN R' Mx) end; try zreg;
     try exact FRM; try exact HAG; try (unfold e_mem; icx_cbn; split_conj; assumption).
   destruct (Z.eq_dec cin (c_cin0 cx)) as [Ecin|Ecin]; [destruct (Z.eq_dec out (c_osz cx - cout)) as [Ecout|Ecout]; [destruct (Z.eq_dec (rv mod two64) 0) as [Erv|Erv]|]|].
-  - (* a worker U: in = have, out = left, ret = Z_OK: the flag is 1 *)
+  - (* U: in = have, out = left, ret = Z_OK: the flag is 1 *)
     revert C72f HO Ls8. rewrite <- Ecin. rewrite Ecout. intros C72f HO Ls8.
     rc_steps_A. rc_apply FIN FRM HAG. intros Hj _. exfalso. revert Hj. cbv. discriminate.
   - rc_steps_B. rc_apply FIN FRM HAG. intros _ Hrv. exfalso. exact (Erv Hrv).
@@ -329,7 +331,7 @@ Lemma leave_uwret_t : forall Rb l M st rv uwret lf cf,
   mpostL (run_segments R_segs rc_inp rc_sp rc_mb) M0 M (fp_call cx) ->
   realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_RET (zupd Rb l) M MD) T.
 Proof.
-  (* a worker W04 U: after a good return the unpatched leave reloads have and left from the stream through s1, then runs
+  (* W04 U: after a good return the unpatched leave reloads have and left from the stream through s1, then runs
      the totals, the check and data_type (patched: before the window step), then the return-code block. DTX is the
      data_type block (the same steps as T_Leave.leave_dt_t, which comes later in the file); TOT is the totals join. *)
   assert (DTX : forall Rb l M st rv lf cf,
@@ -347,39 +349,39 @@ Proof.
     fp_call_frame HP0.
     pose proof SAT as SAT'. destruct SAT' as [Hmode SREST']. unfold st_rest in SREST'. icx_cbn. dand SREST' as (Hlast & _).
     pose proof STRM as STRM'. unfold strm_at in STRM'. icx_cbn. dand STRM' as (_ & _ & _ & _ & _ & S88).
-    tstep1 Rfd.                         (* a worker U: lw a0 (last) *)
-    tstep1 Rfd.                         (* a worker U: lw a4 (bits) *)
-    zstep Rfd. zgenreg_bool lnz.        (* a worker U: snez a0,a0 *)
-    zstep Rfd.                          (* a worker U: sll a0,a0,6 *)
+    tstep1 Rfd.                         (* U: lw a0 (last) *)
+    tstep1 Rfd.                         (* U: lw a4 (bits) *)
+    zstep Rfd. zgenreg_bool lnz.        (* U: snez a0,a0 *)
+    zstep Rfd.                          (* U: sll a0,a0,6 *)
     zsetreg (64 * lnz) ltac:(rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 6) with 64; rewrite ?Z.mod_small by lia; lia).
-    zstep Rfd.                          (* a worker U: add a2,a4,a0 *)
-    tstep1 Rfd.                         (* a worker U: addw a0,a4,a0 *)
-    zbr Rfd false.                      (* a worker U: bne a0,a2 (UBSan) *)
-    tstep1 Rfd.                         (* a worker U: lw a0 (mode) *)
-    tstep1 Rfd.                         (* a worker U: sext.w a5,a2 *)
-    zstep Rfd.                          (* a worker U: lui a2 *)
-    zstep Rfd. zlit.                    (* a worker U: addw a4,a2 (TYPE) *)
-    zstep Rfd.                          (* a worker U: xor a4,a0,a4 *)
-    zstep Rfd. zgenreg_bool ist.        (* a worker U: seqz a4,a4 *)
-    zstep Rfd.                          (* a worker U: sll a6,a4,7 *)
+    zstep Rfd.                          (* U: add a2,a4,a0 *)
+    tstep1 Rfd.                         (* U: addw a0,a4,a0 *)
+    zbr Rfd false.                      (* U: bne a0,a2 (UBSan) *)
+    tstep1 Rfd.                         (* U: lw a0 (mode) *)
+    tstep1 Rfd.                         (* U: sext.w a5,a2 *)
+    zstep Rfd.                          (* U: lui a2 *)
+    zstep Rfd. zlit.                    (* U: addw a4,a2 (TYPE) *)
+    zstep Rfd.                          (* U: xor a4,a0,a4 *)
+    zstep Rfd. zgenreg_bool ist.        (* U: seqz a4,a4 *)
+    zstep Rfd.                          (* U: sll a6,a4,7 *)
     zsetreg (128 * ist) ltac:(rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 7) with 128; rewrite ?Z.mod_small by lia; lia).
-    zstep Rfd.                          (* a worker U: add a4,a5,a6 *)
-    tstep1 Rfd.                         (* a worker U: addw a5,a5,a6 *)
-    zbr Rfd false.                      (* a worker U: bne a5,a4 (UBSan) *)
-    tstep1 Rfd.                         (* a worker U: sext.w a4,a4 *)
-    zstep Rfd. zlit.                    (* a worker U: addw a5,a2 (LEN_) *)
-    zstep Rfd. zlit.                    (* a worker U: addw a2,a2 (COPY_) *)
-    zstep Rfd.                          (* a worker U: xor a5,a0,a5 *)
-    zstep Rfd.                          (* a worker U: xor a0,a0,a2 *)
-    zstep Rfd. zgenreg_bool e1.         (* a worker U: seqz a2,a5 *)
-    zstep Rfd. zgenreg_bool e2.         (* a worker U: seqz a0,a0 *)
-    zstep Rfd.                          (* a worker U: or a0,a2,a0 *)
+    zstep Rfd.                          (* U: add a4,a5,a6 *)
+    tstep1 Rfd.                         (* U: addw a5,a5,a6 *)
+    zbr Rfd false.                      (* U: bne a5,a4 (UBSan) *)
+    tstep1 Rfd.                         (* U: sext.w a4,a4 *)
+    zstep Rfd. zlit.                    (* U: addw a5,a2 (LEN_) *)
+    zstep Rfd. zlit.                    (* U: addw a2,a2 (COPY_) *)
+    zstep Rfd.                          (* U: xor a5,a0,a5 *)
+    zstep Rfd.                          (* U: xor a0,a0,a2 *)
+    zstep Rfd. zgenreg_bool e1.         (* U: seqz a2,a5 *)
+    zstep Rfd. zgenreg_bool e2.         (* U: seqz a0,a0 *)
+    zstep Rfd.                          (* U: or a0,a2,a0 *)
     zgenreg_range eo 0 2 ltac:(apply lor01; assumption).
-    zstep Rfd.                          (* a worker U: sll a2,a0,8 *)
+    zstep Rfd.                          (* U: sll a2,a0,8 *)
     zsetreg (256 * eo) ltac:(rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 8) with 256; rewrite ?Z.mod_small by lia; lia).
-    zstep Rfd.                          (* a worker U: add a0,a4,a2 *)
-    tstep1 Rfd.                         (* a worker U: addw a2,a4,a2 *)
-    zbr Rfd false.                      (* a worker U: bne a2,a0 (UBSan) *)
+    zstep Rfd.                          (* U: add a0,a4,a2 *)
+    tstep1 Rfd.                         (* U: addw a2,a4,a2 *)
+    zbr Rfd false.                      (* U: bne a2,a0 (UBSan) *)
     clear S88 Hlast.
     lazymatch type of SI with sinv _ ?st _ _ =>
     lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
@@ -408,40 +410,40 @@ Proof.
     destruct (mem_wr_u64_exists_R M (c_u cx + 16) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (ti & Hti & Rti).
     destruct (mem_wr_u64_exists_R M (c_u cx + 40) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (to & Hto & Rto).
     destruct (mem_wr_u64_exists_R M (c_p cx + 48) ltac:(eapply mem_wr_sub; [exact Wp | lia | lia])) as (tt & Htt & Rtt).
-    zstep Rfd.                          (* a worker U: mv s2,a4 (left) *)
-    tstep1 Rfd.                         (* a worker U: subw a2,s4,a4 (out - left) *)
+    zstep Rfd.                          (* U: mv s2,a4 (left) *)
+    tstep1 Rfd.                         (* U: subw a2,s4,a4 (out - left) *)
     zsetreg (out - (c_osz cx - cout)) ltac:(first [lia | rewrite swrap32_small by lia; lia]).
-    zstep Rfd.                          (* a worker U: ld a0 (in) *)
-    tstep1 Rfd. zgen.                   (* a worker U: subw a0,a0,s8 *)
-    zstep Rfd.                          (* a worker U: ld a4 (total_in) *)
-    zstep Rfd.                          (* a worker U: ld a5 (total_out) *)
-    zstep Rfd. zstep Rfd. zgen.         (* a worker U: zero-extend a0 *)
-    zstep Rfd. zgen.                    (* a worker U: add a0,a4,a0 *)
-    zstep Rfd. zstep Rfd. zext32.       (* a worker U: zero-extend a2 into a4 *)
-    zstep Rfd. zgen.                    (* a worker U: add a5,a5,a4 *)
-    tstep1 Rfd.                         (* a worker U: sd a0 (total_in) *)
-    tstep1 Rfd.                         (* a worker U: sd a5 (total_out) *)
-    zstep Rfd.                          (* a worker U: ld a0 (state total) *)
-    zstep Rfd. zlit.                    (* a worker U: lbu a5 (wrap) *)
-    zstep Rfd. zgen.                    (* a worker U: add a0,a0,a4 *)
-    zstep Rfd. zlit.                    (* a worker U: and a5,a5,4 *)
-    tstep1 Rfd.                         (* a worker U: sd a0 (state total) *)
+    zstep Rfd.                          (* U: ld a0 (in) *)
+    tstep1 Rfd. zgen.                   (* U: subw a0,a0,s8 *)
+    zstep Rfd.                          (* U: ld a4 (total_in) *)
+    zstep Rfd.                          (* U: ld a5 (total_out) *)
+    zstep Rfd. zstep Rfd. zgen.         (* U: zero-extend a0 *)
+    zstep Rfd. zgen.                    (* U: add a0,a4,a0 *)
+    zstep Rfd. zstep Rfd. zext32.       (* U: zero-extend a2 into a4 *)
+    zstep Rfd. zgen.                    (* U: add a5,a5,a4 *)
+    tstep1 Rfd.                         (* U: sd a0 (total_in) *)
+    tstep1 Rfd.                         (* U: sd a5 (total_out) *)
+    zstep Rfd.                          (* U: ld a0 (state total) *)
+    zstep Rfd. zlit.                    (* U: lbu a5 (wrap) *)
+    zstep Rfd. zgen.                    (* U: add a0,a0,a4 *)
+    zstep Rfd. zlit.                    (* U: and a5,a5,4 *)
+    tstep1 Rfd.                         (* U: sd a0 (state total) *)
     repeat match goal with H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_u cx + 16) _ |- _ => clear H
                           | H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_u cx + 40) _ |- _ => clear H
                           | H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_p cx + 48) _ |- _ => clear H end.
     try clear Hti; try clear Hto; try clear Htt. clear C72f Cp16b.
-    zbr Rfd false.                      (* a worker U: beqz a5 (wrap & 4 is set) *)
+    zbr Rfd false.                      (* U: beqz a5 (wrap & 4 is set) *)
     destruct (Z.eq_dec out (c_osz cx - cout)) as [Ecout|Ecout].
-    - (* a worker U: out = left: no check *)
-      zbr Rfd true.                     (* a worker U: beq s4,s2 *)
+    - (* U: out = left: no check *)
+      zbr Rfd true.                     (* U: beq s4,s2 *)
       lazymatch type of SI with sinv _ ?st _ _ =>
       lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
         eapply (DTX R9 [] Mx st _ _ _ SI) end end;
       first [ zreg | icx_cbn; zreg | icx_cbn; zkept | assumption | close_std | exact HAG | sbk
             | unfold s_lo; icx_cbn; split; assumption
             | match goal with |- ?G => idtac "DTSIDE" G end ].
-    - (* a worker U: the check over the bytes written by this call *)
-      zbr Rfd false.                    (* a worker U: beq s4,s2 *)
+    - (* U: the check over the bytes written by this call *)
+      zbr Rfd false.                    (* U: beq s4,s2 *)
       assert (Hf0 : flags = 0).
       { dand MODE_ as (_ & Mf & _). icx_cbn.
         assert (Hn1 : flags <> -1) by (intros E; destruct (Mf E) as [_ Hc]; clear Mf HKRL HKRX HKW; lia).
@@ -450,27 +452,27 @@ Proof.
       rewrite Hf0 in Cfl.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
         destruct (mem_wr_u64_exists_R Mx (c_p cx + 40) ltac:(eapply mem_wr_sub; [exact Wp | lia | lia])) as (ck & Hck & Rck) end.
-      zstep Rfd.                        (* a worker U: ld a1 (next_out) *)
-      tstep1 Rfd.                       (* a worker U: lw a3 (flags) *)
-      zstep Rfd. zbool.                 (* a worker U: snez a0,a1 *)
-      zstep Rfd.                        (* a worker U: xor a5,a1,a4 *)
-      zstep Rfd.                        (* a worker U: seqz a5,a5 *)
+      zstep Rfd.                        (* U: ld a1 (next_out) *)
+      tstep1 Rfd.                       (* U: lw a3 (flags) *)
+      zstep Rfd. zbool.                 (* U: snez a0,a1 *)
+      zstep Rfd.                        (* U: xor a5,a1,a4 *)
+      zstep Rfd.                        (* U: seqz a5,a5 *)
       zsetreg 0 ltac:(symmetry; apply seqz_xor_neq; lia).
-      zstep Rfd. zlit.                  (* a worker U: xor a0,a0,a5 *)
-      zstep Rfd. zbool.                 (* a worker U: sltu a5,a1,a4 *)
-      zstep Rfd. zlit.                  (* a worker U: not a5 *)
-      zstep Rfd. zlit.                  (* a worker U: and a0,a5,a0 *)
-      zbr Rfd true.                     (* a worker U: beqz a3 (flags = 0: adler32) *)
-      zbr Rfd false.                    (* a worker U: beqz a0 (UBSan) *)
-      zstep Rfd.                        (* a worker U: ld a0 (check) *)
-      zstep Rfd. zsetreg (c_ob cx + cout - (out - (c_osz cx - cout))) ltac:(lia).   (* a worker U: sub a1,a1,a4 *)
+      zstep Rfd. zlit.                  (* U: xor a0,a0,a5 *)
+      zstep Rfd. zbool.                 (* U: sltu a5,a1,a4 *)
+      zstep Rfd. zlit.                  (* U: not a5 *)
+      zstep Rfd. zlit.                  (* U: and a0,a5,a0 *)
+      zbr Rfd true.                     (* U: beqz a3 (flags = 0: adler32) *)
+      zbr Rfd false.                    (* U: beqz a0 (UBSan) *)
+      zstep Rfd.                        (* U: ld a0 (check) *)
+      zstep Rfd. zsetreg (c_ob cx + cout - (out - (c_osz cx - cout))) ltac:(lia).   (* U: sub a1,a1,a4 *)
       clear Cfl.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
         destruct (mem_wr_arr_exists_R Mx (c_ob cx) (c_osz cx) Wob ltac:(lia) ltac:(lia) ltac:(lia)) as (fo & HOB & Hfo) end.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
         pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 Mx (c_ob cx) (c_osz cx) fo (cout - (out - (c_osz cx - cout))) (out - (c_osz cx - cout)) HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc end.
       replace (c_ob cx + 1 * (cout - (out - (c_osz cx - cout)))) with (c_ob cx + cout - (out - (c_osz cx - cout))) in Hsrc by lia.
-      zstep Rfd.                        (* a worker U: jal adler32 *)
+      zstep Rfd.                        (* U: jal adler32 *)
       lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R' ?lc) ?Mx _) _ =>
         eapply (ADLER R' lc Mx MD T ck (c_ob cx + cout - (out - (c_osz cx - cout))) (out - (c_osz cx - cout)) (out - (c_osz cx - cout)) (c_u cx + -256) _
                   (fun j => fo (cout - (out - (c_osz cx - cout)) + j)) Hh) end;
@@ -485,10 +487,10 @@ Proof.
       intros M' R' HP. intros. zimps. zkeys.
       clear Hck Hsrc. match goal with H : mem_arr 1 _ _ (c_ob cx) (c_osz cx) fo |- _ => clear H end.
       apply mpost_mpostL1 in HP. cbv [FR_AD] in HP. zreattachL HP.
-      tstep1 Rfd.                       (* a worker U: sd a0 (state check) *)
-      zstep Rfd.                        (* a worker U: mv a3,s1 *)
-      tstep1 Rfd.                       (* a worker U: sd a0 (strm adler) *)
-      zstep Rfd.                        (* a worker U: ld a1 (flush) *)
+      tstep1 Rfd.                       (* U: sd a0 (state check) *)
+      zstep Rfd.                        (* U: mv a3,s1 *)
+      tstep1 Rfd.                       (* U: sd a0 (strm adler) *)
+      zstep Rfd.                        (* U: ld a1 (flush) *)
       lazymatch type of SI with sinv _ ?st _ _ =>
       lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
         eapply (DTX R9 [] Mx st _ _ _ SI) end end;
@@ -501,26 +503,26 @@ Proof.
   pose proof FRM as FRM'. unfold i_frame in FRM'. icx_cbn.
   dand FRM' as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & C136f & _ & _ & _ & _ & C80f & _).
   destruct Huw as [Uw0 | Uw1].
-  - (* a worker U: a good return: reload have and left through s1, then the totals join *)
+  - (* U: a good return: reload have and left through s1, then the totals join *)
     rewrite Uw0 in La0.
-    zbr Rfd true.                     (* a worker U: beqz a0 taken *)
+    zbr Rfd true.                     (* U: beqz a0 taken *)
     pose proof STRM as STRM'. unfold strm_at in STRM'. icx_cbn. dand STRM' as (_ & S8 & _ & S32 & _).
-    zstep Rfd.                        (* a worker U: mv a3,s1 *)
-    tstep1 Rfd.                       (* a worker U: lw s8 (avail_in) *)
-    tstep1 Rfd.                       (* a worker U: lw a4 (avail_out) *)
-    zstep Rfd.                        (* a worker U: ld a1 (flush) *)
+    zstep Rfd.                        (* U: mv a3,s1 *)
+    tstep1 Rfd.                       (* U: lw s8 (avail_in) *)
+    tstep1 Rfd.                       (* U: lw a4 (avail_out) *)
+    zstep Rfd.                        (* U: ld a1 (flush) *)
     clear S8 S32.
     lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
       eapply (TOT R9 [] Mx (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) rv lf cf SI) end;
       first [ zreg | icx_cbn; zreg | assumption | exact STD0 | exact HP00 ].
-  - (* a worker U: updatewindow failed: mode := MEM, return Z_MEM_ERROR (the totals are not written in U) *)
+  - (* U: updatewindow failed: mode := MEM, return Z_MEM_ERROR (the totals are not written in U) *)
     rewrite Uw1 in La0.
-    zbr Rfd false.                    (* a worker U: beqz a0 not taken *)
-    zstep Rfd.                        (* a worker U: ld a0 (the mode base) *)
-    zstep Rfd. zlit.                  (* a worker U: add a0,a0,1 (MEM) *)
-    tstep1 Rfd.                       (* a worker U: sw a0 (mode) *)
-    zstep Rfd.                        (* a worker U: li a0,-4 *)
-    zstep Rfd.                        (* a worker U: j to the epilogue *)
+    zbr Rfd false.                    (* U: beqz a0 not taken *)
+    zstep Rfd.                        (* U: ld a0 (the mode base) *)
+    zstep Rfd. zlit.                  (* U: add a0,a0,1 (MEM) *)
+    tstep1 Rfd.                       (* U: sw a0 (mode) *)
+    zstep Rfd.                        (* U: li a0,-4 *)
+    zstep Rfd.                        (* U: j to the epilogue *)
     lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
       eapply (ret_t cx R9 [] Mx MD T (-4) CX Hh) end.
     + unfold s_regs_ret; icx_cbn; zkeys; split_conj; zreg.
@@ -558,7 +560,7 @@ Unset Lia Cache. Unset Nia Cache.
 
 
 Section Leave.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet) (M0 : mem).
 Hypothesis CX : ctx_ok ROMHI_T cx.
 Hypothesis Hh : m_halted MD = None.
@@ -605,43 +607,43 @@ Proof.
   intros Rb l M st rv lf cf SI Lsp Lgp Ltp Ls0 La3 La1 Ls2 Ls8 Ls11 STD SAT STRM SLO SBK Hlens Hcodes HP0.
   open_std STD. open_leave CX SI st HP0.
   fp_call_frame HP0.
-  (* a worker W04 U: the unpatched data_type block comes after the window step and the totals; it ends by falling into
+  (* W04 U: the unpatched data_type block comes after the window step and the totals; it ends by falling into
      the return-code block (L_LRC_T), which stores data_type. The same steps as the patched block. *)
   pose proof SAT as SAT'. destruct SAT' as [Hmode SREST']. unfold st_rest in SREST'. icx_cbn. dand SREST' as (Hlast & _).
   pose proof STRM as STRM'. unfold strm_at in STRM'. icx_cbn. dand STRM' as (_ & _ & _ & _ & _ & S88).
-  tstep1 Rfd.                         (* a worker U: lw a0 (last) *)
-  tstep1 Rfd.                         (* a worker U: lw a4 (bits) *)
-  zstep Rfd. zgenreg_bool lnz.        (* a worker U: snez a0,a0 *)
-  zstep Rfd.                          (* a worker U: sll a0,a0,6 *)
+  tstep1 Rfd.                         (* U: lw a0 (last) *)
+  tstep1 Rfd.                         (* U: lw a4 (bits) *)
+  zstep Rfd. zgenreg_bool lnz.        (* U: snez a0,a0 *)
+  zstep Rfd.                          (* U: sll a0,a0,6 *)
   zsetreg (64 * lnz) ltac:(rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 6) with 64; rewrite ?Z.mod_small by lia; lia).
-  zstep Rfd.                          (* a worker U: add a2,a4,a0 *)
-  tstep1 Rfd.                         (* a worker U: addw a0,a4,a0 *)
-  zbr Rfd false.                      (* a worker U: bne a0,a2 (UBSan) *)
-  tstep1 Rfd.                         (* a worker U: lw a0 (mode) *)
-  tstep1 Rfd.                         (* a worker U: sext.w a5,a2 *)
-  zstep Rfd.                          (* a worker U: lui a2 *)
-  zstep Rfd. zlit.                    (* a worker U: addw a4,a2 (TYPE) *)
-  zstep Rfd.                          (* a worker U: xor a4,a0,a4 *)
-  zstep Rfd. zgenreg_bool ist.        (* a worker U: seqz a4,a4 *)
-  zstep Rfd.                          (* a worker U: sll a6,a4,7 *)
+  zstep Rfd.                          (* U: add a2,a4,a0 *)
+  tstep1 Rfd.                         (* U: addw a0,a4,a0 *)
+  zbr Rfd false.                      (* U: bne a0,a2 (UBSan) *)
+  tstep1 Rfd.                         (* U: lw a0 (mode) *)
+  tstep1 Rfd.                         (* U: sext.w a5,a2 *)
+  zstep Rfd.                          (* U: lui a2 *)
+  zstep Rfd. zlit.                    (* U: addw a4,a2 (TYPE) *)
+  zstep Rfd.                          (* U: xor a4,a0,a4 *)
+  zstep Rfd. zgenreg_bool ist.        (* U: seqz a4,a4 *)
+  zstep Rfd.                          (* U: sll a6,a4,7 *)
   zsetreg (128 * ist) ltac:(rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 7) with 128; rewrite ?Z.mod_small by lia; lia).
-  zstep Rfd.                          (* a worker U: add a4,a5,a6 *)
-  tstep1 Rfd.                         (* a worker U: addw a5,a5,a6 *)
-  zbr Rfd false.                      (* a worker U: bne a5,a4 (UBSan) *)
-  tstep1 Rfd.                         (* a worker U: sext.w a4,a4 *)
-  zstep Rfd. zlit.                    (* a worker U: addw a5,a2 (LEN_) *)
-  zstep Rfd. zlit.                    (* a worker U: addw a2,a2 (COPY_) *)
-  zstep Rfd.                          (* a worker U: xor a5,a0,a5 *)
-  zstep Rfd.                          (* a worker U: xor a0,a0,a2 *)
-  zstep Rfd. zgenreg_bool e1.         (* a worker U: seqz a2,a5 *)
-  zstep Rfd. zgenreg_bool e2.         (* a worker U: seqz a0,a0 *)
-  zstep Rfd.                          (* a worker U: or a0,a2,a0 *)
+  zstep Rfd.                          (* U: add a4,a5,a6 *)
+  tstep1 Rfd.                         (* U: addw a5,a5,a6 *)
+  zbr Rfd false.                      (* U: bne a5,a4 (UBSan) *)
+  tstep1 Rfd.                         (* U: sext.w a4,a4 *)
+  zstep Rfd. zlit.                    (* U: addw a5,a2 (LEN_) *)
+  zstep Rfd. zlit.                    (* U: addw a2,a2 (COPY_) *)
+  zstep Rfd.                          (* U: xor a5,a0,a5 *)
+  zstep Rfd.                          (* U: xor a0,a0,a2 *)
+  zstep Rfd. zgenreg_bool e1.         (* U: seqz a2,a5 *)
+  zstep Rfd. zgenreg_bool e2.         (* U: seqz a0,a0 *)
+  zstep Rfd.                          (* U: or a0,a2,a0 *)
   zgenreg_range eo 0 2 ltac:(apply lor01; assumption).
-  zstep Rfd.                          (* a worker U: sll a2,a0,8 *)
+  zstep Rfd.                          (* U: sll a2,a0,8 *)
   zsetreg (256 * eo) ltac:(rewrite Z.shiftl_mul_pow2 by lia; change (2 ^ 8) with 256; rewrite ?Z.mod_small by lia; lia).
-  zstep Rfd.                          (* a worker U: add a0,a4,a2 *)
-  tstep1 Rfd.                         (* a worker U: addw a2,a4,a2 *)
-  zbr Rfd false.                      (* a worker U: bne a2,a0 (UBSan) *)
+  zstep Rfd.                          (* U: add a0,a4,a2 *)
+  tstep1 Rfd.                         (* U: addw a2,a4,a2 *)
+  zbr Rfd false.                      (* U: bne a2,a0 (UBSan) *)
   clear S88 Hlast.
   Local Ltac to_rc SI HAG :=
     lazymatch type of SI with sinv _ ?st _ _ =>
@@ -661,7 +663,7 @@ Qed.
 (* [comment removed for export] *)
 Theorem leave_t : KLEAVE cx fin MD T M0.
 Proof.
-  (* a worker W04 U: the unpatched leave stores next_in, avail_in, next_out, avail_out, hold and bits back FIRST, reloads
+  (* W04 U: the unpatched leave stores next_in, avail_in, next_out, avail_out, hold and bits back FIRST, reloads
      out into s4, then makes the window decision and calls updatewindow; the totals, the check and data_type come
      after it (or straight after the decision when no window step is made). TOT is the totals join. *)
   Local Ltac to_dt SI HAG :=
@@ -692,35 +694,35 @@ Proof.
     destruct (mem_wr_u64_exists_R M (c_u cx + 16) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (ti & Hti & Rti).
     destruct (mem_wr_u64_exists_R M (c_u cx + 40) ltac:(eapply mem_wr_sub; [exact Wstk | lia | lia])) as (to & Hto & Rto).
     destruct (mem_wr_u64_exists_R M (c_p cx + 48) ltac:(eapply mem_wr_sub; [exact Wp | lia | lia])) as (tt & Htt & Rtt).
-    zstep Rfd.                          (* a worker U: mv s2,a4 (left) *)
-    tstep1 Rfd.                         (* a worker U: subw a2,s4,a4 (out - left) *)
+    zstep Rfd.                          (* U: mv s2,a4 (left) *)
+    tstep1 Rfd.                         (* U: subw a2,s4,a4 (out - left) *)
     zsetreg (out - (c_osz cx - cout)) ltac:(first [lia | rewrite swrap32_small by lia; lia]).
-    zstep Rfd.                          (* a worker U: ld a0 (in) *)
-    tstep1 Rfd. zgen.                   (* a worker U: subw a0,a0,s8 *)
-    zstep Rfd.                          (* a worker U: ld a4 (total_in) *)
-    zstep Rfd.                          (* a worker U: ld a5 (total_out) *)
-    zstep Rfd. zstep Rfd. zgen.         (* a worker U: zero-extend a0 *)
-    zstep Rfd. zgen.                    (* a worker U: add a0,a4,a0 *)
-    zstep Rfd. zstep Rfd. zext32.       (* a worker U: zero-extend a2 into a4 *)
-    zstep Rfd. zgen.                    (* a worker U: add a5,a5,a4 *)
-    tstep1 Rfd.                         (* a worker U: sd a0 (total_in) *)
-    tstep1 Rfd.                         (* a worker U: sd a5 (total_out) *)
-    zstep Rfd.                          (* a worker U: ld a0 (state total) *)
-    zstep Rfd. zlit.                    (* a worker U: lbu a5 (wrap) *)
-    zstep Rfd. zgen.                    (* a worker U: add a0,a0,a4 *)
-    zstep Rfd. zlit.                    (* a worker U: and a5,a5,4 *)
-    tstep1 Rfd.                         (* a worker U: sd a0 (state total) *)
+    zstep Rfd.                          (* U: ld a0 (in) *)
+    tstep1 Rfd. zgen.                   (* U: subw a0,a0,s8 *)
+    zstep Rfd.                          (* U: ld a4 (total_in) *)
+    zstep Rfd.                          (* U: ld a5 (total_out) *)
+    zstep Rfd. zstep Rfd. zgen.         (* U: zero-extend a0 *)
+    zstep Rfd. zgen.                    (* U: add a0,a4,a0 *)
+    zstep Rfd. zstep Rfd. zext32.       (* U: zero-extend a2 into a4 *)
+    zstep Rfd. zgen.                    (* U: add a5,a5,a4 *)
+    tstep1 Rfd.                         (* U: sd a0 (total_in) *)
+    tstep1 Rfd.                         (* U: sd a5 (total_out) *)
+    zstep Rfd.                          (* U: ld a0 (state total) *)
+    zstep Rfd. zlit.                    (* U: lbu a5 (wrap) *)
+    zstep Rfd. zgen.                    (* U: add a0,a0,a4 *)
+    zstep Rfd. zlit.                    (* U: and a5,a5,4 *)
+    tstep1 Rfd.                         (* U: sd a0 (state total) *)
     repeat match goal with H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_u cx + 16) _ |- _ => clear H
                           | H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_u cx + 40) _ |- _ => clear H
                           | H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_p cx + 48) _ |- _ => clear H end.
     try clear Hti; try clear Hto; try clear Htt. clear C72f Cp16b.
-    zbr Rfd false.                      (* a worker U: beqz a5 (wrap & 4 is set) *)
+    zbr Rfd false.                      (* U: beqz a5 (wrap & 4 is set) *)
     destruct (Z.eq_dec out (c_osz cx - cout)) as [Ecout|Ecout].
-    - (* a worker U: out = left: no check *)
-      zbr Rfd true.                     (* a worker U: beq s4,s2 *)
+    - (* U: out = left: no check *)
+      zbr Rfd true.                     (* U: beq s4,s2 *)
       to_dt SI HAG.
-    - (* a worker U: the check over the bytes written by this call *)
-      zbr Rfd false.                    (* a worker U: beq s4,s2 *)
+    - (* U: the check over the bytes written by this call *)
+      zbr Rfd false.                    (* U: beq s4,s2 *)
       assert (Hf0 : flags = 0).
       { dand MODE_ as (_ & Mf & _). icx_cbn.
         assert (Hn1 : flags <> -1) by (intros E; destruct (Mf E) as [_ Hc]; clear Mf HKRL HKRX HKW; lia).
@@ -729,27 +731,27 @@ Proof.
       rewrite Hf0 in Cfl.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
         destruct (mem_wr_u64_exists_R Mx (c_p cx + 40) ltac:(eapply mem_wr_sub; [exact Wp | lia | lia])) as (ck & Hck & Rck) end.
-      zstep Rfd.                        (* a worker U: ld a1 (next_out) *)
-      tstep1 Rfd.                       (* a worker U: lw a3 (flags) *)
-      zstep Rfd. zbool.                 (* a worker U: snez a0,a1 *)
-      zstep Rfd.                        (* a worker U: xor a5,a1,a4 *)
-      zstep Rfd.                        (* a worker U: seqz a5,a5 *)
+      zstep Rfd.                        (* U: ld a1 (next_out) *)
+      tstep1 Rfd.                       (* U: lw a3 (flags) *)
+      zstep Rfd. zbool.                 (* U: snez a0,a1 *)
+      zstep Rfd.                        (* U: xor a5,a1,a4 *)
+      zstep Rfd.                        (* U: seqz a5,a5 *)
       zsetreg 0 ltac:(symmetry; apply seqz_xor_neq; lia).
-      zstep Rfd. zlit.                  (* a worker U: xor a0,a0,a5 *)
-      zstep Rfd. zbool.                 (* a worker U: sltu a5,a1,a4 *)
-      zstep Rfd. zlit.                  (* a worker U: not a5 *)
-      zstep Rfd. zlit.                  (* a worker U: and a0,a5,a0 *)
-      zbr Rfd true.                     (* a worker U: beqz a3 (flags = 0: adler32) *)
-      zbr Rfd false.                    (* a worker U: beqz a0 (UBSan) *)
-      zstep Rfd.                        (* a worker U: ld a0 (check) *)
-      zstep Rfd. zsetreg (c_ob cx + cout - (out - (c_osz cx - cout))) ltac:(lia).   (* a worker U: sub a1,a1,a4 *)
+      zstep Rfd. zlit.                  (* U: xor a0,a0,a5 *)
+      zstep Rfd. zbool.                 (* U: sltu a5,a1,a4 *)
+      zstep Rfd. zlit.                  (* U: not a5 *)
+      zstep Rfd. zlit.                  (* U: and a0,a5,a0 *)
+      zbr Rfd true.                     (* U: beqz a3 (flags = 0: adler32) *)
+      zbr Rfd false.                    (* U: beqz a0 (UBSan) *)
+      zstep Rfd.                        (* U: ld a0 (check) *)
+      zstep Rfd. zsetreg (c_ob cx + cout - (out - (c_osz cx - cout))) ltac:(lia).   (* U: sub a1,a1,a4 *)
       clear Cfl.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
         destruct (mem_wr_arr_exists_R Mx (c_ob cx) (c_osz cx) Wob ltac:(lia) ltac:(lia) ltac:(lia)) as (fo & HOB & Hfo) end.
       lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
         pose proof (mem_arr_sub (run_segments R_segs rc_inp rc_sp rc_mb) 1 Mx (c_ob cx) (c_osz cx) fo (cout - (out - (c_osz cx - cout))) (out - (c_osz cx - cout)) HOB ltac:(lia) ltac:(lia) ltac:(lia)) as Hsrc end.
       replace (c_ob cx + 1 * (cout - (out - (c_osz cx - cout)))) with (c_ob cx + cout - (out - (c_osz cx - cout))) in Hsrc by lia.
-      zstep Rfd.                        (* a worker U: jal adler32 *)
+      zstep Rfd.                        (* U: jal adler32 *)
       lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R' ?lc) ?Mx _) _ =>
         eapply (ADLER R' lc Mx MD T ck (c_ob cx + cout - (out - (c_osz cx - cout))) (out - (c_osz cx - cout)) (out - (c_osz cx - cout)) (c_u cx + -256) _
                   (fun j => fo (cout - (out - (c_osz cx - cout)) + j)) Hh) end;
@@ -764,10 +766,10 @@ Proof.
       intros M' R' HP. intros. zimps. zkeys.
       clear Hck Hsrc. match goal with H : mem_arr 1 _ _ (c_ob cx) (c_osz cx) fo |- _ => clear H end.
       apply mpost_mpostL1 in HP. cbv [FR_AD] in HP. zreattachL HP.
-      tstep1 Rfd.                       (* a worker U: sd a0 (state check) *)
-      zstep Rfd.                        (* a worker U: mv a3,s1 *)
-      tstep1 Rfd.                       (* a worker U: sd a0 (strm adler) *)
-      zstep Rfd.                        (* a worker U: ld a1 (flush) *)
+      tstep1 Rfd.                       (* U: sd a0 (state check) *)
+      zstep Rfd.                        (* U: mv a3,s1 *)
+      tstep1 Rfd.                       (* U: sd a0 (strm adler) *)
+      zstep Rfd.                        (* U: ld a1 (flush) *)
       to_dt SI HAG. }
   intros R M st rv lf cf SI RE STD SAT SLO SBK Hlens Hcodes HPl.
   pose proof (fp_call_widen cx M0 M HPl) as HP0. clear HPl.
@@ -777,16 +779,16 @@ Proof.
   pose proof CST as CST'. unfold i_cst in CST'. icx_cbn.
   dand CST' as (C64 & C88 & Cp0 & Cp16 & Cp48 & Cp56 & Cp60 & Cp72 & Cp7144).
   pose proof SAT as SAT'. destruct SAT' as [Hmode _]. icx_cbn.
-  (* a worker U: the stores back into the stream and the state, then out into s4 *)
-  tstep1 Rfd.                         (* a worker U: lw a0 (wsize) *)
-  tstep1 Rfd.                         (* a worker U: sd s10 (next_in) *)
-  tstep1 Rfd.                         (* a worker U: sw s8 (avail_in) *)
-  tstep1 Rfd.                         (* a worker U: sd s3 (next_out) *)
-  zstep Rfd.                          (* a worker U: ld a4 (left) *)
-  tstep1 Rfd.                         (* a worker U: sw a4 (avail_out) *)
-  tstep1 Rfd.                         (* a worker U: sd s4 (hold) *)
-  tstep1 Rfd.                         (* a worker U: sw s2 (bits) *)
-  zstep Rfd.                          (* a worker U: ld s4 (out) *)
+  (* U: the stores back into the stream and the state, then out into s4 *)
+  tstep1 Rfd.                         (* U: lw a0 (wsize) *)
+  tstep1 Rfd.                         (* U: sd s10 (next_in) *)
+  tstep1 Rfd.                         (* U: sw s8 (avail_in) *)
+  tstep1 Rfd.                         (* U: sd s3 (next_out) *)
+  zstep Rfd.                          (* U: ld a4 (left) *)
+  tstep1 Rfd.                         (* U: sw a4 (avail_out) *)
+  tstep1 Rfd.                         (* U: sd s4 (hold) *)
+  tstep1 Rfd.                         (* U: sw s2 (bits) *)
+  zstep Rfd.                          (* U: ld s4 (out) *)
   lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
     assert (STRM : strm_at (run_segments R_segs rc_inp rc_sp rc_mb) cx (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) Mx)
       by (unfold strm_at; icx_cbn; split_conj; assumption) end.
@@ -796,7 +798,7 @@ Proof.
                         | H : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_u cx + 32) _ |- _ => clear H
                         | H : mem_u64 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_p cx + 96) _ |- _ => clear H
                         | H : mem_u32 (run_segments R_segs rc_inp rc_sp rc_mb) ?Mx (c_p cx + 104) _ |- _ => clear H end.
-  (* a worker U: the window step (updatewindow), at L_UW_ARGS_T *)
+  (* U: the window step (updatewindow), at L_UW_ARGS_T *)
   lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mc _) _ =>
   assert (CALL : forall RJ,
     zget RJ kSP = c_u cx + -256 -> zget RJ kGP = c_K cx kGP -> zget RJ kTP = c_K cx kTP ->
@@ -807,18 +809,18 @@ Proof.
     realizes (run_segments R_segs rc_inp rc_sp rc_mb) (zcfg (run_segments R_segs rc_inp rc_sp rc_mb) L_UW_ARGS_T (zupd RJ []) Mc MD) T) end.
   { intros RJ. intros. zimps. zkeys. unfold L_UW_ARGS_T.
     match goal with H : hideP _ |- _ => rename H into WHY end.
-    tstep1 Rfd.                       (* a worker U: subw a2,s4,a4 (out - left) *)
+    tstep1 Rfd.                       (* U: subw a2,s4,a4 (out - left) *)
     zsetreg (out - (c_osz cx - cout)) ltac:(first [lia | rewrite swrap32_small by lia; lia]).
-    zstep Rfd.                        (* a worker U: mv a0,a3 *)
-    zstep Rfd.                        (* a worker U: mv a1,s3 *)
-    zstep Rfd.                        (* a worker U: jal updatewindow *)
+    zstep Rfd.                        (* U: mv a0,a3 *)
+    zstep Rfd.                        (* U: mv a1,s3 *)
+    zstep Rfd.                        (* U: jal updatewindow *)
     pose proof SAT as SAT'. destruct SAT' as [Hmode' SREST']. unfold st_rest in SREST'. icx_cbn. destr_conj SREST'. clear SAT.
     lazymatch goal with |- realizes _ (zcfg _ _ _ ?Mx _) _ =>
       destruct (mem_wr_arr_exists_R Mx (c_ob cx) (c_osz cx) Wob ltac:(lia) ltac:(lia) ltac:(lia)) as (fo & HOB & Hfo) end.
     pose proof WIN_ as WIN'. unfold WIN in WIN'. icx_cbn.
     lazymatch goal with |- realizes _ (zcfg _ _ (zupd ?R' ?lc) ?Mx _) _ =>
       eapply (uw_entry_t MEMCPY R' lc Mx MD T (c_u cx) (c_p cx) (c_ob cx) (c_osz cx) (c_w cx) whave wnext cout (out - (c_osz cx - cout))
-                (c_u cx + -256) L_UW_RET (c_p cx) (c_u cx) bits (c_ob cx + cout) out (zget_l R' lc kS5) (c_zc cx) fo Hh) end;   (* a worker W04 U: inflate's s0 .. s5 = p, strm, bits, put, out, v4 *)
+                (c_u cx + -256) L_UW_RET (c_p cx) (c_u cx) bits (c_ob cx + cout) out (zget_l R' lc kS5) (c_zc cx) fo Hh) end;   (* W04 U: inflate's s0 .. s5 = p, strm, bits, put, out, v4 *)
       try zreg.
     all: lazymatch goal with
          | |- forall R' M', c_w cx = 0 -> _ => idtac
@@ -833,7 +835,7 @@ Proof.
                          | intros i Hi; apply Hfo
                          | match goal with |- ?G => idtac "UWSIDE" G end ]
          end.
-    - (* a worker U: no window yet: updatewindow calls zcalloc (KW) *)
+    - (* U: no window yet: updatewindow calls zcalloc (KW) *)
       intros R' M' Hw0. unfold hideP in WHY. destruct (WHY Hw0) as [WHY1 WHY2]. intros. zimps. zkeys.
       match goal with HP : mpostL (run_segments R_segs rc_inp rc_sp rc_mb) _ M' _ |- _ => zreattachL HP end.
       lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
@@ -844,7 +846,7 @@ Proof.
                   replace a' with a by lia_std; first [exact H | cbv [L_UW_RET]; exact H] end
               | close_std | unfold st_at, st_rest; icx_cbn; split_conj; assumption | exact HAG
               | match goal with |- ?G => idtac "KWSIDE" G end ].
-    - (* a worker U: the window exists: updatewindow returns to L_UW_RET (s0, s1, s4 restored) *)
+    - (* U: the window exists: updatewindow returns to L_UW_RET (s0, s1, s4 restored) *)
       intros R' M' whave' wnext' Hw. intros. zimps. zkeys.
       rewrite ((proj2 (proj2 (wsz_facts cx))) Hw) in *. cbv [WIN_SIZE] in *.
       clear Cp60 Cp72.
@@ -863,32 +865,32 @@ Proof.
               | unfold fp_call; rewrite ((proj2 (proj2 (wsz_facts cx))) Hw); exact HAG
               | match goal with |- ?G => idtac "UWRETSIDE" G end ]. }
   destruct (Z.eq_dec (c_w cx) 0) as [Hw0 | Hw1].
-  - (* a worker U: no window allocated yet: L_LNOWIN_T *)
+  - (* U: no window allocated yet: L_LNOWIN_T *)
     pose proof ((proj1 (proj2 (wsz_facts cx))) Hw0) as Hz.
-    zbr Rfd true.                     (* a worker U: beqz a0 (wsize = 0) *)
+    zbr Rfd true.                     (* U: beqz a0 (wsize = 0) *)
     destruct (Z.eq_dec out (c_osz cx - cout)) as [Ec|Ec].
-    + zbr Rfd true.                   (* a worker U: beq s4,a4 (nothing written): the totals *)
+    + zbr Rfd true.                   (* U: beq s4,a4 (nothing written): the totals *)
       lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
         eapply (TOT R9 [] Mx (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) rv lf cf SI) end;
         first [ zreg | icx_cbn; zreg | assumption | close_std | exact HAG | sbk | match goal with |- ?G => idtac "TOTSIDE" G end ].
-    + zbr Rfd false.                  (* a worker U: beq s4,a4 *)
-      tstep1 Rfd.                     (* a worker U: lw a0 (mode) *)
-      zstep Rfd.                      (* a worker U: lui a2 *)
-      zstep Rfd. zlit.                (* a worker U: addw a2 (BAD - 1) *)
+    + zbr Rfd false.                  (* U: beq s4,a4 *)
+      tstep1 Rfd.                     (* U: lw a0 (mode) *)
+      zstep Rfd.                      (* U: lui a2 *)
+      zstep Rfd. zlit.                (* U: addw a2 (BAD - 1) *)
       destruct (Z_lt_dec 16208 mode) as [Hm|Hm].
-      * zbr Rfd true.                 (* a worker U: bltu (mode past DONE): the totals *)
+      * zbr Rfd true.                 (* U: bltu (mode past DONE): the totals *)
         lazymatch goal with |- realizes _ (zcfg _ _ ?R9 ?Mx _) _ =>
           eapply (TOT R9 [] Mx (IST mode last flags cin cout hold bits out ret length offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) rv lf cf SI) end;
           first [ zreg | icx_cbn; zreg | assumption | close_std | exact HAG | sbk | match goal with |- ?G => idtac "TOTSIDE" G end ].
-      * zbr Rfd false.                (* a worker U: bltu *)
-        zstep Rfd.                    (* a worker U: li a2,4 *)
-        zbr Rfd true.                 (* a worker U: bne a1,a2 (flush is not Z_FINISH): the window step *)
+      * zbr Rfd false.                (* U: bltu *)
+        zstep Rfd.                    (* U: li a2,4 *)
+        zbr Rfd true.                 (* U: bne a1,a2 (flush is not Z_FINISH): the window step *)
         lazymatch goal with |- realizes _ (zcfg _ _ ?R9 _ _) _ => eapply (CALL R9) end;
           first [ zreg | icx_cbn; zreg | assumption | lazymatch goal with |- hideP _ => idtac end ].
         unfold hideP. intros _. cbv [DONE]. destruct PR3 as [PR3 | [PR3 _]]; split; lia.
-  - (* a worker U: the window exists: the window step *)
+  - (* U: the window exists: the window step *)
     pose proof ((proj2 (proj2 (wsz_facts cx))) Hw1) as Hz. cbv [WIN_SIZE] in Hz.
-    zbr Rfd false.                    (* a worker U: beqz a0 (wsize <> 0) *)
+    zbr Rfd false.                    (* U: beqz a0 (wsize <> 0) *)
     lazymatch goal with |- realizes _ (zcfg _ _ ?R9 _ _) _ => eapply (CALL R9) end;
       first [ zreg | icx_cbn; zreg | assumption | lazymatch goal with |- hideP _ => idtac end ].
     unfold hideP. intros E. exfalso. exact (Hw1 E).
@@ -915,7 +917,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
 Section Inflate.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (cx : ictx) (fin : Z -> Z) (MD : Model) (T : TSet).
 Hypothesis CX : ctx_ok ROMHI_T cx.
 Hypothesis Hh : m_halted MD = None.
@@ -990,7 +992,7 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
-(* a worker 1.4 UBSan: uncompress2_z's exit is new code at 1.4, the same instructions as the plain build's (its UBSan
+(* 1.4 UBSan: uncompress2_z's exit is new code at 1.4, the same instructions as the plain build's (its UBSan
    checks are all at entry): *sourceLen -= len + avail_in; *destLen -= left + avail_out; err kept in s0 over
    inflateEnd. inflateEnd (with its UBSan alignment checks) is 1.3.1's code at new addresses. s5 rides through. *)
 Definition L_EXIT : Z := 85744.    (* 0x14e88: uncompress2_z's exit from the inflate loop *)
@@ -1113,16 +1115,16 @@ Open Scope Z_scope.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache. Unset Nia Cache.
 
-Definition L_TAIL : Z := 85732.    (* a worker 1.4 UBSan: 0x14e7c *)
-Definition L_C1 : Z := 85648.      (* a worker 1.4 UBSan: 0x14e28 *)
-Definition L_C2 : Z := 85716.      (* a worker 1.4 UBSan: 0x14e6c *)
+Definition L_TAIL : Z := 85732.    (* 1.4 UBSan: 0x14e7c *)
+Definition L_C1 : Z := 85648.      (* 1.4 UBSan: 0x14e28 *)
+Definition L_C2 : Z := 85716.      (* 1.4 UBSan: 0x14e6c *)
 Definition RA_C1 : Z := 85660.     (* [comment removed for export] *)
 Definition RA_C2 : Z := 85728.     (* [comment removed for export] *)
 Definition pc_site (site : bool) : Z := if site then L_C1 else L_C2.
 Definition ra_site (site : bool) : Z := if site then RA_C1 else RA_C2.
 
 Section U2.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (u p q n gp tp s5 s6 s7 s8 s9 s10 s11 : Z) (fin : Z -> Z) (MD : Model) (T : TSet) (Mza : mem).
 (* [comment removed for export] *)
 Variable zc : Z.

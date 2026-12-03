@@ -136,6 +136,6 @@ Definition exit_pre {RCa1 : RunCtx}  (regs : bvmap 5 word) (mem : word -> option
        \/ (exists (wb wp : Z) (bufp bufsz rp1 can : word),
               stdout_pending mem wb wp bufp bufsz rp1 can pending
               /\ fd_lookup (m_fds model) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1))
-              /\ m_channel_reader model = true) ).   (* port727: LibWritev's premise *)
+              /\ m_channel_reader model = true) ).   (* LibWritev's premise *)
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).

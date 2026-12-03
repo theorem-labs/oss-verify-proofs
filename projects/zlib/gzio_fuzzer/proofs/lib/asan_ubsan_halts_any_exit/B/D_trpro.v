@@ -1,0 +1,140 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/openssl/pem/proofs/lib/B/D_trpro.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and addresses changed; 80 of its 121 lines of code are new or changed and 108 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA Nodes RzCPS NodesA.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import Prelim Canon Stdio Prog.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import RT_iface D_iface D_defs D_kit D_libiface D_clx X_atexit X_atx.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Fcsr0.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+
+Import ListNotations.
+Open Scope Z_scope.
+
+Definition e_target_run : Z := 0x86400.
+Definition e_emit : Z := 0x86588.
+
+Notation TR_MAINPATH := 0x86448%Z (only parsing).
+Notation TR_LOOP := 0x864b8%Z (only parsing).
+Notation RET_MALLOC := 0x86464%Z (only parsing).
+Notation RET_MEMCPY := 0x86478%Z (only parsing).
+Notation RET_FUZZ := 0x864cc%Z (only parsing).
+Notation RET_EMIT := 0x864dc%Z (only parsing).
+Notation RET_FREE := 0x864f8%Z (only parsing).
+Notation RET_VPRINTF := 0x865c4%Z (only parsing).
+Notation RET_TR := 0x862a4%Z (only parsing).
+
+Notation W_M2 := (-2)%Z (only parsing).
+
+Definition tr_calls (L : Z) (c0 : byte) : Z := if L =? 0 then 1 else Z.land (bv_unsigned c0) 3 + 1.
+
+Definition tr_frame (m : word -> option byte) (sp : Z) (ra s0 s1 s2 s3 s4 s5 s6 s7 : word) : Prop :=
+  exists junk, rw_cells bsegs m (sp - 80) [CB 8 junk; C8 s7; C8 s6; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra].
+
+Definition atx2 (m : mem) : Prop := exists (fin : byte) (p1 p2 : list byte), atx_tab AXP2 m fin p1 p2.
+Lemma atx2_agree : forall m m', atx2 m -> agree_on (in_ranges ATX_FP) m m' -> atx2 m'.
+Proof.
+  intros m m' (fin & p1 & p2 & H) AG. exists fin, p1, p2. apply (atx_tab_agree AXP2 m m' fin p1 p2 H).
+  intros lo hi a Hin Ha. apply AG. exists lo, hi. split; [exact Hin| exact Ha].
+Qed.
+
+Section TrX.
+Variable XENV : mem -> Prop.
+Variable XENV_FP : list (Z * Z).
+
+Definition trinit_post (sp lo cp L pp plen : Z) (ra gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+    (F : bvmap 5 word) (fc : fcsr0) (m : mem) : machine_state -> Prop :=
+  fun ms' => exists (ra' a0' a1' a2' a3' : word) (m' : mem),
+    ms' = MS (mkR ra' (Z_to_bv 64 (sp - 80)) gp tp t0 t1 t2 (Z_to_bv 64 plen) (Z_to_bv 64 pp) a0' a1' a2' a3' a4 a5 a6 a7
+                  (Z_to_bv 64 L) (Z_to_bv 64 cp) (Z_to_bv 64 TR_LATCH) s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             F (Z_to_bv 64 TR_MAINPATH) fc None m' (seg_rom bsegs)
+    /\ munch ((sp - 128, sp) :: XENV_FP) m m' /\ wmono bsegs m m' /\ mem_inv bsegs m'
+    /\ tr_frame m' sp ra s0 s1 s2 s3 s4 s5 s6 s7 /\ stk bsegs m' lo (sp - 80) /\ XENV m' /\ atx2 m'.
+
+Definition trinit_contract : Prop :=
+  (forall (sp lo cp L pp plen : Z) (ra gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : fcsr0) (m : mem),
+  stk bsegs m lo sp -> SEGTOP_A <= lo -> lo + 0x1000 <= sp -> sp mod 16 = 0 -> sp < 2^47 ->
+  0 < cp < 2^47 -> 0 <= L < 32768 -> 0 < pp < 2^47 -> 0 <= plen < 2^26 ->
+  XENV m -> ro_cells bsegs m GOT_LLVMINIT [C8 (Z_to_bv 64 0)] -> mem_inv bsegs m ->
+  evt bsegs (trinit_post sp lo cp L pp plen ra gp tp t0 t1 t2 s0 s1 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m)
+    (entry_st ra (Z_to_bv 64 sp) gp tp t0 t1 t2 s0 s1 (Z_to_bv 64 cp) (Z_to_bv 64 L) (Z_to_bv 64 pp) (Z_to_bv 64 plen)
+       a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc e_target_run m))
+  /\ (forall x, in_ranges ATX_FP x -> in_ranges XENV_FP x).
+
+Definition tr_xenv : Prop :=
+  trinit_contract
+  /\ (forall m, XENV m -> rw_cells bsegs m IN_CB [C1 (Z_to_bv 8 0)])
+  /\ (forall m m', XENV m -> agree_on (fun x => in_ranges XENV_FP x /\ x <> IN_CB) m m' ->
+                   rw_cells bsegs m' IN_CB [C1 (Z_to_bv 8 0)] -> XENV m')
+  /\ in_ranges XENV_FP IN_CB.
+End TrX.
+
+Lemma tr_pro_copy : forall (sp cp L pp plen : Z) (c0 : byte)
+    (ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word) F (fc : fcsr0) (m : word -> option byte),
+  0 < cp < 2^47 -> 0 <= L < 32768 -> 0 < plen < 2^26 -> (SEGTOP_A <= cp \/ cp + 1 <= 0x10000) ->
+  (0 < L -> bytes_at bsegs m cp [c0]) -> mem_inv bsegs m ->
+  evt bsegs (fun ms' => ms' = entry_st (Z_to_bv 64 RET_MALLOC) (Z_to_bv 64 sp) gp tp t0 t1 t2 (Z_to_bv 64 plen) (Z_to_bv 64 pp)
+                                (Z_to_bv 64 plen) a1 a2 a3 a4 a5 a6 a7 (Z_to_bv 64 L) (Z_to_bv 64 cp) (Z_to_bv 64 TR_LATCH)
+                                (Z_to_bv 64 (tr_calls L c0)) s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc e_malloc m)
+    (MS (mkR ra (Z_to_bv 64 sp) gp tp t0 t1 t2 (Z_to_bv 64 plen) (Z_to_bv 64 pp) a0 a1 a2 a3 a4 a5 a6 a7
+             (Z_to_bv 64 L) (Z_to_bv 64 cp) (Z_to_bv 64 TR_LATCH) s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+        F (Z_to_bv 64 TR_MAINPATH) fc None m (seg_rom bsegs)).
+Proof.
+  intros until m. intros Hcp HL Hpl Hcseg HC0 MI.
+  unfold SEGTOP_A in *.
+  pose proof (munch_refl [] m) as MU. pose proof (wmono_refl bsegs m) as WM.
+  assert (EL : bv_unsigned (Z_to_bv 64 L) = L) by (apply unsigned_lit; lia).
+  assert (EP : bv_unsigned (Z_to_bv 64 plen) = plen) by (apply unsigned_lit; lia).
+  assert (ZX : forall b : byte, bv_unsigned (zxb b) = bv_unsigned b)
+    by (intros b; unfold zxb; apply unsigned_lit; pose proof (bv_unsigned_in_range 8 b) as R; unfold bv_modulus in R; cbn in R; lia).
+  destruct (Z.eq_dec L 0) as [LZ|LNZ]; [clear HC0| specialize (HC0 ltac:(lia))].
+  -
+    step. if_true. step. step. if_true. step. step.
+    apply evt_done. unfold entry_st, tr_calls. rewrite (proj2 (Z.eqb_eq L 0) LZ). reflexivity.
+  -
+    step. if_false.
+    pose proof (u8ro_read bsegs m _ _ 0 c0 (wa (cp + 0)) HC0 eq_refl ltac:(lia) eq_refl) as R0.
+    step. clear R0. step. step. step. if_false. step. step.
+    apply evt_done. unfold entry_st, tr_calls. rewrite (proj2 (Z.eqb_neq L 0) LNZ). rewrite ZX. reflexivity.
+Qed.
+
+Lemma tr_pro_empty : forall (sp cp L pp : Z) (c0 : byte)
+    (ra gp tp t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word) F (fc : fcsr0) (m : word -> option byte),
+  0 < cp < 2^47 -> 0 <= L < 32768 -> (SEGTOP_A <= cp \/ cp + 1 <= 0x10000) ->
+  (0 < L -> bytes_at bsegs m cp [c0]) -> mem_inv bsegs m ->
+  evt bsegs (fun ms' => exists a0' : word,
+                           ms' = MS (mkR ra (Z_to_bv 64 sp) gp tp t0 t1 t2 (Z_to_bv 64 0) (Z_to_bv 64 TR_EMPTY) a0' a1 a2 a3 a4 a5 a6 a7
+                                       (Z_to_bv 64 0) (Z_to_bv 64 cp) (Z_to_bv 64 TR_LATCH) (Z_to_bv 64 (tr_calls L c0))
+                                       (Z_to_bv 64 0) (Z_to_bv 64 W_M2) s8 s9 s10 s11 t3 t4 t5 t6)
+                                  F (Z_to_bv 64 TR_LOOP) fc None m (seg_rom bsegs))
+    (MS (mkR ra (Z_to_bv 64 sp) gp tp t0 t1 t2 (Z_to_bv 64 0) (Z_to_bv 64 pp) a0 a1 a2 a3 a4 a5 a6 a7
+             (Z_to_bv 64 L) (Z_to_bv 64 cp) (Z_to_bv 64 TR_LATCH) s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+        F (Z_to_bv 64 TR_MAINPATH) fc None m (seg_rom bsegs)).
+Proof.
+  intros until m. intros Hcp HL Hcseg HC0 MI.
+  unfold TR_LATCH, TR_EMPTY, SEGTOP_A in *.
+  pose proof (munch_refl [] m) as MU. pose proof (wmono_refl bsegs m) as WM.
+  assert (EL : bv_unsigned (Z_to_bv 64 L) = L) by (apply unsigned_lit; lia).
+  assert (ZX : forall b : byte, bv_unsigned (zxb b) = bv_unsigned b)
+    by (intros b; unfold zxb; apply unsigned_lit; pose proof (bv_unsigned_in_range 8 b) as R; unfold bv_modulus in R; cbn in R; lia).
+  destruct (Z.eq_dec L 0) as [LZ|LNZ]; [clear HC0| specialize (HC0 ltac:(lia))].
+  - step. if_true. step. step. if_false. step. step. step. step.
+    apply evt_done. eexists. unfold tr_calls. rewrite (proj2 (Z.eqb_eq L 0) LZ). reflexivity.
+  - step. if_false.
+    pose proof (u8ro_read bsegs m _ _ 0 c0 (wa (cp + 0)) HC0 eq_refl ltac:(lia) eq_refl) as R0.
+    step. clear R0. step. step. step. if_true. step. step. step. step.
+    apply evt_done. eexists. unfold tr_calls. rewrite (proj2 (Z.eqb_neq L 0) LNZ). rewrite ZX. reflexivity.
+Qed.

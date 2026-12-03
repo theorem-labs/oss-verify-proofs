@@ -3,7 +3,7 @@
 
 OSS-Fuzz's fuzz target `compress_fuzzer` ([source](source/compress_fuzzer.c), modified; see below) over zlib 1.4 (madler/zlib at 99623ef7).
 
-check_decompress: uncompress of the input behind a synthesized 2-byte zlib header; result ignored.
+Takes inputs of 10 B to 1 MiB: a level byte (level = byte % 10), a method byte (byte % 5, with 4 read as 8), a flags byte (only its 0x20 bit is used), then the data. check_compress_level compresses the data with compress2 at that level and uncompresses it; it returns on Z_MEM_ERROR, and otherwise asserts that the round trip gives the data back. check_decompress then uncompresses the data behind a synthesized 2-byte zlib header made from the method and flags; its result is ignored.
 
 ## How this program differs from what OSS-Fuzz runs
 - Linked against zlib 1.4 at commit 99623ef7.
@@ -12,27 +12,43 @@ check_decompress: uncompress of the input behind a synthesized 2-byte zlib heade
 - In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only on its input.
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
+## The build these statements are about
+The `deviation` record in harness.yaml says what these builds are. It also says where they differ from the builds of OSS-Fuzz.
+
+- `library_commit` is `99623ef7097352da7993ba614161fd6a311e046e`: the builds use zlib at this commit.
+- `tls_backend` is `none`: the binaries link no TLS library.
+- `enable_debug` is `false`: the builds compile zlib without its `ENABLE_DEBUG` setting.
+- `unittests` is `false`: the builds compile zlib without its `UNITTESTS` setting.
+- `sanitizer` gives the sanitizers of each build:
+  - plain: no sanitizer
+  - ubsan: UndefinedBehaviorSanitizer
+  - asan: AddressSanitizer
+  - asan-ubsan: AddressSanitizer and UndefinedBehaviorSanitizer
+- `origin` (where the fuzz target comes from) is `oss-fuzz`: the fuzz target is the file of OSS-Fuzz.
+- `harness_origin` (what the harness source is) is `patched`: the build applies a patch to the harness source.
+- `architecture` is `riscv64`: the binaries are riscv64 programs.
+
 ## What the harness checks
-The harness makes no check of its own beyond not crashing. Its halts statements say only that the code it calls never crashes, hangs or trips a sanitizer. Its agreement statements say only that the code never crashes or trips a sanitizer, and allow a run that never ends. Its bound statements say only how often its builds may disagree. Its decidability statements say only that some program decides where its builds agree. Its classifier statements say only how the classifier programs of its pairs answer.
+- When neither compress2 nor uncompress fails with Z_MEM_ERROR, the uncompressed data must have the input data's length and bytes (two asserts); the data survives the zlib round trip at the input's level ([lines 28-35](source/compress_fuzzer.c#L28-L35)): assert(); confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 
 | statement | in one line | status |
 |---|---|---|
-| `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
-| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | open |
+| `plain_halts` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/plain_halts/) |
+| `ubsan_halts` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/ubsan_halts/) |
+| `asan_halts` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/asan_halts/) |
+| `asan_ubsan_halts` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0 or 2 | [proved](proofs/asan_ubsan_halts/) |
 | `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/plain_halts_any_exit/) |
-| `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
-| `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
-| `asan_ubsan_halts_any_exit` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
+| `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/ubsan_halts_any_exit/) |
+| `asan_halts_any_exit` | on every input on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/asan_halts_any_exit/) |
+| `asan_ubsan_halts_any_exit` | on every input on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/asan_ubsan_halts_any_exit/) |
 | `asan_agrees` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires | open |
 | `ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires | open |
 | `asan_ubsan_agrees` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires | open |
-| `asan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires; memory refused only when forced | open |
-| `ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires; memory refused only when forced | open |
-| `asan_ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires; memory refused only when forced | open |
+| `asan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan never fires; memory refused only when forced | [proved](proofs/asan_agrees_alloc_forced_only/) |
+| `ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; UBSan never fires; memory refused only when forced | [proved](proofs/ubsan_agrees_alloc_forced_only/) |
+| `asan_ubsan_agrees_alloc_forced_only` | on every input on which the plain build is never refused memory for exceeding 2 GiB (a premise): neither build reaches an error and both have the same set of observable behaviours; ASan+UBSan never fires; memory refused only when forced | [proved](proofs/asan_ubsan_agrees_alloc_forced_only/) |
 | `asan_disagrees_at_most` | P[plain and ASan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |
 | `ubsan_disagrees_at_most` | P[plain and UBSan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |
 | `asan_ubsan_disagrees_at_most` | P[plain and ASan+UBSan disagree] <= b under [Distribution.v](Distribution.v) | open (best proved b: none) |

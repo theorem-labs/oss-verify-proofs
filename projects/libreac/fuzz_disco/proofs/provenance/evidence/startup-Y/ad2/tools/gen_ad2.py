@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gen_ad2.py -- cgif's ASan main-entry files for one image: lib/A/AD2i.v + lib/A/AD2j.v (image A, asan) or
-lib/YD2i.v + lib/YD2j.v (image B, asan-ubsan), in the form of proofs/cgif/cgif_file_fuzzer at c8557374ad2e.
+lib/YD2i.v + lib/YD2j.v (image B, asan-ubsan), in the form of proofs/cgif/cgif_file_fuzzer at theorem-labs/oss-verify-proofs@a6839bb9e433.
 
 The donor's two files are the TEXT. This tool changes only their DATA items and computes each one from the image's
 own inputs (the rule table of the donor control run):

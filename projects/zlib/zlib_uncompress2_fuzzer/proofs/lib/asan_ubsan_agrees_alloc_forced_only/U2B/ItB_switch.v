@@ -53,7 +53,7 @@ Section P.
   Lemma it_init : forall (m : amem) (v0 v8 v16 v24 v32 v40 v56 v80 v88 v96 v104 v112 v128 v136 : word) (of : Z -> Z)
       (x1 x5 x6 x7 x10 x11 x16 x17 x25 x28 x29 x30 x31 : word),
     1 <= mx ->
-    (* [U14B] A2 2026-11-12: the 1.4 combined frame (see minv in ItB_ldefs): extra in slot 16, base in 48, the flag XFL in
+    (* the 1.4 combined frame (see minv in ItB_ldefs): extra in slot 16, base in 48, the flag XFL in
        56, the free spill v56 in 64 *)
     itb_inv SPA S F PB m1 m v0 v8 (Z_to_bv 64 (EXA ty S)) v24 v32 v40 (Z_to_bv 64 (BSA ty S)) (Z_to_bv 64 (XFL ty)) v56 (Z_to_bv 64 (it_match ty))
             v80 v88 v96 v104 v112 (Z_to_bv 64 (S + 160)) v128 v136 (Z_to_bv 64 F)
@@ -114,7 +114,7 @@ Section P.
   Proof using All.
     intros until x31. intros Hmx INV. open_ctx CX. open_inv INV. unfold bst.
     destruct (ty_cases ty S) as [(ET & ECT & EM & EEX & EBS & ENE & EL & ED) | [(ET & ECT & EM & EEX & EBS & ENE & EL & ED) | (ET & ECT & EM & EEX & EBS & ENE & EL & ED)]].
-    (* [U14B] A2 2026-11-12: zlib 1.4's switch(type) in the combined image: DISTS first (0x97308 beq s7,2 -> 0x97358), then
+    (* zlib 1.4's switch(type) in the combined image: DISTS first (0x97308 beq s7,2 -> 0x97358), then
        the flag := 1 (0x97314), LENS (0x97318 beq s7,1 -> 0x97338), default (0x9731c bnez s7), and CODES in line: null
        base / flag / extra and match = 20 (0x97320 .. 0x97334). *)
     - (* CODES *)

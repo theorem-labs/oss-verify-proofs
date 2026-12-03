@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -140,7 +141,7 @@ Section P6.
        in scope is [Hlau], stated for the section's [v].  So that premise was
        undischargeable, the [repeat match type of RF with ?P -> _] loop stopped
        on it, and [destruct] turned the rest into side goals - which is why
-       a farm round answered ":146 The variable A was not found"
+       a build-cluster round answered ":146 The variable A was not found"
        (no binder reached the split) and the next round then
        printed "RNDB-1 UNCLOSED: (valid_stack_top_va Sv48 (kb_aslr (in_kernel
        inp)) (ed_top rnd))" - [entry_launch_ok_va]'s own first conjunct

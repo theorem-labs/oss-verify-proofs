@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger, the CONFIG_RSEQ flag and the new auxv layout). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -60,7 +61,7 @@ Proof.
      at the twin site AxSumLibc.v:57 as "Cannot infer this placeholder of type
      PhdrInfo".  None of these conclusions mentions
      eb_image, so any PhdrInfo serves and the donor's dummy is the shape (bignum
-     AxSumStr.v:47-49). *)
+     AxSumStr.v:65-67). *)
   pose proof (len_k r (mkPhdrInfo 0 0 0) ρ HF 0 ltac:(lia)) as L0. change (Z.to_nat 0) with 0%nat in L0.
   pose proof (len_av r (mkPhdrInfo 0 0 0) ρ HF) as Lav. pose proof (total_arg_bytes_nonneg (dec_envp ρ)) as Hte0.
   pose proof (facts_xl r (mkPhdrInfo 0 0 0) ρ HF) as Hxl.
@@ -68,7 +69,7 @@ Proof.
   (* `as [|a0 r]` WAS the pattern.  At this revision rkind's KEntry carries a leading
      rseq flag, so this lemma's own `(r : bool)` binder is in context and Coq refuses
      the shadowing -- "r is already used", measured in bignum at :61 chars 55-56
-     (one farm round) and in the donor's AxSumLibc
+     (one build-cluster round) and in the donor's AxSumLibc
      (another).  The binder is the argv tail and is used once, on
      the next line; renaming it and that one use is the whole change. *)
   { rewrite Hta, <- L0. destruct (dec_argv ρ) as [|a0 av'] eqn:Ed; [cbn in Lav; lia|].
@@ -113,8 +114,8 @@ Proof.
      pre-repair :119, each round's sole error.  Giving
      lia the ATOM'S SIGN rather than unfolding is deliberate: R5_str0/R5_str1 on the
      next line match the FOLDED AUX_OFF, and the donor does the same at
-     AxSumLibc.v:366.  The three summand signs are derived exactly as
-     AxSumLibc.v:118-120 derives them; nothing new is assumed. *)
+     AxSumLibc.v:368.  The three summand signs are derived exactly as
+     AxSumLibc.v:120-122 derives them; nothing new is assumed. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
   assert (Hsgn : 0 <= ρ v_te /\ 0 <= ρ v_xl /\ 0 <= ρ v_g).
   { pose proof (facts_xl r ph ρ HF). pose proof (facts_g r ph ρ HF). pose proof (facts_par r ph ρ HF).
@@ -140,7 +141,7 @@ Proof.
     (* R5_str0/R5_str1 index eb_image with AsanWEb's `Let SO` (:528), the UNFOLDED
        `24 + Z.of_nat (auxv_size r) + ...`, while eb_cstr's conclusion carries the
        folded AUX_OFF: "Found no subterm matching" with exactly that index printed
-       (measured on the farm, all three
+       (measured on the build cluster, all three
        trees at :139 chars 17-58).  This is the UNFOLD tool, not the atom-sign one --
        the same distinction AxSumLibc.v records at its own R5_str0 site. *)
     intros j Hj. unfold AUX_OFF. rewrite (R5_str0 r ph ρ HF j ltac:(lia)). exact (Hnthk j Hj).
@@ -161,7 +162,7 @@ Proof.
      eb_layout supplies neither the sign of the Definition AUX_OFF (AsanWEbLoad.v:33)
      nor the sign of v_g; the `pose proof (AUX_OFF_rng r)` inside the FIRST rewrite's
      `by` is scoped to that side goal and does not reach here.  Shape copied from
-     AxSumLibc.v:366-369.  The dummy PhdrInfo is the one eb_layout already uses at :54
+     AxSumLibc.v:368-371.  The dummy PhdrInfo is the one eb_layout already uses at :56
      and is sound because neither conclusion mentions eb_image. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
   assert (Hg0 : 0 <= ρ v_g).
@@ -181,10 +182,10 @@ Proof.
        (AsanWEbLoad.v:33), so this branch's own check E1 just above already writes the
        offset parametrically as `wofZ (AUX_OFF r + 1)` and the literal matches nothing:
        "Found no subterm matching 489 mod ?M", measured in the donor as
-       a farm round printed it.  The E0 branch above is the already-ported shape
+       a build-cluster round printed it.  The E0 branch above is the already-ported shape
        copied here.  The side condition needs AUX_OFF_rng (AsanWEbLoad.v:35), because
        unfolding AUX_OFF gives lia the sign and no upper bound
-       (measured on the farm).  Removes a pin, adds none. *)
+       (measured on the build cluster).  Removes a pin, adds none. *)
     rewrite wZ_wofZ. rewrite (Z.mod_small (AUX_OFF r + 1)) by (pose proof (AUX_OFF_rng r); unfold two64; lia).
     change (1 =? 0) with false. cbv iota. rewrite Z.mod_small by (unfold two64; lia). lia.
 Qed.

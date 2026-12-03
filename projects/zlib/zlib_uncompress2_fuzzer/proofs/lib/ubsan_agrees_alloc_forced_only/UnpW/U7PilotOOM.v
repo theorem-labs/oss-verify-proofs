@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -60,7 +62,7 @@ Definition LIM : Z := target_alloc_limit.
 (* [comment removed for export] *)
 
 Section Pilot.
-  (* a worker port727 (): over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
+  (* over the launch input (argv = [a0s; path] by Hav), the ruled VLAUNCH + LOK, and
      the launch's channel reader, as S0OpenFail. The start model is Run.init_config's (with_vdso over init_model);
      fs0 names its file system; after the openat the model is model0 with fd 3 inserted (model1g), so its ledger
      is init_model's: the image's segments PLUS the vDSO pair (State.init_reserved). *)
@@ -74,7 +76,7 @@ Section Pilot.
   Variable mem0 : word -> option byte.
   Variable brk : word.
   Variable mbase : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   Variable fdata : list byte.
   Hypothesis Hav : in_argv inp = [a0s; path].
   Hypothesis Hva : valid_argv [a0s; path].
@@ -102,7 +104,7 @@ Section Pilot.
     with_tid tid (with_vdso (vdso_run_init (ed_vdso rdraw))
                    (init_model (segments_reserved RSEGS) brk mbase sp0 LIM inp)).
   Definition fs0 : Fs := m_fs model0.
-  (* a worker port727: the launch's reserved ledger (the image's segments, then the vDSO pair). *)
+  (* the launch's reserved ledger (the image's segments, then the vDSO pair). *)
   (* [comment removed for export] *)
   Definition fds1g (fd3 : FdEntry) : list (word * FdEntry) := fd_insert fds0 (Z_to_bv 64 3) fd3.
   Definition model1g (fd3 : FdEntry) : Model := with_fds (fds1g fd3) model0.
@@ -279,7 +281,7 @@ Section Pilot.
   Qed.
 
   (* [comment removed for export] *)
-  (* a worker port727 (): RefNodes.path_at's TASK_SIZE conjunct, from the launch (as S0OpenFail). *)
+  (* RefNodes.path_at's TASK_SIZE conjunct, from the launch (as S0OpenFail). *)
 
   Lemma path_noslash : path_has_slash path = false.
   Proof.

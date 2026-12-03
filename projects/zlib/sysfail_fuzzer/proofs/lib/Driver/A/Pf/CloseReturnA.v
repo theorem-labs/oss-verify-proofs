@@ -1,0 +1,144 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS GzCloseM GzStateS SysState GzBoundS SysAbsentOk AstrOk.
+Import -(notations) DslZlibS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require MState Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl AsanEmbed.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AFake_iface AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA ImplA FrameOccA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require GlobShzA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ITreeAU2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StdioFilesA RTlsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA StackA ShadowWrA LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import SASpFrame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmCells VmRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require PenvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require TrampSysStmtSA SchedRepSA GzCallA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibDSA LibBlkMapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require TrampSysStmt GzLocaleP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require Stdio_kit.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Callee6a FrameA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require ShadowKitA A_minvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.    
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+#[local] Abbreviation aptrA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+#[local] Abbreviation DS := (dstate aptrA zt zobj).
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverClosePreA DriverRuntimeKitA DriverCloseDepthA LibRepA LblNoDupA GzRhinvCA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ArmStmtSAx GzCallInstSA GzCloseFullSA GzRepsCA LibRepFullA LocPin0SA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface AInstanceFSA AciLocaleSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzCloseRunS GzStateBlkA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzStateA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require GzStateP.
+From stdpp Require base.
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipCloseOutcome GzipCloseTables GzipCloseBlocks ZHooksS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require DriverCloseEntryA DriverCloseLibraryA DriverCloseReturnA KillKitSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CoreCallsA GzHeapCloseA DriverClosePostA GzArmCallSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require kill_stmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU Require ZtInvU.
+
+Section Return.
+  Context {rc : runConstT}.
+  Variable resv : list (Z * Z).
+  Local Notation wz := (Z_to_bv 64).
+  Local Notation AI := (@AInstanceFSA.AI_SA rc).
+  Local Notation HP := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.hpA.
+  Local Notation depth := DriverCloseDepthA.depth.
+  Local Notation emptyrep := (fun (_ : mem) (_ : DS) (_ : list Z) (_ _ : list ablk3) => True).
+  #[local] Abbreviation ws g d lbl p := (fun a => GzStateBlkA.gzfpA (LibBlkMapA.bmapA (d_blocks d) lbl) p g a \/
+                                     GzStateBlkA.gz_blks_fpA (LibBlkMapA.bmapA (d_blocks d) lbl) [GzStateS.gz_self g] a).
+  Local Notation LR := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.LibRepFullA.librepFullA.
+
+  Definition pending F RNG d s m c LA LBL i :=
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.MemInvAo emptyrep HP AI F RNG d s m c LA LBL (wz (zt_errno (d_t d))) /\
+    LR m (hclr i d) (set_nthN i (pws c) 0) LA LBL.
+
+  Theorem from_call F RNG i pv g (d : DS) s m c LA LBL ra sp fc gh ps a s' RNG' ms'
+    gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 :
+    actx_siteA F -> fpA F RNG -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.A_minvA.MemInvAo LR HP AI F RNG d s m c LA LBL (wz (zt_errno (d_t d))) ->
+    dinv d -> h_p (nthN i (d_h d) h_empty) = Some (ZO_gz g) ->
+    ac_sp F - ARM_STACK_A + depth <= bv_unsigned sp <= ac_sp F -> tp = wz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ATP ->
+    DriverCloseEntryA.close_pre resv (ac_L F) RNG m s d (ac_lb F ++ LA) LBL (ac_fk F) pv g ra sp tp fc (ac_lo F) (ac_ab F) ->
+    let d' := GzipCloseOutcome.after gh d ps in
+    d_blocks d' = LibBlkMapA.bremsA (GzStateS.gz_blks g) (d_blocks d) ->
+    0 <= d_alloc_n d' < 2^31 -> ZtInvU.ztinv (hclr i d') -> psa_so s' = psa_so s ->
+    GzCloseFullSA.gzclose_post_sA (GzCallInstSA.gzc_AHEAPA AI) (GzCallInstSA.gzc_apresA AI)
+      GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_sched_fpA GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_cellsA
+      GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_sys_fpA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA depth
+      ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 (ac_L F) RNG (ac_lb F ++ LA) LBL (ac_fk F) (ac_lo F) m
+      (LibBlkMapA.bmapA (d_blocks d) LBL) pv g (ac_ab F) (a,d') s' RNG' ms' ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AFpZone.fpk (ac_L F) RNG RNG' /\
+    exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 FR fc' m' LBL',
+     ms'=MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz a) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+      FR (ret_pc ra) fc' None m' (seg_rom psegsAS) /\
+     frm0 fc' /\ pending F RNG' d' s' m' c LA LBL' i /\
+     presFA AI F (fun _=>False) m m' /\
+     (forall x,bv_unsigned sp<=x<2^47 -> m' (wa x)=m (wa x)) /\ dinv d'.
+  Proof.
+    intros site fp mo di slot stack -> pre d' released bounded zt stdout got.
+    pose proof (DriverCloseEntryA.owned_window resv _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ pre) as window.
+    pose proof (GzHeapCloseA.change_rep LR emptyrep _ _ _ _ _ _ _ _ _ mo I) as opened.
+    pose proof mo as (_ & rel & _ & _ & _ & heap & (HA & lr) & _).
+    pose proof lr as (_ & _ & lrel & _ & _ & _ & h16 & _).
+    assert (index : (N.to_nat i < 16)%nat).
+    { rewrite nthN_nth in slot. destruct (Nat.lt_ge_cases (N.to_nat i) 16); [assumption|].
+      rewrite nth_overflow in slot by lia. discriminate. }
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LblNoDupA.lbl_ptr_nodupA (ac_lb F) LA LBL (ac_fk F) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_hb_ids AI _ _ _ _ _ heap)) as ptrs.
+    pose proof (proj2 (di_ids _ di)) as ids.
+    destruct got as (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & FR & fc' & m' & lbl' &
+                     machine & cpost & keep).
+    pose proof cpost as ((fpk & _ & _ & _ & heap' & lrel' & _) & _).
+    rewrite GzArmCallSA.gz_blocks_armA in heap'. rewrite released in lrel'.
+    assert (ptrs' : List.NoDup (map (fun k : ablk3 => fst (fst k)) lbl')).
+    { apply (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LblNoDupA.lbl_ptr_nodupA (ac_lb F) LA lbl' (ac_fk F)).
+      exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_hb_ids AI _ _ _ _ _ heap'). }
+    pose proof (GzipCloseTables.lbl_after_closeK (GzStateS.gz_blks g) (d_blocks d) LBL lbl' lrel ids ptrs lrel' ptrs' keep) as removed.
+    assert (off : forall x, LibBlkMapA.in_ablk3 lbl' x -> ~ ws g d LBL pv x).
+    { rewrite removed. eapply GzipCloseBlocks.outside_survivors; [exact lrel|exact ids|exact ptrs| |exact window].
+      intros b k hb hk different.
+      assert (in_old : forall z, In z LBL -> In (to_ablock z) (LBa F LA LBL)).
+      { intros z hz. apply in_or_app; left; apply in_map; apply in_or_app; right; apply in_or_app; now right. }
+      eapply (blkA_disjoint AI _ _ _ F LA LBL m (to_ablock b) (to_ablock k) heap (in_old b hb) (in_old k hk)).
+      destruct b as [[? ?] ?], k as [[? ?] ?]. intros eq. injection eq. congruence. }
+    assert (n0 : 0 < depth) by exact (proj1 DriverCloseDepthA.room).
+    replace sp with (Z_to_bv 64 (bv_unsigned sp)) in cpost by apply Z_to_bv_bv_unsigned.
+    destruct (DriverCloseReturnA.post F RNG RNG' d d' s s' m m' c LA LBL lbl' (ws g d LBL pv) (bv_unsigned sp) depth fc' 0
+      site fp n0 (proj1 stack) (proj2 stack) opened cpost
+      ltac:(intros x hx; destruct (window x hx) as (b & k & _ & e & r); left; exists k; split; [exact (LibBlkMapA.bmapA_In _ _ _ _ e)|exact r])
+      ltac:(lia) (DriverCloseReturnA.output_buffer m') ltac:(unfold GzArmCallSA.zlift_exitA,d',GzipCloseOutcome.after;destruct gh,d;reflexivity) bounded stdout I)
+      as (opened' & preserved & above & arena & lib & round & _ & after_ids).
+    assert (library : LR m' (hclr i d') (set_nthN i (pws c) 0) LA lbl').
+    { exists HA.
+      pose proof (DriverCloseLibraryA.drop HA m m' d (hclr i d') (pws c) LA LBL i g
+        (ZHooksS.gs_sys gh) (ZHooksS.gs_errno gh) lr ltac:(lia) slot eq_refl eq_refl released ids zt) as drop.
+      change (lbl'=OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp.LibRepA.lremsA (GzStateS.gz_blks g) (d_blocks d) LBL) in removed.
+      rewrite <-removed in drop. apply drop. apply lib;[rewrite removed; intros k hk; exact (GzipCloseTables.in_lremsK (GzStateS.gz_blks g) (d_blocks d) LBL k hk)|exact off]. }
+    split;[exact fpk|]. exists t0,t1,t2,a1,a2,a3,a4,a5,a6,a7,t3,t4,t5,t6,FR,fc',m',lbl'.
+    split;[exact machine|]. split;[exact round|]. split;[exact (conj opened' library)|]. split;[exact preserved|]. split;[exact above|].
+    constructor;[exact (proj1 (proj2 (proj2 opened')))|exact (di_live _ di)|exact (di_arena _ di)|exact (di_h0 _ di)|exact (di_bytes _ di)|exact after_ids].
+  Qed.
+End Return.

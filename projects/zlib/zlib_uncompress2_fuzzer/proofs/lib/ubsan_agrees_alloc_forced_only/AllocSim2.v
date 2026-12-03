@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/AllocSim2.v at fb0c460ce74d *)
 (** * Common.AllocSim2 — mixed-allocator equivalence glue.
 
     TRUST BOUNDARY: shared proof library, not the trusted specification.

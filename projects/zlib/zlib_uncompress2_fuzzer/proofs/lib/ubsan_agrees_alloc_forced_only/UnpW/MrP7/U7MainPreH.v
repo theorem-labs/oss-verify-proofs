@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -21,8 +23,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM02. Import MM02. Import MM02.Malloc_ifaceP.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image InitMem Nodes.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require Import PImg RMallocRep RMallocTree RMalloc_iface RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require PImgRun.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require PImgRun.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import PState. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KInv. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KLink. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KEv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.ProgDeps. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM13. Import MM13. Import MM13.MallocBlocks.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
@@ -49,7 +51,7 @@ Proof.
   - apply wr_at_of_store_ok; assumption.
 Qed.
 
-(* a worker port727 (): the auxv as rauxv_ok states it. [auxv_vals] lists StackLayout.auxv_entries' values in
+(* the auxv as rauxv_ok states it. [auxv_vals] lists StackLayout.auxv_entries' values in
    its own order (the flush port's VS, Plain/RDriver_kit rauxv_ok_init); u64s_rauxv_list says rauxv_list over them
    serializes to auxv_bytes, for either CONFIG_RSEQ value. *)
 Definition auxv_vals (la : LaunchAuxv) (ph : PhdrInfo) (entry uid gid hw xfn : word) : list Z :=
@@ -76,10 +78,10 @@ Proof. intros vs r z. unfold rauxv_list, auxv_count. rewrite length_map. destruc
 
 Section ME.
 Context {rc : runConstT}.
-(* a worker port727 (): the launch is one ProcInput (S8Startup / S8StartupDefs as a worker ported them):
+(* the launch is one ProcInput (S8Startup / S8StartupDefs as ported them):
    av / ev / uid / hw are its fields; the main entry also names the launch's mmap base. *)
 Variables (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (tid : word).
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
 Local Notation av := (in_argv inp) (only parsing).
 Local Notation ev := (in_envp inp) (only parsing).
 Local Notation uid := (in_uid inp) (only parsing).
@@ -94,7 +96,7 @@ Hypothesis HSEC : SECRET = bv_unsigned (DrawDefs.secret_w rdraw).   (* [comment 
 Hypothesis HATOP : ATOP = bv_unsigned sp0 - 8388608.
 Hypothesis Hve : valid_envp ev.
 Hypothesis Hal : bv_unsigned sp0 mod 16 = 0.
-(* a worker port727 (): the launch facts RefLayout's 727 layout reads (me_rauxv only uses them). *)
+(* the launch facts RefLayout's 727 layout reads (me_rauxv only uses them). *)
 Variable brk : word.
 Hypothesis Hvl : valid_launch inp.
 Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp0 brk mbase rdraw) inp.
@@ -102,7 +104,7 @@ Local Notation ENTW := (Z_to_bv 64 (Z.of_N TgtO_zlib_uncompress2_fuzzer_ubsan.M.
 (* [comment removed for export] *)
 Variable M : word -> option byte.
 Hypothesis AG : forall a : word, bv_unsigned a < 0x95000 -> M a = mem a.
-Hypothesis AGv : forall a : word, bv_unsigned a < bv_unsigned sp0 - 8388608 -> M a = mem a.   (* a worker (A1) route (A): below the 8 MiB stack area, where the vDSO pair lies *)
+Hypothesis AGv : forall a : word, bv_unsigned a < bv_unsigned sp0 - 8388608 -> M a = mem a.   (* route (A): below the 8 MiB stack area, where the vDSO pair lies *)
 Hypothesis AGhi : forall a : word, bv_unsigned sp0 <= bv_unsigned a -> M a = mem a.   (* [comment removed for export] *)
 Hypothesis GR : OS.mem_grows mem M.                                                  (* [comment removed for export] *)
 
@@ -150,7 +152,7 @@ Qed.
 Lemma me_statics_none : forall a : word, 0x94568 <= bv_unsigned a < 0x94910 -> M a = None.
 Proof. intros a Ha. rewrite me_below by lia. apply D_main_none. lia. Qed.
 
-(* a worker (A1) route (A): over the launch's own run (the section's RC_a1_1), M holds no byte on a read-only
+(* route (A): over the launch's own run (the section's RC_a1_1), M holds no byte on a read-only
    range: not on the image's (D_main is None there), nor on the vDSO pair, which lies below sp0 - 8 MiB, where
    M = mem (AGv) = D_main (main_entry_mem_data) = None. *)
 Lemma me_mem_inv : mem_inv (run_segments psegs rc_inp rc_sp rc_mb) M.
@@ -314,7 +316,7 @@ Proof. rewrite HCAN. cell_hit (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib
 
 (* [comment removed for export] *)
 Theorem main_entry_RHEAP :
-  RHEAP (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) [] M /\ rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M RAUXV_CELL [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7StartupDefs.auxv_w sp0 inp)].  (* a worker (B1) *)
+  RHEAP (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) [] M /\ rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M RAUXV_CELL [C8 (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7StartupDefs.auxv_w sp0 inp)].
 Proof.
   apply RHEAP_init_proof.
   - exact me_statics_none.
@@ -335,7 +337,7 @@ Lemma me_errno : rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M RERRNO [C4 (
 Proof. unfold RERRNO. cell_miss. Qed.
 
 (* [comment removed for export] *)
-(* a worker port727 (): the ruled stack figure. The launch maps [sp0 - 6144513, sp0) (S8Startup
+(* the ruled stack figure. The launch maps [sp0 - 6144513, sp0) (S8Startup
    main_entry_store_ok_win), not the whole 8 MiB below sp0; ATOP (= sp0 - 8388608, the heap ceiling) stays, and the
    malloc call's stack bound [lo] (call_pre: ATOP <= lo) is this figure. *)
 Lemma me_stk : forall hi, hi <= bv_unsigned sp0 -> stk (run_segments psegs rc_inp rc_sp rc_mb) M (bv_unsigned sp0 - 6144513) hi.
@@ -347,7 +349,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-(* a worker port727 (): the image above sp0 is Linux's whole block (StackLayout.entry_stack_image over the
+(* the image above sp0 is Linux's whole block (StackLayout.entry_stack_image over the
    launch); S8Startup's main_entry reads it through wrap_mem, ArgvEnv peels the wrapper. *)
 Lemma me_rdn_above : forall (a : word) n, bv_unsigned sp0 <= bv_unsigned a -> bv_unsigned a + Z.of_nat n <= 2^64 ->
   OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M a n
@@ -362,8 +364,8 @@ Proof.
   apply OP.rdn_ext; [exact Hn|]. intros x Hx. apply AGhi. lia.
 Qed.
 
-(* a worker port727 (): the auxv mallocng's __malloc_init scans is Linux's whole vector, StackLayout.auxv_entries
-   (27 pairs, 29 under CONFIG_RSEQ: the keys rauxv_list states, PlainS8/RMallocTree as carried from row 27's port).
+(* the auxv mallocng's __malloc_init scans is Linux's whole vector, StackLayout.auxv_entries
+   (27 pairs, 29 under CONFIG_RSEQ: the keys rauxv_list states, PlainS8/RMallocTree as carried from the source text's port).
    Its values are the launch's, read off RefLayout's 727 layout through me_rdn_above; the VALUES list [VS] is the
    flush port's (Plain/RDriver_kit rauxv_ok_init), in auxv_entries' order. The launch facts (Hvl / Hlau / brk) enter
    here only. *)
@@ -422,7 +424,7 @@ Proof.
   cbn [reserved_top]. destruct Hin as [<-|Hin]; cbn [fst snd]; [lia|]. specialize (IH e Hin). lia.
 Qed.
 
-(* a worker port727 (): KL (Spec/KLink) reads only minv, m_halted, m_vmmaps and m_kernel, so it carries to any
+(* KL (Spec/KLink) reads only minv, m_halted, m_vmmaps and m_kernel, so it carries to any
    model that agrees with a KL model on those four. Run.init_config's start model is
    with_vdso (vdso_run_init (ed_vdso draw)) (init_model ..), and the read chain's models add with_tid / with_fds on top:
    none of the three touches m_vmmaps, m_kernel or m_halted. *)
@@ -434,7 +436,7 @@ Proof.
   constructor; rewrite ?Ev, ?Ek; assumption.
 Qed.
 
-(* a worker port727 (): the start ledger is init_model's (the image's reservations, then the vDSO pair,
+(* the start ledger is init_model's (the image's reservations, then the vDSO pair,
    State.init_reserved); KLink's KL_init proves KL there, KL_transfer carries it to [mo]. The heap's ghost ledger stays
    [led_init (reservedZ segs) atop]: KLink's kl_resv splits vm_reserved into the image part (= reservedZ) and the
    vDSO pair above start_brk. *)
@@ -449,7 +451,7 @@ Lemma KL_init_vm_gen : forall segs (mo : Model) (brk0 mbase sp : word) lim (inp 
   reserved_top (segments_reserved segs) + brk_aslr_max + 4 * PGSZ <= alloc_ceiling_lo ->
   reserved_top (segments_reserved segs) + brk_aslr_max <= 2 ^ 33 ->
   mmap_base_min <= bv_unsigned mbase -> in_channel_reader inp = true ->
-  KL (led_init (reservedZ segs ++ RunHit.vdso_resvZ inp sp mbase) atop) 0 mo.  (* a worker (B1): the ledger holds the vDSO pair *)
+  KL (led_init (reservedZ segs ++ RunHit.vdso_resvZ inp sp mbase) atop) 0 mo.  (* the ledger holds the vDSO pair *)
 Proof.
   intros segs mo brk0 mbase sp lim inp atop Evm Ek MI Eh Hb Hpos Hsp Eatop Hceil Hlow Hmb Hrd.
   apply (KL_transfer _ _ (init_model (segments_reserved segs) brk0 mbase sp lim inp) mo);
@@ -465,16 +467,16 @@ Lemma KL_init_vm : forall (mo : Model) (brk0 mbase sp : word) lim (inp : ProcInp
   sp_window_lo <= bv_unsigned sp <= sp_window_hi ->
   atop = bv_unsigned sp - stack_max_size ->
   mmap_base_min <= bv_unsigned mbase -> in_channel_reader inp = true ->
-  KL (led_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) atop) 0 mo.  (* a worker (B1) *)
+  KL (led_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) atop) 0 mo.
 Proof.
   intros mo brk0 mbase sp lim inp atop Evm Ek MI Eh Hb Hsp Eatop Hmb Hrd.
-  apply (KL_init_vm_gen psegs mo brk0 mbase sp lim inp atop Evm Ek MI Eh Hb); [ | exact Hsp | exact Eatop | | | exact Hmb | exact Hrd].  (* a worker (A1): the kernel ledger's segments are the IMAGE's (segments_reserved / reservedZ), not the run's *)
+  apply (KL_init_vm_gen psegs mo brk0 mbase sp lim inp atop Evm Ek MI Eh Hb); [ | exact Hsp | exact Eatop | | | exact Hmb | exact Hrd].  (* the kernel ledger's segments are the IMAGE's (segments_reserved / reservedZ), not the run's *)
   - rewrite reserved_top_plain. lia.
   - rewrite reserved_top_plain, alloc_ceiling_lo_val. unfold brk_aslr_max, PGSZ. lia.
   - rewrite reserved_top_plain. unfold brk_aslr_max. lia.
 Qed.
 
-(* a worker port727 (): the start model's VM state is init_model's (a worker's m1_vmmaps: RES = init_reserved)
+(* the start model's VM state is init_model's (the m1_vmmaps: RES = init_reserved)
    and its kernel build the launch's; the launch's channel reader feeds minv_init through KL_init. *)
 Lemma OWN_init_vm : forall (G : PState -> Model -> Prop) (mo : Model) (brk0 mbase sp : word) lim (inp : ProcInput),
   m_vmmaps mo = m_vmmaps (init_model (segments_reserved psegs) brk0 mbase sp lim inp) ->
@@ -483,11 +485,11 @@ Lemma OWN_init_vm : forall (G : PState -> Model -> Prop) (mo : Model) (brk0 mbas
   sp_window_lo <= bv_unsigned sp <= sp_window_hi ->
   ATOP = bv_unsigned sp - stack_max_size ->
   mmap_base_min <= bv_unsigned mbase -> in_channel_reader inp = true ->
-  G (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) ATOP) mo ->  (* a worker (B1) *)
+  G (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) ATOP) mo ->
   OWN [] G (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) ATOP) mo.
 Proof.
   intros G mo brk0 mbase sp lim inp Evm Ek MI Eh Hb Hsp Ea Hmb Hrd HG. split; [|split; [constructor | exact HG]].
-  exists (led_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) ATOP). split; [|split].  (* a worker (B1) *)
+  exists (led_init (reservedZ psegs ++ RunHit.vdso_resvZ inp sp mbase) ATOP). split; [|split].
   - apply creach_init. pose proof atop_range. unfold atop_hi. lia.
   - exact (KL_init_vm mo brk0 mbase sp lim inp ATOP Evm Ek MI Eh Hb Hsp Ea Hmb Hrd).
   - intros x [].

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the run's CONFIG_RSEQ flag RZ added as a section variable and passed to x_stmt; the proofs are unchanged; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/AS/AsanPlanSoundSums.v, lines 608-619, 1584-1608, 1806. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -615,7 +616,7 @@ Variable LIMIT : Z.
    when both values are reachable.  Nothing else in this section mentions it,
    so no other export's argument list moves.  Without it [SINV] landed in the
    [Z] slot: "The term SINV has type env -> (word -> option byte) -> Prop
-   while it is expected to have type Z" (a farm round). *)
+   while it is expected to have type Z" (a build-cluster round). *)
 Variable RZ : Z.
 Hypothesis SEGS_wx : wx_segs_nowrap SEGS.
 Hypothesis SEGS_in_hull : forall a : word, in_hull A (bv_unsigned a) = false -> find_segment SEGS (bv_unsigned a) 1 = None.

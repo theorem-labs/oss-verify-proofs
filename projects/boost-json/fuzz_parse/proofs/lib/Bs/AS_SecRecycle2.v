@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: statements written out as text. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -45,14 +46,14 @@ Definition ps0_model : ltac2:(zQ "20!m7!s6>2mo$1>1a$0>3msz$0>3mo'$1P") := ltac2:
 (* [comment removed for export] *)
 (* LPS revision repair (75d69e00, checker 2c6b6db8).  rs_model written out as explicit text
    (rule 11; never re-encoded), transcribed from `Print rs_model` of the encoded definition in
-   a farm round, with EXACTLY ONE conjunct changed: vm_maps was
+   a build-cluster round, with EXACTLY ONE conjunct changed: vm_maps was
      vm_maps h' = map_remove (vm_maps h) (wz a)
    which is what munmap_modelL produced BEFORE the revision.  At 75d69e00 it produces
    maps_subtract (LazyLedger.v:567-572), and the two are NOT equal: LazyLedger.v:541
    maps_subtract_rm_nz gives equality only under a `nz_at` filter, and nz_at (:456) drops the
    ZERO-SIZE entries based at a + msz, which nothing rules out - entry_nowrap is `hi e <= 2^64`
    and nooverlap's `hi e <= lo e' \/ hi e' <= lo e` is satisfied BOTH ways by an empty interval
-   (all four printed in a farm round).  So the old claim is false at the
+   (all four printed in a build-cluster round).  So the old claim is false at the
    revision, not merely unproved.
    The intended form is the file's own next conjunct: vm_noaccess already reads
    `maps_subtract (vm_noaccess h) a (a + msz)`, i.e. this definition was half-ported.

@@ -1,11 +1,13 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -79,7 +81,7 @@ Lemma ucnt_O : sx32 ((two64 - Z.of_nat 1 + 1) mod two32) = 0.
 Proof. reflexivity. Qed.
 
 Section UADL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (m rom : word -> option byte) (adr0 len0 : Z).
   Hypothesis Himg : img_ok m.
   Hypothesis Hrd : forall i, 0 <= i < len0 -> exists b : byte, rdn (LinuxProcessSemantics.LinuxProcessSem.Run.run_segments USEGS rc_inp rc_sp rc_mb) m (Z_to_bv 64 (adr0 + i)) 1 = Some [b].
@@ -179,7 +181,7 @@ Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
       stepz F_17cfc D_17cfc.
       stepz F_17d00 D_17d00. rewrite (csub_machine (lo16 a + BA adr0)) by (lia || reflexivity).
       stepz F_17d04 D_17d04.
-      (* a worker (A1): BA's RunCtx is resolved at the end of the term, AFTER a term-level ltac:(lia) runs *)
+      (* BA's RunCtx is resolved at the end of the term, AFTER a term-level ltac:(lia) runs *)
       pose proof (csub_nonneg (lo16 a + BA adr0)) as Hc1. specialize (Hc1 ltac:(lia)).
       stepi F_17d08 D_17d08; znorm. rewrite (zv_sltu 65520 (csub (lo16 a + BA adr0) + hi16 a)) by lia.
       stepz F_17d0c D_17d0c.

@@ -1,0 +1,26 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface DeflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require AdlerModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA ZdStmtA ZdSetDictA14.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdRdiDefU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zd Require ZdRdiBsU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdRdiSdU.
+Open Scope Z_scope.
+
+ 
+Lemma bsroom_sdA : forall (m : word -> option byte) L HA pv z ds, ZdRepA.srep_defA m L HA pv z ds ->
+  ds_strstart ds - ds_block_start ds <= 2^61.
+Proof. intros m L HA pv z ds (ds2 & _ & _ & _ & _ & _ & RD). exact (ZdRdiBsU.bsroom_rdi ds z RD). Qed.
+
+ 
+Lemma adler_sdA : forall (m : word -> option byte) L HA pv z ds, ZdRepA.srep_defA m L HA pv z ds ->
+  ds_wrap ds = 1 -> AdlerModel.adler_canon (zs_adler z).
+Proof.
+  intros m L HA pv z ds (ds2 & _ & _ & _ & _ & _ & RD) W. destruct RD as (_ & _ & _ & _ & (_ & AC) & _).
+  exact (AC W).
+Qed.
+
+ 
+Theorem deflateSetDictionary_stmtA_okA {rc : runConstT} : ZdStmtA.deflateSetDictionary_stmtA.
+Proof. exact (ZdSetDictA14.deflateSetDictionary_stmtA_ok bsroom_sdA adler_sdA ZdRdiSdU.rdi_setdict). Qed.

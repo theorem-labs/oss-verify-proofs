@@ -26,6 +26,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a2.v, with its module names changed; 165 of its 260 lines of code are new or changed and 388 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-pw/fuzz_segconf/lib/A/Prog/pf_a10b_j.v; 564 of its 643 lines of code are new or changed and 181 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the comment on the code gives the run from ROLEV 0x88840 to the snprintf call 0x88888 as 19 instructions, where it said 20; its line references point at the lines they name. *)
 (* reac-pw/fuzz_segconf, image A (fuzz_segconf.asan): the store piece of segment A10b of reac_segconf_parse_file's
    walk, pa10_s_ok : PA10_S B (lib/A/Prog/pf_a10b_k.v: HA_JOIN n -> H_ROLEV n). Part of segment A10b's proof, by
    the G3 walk owner, 2026-10-30. proves no function (kind: segment lemma); the walk's rule-24 record is the
@@ -33,7 +34,7 @@
    none: written new).
 
    THE CODE (the excerpt reac_segconf_parse_file.fuzz_segconf.asan.s in records/segp/dis/ at that commit), ROLEV
-   0x88840 .. the snprintf call 0x88888, 20
+   0x88840 .. the snprintf call 0x88888, 19
    instructions, checks 31 and 32, one call:
      0x88840 addi a0,s4,0x10; srli a1,a0,3; add a1,a1,s6; lb a1,0(a1); bnez a1,0x88a70   check 31 (store4 role)
      0x88854 sw s3,0x10(s4)                                                              role = r
@@ -51,7 +52,7 @@
    lib/A/Prog/pf_a8b_t.v (pfa8b_aj_snprintf_atSF with pfa8b_FR_s_regs, FR_cmd at "%s" with one string
    argument). PaFx.aj_art_blk_atF does NOT fit this call: it asks every byte of the destination's heap block
    to be in the footprint seg_spec.RC_PARSE_W c, which does not cover c's whole 16616 bytes. The snprintf post
-   (RtPFCmd.v:342-343) keeps EVERY byte outside the destination [d, d + sn_len) and the scratch window, so the
+   (RtPFCmd.v:349-350) keeps EVERY byte outside the destination [d, d + sn_len) and the scratch window, so the
    cut's facts are carried by that keep clause and the run's frame_of over this piece's write set p10_W (the
    stack below s1, seg[gi]'s role / role_set words, seg[gi].role_file): no SSPX, no VRO. The block's new
    bytes give sa_rconf of the updated record by pf_a10b_f.a10b_rconf_role, and H_JOIN at the FP state the
@@ -167,7 +168,7 @@ Section d. Context {rc : YM05.RunCeil} {SK : YI16.sink_head} {PI : PAImg seg_lis
 #[local] Notation SIG s := (@pa_sigma _ seg_listing PI s).
 #[local] Notation rdW W mem := (aview SEGS (w_H W) mem).
 Variable B : asyms.
-(* row 4 of the interceptor owner's interface, at the listing's snprintf trampoline (pf_pieces.v:672-673) *)
+(* row 4 of the interceptor owner's interface, at the listing's snprintf trampoline (pf_pieces.v:675-676) *)
 Hypothesis ASNPRINTF : forall fx0 : YK11.FPState,
   @RtFormat.asnprintf_realizes fx0 rc SEGS B (SIG SS___interceptor_trampoline_snprintf) gotwA guardA.
 (* the listing's object atoms (SegObj.v): the format "%s" is A_OBJ 35 *)

@@ -1,0 +1,168 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_fast_fill.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 118 of its 158 lines of code are new or changed and 51 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_kit Zg_defl_iface
+  Zg_slow_frame.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
+  RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSafeW.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzDA Require Import DA_Model Rl_kit Rl_model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.P Require Import Zg_slow_frameW. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzDA Require Import Rl_modelW.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section RFILL.
+Variables (L : dlay) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : slow_ctx L inp rest0 lo r me.
+Hypothesis HFW : fill_window_stmtg.
+
+(** match_length = 0, then the scan guard (the code after the fill call, 0x1b060, and without it, 0x1b074) *)
+Lemma rle_mlz : forall (Q : machine_state -> Prop) (X1 : deflate_state) (after : bool)
+    (y1 y5 y6 y7 y10 y12 y13 y14 y15 y16 y17 y18 y19 y26 y28 y29 y30 y31 : word) (m : mem),
+  RINV L rest0 lo r me X1 m -> 1 <= ds_lookahead X1 < 2^31 ->
+  trip_inv X1 -> ds_w_size X1 = 32768 -> ds_lit_bufsize X1 = 16384 ->
+  (after = false -> 259 <= ds_lookahead X1) ->
+  ((ds_lookahead X1 < MIN_MATCH \/ ds_strstart X1 = 0) -> RKL L flush rest0 lo r F fc me Q (set_match_length X1 0)) ->
+  (MIN_MATCH <= ds_lookahead X1 -> 0 < ds_strstart X1 -> RKS L flush rest0 lo r F fc me Q (set_match_length X1 0)) ->
+  evt psegs Q (MS (rleR L flush r y1 y5 y6 y7 y10 (wz (ds_lookahead X1)) y12 y13 y14 y15 y16 y17 y18 y19 y26 y28 y29 y30 y31)
+                  F (wz (if after then 0x1b464 else 0x1b478)) fc None m (seg_rom psegs)).
+Proof.
+  intros Q X1 after. intros until m. intros (DR & DOUT & ROOM & [j0 FR] & STK & MU & WM & MI) RLA TI WS LBS AFT KL KS.
+  pose proof (ti_str _ TI) as RSS0. pose proof (ti_sl _ TI) as RSL. pose proof (ti_sn _ TI) as RSN.
+  rewrite WS in RSL. rewrite LBS in RSN. clear TI.
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. clear SP16.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1].
+  open_A GA. open_D GD.
+  lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  unfold rleR. unfold rle_frame in FR. unfold slow_W in MU.
+  unfold RKL, RKS, rleR, Z_RLE_LIT, Z_RLE_SCAN in KL, KS.
+  name_mem mA.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] mA) as MUf. pose proof (wmono_refl psegs mA) as WMf.
+  (* the two copies of the code (after the fill, and without it) differ only in the guard *)
+  destruct after; cbn iota.
+  - zs. zs. name_mem mB.
+    assert (SI : RINV L rest0 lo r me (set_match_length X1 0) mB).
+    { tr_groups MUf WMf.
+      split; [split|].
+      - exact ZS.
+      - constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA | exact GB| exact GC| do 5 eexists; exact GD
+          | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+          | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens_set LENS | exact LAY1].
+      - split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+        split; [exists j0; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+    zstep. if_cases K3; zify_cond K3; rewrite ?unsigned_lit in K3 by lia.
+    + zs. eapply (KL ltac:(unfold MIN_MATCH; lia)). exact SI.
+    + zstep. if_cases KZ; zify_cond KZ; rewrite ?unsigned_lit in KZ by lia.
+      * eapply (KS ltac:(unfold MIN_MATCH; lia) ltac:(lia)). exact SI.
+      * zs. zs. eapply (KL ltac:(lia)). exact SI.
+  - zs. zs. name_mem mB.
+    assert (SI : RINV L rest0 lo r me (set_match_length X1 0) mB).
+    { tr_groups MUf WMf.
+      split; [split|].
+      - exact ZS.
+      - constructor; [do 5 eexists; unfold dsA_cells; dsred; close_cells GA | exact GB| exact GC| do 5 eexists; exact GD
+          | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep
+          | exact Gwin| exact Gprev| exact Ghead| exact Gpend| close_lens_set LENS | exact LAY1].
+      - split; [apply (dout_munch _ mA mB L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia|]. split; [exact ROOM|].
+        split; [exists j0; exact FR|]. split; [exact STK|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+    zstep. if_cases KZ; zify_cond KZ; rewrite ?unsigned_lit in KZ by lia.
+    + zs. eapply (KL ltac:(lia)). exact SI.
+    + eapply (KS ltac:(specialize (AFT eq_refl); unfold MIN_MATCH; lia) ltac:(lia)). exact SI.
+Qed.
+
+Lemma rle_fill : forall (Q : machine_state -> Prop) (X : deflate_state),
+  SCFGgW inp X -> rle_trip_ok 32768 32768 X flush -> 0 <= flush <= 5 ->
+  cs_avail_in (ds_strm X) < 2^31 -> din_tie inp X ->
+  (forall X1, rl_fill X flush = (X1, Some (LRet need_more)) -> RKret L rest0 lo r F fc me Q 0 X1) ->
+  (forall X1, rl_fill X flush = (X1, Some LBreak) -> RK L flush rest0 lo r F fc me Q Z_RLE_TAIL X1) ->
+  (forall X1, rl_fill X flush = (X1, None) -> (ds_lookahead X1 < MIN_MATCH \/ ds_strstart X1 = 0) ->
+     RKL L flush rest0 lo r F fc me Q (set_match_length X1 0)) ->
+  (forall X1, rl_fill X flush = (X1, None) -> MIN_MATCH <= ds_lookahead X1 -> 0 < ds_strstart X1 ->
+     RKS L flush rest0 lo r F fc me Q (set_match_length X1 0)) ->
+  RK L flush rest0 lo r F fc me Q Z_RLE_HEAD X.
+Proof.
+  intros Q X C (RLA & FWOK & RLA1 & HOK) HFL AIN TIE KRET KTAIL KLIT KSCAN.
+  assert (SSB : forall X1, rl_fill X flush = (X1, None) -> trip_inv X1 /\ ds_w_size X1 = 32768 /\ ds_lit_bufsize X1 = 16384).
+  { intros X1 E. destruct (rl_fill_framegW inp X flush C FWOK) as [CF _]. rewrite E in CF. cbn [fst] in CF.
+    rewrite E in HOK. cbn [fst snd] in HOK. specialize (HOK eq_refl). cbv zeta in HOK.
+    destruct HOK as (TI & _). split; [exact TI|]. split; [exact (gw_ws _ _ CF)| exact (gw_lbs _ _ CF)]. }
+  clear HOK.
+  unfold RK. intros until m'. intros SI0. pose proof SI0 as (DR & DOUT & ROOM & [j0 FR] & STK & MU & WM & MI). rename m' into m.
+  pose proof CTX as CTX'. destruct CTX' as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_SLOW_STACK in LOsp. apply box in SP16.
+  pose proof DR as DR0. destruct DR as [ZS ST]. open_DST ST. open_A GA. lay_open LAY. below_open BEL. pose proof IO as I0. io_open I0.
+  unfold rleR, Z_RLE_HEAD. unfold rle_frame in FR. unfold slow_W in MU.
+  zs. zstep.
+  if_cases KLA; zify_cond KLA; rewrite ?unsigned_lit in KLA by lia.
+  -
+    assert (EF : rl_fill X flush = (X, None)).
+    { unfold rl_fill, MAX_MATCH. replace (ds_lookahead X <=? 258) with false by (symmetry; apply Z.leb_gt; lia). reflexivity. }
+    pose proof (rle_mlz Q X false) as ML. unfold rleR in ML. cbn iota in ML.
+    destruct (SSB X EF) as (TI1 & WS1 & LB1).
+    eapply ML; [exact SI0| lia| exact TI1| exact WS1| exact LB1| intros _; lia| |].
+    + intros HC. exact (KLIT X EF HC).
+    + intros HC1 HC2. exact (KSCAN X EF HC1 HC2).
+  -
+    assert (ESP : bv_unsigned (wz (bv_unsigned (r_sp r) + -128)) = bv_unsigned (r_sp r) + -128) by (apply unsigned_lit; lia).
+    pose proof (fill_window_keep X) as KEEP. unfold fw_keep in KEEP.
+    assert (EO : cs_out_rev (ds_strm (fill_window X)) = cs_out_rev (ds_strm X)) by (decompose [and] KEEP; assumption).
+    clear KEEP.
+    pose proof (unbox _ ROOM) as OL0.
+    unfold dout in DOUT. pose proof (outv_length rest0 (ds_strm X) OL0) as OL.
+    clear GA ZS GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend.
+    zs. zs.
+    call (HFW L X inp (Z.of_nat (length rest0)) lo).
+    1:{ exact DR0. } 1:{ apply (slow_din L inp rest0 lo r me CTX). unfold slow_W. exact MU. } 1:{ exact TIE. } 1:{ exact MI. }
+    1:{ rewrite ESP. exact STK. } 1:{ unfold Z_FILLWIN_STACKG. lia. } 1:{ rewrite ESP. pose proof (unbox _ SP16). Z.div_mod_to_equations. lia. }
+    1:{ below_close. } 1:{ exact IO. } 1:{ apply FWOK. unfold MAX_MATCH. lia. } 1:{ exact AIN. } 1:{ reflexivity. }
+    name_mem mA. rewrite ESP in PC.
+    lazymatch goal with H : DREP _ _ (fill_window X) |- _ => rename H into DR1 end.
+    assert (SI1 : RINV L rest0 lo r me (fill_window X) mA).
+    { split; [exact DR1|]. split; [unfold dout, outv; rewrite EO; exact DOUT|]. split; [rewrite EO; exact ROOM|].
+      split; [exists j0; exact FR|]. split; [exact PC|]. split; [exact MU|]. split; [exact WM| eassumption]. }
+    remember (fill_window X) as X1 eqn:EX1.
+    assert (EFm : rl_fill X flush = (if (ds_lookahead X1 <=? MAX_MATCH) && (flush =? Z_NO_FLUSH) then (X1, Some (LRet need_more))
+                                     else if ds_lookahead X1 =? 0 then (X1, Some LBreak) else (X1, None))).
+    { unfold rl_fill, MAX_MATCH. replace (ds_lookahead X <=? 258) with true by (symmetry; apply Z.leb_le; lia). cbv zeta.
+      rewrite <- EX1. reflexivity. }
+    assert (EF1 : fst (rl_fill X flush) = X1) by (rewrite EFm; destruct (_ && _); [|destruct (_ =? 0)]; reflexivity).
+    rewrite EF1 in RLA1.
+    destruct DR1 as [ZS ST]. open_DST ST. open_A GA.
+    clear DR0 DOUT OL OL0 EO.
+    zs. zstep.
+    unfold Z_NO_FLUSH, MAX_MATCH in EFm.
+    if_cases KF; zify_cond KF; rewrite ?unsigned_lit in KF by lia.
+    +
+      zstep. if_cases KZ; zify_cond KZ; rewrite ?unsigned_lit in KZ by lia.
+      * replace (flush =? 0) with false in EFm by (symmetry; apply Z.eqb_neq; lia). rewrite andb_false_r in EFm. cbv beta iota in EFm.
+        replace (ds_lookahead X1 =? 0) with true in EFm by (symmetry; apply Z.eqb_eq; lia). cbv beta iota in EFm.
+        unfold RK, rleR, Z_RLE_TAIL in KTAIL. eapply (KTAIL X1 EFm). exact SI1.
+      * replace (flush =? 0) with false in EFm by (symmetry; apply Z.eqb_neq; lia). rewrite andb_false_r in EFm. cbv beta iota in EFm.
+        replace (ds_lookahead X1 =? 0) with false in EFm by (symmetry; apply Z.eqb_neq; lia). cbv beta iota in EFm.
+        pose proof (rle_mlz Q X1 true) as ML. unfold rleR in ML. cbn iota in ML.
+        destruct (SSB X1 EFm) as (TI1 & WS1 & LB1).
+        eapply ML; [exact SI1| lia| exact TI1| exact WS1| exact LB1| intros E; discriminate E| |].
+        -- intros HC. exact (KLIT X1 EFm HC).
+        -- intros HC1 HC2. exact (KSCAN X1 EFm HC1 HC2).
+    +
+      replace (flush =? 0) with true in EFm by (symmetry; apply Z.eqb_eq; lia). rewrite andb_true_r in EFm.
+      zstep. if_cases KN; zify_cond KN; rewrite ?unsigned_lit in KN by lia.
+      * replace (ds_lookahead X1 <=? 258) with true in EFm by (symmetry; apply Z.leb_le; lia). cbv beta iota in EFm.
+        zs. zs. unfold RKret, Z_RLE_EPI in KRET. eapply (KRET X1 EFm). exact SI1.
+      * replace (ds_lookahead X1 <=? 258) with false in EFm by (symmetry; apply Z.leb_gt; lia).
+        replace (ds_lookahead X1 =? 0) with false in EFm by (symmetry; apply Z.eqb_neq; lia). cbv beta iota in EFm.
+        zstep. if_cases KZ; zify_cond KZ; rewrite ?unsigned_lit in KZ by lia.
+        -- exfalso. lia.
+        -- pose proof (rle_mlz Q X1 true) as ML. unfold rleR in ML. cbn iota in ML.
+           destruct (SSB X1 EFm) as (TI1 & WS1 & LB1).
+           eapply ML; [exact SI1| lia| exact TI1| exact WS1| exact LB1| intros E; discriminate E| |].
+           ++ intros HC. exact (KLIT X1 EFm HC).
+           ++ intros HC1 HC2. exact (KSCAN X1 EFm HC1 HC2).
+Qed.
+End RFILL.

@@ -166,7 +166,7 @@ script refuses an image whose sha256 is not the one `harness.yaml` pins.
 
 ## The six runs
 
-The test was committed before it was run, in commit `c83f22450860`. Its first run showed three faults in the
+The test was committed before it was run, in a commit. Its first run showed three faults in the
 program, places where the code did not do what the stated test says; the test itself did not change:
 
 1. `lr`, `sc` and `amo` were not counted as memory accesses: the disassembler gives their address register as a
@@ -177,13 +177,13 @@ program, places where the code did not do what the stated test says; the test it
 3. Inline records were spelled by their raw recorded names, so an inlined function whose name begins with
    underscores could not be named, while a symbol of the same name could.
 
-Commit `fed2d7a952d8` corrects the three; against the first run, its run changed three verdicts in both images
-(`AsanCheckIncompatibleRT` removed, `icpt_vfprintf_2` and `IncreaseTotalMmap` kept). Commit `0cf3878fdf98` sorts
+A commit corrects the three; against the first run, its run changed three verdicts in both images
+(`AsanCheckIncompatibleRT` removed, `icpt_vfprintf_2` and `IncreaseTotalMmap` kept). A commit sorts
 the items inside an evidence cell before printing, because their order depended on Python's string-hash seed;
 its run, the third, agrees with the second on every verdict and clause. Up to the third run a true word could
 keep a label whose named functions are all shown false: clause (e) kept the crossed pair
 `sanitizer_free_hook_weak_default` / `sanitizer_ignore_free_hook_weak_default_ret_0` on the word "weak", although
-each names the other's function. Commit `2d273a084a9e` narrows the test, prompted by that output: a label that
+each names the other's function. A commit narrows the test, prompted by that output: a label that
 names a function stays only by (a) to (d) on one of its names, and its words are not counted; (e) decides only
 for a label that names no function. A token that names no function is a word and cannot make a label false, so
 `DieOnMapFailure_sealed` stays kept by (e) on "sealed": `DieOnMapFailure` names no function of the image. The
@@ -191,11 +191,11 @@ narrowing moved 27 labels in each image from kept to removed, all of them kept b
 correct labels removed only because the name test did not see the held function's own name: `stack_malloc_0`
 holds `__asan_stack_malloc_0` and `internal_exit_exit_group` holds `__sanitizer::internal__exit`, so an
 incidental token (`malloc`, `exit`) that names some other function decided them. That was a fault of the program,
-and commit `1ccbe70596c4` corrects it: spellings shorten runs of underscores to one, and a C name with the prefix
+and a commit corrects it: spellings shorten runs of underscores to one, and a C name with the prefix
 `__asan_`, `__lsan_`, `__ubsan_` or `__sanitizer_` is also spelled without it; the clauses did not change. Its run,
 the fifth, kept `stack_malloc_0`, `stack_malloc_3`, `stack_malloc_4` and `internal_exit_exit_group` again by (a),
 and changed no other verdict. The fifth run, on the tree that carried its verdicts, was the run of record up to
-commit `241451cf067f`, and gave the table at that commit. The labels the narrowing removed are marked in the removed
+a commit, and gave the table at that commit. The labels the narrowing removed are marked in the removed
 tables below. The test states its own limits in its text (LIMITS, above).
 
 Up to the fifth run, a label could stay by (b), (c) or (d) although it was itself the name of another function of
@@ -203,7 +203,7 @@ the image: `asan_register_globals` held `__asan_register_elf_globals` and stayed
 calls `__asan_register_globals`. A ruling of 2026-10-31 at 08:48:10Z had called such a cell wrong: "A cell is WRONG
 when the name after its prefix is ITSELF a function symbol of the image and the value is a DIFFERENT function with
 no relation the suffix states." A ruling of 2026-11-01 at 09:59Z applied that rule to this test; the approval of
-the test at 23:54Z on 2026-10-31 had not overridden it. Commit `df96aa536d49`, made at 2026-11-01T10:08:56Z, put the
+the test at 23:54Z on 2026-10-31 had not overridden it. A commit, made at 2026-11-01T10:08:56Z, put the
 rule into the test text, under THE NAME AFTER THE PREFIX, with how the test reads it, and added the column
 `name_after_prefix`; clauses (a) to (e) did not change. Its run, the sixth, started at 10:09:07Z on the tree at that
 commit, before any cell was removed. It moved 9 labels in each image from kept to removed and changed no other
@@ -235,17 +235,17 @@ so the rule left them to (a) to (e). Those clauses kept 17 of them in each image
 `asan_before_dynamic_init_asan_after_dynamic_init` and `MmapFixedImpl_MmapFixedOrDie_MmapFixedNoReserve`, and
 removed the other 25, as the fifth run had. A test of the name alone would have removed those 17 too.
 
-The deletion commit, whose parent is `df96aa536d49`, removed the definition line of each of the nine labels from
+The deletion commit, whose parent is the sixth run's commit, removed the definition line of each of the nine labels from
 each file (The nine cells removed by the sixth run, below). The same script, run again with the same cells on the
 tree after that removal, gave the table beside this note: it differed from the output of the sixth run only in
-`in_tree`, on the 18 rows of the nine labels. The sixth run, at commit `df96aa536d49`, is the run of record.
+`in_tree`, on the 18 rows of the nine labels. The sixth run is the run of record.
 
 ## The result
 
 - `lib/A/AB1w.v` against image A, in the sixth run: 522 labels tested, 454 kept, 68 removed. At the deletion commit the file held exactly the 454 kept labels and none of the 68 removed: `in_tree` equals the verdict on 522 of the 522 rows of the table beside this note.
 - `lib/ReusableB/YB1w.v` against image B, in the sixth run: 537 labels tested, 469 kept, 68 removed. At the deletion commit the file held exactly the 469 kept labels and none of the 68 removed: `in_tree` equals the verdict on 537 of the 537 rows.
 
-Against the two files as they stood before this test, at commit `0a3a06762f6b`, the sixth run's verdicts restored
+Against the two files as they stood before this test, the sixth run's verdicts restored
 25 labels to each file, each with its line byte for byte from the base and in the base's order; removed 10 labels
 from each file that were in it; and left 429 labels of `lib/A/AB1w.v` and 444 of `lib/ReusableB/YB1w.v` unchanged.
 The fifth run had restored 34 labels to each file; the nine that the sixth run removed were among them. At the
@@ -436,7 +436,7 @@ that build's own value: `0x1f000` at `lib/Reusable/YN0e.v:142` and `0x20000` at 
 
 `lib/Reusable/YK09.v` and `lib/ReusableB/YK09.v` ended their module `APC` with two literal `atable` records,
 `ASAN` and `BOTH`, and six definitions beside them: `ASAN_TEXT_LO`, `ASAN_TEXT_N`, `asan_init`, `BOTH_TEXT_LO`,
-`BOTH_TEXT_N` and `both_init`. port_addr_check (tool `45b78aaa48c3`), run on commit `8ff484b9e2e7`, flagged 150 rows
+`BOTH_TEXT_N` and `both_init`. port_addr_check (tool `45b78aaa48c3`) flagged 150 rows
 in them: 100 in `lib/Reusable/YK09.v` (run cgif-A-generated) and 50 in `lib/ReusableB/YK09.v` (run cgif-B-generated).
 The 8 definitions, 22 lines in each file, are removed from both files. No other line of code changes.
 
@@ -468,10 +468,10 @@ The 8 definitions, 22 lines in each file, are removed from both files. No other 
 The removal made the donor notice on line 4 of each file less true: it said the file was copied with only its
 module paths changed, and 22 lines of the source are now left out. `notice-claims.tsv` was generated again with
 `notice_claims.py`, and only its two rows for these lines changed, from `agrees` to `omits changes` (2745 lines
-of code, 2745 matched, 0 new or changed, 22 left out). The committed `notice_fix.py` (`c06d19b04f21`) then
+of code, 2745 matched, 0 new or changed, 22 left out). The committed `notice_fix.py` then
 rewrote the two lines from those rows, refused no row and changed no other line; its checks passed: 2 changed
 lines with 2 rows, both files equal with comments removed, and 669 of 669 contributor lines equal to
-`0a3a06762f6b` and, after the layout mapping, to `1aeda8ab8602`. Each line now reads "made from
+a commit and, after the layout mapping, to a commit. Each line now reads "made from
 projects/cgif/cgif_file_fuzzer/proofs/lib/YK09.v, with its module paths changed; 0 of its 2745 lines of code are
 new or changed and 22 lines of the source are left out." The table generated once more differs from the one
 before the removal in those two rows only, which agree, and its totals are the same.
@@ -512,20 +512,20 @@ line of code changes.
   `b7dc1e0e90b5960ee6999a5ee239cb27e265d6b649e8031c354719a40290078d`. Its rows 15 and 16 are this unit's:
   `lib/A/AB1w.v:599`, 0x5f81e0, image A pin `c954b804786c`, and `lib/ReusableB/YB1w.v:600`, 0x5f84e0, image B pin
   `baf1a4d065e0`; each is `__libc+0x0` with `__progname` 0x10 below, verdict FALSE, 0 readers. Those line numbers
-  are the cell's lines at origin/main `0586e4faa883` and at the merge base `1aeda8ab8602`; this series' earlier
+  are the cell's lines at the merge base; this series' earlier
   changes to the two files moved them to 544 and 545 before this commit. The table finds the cell false in all 33 of
-  its copies, in 17 units, counted at origin/main `0586e4faa883`; the Limits section below counts what is left at
+  its copies, in 17 units; the Limits section below counts what is left at
   this head. The cgif donor holds it too (`projects/cgif/cgif_file_fuzzer/proofs/lib/A/AB1w.v:589` and
   `projects/cgif/cgif_file_fuzzer/proofs/lib/YB1w.v:589`), so the port copied the label. fuzz_grant removed its two
-  copies in `15d9654b354b`.
+  copies in a commit.
 
 The removal made the donor notice on line 4 of each file false: its figures counted the removed line.
 `notice-claims.tsv` was generated again with `notice_claims.py`, and only its two rows for these lines changed, from
 `agrees` to `counts differ` (`lib/A/AB1w.v`: 529 lines of code, 522 matched, 7 new or changed, 90 left out;
-`lib/ReusableB/YB1w.v`: 530, 523, 7 and 89). The committed `notice_fix.py` (`c06d19b04f21`) then wrote the figures
+`lib/ReusableB/YB1w.v`: 530, 523, 7 and 89). The committed `notice_fix.py` then wrote the figures
 of the two lines again from those rows, refused no row and changed no other line; its checks passed: 2 changed lines
-with 2 rows, both files equal with comments removed, and 669 of 669 contributor lines equal to `0a3a06762f6b` and,
-after the layout mapping, to `1aeda8ab8602`. The lines then said "7 of its 529 lines of code are new or changed and 90
+with 2 rows, both files equal with comments removed, and 669 of 669 contributor lines equal to a commit and,
+after the layout mapping, to a commit. The lines then said "7 of its 529 lines of code are new or changed and 90
 lines of the source are left out" (`lib/A/AB1w.v`) and "7 of its 530 lines of code are new or changed and 89 lines
 of the source are left out" (`lib/ReusableB/YB1w.v`). The table generated once more differs from the one before the
 removal in those two rows only, which agree, and its totals are the same.
@@ -583,23 +583,23 @@ Each file was then one line shorter: `lib/A/AB1w.v` had 569 lines, `lib/Reusable
   proof library are all in this unit, so no other unit can `Require` either file.
 - The cgif donor holds it too, after the same 7 `GOT_` cells:
   `projects/cgif/cgif_file_fuzzer/proofs/lib/A/AB1w.v:575` and `projects/cgif/cgif_file_fuzzer/proofs/lib/YB1w.v:575`,
-  at the merge base `1aeda8ab8602` and at this head. So the port copied the label. In this unit the cell was at
+  at the merge base and at this head (both are the files at `theorem-labs/oss-verify-proofs@6d15d8457aee`). So the port copied the label. In this unit the cell was at
   `lib/A/AB1w.v:585` and `lib/ReusableB/YB1w.v:586` at the merge base, and this series' earlier changes to the two
   files moved it to 530 and 531 before this commit.
 
 The removal made the donor notice on line 4 of each file false: its figures counted the removed line.
 `notice-claims.tsv` was generated again with `notice_claims.py`, and only its two rows for these lines changed, with
 its totals, from `agrees` to `counts differ` (`lib/A/AB1w.v`: 528 lines of code, 521 matched, 7 new or changed, 91
-left out; `lib/ReusableB/YB1w.v`: 529, 522, 7 and 90). The committed `notice_fix.py` (`c06d19b04f21`) then wrote the
+left out; `lib/ReusableB/YB1w.v`: 529, 522, 7 and 90). The committed `notice_fix.py` then wrote the
 figures of the two lines again from those rows, refused no row and changed no other line; its checks passed: 2
 changed lines with 2 rows, both files equal with comments removed, and 669 of 669 contributor lines equal to
-`0a3a06762f6b` and, after the layout mapping, to `1aeda8ab8602`. At commit `a115638ac412` the lines said "7 of its
+a commit and, after the layout mapping, to a commit. The lines said "7 of its
 528 lines of code are new or changed and 91 lines of the source are left out" (`lib/A/AB1w.v`) and "7 of its 529
 lines of code are new or changed and 90 lines of the source are left out" (`lib/ReusableB/YB1w.v`). The table
 generated once more differs from the one before the removal in those two rows only, which agree, and its totals are
 the same.
 
-At commit `a115638ac412` each file was one line shorter again: `lib/A/AB1w.v` had 568 lines, `lib/ReusableB/YB1w.v`
+Each file was one line shorter again: `lib/A/AB1w.v` had 568 lines, `lib/ReusableB/YB1w.v`
 569. The notices on line 4 are above the cut. The other citations of these files by line number are lines of other
 commits, so none moves:
 `lib/A/AB1w.v:599` and `lib/ReusableB/YB1w.v:600` in the section above, and 585 and 586 here, are lines at the merge
@@ -610,27 +610,27 @@ lines, in the present tense; it now says "had".
 
 ## The nine cells removed by the sixth run
 
-The deletion commit, whose parent is `df96aa536d49`, removed from `lib/A/AB1w.v` and `lib/ReusableB/YB1w.v` the
+The deletion commit, whose parent is the sixth run's commit, removed from `lib/A/AB1w.v` and `lib/ReusableB/YB1w.v` the
 definition line of each of the nine labels that the sixth run moved to removed (The six runs, above):
 `LargeMmapAllocator_EnsureSortedChunks`, `asan_register_globals`, `asan_unregister_globals`, `icpt_vfprintf_2`,
 `IsStackTraceSuppressed`, `IncreaseTotalMmap`, `GetThreadStackAndTls`, `MmapFixedNoReserve` and `MmapFixedOrDie`.
 Each line held both cells of its label, `tfib_A_<label>` and `tfib_E_<label>`, so 18 definitions left each file.
-At `df96aa536d49` they were lines 65, 79, 80, 135, 226, 248, 347, 362 and 365 of `lib/A/AB1w.v`, and lines 66, 80,
+They were lines 65, 79, 80, 135, 226, 248, 347, 362 and 365 of `lib/A/AB1w.v`, and lines 66, 80,
 81, 136, 227, 249, 348, 363 and 366 of `lib/ReusableB/YB1w.v`. With comments removed, each file at the deletion
-commit differed from the file at `df96aa536d49` only by those nine lines. At `df96aa536d49` no file that git
+commit differed from the file in its parent only by those nine lines. No file that git
 tracks in this unit named any of the 36 cells except at its definition: the match was the whole Rocq identifier.
 
 The removal made the donor notice on line 4 of each file false: its figures counted the removed lines.
 `notice-claims.tsv` was generated again with `notice_claims.py`, and only its two rows for these lines changed, with
 its totals, from `agrees` to `counts differ` (`lib/A/AB1w.v`: 519 lines of code, 512 matched, 7 new or changed, 100
-left out; `lib/ReusableB/YB1w.v`: 520, 513, 7 and 99). The committed `notice_fix.py` (at `f1fab973e89f`), run on
+left out; `lib/ReusableB/YB1w.v`: 520, 513, 7 and 99). The committed `notice_fix.py` (at `theorem-labs/oss-verify-proofs@6d15d8457aee`), run on
 those two rows only, then wrote the figures of the two lines again from them. It rewrote 2 rows, refused none and
 routed 308 rows that are not ours without changing them; its checks passed: 2 changed lines with a row and 308 of
 308 routed rows' lines unchanged, 2 of 2 changed files equal with comments removed, and 669 of 669 contributor lines
-equal to `0a3a06762f6b` and, after the layout mapping, to `1aeda8ab8602`. At the deletion commit the lines said "7
+equal to a commit and, after the layout mapping, to a commit. At the deletion commit the lines said "7
 of its 519 lines of code are new or changed and 100 lines of the source are left out" (`lib/A/AB1w.v`) and "7 of
 its 520 lines of code are new or changed and 99 lines of the source are left out" (`lib/ReusableB/YB1w.v`). The
-table generated once more differed from the one at `df96aa536d49` in those two rows only, which agreed, and its
+table generated once more differed from the one before the removal in those two rows only, which agreed, and its
 totals were the same; it is the `notice-claims.tsv` of the deletion commit.
 
 At the deletion commit each file was nine lines shorter: `lib/A/AB1w.v` had 559 lines, `lib/ReusableB/YB1w.v` 560.

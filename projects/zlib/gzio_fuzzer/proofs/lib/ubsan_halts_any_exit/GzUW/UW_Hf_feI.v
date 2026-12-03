@@ -1,0 +1,75 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import FillWinModel SendModel FlushBlockModel ZIface DeflateState Trees
+  DeflateLz DeflateBlk Deflate DeflateSafe RefDeflateRel RefDeflSafeG RefDeflSafeF RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4
+  RefDeflSafeI6 RefDeflSafeFB RefDeflSafeLF RefFlushBlk13 RefDeflFast1 RefDeflFast6 RefDeflSafeL2 RefDeflSafeL3.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzDA Require Import DA_Model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzUW Require Import UW_Hf_model UW_Hf_safe UW_Hf_fe.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Section HFE.
+Variables (c0 : cstrm) (s0 : deflate_state) (flush : Z).
+Hypothesis HC0 : C0OK' c0.
+
+Lemma hfe_trip : forall s, HTI c0 s0 s -> htrip_fe s flush.
+Proof.
+  intros s HI. unfold htrip_fe.
+  pose proof (hfill_stage c0 s0 flush HC0 s HI) as FS. cbv zeta in FS.
+  destruct FS as (HF1 & _ & _ & _ & Hnone & _).
+  rewrite (hf_fill_hu s flush) in HF1, Hnone.
+  intros EN. cbv zeta. intros _.
+  pose proof (Hnone EN) as Hl1.
+  pose proof (htally_stage c0 s0 (fst (hu_fill s flush)) HF1 Hl1) as TS. cbv zeta in TS. destruct TS as [TR _].
+  pose proof (htrip_end c0 s0 HC0 _ _ HF1 Hl1 TR) as TE.
+  rewrite (hf_tally_lit (fst (hu_fill s flush))) in TE.
+  destruct TE as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & FE & _). exact FE.
+Qed.
+
+Lemma hfe_loop : forall fuel s, HTI c0 s0 s -> lz_meas s < Z.of_nat fuel -> hloop_fe fuel s flush.
+Proof.
+  induction fuel as [|f IH]; intros s HI Hmz; [exact I|].
+  rewrite hloop_fe_S. split; [exact (hfe_trip s HI)|].
+  destruct (huff_step c0 s0 flush HC0 FB_CALL_ok s HI) as [_ HC]. rewrite (hf_body_huff s flush) in HC.
+  destruct (snd (deflate_huff_body s flush)); [|exact I|exact I].
+  destruct HC as [HI' Hm']. apply IH; [exact HI'| clear - Hmz Hm'; lia].
+Qed.
+
+Lemma hfe_tail1 : forall s, HTI c0 s0 s -> ds_lookahead s = 0 -> htail_fe1 s flush.
+Proof.
+  intros s HI Hl0.
+  pose proof HI as (HDC & HK & Hp & Hm & Hst & Ho).
+  pose proof (HTI_facts c0 s0 s HI) as (D & X & V & Sw & Sh & Sl & Hma & Hn & Hsn & Hse & Hstr & Hlook & Hsl & Hext).
+  destruct (DD_set_insert s 0 D X ltac:(clear - Hstr; lia) ltac:(clear - Sw; lia)) as [Dst Xst].
+  assert (Vst : SV c0 (set_insert s 0)) by (apply (SV_strm c0 s (set_insert s 0) eq_refl V)).
+  assert (DCst : DC c0 (set_insert s 0)) by (exact (conj (conj Dst Xst) Vst)).
+  assert (Hpst : ds_pending (set_insert s 0) = 0) by (exact Hp).
+  assert (Hmst : dmode (set_insert s 0) = 1) by (exact Hm).
+  assert (FE : forall last, 0 <= last <= 1 -> fb_entry (set_insert s 0) last).
+  { intros last Hlast. exact (DC_fb_entry c0 (set_insert s 0) last (c0'_ok _ HC0) DCst Hpst ltac:(rewrite Hmst; lia) Hlast). }
+  split; [intros _; apply FE; lia | intros _ _; apply FE; lia].
+Qed.
+
+Lemma hfe_tail : forall fuel s, HTI c0 s0 s -> lz_meas s < Z.of_nat fuel -> htail_fe flush fuel s.
+Proof.
+  intros fuel s HI Hmz. unfold htail_fe.
+  destruct (huff_loop c0 s0 flush HC0 FB_CALL_ok fuel s HI Hmz) as [_ HR].
+  destruct (snd (deflate_huff_loop fuel s flush)); [exact I|].
+  destruct HR as [HF' Hl']. exact (hfe_tail1 _ HF' Hl').
+Qed.
+End HFE.
+
+(** The statement premise [huff_fe] from the block-function precondition (the path side's [huff_safe_intro] twin) *)
+Theorem huff_fe_intro : forall c0 s flush, BFPRE c0 s flush -> dmode s = 1 -> huff_fe s flush.
+Proof.
+  intros c0 s flush (HC0 & HDC & Hp & Hst & Hfl) Hm.
+  assert (HF : HTI c0 s s).
+  { split; [exact HDC|]. split; [reflexivity|]. split; [exact Hp|]. split; [exact Hm|]. split; [exact Hst | apply OUTLE_refl]. }
+  pose proof HDC as [[D X] V].
+  assert (Hmz : 0 <= lz_meas s).
+  { unfold lz_meas. pose proof (df_look _ D) as A. pose proof (sv_ain _ _ V) as B. clear - A B. lia. }
+  pose proof (lz_fuel_meas s Hmz) as Hfuel.
+  split; [exact (hfe_loop c0 s flush HC0 (lz_fuel s) s HF Hfuel) | exact (hfe_tail c0 s flush HC0 (lz_fuel s) s HF Hfuel)].
+Qed.

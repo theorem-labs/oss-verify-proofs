@@ -23,12 +23,12 @@ Import SX2. Import SX2S.
 
 Abbreviation RSEGS := Tgt_checksum_fuzzer_ubsan.M.loaded_segments.
 Abbreviation RPH := Tgt_checksum_fuzzer_ubsan.M.phdrs.
-(* port727 (): the entry pc as the launch block sees it. *)
+(* the entry pc as the launch block sees it. *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N Tgt_checksum_fuzzer_ubsan.M.init_pc)) (only parsing).
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
-(* port727 (): Common/CatExec reads an argv string without its NUL (read_argv_str_k) and byte by
+(* Common/CatExec reads an argv string without its NUL (read_argv_str_k) and byte by
    byte (read_argv_byte_k); main needs the NUL-terminated read, built the same way. *)
 Lemma read_argv_cstr727_k :
   forall v segs inp mbase ph entry (sp brk : word) draw k,
@@ -87,7 +87,7 @@ Qed.
 
 
 Section MainEntry.
-  (* port727 (): over the launch input (argv = [a0s; path] by Hav) and the ruled VLAUNCH + LOK. *)
+  (* over the launch input (argv = [a0s; path] by Hav) and the ruled VLAUNCH + LOK. *)
   Variable sp0 : word.
   Variables a0s path : list byte.
   Variable inp : ProcInput.
@@ -130,14 +130,14 @@ Section MainEntry.
      EVar 24; EVar 25; ELit 0x13d70; spx 32; ELit 0; ELit 0; ELit 0; ELit 0;
      ELit 0; ELit 0; ELit 0; ELit 0; EVar 36; EVar 37; EVar 38; EVar 39].
 
-  (* port727 (): the stack write window is the ruled [sp0 - 6144513, sp0) (MemSplit.wok_lo). *)
+  (* the stack write window is the ruled [sp0 - 6144513, sp0) (MemSplit.wok_lo). *)
   Definition kn_stack : list kentry :=
     [KAlign (EVar 0) 16; KRange (EVar 0) 0x7fff80000000 0x800000000000;
      KWr (SA (EVar 0) (-6144513)) 6144513;
      KWord (SA (EVar 0) 0) 8 (ELit 2); KWord (SA (EVar 0) 8) 8 (EVar 1);
      KWord (SA (EVar 0) 16) 8 (EVar 2); KWord (SA (EVar 0) 24) 8 (ELit 0)].
 
-  (* port727 (): StackLayout.auxv_entries' order. Only the 26 entries COMMON to both kernels
+  (* StackLayout.auxv_entries' order. Only the 26 entries COMMON to both kernels
      (indices 0-25, through AT_EXECFN; 416 bytes) are listed: the tail (CONFIG_RSEQ on: AT_RSEQ_FEATURE_SIZE,
      AT_RSEQ_ALIGN, AT_NULL; off: AT_NULL) is kn_auxv_tail rs, added only by the paths that scan the vector to its 0
      key. Every key is listed; a value only where it is a constant, or AT_RANDOM's (EVar 4). *)
@@ -170,7 +170,7 @@ Section MainEntry.
      KWord (SA (EVar 3) 400) 8 (ELit 31);                                     (* AT_EXECFN *)
      KWord (SA (EVar 4) 8) 8 (EVar 7)].
 
-  (* port727 (): the per-kernel tail of the vector, rs = CONFIG_RSEQ (kb_rseq (in_kernel inp)):
+  (* the per-kernel tail of the vector, rs = CONFIG_RSEQ (kb_rseq (in_kernel inp)):
      on: (AT_RSEQ_FEATURE_SIZE 27, 28), (AT_RSEQ_ALIGN 28, 32), (AT_NULL 0, 0); off: (AT_NULL 0, 0). *)
   Definition kn_auxv_tail (rs : bool) : list kentry :=
     if rs then
@@ -391,7 +391,7 @@ Section KnowProofs.
     = Z_to_bv 64 (bv_unsigned sp0 + Z.of_nat (auxv_off (in_argv inp) (in_envp inp))).
   Proof. unfold auxvp, auxv_w, auxv_off. f_equal. lia. Qed.
 
-  (* port727 (): the whole vector (auxv_size, either kernel) plus 16 sits inside the entry block,
+  (* the whole vector (auxv_size, either kernel) plus 16 sits inside the entry block,
      whose length is at most 2101782 (lay_bsb_len); 448 = the 27 entries of the shorter (rseq off) vector + 16. *)
   Lemma auxvp_u : bv_unsigned (auxvp sp0 inp)
       = (bv_unsigned sp0 + Z.of_nat (auxv_off (in_argv inp) (in_envp inp)))%Z
@@ -421,7 +421,7 @@ Section KnowProofs.
     unfold rnd. repeat split; try assumption; try lia.
   Qed.
 
-  (* port727 (): words 0-51 = the 26 entries common to both kernels. *)
+  (* words 0-51 = the 26 entries common to both kernels. *)
   Lemma auxv_word_at : forall j, (j < 52)%nat ->
     rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (bv_unsigned (auxvp sp0 inp) + 8 * Z.of_nat j)) 8
     = Some (word_to_le_bytes 8 (nth j (auxv_words (launch_auxv inp sp0 mbase) RPH ENT
@@ -442,7 +442,7 @@ Section KnowProofs.
     rewrite n_to_le_8_spec. unfold rnd. reflexivity.
   Qed.
 
-  (* port727 (): any word of the vector, either kernel (the tail words included). *)
+  (* any word of the vector, either kernel (the tail words included). *)
   Lemma auxv_word_at_k : forall j, (j < 2 * auxv_count (kb_rseq (in_kernel inp)))%nat ->
     rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (bv_unsigned (auxvp sp0 inp) + 8 * Z.of_nat j)) 8
     = Some (word_to_le_bytes 8 (nth j (auxv_words (launch_auxv inp sp0 mbase) RPH ENT
@@ -485,7 +485,7 @@ Section KnowProofs.
     change (la_rseq (launch_auxv inp sp0 mbase)) with (kb_rseq (in_kernel inp)); rewrite RS;
     cbn [nth flat_map app fst snd]; reflexivity.
 
-  (* port727 (): the per-kernel tail (rs = CONFIG_RSEQ), for the paths that scan to AT_NULL. *)
+  (* the per-kernel tail (rs = CONFIG_RSEQ), for the paths that scan to AT_NULL. *)
   Lemma know_auxv_tail : know_ok (run_segments RSEGS rc_inp rc_sp rc_mb) E mem (kn_auxv_tail (kb_rseq (in_kernel inp))).
   Proof.
     pose proof kp_lo as Hlo. pose proof kp_hi as Hhi. pose proof kp_al as Hal.
@@ -618,13 +618,13 @@ Section KnowProofs.
     apply Forall_app; split; [apply know_auxv | apply know_image].
   Qed.
 
-  (* port727 (): what a path that scans the auxv to AT_NULL starts from. *)
+  (* what a path that scans the auxv to AT_NULL starts from. *)
   Theorem main_know_ok_tail : know_ok (run_segments RSEGS rc_inp rc_sp rc_mb) E mem (kn_main ++ kn_auxv_tail (kb_rseq (in_kernel inp))).
   Proof.
     unfold know_ok. apply Forall_app; split; [apply main_know_ok | apply know_auxv_tail].
   Qed.
 
-  (* port727 (): the strings sit at the top of the entry block (under ed_top rdraw); the bound
+  (* the strings sit at the top of the entry block (under ed_top rdraw); the bound
      below is the block's (lay_bsb_len 2101782), which the old figure 2107576 still covers. *)
   Lemma main_str : forall k, (k < 2)%nat ->
     rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) k)

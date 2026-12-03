@@ -1,6 +1,6 @@
 (* libreac/fuzz_boxreg: the image-generic bridge from a Theorem Labs lane's shared snprintf statement, at ANY format family, to
    boxreg's R2 call-level contract (lib/A/Rt/SnprintfDef.v asnprintf_realizes and lib/B/Rt/SnprintfDefB.v
-   absnprintf_realizes, abd0df80365). Rule 24: no function is proved here. No image content: every name is over a
+   absnprintf_realizes). Rule 24: no function is proved here. No image content: every name is over a
    Section's segs and B; the instances are lib/A/Rt/SnprintfBridgeFmA.v (TfibB of fuzz_boxreg.asan, a Theorem Labs lane's FF_fm)
    and lib/B/Rt/SnprintfBridgeFmB.v (fuzz_boxreg.asan-ubsan), and lib/B/Rt/SnprintfBridgeB.v proves its
    boxb_absnprintf_of_shared here.
@@ -61,7 +61,7 @@ Section b. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Section c.
 Variable segs : list Segment.
 Variable B : asyms.
-(* lib/A/Rt/SnprintfDef.v asnprintf_realizes (R2, abd0df80365) verbatim, with the bound 0x99b40 of P2 as hi. *)
+(* lib/A/Rt/SnprintfDef.v asnprintf_realizes (R2) verbatim, with the bound 0x99b40 of P2 as hi. *)
 Definition snp_fm_realizes (hi pc : Z) : Prop :=
 forall ly S W regs mem md d n f x (s : list Z) p m,
 ecall_pre segs B ly S W regs mem md ->

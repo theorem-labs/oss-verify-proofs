@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v for fuzz_boxreg: the plain side is fuzz_boxreg's proved realization (built as its lib/Prog/LLVMFuzzerTestOneInput_agree.v and lib/AgreeFrame.v build it, at box_shape), the halting corollary takes srealizes, module paths changed. Section b (the two ASan+UBSan statements) is fuzz_decode's (a working branch 21b040f5808, lib/A/AsanTop.v) with its unit names changed. *)
+(* Modified by Theorem Labs, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/Halts_tfib.v for fuzz_boxreg: the plain side is fuzz_boxreg's proved realization (built as its lib/Prog/LLVMFuzzerTestOneInput_agree.v and lib/AgreeFrame.v build it, at box_shape), the halting corollary takes srealizes, module paths changed. Section b (the two ASan+UBSan statements) is fuzz_decode's (lib/A/AsanTop.v) with its unit names changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed box_asan_agrees_of_tfib, box_asan_halts_of_tfib, box_asan_ubsan_agrees_of_tfib, box_asan_ubsan_halts_of_tfib. *)
 (* fuzz_boxreg's four ASan statements from the ASan side TFIB_T and the ASan+UBSan side TFIB_TB (BoxTFIB.v), in
    the form of proofs/cgif/cgif_file_fuzzer/lib/A/AZ03.v and lib/YZ03.v (agreement) and lib/Halts_tfib.v (halting):

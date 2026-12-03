@@ -3,28 +3,30 @@
 
 [zlib.net](https://www.zlib.net) · OSS-Fuzz: [projects/zlib](https://github.com/google/oss-fuzz/tree/bd2ce21991a94a362b92fb1bf25f86d5a1a60842/projects/zlib)
 
-**Status: available.** 10 of OSS-Fuzz's 11 fuzz targets have statements. Of the fuzz targets OSS Verify builds and OSS-Fuzz does not run, statements cover 0 of 1. 40 binaries, 16 MB. 384 statements: 109 proved, 0 known false, 0 suspected false, 0 blocked by the model, 275 open.
+**Status: available.** 11 of OSS-Fuzz's 11 fuzz targets have statements. Of the fuzz targets OSS Verify builds and OSS-Fuzz does not run, statements cover 3 of 3. 56 binaries, 24 MB. 484 statements: 206 proved, 0 known false, 6 suspected false, 0 blocked by the model, 272 open.
 
-Built from zlib 1.4 (commit `99623ef7`) with 8 patches, listed under [How these binaries were built](#how-these-binaries-were-built).
+Built from zlib 1.4 (commit `99623ef7`) with 13 patches, listed under [How these binaries were built](#how-these-binaries-were-built).
 
 ## At a glance
 | harness | what it does | checks beyond "does not crash" | statements |
 |---|---|---|---|
-| [checksum_fuzzer](checksum_fuzzer/) | Checks 6 properties (listed below); the first, an algebraic law: CRC-32 combine law, per chunk (chunk size = data[0], min 1): crc32_combine_op(crc_so_far, crc32(0,chunk), crc32_combine_gen(chunk_len)) must equal crc32_z(crc_so_far, chunk). | 6 checks (algebraic, differential; 2 weak; all confirmed in the binary) | 40, 27 proved |
-| [compress_fuzzer](compress_fuzzer/) | check_decompress: uncompress of the input behind a synthesized 2-byte zlib header; result ignored. | none | 38, 1 proved |
-| [example_dict_fuzzer](example_dict_fuzzer/) | Checks 2 properties (listed below); the first, a round trip: deflateInit2 (level/windowBits/memLevel/strategy from data[0]) with a preset dictionary = first data[0] bytes of the input, then inflate supplying the dictionary on Z_NEED_DICT; output memcmp-compared with the input. A mismatch only prints and returns 0. | 2 checks (api-contract, roundtrip; 1 confirmed in the binary) | 38 |
-| [example_flush_fuzzer](example_flush_fuzzer/) | Checks one property, an API contract: deflate 3 bytes with Z_FULL_FLUSH, corrupt compressed byte 3, deflate the rest; inflateSync must succeed and the final inflate(Z_FINISH) must return Z_DATA_ERROR or Z_STREAM_END. Return codes only, no data comparison; failures print + return 0. | 1 check (api-contract; 0 confirmed in the binary) | 40, 3 proved |
-| [example_large_fuzzer](example_large_fuzzer/) | Checks 2 properties (listed below); the first, an invariant: Deflate a zero buffer, then already-compressed bytes at level 0, then the zero buffer again; inflate total_out must equal exactly 2*uncomprLen + diff. Length only; failure prints + returns 0. | 2 checks (api-contract, invariant; 0 confirmed in the binary) | 40, 8 proved |
-| [example_small_fuzzer](example_small_fuzzer/) | Checks one property, a round trip: deflate then inflate with 1-byte in/out buffers; output memcmp-compared with the input; a mismatch prints "bad inflate" and returns 0. | 1 check (roundtrip; 0 confirmed in the binary) | 40, 2 proved |
-| [gzio_fuzzer](gzio_fuzzer/) | gzopen on a mkstemp file with a fuzzer-chosen mode string, then two fuzzer-chosen gz* operations (put/get/read/write/seek/printf/flush/params/...); an error return jumps to exit and returns -1. Nothing compared. | none | 28 |
-| [zlib_uncompress2_fuzzer](zlib_uncompress2_fuzzer/) | uncompress2 of the whole input into a 256 KiB static buffer; return code ignored. | none | 40, 21 proved |
-| [zlib_uncompress3_fuzzer](zlib_uncompress3_fuzzer/) | uncompress2 with an output length from the first 3 bytes (clamped to 256 KiB); return code ignored. | none | 40, 22 proved |
-| [zlib_uncompress_fuzzer](zlib_uncompress_fuzzer/) | uncompress into a 256 KiB static buffer; the return code is tested but both branches return 0. | none | 40, 25 proved |
-
-Not included: **api-driver** (held from this release); **compress_roundtrip_full_fuzzer** (held from this release); **minigzip_fuzzer** (not built yet).
+| [api-driver](api-driver/) | An API driver: the input is a script of zlib calls (deflate, inflate, inflateBack, the checksums and their set-up, reset, copy, dictionary and parameter calls) that the driver runs on live streams, printing each return code and a digest of each stream state. | none | 19, 7 proved |
+| [checksum_fuzzer](checksum_fuzzer/) | Checks 6 properties (listed below); the first, an algebraic law: CRC-32 combine law, per chunk (chunk size = data[0], min 1): crc32_combine_op(crc_so_far, crc32(0,chunk), crc32_combine_gen(chunk_len)) must equal crc32_z(crc_so_far, chunk). | 6 checks (algebraic, differential; 2 weak; all confirmed in the binary) | 40, 30 proved |
+| [compress_fuzzer](compress_fuzzer/) | Takes inputs of 10 B to 1 MiB: a level byte (level = byte % 10), a method byte (byte % 5, with 4 read as 8), a flags byte (only its 0x20 bit is used), then the data. check_compress_level compresses the data with compress2 at that level and uncompresses it; it returns on Z_MEM_ERROR, and otherwise asserts that the round trip gives the data back. check_decompress then uncompresses the data behind a synthesized 2-byte zlib header made from the method and flags; its result is ignored. | 1 check (roundtrip; all confirmed in the binary) | 38, 11 proved |
+| [compress_roundtrip_full_fuzzer](compress_roundtrip_full_fuzzer/) | A zlib round trip: the input chooses the format, level, strategy, window, memory level, piece sizes and flush modes; the harness compresses the data and decompresses it again, one-shot and streaming, and aborts unless every zlib call returns a documented success answer and the bytes come back unchanged. In its file mode it reads the file that the input names instead: it opens that name without following a final symbolic link, reads it only if it is a regular file, and refuses proc and sys unless it can tell that the working directory is not /. A failed open or read ends the run with no abort. | 6 checks (api-contract, invariant, roundtrip; 0 confirmed in the binary) | 31, 7 proved |
+| [example_dict_fuzzer](example_dict_fuzzer/) | Checks 2 properties (listed below); the first, a round trip: deflateInit2 (level/windowBits/memLevel/strategy from data[0]) with a preset dictionary = first data[0] bytes of the input, then inflate supplying the dictionary on Z_NEED_DICT; output memcmp-compared with the input. A mismatch only prints and returns 0. | 2 checks (api-contract, roundtrip; 1 confirmed in the binary) | 38, 10 proved |
+| [example_flush_fuzzer](example_flush_fuzzer/) | Checks one property, an API contract: deflate 3 bytes with Z_FULL_FLUSH, corrupt compressed byte 3, deflate the rest; inflateSync must succeed and the final inflate(Z_FINISH) must return Z_DATA_ERROR or Z_STREAM_END. Return codes only, no data comparison; failures print + return 0. | 1 check (api-contract; 0 confirmed in the binary) | 40, 11 proved |
+| [example_large_fuzzer](example_large_fuzzer/) | Checks 2 properties (listed below); the first, an invariant: Deflate a zero buffer, then already-compressed bytes at level 0, then the zero buffer again; inflate total_out must equal exactly 2*uncomprLen + diff. Length only; failure prints + returns 0. | 2 checks (api-contract, invariant; 0 confirmed in the binary) | 40, 17 proved |
+| [example_small_fuzzer](example_small_fuzzer/) | Checks one property, a round trip: deflate then inflate with 1-byte in/out buffers; output memcmp-compared with the input; a mismatch prints "bad inflate" and returns 0. | 1 check (roundtrip; 0 confirmed in the binary) | 40, 11 proved |
+| [gzio_fuzzer](gzio_fuzzer/) | gzopen on a mkstemp file with a fuzzer-chosen mode string, then two fuzzer-chosen gz* operations (put/get/read/write/seek/printf/flush/params/...); an error return jumps to exit and returns -1. Nothing compared. | none | 28, 11 proved |
+| [minigzip_fuzzer](minigzip_fuzzer/) | Writes the input to a file, gzips it with gzopen / gzwrite and gunzips it back with gzread, then asserts that each block read back equals the input at the same offset (a shorter result passes). The gzopen mode is "wb", then data[0] % 10 as a raw byte, which is not a digit, so the level is always the default, then a strategy letter by data[0] % 4: none, filtered, Huffman only or RLE. When data[0] % 10 is 0, that byte ends the mode, so the strategy is the default too. | 4 checks (api-contract, roundtrip; 2 weak; all confirmed in the binary) | 35, 6 suspected false |
+| [sysfail_fuzzer](sysfail_fuzzer/) | Runs the API driver’s 28 operations, seven operations for the failure schedule, in-memory file and descriptors, and 24 zlib gz operations. The driver prints return codes and stream-state digests. The script can make zlib’s open, read, write, lseek and close calls fail. | none | 15, 12 proved |
+| [zlib_uncompress2_fuzzer](zlib_uncompress2_fuzzer/) | uncompress2 of the whole input into a 256 KiB static buffer; return code ignored. | none | 40, 25 proved |
+| [zlib_uncompress3_fuzzer](zlib_uncompress3_fuzzer/) | uncompress2 with an output length from the first 3 bytes (clamped to 256 KiB); return code ignored. | none | 40, 27 proved |
+| [zlib_uncompress_fuzzer](zlib_uncompress_fuzzer/) | uncompress into a 256 KiB static buffer; the return code is tested but both branches return 0. | none | 40, 27 proved |
 
 ## What the statements say, for zlib
-- **`<build>_halts`**: on every input on which the build is never refused memory for exceeding 16 GiB (a premise: an input that needs more is not covered), and when the environment refuses nothing it is not forced to, every execution exits with any status (status 0 or 2 for checksum_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, compress_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_dict_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_flush_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_large_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_small_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, gzio_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, zlib_uncompress2_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, zlib_uncompress3_fuzzer's plain, ASan, UBSan and ASan+UBSan builds and zlib_uncompress_fuzzer's plain, ASan, UBSan and ASan+UBSan builds), without crashing, failing an assertion, hanging or tripping its sanitizer.
+- **`<build>_halts`, `<build>_halts_counting` and `<build>_halts_any_exit`**: on every input covered by that statement and on which the build is never refused memory for exceeding 16 GiB (a premise: an input that needs more is not covered), and when the environment refuses nothing it is not forced to, every execution exits with a status from 0 to 251 on inputs asking for counting mode for sysfail_fuzzer's plain, UBSan, ASan and ASan+UBSan builds, any status for api-driver, checksum_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, compress_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_dict_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_flush_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_large_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, example_small_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, gzio_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, minigzip_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, sysfail_fuzzer's plain, UBSan, ASan and ASan+UBSan builds, zlib_uncompress2_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, zlib_uncompress3_fuzzer's ASan, ASan+UBSan, plain and UBSan builds and zlib_uncompress_fuzzer's ASan, ASan+UBSan, plain and UBSan builds, status 0 or 2 for checksum_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, compress_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, compress_roundtrip_full_fuzzer, example_dict_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_flush_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_large_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, example_small_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, gzio_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, minigzip_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, zlib_uncompress2_fuzzer's plain, ASan, UBSan and ASan+UBSan builds, zlib_uncompress3_fuzzer's plain, ASan, UBSan and ASan+UBSan builds and zlib_uncompress_fuzzer's plain, ASan, UBSan and ASan+UBSan builds or status 0, 2 or 3 on inputs not asking for counting mode for sysfail_fuzzer's plain, UBSan, ASan and ASan+UBSan builds, without crashing, failing an assertion, hanging or tripping its sanitizer.
 - **`<build>_halts_may_fail`**: with no memory premise, and even if any request is refused at any point, every execution exits, with any status. Stated for the plain and UBSan builds only.
 - **`<build>_agrees`**: on every input on which the plain build is never refused memory for exceeding its budget (a premise), neither build reaches an error, and the two have the same set of observable behaviours: every sequence of writes and exit status one can show, the other can too. A sanitizer report aborts, so this rules out every error the sanitizer build's configuration detects. It does not rule out a run that never ends; only a halts statement does.
 - **`<build>_disagrees_at_most b`**: for inputs drawn from the harness's `Distribution.v`, the plain and sanitizer builds disagree with probability at most *b*.
@@ -37,17 +39,24 @@ The harnesses with a check whose failure ends the process with a status that a h
 - `checksum_fuzzer`: CRC-32 combine law, per chunk (chunk size = data[0], min 1): crc32_combine_op(crc_so_far, crc32(0,chunk), crc32_combine_gen(chunk_len)) must equal crc32_z(crc_so_far, chunk); chunked crc32_z over the whole input (chunk size data[0]) must equal the one-shot crc32(0, data, len); crc32_combine(crc1,crc2,len)==crc32_combine(crc1,crc1,len) and crc32_combine_op(crc1,crc2,op)==crc32_combine_op(crc2,crc1,op): trivially true, since crc1 == crc2 was just asserted; crc32_combine(crc1, crc2, len) must equal crc32_combine_op(crc2, crc1, crc32_combine_gen(len)): the two combine APIs agree (operands swapped, but equal by the previous assert); chunked adler32_z over the input must equal the one-shot adler32(1, data, len); adler32_combine(adler1, adler2, len) == adler32_combine(adler1, adler1, len): trivially true, since adler1 == adler2 was just asserted.
 
 ## Known issues
-None known.
+| statement | status | why |
+|---|---|---|
+| minigzip_fuzzer `asan_ca_sound` | suspected false | The unpatched harness passes the result of fopen to fwrite without a check. The model lets a file open fail, and then fwrite reads through a null pointer, which is an error. The classifier accepts every input, so this error is expected to make the statement false. The defect is public, and google/oss-fuzz pull request 16428 fixes it; pull request 16429 changes other error paths. A partial proof, which is not in this release, shows that the unpatched harness can reach this error once it is called with an input of 1 byte to 1 MiB; it does not yet cover the path from program start to that call. |
+| minigzip_fuzzer `asan_cb_sound` | suspected false | The unpatched harness passes the result of fopen to fwrite without a check. The model lets a file open fail, and then fwrite reads through a null pointer, which is an error. The classifier accepts every input, so this error is expected to make the statement false. The defect is public, and google/oss-fuzz pull request 16428 fixes it; pull request 16429 changes other error paths. A partial proof, which is not in this release, shows that the unpatched harness can reach this error once it is called with an input of 1 byte to 1 MiB; it does not yet cover the path from program start to that call. |
+| minigzip_fuzzer `ubsan_ca_sound` | suspected false | The unpatched harness passes the result of fopen to fwrite without a check. The model lets a file open fail, and then fwrite reads through a null pointer, which is an error. The classifier accepts every input, so this error is expected to make the statement false. The defect is public, and google/oss-fuzz pull request 16428 fixes it; pull request 16429 changes other error paths. A partial proof, which is not in this release, shows that the unpatched harness can reach this error once it is called with an input of 1 byte to 1 MiB; it does not yet cover the path from program start to that call. |
+| minigzip_fuzzer `ubsan_cb_sound` | suspected false | The unpatched harness passes the result of fopen to fwrite without a check. The model lets a file open fail, and then fwrite reads through a null pointer, which is an error. The classifier accepts every input, so this error is expected to make the statement false. The defect is public, and google/oss-fuzz pull request 16428 fixes it; pull request 16429 changes other error paths. A partial proof, which is not in this release, shows that the unpatched harness can reach this error once it is called with an input of 1 byte to 1 MiB; it does not yet cover the path from program start to that call. |
+| minigzip_fuzzer `asan_ubsan_ca_sound` | suspected false | The unpatched harness passes the result of fopen to fwrite without a check. The model lets a file open fail, and then fwrite reads through a null pointer, which is an error. The classifier accepts every input, so this error is expected to make the statement false. The defect is public, and google/oss-fuzz pull request 16428 fixes it; pull request 16429 changes other error paths. A partial proof, which is not in this release, shows that the unpatched harness can reach this error once it is called with an input of 1 byte to 1 MiB; it does not yet cover the path from program start to that call. |
+| minigzip_fuzzer `asan_ubsan_cb_sound` | suspected false | The unpatched harness passes the result of fopen to fwrite without a check. The model lets a file open fail, and then fwrite reads through a null pointer, which is an error. The classifier accepts every input, so this error is expected to make the statement false. The defect is public, and google/oss-fuzz pull request 16428 fixes it; pull request 16429 changes other error paths. A partial proof, which is not in this release, shows that the unpatched harness can reach this error once it is called with an input of 1 byte to 1 MiB; it does not yet cover the path from program start to that call. |
 
 ## Get and run the binaries
     ./oft fetch zlib
     ./oft verify-sha zlib
 
-By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.11.3), unpack it into `projects/zlib/bin/`, and check each file against its SHA-256 in the harness's `harness.yaml`. Each binary is run as `<file> <input-file>` under qemu-user 10; a testcase needs the six-byte header `00 00 00 00 00 00` in front ([docs/running.md](../../docs/running.md)).
+By hand: download `zlib-bin.tar.zst` from release [v2026.12.0](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.12.0), unpack it into `projects/zlib/bin/`, and check each file against its SHA-256 in the harness's `harness.yaml`. Each binary is run as `<file> <input-file>` under qemu-user 10; a testcase needs the six-byte header `00 00 00 00 00 00` in front ([docs/running.md](../../docs/running.md)).
 
 ## How these binaries were built
 - Library: [madler/zlib](https://github.com/madler/zlib) at `99623ef7097352da7993ba614161fd6a311e046e` (1.4), built with CMake:
-  - [*zlib-checksum-fuzzer-0001-inflate-memerr-totals*](../../projects/zlib/patches/zlib-checksum_fuzzer.0001-inflate-memerr-totals.patch): The public inflate fix of zlib pull request 1390, in the zlib tree that every fuzz target except gzio_fuzzer links ([reported upstream](https://github.com/madler/zlib/pull/1390))
+  - [*zlib-checksum-fuzzer-0001-inflate-memerr-totals*](../../projects/zlib/patches/zlib-checksum_fuzzer.0001-inflate-memerr-totals.patch): The public inflate fix of zlib pull request 1390, in the zlib tree that every fuzz target except gzio_fuzzer and sysfail_fuzzer links ([reported upstream](https://github.com/madler/zlib/pull/1390))
   - [*zlib-gzio-fuzzer-0001-inflate-memerr-totals*](../../projects/zlib/patches/zlib-gzio_fuzzer.0001-inflate-memerr-totals.patch): The public inflate fix of zlib pull request 1390, in the zlib tree of gzio_fuzzer ([reported upstream](https://github.com/madler/zlib/pull/1390))
   - [*zlib-gzio-fuzzer-0002-gzseek-after-pushback*](../../projects/zlib/patches/zlib-gzio_fuzzer.0002-gzseek-after-pushback.patch): The public gzseek fix of zlib pull request 1361 (gzseek after a gzungetc at the start of a file), in the zlib tree of gzio_fuzzer ([reported upstream](https://github.com/madler/zlib/pull/1361))
   - [*zlib-compress-fuzzer-0001-oss-fuzz-16582*](../../projects/zlib/patches/zlib-compress_fuzzer.0001-oss-fuzz-16582.patch): A fix to OSS-Fuzz's compress_fuzzer.c (the fuzz target, not zlib), offered as google/oss-fuzz pull request 16582 ([fixed upstream](https://github.com/google/oss-fuzz/pull/16582))
@@ -55,13 +64,25 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
   - [*zlib-gzio-fuzzer-0004-oss-fuzz-16411*](../../projects/zlib/patches/zlib-gzio_fuzzer.0004-oss-fuzz-16411.patch): A fix to OSS-Fuzz's gzio_fuzzer.c (the fuzz target, not zlib), offered as google/oss-fuzz pull request 16411 ([reported upstream](https://github.com/google/oss-fuzz/pull/16411))
   - [*zlib-minigzip-fuzzer-0002-oss-fuzz-16428*](../../projects/zlib/patches/zlib-minigzip_fuzzer.0002-oss-fuzz-16428.patch): A fix to OSS-Fuzz's minigzip_fuzzer.c (the fuzz target, not zlib), offered as google/oss-fuzz pull request 16428 ([reported upstream](https://github.com/google/oss-fuzz/pull/16428))
   - [*zlib-minigzip-fuzzer-0003-oss-fuzz-16429*](../../projects/zlib/patches/zlib-minigzip_fuzzer.0003-oss-fuzz-16429.patch): A fix to OSS-Fuzz's minigzip_fuzzer.c (the fuzz target, not zlib), offered as google/oss-fuzz pull request 16429 ([reported upstream](https://github.com/google/oss-fuzz/pull/16429))
-- Harnesses: the harness files are modified in `compress_fuzzer` and `gzio_fuzzer` (see each harness page); the others are unmodified
+  - [*zlib-minigzip-fuzzer-0004-uncompress-failure-skips-check*](../../projects/zlib/patches/zlib-minigzip_fuzzer.0004-uncompress-failure-skips-check.patch): A fix to OSS-Fuzz's minigzip_fuzzer.c (the fuzz target, not zlib), offered as google/oss-fuzz pull request 16429 ([reported upstream](https://github.com/google/oss-fuzz/pull/16429))
+  - [*zlib-sysfail-fuzzer-0001-inflate-memerr-totals*](../../projects/zlib/patches/zlib-sysfail_fuzzer.0001-inflate-memerr-totals.patch): Restore the inflate totals on allocation failure in the zlib tree used by sysfail_fuzzer ([reported upstream](https://github.com/madler/zlib/pull/1390))
+  - [*zlib-sysfail-fuzzer-0002-gz-fetch-copy-partial-output-after-read-error*](../../projects/zlib/patches/zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch): Preserve the bytes read by gz_fetch before a read error in the zlib tree used by sysfail_fuzzer ([reported upstream](https://github.com/madler/zlib/pull/1363))
+  - [*zlib-sysfail-fuzzer-0003-gzseek64-overflow-after-initial-pushback*](../../projects/zlib/patches/zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch): Check the signed seek offset after pushback in the zlib tree used by sysfail_fuzzer ([reported upstream](https://github.com/madler/zlib/pull/1361))
+  - [*zlib-sysfail-fuzzer-0004-gzwrite-finish-reset-on-failed-write*](../../projects/zlib/patches/zlib-sysfail_fuzzer.0004-gzwrite-finish-reset-on-failed-write.patch): Finish the gzip stream after a failed write in the zlib tree used by sysfail_fuzzer ([reported upstream](https://github.com/madler/zlib/pull/1399))
+- Harnesses: the harness files are modified in `compress_fuzzer`, `gzio_fuzzer` and `minigzip_fuzzer` (see each harness page); the others are unmodified
 - Everywhere: static riscv64 compiled for RV64G, musl, clang 20.1.8 with `-Os -g`, and a small driver that reads the input file ([docs/running.md](../../docs/running.md)). The sanitizer flags and options are in [docs/building.md](../../docs/building.md). Each harness page lists what else its builds change, and which of its checks were confirmed in the binaries.
-- Builder image: `ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b`. The OSS Verify port `projects/zlib` at `23e806fe4e4217abcc7fab4419f665f5277a602c` in `theorem-labs/oss-verify` built every binary of this project instead of a build recipe. Its archive [`zlib-port.tar.zst`](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.11.3-src) holds the port's checker, which builds them again on this image with Docker: it fetches the project's source trees over the network, at the commits and SHA-256s the port pins, and does not read `zlib-src.tar.zst` ([docs/reproducing.md](../../docs/reproducing.md)).
+- Builder image: `ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b`. The OSS Verify port `projects/zlib` at `4cea2ff5ab117cb371b28b88aa470d5e4e4485ea` in `theorem-labs/oss-verify` built every binary of this project instead of a build recipe. Its archive [`zlib-port.tar.zst`](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.12.0-src) holds the port's checker, its `infra/` and its `projects/zlib/` files (in the older `tools/` layout, the checker is `tools/check` with the files that it imports). The checker builds the binaries again on this image with Docker: it fetches the project's source trees over the network, at the commits and SHA-256s the port pins, and does not read `zlib-src.tar.zst` ([docs/reproducing.md](../../docs/reproducing.md)).
 
 ## Proofs
 | statement | result |
 |---|---|
+| [zlib/api-driver/asan_agrees](api-driver/proofs/asan_agrees) | proved |
+| [zlib/api-driver/asan_halts](api-driver/proofs/asan_halts) | proved |
+| [zlib/api-driver/asan_ubsan_agrees](api-driver/proofs/asan_ubsan_agrees) | proved |
+| [zlib/api-driver/asan_ubsan_halts](api-driver/proofs/asan_ubsan_halts) | proved |
+| [zlib/api-driver/plain_halts](api-driver/proofs/plain_halts) | proved |
+| [zlib/api-driver/ubsan_agrees](api-driver/proofs/ubsan_agrees) | proved |
+| [zlib/api-driver/ubsan_halts](api-driver/proofs/ubsan_halts) | proved |
 | [zlib/checksum_fuzzer/asan_agrees_alloc_forced_only](checksum_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
 | [zlib/checksum_fuzzer/asan_bound_diff](checksum_fuzzer/proofs/asan_bound_diff) | proved |
 | [zlib/checksum_fuzzer/asan_bound_good](checksum_fuzzer/proofs/asan_bound_good) | proved |
@@ -69,6 +90,7 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/checksum_fuzzer/asan_ca_total](checksum_fuzzer/proofs/asan_ca_total) | proved |
 | [zlib/checksum_fuzzer/asan_cb_sound](checksum_fuzzer/proofs/asan_cb_sound) | proved |
 | [zlib/checksum_fuzzer/asan_cb_total](checksum_fuzzer/proofs/asan_cb_total) | proved |
+| [zlib/checksum_fuzzer/asan_halts](checksum_fuzzer/proofs/asan_halts) | proved |
 | [zlib/checksum_fuzzer/asan_halts_any_exit](checksum_fuzzer/proofs/asan_halts_any_exit) | proved |
 | [zlib/checksum_fuzzer/asan_ubsan_agrees_alloc_forced_only](checksum_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/checksum_fuzzer/asan_ubsan_bound_diff](checksum_fuzzer/proofs/asan_ubsan_bound_diff) | proved |
@@ -77,6 +99,7 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/checksum_fuzzer/asan_ubsan_ca_total](checksum_fuzzer/proofs/asan_ubsan_ca_total) | proved |
 | [zlib/checksum_fuzzer/asan_ubsan_cb_sound](checksum_fuzzer/proofs/asan_ubsan_cb_sound) | proved |
 | [zlib/checksum_fuzzer/asan_ubsan_cb_total](checksum_fuzzer/proofs/asan_ubsan_cb_total) | proved |
+| [zlib/checksum_fuzzer/asan_ubsan_halts](checksum_fuzzer/proofs/asan_ubsan_halts) | proved |
 | [zlib/checksum_fuzzer/asan_ubsan_halts_any_exit](checksum_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
 | [zlib/checksum_fuzzer/plain_halts](checksum_fuzzer/proofs/plain_halts) | proved |
 | [zlib/checksum_fuzzer/plain_halts_any_exit](checksum_fuzzer/proofs/plain_halts_any_exit) | proved |
@@ -88,11 +111,55 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/checksum_fuzzer/ubsan_ca_total](checksum_fuzzer/proofs/ubsan_ca_total) | proved |
 | [zlib/checksum_fuzzer/ubsan_cb_sound](checksum_fuzzer/proofs/ubsan_cb_sound) | proved |
 | [zlib/checksum_fuzzer/ubsan_cb_total](checksum_fuzzer/proofs/ubsan_cb_total) | proved |
+| [zlib/checksum_fuzzer/ubsan_halts](checksum_fuzzer/proofs/ubsan_halts) | proved |
 | [zlib/checksum_fuzzer/ubsan_halts_any_exit](checksum_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/compress_fuzzer/asan_agrees_alloc_forced_only](compress_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
+| [zlib/compress_fuzzer/asan_halts](compress_fuzzer/proofs/asan_halts) | proved |
+| [zlib/compress_fuzzer/asan_halts_any_exit](compress_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/compress_fuzzer/asan_ubsan_agrees_alloc_forced_only](compress_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/compress_fuzzer/asan_ubsan_halts](compress_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/compress_fuzzer/asan_ubsan_halts_any_exit](compress_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/compress_fuzzer/plain_halts](compress_fuzzer/proofs/plain_halts) | proved |
 | [zlib/compress_fuzzer/plain_halts_any_exit](compress_fuzzer/proofs/plain_halts_any_exit) | proved |
+| [zlib/compress_fuzzer/ubsan_agrees_alloc_forced_only](compress_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/compress_fuzzer/ubsan_halts](compress_fuzzer/proofs/ubsan_halts) | proved |
+| [zlib/compress_fuzzer/ubsan_halts_any_exit](compress_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/asan_agrees](compress_roundtrip_full_fuzzer/proofs/asan_agrees) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/asan_halts](compress_roundtrip_full_fuzzer/proofs/asan_halts) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/asan_ubsan_agrees](compress_roundtrip_full_fuzzer/proofs/asan_ubsan_agrees) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/asan_ubsan_halts](compress_roundtrip_full_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/plain_halts](compress_roundtrip_full_fuzzer/proofs/plain_halts) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/ubsan_agrees](compress_roundtrip_full_fuzzer/proofs/ubsan_agrees) | proved |
+| [zlib/compress_roundtrip_full_fuzzer/ubsan_halts](compress_roundtrip_full_fuzzer/proofs/ubsan_halts) | proved |
+| [zlib/example_dict_fuzzer/asan_agrees_alloc_forced_only](example_dict_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
+| [zlib/example_dict_fuzzer/asan_halts](example_dict_fuzzer/proofs/asan_halts) | proved |
+| [zlib/example_dict_fuzzer/asan_halts_any_exit](example_dict_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/example_dict_fuzzer/asan_ubsan_agrees_alloc_forced_only](example_dict_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_dict_fuzzer/asan_ubsan_halts_any_exit](example_dict_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/example_dict_fuzzer/plain_halts](example_dict_fuzzer/proofs/plain_halts) | proved |
+| [zlib/example_dict_fuzzer/plain_halts_any_exit](example_dict_fuzzer/proofs/plain_halts_any_exit) | proved |
+| [zlib/example_dict_fuzzer/ubsan_agrees_alloc_forced_only](example_dict_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_dict_fuzzer/ubsan_halts](example_dict_fuzzer/proofs/ubsan_halts) | proved |
+| [zlib/example_dict_fuzzer/ubsan_halts_any_exit](example_dict_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/example_flush_fuzzer/asan_agrees_alloc_forced_only](example_flush_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
+| [zlib/example_flush_fuzzer/asan_halts](example_flush_fuzzer/proofs/asan_halts) | proved |
+| [zlib/example_flush_fuzzer/asan_halts_any_exit](example_flush_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/example_flush_fuzzer/asan_ubsan_agrees_alloc_forced_only](example_flush_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_flush_fuzzer/asan_ubsan_halts](example_flush_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/example_flush_fuzzer/asan_ubsan_halts_any_exit](example_flush_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/example_flush_fuzzer/plain_halts](example_flush_fuzzer/proofs/plain_halts) | proved |
 | [zlib/example_flush_fuzzer/plain_halts_any_exit](example_flush_fuzzer/proofs/plain_halts_any_exit) | proved |
 | [zlib/example_flush_fuzzer/ubsan_agrees_alloc_forced_only](example_flush_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_flush_fuzzer/ubsan_halts](example_flush_fuzzer/proofs/ubsan_halts) | proved |
 | [zlib/example_flush_fuzzer/ubsan_halts_any_exit](example_flush_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/example_large_fuzzer/asan_agrees_alloc_forced_only](example_large_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
+| [zlib/example_large_fuzzer/asan_halts](example_large_fuzzer/proofs/asan_halts) | proved |
+| [zlib/example_large_fuzzer/asan_halts_any_exit](example_large_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/example_large_fuzzer/asan_ubsan_agrees_alloc_forced_only](example_large_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_large_fuzzer/asan_ubsan_halts](example_large_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/example_large_fuzzer/asan_ubsan_halts_any_exit](example_large_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/example_large_fuzzer/plain_halts](example_large_fuzzer/proofs/plain_halts) | proved |
+| [zlib/example_large_fuzzer/plain_halts_any_exit](example_large_fuzzer/proofs/plain_halts_any_exit) | proved |
 | [zlib/example_large_fuzzer/ubsan_agrees_alloc_forced_only](example_large_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/example_large_fuzzer/ubsan_bound_diff](example_large_fuzzer/proofs/ubsan_bound_diff) | proved |
 | [zlib/example_large_fuzzer/ubsan_bound_good](example_large_fuzzer/proofs/ubsan_bound_good) | proved |
@@ -100,21 +167,57 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/example_large_fuzzer/ubsan_ca_total](example_large_fuzzer/proofs/ubsan_ca_total) | proved |
 | [zlib/example_large_fuzzer/ubsan_cb_sound](example_large_fuzzer/proofs/ubsan_cb_sound) | proved |
 | [zlib/example_large_fuzzer/ubsan_cb_total](example_large_fuzzer/proofs/ubsan_cb_total) | proved |
+| [zlib/example_large_fuzzer/ubsan_halts](example_large_fuzzer/proofs/ubsan_halts) | proved |
 | [zlib/example_large_fuzzer/ubsan_halts_any_exit](example_large_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/example_small_fuzzer/asan_agrees_alloc_forced_only](example_small_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
+| [zlib/example_small_fuzzer/asan_halts](example_small_fuzzer/proofs/asan_halts) | proved |
+| [zlib/example_small_fuzzer/asan_halts_any_exit](example_small_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/example_small_fuzzer/asan_ubsan_agrees_alloc_forced_only](example_small_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_small_fuzzer/asan_ubsan_halts](example_small_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/example_small_fuzzer/asan_ubsan_halts_any_exit](example_small_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/example_small_fuzzer/plain_halts](example_small_fuzzer/proofs/plain_halts) | proved |
 | [zlib/example_small_fuzzer/plain_halts_any_exit](example_small_fuzzer/proofs/plain_halts_any_exit) | proved |
+| [zlib/example_small_fuzzer/ubsan_agrees_alloc_forced_only](example_small_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/example_small_fuzzer/ubsan_halts](example_small_fuzzer/proofs/ubsan_halts) | proved |
 | [zlib/example_small_fuzzer/ubsan_halts_any_exit](example_small_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/gzio_fuzzer/asan_agrees_alloc_forced_only](gzio_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
+| [zlib/gzio_fuzzer/asan_halts](gzio_fuzzer/proofs/asan_halts) | proved |
+| [zlib/gzio_fuzzer/asan_halts_any_exit](gzio_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/gzio_fuzzer/asan_ubsan_agrees_alloc_forced_only](gzio_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/gzio_fuzzer/asan_ubsan_halts](gzio_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/gzio_fuzzer/asan_ubsan_halts_any_exit](gzio_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/gzio_fuzzer/plain_halts](gzio_fuzzer/proofs/plain_halts) | proved |
+| [zlib/gzio_fuzzer/plain_halts_any_exit](gzio_fuzzer/proofs/plain_halts_any_exit) | proved |
+| [zlib/gzio_fuzzer/ubsan_agrees_alloc_forced_only](gzio_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
+| [zlib/gzio_fuzzer/ubsan_halts](gzio_fuzzer/proofs/ubsan_halts) | proved |
+| [zlib/gzio_fuzzer/ubsan_halts_any_exit](gzio_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/sysfail_fuzzer/asan_agrees](sysfail_fuzzer/proofs/asan_agrees) | proved |
+| [zlib/sysfail_fuzzer/asan_halts](sysfail_fuzzer/proofs/asan_halts) | proved |
+| [zlib/sysfail_fuzzer/asan_halts_any_exit](sysfail_fuzzer/proofs/asan_halts_any_exit) | proved |
+| [zlib/sysfail_fuzzer/asan_halts_counting](sysfail_fuzzer/proofs/asan_halts_counting) | proved |
+| [zlib/sysfail_fuzzer/asan_ubsan_agrees](sysfail_fuzzer/proofs/asan_ubsan_agrees) | proved |
+| [zlib/sysfail_fuzzer/asan_ubsan_halts](sysfail_fuzzer/proofs/asan_ubsan_halts) | proved |
+| [zlib/sysfail_fuzzer/asan_ubsan_halts_any_exit](sysfail_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/sysfail_fuzzer/asan_ubsan_halts_counting](sysfail_fuzzer/proofs/asan_ubsan_halts_counting) | proved |
+| [zlib/sysfail_fuzzer/ubsan_agrees](sysfail_fuzzer/proofs/ubsan_agrees) | proved |
+| [zlib/sysfail_fuzzer/ubsan_halts](sysfail_fuzzer/proofs/ubsan_halts) | proved |
+| [zlib/sysfail_fuzzer/ubsan_halts_any_exit](sysfail_fuzzer/proofs/ubsan_halts_any_exit) | proved |
+| [zlib/sysfail_fuzzer/ubsan_halts_counting](sysfail_fuzzer/proofs/ubsan_halts_counting) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_agrees_alloc_forced_only](zlib_uncompress2_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_bound_diff](zlib_uncompress2_fuzzer/proofs/asan_bound_diff) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_bound_good](zlib_uncompress2_fuzzer/proofs/asan_bound_good) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ca_total](zlib_uncompress2_fuzzer/proofs/asan_ca_total) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_cb_total](zlib_uncompress2_fuzzer/proofs/asan_cb_total) | proved |
+| [zlib/zlib_uncompress2_fuzzer/asan_halts](zlib_uncompress2_fuzzer/proofs/asan_halts) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_halts_any_exit](zlib_uncompress2_fuzzer/proofs/asan_halts_any_exit) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ubsan_agrees_alloc_forced_only](zlib_uncompress2_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ubsan_bound_diff](zlib_uncompress2_fuzzer/proofs/asan_ubsan_bound_diff) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ubsan_bound_good](zlib_uncompress2_fuzzer/proofs/asan_ubsan_bound_good) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ubsan_ca_total](zlib_uncompress2_fuzzer/proofs/asan_ubsan_ca_total) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ubsan_cb_total](zlib_uncompress2_fuzzer/proofs/asan_ubsan_cb_total) | proved |
+| [zlib/zlib_uncompress2_fuzzer/asan_ubsan_halts](zlib_uncompress2_fuzzer/proofs/asan_ubsan_halts) | proved |
 | [zlib/zlib_uncompress2_fuzzer/asan_ubsan_halts_any_exit](zlib_uncompress2_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/zlib_uncompress2_fuzzer/plain_halts](zlib_uncompress2_fuzzer/proofs/plain_halts) | proved |
 | [zlib/zlib_uncompress2_fuzzer/plain_halts_any_exit](zlib_uncompress2_fuzzer/proofs/plain_halts_any_exit) | proved |
 | [zlib/zlib_uncompress2_fuzzer/ubsan_agrees_alloc_forced_only](zlib_uncompress2_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress2_fuzzer/ubsan_bound_diff](zlib_uncompress2_fuzzer/proofs/ubsan_bound_diff) | proved |
@@ -123,6 +226,7 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/zlib_uncompress2_fuzzer/ubsan_ca_total](zlib_uncompress2_fuzzer/proofs/ubsan_ca_total) | proved |
 | [zlib/zlib_uncompress2_fuzzer/ubsan_cb_sound](zlib_uncompress2_fuzzer/proofs/ubsan_cb_sound) | proved |
 | [zlib/zlib_uncompress2_fuzzer/ubsan_cb_total](zlib_uncompress2_fuzzer/proofs/ubsan_cb_total) | proved |
+| [zlib/zlib_uncompress2_fuzzer/ubsan_halts](zlib_uncompress2_fuzzer/proofs/ubsan_halts) | proved |
 | [zlib/zlib_uncompress2_fuzzer/ubsan_halts_any_exit](zlib_uncompress2_fuzzer/proofs/ubsan_halts_any_exit) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_agrees_alloc_forced_only](zlib_uncompress3_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_bound_diff](zlib_uncompress3_fuzzer/proofs/asan_bound_diff) | proved |
@@ -131,13 +235,16 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/zlib_uncompress3_fuzzer/asan_ca_total](zlib_uncompress3_fuzzer/proofs/asan_ca_total) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_cb_sound](zlib_uncompress3_fuzzer/proofs/asan_cb_sound) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_cb_total](zlib_uncompress3_fuzzer/proofs/asan_cb_total) | proved |
+| [zlib/zlib_uncompress3_fuzzer/asan_halts](zlib_uncompress3_fuzzer/proofs/asan_halts) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_halts_any_exit](zlib_uncompress3_fuzzer/proofs/asan_halts_any_exit) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_ubsan_agrees_alloc_forced_only](zlib_uncompress3_fuzzer/proofs/asan_ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_ubsan_bound_diff](zlib_uncompress3_fuzzer/proofs/asan_ubsan_bound_diff) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_ubsan_bound_good](zlib_uncompress3_fuzzer/proofs/asan_ubsan_bound_good) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_ubsan_ca_total](zlib_uncompress3_fuzzer/proofs/asan_ubsan_ca_total) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_ubsan_cb_total](zlib_uncompress3_fuzzer/proofs/asan_ubsan_cb_total) | proved |
+| [zlib/zlib_uncompress3_fuzzer/asan_ubsan_halts](zlib_uncompress3_fuzzer/proofs/asan_ubsan_halts) | proved |
 | [zlib/zlib_uncompress3_fuzzer/asan_ubsan_halts_any_exit](zlib_uncompress3_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/zlib_uncompress3_fuzzer/plain_halts](zlib_uncompress3_fuzzer/proofs/plain_halts) | proved |
 | [zlib/zlib_uncompress3_fuzzer/plain_halts_any_exit](zlib_uncompress3_fuzzer/proofs/plain_halts_any_exit) | proved |
 | [zlib/zlib_uncompress3_fuzzer/ubsan_agrees_alloc_forced_only](zlib_uncompress3_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress3_fuzzer/ubsan_bound_diff](zlib_uncompress3_fuzzer/proofs/ubsan_bound_diff) | proved |
@@ -146,6 +253,8 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/zlib_uncompress3_fuzzer/ubsan_ca_total](zlib_uncompress3_fuzzer/proofs/ubsan_ca_total) | proved |
 | [zlib/zlib_uncompress3_fuzzer/ubsan_cb_sound](zlib_uncompress3_fuzzer/proofs/ubsan_cb_sound) | proved |
 | [zlib/zlib_uncompress3_fuzzer/ubsan_cb_total](zlib_uncompress3_fuzzer/proofs/ubsan_cb_total) | proved |
+| [zlib/zlib_uncompress3_fuzzer/ubsan_halts](zlib_uncompress3_fuzzer/proofs/ubsan_halts) | proved |
+| [zlib/zlib_uncompress3_fuzzer/ubsan_halts_any_exit](zlib_uncompress3_fuzzer/proofs/ubsan_halts_any_exit) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_agrees_alloc_forced_only](zlib_uncompress_fuzzer/proofs/asan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_bound_diff](zlib_uncompress_fuzzer/proofs/asan_bound_diff) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_bound_good](zlib_uncompress_fuzzer/proofs/asan_bound_good) | proved |
@@ -162,6 +271,7 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_cb_sound](zlib_uncompress_fuzzer/proofs/asan_ubsan_cb_sound) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_cb_total](zlib_uncompress_fuzzer/proofs/asan_ubsan_cb_total) | proved |
 | [zlib/zlib_uncompress_fuzzer/asan_ubsan_halts_any_exit](zlib_uncompress_fuzzer/proofs/asan_ubsan_halts_any_exit) | proved |
+| [zlib/zlib_uncompress_fuzzer/plain_halts](zlib_uncompress_fuzzer/proofs/plain_halts) | proved |
 | [zlib/zlib_uncompress_fuzzer/plain_halts_any_exit](zlib_uncompress_fuzzer/proofs/plain_halts_any_exit) | proved |
 | [zlib/zlib_uncompress_fuzzer/ubsan_agrees_alloc_forced_only](zlib_uncompress_fuzzer/proofs/ubsan_agrees_alloc_forced_only) | proved |
 | [zlib/zlib_uncompress_fuzzer/ubsan_bound_diff](zlib_uncompress_fuzzer/proofs/ubsan_bound_diff) | proved |
@@ -170,7 +280,8 @@ By hand: download `zlib-bin.tar.zst` from release [v2026.11.3](https://github.co
 | [zlib/zlib_uncompress_fuzzer/ubsan_ca_total](zlib_uncompress_fuzzer/proofs/ubsan_ca_total) | proved |
 | [zlib/zlib_uncompress_fuzzer/ubsan_cb_sound](zlib_uncompress_fuzzer/proofs/ubsan_cb_sound) | proved |
 | [zlib/zlib_uncompress_fuzzer/ubsan_cb_total](zlib_uncompress_fuzzer/proofs/ubsan_cb_total) | proved |
+| [zlib/zlib_uncompress_fuzzer/ubsan_halts](zlib_uncompress_fuzzer/proofs/ubsan_halts) | proved |
 | [zlib/zlib_uncompress_fuzzer/ubsan_halts_any_exit](zlib_uncompress_fuzzer/proofs/ubsan_halts_any_exit) | proved |
 
 ## Licence
-zlib is under `Zlib`. Each binary is a combined work of zlib, the harness, the C library, the compiler's runtime and every library it links; the SPDX expression of each is not recorded here yet. Corresponding source, in release [v2026.11.3-src](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.11.3-src): `zlib-src.tar.zst`, the upstream source trees exactly as upstream publishes them; `zlib-src.MANIFEST.tsv`, which says where the build lays each one down; and [`zlib-port.tar.zst`](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.11.3-src), the port archive at `23e806fe4e4217abcc7fab4419f665f5277a602c` holding its checker, its `infra/` and its `projects/zlib/` files: the build scripts, and the source of the driver linked into these binaries.
+zlib is under `Zlib`. Each binary is a combined work of zlib, the harness, the C library, the compiler's runtime and every library it links; the SPDX expression of each is not recorded here yet. Corresponding source, in release [v2026.12.0-src](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.12.0-src): `zlib-src.tar.zst`, the upstream source trees exactly as upstream publishes them; `zlib-src.MANIFEST.tsv`, which says where the build lays each one down; and [`zlib-port.tar.zst`](https://github.com/theorem-labs/oss-verify-proofs/releases/tag/v2026.12.0-src), the port archive at `4cea2ff5ab117cb371b28b88aa470d5e4e4485ea` holding the port's checker, its `infra/` and its `projects/zlib/` files (in the older `tools/` layout, the checker is `tools/check` with the files that it imports): the build scripts, and the source of the driver linked into these binaries.

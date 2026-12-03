@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""luitrace.py -- hand-trace helper for the KIT LIMIT of AGENT TIME (BRANCH 6d8ff128a01):
+"""luitrace.py -- hand-trace helper for the KIT LIMIT of AGENT TIME:
 strictcmp3 rule 8 / luiscan follow a lui value through addi / ld / sd / jalr only, so `memfed 0` is not proof.
 
 For every lui in the named functions of each image, this does a MAY forward dataflow over the whole function

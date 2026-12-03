@@ -1,10 +1,12 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require PImgRun.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require PImgRun.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -46,6 +48,6 @@ Lemma mem_inv_none {RCa1 : RunCtx}  : forall (M : word -> option byte) i, mem_in
 Proof.
   intros M i MI Hi. destruct (M (Z_to_bv 64 i)) as [b|] eqn:E; [|reflexivity].
   pose proof (MI _ _ E) as X.
-  rewrite PImgRun.run_p_ro_addr_in, p_ro_addr, unsigned_lit in X by (rewrite ?unsigned_lit by lia; lia).  (* a worker (A1) *)
+  rewrite PImgRun.run_p_ro_addr_in, p_ro_addr, unsigned_lit in X by (rewrite ?unsigned_lit by lia; lia).
   exfalso. apply andb_false_iff in X. destruct X as [X|X]; [apply Z.leb_gt in X | apply Z.ltb_ge in X]; lia.
 Qed.

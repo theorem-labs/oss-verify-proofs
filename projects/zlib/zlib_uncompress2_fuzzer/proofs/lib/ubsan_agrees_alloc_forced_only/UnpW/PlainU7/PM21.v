@@ -1,8 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require PImgRun. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -62,7 +64,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma land_pow2_testbit a i : 0 <= a -> 0 <= i -> Z.land a (2 ^ i) = 0 <-> Z.testbit a i = false.
 Proof.
   intros Ha Hi. split.
@@ -306,7 +308,7 @@ Local Unset Keyed Unification.
 (* [comment removed for export] *)
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition rmunmap_post (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
     (A L : Z) (errv : word) (lo : Z) (m : word -> option byte) (a : range_ans) : machine_state -> Prop :=
   fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
@@ -411,7 +413,7 @@ Lemma rmprotect_spec : forall ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7
   (A + L <= lo \/ bv_unsigned sp <= A)%Z ->
   (A + L <= errno_addr tp \/ errno_addr tp + 4 <= A)%Z ->
   (A + L <= 0x10000 \/ 0x95000 <= A)%Z ->
-  RunHit.off_vdso rc_inp rc_sp rc_mb A L ->  (* a worker (A1) route (A): the mprotect'd range is off the vDSO pair *)
+  RunHit.off_vdso rc_inp rc_sp rc_mb A L ->  (* route (A): the mprotect'd range is off the vDSO pair *)
   (0x95000 <= lo)%Z -> (errno_addr tp + 4 <= RPAGE_SIZE \/ RPAGE_SIZE + 8 <= errno_addr tp)%Z ->
   (164 <= bv_unsigned tp)%Z ->
   impl (run_segments psegs rc_inp rc_sp rc_mb) (at_node (run_segments psegs rc_inp rc_sp rc_mb)) (enode (NMprotect A L P) (dec_mprotect A L))

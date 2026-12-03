@@ -101,7 +101,7 @@ Lemma exit_rz : forall (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x
   x2 = wz (sp0 - 48) -> x4 = wz RATP -> x10 = wz code ->
   RHEAP s LB M -> m_halted mo = None -> m_vm_lazy mo = [] ->
   fd_lookup (m_fds mo) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1)) ->
-  (* port727 (): U0Exit's pending-stdout arm also needs the far-end reader (a write to a closed
+  (* U0Exit's pending-stdout arm also needs the far-end reader (a write to a closed
      channel raises SIGPIPE); the callers have it from minv (Lib/Nodes minv_reader). *)
   m_channel_reader mo = true ->
   stk (run_segments psegs rc_inp rc_sp rc_mb) M lo (sp0 - 48) -> lo <= sp0 - 48 - 144 ->

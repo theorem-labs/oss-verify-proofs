@@ -25,9 +25,9 @@
 #   GRANT_SYMS      its unstripped twin (57c26f993615...; default PG/unstripped/fuzz_grant/)
 #   TRANSPORT_ELF   fuzz_transport.asan, the target image A (e89be137db17...; default TIMG/stripped/)
 #   TRANSPORT_SYMS  its unstripped twin (86efc3a80314...; default TIMG/unstripped/)
-#   REF             the donor commit (default 25e3d17bdb50, origin/ossv/recipes)
+#   REF             the donor commit (default internal)
 #   UNIT_REF        the commit whose projects/libdiginet/fuzz_transport/harness.yaml pins asan e89be137db17 (default
-#                   a494a3cb4a09, a released commit)
+#                   internal, a released commit)
 #   MODEL_LIBS      other units' libs at REF whose model text names the same check-site labels
 #   MANIFEST_ELF    fuzz_manifest.asan, the image REF's projects/omx-clap-core/fuzz_manifest/harness.yaml pins
 #                   (0ba7e1695886...)
@@ -46,8 +46,8 @@ GRANT_ELF=${GRANT_ELF:-${PG:?set PG to the fuzz_grant image tree}/bin/fuzz_grant
 GRANT_SYMS=${GRANT_SYMS:-$PG/unstripped/fuzz_grant/fuzz_grant.asan}
 TRANSPORT_ELF=${TRANSPORT_ELF:-${TIMG:?set TIMG to the fuzz_transport image dir}/stripped/fuzz_transport.asan}
 TRANSPORT_SYMS=${TRANSPORT_SYMS:-$TIMG/unstripped/fuzz_transport.asan}
-REF=${REF:-25e3d17bdb5059606131377a3722d585415ab5d6}
-UNIT_REF=${UNIT_REF:-a494a3cb4a0920ee15affd287a1d2051ee8ebe5a}
+REF=${REF:-internal}
+UNIT_REF=${UNIT_REF:-internal}
 MODEL_LIBS=${MODEL_LIBS:-proofs/omx-clap-core/fuzz_manifest/lib,proofs/cgif/cgif_file_fuzzer/lib}
 MANIFEST_ELF=${MANIFEST_ELF:?set MANIFEST_ELF to fuzz_manifest.asan 0ba7e1695886}
 CGIF_ELF=${CGIF_ELF:?set CGIF_ELF to cgif_file_fuzzer.asan 7093581aab04}

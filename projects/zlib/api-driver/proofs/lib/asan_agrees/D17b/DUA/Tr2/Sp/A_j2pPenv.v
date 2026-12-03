@@ -1,0 +1,185 @@
+(* PenvA.penvA_m at main's entry: ASan's runtime cells (ashenv, image cells), the stack protector's cells, stdout's
+   clean buffer region (rclean RBstdout) and every string of A_SPINE_STRS (its bytes in .rodata, unpoisoned, its
+   64-aligned shadow window writable). The strings are checked by one computation (str_ok, the start-up's literal shadow
+   facts read by A_j2pShd.lit_find, the image by A_j2pKb's readers) and its soundness lemmas; both start-up worlds
+   agree. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.AS Require Import MainExport MainFactsAsan.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import MState Mem Cells Step Frame Arr InitMem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import Prelim.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW Require AImg ABase StdioFiles Stdio_kit.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require Shadow.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require Callee6a.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowA ShadowWrA LayoutA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require Import DAImg.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common Require F_fmt_fp_lib.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require PenvA.
+Local Notation zb := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.F_fmt_fp_lib.zb.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import A_j2pBase A_j2pStk A_j2pShd A_j2pImg A_j2pKb A_j2pExit.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation asegs := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.AImg.asegs.
+Local Notation mem := (word -> option byte).
+
+(** the granules of [lo, hi): each shadow byte a literal fact gives, 0 or a partial count covering [8G, hi) *)
+Definition upz (lo hi : Z) : bool :=
+  forallb (fun k => let G := lo / 8 + Z.of_nat k in
+                    match lit_find asan_mem_facts (2147450880 + G) with
+                    | Some z => (z =? 0) || ((Z.min (8 * G + 8) hi - 8 * G <=? z) && (z <=? 7))
+                    | None => false
+                    end)
+          (seq 0 (Z.to_nat ((hi - 1) / 8 - lo / 8 + 1))).
+
+(** the 64-aligned hull of [a, a + n) and its shadow, writable *)
+Definition rlo64 (a : Z) : Z := a / 64 * 64.
+Definition rhi64 (a n : Z) : Z := (a + n + 63) / 64 * 64.
+Definition winz (a n : Z) : bool :=
+  wbytes_ok (shadow_of (rlo64 a)) (Z.of_nat (nshz (rlo64 a) (rhi64 a n - rlo64 a))).
+
+Definition str_ok (p : Z * list Z) : bool :=
+  let a := fst p in let s := snd p in
+  rbytes_ok a (zb s ++ [Z_to_bv 8 0]) && forallb (fun c => (0 <? c) && (c <? 256)) s
+  && (65536 <=? a) && (a + zlength s + 8 <=? AddrA.f__start) && (a + zlength s + 1 + 8 <=? SHB) && (zlength s + 1 <=? 2 ^ 40)
+  && upz a (a + zlength s + 1) && winz a (zlength s + 1).
+
+(** speed (proof only): the spine strings' check in chunks of 10 rows, each by its own vm_compute *)
+Lemma forallb_chunks {X : Type} (f : X -> bool) (c : nat) : forall n (l : list X), (length l <= c * n)%nat ->
+  (forall i, (i < n)%nat -> forallb f (firstn c (skipn (c * i) l)) = true) -> forallb f l = true.
+Proof.
+  induction n as [|n IH]; intros l HL H.
+  - rewrite Nat.mul_0_r in HL. destruct l; [reflexivity | cbn in HL; lia].
+  - rewrite <- (firstn_skipn c l), forallb_app. apply andb_true_intro. split.
+    + specialize (H 0%nat ltac:(lia)). rewrite Nat.mul_0_r in H. exact H.
+    + apply IH.
+      * rewrite length_skipn. lia.
+      * intros i Hi. specialize (H (S i) ltac:(lia)). rewrite skipn_skipn.
+        replace (c * i + c)%nat with (c * S i)%nat by lia. exact H.
+Qed.
+Lemma str_ok_ck0 : forallb str_ok (firstn 10 (skipn (10 * 0) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck1 : forallb str_ok (firstn 10 (skipn (10 * 1) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck2 : forallb str_ok (firstn 10 (skipn (10 * 2) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck3 : forallb str_ok (firstn 10 (skipn (10 * 3) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck4 : forallb str_ok (firstn 10 (skipn (10 * 4) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck5 : forallb str_ok (firstn 10 (skipn (10 * 5) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck6 : forallb str_ok (firstn 10 (skipn (10 * 6) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck7 : forallb str_ok (firstn 10 (skipn (10 * 7) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_ck8 : forallb str_ok (firstn 10 (skipn (10 * 8) PenvA.A_SPINE_STRS)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Lemma str_ok_all : forallb str_ok PenvA.A_SPINE_STRS = true.
+Proof.
+  apply (forallb_chunks str_ok 10 9); [vm_compute; apply Nat.le_refl|]. intros i Hi.
+  destruct i as [|[|[|[|[|[|[|[|[|i]]]]]]]]]; [exact str_ok_ck0 | exact str_ok_ck1 | exact str_ok_ck2 | exact str_ok_ck3 | exact str_ok_ck4 | exact str_ok_ck5 | exact str_ok_ck6 | exact str_ok_ck7 | exact str_ok_ck8 | lia].
+Qed.
+
+Section JPENV.
+  Variables (en : ExecEntry) (inp : ProcInput) (w : bool) (V : nat -> Z) (m : mem) (mo : Model).
+  Hypothesis J : j2at en inp w V m mo.
+
+  Ltac jconj := repeat (match goal with |- _ /\ _ => split end).
+  Ltac ja := jauto en inp w V m mo J.
+
+  Lemma upz_sound : forall lo hi, upz lo hi = true -> 0 <= lo -> lo < hi -> hi <= 2 ^ 47 -> Shadow.unpoisoned m lo hi.
+  Proof.
+    intros lo hi H H0 H1 H2. unfold Shadow.unpoisoned. split; [lia|]. split; [change (2 ^ 47) with 140737488355328 in H2; lia|].
+    intros G _ HG1 HG2.
+    assert (GL : lo / 8 <= G) by (Z.div_mod_to_equations; lia).
+    assert (GH : G <= (hi - 1) / 8) by (Z.div_mod_to_equations; lia).
+    unfold upz in H. rewrite forallb_forall in H.
+    specialize (H (Z.to_nat (G - lo / 8)) ltac:(apply in_seq; lia)). cbv beta zeta in H.
+    replace (lo / 8 + Z.of_nat (Z.to_nat (G - lo / 8))) with G in H by lia.
+    destruct (lit_find asan_mem_facts (2147450880 + G)) as [z|] eqn:E; [|discriminate].
+    pose proof (lit_find_sound asegs V m _ _ z (j_mfc en inp w V m mo J) E) as [R _].
+    assert (G0 : 0 <= G) by (Z.div_mod_to_equations; lia).
+    assert (G1 : G < 2 ^ 44) by (change (2 ^ 47) with 140737488355328 in H2; change (2 ^ 44) with 17592186044416;
+                                 Z.div_mod_to_equations; lia).
+    rewrite AImg.ref_mrd_overlay in R
+      by (rewrite wa_unsigned by (change (2 ^ 44) with 17592186044416 in G1; change (2 ^ 64) with 18446744073709551616; lia);
+          lia).
+    exists (Z_to_bv 8 z). split; [unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec.AsanEmbed.ASHOFF; exact R|].
+    assert (Z07 : 0 <= z <= 7 /\ ((z = 0) \/ (Z.min (8 * G + 8) hi - 8 * G <= z <= 7))).
+    { apply orb_prop in H. destruct H as [H|H].
+      - apply Z.eqb_eq in H. subst z. split; [lia | left; reflexivity].
+      - apply andb_prop in H as [Ha Hb]. apply Z.leb_le in Ha, Hb. split; [lia | right; lia]. }
+    destruct Z07 as (Z07 & ZC).
+    assert (SV : Shadow.sval (Z_to_bv 8 z) = z).
+    { unfold Shadow.sval.
+      assert (Ez : z = 0 \/ z = 1 \/ z = 2 \/ z = 3 \/ z = 4 \/ z = 5 \/ z = 6 \/ z = 7) by lia.
+      destruct Ez as [->|[->|[->|[->|[->|[->|[->| ->]]]]]]]; reflexivity. }
+    unfold Shadow.gran_ok. rewrite SV. destruct ZC as [ZC|ZC]; [left; exact ZC | right; exact ZC].
+  Qed.
+
+  Lemma winz_sound : forall a n, winz a n = true -> 0 <= a -> 0 <= n -> a + n + 8 <= SHB -> n <= 2 ^ 40 ->
+    Callee6a.asan_win m a n.
+  Proof.
+    intros a n H H0 H1 H2 H3. unfold Callee6a.asan_win.
+    split; [unfold amem_rng; left; lia|]. split; [exact H3|].
+    exists (rlo64 a), (rhi64 a n). unfold rlo64, rhi64.
+    split; [apply Z.mod_mul; lia|]. split; [apply Z.mod_mul; lia|].
+    split; [Z.div_mod_to_equations; lia|]. split; [Z.div_mod_to_equations; lia|].
+    unfold shw. unfold winz, rlo64, rhi64 in H.
+    unfold SHB in H2.
+    apply (j_wbytes en inp w V m mo J); [exact H| | |].
+    - unfold shadow_of, SHB. rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8. Z.div_mod_to_equations. lia.
+    - lia.
+    - unfold nshz, shadow_of, SHB. rewrite !Z.shiftr_div_pow2 by lia. change (2 ^ 3) with 8.
+      rewrite Z2Nat.id by (Z.div_mod_to_equations; lia). change (2 ^ 64) with 18446744073709551616.
+      Z.div_mod_to_equations. lia.
+  Qed.
+
+  Lemma str_ok_sound : forall a s, str_ok (a, s) = true -> PenvA.astr_memA m a s.
+  Proof.
+    intros a s H. unfold str_ok in H. cbn [fst snd] in H.
+    apply andb_prop in H as [H HW]. apply andb_prop in H as [H HU]. apply andb_prop in H as [H H40].
+    apply andb_prop in H as [H HS]. apply andb_prop in H as [H HT]. apply andb_prop in H as [H HA].
+    apply andb_prop in H as [HB HC].
+    apply Z.leb_le in HA, HT, HS, H40.
+    assert (ZL : 0 <= zlength s) by (unfold zlength; lia).
+    unfold PenvA.astr_memA. split.
+    { apply (j_rbytes en inp w V m mo J); [exact HB | lia |].
+      rewrite length_app. unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.F_fmt_fp_lib.zb. rewrite length_map. cbn [length]. unfold zlength in HT.
+      change (2 ^ 64) with 18446744073709551616. lia. }
+    split.
+    { rewrite forallb_forall in HC. apply Forall_forall. intros c Hc. specialize (HC c Hc).
+      apply andb_prop in HC as [C1 C2]. apply Z.ltb_lt in C1, C2. lia. }
+    split; [lia|]. split; [lia|]. split.
+    - apply upz_sound; [exact HU | lia | lia | unfold SHB in HS; change (2 ^ 47) with 140737488355328; lia].
+    - apply winz_sound; [exact HW | lia | lia | lia | exact H40].
+  Qed.
+
+  Lemma j_ashenv : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.ashenv m.
+  Proof. unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.ashenv. jconj; ja. Qed.
+
+  Lemma j_rclean : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.rclean m OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.RBstdout.
+  Proof.
+    unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.rclean, OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.RBstdout.
+    cbn [OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.r_lo OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.r_hi
+         OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.r_rlo OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.r_rhi].
+    split; [|lia]. unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.shclean.
+    split; [apply upz_sound; [vm_compute; reflexivity | lia | lia | change (2 ^ 47) with 140737488355328; lia]|].
+    split; [unfold OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW.Stdio_kit.hull64; jconj; vm_compute;
+            first [discriminate | reflexivity]|].
+    split; [apply (j_wbytes en inp w V m mo J);
+            [vm_compute; reflexivity | vm_compute; discriminate | vm_compute; discriminate | vm_compute; discriminate]|].
+    unfold Shadow.app_blk. split; [vm_compute; discriminate|]. left. jconj; vm_compute; discriminate.
+  Qed.
+
+  Lemma j_penv : PenvA.penvA_m m.
+  Proof.
+    unfold PenvA.penvA_m. split; [exact j_ashenv|]. split.
+    { exists (Z_to_bv 64 (V 45%nat)). split; [ja | exact (j_guard en inp w V m mo J)]. }
+    split; [exact j_rclean|].
+    pose proof str_ok_all as HF.
+    rewrite forallb_forall in HF. apply Forall_forall. intros [a s] Hin. apply str_ok_sound. exact (HF _ Hin).
+  Qed.
+End JPENV.

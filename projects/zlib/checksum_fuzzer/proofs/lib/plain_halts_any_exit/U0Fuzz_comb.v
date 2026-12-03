@@ -1,4 +1,7 @@
-(* 1.4 pilot: crc32_combine at the 1.4 UBSan image (0x14dc4 .. 0x14ecc; crc32_combine64 with
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* 1.4: crc32_combine at the 1.4 UBSan image (0x14dc4 .. 0x14ecc; crc32_combine64 with
    crc32_combine_gen64, x2nmodp, multmodp and crc32_combine_op all inlined), re-walked (DRAFT; the shipped
    text replaces S0Fuzz_comb.v's proofs, the comb_run statement kept). *)
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.

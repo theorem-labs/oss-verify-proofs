@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: new for LPS 727298f3: the measured vDSO image (RVDSO_IMAGE, its size, pages and clock_gettime offset, and the claim rvdso_ok) as musl's __vdsosym reads it, now that the run's auxv publishes AT_SYSINFO_EHDR as its first pair. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 
 (* Require set mirrors Lib/Mem.v's, plus [Vdso] for the image record.  Coq
    loads a required file's own requirements but does not IMPORT them, so
@@ -74,7 +75,7 @@ Proof. reflexivity. Qed.
 (* The same hazard as RVDSO_SIZE_span above, and I left this one in: a `cbv`
    here unfolds RVDSO_SIZE through RVDSO_IMAGE to `nth 0 vdso_images` and
    normalizes the whole record, vi_bytes included.  Measured, not guessed --
-   a farm build died here with
+   a build-cluster build died here with
      VdsoImg.v, line 79, characters 19-31: Tactic failure: No applicable tactic.
    characters 19-31 being the `discriminate` that `cbv` had left nothing
    usable for.  Rewriting with the _val lemmas never reaches the chunks. *)
@@ -233,7 +234,7 @@ Proof.
      address as [wa (a + Z.of_nat k)] with [k := Z.to_nat o], and the goal
      says [wa (vb + o)]; [Z.of_nat (Z.to_nat o)] is not syntactically [o],
      so rewriting with K first fails to find its own left-hand side.  That
-     is what a farm build reported at :235 --
+     is what a build-cluster build reported at :235 --
        Found no subterm matching
        "ov_read_bytes segs m (wa (vb + Z.of_nat (Z.to_nat o))) n". *)
   rewrite Z2Nat.id in K by exact Ho. exact K.

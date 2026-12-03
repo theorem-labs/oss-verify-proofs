@@ -1,4 +1,4 @@
---- 4483a8de6e6f:proofs/reac-repacer/fuzz_wire/provenance/evidence/depot/tail_generalize.py
+--- theorem-labs/oss-verify-proofs@6d15d8457aee:projects/reac-repacer/fuzz_wire/proofs/provenance/evidence/depot/tail_generalize.py
 +++ depot-B/tail_generalize.py
 @@ -1,16 +1,22 @@
  #!/usr/bin/env python3

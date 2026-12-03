@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -109,7 +110,7 @@ Section AmodelAfterRefill.
   Theorem amodelx_after_refill : AMODELX s2 mo'.
 Proof.
   (* LPS revision repair (75d69e00, checker 2c6b6db8), rule 11g.  The replay that stood here
-     destructured amaps_in_ledger and was typed against its OLD first conjunct (the farm printed
+     destructured amaps_in_ledger and was typed against its OLD first conjunct (the build cluster printed
      its reconstructed IL1 with the unconditional `In (Z_to_bv 64 (mp_base mp), Z_to_bv 64
      (mp_size mp)) (vm_maps (m_vmmaps mo))`), which no longer exists after the restatement in
      As//Bs AllocRep.v.  The STATEMENT above is unchanged; only the proof moves, and it is

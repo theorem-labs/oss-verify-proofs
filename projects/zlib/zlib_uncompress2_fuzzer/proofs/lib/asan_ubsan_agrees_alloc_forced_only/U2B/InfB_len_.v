@@ -49,7 +49,7 @@ Section S.
     Time zrung [0x91660].
     eapply (HLEN (IST LEN last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
       [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI'| exact ARR| change LEN with 16200; inf_vis_close| inf_hid_close| eapply KALL_mono; [| exact KA]; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder of the arm statement at 1.4 (InfBBase's inf_locals no longer holds it) *)
+    (* v24 is a vestige binder of the arm statement at 1.4 (InfBBase's inf_locals no longer holds it) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

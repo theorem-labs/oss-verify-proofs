@@ -5,23 +5,24 @@
 (* Modified by Theorem Labs, 2026-10: adapted to libreac/fuzz_scene's hand-off states: the runtime's mapped regions start at or above page 1529 (fuzz_scene.asan's image top 0x5f9000 >> 12), not cgif_file_fuzzer.asan's 1531; each state's map list starts with one more 4096-byte RW map (EVar 615) than cgif_file_fuzzer's, so the head list has four maps, the musl window starts at map 4, and the eager-byte bound is 4096 higher; the symbol record is TfibSyms, the name lib/A/AF0m.v gives it. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_scene/lib/A/AD1g.v (donor image sha256 43654a025fd0), with its module paths changed and its addresses moved to reac-pw/fuzz_pin's ASan build; tfib_layout_ok's second Z_mod_mult arm removed (`change <image span> with (1482 * 4096)`, a page count that is not this image's: fuzz_pin.asan's span 0x5e6000 is 1510 pages; the build does not reach the arm). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-sized auxiliary vector; the launch's ProcInput, mmap base and entry draw; the start-up hand-off states computed in the build; the launch input with its SIGPIPE default free; the launch's string area with the exec file name; the driver numbers moved to the computed hand-off states' variables). *)
+(* Modified by Theorem Labs, 2026-11: the comment above TFIB_HEAD4 gives this image's values, EVar 925 for e615 and the bucket 0 key 0x5d3c80 (X2_ODR of A/AE37.v), where it gave libreac/fuzz_scene's EVar 621, 0x5d5e80 and indicator symbol; the comment on arm_rows_cover_reads says that its STATUS and its load log are libreac/fuzz_scene's, that fuzz_scene's proof that its symbolic loads read outside the image is not made again at LPS 727298f3, that this library has no such theorem, and that e615 is epg 925 here. *)
 (* Standing obligation arm_rows_cover_reads: every address the start-up walk reads has a row in this unit's const list
    (AF0m.v: Tfib_const_sym ++ Tfib_const_abs ++ Tfib_const_shadow). It is not a hypothesis here, because the construction
    of tfib_ARm (ARm_init_intro over tfib_init_facts) never uses it. The rows are the donor's list plus the generator's rules,
    not a measured read set, so a cell that the walk reads at start-up and that has no row is not seen by tfib_holes_if
-   or by any other check in this file. STATUS (2026-10-29): the only const-list gap is 17 bytes of the zero-shadow window
+   or by any other check in this file. The STATUS and the loads below are those of libreac/fuzz_scene's image, as its
+   lib/A/AD1g.v gives them. STATUS (2026-10-29): fuzz_scene's only const-list gap is 17 bytes of its zero-shadow window
    (0x20d88..0x20d8b, 0x20dd0..0x20dd1, 0x20e28..0x20e2b, 0x20e40..0x20e46) that no const row or owned range covers.
-   Concrete start-up loads: h-rw-ide-9's independent load log over every walked path to the 50 hand-off states MEASURED that none
-   reads them (0 of 5,195 concrete load rows; a measurement, not a proof). Symbolic loads: lib/A/ArmReadsCover.v PROVES that each of
-   the 135 symbolic loads (page bases 4096 * EVar k, k in 441 274 442 615 358 357 292) reads outside [IMG_LO, IMG_TOP)
-   (arm_mmap_loads_off_image), from the certificate's own KDisj entries, over the hand-off environment. The transfer to the
-   load-time environment is PROVED too (arm_mmap_loads_off_image_walk, same file): its hypotheses are that each walked step
-   continues with env_agree (nxt cs) (arc_walk_ok), which the walk relations give (YA0e.v:1618), and that the page variable
-   is below the load state's counter; the composition that uses it discharges them.
+   Concrete start-up loads: a Theorem Labs lane's independent load log over every walked path to fuzz_scene's 50 hand-off
+   states MEASURED that none reads them (0 of 5,195 concrete load rows; a measurement, not a proof). Symbolic loads:
+   fuzz_scene's lib/A/AD1g.v says that the proof that each of its 135 symbolic loads reads outside [IMG_LO, IMG_TOP)
+   was made over the released hand-off states and is not made again at LPS 727298f3; no file of fuzz_scene has the
+   theorems that proved it, arm_mmap_loads_off_image and arm_mmap_loads_off_image_walk. This library has no such
+   theorem either: nothing here proves that this image's symbolic start-up loads read outside the image.
+   fuzz_scene's head map e615 is epg 621 there; here e615 is epg 925 (TFIB_HEAD4).
    RETIRED as an assumption (porter ruling, 2026-10-29): no kernel statement takes arm_rows_cover_reads as a premise. It is an
    adequacy note: if the walk read a cell the rows do not describe, the walk's proof could not close, so it cannot make a closed
-   theorem false. ArmReadsCover.v (symbolic half, proved) and h-rw-ide-9's load log (concrete half, measured) are supporting
-   evidence of adequacy. Check of record: Print Assumptions of AD1p and of the entry top on the restage show no coverage item. *)
+   theorem false. Check of record: Print Assumptions of AD1p and of the entry top on the restage show no coverage item. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -51,10 +52,10 @@ Definition eTop : expr := EAlu ALU_ADD (EMd M_MUL (ELit 32768) (EVar 0)) (EMd M_
 Definition eSp0 : expr := EAlu ALU_ADD (EMd M_MUL (ELit 32768) (EVar 0)) (EMd M_MUL (ELit 16) (EVar 6)).
 Definition mk (b : expr) (len : Z) (k : mkind) : amap := {| am_base := b; am_len := ELit len; am_kind := k |}.
 Definition TFIB_HEAD3 : list amap := [ mk eGV 4096 KRW; mk eSB 8388608 KRWLAZY; mk eNB 1048576 KRW ].
-(* The fourth head map, e615 (EVar 621), is the bucket page of __asan::GlobalsByIndicator's map, pointer at
+(* The fourth head map, e615 (EVar 925 in this image), is the bucket page of __asan::GlobalsByIndicator's map, pointer at
    GlobalsByIndicator::placeholder (_ZZN6__asanL18GlobalsByIndicatorEmE11placeholder, .bss, 0xa10d8 in fuzz_scene.asan):
-   the runtime's ODR-indicator map, 128 buckets of 32 bytes, bucket 0 keyed by scene's ODR indicator 0x5d5e80
-   (__odr_asan_gen_reac_scene_placeholder), every other key 2^64 - 1, allocated once at start-up by __asan_register_globals.
+   the runtime's ODR-indicator map, 128 buckets of 32 bytes, bucket 0 keyed by this image's ODR indicator 0x5d3c80 (X2_ODR of A/AE37.v,
+   6110336 in HS_tfib_0_kn of A/AB01.v), every other key 2^64 - 1, allocated once at start-up by __asan_register_globals.
    cgif_file_fuzzer has no ODR-indicator global, so its start-up never allocates this map. Only the map's extent is used
    here; a statement that needs the page's address takes it from the pointer at GlobalsByIndicator::placeholder. *)
 Definition TFIB_HEAD4 : list amap := mk e615 4096 KRW :: TFIB_HEAD3.

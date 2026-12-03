@@ -112,7 +112,7 @@ Definition LX_GLOB_BYTES : list (nat * list Z) :=
    The callee returns at SOME fx' (BoxBase.v apost_baseF): f registers equal except f10, and fcsr the caller's or with
    rounding mode 0. The relation is reflexive and transitive. Every cut predicate (lx_body) pins the FP state to the
    fx of the Section it is used in; a segment that crosses such a call lands at fx' and continues with the cut taken
-   at fx' (a Theorem Labs lane's srr_fx_continue, a working branch ad235a56db0 lib/A/FMsnprintfSx.v:58-72).
+   at fx' (a Theorem Labs lane's srr_fx_continue, lib/A/FMsnprintfSx.v:58-72).
    Shape of a cross-call segment (fx = the Section's FP state; POSTF a post-condition family indexed by the FP state
    at the cut, closed under lx_fxr by lx_post_mono):
      forall (POSTF : YK11.FPState -> lxcx -> world SEGS -> config -> Prop) <args>,

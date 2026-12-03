@@ -1,9 +1,9 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxa_mem.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 5 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x21334, 0x21738). *)
-(* GXA's interceptor call contracts for memcpy and memset (lib/CJ/RL/GXA/CopyCall.v:29-41 memcpy_stack_contract,
-   SetCall.v:28-37 memset_stack_contract), discharged at the ASan instance A_img (RT_IImgA.v:103) on the pinned
-   fuzz_manifest.asan, and memset also at A_img_vsn (RT_IImgA.v:114), which RT_gxa_inst.v:108 consumes.  The twin of
-   RT_gxa_strnlen.v (strnlen); names, predicates and file shape follow
-   proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v.
+(* GXA's interceptor call contracts for memcpy and memset (lib/CJ/RL/GXA/CopyCall.v:31-43 memcpy_stack_contract,
+   SetCall.v:30-39 memset_stack_contract), discharged at the ASan instance A_img (RT_IImgA.v:105) on the pinned
+   fuzz_segconf.asan, and memset also at A_img_vsn (RT_IImgA.v:116), which RT_gxa_inst.v:108 consumes.  The twin of
+   RT_gxa_strnlen.v (strnlen); names, predicates and file shape follow proofs/plugin-hostd/fuzz_reply/lib/A/RT_gxa_calls_mem.v.
+   The first line is the header of plugin-hostd/fuzz_command's lib/A/FMgxa_mem.v, which this file copies: its code is that file's with this unit's module paths and three address numerals moved to fuzz_segconf.asan's (0x5762c -> 0x558dc, 0x57628 -> 0x558d8 twice).
    The two contract proofs are adapted from the same composition, already Qed at fuzz_manifest.asan under other image
    instances, in proofs/omx-clap-core/fuzz_manifest/lib:
      memcpy_stack_contract_A  adapted from  lib/A/Prog/vfprintf_snf_closed.v:180-236 memcpy_bridge_R
@@ -11,24 +11,24 @@
      memset_stack_contract_A  adapted from  lib/A/Prog/vsnprintf_F.v:53-103 memset_bridge_P
                                              (@SetCall.memset_stack_contract InstAsanA.N_img_asan set_okP)
    Adapted to A_img, to copy_ready / set_ready (their guards copy_okR / set_okP less 0 <= D, 0 <= S, 0 <= N and the
-   Bz mem_inv, which the contracts supply), and to FMgxa_bzcj.v's bridge in place of CJBridge.v's evt_to_cj /
-   mem_inv_to_cj and BzCallBridge.v's rw_cb_to_bz / rw_cb_of_bz.  Those two files are not Required (their Require
-   closures bring AsanRT.v and the restricted-memory kit, outside this file's closure).
-
-   This file proves no new function.  It composes walks that are already in the tree, at fuzz_manifest.asan's own
+   Bz mem_inv, which the contracts supply), to FMgxa_bzcj.v's bridge in place of evt_to_cj (fuzz_manifest's
+   lib/A/Prog/AsanCallFacts.v) and CJBridge.v's mem_inv_to_cj, and to this file's rw_cb_cj_bz / rw_cb_bz_cj in place
+   of BzCallBridge.v's rw_cb_to_bz / rw_cb_of_bz.  CJBridge.v and BzCallBridge.v are not Required (both Require
+   MemNorm.v, and BzCallBridge.v Requires AsanRT.v too; this file's Require closure has neither).
+   This file proves no new function.  It composes walks that are already in the tree, at fuzz_segconf.asan's own
    addresses (the shared ASan runtime proofs' Bz tree; nothing is relocated):
-   - memcpy: the Bz walk of the memcpy interceptor 0x57ffc (lib/A/Bz/A/I_memcpy.v imemcpy_spec, over I_memcpyw.v /
+   - memcpy: the Bz walk of the memcpy interceptor 0x562ac (lib/A/Bz/A/I_memcpy.v imemcpy_spec, over I_memcpyw.v /
      I_memcpyw2.v), with its two Section hypotheses rip_stmt (R_isPoisoned.v rip_proof) and memcpy_stmt (musl
-     memcpy 0x925a4: RT_mem_bz.v mc_proof, from the shared libc walks lib/A/Prog/memcpy.v and memcpy_same.v).
-     I_amemcpy.v (amemcpy_spec, the walk entered at 0x51a68) is in the tree only because it states memcpy_stmt; it is
-     not used for this contract.
-   - memset: the Bz walk of the memset interceptor 0x57d0c (lib/A/Bz/A/I_imemset.v imemset_spec, over I_memsetw.v),
-     with rip_stmt and memset_callZ_stmt (musl memset 0x929a8: RT_mem_bz.v ms_callZ_proof, from lib/A/Prog/memset.v).
-   - the trampolines: lib/A/Bz/A/I_tramp.v tramp_memcpy (__wrap_memcpy 0x5762c, one `j` to 0x57ffc) and
-     tramp_memset (__wrap_memset 0x57628, one `j` to 0x57d0c).
+     memcpy 0x9a3f4: RT_mem_bz.v mc_proof, from the libc walks lib/A/Prog/RtG_memcpy.v and RtG_memcpy_same.v).
+     I_amemcpy.v (amemcpy_spec, the walk entered at 0x558e0) is Required for memcpy_stmt, which it states and
+     imemcpy_spec takes; amemcpy_spec is not used for this contract (lib/A/Prog/asan_memcpy.v applies it).
+   - memset: the Bz walk of the memset interceptor 0x55fbc (lib/A/Bz/A/I_imemset.v imemset_spec, over I_memsetw.v),
+     with rip_stmt and memset_callZ_stmt (musl memset 0x9a828: RT_mem_bz.v ms_callZ_proof, from lib/A/Prog/RtG_memset.v).
+   - the trampolines: lib/A/Bz/A/I_tramp.v tramp_memcpy (__wrap_memcpy 0x558dc, one `j` to 0x562ac) and
+     tramp_memset (__wrap_memset 0x558d8, one `j` to 0x55fbc).
    - the CJ / Bz vocabulary bridge lib/A/FMgxa_bzcj.v (bz_cj_evt, mem_inv_cj_bz, mem_inv_bz_cj, chk_ok_of_pf_rng).
-   What it adds is glue only: GXA's call targets under A_img (`sym 0x21334` = 0x5762c, `sym 0x21738` = 0x57628,
-   RT_IImgA.v:68-69; A_img_vsn has the same 0x21738 row), the CB-cell conversion between the two trees (an Inductive
+   What it adds is glue only: GXA's call targets under A_img (`sym 0x21334` = 0x558dc, `sym 0x21738` = 0x558d8,
+   RT_IImgA.v:70-71; A_img_vsn has the same 0x21738 row), the CB-cell conversion between the two trees (an Inductive
    in each; stk, bytes_at, munch and wmono are the same terms in both and cross by `exact`), and the two ready
    predicates.
    The ready predicates are exactly what the interceptor walks ask beyond the contracts' own premises, with the
@@ -39,17 +39,17 @@
    - copy_ready m sp d s n: the stack window lies above ASan's high shadow and below 2^63; both ranges end at or
      below 2^47; the destination is off the walk's stack window (the source is already, by the contract); both
      ranges pass the interceptor's range check (chk_ok); ASan's mem-to-shadow cells (m2s_cells) and the cells the
-     memcpy interceptor reads (icells: the GOT words 0x999b0 / 0x9a518 of the shadow cell and of the flag byte
-     0xa2a59, the flag byte = 1, the shadow offset 0x7fff8000, and REAL(memcpy) = musl memcpy 0x925a4 at 0x9b840).
+     memcpy interceptor reads (icells: the GOT words 0xa2a50 / 0xa35b8 of the shadow cell and of the flag byte
+     0xaccd9, the flag byte = 1, the shadow offset 0x7fff8000, and REAL(memcpy) = musl memcpy 0x9a3f4 at 0xa48e0).
    - set_ready m sp d n: when 0 <= n, the same for the one destination range, with icells_ms (REAL(memset) = musl
-     memset 0x929a8 at 0x9b848).  The length premise is there because GXA's pc_guard (G_printf_core_common.v:157)
+     memset 0x9a828 at 0xa48e8).  The length premise is there because GXA's pc_guard (G_printf_core_common.v:156-163)
      asks set_ready at every D + N + 8 <= q with N unbounded below, where sp < 2^63 cannot follow; the contracts
      apply set_ready only to bv_unsigned lengths, which are non-negative.
    copy_ready_intro / set_ready_intro prove them from GXA's own ASan vocabulary (AsanFacts.v pf_rng / shadow_rw),
    the stack placement and ASan's runtime cells, as RT_gxa_strnlen.v's strn_ready_intro does.
-   Numerals introduced here, each keyed on its fuzz_manifest.asan symbol + offset:
-     0x5762c  __wrap_memcpy + 0  (the A_img row KV 0x21334 0x5762c; I_tramp.v tramp_memcpy's source pc)
-     0x57628  __wrap_memset + 0  (the A_img row KV 0x21738 0x57628; I_tramp.v tramp_memset's source pc) *)
+   Numerals introduced here, each keyed on its fuzz_segconf.asan symbol + offset:
+     0x558dc  __wrap_memcpy + 0  (the A_img row KV 0x21334 0x558dc; I_tramp.v tramp_memcpy's source pc)
+     0x558d8  __wrap_memset + 0  (the A_img row KV 0x21738 0x558d8; I_tramp.v tramp_memset's source pc) *)
 (* Modified by Theorem Labs, 2026-10: set_ready asked only when 0 <= n (GXA's pc_guard, G_printf_core_common.v:157, bounds sp only through D + N with N unbounded below, so set_ready's sp < 2 ^ 63 made it unsatisfiable); memset_stack_contract_A and set_ready_intro re-proved for it. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -99,13 +99,13 @@ Module RTA := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.RT_IImgA.
 Module BC := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.FMgxa_bzcj.
 Module RMB := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A.RT_mem_bz.
 
-(* ---- GXA's call targets: the trampolines (RT_IImgA.v:68-69) ---- *)
+(* ---- GXA's call targets: the trampolines (RT_IImgA.v:70-71) ---- *)
 
-(* __wrap_memcpy 0x5762c: `j` to the memcpy interceptor 0x57ffc (I_tramp.v tramp_memcpy) *)
+(* __wrap_memcpy 0x558dc: `j` to the memcpy interceptor 0x562ac (I_tramp.v tramp_memcpy) *)
 Lemma A_sym_memcpy : @CJR.sym RTA.A_img 0x21334 = 0x558dc.
 Proof. vm_compute. reflexivity. Qed.
 
-(* __wrap_memset 0x57628: `j` to the memset interceptor 0x57d0c (I_tramp.v tramp_memset) *)
+(* __wrap_memset 0x558d8: `j` to the memset interceptor 0x55fbc (I_tramp.v tramp_memset) *)
 Lemma A_sym_memset : @CJR.sym RTA.A_img 0x21738 = 0x558d8.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -113,7 +113,7 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma A_sym_vsn_memset : @CJR.sym RTA.A_img_vsn 0x21738 = 0x558d8.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Both instances' segments are fuzz_manifest.asan's loaded segments (RT_IImgA.v:103, :114), the Bz tree's asegs.
+(* Both instances' segments are fuzz_segconf.asan's loaded segments (RT_IImgA.v:105, :116), the Bz tree's asegs.
    Each is stated against asegs on purpose: `change (img_segs A_img_vsn) with (img_segs A_img)` did not finish in
    300 s (measured), the unifier comparing the two records' sym fields, tsym over two different tables. *)
 Lemma A_segs : @CJR.img_segs RTA.A_img = asegs.
@@ -197,7 +197,7 @@ Proof.
   split; [exact (rw_cb_bz_cj m' _ _ _ RW) | exact B].
 Qed.
 
-(* copy_ready from what GXA's caller holds at a memcpy call (sn_write_ready, CopyCall.v:46-51: the stack placement,
+(* copy_ready from what GXA's caller holds at a memcpy call (sn_write_ready, CopyCall.v:48-53: the stack placement,
    the destination inside the caller's buffer and the source inside a range GXA calls addressable), a readable
    shadow and ASan's runtime cells. *)
 Lemma copy_ready_intro : forall (m : word -> option byte) sp d s n Ld Ls,
@@ -279,7 +279,7 @@ Proof.
 Qed.
 
 (* musl vsnprintf's instance (RT_gxa_inst.v:108).  A_img_vsn differs from A_img only at 0x7f000400 and has the same
-   segments (RT_IImgA.v:112-114), so once the call target and the segments are rewritten to A_img's the A_img proof
+   segments (RT_IImgA.v:114-116), so once the call target and the segments are rewritten to A_img's the A_img proof
    is the proof. *)
 Theorem memset_stack_contract_Avsn : @GXM.memset_stack_contract RTA.A_img_vsn set_ready.
 Proof.

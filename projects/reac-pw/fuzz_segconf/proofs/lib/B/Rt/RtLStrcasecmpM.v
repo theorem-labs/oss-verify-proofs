@@ -1,11 +1,11 @@
 (* Modified by Theorem Labs, 2026-10: the image-B copy (fuzz_segconf.asan-ubsan, pin c3796c0b38f3, twin 80e82127e8ca) of lib/A/Rt/RtLStrcasecmpM.v, derived mechanically (derive_y.py b7b132fb12a7; every changed numeral checked against alreloc.py a5c53bb2bed4 and against image B), with its module paths changed (lib/A to lib/B) and its addresses moved to reac-pw/fuzz_segconf's ASan+UBSan build. The comments are the A file's. *)
 (* reac-pw/fuzz_segconf image B, interface row 10 (strcasecmp): the list facts that connect the wrapper walk's answer
-   (lib/A/Bz/A/I_strcasecmpm.v scc_res, the difference of the lowered bytes where the comparison stopped) with
+   (lib/B/Bz/A/I_strcasecmpm.v scc_res, the difference of the lowered bytes where the comparison stopped) with
    - the post of RtSeg.astrcasecmp_realizes: a0 = 0 exactly when the two strings with their NULs agree under
      RtSeg.lc, and
    - the program model's strcasecmp (lib/Spec/SegModel.v:114), which the callers in reac_segconf_parse_file compare
-     with 0.
-   Pure lemmas on byte lists and Z lists; no program and no runtime module. *)
+     with 0.  (The comments are the A file's, as line 1 says, but for image B's name, the lib/B files, the line they cite in lib/B/Rt/RtSeg.v and the last two sentences of this comment.)
+   Pure lemmas on byte lists and Z lists over RtSeg.lc and I_strcasecmpm's zlc, scc_idx, scc_sz, scc_ok, scc_res; no program step. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase.
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Bz.A Require I_strcasecmpm.
@@ -95,7 +95,7 @@ Lemma scc_res_stop : forall x y b1 b2,
   CM.scc_res (x :: b1) (y :: b2) = CM.zlc (bv_unsigned x) - CM.zlc (bv_unsigned y).
 Proof. intros x y b1 b2 E. unfold CM.scc_res. cbn [CM.scc_idx]. rewrite E. reflexivity. Qed.
 
-(* the walk answers 0 exactly when the strings with their NULs agree under lc (RtSeg.v:169's post) *)
+(* the walk answers 0 exactly when the strings with their NULs agree under lc (RtSeg.v:183's post) *)
 Theorem scc_res_zero_iff : forall sx sy : list byte, ~ In (Z_to_bv 8 0) sx -> ~ In (Z_to_bv 8 0) sy ->
   (CM.scc_res (sx ++ [Z_to_bv 8 0]) (sy ++ [Z_to_bv 8 0]) = 0 <->
    map RtSeg.lc (ZS sx ++ [0]) = map RtSeg.lc (ZS sy ++ [0])).

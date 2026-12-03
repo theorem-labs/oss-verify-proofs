@@ -1,0 +1,273 @@
+(* SPDX-License-Identifier: MIT *)
+
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.ImgOS Require ReproOSegs.
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.World Require Import Src_zlib_gzio_fuzzer_repro.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image ZBridge Arr Exec MState.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import ZIface ZChecksum DeflateLz.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW Require Import Crc32Null RegsFull.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1 Require PropExec CatSim Hoare SeqExec RefMemcpyLib Frame StoreOk FuzzMem
+  S0FuzzBase S0FuzzIface S0Fuzz_crc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.cks Require CkXt CkModel CkMathCrc.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Module S1P := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.PropExec.
+Module S1C := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.CatSim.
+Module S1H := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Hoare.
+Module S1S := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.SeqExec.
+Module S1R := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.RefMemcpyLib.
+Module S1F := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.Frame.
+Module S1O := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.StoreOk.
+Module S1M := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.FuzzMem.
+Module S1B := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.S0FuzzBase.
+Module S1I := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.S0FuzzIface.
+Module S1Z := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.S0Fuzz_crc.
+Module CX := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.cks.CkXt.
+Module CM := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.cks.CkModel.
+Module CC := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW.S1.cks.CkMathCrc.
+
+Local Notation wz := (Z_to_bv 64).
+
+(* ------------------------------------------------------------------------- *)
+(* The model: one source's bytewise CRC is a second source's crc32_upd         *)
+(* ------------------------------------------------------------------------- *)
+
+Lemma xtn_same : forall n c, CX.xtn n c = ZChecksum.xtn n c.
+Proof. induction n as [|n IH]; intros c; [reflexivity|]. cbn [CX.xtn ZChecksum.xtn]. rewrite IH. reflexivity. Qed.
+
+Lemma crc_fold_same : forall bs c, CX.crc_fold c bs = ZChecksum.crc_fold c bs.
+Proof.
+  induction bs as [|b bs IH]; intros c; [reflexivity|].
+  unfold CX.crc_fold, ZChecksum.crc_fold in *. cbn [fold_left]. rewrite IH. f_equal.
+Qed.
+
+Lemma crc_pre_same : forall c, CM.crc_pre c = Z.lxor (wrap32 c) MASK32.
+Proof.
+  intros c. unfold CM.crc_pre, CM.M32, wrap32, MASK32. apply Z.bits_inj'. intros n Hn.
+  rewrite Z.land_spec, Z.lnot_spec, Z.lxor_spec, Z.land_spec by lia.
+  destruct (Z.testbit 4294967295 n), (Z.testbit c n); reflexivity.
+Qed.
+
+Lemma crc32_spec_upd : forall c bs, CC.crc32_spec c bs = crc32_upd c bs.
+Proof.
+  intros c bs. unfold CC.crc32_spec, crc32_upd, crc32_model.
+  rewrite crc_pre_same, crc_fold_same. reflexivity.
+Qed.
+
+(* ------------------------------------------------------------------------- *)
+(* The contract                                                              *)
+(* ------------------------------------------------------------------------- *)
+
+Definition crc32_postS (ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (F : bvmap 5 word) (fc : bv 32)
+    (v lo : Z) (m : mem) : machine_state -> Prop :=
+  fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 m',
+    ms' = MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz v) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+             F (ret_pc ra) fc None m' (seg_rom psegs)
+    /\ munch [(lo, bv_unsigned sp)] m m' /\ wmono psegs m m' /\ mem_inv psegs m' /\ stk psegs m' lo (bv_unsigned sp).
+
+(** crc32(crc, buf, len): the buffer [d] below the stack's low bound, an 80-byte frame below sp, the return
+    address even (a jal's) *)
+Definition crc32_stmt : Prop :=
+  forall (ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem) (crc B lo : Z) (d : list byte),
+    0 <= crc < 2^64 -> 0 < B -> B + Z.of_nat (length d) < 2^63 -> Z.of_nat (length d) < 2^32 ->
+    bytes_at psegs m B d -> mem_inv psegs m ->
+    stk psegs m lo (bv_unsigned sp) -> lo <= bv_unsigned sp - 80 -> bv_unsigned sp < 2^63 ->
+    B + Z.of_nat (length d) <= lo -> bv_unsigned ra mod 2 = 0 ->
+    evt psegs (crc32_postS ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc
+                 (crc32_upd crc (map (fun b : byte => bv_unsigned b) d)) lo m)
+      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz crc) (wz B) (wz (Z.of_nat (length d))) a3 a4 a5 a6 a7
+               s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          F (wz Z_CRC32) fc None m (seg_rom psegs)).
+
+(* ------------------------------------------------------------------------- *)
+(* The first source's premises and conclusions, in the second source's terms           *)
+(* ------------------------------------------------------------------------- *)
+
+Lemma msteps_s1 : forall a b, S1C.msteps psegs a b -> msteps psegs a b.
+Proof.
+  intros a b H. induction H as [ms|ms ms1 ms2 Hsvc Hst _ IH]; [apply msteps_refl|].
+  eapply msteps_cons; [split; [exact Hsvc| exact Hst]| exact IH].
+Qed.
+
+(** gzio's first segment (0x10000..0x16000, read only) holds crc_table and crc_braid_table *)
+Lemma ro_tables : forall i, 0x1094c <= i < 0x11d4c -> ro_addr psegs (wz i) = true.
+Proof.
+  intros i Hi. unfold ro_addr. rewrite unsigned_lit by lia.
+  unfold psegs. rewrite ReproOSegs.rosegs_rec. cbn [find_segment seg_base seg_size Z.of_N].
+  replace ((65536 <=? i) && (i + 1 <=? 65536 + 24576))%bool with true
+    by (symmetry; apply andb_true_intro; split; apply Z.leb_le; lia).
+  reflexivity.
+Qed.
+
+Lemma img_ok_of_inv : forall m, mem_inv psegs m -> S1B.img_ok m.
+Proof.
+  intros m MI i Hi. unfold S1B.RO_LO, S1B.RO_HI in Hi.
+  destruct (m (wz i)) as [b|] eqn:E; [|reflexivity]. exfalso.
+  pose proof (mem_inv_ro psegs m (wz i) b MI E) as R. rewrite ro_tables in R by lia. discriminate R.
+Qed.
+
+Lemma rdn1_mrd : forall m a b, mrd psegs m a = Some b -> S1P.rdn psegs m a 1 = Some [b].
+Proof.
+  intros m a b H. unfold mrd in H. cbn [S1P.rdn].
+  destruct (m a) as [b0|] eqn:E.
+  - injection H as <-. reflexivity.
+  - (* the two frameworks' seg_rom are the same definition *)
+    replace (S1P.seg_rom psegs a) with (seg_rom psegs a) by reflexivity. rewrite H. reflexivity.
+Qed.
+
+Lemma bytes_at_s1 : forall d m B, bytes_at psegs m B d ->
+  S1M.bytes_at psegs m B (length d) = map (fun b : byte => bv_unsigned b) d.
+Proof.
+  induction d as [|b d IH]; intros m B (H0 & H1 & H); [reflexivity|].
+  cbn [length S1M.bytes_at map]. f_equal.
+  - unfold S1M.byte_at. rewrite (rdn1_mrd m _ b); [reflexivity|].
+    specialize (H 0%nat ltac:(cbn; lia)). cbn [nth_error] in H. rewrite <- H. unfold wa. f_equal. f_equal. lia.
+  - apply IH. cbn [length] in H1. split; [lia|]. split; [lia|].
+    intros i Hi. specialize (H (S i) ltac:(cbn [length]; lia)). cbn [nth_error] in H. rewrite <- H. unfold wa. f_equal. f_equal. lia.
+Qed.
+
+Lemma bytes_map : forall d : list byte, CC.bytes (map (fun b : byte => bv_unsigned b) d).
+Proof.
+  intros d. unfold CC.bytes. apply Forall_forall. intros x Hx. apply in_map_iff in Hx as (b & <- & _).
+  pose proof (bv_unsigned_in_range 8 b) as R. unfold bv_modulus in R. cbn in R. lia.
+Qed.
+
+Lemma store_ok_of_stk : forall m lo usp, stk psegs m lo usp -> lo <= usp - 80 ->
+  store_ok psegs m (wz (usp - 80)) 80 = true.
+Proof.
+  intros m lo usp (Hlo & Hhi & H) LO.
+  replace (wz (usp - 80)) with (wa (usp - 80 + 0)) by (unfold wa; f_equal; lia).
+  apply (wr_at_store_ok psegs m (usp - 80) 80 0 80); [| lia| lia].
+  split; [lia|]. split; [lia|]. intros i Hi. apply (H (usp - 80 + i)). lia.
+Qed.
+
+(** what an 80-byte frame below sp, and nothing else, being written does to the source's memory facts *)
+Lemma frame_post : forall m m' lo usp,
+  S1F.frame_mod m m' [(wz (usp - 80), 80)] -> stk psegs m lo usp -> lo <= usp - 80 -> mem_inv psegs m ->
+  munch [(lo, usp)] m m' /\ wmono psegs m m' /\ mem_inv psegs m' /\ stk psegs m' lo usp.
+Proof.
+  intros m m' lo usp [OUT GROW] STK LO MI.
+  pose proof STK as (Hlo & Hhi & HS).
+  assert (EU : bv_unsigned (wz (usp - 80)) = usp - 80) by (apply unsigned_lit; lia).
+  assert (OUTZ : forall x : word, ~ (usp - 80 <= bv_unsigned x < usp) -> m' x = m x).
+  { intros x Hx. apply OUT. cbn [S1F.outside]. split; [|exact I]. unfold S1F.in_rng. rewrite EU. lia. }
+  assert (WM : wmono psegs m m') by (intros x Hx; exact (S1O.wview_grows psegs m m' x GROW Hx)).
+  split; [| split; [exact WM| split]].
+  - intros x Hx. cbn [outside] in Hx. apply OUTZ. lia.
+  - intros a. destruct (Z_lt_le_dec (bv_unsigned a) (usp - 80)) as [La|La];
+      [unfold mem_ok_at; rewrite (OUTZ a ltac:(lia)); exact (MI a)|].
+    destruct (Z_lt_le_dec (bv_unsigned a) usp) as [Ha|Ha];
+      [|unfold mem_ok_at; rewrite (OUTZ a ltac:(lia)); exact (MI a)].
+    pose proof (MI a) as Ma. unfold mem_ok_at in *.
+    destruct (HS (bv_unsigned a) ltac:(lia)) as (Wv & b & Rb).
+    assert (Ea : wa (bv_unsigned a) = a) by (unfold wa; apply Z_to_bv_bv_unsigned). rewrite Ea in Wv, Rb.
+    apply andb_prop in Ma as [Ma1 Ma2]. rewrite Ma1. cbn [andb].
+    destruct (m' a) as [b'|]; [|reflexivity].
+    destruct (m a) as [b0|] eqn:Em.
+    + exact Ma2.
+    + unfold wview in Wv. rewrite Em in Wv. unfold ro_addr, seg_addr in *.
+      destruct (find_segment psegs (bv_unsigned a) 1) as [sg|]; [|exfalso; apply Wv; reflexivity].
+      destruct (seg_writable sg); [|exfalso; apply Wv; reflexivity]. cbn [negb andb] in *. exact Ma1.
+  - split; [lia|]. split; [lia|]. intros a Ha. destruct (HS a Ha) as (Wv & b & Rb). split; [apply WM, Wv|].
+    unfold mrd in *. destruct (m' (wa a)) as [b'|] eqn:E'; [exists b'; reflexivity|].
+    destruct (m (wa a)) as [b0|] eqn:E.
+    + exfalso. apply (GROW (wa a)); [rewrite E; discriminate| exact E'].
+    + exists b. exact Rb.
+Qed.
+
+Theorem crc32_call : crc32_stmt.
+Proof.
+  intros until d. intros HC HB HBL HL BY MI STK LOSP SP63 BLO RAE.
+  pose proof STK as (Hlo0 & Hhi & _).
+  remember (bv_unsigned sp) as usp eqn:Eusp.
+  remember (Z.of_nat (length d)) as len eqn:Elen.
+  assert (Esp : sp = wz usp) by (subst usp; symmetry; apply Z_to_bv_bv_unsigned).
+  set (R0 := mkR ra sp gp tp t0 t1 t2 s0 s1 (wz crc) (wz B) (wz len) a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+                 t3 t4 t5 t6).
+  assert (P1 : S1P.getr R0 1 = ra) by reflexivity.
+  assert (P2 : S1H.ret_ok ra).
+  { unfold S1H.ret_ok, S1S.v_jalr, S1P.jalr_tgtZ. rewrite Z.add_0_r, (S1H.land_m2_even _ RAE).
+    apply Z_to_bv_bv_unsigned. }
+  assert (P3 : S1P.getr R0 2 = wz usp) by exact Esp.
+  assert (P4 : S1P.getr R0 10 = wz crc) by reflexivity.
+  assert (P5 : S1P.getr R0 11 = wz B) by reflexivity.
+  assert (P6 : S1P.getr R0 12 = wz len) by reflexivity.
+  assert (P7 : len mod 2 ^ 32 = len) by (apply Z.mod_small; lia).
+  assert (P8 : S1B.img_ok m) by (apply img_ok_of_inv; exact MI).
+  assert (P9 : forall i, 0 <= i < len -> exists b : byte, S1P.rdn psegs m (wz (B + i)) 1 = Some [b]).
+  { intros i Hi. destruct BY as (_ & _ & BYi). specialize (BYi (Z.to_nat i) ltac:(lia)).
+    destruct (nth_error d (Z.to_nat i)) as [b|] eqn:Eb; [| apply nth_error_None in Eb; lia].
+    exists b. apply rdn1_mrd. rewrite <- BYi. unfold wa. f_equal. f_equal. lia. }
+  destruct (@S1Z.s0_crc32 (S1P.mkFP F fc) R0 m (seg_rom psegs) ra usp crc B len len P1 P2 P3 P4 P5 P6
+              ltac:(lia) P7 HC ltac:(lia) ltac:(lia) ltac:(lia) (store_ok_of_stk m lo usp STK LOSP)
+              ltac:(lia) P8 P9)
+    as (r & m' & RUN & R10 & KCS & FM).
+  assert (RUN' : msteps psegs (MS R0 F (wz Z_CRC32) fc None m (seg_rom psegs)) (MS r F ra fc None m' (seg_rom psegs))).
+  { (* the source states the entry as a bv literal *)
+    assert (EPC : wz Z_CRC32 = (0x1d584%bv : word)) by (apply bv_eq; reflexivity).
+    rewrite EPC. exact (msteps_s1 _ _ RUN). }
+  assert (FULL : rfull r) by (apply (msteps_rfull psegs _ _ RUN'); apply rfull_mkR).
+  destruct (frame_post m m' lo usp FM STK LOSP MI) as (MU & WM & MI' & STK').
+  exists (MS r F ra fc None m' (seg_rom psegs)). split; [exact RUN'|].
+  unfold crc32_postS. rewrite <- Eusp.
+  exists (reg_get r 5), (reg_get r 6), (reg_get r 7), (reg_get r 11), (reg_get r 12), (reg_get r 13), (reg_get r 14),
+    (reg_get r 15), (reg_get r 16), (reg_get r 17), (reg_get r 28), (reg_get r 29), (reg_get r 30), (reg_get r 31), m'.
+  split; [| split; [exact MU| split; [exact WM| split; [exact MI'| exact STK']]]].
+  assert (K1 : reg_get r 1 = ra) by exact (KCS 1%bv ltac:(cbn; tauto)).
+  assert (K2 : reg_get r 2 = sp) by exact (KCS 2%bv ltac:(cbn; tauto)).
+  assert (K3 : reg_get r 3 = gp) by exact (KCS 3%bv ltac:(cbn; tauto)).
+  assert (K4 : reg_get r 4 = tp) by exact (KCS 4%bv ltac:(cbn; tauto)).
+  assert (K8 : reg_get r 8 = s0) by exact (KCS 8%bv ltac:(cbn; tauto)).
+  assert (K9 : reg_get r 9 = s1) by exact (KCS 9%bv ltac:(cbn; tauto)).
+  assert (K18 : reg_get r 18 = s2) by exact (KCS 18%bv ltac:(cbn; tauto)).
+  assert (K19 : reg_get r 19 = s3) by exact (KCS 19%bv ltac:(cbn; tauto)).
+  assert (K20 : reg_get r 20 = s4) by exact (KCS 20%bv ltac:(cbn; tauto)).
+  assert (K21 : reg_get r 21 = s5) by exact (KCS 21%bv ltac:(cbn; tauto)).
+  assert (K22 : reg_get r 22 = s6) by exact (KCS 22%bv ltac:(cbn; tauto)).
+  assert (K23 : reg_get r 23 = s7) by exact (KCS 23%bv ltac:(cbn; tauto)).
+  assert (K24 : reg_get r 24 = s8) by exact (KCS 24%bv ltac:(cbn; tauto)).
+  assert (K25 : reg_get r 25 = s9) by exact (KCS 25%bv ltac:(cbn; tauto)).
+  assert (K26 : reg_get r 26 = s10) by exact (KCS 26%bv ltac:(cbn; tauto)).
+  assert (K27 : reg_get r 27 = s11) by exact (KCS 27%bv ltac:(cbn; tauto)).
+  assert (K10 : reg_get r 10 = wz (crc32_upd crc (map (fun b : byte => bv_unsigned b) d))).
+  { change (reg_get r 10) with (S1P.getr r 10). rewrite R10. f_equal.
+    change Src_zlib_gzio_fuzzer_repro.M.loaded_segments with psegs.
+    rewrite Elen, Nat2Z.id, (bytes_at_s1 d m B BY), CC.crc32_z_model_spec by apply bytes_map.
+    apply crc32_spec_upd. }
+  rewrite (rfull_eta r FULL) at 1.
+  rewrite K1, K2, K3, K4, K8, K9, K10, K18, K19, K20, K21, K22, K23, K24, K25, K26, K27.
+  assert (RP : ret_pc ra = ra).
+  { rewrite <- (Z_to_bv_bv_unsigned ra). apply ret_pc_even; [| exact RAE].
+    pose proof (bv_unsigned_in_range 64 ra) as Hr. unfold bv_modulus in Hr. cbn in Hr. lia. }
+  rewrite RP. reflexivity.
+Qed.
+
+(** [crc32_call] with the model arguments first (the order the source's call sites give, as its
+    [P.Zg_sto_rdo.adler32_call]) *)
+Lemma crc32_callZ : forall (crc B lo : Z) (d : list byte)
+    (ra sp gp tp t0 t1 t2 s0 s1 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+    (F : bvmap 5 word) (fc : bv 32) (m : mem),
+    0 <= crc < 2^64 -> 0 < B -> B + Z.of_nat (length d) < 2^63 -> Z.of_nat (length d) < 2^32 ->
+    bytes_at psegs m B d -> mem_inv psegs m ->
+    stk psegs m lo (bv_unsigned sp) -> lo <= bv_unsigned sp - 80 -> bv_unsigned sp < 2^63 ->
+    B + Z.of_nat (length d) <= lo -> bv_unsigned ra mod 2 = 0 ->
+    evt psegs (crc32_postS ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 F fc
+                 (crc32_upd crc (map (fun b : byte => bv_unsigned b) d)) lo m)
+      (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz crc) (wz B) (wz (Z.of_nat (length d))) a3 a4 a5 a6 a7
+               s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+          F (wz Z_CRC32) fc None m (seg_rom psegs)).
+Proof. intros. eapply crc32_call; eassumption. Qed.
+
+(** the byte values of a list of [Z] bytes, through [Z_to_bv 8] (the source's [zb8]) *)
+Lemma map_unsigned_bytes : forall l : list Z, Forall (fun b => 0 <= b < 256) l ->
+  map (fun b : byte => bv_unsigned b) (map (Z_to_bv 8) l) = l.
+Proof.
+  induction l as [|x l IH]; intros H; [reflexivity|]. inversion H as [|? ? Hx Hl]; subst.
+  cbn [map]. rewrite IH by exact Hl. f_equal. rewrite Z_to_bv_unsigned. apply bv_wrap_small.
+  unfold bv_modulus. cbn. lia.
+Qed.

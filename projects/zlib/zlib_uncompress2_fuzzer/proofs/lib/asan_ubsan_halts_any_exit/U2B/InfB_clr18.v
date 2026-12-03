@@ -86,8 +86,8 @@ Section S.
               _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cs ci (H / 2 ^ code_bits c / 128) (B - code_bits c - 7) (H / 2 ^ code_bits c mod 128 + 11) 0);
       [exact HN| exact HJN| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close_sn| inf_hid_close| exact KA| exact BUF2
       | clear - CPR; lia| clear; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -153,8 +153,8 @@ Section S.
                 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ m cs (ci + 1) H1 (B + 8) c);
         [exact HCHK| exact HN| exact HJN| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| exact VISf| exact HID| exact KA
         | | | | | exact CR| exact HHB| ]; clear - HC CIR HBE PB KB2 HBX HHB; gcbn; lia.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 

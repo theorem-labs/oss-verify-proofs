@@ -1,8 +1,10 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -37,7 +39,7 @@ Tactic Notation "zbrH" tactic0(fd) constr(bv) :=
 Definition fp_head (u p : Z) : list (Z * Z) := [(p + 8, 4); (p + 28, 20); (u + 48, 8); (u + 96, 8)].  (* [comment removed for export] *)
 
 Section WITH_ADLER_NULL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ADLN : adler32_null_spec_s.
 
 (* [comment removed for export] *)
@@ -182,7 +184,7 @@ Proof.
     lazymatch goal with |- realizes _ (zcfg _ _ ?RX ?Mx _) _ => apply (EXIT false RX Mx BAD flags hold1 bits1 SI1 MB1) end;
       first [zreg | assumption | intros; discriminate | exact HAGh]. }
   zbrH Rfd false.                     (* bne a0,a1: the method is 8 *)
-  (* a worker 1.4 (the HEAD rider): len = BITS(4) + 8 is checked against 15 first, then against wbits only when wbits != 0,
+  (* 1.4 (the HEAD rider): len = BITS(4) + 8 is checked against 15 first, then against wbits only when wbits != 0,
      and wbits is set to len only when it was 0 (1.3.1 set it before the check). Here wbits = 15, so the state is as at
      1.3.1; only the instruction order moved. *)
   zstep Rfd.                          (* 16bec srli a1,s7,4 *)

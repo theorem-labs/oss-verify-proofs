@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** [X]: the memory image of the classifier program that the texts of this proof library use.
     It is an alias of the repository's image [OSSVerify.zlib.checksum_fuzzer.images.ClassifierAAsan], which the build makes from the
     classifier ELF file that harness.yaml pins.  This file defines nothing new. *)

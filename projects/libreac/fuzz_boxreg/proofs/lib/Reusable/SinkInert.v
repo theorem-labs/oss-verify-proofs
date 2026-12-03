@@ -1,4 +1,4 @@
-(* Relocated (module paths only, fuzz_grant -> fuzz_boxreg) from a working branch add754d0ac894a150d46cda285beee12e53605e3
+(* Relocated (module paths only, fuzz_grant -> fuzz_boxreg) from
    proofs/libreac/fuzz_grant/lib/Reusable/SinkInert.v (a Theorem Labs lane's SinkInert, SHARED-WALKS.md row 29). *)
 (* Image-generic (no image numeral, no unit name): cgif's sink path YI16.sink_path ("/tmp/out.gif") is inert in any
    harness that writes no file. cgif's literal stays in the shared kit; such a unit discharges it with these lemmas.

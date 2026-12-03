@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/sysfail_fuzzer/asan_ubsan_halts
+fingerprint: f5e5039c532bb32f1119d7703396705a179158c7054c70e9304090fb85a276b7

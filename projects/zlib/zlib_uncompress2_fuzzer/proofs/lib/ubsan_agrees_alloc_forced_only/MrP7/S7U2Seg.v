@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* my uncompress2 1.4 MrP7/S7U2Seg carried to uncompress3, with uncompress3's
+(* the uncompress2 1.4 MrP7/S7U2Seg carried to uncompress3, with uncompress3's
    harness prefix (the destLen it computes from the first input bytes) kept from its 1.3.1 file. 1.4 puts a new
    48-byte wrapper, uncompress2 (0x14f38), between LLVMFuzzerTestOneInput and uncompress2_z (0x14db0): it saves ra,
    s0, s1, keeps the sourceLen copy at its sp+8 and the destLen copy at its sp+16, calls uncompress2_z with &copies,

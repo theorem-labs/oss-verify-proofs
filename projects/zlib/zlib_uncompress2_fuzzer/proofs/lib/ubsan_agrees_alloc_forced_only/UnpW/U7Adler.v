@@ -1,11 +1,13 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From LinuxProcessSemantics.LinuxProcessSem Require State Run.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From LinuxProcessSemantics.LinuxProcessSem Require State Run.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
@@ -136,7 +138,7 @@ Qed.
 (* [comment removed for export] *)
 
 Section TOP.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Ltac zbv := apply (f_equal (fun z : Z => Z_to_bv 64 z)); lia.
   Ltac solve_kb := first [ assumption | apply lkeeps_refl | solve_lkeeps
                          | eapply lkeeps_trans; [eassumption | solve_kb] ].
@@ -275,7 +277,7 @@ Ltac kb_chain :=
 Ltac slots13 := unfold aM2, am13; rdn_solve.
 
 Section RUNZ.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (m rom : word -> option byte) (retw : word) (usp a adr len : Z).
   Hypothesis Hret : ret_ok retw.
   Hypothesis Ha : 0 <= a < two64.

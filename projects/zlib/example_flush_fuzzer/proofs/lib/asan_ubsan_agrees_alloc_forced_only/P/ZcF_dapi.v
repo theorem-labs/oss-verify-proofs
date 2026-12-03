@@ -1,0 +1,109 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac Image Arr ITree Nodes MonadX.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.MallocP Require Import RMallocRep RMalloc_iface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import Prelim Malloc Monad ZApi ZHarness ZInst ZTarget ZApiC ZHarnessC ZInstC ZTargetC Target Prog.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import ZApiF ZHarnessF ZInstF ZTargetF.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Layout Drv_kit Zlib_iface Zh_kit Z_kit Z_dview Z_drep Z_zrd Zg_defl_path2 Zg_defl_pathi2 Zg_dinit_modelG Zg_dinit_ifaceG Zc_zrd Zc_iface.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_trees_iface Zg_dinitGm1 Zg_dend2F.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState ZApiInst ZApiInstC ZTaint ZTaintC HarnessCompress ZApiInstF.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Rnd.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+(* the model at Z_DEFAULT_COMPRESSION is the model at 6 (deflateInit2_ sets level = 6 first) *)
+Lemma dinitC_m1 : dinitC (-1) = dinitC 6.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma zdc_init_m1 : zdc_init (-1) = zdc_init 6.
+Proof. unfold zdc_init, dsC, dzC. rewrite dinitC_m1. reflexivity. Qed.
+
+Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
+Local Transparent the_zapi the_zapiC the_zapiF.
+
+Lemma deflate_initF_progG : deflate_initF lops the_zapiF = dinit_progG.
+Proof. reflexivity. Qed.
+
+Lemma deflate_endF_end : forall b, deflate_endF lops b = ZTarget.deflate_end lops b.
+Proof. intros [[[[? ?] ?] ?] ?]. reflexivity. Qed.
+
+(* compress's P/Zc_dapi l.27-37 (that text is red over r7+; these two do not depend on its interface) *)
+Lemma blk5_zd_blocks : forall (b : bptr * bptr * bptr * bptr * bptr) S As Aw Ap Ah Ab ni no,
+  blk5_blocks b As Aw Ap Ah Ab = zd_blocks b (Z_drep.mkDL S As Aw Ap Ah Ab ni no).
+Proof. intros [[[[sp wp] pp] hp] bp] S As Aw Ap Ah Ab ni no. reflexivity. Qed.
+
+Lemma zd_blocks_inj : forall (b b' : bptr * bptr * bptr * bptr * bptr) As Aw Ap Ah Ab L,
+  blk5_blocks b As Aw Ap Ah Ab = zd_blocks b' L -> b = b' /\ As = dl_As L /\ Aw = dl_Aw L /\ Ap = dl_Ap L /\ Ah = dl_Ah L /\ Ab = dl_Ab L.
+Proof.
+  intros [[[[sp wp] pp] hp] bp] [[[[sp' wp'] pp'] hp'] bp'] As Aw Ap Ah Ab L H.
+  unfold blk5_blocks, zd_blocks in H. cbn [z_dpend z_dhead z_dprev z_dwin z_dstate the_zapi zinst] in H.
+  injection H as -> -> -> -> -> -> -> -> -> ->. repeat split; reflexivity.
+Qed.
+
+Lemma df_init_F : df_init the_zapiF = zdc_init 6.
+Proof. cbn [df_init the_zapiF zinstF]. exact zdc_init_m1. Qed.
+
+Section DINIT.
+  Hypothesis MALLOC : rmalloc_stmt.
+  Hypothesis FREE : rfree_stmt.
+  Hypothesis HND : RHEAP_blocks_nodup_stmt.
+  Hypothesis HBR : RHEAP_block_range_stmt.
+  Hypothesis HBD : RHEAP_blocks_disjoint_stmt.
+  Hypothesis HFRAME : RHEAP_frame_stmt.
+  Hypothesis HTRI : tr_init_stmt.
+
+  Theorem deflateInit_okF : forall R : zreps, Zlib_iface.zr_d R = zr_dC -> deflateInit_stmtF R.
+  Proof.
+    intros R RD. unfold deflateInit_stmtF. intros until canary. intros ENV ZS SIF LOSP SP16 FRM -> -> -> ->.
+    rewrite deflate_initF_progG.
+    eapply implM_mono.
+    { eapply (deflateInit_proofGm1 MALLOC FREE HND HBR HBD HFRAME HTRI);
+        [exact ENV| exact ZS| exact SIF| exact LOSP| exact SP16| exact FRM| reflexivity| reflexivity| reflexivity| reflexivity]. }
+    cbv beta. intros r s' ms' PO. unfold deflateInit_postG in PO. unfold deflateInit_postF.
+    destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc' & m' & -> & PO).
+    do 15 eexists. exists F', fc', m'. split; [reflexivity|].
+    destruct r as [b|].
+    - destruct PO as (As & Aw & Ap & Ah & Ab & G & LPE & HA0 & PUB & DQ & DCL). exists As, Aw, Ap, Ah, Ab.
+      split; [exact LPE|]. split; [exact HA0|]. split; [exact PUB|].
+      rewrite df_init_F.
+      split; [unfold dsf_tin; rewrite (dzC_init_scalars 6 ltac:(lia)); reflexivity|].
+      split; [unfold dsf_tout; rewrite (dzC_init_scalars 6 ltac:(lia)); reflexivity|].
+      rewrite RD. rewrite (blk5_zd_blocks b S As Aw Ap Ah Ab 0 0).
+      set (L0 := Z_drep.mkDL S As Aw Ap Ah Ab 0 0) in *.
+      replace S with (dl_S L0) by reflexivity.
+      apply (zr_dC_init m' L0 b G 6 ltac:(lia)); [| exact DCL].
+      unfold dinitG_of, zsG in DQ. unfold dinitC_of. exact DQ.
+    - exact PO.
+  Qed.
+End DINIT.
+
+Section DEND.
+  Hypothesis FREE : rfree_stmt.
+  Hypothesis HND : RHEAP_blocks_nodup_stmt.
+  Hypothesis HBR : RHEAP_block_range_stmt.
+  Hypothesis HFRAME : RHEAP_frame_stmt.
+
+  Theorem deflateEnd_okF : forall R : zreps, Zlib_iface.zr_d R = zr_dC -> deflateEnd_stmtF R.
+  Proof.
+    intros R RD. unfold deflateEnd_stmtF. intros until canary. intros ENV PUB ZR SIF LOSP SP16 FRM ->.
+    rewrite RD in ZR. destruct ZR as (L & sa & b' & ELB & ES & DQ & DR & PT & DCL & ZOK).
+    destruct (zd_blocks_inj b b' As Aw Ap Ah Ab L ELB) as (<- & -> & -> & -> & -> & ->).
+    rewrite ELB in ENV. subst S.
+    rewrite deflate_endF_end.
+    eapply implM_mono.
+    { eapply (deflateEnd_drep2F FREE HND HBR HFRAME L sa (dz_z ds));
+        [exact ENV| exact PUB| exact DQ| exact (zr_dC_check sa PT)| exact SIF| exact LOSP| exact SP16| exact FRM| unfold Z_DEFLATEEND_A; reflexivity]. }
+    cbv beta. intros [] s' ms' PO. unfold deflateEnd_post2F in PO. unfold deflateEnd_postF.
+    destruct PO as (t0' & t1' & t2' & a0' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & F' & fc' & m' & -> & LPE & HA0 & RAW).
+    do 15 eexists. exists F', fc', m'. split; [reflexivity|].
+    split; [exact LPE|]. split; [| exact RAW].
+    rewrite HA0. rewrite (zr_dC_dend2 sa ds DR PT). reflexivity.
+  Qed.
+End DEND.
+End WithCeiling0.

@@ -1,9 +1,11 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -227,7 +229,7 @@ Ltac tcell Ha i :=
 (* [comment removed for export] *)
 Definition KS_D1T : list positive := [2; 3; 4; 5; 9; 10; 11; 12; 14; 19; 20; 22; 23; 24; 25; 26; 27; 28; 30; 32]%positive.   (* [comment removed for export] *)
 (* [comment removed for export] *)
-Definition KS_D2T : list positive := [2; 3; 4; 5; 6; 8; 9; 10; 11; 12; 14; 15; 16; 17; 18; 20; 26; 28; 29; 30; 32]%positive.   (* a worker 1.4 UBSan: d_loop2 writes s7 (24); 1.3.1's kept s8 stays key 25 here *)
+Definition KS_D2T : list positive := [2; 3; 4; 5; 6; 8; 9; 10; 11; 12; 14; 15; 16; 17; 18; 20; 26; 28; 29; 30; 32]%positive.   (* 1.4 UBSan: d_loop2 writes s7 (24); 1.3.1's kept s8 stays key 25 here *)
 (* [comment removed for export] *)
 Definition KS_XDT : list positive := [2; 3; 4; 5; 8; 9; 10; 11; 13; 15; 17; 19; 20; 22; 23; 24; 26; 27; 28; 29; 30; 31; 32]%positive.   (* [comment removed for export] *)
 
@@ -365,7 +367,7 @@ Lemma d_loop2_t {RCa1 : RunCtx}  : forall (N : nat) Rb l M MD T (q n da nd db lo
      zget R' kT5 = cellv (rdD (v + Z.land H' m2 / 2 ^ db)) ->
      zget R' kS7 = code_bits (rdD (v + Z.land H' m2 / 2 ^ db)) + 256 * code_val (rdD (v + Z.land H' m2 / 2 ^ db)) ->   (* [comment removed for export] *)
      zget R' kS6 = code_bits (rdD (v + Z.land H' m2 / 2 ^ db)) ->
-     zget R' kS8 = code_bits (rdD (v + Z.land H' m2 / 2 ^ db)) + db ->   (* a worker 1.4 UBSan: the dist loop keeps s7 here (region map: s7 -> s7, s8 -> s7) *)
+     zget R' kS8 = code_bits (rdD (v + Z.land H' m2 / 2 ^ db)) + db ->   (* 1.4 UBSan: the dist loop keeps s7 here (region map: s7 -> s7, s8 -> s7) *)
      ci <= ci' -> ci' <= n -> B' = b1 + 8 * (ci' - c1) -> B' <= 40 -> db + code_bits (rdD (v + Z.land H' m2 / 2 ^ db)) <= B' ->
      0 <= H' -> H' < 2 ^ B' -> B' <= 8 * ci' ->
      keptc Rb l R' KS_D2T ->

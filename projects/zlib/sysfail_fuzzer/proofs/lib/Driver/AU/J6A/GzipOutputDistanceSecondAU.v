@@ -1,0 +1,228 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require GzipOutputLayoutAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Pf Require GzipDecompStaticOutputAU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzipInputBytes.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6BA Require Import IbFp6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import Prog ZIface InflateState InflateArms InflateGarbBase
+  InflateInv InflateInvRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import ShadowE1. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import ShadowSym.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import InflMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP Require Import IbA_LenSym2p.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflNeed6. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflDec6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_LenS3a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require Import InflA_Di2a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require GzipOutputCtxAU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require InflA_Di1a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A Require InflA_LenL2a.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Local Abbreviation pull1 := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.InflNeed6.pull1.
+
+Section Loop2.
+  Variables (RNG : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.footprint) (Rk : bvmap 5 word).
+  Variables (FA ZP A n i I0 NI NO np1 hv1 bits1 retu : Z) (s : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.inflate_state) (p : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.codeptr) (c : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.icall).
+  Variable MI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.iregs -> (word -> option byte) -> Prop.
+  Local Abbreviation lc := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p i).
+  Hypothesis K29 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 29 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc).
+  Hypothesis K20 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 20 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (Z.ones (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_op lc)).
+  Hypothesis K15 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 15 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw A.
+  Hypothesis K16 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 16 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw 1.
+  Hypothesis K9 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 9 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw FA.
+  Hypothesis K25 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 21 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.SHB.
+
+  Hypothesis K7 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 7 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw np1.
+  Hypothesis K5 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 5 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw hv1.
+  Hypothesis K6 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 6 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (8 * hv1).
+  Hypothesis K17 : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk 17 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw bits1.
+  Hypothesis HFA : 0 < FA < 2 ^ 59.
+  Hypothesis HZ : 0 < ZP < 2 ^ 47.
+  Hypothesis HA : 0 < A.
+  Hypothesis HAn : A + 4 * n <= 2 ^ 47.
+  Hypothesis Hop : 1 <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_op lc <= 15.
+  Hypothesis Hbo : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_op lc <= 15.
+  Hypothesis HI0 : 0 < I0 /\ I0 + NI <= 2 ^ 47.
+  Hypothesis HNI : 0 < NI < 2 ^ 31.
+  Hypothesis HNO : 0 <= NO < 2 ^ 32.
+  Hypothesis Hb1 : 0 <= bits1 < 64.
+  Hypothesis Hh1 : 0 <= hv1 < 2 ^ 31.
+  Hypothesis Hnx1 : 0 <= np1 /\ np1 + hv1 < 2 ^ 63.
+  Hypothesis Hret : 0 <= retu < 2 ^ 64.
+  Hypothesis CI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.CINV NI NO c.
+  Hypothesis HNEED2 : forall h, 0 <= h -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc h)) <= 15.
+  Hypothesis HIX2 : forall h, 0 <= h -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc h < n.
+  Hypothesis AmF : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LayoutA.amem_rng FA 544.
+  Hypothesis AmZ : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LayoutA.amem_rng ZP 112.
+  Hypothesis AmA : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.LayoutA.amem_rng A (4 * n).
+  Hypothesis DAF : A + 4 * n <= FA \/ FA + 544 <= A.
+  Hypothesis Rf : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG FA 544.
+  Hypothesis Rz : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG ZP 112.
+  Hypothesis Rzsh : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG (ZP / 2 ^ 3 + 2147450880) 14.
+  Hypothesis RI : 4 < NI -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG (I0+4) (NI-4).
+  Hypothesis RIsh : 4 < NI -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.shadow_of (I0+4)) (Z.of_nat (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.nshz (I0+4) (NI-4))).
+  Hypothesis RA : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG A (4 * n).
+  Hypothesis RAsh : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng RNG (A / 2 ^ 3 + 2147450880) ((A + 4 * n - 1) / 2 ^ 3 - A / 2 ^ 3 + 1).
+
+  Definition mid2_facts (r : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.iregs) (Mb : word -> option byte) : Prop :=
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cells OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb A 4 4 n (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.shz0 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb A (4 * n)
+    /\ GzipInputBytes.bytes OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb I0 NI (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.ZIface.arr_get (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ic_input c)) /\ (4 < NI -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.shz OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb (I0+4) (NI-4))
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cell OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb (FA + 536) 8 (I0 + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_next r)
+    /\ (forall x : word, FA + 536 <= bv_unsigned x < FA + 544 -> Mb x <> None)
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.shz0 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb ZP 112 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cell OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb (FA + 264) 8 retu
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cell OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb (FA + 416) 8 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.ShadowA.shadow_of (ZP + 24))
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.MemRel.cell OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs Mb (FA + 320) 8 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_val lc).
+  Hypothesis MI_facts : forall r Mb, MI r Mb -> mid2_facts r Mb.
+  Hypothesis MI_step : forall r Mb, MI r Mb -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.RINV NI NO r -> 0 < OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r ->
+    MI (pull1 c r) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.CatExec.wbytes Mb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (FA + 536)) (Z_to_le_bytes 8 (I0 + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_next r + 1))).
+
+  Definition id2_frame (Rb : bvmap 5 word) : Prop :=
+    forall q, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in q [10; 11; 12; 13; 19; 22; 23; 25; 26; 30; 31]%bv = false -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb q = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk q.
+
+  Definition IDJS2 (r : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.iregs) (Rb : bvmap 5 word) (Mb : word -> option byte) : Prop :=
+    (4 <= ir_next r /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r + 8 * OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r = bits1 + 8 * hv1)
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 19 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 11 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (I0 + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_next r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 22 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r)
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 23 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 31 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + bits1 - OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r)
+    /\ id2_frame Rb /\ MI r Mb.
+
+  Definition IDJE2 (r : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.iregs) (Rb : bvmap 5 word) (Mb : word -> option byte) : Prop :=
+    (4 <= ir_next r /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r + 8 * OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r = bits1 + 8 * hv1)
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 19 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 11 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (I0 + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_next r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 22 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r)
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 23 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 31 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + bits1 - OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r)
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 12 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di1a.here_w (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r))))
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 25 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r))))
+    /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 26 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di1a.here_w (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r))) / 2 ^ 8)
+    /\ id2_frame Rb /\ MI r Mb.
+
+  Definition IDJD2 (r : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.iregs) (Rb : bvmap 5 word) (Mb : word -> option byte) : Prop :=
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 5 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r) /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 17 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw 0 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 26 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw retu /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb 23 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r)
+    /\ (forall q, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Tac.reg_in q [5; 10; 11; 12; 13; 17; 19; 22; 23; 25; 26; 30; 31]%bv = false -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rb q = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.getr Rk q)
+    /\ exists M0, MI r M0 /\ Mb = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.di_dry2_mem M0 FA np1 hv1.
+
+  Local Ltac open_ijs2 HJ :=
+    destruct HJ as ((past & N4) & J19 & J11 & J22 & J23 & J31 & JF & HMI); unfold id2_frame in JF.
+  Local Ltac kreg JF K := rewrite JF; [exact K | reflexivity].
+
+  Local Ltac turn_side X :=
+    lazymatch goal with
+    | |- @ex _ _ => idtac
+    | |- _ =>
+      first [ exact X | eassumption
+            | match goal with H : 4 < NI -> ?P |- ?P => apply H; lia end | exact (RI ltac:(lia))
+            | exact (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_LenS3a.ia_sh_rng RNG (I0+4) (NI-4) (RIsh ltac:(lia)) ltac:(lia) ltac:(lia))
+            | lia
+            | match goal with |- ?G => idtac "LEFT-TURN2" G end; fail ]
+    end.
+
+  Lemma id2_turn : forall r Rb Mb, IDJS2 r Rb Mb -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.RINV NI NO r -> 0 < OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r < 30 ->
+    forall hit : bool,
+    (if hit then OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold (pull1 c r)))) <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r + 8
+     else OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r + 8 < OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold (pull1 c r))))) ->
+    exists R1 M1, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.mstepsF OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst Rb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_H2) Mb OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom)
+                    (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst R1 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw (if hit then OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_C2 else OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_H2)) M1 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom)
+      /\ (if hit then IDJE2 (pull1 c r) R1 M1 else IDJS2 (pull1 c r) R1 M1).
+  Proof.
+    intros r Rb Mb HJ HR Hh Hb hit Ht. open_ijs2 HJ.
+    pose proof HR as (R1' & R2' & R3' & _ & _ & _ & _ & _ & _ & R10' & R11').
+    pose proof CI as (_ & _ & _ & _ & _ & _ & _ & _ & Cinb & _).
+    pose proof (Cinb (ir_next r) ltac:(lia)) as Hby.
+    destruct (MI_facts r Mb HMI) as (TABm & ZAm & INm & SHIm & C536m & W536m & ZZm & C264m & C416m & C320m).
+    pose proof (INm (ir_next r) ltac:(lia)) as Cby. replace (I0 + 1 * ir_next r) with (I0 + ir_next r) in Cby by lia.
+    cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.InflNeed6.pull1 ir_hold ir_next ir_have ir_bits] in Ht |- *.
+    pose proof (code_bits_range lc) as Rcb.
+    assert (H29 : getr Rb 29 = zw (code_bits lc)) by kreg JF K29.
+    assert (H20 : getr Rb 20 = zw (Z.ones (code_bits lc + code_op lc))) by kreg JF K20.
+    assert (H15 : getr Rb 15 = zw A) by kreg JF K15.
+    assert (H16 : getr Rb 16 = zw 1) by kreg JF K16.
+    assert (H9 : getr Rb 9 = zw FA) by kreg JF K9.
+    assert (HSB : getr Rb 21 = zw SHB) by kreg JF K25.
+    assert (H31 : getr Rb 31 = zw (code_bits lc + bits1 - ir_bits r + 64 + -64))
+      by (rewrite J31; f_equal; lia).
+    pose proof (Z.pow_pos_nonneg 2 (ir_bits r) ltac:(lia) ltac:(lia)).
+    assert (Hix : ls_idx2 lc (ir_hold r + arr_get (ic_input c) (ir_next r) * 2 ^ ir_bits r) < n)
+      by (apply HIX2; nia).
+    edestruct (@idpull2 fx Mb Rb FA A n i (ir_hold r) (ir_bits r) (I0 + ir_next r) (ir_have r)
+                 (arr_get (ic_input c) (ir_next r)) (I0+4) (NI-4) (code_bits lc + bits1 - ir_bits r + 64) (code_at s p) RNG)
+      with (hit := hit)
+      as (R1 & Hms & Q23 & Q22 & Q19 & Q11 & Q31 & Q12 & Q25 & Q26 & Qf).
+    42: turn_side Ht. 41: turn_side Ht. 40: turn_side Ht. 39: turn_side Ht. 38: turn_side Ht. 37: turn_side Ht. 36: turn_side Ht. 35: turn_side Ht. 34: turn_side Ht. 33: turn_side Ht. 32: turn_side Ht. 31: turn_side Ht. 30: turn_side Ht. 29: turn_side Ht. 28: turn_side Ht. 27: turn_side Ht. 26: turn_side Ht. 25: turn_side Ht. 24: turn_side Ht. 23: turn_side Ht. 22: turn_side Ht. 21: turn_side Ht. 20: turn_side Ht. 19: turn_side Ht. 18: turn_side Ht. 17: turn_side Ht. 16: turn_side Ht. 15: turn_side Ht. 14: turn_side Ht. 13: turn_side Ht. 12: turn_side Ht. 11: turn_side Ht. 10: turn_side Ht. 9: turn_side Ht. 8: turn_side Ht. 7: turn_side Ht. 6: turn_side Ht. 5: turn_side Ht. 4: turn_side Ht. 3: turn_side Ht. 2: turn_side Ht. 1: turn_side Ht.
+    unfold di_pull2_mem in Hms.
+    exists R1, (wbytes Mb (zw (FA + 536)) (Z_to_le_bytes 8 (I0 + ir_next r + 1))). split; [exact Hms|].
+    pose proof (MI_step r Mb HMI HR Hh) as HMI1.
+    destruct hit.
+    - unfold IDJE2; cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.InflNeed6.pull1 ir_hold ir_next ir_have ir_bits].
+      split; [split; lia|]. split; [exact Q19|]. split; [rewrite Q11; f_equal; lia|]. split; [exact Q22|].
+      split; [exact Q23|]. split; [rewrite Q31; f_equal; lia|]. split; [exact Q12|]. split; [exact Q25|].
+      split; [exact Q26|].
+      split; [intros q Hq; rewrite Qf by exact Hq; exact (JF q Hq) | exact HMI1].
+    - unfold IDJS2; cbn [OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U.InflNeed6.pull1 ir_hold ir_next ir_have ir_bits].
+      split; [split; lia|]. split; [exact Q19|]. split; [rewrite Q11; f_equal; lia|]. split; [exact Q22|].
+      split; [exact Q23|]. split; [rewrite Q31; f_equal; lia|].
+      split; [intros q Hq; rewrite Qf by exact Hq; exact (JF q Hq) | exact HMI1].
+  Qed.
+
+  Lemma id2_D : forall r Rb Mb, IDJS2 r Rb Mb -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.RINV NI NO r -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r = 0 ->
+    exists R1 M1, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.mstepsF OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst Rb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_H2) Mb OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom)
+                    (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst R1 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.pca_leave) M1 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom) /\ IDJD2 r R1 M1.
+  Proof.
+    intros r Rb Mb HJ HR Hz. open_ijs2 HJ.
+    destruct (MI_facts r Mb HMI) as (TABm & ZAm & INm & SHIm & C536m & W536m & ZZm & C264m & C416m & C320m).
+    assert (H9 : getr Rb 9 = zw FA) by kreg JF K9.
+    assert (H7 : getr Rb 7 = zw np1) by kreg JF K7.
+    assert (H5 : getr Rb 5 = zw hv1) by kreg JF K5.
+    assert (H6 : getr Rb 6 = zw (8 * hv1)) by kreg JF K6.
+    assert (H17 : getr Rb 17 = zw bits1) by kreg JF K17.
+    assert (H19 : getr Rb 19 = zw 0) by (rewrite J19, Hz; reflexivity).
+    edestruct (@iddry2 fx Mb Rb FA ZP np1 hv1 bits1 retu RNG) as (R1 & Hms & Q5 & Q17 & Q26 & Qf).
+    all: turn_side H19.
+    exists R1, (di_dry2_mem Mb FA np1 hv1). split; [exact Hms|]. unfold IDJD2.
+    split; [rewrite Q5; f_equal; lia|]. split; [exact Q17|]. split; [exact Q26|].
+    split; [rewrite Qf by reflexivity; exact J23|].
+    split; [|exists Mb; split; [exact HMI | reflexivity]].
+    intros q Hq. rewrite Qf by (eapply reg_in_sub; [| exact Hq]; reflexivity).
+    apply JF. eapply reg_in_sub; [| exact Hq]; reflexivity.
+  Qed.
+
+  Local Abbreviation need2 := (fun here => OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.ZIface.wrap32 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits lc + OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_bits here)).
+
+  Lemma id2_need : forall h, 0 <= h -> need2 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc h)) <= 30.
+  Proof.
+    intros h Hh. cbv beta. pose proof (HNEED2 h Hh). pose proof (code_bits_range (code_at s p (ls_idx2 lc h))).
+    pose proof (code_bits_range lc). rewrite wrap32_id by lia. lia.
+  Qed.
+
+  Lemma id_dist2_loop : forall k r Rb Mb, IDJS2 r Rb Mb -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.RINV NI NO r ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r < need2 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r))) -> 30 < OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r + 8 * Z.of_nat k ->
+    match (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateArms.PULLBYTE ;; OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateArms.DECODE_k k p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc) need2)%am (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.mkW s c r) with
+    | OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ARun here w1 => exists r1 R1 M1, w1 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.mkW s c r1
+        /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.mstepsF OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst Rb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_H2) Mb OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst R1 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_C2) M1 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom)
+        /\ IDJE2 r1 R1 M1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.RINV NI NO r1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInvRun.same5 r r1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInvRun.tcons r r1
+        /\ here = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r1)) /\ need2 here <= OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r1 < 30 + 8
+    | OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ALeave w1 => exists r1 R1 M1, w1 = OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.mkW s c r1
+        /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.mstepsF OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_segs RNG (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst Rb (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflA_Di2a.idi_H2) Mb OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom) (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.mkst R1 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.SymEx2Expr.zw OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.J6A.InflCtx6a.pca_leave) M1 OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.Segs6a.s6a_rom)
+        /\ IDJD2 r1 R1 M1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInv.RINV NI NO r1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInvRun.same5 r r1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateInvRun.tcons r r1 /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_have r1 = 0
+        /\ OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_bits r1 < need2 (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.code_at s p (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6BP.IbA_LenSym2p.ls_idx2 lc (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ir_hold r1)))
+    | OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel.InflateState.ARet _ _ => False
+    end.
+  Proof.
+    apply (InflA_LenL2a.dec_loopAM NI NO s c p (ls_idx2 lc) need2 30 idi_H2 idi_C2 InflCtx6a.pca_leave RNG
+             IDJS2 IDJE2 IDJD2 ltac:(lia) HNO ltac:(lia) id2_need CI).
+    - intros r Rb Mb HJ HR Hh Hb Ht. cbv beta in Ht. rewrite wrap32_id in Ht
+        by (pose proof (code_bits_range (code_at s p (ls_idx2 lc (ir_hold (pull1 c r))))); pose proof (code_bits_range lc); lia).
+      exact (id2_turn r Rb Mb HJ HR Hh Hb false Ht).
+    - intros r Rb Mb HJ HR Hh Hb Ht. cbv beta in Ht. rewrite wrap32_id in Ht
+        by (pose proof (code_bits_range (code_at s p (ls_idx2 lc (ir_hold (pull1 c r))))); pose proof (code_bits_range lc); lia).
+      exact (id2_turn r Rb Mb HJ HR Hh Hb true Ht).
+    - exact id2_D.
+  Qed.
+End Loop2.
+End FXG.

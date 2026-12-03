@@ -133,7 +133,7 @@ Section S.
              zs.
              eapply (HLXB (IST LENEXT last flags cin cout (hold / 2 ^ hb) (bits - hb) out ret val offset (op - 16) lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
                [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI2| exact ARR| change LENEXT with 16201; inf_vis_close_bk ltac:(unfold back_ok; cbn [t_mode]; split; intros E; [eexists; split; [reflexivity| clear - HBK HB15 HHB; lia]| exfalso; lazy in E; discriminate E])| inf_hid_close| eapply KALL_mono; [| exact KA]; lia| icx_cbn; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder of KDISP / LXB_STMT / LXZ_STMT at 1.4 (InfBBase's inf_locals no longer holds it) *)
+    (* v24 is a vestige binder of KDISP / LXB_STMT / LXZ_STMT at 1.4 (InfBBase's inf_locals no longer holds it) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 End S.

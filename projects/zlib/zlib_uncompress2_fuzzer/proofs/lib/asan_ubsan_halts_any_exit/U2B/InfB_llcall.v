@@ -66,7 +66,7 @@ Section S.
       split; [exact M6|]. split; [exact M7|]. split; [exact M8|]. split; [exact M9| exact M10].
   Qed.
 
-  (* [U14B] A2 2026-11-12: ll_call re-stated at its 1.4 pc 0x8f700, the join of the fill path (0x8f6fc) and the no-fill
+  (* ll_call re-stated at its 1.4 pc 0x8f700, the join of the fill path (0x8f6fc) and the no-fill
      path (0x8f648 bltu a0,a6,0x8f700). There t0 = codes (S + 1384; 0x8f644 ld t0,88(s1)), a4 = &distcode (S + 128;
      0x8f640 / 0x8f6fc ld a4,208(s1)), s6 = bits (0x8f620 mv s6,t0); a3 = &next, a0 = &lencode and a2 = &lenbits are
      loaded after the join (0x8f700, 0x8f710, 0x8f72c). Then next := distcode := lencode := codes, lenbits := 7, and the
@@ -116,8 +116,8 @@ Section S.
       pose proof (sinv_ll_bad _ _ lf cf (arr_get (it_tbl r)) (it_ret r mod 18446744073709551616) SI0 MODE
                     ltac:(apply Z.mod_pos_bound; reflexivity) RT) as (SI1 & ME1).
       split; [exact SI1| exact ME1].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* the memset counterpart of IGlue's
    memcpy glue. msteps_memset is the run fact a binary's memset proof gives (the PropExec style of S7Memset, with any
    registers: memset(dst, 0, N) returns to ra with memory wbytes mem dst (zeros N) and every register outside a1-a6

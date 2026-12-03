@@ -57,7 +57,7 @@ Section P.
   Notation HEAD := (head_post FR fc gp tp SP SPA S F PB m1 ty lf wf lo codes nx bits).
   Notation RET1 cfx := (ret_pre SP SPA S F PB LP (cty ty) gp tp FR fc m1 1 lf w1 cfx (Z_to_bv 64 (S + 1384 + 4 * nx)) (Z_to_bv 64 bits)).
   Notation UST st x5 x6 x7 x10 x11 x12 x16 x17 x30 x31 pc m :=
-    (* [U14B] A2 2026-11-12: the 1.4 homes: len in t1 (1.3.1 s9), huff in t4 (t3), (sym + 1) << 32 in t5 (t4); the
+    (* the 1.4 homes: len in t1 (1.3.1 s9), huff in t4 (t3), (sym + 1) << 32 in t5 (t4); the
        binders x6 / x7 / x30 / x31 (1.3.1 t1 / t2 / t5 / t6) are t2 / t3 / t6 / s9.  x5 / x17 stay t0 / a7: the sub-table
        code uses them as at 1.3.1 (0x97730 sllw a7; 0x97740 ld t0,112(s1); 0x977b4 ld t0,40(s1)); the four entry states
        that still hold the loop's drop (t0 at 1.4) and 2 ^ curr (a7 at 1.4) pass them in the other order. *)
@@ -160,7 +160,7 @@ Section P.
       (x5 x7 x10 x11 x12 x17 x30 x31 : word),
     0 <= t_sym st' < 2147483648 -> (t_low st' = 4294967295 \/ 0 <= t_low st' < 32768) ->
     1 <= t_len st' <= 15 -> 0 <= t_drop st' <= 15 ->
-    (* [U14B] A2 2026-11-12: the 1.4 combined frame (see minv in ItB_ldefs) *)
+    (* the 1.4 combined frame (see minv in ItB_ldefs) *)
     itb_inv SPA S F PB m1 m v0 v8 (Z_to_bv 64 (EXA ty S)) (Z_to_bv 64 (Z.shiftr (S + 160) 3 + 2147450880))
             (Z_to_bv 64 (2 ^ rt - 1)) (Z_to_bv 64 (t_used st')) (Z_to_bv 64 (BSA ty S)) (Z_to_bv 64 (XFL ty)) v56 (Z_to_bv 64 (it_match ty))
             (Z_to_bv 64 (Z.lxor (S + 808) 18446744073709551615)) v88 (Z_to_bv 64 (t_curr st')) (Z_to_bv 64 (t_sym st'))
@@ -168,7 +168,7 @@ Section P.
             (arr_get (t_count st')) of lf w1 (arr_get (t_tbl st'))
             (Z_to_bv 64 (S + 1384 + 4 * nx)) (Z_to_bv 64 bits) ->
     evtF bsegs RNG (HEAD st' v0 v8 v16 v128 v136 of)
-      (* [U14B] A2 2026-11-12: 0x9743c at the 1.4 loop allocation: low in t2 (0x97438 mv t2,a1), len t1, huff t4,
+      (* 0x9743c at the 1.4 loop allocation: low in t2 (0x97438 mv t2,a1), len t1, huff t4,
          sym << 32 in t5; x17 / x5 / x7 / x30 / x31 are t0 / a7 / t3 / t6 / s9 *)
       (BST (Z_to_bv 64 (S + 1384 + 4 * t_next st')) x17 (Z_to_bv 64 (t_len st')) (Z_to_bv 64 (lowS (t_low st'))) x10 x11 x12 SHPB (Z_to_bv 64 rt) (Z_to_bv 64 mx)
            (Z_to_bv 64 (t_drop st')) x5 x31 x7 (Z_to_bv 64 (t_huff st')) (Z_to_bv 64 (Z.shiftl (t_sym st') 32)) x30 0x97404 m).
@@ -257,7 +257,7 @@ Section P.
       zs. zs.
       zs. zs. setreg 10 (Z_to_bv 64 (S + 1384 + 4 * (nx + tr_low X st))) ltac:(rewrite shl2_4x; f_equal; lia).
       zs. ubg.
-      zs. snez1 11. zs. seqz0 17. zs. zs.    (* [U14B] A2: 0x97804 snez a1,t0; 0x97808 seqz a7,a0 (1.3.1 seqz t0) *)
+      zs. snez1 11. zs. seqz0 17. zs. zs.    (* 0x97804 snez a1,t0; 0x97808 seqz a7,a0 (1.3.1 seqz t0) *)
       zs. ubg.
       zs. zs. ubg.
       f32_open_at CDS (nx + tr_low X st) D ED CH CC.

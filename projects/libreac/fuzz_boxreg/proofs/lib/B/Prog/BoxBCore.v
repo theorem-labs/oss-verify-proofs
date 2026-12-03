@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan twin of lib/A/Prog/BoxCore.v (a Theorem Labs lane; made from
-   proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v TFIB_T_of_partsXF, origin/ossv/recipes c8557374ad2) for libreac/fuzz_boxreg's
+   proofs/cgif/cgif_file_fuzzer/lib/A/AD2o.v TFIB_T_of_partsXF, theorem-labs/oss-verify-proofs@a6839bb9e433) for libreac/fuzz_boxreg's
    ASan+UBSan build (fuzz_boxreg.asan-ubsan): the lib/B core files, images.AsanUbsan, TFIB_TB, and the read-only range
    [0x98d78, 0x99fd0) of lib/B/ACeg.v:60 in_ro_tfa (BoxBClose.v's BOXB_RLO / BOXB_RHI). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: changed boxb_srealizesX_rc, boxb_TFIB_TB_of_lib; its imports changed. *)

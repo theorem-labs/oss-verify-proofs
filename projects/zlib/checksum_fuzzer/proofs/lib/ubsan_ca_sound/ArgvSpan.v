@@ -18,10 +18,10 @@ Proof.
     cbn in Hk. specialize (IH rest ltac:(lia)). lia.
 Qed.
 
-(* port727 (): the argv strings now sit at the TOP of the entry block, under the launch's stack top
+(* the argv strings now sit at the TOP of the entry block, under the launch's stack top
    (ed_top draw), so their bound below TASK_SIZE comes from the launch (entry_launch_ok_va: the top is at most
    va_stack_top Sv48 = TASK_SIZE) and Common/CatExec's launch_string_base_arith, as Common/SeqExec's argv_ptr_bounds
-   does. r30q2's cat_struct_size_span / argv_str_within_span (the old layout's span; their one user was this lemma)
+   does. the old model's cat_struct_size_span / argv_str_within_span (the old layout's span; their one user was this lemma)
    are gone with that layout. *)
 Lemma argv_str_below_task_size : forall inp mbase (sp brk : word) draw k,
   entry_launch_ok_va Sv48 (mkEntry sp brk mbase draw) inp ->

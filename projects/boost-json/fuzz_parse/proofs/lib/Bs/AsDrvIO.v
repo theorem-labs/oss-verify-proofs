@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -54,7 +55,7 @@ ltac2:(KReplay.run1 (kr_t_AsDrvIO ()) ["IO"] "h03mo'h14msF'h24BACKh32HAh43HA'h52
   (* LPS 75d69e00, the channel-reader premise.  [aprintf0_first] (Bs/AsPrintfFirst.v:383) gained
      [m_channel_reader mo = true], so this file's replayed application of it was one argument
      short ("Illegal application: @aprintf0_first ... The 16th term has type K [] which should
-     be a subtype of m_channel_reader mo = true", a farm round,
+     be a subtype of m_channel_reader mo = true", a build-cluster round,
      Bs/AsDrvIO.v:64).  A replay cannot be given the extra argument without re-encoding its
      blob, so the three proofs that apply a changed callee -- drv_printf_first, drv_hdr_short
      and drv_hdr_overrun -- are written out as explicit text (rule 11g).  The text is the one

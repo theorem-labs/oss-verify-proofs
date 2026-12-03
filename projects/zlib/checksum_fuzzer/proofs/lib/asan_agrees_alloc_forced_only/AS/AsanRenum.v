@@ -1,10 +1,12 @@
-(* NEW text AS/AsanRenum, proposal md5 *)
-(* moves the r30q2 start-up plans to the start state.
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* moves the old start-up plans to the start state.
    - rplan / racs / rshape shift every variable >= base by k (expressions, facts, states, the PBump / PLoop / PVia /
-     PRename variable bounds). The r30q2 plans' literal variables are 5, 6 and >= 78, so base 15 / k 4 moves exactly the
+     PRename variable bounds). The old plans' literal variables are 5, 6 and >= 78, so base 15 / k 4 moves exactly the
      plan-made variables (the start block grew by V_G, V_GID, V_EHDR, V_EFN).
    - shift_atr8 / shift_atr8_shape move the AT_RANDOM shadow case splits (on e_atr8) with the layout: the shadow index of
-     the AT_RANDOM bytes is e_atr8 + 24 at r30q2 and e_atr8 + 58 + 4 r at .
+     the AT_RANDOM bytes is e_atr8 + 24 in the old layout and e_atr8 + 58 + 4 r in the new one.
    The plan checker is the judge: a wrong move can only make a certificate fail. *)
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlanCore AsanPlan.
@@ -114,7 +116,7 @@ Fixpoint shift_atr8_shape (d : Z) (s : shape) : shape :=
   end.
 (* the AT_RANDOM shadow cases' move at (r = the rseq flag as 0 / 1) *)
 Definition atr8_move (r : Z) : Z := 24 - (58 + 4 * r).
-(* one r30q2 start-up plan / shape at *)
+(* one old start-up plan / shape at *)
 Definition plan727 (r : Z) (p : plan) : plan := shift_atr8 (atr8_move r) (rplan 15 4 p).
 Definition shape727 (r : Z) (s : shape) : shape := shift_atr8_shape (atr8_move r) (rshape 15 4 s).
 Definition nx727 (n : nat) : nat := rv 15 4 n.

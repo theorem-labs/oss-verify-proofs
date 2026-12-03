@@ -5,26 +5,27 @@
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/Reusable/YCbq.v, with its numbers changed; 205 of its 373 lines of code are new or changed and 3177 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaRt.v, with its module paths and module names changed; 254 of its 304 lines of code are new or changed and 323 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10-30: copied for image B (fuzz_segconf.asan-ubsan) from lib/A/Prog/refuse_pft.v (a sub-lane) by the image-B refuse walk lane of the image-B G3 walk owner: Require paths (lib/B/Rt, lib/B/Prog, image B's kit copies of the unit owner); the VERBATIM local copies of the row texts replaced by the carriers the image-B wrapper-layer owner landed (lib/B/Rt/RtPFShared.v, RtPFCmd.v, RtPFSeg.v), so r_aj_vsnprintf_atSF is stated over RtPFSeg.seg_avsnprintf_icpt_realizes (rt_rom_view in place of consts_view, and that text's four further premises); FFR's text unchanged. *)
+(* Modified by Theorem Labs, 2026-10: copied for image B (fuzz_segconf.asan-ubsan) from lib/A/Prog/refuse_pft.v: Require paths (lib/B/Rt, lib/B/Prog, image B's kit copies); the VERBATIM local copies of the row texts replaced by the carriers lib/B/Rt/RtPFShared.v, RtPFCmd.v and RtPFSeg.v, so r_aj_vsnprintf_atSF is stated over RtPFSeg.seg_avsnprintf_icpt_realizes (rt_rom_view in place of consts_view, and that text's four further premises); FFR's text unchanged. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
-(* reac-pw/fuzz_segconf, ASan image A: the snprintf / vsnprintf texts refuse's walk takes (the image-A wrapper-layer owner's
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the head comment now describes this image-B copy, which Requires the lib/B/Rt carriers, has no VERBATIM block and whose asnprintf_sh constants are this image's, where it described the image-A file it was copied from (carriers pending, VERBATIM copies, fuzz_command's constants, FFR assumed); FFR's comments now say lib/B/Prog/refuse_ffr.v rb_ffr proves it, where they said refuse's walk assumes it; and the comments on r_aj_snprintf_atSF and r_aj_vsnprintf_atSF now name the carriers' rows this file Requires, RtPFCmd.cmd_asnprintf_realizes and RtPFSeg.seg_avsnprintf_icpt_realizes, where they named copied rows (the latter as sh_avsnprintf_icpt_realizes). *)
+(* reac-pw/fuzz_segconf, image B: the snprintf / vsnprintf texts refuse's walk takes (the image-A wrapper-layer owner's
     interface rows 4 and 5, provenance/segi/INTERFACE-A-interceptors.md), their step
-   lemmas through a program walk's journal, and FFR, the one fact refuse's walk assumes of segconf's printf
-   grammar. Statement and proof text of the image-A refuse walk lane (the image-A G3 walk owner), 2026-10-30.
+   lemmas through a program walk's journal, and FFR, the family fact refuse's walk uses of segconf's printf
+   grammar. Statement and proof text of the image-A refuse walk lane (the image-A G3 walk owner), 2026-10-30, copied for image B.
 
-   INTERCEPTOR TEXT PENDING the image-A wrapper-layer owner's carriers lib/A/Rt/RtPFShared.v, lib/A/Rt/RtPFCmd.v (RtFormat.v's
+   INTERCEPTOR TEXT: the image-B wrapper-layer owner's carriers lib/B/Rt/RtPFShared.v, lib/B/Rt/RtPFCmd.v (RtFormat.v's
    asnprintf_realizes is RtPFCmd.asnprintf_sh, its cmd_asnprintf_realizes at the image's family) and
-   lib/A/Rt/RtPFSeg.v (segconf's grammar extension). The blocks marked VERBATIM are byte-exact copies of the
-   donor's lines (proofs/plugin-hostd/fuzz_command/lib/A/Rt/<file>), so the
-   swap to the carriers is a rename (refuse_pft.X -> RtPFShared.X / RtPFCmd.X). The family is a parameter FF of
-   type fmt_fam here, where the carriers will fix segconf's (FR_seg); the window K, the image span img_lo .. img_hi
-   and the read-only list cr are parameters too, where RtPFCmd.asnprintf_sh fixes fuzz_command's (CMD_SNP_K,
+   lib/B/Rt/RtPFSeg.v (segconf's grammar extension), all three Required here; the image-A file this was copied from
+   held VERBATIM copies of the donor's lines
+   (proofs/plugin-hostd/fuzz_command/lib/A/Rt/<file>) in their place. The family is a parameter FF of
+   type fmt_fam here, where the carriers fix segconf's (RtPFSeg.FR_seg); the window K, the image span img_lo .. img_hi
+   and the read-only list cr are parameters too, where RtPFCmd.asnprintf_sh fixes this image's (CMD_SNP_K,
    CMD_IMG_LO, CMD_IMG_HI, CMD_SNP_CR).
 
-   FFR (ffr_family below) is an ASSUMPTION OF THIS LANE, not a released text: "the family FF renders each of
+   FFR (ffr_family below) is not an assumption of this walk: "the family FF renders each of
    refuse's 19 formats (the two address prefixes and the 17 refusal formats) at SegModel.fmt's text, given the
-   format as an image literal below the GOT word and the arguments as refuse's callers give them". the image-A wrapper-layer owner's
-   grammar (RtPFSeg.v) is to discharge exactly this text; it may not stay in the final theorem. *)
+   format as an image literal below the GOT word and the arguments as refuse's callers give them". For image B
+   lib/B/Prog/refuse_ffr.v proves it (rb_ffr, at RtPFSeg.FR_seg 0x10000 gotw), and lib/B/Prog/refuse.v takes that proof. *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -50,8 +51,8 @@ Local Open Scope Z_scope.
    Requires the carriers instead (the image-B G3 walk owner 18:2xZ: swap the pending copies). ======== *)
 From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.Rt Require Import RtPFupoison RtPFPf RtPFShared RtPFCmd RtPFSeg.
 
-(* ======== FFR: the family fact refuse's walk assumes (an assumption of the image-A refuse walk lane; the image-A wrapper-layer owner's grammar
-   is to discharge it) ======== *)
+(* ======== FFR: the family fact refuse's walk uses (lib/B/Prog/refuse_ffr.v rb_ffr proves it at the image-B wrapper-layer
+   owner's family RtPFSeg.FR_seg) ======== *)
 (* An argument word w of a format, as refuse's callers give it (refuse_c.v's sa_va_args and refuse_va_locs, and
    for the address prefix c->reading or the literal "reac-pw.conf"): a string's bytes (each 1 .. 255), NUL and
    slack, its length, its shadow, its 8 bytes past the NUL in application memory, and its read span apart from the
@@ -71,7 +72,7 @@ match xs, ws with
 | _ :: _, [] => False
 end.
 (* The format at f: an image literal (SegABase.sa_lit's reader part) below the GOT word gotw (the place
-   fuzz_command's FR_cmd asks, RtPFCmd.v:95-96), its bytes, NUL and slack, its shadow, 8 bytes past its NUL in
+   fuzz_command's FR_cmd asks, RtPFCmd.v:96-97), its bytes, NUL and slack, its shadow, 8 bytes past its NUL in
    application memory, and its read span apart from rs. *)
 Definition ffr_fmt (segs : list Segment) (B : asyms) (gotw : Z) (rd : reader) (rs : list (Z * Z)) (f : Z)
 (fmt : list Z) : Prop :=
@@ -212,7 +213,7 @@ split; [exact HP|]. split; [exact H10|]. split; [exact Hby|]. split; [exact Hkee
 split; [exact Hgr | exact Hsame].
 Qed.
 
-(* snprintf(d, n, f, ...) under the copied row-4 contract (cmd_asnprintf_realizes at FF, K, img_lo .. img_hi, cr):
+(* snprintf(d, n, f, ...) under the row-4 contract (RtPFCmd.cmd_asnprintf_realizes at FF, K, img_lo .. img_hi, cr):
    the arguments are the five register words a3 .. a7 (no stack arguments) *)
 Lemma r_aj_snprintf_atSF : forall (FF : fmt_fam) K gotw guard img_lo img_hi cr pc,
 cmd_asnprintf_realizes segs B FF K gotw guard img_lo img_hi cr pc ->
@@ -293,7 +294,7 @@ apply (AP lyc Sc W regsT memT mdc d n f [] (map (argZ regsT) [3; 4; 5; 6; 7]) T 
 - exact Hfrm.
 Qed.
 
-(* vsnprintf(d, n, f, ap) under the copied row-5 contract (sh_avsnprintf_icpt_realizes at FF, K, img_lo .. img_hi,
+(* vsnprintf(d, n, f, ap) under the row-5 contract (RtPFSeg.seg_avsnprintf_icpt_realizes at FF, K, img_lo .. img_hi,
    cr): the argument words ws at ap, apart from what the call writes; the read-only list read as the image has it *)
 Lemma r_aj_vsnprintf_atSF : forall (FF : fmt_fam) K gotw guard img_lo img_hi cr pc,
 seg_avsnprintf_icpt_realizes segs B FF K gotw guard img_lo img_hi cr pc ->
@@ -319,7 +320,7 @@ Forall (zdisjoint (ap, 8 * Z.of_nat (length ws))) (snp_out K (spZ regsT) d (sn_l
 FF (aview segs (w_H W) memT) (snp_out K (spZ regsT) d (sn_len (n - 1) T)) f ws T ->
 Z.of_nat (length T) < 2 ^ 31 - 1 ->
 RtDefs.rt_rom_view segs B W memT ->
-(* the four premises row 5's text (RtPFSeg.v:211-218) adds: the arguments at or above the call's sp, the destination
+(* the four premises row 5's text (RtPFSeg.v:220-227) adds: the arguments at or above the call's sp, the destination
    below the window or above the arguments, the arguments below 2 ^ 47, the destination's slack word *)
 sp0 + o <= ap -> (d + n <= sp0 + o - K \/ ap + 8 * Z.of_nat (length ws) <= d) -> ap + 8 * Z.of_nat (length ws) <= 2 ^ 47 ->
 amem_range d (n + 8) ->

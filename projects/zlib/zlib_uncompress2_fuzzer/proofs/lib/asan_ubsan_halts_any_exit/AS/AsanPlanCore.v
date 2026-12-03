@@ -3272,7 +3272,7 @@ Definition auxw (i : Z) (ty : Z) (v : expr) : list kentry :=
 
 (* a key-only auxv fact (musl never reads the value of a key >= AUX_CNT = 38) *)
 Definition auxk (i : Z) (ty : Z) : list kentry := [KWord (SA (fst e_auxb) (snd e_auxb + 16 * i)) 8 (ELit ty)].
-(* every auxv pair the r30q2 knowledge did not name (StackLayout.auxv_entries order) *)
+(* every auxv pair the old knowledge did not name (StackLayout.auxv_entries order) *)
 Definition auxv_more (r : Z) (A : atable) : list kentry :=
   auxw 0 33 (EVar V_EHDR) ++ auxk 1 40 ++ auxk 2 41 ++ auxk 3 42 ++ auxk 4 43 ++ auxk 5 44 ++ auxk 6 45 ++ auxk 7 46
   ++ auxk 8 47 ++ auxk 9 51 ++ auxw 12 17 (ELit 100) ++ auxw 16 7 (ELit 0) ++ auxw 17 8 (ELit 0)

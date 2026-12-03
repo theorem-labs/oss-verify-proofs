@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (sum_amc_g takes the rseq flag from find_entry into amc_op_ok and the new layout's entry-block facts, AUX_OFF and the gap; section hypothesis Hnk, no kernel-mapped segment, feeds the no-lazy lemmas; imports AsanWEb and AsanWEbLoad); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -12,7 +13,7 @@ From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import PropExec FastWord
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.BootWitness Require Import BootDefs BootStep.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import ExTrie.
 (* `AsanWEb AsanWEbLoad` ADDED, as in AxSumRip2: this file already NAMES AUX_OFF at
-   :75 but never imported the module defining it (AsanWEbLoad.v:33), so :75 was a
+   :92 but never imported the module defining it (AsanWEbLoad.v:33), so :92 was a
    latent failure nothing had reached -- the round stops at :59.  Require does not
    re-export, so AxSumStr on the next line loads these without bringing the names.
    facts_g/facts_par from AsanWEb, AUX_OFF from AsanWEbLoad; import closure only. *)
@@ -64,8 +65,8 @@ Proof.
   pose proof (eb_layout r ρ HF) as (Hs1 & Hargc & Henvc & Hl0 & Hq0 & Hq1 & Hs2).
   (* Hsp's upper half comes from Hs2, which carries AUX_OFF r and ρ v_g, and
      eb_layout gives the sign of neither: "Cannot find witness" at :59 chars 103-106
-     (measured on the farm).  Atom sign rather than unfold -- Hs2 and the Hlk
-     at :75 both speak in the folded AUX_OFF.  This lemma takes `eb_facts r ρ` with
+     (measured on the build cluster).  Atom sign rather than unfold -- Hs2 and the Hlk
+     at :92 both speak in the folded AUX_OFF.  This lemma takes `eb_facts r ρ` with
      no PhdrInfo, so the dummy is used as AxSumStr's str_k_sound does; neither
      conclusion mentions eb_image. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
@@ -262,12 +263,12 @@ Definition sum_amc_g (ckA : (list Segment -> Z -> Z -> Z -> Z -> Z -> bool)) (ck
         xaddr d, xaddr sv, find_entry mem with
 (* SEVENTH and last rseq binding defect, and the only one where the pattern still
    held find_entry's OLD shape: `Some ph`.  So `r` here was still the RETURN ADDRESS
-   (`XL r`), and :269 passes it to amc_op_ok, whose first argument is now the rseq
+   (`XL r`), and :280 passes it to amc_op_ok, whose first argument is now the rseq
    flag -- `The term "r" has type "w64" while it is expected to have type "bool"`,
    :269 chars 23-24.  The proof below already
-   destructs find_entry as `[[r ph]|]` (:334), so the Definition was the half left
+   destructs find_entry as `[[r ph]|]` (:345), so the Definition was the half left
    behind.  Matching it: `Some (r, ph)` binds the flag, the return address becomes
-   `ra`, and the two amc_op_ok calls at :269 need NO change because their `r` is now
+   `ra`, and the two amc_op_ok calls at :280 need NO change because their `r` is now
    the flag they always wanted. *)
   | Some (mz, gK, gMB, gME, gHE, aK, aMB, aME, aHE), Some n, XL ra, XS ts o, Some (td, od), Some (tsr, osr), Some (r, ph) =>
       if (0 <=? n) &&& (n <? 1000) &&& teqb ts sp_terms &&& (- 8388608 + 2232 <=? wS o) &&& (wS o <=? 0)
@@ -383,11 +384,11 @@ Proof.
   pose proof (eb_layout r ρ HF) as (Hs1 & Hargc & Henvc & Hl0 & Hq0 & _ & Hs2).
   (* Hspw's upper half comes from Hs2, which carries AUX_OFF r and ρ v_g with the
      sign of neither -- "Cannot find witness" at :383 chars 104-107
-     (measured on the farm).  Same shape as this file's :59, but a DIFFERENT
+     (measured on the build cluster).  Same shape as this file's :76, but a DIFFERENT
      lemma with its own context, so the block is needed again here.  ATOM SIGN, not
      unfold: the atom sits on the LARGER side of Hs2, so bounding sp_val above needs
      only that AUX_OFF and g are non-negative, and every rewrite below keeps AUX_OFF
-     folded.  ph is in scope from :381, so no dummy PhdrInfo is wanted here. *)
+     folded.  ph is in scope from :345, so no dummy PhdrInfo is wanted here. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
   assert (Hg0 : 0 <= ρ v_g).
   { pose proof (facts_g r ph ρ HF). pose proof (facts_par r ph ρ HF).

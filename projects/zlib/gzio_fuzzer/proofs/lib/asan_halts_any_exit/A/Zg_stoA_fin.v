@@ -1,0 +1,277 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_sto_fin.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 224 of its 260 lines of code are new or changed and 278 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Z_defl_iface Z_slow_kit Z_dkit Zg_sto_head Zg_sto_emit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk SendModel FillWinModel DeflateSafe RefDeflFast1 RefDeflFastM RefDeflStored2 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflStored8 RefDeflSafeS RefDeflStored9 BitsModel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_env Z_trees_iface Z_defl_iface ZA_trkit ZA_tremit Z_slowA_pass Z_fwA Zg_defl_ifaceA Zg_stoA_defs Zg_stoA_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import Fcsr0.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib.Step.simpl_sizes ::= simpl_sizes_goal.
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+Ltac ck3 := zstep; zstep; zstep.
+Ltac sl := zstep; if_false.
+Ltac slT := zstep; if_true.
+Ltac brF := let K := fresh "K" in if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia; [exfalso; lia | clear K].
+Ltac brT := let K := fresh "K" in if_cases K; zify_cond K; rewrite ?unsigned_lit in K by lia; [clear K | exfalso; lia].
+Ltac pick_inside :=
+  lazymatch goal with
+  | |- _ \/ _ => first [ left; pick_inside | right; pick_inside ]
+  | |- _ /\ _ => split; lia
+  | |- False => fail
+  end.
+Local Ltac footprint_after_store_with segs m a bs n Hn Ha Hl ::=
+  repeat match goal with
+  | MU : munch ?Wq ?mq m |- _ =>
+      first [ apply (munch_write_n Wq mq m a bs n Hn Ha Hl) in MU; [ | cbn [inside]; pick_inside ]
+            | fail 100 "store outside the declared footprint:" a ]
+  | WMo : wmono segs ?mq m |- _ => apply (wmono_write segs mq m (wa a) bs) in WMo
+  | STq : stk segs m ?loq ?hiq |- _ =>
+      first [ apply (stk_write_n segs m loq hiq a bs n Hn Ha Hl) in STq
+            | fail 100 "cannot transport stk hypothesis" STq ]
+  end.
+Ltac name_mem id := lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm _) => is_var mm; rename mm into id end.
+Ltac dsred_in H :=
+  cbn [set_status set_pending_buf set_pending_buf_size set_pending_out set_pending set_wrap set_gzhead
+       set_gzindex set_method set_last_flush set_w_size set_w_bits set_w_mask set_window set_window_size
+       set_prev set_head set_ins_h set_hash_size set_hash_bits set_hash_mask set_hash_shift set_block_start
+       set_match_length set_prev_match set_match_available set_strstart set_match_start set_lookahead
+       set_prev_length set_max_chain_length set_max_lazy_match set_level set_strategy set_good_match
+       set_nice_match set_dyn_ltree_fc set_dyn_ltree_dl set_dyn_dtree_fc set_dyn_dtree_dl set_bl_tree_fc
+       set_bl_tree_dl set_l_max_code set_d_max_code set_bl_max_code set_bl_count set_heap set_heap_len
+       set_heap_max set_depth set_lit_bufsize set_sym_next set_sym_end set_opt_len set_static_len
+       set_matches set_insert set_bi_buf set_bi_valid set_high_water set_self_blk set_window_blk
+       set_prev_blk set_head_blk set_pending_buf_blk set_strm
+       ds_status ds_pending_buf ds_pending_buf_size ds_pending_out ds_pending ds_wrap ds_gzhead
+       ds_gzindex ds_method ds_last_flush ds_w_size ds_w_bits ds_w_mask ds_window ds_window_size
+       ds_prev ds_head ds_ins_h ds_hash_size ds_hash_bits ds_hash_mask ds_hash_shift ds_block_start
+       ds_match_length ds_prev_match ds_match_available ds_strstart ds_match_start ds_lookahead
+       ds_prev_length ds_max_chain_length ds_max_lazy_match ds_level ds_strategy ds_good_match
+       ds_nice_match ds_dyn_ltree_fc ds_dyn_ltree_dl ds_dyn_dtree_fc ds_dyn_dtree_dl ds_bl_tree_fc
+       ds_bl_tree_dl ds_l_max_code ds_d_max_code ds_bl_max_code ds_bl_count ds_heap ds_heap_len
+       ds_heap_max ds_depth ds_lit_bufsize ds_sym_next ds_sym_end ds_opt_len ds_static_len
+       ds_matches ds_insert ds_bi_buf ds_bi_valid ds_high_water ds_self_blk ds_window_blk
+       ds_prev_blk ds_head_blk ds_pending_buf_blk ds_strm
+       cset_input cset_next_in cset_avail_in cset_out_rev cset_avail_out cset_total_in cset_total_out
+       cset_msg cset_data_type cset_adler
+       cs_input cs_next_in cs_avail_in cs_out_rev cs_avail_out cs_total_in cs_total_out cs_msg
+       cs_data_type cs_adler
+       fst snd] in H.
+
+Lemma cond3_mach : forall flush a b, 0 <= flush <= 5 -> 0 <= a -> 0 <= b ->
+  Z.land (Z.b2z (0 <? (flush + -4) mod 18446744073709551616)) (Z.b2z (Z.lxor a b <? 1)) = (if ((a =? b) && negb (flush =? 4))%bool then 1 else 0).
+Proof.
+  intros flush a b Hf Ha Hb.
+  assert (E1 : (0 <? (flush + -4) mod 18446744073709551616) = negb (flush =? 4)).
+  { assert (C : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5) by lia.
+    destruct C as [-> |[-> |[-> |[-> |[-> | ->]]]]]; reflexivity. }
+  rewrite E1.
+  assert (E2 : (Z.lxor a b <? 1) = (a =? b)).
+  { pose proof (proj2 (Z.lxor_nonneg a b) ltac:(lia)) as N. destruct (Z.eqb_spec a b) as [E|NE].
+    - subst. rewrite Z.lxor_nilpotent. reflexivity.
+    - apply Z.ltb_ge. destruct (Z.eq_dec (Z.lxor a b) 0) as [Z0|Z0]; [|lia]. exfalso. apply NE. apply (proj1 (Z.lxor_eq_0_iff a b)). exact Z0. }
+  rewrite E2. destruct (a =? b), (flush =? 4); reflexivity.
+Qed.
+
+Lemma srliw3 : forall x, 0 <= x < 2^31 -> bv_swrap 32 (Z.shiftr (bv_wrap 32 x) 3) = x / 2^3.
+Proof.
+  intros x H. assert (E : bv_wrap 32 x = x).
+  { unfold bv_wrap, bv_modulus. cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul]. apply Z.mod_small. lia. }
+  rewrite E, Z.shiftr_div_pow2 by lia. apply bv_swrap32_id.
+  pose proof (Z.div_pos x (2^3) ltac:(lia) ltac:(lia)). pose proof (Z.div_le_upper_bound x (2^3) x ltac:(lia) ltac:(lia)). lia.
+Qed.
+Section FN.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Hypothesis TRFB : tr_flush_bits_stmtA RT.
+Variables (Σ : rts RT) (L : dlay) (flush used0 : Z) (inp : list Z) (rest0 : list byte) (lo sp : Z).
+Variables (gp tp : word) (ra0 s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word).
+Hypothesis LO : lo + 1024 <= sp.
+Hypothesis LOS : 0x7fff7f800000 <= lo.
+Hypothesis SPH : sp + 16 <= 2^47.
+Hypothesis LAY : dlay_okA haI L.
+Hypothesis BEL : dlay_below L lo sp.
+Hypothesis IO : dio_sep haI L (zlength inp) (Z.of_nat (length rest0)) lo sp.
+Hypothesis LV : forall c, In c (dchunks L) -> In c (rt_live RT Σ).
+Hypothesis LOW : rt_sp0 RT Σ - STACK_WIN <= lo.
+Hypothesis HFL : 0 <= flush <= 5.
+Local Notation WI := (WINVS L flush used0 rest0 lo sp ra0 s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11).
+Lemma N_INs : In (dl_As L, 5968) (rt_live RT Σ). Proof using LV. apply LV. do 4 right. left. reflexivity. Qed.
+
+Local Ltac winv_intro W := pose proof W as (MU & WM & MI & STK & ZSH & FRL & ST & ZS & OUT & ROOM); unfold FRMS, stoA_slots, stoA_saved in FRL; cbn [app] in FRL.
+
+Variables (mb : mem) (X : deflate_state).
+Let left := ds_strstart X - ds_block_start X.
+Let len := fin_len X.
+Let last := fin_last X flush.
+Hypothesis HV : so_inv X.
+Hypothesis WS : ds_w_size X = 32768.
+Hypothesis PBS : ds_pending_buf_size X = 65536.
+Hypothesis RAI : cs_avail_in (ds_strm X) < 2^31.
+
+Lemma stoA_blkA : forall (x1 x5 x6 x7 x8 x10 x14 x15 x17 x18 x19 x20 x21 x22 x24 x26 x27 x28 x29 x30 x31 : word) (F : bvmap 5 word) (fc : fcsr0) (m : mem)
+    (j176 j208 j216 j224 j232 : word) (zp1 zp2 zp3 : list byte) (zresv : word),
+  (forall m', munch (slow_W L rest0 lo sp) mb m' -> wmono asegs mb m' -> ART RT Σ m') ->
+  WI mb X m j176 j208 j216 j224 j232 zp1 zp2 zp3 zresv -> fin_cond X flush = true ->
+  evt asegs (fun ms => exists (y5 y6 y7 y14 y15 y16 y17 y28 y29 y30 y31 : word),
+      ms = MS (mkR (wz STA_TSB2_RA) (wz (sp + -320)) gp tp y5 y6 y7 (wz len) (wz (dl_As L)) (wz (dl_As L)) (wz (dl_Aw L + ds_block_start X)) (wz len) (wz last) y14 y15 y16 y17
+                   x18 x19 x20 x21 (wz last) (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 y28 y29 y30 y31) F (wz ZA_TR_STORED_BLOCK_G) fc None m (seg_rom asegs))
+    (MS (mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 x8 (wz (dl_As L)) x10 (wz (t_have X)) (wz (ds_block_start X)) (wz left) x14 x15 (wz flush) x17 x18 x19 x20 x21 x22
+             (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 x28 x29 x30 x31) F (wz STA_BLK) fc None m (seg_rom asegs)).
+Proof using RAI PBS WS HV HFL LV BEL LAY SPH LOS LO AF.
+  intros until zresv. intros AM W FC. winv_intro W. unfold STA_BLK, STA_TSB2_RA, ZA_TR_STORED_BLOCK_G in *.
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
+  pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+  pose proof N_INs as INs.
+  assert (EU : bv_unsigned (wz (sp + -320)) = sp + -320) by (apply unsigned_lit; lia).
+  unfold slow_W in MU, AM |- *.
+  pose proof (vi_str _ HV) as Vstr. pose proof (vi_bs _ HV) as Vbs. pose proof (vi_bv _ HV) as Vbv. pose proof (vi_ai _ HV) as Vai. rewrite WS in Vstr.
+  destruct (t_have_eq X Vbv ltac:(lia)) as (_ & RTH & _).
+  assert (ELEFT : wrap32 (ds_strstart X - ds_block_start X) = left) by (subst left; rewrite wrap32_mod; apply Z.mod_small; lia).
+  assert (EFL : len = (if left <? t_have X then left else t_have X)).
+  { subst len. unfold fin_len, MIN. rewrite ELEFT. destruct (Z.ltb_spec (t_have X) left), (Z.ltb_spec left (t_have X)); lia. }
+  assert (ELAST : last = (if ((flush =? Z_FINISH) && (cs_avail_in (ds_strm X) =? 0) && (len =? left))%bool then 1 else 0)).
+  { subst last len. unfold fin_last. rewrite ELEFT. reflexivity. }
+  assert (RLEN : 0 <= len <= left /\ len <= t_have X) by (rewrite EFL; destruct (Z.ltb_spec left (t_have X)); lia).
+  unfold zs_call_cells, zs_priv_cells in ZS. cbn [app msg_ptr di_zcalloc di_zcfree haI] in ZS.
+  open_DST ST. open_A GA.
+
+  zstep. rewrite (Z.add_0_r (t_have X)), (bv_swrap32_id (t_have X)) by lia. zstep.
+  eapply (evt_cut asegs (fun ms' => exists v10 : word, ms' = MS (mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 (wz len) (wz (dl_As L)) v10 (wz (t_have X)) (wz (ds_block_start X)) (wz left) x14 x15 (wz flush) x17
+                   x18 x19 x20 x21 x22 (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 x28 x29 x30 x31) F (wz 0x933e8) fc None m (seg_rom asegs))).
+  { zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia.
+    - replace (wz left) with (wz len) at 2 by (f_equal; rewrite EFL; destruct (Z.ltb_spec left (t_have X)); lia). apply evt_done. eexists. reflexivity.
+    - zstep. replace (wz (t_have X)) with (wz len) at 2 by (f_equal; rewrite EFL; destruct (Z.ltb_spec left (t_have X)); lia). apply evt_done. eexists. reflexivity. }
+  intros ms' (v10 & ->).
+
+  assert (KTS : forall (v10 v11 v13 v14 : word),
+    evt asegs (fun ms => exists (y5 y6 y7 y14 y15 y16 y17 y28 y29 y30 y31 : word),
+      ms = MS (mkR (wz STA_TSB2_RA) (wz (sp + -320)) gp tp y5 y6 y7 (wz len) (wz (dl_As L)) (wz (dl_As L)) (wz (dl_Aw L + ds_block_start X)) (wz len) (wz last) y14 y15 y16 y17
+                   x18 x19 x20 x21 (wz last) (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 y28 y29 y30 y31) F (wz 0x9bfc4) fc None m (seg_rom asegs))
+      (MS (mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 (wz len) (wz (dl_As L)) v10 v11 (wz (ds_block_start X)) v13 v14 x15 (wz flush) x17 x18 x19 x20 x21 (wz last)
+               (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 x28 x29 x30 x31) F (wz 0x93430) fc None m (seg_rom asegs))).
+  { intros v10' v11 v13 v14. zs. zstep. zstep. zstep. zstep. zstep. apply evt_done. do 11 eexists. reflexivity. }
+  zstep. zstep. if_cases K7; zify_cond K7; rewrite ?unsigned_lit in K7 by lia.
+  -
+    replace (flush =? Z_FINISH) with false in ELAST by (symmetry; apply Z.eqb_neq; unfold Z_FINISH; lia). cbn [andb] in ELAST.
+    rewrite ELAST in KTS |- *.
+    zstep. zstep. ck3. sl. apply KTS.
+  - replace (flush =? Z_FINISH) with true in ELAST by (symmetry; apply Z.eqb_eq; unfold Z_FINISH; lia). cbn [andb] in ELAST.
+    zstep. sl. zs. zstep. ck3. sl. zs.
+    zstep. if_cases K8; zify_cond K8; rewrite ?unsigned_lit in K8 by lia.
+    +
+      replace (cs_avail_in (ds_strm X) =? 0) with true in ELAST by (symmetry; apply Z.eqb_eq; lia). cbn [andb] in ELAST.
+      zstep. rewrite ?(Z.add_0_r (t_have X)), ?(bv_swrap32_id (t_have X)) by lia. zstep. zstep.
+      rewrite ELAST in KTS |- *.
+      replace (wz (Z.lxor (Z.b2z (t_have X <? left)) 1)) with (wz (if len =? left then 1 else 0)).
+      2:{ f_equal. rewrite EFL. destruct (Z.ltb_spec (t_have X) left); destruct (Z.ltb_spec left (t_have X)); try lia.
+          - replace (t_have X =? left) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity.
+          - rewrite Z.eqb_refl. reflexivity.
+          - replace (t_have X =? left) with true by (symmetry; apply Z.eqb_eq; lia). reflexivity. }
+      zstep. ck3. slT. apply KTS.
+    + replace (cs_avail_in (ds_strm X) =? 0) with false in ELAST by (symmetry; apply Z.eqb_neq; lia). cbn [andb] in ELAST.
+      rewrite ELAST in KTS |- *.
+      zstep. zstep. ck3. sl. apply KTS.
+Qed.
+
+Lemma stoA_finA : forall (x1 x5 x6 x7 x8 x10 x11 x12 x13 x15 x17 x18 x19 x20 x21 x22 x24 x26 x27 x28 x29 x30 x31 : word) (F : bvmap 5 word) (fc : fcsr0) (m : mem)
+    (j176 j208 j216 j224 j232 : word) (zp1 zp2 zp3 : list byte) (zresv : word),
+  (forall m', munch (slow_W L rest0 lo sp) mb m' -> wmono asegs mb m' -> ART RT Σ m') ->
+  WI mb X m j176 j208 j216 j224 j232 zp1 zp2 zp3 zresv ->
+  evt asegs (fun ms =>
+      (fin_cond X flush = false /\ exists (y1 y5 y6 y7 y8 y9 y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31 : word),
+          ms = MS (mkR y1 (wz (sp + -320)) gp tp y5 y6 y7 y8 y9 (wz 0) y11 y12 y13 y14 y15 y16 y17 y18 y19 y20 y21 y22 y23 y24 y25 y26 y27 y28 y29 y30 y31) F (wz STA_EPI) fc None m (seg_rom asegs))
+   \/ (fin_cond X flush = true /\ exists (y5 y6 y7 y14 y15 y16 y17 y28 y29 y30 y31 : word),
+          ms = MS (mkR (wz STA_TSB2_RA) (wz (sp + -320)) gp tp y5 y6 y7 (wz len) (wz (dl_As L)) (wz (dl_As L)) (wz (dl_Aw L + ds_block_start X)) (wz len) (wz last) y14 y15 y16 y17
+                       x18 x19 x20 x21 (wz last) (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 y28 y29 y30 y31) F (wz ZA_TR_STORED_BLOCK_G) fc None m (seg_rom asegs)))
+    (MS (mkR x1 (wz (sp + -320)) gp tp x5 x6 x7 x8 (wz (dl_As L)) x10 x11 x12 x13 (wz (ds_strstart X)) x15 (wz flush) x17 x18 x19 x20 x21 x22 (wz (gsh (dl_As L))) x24 (wz SHB) x26 x27 x28 x29 x30 x31)
+        F (wz STA_FIN) fc None m (seg_rom asegs)).
+Proof using RAI PBS WS HV HFL LV BEL LAY SPH LOS LO AF.
+  intros until zresv. intros AM W. pose proof W as W0. winv_intro W. unfold STA_FIN, STA_EPI, STA_TSB2_RA, ZA_TR_STORED_BLOCK_G in *.
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
+  pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+  pose proof N_INs as INs.
+  assert (EU : bv_unsigned (wz (sp + -320)) = sp + -320) by (apply unsigned_lit; lia).
+  unfold slow_W in MU, AM |- *.
+  pose proof (vi_str _ HV) as Vstr. pose proof (vi_bs _ HV) as Vbs. pose proof (vi_bv _ HV) as Vbv. pose proof (vi_ai _ HV) as Vai. rewrite WS in Vstr.
+  pose proof (sb_hdr_eq X Vbv) as [EH RH].
+  destruct (t_have_eq X Vbv ltac:(lia)) as (ETH & RTH & _). rewrite PBS in ETH.
+  replace (65536 - (ds_bi_valid X + 42) / 2 ^ 3 <? 65536) with true in ETH by (symmetry; apply Z.ltb_lt; lia).
+  pose proof (t_mb_eq X ltac:(lia)) as EMB. rewrite WS in EMB. replace (t_have X <=? 32768) with false in EMB by (symmetry; apply Z.leb_gt; lia).
+  assert (ELEFT : wrap32 (ds_strstart X - ds_block_start X) = left) by (subst left; rewrite wrap32_mod; apply Z.mod_small; lia).
+  assert (EFL : len = (if left <? t_have X then left else t_have X)).
+  { subst len. unfold fin_len, MIN. rewrite ELEFT. destruct (Z.ltb_spec (t_have X) left), (Z.ltb_spec left (t_have X)); lia. }
+  assert (ELAST : last = (if (flush =? Z_FINISH) && (cs_avail_in (ds_strm X) =? 0) && (len =? left) then 1 else 0)).
+  { subst last len. unfold fin_last. rewrite ELEFT. reflexivity. }
+  assert (RL : 0 <= last <= 1) by (rewrite ELAST; destruct (_ && _); lia).
+  assert (RLEN : 0 <= len <= left /\ len <= t_have X) by (rewrite EFL; destruct (Z.ltb_spec left (t_have X)); lia).
+  unfold zs_call_cells, zs_priv_cells in ZS. cbn [app msg_ptr di_zcalloc di_zcfree haI] in ZS.
+  open_DST ST. open_A GA. open_D GD.
+
+  zstep. zstep. sl.
+  zstep. zstep. sl.
+  zstep. zs. zstep. zs. rewrite PBS. zstep.
+  zstep. rewrite ?(srliw3 (ds_bi_valid X + 42)) by lia.
+  zstep. zstep. zstep.
+  change (2 ^ 3) with 8 in *.
+  replace (wz (65536 - (ds_bi_valid X + 42) / 8)) with (wz (t_have X)) by (rewrite ETH; reflexivity).
+  zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia; [| exfalso; clear - K1 RTH ETH RH; lia].
+
+  zstep. zstep. sl. zstep. zs. rewrite WS. zstep. rewrite (Z.add_0_r (t_have X)), (bv_swrap32_id (t_have X)) by lia.
+  zstep. if_cases K2; zify_cond K2; rewrite ?unsigned_lit, ?Z.mod_small in K2 by lia; [| exfalso; clear - K2 RTH ETH RH; lia].
+
+  zstep. zstep. sl. zstep. zs. zs. fold left.
+  zstep. if_cases K3; zify_cond K3; rewrite ?unsigned_lit in K3 by lia.
+  2:{
+    assert (EFC : fin_cond X flush = ((negb (left =? 0) || (flush =? Z_FINISH)) && negb (flush =? Z_NO_FLUSH) && (cs_avail_in (ds_strm X) =? 0))%bool).
+    { unfold fin_cond. cbv zeta. rewrite EMB, ELEFT.
+      replace (32768 <=? left) with false by (symmetry; apply Z.leb_gt; lia). cbn [orb].
+      replace (left <=? t_have X) with true by (symmetry; apply Z.leb_le; lia). rewrite Bool.andb_true_r. reflexivity. }
+    zstep. zstep. if_cases K4; zify_cond K4; rewrite ?unsigned_lit in K4 by lia.
+    {   apply evt_done. left. split; [| do 27 eexists; reflexivity].
+      rewrite EFC. replace (flush =? Z_NO_FLUSH) with true by (symmetry; apply Z.eqb_eq; unfold Z_NO_FLUSH; lia). rewrite Bool.andb_false_r. reflexivity. }
+    zstep. zstep. zstep. zstep. zstep. zstep. zstep.
+    rewrite !Z.add_0_r. rewrite (bv_swrap32_id (ds_strstart X)), (bv_swrap32_id (ds_block_start X)) by lia.
+    rewrite (Z.mod_small (ds_strstart X)), (Z.mod_small (ds_block_start X)) by lia.
+    rewrite (cond3_mach flush (ds_strstart X) (ds_block_start X)) by lia.
+    assert (ELB : (ds_strstart X =? ds_block_start X) = (left =? 0)).
+    { subst left. destruct (Z.eqb_spec (ds_strstart X) (ds_block_start X)), (Z.eqb_spec (ds_strstart X - ds_block_start X) 0); try reflexivity; lia. }
+    rewrite ELB. replace (flush =? Z_NO_FLUSH) with false in EFC by (symmetry; apply Z.eqb_neq; unfold Z_NO_FLUSH; lia). unfold Z_FINISH in EFC.
+    assert (EB2 : ((left =? 0) && negb (flush =? 4))%bool = negb (negb (left =? 0) || (flush =? 4))) by (destruct (left =? 0), (flush =? 4); reflexivity).
+    rewrite EB2. destruct (negb (left =? 0) || (flush =? 4)) eqn:EB; cbn [negb andb] in EFC; cbn [negb].
+    2:{ zstep. if_cases K5; zify_cond K5; rewrite ?unsigned_lit in K5 by lia; [| exfalso; clear - K5; cbn in K5; lia].
+        apply evt_done. left. split; [exact EFC| do 27 eexists; reflexivity]. }
+    zstep. if_cases K5; zify_cond K5; rewrite ?unsigned_lit in K5 by lia; [exfalso; clear - K5; cbn in K5; lia|].
+    zstep. sl. zs. zstep. ck3. sl. zs.
+    zstep. if_cases K6; zify_cond K6; rewrite ?unsigned_lit in K6 by lia.
+    {   zstep. apply evt_done. left. split; [rewrite EFC; apply Z.eqb_neq; lia| do 27 eexists; reflexivity]. }
+    eapply evt_mono; [eapply (stoA_blkA _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m j176 j208 j216 j224 j232 zp1 zp2 zp3 zresv AM W0); rewrite EFC; apply Z.eqb_eq; lia|].
+    intros ms (y5 & y6 & y7 & y14 & y15 & y16 & y17 & y28 & y29 & y30 & y31 & ->). right. split; [rewrite EFC; apply Z.eqb_eq; lia| do 11 eexists; reflexivity]. }
+
+  assert (FC : fin_cond X flush = true).
+  { unfold fin_cond. cbv zeta. rewrite EMB, ELEFT. replace (32768 <=? left) with true by (symmetry; apply Z.leb_le; lia). reflexivity. }
+  eapply evt_mono; [exact (stoA_blkA _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F fc m j176 j208 j216 j224 j232 zp1 zp2 zp3 zresv AM W0 FC)|].
+  intros ms (y5 & y6 & y7 & y14 & y15 & y16 & y17 & y28 & y29 & y30 & y31 & ->). right. split; [exact FC| do 11 eexists; reflexivity].
+Qed.
+End FN.

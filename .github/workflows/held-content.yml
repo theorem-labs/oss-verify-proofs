@@ -7,18 +7,18 @@ name: held-content
 # reached a repository of ours that way and had to be taken out again by hand: a credential in a
 # fixture, an internal tracker key (#10, "Take an internal tracker key out of three files"), and
 # the names of fuzz targets held pending approval (theorem-labs/oss-verify#145, whose title, body
-# and branch were all rewritten). This check reads every line a pull request ADDS and refuses the
-# merge while any of them matches a detector.
+# and branch were all rewritten). This check reads every line a pull request ADDS and ends red
+# while any of them matches a detector. No pull request may merge while it is red.
 #
 # It is a port of the leak check that guards every push and every `gh` write from Theorem's own
 # machines, at the tag `leak-check-v13` of the internal tool that holds it. What is ported is its
 # table, its credential detectors, its fresh-canary self-test, its must-pass negative controls and
 # its four exits -- not its file: that file's own patterns name the things they look for, and
 # running the check over the check refuses it. So the patterns a public file may carry are in
-# .github/held/detectors.tsv, in the clear, and this workflow scans with them alone. The rest are in
-# the Actions secret HELD_CONTENT_RULES, pinned by row count and sha256 in
-# .github/held/private-detectors.sha256, and only .github/workflows/held-content-private.yml reads
-# them.
+# .github/held/detectors.tsv, in the clear, and this workflow scans with them alone. The others
+# are the private rows. They are in the Actions secret HELD_CONTENT_RULES, pinned by row count and
+# sha256 in .github/held/private-detectors.sha256, and only the private workflow reads them (WHERE
+# THE PRIVATE ROWS RUN, below).
 #
 # THE SELF-TEST IS WHY YOU MAY BELIEVE A GREEN RUN. A scanner that finds nothing and a scanner that
 # cannot find anything print the same word. Every run of this job, before it reads one line of the
@@ -29,14 +29,18 @@ name: held-content
 #
 # WHY pull_request, WITH NO SECRET. A `pull_request` run of a fork's change gets no secret. So this
 # job scans with the patterns of detectors.tsv alone (`--public-only`), and its first line of output
-# says so. The private rows run in .github/workflows/held-content-private.yml. That workflow runs
-# from main when this one completes and once an hour, holds the secret, and reads the pull request
-# through the GitHub API alone. This job checks out the BASE commit, sparse, for .github/held/
-# alone, FETCHES the pull request's head into the object store, and the scanner reads its blobs
-# with `git cat-file`. Nothing from the change is written into the work tree, and no step of this
-# job runs a file the change supplies. But GitHub runs the pull request's own copy of THIS file, so
-# a pull request that edits this file controls its own run. The hourly run of
-# held-content-private.yml still scans that pull request with every pattern.
+# says so. This job checks out the BASE commit, sparse, for .github/held/ alone, FETCHES the pull
+# request's head into the object store, and the scanner reads its blobs with `git cat-file`.
+# Nothing from the change is written into the work tree, and no step of this job runs a file the
+# change supplies. But GitHub runs the pull request's own copy of THIS file, so a pull request that
+# edits this file controls its own run.
+#
+# WHERE THE PRIVATE ROWS RUN. The private rows run in .github/workflows/held-content-private.yml,
+# a workflow that no release carries, and its output is not public. That workflow holds
+# HELD_CONTENT_RULES as an Actions secret of the repository that runs it. It reads each open pull
+# request of this repository through the GitHub API alone, and it writes nothing to this
+# repository. It does not run this file, so it also scans a pull request that edits this file with
+# every pattern.
 #
 # WHAT A PUBLIC LOG MAY SAY. A refusal names the detector and the place by number, and NOT the
 # path or the text that matched: a path name can be the held content too. `commit K` is the K-th
@@ -53,8 +57,8 @@ name: held-content
 # job then draws one fresh canary per detector of detectors.tsv inside the runner, commits them to
 # the runner's own clone, and scans that range through the SAME code path a pull request takes. It
 # can only turn a run RED: the demonstration step never reports a pass, so no one can use it to get
-# a change past this check. held-content-private.yml plants a canary for every pattern, the private
-# rows too: on its own `demonstrate_a_refusal` input, and on the same label.
+# a change past this check. The private workflow plants a canary of every pattern, the private
+# rows too, only when a person runs it by hand. The label does not start a demonstration there.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
@@ -88,8 +92,9 @@ jobs:
     # internally too, and this condition keeps it inert there, as pr.yml's own
     # `github.repository ==` steps do.
     if: github.repository == 'theorem-labs/oss-verify-proofs'
-    # A static name, the same as the workflow's `name:`. held-content-private.yml names this
-    # workflow by that name in its `workflow_run` trigger, so the name stays fixed.
+    # A static name, the same as the workflow's `name:`. No workflow and no rule reads this name
+    # now: the public repository requires no status check (read on 2026-11-24). It stays as it was,
+    # so that the check keeps its name on pull requests.
     name: held-content
     runs-on: ubuntu-24.04
     timeout-minutes: 10

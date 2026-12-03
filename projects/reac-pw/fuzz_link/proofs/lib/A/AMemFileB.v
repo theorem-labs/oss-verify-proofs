@@ -3,7 +3,7 @@
     [amf_gi_ledger_kept] (AMemFile.v) asks three facts of every byte of the three heads and the three stdio words:
     an image byte, outside the allocator's statics, outside errno. This file proves them for every [B] with link's
     statics and errno (AF0m.v [Tfib_owned_static], 77 ranges, and [TFIB_ERRNO] 0x631b6c; link's [PcapB], lib/A/AD2l.v
-    :28 / :39, has both by reflexivity) and link's image, and states [link_amf_gi_ledger_kept]: the kept state
+    :29 / :40, has both by reflexivity) and link's image, and states [link_amf_gi_ledger_kept]: the kept state
     survives every callee of link's A walks whose footprint is closed (no sink token) and avoids the kept block, with
     the journal's head the A image's ([link_asink_head], passed by name). It is the lemma a callee site applies.
     The [B] is a parameter so this file does not wait on AD2l.v. *)

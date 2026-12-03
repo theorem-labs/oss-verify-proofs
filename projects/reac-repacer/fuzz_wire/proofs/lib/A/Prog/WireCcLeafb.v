@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: copied from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/reac-repacer/fuzz_uci/lib/A/Prog/UciCcLeafb.v, with its module paths and module names changed; 152 of its 525 lines of code are new or changed and 148 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the header's (c) now names the app_mem lemmas wcc_leafb_app_of_in_app and wcc_leafb_app_stack, where it named an off_stk arithmetic this file does not have. *)
 (* WireCcLeafb: the shared leaf-call bridge of the image-A walk of reac-repacer/fuzz_wire, over this unit's segments
    tfibsegs and its record B. A program leaf of this unit is stated in lib/A/Prog/<leaf>_cg.v over the kit
    lib/A/Prog/LeafCgKit.v: its premises are footprint facts about the RAW call memory (Frame.stk, Mem.bytes_at,
@@ -16,7 +17,7 @@
        wcc_leafb_rng_block, wcc_leafb_rng_shadow, wcc_leafb_rng_cells.
    (c) the raw byte facts: wcc_leafb_mrd (a visible byte's raw read is its view), wcc_leafb_bytes_garr8,
        wcc_leafb_bytes_le, wcc_leafb_addressable, wcc_leafb_addressable_block, wcc_leafb_wr_at, wcc_leafb_wr_block,
-       the app_mem / off_stk arithmetic.
+       the app_mem arithmetic (wcc_leafb_app_of_in_app, wcc_leafb_app_stack).
    (d) wcc_leafb_asan_cells: AsanCells.asan_cells (its nineteen rows) from wire_cells B (lib/A/Prog/WireCg.v) and
        AR's am_const. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

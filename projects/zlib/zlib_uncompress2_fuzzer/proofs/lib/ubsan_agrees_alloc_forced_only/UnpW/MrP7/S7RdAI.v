@@ -1,8 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
@@ -20,7 +22,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 
 Section AIINST.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 
 Definition LIM : Z := 2 ^ 34.
@@ -77,7 +79,7 @@ Proof.
                          | Some q => exists g b, fst q = aadd b UNIT /\ KST (Z.of_nat FUEL + Z.of_nat (S j) - 1) (ps_m s') a44 None ((g, b) :: bl)
                          | None => True end)
             _ C U (fun c u => c <= C + 2 /\ u <= U + (n + IB + UNIT + 4096)) _ ACC lim_ok LIMMM HL A Bs); try assumption.
-  - (* Tier-2b port: every filtered path through this malloc returns a block. *)
+  - (* every filtered path through this malloc returns a block. *)
     eapply (raw_malloc_nonnull_gone X G (2 ^ 27 + 20)); eauto; try lia.
     + unfold metaok_ps. eapply metaok_le; [|eapply KST_metaok; exact K]. lia.
     + apply room_grantable; [lia | lia|]. eapply acc_room; [exact ACC | lia|]. unfold lim_ok, LIM, UB in *. lia.
@@ -131,7 +133,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-(* a worker port727 (): an entry of a list is no larger than the list's live_bytes. *)
+(* an entry of a list is no larger than the list's live_bytes. *)
 Lemma live_bytes_nonneg_ai : forall l : list (word * word), 0 <= live_bytes l.
 Proof. induction l as [|[a n] l IH]; cbn [live_bytes]; [lia|]. pose proof (bv_unsigned_in_range 64 n). lia. Qed.
 Lemma live_bytes_each_ai : forall (l : list (word * word)) (K : Z),
@@ -146,9 +148,9 @@ Theorem rule_malloc_first_proof : rule_malloc_first AI 10.
 Proof.
   intros R M mo G lo B errv brk0 lim A Bs s (HH & HOWN & HG & HAUX & HspB & HSTK & Hlo1 & Hlo2 & HERR & HMI & Htp) Ha0 Evm0 Ek Hlim
          HA0 HB0 HK.
-  (* a worker (A1) route (A): the launch triple is the RunCtx's *)
+  (* route (A): the launch triple is the RunCtx's *)
   set (inp := rc_inp) in *. set (sp := rc_sp) in *. set (mbase := rc_mb) in *.
-  (* a worker port727 (): the launch's VmMaps written out: init_model's reserved list is the image's
+  (* the launch's VmMaps written out: init_model's reserved list is the image's
      segments ++ the vDSO pair (State.init_reserved). The lines below read Evm as before. *)
   assert (Evm : m_vmmaps mo = mkVmMapsFull (init_reserved (segments_reserved psegs) mbase sp (in_kernel inp)) [] [] brk0 brk0 lim mbase sp)
     by (rewrite Evm0; reflexivity).
@@ -157,7 +159,7 @@ Proof.
   pose proof (kl_start _ _ _ HKL) as (S1 & S2 & S3 & S4).
   pose proof (KL_atop_lt _ _ _ HKL) as Hat.
   (* [comment removed for export] *)
-  assert (HACC : acc 6 0 mo).   (* a worker port727: four image segments + at most two vDSO entries *)
+  assert (HACC : acc 6 0 mo).   (* four image segments + at most two vDSO entries *)
   { apply acc_of_empty.
     - unfold AsanCeil.init_sp_ok. lia.
     - rewrite Evm. reflexivity.
@@ -182,7 +184,7 @@ Proof.
   eapply (malloc_rz_2xg R M mo s [] [] G 65536 lo B errv HH HOWN HG HAUX HspB HSTK Hlo1 Hlo2 HERR HMI Htp Ha0 Hn32
             _ (J (limok LIM) (Some b) 6 0)
             (tgenM_raw_malloc (limok LIM) (limok_mm LIM) 65536 s (Some b) 6 0 _ (ucbg_ucb _ _ _ _ _ _ HUG)) HJ A Bs); try assumption.
-  - (* Tier-2b port: every filtered path through the first malloc returns a block (brk may grow or not). *)
+  - (* every filtered path through the first malloc returns a block (brk may grow or not). *)
     exact (raw_malloc_nonnull_gall [] G LIM 65536 s mo (Some b) 6 0 _ HG HOWN ltac:(lia) eq_refl HUG HJ).
   - (* [comment removed for export] *)
     intros R' M' mo' s' r MR OR (p & C' & U' & [HP [HC' HU']] & Er & HACC' & HL'). eapply HK; [exact MR | exact OR|].

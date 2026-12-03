@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (a reserved-list consumer reads mr_res's new append form by membership; ex_eb_facts and ex_layout_ok give eb_facts for the launch's rseq flag r0; the eb_facts destructuring names more conjuncts and adds the stack-top bound Hst); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -228,7 +229,7 @@ Proof.
      two of the names it introduced, [He] and [Hg], are exactly the names the
      [maps0_ok] bullet rebinds below -- the whole of "Error: Hg is already used."
      They are RENAMED rather than blanked: [lia] at the [Hst] assert reads the
-     context by TYPE, not by name, and a farm round measured that
+     context by TYPE, not by name, and a build-cluster round measured that
      blanking them moved the failure onto that line.  Keeping the facts and changing
      only the two spellings removes the collision and leaves the context intact. *)
   destruct Heb as (Hc & He0 & _ & _ & Hta & Hte & Hpar & Hg0 & (Hxl & _) & _ & _ & _ & _ & _ & _ & _ & _ & Hs1 & Hs2 & _).

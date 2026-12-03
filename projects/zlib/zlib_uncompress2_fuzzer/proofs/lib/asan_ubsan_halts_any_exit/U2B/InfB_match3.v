@@ -129,7 +129,7 @@ Section S.
         eapply (m_go_o AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo) with (fi := cout - offset) (c := len);
           [exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| inf_vis_close| inf_hid_close| exact KA| | | ]; clear - KOFF OUT3 OFF0 KLL KLEFT LEN1 COUT0 COUTN; gcbn; lia.
     -
-      (* [U14B] A2 2026-11-12: the 1.4 code loads frame slot 80 before the whave branch (0x922b8 ld a0,80(s1); 0x922bc bgeu
+      (* the 1.4 code loads frame slot 80 before the whave branch (0x922b8 ld a0,80(s1); 0x922bc bgeu
          a4,a3,0x92384); 1.3.1 branched first (0x91ddc), so the mover's 0x922b8 is one instruction early *)
       zrung [0x92284].
       zs. zbr0 KWH.
@@ -173,8 +173,8 @@ Section S.
         unfold bad_ofP in SIB, MEB. st_norm SIB. st_norm MEB. subst mode. change (rank MATCH) with 14 in MEB.
         eapply (KB (IST MATCH last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo);
           [exact SIB| unfold bad_of; icx_cbn; clear - MEB; lia| exact ARR| change MATCH with 16204; inf_vis_close| inf_hid_close].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

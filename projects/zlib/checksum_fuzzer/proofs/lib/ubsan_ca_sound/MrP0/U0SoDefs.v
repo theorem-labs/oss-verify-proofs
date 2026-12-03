@@ -154,7 +154,7 @@ Definition printf0_first_stmt {RCa1 : RunCtx}  : Prop :=
     pf_pre mem sp can -> so_pristine mem ->
     getr regs 1 = Z_to_bv 64 0x1411c -> getr regs 2 = sp -> getr regs 11 = Z_to_bv 64 0 ->
     fd_lookup (m_fds model) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1)) ->
-    m_channel_reader model = true ->   (* port727: LibWritev's premise *)
+    m_channel_reader model = true ->   (* LibWritev's premise *)
     m_halted model = None -> m_vm_lazy model = [] ->
     K [] ->
     (forall regs' mem',

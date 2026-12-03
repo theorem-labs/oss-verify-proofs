@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's ProcInput and exec file name in the pathname bounds; the channel-reader fact). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.reac_repacer.fuzz_lock.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -131,7 +132,7 @@ change (E0 _ _ _ _ _ _ _ _) with (E_main sp inp tid rnd) in H2. rewrite ?Hargv i
 (* the old `vm_compute; reflexivity` on this side condition normalises
    `sv_denot (E_main sp inp tid rnd) (SOff 3 0)` -- and since 08b1429 `E_main` is built from the
    whole ProcInput, so that is a vm_compute over an OPEN term and it is where this file's 8 GiB
-   went (a farm round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
+   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
    ported idiom for the same branch on the other arm: name argc with `ew3`, then the only
    computation left is on closed words. *)
 apply (st_ok_add_cond src0segs _ _ _ BC_EQ (SOff 3 0) (SLit 2)) in HS; [ | ].

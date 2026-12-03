@@ -41,10 +41,13 @@ This repository has the same parts, in its own layout:
 | the task's binaries and tools | the binaries attached to the release, and the checker image |
 
 To enter, a proof must prove this repository's statement about this
-repository's binaries, in the LPS version that [release.yaml](../release.yaml)
-names. Many proofs were first written against earlier builds of the same
-programs. We adapted them to the binaries and the LPS version of this release,
-and checked them again. The adapted proof keeps the task's theorem names in
+repository's binaries, in the LPS version of the model of its fuzz target:
+the one that [release.yaml](../release.yaml) names, or the one that the
+fuzz target's `harness.yaml` or its project's `project.yaml` names
+([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)). Many
+proofs were first written against earlier builds of the same programs. We
+adapted them to the binaries and the LPS versions of this release, and
+checked them again. The adapted proof keeps the task's theorem names in
 `lib/`, for example `strong_universal_error_free_fuzzstunclient_asan`. The short
 `Proof.v` in each statement's directory proves the statement from that theorem.
 Then `oft check` gives the result the statement's type and audits its

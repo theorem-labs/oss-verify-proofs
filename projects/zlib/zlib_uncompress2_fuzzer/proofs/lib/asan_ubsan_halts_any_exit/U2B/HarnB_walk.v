@@ -1,13 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
-   Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh run hw1): the view's
-   text, the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/HarnA_walk moved to the combined image by tools/g2b.py (the harness code sits at a constant
-   +0x88, the uncompress wrapper maps in five runs); all 7 conflicts take G's side. *)
+(* the 1.4 uncompress chain on the combined image: the 1.4 ASan proof HarnA_walk moved to the combined image (the harness code sits at a constant
+   +0x88, the uncompress wrapper maps in five runs). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.

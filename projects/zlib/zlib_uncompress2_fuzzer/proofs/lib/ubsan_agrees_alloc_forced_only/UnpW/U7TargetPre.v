@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -75,7 +77,7 @@ Record target_pre {RCa1 : RunCtx}  (sp0 gm area brkv mas tid can sec : Z) (conte
   tp_world : world0 sp0 area gm brkv mas tid can sec M;
   tp_content : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) M (Z_to_bv 64 (gm + 32)) (length content) = Some content
 }.
-Arguments TARGET_PRE {RCa1}.  (* a worker (A1) tool *)
+Arguments TARGET_PRE {RCa1}.
 
 (* [comment removed for export] *)
 Abbreviation iv_disjoint := U7ReadBase.iv_disjoint.

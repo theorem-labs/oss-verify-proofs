@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** * OSSVerify.Core.Shapes: what every statement in this collection says
 
     Every statement in oss-fuzz-theorems is one of the definitions below or,

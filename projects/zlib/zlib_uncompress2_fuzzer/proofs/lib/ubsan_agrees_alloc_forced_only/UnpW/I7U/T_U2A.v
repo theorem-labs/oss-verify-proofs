@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* reloc-zl14c *)
 (* (uncompress 1.4 UBSan): the za walk is new code at 1.4, the plain build's I7SW/S_ZAw.v
    za_prefix_s moved to the UBSan image. inflateInit_ (from the zalloc return, 0x1520c) memsets the WHOLE state

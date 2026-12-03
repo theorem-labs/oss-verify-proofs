@@ -1,0 +1,88 @@
+(** * ZL2D6.DeflRaw42G — geometry unit (mmap-port's template r2) of live ZL2D6.DeflRaw42 (md5                                 ), drafted by
+                       (                       ,           s4); the window / hash / lit_bufsize sizes are
+    the section's WS HS LB.  NEW; live DeflRaw42 unchanged. *)
+(** * ZL2D6.DeflRaw42: deflate()'s first call on a raw stream (status INIT_STATE, wrap 0) on rt292
+
+                            (row D6; the erratum                      ).  Deflate.v l.361: INIT_STATE with wrap 0
+    becomes BUSY_STATE, and no header is written.  On rt292, at the status-42 arm (       ): lw a3,48(s0) (wrap);
+    beqz a3 ->                                                     (the block test, where status 113 also goes).
+    [defl_raw42G] walks those four instructions; [defl_hdr42G] joins it to the zlib-header arm at wrap <> 0. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac Image ZBridge Arr.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.P.Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Z_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_drep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_dkit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_trees_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_slow_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_arms.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate FillWinModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtImage.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_drepG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_dkitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_slow_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_trees_ifaceG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_armsG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_flushpendG.
+Local Notation psegs := RtImage.rt_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section RAW42.
+Variables (L : dlay) (WS HS LB : Z) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : defl_ctxG L WS HS LB inp rest0 lo r me.
+
+Lemma defl_raw42G : forall (Q : machine_state -> Prop) (X : deflate_state),
+  ds_wrap X = 0 ->
+  DKG L WS HS LB flush rest0 lo r F fc me Q 0x18900 (set_status X BUSY_STATE) ->
+  DKHG L WS HS LB flush rest0 lo r F fc me Q X.
+Proof.
+  intros Q X W0 K90.
+  unfold DKHG. intros until m'. intros (DR & SZ & DOUT & ROOM & FR & STK & MU & WM & MI).
+  destruct CTX as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_DEFLATE_IN_STACK, Z_SLOW_STACK in LOsp. apply box in SP16.
+  destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1 GEO]. pose proof SZ as (SZw & SZh & SZl). pose proof (geoG_ranges _ GEO) as (Rgw & Rgh & Rgl).
+  open_zs ZS. open_A GA.
+  lay_openG LAY. below_openG BEL. pose proof IO as I0. io_openG I0.
+  unfold deflR. unfold defl_frame in FR. unfold defl_WG in MU.
+  pose proof (munch_refl [(dl_As L, dl_As L + 212)] m') as MUf. pose proof (wmono_refl psegs m') as WMf.
+  (*                                           (taken: wrap = 0) *)
+  zs. zstep. if_cases K1; zify_cond K1; rewrite ?unsigned_lit in K1 by lia; [|exfalso; lia]. clear K1.
+  (*                                 *)
+  zs. zs.
+  name_mem mC. tr_groupsG MUf WMf.
+  assert (DRB : DREPG mC L (set_status X BUSY_STATE)).
+  { split.
+    - dsred. do 4 eexists. unfold zs_call_cells, zs_priv_cells. cbn [app]. dsred. close_cells ZS.
+    - constructor; [do 5 eexists; unfold dsA_cells, BUSY_STATE; dsred; close_cells GA| exact GB| exact GC| exact GD
+                   | exact Glt| exact Gdt| exact Gbt| exact Gblc| exact Gheap| exact Gdep| exact Gwin| exact Gprev
+                   | exact Ghead| exact Gpend| close_lens_set LENS| exact LAY1| exact GEO]. }
+  assert (DOB : dout mC L rest0 (ds_strm (set_status X BUSY_STATE)))
+    by (dsred; apply (dout_munch _ m' mC L rest0 _ DOUT ROOM MUf WMf); cbn [disjoint_from]; slia).
+  assert (DIB : DINVG L WS HS LB rest0 lo r me (set_status X BUSY_STATE) mC)
+    by (split; [exact DRB|]; split; [exact SZ|]; split; [exact DOB|]; split; [dsred; exact ROOM|]; split; [exact FR|]; split; [exact STK|];
+        split; [exact MU|]; split; [exact WM| eassumption]).
+  clear ZS GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend MUf WMf.
+  (*                    *)
+  zs.
+  unfold DKG, deflR in K90. eapply K90. exact DIB.
+Qed.
+
+(** the status-42 arm at any wrap: raw (wrap 0) by [defl_raw42G], else the given zlib-header arm *)
+Lemma defl_hdr42G : forall (Q : machine_state -> Prop) (X : deflate_state),
+  (ds_wrap X = 0 -> DKG L WS HS LB flush rest0 lo r F fc me Q 0x18900 (set_status X BUSY_STATE)) ->
+  (ds_wrap X <> 0 -> DKHG L WS HS LB flush rest0 lo r F fc me Q X) ->
+  DKHG L WS HS LB flush rest0 lo r F fc me Q X.
+Proof using L WS HS LB flush inp rest0 lo r F fc me CTX.
+  intros Q X KR KZ. destruct (Z.eq_dec (ds_wrap X) 0) as [W0|W0].
+  - exact (defl_raw42G Q X W0 (KR W0)).
+  - exact (KZ W0).
+Qed.
+End RAW42.

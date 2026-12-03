@@ -2,7 +2,7 @@
 # cutuntime-B.sh <workdir> <UNIT> <TOOLS> <OUT.patch> <RECORD_DIR>: B-untime.patch for libdiginet/fuzz_transport's
 # image-B core.
 #
-# The image-A core's commit 3b8ca450689 ran `untime --commit libdiginet/fuzz_transport` (tools/publish/untime): rule
+# The image-A core's commit ran `untime --commit libdiginet/fuzz_transport` (tools/publish/untime): rule
 # a, the token `timeout 30` of the first arm of lib/A/ACeg.v's shok_auto_with goes, with the timeout-ok marker
 # comment on its line; the timed tactic and the fallback arm stay; one row (file, first line, lines, sha256 of the
 # marker's text) goes to the unit's clean index provenance/evidence/untime-removed.tsv, and the marker's text to the

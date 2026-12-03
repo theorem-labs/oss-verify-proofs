@@ -308,7 +308,7 @@ python3 ambiscan.py A B <the by-name compares of this re-run, one cmp-format row
   targets as on 4bbd3a74be89, settled above (86da41d3ef68's `jtcheck.py` gives the same table acceptances), and 35
   `lui-in-section` targets in 21 rows (OPEN LIMIT 1 of the kit README). No REAL word, no memory-fed `lui` value, no new
   target of any other kind. strictcmp3 also accepts 20 `lui` values in 18 rows by its `lui-const (dataflow)` label, which
-  is fail-open when a value passes logical ops before it forms an address (a kit limit registered at commit `797c750bbb0`), so
+  is fail-open when a value passes logical ops before it forms an address (a kit limit registered), so
   those values are traced too. The next section settles all 55 values.
 - The 8 rows with a duplicated name, by qualified name on 86da41d3ef68 (`strictcmp3.py cmp` with `NAME{FILE}`, the
   form the kit asks for): the 4 MemToShadow copies (asan_fake_stack.cpp, asan_linux.cpp, asan_poisoning.cpp,

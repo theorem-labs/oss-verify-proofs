@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/SeqExec = our text + 's own edits to theories/Common/SeqExec.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* AS/SeqExec = our text + 's own edits to theories/Common/SeqExec.v, 3-way merged (proposal md5 ); the old text is kept aside *)
+(* AS/SeqExec: this library's text, with the edits that linux-process-semantics made to theories/Common/SeqExec.v *)
+(* AS/SeqExec: this library's text, with the edits that linux-process-semantics made to theories/Common/SeqExec.v *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -390,8 +390,8 @@ Proof.
 Qed.
 
 
-(* the r30q2 text's five
-   argv arithmetic declarations, restored byte for byte; 's argv_ptr_bounds below no longer uses them *)
+(* the old text's five
+   argv arithmetic declarations, restored byte for byte; linux-process-semantics' argv_ptr_bounds below no longer uses them *)
 Definition argv_layout_slack : Z := 4300000%Z.
 
 

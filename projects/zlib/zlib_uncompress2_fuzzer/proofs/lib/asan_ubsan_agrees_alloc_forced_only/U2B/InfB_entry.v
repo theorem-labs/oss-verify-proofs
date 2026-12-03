@@ -344,7 +344,7 @@ Section T.
         apply (DJHq _ _ (c_q cx) (c_q cx + c_n cx)); [| | | clear - D1; lia| exact (proj1 DTOP)| exact DFD|];
           rewrite !shad_div; unfold ASHOFF; clear - D1 NR D16; Z.div_mod_to_equations; lia. }
       clear DFU DFS DFD DFW BF0 BFU BS BD BW DSU DSD DSS DIS WDC WIN2.
-      (* [U14B] A2 2026-11-12: the upper bound covers every 1.4 table shadow of inf_hid (InfBBase: the last ends at 2147469928) *)
+      (* the upper bound covers every 1.4 table shadow of inf_hid (InfBBase: the last ends at 2147469928) *)
       assert (TABQ : forall q1 q2 f, q1 < q2 -> 2147468552 <= q1 -> q2 <= 2147469916 -> shadow_bytes m2 q1 q2 f -> shadow_bytes m3 q1 q2 f).
       { intros q1 q2 f L12 B1 B2 SB0. eapply shadow_bytes_munch; [exact SB0| exact MU3|].
         apply (DJHq q1 q2 (8 * (q1 - 2147450880)) (8 * (q2 - 2147450880))); [clear - L12; lia| clear; lia| clear; lia| clear - B1; lia| clear - B2 H; lia

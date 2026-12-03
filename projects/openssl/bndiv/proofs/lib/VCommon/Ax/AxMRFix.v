@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model relation has two new fields, the vDSO-pair inclusion [mr_vdso] and the channel reader [mr_rdr], and [mr_rdr] is carried through [fix_rw_model] and [fix_none_model] by [repl_rdr]). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -296,7 +297,7 @@ Proof.
   (* mr_rdr, as in MR_fix: fix_none_model is with_mmap_replacement over with_vmmaps.
      MR_prot and MR_unmap need no bullet -- their successors go through with_vmmaps
      alone and the existing `try assumption` closes them by conversion
-     (a farm round stopped at MR_none, with MR_prot already past). *)
+     (a build-cluster round stopped at MR_none, with MR_prot already past). *)
   - unfold fix_none_model. rewrite repl_rdr. exact H23.
 Qed.
 

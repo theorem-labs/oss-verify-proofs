@@ -88,7 +88,7 @@ Proof.
 Qed.
 
 
-(* port727: the brk budget charges the PAGE growth [brk_grow_bytes] at 
+(* the brk budget charges the PAGE growth [brk_grow_bytes] at 
    (Sys/Mm/Mmap.v l.372-378), not the byte difference; the premise and [brk_next_live] say so. *)
 Lemma brk_grow_ok_relim : forall m req r L,
   brk_grow_ok m req r = true ->
@@ -217,7 +217,7 @@ Proof.
   { apply (check_ret_only_relim _ _ _ _ _ _ L) in H as [-> H]. split; [reflexivity| exact H]. }
   destruct (TASK_SIZE <? _).
   { apply (check_ret_only_relim _ _ _ _ _ _ L) in H as [-> H]. split; [reflexivity| exact H]. }
-  (* port727: at the kept arm answers the injected errno first (munmap_errnos, LPS
+  (* at the kept arm answers the injected errno first (munmap_errnos, LPS
      ), and a PARTIAL-unmap arm under munmap_cut_ok has the same shape (Checks/Sys/Mm/Mmap.v l.437-467).
      Neither reads vm_limit, so both commute with relim as the kept arm did. *)
   assert (Arm : forall c,

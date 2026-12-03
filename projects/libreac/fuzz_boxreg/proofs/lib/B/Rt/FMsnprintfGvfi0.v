@@ -10,7 +10,7 @@
 (* Modified by Theorem Labs, 2026-10: the walk's window-free helpers (vfi_rodata, vfi_rodata_chk, vfi_facts, ro_far,
    CS_REGS, regs_kept, st_ok_first, ro_far_sound, vfi_ro_low, vfi_ro_region_low, sv_atom, vfi_preserved) moved here
    unchanged from FMsnprintfGvfi.v, which Require Exports this file; this file reaches no stack band. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGvfi0.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 6 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMsnprintfK, FMsnprintfGk0, FMsnprintfGt0 -> lib.B.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGvfi0.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 6 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMsnprintfK, FMsnprintfGk0, FMsnprintfGt0 -> lib.B.Rt. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

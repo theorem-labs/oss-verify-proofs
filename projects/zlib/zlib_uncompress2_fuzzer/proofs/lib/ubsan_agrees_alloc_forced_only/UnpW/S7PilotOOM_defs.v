@@ -1,12 +1,14 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From LinuxProcessSemantics.LinuxProcessSem Require State Run. (* reloc-zl14c *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -62,7 +64,7 @@ Definition knB2 {RCa1 : RunCtx}  : list kentry := Eval vm_compute in fst (fst (c
 (* [comment removed for export] *)
 Definition srC0 {RCa1 : RunCtx}  : list expr := Eval vm_compute in sr_after_call_j srB (map ridx callee_kept) 40.
 
-(* a worker port727 (): musl's get_random_secret scans the auxv to its 0 key, and at the vector's
+(* musl's get_random_secret scans the auxv to its 0 key, and at the vector's
    tail past AT_EXECFN depends on the kernel build (CONFIG_RSEQ adds two pairs). So run C starts over
    knB2 ++ kn_auxv_tail rs (S0MainEntry; rs = kb_rseq (in_kernel inp)). Both runs stop at the brk ecall with
    the same registers except a2 (the loop pointer, dead after the call); after run D the registers agree and the

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -183,9 +184,9 @@ Scheme kc__5 := Elimination for OSSVerify.Proofs.boost_beast.http_request.lib.As
        landed in the same commit.  The recorded KReplay term for [malloc_large_sreach] was typed
        against the pre-revision contract: it transports [GAP] from [mo] to [mo1] with an
        [eq_ind_r] whose motive is the OLD FOUR-conjunct GAP, applied to this Section's
-       FIVE-conjunct [GAP] (:142-144).  The Bo/ mirror shows the kernel's own words - "Illegal
+       FIVE-conjunct [GAP] (:144-146).  The Bo/ mirror shows the kernel's own words - "Illegal
        application, eq_ind_r at VmMaps", Bo/AS_MallocLarge.v:185:309905-309909, in
-       a farm round at source; this
+       a build-cluster round at source; this
        file was NEVER ATTEMPTED in that round (no dune rule line), blocked behind
        As/AsanNodesMmB.v:1265, so its defect is inferred from the mirror and from the blob
        carrying the same four-conjunct motive, not read from a kernel message of its own.
@@ -197,13 +198,13 @@ Scheme kc__5 := Elimination for OSSVerify.Proofs.boost_beast.http_request.lib.As
        conjuncts and neither disjunct of the fifth, so four does not imply five.
        The proof is therefore re-authored as explicit text, ported from the name-for-name
        identical Section of openssl/echconfiglist_parser As/AS_MallocLarge.v:166-254 - the same
-       donor tree Bo/AS_LargeAlloc.v:211-361 used for [large_alloc_head].  [asegs] kept; every
+       donor tree Bo/AS_LargeAlloc.v:213-364 used for [large_alloc_head].  [asegs] kept; every
        binary-specific literal re-keyed from THIS mirror's own statements: AINST 0x125e18
        (As/AllocRep.v:29) for the donor's 0x673c58, hence 1203736 + {64,112,136,680,688,728};
        the malloc-entry pc 0x07351c and the inner frame's return address 0x4edc0 from
-       As/AS_MallocLarge1.v:39,54; the pointer-array floor 6811648 from [PAE] (:169); the shadow
+       As/AS_MallocLarge1.v:39,54; the pointer-array floor 6811648 from [PAE] (:171); the shadow
        floor 2148302336 from As/AG_Free2.v:137; the depot span 8 * 262144 from [PLCD]
-       (:104-107).  Shared with the donor and deliberately left alone: 8388608 =
+       (:106-109).  Shared with the donor and deliberately left alone: 8388608 =
        kPtrArrayReserve, 17594333495296, 140735332483072, 2^47.
        [GAP] itself needs no edit: explicit text reaches [alloc_sec_sreach]'s five-conjunct GAP
        premise through [rewrite ?(same_but_materialized_vmmaps _ _ SBM1) ...; try eassumption],

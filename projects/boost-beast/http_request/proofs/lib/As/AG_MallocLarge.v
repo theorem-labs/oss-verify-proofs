@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -109,7 +110,7 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.False Sort Prop.
        the OLD FOUR-conjunct GAP as the 98th argument to
        [AS_MallocLarge.malloc_large_sreach], whose [Hypothesis GAP] is the FIVE-conjunct form.
        The Bo/ mirror carries the kernel's own words - Bo/AG_MallocLarge.v:113:232555-232559 in
-       a farm round at source,
+       a build-cluster round at source,
        "Illegal application ... The 98th term has type <four conjuncts> which should be a
        subtype of <the same four> /\ (bv_unsigned g + msz <= mmap_top (m_vmmaps mo)
        \/ task_unmapped_base <= bv_unsigned g)".  THIS file has never been reached by any
@@ -120,7 +121,7 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.False Sort Prop.
        name-for-name identical Section).  [asegs] kept; the image-objects floor
        12386304 -> 6811648 and the shadow floor 2148314624 -> 2148302336 re-keyed from THIS
        mirror (As/AG_Free2.v:137 and its own aapp_env floor), and the depot span
-       8 * 131072 -> 8 * 262144 from [DCAP]/[DFS] (:67,:78).  Unchanged because both trees
+       8 * 131072 -> 8 * 262144 from [DCAP]/[DFS] (:69,:80).  Unchanged because both trees
        agree: AFS_SIZE = 0xb09000 = 11571200, kPtrArrayReserve = 8388608,
        AHI_LO = 0x10007fff8000, 137438953472 = 2^37.
        ONE substantive change beyond transcription, and it is the #38 contract itself: the

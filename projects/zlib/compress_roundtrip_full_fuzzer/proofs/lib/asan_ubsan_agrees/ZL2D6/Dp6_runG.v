@@ -1,0 +1,223 @@
+(** * ZL2D6.Dp6_runG — geometry unit (mmap-port's template r2) of live ZL2D6.Dp6_run (md5                                 ), drafted by
+                       (                       ,           s4); the window / hash / lit_bufsize sizes are
+    the section's WS HS LB.  NEW; live Dp6_run unchanged. *)
+(* D6 wrap-any carry (                       ,                ) of rtw/ZL2D3/Dp5_run.v md5                                   my carried D3 / D4 modules -> ZL2D6, the patched kit cone -> W5G; wrap premises dropped by hand where marked *)
+(** * ZL2D3.Dp5_run: [Dp4_run.defl_rung4] at every flush 0..5 (row D4)
+
+                            (                 from Dp4_run.v): the block-state continuation is the ported
+    [DA_Bstate.defl_bstate4] (block_done through [DA_Model.bd_st] at any flush) in place of W5P's defl_bstate (flush 0 /
+    4 / 5); the flush premise and the block_done premise change with it, nothing else.  Dp4_run's header follows.
+
+    ZL2D3.Dp4_run: deflate()'s dispatch to its block function on rt292, all five, at         (row D3, the dispatch)
+
+                              W5P's [Zg_defl_blocks2.defl_rung2] (strategy 0..1: stored / fast / slow) with the two
+    arms it closed by [exfalso] now walked: strategy 3 (Z_RLE) calls deflate_rle at         ([Rl_stmt]), strategy 2
+    (Z_HUFFMAN_ONLY) calls deflate_huff at         ([Hf_stmt]); strategy 4 (Z_FIXED) goes through the configuration
+    table like 0 and 1 (its one difference, in _tr_flush_block, is in W5P's walk already).  The arms are live
+    GzDA/DA_Run4's [defl_run4] (gzio's image, dispatch at        ), re-walked here at rt292's addresses in W5P's form
+    (the block-state continuation [Zg_defl_blocks.defl_bstate] inside, as [defl_rung2] has it). *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac Image ZBridge Arr.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.P.InitMem.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.P.Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Z_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_drep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_dkit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_trees_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.P.Z_slow_model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_slow_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.P.Z_defl_model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_flushpend.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_arms.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Z_adler32.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Zg_adler32_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Zg_defl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Zg_defl_iface2.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_path.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Zg_defl_path.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Zg_defl_blocks.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Zg_defl_blocks2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel FillWinModel RefDeflFast6 RefDeflSlow6 RefDeflSafeS DeflateSafe.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzDA Require Import DA_Model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D6.Hf_stmt.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D6.Rl_stmt.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D3.Dp4_path. (* D6: D3's, unchanged (no kit cone, no wrap use) *)
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D3.Fl_stmt.
+(* 1.4 (                       ): ZL2D6.DA_Bstate no longer imported; nothing of it is used here (                  ) *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtImage.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_drepG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_dkitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_slow_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_trees_ifaceG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_armsG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_flushpendG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5R.P.Z_defl_ifaceG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Z_defl_ifaceGw.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Zg_defl_blocksG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5G.P.Zg_defl_blocks2G.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D6.Hf_stmtG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D6.Rl_stmtG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D3.Fl_stmtG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D6.Dp6_pathG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2D6.DA_BstateG.
+Local Notation psegs := RtImage.rt_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section BLOCKSG5.
+Variables (L : dlay) (WS HS LB : Z) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : defl_ctxG L WS HS LB inp rest0 lo r me.
+Hypothesis HTFB : tr_flush_bits_stmtG.
+Hypothesis HSTO : deflate_stored_stmtG.
+Hypothesis HFAST : deflate_fast_stmtgG.
+Hypothesis HSLOW : deflate_slow_stmtgG.
+Hypothesis HHUFF : deflate_huff_stmtgG.
+Hypothesis HRLE : deflate_rle_stmtgG.
+Hypothesis HTAL : tr_align_stmtG.
+
+Lemma defl_rung5G : forall (Q : machine_state -> Prop) (X : deflate_state),
+  0 <= flush <= 5 -> 0 <= ds_level X <= 9 -> 0 <= ds_strategy X <= 4 ->
+  din_tie inp X -> ds_w_size X = WS -> ds_hash_size X = HS -> ds_lit_bufsize X = LB -> (* D6: wrap any *)
+  - 2 <= ds_wrap X <= 2 -> (* 1.4 MODEL (            DeflateBlk): the rle / huff finish arms read wrap *)
+  cs_avail_in (ds_strm X) < 2^31 -> 0 <= cs_avail_out (ds_strm X) < 2^31 ->
+  (ds_level X = 0 -> st_entry X /\ ds_pending_buf_size X = 4 * LB) ->
+  (1 <= ds_level X -> ds_strategy X = Z_HUFFMAN_ONLY -> huff_safe X flush) ->
+  (1 <= ds_level X -> ds_strategy X = Z_RLE -> rle_safe X flush) ->
+  (1 <= ds_level X <= 3 -> ds_strategy X <> Z_HUFFMAN_ONLY -> ds_strategy X <> Z_RLE -> fast_safe X flush) ->
+  (4 <= ds_level X -> ds_strategy X <> Z_HUFFMAN_ONLY -> ds_strategy X <> Z_RLE -> slow_safe X flush) ->
+  Box (length (cs_out_rev (ds_strm (fst (run_compress_func X flush)))) <= length rest0)%nat ->
+  0 <= cs_avail_out (ds_strm (fst (run_compress_func X flush))) < 2^31 ->
+  (snd (run_compress_func X flush) = need_more -> cs_avail_out (ds_strm (fst (run_compress_func X flush))) = 0 ->
+     DKLG L WS HS LB flush rest0 lo r F fc me Q (fst (run_compress_func X flush))) ->
+  (snd (run_compress_func X flush) = need_more -> cs_avail_out (ds_strm (fst (run_compress_func X flush))) <> 0 ->
+     DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) (fst (run_compress_func X flush))) ->
+  (snd (run_compress_func X flush) = finish_started -> cs_avail_out (ds_strm (fst (run_compress_func X flush))) = 0 ->
+     DKLG L WS HS LB flush rest0 lo r F fc me Q (set_status (fst (run_compress_func X flush)) FINISH_STATE)) ->
+  (snd (run_compress_func X flush) = finish_started -> cs_avail_out (ds_strm (fst (run_compress_func X flush))) <> 0 ->
+     DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) (set_status (fst (run_compress_func X flush)) FINISH_STATE)) ->
+  (snd (run_compress_func X flush) = finish_done ->
+     DKG L WS HS LB flush rest0 lo r F fc me Q 0x18a88 (set_status (fst (run_compress_func X flush)) FINISH_STATE)) ->
+  (snd (run_compress_func X flush) = block_done ->
+     let X2 := bd_st (fst (run_compress_func X flush)) flush in
+     bd_okG LB HS (fst (run_compress_func X flush)) flush /\ fp_ok X2 /\ ds_lit_bufsize X2 = LB
+     /\ Box (length (cs_out_rev (ds_strm (flush_pending X2))) <= length rest0)%nat
+     /\ 0 <= cs_avail_out (ds_strm (flush_pending X2)) < 2^31
+     /\ (cs_avail_out (ds_strm (flush_pending X2)) = 0 -> DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) (set_last_flush (flush_pending X2) (-1)))
+     /\ (cs_avail_out (ds_strm (flush_pending X2)) <> 0 -> DKG L WS HS LB flush rest0 lo r F fc me Q 0x18a88 (flush_pending X2))) ->
+  DKG L WS HS LB flush rest0 lo r F fc me Q 0x18910 X.
+Proof using L WS HS LB flush inp rest0 lo r F fc me CTX HTFB HSTO HFAST HSLOW HHUFF HRLE HTAL.
+  intros Q X HFL LV SG TIE EWS EHS LBS WRNG RAI RAO SE SAFEH SAFER SAFEF SAFES ROOMF RAO2 KNM0 KNM1 KFS0 KFS1 KFD KBD.
+  unfold DKG. intros until m'. intros DI. pose proof DI as (DR & SZ & DOUT & ROOM & FR & STK & MU & WM & MI). rename m' into m.
+  pose proof CTX as CTX'. destruct CTX' as [LOsp SP16 LAY BEL IO RELRO DIN]. unfold Z_DEFLATE_IN_STACK, Z_SLOW_STACK in LOsp.
+  assert (RL : relro_clean m) by (apply (defl_relroG L WS HS LB inp rest0 lo r me CTX); exact MU).
+  assert (DINm : din m L inp) by (apply (defl_dinG L WS HS LB inp rest0 lo r me CTX); exact MU).
+  pose proof DR as DR0. destruct DR as [ZS ST]. destruct ST as [GA GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend LENS LAY1 GEO]. pose proof SZ as (SZw & SZh & SZl). pose proof (geoG_ranges _ GEO) as (Rgw & Rgh & Rgl).
+  open_A GA. lay_openG LAY. below_openG BEL. pose proof IO as I0. io_openG I0.
+  unfold deflR. unfold defl_frame in FR. unfold defl_WG in MU.
+  assert (RLV : - 2^31 <= ds_level X < 2^31) by lia. assert (RSG : - 2^31 <= ds_strategy X < 2^31) by lia.
+  assert (ESP : bv_unsigned (wz (bv_unsigned (r_sp r) + -64)) = bv_unsigned (r_sp r) + -64) by (apply unsigned_lit; lia).
+  assert (F05 : 0 <= flush <= 5) by lia.
+
+  assert (AFTER : forall (mA : mem) (y1' y5' y6' y7' y11' y12' y13' y14' y15' y16' y17' y28' y29' y30' y31' : word),
+    DINVG L WS HS LB rest0 lo r me (fst (run_compress_func X flush)) mA ->
+    evt psegs Q (MS (deflR L flush r y1' y5' y6' y7' (wz (bs_code (snd (run_compress_func X flush)))) y11' y12' y13' y14' y15' y16' y17' y18 y19 y21 y22 y28' y29' y30' y31')
+                    F (wz 0x18980) fc None mA (seg_rom psegs))).
+  { intros. eapply (defl_bstate4G L WS HS LB flush inp rest0 lo r F fc me CTX HTFB HTAL); eassumption. }
+  zs. zstep. if_cases KL; zify_cond KL; rewrite ?signed_wz in KL by lia.
+  - (* level 0: deflate_stored *)
+    destruct (SE ltac:(lia)) as [SEN PBS].
+    rewrite (rcf4_stored X flush ltac:(lia)) in *.
+    clear GA ZS GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend.
+    zs. zstep. call (HSTO L WS HS LB X flush inp rest0 lo).
+    1:{ exact DR0. } 1:{ exact SZ. } 1:{ exact DINm. } 1:{ exact TIE. } 1:{ exact DOUT. } 1:{ exact MI. } 1:{ rewrite ESP. exact STK. }
+    1:{ rewrite ESP. unfold Z_STORED_STACK. lia. } 1:{ rewrite ESP. Z.div_mod_to_equations. lia. } 1:{ rewrite ESP. unfold dlay_belowG. lia. }
+    1:{ exact IO. } 1:{ exact SEN. } 1:{ exact F05. } 1:{ exact PBS. }    1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
+    name_mem mA.
+    lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
+    lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end. lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
+    lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+    zstep. apply AFTER.
+    split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
+  -
+    zs. zs. zstep. if_cases KS3; zify_cond KS3; rewrite ?signed_wz in KS3 by lia.
+    + (* strategy 3, Z_RLE: deflate_rle *)
+      assert (S3 : ds_strategy X = Z_RLE) by (unfold Z_RLE; lia).
+      specialize (SAFER ltac:(lia) S3).
+      rewrite (rcf4_rle X flush ltac:(lia) S3) in *.
+      clear GA ZS GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend.
+      zs. zstep. call (HRLE L WS HS LB X flush inp rest0 lo).
+      1:{ exact DR0. } 1:{ exact SZ. } 1:{ exact DINm. } 1:{ exact TIE. } 1:{ exact DOUT. } 1:{ exact MI. } 1:{ exact RL. } 1:{ rewrite ESP. exact STK. }
+      1:{ rewrite ESP. unfold Z_RLE_STACK. lia. } 1:{ rewrite ESP. Z.div_mod_to_equations. lia. } 1:{ rewrite ESP. unfold dlay_belowG. lia. }
+      1:{ exact IO. } 1:{ exact SAFER. } 1:{ exact F05. } 1:{ exact WRNG. } 1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
+      name_mem mA.
+      lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
+      lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end. lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
+      lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+      zstep. apply AFTER.
+      split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
+    + zs. zstep. if_cases KS2; zify_cond KS2; rewrite ?signed_wz in KS2 by lia.
+      * (* strategy 0, 1, 4: the configuration table *)
+        assert (S2 : ds_strategy X <> Z_HUFFMAN_ONLY) by (unfold Z_HUFFMAN_ONLY; lia).
+        assert (S3 : ds_strategy X <> Z_RLE) by (unfold Z_RLE; lia).
+        zs. zs. zs. zs.
+        rewrite (Z.shiftl_mul_pow2 (ds_level X) 4) by lia. change (2^4) with 16.
+        destruct (Z_lt_le_dec (ds_level X) 4) as [LF|LS].
+        --
+          specialize (SAFEF ltac:(lia) S2 S3).
+          rewrite (rcf4_fast X flush ltac:(lia) S2 S3) in *.
+          pose proof (cfg_cell_fastG m (ds_level X) RL ltac:(lia)) as CFG. unfold Z_CFG_TABLE, Z_DEFLATE_FAST in CFG.
+          replace (173944 + 16 * ds_level X + 8) with (173944 + ds_level X * 16 + 8) in CFG by lia. (* 1.4: configuration_table at         (unit-d's Zg_defl_blocks2G) *)
+          zs. zs.
+          clear GA ZS GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend CFG.
+          zstep. call (HFAST L WS HS LB X flush inp rest0 lo).
+          1:{ exact DR0. } 1:{ exact SZ. } 1:{ exact DINm. } 1:{ exact TIE. } 1:{ exact DOUT. } 1:{ exact MI. } 1:{ exact RL. } 1:{ rewrite ESP. exact STK. }
+          1:{ rewrite ESP. unfold Z_FAST_STACK. lia. } 1:{ rewrite ESP. Z.div_mod_to_equations. lia. } 1:{ rewrite ESP. unfold dlay_belowG. lia. }
+          1:{ exact IO. } 1:{ exact SAFEF. } 1:{ exact F05. } 1:{ exact WRNG. } 1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
+          name_mem mA.
+          lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
+          lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end. lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
+          lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+          apply AFTER.
+          split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
+        --
+          specialize (SAFES ltac:(lia) S2 S3).
+          rewrite (rcf4_slow X flush ltac:(lia) S2 S3) in *.
+          pose proof (cfg_cell m (ds_level X) RL ltac:(lia)) as CFG. unfold Z_CFG_TABLE, Z_DEFLATE_SLOW in CFG.
+          replace (173944 + 16 * ds_level X + 8) with (173944 + ds_level X * 16 + 8) in CFG by lia. (* 1.4: configuration_table at         *)
+          zs. zs.
+          clear GA ZS GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend CFG.
+          zstep. call (HSLOW L WS HS LB X flush inp rest0 lo).
+          1:{ exact DR0. } 1:{ exact SZ. } 1:{ exact DINm. } 1:{ exact TIE. } 1:{ exact DOUT. } 1:{ exact MI. } 1:{ exact RL. } 1:{ rewrite ESP. exact STK. }
+          1:{ rewrite ESP. unfold Z_SLOW_STACK. lia. } 1:{ rewrite ESP. Z.div_mod_to_equations. lia. } 1:{ rewrite ESP. unfold dlay_belowG. lia. }
+          1:{ exact IO. } 1:{ exact SAFES. } 1:{ exact F05. } 1:{ exact WRNG. } 1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
+          name_mem mA.
+          lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
+          lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end. lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
+          lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+          apply AFTER.
+          split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
+      * (* strategy 2, Z_HUFFMAN_ONLY: deflate_huff *)
+        assert (S2 : ds_strategy X = Z_HUFFMAN_ONLY) by (unfold Z_HUFFMAN_ONLY; lia).
+        specialize (SAFEH ltac:(lia) S2).
+        rewrite (rcf4_huff X flush ltac:(lia) S2) in *.
+        clear GA ZS GB GC GD Glt Gdt Gbt Gblc Gheap Gdep Gwin Gprev Ghead Gpend.
+        zs. zstep. call (HHUFF L WS HS LB X flush inp rest0 lo).
+        1:{ exact DR0. } 1:{ exact SZ. } 1:{ exact DINm. } 1:{ exact TIE. } 1:{ exact DOUT. } 1:{ exact MI. } 1:{ exact RL. } 1:{ rewrite ESP. exact STK. }
+        1:{ rewrite ESP. unfold Z_HUFF_STACK. lia. } 1:{ rewrite ESP. Z.div_mod_to_equations. lia. } 1:{ rewrite ESP. unfold dlay_belowG. lia. }
+        1:{ exact IO. } 1:{ exact SAFEH. } 1:{ exact F05. } 1:{ exact WRNG. } 1:{ exact RAI. } 1:{ exact RAO. } 1:{ exact (unbox _ ROOMF). } 1:{ reflexivity. } 1:{ reflexivity. }
+        name_mem mA.
+        lazymatch goal with H : stk psegs mA _ _ |- _ => rename H into STKA end. rewrite ESP in STKA.
+        lazymatch goal with H : DREPG mA L _ |- _ => rename H into DRA end. lazymatch goal with H : dszG (fst _) _ _ _ |- _ => rename H into SZA end.
+        lazymatch goal with H : dout mA L _ _ |- _ => rename H into DOA end.
+        zstep. apply AFTER.
+        split; [exact DRA|]. split; [exact SZA|]. split; [exact DOA|]. split; [exact ROOMF|]. split; [exact FR|]. split; [exact STKA|]. split; [exact MU|]. split; [exact WM| eassumption].
+Qed.
+End BLOCKSG5.

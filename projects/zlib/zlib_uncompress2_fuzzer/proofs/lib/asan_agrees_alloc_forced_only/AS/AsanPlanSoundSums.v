@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/AsanPlanSoundSums = our text + 's own edits to theories/Common/AsanPlanSoundSums.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* A1 split: Section Sound gains VSEGS + VSEGS_nx after SEGS; srealizes / cfg over SEGS ++ VSEGS; call_core moves the specs' msteps to the run's ROM (apsx_msteps_set_rom) and passes the tail *)
+(* AS/AsanPlanSoundSums: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanPlanSoundSums.v *)
+(* split: Section Sound gains VSEGS + VSEGS_nx after SEGS; srealizes / cfg over SEGS ++ VSEGS; call_core moves the specs' msteps to the run's ROM (apsx_msteps_set_rom) and passes the tail *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.

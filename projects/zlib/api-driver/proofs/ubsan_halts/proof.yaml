@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/api-driver/ubsan_halts
+fingerprint: 77cf76cf35af89683b53831340e87ec5cad18b371fee1163b4a1420a8d97c921

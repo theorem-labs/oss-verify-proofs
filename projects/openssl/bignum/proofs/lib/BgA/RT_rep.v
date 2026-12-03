@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved ledger and the vDSO). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From OSSVerify.Proofs.openssl.bignum.lib.BgLib Require Import ImageBgA.
@@ -278,7 +279,7 @@ Proof.
      which is GREEN (ct's acceptance round).  The
      previous text here was reasoned out from the sibling bullet rather than from a
      donor and got the goal shape wrong in both bullets:
-     a farm round reported :287 characters 26-31 --
+     a build-cluster round reported :287 characters 26-31 --
      the [right] -- as "Not an inductive goal with 2 constructors", i.e. the goal
      [region_free_intro] leaves is the BOOLEAN [iv_overlap ... = false], not a
      disjunction, so [right]/[left] had nothing to select and the missing step is
@@ -313,12 +314,12 @@ Proof.
   unfold apart in X. cbn [fst snd] in X. unfold iv_apart.
   (* [X] is ALREADY a disjunction here -- [artm_rf_apart] concludes [apart ...] and
      the [unfold apart] above turns it into [_ <= _ \/ _ <= _], so there is no [&&]
-     left for [andb_false_iff] to take apart: a farm round reported
+     left for [andb_false_iff] to take apart: a build-cluster round reported
      :313 characters 8-22 "Unable to apply lemma of type b1 && b2 = false <-> ... on
      hypothesis of type bv_unsigned p.1 + bv_unsigned p.2 <= bv_unsigned b \/ ...".
      Destruct it instead, and let [solve] pick the arm rather than assuming the
      orientation the two predicates happen to use. *)
-  (* A farm round reports :320 characters 2-181 -- the WHOLE block --
+  (* A build-cluster round reports :320 characters 2-181 -- the WHOLE block --
      as "No applicable tactic", so NONE of the four arms closed it.  The arms cover
      both orientations of a disjunction goal and both of a boolean one, so the thing
      that is wrong is not the shape: it is the ATOMS.  The round's earlier printing of

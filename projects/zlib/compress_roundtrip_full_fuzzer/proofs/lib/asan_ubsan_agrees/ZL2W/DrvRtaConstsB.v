@@ -1,0 +1,207 @@
+(*               (          ): ZL2W/DrvRtaConstsB.v from ZL2W/DrvRtaConstsA.v, stage md5                                  *)
+(* reloc_lits: moved to the unpatched link (b14-asanubsan-dry) *)
+(** * ZL2W.DrvRtaConstsB (unit-d,           ; row 1's driver slots VPRJ..EXITJ at RTBA).  NEW.
+    The three image-constant facts my driver implJ proofs (ZL2W/DiagIoJB, DiagStdioJB) take as Section premises, at the
+    zlib round trip's ASan image (W5A/A's addresses), from the runtime representation ART_A:
+    - [rtaD_icpt] : ART_A -> icpt_consts (W5A/A/I_consts; AF_ICPT of DiagIoB / DiagFwrB / I_read / I_fwrite);
+    - [rtaD_pf]   : ART_A -> pf_consts   (W5A/A/I_vprintf; AF_PF of DiagVprB / DiagFprB);
+    - [rtaD_xit]  : ART_A -> xit_rt      (W5A/A/X_xdefs; AF_XIT of DiagExitB / X_exit).
+    Every cell is one ART_A already carries: consts_rep's mm_gcells, m2s_cells, ps_cells (with setshadow_cells) and
+    icells_rep (its io_rw / io_ro rows), RT_icfacts' icells*, shadow_rep's static_acc (CS_ACC) and its image-shadow
+    stk.  The gzio twins gZA/ArtIsnSn, gZA/ArtXit and gZA/I_rtaGz (              , 10-21) are the templates. *)
+
+From Stdlib Require Import ZArith NArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import PropExec MState Mem Frame Cells Step ImageA.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.A.Shadow.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.Layout.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.R_prim_defs.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.R_m2s.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.R_setshadow.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.R_poison.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_state.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_rep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_facts0.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_facts.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_icfacts.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.TopA_iodefs.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_memcpyw.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_memsetw.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_memchrw.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_strnlenw.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_consts.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.F_achk.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_vprintfw.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.I_vprintf.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.X_xdefs.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtImageB. From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtSymsB. Local Notation symaddr x := ltac:(symaddr_of constr:((x)%Z)) (only parsing).
+Local Notation asegs := RtImageB.rtb_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation mem := (word -> option byte).
+
+(** two rows read as one; one row's middle (gZA/ArtXit, gZA/ArtIsnSn) *)
+Lemma drc_ro_app : forall (m : mem) A cs1 cs2, ro_cells asegs m A cs1 ->
+  ro_cells asegs m (A + Z.of_nat (cells_size cs1)) cs2 -> ro_cells asegs m A (cs1 ++ cs2).
+Proof.
+  intros m A cs1 cs2 (W1 & B1) (W2 & B2). unfold ro_cells, cells_at.
+  rewrite cells_wf_app, cells_bytes_app, bytes_at_app. split; [split; assumption|]. split; [exact B1|].
+  rewrite (cells_bytes_length cs1 W1). exact B2.
+Qed.
+
+Lemma drc_ro_sub : forall (m : mem) A cs pre mid post, ro_cells asegs m A cs -> cs = pre ++ mid ++ post ->
+  ro_cells asegs m (A + Z.of_nat (cells_size pre)) mid.
+Proof.
+  intros m A cs pre mid post H ->. unfold ro_cells, cells_at in H |- *.
+  rewrite cells_wf_app, cells_bytes_app, bytes_at_app in H. destruct H as ((W1 & W2) & (B1 & B2)).
+  rewrite (cells_bytes_length pre W1) in B2.
+  rewrite cells_wf_app in W2. rewrite cells_bytes_app, bytes_at_app in B2. destruct W2 as [W2 _]. destruct B2 as [B2 _].
+  split; [exact W2| exact B2].
+Qed.
+
+Lemma drc_stk_sub : forall (m : mem) lo hi a b, stk asegs m lo hi -> lo <= a -> a <= b -> b <= hi -> stk asegs m a b.
+Proof.
+  intros m lo hi a b S H1 H2 H3.
+  destruct (stk_split asegs m lo a hi S ltac:(lia)) as (_ & S1).
+  destruct (stk_split asegs m a b hi S1 ltac:(lia)) as (S2 & _). exact S2.
+Qed.
+
+Lemma drc_ro_row : forall m a cs, Forall (fun p => ro_cells asegs m (fst p) (snd p)) io_ro -> In (a, cs) io_ro ->
+  ro_cells asegs m a cs.
+Proof. intros m a cs F I. rewrite Forall_forall in F. exact (F (a, cs) I). Qed.
+Lemma drc_rw_row : forall m a cs, Forall (fun p => rw_cells asegs m (fst p) (snd p)) io_rw -> In (a, cs) io_rw ->
+  rw_cells asegs m a cs.
+Proof. intros m a cs F I. rewrite Forall_forall in F. exact (F (a, cs) I). Qed.
+
+Local Ltac in_rows := cbv [io_ro io_rw]; cbn [In]; repeat (first [left; reflexivity | right]).
+Local Ltac cs_in := cbv [CS_ACC]; cbn [In]; repeat (first [left; reflexivity | right]).
+
+Section Consts.
+Variables (Σ : rtsA) (m : mem).
+Hypothesis HA : ART_A Σ m.
+
+Lemma rtaD_io : Forall (fun p => rw_cells asegs m (fst p) (snd p)) io_rw /\ Forall (fun p => ro_cells asegs m (fst p) (snd p)) io_ro.
+Proof.
+  pose proof (ART_consts Σ m HA) as C. unfold consts_rep, icells_rep in C.
+  repeat match goal with X : _ /\ _ |- _ => destruct X end.
+  split; assumption.
+Qed.
+
+(** a cell of consts_rep's rows (mm_gcells, m2s_cells, ps_cells / setshadow_cells, icells_rep), read or read-write *)
+Local Ltac from_consts :=
+  let C := fresh "C" in pose proof (ART_consts Σ m HA) as C;
+  unfold consts_rep, icells_rep, mm_gcells, m2s_cells, ps_cells, setshadow_cells in C;
+  repeat match goal with X : _ /\ _ |- _ => destruct X end;
+  first [ assumption | apply ro_of_rw; assumption ].
+
+Lemma rtaD_inited : rw_cells asegs m g_asan_inited [C1 (Z_to_bv 8 1)].
+Proof.
+  destruct (rta_icells_all Σ m HA) as (_ & _ & (_ & _ & _ & AI) & _ & _). exact AI.
+Qed.
+
+Lemma rtaD_acc : forall r a n, In r CS_ACC -> fst r <= a -> a + n <= snd r -> acc asegs m a n.
+Proof. exact (rta_acc_static_cs Σ m HA). Qed.
+
+(*            the CS_ACC row is found by computation (robust to table moves); proof only. *)
+Lemma rtaD_acc_b : forall a n, existsb (fun r => (fst r <=? a) && (a + n <=? snd r))%bool CS_ACC = true -> acc asegs m a n.
+Proof.
+  intros a n H. apply existsb_exists in H as (r & Hin & Hr).
+  apply andb_true_iff in Hr as (H1 & H2). apply Z.leb_le in H1. apply Z.leb_le in H2.
+  exact (rtaD_acc r a n Hin H1 H2).
+Qed.
+
+(** AF_ICPT *)
+Lemma rtaD_icpt : icpt_consts m.
+Proof.
+  destruct rtaD_io as (IRW & IRO).
+  unfold icpt_consts.
+  split; [exact rtaD_inited|].
+  split; [apply (drc_rw_row m); [exact IRW| unfold g_REAL_read, e_musl_read; in_rows]|].
+  split; [exact (proj2 (proj2 (proj2 (proj2 (rta_icells_all Σ m HA)))))|].
+  split; [apply (rtaD_acc (0x5ec7c0, 0x5ec7d0)); [cs_in| unfold RS_PAD; cbn; lia| unfold RS_PAD; cbn; lia]|].
+  split; [apply (drc_rw_row m); [exact IRW| unfold g_REAL_fwrite, e_musl_fwrite; in_rows]|].
+  split; [apply (rtaD_acc ((symaddr (RtSymsB.sec_rodata + 0xf6a0)), (symaddr (RtSymsB.sec_rodata + 0xf720)))); [cs_in| unfold LIT_BLK1; cbn; lia| unfold LIT_BLK1; cbn; lia]|].
+  apply (rtaD_acc (0x15840, (symaddr (Symbols.Asan.Sec.s_rodata + 0x55e0)%Z))); [cs_in| unfold LIT_BLK2; cbn; lia| unfold LIT_BLK2; cbn; lia].
+Qed.
+
+(** pfcells and ictx, then AF_PF *)
+Lemma rtaD_pfcells : pfcells m.
+Proof.
+  destruct rtaD_io as (_ & IRO).
+  assert (G7F0 : ro_cells asegs m 0xc2f90 [C8 (Z_to_bv 64 0xb9b90); C8 (Z_to_bv 64 0xb6a80); C8 (Z_to_bv 64 0xb9bac)])
+    by (apply (drc_ro_row m); [exact IRO| in_rows]).
+  unfold pfcells. split; [| split; [| split; [| split]]].
+  - exact rtaD_inited.
+  - assert (G : rw_cells asegs m 0xc1220 [C8 (Z_to_bv 64 0x15bca8)]) by from_consts. exact (ro_of_rw _ _ _ G).
+  - apply (drc_ro_row m); [exact IRO| in_rows].
+  - exact (drc_ro_sub m _ _ [] [C8 (Z_to_bv 64 0xb9b90)] [C8 (Z_to_bv 64 0xb6a80); C8 (Z_to_bv 64 0xb9bac)] G7F0 eq_refl).
+  - exact (drc_ro_sub m _ _ [C8 (Z_to_bv 64 0xb9b90)] [C8 (Z_to_bv 64 0xb6a80)] [C8 (Z_to_bv 64 0xb9bac)] G7F0 eq_refl).
+Qed.
+
+Lemma rtaD_ictx : ictx m.
+Proof.
+  destruct (rta_icells_all Σ m HA) as (I1 & I2 & _ & I4 & I5).
+  split; [exact I1| split; [exact I2| split; [exact I4| exact I5]]].
+Qed.
+
+Lemma rtaD_pf : pf_consts m.
+Proof.
+  unfold pf_consts.
+  split; [exact rtaD_pfcells|]. split; [exact rtaD_ictx|].
+  split; [apply rtaD_acc_b; vm_compute; reflexivity|].
+  split; [apply rtaD_acc_b; vm_compute; reflexivity|].
+  split; [apply rtaD_acc_b; vm_compute; reflexivity|].
+  split; [apply rtaD_acc_b; unfold NULLS_A; vm_compute; reflexivity|].
+  split; [apply rtaD_acc_b; vm_compute; reflexivity|].
+  split; [apply rtaD_acc_b; vm_compute; reflexivity|].
+  split; [apply rtaD_acc_b; vm_compute; reflexivity|].
+  apply rtaD_acc_b; vm_compute; reflexivity.
+Qed.
+
+(** AF_XIT *)
+Lemma rtaD_xit : xit_rt m.
+Proof.
+  destruct rtaD_io as (IRW & IRO).
+  pose proof (ART_shadow Σ m HA) as (_ & _ & STK & _).
+  assert (STK' : stk asegs m 0x7fffa000 0x800b7e00) by exact STK.
+  assert (H60 : rw_cells asegs m 0xc1220 [C8 (Z_to_bv 64 0x15bca8)]) by from_consts.
+  assert (H68 : ro_cells asegs m 0xc1228 [C8 (Z_to_bv 64 0xc7978)]) by from_consts.
+  assert (H70 : rw_cells asegs m 0xc1230 [C8 (Z_to_bv 64 0xca178); C8 (Z_to_bv 64 0xcae68); C8 (Z_to_bv 64 0xcae70);
+                                          C8 (Z_to_bv 64 0xcae60)]) by from_consts.
+  assert (H90 : rw_cells asegs m g_got_real_memset [C8 (Z_to_bv 64 g_real_memset)]) by from_consts.
+  assert (H50 : rw_cells asegs m 0xc1210 [C8 (Z_to_bv 64 0x159c20)]) by from_consts.
+  assert (H1DC : rw_cells asegs m 0xc99dc [C1 (Z_to_bv 8 1)]) by from_consts.
+  assert (H520 : rw_cells asegs m g_cf_clear_shadow_mmap_threshold [C8 (Z_to_bv 64 0xffffffffffffffff)]) by from_consts.
+  destruct (rta_icells_all Σ m HA) as ((_ & _ & _ & IC4 & _) & (_ & _ & IMS3 & _ & _) & _ & _ & _).
+  unfold xit_rt.
+  split; [apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [exists (Z_to_bv 64 0xc2f30); apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [exact (ro_of_rw _ _ _ H50)|].
+  split.
+  { change [C8 (Z_to_bv 64 0x15bca8); C8 (Z_to_bv 64 0xc7978); C8 (Z_to_bv 64 0xca178); C8 (Z_to_bv 64 0xcae68);
+            C8 (Z_to_bv 64 0xcae70); C8 (Z_to_bv 64 0xcae60); C8 (Z_to_bv 64 0xc30a8)]
+      with ([C8 (Z_to_bv 64 0x15bca8)] ++ [C8 (Z_to_bv 64 0xc7978)] ++
+            [C8 (Z_to_bv 64 0xca178); C8 (Z_to_bv 64 0xcae68); C8 (Z_to_bv 64 0xcae70); C8 (Z_to_bv 64 0xcae60)] ++
+            [C8 (Z_to_bv 64 0xc30a8)]).
+    apply drc_ro_app; [exact (ro_of_rw _ _ _ H60)|].
+    apply drc_ro_app; [exact H68|].
+    apply drc_ro_app; [exact (ro_of_rw _ _ _ H70)|].
+    exact (ro_of_rw _ _ _ H90). }
+  split; [apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [apply (drc_rw_row m); [exact IRW| in_rows]|].
+  split; [exact IC4|].
+  split; [exact rtaD_inited|].
+  split; [exact (ro_of_rw _ _ _ H1DC)|].
+  split; [exact (ro_of_rw _ _ _ H520)|].
+  split; [exact IMS3|].
+  split; [apply (drc_ro_row m); [exact IRO| in_rows]|].
+  split; [| split]; (eapply drc_stk_sub; [exact STK'| lia| lia| lia]).
+Qed.
+End Consts.

@@ -42,7 +42,7 @@ Section P.
   Notation RET1 cfx := (ret_pre SP SPA S F PB LP gp tp FR fc m1 1 lf w1 cfx (Z_to_bv 64 (S + 1384 + 4 * nx)) (Z_to_bv 64 bits)).
   Notation SPU := (spure work1Ar rt nx).
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
   Lemma base_range : forall j, 0 <= j < NE ty -> 0 <= it_base ty work1Ar j < 65536.
   Proof.
     intros j Hj. pose proof (work1_range ty lf wf cf lo codes nx bits C j) as W.
@@ -81,7 +81,7 @@ Section P.
   Lemma it_trip : forall (st : ItSt) (m : amem) (v0 v96 v104 v112 : word) (of : Z -> Z)
       (x1 x6 x7 x10 x11 x16 x17 x25 x28 : word),
     MINV m st v0 v96 v104 v112 of -> SPU st -> it_trip_ok X 288 320 1444 st = true -> 1 <= mx ->
-    (* one step's CODES bound (U1A/ItA_safe20), for here's NULL-table arm *)
+    (* one step's CODES bound (ItA_safe20), for here's NULL-table arm *)
     it_w20 X st = true ->
     (* 1.4's loop head keeps match in t4 *)
     evtF asegs RNG (trip_post st v0 v96 v104 v112 of)
@@ -130,7 +130,7 @@ Section P.
   Lemma it_main_loop : forall (k : nat) (st : ItSt) (m : amem) (v0 v96 v104 v112 : word) (of : Z -> Z)
       (x1 x6 x7 x10 x11 x16 x17 x25 x28 : word),
     it_loop_ok k X 288 320 1444 st = true -> 1 <= mx ->
-    (* the loop's CODES bound (U1A/ItA_safe20) *)
+    (* the loop's CODES bound (ItA_safe20) *)
     it_loop20 k X st = true ->
     MINV m st v0 v96 v104 v112 of -> SPU st ->
     evtF asegs RNG (loop_post (Z.of_nat k) st v0 v96 v104 v112 of)

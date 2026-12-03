@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 ([no_lazy_in_reserved] and [no_lazy_in_segment] take the no-kernel-map premise, as [segments_reserved] now drops kernel-mapped segments; [rzc_acc] discharges the new sys_rob premise; stdpp list imported); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -10,7 +11,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import CatSim ShapeAlg ShapeAlgCfg.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Cfg Require RomBase.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-(* elem_of_list_filter / elem_of_list_In for no_lazy_in_reserved below.  The farm's own
+(* elem_of_list_filter / elem_of_list_In for no_lazy_in_reserved below.  The build cluster's own
    error printed both constants side by side -- `In sg (List.filter …)` against
    `In sg (filter …)` -- so segments_reserved's filter is STDPP's here too, exactly as
    the UNCLOSED-GOAL probe showed in AxGrant.v.  Placed before `Import ListNotations`
@@ -95,7 +96,7 @@ Lemma no_lazy_in_reserved : forall model (segs : list Segment) (sg : Segment) lo
      \/ bv_unsigned (fst q) + bv_unsigned (snd q) <= bv_unsigned (fst p)) ->
   (* NEW PREMISE, and the non-cascading shape.  segments_reserved gained
      `filter (fun s => negb (seg_kernel_map s))` (LPS@75d69e00 Run.v:253-254), so
-     `apply in_map; exact Hin` at :95 now wants `In sg (filter … segs)` and `In sg segs`
+     `apply in_map; exact Hin` at :125-130 now wants `In sg (filter … segs)` and `In sg segs`
      no longer suffices.  The alternative -- moving the premise to the filtered list,
      as in_segs_reserved does -- would CASCADE here: no_lazy_in_segment below passes
      Hin straight through, and ITS callers are no_lazy_img and no_lazy_imgn in AxSum,
@@ -111,14 +112,14 @@ Lemma no_lazy_in_reserved : forall model (segs : list Segment) (sg : Segment) lo
   no_lazy model lo hi.
 Proof.
   intros model segs sg lo hi H Hfk Hin Hlo Hhi. apply no_lazy_of_disj. intros p Hp.
-  (* WAS, and the farm measured it false at AsanWLazy.v:109:
+  (* WAS, and the build cluster measured it false at AsanWLazy.v:109:
        assert (Hnk : In sg (List.filter (fun s => negb (seg_kernel_map s)) segs))
          by (apply List.filter_In; split; [exact Hin | …]).
        assert (Hq : …) by (apply in_map; exact Hnk).
      `The term "Hnk" has type "In sg (List.filter …)" while it is expected to have type
      "In sg (filter …)"` -- the two constants printed side by side, which is the whole
      cause-6 diagnosis in one line.  This is AxGrant.v's cure, already VOK OK there and
-     now built as a .vo on the farm: key to stdpp's own lemma, and pair the names
+     now built as a .vo on the build cluster: key to stdpp's own lemma, and pair the names
      because this pin renames them. *)
   assert (Hq : In (segment_reservation sg) (segments_reserved segs)).
   { unfold segments_reserved. apply in_map.
@@ -235,7 +236,7 @@ Proof.
     { intros p Hp. destruct (in_accesses_pages acc [] p Hp) as [[]|(a & n & i & Hin & Hi & ->)].
       (* `List.Forall_forall` is QUALIFIED: the `From stdpp Require Import list` this
          file now carries shadows the bare name, and stdpp's is stated with `x ∈ l`
-         where Stdlib's uses `In x l`.  The farm measured it -- `Hok : forall x, x ∈
+         where Stdlib's uses `In x l`.  The build cluster measured it -- `Hok : forall x, x ∈
          acc -> …` against `Hin : In (a, n) acc`, 126 lines below the edit that caused
          it, in a proof I never touched.  EXACTLY the same shadowing as AxGrant.v:235,
          and I wrote that this file had no Forall_forall "checked by

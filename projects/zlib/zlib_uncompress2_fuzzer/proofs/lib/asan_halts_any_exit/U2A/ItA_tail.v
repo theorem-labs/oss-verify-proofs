@@ -20,7 +20,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Ltac solve_load ::= first [ solve_load_base | solve_load_sh0 | solve_load_image ].
 Local Ltac acc_hint ::= acc_hint_sh.
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
 Lemma entry_bytes_lit : forall hb, 0 <= hb < 256 ->
   cells_bytes [C1 (Z_to_bv 8 64); C1 (Z_to_bv 8 (bv_unsigned (Z_to_bv 64 hb))); C2 (Z_to_bv 64 0)]
   = le4 (Z_to_bv 64 (code_pack 64 hb 0)).

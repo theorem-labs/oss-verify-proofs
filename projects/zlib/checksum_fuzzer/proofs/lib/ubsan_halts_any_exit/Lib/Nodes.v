@@ -167,7 +167,7 @@ Qed.
 
 Definition cstr_len (path : list byte) : nat := Nat.min (S (length path)) path_max.
 
-(* LPS : [cstr_access_len_aux] tests [access_okb a 1] at every byte, like
+(* In linux-process-semantics, [cstr_access_len_aux] tests [access_okb a 1] at every byte, like
    [read_cstr_aux]; the bytes up to the NUL lie below [TASK_SIZE]. *)
 Lemma cstr_access_len_aux_bytes_in : forall str fuel mp a,
   ~ In (Z_to_bv 8 0) str ->
@@ -224,7 +224,7 @@ Proof.
   destruct (Z.leb_spec0 (2^63) (bv_unsigned l)); [lia| reflexivity].
 Qed.
 
-(* LPS : [copy_iovecs_accesses] records [iovec_entry_accesses] per descriptor. *)
+(* In linux-process-semantics, [copy_iovecs_accesses] records [iovec_entry_accesses] per descriptor. *)
 Lemma iovec_entry_accesses_bytes_in : forall mp a b l,
   bytes_in mp a (le8 b ++ le8 l) -> iovec_entry_accesses mp (wa a) = [(wa a, 16%nat)].
 Proof.
@@ -452,7 +452,7 @@ Definition at_node (n : node) (ms : machine_state) : Prop :=
       path_has_slash path = false /\
       ms_rom ms = seg_rom segs /\
       bytes_at segs (ms_mem ms) (bv_unsigned (areg ms 11)) (path ++ [Z_to_bv 8 0]) /\
-      (* LPS : [read_cstr_aux] tests [access_okb] at every byte; the NUL lies below [TASK_SIZE]. *)
+      (* In linux-process-semantics, [read_cstr_aux] tests [access_okb] at every byte; the NUL lies below [TASK_SIZE]. *)
       (bv_unsigned (areg ms 11) + Z.of_nat (length path) < TASK_SIZE)%Z
   | NRead fd buf count =>
       ms_svc_pending ms = Some (Z_to_bv 64 63) /\
@@ -744,7 +744,7 @@ Definition nsafe (n : node) (mo : Model) : Prop :=
   | NMunmap addr len => munmap_safe_b (Z_to_bv 64 addr) (Z_to_bv 64 len) (m_vmmaps mo) = true
   | NMprotect addr len prot =>
       mprotect_safe_b (Z_to_bv 64 addr) (Z_to_bv 64 len) (Z_to_bv 64 prot) (m_vmmaps mo) = true
-      (* LPS : [check_mprotect] answers unmodeled for a range meeting the vDSO pair
+      (* In linux-process-semantics, [check_mprotect] answers unmodeled for a range meeting the vDSO pair
          (recipes/mprotect-vdso-gate.md); [mprotect_safe_b] sees only the VmMaps. *)
       /\ region_free (vdso_reserved (m_kernel mo) (vdso_top (m_vmmaps mo)))
            (Z_to_bv 64 addr) (Z_to_bv 64 (page_round_up_Z (bv_unsigned (Z_to_bv 64 len)))) = true
@@ -1642,9 +1642,9 @@ Definition vm_only (m m' : Model) : Prop :=
   m_lim m' = m_lim m /\ m_time m' = m_time m /\
   vm_init_sp (m_vmmaps m') = vm_init_sp (m_vmmaps m) /\
   (m_vm_lazy m = [] -> m_vm_materialized m = [] -> m_vm_lazy m' = [] /\ m_vm_materialized m' = [])
-  (* LPS : the vDSO pair sits under [vdso_top], read off the kernel build and [vm_mmap_base]. *)
+  (* In linux-process-semantics, the vDSO pair sits under [vdso_top], read off the kernel build and [vm_mmap_base]. *)
   /\ m_kernel m' = m_kernel m /\ vm_mmap_base (m_vmmaps m') = vm_mmap_base (m_vmmaps m)
-  (* port727: the vDSO run too. At only
+  (* the vDSO run too. At only
      Run.init_config and the vDSO arm of Run.sstep write it, never a syscall check. *)
   /\ m_vdso m' = m_vdso m.
 
@@ -2032,7 +2032,7 @@ Proof.
     split; [rewrite (halted_vm_only _ _ Hv); exact Hh | eapply minv_vm_only; eassumption].
 Qed.
 
-(* LPS : no node step changes the kernel build (the vDSO pair's size reads it). *)
+(* In linux-process-semantics, no node step changes the kernel build (the vDSO pair's size reads it). *)
 Lemma nstep_kernel : forall n mo eff mo' evs, nstep n mo eff mo' evs -> m_kernel mo' = m_kernel mo.
 Proof.
   intros n mo eff mo' evs H.

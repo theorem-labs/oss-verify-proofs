@@ -21,14 +21,14 @@ Record AmbIn := mkAmbIn {
   ia_abort_terminal : bool;
   ia_va_size : VaSize;
   ia_urandom : InputStream;
-  (* port727 (root family, ): the five launch facts ProcInput gained at , in its order
+  (* (root family): the five launch facts ProcInput gained, in its order
      (in_kernel, in_execfn, in_channel_reader, in_sigpipe_default, in_sigpipe_terminal). *)
   ia_kernel : KernelBuild;
   ia_execfn : list byte;
   ia_channel_reader : bool;
   ia_sigpipe_default : bool;
   ia_sigpipe_terminal : bool;
-  (* port727 (): the vDSO run of the model (Run.init_config applies with_vdso over init_model), so
+  (* the vDSO run of the model (Run.init_config applies with_vdso over init_model), so
      that mkModelA over [amb_of inp v] IS the run's model (init_model_amb below). *)
   ia_vdso : VdsoRun
 }.
@@ -39,7 +39,7 @@ Definition amb_creds (a : AmbIn) : Creds :=
 Definition mkModelA (fds : list (word * FdEntry)) (vm : VmMaps) (a : AmbIn)
     (fs : Fs.Fs) (halted : option word) (tid : option word)
     (rlim : option (list byte)) : Model :=
-  (* port727: VmState gains the kernel build and the vDSO run, ProcState four fields, both in
+  (* VmState gains the kernel build and the vDSO run, ProcState four fields, both in
      State.init_model's form; the vDSO run is the AmbIn's own (ia_vdso), so Run.init_config's [with_vdso] over
      init_model is again an mkModelA (init_model_amb). *)
   mkModelOf (mkFdState fds []) (mkVmState vm [] [] (ia_kernel a) (ia_vdso a))
@@ -57,7 +57,7 @@ Definition mkProcInputA (argv envp : list (list byte)) (fs : Fs.Fs) (a : AmbIn) 
               (ia_urandom a) [] (ia_kernel a) (ia_execfn a) (ia_channel_reader a) (ia_sigpipe_default a)
               (ia_sigpipe_terminal a).
 
-(* port727: the new launch facts, read back. *)
+(* the new launch facts, read back. *)
 Lemma in_gid_A : forall argv envp fs a, in_gid (mkProcInputA argv envp fs a) = ia_gid a.
 Proof. reflexivity. Qed.
 Lemma in_kernel_A : forall argv envp fs a, in_kernel (mkProcInputA argv envp fs a) = ia_kernel a.
@@ -137,7 +137,7 @@ Proof. reflexivity. Qed.
   m_abort_terminal_mkModelA m_statpins_mkModelA : model.
 
 
-(* port727: the two VmState fields added, read back. *)
+(* the two VmState fields added, read back. *)
 Lemma m_kernel_mkModelA : forall fds vm a fs halted tid rlim,
   m_kernel (mkModelA fds vm a fs halted tid rlim) = ia_kernel a.
 Proof. reflexivity. Qed.
@@ -149,7 +149,7 @@ Lemma m_channel_reader_mkModelA : forall fds vm a fs halted tid rlim,
 Proof. reflexivity. Qed.
 #[export] Hint Rewrite m_kernel_mkModelA m_vdso_mkModelA m_channel_reader_mkModelA : model.
 
-(* port727 (): the AmbIn of a launch input and a vDSO run, and THE BRIDGE: the run's start model
+(* the AmbIn of a launch input and a vDSO run, and THE BRIDGE: the run's start model
    (with_vdso over State.init_model, then the thread id) is an mkModelA, field for field. So texts over
    [stdin0 : AmbIn] / [fs0 : Fs] keep their mkModelA forms; the top instantiates stdin0 := amb_of inp v and
    fs0 := in_fs inp. *)

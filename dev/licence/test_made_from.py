@@ -6,26 +6,33 @@ Run: python3 -B -m unittest discover -s dev/licence -t dev/licence -v   (from th
 Every case builds a scratch checkout under tempfile.mkdtemp(), with the repository's layout: dev/licence/made_from.py
 copied from the file beside this one (so an edit of it is what runs), tools/oft/rocq.py copied from the repository,
 one unit with a unit file of the shape the generator accepts, images/dune, first-added.tsv and the .v files the case
-needs.  The Fixture cases start from one file with Anthropic's lines, one copied from it with none (`made from`),
-one with Anthropic's tag alone (its tag becomes MIT) and two written here, and a record made as each real record
-was, by one run with --apply.  No case reads a real unit's record or proofs (the made-from job of pr.yml runs each
-unit's --check); one case checks each unit file the checkout holds with --unit-file, and one reads the strip step of
+needs; OtherUnit's cases, and some of Measure's and Coupling's, add a second fuzz target beside the unit (OTHER),
+whose files the unit's files name, and CopyInOtherUnits' cases add two other units, each with a made-from record and
+the files its rows name (OSSV-552's R7).  Winnow's cases build none: they call the generator's fingerprints alone.  The
+Fixture cases start from one file with Anthropic's lines, one copied from it with none (`made from`), one with
+Anthropic's tag alone (its tag becomes MIT) and two written here, and a record made as each real record was, by one
+run with --apply.  No case reads a real unit's record or proofs (the made-from job of pr.yml runs each unit's
+--check); one case checks each unit file the checkout holds with --unit-file, and one reads the strip step of
 .github/workflows/pr.yml, when the checkout holds it.  Each case that runs the command line holds its exit code to 0,
 1, 2, 3, 4 or 5, the codes of the generator's docstring.  Only --check exits 3 (drift): when the record names no path
 twice, every row that differs is one a run gives again, and no such row names a path that the record holds in a row a
 run does not give again (the cases of Drift and CheckC2).  5 (DEFECT) is a defect of the generator's own code.
 """
 import ast
+import collections
 import contextlib
 import glob
+import hashlib
 import importlib.util
 import io
+import itertools
 import os
 import random
 import re
 import runpy
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import sysconfig
@@ -39,10 +46,11 @@ from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))   # the checkout this file is in: it lives in dev/licence
 SCRIPT = os.path.join(HERE, "made_from.py")
+EXAMPLE = os.path.join(HERE, "copy-sources-example.tsv")
 _spec = importlib.util.spec_from_file_location("licence_made_from", SCRIPT)
 mf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mf)
-mf.load_lexer(REPO)   # for the cases that call licence_comments, own_lines and unclosed directly
+mf.load_lexer(REPO)   # for the cases that call licence_comments, own_and_rest and unclosed directly
 
 EXITS = {0, 1, 2, 3, 4, 5}   # the exit codes of the generator's docstring; only --check exits 3 (drift), 5 a defect
 # the line --check prints after the rows that differ when the difference is drift (exit 3), and only then
@@ -63,9 +71,75 @@ OWN = "(* Modified by Theorem Labs, 2026-10: a line of the file's own, closed on
 
 
 def code(word, n):
-    """n distinctive lines of code, each its own after made_from.py's masks (no digits in them)."""
-    return ["Lemma %s_%s : forall x y : nat, x + y = y + x." % (word, chr(97 + i // 26) + chr(97 + i % 26))
-            for i in range(n)]
+    """n distinctive lines of code, each its own after made_from.py's masks (no digits in them) and of 20 or more
+    characters, in which every run of 5 tokens (R1's tokens, across line ends) holds a token with word in it: two texts
+    of different words share no run of K tokens, so neither holds a fingerprint of the other."""
+    out = []
+    for i in range(n):
+        x = "%s_%s" % (word, chr(97 + i // 26) + chr(97 + i % 26))
+        out.append("Lemma {0} : forall {0}_x {0}_y : nat, {0}_x + {0}_y = {0}_y + {0}_x.".format(x))
+    return out
+
+
+def short(word, n):
+    """n lines of code of fewer than 20 characters after the masks, each its own and each with a token that holds
+    word: lines that the measure before OSSV-552 left out (its DISTINCT), and that R1's tokens read."""
+    return ["  exact %s_%s." % (word, chr(97 + i // 26) + chr(97 + i % 26)) for i in range(n)]
+
+
+def token(word, i):
+    """word's token i, of 17,576: word, `_` and three letters (no digit, which DECIMAL would mask)."""
+    return "%s_%s%s%s" % (word, chr(97 + i // 676 % 26), chr(97 + i // 26 % 26), chr(97 + i % 26))
+
+
+def stream(word, n):
+    """n lines of code of one token each, word's tokens 0 to n - 1, which no mask changes: a text whose fingerprints a
+    case counts token by token."""
+    return [token(word, i) for i in range(n)]
+
+
+OTHER = ("other", "fuzz_other")   # a second fuzz target beside the unit, whose files the unit's files name (R4)
+
+
+def far(rel, new=False):
+    """rel under the proofs/ of OTHER, as a note of a file of the unit names it: proofs/<p>/<h>/<rel>, the layout
+    before projects/ and the spelling of a row's source column (as of every path of a `Modified by` line), or, with
+    new, projects/<p>/<h>/proofs/<rel>."""
+    return ("projects/%s/%s/proofs/%s" if new else "proofs/%s/%s/%s") % (OTHER + (rel,))
+
+
+def ported(path, after=" at 904d53323840"):
+    """A relocation's note as the files of curl/fuzz_bufq relocated from plugin-hostd/fuzz_reply open with it:
+    `Relocated from <path>`, then after (by default the commit the path was read at), then how."""
+    return "(* Relocated from %s%s by port_core onto demo/fuzz_demo (asan). *)" % (path, after)
+
+
+# The names that R1's measure adds to the generator (OSSV-552's plan, PD1 to PD5), none of which made_from.py before
+# OSSV-552 has: {name: what it is}.  A case reads each with NewNames.new, in the case itself and never at import or in
+# setUp, so that this module imports with that generator (check c1's negative control runs a case of Measure against
+# it) and a case that needs a name it lacks fails on an assertion that names the name.
+NEW = {"K": "R1's k: the tokens of each run that is hashed",
+       "W": "R1's window: the hashes in a row of which the smallest is kept",
+       "CUTOFF": "R1's base cutoff: a hash held by more of the unit's files is base",
+       "HELD_F": "the non-base fingerprints of a file that a source holds that make a block",
+       "MIN_F": "the fewest non-base fingerprints of a file that its best source holds",
+       "RUN_F": "the distinct hashes of a file's non-base fingerprints, held in a row by a source, that make a run",
+       "tokens": "R1's tokens of the masked lines of code",
+       "kgram_hash": "R1's hash of a run of K tokens",
+       "fingerprints": "R1's winnowed fingerprints of a list of tokens",
+       "base": "the hashes held by more than CUTOFF of the unit's files",
+       "prints": "the fingerprints of a file's lines of code"}
+
+
+class NewNames:
+    """A case that reads a name of NEW: new(name) is made_from.py's name (of None) or of's (of an instance of its Unit),
+    after an assertion that it is there."""
+
+    def new(self, name, of=None):
+        owner = mf if of is None else of
+        self.assertTrue(hasattr(owner, name), "made_from.py has no %s%s (%s; OSSV-552's R1, winnowed fingerprints)"
+                        % ("" if of is None else "Unit.", name, NEW[name]))
+        return getattr(owner, name)
 
 
 def docstring(unit):
@@ -134,6 +208,13 @@ class Tree(unittest.TestCase):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)
+
+    def put_far(self, rel, lines):
+        """rel under OTHER's proofs/: lines joined, each ended by a newline, or bytes as they are."""
+        path = os.path.join(self.top, far(rel, new=True))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(lines if isinstance(lines, bytes) else ("\n".join(lines) + "\n").encode("utf-8"))
 
     def put_unit_file(self, text):
         self.put(os.path.relpath(self.unit_file, self.top), text)
@@ -236,6 +317,18 @@ class Tree(unittest.TestCase):
     def decisions(self, path=None):
         return {r[0]: r[6] for r in self.rows(path)}
 
+    def given(self, path, lines_of_code, source, decision, line):
+        """The row a plain run on the tree gives path (OUT given.tsv), as one line: the row --check prints for it.  Its
+        lines_of_code, source, decision and line are asserted, and its counts (held, held_distinctive, share) are the
+        measure's own, which a case of a decision does not pin (OSSV-552 changed them, with the measure)."""
+        rc, out = self.run_plain(out="given.tsv")
+        self.assertEqual(rc, 0, out)
+        row = next((r for r in self.rows(os.path.join(self.top, "given.tsv")) if r[0] == path), None)
+        self.assertIsNotNone(row, "a run gives %s no row:\n%s" % (path, out))
+        self.assertEqual(row[5:], [source, decision, line], "\t".join(row))
+        self.assertEqual(row[3], lines_of_code, "\t".join(row))
+        return "\t".join(row)
+
     def snapshot(self):
         """Every file of the scratch checkout, as bytes, but Python's bytecode cache (__pycache__), which the fixed
         block's import of the generator may write before the generator reads anything."""
@@ -247,10 +340,10 @@ class Tree(unittest.TestCase):
                     out[os.path.join(d, n)] = f.read()
         return out
 
-    def assert_a_second_apply_changes_nothing(self):
-        """A second --apply, OUT again.tsv, writes no file but again.tsv, and that holds the header alone."""
+    def assert_a_second_apply_changes_nothing(self, *extra):
+        """A second --apply (with extra), OUT again.tsv, writes no file but again.tsv, which holds the header alone."""
         before = self.snapshot()
-        rc, out = self.apply(out="again.tsv")
+        rc, out = self.apply(*extra, out="again.tsv")
         self.assertEqual(rc, 0, out)
         after = self.snapshot()
         self.assertEqual(after.pop(os.path.join(self.top, "again.tsv")), mf.HEADER.encode() + b"\n")
@@ -421,6 +514,47 @@ class Mask(unittest.TestCase):
         self.assertIn("OSSVerify.curl.fuzz_bufq Require", mf.masked("From OSSVerify.curl.fuzz_bufq Require X.", set()))
 
 
+def _lcs_table(a, b):
+    """The length of a longest common subsequence of a and b by the textbook table: the reference lcs_len must equal."""
+    prev = [0] * (len(b) + 1)
+    for x in a:
+        row = [0]
+        for j, y in enumerate(b):
+            row.append(prev[j] + 1 if x == y else max(prev[j + 1], row[j]))
+        prev = row
+    return prev[-1]
+
+
+class LcsLen(unittest.TestCase):
+    """lcs_len, which Unit.best and align read for every pair of files a run compares, is exactly the length of a
+    longest common subsequence, for lines as a run gives them (strings) and for any order of the two arguments."""
+
+    def test_equals_the_table_on_random_sequences(self):
+        rng = random.Random(552)
+        for case in range(2000):
+            alphabet = ["line %d" % i for i in range(rng.choice((1, 2, 3, 5, 12, 60)))]
+            a = [rng.choice(alphabet) for _ in range(rng.randrange(0, 70))]
+            b = [rng.choice(alphabet) for _ in range(rng.randrange(0, 70))]
+            with self.subTest(case=case):
+                want = _lcs_table(a, b)
+                self.assertEqual(mf.lcs_len(a, b), want)
+                self.assertEqual(mf.lcs_len(b, a), want)
+
+    def test_equals_the_table_on_long_files_that_share_blocks(self):
+        # two long files made of the same blocks, moved and edited, as a copied proof file and its source are
+        rng = random.Random(400)
+        blocks = [["block %d line %d" % (k, i) for i in range(rng.randrange(5, 40))] for k in range(30)]
+        a = [line for k in rng.sample(range(30), 25) for line in blocks[k]]
+        b = [line for k in rng.sample(range(30), 25) for line in blocks[k] if rng.random() > 0.1]
+        self.assertEqual(mf.lcs_len(a, b), _lcs_table(a, b))
+
+    def test_edges(self):
+        for a, b, want in (([], [], 0), (["x"], [], 0), ([], ["x"], 0), (["x"], ["x"], 1), (["x"], ["y"], 0),
+                           (["a", "b", "c"], ["a", "c"], 2), (["a"] * 9, ["a"] * 4, 4)):
+            with self.subTest(a=a, b=b):
+                self.assertEqual(mf.lcs_len(a, b), want)
+
+
 class LicenceLines(unittest.TestCase):
     def test_licence_lines_stops_at_a_comment_that_does_not_close(self):
         text = "\n".join([OWN] + MULTI + code("x", 2))
@@ -440,13 +574,13 @@ class LicenceLines(unittest.TestCase):
         self.assertFalse(mf.modified_only("\n".join([mf.APACHE_TAG, OWN] + code("x", 2))))
         self.assertFalse(mf.modified_only("\n".join([ANTHROPIC[0], OWN] + code("x", 2))))
 
-    def test_own_lines_are_whole_comments(self):
+    def test_own_and_rest_keeps_whole_comments(self):
         # a RelimCut.v-shaped file: one closed `Modified by` line, then one over three lines
         text = "\n".join([OWN] + MULTI + code("x", 2))
         self.assertTrue(mf.modified_only(text))
-        self.assertEqual(mf.own_lines(text), [OWN, "\n".join(MULTI)])
-        self.assertEqual(mf.own_lines("\n".join([mf.APACHE_TAG] + MULTI + code("x", 2))), ["\n".join(MULTI)])
-        self.assertEqual(mf.own_lines("\n".join(code("x", 2))), [])
+        self.assertEqual(mf.own_and_rest(text)[0], [OWN, "\n".join(MULTI)])
+        self.assertEqual(mf.own_and_rest("\n".join([mf.APACHE_TAG] + MULTI + code("x", 2)))[0], ["\n".join(MULTI)])
+        self.assertEqual(mf.own_and_rest("\n".join(code("x", 2)))[0], [])
 
     def test_lint_lexer_reads_strings_and_nesting(self):
         # the comment rule is oft lint's: a string literal inside a comment is read as one, so its `*)` closes
@@ -463,6 +597,111 @@ class LicenceLines(unittest.TestCase):
                "(* Modified by X *)\nA.")
         self.assertEqual(mf.licence_comments(two), (two.split("\n")[:2], "A."))
         self.assertEqual(mf.unclosed('Definition s := "open "".'), "string literal")
+
+
+class Winnow(NewNames, unittest.TestCase):
+    """OSSV-552's R1: the fingerprints of a text (its plan's PD1 and PD2), from made_from.py's functions alone: its
+    tokens, the hash of each run of K tokens in a row (across line ends), and in each window of W hashes in a row the
+    smallest, the rightmost of equal ones (winnowing, Schleimer et al. 2003), one entry (position, hash) for
+    each position kept, in position order."""
+    # a process of its own that prints the fingerprints of the lines it reads on stdin, masked as a unit's lines of
+    # code are (its stems Src and Copy), by the generator at argv[1]
+    PRINTS = """import importlib.util, sys
+spec = importlib.util.spec_from_file_location("licence_made_from", sys.argv[1])
+mf = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mf)
+lines = [mf.masked(x, {"Src", "Copy"}) for x in sys.stdin.read().split("\\n")]
+print(repr(mf.fingerprints(mf.tokens(lines))))
+"""
+
+    def hashes(self, toks):
+        """kgram_hash of each run of K tokens of toks, in order."""
+        k, kgram_hash = self.new("K"), self.new("kgram_hash")
+        return [kgram_hash(toks[i:i + k]) for i in range(len(toks) - k + 1)]
+
+    def test_tokens_of_masked_lines(self):
+        tokens = self.new("tokens")
+        # the four masks, an identifier with a prime, runs of other characters, and digits that no mask takes (in 1x)
+        line = mf.masked("rewrite (OSSVerify.Proofs.demo.fuzz_demo.lib.Src.f Src 0x1f 42) in h'; a:=b->c 1x.", {"Src"})
+        self.assertEqual(line, "rewrite (\x01 \x02 \x03 \x04) in h'; a:=b->c 1x.")
+        self.assertEqual(tokens([line, "  exact src_aa."]),
+                         ["rewrite", "(", "\x01", "\x02", "\x03", "\x04", ")", "in", "h'", ";", "a", ":=", "b", "->",
+                          "c", "1", "x", ".", "exact", "src_aa", "."])
+
+    def test_a_text_of_fewer_than_k_tokens_has_no_fingerprint(self):
+        k, fingerprints, kgram_hash = self.new("K"), self.new("fingerprints"), self.new("kgram_hash")
+        toks = stream("few", k)
+        for n in range(k):
+            self.assertEqual(fingerprints(toks[:n]), [], "a text of %d tokens, fewer than K (%d)" % (n, k))
+        # K tokens: one run, hashed by blake2b with a digest of 8 bytes, of the tokens joined by blanks, read big-endian
+        h = int.from_bytes(hashlib.blake2b(" ".join(toks).encode("utf-8"), digest_size=8).digest(), "big")
+        self.assertEqual(kgram_hash(toks), h)
+        self.assertEqual(fingerprints(toks), [(0, h)])
+
+    def test_a_text_shorter_than_a_window_keeps_its_smallest_hash(self):
+        k, w, fingerprints = self.new("K"), self.new("W"), self.new("fingerprints")
+        toks = stream("short", k + w - 1)
+        for n in range(k, k + w):   # 1 to W hashes: one window at most
+            hs = self.hashes(toks[:n])
+            self.assertEqual(fingerprints(toks[:n]), [(hs.index(min(hs)), min(hs))], "a text of %d tokens" % n)
+        # fewer than W hashes, the smallest of them at more than one position: the rightmost.  K tokens three times
+        # over give each hash again K positions on
+        toks = stream("again", k) * ((w - 2) // k + 1)
+        hs = self.hashes(toks)
+        at = [i for i, h in enumerate(hs) if h == min(hs)]
+        self.assertTrue(len(hs) < w and len(at) > 1, "this case needs W - 2 >= 2 K: K %d, W %d" % (k, w))
+        self.assertEqual(fingerprints(toks), [(at[-1], min(hs))], "of equal smallest hashes, the rightmost")
+
+    def test_equal_smallest_hashes_keep_the_rightmost(self):
+        k, w, fingerprints = self.new("K"), self.new("W"), self.new("fingerprints")
+        # K tokens again and again: each hash comes again K positions on, so each window of W holds its smallest more
+        # than once, and the smallest of every window is one hash
+        toks = stream("tie", k) * (4 * w // k + 2)
+        hs = self.hashes(toks)
+
+        def kept(pick):
+            out = set()
+            for s in range(len(hs) - w + 1):
+                least = min(hs[s:s + w])
+                out.add(pick(i for i in range(s, s + w) if hs[i] == least))
+            return sorted(out)
+
+        rightmost = kept(max)
+        self.assertNotEqual(rightmost, kept(min))
+        got = fingerprints(toks)
+        self.assertEqual(got, [(i, hs[i]) for i in rightmost], "of equal smallest hashes in a window, the rightmost")
+        # one entry for each position kept: one hash, at more than one position
+        self.assertEqual(len({h for _, h in got}), 1)
+        self.assertGreater(len(got), 1)
+
+    def test_a_shared_run_of_w_plus_k_minus_1_tokens_shares_a_fingerprint(self):
+        # the guarantee of winnowing: two texts that share a run of W + K - 1 tokens, whatever stands around it, share
+        # a fingerprint, the hash of a run of K tokens of it
+        k, w, fingerprints = self.new("K"), self.new("W"), self.new("fingerprints")
+        rnd = random.Random(552)
+        for trial in range(30):
+            word = "t" + chr(97 + trial // 26) + chr(97 + trial % 26)
+            shared = stream(word + "s", w + k - 1)
+            a = stream(word + "a", rnd.randint(0, 3 * w)) + shared + stream(word + "b", rnd.randint(0, 3 * w))
+            b = stream(word + "c", rnd.randint(0, 3 * w)) + shared + stream(word + "d", rnd.randint(0, 3 * w))
+            common = {h for _, h in fingerprints(a)} & {h for _, h in fingerprints(b)}
+            self.assertTrue(common & set(self.hashes(shared)), "trial %d: two texts that share a run of W + K - 1 = %d "
+                                                               "tokens share no fingerprint of it" % (trial, w + k - 1))
+
+    def test_fingerprints_are_the_same_under_two_hash_seeds(self):
+        # no Python hash() and no set or dict read in its order of iteration: two processes with two hash seeds, and
+        # this one, give one list
+        tokens, fingerprints = self.new("tokens"), self.new("fingerprints")
+        lines = (code("seed", 30) + short("seed", 20)
+                 + ["  rewrite Src.Copy_aa 0x1f 7.", "From Copy Require Import Src."])
+        outs = []
+        for seed in ("1", "2"):
+            r = subprocess.run([sys.executable, "-B", "-c", self.PRINTS, SCRIPT], input="\n".join(lines),
+                               capture_output=True, text=True, env=dict(os.environ, PYTHONHASHSEED=seed), timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            outs.append(r.stdout)
+        self.assertEqual(outs[0], outs[1], "two hash seeds give two lists of fingerprints")
+        self.assertEqual(outs[0], repr(fingerprints(tokens([mf.masked(x, {"Src", "Copy"}) for x in lines]))) + "\n")
 
 
 class Writes(Tree):
@@ -621,12 +860,14 @@ class Writes(Tree):
         self.assertEqual(copy[len(src) + 1:], code("src", 40) + [""])
 
     def test_a_source_written_in_this_run_gives_its_own_lines_below_a_note(self):
-        # a file licensed in this run that keeps a `Modified by` line of its own in its body, below a note
-        # (lib/R/Reusable/YG0dH.v of curl/fuzz_bufq): a file made from it later in the run takes that line too, as it
-        # would take it from a source this run does not write (the licence comments among the opening comments of the
-        # source as written), and the source's body stays as it was.  The run licenses one file at a time: lib/Copy.v
-        # and lib/Mid.v hold lib/Src.v's 40 lines alike, so the first path, lib/Copy.v, joins first, and is then the
-        # source of lib/Mid.v (on a tie, path order), which is then the source of lib/Leaf.v
+        # a file licensed in this run that holds a `Modified by` line of its own below a note (lib/R/Reusable/YG0dH.v
+        # of curl/fuzz_bufq): its write takes that line up, under its other own line and above the new one (a new line
+        # goes under the last one that is there: docs/adding-a-proof.md, requirement 7), and the note stays below them;
+        # a file made from it later in the run takes that line too, as it would take it from a source this run does
+        # not write (the licence comments among the opening comments of the source as written).  The run licenses one
+        # file at a time: lib/Copy.v and lib/Mid.v hold lib/Src.v's 40 lines alike, so the first path, lib/Copy.v,
+        # joins first, and is then the source of lib/Mid.v (on a tie, path order), which is then the source of
+        # lib/Leaf.v
         note = ["(* CARRIED from commit 0123abc, proofs/other/fuzz_other/lib/Mid.v.", "   DO NOT EDIT in this tree. *)"]
         below = "(* Modified by Theorem Labs, 2026-10: a second line of the file's own, below the note. *)"
         self.files["Mid"] = [OWN] + note + [below] + code("src", 40) + code("mid", 40)
@@ -645,14 +886,49 @@ class Writes(Tree):
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Copy.v; 40 of its 80 lines "
                 "of code are new or changed. *)")
         self.assertEqual(self.read("lib/Copy.v"), "\n".join(ANTHROPIC + [copied] + code("src", 40)) + "\n")
-        self.assertEqual(self.read("lib/Mid.v"), "\n".join(ANTHROPIC + [copied, OWN, made] + note + [below]
+        self.assertEqual(self.read("lib/Mid.v"), "\n".join(ANTHROPIC + [copied, OWN, below, made] + note
                                                            + code("src", 40) + code("mid", 40)) + "\n",
-                         "Mid's body changed")
+                         "Mid's own line below the note does not stand under its other own line")
         leaf = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Mid.v; 40 lines of the "
                 "source are left out. *)")
-        self.assertEqual(self.read("lib/Leaf.v"), "\n".join(ANTHROPIC + [copied, OWN, made, below, leaf]
+        self.assertEqual(self.read("lib/Leaf.v"), "\n".join(ANTHROPIC + [copied, OWN, below, made, leaf]
                                                             + code("mid", 40)) + "\n",
                          "the copy lacks the line its source keeps below a note")
+
+    def test_a_modified_only_file_s_own_line_below_a_note_goes_under_its_other_own_lines(self):
+        # a file of `Modified by` lines alone with one more, over several lines, below a note (lib/R/A/RepMmapcf.v of
+        # curl/fuzz_bufq: a Modified by line, a Relocated from comment and a note, then one at its line 23), made from a
+        # source: the source's lines, then the file's own `Modified by` comments, whole and in their order, the one
+        # below the note among them, then the new line, then the note and the code.  No comment is lost, and the new
+        # line is under the last own one
+        note = ["(* CARRIED from commit 0123abc, proofs/other/fuzz_other/lib/Cp.v.", "   DO NOT EDIT in this tree. *)"]
+        below = ["(* Modified by Theorem Labs, 2026-10: a second line of the file's own, below the note; it goes on",
+                 "   over two lines. *)"]
+        self.files["Copy"] = [OWN] + note + below + code("src", 40)
+        self.tree()
+        rc, out = self.apply()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.decisions(os.path.join(self.top, "out.tsv")), {"lib/Copy.v": "made from (block)"})
+        copied = ("(* Modified by Theorem Labs, 2026-11: copied from proofs/demo/fuzz_demo/lib/Src.v, with only its "
+                  "comments or blank lines changed. *)")
+        self.assertEqual(self.read("lib/Copy.v"), "\n".join(ANTHROPIC + [OWN] + below + [copied] + note
+                                                            + code("src", 40)) + "\n")
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_headerless_file_s_own_line_below_its_line_10_goes_under_the_lines_it_takes(self):
+        # a file with no licence lines in its first 10 lines and a `Modified by` comment below its notes, at line 11
+        # (lib/R/A/ReplyStartWitA.v of curl/fuzz_bufq has one at its line 15, below a note), made from a source: the
+        # source's lines, then that comment, then the new line, then the notes and the code
+        notes = ["(* A note of the port, number %d. *)" % n for n in range(10)]
+        self.files["Copy"] = notes + [OWN] + code("src", 40)
+        self.tree()
+        rc, out = self.apply()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.decisions(os.path.join(self.top, "out.tsv")), {"lib/Copy.v": "made from (block)"})
+        copied = ("(* Modified by Theorem Labs, 2026-11: copied from proofs/demo/fuzz_demo/lib/Src.v, with only its "
+                  "comments or blank lines changed. *)")
+        self.assertEqual(self.read("lib/Copy.v"), "\n".join(ANTHROPIC + [OWN, copied] + notes + code("src", 40)) + "\n")
+        self.assert_a_second_apply_changes_nothing()
 
     def test_an_own_line_equal_to_a_source_line_is_written_once(self):
         # a file that carries, as its own, a `Modified by` line its source gives too (a copy that came with the
@@ -715,6 +991,914 @@ class Writes(Tree):
         self.assert_a_second_apply_changes_nothing()
 
 
+REMOVED = "(* Modified by Theorem Labs, 2026-11: internal commit ids in comments removed. *)"
+REPLACED = ("(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or "
+            "removed. *)")
+INTERNAL = "7a6b5c4d3e2f0123456789abcdef0123456789ab"
+CARRIED = "(* Modified by Theorem Labs, 2026-10: ported to v2's binaries at %s; the theorem statements restated. *)"
+WITH_ID = CARRIED % INTERNAL[:12]
+WITHOUT_ID = CARRIED.replace(" %s", "")
+PRIVATE = "zzprivatezz"
+# The case's publication matcher (--publication-matcher), so that no case reads a file of the internal tree
+MATCHER = '''"""The case's publication matcher (test_made_from.RemovedWords)."""
+import re
+
+RUN = re.compile(r"(?<![0-9A-Za-z])[0-9A-Fa-f]{{7,40}}(?![0-9A-Za-z])")
+
+
+def refused(text):
+    out = [(m.group(), "commit") for m in RUN.finditer(text) if {internal!r}.startswith(m.group().lower())]
+    return out + [(m.group(), "name") for m in re.finditer({private!r}, text)]
+'''
+COPY = "projects/%s/%s/proofs/lib/Copy.v" % UNIT
+TRAIL = "(* Modified by Theorem Labs, 2026-10: checked again. *)"
+
+
+def assert_written_as_it_was(case, copies, extra):
+    """copies: {rel: (head, rest, by the rule)}, each copy rel written as head + rest.  --record --apply, then --check,
+    each given extra, exit 0, and each copy as written is Anthropic's two lines, head, the `made from` line of its row
+    for a copy made by the rule, then rest: --apply adds what a decided file lacks and moves, doubles and drops none of
+    its lines."""
+    for rel, (head, rest, _rule) in copies.items():
+        case.write(rel, head + rest)
+    case.put(case.layout.record, mf.HEADER + "\n")
+    for run in (lambda: case.refresh("--apply", *extra), lambda: case.check(*extra)):
+        rc, out = run()
+        case.assertEqual(rc, 0, out)
+    rows = {r[0]: r for r in case.rows()}
+    for rel, (head, rest, rule) in copies.items():
+        case.assertEqual(case.read(rel).split("\n"), ANTHROPIC + head + ([rows[rel][7]] if rule else []) + rest + [""],
+                         rel)
+
+
+class RemovedWords(Tree):
+    """--copy-sources and --publication-matcher.  Without either, a run is as on a release's tree, which holds
+    neither."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.mkdtemp(prefix="made_from-matcher-")
+        self.addCleanup(shutil.rmtree, folder)
+        self.matcher = os.path.join(folder, "matcher.py")
+        self.put_matcher()
+        self.record_file = os.path.join(self.top, "copy-sources.tsv")
+        self.write("lib/Src.v", ANTHROPIC + [WITH_ID] + code("src", 40))
+        self.put(self.layout.record, mf.HEADER + "\n")
+
+    def put_matcher(self, text=None):
+        with open(self.matcher, "w", encoding="utf-8") as f:
+            f.write(MATCHER.format(internal=INTERNAL, private=PRIVATE) if text is None else text)
+
+    def put_sources(self, *removed, replaced=(), ambiguous=False, text=None):
+        """The record of --copy-sources: a comment, the header, lib/Copy.v's source row (or, with ambiguous, its
+        ambiguous row), then a removed row of lib/Copy.v for each (kind, word) of removed and a replaced row for each
+        (kind, word, replacement) of replaced, a newline in a word or a replacement written `\\n`; or text."""
+        def esc(x):
+            return x.replace("\n", "\\n")
+
+        if text is None:
+            first = ("ambiguous\t#1\t%s\t-\t%s\t-\ttheorem-own: demo/fuzz_demo\t-\t-\n" % (COPY, "3" * 40) if ambiguous
+                     else "source\t#1\t%s\t%s\t%s\t%s\t-\t-\t-\n"
+                     % (COPY, COPY.replace("Copy", "Src"), "1" * 40, "2" * 64))
+            text = ("# the case's record\n" + mf.COPY_SOURCES_HEADER + "\n" + first
+                    + "".join("removed\t#1\t%s\t-\t-\t-\t-\t%s\t%s\n" % (COPY, k, esc(w)) for k, w in removed)
+                    + "".join("replaced\t#1\t%s\t-\t-\t-\t%s\t%s\t%s\n" % (COPY, esc(n), k, esc(w))
+                              for k, w, n in replaced))
+        with open(self.record_file, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def sources(self):
+        return ("--copy-sources", self.record_file)
+
+    def both(self):
+        return self.sources() + ("--publication-matcher", self.matcher)
+
+    def copy_of_src(self, head):
+        """lib/Copy.v: head, then lib/Src.v's code, so that the rule finds it made from lib/Src.v (block)."""
+        self.write("lib/Copy.v", head + code("src", 40))
+        self.born(Copy=2, Src=1)
+
+    def assert_kept(self, sentence):
+        """lib/Copy.v carries sentence and WITHOUT_ID, and the record names INTERNAL[:12] for it: --record --apply
+        writes lib/Src.v's licence lines with WITHOUT_ID in WITH_ID's place, and no second line.  Then, with the record
+        and as a release's tree, which holds neither file, --check passes and a second --apply changes no byte."""
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.copy_of_src([sentence, WITHOUT_ID])
+        rc, out = self.refresh("--apply", *self.both())
+        self.assertEqual(rc, 0, out)
+        made = next(r for r in self.rows() if r[0] == "lib/Copy.v")[7]
+        self.assertEqual(self.read("lib/Copy.v"),
+                         "\n".join(ANTHROPIC + [WITHOUT_ID, sentence, made] + code("src", 40)) + "\n")
+        for check, apply in ((self.sources(), self.both()), ((), ())):
+            with self.subTest(check=check):
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(os.path.join(self.top, "again.tsv"))   # the OUT of the second --apply before this one
+                rc, out = self.check(*check)
+                self.assertEqual(rc, 0, out)
+                self.assert_a_second_apply_changes_nothing(*apply)
+
+    def test_a_copy_with_the_recorded_id_taken_out_and_the_short_line_keeps_its_own_line(self):
+        self.assert_kept(REMOVED)
+
+    def test_a_copy_with_the_recorded_id_taken_out_and_the_long_line_keeps_its_own_line(self):
+        self.assert_kept(REPLACED)
+
+    def assert_refused(self, line, says):
+        """--apply with the record and the matcher refuses with exit 1 to write line into lib/Copy.v, naming the file
+        and the line and saying says, and writes nothing, OUT neither.  A run without --apply, which takes no matcher,
+        exits 0."""
+        before = self.snapshot()
+        rc, out = self.apply(*self.both())
+        self.assertEqual(rc, 1, out)
+        self.assertIn("refusing to write a line with words that the publication matcher %s refuses: " % self.matcher,
+                      out)
+        self.assertIn("lib/Copy.v takes %s: %s" % (line, says), out)
+        self.assertEqual(self.snapshot(), before)
+        rc, out = self.run_plain(*self.sources())
+        self.assertEqual(rc, 0, out)
+
+    def test_a_line_with_a_refused_word_that_a_file_would_take_is_refused_and_named(self):
+        more = WITHOUT_ID.replace("statements restated", "statements are restated")
+        fewer = WITHOUT_ID.replace("v2's binaries", "binaries")
+        for why, removed, head in (("no licence lines", [("commit", INTERNAL[:12])], []),
+                                   ("the id taken out, and no line that names its kind", [("commit", INTERNAL[:12])],
+                                    [WITHOUT_ID]),
+                                   ("the id taken out and one more word", [("commit", INTERNAL[:12])],
+                                    [REMOVED, more]),
+                                   ("the id and one more word taken out", [("commit", INTERNAL[:12])],
+                                    [REPLACED, fewer]),
+                                   ("the line with its id", [("commit", INTERNAL[:12])], [REMOVED, WITH_ID]),
+                                   ("the id taken out and a letter before it changed", [("commit", INTERNAL[:12])],
+                                    [REMOVED, WITHOUT_ID.replace("v2", "v3")]),
+                                   ("the id taken out, which the record does not name", [], [REMOVED, WITHOUT_ID])):
+            with self.subTest(why=why):
+                self.put_sources(*removed)
+                self.copy_of_src(head)
+                self.assert_refused(WITH_ID, "%s (commit)" % INTERNAL[:12])
+
+    def test_a_word_the_record_does_not_name_for_the_copy_leaves_the_lines_unequal(self):
+        fewer = WITHOUT_ID.replace("v2's binaries", "binaries")
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.copy_of_src([REMOVED, fewer])
+        rc, out = self.apply(*self.sources())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:5], ANTHROPIC + [WITH_ID, REMOVED, fewer])
+
+    def test_a_made_from_line_with_a_refused_word_is_refused(self):
+        self.put_sources()
+        self.write("lib/Src.v", ANTHROPIC + code("src", 40))
+        os.rename(os.path.join(self.top, self.root, "lib/Src.v"),
+                  os.path.join(self.top, self.root, "lib/at-%s.v" % INTERNAL[:9]))
+        self.write("lib/Copy.v", code("src", 40))
+        self.put(self.layout.first_added, "path\tfirst_added_commit_time\nlib/Copy.v\t2\nlib/at-%s.v\t1\n"
+                 % INTERNAL[:9])
+        rc, out = self.run_plain(out="given.tsv")
+        self.assertEqual(rc, 0, out)
+        made = next(r for r in self.rows(os.path.join(self.top, "given.tsv")) if r[0] == "lib/Copy.v")[7]
+        self.assertIn("lib/at-%s.v" % INTERNAL[:9], made)
+        self.assert_refused(made, "%s (commit)" % INTERNAL[:9])
+
+    def test_a_run_of_hex_digits_that_the_matcher_does_not_refuse_is_written_as_it_is(self):
+        public = CARRIED % "0f0f0f0f0f0f"
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.write("lib/Src.v", ANTHROPIC + [public] + code("src", 40))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        rc, out = self.apply(*self.both())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:5], ANTHROPIC + [public, REMOVED, WITHOUT_ID])
+
+    def test_words_of_two_kinds_go_out_with_their_prepositions_where_the_file_names_both_kinds(self):
+        line = "(* Modified by Theorem Labs, 2026-10: ported at %s by %s. *)" % (INTERNAL[:12], PRIVATE)
+        bare = "(* Modified by Theorem Labs, 2026-10: ported. *)"
+        both = "(* Modified by Theorem Labs, 2026-11: internal commit ids and internal names in comments removed. *)"
+        self.put_sources(("commit", INTERNAL[:12]), ("name", PRIVATE))
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        with self.subTest(said="the line that names commit ids alone"):
+            self.copy_of_src([REMOVED, bare])
+            self.assert_refused(line, "%s (commit), %s (name)" % (INTERNAL[:12], PRIVATE))
+        with self.subTest(said="the line that names both kinds"):
+            self.copy_of_src([both, bare])
+            rc, out = self.apply(*self.both())
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.read("lib/Copy.v").split("\n")[:4], ANTHROPIC + [bare, both])
+
+    def test_a_removed_phrase_of_one_sentence_goes_out_as_a_removed_word_does(self):
+        # the record names a whole sentence (`branch`) for lib/Copy.v, which only its branch name gave meaning
+        sentence = "The inputs are on the branch wip/%s." % PRIVATE
+        line = "(* Modified by Theorem Labs, 2026-10: ported to v2's binaries. %s *)" % sentence
+        bare = "(* Modified by Theorem Labs, 2026-10: ported to v2's binaries. *)"
+        said = "(* Modified by Theorem Labs, 2026-11: branch names in comments removed. *)"
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([said, bare])
+        with self.subTest(removed="the branch name alone"):
+            self.put_sources(("branch", "wip/" + PRIVATE))
+            self.assert_refused(line, "%s (name)" % PRIVATE)
+        with self.subTest(removed="the sentence"):
+            self.put_sources(("branch", sentence))
+            rc, out = self.apply(*self.both())
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.read("lib/Copy.v").split("\n")[:4], ANTHROPIC + [bare, said])
+
+    def assert_kept_line(self, line, own, removed, said=REMOVED, replaced=()):
+        """lib/Src.v carries line, lib/Copy.v carries said and own, and the record names removed and replaced for
+        lib/Copy.v: --apply with the record and the matcher writes own in line's place, under Anthropic's lines, and
+        refuses nothing."""
+        self.put_sources(*removed, replaced=replaced)
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([said, own])
+        rc, out = self.apply(*self.both())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:4], ANTHROPIC + [own, said])
+
+    def test_a_recorded_word_goes_out_with_the_separator_right_after_it(self):
+        self.assert_kept_line("(* Modified by Theorem Labs, 2026-10: ported (%s v2's build). *)" % INTERNAL[:12],
+                              "(* Modified by Theorem Labs, 2026-10: ported (v2's build). *)",
+                              [("commit", INTERNAL[:12])])
+
+    def test_a_recorded_word_goes_out_alone_between_two_characters_that_are_no_separators(self):
+        self.assert_kept_line("(* Modified by Theorem Labs, 2026-10: ported (%s). *)" % INTERNAL[:12],
+                              "(* Modified by Theorem Labs, 2026-10: ported (). *)", [("commit", INTERNAL[:12])])
+
+    def test_each_place_where_a_recorded_word_stands_goes_out(self):
+        self.assert_kept_line("(* Modified by Theorem Labs, 2026-10: ported at %s, rebuilt at %s. *)"
+                              % (INTERNAL[:12], INTERNAL[:12]),
+                              "(* Modified by Theorem Labs, 2026-10: ported, rebuilt. *)", [("commit", INTERNAL[:12])])
+
+    def test_of_two_recorded_words_that_start_together_the_longest_goes_out(self):
+        self.assert_kept_line("(* Modified by Theorem Labs, 2026-10: ported at %s; restated. *)" % INTERNAL,
+                              "(* Modified by Theorem Labs, 2026-10: ported; restated. *)",
+                              [("commit", INTERNAL[:12]), ("commit", INTERNAL)])
+
+    def test_only_commit_ids_take_the_line_that_says_they_were_replaced_by_public_commits(self):
+        line = "(* Modified by Theorem Labs, 2026-10: restated by %s for this harness. *)" % PRIVATE
+        said = ("(* Modified by Theorem Labs, 2026-11: internal names in comments replaced by public commits or "
+                "removed. *)")
+        self.put_sources(("name", PRIVATE))
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([said, "(* Modified by Theorem Labs, 2026-10: restated for this harness. *)"])
+        self.assert_refused(line, "%s (name)" % PRIVATE)
+
+    def test_a_record_row_of_another_unit_s_copy_takes_nothing_out(self):
+        other = COPY.replace("/demo/", "/demx/")
+        self.assertEqual(len(other), len(COPY))
+        self.put_sources(text=mf.COPY_SOURCES_HEADER + "\nremoved\t#1\t%s\t-\t-\t-\t-\tcommit\t%s\n"
+                         % (other, INTERNAL[:12]))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        self.assert_refused(WITH_ID, "%s (commit)" % INTERNAL[:12])
+
+    def test_a_record_that_names_words_for_another_file_of_the_unit_takes_nothing_out_here(self):
+        self.put_sources(text=mf.COPY_SOURCES_HEADER + "\nremoved\t#1\t%s\t-\t-\t-\t-\tcommit\t%s\n"
+                         % (COPY.replace("Copy.v", "Other.v"), INTERNAL[:12]))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        self.assert_refused(WITH_ID, "%s (commit)" % INTERNAL[:12])
+
+    def test_a_character_after_the_word_that_is_no_separator_stays(self):
+        line = "(* Modified by Theorem Labs, 2026-10: ported (%s) here. *)" % INTERNAL[:12]
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([REMOVED, "(* Modified by Theorem Labs, 2026-10: ported ( here. *)"])
+        self.assert_refused(line, "%s (commit)" % INTERNAL[:12])
+
+    def test_two_recorded_words_side_by_side_go_out_together(self):
+        self.assert_kept_line("(* Modified by Theorem Labs, 2026-10: restated by %s for this harness. *)" % PRIVATE,
+                              "(* Modified by Theorem Labs, 2026-10: restated for this harness. *)",
+                              [("name", PRIVATE[:5]), ("name", PRIVATE[5:])],
+                              "(* Modified by Theorem Labs, 2026-11: internal names in comments removed. *)")
+
+    PHRASE = "a TEAM-X lane, "
+    PHRASED = "(* Modified by Theorem Labs, 2026-10: ported (%srev-x). *)"
+    NAMES = "(* Modified by Theorem Labs, 2026-11: internal names in comments removed. *)"
+
+    def test_a_removed_phrase_that_ends_with_its_separator_goes_out_with_it(self):
+        self.assert_kept_line(self.PHRASED % self.PHRASE, self.PHRASED % "", [("name", self.PHRASE)], self.NAMES)
+
+    def test_a_copy_that_keeps_the_separator_of_a_removed_phrase_is_not_equal(self):
+        line, kept = self.PHRASED % self.PHRASE, self.PHRASED % ", "
+        self.put_sources(("name", self.PHRASE))
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([self.NAMES, kept])
+        rc, out = self.apply(*self.both())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:5], ANTHROPIC + [line, self.NAMES, kept])
+
+    REPLACEMENT = "example/proofs@" + "a" * 12
+    AT = "(* Modified by Theorem Labs, 2026-10: ported at %s; restated. *)"
+    AT_FOR = "(* Modified by Theorem Labs, 2026-10: ported at %s for %s harness. *)"
+
+    def test_a_replaced_row_keeps_the_copys_line_and_check_passes(self):
+        kept = self.AT % self.REPLACEMENT
+        self.put_sources(replaced=[("commit", INTERNAL, self.REPLACEMENT)])
+        self.write("lib/Src.v", ANTHROPIC + [self.AT % INTERNAL[:12]] + code("src", 40))
+        self.copy_of_src([REPLACED, kept])
+        rc, out = self.refresh("--apply", *self.both())
+        self.assertEqual(rc, 0, out)
+        made = next(r for r in self.rows() if r[0] == "lib/Copy.v")[7]
+        self.assertEqual(self.read("lib/Copy.v"),
+                         "\n".join(ANTHROPIC + [kept, REPLACED, made] + code("src", 40)) + "\n")
+        for check, apply in ((self.sources(), self.both()), ((), ())):
+            with self.subTest(check=check):
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(os.path.join(self.top, "again.tsv"))   # the OUT of the second --apply before this one
+                rc, out = self.check(*check)
+                self.assertEqual(rc, 0, out)
+                self.assert_a_second_apply_changes_nothing(*apply)
+
+    def test_a_replaced_row_needs_the_copy_to_keep_the_replacement_and_say_so(self):
+        line, kept = self.AT % INTERNAL[:12], self.AT % self.REPLACEMENT
+        for why, rows, head in (("no record row", [], [REPLACED, kept]),
+                                ("the replacement and no line that says so",
+                                 [("commit", INTERNAL, self.REPLACEMENT)], [kept]),
+                                ("the scrub line and the id dropped, where the record replaces it",
+                                 [("commit", INTERNAL, self.REPLACEMENT)],
+                                 [REPLACED, "(* Modified by Theorem Labs, 2026-10: ported; restated. *)"]),
+                                ("the scrub line and another public commit", [("commit", INTERNAL, self.REPLACEMENT)],
+                                 [REPLACED, self.AT % ("example/proofs@" + "b" * 12)])):
+            with self.subTest(why=why):
+                self.put_sources(replaced=rows)
+                self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+                self.copy_of_src(head)
+                self.assert_refused(line, "%s (commit)" % INTERNAL[:12])
+
+    def test_a_replaced_word_and_a_removed_word_in_one_line(self):
+        line = self.AT_FOR % (INTERNAL[:12], PRIVATE)
+        own = self.AT_FOR.replace(" for %s harness", " for harness") % self.REPLACEMENT
+        for said in (self.NAMES, REPLACED):
+            with self.subTest(said=said):
+                self.assert_kept_line(line, own, [("name", PRIVATE)], said, [("commit", INTERNAL, self.REPLACEMENT)])
+
+    def test_the_scrub_line_is_not_taken_for_commit_ids_that_the_record_does_not_name(self):
+        line = self.AT_FOR % (INTERNAL[:12], PRIVATE)
+        own = self.AT_FOR.replace(" for %s harness", " for harness") % INTERNAL[:12]
+        self.put_sources(("name", PRIVATE))
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([REPLACED, own])
+        self.assert_refused(line, "%s (commit)" % INTERNAL[:12])
+
+    def test_a_recorded_full_id_matches_the_prefix_the_source_prints(self):
+        self.assert_kept_line(WITH_ID, WITHOUT_ID, [("commit", INTERNAL)])
+        self.assert_kept_line(CARRIED % INTERNAL[:7], WITHOUT_ID, [("commit", INTERNAL)])
+        self.assert_kept_line(CARRIED % INTERNAL, WITHOUT_ID, [("commit", INTERNAL)])
+        self.assert_kept_line(CARRIED % INTERNAL[:12].upper(), WITHOUT_ID, [("commit", INTERNAL)])
+        for why, printed, own in (("six digits", INTERNAL[:6], WITHOUT_ID),
+                                  ("twelve digits, the last one changed", INTERNAL[:11] + "0", WITHOUT_ID),
+                                  ("a letter touches the digits", "x" + INTERNAL[:12], WITHOUT_ID),
+                                  ("a letter touches the whole id", "x" + INTERNAL, CARRIED % "x")):
+            with self.subTest(why=why):
+                line = CARRIED % printed
+                self.put_sources(("commit", INTERNAL))
+                self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+                self.copy_of_src([REMOVED, own])
+                rc, out = self.apply(*self.both())
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(self.read("lib/Copy.v").split("\n")[:5], ANTHROPIC + [line, REMOVED, own])
+
+    def test_words_of_the_record_that_overlap_are_replaced_once(self):
+        text = "(* Modified by: ab cd ef *)"
+        self.assertEqual(mf.swapped(text, []), text)
+        self.assertEqual(mf.swapped(text, [("ab cd", "Z"), ("cd ef", "Y")]), "(* Modified by: Z ef *)")
+        self.assertEqual(mf.swapped(text, [("ab", "P"), ("ab cd", "Q")]), "(* Modified by: Q ef *)")
+        self.assertEqual(mf.swapped(text, [("ab", "P"), ("ef", "R"), ("zz", "N")]), "(* Modified by: P cd R *)")
+
+    def test_a_word_with_a_newline_in_the_record_goes_out_with_the_newline(self):
+        line = "(* Modified by Theorem Labs, 2026-10: restated by %s\n   for this harness. *)" % PRIVATE
+        own = "(* Modified by Theorem Labs, 2026-10: restated by for this harness. *)"
+        self.assert_kept_line(line, own, [("name", PRIVATE + "\n   ")], self.NAMES)
+
+    def test_a_preposition_goes_out_with_the_white_space_around_it(self):
+        own = "(* Modified by Theorem Labs, 2026-10: made from lib/A: its lines 22-72. *)"
+        for why, gap in (("two blanks", "  "), ("a tab", "\t"), ("a line end and an indent", "\n   ")):
+            with self.subTest(why=why):
+                line = "(* Modified by Theorem Labs, 2026-10: made from lib/A%sat%s%s: its lines 22-72. *)" % (
+                    gap, gap, INTERNAL[:12])
+                self.assert_kept_line(line, own, [("commit", INTERNAL)])
+
+    def test_one_or_two_prepositions_go_out_with_the_id_and_not_three(self):
+        line = "(* Modified by Theorem Labs, 2026-10: the tool set from at commit %s done. *)" % INTERNAL[:12]
+        for why, own in (("two", "(* Modified by Theorem Labs, 2026-10: the tool set from done. *)"),
+                         ("one", "(* Modified by Theorem Labs, 2026-10: the tool set from at done. *)")):
+            with self.subTest(why=why):
+                self.assert_kept_line(line, own, [("commit", INTERNAL)])
+        with self.subTest(why="three"):
+            self.put_sources(("commit", INTERNAL))
+            self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+            self.copy_of_src([REMOVED, "(* Modified by Theorem Labs, 2026-10: the tool set done. *)"])
+            self.assert_refused(line, "%s (commit)" % INTERNAL[:12])
+
+    def test_words_in_parentheses_go_out_with_the_parentheses(self):
+        both = "(* Modified by Theorem Labs, 2026-11: internal commit ids and internal names in comments removed. *)"
+        form = "(* Modified by Theorem Labs, 2026-10: follows the shared form%s: four fields. *)"
+        removed = [("commit", INTERNAL), ("name", PRIVATE)]
+        self.assert_kept_line(form % (" (%s %s)" % (PRIVATE, INTERNAL[:12])), form % "", removed, both)
+        self.assert_kept_line(form % (" (%s)" % INTERNAL[:12]), form % "", removed[:1], REMOVED)
+        self.assert_kept_line(form % (" (%s)" % INTERNAL[:12]), form % " ()", removed[:1], REMOVED)
+        for why, group in (("a word of the parentheses the record does not name", " (%s and more)" % INTERNAL[:12]),
+                           ("two blanks between the words", " (%s  %s)" % (PRIVATE, INTERNAL[:12]))):
+            with self.subTest(why=why):
+                self.put_sources(*removed)
+                self.write("lib/Src.v", ANTHROPIC + [form % group] + code("src", 40))
+                self.copy_of_src([both, form % ""])
+                self.assert_refused(form % group, "%s (commit)" % INTERNAL[:12])
+
+    def test_words_in_parentheses_make_one_span_with_the_blanks_before_the_opening_one(self):
+        self.assertEqual(mf.grouped("x  (ab) y", [(4, 6)]), [(1, 7)])
+        self.assertEqual(mf.grouped("(ab) y", [(1, 3)]), [(0, 4)])
+        self.assertEqual(mf.grouped("x foo (ab) y", [(2, 6), (7, 9)]), [(2, 6), (6, 10)])
+        self.assertEqual(mf.grouped("x (ab cd) y", [(3, 5), (6, 8)]), [(1, 9)])
+        self.assertEqual(mf.grouped("x (ab) cd y", [(3, 5), (7, 9)]), [(1, 6), (7, 9)])
+        self.assertEqual(mf.grouped("x (ab  cd) y", [(3, 5), (7, 9)]), [(3, 5), (7, 9)])
+
+    def test_a_replaced_word_that_the_copy_kept_is_kept(self):
+        line = self.AT_FOR % (INTERNAL[:12], PRIVATE)
+        own = self.AT_FOR.replace(" for %s harness", " for harness") % INTERNAL[:12]
+        self.put_sources(("name", PRIVATE), replaced=[("commit", INTERNAL, self.REPLACEMENT)])
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([self.NAMES, own])
+        rc, out = self.apply(*self.sources())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:4], ANTHROPIC + [own, self.NAMES])
+
+    OTHER_ID = "b" * 40
+    PORTED = "(* Modified by Theorem Labs, 2026-10: ported at %s. *)"
+
+    def test_one_own_line_takes_the_place_of_one_source_line_only(self):
+        self.put_sources(("commit", INTERNAL), ("commit", self.OTHER_ID))
+        self.write("lib/Src.v", ANTHROPIC + [self.PORTED % self.OTHER_ID[:12], self.PORTED % INTERNAL[:12]]
+                   + code("src", 40))
+        self.copy_of_src([REMOVED, "(* Modified by Theorem Labs, 2026-10: ported. *)"])
+        self.assert_refused(self.PORTED % INTERNAL[:12], "%s (commit)" % INTERNAL[:12])
+
+    def test_an_own_copied_from_line_in_the_far_origin_s_place_holds_back_the_made_from_line(self):
+        origin_line = ("(* Modified by Theorem Labs, 2026-10: copied from %s at %s, with its module paths changed. *)"
+                       % (far("lib/O.v"), INTERNAL[:12]))
+        own_line = ("(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
+                    % far("lib/O.v"))
+        self.put_far("lib/O.v", ANTHROPIC + [origin_line] + code("far", 10))
+        self.write("lib/Copy.v", [REMOVED, own_line, relocated(far("lib/O.v"))] + code("near", 10))
+        self.born(Copy=2, Src=1)
+        self.put_sources(("commit", INTERNAL))
+        for extra in ((), self.sources()):
+            with self.subTest(record=bool(extra)):
+                rc, out = self.run_plain(*extra)
+                self.assertEqual(rc, 0, out)
+                row = next(r for r in self.rows(os.path.join(self.top, "out.tsv")) if r[0] == "lib/Copy.v")
+                self.assertEqual(row[7], "-", out)
+
+    PLAIN = "(* Modified by Theorem Labs, 2026-10: ported. *)"
+
+    def test_an_own_line_that_is_exactly_the_source_s_line_takes_its_place_before_one_with_the_id_taken_out(self):
+        self.put_sources(("commit", INTERNAL))
+        self.copy_of_src([REMOVED, WITH_ID, WITHOUT_ID])
+        self.assert_refused(WITH_ID, "%s (commit)" % INTERNAL[:12])
+        rc, out = self.apply("--publication-matcher", self.matcher)
+        self.assertEqual(rc, 1, out)
+
+    def test_an_own_line_that_is_exactly_a_later_source_line_stands_there_once(self):
+        self.put_sources(("commit", INTERNAL))
+        self.write("lib/Src.v", ANTHROPIC + [self.PORTED % INTERNAL[:12], self.PLAIN] + code("src", 40))
+        self.copy_of_src([REMOVED, self.PLAIN])
+        rc, out = self.apply(*self.sources())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:5],
+                         ANTHROPIC + [self.PORTED % INTERNAL[:12], self.PLAIN, REMOVED])
+
+    def test_every_case_of_up_to_three_source_lines_and_three_own_lines_of_four_kinds(self):
+        # taken_lines is join's step, and join refuses the run when the matcher refuses a word of a line it takes
+        idline = self.PORTED % INTERNAL[:12]
+        other = "(* Modified by Theorem Labs, 2026-10: checked by %s. *)" % PRIVATE
+        matchers = {}
+        for name, private in (("ids", "zz-no-such-name-zz"), ("ids and names", PRIVATE)):
+            exec(MATCHER.format(internal=INTERNAL, private=private), matchers.setdefault(name, {}))
+        replaced = [("commit", INTERNAL, self.REPLACEMENT)]
+        configs = (("a source row", {}, REMOVED, self.PLAIN, False),
+                   ("a removed commit", {"removed": [("commit", INTERNAL)]}, REMOVED, self.PLAIN, True),
+                   ("a replaced commit", {"replaced": replaced}, REPLACED, self.PORTED % self.REPLACEMENT, True),
+                   ("a replaced commit, the copy's line without it", {"replaced": replaced}, REPLACED, self.PLAIN,
+                    False),
+                   ("an ambiguous row and a removed commit", {"removed": [("commit", INTERNAL)], "ambiguous": True},
+                    REMOVED, self.PLAIN, True),
+                   ("an ambiguous row", {"ambiguous": True}, REMOVED, self.PLAIN, False),
+                   ("a removed name, the copy's line without the id", {"removed": [("name", PRIVATE)]}, self.NAMES,
+                    self.PLAIN, False))
+        cases, failures = 0, []
+        for config, rows, said, form, matches in configs:
+            self.put_sources(*rows.get("removed", []), replaced=rows.get("replaced", ()),
+                             ambiguous=rows.get("ambiguous", False))
+            record = mf.copy_sources_of(self.record_file, self.layout.root_dir).get("lib/Copy.v")
+            named = [w for _k, w in record[0]] + [w for _k, w, _n in record[1]] if record else []
+            kinds = (idline, form, said, other)
+            shapes = [list(s) for n in range(4) for s in itertools.product(kinds, repeat=n)]
+            for source, own in itertools.product(shapes, repeat=2):
+                cases += 1
+                lines = ANTHROPIC + source
+                got = [mf.taken_lines(lines, own), mf.taken_lines(lines, own, record)]
+                want, free, untaken = list(lines), list(own), []
+                if record and said in own:
+                    for i, x in enumerate(lines):
+                        if x in free:
+                            free.remove(x)
+                        else:
+                            untaken.append(i)
+                    for i in untaken:
+                        if matches and lines[i] == idline and form in free:
+                            free.remove(form)
+                            want[i] = form
+                bad = [] if got[0] == (lines, [y for y in own if y not in lines]) else ["without the record"]
+                bad += [] if got[1] == (want, [y for y in own if y not in want]) else ["with it"]
+                for name, ns in matchers.items():
+                    words = [[w for x in taken for w, _k in ns["refused"](x)] for taken, _under in got]
+                    if [w for w in words[0] if not any(x.startswith(w.lower()) for x in named)] and not words[1]:
+                        bad.append("matcher of %s: no refusal with the record" % name)
+                    if not words[1] and [w for w in words[0] if any(w in x for x in got[1][0] + got[1][1])]:
+                        bad.append("matcher of %s: a word refused without the record written with it" % name)
+                if bad:
+                    failures.append((config, source, own, bad, got[1]))
+        self.assertEqual(cases, 7 * 85 * 85)
+        self.assertEqual(len(failures), 0, "cases failing by each property: %r; the first: %r" % (
+            collections.Counter(b for f in failures for b in f[3]), failures[:1]))
+
+    def test_apply_with_the_record_moves_doubles_and_drops_no_line_of_a_copy(self):
+        named = "(* Modified by Theorem Labs, 2026-10: restated by %s for this harness. *)"
+        kinds = (("a source row alone", {}, [WITH_ID], [WITH_ID], []),
+                 ("a removed commit", {"removed": [("commit", INTERNAL)]}, [WITH_ID], [WITHOUT_ID], [REMOVED]),
+                 ("a removed name", {"removed": [("name", PRIVATE)]}, [named % PRIVATE],
+                  ["(* Modified by Theorem Labs, 2026-10: restated by for this harness. *)"], [self.NAMES]),
+                 ("a replaced commit", {"replaced": [("commit", INTERNAL, self.REPLACEMENT)]},
+                  [self.AT % INTERNAL[:12]], [self.AT % self.REPLACEMENT], [REPLACED]),
+                 ("an ambiguous row and a removed commit", {"removed": [("commit", INTERNAL)], "ambiguous": True},
+                  [WITH_ID], [WITHOUT_ID], [REMOVED]),
+                 ("an own line for the first of two lines that differ only in recorded ids",
+                  {"removed": [("commit", INTERNAL), ("commit", self.OTHER_ID)]},
+                  [self.PORTED % INTERNAL[:12], self.PORTED % self.OTHER_ID[:12]],
+                  [self.PORTED % "", self.PORTED % self.OTHER_ID[:12]], [REMOVED]))
+        copied = ("(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
+                  % far("lib/O.v"))
+        origins = (("the rule", [], code("src", 40), True),
+                   ("its named origin in the unit", [], [relocated("lib/Src.v")] + code("own", 10), False),
+                   ("its named origin in another fuzz target", [copied],
+                    [relocated(far("lib/O.v"))] + code("near", 10), False))
+        fixtures = 0
+        for kind, rows, lines, own, said in kinds:
+            for origin, more, rest, rule in origins:
+                with self.subTest(kind=kind, origin=origin):
+                    fixtures += 1
+                    self.put_sources(*rows.get("removed", []), replaced=rows.get("replaced", ()),
+                                     ambiguous=rows.get("ambiguous", False))
+                    self.write("lib/Src.v", ANTHROPIC + lines + [TRAIL] + code("src", 40))
+                    self.put_far("lib/O.v", ANTHROPIC + lines + [TRAIL] + code("far", 10))
+                    self.born(Copy=2, Src=1)
+                    assert_written_as_it_was(self, {"lib/Copy.v": (own + [TRAIL] + said + more, rest, rule)},
+                                             self.sources())
+        with self.subTest(kind="the origin's own `copied from` line, carried"):
+            fixtures += 1
+            self.put_sources(("commit", INTERNAL))
+            self.put_far("lib/O.v", ANTHROPIC + [copied.replace(", with", " at %s, with" % INTERNAL[:12]), TRAIL]
+                         + code("far", 10))
+            assert_written_as_it_was(self, {"lib/Copy.v": ([copied, TRAIL, REMOVED],
+                                                           [relocated(far("lib/O.v"))] + code("near", 10), False)},
+                                     self.sources())
+        self.assertEqual(fixtures, 19)
+
+    def test_an_ambiguous_row_is_read_and_changes_nothing(self):
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        self.put_sources(ambiguous=True)
+        self.assert_refused(WITH_ID, "%s (commit)" % INTERNAL[:12])
+        rc, out = self.refresh("--apply", *self.sources())
+        self.assertEqual(rc, 0, out)
+        made = next(r for r in self.rows() if r[0] == "lib/Copy.v")[7]
+        self.assertEqual(self.read("lib/Copy.v"),
+                         "\n".join(ANTHROPIC + [WITH_ID, REMOVED, WITHOUT_ID, made] + code("src", 40)) + "\n")
+        rc, out = self.check(*self.sources())
+        self.assertEqual(rc, 0, out)
+
+    def test_the_removed_rows_of_an_ambiguous_copy_apply_as_any_removed_row_does(self):
+        self.put_sources(("commit", INTERNAL), ambiguous=True)
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        rc, out = self.apply(*self.both())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:4], ANTHROPIC + [WITHOUT_ID, REMOVED])
+
+    def test_copy_sources_of_unescapes_a_newline_in_a_word_and_in_a_replacement(self):
+        path = os.path.join(self.top, "escaped.tsv")
+        removed = "removed\t#1\t%s\t-\t-\t-\t-\tname\ta\\nb\n" % COPY
+        replaced = "replaced\t#1\t%s\t-\t-\t-\tx\\ny\tcommit\t%s\n" % (COPY, INTERNAL)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(mf.COPY_SOURCES_HEADER + "\n" + removed + replaced)
+        self.assertEqual(mf.copy_sources_of(path, self.layout.root_dir),
+                         {"lib/Copy.v": ([("name", "a\nb")], [("commit", INTERNAL, "x\ny")])})
+
+    def test_copy_sources_of_reads_the_example_record(self):
+        with open(EXAMPLE, "rb") as f:
+            data = f.read()
+        self.assertEqual(hashlib.sha256(data).hexdigest(),
+                         "c89e2e41e278c1300a4cd991c5bb2f71480609e3daf058967ef432aae022b3a0")
+        got = mf.copy_sources_of(EXAMPLE, "projects/p/h/proofs")
+        self.assertEqual(got, {
+            "lib/Kinds.v": ([("commit", "8" * 40), ("agent", " (AGENT-A 01:00Z / 01:05Z)"),
+                             ("agent", "AGENT-B's\n   ")], []),
+            "lib/Name.v": ([("name", "TEAM-X, ")], []),
+            "lib/Rep.v": ([], [("commit", "3" * 40, "example/proofs@" + "a" * 12)])})
+        self.assertEqual(mf.copy_sources_of(EXAMPLE, "projects/other/fuzz_other/proofs"), {})
+        # --record and --check take the whole file, the ambiguous row and rows of other units among its rows
+        self.born(Src=1)
+        rc, out = self.refresh("--apply", "--copy-sources", EXAMPLE)
+        self.assertEqual(rc, 0, out)
+        rc, out = self.check("--copy-sources", EXAMPLE)
+        self.assertEqual(rc, 0, out)
+
+    def test_a_record_of_another_form_is_refused_with_exit_4(self):
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        row = "removed\t#1\t%s\t-\t-\t-\t-\t%s\t%s\n"
+        rep = "replaced\t#1\t%s\t%s\t-\t-\t%s\t%s\t%s\n"
+        amb = "ambiguous\t#1\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n"
+        head = mf.COPY_SOURCES_HEADER + "\n"
+        for why, text in (("no header", row % (COPY, "commit", INTERNAL[:12])),
+                          ("comment lines alone", "# a comment alone\n"),
+                          ("an empty record", ""),
+                          ("a kind that is no kind of the form", head + row % (COPY, "colour", "x")),
+                          ("a removed row with no word", head + row % (COPY, "commit", "-")),
+                          ("a removed row with an empty word", head + row % (COPY, "commit", "")),
+                          ("a copy outside a fuzz target's proofs", head + row % ("lib/Copy.v", "commit", "x")),
+                          ("a row of eight columns", head + "removed\t#1\t%s\t-\t-\t-\tcommit\tx\n" % COPY),
+                          ("a row of ten columns", head + "removed\t#1\t%s\t-\t-\t-\t-\tcommit\tx\ty\n" % COPY),
+                          ("a row that is no row of the record's form",
+                           head + "dropped\t#1\t%s\t-\t-\t-\t-\tcommit\tx\n" % COPY),
+                          ("a row of no known name with an ambiguous row's columns",
+                           head + (amb % (COPY, "-", "3" * 40, "-", "how: a", "-", "-")).replace(
+                               "ambiguous", "dropped", 1)),
+                          ("a source row with a kind and a word",
+                           head + "source\t#1\t%s\tlib/Src.v\t%s\t%s\t-\tcommit\tx\n" % (COPY, "1" * 40, "2" * 64)),
+                          ("a removed row with a value in one of its four `-` columns",
+                           head + "removed\t#1\t%s\tlib/Src.v\t-\t-\t-\tcommit\tx\n" % COPY),
+                          ("a replaced row with no replacement", head + rep % (COPY, "-", "-", "commit", "x")),
+                          ("a replaced row with an empty replacement", head + rep % (COPY, "-", "", "commit", "x")),
+                          ("a replaced row with a kind that is no kind of the form",
+                           head + rep % (COPY, "-", "y", "colour", "x")),
+                          ("a replaced row with no word", head + rep % (COPY, "-", "y", "commit", "-")),
+                          ("a replaced row with an empty word", head + rep % (COPY, "-", "y", "commit", "")),
+                          ("a replaced row with a source path", head + rep % (COPY, "lib/Src.v", "y", "commit", "x")),
+                          ("a replaced row of eight columns", head + "replaced\t#1\t%s\t-\t-\ty\tcommit\tx\n" % COPY),
+                          ("an ambiguous row with no commit", head + amb % (COPY, "-", "-", "-", "how: a", "-", "-")),
+                          ("an ambiguous row with a short commit",
+                           head + amb % (COPY, "-", "3" * 12, "-", "how: a", "-", "-")),
+                          ("an ambiguous row with a commit that is no hex",
+                           head + amb % (COPY, "-", "z" * 40, "-", "how: a", "-", "-")),
+                          ("an ambiguous row with a source path",
+                           head + amb % (COPY, "lib/Src.v", "3" * 40, "-", "how: a", "-", "-")),
+                          ("an ambiguous row with a hash",
+                           head + amb % (COPY, "-", "3" * 40, "2" * 64, "how: a", "-", "-")),
+                          ("an ambiguous row with no account of its candidates",
+                           head + amb % (COPY, "-", "3" * 40, "-", "-", "-", "-")),
+                          ("an ambiguous row with an empty account",
+                           head + amb % (COPY, "-", "3" * 40, "-", "", "-", "-")),
+                          ("an ambiguous row with a kind and a word",
+                           head + amb % (COPY, "-", "3" * 40, "-", "how: a", "commit", "x"))):
+            says = {"no header": "line 1 is not the header %r", "comment lines alone": "it has no header %r",
+                    "an empty record": "it has no header %r"}.get(why)
+            says = (says % mf.COPY_SOURCES_HEADER if says else "line 2 is not a `source`, `removed`, `replaced` or "
+                    "`ambiguous` row of the record's form: %r" % text[len(head):].rstrip("\n"))
+            with self.subTest(why=why):
+                self.put_sources(text=text)
+                before = self.snapshot()
+                for run in (lambda: self.apply(*self.sources()), lambda: self.check(*self.sources())):
+                    rc, out = run()
+                    self.assertEqual(rc, 4, out)
+                    self.assertIn("copy-sources.tsv cannot be read: " + says, out)
+                self.assertEqual(self.snapshot(), before)
+
+    EXITS = ("import sys\n\n\nclass Exits(Exception):\n    def __str__(self):\n        sys.exit(0)\n\n\n"
+             "class ExitingWord(str):\n    def __str__(self):\n        sys.exit(0)\n\n\n"
+             "class ExitingText(Exception):\n    def __str__(self):\n        return ExitingWord('x')\n\n\n")
+
+    def test_a_matcher_that_cannot_be_loaded_is_refused_with_exit_4(self):
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        before = self.snapshot()
+        for why, text, says in (
+                ("no such file", None, "FileNotFoundError: [Errno 2] No such file or directory: %r" % self.matcher),
+                ("an error while it loads", "raise RuntimeError('the case')\n", "RuntimeError: the case"),
+                ("an exit while it loads", "import sys\nsys.exit(0)\n", "SystemExit: 0"),
+                ("an error whose text exits while it loads", self.EXITS + "raise Exits()\n", "Exits"),
+                ("no refused", "REFUSED = []\n", "ImportError: it has no callable refused"),
+                ("a refused that is no function", "refused = 1\n", "ImportError: it has no callable refused")):
+            with self.subTest(why=why):
+                if text is None:
+                    os.remove(self.matcher)
+                else:
+                    self.put_matcher(text)
+                rc, out = self.apply(*self.both())
+                self.assertEqual(rc, 4, out)
+                self.assertIn(self.LOADS % (self.matcher, says), out)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_a_matcher_that_fails_on_a_line_stops_the_run_with_exit_4(self):
+        self.put_sources()
+        self.copy_of_src([])
+        before = self.snapshot()
+        for why, body, says in (("it raises", "raise ValueError('the case')", "ValueError: the case"),
+                                ("it exits", "raise SystemExit(0)", "SystemExit: 0"),
+                                ("it raises an error whose text exits", "raise Exits()", "Exits"),
+                                ("no (word, kind) pairs", "return [(0, 1, 'commit')]",
+                                 "it gives [(0, 1, 'commit')]" + self.NO_LIST),
+                                ("a word that is no string", "return [(0, 'commit')]",
+                                 "it gives [(0, 'commit')]" + self.NO_LIST),
+                                ("a word whose text exits", "return [(ExitingWord('x'), 'commit')]", "SystemExit: 0"),
+                                ("no list", "return 7", "it gives 7" + self.NO_LIST)):
+            with self.subTest(why=why):
+                self.put_matcher(self.EXITS + "def refused(text):\n    %s\n" % body)
+                rc, out = self.apply(*self.both())
+                self.assertEqual(rc, 4, out)
+                self.assertIn(self.FAILS % (self.matcher, ANTHROPIC[0], says), out)
+                self.assertEqual(self.snapshot(), before)
+
+    def assert_matcher_stops_the_run(self, text, *says):
+        """--apply with the record and the matcher whose module is text exits 4, saying each of says, and writes
+        nothing."""
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        self.put_matcher(text)
+        before = self.snapshot()
+        rc, out = self.apply(*self.both())
+        self.assertEqual(rc, 4, out)
+        for x in says:
+            self.assertIn(x, out)
+        self.assertEqual(self.snapshot(), before)
+
+    FAILS = "made_from.py: refusing the run: the publication matcher %s fails on the line %s (%s)"
+    LOADS = "made_from.py: refusing the run: the publication matcher %s cannot be loaded: %s"
+    NO_LIST = ", no list of (word, kind) pairs of strings"
+
+    def test_a_matcher_whose_error_gives_a_text_that_exits_stops_the_run_with_exit_4(self):
+        self.assert_matcher_stops_the_run(self.EXITS + "def refused(text):\n    raise ExitingText()\n",
+                                          self.FAILS % (self.matcher, ANTHROPIC[0], "ExitingText"))
+
+    def test_a_matcher_that_raises_such_an_error_while_it_loads_is_refused_with_exit_4(self):
+        self.assert_matcher_stops_the_run(self.EXITS + "raise ExitingText()\n",
+                                          self.LOADS % (self.matcher, "ExitingText"))
+
+    def test_a_matcher_that_gives_a_dict_stops_the_run_with_exit_4(self):
+        self.assert_matcher_stops_the_run("def refused(text):\n    return {'ab': 'commit'}\n",
+                                          self.FAILS % (self.matcher, ANTHROPIC[0], "it gives {'ab': 'commit'}"
+                                                        + self.NO_LIST))
+
+    def test_a_matcher_that_gives_strings_for_pairs_stops_the_run_with_exit_4(self):
+        self.assert_matcher_stops_the_run("def refused(text):\n    return ['ab']\n",
+                                          self.FAILS % (self.matcher, ANTHROPIC[0], "it gives ['ab']" + self.NO_LIST))
+
+    def test_a_matcher_that_gives_a_generator_stops_the_run_with_exit_4(self):
+        # the generator's text holds its address, so the reason is asserted on each side of it
+        self.assert_matcher_stops_the_run("def refused(text):\n    yield ('ab', 'commit')\n",
+                                          self.FAILS[:-1] % (self.matcher, ANTHROPIC[0], "it gives <generator object "
+                                                             "refused at 0x"), self.NO_LIST + ")")
+
+    def test_a_keyboard_interrupt_in_the_matcher_is_never_taken_for_its_fault(self):
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        before = self.snapshot()
+        interrupts = "class Interrupts(Exception):\n    def __str__(self):\n        raise KeyboardInterrupt\n\n\n"
+        for why, text in (("refused raises it", "def refused(text):\n    raise KeyboardInterrupt\n"),
+                          ("the text of an error refused raises raises it",
+                           interrupts + "def refused(text):\n    raise Interrupts()\n"),
+                          ("the module raises it while it loads", "raise KeyboardInterrupt\n")):
+            with self.subTest(why=why):
+                self.put_matcher(text)
+                with self.assertRaises(KeyboardInterrupt):
+                    self.apply(*self.both())
+                self.assertEqual(self.snapshot(), before)
+
+    def test_the_own_line_with_the_replaced_id_replaced_takes_the_place_before_the_one_that_keeps_it(self):
+        # lib/Copy.v holds two own lines for lib/Src.v's line, each with the removed name taken out: one with the
+        # replaced commit id replaced, and one with it kept
+        line = self.AT_FOR % (INTERNAL[:12], PRIVATE)
+        own = self.AT_FOR.replace(" for %s harness", " for harness")
+        swapped, kept = own % self.REPLACEMENT, own % INTERNAL[:12]
+        self.put_sources(("name", PRIVATE), replaced=[("commit", INTERNAL, self.REPLACEMENT)])
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([self.NAMES, swapped, kept])
+        rc, out = self.apply(*self.sources())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:5], ANTHROPIC + [swapped, self.NAMES, kept])
+
+    def test_the_commit_ids_sentence_does_not_cover_a_name_taken_out_beside_them(self):
+        # the record removes a commit id and a name; lib/Copy.v carries the sentence that names commit ids alone, and
+        # the line with both taken out: no line names both kinds, so the source's line is taken
+        line = "(* Modified by Theorem Labs, 2026-10: ported at %s by %s. *)" % (INTERNAL[:12], PRIVATE)
+        self.put_sources(("commit", INTERNAL[:12]), ("name", PRIVATE))
+        self.write("lib/Src.v", ANTHROPIC + [line] + code("src", 40))
+        self.copy_of_src([REPLACED, "(* Modified by Theorem Labs, 2026-10: ported. *)"])
+        self.assert_refused(line, "%s (commit), %s (name)" % (INTERNAL[:12], PRIVATE))
+
+    def test_a_word_at_the_start_of_the_text_is_found(self):
+        self.assertEqual(mf.word_spans("ab cd", ["ab"]), [(0, 2)])
+
+    def test_each_of_two_adjacent_places_of_a_one_character_word_is_found(self):
+        self.assertEqual(mf.word_spans("(* xx *)", ["x"]), [(3, 4), (4, 5)])
+
+    def test_two_adjacent_replaced_words_are_both_replaced(self):
+        self.assertEqual(mf.swapped("(* abcd *)", [("ab", "P"), ("cd", "Q")]), "(* PQ *)")
+
+    def test_the_own_line_with_the_word_alone_taken_out_takes_the_place_before_the_one_without_its_parentheses(self):
+        # lib/Copy.v holds two own lines for lib/Src.v's line: one with the id alone taken out, one with the id and its
+        # parentheses
+        form = "(* Modified by Theorem Labs, 2026-10: follows the shared form%s: four fields. *)"
+        alone, grouped = form % " ()", form % ""
+        self.put_sources(("commit", INTERNAL))
+        self.write("lib/Src.v", ANTHROPIC + [form % (" (%s)" % INTERNAL[:12])] + code("src", 40))
+        self.copy_of_src([REMOVED, grouped, alone])
+        rc, out = self.apply(*self.sources())
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read("lib/Copy.v").split("\n")[:5], ANTHROPIC + [alone, REMOVED, grouped])
+
+    def test_a_record_that_is_missing_or_not_utf8_is_refused_with_exit_4(self):
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        for why, data, says in (("no such file", None, "copy-sources.tsv is missing"),
+                                ("a byte that is not UTF-8", b"\xff\xfe" + mf.COPY_SOURCES_HEADER.encode() + b"\n",
+                                 "copy-sources.tsv cannot be read: 'utf-8' codec can't decode byte 0xff in position 0: "
+                                 "invalid start byte")):
+            with self.subTest(why=why):
+                if data is None:
+                    with contextlib.suppress(FileNotFoundError):
+                        os.remove(self.record_file)
+                else:
+                    with open(self.record_file, "wb") as f:
+                        f.write(data)
+                before = self.snapshot()
+                for run in (lambda: self.apply(*self.sources()), lambda: self.check(*self.sources())):
+                    rc, out = run()
+                    self.assertEqual(rc, 4, out)
+                    self.assertIn(says, out)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_only_apply_takes_the_matcher(self):
+        self.put_sources()
+        for args in ((self.layout.record, "--record"), ("--check",), ("--top", self.top, "out.tsv")):
+            with self.subTest(args=args):
+                rc, out = self.cli(*args, "--publication-matcher", self.matcher)
+                self.assertEqual(rc, 2, out)
+                self.assertIn("--publication-matcher is read only by --apply's refusal: it takes --apply", out)
+
+    def test_check_gives_the_record_to_each_of_its_runs(self):
+        self.put_sources(("commit", INTERNAL[:12]))
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        real, runs = subprocess.Popen, []
+
+        def popen(cmd, *args, **kwargs):
+            if isinstance(cmd, list) and cmd[1:2] == ["-I"]:
+                runs.append(cmd)
+            return real(cmd, *args, **kwargs)
+
+        with mock.patch.object(mf.subprocess, "Popen", popen):
+            rc, out = self.call("--check", "--top", self.top, "--copy-sources", os.path.relpath(self.record_file))
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(len(runs), 2, out)
+        for cmd in runs:
+            self.assertIn("--copy-sources", cmd, cmd)
+            self.assertEqual(cmd[cmd.index("--copy-sources") + 1], self.record_file, cmd)
+
+    def test_without_either_option_a_run_is_as_on_a_release_tree(self):
+        # the scratch checkout holds the generator, the lexer and the unit, and no publication tool, as a release's
+        # tree holds none
+        self.copy_of_src([REMOVED, WITHOUT_ID])
+        rc, out = self.refresh("--apply")
+        self.assertEqual(rc, 0, out)
+        made = next(r for r in self.rows() if r[0] == "lib/Copy.v")[7]
+        self.assertEqual(self.read("lib/Copy.v"),
+                         "\n".join(ANTHROPIC + [WITH_ID, REMOVED, WITHOUT_ID, made] + code("src", 40)) + "\n")
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_the_shipped_generator_names_no_internal_folder(self):
+        # a release carries dev/licence/made_from.py and its fixed block, which every unit file holds
+        with open(SCRIPT, encoding="utf-8") as f:
+            text = f.read()
+        self.assertNotIn("dev/stream", text)
+        self.assertNotIn("dev/stream", mf.FIXED_BLOCK)
+
+
+class ExampleRecordCopies(Tree):
+    """The copies that copy-sources-example.tsv names, in a unit projects/p/h made for them."""
+    unit = ("p", "h")
+
+    def test_apply_with_the_example_record_moves_doubles_and_drops_no_line(self):
+        copies = {}
+        for name, line, own, said in (
+                ("Kinds", ("(* Modified by Theorem Labs, 2026-10: ported at %s (AGENT-A 01:00Z / 01:05Z) by AGENT-B's\n"
+                           "   team. *)" % ("8" * 12)), "(* Modified by Theorem Labs, 2026-10: ported by team. *)",
+                 ["(* Modified by Theorem Labs, 2026-11: internal commit ids and agent ids in comments removed. *)"]),
+                ("Name", "(* Modified by Theorem Labs, 2026-10: restated for TEAM-X, the harness. *)",
+                 "(* Modified by Theorem Labs, 2026-10: restated for the harness. *)",
+                 ["(* Modified by Theorem Labs, 2026-11: internal names in comments removed. *)"]),
+                ("Rep", "(* Modified by Theorem Labs, 2026-10: ported at %s; restated. *)" % ("3" * 12),
+                 "(* Modified by Theorem Labs, 2026-10: ported at example/proofs@%s; restated. *)" % ("a" * 12),
+                 [REPLACED]),
+                ("Amb", TRAIL.replace("checked again", "kept"), TRAIL.replace("checked again", "kept"), [])):
+            self.write("lib/S%s.v" % name, ANTHROPIC + [line, TRAIL] + code(name.lower(), 40))
+            copies["lib/%s.v" % name] = ([own, TRAIL] + said, code(name.lower(), 40), True)
+        self.born(Kinds=2, Name=2, Rep=2, Amb=2, SKinds=1, SName=1, SRep=1, SAmb=1)
+        assert_written_as_it_was(self, copies, ("--copy-sources", EXAMPLE))
+
+
+
 class HistoryNamed(Tree):
     """A history row whose source carries no licence lines yet: no KeyError; the named file waits until its source is
     licensed in the run and is then made from it, and when the source never is, the wait fails at the end and the rule
@@ -750,8 +1934,8 @@ class HistoryNamed(Tree):
                   "comments or blank lines changed. *)")
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Mid.v; 12 of its 12 lines "
                 "of code are new or changed and 40 lines of the source are left out. *)")
-        self.assertEqual(rows["lib/Early.v"], ["lib/Early.v", "0", "0", "12", "0.000", "lib/Mid.v",
-                                               "made from (history)", made])
+        self.assertEqual(rows["lib/Early.v"][5:], ["lib/Mid.v", "made from (history)", made])
+        self.assertEqual(rows["lib/Early.v"][3], "12")
         self.assertEqual(self.read("lib/Mid.v"), "\n".join(ANTHROPIC + [copied] + code("src", 40)) + "\n")
         self.assertEqual(self.read("lib/Early.v"), "\n".join(ANTHROPIC + [copied, made] + code("early", 12)) + "\n")
 
@@ -768,10 +1952,14 @@ def relocated(path):
 
 
 class Origins(unittest.TestCase):
-    """What names a file's origin, read from its text alone (origins_named)."""
+    """What names a file's origin, read from its text alone (origins_named), and a file of another fuzz target
+    (far_named, OSSV-552's R4)."""
 
     def named(self, *lines):
         return mf.origins_named("\n".join(list(lines) + code("x", 2)), UNIT)
+
+    def there(self, *lines):
+        return mf.far_named("\n".join(list(lines) + code("x", 2)), UNIT)
 
     def test_derive_y_first_form_far_down_and_split_over_lines(self):
         # read however far down the opening comments go (lib/AU/YFk0g.v of curl/fuzz_fnmatch has its derive_y line at
@@ -811,13 +1999,28 @@ class Origins(unittest.TestCase):
         self.assertEqual(self.named("(* never closed", relocated("lib/A/X.v")), [])
 
     def test_paths_that_name_no_file_of_the_unit(self):
-        self.assertEqual(self.named("(* Relocated from lib/A/X.v at 3b7a474b88e by wlreloc.py *)"), [])
+        self.assertEqual(self.named("(* Relocated from lib/A/X.v at 0123abc4567 by wlreloc.py *)"), [])
         self.assertEqual(self.named("(* Relocated from lib/A/X.v at abcdef by hand *)"), ["lib/A/X.v"])   # 6 digits
-        self.assertEqual(self.named(relocated("proofs/other/fuzz_other/lib/A/X.v")), [])
+        # R4: a path of another fuzz target, in either layout, names no file of the unit, and names the file there,
+        # spelled proofs/<p>/<h>/<rest>; a path of proofs/lib/, or of the unit, names none there
+        for path in ("proofs/other/fuzz_other/lib/A/X.v", "projects/other/fuzz_other/proofs/lib/A/X.v"):
+            self.assertEqual(self.named(relocated(path)), [])
+            self.assertEqual(self.there(relocated(path)), ["proofs/other/fuzz_other/lib/A/X.v"])
         self.assertEqual(self.named(relocated("proofs/lib/A/X.v")), [])
+        self.assertEqual(self.there(relocated("proofs/lib/A/X.v")), [])
         self.assertEqual(self.named(relocated("proofs/demo/fuzz_demo/lib/A/X.v")), ["lib/A/X.v"])
         self.assertEqual(self.named(relocated("projects/demo/fuzz_demo/proofs/lib/A/X.v;")), ["lib/A/X.v"])
-        self.assertEqual(self.named(relocated("projects/other/fuzz_other/proofs/lib/A/X.v")), [])
+        self.assertEqual(self.there(relocated("projects/demo/fuzz_demo/proofs/lib/A/X.v;")), [])
+
+    def test_a_path_of_another_fuzz_target_outside_its_proofs_folder_names_nothing_there(self):
+        # R4: the path's rest is not under provenance/, and no part of it is empty, `.` or `..`, which could name a
+        # file outside that folder, a file of the unit among them
+        for path in ("proofs/other/fuzz_other/provenance/X.v", "projects/other/fuzz_other/proofs/provenance/X.v",
+                     "proofs/other/fuzz_other/../../demo/fuzz_demo/lib/X.v", "proofs/other/fuzz_other/lib//X.v",
+                     "proofs/other/fuzz_other/./lib/X.v", "proofs/other/fuzz_other", "projects/other/fuzz_other/X.v"):
+            with self.subTest(path=path):
+                self.assertEqual(self.there(relocated(path)), [])
+                self.assertEqual(self.there("(* copied from %s *)" % path), [])
 
     def test_a_path_that_the_comment_s_close_ends(self):
         # R4: a `Relocated from` line names its origin when its path is a file of the unit.  When the comment closes
@@ -828,10 +2031,10 @@ class Origins(unittest.TestCase):
     def test_a_path_at_a_commit_in_parentheses(self):
         # R4: ` (at <commit>)` after the path, as ` at <commit>` after it, is the path at another commit and names
         # no origin: its digits in either case, the comment's close right after it, and in derive_y's second form
-        self.assertEqual(self.named("(* Relocated from lib/A/X.v (at 904d53323840) by wlreloc.py *)"), [])
-        self.assertEqual(self.named("(* Relocated from lib/A/X.v (at 904D533)*)"), [])
-        self.assertEqual(self.named("(* Relocated from lib/A/X.v at 3b7a474b88e*)"), [])
-        self.assertEqual(self.named("(* Modified by X: copied from proofs/demo/fuzz_demo/lib/A/X.v (at 904d53323840) "
+        self.assertEqual(self.named("(* Relocated from lib/A/X.v (at 0123abcd4567) by wlreloc.py *)"), [])
+        self.assertEqual(self.named("(* Relocated from lib/A/X.v (at 0123ABC)*)"), [])
+        self.assertEqual(self.named("(* Relocated from lib/A/X.v at 0123abc4567*)"), [])
+        self.assertEqual(self.named("(* Modified by X: copied from proofs/demo/fuzz_demo/lib/A/X.v (at 0123abcd4567) "
                                     "by derive_y.py *)"), [])
         self.assertEqual(self.named("(* Relocated from lib/A/X.v (at abcdef) by hand *)"), ["lib/A/X.v"])   # 6 digits
 
@@ -913,6 +2116,25 @@ class Cases(Tree):
     def text(self, *parts):
         return "\n".join(x for part in parts for x in part) + "\n"
 
+    def deep_checkout(self):
+        """A copy of the scratch checkout in a folder 3550 bytes below the root of the file system, folders of 200
+        bytes and one shorter, under the checkout's top (that chain itself left out of the copy): (that folder, the unit
+        file in it).  It is made from the folder above it, by paths relative to that folder, since a path of 4096 bytes
+        or more from the root cannot be given to the system."""
+        deep = self.top
+        while len(os.fsencode(deep)) + 201 < 3550:
+            deep = os.path.join(deep, "d" * 200)
+        deep = os.path.join(deep, "e" * (3550 - len(os.fsencode(deep)) - 1))
+        os.makedirs(os.path.dirname(deep))
+        here = os.getcwd()
+        os.chdir(os.path.dirname(deep))
+        try:
+            shutil.copytree(self.top, os.path.basename(deep),
+                            ignore=lambda d, names: ["d" * 200] if d == self.top else [])
+        finally:
+            os.chdir(here)
+        return deep, os.path.join(deep, os.path.relpath(self.unit_file, self.top))
+
     def case1(self, k=""):
         # a derive_y copy whose origin is younger than it by first-added.tsv, and a second Anthropic copy that holds
         # all of it, where the origin holds a third
@@ -921,11 +2143,14 @@ class Cases(Tree):
                    Copy=[derived("lib/%sOrig.v" % k)] + code(k + "a", 20) + code(k + "c", 40))
 
     def case6(self, k=""):
-        # origins the run does not license: written here, borderline, left bare (twice); and a tagged file
+        # origins the run does not license: written here, borderline, left bare (twice); and a tagged file.  lib/B.v
+        # and lib/P1.v hold 10 lines of lib/Orig.v one at a time, each followed by a line of their own: below the rule,
+        # and borderline by it
         a = code(k + "a", 40)
         self.files(k, dict(Orig=1, W=2, B=2, L=2, L2=2, P1=2, P2=2, P3=2, P4=2, T=2),
-                   Orig=ANTHROPIC + a, W=code(k + "w", 10), B=a[:5] + code(k + "b", 10), L=code(k + "l", 10),
-                   L2=a[10:], P1=[relocated("lib/%sW.v" % k)] + a[:5] + code(k + "p", 10),
+                   Orig=ANTHROPIC + a, W=code(k + "w", 10), B=interleaved(a[:10], code(k + "b", 10)),
+                   L=code(k + "l", 10), L2=a[10:],
+                   P1=[relocated("lib/%sW.v" % k)] + interleaved(a[:10], code(k + "p", 10)),
                    P2=[relocated("lib/%sB.v" % k)] + code(k + "q", 10),
                    P3=[relocated("lib/%sL.v" % k)] + code(k + "s", 10),
                    P4=[relocated("lib/%sL2.v" % k)] + code(k + "u", 10),
@@ -948,16 +2173,17 @@ class Cases(Tree):
                    P=[relocated("lib/%sMid.v" % k)] + code(k + "m", 10) + code(k + "p", 5))
 
     def case12(self, k=""):
-        # Q holds 31 distinctive lines of R and a block of its own; P holds Q's own block and a run of 6 lines of R
+        # Q holds 31 lines of R and a block of its own; P holds Q's own block and 6 lines of R in a row
         self.files(k, dict(R=1, Q=2, P=3),
                    R=ANTHROPIC + code(k + "r", 40), Q=code(k + "r", 31) + code(k + "q", 40),
                    P=code(k + "q", 40) + code(k + "r", 6))
 
     def case13(self, k="", equal=False):
-        # P and Q share a block R lacks, and each holds a block of R: Q's the longer, or the two of equal length
+        # P and Q share a block R lacks, and each holds a block of R: Q's the longer, or, when equal, the same block of
+        # R, so that the two tie
         r = code(k + "r", 80)
         self.files(k, dict(R=1, Q=2, P=2),
-                   R=ANTHROPIC + r, Q=r[:40] + code(k + "s", 40), P=r[40:80 if equal else 72] + code(k + "s", 40))
+                   R=ANTHROPIC + r, Q=r[:40] + code(k + "s", 40), P=(r[:40] if equal else r[40:72]) + code(k + "s", 40))
 
     def case_bare_origin(self, k=""):
         # a file with Anthropic's tag alone whose origin is left bare, overruling the source the rule finds for it
@@ -968,7 +2194,7 @@ class Cases(Tree):
 
     def case_tagged_origin(self, k=""):
         # a file that names an origin with Anthropic's tag alone, which the run finds written here, and that holds a
-        # block of 40 distinctive lines of a file with Anthropic's lines that the origin lacks
+        # block of 40 lines of a file with Anthropic's lines that the origin lacks
         self.files(k, dict(X=1, O=2, P=2), X=ANTHROPIC + code(k + "x", 40), O=[mf.APACHE_TAG] + code(k + "o", 10),
                    P=[relocated("lib/%sO.v" % k)] + code(k + "x", 40) + code(k + "p", 10))
 
@@ -1061,14 +2287,15 @@ class NamedOrigin(Cases):
         # younger than lib/Copy.v; the derive_y line names lib/Orig.v, so that is its source
         self.case1()
         rows, _ = self.out(apply=True)
-        self.assertEqual(rows["lib/Copy.v"], ["lib/Copy.v", "20", "20", "60", "0.333", "lib/Orig.v",
-                                              "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Copy.v"][5:], ["lib/Orig.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Copy.v"][3], "60")
         self.assertEqual(self.read("lib/Copy.v"), self.text(ANTHROPIC, [derived("lib/Orig.v")], code("a", 20),
                                                             code("c", 40)))
         # without the derive_y line the rule takes the copy that scores higher
         self.write("lib/Copy.v", code("a", 20) + code("c", 40))
         rows, _ = self.out()
-        self.assertEqual(rows["lib/Copy.v"][1:7], ["60", "60", "60", "1.000", "lib/Near.v", "made from (block)"])
+        self.assertEqual(rows["lib/Copy.v"][5:7], ["lib/Near.v", "made from (block)"])
+        self.assertEqual(rows["lib/Copy.v"][3], "60")
 
     def test_case_2_derive_y_second_form_of_the_layout_before_projects(self):
         self.case1()
@@ -1076,8 +2303,8 @@ class NamedOrigin(Cases):
                                   "its module names and addresses changed by derive_y.py. *)"]
                    + code("a", 20) + code("c", 40))
         rows, _ = self.out()
-        self.assertEqual(rows["lib/Copy.v"][1:], ["20", "20", "60", "0.333", "lib/Orig.v", "made from (named origin)",
-                                                  "-"])
+        self.assertEqual(rows["lib/Copy.v"][5:], ["lib/Orig.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Copy.v"][3], "60")
         # the generator reads the layout before projects/ as tools/oft/layout.py canonical does, without loading it
         spec = importlib.util.spec_from_file_location("oft_layout", os.path.join(REPO, "tools", "oft", "layout.py"))
         layout = importlib.util.module_from_spec(spec)
@@ -1088,7 +2315,25 @@ class NamedOrigin(Cases):
             with self.subTest(path=path):
                 self.assertEqual(mf.new_layout(path), layout.canonical(path))
         self.assertEqual(mf.origin_path("proofs/demo/fuzz_demo/lib/Orig.v", UNIT), "lib/Orig.v")
+        # R4: a path of another fuzz target is no path of the unit, and names the file there, spelled as a row's source
+        # column spells it, from either layout
         self.assertIsNone(mf.origin_path("proofs/other/fuzz_other/lib/Orig.v", UNIT))
+        for path in ("proofs/other/fuzz_other/lib/Orig.v", "projects/other/fuzz_other/proofs/lib/Orig.v"):
+            self.assertEqual(mf.far_path(path, UNIT), "proofs/other/fuzz_other/lib/Orig.v")
+        self.assertIsNone(mf.far_path("proofs/demo/fuzz_demo/lib/Orig.v", UNIT))
+        # a path of another fuzz target at which no file can be names no file there, decided from the path alone, before
+        # any test of a checkout (far_path): one with a NUL, or with a part of more than 255 bytes as UTF-8, counted in
+        # bytes and not in characters ("\u00e9" is two); a part of 255 bytes names the file.  And a file is decided for
+        # naming a path there only when a file can be at it (names_another, decides): a Modified by comment over several
+        # lines at line 1, which the other three kinds leave undecided, then a Relocated from line
+        for part in ("O\x00.v", "O" * 254 + ".v", "\u00e9" * 127 + ".v"):
+            self.assertIsNone(mf.far_path(far("lib/" + part), UNIT), "%d bytes: %r" % (len(part.encode()), part[:4]))
+        for part in ("O" * 253 + ".v", "\u00e9" * 126 + "O.v"):
+            self.assertEqual(mf.far_path(far("lib/" + part), UNIT), far("lib/" + part), len(part.encode()))
+        for n, decided in ((253, True), (254, False)):
+            text = "\n".join(MULTI + ["(* Relocated from %s *)" % far("lib/" + "O" * n + ".v")] + code("x", 2))
+            with self.subTest(part_bytes=n + 2):
+                self.assertEqual((mf.names_another(text, UNIT), mf.decides(text, UNIT)), (decided, decided))
 
     def test_case_3_relocated_from_at_the_start_of_a_comment(self):
         a = code("a", 40)
@@ -1100,10 +2345,11 @@ class NamedOrigin(Cases):
                    Low=["(* Modified by Theorem Labs, 2026-10: relocated from lib/Orig.v by hand. *)"]
                    + a[20:30] + code("l", 10))
         rows, _ = self.out()
-        self.assertEqual(rows["lib/Rel.v"][1:], ["10", "10", "20", "0.500", "lib/Orig.v", "made from (named origin)",
-                                                 "-"])
+        self.assertEqual(rows["lib/Rel.v"][5:], ["lib/Orig.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Rel.v"][3], "20")
         for p in ("lib/Mid.v", "lib/Low.v"):   # by the rule
-            self.assertEqual(rows[p][1:7], ["10", "10", "20", "0.500", "lib/Orig.v", "made from (share)"], p)
+            self.assertEqual(rows[p][5:7], ["lib/Orig.v", "made from (share)"], p)
+            self.assertEqual(rows[p][3], "20", p)
 
     def test_case_4_lines_that_name_no_origin(self):
         # each such file is decided by the rule: lib/Orig.v holds all of it, so `made from (block)` with a line
@@ -1111,8 +2357,8 @@ class NamedOrigin(Cases):
                    Neg=code("a", 40))
         self.write("provenance/Old.v", code("a", 40))
         for name, lines in (
-                ("at a commit", ["(* Relocated from lib/Orig.v at 3b7a474b88e by wlreloc.py (by symbol). *)"]),
-                ("a commit before it", ["(* Relocated from (origin/cold/port-fm-rtscan f8664b31b9c, "
+                ("at a commit", ["(* Relocated from lib/Orig.v at 0123abc4567 by wlreloc.py (by symbol). *)"]),
+                ("a commit before it", ["(* Relocated from (origin/cold/port-fm-rtscan 0123abc89ef, "
                                         "proofs/demo/fuzz_demo/lib/Orig.v) to the ASan image. *)"]),
                 ("another unit", [relocated("proofs/other/fuzz_other/lib/Orig.v")]),
                 ("no file", [relocated("lib/Missing.v")]),
@@ -1123,7 +2369,8 @@ class NamedOrigin(Cases):
             with self.subTest(name=name):
                 self.write("lib/Neg.v", lines + code("a", 40))
                 rows, out = self.out()
-                self.assertEqual(rows["lib/Neg.v"][1:7], ["40", "40", "40", "1.000", "lib/Orig.v", "made from (block)"])
+                self.assertEqual(rows["lib/Neg.v"][5:7], ["lib/Orig.v", "made from (block)"])
+                self.assertEqual(rows["lib/Neg.v"][3], "40")
                 self.assertTrue(rows["lib/Neg.v"][7].startswith("(* Modified by Theorem Labs, 2026-11: copied from "))
                 if name == "two origins":
                     self.assertIn("made_from.py: lib/Neg.v names 2 origins, lib/Orig.v and lib/Two.v: it names none",
@@ -1139,30 +2386,41 @@ class NamedOrigin(Cases):
         rows, out = self.out(apply=True)
         self.assertIn("made_from.py: a cycle of named origins, lib/X.v and lib/Y.v: each of them may stop waiting for "
                       "its origin when the run stalls", out)
-        self.assertEqual(rows["lib/X.v"][1:7], ["40", "40", "40", "1.000", "lib/Orig.v", "made from (block)"])
-        self.assertEqual(rows["lib/Y.v"][1:], ["40", "40", "40", "1.000", "lib/X.v", "made from (named origin)", "-"])
-        self.assertEqual(rows["lib/Z.v"][1:], ["0", "0", "10", "0.000", "lib/X.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/X.v"][5:7], ["lib/Orig.v", "made from (block)"])
+        self.assertEqual(rows["lib/X.v"][3], "40")
+        self.assertEqual(rows["lib/Y.v"][5:], ["lib/X.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Y.v"][3], "40")
+        self.assertEqual(rows["lib/Z.v"][5:], ["lib/X.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Z.v"][3], "10")
         x = self.read("lib/X.v").split("\n")
         self.assertEqual(self.read("lib/Z.v"), self.text(x[:3], [relocated("lib/X.v")], code("z", 10)))
         self.assertEqual(self.read("lib/Y.v"), self.text(x[:3], [relocated("lib/X.v")], a))
 
     def test_case_6_an_origin_the_run_does_not_license(self):
-        # the file takes its origin's decision, with its own counts and best source; a left-bare origin's reason
+        # the file takes its origin's decision, with its own counts and best source; a left-bare origin's reason.
+        # lib/P1.v, which the rule alone would find borderline against lib/Orig.v, as it finds lib/B.v, takes lib/W.v's
+        # decision with lib/Orig.v, its own best source
         self.case6()
         rows, _ = self.out(apply=True)
         reason, reason2 = "ours: written for this test, not copied", "ours: not copied from lib/Orig.v"
-        self.assertEqual(rows["lib/W.v"][1:], ["0", "0", "10", "0.000", "-", "written here", ""])
-        self.assertEqual(rows["lib/B.v"][1:], ["5", "5", "15", "0.333", "lib/Orig.v", "borderline: written here", ""])
-        self.assertEqual(rows["lib/L.v"][1:], ["0", "0", "10", "0.000", "-", "left bare", reason])
-        self.assertEqual(rows["lib/L2.v"][1:], ["30", "30", "30", "1.000", "lib/Orig.v",
-                                                "left bare (overrules made from (block))", reason2])
-        self.assertEqual(rows["lib/P1.v"][1:], ["5", "5", "15", "0.333", "lib/Orig.v", "written here", ""])
-        self.assertEqual(rows["lib/P2.v"][1:], ["0", "0", "10", "0.000", "-", "borderline: written here", ""])
-        self.assertEqual(rows["lib/P3.v"][1:], ["0", "0", "10", "0.000", "-", "left bare", reason])
-        self.assertEqual(rows["lib/P4.v"][1:], ["0", "0", "10", "0.000", "-", "left bare (overrules made from (block))",
-                                                reason2])
-        self.assertEqual(rows["lib/T.v"][1:], ["0", "0", "10", "0.000", "-",
-                                               "written here (Apache-2.0 OR MIT tag becomes MIT)", ""])
+        self.assertEqual(rows["lib/W.v"][5:], ["-", "written here", ""])
+        self.assertEqual(rows["lib/W.v"][3], "10")
+        self.assertEqual(rows["lib/B.v"][5:], ["lib/Orig.v", "borderline: written here", ""])
+        self.assertEqual(rows["lib/B.v"][3], "20")
+        self.assertEqual(rows["lib/L.v"][5:], ["-", "left bare", reason])
+        self.assertEqual(rows["lib/L.v"][3], "10")
+        self.assertEqual(rows["lib/L2.v"][5:], ["lib/Orig.v", "left bare (overrules made from (block))", reason2])
+        self.assertEqual(rows["lib/L2.v"][3], "30")
+        self.assertEqual(rows["lib/P1.v"][5:], ["lib/Orig.v", "written here", ""])
+        self.assertEqual(rows["lib/P1.v"][3], "20")
+        self.assertEqual(rows["lib/P2.v"][5:], ["-", "borderline: written here", ""])
+        self.assertEqual(rows["lib/P2.v"][3], "10")
+        self.assertEqual(rows["lib/P3.v"][5:], ["-", "left bare", reason])
+        self.assertEqual(rows["lib/P3.v"][3], "10")
+        self.assertEqual(rows["lib/P4.v"][5:], ["-", "left bare (overrules made from (block))", reason2])
+        self.assertEqual(rows["lib/P4.v"][3], "10")
+        self.assertEqual(rows["lib/T.v"][5:], ["-", "written here (Apache-2.0 OR MIT tag becomes MIT)", ""])
+        self.assertEqual(rows["lib/T.v"][3], "10")
         self.assertEqual(self.read("lib/T.v"), self.text([mf.MIT_TAG, relocated("lib/W.v")], code("t", 10)))
         for p in ("P1", "P2", "P3", "P4"):   # nothing written
             self.assertFalse(mf.ANTHROPIC.search(self.read("lib/%s.v" % p)), p)
@@ -1172,20 +2430,22 @@ class NamedOrigin(Cases):
         self.files("", dict(Orig=1, M=2, P=2), Orig=ANTHROPIC + a, M=[mf.MIT_TAG] + a, P=[relocated("lib/M.v")] + a)
         rows, _ = self.out()
         self.assertNotIn("lib/M.v", rows)   # a file the run does not decide
-        self.assertEqual(rows["lib/P.v"][1:7], ["40", "40", "40", "1.000", "lib/Orig.v", "made from (block)"])
+        self.assertEqual(rows["lib/P.v"][5:7], ["lib/Orig.v", "made from (block)"])
+        self.assertEqual(rows["lib/P.v"][3], "40")
 
     def test_case_8_history_wins(self):
         self.case8()
         rows, _ = self.out(apply=True)
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/H.v; 40 of its 50 lines of "
                 "code are new or changed and 30 lines of the source are left out. *)")
-        self.assertEqual(rows["lib/P.v"][1:], ["10", "10", "50", "0.200", "lib/H.v",
-                                               "made from (history; it names lib/Orig.v)", made])
+        self.assertEqual(rows["lib/P.v"][5:], ["lib/H.v", "made from (history; it names lib/Orig.v)", made])
+        self.assertEqual(rows["lib/P.v"][3], "50")
         self.assertEqual(self.read("lib/P.v"), self.text(ANTHROPIC, [derived("lib/Orig.v"), made], code("a", 40),
                                                          code("h", 10)))
         # a history source never licensed: the wait fails, and the file takes its named origin
         self.assertEqual(rows["lib/W.v"][6], "written here")
-        self.assertEqual(rows["lib/Q.v"][1:], ["0", "0", "10", "0.000", "lib/Orig.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Q.v"][5:], ["lib/Orig.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/Q.v"][3], "10")
         self.assertEqual(self.read("lib/Q.v"), self.text(ANTHROPIC, [relocated("lib/Orig.v")], code("q", 10)))
 
     def test_a_failed_history_row_and_a_named_origin_are_decided_together_against_one_a(self):
@@ -1201,9 +2461,9 @@ class NamedOrigin(Cases):
             self.case_failed_history(name=name)
             rows, _ = self.out()
             got.append((rows["lib/%s.v" % name][5:7], rows["lib/S.v"][5:7]))
-            self.assertEqual(rows["lib/B.v"][1:], ["30", "30", "40", "0.750", "lib/R.v",
-                                                   "left bare (overrules made from (named origin))",
+            self.assertEqual(rows["lib/B.v"][5:], ["lib/R.v", "left bare (overrules made from (named origin))",
                                                    "ours: not copied from lib/R.v"])
+            self.assertEqual(rows["lib/B.v"][3], "40")
             os.remove(os.path.join(self.top, self.root, "lib/%s.v" % name))
         self.assertEqual(got[0], got[1])
         self.assertEqual(got[0], (["lib/R.v", mf.NAMED], ["lib/R.v", mf.NAMED]))
@@ -1228,8 +2488,10 @@ class NamedOrigin(Cases):
         # written here, and --check after --apply found it made from (named origin)
         self.case_cycle()
         rows, out = self.apply_then_check()
-        self.assertEqual(rows["lib/A.v"][1:7], ["40", "40", "40", "1.000", "lib/X.v", "made from (block)"])
-        self.assertEqual(rows["lib/B.v"][1:], ["0", "0", "10", "0.000", "lib/A.v", mf.NAMED, "-"])
+        self.assertEqual(rows["lib/A.v"][5:7], ["lib/X.v", "made from (block)"])
+        self.assertEqual(rows["lib/A.v"][3], "40")
+        self.assertEqual(rows["lib/B.v"][5:], ["lib/A.v", mf.NAMED, "-"])
+        self.assertEqual(rows["lib/B.v"][3], "10")
         self.assertIn("made_from.py: a cycle of named origins, lib/A.v and lib/B.v: each of them may stop waiting for "
                       "its origin when the run stalls", out)
         a = self.read("lib/A.v").split("\n")
@@ -1245,8 +2507,8 @@ class NamedOrigin(Cases):
         # names, and its text for 1 says the record differs)
         self.case_cycle()
         self.finish()
-        self.forge("origins, cycle = named_origins(u, files, layout.unit)",
-                   "origins, cycle = named_origins(u, files, layout.unit)[0], {}")
+        self.forge("origins, cycle = named_origins(u, files)",
+                   "origins, cycle = named_origins(u, files)[0], {}")
         chain = "lib/A.v -> lib/B.v returns to lib/A.v"
         rc, out = self.run_plain(timeout=FORGED)
         self.assertEqual(rc, mf.DEFECT, out)
@@ -1283,11 +2545,12 @@ class NamedOrigin(Cases):
         self.case_broken_cycle()
         rows, _ = self.apply_then_check()
         reason = "ours: written for this test"
-        self.assertEqual(rows["lib/C.v"][1:7], ["40", "40", "40", "1.000", "lib/X.v", "made from (block)"])
-        self.assertEqual(rows["lib/B.v"][1:], ["0", "0", "10", "0.000", "lib/C.v",
-                                               "left bare (overrules made from (named origin))", reason])
-        self.assertEqual(rows["lib/A.v"][1:], ["0", "0", "10", "0.000", "-",
-                                               "left bare (overrules made from (named origin))", reason])
+        self.assertEqual(rows["lib/C.v"][5:7], ["lib/X.v", "made from (block)"])
+        self.assertEqual(rows["lib/C.v"][3], "40")
+        self.assertEqual(rows["lib/B.v"][5:], ["lib/C.v", "left bare (overrules made from (named origin))", reason])
+        self.assertEqual(rows["lib/B.v"][3], "10")
+        self.assertEqual(rows["lib/A.v"][5:], ["-", "left bare (overrules made from (named origin))", reason])
+        self.assertEqual(rows["lib/A.v"][3], "10")
 
     def test_a_cycle_with_a_tagged_file_waits_while_the_file_is_tagged(self):
         # lib/A.v -> lib/T.v -> lib/C.v -> lib/A.v, where lib/T.v carries Anthropic's tag alone: at the stall lib/A.v
@@ -1299,10 +2562,12 @@ class NamedOrigin(Cases):
         # lib/C.v borderline, and --check after --apply found it written here
         self.case_tagged_cycle()
         rows, _ = self.apply_then_check()
-        self.assertEqual(rows["lib/A.v"][1:], ["0", "0", "10", "0.000", "-", "written here", ""])
-        self.assertEqual(rows["lib/T.v"][1:], ["0", "0", "10", "0.000", "-",
-                                               "written here (Apache-2.0 OR MIT tag becomes MIT)", ""])
-        self.assertEqual(rows["lib/C.v"][1:], ["15", "15", "45", "0.333", "lib/X.v", "written here", ""])
+        self.assertEqual(rows["lib/A.v"][5:], ["-", "written here", ""])
+        self.assertEqual(rows["lib/A.v"][3], "10")
+        self.assertEqual(rows["lib/T.v"][5:], ["-", "written here (Apache-2.0 OR MIT tag becomes MIT)", ""])
+        self.assertEqual(rows["lib/T.v"][3], "10")
+        self.assertEqual(rows["lib/C.v"][5:], ["lib/X.v", "written here", ""])
+        self.assertEqual(rows["lib/C.v"][3], "45")
 
     def test_a_history_row_names_no_tagged_origin_that_the_run_does_not_license(self):
         # lib/B.v, left bare, takes lib/X.v by its history row; its named origin lib/T.v is a tagged file the run finds
@@ -1310,9 +2575,9 @@ class NamedOrigin(Cases):
         # either, as the run on the output of --apply decides it, and --check passes
         self.case_history_and_tagged_origin()
         rows, _ = self.apply_then_check()
-        self.assertEqual(rows["lib/B.v"][1:], ["0", "0", "10", "0.000", "lib/X.v",
-                                               "left bare (overrules made from (history))",
+        self.assertEqual(rows["lib/B.v"][5:], ["lib/X.v", "left bare (overrules made from (history))",
                                                "ours: written for this test"])
+        self.assertEqual(rows["lib/B.v"][3], "10")
         self.assertEqual(rows["lib/T.v"][6], "written here (Apache-2.0 OR MIT tag becomes MIT)")
 
     def test_a_history_row_comes_before_a_named_origin_when_both_are_licensed(self):
@@ -1324,8 +2589,8 @@ class NamedOrigin(Cases):
         rows, _ = self.apply_then_check()
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/H.v; 10 of its 10 lines of "
                 "code are new or changed and 10 lines of the source are left out. *)")
-        self.assertEqual(rows["lib/P.v"][1:], ["0", "0", "10", "0.000", "lib/H.v",
-                                               "made from (history; it names lib/O.v)", made])
+        self.assertEqual(rows["lib/P.v"][5:], ["lib/H.v", "made from (history; it names lib/O.v)", made])
+        self.assertEqual(rows["lib/P.v"][3], "10")
 
     def test_a_file_left_bare_takes_its_history_row_before_its_named_origin(self):
         # the same tree with lib/P.v left bare: a file left bare never stalls, so its history row waits to the end of
@@ -1333,9 +2598,9 @@ class NamedOrigin(Cases):
         # With the named origin first, its row overruled made from (named origin) lib/O.v
         self.case_history_and_origin(bare=True)
         rows, _ = self.apply_then_check()
-        self.assertEqual(rows["lib/P.v"][1:], ["0", "0", "10", "0.000", "lib/H.v",
-                                               "left bare (overrules made from (history; it names lib/O.v))",
+        self.assertEqual(rows["lib/P.v"][5:], ["lib/H.v", "left bare (overrules made from (history; it names lib/O.v))",
                                                "ours: written for this test"])
+        self.assertEqual(rows["lib/P.v"][3], "10")
 
     def test_case_9_apply_writes_the_origin_s_lines_and_no_made_from_line(self):
         # the origin's licence lines unchanged (a comment over several lines whole), then each of the file's own
@@ -1350,7 +2615,8 @@ class NamedOrigin(Cases):
                    Tag=[mf.APACHE_TAG, OWN, relocated("lib/Orig.v")] + a[20:30])
         rows, _ = self.out(apply=True)
         for p in ("lib/Bare.v", "lib/Mod.v", "lib/Tag.v"):
-            self.assertEqual(rows[p][1:], ["10", "10", "10", "1.000", "lib/Orig.v", "made from (named origin)", "-"], p)
+            self.assertEqual(rows[p][5:], ["lib/Orig.v", "made from (named origin)", "-"], p)
+            self.assertEqual(rows[p][3], "10", p)
         head = ANTHROPIC + MULTI + [same]
         self.assertEqual(self.read("lib/Bare.v"), self.text(head, [relocated("lib/Orig.v")], a[:10]))
         self.assertEqual(self.read("lib/Mod.v"), self.text(head, split, [OWN], a[10:20]))
@@ -1361,18 +2627,25 @@ class NamedOrigin(Cases):
         self.case10()
         rows, _ = self.out(apply=True)
         self.assertEqual(rows["lib/Mid.v"][5:7], ["lib/Src.v", "made from (block)"])
-        self.assertEqual(rows["lib/P.v"][1:], ["10", "10", "15", "0.667", "lib/Mid.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/P.v"][5:], ["lib/Mid.v", "made from (named origin)", "-"])
+        self.assertEqual(rows["lib/P.v"][3], "15")
         mid = self.read("lib/Mid.v").split("\n")
         self.assertEqual(mid[:2], ANTHROPIC)
         self.assertEqual(self.read("lib/P.v"), self.text(mid[:3], [relocated("lib/Mid.v")], code("m", 10),
                                                          code("p", 5)))
 
-    def test_case_11_an_origin_of_fewer_than_5_distinctive_lines(self):
-        # Unit.best gives no source below MIN_D distinctive lines; the row's counts are those of lcs_len
+    def test_case_11_an_origin_too_short_for_the_rule(self):
+        # an origin too short for the rule: lib/Orig.v holds each hash of lib/P.v, fewer than MIN_F of them, so the
+        # rule would give lib/P.v no best source.  Its named origin is its source all the same, and its counts are
+        # those of the measure against it, whatever their size
         short = code("a", 3) + ["Proof.", "  lia.", "Qed."]
         self.files("", dict(Orig=1, P=2), Orig=ANTHROPIC + short, P=[derived("lib/Orig.v")] + short)
         rows, _ = self.out()
-        self.assertEqual(rows["lib/P.v"][1:], ["6", "3", "6", "1.000", "lib/Orig.v", "made from (named origin)", "-"])
+        row = rows["lib/P.v"]
+        self.assertEqual(row[5:], ["lib/Orig.v", "made from (named origin)", "-"])
+        self.assertTrue(0 < int(row[2]) < mf.MIN_F, "held_distinctive below MIN_F (%d): %s"
+                        % (mf.MIN_F, "\t".join(row)))
+        self.assertEqual(row[3:5], ["6", "1.000"], "\t".join(row))
 
     def test_a_tagged_file_whose_origin_is_left_bare_over_a_source(self):
         # lib/P.v takes lib/O.v's decision, plain `left bare` since its own tag becomes MIT: no run decides it after
@@ -1381,10 +2654,10 @@ class NamedOrigin(Cases):
         self.case_bare_origin()
         rows, _ = self.apply_then_check()
         reason = "ours: not copied from lib/X.v"
-        self.assertEqual(rows["lib/O.v"][1:], ["40", "40", "40", "1.000", "lib/X.v",
-                                               "left bare (overrules made from (block))", reason])
-        self.assertEqual(rows["lib/P.v"][1:], ["0", "0", "10", "0.000", "-",
-                                               "left bare (Apache-2.0 OR MIT tag becomes MIT)", reason])
+        self.assertEqual(rows["lib/O.v"][5:], ["lib/X.v", "left bare (overrules made from (block))", reason])
+        self.assertEqual(rows["lib/O.v"][3], "40")
+        self.assertEqual(rows["lib/P.v"][5:], ["-", "left bare (Apache-2.0 OR MIT tag becomes MIT)", reason])
+        self.assertEqual(rows["lib/P.v"][3], "10")
         self.assertEqual(self.read("lib/P.v"), self.text([mf.MIT_TAG, relocated("lib/O.v")], code("p", 10)))
         self.assertEqual(self.read("lib/O.v"), self.text(code("a", 40)))
 
@@ -1396,9 +2669,10 @@ class NamedOrigin(Cases):
         rows, _ = self.out()
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/X.v; 10 of its 50 lines of "
                 "code are new or changed. *)")
-        self.assertEqual(rows["lib/P.v"][1:], ["40", "40", "50", "0.800", "lib/X.v", "made from (block)", made])
-        self.assertEqual(rows["lib/O.v"][1:], ["0", "0", "10", "0.000", "-",
-                                               "written here (Apache-2.0 OR MIT tag becomes MIT)", ""])
+        self.assertEqual(rows["lib/P.v"][5:], ["lib/X.v", "made from (block)", made])
+        self.assertEqual(rows["lib/P.v"][3], "50")
+        self.assertEqual(rows["lib/O.v"][5:], ["-", "written here (Apache-2.0 OR MIT tag becomes MIT)", ""])
+        self.assertEqual(rows["lib/O.v"][3], "10")
         applied, _ = self.apply_then_check()
         self.assertEqual(applied, rows)
         self.assertEqual(self.read("lib/P.v"), self.text(ANTHROPIC, [made, relocated("lib/O.v")], code("x", 40),
@@ -1417,8 +2691,10 @@ class NamedOrigin(Cases):
         rows, _ = self.apply_then_check()
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/X.v; 60 lines of the source "
                 "are left out. *)")
-        self.assertEqual(rows["lib/O.v"][1:], ["40", "40", "40", "1.000", "lib/X.v", "made from (block)", made])
-        self.assertEqual(rows["lib/P.v"][1:], ["0", "0", "60", "0.000", "lib/O.v", mf.NAMED, "-"])
+        self.assertEqual(rows["lib/O.v"][5:], ["lib/X.v", "made from (block)", made])
+        self.assertEqual(rows["lib/O.v"][3], "40")
+        self.assertEqual(rows["lib/P.v"][5:], ["lib/O.v", mf.NAMED, "-"])
+        self.assertEqual(rows["lib/P.v"][3], "60")
         o = self.read("lib/O.v").split("\n")
         self.assertEqual(o[:3], ANTHROPIC + [made])
         self.assertEqual(self.read("lib/P.v"), self.text(o[:3], [relocated("lib/O.v")], code("y", 60)))
@@ -1432,8 +2708,8 @@ class NamedOriginRecord(Cases):
     path, as drift."""
 
     def short_origin(self):
-        """test_case_11's tree: lib/P.v names lib/Orig.v, whose code is under 5 distinctive lines.  The text of lib/P.v,
-        as written."""
+        """test_case_11's tree: lib/P.v names lib/Orig.v, whose code is too short for the rule: it holds fewer than
+        MIN_F hashes of lib/P.v.  The text of lib/P.v, as written."""
         short = code("a", 3) + ["Proof.", "  lia.", "Qed."]
         self.files("", dict(Orig=1, P=2), Orig=ANTHROPIC + short, P=[derived("lib/Orig.v")] + short)
         return self.read("lib/P.v")
@@ -1562,15 +2838,16 @@ class OneAtATime(Cases):
     still undecided (cases 12 to 14)."""
 
     def test_case_12_a_file_licensed_in_the_run_is_a_source(self):
-        # lib/Q.v (31 distinctive lines of lib/R.v) joins first, being the stronger; then lib/P.v, which a run of 6
-        # lines of lib/R.v alone makes `made from (run of 6)` lib/R.v, holds lib/Q.v's own block of 40 lines and is
-        # made from it.  OSSV-400's generator decided both in its first loop over the files, whose
-        # sources were only the files with Anthropic's lines before the run, and did not decide a `made from` file
-        # again: lib/P.v was `made from (run of 6)` lib/R.v
+        # lib/Q.v (31 lines of lib/R.v) joins first, being the stronger; then lib/P.v, which holds 6 lines of lib/R.v in
+        # a row and lib/Q.v's own block of 40 lines, is made from lib/Q.v.  OSSV-400's generator decided both in its
+        # first loop over the files, whose sources were only the files with Anthropic's lines before the run, and did
+        # not decide a `made from` file again: lib/P.v was `made from (run of 6)` lib/R.v
         self.case12()
         rows, _ = self.out(apply=True)
-        self.assertEqual(rows["lib/Q.v"][1:7], ["31", "31", "71", "0.437", "lib/R.v", "made from (block)"])
-        self.assertEqual(rows["lib/P.v"][1:7], ["40", "40", "46", "0.870", "lib/Q.v", "made from (block)"])
+        self.assertEqual(rows["lib/Q.v"][5:7], ["lib/R.v", "made from (block)"])
+        self.assertEqual(rows["lib/Q.v"][3], "71")
+        self.assertEqual(rows["lib/P.v"][5:7], ["lib/Q.v", "made from (block)"])
+        self.assertEqual(rows["lib/P.v"][3], "46")
         q = self.read("lib/Q.v").split("\n")
         made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Q.v; 6 of its 46 lines of "
                 "code are new or changed and 31 lines of the source are left out. *)")
@@ -1585,15 +2862,19 @@ class OneAtATime(Cases):
         self.case13()
         rows, _ = self.out()
         # lib/Q.v's block of lib/R.v is the longer: it joins first, and lib/P.v is made from it
-        self.assertEqual(rows["lib/Q.v"][1:7], ["40", "40", "80", "0.500", "lib/R.v", "made from (block)"])
-        self.assertEqual(rows["lib/P.v"][1:7], ["40", "40", "72", "0.556", "lib/Q.v", "made from (block)"])
+        self.assertEqual(rows["lib/Q.v"][5:7], ["lib/R.v", "made from (block)"])
+        self.assertEqual(rows["lib/Q.v"][3], "80")
+        self.assertEqual(rows["lib/P.v"][5:7], ["lib/Q.v", "made from (block)"])
+        self.assertEqual(rows["lib/P.v"][3], "72")
         self.assertEqual(chains(rows, {"lib/R.v"}), {"lib/P.v": ["lib/P.v", "lib/Q.v", "lib/R.v"],
                                                      "lib/Q.v": ["lib/Q.v", "lib/R.v"]})
-        # blocks of equal length: the first path is made from lib/R.v, and the other from it
+        # the same block of lib/R.v, so that the two tie: the first path is made from lib/R.v, and the other from it
         self.case13(equal=True)
         rows, _ = self.out()
-        self.assertEqual(rows["lib/P.v"][1:7], ["40", "40", "80", "0.500", "lib/R.v", "made from (block)"])
-        self.assertEqual(rows["lib/Q.v"][1:7], ["40", "40", "80", "0.500", "lib/P.v", "made from (block)"])
+        self.assertEqual(rows["lib/P.v"][5:7], ["lib/R.v", "made from (block)"])
+        self.assertEqual(rows["lib/P.v"][3], "80")
+        self.assertEqual(rows["lib/Q.v"][5:7], ["lib/P.v", "made from (block)"])
+        self.assertEqual(rows["lib/Q.v"][3], "80")
         self.assertEqual(chains(rows, {"lib/R.v"}), {"lib/P.v": ["lib/P.v", "lib/R.v"],
                                                      "lib/Q.v": ["lib/Q.v", "lib/P.v", "lib/R.v"]})
 
@@ -1642,8 +2923,8 @@ class OneAtATime(Cases):
         self.assertEqual(result["lib/F1S.v"][4:], ("lib/F1R.v", "made from (named origin)"))
         # a file left bare whose history row still waits at the end: its history source is not licensed, and its
         # origin is
-        self.assertEqual(result["lib/F1B.v"], (30, 30, 40, 0.75, "lib/F1R.v",
-                                               "left bare (overrules made from (named origin))"))
+        self.assertEqual(result["lib/F1B.v"][4:], ("lib/F1R.v", "left bare (overrules made from (named origin))"))
+        self.assertEqual(result["lib/F1B.v"][2], 40)
         self.assertEqual(first[3]["lib/F1B.v"], "ours: not copied from lib/F1R.v")
         # a failed history row, the file's one claim, decides it when the rule licenses its source after the stall
         self.assertEqual(result["lib/G1P.v"][4:], ("lib/G1X.v", "made from (block)"))
@@ -1673,6 +2954,2289 @@ class OneAtATime(Cases):
         self.assertEqual(result["lib/G8P.v"][4:], ("lib/G8O.v", "made from (named origin)"))
         # the command line, in two processes with two hash seeds
         self.assertIn(b"\tmade from (history)\t", self.outs_under_two_hash_seeds())
+
+
+def pieces(total, most):
+    """total in parts of most, in order, the last part the rest."""
+    return [most] * (total // most) + ([total % most] if total % most else [])
+
+
+class Measure(NewNames, Cases):
+    """OSSV-552's R1: the measure (its plan's PD3 to PD5) through the command line, on scratch units: the rows of OUT,
+    each by its source (column 6) and its decision (column 7).  The closer source of check c1; the base, the hashes
+    held by more than CUTOFF of the unit's files, which count for nothing; each arm of the rule at its constant, and
+    one below it; and the ties.  A case counts by the unit's own fingerprints (u.prints, less u.base):
+    held_distinctive is the number of distinct non-base hashes of a file that a source's fingerprints hold, m that of
+    the file's, share the first over m, and a run the most distinct hashes of a series of the file's non-base
+    fingerprints in a row, in position order, whose hashes the source holds: a hash repeated in a row counts once."""
+
+    def nonbase(self, u, p):
+        """p's fingerprints that are not base: [(position, hash)], in position order."""
+        base = set(self.new("base", u))
+        return [(i, h) for i, h in self.new("prints", u)(p) if h not in base]
+
+    @staticmethod
+    def scored(mine, theirs):
+        """(held_distinctive, m, share, run) of a file whose non-base fingerprints are mine, against a source whose
+        fingerprints' hashes are theirs; run the most distinct hashes of a series of mine in a row that theirs holds."""
+        held = {h for _, h in mine if h in theirs}
+        m = len({h for _, h in mine})
+        top, run = 0, set()
+        for _, h in mine:
+            if h in theirs:
+                run.add(h)
+            else:
+                run.clear()
+            top = max(top, len(run))
+        return len(held), m, len(held) / m if m else 0.0, top
+
+    def against(self, u, p, q):
+        """scored of p against q, files of the unit u."""
+        return self.scored(self.nonbase(u, p), {h for _, h in self.new("prints", u)(q)})
+
+    def held(self, u, p, q):
+        """The column held of p's row against q: the distinct hashes of p's fingerprints that q's hold, base ones
+        included."""
+        prints = self.new("prints", u)
+        return len({h for _, h in prints(p)} & {h for _, h in prints(q)})
+
+    def base_files(self, n, lines, heads=(ANTHROPIC,)):
+        """n files lib/Base/B_<letters>.v, first added at 1, each with the licence lines of heads in turn, then lines,
+        then a line of its own: each holds every fingerprint of lines alone, whose windows each of them holds."""
+        for i in range(n):
+            stem = "Base/" + token("B", i)
+            self.files("", {stem: 1}, **{stem: heads[i % len(heads)] + lines + code(token("own", i), 1)})
+
+    def chunked(self, s, word, counts, m=None):
+        """The lines of a file made of slices of s (the lines of a source's code, one token each: stream) and of tokens
+        of word, and its scored against s, by the fingerprints of the lines as they are (no mask changes them).  For
+        each count c of counts, in order: a slice of s that gives the file c more fingerprints that s holds, all of
+        them in a row, the slices in s's order with W + K tokens of s between two of them; then W + K - 1 tokens of
+        word, so that no window that holds a hash of a slice holds one of the next, and the fingerprints of two slices
+        are not in a row.  Then, when m is given, as many more tokens of word as give the file m fingerprints in all
+        (each token more gives the file at most one fingerprint more, and takes none away).  Fails, saying which, when
+        no slice gives its count."""
+        k, w = self.new("K"), self.new("W")
+        tokens, fingerprints = self.new("tokens"), self.new("fingerprints")
+        theirs = {h for _, h in fingerprints(tokens(s))}
+
+        def score(x):
+            return self.scored(fingerprints(tokens(x)), theirs)
+
+        own = (token(word, i) for i in itertools.count())
+        x, at, want, most = [], 0, 0, 0
+        for c in counts:
+            want, most = want + c, max(most, c)
+            gap = [next(own) for _ in range(w + k - 1)]
+            found = None
+            for start in range(at, at + 2 * w):
+                lo, hi = 1, len(s) - start
+                while lo < hi:   # the shortest slice from start that gives want or more
+                    mid = (lo + hi) // 2
+                    if score(x + s[start:start + mid] + gap)[0] >= want:
+                        hi = mid
+                    else:
+                        lo = mid + 1
+                found = next(((start, n) for n in range(lo, min(lo + k, len(s) - start) + 1)
+                              if score(x + s[start:start + n] + gap)[::3] == (want, most)), None)
+                if found:
+                    break
+            self.assertIsNotNone(found, "no slice of %s from its token %d gives the file %d fingerprints that it "
+                                        "holds, %d of them in a row" % (s[0], at, want, most))
+            start, n = found
+            x += s[start:start + n] + gap
+            at = start + n + w + k
+        if m is not None:
+            have = score(x)[1]
+            self.assertLessEqual(have, m, "the slices and gaps alone give %d fingerprints, more than %d" % (have, m))
+            tail = [next(own) for _ in range((m - have + 1) * w)]
+            lo, hi = 0, len(tail)
+            while lo < hi:   # the shortest tail that gives m or more, which gives m
+                mid = (lo + hi) // 2
+                if score(x + tail[:mid])[1] >= m:
+                    hi = mid
+                else:
+                    lo = mid + 1
+            x += tail[:lo]
+        got = score(x)
+        self.assertEqual(got[::3], (want, most))
+        if m is not None:
+            self.assertEqual(got[1], m)
+        return x, got
+
+    def test_short_lines_and_a_reordered_block_name_the_closer_source(self):
+        # check c1: lib/X.v holds lib/B.v's 60 lines of fewer than 20 characters in their order, and its block of 40
+        # lines in reversed order, then 8 lines of lib/A.v of 20 or more characters in their order.  lib/B.v holds the
+        # most of its fingerprints, more than half of them: lib/X.v is made from lib/B.v.  The measure before OSSV-552
+        # read only the long lines, of which lib/X.v holds 8 of lib/A.v's in order and one of lib/B.v's: its row named
+        # lib/A.v, `made from (run of 8)`.  This case reads no name that generator lacks, so that it fails there on its
+        # assertion (the negative control of check c1)
+        a, b = code("a", 20), short("b", 60) + code("b", 40)
+        self.files("", dict(A=1, B=1, X=2), A=ANTHROPIC + a, B=ANTHROPIC + b, X=b[:60] + b[60:][::-1] + a[4:12])
+        rows, _ = self.out()
+        self.assertIn("lib/X.v", rows, "lib/X.v has no licence lines: a run decides it")
+        row = rows["lib/X.v"]
+        self.assertEqual(row[5], "lib/B.v", "lib/X.v holds lib/B.v's short lines and a block of it reversed, and 8 "
+                                            "long lines of lib/A.v: its source is lib/B.v; its row: %s"
+                                            % "\t".join(row))
+        self.assertIn(row[6], ("made from (block)", "made from (share)"), "\t".join(row))
+
+    def test_a_file_with_only_base_fingerprints_names_no_source(self):
+        # check c1, its second part: lib/X.v holds only lines that CUTOFF files with Anthropic's lines hold, so each of
+        # its fingerprints is held by CUTOFF + 1 files of the unit: it has no non-base fingerprint and no best source,
+        # and is written here, its source `-`.  The measure before OSSV-552 found it made from (share) one of them
+        cutoff = self.new("CUTOFF")
+        common = code("base", 6)
+        self.base_files(cutoff, common)
+        self.files("", dict(X=2), X=common)
+        u = mf.Unit(self.top, self.layout)
+        mine = {h for _, h in self.new("prints", u)("lib/X.v")}
+        self.assertTrue(mine)
+        self.assertLessEqual(mine, set(self.new("base", u)), "the fixture: every fingerprint of lib/X.v is base")
+        rows, _ = self.out()
+        self.assertIn("lib/X.v", rows, "lib/X.v has no licence lines: a run decides it")
+        self.assertEqual(rows["lib/X.v"][2:], ["0", "6", "0.000", "-", "written here", ""], "\t".join(rows["lib/X.v"]))
+
+    def test_a_hash_held_by_the_cutoff_of_files_counts_and_one_more_is_base(self):
+        # the base is counted over the unit's .v files outside provenance/ (u.files), whatever their licence lines; a
+        # file under provenance/ and a file of another fuzz target that a file of the unit names add nothing to it
+        cutoff, tokens, fingerprints = self.new("CUTOFF"), self.new("tokens"), self.new("fingerprints")
+        common = code("base", 3)
+        self.base_files(cutoff, common, heads=(ANTHROPIC, [], [mf.MIT_TAG], [OWN]))
+        self.write("provenance/Base.v", ANTHROPIC + common)
+        self.put_far("lib/O.v", ANTHROPIC + common)
+        self.files("", dict(Named=2), Named=[ported(far("lib/O.v"))] + code("named", 2))
+        held = {h for _, h in fingerprints(tokens(common))}   # each file that holds the lines in a row holds these
+        u = mf.Unit(self.top, self.layout)
+        prints = self.new("prints", u)
+        holders = collections.Counter(h for p in sorted(u.files) for h in {h for _, h in prints(p)})
+        self.assertTrue(held)
+        self.assertEqual({holders[h] for h in held}, {cutoff},
+                         "the fixture: CUTOFF files of the unit hold each of them")
+        self.assertFalse(held & set(self.new("base", u)), "a hash held by CUTOFF (%d) files of the unit counts: it is "
+                                                          "not base" % cutoff)
+        self.files("", {"Base/Extra": 2}, **{"Base/Extra": common + code("extra", 1)})
+        u = mf.Unit(self.top, self.layout)
+        base = set(self.new("base", u))
+        self.assertLessEqual(held, base, "a hash held by CUTOFF + 1 (%d) files of the unit is base" % (cutoff + 1))
+        self.assertFalse({h for _, h in self.new("prints", u)("lib/Named.v")} & base,
+                         "a hash one file holds is not base")
+
+    def test_the_base_is_the_same_on_the_output_of_apply(self):
+        # the base is counted over all of the unit's files, whose lines of code --apply does not change: CUTOFF files
+        # with Anthropic's lines and lib/X.v hold the common lines, so their hashes are base before --apply, and after
+        # it, when lib/X.v carries Anthropic's lines too.  A base counted over the files with Anthropic's lines would
+        # gain them, and --check right after --apply would not pass
+        cutoff = self.new("CUTOFF")
+        common = code("base", 3)
+        self.base_files(cutoff, common)
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 40), X=common + code("src", 40))
+        before = set(self.new("base", mf.Unit(self.top, self.layout)))
+        self.assertTrue(before, "the fixture: the hashes of the common lines, held by CUTOFF + 1 files, are base")
+        rows, _ = self.apply_then_check()
+        self.assertIn("lib/X.v", rows)
+        self.assertEqual(rows["lib/X.v"][5], "lib/Src.v", "\t".join(rows["lib/X.v"]))
+        self.assertTrue(self.read("lib/X.v").startswith("\n".join(ANTHROPIC) + "\n"), "--apply wrote lib/X.v")
+        self.assertEqual(set(self.new("base", mf.Unit(self.top, self.layout))), before)
+
+    def test_block_share_run_and_borderline_at_their_thresholds(self):
+        # each arm of the rule at its constant gives its decision, and one below it the next arm's.  Each lib/X<c>.v is
+        # made of slices of lib/S<c>.v, which has Anthropic's lines, and of tokens of its own (chunked), its counts
+        # taken from the constants as the generator has them, so that a calibration of the constants changes the
+        # fixtures and not the case
+        held_f, min_f, run_f = self.new("HELD_F"), self.new("MIN_F"), self.new("RUN_F")
+        k, w = self.new("K"), self.new("W")
+        share, border, half = mf.SHARE, mf.BORDER, held_f // 2
+        self.assertTrue(2 <= run_f < held_f and 2 <= min_f < half, "this case needs 2 <= RUN_F < HELD_F and 2 <= MIN_F "
+                        "< HELD_F // 2: HELD_F %d, MIN_F %d, RUN_F %d" % (held_f, min_f, run_f))
+        ran, near = max(min_f, run_f), max(min_f, run_f - 1)
+        # {c: (the counts of its slices, its fingerprints (None: those its slices and gaps give), its decision)}
+        cases = {
+            "A": ([held_f], None, "made from (block)"),                                      # a block at HELD_F
+            "B": ([held_f - 1], None, "made from (share)"),                                  # below: share 0.9 or more
+            "C": ([min_f], round(min_f / share), "made from (share)"),                       # SHARE, with MIN_F
+            "D": ([ran], int(ran / share) + 1, "made from (run of %d)" % ran),               # below SHARE: a run
+            "E": ([min_f - 1], None,                                                         # below MIN_F: no best
+                  "made from (run of %d)" % (min_f - 1) if min_f - 1 >= run_f else "written here"),
+            "F": ([run_f], int(run_f / share) + 1, "made from (run of %d)" % run_f),         # a run of RUN_F
+            "G": (pieces(near, run_f - 1), int(near / share) + 1, "borderline: written here"),    # below RUN_F
+            "H": (pieces(min_f, run_f - 1), round(min_f / border), "borderline: written here"),   # share at BORDER
+            "I": (pieces(min_f, run_f - 1), int(min_f / border) + 1, "written here"),             # below BORDER
+            "J": (pieces(half, run_f - 1), int(half / border) + 1, "borderline: written here"),   # HELD_F // 2 held
+            "K": (pieces(half - 1, run_f - 1), int((half - 1) / border) + 1, "written here")}     # one fewer
+        got = {}
+        for case, (counts, m, _decision) in cases.items():
+            s = stream("s" + case.lower(), sum(counts) * (w + 1) + len(counts) * 2 * (w + k) + 4 * w)
+            x, got[case] = self.chunked(s, "x" + case.lower(), counts, m)
+            self.files("", {"S" + case: 1, "X" + case: 2}, **{"S" + case: ANTHROPIC + s, "X" + case: x})
+        self.assertEqual((got["C"][2], got["H"][2]), (share, border), "the fixtures: share at SHARE, and at BORDER")
+        self.assertGreaterEqual(got["B"][2], share)
+        u = mf.Unit(self.top, self.layout)
+        for case, scores in got.items():
+            self.assertEqual(self.against(u, "lib/X%s.v" % case, "lib/S%s.v" % case), scores,
+                             "lib/X%s.v: its counts by the unit's fingerprints are not its fixture's" % case)
+        rows, _ = self.out()
+        for case, (_counts, _m, decision) in cases.items():
+            h, mm, sh, run = got[case]
+            p, q = "lib/X%s.v" % case, "lib/S%s.v" % case
+            source = q if h >= min_f or decision.startswith("made from (run of ") else "-"
+            self.assertIn(p, rows, "%s has no licence lines: a run decides it" % p)
+            row = rows[p]
+            self.assertEqual(row[5:7], [source, decision],
+                             "%s: %s holds %d of its %d non-base fingerprints, %d of them in a row (share %.3f), with "
+                             "HELD_F %d, MIN_F %d, RUN_F %d, SHARE %s and BORDER %s; its row: %s"
+                             % (p, q, h, mm, run, sh, held_f, min_f, run_f, share, border, "\t".join(row)))
+            if source != "-":
+                self.assertEqual(row[1:5], [str(self.held(u, p, q)), str(h), str(len(u.code(p))), "%.3f" % sh],
+                                 "%s: held, held_distinctive, lines_of_code and share against %s" % (p, q))
+
+    def test_a_hash_repeated_in_a_row_is_no_run(self):
+        # a run counts each of its hashes once.  lib/X.v repeats one line many times in a row, between lines of its
+        # own, and lib/S.v, which has Anthropic's lines, holds that line once, between lines of its own: of lib/X.v's
+        # non-base fingerprints, lib/S.v holds one hash, at RUN_F + 5 or more entries in a row.  That is a run of 1,
+        # and with fewer than MIN_F of its hashes held lib/X.v has no best source: it is written here, its source `-`.
+        # Counting the entries of a run would find lib/X.v `made from (run of N)` lib/S.v, as it found
+        # curl/fuzz_fnmatch's lib/Prog/FnmSlot.v `made from (run of 29)` lib/A/AE2x.v, with held_distinctive 1.  The
+        # line is the first of rep's tokens that gives the fixture by the generator's own fingerprints, so that a
+        # calibration of K or W changes the fixture and not the case
+        min_f, run_f = self.new("MIN_F"), self.new("RUN_F")
+        tokens, fingerprints = self.new("tokens"), self.new("fingerprints")
+        self.assertTrue(2 <= min_f and 2 <= run_f, "this case needs 2 <= MIN_F and 2 <= RUN_F: MIN_F %d, RUN_F %d"
+                        % (min_f, run_f))
+
+        def held_in_a_row(mine, theirs):
+            """(the distinct hashes of mine, fingerprints [(position, hash)], that theirs holds, the most entries of
+            mine in a row whose hashes theirs holds)."""
+            top = n = 0
+            for _, h in mine:
+                n = n + 1 if h in theirs else 0
+                top = max(top, n)
+            return {h for _, h in mine if h in theirs}, top
+
+        reps, own, others = 2 * (run_f + 5), code("xown", 20), code("sown", 20)
+        for i in range(100):
+            # each run of K tokens of the line, repeated, holds a token of its own (rep's token i, with _a to _d), so
+            # it shares no run of K tokens with the lines around it
+            line = "  destruct {0}_a as [{0}_b | {0}_c]; apply {0}_d.".format(token("rep", i))
+            x, s = own[:10] + [line] * reps + own[10:], others[:10] + [line] + others[10:]
+            held, entries = held_in_a_row(fingerprints(tokens(x)), {h for _, h in fingerprints(tokens(s))})
+            if len(held) == 1 and entries >= run_f + 5:
+                break
+        else:
+            self.fail("no line of rep's first 100 tokens, repeated %d times, gives one hash that the source holds at "
+                      "%d or more entries in a row" % (reps, run_f + 5))
+        self.files("", dict(S=1, X=2), S=ANTHROPIC + s, X=x)
+        u = mf.Unit(self.top, self.layout)
+        held, entries = held_in_a_row(self.nonbase(u, "lib/X.v"), {h for _, h in self.new("prints", u)("lib/S.v")})
+        self.assertEqual(len(held), 1, "the fixture: lib/S.v holds one of lib/X.v's non-base hashes")
+        self.assertGreaterEqual(entries, run_f + 5, "the fixture: lib/S.v holds RUN_F + 5 or more entries in a row")
+        scores = self.against(u, "lib/X.v", "lib/S.v")
+        self.assertEqual((scores[0], scores[3]), (1, 1), "lib/X.v against lib/S.v: one hash held, a run of 1")
+        rows, _ = self.out()
+        self.assertIn("lib/X.v", rows, "lib/X.v has no licence lines: a run decides it")
+        self.assertEqual(rows["lib/X.v"][5:7], ["-", "written here"],
+                         "lib/X.v repeats one line that lib/S.v holds once: lib/S.v holds 1 of lib/X.v's %d non-base "
+                         "hashes, at %d entries in a row, a run of 1, with MIN_F %d and RUN_F %d; its row: %s"
+                         % (scores[1], entries, min_f, run_f, "\t".join(rows["lib/X.v"])))
+
+    def test_ties_take_the_twin_then_the_same_name_then_the_path(self):
+        # each file holds the whole code of each of its sources, so the sources tie on held_distinctive and on held:
+        # the twin's X.v comes first, then the file of the same name, then the first path
+        held_f, min_f = self.new("HELD_F"), self.new("MIN_F")
+        groups = (("T_cf", "ta", ("A1", "T", "Z/T_cf"), "lib/T.v"),   # the twin X.v of X_cf.v, over the other two
+                  ("N", "na", ("B2", "Z/N"), "lib/Z/N.v"),             # the same name, over the first path
+                  ("P", "pa", ("D3", "C3"), "lib/C3.v"))                # the first path
+        for stem, word, sources, _want in groups:
+            times, files = {stem: 2}, {stem: code(word, 40)}
+            for q in sources:
+                times[q], files[q] = 1, ANTHROPIC + code(word, 40)
+            self.files("", times, **files)
+        rows, _ = self.out()
+        u = mf.Unit(self.top, self.layout)
+        for stem, _word, sources, want in groups:
+            p = "lib/%s.v" % stem
+            scores = {q: self.against(u, p, "lib/%s.v" % q) + (self.held(u, p, "lib/%s.v" % q),) for q in sources}
+            self.assertEqual(len(set(scores.values())), 1, "the fixture: the sources of %s tie: %s" % (p, scores))
+            h = scores[sources[0]][0]
+            self.assertGreaterEqual(h, min_f)
+            self.assertIn(p, rows, "%s has no licence lines: a run decides it" % p)
+            self.assertEqual(rows[p][5:7], [want, "made from (block)" if h >= held_f else "made from (share)"],
+                             "\t".join(rows[p]))
+
+
+class OtherUnit(Cases):
+    """OSSV-552's R4 (its plan's PD7 and PD8): a file a run decides that names a .v file of another fuzz target takes it
+    as its source with no score, on a scratch checkout with a second fuzz target, OTHER, beside the unit.  Its row is
+    `made from (named origin)`, its source column the named file's path spelled proofs/<p>/<h>/<rest> (far); --apply
+    writes into it the named file's licence lines (source_licence), then the file's own `Modified by` lines that they do
+    not hold, then the one `made from` line that names the named file by that path, when the file's lines of code differ
+    from the named file's and none of those own lines names it after `copied from` or `Relocated from` (far_sentence),
+    then the rest of the file; the row's line is that `made from` line, or `-` when the file takes none.  lib/Near.v,
+    with Anthropic's lines, holds the code of each file lib/X*.v (NEAR), so the measure finds each made from lib/Near.v:
+    a row that names lib/Near.v is the measure's, one that names the file of OTHER the named origin's.  No file of OTHER
+    holds that code."""
+    LINES = ANTHROPIC + MULTI   # the licence lines of a file of OTHER with Anthropic's lines: its source_licence
+    NEAR = code("near", 40)
+
+    def near(self, **files):
+        """lib/Near.v (Anthropic's lines, then NEAR; first added at 1) and lib/<stem>.v of each of files, first added
+        at 2."""
+        self.files("", dict({"Near": 1}, **{stem: 2 for stem in files}), Near=ANTHROPIC + self.NEAR, **files)
+
+    @staticmethod
+    def made(rel, n, m, k):
+        """The one `made from` line of a file made from rel of OTHER, its named origin, when n of its m lines of code
+        are new or changed and k lines of rel's are left out (each more than 1) and no matched pair of lines differs:
+        the line of a file the rule finds made from its source, naming rel by its path in OTHER, far(rel)."""
+        return ("(* Modified by %s, %s: made from %s; %d of its %d lines of code are new or changed and %d lines of "
+                "the source are left out. *)" % (mf.WHO, mf.WHEN, far(rel), n, m, k))
+
+    def assert_named(self, rows, p, rel, line):
+        """p's row is that of a file made from rel of OTHER, its named origin, its line the one `made from` line it
+        takes, or `-` when it takes none (far_sentence)."""
+        self.assertIn(p, rows, "%s names %s, and a run decides it: it has no row" % (p, far(rel)))
+        self.assertEqual(rows[p][5:], [far(rel), mf.NAMED, line],
+                         "%s names %s, a file of another fuzz target with Anthropic's copyright line: it is made from "
+                         "it with no score; its row: %s" % (p, far(rel), "\t".join(rows[p])))
+
+    def assert_measured(self, rows, p, named):
+        """p's row is the measure's: made from lib/Near.v, which holds its code."""
+        self.assertIn(p, rows, "%s, a file a run decides, has no row" % p)
+        self.assertEqual(rows[p][5], "lib/Near.v", "%s names %s: it names no origin, and the measure decides it; its "
+                                                   "row: %s" % (p, named, "\t".join(rows[p])))
+        self.assertIn(rows[p][6], ("made from (block)", "made from (share)"), "\t".join(rows[p]))
+
+    def assert_says_two(self, out, p, paths):
+        """The run says that p names two origins, paths, and so names none."""
+        line = next((x for x in out.split("\n") if x.startswith("made_from.py: %s names 2 origins, " % p)), None)
+        self.assertIsNotNone(line, "the run does not say that %s names two origins, %s:\n%s" % (p, " and ".join(paths),
+                                                                                               out))
+        for path in paths:
+            self.assertIn(path, line)
+        self.assertTrue(line.endswith(": it names none"), line)
+
+    def assert_moves(self, p, rel, line):
+        """--check exits 1: its `+` row for p is the run's `made from (named origin)` row, naming rel of OTHER, its line
+        line, which --check names as a decision --apply carries out (PD8)."""
+        rc, out = self.check()
+        self.assertEqual(rc, 1, "%s names %s, which is now one file with Anthropic's copyright line: a run gives it "
+                                "`made from (named origin)`, which the record lacks:\n%s" % (p, far(rel), out))
+        self.assertRegex(out, r"(?m)^\+ %s\t.*\t%s\t%s\t%s$" % (re.escape(p), re.escape(far(rel)), re.escape(mf.NAMED),
+                                                               re.escape(line)))
+        self.assertIn("of these, the `+` rows of %s are decisions --apply carries out" % p, out)
+        self.assertNotIn(DRIFT_SAYS, out)
+
+    def assert_one_exit(self, folder, never, names):
+        """The tree as the case wrote it (finish) gives one pair of exits whatever OTHER's folder holds: a run with
+        --apply whose OUT is the record, then --check, neither of them exiting with a code of never; then the same pair
+        after a file with the MIT tag comes to OTHER's folder/Unrelated.v, a path that none of names, the files of the
+        case that name paths of OTHER, names (Drift from another fuzz target: a run reads no file there)."""
+        self.finish()
+        exits, said = [], []
+        for unrelated in (False, True):
+            if unrelated:
+                self.put_far(folder + "/Unrelated.v", [mf.MIT_TAG] + code("un", 3))
+            rc, out = self.cli(self.layout.record, "--apply", *self.history_args())
+            checked, out_check = self.check()
+            for got, text in ((rc, out), (checked, out_check)):
+                self.assertNotIn(got, never, text)
+            exits.append((rc, checked))
+            said.append(out + out_check)
+        self.assertEqual(exits[1], exits[0], "a file at OTHER's %s/Unrelated.v, which none of %s names, changes the "
+                                             "exits (--apply, --check) from %s to %s:\n%s"
+                                             % (folder, ", ".join(names), exits[0], exits[1], said[1]))
+
+    def test_relocated_from_another_fuzz_target_takes_it_with_no_score(self):
+        # lib/X.v and lib/X2.v hold all of lib/Near.v and none of lib/O.v of OTHER, which their Relocated from comments
+        # name, in the two layouts: each takes lib/O.v with no score, its counts against lib/O.v.  --apply writes
+        # lib/O.v's licence lines, a comment over several lines whole, then the one made from line that names lib/O.v
+        # (none of their lines of code is lib/O.v's, and neither has a Modified by line of its own), then the file
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        notes = {"X": ported(far("lib/O.v"), after=""), "X2": ported(far("lib/O.v", new=True), after="")}
+        self.near(**{s: [note] + self.NEAR for s, note in notes.items()})
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 10)
+        for s, note in notes.items():
+            p = "lib/%s.v" % s
+            self.assert_named(rows, p, "lib/O.v", made)
+            self.assertEqual(rows[p][:5], [p, "0", "0", "40", "0.000"],
+                             "counted against lib/O.v, which holds none of it")
+            self.assertEqual(self.read(p), self.text(self.LINES, [made, note], self.NEAR))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_copied_from_with_and_without_by_derive_y_takes_it_with_no_score(self):
+        # a comment that holds copied from <path>, with by derive_y.py after it and without, the path in the layout
+        # before projects/ and in that of projects/; X4's is no Modified by line.  X1, X2 and X3 name lib/O.v in a
+        # Modified by line of their own, which stands as their one line: they take no made from line, and their line is
+        # `-`; X4 takes the made from line that names lib/O.v
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        notes = {"X1": "(* Modified by Theorem Labs, 2026-11: copied from %s, its module names changed by derive_y.py. "
+                       "*)" % far("lib/O.v"),
+                 "X2": "(* Modified by Theorem Labs, 2026-11: copied from %s by derive_y.py. *)" % far("lib/O.v", True),
+                 "X3": "(* Modified by Theorem Labs, 2026-10: copied from %s by hand, with its module paths changed. *)"
+                       % far("lib/O.v", True),
+                 "X4": "(* copied from %s *)" % far("lib/O.v")}
+        self.near(**{s: [note] + self.NEAR for s, note in notes.items()})
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 10)
+        for s, note in notes.items():
+            line = made if s == "X4" else "-"
+            self.assert_named(rows, "lib/%s.v" % s, "lib/O.v", line)
+            # the named file's lines, then the file's own Modified by line (X4 has none) or X4's made from line, then
+            # its code
+            self.assertEqual(self.read("lib/%s.v" % s), self.text(self.LINES, [made, note] if s == "X4" else [note],
+                                                                  self.NEAR), s)
+
+    def test_a_commit_after_the_path_still_names_the_file(self):
+        # a commit after a path of the file's own unit makes the line name nothing; after a path of another fuzz
+        # target the line names the file there all the same (78 of the 88 files of fuzz-reply-origins-tsv have one):
+        # ` at` and 7 or 40 hex digits, ` (at <hex>)`, ` at commit <hex>`, and the comment's close right after it.  X4's
+        # is a Modified by line of its own, its one line; each of the others takes the made from line
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        notes = {"X1": ported(far("lib/O.v"), " at 904d533"),
+                 "X2": ported(far("lib/O.v", True), " at 904d53323840904d53323840904d53323840abcd"),
+                 "X3": ported(far("lib/O.v"), " (at 904d53323840)"),
+                 "X4": "(* Modified by Theorem Labs, 2026-10: copied from %s at commit 0ddba11c0de. *)"
+                       % far("lib/O.v"),
+                 "X5": "(* Relocated from %s at 3B7A474B88E*)" % far("lib/O.v", True)}
+        self.near(**{s: [note] + self.NEAR for s, note in notes.items()})
+        rows, _ = self.out()
+        for s in notes:
+            self.assert_named(rows, "lib/%s.v" % s, "lib/O.v", "-" if s == "X4" else self.made("lib/O.v", 40, 40, 10))
+
+    def test_a_changed_copy_of_a_far_origin_that_no_own_line_names_takes_one_made_from_line_under_its_own_lines(self):
+        # spec v20 R4: lib/X.v names OTHER's lib/O.v in a Relocated from comment, and its one Modified by line of its
+        # own, OWN, names no file there.  Its code is lib/O.v's with its module paths changed (its From line) and one
+        # line of its own in place of one of lib/O.v's.  --apply writes lib/O.v's licence lines, then OWN, then exactly
+        # one new line, the made from line that sentence() builds for a file the rule finds made from its source, naming
+        # lib/O.v by its path in OTHER, then the Relocated from comment and the code; the row's line is that new line.
+        # --check passes after it, and a second --apply writes nothing
+        o = code("far", 10)
+        self.put_far("lib/O.v", self.LINES + ["From OSSVerify.Proofs.other.fuzz_other.lib Require Import Base."] + o)
+        reloc = ported(far("lib/O.v"))
+        mine = ["From OSSVerify.Proofs.demo.fuzz_demo.lib Require Import Base."] + o[:4] + code("ex", 1) + o[5:]
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[OWN, reloc] + mine)
+        rows, _ = self.apply_then_check()
+        made = ("(* Modified by Theorem Labs, 2026-11: made from proofs/other/fuzz_other/lib/O.v, with its module "
+                "paths changed; 1 of its 11 lines of code is new or changed and 1 line of the source is left out. *)")
+        self.assertEqual(made, mf.sentence(far("lib/O.v"), ["module paths"], 1, 11, 1))
+        self.assert_named(rows, "lib/X.v", "lib/O.v", made)
+        self.assertEqual(self.read("lib/X.v"), self.text(self.LINES, [OWN, made, reloc], mine))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_whole_copy_of_a_far_origin_with_no_change_takes_no_made_from_line(self):
+        # spec v20 R4: lib/X.v names OTHER's lib/O.v and holds its lines of code as they are, its From line, with the
+        # same module paths, among them: describe matches each of its lines with one of lib/O.v's, unchanged, and
+        # leaves none of lib/O.v's out.  A comment and a blank line among its code change no line of code.  It takes
+        # no made from line: --apply writes lib/O.v's licence lines, then OWN, then the rest of the file, and its row's
+        # line is `-`.  --check passes after it, and a second --apply writes nothing
+        o = ["From OSSVerify.Proofs.other.fuzz_other.lib Require Import Base."] + code("far", 10)
+        self.put_far("lib/O.v", self.LINES + o)
+        reloc = ported(far("lib/O.v"))
+        mine = o[:5] + ["(* A note among the code, in no line of code. *)", ""] + o[5:]
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[OWN, reloc] + mine)
+        rows, _ = self.apply_then_check()
+        self.assert_named(rows, "lib/X.v", "lib/O.v", "-")
+        self.assertEqual(self.read("lib/X.v"), self.text(self.LINES, [OWN, reloc], mine))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_copy_of_a_far_origin_whose_only_change_is_its_module_paths_takes_a_copied_from_line(self):
+        # spec v20 R4: lib/X.v names OTHER's lib/O.v and holds its lines of code with its module paths changed (its From
+        # line) and nothing else: describe matches each of its lines with one of lib/O.v's and leaves none out (n and k
+        # are 0), and the pair of From lines differs in its module paths alone (kinds).  A change of module paths is a
+        # change, so it takes the one made from line, the copied from line of sentence(), which names lib/O.v by its
+        # path in OTHER: --apply writes lib/O.v's licence lines, then OWN, then that line, then the Relocated from
+        # comment and the code, and its row's line is that line.  --check passes after it, and a second --apply writes
+        # nothing
+        o = code("far", 10)
+        self.put_far("lib/O.v", self.LINES + ["From OSSVerify.Proofs.other.fuzz_other.lib Require Import Base."] + o)
+        reloc = ported(far("lib/O.v"))
+        mine = ["From OSSVerify.Proofs.demo.fuzz_demo.lib Require Import Base."] + o
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[OWN, reloc] + mine)
+        rows, _ = self.apply_then_check()
+        copied = ("(* Modified by Theorem Labs, 2026-11: copied from proofs/other/fuzz_other/lib/O.v, with its module "
+                  "paths changed. *)")
+        self.assertEqual(copied, mf.sentence(far("lib/O.v"), ["module paths"], 0, 11, 0))
+        self.assert_named(rows, "lib/X.v", "lib/O.v", copied)
+        self.assertEqual(self.read("lib/X.v"), self.text(self.LINES, [OWN, copied, reloc], mine))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_licence_line_of_the_far_origin_that_names_the_origin_holds_back_no_made_from_line(self):
+        # spec v25 R4: OTHER's lib/O.v carries, among its licence lines, a line that names its own path, as
+        # lib/A/ReplyAllocTargets.v of plugin-hostd/fuzz_reply and three other files there do (theirs say `made from`).
+        # lib/X.v and lib/Y.v name lib/O.v and hold NEAR, none of lib/O.v's code.  lib/X.v has no Modified by line of
+        # its own; lib/Y.v carries that very line of lib/O.v's in its own opening lines, as a copy that came with its
+        # origin's line does.  The line is one of the origin's lines that each takes, and join's filter keeps it out of
+        # the own lines far_sentence reads (it stands once, as the origin's): it is no line of the file's own that
+        # names its origin.  So each takes lib/O.v's lines, that line among them, then the one made from line that
+        # names lib/O.v, then the Relocated from comment and the code, and its row's line is that made from line.  The
+        # line says `copied from <its path>`, not `made from` as the real ones do: under far_sentence's (b) a `made
+        # from` line holds nothing back wherever it stands, so only a `copied from` line, which would hold the line back
+        # as an own line, tells this filter apart from a run that reads the origin's lines, or lib/Y.v's unfiltered own
+        # lines, as own lines
+        own_name = ("(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
+                    % far("lib/O.v"))
+        self.put_far("lib/O.v", self.LINES + [own_name] + code("far", 10))
+        reloc = ported(far("lib/O.v"))
+        self.near(X=[reloc] + self.NEAR, Y=[own_name, reloc] + self.NEAR)
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 10)
+        for p in ("lib/X.v", "lib/Y.v"):
+            self.assert_named(rows, p, "lib/O.v", made)
+            self.assertEqual(self.read(p), self.text(self.LINES, [own_name, made, reloc], self.NEAR), p)
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_copy_whose_module_paths_and_an_address_changed_takes_a_copied_from_line_that_says_so(self):
+        # spec v25 R4, as curl/fuzz_bufq's lib/R/A/RGthinM.v: lib/X.v names OTHER's lib/O.v, its origin, in a Relocated
+        # from comment, and holds lib/O.v's code with its module paths (its From line) and an address changed; its own
+        # Modified by line names lib/O.v only after a bare `from`, in words that say `no other change`.  It takes the
+        # one line that sentence() builds for that change, `copied from <lib/O.v's path in OTHER>, with its module paths
+        # and addresses changed`: --apply writes lib/O.v's licence lines, then its own line, then that line, then the
+        # Relocated from comment and the code, and its row's line is that line.  --check passes after it, and a second
+        # --apply writes nothing
+        o = code("far", 10)
+        self.put_far("lib/O.v", self.LINES + ["From OSSVerify.Proofs.other.fuzz_other.lib Require Import Base."] + o
+                     + ["Definition far_addr := 0x8b4e2d34."])
+        mine = (["From OSSVerify.Proofs.demo.fuzz_demo.lib Require Import Base."] + o
+                + ["Definition far_addr := 0x4fe10."])
+        own = ("(* Modified by a Theorem Labs lane (RealSegA), 2026-10-30: from %s (sha256 c766f9ab19a5a747); no other "
+               "change. *)" % far("lib/O.v"))
+        reloc = "(* Relocated from %s by port_core e0e94a04094b onto demo/fuzz_demo (asan). *)" % far("lib/O.v")
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[own, reloc] + mine)
+        rows, _ = self.apply_then_check()
+        copied = ("(* Modified by Theorem Labs, 2026-11: copied from proofs/other/fuzz_other/lib/O.v, with its module "
+                  "paths and addresses changed. *)")
+        self.assertEqual(copied, mf.sentence(far("lib/O.v"), ["module paths", "addresses"], 0, 12, 0))
+        self.assert_named(rows, "lib/X.v", "lib/O.v", copied)
+        self.assertEqual(self.read("lib/X.v"), self.text(self.LINES, [own, copied, reloc], mine))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_an_own_modified_by_line_that_names_the_far_origin_is_its_one_line_in_either_spelling(self):
+        # spec v25 R4: each lib/X<n>.v holds NEAR, none of lib/O.v's code, so its code differs from its origin's, and a
+        # Modified by line of its own names lib/O.v of OTHER after `copied from`: in the layout before projects/ (X1),
+        # in that of projects/ (X2), with ` at <hex>` after it (X3), with ` (at <hex>)` after it (X4); or after
+        # `Relocated from` (X5, whose comment that starts with `Relocated from` names lib/O.v as its origin).  That own
+        # line is the file's one line, as derive_y.py's is in a file of the unit: --apply writes lib/O.v's licence
+        # lines, then the own line, then the rest of the file, no made from line, and the row's line is `-`
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        reloc = ported(far("lib/O.v"))
+        mine = {"X1": "(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
+                      % far("lib/O.v"),
+                "X2": "(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
+                      % far("lib/O.v", True),
+                "X3": "(* Modified by Theorem Labs, 2026-10: copied from %s at 904d53323840, by hand. *)"
+                      % far("lib/O.v"),
+                "X4": "(* Modified by Theorem Labs, 2026-10: copied from %s (at 904d53323840) by hand. *)"
+                      % far("lib/O.v", True),
+                "X5": "(* Modified by Theorem Labs, 2026-10: Relocated from %s by hand, with its module paths "
+                      "changed. *)" % far("lib/O.v")}
+        notes = {s: [line] + ([reloc] if s == "X5" else []) for s, line in mine.items()}
+        self.near(**{s: note + self.NEAR for s, note in notes.items()})
+        rows, _ = self.out(apply=True)
+        for s in mine:
+            p = "lib/%s.v" % s
+            self.assert_named(rows, p, "lib/O.v", "-")
+            self.assertEqual(self.read(p), self.text(self.LINES, notes[s], self.NEAR), s)
+
+    def test_an_own_line_that_names_the_far_origin_not_after_copied_or_relocated_from_gives_the_made_from_line(self):
+        # spec v25 R4: each lib/X<n>.v names lib/O.v of OTHER in a Relocated from comment, holds NEAR, none of
+        # lib/O.v's code, and has a Modified by comment of its own that does not name lib/O.v after `copied from` or
+        # `Relocated from`: X1's names lib/A/O.v of OTHER after `copied from`, where no file is, as lib/R/B/FRbz_str.v
+        # of curl/fuzz_bufq names lib/A/FRbz_str.v of plugin-hostd/fuzz_reply above its Relocated from comment that
+        # names lib/B/FRbz_str.v; X2's holds the path of lib/P.v, a file there with Anthropic's lines, in words of its
+        # own, not after `copied from` or `Relocated from` and not in a comment that starts `Relocated from`: such a
+        # path names no file, so X2 names lib/O.v alone and is made from it, not from lib/P.v, and not left with no
+        # origin, as a file that names two files there is; X3's holds `copied from` lib/O.v's path only in a comment
+        # inside it, which is no text of its own; X4's, below its Relocated from comment, holds lib/O.v's path in words
+        # of its own; X5's names it after `relocated from` and X6's after `Copied from`, which are not those words
+        # (their case differs); X7's after `made from`; and X8's Modified by comment names nothing, while its Relocated
+        # from comment stands on that comment's line, which own_and_rest takes with it, and is no Modified by comment.
+        # Each takes the made from line that names lib/O.v, under its own line
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.put_far("lib/P.v", self.LINES + code("farp", 10))
+        reloc = ported(far("lib/O.v"))
+        mine = {"X1": "(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
+                      % far("lib/A/O.v"),
+                "X2": "(* Modified by Theorem Labs, 2026-10: its proofs follow those of %s. *)" % far("lib/P.v"),
+                "X3": "(* Modified by Theorem Labs, 2026-10: ported by hand (* copied from %s *). *)" % far("lib/O.v"),
+                "X4": "(* Modified by Theorem Labs, 2026-11: its proofs written again, %s their model. *)"
+                      % far("lib/O.v", True),
+                "X5": "(* Modified by Theorem Labs, 2026-10: relocated from %s by hand. *)" % far("lib/O.v"),
+                "X6": "(* Modified by Theorem Labs, 2026-10: Copied from %s by hand. *)" % far("lib/O.v"),
+                "X7": "(* Modified by Theorem Labs, 2026-11: made from %s, with its module paths changed. *)"
+                      % far("lib/O.v"),
+                "X8": OWN + " " + reloc}
+        # each file's opening comments: X4's own line below its Relocated from comment, X8's Relocated from comment on
+        # its own line's line, and each other's own line above it
+        heads = {s: [reloc, line] if s == "X4" else [line] if s == "X8" else [line, reloc] for s, line in mine.items()}
+        self.near(**{s: head + self.NEAR for s, head in heads.items()})
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 10)
+        for s, line in mine.items():
+            p = "lib/%s.v" % s
+            self.assert_named(rows, p, "lib/O.v", made)
+            self.assertEqual(self.read(p), self.text(self.LINES, [line, made] + ([] if s == "X8" else [reloc]),
+                                                     self.NEAR), s)
+
+    def test_the_origin_joins_the_licensed_set_and_is_a_source_for_another_file(self):
+        # lib/X.v takes lib/O.v of OTHER and joins the licensed files, with lib/O.v's lines and the made from line
+        # that names lib/O.v: lib/Y.v, which holds lib/X.v's code, is made from lib/X.v by the rule, and lib/Z.v, which
+        # names lib/X.v, takes it, and no made from line of its own (its origin is a file of its unit); each takes
+        # lib/X.v's lines as written, lib/O.v's and that line.  lib/O.v itself is no source of the unit: lib/W.v, which
+        # holds its code, is written here
+        self.put_far("lib/O.v", self.LINES + code("far", 40))
+        x = code("ex", 40)
+        self.files("", dict(Src=1, W=2, X=2, Y=3, Z=3), Src=ANTHROPIC + code("src", 10), W=code("far", 40),
+                   X=[ported(far("lib/O.v"))] + x, Y=x, Z=[relocated("lib/X.v")] + code("zed", 10))
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 40)
+        self.assert_named(rows, "lib/X.v", "lib/O.v", made)
+        for p in ("lib/Y.v", "lib/Z.v", "lib/W.v"):
+            self.assertIn(p, rows, "%s has no licence lines: a run decides it" % p)
+        self.assertEqual(rows["lib/Y.v"][5], "lib/X.v", "\t".join(rows["lib/Y.v"]))
+        self.assertIn(rows["lib/Y.v"][6], ("made from (block)", "made from (share)"), "\t".join(rows["lib/Y.v"]))
+        copied = ("(* Modified by %s, %s: copied from proofs/demo/fuzz_demo/lib/X.v, with only its comments or blank "
+                  "lines changed. *)" % (mf.WHO, mf.WHEN))
+        self.assertEqual(rows["lib/Y.v"][7], copied)
+        self.assertEqual(self.read("lib/Y.v"), self.text(self.LINES, [made, copied], x))
+        self.assertEqual(rows["lib/Z.v"][5:], ["lib/X.v", mf.NAMED, "-"], "\t".join(rows["lib/Z.v"]))
+        self.assertEqual(self.read("lib/Z.v"), self.text(self.LINES, [made, relocated("lib/X.v")], code("zed", 10)))
+        self.assertEqual(rows["lib/W.v"][5:7], ["-", "written here"], "lib/O.v is no source of the unit")
+
+    def test_a_named_file_without_anthropic_s_copyright_line_is_decided_by_the_measure(self):
+        # the file of OTHER a file names is its origin only when that file's first 10 lines hold Anthropic's copyright
+        # line: not with no licence lines, the MIT tag, Anthropic's tag alone, or the line below line 10.  Each file
+        # that names one of those names no origin, and the measure decides it.  lib/X0.v's named file holds the line
+        # in its first 10, below a note, and lib/X0.v takes it
+        heads = {"X1": [], "X2": [mf.MIT_TAG], "X3": [mf.APACHE_TAG],
+                 "X4": ["(* A note of the port, number %d. *)" % n for n in range(10)] + ANTHROPIC}
+        for s, head in heads.items():
+            self.put_far("lib/O%s.v" % s[1:], head + code("far" + s.lower(), 10))
+        self.put_far("lib/O.v", ["(* CARRIED from commit 0123abc, a note of the port. *)"] + ANTHROPIC
+                     + code("far", 10))
+        self.near(X0=[ported(far("lib/O.v"))] + self.NEAR,
+                  **{s: [ported(far("lib/O%s.v" % s[1:]))] + self.NEAR for s in heads})
+        rows, _ = self.out()
+        for s in heads:
+            self.assert_measured(rows, "lib/%s.v" % s, far("lib/O%s.v" % s[1:]) + ", whose first 10 lines hold no "
+                                                                                  "Anthropic copyright line")
+        self.assert_named(rows, "lib/X0.v", "lib/O.v", self.made("lib/O.v", 40, 40, 10))
+
+    def test_a_path_there_that_is_no_file_or_no_v_file_or_under_provenance_is_decided_by_the_measure(self):
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.put_far("lib/O.txt", self.LINES + code("far", 10))         # a file, and no .v file
+        os.makedirs(os.path.join(self.top, far("lib/D.v", True)))        # a folder, no file
+        self.put_far("provenance/P.v", self.LINES + code("far", 10))    # a .v file under provenance/
+        paths = {"X1": "lib/Missing.v", "X2": "lib/O.txt", "X3": "lib/D.v", "X4": "provenance/P.v"}
+        self.near(X0=[ported(far("lib/O.v"))] + self.NEAR,
+                  **{s: [ported(far(rel))] + self.NEAR for s, rel in paths.items()})
+        rows, _ = self.out()
+        for s, rel in paths.items():
+            self.assert_measured(rows, "lib/%s.v" % s, far(rel))
+        self.assert_named(rows, "lib/X0.v", "lib/O.v", self.made("lib/O.v", 40, 40, 10))
+
+    def test_two_different_files_named_name_no_origin(self):
+        # lib/R/B/FRbz_str.v of curl/fuzz_bufq names two files of plugin-hostd/fuzz_reply, one without Anthropic's
+        # lines, and FRbz_bridge.v two with them: a file that names two different files that are there names none,
+        # whatever their lines, and the run says so; and so does a file that names one of each fuzz target.  lib/X4.v
+        # names one file in both layouts: one origin, which it takes
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.put_far("lib/P.v", self.LINES + code("farp", 10))
+        self.put_far("lib/Q.v", [mf.MIT_TAG] + code("farq", 10))
+        self.files("", dict(U=1), U=ANTHROPIC + code("you", 10))
+        two = {"X1": (far("lib/O.v"), far("lib/Q.v")), "X2": (far("lib/O.v"), far("lib/P.v")),
+               "X3": ("lib/U.v", far("lib/O.v"))}
+        self.near(X1=[ported(far("lib/O.v")), ported(far("lib/Q.v", True), " (at 904d53323840)")] + self.NEAR,
+                  X2=[ported(far("lib/O.v")),
+                      "(* Modified by Theorem Labs, 2026-10: copied from %s. *)" % far("lib/P.v")] + self.NEAR,
+                  X3=[relocated("lib/U.v"), ported(far("lib/O.v"))] + self.NEAR,
+                  X4=[ported(far("lib/O.v")), "(* copied from %s *)" % far("lib/O.v", True)] + self.NEAR)
+        rows, out = self.out()
+        for s, paths in two.items():
+            p = "lib/%s.v" % s
+            self.assert_measured(rows, p, " and ".join(paths))
+            self.assert_says_two(out, p, paths)
+        self.assert_named(rows, "lib/X4.v", "lib/O.v", self.made("lib/O.v", 40, 40, 10))
+
+    def test_a_history_row_that_decides_the_file_comes_first(self):
+        # lib/X1.v names lib/O.v of OTHER, and its history row lib/H.v, which carries Anthropic's lines: the history
+        # row decides it, and its decision names the origin.  lib/X2.v's history row names lib/W.v, which the run
+        # finds written here: the wait fails, and lib/X2.v takes its named origin, and the made from line that names it
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        a, reloc = code("aitch", 40), ported(far("lib/O.v"))
+        self.files("", dict(H=1, W=2, X1=2, X2=2), H=ANTHROPIC + a, W=code("dub", 10),
+                   X1=[reloc] + a[:30] + code("ex", 10), X2=[reloc] + code("two", 10))
+        self.named += [("lib/X1.v", "lib/H.v"), ("lib/X2.v", "lib/W.v")]
+        rows, _ = self.out(apply=True)
+        self.assertIn("lib/X1.v", rows, "lib/X1.v has no licence lines: a run decides it")
+        self.assertEqual(rows["lib/X1.v"][5:7], ["lib/H.v", "made from (history; it names %s)" % far("lib/O.v")],
+                         "\t".join(rows["lib/X1.v"]))
+        made = rows["lib/X1.v"][7]
+        self.assertTrue(made.startswith("(* Modified by %s, %s: made from proofs/demo/fuzz_demo/lib/H.v; "
+                                        % (mf.WHO, mf.WHEN)), made)
+        self.assertEqual(self.read("lib/X1.v"), self.text(ANTHROPIC, [made, reloc], a[:30], code("ex", 10)))
+        far_made = self.made("lib/O.v", 10, 10, 10)
+        self.assert_named(rows, "lib/X2.v", "lib/O.v", far_made)
+        self.assertEqual(self.read("lib/X2.v"), self.text(self.LINES, [far_made, reloc], code("two", 10)))
+
+    def test_a_relocated_from_comment_above_the_modified_by_lines_is_decided_and_its_lines_follow_the_origin_s(self):
+        # lib/R/A/ReplyMallocBodyA.v of curl/fuzz_bufq: a Relocated from comment, then Modified by comments, a file the
+        # generator before OSSV-552 did not decide.  Written: the named file's lines (one of which the file holds too,
+        # written once), then the file's own Modified by comments, whole and in their order (neither names lib/O.v),
+        # then the made from line that names lib/O.v, then its other comments and its code: no comment is lost
+        same = "(* Modified by Theorem Labs, 2026-10: a change of the source, closed on its line. *)"
+        mine = ["(* Modified by Theorem Labs, 2026-11: the file's own change, in other words than the source's;",
+                "   it goes on over three lines,", "   and closes only on this one. *)"]
+        note = "(* A note of the port: the words of the plain image. *)"
+        reloc = ported(far("lib/O.v"))
+        self.put_far("lib/O.v", self.LINES + [same] + code("far", 10))
+        self.near(X=[reloc, same, OWN, note] + mine + self.NEAR)
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 10)
+        self.assert_named(rows, "lib/X.v", "lib/O.v", made)
+        self.assertEqual(self.read("lib/X.v"), self.text(self.LINES, [same, OWN], mine, [made, reloc, note], self.NEAR))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_modified_by_comment_over_several_lines_at_line_1_is_kept_whole(self):
+        # lib/R/A/Bz/A/I_imemmove.v of curl/fuzz_bufq: a Modified by comment over several lines at line 1, which
+        # licence_lines reads as no licence line.  lib/X1.v's names lib/O.v itself; lib/X2.v's says what changed, and
+        # its Relocated from comment below it names lib/O.v.  Each comment is written whole, after lib/O.v's lines;
+        # lib/X1.v's is its one line, and lib/X2.v takes the made from line that names lib/O.v under its own
+        names = ["(* Modified by Theorem Labs, 2026-10: copied from %s at commit 0ddba11c0de," % far("lib/O.v"),
+                 "   with its module paths changed; the comment goes on", "   over three lines. *)"]
+        says = ["(* Modified by Theorem Labs, 2026-10: its module paths changed, and its three code addresses moved",
+                "   to the ASan image's. *)"]
+        reloc = ported(far("lib/O.v"))
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.near(X1=names + [OWN] + self.NEAR, X2=says + [reloc] + self.NEAR)
+        rows, _ = self.out(apply=True)
+        made = self.made("lib/O.v", 40, 40, 10)
+        self.assert_named(rows, "lib/X1.v", "lib/O.v", "-")
+        self.assert_named(rows, "lib/X2.v", "lib/O.v", made)
+        self.assertEqual(self.read("lib/X1.v"), self.text(self.LINES, names, [OWN], self.NEAR))
+        self.assertEqual(self.read("lib/X2.v"), self.text(self.LINES, says, [made, reloc], self.NEAR))
+
+    def test_a_file_of_the_new_kind_that_the_measure_decides_takes_the_made_from_line_after_its_own_lines(self):
+        # lib/X.v opens with a Relocated from comment above its own Modified by comments, and the file it names has no
+        # Anthropic copyright line: the measure decides it, made from lib/Near.v.  Written: lib/Near.v's lines, then the
+        # file's own Modified by comments, then the one made from line, then its other comments and its code
+        self.put_far("lib/O.v", [mf.MIT_TAG] + code("far", 10))
+        reloc = ported(far("lib/O.v"))
+        self.near(X=[reloc, OWN] + MULTI + self.NEAR)
+        rows, _ = self.out(apply=True)
+        self.assert_measured(rows, "lib/X.v", far("lib/O.v") + ", which has no Anthropic copyright line")
+        copied = ("(* Modified by %s, %s: copied from proofs/demo/fuzz_demo/lib/Near.v, with only its comments or "
+                  "blank lines changed. *)" % (mf.WHO, mf.WHEN))
+        self.assertEqual(rows["lib/X.v"][7], copied)
+        self.assertEqual(self.read("lib/X.v"), self.text(ANTHROPIC, [OWN], MULTI, [copied, reloc], self.NEAR))
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_a_named_path_with_no_file_still_makes_the_file_decided(self):
+        # whether a file is decided does not hang on another fuzz target: lib/X.v names a path of OTHER where no file
+        # is, above its own Modified by line, and the measure decides it
+        reloc = ported(far("lib/Missing.v"))
+        self.near(X=[reloc, OWN] + self.NEAR)
+        rows, _ = self.out(apply=True)
+        self.assert_measured(rows, "lib/X.v", far("lib/Missing.v") + ", where no file is")
+        self.assertEqual(self.read("lib/X.v"), self.text(ANTHROPIC, [OWN, rows["lib/X.v"][7], reloc], self.NEAR))
+
+    def test_a_file_with_a_copyright_line_an_spdx_tag_or_a_program_comment_is_not_decided(self):
+        # a file that names a file of OTHER with Anthropic's lines is decided only when its first 10 lines hold no
+        # copyright line (the Theorem Labs one of lib/R/A/ReplyImg_su_syslog.v of curl/fuzz_bufq), no SPDX tag (the MIT
+        # tag of its lib/R/B/ReplyGuardB.v) and no comment of a program's instruction words, whichever comment comes
+        # first.  lib/X0.v holds none of them: it is decided, and takes the named file
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        reloc = ported(far("lib/O.v"))
+        ours = "(* Copyright 2026 Theorem Labs, PBC *)"
+        program = "(* This file states or restates instruction words of fuzz_demo's image, as relocated. *)"
+        kept = {"X1": ([ours, reloc], "a copyright line"), "X2": ([reloc, ours], "a copyright line"),
+                "X3": ([mf.MIT_TAG, reloc, OWN], "an SPDX tag"),
+                "X4": ([reloc, program, OWN], "a comment of a program's instruction words")}
+        files = {s: head + self.NEAR for s, (head, _why) in kept.items()}
+        self.near(X0=[reloc, OWN] + self.NEAR, **files)
+        rows, _ = self.out(apply=True)
+        for s, (_head, why) in kept.items():
+            p = "lib/%s.v" % s
+            self.assertNotIn(p, rows, "%s holds %s in its first 10 lines: no run decides it" % (p, why))
+            self.assertEqual(self.read(p), self.text(files[s]), "--apply changed %s" % p)
+        self.assert_named(rows, "lib/X0.v", "lib/O.v", self.made("lib/O.v", 40, 40, 10))
+
+    def test_a_named_file_that_is_not_utf8_is_refused_with_exit_4_before_any_write(self):
+        # a run reads each file of another fuzz target that a file it decides names, whole and as UTF-8, before it
+        # writes anything: one that cannot be read is refused, naming it, with exit 4, and is no uncaught exception
+        # (5); --check too.  lib/Fresh.v is a file the run would write
+        self.put_far("lib/O.v", "\n".join(ANTHROPIC).encode("utf-8") + b"\n\xff\xfe not UTF-8\n")
+        self.near(X=[ported(far("lib/O.v"))] + self.NEAR, Fresh=self.NEAR)
+        self.finish()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        says = "%s cannot be read: 'utf-8' codec can't decode" % far("lib/O.v", True)
+        for how, refusal in ((self.run_plain, "made_from.py: refusing the run: "),
+                             (self.apply, "made_from.py: refusing the run: "),
+                             (self.check, "made_from.py --check: refusing the check: ")):
+            with self.subTest(how=how.__name__):
+                before = self.snapshot()
+                rc, out = how()
+                self.assertEqual(rc, 4, "a named file that is not UTF-8 is refused:\n%s" % out)
+                self.assertIn(refusal, out)
+                self.assertIn(says, out)
+                self.assertEqual(self.snapshot(), before)
+
+    def test_any_order_and_the_shortcut_give_one_result(self):
+        # licensed_in_order on the files in path order, reversed and three shuffles, with the shortcut on and off,
+        # gives one result on a tree that holds each kind of file of this class (PD9); and the command line under two
+        # hash seeds gives one OUT
+        self.put_far("lib/O.v", self.LINES + code("far", 40))
+        self.put_far("lib/P.v", [mf.MIT_TAG] + code("farp", 10))
+        x = code("ex", 40)
+        self.files("", dict(Near=1, Nigh=1, H=1, A=2, B=3, C=3, D=2, E=2, F=2, G=2), Near=ANTHROPIC + self.NEAR,
+                   Nigh=ANTHROPIC + code("nigh", 40), H=ANTHROPIC + code("aitch", 20),
+                   A=[ported(far("lib/O.v"))] + x,                                  # takes lib/O.v
+                   B=x[:30] + code("bee", 10),                                      # made from lib/A.v by the rule
+                   C=[relocated("lib/A.v")] + code("sea", 10),                      # names lib/A.v
+                   D=[ported(far("lib/O.v")), ported(far("lib/P.v"))] + self.NEAR,  # names two: the measure's
+                   E=[ported(far("lib/P.v"))] + code("nigh", 40),                   # no Anthropic line: the measure's
+                   F=[ported(far("lib/O.v")), OWN] + code("eff", 10),               # above its own Modified by line
+                   G=[ported(far("lib/O.v"))] + code("aitch", 20))                  # its history row names lib/H.v
+        self.named.append(("lib/G.v", "lib/H.v"))
+        self.finish()
+        with contextlib.redirect_stderr(io.StringIO()):
+            first = None
+            for order in ("path", "reversed", 1, 2, 3):
+                for shortcut in (True, False):
+                    with self.subTest(order=order, shortcut=shortcut):
+                        got = self.direct(order, shortcut)
+                        first = first or got
+                        self.assertEqual(got, first)
+        result = first[0]
+
+        def decided(p):
+            self.assertIn(p, result, "%s is a file a run decides" % p)
+            return result[p][4:]
+
+        made = ("made from (block)", "made from (share)")
+        self.assertEqual(decided("lib/A.v"), (far("lib/O.v"), mf.NAMED))
+        self.assertEqual(decided("lib/F.v"), (far("lib/O.v"), mf.NAMED))
+        self.assertEqual(decided("lib/C.v"), ("lib/A.v", mf.NAMED))
+        self.assertEqual(decided("lib/G.v"), ("lib/H.v", "made from (history; it names %s)" % far("lib/O.v")))
+        self.assertIn(decided("lib/B.v"), [("lib/A.v", d) for d in made])
+        for p, q in (("lib/D.v", "lib/Near.v"), ("lib/E.v", "lib/Nigh.v")):
+            self.assertIn(decided(p), [(q, d) for d in made], p)
+        out = self.outs_under_two_hash_seeds().decode("utf-8")
+        for p, line in (("lib/A.v", self.made("lib/O.v", 40, 40, 40)), ("lib/F.v", self.made("lib/O.v", 10, 10, 40))):
+            self.assertRegex(out, r"(?m)^%s\t.*\t%s\t%s\t%s$" % (re.escape(p), re.escape(far("lib/O.v")),
+                                                                 re.escape(mf.NAMED), re.escape(line)))
+
+    def test_a_named_path_that_comes_to_hold_a_file_with_anthropic_s_line_makes_check_exit_1(self):
+        # PD8: lib/X.v names a path of OTHER where no file is, so the measure decides it, written here, and --check
+        # after --apply passes.  When a file with Anthropic's copyright line comes to that path, a run gives lib/X.v
+        # `made from (named origin)`, a decision --apply carries out, which the record lacks: --check exits 1.  Its line
+        # is the made from line that names lib/O.v, none of whose lines of code is lib/X.v's
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[ported(far("lib/O.v"))] + code("ex", 10))
+        rows, _ = self.apply_then_check()
+        self.assertEqual(rows["lib/X.v"][5:7], ["-", "written here"], "\t".join(rows["lib/X.v"]))
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.assert_moves("lib/X.v", "lib/O.v", self.made("lib/O.v", 10, 10, 10))
+
+    def test_the_delete_of_one_of_two_named_files_leaving_one_with_anthropic_s_line_makes_check_exit_1(self):
+        # PD8: lib/X.v names two files of OTHER, one with Anthropic's copyright line: it names no origin, and the
+        # measure finds it written here.  When the other is deleted, a run gives it `made from (named origin)`
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.put_far("lib/Q.v", [mf.MIT_TAG] + code("farq", 10))
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
+                   X=[ported(far("lib/O.v")), ported(far("lib/Q.v"), " (at 904d53323840)")] + code("ex", 10))
+        rows, _ = self.apply_then_check()
+        self.assertEqual(rows["lib/X.v"][5:7], ["-", "written here"], "\t".join(rows["lib/X.v"]))
+        os.remove(os.path.join(self.top, far("lib/Q.v", True)))
+        self.assert_moves("lib/X.v", "lib/O.v", self.made("lib/O.v", 10, 10, 10))
+
+    def test_a_content_change_of_a_named_file_moves_no_row(self):
+        # PD8: lib/X.v takes lib/O.v of OTHER, and --apply gives it lib/O.v's lines and the made from line that names
+        # lib/O.v, after which no run decides it and --check compares no row of it: a change of lib/O.v's code and
+        # licence lines, or one that takes its Anthropic lines away, moves no row
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[ported(far("lib/O.v"))] + code("ex", 10))
+        rows, _ = self.apply_then_check()
+        self.assert_named(rows, "lib/X.v", "lib/O.v", self.made("lib/O.v", 10, 10, 10))
+        for lines in (self.LINES + [OWN] + code("far", 10) + code("more", 5), [mf.MIT_TAG] + code("far", 10)):
+            self.put_far("lib/O.v", lines)
+            rc, out = self.check()
+            self.assertEqual(rc, 0, out)
+
+    def test_a_declared_file_whose_origin_is_a_far_file_drifts_with_it(self):
+        # the second, third and fourth cases of drift from another fuzz target (the module docstring): lib/X.v, which
+        # left-bare.tsv declares, names OTHER's lib/O.v, which has Anthropic's lines, and lib/O2.v, where no file is,
+        # and holds the first 10 of lib/O.v's 20 lines of code; no history row.  --check compares lib/X.v's row, `left
+        # bare (overrules made from (named origin))`, whose counts are taken against lib/O.v: a change of lib/O.v that
+        # alters how many of lib/X.v's distinct hashes (held, held_distinctive) it holds (a), or that takes its
+        # copyright line away (b), moves that row, and --check exits 3 (drift), and so do a delete of lib/O.v (b2) and a
+        # file that comes to lib/O2.v (b3), after each of which lib/X.v names no origin; code added to lib/O.v that
+        # shares no run of tokens with lib/X.v, far from the lines the two share, or other licence lines of lib/O.v,
+        # with its copyright line, leave those hashes and that line as they were, and move nothing (c); 3 lines of code
+        # of its own put among the 10 lines that lib/O.v shares with lib/X.v change its windows, and so how many of
+        # lib/X.v's hashes it holds (c2).  Each of these subtests starts from the record, which --check does not change,
+        # with lib/O.v written anew.  (d), the third case, makes the record again with lib/O.v as it was and a history
+        # row that decides lib/X.v by lib/Src.v, a licensed file of the unit: lib/X.v's row is then `left bare
+        # (overrules made from (history; it names proofs/other/fuzz_other/lib/O.v))`, counted against lib/Src.v, so that
+        # a change of lib/O.v's code moves nothing (exit 0); it moves to `left bare (overrules made from (history))`
+        # when lib/O.v loses its copyright line (--check exits 3), and back when lib/O.v has the line again (exit 0).
+        # (e), the fourth case, makes the record again with no history row and lib/X.v naming lib/U.v, a licensed file
+        # of the unit, and lib/E.v of OTHER, where no file is: lib/X.v's row is then `left bare (overrules made from
+        # (named origin))`, counted against lib/U.v; when a file, of any licence lines (here the MIT tag), comes to
+        # lib/E.v, lib/X.v names two origins, and so none, and its row is the rule's, `left bare` (--check exits 3);
+        # when that file is deleted, the row is the record's again (exit 0)
+        o, reason = self.LINES + code("far", 20), "ours: written for this test"
+        overrules = "left bare (overrules made from (named origin))"
+        self.put_far("lib/O.v", o)
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
+                   X=[ported(far("lib/O.v")), ported(far("lib/O2.v"))] + code("far", 10))
+        self.declared.append(("lib/X.v", reason))
+        rows, _ = self.apply_then_check()   # --apply writes nothing here but the record: lib/X.v is left bare
+        row = rows["lib/X.v"]
+        recorded = "\t".join(row)
+        self.assertEqual(row[5:], [far("lib/O.v"), overrules, reason], recorded)
+        # counted against lib/O.v, which holds every hash of lib/X.v (none of them base); lib/Src.v, the unit's one
+        # licensed file, holds none
+        self.assertEqual(row[2:5], [row[1], "10", "1.000"], recorded)
+        self.assertGreater(int(row[1]), 0, recorded)
+        with self.subTest(case="a: lib/O.v holds 5 of lib/X.v's 10 lines"):
+            self.put_far("lib/O.v", self.LINES + code("far", 5) + code("oh", 15))
+            moved = self.given("lib/X.v", "10", far("lib/O.v"), overrules, reason)
+            held, distinctive = moved.split("\t")[1:3]
+            self.assertEqual(held, distinctive, moved)
+            self.assertTrue(0 < int(distinctive) < int(row[2]), "lib/O.v holds fewer of lib/X.v's hashes: " + moved)
+            self.assert_check(3, ["- " + recorded, "+ " + moved])
+        with self.subTest(case="b: lib/O.v without Anthropic's copyright line"):
+            self.put_far("lib/O.v", self.LINES[1:] + code("far", 20))
+            self.assert_check(3, ["- " + recorded, "+ lib/X.v\t0\t0\t10\t0.000\t-\tleft bare\t" + reason])
+        with self.subTest(case="b2: lib/O.v deleted"):
+            os.remove(os.path.join(self.top, far("lib/O.v", True)))
+            self.assert_check(3, ["- " + recorded, "+ lib/X.v\t0\t0\t10\t0.000\t-\tleft bare\t" + reason])
+        with self.subTest(case="b3: a file comes to lib/O2.v, which lib/X.v names too"):
+            self.put_far("lib/O.v", o)
+            self.put_far("lib/O2.v", [mf.MIT_TAG] + code("ootwo", 10))
+            self.assert_check(3, ["- " + recorded, "+ lib/X.v\t0\t0\t10\t0.000\t-\tleft bare\t" + reason])
+            os.remove(os.path.join(self.top, far("lib/O2.v", True)))
+        with self.subTest(case="c: lib/O.v with 10 more lines of its own code, or with other licence lines"):
+            for lines in (o + code("more", 10), ANTHROPIC + [OWN] + code("far", 20)):
+                self.put_far("lib/O.v", lines)
+                self.assert_check(0, [])
+        with self.subTest(case="c2: 3 lines of lib/O.v's own code put among the 10 lines it shares with lib/X.v"):
+            self.put_far("lib/O.v", self.LINES + code("far", 20)[:5] + code("ins", 3) + code("far", 20)[5:])
+            moved = self.given("lib/X.v", "10", far("lib/O.v"), overrules, reason)
+            self.assertNotEqual(moved, recorded, "lib/O.v holds another number of lib/X.v's hashes")
+            self.assert_check(3, ["- " + recorded, "+ " + moved])
+        with self.subTest(case="d: a history row whose source is licensed decides lib/X.v"):
+            self.named.append(("lib/X.v", "lib/Src.v"))
+            self.put_far("lib/O.v", o)
+            rows, _ = self.apply_then_check()
+            history_row = rows["lib/X.v"]
+            by_history = "\t".join(history_row)
+            # counted against lib/Src.v, the history row's source, which holds none of lib/X.v's hashes
+            self.assertEqual(history_row[1:], ["0", "0", "10", "0.000", "lib/Src.v",
+                                               "left bare (overrules made from (history; it names %s))"
+                                               % far("lib/O.v"), reason], by_history)
+            self.put_far("lib/O.v", self.LINES + code("far", 5) + code("oh", 15))
+            self.assert_check(0, [])
+            self.put_far("lib/O.v", self.LINES[1:] + code("far", 20))
+            self.assert_check(3, ["- " + by_history, "+ lib/X.v\t0\t0\t10\t0.000\tlib/Src.v\tleft bare (overrules made "
+                                                     "from (history))\t" + reason])
+            self.put_far("lib/O.v", o)
+            self.assert_check(0, [])
+        with self.subTest(case="e: lib/X.v names a licensed file of the unit and a path of OTHER where no file is"):
+            self.named.clear()
+            self.files("", dict(U=1, X=2), U=ANTHROPIC + code("you", 10),
+                       X=[relocated("lib/U.v"), ported(far("lib/E.v"))] + code("far", 10))
+            rows, _ = self.apply_then_check()
+            unit_row = rows["lib/X.v"]
+            by_unit = "\t".join(unit_row)
+            # counted against lib/U.v, its named origin, which holds none of lib/X.v's hashes
+            self.assertEqual(unit_row[1:], ["0", "0", "10", "0.000", "lib/U.v", overrules, reason], by_unit)
+            self.put_far("lib/E.v", [mf.MIT_TAG] + code("eee", 10))
+            self.assert_check(3, ["- " + by_unit, "+ lib/X.v\t0\t0\t10\t0.000\t-\tleft bare\t" + reason])
+            os.remove(os.path.join(self.top, far("lib/E.v", True)))
+            self.assert_check(0, [])
+
+    def test_a_file_naming_a_licensed_file_of_its_unit_and_a_far_path_is_made_from_it_when_the_far_file_goes(self):
+        # the fourth case of drift from another fuzz target (the module docstring), with exit 1: lib/X.v, which
+        # left-bare.tsv does not declare, names lib/U.v, which has Anthropic's lines, and OTHER's lib/E.v, where a file
+        # with the MIT tag is, so it names two origins, and so none, and the rule finds it written here.  When lib/E.v
+        # is deleted, lib/X.v names lib/U.v alone, and a run gives it `made from (named origin)`, a row a run does not
+        # give again: --check exits 1 and names it as a decision --apply carries out.  The rows that follow move with
+        # it, since lib/X.v, licensed now, is a source for the unit's other files: lib/Z.v, which names it, is made from
+        # it, and in turn lib/Z2.v, which names lib/Z.v, is made from lib/Z.v; lib/Y.v, whose history row names lib/X.v
+        # and which holds its code, is `made from (history)`, the history row first; lib/L.v and lib/Yd.v, which
+        # left-bare.tsv declares, the one naming lib/X.v and the other with a history row that names it, are `left bare
+        # (overrules made from (named origin))` and `left bare (overrules made from (history))`, counted against it; and
+        # lib/W.v, which holds its code, is made from it by the rule.  `--record --apply` carries out those decisions,
+        # and --check then passes
+        x, reason = code("ex", 10), "ours: written for this test"
+        self.put_far("lib/E.v", [mf.MIT_TAG] + code("eee", 10))
+        self.files("", dict(U=1, X=2, L=3, W=3, Y=3, Yd=3, Z=3, Z2=3), U=ANTHROPIC + code("you", 10),
+                   X=[relocated("lib/U.v"), ported(far("lib/E.v"))] + x, L=[relocated("lib/X.v")] + code("ell", 10),
+                   W=x, Y=x, Yd=code("whyd", 10), Z=[relocated("lib/X.v")] + code("zed", 10),
+                   Z2=[relocated("lib/Z.v")] + code("zedtwo", 10))
+        self.named += [("lib/Y.v", "lib/X.v"), ("lib/Yd.v", "lib/X.v")]
+        self.declared += [("lib/L.v", reason), ("lib/Yd.v", reason)]
+        rows, _ = self.apply_then_check()
+        paths = ("lib/L.v", "lib/W.v", "lib/X.v", "lib/Y.v", "lib/Yd.v", "lib/Z.v", "lib/Z2.v")
+        recorded = {p: "\t".join(rows[p]) for p in paths}
+        # lib/U.v, the unit's one licensed file, holds none of their code
+        for p in paths:
+            self.assertEqual(rows[p][1:], ["0", "0", "10", "0.000", "-"]
+                             + (["left bare", reason] if p in ("lib/L.v", "lib/Yd.v") else ["written here", ""]),
+                             recorded[p])
+        os.remove(os.path.join(self.top, far("lib/E.v", True)))
+        copied = ("(* Modified by %s, %s: copied from proofs/demo/fuzz_demo/lib/X.v, with only its comments or blank "
+                  "lines changed. *)" % (mf.WHO, mf.WHEN))
+        made = {p: self.given(p, "10", "lib/X.v", decision, copied)
+                for p, decision in (("lib/W.v", "made from (share)"), ("lib/Y.v", "made from (history)"))}
+        for p, row in made.items():
+            held, distinctive, _lines, share = row.split("\t")[1:5]
+            self.assertEqual((distinctive, share), (held, "1.000"), "lib/X.v holds every hash of %s: %s" % (p, row))
+        out = self.assert_check(1, ["- " + recorded[p] for p in paths] + [
+            "+ lib/L.v\t0\t0\t10\t0.000\tlib/X.v\tleft bare (overrules made from (named origin))\t" + reason,
+            "+ " + made["lib/W.v"], "+ lib/X.v\t0\t0\t10\t0.000\tlib/U.v\t%s\t-" % mf.NAMED, "+ " + made["lib/Y.v"],
+            "+ lib/Yd.v\t0\t0\t10\t0.000\tlib/X.v\tleft bare (overrules made from (history))\t" + reason,
+            "+ lib/Z.v\t0\t0\t10\t0.000\tlib/X.v\t%s\t-" % mf.NAMED,
+            "+ lib/Z2.v\t0\t0\t10\t0.000\tlib/Z.v\t%s\t-" % mf.NAMED])
+        self.assertIn("of these, the `+` rows of lib/W.v, lib/X.v, lib/Y.v, lib/Z.v, lib/Z2.v are decisions --apply "
+                      "carries out", out)
+        rc, said = self.refresh("--apply")
+        self.assertEqual(rc, 0, said)
+        self.assert_check(0, [])
+
+    def test_each_way_into_the_first_case_of_drift_makes_check_exit_1(self):
+        # the first case of drift from another fuzz target (the module docstring), by each way into it that the
+        # docstring names and no other test shows (an add and a delete have tests of their own): lib/<k>X.v, which
+        # left-bare.tsv does not declare, names OTHER's lib/<k>O.v, and the files there that it names are not exactly
+        # one file with Anthropic's copyright line, so the rule decides it, written here; then they come to be exactly
+        # that one file, and a run gives lib/<k>X.v a row a run does not give again, so --check exits 1 and names it as
+        # a decision --apply carries out.  (a) An edit puts Anthropic's copyright line into lib/aO.v, which carried the
+        # MIT tag; `--record --apply` then carries the decision out, after which --check passes.  (b) A file with
+        # Anthropic's lines moves in to lib/bO.v from a path that lib/bX.v does not name.  (c) lib/cX.v names lib/cQ.v
+        # too, where a file with the MIT tag is, and that file moves out to a path lib/cX.v does not name.  (d)
+        # lib/dY.v, which holds the code of lib/dX.v, names lib/dO.v too, and the history row of lib/dX.v names
+        # lib/dY.v: when a file with Anthropic's lines comes to lib/dO.v, lib/dY.v takes it, and lib/dX.v is `made from
+        # (history; it names proofs/other/fuzz_other/lib/dO.v)`, counted against lib/dY.v, the history row first.  (e)
+        # The history row of lib/eX.v names lib/eH.v, whose named origin is lib/eX.v: lib/eX.v waits for lib/eH.v, and
+        # lib/eH.v for lib/eX.v, until the run stalls, when lib/eX.v's wait fails.  When a file with Anthropic's lines
+        # comes to lib/eO.v, the two decide lib/eX.v together, by its named origin, lib/eO.v, since lib/eH.v is licensed
+        # only after lib/eX.v (by it): lib/eX.v is `made from (named origin)`, not by its history row, and lib/eH.v is
+        # made from lib/eX.v, its origin.  Each subtest makes the record again, with the files of those before it, which
+        # --apply has licensed
+        self.files("", dict(Src=1), Src=ANTHROPIC + code("src", 10))
+
+        def written(p):
+            return "%s\t0\t0\t10\t0.000\t-\twritten here\t" % p
+
+        def named(p, rel):
+            """p's row made from rel of OTHER, its named origin, which holds none of p's code, so its line is the made
+            from line that names rel."""
+            return "%s\t0\t0\t10\t0.000\t%s\t%s\t%s" % (p, far(rel), mf.NAMED, self.made(rel, 10, 10, 10))
+
+        def moved(k):
+            """lib/<k>X.v, written here by the record, is now made from lib/<k>O.v: --check exits 1."""
+            p = "lib/%sX.v" % k
+            out = self.assert_check(1, ["- " + written(p), "+ " + named(p, "lib/%sO.v" % k)])
+            self.assertIn("of these, the `+` rows of %s are decisions --apply carries out" % p, out)
+
+        def recorded(*paths):
+            rows, _ = self.apply_then_check()
+            for p in paths:
+                self.assertEqual("\t".join(rows[p]), written(p))
+
+        with self.subTest(case="a: an edit puts Anthropic's copyright line into lib/aO.v"):
+            self.put_far("lib/aO.v", [mf.MIT_TAG] + code("afar", 10))
+            self.files("a", dict(X=2), X=[ported(far("lib/aO.v"))] + code("aex", 10))
+            recorded("lib/aX.v")
+            self.put_far("lib/aO.v", self.LINES + code("afar", 10))
+            moved("a")
+            rc, said = self.refresh("--apply")
+            self.assertEqual(rc, 0, said)
+            self.assertEqual(self.read("lib/aX.v"), self.text(self.LINES, [self.made("lib/aO.v", 10, 10, 10),
+                                                                           ported(far("lib/aO.v"))], code("aex", 10)))
+            self.assert_check(0, [])
+        with self.subTest(case="b: a file with Anthropic's lines moves in to lib/bO.v"):
+            self.put_far("lib/bIn.v", self.LINES + code("bfar", 10))
+            self.files("b", dict(X=2), X=[ported(far("lib/bO.v"))] + code("bex", 10))
+            recorded("lib/bX.v")
+            os.rename(os.path.join(self.top, far("lib/bIn.v", True)), os.path.join(self.top, far("lib/bO.v", True)))
+            moved("b")
+        with self.subTest(case="c: the other file there that lib/cX.v names moves out"):
+            self.put_far("lib/cO.v", self.LINES + code("cfar", 10))
+            self.put_far("lib/cQ.v", [mf.MIT_TAG] + code("cfarq", 10))
+            self.files("c", dict(X=2), X=[ported(far("lib/cO.v")), ported(far("lib/cQ.v"))] + code("cex", 10))
+            recorded("lib/cX.v")
+            os.rename(os.path.join(self.top, far("lib/cQ.v", True)), os.path.join(self.top, far("lib/cAway.v", True)))
+            moved("c")
+        with self.subTest(case="d: the history row of lib/dX.v names lib/dY.v, which the same change licenses"):
+            self.files("d", dict(X=2, Y=2), X=[ported(far("lib/dO.v"))] + code("dwhy", 10),
+                       Y=[ported(far("lib/dO.v"))] + code("dwhy", 10))
+            self.named.append(("lib/dX.v", "lib/dY.v"))
+            recorded("lib/dX.v", "lib/dY.v")
+            self.put_far("lib/dO.v", self.LINES + code("dfar", 10))
+            copied = ("(* Modified by %s, %s: copied from proofs/demo/fuzz_demo/lib/dY.v, with only its comments or "
+                      "blank lines changed. *)" % (mf.WHO, mf.WHEN))
+            made = self.given("lib/dX.v", "10", "lib/dY.v", "made from (history; it names %s)" % far("lib/dO.v"),
+                              copied)
+            held, distinctive, _lines, share = made.split("\t")[1:5]
+            self.assertEqual((distinctive, share), (held, "1.000"), "lib/dY.v holds every hash of lib/dX.v: " + made)
+            out = self.assert_check(1, ["- " + written("lib/dX.v"), "- " + written("lib/dY.v"), "+ " + made,
+                                        "+ " + named("lib/dY.v", "lib/dO.v")])
+            self.assertIn("of these, the `+` rows of lib/dX.v, lib/dY.v are decisions --apply carries out", out)
+        with self.subTest(case="e: the history row of lib/eX.v names lib/eH.v, whose named origin is lib/eX.v"):
+            self.files("e", dict(H=2, X=2), H=[relocated("lib/eX.v")] + code("eaitch", 10),
+                       X=[ported(far("lib/eO.v"))] + code("eex", 10))
+            self.named.append(("lib/eX.v", "lib/eH.v"))
+            recorded("lib/eH.v", "lib/eX.v")
+            self.put_far("lib/eO.v", self.LINES + code("efar", 10))
+            out = self.assert_check(1, ["- " + written("lib/eH.v"), "- " + written("lib/eX.v"),
+                                        "+ lib/eH.v\t0\t0\t10\t0.000\tlib/eX.v\t%s\t-" % mf.NAMED,
+                                        "+ " + named("lib/eX.v", "lib/eO.v")])
+            self.assertIn("of these, the `+` rows of lib/eH.v, lib/eX.v are decisions --apply carries out", out)
+
+    def test_a_declared_file_whose_far_origin_comes_there_for_the_first_time_moves_with_it(self):
+        # the second and third cases of drift from another fuzz target (the module docstring), where the declared file
+        # comes to have its origin there for the first time: lib/X.v, which left-bare.tsv declares, names OTHER's
+        # lib/O.v, where no file is when the record is made, and holds the first 10 of the 20 lines of code of the file
+        # with Anthropic's lines that then comes there.  (a) With no history row, lib/X.v's row, plain `left bare` by
+        # the rule, gives way to `left bare (overrules made from (named origin))`, counted against lib/O.v (the second
+        # case).  (b) With a history row that decides lib/X.v by lib/Src.v, a licensed file of the unit, `left bare
+        # (overrules made from (history))` gives way to `left bare (overrules made from (history; it names
+        # proofs/other/fuzz_other/lib/O.v))` (the third case).  --check exits 3 for each, and passes again when the file
+        # goes
+        reason, o = "ours: written for this test", os.path.join(self.top, far("lib/O.v", True))
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[ported(far("lib/O.v"))] + code("far", 10))
+        self.declared.append(("lib/X.v", reason))
+        with self.subTest(case="a: no history row"):
+            rows, _ = self.apply_then_check()
+            recorded = "\t".join(rows["lib/X.v"])
+            self.assertEqual(rows["lib/X.v"][1:], ["0", "0", "10", "0.000", "-", "left bare", reason], recorded)
+            self.put_far("lib/O.v", self.LINES + code("far", 20))
+            gained = self.given("lib/X.v", "10", far("lib/O.v"), "left bare (overrules made from (named origin))",
+                                reason)
+            held, distinctive, _lines, share = gained.split("\t")[1:5]
+            self.assertEqual((distinctive, share), (held, "1.000"), "lib/O.v holds every hash of lib/X.v: " + gained)
+            self.assert_check(3, ["- " + recorded, "+ " + gained])
+            os.remove(o)
+            self.assert_check(0, [])
+        with self.subTest(case="b: a history row decides lib/X.v by lib/Src.v"):
+            self.named.append(("lib/X.v", "lib/Src.v"))
+            rows, _ = self.apply_then_check()
+            recorded = "\t".join(rows["lib/X.v"])
+            self.assertEqual(rows["lib/X.v"][1:], ["0", "0", "10", "0.000", "lib/Src.v",
+                                                   "left bare (overrules made from (history))", reason], recorded)
+            self.put_far("lib/O.v", self.LINES + code("far", 20))
+            self.assert_check(3, ["- " + recorded, "+ " + recorded.replace("(history))", "(history; it names %s))"
+                                                                            % far("lib/O.v"))])
+            os.remove(o)
+            self.assert_check(0, [])
+
+    def test_the_files_that_take_the_decision_of_a_moved_row_move_in_their_decision_alone(self):
+        # the rows that follow from the file of a case of drift from another fuzz target (the module docstring):
+        # lib/X.v, which left-bare.tsv declares, names OTHER's lib/O.v alone, which has Anthropic's lines, and holds 10
+        # of its 20 lines of code (the second case).  Four files name lib/X.v.  lib/Y.v holds the code of lib/Src.v, a
+        # licensed file of the unit, and takes lib/X.v's decision, with the counts and best source the rule gives it,
+        # against lib/Src.v; lib/T.v carries Anthropic's tag alone, and --apply gives it the MIT tag, after which no
+        # run decides it; a history row decides lib/H.v, which left-bare.tsv declares, by lib/Src.v; and lib/L.v, which
+        # left-bare.tsv declares, waits for lib/X.v and takes plain `left bare`.  A change of lib/O.v that moves only
+        # lib/X.v's counts moves lib/X.v's row alone (a); one that takes lib/O.v's copyright line away moves lib/X.v's
+        # decision, and lib/Y.v's, whose counts and best source stay as they were (b); neither moves a row of lib/T.v,
+        # lib/H.v or lib/L.v.  Each subtest starts from the record, which --check does not change, with lib/O.v
+        # written anew
+        o, reason = self.LINES + code("far", 20), "ours: written for this test"
+        overrules = "left bare (overrules made from (named origin))"
+        self.put_far("lib/O.v", o)
+        self.files("", dict(Src=1, X=2, H=3, L=3, T=3, Y=3), Src=ANTHROPIC + code("src", 10),
+                   X=[ported(far("lib/O.v"))] + code("far", 10), H=[relocated("lib/X.v")] + code("aitch", 10),
+                   L=[relocated("lib/X.v")] + code("ell", 10),
+                   T=[mf.APACHE_TAG, relocated("lib/X.v")] + code("tee", 10),
+                   Y=[relocated("lib/X.v")] + code("src", 10))
+        self.named.append(("lib/H.v", "lib/Src.v"))
+        self.declared += [("lib/H.v", reason + " (H)"), ("lib/L.v", reason + " (L)"), ("lib/X.v", reason)]
+        rows, _ = self.apply_then_check()
+        recorded = {p: "\t".join(r) for p, r in rows.items()}
+        x, y = rows["lib/X.v"], rows["lib/Y.v"]
+        self.assertEqual(x[5:], [far("lib/O.v"), overrules, reason], recorded["lib/X.v"])
+        self.assertEqual(y[5:], ["lib/Src.v", overrules, reason], recorded["lib/Y.v"])
+        self.assertEqual((y[2], y[4]), (y[1], "1.000"), "lib/Src.v holds every hash of lib/Y.v: " + recorded["lib/Y.v"])
+        self.assertEqual(rows["lib/H.v"][1:], ["0", "0", "10", "0.000", "lib/Src.v",
+                                               "left bare (overrules made from (history; it names lib/X.v))",
+                                               reason + " (H)"], recorded["lib/H.v"])
+        self.assertEqual(rows["lib/L.v"][1:], ["0", "0", "10", "0.000", "-", "left bare", reason + " (L)"],
+                         recorded["lib/L.v"])
+        self.assertEqual(rows["lib/T.v"][6], "left bare (Apache-2.0 OR MIT tag becomes MIT)", recorded["lib/T.v"])
+        self.assertEqual(self.read("lib/T.v"), self.text([mf.MIT_TAG, relocated("lib/X.v")], code("tee", 10)))
+        with self.subTest(case="a: lib/O.v holds 5 of lib/X.v's 10 lines"):
+            self.put_far("lib/O.v", self.LINES + code("far", 5) + code("oh", 15))
+            moved = self.given("lib/X.v", "10", far("lib/O.v"), overrules, reason)
+            self.assertLess(int(moved.split("\t")[2]), int(x[2]), "lib/O.v holds fewer of lib/X.v's hashes: " + moved)
+            self.assert_check(3, ["- " + recorded["lib/X.v"], "+ " + moved])
+        with self.subTest(case="b: lib/O.v without Anthropic's copyright line"):
+            self.put_far("lib/O.v", self.LINES[1:] + code("far", 20))
+            self.assert_check(3, ["- " + recorded["lib/X.v"], "- " + recorded["lib/Y.v"],
+                                  "+ lib/X.v\t0\t0\t10\t0.000\t-\tleft bare\t" + reason,
+                                  "+ " + "\t".join(y[:6] + ["left bare", reason])])
+
+    def test_a_file_naming_a_file_of_its_unit_and_a_far_path_moves_nothing_where_its_two_rows_are_one(self):
+        # the fourth case of drift from another fuzz target (the module docstring) where no row moves: lib/<k>X.v names
+        # lib/<k>U.v and OTHER's lib/<k>E.v, where no file is when the record is made; then a file comes to lib/<k>E.v,
+        # with the MIT tag and then with Anthropic's lines, and goes, and --check exits 0 each time.  (a) lib/aU.v
+        # carries the MIT tag: it has no Anthropic copyright line and is no file a run decides, so it is no origin, and
+        # lib/aX.v names none, whether a file is at lib/aE.v or not.  (b) lib/bU.v is written here, the decision that
+        # lib/bX.v takes from it and that the rule gives lib/bX.v.  (c) as (b), with lib/cX.v declared in left-bare.tsv:
+        # both of its rows are plain `left bare`.  (d) lib/dU.v carries Anthropic's lines, and lib/dX.v, declared, has a
+        # history row whose source is lib/dU.v itself: the decision names no origin that is its history source
+        # (by_history), so both of its rows are `left bare (overrules made from (history))`, counted against lib/dU.v,
+        # with no `it names` part.  Each subtest makes the record again, with the files of those before it, which do
+        # not move either
+        self.files("", dict(Src=1), Src=ANTHROPIC + code("src", 10))
+        reason = "ours: written for this test"
+        # (k, the licence lines of lib/<k>U.v, whether lib/<k>X.v is declared, its history row's source or None, case)
+        for k, head, declared, history, case in (
+                ("a", [mf.MIT_TAG], False, None, "lib/aU.v carries the MIT tag: no origin"),
+                ("b", [], False, None, "lib/bU.v and the rule give lib/bX.v the same decision"),
+                ("c", [], True, None, "lib/cX.v is declared: both of its rows are plain left bare"),
+                ("d", ANTHROPIC, True, "lib/dU.v", "a history row decides lib/dX.v, declared, by lib/dU.v itself")):
+            with self.subTest(case="%s: %s" % (k, case)):
+                p, e = "lib/%sX.v" % k, "lib/%sE.v" % k
+                self.files(k, dict(U=2, X=2), U=head + code(k + "you", 10),
+                           X=[relocated("lib/%sU.v" % k), ported(far(e))] + code(k + "ex", 10))
+                if declared:
+                    self.declared.append((p, reason))
+                if history:
+                    self.named.append((p, history))
+                rows, _ = self.apply_then_check()
+                if history:
+                    tail = [history, "left bare (overrules made from (history))", reason]
+                else:
+                    tail = ["-"] + (["left bare", reason] if declared else ["written here", ""])
+                self.assertEqual(rows[p][1:], ["0", "0", "10", "0.000"] + tail, "\t".join(rows[p]))
+                for lines in ([mf.MIT_TAG] + code("eee", 10), self.LINES + code("eee", 10)):
+                    self.put_far(e, lines)
+                    self.assert_check(0, [])
+                os.remove(os.path.join(self.top, far(e, True)))
+                self.assert_check(0, [])
+
+    def test_a_file_naming_a_file_of_its_unit_and_a_far_path_moves_where_its_two_rows_differ(self):
+        # the fourth case of drift from another fuzz target (the module docstring) where a row moves: lib/<k>X.v names
+        # lib/<k>U.v and OTHER's lib/<k>E.v.  In each subtest but (e) no file is at lib/<k>E.v when the record is made,
+        # so that lib/<k>X.v names lib/<k>U.v; then a file with the MIT tag comes there, and lib/<k>X.v names no origin;
+        # and --check passes again when the file goes.  (a) lib/aU.v, not licensed, is borderline by the rule, and
+        # lib/aX.v takes that decision, where the rule finds it written here: exit 3.  (b) lib/bX.v, which left-bare.tsv
+        # declares, is decided by its history row, by lib/Src.v, and the decision names lib/bU.v, which has Anthropic's
+        # lines: `left bare (overrules made from (history; it names lib/bU.v))` gives way to `left bare (overrules made
+        # from (history))`, exit 3.  (c) lib/cU.v names lib/cX.v: with no file at lib/cE.v the two are a cycle of named
+        # origins, of which no file is licensed or tagged, so each stops waiting at a stall and the rule decides it,
+        # lib/cU.v written here and lib/cX.v borderline; when the file comes, the cycle is gone, and lib/cU.v waits for
+        # lib/cX.v and takes its decision, with the counts the rule gives it, while lib/cX.v's row stays as it was: exit
+        # 3.  (d) lib/dU.v is written here, and lib/dX.v, which holds the code of lib/dS.v, a licensed file of the unit,
+        # takes that decision, with the counts and best source the rule gives it, against lib/dS.v: when the file comes,
+        # the rule finds lib/dX.v made from lib/dS.v, a row a run does not give again, and --check exits 1.  (e)
+        # lib/eU.v, which holds the code of lib/Src.v, names lib/eX.v, which left-bare.tsv declares, and the record is
+        # made with the file at lib/eE.v: lib/eX.v names no origin, and lib/eU.v waits for it and takes its decision,
+        # plain `left bare`, with the counts and best source the rule gives it, against lib/Src.v.  When the file goes,
+        # the two are a cycle, lib/eU.v stops waiting at a stall, and the rule finds it made from lib/Src.v, a row a run
+        # does not give again, so --check exits 1; lib/eX.v, which then names lib/eU.v, licensed, is `left bare
+        # (overrules made from (named origin))`, counted against it.  (f) As (b), with lib/fU.v written here, as the
+        # rule finds lib/fX.v too: with no history row the two rows of lib/fX.v would be one, plain `left bare`, but the
+        # history decision names lib/fU.v, licensed or not, and `left bare (overrules made from (history; it names
+        # lib/fU.v))` gives way to `left bare (overrules made from (history))`, exit 3.  Each subtest makes the record
+        # again with --apply, with the files of those before it, and --check then shows no row of theirs
+        src, reason, borderline = code("src", 40), "ours: written for this test", "borderline: written here"
+        overrules_history = "left bare (overrules made from (history%s))"
+        self.files("", dict(Src=1), Src=ANTHROPIC + src)
+        with self.subTest(case="a: lib/aU.v, not licensed, is borderline, and the rule finds lib/aX.v written here"):
+            self.files("a", dict(U=2, X=2), U=interleaved(src[:10], code("ayou", 10)),
+                       X=[relocated("lib/aU.v"), ported(far("lib/aE.v"))] + code("aex", 10))
+            rows, _ = self.apply_then_check()
+            recorded = "\t".join(rows["lib/aX.v"])
+            self.assertEqual(rows["lib/aU.v"][5:7], ["lib/Src.v", borderline], "\t".join(rows["lib/aU.v"]))
+            self.assertEqual(rows["lib/aX.v"][1:], ["0", "0", "10", "0.000", "-", borderline, ""], recorded)
+            self.put_far("lib/aE.v", [mf.MIT_TAG] + code("eee", 10))
+            self.assert_check(3, ["- " + recorded, "+ lib/aX.v\t0\t0\t10\t0.000\t-\twritten here\t"])
+            os.remove(os.path.join(self.top, far("lib/aE.v", True)))
+            self.assert_check(0, [])
+        with self.subTest(case="b: lib/bX.v is declared, and its history row decides it by lib/Src.v"):
+            self.files("b", dict(U=1, X=2), U=ANTHROPIC + code("byou", 10),
+                       X=[relocated("lib/bU.v"), ported(far("lib/bE.v"))] + code("bex", 10))
+            self.named.append(("lib/bX.v", "lib/Src.v"))
+            self.declared.append(("lib/bX.v", reason))
+            rows, _ = self.apply_then_check()
+            recorded = "\t".join(rows["lib/bX.v"])
+            self.assertEqual(rows["lib/bX.v"][1:], ["0", "0", "10", "0.000", "lib/Src.v",
+                                                    overrules_history % "; it names lib/bU.v", reason], recorded)
+            self.put_far("lib/bE.v", [mf.MIT_TAG] + code("eee", 10))
+            self.assert_check(3, ["- " + recorded,
+                                  "+ " + "\t".join(rows["lib/bX.v"][:6] + [overrules_history % "", reason])])
+            os.remove(os.path.join(self.top, far("lib/bE.v", True)))
+            self.assert_check(0, [])
+        with self.subTest(case="c: lib/cU.v names lib/cX.v, a cycle while no file is at lib/cE.v"):
+            self.files("c", dict(U=2, X=2), U=[relocated("lib/cX.v")] + code("cyou", 10),
+                       X=[relocated("lib/cU.v"), ported(far("lib/cE.v"))] + interleaved(src[:10], code("cex", 10)))
+            rows, _ = self.apply_then_check()
+            recorded = "\t".join(rows["lib/cU.v"])
+            self.assertEqual(rows["lib/cU.v"][1:], ["0", "0", "10", "0.000", "-", "written here", ""], recorded)
+            self.assertEqual(rows["lib/cX.v"][5:], ["lib/Src.v", borderline, ""], "\t".join(rows["lib/cX.v"]))
+            self.put_far("lib/cE.v", [mf.MIT_TAG] + code("eee", 10))
+            self.assert_check(3, ["- " + recorded, "+ lib/cU.v\t0\t0\t10\t0.000\t-\t%s\t" % borderline])
+            os.remove(os.path.join(self.top, far("lib/cE.v", True)))
+            self.assert_check(0, [])
+        with self.subTest(case="d: lib/dX.v, which holds the code of lib/dS.v, takes the decision of lib/dU.v"):
+            self.files("d", dict(S=1, U=2, X=2), S=ANTHROPIC + code("dsrc", 10), U=code("dyou", 10),
+                       X=[relocated("lib/dU.v"), ported(far("lib/dE.v"))] + code("dsrc", 10))
+            rows, _ = self.apply_then_check()
+            x = rows["lib/dX.v"]
+            recorded = "\t".join(x)
+            self.assertEqual(x[5:], ["lib/dS.v", "written here", ""], recorded)
+            self.assertEqual((x[2], x[4]), (x[1], "1.000"), "lib/dS.v holds every hash of lib/dX.v: " + recorded)
+            self.put_far("lib/dE.v", [mf.MIT_TAG] + code("eee", 10))
+            copied = ("(* Modified by %s, %s: copied from proofs/demo/fuzz_demo/lib/dS.v, with only its comments or "
+                      "blank lines changed. *)" % (mf.WHO, mf.WHEN))
+            out = self.assert_check(1, ["- " + recorded, "+ " + "\t".join(x[:6] + ["made from (share)", copied])])
+            self.assertIn("of these, the `+` rows of lib/dX.v are decisions --apply carries out", out)
+            os.remove(os.path.join(self.top, far("lib/dE.v", True)))
+            self.assert_check(0, [])
+        with self.subTest(case="e: lib/eU.v, which holds the code of lib/Src.v, names lib/eX.v, which is declared"):
+            self.files("e", dict(U=2, X=2), U=[relocated("lib/eX.v")] + src,
+                       X=[relocated("lib/eU.v"), ported(far("lib/eE.v"))] + code("eex", 10))
+            self.declared.append(("lib/eX.v", reason))
+            self.put_far("lib/eE.v", [mf.MIT_TAG] + code("eee", 10))
+            rows, _ = self.apply_then_check()
+            u = rows["lib/eU.v"]
+            recorded = ["\t".join(rows[p]) for p in ("lib/eU.v", "lib/eX.v")]
+            self.assertEqual(u[2:], [u[1], "40", "1.000", "lib/Src.v", "left bare", reason], recorded[0])
+            self.assertEqual(rows["lib/eX.v"][1:], ["0", "0", "10", "0.000", "-", "left bare", reason], recorded[1])
+            os.remove(os.path.join(self.top, far("lib/eE.v", True)))
+            copied = ("(* Modified by %s, %s: copied from proofs/demo/fuzz_demo/lib/Src.v, with only its comments or "
+                      "blank lines changed. *)" % (mf.WHO, mf.WHEN))
+            out = self.assert_check(1, ["- " + r for r in recorded] + [
+                "+ " + "\t".join(u[:6] + ["made from (block)", copied]),
+                "+ lib/eX.v\t0\t0\t10\t0.000\tlib/eU.v\tleft bare (overrules made from (named origin))\t" + reason])
+            self.assertIn("of these, the `+` rows of lib/eU.v are decisions --apply carries out", out)
+        with self.subTest(case="f: lib/fX.v is declared and decided by its history row, and lib/fU.v is written here"):
+            self.files("f", dict(U=2, X=2), U=code("fyou", 10),
+                       X=[relocated("lib/fU.v"), ported(far("lib/fE.v"))] + code("fex", 10))
+            self.named.append(("lib/fX.v", "lib/Src.v"))
+            self.declared.append(("lib/fX.v", reason))
+            rows, _ = self.apply_then_check()
+            recorded = "\t".join(rows["lib/fX.v"])
+            self.assertEqual(rows["lib/fU.v"][1:], ["0", "0", "10", "0.000", "-", "written here", ""],
+                             "\t".join(rows["lib/fU.v"]))
+            self.assertEqual(rows["lib/fX.v"][1:], ["0", "0", "10", "0.000", "lib/Src.v",
+                                                    overrules_history % "; it names lib/fU.v", reason], recorded)
+            self.put_far("lib/fE.v", [mf.MIT_TAG] + code("eee", 10))
+            self.assert_check(3, ["- " + recorded,
+                                  "+ " + "\t".join(rows["lib/fX.v"][:6] + [overrules_history % "", reason])])
+            os.remove(os.path.join(self.top, far("lib/fE.v", True)))
+            self.assert_check(0, [])
+
+    def test_a_declared_file_whose_far_origin_moves_to_another_path_it_names_moves_with_it(self):
+        # the second and third cases of drift from another fuzz target (the module docstring): lib/X.v, which
+        # left-bare.tsv declares, names OTHER's lib/P1.v and lib/P2.v, and only lib/P1.v is there, with Anthropic's
+        # lines, so it is lib/X.v's origin; lib/X.v holds 10 of its 20 lines of code.  When that file moves to
+        # lib/P2.v, lib/P2.v is lib/X.v's origin, and lib/X.v's row moves with it, its counts as they were: (a) with no
+        # history row (the second case), its best_source, from lib/P1.v to lib/P2.v; (b) with a history row that
+        # decides lib/X.v by lib/Src.v, a licensed file of the unit (the third case), the path its decision names,
+        # `left bare (overrules made from (history; it names proofs/other/fuzz_other/lib/P1.v))` becoming the same with
+        # lib/P2.v.  --check exits 3 for each, and passes again when the file moves back
+        reason = "ours: written for this test"
+        p1, p2 = (os.path.join(self.top, far(rel, True)) for rel in ("lib/P1.v", "lib/P2.v"))
+        self.put_far("lib/P1.v", self.LINES + code("far", 20))
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
+                   X=[ported(far("lib/P1.v")), ported(far("lib/P2.v"))] + code("far", 10))
+        self.declared.append(("lib/X.v", reason))
+        for case, history in (("a: no history row", None),
+                              ("b: a history row decides lib/X.v by lib/Src.v", "lib/Src.v")):
+            with self.subTest(case=case):
+                if history:
+                    self.named.append(("lib/X.v", history))
+                rows, _ = self.apply_then_check()
+                row = rows["lib/X.v"]
+                recorded = "\t".join(row)
+                if history:
+                    self.assertEqual(row[1:], ["0", "0", "10", "0.000", history, "left bare (overrules made from "
+                                               "(history; it names %s))" % far("lib/P1.v"), reason], recorded)
+                else:
+                    self.assertEqual(row[5:], [far("lib/P1.v"), "left bare (overrules made from (named origin))",
+                                               reason], recorded)
+                    self.assertEqual(row[2:5], [row[1], "10", "1.000"], recorded)
+                os.rename(p1, p2)
+                self.assert_check(3, ["- " + recorded, "+ " + recorded.replace(far("lib/P1.v"), far("lib/P2.v"))])
+                os.rename(p2, p1)
+                self.assert_check(0, [])
+
+    def test_a_far_origin_whose_lines_a_run_refuses_to_write_leaves_check_unable_to_decide(self):
+        # the first case of drift from another fuzz target (the module docstring), where a run refuses the decision the
+        # change gives: lib/X.v names OTHER's lib/O.v, where no file is, and the rule finds it written here.  A file
+        # comes to lib/O.v whose first 10 lines hold Anthropic's copyright line below a line of code, so that it is
+        # lib/X.v's origin and the lines it gives (source_licence) hold no such line: a run refuses to write lib/X.v
+        # and exits 1, and --check cannot decide (2)
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[ported(far("lib/O.v"))] + code("ex", 10))
+        rows, _ = self.apply_then_check()
+        self.assertEqual(rows["lib/X.v"][5:7], ["-", "written here"], "\t".join(rows["lib/X.v"]))
+        self.put_far("lib/O.v", code("far", 1) + ANTHROPIC + code("far", 10))
+        rc, out = self.run_plain()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("or hold no Anthropic copyright line for: lib/X.v", out)
+        rc, out = self.check()
+        self.assertEqual(rc, 2, out)
+        self.assertIn("made_from.py --check: cannot decide: a run exited 1:\n", out)
+        self.assertIn("made_from.py: the licence lines would change the code of, or not fit in the first 10 lines of, "
+                      "or hold no Anthropic copyright line for: lib/X.v", out)
+
+    def test_a_far_origin_whose_key_is_also_a_path_of_the_unit_is_still_the_far_file(self):
+        # the unit holds a folder proofs/other/fuzz_other/ under its own proofs/, so the key of OTHER's lib/O.v,
+        # proofs/other/fuzz_other/lib/O.v, is also a path of the unit (Unit.files).  The files of other fuzz targets are
+        # held apart from the unit's, so that no path of another fuzz target is read as a path of the unit (PD7.2):
+        # lib/X.v, which names OTHER's file and holds all of its code, takes OTHER's file, its counts and its licence
+        # lines, not those of the unit's file at that path; and, a whole copy of OTHER's file with no change (its lines
+        # of code are OTHER's file's, and not the unit's file's), it takes no made from line, and its line is `-`
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.write("proofs/other/fuzz_other/lib/O.v", ["(* Copyright 2025 Anthropic PBC *)", mf.APACHE_TAG,
+                                                       "(* Modified by Theorem Labs, 2026-10: the unit's own file. *)"]
+                   + code("nest", 10))
+        self.files("", dict(X=2), X=[ported(far("lib/O.v"))] + code("far", 10))
+        rows, _ = self.out(apply=True)
+        self.assert_named(rows, "lib/X.v", "lib/O.v", "-")
+        self.assertEqual(self.read("lib/X.v"), self.text(self.LINES, [ported(far("lib/O.v"))], code("far", 10)))
+        self.assertEqual(rows["lib/X.v"][4], "1.000", "counted against OTHER's lib/O.v, which holds all of lib/X.v")
+
+    def test_a_named_file_in_a_folder_that_cannot_be_searched_is_refused_with_exit_4_before_any_write(self):
+        # OTHER's lib/O.v is there, but its folder cannot be searched: a run cannot read it, and refuses with exit 4,
+        # naming it, before it writes anything, as for a file it cannot open (the module docstring, "Exit codes": an
+        # input that cannot be read is 4).  Root searches a folder of mode 000, so the case needs another user
+        if os.geteuid() == 0:
+            self.skipTest("root searches a folder of mode 000")
+        self.put_far("lib/O.v", self.LINES + code("far", 10))
+        self.near(X=[ported(far("lib/O.v"))] + self.NEAR)
+        self.finish()
+        folder = os.path.join(self.top, far("lib", True))
+        os.chmod(folder, 0)
+        self.addCleanup(os.chmod, folder, 0o755)
+        before = self.snapshot()
+        rc, out = self.apply()
+        self.assertEqual(rc, 4, "%s is there and cannot be read:\n%s" % (far("lib/O.v", True), out))
+        self.assertIn("%s cannot be read" % far("lib/O.v", True), out)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_a_named_file_that_is_a_symlink_is_refused_with_exit_4_before_any_write(self):
+        # a symbolic link at a named path of OTHER, or at a folder of it below the top of the checkout, can lead out of
+        # OTHER's proofs folder: a run refuses the path with exit 4, naming it and saying that it is a symbolic link,
+        # before it writes anything.  Each link leads to OTHER's real/O.v, a file with Anthropic's lines, which lib/X.v
+        # would take as its origin if the run followed the link
+        self.put_far("real/O.v", self.LINES + code("far", 10))
+        self.near(X=[ported(far("lib/O.v"))] + self.NEAR)
+        self.finish()
+        lib = os.path.join(self.top, far("lib", True))
+        # (what is a link, a folder to make for it or None, the link, where it leads from the link's folder)
+        for link, folder, path, target in (("the file", lib, os.path.join(lib, "O.v"), "../real/O.v"),
+                                           ("a folder", None, lib, "real")):
+            with self.subTest(link=link):
+                if folder:
+                    os.makedirs(folder)
+                os.symlink(target, path)
+                try:
+                    before = self.snapshot()
+                    rc, out = self.apply()
+                    self.assertEqual(rc, 4, "%s is a symbolic link at %s:\n%s" % (far("lib/O.v", True), link, out))
+                    self.assertRegex(out, re.escape("%s cannot be read: " % far("lib/O.v", True)) + ".*symbolic link")
+                    self.assertEqual(self.snapshot(), before)
+                finally:
+                    os.remove(path)
+                    if folder:
+                        os.rmdir(folder)
+
+    def test_a_named_path_holding_a_nul_gives_one_exit_whatever_its_folder_holds_and_never_5(self):
+        # lib/X.v names a path of OTHER that holds a NUL, which no file system can hold.  Exit 5 is a defect of this
+        # generator, which no input reaches (Exit codes), and a file that comes to OTHER's lib/, the folder of that path,
+        # and that lib/X.v does not name changes nothing a run reads (Drift from another fuzz target): a run with
+        # --apply, and --check after it, exit as they did before that file came, and neither exits 5
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
+                   X=["(* Relocated from %s *)" % far("lib/O\x00.v")] + code("ex", 10))
+        self.finish()
+        exits = []
+        for unrelated in (False, True):
+            if unrelated:
+                self.put_far("lib/Unrelated.v", [mf.MIT_TAG] + code("un", 3))
+            rc, out = self.cli(self.layout.record, "--apply", *self.history_args())
+            self.assertNotEqual(rc, mf.DEFECT, out)
+            checked, said = self.check()
+            self.assertNotEqual(checked, mf.DEFECT, said)
+            exits.append((rc, checked))
+        self.assertEqual(exits[1], exits[0], "a file of OTHER that lib/X.v does not name changes the exits (--apply, "
+                                             "--check) from %s to %s" % (exits[0], exits[1]))
+
+    def test_a_named_path_with_an_overlong_part_gives_one_exit_whatever_its_folder_holds_and_never_5(self):
+        # as the case of a NUL above, for a part longer than a file system holds: lib/X.v and lib/Y.v name paths of
+        # OTHER whose last part is 256 bytes as UTF-8, one more than the 255 of ext4, XFS, Btrfs, tmpfs and overlayfs,
+        # so that no file can be at either: lib/X.v's of 256 characters, lib/Y.v's of 129, 127 of them of two bytes, a
+        # part that a count of characters would pass.  os.lstat of such a path gives ENOENT while OTHER's lib/, its
+        # folder, is not there, and ENAMETOOLONG once it is.  A file that comes to that folder and that neither of them
+        # names changes nothing a run reads (Drift from another fuzz target): a run with --apply, and --check after it,
+        # exit as they did before that file came, and neither exits 5
+        parts = {"X": "O" * 254 + ".v", "Y": "\u00e9" * 127 + ".v"}
+        self.assertEqual([len(x.encode("utf-8")) for x in parts.values()], [256, 256])
+        self.files("", dict(Src=1, X=2, Y=2), Src=ANTHROPIC + code("src", 10),
+                   **{s: ["(* Relocated from %s *)" % far("lib/" + x)] + code(s.lower() + "ex", 10)
+                      for s, x in parts.items()})
+        self.assert_one_exit("lib", (mf.DEFECT,), ("lib/X.v", "lib/Y.v"))
+
+    def test_a_named_path_too_long_for_the_system_gives_one_exit_whatever_its_folders_hold_never_4_or_5(self):
+        # as the cases of a NUL and of a long part above, for a path whose parts are each under 255 bytes and whose
+        # whole path in the checkout holds 4096 bytes or more, Linux's PATH_MAX, the most that a path given to the
+        # system holds with its closing NUL, so that no file there can be tested or read by it.  lib/X.v names OTHER's
+        # lib/<d>/.../<d>/<name>.v, its folders of 200 bytes each, as deep as a file can still be put in the last of
+        # them by its whole path, and its name of 250.  os.lstat of the named path gives ENAMETOOLONG once each of its
+        # folders is there, and the walk stops at ENOENT before.  A file that comes to the last of those folders and
+        # that lib/X.v does not name changes nothing a run reads (Drift from another fuzz target): a run with --apply,
+        # and --check after it, exit as they did before that file came, and neither exits 4 or 5
+        def whole(rel):
+            """The bytes of the path of rel of OTHER from the root of the file system."""
+            return len(os.fsencode(os.path.join(self.top, far(rel, True))))
+
+        folder = "lib"
+        while whole(folder + "/" + "d" * 200 + "/Unrelated.v") < 4096:
+            folder += "/" + "d" * 200
+        named = folder + "/" + "O" * 248 + ".v"
+        self.assertTrue(all(len(x) < 255 for x in named.split("/")) and whole(named) >= 4096, whole(named))
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
+                   X=["(* Relocated from %s *)" % far(named)] + code("ex", 10))
+        self.assert_one_exit(folder, (mf.REFUSED, mf.DEFECT), ("lib/X.v",))
+
+    def test_a_path_too_long_from_the_root_alone_gives_one_row_on_a_top_of_dot_and_on_an_absolute_top(self):
+        # the whole path of a named path of OTHER is measured from the top of the checkout as a run resolves it, once,
+        # with os.path.realpath (far_file, too_long), so that a plain run on ".", the default, and one with --top the
+        # checkout's absolute path, as the runs of --check have it, read it alike.  lib/X.v names OTHER's
+        # lib/<d>/.../<d>/<name>.v, its folders of 200 bytes each, where a file with Anthropic's lines is, at a path of
+        # 4095 bytes from ".", which the system takes with its closing NUL, and of 4096 or more from the root, which it
+        # does not.  It is made from the top down, each folder by its name in the one above it (dir_fd).  Both runs read
+        # the path as not there, and give lib/X.v one row, the rule's: a run on "." that read the file would give it
+        # `made from (named origin)`
+        rel = "lib"
+        while len(far(rel, True)) + 201 + 1 + 200 < 4093:
+            rel += "/" + "d" * 200
+        name = "O" * (4093 - len(far(rel, True)) - 1 - len(".v")) + ".v"
+        path = far(rel + "/" + name, True)
+        self.assertTrue(all(len(x) <= 255 for x in path.split("/")), path)
+        self.assertEqual(len(os.fsencode(os.path.join(".", path))), 4095)
+        self.assertGreaterEqual(len(os.fsencode(os.path.join(self.top, path))), 4096)
+        top = os.open(self.top, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            at = os.dup(top)
+            try:
+                for part in path.split("/")[:-1]:
+                    with contextlib.suppress(FileExistsError):
+                        os.mkdir(part, dir_fd=at)
+                    below = os.open(part, os.O_RDONLY | os.O_DIRECTORY, dir_fd=at)
+                    os.close(at)
+                    at = below
+                with os.fdopen(os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644, dir_fd=at), "w",
+                               encoding="utf-8", newline="") as f:
+                    f.write("\n".join(self.LINES + code("far", 10)) + "\n")
+            finally:
+                os.close(at)
+            # the file is there, a regular file, at its path from the top: what a run on "." would read
+            self.assertTrue(stat.S_ISREG(os.stat(path, dir_fd=top).st_mode), path)
+        finally:
+            os.close(top)
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
+                   X=["(* Relocated from %s *)" % far(rel + "/" + name)] + code("ex", 10))
+        self.finish()
+        rows = {}
+        for how, top_args in (("a top of .", ()), ("an absolute top", ("--top", self.top))):
+            out = os.path.join(self.top, "%d.tsv" % len(rows))
+            rc, said = self.cli(*top_args, out, *self.history_args())   # in the checkout's top, as its cwd
+            self.assertEqual(rc, 0, said)
+            rows[how] = next(r for r in self.rows(out) if r[0] == "lib/X.v")
+        self.assertEqual(rows["a top of ."], rows["an absolute top"], rows)
+        self.assertEqual(rows["a top of ."][5:7], ["-", "written here"], rows)
+
+    def test_a_far_origin_in_a_checkout_reached_through_a_symbolic_link_is_read_alike_by_a_run_and_by_check(self):
+        # R4's far path through a linked checkout, as CopyInOtherUnits' case of a record of another unit: the checkout
+        # is copied to a folder 3550 bytes below the root of the file system and reached through a short symbolic link,
+        # s.  lib/X.v names OTHER's lib/<q>/<r>/<name>.v, its folders of 250 bytes, where a file with Anthropic's lines
+        # is, at a path of 4096 bytes or more from the root through that folder and some 600 through s.  A run from the
+        # top through s (cwd s, --top '.') and --check of s/.../made_from.py resolve the top alike, once, with
+        # os.path.realpath, to that folder: both read the path as too long, so lib/X.v names no file there and takes
+        # the rule's row, `written here`, and --check passes right after `--record --apply`.  A --check that measured
+        # the path from s would read the file and make lib/X.v from its named origin, a row the record lacks
+        rel = "lib/%s/%s/" % ("q" * 250, "r" * 250)
+        name = rel + "O" * 10 + ".v"
+        self.put_far(name, self.LINES + code("far", 10))
+        self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10), X=[ported(far(name))] + code("ex", 10))
+        self.finish()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        deep, _ = self.deep_checkout()
+        short = os.path.join(self.top, "s")
+        os.symlink(deep, short)
+        for top, too_long in ((deep, True), (short, False)):
+            self.assertEqual(len(os.fsencode(os.path.join(top, far(name, True)))) >= 4096, too_long, top)
+        unit_file = os.path.join(short, os.path.relpath(self.unit_file, self.top))
+        rc, out = self.cli(self.layout.record, "--record", "--apply", "--history", self.layout.history,
+                           script=unit_file, cwd=short)
+        self.assertEqual(rc, 0, out)
+        row = next(r for r in self.rows(os.path.join(short, self.layout.record)) if r[0] == "lib/X.v")
+        self.assertEqual(row[5:7], ["-", "written here"], "\t".join(row))
+        rc, out = self.cli("--check", script=unit_file)   # no --top: the checkout the unit file is in, through s
+        self.assertEqual(rc, 0, out)
+
+
+class CopyInOtherUnits(Cases):
+    """OSSV-552's R7, on a scratch checkout of three units: the unit, and FIRST and SECOND beside it, each with a
+    made-from.tsv and the files its rows name (copy, put_others).  A file that the rule finds written here or borderline
+    takes the decision of a copy in another unit when (a) its lines of code and the copy's are equal with their module
+    paths masked (each file's From line names its own unit's module path), and hold more than one line that is no From,
+    Require, Import or Export line; (b) the copy's row says `made from (block)`, `made from (share)` or `made from
+    (run of N)`; and (c) its best source carries Anthropic's copyright line in its first 10 lines and has the code of
+    the copy's source.  It is then made from that best source: its row keeps the rule's counts and source, its decision
+    is `made from (copy in proofs/<p>/<h>/<path>)`, and --apply writes the source's licence lines, its own `Modified by`
+    lines and the `made from` line.  The files that copies decide where the rule finds none are decided at once, and
+    join the licensed files.  Each case runs the generator first with no other unit (measured), and only then writes the
+    other units; in most, each file that a copy could decide is then the rule's, written here or borderline against its
+    own source.  Each case but six holds a file that takes a copy's decision, or a refusal of a file of another unit, so
+    that it fails on a generator without R7 (main's generator before this pull request, say).  The six pass on such a
+    generator, which reads no other unit.  Five of them pin how a run reads other units, and each fails on a generator
+    whose R7 reads that unit, or measures that path, otherwise: a unit that a symbolic link reaches, a folder name that
+    is not UTF-8, a folder name with a newline, a checkout reached through a symbolic link read alike by a run and
+    --check, and a run on "." in a deep checkout that measures a record from the root as --check does.  The sixth is the
+    tester's test that a run and --check read alike a record too long from the root
+    (test_a_record_too_long_from_the_root_is_read_alike_by_a_run_from_the_top_and_by_check).  It does not fail on a
+    generator that measures that record from ".": that run gives lib/cX.v its copy's decision, which --apply carries
+    out, giving lib/cX.v Anthropic's lines, and --check compares only the rows a run gives again (regenerable), so it
+    passes; test_a_run_on_dot_in_a_deep_checkout_measures_a_record_from_the_root_as_check_does catches that
+    generator."""
+    FIRST, SECOND = ("copy", "fuzz_a"), ("copy", "fuzz_a-x")
+    # each unit's module path, in its files' From lines (SECOND's spelled without its `-`, which no module path holds)
+    MODULE_PATHS = {UNIT: "demo.fuzz_demo", FIRST: "copy.fuzz_a", SECOND: "copy.fuzz_ax"}
+
+    def setUp(self):
+        super().setUp()
+        self.other_files, self.other_rows = [], {self.FIRST: [], self.SECOND: []}
+
+    def from_line(self, unit):
+        return "From OSSVerify.Proofs.%s.lib Require Import Base." % self.MODULE_PATHS[unit]
+
+    def other_unit(self, unit, module_path):
+        """unit, a third unit beside FIRST and SECOND, its files' From lines naming module_path, with a record of no
+        rows until the case gives it some (copy)."""
+        self.MODULE_PATHS = dict(self.MODULE_PATHS)
+        self.MODULE_PATHS[unit] = module_path
+        self.other_rows[unit] = []
+
+    def pair(self, k, x=None, s=None, header=()):
+        """lib/<k>S.v, Anthropic's lines, the unit's From line and s, first added at 1, and lib/<k>X.v, header, the
+        From line and x, first added at 2: by default s is 40 lines of code of k's, and x 15 of them, one at a time,
+        between 15 of its own, so that the rule finds lib/<k>X.v borderline against lib/<k>S.v.  (x, s)."""
+        s = code(k + "s", 40) if s is None else s
+        x = interleaved(s[:15], code(k + "x", 15)) if x is None else x
+        self.files(k, dict(S=1, X=2), S=ANTHROPIC + [self.from_line(UNIT)] + s,
+                   X=list(header) + [self.from_line(UNIT)] + x)
+        return x, s
+
+    def copy(self, unit, path, x, source, s, decision="made from (share)"):
+        """In unit: the copy at path, with x, and its source at source, with s, each with Anthropic's lines and unit's
+        From line; and the copy's row in unit's record, naming source and decided decision."""
+        for rel, lines in ((path, x), (source, s)):
+            self.other_files.append((unit, rel, ANTHROPIC + [self.from_line(unit)] + lines))
+        self.other_rows[unit].append((path, source, decision))
+
+    def control(self):
+        """lib/cX.v, borderline against lib/cS.v, and its copy in FIRST, lib/C.v, whose source has lib/cS.v's code: it
+        takes the copy's decision (assert_copied, of the rows of a case's run)."""
+        x, s = self.pair("c")
+        self.copy(self.FIRST, "lib/C.v", x, "lib/CS.v", s)
+
+    def put_others(self):
+        """The other units' files, and the record of each, its rows in the order the case gave them."""
+        for unit, rel, lines in self.other_files:
+            self.put("projects/%s/%s/proofs/%s" % (unit + (rel,)), "\n".join(lines) + "\n")
+        for unit, rows in self.other_rows.items():
+            self.put("projects/%s/%s/proofs/provenance/evidence/licence/made-from.tsv" % unit,
+                     mf.HEADER + "\n" + "".join("%s\t60\t60\t31\t1.000\t%s\t%s\t\n" % r for r in rows))
+
+    def measured(self):
+        """{path: row} of a run on the unit alone, before put_others: the rule's rows."""
+        self.finish()
+        rc, out = self.run_plain(out="measured.tsv")
+        self.assertEqual(rc, 0, out)
+        return {r[0]: r for r in self.rows(os.path.join(self.top, "measured.tsv"))}
+
+    def assert_copied(self, rows, before, p, unit, path, source):
+        """p's row is the rule's (before: written here or borderline, against source) with the decision that names the
+        copy at path of unit."""
+        self.assertIn(before[p][6], mf.REGENERABLE, "the fixture: the rule finds %s written here or borderline" % p)
+        self.assertEqual(before[p][5], source, "the fixture: the rule's best source of %s" % p)
+        self.assertIn(p, rows, "%s, a file a run decides, has no row" % p)
+        self.assertEqual(rows[p][:7], before[p][:6] + ["made from (copy in proofs/%s/%s/%s)" % (unit + (path,))],
+                         "%s has the code of %s of %s/%s, whose source has %s's code: it is made from %s by that copy, "
+                         "with the rule's counts; its row: %s" % (p, path, unit[0], unit[1], source, source,
+                                                                  "\t".join(rows[p])))
+
+    def assert_measured(self, rows, before, p, why):
+        """p's row is the rule's, as before (no copy decides it), for why."""
+        self.assertIn(p, rows, "%s, a file a run decides, has no row" % p)
+        self.assertEqual(rows[p], before[p], "%s: %s, so no copy decides it" % (p, why))
+
+    def test_a_written_here_file_and_a_borderline_file_each_take_their_copys_decision(self):
+        # lib/wX.v holds 10 lines of lib/wS.v, one at a time, among 50 of its own: the rule finds it written here
+        # against lib/wS.v; lib/bX.v, with a Modified by line of its own, holds 15 lines of lib/bS.v among 15 of its
+        # own: borderline.  FIRST holds a copy of each, with its own module path, decided made from (share) and made
+        # from (run of 12), whose source has lib/wS.v's or lib/bS.v's code.  Each file is made from its own best source
+        # by its copy: its row keeps the rule's counts and source, and --apply writes that source's licence lines, the
+        # file's own Modified by line, then the made from line that names that source.  --check passes after --record
+        # --apply, and a second --apply writes nothing
+        ws = code("ws", 40)
+        wx = interleaved(ws[:10], code("wx", 10)) + code("wy", 40)
+        self.pair("w", wx, ws)
+        bx, bs = self.pair("b", header=[OWN])
+        self.copy(self.FIRST, "lib/W.v", wx, "lib/WS.v", ws, "made from (share)")
+        self.copy(self.FIRST, "lib/B.v", bx, "lib/BS.v", bs, "made from (run of 12)")
+        before = self.measured()
+        self.assertEqual((before["lib/wX.v"][6], before["lib/bX.v"][6]), ("written here", "borderline: written here"))
+        self.put_others()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        rc, out = self.refresh("--apply")
+        self.assertEqual(rc, 0, out)
+        rows = {r[0]: r for r in self.rows()}
+        # describe aligns the From line and the lines of the source that each holds: n of its m lines of code are its
+        # own, and k of the source's 41 are left out
+        for k, x, own, (n, m, left), copy in (("w", wx, [], (50, 61, 30), "lib/W.v"),
+                                              ("b", bx, [OWN], (15, 31, 25), "lib/B.v")):
+            p, q = "lib/%sX.v" % k, "lib/%sS.v" % k
+            self.assert_copied(rows, before, p, self.FIRST, copy, q)
+            made = mf.sentence("proofs/demo/fuzz_demo/" + q, [], n, m, left)
+            self.assertEqual(rows[p][7], made, "\t".join(rows[p]))
+            self.assertEqual(self.read(p), self.text(ANTHROPIC, own, [made, self.from_line(UNIT)], x), p)
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        self.assert_a_second_apply_changes_nothing()
+
+    def test_no_decision_when_the_copys_source_has_other_code(self):
+        # lib/dX.v's copy in FIRST names a source whose code is lib/dS.v's and one line more, so (c) does not hold: the
+        # rule's row stands.  lib/cX.v, whose copy's source has lib/cS.v's code, takes its copy's decision
+        self.control()
+        dx, ds = self.pair("d")
+        self.copy(self.FIRST, "lib/D.v", dx, "lib/DS.v", ds + code("dt", 1))
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        self.assertEqual(before["lib/dX.v"][5], "lib/dS.v", "\t".join(before["lib/dX.v"]))
+        self.assert_measured(rows, before, "lib/dX.v", "its source's code is not its copy's source's")
+
+    def test_no_decision_when_no_source_with_anthropics_line_is_the_files(self):
+        # lib/nT.v carries no licence lines and holds the code of the source of lib/nX.v's copy in FIRST, 15 lines of
+        # which lib/nX.v holds among 15 of its own: no licensed file holds lib/nX.v's code, so the rule finds it written
+        # here with no best source, and (c) does not hold.  lib/cX.v takes its copy's decision
+        self.control()
+        t = code("nt", 40)
+        nx = interleaved(t[:15], code("nx", 15))
+        self.files("n", dict(T=2, X=2), T=[self.from_line(UNIT)] + t, X=[self.from_line(UNIT)] + nx)
+        self.copy(self.FIRST, "lib/N.v", nx, "lib/NT.v", t)
+        before = self.measured()
+        self.assertEqual(before["lib/nX.v"][5:7], ["-", "written here"], "\t".join(before["lib/nX.v"]))
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        self.assert_measured(rows, before, "lib/nX.v", "its row names no source with Anthropic's copyright line")
+        self.assert_measured(rows, before, "lib/nT.v", "it has no copy")
+
+    def test_no_chain_a_copy_decided_otherwise_than_by_score_decides_nothing(self):
+        # each lib/<k>X.v has a copy in FIRST whose source has lib/<k>S.v's code, but whose row is not decided by
+        # score: made from (copy in ...), a row of R7 itself, so that no decision passes along a chain; made from (named
+        # origin), made from (history), a stamped row, written here, and a left bare row that holds `made from (share)`
+        # but is not that decision.  Each keeps the rule's row; lib/cX.v takes its copy's decision
+        self.control()
+        decisions = {"ka": "made from (copy in proofs/copy/fuzz_a-x/lib/KA.v)", "kn": mf.NAMED,
+                     "kh": "made from (history)", "ks": "%s (was: made from (block))" % mf.STAMPED,
+                     "kw": "written here", "kl": "left bare (overrules made from (share))"}
+        for k, decision in decisions.items():
+            x, s = self.pair(k)
+            self.copy(self.FIRST, "lib/%s.v" % k.upper(), x, "lib/%sS.v" % k.upper(), s, decision)
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        for k, decision in decisions.items():
+            p = "lib/%sX.v" % k
+            self.assertEqual(before[p][5], "lib/%sS.v" % k, "\t".join(before[p]))
+            self.assert_measured(rows, before, p, "its copy's row is `%s`, no decision by score" % decision)
+
+    def test_no_decision_for_code_of_one_line_that_is_no_from_require_import_or_export_line(self):
+        # lib/oX.v holds 15 lines of lib/oS.v among 15 of its own, interleaved, as one line, after its From, Require,
+        # Import and Export lines; lib/tX.v holds the same of lib/tS.v as two lines after its From line.  Their tokens
+        # are those of the lines one at a time, so the rule finds each borderline against its source, and each has a
+        # copy in FIRST whose source has its source's code.  (a) asks for more than one line that is no From, Require,
+        # Import or Export line: lib/tX.v takes its copy's decision, and lib/oX.v keeps the rule's row
+        imports = ["Require Import Coq.Lists.List.", "Import ListNotations.", "Export Base."]
+        os_, ts = code("os", 40), code("ts", 40)
+        ox = imports + [" ".join(interleaved(os_[:15], code("ox", 15)))]
+        lines = interleaved(ts[:15], code("tx", 15))
+        tx = [" ".join(lines[:15]), " ".join(lines[15:])]
+        for k, x, s in (("o", ox, os_), ("t", tx, ts)):
+            self.pair(k, x, s)
+            self.copy(self.FIRST, "lib/%s.v" % k.upper(), x, "lib/%sS.v" % k.upper(), s)
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/tX.v", self.FIRST, "lib/T.v", "lib/tS.v")
+        self.assertEqual(before["lib/oX.v"][5], "lib/oS.v", "\t".join(before["lib/oX.v"]))
+        self.assert_measured(rows, before, "lib/oX.v", "its code holds one line that is no From, Require, Import or "
+                                                       "Export line")
+
+    def test_a_file_left_bare_keeps_its_row(self):
+        # lib/lX.v, which left-bare.tsv declares, has a copy in FIRST whose source has lib/lS.v's code: it keeps its
+        # row, `left bare`, and --apply writes nothing to it.  lib/cX.v takes its copy's decision
+        self.control()
+        lx, ls = self.pair("l")
+        self.copy(self.FIRST, "lib/L.v", lx, "lib/LS.v", ls)
+        self.declared.append(("lib/lX.v", REASON))
+        before = self.measured()
+        self.assertEqual(before["lib/lX.v"][5:], ["lib/lS.v", mf.LEFT_BARE, REASON], "\t".join(before["lib/lX.v"]))
+        self.put_others()
+        rows, _ = self.out(apply=True)
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        self.assert_measured(rows, before, "lib/lX.v", "left-bare.tsv declares it")
+        self.assertEqual(self.read("lib/lX.v"), self.text([self.from_line(UNIT)], lx))
+
+    def test_of_several_copies_the_first_by_unit_then_by_path(self):
+        # lib/fX.v has four copies: in FIRST, lib/Z.v (the first row of its record), lib/M.v, and lib/B.v, whose
+        # source's code is not lib/fS.v's; and in SECOND, lib/A.v.  The row names the first that qualifies by its
+        # unit's <project>/<harness> in sorted order, then by path: FIRST's lib/M.v.  SECOND's copy/fuzz_a-x sorts
+        # after FIRST's copy/fuzz_a, though its record's path sorts first (`-` before `/`), and lib/A.v before lib/M.v
+        fx, fs = self.pair("f")
+        self.copy(self.FIRST, "lib/Z.v", fx, "lib/FS.v", fs, "made from (block)")
+        self.copy(self.FIRST, "lib/M.v", fx, "lib/FS.v", fs, "made from (run of 12)")
+        self.copy(self.FIRST, "lib/B.v", fx, "lib/FT.v", fs + code("ft", 1), "made from (share)")
+        self.copy(self.SECOND, "lib/A.v", fx, "lib/FS.v", fs, "made from (share)")
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/fX.v", self.FIRST, "lib/M.v", "lib/fS.v")
+
+    def test_two_files_with_one_copy_are_decided_in_one_step_each_against_its_own_source(self):
+        # lib/sX.v and lib/sY.v hold the same code, 15 lines of lib/sS.v among 15 of their own, and have one copy in
+        # FIRST, whose source has lib/sS.v's code: the rule finds each borderline against lib/sS.v.  Decided one at a
+        # time, the second would be scored against the first once it joined, which holds all of its code, and be made
+        # from it by the rule; decided at once, against the same licensed files, each is made from lib/sS.v by the copy
+        s = code("ss", 40)
+        x = interleaved(s[:15], code("sx", 15))
+        self.files("s", dict(S=1, X=2, Y=2), S=ANTHROPIC + [self.from_line(UNIT)] + s, X=[self.from_line(UNIT)] + x,
+                   Y=[self.from_line(UNIT)] + x)
+        self.copy(self.FIRST, "lib/S.v", x, "lib/SS.v", s, "made from (block)")
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        for p in ("lib/sX.v", "lib/sY.v"):
+            self.assert_copied(rows, before, p, self.FIRST, "lib/S.v", "lib/sS.v")
+
+    def test_a_file_a_copy_decides_joins_the_licensed_files_and_is_a_source_in_the_next_round(self):
+        # lib/gX.v holds 15 lines of lib/gS.v, one at a time, among 15 of its own, then a block of 40 of its own: the
+        # rule finds it written here or borderline against lib/gS.v, and its copy in FIRST decides it.  lib/gY.v holds
+        # that block of 40, which no file with Anthropic's lines holds: written here with no source while lib/gX.v is
+        # not licensed.  A file a copy decides joins the licensed files, as a file the rule decides does, so in the
+        # next round of the loop the rule finds lib/gY.v made from lib/gX.v, and --apply writes into it the licence
+        # lines lib/gX.v gives as it is written, its made from line among them.  A run that decided lib/gX.v by its
+        # copy and left it out of the licensed files would leave lib/gY.v written here
+        gs, block = code("gs", 40), code("gz", 40)
+        gx = interleaved(gs[:15], code("gx", 15)) + block
+        self.pair("g", gx, gs)
+        self.files("g", dict(Y=3), Y=[self.from_line(UNIT)] + block)
+        self.copy(self.FIRST, "lib/G.v", gx, "lib/GS.v", gs)
+        before = self.measured()
+        self.assertEqual(before["lib/gY.v"][5:7], ["-", "written here"], "\t".join(before["lib/gY.v"]))
+        self.put_others()
+        rows, _ = self.out(apply=True)
+        self.assert_copied(rows, before, "lib/gX.v", self.FIRST, "lib/G.v", "lib/gS.v")
+        self.assertEqual(rows["lib/gY.v"][5:7], ["lib/gX.v", "made from (block)"],
+                         "lib/gY.v holds a block of lib/gX.v, which its copy licensed: %s"
+                         % "\t".join(rows["lib/gY.v"]))
+        self.assertTrue(self.read("lib/gY.v").startswith("\n".join(ANTHROPIC + [rows["lib/gX.v"][7]]) + "\n"),
+                        self.read("lib/gY.v"))
+
+    def test_condition_c_holds_for_a_best_source_that_the_run_licensed(self):
+        # lib/hM.v, with no licence lines, holds 40 lines of lib/hS.v, which has Anthropic's lines, and 40 of its own:
+        # the rule finds it made from lib/hS.v (a block), and it joins the licensed files.  lib/hX.v holds 15 of
+        # lib/hM.v's own lines, one at a time, among 15 of its own: borderline against lib/hM.v, which carried no
+        # Anthropic line before the run.  Its copy in FIRST has a source with lib/hM.v's code.  (c) holds for a best
+        # source that the run licensed, whose text as written carries Anthropic's line, as for one that carried it
+        # before the run: lib/hX.v is made from lib/hM.v by its copy.  A test of (c) against the files with Anthropic's
+        # line before the run alone would leave lib/hX.v borderline
+        hs, hm = code("hs", 40), code("hm", 40)
+        hx = interleaved(hm[:15], code("hx", 15))
+        self.files("h", dict(S=1, M=2, X=3), S=ANTHROPIC + [self.from_line(UNIT)] + hs,
+                   M=[self.from_line(UNIT)] + hs + hm, X=[self.from_line(UNIT)] + hx)
+        self.copy(self.FIRST, "lib/H.v", hx, "lib/HM.v", hs + hm)
+        before = self.measured()
+        self.assertEqual(before["lib/hM.v"][5:7], ["lib/hS.v", "made from (block)"], "\t".join(before["lib/hM.v"]))
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/hX.v", self.FIRST, "lib/H.v", "lib/hM.v")
+
+    def test_stale_rows_of_another_units_record_are_no_copy(self):
+        # beside lib/cX.v and its copy, FIRST's record holds three rows decided by score that a run reads as stale, each
+        # for a file of the unit borderline against its source: lib/mX.v's names a copy that is not there (its source
+        # is); lib/qX.v's names a source that is not there (its copy is); and lib/eX.v's names a path with a `..` part,
+        # ../outside/E.v, at which FIRST holds lib/eX.v's code outside its proofs/ (its source is there).  None of them
+        # is a copy, and none refuses the run: it exits 0, none of the three files is decided by a copy, and lib/cX.v
+        # is.  A run that read the `..` path would make lib/eX.v from lib/eS.v by a copy outside FIRST's proofs/, and
+        # one that refused a copy or a source that is not there would exit 4
+        self.control()
+        mx, ms = self.pair("m")
+        qx, qs = self.pair("q")
+        ex, es = self.pair("e")
+        self.other_files += [(self.FIRST, rel, ANTHROPIC + [self.from_line(self.FIRST)] + lines)
+                             for rel, lines in (("lib/MS.v", ms), ("lib/Q.v", qx), ("lib/ES.v", es))]
+        self.other_rows[self.FIRST] += [("lib/M.v", "lib/MS.v", "made from (share)"),
+                                        ("lib/Q.v", "lib/QS.v", "made from (block)"),
+                                        ("../outside/E.v", "lib/ES.v", "made from (run of 12)")]
+        before = self.measured()
+        self.put_others()
+        self.put("projects/copy/fuzz_a/outside/E.v", "\n".join(ANTHROPIC + [self.from_line(self.FIRST)] + ex) + "\n")
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        for k, why in (("m", "its copy is not there"), ("q", "its copy's source is not there"),
+                       ("e", "its copy's path has a `..` part, and names no file under FIRST's proofs/")):
+            p = "lib/%sX.v" % k
+            self.assertEqual(before[p][5], "lib/%sS.v" % k, "\t".join(before[p]))
+            self.assert_measured(rows, before, p, why)
+
+    def test_a_copy_that_is_not_utf8_is_refused_with_exit_4_before_any_write(self):
+        # FIRST's lib/C.v, the copy that a row decided by score names, holds a byte that is not UTF-8: a run cannot read
+        # it, and refuses with exit 4, naming it, before it writes OUT or any file (the module docstring, "Copies in
+        # other units" and "Exit codes"), as read_inputs refuses every input it cannot read.  A run that left the copy
+        # to be read by Unit alone would stop there on an uncaught exception, a defect (exit 5)
+        self.control()
+        self.measured()
+        self.put_others()
+        copy = "projects/copy/fuzz_a/proofs/lib/C.v"
+        with open(os.path.join(self.top, copy), "ab") as f:
+            f.write(b"(* \xff *)\n")
+        before = self.snapshot()
+        rc, out = self.run_plain("--apply")
+        self.assertEqual(rc, 4, "%s is there and is not UTF-8:\n%s" % (copy, out))
+        self.assertIn("%s cannot be read: 'utf-8' codec can't decode byte 0xff in position " % copy, out)
+        self.assertEqual(self.snapshot(), before, "a refused run writes neither OUT nor a .v file")
+
+    def test_a_folder_that_cannot_be_listed_or_searched_on_the_way_to_a_record_is_refused_with_exit_4(self):
+        # a folder projects/<p>/ of mode 000 beside the units: a run cannot list it, so it cannot tell whether a record
+        # is in it, and refuses with exit 4, naming it, before it writes anything; and a folder of mode 000 on the way
+        # from FIRST's projects/<p>/<h>/ to its record, which the run cannot search: it refuses with exit 4, naming the
+        # record.  glob passes over both, and the run then exits 0.  Root lists and searches a folder of mode 000, so
+        # the case needs another user
+        if os.geteuid() == 0:
+            self.skipTest("root lists and searches a folder of mode 000")
+        self.control()
+        self.measured()
+        self.put_others()
+        os.makedirs(os.path.join(self.top, "projects", "locked", "fuzz_locked", "proofs"))
+        record = "projects/copy/fuzz_a/proofs/provenance/evidence/licence/made-from.tsv"
+        for folder, named in (("projects/locked", "projects/locked"),
+                              ("projects/copy/fuzz_a/proofs/provenance/evidence", record)):
+            with self.subTest(folder=folder):
+                path = os.path.join(self.top, folder)
+                os.chmod(path, 0)
+                try:
+                    before = self.snapshot()
+                    rc, out = self.run_plain("--apply")
+                    self.assertEqual(rc, 4, "%s cannot be listed or searched:\n%s" % (folder, out))
+                    self.assertIn("%s cannot be read" % named, out)
+                    self.assertEqual(self.snapshot(), before, "a refused run writes neither OUT nor a .v file")
+                finally:
+                    os.chmod(path, 0o755)
+
+    def test_a_unit_that_a_symbolic_link_reaches_is_no_other_unit(self):
+        # projects/zz/self is a symbolic link to the unit's own folder.  R7 takes the decision of a copy in ANOTHER unit;
+        # a run that follows the link reads the unit's own record as another unit's, and its own lib/fG.v, which holds
+        # lib/fX.v's code (first added after lib/fX.v, so the rule cannot make lib/fX.v from it), as a copy.  The run
+        # either refuses the link with exit 4, as it refuses a link at a named path of another fuzz target (far_file),
+        # or leaves lib/fX.v as the rule finds it
+        fx, fs = self.pair("f")
+        self.files("f", dict(G=3), G=ANTHROPIC + [self.from_line(UNIT)] + fx)
+        before = self.measured()
+        self.put(self.layout.record, mf.HEADER + "\nlib/fG.v\t60\t60\t31\t1.000\tlib/fS.v\tmade from (share)\t\n")
+        os.makedirs(os.path.join(self.top, "projects", "zz"))
+        os.symlink(os.path.join(os.pardir, "demo", "fuzz_demo"), os.path.join(self.top, "projects", "zz", "self"))
+        rc, out = self.run_plain()
+        if rc != 4:
+            self.assertEqual(rc, 0, out)
+            rows = {r[0]: r for r in self.rows(os.path.join(self.top, "out.tsv"))}
+            self.assert_measured(rows, before, "lib/fX.v", "its one copy is its own unit's file, reached by a link")
+
+    def test_a_folder_name_under_projects_that_is_not_utf8_is_no_defect(self):
+        # FIRST's project folder is renamed to a name that is not UTF-8.  Exit 5 is a defect of this generator, which no
+        # input reaches (the module docstring, "Exit codes"): a run reads such a unit as no unit or refuses it with exit
+        # 4, and never stops on an uncaught exception
+        self.control()
+        self.measured()
+        self.put_others()
+        top = os.fsencode(self.top)
+        os.rename(os.path.join(top, b"projects", b"copy"), os.path.join(top, b"projects", b"c\xffpy"))
+        rc, out = self.run_plain()
+        self.assertIn(rc, (0, 4), out)
+
+    def test_a_folder_name_with_a_newline_leaves_a_record_that_check_passes(self):
+        # the other unit's project folder holds a newline.  A run that names it in a decision writes a row that splits
+        # in two; --check right after --record --apply then differs (exit 1).  The run refuses such a unit (exit 4), or
+        # its record passes --check right after --record --apply, as every record does
+        unit = ("we\nird", "fuzz_w")
+        self.MODULE_PATHS = dict(self.MODULE_PATHS)
+        self.MODULE_PATHS[unit] = "we.ird"
+        self.other_rows[unit] = []
+        x, s = self.pair("c")
+        self.copy(unit, "lib/C.v", x, "lib/CS.v", s)
+        self.measured()
+        self.put_others()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        rc, out = self.refresh("--apply")
+        if rc != 4:
+            self.assertEqual(rc, 0, out)
+            rc, out = self.check()
+            self.assertEqual(rc, 0, out)
+
+    def test_a_row_whose_path_no_file_system_can_hold_is_no_copy(self):
+        # beside lib/cX.v and its copy, FIRST's record holds a stale row decided by score whose path has a part of 300
+        # bytes, more than a file system lets a name be.  No file can be there, so it is no copy (copies: a path that
+        # names no file under that unit's proofs/ is no copy, the record is stale, which refuses nothing of this run),
+        # as far_path reads such a path of another fuzz target: the run exits 0 and lib/cX.v takes its copy's decision
+        self.control()
+        self.other_rows[self.FIRST].append(("lib/%s.v" % ("L" * 300), "lib/CS.v", "made from (share)"))
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+
+    def test_a_file_under_another_units_provenance_is_no_copy_and_no_copys_source(self):
+        # beside lib/cX.v and its copy, FIRST's record holds two rows decided by score that name a file under FIRST's
+        # proofs/provenance/, which the generator's own files leave out (unit_texts): lib/pX.v's copy is provenance/P.v,
+        # with lib/pX.v's code, and its source lib/PS.v has lib/pS.v's code; lib/rX.v's copy lib/R.v has lib/rX.v's
+        # code, and its source is provenance/RS.v, with lib/rS.v's code.  A row that names such a file is skipped
+        # before any read: neither is a copy, each file keeps the rule's row, and lib/cX.v takes its copy's decision.  A
+        # run that read such rows would make lib/pX.v and lib/rX.v from their own sources by those copies
+        self.control()
+        px, ps = self.pair("p")
+        rx, rs = self.pair("r")
+        self.copy(self.FIRST, "provenance/P.v", px, "lib/PS.v", ps)
+        self.copy(self.FIRST, "lib/R.v", rx, "provenance/RS.v", rs)
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        for k, why in (("p", "its copy is under FIRST's provenance/"),
+                       ("r", "its copy's source is under FIRST's provenance/")):
+            p = "lib/%sX.v" % k
+            self.assertEqual(before[p][5], "lib/%sS.v" % k, "\t".join(before[p]))
+            self.assert_measured(rows, before, p, why)
+
+    def test_a_record_or_a_row_reached_through_a_symbolic_link_below_a_unit_folder_is_no_copy(self):
+        # beside lib/cX.v and its copy, four rows decided by score reach their files through a symbolic link below a
+        # unit's folder projects/<p>/<h>, each to files with the right code: FIRST's proofs/linked is a link to the
+        # unit's own proofs/lib, and its row names linked/fG.v and linked/fS.v, the unit's own lib/fG.v (lib/fX.v's
+        # code, first added after lib/fX.v, so the rule cannot make lib/fX.v from it) and lib/fS.v; FIRST's lib/K.v is
+        # a link to the unit's own lib/kG.v (lib/kX.v's code), its source lib/KS.v a file of FIRST with lib/kS.v's code;
+        # FIRST's lib/N.v is a file of FIRST with lib/nX.v's code, and only its source lib/NS.v is a link, to the unit's
+        # own lib/nS.v; and SECOND's made-from.tsv is a link to a file elsewhere in SECOND's folder whose row names
+        # SECOND's lib/M.v and lib/MS.v, files of SECOND with the code of lib/mX.v and lib/mS.v.  A link can lead to
+        # this unit's own files or out of the checkout: such a record is no record of another unit and such a row is no
+        # copy, and neither refuses the run.  It exits 0, the four files keep the rule's rows, and lib/cX.v takes its
+        # copy's decision.  A run that followed the links would make each of the four from its own source by those
+        # copies
+        self.control()
+        made = {k: self.pair(k) for k in ("f", "k", "n", "m")}   # {k: (lib/<k>X.v's code, lib/<k>S.v's code)}
+        for k in ("f", "k"):
+            self.files(k, dict(G=3), G=ANTHROPIC + [self.from_line(UNIT)] + made[k][0])
+        self.other_files += [(self.FIRST, rel, ANTHROPIC + [self.from_line(self.FIRST)] + lines)
+                             for rel, lines in (("lib/KS.v", made["k"][1]), ("lib/N.v", made["n"][0]))]
+        self.other_rows[self.FIRST] += [("linked/fG.v", "linked/fS.v", "made from (share)"),
+                                        ("lib/K.v", "lib/KS.v", "made from (block)"),
+                                        ("lib/N.v", "lib/NS.v", "made from (share)")]
+        self.copy(self.SECOND, "lib/M.v", made["m"][0], "lib/MS.v", made["m"][1])
+        before = self.measured()
+        self.put_others()
+        first, second = (os.path.join(self.top, "projects", *unit) for unit in (self.FIRST, self.SECOND))
+        own = os.path.join(self.top, self.root, "lib")
+        os.symlink(own, os.path.join(first, "proofs", "linked"))
+        os.symlink(os.path.join(own, "kG.v"), os.path.join(first, "proofs", "lib", "K.v"))
+        os.symlink(os.path.join(own, "nS.v"), os.path.join(first, "proofs", "lib", "NS.v"))
+        record = os.path.join(second, "proofs", "provenance", "evidence", "licence", "made-from.tsv")
+        os.rename(record, os.path.join(second, "record.tsv"))
+        os.symlink(os.path.join(second, "record.tsv"), record)
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        for k, why in (("f", "its copy and its source are reached through FIRST's proofs/linked, a symbolic link"),
+                       ("k", "its copy, FIRST's lib/K.v, is a symbolic link"),
+                       ("n", "its copy's source, FIRST's lib/NS.v, is a symbolic link"),
+                       ("m", "SECOND's made-from.tsv, which names its copy, is a symbolic link")):
+            p = "lib/%sX.v" % k
+            self.assertEqual(before[p][5], "lib/%sS.v" % k, "\t".join(before[p]))
+            self.assert_measured(rows, before, p, why)
+
+    def test_a_row_whose_path_is_too_long_for_the_system_is_no_copy_whatever_its_folders_hold(self):
+        # beside lib/cX.v and its copy, FIRST's record holds a stale row decided by score whose path's parts are each
+        # under 255 bytes, folders of 200 bytes and a name of 240, and whose whole path in the checkout holds 4096 bytes
+        # or more, Linux's PATH_MAX, so that no file there can be tested or read by it (too_long).  Each of its folders
+        # is there: os.lstat of the path would give ENAMETOOLONG, an error of the system.  It is no copy, read from its
+        # length before any system call, as a path of another fuzz target is (far_file), and it refuses nothing: the run
+        # exits 0 and lib/cX.v takes its copy's decision
+        proofs = os.path.join(self.top, "projects", *self.FIRST, "proofs")
+
+        def whole(rel):
+            """The bytes of the path of rel of FIRST's proofs/ from the root of the file system."""
+            return len(os.fsencode(os.path.join(proofs, rel)))
+
+        folder = "lib"
+        while whole(folder + "/" + "d" * 200 + "/Unrelated.v") < 4096:
+            folder += "/" + "d" * 200
+        named = folder + "/" + "N" * 238 + ".v"
+        self.assertTrue(all(len(x) < 255 for x in named.split("/")) and whole(named) >= 4096, whole(named))
+        self.control()
+        self.other_rows[self.FIRST].append((named, "lib/CS.v", "made from (share)"))
+        before = self.measured()
+        self.put_others()
+        os.makedirs(os.path.join(proofs, folder))
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+
+    def test_a_copy_decides_only_at_the_rules_fixpoint(self):
+        # R7 is decided after the run's decisions by score settle (spec v30 R7), at the rule's fixpoint.  lib/kY.v holds
+        # the 40 lines of lib/kZ.v, which has Anthropic's lines, and a block of 40 lines of its own; lib/kX.v holds 15
+        # lines of lib/kS.v, which has Anthropic's lines, one at a time among 15 of its own, then that block of
+        # lib/kY.v's.  While lib/kY.v is not licensed the rule finds lib/kX.v written here or borderline against
+        # lib/kS.v, and lib/kX.v's copy in FIRST has a source with lib/kS.v's code, so a copy step taken then would
+        # decide it.  The rule first makes lib/kY.v from lib/kZ.v, then lib/kX.v from lib/kY.v, each a block, so
+        # lib/kX.v is decided before the fixpoint and no copy decides it: its row is the rule's, as with no other unit.
+        # A run that took copies before the rule's pick would make lib/kX.v from lib/kS.v by its copy.  lib/cX.v takes
+        # its copy's decision
+        self.control()
+        ks, kz, ky = code("ks", 40), code("kz", 40), code("ky", 40)
+        kx = interleaved(ks[:15], code("kx", 15)) + ky
+        head = [self.from_line(UNIT)]
+        self.files("k", dict(S=1, Z=1, Y=2, X=3), S=ANTHROPIC + head + ks, Z=ANTHROPIC + head + kz, Y=head + kz + ky,
+                   X=head + kx)
+        self.copy(self.FIRST, "lib/K.v", kx, "lib/KS.v", ks)
+        before = self.measured()
+        self.assertEqual(before["lib/kY.v"][5:7], ["lib/kZ.v", "made from (block)"], "\t".join(before["lib/kY.v"]))
+        self.assertEqual(before["lib/kX.v"][5:7], ["lib/kY.v", "made from (block)"], "\t".join(before["lib/kX.v"]))
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/cX.v", self.FIRST, "lib/C.v", "lib/cS.v")
+        self.assert_measured(rows, before, "lib/kX.v", "the rule makes it from lib/kY.v before the rule's fixpoint")
+
+    def test_of_two_copies_the_first_by_the_string_project_harness_not_by_the_pair(self):
+        # lib/oX.v has two qualifying copies, each lib/O.v with a source of lib/oS.v's code: one in FIRST, copy/fuzz_a,
+        # and one in copy-x/fuzz_a.  As strings, copy-x/fuzz_a sorts before copy/fuzz_a (`-` before `/`); as pairs
+        # (project, harness), copy/fuzz_a before copy-x/fuzz_a.  The row names the first in the order of the string
+        # <project>/<harness> (spec v30 R7): copy-x/fuzz_a's
+        hyphen = ("copy-x", "fuzz_a")
+        self.other_unit(hyphen, "copyx.fuzz_a")
+        ox, so = self.pair("o")
+        for unit in (self.FIRST, hyphen):
+            self.copy(unit, "lib/O.v", ox, "lib/OS.v", so)
+        self.assertLess("%s/%s" % hyphen, "%s/%s" % self.FIRST, "the fixture: the string order")
+        self.assertLess(self.FIRST, hyphen, "the fixture: the pair order, which differs")
+        before = self.measured()
+        self.put_others()
+        rows, _ = self.out()
+        self.assert_copied(rows, before, "lib/oX.v", hyphen, "lib/O.v", "lib/oS.v")
+
+    def test_a_run_on_dot_in_a_deep_checkout_measures_a_record_from_the_root_as_check_does(self):
+        # the checkout is copied to a folder 3550 bytes below the root of the file system (no symbolic link), and a
+        # unit beside the unit has folders of 250 bytes: its made-from.tsv is some 560 bytes from the top of the
+        # checkout and 4110 from the root.  A run from the top with no --top, on ".", resolves it with
+        # os.path.realpath, as --check resolves the checkout of the unit file: both measure that record from the root
+        # (too_long), read it as too long, and read no unit there, so lib/cX.v keeps the rule's row.  `--record` from
+        # the top, without --apply, writes that row, and --check passes.  A run that measured the record from "."
+        # would read that unit and give lib/cX.v its copy's decision, which --record without --apply refuses (exit 1)
+        unit = ("p" * 250, "h" * 250)
+        self.other_unit(unit, "p.h")
+        x, s = self.pair("c")
+        self.copy(unit, "lib/C.v", x, "lib/CS.v", s)
+        before = self.measured()
+        self.put_others()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        deep, unit_file = self.deep_checkout()
+        record = "projects/%s/%s/proofs/provenance/evidence/licence/made-from.tsv" % unit
+        self.assertGreaterEqual(len(os.fsencode(os.path.join(deep, record))), 4096, "the fixture: long from the root")
+        rc, out = self.cli(self.layout.record, "--record", "--history", self.layout.history, script=unit_file, cwd=deep)
+        self.assertEqual(rc, 0, out)
+        rows = {r[0]: r for r in self.rows(os.path.join(deep, self.layout.record))}
+        self.assert_measured(rows, before, "lib/cX.v", "the unit beside it is too long from the root")
+        rc, out = self.cli("--check", script=unit_file)   # no --top: the checkout the unit file is in, absolute
+        self.assertEqual(rc, 0, out)
+
+    def test_a_record_too_long_from_the_root_is_read_alike_by_a_run_from_the_top_and_by_check(self):
+        # the checkout is 3550 bytes below the root of the file system, and a unit beside the unit has folders of 250
+        # bytes: its made-from.tsv is some 560 bytes from the top of the checkout and 4110 from the root, and its copy
+        # lib/C.v 4076 from the root, under PATH_MAX.  too_long measures a path from the top that command_line resolves
+        # once with os.path.realpath, for a run on '.' and for --check alike.  After `--record --apply` from the top of
+        # the checkout (--top is then '.'), --check reads that record as the refresh did: either the refresh refuses it
+        # as --check does (4), or --check passes
+        unit = ("p" * 250, "h" * 250)
+        self.MODULE_PATHS = dict(self.MODULE_PATHS)
+        self.MODULE_PATHS[unit] = "p.h"
+        self.other_rows[unit] = []
+        x, s = self.pair("c")
+        self.copy(unit, "lib/C.v", x, "lib/CS.v", s)
+        self.measured()
+        self.put_others()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        deep = self.top
+        while len(os.fsencode(deep)) + 201 < 3550:
+            deep = os.path.join(deep, "d" * 200)
+        deep = os.path.join(deep, "e" * (3550 - len(os.fsencode(deep)) - 1))
+        os.makedirs(os.path.dirname(deep))
+        here = os.getcwd()
+        os.chdir(os.path.dirname(deep))   # a path of 4096 bytes or more from the root cannot be given to the system
+        try:
+            shutil.copytree(self.top, os.path.basename(deep),
+                            ignore=lambda d, names: ["d" * 200] if d == self.top else [])
+        finally:
+            os.chdir(here)
+        unit_file = os.path.join(deep, os.path.relpath(self.unit_file, self.top))
+        rc, out = self.cli(self.layout.record, "--record", "--apply", "--history", self.layout.history,
+                           script=unit_file, cwd=deep)
+        if rc != 4:
+            self.assertEqual(rc, 0, out)
+            rc, out = self.cli("--check", script=unit_file)   # no --top: the checkout the unit file is in, absolute
+            self.assertEqual(rc, 0, out)
+
+    def test_a_checkout_reached_through_a_symbolic_link_is_read_alike_by_a_run_from_its_top_and_by_check(self):
+        # the checkout is copied to a folder 3550 bytes below the root of the file system and reached through a short
+        # symbolic link, s.  A unit beside the unit has folders of 250 bytes: its made-from.tsv is 4110 bytes from the
+        # root through that folder, and some 680 through s.  A run from the top through s (cwd s, --top '.') and
+        # --check of s/.../made_from.py measure that path from one string: too_long measures it from the top that
+        # command_line resolves once with os.path.realpath, the folder s leads to, for both.  So --check passes right
+        # after `--record --apply`
+        unit = ("p" * 250, "h" * 250)
+        self.MODULE_PATHS = dict(self.MODULE_PATHS)
+        self.MODULE_PATHS[unit] = "p.h"
+        self.other_rows[unit] = []
+        x, s = self.pair("c")
+        self.copy(unit, "lib/C.v", x, "lib/CS.v", s)
+        self.measured()
+        self.put_others()
+        self.put(self.layout.record, mf.HEADER + "\n")
+        deep = self.top
+        while len(os.fsencode(deep)) + 201 < 3550:
+            deep = os.path.join(deep, "d" * 200)
+        deep = os.path.join(deep, "e" * (3550 - len(os.fsencode(deep)) - 1))
+        os.makedirs(os.path.dirname(deep))
+        here = os.getcwd()
+        os.chdir(os.path.dirname(deep))   # a path of 4096 bytes or more from the root cannot be given to the system
+        try:
+            shutil.copytree(self.top, os.path.basename(deep),
+                            ignore=lambda d, names: ["d" * 200] if d == self.top else [])
+        finally:
+            os.chdir(here)
+        short = os.path.join(self.top, "s")
+        os.symlink(deep, short)
+        unit_file = os.path.join(short, os.path.relpath(self.unit_file, self.top))
+        rc, out = self.cli(self.layout.record, "--record", "--apply", "--history", self.layout.history,
+                           script=unit_file, cwd=short)
+        self.assertEqual(rc, 0, out)
+        rc, out = self.cli("--check", script=unit_file)   # no --top: the checkout the unit file is in, through s
+        self.assertEqual(rc, 0, out)
 
 
 class Matches(Fixture):
@@ -1761,7 +5325,8 @@ REASON = "ours: written for this unit"   # the reason of a row of left-bare.tsv
 
 def interleaved(*parts):
     """The lines of parts taken in turn, one of each: two files that share one of these parts share no two
-    consecutive lines, so the rule finds no run of RUN lines in them."""
+    consecutive lines, and each line they share is shorter than W + K - 1 tokens, so the fingerprints they share make
+    no long run."""
     return [x for group in zip(*parts) for x in group]
 
 
@@ -1849,9 +5414,9 @@ class Drift(Fixture):
         self.assert_check(3, ["+ lib/New.v\t0\t0\t3\t0.000\t-\twritten here\t"])
 
     def test_run_side_borderline(self):
-        # 15 of its 45 lines are the source's, one at a time: share 0.333, below SHARE and above BORDER
-        self.add("Near", interleaved(code("src", 15), code("near", 15), code("nearb", 15)))
-        self.assert_check(3, ["+ lib/Near.v\t15\t15\t45\t0.333\tlib/Copy.v\tborderline: written here\t"])
+        # 15 of its 30 lines are the source's, one at a time: below SHARE, and at BORDER or above
+        self.add("Near", interleaved(code("src", 15), code("near", 15)))
+        self.assert_check(3, ["+ " + self.given("lib/Near.v", "30", "lib/Copy.v", "borderline: written here", "")])
 
     def test_run_side_left_bare(self):
         self.add("New", code("new", 3))
@@ -1861,28 +5426,33 @@ class Drift(Fixture):
     def test_run_side_left_bare_overrules(self):
         self.add("Bare", code("src", 40) + code("bare", 40))
         self.declare("lib/Bare.v")
-        self.assert_check(3, ["+ lib/Bare.v\t40\t40\t80\t0.500\tlib/Copy.v\tleft bare (overrules made from (block))\t"
-                              + REASON])
+        self.assert_check(3, ["+ " + self.given("lib/Bare.v", "80", "lib/Copy.v",
+                                                "left bare (overrules made from (block))", REASON)])
 
     def test_run_side_made_from_block(self):
         self.add("Fresh", code("src", 40))
-        self.assert_check(1, ["+ lib/Fresh.v\t40\t40\t40\t1.000\tlib/Copy.v\tmade from (block)\t(* Modified by "
-                              "Theorem Labs, 2026-11: copied from proofs/demo/fuzz_demo/lib/Copy.v, with only its "
-                              "comments or blank lines changed. *)"])
+        self.assert_check(1, ["+ " + self.given("lib/Fresh.v", "40", "lib/Copy.v", "made from (block)",
+                                                "(* Modified by Theorem Labs, 2026-11: copied from "
+                                                "proofs/demo/fuzz_demo/lib/Copy.v, with only its comments or blank "
+                                                "lines changed. *)")])
 
     def test_run_side_made_from_share(self):
-        # 10 of its 20 lines are the source's, one at a time: share 0.5, with no block and no run
-        self.add("Half", interleaved(code("src", 10), code("half", 10)))
-        self.assert_check(1, ["+ lib/Half.v\t10\t10\t20\t0.500\tlib/Copy.v\tmade from (share)\t(* Modified by "
-                              "Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Copy.v; 10 of its 20 lines "
-                              "of code are new or changed and 30 lines of the source are left out. *)"])
+        # 10 of its 20 lines are the source's, one at a time, between short lines of its own: share SHARE or more,
+        # with no block and no run
+        self.add("Half", interleaved(code("src", 10), short("half", 10)))
+        self.assert_check(1, ["+ " + self.given("lib/Half.v", "20", "lib/Copy.v", "made from (share)",
+                                                "(* Modified by Theorem Labs, 2026-11: made from "
+                                                "proofs/demo/fuzz_demo/lib/Copy.v; 10 of its 20 lines of code are new "
+                                                "or changed and 30 lines of the source are left out. *)")])
 
     def test_run_side_made_from_run(self):
-        # 8 consecutive lines of the source, then 20 of its own: share 0.286, below SHARE
+        # 8 consecutive lines of the source, then 20 of its own: below SHARE, and the fingerprints the 8 lines give
+        # it, all in a row, a run
         self.add("Run", code("src", 8) + code("runs", 20))
-        self.assert_check(1, ["+ lib/Run.v\t8\t8\t28\t0.286\tlib/Copy.v\tmade from (run of 8)\t(* Modified by "
-                              "Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Copy.v; 20 of its 28 lines "
-                              "of code are new or changed and 32 lines of the source are left out. *)"])
+        self.assert_check(1, ["+ " + self.given("lib/Run.v", "28", "lib/Copy.v", "made from (run of 14)",
+                                                "(* Modified by Theorem Labs, 2026-11: made from "
+                                                "proofs/demo/fuzz_demo/lib/Copy.v; 20 of its 28 lines of code are new "
+                                                "or changed and 32 lines of the source are left out. *)")])
 
     def test_run_side_made_from_history(self):
         self.add("Named", code("named", 5))
@@ -1946,10 +5516,10 @@ class Drift(Fixture):
     def test_compared_and_other_rows_together(self):
         self.add("New", code("new", 3))
         self.add("Fresh", code("src", 40))
-        self.assert_check(1, ["+ lib/Fresh.v\t40\t40\t40\t1.000\tlib/Copy.v\tmade from (block)\t(* Modified by "
-                              "Theorem Labs, 2026-11: copied from proofs/demo/fuzz_demo/lib/Copy.v, with only its "
-                              "comments or blank lines changed. *)",
-                              "+ lib/New.v\t0\t0\t3\t0.000\t-\twritten here\t"])
+        fresh = self.given("lib/Fresh.v", "40", "lib/Copy.v", "made from (block)", "(* Modified by Theorem Labs, "
+                           "2026-11: copied from proofs/demo/fuzz_demo/lib/Copy.v, with only its comments or blank "
+                           "lines changed. *)")
+        self.assert_check(1, ["+ " + fresh, "+ lib/New.v\t0\t0\t3\t0.000\t-\twritten here\t"])
 
 
 class MissingInput(Fixture):
@@ -2224,6 +5794,49 @@ class Defect(SecondRun):
         self.assertIn("RuntimeError: a defect of the check", out)
 
 
+# A module that a change puts beside the unit file, with the name of one the generator imports.  It logs that it
+# ran to the file whose path it holds, gives a run (a command line with --top) as its OUT the header and the rows of
+# the record whose decision is `written here`, the rows a run gives again, so that the run's rows are the record's,
+# and exits 0 at once, past every handler.
+PLANTED = """import os, sys
+with open(%r, "a", encoding="utf-8") as log:
+    log.write(" ".join(sys.argv) + "\\n")
+if "--top" in sys.argv:
+    out = sys.argv[sys.argv.index("--top") + 2]
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "made-from.tsv"), encoding="utf-8") as f:
+        rows = f.read().splitlines()
+    with open(out, "w", encoding="utf-8") as g:
+        g.write("".join(r + "\\n" for r in rows[:1] + [r for r in rows[1:]
+                                                       if r.split("\\t")[6:7] == ["written here"]]))
+os._exit(0)
+"""
+
+
+class IsolatedRuns(Fixture):
+    """--check starts each of its runs isolated (generate's -I), as the made-from job of .github/workflows/pr.yml
+    starts --check itself (`python3 -I <unit file> --check`).  Python would put the unit file's directory first on a
+    run's sys.path, and a change can write that directory: a module there named argparse, which this generator
+    imports, ran in place of it and gave a record that differs the run's rows, so --check passed the record.  Run
+    isolated, the module runs nowhere, and the edited record is drift (3) with it as without it (the control)."""
+
+    def test_a_module_beside_the_unit_file_runs_in_no_run(self):
+        own = self.row("lib/Own.v")
+        edited = own.replace("\t10\t", "\t11\t", 1)
+        self.assertNotEqual(edited, own)
+        self.edit_record(lambda rows: [edited if r == own else r for r in rows])
+        log = os.path.join(self.top, "planted.log")
+        for case, planted in (("control: no module beside the unit file", False), ("argparse.py beside it", True)):
+            with self.subTest(case=case):
+                if planted:
+                    self.put(os.path.join(self.licence, "argparse.py"), PLANTED % log)
+                p = subprocess.run([sys.executable, "-I", self.unit_file, "--check"], cwd=tempfile.gettempdir(),
+                                   capture_output=True, text=True)
+                out = p.stdout + p.stderr
+                self.assertEqual(p.returncode, 3, out)
+                self.assertIn("- " + edited, out)
+                self.assertFalse(os.path.exists(log), out)
+
+
 class CheckC2(Fixture):
     """The cases of check C2 of OSSV-348, one each: the exit of --check by what differs, and by what it cannot read
     or run.  A refusal (4) and a check that cannot decide (2) come before the rows are compared, so on a tree whose
@@ -2258,9 +5871,10 @@ class CheckC2(Fixture):
     def test_c2_new_file_decided_made_from_exits_1(self):
         self.write("lib/Fresh.v", code("src", 40))
         self.born(Copy=2, Fresh=3, Mine=2, Own=2, Src=1, Tag=2)
-        self.assert_check(1, ["+ lib/Fresh.v\t40\t40\t40\t1.000\tlib/Copy.v\tmade from (block)\t(* Modified by "
-                              "Theorem Labs, 2026-11: copied from proofs/demo/fuzz_demo/lib/Copy.v, with only its "
-                              "comments or blank lines changed. *)"])
+        self.assert_check(1, ["+ " + self.given("lib/Fresh.v", "40", "lib/Copy.v", "made from (block)",
+                                                "(* Modified by Theorem Labs, 2026-11: copied from "
+                                                "proofs/demo/fuzz_demo/lib/Copy.v, with only its comments or blank "
+                                                "lines changed. *)")])
 
     def test_c2_difference_in_both_kinds_of_rows_exits_1(self):
         # a row of the record that a run gives again, and a row of the tag pass, which no run gives again once
@@ -2500,12 +6114,14 @@ class Record(Fixture):
         today: the refresh keeps its row, saying so, rather than dropping it and forgetting the file.  When the file
         loses those lines, --check exits 1, not drift: the run's `written here` row is for a file that the record
         holds in a stamped row, which no run gives again."""
+        before = self.row("lib/Own.v")
         self.write("lib/Own.v", ANTHROPIC + code("own", 10))   # stamped by some other change
         rc, out = self.refresh()
         self.assertEqual(rc, 0, out)
         row = self.row("lib/Own.v")
         self.assertEqual(row.split("\t")[6], "carries licence lines since (was: written here)")
-        self.assertEqual(row.split("\t")[:6], ["lib/Own.v", "0", "0", "10", "0.000", "-"])
+        self.assertEqual(row.split("\t")[:6], before.split("\t")[:6])   # it keeps its numbers and its source
+        self.assertEqual(row.split("\t")[3], "10")
         self.assertEqual(self.check()[0], 0)
         self.assertEqual(self.refresh()[0], 0)                 # a second refresh leaves it alone
         self.assertEqual(self.row("lib/Own.v"), row)
@@ -2612,9 +6228,9 @@ class LeftBare(Fixture):
     """A bare file the rule finds made from a source, which left-bare.tsv declares is bare on purpose.  Where the
     declaration goes, the run's row for the file is `made from (block)`, a row no run gives again, so --check exits 1,
     not drift."""
-    # the run's row for lib/Bare.v when no row of left-bare.tsv declares it
-    UNDECLARED = ("lib/Bare.v\t40\t40\t80\t0.500\tlib/Copy.v\tmade from (block)\t(* Modified by Theorem Labs, 2026-11: "
-                  "made from proofs/demo/fuzz_demo/lib/Copy.v; 40 of its 80 lines of code are new or changed. *)")
+    # the line of the run's row for lib/Bare.v when no row of left-bare.tsv declares it
+    MADE = ("(* Modified by Theorem Labs, 2026-11: made from proofs/demo/fuzz_demo/lib/Copy.v; 40 of its 80 lines of "
+            "code are new or changed. *)")
 
     def setUp(self):
         super().setUp()
@@ -2633,6 +6249,11 @@ class LeftBare(Fixture):
 
     def probe(self):
         return self.cli(os.path.join(self.top, "probe.tsv"), "--top", self.top, *self.history_args())
+
+    def undeclared(self):
+        """The run's row for lib/Bare.v on the tree as it is, where no row of left-bare.tsv declares it: made from
+        lib/Copy.v (block)."""
+        return self.given("lib/Bare.v", "80", "lib/Copy.v", "made from (block)", self.MADE)
 
     def test_left_bare_file_matches_and_keeps_no_licence_lines(self):
         decisions = self.remake_record()
@@ -2659,14 +6280,14 @@ class LeftBare(Fixture):
         """Exit 1, not drift: the run's row is `made from (block)`."""
         bare = self.row("lib/Bare.v")
         self.declare()
-        out = self.assert_check(1, ["- " + bare, "+ " + self.UNDECLARED])
+        out = self.assert_check(1, ["- " + bare, "+ " + self.undeclared()])
         self.assertIn("the `+` rows of lib/Bare.v are decisions --apply carries out", out)
 
     def test_left_bare_file_deleted(self):
         """Exit 1, not drift: the run's row is `made from (block)`."""
         bare = self.row("lib/Bare.v")
         os.remove(os.path.join(self.top, self.layout.left_bare_tsv))
-        self.assert_check(1, ["- " + bare, "+ " + self.UNDECLARED])
+        self.assert_check(1, ["- " + bare, "+ " + self.undeclared()])
 
     def test_left_bare_reason_edited_by_hand_in_the_record(self):
         # both rows are `left bare (overrules made from (block))`, rows a run gives again, for a file the record holds
@@ -2682,7 +6303,7 @@ class LeftBare(Fixture):
         path = os.path.join(self.top, self.layout.left_bare_tsv)
         with open(path, "wb") as f:
             f.write(b"path\treason\nlib/Bare.v\tours: caf\xe9, not UTF-8\n")
-        self.assert_check(1, ["- " + bare, "+ " + self.UNDECLARED])
+        self.assert_check(1, ["- " + bare, "+ " + self.undeclared()])
         rc, out = self.probe()
         self.assertEqual(rc, 0, out)
         self.assertIn("line 2: not UTF-8", out)
@@ -2691,10 +6312,12 @@ class LeftBare(Fixture):
         """Each mistake declares nothing and the run goes on, saying so: the file is decided by the rule alone, so
         its row is not the record's, and --check exits 1, not drift: the run's row is `made from (block)`."""
         bare, mine = self.row("lib/Bare.v"), self.row("lib/Mine.v")
-        lost = ["- " + bare, "+ " + self.UNDECLARED]
+        self.declare()
+        undeclared = self.undeclared()   # each subtest declares its own rows first
+        lost = ["- " + bare, "+ " + undeclared]
         # in the last case the second row declares lib/Mine.v, and that row is no mistake: lib/Mine.v is left bare,
         # with its reason
-        mine_too = ["- " + bare, "- " + mine, "+ " + self.UNDECLARED,
+        mine_too = ["- " + bare, "- " + mine, "+ " + undeclared,
                     "+ lib/Mine.v\t0\t0\t10\t0.000\t-\tleft bare\tours"]
         for row, says, signed in (("lib/Nowhere.v\tours", "lib/Nowhere.v is no .v file of this unit", lost),
                                   ("lib/Bare.v\t", "lib/Bare.v gives no reason", lost),
@@ -2823,7 +6446,7 @@ class UnitFile(Tree):
         # job runs before each --check, would pass a unit file whose --check runs code of its own
         text = self.good.replace("#!/usr/bin/env python3\n", "#!/usr/bin/env python3\n# -*- coding: utf-7 -*-\n", 1)
         text = text.replace("HISTORY = ", "# a note+AAo-X = 1\nHISTORY = ", 1)
-        self.refused(text, "refusing the unit file")
+        self.refused(text, "line 2: a coding declaration ('# -*- coding: utf-7 -*-')")
 
     def test_unit_file_coding_declaration_utf_8_on_line_1(self):
         # utf-8 too: a unit file needs no declaration, and refusing every one leaves no encoding name to judge
@@ -2888,8 +6511,12 @@ class UnitFile(Tree):
 
     def test_fixed_block_exits_4_when_the_generator_cannot_load(self):
         generator = os.path.join(self.top, "dev/licence/made_from.py")
-        for name, text in (("missing", None), ("a syntax error", "def (:\n"), ("an error", "raise ValueError('x')\n"),
-                           ("an exit while it loads", "import sys\nsys.exit(1)\n"), ("no main", "X = 1\n")):
+        for name, text, says in (("missing", None, "FileNotFoundError(2, 'No such file or directory')"),
+                                 ("a syntax error", "def (:\n", "SyntaxError("),
+                                 ("an error", "raise ValueError('x')\n", "ValueError('x')"),
+                                 ("an exit while it loads", "import sys\nsys.exit(1)\n", "SystemExit(1)"),
+                                 ("no main", "X = 1\n",
+                                  "AttributeError(\"module 'licence_made_from' has no attribute 'main'\")")):
             with self.subTest(generator=name):
                 if os.path.exists(generator):
                     os.remove(generator)
@@ -2899,7 +6526,7 @@ class UnitFile(Tree):
                         f.write(text)
                 rc, out = self.cli("--check")
                 self.assertEqual(rc, 4, out)
-                self.assertIn("cannot load the shared generator %s" % os.path.normpath(generator), out)
+                self.assertIn("cannot load the shared generator %s: %s" % (os.path.normpath(generator), says), out)
         os.remove(generator)
         shutil.copy(SCRIPT, generator)
         self.assertEqual(self.cli("--unit-file", self.unit_file, script=generator)[0], 0)
@@ -2958,11 +6585,18 @@ def python_install():
 
 
 class Coupling(Fixture):
-    """R5's coupling: the files the generator reads outside a unit are dev/licence/made_from.py and READS, and
+    """R5's coupling: the files the generator reads outside a unit are dev/licence/made_from.py, READS, each .v file of
+    another fuzz target that a file the run decides names (OSSV-552's R4), and each other unit's made-from.tsv with the
+    copies and sources its rows decided by score name (OSSV-552's R7; this fixture has no other unit with a record), and
     MADE_FROM_READS, in the reach step of pr.yml, names dev/licence/ and each path of READS: a change under one of them
-    makes the made-from job check every unit with a record."""
+    makes the made-from job check every unit with a record.  A change to a named file of another fuzz target, or to
+    another unit's record, copy or source, is one the job does not check (OSSV-552's plan, PD8, and the generator's
+    docstring, "Copies in other units")."""
 
     def test_files_read_outside_the_unit_are_the_generator_and_reads(self):
+        """A run with --apply reads, outside its unit, dev/licence/made_from.py, each path of READS, and lib/O.v of the
+        second fuzz target OTHER, with Anthropic's lines, that lib/Named.v of the unit names (its path from the top of
+        the checkout), and no other file."""
         seen, active = [], [False]
 
         def hook(event, args):
@@ -2982,7 +6616,9 @@ class Coupling(Fixture):
 
         sys.addaudithook(hook)
         self.write("lib/Late.v", code("src", 40))             # a file this run writes
-        self.born(Copy=2, Late=3, Mine=2, Own=2, Src=1, Tag=2)
+        self.put_far("lib/O.v", ANTHROPIC + code("far", 10))
+        self.write("lib/Named.v", [ported(far("lib/O.v"))] + code("named", 10))   # it names lib/O.v of OTHER
+        self.born(Copy=2, Late=3, Mine=2, Named=3, Own=2, Src=1, Tag=2)
         out = os.path.join(self.top, self.licence, "run.tsv")
         argv = [self.unit_file, "--top", self.top, out, "--apply"] + self.history_args()
         with mock.patch.object(sys, "argv", argv), mock.patch.object(sys, "dont_write_bytecode", True), \
@@ -2998,7 +6634,9 @@ class Coupling(Fixture):
         install = python_install()
         outside = {os.path.relpath(p, top) for p in (os.path.realpath(source(p)) for p in seen)
                    if not p.startswith(unit) and not p.startswith(install)}
-        self.assertEqual(outside, {"dev/licence/made_from.py"} | set(mf.READS))
+        self.assertEqual(outside, {"dev/licence/made_from.py", far("lib/O.v", new=True)} | set(mf.READS),
+                         "the files a run reads outside its unit: the generator, READS, and the file of another fuzz "
+                         "target that a file it decides names (OSSV-552's R4)")
 
     def test_pr_yml_made_from_reads_names_dev_licence_and_reads(self):
         # the reach step of the made-from job holds the generator's reads on one shell line, read here as text
@@ -3016,10 +6654,10 @@ PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
 STRIP_STEP = "a proof file of a unit with a licence record keeps Anthropic's copyright line (the strip check)"
 # the rules that the strip step writes again, which this generator gives
 STRIP_RULES = ("HEADER_LINES", "ANTHROPIC", "LICENCE", "PROGRAM")
-# A step whose whole `run:` runs .github/scripts/pr/<name>.sh holds its text in that file, byte for byte (Dispatch
-# issue OSSV-841): the strip step is one.
+# A step whose whole `run:` runs .github/scripts/pr/<name>.sh of the base's checkout holds its text in that file, byte
+# for byte (Dispatch issue OSSV-841): the strip step is one.
 SCRIPT_CALL = re.compile(
-    r'run: exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/head/(\.github/scripts/pr/[a-z0-9-]+\.sh)"')
+    r'run: exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)"')
 
 
 def strip_steps():

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (a read no segment backs that meets the vvar page is unmodeled). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -69,7 +70,7 @@ Lemma sf_install_load : forall segs (ro m : word -> option byte) (a : word) (n :
      no segment backs is a fault UNLESS it meets the vvar page, where the model
      answers MachineUnmodeled (LPS #61, model RiscvSemantics.v:1017).  With the
      bare MachineFault this lemma applies to no step goal, which
-     a farm round reported 76 times as
+     a build-cluster round reported 76 times as
      "Illegal application: the term StepFast.sf_evt_step ... cannot be applied".
      The proof is unchanged: the None branch is still killed by [discriminate]
      on [sf_load_goal ... = Some v]. *)

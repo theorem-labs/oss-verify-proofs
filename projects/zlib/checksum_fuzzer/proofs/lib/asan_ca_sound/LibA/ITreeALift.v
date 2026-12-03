@@ -1,5 +1,7 @@
-(* NEW text
-   LibA/ITreeALift, the ITreeA twin of TopLevel's impl_lift.  The run reads every step against
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* LibA/ITreeALift, the ITreeA twin of TopLevel's impl_lift.  The run reads every step against
    segs ++ tail (tail = the vDSO pair, never executable), and its configurations carry that list's ROM; an ITreeA tree
    (implF / tree_atA over at_nodeA segs) is proved over the image's own list.  A tree over segs therefore gives the
    same tree over segs ++ tail, at the state whose ROM field is set to seg_rom (segs ++ tail):

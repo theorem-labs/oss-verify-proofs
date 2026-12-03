@@ -1,0 +1,121 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import ZIface InflateState InflateFast InflateArms Inflate
+  InflateInv InflateInvC.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require InflateInvRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require Import ISLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require StackA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowE1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ShadowSym.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Import Ck6aStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Import Ck6aStmtF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Ck6aProofF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbCtx6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbRt6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbFp6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbMem6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbMono6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbPull6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6BA Require Import IbA_ClMa.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.J6U Require InflGzExlM InflGzLib.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryCtxA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryMemA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryStateA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflFr6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryHeadA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryArmsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryFactsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryRegistersA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryTemporaryFrameA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflA_LlLib. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryStackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryFrameFootprintA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryGzHdA8A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryGzHdA10A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryGzHdA12A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryGzHdA13A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflGzExlA1. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflGzExlA2. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryGzExlA3A. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import InflGzExlA4. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.J6A Require Import GzipBoundaryGzExlA5A.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+
+Section P8.
+  Variable v : icvA.
+  Hypothesis C : ictxA v.
+  Variable RNG : footprint.
+  Hypothesis FP : IAFP v RNG.
+  Local Abbreviation sp := (ca_sp v). Local Abbreviation ZP := (ca_ZP v).
+  Local Abbreviation S := (ca_S v). Local Abbreviation I0 := (ca_I0 v). Local Abbreviation P0 := (ca_P0 v).
+  Local Abbreviation NI := (ca_NI v). Local Abbreviation NO := (ca_NO v). Local Abbreviation WN := (ca_WN v).
+  Local Abbreviation TOT0 := (ca_TOT0 v). Local Abbreviation NF := (ca_NF v). Local Abbreviation CSP := (ca_CSP v).
+  Local Abbreviation FK := (ca_FK v).
+  Local Abbreviation FA := (fa_ofA (ca_sp v)).
+  Local Abbreviation CS := (ca_CSP v - IA_CSTK).
+
+   
+  Lemma gz_crc_callA2 : forall (w : iw) (R1 : bvmap 5 word) (M : word -> option byte) (d : list byte) (ret ck : Z),
+    ck_tabs_shz0 M -> LMEMA v w M -> 0 <= ir_put (w_r w) <= NO -> ret_ok (zw ret) ->
+    0 <= ck < 2 ^ 64 -> (1 <= length d <= 4)%nat ->
+    rdn s6a_segs M (zw (NF + 32)) (length d) = Some d ->
+    getr R1 1 = zw ret -> getr R1 2 = zw CSP -> getr R1 10 = zw ck -> getr R1 11 = zw (NF + 32) ->
+    getr R1 12 = zw (Z.of_nat (length d)) ->
+    exists R2 M3,
+      mstepsF s6a_segs RNG (mkst R1 (zw AddrAS.f_crc32) M s6a_rom) (mkst R2 (zw ret) M3 s6a_rom)
+      /\ getr R2 10 = zw (icrc32_upd ck (map (fun b : byte => bv_unsigned b) d)) /\ getr R2 2 = zw CSP
+      /\ (forall q : reg, reg_in q ck_clob6a = false -> getr R2 q = getr R1 q)
+      /\ LMEMA v w M3 /\ (forall p, MFRAMEA v p p M M3) /\ ck_tabs_shz0 M3
+      /\ agree_out (StackA.stk_out CSP CRC_FR6A) M M3.
+  Proof using C FP.
+    intros w R1 M d ret ck T HM Hput Hret Hck Hlen Hrdn G1 G2 G10 G11 G12.
+    pose proof (ia_fp_facts v RNG C FP) as (Rfr & Rz & Rs & Rnf & Rcs & Rimg & Rzsh & Rsh & Rns).
+    pose proof (ia_CSP v C) as (CC1 & CC2 & CC3). pose proof (ia_CShi v C) as CHi.
+    pose proof (ia_NF v C) as (CN1 & CN2 & CN3). pose proof (ia_d_NC v C) as DNC.
+    pose proof (ia_am v C) as (Am_C & Am_F & Am_N & Am_Z & Am_S & _).
+    pose proof (la_sh _ _ _ HM) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & Stk).
+    unfold IA_NFR in *.
+    assert (Hm8 : CSP mod 8 = 0) by (Z.div_mod_to_equations; lia).
+    assert (H16 : 16384 <= CSP) by (unfold IA_CSTK, HIGHMEM_LO in *; lia).
+    assert (RIs : rng RNG IMGSH6A_RLO IMGSH6A_RLEN).
+    { pose proof (fa_shimg v RNG FP) as K. unfold nshz in K. rewrite Z2Nat.id in K by (compute; discriminate).
+      unfold shadow_of, SHB in K. unfold IMGSH6A_RLO, IMGSH6A_RLEN. exact K. }
+    assert (Hn : 1 <= Z.of_nat (length d) <= 4) by lia.
+    assert (Esh : shadow_of (NF + 32) = NF / 2 ^ 3 + 2147450880 + 4).
+    { unfold shadow_of, SHB. rewrite !Z.shiftr_div_pow2 by lia. Z.div_mod_to_equations. lia. }
+    assert (Ens : Z.of_nat (nshz (NF + 32) (Z.of_nat (length d))) = 1).
+    { unfold nshz. rewrite !Z.shiftr_div_pow2 by lia. rewrite Z2Nat.id by (Z.div_mod_to_equations; lia).
+      Z.div_mod_to_equations. lia. }
+    destruct (Ck6aProofF.crc32_run6aF_ok RNG M R1 ck (NF + 32) d CSP (zw ret) Hrdn Hck ltac:(lia) ltac:(lia)
+                ltac:(unfold CRC_FR6A, IA_CSTK, HIGHMEM_LO in *; lia) ltac:(lia)
+                ltac:(intros x Hx; apply (la_map_cs _ _ _ HM); unfold CRC_FR6A, IA_CSTK in *; lia)
+                ltac:(unfold amem_rng in Am_N |- *; lia)
+                ltac:(unfold CRC_FR6A, IA_CSTK in *; lia)
+                (la_inv _ _ _ HM) (proj1 (la_rt _ _ _ HM)) T
+                ltac:(unfold CRC_FR6A; exact (proj2 (stkk_split M CSP 18 Hm8 H16 ltac:(lia) Stk)))
+                ltac:(intros _; exact (hbuf_shz v C w M _ HM Hn))
+                Hret G1 G2 G10 G11 G12 Rimg RIs
+                ltac:(eapply rng_sub; [exact Rcs | unfold CRC_FR6A, IA_CSTK in *; lia
+                                      | unfold CRC_FR6A, IA_CSTK in *; lia])
+                ltac:(eapply rng_sub; [exact Rnf | lia | lia])
+                ltac:(intros _; rewrite Esh, Ens; eapply rng_sub; [exact Rns | lia | lia]))
+      as (R2 & M3 & MS & A10 & A2 & FR & AG & GR & INV & STK).
+    exists R2, M3. split; [exact MS|]. split; [exact A10|]. split; [exact A2|]. split; [exact FR|].
+    split; [exact (lmemA_stk v w M M3 18 C HM ltac:(lia) AG GR INV STK Hput)|].
+    split; [intros p; exact (mfA_stk v C p M M3 18 ltac:(lia) AG GR)|].
+    split; [| exact AG].
+    apply (ck_tabs_agreeA v C M M3 (StackA.stk_out CSP CRC_FR6A)); [| exact AG | exact T].
+    intros x Hx. right; right; right; right.
+    exact (stkk_out_sub CSP 18 x Hm8 H16 ltac:(lia) Hx).
+  Qed.
+
+   
+  Lemma frame_cell_call : forall (M M3 : word -> option byte) o n val,
+    agree_out (StackA.stk_out CSP CRC_FR6A) M M3 -> 0 <= o -> o + Z.of_nat n <= 640 ->
+    cell s6a_segs M (FA + o) n val -> cell s6a_segs M3 (FA + o) n val.
+  Proof using C.
+    intros M M3 o n val AG Ho Hn Cl.
+    pose proof (ia_sp v C) as (Csp1 & Csp2 & Csp3 & Csp4). pose proof (ia_CSP v C) as (CC1 & CC2 & CC3).
+    pose proof (ia_d_fC v C) as DFC. pose proof (ia_am v C) as (Am_C & Am_F & _).
+    assert (Am_F' : amem_rng FA (sp - FA)) by exact Am_F.
+    pose proof (fa_ofA_bounds sp) as (Fa1 & Fa2). unfold IA_SAVE, IA_CSTK in *.
+    pose proof (ia_CShi v C) as CHi. unfold HIGHMEM_LO, IA_CSTK in CHi.
+    assert (Hm8 : CSP mod 8 = 0) by (Z.div_mod_to_equations; lia).
+    apply (cell_agree_out _ _ M M3 _ _ _ AG); [| lia | lia | exact Cl].
+    intros x Hx Hin.
+    pose proof (stkk_out_sub CSP 18 x Hm8 ltac:(lia) ltac:(lia) Hin) as Hin'.
+    unfold StackA.stk_out in Hin'. cbn [in_franges] in Hin'.
+    destruct Hin' as [Hin'|[Hin'|[]]].
+    - lia.
+    - exact (no_shadow_inS FA (sp - FA) (CSP - 16384) 16384 x Am_F' Am_C ltac:(lia) ltac:(lia) Hin').
+  Qed.
+End P8.
+End FXG.

@@ -1,0 +1,459 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
+From stdpp Require Import gmap.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad PState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require Import DUSImg RMallocRep RMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U Require AddrUS RMalloc_ifaceP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require MallocFacts_inv2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require MemRel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require CellBridge.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface InflateState.
+Import -(notations) ZIface InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.J6S Require ISLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.J6U Require IS6.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.U.Zi Require ZiRepU ZiCopyU ZiCopyWalkU ZiCopyWalkULem.
+
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+ 
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+
+#[local] Abbreviation mem := (word -> option byte).
+ 
+Lemma cell_rw_C8 : forall (m : mem) a v A n, MemRel.cell psegsUS m a 8 v -> wr_at psegsUS m A n -> A <= a -> a + 8 <= A + n ->
+  rw_cells psegsUS m a [C8 (Z_to_bv 64 v)].
+Proof.
+  intros m a v A n C W L1 L2. pose proof W as (W0 & W1 & _).
+  split; [apply (CellBridge.cell_ro_cells_C8 psegsUS); [exact C| lia ..]|]. cbn. eapply wr_at_sub; [exact W| lia ..].
+Qed.
+Lemma cell_rw_C4 : forall (m : mem) a v A n, MemRel.cell psegsUS m a 4 v -> wr_at psegsUS m A n -> A <= a -> a + 4 <= A + n ->
+  rw_cells psegsUS m a [C4 (Z_to_bv 64 v)].
+Proof.
+  intros m a v A n C W L1 L2. pose proof W as (W0 & W1 & _).
+  split; [apply (CellBridge.cell_ro_cells_C4 psegsUS); [exact C| lia ..]|]. cbn. eapply wr_at_sub; [exact W| lia ..].
+Qed.
+ 
+#[local] Abbreviation CPA := (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix).
+
+
+
+Lemma rebase_cpP : forall S NS c, ZiCopyU.cp_ok c -> 0 < S -> (S + 7176 <= AddrUS.img_lo \/ AddrUS.img_hi <= S) ->
+  ZiCopyU.rebase S NS (CPA S c) = CPA NS c.
+Proof.
+  intros S NS c OK S0 SO. destruct c as [o| |]; cbn [ISLayout.codeptr_addr].
+  - rewrite ZiCopyU.rebase_in; [unfold ZiCopyU.codes_lo, ZiCopyU.IS_CODES; lia|].
+    unfold ZiCopyU.cp_ok, ZiCopyU.in_codes, ZiCopyU.codes_lo, ZiCopyU.codes_last, ZiCopyU.IS_CODES, ZiCopyU.CODE_SIZE,
+      ZiCopyU.ENOUGH, ENOUGH_LENS, ENOUGH_DISTS in *. cbn in *. lia.
+  - apply ZiCopyU.rebase_out. unfold ZiCopyU.in_codes, ZiCopyU.codes_lo, ZiCopyU.codes_last, ZiCopyU.IS_CODES,
+      ZiCopyU.CODE_SIZE, ZiCopyU.ENOUGH, ENOUGH_LENS, ENOUGH_DISTS. cbn. lia.
+  - apply ZiCopyU.rebase_out. unfold ZiCopyU.in_codes, ZiCopyU.codes_lo, ZiCopyU.codes_last, ZiCopyU.IS_CODES,
+      ZiCopyU.CODE_SIZE, ZiCopyU.ENOUGH, ENOUGH_LENS, ENOUGH_DISTS. cbn. lia.
+Qed.
+
+Section V.
+  Context {rc : runConstT}.
+
+   
+  Lemma rheap_block_bytes : forall s LB (m : mem) b A n,
+    RHEAP s LB m -> In b LB -> blk_addr b <= A -> A + n <= blk_addr b + blk_size b -> 0 <= n ->
+    wr_at psegsUS m A n /\ exists bs, length bs = Z.to_nat n /\ bytes_at psegsUS m A bs.
+  Proof.
+    intros s LB m b A n (st & LB0 & HP & Hst & MR & HI) Hb B1 B2 N0.
+    destruct HI as [_ AR]. pose proof (MallocFacts_inv2.areach_facts_proof _ _ AR) as MF.
+    assert (INb : In b LB0) by (eapply Permutation_in; [apply Permutation_sym; exact HP| exact Hb]).
+    destruct (RMalloc_ifaceP.rblock_inside st LB0 m b MF MR INb) as (r & g & idx & Hr & Hk & SL & LOB & HIB & BZ & R4 & RC & RI1).
+    pose proof MR as (_ & _ & _ & _ & _ & SH).
+    destruct (SH _ r Hr Hk) as (WRr & _).
+    assert (WA : wr_at psegsUS m A n).
+    { destruct WRr as (W0 & W1 & W2). split; [lia|]. split; [lia|]. intros i Hi.
+      replace (A + i) with (Malloc.r_base r + (A - Malloc.r_base r + i)) by lia. apply W2. lia. }
+    split; [exact WA|].
+    apply rwr_at_bytes_exist; [exact WA| exact N0|].
+    destruct RI1 as [I1|I1]; [left; lia| right; lia].
+  Qed.
+
+   
+  Lemma cb_of_bytes : forall (m : mem) A bs, bytes_at psegsUS m A bs -> wr_at psegsUS m A (Z.of_nat (length bs)) ->
+    rw_cells psegsUS m A [CB (length bs) bs].
+  Proof.
+    intros m A bs B W. split; [split; [cbn; split; [reflexivity| exact I]| cbn [cells_bytes cbytes]; rewrite app_nil_r; exact B]|].
+    cbn [cells_size csize]. rewrite Nat.add_0_r. exact W.
+  Qed.
+
+   
+  Lemma bytes_at_sub : forall (m : mem) A bs k n, bytes_at psegsUS m A bs -> (k + n <= length bs)%nat ->
+    bytes_at psegsUS m (A + Z.of_nat k) (firstn n (skipn k bs)).
+  Proof.
+    intros m A bs k n B L. rewrite <- (firstn_skipn k bs) in B. apply bytes_at_app in B. destruct B as [_ B].
+    rewrite length_firstn, Nat.min_l in B by lia. rewrite <- (firstn_skipn n (skipn k bs)) in B.
+    apply bytes_at_app in B. destruct B as [B _]. exact B.
+  Qed.
+
+  Lemma wr_at_sub' : forall (m : mem) A n A' n', wr_at psegsUS m A n -> A <= A' -> A' + n' <= A + n -> 0 <= n' -> wr_at psegsUS m A' n'.
+  Proof.
+    intros m A n A' n' (W0 & W1 & W) L1 L2 L3. split; [lia|]. split; [lia|]. intros i Hi.
+    replace (A' + i) with (A + (A' - A + i)) by lia. apply W. lia.
+  Qed.
+
+   
+  Lemma cell_run : forall (m m' : mem) A A' n bs k w v,
+    rw_cells psegsUS m A [CB n bs] -> rw_cells psegsUS m' A' [CB n bs] -> 0 <= k -> (Z.to_nat k + w <= n)%nat ->
+    MemRel.cell psegsUS m (A + k) w v -> MemRel.cell psegsUS m' (A' + k) w v.
+  Proof.
+    intros m m' A A' n bs k w v ((WF & B) & _) ((_ & B') & _) K0 KW C.
+    cbn [cells_wf cell_wf] in WF. destruct WF as (LB & _).
+    cbn [cells_bytes cbytes] in B, B'. rewrite app_nil_r in B, B'.
+    apply CellBridge.cell_ov in C. apply CellBridge.cell_ov.
+    rewrite <- (Z2Nat.id k) in C |- * by lia.
+    change (Z_to_bv 64 (A + Z.of_nat (Z.to_nat k))) with (wa (A + Z.of_nat (Z.to_nat k))) in C.
+    change (Z_to_bv 64 (A' + Z.of_nat (Z.to_nat k))) with (wa (A' + Z.of_nat (Z.to_nat k))).
+    rewrite (bytes_at_ov_read psegsUS m A bs (Z.to_nat k) w B) in C by lia.
+    rewrite (bytes_at_ov_read psegsUS m' A' bs (Z.to_nat k) w B') by lia. exact C.
+  Qed.
+
+   
+  Lemma cells_run : forall (m m' : mem) A A' n bs k stride w cnt f,
+    rw_cells psegsUS m A [CB n bs] -> rw_cells psegsUS m' A' [CB n bs] -> 0 <= k -> 0 <= stride ->
+    (cnt <= 0 \/ (Z.to_nat (k + stride * (cnt - 1)) + w <= n)%nat) ->
+    MemRel.cells psegsUS m (A + k) stride w cnt f -> MemRel.cells psegsUS m' (A' + k) stride w cnt f.
+  Proof.
+    intros m m' A A' n bs k stride w cnt f R R' K0 S0 FIT C i Hi.
+    replace (A' + k + stride * i) with (A' + (k + stride * i)) by lia.
+    apply (cell_run m m' A A' n bs (k + stride * i) w (f i) R R'); [nia| |].
+    - destruct FIT as [F|F]; [lia|]. assert (stride * i <= stride * (cnt - 1)) by nia.
+      assert (Z.to_nat (k + stride * i) <= Z.to_nat (k + stride * (cnt - 1)))%nat by (apply Z2Nat.inj_le; nia). lia.
+    - replace (A + (k + stride * i)) with (A + k + stride * i) by lia. exact (C i Hi).
+  Qed.
+
+   
+  Lemma cb_sub : forall (m : mem) A bs k n,
+    bytes_at psegsUS m A bs -> wr_at psegsUS m A (Z.of_nat (length bs)) -> (k + n <= length bs)%nat ->
+    rw_cells psegsUS m (A + Z.of_nat k) [CB n (firstn n (skipn k bs))].
+  Proof.
+    intros m A bs k n B W L.
+    pose proof (bytes_at_sub m A bs k n B L) as B'.
+    assert (LN : length (firstn n (skipn k bs)) = n) by (rewrite length_firstn, length_skipn; lia).
+    rewrite <- LN at 1. apply cb_of_bytes; [exact B'|].
+    rewrite LN. eapply wr_at_sub'; [exact W| lia| lia| lia].
+  Qed.
+
+  
+
+  Lemma copy_open : forall (st : PState) LB L HA (m : mem) pv z s S W h bS bP,
+    RHEAP st LB m -> ZiRepU.srep_inf_at m L HA pv z s S W h ->
+    In bS LB -> blk_addr bS <= S -> S + 7176 <= blk_addr bS + blk_size bS ->
+    In bP LB -> blk_addr bP <= pv -> pv + 112 <= blk_addr bP + blk_size bP ->
+    (W <> 0 -> exists bW, In bW LB /\ blk_addr bW <= W /\ W + 2^(is_wbits s) <= blk_addr bW + blk_size bW) ->
+    exists z0 z1 b1 b2 b2' b3 b4 b5 wb,
+      rw_cells psegsUS m pv (ZiCopyWalkU.zs_cells z0 S AddrUS.f_fa_zalloc_hook AddrUS.f_fa_zfree_hook 0 z1)
+      /\ rw_cells psegsUS m S (ZiCopyWalkU.is_cells pv (is_mode s) b1 (is_wbits s) b2 (is_whave s) b2' W b3
+            (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix S (is_lencode s))
+            (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix S (is_distcode s))
+            b4 (S + 1384 + 4 * is_next s) b5)
+      /\ (W <> 0 -> rw_cells psegsUS m W [CB (Z.to_nat (2^(is_wbits s))) wb]).
+  Proof.
+    intros st LB L HA m pv z s S W h bS bP HP SAt INS S1 S2 INP P1 P2 WB.
+    pose proof SAt as (ZS & _ & SC & _ & _ & RG & _ & _ & _ & IV).
+    pose proof ZS as (C1 & C2 & C3 & C4 & _).
+    destruct (rheap_block_bytes st LB m bP pv 112 HP INP P1 P2 ltac:(lia)) as (WP & bsP & LP & BP).
+    destruct (rheap_block_bytes st LB m bS S 7176 HP INS S1 S2 ltac:(lia)) as (WS & bsS & LS & BS).
+    assert (WS' : wr_at psegsUS m S (Z.of_nat (length bsS))) by (rewrite LS; exact WS).
+    assert (WP' : wr_at psegsUS m pv (Z.of_nat (length bsP))) by (rewrite LP; exact WP).
+    pose proof (IS6.is6_strm _ _ _ _ SC) as CST. pose proof (IS6.is6_mode _ _ _ _ SC) as CMD.
+    pose proof (IS6.is6_wbits _ _ _ _ SC) as CWB. pose proof (IS6.is6_whave _ _ _ _ SC) as CWH.
+    pose proof (IS6.is6_window _ _ _ _ SC) as CWN.
+    pose proof (IS6.is6_lencode _ _ _ _ SC) as CLC. pose proof (IS6.is6_distcode _ _ _ _ SC) as CDC.
+    pose proof (IS6.is6_next _ _ _ _ SC) as CNX.
+    cbn [ISLayout.q_strm ISLayout.q_window is_mode is_wbits is_whave is_lencode is_distcode is_next iset_head] in CST, CMD, CWB, CWH, CWN, CLC, CDC, CNX.
+    exists (firstn 56 (skipn 0 bsP)), (firstn 24 (skipn 88 bsP)),
+           (firstn 56 (skipn 12 bsS)), (firstn 4 (skipn 72 bsS)), (firstn 8 (skipn 80 bsS)), (firstn 24 (skipn 96 bsS)),
+           (firstn 24 (skipn 136 bsS)), (firstn 7008 (skipn 168 bsS)).
+    change (Z.to_nat 112) with 112%nat in LP.
+    assert (ZSC : rw_cells psegsUS m pv (ZiCopyWalkU.zs_cells (firstn 56 (skipn 0 bsP)) S AddrUS.f_fa_zalloc_hook AddrUS.f_fa_zfree_hook 0
+                                                         (firstn 24 (skipn 88 bsP)))).
+    { apply ZiCopyWalkULem.zs_cells_split.
+      split; [pose proof (cb_sub m pv bsP 0 56 BP WP' ltac:(lia)) as X; rewrite Z.add_0_r in X; exact X|].
+      split; [exact C1|]. split; [exact C2|]. split; [exact C3|]. split; [exact C4|].
+      pose proof (cb_sub m pv bsP 88 24 BP WP' ltac:(lia)) as X. exact X. }
+    assert (ISC : rw_cells psegsUS m S (ZiCopyWalkU.is_cells pv (is_mode s) (firstn 56 (skipn 12 bsS)) (is_wbits s) (firstn 4 (skipn 72 bsS))
+            (is_whave s) (firstn 8 (skipn 80 bsS)) W (firstn 24 (skipn 96 bsS))
+            (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix S (is_lencode s))
+            (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix S (is_distcode s))
+            (firstn 24 (skipn 136 bsS)) (S + 1384 + 4 * is_next s) (firstn 7008 (skipn 168 bsS)))).
+    { apply ZiCopyWalkULem.is_cells_split.
+      split; [eapply cell_rw_C8; [rewrite Z.add_0_r in CST; exact CST| exact WS| lia| lia]|].
+      split; [eapply cell_rw_C4; [exact CMD| exact WS| lia| lia]|].
+      split; [exact (cb_sub m S bsS 12 56 BS WS' ltac:(lia))|].
+      split; [eapply cell_rw_C4; [exact CWB| exact WS| lia| lia]|].
+      split; [exact (cb_sub m S bsS 72 4 BS WS' ltac:(lia))|].
+      split; [eapply cell_rw_C4; [exact CWH| exact WS| lia| lia]|].
+      split; [exact (cb_sub m S bsS 80 8 BS WS' ltac:(lia))|].
+      split; [eapply cell_rw_C8; [exact CWN| exact WS| lia| lia]|].
+      split; [exact (cb_sub m S bsS 96 24 BS WS' ltac:(lia))|].
+      split; [eapply cell_rw_C8; [exact CLC| exact WS| lia| lia]|].
+      split; [eapply cell_rw_C8; [exact CDC| exact WS| lia| lia]|].
+      split; [exact (cb_sub m S bsS 136 24 BS WS' ltac:(lia))|].
+      split; [eapply cell_rw_C8; [exact CNX| exact WS| lia| lia]|].
+      exact (cb_sub m S bsS 168 7008 BS WS' ltac:(rewrite LS; change 7008%nat with (Z.to_nat 7008); lia)). }
+    destruct (Z.eq_dec W 0) as [W0|WNZ].
+    - exists []. split; [exact ZSC| split; [exact ISC| intros H; exfalso; exact (H W0)]].
+    - destruct (WB WNZ) as (bW & INW & W1 & W2).
+      assert (PW : 0 <= 2^(is_wbits s)) by (apply Z.pow_nonneg; lia).
+      destruct (rheap_block_bytes st LB m bW W (2^(is_wbits s)) HP INW W1 W2 PW) as (WW & wb & LW & BW).
+      exists wb. split; [exact ZSC| split; [exact ISC|]]. intros _.
+      rewrite <- LW. apply cb_of_bytes; [exact BW| rewrite LW, Z2Nat.id by exact PW; exact WW].
+  Qed.
+
+   
+  Lemma cell_run2 : forall (m m' : mem) S NS a n bs o w v,
+    rw_cells psegsUS m (S + a) [CB n bs] -> rw_cells psegsUS m' (NS + a) [CB n bs] -> a <= o -> (Z.to_nat (o - a) + w <= n)%nat ->
+    MemRel.cell psegsUS m (S + o) w v -> MemRel.cell psegsUS m' (NS + o) w v.
+  Proof.
+    intros m m' S NS a n bs o w v R R' A K C.
+    replace (NS + o) with (NS + a + (o - a)) by lia. replace (S + o) with (S + a + (o - a)) in C by lia.
+    exact (cell_run m m' (S + a) (NS + a) n bs (o - a) w v R R' ltac:(lia) K C).
+  Qed.
+
+   
+  Lemma copy_scalars : forall (m m' : mem) pv pd s t S NS W W' h b1 b2 b2' b3 b4 b5,
+    IS6.is6_scalars m S (ISLayout.ISP pv W) (iset_head s h) ->
+    rw_cells psegsUS m (S + 12) [CB 56 b1] -> rw_cells psegsUS m (S + 72) [CB 4 b2] -> rw_cells psegsUS m (S + 80) [CB 8 b2'] ->
+    rw_cells psegsUS m (S + 96) [CB 24 b3] -> rw_cells psegsUS m (S + 136) [CB 24 b4] -> rw_cells psegsUS m (S + 168) [CB 7008 b5] ->
+    rw_cells psegsUS m' (NS + 12) [CB 56 b1] -> rw_cells psegsUS m' (NS + 72) [CB 4 b2] -> rw_cells psegsUS m' (NS + 80) [CB 8 b2'] ->
+    rw_cells psegsUS m' (NS + 96) [CB 24 b3] -> rw_cells psegsUS m' (NS + 136) [CB 24 b4] -> rw_cells psegsUS m' (NS + 168) [CB 7008 b5] ->
+    MemRel.cell psegsUS m' (NS + 0) 8 pd -> MemRel.cell psegsUS m' (NS + 8) 4 (is_mode s) ->
+    MemRel.cell psegsUS m' (NS + 68) 4 (is_wbits s) -> MemRel.cell psegsUS m' (NS + 76) 4 (is_whave s) ->
+    MemRel.cell psegsUS m' (NS + 88) 8 W' ->
+    MemRel.cell psegsUS m' (NS + 120) 8 (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix NS (is_lencode s)) ->
+    MemRel.cell psegsUS m' (NS + 128) 8 (ISLayout.codeptr_addr AddrUS.d_inflate__fixedtables__lenfix AddrUS.d_inflate__fixedtables__distfix NS (is_distcode s)) ->
+    MemRel.cell psegsUS m' (NS + 160) 8 (NS + 1384 + 4 * is_next s) ->
+    IS6.is6_vals (iset_head t h) (ISLayout.ISP pd W') NS = IS6.is6_vals (iset_head s h) (ISLayout.ISP pd W') NS ->
+    IS6.is6_scalars m' NS (ISLayout.ISP pd W') (iset_head t h).
+  Proof.
+    intros m m' pv pd s t S NS W W' h b1 b2 b2' b3 b4 b5 SC R1 R2 R2b R3 R4 R5 R1' R2' R2b' R3' R4' R5'
+      KST KMD KWB KWH KWN KLC KDC KNX EV.
+    unfold IS6.is6_scalars. rewrite EV.
+    unfold IS6.is6_scalars, IS6.is6_layout, IS6.is6_vals, ISLayout.isl_layout, ISLayout.isl_vals in SC |- *.
+    cbn [MemRel.fields ISLayout.q_strm ISLayout.q_window is_mode is_wbits is_whave is_lencode is_distcode is_next iset_head] in SC |- *.
+    repeat match type of SC with _ /\ _ => let F := fresh "F" in destruct SC as [F SC] end.
+    repeat match goal with |- _ /\ _ => split end; try exact I;
+      first [ assumption
+            | eapply (cell_run2 m m' S NS 12 56 b1); [exact R1| exact R1'| lia| lia| eassumption]
+            | eapply (cell_run2 m m' S NS 72 4 b2); [exact R2| exact R2'| lia| lia| eassumption]
+            | eapply (cell_run2 m m' S NS 80 8 b2'); [exact R2b| exact R2b'| lia| lia| eassumption]
+            | eapply (cell_run2 m m' S NS 96 24 b3); [exact R3| exact R3'| lia| lia| eassumption]
+            | eapply (cell_run2 m m' S NS 136 24 b4); [exact R4| exact R4'| lia| lia| eassumption]
+            | eapply (cell_run2 m m' S NS 168 7008 b5); [exact R5| exact R5'| lia| change 7008%nat with (Z.to_nat 7008); lia| eassumption] ].
+  Qed.
+
+   
+  Lemma copy_arrays : forall (m m' : mem) S NS s t b5,
+    IS6.is6_arrays m S s -> rw_cells psegsUS m (S + 168) [CB 7008 b5] -> rw_cells psegsUS m' (NS + 168) [CB 7008 b5] ->
+    is_lens t = is_lens s -> is_work t = is_work s -> is_codes t = is_codes s -> IS6.is6_arrays m' NS t.
+  Proof.
+    intros m m' S NS s t b5 (LN & WK & CD) R R' E1 E2 E3.
+    unfold IS6.is6_arrays, IS6.is6_lensA, IS6.is6_workA, IS6.is6_codesA in *. rewrite E1, E2, E3.
+    split; [|split].
+    - replace (NS + 168) with (NS + 168 + 0) by lia. replace (S + 168) with (S + 168 + 0) in LN by lia.
+      eapply (cells_run m m' (S + 168) (NS + 168) 7008 b5 0 2 2 320); [exact R| exact R'| lia| lia| | exact LN].
+      right. change 7008%nat with (Z.to_nat 7008). lia.
+    - replace (NS + 808) with (NS + 168 + 640) by lia. replace (S + 808) with (S + 168 + 640) in WK by lia.
+      eapply (cells_run m m' (S + 168) (NS + 168) 7008 b5 640 2 2 288); [exact R| exact R'| lia| lia| | exact WK].
+      right. change 7008%nat with (Z.to_nat 7008). lia.
+    - replace (NS + 1384) with (NS + 168 + 1216) by lia. replace (S + 1384) with (S + 168 + 1216) in CD by lia.
+      eapply (cells_run m m' (S + 168) (NS + 168) 7008 b5 1216 4 4 1444); [exact R| exact R'| lia| lia| | exact CD].
+      right. change 7008%nat with (Z.to_nat 7008). lia.
+  Qed.
+
+   
+  Lemma copy_window : forall (m m' : mem) W W' n wb len f,
+    MemRel.cells psegsUS m W 1 1 len f -> rw_cells psegsUS m W [CB n wb] -> rw_cells psegsUS m' W' [CB n wb] ->
+    (len <= 0 \/ (Z.to_nat (len - 1) + 1 <= n)%nat) -> MemRel.cells psegsUS m' W' 1 1 len f.
+  Proof.
+    intros m m' W W' n wb len f C R R' FIT.
+    replace W' with (W' + 0) by lia. replace W with (W + 0) in C by lia.
+    eapply (cells_run m m' W W' n wb 0 1 1 len); [exact R| exact R'| lia| lia| | exact C].
+    destruct FIT as [F|F]; [left; lia| right; replace (0 + 1 * (len - 1)) with (len - 1) by lia; exact F].
+  Qed.
+
+   
+  Lemma rwc8_run : forall (m m' : mem) A A' n bs k (x : word),
+    rw_cells psegsUS m A [CB n bs] -> rw_cells psegsUS m' A' [CB n bs] -> 0 <= k -> (Z.to_nat k + 8 <= n)%nat ->
+    rw_cells psegsUS m (A + k) [C8 x] -> rw_cells psegsUS m' (A' + k) [C8 x].
+  Proof.
+    intros m m' A A' n bs k x R R' K0 KW C.
+    pose proof (CellBridge.rw_cells_C8_cell psegsUS _ _ _ C) as C1.
+    pose proof (cell_run m m' A A' n bs k 8 _ R R' K0 KW C1) as C2.
+    pose proof R' as (_ & (W0 & W1 & _)). cbn [cells_size csize] in W1. rewrite Nat.add_0_r in W1.
+    rewrite <- (Z_to_bv_bv_unsigned x). split.
+    - apply (CellBridge.cell_ro_cells_C8 psegsUS); [exact C2| lia| lia].
+    - cbn [cells_size csize]. eapply wr_at_sub'; [exact (proj2 R')| lia| cbn [cells_size csize] in *; lia| lia].
+  Qed.
+
+  Lemma rwc4_run : forall (m m' : mem) A A' n bs k (x : word),
+    rw_cells psegsUS m A [CB n bs] -> rw_cells psegsUS m' A' [CB n bs] -> 0 <= k -> (Z.to_nat k + 4 <= n)%nat ->
+    rw_cells psegsUS m (A + k) [C4 x] -> rw_cells psegsUS m' (A' + k) [C4 x].
+  Proof.
+    intros m m' A A' n bs k x R R' K0 KW C.
+    pose proof (CellBridge.rw_cells_C4_cell psegsUS _ _ _ C) as C1.
+    pose proof (cell_run m m' A A' n bs k 4 _ R R' K0 KW C1) as C2.
+    pose proof R' as (_ & (W0 & W1 & _)). cbn [cells_size csize] in W1. rewrite Nat.add_0_r in W1.
+    assert (E : rw_cells psegsUS m' (A' + k) [C4 (Z_to_bv 64 (bv_unsigned x))]).
+    { split.
+      - apply (CellBridge.cell_ro_cells_C4 psegsUS); [exact C2| lia| lia].
+      - cbn [cells_size csize]. eapply wr_at_sub'; [exact (proj2 R')| lia| cbn [cells_size csize] in *; lia| lia]. }
+    rewrite Z_to_bv_bv_unsigned in E. exact E.
+  Qed.
+
+   
+  Lemma copy_zsrep : forall (m m' : mem) pv pd S NS z z0 z1,
+    ZRepU.zsrep m pv S z -> rw_cells psegsUS m pv [CB 56 z0] -> rw_cells psegsUS m (pv + 88) [CB 24 z1] ->
+    rw_cells psegsUS m' pd (ZiCopyWalkU.zs_cells z0 NS AddrUS.f_fa_zalloc_hook AddrUS.f_fa_zfree_hook 0 z1) ->
+    0 < pd -> pd mod 8 = 0 -> pd + 2^8 <= 2^64 ->
+    ZRepU.zsrep m' pd NS z.
+  Proof.
+    intros m m' pv pd S NS z z0 z1 ZS R0 R1 DC P0 P8 PH.
+    apply ZiCopyWalkULem.zs_cells_split in DC. destruct DC as (D0 & DST & DZA & DZF & DOP & D1).
+    unfold ZRepU.zsrep, ZRepU.zsrep_hz in *.
+    destruct ZS as (Q1 & Q2 & Q3 & Q4 & TI & TO & DT & AD & (ma & EMA & MS) & (ni & ai & no & ao & rs & N0 & N8 & N24 & N32 & N104)
+                    & RTI & RTO & RAD & RDT & _ & _ & _).
+    assert (Z1A : forall k (x : word), 0 <= k -> k + 8 <= 24 -> rw_cells psegsUS m (pv + (88 + k)) [C8 x] -> rw_cells psegsUS m' (pd + (88 + k)) [C8 x]).
+    { intros k x K0 K1 H. replace (pd + (88 + k)) with (pd + 88 + k) by lia. replace (pv + (88 + k)) with (pv + 88 + k) in H by lia.
+      eapply (rwc8_run m m' (pv + 88) (pd + 88) 24 z1 k x R1 D1); [lia| lia| exact H]. }
+    assert (Z1B : forall k (x : word), 0 <= k -> k + 4 <= 24 -> rw_cells psegsUS m (pv + (88 + k)) [C4 x] -> rw_cells psegsUS m' (pd + (88 + k)) [C4 x]).
+    { intros k x K0 K1 H. replace (pd + (88 + k)) with (pd + 88 + k) by lia. replace (pv + (88 + k)) with (pv + 88 + k) in H by lia.
+      eapply (rwc4_run m m' (pv + 88) (pd + 88) 24 z1 k x R1 D1); [lia| lia| exact H]. }
+    split; [exact DST|]. split; [exact DZA|]. split; [exact DZF|]. split; [exact DOP|].
+    split; [eapply (rwc8_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact TI]|].
+    split; [eapply (rwc8_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact TO]|].
+    split; [apply (Z1B 0); [lia| lia| exact DT]|].
+    split; [apply (Z1A 8); [lia| lia| exact AD]|].
+    split; [exists ma; split; [exact EMA| eapply (rwc8_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact MS]]|].
+    split.
+    { exists ni, ai, no, ao, rs.
+      split; [eapply (rwc8_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact N0]|].
+      split; [eapply (rwc4_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact N8]|].
+      split; [eapply (rwc8_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact N24]|].
+      split; [eapply (rwc4_run m m' pv pd 56 z0); [exact R0| exact D0| lia| lia| exact N32]|].
+      apply (Z1A 16); [lia| lia| exact N104]. }
+    repeat split; assumption || lia.
+  Qed.
+
+   
+  Local Ltac conj_mapw H HA :=
+    lazymatch type of H with
+    | ?P /\ ?Q => let H1 := fresh in let H2 := fresh in
+                  destruct H as [H1 H2]; split; [first [exact H1 | exact HA] | conj_mapw H2 HA]
+    | _ => first [exact H | exact HA]
+    end.
+  Lemma isk_ranges_set_window : forall s A, ZiRepU.isk_ranges s ->
+    (forall i, 0 <= i < arr_len A -> 0 <= arr_get A i < 256) -> ZiRepU.isk_ranges (iset_window s A).
+  Proof.
+    intros s A RG HA. unfold ZiRepU.isk_ranges in *.
+    cbn [iset_window is_mode is_last is_wrap is_havedict is_flags is_dmax is_check is_total is_head is_wbits is_wsize is_whave
+      is_wnext is_window is_window_blk is_hold is_bits is_length is_offset is_extra is_lencode is_distcode is_lenbits is_distbits
+      is_ncode is_nlen is_ndist is_have is_next is_lens is_work is_codes is_sane is_back is_was is_self_blk is_reqwrap is_reqbits].
+    conj_mapw RG HA.
+  Qed.
+
+  
+
+  Lemma copy_close : forall (m m' : mem) L L' HA pv pd z s S W h NS W' (b : N) (ow : option N) (A' : arr) z0 z1 b1 b2 b2' b3 b4 b5,
+    ZiRepU.srep_inf_at m L HA pv z s S W h ->
+    rw_cells psegsUS m pv (ZiCopyWalkU.zs_cells z0 S AddrUS.f_fa_zalloc_hook AddrUS.f_fa_zfree_hook 0 z1) ->
+    rw_cells psegsUS m S (ZiCopyWalkU.is_cells pv (is_mode s) b1 (is_wbits s) b2 (is_whave s) b2' W b3 (CPA S (is_lencode s))
+                          (CPA S (is_distcode s)) b4 (S + 1384 + 4 * is_next s) b5) ->
+    rw_cells psegsUS m' NS (ZiCopyWalkU.is_cells pd (is_mode s) b1 (is_wbits s) b2 (is_whave s) b2' W' b3
+                            (ZiCopyU.rebase S NS (CPA S (is_lencode s))) (ZiCopyU.rebase S NS (CPA S (is_distcode s))) b4
+                            (NS + (S + 1384 + 4 * is_next s - S)) b5) ->
+    rw_cells psegsUS m' pd (ZiCopyWalkU.zs_cells z0 NS AddrUS.f_fa_zalloc_hook AddrUS.f_fa_zfree_hook 0 z1) ->
+    arr_len A' = arr_len (is_window s) ->
+    (W' <> 0 -> MemRel.cells psegsUS m' W' 1 1 (arr_len A') (arr_get A') /\ wr_at psegsUS m' W' (arr_len A')) ->
+    (forall i, 0 <= i < arr_len A' -> 0 <= arr_get A' i < 256) ->
+    (W' = 0 <-> W = 0) -> (W' = 0 <-> ow = None) ->
+    ZiCopyU.cp_ok (is_lencode s) -> ZiCopyU.cp_ok (is_distcode s) ->
+    ZRepU.grant_at L' b NS ZiRepU.IS_SIZE -> ZRepU.ogrant_at L' ow W' (arr_len (is_window s)) ->
+    0 < pd -> pd mod 8 = 0 -> pd + 112 <= 2^47 ->
+    NS mod 8 = 0 -> 0 < NS -> (NS + 7176 <= AddrUS.img_lo \/ AddrUS.img_hi <= NS) -> NS + 7176 <= 2^47 ->
+    (W' <> 0 -> 0 < W' /\ (W' + arr_len (is_window s) <= AddrUS.img_lo \/ AddrUS.img_hi <= W') /\ W' + arr_len (is_window s) <= 2^47) ->
+    (pd + 112 <= NS \/ NS + 7176 <= pd) ->
+    (W' <> 0 -> (pd + 112 <= W' \/ W' + arr_len (is_window s) <= pd) /\ (NS + 7176 <= W' \/ W' + arr_len (is_window s) <= NS)) ->
+    ZiRepU.srep_inf_at m' L' HA pd z (iset_window (iset_window_blk (iset_self_blk s b) ow) A') NS W' h.
+  Proof.
+    intros m m' L L' HA pv pd z s S W h NS W' b ow A' z0 z1 b1 b2 b2' b3 b4 b5 SAt ZS IS NIS NZS HLEN NWA ABY WE WO LOK DOK GS GW
+      P0 P8 PH N8 N0 NO NH WP' AP1 AP2.
+    pose proof SAt as (ZSR & GZ & SC & AR & WN & RG & BLK & WRb & APt & IV).
+     
+    pose proof IV as (_ & (S0 & SO) & SH & WEQ & WPr & WS1 & WS2 & WS3).
+    unfold ZiRepU.IS_SIZE, ISLayout.isl_SIZE in SH.
+    pose proof RG as (RM1 & _ & _ & _ & _ & _ & _ & _ & RWB & _ & RWH & _ & _ & _ & _ & _ & _ & RLC & RDC & _ & _ & _ & _ & _ & _ & RNX & _).
+    unfold HEAD, SYNC in RM1.
+    apply ZiCopyWalkULem.is_cells_split in IS. destruct IS as (_ & _ & R1 & _ & R2 & _ & R2b & _ & R3 & _ & _ & R4 & _ & R5).
+    apply ZiCopyWalkULem.zs_cells_split in ZS. destruct ZS as (Z0 & _ & _ & _ & _ & Z1).
+    pose proof NIS as NIS'. apply ZiCopyWalkULem.is_cells_split in NIS'.
+    destruct NIS' as (KST & KMD & R1' & KWB & R2' & KWH & R2b' & KWN & R3' & KLC & KDC & R4' & KNX & R5').
+    rewrite (rebase_cpP S NS _ LOK S0 SO) in KLC. rewrite (rebase_cpP S NS _ DOK S0 SO) in KDC.
+    replace (NS + (S + 1384 + 4 * is_next s - S)) with (NS + 1384 + 4 * is_next s) in KNX by lia.
+    assert (CPR : forall c, ZiCopyU.cp_ok c -> 0 <= CPA NS c < 2^64).
+    
+
+    { intros [o| |] Hc; cbn [ISLayout.codeptr_addr]; unfold ZiCopyU.cp_ok, ZiCopyU.ENOUGH, ENOUGH_LENS, ENOUGH_DISTS in Hc;
+        cbn in Hc; first [solve [clear - Hc N0 NH; lia]| lia]. }
+    assert (W'R : 0 <= W' < 2^64).
+    { destruct (Z.eq_dec W' 0) as [E|E].
+      - clear - E. lia.
+      - destruct (WP' E) as (Q1 & _ & Q3).
+         
+        assert (WNZ0 : W <> 0) by (intros E0; apply E; apply (proj2 WE); exact E0).
+        destruct (WPr WNZ0) as (_ & ELn & _).
+        pose proof (Z.pow_nonneg 2 (is_wbits s) (proj1 (Z.leb_le 0 2) eq_refl)) as P2.
+        rewrite <- ELn in P2. clear - Q1 Q3 P2. lia. }
+    unfold ZiRepU.srep_inf_at, ZiRepU.srep_inf_at_hz.
+    split; [eapply copy_zsrep; [exact ZSR| exact Z0| exact Z1| exact NZS| lia| exact P8| lia]|].
+    split; [exact GZ|].
+    split.
+    { apply (copy_scalars m m' pv pd s _ S NS W W' h b1 b2 b2' b3 b4 b5 SC R1 R2 R2b R3 R4 R5 R1' R2' R2b' R3' R4' R5').
+      - rewrite Z.add_0_r. pose proof (CellBridge.rw_cells_C8_cell psegsUS m' NS _ KST) as C. rewrite unsigned_lit in C by lia. exact C.
+      - pose proof (CellBridge.rw_cells_C4_cell psegsUS m' _ _ KMD) as C. rewrite unsigned_lit in C by lia. exact C.
+      - pose proof (CellBridge.rw_cells_C4_cell psegsUS m' _ _ KWB) as C. rewrite unsigned_lit in C by lia. exact C.
+      - pose proof (CellBridge.rw_cells_C4_cell psegsUS m' _ _ KWH) as C. rewrite unsigned_lit in C by lia. exact C.
+      - pose proof (CellBridge.rw_cells_C8_cell psegsUS m' _ _ KWN) as C. rewrite unsigned_lit in C by lia. exact C.
+      - pose proof (CellBridge.rw_cells_C8_cell psegsUS m' _ _ KLC) as C. rewrite unsigned_lit in C by exact (CPR _ LOK). exact C.
+      - pose proof (CellBridge.rw_cells_C8_cell psegsUS m' _ _ KDC) as C. rewrite unsigned_lit in C by exact (CPR _ DOK). exact C.
+      -  
+        pose proof (CellBridge.rw_cells_C8_cell psegsUS m' _ _ KNX) as C.
+        rewrite unsigned_lit in C by first [solve [clear - N0 NH RNX; lia]| lia]. exact C.
+      - reflexivity. }
+    split; [eapply (copy_arrays m m' S NS s); [exact AR| exact R5| exact R5'| reflexivity| reflexivity| reflexivity]|].
+    split.
+    { cbn [is_window iset_window iset_window_blk iset_self_blk iset_reqwrap iset_reqbits]. intros WNZ'. exact (proj1 (NWA WNZ')). }
+    split; [apply isk_ranges_set_window; [exact RG| exact ABY]|].
+    split.
+    { split; [exact GS|]. cbn [is_window is_window_blk iset_window iset_window_blk iset_self_blk iset_reqwrap iset_reqbits].
+      rewrite HLEN. exact GW. }
+    split.
+    { split; [| split].
+      - eapply rw_cells_wr_at; [exact NIS| rewrite ZiCopyWalkULem.is_cells_size; unfold ZiRepU.IS_SIZE, ISLayout.isl_SIZE; lia].
+      - cbn [is_window iset_window iset_window_blk iset_self_blk iset_reqwrap iset_reqbits]. intros WNZ'. exact (proj2 (NWA WNZ')).
+      -  
+        eapply rw_cells_wr_at; [exact NZS| rewrite ZiCopyWalkULem.zs_cells_size; lia]. }
+    split.
+    { unfold ZiRepU.isk_apart, ZiRepU.IS_SIZE, ISLayout.isl_SIZE. cbn [is_window iset_window iset_window_blk iset_self_blk iset_reqwrap iset_reqbits].
+      rewrite HLEN. split; [lia|]. intros WNZ'. destruct (AP2 WNZ') as (A1 & A2). split; lia. }
+    unfold ZiRepU.isk_inv, ZiRepU.IS_SIZE, ISLayout.isl_SIZE.
+    cbn [is_window_blk is_wbits is_window is_wsize is_wnext is_whave iset_window iset_window_blk iset_self_blk iset_reqwrap iset_reqbits].
+    rewrite HLEN.
+    split; [exact N8|]. split; [split; [exact N0| exact NO]|]. split; [exact NH|]. split; [exact WO|].
+    split.
+    { intros WNZ'. assert (WNZ : W <> 0) by (intros E; apply WNZ'; apply WE; exact E).
+      destruct (WPr WNZ) as (WB0 & WLEN & _). destruct (WP' WNZ') as (Q1 & Q2 & Q3).
+      split; [exact WB0|]. split; [exact WLEN|]. split; [split; [exact Q1| exact Q2]| exact Q3]. }
+    split.
+    { destruct WS1 as [E|(WNZ & E)]; [left; exact E| right; split; [intros E'; apply WNZ; apply WE; exact E'| exact E]]. }
+    split; [exact WS2| exact WS3].
+  Qed.
+End V.

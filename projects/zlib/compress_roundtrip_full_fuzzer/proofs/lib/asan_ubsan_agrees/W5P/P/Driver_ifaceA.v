@@ -1,0 +1,61 @@
+(** * W5P.P.Driver_ifaceA — road (A) part A1 (          s1): the ASan top's main statement, the twin of
+      W5P/P/Driver_iface's [rmain_stmt] at ASan's allocator (              ,           ;               for the text).
+    - [lopsA], [run_gA]: Zlib_iface's lops and Target_rt's run_g at ZL2.RtMSpecA's raw_mallocA / raw_freeA.
+    - [rmain_stmtA]: rmain_stmt's text with
+      - the ASan image's segments [segsA] in place of psegs (implM, reservedZ);
+      - [at_mainA] (       's ASan startup handoff) in place of Startup's at_main;
+      - [at_exitA] (the ASan image's exit) in place of Exit's at_exit;
+      - raw_mallocA / raw_freeA in main_model, and the caller's [run] (A5: run_gA (rt_prog_sA ..)).
+      The three image parameters are A5's to instantiate (      ), once the ASan image root exists.
+    - No heap invariant (             ): at A it is the machine's (W5A's ART), threaded by the driver walk.
+    r1: the allocator is ZL2.RtMSpecA's r1 family (                   ); this text is unchanged from r0b.
+    r2 (              finding): main reads the input file into the ASan image's own stage [pstageA] (6197200,
+      W5A/A/Layout g_read_stage), not the plain image's Driver_rt.pstage (       ): at_node NRead fixes a1 = the
+      model's buffer, so the plain stage made rmain_stmtA unrefinable by the ASan binary.
+    NEW. *)
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import ITree Nodes Decode Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec Require Import Prelim STree Malloc Monad Stdio ZApi ZHarness ZInst ZTarget Target
+  Driver Prog.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.P Require Import Rnd.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Zlib_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Driver_rt.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Driver_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Target_rt.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.Layout.
+Import ListNotations.
+Open Scope Z_scope.
+
+Section WithCeilingA. Context {CE__ : Ceiling} {RN__ : RunRnd} {AR__ : AsanRes}.
+
+(** Zlib_iface's lops at the ASan allocator *)
+Definition lopsA : target_ops (M PState) bptr := Target.ops raw_mallocA raw_freeA ps_so set_so_ps.
+
+(** Target_rt's run_g at lopsA: the round trip's [run] over a fuzz model *)
+Definition run_gA (fz : list Z -> M PState Z) (cfg : Z) (payload : list Z) : M PState Z :=
+  target_run_g lopsA fz payload [cfg].
+
+(** the ASan image's read stage: main reads the input file into it (W5A/A/Layout g_read_stage; the plain image's is
+    Driver_rt.pstage,        ) *)
+(*          (               )           ,     section 1 (the B twin of          's A cure): BY NAME, the B tree's
+   ASan image read stage W5B/A/Layout g_read_stage, as W5E/AsmTopRtJ states it; the literal was stale. *)
+Definition pstageA : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.Layout.g_read_stage.
+
+Section ImageA.
+Variable segsA : list Segment.
+Variable at_mainA : word -> list (list byte) -> list (list byte) -> word -> machine_state -> Prop.
+Variable at_exitA : Z -> PState -> machine_state -> Prop.
+
+Definition rmain_stmtA (run : Z -> list Z -> M PState Z) : Prop :=
+  forall (sp0 : word) (argv envp : list (list byte)) (uid : word) (ms : machine_state),
+    valid_sp sp0 -> ceil_ok sp0 -> valid_argv argv -> valid_envp envp ->
+    entry_stack_fits sp0 argv envp ->
+    at_mainA sp0 argv envp uid ms ->
+    implM segsA (Driver_rt.main_model Driver_rt.io raw_mallocA raw_freeA pstageA alloc_init run alloc_count
+                   (argv_Z argv))
+          (ps_init (reservedZ segsA))
+          (fun code s' ms' => at_exitA code s' ms') ms.
+End ImageA.
+End WithCeilingA.

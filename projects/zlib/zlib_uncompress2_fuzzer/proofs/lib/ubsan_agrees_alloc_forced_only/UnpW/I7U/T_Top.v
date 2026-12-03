@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 Import OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK.IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
@@ -56,7 +58,7 @@ Proof.
 Qed.
 
 Section ZA.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (u p q n gp tp s5 s6 s7 s8 s9 s10 s11 : Z) (fin : Z -> Z) (MD : Model) (T : TSet).
 Variable zc : Z.   (* [comment removed for export] *)
 Hypothesis Hh : m_halted MD = None.
@@ -205,7 +207,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 Unset Lia Cache.
 
 (* [comment removed for export] *)
-(* a worker 1.4: uncompress2_z's epilogue (0x14ee8; UBSan): ld ra, s0 .. s4 (frame 160, no s5), addi, ret. *)
+(* 1.4: uncompress2_z's epilogue (0x14ee8; UBSan): ld ra, s0 .. s4 (frame 160, no s5), addi, ret. *)
 Definition L_EPI_T : Z := 0x14f50.
 
 (* [comment removed for export] *)
@@ -217,7 +219,7 @@ Ltac zkeys := cbv [kRA kSP kGP kTP kT0 kT1 kT2 kS0 kS1 kA0 kA1 kA2 kA3 kA4 kA5 k
                    kS2 kS3 kS4 kS5 kS6 kS7 kS8 kS9 kS10 kS11 kT3 kT4 kT5 kT6] in *.
 
 Section ZC.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 
 (* [comment removed for export] *)
 Lemma zc_epi : forall Rb l M MD T (u v0 v1 v2 v3 v4 v5 : Z),
@@ -252,7 +254,7 @@ Lemma zsetreg_lemma : forall segs pc Rb k (e v : Z) rest M MD T, v = e ->
 Proof. intros. subst. assumption. Qed.
 Ltac zsetreg v tac := eapply (zsetreg_lemma _ _ _ _ _ v); [tac|].
 
-(* a worker 1.4: inflateEnd's tail from the zfree return (U7_ZC), back in uncompress2_z at RA2: the err in s0 (inflateEnd
+(* 1.4: inflateEnd's tail from the zfree return (U7_ZC), back in uncompress2_z at RA2: the err in s0 (inflateEnd
    restores it) is mapped (Z_STREAM_END -> Z_OK, Z_NEED_DICT -> Z_DATA_ERROR, Z_BUF_ERROR with len + avail_in = 0 ->
    Z_DATA_ERROR), then the epilogue. Every branch reaches the epilogue; the return value is not stated. *)
 Lemma zc_cps : forall Rb l M MD T (u v0 v1 v2 v3 v4 v5 s16 s3v : Z),
@@ -435,7 +437,7 @@ Proof.
 Qed.
 
 Section ZB.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (u p q n gp tp s5 s6 s7 s8 s9 s10 s11 : Z) (fin : Z -> Z) (MD : Model) (T : TSet).
 Variable zc : Z.   (* [comment removed for export] *)
 Hypothesis Hh : m_halted MD = None.
@@ -728,7 +730,7 @@ Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CONTRACT.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 (* [comment removed for export] *)
 Hypothesis A_TABLE : arm_stmt L_TABLE TABLE.
 Hypothesis A_LENLENS : arm_stmt L_LENLENS LENLENS.

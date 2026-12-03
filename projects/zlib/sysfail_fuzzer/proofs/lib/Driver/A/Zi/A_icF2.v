@@ -1,0 +1,734 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA StackA LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Segs6a RtCellsA Callee6a.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require A_u16.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import ShadowKitA A_flag.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require Import A_updwinFS A_iendFS A_iinitFS A_rkKitAS A_icStmt A_icF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.Sp Require Import FpKitA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Local Ltac ic_ret FR ST sp := do 15 zstep; release_frame FR ST sp; zstep; apply evtF_done.
+Definition boxF (P : Prop) : Prop := P.
+Ltac hideF H := let T := type of H in change (boxF T) in H.
+Section Walk2.
+Context {rc : runConstT}.
+  Lemma aicA_mc2_t1 :
+    forall (RNG : footprint),
+    forall (F : bvmap 5 word),
+    forall (fc : bv 32),
+    forall (sp lo pv pd S C W W' whave lc dc nx : Z),
+    forall (Q : machine_state → Prop),
+    forall (m : word → option byte),
+    forall (j0 j00 j88 j160 j56 : list byte),
+    forall (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 : word),
+    forall (LO : lo + 112 + 4096 <= sp),
+    forall (SP16 : sp mod 16 = 0),
+    forall (SPH : sp <= 2 ^ 47),
+    forall (SPL : 17594333495296 <= sp - 112 - 4096),
+    forall (PD0 : 0 < pd),
+    forall (PD8 : pd mod 8 = 0),
+    forall (PDM : 0 <= pd ∧ pd + 112 <= 2147450880 ∨ 17594333495296 <= pd ∧ pd + 112 <= 2 ^ 47),
+    forall (PDA : pd + 112 <= lo ∨ sp <= pd),
+    forall (PDI : AddrAS.img_hi <= pd),
+    forall (LI : AddrAS.img_hi <= lo),
+    forall (RIMG : rng RNG 65536 (AddrAS.img_hi - 65536)),
+    forall (RSTK : rng RNG (sp - 112 - 4096) (112 + 4096)),
+    forall (RPD : rng RNG pd 112),
+    forall (SVD : Z),
+    forall (RPDS : rng RNG SVD 14),
+    forall (S0 : 0 < S),
+    forall (S8 : S mod 8 = 0),
+    forall (SM : 0 <= S ∧ S + 7176 <= 2147450880 ∨ 17594333495296 <= S ∧ S + 7176 <= 2 ^ 47),
+    forall (SI : AddrAS.img_hi <= S),
+    forall (SLO : S + 7176 <= lo),
+    forall (SPD : pd + 112 <= S ∨ S + 7176 <= pd),
+    forall (RS : rng RNG S 7176),
+    forall (SVS : Z),
+    forall (RSS : rng RNG SVS 897),
+    forall (CC0 : 0 < C),
+    forall (CC8 : C mod 8 = 0),
+    forall (CM : 0 <= C ∧ C + 7176 <= 2147450880 ∨ 17594333495296 <= C ∧ C + 7176 <= 2 ^ 47),
+    forall (CI : AddrAS.img_hi <= C),
+    forall (CLO : C + 7176 <= lo),
+    forall (CPD : pd + 112 <= C ∨ C + 7176 <= pd),
+    forall (RC : rng RNG C 7176),
+    forall (SVC : Z),
+    forall (RCS : rng RNG SVC 897),
+    forall (SC : S + 7176 <= C ∨ C + 7176 <= S),
+    forall (m0 : word → option byte),
+    forall (ST : stk psegsAS m0 lo (sp - 112)),
+    forall (MI : mem_inv psegsAS m0),
+    forall (FR : rw_cells psegsAS m0 (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1]),
+    forall (LD : rw_cells psegsAS m0 (S + 120) [C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc)]),
+    forall (NX : rw_cells psegsAS m0 (S + 160) [C8 (Z_to_bv 64 nx)]),
+    forall (SZS : u8ro psegsAS m0 SVS (repeat (Z_to_bv 8 0) 897)),
+    forall (C88 : rw_cells psegsAS m0 (C + 88) [CB 8 j88]),
+    forall (CLD : rw_cells psegsAS m0 (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))]),
+    forall (C160 : rw_cells psegsAS m0 (C + 160) [CB 8 j160]),
+    forall (SZC : u8ro psegsAS m0 SVC (repeat (Z_to_bv 8 0) 897)),
+    forall (D56 : rw_cells psegsAS m0 (pd + 56) [CB 8 j56]),
+    forall (SZD : u8ro psegsAS m0 SVD (repeat (Z_to_bv 8 0) 14)),
+    forall (LCR : 0 <= lc < 2 ^ 64),
+    forall (DCR : 0 <= dc < 2 ^ 64),
+    forall (NXR : S + 1384 <= nx <= S + 1384 + 5776),
+    forall (WPR : 0 <= W' < 2 ^ 64),
+    forall (K0 : W' = 0 → ∀ m' : word → option byte, munch ([(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] ++ [(C + 88, C + 96); (pd + 56, pd + 64)]) m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo sp → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [C8 (Z_to_bv 64 0)] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [C8 (Z_to_bv 64 C)] → ∀ y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word, Q (MS (mkR x1 (Z_to_bv 64 sp) y3 y4 y5 y6 y7 x8 x9 (Z_to_bv 64 0) y11 y12 y13 y14 y15 y16 y17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31) F (ret_pc x1) fc None m' (seg_rom psegsAS))),
+    forall (KW : W' ≠ 0 → ∀ (m' : word → option byte) (a3 a4 a5 : word), munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo (sp - 112) → rw_cells psegsAS m' (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1] → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [CB 8 j88] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [CB 8 j56] → shz0 psegsAS m' S 7176 → shz0 psegsAS m' C 7176 → shz0 psegsAS m' pd 112 → evtF psegsAS RNG Q (MS (mkR (Z_to_bv 64 (AddrAS.f_inflateCopy + 920)) (Z_to_bv 64 (sp - 112)) y3 y4 y5 y6 y7 (Z_to_bv 64 C) (Z_to_bv 64 S) (Z_to_bv 64 W') (Z_to_bv 64 W) (Z_to_bv 64 whave) a3 a4 a5 y16 y17 y18 y19 (Z_to_bv 64 W') y21 (Z_to_bv 64 SHB) (Z_to_bv 64 pd) y24 y25 (Z_to_bv 64 (shadow_of (S + 88))) y27 y28 y29 y30 y31) F (Z_to_bv 64 AddrAS.f___asan_memcpy) fc None m' (seg_rom psegsAS))),
+    forall (LO0 : 0 <= lo),
+    forall (SR : 0 < S ∧ S + 7176 <= 2 ^ 47),
+    forall (CRR : 0 < C ∧ C + 7176 <= 2 ^ 47),
+    forall (PDR : 0 < pd ∧ pd + 112 <= 2 ^ 47),
+    forall (SVSB : 2147450880 <= SVS ∧ SVS + 897 <= 17594333495296),
+    forall (SVCB : 2147450880 <= SVC ∧ SVC + 897 <= 17594333495296),
+    forall (SVDB : 2147450880 <= SVD ∧ SVD + 14 <= 17594333495296),
+    forall (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14),
+    forall (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897),
+    forall (ESVS : id (SVS = S ≫ 3 + 2147450880)),
+    forall (ESVC : id (SVC = C ≫ 3 + 2147450880)),
+    forall (ESVD : id (SVD = pd ≫ 3 + 2147450880)),
+    forall (W0 : W' = 0),
+    forall (MU : munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168); (C + 88, C + 96); (pd + 56, pd + 64)] m m0),
+    forall (WM : wmono psegsAS m m0),
+    forall (RD : ov_read_bytes psegsAS m (wa (SVC + 0)) 1 = Some [Z_to_bv 8 0]),
+    forall (C0 : rw_cells psegsAS m0 C [C8 (Z_to_bv 64 pd)]),
+    forall (RD0 : ov_read_bytes psegsAS m0 (wa (SVS + 15)) 1 = Some [Z_to_bv 8 0]),
+    evtF psegsAS RNG Q (MS (TNode (TNode (TNode (TNode (TNode (TNode TEmpty (Some y31) TEmpty) (Some y15) TEmpty) (Some y7) (TNode TEmpty (Some (Z_to_bv 64 pd)) TEmpty)) (Some y3) (TNode (TNode TEmpty (Some y19) TEmpty) (Some (Z_to_bv 64 (S + 120))) (TNode TEmpty (Some y27) TEmpty))) (Some y1) (TNode (TNode (TNode TEmpty (Some y17) TEmpty) (Some (Z_to_bv 64 S)) (TNode TEmpty (Some y25) TEmpty)) (Some y5) (TNode (TNode TEmpty (Some y21) TEmpty) (Some (Z_to_bv 64 (S + 1384))) (TNode TEmpty (Some y29) TEmpty)))) None (TNode (TNode (TNode (TNode TEmpty (Some y16) TEmpty) (Some (Z_to_bv 64 C)) (TNode TEmpty (Some y24) TEmpty)) (Some y4) (TNode (TNode TEmpty (Some (Z_to_bv 64 W')) TEmpty) (Some (Z_to_bv 64 lc)) (TNode TEmpty (Some y28) TEmpty))) (Some (Z_to_bv 64 (sp - 112))) (TNode (TNode (TNode TEmpty (Some y18) TEmpty) (Some (Z_to_bv 64 pd)) (TNode TEmpty (Some (Z_to_bv 64 (SVS + 11))) TEmpty)) (Some y6) (TNode (TNode TEmpty (Some (Z_to_bv 64 2147450880)) TEmpty) (Some (Z_to_bv 64 (C + 1384))) (TNode TEmpty (Some y30) TEmpty))))) F (Z_to_bv 64 (addr! (AddrAS.f_inflateCopy + 0x330))) fc None m0 (seg_rom psegsAS)).
+  Proof.
+    intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 MU WM RD C0 RD0.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 160) 20. sh_rd SZS 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 160) 20. sh_rd SZC 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM.
+    replace (C + 1384 - (S + 1384) + nx) with (C + (nx - S)) in C160 by lia.
+    zstep.
+    brF_t KW0. clear KW0. lazymatch type of W0 with ?w = 0 => subst w end.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 88) 11. sh_rd SZC 11. zstep. zstep. if_false. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM. zstep.
+    zstep. zstep. zstep. sh_atx ESVD SVD pd (pd + 56) 7. sh_rd SZD 7. zstep. zstep. if_false. hideF SM. hideF CM. hideF SC. zstep. unfold boxF in SM, CM, SC. zstep.
+    ic_ret FR ST sp. replace (sp - 112 + 112) with sp by lia.
+    eapply K0; [reflexivity | exact MU | exact WM | exact MI | exact ST | exact C0 | exact C88 | exact CLD
+               | exact C160 | exact D56].
+  Qed.
+  Lemma aicA_mc2_t2 :
+    forall (RNG : footprint),
+    forall (F : bvmap 5 word),
+    forall (fc : bv 32),
+    forall (sp lo pv pd S C W W' whave lc dc nx : Z),
+    forall (Q : machine_state → Prop),
+    forall (m : word → option byte),
+    forall (j0 j00 j88 j160 j56 : list byte),
+    forall (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 : word),
+    forall (LO : lo + 112 + 4096 <= sp),
+    forall (SP16 : sp mod 16 = 0),
+    forall (SPH : sp <= 2 ^ 47),
+    forall (SPL : 17594333495296 <= sp - 112 - 4096),
+    forall (PD0 : 0 < pd),
+    forall (PD8 : pd mod 8 = 0),
+    forall (PDM : 0 <= pd ∧ pd + 112 <= 2147450880 ∨ 17594333495296 <= pd ∧ pd + 112 <= 2 ^ 47),
+    forall (PDA : pd + 112 <= lo ∨ sp <= pd),
+    forall (PDI : AddrAS.img_hi <= pd),
+    forall (LI : AddrAS.img_hi <= lo),
+    forall (RIMG : rng RNG 65536 (AddrAS.img_hi - 65536)),
+    forall (RSTK : rng RNG (sp - 112 - 4096) (112 + 4096)),
+    forall (RPD : rng RNG pd 112),
+    forall (SVD : Z),
+    forall (RPDS : rng RNG SVD 14),
+    forall (S0 : 0 < S),
+    forall (S8 : S mod 8 = 0),
+    forall (SM : 0 <= S ∧ S + 7176 <= 2147450880 ∨ 17594333495296 <= S ∧ S + 7176 <= 2 ^ 47),
+    forall (SI : AddrAS.img_hi <= S),
+    forall (SLO : S + 7176 <= lo),
+    forall (SPD : pd + 112 <= S ∨ S + 7176 <= pd),
+    forall (RS : rng RNG S 7176),
+    forall (SVS : Z),
+    forall (RSS : rng RNG SVS 897),
+    forall (CC0 : 0 < C),
+    forall (CC8 : C mod 8 = 0),
+    forall (CM : 0 <= C ∧ C + 7176 <= 2147450880 ∨ 17594333495296 <= C ∧ C + 7176 <= 2 ^ 47),
+    forall (CI : AddrAS.img_hi <= C),
+    forall (CLO : C + 7176 <= lo),
+    forall (CPD : pd + 112 <= C ∨ C + 7176 <= pd),
+    forall (RC : rng RNG C 7176),
+    forall (SVC : Z),
+    forall (RCS : rng RNG SVC 897),
+    forall (SC : S + 7176 <= C ∨ C + 7176 <= S),
+    forall (m0 : word → option byte),
+    forall (ST : stk psegsAS m0 lo (sp - 112)),
+    forall (MI : mem_inv psegsAS m0),
+    forall (FR : rw_cells psegsAS m0 (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1]),
+    forall (LD : rw_cells psegsAS m0 (S + 120) [C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc)]),
+    forall (NX : rw_cells psegsAS m0 (S + 160) [C8 (Z_to_bv 64 nx)]),
+    forall (SZS : u8ro psegsAS m0 SVS (repeat (Z_to_bv 8 0) 897)),
+    forall (C88 : rw_cells psegsAS m0 (C + 88) [CB 8 j88]),
+    forall (CLD : rw_cells psegsAS m0 (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))]),
+    forall (C160 : rw_cells psegsAS m0 (C + 160) [CB 8 j160]),
+    forall (SZC : u8ro psegsAS m0 SVC (repeat (Z_to_bv 8 0) 897)),
+    forall (D56 : rw_cells psegsAS m0 (pd + 56) [CB 8 j56]),
+    forall (SZD : u8ro psegsAS m0 SVD (repeat (Z_to_bv 8 0) 14)),
+    forall (LCR : 0 <= lc < 2 ^ 64),
+    forall (DCR : 0 <= dc < 2 ^ 64),
+    forall (NXR : S + 1384 <= nx <= S + 1384 + 5776),
+    forall (WPR : 0 <= W' < 2 ^ 64),
+    forall (K0 : W' = 0 → ∀ m' : word → option byte, munch ([(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] ++ [(C + 88, C + 96); (pd + 56, pd + 64)]) m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo sp → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [C8 (Z_to_bv 64 0)] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [C8 (Z_to_bv 64 C)] → ∀ y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word, Q (MS (mkR x1 (Z_to_bv 64 sp) y3 y4 y5 y6 y7 x8 x9 (Z_to_bv 64 0) y11 y12 y13 y14 y15 y16 y17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31) F (ret_pc x1) fc None m' (seg_rom psegsAS))),
+    forall (KW : W' ≠ 0 → ∀ (m' : word → option byte) (a3 a4 a5 : word), munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo (sp - 112) → rw_cells psegsAS m' (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1] → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [CB 8 j88] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [CB 8 j56] → shz0 psegsAS m' S 7176 → shz0 psegsAS m' C 7176 → shz0 psegsAS m' pd 112 → evtF psegsAS RNG Q (MS (mkR (Z_to_bv 64 (AddrAS.f_inflateCopy + 920)) (Z_to_bv 64 (sp - 112)) y3 y4 y5 y6 y7 (Z_to_bv 64 C) (Z_to_bv 64 S) (Z_to_bv 64 W') (Z_to_bv 64 W) (Z_to_bv 64 whave) a3 a4 a5 y16 y17 y18 y19 (Z_to_bv 64 W') y21 (Z_to_bv 64 SHB) (Z_to_bv 64 pd) y24 y25 (Z_to_bv 64 (shadow_of (S + 88))) y27 y28 y29 y30 y31) F (Z_to_bv 64 AddrAS.f___asan_memcpy) fc None m' (seg_rom psegsAS))),
+    forall (LO0 : 0 <= lo),
+    forall (SR : 0 < S ∧ S + 7176 <= 2 ^ 47),
+    forall (CRR : 0 < C ∧ C + 7176 <= 2 ^ 47),
+    forall (PDR : 0 < pd ∧ pd + 112 <= 2 ^ 47),
+    forall (SVSB : 2147450880 <= SVS ∧ SVS + 897 <= 17594333495296),
+    forall (SVCB : 2147450880 <= SVC ∧ SVC + 897 <= 17594333495296),
+    forall (SVDB : 2147450880 <= SVD ∧ SVD + 14 <= 17594333495296),
+    forall (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14),
+    forall (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897),
+    forall (ESVS : id (SVS = S ≫ 3 + 2147450880)),
+    forall (ESVC : id (SVC = C ≫ 3 + 2147450880)),
+    forall (ESVD : id (SVD = pd ≫ 3 + 2147450880)),
+    forall (W0 : W' = 0),
+    forall (MU : munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168); (C + 88, C + 96); (pd + 56, pd + 64)] m m0),
+    forall (WM : wmono psegsAS m m0),
+    forall (RD : ov_read_bytes psegsAS m (wa (SVC + 0)) 1 = Some [Z_to_bv 8 0]),
+    forall (C0 : rw_cells psegsAS m0 C [C8 (Z_to_bv 64 pd)]),
+    forall (RD0 : ov_read_bytes psegsAS m0 (wa (SVS + 15)) 1 = Some [Z_to_bv 8 0]),
+    evtF psegsAS RNG Q (MS (TNode (TNode (TNode (TNode (TNode (TNode TEmpty (Some y31) TEmpty) (Some y15) TEmpty) (Some y7) (TNode TEmpty (Some (Z_to_bv 64 pd)) TEmpty)) (Some y3) (TNode (TNode TEmpty (Some y19) TEmpty) (Some (Z_to_bv 64 (S + 7156))) (TNode TEmpty (Some y27) TEmpty))) (Some y1) (TNode (TNode (TNode TEmpty (Some y17) TEmpty) (Some (Z_to_bv 64 S)) (TNode TEmpty (Some y25) TEmpty)) (Some y5) (TNode (TNode TEmpty (Some y21) TEmpty) (Some (Z_to_bv 64 (S + 1384))) (TNode TEmpty (Some y29) TEmpty)))) None (TNode (TNode (TNode (TNode TEmpty (Some y16) TEmpty) (Some (Z_to_bv 64 C)) (TNode TEmpty (Some y24) TEmpty)) (Some y4) (TNode (TNode TEmpty (Some (Z_to_bv 64 W')) TEmpty) (Some (Z_to_bv 64 lc)) (TNode TEmpty (Some y28) TEmpty))) (Some (Z_to_bv 64 (sp - 112))) (TNode (TNode (TNode TEmpty (Some y18) TEmpty) (Some (Z_to_bv 64 pd)) (TNode TEmpty (Some (Z_to_bv 64 (SVS + 11))) TEmpty)) (Some y6) (TNode (TNode TEmpty (Some (Z_to_bv 64 2147450880)) TEmpty) (Some (Z_to_bv 64 (C + 1384))) (TNode TEmpty (Some y30) TEmpty))))) F (Z_to_bv 64 (addr! (AddrAS.f_inflateCopy + 0x330))) fc None m0 (seg_rom psegsAS)).
+  Proof.
+    intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 MU WM RD C0 RD0.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 160) 20. sh_rd SZS 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 160) 20. sh_rd SZC 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM.
+    replace (C + 1384 - (S + 1384) + nx) with (C + (nx - S)) in C160 by lia.
+    zstep.
+    brF_t KW0. clear KW0. lazymatch type of W0 with ?w = 0 => subst w end.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 88) 11. sh_rd SZC 11. zstep. zstep. if_false. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM. zstep.
+    zstep. zstep. zstep. sh_atx ESVD SVD pd (pd + 56) 7. sh_rd SZD 7. zstep. zstep. if_false. hideF SM. hideF CM. hideF SC. zstep. unfold boxF in SM, CM, SC. zstep.
+    ic_ret FR ST sp. replace (sp - 112 + 112) with sp by lia.
+    eapply K0; [reflexivity | exact MU | exact WM | exact MI | exact ST | exact C0 | exact C88 | exact CLD
+               | exact C160 | exact D56].
+  Qed.
+  Lemma aicA_mc2_t3 :
+    forall (RNG : footprint),
+    forall (F : bvmap 5 word),
+    forall (fc : bv 32),
+    forall (sp lo pv pd S C W W' whave lc dc nx : Z),
+    forall (Q : machine_state → Prop),
+    forall (m : word → option byte),
+    forall (j0 j00 j88 j160 j56 : list byte),
+    forall (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 : word),
+    forall (LO : lo + 112 + 4096 <= sp),
+    forall (SP16 : sp mod 16 = 0),
+    forall (SPH : sp <= 2 ^ 47),
+    forall (SPL : 17594333495296 <= sp - 112 - 4096),
+    forall (PD0 : 0 < pd),
+    forall (PD8 : pd mod 8 = 0),
+    forall (PDM : 0 <= pd ∧ pd + 112 <= 2147450880 ∨ 17594333495296 <= pd ∧ pd + 112 <= 2 ^ 47),
+    forall (PDA : pd + 112 <= lo ∨ sp <= pd),
+    forall (PDI : AddrAS.img_hi <= pd),
+    forall (LI : AddrAS.img_hi <= lo),
+    forall (RIMG : rng RNG 65536 (AddrAS.img_hi - 65536)),
+    forall (RSTK : rng RNG (sp - 112 - 4096) (112 + 4096)),
+    forall (RPD : rng RNG pd 112),
+    forall (SVD : Z),
+    forall (RPDS : rng RNG SVD 14),
+    forall (S0 : 0 < S),
+    forall (S8 : S mod 8 = 0),
+    forall (SM : 0 <= S ∧ S + 7176 <= 2147450880 ∨ 17594333495296 <= S ∧ S + 7176 <= 2 ^ 47),
+    forall (SI : AddrAS.img_hi <= S),
+    forall (SLO : S + 7176 <= lo),
+    forall (SPD : pd + 112 <= S ∨ S + 7176 <= pd),
+    forall (RS : rng RNG S 7176),
+    forall (SVS : Z),
+    forall (RSS : rng RNG SVS 897),
+    forall (CC0 : 0 < C),
+    forall (CC8 : C mod 8 = 0),
+    forall (CM : 0 <= C ∧ C + 7176 <= 2147450880 ∨ 17594333495296 <= C ∧ C + 7176 <= 2 ^ 47),
+    forall (CI : AddrAS.img_hi <= C),
+    forall (CLO : C + 7176 <= lo),
+    forall (CPD : pd + 112 <= C ∨ C + 7176 <= pd),
+    forall (RC : rng RNG C 7176),
+    forall (SVC : Z),
+    forall (RCS : rng RNG SVC 897),
+    forall (SC : S + 7176 <= C ∨ C + 7176 <= S),
+    forall (m0 m1 m2 : word → option byte),
+    forall (ST : stk psegsAS m2 lo (sp - 112)),
+    forall (MI : mem_inv psegsAS m2),
+    forall (FR : rw_cells psegsAS m2 (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1]),
+    forall (LD : rw_cells psegsAS m2 (S + 120) [C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc)]),
+    forall (NX : rw_cells psegsAS m2 (S + 160) [C8 (Z_to_bv 64 nx)]),
+    forall (SZS : u8ro psegsAS m2 SVS (repeat (Z_to_bv 8 0) 897)),
+    forall (C88 : rw_cells psegsAS m2 (C + 88) [CB 8 j88]),
+    forall (C160 : rw_cells psegsAS m2 (C + 160) [CB 8 j160]),
+    forall (SZC : u8ro psegsAS m2 SVC (repeat (Z_to_bv 8 0) 897)),
+    forall (D56 : rw_cells psegsAS m2 (pd + 56) [CB 8 j56]),
+    forall (SZD : u8ro psegsAS m2 SVD (repeat (Z_to_bv 8 0) 14)),
+    forall (LCR : 0 <= lc < 2 ^ 64),
+    forall (DCR : 0 <= dc < 2 ^ 64),
+    forall (NXR : S + 1384 <= nx <= S + 1384 + 5776),
+    forall (WPR : 0 <= W' < 2 ^ 64),
+    forall (K0 : W' = 0 → ∀ m' : word → option byte, munch ([(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] ++ [(C + 88, C + 96); (pd + 56, pd + 64)]) m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo sp → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [C8 (Z_to_bv 64 0)] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [C8 (Z_to_bv 64 C)] → ∀ y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word, Q (MS (mkR x1 (Z_to_bv 64 sp) y3 y4 y5 y6 y7 x8 x9 (Z_to_bv 64 0) y11 y12 y13 y14 y15 y16 y17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31) F (ret_pc x1) fc None m' (seg_rom psegsAS))),
+    forall (KW : W' ≠ 0 → ∀ (m' : word → option byte) (a3 a4 a5 : word), munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo (sp - 112) → rw_cells psegsAS m' (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1] → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [CB 8 j88] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [CB 8 j56] → shz0 psegsAS m' S 7176 → shz0 psegsAS m' C 7176 → shz0 psegsAS m' pd 112 → evtF psegsAS RNG Q (MS (mkR (Z_to_bv 64 (AddrAS.f_inflateCopy + 920)) (Z_to_bv 64 (sp - 112)) y3 y4 y5 y6 y7 (Z_to_bv 64 C) (Z_to_bv 64 S) (Z_to_bv 64 W') (Z_to_bv 64 W) (Z_to_bv 64 whave) a3 a4 a5 y16 y17 y18 y19 (Z_to_bv 64 W') y21 (Z_to_bv 64 SHB) (Z_to_bv 64 pd) y24 y25 (Z_to_bv 64 (shadow_of (S + 88))) y27 y28 y29 y30 y31) F (Z_to_bv 64 AddrAS.f___asan_memcpy) fc None m' (seg_rom psegsAS))),
+    forall (LO0 : 0 <= lo),
+    forall (SR : 0 < S ∧ S + 7176 <= 2 ^ 47),
+    forall (CRR : 0 < C ∧ C + 7176 <= 2 ^ 47),
+    forall (PDR : 0 < pd ∧ pd + 112 <= 2 ^ 47),
+    forall (SVSB : 2147450880 <= SVS ∧ SVS + 897 <= 17594333495296),
+    forall (SVCB : 2147450880 <= SVC ∧ SVC + 897 <= 17594333495296),
+    forall (SVDB : 2147450880 <= SVD ∧ SVD + 14 <= 17594333495296),
+    forall (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14),
+    forall (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897),
+    forall (ESVS : id (SVS = S ≫ 3 + 2147450880)),
+    forall (ESVC : id (SVC = C ≫ 3 + 2147450880)),
+    forall (ESVD : id (SVD = pd ≫ 3 + 2147450880)),
+    forall (W0 : W' = 0),
+    forall (MU : munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168); (C + 88, C + 96); (pd + 56, pd + 64)] m m2),
+    forall (WM : wmono psegsAS m m2),
+    forall (RD : ov_read_bytes psegsAS m (wa (SVC + 0)) 1 = Some [Z_to_bv 8 0]),
+    forall (C0 : rw_cells psegsAS m2 C [C8 (Z_to_bv 64 pd)]),
+    forall (RD0 : ov_read_bytes psegsAS m0 (wa (SVS + 15)) 1 = Some [Z_to_bv 8 0]),
+    forall (RD1 : ov_read_bytes psegsAS m0 (wa (SVC + 15)) 1 = Some [Z_to_bv 8 0]),
+    forall (RD2 : ov_read_bytes psegsAS m1 (wa (SVS + 16)) 1 = Some [Z_to_bv 8 0]),
+    forall (RD3 : ov_read_bytes psegsAS m1 (wa (SVC + 16)) 1 = Some [Z_to_bv 8 0]),
+    forall (CLD : rw_cells psegsAS m2 (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))]),
+    evtF psegsAS RNG Q (MS (TNode (TNode (TNode (TNode (TNode (TNode TEmpty (Some y31) TEmpty) (Some (Z_to_bv 64 (C + 1384 - (S + 1384)))) TEmpty) (Some y7) (TNode TEmpty (Some (Z_to_bv 64 pd)) TEmpty)) (Some y3) (TNode (TNode TEmpty (Some y19) TEmpty) (Some (Z_to_bv 64 (C + 1384 - (S + 1384) + dc))) (TNode TEmpty (Some y27) TEmpty))) (Some y1) (TNode (TNode (TNode TEmpty (Some y17) TEmpty) (Some (Z_to_bv 64 S)) (TNode TEmpty (Some y25) TEmpty)) (Some y5) (TNode (TNode TEmpty (Some y21) TEmpty) (Some (Z_to_bv 64 (S + 1384))) (TNode TEmpty (Some y29) TEmpty)))) None (TNode (TNode (TNode (TNode TEmpty (Some y16) TEmpty) (Some (Z_to_bv 64 C)) (TNode TEmpty (Some y24) TEmpty)) (Some y4) (TNode (TNode TEmpty (Some (Z_to_bv 64 W')) TEmpty) (Some (Z_to_bv 64 (C + 128))) (TNode TEmpty (Some y28) TEmpty))) (Some (Z_to_bv 64 (sp - 112))) (TNode (TNode (TNode TEmpty (Some y18) TEmpty) (Some (Z_to_bv 64 pd)) (TNode TEmpty (Some (Z_to_bv 64 (SVS + 11))) TEmpty)) (Some y6) (TNode (TNode TEmpty (Some (Z_to_bv 64 2147450880)) TEmpty) (Some (Z_to_bv 64 (C + 1384))) (TNode TEmpty (Some y30) TEmpty))))) F (Z_to_bv 64 (addr! (AddrAS.f_inflateCopy + 0x330))) fc None m2 (seg_rom psegsAS)).
+  Proof.
+    intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 m1 m2 ST MI FR LD NX SZS C88 C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 MU WM RD C0 RD0 RD1 RD2 RD3 CLD.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 160) 20. sh_rd SZS 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 160) 20. sh_rd SZC 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM.
+    replace (C + 1384 - (S + 1384) + nx) with (C + (nx - S)) in C160 by lia.
+    zstep.
+    brF_t KW0. clear KW0. lazymatch type of W0 with ?w = 0 => subst w end.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 88) 11. sh_rd SZC 11. zstep. zstep. if_false. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM. zstep.
+    zstep. zstep. zstep. sh_atx ESVD SVD pd (pd + 56) 7. sh_rd SZD 7. zstep. zstep. if_false. hideF SM. hideF CM. hideF SC. zstep. unfold boxF in SM, CM, SC. zstep.
+    ic_ret FR ST sp. replace (sp - 112 + 112) with sp by lia.
+    eapply K0; [reflexivity | exact MU | exact WM | exact MI | exact ST | exact C0 | exact C88 | exact CLD
+               | exact C160 | exact D56].
+  Qed.
+  Lemma aicA_mc2_t4 :
+    forall (RNG : footprint),
+    forall (F : bvmap 5 word),
+    forall (fc : bv 32),
+    forall (sp lo pv pd S C W W' whave lc dc nx : Z),
+    forall (Q : machine_state → Prop),
+    forall (m : word → option byte),
+    forall (j0 j00 j88 j160 j56 : list byte),
+    forall (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 : word),
+    forall (LO : lo + 112 + 4096 <= sp),
+    forall (SP16 : sp mod 16 = 0),
+    forall (SPH : sp <= 2 ^ 47),
+    forall (SPL : 17594333495296 <= sp - 112 - 4096),
+    forall (PD0 : 0 < pd),
+    forall (PD8 : pd mod 8 = 0),
+    forall (PDM : 0 <= pd ∧ pd + 112 <= 2147450880 ∨ 17594333495296 <= pd ∧ pd + 112 <= 2 ^ 47),
+    forall (PDA : pd + 112 <= lo ∨ sp <= pd),
+    forall (PDI : AddrAS.img_hi <= pd),
+    forall (LI : AddrAS.img_hi <= lo),
+    forall (RIMG : rng RNG 65536 (AddrAS.img_hi - 65536)),
+    forall (RSTK : rng RNG (sp - 112 - 4096) (112 + 4096)),
+    forall (RPD : rng RNG pd 112),
+    forall (SVD : Z),
+    forall (RPDS : rng RNG SVD 14),
+    forall (S0 : 0 < S),
+    forall (S8 : S mod 8 = 0),
+    forall (SM : 0 <= S ∧ S + 7176 <= 2147450880 ∨ 17594333495296 <= S ∧ S + 7176 <= 2 ^ 47),
+    forall (SI : AddrAS.img_hi <= S),
+    forall (SLO : S + 7176 <= lo),
+    forall (SPD : pd + 112 <= S ∨ S + 7176 <= pd),
+    forall (RS : rng RNG S 7176),
+    forall (SVS : Z),
+    forall (RSS : rng RNG SVS 897),
+    forall (CC0 : 0 < C),
+    forall (CC8 : C mod 8 = 0),
+    forall (CM : 0 <= C ∧ C + 7176 <= 2147450880 ∨ 17594333495296 <= C ∧ C + 7176 <= 2 ^ 47),
+    forall (CI : AddrAS.img_hi <= C),
+    forall (CLO : C + 7176 <= lo),
+    forall (CPD : pd + 112 <= C ∨ C + 7176 <= pd),
+    forall (RC : rng RNG C 7176),
+    forall (SVC : Z),
+    forall (RCS : rng RNG SVC 897),
+    forall (SC : S + 7176 <= C ∨ C + 7176 <= S),
+    forall (m0 : word → option byte),
+    forall (ST : stk psegsAS m0 lo (sp - 112)),
+    forall (MI : mem_inv psegsAS m0),
+    forall (FR : rw_cells psegsAS m0 (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1]),
+    forall (LD : rw_cells psegsAS m0 (S + 120) [C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc)]),
+    forall (NX : rw_cells psegsAS m0 (S + 160) [C8 (Z_to_bv 64 nx)]),
+    forall (SZS : u8ro psegsAS m0 SVS (repeat (Z_to_bv 8 0) 897)),
+    forall (C88 : rw_cells psegsAS m0 (C + 88) [CB 8 j88]),
+    forall (CLD : rw_cells psegsAS m0 (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))]),
+    forall (C160 : rw_cells psegsAS m0 (C + 160) [CB 8 j160]),
+    forall (SZC : u8ro psegsAS m0 SVC (repeat (Z_to_bv 8 0) 897)),
+    forall (D56 : rw_cells psegsAS m0 (pd + 56) [CB 8 j56]),
+    forall (SZD : u8ro psegsAS m0 SVD (repeat (Z_to_bv 8 0) 14)),
+    forall (LCR : 0 <= lc < 2 ^ 64),
+    forall (DCR : 0 <= dc < 2 ^ 64),
+    forall (NXR : S + 1384 <= nx <= S + 1384 + 5776),
+    forall (WPR : 0 <= W' < 2 ^ 64),
+    forall (K0 : W' = 0 → ∀ m' : word → option byte, munch ([(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] ++ [(C + 88, C + 96); (pd + 56, pd + 64)]) m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo sp → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [C8 (Z_to_bv 64 0)] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [C8 (Z_to_bv 64 C)] → ∀ y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word, Q (MS (mkR x1 (Z_to_bv 64 sp) y3 y4 y5 y6 y7 x8 x9 (Z_to_bv 64 0) y11 y12 y13 y14 y15 y16 y17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31) F (ret_pc x1) fc None m' (seg_rom psegsAS))),
+    forall (KW : W' ≠ 0 → ∀ (m' : word → option byte) (a3 a4 a5 : word), munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo (sp - 112) → rw_cells psegsAS m' (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1] → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [CB 8 j88] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [CB 8 j56] → shz0 psegsAS m' S 7176 → shz0 psegsAS m' C 7176 → shz0 psegsAS m' pd 112 → evtF psegsAS RNG Q (MS (mkR (Z_to_bv 64 (AddrAS.f_inflateCopy + 920)) (Z_to_bv 64 (sp - 112)) y3 y4 y5 y6 y7 (Z_to_bv 64 C) (Z_to_bv 64 S) (Z_to_bv 64 W') (Z_to_bv 64 W) (Z_to_bv 64 whave) a3 a4 a5 y16 y17 y18 y19 (Z_to_bv 64 W') y21 (Z_to_bv 64 SHB) (Z_to_bv 64 pd) y24 y25 (Z_to_bv 64 (shadow_of (S + 88))) y27 y28 y29 y30 y31) F (Z_to_bv 64 AddrAS.f___asan_memcpy) fc None m' (seg_rom psegsAS))),
+    forall (LO0 : 0 <= lo),
+    forall (SR : 0 < S ∧ S + 7176 <= 2 ^ 47),
+    forall (CRR : 0 < C ∧ C + 7176 <= 2 ^ 47),
+    forall (PDR : 0 < pd ∧ pd + 112 <= 2 ^ 47),
+    forall (SVSB : 2147450880 <= SVS ∧ SVS + 897 <= 17594333495296),
+    forall (SVCB : 2147450880 <= SVC ∧ SVC + 897 <= 17594333495296),
+    forall (SVDB : 2147450880 <= SVD ∧ SVD + 14 <= 17594333495296),
+    forall (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14),
+    forall (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897),
+    forall (ESVS : id (SVS = S ≫ 3 + 2147450880)),
+    forall (ESVC : id (SVC = C ≫ 3 + 2147450880)),
+    forall (ESVD : id (SVD = pd ≫ 3 + 2147450880)),
+    forall (W0 : W' ≠ 0),
+    forall (WHC : rw_cells psegsAS m0 (S + 76) [C4 (Z_to_bv 64 whave)]),
+    forall (W88 : rw_cells psegsAS m0 (S + 88) [C8 (Z_to_bv 64 W)]),
+    forall (WHR : 0 <= whave < 2 ^ 32),
+    forall (MU : munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m0),
+    forall (WM : wmono psegsAS m m0),
+    forall (RD : ov_read_bytes psegsAS m (wa (SVC + 0)) 1 = Some [Z_to_bv 8 0]),
+    forall (C0 : rw_cells psegsAS m0 C [C8 (Z_to_bv 64 pd)]),
+    forall (RD0 : ov_read_bytes psegsAS m0 (wa (SVS + 15)) 1 = Some [Z_to_bv 8 0]),
+    evtF psegsAS RNG Q (MS (TNode (TNode (TNode (TNode (TNode (TNode TEmpty (Some y31) TEmpty) (Some y15) TEmpty) (Some y7) (TNode TEmpty (Some (Z_to_bv 64 pd)) TEmpty)) (Some y3) (TNode (TNode TEmpty (Some y19) TEmpty) (Some (Z_to_bv 64 (S + 7156))) (TNode TEmpty (Some y27) TEmpty))) (Some y1) (TNode (TNode (TNode TEmpty (Some y17) TEmpty) (Some (Z_to_bv 64 S)) (TNode TEmpty (Some y25) TEmpty)) (Some y5) (TNode (TNode TEmpty (Some y21) TEmpty) (Some (Z_to_bv 64 (S + 1384))) (TNode TEmpty (Some y29) TEmpty)))) None (TNode (TNode (TNode (TNode TEmpty (Some y16) TEmpty) (Some (Z_to_bv 64 C)) (TNode TEmpty (Some y24) TEmpty)) (Some y4) (TNode (TNode TEmpty (Some (Z_to_bv 64 W')) TEmpty) (Some (Z_to_bv 64 lc)) (TNode TEmpty (Some y28) TEmpty))) (Some (Z_to_bv 64 (sp - 112))) (TNode (TNode (TNode TEmpty (Some y18) TEmpty) (Some (Z_to_bv 64 pd)) (TNode TEmpty (Some (Z_to_bv 64 (SVS + 11))) TEmpty)) (Some y6) (TNode (TNode TEmpty (Some (Z_to_bv 64 2147450880)) TEmpty) (Some (Z_to_bv 64 (C + 1384))) (TNode TEmpty (Some y30) TEmpty))))) F (Z_to_bv 64 (addr! (AddrAS.f_inflateCopy + 0x330))) fc None m0 (seg_rom psegsAS)).
+  Proof.
+    intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 WHC W88 WHR MU WM RD C0 RD0.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 160) 20. sh_rd SZS 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 160) 20. sh_rd SZC 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM.
+    replace (C + 1384 - (S + 1384) + nx) with (C + (nx - S)) in C160 by lia.
+    zstep.
+    brF_f KW0. clear KW0.
+    sh_rd SZS 11. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 76) 9. sh_rd SZS 9. zstep. rewrite ?(sxb_small 0) by lia.
+    zstep. zstep. if_false. zstep. zstep. zstep.
+    replace (zx32 (Z_to_bv 64 whave)) with (Z_to_bv 64 whave)
+      by (unfold zx32; rewrite unsigned_lit by lia; rewrite Z.mod_small by lia; reflexivity).
+    replace (SVS + 11) with (Z.shiftr (S + 88) 3 + 2147450880)
+      by (let E' := fresh "E'" in pose proof ESVS as E'; unfold id in E'; apply (shb_off S);
+          [exact S8 | clear - S0; lia | exact E' | clear - S0; lia | clear - S0; lia]).
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZS1 : shz0 psegsAS mm S 7176) end.
+    { unfold shz0; rewrite (nshz_al S 7176) by (clear - S0 S8; first [exact S8| reflexivity| lia]).
+      change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVS; rewrite <- ESVS; exact SZS. }
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZC1 : shz0 psegsAS mm C 7176) end.
+    { unfold shz0; rewrite (nshz_al C 7176) by (clear - CC0 CC8; first [exact CC8| reflexivity| lia]).
+      change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVC; rewrite <- ESVC; exact SZC. }
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZD1 : shz0 psegsAS mm pd 112) end.
+    { unfold shz0; rewrite (nshz_al pd 112) by (clear - PD0 PD8; first [exact PD8| reflexivity| lia]).
+      change (Z.to_nat (112 / 8)) with 14%nat; unfold shadow_of, SHB; unfold id in ESVD; rewrite <- ESVD; exact SZD. }
+    eapply KW; [ assumption | exact MU | exact WM | exact MI | exact ST | exact FR | exact C0 | exact C88
+               | exact CLD | exact C160 | exact D56 | exact SZS1 | exact SZC1 | exact SZD1 ].
+  Qed.
+  Lemma aicA_mc2_t5 :
+    forall (RNG : footprint),
+    forall (F : bvmap 5 word),
+    forall (fc : bv 32),
+    forall (sp lo pv pd S C W W' whave lc dc nx : Z),
+    forall (Q : machine_state → Prop),
+    forall (m : word → option byte),
+    forall (j0 j00 j88 j160 j56 : list byte),
+    forall (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 : word),
+    forall (LO : lo + 112 + 4096 <= sp),
+    forall (SP16 : sp mod 16 = 0),
+    forall (SPH : sp <= 2 ^ 47),
+    forall (SPL : 17594333495296 <= sp - 112 - 4096),
+    forall (PD0 : 0 < pd),
+    forall (PD8 : pd mod 8 = 0),
+    forall (PDM : 0 <= pd ∧ pd + 112 <= 2147450880 ∨ 17594333495296 <= pd ∧ pd + 112 <= 2 ^ 47),
+    forall (PDA : pd + 112 <= lo ∨ sp <= pd),
+    forall (PDI : AddrAS.img_hi <= pd),
+    forall (LI : AddrAS.img_hi <= lo),
+    forall (RIMG : rng RNG 65536 (AddrAS.img_hi - 65536)),
+    forall (RSTK : rng RNG (sp - 112 - 4096) (112 + 4096)),
+    forall (RPD : rng RNG pd 112),
+    forall (SVD : Z),
+    forall (RPDS : rng RNG SVD 14),
+    forall (S0 : 0 < S),
+    forall (S8 : S mod 8 = 0),
+    forall (SM : 0 <= S ∧ S + 7176 <= 2147450880 ∨ 17594333495296 <= S ∧ S + 7176 <= 2 ^ 47),
+    forall (SI : AddrAS.img_hi <= S),
+    forall (SLO : S + 7176 <= lo),
+    forall (SPD : pd + 112 <= S ∨ S + 7176 <= pd),
+    forall (RS : rng RNG S 7176),
+    forall (SVS : Z),
+    forall (RSS : rng RNG SVS 897),
+    forall (CC0 : 0 < C),
+    forall (CC8 : C mod 8 = 0),
+    forall (CM : 0 <= C ∧ C + 7176 <= 2147450880 ∨ 17594333495296 <= C ∧ C + 7176 <= 2 ^ 47),
+    forall (CI : AddrAS.img_hi <= C),
+    forall (CLO : C + 7176 <= lo),
+    forall (CPD : pd + 112 <= C ∨ C + 7176 <= pd),
+    forall (RC : rng RNG C 7176),
+    forall (SVC : Z),
+    forall (RCS : rng RNG SVC 897),
+    forall (SC : S + 7176 <= C ∨ C + 7176 <= S),
+    forall (m0 m1 m2 : word → option byte),
+    forall (ST : stk psegsAS m2 lo (sp - 112)),
+    forall (MI : mem_inv psegsAS m2),
+    forall (FR : rw_cells psegsAS m2 (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1]),
+    forall (LD : rw_cells psegsAS m2 (S + 120) [C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc)]),
+    forall (NX : rw_cells psegsAS m2 (S + 160) [C8 (Z_to_bv 64 nx)]),
+    forall (SZS : u8ro psegsAS m2 SVS (repeat (Z_to_bv 8 0) 897)),
+    forall (C88 : rw_cells psegsAS m2 (C + 88) [CB 8 j88]),
+    forall (C160 : rw_cells psegsAS m2 (C + 160) [CB 8 j160]),
+    forall (SZC : u8ro psegsAS m2 SVC (repeat (Z_to_bv 8 0) 897)),
+    forall (D56 : rw_cells psegsAS m2 (pd + 56) [CB 8 j56]),
+    forall (SZD : u8ro psegsAS m2 SVD (repeat (Z_to_bv 8 0) 14)),
+    forall (LCR : 0 <= lc < 2 ^ 64),
+    forall (DCR : 0 <= dc < 2 ^ 64),
+    forall (NXR : S + 1384 <= nx <= S + 1384 + 5776),
+    forall (WPR : 0 <= W' < 2 ^ 64),
+    forall (K0 : W' = 0 → ∀ m' : word → option byte, munch ([(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] ++ [(C + 88, C + 96); (pd + 56, pd + 64)]) m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo sp → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [C8 (Z_to_bv 64 0)] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [C8 (Z_to_bv 64 C)] → ∀ y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word, Q (MS (mkR x1 (Z_to_bv 64 sp) y3 y4 y5 y6 y7 x8 x9 (Z_to_bv 64 0) y11 y12 y13 y14 y15 y16 y17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31) F (ret_pc x1) fc None m' (seg_rom psegsAS))),
+    forall (KW : W' ≠ 0 → ∀ (m' : word → option byte) (a3 a4 a5 : word), munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo (sp - 112) → rw_cells psegsAS m' (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1] → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [CB 8 j88] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [CB 8 j56] → shz0 psegsAS m' S 7176 → shz0 psegsAS m' C 7176 → shz0 psegsAS m' pd 112 → evtF psegsAS RNG Q (MS (mkR (Z_to_bv 64 (AddrAS.f_inflateCopy + 920)) (Z_to_bv 64 (sp - 112)) y3 y4 y5 y6 y7 (Z_to_bv 64 C) (Z_to_bv 64 S) (Z_to_bv 64 W') (Z_to_bv 64 W) (Z_to_bv 64 whave) a3 a4 a5 y16 y17 y18 y19 (Z_to_bv 64 W') y21 (Z_to_bv 64 SHB) (Z_to_bv 64 pd) y24 y25 (Z_to_bv 64 (shadow_of (S + 88))) y27 y28 y29 y30 y31) F (Z_to_bv 64 AddrAS.f___asan_memcpy) fc None m' (seg_rom psegsAS))),
+    forall (LO0 : 0 <= lo),
+    forall (SR : 0 < S ∧ S + 7176 <= 2 ^ 47),
+    forall (CRR : 0 < C ∧ C + 7176 <= 2 ^ 47),
+    forall (PDR : 0 < pd ∧ pd + 112 <= 2 ^ 47),
+    forall (SVSB : 2147450880 <= SVS ∧ SVS + 897 <= 17594333495296),
+    forall (SVCB : 2147450880 <= SVC ∧ SVC + 897 <= 17594333495296),
+    forall (SVDB : 2147450880 <= SVD ∧ SVD + 14 <= 17594333495296),
+    forall (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14),
+    forall (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897),
+    forall (ESVS : id (SVS = S ≫ 3 + 2147450880)),
+    forall (ESVC : id (SVC = C ≫ 3 + 2147450880)),
+    forall (ESVD : id (SVD = pd ≫ 3 + 2147450880)),
+    forall (W0 : W' ≠ 0),
+    forall (WHC : rw_cells psegsAS m2 (S + 76) [C4 (Z_to_bv 64 whave)]),
+    forall (W88 : rw_cells psegsAS m2 (S + 88) [C8 (Z_to_bv 64 W)]),
+    forall (WHR : 0 <= whave < 2 ^ 32),
+    forall (MU : munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m2),
+    forall (WM : wmono psegsAS m m2),
+    forall (RD : ov_read_bytes psegsAS m (wa (SVC + 0)) 1 = Some [Z_to_bv 8 0]),
+    forall (C0 : rw_cells psegsAS m2 C [C8 (Z_to_bv 64 pd)]),
+    forall (RD0 : ov_read_bytes psegsAS m0 (wa (SVS + 15)) 1 = Some [Z_to_bv 8 0]),
+    forall (RD1 : ov_read_bytes psegsAS m0 (wa (SVC + 15)) 1 = Some [Z_to_bv 8 0]),
+    forall (RD2 : ov_read_bytes psegsAS m1 (wa (SVS + 16)) 1 = Some [Z_to_bv 8 0]),
+    forall (RD3 : ov_read_bytes psegsAS m1 (wa (SVC + 16)) 1 = Some [Z_to_bv 8 0]),
+    forall (CLD : rw_cells psegsAS m2 (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))]),
+    evtF psegsAS RNG Q (MS (TNode (TNode (TNode (TNode (TNode (TNode TEmpty (Some y31) TEmpty) (Some (Z_to_bv 64 (C + 1384 - (S + 1384)))) TEmpty) (Some y7) (TNode TEmpty (Some (Z_to_bv 64 pd)) TEmpty)) (Some y3) (TNode (TNode TEmpty (Some y19) TEmpty) (Some (Z_to_bv 64 (C + 1384 - (S + 1384) + dc))) (TNode TEmpty (Some y27) TEmpty))) (Some y1) (TNode (TNode (TNode TEmpty (Some y17) TEmpty) (Some (Z_to_bv 64 S)) (TNode TEmpty (Some y25) TEmpty)) (Some y5) (TNode (TNode TEmpty (Some y21) TEmpty) (Some (Z_to_bv 64 (S + 1384))) (TNode TEmpty (Some y29) TEmpty)))) None (TNode (TNode (TNode (TNode TEmpty (Some y16) TEmpty) (Some (Z_to_bv 64 C)) (TNode TEmpty (Some y24) TEmpty)) (Some y4) (TNode (TNode TEmpty (Some (Z_to_bv 64 W')) TEmpty) (Some (Z_to_bv 64 (C + 128))) (TNode TEmpty (Some y28) TEmpty))) (Some (Z_to_bv 64 (sp - 112))) (TNode (TNode (TNode TEmpty (Some y18) TEmpty) (Some (Z_to_bv 64 pd)) (TNode TEmpty (Some (Z_to_bv 64 (SVS + 11))) TEmpty)) (Some y6) (TNode (TNode TEmpty (Some (Z_to_bv 64 2147450880)) TEmpty) (Some (Z_to_bv 64 (C + 1384))) (TNode TEmpty (Some y30) TEmpty))))) F (Z_to_bv 64 (addr! (AddrAS.f_inflateCopy + 0x330))) fc None m2 (seg_rom psegsAS)).
+  Proof.
+    intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 m1 m2 ST MI FR LD NX SZS C88 C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 WHC W88 WHR MU WM RD C0 RD0 RD1 RD2 RD3 CLD.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 160) 20. sh_rd SZS 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 160) 20. sh_rd SZC 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM.
+    replace (C + 1384 - (S + 1384) + nx) with (C + (nx - S)) in C160 by lia.
+    zstep.
+    brF_f KW0. clear KW0.
+    sh_rd SZS 11. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 76) 9. sh_rd SZS 9. zstep. rewrite ?(sxb_small 0) by lia.
+    zstep. zstep. if_false. zstep. zstep. zstep.
+    replace (zx32 (Z_to_bv 64 whave)) with (Z_to_bv 64 whave)
+      by (unfold zx32; rewrite unsigned_lit by lia; rewrite Z.mod_small by lia; reflexivity).
+    replace (SVS + 11) with (Z.shiftr (S + 88) 3 + 2147450880)
+      by (let E' := fresh "E'" in pose proof ESVS as E'; unfold id in E'; apply (shb_off S);
+          [exact S8 | clear - S0; lia | exact E' | clear - S0; lia | clear - S0; lia]).
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZS1 : shz0 psegsAS mm S 7176) end.
+    { unfold shz0; rewrite (nshz_al S 7176) by (clear - S0 S8; first [exact S8| reflexivity| lia]).
+      change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVS; rewrite <- ESVS; exact SZS. }
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZC1 : shz0 psegsAS mm C 7176) end.
+    { unfold shz0; rewrite (nshz_al C 7176) by (clear - CC0 CC8; first [exact CC8| reflexivity| lia]).
+      change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVC; rewrite <- ESVC; exact SZC. }
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZD1 : shz0 psegsAS mm pd 112) end.
+    { unfold shz0; rewrite (nshz_al pd 112) by (clear - PD0 PD8; first [exact PD8| reflexivity| lia]).
+      change (Z.to_nat (112 / 8)) with 14%nat; unfold shadow_of, SHB; unfold id in ESVD; rewrite <- ESVD; exact SZD. }
+    eapply KW; [ assumption | exact MU | exact WM | exact MI | exact ST | exact FR | exact C0 | exact C88
+               | exact CLD | exact C160 | exact D56 | exact SZS1 | exact SZC1 | exact SZD1 ].
+  Qed.
+  Lemma aicA_mc2_t6 :
+    forall (RNG : footprint),
+    forall (F : bvmap 5 word),
+    forall (fc : bv 32),
+    forall (sp lo pv pd S C W W' whave lc dc nx : Z),
+    forall (Q : machine_state → Prop),
+    forall (m : word → option byte),
+    forall (j0 j00 j88 j160 j56 : list byte),
+    forall (x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 : word),
+    forall (LO : lo + 112 + 4096 <= sp),
+    forall (SP16 : sp mod 16 = 0),
+    forall (SPH : sp <= 2 ^ 47),
+    forall (SPL : 17594333495296 <= sp - 112 - 4096),
+    forall (PD0 : 0 < pd),
+    forall (PD8 : pd mod 8 = 0),
+    forall (PDM : 0 <= pd ∧ pd + 112 <= 2147450880 ∨ 17594333495296 <= pd ∧ pd + 112 <= 2 ^ 47),
+    forall (PDA : pd + 112 <= lo ∨ sp <= pd),
+    forall (PDI : AddrAS.img_hi <= pd),
+    forall (LI : AddrAS.img_hi <= lo),
+    forall (RIMG : rng RNG 65536 (AddrAS.img_hi - 65536)),
+    forall (RSTK : rng RNG (sp - 112 - 4096) (112 + 4096)),
+    forall (RPD : rng RNG pd 112),
+    forall (SVD : Z),
+    forall (RPDS : rng RNG SVD 14),
+    forall (S0 : 0 < S),
+    forall (S8 : S mod 8 = 0),
+    forall (SM : 0 <= S ∧ S + 7176 <= 2147450880 ∨ 17594333495296 <= S ∧ S + 7176 <= 2 ^ 47),
+    forall (SI : AddrAS.img_hi <= S),
+    forall (SLO : S + 7176 <= lo),
+    forall (SPD : pd + 112 <= S ∨ S + 7176 <= pd),
+    forall (RS : rng RNG S 7176),
+    forall (SVS : Z),
+    forall (RSS : rng RNG SVS 897),
+    forall (CC0 : 0 < C),
+    forall (CC8 : C mod 8 = 0),
+    forall (CM : 0 <= C ∧ C + 7176 <= 2147450880 ∨ 17594333495296 <= C ∧ C + 7176 <= 2 ^ 47),
+    forall (CI : AddrAS.img_hi <= C),
+    forall (CLO : C + 7176 <= lo),
+    forall (CPD : pd + 112 <= C ∨ C + 7176 <= pd),
+    forall (RC : rng RNG C 7176),
+    forall (SVC : Z),
+    forall (RCS : rng RNG SVC 897),
+    forall (SC : S + 7176 <= C ∨ C + 7176 <= S),
+    forall (m0 : word → option byte),
+    forall (ST : stk psegsAS m0 lo (sp - 112)),
+    forall (MI : mem_inv psegsAS m0),
+    forall (FR : rw_cells psegsAS m0 (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1]),
+    forall (LD : rw_cells psegsAS m0 (S + 120) [C8 (Z_to_bv 64 lc); C8 (Z_to_bv 64 dc)]),
+    forall (NX : rw_cells psegsAS m0 (S + 160) [C8 (Z_to_bv 64 nx)]),
+    forall (SZS : u8ro psegsAS m0 SVS (repeat (Z_to_bv 8 0) 897)),
+    forall (C88 : rw_cells psegsAS m0 (C + 88) [CB 8 j88]),
+    forall (CLD : rw_cells psegsAS m0 (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))]),
+    forall (C160 : rw_cells psegsAS m0 (C + 160) [CB 8 j160]),
+    forall (SZC : u8ro psegsAS m0 SVC (repeat (Z_to_bv 8 0) 897)),
+    forall (D56 : rw_cells psegsAS m0 (pd + 56) [CB 8 j56]),
+    forall (SZD : u8ro psegsAS m0 SVD (repeat (Z_to_bv 8 0) 14)),
+    forall (LCR : 0 <= lc < 2 ^ 64),
+    forall (DCR : 0 <= dc < 2 ^ 64),
+    forall (NXR : S + 1384 <= nx <= S + 1384 + 5776),
+    forall (WPR : 0 <= W' < 2 ^ 64),
+    forall (K0 : W' = 0 → ∀ m' : word → option byte, munch ([(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] ++ [(C + 88, C + 96); (pd + 56, pd + 64)]) m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo sp → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [C8 (Z_to_bv 64 0)] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [C8 (Z_to_bv 64 C)] → ∀ y5 y6 y7 y11 y12 y13 y14 y15 y16 y17 y28 y29 y30 y31 : word, Q (MS (mkR x1 (Z_to_bv 64 sp) y3 y4 y5 y6 y7 x8 x9 (Z_to_bv 64 0) y11 y12 y13 y14 y15 y16 y17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y28 y29 y30 y31) F (ret_pc x1) fc None m' (seg_rom psegsAS))),
+    forall (KW : W' ≠ 0 → ∀ (m' : word → option byte) (a3 a4 a5 : word), munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m' → wmono psegsAS m m' → mem_inv psegsAS m' → stk psegsAS m' lo (sp - 112) → rw_cells psegsAS m' (sp - 112) [CB 8 j0; C8 x27; C8 x26; C8 x25; C8 x24; C8 x23; C8 x22; C8 x21; C8 x20; C8 x19; C8 x18; C8 x9; C8 x8; C8 x1] → rw_cells psegsAS m' C [C8 (Z_to_bv 64 pd)] → rw_cells psegsAS m' (C + 88) [CB 8 j88] → rw_cells psegsAS m' (C + 120) [C8 (Z_to_bv 64 (rebaseA S C lc)); C8 (Z_to_bv 64 (rebase_dcA S C lc dc))] → rw_cells psegsAS m' (C + 160) [C8 (Z_to_bv 64 (C + (nx - S)))] → rw_cells psegsAS m' (pd + 56) [CB 8 j56] → shz0 psegsAS m' S 7176 → shz0 psegsAS m' C 7176 → shz0 psegsAS m' pd 112 → evtF psegsAS RNG Q (MS (mkR (Z_to_bv 64 (AddrAS.f_inflateCopy + 920)) (Z_to_bv 64 (sp - 112)) y3 y4 y5 y6 y7 (Z_to_bv 64 C) (Z_to_bv 64 S) (Z_to_bv 64 W') (Z_to_bv 64 W) (Z_to_bv 64 whave) a3 a4 a5 y16 y17 y18 y19 (Z_to_bv 64 W') y21 (Z_to_bv 64 SHB) (Z_to_bv 64 pd) y24 y25 (Z_to_bv 64 (shadow_of (S + 88))) y27 y28 y29 y30 y31) F (Z_to_bv 64 AddrAS.f___asan_memcpy) fc None m' (seg_rom psegsAS))),
+    forall (LO0 : 0 <= lo),
+    forall (SR : 0 < S ∧ S + 7176 <= 2 ^ 47),
+    forall (CRR : 0 < C ∧ C + 7176 <= 2 ^ 47),
+    forall (PDR : 0 < pd ∧ pd + 112 <= 2 ^ 47),
+    forall (SVSB : 2147450880 <= SVS ∧ SVS + 897 <= 17594333495296),
+    forall (SVCB : 2147450880 <= SVC ∧ SVC + 897 <= 17594333495296),
+    forall (SVDB : 2147450880 <= SVD ∧ SVD + 14 <= 17594333495296),
+    forall (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14),
+    forall (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897),
+    forall (ESVS : id (SVS = S ≫ 3 + 2147450880)),
+    forall (ESVC : id (SVC = C ≫ 3 + 2147450880)),
+    forall (ESVD : id (SVD = pd ≫ 3 + 2147450880)),
+    forall (W0 : W' ≠ 0),
+    forall (WHC : rw_cells psegsAS m0 (S + 76) [C4 (Z_to_bv 64 whave)]),
+    forall (W88 : rw_cells psegsAS m0 (S + 88) [C8 (Z_to_bv 64 W)]),
+    forall (WHR : 0 <= whave < 2 ^ 32),
+    forall (MU : munch [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m m0),
+    forall (WM : wmono psegsAS m m0),
+    forall (RD : ov_read_bytes psegsAS m (wa (SVC + 0)) 1 = Some [Z_to_bv 8 0]),
+    forall (C0 : rw_cells psegsAS m0 C [C8 (Z_to_bv 64 pd)]),
+    forall (RD0 : ov_read_bytes psegsAS m0 (wa (SVS + 15)) 1 = Some [Z_to_bv 8 0]),
+    evtF psegsAS RNG Q (MS (TNode (TNode (TNode (TNode (TNode (TNode TEmpty (Some y31) TEmpty) (Some y15) TEmpty) (Some y7) (TNode TEmpty (Some (Z_to_bv 64 pd)) TEmpty)) (Some y3) (TNode (TNode TEmpty (Some y19) TEmpty) (Some (Z_to_bv 64 (S + 120))) (TNode TEmpty (Some y27) TEmpty))) (Some y1) (TNode (TNode (TNode TEmpty (Some y17) TEmpty) (Some (Z_to_bv 64 S)) (TNode TEmpty (Some y25) TEmpty)) (Some y5) (TNode (TNode TEmpty (Some y21) TEmpty) (Some (Z_to_bv 64 (S + 1384))) (TNode TEmpty (Some y29) TEmpty)))) None (TNode (TNode (TNode (TNode TEmpty (Some y16) TEmpty) (Some (Z_to_bv 64 C)) (TNode TEmpty (Some y24) TEmpty)) (Some y4) (TNode (TNode TEmpty (Some (Z_to_bv 64 W')) TEmpty) (Some (Z_to_bv 64 lc)) (TNode TEmpty (Some y28) TEmpty))) (Some (Z_to_bv 64 (sp - 112))) (TNode (TNode (TNode TEmpty (Some y18) TEmpty) (Some (Z_to_bv 64 pd)) (TNode TEmpty (Some (Z_to_bv 64 (SVS + 11))) TEmpty)) (Some y6) (TNode (TNode TEmpty (Some (Z_to_bv 64 2147450880)) TEmpty) (Some (Z_to_bv 64 (C + 1384))) (TNode TEmpty (Some y30) TEmpty))))) F (Z_to_bv 64 (addr! (AddrAS.f_inflateCopy + 0x330))) fc None m0 (seg_rom psegsAS)).
+  Proof.
+    intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 WHC W88 WHR MU WM RD C0 RD0.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 160) 20. sh_rd SZS 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVC SVC C (C + 160) 20. sh_rd SZC 20. zstep. zstep. if_false.
+    zstep. zstep. zstep. hideF PDM. hideF PDA. hideF SPD. hideF SM. zstep. unfold boxF in PDM, PDA, SPD, SM.
+    replace (C + 1384 - (S + 1384) + nx) with (C + (nx - S)) in C160 by lia.
+    zstep.
+    brF_f KW0. clear KW0.
+    sh_rd SZS 11. zstep. zstep. if_false.
+    zstep. zstep. zstep. sh_atx ESVS SVS S (S + 76) 9. sh_rd SZS 9. zstep. rewrite ?(sxb_small 0) by lia.
+    zstep. zstep. if_false. zstep. zstep. zstep.
+    replace (zx32 (Z_to_bv 64 whave)) with (Z_to_bv 64 whave)
+      by (unfold zx32; rewrite unsigned_lit by lia; rewrite Z.mod_small by lia; reflexivity).
+    replace (SVS + 11) with (Z.shiftr (S + 88) 3 + 2147450880)
+      by (let E' := fresh "E'" in pose proof ESVS as E'; unfold id in E'; apply (shb_off S);
+          [exact S8 | clear - S0; lia | exact E' | clear - S0; lia | clear - S0; lia]).
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZS1 : shz0 psegsAS mm S 7176) end.
+    { unfold shz0; rewrite (nshz_al S 7176) by (clear - S0 S8; first [exact S8| reflexivity| lia]).
+      change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVS; rewrite <- ESVS; exact SZS. }
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZC1 : shz0 psegsAS mm C 7176) end.
+    { unfold shz0; rewrite (nshz_al C 7176) by (clear - CC0 CC8; first [exact CC8| reflexivity| lia]).
+      change (Z.to_nat (7176 / 8)) with 897%nat; unfold shadow_of, SHB; unfold id in ESVC; rewrite <- ESVC; exact SZC. }
+    lazymatch goal with |- evtF _ _ _ (MS _ _ _ _ _ ?mm _) => assert (SZD1 : shz0 psegsAS mm pd 112) end.
+    { unfold shz0; rewrite (nshz_al pd 112) by (clear - PD0 PD8; first [exact PD8| reflexivity| lia]).
+      change (Z.to_nat (112 / 8)) with 14%nat; unfold shadow_of, SHB; unfold id in ESVD; rewrite <- ESVD; exact SZD. }
+    eapply KW; [ assumption | exact MU | exact WM | exact MI | exact ST | exact FR | exact C0 | exact C88
+               | exact CLD | exact C160 | exact D56 | exact SZS1 | exact SZC1 | exact SZD1 ].
+  Qed.
+Lemma aicA_mc2_ok : aicA_mc2.
+Proof.
+  unfold aicA_mc2.
+  intros RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56
+    x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27
+    y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31
+    GEO FP BS BC SC ST MI FR LD NX SZS C0 C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR WB.
+  cbv zeta. intros K0 KW.
+  destruct GEO as (LO & SP16 & SPH & SPL & PV0 & PV8 & PVM & PVA & PI & PD0 & PD8 & PDM & PDA & PDI & PDV & LI).
+  destruct FP as (RIMG & RSTK & RPV & RPVS & RPD & RPDS).
+  destruct BS as (S0 & S8 & SM & SI & SLO & SPV & SPD & RS & RSS).
+  destruct BC as (CC0 & CC8 & CM & CI & CLO & CPV & CPD & RC & RCS).
+  unfold A_IC_RA_M2, A_IC_RA_M3, A_MEMCPY, aicA_frame, aicA_ret in *.
+  unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A.Callee6a.AM_STK in *. unfold HIGHMEM_LO in SPL.
+  unfold amem_rng, HIGHMEM_LO, SHB in PVM, SM, PDM, CM.
+  assert (LO0 : 0 <= lo) by (destruct ST as [? _]; assumption).
+  assert (SR : 0 < S /\ S + 7176 <= 2 ^ 47) by (clear - S0 SM; lia).
+  assert (CRR : 0 < C /\ C + 7176 <= 2 ^ 47) by (clear - CC0 CM; lia).
+  assert (PDR : 0 < pd /\ pd + 112 <= 2 ^ 47) by (clear - PD0 PDM; lia).
+  clear PV0 PV8 PVM PVA PI PDV SPV CPV RPV RPVS.
+  unfold shz0 in SZS, SZC, SZD. rewrite (nshz_al S 7176) in SZS by (clear - S0 S8; first [exact S8| reflexivity| lia]).
+  rewrite (nshz_al C 7176) in SZC by (clear - CC0 CC8; first [exact CC8| reflexivity| lia]).
+  rewrite (nshz_al pd 112) in SZD by (clear - PD0 PD8; first [exact PD8| reflexivity| lia]).
+  change (Z.to_nat (7176 / 8)) with 897%nat in SZS, SZC. change (Z.to_nat (112 / 8)) with 14%nat in SZD.
+  unfold shadow_of in SZS, SZC, SZD, RSS, RCS, RPDS |- *. unfold SHB in SZS, SZC, SZD, RSS, RCS, RPDS |- *.
+  change (7176 / 8) with 897 in RSS, RCS.
+  assert (SVSB : 2147450880 <= Z.shiftr S 3 + 2147450880 /\ Z.shiftr S 3 + 2147450880 + 897 <= 17594333495296)
+    by (clear - SR; rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; Z.div_mod_to_equations; lia).
+  assert (SVCB : 2147450880 <= Z.shiftr C 3 + 2147450880 /\ Z.shiftr C 3 + 2147450880 + 897 <= 17594333495296)
+    by (clear - CRR; rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; Z.div_mod_to_equations; lia).
+  assert (SVDB : 2147450880 <= Z.shiftr pd 3 + 2147450880 /\ Z.shiftr pd 3 + 2147450880 + 14 <= 17594333495296)
+    by (clear - PDR; rewrite Z.shiftr_div_pow2 by lia; change (2 ^ 3) with 8; Z.div_mod_to_equations; lia).
+  assert (HN14 : Z.of_nat (length (repeat (Z_to_bv 8 0) 14)) = 14) by (rewrite repeat_length; reflexivity).
+  assert (HN897 : Z.of_nat (length (repeat (Z_to_bv 8 0) 897)) = 897) by (rewrite repeat_length; reflexivity).
+  set (SVS := Z.shiftr S 3 + 2147450880) in *.
+  assert (ESVS : id (SVS = Z.shiftr S 3 + 2147450880)) by reflexivity. clearbody SVS.
+  set (SVC := Z.shiftr C 3 + 2147450880) in *.
+  assert (ESVC : id (SVC = Z.shiftr C 3 + 2147450880)) by reflexivity. clearbody SVC.
+  set (SVD := Z.shiftr pd 3 + 2147450880) in *.
+  assert (ESVD : id (SVD = Z.shiftr pd 3 + 2147450880)) by reflexivity. clearbody SVD.
+  sh_atx ESVS SVS S (S + 88) 11.
+  destruct (Z.eq_dec W' 0) as [W0|W0]; [clear WB| destruct (WB W0) as (WHC & W88 & WHR); clear WB].
+  1: pose proof (munch_refl [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168); (C + 88, C + 96); (pd + 56, pd + 64)] m)
+       as MU.
+  2: pose proof (munch_refl [(C, C + 8); (C + 120, C + 136); (C + 160, C + 168)] m) as MU.
+  all: pose proof (wmono_refl psegsAS m) as WM.
+  2: zstep. 2: zstep.
+  2: replace (Z.shiftr C 3 + 2147450880) with (SVC + 0) by (unfold id in ESVC; rewrite ESVC; lia).
+  2: sh_rd SZC 0. 2: zstep. 2: zstep. 2: if_false.
+  2: hideF PDM. 2: hideF PDA. 2: hideF SPD. 2: hideF SM. 2: zstep. 2: unfold boxF in PDM, PDA, SPD, SM.
+  1: zstep. 1: zstep.
+  1: replace (Z.shiftr C 3 + 2147450880) with (SVC + 0) by (unfold id in ESVC; rewrite ESVC; lia).
+  1: sh_rd SZC 0. 1: zstep. 1: zstep. 1: if_false.
+  1: hideF PDM. 1: hideF PDA. 1: hideF SPD. 1: hideF SM. 1: zstep. 1: unfold boxF in PDM, PDA, SPD, SM.
+  all: zstep; zstep; zstep; sh_atx ESVS SVS S (S + 120) 15; sh_rd SZS 15; zstep; zstep; if_false;
+       zstep; zstep; zstep; zstep; zstep.
+  all: lazymatch goal with |- evtF _ _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => destruct c eqn:KL1; zify_cond KL1 end.
+  2,4: (zstep; zstep; zstep; zstep;
+        lazymatch goal with |- evtF _ _ _ (MS _ _ (if ?c then _ else _) _ _ _ _) => destruct c eqn:KL2; zify_cond KL2 end).
+  5: let pin := eval vm_compute in (AddrAS.f_inflateCopy + 0x2d8) in
+     lazymatch goal with |- evtF _ _ _ (MS _ _ (Z_to_bv 64 pin) _ _ _ _) => idtac end.
+  5: zstep. 5: zstep. 5: zstep. 5: sh_atx ESVC SVC C (C + 120) 15. 5: sh_rd SZC 15. 5: zstep. 5: zstep. 5: if_false.
+  5: zstep. 5: zstep. 5: hideF PDM. 5: hideF PDA. 5: hideF SPD. 5: hideF SM. 5: zstep. 5: unfold boxF in PDM, PDA, SPD, SM.
+  5: zstep. 5: zstep. 5: zstep. 5: sh_atx ESVS SVS S (S + 128) 16. 5: sh_rd SZS 16. 5: zstep. 5: zstep. 5: if_false.
+  5: zstep. 5: zstep. 5: zstep. 5: sh_atx ESVC SVC C (C + 128) 16. 5: sh_rd SZC 16. 5: zstep. 5: zstep. 5: if_false.
+  5: zstep. 5: zstep. 5: zstep. 5: hideF PDM. 5: hideF PDA. 5: hideF SPD. 5: hideF SM. 5: zstep. 5: unfold boxF in PDM, PDA, SPD, SM.
+  3: let pin := eval vm_compute in (AddrAS.f_inflateCopy + 0x2d8) in
+     lazymatch goal with |- evtF _ _ _ (MS _ _ (Z_to_bv 64 pin) _ _ _ _) => idtac end.
+  3: zstep. 3: zstep. 3: zstep. 3: sh_atx ESVC SVC C (C + 120) 15. 3: sh_rd SZC 15. 3: zstep. 3: zstep. 3: if_false.
+  3: zstep. 3: zstep. 3: hideF PDM. 3: hideF PDA. 3: hideF SPD. 3: hideF SM. 3: zstep. 3: unfold boxF in PDM, PDA, SPD, SM.
+  3: zstep. 3: zstep. 3: zstep. 3: sh_atx ESVS SVS S (S + 128) 16. 3: sh_rd SZS 16. 3: zstep. 3: zstep. 3: if_false.
+  3: zstep. 3: zstep. 3: zstep. 3: sh_atx ESVC SVC C (C + 128) 16. 3: sh_rd SZC 16. 3: zstep. 3: zstep. 3: if_false.
+  3: zstep. 3: zstep. 3: zstep. 3: hideF PDM. 3: hideF PDA. 3: hideF SPD. 3: hideF SM. 3: zstep. 3: unfold boxF in PDM, PDA, SPD, SM.
+  all: first [ rewrite <- (rebaseA_in2 S C lc ltac:(lia)) in CLD; rewrite <- (rebase_dcA_in S C lc dc ltac:(lia)) in CLD
+             | rewrite <- (rebaseA_out S C lc ltac:(lia)) in CLD; rewrite <- (rebase_dcA_out S C lc dc ltac:(lia)) in CLD ].
+  all: clear KL1; try clear KL2.
+  6: exact (aicA_mc2_t6 RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 WHC W88 WHR MU WM RD C0 RD0).
+  5: exact (aicA_mc2_t5 RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 m1 m2 ST MI FR LD NX SZS C88 C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 WHC W88 WHR MU WM RD C0 RD0 RD1 RD2 RD3 CLD).
+  4: exact (aicA_mc2_t4 RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 WHC W88 WHR MU WM RD C0 RD0).
+  3: exact (aicA_mc2_t3 RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 m1 m2 ST MI FR LD NX SZS C88 C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 MU WM RD C0 RD0 RD1 RD2 RD3 CLD).
+  2: exact (aicA_mc2_t2 RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 MU WM RD C0 RD0).
+  1: exact (aicA_mc2_t1 RNG F fc sp lo pv pd S C W W' whave lc dc nx Q m j0 j00 j88 j160 j56 x1 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 y1 y3 y4 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y18 y19 y21 y24 y25 y27 y28 y29 y30 y31 LO SP16 SPH SPL PD0 PD8 PDM PDA PDI LI RIMG RSTK RPD SVD RPDS S0 S8 SM SI SLO SPD RS SVS RSS CC0 CC8 CM CI CLO CPD RC SVC RCS SC m0 ST MI FR LD NX SZS C88 CLD C160 SZC D56 SZD LCR DCR NXR WPR K0 KW LO0 SR CRR PDR SVSB SVCB SVDB HN14 HN897 ESVS ESVC ESVD W0 MU WM RD C0 RD0).
+Qed.
+End Walk2.

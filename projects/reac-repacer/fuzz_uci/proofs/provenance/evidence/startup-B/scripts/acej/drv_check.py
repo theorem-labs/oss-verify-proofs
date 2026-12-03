@@ -6,7 +6,7 @@
 
 The derivation is NOT re-implemented: the lines of af0m's own `if a.universe:` block, from `drv = ` through
 `body = `, are read out of the given af0m source (whose sha256 must start with --af0m-sha), printed, and executed
-on the json (start-up bundle 8cd71d3a4bb: af0m.py 238598b380f1, af0m.py:1598-1608). The resulting rows are
+on the json (start-up bundle: af0m.py 238598b380f1, af0m.py:1598-1608). The resulting rows are
 compared with --expect (a Coq list literal) or with `Definition DRV_TRACES ... .` of --expect-from.
 Gate: equal as sets, no row twice; with --same-order also equal list for list. The order is always reported.
 Exit 0 on PASS, 1 on FAIL.

@@ -1,11 +1,11 @@
-(* Our runtime contract for the strspn interceptor: astrspn_realizes (RtString.v) at the trampoline 0x45148
-   (`j 0x46810`, the image's objdump listing, line 18686), with the stack-protector pair 0xa7098 -> 0x6045d8 that musl's
-   strspn reads. The walk is A/Bz/A/I_strspnw.v isspn_spec (from 0x45148 to the return); its two Section
-   hypotheses are discharged by A/Bz/A/R_isPoisoned.v rip_proof (the range check) and A/Prog/strspn_wrap_sp.v
-   sp_proof (musl's strspn at 0x9f70c).
+(* Our runtime contract for the strspn interceptor: astrspn_realizes (RtString.v) at the trampoline 0x43a30
+   (its jump target is not recorded here; fuzz_command.asan's trampoline 0x45148 is `j 0x46810`, that image's objdump
+   listing, line 18686), with the stack-protector pair 0xa36d8 -> 0x5ff078 that musl's strspn reads. The walk is
+   A/Bz/A/I_strspnw.v isspn_spec (from 0x43a30 to the return); its two Section hypotheses are discharged by
+   A/Bz/A/R_isPoisoned.v rip_proof (the range check) and A/Prog/strspn_wrap_sp.v sp_proof (musl's strspn at 0x9af08).
    - pre side: RtBzAdapt.v turns our premises into the walk's (stack window, bytes, guard pair, range checks,
      separation from the callee's window) and RtBzClean.v moves them to the cleaned store; the interceptor's fixed
-     cells (I_strspnw.v icells_sp and the asan-inited flag 0xb1d98) are read here from the record's constant table,
+     cells (I_strspnw.v icells_sp and the asan-inited flag 0xaccd8) are read here from the record's constant table,
      as RtLStrncmp.v reads the strncmp interceptor's;
    - post side: the walk writes only its stack window, so RtBzAdaptP.art_post_ro_clean gives our art_post, with
      RtBzPre.bz_window on the walk's munch;
@@ -53,7 +53,7 @@ Qed.
 Lemma amem_top : forall p n, amem_range p n -> p + n <= 2 ^ 47.
 Proof. intros p n H. unfold amem_range, kLowMemEnd, kHighMemBeg, kHighMemEnd in H. lia. Qed.
 
-(* ---- the strspn interceptor's fixed cells (I_strspnw.v:38) and the asan-inited flag ---- *)
+(* ---- the strspn interceptor's fixed cells (I_strspnw.v:39) and the asan-inited flag ---- *)
 Section k. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable B : asyms.
 Hypothesis TB : SegBSyms B.

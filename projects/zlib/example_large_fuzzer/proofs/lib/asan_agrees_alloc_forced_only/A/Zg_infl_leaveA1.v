@@ -1,0 +1,257 @@
+(* Moved from the 1.3.1 proof onto the 1.4 inflate: pcs by the linked 1.3.1 -> 1.4 maps, the home register permutation, the frame's junk slots, the field map. *)
+(* reloc-zl14c 1deae4760bd9a82bd9971f42b4a7f6bc *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs. *)
+(* reloc_lits: moved to the unpatched link (asan) *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.P Require Z_infl_defs Z_infl_defs2 Z_infl_leave Z_infl_leave2 Z_adler32 Zg_infl_defs.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZProg ZIface ZChecksum AdlerModel DeflateLz InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib
+  RefInflateArms RefInflateSafeS2 RefInflateSafeOK3 RefInflate_runA.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit Z_adler32.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit Z_dimgA Z_iimgA Z_infl_defsA Z_infl_lvkitA Zg_infl_leaveA Zg_infl_defsA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.example_large_fuzzer.lib.asan_agrees_alloc_forced_only.Lib.Step.slia ::= islia.
+Local Notation wz := (Z_to_bv 64).
+Notation lv_condv := Z_infl_leave2.lv_condv.
+
+Ltac sb_fix := lazymatch goal with
+  | |- evt _ _ (MS _ _ _ _ _ (write_to_mem _ _ (le1 (Z_to_bv 64 ?z))) _) => rewrite (le1_lit z); mem_after_store
+  end.
+Ltac ls := lstep; try sb_fix.
+
+Section LEAVE1.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+
+Lemma leaveA_dt : forall X w Σ ms,
+  ILVJ RT X w Σ ms -> ix_ok X -> IΣ RT X Σ ->
+  0 <= is_bits (w_s w) < 64 -> 0 <= is_last (w_s w) <= 1 -> 16180 <= is_mode (w_s w) <= 16211 -> 0 <= is_wsize (w_s w) <= 32768 ->
+  (is_window_blk (w_s w) <> None -> ix_hasw X = true) -> 0 <= ir_put (w_r w) <= Z.of_nat (length (ix_rest0 X)) ->
+  evt asegs (ILVA RT X w Σ PC_LV_WIN (wz (is_wsize (w_s w))) (wz (is_mode (w_s w)))) ms.
+Proof using AF.
+  intros X [s c r] Σ ms HL XO HS RBt RLs RMd RWs Pwin PR. cbn [w_s w_c w_r] in *.
+  destruct HL as (x22 & x5 & x6 & x11 & x12 & x13 & x14 & x15 & x16 & x17 & x19 & x31 & x28 & x7 & F & fc & m & -> & HMEM & HA0).
+  pose proof HMEM as ((r0 & retw & v488 & v504 & j0 & j112 & j512 & j520 & Ei & Eo & Ep & FRM) & SAV & FAK & STK & [ZS ST] & ZSH & IN & OUT & MI & CPA & WM0). clear HMEM.
+  unfold iframe_cells, islots in FRM. cbv zeta in FRM. cbn [w_s w_c w_r] in *. rewrite Ei, Eo, Ep in FRM.
+  pose proof (xo_stack _ XO) as XSt. pose proof (xo_state _ XO) as XAs. pose proof (xo_lay _ XO) as XLay. unfold apart, sh_apart in XLay.
+  pose proof HS as (LV & FRS & SP0).
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  pose proof (shad_range (il_S (ix_L X)) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+  pose proof (munch_refl [(il_S (ix_L X), il_S (ix_L X) + 112)] m) as MU. pose proof (wmono_refl asegs m) as WM.
+  assert (IN' : In (il_As (ix_L X), 7176) (rt_live RT Σ)) by (rewrite LV; exact (proj2 (proj2 (proj2 XAs)))).
+  assert (AM : forall m', munch [(il_S (ix_L X), il_S (ix_L X) + 112)] m m' -> wmono asegs m m' -> ART RT Σ m').
+  { intros m' MU' WM'. apply (ART_of_munch RT AF Σ m m' [(il_S (ix_L X), il_S (ix_L X) + 112)] (ix_lo X) HA0); [rewrite SP0; lia| exact MU'| exact WM'|].
+    destruct (xo_sf _ XO) as (INf & F1 & F2).
+    apply wclient_cons; [| apply wclient_nil]. intros x Hx. right; right; right; left. exists (ix_sf X), (ix_sk X). rewrite FRS. unfold ix_frames. split; [right; exact INf| lia]. }
+  destruct ST as [GA GT Gl Gw Gc GW ARR LAY]. unfold isA, isA_cells in GA. cbn [Z_irep.win_addr ZG_irep.cp_addr] in GA.
+  destruct ZS as (p1 & p2 & dt & p3 & resv & ZS). unfold izs_call_cells, izs_priv_cells in ZS.
+  cbn [app ii_zcalloc ii_zcfree haII Z_irep.il_As Z_irep.il_NI Z_irep.il_NO imsg_ptr] in ZS.
+  zhide.
+  unfold PC_LV_J.
+
+  zs. zs. zs. if_false.
+  zs. zs. zs. zs. zs. zs. zs. if_false.
+  zs. zs. zs. if_false.
+
+  zs. zs. zs. zs. zs. zs. if_false.
+
+  zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs. zs.
+  zs. zs. zs. zs. zs.
+
+  zs. zs. zs. if_false. zs.
+  apply evt_done. eapply ILVA_intro; ired; try reflexivity; try exact (AM _ MU WM).
+  lv_close_imeml m c.
+Qed.
+
+Lemma leaveA_decide : forall X w Σ ms,
+  ILVA RT X w Σ PC_LV_WIN (wz (is_wsize (w_s w))) (wz (is_mode (w_s w))) ms -> ix_ok X ->
+  16180 <= is_mode (w_s w) <= 16211 -> 0 <= is_wsize (w_s w) <= 32768 -> 0 <= ir_out (w_r w) - ir_left (w_r w) < 2^31 ->
+  0 <= ir_left (w_r w) < 2^31 -> 0 <= ir_out (w_r w) < 2^31 -> 0 <= ix_flush X <= 4 ->
+  evt asegs (fun ms' => exists x11 x12,
+      ILVA RT X w Σ (if lv_condv (ix_flush X) (is_mode (w_s w)) (is_wsize (w_s w)) (ir_out (w_r w) - ir_left (w_r w)) then PC_LV_CALL else PC_LV_TAIL) x11 x12 ms') ms.
+Proof using.
+  intros X [s c r] Σ ms HL XO RM RW RO RL ROUT RF. cbn [w_s w_c w_r] in *.
+  destruct HL as (x22 & x5 & x6 & x13 & x14 & x15 & x16 & x17 & x19 & x31 & x28 & x7 & F & fc & m & -> & HMEM & HA0).
+  pose proof HMEM as ((r0 & retw & v488 & v504 & j0 & j112 & j512 & j520 & Ei & Eo & Ep & FRM) & _).
+  unfold iframe_cells, islots in FRM. cbv zeta in FRM. cbn [w_s w_c w_r] in *. rewrite Ei, Eo, Ep in FRM.
+  pose proof (xo_stack _ XO) as XSt.
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  unfold Z_infl_leave2.lv_condv, BAD, CHECK, Z_FINISH, PC_LV_WIN, PC_LV_CALL, PC_LV_TAIL.
+  zs. br_cases K.
+  -
+    replace (is_wsize s =? 0) with true by (symmetry; apply Z.eqb_eq; lia). cbn [negb orb].
+    zs. zs. br_cases K1.
+    +
+      replace (ir_out r - ir_left r =? 0) with true by (symmetry; apply Z.eqb_eq; lia). cbn [negb andb].
+      apply evt_done. do 2 eexists. eapply ILVA_intro; try reflexivity; [exact HMEM| exact HA0].
+    + replace (ir_out r - ir_left r =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb andb].
+      zs. zs. zs. br_cases K2.
+      *
+        replace (is_mode s <? 16209) with false by (symmetry; apply Z.ltb_ge; lia). cbn [andb].
+        apply evt_done. do 2 eexists. eapply ILVA_intro; try reflexivity; [exact HMEM| exact HA0].
+      * replace (is_mode s <? 16209) with true by (symmetry; apply Z.ltb_lt; lia). cbn [andb].
+        zs. zs. zs. br_cases K3.
+        --
+           replace (ix_flush X =? 4) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb]. rewrite orb_true_r.
+           apply evt_done. do 2 eexists. eapply ILVA_intro; try reflexivity; [exact HMEM| exact HA0].
+        -- replace (ix_flush X =? 4) with true by (symmetry; apply Z.eqb_eq; lia). cbn [negb]. rewrite orb_false_r.
+           zs. zs. zs. br_cases K4.
+           ++ replace (is_mode s <? 16206) with true by (symmetry; apply Z.ltb_lt; lia).
+              apply evt_done. do 2 eexists. eapply ILVA_intro; try reflexivity; [exact HMEM| exact HA0].
+           ++ replace (is_mode s <? 16206) with false by (symmetry; apply Z.ltb_ge; lia).
+              apply evt_done. do 2 eexists. eapply ILVA_intro; try reflexivity; [exact HMEM| exact HA0].
+  - replace (is_wsize s =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb orb].
+    apply evt_done. do 2 eexists. eapply ILVA_intro; try reflexivity; [exact HMEM| exact HA0].
+Qed.
+
+Lemma leaveA_callpre : forall X w Σ x11 x12 ms,
+  ILVA RT X w Σ PC_LV_CALL x11 x12 ms -> ix_ok X -> ic_next_out (w_c w) = ir_put (w_r w) -> 0 <= ir_put (w_r w) <= Z.of_nat (length (ix_rest0 X)) ->
+  evt asegs (ILVC RT X w Σ) ms.
+Proof using.
+  intros X [s c r] Σ x11 x12 ms HL XO ENO RP. cbn [w_s w_c w_r] in *.
+  destruct HL as (x22 & x5 & x6 & x13 & x14 & x15 & x16 & x17 & x19 & x31 & x28 & x7 & F & fc & m & -> & HMEM & HA0).
+  pose proof HMEM as ((r0 & retw & v488 & v504 & j0 & j112 & j512 & j520 & Ei & Eo & Ep & FRM) & _ & _ & _ & [ZS _] & ZSH & _).
+  unfold iframe_cells, islots in FRM. cbv zeta in FRM. cbn [w_s w_c w_r] in *. rewrite Ei, Eo, Ep in FRM.
+  pose proof (xo_stack _ XO) as XSt. pose proof (xo_lay _ XO) as (S0 & S8 & SLO & _). pose proof (xo_no _ XO) as XNo.
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  pose proof (shad_range (il_S (ix_L X)) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+  destruct ZS as (p1 & p2 & dt & p3 & resv & ZS). unfold izs_call_cells, izs_priv_cells in ZS.
+  cbn [app ii_zcalloc ii_zcfree haII Z_irep.il_As Z_irep.il_NI Z_irep.il_NO imsg_ptr] in ZS. rewrite ENO in ZS.
+  unfold PC_LV_CALL.
+  zs. zs. zs. if_true. zs. zs. zs. zs. zs.
+  apply evt_done. eapply ILVC_intro; try reflexivity; [exact HMEM| exact HA0].
+Qed.
+
+Lemma leaveA_back : forall X L' K w Σ (t0 t1 t2 s6 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) F fc (m : mem),
+  ix_ok X -> IMEMT X L' K w m -> ART RT Σ m ->
+  evt asegs (ILTA RT X L' K w Σ)
+    (MS (mkR (wz PC_LV_BACK) (wz (ix_spb X)) (ix_gp X) (ix_tp X) t0 t1 t2 (ix_sp X) (wz (ix_spb X)) (wz 0) a1 a2 a3 a4 a5 a6 a7 (wz (il_S (ix_L X))) (wz (ir_left (w_r w))) (wz (ir_out (w_r w) - ir_left (w_r w))) (wz SHB) s6 (wz (ir_ret (w_r w))) (wz (shad (ix_Fr X))) (wz (ix_Fr X)) (wz (il_NI (ix_L X) + ir_next (w_r w))) (wz (ir_have (w_r w))) t3 t4 t5 t6) F (ret_pc (wz PC_LV_BACK)) fc None m (seg_rom asegs)).
+Proof using.
+  intros until m. intros XO HMEM HA0.
+  pose proof HMEM as ((r0 & retw & v488 & v504 & j0 & j112 & j512 & j520 & Ei & Eo & Ep & FRM) & _).
+  unfold iframe_cells, islots in FRM. cbv zeta in FRM. rewrite Ei, Eo, Ep in FRM.
+  pose proof (xo_stack _ XO) as XSt.
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  unfold PC_LV_BACK. rewrite (ret_pc_even 0xa161c) by lia.
+  zs. zs. zs. zs. zs. zs. br_true.
+  apply evt_done. eapply ILTA_intro; try reflexivity; [exact HMEM| exact HA0].
+Qed.
+
+Lemma ILTA_of_ILVA : forall X w Σ x11 x12 ms, ILVA RT X w Σ PC_LV_TAIL x11 x12 ms -> ILTA RT X (ix_L X) (CP X) w Σ ms.
+Proof using.
+  intros X w Σ x11 x12 ms (x22 & x5 & x6 & x13 & x14 & x15 & x16 & x17 & x19 & x31 & x28 & x7 & F & fc & m & -> & HMEM & HA0).
+  eapply ILTA_intro; try reflexivity; [exact HMEM| exact HA0].
+Qed.
+
+Lemma leaveA_tail : forall X L' K w Σ ms,
+  ILTA RT X L' K w Σ ms -> ix_ok X ->
+  0 <= ix_flush X <= 4 -> 0 <= ir_in (w_r w) < 2^32 -> 0 <= ir_have (w_r w) < 2^32 -> 0 <= ir_out (w_r w) < 2^32 -> 0 <= ir_left (w_r w) < 2^32 ->
+  - 2^31 <= ir_ret (w_r w) < 2^31 ->
+  evt asegs (IRETT RT X L' K (ret_model (ix_flush X) (wrap32 (ir_in (w_r w) - ir_have (w_r w))) (wrap32 (ir_out (w_r w) - ir_left (w_r w))) (w_r w)) w Σ) ms.
+Proof using.
+  intros X L' K [s c r] Σ ms HL XO RF RI RH RO RL RR. cbn [w_s w_c w_r] in *.
+  destruct HL as (x22 & x5 & x6 & x1 & x11 & x12 & x13 & x14 & x15 & x16 & x17 & x18 & x19 & x26 & x30 & x31 & x28 & x7 & F & fc & m & -> & HMEM & HA0).
+  pose proof HMEM as ((r0 & retw & v488 & v504 & j0 & j112 & j512 & j520 & Ei & Eo & Ep & FRM) & _).
+  unfold iframe_cells, islots in FRM. cbv zeta in FRM. cbn [w_s w_c w_r] in FRM. cbn [w_s w_c w_r] in Ei, Eo, Ep. rewrite Ei, Eo, Ep in FRM.
+  pose proof (xo_stack _ XO) as XSt.
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  cbn [w_s w_c w_r]. unfold PC_LV_TAIL. do 12 zs.
+  rewrite bufrule_clang by lia.
+  unfold ret_model. change Z_FINISH with 4. change Z_OK with 0.
+  destruct ((((wrap32 (ir_in r - ir_have r) =? 0) && (wrap32 (ir_out r - ir_left r) =? 0)) || (ix_flush X =? 4)) && (ir_ret r =? 0))%bool; cbn [Z.b2z].
+  - zs. br_false. zs. apply evt_done. eapply IRETT_intro; try reflexivity; [exact HMEM| exact HA0].
+  - zs. br_true. apply evt_done. eapply IRETT_intro; try reflexivity; [exact HMEM| exact HA0].
+Qed.
+End LEAVE1.
+
+Definition PC_EPI_1B : Z := 0xa16f0.
+Definition PC_EPI_2 : Z := 0xa171c.
+
+Definition ifake_shF : list cell :=
+  [C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11)); C1 (Z_to_bv 8 (-11))].
+
+Section Epi.
+Variables (X : ictx).
+
+Definition ILE (pc : word) (x22 x5 x6 x1 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 : word)
+    (F : bvmap 5 word) (fc : bv 32) (m : mem) : machine_state :=
+  MS (mkR x1 (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 (ix_sp X) (wz (ix_spb X)) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20
+          (wz SHB) x22 x23 (wz (shad (ix_Fr X))) (wz (ix_Fr X)) x26 x27 x28 x29 x30 x31)
+     F pc fc None m (seg_rom asegs).
+Hypothesis XO : ix_ok X.
+
+Lemma epiA_1a : forall (h0 h22 h2 : word) (x22 x5 x6 x1 x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 : word) F fc (m : mem),
+  rw_cells asegs m (shad (ix_Fr X)) ifake_sh -> rw_cells asegs m (ix_Fr X) [C8 h0; C8 h22; C8 h2] -> mem_inv asegs m ->
+  evt asegs (fun ms => exists (m' : mem) (x11' : word),
+      ms = ILE (wz PC_EPI_1B) x22 x5 x6 x1 (wz (ix_Fr X)) x11' x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 F fc m'
+      /\ munch [(shad (ix_Fr X), shad (ix_Fr X) + 8); (ix_Fr X, ix_Fr X + 8)] m m' /\ wmono asegs m m' /\ mem_inv asegs m'
+      /\ rw_cells asegs m' (shad (ix_Fr X)) ifake_shF /\ rw_cells asegs m' (ix_Fr X) [C8 (wz 1172321806); C8 h22; C8 h2])
+    (ILE (wz PC_EPILOGUE) x22 x5 x6 x1 (wz (ix_Fr X)) x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 F fc m).
+Proof using XO.
+  intros until m. intros SHF HDR MI. unfold ILE, ifake_sh, ifake_shF in *.
+  pose proof (xo_fr _ XO) as (F0 & F32 & FLO & FSEG & _). pose proof (xo_stack _ XO) as XSt.
+  pose proof (shad_range (ix_Fr X) ltac:(lia)) as SRF. unfold SHB, K_HIGH_SHADOW_hi in SRF.
+  unfold shad, SHB in *.
+  assert (SEPH : ix_Fr X + 64 <= ix_Fr X / 8 + 2147450880 \/ ix_Fr X / 8 + 2147450880 + 8 <= ix_Fr X) by (clear - F0 FSEG; Z.div_mod_to_equations; lia).
+  pose proof (munch_refl [(ix_Fr X / 8 + 2147450880, ix_Fr X / 8 + 2147450880 + 8); (ix_Fr X, ix_Fr X + 8)] m) as MU.
+  pose proof (wmono_refl asegs m) as WM.
+  assert (EUF : bv_unsigned (wz (ix_Fr X)) = ix_Fr X) by (apply unsigned_lit; lia).
+  zhide. unfold PC_EPILOGUE, PC_EPI_1B.
+  lstep. ls. lstep. lstep. lstep. lstep. if_false. lstep.
+  ls. ls. ls. ls. ls. ls. ls. ls.
+  apply evt_done. do 2 eexists. split; [reflexivity|].
+  split; [replace (ix_Fr X / 8 + 2147450880 + 8) with (ix_Fr X / 8 + 2147450888) in MU by lia; exact MU|]. split; [exact WM|]. split; [assumption|]. split; assumption.
+Qed.
+
+Lemma epiA_1b : forall (fl : Z) (x : byte) (x22 x5 x6 x1 x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 : word) F fc (m : mem),
+  0 < fl < 2^47 -> ro_cells asegs m (ix_Fr X + 56) [C8 (wz fl)] -> rw_cells asegs m fl [C1 x] -> mem_inv asegs m ->
+  evt asegs (fun ms => exists (m' : mem),
+      ms = ILE (wz PC_EPI_2) x22 x5 x6 x1 (wz fl) x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 F fc m'
+      /\ munch [(fl, fl + 1)] m m' /\ wmono asegs m m' /\ mem_inv asegs m' /\ rw_cells asegs m' fl [C1 (Z_to_bv 8 0)])
+    (ILE (wz PC_EPI_1B) x22 x5 x6 x1 (wz (ix_Fr X)) x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 F fc m).
+Proof using XO.
+  intros until m. intros FL0 FLP FLC MI. unfold ILE in *.
+  pose proof (xo_fr _ XO) as (F0 & F32 & FLO & FSEG & _). pose proof (xo_stack _ XO) as XSt.
+  pose proof (munch_refl [(fl, fl + 1)] m) as MU. pose proof (wmono_refl asegs m) as WM.
+  assert (EUF : bv_unsigned (wz (ix_Fr X)) = ix_Fr X) by (apply unsigned_lit; lia).
+  assert (EFL : bv_unsigned (wz fl) = fl) by (apply unsigned_lit; lia).
+  zhide. unfold PC_EPI_1B, PC_EPI_2.
+  lstep. ls. lstep.
+  apply evt_done. eexists. split; [reflexivity|].
+  split; [exact MU|]. split; [exact WM|]. split; [assumption| assumption].
+Qed.
+
+Lemma epiA_2 : forall (x22 x5 x6 x1 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 : word) F fc (m : mem),
+  rw_cells asegs m (bv_unsigned (ix_sp X) + -104) (isaved_cells X) -> mem_inv asegs m ->
+  evt asegs (fun ms => exists (t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word),
+      ms = MS (mkR (ix_ra X) (ix_sp X) (ix_gp X) (ix_tp X) t0 t1 t2 (ix_s0 X) (ix_s1 X) x23 a1 a2 a3 a4 a5 a6 a7 (ix_s2 X) (ix_s3 X) (ix_s4 X) (ix_s5 X) (ix_s6 X) (ix_s7 X) (ix_s8 X) (ix_s9 X) (ix_s10 X) (ix_s11 X) t3 t4 t5 t6)
+              F (ret_pc (ix_ra X)) fc None m (seg_rom asegs))
+    (ILE (wz PC_EPI_2) x22 x5 x6 x1 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x26 x30 x27 x20 x23 x31 x28 x29 x7 F fc m).
+Proof using XO.
+  intros until m. intros SAV MI. unfold ILE, isaved_cells, isaved_regs in *.
+  pose proof (xo_stack _ XO) as XSt.
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  zhide. unfold PC_EPI_2.
+  lstep. lstep. do 13 lstep. lstep. lstep.
+  apply evt_done. do 14 eexists. reflexivity.
+Qed.
+End Epi.

@@ -1,4 +1,4 @@
---- a48f32775de4:proofs/reac-repacer/fuzz_wire/provenance/evidence/depot/mk_glue_ad3d.py
+--- theorem-labs/oss-verify-proofs@6d15d8457aee:projects/reac-repacer/fuzz_wire/proofs/provenance/evidence/depot/mk_glue_ad3d.py
 +++ depot-B/mk_glue_ad3d.py
 @@ -10,20 +10,31 @@
  module paths mapped to this unit. Above the Require lines it copies KNOCK_AF0R's own Copyright and SPDX lines (its
@@ -8,7 +8,7 @@
 -import sys
 +line and an SPDX line, and lines 312-318 are exactly the lemma (header `Lemma env_agree_Ereg_app` ... `Qed.`).
 +--image B: lib/B/YD3dEnv.v for B/YD3d.v, from KNOCK_AF0R = knock's image-B twin proofs/libreac/fuzz_knock/lib/AU/YF0r.v at
-+88154566652a, whose lemma is lines 313-319 (the same seven lines). --unit-mod M: the unit's lib module path (default
++a commit, whose lemma is lines 313-319 (the same seven lines). --unit-mod M: the unit's lib module path (default
 +OssFuzzTheorems.Proofs.reac_repacer.fuzz_wire.lib); the Requires name M.Reusable."""
 +import os, sys
  

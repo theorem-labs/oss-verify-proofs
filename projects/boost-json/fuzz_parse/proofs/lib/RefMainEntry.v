@@ -1,5 +1,6 @@
 (* Machine-generated data computed from the task's compiled program image (decoder-built tables and encoded data blocks); may contain fragments of third-party object code - see NOTICE. No Anthropic licence header applies to this file. *)
 (* Modified by Theorem Labs, 2026-11: launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision, the launch input as a ProcInput. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, a sentence that this made unclear is clear again, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -135,7 +136,7 @@ Section MainEntry.
      i.e. everything from sp0 - stack_max_size.  THAT IS FALSE AT THIS REVISION: the model
      certifies writes only from MemSplit.wok_lo sp0 = bv_unsigned sp0 + stack_window_reach
      - stack_max_size (MemSplit.v:137-138), which is 2,244,095 bytes higher.  Measured, not
-     inferred: a farm round's UNCLOSED-GOAL probe printed
+     inferred: a build-cluster round's UNCLOSED-GOAL probe printed
        (bv_unsigned sp0 + 2244095 - 8*1024*1024 <= bv_unsigned sp0 + -8388608 + d)
      as the obligation main_entry_store_ok_win could not discharge.  8388608 is the
      zero-filled window here, not stack_max_size's other meaning, so it is the occurrence
@@ -158,7 +159,7 @@ Section MainEntry.
   (* LPS-revision port.  Same stale window as kn_stack's KWr, in both KDisj entries:
      the encoded form claimed the stack write window as [sp0 - 8388608, sp0), where the
      model now certifies only from MemSplit.wok_lo sp0 = sp0 + stack_window_reach
-     - stack_max_size (MemSplit.v:137-138; measured by a farm round's
+     - stack_max_size (MemSplit.v:137-138; measured by a build-cluster round's
      UNCLOSED-GOAL probe).  Written symbolically, not as 6144513.
      A KReplay/CDef blob is never re-encoded, so the definition is written out (rule 11).
      RULE 22: every other literal below is read from THIS file's own zQ string, decoded
@@ -186,7 +187,7 @@ Section MainEntry.
      KAlign (EVar 3) 8; KAlign (EVar 4) 8;
      (* THE WHOLE TABLE MOVED, and this is the third and largest staleness site this lane
         has found inside an encoded definition.  MEASURED, not inferred: the Print probe
-        in a farm round dumped the revision's auxv_entries, which is
+        in a build-cluster round dumped the revision's auxv_entries, which is
           0 AT_SYSINFO_EHDR  1..8 the eight cache words  9 AT_MINSIGSTKSZ
           10 AT_HWCAP  11 AT_PAGESZ  12 AT_CLKTCK  13 AT_PHDR  14 AT_PHENT  15 AT_PHNUM
           16 AT_BASE  17 AT_FLAGS  18 AT_ENTRY  19 AT_UID  20 AT_EUID  21 AT_GID
@@ -387,7 +388,7 @@ Section KnowProofs.
   (* LPS-revision port.  The revision's auxv_words takes the hwcap OFF THE ProcInput
      (`in_hwcap inp`), where the pre-revision one took the ambient `a_hwcap` directly, so
      the AT_HWCAP value bullet needs the same bridge Hargv/Hve' already give for argv and
-     envp.  MEASURED, not guessed: the UNCLOSED-AUXV probe in a farm round
+     envp.  MEASURED, not guessed: the UNCLOSED-AUXV probe in a build-cluster round
      printed exactly
        Some (word_to_le_bytes 8 (in_hwcap inp)) = Some (word_to_le_bytes 8 a_hwcap).
      IT IS NOT A PREMISE THE TOP CANNOT MEET, which is the test that governs: MainOpen and
@@ -398,7 +399,7 @@ Section KnowProofs.
   Hypothesis ME : main_entry inp mbase entry sp0 rdraw tid regs mem.
   (* LPS-revision port.  The stack-reading helpers moved into RefLayout.v's Section Layout
      and ArgvEnv's, which thread the LAUNCH as well as the stack: their exported types, read
-     off a farm round's About probe rather than inferred, are
+     off a build-cluster round's About probe rather than inferred, are
        read_argc_w    segs v inp mbase ph entry sp brk draw  Hvl Hlau Hhi
        read_argv_ptr_w segs v inp mbase ph entry sp brk draw Hva Hvl Hlau Hlo Hhi k Hk
        read_argv_null segs v inp mbase ph entry sp brk rdraw Hvl Hlau Hhi
@@ -421,12 +422,12 @@ Section KnowProofs.
   (* LPS-revision port.  These replays applied the pre-revision forms from inside the replay
      program; a KReplay blob is never re-encoded, so each is REPLACED BY AN EXPLICIT PROOF
      (rule 11).  Statement AND tactic text: boost-beast/http_request's
-     proofs/lib/RefMainEntry.v:291-327
+     proofs/lib/RefMainEntry.v:327-337
      -- the PLAIN-TEXT TWIN of this encoded file -- with the argument lists re-threaded to
-     each definition's new generalisation set.  Nothing is taken from beast below :327. *)
+     each definition's new generalisation set.  Nothing is taken from beast below :337. *)
   (* LPS-revision port.  The stack readers now state their argv premise over the
      ProcInput (`valid_argv (in_argv inp)`), where the pre-revision form took it over the
-     section's `av`; `Hargv` is exactly the bridge (a farm round named this
+     section's `av`; `Hargv` is exactly the bridge (a build-cluster round named this
      at line 415).  Stated once rather than inline at each use. *)
   Lemma kva : valid_argv (in_argv inp). Proof. rewrite Hargv. exact Hva. Qed.
   Lemma kp_lo : (0x7fff80000000 <= bv_unsigned sp0)%Z. Proof. exact (proj1 Hvsp). Qed.
@@ -445,7 +446,7 @@ Section KnowProofs.
      untouched.  Tactic text: a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:329-364, the plain-text
      twin, with every argument list taken from the types the About probe printed in
-     a farm round -- not inferred.  v is Sv48 and ph is RPH, as explained
+     a build-cluster round -- not inferred.  v is Sv48 and ph is RPH, as explained
      at the Section header. *)
   Lemma know_stack : know_ok RSEGS E mem kn_stack.
   Proof.
@@ -456,7 +457,7 @@ Section KnowProofs.
     - split; [lia | exact Hal].
     - lia.
     (* the KWr bullet's own range side: the window is now symbolic, so lia must be shown
-       stack_window_reach and stack_max_size here too (a farm round put the
+       stack_window_reach and stack_max_size here too (a build-cluster round put the
        first error at this line's `lia`, chars 14-17, after the window fix cleared the one
        below it).  Separate try-unfolds then a tactic that must close. *)
     - split; [try unfold stack_window_reach; try unfold stack_max_size; lia|]. intros d m Hd Hm.
@@ -466,7 +467,7 @@ Section KnowProofs.
          bv_unsigned sp0 + stack_window_reach - stack_max_size (MemSplit.v:137-138), so
          stack_window_reach has to be unfolded too or lia is handed a name it cannot see
          through and answers "Cannot find witness" -- which reads as an arithmetic failure
-         about the node and is not one (a farm round, line 354 chars
+         about the node and is not one (a build-cluster round, line 354 chars
          128-131, i.e. the trailing lia, counted against the line).
          Separate `try unfold`s followed by a tactic that MUST close, so a unfold that
          finds nothing cannot silently become the step. *)
@@ -475,7 +476,7 @@ Section KnowProofs.
            stated with the names, so unfolding only the goal leaves lia comparing an
            unfolded conclusion with folded hypotheses.  The probe printed exactly
            `0 <= bv_unsigned sp0 + (2244095 - 8*1024*1024) + d < 2 ^ 64`
-           (a farm round), which is immediate from kp_lo once d's own
+           (a build-cluster round), which is immediate from kp_lo once d's own
            bound is in the same vocabulary. *)
         rewrite u_small by (try unfold stack_window_reach, stack_max_size in *; lia);
         try unfold MemSplit.wok_lo, stack_window_reach, stack_max_size in *; lia.
@@ -485,7 +486,7 @@ Section KnowProofs.
       pose proof (read_argc_w RSEGS Sv48 inp mbase RPH entry sp0 brk rdraw Hvl Hlau) as Hr. unfold wmem in Hr.
       rewrite Hr by (unfold sp_window_hi; lia).
       (* argcN is over the ProcInput at this revision, so the goal closes with Hargv
-         rather than by reflexivity: a farm round printed
+         rather than by reflexivity: a build-cluster round printed
          Unable to unify "Some (word_to_le_bytes 8 (Z_to_bv 64 2))"
                     with "Some (word_to_le_bytes 8 (argcN inp))".
          Same move as reg_case's me_s1/me_a0 arms. *)
@@ -500,7 +501,7 @@ Section KnowProofs.
       unfold wmem in Hr. rewrite w_add_nat in Hr. change (Z.of_nat (8 + 8 * 0)) with 8%Z in Hr.
       (* read_argv_ptr_w's conclusion is over the ProcInput's own argv/envp at this
          revision, where p0 is stated over the section's av/ev
-         (a farm round, line 424: p0 … vs cat_argv_ptr … (in_argv inp)
+         (a build-cluster round, line 424: p0 … vs cat_argv_ptr … (in_argv inp)
          (in_envp inp) …).  Hargv/Hve' are the bridge. *)
       rewrite Hargv, Hve' in Hr.
       rewrite Hr. unfold p0. rewrite n_to_le_8_spec. reflexivity.
@@ -543,7 +544,7 @@ Section KnowProofs.
     /\ (Z.of_nat (auxv_off av envv) + Z.of_nat (auxv_size (kb_rseq (in_kernel inp))) <= 2240000)%Z.
   Proof.
     pose proof kp_lo. pose proof kp_hi.
-    (* Helper arities read off the About probe (a farm round), not inferred:
+    (* Helper arities read off the About probe (a build-cluster round), not inferred:
          auxv_off_bound inp mbase ph entry sp brk rdraw
          lay_bsb_len  v inp mbase ph entry sp brk rdraw Hvl Hlau
        and both conclusions are now stated over the ProcInput's own argv/envp, so Hargv and
@@ -573,7 +574,7 @@ Section KnowProofs.
     rewrite krnd. repeat split; try assumption; try lia.
   Qed.
 
-  (* LPS-revision port.  a farm round named THIS STATEMENT, not its replay:
+  (* LPS-revision port.  a build-cluster round named THIS STATEMENT, not its replay:
        "auxvp of type ProcInput -> word -> word cannot be applied to sp0 a0s path envv".
      A CDef/KReplay blob is never re-encoded, so the lemma is written out (rule 11).  The
      encoded string was decoded symbol by symbol before anything was written, and it says
@@ -584,7 +585,7 @@ Section KnowProofs.
      which is character-for-character boost-beast's plain-text twin at
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:389-402.  TWO things moved
-     and both are read off the About probe (a farm round), not inferred:
+     and both are read off the About probe (a build-cluster round), not inferred:
        auxvp      ProcInput -> word -> word                     (was sp0 a0s path envv)
        auxv_words LaunchAuxv -> PhdrInfo -> word -> word -> word -> word -> word -> word
                                                                 (RefLayout.v:110)
@@ -592,7 +593,7 @@ Section KnowProofs.
      (RefLayout.v:354), so the two cannot drift apart.
      THE BOUND MOVES FROM 20 TO 50, and that is a WIDENING, never a narrowing: the
      encoded `j < 20` covered the pre-revision 10-pair vector, and the revision's table
-     (printed by a farm round) puts the slots kn_auxv claims as far out
+     (printed by a build-cluster round) puts the slots kn_auxv claims as far out
      as word 49.  50 is still a sound INSTANCE of read_auxv_word's own
      `j < 2 * auxv_count (kb_rseq (in_kernel inp))`, which is 54 when kb_rseq is false
      and 58 when it is true, so the instance is discharged below from kb_rseq's own case
@@ -623,7 +624,7 @@ Section KnowProofs.
   Qed.
 
   (* The auxv list the revision builds is a literal 26-pair cons list followed by an
-     la_rseq-dependent tail and AT_NULL (printed by a farm round), so
+     la_rseq-dependent tail and AT_NULL (printed by a build-cluster round), so
      `nth j` reduces through the literal prefix for every j this file claims (max 49)
      WITHOUT touching the rseq branch -- which is why kb_rseq stays free here.  The cbn
      list has to name auxv_entries, app and flat_map, not just nth, or nothing reduces. *)
@@ -644,7 +645,7 @@ Section KnowProofs.
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:411-425, re-threaded.
      One addition over the twin: kn_auxv's two KDisj entries now carry the window
      symbolically, so the names have to be unfolded IN HYPOTHESES TOO before lia -- the
-     lesson a farm round..be135b paid four rounds for on know_stack. *)
+     lesson that commit be135b paid four rounds for on know_stack. *)
   Lemma know_auxv : know_ok RSEGS E mem kn_auxv.
   Proof.
     pose proof kp_lo as Hlo. pose proof kp_hi as Hhi. pose proof kp_al as Hal.
@@ -672,14 +673,14 @@ Section KnowProofs.
   Lemma D_main_auxvp : forall segs,
     rdn segs (D_main inp sp0 rdraw tid) (Z_to_bv 64 0x12b950) 8
     = Some (word_to_le_bytes 8 (auxvp inp sp0)).
-  (* LPS-revision port.  a farm round named this replay: it applies
+  (* LPS-revision port.  a build-cluster round named this replay: it applies
      `envp_w sp0 av`, and RefStartupDefs.v's Section Defs now exports envp_w/auxv_w over
      the ProcInput (`envp_w inp sp0`).  A blob is never re-encoded, so the proof is
      written out (rule 11); tactic text from the plain-text twin
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:434-439, with auxv_w
      added to the unfold list because `auxvp` is one indirection deeper here
-     (RefMainEntry.v:120, `auxvp := auxv_w inp sp0`).  The statement is untouched. *)
+     (RefMainEntry.v:122, `auxvp := auxv_w inp sp0`).  The statement is untouched. *)
   Proof.
     intros segs. pose proof (u64_range tid). pose proof kp_lo. pose proof kp_hi.
     (* RULE 15: the donor's unfold list is checked against THIS cone before use.  beast
@@ -706,13 +707,13 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntry ()) ["KnowProofs"] "##G,h01Hh14__x1h24__
   (* [comment removed for export] *)
   Lemma kimg_ok : forall lo hi, D_main_missb lo (Z.to_nat (hi - lo)) = true -> (lo <= hi)%Z -> (hi <= 0x12d000)%Z ->
     kentry_ok RSEGS E mem (KImg lo hi).
-  (* LPS-revision port.  a farm round named this replay: it applies
+  (* LPS-revision port.  a build-cluster round named this replay: it applies
      `D_main sp0 av envv a_hwcap rdraw tid`, the pre-revision 6-argument form, and
      RefStartupDefs.v:191 now reads `D_main inp sp0 rdraw tid`.  Written out (rule 11);
      tactic text from the plain-text twin
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:465-474, re-threaded to
-     this file's OWN already-ported D_main_none (:55, whose argv premise is over
+     this file's OWN already-ported D_main_none (:48-52, whose argv premise is over
      `in_argv inp`, hence kva) and to RefStartup.v:351's main_entry_mem_data.
      The statement, including the 0x12d000 bound, is untouched. *)
   Proof.
@@ -739,14 +740,14 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntry ()) ["KnowProofs"] "##G,h01Hh14__x1h24__
   Ltac kw_mem L := kw_pre; rewrite (L RSEGS); try reflexivity.
 
   Lemma know_image : know_ok RSEGS E mem kn_image.
-  (* LPS-revision port.  a farm round named this replay: it applies
+  (* LPS-revision port.  a build-cluster round named this replay: it applies
      `D_main sp0 av envv a_hwcap rdraw tid`, the pre-revision form.  Written out (rule 11),
      shape from the plain-text twin
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:487-507.  The bullets
      below are NOT transcribed from beast: boost-json's kn_image is a different list with
      its own addresses, so only the LEADING TACTIC is ported; the nine bullets were then
-     read off rule 3o-FINAL's one-round all-goals probe (a farm round),
+     read off rule 3o-FINAL's one-round all-goals probe (a build-cluster round),
      which printed every remaining goal at once.  Every address below is this file's own. *)
   Proof.
     pose proof kp_lo as Hlo. pose proof kp_hi as Hhi. pose proof (u64_range tid) as Ht.
@@ -756,7 +757,7 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntry ()) ["KnowProofs"] "##G,h01Hh14__x1h24__
       cbn [kentry_ok a_base a_off edenot]; rewrite ?ke3, ?ke5, ?ke38, ?ke39;
       unfold flat, estart, elenZ; cbn [a_base a_off edenot];
       rewrite ?(u_small 0) by lia; cbn [Z.add].
-    (* The nine goals the probe printed in a farm round, in order, with
+    (* The nine goals the probe printed in a build-cluster round, in order, with
        boost-json's OWN addresses (RULE 22 -- beast's are different and are not used):
          1019904 .. +212992 the writable image window  (0xf9000, 0x34000, hi 0x12d000)
          1095152 D_main_self   1095184 tid   1095336 canary   1226488 guard
@@ -771,7 +772,7 @@ ltac2:(KReplay.run1z (kr_t_RefMainEntry ()) ["KnowProofs"] "##G,h01Hh14__x1h24__
         | rewrite u_small by lia; lia | rewrite u_small by lia; lia].
     - kw_data (D_main_self inp sp0 rdraw tid).
       (* main_entry_tid/main_entry_guard generalise Hlo as well (their Section Facts
-         hypothesis `0x7fff80000000 <= bv_unsigned sp0`); a farm round
+         hypothesis `0x7fff80000000 <= bv_unsigned sp0`); a build-cluster round
          named the slot. *)
     - kw_mem (main_entry_tid inp mbase entry sp0 rdraw tid Hlo regs mem ME).
     - kw_data (D_main_canary inp sp0 rdraw tid); rewrite ?ke39; reflexivity.
@@ -796,13 +797,13 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntry ()) ["KnowProofs"] "h01Ah11Hh21Ph32l1h42l
     /\ (bv_unsigned sp0 <= bv_unsigned (cat_argv_ptr (ed_top rdraw) av envv (in_execfn inp) k))%Z
     /\ (bv_unsigned (cat_argv_ptr (ed_top rdraw) av envv (in_execfn inp) k) <= bv_unsigned sp0 + 2107576)%Z   (* [comment removed for export] *)
     /\ (Z.of_nat (length (nth k av [])) <= 131071)%Z.
-  (* LPS-revision port.  a farm round named this replay at `lay_bsb_nw`,
+  (* LPS-revision port.  a build-cluster round named this replay at `lay_bsb_nw`,
      the last of the pre-revision argument lists in the file.  Written out (rule 11);
      tactic text from the plain-text twin
      a donor tree
      :projects/boost-beast/http_request/proofs/lib/RefMainEntry.v:521-538.  Every one of
      the seven helper argument lists below is READ OFF the About probe in
-     a farm round, not inferred, and they do not all take the same
+     a build-cluster round, not inferred, and they do not all take the same
      prefix -- argv_ptr_bounds_at takes no ph and no entry, struct_av_bound takes no
      launch hypotheses, argv_str_len takes only inp and its argv premise:
        lay_bsb_nw          v inp mbase ph entry sp brk rdraw Hvl Hlau Hsp_hi
@@ -814,7 +815,7 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntry ()) ["KnowProofs"] "h01Ah11Hh21Ph32l1h42l
      All of them now state their conclusions over `in_argv inp` / `in_envp inp`, where
      this section's statement is over av/envv.  THE BRIDGE GOES ON THE GOAL, not on the
      hypotheses: `rewrite ?H in H1, H2, …` left them untouched and cost two rounds
-     (a farm round and another farm round both printed the same unclosed
+     (a build-cluster round and another build-cluster round both printed the same unclosed
      side goal, and `exact B1` missed it because B1 was still in inp form -- `in_argv inp`
      is not CONVERTIBLE to av, only propositionally equal).  One `rewrite <- Hargv,
      <- Hve'` on the goal puts the whole statement in the helpers' vocabulary and every
@@ -834,10 +835,10 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntry ()) ["KnowProofs"] "h01Ah11Hh21Ph32l1h42l
     rewrite <- Hargv, <- Hve'.
     repeat split.
     (* The first side goal is B1's statement.  It takes BOTH branches in general and the
-       `first` is not scaffolding: a farm round showed that after the
+       `first` is not scaffolding: a build-cluster round showed that after the
        goal-side bridge it is `lia` that fires here, while before the bridge only
        `exact B1` could have.  Measured by the UNCLOSED-MSTR probes in
-       a farm round and another farm round. *)
+       a build-cluster round and another build-cluster round. *)
     - rewrite (main_entry_rdn_above inp mbase entry sp0 rdraw tid regs mem ME)
         by (first [ exact B1 | lia ]).
       pose proof (rdn_wmem_stack RSEGS inp mbase RPH entry sp0 rdraw) as Hw.
@@ -848,7 +849,7 @@ ltac2:(KReplay.run1 (kr_t_RefMainEntry ()) ["KnowProofs"] "h01Ah11Hh21Ph32l1h42l
          from a differently shaped helper.  Here it is lay_bsb_len (RefLayout.v:387,
          length <= 2101782), and with Hu's equality, Hsb's layout bound and Hf's
          firstn <= total it gives cat_argv_ptr <= sp0 + 2101782 <= sp0 + 2107576.
-         a farm round named this `lia`. *)
+         a build-cluster round named this `lia`. *)
     - pose proof (lay_bsb_len Sv48 inp mbase RPH entry sp0 brk rdraw Hvl Hlau) as Hl. lia.
     - exact Hlen.
   Qed.

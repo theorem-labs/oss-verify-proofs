@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: changed init_config_eq, mo0, mo0_minv and 6 more; added NX, at_node_lift, bytes_at_app_tail and 36 more; removed run_eq; taken in part from projects/simdjson/fuzz_minifyimpl/proofs/lib/TopLevel.v, line 73. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and the boxed comment that holds the name keeps its edge. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -219,9 +220,9 @@ Qed.
 (* vDSO pair is never executable, so a step that succeeds over [segs]          *)
 (* succeeds over [segs ++ tail] with the same result, and the ROM field,       *)
 (* which no step reads, is carried along.  Ported from fuzz_dump's TopLevel    *)
-(* (farm-compiled there in fuzz_dump-20261104t184617z-3914d1); at_node_lift    *)
-(* follows this tree's [at_node], and impl_lift this tree's two-constructor     *)
-(* [itree].                                                                    *)
+(* (build-cluster-compiled there in fuzz_dump-20261104t184617z-3914d1);        *)
+(* at_node_lift follows this tree's [at_node], and impl_lift this tree's        *)
+(* two-constructor [itree].                                                    *)
 (* ------------------------------------------------------------------------- *)
 
 Lemma fs_app_some : forall segs tail a n s,

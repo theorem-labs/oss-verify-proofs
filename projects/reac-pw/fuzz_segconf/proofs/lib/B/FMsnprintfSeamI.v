@@ -1,12 +1,12 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMsnprintfSeamI.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 5 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); GXA symbol keys kept (0x22e18, 0x34288, 0x7f000400); names: TfibSyms -> SegBSyms. *)
 (* Modified by Theorem Labs, 2026-10: relocated from lib/A/<same path> to fuzz_command.asan-ubsan by the image-B address relocator (the A-to-B address map, keyed by the image maps' symbol names and by code; GXA symbol keys kept), whose check table lists every changed numeral *)
-(* THE GXA SEAM AT fm.asan's MUSL VFPRINTF, INSTANTIATED: FMgxaSeam.fm_vfprintf_seam with fm's three interceptor
+(* THE GXA SEAM AT fuzz_segconf.asan-ubsan's MUSL VFPRINTF, INSTANTIATED: FMgxaSeam.fm_vfprintf_seam with this unit's three interceptor
    call contracts (FMgxa_mem.memcpy_stack_contract_A, FMgxa_mem.memset_stack_contract_A,
-   RT_gxa_strnlen.strnlen_stack_contract_A) and their ready predicates, fm's format family pf_family_ro
-   pf_fm_piece over [0x10000, 0xa6bf8) (the image data below the GOT slot of __stack_chk_guard), and fm's cells:
+   RT_gxa_strnlen.strnlen_stack_contract_A) and their ready predicates, the format family pf_family_ro
+   pf_fm_piece over [0x10000, 0xa3e98) (the image data below the GOT slot of __stack_chk_guard), and this image's cells:
    the stack-protector GOT slot and guard, sn_write and musl vfprintf, each the symbol GXA names (checked by
    vm_compute). READY, the readiness the seam takes, is discharged in FMgxaSeamFm.v, so this file takes no
-   hypothesis for it. No function is proved here: this file instantiates the proved seam. New file. *)
+   hypothesis for it. No function is proved here: this file instantiates the proved seam. The first two lines are the header of plugin-hostd/fuzz_command's lib/B/FMsnprintfSeamI.v, which this file copies, except that line 1 ends on `TfibSyms -> SegBSyms` where that file's ends on `TfibSyms -> CmdBSyms` (this copy renamed CmdBSyms to SegBSyms): its code is that file's with this unit's module paths, its Require lines taking YG0n, YG0f, YG0d and YA0n from lib/B, CmdBSyms renamed SegBSyms and the GOT slot 0xa6bf8 moved to this image's 0xa3e98 (four times). *)
 (* Modified in omx-clap-core/fuzz_manifest: uses fm_vfprintf_seam_closed; READY moved to the per-call store. *)
 (* Modified in omx-clap-core/fuzz_manifest: fm_seam_instP, the same for any covered-piece predicate PK with its seam arms; fm_seam_inst is its instance. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -45,7 +45,7 @@ Module NM := OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.B.FMgxaSeamNorm.
 
 #[local] Existing Instance A_img.
 
-(* ---- fm's cells and code addresses are the symbols GXA names on fm.asan ---- *)
+(* ---- this image's cells and code addresses (RtPFH's FM_GOT_canary and FM_canary, FMsnprintfImg's A_SNW and A_VFP) are the symbols GXA names on fuzz_segconf.asan-ubsan (RT_IImgA.v's A_img) ---- *)
 Lemma si_got : RtPFH.FM_GOT_canary = @sym A_img 0x22e18.
 Proof. vm_compute. reflexivity. Qed.
 Lemma si_guard : RtPFH.FM_canary = @sym A_img 0x34288.
@@ -66,7 +66,7 @@ Hypothesis LAWS : AR_laws tfibsegs B.
 Hypothesis TB : YF0m.SegBSyms B.
 Context {H8 : RtWH8.WH8}.
 (* READY is no longer a hypothesis here: FMgxaSeamFm.fm_vfprintf_seam_closed carries it, discharged
-   by FMgxaSeamReady.seam_ready_holds at fm's three ready predicates *)
+   by FMgxaSeamReady.seam_ready_holds at this unit's three ready predicates (FMgxa_mem.copy_ready / set_ready, RT_gxa_strnlen.strn_ready) *)
 
 (* any covered-piece predicate PK whose pieces have their three seam arms (FMgxaSeamPf.v) *)
 Theorem fm_seam_instP : forall (PK : pf_piece -> Prop),
@@ -83,7 +83,7 @@ exact (FMgxaSeamFm.fm_vfprintf_seam_closedP B LAWS TB PK AT AP AB
   K _ _ img_lo img_hi _ 0x10000 0xa3e98 cr HK si_got si_guard si_snw Hlo Hhi si_fam_lo si_fam_hi HCOV).
 Qed.
 
-(* fm's pieces *)
+(* the pieces of pf_fm_piece (RtPFShared.v: literal bytes, %s and %.*s) *)
 Theorem fm_seam_inst : forall K img_lo img_hi cr,
   GVA.VFA_DEPTH <= K -> img_lo <= 65536 -> @GXC.GLOBALS_TOP A_img <= img_hi -> NM.ro_covered cr ->
   sh_avfprintf_icpt_realizesUx tfibsegs B (pf_family_ro pf_fm_piece 0x10000 0xa3e98) K

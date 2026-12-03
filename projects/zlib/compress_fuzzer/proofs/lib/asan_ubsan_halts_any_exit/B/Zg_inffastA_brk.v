@@ -1,0 +1,148 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_dinit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 119 of its 135 lines of code are new or changed and 1721 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_c_tab Zg_infl_defs Zg_infl_iface Zg_inffast_defs Zg_inffast_exit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_bkit ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Zg_infl_defsA Zg_infl_ifaceA Zg_inffastA_defs Zg_inffastA_dkit.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib.Step.slia ::= islia.
+Local Notation wz := (Z_to_bv 64).
+Import Zg_inffast_defs (ffsave, mkFS, fs_ra, fs_x8, fs_x9, fs_x18, fs_x19, fs_x20, fs_x21, fs_x22, fs_x23, fs_x24, fs_x25, fs_x26, fs_x27, FINV).
+Import Z_infl_c_pure.
+
+Ltac fs := zs; try (first [if_true | if_false]).
+Ltac at_pc p := lazymatch goal with |- evt _ _ (MS _ _ (Z_to_bv 64 ?q0) _ _ _ _) => constr_eq q0 p end.
+Ltac fs_to p := repeat (tryif at_pc p then fail else fs).
+
+Section BRK.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Variables (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs) (sv : ffsave) (F : bvmap 5 word) (fc : bv 32).
+
+Local Ltac brk_pre HRS HT FI HSM :=
+  destruct HRS as (E1 & E2 & E3 & E4 & E5 & E6);
+  pose proof HT as (Pin & Pout & Rn & Rh & Rnh & Rin31 & Rp & Rl & Rpl & Rout31 & Rout & Rbeg & Bin & Bout & Bwin & Rb & Rhold
+               & Rlb & Rdb & CPL & CPD & Rws & Rwh & Rwn & Rsane & Wnone & Wz & Whas);
+  cbn [ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in *;
+  rewrite <- E1, <- E2, <- E3, <- E4 in *; clear E1 E2 E3 E4;
+  destruct FI as (Fb & Fh & Fin & Fout & Fob & Fbytes);
+  destruct HSM as (FR & GA & GT & ZS & Gc & Gwin & IN & ARRS & LAY & ZSH); apply (id : _ -> hide _) in FR;
+  apply (id : _ -> hide _) in Rhold;
+  apply (id : _ -> hide _) in Bin; apply (id : _ -> hide _) in Bout; apply (id : _ -> hide _) in Bwin; apply (id : _ -> hide _) in CPL; apply (id : _ -> hide _) in CPD;
+  apply (id : _ -> hide _) in Wnone; apply (id : _ -> hide _) in Wz; apply (id : _ -> hide _) in Whas;
+  apply (id : _ -> hide _) in LAY; apply (id : _ -> hide _) in ARRS; apply (id : _ -> hide _) in Fbytes; apply (id : _ -> hide _) in Fh;
+  apply (id : _ -> hide _) in IN; apply (id : _ -> hide _) in GT; apply (id : _ -> hide _) in Gc; apply (id : _ -> hide _) in Gwin;
+  unfold isA, isA_cells in GA;
+  destruct ZS as (p1 & p2 & dt & p3 & resv & ZS); unfold izs_call_cells, izs_priv_cells in ZS; cbn [app] in ZS.
+
+Local Ltac brk_open XO HA XAs XLay XFr LV FRS f m0 :=
+  pose proof (av8_zlength (ix_input X) (arr_len (ix_input X)) ltac:(lia)) as LIN;
+  pose proof (Z_infl_defs.iout_bytes_length (ix_rest0 X) (icset_outbuf c (f_ob f)) (f_out f) ltac:(cbn [ic_outbuf icset_outbuf]; lia)) as LOB;
+  apply (f_equal Z.of_nat) in LOB;
+  assert (INs : In (il_As (ix_L X), ZI_SIZE) (rt_live RT Σ)) by (rewrite LV; exact (proj2 (proj2 (proj2 XAs))));
+  pose proof (munch_refl [(il_S (ix_L X) + 48, il_S (ix_L X) + 56); (il_As (ix_L X) + 8, il_As (ix_L X) + 12)] m0) as MU;
+  pose proof (wmono_refl bsegs m0) as WM;
+  assert (AM : forall m', munch [(il_S (ix_L X) + 48, il_S (ix_L X) + 56); (il_As (ix_L X) + 8, il_As (ix_L X) + 12)] m0 m' -> wmono bsegs m0 m' -> ART RT Σ m');
+  [ intros m' MU' WM'; apply (ART_of_munch RT AF Σ m0 m' _ (ix_lo X) HA (ltac:(lia)) MU' WM');
+    apply wclient_cons; [| apply wclient_cons; [| apply wclient_nil]]; intros x Hx;
+    [ right; right; right; left; destruct (xo_sf _ XO) as (INf & F1 & F2); exists (ix_sf X), (ix_sk X); split; [rewrite FRS; right; exact INf| lia]
+    | right; right; left; exists (il_As (ix_L X)), ZI_SIZE; split; [exact INs| lia] ]
+  | ];
+  pose proof (shad_range (il_S (ix_L X)) ltac:(lia)) as SR; pose proof (shad_range (il_As (ix_L X)) ltac:(lia)) as SRA; unfold SHB, K_HIGH_SHADOW_hi in SR, SRA;
+  destruct XLay as (S0 & S8 & SLO & STOP & SA & SHA & SHS);
+  apply (id : _ -> hide _) in XFr; apply (id : _ -> hide _) in LV; apply (id : _ -> hide _) in FRS;
+  zhide.
+
+Local Ltac brk_close XO HS HA MU WM FR OUT GA GT ZS Gc Gwin IN ARRS LAY ZSH Emsg :=
+  unfold hide in *; pose proof (ix_strm_apart RT AF X Σ _ XO HS HA) as (SNI & SNO);
+  itr_groupsA MU WM;
+  apply evt_done; unfold ff_brk_postB; do 21 eexists; split; [eapply FFXB_intro; unfold ff_spB; first [reflexivity| f_equal; lia]|];
+  split; [eapply munch_weaken; [| exact MU]; unfold sub_fp, ffWbB, ff_spB; cbn [outside]; intros x (O1 & O2 & O3 & _); split; [exact O2| split; [exact O3| exact I]]|];
+  split; [exact WM|]; split; [assumption|];
+  eapply ffmbg_of_parts; cbn [Zg_inffast_exit.brk_s Zg_inffast_exit.brk_c];
+  [ unfold ff_spB in *; first [exact FR| eapply rw_cells_transport; [exact FR| exact MU| exact WM| unfold ff_frame_cellsB; cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ app length disjoint_from]; lia]]
+  | unfold isA, isA_cells; inorm; close_cells GA
+  | exact GT
+  | eexists _, _, _, _, _; unfold izs_call_cells, izs_priv_cells; cbn [app]; inorm; rewrite ?Emsg; close_cells ZS
+  | exact Gc | exact Gwin | exact IN | exact ARRS | exact LAY | exact ZSH
+  | unfold FOUTB; eapply u8arr_transport; [exact OUT| exact MU| exact WM| rewrite Z_infl_defs.iout_bytes_length by lia; cbn [disjoint_from]; slia]
+  | assumption ].
+
+Lemma ff_brk1B : forall f here g (x5 x6 x7 x10 x14 x15 x24 x28 x29 x30 : word) (m : mem),
+  ix_ok X -> IΣ RT X Σ -> ART RT Σ m -> ff_restored s c r -> ff_typed (ixP X) s c r -> FINV (ixP X) s c f ->
+  FFMsB X s c r sv m -> FOUTB X c (f_ob f) (f_out f) m -> mem_inv bsegs m ->
+  imsg_ptr haII g = 0x24ce0 ->
+  evt bsegs (ff_brk_postB X s c r sv F fc f (if negb (Z.land (code_op here) 32 =? 0) then Some (TYPE, None) else Some (BAD, Some g)) m)
+    (FFLB X s c r F fc f PB_FF_BRK1 x5 x6 x7 x10 (wz (code_op here)) x14 x15 x24 x28 x29 x30 m).
+Proof.
+  intros f here g x5 x6 x7 x10 x14 x15 x24 x28 x29 x30 m XO HS HA HRS HT FI HSM OUT MI Emsg.
+  brk_pre HRS HT FI HSM. ix_open XO. destruct XSt as (XS1 & XS2 & XS3 & XS4 & XS5 & XS6 & XS7 & XS8). pose proof HS as (LV & FRS & SP0).
+  brk_open XO HA XAs XLay XFr LV FRS f m.
+  apply (id : _ -> hide _) in OUT.
+  pose proof (code_op_range here) as ROP.
+  unfold FFLB, PB_FF_BRK1, ff_spB. zs. zs. br_cases K.
+  -
+    replace (Z.land (code_op here) 32 =? 0) with false by (symmetry; apply Z.eqb_neq; lia). cbn [negb].
+    fs_to 0xa6ec0.
+    brk_close XO HS HA MU WM FR OUT GA GT ZS Gc Gwin IN ARRS LAY ZSH Emsg.
+  -
+    replace (Z.land (code_op here) 32 =? 0) with true by (symmetry; apply Z.eqb_eq; lia). cbn [negb].
+    fs_to 0xa6ec0.
+    brk_close XO HS HA MU WM FR OUT GA GT ZS Gc Gwin IN ARRS LAY ZSH Emsg.
+Qed.
+
+Lemma ff_brk2B : forall f g (x5 x6 x7 x10 x11 x14 x15 x24 x28 x29 x30 : word) (m : mem),
+  ix_ok X -> IΣ RT X Σ -> ART RT Σ m -> ff_restored s c r -> ff_typed (ixP X) s c r -> FINV (ixP X) s c f ->
+  FFMsB X s c r sv m -> FOUTB X c (f_ob f) (f_out f) m -> mem_inv bsegs m ->
+  imsg_ptr haII g = 0x24ca0 ->
+  evt bsegs (ff_brk_postB X s c r sv F fc f (Some (BAD, Some g)) m)
+    (FFLB X s c r F fc f PB_FF_BRK2 x5 x6 x7 x10 x11 x14 x15 x24 x28 x29 x30 m).
+Proof.
+  intros f g x5 x6 x7 x10 x11 x14 x15 x24 x28 x29 x30 m XO HS HA HRS HT FI HSM OUT MI Emsg.
+  brk_pre HRS HT FI HSM. ix_open XO. destruct XSt as (XS1 & XS2 & XS3 & XS4 & XS5 & XS6 & XS7 & XS8). pose proof HS as (LV & FRS & SP0).
+  brk_open XO HA XAs XLay XFr LV FRS f m.
+  apply (id : _ -> hide _) in OUT.
+  unfold FFLB, PB_FF_BRK2, ff_spB in *.
+  fs_to 0xa6ec0.
+  brk_close XO HS HA MU WM FR OUT GA GT ZS Gc Gwin IN ARRS LAY ZSH Emsg.
+Qed.
+
+Lemma ff_brk3B : forall f g (x5 x6 x7 x10 x11 x14 x15 x24 x28 x29 x30 : word) (m : mem),
+  ix_ok X -> IΣ RT X Σ -> ART RT Σ m -> ff_restored s c r -> ff_typed (ixP X) s c r -> FINV (ixP X) s c f ->
+  FFMsB X s c r sv m -> FOUTB X c (f_ob f) (f_out f) m -> mem_inv bsegs m ->
+  imsg_ptr haII g = 0x24c60 ->
+  evt bsegs (ff_brk_postB X s c r sv F fc f (Some (BAD, Some g)) m)
+    (FFLB X s c r F fc f PB_FF_BRK3 x5 x6 x7 x10 x11 x14 x15 x24 x28 x29 x30 m).
+Proof.
+  intros f g x5 x6 x7 x10 x11 x14 x15 x24 x28 x29 x30 m XO HS HA HRS HT FI HSM OUT MI Emsg.
+  brk_pre HRS HT FI HSM. ix_open XO. destruct XSt as (XS1 & XS2 & XS3 & XS4 & XS5 & XS6 & XS7 & XS8). pose proof HS as (LV & FRS & SP0).
+  brk_open XO HA XAs XLay XFr LV FRS f m.
+  apply (id : _ -> hide _) in OUT.
+  unfold FFLB, PB_FF_BRK3, ff_spB in *.
+  fs_to 0xa6ec0.
+  brk_close XO HS HA MU WM FR OUT GA GT ZS Gc Gwin IN ARRS LAY ZSH Emsg.
+Qed.
+End BRK.

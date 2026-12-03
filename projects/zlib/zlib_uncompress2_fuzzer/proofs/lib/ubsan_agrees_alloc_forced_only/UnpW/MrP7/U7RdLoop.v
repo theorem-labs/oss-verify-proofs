@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -31,7 +33,7 @@ Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 Section LOOP.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
@@ -195,7 +197,7 @@ Proof.
     + apply IH; [exact CJ | lia].
 Qed.
 
-(* Tier-2b port: the loop's tree without the out-of-memory alternative. *)
+(* the loop's tree without the out-of-memory alternative. *)
 Lemma SH_norm' : forall j cap, cap * 2 ^ Z.of_nat j = 2 ^ 26 -> 0 < cap ->
   ShapeAlg.t_eq (SH j cap) (if L <? 2 ^ 26 then K else TREF).
 Proof.

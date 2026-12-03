@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/RefEnframeArith.v at 2afba80c0da4 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * RefEnframeArith — pure arithmetic for the [enframe] summary
     (no machine semantics beyond PropExec's value shapes).

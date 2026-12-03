@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, the launch's channel reader. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -403,7 +404,7 @@ ltac2:(KReplay.run1z (kr_t_AsExit ()) ["Plain"] "#$y{p'0h07__arithh14__ffh28__va
   (* LPS 75d69e00, the channel-reader premise, SECOND of the two sites.  ax_sound_flush now
      carries [m_channel_reader mo = true], so this wrapper's replayed application of it was one
      argument short ("The 22nd term has type lzok ... which should be a subtype of
-     m_channel_reader mo = true", a farm round).  The statement is written out
+     m_channel_reader mo = true", a build-cluster round).  The statement is written out
      with the premise in the same slot as above -- after fd_lookup, before lzok -- and its OLD
      arm for the About faithfulness control is g3notes/bjrb-asexit-statements.txt, captured
      before any edit.  Nothing else in it moves.
@@ -437,7 +438,7 @@ Proof.
       | | cbn [vals_ev x_vals nth app]; rewrite u64_lit by lia; lia
       | lia | exact RDP | exact Hfd1 | exact Hrd1 | exact OK | exact RS ].
     (* ax_kn true true unfolds to BIGLIST ++ ([the two wp entries] ++ kn_cells ax_flush_cells)
-       ++ kn_cells ax_lit_cells2 (printed by a farm round), which is exactly
+       ++ kn_cells ax_lit_cells2 (printed by a build-cluster round), which is exactly
        x_know_ok_common's BIGLIST ++ extra ++ kn_cells cells with cells = ax_lit_cells2. *)
     unfold ax_kn.
     apply (x_know_ok_common ax_lit_cells2 true); [vm_compute; reflexivity | exact XH |].

@@ -1,8 +1,8 @@
 (* libreac/fuzz_boxreg, build asan-ubsan: boxreg's frozen strncmp contract for image B (lib/B/Rt/StrncmpDefB.v
-   abstrncmp_realizes, pa ce9883a29ab) at the trampoline ABSTRNCMP_ENTRY 0x41458, from a Theorem Labs lane's proof relocated
-   unchanged onto image B (lib/B/FMstrncmp.v astrncmp_holds; a working branch 445e498a469; SHARED-WALKS.md
-   row "strncmp (interceptor + musl)"). Twin of lib/A/Rt/Strncmp.v (a working branch
-   e23152c688f).
+   abstrncmp_realizes) at the trampoline ABSTRNCMP_ENTRY 0x41458, from a Theorem Labs lane's proof relocated
+   unchanged onto image B (lib/B/FMstrncmp.v astrncmp_holds; SHARED-WALKS.md
+   row "strncmp (interceptor + musl)"). Twin of lib/A/Rt/Strncmp.v.
+
    This is the one B adapter (a Theorem Labs lane 04:46Z, option B). astrncmp_holds states fm's text, which
    lib/B/Rt/StrncmpFmhB.v carries verbatim: fm's ecall_pre_k and cstr_ok write `alloc_ceiling`, while StrncmpDefB's
    abfm_ecall_pre_k and abfm_cstr_ok write `ASAN_CEIL`. ASAN_CEIL is alloc_ceiling by definition (YG0f.v:15), so the
@@ -10,8 +10,8 @@
    stands.
    At a call site: the two read-only premises (abfm_rom_viewN / abfm_rom_viewO) come from a Theorem Labs lane's
    lib/B/Rt/StrncmpViewB.v (abfm_rom_viewN_of_arodata; abfm_rom_viewO_of_AR, whose abfm_ro_owned_pinned premise
-   a Theorem Labs lane discharges for the asyms instance in lib/B/Rt/StrncmpViewBInst.v, a working branch
-   26f9713ba9c), and the two string premises from lib/B/Rt/StrncmpSiteB.v. *)
+   a Theorem Labs lane discharges for the asyms instance in lib/B/Rt/StrncmpViewBInst.v),
+   and the two string premises from lib/B/Rt/StrncmpSiteB.v. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

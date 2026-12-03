@@ -1,7 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* (uncompress 1.4): memset(d, 0, 7168): the opening steps (memset304_run's, offsets moved) and
    the whole run, over S8Memset7168's loop. Split from S8Memset7168.v (one file went over 300 s). *)
 
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* a worker 2026-11-07 (uncompress 1.4): memset(d, 0, 7168): the opening steps (memset304_run's, offsets moved) and
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* (uncompress 1.4): memset(d, 0, 7168): the opening steps (memset304_run's, offsets moved) and
    the whole run, over S7Memset7168's loop. Split from S7Memset7168.v (one file went over 300 s). *)
 
 Require OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.GcF06.

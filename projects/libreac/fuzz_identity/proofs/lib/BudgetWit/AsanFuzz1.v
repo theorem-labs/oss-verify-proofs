@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1p.v's argc = 2 branch, A/AD1q.v's tfib_srealizesX and A/IdentTop.v's instantiation, over the twins of lib/BudgetWit/AW at the 16 GiB limit, for inputs whose file is shorter than the driver's header; adds the budget-premise witness at a one-byte file. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed HDIR, file1_main16, file1_16, file1_16_top, file1_never_refused); the hand-off's channel reader read from cs_ok's co_rdr in file1_main16; the lift's cfg_le premise given as forced_only_cfg_least _. *)
+(* Modified by Theorem Labs, 2026-11: the doc block now names YG08_w's mroom_slack and rroom_slack as the room lemmas that hold as released, and says that YG08_w has no meter_room. *)
 From OSSVerify.Proofs.libreac.fuzz_identity.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence MustExit.
@@ -60,8 +61,8 @@ Open Scope Z_scope.
     The proof is the released proof of that path at the 16 GiB limit, in the
     twins of [lib/BudgetWit/AW]: [YG0n_w.ASAN_VM_LMIN] is 16 GiB and
     [YG0n_w.ALedger] keeps its [al_limit] clause there, so the allocator's room
-    lemmas ([YG08_w.mroom_slack], [rroom_slack], [meter_room]) hold as
-    released; the room the driver's call sites ask ([YG0n_w.mroom] inside
+    lemmas [YG08_w.mroom_slack] and [YG08_w.rroom_slack] hold as released, and
+    [YG08_w] has no [meter_room]; the room the driver's call sites ask ([YG0n_w.mroom] inside
     [AD1v_w.drv_pre]) is proved on the driver's own states by
     [MroomB.mroom_init] and [MroomB.mroom_drv].  The driver's contracts in
     [AD1v_w] take the short-file premise, and their header step ([AD2g_w])

@@ -40,7 +40,7 @@ Qed.
 
 Section Facts.
   Variable sp0 : word.
-  (* port727 (): the launch input; av / hw are notations of it. *)
+  (* the launch input; av / hw are notations of it. *)
   Variable inp : ProcInput.
   Variable mbase : word.
   Local Notation av := (in_argv inp) (only parsing).

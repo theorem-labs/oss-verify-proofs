@@ -2,7 +2,8 @@
 # tests/check.sh: run the proof check CI runs (docs/checking.md) on the controls.
 #
 #   ./tests/check.sh [--rocqchk] [--full]   (from the repository root, in the
-#                                            checker image, after `dune build`)
+#                                            release checker image, after `dune build`)
+#   ./tests/scripted/check.sh               (from the repository root, in the path-walk checker)
 #
 # For each control it
 #   1. compiles the candidate proof on its own, against the .vo files that
@@ -26,7 +27,7 @@
 # requires every axiom it reports to be in toolchain/allowed-axioms.txt
 # (slower, because it checks linux-process-semantics again).
 #
-# Every proof under tests/proofs/ must pass.  Every directory under
+# In the release suite, every proof under tests/proofs/ must pass.  Every directory under
 # tests/negative/ must be refused, at the step and for the reason its
 # claim.yaml names; a negative control refused for any other reason is a
 # broken control and fails this script.  So does a run that checked nothing.
@@ -35,21 +36,25 @@
 # claim.yaml must be refused at the step and for the reason it names.
 # Last, tests/mutate.py makes each statement kind of theories/Shapes.v, and
 # each shape of theories/ClassifierShapes.v, vacuous in a scratch copy and
-# requires the build of the controls to fail on it.
+# requires the build of the controls to fail on it. The scripted entry point stages its two
+# refutations in a temporary tree and runs this checker there with --scripted.
 set -euo pipefail
 
-FULL=0; ROCQCHK=0
+FULL=0; ROCQCHK=0; SCRIPTED=0
 for a in "$@"; do
   case "$a" in
     --rocqchk) ROCQCHK=1 ;;
+    --scripted) SCRIPTED=1 ;;
     --full) ROCQCHK=1; FULL=1 ;;
-    *) echo "usage: tests/check.sh [--rocqchk] [--full]"; exit 2 ;;
+    *) echo "usage: tests/check.sh [--rocqchk] [--full] [--scripted]"; exit 2 ;;
   esac
 done
 ROOT="$(pwd)"
 B="$ROOT/_build/default"
 ALLOW="$ROOT/toolchain/allowed-axioms.txt"
-for f in "$B/theories/Shapes.vo" "$B/tests/toy/exit0/Statements.vo" "$ALLOW"; do
+toy=exit0
+[ "$SCRIPTED" = 0 ] || toy=ebreak
+for f in "$B/theories/Shapes.vo" "$B/tests/toy/$toy/Statements.vo" "$ALLOW"; do
   [ -e "$f" ] || { echo "check.sh: missing $f (run from the repository root after dune build)"; exit 2; }
 done
 [ -s "$ALLOW" ] || { echo "check.sh: $ALLOW is empty"; exit 2; }
@@ -77,6 +82,9 @@ check() {
   stmt_mod="OSSVerify.Tests.$project.$harness.Statements"
   root="Candidate.$label"
   mkdir -p "$d/cand" "$d/wrap"
+  # check runs in a subshell of its own ($(check ...)): from here on, what a
+  # compile writes in its working directory (lia's .lia.cache) is this control's
+  cd -- "$d"
   cp -- "$src"/*.v "$d/cand/"
   [ ! -e "$d/cand/Statements.v" ] || mv -- "$d/cand/Statements.v" "$d/doctored.v"
 
@@ -193,30 +201,83 @@ mapfile -t OWN < <(
   | sed 's/\.vo$//; s#/#.#g' | LC_ALL=C sort)
 [ "${#OWN[@]}" -gt 3 ] || { echo "check.sh: found only ${#OWN[@]} compiled libraries"; exit 2; }
 
-fail=0; passed=0; refused=0
+fail=0; passed=0; refused=0; instances=0
 
-# The positive controls: every Proof.v and Refutation.v under tests/proofs/.
-mapfile -t POS < <(find "$ROOT/tests/proofs" -name 'Proof.v' -o -name 'Refutation.v' | LC_ALL=C sort)
-[ "${#POS[@]}" -gt 0 ] || { echo "check.sh: no positive controls found"; exit 1; }
-for f in "${POS[@]}"; do
+# tests/test_check.py and tests/test_mutate.py are the harnesses of this script
+# and of tests/mutate.py: each runs its script on a small tree with stand-in
+# tools and holds what that script does, not what the controls hold.  They run
+# with the ordinary suite except in the public repository (GITHUB_REPOSITORY_ID
+# 1430054678), whose CI decides on the controls alone.  This repository's CI
+# (id 1425069221) runs them, since its controls job hands the container that id
+# (.github/workflows/pr.yml), and so does the release gate's pod, which sets no
+# GITHUB_ variable in the checker.
+harness_runs() {  # harness_runs FILE WHOSE: true where FILE's harness runs, else one line saying why it does not
+  [ "${GITHUB_REPOSITORY_ID-}" = 1430054678 ] || return 0
+  echo "SKIP    $1 ($2): the public repository runs the controls alone; this repository's CI runs this harness"
+  return 1
+}
+
+# This script's own harness (tests/test_check.py, which says what it holds),
+# run on a small tree with a stand-in rocq.
+if [ "$SCRIPTED" = 0 ] && harness_runs tests/test_check.py "this script's harness"; then
+  if python3 "$ROOT/tests/test_check.py" > "$WORK/test_check.log" 2>&1; then
+    echo "PASS    tests/test_check.py (this script's harness)"
+  else
+    fail=1; echo "FAIL    tests/test_check.py (this script's harness); see $WORK/test_check.log"
+    tail -n 40 -- "$WORK/test_check.log" | sed 's/^/  | /'
+  fi
+fi
+
+# The controls run $JOBS at a time: oft check's own width (tools/oft/check.py,
+# _jobs), OFT_JOBS when it is a positive number, else the cgroup's CPU quota,
+# at most the CPUs this process may run on.  In the release gate's pod
+# (dev/stream/bin/ossv-gate-job, pod_width) OFT_JOBS is the pod's CPU limit,
+# where nproc would count the node's cores.  None shares state with another:
+# each compiles in its own folder, $WORK/<label> (an instance control: its own
+# log and oft check's own temporary folder), against the read-only _build.  Each
+# control writes its lines, then one word for its outcome (passed, refused,
+# instance or fail), into a file of its own under $OUT, and the files are read
+# in the order the controls were started, which is the order of the loops
+# below.  So the output, and the exit status, are the ones the controls give
+# one at a time.
+JOBS="$(PYTHONPATH="$ROOT/tools${PYTHONPATH:+:$PYTHONPATH}" python3 -c 'from oft import check; print(check._jobs())')"
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "check.sh: oft check's width is '$JOBS', not a positive number"; exit 2; }
+OUT="$WORK/outcomes"
+mkdir -p "$OUT"
+started=0; running=0
+pids=()
+declare -A status   # each control's exit status, by its process id
+reap() {  # wait for one control to end, and keep its exit status
+  local p="" rc=0
+  wait -n -p p || rc=$?
+  [ -n "${p:-}" ] || { echo "check.sh: no control left to wait for, with $running running"; exit 2; }
+  status[$p]=$rc; running=$((running - 1))
+}
+spawn() {  # spawn FUNCTION ARG: FUNCTION ARG in the background, at most $JOBS at once
+  while [ "$running" -ge "$JOBS" ]; do reap; done
+  started=$((started + 1)); running=$((running + 1))
+  "$1" "$2" > "$OUT/$(printf '%05d' "$started")" 2>&1 &
+  pids[$started]=$!
+}
+
+positive() {  # positive FILE: FILE is a Proof.v or Refutation.v under tests/proofs/
+  local f="$1" dir rel stmt kind thm label got
   dir="$(dirname -- "$f")"; rel="${dir#"$ROOT"/tests/proofs/}"
   stmt="${rel##*/}"
   if [ "$(basename -- "$f")" = Proof.v ]; then kind=holds; thm="${stmt}_holds"; else kind=refuted; thm="${stmt}_refuted"; fi
   label="pos_$(echo "$rel" | tr '/-' '__')_$kind"
   got="$(check "$label" "$dir" "$rel" "$thm" "$kind")"
   if [ "$got" = pass ]; then
-    passed=$((passed + 1)); echo "PASS    $rel ($kind)"
+    echo "PASS    $rel ($kind)"; echo passed
   else
-    fail=1; echo "FAIL    $rel ($kind): refused at $got; see $WORK/$label"
+    echo "FAIL    $rel ($kind): refused at $got; see $WORK/$label"; echo fail
   fi
-done
+}
 
-# The negative controls.
-mapfile -t NEG < <(find "$ROOT/tests/negative" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
-[ "${#NEG[@]}" -gt 0 ] || { echo "check.sh: no negative controls found"; exit 1; }
-for dir in "${NEG[@]}"; do
+negative() {  # negative DIR: DIR is a directory of tests/negative/
+  local dir="$1" name y claim thm want why doctored label got d evidence
   name="$(basename -- "$dir")"; y="$dir/claim.yaml"
-  [ -e "$y" ] || { fail=1; echo "BROKEN  negative/$name: no claim.yaml"; continue; }
+  [ -e "$y" ] || { echo "BROKEN  negative/$name: no claim.yaml"; echo fail; return; }
   claim="$(yaml_field "$y" claims)"; thm="$(yaml_field "$y" theorem)"
   want="$(yaml_field "$y" refused_at)"; why="$(yaml_field "$y" because)"
   doctored=""; [ ! -e "$dir/Statements.v" ] || doctored=yes
@@ -229,13 +290,13 @@ for dir in "${NEG[@]}"; do
     *)       evidence="" ;;
   esac
   if [ "$got" = "$want" ] && [ -n "$evidence" ] && grep -qF -- "$why" "$evidence"; then
-    refused=$((refused + 1)); echo "REFUSED negative/$name at $got ($why)"
+    echo "REFUSED negative/$name at $got ($why)"; echo refused
   elif [ "$got" = pass ]; then
-    fail=1; echo "FAIL    negative/$name was ACCEPTED; see $d"
+    echo "FAIL    negative/$name was ACCEPTED; see $d"; echo fail
   else
-    fail=1; echo "BROKEN  negative/$name refused at $got, expected $want because '$why'; see $d"
+    echo "BROKEN  negative/$name refused at $got, expected $want because '$why'; see $d"; echo fail
   fi
-done
+}
 
 # The instance controls (tests/instances/).  Each directory holds an
 # instance.yaml (a statement of the toys, its fields, argv0 and input_file,
@@ -249,39 +310,76 @@ done
 # (refused_at), with its `because` in the check's output.  oft check needs the
 # packages tools/oft/requirements.txt pins, which the checker image does not
 # hold: give them on PYTHONPATH, which this keeps behind tools/.
-mapfile -t INST < <(find "$ROOT/tests/instances" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
-[ "${#INST[@]}" -gt 0 ] || { echo "check.sh: no instance controls found"; exit 1; }
-instances=0
-for dir in "${INST[@]}"; do
-  name="$(basename -- "$dir")"; log="$WORK/instance_$name.log"; rc=0
+instance() {  # instance DIR: DIR is a directory of tests/instances/
+  local dir="$1" name log rc=0 want why got
+  name="$(basename -- "$dir")"; log="$WORK/instance_$name.log"
   PYTHONPATH="$ROOT/tools${PYTHONPATH:+:$PYTHONPATH}" python3 -m oft.check --root "$ROOT" --instance-control "$dir" \
     > "$log" 2>&1 || rc=$?
   if [ ! -e "$dir/claim.yaml" ]; then
     if [ "$rc" = 0 ]; then
-      instances=$((instances + 1)); echo "PASS    instances/$name: $(grep -m1 ': instance of ' "$log" || true)"
+      echo "PASS    instances/$name: $(grep -m1 ': instance of ' "$log" || true)"; echo instance
     else
-      fail=1; echo "FAIL    instances/$name: $(grep -m1 '^FAIL ' "$log" || true); see $log"
-      tail -n 30 -- "$log" | sed 's/^/  | /'
+      echo "FAIL    instances/$name: $(grep -m1 '^FAIL ' "$log" || true); see $log"
+      tail -n 30 -- "$log" | sed 's/^/  | /'; echo fail
     fi
-    continue
+    return
   fi
   want="$(yaml_field "$dir/claim.yaml" refused_at)"; why="$(yaml_field "$dir/claim.yaml" because)"
   got="$(sed -n 's/^FAIL [^ ]*: refused at \([a-z]*\): .*/\1/p' "$log" | head -1)"
   if [ "$rc" != 0 ] && [ "$got" = "$want" ] && grep -qF -- "$why" "$log"; then
-    instances=$((instances + 1)); echo "REFUSED instances/$name at $got ($why)"
+    echo "REFUSED instances/$name at $got ($why)"; echo instance
   elif [ "$rc" = 0 ]; then
-    fail=1; echo "FAIL    instances/$name was ACCEPTED; see $log"
+    echo "FAIL    instances/$name was ACCEPTED; see $log"; echo fail
   else
-    fail=1; echo "BROKEN  instances/$name refused at ${got:-?}, expected $want because '$why'; see $log"
-    tail -n 30 -- "$log" | sed 's/^/  | /'
+    echo "BROKEN  instances/$name refused at ${got:-?}, expected $want because '$why'; see $log"
+    tail -n 30 -- "$log" | sed 's/^/  | /'; echo fail
   fi
+}
+
+# The positive controls: every Proof.v and Refutation.v under tests/proofs/.
+mapfile -t POS < <(find "$ROOT/tests/proofs" -name 'Proof.v' -o -name 'Refutation.v' | LC_ALL=C sort)
+[ "${#POS[@]}" -gt 0 ] || { echo "check.sh: no positive controls found"; exit 1; }
+NEG=(); INST=(); mutate_args=()
+if [ "$SCRIPTED" = 1 ]; then
+  for half in plain_halts_count plain_halts_check_failed; do
+    test -f "$ROOT/tests/proofs/toy/ebreak/$half/Refutation.v" || { echo "check.sh: missing $half control"; exit 1; }
+  done
+  mutate_args=(--scripted)
+else
+  mapfile -t NEG < <(find "$ROOT/tests/negative" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+  [ "${#NEG[@]}" -gt 0 ] || { echo "check.sh: no negative controls found"; exit 1; }
+  mapfile -t INST < <(find "$ROOT/tests/instances" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+  [ "${#INST[@]}" -gt 0 ] || { echo "check.sh: no instance controls found"; exit 1; }
+fi
+for f in "${POS[@]}"; do spawn positive "$f"; done
+for dir in "${NEG[@]}"; do spawn negative "$dir"; done
+for dir in "${INST[@]}"; do spawn instance "$dir"; done
+while [ "$running" -gt 0 ]; do reap; done
+for ((i = 1; i <= started; i++)); do
+  o="$OUT/$(printf '%05d' "$i")"
+  outcome="$(tail -n 1 -- "$o")"
+  case "$outcome" in
+    passed)   head -n -1 -- "$o"; passed=$((passed + 1)) ;;
+    refused)  head -n -1 -- "$o"; refused=$((refused + 1)) ;;
+    instance) head -n -1 -- "$o"; instances=$((instances + 1)) ;;
+    fail)     head -n -1 -- "$o"; fail=1 ;;
+    *)  # It stopped at a command that failed (set -e), where the loops that
+        # ran one control at a time stopped this script: what it printed, and
+        # that command's exit status.
+        cat -- "$o"; rc="${status[${pids[$i]}]}"; [ "$rc" != 0 ] || rc=1; exit "$rc" ;;
+  esac
 done
 
-# The mutation controls (tests/mutate.py): each statement kind of Shapes.v and
-# each shape of ClassifierShapes.v, made vacuous in a scratch copy, must fail
-# the build of the controls.
 mutations=caught
-python3 "$ROOT/tests/mutate.py" || { fail=1; mutations=FAILED; }
+if [ "$SCRIPTED" = 0 ] && harness_runs tests/test_mutate.py "mutate.py's harness"; then
+  if python3 "$ROOT/tests/test_mutate.py" > "$WORK/test_mutate.log" 2>&1; then
+    echo "PASS    tests/test_mutate.py (mutate.py's harness)"
+  else
+    fail=1; mutations=FAILED; echo "FAIL    tests/test_mutate.py (mutate.py's harness)"
+    sed 's/^/  | /' "$WORK/test_mutate.log"
+  fi
+fi
+python3 "$ROOT/tests/mutate.py" "${mutate_args[@]}" || { fail=1; mutations=FAILED; }
 
 if [ "$FULL" = 1 ]; then
   # Every positive control's wrapper and candidate, and everything they need,

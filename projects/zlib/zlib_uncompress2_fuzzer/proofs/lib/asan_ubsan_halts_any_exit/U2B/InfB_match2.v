@@ -115,8 +115,8 @@ Section S.
       lazymatch goal with PCX : f8arr bsegs _ 6341696 _ ?fx |- _ =>
         eapply (KD (IST MATCH last flags cin (cout + c) hold bits out ret (len - c) offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fx);
           [exact SI2| exact ME2| exact ARR'| change MATCH with 16204; inf_vis_close| inf_hid_close] end.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -199,8 +199,8 @@ Section S.
       lazymatch goal with PCX : f8arr bsegs _ 6341696 _ ?fx |- _ =>
         eapply (KD (IST MATCH last flags cin (cout + c) hold bits out ret (len - c) offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fx);
           [exact SI2| exact ME2| exact ARR'| change MATCH with 16204; inf_vis_close| inf_hid_close] end.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

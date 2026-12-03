@@ -1,0 +1,265 @@
+                                                  
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/compress_fuzzer. *)
+
+
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.P Require Import InitMem Z_kit Zg_sto_model.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.U Require Import Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_kit Z_tr_kit Z_ukit Zg_defl_iface Zg_sto_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit.Z Require Import ZIface DeflateState DeflateLz DeflateBlk FillWinModel RefDeflStored2 RefDeflStored5 RefDeflStored6 RefDeflStored7.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+(* kr_t_Zg_sto_head: the encoded 1.3.1 proofs, dropped with them *)
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Definition Z_STO_EMIT : Z := 0x18550.
+
+Section PURE.
+Variable X : deflate_state.
+Let v := ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X).
+Let have := cs_avail_out (ds_strm X) - sb_hdr X.
+
+Lemma sb_left_eq' : 0 <= ds_block_start X <= ds_strstart X -> ds_strstart X <= 65536 -> sb_left X = ds_strstart X - ds_block_start X.
+Proof using have v. intros H1 H2. unfold sb_left. rewrite wrap32_mod. apply Z.mod_small. lia. Qed.
+
+
+
+
+End PURE.
+
+
+
+
+
+Lemma zg_land63 : forall x, 0 <= x < 2^63 -> Z.land x (2^63) = 0.
+Proof.
+  intros x Hx. apply Z.bits_inj_0. intros n. rewrite Z.land_spec.
+  destruct (Z.lt_ge_cases n 63) as [Hn|Hn].
+  - rewrite Z.pow2_bits_eqb by lia. replace (63 =? n) with false by (symmetry; apply Z.eqb_neq; lia). apply andb_false_r.
+  - destruct (Z.eq_dec n 63) as [->|Hne].
+    + replace (Z.testbit x 63) with false by (symmetry; rewrite Z.testbit_false by lia; rewrite Z.div_small by lia; reflexivity).
+      apply andb_false_l.
+    + rewrite Z.pow2_bits_eqb by lia. replace (63 =? n) with false by (symmetry; apply Z.eqb_neq; lia). apply andb_false_r.
+Qed.
+Lemma zg_xor63 : forall x, 0 <= x < 2^63 -> Z.lxor x (2^63) = x + 2^63.
+Proof. intros x Hx. rewrite Z.add_nocarry_lxor by (apply zg_land63; lia). reflexivity. Qed.
+Lemma slt0_lxor : forall b, 0 <= b < 2^63 -> (9223372036854775808 <? Z.lxor b 9223372036854775808) = (0 <? b).
+Proof. intros b Hb. change 9223372036854775808 with (2^63). rewrite zg_xor63 by lia.
+  destruct (Z.ltb_spec 0 b); destruct (Z.ltb_spec (2^63) (b + 2^63)); lia. Qed.
+
+Lemma lss_guard : forall bs ss, 0 <= bs <= ss -> ss < 2^62 ->
+  (Z.lxor (ss - bs) 9223372036854775808 <? Z.lxor ss 9223372036854775808) = (0 <? bs).
+Proof. intros bs ss H1 H2. change 9223372036854775808 with (2^63).
+  rewrite !zg_xor63 by (try (change (2^63) with (2*2^62)); lia).
+  destruct (Z.ltb_spec 0 bs); destruct (Z.ltb_spec (ss - bs + 2^63) (ss + 2^63)); lia. Qed.
+
+
+
+Lemma zg_len1_mach : forall X, 0 <= ds_block_start X <= ds_strstart X -> ds_strstart X <= 65536 -> 0 <= cs_avail_in (ds_strm X) < 2^31 ->
+  sb_len1 X = (if ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) <? 65535 then ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) else 65535).
+Proof.
+  intros X H1 H2 H3. unfold sb_len1. rewrite sb_left_eq' by assumption.
+  destruct (Z.ltb_spec (ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X)) 65535); [|reflexivity].
+  rewrite wrap32_mod. apply Z.mod_small. lia.
+Qed.
+
+Lemma zg_len_eq : forall X, 0 <= ds_block_start X <= ds_strstart X -> ds_strstart X <= 65536 -> 0 <= cs_avail_in (ds_strm X) < 2^31 ->
+  sb_len X = (if cs_avail_out (ds_strm X) - sb_hdr X <?
+                 (if ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) <? 65535 then ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) else 65535)
+              then cs_avail_out (ds_strm X) - sb_hdr X
+              else (if ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) <? 65535 then ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) else 65535)).
+Proof. intros X H1 H2 H3. unfold sb_len. rewrite zg_len1_mach by assumption. reflexivity. Qed.
+
+Lemma zg_lastv : forall X, sb_lastv X Z_FINISH = (if sb_len X =? wrap32 (sb_left X + cs_avail_in (ds_strm X)) then 1 else 0).
+Proof. intros X. unfold sb_lastv. reflexivity. Qed.
+
+Lemma zg_len_big : forall X, 0 <= ds_block_start X <= ds_strstart X -> ds_strstart X <= 65536 -> 0 <= cs_avail_in (ds_strm X) < 2^31 ->
+  65535 <= ds_strstart X - ds_block_start X -> 65535 < cs_avail_out (ds_strm X) - sb_hdr X -> sb_len X = 65535.
+Proof.
+  intros X H1 H2 H3 H4 H5. rewrite zg_len_eq by assumption.
+  assert (HV : (ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) <? 65535) = false) by (apply Z.ltb_ge; lia).
+  rewrite HV. cbv iota.
+  assert (HH : (cs_avail_out (ds_strm X) - sb_hdr X <? 65535) = false) by (apply Z.ltb_ge; lia).
+  rewrite HH. reflexivity.
+Qed.
+
+Ltac zsplit := repeat match goal with
+  | |- context [if ?c then _ else _] => let H := fresh "H" in destruct c eqn:H;
+      (try apply Z.ltb_lt in H); (try apply Z.ltb_ge in H); (try apply Z.eqb_eq in H); (try apply Z.eqb_neq in H)
+  end.
+
+Lemma hdr_srlw : forall x, 0 <= x < 2^31 -> bv_swrap 32 (Z.shiftr (bv_wrap 32 x) 3) = Z.shiftr x 3.
+Proof.
+  intros x Hx. assert (E : bv_wrap 32 x = x) by (unfold bv_wrap, bv_modulus; cbn [Z.of_N]; apply Z.mod_small; lia).
+  rewrite E. rewrite Z.shiftr_div_pow2 by lia.
+  assert (0 <= x / 2^3 <= x) by (split; [apply Z.div_pos; lia| apply Z.div_le_upper_bound; lia]). apply bv_swrap32_id. lia.
+Qed.
+
+Lemma zg_lxor_b2z : forall a b, 0 <= a -> 0 <= b -> Z.b2z (Z.lxor a b <? 1) = if a =? b then 1 else 0.
+Proof.
+  intros a b Ha Hb. pose proof (proj2 (Z.lxor_nonneg a b) ltac:(lia)) as N.
+  destruct (Z.eqb_spec a b) as [E|NE].
+  - subst. rewrite Z.lxor_nilpotent. reflexivity.
+  - destruct (Z.eq_dec (Z.lxor a b) 0) as [Z0|Z0].
+    + exfalso. apply NE. apply (proj1 (Z.lxor_eq_0_iff a b)). exact Z0.
+    + replace (Z.lxor a b <? 1) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity.
+Qed.
+
+Section HEAD.
+Variables (L : dlay) (flush ai0 : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : sto_ctx L inp rest0 lo r me.
+Hypothesis HFL : 0 <= flush <= 5.
+
+Definition KEMIT (Q : machine_state -> Prop) (X : deflate_state) : Prop :=
+  forall (y1 y5 y6 y7 y10 y11 y12 y13 y14 y15 y16 y17 y20 y28 y29 y30 y31 : word) (m' : mem),
+    STOINV L flush rest0 lo r me X m' ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 (wz (ds_strstart X - ds_block_start X)) y10 (wz (sb_lastv X Z_FINISH)) y12 y13 y14 y15 y16 y17 (wz (sb_len X)) y20 y28 y29 y30 y31)
+                    F (wz Z_STO_EMIT) fc None m' (seg_rom usegs)).
+
+Variables (Q : machine_state -> Prop) (X : deflate_state).
+Hypothesis RBV : 0 <= ds_bi_valid X <= 16.
+Hypothesis RAO : 0 <= cs_avail_out (ds_strm X) < 2^31.
+Hypothesis RAI : 0 <= cs_avail_in (ds_strm X) < 2^31.
+Hypothesis RBS : 0 <= ds_block_start X <= ds_strstart X.
+Hypothesis RSTR : ds_strstart X <= 65536.
+Hypothesis KB : sb_broke X flush 32768 = true -> TK10 L flush ai0 1 rest0 lo r F fc me Q Z_STO_BREAK (dl_S L) X.
+Hypothesis KE : sb_broke X flush 32768 = false -> KEMIT Q X.
+
+Let v := ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X).
+Let have := cs_avail_out (ds_strm X) - sb_hdr X.
+
+
+
+
+
+
+
+
+
+
+Lemma zg_w32 : forall x, 0 <= x < 2^32 -> wrap32 x = x.
+Proof. intros x H. rewrite wrap32_mod, Z.mod_small by lia. reflexivity. Qed.
+
+Ltac bdec1 := match goal with
+ | |- context [?a <? ?b] => first [ replace (a <? b) with true by (symmetry; apply Z.ltb_lt; lia) | replace (a <? b) with false by (symmetry; apply Z.ltb_ge; lia) ]
+ | |- context [?a =? ?b] => first [ replace (a =? b) with true by (symmetry; apply Z.eqb_eq; lia) | replace (a =? b) with false by (symmetry; apply Z.eqb_neq; lia) ]
+ end.
+Ltac bfin := rewrite ?sb_broke_eq; unfold sb_brk; try rewrite sb_left_eq' by lia; try rewrite zg_w32 by lia;
+  unfold Z_FINISH, Z_NO_FLUSH in *; do 10 (try bdec1); reflexivity.
+Ltac eqc := f_equal; rewrite ?bv_swrap32_id by lia; rewrite ?zg_lxor_b2z by lia; unfold sb_lastv;
+  try rewrite sb_left_eq' by lia; try rewrite zg_w32 by lia; unfold Z_FINISH;
+  repeat (match goal with |- context [?a =? ?b] => destruct (Z.eqb_spec a b) end);
+  first [reflexivity | (exfalso; lia) | lia].
+Ltac lenp := rewrite zg_len_eq by lia;
+  destruct (Z.ltb_spec (ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X)) 65535); cbv iota;
+  match goal with |- context [cs_avail_out (ds_strm X) - sb_hdr X <? ?b] => destruct (Z.ltb_spec (cs_avail_out (ds_strm X) - sb_hdr X) b) end;
+  cbv iota; lia.
+Ltac lenw := f_equal; rewrite ?bv_swrap32_id by lia; lenp.
+Ltac weq := first [reflexivity | (f_equal; rewrite ?bv_swrap32_id by lia; lia)].
+Ltac kclean K := rewrite ?bv_swrap32_id in K by lia.
+
+Lemma sto_head : forall lz, TK L flush ai0 lz rest0 lo r F fc me Q Z_STO_HEAD X.
+Proof using have v KE KB RSTR RBS RAI RAO RBV HFL CTX inp.
+  intros lz. unfold TK. intros until m'. intros INV.
+  pose proof INV as (DR & DOUT & RM & (j0 & FR) & STK & MU & WM & MI). unfold sto_frame in FR. unfold Z_STO_HEAD, stoR.
+  pose proof (tc_lo _ _ _ _ _ _ CTX) as LOsp. unfold Z_STORED_STACK in LOsp.
+  pose proof (bv_unsigned_in_range 64 (r_sp r)) as RSP. unfold bv_modulus in RSP. cbn in RSP.
+  destruct DR as [ZS ST]. pose proof (st_lay _ _ _ _ ST) as LAY. lay_open LAY.
+  pose proof (tc_bel _ _ _ _ _ _ CTX) as BEL. below_open BEL.
+  open_DST ST. open_A GA. open_D GD. open_zs ZS.
+  pose proof (sb_hdr_eq X RBV) as [EH RH].
+  pose proof (lo_S _ (tc_lay _ _ _ _ _ _ CTX)) as [SPOS [SMOD _]].
+  zs. zstep. br_cases K0.
+  { exfalso. lia. }
+  zs. zstep. br_cases K1.
+  { exfalso.
+    replace (Z.land (dl_S L) 7) with (dl_S L mod 8) in K1 by (change 7 with (Z.ones 3); rewrite Z.land_ones by lia; reflexivity).
+    rewrite SMOD in K1. unfold bv_eqb in K1. apply K1. reflexivity. }
+  zs. zs. zs. zs. zs.
+  rewrite hdr_srlw by lia. change (Z.shiftr (ds_bi_valid X + 42) 3) with (sb_hdr X).
+  zstep. br_cases K2.
+  { unfold TK10 in KB. eapply KB.
+    - rewrite sb_broke_eq. unfold bv_ltu in K2. rewrite ?unsigned_lit in K2 by lia.
+      replace (cs_avail_out (ds_strm X) <? sb_hdr X) with true by (first [ (symmetry; apply Z.ltb_lt; lia) | (apply Z.ltb_lt; lia) ]). reflexivity.
+    - exact INV. }
+  zs. zs. zs. zs. zs. zstep.
+  rewrite slt0_lxor by lia. rewrite lss_guard by lia.
+  replace (bv_eqb (wz (Z.b2z (0 <? ds_block_start X))) (wz (Z.b2z (0 <? ds_block_start X)))) with true by (unfold bv_eqb; symmetry; apply Z.eqb_refl).
+  cbn [negb]. cbv iota.
+  assert (HE : forall (y1 y5 y6 y7 y10 y12 y13 y14 y15 y16 y17 y20 y28 y29 y30 y31 s1v a1v s2v : word) (m' : mem),
+    sb_broke X flush 32768 = false -> s1v = wz (ds_strstart X - ds_block_start X) -> a1v = wz (sb_lastv X Z_FINISH) ->
+    s2v = wz (sb_len X) -> STOINV L flush rest0 lo r me X m' ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 s1v y10 a1v y12 y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31) F (wz Z_STO_EMIT) fc None m' (seg_rom usegs))).
+  { intros q1 q5 q6 q7 q10 q12 q13 q14 q15 q16 q17 q20 q28 q29 q30 q31 s1v a1v s2v q' HB E1 E2 E3 INV'. subst s1v a1v s2v.
+    unfold KEMIT in KE. exact (KE HB q1 q5 q6 q7 q10 (wz 0) q12 q13 q14 q15 q16 q17 q20 q28 q29 q30 q31 q' INV'). }
+
+  assert (HH : sb_hdr X <= cs_avail_out (ds_strm X)) by lia.
+  pose proof (sb_len_range X ltac:(lia) HH) as (RL1 & RL2 & RL3).
+  assert (K04 : forall (y1 y5 y6 y7 s1v a1v y12 y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31 : word),
+    sb_len X < 32768 -> s1v = wz (ds_strstart X - ds_block_start X) -> s2v = wz (sb_len X) ->
+    a1v = wz (if sb_len X =? ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X) then 1 else 0) ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 s1v (wz (dl_S L)) a1v y12 y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31) F (wz 0x1853c) fc None m' (seg_rom usegs))).
+  { intros ? ? ? ? s1v a1v ? ? ? ? ? ? s2v ? ? ? ? ? HLT -> -> ->. unfold stoR.
+    zs. zs. zs. zs.
+    zstep. br_cases K;
+    (destruct (Z.eq_dec flush Z_FINISH) as [F4|F4]; [ try rewrite (proj2 (Z.eqb_eq flush Z_FINISH) F4) in K | try rewrite (proj2 (Z.eqb_neq flush Z_FINISH) F4) in K ]);
+    (destruct (Z.eq_dec flush 0) as [F0|F0]; [ try rewrite (proj2 (Z.eqb_eq flush 0) F0) in K | try rewrite (proj2 (Z.eqb_neq flush 0) F0) in K ]);
+    (destruct (Z_lt_le_dec 0 (sb_len X)) as [SP|SP]; [ try rewrite (proj2 (Z.ltb_lt 0 (sb_len X)) SP) in K | try rewrite (proj2 (Z.ltb_ge 0 (sb_len X)) SP) in K ]);
+    (destruct (Z.eq_dec (sb_len X) (ds_strstart X - ds_block_start X + cs_avail_in (ds_strm X))) as [EV|EV];
+      [ try rewrite (proj2 (Z.eqb_eq _ _) EV) in K | try rewrite (proj2 (Z.eqb_neq _ _) EV) in K ]);
+    try (vm_compute in K; first [discriminate K | (exfalso; apply K; reflexivity)]);
+    first [ (eapply HE; [bfin | weq | eqc | weq | exact INV])
+          | (unfold TK10 in KB; eapply KB; [bfin | exact INV])
+          | (exfalso; unfold Z_FINISH in *; lia) | idtac ].
+    all: match goal with K : ?k |- evt _ _ (MS _ _ ?pc _ _ _ _) => fail 0 "LEAF" pc "K=" k | |- ?g => fail 0 "SIDE" g end. }
+  assert (KCC : forall (y1 y5 y6 y7 s1v a1v a2v y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31 : word),
+    ds_strstart X - ds_block_start X <= sb_len X -> s1v = wz (ds_strstart X - ds_block_start X) ->
+    a2v = wz (ds_strstart X - ds_block_start X) -> s2v = wz (sb_len X) ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 s1v (wz (dl_S L)) a1v a2v y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31) F (wz 0x18528) fc None m' (seg_rom usegs))).
+  { intros ? ? ? ? s1v a1v a2v ? ? ? ? ? s2v ? ? ? ? ? HGE -> -> ->. unfold stoR.
+    zs. zs. zs. zs. zstep. br_cases K; kclean K.
+    - eapply HE; [bfin | weq | eqc | weq | exact INV].
+    - eapply K04; [lia | weq | weq | eqc]. }
+  assert (KF8 : forall (y1 y5 y6 y7 s1v a1v y12 y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31 : word),
+    sb_len X < ds_strstart X - ds_block_start X -> s1v = wz (ds_strstart X - ds_block_start X) -> s2v = wz (sb_len X) ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 s1v (wz (dl_S L)) a1v y12 y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31) F (wz 0x1850c) fc None m' (seg_rom usegs))).
+  { intros ? ? ? ? s1v a1v ? ? ? ? ? ? s2v ? ? ? ? ? HLT -> ->. unfold stoR.
+    zs. zstep. br_cases K; kclean K.
+    - eapply K04; [lia | weq | weq | eqc].
+    - zs. eapply HE; [bfin | weq | eqc | weq | exact INV]. }
+  assert (KJ1 : forall (y1 y5 y6 y7 s1v a1v a2v y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31 : word),
+    sb_len X = cs_avail_out (ds_strm X) - sb_hdr X -> s1v = wz (ds_strstart X - ds_block_start X) ->
+    a2v = wz (ds_strstart X - ds_block_start X) -> a1v = wz (cs_avail_out (ds_strm X) - sb_hdr X) ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 s1v (wz (dl_S L)) a1v a2v y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31) F (wz 0x18520) fc None m' (seg_rom usegs))).
+  { intros ? ? ? ? s1v a1v a2v ? ? ? ? ? s2v ? ? ? ? ? ELEN -> -> ->. unfold stoR.
+    zs. zstep. br_cases K; kclean K.
+    - eapply KF8; [lia | weq | weq].
+    - eapply KCC; [lia | weq | weq | weq]. }
+  assert (KJ2 : forall (y1 y5 y6 y7 s1v a1v a2v y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31 : word),
+    s1v = wz (ds_strstart X - ds_block_start X) ->
+    a2v = wz (ds_strstart X - ds_block_start X) -> s2v = wz (sb_len X) ->
+    evt usegs Q (MS (stoR L flush ai0 1 r y1 y5 y6 y7 s1v (wz (dl_S L)) a1v a2v y13 y14 y15 y16 y17 s2v y20 y28 y29 y30 y31) F (wz 0x18508) fc None m' (seg_rom usegs))).
+  { intros ? ? ? ? s1v a1v a2v ? ? ? ? ? s2v ? ? ? ? ? -> -> ->. unfold stoR.
+    zstep. br_cases K; kclean K.
+    - eapply KCC; [lia | weq | weq | weq].
+    - eapply KF8; [lia | weq | weq]. }
+  zs. zs. zstep. br_cases K4; kclean K4.
+  - zs. zstep. br_cases K5; kclean K5.
+    + eapply KJ2; [weq | weq | lenw].
+    + eapply KJ1; [lenp | weq | weq | weq].
+  - zs. zs. zstep. br_cases K10; kclean K10.
+    + zs. zs. zstep. br_cases K11; kclean K11.
+      * eapply KJ2; [weq | weq | lenw].
+      * zs. eapply KJ1; [lenp | weq | weq | weq].
+    + zs. zs. zstep. br_cases K12; kclean K12.
+      * eapply KJ1; [lenp | weq | weq | weq].
+      * eapply KJ2; [weq | weq | lenw].
+Qed.
+End HEAD.

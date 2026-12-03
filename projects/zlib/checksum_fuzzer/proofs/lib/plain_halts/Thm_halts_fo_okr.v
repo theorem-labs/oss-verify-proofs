@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (** * plain_halts.Thm_halts_fo_okr: checksum_fuzzer plain halts with status 0 or 2, forced-only
 
     As [plain_halts_any_exit.FO.Thm_halts_fo], with the exit set [Exits.ok_or_refused]: [FOCore] moves the

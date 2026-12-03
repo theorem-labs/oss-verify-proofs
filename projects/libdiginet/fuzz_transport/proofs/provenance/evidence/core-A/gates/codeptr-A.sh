@@ -30,7 +30,7 @@ set -uo pipefail
 [ $# -eq 3 ] || { echo "usage: codeptr-A.sh WORK LIB OUT" >&2; exit 2; }
 WORK=$(readlink -f "$1") LIB=$(readlink -f "$2") OUT0=$(mkdir -p "$3" && readlink -f "$3")
 OUT=$OUT0/work/codeptr REC=$OUT0/records
-HUB=${HUB:-} TOOLS_REF=${TOOLS_REF:-91ef630666824d85906ae28a461aec2ae1e9653d}
+HUB=${HUB:-} TOOLS_REF=${TOOLS_REF:-internal}
 TIMG=${TIMG:?set TIMG to the fuzz_transport image dir}
 PG=${PG:?set PG to the fuzz_grant image tree}
 DON=${DON:?set DON to the released fuzz_grant lib, normalised}

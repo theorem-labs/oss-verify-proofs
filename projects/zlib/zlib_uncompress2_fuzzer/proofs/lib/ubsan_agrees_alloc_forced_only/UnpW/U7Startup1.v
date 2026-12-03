@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -51,12 +53,12 @@ Definition regs_init (sp0 : word) : bvmap 5 word :=
   regupd (regupd bvmap_empty 10 (Z_to_bv 64 0)) 2 sp0.
 
 Section P1.
-  (* a worker port727 (): the launch as Common/ArgvEnv's Scaffold has it: one ProcInput, the mmap base,
-     the stack pointer and break, the draw, with valid_launch and entry_launch_ok_va (a worker's VLAUNCH + LOK). *)
+  (* the launch as Common/ArgvEnv's Scaffold has it: one ProcInput, the mmap base,
+     the stack pointer and break, the draw, with valid_launch and entry_launch_ok_va (the VLAUNCH + LOK). *)
   Variable sp0 : word.
   Variable inp : ProcInput.
   Variables mbase brk : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   Variable rdraw : EntryDraw.   (* [comment removed for export] *)
   Local Notation av := (in_argv inp) (only parsing).
   Local Notation ev := (in_envp inp) (only parsing).

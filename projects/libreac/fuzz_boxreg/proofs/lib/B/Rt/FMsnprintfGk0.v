@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGk0.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 5 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfK, FMsnprintfImg -> lib.B.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGk0.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 5 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfK, FMsnprintfImg -> lib.B.Rt. *)
 (* fm's snprintf glue, kit without any stack window (split out of FMsnprintfGk.v, which re-exports it): the code table
    of the walks above printf_core, their run and return steps, registers and stack slots read off a symbolic state,
    dropping and adding a region. New file. *)

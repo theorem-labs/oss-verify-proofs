@@ -12,7 +12,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_f
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.LibA Require Import StepF.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2A Require Import U2AShadow U2AArr U2AKit ItAKit ItAPure.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import ItB_base ItB_ldefs ItB_count ItB_max ItB_min ItB_left ItB_offs ItB_sort ItB_switch ItB_here ItB_fill ItB_cnt2 ItB_sub ItB_loop ItB_tail.
-(* [U14B] A2 2026-11-12: the CODES bound of zlib 1.4's table loop (NEW text, the U2B twin of G's U1A/ItA_safe20) *)
+(* the CODES bound of zlib 1.4's table loop (the U2B twin of ItA_safe20) *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.U2B Require Import ItB_safe20.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -74,7 +74,7 @@ Section P.
     split; [exact S1 | intros Hne; exact (proj2 (proj2 (S2 Hne)))].
   Qed.
 
-  (* [U14B] A2 2026-11-12: the loop's CODES bound (U2B/ItB_safe20), as safe_sort gives it_loop_ok (G's U1A safe20) *)
+  (* the loop's CODES bound (U2B/ItB_safe20), as safe_sort gives it_loop_ok (as in the ASan text) *)
   Lemma safe20 : mx <> 0 -> itm_reject ty mx (it_left_check cntAr) = false ->
     it_not_enough ty (itm_used rt) = false -> it_loop20 (Z.to_nat (codes + 1)) X st0 = true.
   Proof.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: copied from proofs/libreac/fuzz_decode/lib/A/Prog/DecodeImg.v (itself from proofs/libreac/fuzz_grant/lib/A/Prog/GrantImg.v, from proofs/cgif/cgif_file_fuzzer/lib/A/ACef.v, A/AI12.v and A/ACbj.v) for reac-repacer/fuzz_uci's image A: the code table of fuzz_uci.asan's program code (the listing's own base uci_text and its uci_nslots words), one value table over lib/A/Prog/UciPAddr.v's addresses, the listing's 10 objects and program-function addresses (uci_xcalls); the image is the core's tfibsegs (lib/A/AB1v.v) and its bounds the notations of lib/Reusable/YImgTop.v, so the page arithmetic (seg_lo .. page_up) that fuzz_decode's YImgTop defines is stated here and checked against the image by vm_compute; module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes reac-repacer/fuzz_uci's lib/A/Prog/UciPImg.v; this file holds the image part of it for reac-repacer/fuzz_wire's image A, with, among its changes, module paths, names and comments changed: the page arithmetic and the image facts other than wire_wx; it adds what UciPImg.v does not have, among them: per program function of lib/A/Prog/WirePSyms.v its end at fuzz_wire.asan's addresses, the frame it opens and its realignment (wire_end, wire_frame, wire_realign), the entry, end and frame of LLVMFuzzerTestOneInput, and wire_sigma_ab1w, which checks the starts and ends against lib/A/AB1w.v and the starts against the listing; the code table, the value table, the objects, wire_wx, the check of the program-function addresses and the PAImg instance are in lib/A/Prog/WirePPaImg.v; the comment on wire_frame now says that reac_frame_is_reac's `addi sp, sp, -16` opens 0x10 and that wire_frame gives it 0, where it said that wire_frame gives 0 only for a runtime entry and reac_frame_clean_len. *)
 (* WirePImg: facts about fuzz_wire.asan's image that the statements and the closing file use, in the form of the
    image part of fuzz_uci's lib/A/Prog/UciPImg.v: every loaded segment lies inside [IMG_LO, IMG_TOP) and below
    kLowMemEnd, IMG_TOP is the page above the highest loaded byte, the layout's image window covers the image; and, per
@@ -114,7 +115,8 @@ end.
 Definition WIRE_E_LLVMF : Z := 0x7fff0.
 
 (* The frame each program function opens at its entry, the N of `addi sp, sp, -N` at +0x0 (0 for a runtime entry
-   and for reac_frame_clean_len, which opens none). LLVMFuzzerTestOneInput opens 0x40. *)
+   and for reac_frame_clean_len, which opens none), except reac_frame_is_reac: its `addi sp, sp, -16` at +0x0 opens
+   0x10, and wire_frame gives it 0. LLVMFuzzerTestOneInput opens 0x40. *)
 Definition wire_frame (s : wsym) : Z :=
 match s with
 | WS_check_forward => 0x30

@@ -27,16 +27,16 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 : "${HUB:?}" "${OUT:?}"
 mkdir -p "$OUT"
 export PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0
-SHIPPED=b25fd6d02e9                     # the tree compared with: the series head (PR 413, the YH03 fix, the post-ship
-                                        # changes, among them the clean-room restatement 52c05855c1ae of I_strchrw.v)
-TOOL_TREE=b1afc3e80791                  # the tree as PR 413 and the YH03 fix shipped it: line 1 of every file the G9
+SHIPPED=internal                        # the tree compared with: the series head (PR 413, the YH03 fix, the post-ship
+                                        # changes, among them the clean-room restatement of I_strchrw.v)
+TOOL_TREE=internal                      # the tree as PR 413 and the YH03 fix shipped it: line 1 of every file the G9
                                         # tool wrote names its job there
 UNIT=proofs/libreac/fuzz_disco
 same() { cmp "$1" "$2" && echo "cmp equal: ${2#"$HERE"/}"; }
 same_shipped() { git -C "$HUB" show "$SHIPPED:$2" > "$OUT/shipped.tmp"; cmp "$1" "$OUT/shipped.tmp"; }
 
-# The comparison kits (check tools, cited, not copied): 86da41d3ef68, the kit of record (commit 98e50c029045,
-# tools/cmpkit/86da41d3ef68/), and 4bbd3a74be89, which it supersedes (commit 3c3e62ee278, tools/cmpkit/4bbd3a74be89/).
+# The comparison kits (check tools, cited, not copied): 86da41d3ef68, the kit of record
+# (tools/cmpkit/86da41d3ef68/), and 4bbd3a74be89, which it supersedes (tools/cmpkit/4bbd3a74be89/).
 kit() { # DIR COMMIT ID
 	if [ ! -f "$OUT/$1/SHA256SUMS" ]; then
 		mkdir -p "$OUT/$1"
@@ -45,14 +45,14 @@ kit() { # DIR COMMIT ID
 	(cd "$OUT/$1" && sha256sum --quiet -c SHA256SUMS)
 	[ "$(sha256sum "$OUT/$1/SHA256SUMS" | cut -c1-12)" = "$3" ]
 }
-cmpkit() { kit cmpkit 3c3e62ee278 4bbd3a74be89 && kit cmpkit3 98e50c029045 86da41d3ef68; }
+cmpkit() { kit cmpkit internal 4bbd3a74be89 && kit cmpkit3 internal 86da41d3ef68; }
 
-# The address checker kit 0767e70e074a, a producing input of the G9 tool (cited, not copied): commit 088272ccecac,
+# The address checker kit 0767e70e074a, a producing input of the G9 tool (cited, not copied):
 # directory tools/<checker>/0767e70e074a/ (port_addr_check.py, scan_literals.py, insn-targets/insn_targets.py).
 pac() {
 	if [ ! -f "$OUT/pac/port_addr_check.py" ]; then
 		mkdir -p "$OUT/pac"
-		git -C "$HUB" archive 088272ccecac ':(glob)tools/*/0767e70e074a/**' | tar -x -C "$OUT/pac" --strip-components=3
+		git -C "$HUB" archive internal ':(glob)tools/*/0767e70e074a/**' | tar -x -C "$OUT/pac" --strip-components=3
 	fi
 	[ "$(sha256sum "$OUT/pac/port_addr_check.py" | cut -c1-64)" = \
 		0767e70e074a7c95a7c42753b3c1232c8126b39a96c8b40081157c58a07e9f1a ]
@@ -66,7 +66,7 @@ step_g9() {
 	export FM_BRANCH PAC_DIR="$OUT/pac" FM_IMAGE="$FM_PIN" FM_DEBUG="$FM_TWIN" P0_NUMERALS="$HERE/g9tool/p0-numerals.tsv" \
 		A_IMAGE="$A_REC/fuzz_disco" A_DEBUG="$A_REC/fuzz_disco.debug" Y_IMAGE="$B_REC/fuzz_disco" \
 		Y_DEBUG="$B_REC/fuzz_disco.debug"
-	python3 "$HERE/g9tool/run_g9.py" "$SHIPPED" "$OUT/g9" --jobs-ref "$TOOL_TREE" --clean-room 52c05855c1ae \
+	python3 "$HERE/g9tool/run_g9.py" "$SHIPPED" "$OUT/g9" --jobs-ref "$TOOL_TREE" --clean-room internal \
 		--jobs "${JOBS:-4}"
 	same "$OUT/g9/g9-rerun.tsv" "$HERE/g9tool/g9-rerun.tsv"
 	same "$OUT/g9/g9-table-disco-A.tsv" "$HERE/g9tool/g9-table-disco-A.tsv"
@@ -95,11 +95,11 @@ step_twins() {
 step_gxamem() {
 	: "${R_PIN:?}" "${A_PIN:?}" "${B_PIN:?}"
 	mkdir -p "$OUT/gxamem"
-	python3 "$HERE/gxamem/gen_tbl.py" A "$HUB" 8816cefba36 86b50358d34 "$R_PIN" "$HERE/gxamem/nm-reply.txt" \
+	python3 "$HERE/gxamem/gen_tbl.py" A "$HUB" internal internal "$R_PIN" "$HERE/gxamem/nm-reply.txt" \
 		"$A_PIN" "$HERE/gxamem/nm-A.txt" "$OUT/gxamem/A-RT_gxa_mem_Tbl.v"
 	same_shipped "$OUT/gxamem/A-RT_gxa_mem_Tbl.v" "$UNIT/lib/A/RT_gxa_mem_Tbl.v"
 	echo "cmp equal: $UNIT/lib/A/RT_gxa_mem_Tbl.v"
-	python3 "$HERE/gxamem/gen_tbl.py" B "$HUB" 79bf1bd8f6d 86b50358d34 "$R_PIN" "$HERE/gxamem/nm-reply.txt" \
+	python3 "$HERE/gxamem/gen_tbl.py" B "$HUB" internal internal "$R_PIN" "$HERE/gxamem/nm-reply.txt" \
 		"$B_PIN" "$HERE/gxamem/nm-B.txt" "$OUT/gxamem/B-RT_gxa_mem_Tbl.v"
 	same_shipped "$OUT/gxamem/B-RT_gxa_mem_Tbl.v" "$UNIT/lib/B/RT_gxa_mem_Tbl.v"
 	echo "cmp equal: $UNIT/lib/B/RT_gxa_mem_Tbl.v"
@@ -188,12 +188,12 @@ step_gates() {
 
 # The address checker records (gates/addrcheck-A.tsv, addrcheck-B.tsv) re-made by the checker itself from the
 # committed source and ported files and the images. The checker kit 16f8a030c869 is a check tool, cited, not copied:
-# it is taken from commit 088272ccecac by its id, and addrcheck.py checks its files' sha256.
+# it is taken from a commit by its id, and addrcheck.py checks its files' sha256.
 step_addrcheck() {
 	: "${R_PIN:?}" "${R_REC:?}" "${A_PIN:?}" "${A_TWIN:?}" "${B_PIN:?}" "${B_TWIN:?}"
 	if [ ! -d "$OUT/addrkit" ]; then
 		mkdir -p "$OUT/addrkit"
-		git -C "$HUB" archive 088272ccecac ':(glob)tools/*/16f8a030c869/**' | tar -x -C "$OUT/addrkit"
+		git -C "$HUB" archive internal ':(glob)tools/*/16f8a030c869/**' | tar -x -C "$OUT/addrkit"
 	fi
 	python3 "$HERE/gates/addrcheck.py" "$(echo "$OUT"/addrkit/tools/*/16f8a030c869)" "$HUB" "$OUT/addrcheck" \
 		R="$R_PIN:$R_REC/fuzz_reply.debug" A="$A_PIN:$A_TWIN" B="$B_PIN:$B_TWIN"

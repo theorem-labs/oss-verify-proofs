@@ -113,8 +113,8 @@ Section S.
         unfold st_tb in SI', ME'. icx_cbn.
         eapply (HLL (IST LENLENS last flags cin1 cout (hold1 / 2 ^ 14) (bits1 - 14) out ret len offset extra lc dc lb db (nc + 4) (nl + 257) (nd + 1) 0 nx whave wnext) cin lf cf wf fo);
           [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI'| exact ARR| change LENLENS with 16197; inf_vis_close_sn| inf_hid_close| eapply KALL_mono; [| split; [exact KD| split; [exact KB| exact KL]]]; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -171,8 +171,8 @@ Section S.
       eapply (table_tail (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo) (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) lf cf wf fo
                  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (cin1 + 1) (hold1 + bz payload cin1 * 2 ^ bits1) (bits1 + 8));
         [exact HLL| exact CTX0| exact PAYR| exact PLEN| exact MODE| exact SI| exact ARR| exact VISf| exact HID| exact KA| | | | | ]; icx_cbn; lia.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 

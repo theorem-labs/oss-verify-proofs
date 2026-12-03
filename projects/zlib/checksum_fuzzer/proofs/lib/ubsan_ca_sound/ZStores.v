@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/ZStores.v at 2afba80c0da4 *)
 (* Written by the OSS-Fuzz proof collaborators. *)
 (** * ZStores — a chain of zero-filling stores that covers a range equals
       one zero-fill of the range.  Image-INDEPENDENT.

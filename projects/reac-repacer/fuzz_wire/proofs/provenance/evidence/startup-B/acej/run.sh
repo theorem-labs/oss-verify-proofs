@@ -30,7 +30,7 @@ WORK=$(cd "$WORK" && pwd)
 cd "$WORK"
 export PYTHONDONTWRITEBYTECODE=1                  # PYTHONPATH (pyelftools 0.33 + capstone 5.0.7) comes from env.sh
 PY=python3
-TOOLS=$W/tools/pg-reloc/0e4e065eab9f              # gen_traces.py / resolve_code.py = commit 7f0e4b05267 (gate refs)
+TOOLS=$W/tools/pg-reloc/0e4e065eab9f              # gen_traces.py / resolve_code.py (gate refs)
 NSW=$W/tools/nsW.py                               # lib/B namespace gate (port_core 0e4e's rename_text)
 HDR=$W/tools/hdrcheck.py                          # the header rule's text check
 YG=$LT/pcB/stage-out/Reusable                     # fuzz_wire's port_core B stage-out: YG00 / YG01 (read-only)
@@ -52,7 +52,7 @@ MOD=$NS_U.Reusable
 REQ="From $MOD Require Import YG00 YG01."
 GMOD=OssFuzzTheorems.Proofs.libreac.fuzz_grant.lib.Reusable
 GREQ="From $GMOD Require Import YG00 YG01."
-UCIC=883082ed41ea                                 # the fuzz_uci image-B commit whose helper copies this run uses
+UCIC=internal                                     # the fuzz_uci image-B commit whose helper copies this run uses
 UCID=proofs/reac-repacer/fuzz_uci/provenance/startup-gen/B/acej
 HELPERS="acej.py xcheck_pcs.py check_members.py compare_control.py drv_check.py ycej_json.py plant.py"
 # fuzz_wire image B's measured inputs. ipc: the LONG-arm GetCurrentPc returns of ___interceptor_malloc /
@@ -105,33 +105,33 @@ pins_check() {
 
 echo "=== 0. pins: the images, the tools of record, the core's YG00 / YG01; the released references from the hub"
 gate pins pins_check
-gate bundle awk -F '\t' '$1 == "af0m.py" { print "start-up set tsv (commit dbb5a97ad14): " $0; f = ($2 == "238598b380f1") } END { exit !f }' "$BUN"
+gate bundle awk -F '\t' '$1 == "af0m.py" { print "start-up set tsv (commit internal): " $0; f = ($2 == "238598b380f1") } END { exit !f }' "$BUN"
 SETD=$(basename "$BUN" .tsv); SETD=${SETD#startup-set-}
 gate refs sh -c "
-  git -C $HUB show 25e3d17bdb50:proofs/cgif/cgif_file_fuzzer/lib/YCej.v > src/cgif_YCej.v &&
-  git -C $HUB show 25e3d17bdb50:proofs/cgif/cgif_file_fuzzer/lib/A/ACej.v > src/cgif_ACej.v &&
-  git -C $HUB show 25e3d17bdb50:proofs/libreac/fuzz_grant/lib/A/ACej.v > src/grant_ACej.v &&
-  git -C $HUB show 25e3d17bdb50:proofs/libreac/fuzz_grant/lib/A/AF0m.v > src/grant_AF0m.v &&
-  git -C $HUB show 25e3d17bdb50:proofs/libreac/fuzz_grant/lib/Reusable/YG00.v > src/grant_YG00.v &&
-  git -C $HUB show 25e3d17bdb50:proofs/libreac/fuzz_grant/lib/Reusable/YG01.v > src/grant_YG01.v &&
-  git -C $HUB show 4f87de75d67:proofs/libreac/fuzz_grant/lib/B/YCej.v > src/grantB_YCej.v &&
-  git -C $HUB show 4f87de75d67:proofs/libreac/fuzz_grant/lib/B/YF0m.v > src/grantB_YF0m.v &&
-  git -C $HUB show 1148f2311f82:proofs/libreac/fuzz_decode/lib/A/ACej.v > src/decode_ACej.v &&
-  git -C $HUB show 7eb81ddb186:proofs/libreac/fuzz_decode/lib/B/YCej.v > src/decodeB_YCej.v &&
-  git -C $HUB show 7eb81ddb186:proofs/libreac/fuzz_decode/lib/B/YF0m.v > src/decodeB_YF0m.v &&
-  git -C $HUB show 7eb81ddb186:proofs/libreac/fuzz_decode/provenance/startup-gen/B/acej/YCej.universe.json > src/decodeB_YCej.universe.json &&
-  git -C $HUB show 7f0e4b05267:tools/pg-reloc/0e4e065eab9f/gen_traces.py > src/gen_traces.hub.py &&
-  git -C $HUB show 7f0e4b05267:tools/pg-reloc/0e4e065eab9f/resolve_code.py > src/resolve_code.hub.py &&
-  git -C $HUB show 1148f2311f82:proofs/libreac/fuzz_decode/provenance/startup-gen/A/acej/acej.py > src/decode_acej.hub.py &&
-  git -C $HUB show 7eb81ddb186:proofs/libreac/fuzz_decode/provenance/startup-gen/B/acej/ycej_json.py > src/decodeB_ycej_json.hub.py &&
-  git -C $HUB show dbb5a97ad14:tools/startup-set/$SETD/af0m.py > src/set_af0m.hub.py &&
-  git -C $HUB show dbb5a97ad14:tools/startup-set/$SETD/startup-set-$SETD.tsv > src/set_tsv.hub.tsv &&
-  test \"\$(git -C $HUB rev-parse 4f87de75d67:proofs/libreac/fuzz_grant/lib/Reusable/YG00.v 4f87de75d67:proofs/libreac/fuzz_grant/lib/Reusable/YG01.v)\" = \"\$(git -C $HUB rev-parse 25e3d17bdb50:proofs/libreac/fuzz_grant/lib/Reusable/YG00.v 25e3d17bdb50:proofs/libreac/fuzz_grant/lib/Reusable/YG01.v)\" &&
+  git -C $HUB show 8f5f46768858:proofs/cgif/cgif_file_fuzzer/lib/YCej.v > src/cgif_YCej.v &&  # theorem-labs/oss-verify-proofs@8f5f46768858
+  git -C $HUB show a6839bb9e433:proofs/cgif/cgif_file_fuzzer/lib/A/ACej.v > src/cgif_ACej.v &&  # theorem-labs/oss-verify-proofs@a6839bb9e433
+  git -C $HUB show internal:proofs/libreac/fuzz_grant/lib/A/ACej.v > src/grant_ACej.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_grant/lib/A/AF0m.v > src/grant_AF0m.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_grant/lib/Reusable/YG00.v > src/grant_YG00.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_grant/lib/Reusable/YG01.v > src/grant_YG01.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_grant/lib/B/YCej.v > src/grantB_YCej.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_grant/lib/B/YF0m.v > src/grantB_YF0m.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_decode/lib/A/ACej.v > src/decode_ACej.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_decode/lib/B/YCej.v > src/decodeB_YCej.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_decode/lib/B/YF0m.v > src/decodeB_YF0m.v &&
+  git -C $HUB show internal:proofs/libreac/fuzz_decode/provenance/startup-gen/B/acej/YCej.universe.json > src/decodeB_YCej.universe.json &&
+  git -C $HUB show internal:tools/pg-reloc/0e4e065eab9f/gen_traces.py > src/gen_traces.hub.py &&
+  git -C $HUB show internal:tools/pg-reloc/0e4e065eab9f/resolve_code.py > src/resolve_code.hub.py &&
+  git -C $HUB show internal:proofs/libreac/fuzz_decode/provenance/startup-gen/A/acej/acej.py > src/decode_acej.hub.py &&
+  git -C $HUB show internal:proofs/libreac/fuzz_decode/provenance/startup-gen/B/acej/ycej_json.py > src/decodeB_ycej_json.hub.py &&
+  git -C $HUB show internal:tools/startup-set/$SETD/af0m.py > src/set_af0m.hub.py &&
+  git -C $HUB show internal:tools/startup-set/$SETD/startup-set-$SETD.tsv > src/set_tsv.hub.tsv &&
+  test \"\$(git -C $HUB rev-parse internal:proofs/libreac/fuzz_grant/lib/Reusable/YG00.v internal:proofs/libreac/fuzz_grant/lib/Reusable/YG01.v)\" = \"\$(git -C $HUB rev-parse internal:proofs/libreac/fuzz_grant/lib/Reusable/YG00.v internal:proofs/libreac/fuzz_grant/lib/Reusable/YG01.v)\" &&  # left: the fuzz_grant B release commit; right: the fuzz_grant release commit
   (cd src && sha256sum -c $HERE/refs.sha256) &&
   cmp src/gen_traces.hub.py $TOOLS/gen_traces.py && cmp src/resolve_code.hub.py $TOOLS/resolve_code.py &&
   cmp src/decode_acej.hub.py $HERE/acej.py && cmp src/decodeB_ycej_json.hub.py $HERE/ycej_json.py &&
   cmp src/set_af0m.hub.py $AF0M && cmp src/set_tsv.hub.tsv $BUN &&
-  echo 'gen_traces.py and resolve_code.py = tools/pg-reloc/0e4e065eab9f at commit 7f0e4b05267; acej.py = the fuzz_decode emitter (1148f2311f82); ycej_json.py = the fuzz_decode B copy (7eb81ddb186); af0m.py and the set tsv = tools/startup-set at commit dbb5a97ad14; grant YG00 / YG01 blobs equal at 25e3d17bdb50 and 4f87de75d67'"
+  echo 'gen_traces.py and resolve_code.py = tools/pg-reloc/0e4e065eab9f at commit internal; acej.py = the fuzz_decode emitter (internal); ycej_json.py = the fuzz_decode B copy (internal); af0m.py and the set tsv = tools/startup-set at commit internal; grant YG00 / YG01 blobs equal at the fuzz_grant release commit and at the fuzz_grant B release commit'"
 gate helpers sh -c "for f in $HELPERS; do git -C $HUB show $UCIC:$UCID/\$f > src/uci_\$f && cmp src/uci_\$f $HERE/\$f &&
   echo \"\$f = $UCIC:$UCID/\$f sha256 \$(sha256sum < $HERE/\$f | cut -c1-64)\" || exit 1; done"
 
@@ -176,7 +176,7 @@ gate gen_B sh -c "$PY $TOOLS/gen_traces.py $UBIN $USYM $UIPC --exclude $X > B.v.
   cat B.v.txt && test ! -s raw/gen_B.stderr && echo 'gen_traces stderr: empty'"
 stderr_log gen_B
 gate emit_B $PY "$HERE/acej.py" --data B.v.txt --header "$HERE/header-B.txt" --require "$REQ" -o YCej.gen.v
-echo "--- lib/B namespace gate (nsW.py, port_core 0e4e's rename_text, grant B layout 4f87de75d67); its control first"
+echo "--- lib/B namespace gate (nsW.py, port_core 0e4e's rename_text, grant B layout internal); its control first"
 neg neg_ns sh -c "sed 's/^From $MOD Require Import YG00 YG01\.\$/From $NS_U.B Require Import YG00 YG01./' YCej.gen.v > neg/ns.v &&
   ! cmp -s YCej.gen.v neg/ns.v && echo 'planted Require dir lib.Reusable -> lib.B: neg/ns.v' &&
   cd $LT && { $PY $NSW $WORK/neg/ns.v $WORK/neg/ns.out.v --grant-twin YCej; rc=\$?; echo \"nsW rc=\$rc (3 = refused)\"; [ \$rc -eq 3 ]; } && exit 3; exit 0"
@@ -208,7 +208,7 @@ gate reloc_grantB $PY "$HERE/compare_control.py" reloc --a YCej.v --a-syms "$USY
 
 echo "=== 8. YCej.universe.json (fuzz_decode B's ycej_json.py); control: decode B's committed YCej.v re-emits its committed json"
 gate json_control sh -c "$PY $HERE/ycej_json.py src/decodeB_YCej.v decodeB.universe.json &&
-  cmp decodeB.universe.json src/decodeB_YCej.universe.json && echo 'CONTROL json: BYTE-EQUAL to 7eb81ddb186 provenance/startup-gen/B/acej/YCej.universe.json'"
+  cmp decodeB.universe.json src/decodeB_YCej.universe.json && echo 'CONTROL json: BYTE-EQUAL to internal provenance/startup-gen/B/acej/YCej.universe.json'"
 gate json_B $PY "$HERE/ycej_json.py" YCej.v YCej.universe.json
 
 echo "=== 9. af0m 238598b380f1's DRV_TRACES derivation from the json (its own code lines); control on decode B; negative"

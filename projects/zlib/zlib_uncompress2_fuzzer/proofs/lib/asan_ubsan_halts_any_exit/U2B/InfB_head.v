@@ -105,7 +105,7 @@ Section S.
       Time zrung [0x8e500; 0x92408; 0x96cc8].
       if_cases KMETH.
       +
-        (* [U14B] A2 2026-11-12: zlib 1.4 checks the window size in another order (inflate.c l.548-554): the 1.4 combined code
+        (* zlib 1.4 checks the window size in another order (inflate.c l.548-554): the 1.4 combined code
            branches on len > 7 at 0x915a8 (bltu a3,a0,0x915e0), then reads wbits and branches on wbits < len + 8 at
            0x915d8. The mover had no 1.4 pc for the 1.3.1 stop 0x910ec. wbits is 15 here, so the second branch never
            goes to the error (probe h2: KWS : len <= 7, KW2 : 15 < len + 8). *)
@@ -143,8 +143,8 @@ Section S.
       +
         Time zrung [0x8e500; 0x92408; 0x96cc8].
         hd_close KD SI MLT ARR MODE BAD flags cin1 hold1 bits1 ltac:(first [exact HC | exact HH | exact HBC | clear - HB HW; lia]).
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 

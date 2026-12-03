@@ -36,7 +36,7 @@ below.
 Removal list, next series:
 - tfib_at_stops_more — lists 12 of atable's 13 self-loops (missing SealedRepairReservation+0xc0), unread; removed in the next series
 
-Measured again here with atable --fields (start-up set 8cd71d3a4bb) on the pinned images eacfa20547ad (A) and
+Measured again here with atable --fields (start-up set) on the pinned images eacfa20547ad (A) and
 7620eb05e0ad (B): lib/A/AB1w.v lists 12 addresses, each one of atable's 13 self-loops, and lacks 0x6dca8;
 lib/B/AB1w.v lists 12 and lacks 0x6dd08. Both are `_ZN11__sanitizerL23SealedRepairReservationEmm+0xc0`, the
 self-loop atable appends after its stop list. A missing entry can only make a start-up check fail, so the count

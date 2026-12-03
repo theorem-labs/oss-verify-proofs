@@ -2,9 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS ; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* Lib/InitMem at rocq-LPS = the simdjson donor's ported
+(* Lib/InitMem = the simdjson proofs' ported
    Lib/InitMem.v (the proof repository ) word for word but its one import line (our Lib/Tac Requires the
-   per-binary Lib/Image). This package's r30q2 Lib/InitMem had the donor's PRE-port statements, all of them. *)
+   per-binary Lib/Image). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -637,7 +637,7 @@ Definition entry_canary (en : ExecEntry) : Z := draw_canary (en_draw en).
 (* ------------------------------------------------------------------------- *)
 (* The launch conjunct, read as arithmetic.  [launch_sp_le_top] ...          *)
 (* [stack_window_lo_valid] are the model's own lemmas (Common/StepTac.v and   *)
-(* Common/StoreOk.v at ), copied here because this library does not   *)
+(* Common/StoreOk.v), copied here because this library does not   *)
 (* vendor those two files.                                                   *)
 (* ------------------------------------------------------------------------- *)
 

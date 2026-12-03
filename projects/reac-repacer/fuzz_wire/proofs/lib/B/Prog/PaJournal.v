@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/PaJournal.v (itself from proofs/libreac/fuzz_decode/lib/A/Prog/PaJournal.v, from proofs/cgif/cgif_file_fuzzer/lib/YC80.v through proofs/libreac/fuzz_grant/lib/A/Prog/PaJournal.v) for reac-repacer/fuzz_uci's image B: its one per-image import, YCbq, is the B core's own copy lib/B/YCbq.v (the B core states its journal there; fuzz_decode's release Requires lib.A.Prog PaJournal from image B, but this unit's lib/A/Prog/PaJournal.v imports lib/Reusable/YCbq.v, image A's copy, so image B needs this twin); the image-generic Pa files it reads (PaTable, PaSym, PaRun, PaShadow) stay lib/A/Prog's; nothing else changed. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes reac-repacer/fuzz_uci's lib/B/Prog/PaJournal.v; this file was made from it for reac-repacer/fuzz_wire's image B, with, among other changes, its module paths changed from fuzz_uci to fuzz_wire. *)
 (* PaJournal (image B): the runs of the Pa engine in the journal form, the image-B twin of lib/A/Prog/PaJournal.v. Its
    one per-image import is the B core's journal lib/B/YCbq.v (lib/A/Prog/PaJournal.v imports lib/Reusable/YCbq.v,
    image A's copy); the image-generic Pa files it reads (PaTable, PaSym, PaRun, PaShadow) stay lib/A/Prog's. *)

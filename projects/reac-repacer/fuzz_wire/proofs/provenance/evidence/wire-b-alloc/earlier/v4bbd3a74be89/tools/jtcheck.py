@@ -3,7 +3,7 @@
 
 Loads the comparison kit beside it, checking each file's sha256:
   strictcmp2.py 61a95130e6d4  -> `tsame`, the target rule of record (and qres / region / frd / cstr_rows), which loads
-  drvcmp.py     5d36e4bd76c6  -> class Img = repin_check 4c05cadaeba3 lines 31-80, targets / sx / w_off lines 209-231,
+  drvcmp.py     bf0203af9eb5  -> class Img = repin_check 4c05cadaeba3 lines 31-80, targets / sx / w_off lines 209-231,
                                  bytecmp 1480ca2faea0 (drvcmp checks those two itself).
 
 For a same-named, same-size function in images X and Y whose words differ only in immediates:
@@ -38,7 +38,7 @@ import sys, os, hashlib
 import importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 for _f, _want in (('strictcmp2.py', '61a95130e6d4b008bd55205ccfeb021cdc7ca6cb96bc1d2aa82076f643c55a38'),
-                  ('drvcmp.py', '5d36e4bd76c603759a93a2c9ce9fd6b1c18908b088fd416109019b4328c5d947')):
+                  ('drvcmp.py', 'bf0203af9eb54d1d7451b44634c73b0a93bf9c2902ae2973da741832615948f4')):
     _got = hashlib.sha256(open(os.path.join(HERE, _f), 'rb').read()).hexdigest()
     if _got != _want: raise SystemExit('jtcheck.py: %s has sha256 %s, want %s' % (_f, _got, _want))
 spec = importlib.util.spec_from_file_location('strictcmp2', os.path.join(HERE, 'strictcmp2.py'))

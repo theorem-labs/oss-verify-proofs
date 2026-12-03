@@ -38,7 +38,7 @@ Section P.
   Notation MST := (mst SP SPA S F PB LP gp tp FR fc rt mx).
   Notation MINV := (fun m st => minv SPA S F PB m1 m ty rt nx bits lf w1 st).
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
   Definition incr_post (st : ItSt) (incr : Z) (m : amem) (x1 x6 x7 x17 x25 x28 x29 : word) : machine_state -> Prop :=
     fun ms' => exists (q10 q16 : word),
       ms' = MST st x1 x6 x7 q10 (Z_to_bv 64 incr) q16 x17 x25 x28 x29 0x96300 m.

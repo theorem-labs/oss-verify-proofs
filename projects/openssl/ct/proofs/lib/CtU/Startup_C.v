@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the new auxv table); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.openssl.ct.lib.CtLib Require Import ImageCt.
 (* [comment removed for export] *)
@@ -193,7 +194,7 @@ Section InitLibc.
      Donor: openssl/bndiv P/Startup_C.v:173-175, whose own back-edge is 0x26b014.
      THIS IS THE U IMAGE AND ITS BACK-EDGE IS NOT CtP's. put CtP's
      0x26caac here, which is exactly why CtP/Startup_C went GREEN on
-     a farm round and this twin did not: a twin in TEXT is not a twin
+     a build-cluster round and this twin did not: a twin in TEXT is not a twin
      in ADDRESSES -- P and U are separate binaries.  0x2b2608 is measured the same way
      CtP's was, from the constant offset between the two images' own files:
      Startup_C  0x26ca38/0x26ca64/0x26caf4/0x26cb34/0x26cb40
@@ -263,7 +264,7 @@ Section InitLibc.
          terminator's KEY is word 56 and the walk is 28 pairs.  Keys 40..47 and 51 are
          at or above AUX_CNT and take the skip path, so phase 2 is [scan_skip], not
          [scan_it]; a uniform [scan_it] walk of the right LENGTH still dies at its
-         second iteration, which is what a farm round measured at
+         second iteration, which is what a build-cluster round measured at
          :243 chars 32-56 with the corrected length already in the source.
          Shape ported per hunk from openssl/bndiv P/Startup_C.v:235-242 (floor to that
          file is 119 lines, so hunks and not a file port). *)
@@ -356,7 +357,7 @@ Section InitLibc.
          terminator's KEY is word 52 and the walk is 26 pairs.  Keys 40..47 and 51 are
          at or above AUX_CNT and take the skip path, so phase 2 is [scan_skip], not
          [scan_it]; a uniform [scan_it] walk of the right LENGTH still dies at its
-         second iteration, which is what a farm round measured at
+         second iteration, which is what a build-cluster round measured at
          :243 chars 32-56 with the corrected length already in the source.
          Shape ported per hunk from openssl/bndiv P/Startup_C.v:235-242 (floor to that
          file is 119 lines, so hunks and not a file port). *)

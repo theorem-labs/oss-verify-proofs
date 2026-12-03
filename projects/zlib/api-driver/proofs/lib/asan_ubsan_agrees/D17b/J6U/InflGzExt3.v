@@ -1,0 +1,145 @@
+(*        (E12,           ): the EXTRA arm (inflate + 0x14b8). The header crc over the bytes taken (ex_crc: + 0x1720 ..
+   crc32(check, next, copy) .. + 0x1744 .. + 0x1754), then InflGzExt1 / InflGzExt2's pieces; NAME's code is entered by
+   falling through + 0x17a4 with LFIX restored, so the NAME part is InflGzName3.arm_NAME_core. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DU Require AddrU.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import AddrEval.
+(* tablify: table AddrU.v md5                                  *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1 Require Import SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux RomRead.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms Inflate InflateInv InflateInvKit InflateInvRun InflateInvC.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.D6U Require Import Segs6u.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.J6S Require Import ISLayout InflMem.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.J6U Require Import IS6 InflRod6 InflCtx6 InflArmLib6 InflArmLib6b InflNeed6.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.J6U Require Import InflA_Check1 InflA_Check2 Callee6c InflGzChk.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.J6U Require Import InflGzHcrc2 InflGzHcrc3 InflGzComM InflGzName3 InflGzExtM InflGzExt1 InflGzExt2.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.cks Require CkModel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common Require CkZAgree.
+Import ListNotations.
+Local Open Scope Z_scope.
+Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.FPState}.
+
+Section ExtCrc.
+  Variable v : icv.
+  Hypothesis C : ictx v.
+  Variable ROM : (word -> option byte) -> Prop.
+  Hypothesis ROMok : forall M, rod6_clear M -> ROM M.
+  Hypothesis CRC : crc32_run6j ROM.
+
+  Ltac open_fixa HF :=
+    let X := fresh in pose proof HF as X; unfold LFIXa, INF_FRAME in X;
+    destruct X as (G2 & G27 & G8 & G1 & G3 & G4).
+
+  Lemma ex_crc : forall s c r copy R M,
+    hcrc_on s = true -> 0 < copy <= ir_have r -> 0 <= is_wrap s < 8 -> 0 <= is_check s < 2 ^ 64 ->
+    LMEM v (mkW s c r) M -> RETC v (mkW s c r) M -> RINV (cv_NI v) (cv_NO v) r -> CINV (cv_NI v) (cv_NO v) c ->
+    EXR v r copy R -> getr R 12 = zw (is_flags s mod 2 ^ 32) ->
+    exists R1 M1,
+      msteps s6u_segs (mkst R (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x1714))) M s6u_rom) (mkst R1 (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x1748))) M1 s6u_rom)
+      /\ EXR v r copy R1 /\ LMEM v (mkW (cm_s1 s c r copy) c r) M1 /\ RETC v (mkW (cm_s1 s c r copy) c r) M1
+      /\ MFRAME v (ir_put r) (ir_put r) M M1 /\ 0 <= is_check (cm_s1 s c r copy) < 2 ^ 64.
+  Proof.
+    intros s c r copy R M Hon Hc Hwr Hck HM HRC RI CI HL G12. pose proof Hon as Hon0.
+    destruct HL as (HF & G24 & G9 & G22 & G18 & G25 & G26). open_fixa HF.
+    open_ictx C. open_lmem HM. open_retc HRC. open_rinv RI. open_cinv CI. open_frame Mfr. unfold mapped in *.
+    assert (Hput : 0 <= ir_put r <= cv_NO v) by (clear - Rpt0 Rpl Rlf0; lia).
+    pose proof (is6_wrap_h _ _ _ _ Msc) as C16. pose proof (cell_lo1_4 _ _ _ C16) as C16b. pose proof (is6_check_h _ _ _ _ Msc) as C32.
+    pose proof (Z.mod_pos_bound (is_flags s) (2 ^ 32) ltac:(lia)) as Hflr.
+    unfold hcrc_on in Hon. apply andb_prop in Hon. destruct Hon as [F1 W1].
+    apply Bool.negb_true_iff, Z.eqb_neq in F1. apply Bool.negb_true_iff, Z.eqb_neq in W1.
+    assert (F1' : Z.land (is_flags s mod 2 ^ 32) 512 <> 0) by (rewrite land_mod32_m by lia; exact F1).
+    arm_symexP exr_pins ilEx 14%nat [false; false] [RVal (EVar 47%nat); RVal (EVar 48%nat)] [(12, EVar 46%nat)]
+      [(45%nat, 2 ^ 31); (46%nat, 2 ^ 32); (47%nat, 8); (48%nat, 2 ^ 64)] v r
+      [copy; is_flags s mod 2 ^ 32; is_wrap s; is_check s] NoVals (famA c s)
+      (mkst R (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x1714))) M s6u_rom) R1 HR1 Hfr1 Hms1.
+    all: try arm_side.
+    all: match goal with |- exists _ _, msteps _ _ _ /\ _ => idtac | |- ?G => idtac "EXC1 LEFT" G end.
+    symex_reg HR1 (10%bv : reg) as A10. symex_reg HR1 (11%bv : reg) as A11. symex_reg HR1 (12%bv : reg) as A12. symex_reg HR1 (1%bv : reg) as A1.
+    assert (A2 : getr R1 2 = zw (cv_sp v - 256)) by (rewrite (Hfr1 (2%bv : reg) eq_refl); exact G2).
+    set (n := Z.to_nat copy).
+    assert (Hn : Z.of_nat n = copy) by (subst n; apply Z2Nat.id; lia).
+    set (d := cbytes (arr_get (ic_input c)) (ir_next r) n).
+    assert (Hlen : length d = n) by (subst d; apply cbytes_length).
+    pose proof (cells_rdn_bytes s6u_segs M (cv_I0 v) (cv_NI v) (arr_get (ic_input c)) (ir_next r) n Minp
+                  ltac:(clear - Rnx0; lia) ltac:(rewrite Hn; clear - Hc Rnx0 Rhv0 Rnh; lia) ltac:(clear - CI0; lia) ltac:(clear - CI0; lia)) as Hrdn.
+    fold d in Hrdn. rewrite <- Hlen in Hrdn.
+    destruct (CRC M R1 (is_check s) (cv_I0 v + ir_next r) d (cv_sp v - 256) (zw (addr! (AddrU.f_inflate + 0x1738))) Hrdn
+                ltac:(clear - Hck; lia) ltac:(clear - CI0 Rnx0; lia)
+                ltac:(rewrite Hlen, Hn; clear - CI0 Hc Rnx0 Rhv0 Rnh; lia) ltac:(rewrite Hlen, Hn; clear - CI0 Hc Rhv0 Rnh Rnx0; lia)
+                ltac:(unfold CRC_FR6J; clear - Csp; lia) ltac:(clear - Csp; lia))
+      as (R2 & mem3 & Hms2 & B10 & B2 & Hfr2 & AG & Hgrow).
+    { intros x Hx. apply Mmap_f. unfold CRC_FR6J in Hx. clear - Hx. lia. }
+    { rewrite Hlen, Hn. intros _. specialize (CfI ltac:(clear - CI0; lia)). unfold sep, CRC_FR6J in *. clear - CfI Hc Rnx0 Rhv0 Rnh CI0. lia. }
+    { apply ROMok. exact Mrod. }
+    { apply ret_ok_lit; [lia | reflexivity]. }
+    { exact A1. }
+    { exact A2. }
+    { exact A10. }
+    { change (reg_get R1 11) with (getr R1 11). rewrite A11. reflexivity. }
+    { change (reg_get R1 12) with (getr R1 12). rewrite A12, Hlen, Hn. reflexivity. }
+    assert (Hbm : Forall (fun b => 0 <= b < 256) (map bv_unsigned d)).
+    { apply Forall_forall. intros b Hb. apply in_map_iff in Hb. destruct Hb as (y & <- & _).
+      pose proof (bv_unsigned_in_range _ y) as Ry. unfold bv_modulus in Ry. change (2 ^ Z.of_N 8) with 256 in Ry. exact Ry. }
+    assert (EC0 : CkModel.crc32_z_model (cv_I0 v + ir_next r) (is_check s) (map bv_unsigned d) = icrc32_upd (is_check s) (map bv_unsigned d))
+      by (rewrite CkZAgree.crc32_z_agree by exact Hbm; reflexivity).
+    set (A := icrc32_upd (is_check s) (arr_slice (ic_input c) (ir_next r) copy)).
+    assert (EC : CkModel.crc32_z_model (cv_I0 v + ir_next r) (is_check s) (map bv_unsigned d) = A).
+    { rewrite EC0. subst A d. f_equal.
+      pose proof (bZ_cbytes (ic_input c) (ir_next r) n) as HbZ. rewrite Hn in HbZ. apply HbZ.
+      intros i Hi. apply Cinb. clear - Hi Hc Rnx0 Rhv0 Rnh. lia. }
+    assert (HA32 : 0 <= A < 2 ^ 32) by (rewrite <- EC, EC0; apply icrc32_upd_range32; exact Hbm).
+    rewrite EC in B10. change (reg_get R2 10) with (getr R2 10) in B10. change (reg_get R2 2) with (getr R2 2) in B2.
+    assert (AG' : agree_out (SCR v) M mem3).
+    { eapply agree_out_weaken; [exact AG|]. intros x Hx. unfold SCR, INF_FRAME, INF_SCRATCH, CRC_FR6J in *. cbn in Hx |- *. clear - Hx. lia. }
+    pose proof (LMEM_agree_scratch v C s c r M mem3 HM Hput AG' Hgrow) as HM3.
+    pose proof (RETC_agree_scratch v C (mkW s c r) M mem3 HRC AG') as HRC3.
+    assert (HF3 : MFRAME v (ir_put r) (ir_put r) M mem3).
+    { split; [lia|]. split; [exact Hgrow|].
+      intros x N1 N2 N3 N4. rewrite (AG x) by (unfold in_franges, CRC_FR6J, INF_FRAME, INF_SCRATCH in *; cbn; clear - N1; lia); reflexivity. }
+    assert (P27 : getr R2 8 = zw (cv_S v)) by (rewrite (Hfr2 (8%bv : reg) eq_refl), (Hfr1 (8%bv : reg) eq_refl); exact G27).
+    assert (P8 : getr R2 18 = zw (cv_ZP v)) by (rewrite (Hfr2 (18%bv : reg) eq_refl), (Hfr1 (18%bv : reg) eq_refl); exact G8).
+    assert (P24 : getr R2 23 = zw (ir_have r)) by (rewrite (Hfr2 (23%bv : reg) eq_refl), (Hfr1 (23%bv : reg) eq_refl); exact G24).
+    assert (P9 : getr R2 9 = zw (cv_P0 v + ir_put r)) by (rewrite (Hfr2 (9%bv : reg) eq_refl), (Hfr1 (9%bv : reg) eq_refl); exact G9).
+    assert (P22 : getr R2 25 = zw (ir_hold r)) by (rewrite (Hfr2 (25%bv : reg) eq_refl), (Hfr1 (25%bv : reg) eq_refl); exact G22).
+    assert (P18 : getr R2 19 = zw (ir_bits r)) by (rewrite (Hfr2 (19%bv : reg) eq_refl), (Hfr1 (19%bv : reg) eq_refl); exact G18).
+    assert (P25 : getr R2 26 = zw (cv_I0 v + ir_next r)) by (rewrite (Hfr2 (26%bv : reg) eq_refl), (Hfr1 (26%bv : reg) eq_refl); exact G25).
+    assert (P26 : getr R2 27 = zw copy) by (rewrite (Hfr2 (27%bv : reg) eq_refl), (Hfr1 (27%bv : reg) eq_refl); exact G26).
+    assert (P3 : getr R2 3 = getr (cv_R0 v) 3) by (rewrite (Hfr2 (3%bv : reg) eq_refl), (Hfr1 (3%bv : reg) eq_refl); exact G3).
+    assert (P4 : getr R2 4 = getr (cv_R0 v) 4) by (rewrite (Hfr2 (4%bv : reg) eq_refl), (Hfr1 (4%bv : reg) eq_refl); exact G4).
+    clear Mrod Msc Mlens Mwork Mcodes Mwin Minp Mout Mzs Mfr Mleftc Moutc Mmap_f Mmap_Z Mmap_S Mmap_P Mmap_W.
+    clear Fsv Fflush Flens Fnlens Fm16224 Fjtab Fbad Fin Fsane Ffl5 Fnext Fwork Fcodes Flenb Fdistb C16 C16b C32 Mret.
+    pose proof HM3 as HM3'. open_lmem HM3'. open_frame Mfr. unfold mapped in *.
+    (* + 0x1744 .. + 0x1754: ra := 16209, check := the result *)
+    arm_symexP [(2, EVar 32%nat); (8, EVar 33%nat); (18, EVar 34%nat); (10, EVar 46%nat);
+                (23, EVar 36%nat); (9, EAdd (EVar 37%nat) (EVar 38%nat)); (25, EVar 40%nat); (19, EVar 41%nat);
+                (26, EAdd (EVar 43%nat) (EVar 44%nat)); (27, EVar 45%nat)]
+      ilEx 10%nat (@nil bool) [RVal (ELit 16209)] (@nil (Z * expr))
+      [(45%nat, 2 ^ 31); (46%nat, 2 ^ 32)] v r [copy; A] NoVals (famA c s)
+      (mkst R2 (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x1738))) mem3 s6u_rom) R3 HR3 Hfr3 Hms3.
+    all: try arm_side.
+    all: match goal with |- exists _ _, msteps _ _ _ /\ _ => idtac | |- ?G => idtac "EXC2 LEFT" G end.
+    set (M4 := wbytes mem3 (zw (cv_S v + 40)) (Z_to_le_bytes 8 A)) in *.
+    assert (Es1 : cm_s1 s c r copy = iset_check s A) by (unfold cm_s1; rewrite Hon0; reflexivity).
+    rewrite Es1.
+    assert (HM4 : LMEM v (mkW (iset_check s A) c r) M4).
+    { apply (LMEM_store_scalar v C s c r _ mem3 40 _ HM3); [lia | cbn; lia | exact Hput | | reflexivity | reflexivity | reflexivity | reflexivity].
+      apply (is6_upd_check_h mem3 (cv_S v) _ s A (lm_sc _ _ _ HM3)); [clear - CS; lia | clear - CS; unfold is6_SIZE; lia]. }
+    exists R3, M4. split.
+    { apply (msteps_trans _ _ (mkst R1 (Z_to_bv 64 AddrU.f_crc32) M s6u_rom)); [by_run Hms1|].
+      apply (msteps_trans _ _ (mkst R2 (Z_to_bv 64 (addr! (AddrU.f_inflate + 0x1738))) mem3 s6u_rom)); [by_run Hms2|].
+      subst M4. by_run Hms3. }
+    split.
+    { unfold EXR, LFIXa, INF_FRAME; repeat match goal with |- _ /\ _ => split end;
+        first [ lazymatch goal with |- getr _ ?n = _ => rewrite (Hfr3 n eq_refl); assumption end
+              | lazymatch goal with |- getr _ ?n = _ => let G := fresh "G" in symex_reg HR3 n as G; rewrite G; reflexivity end
+              | match goal with |- ?GG => idtac "EXC EXR LEFT" GG end ]. }
+    split; [exact HM4|]. split; [subst M4; retc_tower C HRC3|].
+    split; [subst M4; apply (MFRAME_store v (ir_put r) (ir_put r) (ir_put r)); [exact HF3 | lia | clear - CS; lia | clear - CS; cbn; lia | right; left; clear; cbn; lia]|].
+    change (is_check (iset_check s A)) with A. lia.
+  Qed.
+End ExtCrc.
+End FXG.

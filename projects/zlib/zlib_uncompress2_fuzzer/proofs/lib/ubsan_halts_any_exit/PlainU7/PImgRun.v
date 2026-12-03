@@ -1,4 +1,5 @@
-(* my PlainU7 twin of (A1) miss kit PlainU8/PImgRun.v (md5 ), the import and the image's bounds from PlainU7/PImg.v substituted (AgentSubmission.PlainU8 Require Import PImg. -> AgentSubmission.PlainU7 Require Import PImg.: 1; 0x75000 -> 0x75000: 7; 0x22000 -> 0x22000: 3). *)
+(* SPDX-License-Identifier: MIT *)
+(* the PlainU7 twin of miss kit PlainU8/PImgRun.v, the import and the image's bounds from PlainU7/PImg.v substituted (the import of PlainU8's PImg replaced by that of PlainU7, once; 0x75000 -> 0x75000, 7 times; 0x22000 -> 0x22000, 3 times). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude.

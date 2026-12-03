@@ -24,10 +24,13 @@ printed and does not change the status). A fuzz testcase therefore needs the six
 `00 00 00 00 00 00` in front of it: no config, no allocation mask.
 
 The fuzz-target harness binaries ignore the allocation mask. The mask is for API
-drivers that make chosen allocations fail, and no API driver is in this
-release. Bit 15 of the config word turns on counting mode
-([theories/Driver.v](../theories/Driver.v)). The fuzz-target harness binaries
-count no allocations, so in counting mode they exit with status 0.
+drivers, which make chosen allocations fail: an API driver is a DSL fuzz target
+that OSS Verify builds with the library's allocations renamed to trampolines,
+which fail the calls whose bits the mask sets (OSS Verify's
+docs/build-contract.md, "DSL fuzz targets"). Bit 15 of the config word turns on
+counting mode. When the target returns, the driver exits with the number of
+allocations the adapter counted, capped at 251. An adapter that counts no
+allocations returns 0 in this mode. [Driver.v](../theories/Driver.v)
 
 [theories/Driver.v](../theories/Driver.v) writes this format down in Rocq.
 
@@ -36,14 +39,23 @@ count no allocations, so in counting mode they exit with status 0.
 | status | meaning |
 |---:|---|
 | 0 | every harness call returned 0 or -1 |
+| 3 | in an ordinary run of zlib’s sysfail driver, an expectation frame failed and its DSL entry point returned 3 |
 | 2 | the driver refused the input without calling the harness: a wrong argument count, a missing or unreadable input file, a file shorter than its header or of 64 MiB or more, or no memory before the first call; in a Rust fuzz target, also a failed allocation at any point, which the port's allocation-error hook ends with one line on standard error; in a Python fuzz target, also an uncaught `MemoryError` at any point, which the port's interpreter host ends with one line on standard error |
 | 77 | the harness called `exit()` during a call of the harness, and no handler that linked code registered after the driver's exit guard ended the process first (below); in a Python fuzz target, an uncaught `SystemExit` in a call of the harness |
-| 78 | a harness call returned a value other than 0 or -1; a halts statement with `exits: any` allows it, and a halts statement with a finite exit set allows it only where the harness lists the places where its fuzz target turns an input away (`rejects`) ([statements.md](statements.md#halting-build_halts-build_halts_may_fail)) |
+| 78 | outside counting mode, the libFuzzer adapter received a value other than 0 or -1 from `LLVMFuzzerTestOneInput`. A halts statement with an explicit list of exit statuses allows 78 exactly when the harness lists the places where its fuzz target turns an input away (`rejects`). A statement with `exits: any` allows every exit status. |
 | 79 | a Rust fuzz target panicked: a failed `assert!`, an `unwrap` of an error, an overflow check or a failed rustc UB check. The port's panic hook writes the panic's source location on standard error and exits, where a libFuzzer build would `abort()`. Or a Python fuzz target raised an exception that nothing caught, a failed check of the harness included: the port's interpreter host writes its type and source line on standard error and exits, where atheris would report a crash |
 | 80 | a Python fuzz target's interpreter, or the harness module it runs before the first call, failed to start (status 2 when the failure is an uncaught `MemoryError`) |
 | 134 | `abort()`: a failed `assert()`, an AddressSanitizer report, or an uncaught C++ exception |
 | 132 | `SIGILL`: a failed UndefinedBehaviorSanitizer check, which traps in these builds |
 | 139 | `SIGSEGV`: a crash |
+
+Outside counting mode the sysfail CLI returns the status from its own
+`target_run`. In counting mode it reports an allocation count capped at 251
+when that call finishes, or exits with 2 when it refuses the input. Its counting halts statement
+(`exits: count`) allows every normal exit from 0 through 251. A normal exit
+with 78 on such an input can therefore report a count even if the harness has
+no `rejects`. A death by signal is still outside the statement's allowed
+outcomes. [Halting statements](statements.md#halting-build_halts-build_halts_may_fail)
 
 AddressSanitizer reports are not printed: a detection aborts with status 134
 and no text.

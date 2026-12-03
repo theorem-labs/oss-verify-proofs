@@ -105,7 +105,7 @@ Proof. exact (round_up_pg_bounds x). Qed.
 
 Lemma ucb_alloc_meta_first st (k : mstate -> optr -> M R) bail b C U :
   c_free_meta_head (ctx st) = None -> cnt st = 0 -> c_brk (ctx st) = BrkUntried -> c_meta_alloc_shift (ctx st) = 0 ->
-  (* port727 (): 32768 -> 36864: a brk grow is charged one more page (MrUcb.ev_du); the
+  (* 32768 -> 36864: a brk grow is charged one more page (MrUcb.ev_du); the
      caller's budget (2 ^ 17) still covers it. *)
   Bud (C + 5) (U + 36864) ->
   (forall st' m kb' c u, AMF st st' m -> c <= C + 5 -> u <= U + 36864 -> ucb (k st' (Some m)) kb' c u Post) ->

@@ -75,8 +75,8 @@ Section S.
     eapply K; [| | eassumption| eassumption| exact MU| exact WM| eassumption| eassumption].
     + unfold inf_locals. eassumption.
     + change (mode_load 16191) with 16192. eassumption.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

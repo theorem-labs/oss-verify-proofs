@@ -65,7 +65,7 @@ Section S.
     pose proof (pow2_le_40 bits1 ltac:(lia)) as P40.
     Time zrung [0x8ef20].
     Local Ltac genreg r := let v := reg_val r in let g := fresh "g" in set (g := v); clearbody g.
-    (* [U14B] A2 2026-11-12: the byte-swapped hold is written to s7 (x23) at 1.4 (1.3.1 s8 = x24) *)
+    (* the byte-swapped hold is written to s7 (x23) at 1.4 (1.3.1 s8 = x24) *)
     zs; genreg 15. zs. zs; genreg 14. zs. zs; genreg 15. zs; genreg 11. zs; genreg 23. zs; genreg 15. zs. zs.
     zs; genreg 11. zs; genreg 11. zs; genreg 11. zs; genreg 11. zs; genreg 15.
     Time zrung [0x8efa4].
@@ -83,8 +83,8 @@ Section S.
               (ICX u S D n 6341696 osz Wd cin0 cout0 W0 K0 zc) (ILAY SP SPA Zs F0 lo)
               (hd_st (IST mode last flags cin cout hold bits out ret len offset extra lc dc lb db ncode nlen ndist shave nx whave wnext) DICT flags cin1 0 0) lf cf wf fo);
       [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI'| exact ARR| unfold hd_st; inf_vis_close| inf_hid_close| eapply KALL_mono; [| exact KA]; lia| exact GT| exact KE].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 End S.

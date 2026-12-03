@@ -4,7 +4,7 @@
 # Environment (each tool named by sha; nothing here depends on a host path the tree names):
 #   P, R      the pinned image trees (run.sh)            WORK  run.sh's work dir (stage/ = the renamed donor text)
 #   LIB       proofs/reac-repacer/fuzz_uci/lib            CORE  proofs/reac-repacer/fuzz_uci
-#   DON       the normalised donor lib (core-B/mkdon.sh)  DONREL  `git archive 4f87de75d67` of the 3 released donor files
+#   DON       the normalised donor lib (core-B/mkdon.sh)  DONREL  `git archive internal` of the 3 released donor files
 #   CKDIR     port_addr_check.py.frozen-e165063a0081's directory; DONORS its --donors-from tree
 #   SET       the start-up tool set of record, dated 2026-10-30 (frozen-run.sh, codeptr 12348302dfd2,
 #             keyset f050b43e480e, atable 42e18a7eef50)

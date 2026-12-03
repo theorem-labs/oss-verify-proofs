@@ -24,7 +24,7 @@ Fixpoint interp_eff0 (segs : list Segment) (t : eff) (m : word -> option byte)
   | ELoad n a k =>
       match ov_read_bytes segs m a (width_bytes n) with
       | Some bs => interp_eff0 segs (k (bv_extract 0 n (le_bytes_to_word bs))) m
-      (* port727: 's interp_eff_accesses answers a failed load
+      (* linux-process-semantics' interp_eff_accesses answers a failed load
          that meets the vvar pages MachineUnmodeled, every other failed load MachineFault *)
       | None => if range_meets_vvar segs a (width_bytes n) then MachineUnmodeled else MachineFault
       end
@@ -66,7 +66,7 @@ Lemma sf_install_load : forall segs (ro m : word -> option byte) (a : word) (n :
     (K : word -> machine_result (core * (word -> option byte))) (r : machine_result machine_state),
   sf_load_goal segs m a n f = Some v ->
   lift_result ro (K v) = r ->
-  (* port727: the failed-load branch as the interp_eff0 mirror states it *)
+  (* the failed-load branch as the interp_eff0 mirror states it *)
   lift_result ro (match ov_read_bytes segs m a n with Some bs => K (f bs)
                   | None => if range_meets_vvar segs a n then MachineUnmodeled else MachineFault end) = r.
 Proof.

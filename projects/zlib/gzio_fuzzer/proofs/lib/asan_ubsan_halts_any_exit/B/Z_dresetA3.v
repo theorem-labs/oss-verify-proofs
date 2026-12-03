@@ -1,0 +1,144 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/R_asan_malloc.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 107 of its 124 lines of code are new or changed and 613 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz Deflate RefDeflateInitLib FillWinModel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit D_clx D_libiface L_libA I_lift X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_kit Z_dimgA ZA_env Z_trees_iface Z_adler32 ZG_dinit_kit Z_bkit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_dresetA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz | solve_load_shlit ].
+Local Ltac OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib.Step.simpl_sizes ::= simpl_sizes_goal.
+Local Notation wz := (Z_to_bv 64).
+
+Definition drA_saved (s3 s2 s1 s0 ra : word) : list cell := [C8 s3; C8 s2; C8 s1; C8 s0; C8 ra].
+Definition dr_W (L : dlay) (lo sp : Z) : list (Z * Z) := [(lo, sp); (dl_S L, dl_S L + 112); (dl_As L, dl_As L + DS_SIZE); (dl_Ah L, dl_Ah L + 2 * DS_NHEAD)].
+
+Section DR.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Hypothesis AXF : art_xfacts RT.
+
+Section W.
+Variables (Σ : rts RT) (L : dlay) (X : deflate_state) (lo sp : Z).
+Variables (gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 : word) (me : mem).
+Let S := dl_S L.
+Hypothesis LO : lo + 240 <= sp.
+Hypothesis LOS : 0x7fff7f800000 <= lo.
+Hypothesis SPH : sp + 16 <= 2^47.
+Hypothesis LAY : dlay_okA haI L.
+Hypothesis BEL : dlay_below L lo sp.
+Hypothesis LOW : rt_sp0 RT Σ - STACK_WIN <= lo.
+Hypothesis LV : forall c, In c (dchunks L) -> In c (rt_live RT Σ).
+
+Hypothesis DR_ELX : ds_level X = 6.
+Hypothesis DR_EWX : ds_w_size X = 32768.
+Hypothesis DR_EHX : ds_hash_size X = 32768.
+
+Lemma DR_INs : In (dl_As L, 5968) (rt_live RT Σ). Proof. apply LV. do 4 right. left. reflexivity. Qed.
+Lemma DR_INh : In (dl_Ah L, 65536) (rt_live RT Σ). Proof. apply LV. right. left. reflexivity. Qed.
+
+Lemma dr_w1 : forall (ra t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) F fc,
+  stk bsegs me lo sp -> mem_inv bsegs me -> client_consts me ->
+  evt bsegs (fun ms => exists (m1 : mem) (x11 : word),
+      ms = MS (mkR (wz 0x9c3f0) (wz (sp + -48)) gp tp t0 t1 t2 (wz S) (wz SHB) (wz S) x11 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+              F (wz ZA_DRESETKEEP) fc None m1 (seg_rom bsegs)
+      /\ munch [(lo, sp)] me m1 /\ wmono bsegs me m1 /\ mem_inv bsegs m1 /\ stk bsegs m1 lo (sp + -48)
+      /\ stk bsegs m1 (sp + -48) (sp + -40)  (* the frame's unwritten first 8 bytes, which the release needs *)
+      /\ rw_cells bsegs m1 (sp + -40) (drA_saved s3 s2 s1 s0 ra))
+    (MS (mkR ra (wz sp) gp tp t0 t1 t2 s0 s1 (wz S) a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) F (wz ZA_DRESET) fc None me (seg_rom bsegs)).
+Proof using LO LOS SPH LAY.
+  intros until fc. intros STK MI CC. unfold ZA_DRESET, ZA_DRESETKEEP, drA_saved. subst S.
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS).
+  assert (EU : bv_unsigned (wz sp) = sp) by (apply unsigned_lit; lia). assert (EU32 : bv_unsigned (wz (sp + -48)) = sp + -48) by (apply unsigned_lit; lia).
+  pose proof (munch_refl [(lo, sp)] me) as MU. pose proof (wmono_refl bsegs me) as WM.
+  destruct CC as (G1 & G2 & _ & _). unfold g_GOT_shadow_offset_cell, g_shadow_memory_dynamic_address in *.
+  carve_frame 48%nat STK.
+  apply (rw_cells_split_CB bsegs _ _ [] 48 _ [] [8; 8; 8; 8; 8; 8]%nat) in FR; [| reflexivity]. cbn [mk_CB_cells app] in FR.
+  zhide.
+  do 6 zstep. zstep. zstep. clear G1. zstep. zstep. zstep.
+  apply evt_done. eexists _, _.
+  split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [assumption|].
+  apply (proj1 (rw_cells_app _ _ [CB 8 (firstn 8 junk)] _)) in FR. destruct FR as [F0 FR].
+  split; [pose proof (stk_of_rw_cells bsegs _ _ _ F0) as G0; cbn in G0; replace (sp + -40) with (sp + -48 + 8) by lia; exact G0|].
+  cbn in FR; replace (sp + -48 + Z.of_nat (cells_size [CB 8 (firstn 8 junk)])) with (sp + -40) in FR by (cbn; lia); exact FR.
+Qed.
+
+Definition drR (x1 x5 x6 x7 x8 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x28 x29 x30 x31 : word) : bvmap 5 word :=
+  mkR x1 (wz (sp + -48)) gp tp x5 x6 x7 x8 (wz SHB) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 s4 s5 s6 s7 s8 s9 s10 s11 x28 x29 x30 x31.
+
+Lemma dr_w2 : forall (x5 x6 x7 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 : word) F fc (me1 : mem) (h1 h2 h3 h4 h5 : list byte),
+  mem_inv bsegs me1 -> (forall m', munch [(dl_As L, dl_As L + 212); (dl_Ah L + 65534, dl_Ah L + 65536)] me1 m' -> wmono bsegs me1 m' -> ART RT Σ m') ->
+  stk bsegs me1 lo (sp + -48) -> zsh bsegs me1 S 14 -> rw_cells bsegs me1 (S + 56) [C8 (wz (dl_As L))] ->
+  rw_cells bsegs me1 (dl_As L) (dsA_cells L X h1 h2 h3 h4 h5) -> dhead bsegs me1 L X ->
+  evt bsegs (fun ms => exists (m2 : mem) (x13' x14' x15' : word),
+      ms = MS (drR (wz 0x9c4e8) x5 x6 x7 (wz (dl_As L + 5928)) (wz (dl_Ah L)) (wz 0) (wz 65534) x13' x14' x15' x16 x17 (wz (dl_As L)) (wz 0) x28 x29 x30 x31)
+              F (wz e_asan_memset) fc None m2 (seg_rom bsegs)
+      /\ munch [(dl_As L, dl_As L + 212); (dl_Ah L + 65534, dl_Ah L + 65536)] me1 m2 /\ wmono bsegs me1 m2 /\ mem_inv bsegs m2 /\ stk bsegs m2 lo (sp + -48)
+      /\ rw_cells bsegs m2 (dl_As L) (dsA_cells L (set_window_size X 65536) h1 h2 h3 h4 h5)
+      /\ u8arr bsegs m2 (dl_Ah L) (firstn (Z.to_nat 65534) (u16s (av16 (ds_head X) 32768)))
+      /\ rw_cells bsegs m2 (dl_Ah L + 65534) [C2 (wz 0)])
+    (MS (drR (wz 0x9c3f0) x5 x6 x7 (wz S) (wz 0) x11 x12 x13 x14 x15 x16 x17 s2 s3 x28 x29 x30 x31) F (wz 0x9c3f0) fc None me1 (seg_rom bsegs)).
+Proof using AF LO LOS SPH LAY BEL LV DR_EWX DR_EHX.
+  intros until h5. intros MI AM STK ZSH SST GA Ghead. unfold drR, e_asan_memset. subst S.
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rh & Rb & RS). pose proof BEL as BEL'. below_openA BEL'.
+  pose proof (la_Ss _ _ LAY) as SEP1. pose proof (la_sh _ _ LAY) as SEP2. pose proof (la_Sh _ _ LAY) as SEP3. pose proof (la_zs _ _ LAY) as SEP4.
+  pose proof (la_zh _ _ LAY) as SEP5. pose proof (la_zS _ _ LAY) as SEP9. unfold apart, sh_apart in SEP1, SEP2, SEP3, SEP4, SEP5, SEP9.
+  pose proof (shad_range (dl_S L) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+  pose proof DR_INs as INs. pose proof DR_INh as INh.
+  assert (EU32 : bv_unsigned (wz (sp + -48)) = sp + -48) by (apply unsigned_lit; lia).
+  pose proof (munch_refl [(dl_As L, dl_As L + 212); (dl_Ah L + 65534, dl_Ah L + 65536)] me1) as MU. pose proof (wmono_refl bsegs me1) as WM.
+  unfold dsA_cells in GA. rewrite DR_EWX, DR_EHX in GA.
+
+  unfold dhead, u16arr in Ghead. pose proof (av16_zlength (ds_head X) 32768 ltac:(lia)) as LH.
+  destruct (u8arr_split3 bsegs me1 (dl_Ah L) _ (Z.to_nat 65534) 2 Ghead ltac:(lia)) as (H1 & H2 & _). clear Ghead.
+  replace (dl_Ah L + Z.of_nat (Z.to_nat 65534)) with (dl_Ah L + 65534) in H2 by lia.
+  apply P.Z_dinit_kit.box in H1.
+  zhide.
+  (* 1.4: deflateResetKeep's 0 falls through bnez a0 (0x86404) *)
+  zstep. brF.
+
+  gF. zstep. al8 (dl_S L). gF.
+  zstep. ck3. sl. zstep.
+  gF. zstep. al8 (dl_As L). gF.
+
+  zstep. ck3. sl. zstep. ck3. sl. zs.
+  zstep. zstep. zs.
+  ck3. sl. zstep. zstep. zstep. zstep. zs. sl.
+  zs. zstep. zstep. zstep. zstep.
+
+  gF. zstep. zstep. zstep. gX. gF.
+  zstep. match goal with |- context [Z.land ?X 1] => rewrite (land1_mod2 X) by (Z.div_mod_to_equations; lia) end. gF.
+  (* 1.4: s3 := 0 (0x864cc), then s0 := s + 5928 (0x864e0..0x864e8) before head[hash_size - 1] := 0 *)
+  zstep. ck3. sl. zstep. zstep. zstep. zs.
+  zstep. zstep. zstep.
+  apply evt_done. eexists _, _, _, _.
+  split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [assumption|]. split; [assumption|].
+  split; [unfold dsA_cells; dsred; rewrite DR_EWX, DR_EHX; close_cells GA|].
+  split; [| exact H2]. apply P.Z_dinit_kit.unbox in H1. apply (u8arr_agree bsegs me1 _ _ _ H1). rewrite length_firstn, Nat.min_l by lia.
+  apply (agree_iv_of_munch _ me1 _ _ _ MU); [lia| lia| cbn [disjoint_from]; lia].
+Qed.
+
+End W.
+End DR.

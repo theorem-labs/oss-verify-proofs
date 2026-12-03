@@ -1,5 +1,5 @@
-(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply (a working branch 86b50358d34) to libreac/fuzz_boxreg's asan-ubsan tree lib/B: module paths changed, no other change. *)
-(* Ported from: a working branch 840c4afa7e2 proofs/omx-clap-core/fuzz_state/lib/A/Ox/F80_001.v.
+(* Modified by Theorem Labs, 2026-10: copied from plugin-hostd/fuzz_reply to libreac/fuzz_boxreg's asan-ubsan tree lib/B: module paths changed, no other change. *)
+(* Ported from: theorem-labs/oss-verify-proofs@6d15d8457aee proofs/omx-clap-core/fuzz_state/lib/A/Ox/F80_001.v.
    Changes (a Theorem Labs lane, 2026-10-29): module path fuzz_state -> fuzz_reply; no address numerals. *)
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)

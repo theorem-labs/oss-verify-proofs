@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -70,14 +72,14 @@ Lemma msg_usage_eq : forall a0s, msg_usage a0s = PRE7 ++ a0s ++ SUF7.
 Proof. intros. unfold msg_usage, PRE7, SUF7. reflexivity. Qed.
 
 Section UTail.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable sp0 : word.
   Variable model : Model.
   Hypothesis Hvsp : valid_sp sp0.
   Hypothesis Hh : m_halted model = None.
   Hypothesis Hlazy : m_vm_lazy model = [].
   Hypothesis Hfd2 : fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)).
-  Hypothesis Hrdr : m_channel_reader model = true.   (* a worker port727 *)
+  Hypothesis Hrdr : m_channel_reader model = true.
 
   (* [comment removed for export] *)
   Definition ENV (vals : list word) : env := Env (vals_ev vals) (blobs_ev []).
@@ -950,7 +952,7 @@ Import SX2. Import SX2S.
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
 Section Usage.
-  (* a worker port727 (): over the launch input (av / envv are its notations), the ruled VLAUNCH + LOK,
+  (* over the launch input (av / envv are its notations), the ruled VLAUNCH + LOK,
      and the launch's channel reader; the start model is Run.init_config's; fs0 names its file system. *)
   Variable sp0 : word.
   Variable inp : ProcInput.
@@ -962,7 +964,7 @@ Section Usage.
   Variable mem0 : word -> option byte.
   Variable brk : word.
   Variable mbase : word.
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
   (* [comment removed for export] *)
   Variable lim : Z.
   Hypothesis Hva : valid_argv av.

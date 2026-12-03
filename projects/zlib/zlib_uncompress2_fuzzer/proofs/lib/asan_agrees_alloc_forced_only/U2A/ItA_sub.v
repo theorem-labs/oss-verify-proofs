@@ -47,7 +47,7 @@ Section P.
     (bst SP SPA S F PB LP gp tp FR fc x1 x5 x6 x7 x10 x11 SHPB (Z_to_bv 64 rt) (Z_to_bv 64 mx) (Z_to_bv 64 (tr_len X st)) x16 x17
          (Z_to_bv 64 (tr_huff st)) x25 x28 x29 (Z_to_bv 64 (S + 1384 + 4 * t_next st)) (Z_to_bv 64 (tr_sym st)) pc m).
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
   (* the sub / currsz / link blocks' own 1.4 register homes (unc14.dis 0x9636c .. 0x96508 against
      unc131.dis 0x95ec0 .. 0x96060, instruction by instruction): drop t4 -> ra (0x963e4 mv ra,a3 / mv ra,a7), the loop index
      t0 -> a7 (0x96400 mv a7,a5), curr / count t1 -> t2, low t2 -> t1 (0x96374 and t1,s8,a0), the constant 1 t3 -> s9 (0x963f4

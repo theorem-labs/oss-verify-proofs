@@ -9,7 +9,7 @@
 
    It is stated over the reader `aview_of H mem`, which is `aview tfibsegs H mem` written
    out (YG0n.v:17), so that it does not depend on the part of the core that is still in
-   flight (YG0n -> YA0n -> YK18, which does not compile on a working branch bad0693aadc
+   flight (YG0n -> YA0n -> YK18, which does not compile
    yet).  `aview_eq` closes that gap in one line as soon as it does.
 
    A Theorem Labs lane owns the rest of the bridge (lib/A/FMbz_bridge.v: evt/msteps -> SRr and the frame

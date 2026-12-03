@@ -39,9 +39,9 @@ Section S.
     (inf_vis cx ly st lf cf wf fo payload v0 v8 v16 v240 v504 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad m).
   Notation HIDm cx ly m := (inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m).
 
-  (* the 1.3.1 register homes of copy_body, copy_tail moved to 1.4 by tools/regmap_text_gr.py (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
-  (* the 1.3.1 register homes of copy_tail moved to 1.4 by tools/regmap_text_gr.py (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
-  (* the 1.3.1 register homes of copy_tail moved to 1.4 by tools/regmap_text_gr.py (ra>t5 t2>ra s4>s8 s5>s6 s6>s10 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of copy_body, copy_tail moved to 1.4 (ra>s6 t2>ra s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of copy_tail moved to 1.4 (ra>t2 t2>t6 s4>s10 s5>s9 s6>ra s7>s11 s8>s4 s9>s7 s10>s5 s11>s8 t3>t4 t4>t5 t5>s6 t6>t3) *)
+  (* the 1.3.1 register homes of copy_tail moved to 1.4 (ra>t5 t2>ra s4>s8 s5>s6 s6>s10 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   (* copy_tail restated from copy_body's state at 0x8efa0 (g27 goal probe PgGoalsCopy1): s7 = -3 (ARM; 1.4 reloads s7 from slot 424 before the call), s10 = next (the memcpy source, mv a1,s10), t5 = (S+8)sh; slot 504 holds (S+108)sh, stored at 0x8ef80 / 0x8ef94 and read back after the call *)
   (* slot 496 (next) is free at 0x8efa0: copy_body does not store it on the copy path, and copy_tail stores it after the call (0x8efd8) *)
   Lemma copy_tail : forall (cx : ictx) (ly : ilay) (st : ist) (lf cf wf fo : Z -> Z) (v0 v8 v240 vnext j512 j520 zni zai zti zno zao zto zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total shold sbits back was pad : word)

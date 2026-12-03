@@ -143,7 +143,7 @@ Section B4.
       eapply (open_spec RNG) with (lo := LO) (errv := errv) (canary := canary);
         rewrite ?(unsigned_lit (usp + -128)) by lia; rewrite ?(unsigned_lit P1) by lia; rewrite ?errno_addr_ATP; unfold ATP; rewrite ?unsigned_lit by lia;
         first [ exact ST | exact STR1' | exact ERR | exact GSSP | exact GU | exact MI | reflexivity | exact A1NN | exact A1NOSL | exact RGimg | idtac ].
-      (* port727: open_spec's TS premise ('s NOpen TASK_SIZE conjunct): argv[1] ends inside its region, which
+      (* open_spec's TS premise (linux-process-semantics' NOpen TASK_SIZE conjunct): argv[1] ends inside its region, which
          ends at or below 2^47 (astring_facts F2 / F6 / F7) *)
       all: unfold got_ssp, ssp_guard, zlength in *; rewrite ?length_map in RGa1, F2;
            first [ lia | eapply rng_sub'; [exact RGstk| lia] | eapply rng_sub'; [exact RGimg| lia] | eapply rng_sub'; [exact RGa1| lia] ]. }

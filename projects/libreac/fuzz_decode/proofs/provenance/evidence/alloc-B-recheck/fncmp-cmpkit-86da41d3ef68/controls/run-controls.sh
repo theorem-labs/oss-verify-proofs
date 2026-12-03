@@ -9,8 +9,8 @@ export PYTHONDONTWRITEBYTECODE=1
 HUB="${HUB:-$(git rev-parse --show-toplevel)}"
 C="$(cd "$1" && pwd)"; HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$C/kitrun" "$C/oldkit" "$C/xchk"
-git -C "$HUB" archive 98e50c029045 tools/cmpkit/86da41d3ef68 | tar -x -C "$C/kitrun" --strip-components=3
-git -C "$HUB" archive 3c3e62ee278 tools/cmpkit/4bbd3a74be89 | tar -x -C "$C/oldkit" --strip-components=3
+git -C "$HUB" archive internal tools/cmpkit/86da41d3ef68 | tar -x -C "$C/kitrun" --strip-components=3
+git -C "$HUB" archive internal tools/cmpkit/4bbd3a74be89 | tar -x -C "$C/oldkit" --strip-components=3
 (cd "$C/kitrun" && sha256sum -c SHA256SUMS) && (cd "$C/oldkit" && sha256sum -c SHA256SUMS)
 cp -a "$C/oldkit/." "$C/xchk/" && cp "$C/kitrun/controls/xchk/jtcheck_strict2.py" "$C/xchk/"   # the cross-check jtcheck
 (cd "$C" && python3 kitrun/controls/negctl.py kitrun > negctl.out)

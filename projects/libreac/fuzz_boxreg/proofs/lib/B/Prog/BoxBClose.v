@@ -1,9 +1,9 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: the ASan+UBSan twin of lib/A/Prog/BoxClose.v, made from
-   proofs/cgif/cgif_file_fuzzer/lib/A/AD2p.v, A/AD2o.v and A/ACfi.v of origin/ossv/recipes c8557374ad2 for
+   proofs/cgif/cgif_file_fuzzer/lib/A/AD2p.v, A/AD2o.v and A/ACfi.v of theorem-labs/oss-verify-proofs@a6839bb9e433 for
    libreac/fuzz_boxreg's ASan+UBSan build (fuzz_boxreg.asan-ubsan) and its walk layer (lib/B/Prog); the image side is
-   fuzz_decode's TFIB_TB form (a working branch 21b040f5808 DecodeTFIB.v) as lib/A/BoxTFIB.v states
+   fuzz_decode's TFIB_TB form (DecodeTFIB.v) as lib/A/BoxTFIB.v states
    it; module paths changed. *)
 (* The closing composition of fuzz_boxreg's ASan+UBSan side (rule 24: no function proved; this file is assembly):
    TFIB_TB (lib/A/BoxTFIB.v) and the two statements asan_ubsan_agrees and asan_ubsan_halts, from named parts, one row
@@ -41,13 +41,13 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require MemchrDef.
 From OSSVerify.libreac.fuzz_boxreg Require Statements.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Prog Require Boxreg.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YI5b YI5c.
-(* The instances and dischargers of rows 1-18 (core 4b14024f7e8, -asyms AD2l, ACed, strncmp B, memchr B, SSF5 B,
+(* The instances and dischargers of rows 1-18 (core, -asyms AD2l, ACed, strncmp B, memchr B, SSF5 B,
    BoxBStartup, BoxBGShadow, SinkInert, BoxBCore) and row 26's PINNED (StrncmpViewBInst) and GCELLS list (BoxBLxDefs);
    the walks of rows 20 and 26 come with BoxBCheck and BoxBLibX above. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YCbp YE00 YE01 YG0t SinkInert.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B Require AD2l AE2k AD1u AE2q AE2s AF0w AF0q ACed.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require StackMalloc3 StrncmpB Memchr SetShadow StrncmpViewBInst.
-(* Row 19's discharger: a Theorem Labs lane's bridge from a Theorem Labs lane's GXA route (R2, -pa 91ad3cb4145). *)
+(* Row 19's discharger: a Theorem Labs lane's bridge from a Theorem Labs lane's GXA route (R2). *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require SnprintfBridgeFmB.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require BoxBStartup BoxBGShadow BoxBLxDefs BoxBCore.
 Import ListNotations.
@@ -155,9 +155,9 @@ Record boxb_gshadow_B (BB : asyms) : Prop := {
   gsB_glob : forall (rc : YM05.RunCeil) (fx : YK11.FPState), globs_marked boxb_segs BB BOXB_GLOBS }.
 
 Section close.
-(* Rows 1-4 (instances). BB: cgif lib/YD2l.v TfibB, here lib/B/AD2l.v TfibB (767b2b2ca46). MT: ameter_triv
+(* Rows 1-4 (instances). BB: cgif lib/YD2l.v TfibB, here lib/B/AD2l.v TfibB. MT: ameter_triv
    (lib/Reusable/YCbp.v). SINKN / METAI: the core's invariants for BoxBLibX.v, lib/Reusable/YE00.v asink_none and
-   lib/Reusable/YE01.v ameta_inv at boxb_segs and lib/B/AE2k.v tfib_K (core 4b14024f7e8). *)
+   lib/Reusable/YE01.v ameta_inv at boxb_segs and lib/B/AE2k.v tfib_K (core). *)
 Definition BB : asyms := AD2l.TfibB.
 Definition MT : ameter_ops := YCbp.ameter_triv.
 Definition SINKN : (word -> option byte) -> Model -> Prop := YE00.asink_none boxb_segs AE2k.tfib_K.
@@ -165,7 +165,7 @@ Definition METAI : alayout -> (word -> option byte) -> Z -> Prop := YE01.ameta_i
 (* Row 5. H_CORE_B: the relocated asan-ubsan core, field by field. coreB_srz (H_CORE_SRZ_B): lib/B/Prog/BoxBCore.v
    boxb_TFIB_TB_of_lib (the B twin of cgif YD2o.v:78 TFIB_T_of_partsXF, over lib/B/AD1q.v:212 tfib_srealizesX at
    TfibB); it does not use the field's first two premises (rows 10 and 9): the relocated core's driver takes neither.
-   The other fields come from the relocated core (4b14024f7e8): YCbp.v ameter_triv_laws / ameter_triv_fs_laws,
+   The other fields come from the relocated core: YCbp.v ameter_triv_laws / ameter_triv_fs_laws,
    ameter_triv's zero costs, YE01.v asink_none_kept / ameta_inv_kept over lib/B/AD1u.v tfib_AIL, and
    lib/Reusable/YG0t.v astack_free_law_ok. *)
 Lemma H_CORE_SRZ_B : (forall (FP : list (Z * Z)) (md md' : Model) (m : word -> option byte),
@@ -197,9 +197,9 @@ Fail Check (@coreB_srz _ _ _ _ H_CORE_B : (forall (FP : list (Z * Z)) (md md' : 
   (forall ly : alayout, In (z1 (ANum (BOXB_COMMON_FLAGS + 0x4a)) 0) (as_const BB ly)) ->
   (forall rc : YM05.RunCeil,
   @tbfib_lib_contract_x_all rc box_shape YI5b.src0_sink_head BB MT BBXL0 BBXL0 BOXB_RLO BOXB_RHI SINKN METAI) -> TFIB_TB).
-(* Row 6. H_ASYMS_B: TfibB's fields, by reflexivity (lib/B/AD2l.v, 767b2b2ca46). Row 7. H_STARTUP_B:
-   lib/B/Prog/BoxBStartup.v boxb_startup_TfibB (8df8ad627ea, a Theorem Labs lane). Row 8. H_GSHADOW_B: lib/B/Prog/BoxBGShadow.v
-   img_shadow_vis_boxb / globs_marked_boxb (d2294f37ec7, a Theorem Labs lane), proved from AR at TfibB. *)
+(* Row 6. H_ASYMS_B: TfibB's fields, by reflexivity (lib/B/AD2l.v). Row 7. H_STARTUP_B:
+   lib/B/Prog/BoxBStartup.v boxb_startup_TfibB (a Theorem Labs lane). Row 8. H_GSHADOW_B: lib/B/Prog/BoxBGShadow.v
+   img_shadow_vis_boxb / globs_marked_boxb (a Theorem Labs lane), proved from AR at TfibB. *)
 Lemma H_ASYMS_B : boxb_asyms_B BB.
 Proof. exact (Build_boxb_asyms_B BB eq_refl eq_refl eq_refl eq_refl eq_refl). Qed.
 Lemma H_STARTUP_B : boxb_startup_B BB.
@@ -207,18 +207,18 @@ Proof. exact BoxBStartup.boxb_startup_TfibB. Qed.
 Lemma H_GSHADOW_B : boxb_gshadow_B BB.
 Proof. exact (Build_boxb_gshadow_B BB BoxBGShadow.img_shadow_vis_boxb BoxBGShadow.globs_marked_boxb). Qed.
 (* Row 9. H_NOLSAN_B: no leak-check exit handler; row 5's coreB_srz takes it. TfibB's Tfib_const_abs has the cell
-   z1 (ANum 0x132f32) 0 (lib/B/AF0m.v, b40e3b9643c); membership by lib/B/AD2l.v zcell_in on a closed boolean. *)
+   z1 (ANum 0x132f32) 0 (lib/B/AF0m.v); membership by lib/B/AD2l.v zcell_in on a closed boolean. *)
 Lemma H_NOLSAN_B : forall ly : alayout, In (z1 (ANum (BOXB_COMMON_FLAGS + 0x4a)) 0) (as_const BB ly).
 Proof. intros ly. cbv [z1 c1]. apply AD2l.zcell_in. vm_compute. reflexivity. Qed.
 (* Row 10. H_SINK_INERT_B: lib/Reusable/SinkInert.v asink_none_os_kept at boxb_segs and tfib_K (a Theorem Labs lane,
-   add754d0ac8, relocated onto the train); row 5's coreB_srz takes it. *)
+   a commit, relocated onto the train); row 5's coreB_srz takes it. *)
 Lemma H_SINK_INERT_B : forall (FP : list (Z * Z)) (md md' : Model) (m : word -> option byte),
   ~ YI16.sink_open_fp FP -> aos_step FP md md' -> SINKN m md -> SINKN m md'.
 Proof. exact (SinkInert.asink_none_os_kept boxb_segs AE2k.tfib_K). Qed.
 (* Row 11. H_RT_ALLOC_B: YCbp.v amalloc04_rule_triv / afree04_rule_triv over lib/B/AF0w.v tfib_amalloc_realizes and
-   lib/B/AF0q.v afree_realizes_closed (core 4b14024f7e8); api_env and the universe come from row 7 (H_STARTUP_B), as
+   lib/B/AF0q.v afree_realizes_closed (core); api_env and the universe come from row 7 (H_STARTUP_B), as
    TFIB_TB_closed builds them. Row 12. H_RT_MEMCPY_B: lib/B/AE2q.v asan_memcpy_realizes (core). Row 13. H_RT_MEMSET_B:
-   lib/B/ACed.v boxbX_AMEMSET (801de21e5ad; the premise reorder of lib/B/AE2r.v asan_memset_realizes). Row 14.
+   lib/B/ACed.v boxbX_AMEMSET (the premise reorder of lib/B/AE2r.v asan_memset_realizes). Row 14.
    H_RT_BCMP_B: lib/B/AE2s.v bcmp_icpt_contract (core). *)
 Lemma H_RT_ALLOC_B : boxb_alloc_B BB MT.
 Proof.
@@ -250,8 +250,8 @@ Proof.
 exact (fun (rc : YM05.RunCeil) (fx : YK11.FPState) =>
   AE2s.bcmp_icpt_contract BB (AR_laws_ok boxb_segs BB) AD2l.TfibB_syms).
 Qed.
-(* Row 15. E1 H_RT_SM3_B: lib/B/Rt/StackMalloc3.v stack_malloc3_contract (core 4b14024f7e8).
-   Row 16. E2 H_RT_SSF5_B: lib/B/Rt/SetShadow.v boxb_set_shadow_f5_row16 (47a33d051d2). *)
+(* Row 15. E1 H_RT_SM3_B: lib/B/Rt/StackMalloc3.v stack_malloc3_contract (core).
+   Row 16. E2 H_RT_SSF5_B: lib/B/Rt/SetShadow.v boxb_set_shadow_f5_row16. *)
 Lemma H_RT_SM3_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState), astack_malloc_realizes boxb_segs BB 3.
 Proof.
 exact (fun (rc : YM05.RunCeil) (fx : YK11.FPState) =>
@@ -263,8 +263,8 @@ Proof.
 exact (fun (rc : YM05.RunCeil) (fx : YK11.FPState) =>
   SetShadow.boxb_set_shadow_f5_row16 rc fx BB (AR_laws_ok boxb_segs BB) AD2l.TfibB_syms).
 Qed.
-(* Row 17. E4 H_RT_STRNCMP_B: lib/B/Rt/StrncmpB.v boxreg_abstrncmp_B (fe7d65b1e2d). Row 18. E5 H_RT_MEMCHR_B:
-   lib/B/Rt/Memchr.v memchr_icpt_realizesM (be509f896b3), at musl memchr's constants [0x10350, 0x10370)
+(* Row 17. E4 H_RT_STRNCMP_B: lib/B/Rt/StrncmpB.v boxreg_abstrncmp_B. Row 18. E5 H_RT_MEMCHR_B:
+   lib/B/Rt/Memchr.v memchr_icpt_realizesM, at musl memchr's constants [0x10350, 0x10370)
    (lib/A/Rt/MemchrDef.v, image-neutral). *)
 Lemma H_RT_STRNCMP_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   BRSTR.abstrncmp_realizes boxb_segs BB (pa_sigma (PAImg := PI_boxb) BB___interceptor_trampoline_strncmp).
@@ -278,13 +278,13 @@ Proof.
 exact (fun (rc : YM05.RunCeil) (fx : YK11.FPState) =>
   Memchr.memchr_icpt_realizesM BB (AR_laws_ok boxb_segs BB) AD2l.TfibB_syms).
 Qed.
-(* Row 19 (H_RT_SNPRINTF_B, the whole snprintf chain as one contract) is retired: SnprintfBridgeFmB.boxb_absnprintf_fm (lib/B/Rt/SnprintfBridgeFmB.v, a Theorem Labs lane, -pa 91ad3cb4145: a Theorem Labs lane's fm_snprintf_gxa_AR at boxreg's instance through the generic bridge snp_fm_of_shared) plugs in unchanged. *)
+(* Row 19 (H_RT_SNPRINTF_B, the whole snprintf chain as one contract) is retired: SnprintfBridgeFmB.boxb_absnprintf_fm (lib/B/Rt/SnprintfBridgeFmB.v, a Theorem Labs lane: a Theorem Labs lane's fm_snprintf_gxa_AR at boxreg's instance through the generic bridge snp_fm_of_shared) plugs in unchanged. *)
 Lemma H_RT_SNPRINTF_B : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   BRSNP.absnprintf_realizes boxb_segs BB (pa_sigma (PAImg := PI_boxb) BB___interceptor_trampoline_snprintf).
 Proof. exact SnprintfBridgeFmB.boxb_absnprintf_fm. Qed.
 (* Rows 20-26: the program walks (each with its function's UBSan trap guards). *)
-(* Row 20. pb_bcheck (harness check 0x81034, 6 trap branches): lib/B/Prog/BoxBCheck.v:2617 pb_bcheck (a Theorem Labs lane,
-   -pa b4f6a8019fa), whose Section hypotheses come in the order LAWS TL ABCMP AMEMCHR; the row keeps its frozen order
+(* Row 20. pb_bcheck (harness check 0x81034, 6 trap branches): lib/B/Prog/BoxBCheck.v:2617 pb_bcheck (a Theorem Labs lane),
+   whose Section hypotheses come in the order LAWS TL ABCMP AMEMCHR; the row keeps its frozen order
    (memchr before bcmp), so the lemma swaps the last two. *)
 Lemma pb_bcheck : forall (rc : YM05.RunCeil) (fx : YK11.FPState),
   AR_laws boxb_segs BB -> PALib (PI := PI_boxb) BB ->
@@ -295,22 +295,22 @@ Proof.
 intros rc fx LAWS TL M C.
 exact (BoxBCheck.pb_bcheck (SK := boxb_sink_head) (PI := PI_boxb) BB LAWS TL C M).
 Qed.
-(* Row 21 (harness read_name 0x81318) is retired: pb_bread_name (lib/B/Prog/BoxBReadName.v:1281, bc0f8b1c53d,
+(* Row 21 (harness read_name 0x81318) is retired: pb_bread_name (lib/B/Prog/BoxBReadName.v:1281,
    a Theorem Labs lane; LAWS, TL, AMALLOC4, AMEMCPY, the row's premises) plugs in unchanged, with its implicit SK / PI given
    explicitly. *)
-(* Row 22 (read_mac 0x81618) is retired: pb_bread_mac (lib/B/Prog/BoxBReadMac.v, bbe1fa659b9; LAWS, TL,
+(* Row 22 (read_mac 0x81618) is retired: pb_bread_mac (lib/B/Prog/BoxBReadMac.v; LAWS, TL,
    aintrin_realizes OCpy at __asan_memcpy, the row's premises) plugs in unchanged. *)
-(* Row 23 (range_free 0x814e8) is retired: pb_brange_free (lib/B/Prog/BoxBRangeFree.v:523, 147cefcfe4a; LAWS, TL)
+(* Row 23 (range_free 0x814e8) is retired: pb_brange_free (lib/B/Prog/BoxBRangeFree.v:523; LAWS, TL)
    plugs in unchanged, with its implicit SK / PI given explicitly. *)
 (* Row 24 (reac_boxreg_declare 0x81ad0) is retired: pbb_reac_boxreg_declare (lib/B/Prog/BoxBReacBoxregDeclare.v,
-   83e3ebd3dd7) plugs in with the row's premises. *)
-(* Row 25 (reac_boxreg_add 0x81f68) is retired: pbb_reac_boxreg_add (lib/B/Prog/BoxBReacBoxregAdd.v, 71ed52fe661; LAWS
+   a commit) plugs in with the row's premises. *)
+(* Row 25 (reac_boxreg_add 0x81f68) is retired: pbb_reac_boxreg_add (lib/B/Prog/BoxBReacBoxregAdd.v; LAWS
    TL AMEMSET AMEMCPY MZ FIND LFB) plugs in unchanged. *)
 (* Row 26 (LLVMFuzzerTestOneInput 0x7ffac, 25 trap branches) is retired: the walk BoxBLibX.pb_bllvmf_libx
-   (lib/B/Prog/BoxBLibX.v:363, a Theorem Labs lane, -pa 1910380c310) plugs into TFIB_TB_closed directly, with every one of its
+   (lib/B/Prog/BoxBLibX.v:363, a Theorem Labs lane) plugs into TFIB_TB_closed directly, with every one of its
    40 premises discharged below; W_ENTRY_B is gone. Its state-free premise GCELLS (the start-up shadow cells of the
    five registered globals, BoxBLxDefs.v lx_glob_cells, are const cells of TfibB) is a closed decision over
-   lib/B/AF0m.v's table (-start b40e3b9643c): boxb_cell_inb reflects membership of one z cell, vm_compute decides the
+   lib/B/AF0m.v's table: boxb_cell_inb reflects membership of one z cell, vm_compute decides the
    whole list (a goal with no evar). *)
 Definition boxb_cell_inb (l : list acell) (c : acell) : bool :=
   match c with ACell (ANum a) w (AV (ANum v)) => existsb (fun c' => AD2l.zcell_eqb c' a w v) l | _ => false end.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""repin_check.py -- independent check of a PSnp* restatement/re-pin (commit 17a8581f30c) against the fm restatement
-(commit 7e395de08f5).  Read-only.
+"""repin_check.py -- independent check of a PSnp* restatement/re-pin against the fm restatement.
+Read-only.
 
 Inputs: ./repin/{pre/{A,AU,Reusable},fm/A,fmimg/A,preimg/{A,Reusable}} = `git show <sha>:<path>` copies of the files (see
 REPIN-CHECK.md), the three unstripped twins below, and the comparison kit beside this file: strictcmp2.py, whose tcmp is
@@ -236,7 +236,7 @@ CHAIN = ['__interceptor_trampoline_snprintf', '__interceptor_trampoline_vfprintf
          '__asan_region_is_poisoned', '_ZN6__asanL11MemToShadowEm']
 def funcs(I):
     # the chain, the 36 trampolines, and every function in preset A's AE34 icpt_ranges + musl_sel_ranges + the vsnprintf
-    # interceptor (tbl_vsn's base table, A/AE34.v at 17a8581f30c)
+    # interceptor (tbl_vsn's base table, A/AE34.v)
     ranges = [(0x8f01c, 71), (0x946ec, 25), (0x94750, 87), (0x9455c, 435), (0x950a0, 1146), (0x9a620, 47), (0x9b944, 10),
               (0xa039c, 69), (0x42c84, 38), (0x42fa8, 165), (0x43a54, 549), (0x442e8, 94), (0x44460, 180), (0x449a8, 156),
               (0x44c18, 157), (0x45570, 729), (0x460d4, 45), (0x464a0, 54), (0x487d0, 102), (0x52348, 1009), (0x54d88, 79),

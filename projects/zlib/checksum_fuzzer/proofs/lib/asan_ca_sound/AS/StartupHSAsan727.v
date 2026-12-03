@@ -1,7 +1,10 @@
-(* AS/StartupHSAsan727 = our text + 's own edits to theories/Common/StartupHSAsan727.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* the ASan start-up hand-off states at , one per rseq value (r = 0 / 1).
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* AS/StartupHSAsan727: this library's text, with the edits that linux-process-semantics made to theories/Common/StartupHSAsan727.v *)
+(* the ASan start-up hand-off states, one per rseq value (r = 0 / 1).
    Each is the state the plan checker computed at that hand-off (the meet of every branch reaching it: their common
-   facts, the loosest budgets), from the r30q2 plans moved by AsanRenum. The checker re-checks every entailment. *)
+   facts, the loosest budgets), from the old start-up plans moved by AsanRenum. The checker re-checks every entailment. *)
 From Stdlib Require Import ZArith List Bool.
 From LinuxProcessSemantics.Riscv Require Import Instr.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ca_sound.AS Require Import AxSymExec3.

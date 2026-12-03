@@ -1,7 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require PImgRun.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainS7 Require PImgRun.
 From Stdlib Require ZArith.
 From Stdlib Require NArith.
 From Stdlib Require List.
@@ -67,7 +69,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rmrep_wr32 : forall st m p v r,
   rmrep st m -> ticks_ok st ->
   (s_regions st) !! (fst p) = Some r -> r_kind r = RKGroup -> 0 <= snd p -> snd p + 4 <= round_up_pg (r_len r) ->
@@ -137,7 +139,7 @@ Proof.
     destruct (m (wa (r_base r + snd q))) as [b|] eqn:EMX; [inversion HB; subst; reflexivity|].
     exfalso. pose proof MR as ((_ & WR & _) & _). destruct (WR _ _ Hr) as (RB0 & _ & _ & RBC & RF). atop_facts.
     pose proof (rreserved_disjoint1 _ _ RF ltac:(lia)) as D.
-    (* a worker (A1): a group region is writable (rshadow_rep's wr_at), so its byte is in the overlay *)
+    (* a group region is writable (rshadow_rep's wr_at), so its byte is in the overlay *)
     pose proof MR as (_ & _ & _ & _ & _ & SH). destruct (SH _ _ Hr Hk) as [(_ & _ & HW) _].
     specialize (HW (snd q) ltac:(lia)).
     rewrite PImgRun.run_ref_wview_overlay in HW by (rewrite wa_unsigned by lia; lia). exact (HW EMX).
@@ -210,7 +212,7 @@ Open Scope Z_scope.
 (* [comment removed for export] *)
 
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rimplT_guard {R} o t (c : bool) (k bail : Malloc.M R) s Q ms :
   (c = true -> rimplT o k s Q ms) -> rimplT o (guard t c k bail) s Q ms.
 Proof. intros H. unfold guard. destruct c; [apply H; reflexivity| apply rimplT_undef]. Qed.
@@ -268,7 +270,7 @@ Proof.
     destruct (mX (wa (r_base r + snd q))) as [b|] eqn:EMX; [inversion HB; subst; reflexivity|].
     exfalso. pose proof MR as ((_ & WR & _) & _). destruct (WR _ _ Hr) as (RB0 & _ & _ & RBC & RF). atop_facts.
     pose proof (rreserved_disjoint1 _ _ RF ltac:(lia)) as D.
-    (* a worker (A1): a group region is writable (rshadow_rep's wr_at), so its byte is in the overlay *)
+    (* a group region is writable (rshadow_rep's wr_at), so its byte is in the overlay *)
     pose proof MR as (_ & _ & _ & _ & _ & SH). destruct (SH _ _ Hr Hk) as [(_ & _ & HW) _].
     specialize (HW (snd q) ltac:(lia)).
     rewrite PImgRun.run_ref_wview_overlay in HW by (rewrite wa_unsigned by lia; lia). exact (HW EMX).
@@ -429,7 +431,7 @@ Notation RMFACTS := (@MFACTS_g _ ref_reserved).
 
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Lemma rreserved_disjoint2 : forall b n, ranges_free ref_reserved b n = true -> 0 < n ->
   (b + n <= 0x10000 \/ 0x21000 <= b) /\ (b + n <= 0x21000 \/ 0x94000 <= b).
 Proof. intros b n H Hn. pose proof (rreserved_disjoint b n H). lia. Qed.
@@ -683,7 +685,7 @@ Proof.
     destruct (m1 (wa (r_base r + snd q))) as [b|] eqn:EMX; [inversion HB; subst; reflexivity|].
     exfalso. pose proof MR as ((_ & WR & _) & _). destruct (WR _ _ Hr) as (RB0 & _ & _ & RBC & RF). atop_facts.
     pose proof (rreserved_disjoint1 _ _ RF ltac:(lia)) as D.
-    (* a worker (A1): a group region is writable (rshadow_rep's wr_at), so its byte is in the overlay *)
+    (* a group region is writable (rshadow_rep's wr_at), so its byte is in the overlay *)
     pose proof MR as (_ & _ & _ & _ & _ & SH). destruct (SH _ _ Hr Hk) as [(_ & _ & HW) _].
     specialize (HW (snd q) ltac:(lia)).
     rewrite PImgRun.run_ref_wview_overlay in HW by (rewrite wa_unsigned by lia; lia). exact (HW EMX).

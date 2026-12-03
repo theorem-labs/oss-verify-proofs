@@ -44,7 +44,7 @@ Lemma lf_stack : forall M, rd_base SP tid M -> ORB.stack_writable M sp0.
 Proof.
   intros M BASE d m Hd Hm.
   pose proof SPr as SPR. destruct Hvsp as (_ & _ & SPal).
-  exact (stack_writable_of_base SP SPR tid content M BASE d m Hd Hm).   (* port727: window, no ATOP *)
+  exact (stack_writable_of_base SP SPR tid content M BASE d m Hd Hm).   (* window, no ATOP *)
 Qed.
 
 Lemma lf_img : forall M, rd_base SP tid M -> Forall (fun iv => OW.img_clear M (fst iv) (snd iv)) lf_ivs.
@@ -82,7 +82,7 @@ Proof.
   unfold G_rd in HG. rewrite HG. split; reflexivity.
 Qed.
 
-(* port727 (): the far-end reader, from KL's minv (the leaf tails' stderr write needs it). *)
+(* the far-end reader, from KL's minv (the leaf tails' stderr write needs it). *)
 Lemma lf_rdr : forall X off s mo, OWN X (GRD off) s mo -> m_channel_reader mo = true.
 Proof. intros X off s mo [(L & _ & HKL & _) _]. exact (minv_reader _ (kl_minv _ _ _ HKL)). Qed.
 

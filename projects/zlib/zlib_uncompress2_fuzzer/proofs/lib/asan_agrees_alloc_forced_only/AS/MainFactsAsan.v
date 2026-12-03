@@ -9,7 +9,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 
-(* the r30q2 list, kept under this name; asan_mem_facts () is defined from it below *)
+(* the old list, kept under this name; asan_mem_facts is defined from it below *)
 Definition asan_mem_facts_r30 : list mfact := [
   MCell (ZLit 872960) 8 (ZLit 1)
   ; MCell (ZLit 872968) 1 (ZLit 1)
@@ -941,11 +941,11 @@ Definition asan_eager : Z := 16515072.
 Definition asan_abytes : Z := 2461350400.
 
 (* ===================================================================================================== *)
-(* The main-entry exports at .
-   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the r30q2 numbering
+(* The main-entry exports.
+   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the old numbering
      and are justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle below).
-   - 27 r30q2 facts describe the argument area of the r30q2 stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
-     they cannot hold at . 24 are unused by every reader and are left out; the stack fact is replaced by the
+   - 27 old facts describe the argument area of the old stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
+     they cannot hold in the current model. 24 are unused by every reader and are left out; the stack fact is replaced by the
      one (6144513 bytes below sp); the argv[0] / argv[1] pointer facts move to asan_argv_facts, by rseq. *)
 (* ===================================================================================================== *)
 
@@ -958,9 +958,9 @@ Definition ASTK : Z := 6144513.
 Definition asan_stack_fact : mfact := MWr (ZAdd usp_z (ZLit (- ASTK))) ASTK.
 
 Definition asan_mem_facts : list mfact := asan_stack_fact :: drop_ix (233 :: 453 :: seq 461 22)%nat asan_mem_facts_r30.
-(* row 27 (): row 27's r30 facts that fail at , read by vm_compute on its four states
-   (probe MF27Diag): 233 (the GOT cell holding argv), 453 (the r30 8 MB stack), 461 / 462 (argv[0] / argv[1]'s
-   pointers) and 463-482 (the 10 r30 auxv pairs); rows 1-3's PORTED drops 233 :: 397 :: seq 405 22 (the carry's literal map had moved that 22 to 23). *)
+(* the source text's r30 facts that fail here, read by vm_compute on its four states:
+   233 (the GOT cell holding argv), 453 (the r30 8 MB stack), 461 / 462 (argv[0] / argv[1]'s
+   pointers) and 463-482 (the 10 r30 auxv pairs); the ported list drops 233 :: 397 :: seq 405 22. *)
 (* the list is stored COMPUTED (Eval vm_compute), not as the drop_ix expression: a kernel
    conversion between plist727 w and its unfolding otherwise evaluates drop_ix's unary-nat filter lazily and took over
    an hour at MainEntry's Qed (bisection: probes/p8, PJ434d slow vs PK434s 0.3 s). Same list, same elements. *)
@@ -971,16 +971,16 @@ Proof. vm_compute. reflexivity. Qed.
 (* argv[0] / argv[1] at ; the auxv holds 27 + 2 r pairs (r = the kernel build's rseq bit) *)
 Definition argv0_z (r : Z) : zexp :=
   ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZV 4)
-    (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11)))))))) (ZLit (472 + 32 * r)).   (* row 27: 472 + 32 r, read off row 27's 727 states at usp + 8 (probe MF27Diag3); the same 472 as rows 1-3's PORTED (the carry's literal map had moved it to 578) *)
+    (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11)))))))) (ZLit (472 + 32 * r)).   (* 472 + 32 r, read off the source text's 727 states at usp + 8; the same 472 as in the ported list *)
 Definition argv1_z (r : Z) : zexp :=
   ZMul (ZLtu (ZLit 1) (ZV 1))
     (ZAdd (ZAdd (ZMul (ZLit 32768) (ZV 0)) (ZAdd (ZMul (ZLit 8) (ZV 1)) (ZAdd (ZMul (ZLit 8) (ZV 2)) (ZAdd (ZV 3) (ZAdd (ZV 4)
-      (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11))))))))) (ZLit (473 + 32 * r))).   (* row 27: 473 + 32 r at usp + 16 (MF27Diag3); the same 473 as rows 1-3's PORTED (the carry's literal map had moved it to 579) *)
+      (ZAdd (ZMul (ZLit 16) (ZV 6)) (ZAdd (ZMul (ZLit 4096) (ZV 10)) (ZMul (ZLit 8) (ZV 11))))))))) (ZLit (473 + 32 * r))).   (* 473 + 32 r at usp + 16; the same 473 as in the ported list *)
 Definition asan_argv_facts (r : Z) : list mfact :=
   [MRo (ZAdd usp_z (ZLit 8)) 8 (argv0_z r); MRo (ZAdd usp_z (ZLit 16)) 8 (argv1_z r)].
 
-Definition asan_totsz : Z := 17729665183744.   (* r30q2 + 81920: the vDSO pair's 20-page reservation bound *)
-Definition asan_ylo : Z := 23387528507392.     (* r30q2 - 81920 *)
+Definition asan_totsz : Z := 17729665183744.   (* old + 81920: the vDSO pair's 20-page reservation bound *)
+Definition asan_ylo : Z := 23387528507392.     (* old - 81920 *)
 
 (* --- the rename --- *)
 Fixpoint rz (e : zexp) : zexp :=

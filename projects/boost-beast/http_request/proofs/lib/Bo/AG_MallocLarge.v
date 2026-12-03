@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -115,7 +116,7 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.False Sort Prop.
        [malloc_arep_large] supplies the OLD FOUR-conjunct GAP as the 98th argument to
        [AS_MallocLarge.malloc_large_sreach], whose [Hypothesis GAP] is the FIVE-conjunct form.
        Kernel, verbatim, Bo/AG_MallocLarge.v:113:232555-232559 in
-       a farm round at source:
+       a build-cluster round at source:
        "Illegal application ... The 98th term has type <four conjuncts> which should be a
        subtype of <the same four> /\ (bv_unsigned g + msz <= mmap_top (m_vmmaps mo)
        \/ task_unmapped_base <= bv_unsigned g)".  This file was UNREACHED before that round -
@@ -124,10 +125,10 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.False Sort Prop.
        The body is re-authored as explicit text from the plain-text donor
        openssl/echconfiglist_parser As/AG_MallocLarge.v:100-295 (296 lines, ZERO blobs,
        name-for-name identical Section), the same donor tree that supplied
-       Bo/AS_LargeAlloc.v:211-361 and Bo|As/AS_MallocLarge.v.  [asegs] -> [bsegs]; the
+       Bo/AS_LargeAlloc.v:213-364 and Bo|As/AS_MallocLarge.v.  [asegs] -> [bsegs]; the
        image-objects floor 12386304 -> 6832128 and the shadow floor 2148314624 -> 2148304896
        re-keyed from THIS tree (Bo/AG_Free2.v:141 and this mirror's own aapp_env floor), and
-       the depot span 8 * 131072 -> 8 * 262144 from [DCAP]/[DFS] (:74,:85).  Unchanged because
+       the depot span 8 * 131072 -> 8 * 262144 from [DCAP]/[DFS] (:76,:87).  Unchanged because
        both trees agree: AFS_SIZE = 0xb09000 = 11571200 ({As,Bo}/AllocRep.v:76,:78 and the
        donor's As/AllocRep.v:75), kPtrArrayReserve = 8388608, AHI_LO = 0x10007fff8000,
        137438953472 = 2^37.
@@ -139,7 +140,7 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.False Sort Prop.
        verbatim.  B is AHI_LO = 0x10007fff8000, far above task_unmapped_base = 0x2aaaaab000,
        so the premise is discharged by [unfold AHI_LO, task_unmapped_base; clear; lia] and the
        fifth conjunct costs this file NO new hypothesis: it still rests on [AGP : AGAP msz mo]
-       (:81), which the caller already supplies.
+       (:83), which the caller already supplies.
        No statement moves: Statements.v, Shapes.v, every Proof.v, and this file's own Section
        text and [malloc_arep_large] statement are untouched.  Nothing is decoded and nothing
        is re-encoded. *)

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: made from plugin-hostd/fuzz_reply's lib/A/RT_IImgA.v (a Theorem Labs lane,
-   a working branch e51895d5655) for libreac/fuzz_boxreg's fuzz_boxreg.asan: module paths changed and every
+(* Modified by Theorem Labs, 2026-10: made from plugin-hostd/fuzz_reply's lib/A/RT_IImgA.v (a Theorem Labs lane)
+   for libreac/fuzz_boxreg's fuzz_boxreg.asan: module paths changed and every
    address re-derived for this image by the same rules (generator: a Theorem Labs lane's genimga_box.py). *)
 (* The RImg instance of the ASan printf core (plugin-hostd/fuzz_reply's lib/CJ/RL/GXA, the one musl printf
    proof) on the pinned fuzz_boxreg.asan.  GXA's facts at this instance are checked by RT_IImgA_ok.v, which is

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (imports Placement, AsanPlacement and AMark; aevtS_sys and spinningJ_sys take the sys_rob premise, discharged at each mmap and munmap call; anon_grantable written out with grant_placed, Linux's placement test and the ASan lower bound, in place of the bottom-up floor; aevtS_mmap_anon's grant continuation takes placed_at, its old encoded statement kept and proved equal to the new one without it; munmap may answer a refusal from munmap_errnos, with the new munmap_refusal_spurious and aevtS_munmap restated; the mmap checks unfold check_mmap_fixed_overflow and discharge place_declined_b at the NULL hint). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -186,7 +187,7 @@ Qed.
     below, MINUS the new premise, is the old statement on the nose -- so a
     transcription slip is a build error, not a silent weakening.  The probe is
     inline because [ZZ_*] files are gitignored here and would be dropped from
-    the [git archive] the farm builds. *)
+    the [git archive] the build cluster builds. *)
 Definition ZZ_aevtS_mmap_anon_old : Prop := ltac2:(CDefT.buildp (gd_tbl_ASysS ()) "PQ,P,$0.SpPR,(38.&5.(3.&40.))PF,(38.&5.(3.&40.))Ppc,(3.&40.)Pfc,(3.&20.)Prv,(5.(3.&40.))Pm,P,(3.&40.)(5.(3.&8.))Pmo,$2.PnZ,$1=.Pflags,$1=.Zms,$1.(39.R9.R8.R7.(2;.&40.+=>.)R6.R5.R4.(3:.Vsegs,))P,(4.(5.(3.&40.))(8.R4.)(9.(3.&40.)))P,(30.VhAR,(31.(29.R5.)))P,(2?.R3.R5.R4.)P,(:.(3.&40.)La,(3.&40.)(32.R6.R7.R8.R1.))P,Pe,$1=.P,(3;.$1=.R1.$3<.)(19.(16.Vsegs,R11.(17.(18.R7.(33.(3=.R2.)(10.(13.(3.&40.)(12.(3.&8.))))(10.(13.(3.&40.)(3.&40.)))(10.(13.(3.&40.)(3.&40.)))(10.$36.)(10.(13.(3.&40.)$14.))))R:.))(1:.Vsegs,(17.(18.R7.(33.(3=.R2.)(10.(13.(3.&40.)(12.(3.&8.))))(10.(13.(3.&40.)(3.&40.)))(10.(13.(3.&40.)(3.&40.)))(10.$36.)(10.(13.(3.&40.)$14.))))R:.)))P,Pa,(3.&40.)P,(4.$1=.(1>.(1?.&40.R1.)+1000.)=)P,(20.=(1?.&40.R2.))P,(21.(23.(1?.&40.R3.)R;.)(24.VhAR,))P,(4.$25.(26.(27.(13.(3.&40.)(3.&40.))(28.(29.R=.))(2:.(29.R=.)))R4.(2;.&40.R<.))$2<.)(16.Vsegs,R15.(17.(18.R;.(33.R5.(10.(13.(3.&40.)(12.(3.&8.))))(34.(13.(3.&40.)(3.&40.))(35.(3.&40.)(3.&40.)R5.(2;.&40.R=.))(10.(13.(3.&40.)(3.&40.))))(10.(13.(3.&40.)(3.&40.)))(10.$36.)(10.(13.(3.&40.)$14.))))(37.R<.R5.R=.R>.)))(16.Vsegs,R11.(17.R7.R:.))").
 
 Lemma ZZ_aevtS_mmap_anon_faithful : ZZ_aevtS_mmap_anon_old =

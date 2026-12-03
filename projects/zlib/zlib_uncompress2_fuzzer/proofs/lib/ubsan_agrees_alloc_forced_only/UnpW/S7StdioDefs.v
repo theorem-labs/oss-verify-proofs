@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -43,7 +45,7 @@ Record sw_file {RCa1 : RunCtx}  (mem : word -> option byte) (f : Z) (wb wp : Z) 
   swf_buf   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (f + 88)) 8%nat = Some (word_to_le_bytes 8 bufp);
   swf_bsz   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 (f + 96)) 8%nat = Some (word_to_le_bytes 8 bufsz)
 }.
-Arguments Build_sw_file {RCa1}.  (* a worker (A1) tool *)
+Arguments Build_sw_file {RCa1}.
 
 (* [comment removed for export] *)
 Definition ssp_cells {RCa1 : RunCtx}  (mem : word -> option byte) (can : word) : Prop :=
@@ -63,7 +65,7 @@ Record sw_post {RCa1 : RunCtx}  (mem : word -> option byte) (su f : Z) (bufp buf
   swp_wpos  : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem' (Z_to_bv 64 (f + 40)) 8%nat = Some (word_to_le_bytes 8 bufp);
   swp_wbase : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem' (Z_to_bv 64 (f + 56)) 8%nat = Some (word_to_le_bytes 8 bufp)
 }.
-Arguments Build_sw_post {RCa1}.  (* a worker (A1) tool *)
+Arguments Build_sw_post {RCa1}.
 
 (* [comment removed for export] *)
 Lemma sw_post_rdn {RCa1 : RunCtx}  : forall mem su f bufp bufsz mem' (a : word) n bs,
@@ -139,7 +141,7 @@ Record exit_common {RCa1 : RunCtx}  (regs : bvmap 5 word) (mem : word -> option 
   (* [comment removed for export] *)
   ec_err  : file_clean mem 0x22c88 wp2 rp2
 }.
-Arguments Build_exit_common {RCa1}.  (* a worker (A1) tool *)
+Arguments Build_exit_common {RCa1}.
 
 (* [comment removed for export] *)
 Record stdout_pending {RCa1 : RunCtx}  (mem : word -> option byte) (wb wp : Z) (bufp bufsz rp1 can : word)
@@ -159,7 +161,7 @@ Record stdout_pending {RCa1 : RunCtx}  (mem : word -> option byte) (wb wp : Z) (
   sp_bytes : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) mem (Z_to_bv 64 wb) (length pending) = Some pending;
   sp_ssp   : ssp_cells mem can
 }.
-Arguments Build_stdout_pending {RCa1}.  (* a worker (A1) tool *)
+Arguments Build_stdout_pending {RCa1}.
 
 (* [comment removed for export] *)
 Definition exit_pre {RCa1 : RunCtx}  (regs : bvmap 5 word) (mem : word -> option byte) (model : Model)
@@ -171,6 +173,6 @@ Definition exit_pre {RCa1 : RunCtx}  (regs : bvmap 5 word) (mem : word -> option
        \/ (exists (wb wp : Z) (bufp bufsz rp1 can : word),
               stdout_pending mem wb wp bufp bufsz rp1 can pending
               /\ fd_lookup (m_fds model) (Z_to_bv 64 1) = Some (FdChannel (Z_to_bv 64 1))
-              /\ m_channel_reader model = true) ).   (* a worker port727: LibWritev's premise *)
+              /\ m_channel_reader model = true) ).   (* LibWritev's premise *)
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).

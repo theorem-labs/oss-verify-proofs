@@ -1,5 +1,8 @@
-(* AS/BothStartupCert2 = our text + AS/AsanStartupCert2 port, carried by port_by_analogy727_r5 () with --lit StartupHSAsan727=StartupHSBoth727; the old text is kept aside *)
-(* certificate 2 (the hand-off to the main body) at , for both rseq values (r = 0 / 1). *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* AS/BothStartupCert2: this library's text with the port of AS/AsanStartupCert2, StartupHSAsan727 read as StartupHSBoth727 *)
+(* certificate 2 (the hand-off to the main body), for both rseq values (r = 0 / 1). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound BothPlanImages AsanInit AsanNodesWJoin BothStartup StartupPlanBoth StartupHSBoth StartupPlan2Both StartupHS2Both BothStartupCert AsanRenum StartupHSBoth727.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

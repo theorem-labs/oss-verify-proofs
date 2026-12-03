@@ -5,16 +5,17 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/plugin-hostd/fuzz_command/lib/A/CmdWorldH8.v (donor image sha256 c0661b96b5bd), with its module paths changed and its addresses moved to reac-pw/fuzz_segconf's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/CmdWorldH8.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the auxv layout over the CONFIG_RSEQ flag; the start-up hand-off states computed per CONFIG_RSEQ flag; the launch's ProcInput). *)
-(* w_H8 (YA0n.v:24) for the entry world W1 (AD2i.v:772): on the two shadow bands, H1 is constant on
-   each 8-byte-aligned word.  AD2i states it as its section hypothesis H1_8 and this file proves it;
-   AD1d, AD1f and AD1p pass the proof in.
+(* Modified by Theorem Labs, 2026-11: the 2026-10 line that says adapted from fuzz_manifest's FMworldH8.v, which main does not have (fuzz_manifest has it), describes fuzz_command's CmdWorldH8.v, the file that A/CmdWorldH8.v was copied from, and the 2026-11 line on the file made from fuzz_preset's PWorldH8.v is carried from A/CmdWorldH8.v and describes that file. Here avis8_all is a Lemma proved by vm_compute over HS_tfib_list_all of BudgetWit/AW/AB01r_w.v, the twin of A/AB01r.v, not the field of a class: this library has no class StartData or TfibAvis8 and no A/CmdStartCert.v or A/CmdStartInst.v, and the comment on avis8_all no longer names fm. The 2026-10 line on the copy from fuzz_command's lib/A/CmdWorldH8.v names its module paths and addresses as changed; A/CmdWorldH8.v and this twin also differ from that file, among others, in their Requires, which take A/AB01r.v, here its twin AB01r_w.v, in place of A/CmdStartCert.v, in avis8_all, and in their section, which neither takes nor specializes a StartData, TfibHolesChk or TfibAvis8 context. The image hull ends at 0x601000 (img_hi of A/AB12.v's TFIB), which the comment below now gives in place of 0x606000. The comment below names the twins AD1d_w and AD1f_w and lib/BudgetWit/AsanWitness.v as the files that pass this file's proof in, where it named AD1d, AD1f and AD1p: A/AD1p.v passes the proof of A/CmdWorldH8.v and has no twin here. It also gives w_H8 as the field of YA0n_w.v's world record and the entry world W1 and its section hypothesis H1_8 as AD2i_w's, where it cited YA0n.v and AD2i.v and named AD2i: this file's H1_H8 is stated over AD2i_w.H1. Its head comment and the heading of band_in_maps give the lines of YA0e.v, AD1g.v and AD1d.v that hold vis, sh_lo .. in_allow, STK_P and band_in_maps .. band_facts, where they gave other lines of them. *)
+(* w_H8 (the field of YA0n_w.v's world record) for the entry world W1 of AD2i_w.v: on the two shadow bands, H1 is constant on
+   each 8-byte-aligned word.  AD2i_w states it as its section hypothesis H1_8 and this file proves it;
+   the twins AD1d_w and AD1f_w and lib/BudgetWit/AsanWitness.v (made from AD1p.v's argc <> 2 branch) pass the proof in.
 
-   Why it holds.  On a band byte every disjunct of vis (YA0e.v:137-143) but in_allow is decided:
+   Why it holds.  On a band byte every disjunct of vis (YA0e.v:140-146) but in_allow is decided:
    band_facts below says the byte is mapped, is not noaccess and is lazy, the image hull ends at
-   0x606000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
-   in_allow runs over a_vis ch (YA0e.v:124-134).  Every entry of every a_vis of HS_tfib_list_all
+   0x601000, and TOP = usp - 8388608 lies above both bands.  So there H1 = negb (in_allow || sliverb).
+   in_allow runs over a_vis ch (YA0e.v:127-137).  Every entry of every a_vis of HS_tfib_list_all
    (AB01r_w.v, both CONFIG_RSEQ flags, checked by avis8_all below) has a base and a length that are multiples of 4096, except STK_P
-   (AD1g.v:101); a multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in
+   (AD1g.v:102); a multiple of 4096 is a multiple of 8 in app space and, after the division by 8, in
    shadow space, so every window of every other entry has ends that are multiples of 8.  STK_P's app
    window starts at usp - 8388608, above both bands, and its shadow window is [SL, SHE) with
    SL = shadow_off + (usp - 8388608) / 8, which usp's 16-alignment can leave unaligned, and
@@ -62,7 +63,7 @@ end.
 Definition avis8_chk (c : acs) : bool :=
 (existsb (fun p => pair_eqb p AD1g_w.STK_P) (a_vis c)
  && forallb (fun p => pair_eqb p AD1g_w.STK_P || (pa (fst p) && pa (snd p)))%bool (a_vis c))%bool.
-(* as fm does, by computation over the hand-off states of both CONFIG_RSEQ flags, HS_tfib_list_all of AB01r_w.v. *)
+(* by computation over the hand-off states of both CONFIG_RSEQ flags, HS_tfib_list_all of AB01r_w.v. *)
 Lemma avis8_all : forallb avis8_chk HS_tfib_list_all = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -165,7 +166,7 @@ Ltac get L := let H := fresh "L" in pose proof L as H; inst H; exact H.
 #[local] Definition usp_range := ltac:(get @AD1g_w.usp_range).
 #[local] Ltac vin := apply vm_In'; cbn; tauto.
 
-(* ---- the bands are mapped, not noaccess, and lazy (AD1d.v:113-135) ---- *)
+(* ---- the bands are mapped, not noaccess, and lazy (AD1d.v:120-142) ---- *)
 Lemma band_in_maps : forall a, in_band_rw a ->
 (bv_unsigned (fst (AD1g_w.dLow E)) <= a < bv_unsigned (fst (AD1g_w.dLow E)) + bv_unsigned (snd (AD1g_w.dLow E)))
 \/ (bv_unsigned (fst (AD1g_w.dHigh E)) <= a < bv_unsigned (fst (AD1g_w.dHigh E)) + bv_unsigned (snd (AD1g_w.dHigh E))).

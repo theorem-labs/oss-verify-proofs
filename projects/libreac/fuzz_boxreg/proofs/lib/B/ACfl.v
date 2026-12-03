@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: made for libreac/fuzz_boxreg's ASan+UBSan build from the module of the same name
-   in proofs/cgif/cgif_file_fuzzer/lib/A/ACfl.v (origin/ossv/recipes c8557374ad2), the twin of this tree's
+   in proofs/cgif/cgif_file_fuzzer/lib/A/ACfl.v (theorem-labs/oss-verify-proofs@a6839bb9e433), the twin of this tree's
    lib/A/ACfl.v: cgif's names, boxreg's ASan+UBSan values. *)
 (* boxreg content behind cgif's module name; source lib/B/Prog/BoxBLibX.v.
    cgif's ACfl.v holds the constants of the entry function's call (A_LLVMF, RA_LLVMF, A_EMPTY, EV_LIB, LIVE_LIB,

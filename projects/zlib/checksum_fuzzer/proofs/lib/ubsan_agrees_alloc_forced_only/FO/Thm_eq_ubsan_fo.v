@@ -1,6 +1,7 @@
-(* Tier-2b: the forced-only entry's UBSan equivalence row for checksum_fuzzer.  The bundle's
+(* SPDX-License-Identifier: MIT *)
+(* The forced-only entry's UBSan equivalence row for checksum_fuzzer.  The
    equivalence proof (Thm_checksum_ubsan_mr.thm_of_fuzz), ported onto the filtered step at memory
-   forced-only (patches/checksum_fuzzer-t2b-eq), states the configured shell at alloc_forced_cfg; the spec's
+   forced-only, states the configured shell at alloc_forced_cfg; the spec's
    own bridge strong_universal_error_free_T_scfg_budgets_of_scfg moves it to the shipped budgets. *)
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType Run.

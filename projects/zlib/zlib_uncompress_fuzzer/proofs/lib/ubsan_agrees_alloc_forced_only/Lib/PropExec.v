@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK10.v at , lines 40-49, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/checksum_fuzzer/proofs/lib/Reusable/YK10.v at theorem-labs/oss-verify-proofs@6d15d8457aee, lines 40-49, ported to the model, comments removed. *)
 (* Lib/PropExec at rocq-LPS , in the dhc1 layout: a
    re-export of Common/PropExec ('s own, renamed into this namespace) and of Lib/LiaTuning, plus this package's
    own page_round_up_Z_le, word for word. The r30q2 text is kept aside. *)

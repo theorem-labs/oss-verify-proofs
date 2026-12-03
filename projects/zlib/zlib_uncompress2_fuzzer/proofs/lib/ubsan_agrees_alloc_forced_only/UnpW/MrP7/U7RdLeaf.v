@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -35,7 +37,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* kitfix4 alias stage: Module ORB := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7ReadBase expanded *)
 
 Section LEAF.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : word.
 Hypothesis Hvsp : valid_sp sp0.
@@ -54,7 +56,7 @@ Lemma lf_stack : forall M, rd_base SP tid M -> OSSVerify.Proofs.zlib.zlib_uncomp
 Proof.
   intros M BASE d m Hd Hm.
   pose proof SPr as SPR. destruct Hvsp as (_ & _ & SPal).
-  exact (stack_writable_of_base SP SPR tid content M BASE d m Hd Hm).   (* a worker port727: window, no ATOP *)
+  exact (stack_writable_of_base SP SPR tid content M BASE d m Hd Hm).   (* window, no ATOP *)
 Qed.
 
 Lemma lf_img : forall M, rd_base SP tid M -> Forall (fun iv => OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7World.img_clear M (fst iv) (snd iv)) lf_ivs.
@@ -93,7 +95,7 @@ Proof.
   unfold G_rd in HG. rewrite HG. split; reflexivity.
 Qed.
 
-(* a worker port727 (): the far-end reader, from KL's minv (the leaf tails' stderr write needs it). *)
+(* the far-end reader, from KL's minv (the leaf tails' stderr write needs it). *)
 Lemma lf_rdr : forall X off s mo, OWN X (GRD off) s mo -> m_channel_reader mo = true.
 Proof. intros X off s mo [(L & _ & HKL & _) _]. exact (minv_reader _ (kl_minv _ _ _ HKL)). Qed.
 

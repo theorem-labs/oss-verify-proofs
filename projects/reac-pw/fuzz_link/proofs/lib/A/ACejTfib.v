@@ -2,12 +2,12 @@
    unstripped twin sha256 66cd0f159895f119b29a44eb3760cfda78506402a019729057dba69562af9d9f). __asan_default_options
    (0x81d20) returns "allocator_may_return_null=1" only, so malloc_context_size keeps its default 30 (kUnwindMax 30);
    nothing here rests on a malloc_context_size of 1. *)
-(* The facts about the allocation-trace universe (ACej.v, Tfib_universe) that the TFIB_T closing takes at its entry
-   points, in the form its consumers use them:
-   - lib/A/AD2l.v:41 `as_universe := Tfib_univ` (ACejUniv.v), whose fixed traces are ACej.Tfib_universe (re-exported
+(* The facts about the allocation-trace universe (ACej.v, Tfib_universe) that the closing of LinkAsanTop.ASAN_T
+   (lib/A/LinkClose.v) takes through lib/A/AD2l.v's PcapB and PcapB_syms, in the form its consumers use them:
+   - lib/A/AD2l.v:42 `as_universe := Tfib_univ` (ACejUniv.v), whose fixed traces are ACej.Tfib_universe (re-exported
      here);
-   - lib/A/AD2l.v:80, field ts_universe `universe_ok (as_universe B)`: ACej.Tfib_universe_ok;
-   - lib/A/AD2l.v:81, field ts_universe_drv `forall t, In t DRV_TRACES -> In t (as_universe B)`: Tfib_universe_drv
+   - lib/A/AD2l.v:81, field ts_universe `universe_ok (as_universe B)`: ACej.Tfib_universe_ok;
+   - lib/A/AD2l.v:82, field ts_universe_drv `forall t, In t DRV_TRACES -> In t (as_universe B)`: Tfib_universe_drv
      below, over lib/A/AF0m.v's DRV_TRACES.
    No fact here depends on EV_MAX (lib/Reusable/YG00.v): universe_ok (lib/Reusable/YG01.v) is stated with DEPOT_MAX and
    kUnwindMax only. *)

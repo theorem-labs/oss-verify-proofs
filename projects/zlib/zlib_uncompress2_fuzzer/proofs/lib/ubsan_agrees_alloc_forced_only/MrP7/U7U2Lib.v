@@ -1,11 +1,11 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* the plain 1.4 U8U2Lib moved to the UBSan image by tools/gen_u9u2lib14.py:
+(* the plain 1.4 U8U2Lib moved to the UBSan image:
    U7 names, zfree in a3 at inflateEnd (x13 = 0x17dc8), image top 0x75000. *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainU7 Require PImgRun.
-(* the plain 1.4 U7U2Lib moved to the UBSan image by tools/gen_u9u2lib14.py:
+(* the plain 1.4 U7U2Lib moved to the UBSan image:
    U7 names, zfree in a3 at inflateEnd (x13 = 0x17d38), image top 0x75000. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Run.

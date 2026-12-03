@@ -416,9 +416,16 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
-      # main's index/, for the list of fuzz targets, and main's tree, for their directories; never the pull request.
+      # main's tree, for the list of fuzz targets and for their directories, which git reads without their files: the
+      # checkout holds main's top-level files alone, and never the pull request.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (sha-pinned)
-        with: {persist-credentials: false, filter: "blob:none", sparse-checkout: index}
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
 
       - name: What to review
         id: what
@@ -494,10 +501,19 @@ jobs:
           if [ "$KIND" = issue ]; then
             gh issue view "$NUMBER" -R "$REPO" --json number,title,author,createdAt,state,body \
               | jq --slurpfile c "$RUNNER_TEMP/comments.json" '. + {comments: $c[0]}' > "$out/issue.json"
-            # The fuzz targets that the issue names as <project>/<harness>, as index/harnesses.tsv lists them (20 at most).
+            # The fuzz targets that the issue names as <project>/<harness>, of main's fuzz targets (20 at most).
             jq -r '.title, .body, (.comments[]?.body)' "$out/issue.json" \
               | { grep -oE '[A-Za-z0-9._+-]+/[A-Za-z0-9._+-]+' || [ $? = 1 ]; } | sort -u > "$RUNNER_TEMP/named"
-            awk -F '\t' 'NR > 1 { print $1 "/" $2 }' index/harnesses.tsv | sort -u > "$RUNNER_TEMP/known"
+            # known
+            # main's fuzz targets, read from its tree as tools/oft/facts.py's load finds them: each
+            # projects/<project>/<harness>/harness.yaml with <harness> not bin, beside projects/<project>/project.yaml.
+            # index/harnesses.tsv lists the same ones where main holds it rendered.
+            git ls-tree -r --name-only HEAD -- projects \
+              | awk -F / 'NF == 3 && $3 == "project.yaml" { project[$2] = 1 }
+                          NF == 4 && $4 == "harness.yaml" && $3 != "bin" { unit[$2 "/" $3] = $2 }
+                          END { for (u in unit) if (unit[u] in project) print u }' \
+              | sort -u > "$RUNNER_TEMP/known"
+            # end of known
             comm -12 "$RUNNER_TEMP/named" "$RUNNER_TEMP/known" | head -n 20 > "$RUNNER_TEMP/units"
           else
             gh pr view "$NUMBER" -R "$REPO" --json \

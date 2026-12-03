@@ -3,7 +3,7 @@
 # Run it from a directory of your choice; it writes the outputs of this record beside itself.
 set -eu
 HUB=${HUB:-HUB}
-KITCOMMIT=3c3e62ee2786af6133699ff6684d17d66adcb03c          # BRANCH, the kit commit
+KITCOMMIT=internal                                          # BRANCH, the kit commit
 KIT=./cmpkit-4bbd3a74be89
 C=DONOR_TWIN          # donor twin ce511d541cda
 A=DECODE_A_TWIN   # decode A twin 4cb0a852e826
@@ -47,10 +47,10 @@ python3 ./probe_tbl.py "$KIT" | tee probe_tbl.out
 python3 ./dupnames.py "$KIT" "$OLD"/pairs.tsv | tee dupnames.out
 
 # 8. header scope: every address the 47 shipped .v headers cite as 're-derived by funcpair.py', against this re-run
-python3 ./headers.py "$HUB" 88154566652a ../numdiff.tsv "$OLD"/numerals.tsv "$OLD"/calls.tsv | tee headers.out
+python3 ./headers.py "$HUB" internal ../numdiff.tsv "$OLD"/numerals.tsv "$OLD"/calls.tsv | tee headers.out
 
 # 9. every numeral the 47 released headers cite, resolved in decode A's own .symtab and categorised (a)/(b)/(c)
-python3 ./resolve.py "$KIT" "$HUB" 88154566652a ../numdiff.tsv "$OLD"/numerals.tsv resolve-kit.tsv | tee resolve-kit.out
+python3 ./resolve.py "$KIT" "$HUB" internal ../numdiff.tsv "$OLD"/numerals.tsv resolve-kit.tsv | tee resolve-kit.out
 
 # 10. duplicated STT_FUNC names of both images, and whether any address of this record lies in one
 python3 ./dupzone.py "$OLD"/numerals.tsv resolve-kit.tsv "$OLD"/pairs.tsv | tee dupzone.out

@@ -7,11 +7,11 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 | `bytecmp-7daa0e2a03d9.py` | `d8c4befbf6953ed5c4870ceb64e716095cc5b223d9b02f04b0f8c178ed702820` | `7daa0e2a03d904b973bab1bbb68e57e0e32113d3620950132e296b7a6cc06e24` | tool registry, tools/bytecmp/7daa0e2a03d9/bytecmp.py | 9 removed, 9 added (152 lines in, 152 lines out) |
 | `cietable.py` | `c82414f4b6d78d45d1fc214f8634985143635cdc03e512a7b4f7bee102eaa845` | - | written for these records: reads parseCIE's jump table | - |
 | `closure.py` | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` | image-B donor survey scripts (repacer/B-DONORS.md): closure.py (the same bytes as, proofs/reac-repacer/fuzz_uci/provenance/evidence/uci-b-memcpy/closure.py) | unchanged |
-| `drvcmp.py` | `4c3feca0363dcd23a454f19960ac467eb88eb91852afcfea840ca9d34ddea95e` | `fbbdb144ddfc1bbb743ec508071e3396b1f2794528b774d7fbc86d2a1dd366d0` | image-B donor survey scripts (repacer/B-DONORS.md): drvcmp.py (loads bytecmp 7daa0e2a03d9) | 2 removed, 2 added (70 lines in, 70 lines out) |
+| `drvcmp.py` | `65a5a9e4a7039216444478a9774e50f9d9e1afea6a3fd547c0e0300c48f85419` | `fbbdb144ddfc1bbb743ec508071e3396b1f2794528b774d7fbc86d2a1dd366d0` | image-B donor survey scripts (repacer/B-DONORS.md): drvcmp.py (loads bytecmp 7daa0e2a03d9) | 2 removed, 2 added (70 lines in, 70 lines out) |
 | `jtcheck.py` | `2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce` | `2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce` | image-B donor survey scripts (repacer/B-DONORS.md): jtcheck.py | unchanged |
 | `paircl.py` | `16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4` | `16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4` | image-B donor survey scripts (repacer/B-DONORS.md): paircl.py (superseded by a88c2822a0f2) | unchanged |
 | `pairtable.py` | `c3f983a0289cbbf58e9c5af1858d72bde33c214f9800dd2a886ba7c7c8ae557a` | - | written for these records: runs paircl.py via runpy; one TSV row per pair | - |
-| `repin_check-9cbc3553c09e.py` | `15045c02875c3e5ba73c22c6a227559ad447e011b7fb0152679621a543cd3700` | `9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a` | tool registry, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8) | 9 removed, 9 added (339 lines in, 339 lines out) |
+| `repin_check-9cbc3553c09e.py` | `c147736606c13165eda5193140a3d1c7ac1ac2bc3aecd864666f13bc04ea0af7` | `9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a` | tool registry, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8) | 9 removed, 9 added (339 lines in, 339 lines out) |
 | `syms.py` | `ebf764d5cdf2407a8172a220e5a9ac605a3a95b1b6341abb91bfdc4fb7d4100c` | - | written for these records: symbol lookup | - |
 
 ## bytecmp-7daa0e2a03d9.py
@@ -50,7 +50,7 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 
 ## drvcmp.py
 
-- copy sha256 `4c3feca0363dcd23a454f19960ac467eb88eb91852afcfea840ca9d34ddea95e`
+- copy sha256 `65a5a9e4a7039216444478a9774e50f9d9e1afea6a3fd547c0e0300c48f85419`
 - original sha256 `fbbdb144ddfc1bbb743ec508071e3396b1f2794528b774d7fbc86d2a1dd366d0`: image-B donor survey scripts (repacer/B-DONORS.md): drvcmp.py (loads bytecmp 7daa0e2a03d9)
 - sha256 of the unredacted diff: `9b2633b654b5e5c432759ebd1ebccb3a845dc1d58434c70b65e39a55ab12258b`
 
@@ -66,7 +66,7 @@ Written by mkdiffs.py. Each copy below is the script these records ran. A change
 
 ## repin_check-9cbc3553c09e.py
 
-- copy sha256 `15045c02875c3e5ba73c22c6a227559ad447e011b7fb0152679621a543cd3700`
+- copy sha256 `c147736606c13165eda5193140a3d1c7ac1ac2bc3aecd864666f13bc04ea0af7`
 - original sha256 `9cbc3553c09e71a3687353b0b6995081f8b42660b6b12ecd279757449c6d6e1a`: tool registry, tools/repin_check/9cbc3553c09e/repin_check.py (superseded by e5487165abb8)
 - sha256 of the unredacted diff: `49d5ef8b583334a1095457b74f6d7cbad08e2b426b016994a844107716b3e4af`
 

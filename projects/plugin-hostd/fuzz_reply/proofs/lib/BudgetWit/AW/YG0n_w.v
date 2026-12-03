@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YG0n.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vDSO pair and its reserved region; the reserved-region ledger). *)
+(* Modified by Theorem Labs, 2026-11: the comment on the al_limit clause missing from Record ALedger now names Reusable/YG0ncf.v's ALedger_cf_of_ALedger beside Reusable/YG08.v's meter_room, mroom_slack and rroom_slack as the released lemmas that read al_limit by name, and Reusable/YG0n.v's ALedger_same as a released lemma that passes the field on by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -314,9 +315,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). The released lemmas that read it by name, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). The released lemmas that read al_limit by name are Reusable/YG08.v's meter_room, mroom_slack
+   and rroom_slack, on the allocator's growth path, which the usage path does not take, and Reusable/YG0ncf.v's ALedger_cf_of_ALedger; none of them is twinned here. Released lemmas
+   that destruct an ALedger and rebuild it pass the field on by position, not by name; Reusable/YG0n.v's ALedger_same, twinned below without this clause, is one. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

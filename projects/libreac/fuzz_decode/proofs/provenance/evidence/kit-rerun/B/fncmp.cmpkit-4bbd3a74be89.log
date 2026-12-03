@@ -1,5 +1,5 @@
 # re-run of provenance/alloc-reloc/B/ fncmp.tsv (bytecmp 8ed351b56fbe), fncmp-d7ef.tsv (d7efcb08d3a4), fncmp-475f.tsv (475ff6314d3c) and fncmp-7daa.tsv (7daa0e2a03d9) on cmpkit 4bbd3a74be89: the same 8 donor / decode B functions
-# cmpkit 4bbd3a74be89 (tools/cmpkit/4bbd3a74be89 at the tools commit 3c3e62ee2786): strictcmp2.py 16982e3ef42b (the one compare), drvcmp.py 4d70e90bc1fa, repin_check-4c05cadaeba3.py 4c05cadaeba3, bytecmp-1480ca2faea0.py 1480ca2faea0; python 3.12.3, pyelftools 0.33, capstone 5.0.7
+# cmpkit 4bbd3a74be89 (tools/cmpkit/4bbd3a74be89 at the tools commit): strictcmp2.py 16982e3ef42b (the one compare), drvcmp.py 4d70e90bc1fa, repin_check-4c05cadaeba3.py 4c05cadaeba3, bytecmp-1480ca2faea0.py 1480ca2faea0; python 3.12.3, pyelftools 0.33, capstone 5.0.7
 # twins and the donor pin rebuild: cmpkit-4bbd3a74be89/twins.log; each kit difference with its measurement: cmpkit-4bbd3a74be89/settled.tsv
 # commands (provenance/evidence/kit-rerun/cmpkit-4bbd3a74be89/run.sh; run.sh c1fcf899f953, kitsum.py d41b4d193eb8, settle.py e5b30fab6fbb, pinback.py 47dee592864a), the 8 names of provenance/alloc-reloc/B/tools/fncmp.py:
 #   python3 $KIT/strictcmp2.py cmp <names> S=img/unstripped/cgif_file_fuzzer.asan-ubsan.symtwin E=img/unstripped/fuzz_decode.asan-ubsan S:E   (the record's donor input)

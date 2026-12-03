@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the image's ELF entry AENTRY, and the image facts' new field on the launch's reservations). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -110,7 +111,7 @@ Qed.
    (:42) - the table's bounds on what the LAUNCH reserves beside the image.  The
    replay below still proves the first eight, so its term now has type
      (2 <= n_resx ASAN_H)%nat /\ (20 <= p_resx ASAN_H)%nat -> img_facts ASEGS ASAN_H APH
-   which is exactly what the farm reported at :103.  The replay is therefore NOT
+   which is exactly what the build cluster reported at :103.  The replay is therefore NOT
    decoded, NOT re-encoded and NOT edited: its line is byte-for-byte the text that
    was here (sha256 f38b17eddb6515f2..., 2946 chars), and only the statement above
    it is restated to the type its term already has.  [asan_img_facts] keeps its

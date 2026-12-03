@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** it answers yes on every
     input.  For such an image the classifier rows follow from one fact about
     the image, [accepts_all C], and, for the rows that name builds, from the

@@ -1,4 +1,4 @@
-file	hunk	class	grant (4f87de75d67)	knock (88154566652a)	residue	cgif c8557374ad2e lineage
+file	hunk	class	grant (internal)	knock (internal)	residue	cgif internal lineage
 Rt/AF0s.v	1	other	projects/reac-repacer/fuzz_wire/proofs/lib/A/Rt/AF0s.v:1-1	knock-relocated:A/Rt/AF0s.v:7-7	insert grant[] -> knock[<EOS> From LIB Require YImgTop]	grant = cgif, knock changed
 Rt/AF0s.v	2	depot	projects/reac-repacer/fuzz_wire/proofs/lib/A/Rt/AF0s.v:6-7	knock-relocated:A/Rt/AF0s.v:12-15	switch (no residue with depot_has_trace = true)	-
 Rt/AF0s.v	3	other	projects/reac-repacer/fuzz_wire/proofs/lib/A/Rt/AF0s.v:11-15	knock-relocated:A/Rt/AF0s.v:19-23	replace grant[AB1v] -> knock[AWalkFw0]; delete grant[<EOS> From LIB Require Import] -> knock[]; replace grant[OssFuzzTheorems.Proofs.reac_repacer.fuzz_wire.lib.A.Rt] -> knock[OssFuzzTheorems.Proofs.reac_repacer.fuzz_wire.lib.A]	neither = cgif

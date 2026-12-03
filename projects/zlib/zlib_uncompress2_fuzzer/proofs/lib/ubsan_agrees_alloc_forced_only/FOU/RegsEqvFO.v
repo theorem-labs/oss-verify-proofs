@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** * FOU.RegsEqvFO — register-equivalent configurations step alike under the filtered relation
 
     [Mr.MrRegsEqvW.sstep_eqv] / [sstep_cfg_eqv] over [Run.sstep_cfg]: two machine states that agree on

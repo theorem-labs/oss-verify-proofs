@@ -1,4 +1,5 @@
 (* Modified by Theorem Labs: copied from this unit's lib/A/Prog/check_no_overread_cg.v (itself in the caller-journal form of proofs/libreac/fuzz_decode/lib/A/Prog/check_round_trip_cg.v at recipes; cgif_file_fuzzer lib/A/ACey.v trfc_specX, lib/YC20.v tlzw_spec) for reac-repacer/fuzz_uci's image B: the B core's names (lib/B/YB1v.v, lib/B/YE2k.v, lib/B/YCbq.v / YC5d.v), the listing modules lib/B/Prog's; the three return addresses and every address in the comments measured on fuzz_uci.asan-ubsan. *)
+(* Theorem Labs, 2026-11: the line above describes reac-repacer/fuzz_uci's lib/B/Prog/check_no_overread_cg.v; this file was made from it for reac-repacer/fuzz_wire's image B: the caller-journal statement wire_check_copy_cg of check_copy (wire_sigma WS_check_copy) in place of check_no_overread's, with, among other changes, check_copy's frame CC_FRAME, its return addresses, its cost wire_check_copy_cost and its callee rp_copy_untag; the addresses in its comments are fuzz_wire.asan-ubsan's, and its references into fuzz_wire.c name LLVMFuzzerTestOneInput where they gave lines of it. *)
 (* check_copy_cg: the ASan walk contract of check_copy (fuzz_wire.asan-ubsan 0x80abc = wire_sigma WS_check_copy,
    AF_check_copy = 0xec4 of lib/B/Prog/WirePList.v), as STATEMENTS only (no proof). The caller's journal is the
    premise, the post extends it by the call's events, the allocation is metered, and the block the call allocates is
@@ -63,7 +64,7 @@ Definition CC_FRAME : Z := 0x40.
 Definition CC_STK : Z := CC_FRAME + ASTACK.
 (* malloc, free: one model event each (YC5d.v). *)
 Definition CC_EV : Z := 2.
-(* A frame is at most W_RECV_MAX = 1600 bytes (fuzz.h; LLVMFuzzerTestOneInput cuts n to it, fuzz_wire.c:261-262: its
+(* A frame is at most W_RECV_MAX = 1600 bytes (fuzz.h; LLVMFuzzerTestOneInput of fuzz_wire.c cuts n to it: its
    `li a0, 1600` at +0x64, `bltu s6, a0` at +0x6c and `li s1, 1600` at +0x70, 0x7fc5c .. 0x7fc68). *)
 Definition CC_RECV_MAX : Z := 1600.
 (* Live bytes it adds: one block of max(n, 1) <= CC_RECV_MAX bytes (blocks_bytes counts the requested sizes). *)
@@ -104,7 +105,7 @@ Definition wire_cc_post (STK sp0 : Z) (FP : list (Z * Z)) (ly : alayout) (S : as
     Z.of_nat (length bs') = n /\ garr8 segs (mrestrict (w_H W2) mem2) c (map (fun b : byte => bv_unsigned b) bs').
 
 (* The contract at entry address a. c (a0) and f (a1) each hold the same n (a2) bytes bs (c = fuzz_dup (f, n) in
-   LLVMFuzzerTestOneInput, fuzz_wire.c:274-275), each inside one of the caller's blocks when n > 0, the two ranges
+   LLVMFuzzerTestOneInput of fuzz_wire.c), each inside one of the caller's blocks when n > 0, the two ranges
    disjoint. The call writes c's bytes (rp_copy_untag's memmove), so the caller's journal must let them change: each
    byte of [c, c + n) is in the journal's footprint FP or in a block allocated after the journal's start (YCbq.v
    in_tmp_block; the same condition the kernel's call rule asks of a callee's footprint). The depot already holds a

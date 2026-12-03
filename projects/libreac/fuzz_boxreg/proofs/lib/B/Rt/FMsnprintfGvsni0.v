@@ -7,7 +7,7 @@
    vsni_rodata_chk, RUNTO, RUN, AC, SAVED, epi_chunks, ss_epi, epi_e, r_epi, stk_chunks, st_ok_head, den_atom, bvu5,
    ra_xfer, hull_xfer, EOK_havoc_lt, ro_low, saved_range); it reaches no file that fixes fm's stack bands
    (FMsnprintfImg / Gk0 / Gt0 in place of I / GI / Gk / Gt, no FMH_Rt). FMsnprintfGvsni.v re-exports it. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGvsni0.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 6 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMsnprintfK, FMsnprintfGk0, FMsnprintfGt0 -> lib.B.Rt. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGvsni0.v to libreac/fuzz_boxreg.asan-ubsan: module paths changed; 6 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.B.Rt.SnprintfFmh; FMsnprintfImg, FMsnprintfK, FMsnprintfGk0, FMsnprintfGt0 -> lib.B.Rt. *)
 (* fm's snprintf glue, the vsnprintf interceptor level, window-free part: the image cells the walk reads, the runner,
    the epilogue state and its run, and the general facts of FMsnprintfGvsni.v's walk. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.

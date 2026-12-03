@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: zlib/gzio_fuzzer/asan_agrees_alloc_forced_only
+fingerprint: 3259753f6947e2d318f7880617c59211e826104c2c5229a6a45901a2e2d87061

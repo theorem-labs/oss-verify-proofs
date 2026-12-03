@@ -43,8 +43,9 @@ Proof.
      vdso_materialization_fault, vdso_unmodeled, syscall, syscall_materialization_fault,
      exit, killed, syscall_unmodeled).  The two SError vdso arms cannot unify
      with this lemma's [SNext c'] index and discharge themselves; [vdso_call] concludes
-     [SNext] and is the one goal they add.  Binders spelled as the sites in
-     [Asan/SpinAlgCfg.v:384/:438/:490] spell them. *)
+     [SNext] and is the one goal they add.  Its binders keep the order of the vDSO arms at
+     [Asan/SpinAlgCfg.v:379-381, :433-435 and :485-487] ([fn n eff], the two models, the
+     events), and its hypotheses are Hh Hsvc Hacc1 Hfn Hn Hs Hef Hh1 Hmat. *)
   inversion Hss as
     [ ms0 m0 ms1 m1 Hh Hsvc Hacc
     | | | ms0 m0 fn n eff m1 m2 evs0 Hh Hsvc Hacc1 Hfn Hn Hs Hef Hh1 Hmat

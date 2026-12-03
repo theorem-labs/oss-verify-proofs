@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up over the launch input ProcInput, the CONFIG_RSEQ flag and the new auxv). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Lia. Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -147,7 +148,7 @@ Section P.
     intros G HG regs rom s1v tid HJ H2 H3 H4 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof len_ev as Hlev. cps_pose rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     pose proof (u64_range uid) as Huid. pose proof (u64_range hw) as Hhw.
-    (* LPS 08b1429 (coturn RefStartup3/4's farm-verified shape): [J_aux] ends in the rseq layer
+    (* LPS 08b1429 (coturn RefStartup3/4's build-cluster-verified shape): [J_aux] ends in the rseq layer
        [J_rseq], an [if] on [kb_rseq]; it stays folded, stores into the window use [HJA], and a read
        of a slot inside it is split on the flag and read in each layout ([uJb]). *)
     assert (HJA : wfJ sp0 (J_aux inp mbase entry sp0 rnd (J_lsm inp sp0 Jb)))
@@ -243,7 +244,7 @@ Section P.
     intros G HG regs rom s1v tid HJ H2 H3 H4 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof len_ev as Hlev. cps_pose rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     pose proof (u64_range uid) as Huid. pose proof (u64_range hw) as Hhw.
-    (* LPS 08b1429 (coturn RefStartup3/4's farm-verified shape): [J_aux] ends in the rseq layer
+    (* LPS 08b1429 (coturn RefStartup3/4's build-cluster-verified shape): [J_aux] ends in the rseq layer
        [J_rseq], an [if] on [kb_rseq]; it stays folded, stores into the window use [HJA], and a read
        of a slot inside it is split on the flag and read in each layout ([uJb]). *)
     assert (HJA : wfJ sp0 (J_aux inp mbase entry sp0 rnd (J_lsm inp sp0 Jb)))
@@ -327,7 +328,7 @@ Section P.
     intros G HG regs rom s1v tid HJ H1 H2 H3 H4 H8 H9 H10 H11 H12 H18 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof len_ev as Hlev. cps_pose rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     pose proof (u64_range uid) as Huid. pose proof (u64_range hw) as Hhw.
-    (* LPS 08b1429 (coturn RefStartup3/4's farm-verified shape): [J_aux] ends in the rseq layer
+    (* LPS 08b1429 (coturn RefStartup3/4's build-cluster-verified shape): [J_aux] ends in the rseq layer
        [J_rseq], an [if] on [kb_rseq]; it stays folded, stores into the window use [HJA], and a read
        of a slot inside it is split on the flag and read in each layout ([uJb]). *)
     assert (HJA : wfJ sp0 (J_aux inp mbase entry sp0 rnd (J_lsm inp sp0 Jb)))
@@ -411,7 +412,7 @@ Section P.
     intros G HG regs rom s1v tid HJ H1 H2 H3 H4 H8 H9 H18 H19 H20 H21 H22 H23 H24 H25 H26 H27 Hk.
     pose proof len_av as Hlen. pose proof len_ev as Hlev. cps_pose rnd_bounds as (Hr1 & Hr2 & Hr3). pose proof (u64_range tid) as Htid.
     pose proof (u64_range uid) as Huid. pose proof (u64_range hw) as Hhw.
-    (* LPS 08b1429 (coturn RefStartup3/4's farm-verified shape): [J_aux] ends in the rseq layer
+    (* LPS 08b1429 (coturn RefStartup3/4's build-cluster-verified shape): [J_aux] ends in the rseq layer
        [J_rseq], an [if] on [kb_rseq]; it stays folded, stores into the window use [HJA], and a read
        of a slot inside it is split on the flag and read in each layout ([uJb]). *)
     assert (HJA : wfJ sp0 (J_aux inp mbase entry sp0 rnd (J_lsm inp sp0 Jb)))

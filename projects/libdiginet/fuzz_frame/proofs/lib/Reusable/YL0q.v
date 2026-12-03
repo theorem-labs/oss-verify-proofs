@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YL0q.v for libdiginet/fuzz_frame; no image value changed; module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the ProcInput launch spine in YL0l and YL0q; the image import of YL0q; MD0, MD_file and MD_dir over the entry draw; the open path's two symbolic runs as lemmas, so they are not recomputed inline); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -132,7 +133,7 @@ change (E0 _ _ _ _ _ _ _ _) with (E_main sp inp tid rnd) in H2. rewrite ?Hargv i
 (* G1StartupChain: the old `vm_compute; reflexivity` on this side condition normalises
    `sv_denot (E_main sp inp tid rnd) (SOff 3 0)` -- and since 08b1429 `E_main` is built from the
    whole ProcInput, so that is a vm_compute over an OPEN term and it is where this file's 8 GiB
-   went (a farm round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
+   went (a build-cluster round, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
    ported idiom for the same branch on the other arm: name argc with `ew3`, then the only
    computation left is on closed words. *)
 apply (st_ok_add_cond src0segs _ _ _ BC_EQ (SOff 3 0) (SLit 2)) in HS; [ | ].

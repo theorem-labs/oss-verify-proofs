@@ -1,3 +1,9 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YQ05.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed spec_table_ok, step_up, step_down, must_exit_in_scfg_relim; added vdso_alloc_false, vdso_unmodeled_up, vdso_unmodeled_down). *)
+(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YQ05.v; 126 of its 146 lines of code are new or changed and 461 lines of the source are left out. *)
 (* A budget refusal at a larger memory limit is a budget refusal at a smaller one. So when the run at the smaller
    limit is never refused, the run at the larger limit never reaches a refused configuration: it is cut-free in the
    sense of lib/Reusable/YK15.v, whose [realizes] has a cut at a refused configuration. This is what lets the plain

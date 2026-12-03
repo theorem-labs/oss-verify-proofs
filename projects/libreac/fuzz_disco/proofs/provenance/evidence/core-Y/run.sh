@@ -19,8 +19,8 @@ python3 extract/extract_symbols.py --twin "$TWIN" --pin "$PIN" --out "$OUT/symbo
 cmp "$OUT/symbols-asan-ubsan.tsv" extract/symbols-asan-ubsan.tsv
 # Y8: lib/Reusable/YB1w.v
 python3 y8-yb1w/gen_b1w_own.py --pin "$PIN" --symbols extract/symbols-asan-ubsan.tsv \
-	--table y8-yb1w/YB1w-da397ed671d.v --out "$OUT/YB1w.v" \
-	--old y8-yb1w/YB1w-8de90eafc69a.v --musl-lo 0x8f6b0 --musl-hi 0x9f248
+	--table y8-yb1w/YB1w-table.v --out "$OUT/YB1w.v" \
+	--old y8-yb1w/YB1w-old.v --musl-lo 0x8f6b0 --musl-hi 0x9f248
 cmp "$OUT/YB1w.v" "$REPO/proofs/libreac/fuzz_disco/lib/Reusable/YB1w.v"
 # Y9: the two values of lib/Reusable/YImgTop.v
 python3 y9-imgtop/img_hull.py --pin "$PIN" > "$OUT/img_hull.txt"
@@ -36,7 +36,7 @@ if [ -n "${LOG:-}" ]; then
   python3 y6-yf0m/extract_pass2.py --log "$LOG" --image "$PIN" --cells y6-yf0m/pass2-values.tsv --out "$OUT/pass2-values.tsv"
   cmp "$OUT/pass2-values.tsv" y6-yf0m/pass2-values.tsv
 fi
-# Y5: the 18 relocated files of lib/Reusable (donor: the released cgif tree cbd08981406; target lib: 54fe7cb842c)
+# Y5: the 18 relocated files of lib/Reusable (donor: the released cgif tree theorem-labs/oss-verify-proofs@a6839bb9e433)
 WORK="$OUT/y5"
 sha256sum -c - <<EOF
 cee6f04ad3d4928e242405689ae058bb9e8b6533000c90bde984a2f0d5ff5146  $PIN
@@ -48,8 +48,8 @@ EOF
 mkdir -p "$WORK/donor" "$WORK/target"
 python3 extract/extract_symbols.py --twin "$OLD_TWIN" --pin "$OLD_PIN" --out "$WORK/symbols-cgif-asan-ubsan.tsv"
 cmp "$WORK/symbols-cgif-asan-ubsan.tsv" y5-g8g7/symbols-cgif-asan-ubsan.tsv
-git -C "$REPO" archive cbd08981406 proofs/cgif/cgif_file_fuzzer/lib | tar -x -C "$WORK/donor"
-git -C "$REPO" archive 54fe7cb842c proofs/libreac/fuzz_disco/lib | tar -x -C "$WORK/target"
+git -C "$REPO" archive a6839bb9e433 proofs/cgif/cgif_file_fuzzer/lib | tar -x -C "$WORK/donor"  # theorem-labs/oss-verify-proofs@a6839bb9e433
+git -C "$REPO" archive internal proofs/libreac/fuzz_disco/lib | tar -x -C "$WORK/target"
 python3 y5-g8g7/port_core.py --kit-dir kit \
   --src-lib "$WORK/donor/proofs/cgif/cgif_file_fuzzer/lib" \
   --old-elf "$OLD_PIN" --old-prog 804c0:86e40 \

@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: tfib_const_cell / tfib_const_val / tfib_const_val_sym took the table hypothesis `nth_error (Tfib_const ly) k = Some c` (c the cell, k bound by the lemma); each now takes `In c (Tfib_const ly)`, per a Theorem Labs lane's 04:30Z ruling that no reader of the start-up constant tables uses a position. The new statements are strengthenings (nth_error t k = Some c implies In c t); fuzz_ctrl has no caller of the old form. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AF0x.v (donor image sha256 7093581aab04), with its module paths changed, names TfibSyms -> CtrlTSyms and its addresses moved to libreac/fuzz_ctrl's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AF0x.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
+(* Modified by Theorem Labs, 2026-11: the 2026-10 lines above are carried from A/AF0x.v and describe that file; this twin declares none of tfib_const_cell, tfib_const_val and tfib_const_val_sym. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.

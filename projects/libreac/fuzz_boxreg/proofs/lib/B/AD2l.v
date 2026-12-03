@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2l.v (origin/ossv/recipes c8557374ad2) in the form of libreac/fuzz_grant's lib/A/AD2l.v (a working branch ac3f475adac), with its module paths changed, TfibSyms -> BoxregSyms (the name lib/B/AF0m.v has), its addresses measured on libreac/fuzz_boxreg's ASan+UBSan build, and the four aso_const_law cells found in Tfib_const_abs by search instead of by position. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2l.v (theorem-labs/oss-verify-proofs@a6839bb9e433) in the form of libreac/fuzz_grant's lib/A/AD2l.v, with its module paths changed, TfibSyms -> BoxregSyms (the name lib/B/AF0m.v has), its addresses measured on libreac/fuzz_boxreg's ASan+UBSan build, and the four aso_const_law cells found in Tfib_const_abs by search instead of by position. *)
 (* The B twin of lib/A/AD2l.v (boxcore-in/asyms/A/AD2l.v, sha256 f32bac12...): the same statements and the same proof
    script, over the ASan+UBSan image instead of the ASan one. Rule 24: no function is proved here.
    libreac/fuzz_boxreg's asyms instance for its ASan+UBSan build (fuzz_boxreg.asan-ubsan, sha256 7620eb05e0adf5cb...):

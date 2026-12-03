@@ -3,14 +3,22 @@
 
     python3 tests/mutate.py        (from the repository root, in the checker image; tests/check.sh runs it)
 
-For each statement kind of theories/Shapes.v, and each shape of theories/ClassifierShapes.v, this makes the kind
-vacuous, or true of every program, in a scratch copy of theories/, tests/, toolchain/ and dune-project, and requires
+The ordinary suite mutates the statement kinds in theories/Shapes.v and the shapes in theories/ClassifierShapes.v.
+In the temporary tree prepared by tests/scripted/check.sh, --scripted mutates the two halts shapes in the toy's
+ScriptedShapes.v. Each mutation makes its kind vacuous (true of every program) in a scratch copy and requires
 `dune build --root . theories tests` of that copy to FAIL, at a file other than the mutated one (theories/Premises.v,
 a refutation or a library of them under tests/proofs/, tests/toy/Controls.v).  It requires the same build of an
 unmutated copy to pass.  It exits 1 if any kind's mutation is not caught, if a mutation does not apply to the text of
 its file exactly once, or if the unmutated copy does not build.
 
-In every copy, the unmutated one included, each proof of Shapes.v and of ClassifierShapes.v is replaced by Admitted.
+Each copy builds theories/ first and then tests/, and each of the two builds stops at its first error (dune
+--stop-on-first-error), since one failure outside the mutated file decides the verdict.  A file that does not require
+the mutated file has the same inputs as in the unmutated copy, which must build, so it fails in no copy; and dune
+compiles no file that requires the mutated file before that file.  So an error in the mutated file is still the first
+error found, and the verdict is the one the whole build of the copy gives.  Only the list of files a caught mutation's
+line names is shorter: the first file that fails, not every one.
+
+In each ordinary-suite copy, the unmutated one included, the proofs in Shapes.v and ClassifierShapes.v are replaced by Admitted.
 Those lemmas (`_is_lps`, `_mono`, `_of_classifier`; ClassifierShapes.v's `_is_copy` lemmas and its bridges from the
 exact forms) are facts about the shapes, not controls, and a mutation breaks some of them; the change being simulated
 arrives with them restated.  An Admitted lemma can let a file that uses it compile, never make one fail, so a failure
@@ -19,9 +27,7 @@ downstream is the mutation's doing.  (Nothing here is ever checked as a proof: t
 The mutations include the ones the reviews of these controls used, and, for each other agreement and halting shape
 and each classifier shape but the bounds, a premise that contradicts the shape's input predicate.
 
-The checkout itself is never written: Shapes.v and ClassifierShapes.v are read from it, each mutated text is written
-only into a copy under a fresh temporary directory, and each copy is deleted when its build ends, whether it passes,
-fails or raises.
+Each mutated file is written into a temporary copy, which is deleted when its build ends.
 """
 import concurrent.futures
 import os
@@ -35,6 +41,8 @@ ROOT = os.getcwd()
 COPY = ("theories", "tests", "toolchain", "dune-project")
 SHAPES = "theories/Shapes.v"
 CLASSIFIER_SHAPES = "theories/ClassifierShapes.v"
+SPLIT_SHAPES = "tests/toy/ebreak/ScriptedShapes.v"
+CGROUP_ROOT = "/sys/fs/cgroup"
 
 CONTRADICTS = {
     "valid_input": "in_abort_terminal inp = true",          # valid_input pins in_abort_terminal to false
@@ -88,11 +96,16 @@ MUTATIONS = [(SHAPES,) + m for m in [
     ("maybe_at_most", "true at every b > 0", BOUND),
 ]]
 
+SCRIPTED_MUTATIONS = [(SPLIT_SHAPES,) + m for m in [
+    (kind, "a premise contradicting valid_input", premise("valid_input", CONTRADICTS["valid_input"]))
+    for kind in ("halts_within_budget_not_counting", "halts_within_budget_counting")
+]]
+
 
 def definition_span(text, kind):
     start = text.index("\nDefinition %s " % kind) + 1
-    end = text.index("\n\n", start)
-    return start, end
+    end = text.find("\n\n", start)
+    return start, end if end >= 0 else len(text)   # a Definition may end its file
 
 
 def mutate(text, kind, old, new):
@@ -108,8 +121,9 @@ def admit_all(text):
 
 
 def build(label, texts, jobs):
-    """Build a copy in which each file of texts (a path under the root) has its text there: (passed, the files dune
-    reports errors in)."""
+    """Build a copy in which each file of texts (a path under the root) has its text there: theories/, then tests/,
+    each stopping at its first error (the module's docstring says why the verdict is the whole build's).  (passed, the
+    files dune reports errors in, its output)."""
     d = tempfile.mkdtemp(prefix="mutate-%s-" % label)
     try:
         for p in COPY:
@@ -121,25 +135,78 @@ def build(label, texts, jobs):
         for path, text in texts.items():
             with open(os.path.join(d, path), "w", encoding="utf-8") as f:
                 f.write(text)
-        r = subprocess.run(["dune", "build", "--root", ".", "-j", str(jobs), "theories", "tests"], cwd=d,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, DUNE_CACHE="disabled"))
-        out = r.stdout.decode("utf-8", "replace")
+        out = ""
+        for target in ("theories", "tests"):
+            r = subprocess.run(["dune", "build", "--root", ".", "--stop-on-first-error", "-j", str(jobs), target],
+                               cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               env=dict(os.environ, DUNE_CACHE="disabled"))
+            out += r.stdout.decode("utf-8", "replace")
+            if r.returncode != 0:
+                break
         files = sorted(set(re.findall(r'^File "\./([^"]+)"', out, re.M)))
         return r.returncode == 0, files, out
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
 
-def main():
+def cpu_quota(root):
+    """The CPUs the quota of the cgroup at root allows, rounded up, or None: tools/oft/check.py's _cpu_quota, written
+    out here (width() says why).  cgroup v2's cpu.max (`<quota> <period>`, quota `max` when there is none), else
+    cgroup v1's cpu.cfs_quota_us and cpu.cfs_period_us (quota -1 when there is none)."""
+    def ceil_div(quota, period):
+        return -(-quota // period) if quota > 0 and period > 0 else None
+    try:
+        with open(os.path.join(root, "cpu.max")) as f:
+            quota, period = f.read().split()
+        return None if quota == "max" else ceil_div(int(quota), int(period))
+    except (OSError, ValueError):
+        pass
+    for v1 in (os.path.join(root, "cpu"), os.path.join(root, "cpu,cpuacct")):
+        try:
+            with open(os.path.join(v1, "cpu.cfs_quota_us")) as f:
+                quota = int(f.read())
+            with open(os.path.join(v1, "cpu.cfs_period_us")) as f:
+                period = int(f.read())
+        except (OSError, ValueError):
+            continue
+        return None if quota == -1 else ceil_div(quota, period)
+    return None
+
+
+def width():
+    """oft check's width, as tools/oft/check.py's _jobs reads it: OFT_JOBS when it is a positive integer, else the
+    cgroup's CPU quota, at most the CPUs this process may run on, at least 1.  In the release gate's pod OFT_JOBS is
+    the pod's CPU limit (dev/stream/bin/ossv-gate-job, pod_width), where a count of the CPUs gives the node's cores.
+    Written out here, not imported: loading tools/oft/check.py loads PyYAML, which the checker image does not hold
+    (the controls job puts it on PYTHONPATH for oft check, and this file runs without it, as its usage line says).
+    tests/test_mutate.py holds this equal to _jobs, and holds that it runs with no yaml to import."""
+    cpus = len(os.sched_getaffinity(0))
+    env = os.environ.get("OFT_JOBS", "").strip()
+    if env.isdigit() and int(env) > 0:
+        return min(int(env), cpus)
+    quota = cpu_quota(CGROUP_ROOT)
+    return cpus if quota is None else max(1, min(quota, cpus))
+
+
+def plan(cores):
+    """(copies built at once, jobs each) for a width of `cores`.  A copy's build is mostly one chain (Images.v,
+    Shapes.v, then Premises.v or ClassifierShapes.v and what requires it), which does not keep many jobs busy, so up to
+    four copies build at once, and together they run no more jobs than the width."""
+    parallel = max(1, min(4, cores))
+    return parallel, max(1, cores // parallel)
+
+
+def main(mutations=None):
+    if mutations is None:
+        mutations = MUTATIONS
     originals = {}
-    for path in (SHAPES, CLASSIFIER_SHAPES):
+    for path in dict.fromkeys(m[0] for m in mutations):
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
             originals[path] = f.read()
-    parallel = max(1, min(4, (os.cpu_count() or 2) // 2))
-    jobs = max(1, (os.cpu_count() or 2) // parallel)
+    parallel, jobs = plan(width())
     base = {path: admit_all(text) for path, text in originals.items()}
     texts = []
-    for path, kind, what, (old, new) in MUTATIONS:
+    for path, kind, what, (old, new) in mutations:
         try:
             mutated = admit_all(mutate(originals[path], kind, old, new))
         except ValueError as e:
@@ -166,9 +233,11 @@ def main():
                 print("MISSED  %s, %s: the build fails only at %s\n%s" % (name, what, ", ".join(files) or "?", out[-2000:]))
             else:
                 print("MISSED  %s, %s: the copy builds" % (name, what))
-    print("mutations caught: %d of %d kinds" % (caught, len(MUTATIONS)))
-    return 0 if caught == len(MUTATIONS) else 1
+    print("mutations caught: %d of %d kinds" % (caught, len(mutations)))
+    return 0 if caught == len(mutations) else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:] not in ([], ["--scripted"]):
+        sys.exit("usage: tests/mutate.py [--scripted]")
+    sys.exit(main(SCRIPTED_MUTATIONS if sys.argv[1:] else MUTATIONS))

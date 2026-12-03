@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
@@ -3090,7 +3092,7 @@ Proof.
 Qed.
 
 Section LenF.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis IFAST : ifast_spec_s.
 
 Theorem len_s : forall cx fin MD T M0 Rb l M st lf cf,
@@ -3143,7 +3145,7 @@ Proof.
                 lf cf CX0 Hh Hfin eq_refl SI0) end; [| exact KM0 | exact K].
     unfold s_regs_d10, s_fix, s_vars; icx_cbn; zkeys; cbv [JTAB_ADDR]; split_conj; zreg. }
   zbr Rfd false.
-  (* a worker 1.4: the fast path also needs bits < 8 (li a2,7; bltu a2,s8 -> the slow path) *)
+  (* 1.4: the fast path also needs bits < 8 (li a2,7; bltu a2,s8 -> the slow path) *)
   zstep Rfd.                          (* li a2,7 *)
   destruct (Z_lt_dec 7 bits) as [Hb8 | Hb8].
   { zbr Rfd true.                     (* bits >= 8: the slow path *)

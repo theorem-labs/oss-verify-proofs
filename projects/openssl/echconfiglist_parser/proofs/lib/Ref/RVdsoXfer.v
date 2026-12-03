@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: new for LPS 727298f3: rv_mrd_keep and rv_bytes_at_keep, which carry the auxv claim's reads from rsegs onto the segment list the vDSO walk runs over. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* IN A NEW FILE, AND THAT IS THE POINT.  An earlier version of these two
    lemmas was appended to Ref/RVdsoSegs.v, which was GREEN; they did not
    compile, and a probe round went targets 5 built 2 because
@@ -49,7 +50,7 @@ Section Xfer.
                                          Some (b :: _) => Some b | _ => None end
      -- memory_read takes the WORD, not bv_unsigned of it, and its count is
      an N.  The earlier draft passed `bv_unsigned a` and a nat, which is what
-     a farm build reported at RVdsoSegs.v:150 characters
+     a build-cluster build reported at RVdsoSegs.v:150 characters
      33-46: exactly the `(bv_unsigned a)` token. *)
   Lemma rv_mrd_keep : forall m a b,
     mrd rsegs m a = Some b -> mrd VS m a = Some b.

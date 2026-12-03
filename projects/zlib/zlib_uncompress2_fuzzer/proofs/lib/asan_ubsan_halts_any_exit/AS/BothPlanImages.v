@@ -134,6 +134,6 @@ Proof.
   - rewrite both_res_sizes. reflexivity.
   - cbn [rw_lo rw_len BOTH]. split; [lia|]. intros m x Hx. apply both_rw_window. lia.
   - exact both_shadow_ok.
-  - (* port727 candidate: if_resx, the table's room for the vDSO reservation *)
+  - (* if_resx, the table's room for the vDSO reservation *)
     split; apply Nat.leb_le; vm_compute; reflexivity.
 Qed.

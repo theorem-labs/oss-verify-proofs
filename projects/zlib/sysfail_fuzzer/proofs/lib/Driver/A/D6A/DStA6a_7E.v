@@ -1,0 +1,754 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: relocated for the zlib 1.4 build, ported to the model, comments removed. *)
+(* Modified by Theorem Labs, 2026-11: relocate DStA6a_7E to the zlib scripted driver library from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/D6S/Defl6_1.v at theorem-labs/oss-verify-proofs@c69ad5f46dd2. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import AddrEval.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model Require Import PropExec CatExec CatSim SeqExec StoreOk Hoare StepTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6S Require Import DS6 CalleeKits6_free DeflSlow6_1_free DeflSlow6_2_free.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import
+  SymEx2Expr SymEx2 SymEx2Tac MemRel SymAux DSLayout ZSLayout FillWinMem TreeMem BitsModel BitsModel2
+  RomRead TreesRod FlushBlockModel BitsLib BuildTreeLib DeflM STower.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import
+  ZIface DeflateState Trees TreeModel SendModel DeflateLz DeflateBlk Deflate LmatchModel FillWinModel.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import SymEx2F.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Segs6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DS6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DKBase6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TreesRod6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TreesApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TrApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DeflBlkApi6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DeflBlkApi6aE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import ZsPtrsZin0S. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DeflKit6aE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowE1. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ShadowSym. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import Callee6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import CalleeF6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import CalleeFk6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DeflKitA6aE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import TrSmallApiF6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import DeflKitF6aE.
+Import ListNotations.
+Local Open Scope Z_scope.
+#[local] Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
+Unset Lia Cache. Unset Nia Cache.
+Local Ltac symex_read_hook ::= sh_rd.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Import RefDeflStored2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DeflAwF6aE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require FlushPendF6aE. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DStA6a_2E. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DStA6a_4E. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DStA6a_5E. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DStA6a_6E.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D6A Require Import K34A.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require DStA6a_1E.
+Import DStA6a_1E.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.PropExec.FPState}.
+Section Walk.
+Variable ROM : (word -> option byte) -> Prop.
+Variables (mem : word -> option byte) (S : Z) (p : ds_ptrs) (zp : zs_ptrs) (ds : deflate_state) (flush : Z) (ra : word)
+          (sp : Z) (RNG : footprint).
+Local Abbreviation W := (p_window p).
+Local Abbreviation PV := (p_prev p).
+Local Abbreviation HD := (p_head p).
+Local Abbreviation PB := (p_pending_buf p).
+Local Abbreviation strm := (p_strm p).
+Local Abbreviation INP := (zp_in zp).
+Local Abbreviation OUTB := (zp_out zp).
+Local Abbreviation ws := (ds_w_size ds).
+Local Abbreviation hs := (ds_hash_size ds).
+Local Abbreviation lbs := (ds_lit_bufsize ds).
+Local Abbreviation PBL := (ds_lit_bufsize ds * 4).
+Local Abbreviation OLEN0 := (Z.of_nat (length (cs_out_rev (ds_strm ds)))).
+Local Abbreviation AV0 := (cs_avail_out (ds_strm ds)).
+Local Abbreviation SP := (sp - 320).
+Local Abbreviation K := DSTORED_FRAME6a.
+Local Abbreviation FR := DSTORED_FR6a.
+Hypothesis HA : DKHA ROM mem S p zp ds flush ra sp K FR.
+Hypothesis HF : DKF RNG K S sp p zp ds.
+Let HH : DKH ROM mem S p zp ds flush ra sp K FR := dka_h _ _ _ _ _ _ _ _ _ _ _ HA.
+Local Abbreviation DI := (DeflKit6aE.DI ROM mem S p zp ds sp K FR).
+Local Abbreviation AF := (AF6a S p zp ds sp K FR).
+Let HL : ZRH6a K mem S sp p (zin0 zp) ds := ZRH6aE_L _ _ _ _ _ _ _ (dsh_L _ _ _ _ _ _ _ _ _ _ _ HH).
+Let HI0 : arr_len (cs_input (ds_strm ds)) = 0 := ZRH6aE_I0 _ _ _ _ _ _ _ (dsh_L _ _ _ _ _ _ _ _ _ _ _ HH).
+Let HWF : DWF ds := dsh_wf _ _ _ _ _ _ _ _ _ _ _ HH.
+Lemma FRf : rng RNG (sp - 4480) 4480.
+Proof. exact (proj1 (proj2 (dkf_open _ _ _ _ _ _ _ HF))). Qed.
+Lemma FRi : rng RNG AddrAS.img_lo (AddrAS.img_hi - AddrAS.img_lo).
+Proof. exact (proj1 (dkf_open _ _ _ _ _ _ _ HF)). Qed.
+Lemma FRs : rng RNG S 5968.
+Proof. pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & H & _). exact H. Qed.
+Lemma FRp : rng RNG PB PBL.
+Proof. pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
+Lemma FRz : rng RNG strm 112.
+Proof. pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & H & _). exact H. Qed.
+Lemma FRsd : rng RNG (S / 2 ^ 3 + 2147450880) ((S + 5968 - 1) / 2 ^ 3 - S / 2 ^ 3 + 1).
+Proof.
+  pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & H & _).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (_ & HS & _). unfold ds6_SIZE in HS.
+  exact (wsr_divK RNG S 5968 ltac:(lia) ltac:(lia) H).
+Qed.
+Lemma FRpd : rng RNG (PB / 2 ^ 3 + 2147450880) ((PB + PBL - 1) / 2 ^ 3 - PB / 2 ^ 3 + 1).
+Proof.
+  pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H & _).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (_ & _ & _ & _ & _ & HP & _).
+  pose proof (wf_lbs _ HWF) as Wlbs.
+  exact (wsr_divK RNG PB PBL ltac:(lia) ltac:(lia) H).
+Qed.
+Lemma FRzd : rng RNG (strm / 2 ^ 3 + 2147450880) ((strm + 112 - 1) / 2 ^ 3 - strm / 2 ^ 3 + 1).
+Proof.
+  pose proof (dkf_open _ _ _ _ _ _ _ HF) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & H & _).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (_ & _ & _ & _ & _ & _ & Hz & _). unfold zsl_SIZE in Hz.
+  exact (wsr_divK RNG strm 112 ltac:(lia) ltac:(lia) H).
+Qed.
+Local Ltac is_arithZ T :=
+  lazymatch T with
+  | ?A /\ ?B => is_arithZ A; is_arithZ B
+  | @eq Z _ _ => idtac
+  | ~ (@eq Z _ _) => idtac
+  | Z.le _ _ => idtac
+  | Z.lt _ _ => idtac
+  | Z.ge _ _ => idtac
+  | Z.gt _ _ => idtac
+  end.
+Local Ltac keep_arith :=
+  repeat match goal with
+         | H : ?T |- _ =>
+             lazymatch type of T with Prop => idtac end;
+             tryif is_arithZ T then fail else clear H
+         end.
+Local Ltac div_lia0 :=
+  first [ (repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+           keep_arith; Z.div_mod_to_equations; lia)
+        | (repeat match goal with H : context [_ / 2 ^ 3] |- _ => clear H end;
+           Z.div_mod_to_equations; lia) ].
+Local Ltac acc_by H := eapply (rng_acc_litZ _ _ _ _ _ _ H); [reflexivity | lia | lia].
+Local Ltac symexF_acc_hook0 ::=
+  lazymatch goal with
+  | |- acc_in _ (zw (?X / 2 ^ 3 + _), _) =>
+      lazymatch X with
+      | context [p_strm p] => eapply (rng_acc_litZ _ _ _ _ _ _ FRzd); [reflexivity | lia | div_lia0]
+      | context [p_pending_buf p] => eapply (rng_acc_litZ _ _ _ _ _ _ FRpd); [reflexivity | lia | div_lia0]
+      | _ => eapply (rng_acc_litZ _ _ _ _ _ _ FRsd); [reflexivity | lia | div_lia0]
+      end
+  | |- acc_in _ (zw ?E, _) =>
+      lazymatch E with
+      | context [sp] => acc_by FRf
+      | context [p_strm p] => acc_by FRz
+      | context [p_pending_buf p] => acc_by FRp
+      | context [S] => acc_by FRs
+      | _ => acc_by FRi
+      end
+  end.
+Lemma AF_wbytes_top : forall (m : word -> option byte) (b : Z) bs,
+  AF m -> sp - FR <= b -> b + Z.of_nat (length bs) <= sp -> AF (wbytes m (zw b) bs).
+Proof.
+  intros m b bs HAF Hb0 Hb1. pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI.
+  pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF. pose proof (dka_fr _ _ _ _ _ _ _ _ _ _ _ HA) as HFK.
+  unfold HIGHMEM_LO in HHI.
+  apply (AF_agree_gen _ _ _ _ _ _ _ _ _ _ _ HA [(b, Z.of_nat (length bs))] m); [exact HAF | | | ].
+  - apply agree_out_wbytes; [apply agree_out_refl | lia | lia | apply sub_franges_here; lia].
+  - intros x [Hx|[]]. cbn in Hx. unfold SHB, HIGHMEM_LO. lia.
+  - intros x [Hx|[]] Hi. cbn in Hx. apply (zrh_img _ _ _ _ _ _ _ HL x); [| exact Hi].
+    rewrite ?ZRF_zin0_6a. unfold ZRF. cbn [in_franges]. left. lia.
+Qed.
+Local Ltac side_closer :=
+  try solve [ assumption
+            | first [ lia
+                    | repeat (rewrite (szwrap_small 32) by lia); repeat (rewrite (szwrap_small 64) by lia);
+                      rewrite ?Z.mod_small by lia; lia ]
+            | change (2 ^ 3) with 8 in *; zcond_close
+            | match goal with H : getr ?rs ?r = zw _ |- getr ?rs ?r = zw _ =>
+                rewrite H; first [ f_equal; lia
+                                 | lazymatch goal with |- zw ?a = zw ?b =>
+                                     lazymatch isZcst a with true => lazymatch isZcst b with true =>
+                                       apply bv_eq; vm_compute; reflexivity end end end ] end
+            | match goal with H : getr ?rs ?r = ?w |- getr ?rs ?r = ?w => exact H end
+            | symex_read_auto
+            | sh_rd
+            | rewrite Z.mod_small by lia; sh_rd
+            | symex_sok_auto
+            | symex_store_auto
+            | intros; first [apply Z.mod_pos_bound; lia | lia]
+            | first [ (keep_arith; change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia)
+                    | (change (2 ^ 3) with 8 in *; Z.div_mod_to_equations; lia) ]
+            | symexF_acc ].
+Definition dsVBA : bounds := [(32%nat, 2 ^ 63); (33%nat, 2 ^ 63); (34%nat, 6); (35%nat, 2 ^ 63)].
+Local Ltac run_gen pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dsVBA ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF s6a_segs dsCA fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end;
+  match goal with
+  | _ : regs_ok _ _ _ |- _ => idtac
+  | |- _ => side_closer
+  end.
+Local Ltac symexF_open segs C fuel dirs rds pins vbx decl pvals rvals F1 F2 RNG ms R HR Hfr Hms :=
+  symex_closed C; symex_closed dirs; symex_closed rds; symex_closed pins; symex_closed vbx;
+  symex_closed decl;
+  lazymatch ms with
+  | mkst ?regs ?pcw ?mem ?rom =>
+    let pcz := lazymatch pcw with
+               | zw ?z => z | Z_to_bv 64 ?z => z
+               | _ => StepTac.vm_eval (bv_unsigned pcw) end in
+    let nv := symex_len pvals in
+    let sok := symex_decl2 segs C fuel dirs rds pins vbx decl nv pcz in
+    let ss0 := constr:(entry_state pcz pins vbx nv sok) in
+    let res := eval vm_compute in (run segs C fuel true dirs rds ss0 []) in
+    let accs := eval vm_compute in (run_accs segs C fuel true dirs rds ss0) in
+    lazymatch res with
+    | (?ss1, ?scs) =>
+      let scsr := eval vm_compute in (rev scs) in
+      let EE := constr:(mkE regs (pvals ++ rvals) F1 F2) in
+      let Hsc := fresh "Hsc" in
+      let Hpins := fresh "Hpins" in
+      let Hvb := fresh "Hvb" in
+      let Hfb := fresh "Hfb" in
+      let Hsok := fresh "Hsok" in
+      let Hacc := fresh "Hacc" in
+      let Hinv := fresh "Hinv" in
+      assert (Hsc : scs_denot segs mem EE scsr);
+      [ idtac
+      | let Hsc0 := fresh "Hsc0" in
+        assert (Hsc0 : scs_denot segs mem EE scs)
+          by (unfold scs_denot in Hsc |- *; apply Forall_of_rev; exact Hsc);
+        clear Hsc; rename Hsc0 into Hsc;
+        assert (Hpins : pins_ok EE regs pins);
+        [ idtac
+        | assert (Hvb : vb_goals EE vbx);
+          [ idtac
+          | let fbv := eval vm_compute in (c_fb C) in
+            assert (Hfb : fb_goals EE fbv);
+            [ idtac
+            | assert (Hsok : rg_goals segs mem EE sok);
+              [ idtac
+              | assert (Hacc : accs_ok RNG EE accs);
+                [ idtac
+                | let Haccs := fresh "Haccs" in
+                  assert (Haccs : run_accs segs C fuel true dirs rds (entry_state pcz pins vbx (length pvals) sok)
+                                  = accs) by (vm_compute; reflexivity);
+                  destruct (symexF_sound segs C fuel dirs rds pins vbx sok regs pvals rvals F1 F2 pcz pcw mem rom
+                            ss1 scs RNG
+                            ltac:(vm_compute; reflexivity)
+                            ltac:(reflexivity)
+                            ltac:(first [ reflexivity | apply bv_eq; vm_compute; reflexivity ])
+                            Hsc Hpins Hvb Hfb Hsok
+                            ltac:(rewrite Haccs; exact Hacc))
+                  as (R & HR & Hfr & Hinv & Hms);
+                clear Hsc Hpins Hvb Hfb Hsok Hacc Haccs;
+                let ch := eval vm_compute in (changed (sr_pins pins sr_id) (s_regs ss1)) in
+                change (changed (sr_pins pins sr_id) (s_regs ss1)) with ch in Hfr;
+                cbn [s_regs s_pc s_log] in HR, Hms, Hinv;
+                symex_cbn_in Hms; symex_pc_lit_in Hms
+              ] ] ] ] ] ]
+    end
+  end.
+Local Ltac ob_sc :=
+  unfold scs_denot; repeat first [ apply Forall_nil | apply Forall_cons ]; symex_cbn; symex_auto.
+Local Ltac ob_pins :=
+  cbn [pins_ok];
+  repeat match goal with
+         | |- context [reg_of_nat (Z.to_nat ?z)] =>
+             let n := eval vm_compute in (reg_of_nat (Z.to_nat z)) in
+             change (reg_of_nat (Z.to_nat z)) with n
+         end;
+  symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto.
+Local Ltac ob_vb :=
+  cbn [vb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I; symex_auto.
+Local Ltac ob_fb :=
+  cbn [fb_goals]; symex_cbn;
+  repeat match goal with |- _ /\ _ => split end; try exact I;
+  try (intros; symex_cbn; solve [auto | split; auto | lia]); symex_auto.
+Local Ltac ob_rg :=
+  cbn [rg_goals];
+  repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end; try exact I;
+  unfold rg_goal; cbn [fst snd]; symex_cbn;
+  repeat match goal with
+         | |- context [Z.to_nat ?e] =>
+             let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n
+         end;
+  try (split; [lia|]); try (split; [lia|]); symex_auto.
+Local Ltac ob_acc :=
+  unfold accs_ok;
+  repeat first [ apply Forall_nil | apply Forall_cons ];
+  cbv beta iota; symex_cbn; try symexF_acc.
+Local Ltac run_gen_open pins fuel dirs rds vbx pvx :=
+  let R := fresh "R" in let HR := fresh "HR" in let Hfr := fresh "Hfr" in let Hms := fresh "Hms" in
+  let pinsv := eval vm_compute in pins in
+  let vb := eval vm_compute in (dsVBA ++ vbx) in
+  let rdv := eval vm_compute in rds in
+  let pv := constr:(S :: SP :: flush :: strm :: pvx) in
+  lazymatch goal with |- context [mkst ?regs ?pc ?m s6a_rom] =>
+    symexF_open s6a_segs dsCA fuel dirs rdv pinsv vb NoRegions pv NoVals F0 F0' RNG (mkst regs pc m s6a_rom) R HR Hfr Hms
+  end.
+Local Ltac fr_weak Hfr :=
+  let r := fresh "r" in let Hr := fresh "Hr" in
+  intros r Hr; apply Hfr; eapply reg_in_sub; [| exact Hr]; reflexivity.
+Local Ltac reg1 HR Hfr :=
+  first [ fr_weak Hfr
+        | lazymatch goal with |- getr ?R ?r = _ => rewrite (Hfr r eq_refl); assumption end
+        | let A := fresh "A" in
+          lazymatch goal with |- getr ?R ?r = _ => symex_reg HR r as A; rewrite A;
+            first [ assumption
+                  | lazymatch goal with |- ?a = ?a => reflexivity end
+                  | f_equal; lia
+                  | f_equal; repeat (rewrite (szwrap_small 32) by lia); rewrite ?Z.mod_small by lia; lia
+                  | rewrite zw_u; first [assumption | reflexivity]
+                  | lazymatch goal with |- zw ?a = _ => lazymatch isZcst a with true => apply bv_eq; vm_compute; reflexivity end end ] end ].
+Lemma cell_write_same_eq : forall M a b (w : nat) v v',
+  b = a -> v' = v -> 0 <= a -> a + Z.of_nat w <= 2 ^ 64 -> cell s6a_segs (wbytes M (zw b) (Z_to_le_bytes w v')) a w v.
+Proof. intros M a b w v v' -> -> Ha Hw. apply cell_write_same; assumption. Qed.
+Local Ltac val_eq :=
+  first [ reflexivity | lia
+        | rewrite land7_4 by lia; reflexivity
+        | rewrite mod8_off by assumption; reflexivity
+        | repeat (rewrite (szwrap_small 32) by lia); rewrite ?Z.mod_small by lia; lia
+        | lazymatch goal with |- context [ds_pending_buf_size ds - 5 <? ds_w_size ds] =>
+            destruct (Z.ltb_spec (ds_pending_buf_size ds - 5) (ds_w_size ds));
+            repeat (rewrite (szwrap_small 32) by lia); lia end
+        | let E := fresh "E" in
+          assert (E : flush = 0 \/ flush = 1 \/ flush = 2 \/ flush = 3 \/ flush = 4 \/ flush = 5)
+            by (pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH); lia);
+          destruct E as [E|[E|[E|[E|[E|E]]]]]; rewrite E; reflexivity
+        | apply bv_eq; vm_compute; reflexivity ].
+Lemma cell_wo_off : forall M (B c1 c2 : Z) (w2 : nat) bs v,
+  cell s6a_segs M (B + c2) w2 v ->
+  ((0 <=? c1) && (c1 + Z.of_nat (length bs) <=? 320) && (0 <=? c2) && (c2 + Z.of_nat w2 <=? 320)
+    && ((c1 + Z.of_nat (length bs) <=? c2) || (c2 + Z.of_nat w2 <=? c1)))%bool = true ->
+  0 <= B -> B + 320 <= 2 ^ 64 ->
+  cell s6a_segs (wbytes M (zw (B + c1)) bs) (B + c2) w2 v.
+Proof.
+  intros M B c1 c2 w2 bs v Hc Hb HB0 HB1.
+  apply andb_prop in Hb as [Hb H5]. apply andb_prop in Hb as [Hb H4]. apply andb_prop in Hb as [Hb H3].
+  apply andb_prop in Hb as [H1 H2]. apply Z.leb_le in H1, H2, H3, H4.
+  apply cell_write_other; [exact Hc | lia | lia | lia | lia |].
+  apply Bool.orb_true_iff in H5. destruct H5 as [H5|H5]; apply Z.leb_le in H5; lia.
+Qed.
+Lemma cell_wo_off0 : forall M (B c2 : Z) (w2 : nat) bs v,
+  cell s6a_segs M (B + c2) w2 v ->
+  ((Z.of_nat (length bs) <=? 320) && (0 <=? c2) && (c2 + Z.of_nat w2 <=? 320)
+    && ((Z.of_nat (length bs) <=? c2) || (c2 + Z.of_nat w2 <=? 0)))%bool = true ->
+  0 <= B -> B + 320 <= 2 ^ 64 ->
+  cell s6a_segs (wbytes M (zw B) bs) (B + c2) w2 v.
+Proof.
+  intros M B c2 w2 bs v Hc Hb HB0 HB1. replace (zw B) with (zw (B + 0)) by (f_equal; lia).
+  apply cell_wo_off; [exact Hc | | exact HB0 | exact HB1]. rewrite Z.add_0_l. exact Hb.
+Qed.
+Local Ltac frame_cells :=
+  repeat (first [ apply cell_write_same_at; [reflexivity | lia | cbn; lia]
+                | apply cell_write_same_eq; [reflexivity | val_eq | lia | cbn; lia]
+                | apply cell_write_same_at; [lia | lia | cbn; lia]
+                | apply cell_write_same_eq; [lia | val_eq | lia | cbn; lia]
+                | lazymatch goal with HB0 : 0 <= sp - 320, HB1 : sp - 320 + 320 <= 2 ^ 64 |- _ =>
+                    first [ apply cell_wo_off; [ | vm_compute; reflexivity | exact HB0 | exact HB1]
+                          | apply cell_wo_off0; [ | vm_compute; reflexivity | exact HB0 | exact HB1] ] end
+                | apply cell_write_other;
+                  [ | lia | cbn; lia | lia
+                  | rewrite ?length_Z_to_le_bytes; cbn [Z.of_nat Pos.of_succ_nat Pos.succ length Pos.add Pos.mul]; lia
+                  | rewrite ?length_Z_to_le_bytes; cbn [Z.of_nat Pos.of_succ_nat Pos.succ length Pos.add Pos.mul]; lia ] ]);
+  try assumption.
+Local Ltac clear_aparts := repeat match goal with H : _ \/ _ |- _ => clear H end.
+Local Ltac apartF i j H :=
+  pose proof (apart_ij _ _ _ _ _ _ _ _ _ _ _ HH i j ltac:(lia) ltac:(lia)) as H;
+  unfold apart, zr_regions in H; cbn [nth fst snd zin0 zp_in zp_out] in H; unfold ds6_SIZE, dsl_SIZE, zsl_SIZE, DSTORED_FRAME6a in H.
+Lemma wbytes_localA : forall bs (m m' : word -> option byte) (a x : word),
+  m x = m' x -> wbytes m a bs x = wbytes m' a bs x.
+Proof.
+  induction bs as [|b bs IH]; intros m m' a x H; cbn [wbytes]; [exact H|].
+  apply IH. cbv beta. destruct (bv_eqb x a); [reflexivity | exact H].
+Qed.
+Lemma DI_st_top2 : forall m1 m X (a : Z) bs,
+  DI m1 m X -> sp - FR <= a -> a + Z.of_nat (length bs) <= sp -> DI (wbytes m1 (zw a) bs) (wbytes m (zw a) bs) X.
+Proof.
+  intros m1 m X a bs (HB & HR & HS3) Ha0 Ha1.
+  pose proof (dsh_roml _ _ _ _ _ _ _ _ _ _ _ HH) as HRL.
+  pose proof HR as (Cw & Cp & Ch & Zs & Zi & Zo & (HRC & HRD & HAG & MF & HGR) & HC).
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
+  unfold DSTORED_FR6a, DSTORED_FRAME6a in *.
+  split; [apply (BR_st_frame _ _ _ _ _ _ _ _ _ _ _ HH); [exact HB | unfold DSTORED_FR6a; lia | lia]|].
+  split; [| exact HS3]. unfold RZ.
+  split; [apartF 0%nat 2%nat A; apply cells_write_other; try lia; exact Cw|].
+  split; [apartF 0%nat 3%nat A; apply cells_write_other; try lia; exact Cp|].
+  split; [apartF 0%nat 4%nat A; apply cells_write_other; try lia; exact Ch|].
+  split; [apartF 0%nat 6%nat A; apply zsl_scalars_frame; unfold zsl_SIZE; try lia; exact Zs|].
+  split; [apply zsl_input_nil_6a; rewrite Ein; first [exact HI0 | exact HIN]|].
+  split; [apartF 0%nat 7%nat A; unfold zsl_outA6a in *; apply cells_write_other; try lia; exact Zo|].
+  split; [| exact HC].
+  unfold RZmisc.
+  split; [apply (trees_rod_clear_wr R6a _ _ HRC); (apply wr_ok_wbytes; [apply wr_ok_refl | intros x Hx; apply MF; lia | lia | lia])|].
+  split.
+  { refine (rom_agree6a ROM [(a, Z.of_nat (length bs))] m _ HRL HRD _ _).
+    - apply agree_out_wbytes; try lia; [apply agree_out_refl | apply sub_franges_here; lia].
+    - intros x Hx. cbn in Hx. apply (zrh_img _ _ _ _ _ _ _ HL x). rewrite ?ZRF_zin0_6a. unfold ZRF. cbn [in_franges]. lia. }
+  split; [intros x Hx; apply wbytes_localA; exact (HAG x Hx)|]. split; [apply mapped_wbytes; exact MF|].
+  intros x Hx. apply wbytes_grows. exact (HGR x Hx).
+Qed.
+Local Ltac dia_top HDI HAF M :=
+  lazymatch M with
+  | wbytes ?M1 (zw ?a) ?bs =>
+      dia_top HDI HAF M1;
+      lazymatch goal with
+      | H1 : DeflKit6aE.DI _ _ _ _ _ _ _ _ _ ?mb M1 ?X, H1' : AF6a _ _ _ _ _ _ _ M1 |- _ =>
+          let H2 := fresh "HDI" in let H2' := fresh "HAF" in
+          pose proof (DI_st_top2 mb M1 X a bs H1 ltac:(unfold DSTORED_FR6a; lia)
+                        ltac:(rewrite ?length_Z_to_le_bytes; cbn; lia)) as H2;
+          pose proof (AF_wbytes_top M1 a bs H1' ltac:(unfold DSTORED_FR6a; lia)
+                        ltac:(rewrite ?length_Z_to_le_bytes; cbn; lia)) as H2';
+          clear H1 H1'
+      end
+  | _ => let H := fresh "HDI" in pose proof HDI as H; let H' := fresh "HAF" in pose proof HAF as H'
+  end.
+Local Ltac the_DI := match goal with H : DeflKit6aE.DI _ _ _ _ _ _ _ _ _ _ _ _ |- _ => exact H end.
+Local Ltac the_AF := match goal with H : AF6a _ _ _ _ _ _ _ _ |- _ => exact H end.
+Local Abbreviation FRMSA := (DStA6a_1E.FRMSA sp).
+Local Abbreviation SPLA := (DStA6a_1E.SPLA S ds flush sp).
+Local Abbreviation HREGSA := (DStA6a_1E.HREGSA S flush sp).
+Local Ltac open_m HDI HAF HSPL HRG :=
+  let HB := fresh "HB" in let HRZ := fresh "HRZ" in let HS3 := fresh "HS3" in
+  pose proof HDI as (HB & HRZ & HS3);
+  let Ews := fresh "Ews" in let Ehs := fresh "Ehs" in let Elbs := fresh "Elbs" in
+  destruct HS3 as (Ews & Ehs & Elbs);
+  let Hsc := fresh "Hsc" in let MS := fresh "MS" in let MP := fresh "MP" in
+  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB) as (Hsc & _ & _ & _ & _ & MS & MP & _); unfold mapped, ds6_SIZE, dsl_SIZE in MS, MP;
+  let Zs := fresh "Zs" in let HC := fresh "HC" in let MF := fresh "MF" in let HGRm := fresh "HGRm" in
+  pose proof HRZ as (_ & _ & _ & Zs & _ & _ & (_ & _ & _ & MF & HGRm) & HC); unfold mapped in MF;
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN);
+  pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF; pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH) as Hfl;
+  pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI; unfold HIGHMEM_LO, DSTORED_FRAME6a in *;
+  pose proof (regions_amem _ _ _ _ _ _ _ _ _ _ _ HA) as (A0 & A1 & _ & _ & _ & A5 & A6 & _);
+  unfold amem_rng, SHB, ds6_SIZE, zsl_SIZE in *;
+  let RTC := fresh "RTC" in let SSS := fresh "SSS" in let SST := fresh "SST" in let SPB := fresh "SPB" in
+  pose proof HAF as (RTC & SSS & _ & _ & _ & SPB & SST & _); unfold ds6_SIZE, zsl_SIZE in SSS, SST;
+  let G1 := fresh "G1" in let G2 := fresh "G2" in
+  destruct (shbase_cells s6a_segs _ (proj1 RTC)) as (G1 & G2); unfold cell, A_SHGOT, A_SHVAR, SHB in G1, G2;
+  pose proof HSPL as (L40 & L48 & L16 & L24 & L32 & L72 & L64 & L104 & L152 & L176 & L96 & L160 & L8 & L184
+                      & L120 & L112 & L0 & L208 & L80 & L128 & L144 & L88 & L136 & L56);
+  unfold cell in *;
+  pose proof HRG as (Q27 & Q25 & Q23 & Q9 & Q26 & Q24 & Q20 & Q2);
+  pose proof (ubt_S8 _ _ (UBT_d _ _ _ _ _ _ _ _ _ _ _ HH)) as US8;
+  pose proof (DeflSlow6_1_free.wf_wsz _ HWF) as Wws; pose proof (wf_lbs _ HWF) as Wlbs;
+  let A01 := fresh "A01" in let A06 := fresh "A06" in let A16 := fresh "A16" in
+  apartF 0%nat 1%nat A01; apartF 0%nat 6%nat A06; apartF 1%nat 6%nat A16.
+Local Ltac spill_rd :=
+  lazymatch goal with
+  | |- exists bs, rdn ?sg ?m (zw ?a) ?n = Some bs /\ bytes_le_to_Z bs = ?v =>
+      match goal with
+      | H : rdn sg m (zw a) n = Some (Z_to_le_bytes n _) |- _ =>
+          eapply symex_read_le; [exact H |];
+          rewrite Z.mod_small; [reflexivity |];
+          repeat match goal with H' : context [_ / 2 ^ 3] |- _ => clear H' end;
+          change (2 ^ 3) with 8; Z.div_mod_to_equations; lia
+      end
+  end.
+Local Ltac u64_side :=
+  try change (2 ^ 3) with 8 in *; rewrite ?szw_subA; repeat (rewrite OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1.FillWinMem.szwrap32_u64 by lia);
+  repeat match goal with |- context [(?a - ?b) mod 2 ^ 32] => rewrite (Z.mod_small (a - b) (2 ^ 32)) by lia end;
+  repeat match goal with |- context [?a <? 2 ^ 31] => destruct (Z.ltb_spec a (2 ^ 31)) end; lia.
+Local Ltac ob_side := side_closer; try solve [spill_rd].
+Local Ltac ob_sc_cut := unfold scs_denot; repeat first [ apply Forall_nil | apply Forall_cons ]; symex_cbn.
+Local Ltac ob_sc_one := symex_auto; ob_side.
+Local Ltac ob_rg_cut :=
+  cbn [rg_goals];
+  repeat match goal with |- rg_goal _ _ _ _ /\ _ => split end; try exact I;
+  unfold rg_goal; cbn [fst snd]; symex_cbn;
+  repeat match goal with
+         | |- context [Z.to_nat ?e] =>
+             let n := eval vm_compute in (Z.to_nat e) in change (Z.to_nat e) with n
+         end.
+Local Ltac ob_rg_one := try (split; [lia|]); try (split; [lia|]); symex_auto; ob_side.
+Local Ltac ob_acc_cut := unfold accs_ok; repeat first [ apply Forall_nil | apply Forall_cons ]; cbv beta iota; symex_cbn.
+Local Ltac ob_acc_one := try symexF_acc; ob_side.
+Local Ltac blk_fin1 :=
+  cbn beta iota;
+  lazymatch goal with HR : regs_ok _ _ _, Hfr : forall r : reg, _, Hms : mstepsF _ _ _ (mkst ?R _ _ _) |- _ =>
+    exists R; split; [exact Hms|];
+    split; [unfold DStA6a_1E.HREGSA; repeat split; reg1 HR Hfr|];
+    repeat (split; [first [reg1 HR Hfr | match goal with |- ?g => idtac "REGFAIL" g end; fail] |]);
+    first [fr_weak Hfr | match goal with |- ?g => idtac "FRFAIL" g end; fail]
+  end.
+Local Ltac open_m2 HDI HAF HSPL :=
+  let HB := fresh "HB" in let HRZ := fresh "HRZ" in let HS3 := fresh "HS3" in
+  pose proof HDI as (HB & HRZ & HS3);
+  let Ews := fresh "Ews" in let Ehs := fresh "Ehs" in let Elbs := fresh "Elbs" in
+  destruct HS3 as (Ews & Ehs & Elbs);
+  let Hsc := fresh "Hsc" in let MS := fresh "MS" in let MP := fresh "MP" in
+  pose proof (BR_out _ _ _ _ _ _ _ _ _ _ _ HB) as (Hsc & _ & _ & _ & _ & MS & MP & _); unfold mapped, ds6_SIZE, dsl_SIZE in MS, MP;
+  let Zs := fresh "Zs" in let HC := fresh "HC" in let MF := fresh "MF" in let HGRm := fresh "HGRm" in
+  pose proof HRZ as (_ & _ & _ & Zs & _ & _ & (_ & _ & _ & MF & HGRm) & HC); unfold mapped in MF;
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN);
+  pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF; pose proof (dsh_flush _ _ _ _ _ _ _ _ _ _ _ HH) as Hfl;
+  pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI; unfold HIGHMEM_LO, DSTORED_FRAME6a in *;
+  pose proof (regions_amem _ _ _ _ _ _ _ _ _ _ _ HA) as (A0 & A1 & _ & _ & _ & A5 & A6 & _);
+  unfold amem_rng, SHB, HIGHMEM_LO, ds6_SIZE, zsl_SIZE in *;
+  let RTC := fresh "RTC" in let SSS := fresh "SSS" in let SST := fresh "SST" in let SPB := fresh "SPB" in
+  pose proof HAF as (RTC & SSS & _ & _ & _ & SPB & SST & _); unfold ds6_SIZE, zsl_SIZE in SSS, SST;
+  let G1 := fresh "G1" in let G2 := fresh "G2" in
+  destruct (shbase_cells s6a_segs _ (proj1 RTC)) as (G1 & G2); unfold cell, A_SHGOT, A_SHVAR, SHB in G1, G2;
+  pose proof HSPL as (L40 & L48 & L16 & L24 & L32 & L72 & L64 & L104 & L152 & L176 & L96 & L160 & L8 & L184
+                      & L120 & L112 & L0 & L208 & L80 & L128 & L144 & L88 & L136 & L56);
+  unfold cell in *;
+  pose proof (ubt_S8 _ _ (UBT_d _ _ _ _ _ _ _ _ _ _ _ HH)) as US8;
+  pose proof (DeflSlow6_1_free.wf_wsz _ HWF) as Wws; pose proof (wf_lbs _ HWF) as Wlbs;
+  let T := fresh "T" in let MZm := fresh "MZm" in
+  pose proof (mapped_i _ _ _ _ _ _ _ _ _ _ _ HH 6 ltac:(lia)) as T; unfold ZRF, zsl_SIZE in T; cbn [nth fst snd] in T;
+  pose proof (fun x Hx => HGRm x (T x Hx)) as MZm; cbv beta in MZm; clear T;
+  let A01 := fresh "A01" in let A06 := fresh "A06" in let A16 := fresh "A16" in
+  apartF 0%nat 1%nat A01; apartF 0%nat 6%nat A06; apartF 1%nat 6%nat A16.
+Hypothesis AMEMCPY : asan_memcpy_run6aFk.
+Local Abbreviation call_amcw := (DeflAwF6aE.call_amcw6aF ROM mem S p zp ds flush ra sp K FR RNG HA HF AMEMCPY).
+Local Abbreviation aw_finish := (DeflAwF6aE.aw_finish ROM mem S p zp ds flush ra sp K FR HA).
+Definition lc_L (len lft : Z) : Z := if len <? lft then len else lft.
+Definition lc_len (len lft : Z) : Z := if lft =? 0 then len else len - lc_L len lft.
+Definition lc_st (Y : deflate_state) (len lft : Z) : deflate_state := if lft =? 0 then Y else awpost Y (lc_L len lft).
+Definition lc_pc (len lft : Z) : word :=
+  if lc_len len lft =? 0 then ((waddr! (AddrAS.f_deflate_stored + 0x184)) : word)
+  else ((waddr! (AddrAS.f_deflate_stored + 0x638)) : word).
+Definition lc0_pc (Y : deflate_state) (len : Z) : word :=
+  if ds_strstart Y =? ds_block_start Y
+  then (if len =? 0 then ((waddr! (AddrAS.f_deflate_stored + 0x184)) : word)
+        else ((waddr! (AddrAS.f_deflate_stored + 0x638)) : word))
+  else ((waddr! AddrAS.f___asan_memcpy) : word).
+Local Ltac lc0_run Y len dirs rds :=
+  run_gen [(22, EVar 32%nat); (27, EVar 35%nat); (9, EAdd (EVar 32%nat) (ELit 96)); (23, EVar 37%nat);
+           (18, EVar 36%nat); (2, EVar 33%nat)] 40%nat dirs rds
+    [(36%nat, 2 ^ 31); (37%nat, 2 ^ 31); (38%nat, 65536); (39%nat, 2 ^ 31); (40%nat, 2 ^ 63); (41%nat, 2 ^ 64)]
+    [ds_strstart Y; ds_block_start Y; len; ds_strstart Y - ds_block_start Y; W;
+     OUTB + Z.of_nat (length (cs_out_rev (ds_strm Y)))];
+  try solve [spill_rd].
+Local Ltac lc0_run_open Y len dirs rds :=
+  run_gen_open [(22, EVar 32%nat); (27, EVar 35%nat); (9, EAdd (EVar 32%nat) (ELit 96)); (23, EVar 37%nat);
+                (18, EVar 36%nat); (2, EVar 33%nat)] 40%nat dirs rds
+    [(36%nat, 2 ^ 31); (37%nat, 2 ^ 31); (38%nat, 65536); (39%nat, 2 ^ 31); (40%nat, 2 ^ 63); (41%nat, 2 ^ 64)]
+    [ds_strstart Y; ds_block_start Y; len; ds_strstart Y - ds_block_start Y; W;
+     OUTB + Z.of_nat (length (cs_out_rev (ds_strm Y)))].
+Lemma lc0A : forall regs m1 m Y len,
+  DI m1 m Y -> AF m -> SPLA m ->
+  cell s6a_segs m (SP + 168) 8 (ds_strstart Y - ds_block_start Y) -> cell s6a_segs m (SP + 192) 8 len ->
+  getr regs 22 = zw S -> getr regs 27 = zw strm -> getr regs 9 = zw (S + 96) -> getr regs 2 = zw SP ->
+  getr regs 23 = zw (ds_block_start Y) -> getr regs 18 = zw (ds_strstart Y) ->
+  0 <= ds_block_start Y <= ds_strstart Y -> ds_strstart Y < 2 ^ 31 -> 0 <= len < 65536 ->
+  exists R,
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_deflate_stored + 0x4fc)) : word) m s6a_rom) (mkst R (lc0_pc Y len) m s6a_rom)
+    /\ HREGSA R /\ getr R 18 = zw len
+    /\ (ds_strstart Y <> ds_block_start Y ->
+        getr R 10 = zw (OUTB + Z.of_nat (length (cs_out_rev (ds_strm Y)))) /\ getr R 11 = zw (W + ds_block_start Y)
+        /\ getr R 12 = zw (lc_L len (ds_strstart Y - ds_block_start Y))
+        /\ getr R 8 = zw (lc_L len (ds_strstart Y - ds_block_start Y))
+        /\ getr R 1 = ((waddr! (AddrAS.f_deflate_stored + 0x5b4)) : word))
+    /\ (forall r : reg, reg_in r [1; 8; 10; 11; 12; 18; 20; 23; 24; 25; 26; 27]%bv = false -> getr R r = getr regs r).
+Proof.
+  intros regs m1 m Y len HDI HAF HSPL C168 C192 P22 P27 P9 P2 P23 P18 Hbs Hss Hl. open_m2 HDI HAF HSPL.
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
+  pose proof (ds6a_strm _ _ _ _ Hsc) as C0. pose proof (ds6a_window _ _ _ _ Hsc) as C96.
+  pose proof (ds6a_block_start _ _ _ _ Hsc) as C152. pose proof (zsl_next_out s6a_segs _ _ _ _ _ Zs) as Z24.
+  unfold cell in C0, C96, C152, Z24, C168, C192. rewrite Z.add_0_r in C0.
+  unfold lc0_pc, lc_L.
+  Local Ltac lc0_fin :=
+    cbn beta iota; clear_aparts;
+    lazymatch goal with HR : regs_ok _ _ _, Hfr : forall r : reg, _, Hms : mstepsF _ _ _ (mkst ?R _ _ _) |- _ =>
+      exists R; split; [exact Hms|];
+      split; [unfold DStA6a_1E.HREGSA; repeat split; reg1 HR Hfr|];
+      split; [reg1 HR Hfr|];
+      split; [first [intros ?; exfalso; lia | intros _; repeat split; reg1 HR Hfr]|];
+      fr_weak Hfr
+    end.
+  destruct (Z.eqb_spec (ds_strstart Y) (ds_block_start Y)) as [E|E].
+  - destruct (Z.eqb_spec len 0) as [Lz|Lz].
+    + lc0_run_open Y len [false; false]
+        [RVal (ELit 2147450880); RVal (EAdd (EVar 32%nat) (ELit 5928)); RVal (EVar 32%nat);
+         RVal (EAdd (EShr (EVar 32%nat) 3) (ELit 2147450880)); RVal (EVar 34%nat); RVal (ELit 65535);
+         RVal (EVar 38%nat)].
+      6: (ob_acc; ob_side). 5: (ob_rg; ob_side). 4: (ob_fb; ob_side). 3: (ob_vb; ob_side). 2: (ob_pins; ob_side). 1: ob_sc_cut. 1-3: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1-3: ob_sc_one.
+      lc0_fin.
+    + lc0_run_open Y len [false; true]
+        [RVal (ELit 2147450880); RVal (EAdd (EVar 32%nat) (ELit 5928)); RVal (EVar 32%nat);
+         RVal (EAdd (EShr (EVar 32%nat) 3) (ELit 2147450880)); RVal (EVar 34%nat); RVal (ELit 65535);
+         RVal (EVar 38%nat)].
+      6: (ob_acc; ob_side). 5: (ob_rg; ob_side). 4: (ob_fb; ob_side). 3: (ob_vb; ob_side). 2: (ob_pins; ob_side). 1: ob_sc_cut. 1-3: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1-3: ob_sc_one.
+      lc0_fin.
+  - destruct (Z.ltb_spec len (ds_strstart Y - ds_block_start Y)) as [T|T].
+    + lc0_run_open Y len [true; true; true; true; true; true]
+        [RVal (EVar 38%nat); RVal (ELit 2147450880); RVal (EAdd (EVar 32%nat) (ELit 5928)); RVal (EVar 32%nat);
+         RVal (EVar 34%nat); RVal (ELit 65535); RVal (EVar 39%nat); RVal (EAdd (EShr (EVar 32%nat) 3) (ELit 2147450880));
+         RVal (ELit 0); RVal (EVar 35%nat); RVal (ELit 0); RVal (ELit 0);
+         RVal (EAdd (EShr (EAdd (EVar 32%nat) (ELit 152)) 3) (ELit 2147450880)); RVal (ELit 0);
+         RVal (EVar 40%nat); RVal (EVar 37%nat); RVal (EVar 41%nat)].
+      6: ob_acc_cut. 6-14: ob_acc_one. 6-13: ob_acc_one. 5: ob_rg_cut. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 5: ob_rg_one. 4: (ob_fb; ob_side). 3: (ob_vb; ob_side). 2: (ob_pins; ob_side). 1: ob_sc_cut. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1-3: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1-3: ob_sc_one. 1-2: ob_sc_one.
+      lc0_fin.
+    + lc0_run_open Y len [true; false; true; true; true; true]
+        [RVal (EVar 38%nat); RVal (ELit 2147450880); RVal (EAdd (EVar 32%nat) (ELit 5928)); RVal (EVar 32%nat);
+         RVal (EVar 34%nat); RVal (ELit 65535); RVal (EVar 39%nat); RVal (EAdd (EShr (EVar 32%nat) 3) (ELit 2147450880));
+         RVal (ELit 0); RVal (EVar 35%nat); RVal (ELit 0); RVal (ELit 0);
+         RVal (EAdd (EShr (EAdd (EVar 32%nat) (ELit 152)) 3) (ELit 2147450880)); RVal (ELit 0);
+         RVal (EVar 40%nat); RVal (EVar 37%nat); RVal (EVar 41%nat)].
+      6: ob_acc_cut. 6-14: ob_acc_one. 6-13: ob_acc_one. 5: ob_rg_cut. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 5: ob_rg_one. 4: (ob_fb; ob_side). 3: (ob_vb; ob_side). 2: (ob_pins; ob_side). 1: ob_sc_cut. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1-3: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1: ob_sc_one. 1-3: ob_sc_one. 1-2: ob_sc_one.
+      lc0_fin.
+Qed.
+Definition lc_tower (B : word -> option byte) (Y : deflate_state) (L : Z) : word -> option byte :=
+  let olen := Z.of_nat (length (cs_out_rev (ds_strm Y))) in
+  wbytes (wbytes (wbytes (wbytes B (zw (strm + 24)) (Z_to_le_bytes 8 (OUTB + olen + L)))
+                         (zw (strm + 32)) (Z_to_le_bytes 4 (cs_avail_out (ds_strm Y) - L)))
+                 (zw (strm + 40)) (Z_to_le_bytes 8 (cs_total_out (ds_strm Y) + L)))
+         (zw (S + 152)) (Z_to_le_bytes 8 (ds_block_start Y + L)).
+Definition lc1_pc (len L : Z) : word :=
+  if len - L =? 0 then ((waddr! (AddrAS.f_deflate_stored + 0x184)) : word)
+  else ((waddr! (AddrAS.f_deflate_stored + 0x638)) : word).
+Lemma lc1A : forall regs m1 M0 Y len L,
+  DI m1 M0 Y -> AF M0 -> SPLA M0 -> HREGSA regs -> getr regs 18 = zw len -> getr regs 8 = zw L ->
+  0 < L <= len -> len < 65536 -> L <= cs_avail_out (ds_strm Y) < 2 ^ 32 -> 0 <= ds_block_start Y < 2 ^ 31 ->
+  0 <= cs_total_out (ds_strm Y) < 2 ^ 64 ->
+  exists R,
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_deflate_stored + 0x5b4)) : word) M0 s6a_rom)
+           (mkst R (lc1_pc len L) (lc_tower M0 Y L) s6a_rom)
+    /\ HREGSA R /\ getr R 18 = zw (len - L)
+    /\ (forall r : reg, reg_in r [18; 10; 11; 12; 13]%bv = false -> getr R r = getr regs r).
+Proof.
+  intros regs m1 M0 Y len L HDI HAF HSPL HRG P18 P8 HLn Hl Hav Hbs Htot. open_m HDI HAF HSPL HRG.
+  pose proof HC as (Lw & Lp & Lh & Ein & Eout & Hao & Hol).
+  pose proof (ds6a_strm _ _ _ _ Hsc) as C0. pose proof (ds6a_block_start _ _ _ _ Hsc) as C152.
+  pose proof (zsl_next_out s6a_segs _ _ _ _ _ Zs) as Z24. pose proof (zsl_avail_out s6a_segs _ _ _ _ _ Zs) as Z32.
+  pose proof (zsl_total_out s6a_segs _ _ _ _ _ Zs) as Z40.
+  pose proof (mapped_i _ _ _ _ _ _ _ _ _ _ _ HH 6 ltac:(lia)) as T6. unfold ZRF, zsl_SIZE in T6. cbn [nth fst snd] in T6.
+  pose proof (fun x Hx => HGRm x (T6 x Hx)) as MZm. cbv beta in MZm. clear T6.
+  unfold cell in C0, C152, Z24, Z32, Z40. rewrite Z.add_0_r in C0.
+  unfold amem_rng, HIGHMEM_LO in *.
+  unfold lc1_pc, lc_tower.
+  destruct (Z.eqb_spec (len - L) 0) as [Z0|Z0].
+  - run_gen_open (DStA6a_2E.PHA ++ [(18, EVar 36%nat); (8, EVar 37%nat)]) 40%nat [true; false; true; true]
+      [RVal (EVar 35%nat); RVal (ELit 0); RVal (EVar 38%nat); RVal (ELit 0); RVal (EVar 39%nat); RVal (ELit 0);
+       RVal (EVar 40%nat); RVal (EAdd (EVar 32%nat) (ELit 152)); RVal (EVar 41%nat)]
+      [(36%nat, 65536); (37%nat, 65536); (38%nat, 2 ^ 64); (39%nat, 2 ^ 32); (40%nat, 2 ^ 64); (41%nat, 2 ^ 31)]
+      [len; L; OUTB + Z.of_nat (length (cs_out_rev (ds_strm Y))); cs_avail_out (ds_strm Y); cs_total_out (ds_strm Y);
+       ds_block_start Y].
+    6: ob_acc_cut. 6-12: ob_acc_one. 6-11: ob_acc_one. 5: ob_rg_cut. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 4: (ob_fb; ob_side). 3: (ob_vb; ob_side). 2: (ob_pins; ob_side). 1: ob_sc_cut. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-2: ob_sc_one.
+    clear_aparts. rewrite ?DStA6a_6E.le_bytes_sx32A in Hms.
+    exists R. split; [exact Hms|]. split; [unfold DStA6a_1E.HREGSA; repeat split; reg1 HR Hfr|].
+    split; [reg1 HR Hfr | fr_weak Hfr].
+  - run_gen_open (DStA6a_2E.PHA ++ [(18, EVar 36%nat); (8, EVar 37%nat)]) 40%nat [true; false; true; false]
+      [RVal (EVar 35%nat); RVal (ELit 0); RVal (EVar 38%nat); RVal (ELit 0); RVal (EVar 39%nat); RVal (ELit 0);
+       RVal (EVar 40%nat); RVal (EAdd (EVar 32%nat) (ELit 152)); RVal (EVar 41%nat)]
+      [(36%nat, 65536); (37%nat, 65536); (38%nat, 2 ^ 64); (39%nat, 2 ^ 32); (40%nat, 2 ^ 64); (41%nat, 2 ^ 31)]
+      [len; L; OUTB + Z.of_nat (length (cs_out_rev (ds_strm Y))); cs_avail_out (ds_strm Y); cs_total_out (ds_strm Y);
+       ds_block_start Y].
+    6: ob_acc_cut. 6-12: ob_acc_one. 6-11: ob_acc_one. 5: ob_rg_cut. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 5-6: ob_rg_one. 4: (ob_fb; ob_side). 3: (ob_vb; ob_side). 2: (ob_pins; ob_side). 1: ob_sc_cut. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-3: ob_sc_one. 1-2: ob_sc_one.
+    clear_aparts. rewrite ?DStA6a_6E.le_bytes_sx32A in Hms.
+    exists R. split; [exact Hms|]. split; [unfold DStA6a_1E.HREGSA; repeat split; reg1 HR Hfr|].
+    split; [reg1 HR Hfr | fr_weak Hfr].
+Qed.
+Local Abbreviation top_agreeA := (DStA6a_6E.top_agreeA ROM mem S p zp ds flush ra sp HA).
+Local Abbreviation DI_extA := (DStA6a_6E.DI_extA ROM mem S p zp ds flush ra sp HA).
+Local Abbreviation SPLA_top := (DStA6a_4E.SPLA_top S ds flush sp).
+Local Abbreviation FRMSA_top := (DStA6a_4E.FRMSA_top sp).
+Theorem lcA : forall regs (regs0 : bvmap 5 word) m1 m Y len,
+  DI m1 m Y -> AF m -> SPLA m -> FRMSA m regs0 ->
+  cell s6a_segs m (SP + 168) 8 (ds_strstart Y - ds_block_start Y) -> cell s6a_segs m (SP + 192) 8 len ->
+  DStA6a_5E.FPK S p sp regs (ds_block_start Y) (ds_strstart Y) -> getr regs 9 = zw (S + 96) ->
+  0 <= ds_block_start Y <= ds_strstart Y -> ds_strstart Y < 2 ^ 31 -> 0 <= len < 65536 ->
+  (ds_strstart Y - ds_block_start Y <> 0 ->
+     0 < len /\ ds_block_start Y + lc_L len (ds_strstart Y - ds_block_start Y) <= 2 * ws
+     /\ lc_L len (ds_strstart Y - ds_block_start Y) <= cs_avail_out (ds_strm Y) < 2 ^ 32
+     /\ 0 <= cs_total_out (ds_strm Y) < 2 ^ 64) ->
+  exists R M,
+    mstepsF s6a_segs RNG (mkst regs ((waddr! (AddrAS.f_deflate_stored + 0x4fc)) : word) m s6a_rom)
+           (mkst R (lc_pc len (ds_strstart Y - ds_block_start Y)) M s6a_rom)
+    /\ DI m1 M (lc_st Y len (ds_strstart Y - ds_block_start Y)) /\ AF M /\ SPLA M /\ FRMSA M regs0
+    /\ DStA6a_4E.TOPA sp m M
+    /\ HREGSA R /\ getr R 18 = zw (lc_len len (ds_strstart Y - ds_block_start Y)) /\ K34A regs R.
+Proof.
+  intros regs regs0 m1 m Y len HDI HAF HSPL HFRM C168 C192 (P22 & P27 & P23 & P18 & P2) P9 Hbs Hss Hl Hcp.
+  pose proof (region_facts _ _ _ _ _ _ _ _ _ _ _ HH) as (Hsp & HS & HW & HPV & HHD & HPB & Hstrm & HOUT & HIN).
+  pose proof (dsh_K _ _ _ _ _ _ _ _ _ _ _ HH) as HKF. pose proof (dka_hi _ _ _ _ _ _ _ _ _ _ _ HA) as HHI.
+  pose proof (dka_fr _ _ _ _ _ _ _ _ _ _ _ HA) as HFK.
+  pose proof (DeflSlow6_1_free.wf_wsz _ HWF) as Wws. unfold HIGHMEM_LO, DSTORED_FRAME6a, DSTORED_FR6a in *.
+  destruct (lc0A regs m1 m Y len HDI HAF HSPL C168 C192 P22 P27 P9 P2 P23 P18 Hbs Hss Hl)
+    as (R1 & Hms1 & HRG1 & A18 & Anz & Hfr1).
+  unfold lc0_pc in Hms1. unfold lc_pc, lc_st, lc_len.
+  destruct (Z.eqb_spec (ds_strstart Y) (ds_block_start Y)) as [E|E].
+  -
+    replace (ds_strstart Y - ds_block_start Y =? 0) with true by (symmetry; apply Z.eqb_eq; lia).
+    exists R1, m. split; [exact Hms1|]. split; [exact HDI|]. split; [exact HAF|]. split; [exact HSPL|].
+    split; [exact HFRM|]. split; [apply DStA6a_4E.TOPA_refl|]. split; [exact HRG1|]. split; [exact A18 | k34A_chain].
+  - replace (ds_strstart Y - ds_block_start Y =? 0) with false by (symmetry; apply Z.eqb_neq; lia).
+    destruct (Anz E) as (B10 & B11 & B12 & B8 & B1).
+    destruct (Hcp ltac:(lia)) as (Hl0 & Hbl & Hla & Htot).
+    set (L := lc_L len (ds_strstart Y - ds_block_start Y)) in *.
+    assert (HLn : 0 < L <= len) by (subst L; unfold lc_L; destruct (Z.ltb_spec len (ds_strstart Y - ds_block_start Y)); lia).
+    remember (Z.to_nat L) as n eqn:En. assert (EL : L = Z.of_nat n) by lia.
+    pose proof HRG1 as (Q27 & Q25 & Q23 & Q9 & Q26 & Q24 & Q20 & Q2).
+    destruct (call_amcw R1 m1 m Y n ((waddr! (AddrAS.f_deflate_stored + 0x5b4)) : word) SP
+                HDI HAF ltac:(apply ret_ok_even; reflexivity) ltac:(lia) ltac:(lia) ltac:(lia)
+                ltac:(unfold AM_STK, DSTORED_FRAME6a, DSTORED_FR6a; lia)
+                B1 Q2 B10 B11 ltac:(rewrite B12, EL; reflexivity))
+      as (R2 & M' & Hms2 & Hag2 & C10 & C2 & Hfr2 & HGR2).
+    set (olen := Z.of_nat (length (cs_out_rev (ds_strm Y)))) in *.
+    set (bs := fbytes (arr_get (ds_window Y)) (ds_block_start Y) n) in *.
+    set (Mo := wbytes m (zw (OUTB + olen)) bs) in *.
+    assert (LB : Z.of_nat (length bs) = Z.of_nat n) by (subst bs; rewrite fbytes_length; reflexivity).
+    pose proof HDI as (_ & (_ & _ & _ & _ & _ & _ & _ & HC0) & _).
+    pose proof HC0 as (_ & _ & _ & _ & Eout & Hao & Hol).
+    apartF 0%nat 7%nat A07. apartF 0%nat 1%nat A01. apartF 0%nat 6%nat A06. apartF 1%nat 6%nat A16.
+    unfold DSTORED_FRAME6a, DSTORED_FR6a in *.
+    assert (HDIo : DI Mo Mo Y).
+    { apply (DI_out_self _ _ _ _ _ _ _ _ _ _ _ HH m1 m Y bs HDI). lia. }
+    assert (HAFo : AF Mo).
+    { apply (AF_wbytes_out _ _ _ _ _ _ _ _ _ _ _ HA m (OUTB + olen) bs HAF); lia. }
+    assert (WIN : forall x, in_franges [(SP - AM_STK, AM_STK)] x -> sp - K <= x < sp - FR)
+      by (intros x [Hx|[]]; unfold AM_STK, DSTORED_FRAME6a, DSTORED_FR6a in *; lia).
+    assert (HG2 : forall x, Mo x <> None -> M' x <> None).
+    { intros x Hx. destruct (in_franges_dec [(SP - AM_STK, AM_STK)] (bv_unsigned x)) as [Hin|Hout].
+      - apply HGR2. subst Mo. cbn in Hin. unfold AM_STK in Hin.
+        rewrite (wbytes_inside m (OUTB + olen) bs x) in Hx; [exact Hx | lia | lia | lia].
+      - rewrite (Hag2 x Hout). exact Hx. }
+    assert (HDI2 : DI Mo M' Y).
+    { apply (DI_agree6a ROM mem S p zp ds flush ra sp K FR HA Mo Mo M' Y _ HDIo Hag2 WIN); [| exact HG2].
+      pose proof HDIo as (_ & (_ & _ & _ & _ & _ & _ & (_ & _ & _ & MF3 & _) & _) & _).
+      unfold DSTORED_FRAME6a, DSTORED_FR6a in MF3.
+      intros x [Hin|[]]. apply MF3. unfold AM_STK in Hin. lia. }
+    assert (HAF2 : AF M').
+    { apply (AF_agree _ _ _ _ _ _ _ _ _ _ _ HA _ (ds_strm Y) Mo M' HAFo Hag2); [| lia].
+      intros x Hx. specialize (WIN x Hx). unfold DeflKit6aE.GDo. cbn [in_franges].
+      unfold DSTORED_FRAME6a, DSTORED_FR6a in *. left. lia. }
+    assert (T2 : forall a (w : nat) v, SP <= a -> a + Z.of_nat w <= sp -> cell s6a_segs m a w v -> cell s6a_segs M' a w v).
+    { intros a w v Ha0 Ha1 Hc.
+      apply (top_agreeA _ _ _ Hag2); [intros x [Hx|[]]; cbn in Hx; unfold AM_STK in Hx; lia | lia | lia |].
+      subst Mo. apply cell_write_other; [exact Hc | lia | lia | lia | lia | lia]. }
+    assert (HSPL2 : SPLA M') by exact (SPLA_top m M' HSPL T2).
+    assert (HRG2 : HREGSA R2).
+    { unfold DStA6a_1E.HREGSA. rewrite !Hfr2 by reflexivity. repeat split; assumption. }
+    destruct (lc1A R2 Mo M' Y len L HDI2 HAF2 HSPL2 HRG2
+                ltac:(rewrite (Hfr2 18%bv eq_refl); exact A18) ltac:(rewrite (Hfr2 8%bv eq_refl); exact B8)
+                HLn ltac:(lia) ltac:(lia) ltac:(lia) Htot)
+      as (R3 & Hms3 & HRG3 & D18 & Hfr3).
+    pose proof (aw_finish m1 m Y n (cs_total_out (ds_strm Y) + Z.of_nat n) HDI) as HD4.
+    cbv zeta in HD4. specialize (HD4 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(reflexivity)).
+    assert (HD4' : DI m1 (lc_tower Mo Y (Z.of_nat n)) (awpost Y (Z.of_nat n))) by exact HD4.
+    assert (AGU : agree_out [(SP - AM_STK, AM_STK)] (lc_tower Mo Y (Z.of_nat n)) (lc_tower M' Y (Z.of_nat n))).
+    { unfold lc_tower. repeat apply FlushPendF6aE.agree_out_wbytes2. exact Hag2. }
+    assert (GRU : forall x, lc_tower Mo Y (Z.of_nat n) x <> None -> lc_tower M' Y (Z.of_nat n) x <> None).
+    { unfold lc_tower. repeat apply FlushPendF6aE.grows_wbytes2. exact HG2. }
+    assert (MFU : forall x : word, in_franges [(SP - AM_STK, AM_STK)] (bv_unsigned x) -> lc_tower Mo Y (Z.of_nat n) x <> None).
+    { pose proof HD4' as (_ & (_ & _ & _ & _ & _ & _ & (_ & _ & _ & MFu & _) & _) & _).
+      unfold DSTORED_FRAME6a, DSTORED_FR6a in MFu.
+      intros x [Hin|[]]. apply MFu. unfold AM_STK in Hin. lia. }
+    pose proof (DI_agree6a ROM mem S p zp ds flush ra sp K FR HA m1 _ _ _ _ HD4' AGU WIN MFU GRU) as HDI5.
+    assert (AGT : agree_out [(strm, 112); (S, 5968)] M' (lc_tower M' Y (Z.of_nat n))).
+    { unfold lc_tower. cbv zeta.
+      repeat (apply agree_out_wbytes;
+              [ | rewrite ?length_Z_to_le_bytes; cbn; lia | rewrite ?length_Z_to_le_bytes; cbn; lia
+                | rewrite ?length_Z_to_le_bytes; cbn;
+                  first [ apply sub_franges_here; lia | apply sub_franges_later; apply sub_franges_here; lia ] ]);
+      apply agree_out_refl. }
+    assert (HAF5 : AF (lc_tower M' Y (Z.of_nat n))).
+    { pose proof (regions_amem _ _ _ _ _ _ _ _ _ _ _ HA) as (_ & AS1 & _ & _ & _ & _ & AS6 & _).
+      unfold amem_rng, SHB, HIGHMEM_LO, ds6_SIZE, zsl_SIZE in AS1, AS6.
+      apply (AF_agree_gen _ _ _ _ _ _ _ _ _ _ _ HA _ M' _ HAF2 AGT).
+      - intros x [Hx|[Hx|[]]]; unfold SHB, HIGHMEM_LO; lia.
+      - intros x Hx Hi. apply (zrh_img _ _ _ _ _ _ _ HL x); [| exact Hi]. rewrite ?ZRF_zin0_6a. unfold ZRF. cbn [in_franges].
+        destruct Hx as [Hx|[Hx|[]]]; [do 6 right; left | right; left]; unfold ds6_SIZE, zsl_SIZE; lia. }
+    assert (T5 : forall a (w : nat) v, SP <= a -> a + Z.of_nat w <= sp ->
+                 cell s6a_segs m a w v -> cell s6a_segs (lc_tower M' Y (Z.of_nat n)) a w v).
+    { intros a w v Ha0 Ha1 Hc. apply (top_agreeA _ _ _ AGT); [| lia | lia | exact (T2 a w v Ha0 Ha1 Hc)].
+      intros x [Hx|[Hx|[]]]; cbn in Hx; lia. }
+    rewrite EL in Hms3, D18 |- *. unfold lc1_pc in Hms3.
+    exists R3, (lc_tower M' Y (Z.of_nat n)). split.
+    { eapply mstepsF_trans; [exact Hms1|]. eapply mstepsF_trans; [exact Hms2 | exact Hms3]. }
+    split; [exact HDI5|]. split; [exact HAF5|].
+    split; [exact (SPLA_top m _ HSPL T5)|]. split; [exact (FRMSA_top m _ regs0 HFRM T5)|].
+    split; [intros a w v Ha0 Ha1 Hc; exact (T5 a w v Ha0 Ha1 Hc)|].
+    split; [exact HRG3|]. split; [exact D18 | k34A_chain].
+Qed.
+End Walk.
+End FXG.

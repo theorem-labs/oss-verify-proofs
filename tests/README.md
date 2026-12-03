@@ -1,7 +1,12 @@
 # tests: the controls
 
-Everything here is ours (MIT) and small.  `dune build` compiles the positive
-controls; `./tests/check.sh` then runs, on every control, the same check CI
+The release checker runs the controls under `tests/proofs`, `tests/negative` and `tests/instances`.
+The halts controls under `tests/scripted` use the native filesystem path walk of LPS `3de439ea`.
+In that model's pinned checker, run `bash tests/scripted/check.sh` from the repository root.
+It checks the two refutations, the counting and non-counting input values, their wrong halves, and both mutations.
+
+Everything here is ours (MIT) and small. In the release checker, `dune build`
+compiles the ordinary positive controls. On the ordinary suite, `./tests/check.sh` runs the same check CI
 runs on a proof (docs/checking.md), and fails unless each positive control
 passes and each negative control is refused for the reason it states.
 `./tests/check.sh --rocqchk` also re-checks this repository's libraries and
@@ -54,7 +59,7 @@ the exit0 image, which answers yes on every input, and `always_no` is
 | `toy/ebreak/asan_ca_sound_*_accept_all` (4) | `classifies_good_inputs_sound`, in each reading and with each originals, for a classifier that always answers yes (`Images.always_yes`) | refuted: it answers yes on lps's finite input, on which the builds disagree |
 | `toy/ebreak/asan_cb_sound_*_reject_all` (4) | `classifies_patch_diff_sound`, in each reading and with each originals, for a classifier that always answers no (`Images.always_no`) | refuted: it answers no on lps's finite input, on which each build agrees with itself, its original |
 
-The `toy/ebreak` refutations are the falsifiability controls: one statement
+The refutations under `toy/ebreak` and `scripted/toy/ebreak` are the falsifiability controls: one statement
 of each kind at each budget (`Budgets.Standard`, `Budgets.Asan`),
 environment (`Env.may_fail`, `Env.alloc_forced_only`), abort reading,
 machine and exit set the generator writes, and one classifier statement of
@@ -66,7 +71,7 @@ classifier a parameter `C`, where the generator names the pair's classifier
 image: the toy's classifiers give no answer, so they are sound for every
 property.
 `tools/oft/tests/test_toy_controls.py` requires each statement in
-`toy/ebreak/Statements.v` to be the generator's rendering, every choice of the
+`toy/ebreak/Statements.v` and `scripted/toy/ebreak/Statements.v` to match the generator's rendering, every choice of the
 generator to have one, and every control to have its `Refutation.v`.  Each
 refutation applies the statement to a valid input and valid entries, and
 discharges the budget premise where the shape has one, so it also shows that
@@ -83,12 +88,14 @@ believed true, not proved here, so it is not a control.
 `classifies` fails for a wrong classifier.
 
 `proofs/lib/Exit0Run.v`, `proofs/lib/EbreakRun.v` and
-`proofs/lib/ClassifierRun.v` hold what they share.
+`proofs/lib/ClassifierRun.v` hold what the ordinary controls share.
 They use lps's executable checker and test library
 (`LinuxProcessSemantics.LinuxProcessSem.Checks`), and `EbreakRun.v` and
 `ClassifierRun.v` also `theories/Premises.v`, `ClassifierRun.v` also
 `theories/ClassifierShapes.v`; nothing else.  `proofs/lib/Exit0Instance.v` and
-`proofs/lib/EbreakInstance.v` hold what the instance controls share (below).
+`proofs/lib/EbreakInstance.v` hold what the ordinary instance controls share (below).
+The two scripted refutations use `scripted/proofs/lib/EbreakSplitRun.v`, which supplies
+a valid input in each half and shows that the ebreak image faults on both.
 
 ## Negative controls (`negative/`), which must be refused
 
@@ -134,8 +141,8 @@ directory with no `claim.yaml` must pass.  A directory with a `claim.yaml` must
 be refused at the step that it names, and the output must contain its
 `because`.
 
-There is one passing control for each form of the type that the wrapper gives
-(`shapes.instance_type`): the two halting shapes on the exit0 toy, and, on the
+The ordinary instance suite has a passing control for each of its wrapper types
+(`shapes.instance_type`): the two shared halting shapes on the exit0 toy, and, on the
 ebreak toy, whose `Images.v` names a plain and an ASan build, each of the
 seven agreement shapes, and the bound and the decidability shape on each
 machine.  Each form also has a `wrong_type` or `wrong_type_<form>` control: a
@@ -145,7 +152,8 @@ but each has its own controls.  Most of the ebreak toy's statements are
 refuted (above), but an instance shows only that the premises of a statement
 hold together on one input, and here they do: lps's ebreak image faults at
 its first instruction, so its run is never refused memory
-(`proofs/lib/EbreakInstance.v`).
+(`proofs/lib/EbreakInstance.v`). For the split halting forms, `tools/oft/tests/test_scripted_split.py`
+checks that the wrapper includes the corresponding counting-mode premise.
 
 | control | statement | result |
 |---|---|---|

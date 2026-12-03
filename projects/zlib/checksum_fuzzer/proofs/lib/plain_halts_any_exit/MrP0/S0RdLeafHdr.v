@@ -56,7 +56,7 @@ Context {rc : runConstT}.
 Variable sp0 : word.
 Hypothesis Hvsp : valid_sp sp0.
 Hypothesis HATOP : ATOP = bv_unsigned sp0 - 8388608.
-(* port727 (): over the launch input, as RdTop: RdTop's hdr_cont is stated over
+(* over the launch input, as RdTop: RdTop's hdr_cont is stated over
    inp / rdraw (its GPOST's AmbIn and file system are the launch's), so the leaves are too. *)
 Variables (inp : ProcInput) (rdraw : EntryDraw) (tid : word) (content : list byte).
 Local Notation stdin0 := (ModelAmb.amb_of inp (vdso_run_init (ed_vdso rdraw))) (only parsing).
@@ -188,7 +188,7 @@ Proof.
     + split; [exact SPR | exact SPA].
     + fold L. lia.
     + fold L. lia.
-    + exact (stack_writable_of_base SP SPR tid content M BASE).   (* port727: window, no ATOP *)
+    + exact (stack_writable_of_base SP SPR tid content M BASE).   (* window, no ATOP *)
     + exact (hd_img_of_base M BASE).
     + exact (lf_got _ _ _ HH).
     + exact (lf_guard _ _ _ HH).
@@ -196,7 +196,7 @@ Proof.
     + exact CONT.
   - exact HP.
   - exact FD2.
-  - exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* port727: the far-end reader *)
+  - exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* the far-end reader *)
   - exact Hh.
   - exact Hl.
   - apply OSL.t_emit_has_nil.

@@ -1,13 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
-   Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh): the view's text
-   (1.3.1 combined, moved), the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_epi
-   moved to the combined image by tools/g2b.py; conflicts resolved by hand (marked [U14B]). *)
+(* the 1.4 uncompress chain on the combined image: the 1.4 ASan proof U2cA_epi
+   moved to the combined image. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -60,7 +55,7 @@ Section S.
         FR (Z_to_bv 64 pc) fc None mm (seg_rom bsegs)).
 
   (* 1.4 return-code select at 0x8d22c (after inflateEnd): err, len + avail_in in s11.
-     [U14B] A2: in the COMBINED 1.4 image err is in s6 (0x8d1ec mv s6,a0; 0x8d230 beq s6,a1); the ASan image has it in s5 *)
+     in the COMBINED 1.4 image err is in s6 (0x8d1ec mv s6,a0; 0x8d230 beq s6,a1); the ASan image has it in s5 *)
   Lemma uc_sel : forall (x1 x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 v2 v3 v4 v5 v10 v11 x28 x29 x30 x31 : word) m (rcw : word),
     evtF bsegs RNG (fun ms' => exists (av y11 : word),
         ms' = BODY 0x8cf84 x1 x5 x6 x7 av y11 x12 x13 x14 x15 x16 x17 v2 v3 v4 v5 rcw v10 v11 x28 x29 x30 x31 m)
@@ -81,7 +76,7 @@ Section S.
 
   Lemma uc_epi : forall (x1 x5 x6 x7 av x11 x12 x13 x14 x15 x16 x17 v3 v4 v5 v6 v10 v11 x28 x29 x30 x31 : word) m (j8 j16 : list byte),
     stk bsegs m lo SPA -> stk bsegs m (SPA + 56) (SP + -104) -> mem_inv bsegs m ->
-    rw_cells bsegs m SPA (UFRA sp SL Fu j8 j16) ->   (* [U14B] A2: the combined 1.4 UFRA (U2cB_pre) *)
+    rw_cells bsegs m SPA (UFRA sp SL Fu j8 j16) ->   (* the combined 1.4 UFRA (U2cB_pre) *)
     rw_cells bsegs m (SP + -104) (UFRB ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11) ->
     rw_cells bsegs m Fu UFHD ->
     rw_cells bsegs m (Fu + 248) [C8 (Z_to_bv 64 FLG)] ->

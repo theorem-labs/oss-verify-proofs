@@ -2,9 +2,9 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 452 of its 508 lines of code are new or changed and 648 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's 7e395de08f5 -> 3e35620c52e change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/A/Rt/FMgxaSeam.v, with its module paths and module names changed; 975 of its 1040 lines of code are new or changed and 443 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamReady.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan: module paths changed; 12 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), 2 of them by hand where predict gave no value (:759 / :763 0x20d00 -> 0x20cc0, the end of the image's first zero-shadow range = ZERO+0x0 of boxreg's lib/A/AF0m.v, as lib/A/Rt/FMgxaSeamShadow.v relocated the same numeral; the third 0x20d00, in the comment above them, with them); GXA symbol keys 0x1029e / 0x22e18 kept (keys of boxreg lib/A/RT_IImgA.v A_exact, not fm addresses); name TfibSyms -> BoxregSyms (boxreg's lib/A/AF0m.v record); re-pointed Requires: FMupoison, FMgxaSeamBase, FMgxaSeamShadow, FMgxaSeamNorm, FMgxaSeamNormG, FMgxaSeamGuard -> lib.A.Rt; FMgxa_mem -> lib.A.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.A.RT_gxa_calls. New file. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeamReady.v to libreac/fuzz_boxreg.asan: module paths changed; 12 address numerals relocated (port_addr_check 0767e70e074a predict mode, symbol + offset), 2 of them by hand where predict gave no value (:759 / :763 0x20d00 -> 0x20cc0, the end of the image's first zero-shadow range = ZERO+0x0 of boxreg's lib/A/AF0m.v, as lib/A/Rt/FMgxaSeamShadow.v relocated the same numeral; the third 0x20d00, in the comment above them, with them); GXA symbol keys 0x1029e / 0x22e18 kept (keys of boxreg lib/A/RT_IImgA.v A_exact, not fm addresses); name TfibSyms -> BoxregSyms (boxreg's lib/A/AF0m.v record); re-pointed Requires: FMupoison, FMgxaSeamBase, FMgxaSeamShadow, FMgxaSeamNorm, FMgxaSeamNormG, FMgxaSeamGuard -> lib.A.Rt; FMgxa_mem -> lib.A.RT_gxa_calls_mem; RT_gxa_strnlen -> lib.A.RT_gxa_calls. New file. *)
 (* READINESS OF THE THREE INTERCEPTORS FROM LOCAL SHADOW FACTS, for the GXA seam at musl vfprintf
    (FMgxaSeam.v READY, :317-328).
 
@@ -60,10 +60,10 @@
       - seam_ready_holds: READY at fm's three predicates, for every R that carves out the
         destination and the stack window and whose hulls the harness sees.
 
-   THE DOCUMENTED CONTROL AGAINST THE OLD set_ready.  Before 3899f140f93, FMgxa_mem.set_ready asked
-   sp < 2 ^ 63 at every n (FMgxa_mem.v:219-224 at 8c70fb561b7).  Against that set_ready this file
-   proved the two lemmas below (proofs at e36171fe839, lib/A/FMgxaSeamReady.v:419-440; SG is
-   lib/A/FMgxaSeamGuard.v); cbe21760a93 removed them:
+   THE DOCUMENTED CONTROL AGAINST THE OLD set_ready.  Before a commit, FMgxa_mem.set_ready asked
+   sp < 2 ^ 63 at every n (FMgxa_mem.v:219-224).  Against that set_ready this file
+   proved the two lemmas below (proofs, lib/A/FMgxaSeamReady.v:419-440; SG is
+   lib/A/FMgxaSeamGuard.v); a commit removed them:
 
      Lemma seam_calls_ready_false : forall (m : word -> option byte) (q lo Fp CK D : Z) (dn : nat),
        ~ SG.seam_calls_ready FMM.copy_ready FMM.set_ready RSN.strn_ready m q lo Fp CK D dn.
@@ -486,7 +486,7 @@ End N.
 (* ===================================================================================== *)
 
 (* ---- the runtime's fixed cells as the interceptors read them.  bz_mrd_mbyte .. cells_cons8 are
-   those of lib/A/FMrt_pre.v:77-233 on a working branch at 3b35fff5df2, bz_mrd_mbyte being its mrd_mbyte (this tree's lib/A/FMrt_pre.v has the same lemmas, mrd_mbyte included), proofs
+   those of lib/A/FMrt_pre.v:77-233, bz_mrd_mbyte being its mrd_mbyte (this tree's lib/A/FMrt_pre.v has the same lemmas, mrd_mbyte included), proofs
    unchanged up to module names and FMupoison.wz for its u64z ---- *)
 Lemma bz_mrd_mbyte : forall (m : word -> option byte) a, BzM.mrd BzI.asegs m (BzM.wa a) = mbyte tfibsegs m a.
 Proof. intros m a. reflexivity. Qed.

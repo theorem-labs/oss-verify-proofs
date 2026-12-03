@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -120,12 +121,12 @@ Let kn_unfill_clip_ok := AsanNodesMmLib.kn_unfill_clip_ok SEGS A RES_len RES_cov
 Let maps_match_disjoint := AsanNodesMmLib.maps_match_disjoint SEGS A RES_len.
 Let mmap_fixed_grant_cs1 := AsanNodesMmLib.mmap_fixed_grant_cs1 SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok SHADOW_ok argH_sp0 SINV_frame.
 (* [RES_hull] RESTORED here.  I dropped it from this alias and from [slice_args]
-   (:136) on the ground that neither target's proof reaches [reserved_free_above]
+   (:150) on the ground that neither target's proof reaches [reserved_free_above]
    or [reserved_free_apart], the only two consumers of [Let RES_hullH]
-   (AsanNodesMmLib.v:1358).  That test was too narrow: a lemma can depend on the
-   Section's [Hypothesis RES_hull] (:1327) WITHOUT going through [RES_hullH].
-   The :136 drop was right - a farm round moved past it - and
-   :131 was rightly kept; THIS one was wrong, and that round says so exactly:
+   (AsanNodesMmLib.v:1376).  That test was too narrow: a lemma can depend on the
+   Section's [Hypothesis RES_hull] (:1345) WITHOUT going through [RES_hullH].
+   The :150 drop was right - a build-cluster round moved past it - and
+   :144 was rightly kept; THIS one was wrong, and that round says so exactly:
      :121 The term "RES_cover" has type "img_lo A < img_hi A /\ forall z, ..."
           while it is expected to have type "Forall (fun iv => ...) (segments_reserved SEGS)"
    i.e. [RES_cover] landing in [RES_hull]'s slot, the shift running the other way
@@ -145,26 +146,26 @@ Let regs_ok_regupd_same := AsanNodesMmLib.regs_ok_regupd_same SEGS A RES_len.
 Let safe_range_apart := AsanNodesMmLib.safe_range_apart SEGS A RES_len RES_cover HULL_ok.
 Let seps_map_disjoint := AsanNodesMmLib.seps_map_disjoint SEGS A RES_len.
 Let shadow_facts_new_ok := AsanNodesMmLib.shadow_facts_new_ok SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok SHADOW_ok.
-(* [RES_hull] dropped here and at :121, KEPT at :131 - see the note below. *)
+(* [RES_hull] dropped here and at :134, KEPT at :144 - see the note below. *)
 Let slice_args := AsanNodesMmLib.slice_args SEGS A LIMIT SINV argH FS0 RES_len RES_cover HULL_ok.
 Let slice_hyps := AsanNodesMmLib.slice_hyps SEGS A LIMIT SINV argH FS0.
 Let split_flat_estart := AsanNodesMmLib.split_flat_estart SEGS A RES_len HULL_ok.
 
 (* Rule 25j, caller side.  [AsanNodesMmLib]'s Section declares
-   [Hypothesis RES_hull] at :1327, and only two lemmas there still depend on it:
-   [reserved_free_above] (:1461) and [reserved_free_apart] (:1477), the only
-   consumers of [RES_hullH] (:1358).  Rocq discharges a section hypothesis onto
+   [Hypothesis RES_hull] at :1345, and only two lemmas there still depend on it:
+   [reserved_free_above] (:1479) and [reserved_free_apart] (:1503), the only
+   consumers of [RES_hullH] (:1376).  Rocq discharges a section hypothesis onto
    exactly the lemmas whose proofs reach it, so every other lemma in that
    section LOST the [RES_hull] argument and its positional callers here shifted
-   by one - which is why a farm round reported at :136
+   by one - which is why a build-cluster round reported at :136
    "The term "RES_hull" has type <Forall ... (segments_reserved SEGS)> while it
    is expected to have type <img_lo A < img_hi A /\ ...>", i.e. [RES_hull]
    landing in [RES_cover]'s slot.
    THREE aliases passed it; they are NOT all wrong, and the difference is what
    SUPPLIES the fact rather than what concludes it:
-     :121 mmap_fixed_old_facts  - proof reaches neither reserved_free_* : DROPPED
-     :136 slice_args            - proof reaches neither reserved_free_* : DROPPED
-     :131 region_free_of_apart  - proof USES [reserved_free_above]      : KEPT
+     :134 mmap_fixed_old_facts  - proof reaches neither reserved_free_* : DROPPED
+     :150 slice_args            - proof reaches neither reserved_free_* : DROPPED
+     :144 region_free_of_apart  - proof USES [reserved_free_above]      : KEPT
    So [region_free_of_apart] still carries [RES_hull], in Section declaration
    order (RES_len, RES_hull, RES_cover, HULL_ok, SHADOW_ok - the order the
    round's own error context prints), and its line is deliberately untouched.
@@ -560,7 +561,7 @@ Proof.
        [As/AsanPlanSound.v:398-400] co_vdso gives
          incl (vdso_reserved (m_kernel model) (vdso_top (m_vmmaps model)))
               (vm_reserved (m_vmmaps model))
-       and slice_args' twentieth conjunct (AsanNodesMmLib.v:3321) is Hrfres,
+       and slice_args' twentieth conjunct (AsanNodesMmLib.v:3376) is Hrfres,
        region_free (vm_reserved (m_vmmaps model)) addr n = true, so
        MmapSim.v:246-253 region_free_vdso_of_reserved closes it.  No new
        premise reaches this lemma's own callers. *)

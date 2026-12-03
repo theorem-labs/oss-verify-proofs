@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YG0n.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_pin. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the vvar/vDSO pair in the initial model and its reservations; the kernel's own maps among the run's segments; the mprotect gate over the reservations; the run's segment list with the vDSO pair); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: in Record ALedger, the al_limit comment now limits its reader list to the lemmas that name the field, the three of Reusable/YG08.v, and adds Reusable/YG0h.v's ALedger_kept, Reusable/YG0i.v's ALedger_restored and Reusable/YG0n.v's ALedger_same as released proofs that carry the field by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -418,9 +419,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (ASAN_VM_LMIN <= vm_limit). In fuzz_pin's released lemmas the field is read by name only in Reusable/YG08.v, by meter_room, mroom_slack and rroom_slack; those three
+   are on the allocator's growth path, which the usage path does not take, and none of them has a twin under lib/BudgetWit. Proofs that take an ALedger apart with destruct and rebuild it with constructor carry
+   al_limit along by its position, among them Reusable/YG0h.v's ALedger_kept, Reusable/YG0i.v's ALedger_restored and Reusable/YG0n.v's ALedger_same, whose twin below rebuilds this record without the clause. *)
 al_reserved : exists rx : list (word * word),
 vm_reserved (m_vmmaps md) = segments_reserved segs ++ rx /\ res_tail_ok rx;
 al_prim : exists pieces, prim_pieces_ok S pieces /\

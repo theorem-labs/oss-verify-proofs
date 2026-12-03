@@ -17,7 +17,7 @@ Theorem shape_strong_equiv_ef :
   forall source_segs rpc rph rsp rbrk rmb rrnd (rlim : Z)
          target_segs apc aph asp abrk amb arnd (alim : Z)
          (T : TSet) (inp : ProcInput),
-  (* port727 (, route (A)): each side realizes over its RUN's list, as the start-up chains do *)
+  (* (, route (A)): each side realizes over its RUN's list, as the start-up chains do *)
   realizes (run_segments source_segs inp rsp rmb)
     (init_config (run_segments source_segs inp rsp rmb) rpc rph rsp rbrk rmb rrnd rlim inp) T ->
   realizes (run_segments target_segs inp asp amb)

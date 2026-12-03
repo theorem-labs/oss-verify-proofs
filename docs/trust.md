@@ -13,13 +13,24 @@ these things:
   `sig_forall_dec` and `sig_not_dec` of `ClassicalDedekindReals`). A proof whose
   `Print Assumptions` lists anything else is refused. `rocqchk` is an optional
   second check, not part of the verdict ([checking.md](checking.md)).
-- **LPS**, at the commit that [release.yaml](../release.yaml) names
-  (`semantics.commit`); the checker image is built from it. You trust its
-  instruction semantics, its rules for system calls and for process start-up,
+- **LPS**, at the commit of the model of each statement. The checker image
+  of that model is built from it. That commit is the one that
+  [release.yaml](../release.yaml) names (`semantics.commit`), unless the
+  project names its own commit and checker image in its `project.yaml`, or
+  the fuzz target its own in its `harness.yaml`
+  ([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)).
+  [index/harnesses.tsv](../index/harnesses.tsv) gives the commit and the
+  checker image of each fuzz target. You trust LPS's instruction semantics,
+  its rules for system calls and for process start-up,
   its definition of a run, and the definitions that the statements use
   ([semantics.md](semantics.md)). The `_is_lps` lemmas in `Shapes.v` prove that
-  the agreement, halts and classifier definitions here are the definitions of
-  LPS. They do not prove that LPS is right about Linux.
+  the agreement, halts and classifier definitions in that file are the
+  definitions of LPS. They do not prove that LPS is right about Linux.
+- **The counting-mode premise of a scripted driver's halts statements.** The
+  fuzz target's `ScriptedShapes.v` adds `counting_requested` to the budget
+  halts shape for one half, and its negation for the other. You trust this
+  predicate to read the counting bit from the file the driver would open.
+  LPS supplies the path and file operations it uses.
 - **The two definitions that `Shapes.v` makes itself**, `disagrees_at_most` and
   `agreement_decidable`. They are built from LPS definitions, but no lemma says
   that they equal one. You trust them as written, for the bound and
@@ -43,11 +54,15 @@ these things:
   checks by computation that each image is well formed. This rules out an image
   so malformed that every statement about it holds for no reason:
   `theories/Premises.v` proves that for every well-formed image the entry and
-  input premises of each statement shape hold together, so a `halts_may_fail`
-  statement, which has no other premise, is never vacuous. The budget premise
-  of the other halts and agreement statements reads the run, and is shown
-  satisfiable only on toy images (`tests/proofs/toy/ebreak/`), not for any
-  real build.
+  input premises of each shape in `theories/Shapes.v` hold together, so a
+  `halts_may_fail` statement, which has no other premise, is never vacuous.
+  `Premises.v` is checked at release.yaml's model only: at a model that a project or a fuzz
+  target names for its own, only a copy in the fuzz target's proof library
+  shows this. The budget premise of the other halts and agreement statements
+  reads the run, and is shown
+  satisfiable only on toy images. The controls at `tests/proofs/toy/ebreak/`
+  cover the shared shapes. The refutations at `tests/scripted/` give a toy
+  run that meets the budget and input premises for each half of the split.
 - **`oft check`** ([tools/oft/check.py](../tools/oft/check.py)): the wrapper
   that it writes to give a proof the type of its statement, and its reading of
   `Print Assumptions`. A wrong wrapper or a wrong reading could accept a proof
@@ -81,19 +96,48 @@ An original whose harness has no upstream form (a modified `vendored` or
 `extended` harness, or one with no `deviation.harness_origin`) fails, as for
 a recipe-built unit. For a unit that the unpublished internal recipe built (a
 build record with `fallback`), no job checks its originals and classifiers,
-and the gate fails them. A harness with no build record has no build of
-record to rebuild, so the gate does not rebuild its builds: you trust their
-bytes as they were built, in the release archive whose digest the gate checks
-against its pin. It still checks what such a harness publishes beside them:
-each classifier as a pinned file of the release archive, and, for a project
-that the OSS Verify port builds, each original rebuilt from the project's port
-archive with every patch left out. For any other project no rebuild gives such
-a harness's originals, and the gate fails a harness with no build record that
-publishes one, naming the missing `PROVENANCE.yaml`.
+and the gate fails them. A harness with no build record (no
+`provenance/PROVENANCE.yaml`) whose `harness.yaml` names its builds and whose
+`proofs/` folder holds a proof or its build's provenance
+(`provenance/recipe/`), of a project that publishes a binary archive, that the
+OSS Verify port does not build and that the gate does not hold back, is rebuilt
+from what the tree holds in place of the record: the recipe that the project's
+`assets.bin.recipe` names, which `release.yaml` lists; that recipe's target,
+whose pin names the source commit and the flags; the builder image that
+`build.builder` names, which must be `release.yaml`'s `images.builder[0]`;
+and the harness patches in that target's folder, the patches its binaries
+were built with. The target is the one folder under the harness's
+`provenance/recipe/targets/`. A harness with no such folder has no harness
+patch, and the gate's job finds its target in the recipe as the build route
+that built it does (`ossv-buildroute`'s `lib/resolve.py`): `<project>-<harness>`
+when the recipe has that target, else the project's target whose pin builds
+the harness's `source.from.path`, else the one that builds a file with the
+base name of one of its `source.files`. The gate applies each patch, in
+order, where that build applied it: the first of the library's tree, the
+recipe's target folder and the recipe root where `patch -p1 -F0` fits. It
+compares each rebuilt build with its pin, and rebuilds the originals from the
+published recipe with no harness patch. It fails such a harness when the tree
+lacks one of those inputs, naming it, when the recipe has no such target or
+more than one, naming them, or when a patch fits in none of those places. A
+guard row fails each harness with no build record of a published project whose
+builds differ from public main's and that is not rebuilt so, so a release
+publishes no new binary that no row checks. Any other harness with no build
+record is one whose builds public main already has, whether the OSS Verify
+port builds its project or not. It has no build of record to rebuild, so the
+gate does not rebuild its builds: you trust their bytes as they were built, in
+the release archive whose digest the gate checks against its pin. It still
+checks what such a harness publishes beside them: each classifier as a pinned
+file of the release archive, and, for a project that the OSS Verify port
+builds, each original rebuilt from the project's port archive with every patch
+left out. For any other project, the gate fails a harness with no build record
+that publishes an original, naming the missing `PROVENANCE.yaml`, whether or
+not it rebuilds that harness from the tree's inputs: those rebuilds do not
+change the check of build records.
 
 A release takes one of two routes, and the gate of each makes these checks:
 the gate of a project's publication, and the release gate of a platform
 release, which publishes the binary archive of each project too. In Theorem
 Labs' internal repository the first is `tools/publish/plan.py` with
-`tools/publish/gate-job`, and the second is `dev/stream/bin/ossv-gate` with
-`dev/stream/bin/ossv-gate-job`.
+`tools/publish/gate-job`, and the second is
+`.github/workflows/platform-release.yml`, which runs the same `plan.py` and,
+through `publish-gate.yml`, the same `gate-job`.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the hand-off certificates at both values of the CONFIG_RSEQ flag). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require ZArith NArith List Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
@@ -32,11 +33,11 @@ Import ListNotations. Import AX2. Import AP.
    dumps themselves are unchanged.
    The flag reaches the SNAPSHOT as well, and that half was missed: #38 made each
    dump take the flag too ([StartupHSBoth.v:46], [HS_both_0 : Z -> acs]), so a bare
-   [HS_both_0] is [Z -> acs] where an [acs] is wanted -- the error the farm printed
+   [HS_both_0] is [Z -> acs] where an [acs] is wanted -- the error the build cluster printed
    at this line.  Which value to apply is not a choice: [HS_both r h] returns
    [Some (HS_both_0 r)] ([StartupHSBoth.v:62]), so the snapshot takes the SAME flag
    the checker does, and [HS_asan_ok] below quantifies [r] over both together.  The
-   consumers fix it the same way -- in the [r = 0] branch ([:63-66]) [hs_if_some_ok]
+   consumers fix it the same way -- in the [r = 0] branch ([:72-76]) [hs_if_some_ok]
    instantiates [c] to [HS_both_3000 0], so [hs_ok_3000_0] must be stated at 0. *)
 Lemma hs_ok_0_0 : hs_all_ok 0 (HS_both_0 0) = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.

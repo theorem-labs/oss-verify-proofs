@@ -1,4 +1,4 @@
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGvsn0.v (a working branch 3e35620c52e) to libreac/fuzz_boxreg.asan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.A.Rt.SnprintfFmh. *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMsnprintfGvsn0.v to libreac/fuzz_boxreg.asan: module paths changed; 1 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt; FMH_Base -> lib.A.Rt.SnprintfFmh. *)
 (* musl vsnprintf's walk without any stack window (split out of FMsnprintfGvsn.v, which re-exports it): the GOT-slot
    and guard regions, the run abbreviations over tbl_g, the instruction of the D store, the FILE-field readers off a
    region's chunks and adding a chunk to the first region. Moved unchanged. New file. *)

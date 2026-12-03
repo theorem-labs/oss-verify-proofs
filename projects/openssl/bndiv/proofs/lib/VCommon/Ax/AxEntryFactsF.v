@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (imports AsanWEbLoad; FL2 takes the CONFIG_RSEQ flag and bounds with the new auxv layout, AUX_OFF; FL2_sat takes the mmap base and launch premises instead of entry_stack_fits, reproved from fs_facts; a placeholder comment dropped). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -9,11 +10,11 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase MemImageType St
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon Require Import FastWord.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxLin AxVal AxSys AxEntryRel AxEntry AsanWEb.
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AxEntryS AxEntryFacts.
-(* AsanWEbLoad supplies AUX_OFF, which FL2 uses at :18-19.  Requiring AxEntryFacts does
+(* AsanWEbLoad supplies AUX_OFF, which FL2 uses at :26-27.  Requiring AxEntryFacts does
    not bring it: that file Requires (not Exports) AsanWEbLoad for the same reason, so
    the name does not travel.  Measured as "The reference AUX_OFF was not found in the
    current environment" at :18 chars 21-28, identically in all three trees
-   (one farm round each). *)
+   (one build-cluster round each). *)
 From OSSVerify.Proofs.openssl.bndiv.lib.VCommon.Ax Require Import AsanWEbLoad.
 Import ListNotations.
 
@@ -65,7 +66,7 @@ Proof.
   assert (EAc : ρ v_argc = Z.of_nat (length av)) by reflexivity.
   pose proof (total_first2 av ltac:(intros E; rewrite E in EAc; cbn in EAc; lia)) as HT2.
   unfold dec_top, str_off in Hs2. rewrite Hspv in Hs1, Hs2.
-  (* FL2 (:24-25) states its span with the Definition `AUX_OFF r`, while `unfold
+  (* FL2 (:25-27) states its span with the Definition `AUX_OFF r`, while `unfold
      dec_top, str_off` above leaves Hs2 carrying the unfolded `24 + Z.of_nat
      (auxv_size r)`.  lia sees two atoms and reports "Cannot find witness"
      (chars 96-99, measured in the
@@ -74,7 +75,7 @@ Proof.
      AUX_OFF does not occur in it to unfold. *)
   unfold sp_window_lo, sp_window_hi in *.
   unfold leval; cbn [fst snd]. rewrite teval_app'. fold (sp_val ρ). cbn [teval]. rewrite Hspv.
-  (* `r` here is this section's Let (:48, kb_rseq (in_kernel inp)), while fs_facts
+  (* `r` here is this section's Let (:50, kb_rseq (in_kernel inp)), while fs_facts
      states Hs2 over kb_rseq (in_kernel inp) written out.  After unfolding AUX_OFF the
      two sides read `Z.of_nat (auxv_size r)` and `Z.of_nat (auxv_size (kb_rseq
      (in_kernel inp)))`, which lia still counts as two atoms -- the second "Cannot find

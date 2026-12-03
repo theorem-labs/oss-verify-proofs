@@ -1,0 +1,121 @@
+(** * ZL2D6.DA_Arms4G — geometry unit (mmap-port's template r2) of live ZL2D6.DA_Arms4 (md5                                 ), drafted by
+                       (                       ,           s4); the window / hash / lit_bufsize sizes are
+    the section's WS HS LB.  NEW; live DA_Arms4 unchanged. *)
+(* D6 wrap-any carry (                       ,                ) of rtw/ZL2D3/DA_Arms4.v md5                                   my carried D3 / D4 modules -> ZL2D6, the patched kit cone -> W5G; wrap premises dropped by hand where marked *)
+(*              D3 port (                     ) of live GzDA/DA_Arms4.v md5                                  onto rt292 *)
+(** * GzDA.DA_Arms4: deflate()'s finish test and its avail_in == 0 block test for any flush 0..5
+(* reloc_lits: moved to the unpatched link (inv3) *)
+
+    - [defl_fin_ne4G]: at         a flush other than Z_FINISH returns Z_OK at once;
+    - [defl_fing4G]: t1-uncompress's [GzW.DeflGzTrl.defl_fing3] (flush 0, 4, 5, both trailers) with flush 1, 2, 3
+      added through [defl_fin_ne4G];
+    - [defl_blk98g4G]: [P.Zg_defl_blocks.defl_blk98g] for any flush 0..5 (its proof, the premise widened). *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge Arr.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_drep.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dkit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_trees_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_defl_iface.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_slow_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_defl_model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_defl_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_defl_arms.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5G.P.Zg_defl_blocks.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate FillWinModel DeflateSafe.
+(* D6 (wrap any): the finish arm at Z_FINISH is live gzio's again, [ZL2D6.DeflGzTrl.defl_fing3] (both trailers) *)
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zg_defl_fin.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.DeflGzTrl.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.DeflGzTrlG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImage.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_drepG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dkitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_slow_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_trees_ifaceG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_defl_kitG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_defl_armsG.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_flushpendG.
+Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dkitG.slia_W5R_P_Z_dkitG. (* slia pin (        applier): winner W5R/P/Z_dkitG.v *)
+Local Notation psegs := RtImage.rt_psegs.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Section ARMS4.
+Variables (L : dlay) (WS HS LB : Z) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z) (r : sregs) (F : bvmap 5 word) (fc : bv 32) (me : mem).
+Hypothesis CTX : defl_ctxG L WS HS LB inp rest0 lo r me.
+Hypothesis HTFB : tr_flush_bits_stmtG.
+
+Lemma defl_fin_ne4G : forall (Q : machine_state -> Prop) (X : deflate_state),
+  0 <= flush <= 5 -> flush <> 4 -> DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) X -> DKG L WS HS LB flush rest0 lo r F fc me Q 0x18a88 X.
+Proof.
+  intros Q X HFL F4 KOK. unfold DKG. intros until m'. intros DI.
+  unfold deflR.
+  zs. zstep. if_cases KF; zify_cond KF; rewrite ?unsigned_lit in KF by lia; [exfalso; lia|].
+  zs. zs. eapply KOK. exact DI.
+Qed.
+
+(** D6 (wrap any): live gzio's [defl_fing4G], text for text at rt292: [DeflGzTrl.defl_fing3] (flush 0 / 4 / 5, the
+    zlib and the gzip trailer) with flush 1, 2, 3 added through [defl_fin_ne4G] *)
+Lemma defl_fing4G : forall (Q : machine_state -> Prop) (X : deflate_state),
+  0 <= flush <= 5 -> - 2 <= ds_wrap X <= 2 ->
+  (flush = 4 -> 0 < ds_wrap X -> ds_wrap X <> 2 ->
+   0 <= ds_pending X /\ ds_pending X + 4 <= 4 * LB /\ 0 <= cs_adler (ds_strm X) < 2^64 /\ ds_lit_bufsize X = LB
+   /\ 0 <= cs_avail_out (ds_strm X) < 2^31 /\ fp_ok (put_adler X)
+   /\ ds_wrap (flush_pending (put_adler X)) = ds_wrap X /\ 0 <= ds_pending (flush_pending (put_adler X)) < 2^64
+   /\ Box (length (cs_out_rev (ds_strm (flush_pending (put_adler X)))) <= length rest0)%nat) ->
+  (flush = 4 -> ds_wrap X = 2 ->
+   0 <= ds_pending X /\ ds_pending X + 8 <= 4 * LB /\ 0 <= cs_adler (ds_strm X) < 2^64
+   /\ 0 <= cs_total_in (ds_strm X) < 2^64 /\ ds_lit_bufsize X = LB
+   /\ 0 <= cs_avail_out (ds_strm X) < 2^31 /\ fp_ok (put_gztrl X)
+   /\ ds_wrap (flush_pending (put_gztrl X)) = 2 /\ 0 <= ds_pending (flush_pending (put_gztrl X)) < 2^64
+   /\ Box (length (cs_out_rev (ds_strm (flush_pending (put_gztrl X)))) <= length rest0)%nat) ->
+  (flush <> 4 -> DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) X) ->
+  (flush = 4 -> ds_wrap X <= 0 -> DKEG L WS HS LB rest0 lo r F fc me Q (wz 1) X) ->
+  (flush = 4 -> 0 < ds_wrap X -> ds_wrap X <> 2 -> ds_pending (flush_pending (put_adler X)) = 0 ->
+   DKEG L WS HS LB rest0 lo r F fc me Q (wz 1) (set_wrap (flush_pending (put_adler X)) (- ds_wrap (flush_pending (put_adler X))))) ->
+  (flush = 4 -> 0 < ds_wrap X -> ds_wrap X <> 2 -> ds_pending (flush_pending (put_adler X)) <> 0 ->
+   DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) (set_wrap (flush_pending (put_adler X)) (- ds_wrap (flush_pending (put_adler X))))) ->
+  (flush = 4 -> ds_wrap X = 2 -> ds_pending (flush_pending (put_gztrl X)) = 0 ->
+   DKEG L WS HS LB rest0 lo r F fc me Q (wz 1) (set_wrap (flush_pending (put_gztrl X)) (- ds_wrap (flush_pending (put_gztrl X))))) ->
+  (flush = 4 -> ds_wrap X = 2 -> ds_pending (flush_pending (put_gztrl X)) <> 0 ->
+   DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) (set_wrap (flush_pending (put_gztrl X)) (- ds_wrap (flush_pending (put_gztrl X))))) ->
+  DKG L WS HS LB flush rest0 lo r F fc me Q 0x18a88 X.
+Proof using L WS HS LB flush inp rest0 lo r F fc me CTX HTFB.
+  intros Q X HFL RW TRL1 TRL2 KOK KEND K11 K10 K21 K20.
+  destruct (Z.eq_dec flush 4) as [F4|F4].
+  - exact (defl_fing3G L WS HS LB flush inp rest0 lo r F fc me CTX HTFB Q X ltac:(lia) RW TRL1 TRL2 KOK KEND K11 K10 K21 K20).
+  - exact (defl_fin_ne4G Q X HFL F4 (KOK F4)).
+Qed.
+
+Lemma defl_blk98g4G : forall (Q : machine_state -> Prop) (X : deflate_state),
+  0 <= flush <= 5 -> cs_avail_in (ds_strm X) = 0 -> 0 <= ds_lookahead X < 2^31 -> 0 <= ds_status X < 1000 ->
+  (negb (ds_lookahead X =? 0) || (negb (flush =? Z_NO_FLUSH) && negb (ds_status X =? FINISH_STATE)) = true -> DKG L WS HS LB flush rest0 lo r F fc me Q 0x18910 X) ->
+  (negb (ds_lookahead X =? 0) || (negb (flush =? Z_NO_FLUSH) && negb (ds_status X =? FINISH_STATE)) = false -> flush = 0 -> DKEG L WS HS LB rest0 lo r F fc me Q (wz 0) X) ->
+  (negb (ds_lookahead X =? 0) || (negb (flush =? Z_NO_FLUSH) && negb (ds_status X =? FINISH_STATE)) = false -> flush <> 0 -> DKG L WS HS LB flush rest0 lo r F fc me Q 0x18a88 X) ->
+  DKG L WS HS LB flush rest0 lo r F fc me Q 0x18908 X.
+Proof.
+  intros Q X HFL AI0 RLA RST KRUN KOK KFIN. unfold DKG. intros until m'. intros DI.
+  pose proof DI as DI0. destruct DI as (DR & _). destruct DR as [_ ST]. destruct ST as [GA _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _]. open_A GA.
+  unfold deflR. unfold Z_NO_FLUSH, FINISH_STATE in *.
+  zs. zstep. if_cases KLA; zify_cond KLA; rewrite ?unsigned_lit in KLA by lia.
+  -
+    replace (ds_lookahead X =? 0) with true in * by (symmetry; apply Z.eqb_eq; lia). cbn [negb orb] in *.
+    zstep. if_cases KF0; zify_cond KF0; rewrite ?unsigned_lit in KF0 by lia.
+    + assert (F0 : flush = 0) by lia. replace (flush =? 0) with true in * by (symmetry; apply Z.eqb_eq; lia). cbn [negb andb] in *.
+      zs. zs. eapply (KOK eq_refl F0). exact DI0.
+    + assert (F4 : flush <> 0) by lia. replace (flush =? 0) with false in * by (symmetry; apply Z.eqb_neq; lia). cbn [negb andb] in *.
+      zs. zs. zstep. if_cases KS; zify_cond KS; rewrite ?unsigned_lit in KS by lia.
+      * replace (ds_status X =? 666) with false in * by (symmetry; apply Z.eqb_neq; lia). cbn [negb] in *.
+        unfold DKG, deflR in KRUN. eapply (KRUN eq_refl). exact DI0.
+      * replace (ds_status X =? 666) with true in * by (symmetry; apply Z.eqb_eq; lia). cbn [negb] in *.
+        zs. unfold DKG, deflR in KFIN. eapply (KFIN eq_refl F4). exact DI0.
+  - replace (ds_lookahead X =? 0) with false in * by (symmetry; apply Z.eqb_neq; lia). cbn [negb orb] in *.
+    unfold DKG, deflR in KRUN. eapply (KRUN eq_refl). exact DI0.
+Qed.
+End ARMS4.

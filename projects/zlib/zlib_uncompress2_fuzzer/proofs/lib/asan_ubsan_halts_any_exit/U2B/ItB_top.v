@@ -332,7 +332,7 @@ Proof.
   intros AH AM1 LBH HIN TABC TSH UIMG SSC EBITS LENS WORK CDS C A0 A1 A2 A3 A4 A5 ST LOC LOS SP16 SPT MI TP RSTK RI RISH RFS.
   subst a0 a1 a2 a3 a4 a5.
   unfold istate_cells in SSC.
-  rw_split SSC 26%nat SPRE R1. rw_split R1 1%nat SLB R2. rw_split R2 1%nat SDB R3. rw_split R3 4%nat SMID SNXT.   (* [U14B] A2: 26 cells to lenbits at 1.4 *)
+  rw_split SSC 26%nat SPRE R1. rw_split R1 1%nat SLB R2. rw_split R2 1%nat SDB R3. rw_split R3 4%nat SMID SNXT.   (* 26 cells to lenbits at 1.4 *)
   pose proof (it_ret_cases ty lf lens_ofs codes nx bits cf wf) as RC. cbv zeta in RC.
   destruct isd.
   - subst distbits.

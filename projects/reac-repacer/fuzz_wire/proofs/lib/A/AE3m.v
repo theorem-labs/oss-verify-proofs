@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AE3m.v, with its module paths changed, names TfibSyms -> GrantSyms and its addresses moved to libreac/fuzz_grant's ASan build. *)
 (* Modified by Theorem Labs, 2026-10: the decimal addresses FMT_d + 2 and + 3 are fuzz_grant.asan's 84069 and 84070, and BUFEND is 6260192 (stdout's buffer 0x5f81e0 + 1024). *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_grant/lib/A/AE3m.v (donor image sha256 c2c7559b29bd), with its module paths changed, names GrantSyms -> WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build. *)
+(* Modified by Theorem Labs, 2026-11: the carried 2026-10 line on the copy from cgif_file_fuzzer's A/AE3m.v and the one that names fuzz_grant.asan's 84069, 84070 and 6260192 describe libreac/fuzz_grant's A/AE3m.v, before its names GrantSyms became WireSyms and its addresses moved to reac-repacer/fuzz_wire's ASan build; this file writes FMT_d + 2 and + 3 as 83821 and 83822, and BUFEND is 6242848 (stdout's buffer STDOUT_BUFA 0x5f3e20 + 1024). *)
 From OSSVerify.Proofs.reac_repacer.fuzz_wire.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import

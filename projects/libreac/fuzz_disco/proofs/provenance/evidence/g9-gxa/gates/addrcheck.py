@@ -26,12 +26,12 @@ KIT = {'port_addr_check.py': '16f8a030c869fb97eff621fc97728d6c446c4d5ee1b005a8fe
        'insn-targets/insn_targets.py': '2a46b7498ec8746c998476f2146b7cb059903a98c9f5036eed1290a7064b4e73'}
 REPLY = 'proofs/plugin-hostd/fuzz_reply/lib/'
 DISCO = 'proofs/libreac/fuzz_disco/lib/'
-DONOR = '86b50358d34d6323ebebcb6c366bb44937af56a1'     # the fuzz_reply files the image-A walk and table copy
-MEMSET_A = '3e25af8fd6216efb52d758b0e00db699e6a00ff7'  # lib/A memset walk relocated to image A
-TABLE_A = 'd44a6f47bca754d0883affc1bd99fdb26699d45b'   # lib/A RT_gxa_mem_Tbl.v and its call contracts
-SOURCE_B = '8816cefba36f84c0ad04f0bbe790808a6a480d24'  # lib/A, the source of the image-B twins
-TWINS_B = '406eaba3f51eee9ee9f6ee67d2397d2be3ba8a2a'   # lib/B twins
-CALLS_B = '79bf1bd8f6dc5c5839241c2f148e53eb33220033'   # lib/B table, call contracts and image record
+DONOR = 'internal'                                     # the fuzz_reply files the image-A walk and table copy
+MEMSET_A = 'internal'                                  # lib/A memset walk relocated to image A
+TABLE_A = 'internal'                                   # lib/A RT_gxa_mem_Tbl.v and its call contracts
+SOURCE_B = 'internal'                                  # lib/A, the source of the image-B twins
+TWINS_B = 'internal'                                   # lib/B twins
+CALLS_B = 'internal'                                   # lib/B table, call contracts and image record
 TWIN_FILES = ['Bz/A/F_memset', 'Bz/A/I_amemcpy', 'Bz/A/I_amemcpyw', 'Bz/A/I_amemcpyw2', 'Bz/A/I_consts',
               'Bz/A/I_imemset', 'Bz/A/I_memcpy', 'Bz/A/I_memcpyw', 'Bz/A/I_memcpyw2', 'Bz/A/I_memsetw',
               'Bz/A/R_isPoisoned', 'Bz/A/R_m2s', 'Bz/A/R_memiszero', 'Bz/A/R_small', 'Bz/Lib/ImageA', 'Prog/memcpy',

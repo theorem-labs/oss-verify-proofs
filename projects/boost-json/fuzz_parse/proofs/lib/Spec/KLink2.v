@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: recorded proofs written out as text, statements written out as text, lemmas added for the revision. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -519,7 +520,7 @@ Lemma ev_mprotect_ok : ltac2:(zQ "ha0!hl1!hrc!ii3!l9!hs6!hl4!hjd!jnf!hsc!kk3!kl0
    (checked against the zQ itself: L G s0 b l k cb ck, then frame_ok, brk_quiet,
    the [In (b,l,k) (ld_metas L)], the [(2+k)*PGSZ <= round_up_pg l] bound, and
    the two budget bounds, then the [let a]).
-   CAUSE, from the baseline round a farm round at this line:
+   CAUSE, from the baseline round a build-cluster round at this line:
    75d69e00's Sys/Mm/Mprotect.v answers [unmodeled] for an mprotect whose range
    meets the launch's vdso/vvar pair, so [MmNodes.mmsafe]'s NMprotect case
    (MmNodes.v:92-99) carries an EIGHTH conjunct

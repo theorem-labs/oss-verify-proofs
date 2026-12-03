@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of mmap, mmap's MAP_FIXED overflow arm, the model's munmap, mprotect's vDSO gate and nsafe's place_declined_b conjunct, guarded by mmap_modeled_b or mmap_noaccess_b, proved at the NULL hint and, from the state, at the MAP_FIXED guard page). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -205,7 +206,7 @@ Proof.
 Qed.
 
 (* Used four times below by [kl_vdso_sub] and its neighbours, which landed
-   without it.  Same statement and same proof as the bndiv twin's :217. *)
+   without it.  Same statement and same proof as the bndiv twin's :219. *)
 Lemma iv_subtract_sub : forall a sz lo hi e, 0 <= lo -> 0 < bv_unsigned sz -> bv_unsigned a + bv_unsigned sz <= 2^64 ->
   In e (iv_subtract a sz lo hi) -> bv_unsigned a <= elo e /\ ehi e <= bv_unsigned a + bv_unsigned sz /\ elo e < ehi e.
 Proof.
@@ -1279,7 +1280,7 @@ Proof.
       { intros b l Hne Hb E. apply Hne. apply (f_equal bv_unsigned) in E. cbn [fst went] in E. rewrite unsigned_wz, Ua in E by lia. exact E. }
       (* The [kl_vdso] field is discharged HERE, across every goal [constructor]
          produces, instead of from a bullet.  The bndiv twin of this site
-         (Spec/KStep.v:1322) reported in a farm round that the bullet's
+         (Spec/KStep.v:1322) reported in a build-cluster round that the bullet's
          [kl_vdso_incl _ _ _ Kvd Hsub] -- type
          [forall r, In r (vm_reserved (m_vmmaps mo)) -> forall e, In e maps' -> edisj e r]
          -- was facing the GROUPS goal instead, "cannot unify Z and (word * word)".  The

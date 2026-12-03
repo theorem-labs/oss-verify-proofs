@@ -22,7 +22,7 @@ Proof.
   intros B mo HB0 HB (Hisp & Hsz & Hcnt & Hbud) len Hlen.
   assert (Hr : 0 <= page_round_up_Z len <= len + 4095).
   { unfold page_round_up_Z. change page_size with 4096. Z.div_mod_to_equations. lia. }
-  (* port727 (): a grant is Linux's placement, which takes a positive, page-aligned length. *)
+  (* a grant is Linux's placement, which takes a positive, page-aligned length. *)
   assert (Hr0 : 0 < page_round_up_Z len) by (apply AsanCeil.page_round_up_Z_pos'; lia).
   assert (Hral : page_round_up_Z len mod page_size = 0) by (unfold page_round_up_Z; apply Z_mod_mult).
   apply RefNodes.grant_exists; try assumption; lia.

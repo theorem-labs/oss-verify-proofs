@@ -5,7 +5,7 @@
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require Import RunCtx.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Run.
-From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* port727: the vDSO pair's page counts *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import Vdso.   (* the vDSO pair's page counts *)
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.World Require Import Tgt_checksum_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit Require PropExec CatExec SeqExec StepTac StoreOk StreamSim WsegFast Frame MemSplit StartupTac ArgvEnv RefLayout DrawDefs
   U0StartupDefs U0Startup U0StartupFacts U0ExitBase.
@@ -26,7 +26,7 @@ Open Scope Z_scope.
 Module SD := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0StartupDefs.
 Module SS := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0Startup.
 Module SF := OSSVerify.Proofs.zlib.checksum_fuzzer.lib.plain_halts_any_exit.U0StartupFacts.
-(* port727 (): the image's entry pc, as S0MainEntry names it (the entry block's AT_ENTRY). *)
+(* the image's entry pc, as S0MainEntry names it (the entry block's AT_ENTRY). *)
 Local Notation ENT := (Z_to_bv 64 (Z.of_N Tgt_checksum_fuzzer_ubsan.M.init_pc)) (only parsing).
 
 Lemma rw_cells_of_rdn_gen {RCa1 : RunCtx}  : forall (M : word -> option byte) A cs,
@@ -43,7 +43,7 @@ Qed.
 
 Section ME.
 Context {rc : runConstT}.
-(* port727 (): over the launch input, as S0Startup.Consumers: argv / envp / uid / AT_HWCAP are its
+(* over the launch input, as S0Startup.Consumers: argv / envp / uid / AT_HWCAP are its
    fields; the launch facts are the ruled VLAUNCH + LOK (valid_launch, entry_launch_ok_va). *)
 Variables (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (tid : word).
 #[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
@@ -61,7 +61,7 @@ Hypothesis HSEC : SECRET = bv_unsigned (DrawDefs.secret_w rdraw).
 Hypothesis HATOP : ATOP = bv_unsigned sp0 - 8388608.
 Hypothesis Hve : valid_envp ev.
 Hypothesis Hal : bv_unsigned sp0 mod 16 = 0.
-(* port727 (): the launch facts me_rauxv reads (the auxv via RefLayout), after Hal, in the order of
+(* the launch facts me_rauxv reads (the auxv via RefLayout), after Hal, in the order of
    S8MainPreH , so that the S8 read chain carries back by analogy. *)
 Variable brk : word.
 Hypothesis Hvl : valid_launch inp.
@@ -287,7 +287,7 @@ Proof. apply (me_hit 0x2fcd8 4); [lia | cbn; lia | exact (SF.D_main_tid sp0 inp 
 Lemma me_errno : rw_cells (run_segments psegs rc_inp rc_sp rc_mb) M RERRNO [C4 (Z_to_bv 64 0)].
 Proof. unfold RERRNO. cell_miss. Qed.
 
-(* port727 (): the ruled stack WINDOW [sp0 - 6144513, sp0) (S0Startup.main_entry_store_ok_win), not
+(* the ruled stack WINDOW [sp0 - 6144513, sp0) (S0Startup.main_entry_store_ok_win), not
    the whole 8 MiB below sp0. *)
 Lemma me_stk : forall hi, hi <= bv_unsigned sp0 -> stk (run_segments psegs rc_inp rc_sp rc_mb) M (bv_unsigned sp0 - 6144513) hi.
 Proof.
@@ -297,7 +297,7 @@ Proof.
     unfold wa; rewrite unsigned_lit by lia; cbn; lia.
 Qed.
 
-(* port727 (): above sp0 the memory is the entry block of the launch (ArgvEnv's wmem over the
+(* above sp0 the memory is the entry block of the launch (ArgvEnv's wmem over the
    entry stack image of inp / mbase / the image's phdrs and entry). *)
 Lemma me_rdn_above : forall (a : word) n, bv_unsigned sp0 <= bv_unsigned a -> bv_unsigned a + Z.of_nat n <= 2^64 ->
   OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) M a n = OP.rdn (run_segments psegs rc_inp rc_sp rc_mb) (stack_to_mem sp0 (entry_stack_image inp mbase SF.RPH ENT sp0 rdraw)) a n.
@@ -308,9 +308,9 @@ Proof.
   apply OP.rdn_ext; [exact Hn|]. intros x Hx. apply AGhi. lia.
 Qed.
 
-(* port727 (): the auxv at is StackLayout.auxv_entries' (27 or 29 pairs: ARCH_DLINFO's ten
+(* the auxv at is StackLayout.auxv_entries' (27 or 29 pairs: ARCH_DLINFO's ten
    first, the CONFIG_RSEQ pair last); Plain/RMallocTree's rauxv_ok takes it as (vs, r, rnd): the 25 values other
-   than AT_RANDOM's in order, the launch's rseq bit and AT_RANDOM (CHANGE-LIST row 40, the donor's rauxv_ok_init). *)
+   than AT_RANDOM's in order, the launch's rseq bit and AT_RANDOM (as the source proofs' rauxv_ok_init). *)
 Lemma me_rauxv : rauxv_ok M (bv_unsigned sp0).
 Proof.
   pose proof len_av' as LA. pose proof Hve as Hve'. destruct Hve' as [LE _].
@@ -376,14 +376,14 @@ Proof.
   cbn [reserved_top]. destruct Hin as [<-|Hin]; cbn [fst snd]; [lia|]. specialize (IH e Hin). lia.
 Qed.
 
-(* port727 (): KL reads minv, the halt state, the VmMaps and the kernel build (kl_vin), so it carries
+(* KL reads minv, the halt state, the VmMaps and the kernel build (kl_vin), so it carries
    to any model that agrees on those four. The run's model at main is with_tid / with_vdso over init_model (and
    with_fds after an open), none of which touches them. *)
 Lemma KL_transfer : forall L b mo mo', KL L b mo ->
   minv mo' -> m_halted mo' = m_halted mo -> m_vmmaps mo' = m_vmmaps mo -> m_kernel mo' = m_kernel mo -> KL L b mo'.
 Proof. intros L b mo mo' K MI Eh Ev Ek. destruct K. constructor; rewrite ?Eh, ?Ev, ?Ek; assumption. Qed.
 
-(* port727 (): the launch's ledger fact is KLink.KL_init over init_model (the ledger keeps the
+(* the launch's ledger fact is KLink.KL_init over init_model (the ledger keeps the
    image's segments, reservedZ psegs; the model's vm_reserved adds the vDSO pair, State.init_reserved, which KL's
    kl_resv / kl_vin carry), moved to [mo] by KL_transfer. *)
 Lemma KL_init_vm : forall (mo : Model) (brk0 mbase sp : word) lim inp,
@@ -404,7 +404,7 @@ Proof.
     | rewrite reserved_top_plain; unfold brk_aslr_max; lia | exact Hmb | exact Hrdr ].
 Qed.
 
-(* port727 (): premise order as S8MainPreH (ATOP before the launch band and
+(* premise order as S8MainPreH (ATOP before the launch band and
    the reader), so the S8 read chain's calls carry back unchanged. *)
 Lemma OWN_init_vm : forall (G : PState -> Model -> Prop) (mo : Model) (brk0 mbase sp : word) lim inp,
   m_vmmaps mo = m_vmmaps (init_model (segments_reserved psegs) brk0 mbase sp lim inp) ->
@@ -426,7 +426,7 @@ Qed.
 Lemma allnone_init : forall resv atop, allnone (ps_m (ps_init resv atop)).
 Proof. intros resv atop sc. reflexivity. Qed.
 
-(* port727 (): the vDSO pair's two entries are small (State.vdso_reserved). *)
+(* the vDSO pair's two entries are small (State.vdso_reserved). *)
 Lemma vdso_reserved_small : forall kb top,
   Forall (fun p => bv_unsigned (snd p) <= 2 ^ 30) (vdso_reserved kb top) /\ (length (vdso_reserved kb top) <= 2)%nat.
 Proof.
@@ -437,7 +437,7 @@ Proof.
   repeat constructor; cbn [snd]; rewrite unsigned_lit by lia; lia.
 Qed.
 
-(* port727 (): the launch's reserved list is the image's segments then the vDSO pair. *)
+(* the launch's reserved list is the image's segments then the vDSO pair. *)
 Lemma room_init_vm : forall (mo : Model) (brk0 mbase sp : word) lim B kb,
   m_vmmaps mo = mkVmMapsFull (init_reserved (segments_reserved psegs) mbase sp kb) [] [] brk0 brk0 lim mbase sp ->
   m_vm_lazy mo = [] -> m_vm_materialized mo = [] ->

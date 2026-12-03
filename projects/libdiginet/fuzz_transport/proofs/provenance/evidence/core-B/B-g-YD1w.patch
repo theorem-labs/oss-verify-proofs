@@ -6,7 +6,7 @@ index 304e28dfd75..f07ee2b3a73 100644
  (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
  (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YD1w.v (donor image sha256 1c29845fe605), with its module paths changed and its addresses moved to libreac/fuzz_decode's ASan build. *)
  (* Modified by Theorem Labs, 2026-10: lib_site_x takes the float-state invariant P that the call of LLVMFuzzerTestOneInput keeps (the call returns at some float state fx' with P fx' and the driver goes on at fx'); the return facts are named lib_post. *)
-+(* Modified by Theorem Labs, 2026-10: lib_post's journal is lib/A/W_journalG.v's ajournal_gx at the harness's globals G_HARNESS_B (lib/B/TransportGB.v), XO = 0, no out cells: the program contract's journal (lib/B/YCfn.v tfib_lib_post_x), libreac/fuzz_pcap's G form (Reusable/YD1w.v:104 at origin/ossv/recipes 198234fa4d3). *)
++(* Modified by Theorem Labs, 2026-10: lib_post's journal is lib/A/W_journalG.v's ajournal_gx at the harness's globals G_HARNESS_B (lib/B/TransportGB.v), XO = 0, no out cells: the program contract's journal (lib/B/YCfn.v tfib_lib_post_x), libreac/fuzz_pcap's G form (Reusable/YD1w.v:104). *)
  From OssFuzzTheorems.Proofs.libdiginet.fuzz_transport.lib.Reusable Require YZ00.
  From Stdlib Require Import ZArith NArith List Lia Bool.
  From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

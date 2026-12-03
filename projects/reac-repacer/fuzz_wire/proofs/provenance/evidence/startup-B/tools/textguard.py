@@ -7,7 +7,7 @@ a copied header (a donor's header, a plan's comments, a record copied into the s
 
 The name classes match by SHAPE and list no name (a list of the names seen so far misses the next one and ships the
 names it forbids): the worker / owner, porting-lane, workspace and sub-lane shapes of the fuzz_uci image-B lane's
-hdrscan.py (commit 12d2d13d7957, scripts/hdrscan.py, sha256 37612c2bd237), applied to the whole text, not only its
+hdrscan.py (scripts/hdrscan.py, sha256 37612c2bd237), applied to the whole text, not only its
 comments. The one date form a notice may carry, the month of a `(* Modified by Theorem Labs, YYYY-MM: ` head, is exempt,
 as in the lane's hdrcheck.py; every other date is refused.
 

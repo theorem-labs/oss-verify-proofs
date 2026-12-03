@@ -93,8 +93,8 @@ Section S.
       | exact HC1| exact RB15| exact OP1| exact OP15| exact VND| exact ND16| exact SUB
       | gcbn; clear - HC; lia| gcbn; clear; lia| clear - HB40 HBE BITS0 HC; lia| gcbn; exact HRB| exact HBK
       | gcbn; clear; lia| gcbn; clear; lia| clear - HC NR CIN0; lia| clear - HC NR CIN0; lia| clear - D1 HC DL2 CIN0; lia| clear - HB40 HBE BITS0 HC; lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 
@@ -147,8 +147,8 @@ Section S.
           | gcbn; exact HC| gcbn; exact HBE| exact HH| exact HRB| exact HB40| exact HBK
           | exact HC1| clear - EB DB15; lia| clear - LINK; lia| clear - OPL EB; lia| exact VHI| exact ND16
           | intros j Hj; rewrite EB; exact (proj1 (SUBJ j Hj))].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Time Qed.
 End S.

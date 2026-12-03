@@ -67,17 +67,17 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `earlier/va88c2822a0f2/roots-syms.out` | earlier run (previous tool version a88c2822a0f2): root addresses confirmed from each image's symbols | `d71c0b512fccd6fb441ba3d4cb947311a428f1d6aac1702dd00a08e8aed7a8e5` |
 | `earlier/va88c2822a0f2/roots.tsv` | earlier run (previous tool version a88c2822a0f2): root-pair bytecmp verdicts | `13bcb030391c3b9b8a78d9df57b0af2317074568a62fa0bf4a3f22724ffe8862` |
 | `earlier/va88c2822a0f2/run.sh` | earlier run (previous tool version a88c2822a0f2): reruns the measurements of its directory | `e361eafd58ba2547ae464393541a9a0883441bf1f7648f320e49c56887614508` |
-| `earlier/va88c2822a0f2/tools.sha256` | earlier run (previous tool version a88c2822a0f2): sha256 of every script run | `4ac8a20973d60b137790c4690d393d174f595bfc93a05804d92333f4fbd2fd47` |
-| `earlier/va88c2822a0f2/tools/DIFFS.md` | earlier run (previous tool version a88c2822a0f2): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `fad3188900e3c8bbcd2dab7213ee6c46c05799dc3780f447434e5cd5b000676d` |
-| `earlier/va88c2822a0f2/tools/bytecmp-1480ca2faea0.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de` |
+| `earlier/va88c2822a0f2/tools.sha256` | earlier run (previous tool version a88c2822a0f2): sha256 of every script run | `c65bd87ac8d9f9d41582722268e231818e1b5fb20d3973d4998acf2851c7b40c` |
+| `earlier/va88c2822a0f2/tools/DIFFS.md` | earlier run (previous tool version a88c2822a0f2): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `68c57afcfb993fa284cc2548e8919c23098a22f0efc8b30aa4e34acb763011ff` |
+| `earlier/va88c2822a0f2/tools/bytecmp-1480ca2faea0.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a` |
 | `earlier/va88c2822a0f2/tools/cietable.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `c82414f4b6d78d45d1fc214f8634985143635cdc03e512a7b4f7bee102eaa845` |
 | `earlier/va88c2822a0f2/tools/closure.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` |
-| `earlier/va88c2822a0f2/tools/drvcmp.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `1b13206c79dd0721a7dfdefa2ab6cff9c2d5d2666920e46e449065ffaa56dd79` |
+| `earlier/va88c2822a0f2/tools/drvcmp.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `044fe3193ec9fac1fdc13b3233152b083cb665f34554d43ea91e2d224b25b47b` |
 | `earlier/va88c2822a0f2/tools/jtcheck.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `f95cc8e243d16f89845ff3cc4d66831c9768d0a19b5437519cd393df19c6fa18` |
-| `earlier/va88c2822a0f2/tools/mkdiffs.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `bd50962aa1a601d02cfa593e15dc9e45bb82686258d8e77a0f858327d33eef4d` |
+| `earlier/va88c2822a0f2/tools/mkdiffs.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `26746dd0910a041a7232b41c3e59d38273711d5de5925d517eaa566ce188d37a` |
 | `earlier/va88c2822a0f2/tools/paircl.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `a88c2822a0f2b5fd223a96a5e8dc3bb476a776a2162bf0920786d0e78e3608de` |
 | `earlier/va88c2822a0f2/tools/pairtable.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `f5760dd50c20f831769d87c9a6393522c555a623df6185b5035561bc30903819` |
-| `earlier/va88c2822a0f2/tools/repin_check-e5487165abb8.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `f268a01b33c56759fc3bef8a840116580ef1cb29eb4fb046f4ea3fd8d480bebc` |
+| `earlier/va88c2822a0f2/tools/repin_check-e5487165abb8.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `383c45cb392292dc9a2e7c2dafe5c011d38f4452949e7535dcb52699890d3a02` |
 | `earlier/va88c2822a0f2/tools/scrub_out.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `4ee202522d7858dbffb751c5ce50d2c067a19d71359ec4dcd281de88bd71582e` |
 | `earlier/va88c2822a0f2/tools/syms.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `ebf764d5cdf2407a8172a220e5a9ac605a3a95b1b6341abb91bfdc4fb7d4100c` |
 | `earlier/va88c2822a0f2/twins.out` | earlier run (previous tool version a88c2822a0f2): PT_LOAD equality of each unstripped twin and its pin | `c649a12a4777b95b332e943da07a9a16b3e27c8681486f32c398504cf6f26466` |
@@ -120,16 +120,16 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/pairtable-tfree-grant.out` | earlier run (previous tool version a88c2822a0f2): per-function table of a paircl pairing | `e208b466c5120f8c39c81dd34b8eacc3b2b7755b7ef585d13111634ce2db29d5` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/pairtable-tmalloc-grant.out` | earlier run (previous tool version a88c2822a0f2): per-function table of a paircl pairing | `89ff11c850e742b737672f8c890f704f538133f285f3d0c52b288438650bc5f6` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/roots.tsv` | earlier run (previous tool version a88c2822a0f2): root-pair bytecmp verdicts | `13bcb030391c3b9b8a78d9df57b0af2317074568a62fa0bf4a3f22724ffe8862` |
-| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools.sha256` | earlier run (previous tool version a88c2822a0f2): sha256 of every script run | `f379a22eb9c68829430af40db0d450a62ab2407517171f534da3a054b4d818dc` |
-| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/DIFFS.md` | earlier run (previous tool version a88c2822a0f2): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `d1590114258e7837b545a781158ee03a2242f508a4fa2d6f8bc30b6661f50ff3` |
+| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools.sha256` | earlier run (previous tool version a88c2822a0f2): sha256 of every script run | `9178f81592f7311f5ff3cb5d7e86f44c13a3eb1229766dc067a04f8a26124c32` |
+| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/DIFFS.md` | earlier run (previous tool version a88c2822a0f2): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `0ec050cd73deb8994aee853833e7f9631070dc906c4ecb156c0467d9ac6fe6be` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/bytecmp-7daa0e2a03d9.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `d8c4befbf6953ed5c4870ceb64e716095cc5b223d9b02f04b0f8c178ed702820` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/cietable.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `c82414f4b6d78d45d1fc214f8634985143635cdc03e512a7b4f7bee102eaa845` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/closure.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` |
-| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/drvcmp.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `4c3feca0363dcd23a454f19960ac467eb88eb91852afcfea840ca9d34ddea95e` |
+| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/drvcmp.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `65a5a9e4a7039216444478a9774e50f9d9e1afea6a3fd547c0e0300c48f85419` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/jtcheck.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/paircl.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/pairtable.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `c3f983a0289cbbf58e9c5af1858d72bde33c214f9800dd2a886ba7c7c8ae557a` |
-| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/repin_check-9cbc3553c09e.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `15045c02875c3e5ba73c22c6a227559ad447e011b7fb0152679621a543cd3700` |
+| `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/repin_check-9cbc3553c09e.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `c147736606c13165eda5193140a3d1c7ac1ac2bc3aecd864666f13bc04ea0af7` |
 | `earlier/va88c2822a0f2/v7daa0e2a03d9/tools/syms.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `ebf764d5cdf2407a8172a220e5a9ac605a3a95b1b6341abb91bfdc4fb7d4100c` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/cietable.out` | earlier run (previous tool version a88c2822a0f2): parseCIE jump table read entry by entry | `06262d8912cfaecbd1a5a321c15dca29f10b028e56d240aef430ac4982dce871` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/closure-uci-grant.out` | earlier run (previous tool version a88c2822a0f2): by-name closure comparison | `21eae65f8d05ca3f633af1aa66adb4e259c3ea7a7c5f5b9384375b2e9f1de6e5` |
@@ -170,16 +170,16 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `earlier/va88c2822a0f2/v9cbc3553c09e/pairtable-tfree-grant.out` | earlier run (previous tool version a88c2822a0f2): per-function table of a paircl pairing | `7b8c7d0f3ccecfdc5001b7822d216cbeccdeba1cff0553dfa7565eb2a6947057` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/pairtable-tmalloc-grant.out` | earlier run (previous tool version a88c2822a0f2): per-function table of a paircl pairing | `99c561dafc09cfd8db9203c738919791ae2a79d6d0b92bd143afefdfc39067a7` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/roots.tsv` | earlier run (previous tool version a88c2822a0f2): root-pair bytecmp verdicts | `13bcb030391c3b9b8a78d9df57b0af2317074568a62fa0bf4a3f22724ffe8862` |
-| `earlier/va88c2822a0f2/v9cbc3553c09e/tools.sha256` | earlier run (previous tool version a88c2822a0f2): sha256 of every script run | `46aa89abf9ccc01f3d67d282a6dbf49515d606a4767b4c5f46a70b00f900174a` |
-| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/DIFFS.md` | earlier run (previous tool version a88c2822a0f2): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `0f00dfd74bb8aaee7e19c49b81654e4d45c8e581d6c92a9543aab17e92a717ee` |
-| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/bytecmp-1480ca2faea0.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de` |
+| `earlier/va88c2822a0f2/v9cbc3553c09e/tools.sha256` | earlier run (previous tool version a88c2822a0f2): sha256 of every script run | `886352a3844f8a19621cd3d5b34648885b4ff05ac794ca503b434c4de98c7d09` |
+| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/DIFFS.md` | earlier run (previous tool version a88c2822a0f2): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `055929d01b088e536fd46c378736982d80ef0ada0dd111441ba234534bc7f775` |
+| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/bytecmp-1480ca2faea0.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/tools/cietable.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `c82414f4b6d78d45d1fc214f8634985143635cdc03e512a7b4f7bee102eaa845` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/tools/closure.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `b50998fb3bd3db5ec374b380157492a819044f992c3fd895d3cb2f2764578f77` |
-| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/drvcmp.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `a4c8056e896a102b67e1c872ae0b0da02ac08c4387e02dd939594202d735e2d8` |
+| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/drvcmp.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `34cd9df88a680cf5a3d86f9bcbdb3d6d355a9ae5f90fd60288782d0b5e41dd37` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/tools/jtcheck.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `2e2f9c2126b21aa300f44228af1af74298db3c6e196da97b0038c12a3acfebce` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/tools/paircl.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `16e1466be22de053d502d781cae2454b6dd862138a92c0a8c8eaa3b7638de9e4` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/tools/pairtable.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `1429e829dbe650240aee4ec398f59d2be36c883f74d589e637210330c5d0d135` |
-| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/repin_check-9cbc3553c09e.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `15045c02875c3e5ba73c22c6a227559ad447e011b7fb0152679621a543cd3700` |
+| `earlier/va88c2822a0f2/v9cbc3553c09e/tools/repin_check-9cbc3553c09e.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `c147736606c13165eda5193140a3d1c7ac1ac2bc3aecd864666f13bc04ea0af7` |
 | `earlier/va88c2822a0f2/v9cbc3553c09e/tools/syms.py` | earlier run (previous tool version a88c2822a0f2): measurement script (copied; tools.sha256 names it) | `ebf764d5cdf2407a8172a220e5a9ac605a3a95b1b6341abb91bfdc4fb7d4100c` |
 | `images.sha256` | sha256 of every image read | `7ad97a29ec04b722a2b6d915d1489bb01410b37bf019ac65e5741121b8ebfc56` |
 | `inventory/images.sha256` | sha256 of every image read | `16f79f75a64943ed95664f9d1e3c444daf02790c045c37b782c80e7db5c4eb61` |
@@ -190,13 +190,13 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `inventory/summary-egress.out` | inventory summary of one image | `a2bf4967646b49552dc4fead9628a4d9cee4403af2c6d0c25c76e1f0b801a262` |
 | `inventory/summary-uci.out` | inventory summary of one image | `b16c9d652f4258773c737e26b511c8f3c29138903246dccd48eb94eda16b8ea2` |
 | `inventory/summary-wire.out` | inventory summary of one image | `471756ba345c4b543a9d9a6da969fb1f6ebc2bdb4b22f157eaa2288df905afc8` |
-| `inventory/tools.sha256` | sha256 of every script run | `6903a0268a98e269c92b0e1704426734af540d8ed497f71a41747ebf67445da2` |
-| `inventory/tools/DIFFS.md` | each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `54ecd258c615e2cee7563065ad8ccee1f21fc4442ac98d1332307e6e27769e0c` |
-| `inventory/tools/bytecmp-1480ca2faea0.py` | measurement script (copied; tools.sha256 names it) | `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de` |
-| `inventory/tools/drvcmp.py` | measurement script (copied; tools.sha256 names it) | `1b13206c79dd0721a7dfdefa2ab6cff9c2d5d2666920e46e449065ffaa56dd79` |
+| `inventory/tools.sha256` | sha256 of every script run | `571cfbd794ae40b739a08fe645d48a5a15480012915b9f7e70f5f2500b643fa4` |
+| `inventory/tools/DIFFS.md` | each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `35542c449f5c997e44e5be6ab39b3efe8def1539a2bb7d500584ed50f9b5d955` |
+| `inventory/tools/bytecmp-1480ca2faea0.py` | measurement script (copied; tools.sha256 names it) | `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a` |
+| `inventory/tools/drvcmp.py` | measurement script (copied; tools.sha256 names it) | `044fe3193ec9fac1fdc13b3233152b083cb665f34554d43ea91e2d224b25b47b` |
 | `inventory/tools/inventory.py` | measurement script (copied; tools.sha256 names it) | `c4e5592ab63d5d584fce9e0e188faa1e6c384fa51b544481492b87cbc02cfc64` |
-| `inventory/tools/mkdiffs.py` | measurement script (copied; tools.sha256 names it) | `bd50962aa1a601d02cfa593e15dc9e45bb82686258d8e77a0f858327d33eef4d` |
-| `inventory/tools/repin_check-e5487165abb8.py` | measurement script (copied; tools.sha256 names it) | `f268a01b33c56759fc3bef8a840116580ef1cb29eb4fb046f4ea3fd8d480bebc` |
+| `inventory/tools/mkdiffs.py` | measurement script (copied; tools.sha256 names it) | `26746dd0910a041a7232b41c3e59d38273711d5de5925d517eaa566ce188d37a` |
+| `inventory/tools/repin_check-e5487165abb8.py` | measurement script (copied; tools.sha256 names it) | `383c45cb392292dc9a2e7c2dafe5c011d38f4452949e7535dcb52699890d3a02` |
 | `inventory/tools/scrub_out.py` | measurement script (copied; tools.sha256 names it) | `4ee202522d7858dbffb751c5ce50d2c067a19d71359ec4dcd281de88bd71582e` |
 | `inventory/v9cbc3553c09e/inventory-egress.tsv` | earlier run (previous tool version 9cbc3553c09e): per-symbol inventory of one image | `a3632595caadf3b3aed3f36fee51b58e89578783dd717a782758b0decbb9d665` |
 | `inventory/v9cbc3553c09e/inventory-uci.tsv` | earlier run (previous tool version 9cbc3553c09e): per-symbol inventory of one image | `074d22087c11290c66ac0b2a56cbd32b7c35f9cb8a599f322824a02b4542d37b` |
@@ -204,12 +204,12 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `inventory/v9cbc3553c09e/summary-egress.out` | earlier run (previous tool version 9cbc3553c09e): inventory summary of one image | `a2bf4967646b49552dc4fead9628a4d9cee4403af2c6d0c25c76e1f0b801a262` |
 | `inventory/v9cbc3553c09e/summary-uci.out` | earlier run (previous tool version 9cbc3553c09e): inventory summary of one image | `b16c9d652f4258773c737e26b511c8f3c29138903246dccd48eb94eda16b8ea2` |
 | `inventory/v9cbc3553c09e/summary-wire.out` | earlier run (previous tool version 9cbc3553c09e): inventory summary of one image | `471756ba345c4b543a9d9a6da969fb1f6ebc2bdb4b22f157eaa2288df905afc8` |
-| `inventory/v9cbc3553c09e/tools.sha256` | earlier run (previous tool version 9cbc3553c09e): sha256 of every script run | `e81d9609f4fd8be4a2e29f89610e280c5e9d3634909e8a6dd851c6313dee5c37` |
-| `inventory/v9cbc3553c09e/tools/DIFFS.md` | earlier run (previous tool version 9cbc3553c09e): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `cd0fcaaa13dc994428bbe081c423d78418f5ee0daf9978c409b4723e02551d59` |
-| `inventory/v9cbc3553c09e/tools/bytecmp-1480ca2faea0.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de` |
-| `inventory/v9cbc3553c09e/tools/drvcmp.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `a4c8056e896a102b67e1c872ae0b0da02ac08c4387e02dd939594202d735e2d8` |
+| `inventory/v9cbc3553c09e/tools.sha256` | earlier run (previous tool version 9cbc3553c09e): sha256 of every script run | `0bbc13281a2b141129c61358928052477a7dcc7b0ced73e78c55d7829340e5b2` |
+| `inventory/v9cbc3553c09e/tools/DIFFS.md` | earlier run (previous tool version 9cbc3553c09e): each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `7361fa1f53a434291bb644e5420ebe4e59bd4c11f58b3594b2f5d8f93ef32321` |
+| `inventory/v9cbc3553c09e/tools/bytecmp-1480ca2faea0.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a` |
+| `inventory/v9cbc3553c09e/tools/drvcmp.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `34cd9df88a680cf5a3d86f9bcbdb3d6d355a9ae5f90fd60288782d0b5e41dd37` |
 | `inventory/v9cbc3553c09e/tools/inventory.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `c4e5592ab63d5d584fce9e0e188faa1e6c384fa51b544481492b87cbc02cfc64` |
-| `inventory/v9cbc3553c09e/tools/repin_check-9cbc3553c09e.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `15045c02875c3e5ba73c22c6a227559ad447e011b7fb0152679621a543cd3700` |
+| `inventory/v9cbc3553c09e/tools/repin_check-9cbc3553c09e.py` | earlier run (previous tool version 9cbc3553c09e): measurement script (copied; tools.sha256 names it) | `c147736606c13165eda5193140a3d1c7ac1ac2bc3aecd864666f13bc04ea0af7` |
 | `jtcheck-members.txt` | jump / constant-table members checked | `4df0a9a4869ba09c5a3bb867fd9325d5ad748f96bb4d193541c204d8e2ec86c3` |
 | `jtcheck-uci-grant.out` | jtcheck results for the table members | `2a433c0e79371fd56c90f0f63118125168daa23fba27c5cbedc5ad0e03561e9b` |
 | `mk_slice_manifest.py` | this slice's manifest writer | `46c3587f7288b15528a8a673b96e636b821cd1da02f2070f9dba69846c9dfc94` |
@@ -224,19 +224,19 @@ Written by mk_slice_manifest.py (this slice). Start with RECORD.md. The planted-
 | `roots.tsv` | root-pair bytecmp verdicts | `377bd773333a788bbb3bce01b8cd1b7490e0ace6ef594f69a07e8386c1a18895` |
 | `run.sh` | reruns every measurement of the record | `e0f138ce417473b03e3dd0173df69486c85e4d98a9919549ecb19aed9b783dbc` |
 | `settle.tsv` | per-target settlement output | `92dcf5ddce8e2f8febd5dab9c5027f560812822cf1e301436501c0b61c9e3bc9` |
-| `tools.sha256` | sha256 of every script run | `066e40ed6319d5cbfeffb925de8421e6c23634aa871088ec5262a92f001673a7` |
-| `tools/DIFFS.md` | each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `d7d646b61ae9e1ea1e18b706cbf337fe554459c89ee96f548f242966c1f324ba` |
-| `tools/bytecmp-1480ca2faea0.py` | measurement script (copied; tools.sha256 names it) | `0ac2ec8db277b17e34a4a0e35804270157525dbacbc6b0283f95134dbfe129de` |
+| `tools.sha256` | sha256 of every script run | `415c4a274c4f97dd7405bc5126be1455e97a1438355e3a89aa50f5565a5da77e` |
+| `tools/DIFFS.md` | each tool copy: its sha256, the original's sha256 and source, and the diff original -> copy | `c7901ba1bf6a4f4d99af7899307c303c1c460f300e01662becfec79725d3afa3` |
+| `tools/bytecmp-1480ca2faea0.py` | measurement script (copied; tools.sha256 names it) | `4e698c7b06e0c9a0d86ba8dcd6379f87dae5c49401eef64033ab7c7367b9057a` |
 | `tools/closure_strict2.py` | measurement script (copied; tools.sha256 names it) | `21028c256d69b6802aaa3f86f5d4e170dc836a37e8389bf84926aa212372634a` |
-| `tools/drvcmp.py` | measurement script (copied; tools.sha256 names it) | `89ca4b797ed737e4cfef64016d74febd46965baf758b175b446928f0f212e5c4` |
+| `tools/drvcmp.py` | measurement script (copied; tools.sha256 names it) | `195a7d785115490cbcac9789c58704770022c5c8a77a347c1d2cad2e206bb700` |
 | `tools/dupcheck.py` | measurement script (copied; tools.sha256 names it) | `4c08955c12af4db3d5ca86440ed62e603e9d3a71aecf0a1c1b09f03828fe66fd` |
 | `tools/escape.py` | measurement script (copied; tools.sha256 names it) | `9effe4edc51f0815cb6231c52503f39d0f840dc471b4b8966e2bad7201d96ccd` |
-| `tools/jtcheck.py` | measurement script (copied; tools.sha256 names it) | `3e1e6b8fe5ed8983f0d3f36a645124436ace925baa7ec764ae83c543d1bab3b8` |
+| `tools/jtcheck.py` | measurement script (copied; tools.sha256 names it) | `d68518d4390a3c2afa7e8d73f4b63fedbc9c3f2c80e3d5cd10f894b4fece018c` |
 | `tools/mkaccept.py` | measurement script (copied; tools.sha256 names it) | `577f8b2aa016bbd95add275c8bc8efd963ef701f07d989a265b4ad5b46e3418e` |
-| `tools/mkdiffs.py` | measurement script (copied; tools.sha256 names it) | `2f73f92e043a236ee80aee26e9135e130ad51124172c7feba4a48fb0cc2c0abc` |
+| `tools/mkdiffs.py` | measurement script (copied; tools.sha256 names it) | `ebabd7806a083bb95b016b4602459a50f34c316a9c0982203b844201728992ea` |
 | `tools/otherrows.py` | measurement script (copied; tools.sha256 names it) | `cffff72c9ebef3f91cd39266f1a52715422fc146bd1354a465678b5ae5bcd7ef` |
 | `tools/paircl.py` | measurement script (copied; tools.sha256 names it) | `e6df5ed4dd8b1a2b934b36b05b345442e5552935e65912c16b221f8e36305d4a` |
-| `tools/repin_check-4c05cadaeba3.py` | measurement script (copied; tools.sha256 names it) | `b66e5b0528db47c8eabe7a43b5e0ba8cc4ef428b48669eba335532036c8963c8` |
+| `tools/repin_check-4c05cadaeba3.py` | measurement script (copied; tools.sha256 names it) | `6fe95faa7543c115a5f1a3e2ee4e9daf13642218695734484ab3bcaf5defba8b` |
 | `tools/scrub_out.py` | measurement script (copied; tools.sha256 names it) | `4e4f54a60d9fd41143a4d6c4700b987919afe72a863cd4c658210f350066eb44` |
 | `tools/settle.py` | measurement script (copied; tools.sha256 names it) | `fbc54a9bdbc129380067f100315db55c87d4d951d9f079693c6c08e8f0f06b41` |
 | `tools/strictcmp2.py` | measurement script (copied; tools.sha256 names it) | `5f6c05791a3ffcf6d4cd35ddbda03675a3ed9b274a07169e2292a7c36b0d8bbc` |

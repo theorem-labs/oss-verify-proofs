@@ -5,35 +5,36 @@
    proofs/cgif/cgif_file_fuzzer/lib/YCbp.v), at the calloc contract of lib/Reusable/YGCalloc.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_decode/lib/Reusable/YCbpCalloc.v; 108 of its 127 lines of code are new or changed and 117 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the 2026-10 licence line above and the 2026-11 made-from line below it are not this file's: the 2026-10 one is, word for word, the 2026-10 line of Reusable/YCbpCalloc.v in this library and in libreac/fuzz_decode, and describes that file, and the line ranges it gives for aj_malloc_at04 in Reusable/YCbq.v and amalloc04_rule_triv in Reusable/YCbp.v are not those declarations' lines in this library; the made-from line names libreac/fuzz_decode's Reusable/YCbpCalloc.v as this file's source and compares this file with it. This file is libreac/fuzz_decode's Reusable/YGCalloc.v, which has no licence lines, with, among its changes, the module paths of three of its five Require lines changed (3 of its 127 lines of code; none left out), a few words of three of its comment lines changed, and the changes that follow. One comment of this file named lib/A/ACfn.v and lib/A/ACh1.v, which this library lacks, said that the meta region enters the program contract and the frame invariant, and said that decode's program lane carries it; it now says that in fuzz_link neither lib/A/Prog/LinkEntry.v's tfib_lib_pre_x / tfib_lib_post_x nor lib/A/AD1u.v's FINV states it, and that lib/Reusable/YE01.v's ameta_inv_kept is applied by no file of this library. The comment that gives the two call sites of Allocate the premises were measured from, asan_malloc A 0x31218 and asan_calloc A 0x31c24, said they were in this image; it now says that they are fuzz_decode's image A's, as the table below says of every address it gives. The comment on cdepth no longer calls cgif's Hbot the same per-call bound: it gives that bound, which has cgif's stack constants for cdepth. The comments on the call rule and on its template amalloc04_rule no longer call acalloc04_rule amalloc04_rule conjunct for conjunct, and the comment on the in-range arm no longer calls its premises the malloc contract's: they give amalloc04_rule and the malloc contract as the shape and the form these follow. The comment on name resolution said that this library's lib/A/DecodeCalloc.v reaches PropExec through AB1v, which it does not; it now names fuzz_decode's lib/A/DecodeCalloc.v, which reaches it through DecodeTFIB, as the file the check was made beside. Twenty-seven line references of its comments named other lines and are corrected: twenty-four into this library's Reusable/YG0d.v, YA0n.v, YG0n.v, YG00.v, YCbp.v, YCbq.v and YC5d.v, one into lib/A/AllocGcgif.v, where it named a file AllocG.v that holds neither ARX_cgif nor rpre_cgif, one into cgif_file_fuzzer's lib/YC5d.v and one into LPS's LinuxProcessSem/State.v; thirteen of them, those into Reusable/YG0d.v, YG00.v and lib/A/AllocGcgif.v and four of those into YCbq.v, now name what they cite in place of a line number, and the other fourteen point at the lines they name. Three more references, into A/AB1w.v, YC5d.v and tcpreplay/fuzz_services's aleaf/A1IcptCalloc.v, a file that main no longer has, name what they cite where they gave line numbers. The comment on the in-range arm now says that the malloc contract it cites is this library's Reusable/YG0d.v's. The comments no longer name a Prop aallocate_realizesP or a stack-buffer parameter sbuf, which this file lacks, and give the Allocate statement the phase-1 claim takes as YGAlloc's; they no longer say that the walk layer, YCbq and YC5d, is not yet beside this file, nor that the cgif instantiation takes all that lib/Reusable can give. *)
 (* The runtime contract of the ASan interceptor of calloc, as a THIN CALLER WALK over the runtime's
    Allocator::Allocate contract, in the core form of cgif_file_fuzzer's malloc contract and malloc CALL RULE
-   (Reusable/YG0d.v:253-260 amalloc_realizes over :243-252 malloc_leaf and :225-233 acall_pre;
-   Reusable/YC5d.v:56-70 amalloc04_rule, the form a walk consumes; the world-indexed Reusable/YA0n.v:34 SRr
-   through Reusable/YG0d.v:67 amreal, Reusable/YG0n.v:489 AR and Reusable/YG0n.v:17 aview).
+   (Reusable/YG0d.v amalloc_realizes over malloc_leaf and acall_pre;
+   Reusable/YC5d.v:56-74 amalloc04_rule, the form a walk consumes; the world-indexed Reusable/YA0n.v:38 SRr
+   through Reusable/YG0d.v amreal, Reusable/YG0n.v:534 AR and Reusable/YG0n.v:19 aview).
 
    cgif's allocator model has malloc and free but no calloc (its plain and ubsan calloc lemmas are vacuous:
-   lib/YN33.v:18, lib/UN33.v:18; lib/A names only the symbol address, A/AB1w.v:479 tfib_A_calloc), so this
+   lib/YN33.v:18, lib/UN33.v:18; lib/A names only the symbol address, A/AB1w.v tfib_A_calloc), so this
    contract is new.  It is written once and unit-generically: the malloc tree, the call precondition, the
-   realization relation, the leaves, the trace universe, the stack-buffer predicate, the journal, the kept-frame
+   realization relation, the leaves, the trace universe, the journal, the kept-frame
    predicate and the meter are Section Variables, as a Theorem Labs lane's realloc kit abstracts its own
    (proofs/cgif/cgif_rgb_fuzzer/lib/ReallocP.v on a working branch: segs, B, U,
    mt, cpre, rpre, areal, rleaf, mleaf), so a second unit instantiates the same text at its own model.
-   [*_cgif] below instantiates what can be instantiated from this unit's lib/Reusable today: YG00.malloc,
+   [*_cgif] below instantiates, among others, YG00.malloc,
    YG0d.acall_pre, YG0d.amreal, YG0d.malloc_leaf.
 
    calloc gets NO second copy of Allocate.  asan_calloc calls the very same
    Allocator::Allocate(size, 8, stack, FROM_MALLOC, can_fill) that asan_malloc calls, with one argument changed
-   (can_fill = false), and then zeroes the block.  So [aallocate_realizesP] below is the Allocate contract as a
-   Section-level Prop, and [acalloc_of_allocateP] is the phase-1 claim the walk discharges:
+   (can_fill = false), and then zeroes the block.  So [acalloc_of_allocateP] below is the phase-1 claim the walk
+   discharges:
 
-       aallocate_realizesP alloc_pc -> acalloc_realizesP pc pc0
+       cmax <= PRIM_MAX -> YGAlloc.aalloc_prim_realizes ... alloc_pc ... -> acalloc_realizesP pc pc0 cmax cdepth
 
    the interceptor's prologue, the unwind, the argument marshalling, the zero fill and the epilogue, over an
-   abstract Allocate.  When a Theorem Labs lane's frame-generic Allocate statement (milestone M1 of
-   a working branch) lands, [aallocate_realizesP] is replaced by it: nothing else in this file
-   changes, because every consumer takes it as that one hypothesis.  At 2026-10-28 21:05Z that branch carries the
+   abstract Allocate.  A Theorem Labs lane's frame-generic Allocate statement (milestone M1 of
+   a working branch), copied into lib/Reusable/YGAlloc.v, is that Allocate.
+   At 2026-10-28 21:05Z that branch carries the
    realloc P forms (ReallocP.v) and no Allocate statement, so the shape below is this lane's, measured from the
-   two call sites that reach Allocate in this image (asan_malloc A 0x31218, asan_calloc A 0x31c24): the allocator
+   two call sites that reach Allocate in fuzz_decode's image A (asan_malloc A 0x31218, asan_calloc A 0x31c24): the allocator
    instance base, the size, the alignment, the stack object, the AllocType and can_fill in a0..a5, the entry sp
    and the return pc of the caller's frame left abstract in [cpre], and the callee-saved registers carried as
    atoms by the leaf's [aregs_preserved].
@@ -42,12 +43,12 @@
    that allocates nothing.  Nothing else of the allocator differs, so the allocator-state post of the in-range arm
    IS cgif's malloc post at n = nm * sz: the same block table, the same unpoisoned user bytes and poisoned
    redzones, the same chunk header, the same ONE allocation event (calloc ticks once, as malloc does: the tree is
-   [mt (nm * sz) tr], whose head at mt = YG00.malloc is YG00.v:411 [tick]), and the allocation-refusal case
+   [mt (nm * sz) tr], whose head at mt = YG00.malloc is YG00.v [tick]), and the allocation-refusal case
    exactly as cgif's malloc contract states it.  [acalloc04_rule] is the call-rule form of the same thing, in
    amalloc04_rule's shape: its post states [4096 <= res], so a walk refutes the caller's abort-on-NULL branch at a
    calloc site exactly as it does at a malloc site (cgif derives that from the realizes form in
-   YCbp.v:30-38 amalloc04_rule_triv = YCbq.v:1550-1632 aj_malloc_at04, where NULL is refuted at :1602-1604 from
-   :1591 atok_apath_flag and :1586 ml_malloc_ns over :1589 amreal_SRr04; a kernel answer of 0 ends the path as a
+   YCbp.v:29-37 amalloc04_rule_triv = YCbq.v:1561-1643 aj_malloc_at04, where NULL is refuted from
+   atok_apath_flag and :1597 ml_malloc_ns over :1600 amreal_SRr04; a kernel answer of 0 ends the path as a
    REFUSAL, not as a NULL return).
 
    What is NOT stated here, and why.  The allocation-size-too-big path is Allocate's, not calloc's: image A
@@ -71,15 +72,15 @@
    | conjunct of the contract | machine fact (image A; image B is the same code at +0x4c) |
    |---|---|
    | [acalloc_realizesP] / [acalloc04_rule] start at the trampoline, as cgif's malloc contract starts at pc_wrap_malloc | A 0x51f68 `j 0x52364` |
-   | [pc0], the pc the allocation's stack trace records | A 0x52434 `jal 0x72a08 <StackTrace::GetCurrentPc>`; the recorded pc is its return address A 0x52438 = interceptor + 0xd4, the form of mbedtls/fuzz_pkcs7 AHeap/AW_CallocA.v:27 A_PC_CALLOC (entry + 0xd4) and of tcpreplay/fuzz_services aleaf/A1IcptCalloc.v:64 PC0 |
-   | the call trace is the fast frame-pointer unwind ([call_trace] in the realizes form, [ctrace0] in the call rule, as YC5d.v:66 uses call_trace0) | A 0x52368 `sd ra, 0x7e8(sp)`, A 0x5236c `sd s0, 0x7e0(sp)`, A 0x52388 `addi s0, sp, 0x7f0`: ra and the caller's s0 are saved and s0 becomes this frame's pointer, exactly as the malloc interceptor does (A 0x5213c..0x52148); A 0x52490 `jal 0x59e44 <BufferedStackTrace::UnwindImpl>` fills the buffer |
+   | [pc0], the pc the allocation's stack trace records | A 0x52434 `jal 0x72a08 <StackTrace::GetCurrentPc>`; the recorded pc is its return address A 0x52438 = interceptor + 0xd4, the form of mbedtls/fuzz_pkcs7 AHeap/AW_CallocA.v:27 A_PC_CALLOC (entry + 0xd4) and of tcpreplay/fuzz_services aleaf/A1IcptCalloc.v PC0 (a file that main no longer has) |
+   | the call trace is the fast frame-pointer unwind ([call_trace] in the realizes form, [ctrace0] in the call rule, as YC5d.v:65 uses call_trace0) | A 0x52368 `sd ra, 0x7e8(sp)`, A 0x5236c `sd s0, 0x7e0(sp)`, A 0x52388 `addi s0, sp, 0x7f0`: ra and the caller's s0 are saved and s0 becomes this frame's pointer, exactly as the malloc interceptor does (A 0x5213c..0x52148); A 0x52490 `jal 0x59e44 <BufferedStackTrace::UnwindImpl>` fills the buffer |
    | the ASTACK = 16384 stack room premise | A 0x52364 `addi sp, sp, -0x7f0` + A 0x5238c `addi sp, sp, -0x70`: 2144 bytes, and the entry takes 48 more (A 0x31bd4 `addi sp, sp, -0x30`) |
    | nm in a0, sz in a1 | A 0x52398 `mv s2, a0` (nm), A 0x52394 `mv s1, a1` (sz); handed on unchanged at A 0x5249c-0x524a0, A 0x524a4 `jal 0x31bd4` |
    | overflow test: the overflow arm is taken exactly when the 64-bit product overflows | A 0x31bf4 `mulhu a2, a1, a0`, A 0x31bf8 `bnez a2, 0x31c64`; sz = 0 short-circuits to the in-range arm (A 0x31bf0 `beqz a1, 0x31bfc`) |
    | in-range size is the 64-bit product nm * sz | A 0x31bfc `mul s0, a1, a0`, passed as a1 of Allocate (A 0x31c18 `mv a1, s0`) |
-   | [aallocate_realizesP]'s register premises, read at calloc's call of Allocate | a0 = the allocator instance base [inst]: A 0x31c00 `auipc a0, 0x6c` + A 0x31c08 `addi s2, a0, -0x4a8` = 0x9d758 `__asan::instance` (3632 bytes, the size [asyms_areas] gives [as_inst B]), A 0x31c14 `mv a0, s2`; a1 = the size (above); a2 = 8 (A 0x31c04 `addi a2, zero, 8`); a3 = the BufferedStackTrace the unwinder filled (A 0x31c1c `mv a3, s1`); a4 = 1 = FROM_MALLOC (A 0x31c0c `addi a4, zero, 1`); a5 = 0 = can_fill FALSE (A 0x31c20 `mv a5, zero`) |
+   | YGAlloc.alloc_pre's register premises, read at calloc's call of Allocate | a0 = the allocator instance base [inst]: A 0x31c00 `auipc a0, 0x6c` + A 0x31c08 `addi s2, a0, -0x4a8` = 0x9d758 `__asan::instance` (3632 bytes, the size [asyms_areas] gives [as_inst B]), A 0x31c14 `mv a0, s2`; a1 = the size (above); a2 = 8 (A 0x31c04 `addi a2, zero, 8`); a3 = the BufferedStackTrace the unwinder filled (A 0x31c1c `mv a3, s1`); a4 = 1 = FROM_MALLOC (A 0x31c0c `addi a4, zero, 1`); a5 = 0 = can_fill FALSE (A 0x31c20 `mv a5, zero`) |
    | that it is the SAME Allocate asan_malloc calls, so no second copy is stated | asan_malloc A 0x311f0 sets the same a0 (A 0x31204 auipc + A 0x31210 `addi a0, a0, 0x554` = 0x9d758), a2 = 8 (A 0x31208), a4 = 1 (A 0x3120c) and calls A 0x31218 `jal 0x3124c`; its only difference is a5 = 1 (A 0x31214 `addi a5, zero, 1`), can_fill TRUE |
-   | ONE allocation event (tick) | the single Allocate call above; the tree is [mt (nm * sz) tr], whose head is YG00.v:411 `tick` |
+   | ONE allocation event (tick) | the single Allocate call above; the tree is [mt (nm * sz) tr], whose head is YG00.v `tick` |
    | the user bytes come back zero, over the FULL requested size n = nm * sz | the memset is called with a2 = n: A 0x31c54 `mv a2, s0` (s0 = nm * sz from A 0x31bfc), a1 = 0 (A 0x31c50 `mv a1, zero`), a0 = the block (A 0x31c4c `mv s1, a0`), through the variable `__interception::real_memset` at 0x9abc0, whose address the GOT slot 0x98d60 holds (A 0x31c40 auipc + A 0x31c44 `ld a1, 0x120(a1)` load the GOT slot, A 0x31c48 `ld a3, 0(a1)` loads the variable, A 0x31c58 `jalr a3`; the variable holds 0x92474, the image's memset) |
    | the memset runs ONLY for a primary-allocator block; a secondary (mmap) block is zero already | A 0x31c2c `ld a1, 0x20(s2)` (instance + 0x20 = the primary space base), A 0x31c30 `bltu a0, a1, 0x31c7c` -> skip; A 0x31c34 `slli s3, s3, 0x25` (2 ^ 37 = the primary space size), A 0x31c38 `add a1, a1, s3`, A 0x31c3c `bgeu a0, a1, 0x31c7c` -> skip. So the walk takes two branches to one post: primary, where the zero comes from the memset; secondary, where it comes from the fresh mmap pages the model's KMmapSec grant maps |
    | the overflow arm allocates nothing and returns NULL | A 0x31c64..0x31c70: `jal 0x5df50 <AllocatorMayReturnNull>`, `beqz a0, 0x31c98`; on the non-zero arm A 0x31c74 `jal 0x6be1c <SetErrnoToENOMEM>` then A 0x31c78 `mv a0, zero` and the epilogue A 0x31c7c..0x31c94 `ret`. Allocate is not reached on this path, so no tick and no depot trace |
@@ -87,19 +88,20 @@
    | errno = ENOMEM on the overflow arm | A 0x6be1c..0x6be2c `jal <__errno_location>` then `addi a1, zero, 0xc`, `sw a1, 0(a0)`: 12 = ENOMEM, written as a 4-byte word |
    | the epilogue restores ra, s0-s6 and sp and returns to the caller | A 0x524a8..0x524d0 (`ld ra, 0x7e8(sp)` .. `ret`), the [acall_post] / [kept] register and frame conjuncts |
 
-   No AddrHashMap meta-region premise.  cgif's malloc SITE rule does not carry one either: YC5d.v:56-70
+   No AddrHashMap meta-region premise.  cgif's malloc SITE rule does not carry one either: YC5d.v:56-74
    amalloc04_rule's premises are the journal, the size and room bounds, the sp / stack-room / gp / tp / ra
    facts, st_nev < EV_MAX, chain_pre, the trace in the universe and the meter, and the call precondition it
-   rests on (YG0d.v:225-233 acall_pre) adds only AR, aregime and qmeter.  The meta region enters one level up,
-   in the program contract and the frame invariant (A/ACfn.v:45 and :56 tfib_lib_pre_x / tfib_lib_post_x,
-   A/AD1u.v:62 FINV), and is carried across a site by ameta_inv_kept (A/ACh1.v:310).  For this chain it is also
+   rests on (YG0d.v acall_pre) adds only AR, aregime and qmeter.  The meta region enters one level up,
+   where a program contract or a frame invariant states it; in fuzz_link neither states it (lib/A/Prog/LinkEntry.v's
+   tfib_lib_pre_x / tfib_lib_post_x, A/AD1u.v's FINV), and Reusable/YE01.v's ameta_inv_kept, which carries it across
+   a site, is applied by no file of this library.  For this chain it is also
    unreachable: every call the three functions make is to TryAsanInitFromRtl, GetMallocContextSize,
    StackTrace::GetCurrentPc, BufferedStackTrace::UnwindImpl, asan_calloc, Allocator::Allocate,
    AllocatorMayReturnNull, SetErrnoToENOMEM, ReportCallocOverflow or DlSymAllocator::Callocate, and the only
    indirect call in the chain is A 0x31c58 `jalr a3`, whose target it reads from the variable
    `__interception::real_memset` at 0x9abc0 (reached through the GOT slot 0x98d60), which holds the image's
-   memset 0x92474; no path reaches a metadata lookup, a refcount or a lock.  decode's
-   program lane carries the invariant for the contract that consumes this rule.
+   memset 0x92474; no path reaches a metadata lookup,
+   a refcount or a lock.
 
    Not taken from the machine code and NOT premises of this contract: that the runtime is initialized
    (A 0x5239c `jal <TryAsanInitFromRtl>`, A 0x523a0 `beqz a0` -> the DlsymAlloc arm at A 0x52400), which the
@@ -120,12 +122,12 @@
      `0 <= nm`, `0 <= sz` and `nm * sz < MALLOC_MAX`;
    - cgif_rgb_fuzzer lib/ReallocP.v (a working branch): the Section-variable shape
      and the P-suffix naming;
-   - cgif_file_fuzzer lib/YC5d.v:56-70 amalloc04_rule: the call-rule shape of [acalloc04_rule], conjunct for
-     conjunct, with n = nm * sz and the zero conjunct added. *)
+   - cgif_file_fuzzer lib/YC5d.v:56-74 amalloc04_rule: the call-rule shape of
+     [acalloc04_rule]. *)
 (* Name resolution (the SHADOWED-NAME hazard: lib/Lib/PropExec.v also defines getr, mkst and seg_rom, and its
    mkst empties the FP registers).  This file imports no lib/Lib module, so its getr / mkst / seg_rom are
    YK11's, the ones YG0d's cfg_at uses.  Checked by printing the elaborated statements in a scratch file beside
-   lib/A/DecodeCalloc.v (which does reach PropExec, through AB1v): Locate shows both constants in scope
+   libreac/fuzz_decode's lib/A/DecodeCalloc.v (which does reach PropExec, through DecodeTFIB): Locate shows both constants in scope
    there, and the printed body of acalloc04_rule reads
    `YA0n.SRr segs W {| Run.cfg_ms := YK11.mkst regsT (Z_to_bv 64 pc) memT (YK11.seg_rom segs); ... |}` and
    `YK11.getr regsT ...` throughout. *)
@@ -153,8 +155,8 @@ Definition PRIM_MAX : Z := 64512.
    Allocate's entry sp (the wrapper's frame plus asan_calloc's).  a Theorem Labs lane's Allocate statement asks
    ly_bot ly < sp at Allocate's entry (YGAlloc.v alloc_pre), and the unit's call precondition gives that bound
    only at the wrapper's entry, so the claim carries `ly_bot ly + cdepth < sp`, which the program-level caller
-   discharges per call site (cgif carries the same per-call bound at its program level, A/ACjy.v:211 Hbot). *)
-(* ENOMEM is LPS's (LinuxProcessSem/State.v:557, = 12), the value SetErrnoToENOMEM stores
+   discharges per call site (cgif carries a bound of this form at its program level, A/ACjy.v:211 Hbot, ly_bot ly + TNEWGIFX_STK < spZ regs + ASTACK). *)
+(* ENOMEM is LPS's (LinuxProcessSem/State.v:600, = 12), the value SetErrnoToENOMEM stores
    (A 0x6be28 `addi a1, zero, 0xc`). *)
 
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
@@ -218,7 +220,7 @@ aleaf ly S W regs mem md n r W' c' /\ calloc_zeroed W' c' n.
 
 (* The in-range arm: at the trampoline [pc], with nm in a0 and sz in a1 and the product within the allocator's
    room, the run realizes the malloc tree at n = nm * sz and lands in calloc's leaf.  Premises, and the refusal
-   case, are cgif's malloc contract's (YG0d.v:253-260) with n = nm * sz. *)
+   case, follow the form of cgif's malloc contract, as this library's Reusable/YG0d.v amalloc_realizes states it. *)
 Definition acalloc_realizesP (pc pc0 cmax cdepth : Z) : Prop :=
 forall ly S W regs mem md nm sz ch,
 cpre ly S W regs mem md ch ->
@@ -241,17 +243,17 @@ ALLOC_ALIGN AT_FROM_MALLOC CF_CALLOC ->
 acalloc_realizesP pc pc0 cmax cdepth.
 
 (* ------------------------------------------------------------------------------------------------------------
-   calloc's call rule, the form a walk consumes (YC5d.v:56-70 amalloc04_rule, conjunct for conjunct).  Its post
+   calloc's call rule, the form a walk consumes (the shape of YC5d.v:56-74 amalloc04_rule).  Its post
    states [4096 <= res]: the caller's abort-on-NULL branch at a calloc site is refuted exactly as at a malloc
    site, and a kernel answer of 0 ends the path as a refusal rather than as a NULL return. *)
 
-(* YCbq.v:316 call_trace0's text.  It is stated here so that this file needs no file of the walk layer; at
+(* YCbq.v:326 call_trace0's text.  It is stated here so that this file needs no file of the walk layer; at
    mt = YG00.malloc and the unit's journal it is convertible with YCbq's. *)
 Definition ctrace0 (pc0 : Z) (regs : bvmap 5 word) (ch : list (Z * Z * Z)) : list Z :=
 unwind_of_chain pc0 ((spZ regs, raZ regs, s0Z regs) :: ch).
 
-(* The walk's journal and kept-frame predicate ([ajournal segs B] and [acall_kept segs B] of YCbq.v:349 and
-   :823 instantiate them), and the meter ([mo_ok MT], [mo_le MT], [mo_malloc MT] of YC5d.v:17-20). *)
+(* The walk's journal and kept-frame predicate ([ajournal segs B] and [acall_kept segs B] of YCbq.v
+   instantiate them), and the meter ([mo_ok MT], [mo_le MT], [mo_malloc MT] of YC5d.v). *)
 Variable journal : Z -> Z -> list (Z * Z) ->
 alayout -> astate -> world segs -> (word -> option byte) -> Model -> list (Z * Z) ->
 alayout -> astate -> world segs -> (word -> option byte) -> Model -> Z -> Prop.
@@ -325,12 +327,12 @@ areal _ (YG00.ret PNull S) W
 End p.
 
 (* The instantiation at this unit's own allocator model and predicates (cgif_file_fuzzer's, in lib/Reusable).
-   [sbuf] stays a parameter (a Theorem Labs lane's M1 fixes the BufferedStackTrace's shape), and the call rule's journal, kept
-   and meter stay parameters until the unit's walk layer (YCbq, YC5d) is relocated beside these files. *)
+   The call rule's journal, kept
+   and meter stay parameters. *)
 Section q.
 Variable segs : list Segment.
 Variable B : asyms.
-(* cgif's instantiation of the Allocate statement's parameters (AllocG.v:136-139's ARX_cgif / rpre_cgif, with
+(* cgif's instantiation of the Allocate statement's parameters (lib/A/AllocGcgif.v's ARX_cgif / rpre_cgif, with
    the image's allocator instance as a parameter because it is a per-image address). *)
 Definition ARX_cgif (inst : Z) (inst' : Z) (ly : alayout) (S : astate) (W : world segs)
 (mem : word -> option byte) (md : Model) : Prop :=

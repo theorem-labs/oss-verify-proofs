@@ -398,7 +398,7 @@ Proof.
   1: exact (so_pristine_frame _ _ SOP AG1).
   1: reflexivity. 1: reflexivity. 1: reflexivity.
   1: exact (fd1_of_G_std _ _ _ HG).
-  1: exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* port727: the stdio call's far-end reader *)
+  1: exact (minv_reader _ (kl_minv _ _ _ HKL)).   (* the stdio call's far-end reader *)
   1: exact Hh. 1: exact Hl. 1: exact T0.
   intros regs' M2 KCS FM SOW.
   assert (RI2 : run_inv 0 own M2 s mo) by (eapply run_inv_fm; [exact RI1 | exact FM | exact so_regions_fp]).
@@ -727,7 +727,7 @@ Proof.
       lazymatch goal with |- Q (MS _ _ _ _ _ ?mx _) => eapply (HK mx) end; try eassumption. split; assumption.
 Qed.
 
-(* Tier-2b port: the payload copy's malloc is always served, so its NULL exit is not an execution of the
+(* the payload copy's malloc is always served, so its NULL exit is not an execution of the
    filtered run. *)
 Definition T_run (n : nat) : ShapeAlg.TSet := T_succ n.
 

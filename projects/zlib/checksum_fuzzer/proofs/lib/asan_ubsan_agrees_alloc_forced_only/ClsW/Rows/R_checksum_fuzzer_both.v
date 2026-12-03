@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** (JOB 1 PART B): the six classifier rows of checksum_fuzzer / both from cls_accepts_all.
 
     World of record: zlib-85kb-rcp-c0dd-r2-clf: every Cla_ / Clb_ module there is the

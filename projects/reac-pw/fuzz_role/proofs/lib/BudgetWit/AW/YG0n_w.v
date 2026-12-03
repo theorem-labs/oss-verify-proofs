@@ -6,6 +6,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_knock/lib/Reusable/YG0n.v (fuzz_knock's released ASan tree); module paths changed to reac-pw/fuzz_role. *)
 (* Modified by Theorem Labs, 2026-11: made from Reusable/YG0n.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reserved tail past the image's segments (the vvar/vDSO pair) and the maps' freedom from it; the run's segments with the kernel-installed vDSO text); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: where Record ALedger drops al_limit, its comment now calls Reusable/YG08.v's meter_room, mroom_slack and rroom_slack the three released lemmas that read the field by name, and gives Reusable/YG0n.v's ALedger_same and Reusable/YG0h.v's ALedger_kept, among others, as proofs that pass it on by position. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
@@ -425,9 +426,9 @@ region_free rx (w64 (ly_Q ly)) (w64 kPtrArrayResv) = true /\
 region_free rx (w64 (ly_prim ly)) (w64 kPrimResvSize) = true.
 Record ALedger (S : astate) (md : Model) : Prop := {
 al_img : forall sg, In sg segs -> fst (ly_img ly) <= Z.of_N (seg_base sg) /\ Z.of_N (seg_base sg) + Z.of_N (seg_size sg) <= fst (ly_img ly) + snd (ly_img ly);
-(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Its released readers, Reusable/YG08.v's
-   meter_room, mroom_slack and rroom_slack, are on the allocator's growth path, which the usage path does not
-   take; they are not twinned here. *)
+(* Theorem Labs, 2026-11: no al_limit clause (Reusable/YG0n.v's ASAN_VM_LMIN <= vm_limit). Three released lemmas of fuzz_role read al_limit by name: meter_room, mroom_slack and rroom_slack of Reusable/YG08.v,
+   all on the allocator's growth path, which the usage path does not take; no file under lib/BudgetWit twins them. Naming is not the only way a proof reads the clause: Reusable/YG0n.v's ALedger_same and Reusable/YG0h.v's
+   ALedger_kept, among others, destruct an ALedger and rebuild it with constructor, so they pass al_limit on by position, and the ALedger_same of this file does the same for a record without it. *)
 (** The tail of the reservations past the image's own, as [res_tail_ok] bounds it.  The
     record keeps its arity, so every [destruct L as [L1 .. L15]] is unaffected. *)
 al_reserved : exists rx : list (word * word),

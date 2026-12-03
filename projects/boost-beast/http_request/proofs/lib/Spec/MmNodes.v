@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -747,7 +748,7 @@ Proof.
       * unfold with_mmap_destroyed. rewrite m_halted_vm_forget_range, m_halted_with_vmmaps.
         auto using mminv_vm_forget_range, mminv_with_vmmaps.
   - apply (syscall_spec_215 (pure_input 215 [Z_to_bv 64 addr; Z_to_bv 64 len]) mo _ eq_refl) in H. cbn [in_arg in_args nth pure_input] in H.
-    (* 08b1429: [mmsafe]'s munmap case carries EIGHT conjuncts (MmNodes.v:102-111) —
+    (* 08b1429: [mmsafe]'s munmap case carries EIGHT conjuncts (MmNodes.v:104-113) —
        the map_has plus the three ledger facts.  Naming five leaves MH bound to the
        whole bundle.  Same widening as the sibling site above. *)
     cbn [mmsafe] in SF. destruct SF as (AL & A0' & Hl & AH & MH & MPOS & MEQ & MDIS). rewrite TASK_SIZE_val in AH.
@@ -759,10 +760,10 @@ Proof.
        revision - "215 joined the injected family, so munmap_spec now offers an
        errno refusal beside the unmap, exactly as 222 and 226 already did"
        (RelSpec.v:390-392) - so it answers a DISJUNCTION.  This consumer still
-       handed the whole disjunction to [Ok_inj], which is the farm's
+       handed the whole disjunction to [Ok_inj], which is the build cluster's
        "Unable to apply lemma ... on hypothesis of type (exists e, In e
        munmap_errnos /\ ...) \/ ..." at :755.  Case on it first, as the 222 and
-       226 sites in this same proof do at :731, :734, :741 and :763. *)
+       226 sites in this same proof do at :735, :738, :745 and :776. *)
     destruct H as [(e & _ & E)|E]; apply Ok_inj in E as (_ & -> & ->); [auto|].
     unfold with_mmap_destroyed. rewrite m_halted_vm_forget_range, m_halted_with_vmmaps.
     auto using mminv_vm_forget_range, mminv_with_vmmaps.
@@ -896,20 +897,20 @@ Proof.
              [| lia| unfold page_size; exact AL| lia| exact RF| exact MC].
            destruct S as [(e & _ & E)|[E|(e & _ & E)]]; discriminate E.
       * apply (syscall_spec_215 (pure_input 215 [Z_to_bv 64 addr; Z_to_bv 64 len]) mo _ eq_refl) in S. cbn [in_arg in_args nth pure_input] in S.
-        (* [mmsafe]'s NMunmap case carries EIGHT conjuncts (:102-111): the
+        (* [mmsafe]'s NMunmap case carries EIGHT conjuncts (:104-113): the
            map_has plus the three ledger facts 08b1429 added.  Naming five left
            MH bound to the whole remaining bundle, so [exact MH] at :900 could
-           not be the map_has the lemma wants.  Same widening as :750. *)
+           not be the map_has the lemma wants.  Same widening as :754. *)
         cbn [mmsafe] in SF. destruct SF as (AL & A0' & Hl & AH & MH & MPOS & MEQ & MDIS). rewrite TASK_SIZE_val in AH.
         assert (PG : len <= pgup len) by (unfold pgup, page_round_up_Z, page_size; Z.div_mod_to_equations; lia).
         apply (munmap_exact_outcome (wz addr) (wz len) _ mo _ ltac:(unfold wz; rewrite unsigned_wz by lia; unfold page_size; exact AL)
                  ltac:(unfold wz; rewrite w_is0_wz by lia; apply Z.eqb_neq; lia)) in S; unfold wz; rewrite ?unsigned_wz by lia; fold (pgup len);
           (* SECOND site of the :755 cause, found by the verdict
-             of a farm round advancing this file from :755 to :900:
+             of a build-cluster round advancing this file from :755 to :900:
              [munmap_exact_outcome] (RelSpec.v:393-403) answers a DISJUNCTION
              since 215 joined the injected family, and [discriminate] on a
-             disjunction is the farm's "No primitive equality found".  Case on
-             it first, as :884, :886 and :894 do for 222. *)
+             disjunction is the build cluster's "No primitive equality found".  Case on
+             it first, as :888, :890 and :898 do for 222. *)
           [destruct S as [(e & _ & E)|E]; discriminate E| rewrite TASK_SIZE_val; lia| exact MH].
       * apply (syscall_spec_226 (pure_input 226 [Z_to_bv 64 addr; Z_to_bv 64 len; Z_to_bv 64 prot]) mo _ eq_refl) in S. cbn [in_arg in_args nth pure_input] in S.
         cbn [mmsafe] in SF. destruct SF as (-> & AL & A0' & Hl & AH & NC & MC & VD).

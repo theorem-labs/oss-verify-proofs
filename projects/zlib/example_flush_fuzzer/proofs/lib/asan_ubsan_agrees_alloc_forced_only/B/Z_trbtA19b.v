@@ -1,0 +1,146 @@
+(* reloc-zl14c df8fbc672ff7ccc109cf850922afd58d *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs, library module names changed. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Tac ImageA RzCPS NodesA SysStep ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P Require Z_tr_bt16.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees TreeModel BuildTreeModel RefBuildTree1 GenBitlenModel GenCodesModel SendModel.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift X_atexit Zh_kit.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_trkit ZA_trrod ZA_tremit Z_trcbA1 Z_trcbA4 Z_trbtA_iface Z_trbtA1 Z_trbtA2 Z_trbtA7 Z_trbtA9 Z_trbtA11 Z_trbtA_mid Z_trbtA_pbk Z_bkit Z_bkit2 Z_trbtA14 Z_trbtA16 Z_trbtA17 Z_trbtA18 Z_trbtA19.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_drep ZG_dkit.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_bt segs m m' MU WM.
+Local Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib.StoreFast.disjoint_goal ::=
+  cbv [disjoint_from fst snd]; simpl_sizes_goal; repeat match goal with |- _ /\ _ => split end; first [exact I | tlia].
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shzo ].
+Local Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib.Step.simpl_sizes ::= simpl_sizes_goal.
+Local Ltac OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib.Tac.simpl_arr_sizes ::=
+  try match goal with |- context [length (u32s _)] => rewrite !u32s_length end;
+  try match goal with |- context [length (u64s _)] => rewrite !u64s_length end;
+  try match goal with |- context [length (upd _ _ _)] => rewrite !upd_length end.
+Local Notation wz := (Z_to_bv 64).
+Local Notation ONES := 18446744073709551615.
+Import Z_tr_bt16 (ncl, ncl_length, ncl_zlength, gc2_model', gc2_out).
+
+Ltac join2 H1 H2 :=
+  let J := fresh "J" in
+  lazymatch type of H1 with rw_cells _ ?m ?A ?l1 => lazymatch type of H2 with rw_cells _ _ ?B ?l2 =>
+    assert (J : rw_cells bsegs m A (l1 ++ l2))
+      by (apply (proj2 (rw_cells_app m A l1 l2)); split; [exact H1| replace (A + Z.of_nat (cells_size l1)) with B by (cbn [cells_size csize Nat.add]; lia); exact H2]);
+    clear H1 H2; cbn [app] in J; rename J into H1 end end.
+Ltac split_at H k H2 :=
+  lazymatch type of H with rw_cells _ ?m ?A ?l =>
+    let l1 := eval cbn [firstn skipn] in (firstn k l) in let l2 := eval cbn [firstn skipn] in (skipn k l) in
+    let J := fresh "J" in
+    pose proof (proj1 (rw_cells_app m A l1 l2) H) as [J H2]; clear H; rename J into H; cbn [cells_size csize Nat.add] in H2 end.
+
+Definition gcsA_post (s : deflate_state) (t : tree_id) (L : dlay) (T N mc Fr stp : Z) (DL HP : arr) (HL HM : Z) (DP BC : arr) (OL SL MC : Z) (R : deflate_state) (js j352 : list byte)
+    (x1 x8 x9 x18 x19 x20 x22 x23 x24 x25 x26 gp tp : word) (F : bvmap 5 word) (fc : bv 32) (m : mem) : machine_state -> Prop :=
+  fun ms' => exists x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 FC' junk' m',
+    ms' = MS (mkR x1 x9 gp tp x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 (wz (dl_As L + 2976)) x22 x23 x24 x25 x26 (wz SHB) (wz (Z.shiftr Fr 3 + SHB)) (wz T) (wz mc) (wz (Fr + 32)))
+             F (wz GC_EXIT) fc None m' (seg_rom bsegs)
+    /\ munch [(T, T + 4 * N); (Z.shiftr Fr 3 + SHB + 4, Z.shiftr Fr 3 + SHB + 8); (Fr + 32, Fr + 64)] m m' /\ wmono bsegs m m' /\ mem_inv bsegs m'
+    /\ u8arr bsegs m' T (u16s (avct FC' DL N)) /\ rw_cells bsegs m' (Fr + 32) [CB 32 junk'] /\ rw_cells bsegs m' (Z.shiftr Fr 3 + SHB) (btF_sh1 js)
+    /\ rw_cells bsegs m' (bv_unsigned x9) (btB_slots L T Fr stp mc j352)
+    /\ R = bt_upd s t FC' DL HP HL HM DP BC OL SL MC /\ arr_len FC' = N /\ (forall i, 0 <= i < N -> 0 <= arr_get FC' i < 65536).
+
+Notation WgcsA T N Fr := [(T%Z, (T + 4 * N)%Z); ((Z.shiftr Fr 3 + SHB + 4)%Z, (Z.shiftr Fr 3 + SHB + 8)%Z); ((Fr + 32)%Z, (Fr + 64)%Z)] (only parsing).
+
+Section GCS.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Variables (Σ : rts RT) (L : dlay).
+Hypothesis LAY : dlay_okA haI L.
+Hypothesis INs : In (dl_As L, 5968) (rt_live RT Σ).
+
+Lemma gcsA_phase : forall (s : deflate_state) (t : tree_id) (T N mc Fr stp : Z) (FC DL HP : arr) (HL HM : Z) (DP BC : arr) (OL SL MC : Z) (R : deflate_state)
+    (js junk j352 : list byte) (x10 x11 x28 x29 x30 x31 : word)
+    (x1 x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x22 x23 x24 x25 x26 gp tp : word) (F : bvmap 5 word) (fc : bv 32) (m : mem),
+  u8arr bsegs m T (u16s (avct FC DL N)) -> u8arr bsegs m (dl_As L + 2976) (u16s (av16 BC 16)) -> rw_cells bsegs m (Fr + 32) [CB 32 junk] ->
+  rw_cells bsegs m (Z.shiftr Fr 3 + SHB) (btF_sh0 js) ->
+  rw_cells bsegs m (bv_unsigned x9) (btB_slots L T Fr stp mc j352) ->
+  mem_inv bsegs m ->
+  (forall m', munch (WgcsA T N Fr) m m' -> wmono bsegs m m' -> ART RT Σ m') ->
+  dl_As L + 212 <= T -> T + 4 * N <= dl_As L + 2904 -> 0 <= N <= 573 -> arr_len FC = N -> arr_len DL = N ->
+  arr_len BC = 16 -> (forall i, 0 <= i < 16 -> 0 <= arr_get BC i < 65536) -> (forall i, 0 <= i < N -> 0 <= arr_get FC i < 65536) ->
+  0 < Fr -> Fr mod 64 = 0 -> Fr + 128 < 2^47 -> 0xc0cd8 <= Z.shiftr Fr 3 + SHB ->
+  (Fr + 128 <= Z.shiftr Fr 3 + SHB \/ Z.shiftr Fr 3 + SHB + 16 <= Fr) -> (dl_As L + 5968 <= Z.shiftr Fr 3 + SHB \/ Z.shiftr Fr 3 + SHB + 16 <= dl_As L) ->
+  (Fr + 128 <= dl_As L \/ dl_As L + 5968 <= Fr) ->
+  dl_As L + 5968 <= bv_unsigned x9 -> bv_unsigned x9 + 480 <= 2^47 -> Fr + 128 <= bv_unsigned x9 -> Z.shiftr Fr 3 + SHB + 16 <= bv_unsigned x9 -> T mod 4 = 0 ->
+  -1 <= mc < N -> (forall i, 0 <= i <= mc -> 0 <= arr_get DL i <= 15) ->
+  R = gen_codes (bt_upd s t FC DL HP HL HM DP BC OL SL MC) t mc ->
+  evt bsegs (gcsA_post s t L T N mc Fr stp DL HP HL HM DP BC OL SL MC R js j352 x1 x8 x9 x18 x19 x20 x22 x23 x24 x25 x26 gp tp F fc m)
+      (MS (ancR L x10 x11 x28 x29 x30 x31 x1 x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x22 x23 x24 x25 x26 gp tp) F (wz NC_ENTRY) fc None m (seg_rom bsegs)).
+Proof using AF INs LAY.
+  intros until m. intros ARR BLC NCJ SHF FRS MI AM RT1 RT2 RN LFC LDL LBC RBC RFC F0 F64 FH SH0 SEPfs SEPsA SEPfA SP9 SPH SEPf9 SEPs9 AL4 Rmc RDL ER.
+  pose proof (dlayA_ranges haI L LAY) as (Rs & Rw & Rp & Rhh & Rbb & RS).
+  pose proof (avct_zlength FC DL N ltac:(lia)) as LCT. pose proof (av16_zlength BC 16 ltac:(lia)) as L16.
+  unfold gen_codes in ER. rewrite bt_bl_count in ER. change (gen_codes_loop1 16 BC (arr_make (MAX_BITS + 1) 0) 0 1) with (NC BC) in ER.
+  pose proof (munch_refl (WgcsA T N Fr) m) as MU. pose proof (wmono_refl bsegs m) as WM.
+  assert (SUBn : sub_fp [(Z.shiftr Fr 3 + SHB + 4, Z.shiftr Fr 3 + SHB + 8); (Fr + 32, Fr + 64)] (WgcsA T N Fr)) by sub_fp_tac.
+  assert (SUBg : sub_fp (WgcA T N Fr) (WgcsA T N Fr)) by sub_fp_tac.
+  pose proof (munch_refl [(Z.shiftr Fr 3 + SHB + 4, Z.shiftr Fr 3 + SHB + 8); (Fr + 32, Fr + 64)] m) as MUa.
+  pose proof (conj ARR I) as ARRp. clear ARR.
+  callx (ncA_phase RT AF Σ L LAY INs T Fr mc stp BC js junk j352 x10 x11 x28 x29 x30 x31) drop NCJ SHF.
+  1:{ exact BLC. } 1:{ exact NCJ. } 1:{ exact SHF. } 1:{ exact FRS. } 1:{ exact MI. } 1:{ exact (AM_shift RT Σ _ _ _ _ SUBn MU WM AM). }
+  1:{ exact LBC. } 1:{ exact RBC. } 1:{ exact F0. } 1:{ exact F64. } 1:{ exact FH. } 1:{ exact SH0. } 1:{ exact SEPfs. } 1:{ exact SEPsA. } 1:{ exact SEPfA. }
+  1:{ exact SP9. } 1:{ exact SPH. } 1:{ exact SEPf9. } 1:{ exact SEPs9. }
+  destruct ARRp as [ARR _].
+  lazymatch type of MUa with munch ?W ?ma ?mb =>
+    apply (u8arr_transport bsegs W ma mb) in ARR; [| exact MUa| exact WM| cbn [disjoint_from]; clear - LCT SEPsA SEPfA RT1 RT2 RN Rs; lia] end.
+  clear MUa.
+  match goal with H : rw_cells bsegs ?mm (bv_unsigned x9) (btB_slots _ _ _ _ _ _) |- evt _ _ (MS _ _ _ _ _ ?mm _) => rename H into FRS1; unfold btB_slots, shl in FRS1; cbv zeta in FRS1 end.
+  unfold ancR. zstep. br_cases K.
+  -
+    replace (mc + 1) with 0 in ER by lia. cbn [Z.to_nat] in ER. rewrite loop2_0 in ER.
+    apply evt_done. unfold gcsA_post, GC_EXIT. do 11 eexists. exists FC. do 2 eexists.
+    split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [eassumption|].
+    split; [exact ARR|]. split; [apply ancl_cb32; eassumption|]. split; [eassumption|]. split; [unfold btB_slots, shl; cbv zeta; exact FRS1|]. split; [exact ER|]. split; [exact LFC| exact RFC].
+  - zstep. ustep GB_TRAP. zstep. zstep. rewrite (zb_lxor_ones (Fr + 32)) by lia. zstep. zstep. zs2. zstep.
+    destruct (NC_spec BC RBC) as [LNC _].
+    split_at FRS1 32%nat FRq. split_at FRq 3%nat FRr.
+    replace (bv_unsigned x9 + 256 + 24) with (bv_unsigned x9 + 280) in FRr by lia.
+    lazymatch goal with H1 : rw_cells bsegs ?mm (Z.shiftr Fr 3 + SHB) _ |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
+      pose proof (conj H1 (conj FRS1 FRr)) as PK; clear H1 FRS1 FRr; pose proof (munch_refl (WgcA T N Fr) mm) as MUg; pose proof (wmono_refl bsegs mm) as WMg end.
+    lazymatch goal with HN : u8arr bsegs ?mm (Fr + 32) (u16s (ncl ?w0 (NC BC))), HZ : zsh bsegs ?mm (Fr + 32) 4 |- evt _ _ (MS _ _ _ _ _ ?mm _) =>
+      lazymatch type of FRq with rw_cells _ _ _ [_; C8 ?w264; _] =>
+      callx (gcA_loop RT AF Σ L LAY INs (Z.to_nat (mc + 1)) s t T N 0 mc Fr w0 w264 FC DL (NC BC) HP HL HM DP BC OL SL MC R mm) drop HN HZ ARR end end.
+    1:{ exact ARR. } 1:{ eassumption. } 1:{ eassumption. } 1:{ unfold gc_slots; exact FRq. } 1:{ eassumption. } 1:{ apply munch_refl. } 1:{ apply wmono_refl. }
+    1:{ match goal with MUx : munch _ m ?mm, WMx : wmono bsegs m ?mm |- _ => exact (AM_shift RT Σ _ _ _ _ SUBg MUx WMx AM) end. }
+    1:{ exact RT1. } 1:{ exact RT2. } 1:{ exact RN. } 1:{ exact LFC. } 1:{ exact LDL. } 1:{ exact LNC. }
+    1:{ exact F0. } 1:{ exact F64. } 1:{ exact FH. } 1:{ exact SEPfs. } 1:{ exact SEPsA. } 1:{ exact SEPfA. }
+    1:{ exact SP9. } 1:{ exact SPH. } 1:{ exact SEPf9. } 1:{ exact AL4. }
+    1:{ lia. } 1:{ lia. } 1:{ lia. } 1:{ exact RDL. } 1:{ intros k Hk. apply NC_range; [exact RBC| exact Hk]. } 1:{ exact RFC. }
+    1:{ exact ER. }
+    destruct PK as (SHF1 & FRS1 & FRr).
+    lazymatch type of MUg with munch ?W ?ma ?mb =>
+      apply (rw_cells_transport bsegs W ma mb) in SHF1; [| exact MUg| exact WMg| cbn [btF_sh1 disjoint_from cells_size csize Nat.add length]; clear - SEPsA SEPfs RT1 RT2 RN F0 Rs; lia];
+      apply (rw_cells_transport bsegs W ma mb) in FRS1; [| exact MUg| exact WMg| cbn [disjoint_from cells_size csize Nat.add length]; clear - SP9 SEPf9 RT1 RT2 RN Rs; lia];
+      apply (rw_cells_transport bsegs W ma mb) in FRr; [| exact MUg| exact WMg| cbn [disjoint_from cells_size csize Nat.add length]; clear - SP9 SEPf9 RT1 RT2 RN Rs; lia] end.
+    clear MUg WMg.
+    match goal with H : rw_cells bsegs _ (bv_unsigned x9 + 256) (gc_slots _ _) |- _ => rename H into FRq2; unfold gc_slots in FRq2 end.
+    join2 FRS1 FRq2. join2 FRS1 FRr.
+    unfold agcR. apply evt_done. unfold gcsA_post. do 11 eexists.
+    match goal with HT : u8arr bsegs ?mm T (u16s (avct ?fc' DL N)) |- _ => exists fc' end. do 2 eexists.
+    split; [reflexivity|]. split; [exact MU|]. split; [exact WM|]. split; [eassumption|].
+    split; [eassumption|]. split; [apply ancl_cb32; eassumption|]. split; [eassumption|]. split; [unfold btB_slots, shl; cbv zeta; exact FRS1|]. split; [assumption|]. split; assumption.
+Qed.
+End GCS.

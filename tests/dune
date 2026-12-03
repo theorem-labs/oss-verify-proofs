@@ -5,7 +5,7 @@
 ; one to fail.  tests/instances/ holds instance lemmas, which tests/check.sh
 ; compiles as oft check compiles an instance's lemma, so dune does not either.
 (include_subdirs qualified)
-(data_only_dirs negative instances)
+(data_only_dirs negative instances scripted)
 
 (rocq.theory
  (name OSSVerify.Tests)

@@ -1,0 +1,290 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_small_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_infl_a_codelens.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 208 of its 265 lines of code are new or changed and 3586 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_a_dist Z_infl_a_lenlens1 Zg_infl_defs Zg_infl_c_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate Inftrees ItableModel RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateOkb RefInflateA_MATCH1 RefInflateA_DISTEXT RefInflateSafeOK2 RefInflateA_DIST1 RefInflateA_DIST2 RefInflateA_DIST RefInflateSafeOK InffastMem RefInflateA_LENEXT RefInflateA_LEN1 RefInflateA_LEN RefInflateA_TABLE RefInflateSafeOK3 RefInflateA_LENLENS1 RefInflateA_LENLENS2 RefInflateA_CODELENS1 RefInflateA_CODELENS11 RefInflateSafeA5 RefInflateSafeH.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit X_atexit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep.
+From OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Z_bkit ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_ifaceA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Z_infl_t_kitA Z_infl_a_tableA Z_infl_a_lenlens1A Z_infl_a_lenlensA Z_infl_a_len1A Z_infl_a_lenA Z_infl_a_codelens1A Z_infl_a_codelens2A Z_infl_a_codelens3A Zg_infl_defsA Zg_infl_c_kitA Zg_infl_t_kitA Zg_infl_a_codelens1A Zg_infl_a_codelens2A Zg_infl_a_codelens3A.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Ltac transport_chunks segs m a bs ::= transport_chunks_fast segs m a bs.
+Local Ltac footprint_after_store segs m a bs ::= footprint_after_store_fast segs m a bs.
+Local Ltac mem_after_store ::= mem_after_store_fast.
+Local Ltac transport_after_call segs m m' MU WM ::= transport_after_call_fast segs m m' MU WM.
+Local Ltac transport_chunks_extra m a bs n Hn Ha Hl ::= zsh_transport_store m a bs n Hn Ha Hl.
+Local Ltac transport_call_extra segs W m m' MU WM ::= zsh_transport_call segs W m m' MU WM.
+Local Ltac solve_load ::= first [ solve_load_base | solve_load_image | solve_load_shz ].
+Local Ltac OSSVerify.Proofs.zlib.compress_fuzzer.lib.asan_ubsan_halts_any_exit.Lib.Step.slia ::= islia.
+Local Notation wz := (Z_to_bv 64).
+Import Z_infl_c_pure Z_infl_c_tab.
+Local Opaque inflate_table.
+
+Local Ltac shpc := lazymatch goal with |- evt _ _ (MS _ _ ?pc _ _ _ _) => idtac pc | |- _ => idtac "no-evt" end.
+Local Ltac shregs := lazymatch goal with |- evt _ _ (MS ?R _ ?pc _ _ _ _) => idtac pc R | |- _ => idtac "no-evt" end.
+Local Ltac ul := unfold SEGTOP_A, STACK_WIN, USTACK_TOP, RT_STACK in *; lia.
+Local Ltac ul2 := unfold ZA_ITAB_STACK, RT_STACK, STACK_WIN, USTACK_TOP in *; lia.
+
+(* past the transplant, (1) after the DISTS call 1.4 keeps have in s10 and s4 is
+   free, so CL2RET_st and the ITAB apply hold have at position 26 and the free word (still named x26) at 20, as
+   Zg codelens3A's CL1CALL_st / CL2CALL_st; (2) the iface's lext obligation gets a (vacuous) bullet; (3) the CODELENS
+   iframeC has 3 junk lists at 1.4 (j0 j544 j552).  clG_fin's step script was checked against the 1.4 listing
+   (0xa0b64.., 0xa159c.., 0xa3ab0 -> 0xa3604) and is unchanged. *)
+Section A_CL3c.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+
+Definition CL2RET_st (X : ictx) (r : iregs) (x26 x25 x22 : word) (v t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (F : bvmap 5 word) (fc : bv 32) (m : mem) : machine_state :=
+  MS (mkR (wz PC_CL_RET2) (wz (ix_spb X)) (ix_gp X) (ix_tp X) t0 t1 t2 (ix_sp X) (wz (ix_spb X))
+          v a1 a2 a3 a4 a5 a6 a7
+          (wz (il_S (ix_L X))) (wz (Z.shiftr (il_As (ix_L X) + 160) 3 + SHB)) x26 (wz SHB)
+          x22 (wz (ir_hold r)) (wz (shad (ix_Fr X))) x25 (wz (ir_have r)) (wz (ix_Fr X))
+          t3 t4 t5 t6)
+     F (wz PC_CL_RET2) fc None m (seg_rom bsegs).
+
+Section CLcall2.
+Hypothesis ITAB : inflate_table_cpsA RT.
+
+Lemma clG_call2 : forall X s3 c r Σ PMc x5 x6 x7 x16 x17 x26 x25 x22 x28 x29 x30 x31 F fc m ret tbl nxt db wk,
+  fdfs_only PMc -> mat_stable PMc -> ix_ok X -> IΣ RT X Σ ->
+  IMEMc (is_nlen s3) (ir_bits r) (ir_next r) X (mkW (cl_pre2 s3) c r) m -> ART RT Σ m -> 1 <= rt_credit RT Σ ->
+  (is_window_blk s3 <> None -> ix_hasw X = true) -> 0 <= ir_put r <= Z.of_nat (length (ix_rest0 X)) ->
+  inflate_table DISTS (is_lens s3) (is_nlen s3) (is_ndist s3) (is_codes s3) (is_next s3) 6 (is_work s3) = (ret, tbl, nxt, db, wk) ->
+  it_safe DISTS (is_lens s3) (is_nlen s3) (is_ndist s3) (is_codes s3) (is_next s3) 6 (is_work s3) = true -> ATY s3 ->
+  257 <= is_nlen s3 <= 286 -> 1 <= is_ndist s3 <= 30 -> 0 <= is_next s3 <= 1444 ->
+  (forall i, 0 <= i < is_ndist s3 -> arr_get (is_lens s3) (is_nlen s3 + i) <= 15) ->
+  cps bsegs (ASTA RT Σ PMc (eq (CL2CALL_st X s3 r x5 x6 x7 x16 x17 x26 x25 x22 x28 x29 x30 x31 F fc m)))
+    (fun cf => exists Σ1, za_same RT Σ Σ1 1 /\ ASTA RT Σ1 PMc (fun ms' => exists t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F' fc' m',
+         ms' = CL2RET_st X r x26 x25 x22 (wz (ret mod 2 ^ 64)) t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F' fc' m'
+         /\ IMEMc (is_nlen s3) (ir_bits r) (ir_next r) X (mkW (cl_tab2 s3 tbl nxt db wk) c r) m' /\ ART RT Σ1 m') cf).
+Proof.
+  intros X s3 c r Σ PMc x5 x6 x7 x16 x17 x26 x25 x22 x28 x29 x30 x31 F fc m ret tbl nxt db wk FDO MST XO HS HMEM HA CR Pwin RPUT EIT SAFE HAT RNL RND RNX HL15 T cf Hcf Hk.
+  pose proof HMEM as (_ & _ & _ & STK & [ZS ST] & ZSH & _ & _ & MI & _). cbn [w_s w_c w_r] in *.
+  pose proof (xo_stack _ XO) as XSt. pose proof (xo_state _ XO) as (As0 & As16 & AsLO & INs). pose proof (xo_lay _ XO) as (S0 & S8 & SLO & _).
+  pose proof HS as (LV & FRS & SP0).
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; clear - XSt; ul2).
+  assert (ER : it_result DISTS true (is_nlen s3) (is_ndist s3) (cl_pre2 s3) = (ret, cl_tab2 s3 tbl nxt db wk)).
+  { unfold it_result, cl_pre2. cbn [it_bits_get it_bits_set is_lens is_codes is_next is_work is_distbits iset_distcode iset_distbits].
+    rewrite EIT. unfold cl_tab2, it_bits_set.
+    cbv [iset_work iset_distbits iset_next iset_distcode iset_codes
+      is_mode is_last is_wrap is_havedict is_flags is_dmax is_check is_total is_head is_wbits is_wsize is_whave is_wnext is_window is_window_blk
+      is_hold is_bits is_length is_offset is_extra is_lencode is_distcode is_lenbits is_distbits is_ncode is_nlen is_ndist is_have is_next
+      is_lens is_work is_codes is_sane is_back is_was is_self_blk]. reflexivity. }
+  eapply (cps_realizes bsegs _ _ T cf).
+  { apply (ITAB Σ PMc (wz PC_CL_RET2) (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 (ix_sp X) (wz (ix_spb X))
+             (wz 2) (wz (il_As (ix_L X) + 168 + 2 * is_nlen s3)) (wz (is_ndist s3)) (wz (il_As (ix_L X) + 160)) (wz (il_As (ix_L X) + 140)) (wz (il_As (ix_L X) + 808))
+             x16 x17
+             (wz (il_S (ix_L X))) (wz (Z.shiftr (il_As (ix_L X) + 160) 3 + SHB)) x26 (wz SHB)
+             x22 (wz (ir_hold r)) (wz (shad (ix_Fr X))) x25 (wz (ir_have r)) (wz (ix_Fr X)) x28 x29 x30 x31 F fc m
+             (ix_L X) (cl_pre2 s3) DISTS true (is_nlen s3) (is_ndist s3) (ix_lo X) FDO MST (xo_tp _ XO) eq_refl ltac:(f_equal; lia) eq_refl eq_refl eq_refl eq_refl ST);
+      rewrite ?EUB.
+    - apply (ienvA_of_ix RT X Σ m (cl_pre2 s3) XO HS HA MI STK ZSH). exact Pwin.
+    - clear - XSt. ul2.
+    - unfold ZA_ITAB_COST. exact CR.
+    - unfold ilay_below. cbn [is_window_blk cl_pre2 iset_distbits iset_distcode].
+      split; [clear - XSt; ul2|]. split; [clear - AsLO; lia|]. split; [| split; [exact SLO| clear - XSt; lia]].
+      intros NE. pose proof (xo_win _ XO (Pwin NE)) as (_ & _ & W & _). exact W.
+    - lia. - lia. - lia.
+    - cbn. lia.
+    - cbn. lia.
+    - cbn [it_bits_get is_lens is_codes is_next is_work is_distbits cl_pre2 iset_distcode iset_distbits]. exact SAFE.
+    - (* [B14] the 1.4 B iface's lext obligation: vacuous for a DISTS table *)
+      split; [| split]; [intros E; discriminate E | intros E; discriminate E | intros N; exfalso; exact (N eq_refl)].
+    - exact HAT.
+    - cbn [is_lens cl_pre2 iset_distcode iset_distbits]. exact HL15. }
+  { exact Hcf. }
+  intros cf2 (Σ1 & Hc2 & SAME). apply Hk. exists Σ1. split; [exact SAME|].
+  apply (ASTA_conseq RT Σ1 _ _ _ cf2 Hc2). intros ms' (v & m' & RS & RA & PRES & EV & ST').
+  rewrite EUB in RA, PRES. rewrite ER in EV, ST'. cbn [fst snd] in EV, ST'.
+  destruct RS as (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & F' & fc' & ->).
+  destruct (IMEMc_after_callG RT AF (is_nlen s3) (ir_bits r) (ir_next r) X Σ Σ1 (cl_pre2 s3) (cl_tab2 s3 tbl nxt db wk) c r m m' XO HS HA HMEM RA PRES ST' RPUT) as [HM' HA'].
+  exists t0, t1, t2, a1, a2, a3, a4, a5, a6, a7, t3, t4, t5, t6, F', fc', m'.
+  split; [| split; [exact HM'| exact HA']].
+  unfold CL2RET_st. rewrite EV. rewrite (ret_pc_even PC_CL_RET2) by (unfold PC_CL_RET2; lia). reflexivity.
+Qed.
+End CLcall2.
+
+Lemma clG_fin : forall X s4 c r Σ ret x26 x25 x22 t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F fc m,
+  ix_ok X -> IΣ RT X Σ -> IMEMc (is_nlen s4) (ir_bits r) (ir_next r) X (mkW s4 c r) m -> ART RT Σ m -> (is_window_blk s4 <> None -> ix_hasw X = true) ->
+  0 <= ir_put r <= Z.of_nat (length (ix_rest0 X)) -> (ret = 0 \/ ret = 1 \/ ret = -1) -> 0 <= ix_flush X <= 4 ->
+  evt bsegs (fun ms' =>
+    if negb (ret =? 0)
+    then exists x10 x11 x12 y22 x29, ILOOP RT X (mkW (iset_mode s4 BAD) (icset_msg c MSG_invalid_distances_set) (irset_ret r ret)) Σ PC_DISPATCH x10 x11 x12 y22 x29 ms'
+    else exists q', ILOOPh RT X (mkW (iset_mode s4 LEN_) c (irset_ret r ret)) Σ PC_LEN_ q' ms' /\ hhome X (irset_ret r ret) q')
+   (CL2RET_st X r x26 x25 x22 (wz (ret mod 2 ^ 64)) t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F fc m).
+Proof.
+  intros X s4 c r Σ ret x26 x25 x22 t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F fc m XO HS HMEM HA Pwin RPUT RRET RF. unfold CL2RET_st. pose proof HMEM as ((r0 & j0 & j544 & j552 & (Fin & Fout & Fput & Fret & Fleft) & FRM) & SAV & FAK & STK & [ZS ST] & ZSH & IN & OUT & MI & CPA & WM0). clear HMEM.
+  unfold islotsC in FRM. cbv zeta in FRM. rewrite Fin, Fout, Fput, Fret, Fleft in FRM. clear Fin Fout Fput Fret Fleft r0. unfold iout in OUT. cbn [w_s w_c w_r] in *.
+  ix_openk XO. pose proof HS as (LV & FRS & SP0).
+  assert (EUB : bv_unsigned (wz (ix_spb X)) = ix_spb X) by (apply unsigned_lit; unfold STACK_WIN in *; lia).
+  pose proof (shad_range (il_S (ix_L X)) ltac:(lia)) as SR. unfold SHB, K_HIGH_SHADOW_hi in SR.
+  pose proof (Z_infl_defs.iout_bytes_length (ix_rest0 X) c (ir_put r) ltac:(lia)) as LOB. apply (f_equal Z.of_nat) in LOB.
+  pose proof (munch_refl (ix_WfS X) m) as MU. pose proof (wmono_refl bsegs m) as WM.
+  assert (IN' : In (il_As (ix_L X), 7176) (rt_live RT Σ)) by (rewrite LV; exact (proj2 (proj2 (proj2 XAs)))).
+  assert (AM : forall m', munch (ix_WfS X) m m' -> wmono bsegs m m' -> ART RT Σ m').
+  { intros m' MU' WM'. apply (ART_of_munch RT AF Σ m m' (ix_WfS X) (ix_lo X) HA); [rewrite SP0; lia| exact MU'| exact WM'| exact (wclient_WfS RT X Σ XO HS)]. }
+  unfold ix_WfS, ix_Wf in MU, AM.
+  destruct ST as [GA GT Gl Gw Gc GW ARR LAY]. unfold isA, isA_cells in GA. cbn [Z_irep.win_addr ZG_irep.cp_addr] in GA.
+  destruct ZS as (p1 & p2 & dt & p3 & resv & ZS). unfold izs_call_cells, izs_priv_cells in ZS.
+  cbn [app ii_zcalloc ii_zcfree haII Z_irep.il_As Z_irep.il_NI Z_irep.il_NO imsg_ptr] in ZS.
+  assert (RM : 0 <= ret mod 2 ^ 64 < 2 ^ 64) by (apply Z.mod_pos_bound; lia).
+  zhide. unfold PC_CL_RET2.
+  zs. br_cases K.
+  -
+    assert (R0 : ret = 0) by (destruct RRET as [R|[R|R]]; rewrite R in K; [exact R| |]; exfalso; revert K; clear; intros K; cbv in K; lia).
+    subst ret. cbn [Z.eqb negb].
+    zs. zs. zs. if_true.
+    zs. zs. zs. zs. zs.
+    pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs. clear XOS XSEP.
+    zs. zs. zs. zs.
+    zs. br_true.
+    apply evt_done. eexists. split; [eapply ILOOPh_intro; try reflexivity; [| exact (AM _ MU WM)]|].
+    2:{ unfold hhome. hred. ired. repeat split; try reflexivity; ireg. }
+    unfold iset_mode; ired. unfold irset_ret; ired. ma_close_imem_C RT AF m c.
+  -
+    assert (R1 : (ret =? 0) = false) by (apply Z.eqb_neq; intros R; rewrite R in K; apply K; reflexivity). rewrite R1. cbn [negb].
+    zs.
+    zs. zs. zs. zs. zs. if_true.
+    zs. zs.
+    pose proof (proj2 (ix_strm_apart RT AF X Σ m XO HS HA)) as SEPNO. ix_sepS XO. zs. clear SEPNO XSEP.
+    zs. zs. zs. if_true.
+    zs. zs.
+    pose proof (xo_os _ XO) as XOS. unfold apart in XOS. ix_sepS XO. zs. clear XOS XSEP.
+    zs. zs. zs. zs.
+    apply evt_done. do 5 eexists. eapply ILOOP_intro; ired; try reflexivity; try ireg; [| exact (AM _ MU WM)].
+    unfold iset_mode; ired. unfold icset_msg; ired. unfold irset_ret; ired. ma_close_imem_C RT AF m c.
+Qed.
+End A_CL3c.
+
+Section A_CL3d.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+Lemma irset_ret_twice : forall r a b, irset_ret (irset_ret r a) b = irset_ret r b.
+Proof. intros [] a b; reflexivity. Qed.
+
+Section CLcore.
+Variable flush : Z.
+Hypothesis RF : 0 <= flush <= 4.
+Hypothesis ITAB : inflate_table_cpsA RT.
+Hypothesis LENC : len__coreG RT.
+
+Lemma codelensG_core : codelens_coreG RT flush.
+Proof.
+  intros X [s c r] Σ PMc q ms0 FDO MST EF HL HQ XO HS HW HA HP HM CR. cbn [w_s w_c w_r] in *.
+  pose proof HP as (Pw & Pwb & Phd & Pfl & Pgz & Pwin & Pin & Pin1 & Pout & Pout1 & Pisr & POBY & PBK).
+  cbn [w_s w_c w_r ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in *.
+  assert (RFX : 0 <= ix_flush X <= 4) by (rewrite EF; exact RF).
+  rewrite arm_CODELENS_eq.
+  pose proof (codelens_facts s c r HW HA HM) as (HCL & Hlt & F).
+  pose proof (WINV_codelens_okb s c r HW HA HM) as OKB. unfold codelens_okb in OKB. cbn [w_s w_c w_r] in OKB.
+  apply andb_prop in OKB. destruct OKB as [_ OKB].
+  pose proof (codelens_next_WINV flush s c r HW HA HM) as NXW. unfold codelens_next in NXW.
+  intros T cf Hcf Hk.
+
+  pose proof (clG_while RT AF X s c r Σ q ms0 HL HQ XO HS HW HA HP HM) as W0.
+  to_cps RT AF W0 cf Hcf Σ MST. intros cf0 Hc0. destruct (ASTA_unpack RT Σ _ _ cf0 Hc0) as (ms1 & H1 & Hc0'). clear Hc0.
+  revert Hk OKB NXW. destruct (codelens_while 321 (mkW s c r)) as [[] [s1 c1 r1] | w' | rc w']; cbn [CLPOST w_s w_r] in H1; intros Hk OKB NXW.
+  2:{ apply Hk. exists Σ. split; [split; [reflexivity| split; [reflexivity| split; [reflexivity| lia]]]|].
+      apply (ASTA_conseq RT Σ _ _ _ cf0 Hc0'). intros ms' <-. cbn [IPOST wof]. exact H1. }
+  2:{ destruct H1. }
+  destruct (Z.eqb_spec (is_mode s1) BAD) as [EB|NB].
+  { destruct H1 as [H1 HP1]. apply Hk. exists Σ. split; [split; [reflexivity| split; [reflexivity| split; [reflexivity| lia]]]|].
+    apply (ASTA_conseq RT Σ _ _ _ cf0 Hc0'). intros ms' <-. cbn [IPOST wof w_s]. split; [exact H1| exact HP1]. }
+  destruct F as [EB|(-> & HCL1 & Hh1 & Hb1 & HA1)]; [contradiction|].
+  destruct H1 as [(q1 & HL1 & HQ1) HP1].
+  pose proof HCL1 as (HC1 & HR1 & E1 & HCm1 & Hbx1 & Hnl1 & Hnd1 & Hh1' & HLs1 & HT1 & HWF1 & HWB1).
+  assert (LL1 : arr_len (is_lens s1) = 320) by (destruct HC1 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & L & _); exact L).
+  pose proof HR1 as (Rn1 & Rh1 & Rnh1 & Rp1 & Rl1 & Rpl1 & _).
+  pose proof HP1 as (_ & _ & _ & Pfl1 & _ & Pwin1 & _ & _ & _ & _ & Pisr1 & _). cbn [w_s w_c w_r] in Pfl1, Pisr1, Pwin1.
+  assert (Pf1 : is_flags s1 = 0) by (destruct Pfl1 as [Pf|(Pf & [E'|E'] & _)]; [exact Pf| |]; rewrite E1 in E'; discriminate E').
+  assert (RPUT1 : 0 <= ir_put r1 <= Z.of_nat (length (ix_rest0 X))) by (rewrite <- Pout; lia).
+  pose proof HA1 as (TY1 & TYw1 & TYc1).
+  assert (R256 : 0 <= arr_get (is_lens s1) 256 < 2 ^ 16) by (apply TY1; rewrite LL1; lia).
+  unfold cl_post_ok in OKB. unfold cl_post in Hk.
+
+  pose proof (clG_exit RT AF X s1 c r1 Σ q1 ms1 HL1 HQ1 XO HS HP1 LL1 R256 E1 RPUT1) as W1.
+  to_cps RT AF W1 cf0 Hc0' Σ MST. intros cf1 Hc1. destruct (ASTA_unpack RT Σ _ _ cf1 Hc1) as (ms2 & H2 & Hc1'). clear Hc1.
+  revert Hk OKB NXW H2. destruct (Z.eqb_spec (arr_get (is_lens s1) 256) 0) as [Z0|NZ]; intros Hk OKB NXW H2.
+  {
+    apply Hk. exists Σ. split; [split; [reflexivity| split; [reflexivity| split; [reflexivity| lia]]]|].
+    apply (ASTA_conseq RT Σ _ _ _ cf1 Hc1'). intros ms' <-. cbn [IPOST wof w_s]. split; [exact H2|].
+    eapply PATG_step; [exact HP1| reflexivity| reflexivity| reflexivity| exact Pf1 | cbn [is_mode iset_mode]; unfold BAD, FLAGS, HCRC; lia| reflexivity ..| exact Pisr1| bk_keep]. }
+  destruct H2 as (y6 & y7 & y16 & y22 & y23 & y26 & y28 & y29 & y30 & y31 & F4 & fc4 & m4 & -> & HM4 & HA4).
+  revert Hk OKB NXW. destruct (inflate_table LENS (is_lens s1) 0 (is_nlen s1) (is_codes s1) 0 9 (is_work s1)) as [[[[ret tbl] nxt] lb] wk] eqn:EIT1.
+  cbv zeta. intros Hk OKB NXW.
+  apply andb_prop in OKB. destruct OKB as [OKB REST]. apply andb_prop in OKB. destruct OKB as [L15 SAFE1].
+  apply andb_prop in REST. destruct REST as [LPO1 REST].
+  pose proof (lens15b_sound _ _ _ L15 ltac:(lia) ltac:(lia)) as HL15. rewrite Z.sub_0_r in HL15.
+  destruct (ll_post_ok_sound _ _ _ _ LPO1) as (Ltbl & Lwk & Rnxt & Rlb & Ttbl & Twk).
+  pose proof (inflate_table_typed LENS (is_lens s1) 0 (is_nlen s1) (is_codes s1) 0 9 (is_work s1) TYc1 TYw1) as TT. rewrite EIT1 in TT. destruct TT as [TT1 TT2].
+  set (s3 := cl_tab1 s1 tbl nxt lb wk) in *.
+  assert (HA3 : ATY s3) by (split; [exact TY1| split; [exact TT2| exact TT1]]).
+  pose proof (inflate_table_ret _ _ _ _ _ _ _ _ _ _ _ _ _ EIT1) as RRET.
+
+  apply (clG_call1 RT AF ITAB X s1 c r1 Σ PMc y6 y7 y16 y22 y23 y26 y28 y29 y30 y31 F4 fc4 m4 ret tbl nxt lb wk FDO MST XO HS HM4 HA4 ltac:(lia) Pwin1 RPUT1 EIT1 SAFE1 HA1 Hnl1 HL15 T cf1 Hc1').
+  intros cf4 (Σ1 & SAME & Hc4).
+  destruct (ASTA_unpack RT Σ1 _ _ cf4 Hc4) as (ms5 & (t0 & t1 & t2 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & F5 & fc5 & m5 & -> & HM5 & HA5) & Hc4'). clear Hc4.
+  pose proof (IΣ_same RT X Σ Σ1 _ HS SAME) as HS1. pose proof SAME as (_ & _ & _ & CR1).
+  fold s3 in HM5.
+
+  pose proof (clG_mid RT AF X s3 c r1 Σ1 ret y22 y23 y26 t0 t1 t2 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 F5 fc5 m5 XO HS1 HM5 HA5
+                ltac:(subst s3; cbn [is_window_blk cl_tab1 iset_work iset_lenbits iset_next iset_lencode iset_codes]; exact Pwin1) RPUT1 RRET
+                Hnl1 Hnd1 ltac:(intros _; exact Rnxt)) as W5.
+  to_cps RT AF W5 cf4 Hc4' Σ1 MST. intros cf5 Hc5. destruct (ASTA_unpack RT Σ1 _ _ cf5 Hc5) as (ms6 & H6 & Hc5'). clear Hc5.
+  revert Hk REST NXW H6. destruct (Z.eqb_spec ret 0) as [R0|R1]; cbn [negb]; intros Hk REST NXW H6.
+  2:{
+      apply Hk. exists Σ1. split; [eapply (za_same_le RT); [exact SAME| lia]|].
+      apply (ASTA_conseq RT Σ1 _ _ _ cf5 Hc5'). intros ms' <-. cbn [negb IPOST wof w_s]. split; [exact H6|].
+      subst s3. unfold cl_tab1. eapply PATG_step; [exact HP1| reflexivity| reflexivity| reflexivity| exact Pf1 | cbn [is_mode iset_mode]; unfold BAD, FLAGS, HCRC; lia| reflexivity..| exact Pisr1| bk_keep]. }
+  destruct H6 as (y16' & y17' & y28' & y29' & y30' & y31' & F6 & fc6 & m6 & -> & HM6 & HA6).
+  revert Hk REST NXW. destruct (inflate_table DISTS (is_lens s3) (is_nlen s3) (is_ndist s3) (is_codes s3) (is_next s3) 6 (is_work s3)) as [[[[ret2 tbl2] nxt2] db] wk2] eqn:EIT2.
+  intros Hk REST NXW. rewrite irset_ret_twice in Hk. rewrite irset_ret_twice in NXW.
+  cbv iota in REST. apply andb_prop in REST. destruct REST as [REST _]. apply andb_prop in REST. destruct REST as [L15' SAFE2].
+  pose proof (lens15b_sound _ _ _ L15' ltac:(subst s3; cbn; lia) ltac:(subst s3; cbn; lia)) as HL15'.
+  assert (HL15'' : forall i, 0 <= i < is_ndist s3 -> arr_get (is_lens s3) (is_nlen s3 + i) <= 15) by (intros i Hi; apply HL15'; lia).
+  pose proof (inflate_table_ret _ _ _ _ _ _ _ _ _ _ _ _ _ EIT2) as RRET2.
+
+  apply (clG_call2 RT AF ITAB X s3 c r1 Σ1 PMc t0 t1 t2 y16' y17' y22 y23 y26 y28' y29' y30' y31' F6 fc6 m6 ret2 tbl2 nxt2 db wk2 FDO MST XO HS1 HM6 HA6 ltac:(lia)
+           ltac:(subst s3; cbn [is_window_blk cl_tab1 iset_work iset_lenbits iset_next iset_lencode iset_codes]; exact Pwin1) RPUT1 EIT2 SAFE2 HA3
+           ltac:(subst s3; exact Hnl1) ltac:(subst s3; exact Hnd1) ltac:(subst s3; cbn; exact Rnxt) HL15'' T cf5 Hc5').
+  intros cf7 (Σ2 & SAME2 & Hc7).
+  destruct (ASTA_unpack RT Σ2 _ _ cf7 Hc7) as (ms8 & (u0 & u1 & u2 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 & F8 & fc8 & m8 & -> & HM8 & HA8) & Hc7'). clear Hc7.
+  pose proof (IΣ_same RT X Σ1 Σ2 _ HS1 SAME2) as HS2.
+  pose proof (za_same_trans RT _ _ _ _ _ SAME SAME2) as SAME12.
+
+  pose proof (clG_fin RT AF X (cl_tab2 s3 tbl2 nxt2 db wk2) c r1 Σ2 ret2 y22 y23 y26 u0 u1 u2 b1 b2 b3 b4 b5 b6 b7 u3 u4 u5 u6 F8 fc8 m8 XO HS2 HM8 HA8
+                ltac:(subst s3; cbn [is_window_blk cl_tab2 cl_tab1 iset_work iset_distbits iset_lenbits iset_next iset_distcode iset_lencode iset_codes]; exact Pwin1) RPUT1 RRET2 RFX) as W8.
+  to_cps RT AF W8 cf7 Hc7' Σ2 MST. intros cf8 Hc8. destruct (ASTA_unpack RT Σ2 _ _ cf8 Hc8) as (ms9 & H9 & Hc8'). clear Hc8.
+  revert Hk NXW H9. destruct (Z.eqb_spec ret2 0) as [R0'|R1']; cbn [negb]; intros Hk NXW H9.
+  2:{
+      apply Hk. exists Σ2. split; [exact SAME12|].
+      apply (ASTA_conseq RT Σ2 _ _ _ cf8 Hc8'). intros ms' <-. cbn [negb IPOST wof w_s]. split; [exact H9|].
+      subst s3. unfold cl_tab1, cl_tab2. eapply PATG_step; [exact HP1| reflexivity| reflexivity| reflexivity| exact Pf1 | cbn [is_mode iset_mode]; unfold BAD, FLAGS, HCRC; lia| reflexivity..| exact Pisr1| bk_keep]. }
+  replace (flush =? Z_TREES) with false in Hk by (symmetry; apply Z.eqb_neq; unfold Z_TREES; lia).
+  replace (flush =? Z_TREES) with false in NXW by (symmetry; apply Z.eqb_neq; unfold Z_TREES; lia).
+  destruct H9 as (q9 & HL9 & HH9).
+  destruct (NXW _ eq_refl) as [HW2 HM2].
+  assert (HP2 : PATG X (mkW (iset_mode (cl_tab2 s3 tbl2 nxt2 db wk2) LEN_) c (irset_ret r1 ret2))).
+  { subst s3. unfold cl_tab1, cl_tab2. eapply PATG_step; [exact HP1| reflexivity| reflexivity| reflexivity| exact Pf1 | cbn [is_mode iset_mode]; unfold LEN_, FLAGS, HCRC; lia| reflexivity..| exact Pisr1| bk_keep]. }
+  pose proof (inflate_table_typed DISTS (is_lens s3) (is_nlen s3) (is_ndist s3) (is_codes s3) (is_next s3) 6 (is_work s3)
+                ltac:(subst s3; exact TT1) ltac:(subst s3; exact TT2)) as TTb. rewrite EIT2 in TTb. destruct TTb as [TT3 TT4].
+  assert (HT2 : ATY (iset_mode (cl_tab2 s3 tbl2 nxt2 db wk2) LEN_)) by (subst s3; split; [exact TY1| split; [exact TT4| exact TT3]]).
+  pose proof (LENC X _ Σ2 q9 ms9 HL9 HH9 XO HS2 HW2 HT2 HP2 HM2) as W9.
+  to_cps RT AF W9 cf8 Hc8' Σ2 MST. intros cf9 Hc9.
+  apply Hk. exists Σ2. split; [exact SAME12| exact Hc9].
+Qed.
+End CLcore.
+End A_CL3d.

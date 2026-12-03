@@ -1,0 +1,82 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith List Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics State MemImageType.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import RunConst Walk MState AddrEval Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common Require DrvAgree RunDraw.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS LibBlkMapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateBlkA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg ShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS GzOpenSA GzCallInstSA GzCallA GzWriteSA GzRepsCA AsanW.AciLocaleSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import SA_A44_write_pre.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require CharErrorStateA GzipRuntimePinA WriterHandleA GzVprintfTopLawsA GzipPrintShadowA GlobalShadowA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ArmStmtSA PinnedSequenceA LocPin0InstSA GzDpostSeqA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AciRowsSA GzipErrorDeniedA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require AInstanceFSA ABase AMalloc_iface.
+Import ListNotations.
+Local Open Scope Z_scope.
+
+Section Caller.
+  Context {rc:runConstT}.
+  Variable resv:list (Z*Z).
+  #[local] Abbreviation AI := (@AInstanceFSA.AI_SA rc).
+  #[local] Abbreviation pre := (write_prekit44 AI resv).
+  #[local] Abbreviation pin := (GzipRuntimePinA.pin psegsAS AciLocaleSA.LOCP_SA).
+  #[local] Abbreviation whandle := (GzWriteSA.gz_whandleA GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA).
+  #[local] Abbreviation cpost := (@GzOpenSA.cpostA rc (GzCallInstSA.gzc_AHEAPA AI) (GzCallInstSA.gzc_apresA AI)
+    GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_sched_fpA GzCallInstSA.gzc_rauxv_okA GzCallInstSA.gzc_sys_cellsA
+    GzCallInstSA.gzc_errno_addrA GzCallInstSA.gzc_sys_fpA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA).
+  #[local] Abbreviation fp d bs p g := (GzStateBlkA.gzfpA (bmapA (DState.d_blocks d) bs) p g).
+  Local Ltac concrete := first [exact AInstanceFSA.AI_SA_tp16|exact GlobalShadowA.gs_frame_AI_SA|
+    exact GzVprintfTopLawsA.gzv_top_locpin_xsysA|solve [split; apply Z.leb_le; reflexivity]|
+    solve [rewrite AInstanceFSA.AI_SA_aci;apply AciRowsSA.covb_ok;vm_compute;reflexivity]|
+    apply Z.leb_le;reflexivity|reflexivity].
+
+  Lemma narrow D T D2 T2 L R m st d LB bs FK ra ra2 sp tp fc lo B :
+    pre D T L R m st d LB bs FK ra sp tp fc lo B ->
+    0<D2<=D -> T2<=T -> bv_unsigned ra2 mod 2=0 ->
+    pre D2 T2 L R m st d LB bs FK ra2 sp tp fc lo B.
+  Proof.
+    intros [P X] ROOM TICK EVEN.
+    destruct P as (HE & REL & ND & AUX & BND & SYS & ERR & SCH & LOW & MI & RT & SH & ZERO & WR & FP & EC).
+    destruct X as (TP & ALIGN & OLD & FR & HI & LOC & SCHED & COUNT & BUD & CFG & IDS & UNW & TR & RS).
+    pose proof (GzCallInstSA.gzc_sys_pre_lawA _ _ _ _ _ _ SYS) as (_ & ST & LIMIT).
+    pose proof (bv_unsigned_in_range 64 sp) as SP.
+    pose proof (GzCallInstSA.gzc_sys_pushA D D2 m _ sp tp lo (bv_unsigned sp) SYS ltac:(lia) ltac:(lia)
+      ltac:(lia) ltac:(lia) ltac:(lia) ST) as SYS2.
+    pose proof (GzCallInstSA.gzc_errno_pushA D D2 m sp tp _ (bv_unsigned sp) ERR ltac:(lia) ltac:(lia) ltac:(lia)) as ERR2.
+    rewrite !Z_to_bv_bv_unsigned in SYS2,ERR2.
+    pose proof (@RunDraw.atop_range rc). change (ATOP+4096<=lo) in LOW.
+    destruct (GzDpostSeqA.shok_sub psegsAS m (bv_unsigned sp-D) D (bv_unsigned sp-D2) D2 (conj ZERO WR) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as [Z2 W2].
+    split;[unfold GzCallA.gz_dpreA|unfold GzCallA.gz_xpreA];repeat first [assumption|split];lia.
+  Qed.
+
+  Lemma next D T inner T2 L R R' m st d LB bs FK ra ra2 sp tp fc lo B p g st' d' m' bs' fc' :
+    pre D T L R m st d LB bs FK ra sp tp fc lo B -> pin m tp -> whandle m d bs p g ->
+    0<inner<=D -> (bv_unsigned sp-inner) mod 8=0 -> bv_unsigned ra2 mod 2=0 ->
+    cpost inner sp tp L R LB bs FK (fp d bs p g) lo m st' d' m' bs' fc' B R' ->
+    DState.d_sched32 d'=DState.d_sched32 d -> DState.d_cfg d'=DState.d_cfg d ->
+    DState.d_alloc_n d<=DState.d_alloc_n d' -> DState.d_alloc_n d'+T2<2^31 ->
+    pre D T2 L R' m' st' d' LB bs' FK ra2 sp tp fc' lo B /\ pin m' tp /\
+    cpost D sp tp L R LB bs FK (fp d bs p g) lo m st' d' m' bs' fc' B R'.
+  Proof.
+    intros PRE PIN (_ & REP & _ & _ & IH) ROOM ALIGN EVEN POST S C N TICKS.
+    assert (OWN:forall a, fp d bs p g a -> exists k,In k (LB++bs) /\ ab3_addr k<=a<ab3_addr k+ab3_size k).
+    { intros a touch. destruct (WriterHandleA.hnd_fp_blkA GzRepsCA.gz_defrepCA GzRepsCA.gz_infrepCA _ p g bs m a REP IH touch)
+        as (k & member & range). exists k. split;[apply in_or_app;auto|exact range]. }
+    pose proof (CharErrorStateA.extend resv D T inner L R R' m st d LB bs FK ra sp tp fc lo B _ st' d' m' bs' fc'
+      ROOM ALIGN PRE OWN POST) as FULL.
+    pose proof (GzipErrorDeniedA.heap_off_pin resv D T L R m st d LB bs FK ra sp tp fc lo B _ PRE OWN) as OFF.
+    assert (NEXT:pre D T2 L R' m' st' d' LB bs' FK ra2 sp tp fc' lo B /\ pin m' tp).
+    { eapply (PinnedSequenceA.gz_call_pre_nextA psegsAS AddrAS.img_lo AddrAS.img_hi (AMalloc_iface.AHEAP AI)
+        (GzCallInstSA.gzc_apresA AI) GzCallInstSA.gzc_sched_repA GzCallInstSA.gzc_sched_fpA GzCallInstSA.gzc_rauxv_okA
+        GzCallInstSA.gzc_sys_preA GzCallInstSA.gzc_errno_preA GzCallInstSA.gzc_sys_cellsA GzCallInstSA.gzc_errno_addrA
+        GzCallInstSA.gzc_sys_fpA GzCallInstSA.gzc_RATPA GzCallInstSA.gzc_rt_cellsA GzCallInstSA.gzc_glob_shzA
+        ArmStmtSA.atraces_okA (fun L=>AMalloc_iface.aresv_ok L resv) AciLocaleSA.LOCP_SA) with (D:=D) (TICKS:=T) (X:=fp d bs p g);
+      first [eassumption|exact GzCallInstSA.gzc_sys_pre_lawA|exact GzCallInstSA.gzc_sys_nextA|exact GzCallInstSA.gzc_errno_nextA|
+        solve [eapply GzCallInstSA.gzc_errno_zapartA;concrete]|
+        solve [apply GzipRuntimePinA.across_call;[eapply LocPin0InstSA.gzc_locpin0_apresA;concrete|exact GzipPrintShadowA.prefix_client]]|
+        solve [apply GzipRuntimePinA.outside_controls;concrete]|solve [concrete]|lia]. }
+    exact (conj (proj1 NEXT) (conj (proj2 NEXT) FULL)).
+  Qed.
+End Caller.

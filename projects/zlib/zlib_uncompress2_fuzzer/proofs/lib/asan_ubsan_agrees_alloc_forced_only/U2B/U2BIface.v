@@ -40,15 +40,15 @@ Definition rt_suar (m : amem) : Prop := rw_cells bsegs m ASUAR [C4 (Z_to_bv 64 1
 
 Definition u2_img (m : amem) : Prop :=
      rw_cells bsegs m AGOT_SUAR [C8 (Z_to_bv 64 ASUAR)]
-  (* [U14B] A2 2026-11-12: the second conjunct is True at 1.4, as in G's twin U2AIface. 1.3.1
+  (* the second conjunct is True at 1.4, as in the twin U2AIface. 1.3.1
      inflateInit_ loaded zcalloc / zcfree from GOT words at AGOT_ZCALLOC; the 1.4 combined inflateInit_ forms them
      pc-relative (0x8de68 auipc + 0x8de6c add -> 0x94fa4; 0x8deac / 0x8deb0 -> 0x94fb4), and the 1.4 image word at
      0xd1c28 does not hold them (measured: InfB_itcall's vm_compute of that image fact failed in build c1). The
      conjunct is kept, as True, so every (GSU & GZC) pattern still parses. *)
   /\ True.
 
-(* [U14B] A2 2026-11-12: the 1.4 version string at 0x22760 is "1.4" + NUL (4 bytes; objdump -s of the deliver image), so
-   its partial-granule shadow byte is 4 (1.3.1: "1.3.1" + NUL, 6); as G's twin U2AIface *)
+(* the 1.4 version string at 0x22760 is "1.4" + NUL (4 bytes; objdump -s of the deliver image), so
+   its partial-granule shadow byte is 4 (1.3.1: "1.3.1" + NUL, 6); as the twin U2AIface *)
 Definition ver_sh (m : amem) : Prop := shadow_bytes m 2147468524 2147468525 (fun _ => 4).
 
 Definition u2_tabsh (m : amem) : Prop :=
@@ -152,7 +152,7 @@ Definition init_post (L : alayout) (RNG : footprint)
            /\ S mod 16 = 0 /\ ablk S (S + 7176)
            /\ rw_cells bsegs m' Zs (strm_cells next_in avail_in (Z_to_bv 64 0) next_out avail_out (Z_to_bv 64 0) (Z_to_bv 64 0)
                                       (Z_to_bv 64 S) (Z_to_bv 64 A_ZCALLOC) (Z_to_bv 64 A_ZCFREE) (Z_to_bv 64 0)
-                                      (* [U14B] A2 2026-11-12: STATEMENT CHANGE (old: data_type, the caller's value kept).  zlib 1.4's
+                                      (* STATEMENT CHANGE (old: data_type, the caller's value kept).  zlib 1.4's
                                          inflateResetKeep sets strm->data_type = 0; measured: InitB_fin's strm cells at the closing
                                          step of build c19.  The binder data_type stays. *)
                                       (Z_to_bv 64 0)

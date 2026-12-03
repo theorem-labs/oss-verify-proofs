@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (find_entry now also gives the rseq flag of the auxv layout, with AUX_OFF's sign; the zero-total writev's new sys_rob premise via RomWritev.writev_rob_zero; imports AsanWEb, AsanWEbLoad and RomWritev; placeholder comment lines removed). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
 From Stdlib Require Import Uint63.
@@ -127,7 +128,7 @@ Proof.
   (* Hu below needs `0 <= iovp < 2^64` for iovp = sp_val ρ + wS o, and Hs2 is the
      only upper bound on sp_val, carrying AUX_OFF r and ρ v_g with no sign from
      eb_layout: "Cannot find witness" at :124 chars 82-85
-     (measured on the farm).  Atom sign, not unfold; ph is in scope from the
+     (measured on the build cluster).  Atom sign, not unfold; ph is in scope from the
      eb_of_R two lines up. *)
   assert (HA0 : 0 <= AUX_OFF r) by (unfold AUX_OFF; lia).
   assert (Hg0 : 0 <= ρ v_g).
@@ -146,7 +147,7 @@ Proof.
   assert (Hbv : bv_unsigned b0 = leval ρ (wS ob, tb)) by (apply (addr_form_val' ρ vb b0 tb ob 140737488355328 Hvb0 Ea Hbr); unfold FastWord.two64; lia).
   assert (G : forall (r : reg) (k : int) (z : Z), ri r = k -> xlit (aget (a_regs A) k) = Some z -> rg ms r = Z_to_bv 64 z).
   (* Sixth and last rseq shadowing: `intros r k z` clashes with the flag Efe bound
-     at :104 -- ":147 chars 11-12, r is already used".
+     at :109 -- ":147 chars 11-12, r is already used".
      The `forall (r : reg)` above is legal, a binder in a TYPE may shadow; only the
      intro clashes.  Swept to end of file: this is the only one. *)
   { intros r0 k z Hk E. apply word_lit_w. exact (reg_lit ρ _ ms r0 k z Hregs Hk E). }
@@ -195,12 +196,12 @@ Proof.
                        the spellings swapped places instead of reconciling.  (3) The
                        ascription `(eq_refl : ri 12%bv = 12%uint63)` failed too, at
                        :202 chars 61-68, which is that very eq_refl
-                       (measured on the farm): an ascription is still
+                       (measured on the build cluster): an ascription is still
                        elaborated by unifying `?x = ?x` against the two sides, so it
                        buys nothing the slot's own expected type did not already
-                       give.  What :169 has and all three lacked is `exact`, which
+                       give.  What :171 has and all three lacked is `exact`, which
                        type-CHECKS the application by conversion instead of unifying
-                       a hole.  So this reproduces :169's structure literally: build
+                       a hole.  So this reproduces :171's structure literally: build
                        the equation with `assert ... by exact`, then rewrite with the
                        resulting hypothesis, whose statement is in the `12%bv`
                        spelling the goal already uses. *)

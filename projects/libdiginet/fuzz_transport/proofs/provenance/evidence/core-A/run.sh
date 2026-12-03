@@ -14,7 +14,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 : "${EV:?set EV to this run's evidence directory (overrides, patches, lists, hdrform.py, reusable-local.py)}"
 : "${SYMS:?set SYMS to fuzz_grant.asan.syms.txt (pin b46268790c46)}"
 : "${LIB:?set LIB to proofs/libdiginet/fuzz_transport/lib}"
-: "${GRANTB:?set GRANTB to a directory holding B/YA09.v and B/YA0e.v of fuzz_grant's released lib, recipes 4f87de75d67}"
+: "${GRANTB:?set GRANTB to a directory holding B/YA09.v and B/YA0e.v of fuzz_grant's released lib, recipes internal}"
 pin() { [ "$(sha256sum "$1" | cut -c1-12)" = "$2" ] || { echo "run: pin mismatch: $1 is not $2" >&2; exit 5; }; }
 pin "$PG/bin/fuzz_grant/fuzz_grant.asan" c2c7559b29bd
 pin "$P/result/bin/fuzz_transport/fuzz_transport.asan" e89be137db17
@@ -31,7 +31,7 @@ set +e
 # shellcheck disable=SC2086
 python3 "$REL/port_core.py" \
   --src-lib    "$DON" \
-  --src-rev    25e3d17bdb50 \
+  --src-rev    internal \
   --src-mod    OssFuzzTheorems.Proofs.libreac.fuzz_grant.lib \
   --src-images OssFuzzTheorems.libreac.fuzz_grant.images \
   --old-elf    "$PG/bin/fuzz_grant/fuzz_grant.asan" \

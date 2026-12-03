@@ -20,7 +20,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 Section CANSEC1. Context {rc : runConstT}.
 
-(* [U14B] A2 2026-11-12: the 64-aligned hull of the state block inside AI_block's 4096-aligned shadow window, in the
+(* the 64-aligned hull of the state block inside AI_block's 4096-aligned shadow window, in the
    shape U2BCall.asan_memset_callz asks for (UwB.win_hull's twin for the 7176-byte block): for zlib 1.4's
    memset(state, 0, sizeof(struct inflate_state)) in inflateInit2_ (InitB_fin). *)
 Lemma init_hull : forall (m : amem) RNG S RLO RHI,
@@ -90,7 +90,7 @@ Proof.
     cbn [ab_addr ab_size] in D. lia. }
   pose proof (AI_block AI _ _ _ _ _ p S 7176 AH2 ltac:(left; reflexivity))
     as (_ & _ & _ & _ & BSH & _ & _ & (RLO & RHI & RL1 & RL2 & RL3 & RL4 & RRNG & RWR)).
-  (* [U14B] A2 2026-11-12: the shadow window of the new block, for InitB_fin's memset over it *)
+  (* the shadow window of the new block, for InitB_fin's memset over it *)
   destruct (init_hull m2 RNG' S RLO RHI SB RL1 RL2 RL3 RL4 RRNG RWR) as (WHULL & RWH & WRW).
   assert (SHS2 : shadow_bytes m2 (Z.shiftr S 3 + 2147450880) (Z.shiftr S 3 + 2147450880 + 897) (fun _ => 0)).
   { change 897 with (7176 / 8). apply ablock_sh0; [exact BSH| reflexivity| lia| lia| lia]. }

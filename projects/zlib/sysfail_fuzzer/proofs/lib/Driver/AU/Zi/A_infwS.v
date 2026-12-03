@@ -1,0 +1,176 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface InflateState Inflate InflateHead GzHeader InflateCarDef.
+Import -(notations) ZIface InflateState GzHeader.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+Import -(notations) DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require AddrAUS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From Stdlib Require Import Sorting.Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Monad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl Stdio.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ITreeAU2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require ABase. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AFake_iface. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW Require AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import DAUSImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import RTlsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Import ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require RtCellsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require Callee6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require CalleeF6a. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A Require FrameOccA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZtRepA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZRepA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require ZtSyncA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require LibRepA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_zallocA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AUB21 Require Ck6aStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require ZiRepA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_hookStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_irwStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_hookF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRepA ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpecSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require Import A_infwStmt.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_infwSStmt. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_infwJS. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Zi Require A_infwJSp.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require HarnessFacts Prog InflateIeq InflateIeqApi InflateInvCall InflateCarrier InflateHmBridge InflateCarInflate InflateIeq16.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zi Require ZiInflHmU ZiSeqR ZiKeepRq.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU Require Import ArmStmtSAU.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp Require A_zsiteSAU.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation aptrA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+#[local] Abbreviation DS := (dstate aptrA DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation ablock := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.ablock.
+#[local] Abbreviation alayout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.ABase.alayout.
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+Local Notation wz z := (Z_to_bv 64 z).
+
+ 
+Lemma infXA_hp0 : forall BM HA pv ist outp ocap hd hd' a,
+  infXA BM HA pv ist outp ocap 0 hd' a -> infXA BM HA pv ist outp ocap 0 hd a.
+Proof.
+  intros BM HA pv ist outp ocap hd hd' a H. unfold infXA in *.
+  destruct H as [H|[H|[H|[(H & _)|H]]]];
+    [left | right; left | right; right; left | exfalso; apply H; reflexivity | right; right; right; right]; exact H.
+Qed.
+
+Section InfwS.
+  Context {rc : runConstT}.
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AMalloc_iface.AMallocIface.
+  Variable RESV : list (Z * Z).
+   
+  Hypothesis JS : A_infwJS.infw_jsA AI RESV.
+  
+
+  Hypothesis HD0 : forall iv St (hk : zhooks St) s zc fl hd g r g',
+    InflateHead.inflate_hm iv hk s zc fl hd g = Prog.MRet (r, g') -> is_head s = 0 -> snd r = hd.
+
+  Theorem inflate_S_A : A_infwSStmt.inflate_S_stmtA AI RESV.
+  Proof using HD0 JS.    
+    unfold A_infwSStmt.inflate_S_stmtA.
+    intros L RNG d s LB LBL FK HA m ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+      FR fc lo pv flush inp outp out_cap hp inb z ist hd junk
+      PRE SPL TR1 TR2 UAR SHBo SMF AFK FKA SREP PV8 PVB ZAP ZFP CARi CUR INB INBB INL PAD IMGI AMI INBK INAP INSL INDJ
+      OUTC OCAP OUT0 OIMG OAP ORNG OAM OPOS ODJ ODJ0 FLR HAT HREP HFIT HRNG HAPT HDJ TLF TDF TOR TCK H0 YS.
+     
+    assert (NOASK : snd (HarnessFacts.inflate_p ivar_16 None ist (mkZCall inb out_cap z) flush) = None).
+    { rewrite (A_infwJSp.inflate_p_syncA ivar_16 None ist (mkZCall inb out_cap z) flush YS
+                 ltac:(cbn [zc_avail_out]; exact (proj1 OCAP))). reflexivity. }
+    subst hp.
+     
+    pose proof SREP as (sT & SQP & S & W & h & SAt).
+    pose proof (ZiSeqR.seqr_seq _ _ SQP) as SQ.    
+    pose proof SAt as (ZS & GA & _).
+    assert (EhT : is_head sT = is_head ist).
+    { destruct SQ as (ECh & _). unfold InflateIeq.icoreq in ECh. congruence. }
+    assert (H0i : is_head ist = 0).
+    { unfold head_atA in HAT. destruct (Z.eqb_spec (is_head ist) 0) as [E|E]; [exact E|].
+      exfalso. unfold ZRepA.gzh_addrA in GA. rewrite EhT in GA.
+      destruct (Z.eqb_spec (is_head ist) 0) as [E'|E']; [exact (E E')|].
+      destruct GA as (_ & GA & GA'). rewrite HAT in GA. injection GA as <-. lia. }
+    assert (H0T : is_head sT = 0) by (rewrite EhT; exact H0i).
+    assert (Eh : h = 0).
+    { unfold ZRepA.gzh_addrA in GA. rewrite H0T in GA. cbn in GA. exact GA. }
+    subst h.
+     
+    assert (ZC : InflateInvCall.zcall_ok (mkZCall inb out_cap z)).
+    { destruct ZS as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & ZR1 & ZR2 & ZR3 & ZR4 & _).
+      unfold InflateInvCall.zcall_ok. cbn [zc_input zc_avail_out zc_strm].
+      repeat split; try exact INBB; lia. }
+    assert (N4' : ZIface.zlength (zc_input (mkZCall inb out_cap z)) + 4 < 2 ^ 32) by (cbn [zc_input]; lia).
+    destruct (InflateIeq16.SEQ_INFL16 None ist sT (mkZCall inb out_cap z) flush CARi ZC N4' SQ) as (EASK & (ZEQ & SQR) & EDT).
+    assert (ASK : snd (HarnessFacts.inflate_p ivar_16 None sT (mkZCall inb out_cap z) flush) = None)
+      by (rewrite EASK; exact NOASK).
+    pose proof (proj1 (InflateCarrier.CAR_UIc ist) CARi) as (Ui & WCi & _ & _).
+    pose proof (InflateHmBridge.rg_exit ivar_16 flush ist (mkZCall inb out_cap z) Ui ZC N4' WCi) as G.
+    destruct (ZiInflHmU.hm_noask_brel req_fa G0 ivar_16 ist (mkZCall inb out_cap z) flush hd
+                (mkG (d_alloc_n d) (d_sched32 d) (d_cfg d) []) None G NOASK) as (x & RUN & BR & HT).
+     
+    pose proof (JS L RNG d s LB LBL FK HA m ra sp gp tp t0 t1 t2 s0 s1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11
+                  t3 t4 t5 t6 FR fc lo pv flush inp outp out_cap 0 inb z ist hd junk sT S W None
+                  PRE SPL TR1 TR2 UAR SHBo SMF AFK FKA SREP PV8 PVB ZAP ZFP CARi CUR INB INBB INL PAD IMGI AMI INBK INAP
+                  INSL INDJ OUTC OCAP OUT0 OIMG OAP ORNG OAM OPOS ODJ ODJ0 FLR HAT HREP HFIT HRNG HAPT HDJ TLF TDF TOR TCK
+                  eq_refl SQ YS SAt ASK) as J.
+    cbv zeta in J.
+    set (pJ := HarnessFacts.inflate_p ivar_16 None sT (mkZCall inb out_cap z) flush) in *.
+    set (pM := HarnessFacts.inflate_p ivar_16 None ist (mkZCall inb out_cap z) flush) in *.
+     
+    unfold zliftD. apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_zsiteSAU.implMDA_getD. cbv beta.
+    rewrite RUN. cbv beta iota. cbn [zg_log rev replayD zg_tick].
+    apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.A_zsiteSAU.implMDA_modify_ret.
+    eapply evtF_mono; [exact J|].
+    intros ms' (t0' & t1' & t2' & a1' & a2' & a3' & a4' & a5' & a6' & a7' & t3' & t4' & t5' & t6' & FR' & fc' & m' & EMS
+                & FRM0 & HEAP & AEF & MI & RT & STK & STZ & FRAME & SRJ & CURJ & OUTJ & CONS & OLEN & RCR & BYT).
+     
+    destruct x as [[ist' zr] hd']. cbn [fst snd] in BR, HT |- *.
+    pose proof BR as (_ & _ & _ & BR4). cbn [snd] in BR4.
+    assert (EZ : snd (fst pJ) = zr).
+    { rewrite (ZiInflHmU.zret_eq (snd (fst pM)) (snd (fst pJ)) ZEQ EDT). symmetry. exact BR4. }
+    assert (H0M : is_head (fst (fst pM)) = 0) by exact (ZiInflHmU.head0_p ivar_16 None ist (mkZCall inb out_cap z) flush H0i).
+    pose proof (ZiInflHmU.brel_SEQ (ist', zr) (fst pM) (fst (fst pJ)) BR (HT H0M) SQR) as SQJ. cbn [fst] in SQJ.
+    
+
+    pose proof (ZiKeepRq.noask_rqp ivar_16 None (ist', zr) ist sT (mkZCall inb out_cap z) flush BR
+                  (ZiSeqR.seqr_rqp _ _ SQP)) as RQJ.
+    cbn [fst] in RQJ.
+    pose proof (ZiInflHmU.inflate_p_ibw ivar_16 None sT (mkZCall inb out_cap z) flush ASK) as IBJ.
+    pose proof (ZiInflHmU.head0_p ivar_16 None sT (mkZCall inb out_cap z) flush H0T) as H0J.
+    fold pJ in IBJ, H0J.
+    unfold ZiInflHmU.ibw in IBJ. injection IBJ as ESBJ EWBJ EWLJ.
+    pose proof SQ as SQ0. unfold InflateIeq.SEQ, InflateIeq.SEQX, InflateIeq.icoreq in SQ0.
+    destruct SQ0 as (EC0 & _). injection EC0 as _ _ _ _ _ _ _ _ _ _ _ _ EWB0 _ _ _ _ _ _ _ ESB0.
+    pose proof SQJ as SQJ0. unfold InflateIeq.SEQ, InflateIeq.SEQX, InflateIeq.icoreq in SQJ0.
+    destruct SQJ0 as (ECJ & _). injection ECJ as _ _ _ _ _ _ _ _ _ _ _ _ EWBq _ _ _ _ _ _ _ ESBq.
+    assert (EBL : LibRepA.inf_blksA ist' = LibRepA.inf_blksA ist).
+    { unfold LibRepA.inf_blksA. rewrite <- ESBq, <- EWBq, ESBJ, EWBJ, ESB0, EWB0. reflexivity. }
+    assert (EhM : is_head ist' = is_head ist).
+    { rewrite H0i. destruct SQJ as (ECh & _). unfold InflateIeq.icoreq in ECh. rewrite <- H0J. congruence. }
+    pose proof (InflateCarInflate.car_inflate ivar_16 (hooksD req_fa G0) ist (mkZCall inb out_cap z) flush hd
+                  (mkG (d_alloc_n d) (d_sched32 d) (d_cfg d) []) ((ist', zr), hd') (mkG (d_alloc_n d) (d_sched32 d) (d_cfg d) [])
+                  eq_refl ZC N4' RUN CARi) as CAR'. cbn [fst] in CAR'.
+    rewrite EZ in EMS, SRJ, CURJ, OUTJ, CONS, OLEN, RCR, BYT.
+     
+    assert (SB : ZtSyncA.bufs_keptA hd hd').
+    { pose proof (HD0 _ _ _ _ _ _ _ _ _ _ RUN H0i) as E. cbn [snd] in E. rewrite E.
+      unfold ZtSyncA.bufs_keptA, ZtSyncA.buf_keptA.
+      split; [destruct (gzh_extra hd) as [l|]; [exists l; split; reflexivity | exact I]|].
+      split; [destruct (gzh_name hd) as [l|]; [exists l; split; reflexivity | exact I]|].
+      split; [destruct (gzh_comment hd) as [l|]; [exists l; split; reflexivity | exact I]|].
+      split; [reflexivity|]. split; reflexivity. }
+     
+    unfold infw_postA. split; [apply ITreeAU2.fp_le_refl|].
+    exists t0', t1', t2', a1', a2', a3', a4', a5', a6', a7', t3', t4', t5', t6', FR', fc', m', [], [].
+    split; [exact EMS|]. split; [exact FRM0|].
+    split; [destruct d; reflexivity|]. split; [destruct d; cbn; lia|].
+    split; [intros b Hb; destruct Hb|]. split; [constructor|].
+    split; [cbn; exact I|].
+    split; [exact HEAP|]. split; [reflexivity|].
+    split; [replace (sd_alloc_n d (d_alloc_n d)) with d by (destruct d; reflexivity); exact AEF|].
+    split; [exact MI|]. split; [exact RT|]. split; [exact STK|]. split; [exact STZ|].
+    split; [intros a Ha HC HX; exact (FRAME a Ha HC (fun X => HX (infXA_hp0 _ _ _ _ _ _ _ _ _ X)))|].
+    split; [exact RCR|].
+    split; [rewrite EBL; apply Permutation_refl|].
+    split; [exists (fst (fst pJ)); split; [exact (conj SQJ RQJ) | exists S, W, 0; exact SRJ]|].
+    split; [exact CURJ|]. split; [exact OUTJ|]. split; [exact CONS|]. split; [exact OLEN|]. split; [exact BYT|].
+    split; [intros X; exfalso; exact (X eq_refl)|].
+    split; [exact CAR'|]. split; [exact EhM | exact SB].
+  Qed.
+End InfwS.

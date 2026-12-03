@@ -45,8 +45,7 @@ Section S.
               zto' zmsg zopq zdt zadl zres zp1 zp2 zp3 havedict dmax check total' (Z_to_bv 64 (t_hold st)) (Z_to_bv 64 (t_bits st)) back was pad m1 ->
       inf_hid cx ly AI L RNG stA LB LBc m0 fw saved fk fksh m1 ->
       evtF bsegs RNG POST
-        (* [U14B] A2 2026-11-12: the 1.4 combined register file at 0x937d4, read off build c2's goal of inf_leave_rs
-           (tools/regtree.py): a3 = &flags (S + 28), a4 = &wrap (S + 16), a5 = &total_out (Zs + 40) (1.3.1: a3 = S + 12,
+        (* the 1.4 combined register file at 0x937d4, read off build c2's goal of inf_leave_rs: a3 = &flags (S + 28), a4 = &wrap (S + 16), a5 = &total_out (Zs + 40) (1.3.1: a3 = S + 12,
            a4 = S + 28, a5 = S + 16); the dispatch homes at 1.4: s4 = out - avail_out, s5 = shadow base, s7 = hold,
            s8 = shadow(F0), s10 = the return value (1.3.1: s5, s9, s8, s4, s6). The binders keep their 1.3.1 names. *)
         (MS (mkR (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (t_bits st)) y6 y7 (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))

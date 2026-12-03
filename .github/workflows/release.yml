@@ -17,12 +17,16 @@
 #   - the tag is v<release> or v<release>-src, for the release that
 #     release.yaml at the tag describes;
 #   - the tagged commit is on main, and the publishing check passed exactly
-#     that commit (its check run, below) or a code owner approved exactly that
-#     commit in a pull request merged into main (below);
+#     that commit (its check run, below), or the pair App theorem-publisher
+#     pushed the tag (a platform release, below), or a code owner approved
+#     exactly that commit in a pull request merged into main (below);
 #   - the draft holds exactly the files the facts attach to this tag, each
 #     with the SHA-256 the facts pin, and still does just before it is
 #     published (a GPL or LGPL binary archive never ships without its source
-#     archive: `oft lint` refuses such facts);
+#     archive: `oft lint` refuses such facts); the draft of v<release> may also
+#     hold the source archive oss-verify-proofs-<release>.tar.gz, and only when
+#     it is byte-equal to git archive of the tagged commit, built here again
+#     (below);
 # then writes the CHANGELOG section as the release notes and publishes.  Each
 # of the two tags is checked and published on its own; v<release> becomes the
 # repository's Latest release unless a newer full release is already published,
@@ -37,6 +41,15 @@
 # until the gate's publish path retires, ossv-gate/publish by the gate, both
 # with the OSS Verify App 5447700.  The newest check run of the two decides.
 #
+# A platform release is checked outside this repository too, on the whole
+# release commit, before the commit is pushed here.  The workflow that makes it
+# pushes the commit and its tags as the pair App theorem-publisher (App
+# 5605394).  That App has no checks permission, so it makes no check run: its
+# push of the tag is the evidence.  The push event's sender is then the App's
+# bot user theorem-publisher[bot], of type Bot and user id 352244880.  Only the
+# workflows that its sign-in admits, each reviewed on the main branch of its own
+# repository, can push as that App.
+#
 # A release can also come through a public pull request that a person
 # approves.  The tagged commit is then the head of a pull request that was
 # merged into main, and a code owner of release.yaml approved that pull request
@@ -49,10 +62,35 @@
 # or v<release>-src) attaches a file to, against the files as published.  A
 # release that attaches no file starts no sweep: weekly.yml's own Monday run
 # checks every proof again.
+#
+# A platform release's source archive, oss-verify-proofs-<release>.tar.gz, is git archive of the release commit P, and
+# it gets two attestations here (spec R14 of Dispatch issue OSSV-838), so that GitHub keeps them under this
+# repository: SLSA build provenance (https://slsa.dev/provenance/v1), and an in-toto test-result attestation
+# (https://in-toto.io/attestation/test-result/v0.1) whose result is PASSED and which names the check of record that the
+# release read by the SHA-256 of its record alone.  The releases of this repository are immutable: once one is
+# published, no file can be added to it.  So the internal workflow that makes the release (platform-release.yml) puts
+# the archive on the draft v<release> before it pushes the tags, and the job publish publishes that draft only when the
+# archive is byte-equal to git archive of the tagged commit, which it builds again with the recipe of the tag's tree,
+# tools/oft/templates/source-archive.sh (the internal workflow builds the archive with the same file).  Any other file
+# that the facts do not pin stops the publish.  After the publish, the internal workflow sends the event
+# repository_dispatch attest-release, as theorem-publisher, with the payload {tag, record_sha256}.  The job attest runs
+# on that event alone, and the jobs of a tag's push never run on it.  A run of that event runs this file as the default
+# branch holds it, so the job makes no attestation unless the event's sender and the run's actor are
+# theorem-publisher[bot] (the bot user named above), the payload is the tag v<release> and a SHA-256 alone, the tag
+# names a published release that holds the archive, the default branch's release.yml, which runs, is the tag's own
+# byte for byte, and git archive of the tag, built again here with the tag's recipe, is the release's archive byte for
+# byte.  The job writes the provenance predicate itself, so that it names P: the tag's commit, from which the archive
+# is built (resolvedDependencies, gitCommit), the workflow and the tag (externalParameters, builder.id) and this run
+# (invocationId), and no other commit.  The archive that it names holds P's commit id in its pax header too (git
+# get-tar-commit-id reads it).  A release made before its release commit carries this job has no attestation.  A
+# reader checks each one with `gh attestation verify <the archive> --repo theorem-labs/oss-verify-proofs
+# --predicate-type <the type>`.
 name: release
 on:
   push:
     tags: ["v*"]
+  repository_dispatch:
+    types: [attest-release]
 permissions:
   contents: read
 defaults:
@@ -63,6 +101,7 @@ env:
 
 jobs:
   publish:
+    if: github.event_name == 'push'   # a tag's push: the event attest-release runs the job attest alone
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -94,6 +133,16 @@ jobs:
           PUBLISH_APP_ID: "5447700"
           GATE_CHECK: ossv-gate/publish
           GATE_APP_ID: "5447700"
+          # A tag that theorem-publisher pushed needs no check run (a platform release, above).  The push event's
+          # payload names its sender, the App's bot user, by login, type and user id.  The push event carries no App
+          # id.  A re-run of this workflow's run keeps that event, so a person's re-run of the run of such a tag still
+          # passes.  github.triggering_actor names the person who re-ran the run, so this step does not read it.
+          SENDER_LOGIN: ${{ github.event.sender.login }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          SENDER_ID: ${{ github.event.sender.id }}
+          PUBLISHER_LOGIN: "theorem-publisher[bot]"
+          PUBLISHER_TYPE: Bot
+          PUBLISHER_ID: "352244880"
           # A code owner's approval counts when .github/CODEOWNERS on main names that person as an owner of this file.
           OWNED_PATH: release.yaml
         run: |
@@ -107,6 +156,14 @@ jobs:
             identical|behind) ;;
             *) echo "::error::$GITHUB_SHA is not on main ($on_main): tag a commit of main"; exit 1 ;;
           esac
+          # A tag that theorem-publisher pushed is the tag of a platform release, and the push is the evidence: no check
+          # run is read.  The sender's login, type and user id must each match.
+          if [ "$SENDER_LOGIN" = "$PUBLISHER_LOGIN" ] && [ "$SENDER_TYPE" = "$PUBLISHER_TYPE" ] \
+             && [ "$SENDER_ID" = "$PUBLISHER_ID" ]; then
+            echo "$PUBLISHER_LOGIN ($PUBLISHER_TYPE, user $PUBLISHER_ID) pushed $GITHUB_REF_NAME on $GITHUB_SHA, a commit of main: the push of a platform release is the evidence, and no check run is read"
+            exit 0
+          fi
+          echo "$GITHUB_REF_NAME was pushed by ${SENDER_LOGIN:-no sender} (${SENDER_TYPE:-no type}, user ${SENDER_ID:-none}), not by $PUBLISHER_LOGIN: a code owner's approval of $GITHUB_SHA or a check run must pass it"
           # The other evidence: the tagged commit is the head of a pull request that was merged into main, and a code
           # owner of OWNED_PATH approved that pull request at exactly that commit.  An approval at an earlier head
           # approved another tree, so it does not count.  The owners are those that .github/CODEOWNERS on main gives
@@ -188,7 +245,7 @@ jobs:
           newest="$(LC_ALL=C sort -t $'\t' -k1,1nr "$RUNNER_TEMP/check-runs.tsv" | awk 'NR == 1')"
           IFS=$'\t' read -r id name app status conclusion title <<< "$newest"
           if [ "${status:-}" != completed ] || [ "${conclusion:-}" != success ]; then
-            echo "::error::no check run passed $GITHUB_SHA: the newest $PUBLISH_CHECK (App ${PUBLISH_APP_ID:-unset}) or $GATE_CHECK (App $GATE_APP_ID) check run on it is ${id:+$name $id, }${status:-missing}${conclusion:+ $conclusion}${title:+ ($title)}$unset_note; publish this commit again, then re-run this workflow"
+            echo "::error::no check run passed $GITHUB_SHA: the newest $PUBLISH_CHECK (App ${PUBLISH_APP_ID:-unset}) or $GATE_CHECK (App $GATE_APP_ID) check run on it is ${id:+$name $id, }${status:-missing}${conclusion:+ $conclusion}${title:+ ($title)}$unset_note; $PUBLISHER_LOGIN did not push $GITHUB_REF_NAME; and no code owner of $OWNED_PATH approved $GITHUB_SHA in a pull request merged into main; publish this commit again, then re-run this workflow"
             exit 1
           fi
           echo "the publishing check passed $GITHUB_SHA: $name check run $id (App $app): $title"
@@ -197,7 +254,7 @@ jobs:
           set -euo pipefail
           ./oft lint --release
           ./oft generate --check
-      - name: the draft holds exactly the pinned archives
+      - name: the draft holds exactly the pinned archives, and the tag's source archive when it has one
         id: draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -217,13 +274,30 @@ jobs:
                 echo "::error::no draft release $GITHUB_REF_NAME: attach the files the facts pin to a draft first"; exit 1; } ;;
             *) echo "::error::more than one release for $GITHUB_REF_NAME: $state"; exit 1 ;;
           esac
+          # the files that the draft may hold: the pinned ones, and on v<release> the source archive of a platform
+          # release too (spec R14 of Dispatch issue OSSV-838), only when it is byte-equal to git archive of the tagged
+          # commit, built here again with the tag's own recipe, the file that the internal workflow builds it with
+          cp "$RUNNER_TEMP/want.txt" "$RUNNER_TEMP/accepted.txt"
           if [ -n "$state" ]; then
             # each asset's name and the SHA-256 GitHub recorded when it was uploaded
             gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
               | jq -r --arg t "$GITHUB_REF_NAME" '.[] | select(.tag_name == $t) | .assets[] | "\(.name) \(.digest)"' \
               | LC_ALL=C sort > "$RUNNER_TEMP/have.txt"
-            diff "$RUNNER_TEMP/want.txt" "$RUNNER_TEMP/have.txt" || {
-              echo "::error::the draft's assets differ from the archives the facts pin (< pinned, > attached)"; exit 1; }
+            archive="oss-verify-proofs-${GITHUB_REF_NAME#v}.tar.gz"
+            if [[ "$GITHUB_REF_NAME" != *-src ]] && awk -v n="$archive" '$1 == n {f = 1} END {exit !f}' "$RUNNER_TEMP/have.txt"; then
+              mkdir -p "$RUNNER_TEMP/source"
+              gh release download "$GITHUB_REF_NAME" -p "$archive" --dir "$RUNNER_TEMP/source"
+              bash tools/oft/templates/source-archive.sh . "$GITHUB_SHA" "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/rebuilt.tar.gz"
+              cmp -- "$RUNNER_TEMP/rebuilt.tar.gz" "$RUNNER_TEMP/source/$archive" || {
+                echo "::error::$archive on the draft is not git archive of $GITHUB_SHA, built with the tag's tools/oft/templates/source-archive.sh, byte for byte: the draft is not published"; exit 1; }
+              echo "$archive on the draft is git archive of $GITHUB_SHA, byte for byte"
+              # the SHA-256 of the archive built here, not the one that GitHub lists: so the diff below, and the check
+              # just before the publish, refuse a file of that name with other bytes, also one put there after the download
+              echo "$archive sha256:$(sha256sum "$RUNNER_TEMP/rebuilt.tar.gz" | cut -d ' ' -f 1)" >> "$RUNNER_TEMP/accepted.txt"
+              LC_ALL=C sort -o "$RUNNER_TEMP/accepted.txt" "$RUNNER_TEMP/accepted.txt"
+            fi
+            diff "$RUNNER_TEMP/accepted.txt" "$RUNNER_TEMP/have.txt" || {
+              echo "::error::the draft's assets differ from the archives the facts pin, and the source archive when there is one (< pinned, > attached)"; exit 1; }
           fi
           echo "exists=$([ -n "$state" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           if [ ! -s "$RUNNER_TEMP/want.txt" ]; then
@@ -276,10 +350,11 @@ jobs:
           esac
           if [ "${{ steps.draft.outputs.exists }}" = true ]; then
             # the files and their SHA-256 once more, just before publishing: nothing attached or replaced since the check
+            # (the pinned files, and the source archive that the step before took)
             gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
               | jq -r --arg t "$GITHUB_REF_NAME" '.[] | select(.tag_name == $t) | .assets[] | "\(.name) \(.digest)"' \
-              | LC_ALL=C sort | diff "$RUNNER_TEMP/want.txt" - || {
-                echo "::error::the draft's assets changed after they were checked (< pinned, > attached)"; exit 1; }
+              | LC_ALL=C sort | diff "$RUNNER_TEMP/accepted.txt" - || {
+                echo "::error::the draft's assets changed after they were checked (< checked, > attached)"; exit 1; }
             gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --draft=false "$latest"
           else
             # a release candidate is a pre-release, as its draft would have been marked
@@ -360,3 +435,158 @@ jobs:
     with:
       release: ${{ github.ref_name }}
       units: ${{ needs.ready.outputs.units }}
+
+  # The attestations of a platform release's source archive (spec R14), on the event attest-release alone (above).  Each
+  # step before the two attest steps refuses, and makes no attestation, unless what it reads is what it says.
+  attest:
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read       # the tag's tree, this run's release.yml, and the published release's archive
+      id-token: write      # the workflow's identity, which the signing certificate of each attestation names
+      attestations: write  # to store the two attestations in this repository's attestations
+    steps:
+      # The run's actor and the event's sender, by login, type and user id, as the job publish reads a tag's sender.  A
+      # re-run keeps the event and github.actor; github.triggering_actor names the person who re-ran it, so this step
+      # does not read it.  The payload is read from the event's file, so that a field more than its two is seen.
+      - name: the event is theorem-publisher's, and its payload is a release tag and a record digest alone
+        id: event
+        env:
+          ACTOR: ${{ github.actor }}
+          SENDER_LOGIN: ${{ github.event.sender.login }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          SENDER_ID: ${{ github.event.sender.id }}
+          PUBLISHER_LOGIN: "theorem-publisher[bot]"
+          PUBLISHER_TYPE: Bot
+          PUBLISHER_ID: "352244880"
+        run: |
+          set -euo pipefail
+          if [ "$ACTOR" != "$PUBLISHER_LOGIN" ] || [ "$SENDER_LOGIN" != "$PUBLISHER_LOGIN" ] \
+             || [ "$SENDER_TYPE" != "$PUBLISHER_TYPE" ] || [ "$SENDER_ID" != "$PUBLISHER_ID" ]; then
+            echo "::error::the event attest-release came from ${SENDER_LOGIN:-no sender} (${SENDER_TYPE:-no type}, user ${SENDER_ID:-none}), in a run whose actor is ${ACTOR:-none}, not from $PUBLISHER_LOGIN ($PUBLISHER_TYPE, user $PUBLISHER_ID): no attestation is made"
+            exit 1
+          fi
+          fields="$(jq -c '.client_payload | if type == "object" then keys else type end' "$GITHUB_EVENT_PATH")"
+          [ "$fields" = '["record_sha256","tag"]' ] || {
+            echo "::error::the event's payload holds $fields, not the fields record_sha256 and tag alone: no attestation is made"; exit 1; }
+          tag="$(jq -r '.client_payload.tag | strings' "$GITHUB_EVENT_PATH")"
+          record="$(jq -r '.client_payload.record_sha256 | strings' "$GITHUB_EVENT_PATH")"
+          [[ "$tag" =~ ^v([0-9]{4}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*))$ ]] || {
+            echo "::error::the event's tag '$tag' is no release's tag v<release>: no attestation is made"; exit 1; }
+          release="${BASH_REMATCH[1]}"
+          [[ "$record" =~ ^[0-9a-f]{64}$ ]] || {
+            echo "::error::the event's record_sha256 '$record' is no SHA-256: no attestation is made"; exit 1; }
+          { echo "tag=$tag"; echo "release=$release"; echo "record=$record"; } >> "$GITHUB_OUTPUT"
+          echo "$PUBLISHER_LOGIN sent attest-release for $tag, with the record's SHA-256 $record"
+      # "Get a release by tag name" gives a published release alone, never a draft
+      - name: the tag names a published release, which holds the archive oss-verify-proofs-<release>.tar.gz
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.event.outputs.tag }}
+          RELEASE: ${{ steps.event.outputs.release }}
+        run: |
+          set -euo pipefail
+          name="oss-verify-proofs-$RELEASE.tar.gz"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/release.json" || {
+            echo "::error::$GITHUB_REPOSITORY has no published release $TAG: no attestation is made"; exit 1; }
+          jq -e --arg t "$TAG" '.tag_name == $t and .draft == false' "$RUNNER_TEMP/release.json" > /dev/null || {
+            echo "::error::the release $TAG is not published: no attestation is made"; exit 1; }
+          id="$(jq -r --arg n "$name" '[.assets[] | select(.name == $n)] | if length == 1 then .[0].id else "" end' \
+                  "$RUNNER_TEMP/release.json")"
+          [ -n "$id" ] || { echo "::error::the release $TAG holds no file $name: no attestation is made"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/release"
+          # the token reaches curl through a process substitution, never as an argument, and curl does not send it
+          # on when the download redirects to another host
+          curl -q -sSfL -H @<(builtin printf 'Authorization: Bearer %s\n' "$GH_TOKEN") -H 'Accept: application/octet-stream' \
+            -o "$RUNNER_TEMP/release/$name" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/assets/$id"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: the tag, checked out
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          ref: refs/tags/${{ steps.event.outputs.tag }}
+          path: tag
+          persist-credentials: false
+      # The run of a repository_dispatch event runs release.yml as the default branch holds it, at github.workflow_sha:
+      # it must be the tag's own copy, which a release commit carries, so that this job is the one that the tag holds.
+      - name: this run's own release.yml, at the commit that the run reads it from
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/release.yml
+      - name: this run's own release.yml is the tag's, byte for byte
+        env:
+          TAG: ${{ steps.event.outputs.tag }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          set -euo pipefail
+          cmp -- main/.github/workflows/release.yml tag/.github/workflows/release.yml || {
+            echo "::error::.github/workflows/release.yml at $WORKFLOW_SHA, which this run runs, is not the copy at the tag $TAG: no attestation is made"; exit 1; }
+      # The archive as the tag's own tools/oft/templates/source-archive.sh builds it, the one recipe of its bytes, which
+      # the job publish and the internal workflow run too.  Its bytes depend on the tag's commit alone.
+      - name: git archive of the tag, built again, is the release's archive, byte for byte
+        id: archive
+        env:
+          TAG: ${{ steps.event.outputs.tag }}
+          RELEASE: ${{ steps.event.outputs.release }}
+          NAME: ${{ steps.release.outputs.name }}
+        run: |
+          set -euo pipefail
+          commit="$(git -C tag rev-parse --verify "HEAD^{commit}")"
+          mkdir -p "$RUNNER_TEMP/archive"
+          bash tag/tools/oft/templates/source-archive.sh tag "$commit" "$RELEASE" "$RUNNER_TEMP/archive/$NAME"
+          cmp -- "$RUNNER_TEMP/archive/$NAME" "$RUNNER_TEMP/release/$NAME" || {
+            echo "::error::$NAME of the release $TAG is not git archive of the tag's commit $commit, byte for byte: no attestation is made"; exit 1; }
+          echo "the release's $NAME is git archive of $commit, the commit of $TAG, byte for byte"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      # The build provenance predicate, written here.  A run of the event attest-release runs the default branch's
+      # release.yml, so the identity that actions/attest would write of itself names the default branch's head, which
+      # is P's merge commit, and not P.  The predicate names the workflow and the tag (externalParameters), the public
+      # repository at the tag with P as its gitCommit (resolvedDependencies), the workflow again (builder.id) and this
+      # run (metadata.invocationId), and no other commit: each is a public byte, and R10's leak check reads it.  Its
+      # buildType is the SLSA build type of a GitHub Actions workflow, whose fields these are.
+      - name: the SLSA build provenance predicate, which names P and this run
+        env:
+          TAG: ${{ steps.event.outputs.tag }}
+          COMMIT: ${{ steps.archive.outputs.commit }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          BUILD_TYPE: https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1
+          WORKFLOW_PATH: .github/workflows/release.yml
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          jq -n --arg type "$BUILD_TYPE" --arg repo "$repo" --arg ref "refs/tags/$TAG" --arg path "$WORKFLOW_PATH" \
+            --arg commit "$COMMIT" \
+            --arg run "$repo/actions/runs/$GITHUB_RUN_ID/attempts/$RUN_ATTEMPT" \
+            '{buildDefinition: {buildType: $type,
+                                externalParameters: {workflow: {ref: $ref, repository: $repo, path: $path}},
+                                resolvedDependencies: [{uri: ("git+" + $repo + "@" + $ref),
+                                                        digest: {gitCommit: $commit}}]},
+              runDetails: {builder: {id: ($repo + "/" + $path + "@" + $ref)}, metadata: {invocationId: $run}}}' \
+            > "$RUNNER_TEMP/provenance.json"
+          echo "the provenance names $COMMIT, the commit of $TAG, and this run"
+      # The record's SHA-256 alone names the check of record: no run address, no internal commit and no other field
+      - name: the test-result predicate, PASSED, with the record's SHA-256 as its one configuration
+        env:
+          RECORD: ${{ steps.event.outputs.record }}
+        run: |
+          set -euo pipefail
+          jq -n --arg d "$RECORD" '{result: "PASSED", configuration: [{digest: {sha256: $d}}]}' \
+            > "$RUNNER_TEMP/test-result.json"
+      - name: the SLSA build provenance of the archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/archive/${{ steps.release.outputs.name }}
+          predicate-type: https://slsa.dev/provenance/v1
+          predicate-path: ${{ runner.temp }}/provenance.json
+      - name: the in-toto test-result attestation of the archive
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6  # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/archive/${{ steps.release.outputs.name }}
+          predicate-type: https://in-toto.io/attestation/test-result/v0.1
+          predicate-path: ${{ runner.temp }}/test-result.json

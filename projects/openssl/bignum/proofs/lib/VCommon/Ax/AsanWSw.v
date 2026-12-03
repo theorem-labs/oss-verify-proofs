@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the reservation a system-call return or a failing store-conditional clears). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -90,13 +91,13 @@ Proof.
 Qed.
 
 (* NEW at this revision, beside SWF_setx, which stays true and is untouched.
-   adv_latch (:115) now hands setx the literal `None` in the reservation slot because
+   adv_latch (:136-137) now hands setx the literal `None` in the reservation slot because
    advance_past_svc sets `ms_resv := None` (LPS@75d69e00 Run.v:221-227), so SWF_setx's
    `r = ms_resv S` is no longer dischargeable by reflexivity there -- measured as
    "Unable to unify "ms_resv S" with "None"" at AsanWStdio.v:364 chars 70-81
-   (measured on the farm).  Nothing is weakened: the SWF record's reservation
+   (measured on the build cluster).  Nothing is weakened: the SWF record's reservation
    field is ALREADY the disjunction `ms_resv ms = ms_resv ms0 \/ ms_resv ms = None`
-   (:75), so the `None` successor is exactly the right-hand disjunct the record was
+   (:77), so the `None` successor is exactly the right-hand disjunct the record was
    written to carry.  Callers passing `r = ms_resv S` keep using SWF_setx unchanged. *)
 Lemma SWF_setx_none : forall ms0 S lo hi rd v p m,
   SWF ms0 S lo hi -> (rd = 0 \/ In rd CLOB) -> m = ms_mem S -> SWF ms0 (setx S rd v p None m) lo hi.
@@ -123,7 +124,7 @@ Proof.
   - intros x Hx. rewrite mem_setx. apply w2m_keeps_some. exact (H8 x Hx).
 Qed.
 
-(* WAS, and a farm round measured it false at AsanWSw.v:108:
+(* WAS, and a build-cluster round measured it false at AsanWSw.v:108:
      Lemma adv_latch : forall S v,
        advance_past_svc (set_gpr0 (latch S) v)
        = setx S 10 v (ms_pc_val S + Z_to_bv 64 4) (ms_resv S) (ms_mem S).

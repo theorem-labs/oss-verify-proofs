@@ -1053,7 +1053,7 @@ class Reloc:
             # a non-A file (shared, or per-image under --kernel-dir: YCbq / YCe5 on the asan-ubsan side): its image
             # bounds cite the unit's own YImgTop.v of the file's own dir (IMG_LO, IMG_TOP: parsing-only notations),
             # so the text carries no image constant (the asan-ubsan side as the asan side does: the hand-written twins
-            # 7a4e49d47fb lib/B/Reusable/YCbq.v:794, YCe5.v:673); every other image constant it holds is listed in
+            # lib/B/Reusable/YCbq.v:794, YCe5.v:673); every other image constant it holds is listed in
             # nonA.tsv
             if ov == self.OG.hull[1] or (ov == self.OG.hull[0] and self.OG.hull[1] in c['olds']):
                 name = 'IMG_TOP' if ov == self.OG.hull[1] else 'IMG_LO'

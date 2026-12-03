@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD1y.v (theorem-labs/oss-verify-proofs@6b32741d849a), with its module paths changed, names TfibSyms -> PcapSyms and its addresses moved to libreac/fuzz_pcap's ASan build; the image end is pcap_img_end (Reusable/PcapImgEnd.v). ADAPTED (porter a Theorem Labs lane ruling 4): the relocated driver window (0x5dca90, 0x631bb8) (donor AD1y.v:16 (0x6359d0, 0x6362b8)) holds fuzz_pcap's two harness globals g_file_len / g_file and their ASan redzones, [0x5d3f40, 0x5d3f80); DRV_IVS splits that window around it into (0x5dca90, 0x5d3f40) and (0x5d3f80, 0x631bb8), both MEASURED (unstripped twin x/unstripped/fuzz_pcap/fuzz_pcap.asan: g_file_len 0x5d3f40 size 0x20, g_file 0x5d3f60 size 0x20; AF0m Tfib_owned_static (0x5d3f48, 0x18), (0x5d3f68, 0x18) are the redzones). DRV_IVS_not_G / DRVW_not_G check that the windows and the hull [DRV_G_LO, DRV_G_HI) are disjoint (lib/A/PcapDrvG.v ties the hull to PcapEntry.v's G_HARNESS); DRV_IVS_split_exact checks the two windows are the old window less the hull. DRVW_cases has five cases. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file: the harness globals g_file_len and g_file, their hull [0x5d3f40, 0x5d3f80), their measured sizes and their redzones in AF0m's Tfib_owned_static are fuzz_pcap's, lib/A/PcapDrvG.v and PcapEntry.v are files this library lacks, and of its windows the copy to this library moved some numbers and kept others: the relocated window (0x5dca90, 0x631bb8) is this file's, where fuzz_pcap's line has (0x5d3f10, 0x5d4838), the two windows it gives as DRV_IVS's split are not this file's, and the donor window it gives, (0x6359d0, 0x6362b8), is (0x5d8650, 0x5d8f38) in the DRV_IVS of cgif/cgif_file_fuzzer's lib/A/AD1y.v. The addresses of this file's code, which the line says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's: in this file the hull [DRV_G_LO, DRV_G_HI) is link's harness globals, g_nl to g_say with their redzones, and DRV_IVS splits the window (0x5dca90, 0x631bb8) around it into (0x5dca90, 0x5dcac0) and (0x631300, 0x631bb8); the comment on the hull now names those globals, and the comment on the G side condition names lib/A/Prog/LinkEntry.v's contract and lib/A/Prog/LinkEntryA.v's G_HARNESS where it gave a line of PcapEntry.v. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -16,7 +17,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YM05.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
 Open Scope Z_scope.
-(* The harness globals' hull: g_file_len [0x5d3f40, 0x5d3f48) + redzone, g_file [0x5d3f60, 0x5d3f68) + redzone. *)
+(* The harness globals' hull: link's g_nl, g_names, msg_build.long_alias, g_sink, g_said and g_say with their ASan redzones, back to back from g_nl at 0x5dcac0 to the end of g_say at 0x631300 (A/Prog/link_aaddr.v LA_G_NL .. LA_G_SAY, st_size 32). *)
 Definition DRV_G_LO : Z := 0x5dcac0.
 Definition DRV_G_HI : Z := 0x631300.
 Definition DRV_IVS : list (Z * Z) := [(0xa5f58, 0xa62a0); (0xa6d88, 0xa6dd0); (0x5dca90, 0x5dcac0); (0x631300, 0x631bb8); (0x651c60, 0x651e80)].
@@ -216,7 +217,8 @@ match r_base r with
 && ((r_whi r <=? r_wlo r) || ((0xa1000 <=? r_wlo r) && (r_whi r <=? pcap_img_end)))
 end%bool.
 (* ADAPTED (porter ruling 3, the G side condition): an image region the driver keeps across the PROGRAM call also
-   avoids the harness globals' hull [DRV_G_LO, DRV_G_HI) (the call may write G_HARNESS, PcapEntry.v:69); checked
+   avoids the harness globals' hull [DRV_G_LO, DRV_G_HI) (the call may write G_HARNESS: the post of
+   lib/A/Prog/LinkEntry.v's contract is ajournal_gx over its G, which lib/A/Prog/LinkEntryA.v sets to G_HARNESS); checked
    only at that call (lib/A/AD1r.v), the other calls keep the hull. *)
 Definition region_avoids_G (r : YP09.region) : bool :=
 match r_base r with None => ext_avoids (r_lo r) (r_hi r) (DRV_G_LO, DRV_G_HI - DRV_G_LO) | Some _ => true end.

@@ -27,6 +27,7 @@
    The statement of qdisc_lib_x_all is the A file's at image B's names: Section {rc} {LS} and the one hypothesis
    LEAF, which the closing join discharges by eq_refl at AgreeQdisc.ag_sil_shape. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the bridge's comment now says lib/AU/YD1q.v takes YCfn.tfib_lib_contract_x_all (YD1m.v and YD1p.v at one FPState) and image B's join lib/AU/YD2o.v gives it, where it said lib/AU/YD2f.v, YD1m.v and image B's join take it. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -46,7 +47,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.AU Require YD1u YCfn.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YCbp.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YI5b.
-(* SINK-HEAD GUARD (knock A/APgLib.v:59-67): this file's load closure carries the plain build's
+(* SINK-HEAD GUARD (knock A/APgLib.v:60-68): this file's load closure carries the plain build's
    `#[global] Instance src0_sink_head` (Reusable/YI5b.v:12). It is removed, #[global], so no
    {SK : YI16.sink_head} is ever inferred here or in a file that loads this one; lib/AU/YE2k.v's
    tfib_sink_head is passed by name at every SK use. *)
@@ -87,7 +88,7 @@ Definition qdisc_lib_contract_x_all {rc : YM05.RunCeil} {LS : lib_shape} (B : as
 (XM_LIB XN_LIB : Z -> Z) (RLO RHI : Z) : Prop :=
 forall fx : YK11.FPState, @qdisc_lib_contract_x fx rc LS B MT XM_LIB XN_LIB RLO RHI.
 
-(* ============================== journal facts [knock A/APgLib.v:126-168] ============================== *)
+(* ============================== journal facts [knock A/APgLib.v:127-169] ============================== *)
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
 Section e.
@@ -134,9 +135,9 @@ End d.
    image's RO_LO / RO_HI it is exactly lib/AU/YCeh.v's arodata_ok, which the walk takes *)
 Lemma qd_rod_of_P : forall B rd, arodata_okP tfibsegs RO_LO RO_HI B rd -> arodata_ok B rd.
 Proof. intros B rd H a Ha. apply H. exact Ha. Qed.
-(* in_ro_tfa lies below the sink head A_ofl_head 0x5f0f48 (lib/AU/YE2k.v:28, 37): its read-only segments
+(* in_ro_tfa lies below the sink head A_ofl_head 0x5f0f48 (lib/AU/YE2k.v:29, 38): its read-only segments
    are the first two PT_LOADs, which end at 0x2e9ec and 0x94368, and its second disjunct is 0x953a0 ..
-   0x965f8 (lib/AU/YCeh.v:59-61). lib/AU/APgMain2.v and APgMain3.v carry arodata_ok along the journal with
+   0x965f8 (lib/AU/YCeh.v:62-64). lib/AU/APgMain2.v and APgMain3.v carry arodata_ok along the journal with
    YCeh.arodata_ok_journal, which needs this. Local, so the statement of qdisc_lib_x_all does not change. *)
 #[local] Instance qdisc_ROB : @YCeh.ro_tfa_below_ofl tfib_sink_head.
 Proof.
@@ -149,7 +150,7 @@ lazymatch type of Hr with ?lo <= a < ?hi =>
 let l := eval vm_compute in lo in let h := eval vm_compute in hi in change (l <= a < h) in Hr end; lia.
 Qed.
 
-(* ============================== the proof [knock A/APgLib.v:170-243] ============================== *)
+(* ============================== the proof [knock A/APgLib.v:171-244] ============================== *)
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section h.
 Variable B : asyms.
@@ -262,12 +263,12 @@ XL0 XL0_HXL LEAF).
 Qed.
 End f.
 
-(* ============================== the bridge to the core's contract [knock A/APgLib.v:315-371] ==========
-   The AU core (lib/AU/YD2f.v, YD1m.v) and image B's join take YCfn.tfib_lib_contract_x_all. The two texts
-   are the same with YCfn's constants for YCfm's: A_LLVMF, RA_LLVMF, A_EMPTY, LIVE_LIB and LLVMF_STK are equal
-   in both (qdisc_consts), and EV_LIB is 2000 in YCfn and 0 in YCfm (qdisc_ev). So YCfn's pre gives this
-   file's pre and this file's post gives YCfn's, at the same B MT XM_LIB XN_LIB RLO RHI. YCfn is Required,
-   not Imported, so its names keep the YCfn prefix. *)
+(* ============================== the bridge to the core's contract [knock A/APgLib.v:316-372] ==========
+   The AU core (lib/AU/YD1q.v; YD1m.v and YD1p.v at one FPState) takes YCfn.tfib_lib_contract_x_all, which
+   image B's join lib/AU/YD2o.v gives it. The two texts are the same with YCfn's constants for YCfm's:
+   A_LLVMF, RA_LLVMF, A_EMPTY, LIVE_LIB and LLVMF_STK are equal in both (qdisc_consts), and EV_LIB is 2000 in
+   YCfn and 0 in YCfm (qdisc_ev). So YCfn's pre gives this file's pre and this file's post gives YCfn's, at
+   the same B MT XM_LIB XN_LIB RLO RHI. YCfn is Required, not Imported, so its names keep the YCfn prefix. *)
 Lemma qdisc_consts :
   YCfn.A_LLVMF = A_LLVMF /\ YCfn.RA_LLVMF = RA_LLVMF /\ YCfn.A_EMPTY = A_EMPTY /\
   YCfn.LIVE_LIB = LIVE_LIB /\ YCfn.LLVMF_STK = LLVMF_STK.

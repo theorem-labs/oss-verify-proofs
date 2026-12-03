@@ -49,7 +49,7 @@ Definition CLRES_MS (cx : ictx) (ly : ilay) (gp tp : word) (FR : bvmap 5 word) (
            x10 (Z_to_bv 64 (c_q cx + ci)) (Z_to_bv 64 (t_lb st)) (Z_to_bv 64 (rdc cf (CDyn 0) (H mod 2 ^ t_lb st)))
            (Z_to_bv 64 (code_bits (rdc cf (CDyn 0) (H mod 2 ^ t_lb st)))) (Z_to_bv 64 (Z.shiftr (c_p cx + 156) 3 + 2147450880)) (Z_to_bv 64 (t_shave st))
            (Z_to_bv 64 (t_nlen st + t_ndist st))
-           (* [U14B] A2 2026-11-12: the 1.4 codelens decode allocation (c4 goal of InfB_cldec at 0x8fa30): s3 free, s4 = the
+           (* the 1.4 codelens decode allocation (c4 goal of InfB_cldec at 0x8fa30): s3 free, s4 = the
               code word >> 8, s5 = shadow base, s6 = 1, s7 = hold, s8 = shadow(F0), s9 = - bits, s10 = avail_in *)
            (Z_to_bv 64 (l_Zs ly)) x22 (Z_to_bv 64 (Z.shiftr (rdc cf (CDyn 0) (H mod 2 ^ t_lb st)) 8)) (Z_to_bv 64 2147450880) (Z_to_bv 64 1)
            (Z_to_bv 64 H) (Z_to_bv 64 (Z.shiftr (l_F0 ly) 3 + 2147450880)) (Z_to_bv 64 (- B)) (Z_to_bv 64 (c_n cx - ci)) (Z_to_bv 64 (l_F0 ly)) x28 (Z_to_bv 64 B) (Z_to_bv 64 (c_n cx - ci)) (Z_to_bv 64 B))

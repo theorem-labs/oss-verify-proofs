@@ -51,7 +51,7 @@ Section S.
 
   Notation SIX val rb op H := (H mod 2 ^ (rb + op) / 2 ^ rb + val).
 
-  (* the 1.3.1 register homes of L_E2, L_L2 moved to 1.4 by tools/regmap_text_gr.py (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of L_E2, L_L2 moved to 1.4 (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   (* L_L2 / L_E2 restated from the 1.4 LEN second level (0x90ec8..0x90fe4): t2 = val (the loop adds it at 0x90f68), s6 = left (0x90ed8), s3 = bits, s10 = next, s11 = have; in the loop t3 = t5 = B and t4 = the second-level mask; t6 is a temporary *)
   Definition L_L2 (cx : ictx) (ly : ilay) (st : ist) (TA : Z) (rd : Z -> Z) (op val rb ci0 B0 ci H B : Z) (x31 : word) (m : amem) : machine_state := (* s7 = S+116 from the arm (0x90da0) to l_term's store at 0x910b0 *)
     MS (mkR (Z_to_bv 64 (c_p cx + 8)) (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (c_q cx + ci0)) (Z_to_bv 64 (c_n cx - ci0)) (Z_to_bv 64 val) (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))

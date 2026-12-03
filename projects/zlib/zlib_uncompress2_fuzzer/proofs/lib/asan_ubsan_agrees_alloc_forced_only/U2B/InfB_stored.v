@@ -99,8 +99,8 @@ Section S.
                                t_lc t_dc t_lb t_db t_ncode t_nlen t_ndist t_shave t_nx t_whave t_wnext] in CB, ME'.
     eapply CB; [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI'| exact ARR| change COPY with 16195; inf_vis_close| inf_hid_close|].
     eapply KALL_mono; [| exact KA]. apply Z.lt_le_incl. exact ME'.
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -163,8 +163,8 @@ Section S.
       cbn [c_u c_p c_q c_n c_ob c_osz c_w l_SP l_SPA l_Zs l_F0 l_lo t_mode t_cin t_cout t_hold t_bits t_length] in SC.
       eapply SC with (cin1 := cinj + 1) (hold1 := holdj + bz payload cinj * 2 ^ j) (bits1 := j + 8);
         [exact CTX0| exact PAYR| exact PLEN| reflexivity| exact SI| exact ARR| exact VISf| exact HID| exact KA| lia| lia| exact PB| lia| lia].
-    (* [U14B] A2 2026-11-12: v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
-       it as a shelved word; any value does (G's U1A cure for v240) *)
+    (* v24 is a vestige binder at 1.4 (InfBBase's inf_locals no longer holds it), so eapply leaves
+       it as a shelved word; any value does (as the ASan text does for v240) *)
     Unshelve. all: exact (Z_to_bv 64 0).
   Qed.
 
@@ -177,7 +177,7 @@ Section S.
     assert (BM : 0 <= bits mod 8 <= bits /\ (bits - bits mod 8) mod 8 = 0) by (clear - R4; Z.div_mod_to_equations; lia).
     pose proof (shiftr_lt_pow2 hold bits (bits mod 8) ltac:(lia) ltac:(lia)) as HSH.
     zs. zs. zs.
-    (* [U14B] A2 2026-11-12: hold is in s7 (x23) at 1.4 (0x8ecdc srl s7,s7,a1; 1.3.1 s8 = x24) *)
+    (* hold is in s7 (x23) at 1.4 (0x8ecdc srl s7,s7,a1; 1.3.1 s8 = x24) *)
     setreg 23 (Z_to_bv 64 (Z.shiftr hold (bits mod 8))) ltac:(first [rewrite srl_land7 by lia | rewrite srl_land7' by lia]; reflexivity).
     zs. zbr0 KB31.
     -

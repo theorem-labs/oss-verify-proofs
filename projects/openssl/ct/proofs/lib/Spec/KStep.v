@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the mmap decline, as nsafe's conjunct guarded by mmap_modeled_b or mmap_noaccess_b, proved at the NULL-hint mmap and, from the state, at the MAP_FIXED guard page; the MAP_FIXED overflow answer check_mmap_fixed_overflow; the munmap changes of the model); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
@@ -1337,7 +1338,7 @@ Proof.
       assert (Kfst : forall b l, b <> a -> 0 < b < 2^64 -> fst (went b (mmap_len l)) <> aw).
       { intros b l Hne Hb E. apply Hne. apply (f_equal bv_unsigned) in E. cbn [fst went] in E. rewrite unsigned_wz, Ua in E by lia. exact E. }
       (* [kl_vdso]'s obligation is discharged INSIDE the chain rather than by a bullet.
-         a farm round reported at the first bullet that
+         a build-cluster round reported at the first bullet that
          [kl_vdso_incl _ _ _ Kvd Hsub] -- whose type is exactly [kl_vdso]'s, over
          [maps'] -- "is expected to have type" [kl_groups]'s statement, i.e. the first
          goal left after the chain is [kl_groups] and the bullets were running one
@@ -1442,7 +1443,7 @@ Lemma nstep_mprotect_rgfalse : forall addr len mo rsp mo' evs,
      [CheckUnmodeled], because the text carries VM_MAYWRITE and the model has no term
      for a vDSO whose bytes changed.  It is over [vdso_reserved], a DIFFERENT list from
      the [vm_noaccess] one [Hrf] below discharges, so no rewrite already here touches it.
-     The caller has the fact -- ev_mprotect_ok:1492 proves exactly this [Hvd] -- so it
+     The caller has the fact -- ev_mprotect_ok:1522-1524 proves exactly this [Hvd] -- so it
      is taken as a premise rather than re-derived. *)
   region_free (vdso_reserved (m_kernel mo) (vdso_top h)) a n = true ->
   nstep (NMprotect addr len (PROT_READ + PROT_WRITE)) mo rsp mo' evs ->

@@ -100,7 +100,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Rt Require Import SnprintfDefB.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Prog Require Boxreg.
 (* The walk's own Requires; Require cannot go inside the Sections, so they live here, as in lib/A/Prog/Check.v
    (a Theorem Labs lane for a Theorem Labs lane, 2026-10-29 06:35Z). lib/A/Rt/MemchrDef.v is the image-neutral memchr contract,
-   the file that replaced the deleted lib/B/Rt/MemchrDef.v at c7e51887551. *)
+   the file that replaced the deleted lib/B/Rt/MemchrDef.v. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.B.Prog Require Import YC45 YC85.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Rt Require Import MemchrDef ConstsViewDef.
 Import ListNotations.

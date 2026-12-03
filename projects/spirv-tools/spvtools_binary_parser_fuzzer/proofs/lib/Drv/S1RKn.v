@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the model's channel reader and kernel carried through the read loop's invariants). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -351,7 +352,7 @@ Section Abs.
        a premise -- but THIS invariant, which is what [stage] carries round the loop and
        what must SUPPLY that premise, was never given it.  That half-migration is the
        measured cause of `S1RLoopN.v:192 Cannot find witness`
-       (two earlier farm rounds, both twins, same
+       (two earlier build-cluster rounds, both twins, same
        line, same characters): [eassumption] cannot find the bit, so the non-arithmetic
        goal falls through to [lia].
        The bit is FREE -- it is not derivable from [rs_fds], exactly as S1ExitT.v:51-55

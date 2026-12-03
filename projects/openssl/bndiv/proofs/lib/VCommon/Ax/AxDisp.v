@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (new premise `Hnk` that no segment is kernel-mapped, `seg_kernel_map`, passed to the mmap null and noreplace, sys_fix_none, munmap2 and brk2 soundness lemmas). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith Lia Bool List.
@@ -62,7 +63,7 @@ Proof.
     + destruct (sys_fix_rw LIM A) as [l2|] eqn:E2.
       (* sys_fix_rw_sound and sys_fix_sh_sound do NOT take Hnk: section discharge gives
          it only to the lemmas that use it, and in AxSysFixS3 that is the none arm.
-         Measured both ways: with Hnk here, a farm round reports it
+         Measured both ways: with Hnk here, a build-cluster round reports it
          where an AST is expected. *)
       * injection Hs as <-. exact (sys_fix_rw_sound segs cfg Hcfg2 LIM fs0 KT Hlow A l2 Hpc H17 E2 HS).
       * destruct (sys_fix_sh LIM A) as [l3|] eqn:E3.

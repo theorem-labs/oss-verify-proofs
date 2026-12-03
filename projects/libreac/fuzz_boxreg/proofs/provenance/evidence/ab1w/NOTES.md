@@ -186,9 +186,9 @@ boxreg-only and have no row.
 
 Run from the repository root. `PIPELINE_ROOT` is the pipeline's `libreac` directory and `CGIF_ASAN` the cgif image
 (sha256 `7093581aab040cfd94ed56f83bf44a37e6ec3c34db39cc57bf467e2949e870f0`); neither has a default. revcheck is
-`002698d25b7653ae4f5ef9096c4f8a3da4dac534:frame/revcheck.py` (sha256
+`internal:frame/revcheck.py` (sha256
 `06fc9cefdb2080f7c4c577f572114f544a1c47330d7837661a532a608953653d`); elfdis is
-`217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py` (sha256
+`internal:audit-tools/elfdis.py` (sha256
 `ed45f6bea2e54eff8a6fa9bed0bd4fec353f7c6887c0ce3472a53725f41ccab2`), which is fail-open, so the split-boundary spot check
 below is superseded by `RERUN-cmpkit-4bbd3a74be89.md` (section "Line 127 (split boundary) and line 228 ...").
 
@@ -197,7 +197,7 @@ R=${PIPELINE_ROOT:?set PIPELINE_ROOT to the pipeline libreac root (bin/, unstrip
 C=${CGIF_ASAN:?set CGIF_ASAN to the cgif_file_fuzzer.asan image}
 D=proofs/libreac/fuzz_boxreg/provenance/core-reloc/ab1w
 # names any other core file uses: the committed A core
-git grep -h -o -E 'tfib_[AE]_[A-Za-z0-9_]+' 0ee62147ab179f61706aebcd20ab24d7c9420360 \
+git grep -h -o -E 'tfib_[AE]_[A-Za-z0-9_]+' internal \
   -- 'proofs/libreac/fuzz_boxreg/lib/A/*.v' ':!*/AB1w.v' | sort -u
 
 # pairing table (by cgif address)
@@ -207,10 +207,10 @@ awk -F'\t' 'NR>1' "$D/fnstart.tsv"
 G=$(mktemp -d); X=$(mktemp -d)
 git -C "$G" init -q
 git -C "$G" remote add origin "$(git remote get-url origin)"
-git -C "$G" fetch --depth=1 --filter=blob:none origin 002698d25b7653ae4f5ef9096c4f8a3da4dac534 \
-  217c0af79e0d8be29b6aa5f568b03cfe250712ab
-git -C "$G" show 002698d25b7653ae4f5ef9096c4f8a3da4dac534:frame/revcheck.py > "$X/revcheck.py"
-git -C "$G" show 217c0af79e0d8be29b6aa5f568b03cfe250712ab:audit-tools/elfdis.py > "$X/elfdis.py"
+git -C "$G" fetch --depth=1 --filter=blob:none origin internal \
+  internal
+git -C "$G" show internal:frame/revcheck.py > "$X/revcheck.py"
+git -C "$G" show internal:audit-tools/elfdis.py > "$X/elfdis.py"
 
 # boxreg symtab (every emitted value)
 python3 - "$X" "$R" <<'PY'
@@ -226,7 +226,7 @@ python3 "$X/elfdis.py" "$R/unstripped/fuzz_boxreg/fuzz_boxreg.asan" oft_exit_gua
 ```
 
 The names grep over the committed A core (`proofs/libreac/fuzz_boxreg/lib/A`, 659 `.v` files at
-`0ee62147ab179f61706aebcd20ab24d7c9420360`) prints the five names `tfib_A_musl_memchr`, `tfib_A_musl_memcmp`,
+a commit) prints the five names `tfib_A_musl_memchr`, `tfib_A_musl_memcmp`,
 `tfib_A_musl_memcpy`, `tfib_A_musl_memset`, `tfib_A_musl_strnlen`, used by 25 files; all five rows are kept. The run of
 record ran the same grep over the run-9 stage-out set, which is not in the repository (462 `.v` files; their set sha256,
 the sha256 of the `sha256sum` output of the files listed by `find . -name '*.v' | LC_ALL=C sort` in the set's root, is

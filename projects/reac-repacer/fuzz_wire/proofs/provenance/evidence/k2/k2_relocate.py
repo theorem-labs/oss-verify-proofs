@@ -409,14 +409,14 @@ def predict(work, ref, files, tag, src_path, dst_img):
 # ref of its release, the donor files (lib-relative; the U/ twin is taken for ubsan), the pinned donor images
 # (path, sha256 of the pin, optional symbol file) and the definition that holds the released entry pc (the control).
 SECOND_DONORS = [
-    {'fn': 'strlen', 'unit': 'libreac/fuzz_disco', 'ref': '25e3d17bdb50',
+    {'fn': 'strlen', 'unit': 'libreac/fuzz_disco', 'ref': 'internal',
      'files': ['R_strlen.v', 'Prog/strlen_c.v', 'Prog/strlen.v'],
      'img': {'plain': ('{B}/libreac/plain/fuzz_disco', '04988e3ab31341965e44f0ca1bb0e5ed18fe6892e2c753df7a87bec197576f7c',
                        '{B}/libreac/plain/fuzz_disco.debug'),
              'ubsan': ('{B}/libreac/ubsan/fuzz_disco', '56121de6ba4cff85e0fa262e9783f384e35fb8642d057f7a3a4290bcc245b22e',
                        '{B}/libreac/ubsan/fuzz_disco.debug')},
      'entry': ('R_strlen.v', r'Definition strlen_entry := (0x[0-9a-fA-F]+)%Z\.')},
-    {'fn': 'memmove', 'unit': 'libreac/fuzz_pcap', 'ref': 'bdfe881c79c',
+    {'fn': 'memmove', 'unit': 'libreac/fuzz_pcap', 'ref': 'internal',
      'files': ['Prog/memmove_c.v', 'Prog/memmove.v'],
      'img': {'plain': ('{B}/pau-libreac-v190/libreac/bin/fuzz_pcap/fuzz_pcap.plain',
                        '1e8e7da32456ca11f5e70cba9413adf96bbeb09fb14d1c68e2a3c29a6cb0de01', None),
@@ -567,7 +567,7 @@ def main():
     ap.add_argument('--ubsan', required=True)
     ap.add_argument('--work', required=True)
     ap.add_argument('--project', default='reac-repacer', help='the unit\'s project (module path <project with - as _>.<unit>)')
-    ap.add_argument('--donor-ref', default='25e3d17bdb50')
+    ap.add_argument('--donor-ref', default='internal')
     ap.add_argument('--kit-ref', default=None, help='commit whose decode lib file list is the kit (default: --donor-ref)')
     ap.add_argument('--git', required=True, help='hub clone holding --donor-ref and the second donors\' refs')
     ap.add_argument('--pac', required=True, help='port_addr_check.py frozen at 5033540ba83b')

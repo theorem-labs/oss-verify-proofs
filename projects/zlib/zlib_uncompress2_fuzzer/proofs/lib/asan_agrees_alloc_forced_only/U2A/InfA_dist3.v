@@ -48,7 +48,7 @@ Section S.
 
   Notation DXS cx ly := (DX_STMT AI L RNG stA LB gp tp FR fc POST LBc m0 payload fw saved fk fksh cx ly).
 
-  (* the 1.3.1 register homes of D_E2 moved to 1.4 by tools/regmap_text_gr.py (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
+  (* the 1.3.1 register homes of D_E2 moved to 1.4 (t2>s6 s4>s8 s5>s10 s6>t5 s7>s9 s8>s11 s9>s5 s10>s4 s11>s7 t3>t6 t4>t3 t5>t4 t6>t2) *)
   Definition D_E2 (cx : ictx) (ly : ilay) (st : ist) (TA op val rb ci H B : Z) (x7 x13 : word) (m : amem) : machine_state :=
     MS (mkR (Z_to_bv 64 (c_p cx + 8)) (Z_to_bv 64 (l_SPA ly)) gp tp (Z_to_bv 64 (c_n cx - ci)) (Z_to_bv 64 val) (Z_to_bv 64 (c_p cx + 56)) (Z_to_bv 64 (l_SP ly)) (Z_to_bv 64 (l_SPA ly))
             (Z_to_bv 64 (l_F0 ly)) (Z_to_bv 64 15) (Z_to_bv 64 op) x13 (Z_to_bv 64 B) (Z_to_bv 64 TA) (Z_to_bv 64 rb) (Z_to_bv 64 (c_q cx + ci))

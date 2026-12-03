@@ -1,0 +1,32 @@
+(** * I3bL1.RtTop —        I3b link 1, r3: RT_DIST_STMT3 (              ,           ). NEW.
+
+    [rt_dist_stmt3]: for every J1 stream (zlib, gzip or raw) at a window J1 allows, every inflate windowBits the
+    harness agreement [RtGlueIface.rt_iwb_ok] allows, |enc| <= 4294967290, and every room n with |X| <= n < 2^31,
+    RT's one call at the fresh handle returns (Z_STREAM_END, |enc|, _, _, X), and every state its loop reaches
+    satisfies RtDistW2 at 2 ^ j1_weff w. pc-inflate's I3bTop31.RT_DIST_STMT3 text (r2), with the two premise fixes
+    of the        confirmation: the harness's window agreement and the enc bound. *)
+
+From Stdlib Require Import ZArith.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import Base Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import J1Frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require RtGlueIface I3Top.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.I3bL1 Require RtEntry RtTopZ RtTopG RtTopR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import ZRepro14.                                    
+
+Local Open Scope Z_scope.
+
+Theorem rt_dist_stmt3 : forall (f : j1_fmt) (w : Z) (enc X : list Z) (iwb : Z),
+  J1Frame f w enc X -> RtGlueIface.rt_iwb_ok f w iwb -> ZIface.zlength enc <= 4294967290 ->
+  forall n, ZIface.zlength X <= n < 2 ^ 31 ->
+    exists s' z', ZRepro14.zr_inf_call14 0 (I3Top.rt_stW iwb) (I3Top.rt_zW iwb) enc n
+                  = Some (Z_STREAM_END, ZIface.zlength enc, s', z', X)
+      /\ RtEntry.RtDistW2 (2 ^ j1_weff w) (inf_ctx (I3Top.rt_argsW iwb enc n)) (inf_st0 (I3Top.rt_argsW iwb enc n)).
+Proof.
+  intros f w enc X iwb.
+  destruct f;
+    first [ exact (RtTopZ.rt_top_zl w enc X iwb)
+          | exact (RtTopG.rt_top_gz w enc X iwb)
+          | exact (RtTopR.rt_top_raw w enc X iwb) ].
+Qed.

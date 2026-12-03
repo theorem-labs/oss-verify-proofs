@@ -15,10 +15,10 @@ SET = 'startup-set 2026-10-30d'
 
 
 # The registry commit that indexes the tool versions below as found (INDEXED AS FOUND, not reviewed and not of record).
-REG = '5fd6732f0003'
+# That commit is not public, so this script does not name it.
 PLAN = 'tools/startup-cited/binmatch_plan/7f058fcb8e4a/'
 # The tool versions this directory cites that the registry indexes as found: sha12 -> (file, sha256, its directory at
-# REG). Each directory is read from the registry's tree at REG; each sha256 is checked against its SHA256SUMS there.
+# that commit). Each directory is read from the registry's tree at that commit; each sha256 is checked against its SHA256SUMS there.
 FOUND = {
     '26b51331c25a': ('af0m.py', '26b51331c25a8275e5b28fbd67167f0848af8e762ed00b0f66a44c8cb87d1393',
                      'tools/startup-cited/af0m/26b51331c25a/'),
@@ -67,7 +67,7 @@ def found(*versions):
     assert len(set(dirs)) == 1, versions
     what = ('copy as found, not of record: the tools that produced the AB05 plan body, ' if dirs[0] == PLAN else
             'indexed as found, not of record: ')
-    return '%s (%s%s at registry commit %s, sha256 %s)' % (' and '.join(names), what, dirs[0], REG,
+    return '%s (%s%s, sha256 %s)' % (' and '.join(names), what, dirs[0],
                                                            ', '.join(s[:12] for s in shas))
 
 
@@ -301,7 +301,7 @@ CMP = {
              + by('startup-set/gen_ad1k.py') + ' and ' + by('startup-set/pins.py'),
              'shipped = output + lia hook line 16, ' + HOOK),
     'ACej': ('data written on 2026-10-28 by a gen_traces.py whose version is not recorded, then recast by hand; '
-             + by('traces/gen_traces.py') + ' here writes the data of the generated ACej.v of commit cf21fc306562 byte '
+             + by('traces/gen_traces.py') + ' here writes the data of the generated ACej.v of a commit byte '
              'for byte', 'output = the trace data; shipped = it in the template text + 3 harness contexts 0x80c04, '
              '0x80c28, 0x80e50'),
 }

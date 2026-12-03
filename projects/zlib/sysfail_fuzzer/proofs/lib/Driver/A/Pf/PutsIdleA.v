@@ -1,0 +1,244 @@
+(* SPDX-License-Identifier: MIT *)
+From Stdlib Require Import ZArith NArith List Bool Lia.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst SysStep FP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Frame Mem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Malloc_ifaceP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Sp Require USpTac.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Monad AsanCtrl.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require DState ZHooksD.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require Import GzStateS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require SysState DslZlibS ZHooksS StrError GzErrorS GzWrite_m GzWriteRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzPut_m.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require LibBlkMapA GzStateBlkA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import GzStateP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS DASImg.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA LayoutA GzHandleSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require GzCallA GzStateA GzReadSA ZliftSKitA GzWriteDSA GzWriteSA GzPutSA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzRdOpsNrLeafPfA GzRdOpsNrPfA GzAvailIdlePfA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzWriteLeafPfA GzWriteFPfA GzWriteIdlePfA GzWriteIdlePf2A.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require GzPutsIdleWalkA.
+Import ListNotations.
+Open Scope Z_scope.
+
+#[local] Abbreviation mem := (word -> option byte).
+#[local] Abbreviation psegsAS := DASImg.psegsAS.
+#[local] Abbreviation aptrA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+#[local] Abbreviation astateA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.astate.
+#[local] Abbreviation PStateA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA.ModelA.PStateA.
+#[local] Abbreviation footprint := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.footprint.
+#[local] Abbreviation rng := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA.ExecF.rng.
+#[local] Abbreviation alayout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout.
+#[local] Abbreviation ablock := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock.
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+#[local] Abbreviation DSA := (DState.dstate aptrA DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation chg := (GzCallA.gz_stk_chgA psegsAS).
+
+Section PutsIdle.
+  Context {rc : runConstT}.
+   
+  Variable AHEAPS : alayout -> footprint -> astateA -> list ablock -> mem -> Prop.
+  Variable apresS : list ablock -> Z -> (Z -> Prop) -> mem -> mem -> Prop.
+  Variable sched_rep : mem -> DSA -> Prop.
+  Variable sched_fp : Z -> Prop.
+  Variable rauxv_okA : mem -> Z -> Prop.
+  Variable sys_preA : Z -> mem -> SysState.sysS -> word -> word -> Z -> Prop.
+  Variable errno_preA : Z -> mem -> word -> word -> word -> Prop.
+  Variable sys_cellsA : mem -> SysState.sysS -> Prop.
+  Variable errno_addrA : word -> Z.
+  Variable sys_fpA : Z -> Prop.
+  Variable RATPA : Z.
+  Variable rt_cellsS : mem -> Prop.
+  Variable glob_shzS : mem -> Prop.
+  Variable atraces_okS : alayout -> Prop.
+  Variable aresv_okS : alayout -> Prop.
+  Variable RESV : list (Z * Z).
+  Variable gz_defrep : mem -> (N -> option ablk3) -> Z -> ZIface.zstrm -> DeflateState.deflate_state -> Prop.
+  Variable gz_infrep : mem -> (N -> option ablk3) -> Z -> ZIface.zstrm -> InflateState.inflate_state -> Prop.
+  Variable gz_rhinv : mem -> (N -> option ablk3) -> Z -> gzst -> Prop.
+  Variable aclientS : list ablock -> Z -> Z -> Prop.
+  Variables (DEFL_DEPTH_A TMALLOC_DEPTH_A FREE_DEPTH_A TSWRITE_DEPTH_A GZERROR_DEPTH_A : Z).
+  Variables (MEMSET_DEPTH_A MEMCPY_DEPTH_A STRERR_DEPTH_A ERRNO_DEPTH_A : Z).
+  Variable STRLEN_DEPTH_A : Z.
+
+  #[local] Abbreviation call_preA :=
+    (@GzCallA.gz_call_preA rc psegsAS AddrAS.img_lo AddrAS.img_hi AHEAPS sched_rep rauxv_okA
+       sys_preA errno_preA errno_addrA RATPA rt_cellsS glob_shzS atraces_okS aresv_okS).
+  #[local] Abbreviation repA := (GzStateA.gzrepA gz_defrep gz_infrep).
+  #[local] Abbreviation ahandleA := (GzWriteSA.gz_ahandleA gz_defrep gz_infrep gz_rhinv).
+  #[local] Abbreviation w_postA :=
+    (@GzWriteSA.gz_w_postA rc AHEAPS apresS sched_rep sched_fp rauxv_okA sys_cellsA errno_addrA sys_fpA rt_cellsS
+       glob_shzS).
+  #[local] Abbreviation GZPSD :=
+    (GzPutSA.GZPUTS_DEPTH_A DEFL_DEPTH_A TMALLOC_DEPTH_A FREE_DEPTH_A TSWRITE_DEPTH_A GZERROR_DEPTH_A
+       MEMSET_DEPTH_A MEMCPY_DEPTH_A STRERR_DEPTH_A ERRNO_DEPTH_A STRLEN_DEPTH_A).
+  Hypothesis HDPS : GzWriteDSA.GZPUTS_FRAME_A <= GZPSD.
+   
+  Hypothesis HPF : @GzCallA.GZA_PRE_FRAME rc psegsAS AddrAS.img_lo AddrAS.img_hi AHEAPS sched_rep rauxv_okA
+                     sys_preA errno_preA errno_addrA RATPA rt_cellsS glob_shzS atraces_okS aresv_okS.
+  Hypothesis L1 : GzCallA.GZA_SYS_PRE psegsAS sys_preA sys_cellsA.
+  Hypothesis L2 : GzCallA.GZA_ERRNO_CELL psegsAS errno_preA errno_addrA.
+  Hypothesis L3 : @GzCallA.GZA_AHEAP_BELOW rc AHEAPS.
+  Hypothesis L4 : GzCallA.GZA_AHEAP_FP AHEAPS.
+  Hypothesis L5 : @GzCallA.GZA_APRES_STK rc psegsAS apresS.
+  Hypothesis L6 : GzCallA.GZA_RT_SHBASE psegsAS rt_cellsS.
+  Hypothesis FDH : GzStateA.GZA_DEFREP_HEAP_FRAME gz_defrep.
+  Hypothesis FIH : GzStateA.GZA_INFREP_HEAP_FRAME gz_infrep.
+   
+  Hypothesis RHF : forall (m m' : mem) (L : N -> option ablk3) (p : Z) (g : gzst) (lo sp : Z),
+    gz_rhinv m L p g -> ATOP <= lo -> chg lo sp m m' -> gz_rhinv m' L p g.
+
+   
+  Theorem gzputs_notw_specA :
+    forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+           (F : bvmap 5 word) (fc : bv 32) (m : mem) (AL : alayout) (RNG : footprint) (st : PStateA) (d : DSA)
+           (LB LBL : list ablk3) (FK : list ablock) (p s : Z) (g : gzst) (str : list Z) (lo B : Z),
+      bv_unsigned a0 = p -> 0 < p ->
+      ahandleA m d LBL p g -> gz_mode g <> GZ_WRITE ->
+      call_preA GZPSD GzPutSA.GZPUTS_TICKS_A AL RNG m st d LB LBL FK ra sp tp fc lo B ->
+      ImplA.implMDA RNG (GzPutSA.gzputs_zA RESV g s str d) st
+        (w_postA GZPSD ahandleA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 AL LB LBL FK lo B p m RNG g d)
+        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+            F (Z_to_bv 64 AddrAS.f_gzputs) fc None m (seg_rom psegsAS)).
+  Proof.
+    intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+           F fc m AL RNG st d LB LBL FK p s g str lo B Ha0 P0 HAH NW Hpre.
+    destruct HAH as ((Hrep & HRD & HWR) & HIH).
+    pose proof (GzWriteIdlePfA.gzwi_in_heap_app _ g LB LBL HIH) as HIH2.
+    destruct (GzWriteIdlePfA.gzwi_cellsA gz_defrep gz_infrep m _ p g Hrep) as (CMD & _ & BK & _ & MD).
+    assert (MR : gz_mode g = GZ_READ) by (destruct MD as [E | E]; [exact E | contradiction]).
+    assert (MDR : 0 <= gz_mode g < 2 ^ 31) by (rewrite MR; unfold GZ_READ; lia).
+    assert (NE : gz_mode g <> GzWriteFPfA.GZF_WRITE_MODE)
+      by (unfold GzWriteFPfA.GZF_WRITE_MODE; unfold GZ_WRITE in NW; exact NW).
+    pose proof HDPS as HK. unfold GzWriteDSA.GZPUTS_FRAME_A in HK.
+    destruct (GzAvailIdlePfA.fr_entryA AHEAPS sched_rep rauxv_okA sys_preA errno_preA sys_cellsA errno_addrA RATPA
+                rt_cellsS glob_shzS atraces_okS aresv_okS gz_defrep gz_infrep L1 L3 L4 L6
+                GZPSD GzPutSA.GZPUTS_TICKS_A 48 AL RNG m st d LB LBL FK ra sp tp fc lo B p g
+                ltac:(lia) Hpre Hrep HIH2)
+      as (MI & ST & GEO & FP & APART & SB & FB & (HP0 & HPB) & HA & LD & HB).
+    unfold GzRdOpsNrLeafPfA.nrl_geoA in GEO. destruct GEO as (G1 & G2 & G3 & G4 & G5).
+    unfold GzRdOpsNrLeafPfA.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
+    unfold GzPutSA.gzputs_zA.
+    apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (-1, g) d st).
+    { unfold GzPut_m.gzputs_m, GzPut_m.gz_guard_w. cbv beta.
+      replace (gz_mode g =? GZ_WRITE) with false by (symmetry; apply Z.eqb_neq; exact NW).
+      reflexivity. }
+    pose proof (GzWriteLeafPfA.gzw_word_of_unsigned a0 p Ha0) as E0. subst a0.
+    pose proof (GzWriteLeafPfA.gzw_word_of_unsigned sp _ eq_refl) as SPE.
+    remember (bv_unsigned sp) as spz eqn:Espz in *.
+    subst sp.
+    eapply ExecF.evtF_mono.
+    all: try exact (GzPutsIdleWalkA.gzputs_notw_walkA RNG p (gz_mode g) spz lo m F fc
+                      ra gp tp t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+                      MI ST G1 G2 G3 G4 RIMG RSTK P0 CMD MDR SB BK FB APART NE).
+    intros ms' (r2 & r4 & m' & -> & MU & WM & MI' & ST').
+    assert (CHG : chg lo spz m m').
+    { split; [exact WM |]. intros x Hx. apply MU. split; [lia | exact I]. }
+    pose proof CHG as CHG2. rewrite Espz in CHG2. rewrite Espz in ST'.
+    unfold GzWriteSA.gz_w_postA. cbv beta iota.
+    exists t0, t1, t2, a1, r2, (Z_to_bv 64 SHB), r4, a5, a6, a7, t3, t4, t5, t6, F, fc, m', LBL.
+    split; [reflexivity |].
+    split.
+    { exact (GzRdOpsNrPfA.nr_callpostA AHEAPS apresS sched_rep sched_fp rauxv_okA sys_preA errno_preA sys_cellsA
+               errno_addrA sys_fpA RATPA rt_cellsS glob_shzS atraces_okS aresv_okS HPF L1 L2 L3 L5
+               GZPSD GzPutSA.GZPUTS_TICKS_A AL RNG m m' st d LB LBL FK ra (Z_to_bv 64 spz) tp fc lo B _
+               Hpre CHG2 MI' ST'). }
+    split. { unfold GzCallA.gz_bkeepA. intros x e Hx. left. exact Hx. }
+    split. { unfold GzCallA.gz_lkeepA. intros x e k _ _ Hk. exact (LibBlkMapA.bmapA_In _ _ _ _ Hk). }
+    destruct (GzRdOpsNrPfA.nr_reppostA gz_defrep gz_infrep FDH FIH m m' _ p g (LB ++ LBL) lo spz
+                Hrep HIH2 HB HP0 HPB HA CHG) as (Hrep' & _).
+    unfold GzWriteSA.gz_ahandleA, GzStateA.gz_handle_invA.
+    split; [| exact HIH].
+    split; [exact Hrep' |]. split.
+    - intros E. exact (RHF m m' _ p g lo spz (HRD E) HA CHG).
+    - intros E. contradiction.
+  Qed.
+
+   
+  Theorem gzputs_errw_specA :
+    forall (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+           (F : bvmap 5 word) (fc : bv 32) (m : mem) (AL : alayout) (RNG : footprint) (st : PStateA) (d : DSA)
+           (LB LBL : list ablk3) (FK : list ablock) (p s : Z) (g : gzst) (str : list Z) (lo B : Z),
+      bv_unsigned a0 = p -> 0 < p ->
+      ahandleA m d LBL p g -> gz_mode g = GZ_WRITE -> gz_err g <> Z_OK -> gz_again g = 0 ->
+      call_preA GZPSD GzPutSA.GZPUTS_TICKS_A AL RNG m st d LB LBL FK ra sp tp fc lo B ->
+      ImplA.implMDA RNG (GzPutSA.gzputs_zA RESV g s str d) st
+        (w_postA GZPSD ahandleA ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 AL LB LBL FK lo B p m RNG g d)
+        (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
+            F (Z_to_bv 64 AddrAS.f_gzputs) fc None m (seg_rom psegsAS)).
+  Proof.
+    intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+           F fc m AL RNG st d LB LBL FK p s g str lo B Ha0 P0 HAH HM EN AG0 Hpre.
+    destruct HAH as ((Hrep & HRD & HWR) & HIH).
+    destruct (HWR HM) as (HH & HWI).
+    pose proof (GzWriteIdlePfA.gzwi_in_heap_app _ g LB LBL HIH) as HIH2.
+    destruct (GzWriteIdlePfA.gzwi_cellsA gz_defrep gz_infrep m _ p g Hrep) as (CMD & _ & BK & RG & _).
+    rewrite HM in CMD.
+    assert (ERR : - 2 ^ 31 <= gz_err g < 2 ^ 31).
+    { unfold gz_ranges in RG.
+      destruct RG as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & RE & _).
+      unfold gz_s32 in RE. exact RE. }
+    pose proof (USpTac.sx32_small (gz_err g) ERR) as HE.
+    pose proof HDPS as HK. unfold GzWriteDSA.GZPUTS_FRAME_A in HK.
+    destruct (GzAvailIdlePfA.fr_entryA AHEAPS sched_rep rauxv_okA sys_preA errno_preA sys_cellsA errno_addrA RATPA
+                rt_cellsS glob_shzS atraces_okS aresv_okS gz_defrep gz_infrep L1 L3 L4 L6
+                GZPSD GzPutSA.GZPUTS_TICKS_A 48 AL RNG m st d LB LBL FK ra sp tp fc lo B p g
+                ltac:(lia) Hpre Hrep HIH2)
+      as (MI & ST & GEO & FP & APART & SB & FB & (HP0 & HPB) & HA & LD & HB).
+    unfold GzRdOpsNrLeafPfA.nrl_geoA in GEO. destruct GEO as (G1 & G2 & G3 & G4 & G5).
+    unfold GzRdOpsNrLeafPfA.nrl_fpA in FP. destruct FP as (RIMG & RSTK).
+    unfold GzPutSA.gzputs_zA.
+    apply (ZliftSKitA.zliftS_idleA (ModelA.amallocD RESV) ModelA.afreeD RNG _ ZHooksD.G0 _ (-1, g) d st).
+    { unfold GzPut_m.gzputs_m. cbv beta.
+      match goal with |- (if ?c then _ else _) _ = _ => replace c with true end; [reflexivity |].
+      symmetry. unfold GzPut_m.gz_guard_w. rewrite HM, AG0, !Z.eqb_refl.
+      replace (gz_err g =? Z_OK) with false by (symmetry; apply Z.eqb_neq; exact EN).
+      reflexivity. }
+    pose proof (GzWriteLeafPfA.gzw_word_of_unsigned a0 p Ha0) as E0. subst a0.
+    pose proof (GzWriteLeafPfA.gzw_word_of_unsigned sp _ eq_refl) as SPE.
+    remember (bv_unsigned sp) as spz eqn:Espz in *.
+    subst sp.
+    assert (CELLS : forall m' : mem, Frame.munch [(spz - 48, spz)] m m' -> Frame.wmono psegsAS m m' ->
+              gz_blkA m' p /\ rw_cells psegsAS m' (p + 120) [C4 (Z_to_bv 64 (gz_err g))]
+              /\ rw_cells psegsAS m' (p + 76) [C4 (Z_to_bv 64 (gz_again g))]).
+    { intros m' MU WM.
+      assert (CHG : chg lo spz m m').
+      { split; [exact WM |]. intros x Hx. apply MU. split; [lia | exact I]. }
+      destruct (GzRdOpsNrPfA.nr_reppostA gz_defrep gz_infrep FDH FIH m m' _ p g (LB ++ LBL) lo spz
+                  Hrep HIH2 HB HP0 HPB HA CHG) as (Hrep' & _).
+      destruct (GzWriteIdlePf2A.gzwi_err_cellsA gz_defrep gz_infrep m' _ p g Hrep') as (CE & CA & BK').
+      exact (conj BK' (conj CE CA)). }
+    eapply ExecF.evtF_mono.
+    all: try exact (GzPutsIdleWalkA.gzputs_errw_walkA RNG p (gz_err g) (gz_again g) spz lo m F fc
+                      (Z_to_bv 64 (gz_err g))
+                      ra gp tp t0 t1 t2 s0 s1 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+                      MI ST G1 G2 G3 G4 RIMG RSTK P0 CMD SB BK FB APART CELLS HE ERR EN AG0).
+    intros ms' (r2 & r3 & r4 & m' & -> & MU & WM & MI' & ST').
+    assert (CHG : chg lo spz m m').
+    { split; [exact WM |]. intros x Hx. apply MU. split; [lia | exact I]. }
+    pose proof CHG as CHG2. rewrite Espz in CHG2. rewrite Espz in ST'.
+    unfold GzWriteSA.gz_w_postA. cbv beta iota.
+    exists t0, t1, t2, a1, r2, r3, r4, a5, a6, a7, t3, t4, t5, t6, F, fc, m', LBL.
+    split; [reflexivity |].
+    split.
+    { exact (GzRdOpsNrPfA.nr_callpostA AHEAPS apresS sched_rep sched_fp rauxv_okA sys_preA errno_preA sys_cellsA
+               errno_addrA sys_fpA RATPA rt_cellsS glob_shzS atraces_okS aresv_okS HPF L1 L2 L3 L5
+               GZPSD GzPutSA.GZPUTS_TICKS_A AL RNG m m' st d LB LBL FK ra (Z_to_bv 64 spz) tp fc lo B _
+               Hpre CHG2 MI' ST'). }
+    split. { unfold GzCallA.gz_bkeepA. intros x e Hx. left. exact Hx. }
+    split. { unfold GzCallA.gz_lkeepA. intros x e k _ _ Hk. exact (LibBlkMapA.bmapA_In _ _ _ _ Hk). }
+    destruct (GzRdOpsNrPfA.nr_reppostA gz_defrep gz_infrep FDH FIH m m' _ p g (LB ++ LBL) lo spz
+                Hrep HIH2 HB HP0 HPB HA CHG) as (Hrep' & HWI').
+    unfold GzWriteSA.gz_ahandleA, GzStateA.gz_handle_invA.
+    split; [| exact HIH].
+    split; [exact Hrep' |]. split.
+    - intros E. exfalso. rewrite HM in E. unfold GZ_WRITE, GZ_READ in E. lia.
+    - intros _. exact (conj HH (HWI' HWI)).
+  Qed.
+
+End PutsIdle.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -75,7 +76,7 @@ Section XAll.
   Hypothesis Hve : valid_envp (in_envp inp).
   (* #38: [valid_launch] is a SECOND launch fact, distinct from [Hlau]'s
      [entry_launch_ok_va], and AsanInit's Section generalises it BEFORE [Hfit].  The kernel
-     named it: with [Hfit] in this slot, a farm round reported
+     named it: with [Hfit] in this slot, a build-cluster round reported
      Bo/BoStartup.v:100 c.76-80, "Hfit has type entry_stack_fits sp (in_argv inp)
      (in_envp inp) while it is expected to have type valid_launch inp". *)
   Hypothesis Hlaunch : valid_launch inp.
@@ -142,7 +143,7 @@ Section Startup.
   Variables brk0 mbase : word.
   (* #38: the fifteen launch pieces are one [ProcInput] now, and [AsanInit.inp] - the
      definition that assembled them - is gone with them, so [INP] is the run itself.
-     Mirrors As/AsStartup.v:150-176 exactly; taking [inp] whole rather than rebuilding it
+     Mirrors As/AsStartup.v:151-177 exactly; taking [inp] whole rather than rebuilding it
      with [mkProcInput_full] also avoids naming the five fields after [in_tmp], whose types
      this Section never had. *)
   Variable inp : ProcInput.
@@ -163,7 +164,7 @@ Section Startup.
      entry_launch_ok_va - and NO entry_stack_fits.  Hence these two. *)
   Hypothesis Hlaunch : valid_launch inp.
   Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp brk0 mbase rdraw) inp.
-  (* [Run.valid_input_channel_reader]: [init_cs_ok]'s [co_rdr] (As/AsanInit.v:131) *)
+  (* [Run.valid_input_channel_reader]: [init_cs_ok]'s [co_rdr] (As/AsanInit.v:1454-1456) *)
   Hypothesis Hrdr : in_channel_reader inp = true.
 
   #[local] Notation SINV := (SINV0 BPH2 AsanUbsan.M.init_pc sp rdraw brk0 mbase inp).
@@ -216,7 +217,7 @@ Section Startup.
               HOLES (fun _ _ _ _ _ => eq_refl) (fun _ _ _ => T_nil) (fun _ _ _ _ => eq_refl) FS KC0
               (AsanNodesMmB.node_sys_sound BSEGS2 BOTH_H NX0 LIM SINV argH FS both_res_len both_hull_ok both_shadow_ok AA SF SA AS E_SP0)
               (* #38: [node_brk2_sound] now captures [RES_hull] too.  Step 4a on its own Section
-                 (As/AsanNodesMmB.v:241-263, Section SoundB) gives the hypothesis ORDER --
+                 (As/AsanNodesMmB.v:242-264, Section SoundB) gives the hypothesis ORDER --
                  SEGS_in_hull, RES_hull, HULL_ok, SHADOW_ok, argH_high, argH_agree, SINV_frame,
                  SINV_agree, RES_len, RES_cover, argH_sp0, E_SP0 -- and this call passed a
                  Section-ordered SUBSET of it missing exactly [RES_hull].  The kernel named the
@@ -275,7 +276,7 @@ Section Startup.
        (segs A ph apc sp rdraw brk0 mbase inp), so [apc] moves in front of [sp] -- which is
        what the kernel named at :270 c.44-46, "sp has type word, expected N" -- and the
        fifteen launch components collapse to [INP].  [init_cs_ok]'s premise list is the one
-       As/AsStartup.v:165-167 records from its own About probe: img_facts, valid_sp,
+       As/AsStartup.v:173-175 records from its own About probe: img_facts, valid_sp,
        valid_brk, valid_mmap_base, valid_argv, valid_envp, valid_id, valid_hwcap,
        valid_launch, entry_launch_ok_va -- and NO entry_stack_fits.  The As twin's
        as_startup_shape is still on the old form at this sha, so this is derived rather than

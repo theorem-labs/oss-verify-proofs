@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (imports RomBase and RomWritev; the nonempty writev lemmas take the channel-reader premise m_channel_reader; the writev nodes prove the new read-robustness obligation sys_rob; the zero-count writev reads its iovec entry from the array). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -64,7 +65,7 @@ Lemma writev_check_nomax : forall ms x8 model (fd : Z) (iov : word) iovs bss,
      and the CheckReject branches cannot be reached: measured at :111 chars 55-66,
      "Unable to unify "CheckReject" with "if negb (m_channel_reader model) then
      check_sigpipe_writev …"".  It is DISCHARGED, not
-     assumed: AxEntryS's init_rdr (:646) proves m_channel_reader model0 = true at the
+     assumed: AxEntryS's init_rdr (:648) proves m_channel_reader model0 = true at the
      launch from this tree's own input. *)
   m_channel_reader model = true ->
   fd_lookup (m_fds model) (Z_to_bv 64 fd) = Some (FdChannel (Z_to_bv 64 fd)) ->
@@ -131,7 +132,7 @@ Lemma rzc_writev_pending : forall ms x8 model (fd : Z) (iov : word) iovs bss (T 
   ms_rom ms = seg_rom segs ->
   m_halted model = None -> m_vm_lazy model = [] ->
   ms_svc_pending ms = Some x8 ->
-  (* NEW, see writev_check_nomax at :68; same slot, immediately before fd_lookup. *)
+  (* NEW, see writev_check_nomax at :70; same slot, immediately before fd_lookup. *)
   m_channel_reader model = true ->
   fd_lookup (m_fds model) (Z_to_bv 64 fd) = Some (FdChannel (Z_to_bv 64 fd)) ->
   (0 < fd < 2^31)%Z ->
@@ -228,7 +229,7 @@ Qed.
 Lemma rzc_writev2 : forall regs (pc : word) mem model w (fd : Z) (iov b1 n1 b2 n2 : word) bs1 bs2 (T : nat -> TSet),
   fetch_word segs pc = Some w -> is_ecall w = true ->
   m_halted model = None -> m_vm_lazy model = [] ->
-  (* NEW, see writev_check_nomax at :68; it travels to rzc_writev_pending below. *)
+  (* NEW, see writev_check_nomax at :70; it travels to rzc_writev_pending below. *)
   m_channel_reader model = true ->
   fd_lookup (m_fds model) (Z_to_bv 64 fd) = Some (FdChannel (Z_to_bv 64 fd)) ->
   (0 < fd < 2^31)%Z ->
@@ -280,7 +281,7 @@ Qed.
 Lemma rzc_writev1 : forall regs (pc : word) mem model w (fd : Z) (iov b1 n1 : word) bs1 (T : nat -> TSet),
   fetch_word segs pc = Some w -> is_ecall w = true ->
   m_halted model = None -> m_vm_lazy model = [] ->
-  (* NEW, see writev_check_nomax at :68; it travels to rzc_writev_pending above. *)
+  (* NEW, see writev_check_nomax at :70; it travels to rzc_writev_pending above. *)
   m_channel_reader model = true ->
   fd_lookup (m_fds model) (Z_to_bv 64 fd) = Some (FdChannel (Z_to_bv 64 fd)) ->
   (0 < fd < 2^31)%Z ->
@@ -325,7 +326,7 @@ Qed.
 Lemma rzc_writev2_wall : forall regs (pc : word) mem model w (fd : Z) (iov b1 n1 b2 n2 : word) bs1 bs2 (K : TSet),
   fetch_word segs pc = Some w -> is_ecall w = true ->
   m_halted model = None -> m_vm_lazy model = [] ->
-  (* NEW, see writev_check_nomax at :68; `eassumption` below hands it to rzc_writev2. *)
+  (* NEW, see writev_check_nomax at :70; `eassumption` below hands it to rzc_writev2. *)
   m_channel_reader model = true ->
   fd_lookup (m_fds model) (Z_to_bv 64 fd) = Some (FdChannel (Z_to_bv 64 fd)) ->
   (0 < fd < 2^31)%Z ->
@@ -363,7 +364,7 @@ Qed.
 Lemma rzc_writev1_wall : forall regs (pc : word) mem model w (fd : Z) (iov b1 n1 : word) bs1 (K : TSet),
   fetch_word segs pc = Some w -> is_ecall w = true ->
   m_halted model = None -> m_vm_lazy model = [] ->
-  (* NEW, see writev_check_nomax at :68; `eassumption` below hands it to rzc_writev1. *)
+  (* NEW, see writev_check_nomax at :70; `eassumption` below hands it to rzc_writev1. *)
   m_channel_reader model = true ->
   fd_lookup (m_fds model) (Z_to_bv 64 fd) = Some (FdChannel (Z_to_bv 64 fd)) ->
   (0 < fd < 2^31)%Z ->
@@ -402,7 +403,7 @@ Qed.
    The model tests the reader bit AFTER the zero-count branch -- fs/pipe.c returns 0
    for a zero-length write at :454-456, before the `if (!pipe->readers)` test at :460,
    and LPS@75d69e00 Sys/Fs/ReadWrite.v:1708 states exactly that ordering in its own
-   note.  This lemma's count is 0, so `change ((0 + 0 =? 0)%Z) with true` at :468
+   note.  This lemma's count is 0, so `change ((0 + 0 =? 0)%Z) with true` at :478
    short-circuits before `if negb (m_channel_reader m)` is ever reached.  The reader
    premise would be unprovable noise here, not a repair. *)
 Lemma rzc_writev1_zero : forall regs (pc : word) mem model w (fd : Z) (iov b1 : word) K,
@@ -436,13 +437,13 @@ Proof.
     rewrite (access_okb_of_le b1 0) by lia. reflexivity. }
   assert (Hacc : import_iovecs_accesses (ms_read_byte ms) iov (Z_to_bv 64 1) = [(iov, 16%nat)]).
   { unfold import_iovecs_accesses. rewrite (proj2 (bv_eqb_eq _ _) eq_refl).
-    (* `reflexivity` WAS here, and a farm round measured it at :438
+    (* `reflexivity` WAS here, and a build-cluster round measured it at :438
        chars 46-57: "Unable to unify "[(iov, 16%nat)]" with "if negb true then [] else
        iovec_entry_accesses (ms_read_byte ms) iov"".  At this revision the entry's
        ledger is no longer a literal: iovec_entry_accesses reads the descriptor, so the
        tail needs the array, not conversion.  This is the twin of LibWritev.v:611-614,
        already ported in this tree, copied with segs explicit because the section
-       variable is discharged here (same as :434's read_iovec_entry_of_array). *)
+       variable is discharged here (same as :435's read_iovec_entry_of_array). *)
     rewrite (access_okb_of_le iov 16) by lia. cbn [negb].
     exact (iovec_entry_accesses_of_array segs ms b1 (Z_to_bv 64 0) [] iov eq_refl Harr). }
   (* LPS 08b1429: the node reads the same over a larger backing *)

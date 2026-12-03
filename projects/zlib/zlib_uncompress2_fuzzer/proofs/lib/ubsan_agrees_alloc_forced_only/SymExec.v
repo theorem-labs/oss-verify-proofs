@@ -1,3 +1,6 @@
+(* Copyright (c) 2026 Theorem Labs, PBC *)
+(* SPDX-License-Identifier: MIT *)
+(* Modified by Theorem Labs, 2026-11: its module paths changed; from linux-process-semantics theories/Common/SymExec.v at 2afba80c0da4 *)
 (** * Common.SymExec — a REFLECTIVE certified symbolic executor (prototype).
 
     EXPLORATION / PROTOTYPE.  This file is an alternative to the per-instruction

@@ -1,8 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* AS/MainFactsBoth at = AS/MainFactsAsan port ( -> ) carried by hand onto Both (the carry tool refused one conflict) *)
-(* the r30q2 lists kept as *_r30; the lists (Both's drop positions found by content), the rename and their justification appended at the end *)
+(* AS/MainFactsBoth: AS/MainFactsAsan ported by hand to the Both build *)
+(* the old lists kept as *_r30; the lists (Both's drop positions found by content), the rename and their justification appended at the end *)
 (* reloc14 *)
 From Stdlib Require Import ZArith NArith List Bool.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_ubsan_ca_sound.AS Require Import AxSymExec3 AsanPlan MainExport MainHint StartupHS2Both.
@@ -13,7 +13,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 
-(* port727: the r30q2 list, kept under this name; both_mem_facts () is defined from it below *)
+(* the old list, kept under this name; both_mem_facts is defined from it below *)
 Definition both_mem_facts_r30 : list mfact := [
   MCell (ZLit 648256) 8 (ZLit 1)
   ; MCell (ZLit 648264) 1 (ZLit 1)
@@ -875,13 +875,13 @@ Proof. vm_cast_no_check (@eq_refl bool true). Qed.
 Lemma both_consts_w2 : a_totsz HS_both2_2 = both_totsz_r30_g30 /\ a_ylo HS_both2_2 = both_ylo_r30_g30 /\ a_eager HS_both2_2 = both_eager_g30 /\ a_abytes HS_both2_2 = both_abytes_g30.
 Proof. repeat split; reflexivity. Qed.
 
-(* (Both): this block is its asan names renamed to both; the memory drop list at Both's positions by content (ASan 233 :: 397 :: seq 405 22 = Both 233 :: 394 :: seq 402 22); the pure drop list is the same; both_totsz / both_ylo: Both's r30q2 values equal ASan's, so +/- 81920 gives the same values *)
+(* (Both): this block is its asan names renamed to both; the memory drop list at Both's positions by content (ASan 233 :: 397 :: seq 405 22 = Both 233 :: 394 :: seq 402 22); the pure drop list is the same; both_totsz / both_ylo: Both's old values equal ASan's, so +/- 81920 gives the same values *)
 (* ===================================================================================================== *)
-(* The main-entry exports at .
-   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the r30q2 numbering
+(* The main-entry exports.
+   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the old numbering
      and are justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle below).
-   - 27 r30q2 facts describe the argument area of the r30q2 stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
-     they cannot hold at . 24 are unused by every reader and are left out; the stack fact is replaced by the
+   - 27 old facts describe the argument area of the old stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
+     they cannot hold in the current model. 24 are unused by every reader and are left out; the stack fact is replaced by the
      one (6144513 bytes below sp); the argv[0] / argv[1] pointer facts move to both_argv_facts, by rseq. *)
 (* ===================================================================================================== *)
 
@@ -912,8 +912,8 @@ Definition argv1_z (r : Z) : zexp :=
 Definition both_argv_facts (r : Z) : list mfact :=
   [MRo (ZAdd usp_z (ZLit 8)) 8 (argv0_z r); MRo (ZAdd usp_z (ZLit 16)) 8 (argv1_z r)].
 
-Definition both_totsz : Z := 17729664630784.   (* r30q2 + 81920: the vDSO pair's 20-page reservation bound *)
-Definition both_ylo : Z := 23387528507392.     (* r30q2 - 81920 *)
+Definition both_totsz : Z := 17729664630784.   (* old + 81920: the vDSO pair's 20-page reservation bound *)
+Definition both_ylo : Z := 23387528507392.     (* old - 81920 *)
 
 (* --- the rename --- *)
 Fixpoint rz (e : zexp) : zexp :=

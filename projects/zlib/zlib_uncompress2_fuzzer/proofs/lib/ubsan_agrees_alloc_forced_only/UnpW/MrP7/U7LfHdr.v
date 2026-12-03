@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -57,13 +59,13 @@ Record hd_pre {RCa1 : RunCtx}  (sp0 buf : Z) (content : list byte) (can : Z) (R 
   hd_can64 : 0 <= can < 2 ^ 64;
   hd_cont  : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) M (Z_to_bv 64 buf) (length content) = Some content
 }.
-Arguments HD_PRE {RCa1}.  (* a worker (A1) tool *)
+Arguments HD_PRE {RCa1}.
 
 Definition hdr_diag_stmt {RCa1 : RunCtx}  (P : list byte -> Prop) (msg : list byte) : Prop :=
   forall (sp0 buf : Z) (content : list byte) (can : Z) (R : bvmap 5 word) (M : word -> option byte) (model : Model) (K : TSet),
     hd_pre sp0 buf content can R M -> P content ->
     fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)) ->
-    m_channel_reader model = true ->   (* a worker port727 *)
+    m_channel_reader model = true ->
     m_halted model = None -> m_vm_lazy model = [] ->
     K [] ->
     (forall R' M',
@@ -122,7 +124,7 @@ Proof.
 Qed.
 
 Section Entry.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variables (sp0 buf : Z) (content : list byte) (can : Z) (R : bvmap 5 word) (M : word -> option byte).
   Hypothesis HP : hd_pre sp0 buf content can R M.
   Let L : Z := Z.of_nat (length content).

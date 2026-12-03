@@ -1,0 +1,1237 @@
+(* SPDX-License-Identifier: MIT *)
+
+From Stdlib Require Import ZArith List Lia Bool Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Lib Require Import Tac SysStep.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Lib Require Import TacG1.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Gz Require Import GzDefs GzOps GzWrite GzRel GzFrame GzContracts GzCallees
+     GzEnvLaws.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzP Require Import GzLeaf GzCall GzInit GzComp GzZFrame.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+
+Local Ltac OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Lib.ZBridge.flia ::= flia_g1.
+Local Ltac OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Lib.Tac.zt_ins Wq A sT k kfail ::= zt_ins_g1 Wq A sT k kfail.
+Section Write.
+Context {St ptr DS IS Cl : Type}.
+Local Notation G := (gzst ptr DS IS).
+Local Notation mem := (word -> option byte).
+Variable gops : gz_ops (@M St) ptr DS IS.
+Variable gfuel : nat.
+Hypothesis gret_mret : forall (A : Type) (a : A), gret gops a = mret a.
+Hypothesis gbind_mbind : forall (A B : Type) (c : M St A) (k : A -> M St B), gbind gops c k = mbind c k.
+Hypothesis gunr_munr : forall (A : Type), gunr gops (A:=A) = munr.
+Variable stack_of : gz_fn -> Z.
+Variable cstack_of : gz_callee -> Z.
+Variable addr : ptr -> Z.
+Variable zrd : bool -> mem -> Z -> DS -> Prop.
+Variable zri : mem -> Z -> IS -> Prop.
+Variables (d_tin d_tout : DS -> Z) (i_tin i_tout : IS -> Z).
+Variables (dblocks : DS -> list (ptr * Z)) (iblocks : IS -> list (ptr * Z)).
+Variable env : Cl -> St -> mem -> list (ptr * Z) -> word -> word -> Z -> Prop.
+Variable frame : Cl -> St -> St -> mem -> mem -> word -> list (Z * Z) -> Prop.
+Variable client : Cl -> St -> word -> Z -> Z -> Prop.
+Variable wr_ok : St -> Z -> Prop.
+
+(** memcpy(q + off, S, |bs|) into the owned block [q] of [n] bytes (readable and writable there) from [bs]
+    readable at [S], apart: [bs] written there, the rest of [q] and the other owned blocks kept, [q + off] back
+    in a0. *)
+Definition memcpy_cspec : Prop :=
+  forall (O1 O2 : list (ptr * Z)) (q : ptr) (n off S : Z) (bs : list Z) (old : list byte),
+  0 <= off -> off + zlen bs <= n -> Z.of_nat (length old) = zlen bs ->
+  call_contract psegs env frame (gzio_callee_pc CMemcpy) (cstack_of CMemcpy) (O1 ++ (q, n) :: O2) (mret tt) []
+    ((addr q, addr q + off) :: (addr q + off + zlen bs, addr q + n) :: fp_of addr (O1 ++ O2)) (fun _ => O1 ++ (q, n) :: O2)
+    (fun _ _ m _ a0 a1 a2 _ _ _ _ _ => a0 = wz (addr q + off) /\ a1 = wz S /\ a2 = wz (zlen bs)
+       /\ 0 < addr q /\ addr q + n < 2 ^ 63 /\ u8arr psegs m (addr q + off) old /\ bytes_at psegs m S (gz_bytes bs)
+       /\ (S + zlen bs <= addr q + off \/ addr q + off + zlen bs <= S))
+    (fun _ _ m' a0' => a0' = wz (addr q + off) /\ u8arr psegs m' (addr q + off) (gz_bytes bs)).
+
+Hypothesis Hlaws : env_laws psegs addr env frame client.
+Hypothesis Hinit : gz_init_stmt psegs gops gzio_pc stack_of addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks env frame.
+Hypothesis Hcomp : gz_comp_stmt2 psegs gops gfuel gzio_pc stack_of addr zrd zri d_tin d_tout i_tin i_tout dblocks
+                     iblocks env frame wr_ok.
+Hypothesis Hzero : gz_zero_stmt psegs gops gfuel gzio_pc stack_of addr zrd zri d_tin d_tout i_tin i_tout dblocks
+                     iblocks env frame wr_ok.
+Hypothesis Hmemcpy : memcpy_cspec.
+Hypothesis Hcstk : forall cf, 0 <= cstack_of cf.
+Hypothesis Hstk_nn : forall f, 0 <= stack_of f.
+Hypothesis Hstk_init : 64 + stack_of FGz_init <= stack_of FGz_write.
+Hypothesis Hstk_comp : 64 + stack_of FGz_comp <= stack_of FGz_write.
+Hypothesis Hstk_zero : 64 + stack_of FGz_zero <= stack_of FGz_write.
+Hypothesis Hstk_memcpy : 64 + cstack_of CMemcpy <= stack_of FGz_write.
+Hypothesis Hzrd_keep : zrd_keep_law psegs addr zrd dblocks.
+Hypothesis Hzri_keep : zri_keep_law psegs addr zri iblocks.
+Hypothesis Hwr_frame : law_wr_frame frame wr_ok.
+Hypothesis Hheap : law_heap_below addr env.
+
+(** What gz_write keeps of its entry handle [g] in the current one [gh], [d] of its bytes in: the direct flag,
+    the position not lowered, the position used grown by at most [d], no caller buffer pending and room after
+    the input, and the pending input from the start of [in] if it was so at entry. *)
+Definition wk (g gh : G) (d : Z) : Prop :=
+  g_direct gh = g_direct g /\ x_pos (g_x g) <= x_pos (g_x gh) /\ gz_used gh <= gz_used g + d
+  /\ src_ok gh /\ room_ok gh
+  /\ ((s_ain (g_strm g) <> 0 -> in_off g = 0) -> s_ain (g_strm gh) <> 0 -> in_off gh = 0)
+  (* w_back's two appended clauses *)
+  /\ (src_in g -> src_in gh) /\ (size_want g -> size_want gh).
+
+(** gz_write's frame (entry [sp], ra and s0..s5 saved) and the handle [gh] in state [st] and memory [mm], the
+    caller's buffer still there: what holds at every point of its body between calls. *)
+Definition winv (ra sp tp s0 s1 s2 s3 s4 s5 : word) (c : Cl) (s : St) (m : mem) (lo file Bf : Z) (buf : list Z)
+    (g : G) (d : Z) (gh : G) (st : St) (mm : mem) : Prop :=
+  wk g gh d
+  /\ env c st mm (owned dblocks iblocks (Some gh)) (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo
+  /\ frame c s st m mm sp []
+  /\ (exists j, rw_cells psegs mm (bv_unsigned sp + -64) [CB 8 j; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra])
+  /\ file = addr (g_self gh) /\ g_fd gh = g_fd g /\ g_mode gh = GZ_WRITE
+  /\ gz_rel psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks mm file gh /\ gz_ok gh
+  /\ fresh_ok gh /\ msg_ok gh /\ out_ok gh
+  /\ bytes_at psegs mm Bf (gz_bytes buf).
+
+Lemma wr_ok_src : forall (g : G) v, gz_ok g -> gz_ok (set_src v g).
+Proof. intros g v H. unfold gz_ok in *. destruct g; cbn in *. exact H. Qed.
+
+(** A copy round's handle: [in]'s bytes replaced (as many), [avail_in] and [x.pos] moved. *)
+Lemma wr_ok_cp : forall (g : G) l a p, gz_ok g -> zlen l = zlen (b_data (g_in g)) -> 0 <= a < 2 ^ 32 ->
+  - POS_MAX <= p <= POS_MAX -> gz_ok (set_pos p (set_ain a (set_inb l g))).
+Proof. intros g l a p H Hl Ha Hp. unfold gz_ok in *. destruct g; cbn in *. unfold in_int in *. rewrite Hl. intuition lia. Qed.
+
+(** The direct round's handle: the caller's buffer pending, [avail_in] and [x.pos] moved. *)
+Lemma wr_ok_dir : forall (g : G) v a p, gz_ok g -> 0 <= a < 2 ^ 32 -> - POS_MAX <= p <= POS_MAX ->
+  gz_ok (set_pos p (set_ain a (set_src v g))).
+Proof. intros g v a p H Ha Hp. unfold gz_ok in *. destruct g; cbn in *. unfold in_int in *. intuition lia. Qed.
+
+(** [avail_in] set; [x.pos] set. *)
+Lemma wr_ok_ain : forall (g : G) a, gz_ok g -> 0 <= a < 2 ^ 32 -> gz_ok (set_ain a g).
+Proof. intros g a H Ha. unfold gz_ok in *. destruct g; cbn in *. unfold in_int in *. intuition lia. Qed.
+
+Lemma wr_ok_pos : forall (g : G) p, gz_ok g -> - POS_MAX <= p <= POS_MAX -> gz_ok (set_pos p g).
+Proof. intros g p H Hp. unfold gz_ok in *. destruct g; cbn in *. unfold in_int in *. intuition lia. Qed.
+
+(** With gz_ok's seek law, the position used is [x.pos + skip]. *)
+Lemma wr_used_ok : forall (g : G), gz_ok g -> gz_used g = x_pos (g_x g) + g_skip g.
+Proof.
+  intros g H. unfold gz_used. rewrite (gz_ok_seek g H).
+  destruct (Z.eqb_spec (g_skip g) 0) as [E|E]; cbn; lia.
+Qed.
+
+Theorem gz_write_ok :
+  gz_write_stmt psegs gops gfuel gzio_pc stack_of addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks env frame
+    wr_ok.
+Proof.
+  unfold gz_write_stmt, gz_contract, call_contract.
+  intros g file Bf len buf Hlen Ebl Hbr Hmode Hroom Hfresh Hmsgok Houtok Hsrc Hrm.
+  intros ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
+         F fc m c s lo Henv ([Hf Ha0] & Hbf & Ha1 & Ha2 & HspB & Hwr & HB0 & HB1) Hlo Hsp Hfc.
+  subst a0 a1 a2. unfold gzio_pc.
+  pose proof Hlaws as (Lmi & Lstk & Lssep & Lperm & Lown & Lpush & Lpop & Lloc & Lrefl & Ltrans & Lmono & Labove
+                       & Lcsep & Lcw).
+  pose proof (Lstk _ _ _ _ _ _ _ Henv) as Hst0. pose proof Hst0 as (Hlo0 & _ & _).
+  pose proof (Hstk_nn FGz_init) as Hsi. pose proof (Hstk_nn FGz_comp) as Hsc. pose proof (Hstk_nn FGz_zero) as Hsz0.
+  pose proof (Hcstk CMemcpy) as Hsm.
+  assert (Hspm : bv_unsigned (Z_to_bv 64 (bv_unsigned sp + -64)) <= bv_unsigned sp)
+    by (rewrite sp_minus by lia; lia).
+  pose proof Hf as Hf0. destruct Hf0 as [[Hfile _] Hok]. destruct (Hok g eq_refl) as [Hgok [Hnz Hhi]].
+  unfold GZ_STATE_SIZE in Hhi.
+  pose (WI := winv ra sp tp s0 s1 s2 s3 s4 s5 c s m lo file Bf buf g).
+  pose (Q := gz_post psegs env frame ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 c s m lo [] []
+               (fun r0 : G * Z => owned dblocks iblocks (Some (fst r0)))
+               (fun r0 s0' m0' a0' => res_w psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks file
+                                        r0 s0' m0' a0'
+                                      /\ w_back g (fst r0) /\ gz_used (fst r0) <= gz_used g + len
+                                      /\ (snd r0 = 0 \/ snd r0 = len) /\ g_direct (fst r0) = g_direct g
+                                      /\ x_pos (g_x g) <= x_pos (g_x (fst r0))
+                                      /\ ((s_ain (g_strm g) <> 0 -> in_off g = 0) ->
+                                          s_ain (g_strm (fst r0)) <> 0 -> in_off (fst r0) = 0))).
+  (* the epilogue at 0x17b94: a0 = s0, the saved registers back, the frame popped *)
+  assert (EPI : forall gh st mm d r (ra' t0' t1' t2' s1' s2' s3' s4' s5' a0' a1' a2' a3' a4' a5' a6' a7'
+                                      t3' t4' t5' t6' : word) (F' : bvmap 5 word) (fc' : bv 32),
+     WI d gh st mm -> frm0 fc' -> 0 <= d <= len -> (r = 0 \/ r = len) ->
+     evt psegs (Q (gh, r) st)
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 r) s1' a0' a1' a2' a3' a4' a5'
+                a6' a7' s2' s3' s4' s5' s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97432) fc' None mm (seg_rom psegs))).
+  { intros gh st mm d r ra' t0' t1' t2' s1' s2' s3' s4' s5' a0' a1' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6'
+           F' fc' Hwi Hfc' Hd Hr.
+    destruct Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                     & Hbf').
+    do 10 zstep.
+    apply evt_done. unfold Q, gz_post. do 18 eexists. split; [reflexivity|].
+    split; [exact Hfc'|].
+    split.
+    { cbn [fst]. eapply (Lpop c st mm _ sp (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo s m _ Henv' Henv Hspm).
+      rewrite sp_minus by lia. pose proof (stk_of_rw_cells psegs _ _ _ FR') as Hs'. cbn in Hs'.
+      change (Z.of_nat 64) with 64 in Hs'.
+      replace (bv_unsigned sp + -64 + 64) with (bv_unsigned sp) in Hs' by lia. exact Hs'. }
+    split; [exact Hfr'|].
+    split; [apply keeps_nil|].
+    destruct Hwk as (Edir & Ep & Eu & Hsr & Hrr & Hfl & Hsin & Hswt).
+    cbn [fst snd].
+    split.
+    { unfold res_w, res_int. cbn [fst snd].
+      split; [split; [rewrite gzw_wz; reflexivity|]| split; [exact Hfresh'| split; [exact Hmsg'| exact Houtk']]].
+      split.
+      - split; [exact Efile| exact Hrel'].
+      - intros g0 Eg0. inversion Eg0; subst g0. split; [exact Hok'| split; [lia| unfold GZ_STATE_SIZE; lia]]. }
+    split; [unfold w_back; split; [rewrite Emode', Hmode; reflexivity| split; [exact Efd| split; [intros _ _; split; assumption| split; [exact Hsin| exact Hswt]]]]|].
+    split; [lia|]. split; [exact Hr|]. split; [exact Edir| split; [exact Ep| exact Hfl]]. }
+  (* a gz_comp(state, Z_NO_FLUSH) call from the body with the buffers allocated and the pending input in [in]:
+     it succeeds (gz_comp_stmt2), back at [rpc] with nothing pending *)
+  assert (CALLC : forall gh st mm d (rpc : Z) (B : Type) (Qb : B -> St -> machine_state -> Prop) (K : G * Z -> M St B)
+                         (t0' t1' t2' s0' s2' s3' s4' s5' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' : word)
+                         (F' : bvmap 5 word) (fc' : bv 32),
+     WI d gh st mm -> frm0 fc' -> s_ain (g_strm gh) < 2 ^ 31 -> g_size gh <> 0 ->
+     (forall g3 st1 m1 (t0'' t1'' t2'' a1'' a2'' a3'' a4'' a5'' a6'' a7'' t3'' t4'' t5'' t6'' : word)
+             (F'' : bvmap 5 word) (fc'' : bv 32),
+        WI d g3 st1 m1 -> frm0 fc'' -> s_ain (g_strm g3) = 0 -> g_size g3 = g_size gh ->
+        implM psegs (K (g3, 0)) st1 Qb
+          (MS (mkR (Z_to_bv 64 rpc) (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0'' t1'' t2'' s0' (Z_to_bv 64 file)
+                   (gzw 0) a1'' a2'' a3'' a4'' a5'' a6'' a7'' s2' s3' s4' s5' s6 s7 s8 s9 s10 s11 t3'' t4'' t5'' t6'')
+              F'' (ret_pc (Z_to_bv 64 rpc)) fc'' None m1 (seg_rom psegs))) ->
+     implM psegs (mbind (gz_comp gops gfuel gh Z_NO_FLUSH) K) st Qb
+       (MS (mkR (Z_to_bv 64 rpc) (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' s0' (Z_to_bv 64 file)
+                (Z_to_bv 64 file) (Z_to_bv 64 0) a2' a3' a4' a5' a6' a7' s2' s3' s4' s5' s6 s7 s8 s9 s10 s11
+                t3' t4' t5' t6')
+           F' (Z_to_bv 64 99740) fc' None mm (seg_rom psegs))).
+  { intros gh st mm d rpc B Qb K t0' t1' t2' s0' s2' s3' s4' s5' a2' a3' a4' a5' a6' a7' t3' t4' t5' t6' F' fc'
+           Hwi Hfc' Hain Hsz Hcont.
+    pose proof Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                       & Hbf').
+    pose proof Hwk as (Edir & Ep & Eu & Hsr & Hrr & Hfl & Hsin & Hswt).
+    eapply implM_bind.
+    { pose proof (Hcomp gh file 0) as HC. unfold gz_contract, call_contract in HC. cbn [gzio_pc] in HC.
+      eapply HC.
+      - unfold Z_BLOCK. lia.
+      - exact Emode'.
+      - exact Hfresh'.
+      - exact Hmsg'.
+      - exact Houtk'.
+      - exact Hain.
+      - exact Henv'.
+      - split.
+        { split; [split; [split; [exact Efile| exact Hrel']|]| reflexivity].
+          intros g0 Eg0. inversion Eg0; subst g0. split; [exact Hok'| split; [lia| unfold GZ_STATE_SIZE; lia]]. }
+        split; [rewrite gzw_wz; reflexivity|].
+        split; [rewrite Efd; exact (Hwr_frame _ _ _ _ _ _ _ _ Hfr' Hwr)|].
+        intros bs off ua Esrc Ha. destruct (Hsr Ha) as [o Eo]. rewrite Eo in Esrc. discriminate Esrc.
+      - rewrite sp_minus by lia. lia.
+      - rewrite sp_minus by lia. replace (bv_unsigned sp + -64) with (bv_unsigned sp + (-4) * 16) by lia.
+        rewrite Z.mod_add by lia. exact Hsp.
+      - exact Hfc'. }
+    intros [g3 r] st1 ms1 Hpost1.
+    destruct Hpost1 as (v0 & v1 & v2 & e0 & e1 & e2 & e3 & e4 & e5 & e6 & e7 & v3 & v4 & v5 & v6 &
+                        F1 & fc1 & m1 & Ems & Hfc1 & Henv1 & Hfr1 & Hkp1 & HR1).
+    subst ms1. cbn [fst snd] in Henv1, HR1.
+    destruct HR1 as ([[Ea0 Hgzf1] [Hfresh1 [Hmsg1 Houtk1]]] & Hwb & Eu1 & Hr & Esz & Ep1 & Hain1 & Edir1 & Hnf1 & _).
+    specialize (Hnf1 Hsz). subst r e0.
+    pose proof Hgzf1 as [[Hfile1 Hrel1] Hok1]. destruct (Hok1 g3 eq_refl) as [Hgok1 _].
+    destruct Hwb as (Emd3 & Efd3 & Hsr3 & Hsi3 & Hsw3).
+    apply Hcont; [| exact Hfc1| exact (Hain1 eq_refl)| exact (Esz Hsz)].
+    split.
+    { split; [rewrite Edir1; exact Edir|]. split; [rewrite Ep1; exact Ep|]. split; [rewrite Eu1; exact Eu|].
+      destruct (Hsr3 Hsr Hrr) as [Hs3 Hr3].
+      split; [exact Hs3| split; [exact Hr3| split; [intros _ E; exfalso; exact (E (Hain1 eq_refl))|
+        split; [intros Hi; exact (Hsi3 (Hsin Hi))| intros Hw; exact (Hsw3 (Hswt Hw))]]]]. }
+    split; [exact Henv1|].
+    split; [exact (Ltrans _ _ _ _ _ _ _ _ _ Hfr' (Lmono _ _ _ _ _ _ _ [] [] Hfr1 Hspm (fun x H => H)))|].
+    split.
+    { exists j. apply (rw_cells_agree psegs mm m1 _ _ FR'). intros x Hx. cbn in Hx.
+      apply (Labove _ _ _ _ _ _ _ x Hfr1); [rewrite sp_minus by lia; lia| exact I]. }
+    split; [exact Hfile1|]. split; [rewrite Efd3; exact Efd|]. split; [rewrite Emd3; exact Emode'|].
+    split; [exact Hrel1|]. split; [exact Hgok1|]. split; [exact Hfresh1|]. split; [exact Hmsg1|].
+    split; [exact Houtk1|].
+    apply (bytes_at_agree psegs mm m1 _ _ Hbf'). intros x Hx.
+    apply (Labove _ _ _ _ _ _ _ x Hfr1); [rewrite sp_minus by lia; lia| exact I]. }
+  (* the state block lies outside gz_write's frame *)
+  pose proof (Lssep _ _ _ _ _ _ _ Henv) as Hss_all. cbn [owned gz_allocs] in Hss_all.
+  pose proof Hss_all as Hssep. cbn [fp_of map] in Hssep.
+  apply Forall_inv in Hssep. cbn [fst snd] in Hssep. rewrite <- Hfile in Hssep. unfold GZ_STATE_SIZE in Hssep.
+  (* ... and below the stack, so below the caller's buffer *)
+  pose proof (Hheap _ _ _ _ _ _ _ Henv) as Hhb. cbn [owned gz_allocs fp_of map] in Hhb.
+  apply Forall_inv in Hhb. cbn [fst snd] in Hhb. rewrite <- Hfile in Hhb. unfold GZ_STATE_SIZE in Hhb.
+  pose proof (Hstk_nn FGz_write) as Hsw.
+  assert (HroomG : gz_used g + len <= POS_MAX) by (exact (Hroom g eq_refl)).
+  (* the copy loop's results, as gz_write returns them *)
+  pose (QW := fun (x : G * option Z) (st' : St) (ms' : machine_state) =>
+                Q (fst x, match snd x with
+                          | None => len
+                          | Some lft => if negb (g_again (fst x) =? 0) then len - lft else 0
+                          end) st' ms').
+  (* the copy loop at 0x17a50: [d] bytes in, [len - d] left in s4; s2 = buf + d, s5 = -1 *)
+  assert (COPY : forall n gh st mm d (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' t3' t4' t5' t6' : word)
+                        (F' : bvmap 5 word) (fc' : bv 32),
+     WI d gh st mm -> frm0 fc' -> g_size gh <> 0 -> 0 <= d < len -> len < g_size gh ->
+     implM psegs (gz_wbuf_loop gops gfuel n gh (skipn (Z.to_nat d) buf) (len - d)) st QW
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                a0' a1' a2' a3' a4' a5' a6' a7' (Z_to_bv 64 (Bf + d)) s3' (Z_to_bv 64 (len - d)) (Z_to_bv 64 (-1))
+                s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97108) fc' None mm (seg_rom psegs))).
+  { induction n as [|n IH]; intros gh st mm d ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' t3' t4' t5' t6'
+           F' fc' Hwi Hfc' Hsz Hd Hls.
+    { cbn [gz_wbuf_loop]. rewrite gunr_munr. apply implM_unr. }
+    pose proof Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                       & Hbf').
+    pose proof Hwk as (Edir & Ep & Eu & Hsr & Hrr & Hfl & Hsin & Hswt).
+    pose proof Hok' as Hok''. gz_ok_parts Hok''.
+    assert (Hxu : x_pos (g_x gh) <= gz_used g + d).
+    { pose proof Eu as E. unfold gz_used in E at 1. destruct (g_seek gh =? 0); lia. }
+    pose proof Hrel' as Hrel''.
+    destruct Hrel'' as (nxt & inp & outp & start & skip & ni & no & ti & to & how & eof & past & rst & ao & pad0 &
+                        pad1 & p1 & p2 & Hhead & Hzs & Hfields & Hmem & Hz & Hdisj & Hrng).
+    unfold gz_head in Hhead. unfold GZ_OFF_STRM, zs_head in Hzs.
+    cbn [gz_wbuf_loop].
+    set (g1 := if s_ain (g_strm gh) =? 0 then set_src (SrcIn 0) gh else gh).
+    pose proof Hfields as Hfields0.
+    destruct Hfields as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8).
+    destruct (F1 Hsz) as (pin & Epin & Einp).
+    assert (Hdl : zlen (b_data (g_in gh)) = 2 * g_size gh) by (rewrite (Hinlen Hsz), Emode'; reflexivity).
+    unfold implM. apply impl_from_evt.
+    zstep. rewrite zx32_wz by lia. zstep.
+    match goal with |- evt _ ?P _ => set (PR := P) end.
+    (* both arms meet at 0x17a70: in in a0, avail_in in a1, next_in in a2 *)
+    assert (JN : forall mm1 (a1v a2v : word),
+        WI d g1 st mm1 -> s_src (g_strm g1) = SrcIn (in_off g1) -> 0 <= in_off g1 ->
+        in_off g1 + s_ain (g_strm g1) <= g_size gh ->
+        bytes_at psegs mm1 (file + 136) (le8 (Z_to_bv 64 (inp + in_off g1))) ->
+        a1v = Z_to_bv 64 (s_ain (g_strm g1)) -> a2v = Z_to_bv 64 (inp + in_off g1) ->
+        evt psegs PR
+          (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                   (Z_to_bv 64 inp) a1v a2v a3' a4' a5' a6' a7' (Z_to_bv 64 (Bf + d)) s3' (Z_to_bv 64 (len - d))
+                   (Z_to_bv 64 (-1)) s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+              F' (Z_to_bv 64 97140) fc' None mm1 (seg_rom psegs))).
+    { intros mm1 a1v a2v Hwi1 Esrc1 Hoff1 Hroom1 Hnicell Ea1 Ea2. subst a1v a2v. subst PR.
+      pose proof Hwi1 as (Hwk1 & Henv1 & Hfr1 & [j1 FR1] & Efile1 & Efd1 & Emode1 & Hrel1 & Hok1 & Hfresh1 & Hmsg1
+                          & Houtk1 & Hbf1).
+      assert (Esz1 : g_size g1 = g_size gh) by (unfold g1; destruct (s_ain (g_strm gh) =? 0); reflexivity).
+      assert (Ein1 : g_in g1 = g_in gh) by (unfold g1; destruct (s_ain (g_strm gh) =? 0); reflexivity).
+      assert (Ea_1 : s_ain (g_strm g1) = s_ain (g_strm gh)) by (unfold g1; destruct (s_ain (g_strm gh) =? 0); reflexivity).
+      assert (Ep_1 : x_pos (g_x g1) = x_pos (g_x gh)) by (unfold g1; destruct (s_ain (g_strm gh) =? 0); reflexivity).
+      pose proof Hrel1 as Hrel1'.
+      destruct Hrel1' as (nxt1 & inp1 & outp1 & start1 & skip1 & ni1 & no1 & ti1 & to1 & how1 & eof1 & past1 & rst1
+                          & ao1 & pad01 & pad11 & p11 & p21 & Hhead1 & Hzs1 & Hfields1 & Hmem1 & Hz1 & Hdisj1 & Hrng1).
+      unfold gz_head in Hhead1. unfold GZ_OFF_STRM, zs_head in Hzs1.
+      assert (Einp1 : inp1 = inp).
+      { destruct Hfields1 as (G1 & _). destruct (G1 ltac:(rewrite Esz1; exact Hsz)) as (p & Epp & Ei).
+        rewrite Ein1, Epin in Epp. inversion Epp; subst p. rewrite Ei, Einp. reflexivity. }
+      subst inp1.
+      clear Hhead Hzs.
+      assert (Hin_r : 0 < inp /\ inp + 2 * g_size gh < 2 ^ 63).
+      { pose proof Hrng as R. unfold gz_fp, gz_allocs, fp_of in R. rewrite (zf_owned_split _ _ gh pin Hsz Epin) in R.
+        cbn [map fst snd] in R. apply Forall_inv_tail in R. apply Forall_inv in R. cbn [fst snd] in R.
+        rewrite <- Einp, Hdl in R. lia. }
+      pose proof (Hain) as Hain_.
+      rewrite <- Ea_1 in Hain_.
+      set (have := in_off g1 + s_ain (g_strm g1)) in *.
+      assert (Hhv : 0 <= have <= g_size gh) by (unfold have; lia).
+      zstep. rewrite Esz1, sx32_wz by lia. zstep. zstep. zstep.
+      assert (Ehv : bv_swrap 32 (inp + in_off g1 + s_ain (g_strm g1) - inp) = have).
+      { replace (inp + in_off g1 + s_ain (g_strm g1) - inp) with have by (unfold have; lia).
+        apply swrap32_id. lia. }
+      rewrite Ehv. rewrite (Z.mod_small have) by lia. rewrite (swrap32_id (g_size gh - have)) by lia.
+      zstep. zstep. zstep. rewrite (Z.mod_small (g_size gh - have) 4294967296) by lia.
+      set (copy := (g_size gh - have) `min` (len - d)) in *.
+      assert (Hcp : 0 <= copy <= len - d /\ copy <= g_size gh - have).
+      { unfold copy. destruct (Z.min_spec (g_size gh - have) (len - d)) as [[E1 E2]|[E1 E2]]; rewrite E2; lia. }
+      match goal with |- evt _ ?P _ => set (PR2 := P) end.
+      (* both arms of [copy = min(size - have, len)] meet at 0x17a94 with copy in s3 *)
+      assert (JN2 : forall s3v, s3v = Z_to_bv 64 copy ->
+                    evt psegs PR2
+                      (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len)
+                               (Z_to_bv 64 file) (Z_to_bv 64 inp) (Z_to_bv 64 have) (Z_to_bv 64 (g_size gh - have))
+                               (Z_to_bv 64 (g_size gh - have)) a4' a5' a6' a7' (Z_to_bv 64 (Bf + d)) s3v
+                               (Z_to_bv 64 (len - d)) (Z_to_bv 64 (-1)) s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+                          F' (Z_to_bv 64 97176) fc' None mm1 (seg_rom psegs))).
+      { intros s3v Es3v. subst s3v PR2.
+        (* next_in's cell holds in + offset *)
+        assert (Eni1 : Z_to_bv 64 ni1 = Z_to_bv 64 (inp + in_off g1)).
+        { apply (le8_bytes_unique mm1 (file + 136)); [| exact Hnicell].
+          pose proof (rw_cells_bytes_at psegs _ _ _ Hzs1) as Hb. cbn [cells_bytes cbytes] in Hb.
+          apply bytes_at_app in Hb. exact (proj1 Hb). }
+        rewrite Eni1 in Hzs1.
+        (* [in] split around [have, have + copy) *)
+        set (bs := lsub (skipn (Z.to_nat d) buf) 0 copy) in *.
+        assert (Ebs : zlen bs = copy).
+        { unfold bs, lsub, zlen. rewrite length_firstn, !length_skipn. change (Z.to_nat 0) with 0%nat.
+          pose proof Ebl as Ebl'. unfold zlen in Ebl'. lia. }
+        set (data := b_data (g_in g1)) in *.
+        assert (Edata : zlen data = 2 * g_size gh) by (unfold data; rewrite Ein1; exact Hdl).
+        pose proof Hmem1 as Hm1. destruct Hm1 as (Hin1 & _). specialize (Hin1 ltac:(rewrite Esz1; exact Hsz)).
+        fold data in Hin1.
+        rewrite <- (firstn_skipn (Z.to_nat have) data) in Hin1.
+        unfold gz_bytes in Hin1. rewrite map_app in Hin1. apply u8arr_app in Hin1. destruct Hin1 as [HinA HinR].
+        rewrite length_map, length_firstn in HinR.
+        replace (inp + Z.of_nat (Init.Nat.min (Z.to_nat have) (length data))) with (inp + have) in HinR
+          by (unfold zlen in Edata; lia).
+        rewrite <- (firstn_skipn (Z.to_nat copy) (skipn (Z.to_nat have) data)) in HinR.
+        rewrite map_app in HinR. apply u8arr_app in HinR. destruct HinR as [HinB HinC].
+        rewrite length_map, length_firstn, length_skipn in HinC.
+        replace (inp + have + Z.of_nat (Init.Nat.min (Z.to_nat copy) (length data - Z.to_nat have)))
+          with (inp + have + copy) in HinC by (unfold zlen in Edata; lia).
+        set (old := map (Z_to_bv 8) (firstn (Z.to_nat copy) (skipn (Z.to_nat have) data))) in *.
+        assert (Eold : Z.of_nat (length old) = zlen bs).
+        { rewrite Ebs. unfold old. rewrite length_map, length_firstn, length_skipn. unfold zlen in Edata. lia. }
+        (* everything the gz layer owns lies below the stack, so below the caller's buffer *)
+        pose proof (Hheap _ _ _ _ _ _ _ Henv1) as Hhb1.
+        change (owned dblocks iblocks (Some g1)) with ((g_self g1, GZ_STATE_SIZE) :: gz_owned dblocks iblocks g1) in Hhb1.
+        rewrite (zf_owned_split _ _ g1 pin ltac:(rewrite Esz1; exact Hsz) ltac:(rewrite Ein1; exact Epin)) in Hhb1.
+        cbn [fp_of map fst snd] in Hhb1. apply Forall_inv_tail in Hhb1. apply Forall_inv in Hhb1. cbn [fst snd] in Hhb1.
+        fold data in Hhb1. rewrite <- Einp in Hhb1.
+        zstep. zstep. rewrite (Z.mod_small have 4294967296) by lia. zstep. zstep. zstep. zstep. ileave.
+        (* memcpy(in + have, buf + d, copy): no step of the model *)
+        lazymatch goal with |- implM _ ?Mo _ _ _ => refine (implM_pure tt (fun _ => Mo) st QW _ _) end.
+        pose proof Henv1 as HenvM.
+        change (owned dblocks iblocks (Some g1)) with ((g_self g1, GZ_STATE_SIZE) :: gz_owned dblocks iblocks g1) in HenvM.
+        rewrite (zf_owned_split _ _ g1 pin ltac:(rewrite Esz1; exact Hsz) ltac:(rewrite Ein1; exact Epin)) in HenvM.
+        fold data in HenvM.
+        eapply implM_bind.
+        { pose proof (Hmemcpy [(g_self g1, GZ_STATE_SIZE)] (zf_rest dblocks iblocks g1) pin (zlen data) have (Bf + d)
+                        bs old ltac:(lia) ltac:(rewrite Ebs; lia) Eold) as HM.
+          unfold call_contract in HM. cbn [gzio_callee_pc] in HM.
+          eapply HM.
+          - exact HenvM.
+          - split; [rewrite <- Einp; reflexivity|]. split; [reflexivity|]. split; [rewrite Ebs; reflexivity|].
+            split; [lia|]. split; [rewrite Edata; lia|].
+            split; [rewrite <- Einp; exact HinB|].
+            split; [exact (bytes_at_lsub mm1 Bf buf d copy Hbf1 ltac:(lia) ltac:(lia) ltac:(rewrite Ebl; lia))|].
+            right. rewrite <- Einp, Ebs. lia.
+          - rewrite sp_minus by lia. lia.
+          - rewrite sp_minus by lia. replace (bv_unsigned sp + -64) with (bv_unsigned sp + (-4) * 16) by lia.
+            rewrite Z.mod_add by lia. exact Hsp.
+          - exact Hfc'. }
+        intros [] st2 ms2 Hpost2.
+        destruct Hpost2 as (v0 & v1 & v2 & e0 & e1 & e2 & e3 & e4 & e5 & e6 & e7 & v3 & v4 & v5 & v6 &
+                            FF2 & fc2 & m2 & Ems & Hfc2 & Henv2 & Hfr2 & Hkp2 & HR2).
+        subst ms2. destruct HR2 as [Ea0 Hcp2].
+        replace (ret_pc (Z_to_bv 64 97200)) with (Z_to_bv 64 97200) by (apply bv_eq; vm_compute; reflexivity).
+        cbv beta.
+        (* what memcpy kept: the state block, [in] around the copy, gz_write's frame, the caller's buffer *)
+        assert (Hblk2 : agree_on mm1 m2 file GZ_STATE_SIZE).
+        { eapply keeps_agree_iv; [exact Hkp2| right; right; left; reflexivity| cbn [fst snd]; rewrite <- Efile1; lia|].
+          cbn [fst snd]. rewrite <- Efile1. lia. }
+        pose proof (rw_cells_agree psegs mm1 m2 _ _ Hhead1
+                      ltac:(intros x Hx; apply Hblk2; cbn in Hx; unfold GZ_STATE_SIZE; lia)) as Hhead2.
+        pose proof (rw_cells_agree psegs mm1 m2 _ _ Hzs1
+                      ltac:(intros x Hx; apply Hblk2; cbn in Hx; unfold GZ_STATE_SIZE; lia)) as Hzs2.
+        assert (FR2 : rw_cells psegs m2 (bv_unsigned sp + -64) [CB 8 j1; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra]).
+        { apply (rw_cells_agree psegs mm1 m2 _ _ FR1). intros x Hx. cbn in Hx.
+          apply (Labove _ _ _ _ _ _ _ x Hfr2); [rewrite sp_minus by lia; lia| exact I]. }
+        assert (Hbf2 : bytes_at psegs m2 Bf (gz_bytes buf)).
+        { apply (bytes_at_agree psegs mm1 m2 _ _ Hbf1). intros x Hx.
+          apply (Labove _ _ _ _ _ _ _ x Hfr2); [rewrite sp_minus by lia; lia| exact I]. }
+        assert (Hin2 : u8arr psegs m2 inp (gz_bytes (lput data have bs))).
+        { assert (Elp : lput data have bs
+                        = firstn (Z.to_nat have) data ++ bs ++ skipn (Z.to_nat copy) (skipn (Z.to_nat have) data)).
+          { unfold lput. f_equal. f_equal. rewrite skipn_skipn. f_equal. unfold zlen in Ebs. lia. }
+          rewrite Elp. unfold gz_bytes. rewrite !map_app.
+          apply (proj2 (u8arr_app _ _ _ _)). split.
+          - apply (u8arr_agree psegs mm1 m2 _ _ HinA).
+            eapply keeps_agree_iv; [exact Hkp2| left; reflexivity| rewrite <- Einp; lia|].
+            rewrite length_map, length_firstn. unfold zlen in Edata. rewrite <- Einp. lia.
+          - rewrite length_map, length_firstn.
+            replace (inp + Z.of_nat (Init.Nat.min (Z.to_nat have) (length data))) with (inp + have)
+              by (unfold zlen in Edata; lia).
+            apply (proj2 (u8arr_app _ _ _ _)). split.
+            + rewrite Einp. exact Hcp2.
+            + rewrite length_map. change (Z.of_nat (length bs)) with (zlen bs). rewrite Ebs.
+              apply (u8arr_agree psegs mm1 m2 _ _ HinC).
+              eapply keeps_agree_iv; [exact Hkp2| right; left; reflexivity| rewrite <- Einp, Ebs; lia|].
+              rewrite length_map, !length_skipn. unfold zlen in Edata |- *. rewrite <- Einp. lia. }
+        clear Hhead1 Hzs1 FR1 Hbf1 HinA HinB HinC Hcp2.
+        pose proof (Lmi _ _ _ _ _ _ _ Henv2) as Hmi2.
+        pose proof (keep_intro _ Hin2) as KHin2. pose proof (keep_intro _ Hbf2) as KHbf2. clear Hin2 Hbf2.
+        pose proof (munch_refl [(file, file + 184)] m2) as MUs. pose proof (wmono_refl psegs m2) as WMs.
+        unfold implM. apply impl_from_evt.
+        zstep. rewrite sx32_wz by lia. zstep. zstep. zstep. zstep. zstep. zstep.
+        lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm' _) => rename mm' into m3 end.
+        zstep.
+        replace (copy + x_pos (g_x g1)) with (x_pos (g_x g1) + copy) in Hhead2 by lia.
+        (* the handle is [g2] now: the copy in [in], avail_in and x.pos [copy] further *)
+        set (g2 := set_pos (x_pos (g_x g1) + copy) (set_ain (s_ain (g_strm g1) + copy) (set_inb (lput data have bs) g1))).
+        unfold keep in KHin2, KHbf2.
+        assert (Elen : zlen (lput data have bs) = zlen data) by (apply lput_len; [lia| rewrite Ebs; lia]).
+        assert (Hsep_in1 : file + 248 <= inp \/ inp + 2 * g_size gh <= file).
+        { pose proof Hdisj1 as D. unfold gz_fp, gz_allocs, fp_of in D.
+          rewrite (zf_owned_split _ _ g1 pin ltac:(rewrite Esz1; exact Hsz) ltac:(rewrite Ein1; exact Epin)) in D.
+          cbn [map ivs_disjoint fst snd] in D. destruct D as [D1 _]. apply Forall_inv in D1. cbn [fst snd] in D1.
+          rewrite <- Efile1, <- Einp in D1. unfold GZ_STATE_SIZE in D1. fold data in D1. rewrite Edata in D1. lia. }
+        assert (Hin3 : u8arr psegs m3 inp (gz_bytes (lput data have bs))).
+        { eapply u8arr_transport; [exact KHin2| exact MUs| exact WMs|]. unfold gz_bytes. rewrite length_map. cbn.
+          split; [| exact I]. unfold zlen in Elen, Edata. clear - Elen Edata Hsep_in1. lia. }
+        assert (Hbf3 : bytes_at psegs m3 Bf (gz_bytes buf)).
+        { eapply bytes_at_transport; [exact KHbf2| exact MUs|]. cbn. split; [| exact I].
+          unfold gz_bytes. rewrite length_map. change (Z.of_nat (length buf)) with (zlen buf). lia. }
+        assert (Hrel3 : gz_rel psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks m3 file g2).
+        { rewrite Efile1.
+          eapply (gz_rel_zin psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks Hzrd_keep Hzri_keep
+                   mm1 m3 g1 g2 nxt1 inp outp1 start1 skip1 ni1 (inp + in_off g1) no1 ti1 to1 how1 eof1 past1 rst1 ao1
+                   pad01 pad11 p11 p21 nxt1 start1 skip1 no1 how1 eof1 past1 rst1 ao1).
+          - rewrite Esz1. exact Hsz.
+          - exact Hfields1.
+          - exact Hmem1.
+          - rewrite <- Efile1. exact Hz1.
+          - exact Hdisj1.
+          - exact Hrng1.
+          - apply (keeps_trans psegs _ mm1 m2 m3).
+            + eapply keeps_sub; [exact Hkp2|]. apply not_outside_sub. apply Forall_cons.
+              * exists (addr (g_self g1), addr (g_self g1) + GZ_STATE_SIZE). split; [right; right; left; reflexivity|].
+                cbn [fst snd]. unfold GZ_STATE_SIZE, GZ_OFF_STRM, ZSTREAM_PUB. lia.
+              * apply Forall_forall. intros iv Hiv. exists iv. split; [| lia]. right. right. right. exact Hiv.
+            + eapply zf_hzin_keeps; [rewrite Esz1; exact Hsz| rewrite Ein1; exact Epin| exact Hdisj1| | exact WMs].
+              eapply munch_weaken; [| exact MUs]. intros x Hx. cbn in Hx |- *. unfold GZ_OFF_STRM, ZSTREAM_PUB in Hx.
+              rewrite <- Efile1 in Hx. split; [lia| exact I].
+          - rewrite <- Efile1. exact Hhead2.
+          - rewrite <- Efile1. exact Hzs2.
+          - destruct Hfields1 as (H1 & H2 & H3 & H4 & H5 & H6 & H7 & H8).
+            refine (conj H1 (conj H2 (conj H3 (conj H4 (conj H5 (conj H6 (conj _ (conj (proj1 H8) _)))))))).
+            + intros _. change (s_src (g_strm g2)) with (s_src (g_strm g1)). rewrite Esrc1. reflexivity.
+            + (* next_in stays at in + offset, the copy after the pending input *)
+              intros _. split.
+              * intros _. change (s_src (g_strm g2)) with (s_src (g_strm g1)). rewrite Esrc1. left.
+                split; [reflexivity|]. change (b_data (g_in g2)) with (lput data have bs). rewrite Elen, Edata.
+                unfold have in Hcp. lia.
+              * intros Hs0. exfalso. change (g_size g2) with (g_size g1) in Hs0. rewrite Esz1 in Hs0. exact (Hsz Hs0).
+          - exact Hin3.
+          - intros _. exists (in_off g1). split; [change (s_src (g_strm g2)) with (s_src (g_strm g1)); exact Esrc1|].
+            split; [exact Hoff1|]. change (s_ain (g_strm g2)) with (s_ain (g_strm g1) + copy).
+            change (b_data (g_in g2)) with (lput data have bs). rewrite Elen, Edata. unfold have in Hcp. lia.
+          - reflexivity.
+          - reflexivity.
+          - exact Elen.
+          - reflexivity.
+          - reflexivity.
+          - reflexivity.
+          - reflexivity.
+          - reflexivity.
+          - reflexivity.
+          - reflexivity.
+          - reflexivity. }
+        assert (Hin_b : In (file, file + 248)
+                          (fp_of addr ([(g_self g1, GZ_STATE_SIZE)] ++ (pin, zlen data) :: zf_rest dblocks iblocks g1)))
+          by (left; cbn; rewrite Efile1; reflexivity).
+        destruct (Lown c st2 m2 m3 _ (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo Henv2) as [Henv3 Hf3].
+        { eapply munch_weaken; [| exact MUs]. intros x [_ Hx]. split; [| exact I].
+          pose proof (outside_mem _ _ _ x Hin_b Hx). lia. }
+        { exact WMs. }
+        { exact Hmi2. }
+        assert (Eown : owned dblocks iblocks (Some g2)
+                       = [(g_self g1, GZ_STATE_SIZE)] ++ (pin, zlen data) :: zf_rest dblocks iblocks g1).
+        { change (owned dblocks iblocks (Some g2)) with ((g_self g2, GZ_STATE_SIZE) :: gz_owned dblocks iblocks g2).
+          rewrite (zf_owned_split _ _ g2 pin ltac:(change (g_size g2) with (g_size g1); rewrite Esz1; exact Hsz)
+                     ltac:(change (b_ptr (g_in g2)) with (b_ptr (g_in g1)); rewrite Ein1; exact Epin)).
+          replace (zlen (b_data (g_in g2))) with (zlen data) by exact (eq_sym Elen). reflexivity. }
+        pose proof Hwk1 as (Edir1 & Ep1 & Eu1 & Hsr1 & Hrr1 & Hfl1 & Hsin1 & Hswt1).
+        assert (Hwi3 : WI (d + copy) g2 st2 m3).
+        { split.
+          { split; [exact Edir1|]. split; [cbn; lia|]. split; [unfold gz_used in Eu1 |- *; cbn; lia|].
+            split; [intros _; exists (in_off g1); change (s_src (g_strm g2)) with (s_src (g_strm g1)); exact Esrc1|].
+            split.
+            { intros _ _. change (in_off g2) with (in_off g1).
+              change (s_ain (g_strm g2)) with (s_ain (g_strm g1) + copy).
+              change (g_size g2) with (g_size g1). rewrite Esz1. unfold have in Hcp. lia. }
+            (* the copy lands after the pending input, which starts at [in] (or there was none) *)
+            split.
+            { intros Hfg _. change (in_off g2) with (in_off g1).
+              destruct (Z.eq_dec (s_ain (g_strm gh)) 0) as [Z0|Z0].
+              - unfold g1. rewrite Z0. reflexivity.
+              - rewrite <- Ea_1 in Z0. exact (Hfl1 Hfg Z0). }
+            split; [intros _; exists (in_off g1); change (s_src (g_strm g2)) with (s_src (g_strm g1)); exact Esrc1|].
+            exact Hswt1. }
+          split; [rewrite Eown; exact Henv3|].
+          split; [exact (Ltrans _ _ _ _ _ _ _ _ _ Hfr1 (Ltrans _ _ _ _ _ _ _ _ _
+                           (Lmono _ _ _ _ _ _ _ [] [] Hfr2 Hspm (fun x H => H))
+                           (Lmono _ _ _ _ _ _ _ [] [] Hf3 Hspm (fun x H => H))))|].
+          split; [exists j1; exact FR2|].
+          split; [exact Efile1|]. split; [exact Efd1|]. split; [exact Emode1|].
+          split; [exact Hrel3|].
+          split; [apply wr_ok_cp; [exact Hok1| exact Elen| lia| rewrite Ep_1; lia]|].
+          split; [split; [intros E; exfalso; change (g_size g2) with (g_size g1) in E; rewrite Esz1 in E; exact (Hsz E)
+                         | exact (proj2 Hfresh1)]|].
+          split; [exact Hmsg1|]. split; [exact Houtk1| exact Hbf3]. }
+        destruct (Z.eq_dec (len - d - copy) 0) as [E0|N0].
+        + (* all of buf in: len *)
+          rewrite E0. first [if_lit | idtac]. ileave.
+          change (0 =? 0) with true. cbv iota.
+          rewrite gret_mret. apply implM_ret. unfold QW. cbn [fst snd].
+          apply (EPI g2 st2 m3 (d + copy) len); [exact Hwi3| exact Hfc2| lia| right; reflexivity].
+        + (* [in] full: compress it, then the next round *)
+          brf Kz; [exfalso; exact (N0 Kz)|].
+          zstep. zstep. zstep. zstep. ileave.
+          rewrite (proj2 (Z.eqb_neq _ _) N0). cbv iota. rewrite gbind_mbind.
+          eapply (CALLC g2 st2 m3 (d + copy) 97248); [exact Hwi3| exact Hfc2| | |].
+          { change (s_ain (g_strm g2)) with (s_ain (g_strm g1) + copy). unfold have in Hcp. lia. }
+          { change (g_size g2) with (g_size g1). rewrite Esz1. exact Hsz. }
+          intros g3 st3 m4 t0'' t1'' t2'' a1'' a2'' a3'' a4'' a5'' a6'' a7'' t3'' t4'' t5'' t6'' F'' fc''
+                 Hwi4 Hfc4 Hain4 Esz4.
+          replace (ret_pc (Z_to_bv 64 97248)) with (Z_to_bv 64 97248) by (apply bv_eq; vm_compute; reflexivity).
+          cbv beta iota. change (0 =? -1) with false. cbv iota.
+          unfold implM. apply impl_from_evt.
+          zstep. first [if_lit | idtac]. ileave.
+          replace (len - d - copy) with (len - (d + copy)) by lia.
+          rewrite skipn_skipn, <- Z2Nat.inj_add by lia. replace (copy + d) with (d + copy) by lia.
+          replace (Bf + d + copy) with (Bf + (d + copy)) by lia.
+          eapply IH; [exact Hwi4| exact Hfc4| | clear - Hd Hcp N0; lia| ].
+          { rewrite Esz4. change (g_size g2) with (g_size g1). rewrite Esz1. exact Hsz. }
+          { rewrite Esz4. change (g_size g2) with (g_size g1). rewrite Esz1. exact Hls. } }
+      zstep. brf Kc.
+      - apply JN2. unfold copy. rewrite Z.min_r by lia. reflexivity.
+      - zstep. apply JN2. unfold copy. rewrite Z.min_l by lia. reflexivity. }
+    brf Ka.
+    - (* nothing pending: next_in = in *)
+      assert (Ha0 : s_ain (g_strm gh) = 0) by (first [exact Ka| apply (mod64_int_eq_l _ 0 Ka); lia| lia]).
+      assert (Eg1 : g1 = set_src (SrcIn 0) gh) by (unfold g1; rewrite Ha0; reflexivity).
+      pose proof (Lmi _ _ _ _ _ _ _ Henv') as Hmi.
+      pose proof (munch_refl [(file, file + 184)] mm) as MUs. pose proof (wmono_refl psegs mm) as WMs.
+      pose proof (keep_intro _ Hbf') as KHbf. clear Hbf'.
+      pose proof (Hmem) as Hm. destruct Hm as (Hin & _). specialize (Hin Hsz).
+      pose proof (keep_intro _ Hin) as KHin. clear Hin.
+      zstep. zstep. zstep.
+      lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm' _) => rename mm' into mm1 end.
+      unfold keep in KHbf, KHin.
+      assert (Hbf1 : bytes_at psegs mm1 Bf (gz_bytes buf)).
+      { eapply bytes_at_transport; [exact KHbf| exact MUs|]. cbn. split; [| exact I].
+        unfold gz_bytes. rewrite length_map. change (Z.of_nat (length buf)) with (zlen buf). lia. }
+      assert (Hsep_in : file + 248 <= inp \/ inp + 2 * g_size gh <= file).
+      { pose proof Hdisj as D. unfold gz_fp, gz_allocs, fp_of in D. rewrite (zf_owned_split _ _ gh pin Hsz Epin) in D.
+        cbn [map ivs_disjoint fst snd] in D. destruct D as [D1 _]. apply Forall_inv in D1. cbn [fst snd] in D1.
+        rewrite <- Efile, <- Einp in D1. unfold GZ_STATE_SIZE in D1. rewrite Hdl in D1. lia. }
+      assert (Hin1 : u8arr psegs mm1 inp (gz_bytes (b_data (g_in gh)))).
+      { eapply u8arr_transport; [exact KHin| exact MUs| exact WMs|]. unfold gz_bytes. rewrite length_map. cbn.
+        split; [| exact I]. unfold zlen in Hdl. clear - Hdl Hsep_in. lia. }
+      assert (Hrel1 : gz_rel psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks mm1 file
+                        (set_src (SrcIn 0) gh)).
+      { rewrite Efile.
+        eapply (gz_rel_zin psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks Hzrd_keep Hzri_keep
+                 mm mm1 gh (set_src (SrcIn 0) gh) nxt inp outp start skip ni inp no ti to how eof past rst ao pad0
+                 pad1 p1 p2 nxt start skip no how eof past rst ao).
+        - exact Hsz.
+        - exact Hfields0.
+        - exact Hmem.
+        - rewrite <- Efile. exact Hz.
+        - exact Hdisj.
+        - exact Hrng.
+        - eapply zf_hzin_keeps; [exact Hsz| exact Epin| exact Hdisj| | exact WMs].
+          eapply munch_weaken; [| exact MUs]. intros x Hx. cbn in Hx |- *. unfold GZ_OFF_STRM, ZSTREAM_PUB in Hx.
+          rewrite <- Efile in Hx. split; [lia| exact I].
+        - rewrite <- Efile. exact Hhead.
+        - rewrite <- Efile. exact Hzs.
+        - refine (conj F1 (conj F2 (conj F3 (conj F4 (conj F5 (conj F6 (conj _ (conj (proj1 F8) _)))))))).
+          + intros E. exfalso. exact (E Ha0).
+          + (* next_in = in, nothing pending *)
+            intros _. split; [intros _; cbn; left; split; lia| intros Hs0; exfalso; exact (Hsz Hs0)].
+        - exact Hin1.
+        - intros E. exfalso. exact (E Ha0).
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity.
+        - reflexivity. }
+      assert (Hin_b : In (file, file + 248) (fp_of addr (owned dblocks iblocks (Some gh))))
+        by (cbn [owned gz_allocs fp_of map fst snd]; left; rewrite Efile; reflexivity).
+      destruct (Lown c st mm mm1 _ (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo Henv') as [Henv2 Hf2].
+      { eapply munch_weaken; [| exact MUs]. intros x [_ Hx]. split; [| exact I].
+        pose proof (outside_mem _ _ _ x Hin_b Hx). lia. }
+      { exact WMs. }
+      { exact Hmi. }
+      apply (JN mm1 (Z_to_bv 64 (s_ain (g_strm gh))) (Z_to_bv 64 inp)); rewrite Eg1.
+      + split.
+        { split; [exact Edir|]. split; [exact Ep|]. split; [exact Eu|].
+          split; [intros E; exfalso; exact (E Ha0)|].
+          split; [intros _ E; exfalso; exact (E Ha0)|]. split; [intros _ E; exfalso; exact (E Ha0)|].
+          split; [intros _; exists 0; reflexivity| exact Hswt]. }
+        split; [exact Henv2|].
+        split; [exact (Ltrans _ _ _ _ _ _ _ _ _ Hfr' (Lmono _ _ _ _ _ _ _ [] [] Hf2 Hspm (fun x H => H)))|].
+        split; [exists j; exact FR'|].
+        split; [exact Efile|]. split; [exact Efd|]. split; [exact Emode'|].
+        split; [exact Hrel1|]. split; [exact (wr_ok_src gh _ Hok')|].
+        split; [exact Hfresh'|]. split; [exact Hmsg'|]. split; [exact Houtk'| exact Hbf1].
+      + reflexivity.
+      + cbn. lia.
+      + cbn. lia.
+      + replace (inp + in_off (set_src (SrcIn 0) gh)) with inp by (cbn; lia).
+        pose proof (rw_cells_bytes_at psegs _ _ _ Hzs) as Hb. cbn [cells_bytes cbytes] in Hb.
+        apply bytes_at_app in Hb. exact (proj1 Hb).
+      + reflexivity.
+      + cbn. f_equal. lia.
+    - (* pending input, at in + its offset *)
+      assert (Ha : s_ain (g_strm gh) <> 0) by (first [exact Ka| intro E; apply Ka; rewrite E; reflexivity| lia]).
+      assert (Eg1 : g1 = gh) by (unfold g1; rewrite (proj2 (Z.eqb_neq _ _) Ha); reflexivity).
+      destruct (Hsr Ha) as [off Eoff].
+      pose proof Hmem as (_ & _ & Hus & _). specialize (Hus Ha). rewrite Eoff in Hus.
+      specialize (F7 Ha). rewrite Eoff in F7.
+      zstep. zstep. zstep.
+      apply (JN mm (Z_to_bv 64 (s_ain (g_strm gh))) (Z_to_bv 64 ni)); rewrite Eg1.
+      + exact Hwi.
+      + unfold in_off. rewrite Eoff. reflexivity.
+      + unfold in_off. rewrite Eoff. lia.
+      + exact (Hrr Hsz Ha).
+      + unfold in_off. rewrite Eoff, <- F7.
+        pose proof (rw_cells_bytes_at psegs _ _ _ Hzs) as Hb. cbn [cells_bytes cbytes] in Hb.
+        apply bytes_at_app in Hb. exact (proj1 Hb).
+      + reflexivity.
+      + unfold in_off. rewrite Eoff, F7. reflexivity. }
+  (* the direct round at 0x17b0c (nothing pending): next_in = buf, avail_in = len (below UINT_MAX: one round);
+     after gz_comp x.pos moves by what it consumed (all of it), and next_in goes back to in *)
+  assert (DL : forall n gx st mm (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' : word)
+                      (F' : bvmap 5 word) (fc' : bv 32),
+     WI 0 gx st mm -> frm0 fc' -> g_size gx <> 0 -> s_ain (g_strm gx) = 0 ->
+     implM psegs (gbind gops (gz_wdir_loop gops gfuel n (set_src (SrcUser buf 0) gx) len)
+                    (fun y => match y with
+                              | (g3, fl) => match fl with
+                                            | None => gret gops (set_src (SrcIn 0) g3, len)
+                                            | Some lft => gret gops (g3, if negb (g_again g3 =? 0) then len - lft else 0)
+                                            end
+                              end)) st Q
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                a0' a1' a2' a3' a4' a5' a6' a7' (Z_to_bv 64 Bf) s3' s4' s5' s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97296) fc' None mm (seg_rom psegs))).
+  { intros n gx st mm ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' F' fc'
+           Hwi Hfc' Hsz Ha0.
+    destruct n as [|n].
+    { cbn [gz_wdir_loop]. rewrite gunr_munr, gbind_mbind.
+      apply implM_bind with (Q1 := fun _ _ _ => False); [apply implM_unr| intros ? ? ? []]. }
+    pose proof Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                       & Hbf').
+    pose proof Hwk as (Edir & Ep & Eu & Hsr & Hrr & Hfl & Hsin & Hswt).
+    pose proof Hok' as Hok''. gz_ok_parts Hok''.
+    assert (Hxu : x_pos (g_x gx) <= gz_used g + 0).
+    { pose proof Eu as E. unfold gz_used in E at 1. destruct (g_seek gx =? 0); lia. }
+    pose proof Hrel' as Hrel''.
+    destruct Hrel'' as (nxt & inp & outp & start & skip & ni & no & ti & to & how & eof & past & rst & ao & pad0 &
+                        pad1 & p1 & p2 & Hhead & Hzs & Hfields & Hmem & Hz & Hdisj & Hrng).
+    unfold gz_head in Hhead. unfold GZ_OFF_STRM, zs_head in Hzs.
+    pose proof Hfields as Hfields0.
+    destruct Hfields as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8).
+    destruct (F1 Hsz) as (pin & Epin & Einp).
+    assert (Hdl : zlen (b_data (g_in gx)) = 2 * g_size gx) by (rewrite (Hinlen Hsz), Emode'; reflexivity).
+    cbn [gz_wdir_loop]. replace (Z.min len UINT_MAX) with len by (unfold UINT_MAX; lia).
+    pose proof (Lmi _ _ _ _ _ _ _ Henv') as Hmi.
+    pose proof (Hheap _ _ _ _ _ _ _ Henv') as Hhbx.
+    pose proof Hmem as Hm. destruct Hm as (Hin & _). specialize (Hin Hsz).
+    pose proof (keep_intro _ Hin) as KHin. pose proof (keep_intro _ Hbf') as KHbf. clear Hin Hbf'.
+    pose proof (munch_refl [(file, file + 184)] mm) as MUs. pose proof (wmono_refl psegs mm) as WMs.
+    unfold implM. apply impl_from_evt.
+    zstep. zstep. zstep. zstep. zstep. zstep.
+    br Kb.
+    zstep.
+    lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm' _) => rename mm' into m1 end.
+    (* the handle is [g2] now: the caller's buffer pending, len of it *)
+    set (gs := set_src (SrcUser buf 0) gx).
+    set (g2 := set_ain len gs).
+    unfold keep in KHin, KHbf.
+    assert (Hsep_in : file + 248 <= inp \/ inp + 2 * g_size gx <= file).
+    { pose proof Hdisj as D. unfold gz_fp, gz_allocs, fp_of in D. rewrite (zf_owned_split _ _ gx pin Hsz Epin) in D.
+      cbn [map ivs_disjoint fst snd] in D. destruct D as [D1 _]. apply Forall_inv in D1. cbn [fst snd] in D1.
+      rewrite <- Efile, <- Einp in D1. unfold GZ_STATE_SIZE in D1. rewrite Hdl in D1. lia. }
+    assert (Hin1 : u8arr psegs m1 inp (gz_bytes (b_data (g_in gx)))).
+    { eapply u8arr_transport; [exact KHin| exact MUs| exact WMs|]. unfold gz_bytes. rewrite length_map. cbn.
+      split; [| exact I]. unfold zlen in Hdl. clear - Hdl Hsep_in. lia. }
+    assert (Hbf1 : bytes_at psegs m1 Bf (gz_bytes buf)).
+    { eapply bytes_at_transport; [exact KHbf| exact MUs|]. cbn. split; [| exact I].
+      unfold gz_bytes. rewrite length_map. change (Z.of_nat (length buf)) with (zlen buf). lia. }
+    assert (Hrel2 : gz_rel psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks m1 file g2).
+    { rewrite Efile.
+      eapply (gz_rel_zin2 psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks Hzrd_keep Hzri_keep
+               mm m1 gx g2 nxt inp outp start skip ni Bf no ti to how eof past rst ao pad0 pad1 p1 p2
+               nxt start skip no how eof past rst ao).
+      - exact Hsz.
+      - exact Hfields0.
+      - exact Hmem.
+      - rewrite <- Efile. exact Hz.
+      - exact Hdisj.
+      - exact Hrng.
+      - eapply zf_hzin_keeps; [exact Hsz| exact Epin| exact Hdisj| | exact WMs].
+        eapply munch_weaken; [| exact MUs]. intros x Hx. cbn in Hx |- *. unfold GZ_OFF_STRM, ZSTREAM_PUB in Hx.
+        rewrite <- Efile in Hx. split; [lia| exact I].
+      - rewrite <- Efile. exact Hhead.
+      - rewrite <- Efile. exact Hzs.
+      - refine (conj F1 (conj F2 (conj F3 (conj F4 (conj F5 (conj F6 (conj _ (conj (proj1 F8) _)))))))).
+        + intros _. exact I.
+        + (* the caller's buffer pending (SrcUser): no pin *)
+          intros _. split; [intros _; cbn; exact I| intros Hs0; exfalso; exact (Hsz Hs0)].
+      - exact Hin1.
+      - intros _. exists Bf. split; [lia|]. split; [exact Hbf1|].
+        split.
+        { change (gz_fp addr dblocks iblocks g2) with (fp_of addr (owned dblocks iblocks (Some gx))).
+          refine (Forall_impl _ _ Hhbx). intros [a b] Hab. cbn [fst snd] in Hab |- *. right. lia. }
+        split; [lia|]. split; [rewrite Ebl; lia|]. split; [lia|]. change (s_ain (g_strm g2)) with len. lia.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity. }
+    assert (Hin_b : In (file, file + 248) (fp_of addr (owned dblocks iblocks (Some gx))))
+      by (cbn [owned gz_allocs fp_of map fst snd]; left; rewrite Efile; reflexivity).
+    destruct (Lown c st mm m1 _ (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo Henv') as [Henv2 Hf2].
+    { eapply munch_weaken; [| exact MUs]. intros x [_ Hx]. split; [| exact I].
+      pose proof (outside_mem _ _ _ x Hin_b Hx). lia. }
+    { exact WMs. }
+    { exact Hmi. }
+    zstep. zstep. zstep. ileave.
+    rewrite !gbind_mbind.
+    match goal with |- implM _ (mbind _ ?k) _ _ _ =>
+      apply implM_bind with (Q1 := fun y s' ms' => implM psegs (k y) s' Q ms'); [| intros y s' ms' Hy; exact Hy] end.
+    eapply implM_bind.
+    { pose proof (Hcomp g2 file 0) as HC. unfold gz_contract, call_contract in HC. cbn [gzio_pc] in HC.
+      eapply HC.
+      - unfold Z_BLOCK. lia.
+      - exact Emode'.
+      - split; [intros E; exfalso; exact (Hsz E)| exact (proj2 Hfresh')].
+      - exact Hmsg'.
+      - exact Houtk'.
+      - change (s_ain (g_strm g2)) with len. lia.
+      - exact Henv2.
+      - split.
+        { split; [split; [split; [exact Efile| exact Hrel2]|]| reflexivity].
+          intros g0 Eg0. inversion Eg0; subst g0. split; [| split; [lia| unfold GZ_STATE_SIZE; lia]].
+          apply wr_ok_ain; [apply wr_ok_src; exact Hok'| lia]. }
+        split; [rewrite gzw_wz; reflexivity|].
+        split; [change (g_fd g2) with (g_fd gx); rewrite Efd; exact (Hwr_frame _ _ _ _ _ _ _ _ (Ltrans _ _ _ _ _ _ _ _ _ Hfr'
+                   (Lmono _ _ _ _ _ _ _ [] [] Hf2 Hspm (fun x H => H))) Hwr)|].
+        intros bs off ua Esrc Ha Hua Hub Hb.
+        change (s_src (g_strm g2)) with (SrcUser buf 0) in Esrc. inversion Esrc; subst bs off.
+        assert (Eua : Z_to_bv 64 (ua + 0) = Z_to_bv 64 Bf).
+        { apply (le8_bytes_unique m1 (file + 136)); [exact Hb|].
+          pose proof (rw_cells_bytes_at psegs _ _ _ Hzs) as Hb2. cbn [cells_bytes cbytes] in Hb2.
+          apply bytes_at_app in Hb2. exact (proj1 Hb2). }
+        apply (f_equal bv_unsigned) in Eua. rewrite !unsigned_lit in Eua by lia.
+        rewrite sp_minus by lia. lia.
+      - rewrite sp_minus by lia. lia.
+      - rewrite sp_minus by lia. replace (bv_unsigned sp + -64) with (bv_unsigned sp + (-4) * 16) by lia.
+        rewrite Z.mod_add by lia. exact Hsp.
+      - exact Hfc'. }
+    intros [g4 r] st1 ms1 Hpost1.
+    destruct Hpost1 as (v0 & v1 & v2 & e0 & e1 & e2 & e3 & e4 & e5 & e6 & e7 & v3 & v4 & v5 & v6 &
+                        FF1 & fc1 & m2 & Ems & Hfc1 & Henv3 & Hfr3 & Hkp3 & HR1).
+    subst ms1. cbn [fst snd] in Henv3, HR1.
+    destruct HR1 as ([[Ea0 Hgzf4] [Hfresh4 [Hmsg4 Houtk4]]] & Hwb4 & Eu4 & Hr4 & Esz4 & Ep4 & Hain4 & Edir4 & Hnf4
+                     & Hain4').
+    specialize (Hnf4 Hsz). subst r e0.
+    pose proof Hgzf4 as [[Hfile4 Hrel4] Hok4]. destruct (Hok4 g4 eq_refl) as [Hgok4 _].
+    destruct Hwb4 as (Emd4 & Efd4 & _ & _ & Hsw4).
+    replace (ret_pc (Z_to_bv 64 97340)) with (Z_to_bv 64 97340) by (apply bv_eq; vm_compute; reflexivity).
+    cbv beta iota zeta. change (0 =? -1) with false. cbv iota.
+    rewrite Hain4', Z.sub_0_r, Z.sub_diag. change (0 =? 0) with true. cbv iota.
+    rewrite gret_mret. apply implM_ret. cbv beta.
+    (* what gz_comp kept: gz_write's frame and the caller's buffer *)
+    assert (FR2 : rw_cells psegs m2 (bv_unsigned sp + -64) [CB 8 j; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra]).
+    { apply (rw_cells_agree psegs m1 m2 _ _ FR'). intros x Hx. cbn in Hx.
+      apply (Labove _ _ _ _ _ _ _ x Hfr3); [rewrite sp_minus by lia; lia| exact I]. }
+    assert (Hbf2 : bytes_at psegs m2 Bf (gz_bytes buf)).
+    { apply (bytes_at_agree psegs m1 m2 _ _ Hbf1). intros x Hx.
+      apply (Labove _ _ _ _ _ _ _ x Hfr3); [rewrite sp_minus by lia; lia| exact I]. }
+    clear Hhead Hzs Hfields0 F1 F2 F3 F4 F5 F6 F7 F8 Hmem Hz Hdisj Hrng KHin KHbf MUs WMs Hin1 Hbf1 Hrel2 FR'.
+    (* the round's bytes counted at 0x17b38: x.pos + len, then next_in back at in *)
+    pose proof Hgok4 as Hgok4'. gz_ok_parts Hgok4'.
+    assert (Hsz4 : g_size g4 <> 0) by (rewrite (Esz4 Hsz); exact Hsz).
+    destruct Hrel4 as (nxt4 & inp4 & outp4 & start4 & skip4 & ni4 & no4 & ti4 & to4 & how4 & eof4 & past4 & rst4
+                       & ao4 & pad04 & pad14 & p14 & p24 & Hhead4 & Hzs4 & Hfields4 & Hmem4 & Hz4 & Hdisj4 & Hrng4).
+    unfold gz_head in Hhead4. unfold GZ_OFF_STRM, zs_head in Hzs4.
+    cbn [fst snd] in Hhead4, Hzs4, Hfields4, Hmem4, Hz4, Hdisj4, Hrng4, Hfile4, Hgok4.
+    rewrite Hain4' in Hzs4.
+    pose proof Hfields4 as Hfields40. destruct Hfields4 as (G1 & G2 & G3 & G4 & G5 & G6 & G7 & G8).
+    destruct (G1 Hsz4) as (pin4 & Epin4 & Einp4).
+    assert (Hdl4 : zlen (b_data (g_in g4)) = 2 * g_size g4)
+      by (rewrite (Hinlen0 Hsz4), Emd4; change (g_mode g2) with (g_mode gx); rewrite Emode'; reflexivity).
+    assert (Hsep_in4 : file + 248 <= inp4 \/ inp4 + 2 * g_size g4 <= file).
+    { pose proof Hdisj4 as D. unfold gz_fp, gz_allocs, fp_of in D.
+      rewrite (zf_owned_split _ _ g4 pin4 Hsz4 Epin4) in D.
+      cbn [map ivs_disjoint fst snd] in D. destruct D as [D1 _]. apply Forall_inv in D1. cbn [fst snd] in D1.
+      rewrite <- Hfile4, <- Einp4 in D1. unfold GZ_STATE_SIZE in D1. rewrite Hdl4 in D1. exact D1. }
+    pose proof (Lmi _ _ _ _ _ _ _ Henv3) as Hmi4.
+    pose proof Hmem4 as Hm4. destruct Hm4 as (Hin4 & _). specialize (Hin4 Hsz4).
+    pose proof (keep_intro _ Hin4) as KHin4. pose proof (keep_intro _ Hbf2) as KHbf2. clear Hin4 Hbf2.
+    pose proof (munch_refl [(file, file + 184)] m2) as MUs4. pose proof (wmono_refl psegs m2) as WMs4.
+    zstep. zstep. zstep. zstep. zstep. zstep. zstep. zstep.
+    match type of Hhead4 with context [bv_swrap 32 (len - ?u)] =>
+      replace u with 0 in * by (vm_compute; reflexivity) end.
+    assert (Ek : bv_swrap 32 (len - 0) mod 18446744073709551616 mod 4294967296 = len).
+    { rewrite Z.sub_0_r, SysStep.swrap32_small by lia. rewrite !Z.mod_small by lia. reflexivity. }
+    rewrite Ek in Hhead4. try rewrite Ek. try rewrite Z.sub_diag.
+    zstep. first [if_lit | idtac].
+    zstep. first [if_lit | idtac].
+    zstep. zstep.
+    lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm' _) => rename mm' into m3 end.
+    zstep.
+    set (g5 := set_src (SrcIn 0) (set_pos (x_pos (g_x g4) + len) g4)).
+    unfold keep in KHin4, KHbf2.
+    assert (Hin5 : u8arr psegs m3 inp4 (gz_bytes (b_data (g_in g4)))).
+    { eapply u8arr_transport; [exact KHin4| exact MUs4| exact WMs4|]. unfold gz_bytes. rewrite length_map. cbn.
+      split; [| exact I]. unfold zlen in Hdl4. clear - Hdl4 Hsep_in4. lia. }
+    assert (Hbf5 : bytes_at psegs m3 Bf (gz_bytes buf)).
+    { eapply bytes_at_transport; [exact KHbf2| exact MUs4|]. cbn. split; [| exact I].
+      unfold gz_bytes. rewrite length_map. change (Z.of_nat (length buf)) with (zlen buf). lia. }
+    assert (Hrel5 : gz_rel psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks m3 file g5).
+    { rewrite Hfile4.
+      eapply (gz_rel_zin psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks Hzrd_keep Hzri_keep
+               m2 m3 g4 g5 nxt4 inp4 outp4 start4 skip4 ni4 inp4 no4 ti4 to4 how4 eof4 past4 rst4 ao4
+               pad04 pad14 p14 p24 nxt4 start4 skip4 no4 how4 eof4 past4 rst4 ao4).
+      - exact Hsz4.
+      - exact Hfields40.
+      - exact Hmem4.
+      - rewrite <- Hfile4. exact Hz4.
+      - exact Hdisj4.
+      - exact Hrng4.
+      - eapply zf_hzin_keeps; [exact Hsz4| exact Epin4| exact Hdisj4| | exact WMs4].
+        eapply munch_weaken; [| exact MUs4]. intros x Hx. cbn in Hx |- *. unfold GZ_OFF_STRM, ZSTREAM_PUB in Hx.
+        rewrite <- Hfile4 in Hx. split; [clear - Hx; lia| exact I].
+      - rewrite <- Hfile4. exact Hhead4.
+      - rewrite <- Hfile4. replace (s_ain (g_strm g5)) with 0 by (cbn; first [exact Hain4'| symmetry; exact Hain4']).
+        exact Hzs4.
+      - refine (conj G1 (conj G2 (conj G3 (conj G4 (conj G5 (conj G6 (conj _ (conj (proj1 G8) _)))))))); [| intros _; split; [intros _; cbn; left; split; lia| intros Hs0; exfalso; exact (Hsz4 Hs0)]].
+        intros Ha. exfalso. cbn in Ha. exact (Ha Hain4').
+      - exact Hin5.
+      - intros Ha. exfalso. cbn in Ha. exact (Ha Hain4').
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity.
+      - reflexivity. }
+    assert (Hin_b4 : In (file, file + 248) (fp_of addr (owned dblocks iblocks (Some g4))))
+      by (cbn [owned gz_allocs fp_of map fst snd]; left; rewrite Hfile4; reflexivity).
+    destruct (Lown c st1 m2 m3 _ (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo Henv3) as [Henv5 Hf5].
+    { eapply munch_weaken; [| exact MUs4]. intros x [_ Hx]. split; [| exact I].
+      pose proof (outside_mem _ _ _ x Hin_b4 Hx) as Hom. clear - Hom. lia. }
+    { exact WMs4. }
+    { exact Hmi4. }
+    apply evt_done. cbv beta iota. rewrite gret_mret. apply implM_ret.
+    apply (EPI g5 st1 m3 len len); [| exact Hfc1| lia| right; reflexivity].
+    split.
+    { split; [change (g_direct g5) with (g_direct g4); rewrite Edir4; exact Edir|]. split; [cbn; rewrite Ep4; cbn; lia|].
+      split; [unfold gz_used in Eu4, Eu |- *; cbn in Eu4 |- *; lia|].
+      split; [intros Ha; exfalso; cbn in Ha; exact (Ha Hain4')|].
+      split; [intros _ Ha; exfalso; cbn in Ha; exact (Ha Hain4')|]. split; [intros _ Ha; exfalso; cbn in Ha; exact (Ha Hain4')|]. split; [intros _; exists 0; reflexivity| intros Hw; exact (Hsw4 (Hswt Hw))]. }
+    split; [exact Henv5|].
+    split; [exact (Ltrans _ _ _ _ _ _ _ _ _ Hfr' (Ltrans _ _ _ _ _ _ _ _ _
+                     (Lmono _ _ _ _ _ _ _ [] [] Hf2 Hspm (fun x H => H))
+                     (Ltrans _ _ _ _ _ _ _ _ _ (Lmono _ _ _ _ _ _ _ [] [] Hfr3 Hspm (fun x H => H))
+                        (Lmono _ _ _ _ _ _ _ [] [] Hf5 Hspm (fun x H => H)))))|].
+    split; [exists j; exact FR2|].
+    split; [exact Hfile4|]. split; [change (g_fd g5) with (g_fd g4); rewrite Efd4; exact Efd|]. split; [change (g_mode g5) with (g_mode g4); rewrite Emd4; exact Emode'|].
+    split; [exact Hrel5|]. split; [apply wr_ok_src; apply wr_ok_pos; [exact Hgok4| rewrite Ep4; cbn; lia]|].
+    split; [split; [intros E; exfalso; exact (Hsz4 E)| exact (proj2 Hfresh4)]|].
+    split; [exact Hmsg4|]. split; [exact Houtk4| exact Hbf5]. }
+
+  (* the direct branch at 0x17af0 ([len] >= [size]): the pending input compressed first, then the round *)
+  assert (DIRECT : forall gh st mm (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' : word)
+                          (F' : bvmap 5 word) (fc' : bv 32),
+     WI 0 gh st mm -> frm0 fc' -> g_size gh <> 0 ->
+     implM psegs (gbind gops (if negb (s_ain (g_strm gh) =? 0) then gz_comp gops gfuel gh Z_NO_FLUSH
+                              else gret gops (gh, 0))
+                    (fun x => match x with
+                              | (g2, r2) =>
+                                  if r2 =? -1 then gret gops (g2, 0)
+                                  else gbind gops (gz_wdir_loop gops gfuel gfuel (set_src (SrcUser buf 0) g2) len)
+                                         (fun y => match y with (g3, fl) => match fl with None => gret gops (set_src (SrcIn 0) g3, len) | Some lft => gret gops (g3, if negb (g_again g3 =? 0) then len - lft else 0) end end)
+                              end)) st Q
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                a0' a1' a2' a3' a4' a5' a6' a7' (Z_to_bv 64 Bf) s3' s4' s5' s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97268) fc' None mm (seg_rom psegs))).
+  { intros gh st mm ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' F' fc' Hwi Hfc' Hsz.
+    pose proof Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                       & Hbf').
+    pose proof Hwk as (Edir & Ep & Eu & Hsr & Hrr & Hfl & Hsin & Hswt).
+    pose proof Hok' as Hok''. gz_ok_parts Hok''.
+    pose proof Hrel' as Hrel''.
+    destruct Hrel'' as (nxt & inp & outp & start & skip & ni & no & ti & to & how & eof & past & rst & ao & pad0 &
+                        pad1 & p1 & p2 & Hhead & Hzs & Hfields & Hmem & Hz & Hdisj & Hrng).
+    unfold gz_head in Hhead. unfold GZ_OFF_STRM, zs_head in Hzs.
+    assert (Hain31 : s_ain (g_strm gh) < 2 ^ 31).
+    { destruct (Z.eq_dec (s_ain (g_strm gh)) 0) as [E|Ha]; [lia|].
+      destruct (Hsr Ha) as [off Eoff]. pose proof Hmem as (_ & _ & Hus & _). specialize (Hus Ha). rewrite Eoff in Hus.
+      specialize (Hrr Hsz Ha). unfold in_off in Hrr. rewrite Eoff in Hrr. lia. }
+    unfold implM. apply impl_from_evt.
+    zstep. rewrite sx32_wz by lia. zstep. brf Ka.
+    - (* nothing pending *)
+      assert (Ha0 : s_ain (g_strm gh) = 0) by (first [exact Ka| apply (mod64_int_eq_l _ 0 Ka); lia| lia]).
+      ileave. rewrite Ha0. change (negb (0 =? 0)) with false. cbv iota.
+      rewrite gbind_mbind, gret_mret. apply implM_ret_bind. cbv beta iota. change (0 =? -1) with false. cbv iota.
+      eapply DL; [exact Hwi| exact Hfc'| exact Hsz| exact Ha0].
+    - assert (Ha : s_ain (g_strm gh) <> 0) by (first [exact Ka| intro E; apply Ka; rewrite E; reflexivity| lia]).
+      zstep. zstep. zstep. ileave.
+      rewrite (proj2 (Z.eqb_neq _ _) Ha). change (negb false) with true. cbv iota. rewrite gbind_mbind.
+      eapply (CALLC gh st mm 0 97288); [exact Hwi| exact Hfc'| exact Hain31| exact Hsz|].
+      intros g3 st1 m1 t0'' t1'' t2'' a1'' a2'' a3'' a4'' a5'' a6'' a7'' t3'' t4'' t5'' t6'' F'' fc''
+             Hwi1 Hfc1 Hain1 Esz1.
+      replace (ret_pc (Z_to_bv 64 97288)) with (Z_to_bv 64 97288) by (apply bv_eq; vm_compute; reflexivity).
+      cbv beta iota. change (0 =? -1) with false. cbv iota.
+      unfold implM. apply impl_from_evt.
+      zstep. zstep. first [if_lit | idtac]. ileave.
+      eapply DL; [exact Hwi1| exact Hfc1| rewrite Esz1; exact Hsz| exact Hain1]. }
+  (* the copy loop from its start *)
+  assert (COPY0 : forall gh st mm (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' t3' t4' t5' t6' : word)
+                         (F' : bvmap 5 word) (fc' : bv 32),
+     WI 0 gh st mm -> frm0 fc' -> g_size gh <> 0 -> 0 < len -> len < g_size gh ->
+     implM psegs (gz_wbuf_loop gops gfuel gfuel gh buf len) st QW
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                a0' a1' a2' a3' a4' a5' a6' a7' (Z_to_bv 64 Bf) s3' (Z_to_bv 64 len) (Z_to_bv 64 (-1))
+                s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97108) fc' None mm (seg_rom psegs))).
+  { intros gh st mm ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' t3' t4' t5' t6' F' fc' H1 H2 H3 H4 H5.
+    pose proof (COPY gfuel gh st mm 0 ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' t3' t4' t5' t6' F' fc'
+                  H1 H2 H3 ltac:(lia) H5) as HC0.
+    rewrite Z.sub_0_r, Z.add_0_r in HC0. change (skipn (Z.to_nat 0) buf) with buf in HC0. exact HC0. }
+  (* at 0x17a40, the skip done: a small write copied, a large one direct *)
+  assert (ENTRY : forall gh st mm (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' : word)
+                         (F' : bvmap 5 word) (fc' : bv 32),
+     WI 0 gh st mm -> frm0 fc' -> g_size gh <> 0 -> 0 < len ->
+     implM psegs (if len <? g_size gh then
+                    gbind gops (gz_wbuf_loop gops gfuel gfuel gh buf len)
+                      (fun x => match x with (g2, fl) => gret gops (g2, match fl with None => len | Some lft => if negb (g_again g2 =? 0) then len - lft else 0 end) end)
+                  else
+                    gbind gops (if negb (s_ain (g_strm gh) =? 0) then gz_comp gops gfuel gh Z_NO_FLUSH
+                                else gret gops (gh, 0))
+                      (fun x => match x with
+                                | (g2, r2) =>
+                                    if r2 =? -1 then gret gops (g2, 0)
+                                    else gbind gops (gz_wdir_loop gops gfuel gfuel (set_src (SrcUser buf 0) g2) len)
+                                           (fun y => match y with (g3, fl) => match fl with None => gret gops (set_src (SrcIn 0) g3, len) | Some lft => gret gops (g3, if negb (g_again g3 =? 0) then len - lft else 0) end end)
+                                end)) st Q
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                a0' a1' a2' a3' a4' a5' a6' a7' (Z_to_bv 64 Bf) s3' s4' s5' s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97092) fc' None mm (seg_rom psegs))).
+  { intros gh st mm ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' F' fc'
+           Hwi Hfc' Hsz Hlen0.
+    pose proof Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                       & Hbf').
+    pose proof Hok' as Hok''. gz_ok_parts Hok''.
+    pose proof Hrel' as Hrel''.
+    destruct Hrel'' as (nxt & inp & outp & start & skip & ni & no & ti & to & how & eof & past & rst & ao & pad0 &
+                        pad1 & p1 & p2 & Hhead & Hzs & Hfields & Hmem & Hz & Hdisj & Hrng).
+    unfold gz_head in Hhead. unfold GZ_OFF_STRM, zs_head in Hzs.
+    unfold implM. apply impl_from_evt.
+    zstep. rewrite zx32_wz by lia. zstep. brf Kd.
+    - (* len >= size: direct *)
+      ileave. replace (len <? g_size gh) with false by (symmetry; apply Z.ltb_ge; lia). cbv iota.
+      eapply DIRECT; [exact Hwi| exact Hfc'| exact Hsz].
+    - (* len < size: copied *)
+      zstep. zstep. ileave. replace (len <? g_size gh) with true by (symmetry; apply Z.ltb_lt; lia). cbv iota.
+      rewrite gbind_mbind.
+      apply implM_bind with (Q1 := QW).
+      + eapply COPY0; [exact Hwi| exact Hfc'| exact Hsz| exact Hlen0| lia].
+      + intros [g2 fl] s' ms' HQ. cbv beta iota. rewrite gret_mret. apply implM_ret. apply evt_done. exact HQ. }
+  (* gz_write's body after the seek (ENTRY's model) *)
+  pose (MR := fun gh : G =>
+    if len <? g_size gh then
+      gbind gops (gz_wbuf_loop gops gfuel gfuel gh buf len)
+        (fun x => match x with (g2, fl) => gret gops (g2, match fl with None => len | Some lft => if negb (g_again g2 =? 0) then len - lft else 0 end) end)
+    else
+      gbind gops (if negb (s_ain (g_strm gh) =? 0) then gz_comp gops gfuel gh Z_NO_FLUSH else gret gops (gh, 0))
+        (fun x => match x with
+                  | (g2, r2) =>
+                      if r2 =? -1 then gret gops (g2, 0)
+                      else gbind gops (gz_wdir_loop gops gfuel gfuel (set_src (SrcUser buf 0) g2) len)
+                             (fun y => match y with (g3, fl) => match fl with None => gret gops (set_src (SrcIn 0) g3, len) | Some lft => gret gops (g3, if negb (g_again g3 =? 0) then len - lft else 0) end end)
+                  end)).
+  (* at 0x17a28, the buffers allocated: a pending skip's zeros first (1.4: skip <> 0, gz_zero(state)) *)
+  assert (SEEK : forall g0 st mm (ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' : word)
+                        (F' : bvmap 5 word) (fc' : bv 32),
+     WI 0 g0 st mm -> frm0 fc' -> g_size g0 <> 0 -> 0 < len ->
+     implM psegs (gbind gops (gz_seek_pending gops gfuel g0)
+                    (fun x => match x with (g1, r1) => if r1 =? -1 then gret gops (g1, 0) else MR g1 end)) st Q
+       (MS (mkR ra' (Z_to_bv 64 (bv_unsigned sp + -64)) gp tp t0' t1' t2' (Z_to_bv 64 len) (Z_to_bv 64 file)
+                a0' a1' a2' a3' a4' a5' a6' a7' (Z_to_bv 64 Bf) s3' s4' s5' s6 s7 s8 s9 s10 s11 t3' t4' t5' t6')
+           F' (Z_to_bv 64 97068) fc' None mm (seg_rom psegs))).
+  { intros g0 st mm ra' t0' t1' t2' a0' a1' a2' a3' a4' a5' a6' a7' s3' s4' s5' t3' t4' t5' t6' F' fc'
+           Hwi Hfc' Hsz Hlen0.
+    pose proof Hwi as (Hwk & Henv' & Hfr' & [j FR'] & Efile & Efd & Emode' & Hrel' & Hok' & Hfresh' & Hmsg' & Houtk'
+                       & Hbf').
+    pose proof Hwk as (Edir & Ep & Eu & Hsr & Hrr & Hfl & Hsin & Hswt).
+    pose proof Hok' as Hok''. gz_ok_parts Hok''.
+    pose proof Hrel' as Hrel''.
+    destruct Hrel'' as (nxt & inp & outp & start & skip & ni & no & ti & to & how & eof & past & rst & ao & pad0 &
+                        pad1 & p1 & p2 & Hhead & Hzs & Hfields & Hmem & Hz & Hdisj & Hrng).
+    unfold gz_head in Hhead. unfold GZ_OFF_STRM, zs_head in Hzs.
+    pose proof Hfields as Hfields0.
+    destruct Hfields as (F1 & F2 & F3 & F4 & F5 & F6 & F7 & F8).
+    rewrite F6 in Hhead.
+    pose proof (wr_used_ok g0 Hok') as Eu0.
+    unfold implM. apply impl_from_evt.
+    zstep. zstep. brf Ks.
+    - (* no skip pending *)
+      assert (Es0 : g_skip g0 = 0) by (first [exact Ks| apply (mod64_int_eq_l _ 0 Ks); lia| lia]).
+      ileave. unfold gz_seek_pending. rewrite Es0. change (negb (0 =? 0)) with false. cbv iota.
+      rewrite gbind_mbind, gret_mret. apply implM_ret_bind. cbv beta iota. change (0 =? -1) with false. cbv iota.
+      eapply ENTRY; [exact Hwi| exact Hfc'| exact Hsz| exact Hlen0].
+    - assert (Es : g_skip g0 <> 0) by (first [exact Ks| intro E; apply Ks; rewrite E; reflexivity| lia]).
+      zstep. zstep. ileave.
+      unfold gz_seek_pending. rewrite (proj2 (Z.eqb_neq _ _) Es). change (negb false) with true. cbv iota.
+      rewrite gbind_mbind.
+      eapply implM_bind.
+      { pose proof (Hzero g0 file) as HZ. unfold gz_contract, call_contract in HZ. cbn [gzio_pc] in HZ.
+        eapply HZ.
+        - lia.
+        - exact Emode'.
+        - lia.
+        - exact Hfresh'.
+        - exact Hmsg'.
+        - exact Houtk'.
+        - exact Hsr.
+        - exact Hrr.
+        - exact Henv'.
+        - split.
+          { split; [split; [split; [exact Efile| exact Hrel']|]| reflexivity].
+            intros g' Eg'. inversion Eg'; subst g'. split; [exact Hok'| split; [lia| unfold GZ_STATE_SIZE; lia]]. }
+          rewrite Efd. exact (Hwr_frame _ _ _ _ _ _ _ _ Hfr' Hwr).
+        - rewrite sp_minus by lia. lia.
+        - rewrite sp_minus by lia. replace (bv_unsigned sp + -64) with (bv_unsigned sp + (-4) * 16) by lia.
+          rewrite Z.mod_add by lia. exact Hsp.
+        - exact Hfc'. }
+      intros [g1 r] st1 ms1 Hpost1.
+      destruct Hpost1 as (v0 & v1 & v2 & e0 & e1 & e2 & e3 & e4 & e5 & e6 & e7 & v3 & v4 & v5 & v6 &
+                          FF1 & fc1 & m2 & Ems & Hfc1 & Henv3 & Hfr3 & Hkp3 & HR1).
+      subst ms1. cbn [fst snd] in Henv3, HR1.
+      destruct HR1 as ([[Ea0 Hgzf1] [Hfresh1 [Hmsg1 Houtk1]]] & Hwb1 & Eu1 & Hr1 & Edir1 & Ep1 & Ex1 & Esz1 & Hain1
+                       & Hnf1 & Hain1').
+      specialize (Hnf1 Hsz). subst r e0.
+      pose proof Hgzf1 as [[Hfile1 Hrel1'] Hok1]. destruct (Hok1 g1 eq_refl) as [Hgok1 _].
+      destruct Hwb1 as (Emd1 & Efd1 & _ & Hsi1 & Hsw1).
+      replace (ret_pc (Z_to_bv 64 97084)) with (Z_to_bv 64 97084) by (apply bv_eq; vm_compute; reflexivity).
+      cbv beta iota. change (0 =? -1) with false. cbv iota.
+      unfold implM. apply impl_from_evt.
+      zstep. zstep. first [if_lit | idtac]. ileave.
+      assert (FR1 : rw_cells psegs m2 (bv_unsigned sp + -64) [CB 8 j; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra]).
+      { apply (rw_cells_agree psegs mm m2 _ _ FR'). intros x Hx. cbn in Hx.
+        apply (Labove _ _ _ _ _ _ _ x Hfr3); [rewrite sp_minus by lia; lia| exact I]. }
+      eapply ENTRY; [| exact Hfc1| rewrite (Esz1 Hsz); exact Hsz| exact Hlen0].
+      split.
+      { split; [rewrite Edir1; exact Edir|]. split; [lia|].
+        split; [rewrite Eu0 in Eu; lia|].
+        split; [intros E; exfalso; exact (E Hain1')|].
+        split; [intros _ E; exfalso; exact (E Hain1')|]. split; [intros _ E; exfalso; exact (E Hain1')|]. split; [intros Hi; exact (Hsi1 (Hsin Hi))| intros Hw; exact (Hsw1 (Hswt Hw))]. }
+      split; [exact Henv3|].
+      split; [exact (Ltrans _ _ _ _ _ _ _ _ _ Hfr' (Lmono _ _ _ _ _ _ _ [] [] Hfr3 Hspm (fun x H => H)))|].
+      split; [exists j; exact FR1|].
+      split; [exact Hfile1|]. split; [rewrite Efd1; exact Efd|]. split; [rewrite Emd1; exact Emode'|].
+      split; [exact Hrel1'|]. split; [exact Hgok1|]. split; [exact Hfresh1|]. split; [exact Hmsg1|].
+      split; [exact Houtk1|].
+      apply (bytes_at_agree psegs mm m2 _ _ Hbf'). intros x Hx.
+      apply (Labove _ _ _ _ _ _ _ x Hfr3); [rewrite sp_minus by lia; lia| exact I]. }
+
+  (* the prologue: the frame, [len] = 0, the size test, gz_init when nothing is allocated *)
+  pose proof Hf as Hfa. destruct Hfa as [[_ Hrel] _].
+  pose proof Hrel as Hrel0. rewrite Hfile in Hrel0.
+  destruct Hrel as (nxt & inp & outp & start & skip & ni & no & ti & to & how & eof & past & rst & ao & pad0 & pad1 &
+                    p1 & p2 & Hhead & Hzs & Hfields & Hmem & Hz & Hdisj & Hrng).
+  unfold gz_head in Hhead. clear Hzs Hfields Hmem Hz.
+  pose proof Hgok as Hgo. gz_ok_parts Hgo.
+  pose proof (Lmi _ _ _ _ _ _ _ Henv) as Hmi.
+  pose proof (munch_refl [(lo, bv_unsigned sp)] m) as MU. pose proof (wmono_refl psegs m) as WM.
+  pose proof (keep_intro _ Hbf) as KHbf. clear Hbf.
+  carve_frame 64%nat Hst0.
+  unfold gz_write.
+  unfold implM. apply impl_from_evt.
+  do 8 zstep. zstep.
+  lazymatch goal with |- evt _ _ (MS _ _ _ _ _ ?mm' _) => rename mm' into mP end.
+  unfold keep in KHbf.
+  assert (HenvP : forall O, env c s m O sp tp lo -> munch [(lo, bv_unsigned sp)] m mP -> wmono psegs m mP ->
+                  mem_inv psegs mP -> env c s mP O (Z_to_bv 64 (bv_unsigned sp + -64)) tp lo).
+  { intros O HO HMU HWM HMI. eapply (Lpush c s m mP O sp _ tp lo HO); [rewrite sp_minus by lia; lia| |exact HWM| exact HMI].
+    eapply munch_weaken; [| exact HMU]. intros x Hx. destruct Hx as [Hx1 _]. split; [exact Hx1| exact I]. }
+  assert (Hrel1 : gz_rel psegs addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks mP (addr (g_self g)) g).
+  { apply (gz_rel_keep addr zrd zri d_tin d_tout i_tin i_tout dblocks iblocks Hzrd_keep Hzri_keep (fun r => r) m mP g);
+      [exact Hrel0| lia| |].
+    - eapply disj_all_keeps; [exact MU| exact WM|]. unfold gz_fp. refine (Forall_impl _ _ Hss_all).
+      intros [a b] Hab. cbn [fst snd disjoint_from] in Hab |- *. split; [lia| exact I].
+    - intros bs off ua Esrc Ha. destruct (Hsrc Ha) as [o Eo]. rewrite Eo in Esrc. discriminate Esrc. }
+  assert (Hbf0 : bytes_at psegs mP Bf (gz_bytes buf)).
+  { eapply bytes_at_transport; [exact KHbf| exact MU|]. cbn. split; [| exact I].
+    unfold gz_bytes. rewrite length_map. change (Z.of_nat (length buf)) with (zlen buf). lia. }
+  assert (Hwi0 : WI 0 g s mP).
+  { split.
+    { split; [reflexivity|]. split; [lia|]. split; [lia|]. split; [exact Hsrc|]. split; [exact Hrm|]. split; [exact (fun H => H)|]. split; intros Hx; exact Hx. }
+    split; [exact (HenvP _ Henv MU WM Hmi)|].
+    split; [exact (Lloc c s m mP sp [] lo MU WM ltac:(do 3 eexists; split; [eassumption| lia]))|].
+    split; [eexists; exact FR|].
+    split; [exact Hfile|]. split; [reflexivity|]. split; [exact Hmode|].
+    split; [rewrite Hfile; exact Hrel1|]. split; [exact Hgok|]. split; [exact Hfresh|]. split; [exact Hmsgok|].
+    split; [exact Houtok| exact Hbf0]. }
+  brf Kl.
+  - (* len = 0: 0 *)
+    assert (El : len = 0) by (first [exact Kl| apply (mod64_int_eq_l _ 0 Kl); lia| lia]).
+    ileave. rewrite (proj2 (Z.eqb_eq len 0) El). cbv iota. rewrite gret_mret. apply implM_ret.
+    zstep. zstep.
+    apply (EPI g s mP 0 0); [exact Hwi0| exact Hfc| lia| left; reflexivity].
+  - assert (Hl0 : len <> 0) by (first [exact Kl| intro E; apply Kl; rewrite E; reflexivity| lia]).
+    zstep. zstep. zstep. zstep. zstep. rewrite sx32_wz by lia. brf Ksz.
+    + (* buffers allocated: on at 0x17a28 *)
+      assert (Hsz : g_size g <> 0) by (intro E; apply Ksz; rewrite E; reflexivity).
+      ileave. rewrite (proj2 (Z.eqb_neq _ _) Hl0). cbv iota.
+      rewrite (proj2 (Z.eqb_neq _ _) Hsz). rewrite gbind_mbind, gret_mret. apply implM_ret_bind.
+      cbv beta iota. change (0 =? -1) with false. cbv iota.
+      eapply SEEK; [exact Hwi0| exact Hfc| exact Hsz| lia].
+    + (* nothing allocated yet: gz_init, then on at 0x17a28 (or 0) *)
+      destruct (proj1 Hfresh Ksz) as (Hain0 & Hz0).
+      assert (Hout0 : g_direct g <> 0 -> b_ptr (g_out g) = None) by (intros Hd; exact (proj1 (proj2 Hfresh Hd))).
+      zstep. zstep. ileave.
+      rewrite (proj2 (Z.eqb_neq _ _) Hl0). cbv iota.
+      rewrite (proj2 (Z.eqb_eq (g_size g) 0) Ksz). rewrite gbind_mbind.
+      eapply implM_bind.
+      { eapply (Hinit g file Ksz Hmode Hain0 Hz0 Hout0 Hmsgok).
+        - exact (HenvP _ Henv MU WM Hmi).
+        - split; [| reflexivity]. split; [split; [exact Hfile| rewrite Hfile; exact Hrel1]| exact Hok].
+        - rewrite sp_minus by lia. lia.
+        - rewrite sp_minus by lia. replace (bv_unsigned sp + -64) with (bv_unsigned sp + (-4) * 16) by lia.
+          rewrite Z.mod_add by lia. exact Hsp.
+        - exact Hfc. }
+      intros [g0 r0] st0 ms0 Hpost.
+      destruct Hpost as (u0 & u1 & u2 & b0 & b1 & b2 & b3 & b4 & b5 & b6 & b7 & u3 & u4 & u5 & u6 &
+                         F0 & fc0 & m1 & Ems & Hfc0 & Henv1 & Hfr1 & Hkp1 & HR1).
+      subst ms0. cbn [fst snd] in Henv1, HR1.
+      destruct HR1 as ([[Ea0 Hgzf1] [Hfresh1 [Hmsg1 Houtk1]]] & Hr0 & Efd0 & Emode0 & Eain0 & Epos0 & Eseek0 & Eskip0
+                       & Esrc0 & Edir0 & Esw0).
+      subst b0.
+      replace (ret_pc (Z_to_bv 64 97060)) with (Z_to_bv 64 97060) by (apply bv_eq; vm_compute; reflexivity).
+      assert (FR1 : exists j1, rw_cells psegs m1 (bv_unsigned sp + -64)
+                      [CB 8 j1; C8 s5; C8 s4; C8 s3; C8 s2; C8 s1; C8 s0; C8 ra]).
+      { eexists. apply (rw_cells_agree psegs mP m1 _ _ FR). intros x Hx. cbn in Hx.
+        apply (Labove _ _ _ _ _ _ _ x Hfr1); [rewrite sp_minus by lia; lia| exact I]. }
+      pose proof Hgzf1 as [[Hfile1 Hrel1'] Hok1]. destruct (Hok1 g0 eq_refl) as [Hgok1 _].
+      assert (Hwi1 : WI 0 g0 st0 m1).
+      { split.
+        { split; [exact Edir0|]. split; [lia|]. split; [unfold gz_used; rewrite Epos0, Eseek0, Eskip0; lia|].
+          split; [intros Ha; exfalso; apply Ha; rewrite Eain0; exact Hain0|].
+          split; [intros _ Ha; exfalso; apply Ha; rewrite Eain0; exact Hain0|].
+          split; [intros _ Ha; exfalso; apply Ha; rewrite Eain0; exact Hain0|]. split; [intros [o Eo]; exists o; rewrite Esrc0; exact Eo| intros _; exact Esw0]. }
+        split; [exact Henv1|].
+        split; [exact (Ltrans _ _ _ _ _ _ _ _ _ (Lloc c s m mP sp [] lo MU WM ltac:(do 3 eexists; split; [eassumption| lia]))
+                         (Lmono _ _ _ _ _ _ _ [] [] Hfr1 Hspm (fun x H => H)))|].
+        split; [exact FR1|].
+        split; [exact Hfile1|]. split; [exact Efd0|]. split; [rewrite Emode0; exact Hmode|].
+        split; [exact Hrel1'|]. split; [exact Hgok1|]. split; [exact Hfresh1|]. split; [exact Hmsg1|].
+        split; [exact Houtk1|].
+        apply (bytes_at_agree psegs mP m1 _ _ Hbf0). intros x Hx.
+        apply (Labove _ _ _ _ _ _ _ x Hfr1); [rewrite sp_minus by lia; lia| exact I]. }
+      cbv beta iota.
+      destruct Hr0 as [[-> Hszi] | ->].
+      * (* gz_init gave the buffers *)
+        change (0 =? -1) with false. cbv iota.
+        unfold implM. apply impl_from_evt.
+        zstep. zstep. first [if_lit | idtac]. ileave.
+        eapply SEEK; [exact Hwi1| exact Hfc0| exact Hszi| lia].
+      * (* gz_init failed: 0 *)
+        change (-1 =? -1) with true. cbv iota. rewrite gret_mret. apply implM_ret.
+        zstep. zstep. first [if_lit | idtac]. zstep. zstep.
+        apply (EPI g0 st0 m1 0 0); [exact Hwi1| exact Hfc0| lia| left; reflexivity].
+Qed.
+
+End Write.

@@ -15,8 +15,8 @@
    - a string inside the class-3 fake frame (:182's prev): fm_cstr_ok_of_present, from presence of its bytes up to the
      next multiple of 8, the frame's bound below the ceiling and the shadow facts the entry walk carries.
    No operand is on the real machine stack (STRNCMP-PREP.md section 8: prev is in the fake frame, row 24's contract).
-   The contract's two read-only premises are not built here; a call site cites lib/A/Rt/StrncmpView.v (a Theorem Labs lane,
-   pa 4ac2a7b7a17): fm_rom_viewN_of_arodata (from the caller's arodata_okP) and fm_rom_viewO_of_AR (from AR and
+   The contract's two read-only premises are not built here; a call site cites lib/A/Rt/StrncmpView.v (a Theorem Labs lane):
+   fm_rom_viewN_of_arodata (from the caller's arodata_okP) and fm_rom_viewO_of_AR (from AR and
    ro_owned_pinned).
    Names from lib/Lib and lib/A/Bz are not used here. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.

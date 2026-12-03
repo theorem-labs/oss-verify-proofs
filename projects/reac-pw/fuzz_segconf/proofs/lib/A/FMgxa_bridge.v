@@ -2,17 +2,18 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/omx-clap-core/fuzz_preset/lib/Reusable/YEvtSRr.v, with its module paths changed; 25 of its 58 lines of code are new or changed and 89 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; a comment line now says that this file's code is plugin-hostd/fuzz_command's lib/A/FMgxa_bridge.v's with this unit's module paths, that its text also differs from that file's in this unit's line references, its Require of lib/Reusable on one line and this file's counts in the line on YEvtSRr.v, and that the Copied from line is that file's. *)
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxa_bridge.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 0 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file). *)
 (* The bridge from the GXA (ASan printf core) walks to the harness's call-site form.
    GXA ends every walk in the CJ tree's `evt img_segs Q ms`: "some step chain from ms reaches a
    state in Q" (lib/CJ/Lib/Exec.v:41, over `msteps` at Exec.v:21).  The harness continues from
-   `SRr segs W (cfg_at segs pc regs mem md) POST` (lib/Reusable/YA0n.v:35).  This file is the
+   `SRr segs W (cfg_at segs pc regs mem md) POST` (lib/Reusable/YA0n.v:37).  This file is the
    generic half of the join, for the CJ tree.
-
+   (Its code is that of plugin-hostd/fuzz_command's lib/A/FMgxa_bridge.v with this unit's module paths; its text also differs from that file's in this unit's line references, its Require of lib/Reusable on one line where that file has it on two, and 58 and 89 in the line above on YEvtSRr.v where that file's has 59 and 88; the Copied from line above is that file's.)
    Three facts make it one short file, the same three that omx-clap-core/fuzz_manifest's FMbz_bridge.v
    uses for the Bz tree:
    - the two trees name the same image: `@img_segs A_img = tfibsegs` by reflexivity, because
-     RT_IImgA.v:97 builds A_img on tfibsegs;
+     RT_IImgA.v:105 builds A_img on tfibsegs;
    - the two step relations are the same relation: CJ's `mstep` (Exec.v:18) is
      `ms_svc_pending ms = None /\ RiscvSemantics.step segs ms = MachineOk ms'`, which is what each
      step of the harness's `msteps` (lib/Reusable/YK0i.v) asks;

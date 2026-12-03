@@ -9,7 +9,7 @@
    halts_allowed_lowered_of_realizes call is replaced here by HaltsBridge.halts_of_realizes_spec for the plain build and
    by must_exit_of_realizes_spec composed with Halts.Lim.LimTransfer.lim_transfer_scfg for the UBSan build. *)
 (* Modified by gabelogan195, 2026-11: made in part from this harness's proofs/lib/MsgpackEncAsanTop.v at commit f92feaf8b7, lines 94-100: the valid_entry_sv48 rewrite, the destruct of the valid input and the calls of top_of_guarded with frm_safe_Ms0 and with frm_safe_Ma0, used in the proofs of the plain and ASan halting theorems (frm_safe_Ms0 in the plain one, frm_safe_Ma0 in the ASan one); the rest of the file is new. *)
-(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the plain and ASan root facts are read over the run's segment list run_segments, from the valid input's launch, channel-reader and credential facts, as the update's MsgpackEncAsanTop.v reads them). *)
+(* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the plain and ASan root facts are read over the run's segment list run_segments, from the valid input's launch, channel-reader and credential facts, as this harness's lib/MsgpackEncAsanTop.v reads them). *)
 (** The halting theorems of the plain and ASan builds, in the form [Statements.v] states them.
 
     The agreement theorem of the ASan pair is built from two realizations of one

@@ -1,13 +1,8 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
-(* [U14B-unc2] A2 2026-11-12: carried to unc2's combined image by tools/merge3_u2.sh: ours = my unc text (U1B, built at unc c31)
-   moved by tools/t12.py (the measured unc -> unc2 combined image map), base = G's unc ASan twin moved the same
-   way, theirs = G2's unc2 ASan twin moved by tools/g2b_u2.py.
-   Any comment above or below that names the unc merge describes the unc text this one was carried from. *)
-(* [U14B] A2 2026-11-12: the 1.4 uncompress chain.  This text is a 3-way merge (tools/merge3.sh): the view's text
-   (1.3.1 combined, moved), the 1.3.1 ASan twin as base, and G's 1.4 ASan twin U1A/U2cA_inv
-   moved to the combined image by tools/g2b.py; conflicts resolved by hand (marked [U14B]). *)
+(* the 1.4 uncompress chain on the combined image: the 1.4 ASan proof U2cA_inv
+   moved to the combined image. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -128,7 +123,7 @@ Proof.
       [ intros a Ha; rewrite <- (Z_to_bv_bv_unsigned a); apply R; rewrite length_le8 in Ha; unfold ARELRO_LO, ARELRO_HI; lia
       | vm_compute; reflexivity | lia | rewrite length_le8; lia ]
       | cbn; split; exact I | reflexivity | reflexivity].
-  - (* [U14B] A2: 1.4: the second conjunct of u2_img is True (no image word holds zcalloc / zcfree; U2BIface, c2) *) exact I.
+  - (* 1.4: the second conjunct of u2_img is True (no image word holds zcalloc / zcfree; U2BIface, c2) *) exact I.
 Qed.
 
 Lemma shadow_bytes_magree : forall P m m' s1 s2 f,
@@ -163,7 +158,7 @@ Definition uc_keep (a : Z) : Prop :=
   \/ a = Z.shiftr DL 3 + 2147450880 \/ a = Z.shiftr SL 3 + 2147450880.
 
 Definition uc_frame (j8 j16 : list byte) (n0 : Z) (trc : list Z) (m : amem) : Prop :=
-     (* [U14B] A2: the combined 1.4 UFRA names destLen (through sp) and sourceLen (slot 16 holds its shadow address) *)
+     (* the combined 1.4 UFRA names destLen (through sp) and sourceLen (slot 16 holds its shadow address) *)
      rw_cells bsegs m SPA (UFRA sp SL Fu j8 j16)
   /\ rw_cells bsegs m (SP + -104) (UFRB ra s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11)
   /\ stk bsegs m (SPA + 56) (SP + -104)

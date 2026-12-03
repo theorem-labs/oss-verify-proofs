@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -23,7 +25,7 @@ From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require SM09. Import SM09. Import SM09.STree. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import PState. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KInv. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KLink. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import KEv.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM15. Import MM15. Import MM15.ProgDeps. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM13. Import MM13. Import MM13.MallocBlocks. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM12. Import MM12. Import MM12.Malloc_iface. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require MM02. Import MM02. Import MM02.Malloc_ifaceP.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.PlainU7 Require Import PImg RMallocRep RMallocTree RMalloc_iface RMalloc_ifaceP.
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.  (* a worker (A1) miss kit *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require RunHit.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Mr Require Import MrFeasNull MrRoom. From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Mr Require Import MrRulesU7.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.MrP7 Require Import U7HeapPre U7HBase U7HConv U7TrTail U7MainPreH U7RdLib U7RdInv U7RdRules.
@@ -49,10 +51,10 @@ Qed.
 
 Section FRONTB.
 Context {rc : runConstT}.
-(* a worker port727 (): over the launch input (av / ev are notations of it) and its mmap base, as MainPreH;
+(* over the launch input (av / ev are notations of it) and its mmap base, as MainPreH;
    brk / Hvl / Hlau are the launch facts MainPreH's me_rauxv reads (RefLayout's 727 layout). *)
 Variables (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (tid : word).
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
 Local Notation av := (in_argv inp) (only parsing).
 Local Notation ev := (in_envp inp) (only parsing).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte).
@@ -70,8 +72,8 @@ Hypothesis Hlau : entry_launch_ok_va Sv48 (mkEntry sp0 brk mbase rdraw) inp.
 Let SP := bv_unsigned sp0.
 
 (* [comment removed for export] *)
-(* a worker port727 (): the stack below the call is the ruled window [SP - 6144513, SP) (MainPreH me_stk,
-   S8Startup main_entry_store_ok_win); rd_base's stack field starts there (a worker's RdInv, a worker's form). *)
+(* the stack below the call is the ruled window [SP - 6144513, SP) (MainPreH me_stk,
+   S8Startup main_entry_store_ok_win); rd_base's stack field starts there (the RdInv, the form). *)
 Lemma rd_base_at_call : forall M : word -> option byte,
   OF.frame_mod mem0 M [(Z_to_bv 64 (SP - 8388608), 8388608)] -> OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.U7World.main_frame SP M ->
   rd_base SP tid M.
@@ -82,7 +84,7 @@ Proof.
   { intros a Ha. apply FE. cbn [OF.outside]. split; [|exact I]. unfold OF.in_rng. rewrite unsigned_lit by lia. lia. }
   assert (AGhi : forall a : word, SP <= bv_unsigned a -> M a = mem0 a).
   { intros a Ha. apply FE. cbn [OF.outside]. split; [|exact I]. unfold OF.in_rng. rewrite unsigned_lit by lia. lia. }
-  assert (AGv : forall a : word, bv_unsigned a < SP - 8388608 -> M a = mem0 a).  (* a worker (A1) route (A) *)
+  assert (AGv : forall a : word, bv_unsigned a < SP - 8388608 -> M a = mem0 a).
   { intros a Ha. apply FE. cbn [OF.outside]. split; [|exact I]. unfold OF.in_rng. rewrite unsigned_lit by lia. lia. }
   pose proof (me_stk sp0 inp mbase rdraw tid regs0 mem0 SPlo ME HATOP M FG (SP - 120) ltac:(unfold SP; lia)) as ST0.
   fold SP in ST0.
@@ -116,7 +118,7 @@ Proof.
     replace (SP - 64 + 8) with (SP - 56) by lia.
     apply rw_cell8_of_cell; [exact Cra | apply SOK; cbn; lia | lia | lia].
   - exists (Z_to_bv 64 0). exact (me_errno sp0 inp mbase rdraw tid regs0 mem0 SPlo ME HATOP M AG).
-  - eapply me_mem_inv; eassumption.  (* a worker (A1) route (A): + AGv *)
+  - eapply me_mem_inv; eassumption.  (* route (A): + AGv *)
   - exact (me_rauxv sp0 inp mbase rdraw tid regs0 mem0 Hva SPlo SPhi ME HCAN HSEC HATOP Hve SPal brk Hvl Hlau M AG AGv AGhi).
   - intros lo hi a IN Ha. apply (me_none_gen sp0 inp mbase rdraw tid regs0 mem0 SPlo ME HATOP M AG a).
     + unfold rd_ivs in IN. cbn [In] in IN. repeat (destruct IN as [IN|IN]; [injection IN as <- <-; lia|]). destruct IN.
@@ -126,7 +128,7 @@ Proof.
 Qed.
 
 (* [comment removed for export] *)
-(* a worker port727 (): the model after the openat is a worker's PilotOOM model1g over the launch (model0 =
+(* the model after the openat is the PilotOOM model1g over the launch (model0 =
    Run.init_config's with_vdso over init_model, tid set, fd 3 inserted); brk / mbase moved up. The launch's channel
    reader (Hcr) is minv's last conjunct, which KLink's KL_init reads. *)
 Variables (content : list byte).
@@ -176,9 +178,9 @@ Proof.
   { intros a Ha. destruct FM as [FE _]. apply FE. cbn [OF.outside]. split; [|exact I]. unfold OF.in_rng. rewrite unsigned_lit by lia. lia. }
   assert (AGhi : forall a : word, SP <= bv_unsigned a -> M a = mem0 a).
   { intros a Ha. destruct FM as [FE _]. apply FE. cbn [OF.outside]. split; [|exact I]. unfold OF.in_rng. rewrite unsigned_lit by lia. lia. }
-  assert (AGv : forall a : word, bv_unsigned a < SP - 8388608 -> M a = mem0 a).  (* a worker (A1) route (A) *)
+  assert (AGv : forall a : word, bv_unsigned a < SP - 8388608 -> M a = mem0 a).
   { intros a Ha. destruct FM as [FE _]. apply FE. cbn [OF.outside]. split; [|exact I]. unfold OF.in_rng. rewrite unsigned_lit by lia. lia. }
-  pose proof (main_entry_RHEAP sp0 inp mbase rdraw tid regs0 mem0 Hva SPlo ME HCAN HATOP M AG AGv) as [HH _].  (* a worker (A1) route (A): + AGv *)
+  pose proof (main_entry_RHEAP sp0 inp mbase rdraw tid regs0 mem0 Hva SPlo ME HCAN HATOP M AG AGv) as [HH _].  (* route (A): + AGv *)
   (* [comment removed for export] *)
   apply rz_mkR. unfold mkR_of.
   rewrite (G1 : reg_get R (Z_to_bv 5 1) = _), (G2 : reg_get R (Z_to_bv 5 2) = _), (G3 : reg_get R (Z_to_bv 5 3) = _),
@@ -186,17 +188,17 @@ Proof.
           (G18 : reg_get R (Z_to_bv 5 18) = _), (G20 : reg_get R (Z_to_bv 5 20) = _), (G21 : reg_get R (Z_to_bv 5 21) = _).
   forget_regs R. clear G1 G2 G3 G4 G8 G10 G18 G20 G21.
   pose proof BASE as [ST UP FRM (errv & ERR) MI AUX IMG TIDC].
-  (* a worker port727 (): the launch's mmap base is in Linux's band (a worker's S0PilotOOM mbase_lo). *)
+  (* the launch's mmap base is in Linux's band (the S0PilotOOM mbase_lo). *)
   assert (Hmb : mmap_base_min <= bv_unsigned mbase).
   { destruct Hlau as (_ & _ & Hb). exact (proj1 (MmapBase.valid_launch_base_sv48_in_band _ _ Hb)). }
-  assert (HOWN : OWN [] G (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) MODEL1g).  (* a worker (B1) *)
+  assert (HOWN : OWN [] G (ps_init (reservedZ psegs ++ RunHit.vdso_resvZ rc_inp rc_sp rc_mb) ATOP) MODEL1g).
   { apply (OWN_init_vm G MODEL1g brk mbase sp0 U7PilotOOM.LIM inp);
       [reflexivity | reflexivity | exact MINV1 | reflexivity | exact Hbrk | | | exact Hmb | exact Hcr | apply GM1].
     - unfold sp_window_lo, sp_window_hi. fold SP. lia.
     - rewrite HATOP. reflexivity. }
-  (* a worker port727 (): the malloc call's stack bound is the ruled window's low end SP - 6144513 (>= ATOP). *)
+  (* the malloc call's stack bound is the ruled window's low end SP - 6144513 (>= ATOP). *)
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
-    eapply (RMF RR M MODEL1g G (SP - 6144513) SP errv brk U7PilotOOM.LIM A K) end.  (* a worker (A1) route (A): mbase sp0 inp = the RunCtx's *)
+    eapply (RMF RR M MODEL1g G (SP - 6144513) SP errv brk U7PilotOOM.LIM A K) end.  (* route (A): mbase sp0 inp = the RunCtx's *)
   1:{ apply call_pre_intro.
       - exact HH.
       - exact HOWN.
@@ -261,11 +263,11 @@ End FRONTB.
 (* [comment removed for export] *)
 Section FRONTF.
 Context {rc : runConstT}.
-(* a worker port727 (): as FRONTB, over the launch input. The read loop's AmbIn and file system are the
-   launch's: stdin0 = ModelAmb.amb_of inp (the run's vDSO run inside, a worker's ModelAmb edition), fs0 = in_fs inp;
-   MODEL1 (a worker's model1g over the launch) is then RS.modelG's model by conversion (ModelAmb init_model_amb). *)
+(* as FRONTB, over the launch input. The read loop's AmbIn and file system are the
+   launch's: stdin0 = ModelAmb.amb_of inp (the run's vDSO run inside, the ModelAmb edition), fs0 = in_fs inp;
+   MODEL1 (the model1g over the launch) is then RS.modelG's model by conversion (ModelAmb init_model_amb). *)
 Variables (sp0 : word) (inp : ProcInput) (mbase : word) (rdraw : EntryDraw) (tid : word).
-#[local] Instance RC_a1_2 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_2 : RunCtx := mkRunCtx inp sp0 mbase.
 Local Notation av := (in_argv inp) (only parsing).
 Local Notation ev := (in_envp inp) (only parsing).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte).
@@ -323,7 +325,7 @@ Lemma first_malloc_rz : forall (A K : ShapeAlg.TSet) (R : bvmap 5 word) (M : wor
   realizes (run_segments psegs rc_inp rc_sp rc_mb) (mkCfg (OP.mkst (fx := OP.fx0) R (Z_to_bv 64 0x1a714) M (seg_rom (run_segments psegs rc_inp rc_sp rc_mb))) MODEL1) K.
 Proof.
   intros A K R M G1 G2 G3 G4 G8 G10 G20 G21 FM MF HA0 HK0 KNULL KSOME.
-  (* a worker port727 (): minv's channel-reader conjunct is the launch's (ia_channel_reader of amb_of inp). *)
+  (* minv's channel-reader conjunct is the launch's (ia_channel_reader of amb_of inp). *)
   assert (MINV : minv MODEL1).
   { apply (minv_modelG path stdin0 fs0 tid ltac:(rewrite Hfile; discriminate) Htid Hcr 0).
     destruct Hvsp as (SPlo & SPhi & _). cbn [vm_init_sp]. exact (conj SPlo SPhi). }

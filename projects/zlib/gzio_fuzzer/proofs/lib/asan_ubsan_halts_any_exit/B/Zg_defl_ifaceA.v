@@ -1,0 +1,175 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Zg_defl_iface.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 131 of its 150 lines of code are new or changed and 89 lines of the source are left out. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ImageA Arr RzCPS.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Z_defl_iface Z_defl_path.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Zg_defl_path.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface DeflateState DeflateLz DeflateBlk Deflate DeflateSafe Trees SendModel FillWinModel RefDeflFastM RefDeflFast6 RefDeflSlow6 RefDeflSafeS.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow ZG_dview.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout RT_iface D_defs Zlib_iface ZA_kit ZA_env Z_dimgA Z_trees_iface Z_defl_iface.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_drep.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Export Zg_adler32_ifaceA.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require FP.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+Notation defl_pathg := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B.Zg_defl_path.defl_pathg.
+
+Definition ZA_DEFLATE_STORED : Z := 0xa1fbc.
+Definition ZA_TR_STORED_BLOCK_G : Z := 0xa99ec.
+
+Definition ZA_TSB_STACK_G : Z := 80 + RT_STACK.
+Definition ZA_STO_STACK : Z := 384 + RT_STACK.
+
+Definition ZA_STO_COST : Z := 0.
+
+Definition za_W (d : deflate_state) : Z :=
+  ds_sym_next d / 3 + ds_lookahead d + cs_avail_in (ds_strm d) + ds_match_available d.
+Definition za_wpre (d : deflate_state) (fo : Z) : Z := (3 * za_W d + 49149 * fo + 16382) / 16383.
+Definition za_wpost (d d' : deflate_state) (fo : Z) : Z := (3 * (za_W d - za_W d') + 49149 * fo) / 16383.
+
+(* forced = 1 exactly when the call runs its strategy's tail FLUSH_BLOCK, the one after the input loop (deflate_tail:
+   FLUSH_BLOCK(s, 1) at Z_FINISH, else FLUSH_BLOCK(s, 0) when sym_next <> 0).  r is the input loop's result and pre the
+   strategy's steps between the loop and deflate_tail (deflate_slow_eq / deflate_fast_eq give deflate_slow /
+   deflate_fast in this form); a loop that returns a block state skips the tail.  deflate_stored has no tail block. *)
+Definition tail_forced (t : deflate_state) (flush : Z) : Z :=
+  if (flush =? Z_FINISH) || negb (ds_sym_next t =? 0) then 1 else 0.
+Definition loop_forced (r : deflate_state * option block_state) (pre : deflate_state -> deflate_state) (flush : Z) : Z :=
+  match snd r with Some _ => 0 | None => tail_forced (pre (fst r)) flush end.
+Definition slow_pre (s1 : deflate_state) : deflate_state :=
+  tail_st (if negb (ds_match_available s1 =? 0) then break1_st s1 else s1).
+Definition slow_forced (d : deflate_state) (flush : Z) : Z := loop_forced (deflate_slow_loop (lz_fuel d) d flush) slow_pre flush.
+Definition fast_forced (d : deflate_state) (flush : Z) : Z := loop_forced (deflate_fast_loop (lz_fuel d) d flush) tail_st flush.
+Definition huff_forced (d : deflate_state) (flush : Z) : Z :=
+  loop_forced (deflate_huff_loop (lz_fuel d) d flush) (fun s => set_insert s 0) flush.
+Definition rle_forced (d : deflate_state) (flush : Z) : Z :=
+  loop_forced (deflate_rle_loop (lz_fuel d) d flush) (fun s => set_insert s 0) flush.
+(* run_compress_func's dispatch *)
+Definition strat_forced (s : deflate_state) (flush : Z) : Z :=
+  if ds_level s =? 0 then 0
+  else if ds_strategy s =? Z_HUFFMAN_ONLY then huff_forced s flush
+  else if ds_strategy s =? Z_RLE then rle_forced s flush
+  else if ds_level s <=? 3 then fast_forced s flush
+  else slow_forced s flush.
+(* deflate_core's text (P.Z_defl_path.deflate_core_eq) up to deflate_blocks' compress branch; every other exit is 0 *)
+Definition fc_blocks (s : deflate_state) (flush : Z) : Z :=
+  if P.Z_defl_path.blk_cond s flush then strat_forced s flush else 0.
+Definition fc_gz (s : deflate_state) (flush : Z) : Z :=
+  let '(s, r) := if Z.eqb (ds_status s) GZIP_STATE then deflate_gzip_header s else (s, None) in
+  match r with Some _ => 0 | None => fc_blocks s flush end.
+Definition fc_hdr (s : deflate_state) (flush : Z) : Z :=
+  let '(s, r) := if Z.eqb (ds_status s) INIT_STATE then deflate_zlib_header s else (s, None) in
+  match r with Some _ => 0 | None => fc_gz s flush end.
+Definition fc_body (s : deflate_state) (flush : Z) : Z :=
+  if Z.eqb (ds_status s) FINISH_STATE && negb (Z.eqb (cs_avail_in (ds_strm s)) 0) then 0
+  else fc_hdr (if Z.eqb (ds_status s) INIT_STATE && Z.eqb (ds_wrap s) 0 then set_status s BUSY_STATE else s) flush.
+Definition defl_forced_core (s : deflate_state) (flush : Z) : Z :=
+  if deflateStateCheck s || Z.ltb Z_BLOCK flush || Z.ltb flush 0 then 0
+  else if Z.eqb (ds_status s) FINISH_STATE && negb (Z.eqb flush Z_FINISH) then 0
+  else if Z.eqb (cs_avail_out (ds_strm s)) 0 then 0
+  else let '(s2, r) := P.Z_defl_path.dc_pend s flush in
+       match r with Some _ => 0 | None => fc_body s2 flush end.
+
+Definition ZA_SLOW_COSTG (d : deflate_state) (flush : Z) : Z := za_wpre d (slow_forced d flush).
+Definition ZA_DEFL_COSTG (d : deflate_state) (flush : Z) : Z := za_wpre d (defl_forced_core d flush).
+
+Section Stmts.
+Variable RT : rt_sig.
+
+Definition fill_window_cpsG : Prop :=
+  forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem) (L : dlay) (d : deflate_state) (inp : list Z) (nout lo : Z),
+  fdfs_only PMc -> mat_stable PMc -> a0 = wz (dl_As L) -> tp = wz TP_A ->
+  DREP haI bsegs m L d -> din bsegs m L inp -> din_tie inp d ->
+  denvA RT Σ m L (bv_unsigned sp) lo -> lo + ZA_FW_STACK <= bv_unsigned sp -> ZA_FW_COST <= rt_credit RT Σ ->
+  dlay_below L lo (bv_unsigned sp) -> dio_sep haI L (zlength inp) nout lo (bv_unsigned sp) -> (inp = [] \/ in_chunk (rt_live RT Σ) (dl_NI L) (zlength inp) \/ in_stk RT Σ (bv_unsigned sp) (dl_NI L) (zlength inp)) ->
+  fw_wf 32768 32768 d -> cs_avail_in (ds_strm d) < 2^31 ->
+  - 2 ^ 62 <= ds_block_start d < 2 ^ 62 ->
+  FP.frm0 fc ->
+  cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_FILL_WINDOW m)))
+    (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (fw_W L lo (bv_unsigned sp)) ZA_FW_COST m
+            (fun _ m' => DREP haI bsegs m' L (fill_window d))).
+
+Definition deflate_slow_cpsG : Prop :=
+  forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem) (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z),
+  fdfs_only PMc -> mat_stable PMc -> a0 = wz (dl_As L) -> a1 = wz flush -> tp = wz TP_A ->
+  DREP haI bsegs m L d -> din bsegs m L inp -> din_tie inp d -> dout bsegs m L rest0 (ds_strm d) ->
+  denvA RT Σ m L (bv_unsigned sp) lo -> lo + ZA_SLOW_STACK <= bv_unsigned sp -> ZA_SLOW_COSTG d flush <= rt_credit RT Σ ->
+  dlay_below L lo (bv_unsigned sp) -> dio_sep haI L (zlength inp) (Z.of_nat (length rest0)) lo (bv_unsigned sp) ->
+  (inp = [] \/ in_chunk (rt_live RT Σ) (dl_NI L) (zlength inp) \/ in_stk RT Σ (bv_unsigned sp) (dl_NI L) (zlength inp)) -> (rest0 = [] \/ in_chunk (rt_live RT Σ) (dl_NO L) (Z.of_nat (length rest0))) ->
+  slow_safe d flush -> 0 <= flush <= 5 -> ds_wrap d <> 0 ->
+  ds_w_size d = 32768 -> ds_hash_size d = 32768 -> ds_lit_bufsize d = 16384 -> ds_sym_end d = 49149 ->
+  0 <= ds_sym_next d -> 0 <= ds_match_available d ->
+  0 <= cs_avail_in (ds_strm d) < 2^31 -> 0 <= cs_avail_out (ds_strm d) < 2^31 ->
+  (length (cs_out_rev (ds_strm (fst (deflate_slow d flush)))) <= length rest0)%nat ->
+  sbs_ok (lz_fuel d) d flush -> slow_fe d flush ->  (* [B] *)
+  - 2 <= ds_wrap d <= 2 ->  (* the 1.4 FLUSH_BLOCK(s, 1) reads s->wrap (P/Zg_slow_frame's g_nraw / g_wrng) *)
+  FP.frm0 fc ->
+  cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_DEFLATE_SLOW m)))
+    (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L rest0 lo (bv_unsigned sp))
+            (Z.min (za_wpost d (fst (deflate_slow d flush)) (slow_forced d flush)) (ZA_SLOW_COSTG d flush)) m
+            (fun v m' => v = wz (bs_code (snd (deflate_slow d flush)))
+                         /\ DREP haI bsegs m' L (fst (deflate_slow d flush)) /\ dout bsegs m' L rest0 (ds_strm (fst (deflate_slow d flush))))).
+
+Definition deflate_stored_cpsA : Prop :=
+  forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem) (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z),
+  fdfs_only PMc -> mat_stable PMc -> a0 = wz (dl_As L) -> a1 = wz flush -> tp = wz TP_A ->
+  DREP haI bsegs m L d -> din bsegs m L inp -> din_tie inp d -> dout bsegs m L rest0 (ds_strm d) ->
+  denvA RT Σ m L (bv_unsigned sp) lo -> lo + ZA_STO_STACK <= bv_unsigned sp -> ZA_STO_COST <= rt_credit RT Σ ->
+  dlay_below L lo (bv_unsigned sp) -> dio_sep haI L (zlength inp) (Z.of_nat (length rest0)) lo (bv_unsigned sp) ->
+  (inp = [] \/ in_chunk (rt_live RT Σ) (dl_NI L) (zlength inp) \/ in_stk RT Σ (bv_unsigned sp) (dl_NI L) (zlength inp)) -> (rest0 = [] \/ in_chunk (rt_live RT Σ) (dl_NO L) (Z.of_nat (length rest0))) ->
+  st_entry d -> 0 <= flush <= 5 ->
+  ds_w_size d = 32768 -> ds_lit_bufsize d = 16384 -> ds_pending_buf_size d = 65536 ->
+  cs_avail_in (ds_strm d) < 2^31 -> 0 <= cs_avail_out (ds_strm d) < 2^31 ->
+  (length (cs_out_rev (ds_strm (fst (deflate_stored d flush)))) <= length rest0)%nat ->
+  FP.frm0 fc ->
+  cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_DEFLATE_STORED m)))
+    (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L rest0 lo (bv_unsigned sp)) ZA_STO_COST m
+            (fun v m' => v = wz (bs_code (snd (deflate_stored d flush)))
+                         /\ DREP haI bsegs m' L (fst (deflate_stored d flush)) /\ dout bsegs m' L rest0 (ds_strm (fst (deflate_stored d flush))))).
+
+Definition tr_stored_block_cpsAg : Prop :=
+  forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem) (L : dlay) (s : deflate_state) (buf : option Z) (len last lo : Z),
+  fdfs_only PMc -> mat_stable PMc -> tp = wz TP_A ->
+  a0 = wz (dl_As L) -> a1 = wz (match buf with Some off => dl_Aw L + off | None => 0 end) -> a2 = wz len -> a3 = wz last ->
+  DST haI bsegs m L s -> denvA RT Σ m L (bv_unsigned sp) lo -> lo + ZA_TSB_STACK_G <= bv_unsigned sp ->
+  BINV 65536 s -> ds_pending (tr_stored_block s buf len last) <= 65536 -> (len <> 0 -> buf <> None) ->
+  fb_buf_ok buf len -> 0 <= len < 2^64 -> 0 <= last <= 1 ->
+  FP.frm0 fc ->
+  cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_TR_STORED_BLOCK_G m)))
+    (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo
+            [(lo, bv_unsigned sp); (dl_As L, dl_As L + DS_SIZE); (dl_Ab L, dl_Ab L + DS_PEND)] 0 m
+            (fun _ m' => DST haI bsegs m' L (tr_stored_block s buf len last))).
+
+Definition deflate_in_cpsG : Prop :=
+  forall (Σ : rts RT) PMc (ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 : word)
+         (F : bvmap 5 word) (fc : bv 32) (m : mem) (L : dlay) (d : deflate_state) (flush : Z) (inp : list Z) (rest0 : list byte) (lo : Z),
+  fdfs_only PMc -> mat_stable PMc -> a0 = wz (dl_S L) -> a1 = wz flush -> tp = wz TP_A ->
+  DREP haI bsegs m L d -> din bsegs m L inp -> dout bsegs m L rest0 (ds_strm d) ->
+  denvA RT Σ m L (bv_unsigned sp) lo -> lo + ZA_DEFL_STACK <= bv_unsigned sp -> ZA_DEFL_COSTG d flush <= rt_credit RT Σ ->
+  dlay_below L lo (bv_unsigned sp) -> dio_sep haI L (zlength inp) (Z.of_nat (length rest0)) lo (bv_unsigned sp) ->
+  (inp = [] \/ in_chunk (rt_live RT Σ) (dl_NI L) (zlength inp) \/ in_stk RT Σ (bv_unsigned sp) (dl_NI L) (zlength inp)) -> (rest0 = [] \/ in_chunk (rt_live RT Σ) (dl_NO L) (Z.of_nat (length rest0))) ->
+  (flush = Z_NO_FLUSH \/ flush = Z_FINISH \/ flush = Z_BLOCK) -> ds_sym_end d = 49149 -> 0 <= ds_lookahead d -> ds_wrap d <> 0 ->
+  0 <= ds_sym_next d -> 0 <= ds_match_available d ->
+  defl_pathg inp flush (deflate_core d flush) d ->
+  (length (cs_out_rev (ds_strm (fst (deflate_core d flush)))) <= length rest0)%nat ->
+  FP.frm0 fc ->
+  cps bsegs (ASTA RT Σ PMc (eq (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc ZA_DEFLATE m)))
+    (dpostA RT Σ PMc ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo (slow_W L rest0 lo (bv_unsigned sp))
+            (za_wpost d (fst (deflate_core d flush)) (defl_forced_core d flush)) m
+            (fun v m' => v = wz (snd (deflate_core d flush) mod 2^64)
+                         /\ DREP haI bsegs m' L (fst (deflate_core d flush)) /\ dout bsegs m' L rest0 (ds_strm (fst (deflate_core d flush))))).
+
+End Stmts.

@@ -2,10 +2,10 @@
 # One line per file of this slice: <path relative to this directory> <kind> <sha256 of the file as committed> <role>.
 # This MANIFEST names every file of the slice except itself.
 GATES.md doc f879fd15bd9d38d6ec09eb581557517a74dc220087e97ec86ce0f9841c002e36 every gate result with its control
-MANIFEST.md doc 5ecce05ee683bd4a3a3df4ace1fdb16f140242311e98f3e7dd6f569013d202a9 the role of each file, in prose
+MANIFEST.md doc 6fedbca1957ec4e7077f02addb9a5d97ca2bddc89e74970c3e844a389ad13854 the role of each file, in prose
 METHOD.md doc f95a13c700f1d7da2672990b7bcc3b39873326ad23f5c0de619d97096607a42a the route, the run status, and every decision with its measurement
 ad1q-shape.patch input b7a6e350fd47a9d5b083e68548a8e6f04dd47a54e43b9476ef142b8741c8f72a run.sh --patch: A/AD1q.v takes transport_shape
-add-kit.sh script 0210310d68520d66681a3098a77a0f0c7d9dd6865b9678146736bc0278eea4a3 writes the composition kit (17 files) into the lib by module path only (HUB named)
+add-kit.sh script 94215e0b7433fe4aec6e74c647c50825c3dcba993d66c35f6ee9aaa12f961d39 writes the composition kit (17 files) into the lib by module path only (HUB named)
 afet-cost.patch input 9f5dfea19198b183735e332d13d4d0700b3d6398a90952982b2d295a6db2d8a1 run.sh --patch (14th): the A/AFet.v proof-script cost fix (forallb + vm_compute)
 bss-zero-range.patch input 6d1acdf0c95f605cb7e2fc064aafac432f4732a392438809743fc3ad84060f98 run.sh --patch: A/AD1o.v and A/AD25.v take the zero-shadow piece their consumer needs
 cell-lookup.patch input a4cff1a229c0f21e917ba7f395f83336a5a3afcd8018417ed4e1a0491ed75f4b run.sh --patch: const-cell lookups as cell_lookup_In
@@ -24,13 +24,13 @@ kit-rec.tsv record 86735535f540b28f176e57d4e844188b9cefd135546bec22174891d18a243
 not-relocated-startup-layer.txt input 0f4837905d40cfb58770851995c034acf6ef10034ddae88e5246a0e4c6747c8c run.sh --no-stage list: T3r cut start-up layer (19 files) and YI0a, YI17
 overrides.tsv input 50a44ad70d1b28bf1ccd1438840225aa1865711cc995571afce79da39b4b99f4 run.sh --override rows (59 in 19 groups), each group with its measured reason
 required.tsv record 14068fe359df484a9b0fbac0937f62e0aa97eaf7421bb8d3359734d5acd88b97 the run of record: port_core require-unresolved rows (4, the G patches Requires)
-reusable-local.py script f3b058010eab9abb40d5d7fa8bbf8fad047a35dfa9ed8a17e61d96d148c8afe2 run.sh: the shared Zify redefinitions of Reusable/YA09.v and YA0e.v made Local
-run.sh script ecfe6a6dac67b01afc912f8e9b6df8b5c83cf7ca3e8ac233a318d2d3dde4dc05 the relocation run of record (port_core 83f5203d2a2f, --src-rev 25e3d17bdb50, 14 patches, then hdrcheck.py and reusable-local.py)
+reusable-local.py script 2f34d76b81beca655dad1759e2b75b673596808a42b4b33b5fc42f678a263c21 run.sh: the shared Zify redefinitions of Reusable/YA09.v and YA0e.v made Local
+run.sh script 2dc6bca9924736274ed112fa45c52723ef1cf9ffee2cef6b62befdab58b2a5e1 the relocation run of record (port_core 83f5203d2a2f, --src-rev internal, 14 patches, then hdrcheck.py and reusable-local.py)
 versions.txt record c7a8893123d17516deebff62925313493c651cb3bfa9ac1800c56d3b9c222e1e the run of record: sha256 of port_core.py and every helper
 zero-shadow-forallb.patch input c61928f405d4e151bf4e8941c89c35b62efa82f42dd8eefa99f805a87150e3bd run.sh --patch: Tfib_zero_shadow case splits as forallb checks
 checks/alreloc-gate.sh script 6dc73d448e87c2be119bedae20833974e24cdbadafcbea485208eda7769ba655 alreloc cross-check as one command: record run, control, two sweeps, tables
 checks/alreloc-xcheck-control.sh script 693110ea179103d3f660afbb27c9745db9e161ef0daba028154a8b9a375f7691 alreloc cross-check: the planted control and the sweeps
-checks/alreloc-xcheck.sh script f70a0638b4ec9534e2c930c2bd9508d2711cae97ff6b48ad3b7deee029bd4fd6 alreloc a5c53bb2bed4 cross-check driver
+checks/alreloc-xcheck.sh script 244cf71dae497047057bd8a0ea0337352ef59aba6c6f8e4029f97bac0146f934 alreloc a5c53bb2bed4 cross-check driver
 checks/alreloc_compare.py script d2db63289c8078a36ad281edde6ac0772ef072711e2bc4c4604cc1819de790d2 alreloc cross-check: pairs every numeral position
 checks/alreloc_decide.py script 4f4121849a945d22e1b255b2323d56c163d4762854be67a39703fda9ee34de9e alreloc cross-check: decides each row against the target ELF
 checks/alreloc_plant.py script a6d3702ac4aa8b24dfbf0a8ee4af1b1f0a1fa34d6e27bf968122b31d5d8fcffa alreloc cross-check: planted control copies
@@ -55,25 +55,25 @@ checks/hypderive.py script 86004079bc3e0ca46b6b44681d8a99f1ab26486fe0bcfc56b9e73
 checks/hyplist.py script 20238b9fc53b130f628d57e0d1300ce096668ab8302ba832beb0fce3bcb54c94 every numeral in a hypothesis position, paired with the donor
 checks/hypvalues.sh script 427df4e07fed43290b46c32a429106ca454458db86f908fdf26be3be0a828460 values in hypothesis positions: listing, derivation, control
 checks/imgs.py script c738c122a959408496a7e3f41b2f5d7a55ef7369bdd1025d9297c48ba6251bad the ELF parser of hypderive.py
-checks/make_gpatches.py script 2724fa1a641ab2ccf84ca4cbf3e0f7819ef965efe9267161b4ca21fb487b263a the G work: writes the g-*.patch files from a stage-out (GHUNKS-A-rec3.md)
+checks/make_gpatches.py script 458aa3ee448f8860d71d5bbe8abe3e1a1bc02263903ab6ab86d253058f7bda9e the G work: writes the g-*.patch files from a stage-out (GHUNKS-A-rec3.md)
 checks/measure_gcut.py script 03c6c8e51444cfb5f67d8992ce50a1638ebfbd022df4df03f7aad49b56fb4f67 the G work: the hull, the region counts with and without the hull clip
 checks/pac_namediff.py script 78e368f7d696f70fdb389aff7a76c96d1e89563b7f1ae5e55f795423d30969f7 gate (a) addendum: named-symbol rows of two checker runs, read against the twins
 checks/rclane.py script 0774cf0d35e95f23c189e2d89c27a79742e01ad0693f63f1cf64ff0d1052d715 roundconst-gate v2: the lane report in the gate columns
 checks/roundconst-A.sh script 6f5ba2975268daa10887ae946bdd9d95ff06adada778eddc59dbf575439dd440 roundconst-gate v2 32b39f3b34e9 runs and plants
 checks/run-all.sh script c7e5b4471bb52f9795494d2ad19260cb8e2ee53c1db57c8a9766dc6052c10ffa the value lane: every value check with its control
-checks/run-gates.sh script 86c79effebb1733e0e248e69fe7365bcb877506607dc36bfc1726d50b60fc985 every gate over one run directory, each as its own command over WORK LIB OUT/<gate>
+checks/run-gates.sh script 956a1eac57cf72870d744dc0b917bfac5ae5b1cbfca864fe45e53381fa00b69c every gate over one run directory, each as its own command over WORK LIB OUT/<gate>
 checks/secbounds.py script f19bd4f1026454559b56b1ac58958b30efa78b9bd9d759ef802b7c127503fc63 section-bound cells against the pin section headers
 checks/strftime_a1_trace.py script 1c477957aa16ae0c848bc44087068af637218695d35219c882e7bb3c87eb23bb cmpkit row closure: the a1 uses in __strftime_fmt_1
 checks/symoff-A.sh script dd9ebce5f03310787122fcc4cd519c988df442b5bdbf5638be08d20c99ca0cec the symbol + offset sweep and its control
 checks/symoff.py script 8b94ee3e636e3c58af6819628d16bb3e9dae3fabdfedb854fc4c7de1e96b019d relocated data numerals resolved as symbol + offset on both images
 checks/tfib-hand-rows.tsv input 12426bf5d26ce89be41a2f622e7437ff30e80edd74a9cb6c6ea0bec8f9e68be4 the whole tfib table: the rows the hand read decided, the integration owner's tests of 2026-10-31 per cell (WRONG T1 / T2, FALSE)
 checks/tfibtable-A.py script 1846eb7e42986e727b00196fcbed6be7b7fd9d94d4e3fba077d01bcfea7ba9bd the whole tfib table of lib/A read against the twin (image B's script, lib/B -> lib/A), with the FALSE screen
-checks/v10-gate.py script 853c6f98fd6163a598e29f9d36546e95350a9b1d6533150c46a3bf2782743243 gate (d): global_settings v10 run and plant
-checks/v10_table.py script 2413f44cfc5930a7800b03e673d753b224a91ec75cc139ae51cb7ff0b4b5f917 gate (d): settings rows against the donor files
-checks/yh03-gate.py script d3a461cb846fce369d563a2f51a9cc1c83b8cf199a6e61d1cc019d09f92dd06d gate (e): yh03check fb3bfbc1eea8 (v6.4) runs, plants, cells read by content
-gates/codeptr-A.sh script 06121514e5be9b7f8a20e7bcde0820a264e645f06e82adf6e5d510c59aabc926 gate (b): codeptr 12348302dfd2 runs, roles and controls
+checks/v10-gate.py script 3d5fe520e3374ac6361be8c4383bc9de6a0953ff12e3cd9d82164f1baeb0c99a gate (d): global_settings v10 run and plant
+checks/v10_table.py script c1c1e4cd36fd389946f7b342fc9c70502b214649e1d19fc2d8a633cea860a922 gate (d): settings rows against the donor files
+checks/yh03-gate.py script 5a821df55421b72b3390547b7a109d9b30931762f4034a6015d0f22a05698fa9 gate (e): yh03check fb3bfbc1eea8 (v6.4) runs, plants, cells read by content
+gates/codeptr-A.sh script 00df342cb9ef382f6994b14a7bbb5965d214282138c00bb9cd30704635657b3e gate (b): codeptr 12348302dfd2 runs, roles and controls
 gates/codeptr-notaddr.tsv input 449015a11709e6d3006e5b2d37bd081449d1062808a2a21cbf337e408d773995 gate (b): not-address declarations, each measured at every occurrence
-gates/flag-gate-A.sh script 1624404302ebd1fea1975227b8a4d017da9454d64038beeaeba5e2116c4d33f1 gate (a): record run, triage and the planted pointers
+gates/flag-gate-A.sh script 176ae02974fbdea7a8f9ca33b3a9a4c1535d17540636a169c0e2d42790f19de2 gate (a): record run, triage and the planted pointers
 gates/pac-A.sh script cf205cb0cdd86b27ed67052a310bf5f152e39a1ac04d7d2bee1e52b3c72c25c6 gate (a): port_addr_check 205a90fd19b8 (SHA256SUMS checked) over stage vs stage-out
 gates/triage-A.py script ce9ec163a04c2136a5e0f112e61e5ddf9470ab2f979b60b14ef7d403cee129fa gate (a): one measured reason per flagged row
 records/ALRELOC-CROSSCHECK.md record 8105df14bab3b52ccb13a20144bbe29f0488fb58532ba6c806df5c4acab362e4 alreloc cross-check: result, controls, the czone group, limits
@@ -166,7 +166,7 @@ records/e0e9-dry/new-fail-rows.tsv record 046fa50008546770cacb2bb4ccd206003cd2a7
 records/e0e9-dry/release-sha256.txt record 435c4c606e20ada8c9ecaf495edc5dd4a6f245791811f3f694ecd565636cf228 the DRY cross-check: the release sha256 list
 records/e0e9-dry/run.log record c34598fbf92143762f56fbdb171a0e28ea86636325c562276c27ef73e891003c the DRY cross-check: its run log
 records/e0e9-dry/stage-out-cells.tsv record 3c54943c49466add26eecaa5d80388a25be700b4467fd2d9a090d7d4f1bc7ffa the DRY cross-check: differing stage-out cells (header only)
-records/e0e9-dry/stage-out.diff record 43e9784e33dbfd31d1b367390c1ef27da3d9e13272943b6abee31cb18a7692a4 the DRY cross-check: the stage-out diff
+records/e0e9-dry/stage-out.diff record fe6f2b8b661fabcfe1adb049d4390fc9ecf08f6201cd2cbd8eb9b097a99568d4 the DRY cross-check: the stage-out diff
 records/ghunks/GHUNKS-A-rec3.md record a388476f2c8da3fa2f87fb2b563010120a258a65a227fd54487b5d3c0ac4c032 the G work record for the cut start-up layer
 records/ghunks/GHUNKS-A.md record 2c7a3c91874d478f9120413097101c3e5b8178ef0957aa6d946327594dd4211c the G work first record (section 3 and 9 still hold)
 records/ghunks/asan_globals-86efc3a80314.tsv record d71845727cab89896da607196e9b5e1fad697aab550020869be3e8fa9a7221d9 the G work: the asan_globals table of the twin

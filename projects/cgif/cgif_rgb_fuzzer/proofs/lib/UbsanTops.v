@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-11: made from projects/cgif/cgif_rgb_fuzzer/proofs/lib/YZ03.v (halts_src2, lines 12-23) and YZ00.v (cgif_rgb_fuzzer_asan_equiv, lines 112-116) at commit c395a1e0dfa, with src2segs replaced by ubs2segs, Plain.M.init_pc and Plain.M.phdrs by Ubsan.M.init_pc and Ubsan.M.phdrs, src2_realizes by UZ02.ubs2_realizes and cgif_rgb_fuzzer_asan_equiv_lim by UZZ0.cgif_rgb_fuzzer_ubsan_equiv_lim. *)
+(* Modified by Theorem Labs, 2026-11: made from projects/cgif/cgif_rgb_fuzzer/proofs/lib/YZ03.v (halts_src2, lines 12-23) and YZ00.v (cgif_rgb_fuzzer_asan_equiv, lines 112-116) at commit theorem-labs/oss-verify-proofs@c5665593c2d8, with src2segs replaced by ubs2segs, Plain.M.init_pc and Plain.M.phdrs by Ubsan.M.init_pc and Ubsan.M.phdrs, src2_realizes by UZ02.ubs2_realizes and cgif_rgb_fuzzer_asan_equiv_lim by UZZ0.cgif_rgb_fuzzer_ubsan_equiv_lim. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the entry premise's launch conjunct, and the halting proofs read the binary against the run's segment list with the vDSO pair, through RomStable.run_init and HaltsFO.fo_exits_must_exit_run). *)
 From Stdlib Require Import NArith ZArith List Lia Bool QArith.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.

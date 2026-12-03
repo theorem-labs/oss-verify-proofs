@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -27,7 +29,7 @@ Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 Section GROW.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Context {rc : runConstT}.
 Variable sp0 : Z.
 Hypothesis SP0 : 0x7fff80000000 <= sp0 <= 0x800000000000.
@@ -86,7 +88,7 @@ Proof.
   pose proof RI as [HH _ (bs & BLK & PRE) LEN BASE].
   pose proof BASE as [ST UP (junk & FRM) (errv & ERR) MI AUX IMG TIDC].
   lazymatch goal with |- realizes _ (mkCfg (MS ?RR _ _ _ _ _ _) _) _ =>
-    eapply (RM j RR M mo s [(pb, buf, cap)] [pb] (GRD cap) (2 * cap) (sp0 - 6144513) sp0 errv A K) end.   (* a worker port727: the stack window *)
+    eapply (RM j RR M mo s [(pb, buf, cap)] [pb] (GRD cap) (2 * cap) (sp0 - 6144513) sp0 errv A K) end.   (* the stack window *)
   1:{ apply call_pre_intro.
       - exact HH.
       - exact HOWN.
@@ -171,7 +173,7 @@ Proof.
   { eapply RHEAP_frame_proof; [exact HH' | exact MUc | exact WMc |].
     constructor; [| constructor]. right; right. exists (q, nb, 2 * cap). split; [left; reflexivity|]. cbn. lia. }
   assert (FV1 : Forall (fun iv => snd iv <= ATOP -> (snd iv <= 0x10000 \/ 0x94000 <= fst iv) -> wv_out M' iv) [(nb, nb + cap)]).
-  { (* a worker (A1) route (A): the grown block's first half was writable (NB1) *)
+  { (* route (A): the grown block's first half was writable (NB1) *)
     constructor; [|constructor]. intros _ _ a Ha _. cbn [fst snd] in Ha.
     destruct NB1 as [_ (_ & _ & WA)]. cbn [cells_size csize] in WA. rewrite Nat.add_0_r, Z2Nat.id in WA by lia.
     replace a with (nb + (a - nb)) by lia. apply WA. lia. }

@@ -1,6 +1,7 @@
-# fetch-drafts.yml: one leg of the fetch-drafts job of pr.yml and release-check.yml, and of the drafts job of the
-# internal repository's publish-gate.yml.  That job is a matrix of legs, each a call of this workflow (`uses:
-# ./.github/workflows/fetch-drafts.yml`), which GitHub runs from the same commit as the calling workflow.
+# fetch-drafts.yml: one leg of the fetch-drafts job of pr.yml and release-check.yml, of pr.yml's archive-drafts job,
+# and of the drafts job of the internal repository's publish-gate.yml.  That job is a matrix of legs, each a call of
+# this workflow (`uses: ./.github/workflows/fetch-drafts.yml`), which GitHub runs from the same commit as the calling
+# workflow.
 #
 # A token with contents: read cannot see a draft release, so a check job reads a draft file from the artifact this
 # workflow uploads for it.  It declares no permissions, so it runs with the token the calling job grants: contents:
@@ -11,6 +12,12 @@
 # archives and its source MANIFEST (schemas/project.yaml, unpatched.yaml), a build recipe, and release.yaml's source
 # archives in their sources-v<N> release (schemas/release.yaml).  pr.yml and release-check.yml pass it binary
 # archives only; publish-gate.yml passes every file of the cut in a release the public repository has not published.
+# GitHub keeps each artifact for the days of the input retention-days. pr.yml and release-check.yml give none, which is
+# 1 day. publish-gate.yml gives 1 for publish.yml and 30 for platform-release.yml, whose fetch job reads these
+# artifacts after its wait job, and a re-run of that wait job can come days later.
+# Its input `prefix` is the first word of each artifact's name, <prefix>-<run>-<file>-<attempt>: `drafts`, the
+# default, for every caller but pr.yml's archive-drafts, which passes `archive` (the binary archives that pr.yml's
+# archive_check reads), so that the two matrices of one pr.yml run never write one artifact name.
 # This file itself is code the token runs: for pr.yml, the pull request's own copy.  Only a branch of this repository
 # gets a write token, and its author already has write access; a pull request from a fork gets a read-only token.
 # release-check.yml runs on main and on request, so there it is the checked commit's copy.  Who can read
@@ -23,6 +30,15 @@ on:
         description: this leg's pins, a JSON list of 1 to 6 {release, file, sha256}
         type: string
         required: true
+      retention-days:
+        description: the days GitHub keeps each artifact of this leg (1 by default; publish-gate.yml gives 30 for platform-release.yml)
+        type: number
+        default: 1
+      prefix:
+        description: the first word of each artifact's name, drafts (the default) or archive (pr.yml's archive-drafts)
+        type: string
+        required: false
+        default: drafts
 defaults:
   run:
     shell: bash
@@ -36,9 +52,18 @@ jobs:
         id: fetch
         env:
           PINS: ${{ inputs.pins }}
+          PREFIX: ${{ inputs.prefix }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # the artifacts' first word: the caller's input, drafts unless it says archive (a run of this step with no
+          # PREFIX at all, outside a workflow call, takes the input's default too); no other word, so a check job's
+          # pattern matches the artifacts of one matrix alone
+          prefix=${PREFIX-drafts}
+          case "$prefix" in
+            drafts|archive) ;;
+            *) echo "::error::not an artifact prefix: '$prefix' (drafts or archive)"; exit 1 ;;
+          esac
           # at most 6: the cap of 6, explained at the upload steps
           jq -e 'type == "array" and length >= 1 and length <= 6' <<< "$PINS" > /dev/null || {
             echo "::error::this leg's pins are not a list of 1 to 6"; exit 1; }
@@ -59,10 +84,11 @@ jobs:
             [ ! -e "$dir/$file" ] || { echo "::error::$file is pinned twice"; exit 1; }
             gh release download "$rel" --repo "$GITHUB_REPOSITORY" --pattern "$file" --dir "$dir"
             printf '%s  %s\n' "$sha" "$file" >> "$RUNNER_TEMP/pins.sha256"
-            # Named by run, archive and attempt, from characters upload-artifact accepts. A full re-run uploads its own;
-            # a re-run of failed jobs runs only the legs that failed, and a check job matches any attempt.
-            name="drafts-$GITHUB_RUN_ID-$file-$GITHUB_RUN_ATTEMPT"
-            [[ "$name" =~ ^drafts-[0-9]+-([a-z0-9][a-z0-9_-]*-(bin|src|port)\.tar\.zst|[a-z0-9][a-z0-9_-]*-src\.MANIFEST\.tsv|recipe(-[0-9]+)?\.tar\.zst)-[0-9]+$ ]] || { echo "::error::not an artifact name: '$name'"; exit 1; }
+            # Named by prefix, run, archive and attempt, from characters upload-artifact accepts. A full re-run uploads
+            # its own; a re-run of failed jobs runs only the legs that failed: place-drafts and pr.yml's archive_check
+            # match any attempt, and pr.yml's check job takes only this attempt's (its draft_ids job).
+            name="$prefix-$GITHUB_RUN_ID-$file-$GITHUB_RUN_ATTEMPT"
+            [[ "$name" =~ ^(drafts|archive)-[0-9]+-([a-z0-9][a-z0-9_-]*-(bin|src|port)\.tar\.zst|[a-z0-9][a-z0-9_-]*-src\.MANIFEST\.tsv|recipe(-[0-9]+)?\.tar\.zst)-[0-9]+$ ]] || { echo "::error::not an artifact name: '$name'"; exit 1; }
             printf '%s %s\n' "$file" "$name" >> "$RUNNER_TEMP/names.txt"
           done < "$RUNNER_TEMP/pins.tsv"
           # a file that differs from its pin, or is missing, fails the job; so does a file no pin names
@@ -80,8 +106,9 @@ jobs:
       # holds 1,536 files over 256 jobs. The limit that remains is the planning job's outputs, at most 1 MB per job:
       # the plan with each group's draft names, and these pins. compression-level 0: a zstd archive gains nothing from
       # it.
-      # The cap of 6 is written in three places, which change together: the planning action's `256 * 6`
-      # (.github/actions/plan-drafts/action.yml), the fetch step's `length <= 6` above, and these six upload steps.
+      # The cap of 6 is written in four places, which change together: the planning action's `256 * 6`
+      # (.github/actions/plan-drafts/action.yml), pr.yml's archive step (its `256 * 6` and its legs of at most 6
+      # archives), the fetch step's `length <= 6` above, and these six upload steps.
       # The step after them fails the leg when fewer files were uploaded than it pins, so a cap raised without a
       # step to match fails closed. publish-gate.yml's legs come from tools/publish/plan.py, which holds the same cap.
       - id: upload0
@@ -91,7 +118,7 @@ jobs:
           name: ${{ steps.fetch.outputs.name0 }}
           path: ${{ runner.temp }}/drafts/${{ steps.fetch.outputs.file0 }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0
       - id: upload1
         if: steps.fetch.outputs.name1 != ''
@@ -100,7 +127,7 @@ jobs:
           name: ${{ steps.fetch.outputs.name1 }}
           path: ${{ runner.temp }}/drafts/${{ steps.fetch.outputs.file1 }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0
       - id: upload2
         if: steps.fetch.outputs.name2 != ''
@@ -109,7 +136,7 @@ jobs:
           name: ${{ steps.fetch.outputs.name2 }}
           path: ${{ runner.temp }}/drafts/${{ steps.fetch.outputs.file2 }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0
       - id: upload3
         if: steps.fetch.outputs.name3 != ''
@@ -118,7 +145,7 @@ jobs:
           name: ${{ steps.fetch.outputs.name3 }}
           path: ${{ runner.temp }}/drafts/${{ steps.fetch.outputs.file3 }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0
       - id: upload4
         if: steps.fetch.outputs.name4 != ''
@@ -127,7 +154,7 @@ jobs:
           name: ${{ steps.fetch.outputs.name4 }}
           path: ${{ runner.temp }}/drafts/${{ steps.fetch.outputs.file4 }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0
       - id: upload5
         if: steps.fetch.outputs.name5 != ''
@@ -136,7 +163,7 @@ jobs:
           name: ${{ steps.fetch.outputs.name5 }}
           path: ${{ runner.temp }}/drafts/${{ steps.fetch.outputs.file5 }}
           if-no-files-found: error
-          retention-days: 1
+          retention-days: ${{ inputs.retention-days }}
           compression-level: 0
       - name: every file of this leg uploaded, one artifact each
         env:
@@ -150,3 +177,32 @@ jobs:
           [ "$n_uploaded" -eq "$n_pins" ] || {
             echo "::error::$n_pins files in this leg, $n_uploaded uploaded: a leg holds at most one file per upload step"; exit 1; }
           echo "files uploaded: $n_uploaded of $n_pins"
+      # One line for each uploaded file, `fetch-drafts artifact name=<name> id=<id> digest=<hex>`, which pr.yml's
+      # draft_ids job reads from this leg's log for the check jobs: the id is the one this leg's upload step got, and
+      # no other job writes this log.  An artifact that another job of the run uploads under the same name, or
+      # deletes and uploads again, gets another id.  Each value comes from STEPS, the steps context, for each place k
+      # that the fetch step named a file for (name<k>) or that has an upload step (upload<k>); a name with no id or
+      # digest, or an id with no name, fails the leg.  The script holds no ${{ }}: GitHub prints a step's script in
+      # the log with its expressions filled in, which would put such a line in the log a second time.
+      - name: each uploaded file's artifact name, id and digest, for the check job
+        env:
+          STEPS: ${{ toJSON(steps) }}
+        run: |
+          set -euo pipefail
+          jq -r '[(.fetch.outputs // {} | keys[] | select(test("^name[0-9]+$")) | ltrimstr("name")),
+                  (keys[] | select(test("^upload[0-9]+$")) | ltrimstr("upload"))] | map(tonumber) | unique | .[]' \
+            <<< "$STEPS" > "$RUNNER_TEMP/places.txt"
+          while read -r k; do
+            name="$(jq -r --arg k "$k" '.fetch.outputs["name" + $k] // ""' <<< "$STEPS")"
+            id="$(jq -r --arg k "$k" '.["upload" + $k].outputs["artifact-id"] // ""' <<< "$STEPS")"
+            digest="$(jq -r --arg k "$k" '.["upload" + $k].outputs["artifact-digest"] // ""' <<< "$STEPS")"
+            if [ -z "$name" ]; then
+              [ -z "$id$digest" ] || {
+                echo "::error::upload$k uploaded artifact '$id', and the fetch step named no file for it"; exit 1; }
+              continue
+            fi
+            [[ "$id" =~ ^[1-9][0-9]*$ ]] || { echo "::error::$name has no artifact id from upload$k: '$id'"; exit 1; }
+            [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || {
+              echo "::error::$name has no artifact digest from upload$k: '$digest'"; exit 1; }
+            printf 'fetch-drafts artifact name=%s id=%s digest=%s\n' "$name" "$id" "$digest"
+          done < "$RUNNER_TEMP/places.txt"

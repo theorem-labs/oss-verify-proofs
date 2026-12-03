@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3; internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -216,7 +217,7 @@ Scheme kc__4 := Elimination for Corelib.Init.Logic.ex Sort Prop.
        (Illegal application, eq_ind_r at Z).  A KReplay body cannot be patched in part, so the
        proof is re-authored as explicit text, ported from the name-for-name identical Section
        of openssl/echconfiglist_parser As/AS_LargeAlloc.v:226-362 (asegs -> bsegs) - the same donor boost-json
-       used, GREEN on the farm.  Every binary-specific literal is re-keyed from
+       used, GREEN on the build cluster.  Every binary-specific literal is re-keyed from
        THIS tree's own statements: the mmap ecall pc from Bo/SecLazy.v:340 ecall_86dd8
        (0x086c58; the ecall_<hex> NAME is stale in every tree), AINST from Bo/AllocRep.v:31
        (0x12a158), AIMG_TOP / the Owin LO0 floor from Bo/AsMainSyms.v:24 and Bo/SecLazy.v:298

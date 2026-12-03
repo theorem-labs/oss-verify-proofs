@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -36,7 +38,7 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 
 (* [comment removed for export] *)
 Section GDIR.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Variables (stdin0 : ModelAmb.AmbIn) (fs0 : Fs) (tid : word).
 
 Definition modelDir (V : VmMaps) : Model := ModelAmb.mkModelA (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.S7PilotOOM.fds1g FdDir) V stdin0 fs0 None (Some tid) None.
@@ -46,8 +48,8 @@ Lemma frame_ok_G_dir : frame_ok G_dir.
 Proof. unfold G_dir, modelDir, ModelAmb.mkModelA. apply frame_ok_G_shape. Qed.
 
 Hypothesis Htid : 0 < bv_unsigned tid < 2 ^ 22.
-(* a worker port727 (): Lib/Nodes' minv ends with the channel reader; mkModelA reads it off the AmbIn (as
-   RdInv's minv_modelG, a worker's form). *)
+(* Lib/Nodes' minv ends with the channel reader; mkModelA reads it off the AmbIn (as
+   RdInv's minv_modelG, the form). *)
 Hypothesis Hrdr : ModelAmb.ia_channel_reader stdin0 = true.
 
 Lemma minv_modelDir : forall V, sp_window_lo <= bv_unsigned (vm_init_sp V) <= sp_window_hi -> minv (modelDir V).
@@ -99,12 +101,12 @@ End GDIR.
 
 Section DIR.
 Context {rc : runConstT}.
-(* a worker port727 (): as RdTop, over the launch input (argv = [a0s; dot_path] by Hav): VLAUNCH + LOK and the
-   channel reader replace entry_stack_fits; the AmbIn and file system are the launch's (a worker's ModelAmb edition). *)
+(* as RdTop, over the launch input (argv = [a0s; dot_path] by Hav): VLAUNCH + LOK and the
+   channel reader replace entry_stack_fits; the AmbIn and file system are the launch's (the ModelAmb edition). *)
 Variables (sp0 : word) (a0s : list byte) (inp : ProcInput) (rdraw : EntryDraw) (tid : word).
 Local Notation envv := (in_envp inp) (only parsing).
 Variables (regs0 : bvmap 5 word) (mem0 : word -> option byte) (brk mbase : word).
-#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.  (* a worker (A1) tool *)
+#[local] Instance RC_a1_1 : RunCtx := mkRunCtx inp sp0 mbase.
 Local Notation stdin0 := (ModelAmb.amb_of inp (vdso_run_init (ed_vdso rdraw))) (only parsing).
 Local Notation fs0 := (in_fs inp) (only parsing).
 Hypothesis Hav : in_argv inp = [a0s; OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.dot_path].
@@ -141,7 +143,7 @@ Proof.
   assert (Hva' : valid_argv (in_argv inp)) by (rewrite Hav; exact Hva).
   set (pp := OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.S7MainEntry.p1 inp rdraw).
   (* [comment removed for export] *)
-  (* a worker port727 (): argv[1]'s string sits at the launch's cat_argv_ptr (StackLayout's block top). *)
+  (* argv[1]'s string sits at the launch's cat_argv_ptr (StackLayout's block top). *)
   edestruct (OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.S7MainEntryN.main_strN sp0 inp mbase brk rdraw tid regs0 mem0 Hva' Hvl Hlau Hvsp ME 1%nat) as (Sr & Slo & Shi & Slen & t8 & Ht8);
     [rewrite Hav; cbn; lia|].
   change (CatExec.cat_argv_ptr (ed_top rdraw) (in_argv inp) (in_envp inp) (in_execfn inp) 1) with pp in Sr, Slo, Shi, Ht8.
@@ -150,7 +152,7 @@ Proof.
   change (Z.of_nat 1) with 1 in Ht8.
   pose proof (bv_unsigned_in_range _ pp) as Hppr. change (bv_modulus 64) with (2 ^ 64) in Hppr.
   unfold OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec.t_opened_dir.
-  (* a worker port727 (): RdFrontA's front_to_malloc_dot and the carried open-fail branch take the launch
+  (* RdFrontA's front_to_malloc_dot and the carried open-fail branch take the launch
      premises of this section. *)
   eapply (front_to_malloc_dot sp0 a0s inp rdraw tid regs0 mem0 brk mbase); try eassumption.
   - eapply S7OpenFailBranch.open_err_branch_cannot_open; eassumption.

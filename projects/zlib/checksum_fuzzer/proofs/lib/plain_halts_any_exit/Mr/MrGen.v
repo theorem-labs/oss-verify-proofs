@@ -146,7 +146,7 @@ Proof.
       destruct kb as [b|]; [|contradiction]. destruct Hok as [?|[Hb1 Hb2]]; [contradiction|].
       eapply tgenM_mbind with (P := fun s0 s1 mo' => J Iv (Some b) C U mo'); [unfold Monad.mget, tgenM; cbn; auto|].
       intros s0 s1.
-      (* port727 (): the grow backs whole pages: + 4096 (MrUcb.ev_du, acc_brk). *)
+      (* the grow backs whole pages: + 4096 (MrUcb.ev_du, acc_brk). *)
       eapply tgenM_mbind with (P := fun _ _ mo' => J Iv None (C + 1) (U + (req - b + 4096)) mo').
       * apply tgenM_msys. intros rsp a mo mo' evs _ (HA & HI & [HK HK2]) Hst.
         split; [|split; [|exact I]].
@@ -169,7 +169,7 @@ Proof.
       - intros a s1. apply tgenM_ret. intros mo HJ. split; [exact I | exact HJ]. }
     destruct (negb (Z.land flags MAP_FIXED_Z =? 0)); [apply HS|]. destruct (prot =? 0); apply HS.
   -
-    (* port727 (): munmap removes a range and can split an entry: C + 2 (MrUcb.ev_dc). *)
+    (* munmap removes a range and can split an entry: C + 2 (MrUcb.ev_dc). *)
     eapply tgenM_mbind with (P := fun _ _ mo' => J Iv None (C + 2) (U + 0) mo').
     + apply tgenM_msys. intros rsp a mo mo' evs _ (HA & HI & _) Hst. rewrite !Z.add_0_r. split; [|split; [|exact I]].
       * eapply acc_munmap; eassumption.

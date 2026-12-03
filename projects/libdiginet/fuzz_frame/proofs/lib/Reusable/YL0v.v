@@ -4,6 +4,7 @@
 (* Modified by Rares Buhai, 2026-10: made from proofs/cgif/cgif_file_fuzzer/lib/YL0v.v, with its module paths, addresses and numbers changed; 9 of its 714 lines of code are new or changed and 9 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-10: ported from libreac/fuzz_decode proofs/libreac/fuzz_decode/lib/Reusable/YL0v.v for libdiginet/fuzz_frame; 9 image values moved to fuzz_frame's binaries by symbol and offset (provenance/evidence/k2/k2-values.tsv); module path OSSVerify.Proofs.libdiginet.fuzz_frame.lib. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the string-tail block top; fpf_memchr's zeta-reduction of runs_main's lets; fpf_memchr's argv spelling; fpf_memchr's argv spelling and stack_tail_end at the call sites; the string scans over the runs ProcInput owns; YN3v.bytes_at_app named where YN3e's section shadows it); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.libdiginet.fuzz_frame.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -433,7 +434,7 @@ pose proof (runs_at_nth _ (ms_mem ms) _ bi _ _ HR eq_refl) as HBb;
 (* YN3e's repacked runs_main opens with `let ztop := ... in let av := in_argv inp in ...`,
    which the old (two sp argv envp rnd) form did not have.  A delta-list `cbn [...]` does not
    zeta-reduce, so the list never exposed its cons cells, `nth_error l i` could not compute,
-   and runs_at_nth's `eq_refl` at :430-431 failed - surfacing at the CALL SITES
+   and runs_at_nth's `eq_refl` at :432-433 failed - surfacing at the CALL SITES
    (YL0w:94, YL0x:75, YL0y:67 and twins) and never here.  Flags stated explicitly. *)
 cbn beta zeta iota delta [nth_error runs_main app] in HBs, HBb;
 lazymatch type of HBs with YP03.bytes_at _ ?a _ =>
@@ -631,9 +632,9 @@ apply (bytes_at_wbytes_out m (zsp + woff + Z.of_nat (length s)) bs) in HKb;
 replace d2 with (Z_to_bv 64 (zsp + woff + Z.of_nat (length s))) in * by (f_equal; evalE; lia);
 (* `bytes_at_app` must be NAMED. YN3e's Section e carries `Local Set Default Proof Using "All"`
    over (inp, mbase, sp, brk, rnd, Hsp, Hva, Hve, Hvl, Hlau), so YN3e.bytes_at_app discharges
-   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:17), so it
+   with five leading explicit section parameters, and YN3e is Required AFTER YN3v (:19), so it
    shadows the parameter-free YN3v.bytes_at_app this tactic's four `_`s were written against.
-   Measured at a farm round: HKb and the posed `bytes_at_wbytes_same` both have
+   Measured at a build-cluster round: HKb and the posed `bytes_at_wbytes_same` both have
    exactly the types bytes_at_app wants, and the application still fails. *)
 let HK' := fresh "HK'" in
 pose proof (YN3v.bytes_at_app _ _ _ _ HKb (bytes_at_wbytes_same m (zsp + woff + Z.of_nat (length s)) bs

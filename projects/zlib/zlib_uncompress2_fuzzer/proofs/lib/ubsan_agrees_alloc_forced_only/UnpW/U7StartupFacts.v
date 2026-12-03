@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -49,7 +51,7 @@ Qed.
 
 Section Facts.
   Variable sp0 : word.
-  (* a worker port727 (): the launch input; av / hw are notations of it. *)
+  (* the launch input; av / hw are notations of it. *)
   Variable inp : ProcInput.
   Variable mbase : word.
   Local Notation av := (in_argv inp) (only parsing).

@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* an answer the IMAGE gives is the RUN's answer.  [find_segment] is a
    first-match scan and the run's list is the image's list with the vDSO pair appended ([Run.run_segments]), so
    every HIT in the image is the same hit in the run.  These lemmas carry the kits' closed image-level checks to the

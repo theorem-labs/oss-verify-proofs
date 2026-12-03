@@ -1,10 +1,10 @@
 (* Copied from proofs/omx-clap-core/fuzz_manifest/lib/A/FMgxaSeamShadow.v; relocated to plugin-hostd/fuzz_command.asan by the GXA address relocator (target fuzz_command.asan): module paths changed; 7 address numerals moved (address checker 0767e70e074a, predict mode, fm.asan -> fuzz_command.asan, symbol + offset; the relocator's table for this file); by hand (each with its reason in that table): 0x20d00 -> 0x210a0; GXA symbol keys kept (0x1029e); names: TfibSyms -> SegBSyms. *)
 (* Step 2 of the evt -> SRr seam at musl vfprintf: the ASAN SHADOW.
-
-   The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:18):
+   (Its code is that of plugin-hostd/fuzz_command's lib/A/FMgxaSeamShadow.v with module paths, image numbers and the name CmdBSyms changed for fuzz_segconf.asan; the Copied from comment above gives that file's history, except that it ends on `TfibSyms -> SegBSyms` where that file's ends on `TfibSyms -> CmdBSyms`: this copy renamed CmdBSyms to SegBSyms.)
+   The harness states ASan facts over its reader `aview tfibsegs H mem` (YG0n.v:19):
    `range_addressable rd SHADOW_OFF p n` (YG0v.v:33) asks, for each byte x of [p, p + n), a shadow byte
    s at `shadow_of_addr SHADOW_OFF x = SHADOW_OFF + x / 8` with `saddr_ok x s` (YG0v.v:29), and
-   `amem_range p n` (YG0d.v:317) puts the range in low or high application memory.
+   `amem_range p n` (YG0d.v:325) puts the range in low or high application memory.
    GXA states them over the CJ store (lib/CJ/RL/GXA/AsanFacts.v): `addr_byte`, `addressable`,
    `pf_rng`, `shadow_rw`, with the shadow byte at `a / 8 + ASAN_K` read SIGNED (`shadow_ok`).
 
@@ -15,13 +15,13 @@
    range (`app_mem (p + i + 7)`) and the byte just past it (`end_in_app`), which `amem_range p (n + 8)`
    gives.
 
-   The musl prefix (GXA's musl_prefix_addressable, AsanFacts.v:82): the nine image bytes at
-   `sym 0x1029e` = 0x10b87 (RT_IImgA.v:37) lie in fm.asan's first zero-shadow range
-   (0x10000, 0x210a0 - 0x10000) (AF0m.v:552), which AR's am_zshadow (YG0n.v:218) covers whenever that
+   The musl prefix (GXA's musl_prefix_addressable, AsanFacts.v:83): the nine image bytes at
+   `sym 0x1029e` = 0x10b77 (RT_IImgA.v:41) lie in fuzz_segconf.asan's first zero-shadow range
+   (0x10000, 0x20ff8 - 0x10000) (AF0m.v:2582-2583), which AR's am_zshadow (YG0n.v:219) covers whenever that
    range is in `as_zero_shadow B` (SegBSyms' ts_zsh gives it).  musl_prefix_of_AR states it for AR;
-   musl_prefix_of_ARU states it for ARU (lib/A/FMupoison.v:32), the form the shared contract's
+   musl_prefix_of_ARU states it for ARU (lib/A/Rt/RtPFupoison.v:42), the form the shared contract's
    ecall_preU carries: a user-poisoned shadow byte is the shadow of a live block's granule, and no
-   live block meets the image (AR_client_img_law, YG0d.v:490). *)
+   live block meets the image (AR_client_img_law, YG0d.v:498). *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
 BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -36,7 +36,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_segconf.lib.A Require Import RT_IImgA FMgxaSe
 Import ListNotations.
 Local Open Scope Z_scope.
 
-(* fm.asan's first segment is [0x10000, 0x33000) *)
+(* fuzz_segconf.asan's first segment is [0x10000, 0x31000) *)
 Lemma in_img_seg0 : forall a, 0x10000 <= a < 0x31000 -> in_img tfibsegs a.
 Proof.
 intros a Ha. unfold in_img.
@@ -47,7 +47,7 @@ cbn [map nth_error] in P. injection P as P1 P2.
 exists s1. split; [left; reflexivity|]. lia.
 Qed.
 
-(* GXA's musl prefix symbol on fm.asan *)
+(* GXA's musl prefix symbol on fuzz_segconf.asan *)
 Lemma sym_musl_prefix : @sym A_img 0x1029e = 0x10b77.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -145,7 +145,7 @@ apply pf_rng_of_view; [lia | lia | lia | | exact HRA].
 unfold amem_range, kLowMemEnd. lia.
 Qed.
 
-(* the one fact about B the prefix needs: fm.asan's first zero-shadow range is B's *)
+(* the one fact about B the prefix needs: fuzz_segconf.asan's first zero-shadow range is B's *)
 Lemma zsh_rodata_of_tfib : SegBSyms B -> In (0x10000, 0x20ff8 - 0x10000) (as_zero_shadow B).
 Proof. intros HB. rewrite (ts_zsh B HB). unfold Tfib_zero_shadow. apply in_eq. Qed.
 

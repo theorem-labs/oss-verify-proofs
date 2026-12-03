@@ -3,15 +3,16 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: ajournal_closed_fs is cgif_file_fuzzer's lib/A/ACfh.v ajournal_closed_io (theorem-labs/oss-verify-proofs@6b32741d849a), module paths changed; the rest is new kit for libreac/fuzz_pcap's program walks, over cgif's journal (lib/Reusable/YCbq.v) and the rule lifts of lib/A/Prog/YC85.v, with no image constant: a call whose own journal has a sink-closed footprint leaves the descriptors and the file system exactly as it found them, so a walk whose cumulative journal carries the sink token (fuzz_pcap's entry, PcapEntryDefs.pe_from) keeps m_fds / m_fs exact across the harness's own allocator and intrinsic calls. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes the kit as written for libreac/fuzz_pcap's program walks, and the rule lifts it names, fuzz_pcap's lib/A/Prog/YC85.v's, are in this library lib/A/Prog/YC85G.v's; the comment on ajournal_gx_callee named that unit's harness callees libreac_fuzz_fopen and pcap_source_open / _next / _close as this harness's, and it now says that fuzz_pcap's lanes cite the lemma at the call of libreac_fuzz_fopen, a callee this library does not have, and that in this library only ajournal_gx_callee_closed_fs, in this file, applies the lemma. The comments of this file now name the modules this library has, lib/A/Prog/YC85G.v and lib/A/W_journalG.v, where they named YC85 and W_journal.v, and below this line, where they still name YC85, they name cgif's. *)
 (* What already existed, and is used here unchanged:
    - YCbq.ajournal_sub_init: a fresh journal at the current state, with any footprint FP1;
-   - YC85.ajournal_sub_tok (cgif YC85.v): composition of the cumulative journal with a callee's journal whose footprint
+   - YC85G.ajournal_sub_tok (cgif YC85.v): composition of the cumulative journal with a callee's journal whose footprint
      is the caller's or a block allocated since the caller's start;
-   - YC85.amalloc04_sub / afree04_sub / afree_null04_sub: the allocator rules applied to such a fresh journal (footprint
+   - YC85G.amalloc04_sub / afree04_sub / afree_null04_sub: the allocator rules applied to such a fresh journal (footprint
      [] for malloc and free(NULL), the freed block for free) and composed, each also returning the callee's journal;
    - YCbq.aos_step_closed: under a sink-closed footprint ajournal's aos_step fixes m_fd and m_fsys.
    What this file adds: that exactness, as m_fds / m_fs equations, for any composed call (ajournal_sub_closed_fs) and
-   for the three rule lifts and the intrinsic lift (YC85.aj_intrin_atS, whose post is same_but_materialized). *)
+   for the three rule lifts and the intrinsic lift (YC85G.aj_intrin_atS, whose post is same_but_materialized). *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -72,7 +73,7 @@ Proof.
   exact (ajournal_closed_fs STK1 sp1 FP1 lyc Sc Wc memc mdc nf ly2 S2 W2 mem2 md2 k1 Hcl HJ1).
 Qed.
 
-(* YC85.amalloc04_sub, with the descriptors and the file system kept. *)
+(* YC85G.amalloc04_sub, with the descriptors and the file system kept. *)
 Lemma amalloc04_sub_fs : amalloc04_rule segs B MT ->
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k n (o : Z) raw ch,
   ajournal segs B STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->
@@ -104,7 +105,7 @@ Proof.
   exists ly2, S2, regs2, mem2, md2, res. repeat (split; [assumption|]). assumption.
 Qed.
 
-(* YC85.afree04_sub, with the descriptors and the file system kept (the callee's footprint is the freed block,
+(* YC85G.afree04_sub, with the descriptors and the file system kept (the callee's footprint is the freed block,
    which starts at 4096 or above, so it is sink-closed). *)
 Lemma afree04_sub_fs : afree04_rule segs B MT ->
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k pa n (o : Z) raw ch,
@@ -144,7 +145,7 @@ Proof.
   exists ly2, S2, regs2, mem2, md2. repeat (split; [assumption|]). assumption.
 Qed.
 
-(* YC85.afree_null04_sub, with the descriptors and the file system kept. *)
+(* YC85G.afree_null04_sub, with the descriptors and the file system kept. *)
 Lemma afree_null04_sub_fs : afree_null04_rule segs B MT ->
   forall W regsT memT STK sp0 FP ly S W0 mem md own lyc Sc mdc k (o : Z) raw ch,
   ajournal segs B STK sp0 FP ly S W0 mem md own lyc Sc W memT mdc k ->
@@ -177,14 +178,16 @@ Proof.
   exists ly2, S2, regs2, mem2, md2. repeat (split; [assumption|]). assumption.
 Qed.
 
-(* THE PROGRAM CALLEE LIFT (a Theorem Labs lane decision 22:36Z). A program callee of the harness (libreac_fuzz_fopen,
-   pcap_source_open / _next / _close) writes no program global, so its statement stays on the donor's ajournal; its
-   journal, started at the call state (the caller's current memory memc), extends the harness's W_journal.v
-   ajournal_gx G 0 [] for ANY global ranges G. This is the one citation the harness lanes use at those calls.
-   Proof: YC85.ajournal_sub_tok on the inner donor journal, repacked by ajournal_gx_pack with the same start memory.
-   W_journal.v's ajournal_gx_sub is not used: its footprint premise asks every callee footprint byte to be in a heap
+(* THE PROGRAM CALLEE LIFT (a Theorem Labs lane decision 22:36Z). A program callee of the harness that writes no
+   program global keeps its statement on the donor's ajournal; its
+   journal, started at the call state (the caller's current memory memc), extends the harness's W_journalG.v
+   ajournal_gx G 0 [] for ANY global ranges G. fuzz_pcap's harness lanes, for which this kit was written, cite it at
+   the call of libreac_fuzz_fopen, a callee this library does not have.
+   In this library only ajournal_gx_callee_closed_fs below applies this lemma, and no other file applies either.
+   Proof: YC85G.ajournal_sub_tok on the inner donor journal, repacked by ajournal_gx_pack with the same start memory.
+   W_journalG.v's ajournal_gx_sub is not used: its footprint premise asks every callee footprint byte to be in a heap
    block, which the sink token (address 0) of the open / close statements' footprint is not; ajournal_sub_tok asks only
-   inFP FP a \/ in_tmp_block, as YC85 does for cgif's callees. *)
+   inFP FP a \/ in_tmp_block, as cgif's YC85 does for its callees. *)
 Lemma ajournal_gx_callee : forall G STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k STK1 sp1 FP1 nf ly2 S2 W2 mem2 md2 k1,
   ajournal_gx segs B G 0 [] STK sp0 FP ly S W mem md own lyc Sc Wc memc mdc k ->
   ajournal segs B STK1 sp1 FP1 lyc Sc Wc memc mdc nf ly2 S2 W2 mem2 md2 k1 ->

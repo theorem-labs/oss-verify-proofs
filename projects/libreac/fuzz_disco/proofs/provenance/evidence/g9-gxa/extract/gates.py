@@ -196,8 +196,8 @@ def inventory_b(path):
                 die('%s: %s lists not %s occurrences' % (path, m.group(1), m.group(2)))
             moved[m.group(1)] = vals
     twin = lambda c: re.sub(r' =$', ' same', re.sub(r' \u2260$', ' differs', c))
-    rows = [['lib/B file', 'class', 'numerals changed', 'B blob', 'A donor blob', 'twin at 63064ea86fe',
-             'twin at 4c529cf6485', 'A value', 'B value', 'symbol + offset in image A', 'lines']]
+    rows = [['lib/B file', 'class', 'numerals changed', 'B blob', 'A donor blob', 'twin at internal',
+             'twin at internal', 'A value', 'B value', 'symbol + offset in image A', 'lines']]
     for f, cls, n, bb, ab, t1, t2 in inv:
         vals = moved.pop(f, [])
         if sum(len(x[3].split(',')) for x in vals) != int(n):

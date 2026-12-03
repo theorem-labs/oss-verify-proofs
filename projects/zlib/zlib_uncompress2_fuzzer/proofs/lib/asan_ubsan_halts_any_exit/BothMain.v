@@ -42,7 +42,7 @@ Definition bmain_open (en : ExecEntry) (inp : ProcInput) (w : bool) (V : nat -> 
         /\ V 3%nat = Z.of_nat (length (nth 0 (in_argv inp) [])) /\ V 7%nat = Z.of_nat (length (nth 1 (in_argv inp) []))
         /\ V 4%nat = Wpad en inp /\ V 5%nat = bv_unsigned (en_brk en) / 4096 /\ V 8%nat = bv_unsigned (in_uid inp)
         /\ V 9%nat = bv_unsigned (in_hwcap inp)
-        (* AS/MainEntry's amain_at, batch 4 rows b-e, copied *)
+        (* AS/MainEntry's amain_at, copied *)
         /\ V 11%nat = Z.of_nat (StackLayout.block_items (in_argv inp) (in_envp inp) mod 2))
     /\ Forall (mfact_ok bsegs V m) (both_mem_facts ++ both_mem_facts_w w)
     /\ Forall (pfact_ok V) (both_pure_facts ++ both_pure_facts_w w)
@@ -112,7 +112,7 @@ Section Assembly.
         { unfold progA_treeD, progA_mainD. eapply implF_ebind; [exact HD|]. intros [e ?] RNG' ms' _. destruct e. }
         split. { rewrite <- HA. destruct (equiv_PA_asan_toP_D lim Hlim D0 D2 PREAD_STAGE rsA V (en_sp en) _ _ _ en inp mo Hv Hi HMOD HP) as [_ HL]. exact HL. }
         split. { rewrite m_halted_MX. exact (bm_halted _ _ _ _ HMOD). }
-        (* port727 (rme's NodesA c2): minvA_std_fds takes the channel reader; bmodel's bm_rdr (MX keeps it) *)
+        (* (rme's NodesA c2): minvA_std_fds takes the channel reader; bmodel's bm_rdr (MX keeps it) *)
         split. { apply minvA_std_fds; [rewrite m_fds_MX; exact (bm_fds _ _ _ _ HMOD) | reflexivity | | exact (bm_rdr _ _ _ _ HMOD)].
                  rewrite m_vmmaps_MX, (bm_top _ _ _ _ HMOD). pose proof (bm_usp _ _ _ _ HMOD). unfold sp_window_lo, sp_window_hi. lia. }
         split. { rewrite <- HA. exact (progA_tsafeD V HP HAT (en_sp en) HA D2 rsA inp mo HMOD). }

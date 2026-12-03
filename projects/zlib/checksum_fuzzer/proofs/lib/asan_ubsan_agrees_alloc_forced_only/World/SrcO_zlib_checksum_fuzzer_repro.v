@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** [SrcO_zlib_checksum_fuzzer_repro]: the names that the texts of this proof library use for the memory image of the PlainOriginal build.
     Each is an alias of the repository's image of that build, [OSSVerify.zlib.checksum_fuzzer.images.PlainOriginal], which the build makes
     from the ELF file that harness.yaml pins.  This file defines nothing new. *)

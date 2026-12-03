@@ -5,15 +5,16 @@
 (* Modified by Theorem Labs, 2026-10: the malloc/free journal lemmas (aj_free_at, aj_free_at_io, aj_free_null_at, aj_free_null_at_io, aj_malloc_at, aj_malloc_at_io, aj_malloc_at04, aj_malloc_at04_io, aj_malloc, aj_free) no longer take In (call_trace0 ...) (as_universe B); the model laws get the trace length (call_trace_len) and the contracts the event bound. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/Reusable/YCbq.v, with its numbers changed; 205 of its 373 lines of code are new or changed and 3177 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/PaRt.v, with its module paths and module names changed; 145 of its 189 lines of code are new or changed and 329 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the head comment now says refuse_c.v's refuse_pre places c only in a live heap block (sa_heap, 16616 bytes), where it said refuse_pre gives only off_img c 16616, a conjunct refuse_pre does not have. *)
 (* reac-pw/fuzz_segconf, ASan+UBSan image B (fuzz_segconf.asan-ubsan, pin sha256 c3796c0b38f3...): the snprintf /
    vsnprintf step lemmas of refuse's image-B walk at a destination OFF the image (a sub-lane of a sub-lane,
    the image-B refuse walk lane, the image-B G3 walk owner, 2026-10-30). Proves no function of the binary: no symbolic execution, no machine code.
 
-   rbs_aj_snprintf_atSF and rbs_aj_vsnprintf_atSF are lib/B/Prog/refuse_pft.v's r_aj_snprintf_atSF (line 209) and
-   r_aj_vsnprintf_atSF (line 290) with exactly these changes:
+   rbs_aj_snprintf_atSF and rbs_aj_vsnprintf_atSF are lib/B/Prog/refuse_pft.v's r_aj_snprintf_atSF (line 218) and
+   r_aj_vsnprintf_atSF (line 299) with exactly these changes:
    - the premise `img_hi <= d` (the destination ABOVE the image) is replaced by `(d + n <= img_lo \/ img_hi <= d)`
      (the destination OFF the image: refuse's destination is the refusal slot of the reader's heap block c, and
-     refuse_c.v's refuse_pre gives only `off_img c 16616`, so the block may lie below the image too);
+     refuse_c.v's refuse_pre places c only in a live heap block, `sa_heap B ly S c seg_spec.SEG_C_SIZE` (16616 bytes), so the block may lie below the image too);
    - the premises `img_lo <= gotw` and `img_lo <= guard` are added next to `0 <= img_lo`;
    - every other premise, in the same order, and the conclusion are unchanged.
    The row texts (RtPFCmd.cmd_asnprintf_realizes, RtPFSeg.seg_avsnprintf_icpt_realizes) ask only
@@ -163,7 +164,7 @@ Forall (zdisjoint (ap, 8 * Z.of_nat (length ws))) (snp_out K (spZ regsT) d (sn_l
 FF (aview segs (w_H W) memT) (snp_out K (spZ regsT) d (sn_len (n - 1) T)) f ws T ->
 Z.of_nat (length T) < 2 ^ 31 - 1 ->
 RtDefs.rt_rom_view segs B W memT ->
-(* the four premises row 5's text (RtPFSeg.v:211-218) adds: the arguments at or above the call's sp, the destination
+(* the four premises row 5's text (RtPFSeg.v:220-227) adds: the arguments at or above the call's sp, the destination
    below the window or above the arguments, the arguments below 2 ^ 47, the destination's slack word *)
 sp0 + o <= ap -> (d + n <= sp0 + o - K \/ ap + 8 * Z.of_nat (length ws) <= d) -> ap + 8 * Z.of_nat (length ws) <= 2 ^ 47 ->
 amem_range d (n + 8) ->

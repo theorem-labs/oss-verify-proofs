@@ -1,0 +1,88 @@
+(** * M0J.DTotShiftS — W3, the S5 / DS half (            ,           ;           s2): S5's [deflate_core]
+      ([Z.Deflate], the bridge's [SDfl]) commutes with "add d to total_out" modulo 2^64.
+
+    r2 (PROVED): the statement of r1 (        , reviewed FITS by                      ) unchanged; the proof is
+    M0J.DTotShiftC.sh_deflate_core (kit DTotShiftK, parts DTotShiftT / L / B / C, every function of Z/Trees,
+    Z/DeflateLz, Z/DeflateBlk and Z/Deflate's deflate_core commuting with the shift).
+
+    [shiftS d s] adds [d] to the stream's [total_out] under [wrap64], as the C's [uLong] does.  zlib's deflate never
+    reads [total_out] except to add to it ([flush_pending], the two stored-block copies: [DeflateLz] l.298,
+    [DeflateBlk] l.72 / l.83), so one call from a shifted state is the shifted call: the same return code and every
+    other field equal.  No range premise: [wrap64] is [mod 2^64] on all of Z.
+
+    The rebasing use (the meeting point with               's RD half): for a state [s] whose total_out is in
+    [0, 2^64), [s = shiftS T (tz s)] with [T] its total_out ([tz] zeroes it), so [ds_core_rebase] runs the call
+    at total_out 0, where the bridge's no-wrap premise [0 + room + 2^17 < 2^64] holds, and shifts the result back.
+    [TSH] is the same fact as a relation, in the shape of the RD half ([RSH d t t']: equal apart from zs_totalout,
+    and zs_totalout t' = zs_totalout t + d). *)
+
+From Stdlib Require Import ZArith Lia.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require DeflateState Deflate.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTotShiftC.
+Module DS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z.DeflateState.
+Module SDfl := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z.Deflate.
+
+Local Open Scope Z_scope.
+
+(** ** 1. The shift *)
+
+Definition shiftS (d : Z) (s : DS.deflate_state) : DS.deflate_state :=
+  DS.set_strm s (DS.cset_total_out (DS.ds_strm s) (wrap64 (DS.cs_total_out (DS.ds_strm s) + d))).
+
+Definition tz (s : DS.deflate_state) : DS.deflate_state :=
+  DS.set_strm s (DS.cset_total_out (DS.ds_strm s) 0).
+
+(** ** 2. THE STATEMENT *)
+
+Theorem ds_core_shift : forall d s fl,
+  SDfl.deflate_core (shiftS d s) fl = (shiftS d (fst (SDfl.deflate_core s fl)), snd (SDfl.deflate_core s fl)).
+Proof. intros d s fl. exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTotShiftC.sh_deflate_core d s fl). Qed.
+
+(** ** 3. Its two consumer faces (proved from section 2) *)
+
+Lemma wrap64_mod : forall x, wrap64 x = x mod 2 ^ 64.
+Proof.
+  intros x. unfold wrap64. change 18446744073709551615 with (Z.ones 64). apply Z.land_ones. lia.
+Qed.
+
+Lemma tz_shift : forall s, 0 <= DS.cs_total_out (DS.ds_strm s) < 2 ^ 64 ->
+  shiftS (DS.cs_total_out (DS.ds_strm s)) (tz s) = s.
+Proof.
+  intros s H. unfold shiftS, tz.
+  replace (wrap64 (DS.cs_total_out (DS.ds_strm (DS.set_strm s (DS.cset_total_out (DS.ds_strm s) 0)))
+                   + DS.cs_total_out (DS.ds_strm s)))
+    with (DS.cs_total_out (DS.ds_strm s)).
+  - destruct s; destruct ds_strm; reflexivity.
+  - cbn [DS.ds_strm DS.set_strm DS.cs_total_out DS.cset_total_out].
+    rewrite wrap64_mod, Z.add_0_l, Z.mod_small by exact H. reflexivity.
+Qed.
+
+(** the rebasing instance: the call at total_out 0, shifted back *)
+Corollary ds_core_rebase : forall s fl, 0 <= DS.cs_total_out (DS.ds_strm s) < 2 ^ 64 ->
+  SDfl.deflate_core s fl
+  = (shiftS (DS.cs_total_out (DS.ds_strm s)) (fst (SDfl.deflate_core (tz s) fl)), snd (SDfl.deflate_core (tz s) fl)).
+Proof.
+  intros s fl H. rewrite <- (ds_core_shift (DS.cs_total_out (DS.ds_strm s)) (tz s) fl).
+  rewrite (tz_shift s H). reflexivity.
+Qed.
+
+(** the relational face, in the RD half's shape *)
+Definition TSH (d : Z) (s s' : DS.deflate_state) : Prop :=
+  tz s' = tz s /\ DS.cs_total_out (DS.ds_strm s') = wrap64 (DS.cs_total_out (DS.ds_strm s) + d).
+
+Lemma tsh_shift : forall d s s', TSH d s s' -> s' = shiftS d s.
+Proof.
+  intros d s s' (E & T).
+  assert (Hs' : s' = DS.set_strm (tz s') (DS.cset_total_out (DS.ds_strm (tz s')) (DS.cs_total_out (DS.ds_strm s'))))
+    by (destruct s'; destruct ds_strm; reflexivity).
+  rewrite Hs', E, T. reflexivity.
+Qed.
+
+Corollary ds_core_tsh : forall d s s' fl, TSH d s s' ->
+  snd (SDfl.deflate_core s' fl) = snd (SDfl.deflate_core s fl)
+  /\ TSH d (fst (SDfl.deflate_core s fl)) (fst (SDfl.deflate_core s' fl)).
+Proof.
+  intros d s s' fl H. rewrite (tsh_shift d s s' H), ds_core_shift. cbn [fst snd].
+  split; [reflexivity|]. split; reflexivity.
+Qed.

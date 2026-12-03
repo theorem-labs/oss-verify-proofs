@@ -1,0 +1,233 @@
+(* SPDX-License-Identifier: MIT *)
+Require OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.Zd.ZdInitOkA2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_hookStmt.
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState.
+Import -(notations) DslBytes DslState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require Prog ZIface DeflateState Deflate DeflInitLib DeflateApi2 DeflateLz Trees Api14.
+Import -(notations) ZIface DeflateState DeflateLz Trees.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require DslZlibS.
+Import -(notations) DslZlibS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require AddrAS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From Stdlib Require Import Sorting.Permutation.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge Walk Arr RunConst Frame.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Monad.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require AsanCtrl AsanEmbed.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require ITreeAU2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.LibA Require Import ExecF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import DASImg. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ShadowA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import StackA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import RTlsA. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DUA Require Import ModelA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require Import ImplA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA DeflPremA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import LayoutA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AUB21 Require Ck6aStmtF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.E1 Require Import DSLayout.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require ZRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require LibRepA LibRepAP A_zallocA BlkFactsKA A_u32.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_hookStmtS A_hookFS A_i2wStmt ZiRepLawsA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require ZdRepA ZdStmtA A_diStmtS A_di5FS A_d2wStmt ZdInitRstA ZdInitRsA4 ZdInitOkA1.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU Require ZtInvU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Zd Require ZdInitModelU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Zd Require ZdInitOkU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Zd Require ZdInitRepU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Zd Require ZdInitCellU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DU.Zd Require ZdDeqInitU. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Zd Require ZdReset2U. From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DU.Zd Require ZdResetU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DU.Sp Require A_deffInitU.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import VmRepA ZHooksD ArmSpecA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.    
+Import ListNotations.
+Open Scope Z_scope.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+
+#[local] Abbreviation aptrA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanCtrl.aptr.
+#[local] Abbreviation DS := (dstate aptrA DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation ablock := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablock.
+#[local] Abbreviation alayout := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.alayout.
+#[local] Abbreviation ablk3 := (aptrA * Z * Z)%type.
+#[local] Abbreviation al_top := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.al_top.
+#[local] Abbreviation mem := (word -> option byte).
+Local Notation wz z := (Z_to_bv 64 z).
+
+ 
+Lemma aef_cells_munchI : forall W (m m' : word -> option byte) (d : DS),
+  aef_cells psegsAS PAEF_BLOCK PAEF_EXT m d -> munch W m m' -> wmono psegsAS m m' ->
+  (forall X n, (PAEF_BLOCK <= X /\ X + n <= PAEF_BLOCK + 24) \/ (PAEF_EXT <= X /\ X + n <= PAEF_EXT + 4096) -> disjoint_from W X n) ->
+  aef_cells psegsAS PAEF_BLOCK PAEF_EXT m' d.
+Proof.
+  intros W m m' d (A1 & A2 & A3 & (rest & RL & A4)) MU WM DJ.
+  split; [eapply rw_cells_transport; [exact A1| exact MU| exact WM| apply DJ; left; cbn; lia]|].
+  split; [eapply rw_cells_transport; [exact A2| exact MU| exact WM| apply DJ; left; cbn; lia]|].
+  split; [eapply rw_cells_transport; [exact A3| exact MU| exact WM| apply DJ; left; cbn; lia]|].
+  exists rest. split; [exact RL|]. eapply rw_cells_transport; [exact A4| exact MU| exact WM| apply DJ; right; match goal with |- context [Z.of_nat (cells_size [CB 4096 ?bs])] => change (Z.of_nat (cells_size [CB 4096 bs])) with 4096 end; lia].
+Qed.
+
+ 
+Lemma srep_at_HAA : forall za zf hdr m L HA HA' pv z ds S p, ds_gzhead ds = 0 ->
+  OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA_at_hz za zf hdr m L HA pv z ds S p 0 -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd.ZdRepA.srep_defA_at_hz za zf hdr m L HA' pv z ds S p 0.
+Proof.
+  intros za zf hdr m L HA HA' pv z ds S p G (ZS & PS & S0 & S8 & SH & GZ & R).
+  refine (conj ZS (conj PS (conj S0 (conj S8 (conj SH (conj _ R)))))). rewrite G. unfold ZRepA.gzh_addrA. reflexivity.
+Qed.
+
+ 
+Definition lm_twinA := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.Zd.ZdInitOkA2.lm_twinA.
+
+Definition lm_twin14A := OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.D17b.DUA.Tr2.Zd.ZdInitOkA2.lm_twin14A.
+
+Lemma nodup_app_notinA {X : Type} : forall (l1 l2 : list X) x, List.NoDup (l1 ++ l2) -> In x l1 -> In x l2 -> False.
+Proof.
+  induction l1 as [|y l1 IH]; intros l2 x ND H1 H2; [destruct H1|].
+  cbn [app] in ND. apply NoDup_cons_iff in ND as [NI ND].
+  destruct H1 as [<-|H1]; [apply NI; apply in_or_app; right; exact H2| exact (IH l2 x ND H1 H2)].
+Qed.
+
+ 
+Section NewBlk.
+  Context {rc : runConstT}.
+  Variable AI : OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AMallocIface.
+  Local Notation AHEAPa := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AHEAP AI).
+  Local Notation CI := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aci AI).
+  #[local] Abbreviation aclient := (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aclient_addr CI).
+
+  Lemma in_oldA : forall (NL OB : list ablk3) (FK : list ablock) b,
+    In b (map to_ablock OB ++ FK) -> In b (map to_ablock (NL ++ OB) ++ FK).
+  Proof. intros NL OB FK b Hb. rewrite map_app, <- app_assoc. apply in_or_app. right. exact Hb. Qed.
+
+   
+  Lemma blk_bandA : forall L RNG st LB (m : mem) (blk : ablk3) x, AHEAPa L RNG st LB m -> In (to_ablock blk) LB ->
+    SHB <= x < HIGHMEM_LO -> ~ (ab3_addr blk <= x < ab3_addr blk + ab3_size blk).
+  Proof.
+    intros L RNG st LB m [[p A] k] x HP IN X R. unfold to_ablock, ab3_addr, ab3_size in IN, R. cbn [fst snd] in IN, R.
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_block AI _ _ _ _ _ p A k HP IN)
+      as (_ & (ABK & _) & _).
+    unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.KLS,
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in ABK.
+    unfold SHB, HIGHMEM_LO in X. lia.
+  Qed.
+
+   
+  Lemma aclient_split2A : forall L RNG st (NL OB : list ablk3) (FK : list ablock) (m : mem) SP a,
+    AHEAPa L RNG st (map to_ablock (NL ++ OB) ++ FK) m -> aclient (map to_ablock OB ++ FK) SP a -> SP <= a \/ a < ATOP.
+  Proof.
+    intros L RNG st NL OB FK m SP a HP X. pose proof (@ATOP_lo rc) as AL.
+    destruct X as [X|[X|[X|X]]]; [left; lia| right| right| right].
+    - destruct X as (iv & Hiv & R). pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_aci_img AI iv Hiv) as B.
+      unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in B. lia.
+    - destruct X as (b & Hb & R).
+      pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_block_bounds AI _ _ _ _ _ _ HP (in_oldA NL OB FK b Hb))
+        as (_ & _ & B). lia.
+    - destruct X as (a' & Ha' & ->).
+      assert (A47 : a' < 2^47).
+      { destruct Ha' as [Ha'|[(iv & Hiv & R)|(cls & A & n & Hin & R)]]; [lia| |].
+        - pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_aci_img AI iv Hiv) as B.
+          unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in B. lia.
+        - pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_block_bounds AI _ _ _ _ _ _ HP
+                        (in_oldA NL OB FK _ Hin)) as (_ & _ & B).
+          cbn in B. lia. }
+      unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanEmbed.shad, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanEmbed.ASHOFF.
+      rewrite Z.shiftr_div_pow2 by lia. Z.div_mod_to_equations. lia.
+  Qed.
+
+   
+  Lemma newblk_not_clientA : forall L RNG st (NL OB : list ablk3) (FK : list ablock) (m : mem) p A k SP a,
+    AHEAPa L RNG st (map to_ablock (NL ++ OB) ++ FK) m -> In (p, A, k) NL -> ATOP <= SP -> A <= a < A + k ->
+    ~ aclient (map to_ablock OB ++ FK) SP a.
+  Proof.
+    intros L RNG st NL OB FK m p A k SP a HP IN SPT R HC.
+    pose proof (@ATOP_lo rc) as AL. pose proof (@ATOP_hi rc) as AH.
+    assert (INB : In (to_ablock (p, A, k)) (map to_ablock (NL ++ OB) ++ FK))
+      by (apply in_or_app; left; apply in_map; apply in_or_app; left; exact IN).
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_block AI _ _ _ _ _ p A k HP INB)
+      as (_ & (ABK & _) & _).
+    pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_block_bounds AI _ _ _ _ _ _ HP INB) as (_ & _ & BT).
+    unfold to_ablock in BT. cbn in BT.
+    unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ablk, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.KLS,
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in ABK.
+    destruct HC as [X|[X|[X|X]]].
+    - lia.
+    - destruct X as (iv & Hiv & R'). pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_aci_img AI iv Hiv) as B.
+      unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in B. lia.
+    - destruct X as (bb & Hbb & R').
+      pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_blocks_nodup AI _ _ _ _ _ HP) as ND.
+      assert (NE : to_ablock (p, A, k) <> bb).
+      { intros <-. rewrite map_app, <- app_assoc in ND.
+        apply (nodup_app_notinA (map to_ablock NL) (map to_ablock OB ++ FK) (to_ablock (p, A, k)) ND); [| exact Hbb].
+        apply in_map. exact IN. }
+      pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_blocks_disjoint AI _ _ _ _ _ _ _ HP INB
+                    (in_oldA NL OB FK bb Hbb) NE) as DJ.
+      unfold to_ablock in DJ. cbn [fst snd OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ab_addr
+                                    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.ab_size] in DJ.
+      lia.
+    - destruct X as (a' & Ha' & ->).
+      assert (A47 : 0 <= a' < 2^47).
+      { destruct Ha' as [Ha'|[(iv & Hiv & R')|(cls & A1 & n1 & Hin & R')]]; [lia| |].
+        - pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_aci_img AI iv Hiv) as B.
+          pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_aci_lo AI iv Hiv) as B'.
+          unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in B. lia.
+        - pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.AI_block_bounds AI _ _ _ _ _ _ HP
+                        (in_oldA NL OB FK _ Hin)) as (B0 & _ & B).
+          cbn in B0, B. unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.AIMG_HI in B0. lia. }
+      unfold OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanEmbed.shad, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanEmbed.ASHOFF in R.
+      rewrite Z.shiftr_div_pow2 in R by lia. Z.div_mod_to_equations. lia.
+  Qed.
+
+  
+
+  Definition kiv (NL : list ablk3) (pv SP : Z) (iv : Z * Z) : Prop :=
+    (exists p A k, In (p, A, k) NL /\ A <= fst iv /\ snd iv <= A + k)
+    \/ (pv <= fst iv /\ snd iv <= pv + 112) \/ (ATOP <= fst iv /\ snd iv <= SP).
+
+   
+  Lemma munch_keep_newA : forall L RNG st (NL OB : list ablk3) (FK : list ablock) (mh m m' : mem) W SP pv a,
+    AHEAPa L RNG st (map to_ablock (NL ++ OB) ++ FK) mh -> ATOP <= SP -> munch W m m' -> Forall (kiv NL pv SP) W ->
+    0 <= a < 2^64 -> aclient (map to_ablock OB ++ FK) SP a -> ~ (pv <= a < pv + 112) ->
+    m' (wa a) = m (wa a).
+  Proof.
+    intros L RNG st NL OB FK mh m m' W SP pv a HP SPT MU FW Ha HC NP.
+    apply MU. rewrite Mem.wa_unsigned by lia. clear MU.
+    pose proof (aclient_split2A L RNG st NL OB FK mh SP a HP HC) as SPL.
+    induction FW as [|[l h] W' Hiv FW' IH]; cbn [outside]; [exact I|]. split; [|exact IH].
+    unfold kiv in Hiv. cbn [fst snd] in Hiv. intros R.
+    destruct Hiv as [(p & A & k & IN & B1 & B2)|[(B1 & B2)|(B1 & B2)]].
+    - exact (newblk_not_clientA L RNG st NL OB FK mh p A k SP a HP IN SPT ltac:(lia) HC).
+    - apply NP. lia.
+    - lia.
+  Qed.
+
+   
+  Lemma shadow_client2A : forall LB SP a, ATOP <= a < 2^47 -> aclient LB SP (shadow_of a).
+  Proof.
+    intros LB SP a Ha. right; right; right. exists a. split; [left; exact Ha|].
+    unfold shadow_of, SHB, OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanEmbed.shad,
+      OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification.AsanEmbed.ASHOFF.
+    lia.
+  Qed.
+
+  Lemma aclient_lower2A : forall LB SP SP' a, SP' <= SP -> aclient LB SP a -> aclient LB SP' a.
+  Proof. intros LB SP SP' a H [X|X]; [left; lia| right; exact X]. Qed.
+
+  
+
+  Lemma aef_cells_presO : forall LB SP (m m' : mem) (d : DS),
+    aef_cells psegsAS PAEF_BLOCK PAEF_EXT m d -> OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.A_hookStmt.hook_ciA CI ->
+    OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.AMalloc_iface.aheap_pres CI LB SP m m' ->
+    aef_cells psegsAS PAEF_BLOCK PAEF_EXT m' d.
+  Proof.
+    intros LB SP m m' d (A1 & A2 & A3 & (rest & RL & A4)) (_ & (iv1 & Hiv1 & I1 & I2) & (iv2 & Hiv2 & J1 & J2)) PR.
+    assert (K : forall X cs, rw_cells psegsAS m X cs ->
+              (forall x, X <= x < X + Z.of_nat (cells_size cs) ->
+                         OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW.ABase.in_ranges CI x) ->
+              rw_cells psegsAS m' X cs).
+    { intros X cs H HX. pose proof H as [_ (W0 & W1 & _)].
+      eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi.ZiRepLawsA.rw_cells_keepK; [exact H|].
+      intros x R. exact (proj1 (PR x ltac:(lia) (or_intror (or_introl (HX x R))))). }
+    unfold PAEF_BLOCK, PAEF_EXT, PAEF_EXT_MAX in *.
+    split; [apply K; [exact A1|]; intros x Hx; exists iv1; cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat] in Hx;
+            split; [exact Hiv1| lia]|].
+    split; [apply K; [exact A2|]; intros x Hx; exists iv1;
+            cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in Hx; split; [exact Hiv1| lia]|].
+    split; [apply K; [exact A3|]; intros x Hx; exists iv1;
+            cbn [cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in Hx; split; [exact Hiv1| lia]|].
+    exists rest. split; [exact RL|]. apply K; [exact A4|]. intros x Hx. exists iv2.
+    first [ (match type of Hx with context [Z.of_nat (cells_size [CB 4096 ?bs])] => change (Z.of_nat (cells_size [CB 4096 bs])) with 4096 in Hx end) | (cbn [cells_size csize Nat.add] in Hx; change (Z.of_nat 4096) with 4096 in Hx) ]. split; [exact Hiv2| lia].
+  Qed.
+End NewBlk.

@@ -1,5 +1,8 @@
-(* AS/AsanStartupCert2 = our text + 's own edits to theories/Common/AsanStartupCert2.v, 3-way merged (proposal md5 ); the old text is kept aside *)
-(* certificate 2 (the hand-off to the main body) at , for both rseq values (r = 0 / 1). *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
+(* AS/AsanStartupCert2: this library's text, with the edits that linux-process-semantics made to theories/Common/AsanStartupCert2.v *)
+(* certificate 2 (the hand-off to the main body), for both rseq values (r = 0 / 1). *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.checksum_fuzzer.lib.asan_halts_any_exit.AS Require Import AxSymExec3 AsanPlanCore AsanPlan AsanPlanSound AsanPlanImages AsanInit AsanNodesWJoin AsanStartup StartupPlanAsan StartupHSAsan StartupPlan2Asan StartupHS2Asan AsanStartupCert AsanRenum StartupHSAsan727.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

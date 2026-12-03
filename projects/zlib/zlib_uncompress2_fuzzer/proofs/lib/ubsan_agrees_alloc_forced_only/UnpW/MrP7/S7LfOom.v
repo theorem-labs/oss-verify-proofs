@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -146,7 +148,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
       unfold t_die, W;
       apply (stdio_call_sound vals ebs sr kn R M model res [] msg_oom
                (t_exit (exit_code 2) fs) HR HK (eq_trans (f_equal (fun n => stdio_call n sr kn) HL) RES_EQ));
-      (* a worker (A1): [res] is now an application of a threaded definition; unfold its head constant *)
+      (* [res] is now an application of a threaded definition; unfold its head constant *)
       (let rec hd t := lazymatch t with ?f _ => hd f | _ => constr:(t) end in
        let h := hd res in cbn [sc_f sc_fd sc_ret sc_wb sc_wp sc_bufp sc_bufsz sc_s sc_l sc_sp sc_sr sc_kn h]);
       change (Z.of_nat (length msg_oom)) with 19%Z; change (Z.of_nat (@length byte [])) with 0%Z;
@@ -167,7 +169,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
                    _ _ 0x10320 19 HK eq_refl) by (cbn; lia);
         apply S7PilotOOM.msg_oom_img
       | apply FD2
-      | (* a worker port727 (): LibWritev's channel-reader premise (the section's Hrdr) *)
+      | (* LibWritev's channel-reader premise (the section's Hrdr) *)
         first [reflexivity | assumption]
       | first [reflexivity | assumption]
       | first [reflexivity | assumption]
@@ -195,7 +197,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
 (* [comment removed for export] *)
 
 Section OomTail.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable sp0 : word.
   Variable BL : list (list byte).
   Variable model : Model.
@@ -203,7 +205,7 @@ Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
   Hypothesis Hh : m_halted model = None.
   Hypothesis Hlazy : m_vm_lazy model = [].
   Hypothesis Hfd2 : fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)).
-  (* a worker port727 (): the launch's channel reader (LibWritev's premise), form (B). *)
+  (* the launch's channel reader (LibWritev's premise), form (B). *)
   Hypothesis Hrdr : m_channel_reader model = true.
 
   Let SPlo : (0x7fff80000000 <= bv_unsigned sp0)%Z := proj1 Hvsp.

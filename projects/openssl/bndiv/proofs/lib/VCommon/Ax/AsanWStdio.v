@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the channel-reader premise `Hcr` for writev, in Section L and stdio_write_loop; the syscall post-state's cleared reservation, via SWF_setx_none). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -113,7 +114,7 @@ Hypothesis Hs6_0 : rg ms0 22 = Z_to_bv 64 tot0.
    (LPS@75d69e00 Sys/Fs/ReadWrite.v:1708), so rzc_writev_wall_nl now carries
    `m_channel_reader model = true` as its SECOND premise (AsanWWritev.v:256) and the
    two calls below would otherwise hand `Hh : m_halted model = None` to the reader
-   slot.  It is DISCHARGED, not assumed: AxEntryS's init_rdr (:646) proves it at the
+   slot.  It is DISCHARGED, not assumed: AxEntryS's init_rdr (:648) proves it at the
    launch from this tree's own input. *)
 Hypothesis Hcr : m_channel_reader model = true.
 Hypothesis HK : forall ms', SWF ms0 ms' iovp0 (iovp0 + 16 * cnt0) -> ms_pc_val ms' = pcw b 0x94 ->
@@ -439,7 +440,7 @@ Proof.
      SWF_setx's `r = ms_resv S` no longer closes by reflexivity.  SWF_setx_none
      (AsanWSw.v:117) is the same lemma for that slot; the SWF record already carries
      the None disjunct.  Ported from openssl/bignum, kernel-confirmed there at
-     a farm round's build. *)
+     a build-cluster round's build. *)
   all: assert (HS2 : SWF ms0 S2 iovp0 (iovp0 + 16 * cnt0))
         by (eapply SWF_FR1; [| exact (conj F1 (conj F2 (conj F3 (conj F4 (conj F5 (conj F6 F7)))))) | cbn [In CLOB]; intros r [->|[]]; inclob];
             eapply SWF_setx_none; [eapply SWF_setx_none; [exact Hswf | inclob | reflexivity] | inclob | reflexivity]).
@@ -595,7 +596,7 @@ Theorem stdio_write_loop :
          (ents : list (word * word)) (bss : list (list byte)),
   ms_svc_pending ms = None -> ms_rom ms = seg_rom segs -> ms_pc_val ms = pcw b 0x88 ->
   m_halted model = None ->
-  (* NEW, see the Hcr hypothesis of Section L at :117. *)
+  (* NEW, see the Hcr hypothesis of Section L at :119. *)
   m_channel_reader model = true ->
   rg ms 17 = Z_to_bv 64 66 -> rg ms 10 = Z_to_bv 64 fd ->
   rg ms 11 = Z_to_bv 64 iovp -> rg ms 19 = Z_to_bv 64 iovp ->

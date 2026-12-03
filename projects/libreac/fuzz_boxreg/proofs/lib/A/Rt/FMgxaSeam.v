@@ -2,14 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/cgif/cgif_file_fuzzer/lib/A/AE2y.v, with its module paths and module names changed; 452 of its 508 lines of code are new or changed and 648 lines of the source are left out. *)
-(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v (a working branch 7e395de08f5) to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's 7e395de08f5 -> 3e35620c52e change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
+(* Modified by Theorem Labs, 2026-10: relocated from omx-clap-core/fuzz_manifest lib/A/FMgxaSeam.v to libreac/fuzz_boxreg.asan: module paths changed; 25 address numerals relocated (port_addr_check 5033540ba83b predict mode, symbol + offset); re-pointed Requires: FMupoison -> lib.A.Rt, FMsnprintfPf -> lib.A.Rt, FMsnprintfShared -> lib.A.Rt, FMsnprintfSx -> lib.A.Rt, FMgxaSeamNorm / FMgxaSeamReady and the FMgxaSeam* kit -> lib.A.Rt; name TfibSyms -> BoxregSyms (1x; boxreg's lib/A/AF0m.v record); GXA symbol keys 0x22e18 / 0x34288 / 0x1029e kept (keys of boxreg lib/A/RT_IImgA.v A_exact :70 / :72, not fm addresses). fm's change of this file applied (git diff of lib/A/FMgxaSeam.v: GXA (5) in READY, then READY at the per-call store FMgxaSeamNorm.cjnormv ly R over the carve-out list NM.seam_R with FMgxaSeamReady's stack_hull / prefix_hull; the one address numeral in the change is the kept key 0x1029e, port_addr_check 0767e70e074a predict UNRESOLVED-SOURCE). *)
 (* THE GXA SEAM AT MUSL VFPRINTF, ASSEMBLED: fuzz_boxreg.asan's musl vfprintf (0x8e9c0 = sym 0x7f000400) realizes
    the shared vfprintf contract in its final GXA form (sh_avfprintf_icpt_realizesUx, the one definition,
-   in a Theorem Labs lane's lib/A/FMsnprintfSx.v, a working branch 00daeaf3796).
+   in a Theorem Labs lane's lib/A/FMsnprintfSx.v).
 
    Nothing here walks a machine step.  The walk is the released, unguarded GXA theorem at fm.asan
    (FMgxaSeamCall.v seam_vfprintf_a, lib/CJ/RL/GXA/G_vfprintf_snf.v vfprintf_snf_a_stmt, from
-   a working branch efa2842e125); this file feeds it the contract's premises and reads its post back:
+   a commit); this file feeds it the contract's premises and reads its post back:
    - the arguments: GXA's (Fp CK D N OM bufp A VA dn fmt slots args lo canary r o) are the contract's
      (fp cp s0 n0 |T| bp f ap (sn_len n0 T) (fmtb ++ [0]) (map w64 ws) (map pt_parg args0) (sp - K)
      (w64 cval) |T| T); the format, its pieces and its arguments come from pf_family_ro;

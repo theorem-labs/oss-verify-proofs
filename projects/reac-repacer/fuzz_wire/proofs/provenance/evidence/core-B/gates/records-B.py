@@ -49,7 +49,7 @@ shutil.copy(f'{g}/decval-B.tsv', f'{out}/byvalue-rows.tsv')
 with open(f'{out}/settings-count.txt', 'w') as fh:
     for tag, p in (('the 372 files of the run of record (stage-out)', 'v10-run.out'),
                    ('the 247 of them written from this run, as committed (post-steps applied)', 'v10-mine.out'),
-                   ("fuzz_grant's released counterparts of the 372 (recipes 4f87de75d67)", 'v10-grantB-counterparts.out')):
+                   ("fuzz_grant's released counterparts of the 372 (recipes internal)", 'v10-grantB-counterparts.out')):
         fh.write(f'# {tag}\n' + '\n'.join(keep(f'{g}/{p}', lambda l: l.startswith(('SUMMARY', 'TOOL')))) + '\n')
 for f in sorted(os.listdir(out)):
     t = open(f'{out}/{f}').read()

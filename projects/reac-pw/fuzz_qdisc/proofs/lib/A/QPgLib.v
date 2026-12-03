@@ -27,6 +27,7 @@
    - LEAF: fuzz_qdisc's harness writes no file, so the shape's LIBK pl fs K = K (LL 0 fs []) holds by
      eq_refl at AgreeQdisc.ag_sil_shape (ZTraceSpec.checksum_shape), as knock's does. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its line references point at the lines they name; the comment on qdisc_ROB now gives the first PT_LOAD's end as 0x2e9e4, where it said 0x2f9e4; the comment on the two .rodata cells now says no Tfib_owned_static row holds them, each row checked, where it said every row starts at or above 0x975c0; and the bridge's comment now says lib/A/AD1q.v takes ACfn.tfib_lib_contract_x_all (AD1m.v and AD1p.v at one FPState) and lib/A/AD2o.v gives it, where it said lib/A/AD2f.v, AD1m.v and AD2o.v take it. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -45,7 +46,7 @@ From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.A Require AD1u ACfn.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YCbp.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require Import YM05.
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YI5b.
-(* SINK-HEAD GUARD (knock A/APgLib.v:59-67): this file's load closure carries the plain build's
+(* SINK-HEAD GUARD (knock A/APgLib.v:60-68): this file's load closure carries the plain build's
    `#[global] Instance src0_sink_head` (Reusable/YI5b.v:12). It is removed, #[global], so no
    {SK : YI16.sink_head} is ever inferred here or in a file that loads this one; lib/A/AE2k.v's
    tfib_sink_head is passed by name at every SK use. *)
@@ -86,7 +87,7 @@ Definition qdisc_lib_contract_x_all {rc : YM05.RunCeil} {LS : lib_shape} (B : as
 (XM_LIB XN_LIB : Z -> Z) (RLO RHI : Z) : Prop :=
 forall fx : YK11.FPState, @qdisc_lib_contract_x fx rc LS B MT XM_LIB XN_LIB RLO RHI.
 
-(* ============================== journal facts [knock A/APgLib.v:126-168] ============================== *)
+(* ============================== journal facts [knock A/APgLib.v:127-169] ============================== *)
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 Variable SK : YI16.sink_head.
 Section e.
@@ -133,10 +134,10 @@ End d.
    image's RO_LO / RO_HI it is exactly lib/A/ACeh.v's arodata_ok, which the walk takes *)
 Lemma qd_rod_of_P : forall B rd, arodata_okP tfibsegs RO_LO RO_HI B rd -> arodata_ok B rd.
 Proof. intros B rd H a Ha. apply H. exact Ha. Qed.
-(* in_ro_tfa lies below the sink head A_ofl_head 0x5f0f08 (lib/A/AE2k.v:27, 36): its read-only segments
-   are the first two PT_LOADs, which end at 0x2f9e4 and 0x94330, and its second disjunct is 0x95368 ..
-   0x965c0 (lib/A/ACeh.v:48-50). lib/A/QPgMain2.v and QPgMain3.v carry arodata_ok along the journal with
-   ACeh.arodata_ok_journal, which needs this; knock needed no instance (its APgLib.v:21). Local, so the
+(* in_ro_tfa lies below the sink head A_ofl_head 0x5f0f08 (lib/A/AE2k.v:28, 37): its read-only segments
+   are the first two PT_LOADs, which end at 0x2e9e4 and 0x94330, and its second disjunct is 0x95368 ..
+   0x965c0 (lib/A/ACeh.v:61-63). lib/A/QPgMain2.v and QPgMain3.v carry arodata_ok along the journal with
+   ACeh.arodata_ok_journal, which needs this; knock needed no instance (its APgLib.v:22). Local, so the
    statement of qdisc_lib_x_all does not change. *)
 #[local] Instance qdisc_ROB : @ACeh.ro_tfa_below_ofl tfib_sink_head.
 Proof.
@@ -148,7 +149,7 @@ lazymatch type of Hr with ?lo <= a < ?hi =>
 let l := eval vm_compute in lo in let h := eval vm_compute in hi in change (l <= a < h) in Hr end; lia.
 Qed.
 
-(* ============================== the proof [knock A/APgLib.v:170-243] ============================== *)
+(* ============================== the proof [knock A/APgLib.v:171-244] ============================== *)
 Section g. Context {fx : YK11.FPState} {rc : YM05.RunCeil} {LS : lib_shape}.
 Section h.
 Variable B : asyms.
@@ -241,8 +242,8 @@ constructor; try reflexivity.
   let b := eval vm_compute in (Z.of_N (seg_base Asan.Asan_segment_003)) in
   let z := eval vm_compute in (Z.of_N (seg_size Asan.Asan_segment_003)) in
   change (b <= a < b + z); lia.
-- (* the two .rodata cells the program reads, 0x10350 and the frame-rate table 0x20c80, are neither
-     owned-static (every Tfib_owned_static row starts at or above 0x975c0) nor errno *)
+- (* the two .rodata cells the program reads, 0x10350 and the frame-rate table 0x20c80 .. 0x20c98, are in no
+     Tfib_owned_static row (each row is checked: the nearest, (0x20c98, 0x28), starts at the table's end) nor errno *)
   intros a Ha. cbn [as_owned_static as_errno TfibB]. unfold Tfib_owned_static, TFIB_ERRNO, lib_const_addr in *.
   split; [|lia]. intros HEx. apply Exists_exists in HEx as (r & Hr & Hin). unfold in_zr in Hin.
   repeat (destruct Hr as [<-|Hr]; [cbn [fst snd] in Hin; lia|]). destruct Hr.
@@ -262,12 +263,12 @@ XL0 XL0_HXL LEAF).
 Qed.
 End f.
 
-(* ============================== the bridge to the core's contract [knock A/APgLib.v:315-371] ==========
-   The core (lib/A/AD2f.v, AD1m.v) and lib/A/AD2o.v take ACfn.tfib_lib_contract_x_all. The two texts are
-   the same with ACfn's constants for ACfm's: A_LLVMF, RA_LLVMF, A_EMPTY, LIVE_LIB and LLVMF_STK are equal
-   in both (qdisc_consts), and EV_LIB is 2000 in ACfn and 0 in ACfm (qdisc_ev). So ACfn's pre gives this
-   file's pre and this file's post gives ACfn's, at the same B MT XM_LIB XN_LIB RLO RHI. ACfn is Required,
-   not Imported, so its names keep the ACfn prefix. *)
+(* ============================== the bridge to the core's contract [knock A/APgLib.v:316-372] ==========
+   The core (lib/A/AD1q.v; AD1m.v and AD1p.v at one FPState) takes ACfn.tfib_lib_contract_x_all, which
+   lib/A/AD2o.v gives it. The two texts are the same with ACfn's constants for ACfm's: A_LLVMF, RA_LLVMF,
+   A_EMPTY, LIVE_LIB and LLVMF_STK are equal in both (qdisc_consts), and EV_LIB is 2000 in ACfn and 0 in
+   ACfm (qdisc_ev). So ACfn's pre gives this file's pre and this file's post gives ACfn's, at the same B MT
+   XM_LIB XN_LIB RLO RHI. ACfn is Required, not Imported, so its names keep the ACfn prefix. *)
 Lemma qdisc_consts :
   ACfn.A_LLVMF = A_LLVMF /\ ACfn.RA_LLVMF = RA_LLVMF /\ ACfn.A_EMPTY = A_EMPTY /\
   ACfn.LIVE_LIB = LIVE_LIB /\ ACfn.LLVMF_STK = LLVMF_STK.

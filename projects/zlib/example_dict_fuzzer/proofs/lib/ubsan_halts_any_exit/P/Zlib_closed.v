@@ -1,0 +1,48 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: its proofs adapted for zlib/example_dict_fuzzer. *)
+
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Tac Image Ceiling.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocBlocks Malloc_iface.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import Prog ZApi ZInst ZApiD ZInstD.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.MallocP Require Import RMalloc_iface RMalloc_ifaceP RF_malloc_spec RF_free_spec.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.P Require Import Rnd Zlib_iface Drv_kit Zp_zrd Z_irep Zp_trees_iface Zp_trees_closed Zg_zlib_iface Zg_zlib_ifaceN Zg_zlib_infl_closed Zg_zlib_infl_closedN
+  Zgp_dinit_iface2 Zgp_dinit2G Zgp_defl_iface3 Zgp_defl_closed3 Zd_zrd Zd_iface_infl Zd_isetdict_closed Zd_h_iface Zd_dapi Zd_dcall Zd_dbound Zh_closed
+  Zg_adler32 Zgp_defl_closed2 Zd_setdict.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.ubsan_halts_any_exit.Z Require Import DeflPatD.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Section WithCeiling0. Context {CE__ : Ceiling} {RN__ : RunRnd}.
+
+Definition zR : zreps :=
+  mkZreps Zd_zrd.zr_dD Z_irep.zr_i_def (Zp_zrd.zr_d_frame PAT3) Z_irep.zr_i_def_frame (Zp_zrd.zr_d_stream PAT3) Z_irep.zr_i_def_stream.
+
+Lemma zR_i : zr_i zR = zr_i_def. Proof. reflexivity. Qed.
+
+Theorem zlib_closed_of_setdict : deflateSetDictionary_stmtD zR -> zlib_okD zR.
+Proof.
+  intros SD.
+  destruct (zlib_infl_closedG zR eq_refl) as (II & _ & IE).
+  unfold zlib_okD. split; [| split; [exact SD| split; [| split; [| split; [| split; [| split; [exact II| split; [| split; [| exact IE]]]]]]]]].
+  - exact (deflateInit2_proofD (deflateInit2_proofG2 rmalloc_spec RHEAP_blocks_nodup_proof RHEAP_block_range_proof RHEAP_blocks_disjoint_proof RHEAP_frame_proof tr_init_closed) zR eq_refl).
+  - exact (deflateBound_proofD zR eq_refl).
+  - exact (deflate_proofD deflate_in_g3 zR eq_refl).
+  - exact (deflateEnd_proofD rfree_spec_proof RHEAP_blocks_nodup_proof RHEAP_block_range_proof RHEAP_frame_proof zR eq_refl).
+  - exact (zr_d_priv_proofD zR eq_refl).
+  - exact (inflate_proofGN zR eq_refl).
+  - exact (inflateSetDictionary_proof zR eq_refl).
+Qed.
+
+Theorem zlib_closedI_of_setdict : deflateSetDictionary_stmtD zR -> zlib_okDI zR.
+Proof. intros SD. split; [exact zR_i| exact (zlib_closed_of_setdict SD)]. Qed.
+
+Theorem zlib_closed : zlib_okDI zR.
+Proof. exact (zlib_closedI_of_setdict (deflateSetDictionary_proofD zR eq_refl adler32_g fill_window_g)). Qed.
+End WithCeiling0.
+
+Theorem zlib_closed_all : forall (CE__ : Ceiling) (RN__ : RunRnd), @zlib_okDI CE__ RN__ (@zR CE__).
+Proof. intros. apply zlib_closed. Qed.

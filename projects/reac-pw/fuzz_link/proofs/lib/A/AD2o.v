@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: the driver-part bindings of cgif lib/A/AD2o.v:28-60; the closing (tfib_srealizesX_rc, TFIB_T) is lib/A/PcapClose.v (comp). Ported for libreac/fuzz_pcap's ASan build: module paths changed; B := PcapB and HB := PcapB_syms (A/AD2l.v, donor AD2o.v:30-31); the driver's stdio parts are bound as the donor binds them (AD2o.v:41, 49-62), to A/AD1k.v xst / est / tfib_xst_frame / tfib_est_img / tfib_est_frame (a Theorem Labs lane's generated data half), A/AD1kSites.v tfib_fwrite_site / tfib_refused_site, A/AD1o.v tfib_printf_first / tfib_printf_next, A/AD1l.v tfib_fprintf_open_site / _rderr_site / _usage_site at fuzz_pcap's formats 0x1d858 / 0x1d86d / 0x15903 (donor 0x1d961 / 0x1d73c / 0x15935) and A/AD1j.v tfib_exit_site; they are applied to A/PcapDriver.v DRV_MAINX (donor AD1q.v:77-78), whose program contract is pcap's (PcapEntryA.tfib_lib_contract_x_all_A at SK := pcap_drv_SK, KS := pcap_KS). What the donor closes here from cgif's own program and allocator (AD2o.v:33-39 wfn / TNEWGIFX / TADDFX / TCLOSEX, AD2o.v:42-46 AMALLOC / AFREE / AICPY / LIBX := tfib_lib_x_all) is not fuzz_pcap's: these four parts are the premises of pcap_H_DRIVER, in the shape of PcapClose.v's H_DRIVER (rows 8-11). RLO / RHI / RO_IN (AD2o.v:45, 47) are fixed inside pcap's program contract (PCAP_RLO / PCAP_RHI) and MT_FREE (AD2o.v:49) is bound in PcapDriver.v. HD (AD2o.v:32) served only the allocator closings and is not needed. ARDCHK is the donor's Let (AD2o.v:48 tfib_ARDCHK B HB), from lib/A/AD2m.v (handed from a Theorem Labs lane to this lane 2026-10-29), so pcap_H_DRIVER has PcapClose.v's H_DRIVER premises only. rule 24: no function proved anew. *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: the carried line above describes libreac/fuzz_pcap's file and names files and declarations of fuzz_pcap that this library lacks, among them lib/A/PcapClose.v, its closer, A/PcapDriver.v, PcapEntryA, pcap_drv_SK, pcap_KS and pcap_H_DRIVER; this library's closer is lib/A/LinkClose.v, its driver lib/A/LinkDriver.v, at link_drv_SK, and this file's closing theorem link_H_DRIVER. The copy to this library moved its formats: the three it calls fuzz_pcap's, 0x1d858 / 0x1d86d / 0x15903, are this image's, where fuzz_pcap's line has 0x1d631 / 0x1d646 / 0x1581c, and of the donor's it gives, 0x1d961 and 0x15935 are 0x1d727 and 0x15859 in cgif/cgif_file_fuzzer's lib/A/AD2o.v. Of its line references into that file, the range for the driver-part bindings, 28-60, starts three lines above the first, B, and ends before the last three, FPR, FPU and EXS, the range for their stdio part, 49-62, starts on ARDCHK, two lines above the first, xst, and ends before the last, EXS, and each of the others gives the line above the one that holds what it names: B and HB are at 31-32, HD at 33, wfn to TCLOSEX at 34-40, LAWS at 42, AMALLOC to LIBX at 43-47, RLO / RHI at 46, RO_IN at 48, ARDCHK at 49 and MT_FREE at 50; the DRV_MAINX it gives as donor AD1q.v:77-78 is at 83-84 of cgif's lib/A/AD1q.v. The comment on link_H_DRIVER, which named PcapClose.v, pcap_drv_SK, pcap_KS and PcapDriver.v, now gives LinkClose.v's row 13 at lib/A/LinkDriver.v's link_drv_SK, with no source record, and LinkDriver.v's drv_mainX_stmt as its conclusion; the comment on link_drv_mainX_rc now gives donor AD2o.v:64-75 for tfib_srealizesX_rc, where it gave 64-74, names lib/A/LinkDriver.v's DRV_MAINX, which the lemma applies, and calls AD1q.v:83-84, cgif's DRV_MAINX, the donor's, where it gave AD1q.v:77-78 DRV_MAINX with no unit, though this library has no AD1q.v. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool String.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -45,8 +46,8 @@ Let FPO : fprintf_s_site_tfa B est 0x1d858 (strB "cli: cannot open "%string) nlB
 Let FPR : fprintf_s_site_tfa B est 0x1d86d (strB "cli: read error on "%string) nlB := tfib_fprintf_rderr_site B HB LAWS HB.
 Let FPU : fprintf_s_site_tfa B est 0x15903 (strB "usage: "%string) (strB " INPUT"%string ++ nlB) := tfib_fprintf_usage_site B HB LAWS HB.
 Let EXS : forall fx : YK11.FPState, exit_site_tfa (fx := fx) B est xst := fun fx => tfib_exit_site (fx := fx) B HB LAWS.
-(* donor AD2o.v:64-74 tfib_srealizesX_rc, cut at the driver: AD1q.v:77-78 DRV_MAINX at the parts above, with the
-   four parts the donor closes from cgif's program and allocator taken as premises. *)
+(* donor AD2o.v:64-75 tfib_srealizesX_rc, cut at the driver: lib/A/LinkDriver.v's DRV_MAINX (the donor's is AD1q.v:83-84)
+   at the parts above, with the four parts the donor closes from cgif's program and allocator taken as premises. *)
 Lemma link_drv_mainX_rc :
   (forall fx : YK11.FPState, @amalloc_realizes fx rc tfibsegs PcapB) ->
   (forall fx : YK11.FPState, @afree_realizes fx rc tfibsegs PcapB) ->
@@ -59,8 +60,8 @@ exact (DRV_MAINX B HB (AMALLOC _) AFREE (AICPY _) (ARDCHK rc) LIBX xst XFR PF1 P
 (fun fx => tfib_exit_file (fx := fx) B xst (exf_head_link (fx := fx)) (exf_loop_pend_link (fx := fx)) (exf_tail_link (fx := fx) B)) link_wroom).
 Qed.
 End RC.
-(* PcapClose.v:163-170 H_DRIVER at B := PcapB, SK := pcap_drv_SK, KS := pcap_KS, HS_TBL := HS_tfib, TFIB_TBL := TFIB
-   (its drv_mainA is PcapDriver.v drv_mainX_stmt there). *)
+(* lib/A/LinkClose.v row 13 (H_DRIVER) at B := PcapB and SK := link_drv_SK (lib/A/LinkDriver.v, link_asink_head),
+   with no source record; its conclusion is LinkDriver.v's drv_mainX_stmt. *)
 Theorem link_H_DRIVER : forall (rc : YM05.RunCeil),
   (forall fx : YK11.FPState, @amalloc_realizes fx rc tfibsegs PcapB) ->
   (forall fx : YK11.FPState, @afree_realizes fx rc tfibsegs PcapB) ->

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AD2l.v, with its module paths changed, names TfibSyms -> PcapSyms, TfibB -> PcapB, TfibB_syms -> PcapB_syms, TfibB_ok -> PcapB_ok and its addresses moved to libreac/fuzz_pcap's ASan build. The field ts_universe_drv cites lib/A/ACejTfib.v Tfib_universe_drv (a Theorem Labs lane's trace lane), and PcapB_universe states lib/A/PcapClose.v's row 12 (H_TRACES_B) for PcapB. *)
 (* Modified by Theorem Labs, 2026-10: the four const-cell memberships of PcapB_ok are index-free (ruling a Theorem Labs lane): each cites lib/A/AF0x.v:202 cell_lookup_In at the cell's ADDRESS instead of the donor's literal position in Tfib_const_abs (donor AD2l.v:63-66 nth_error_In 49 / 50 / 144 / 155), so the table's order is no longer part of the proof. *)
+(* Modified by Theorem Labs, 2026-11: the carried copy line above describes libreac/fuzz_pcap's file, and the addresses of this file's code, which it says were moved to libreac/fuzz_pcap's ASan build, are fuzz_link.asan's; it says that PcapB_universe states row 12 (H_TRACES_B) of lib/A/PcapClose.v, fuzz_pcap's closer, which this library lacks; this library's closer, lib/A/LinkClose.v, has no trace row. The comment on PcapB_universe no longer names that row: it now says that lib/A/Prog/mark_quietlyOrel.v rewrites with PcapB_universe and that LinkClose.v has no trace row, as the driver takes no trace premises. *)
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.reac_pw.fuzz_link.lib.Reusable Require Import YG00 YG01 YG0f.
@@ -39,7 +40,7 @@ as_junk := fun _ => [(ANum 0xa7088, 40)];
 as_owned_static := Tfib_owned_static;
 as_zero_shadow := Tfib_zero_shadow;
 as_universe := Tfib_univ |}.
-(* lib/A/PcapClose.v row 12 (H_TRACES_B) at B := PcapB: the trace universe is the trace lane's (donor AD2l.v:37). *)
+(* PcapB's trace universe is the trace lane's (donor AD2l.v:37); lib/A/Prog/mark_quietlyOrel.v rewrites with it. This library's closer, lib/A/LinkClose.v, has no trace row (H_TRACES_B): the driver takes no trace premises. *)
 Lemma PcapB_universe : as_universe PcapB = ACejUniv.Tfib_univ.
 Proof. reflexivity. Qed.
 Lemma zr_sub_of_b : forall r l,

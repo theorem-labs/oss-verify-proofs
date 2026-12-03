@@ -4,7 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: made from proofs/cjson/cjson_read_fuzzer/lib/P/F_vsnprintf.v, with its module paths and module names changed; 710 of its 816 lines of code are new or changed and 1295 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_boxreg/lib/CJ/RL/GX/Printf_text.v; 3 of its 76 lines of code are new or changed and 743 lines of the source are left out. *)
 (* printf's format pieces, arguments, parser and renderer, as the shared snprintf contracts (FMsnprintfShared.v) state
-   them. Copied from fuzz_disco lib/Rt/PfFacts.v (a working branch 4a8b5df89c3; itself copied from
+   them. Copied from fuzz_disco lib/Rt/PfFacts.v (itself copied from
    fuzz_disco lib/Prog/printf_facts_c.v with the address-dependent parts left out); semantics unchanged. *)
 From Stdlib Require Import ZArith List Bool.
 Import ListNotations.

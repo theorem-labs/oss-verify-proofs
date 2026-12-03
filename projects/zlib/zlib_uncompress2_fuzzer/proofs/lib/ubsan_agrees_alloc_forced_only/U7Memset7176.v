@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* musl memset(d, 0, 7176) at 0x218b0 (UBSan inflateInit_ zeroes the whole state). Below, the plain text:
    musl memset(d, 0, 7168) at 0x20518, for inflateInit_'s memset of the
    inflate_state (state + 8, 7176 - 8 bytes). Same style and code facts as S9Memset's memset304_run (whose opening

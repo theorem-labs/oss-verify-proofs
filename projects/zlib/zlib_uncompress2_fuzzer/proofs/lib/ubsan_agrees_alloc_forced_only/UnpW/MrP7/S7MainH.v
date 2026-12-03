@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -47,12 +49,12 @@ Proof.
 Defined.
 
 (* [comment removed for export] *)
-(* a worker port727 (): the launch premises (valid_launch, LOK, the channel reader) replace entry_stack_fits;
-   ref_startup (a worker's S0 form) hands main the start model with_tid (with_vdso (vdso_run_init (ed_vdso draw))
+(* the launch premises (valid_launch, LOK, the channel reader) replace entry_stack_fits;
+   ref_startup (the S0 form) hands main the start model with_tid (with_vdso (vdso_run_init (ed_vdso draw))
    (init_model ..)), which is every branch's model0 by conversion. No ProcInput destructuring: the read chain's AmbIn
-   and file system are the launch's (ModelAmb.amb_of inp (the run's vDSO run inside) and in_fs inp, a worker's form). *)
+   and file system are the launch's (ModelAmb.amb_of inp (the run's vDSO run inside) and in_fs inp, the form). *)
 Theorem s7_realizes_spec_tp :
-  (forall (RCx : RunCtx) (rc : RunConst.runConstT), @S7HeapPre.target_phase_h_stmt RCx rc) ->  (* a worker (A1): the target phase for every run *)
+  (forall (RCx : RunCtx) (rc : RunConst.runConstT), @S7HeapPre.target_phase_h_stmt RCx rc) ->  (* the target phase for every run *)
   forall sp brk mbase (draw : EntryDraw) (inp : ProcInput),
     valid_sp sp -> valid_brk rsegs brk ->
     valid_argv (in_argv inp) -> valid_envp (in_envp inp) -> valid_fs (in_fs inp) ->
@@ -84,7 +86,7 @@ Proof.
         -- (* [comment removed for export] *)
            apply ref_list_byte_eqb_eq in Hdot. subst path.
            replace (0x148cc : word) with (Z_to_bv 64 0x148cc) by (apply bv_eq; reflexivity).
-           (* the start model is model0 sp inp draw tid brk mbase by conversion (a worker's S8PilotOOM) *)
+           (* the start model is model0 sp inp draw tid brk mbase by conversion (the S8PilotOOM) *)
            exact (S7RdDir.dir_phase_h (rc := rc) sp a0s inp draw tid regs mem brk mbase Hav Hva Hve Hvl Hlau Hcr Hsp Htid ME Hbrk
                     eq_refl eq_refl eq_refl S7RdAI.AI (S7RdAI.rule_malloc_first_proof (rc := rc))).
         -- assert (Hnd : path <> dot_path)

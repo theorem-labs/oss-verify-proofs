@@ -3,74 +3,74 @@ asan_agrees/Proof.v	0	0	2	0.000	-	written here
 asan_halts/Proof.v	0	0	2	0.000	-	written here	
 asan_ubsan_agrees/Proof.v	0	0	2	0.000	-	written here	
 asan_ubsan_halts/Proof.v	0	0	2	0.000	-	written here	
-lib/A/P_check_step.v	21	9	93	0.226	lib/A/P_reac_ctrl_scene_set_mac.v	written here	
-lib/A/P_check_step_cut.v	19	10	133	0.143	lib/A/P_check_step_S0.v	written here	
-lib/A/P_check_step_frame.v	15	7	124	0.121	lib/A/Prog/YC4b.v	written here	
-lib/A/Prog/SceneRo.v	22	6	96	0.229	lib/Reusable/YCbq.v	written here	
-lib/A/S2AluLemmas.v	0	0	64	0.000	-	written here	
-lib/AU/P_check_step.v	20	9	93	0.215	lib/A/P_reac_ctrl_scene_set_mac.v	written here	
-lib/AU/P_check_step_cut.v	19	10	133	0.143	lib/AU/P_check_step_S0.v	written here	
-lib/AU/P_check_step_frame.v	15	7	124	0.121	lib/A/Prog/YC4b.v	written here	
-lib/AU/Prog/SceneRo.v	22	6	96	0.229	lib/Reusable/YCbq.v	written here	
+lib/A/P_check_step.v	0	0	93	0.000	-	written here	
+lib/A/P_check_step_cut.v	26	12	133	0.095	lib/A/P_check_step_S2.v	written here	
+lib/A/P_check_step_frame.v	36	13	124	0.076	lib/Reusable/YCbq.v	written here	
+lib/A/Prog/SceneRo.v	0	0	96	0.000	-	written here	
+lib/A/S2AluLemmas.v	16	9	64	0.103	lib/Reusable/YN3v.v	written here	
+lib/AU/P_check_step.v	0	0	93	0.000	-	written here	
+lib/AU/P_check_step_cut.v	26	12	133	0.094	lib/A/P_check_step_S2.v	written here	
+lib/AU/P_check_step_frame.v	36	13	124	0.076	lib/Reusable/YCbq.v	written here	
+lib/AU/Prog/SceneRo.v	0	0	96	0.000	-	written here	
 lib/Agree.v	0	0	54	0.000	-	written here	
-lib/AgreeFrame.v	0	0	47	0.000	-	written here	
-lib/AgreeLift.v	0	0	57	0.000	-	written here	
+lib/AgreeFrame.v	20	15	47	0.254	lib/U/AgreeZlib.v	borderline: written here	
+lib/AgreeLift.v	15	12	57	0.197	lib/Contract.v	written here	
 lib/AgreeScene.v	0	0	58	0.000	-	written here	
 lib/AgreeShape.v	0	0	23	0.000	-	written here	
 lib/AgreeTop.v	0	0	55	0.000	-	written here	
 lib/AgreeWalkP.v	23	21	53	0.434	lib/AgreeWalk.v	made from (run of 6)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AgreeWalk.v, with its module names changed; 31 of its 73 lines of code are new or changed and 11 lines of the source are left out. *)
-lib/AgreeZlib.v	8	6	124	0.065	lib/AgreeWalk.v	written here	
-lib/AllocBound.v	0	0	197	0.000	-	written here	
-lib/AllocCount.v	0	0	273	0.000	-	written here	
+lib/AgreeZlib.v	21	11	124	0.064	lib/AgreeWalk.v	made from (run of 9)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AgreeWalk.v; 122 of its 133 lines of code are new or changed and 42 lines of the source are left out. *)
+lib/AllocBound.v	18	13	197	0.036	lib/Reusable/YO0j.v	written here	
+lib/AllocCount.v	37	25	273	0.056	lib/Reusable/YO10.v	borderline: written here	
 lib/AllocDepth.v	0	0	82	0.000	-	written here	
-lib/AllocFreeMB.v	42	10	184	0.228	lib/AllocFree.v	written here	
-lib/AllocFreePath.v	28	8	144	0.194	lib/AllocFree.v	written here	
+lib/AllocFreeMB.v	68	64	184	0.279	lib/AllocFree.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocFree.v, with its module names changed; 143 of its 188 lines of code are new or changed and 1055 lines of the source are left out. *)
+lib/AllocFreePath.v	51	47	144	0.272	lib/AllocFree.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocFree.v; 117 of its 147 lines of code are new or changed and 1070 lines of the source are left out. *)
 lib/AllocGS.v	0	0	17	0.000	-	written here	
 lib/AllocMB.v	0	0	4	0.000	-	written here	
-lib/AllocMallocPath.v	61	8	371	0.164	lib/Reusable/YO0g.v	written here	
-lib/AllocPack.v	0	0	81	0.000	-	written here	
-lib/AllocPackCut.v	27	12	229	0.118	lib/AllocForm.v	written here	
-lib/AllocPackFit.v	0	0	64	0.000	-	written here	
-lib/AllocPackFree.v	117	21	731	0.160	lib/AllocFree.v	borderline: written here	
-lib/AllocPackGSF.v	0	0	29	0.000	-	written here	
-lib/AllocPackGSFm.v	0	0	154	0.000	-	written here	
-lib/AllocPackMallocC.v	0	0	248	0.000	-	written here	
-lib/AllocPackMallocW.v	0	0	279	0.000	-	written here	
-lib/AllocPackMapB.v	0	0	124	0.000	-	written here	
-lib/AllocPackRoom.v	10	6	551	0.018	lib/Reusable/YO0f.v	written here	
-lib/AllocPackUPB.v	0	0	30	0.000	-	written here	
-lib/AllocRealloc.v	13	5	740	0.018	lib/Reusable/YO0k.v	written here	
-lib/AllocReallocMB.v	0	0	60	0.000	-	written here	
-lib/AllocReallocOK.v	0	0	133	0.000	-	written here	
+lib/AllocMallocPath.v	85	79	371	0.188	lib/AllocMalloc.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocMalloc.v; 302 of its 374 lines of code are new or changed and 1469 lines of the source are left out. *)
+lib/AllocPack.v	21	17	81	0.110	lib/Reusable/YO0f.v	written here	
+lib/AllocPackCut.v	51	47	229	0.183	lib/AllocForm.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocForm.v, with its module names changed; 209 of its 241 lines of code are new or changed and 285 lines of the source are left out. *)
+lib/AllocPackFit.v	45	43	64	0.402	lib/AllocPackRoom.v	borderline: written here	
+lib/AllocPackFree.v	156	136	731	0.123	lib/AllocFree.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocFree.v; 618 of its 736 lines of code are new or changed and 982 lines of the source are left out. *)
+lib/AllocPackGSF.v	13	8	29	0.157	lib/AllocFree.v	written here	
+lib/AllocPackGSFm.v	38	35	154	0.151	lib/Reusable/YO0e.v	borderline: written here	
+lib/AllocPackMallocC.v	64	50	248	0.115	lib/AllocPackRoom.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocPackRoom.v, with its module names changed; 206 of its 252 lines of code are new or changed and 510 lines of the source are left out. *)
+lib/AllocPackMallocW.v	44	35	279	0.072	lib/Reusable/YO0s.v	borderline: written here	
+lib/AllocPackMapB.v	105	94	124	0.398	lib/AllocPackRoom.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocPackRoom.v, with its module paths and module names changed; 93 of its 137 lines of code are new or changed and 512 lines of the source are left out. *)
+lib/AllocPackRoom.v	54	45	551	0.053	lib/AllocSlots.v	made from (run of 12)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocSlots.v; 514 of its 556 lines of code are new or changed and 200 lines of the source are left out. *)
+lib/AllocPackUPB.v	14	12	30	0.245	lib/AllocPackRoom.v	made from (run of 10)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocPackRoom.v, with its module paths and module names changed; 21 of its 34 lines of code are new or changed and 543 lines of the source are left out. *)
+lib/AllocRealloc.v	97	66	740	0.058	lib/Reusable/YO0t.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO0t.v; 699 of its 745 lines of code are new or changed and 967 lines of the source are left out. *)
+lib/AllocReallocMB.v	44	38	60	0.380	lib/AllocRealloc.v	made from (run of 11)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AllocRealloc.v; 51 of its 65 lines of code are new or changed and 731 lines of the source are left out. *)
+lib/AllocReallocOK.v	43	33	133	0.146	lib/AllocRealloc.v	borderline: written here	
 lib/AllocRoom.v	0	0	57	0.000	-	written here	
-lib/AllocSI.v	0	0	34	0.000	-	written here	
-lib/AllocSlots.v	32	5	234	0.137	lib/Reusable/YN2b.v	written here	
-lib/AsanLift.v	25	6	110	0.227	lib/Reusable/YK0m.v	written here	
-lib/BlocksNodup.v	20	7	58	0.345	lib/AllocCut.v	borderline: written here	
+lib/AllocSI.v	17	14	34	0.264	lib/Reusable/YO0f.v	borderline: written here	
+lib/AllocSlots.v	54	39	234	0.114	lib/Reusable/YO0o.v	made from (run of 10)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO0o.v; 211 of its 242 lines of code are new or changed and 122 lines of the source are left out. *)
+lib/AsanLift.v	17	16	110	0.125	lib/Contract.v	written here	
+lib/BlocksNodup.v	19	12	58	0.133	lib/AllocCut.v	written here	
 lib/CallocCert.v	0	0	2	0.000	-	written here	
-lib/Contract.v	11	7	285	0.039	lib/Reusable/YL0i.v	written here	
+lib/Contract.v	81	61	285	0.262	lib/Reusable/YL0i.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0i.v; 280 of its 296 lines of code are new or changed and 451 lines of the source are left out. *)
 lib/DriverRIPc.v	0	0	39	0.000	-	written here	
 lib/FrameAPI.v	0	0	81	0.000	-	written here	
-lib/FrameProof.v	0	0	117	0.000	-	written here	
-lib/FrameSlotG.v	0	0	100	0.000	-	written here	
-lib/FrameSlotK.v	0	0	68	0.000	-	written here	
-lib/FrameSlotO.v	0	0	63	0.000	-	written here	
-lib/FrameSlotP.v	0	0	152	0.000	-	written here	
+lib/FrameProof.v	27	21	117	0.163	lib/Reusable/YL01.v	written here	
+lib/FrameSlotG.v	35	26	100	0.205	lib/Reusable/YL0i.v	borderline: written here	
+lib/FrameSlotK.v	38	28	68	0.315	lib/Reusable/YL0i.v	borderline: written here	
+lib/FrameSlotO.v	30	23	63	0.311	lib/Reusable/YL0i.v	borderline: written here	
+lib/FrameSlotP.v	51	41	152	0.192	lib/Reusable/YL0i.v	borderline: written here	
 lib/Img0.v	0	0	1	0.000	-	written here	
-lib/KindBGlue.v	43	7	611	0.070	lib/Reusable/YO0d.v	written here	
+lib/KindBGlue.v	86	42	611	0.054	lib/Reusable/YI04.v	borderline: written here	
 lib/Lib/RegisterBridge.v	0	0	58	0.000	-	written here	
-lib/MemNorm.v	0	0	862	0.000	-	written here	
-lib/OutForm.v	12	9	417	0.029	lib/Reusable/YL06.v	written here	
+lib/MemNorm.v	35	25	862	0.033	lib/Lib/Mem.v	borderline: written here	
+lib/OutForm.v	78	58	417	0.140	lib/Reusable/YN3f.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YN3f.v, with its module names changed; 373 of its 429 lines of code are new or changed and 1069 lines of the source are left out. *)
 lib/Prog/RcAsan.v	0	0	13	0.000	-	written here	
-lib/Prog/RcAsanLib.v	0	0	219	0.000	-	written here	
+lib/Prog/RcAsanLib.v	14	9	219	0.035	lib/Lib/Frame.v	written here	
 lib/Prog/RcFin.v	0	0	14	0.000	-	written here	
-lib/Prog/RcFinLib.v	0	0	320	0.000	-	written here	
+lib/Prog/RcFinLib.v	23	10	320	0.023	lib/Spec/StrFun.v	written here	
 lib/Prog/RcKind.v	0	0	17	0.000	-	written here	
 lib/Prog/RcKindLib.v	0	0	62	0.000	-	written here	
 lib/Prog/RcLib.v	0	0	47	0.000	-	written here	
 lib/Prog/RcModel.v	0	0	7	0.000	-	written here	
 lib/Prog/RcParse.v	0	0	285	0.000	-	written here	
-lib/Prog/RcParseLib.v	33	10	311	0.106	lib/Lib/Tac.v	written here	
+lib/Prog/RcParseLib.v	30	27	311	0.069	lib/Lib/Tac.v	made from (run of 13)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Lib/Tac.v; 282 of its 317 lines of code are new or changed and 313 lines of the source are left out. *)
 lib/Prog/SceneBlock.v	0	0	16	0.000	-	written here	
 lib/Prog/SceneE.v	0	0	26	0.000	-	written here	
 lib/Prog/SceneE00.v	0	0	10	0.000	-	written here	
@@ -85,40 +85,40 @@ lib/Prog/SceneE08.v	0	0	10	0.000	-	written here
 lib/Prog/SceneE09.v	0	0	10	0.000	-	written here	
 lib/Prog/SceneE10.v	0	0	10	0.000	-	written here	
 lib/Prog/SceneE11.v	0	0	10	0.000	-	written here	
-lib/Prog/SceneFr.v	30	5	431	0.070	lib/Reusable/YL0i.v	written here	
-lib/Prog/SceneRun.v	0	0	183	0.000	-	written here	
-lib/Prog/SceneT.v	16	9	288	0.056	lib/Prog/SceneB.v	written here	
-lib/Prog/SceneTM.v	18	8	87	0.207	lib/Lib/PropExec.v	written here	
+lib/Prog/SceneFr.v	75	41	431	0.072	lib/Reusable/YI04.v	borderline: written here	
+lib/Prog/SceneRun.v	28	17	183	0.074	lib/Prog/SceneD.v	written here	
+lib/Prog/SceneT.v	61	47	288	0.140	lib/Prog/SceneD.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Prog/SceneD.v, with its addresses changed; 272 of its 296 lines of code are new or changed and 381 lines of the source are left out. *)
+lib/Prog/SceneTM.v	20	14	87	0.139	lib/U/Prog/check_step.v	written here	
 lib/Prog/Seg/SCut.v	0	0	63	0.000	-	written here	
 lib/Prog/Seg/SEarly.v	0	0	46	0.000	-	written here	
 lib/Prog/Seg/SEntry.v	0	0	47	0.000	-	written here	
-lib/Prog/Seg/SGlue.v	0	0	77	0.000	-	written here	
-lib/Prog/Seg/SInv.v	0	0	179	0.000	-	written here	
+lib/Prog/Seg/SGlue.v	29	15	77	0.163	lib/Prog/Seg/STac.v	written here	
+lib/Prog/Seg/SInv.v	48	25	179	0.113	lib/Prog/Seg/STac.v	borderline: written here	
 lib/Prog/Seg/SLink.v	0	0	26	0.000	-	written here	
-lib/Prog/Seg/SMid.v	0	0	76	0.000	-	written here	
-lib/Prog/Seg/SSegB.v	0	0	272	0.000	-	written here	
+lib/Prog/Seg/SMid.v	68	58	76	0.496	lib/Prog/Seg/STac.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Prog/Seg/STac.v; 39 of its 87 lines of code are new or changed and 1304 lines of the source are left out. *)
+lib/Prog/Seg/SSegB.v	52	26	272	0.075	lib/Prog/Seg/STac.v	borderline: written here	
 lib/Prog/Seg/SSegC.v	0	0	67	0.000	-	written here	
-lib/Prog/Seg/SSegD.v	0	0	158	0.000	-	written here	
-lib/Prog/Seg/SSegE.v	0	0	196	0.000	-	written here	
+lib/Prog/Seg/SSegD.v	38	20	158	0.098	lib/Prog/Seg/STac.v	written here	
+lib/Prog/Seg/SSegE.v	42	23	196	0.098	lib/Prog/Seg/STac.v	borderline: written here	
 lib/Prog/Seg/SSegF.v	0	0	59	0.000	-	written here	
-lib/Prog/Seg/SSegG.v	0	0	77	0.000	-	written here	
+lib/Prog/Seg/SSegG.v	21	8	77	0.098	lib/Prog/Seg/STac.v	written here	
 lib/Prog/Seg/SSegM.v	0	0	75	0.000	-	written here	
-lib/Prog/Seg/SSegT.v	0	0	175	0.000	-	written here	
-lib/Prog/Seg/SSlot.v	0	0	191	0.000	-	written here	
-lib/Prog/Seg/STac.v	0	0	1339	0.000	-	written here	
+lib/Prog/Seg/SSegT.v	38	23	175	0.101	lib/Prog/Seg/STac.v	borderline: written here	
+lib/Prog/Seg/SSlot.v	42	20	191	0.075	lib/Prog/Seg/STac.v	written here	
+lib/Prog/Seg/STac.v	114	55	1339	0.035	lib/Reusable/YI04.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YI04.v, with its module paths and module names changed; 1163 of its 1352 lines of code are new or changed and 1542 lines of the source are left out. *)
 lib/Prog/SegBX.v	0	0	187	0.000	-	written here	
 lib/Prog/SegCF/CEntry.v	0	0	77	0.000	-	written here	
 lib/Prog/SegCF/CInv.v	0	0	25	0.000	-	written here	
-lib/Prog/SegCF/CSegB.v	0	0	273	0.000	-	written here	
+lib/Prog/SegCF/CSegB.v	52	26	273	0.075	lib/Prog/Seg/STac.v	borderline: written here	
 lib/Prog/SegCF/CSegC.v	0	0	67	0.000	-	written here	
-lib/Prog/SegCF/CSegD.v	0	0	158	0.000	-	written here	
-lib/Prog/SegCF/CSegE.v	0	0	196	0.000	-	written here	
+lib/Prog/SegCF/CSegD.v	38	20	158	0.098	lib/Prog/Seg/STac.v	written here	
+lib/Prog/SegCF/CSegE.v	42	23	196	0.096	lib/Prog/Seg/STac.v	borderline: written here	
 lib/Prog/SegCF/CSegF.v	0	0	59	0.000	-	written here	
-lib/Prog/SegCF/CSegG.v	0	0	77	0.000	-	written here	
+lib/Prog/SegCF/CSegG.v	21	8	77	0.098	lib/Prog/Seg/STac.v	written here	
 lib/Prog/SegCF/CSegM.v	0	0	76	0.000	-	written here	
-lib/Prog/SegCF/CSegT.v	0	0	175	0.000	-	written here	
-lib/Prog/SegCF/CSlot.v	0	0	139	0.000	-	written here	
-lib/Prog/SegCF/CTac.v	22	6	319	0.069	lib/Reusable/YO0d.v	written here	
+lib/Prog/SegCF/CSegT.v	38	23	175	0.100	lib/Prog/Seg/STac.v	borderline: written here	
+lib/Prog/SegCF/CSlot.v	32	14	139	0.068	lib/Prog/Seg/STac.v	written here	
+lib/Prog/SegCF/CTac.v	266	238	319	0.710	lib/Prog/Seg/STac.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Prog/Seg/STac.v, with its module paths and module names changed; 205 of its 334 lines of code are new or changed and 1223 lines of the source are left out. *)
 lib/Prog/bcmp.v	0	0	2	0.000	-	written here	
 lib/Prog/bcmp_ro.v	0	0	7	0.000	-	written here	
 lib/Prog/check_step_c.v	0	0	27	0.000	-	written here	
@@ -133,41 +133,41 @@ lib/Prog/memset_ro.v	0	0	7	0.000	-	written here
 lib/Prog/reac_ctrl_build_scene_step_c.v	0	0	38	0.000	-	written here	
 lib/Prog/reac_ctrl_checksum_verify.v	0	0	53	0.000	-	written here	
 lib/Prog/reac_ctrl_checksum_verify_c.v	0	0	16	0.000	-	written here	
-lib/Prog/reac_ctrl_parse.v	0	0	308	0.000	-	written here	
+lib/Prog/reac_ctrl_parse.v	11	9	308	0.025	lib/Lib/Tac.v	written here	
 lib/Prog/reac_ctrl_parse_c.v	0	0	28	0.000	-	written here	
 lib/Prog/reac_ctrl_scene_build_c.v	0	0	32	0.000	-	written here	
 lib/Prog/reac_ctrl_scene_set_mac.v	0	0	84	0.000	-	written here	
 lib/Prog/reac_ctrl_scene_set_mac_c.v	0	0	32	0.000	-	written here	
 lib/Prog/reac_scene_struct.v	0	0	87	0.000	-	written here	
 lib/ReallocCert.v	0	0	12	0.000	-	written here	
-lib/RelimCut.v	0	0	140	0.000	-	written here	
-lib/Reusable/DriverPack.v	23	5	211	0.109	lib/A/AD1u.v	written here	
-lib/Reusable/DriverSlots.v	0	0	114	0.000	-	written here	
-lib/Reusable/GIWalk.v	12	7	83	0.145	lib/Reusable/YL06.v	written here	
+lib/RelimCut.v	26	25	140	0.156	lib/Reusable/YQ05.v	made from (run of 11)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YQ05.v; 126 of its 146 lines of code are new or changed and 461 lines of the source are left out. *)
+lib/Reusable/DriverPack.v	139	124	211	0.400	lib/Reusable/YO04.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO04.v; 194 of its 217 lines of code are new or changed and 155 lines of the source are left out. *)
+lib/Reusable/DriverSlots.v	22	17	114	0.093	lib/Reusable/YO05.v	written here	
+lib/Reusable/GIWalk.v	27	14	83	0.113	lib/Reusable/YL01.v	written here	
 lib/Reusable/PlaceCap.v	0	0	25	0.000	-	written here	
-lib/Reusable/PlaceGap.v	25	7	202	0.124	lib/Reusable/YM01.v	written here	
+lib/Reusable/PlaceGap.v	19	14	202	0.064	lib/Reusable/YM01.v	written here	
 lib/Reusable/YImgTop.v	0	0	2	0.000	-	written here	
-lib/Reusable/YK15_cfw.v	15	5	162	0.093	lib/Reusable/YL08.v	written here	
-lib/Reusable/YK15b_cfw.v	9	5	47	0.191	lib/Reusable/YN3d_cfw.v	written here	
-lib/Reusable/YM06_cf.v	0	0	288	0.000	-	written here	
-lib/Reusable/YO04_cfw.v	10	5	32	0.312	lib/Reusable/YO0o.v	borderline: written here	
-lib/Reusable/YO0d_cf.v	15	7	228	0.066	lib/AllocForm.v	written here	
+lib/Reusable/YK15_cfw.v	27	26	162	0.149	lib/Reusable/YK15.v	borderline: written here	
+lib/Reusable/YK15b_cfw.v	0	0	47	0.000	-	written here	
+lib/Reusable/YM06_cf.v	53	50	288	0.169	lib/Reusable/YM06.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YM06.v; 276 of its 295 lines of code are new or changed and 78 lines of the source are left out. *)
+lib/Reusable/YO04_cfw.v	17	10	32	0.238	lib/Reusable/YO0o.v	written here	
+lib/Reusable/YO0d_cf.v	99	87	228	0.313	lib/Reusable/YO0d.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YO0d.v, with its module paths and module names changed; 204 of its 235 lines of code are new or changed and 656 lines of the source are left out. *)
 lib/Reusable/YV00.v	0	0	59	0.000	-	written here	
 lib/RoAdapt.v	0	0	89	0.000	-	written here	
-lib/SlotAgree.v	12	7	79	0.152	lib/Reusable/YL0i.v	written here	
-lib/SlotAgreeV.v	0	0	168	0.000	-	written here	
-lib/SlotKept.v	12	7	89	0.135	lib/Reusable/YL0i.v	written here	
-lib/SlotPack.v	11	7	137	0.080	lib/Reusable/YL0i.v	written here	
+lib/SlotAgree.v	56	44	79	0.512	lib/Contract.v	made from (share)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Contract.v, with its module paths and module names changed; 42 of its 88 lines of code are new or changed and 250 lines of the source are left out. *)
+lib/SlotAgreeV.v	81	61	168	0.365	lib/Reusable/YL0i.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0i.v; 161 of its 175 lines of code are new or changed and 453 lines of the source are left out. *)
+lib/SlotKept.v	103	78	89	0.678	lib/Reusable/YL0i.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0i.v, with its module names changed; 79 of its 97 lines of code are new or changed and 449 lines of the source are left out. *)
+lib/SlotPack.v	104	78	137	0.565	lib/Reusable/YL0i.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Reusable/YL0i.v; 129 of its 145 lines of code are new or changed and 451 lines of the source are left out. *)
 lib/SlotTop.v	0	0	4	0.000	-	written here	
 lib/SlotTopG.v	0	0	29	0.000	-	written here	
-lib/SlotTopK.v	0	0	41	0.000	-	written here	
+lib/SlotTopK.v	18	14	41	0.209	lib/Reusable/YL0i.v	written here	
 lib/SlotTopR.v	0	0	21	0.000	-	written here	
 lib/TraceHalting.v	0	0	31	0.000	-	written here	
 lib/TraceHaltingB.v	0	0	134	0.000	-	written here	
 lib/U/Agree.v	0	0	54	0.000	-	written here	
-lib/U/AgreeLift.v	0	0	57	0.000	-	written here	
+lib/U/AgreeLift.v	15	12	57	0.197	lib/Contract.v	written here	
 lib/U/AgreeWalkP.v	23	21	53	0.434	lib/U/AgreeWalk.v	made from (run of 6)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/U/AgreeWalk.v, with its module names changed; 31 of its 73 lines of code are new or changed and 11 lines of the source are left out. *)
-lib/U/AgreeZlib.v	8	6	124	0.065	lib/AgreeWalk.v	written here	
+lib/U/AgreeZlib.v	192	168	124	0.971	lib/AgreeZlib.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/AgreeZlib.v, with its module paths and module names changed; 6 of its 133 lines of code are new or changed and 6 lines of the source are left out. *)
 lib/U/AllocBound.v	0	0	0	0.000	-	written here	
 lib/U/AllocCount.v	0	0	0	0.000	-	written here	
 lib/U/AllocDepth.v	0	0	0	0.000	-	written here	
@@ -179,37 +179,37 @@ lib/U/AllocMB.v	0	0	0	0.000	-	written here
 lib/U/AllocMalloc.v	0	0	0	0.000	-	written here	
 lib/U/AllocMallocMB.v	0	0	0	0.000	-	written here	
 lib/U/AllocMallocPath.v	0	0	0	0.000	-	written here	
-lib/U/AllocPack.v	0	0	81	0.000	-	written here	
-lib/U/AllocPackCut.v	27	12	229	0.118	lib/AllocForm.v	written here	
-lib/U/AllocPackFit.v	0	0	64	0.000	-	written here	
-lib/U/AllocPackFree.v	117	21	731	0.160	lib/AllocFree.v	borderline: written here	
-lib/U/AllocPackGSF.v	0	0	29	0.000	-	written here	
-lib/U/AllocPackGSFm.v	0	0	154	0.000	-	written here	
-lib/U/AllocPackMallocC.v	0	0	248	0.000	-	written here	
-lib/U/AllocPackMallocW.v	0	0	279	0.000	-	written here	
-lib/U/AllocPackMapB.v	0	0	124	0.000	-	written here	
-lib/U/AllocPackRoom.v	10	6	551	0.018	lib/Reusable/YO0f.v	written here	
-lib/U/AllocPackUPB.v	0	0	30	0.000	-	written here	
+lib/U/AllocPack.v	21	17	81	0.110	lib/Reusable/YO0f.v	written here	
+lib/U/AllocPackCut.v	269	257	229	1.000	lib/AllocPackCut.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/AllocPackCut.v, with its module paths changed. *)
+lib/U/AllocPackFit.v	45	43	64	0.402	lib/AllocPackRoom.v	borderline: written here	
+lib/U/AllocPackFree.v	1148	1102	731	1.000	lib/AllocPackFree.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/AllocPackFree.v, with its module paths changed. *)
+lib/U/AllocPackGSF.v	13	8	29	0.157	lib/AllocFree.v	written here	
+lib/U/AllocPackGSFm.v	38	35	154	0.151	lib/Reusable/YO0e.v	borderline: written here	
+lib/U/AllocPackMallocC.v	465	436	248	1.000	lib/AllocPackMallocC.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/AllocPackMallocC.v, with its module paths changed. *)
+lib/U/AllocPackMallocW.v	44	35	279	0.072	lib/Reusable/YO0s.v	borderline: written here	
+lib/U/AllocPackMapB.v	251	236	124	1.000	lib/AllocPackMapB.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/AllocPackMapB.v, with its module paths changed. *)
+lib/U/AllocPackRoom.v	900	854	551	1.000	lib/AllocPackRoom.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/AllocPackRoom.v, with its module paths changed. *)
+lib/U/AllocPackUPB.v	53	49	30	1.000	lib/AllocPackUPB.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/AllocPackUPB.v, with its module paths changed. *)
 lib/U/AllocRealloc.v	0	0	0	0.000	-	written here	
 lib/U/AllocReallocMB.v	0	0	0	0.000	-	written here	
-lib/U/AllocReallocOK.v	0	0	133	0.000	-	written here	
+lib/U/AllocReallocOK.v	43	33	133	0.146	lib/AllocRealloc.v	borderline: written here	
 lib/U/AllocRoom.v	0	0	57	0.000	-	written here	
 lib/U/AllocSI.v	0	0	0	0.000	-	written here	
 lib/U/AllocSlots.v	0	0	0	0.000	-	written here	
-lib/U/BlocksNodup.v	20	7	58	0.345	lib/AllocCut.v	borderline: written here	
+lib/U/BlocksNodup.v	19	12	58	0.133	lib/AllocCut.v	written here	
 lib/U/CallocCert.v	0	0	2	0.000	-	written here	
-lib/U/Contract.v	11	7	285	0.039	lib/Reusable/YL0i.v	written here	
+lib/U/Contract.v	269	233	285	1.000	lib/Contract.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Contract.v, with its module paths changed. *)
 lib/U/DriverRIPc.v	0	0	39	0.000	-	written here	
 lib/U/FrameAPI.v	0	0	81	0.000	-	written here	
-lib/U/FrameProof.v	0	0	117	0.000	-	written here	
-lib/U/FrameSlotG.v	0	0	100	0.000	-	written here	
-lib/U/FrameSlotK.v	0	0	68	0.000	-	written here	
-lib/U/FrameSlotO.v	0	0	63	0.000	-	written here	
-lib/U/FrameSlotP.v	0	0	152	0.000	-	written here	
+lib/U/FrameProof.v	27	21	117	0.160	lib/Reusable/YL01.v	written here	
+lib/U/FrameSlotG.v	35	26	100	0.206	lib/Reusable/YL0i.v	borderline: written here	
+lib/U/FrameSlotK.v	38	28	68	0.315	lib/Reusable/YL0i.v	borderline: written here	
+lib/U/FrameSlotO.v	30	23	63	0.307	lib/Reusable/YL0i.v	borderline: written here	
+lib/U/FrameSlotP.v	51	41	152	0.192	lib/Reusable/YL0i.v	borderline: written here	
 lib/U/Img0.v	0	0	1	0.000	-	written here	
-lib/U/KindBGlue.v	43	7	611	0.070	lib/Reusable/YO0d.v	written here	
-lib/U/MemNorm.v	0	0	862	0.000	-	written here	
-lib/U/OutForm.v	12	9	417	0.029	lib/Reusable/YL06.v	written here	
+lib/U/KindBGlue.v	86	42	611	0.054	lib/Reusable/YI04.v	borderline: written here	
+lib/U/MemNorm.v	35	25	862	0.033	lib/Lib/Mem.v	borderline: written here	
+lib/U/OutForm.v	451	413	417	1.000	lib/OutForm.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/OutForm.v, with its module paths changed. *)
 lib/U/Prog/SceneEU.v	0	0	26	0.000	-	written here	
 lib/U/Prog/SceneEU00.v	0	0	10	0.000	-	written here	
 lib/U/Prog/SceneEU01.v	0	0	10	0.000	-	written here	
@@ -223,36 +223,36 @@ lib/U/Prog/SceneEU08.v	0	0	10	0.000	-	written here
 lib/U/Prog/SceneEU09.v	0	0	10	0.000	-	written here	
 lib/U/Prog/SceneEU10.v	0	0	10	0.000	-	written here	
 lib/U/Prog/SceneEU11.v	0	0	10	0.000	-	written here	
-lib/U/Prog/SceneRunU.v	0	0	183	0.000	-	written here	
+lib/U/Prog/SceneRunU.v	32	17	183	0.073	lib/Prog/SceneB.v	written here	
 lib/U/Prog/Seg/SCut.v	0	0	63	0.000	-	written here	
 lib/U/Prog/Seg/SEntry.v	0	0	49	0.000	-	written here	
-lib/U/Prog/Seg/SGlue.v	0	0	77	0.000	-	written here	
-lib/U/Prog/Seg/SInv.v	0	0	179	0.000	-	written here	
+lib/U/Prog/Seg/SGlue.v	29	15	77	0.163	lib/Prog/Seg/STac.v	written here	
+lib/U/Prog/Seg/SInv.v	48	25	179	0.113	lib/Prog/Seg/STac.v	borderline: written here	
 lib/U/Prog/Seg/SLink.v	0	0	26	0.000	-	written here	
-lib/U/Prog/Seg/SMid.v	0	0	76	0.000	-	written here	
-lib/U/Prog/Seg/SSegB.v	0	0	273	0.000	-	written here	
+lib/U/Prog/Seg/SMid.v	130	117	76	1.000	lib/Prog/Seg/SMid.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Prog/Seg/SMid.v, with its module paths changed. *)
+lib/U/Prog/Seg/SSegB.v	53	26	273	0.075	lib/Prog/Seg/STac.v	borderline: written here	
 lib/U/Prog/Seg/SSegC.v	0	0	63	0.000	-	written here	
-lib/U/Prog/Seg/SSegD.v	0	0	158	0.000	-	written here	
-lib/U/Prog/Seg/SSegE.v	0	0	197	0.000	-	written here	
+lib/U/Prog/Seg/SSegD.v	38	20	158	0.097	lib/Prog/Seg/STac.v	written here	
+lib/U/Prog/Seg/SSegE.v	42	23	197	0.099	lib/Prog/Seg/STac.v	borderline: written here	
 lib/U/Prog/Seg/SSegF.v	0	0	59	0.000	-	written here	
-lib/U/Prog/Seg/SSegG.v	0	0	77	0.000	-	written here	
+lib/U/Prog/Seg/SSegG.v	21	8	77	0.100	lib/Prog/Seg/STac.v	written here	
 lib/U/Prog/Seg/SSegM.v	0	0	75	0.000	-	written here	
-lib/U/Prog/Seg/SSegT.v	0	0	198	0.000	-	written here	
-lib/U/Prog/Seg/SSlot.v	0	0	191	0.000	-	written here	
-lib/U/Prog/Seg/STac.v	0	0	1339	0.000	-	written here	
-lib/U/Prog/SegBXU.v	19	7	205	0.093	lib/Prog/SceneB.v	written here	
+lib/U/Prog/Seg/SSegT.v	40	23	198	0.095	lib/Prog/Seg/STac.v	borderline: written here	
+lib/U/Prog/Seg/SSlot.v	42	20	191	0.075	lib/Prog/Seg/STac.v	written here	
+lib/U/Prog/Seg/STac.v	1693	1560	1339	1.000	lib/Prog/Seg/STac.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Prog/Seg/STac.v, with its module paths and addresses changed. *)
+lib/U/Prog/SegBXU.v	38	27	205	0.099	lib/Prog/SceneB.v	borderline: written here	
 lib/U/Prog/SegCF/CEntry.v	0	0	79	0.000	-	written here	
 lib/U/Prog/SegCF/CInv.v	0	0	25	0.000	-	written here	
-lib/U/Prog/SegCF/CSegB.v	0	0	274	0.000	-	written here	
+lib/U/Prog/SegCF/CSegB.v	53	26	274	0.075	lib/Prog/Seg/STac.v	borderline: written here	
 lib/U/Prog/SegCF/CSegC.v	0	0	63	0.000	-	written here	
-lib/U/Prog/SegCF/CSegD.v	0	0	158	0.000	-	written here	
-lib/U/Prog/SegCF/CSegE.v	0	0	197	0.000	-	written here	
+lib/U/Prog/SegCF/CSegD.v	38	20	158	0.096	lib/Prog/Seg/STac.v	written here	
+lib/U/Prog/SegCF/CSegE.v	42	23	197	0.097	lib/Prog/Seg/STac.v	borderline: written here	
 lib/U/Prog/SegCF/CSegF.v	0	0	59	0.000	-	written here	
-lib/U/Prog/SegCF/CSegG.v	0	0	77	0.000	-	written here	
+lib/U/Prog/SegCF/CSegG.v	21	8	77	0.100	lib/Prog/Seg/STac.v	written here	
 lib/U/Prog/SegCF/CSegM.v	0	0	76	0.000	-	written here	
-lib/U/Prog/SegCF/CSegT.v	0	0	198	0.000	-	written here	
-lib/U/Prog/SegCF/CSlot.v	0	0	139	0.000	-	written here	
-lib/U/Prog/SegCF/CTac.v	22	6	319	0.069	lib/Reusable/YO0d.v	written here	
+lib/U/Prog/SegCF/CSegT.v	40	23	198	0.095	lib/Prog/Seg/STac.v	borderline: written here	
+lib/U/Prog/SegCF/CSlot.v	32	14	139	0.068	lib/Prog/Seg/STac.v	written here	
+lib/U/Prog/SegCF/CTac.v	266	238	319	0.710	lib/Prog/Seg/STac.v	made from (block)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Prog/Seg/STac.v, with its module paths and module names changed; 205 of its 334 lines of code are new or changed and 1223 lines of the source are left out. *)
 lib/U/Prog/bcmp.v	0	0	2	0.000	-	written here	
 lib/U/Prog/bcmp_ro.v	0	0	7	0.000	-	written here	
 lib/U/Prog/check_step_c.v	0	0	27	0.000	-	written here	
@@ -271,18 +271,18 @@ lib/U/Prog/reac_ctrl_block_cksum_stamp_c.v	0	0	17	0.000	-	written here
 lib/U/Prog/reac_ctrl_build_scene_step_c.v	0	0	38	0.000	-	written here	
 lib/U/Prog/reac_ctrl_checksum_verify.v	0	0	71	0.000	-	written here	
 lib/U/Prog/reac_ctrl_checksum_verify_c.v	0	0	16	0.000	-	written here	
-lib/U/Prog/reac_ctrl_parse.v	0	0	359	0.000	-	written here	
+lib/U/Prog/reac_ctrl_parse.v	12	9	359	0.023	lib/Lib/Tac.v	written here	
 lib/U/Prog/reac_ctrl_parse_c.v	0	0	28	0.000	-	written here	
 lib/U/Prog/reac_ctrl_scene_build_c.v	0	0	32	0.000	-	written here	
-lib/U/Prog/reac_ctrl_scene_set_mac.v	21	11	86	0.244	lib/Prog/check_step.v	written here	
+lib/U/Prog/reac_ctrl_scene_set_mac.v	51	41	86	0.446	lib/Prog/reac_ctrl_scene_build.v	borderline: written here	
 lib/U/Prog/reac_ctrl_scene_set_mac_c.v	0	0	32	0.000	-	written here	
-lib/U/Prog/reac_scene_struct.v	0	0	87	0.000	-	written here	
+lib/U/Prog/reac_scene_struct.v	45	39	87	0.398	lib/Prog/RcParseLib.v	made from (run of 16)	(* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_scene/lib/Prog/RcParseLib.v, with its module paths and module names changed; 51 of its 92 lines of code are new or changed and 276 lines of the source are left out. *)
 lib/U/ReallocCert.v	0	0	12	0.000	-	written here	
-lib/U/Reusable/DriverPack.v	23	5	211	0.109	lib/A/AD1u.v	written here	
-lib/U/Reusable/DriverSlots.v	0	0	114	0.000	-	written here	
-lib/U/Reusable/GIWalk.v	12	7	83	0.145	lib/Reusable/YL06.v	written here	
+lib/U/Reusable/DriverPack.v	353	310	211	1.000	lib/Reusable/DriverPack.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/Reusable/DriverPack.v, with its module paths changed. *)
+lib/U/Reusable/DriverSlots.v	22	17	114	0.093	lib/Reusable/YO05.v	written here	
+lib/U/Reusable/GIWalk.v	27	14	83	0.113	lib/Reusable/YL01.v	written here	
 lib/U/Reusable/PlaceCap.v	0	0	0	0.000	-	written here	
-lib/U/Reusable/PlaceGap.v	25	7	202	0.124	lib/Reusable/YM01.v	written here	
+lib/U/Reusable/PlaceGap.v	19	14	202	0.064	lib/Reusable/YM01.v	written here	
 lib/U/Reusable/R/Cfg.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/R/Place.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/YK02.v	0	0	0	0.000	-	written here	
@@ -297,8 +297,8 @@ lib/U/Reusable/YK10.v	0	0	0	0.000	-	written here
 lib/U/Reusable/YK11.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/YK14.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/YK15.v	0	0	0	0.000	-	written here	
-lib/U/Reusable/YK15_cfw.v	15	5	162	0.093	lib/Reusable/YL08.v	written here	
-lib/U/Reusable/YK15b_cfw.v	9	5	47	0.191	lib/Reusable/YN3d_cfw.v	written here	
+lib/U/Reusable/YK15_cfw.v	27	26	162	0.149	lib/Reusable/YK15.v	borderline: written here	
+lib/U/Reusable/YK15b_cfw.v	0	0	47	0.000	-	written here	
 lib/U/Reusable/YK16.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/YK1a.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/YK1b.v	0	0	0	0.000	-	written here	
@@ -361,13 +361,13 @@ lib/U/Reusable/YZ00.v	0	0	0	0.000	-	written here
 lib/U/Reusable/Z/MmapComplete.v	0	0	0	0.000	-	written here	
 lib/U/Reusable/Z/Placement.v	0	0	0	0.000	-	written here	
 lib/U/RoAdapt.v	0	0	89	0.000	-	written here	
-lib/U/SlotAgree.v	12	7	79	0.152	lib/Reusable/YL0i.v	written here	
-lib/U/SlotAgreeV.v	0	0	168	0.000	-	written here	
-lib/U/SlotKept.v	12	7	89	0.135	lib/Reusable/YL0i.v	written here	
-lib/U/SlotPack.v	11	7	137	0.080	lib/Reusable/YL0i.v	written here	
+lib/U/SlotAgree.v	103	86	79	1.000	lib/SlotAgree.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/SlotAgree.v, with its module paths changed. *)
+lib/U/SlotAgreeV.v	198	167	168	1.000	lib/SlotAgreeV.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/SlotAgreeV.v, with its module paths changed. *)
+lib/U/SlotKept.v	140	115	89	1.000	lib/SlotKept.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/SlotKept.v, with its module paths changed. *)
+lib/U/SlotPack.v	164	138	137	1.000	lib/SlotPack.v	made from (block)	(* Modified by Theorem Labs, 2026-11: copied from proofs/libreac/fuzz_scene/lib/SlotPack.v, with its module paths changed. *)
 lib/U/SlotTop.v	0	0	4	0.000	-	written here	
 lib/U/SlotTopG.v	0	0	29	0.000	-	written here	
-lib/U/SlotTopK.v	0	0	41	0.000	-	written here	
+lib/U/SlotTopK.v	18	14	41	0.206	lib/Reusable/YL0i.v	written here	
 lib/U/SlotTopR.v	0	0	21	0.000	-	written here	
 lib/U/TraceHalting.v	0	0	31	0.000	-	written here	
 lib/U/TraceHaltingB.v	0	0	134	0.000	-	written here	

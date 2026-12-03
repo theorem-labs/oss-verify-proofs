@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -60,7 +62,7 @@ Record dr_pre {RCa1 : RunCtx}  (sp0 pp : word) (tid cw : Z) (t8 : list byte) (R 
   dr_str   : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) M pp 2 = Some [Z_to_bv 8 46; Z_to_bv 8 0];
   dr_t8    : rdn (run_segments RSEGS rc_inp rc_sp rc_mb) M (Z_to_bv 64 (bv_unsigned pp + 1)) 8 = Some t8
 }.
-Arguments DR_PRE {RCa1}.  (* a worker (A1) tool *)
+Arguments DR_PRE {RCa1}.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -89,7 +91,7 @@ Lemma dr_itinerary {RCa1 : RunCtx}  :
 Proof. vm_compute. reflexivity. Qed.
 
 Section Entry.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
   Variable sp0 : word.
   Hypothesis Hvsp : valid_sp sp0.
   Variables (pp : word) (tid cw : Z) (t8 : list byte) (R : bvmap 5 word) (M : word -> option byte).
@@ -211,7 +213,7 @@ Theorem dir_read_leaf {RCa1 : RunCtx}  : forall (sp0 pp : word) (tid cw : Z) (t8
   m_halted model = None -> m_vm_lazy model = [] ->
   fd_lookup (m_fds model) (Z_to_bv 64 3) = Some FdDir ->
   fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)) ->
-  m_channel_reader model = true ->   (* a worker port727 *)
+  m_channel_reader model = true ->
   realizes (run_segments RSEGS rc_inp rc_sp rc_mb) (mkCfg (mkst R (Z_to_bv 64 0x14998) M (seg_rom (run_segments RSEGS rc_inp rc_sp rc_mb))) model)
              (Spec.t_die (Spec.msg_read_error Spec.dot_path) (m_fs model)).
 Proof.

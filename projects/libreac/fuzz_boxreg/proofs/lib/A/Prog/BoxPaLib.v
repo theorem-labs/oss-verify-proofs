@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC1f.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/A/Prog/IdentPaLib.v, ea5560a967b, carries it): module paths changed; the names are bsym's (the wrappers' free and malloc entries are BS___interceptor_trampoline_free and BS___interceptor_trampoline_malloc); the shadow GOT slot is object 1 (0x98eb8) and the shadow cell object 12 (0xa0f78) of BoxAddr.v; blk_off_imgP states fuzz_boxreg.asan's image range as Reusable/YImgTop.v's [IMG_LO, IMG_TOP) in place of cgif's off_img. *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YC1f.v for libreac/fuzz_boxreg's program walk (as fuzz_identity's lib/A/Prog/IdentPaLib.v carries it): module paths changed; the names are bsym's (the wrappers' free and malloc entries are BS___interceptor_trampoline_free and BS___interceptor_trampoline_malloc); the shadow GOT slot is object 1 (0x98eb8) and the shadow cell object 12 (0xa0f78) of BoxAddr.v; blk_off_imgP states fuzz_boxreg.asan's image range as Reusable/YImgTop.v's [IMG_LO, IMG_TOP) in place of cgif's off_img. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.

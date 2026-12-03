@@ -1,5 +1,7 @@
 (* reloc-zl14c *)
-(* [comment removed for export] *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* reloc-zl14c *)
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -24,7 +26,7 @@ Notation z64 := (Z_to_bv 64 0).
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CANSEC1.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *) Context {rc : runConstT}.
+Context {RCa1 : RunCtx}. Context {rc : runConstT}.
 Definition PATEXIT : Z := 0x1a29c.          (* [comment removed for export] *)
 Definition PFUNCS_ON_EXIT : Z := 0x1a1d0.   (* [comment removed for export] *)
 Definition PATX_CALL : Z := 0x1a360.        (* [comment removed for export] *)

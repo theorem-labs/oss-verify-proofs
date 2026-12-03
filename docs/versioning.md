@@ -41,17 +41,23 @@ A statement's identifier `project/harness/statement` is never reused. Its
 **fingerprint** is a SHA-256 over what fixes its meaning, and nothing else: the
 identifier, the statement's definition, the SHA-256 of each binary it names, the
 SHA-256 of the code of `theories/Shapes.v` and `theories/Images.v`, the LPS
-version string (`semantics.version` in release.yaml) and, for a bound, the
+version string (`semantics.version` of its model: the one that its fuzz
+target's `harness.yaml` names, else the one that its project's `project.yaml`
+names, else release.yaml's,
+[checking.md](checking.md#a-project-or-a-harness-at-its-own-model)) and, for a bound, the
 distribution's definitions. A classifier statement's fingerprint also hashes
 the code of `theories/ClassifierShapes.v` and the SHA-256 of the classifier and
 of each original it names; no other fingerprint hashes that file, so an edit to
-it moves the classifier statements' fingerprints alone. The code of a Rocq file
+it moves the classifier statements' fingerprints alone. A halts statement split
+at the driver's counting bit also hashes the code rendered for its fuzz target's
+`ScriptedShapes.v`. Both halves use that file. The any-exit twin uses the shared
+shapes. The code of a Rocq file
 is its text with each
 comment, and each run of white space outside a string literal, taken as one
 space. So a docstring edit in a statement file does not change a fingerprint,
 and neither does an edit to a comment or to the layout of `Shapes.v` or
 `Images.v`; an edit to their definitions or to a string literal in them does.
-The two theories are hashed with the release's Rocq namespace (`namespace` in
+The shared theories and `ScriptedShapes.v` are hashed with the release's Rocq namespace (`namespace` in
 release.yaml, `OssFuzzTheorems` while it names none) read as `OssFuzzTheorems`
 wherever it starts a dotted path, so a release that renames the namespace
 states the same statements and every proof's pin holds. A withheld statement
@@ -60,10 +66,12 @@ has no fingerprint.
 While LPS is unreleased, its version string is `unreleased`. So a change of
 LPS commit does not change a fingerprint, and every fingerprint of a release
 candidate changes when LPS is released. Treat the revisions of a release
-candidate as provisional. The LPS commit itself is in release.yaml
-(`semantics.commit`), and the checker image is built from it. The fingerprint
-does not hash the LPS commit or the Rocq version; `./oft revisions` compares
-them (below).
+candidate as provisional. The LPS commit itself is in the file that names
+the model: release.yaml (`semantics.commit`), or the `project.yaml` or the
+`harness.yaml` that names its own. The checker image of the model is built
+from it, and [index/harnesses.tsv](../index/harnesses.tsv) gives the commit
+of each fuzz target. The fingerprint does not hash the LPS commit or the Rocq
+version; `./oft revisions` compares them (below).
 
 A maintainer increases a statement's **revision** by one whenever its meaning
 changes: after a rebuild of its binaries, a change to the code of
@@ -81,11 +89,14 @@ release is compared with the previous one under one version:
 `./oft revisions PREVIOUS`, where PREVIOUS is a checkout of the previous
 release, fingerprints both trees with the same tools. Those tools would also
 render PREVIOUS's statements their way, so it reads what PREVIOUS's own tools
-wrote: a statement whose code in PREVIOUS's `Statements.v`, `Images.v` or
-`Distribution.v` is not what the same tools render from the same facts was
-re-rendered, and its meaning changed. When the name, version or commit of LPS,
-or the Rocq package or version, differs between the two trees, every statement
-is model-changed: its meaning may have changed though its fingerprint did not.
+wrote: a statement whose code in PREVIOUS's `Statements.v`, `Images.v`,
+`Distribution.v` (for a bound) or `ScriptedShapes.v` (for either half of a
+scripted split) is not what the same tools render from the same facts was
+re-rendered, and its meaning changed. A statement is model-changed when the
+name, version, repository or commit of the model of its fuzz target (the
+fuzz target's own, its project's own, or release.yaml's), or the Rocq package
+or version, differs between the two
+trees: its meaning may have changed though its fingerprint did not.
 A statement withheld in either tree has no fingerprint, so no revision is
 expected of it. A release leaves out what is held back from it, so a statement
 can be absent from the previous release and present again in this one. Its

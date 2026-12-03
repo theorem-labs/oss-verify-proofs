@@ -1,8 +1,8 @@
 """atable.py: emit cgif_file_fuzzer's per-image atable file (AB12.v for the asan side 'A', YB12.v for asan-ubsan 'B')
 for any unit, from the unit's own pinned image and a symbol source.
 
-The atable record is cgif's YK09.v:21 (`atable`); cgif's values are lib/A/AB12.v and lib/YB12.v at origin/ossv/recipes
-c8557374ad2e. Every value here is computed from the given image: image fields from its ELF program headers, code
+The atable record is cgif's YK09.v:21 (`atable`); cgif's values are lib/A/AB12.v and lib/YB12.v at
+theorem-labs/oss-verify-proofs@a6839bb9e433. Every value here is computed from the given image: image fields from its ELF program headers, code
 fields as (symbol + offset), the sealed-flag string by a byte search. Nothing is copied from another unit.
 
 symsrc is either

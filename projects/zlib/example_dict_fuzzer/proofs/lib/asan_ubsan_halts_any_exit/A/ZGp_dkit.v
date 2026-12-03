@@ -1,0 +1,301 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the release binaries of zlib/example_dict_fuzzer; module paths for zlib/example_dict_fuzzer. *)
+From Stdlib Require Import ZArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Tac ZBridge Arr.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_kit Z_dview Zp_drep.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow ZG_dview ZGp_drep.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface DeflateState.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ZGp_dkit () := "C46Stdlib5Lists4List8nil_consC47Corelib4Init5Logic8eq_ind_rC46Stdlib5Lists4List:firstn_nilI99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1A8ZGp_drep8dlay_okA00C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1A8ZGp_drep5la_wsK47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums1Z02C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1P7Zp_drep5dl_wsC56Stdlib6ZArith6BinInt1Z2leC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1A8ZGp_drep5la_hsC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1P7Zp_drep5dl_hsC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1A8ZGp_drep5la_lbC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1P7Zp_drep5dl_lbK47Corelib4Init9Datatypes4list01I47Corelib4Init9Datatypes4list00K46Stdlib9micromega6VarMap1t02K46Stdlib9micromega6VarMap1t03I46Stdlib9micromega6VarMap1t00I46Stdlib9micromega=RingMicromega7Formula00K46Stdlib9micromega7EnvRing5PExpr01K47Corelib7Numbers7BinNums8positive01K46Stdlib9micromega7EnvRing5PExpr02K47Corelib4Init9Datatypes6option02C46Stdlib9micromega5Tauto8BFormulaK47Corelib4Init5Logic2eq01C46Stdlib9micromega:ZMicromega=ZTautoCheckerI47Corelib4Init5Logic2eq00C46Stdlib9micromega6VarMap4findC46Stdlib9micromega:ZMicromegaCZTautoChecker_soundI47Corelib4Init5Logic3and00K46Stdlib9micromega=RingMicromega7Formula01K46Stdlib9micromega5Tauto8GFormula04K46Stdlib9micromega5Tauto8GFormula05K46Stdlib9micromega5Tauto8GFormula08I47Corelib7Numbers7BinNums1Z00K46Stdlib9micromega=RingMicromega3Op203C46Stdlib9micromega5Tauto5eKindI47Corelib4Init9Datatypes4unit00K46Stdlib9micromega5Tauto4kind01K47Corelib4Init9Datatypes4unit01I99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1A8ZGp_drep4dimg00I99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1P7Zp_drep4dlay00K47Corelib7Numbers7BinNums8positive03I46Stdlib9micromega:ZMicromega;ZArithProof00I47Corelib4Init9Datatypes4bool00K47Corelib4Init9Datatypes4bool01K47Corelib7Numbers7BinNums1Z01C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit1A8ZGp_drep5la_alC56Stdlib6ZArith6BinInt1Z3mulC56Stdlib6ZArith6BinInt1Z3divC56Stdlib6ZArith6BinInt1Z7div_modC47Corelib4Init5Logic3notC56Stdlib6ZArith6BinInt1Z6moduloC56Stdlib6ZArith6BinInt1Z3addC56Stdlib6ZArith6BinInt1Z=mod_pos_boundC56Stdlib6ZArith6BinInt1Z2ltC56Stdlib6ZArith6BinInt1Z=mod_neg_boundC56Stdlib5omega8PreOmega1Z;div_0_r_extC56Stdlib5omega8PreOmega1Z;mod_0_r_extC56Stdlib6ZArith6BinInt1Z7compareK47Corelib4Init9Datatypes3nat02K46Stdlib9micromega=RingMicromega5Psatz02K47Corelib7Numbers7BinNums1Z03K46Stdlib9micromega7EnvRing3Pol01K46Stdlib9micromega6VarMap1t01K46Stdlib9micromega5Tauto8GFormula07K46Stdlib9micromega7EnvRing5PExpr05K46Stdlib9micromega7EnvRing5PExpr03K47Corelib4Init5Logic2ex01I47Corelib4Init5Logic2ex00K46Stdlib9micromega=RingMicromega5Psatz06K46Stdlib9micromega:ZMicromega;ZArithProof02K46Stdlib9micromega=RingMicromega5Psatz04K47Corelib4Init9Datatypes4list02K46Stdlib9micromega:ZMicromega;ZArithProof01K46Stdlib9micromega=RingMicromega3Op201I47Corelib4Init9Datatypes:comparison00K47Corelib4Init9Datatypes3nat01I47Corelib4Init5Logic5False00K47Corelib7Numbers7BinNums1N02I45stdpp9bitvector;definitions2bv00I47Corelib4Init9Datatypes6option00C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib4Step8rw_cellsC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells8cells_atC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells:cells_sizeC56Stdlib6ZArith6BinInt1Z6of_natC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem5wr_atC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells7cell_atK99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells4cell01C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells8cells_wfC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells;cells_bytesC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem8bytes_atC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells=cell_at_splitC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells<cells_wf_appC47Corelib4Init9Datatypes3appC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells?cells_bytes_appC47Corelib4Init5Logic6eq_indC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem3le8C47Corelib5Lists7ListDef5skipnC47Corelib5Lists7ListDef6firstnK47Corelib4Init9Datatypes6option01C47Corelib4Init9Datatypes6lengthC47Corelib4Init3Nat3subC46Stdlib5Lists4List9app_nil_rC46Stdlib5Lists4List8firstn_0C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem:length_le8C46Stdlib5Lists4List:firstn_appC46Stdlib5Lists4List7skipn_0C56Stdlib5Arith8PeanoNat3Nat3subC56Stdlib5Arith8PeanoNat3Nat8sub_diagC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5CellsBcells_bytes_lengthI47Corelib4Init5Peano2le00C56Stdlib6ZArith4Znat5Nat2Z7inj_iffC47Corelib4Init5Logic7iff_symC46Stdlib9micromega;ZifyClasses5mkrelC46Stdlib9micromega;ZifyClasses7rew_iffC56Stdlib6ZArith4Znat5Nat2Z9is_nonnegC46Stdlib9micromega;ZifyClasses;rew_iff_revC46Stdlib5Lists4List:skipn_all2C46Stdlib5Lists4List9skipn_appC4ELinuxProcessSemantics?LinuxProcessSem>RiscvSemantics=ov_read_bytesC47Corelib4Init3Nat3addC46Stdlib5Lists4List:length_appC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem@bytes_at_ov_readC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem2waC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem3le4C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells8cell_updC46Stdlib9micromega;ZifyClasses6mkapp2I99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Cells4cell00I47Corelib4Init9Datatypes3nat00C56Stdlib6ZArith4Znat5Nat2Z6inj_leC56Stdlib5Arith8PeanoNat3Nat3addC56Stdlib6ZArith4Znat5Nat2Z7inj_addC56Stdlib6ZArith6BinInt1Z3powC56Stdlib6ZArith6BinInt1Z3oppC45stdpp9bitvector;definitions;bv_unsignedC45stdpp9bitvector;definitions5bv_eqC45stdpp9bitvector;definitions7Z_to_bvC45stdpp9bitvector;definitions8bv_swrapC45stdpp9bitvector;definitions7bv_wrapC56Stdlib6ZArith6BinInt1Z>pow_pos_nonnegC56Stdlib6ZArith6BinInt1Z:pow_nonnegK46Stdlib9micromega=RingMicromega5Psatz07K46Stdlib9micromega=RingMicromega5Psatz05K46Stdlib9micromega:ZMicromega;ZArithProof03K46Stdlib9micromega7EnvRing5PExpr07K46Stdlib9micromega7EnvRing5PExpr06K46Stdlib9micromega7EnvRing5PExpr04C56Stdlib6ZArith6BinInt1Z3subC56Stdlib6ZArith6BinInt1Z4of_NC35stdpp7tactics<f_equal_helpC45stdpp9bitvector;definitions@Z_to_bv_unsignedC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem4sx32K46Stdlib9micromega=RingMicromega3Op205I47Corelib7Numbers7BinNums1N00I47Corelib4Init5Logic4True00C56Stdlib6ZArith6BinInt1Z9mod_smallC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem4zx32C45stdpp9bitvector;definitions9bv_signedC4ELinuxProcessSemantics?LinuxProcessSem6BvBase=Z_to_le_bytesC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib6MState<unsigned_litC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libIasan_ubsan_halts_any_exit3Lib3Mem3le2C45stdpp9bitvector;definitions:bv_modulusC45stdpp9bitvector;definitions=Z_to_bv_small".
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Local Notation mem := (word -> option byte).
+Local Notation wz := (Z_to_bv 64).
+
+Ltac unfold_ds_sizes_in X := unfold apart, sh_apart in X.
+
+Lemma dlayA_sizes : forall I L, dlay_okA I L -> 512 <= dl_ws L <= 32768 /\ 256 <= dl_hs L <= 65536 /\ 128 <= dl_lb L <= 32768.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h04__x1h14__x2h24__x3h31Hh42H0h52H1h62H2h71Ih81Lh97__arithh:4__ffh;8__varmaph<5__witp;2p;3p;1p;4p;7p;8p10000p4p710p1000Mp4p710R0p8p1000kp4p710P0p8g001Jj2TTg002jj3STg004Ej14Tg004jj18Tg005Hj1<Tg006bj21Tg007>j3ETg008Yj1=Tg00:3j3CTg00;Nj1>Tg00<hj1@Tg00=Hj1RTg00=hj2?Tg00>Fj4QTg00>dj1MTg00?Bj1LTg00?mj27Tg00@Pj1ITg00A5j2:Tg00AXj1FTg00B:j2GTg00B\j2HTg00C6j2DTg00Cbj3JTg00D<j3KTg00D[j4BTg00EMj2;Tg00Ehj4NTg00FSj7ATg00G7j7OTg00G[j8PTf0R0#4#4p=2f2R1f1R2'1/;0p=0g00H?R3P2g00H]P0CNp=3P2g00IDR4g00IcR5P5g00JCR6P0g00JcFAp=5P1P4P5P5P6P2P0FOp=6f3R7P4P5P5P6P1P2P0GPp=9g00KCg00L_1T20AS120g00N:R4#4R8#2#2#2R9#4R:#4R;#8R<%<2R=%2;#2#2R;#8R>,1=30AE712%8:R:%=1R=%4;#8R;,1=30f4R=?C71%89R9%>7R?11?>30g00N_R?#@%R?P31?31P21?37CQ%M3%L3R?1739%I4,:3R@'3,5?173>RA,3@,5?56?R@%F5R5P?173:1:38R8'3,5?173;,38,5?56?R8P5P?173<1:34R4'3,5?134A,5?56?R4P5A6?8@96?4C9C9C91G?6P0P1g00OKR?g00OkR6'H1D01=J?6dg00PK=K32CBb:b;b<X03X13X23111>R69091111;90:1A0<16117>90<711=;90:=f5R=11=>509';';[[[^03^13^23P0%>=%==%<=P2P1P7O6b9b6b5b4W3W8W7o"). Qed.
+
+Lemma dlayA_eighths : forall I L, dlay_okA I L -> exists w8 h8 l8 : Z, dl_ws L = 8 * w8 /\ dl_hs L = 8 * h8 /\ dl_lb L = 8 * l8.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02l8h12h8h22H0h32w8h42H1h53H11h62H6h74__x1h84__x2h94__x3h:4__x4h;4__x5h<4__x6h=4__x7h>4__x8h?4__x9h@1AhA1BhB1ChC1HhD3H10hE3H12hF3H13hG3H14hH2H2hI2H3hJ2H4hK2H5hL2H7hM2H8hN2H9hO1IhP1LhQ7__arithhR4__ffhS8__varmaphT5__withU1qhV2q0hW2q1hX1rhY2r0hZ2r1p;2p;3p;1p;4p;6p;7p;8g001Jj2uTg00Pij3tTg005Hj19Tg004Ej1KTg004jj1sTg008Yj10Tg00;Nj11Tg00EMR0j24Tg00RDj26Tg00Raj25Tg00S>j2UTg00S_j1iTg00T8j22Tg00TXj2CTg00U5j2RTg00U\j2;Tg00V8j2NTg006bj2LTg00V_j2PTg00WEj2OTg00Wkj2_Tg00B\j2WTg00XLj1@Tg00Xkj2VTg00YTj1^Tg00Z2j2]Tg00<hj1\Tg00=Hj1[Tg00=hj2JTg00ZSj1rTg00>Fj4ITg00>dj1qTg00?Bj1pTg00?mj2ZTg00[1j6oTg00AXj1nTg00@Pj1MTg00[Uj3STg00\8j3QTg00A5j2YTg00B:j2hTg00C6j2gTg00Cbj3HTg00D<j3fTg00D[j4eTg00\[j4TTg00]5j2dTg00]Oj3jTg00^8j2kTg00^dj3cTg00_Mj3lTg00Ehj4mTg00FSj7bTg00G[j8aTg00G7j7`Tg00H?R1f1R2f0R3'2g00PKR43Hp=7AH123p=3f2R5=H12/43p=:1d13p=>AH134p=G1L43p=D1V13p=AAj123p=8g00_m,k3p=BAc123p=Fg00N_R6?l23p=EP5g00IDR7g00IcR8P8g00JCR9P1P2g00`YP3Cmg00JcFbp=<1Y13p=?f3R:P7P8P8P9P5P2P3Gap==P5P7P8P8P9P2P3F`p=Xg00KCg00L_1u23At523%92g00N:R;#KR<#KR=#KR>#sR?'7%02/7?%12/7?'4'4P0%95/7?%05/7?%15/7?'4f6R@#916?5RA%0@RB16?2RC%1@RD16?3RE'33:3:X01#>X11#>X31#>P3f4RF#9/7?f5RG#0/7?%1G/7?'4P017B?17D?f:RD#9RB%0DR0%1DRH/3E7:C7:AX01#>X11#>X31#>P3f8RI#0/7?f9RJ#1/7?P1f=RK#9RL%0K%1K/3E7:C7:AX01#>X11#>X3115B?P1f<RA#9RM15M?,6?%0A%1A/3E7:C3:X01#>X11150?P1f;R0#9RC15C?,6?RN%00RO15O?,6?%10/3E3:3:X0115H?1UB?%G?RB#iRH12C?,CN,3C[1RC?1;4?RC12M?RN#D1;N?'4[1NM?1;?4RM12L?RN,;?1LN4'4[1PL?f>#9RL/5?#G\B1OL?f?#9RL/2?/3L\B15L?P1f@RL#9/2?P1fARN#0/U?fBRE#0RO15O?,6?12O?'C'3\H1RO?fCRO#0RP/2?RQ#D1;Q?'4\C1NP?fD#0RP/2?RQ,;?1LQ4'4\M1PP?fERP#0RQ/5?#G\B1OQ?fF#0RQ/2?/3Q\B15Q?P1fG#0/2?P1fHRQ#1/U?fIRR#1RS15S?,6?12S?'C'3\H1RS?fJRS#1RH/2?RT#D1;T?'4\C1NH?fK#1RH/2?RT,;?1LT4'4\M1PH?fL#1RH/5?#G\B1OH?fM#1RH/2?/3H\B15H?P1fNRH#1/2?P1PGg00a@1_4?'WPCeRCO1%D31;3?'4PKPCO1%DI1;I?'4PPPCO1%DL1;L?'4g00afRL#@RC#@RP#@RK#@RM#ART%ACRC1V1LRL'8'8#B%^;,]1RU/FT1FUC/8L'8#B%@MRM#ARC%APRP/8L'8#B1FUC1FUP/8L'8#B%@M#ARM,FU%AKRK,FU/8L'8#B18KL,8M#B%\6'E'E'E'E'E'E%[6P1P1P11J1IPF%r1R6CIP51J1@CIP2P1P11J1JPGP6CIP:f7R6,J1CICI%q1%p1RMPMPMP7P8P8P91Z1?R71Z14RK5<MEoRL%n8R8%M<#?RU%M;RP#K#?9S17RC%M=#?RT5Q15<MC=P8PMPMPLP8%?PRV%?=9S17R=%?>R>5Q15<MC=P8PMPMPLP81Y1;R;%?<9S17R7%MP#?RP5Q15<MC=P8PMA<MTKP8PMA<M>KP8PMA<MPKP8A<M;7A<MV=A<MUC5XM5XMC=C=C=C=C=C=1hM9P3P5g00OKRMg00OkR9'W1g35=HM9dAf142CebRbSbTX71X81X91X:1X;1X<1X=1X>1X?1g00bE\BRB16?@/CJ,3G[16?G/CJ,3F\B16?F/CJ,3:\B%G0RB16?616?J16?0,3D5:I5:@\B\B[[[[^71^81^91^:1^;1^<1^=1^>1^?1P3PFP0PEPGfSRG#1PA%0GPO%9GPDPNPQPRPSPHO?bQb4b6b5bZbWbGbFbEb5bDbYbVbNbMbLb6bKbXbUbJbIbHb4b2CTCTCTWBWAP2P3O2n2001000000121000000W2W@P2P3O2n2001000000121000000b2WCWPWOo"). Qed.
+
+Ltac lay_openA LAY :=
+  let R := fresh "LAYR" in
+  pose proof (dlayA_ranges _ _ LAY) as R;
+  let a := fresh "Rs" in let b := fresh "Rw" in let c := fresh "Rp" in let d := fresh "Rh" in let e := fresh "Rb" in let f := fresh "RS" in
+  destruct R as (a & b & c & d & e & f);
+  let Q := fresh "LAYQ" in
+  pose proof (dlayA_sizes _ _ LAY) as Q;
+
+  let x := fresh "LRws" in let y := fresh "LRhs" in let z := fresh "LRlb" in
+  destruct Q as (x & y & z).
+
+Ltac lia8 :=
+  first [ lia
+        | lazymatch goal with LAY : dlay_okA _ _ |- _ =>
+            let E := fresh "LAYE" in
+            pose proof (dlayA_eighths _ _ LAY) as E;
+            let a8 := fresh "Lw8" in let b8 := fresh "Lh8" in let c8 := fresh "Ll8" in
+            let ea := fresh "ELw8" in let eb := fresh "ELh8" in let ec := fresh "ELl8" in
+            destruct E as (a8 & b8 & c8 & ea & eb & ec); lia
+          end ].
+
+Ltac below_openA BEL :=
+  unfold dlay_below in BEL;
+  let a := fresh "Bimg" in let b := fresh "Bs" in let c := fresh "Bw" in let d := fresh "Bp" in let e := fresh "Bh" in let f := fresh "Bb" in
+  let g := fresh "BS" in let h := fresh "Blh" in
+  destruct BEL as (a & b & c & d & e & f & g & h).
+
+Ltac zsep_with LAY f :=
+  let X := fresh "SEP" in
+  first [ pose proof (f _ _ LAY) as X | pose proof (f _ _ _ _ _ LAY) as X ];
+  unfold_ds_sizes_in X; lia.
+
+Ltac zsep_sh :=
+  lazymatch goal with
+  | LAY : dlay_okA ?I ?L |- context [shad (dl_S ?L)] =>
+      lazymatch goal with
+      | |- context [dl_As L] => zsep_with LAY la_zs
+      | |- context [dl_Aw L] => zsep_with LAY la_zw
+      | |- context [dl_Ap L] => zsep_with LAY la_zp
+      | |- context [dl_Ah L] => zsep_with LAY la_zh
+      | |- context [dl_Ab L] => zsep_with LAY la_zb
+      | IO : dio_sep _ L _ _ _ |- context [dl_NO L] => zsep_with IO io_zo
+      | |- _ => zsep_with LAY la_zS
+      end
+  end.
+Ltac zsep_io :=
+  lazymatch goal with
+  | IO : dio_sep ?I ?L _ _ _ |- _ =>
+      lazymatch goal with
+      | |- context [dl_NO L] =>
+          lazymatch goal with
+          | |- context [dl_NI L] => zsep_with IO io_io
+          | |- context [dl_As L] => zsep_with IO io_os
+          | |- context [dl_Aw L] => zsep_with IO io_ow
+          | |- context [dl_Ap L] => zsep_with IO io_op
+          | |- context [dl_Ah L] => zsep_with IO io_oh
+          | |- context [dl_Ab L] => zsep_with IO io_ob
+          | |- context [dl_S L] => zsep_with IO io_oS
+          end
+      | |- context [dl_NI L] =>
+          lazymatch goal with
+          | |- context [dl_As L] => zsep_with IO io_is
+          | |- context [dl_Aw L] => zsep_with IO io_iw
+          | |- context [dl_Ap L] => zsep_with IO io_ip
+          | |- context [dl_Ah L] => zsep_with IO io_ih
+          | |- context [dl_Ab L] => zsep_with IO io_ib
+          | |- context [dl_S L] => zsep_with IO io_iS
+          end
+      end
+  end.
+Ltac zsep_blk :=
+  lazymatch goal with
+  | LAY : dlay_okA ?I ?L |- _ =>
+      lazymatch goal with
+      | |- context [dl_S L] =>
+          lazymatch goal with
+          | |- context [dl_As L] => zsep_with LAY la_Ss
+          | |- context [dl_Aw L] => zsep_with LAY la_Sw
+          | |- context [dl_Ap L] => zsep_with LAY la_Sp
+          | |- context [dl_Ah L] => zsep_with LAY la_Sh
+          | |- context [dl_Ab L] => zsep_with LAY la_Sb
+          end
+      | |- context [dl_As L] =>
+          lazymatch goal with
+          | |- context [dl_Aw L] => zsep_with LAY la_sw
+          | |- context [dl_Ap L] => zsep_with LAY la_sp
+          | |- context [dl_Ah L] => zsep_with LAY la_sh
+          | |- context [dl_Ab L] => zsep_with LAY la_sb
+          end
+      | |- context [dl_Aw L] =>
+          lazymatch goal with
+          | |- context [dl_Ap L] => zsep_with LAY la_wp
+          | |- context [dl_Ah L] => zsep_with LAY la_wh
+          | |- context [dl_Ab L] => zsep_with LAY la_wb
+          end
+      | |- context [dl_Ap L] =>
+          lazymatch goal with
+          | |- context [dl_Ah L] => zsep_with LAY la_ph
+          | |- context [dl_Ab L] => zsep_with LAY la_pb
+          end
+      | |- context [dl_Ah L] =>
+          lazymatch goal with
+          | |- context [dl_Ab L] => zsep_with LAY la_hb
+          end
+      end
+  end.
+
+Ltac zsepA := first [ zsep_sh | zsep_io | zsep_blk ].
+
+Ltac io_openA IO :=
+  let a := fresh "IOi" in let b := fresh "IOo" in
+  pose proof (io_ni _ _ _ _ _ IO) as a; pose proof (io_no _ _ _ _ _ IO) as b.
+
+Ltac OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_ubsan_halts_any_exit.Lib.Step.slia ::=
+  first [ exact I | lia
+        | solve [ repeat (match goal with |- _ /\ _ => split end); first [ exact I | lia | zsepA ] ] ].
+
+Ltac open_zs H :=
+  let p1 := fresh "zp1" in let p2 := fresh "zp2" in let p3 := fresh "zp3" in let r := fresh "zresv" in
+  destruct H as (p1 & p2 & p3 & r & H); unfold zs_call_cells, zs_priv_cells in H; cbn [app] in H.
+Ltac open_zq H :=
+  let dt := fresh "zdt" in let p3 := fresh "zp3" in let r := fresh "zresv" in
+  destruct H as (dt & p3 & r & H); unfold zs_priv_cells in H.
+Ltac open_A H :=
+  let h1 := fresh "hA1" in let h2 := fresh "hA2" in let h3 := fresh "hA3" in let h4 := fresh "hA4" in let h5 := fresh "hA5" in
+  destruct H as (h1 & h2 & h3 & h4 & h5 & H); unfold dsA_cells in H.
+Ltac open_B H :=
+  let h1 := fresh "hB1" in let h2 := fresh "hB2" in let h3 := fresh "hB3" in
+  destruct H as (h1 & h2 & h3 & H); unfold dsB_cells in H.
+Ltac open_C H := unfold dsC, dsC_cells in H.
+Ltac open_D H :=
+  let h0 := fresh "hD0" in let h1 := fresh "hD1" in let h2 := fresh "hD2" in let h3 := fresh "hD3" in let h4 := fresh "hD4" in
+  destruct H as (h0 & h1 & h2 & h3 & h4 & H); unfold dsD_cells in H.
+
+Ltac open_win H := unfold dwin in H;
+  lazymatch type of H with u8arr _ _ _ (av8 ?a ?n) => let LW := fresh "LW" in pose proof (av8_zlength a n ltac:(lia)) as LW end.
+Ltac open_pend H := unfold dpend in H;
+  lazymatch type of H with u8arr _ _ _ (av8 ?a ?n) => let LW := fresh "LPB" in pose proof (av8_zlength a n ltac:(lia)) as LW end.
+Ltac open_dep H := unfold ddep in H;
+  lazymatch type of H with u8arr _ _ _ (av8 ?a ?n) => let LW := fresh "LDEP" in pose proof (av8_zlength a n ltac:(lia)) as LW end.
+Ltac open_u16 H := unfold dprev, dhead, dblc, u16arr in H;
+  lazymatch type of H with u8arr _ _ _ (u16s (av16 ?a ?n)) => let LW := fresh "L16" in pose proof (av16_zlength a n ltac:(lia)) as LW end.
+Ltac open_ct H := unfold dlt, ddt, dbt, u16arr in H;
+  lazymatch type of H with u8arr _ _ _ (u16s (avct ?fc ?dl ?n)) => let LW := fresh "LCT" in pose proof (avct_zlength fc dl n ltac:(lia)) as LW end.
+
+Ltac open_DST ST :=
+  let HA := fresh "GA" in let HB := fresh "GB" in let HC := fresh "GC" in let HD := fresh "GD" in
+  let Hlt := fresh "Glt" in let Hdt := fresh "Gdt" in let Hbt := fresh "Gbt" in let Hblc := fresh "Gblc" in
+  let Hheap := fresh "Gheap" in let Hdep := fresh "Gdep" in
+  let Hwin := fresh "Gwin" in let Hprev := fresh "Gprev" in let Hhead := fresh "Ghead" in let Hpend := fresh "Gpend" in
+  let Hlens := fresh "LENS" in let Hlay := fresh "LAY" in
+  destruct ST as [HA HB HC HD Hlt Hdt Hbt Hblc Hheap Hdep Hwin Hprev Hhead Hpend Hlens Hlay].
+
+Ltac close_lens LENS :=
+  let l1 := fresh in let l2 := fresh in let l3 := fresh in let l4 := fresh in let l5 := fresh in let l6 := fresh in let l7 := fresh in
+  let l8 := fresh in let l9 := fresh in let l10 := fresh in let l11 := fresh in let l12 := fresh in let l13 := fresh in
+  destruct LENS as [l1 l2 l3 l4 l5 l6 l7 l8 l9 l10 l11 l12 l13];
+  constructor; [exact l1| exact l2| exact l3| exact l4| exact l5| exact l6| exact l7| exact l8| exact l9| exact l10| exact l11| exact l12| exact l13].
+
+Ltac tr_groupsA MUf :=
+  lazymatch type of MUf with
+  | munch ?W ?ma ?mb =>
+      repeat match goal with
+      | H : dsA ?sg ma ?L ?s |- _ => apply (dsA_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dsB ?I ?sg ma ?L ?s |- _ => apply (dsB_munch I sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dsBi ?I ?sg ma ?L ?s |- _ => apply (dsBi_munch I sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dsC ?sg ma ?L ?s |- _ => apply (dsC_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dsD ?sg ma ?L ?s |- _ => apply (dsD_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dlt ?sg ma ?L ?s |- _ => apply (dlt_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : ddt ?sg ma ?L ?s |- _ => apply (ddt_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dbt ?sg ma ?L ?s |- _ => apply (dbt_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dblc ?sg ma ?L ?s |- _ => apply (dblc_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dheap ?sg ma ?L ?s |- _ => apply (dheap_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : ddep ?sg ma ?L ?s |- _ => apply (ddep_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dwin ?sg ma ?L ?s |- _ => apply (dwin_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dprev ?sg ma ?L ?s |- _ => apply (dprev_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dhead ?sg ma ?L ?s |- _ => apply (dhead_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dpend ?sg ma ?L ?s |- _ => apply (dpend_munch sg ma mb L s W) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dzs ?I ?sg ma ?L ?c |- _ => apply (dzs_munch I sg ma mb L W c) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      | H : dzq ?I ?sg ma ?L ?z |- _ => apply (dzq_munch I sg ma mb L W z) in H; [ | exact MUf | cbn [disjoint_from]; slia ]
+      end
+  end.
+
+Ltac cell_eq :=
+  first [ reflexivity
+        | f_equal; lia
+        | apply Z_to_bv_eqm; rewrite ?wrap64_mod, ?wrap32_mod, ?Z.mod_mod by lia; first [ reflexivity | Z.div_mod_to_equations; lia ]
+        | apply le4_wz_mod; rewrite ?Z_to_bv_unsigned, ?wrap32_mod; unfold bv_wrap, bv_modulus; cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul];
+          Z.div_mod_to_equations; lia
+        | apply le2_wz_mod; rewrite ?Z_to_bv_unsigned, ?wrap16_mod; unfold bv_wrap, bv_modulus; cbn [Z.of_N Z.pow Z.pow_pos Pos.iter Z.mul Pos.mul];
+          Z.div_mod_to_equations; lia ].
+
+Ltac cells_sim_tac :=
+  cbn [cells_sim cell_sim];
+  repeat match goal with
+  | |- _ /\ _ => split
+  | |- True => exact I
+  | |- _ => solve [cell_eq]
+  end.
+
+Ltac close_cells H := eapply rw_cells_sim; [exact H| cells_sim_tac].
+
+Section Lo4.
+Variable segs : list Segment.
+Lemma rw_cells_read_lo4 : forall (m : mem) A cs k v a,
+  rw_cells segs m A cs -> cell_at cs k = Some (C8 v) -> a = wa (A + Z.of_nat k) ->
+  ov_read_bytes segs m a 4 = Some (le4 v).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) ["Lo4"] "p'0h01nh11Hh21lh34posth42Hbh53Hwfh64__x1h74__x2h81ah92Hch:2_Hh;3preh<4Hsz0h=7__arithh>4__ffh?8__varmaph@5__withA4__x3hB1bhC2cshD4cstrhE5cstr0hF1AhG1EhH3HszhI4WprehJ5cstr1hK1ehL1khM1mhN1ohO1vhP1xi001xhQ1yp&0p;1p;4p;2p;3p;5p;6p;<p;8p;9p;7p;Bg004Ej1JTg00bbj1oTg00c@j1eTg00ccj1XTg00=Hj1_Tg00dEk40ATg00eaj4hTg00g>j1;Tg00h]R0j12Tg00i=j4\Tg00jUj2OTg00l1j10Tg00Cbj31j1jTg00XLj1ETg00mLj14Tg00nij19Tg010Ij4ITg011dk509Tg00EMR1j23Tg00]5R2j2PTg013Fj2{Tg014gj35Tg015Dj2wTg016hj6vTg017Dj1mTg018Zj3GTg0198j37Tg019Wj2LTg01:9j2ATg01:Yj2NTg00<hj1qTg00B\j2HTg01;0k20HTg000Mj6=l9tTg01;Nk20GTg01;kk10FTg01=Hk40ETg01=gk20DTg01>Ck20@Tg01>ck10?Tg01?Hk20>Tg01@oR3j2FTg006bR4j2BTg01AIk20=Tg01Alk30<Tg01BIl<gTg01Bnk40:Tg01CUj1]Tg00=hj2fTg00ZSk108Tg00>Fj4kTg00>dk106Tg00?Bk105Tg00A5j2WTg00Ehj4VTg00AXk104Tg00B:k203Tg00C6k202Tg00D<k301Tg00D[k400Tg01D:j4cTg01Dej4~Tg01EDj4}Tg01Ebj4bTg01Fgj2:Tg004jj1dTg00TXR5j2@Tg00Xkj2^Tg00YTj1zTg00Z2j2yTg00^dj3xTg00]Oj3iTg00^8k207Tg00_Mj3ZTg00?mj2[Tg00@Pk10;Tg00\8j3YTg01G>j3aTg01G]j8uTg01I@j1nTg01JUj1pTg01Kkj3sTg00FSk70BTg00G[k80CTg01MHlBrTf3R6f2R7f1R8f0R9'L31p=K%29,@8#np=<f6R:f5R;f4R<P6P7Cb%p9,L831p=>g01MnR=AZ=89757p=6g01OIR>?189p=8As678=1<9p=?A5=89p=TAZ=89p=Q%p9,L8p=`1L78=169p=CP>P<P6P7P8P9E=p=DP>g00H?R?P3P0P4g01OhP;P<P6P7P8P9M<gp=lP8g00IDR4g00IcR3P3g00JCR@P9g00JcK0Bp=MP?P8g00H]P9CVp=UP6P4P3P3P@P7P8P9L0Cp=R1@89#np=|P>P>P>P?P?P?g01PJP0P0P0P5g01PjP;P<P6P7P8P9MBrp=Sg00N:R5#JR4#JRA#JRB#J#J#J#o#eRC%oB#eRD#X[%_=REp,4segsRFP;P<P6H0AP1PFP:P;P<ChPFP:P;%;<RG#2C\%X=RH1O;<P=%06CKf7RI/<;91C6%_DRJ#XRKPFf9RLP<g00afRM#ERN#ERO#E#ERPPJP;F>[[P9PFf8RQPIP:ChP1%4IPFPLPQ%9ICIPFf:R:PL%;QRR#2C\PH1OLQP=%0ICKf;RS/<L91CIPKPFf=RTPQPPPJPLF>[[[P9%4LPFf<RUPS%9:CIPFPTPU%;SRV#2C\PH1OUSP=%0:CKf>RW/<U91C:PCf?RX/<TPKPFfARYP9PPPJPTF>X8CPWPT%0URZPZP8I09f@RZ%0WR[=689R\51E%;8R]/8XPEPZPXP[P\D?'3'3X3E,PEX;E,PEP2PE%0XR\=689R[91EY18]ZPEPYPZP\P[D?'3'3X3E,PEX;EPKPFfBR[1<YXPPPJPWF>P9fCR\%0YRZ=689R^51E18][PEP\P[PZP^D?'3'3X3E,PEP2PEfDR2%0[R^=679RZ51E%;7/8\PEP2P\P^PZD?'3'3X3EPKPFfFRZfER^/<\PPPJP[F>P9%02R]=6<9R_91EZ18G^PEPZP^P]P_D?'3'3P1fGR_%0^R]=6;8RG51E%;;/8ZPEP_PZP]PGD?'3PKPFfJRGfIR]/<_PPPJPZF>P9%0_=6I691E]18R]PEPGP]fHRR#0R`A6Q`<D?'3P1%;L/8GPEfKR`PG%0]RaA6La;D?PKPFfNRafMRb/<`PPPJPGF>P9fLRG,8VPEPaPb%0GRVA6UVQD?PE%0b=6TLRL%49RbPFfSRVfRRU%98CIPHfQRQ,O7P=fPRc#0CKPKPFfURdfTRe/<UPPPJPQF>]9]4]5XCE%4LPFPUPQ%0a=6W:#9CIPHfORH#0R:=6XS/OcP=P:CKP11T89#4%47R:%48R='3[Rc13=b1T78#4R=[%46/3:\=1{89P8n2001000000120000000XBEX8EPc^BE^8EP9PY%0Q/QTRTP6O3%4Y%4T'3P1%4[%0U/QW#4PKPFfWRWfVRU/<ePPPJPVF>P9%42%0d/QY#4PJ%0U/Q[RU,TZ#9PFf[RYfZRdP9CIX2JPI%9ZRI%9U55DRV1wZUEvPFPdfYRUPVCIPKfXRV%9_RZ%mWRe%9\R\55DR155DRT5GDRQ97DP,LJ1`JVRc91K9XNKPJAGDVZR=1ADZR:,NV=GD155DPKPJA7DP9PcCCX2JRbPJ%qDRXPKPJ%9R,ADRR,NU%mVRa%92RL55DRf5GD95D997DPPcCCX2J%;_RgPKPJ1NU9=GDf95DX97DPPcCCX0>RhPVPhP>PMPKPJAGD9f95DX97DPPcCCX0>PJP1PbPJA7DPeRb1ADeRf,NP=7D\55DPKPJP9PcCCX2JRh%EP#E#E#ERiPKPJA7DPaRa1NP9=7DL55DPcCCX0>PJPXPKPJA5Da9PcCCX2JPJPbPh1`JWRh,HKA5DbX20HDbE=A7DM\20GD\E=Pf&0FWRWDDA7DP1PDPPPeP\H0EE=AGDM1Rb20DD1E=PKPJA5DXb97DPPhCCe20@VV&0?VE=PgPSDDP:20>_7R_DDP=PDPVPZPg1F9UX0>1FgV%2gR=%2VRh'BPgP=1H?=RbPVPh1H?hRXEl18gVA1?=hRJP>P?%j>P0%j?%28%2951?188920=8940<XQ>XP>PgP=PbPVPhPXM<gPSH0:R0PJ%]URKg00PKRc%2U'BRa%;]R]#]Rj%2],BcR]g00N_Rk#qRl%_kRmP?1f?7RnP8&08?Ck&06?Ro&05?RpP?1W?5Rqg00`YRr1W?4R4CV,Mp&043R31Uq4,MpCR203p@R@P9P7g00OKRsg00OkRt'H20297=1stdB01?c8H00Rtb>b?b@X6?X7?A1?981B87[^6?^7?P9f\#2%;`#2P6O3b=bEbDb<CcP:P_DDC~E=PQPDPVPZP1C}E=PFPY1|dhPPCbPFPYPdPTPVPPP91AD1Rd,::1:UPRU/F9X0>1AD\RY,:f1:R9,FUX0>Pi1ADLRL,:9,:R,FUX0>Pg1:iL,:9,FUX0>1:VPRU1:iYRL,:gRF'F%dARA,@hRQ%dBRB%2YR`'@Rs,@=Ru'BPUPQPVPhPXPPPA1H?AESPFPuPgP=PbPLPsPiPB1H?BPYP`1H?`ESESElP0PJPKPaPjP]1ADIRI#]%2I,Bc1^?O%z5,y?1^?N5x?1^?M5i?5i?g00_m+07=ZklPmP?PnP81f?6CkPoPp1[?c&0;5,W?R5'U,MpP3PpP?P4PrPqCV,MpP31[?A9Y?q1[?B=Y?59Y?4'U,MpCRCRP@Ptb>b?b@X6?X7?XA?1Bc7A1?781@7A1@B<,@6'B[[^6?^7?^A?P9%2R%;G#2f]#2P8P<O5b=bJbEbDb<CcP:P_DDPfPWDDPdAaDe\DD1ADTAaDZ1DDGuE=b4W:WIP8P9O2n2001000000121000000b5b1W9W4W5PHP;P^P2P[M9tW:WHP8P9O2n2001000000121000000W1WGP8P9O2n2001000000121000000W1X3EP8P9O2n2001000000121100000W1X;EP8P9O2n2001000000121100000bKPSP9E=W1W9W:W4W5P8P9O2n2001000000121000000W1P8P9O2n2001000000121000000W1X8CXOCXL>WCXF?WMo"). Qed.
+End Lo4.
+
+Ltac rd_lo4 H kn :=
+  lazymatch type of H with
+  | rw_cells ?segs ?m ?A ?cs =>
+      let c := eval cbv beta iota zeta delta [cell_at csize Nat.eqb Nat.ltb Nat.leb Nat.sub Nat.add] in (cell_at cs kn) in
+      lazymatch c with
+      | Some (C8 ?v) =>
+          let k := eval vm_compute in (Z.of_nat kn) in
+          let RD := fresh "RD" in
+          pose proof (rw_cells_read_lo4 segs m A cs kn v (wa (A + k)) H ltac:(cells_cbv; reflexivity) ltac:(reflexivity)) as RD
+      end
+  end.
+
+Lemma sx32_wz : forall v, - 2^31 <= v < 2^31 -> sx32 (wz v) = wz v.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02Hah11Hh22H0h33H10h42H5h57__sat15h67__sat17h74__x1h84__x2h94__x3h:4__x4h;4__x5h<4__x6h=4__x7h>2b1h?2b2h@1nhA1zhB2H1hC3H11hD3H12hE3H13hF2H2hG2H3hH2H4hI2H6hJ2H7hK2H8hL2H9hM2HvhN7__arithhO4__ffhP7__sat14hQ7__sat16hR8__varmaphS5__withT1qhU2q0hV2q1hW1rhX2r0hY2r1hZ1vp&0p;1p;2p;3p;4p;8p;6p;7g004Ej11Tg004jj1@Tg00@Pj1HTg01QMj2ITg01Qjj1uTg006bj2ATg00c@j1FTg00Cbj3>Tg01RGj2=Tg01S1j3wTg00bbj1tTg01SUj2NTg01T;j2bTg01Tbj2`k109Tg00B\j2KTg00S>j2XTg00S_j1ZTg00Raj2:Tg00RDj2BTg00T8j23Tg00TXj28Tg00U5j2VTg00U\j25Tg00V8j2UTg00EMR0j2JTg00V_j2TTg00WEj2STg00Wkj2RTg01UHj2fTg01V0j3eTg00XLj14Tg00Xkj2sTg01VTj2cTg01W=j3OTg00YTj1rTg00Z2j2qTg00^dj3LTg00^8j2pTg01Wfj2aTg00<hk10:Tg00_Mj3nTg00=Hk108Tg00=hj2MTg00>Fj4^Tg00>dk107Tg00?Bk106Tg00?mj2]Tg01XRj3mTg00AXk104Tg00[Uj3_Tg00\8j3PTg00A5j2kTg01Y5k203Tg01YXk302Tg00B:k201Tg00C6k200Tg00D<j3~Tg00D[j4}Tg01Z;j2hTg01ZXj1gTg01[6j8|Tg01[Sj2jTg000Mj6iTg01\Bj1{Tg00]Oj3dTg00Ehj4\Tg00FSj7zTg00[1j6yTg00G[j8xTg00G7k705Tf2R1f1R2f0R3'5'Jp=lg00H?R4?>23p=0%13#1p=vg00PKR59>43p=C1A511523'Jp=91312/83p=;1A53p=G1s43p=6Ad4239d41p=?%13#1#1#1p=DAd423p=oP4P2g00`YP3C\p=<P2g00IDR6g00IcR7P7g00JCR8P3g00JcFzp=2P2P6P7P7P8P3Eyp=[1k43p=Ef3R9P6P7P7P8P1P2P3Gxp=7P4P2g00H]P3C\p=YP4P2g01]YP3C\p=WP1P6P7P7P8P2P3K05p=Qg00N:R6#1R:#@R;%H6R<#HR=#H#H#@'IR>#u/A3?l3>g01^@R>%F3R?%F2R@P0%F1?>231=911=92'0R0[1=121=13'0%F9?>12[RAf4RB#F?>91\0Aw123P3n2001000000120000000W?W>W@PA^?@^>?^@>P3%1:R>#1#vR?#1R@#tRA%t?R01NA1RC,=ARD'bRE,NARFPCP41`AE1NA9,=A,03XA4P41`A1RC1b03,`A/03XA4P4P4&09ARGPG1b0CRCP1P4\4/KG%@?R?,I;RG/X;%C;RH#Z1:G;RI,B;13G;RJ'8,0G[1VG;155;RKA9JJ;[1UG;15;515;J1AJ5'J[1TG;%CI\H1SG;10JG\HPIP4PJP4f9%@@RJ,I;RI;;2/XG%CGRL#Zf:RM?;I1RN1:NG,BG13NG'8'0[1VNG155GRNf;RO?;I9RP/3GRQ?9QG[1UPG15G5f<?;IBRP/3GRQ,5G1AQ5'J[1TPGf=RPf5RQ7;IRR/:G#C\L1SRGf>f6RR7;IRS/3G/0S\L1:SGP4f?f7RS7;I/3GP4f@RT/XI%CIRU#ZfARV1:VI,BI13VI'8'0[1VVI155IRWfBRX/3IRY?9YI[1UXI15I5fCRY/3IRZ,5I1AZ5'J[1TYIfDRY/:I#C\U1SYIfERY/3I/0Y\U1:YIP4fF/3IP4PQg00a@RZ1R5I'KPWeO1A933IPP1R5G,KZPNeO1f8RP?9PGPY1R5;,KZPKeRZO1A9TT;1f;?%G?PN[RN\K%G;RYg01^^R[Ae;?2UW0%GG\[^0Y1f;J%GJPW[RW\KAe;J2V[X0Y%GI\[^0YP2PZO1PWPBPZO1PNg00N_RNg00afRZ#4RW#4RY#4#4R[#4RJ#4RK#4R?#4R\#4R]#6R^%6KRK1s4ZRZ3?%1@#D#D#D#D#D#DR@#1R_#1#@,c4=O4Z%r:,q4R`%4]R]#65L41c4;Ra=O4^%6?9L4`%r6,q4R`%6[R[5L4%6Y9O4a5?K3?3?g00_mRa'p'aAL4`^AL4`K;?Z%6J/o[%@_,c4%6W5O4%4]#6%6\/o[7?^7?Z/pa'a'a&0:N5nN3n&08NP4P41M4BP11M4RC^P2P41M4QP91M4SC^C^&074&064RNPN1]4;Ra=m4ARZ1]45R^'<,2N,[N&047R7%E<R[%E=9_4Z%H:#ERZ5P4'<,2NC7P7PN1k46R6,Y^,2NAm4a0R=,W6,2N5QNP7PNPN1<=^,2N,[NP7%E:R:9P4Z%1<#E9_4==P46'<,2NC7P7PN%E>R>,Y^,2N1W>a,2N5QNP7PNPN1<a^,2N,[NP7A_4a:=P4>,<=,2NC7P7PN%@@R@,]4R=-034/Y[,2N1W[=,2N5QNP7B0246:/<[,2NC7C7C7C7C7C7201N8P3P1g00OKRNg00OkR8'K20031=>N8dA~452C}bObRbSX74X84X94X:4X;4X<4X=4g00bER5\U1BIS/8Q,09[A922GP5\L18SB1BGP/89'0[A9RR;P5\H1B;R/8P,0G[%u@/AS?lS@1hRS/0P[[[[[[^74^84^94^:4^;4^<4^=4P3POPXPMfHfQfIPVPTPPfGPSfNfPO=bNb6b5bPb5bQb6b2b4b3bYbVbEbDbCb3bLbXbUbKbJbIb4bHbWbTbGbFbBb2b1%gA,I;%g0,I;R0/:;R;5;1/30/h;/01e10C1eG|PD1jA1Ei1=AF1jAEEiO4b1%FA1NA2RA#{;>AeWMXZ4o"). Qed.
+
+Lemma zx32_wz : forall v, 0 <= v < 2^32 -> zx32 (wz v) = wz v.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h04__x1h12Hah27__arithh34__ffh46__sat1h58__varmaph65__with71zh82Hvh96__sat0h:1vp;2p;1p;3p;4p;6p;8p;7g006bj25Tg004Ej10Tg004jj17Tg01QMj2;Tg00U\j23Tg00EMj26Tg00bbj1HTg00c@j1FTg01SUj1Ej2DTg01RGj2BTg00T8j22Tg00B\j2<Tg01Tbj2ZTg00Cbj34Tg00<hj1UTg00=Hj1TTg00=hj2RTg00>dj1QTg00?Bj1MTg00?mj2:Tg00A5j2GTg00Ehj48Tg00AXj1ITg00B:j2JTg00C6j2KTg00D<j3CTg00D[j4LTg01_:j3>Tg01UHj2NTg01V0j3OTg00Wkj2PTg01XRj3ATg000Mj6@Tg01ZXj1STg01[Sj2]Tg01[6j8\Tg01_]j1[Tg00FSj7YTg00G7j7WTg00G[j8XTf0R0#0#0#0#0p=1%00#0p=Vf1R1g00IDR2g00IcR3P3g00JCR4P0g00JcFYp=9f2R5P2P3P3P4P1P0FWp=?f3P2P3P3P4P5P1P0GXp==g00H?R2g00PKR6/50R7g00N:R8#0R9#7R:%19R9#7';R;,30'6P2%09R9#HR<#FR=%E<R>P>1D<1R?,B<R@/2;P1P=\2/<>P21Z<1R>120;=425X72P2P1%V9#1#1#1#1#1#1#7RA,20=425X72g00N_RB#URC%TBRB1R21RD%Q2RE%M2RFP21:26g00H]1G28R8C8,9FRGP2P8g01]YRH1:2AC8,9F5?FRI%I3R3PIC=1JF4R4P0P5g00OKRJg00OkRK'<1K05=4JKdAC261CLRKb3b5b6X02130A,67R71561RJ131A'6[^02P0P5P1O2b29>1A%79R9,;:RA,211N:9136:R51569136A[RL[156:RMg01^^RNAO:91UW1156A\N^1MP1g00a@1P6:'<P5eO1PLPCPBPDPEPFPIP3P2P8PH1:2:=A2<C8,9F9?FGC=P4PKb3b5b6X02131A,6J\7^02P0f5f4O2b2b4b9b49>1AE@%S<,;:,21/2;=421e12>;=421eP@1]<1E@G\%[?=4=?eW8W:o"). Qed.
+
+Lemma signed_wz : forall z, - 2^63 <= z < 2^63 -> bv_signed (wz z) = z.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02H0h13H10h22H5h32Hah47__sat15h54__x1h64__x2h74__x3h84__x4h94__x5h:4__x6h;4__x7h<1zh=1Hh>2H1h?3H11h@3H12hA3H13hB2H2hC2H3hD2H4hE2H6hF2H7hG2H8hH2H9hI2HzhJ7__arithhK4__ffhL7__sat14hM8__varmaphN5__withO1qhP2q0hQ2q1hR1rhS2r0hT2r1p&0p;1p;2p;3p;4p;6p;7p;8g004Ej10Tg004jj1?Tg00@Pj1@Tg01QMj2KTg01Qjj1hTg006bj2<Tg00bbj1rTg01Tbj2nTg01T;j2_Tg00S>j2STg00S_j1fTg00Raj2:Tg00RDj2CTg00T8j22Tg00TXj29Tg00U5j2UTg00U\j26Tg00V8j2QTg00EMj2DTg00V_j2OTg00WEj2\Tg00Wkj2dTg00B\j2WTg01UHj2lTg01V0j3kTg00XLj14Tg00Xkj2^Tg01VTj2JTg01W=j3ITg00YTj1]Tg00Z2j2jTg00^dj3ETg00^8j2iTg01Wfj2[Tg00<hk106Tg00_Mj3eTg00=Hk105Tg00=hj2GTg00>Fj4XTg00>dk104Tg00?Bk103Tg00?mj2VTg01XRk302Tg00AXj1~Tg00[Uj3ZTg00\8j3HTg00A5j2bTg01Y5j2}Tg01YXj3yTg00B:j2xTg00C6j2wTg00Cbj3PTg00D<j3uTg00D[j4tTg01Z;j2`Tg01ZXj1sTg01SUj2vTg01RGj2qTg01[Sj2{Tg000Mj6|Tg01a4j2pTg00]Oj3RTg00Ehj4YTg00FSj7oTg00[1k600Tg00G[k801Tg00G7j7mTf2R0f1R1f0R2'6'Dp=a%02#0#0#0p=zg00H?R3?P12p=1g00PKR49P32p=F1<401612'Dp=81201/92p=;1<42p=L1^32p=5AR3129R30p==%02#0#0#0#0#0#0#0p=>AR312p=gP3P1g00`YP2CYp=AP1g00IDR5g00IcR6P6g00JCR7P2g00JcFop=3P1P5P6P6P7P2J00p=c1b32p=Bf3R8P5P6P6P7P0P1P2L01p=7P3P1g00H]P2CYp=TP3P1g01]YP2CYp=MP0P5P6P6P7P1P2Fmp=Ng00N:R5#0R9#?R:%@5R;#@R<#@#@#@#?'KR=#h/<2?a2=P3%09R=#zR>#rR?/n1R@1_?2/10X<3%?>RA,K:RB/S:%F:RC#f1:B:RD,C:12B:RE'9,1B[1UB:164:RFA8EE:[1QB:16:416:E1<E4'D[1OB:%FD\C1\B:11EB\CPDP3PEP3f8RE?;B1/SB%FBRD#fRGf9?;B0RH1:HB,CB12HB'9'1[1UHB164BRHf:?;B8RI/2BRJ?8JB[1QIB16B4RIf;f4RJ7;BRK/2BRL,6B1<L4'D[1OKBf<f5RK7;BRL/:B#F\D1\LBf=RLf6RM7;BRN/2B/1N\D1:NBP3f>RNf7RO7;B/2BP3f?RP/SBf@RQ1:QB,CB12QB'9'1\G1UQBfARG/2BRR?8RB\H1QGBfBRG/2BRR,6B1<R4'D\I1OGBfCRG/:B#F\D1\GBfDRG/2B/1G\D1:GBP3fERI/2BP3PKg00a@RR1d4B'WPHeRSO1A822BPLPSO1A8EEBPI1d4:,WRPFeRRO1A8QQ:1l:A%LAPH[RH\F%L:RFg01^^RQAk:A1UW3%LB\Q^3FP1PRO1PHg00N_RHg00afRR#4RF#4RQ#4#4RA#4RS#4RT#4RU#4RV#4RW#5RX%5TRT1^3RRR3=%0>#>#>#>#>#>#>#>R>#0RY#0#?,J3=I3R%]9,j3RZ%4WRW#55E31J3:R[=I3X%5U9E3Z%]5,j3RZ%5ARA5E3%5Q9I3[5=T3=3=g00_mR['i'[AE3ZXAE3ZT;=R%5S/gA%?Y,J3%5F5I3%4W#5%5V/gA7=X7=R/i['['[&06H5eH3e&05HP3P31G3JP01G3MCXP1P31G3KP81G3OCXCX&043&033RHPH1V3:R[>023?RR1V34RX'A,3H,cHRA%~6R6%B;RV%B<9Z3R%@9#BR<5H3'A,3HC7P6PH1b35R5,TX,3H1M5R,3H5NHP6PHPHPAP6%B9R99H3<%0;#B9Z3R=H35'A,3HC7P6PH%B=R=,TX,3H1M=[,3H5NHP6PHPH1A[X,3H,cHP6AZ3[9=H3=,AR,3HC7P6PH%?>R>,V3RR,}3/TV,3H1MVR,3H5NHP6Ay359/AV,3HC7C7C7C7C7C71xH7P2P0g00OKRHg00OkR7'W1w20=PH7dAu341CtbKbMbNX53X63X73X83X93X:3X;3g00bER4\DRD1CBO/9K,18[A811B19OJ1CBE/98'1\DA8MM:P4\C1C:M/9E,1B[%h>/<O?aO>1`MO/1E[[[[[[^53^63^73^83^93^:3^;3P2PEPPPOPIfMfFPNPLPKPGPJfKfLO=bJb4bLb4b0b2b1bTbQbAb@b?b1bHbSbPbGbFbEb2bDbRbObCbBb>b0b=%s?,K:RJ1:J:R:5;1/2J/`:/11e1_?@/11e1v?1R@,q?1{?1E|1p?@/11eWIX<3o"). Qed.
+
+Lemma bv_swrap32_id : forall z, - 2^31 <= z < 2^31 -> bv_swrap 32 z = z.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02H0h12H5h22Hah37__sat10h44__x1h54__x2h64__x3h74__x4h84__x5h91Hh:2H1h;2H2h<2H3h=2H4h>2H6h?2H7h@2H8hA2HzhB7__arithhC4__ffhD6__sat9hE8__varmaphF5__withG1qhH2q0hI1rhJ2r0hK1zp;1p;2p;3p;4p;7p;6p;8g004Ej13Tg004jj1<Tg00@Pj1@Tg01QMj2GTg01Qjj1cTg006bj2ATg00U\j21Tg00EMj26Tg00S>j2WTg00S_j1UTg00Raj2BTg00RDj2DTg00T8j2;Tg00TXj20Tg00U5j2bTg00V8j2^Tg00V_j2]Tg00WEj2\Tg00Wkj2aTg00B\j2RTg01UHj2gTg01V0j3fTg00YTj1YTg00Z2j2XTg00XLj15Tg00^dj3ITg00Xkj2VTg01VTj2HTg01W=j3ETg00^8j2TTg01Wfj2FTg00<hj1eTg00_Mj3STg00=Hj1{Tg00=hj2dTg00ZSj1zTg00>Fj4OTg00>dj1yTg00?Bj1xTg00?mj2NTg00A5j2?Tg00bbj1sTg01XRj3rTg00AXj1qTg00\8j3KTg00[Uj3_Tg01Y5j2pTg01YXj3oTg00B:j2nTg00C6j2lTg00Cbj3QTg00D<j3kTg00D[j4mTg01Z;j2[Tg01ZXj1jTg01T;j2iTg00]Oj3hTg00Ehj4JTg00FSj7tTg00G7j7uTg00[1j6vTg00G[j8wTf0R0#3#3p=Zg00H?R1g00PKR27Q0p=Cf1R3=Q10p=71A20p=81V10p=9Ah130p=2%30#3#3#3p==P1P3g00H]P0CJp=LP3g00IDR4g00IcR5P5g00JCR6P0g00JcFtp=4P1P3g01]YP0CJp=Mf2R7P4P5P5P6P3P0Fup=PP1P3g00`YP0CJp=>P3P4P5P5P6P0Evp=`f3R8P4P5P5P6P7P3P0Gwp=:g00N:R4#3R9#<R:%@4R;#@#@#@#<'GR<#c/A0110<'6%39R<#3#ZR=#<R>,G:R?/W:%C:R@#U1B?:RA,D:1;?:RB'0,7?[1b?:112:RC%8B11B:'6[1^?:11:211:B1AB2'6[1]?:%CA\@1\?:17B?\@PAP1PBP1f8RB/03/W?%C?RA#Uf9/07RD1BD?,D?1;D?'0'7[1bD?112?RDf:/08RE/;?RF#811F?'6[1^E?11?2f;f4RE'0RF/;?RG,1?1AG2'6[1]F?f<RFf5RG'0RH/B?#C\A1\H?f=RHf6RI'0RJ/;?/7J\A1BJ?P1f>RJf7RK'0/;?P1PGg00a@RL1a2?'RPDeO1%80110?'6RMPH1a2:,RLPCeRLO1%8B11B:'61g:>%8>PD[RD\C%8:RCg01^^RBAf:>3UW2%8?\B^2CP3PLO1PDg00N_RD%Y4,X1RLg00afRC#5RB#5R>#5#5RN#5RO#5RP#9RQ5I11V1CRC'2%9O%9NRN'2%Z=#=#=#=#=#=#=RO#3RR#<,H1%9B5E1%5PRP#5RB#5#9RS%9B/2N'2,2C'2g00_mRB'T'F'F12QC%3R#<,H1=E1C1H1:RC=E1S%Y9,X1%9P5I1AI1LN%9>9E1C'2,2Q'2'2'2/TB'F%eD5SD3S%{DP1P11d1EP7%z1RDCOP3P11d1GP8PDCOCO%y1%x1RD1N12RB1?14R4'L,4D1N1:RQ%s=R=5r1RC,M4,4D5PD%q5R5PDPD1>CB,4D,`DP51?1;R;1?19R>5K1%@9,?19_1C=K14'>,4DC:P5PD1?1<R<,LB,4D1M<Q,4D5PDP5PDPD1>QB,4D,`DP5A_1Q>=K1<,>C,4DC:P5PD%<ORO,N1RC,p1/L;,4D1M;C,4D5PDP5Ao14>/>;,4DC:C:C:C:C:1nD6P0P7g00OKRDg00OkR6'R1l07=QD6dAk123CmbCbEbFX41X51X61X71X81g00bER2\A10E81D?I/07'7[%8G11G:'6P2\@1D:G/0K,7?[%cO/AI11IO'61[GI/7K[[[[\M^41^51^61^71^81P0PKPHfEPJPIPGPFPEfCfDO:bBb3bDb3b0b1bJbHb@b?b>b1b=bIbGb<b;b:b0b9%j=,G:RE/B:R:,03/;E/[:/73e1i=3/73eWAXK1o"). Qed.
+
+Lemma le8_lit : forall z, 0 <= z < 2^64 -> Z_to_le_bytes 8 z = le8 (wz z).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02Hah16__sat1h24__x1h31zh42Hzh57__arithh64__ffh76__sat0h88__varmaph95__witp;2p;1p;3p;4p;7p;8p;6g006bj22Tg004Ej11Tg004jj1<Tg01QMj2ATg00U\j23Tg00EMj2=Tg00bbj1;Tg00c@j1ETg00=Hj17Tg00XLj10Tg01a\j24Tg00Cbj35Tg00B\j26Tg01SUj2UTg01RGj2TTg01UHj2STg01V0j3RTg00Wkj2QTg00<hj1NTg00=hj2ITg00>dj1HTg00?Bj1FTg00?mj2:Tg00A5j2DTg00Ehj49Tg01XRj3CTg00G7j7GTg00AXj1BTg00G[j8JTg00B:j2KTg00C6j2@Tg00D<j3LTg00D[j4MTg01bYj2?Tg000Mj6OTg017Dj1PTg00FSj7>Tf1R0g00IDR1g00IcR2P2g00JCR3f0R4g00JcF>p=8g00H?R5g00PKR6/24g00N:R7#1R8#<R9%18#1R8#1#1#1R:#<R;'AR<,34'=R=P5P0%;8#E#7R8g00af#0#0#0#0#0#0#0#0R>f2R?'414>435X3514>0R>,68%;:R:1U:0R@'T1S9;1369RA126;136<[RB[1269RCg01^^RDAR9;0UW0126<\D^0CP0g00a@1Q69'6PAeO1PBg00N_RB#N%7B1I50%H5%F5RBP1P2P2P3PBP1P2P2P3P51:56g00H]1D57R7C9,8BP5P7g01]Y1:59=C5:C9,8BFGR:%B2P:GJ1KB3P4P?g00OKRBg00OkR3'61@4?=5B3dAL560CMb6b8b9X251260130<'=\=^25P4f5f4O2b5b1b7b1,?0EO%P@958>eW4W3o"). Qed.
+Lemma le4_lit : forall z, 0 <= z < 2^64 -> Z_to_le_bytes 4 z = le4 (wz z).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02Hah16__sat1h24__x1h31zh42Hzh57__arithh64__ffh76__sat0h88__varmaph95__witp;2p;1p;3p;4p;7p;8p;6g006bj21Tg004Ej10Tg004jj1<Tg01QMj2ATg00U\j22Tg00EMj2=Tg00bbj1;Tg00c@j1ETg00=Hj17Tg00XLj13Tg01a\j24Tg00Cbj35Tg00B\j26Tg01SUj2UTg01RGj2TTg01UHj2STg01V0j3RTg00Wkj2QTg00<hj1NTg00=hj2ITg00>dj1HTg00?Bj1FTg00?mj2:Tg00A5j2DTg00Ehj49Tg01XRj3CTg00G7j7GTg00AXj1BTg00G[j8JTg00B:j2KTg00C6j2@Tg00D<j3LTg00D[j4MTg01bYj2?Tg000Mj6OTg01JUj1PTg00FSj7>Tf1R0g00IDR1g00IcR2P2g00JCR3f0R4g00JcF>p=8g00H?R5g00PKR6/14g00N:R7#0R8#<R9%08#0R8#0#0#0R:#<R;'AR<,24'=R=P5P0%;8#E#7R8g00af#3#3#3#3R>f2R?'414>435X3514>0R>,68%;:R:1U:0R@'T1S9;1269RA116;126<[RB[1169RCg01^^RDAR9;0UW0116<\D^0CP0g00a@1Q69'6PAeO1PBg00N_RB#N%7B1I50%H5%F5RBP1P2P2P3PBP1P2P2P3P51:56g00H]1D57R7C9,8BP5P7g01]Y1:59=C5:C9,8BFGR:%B2P:GJ1KB3P4P?g00OKRBg00OkR3'61@4?=5B3dAL560CMb6b8b9X251160120<'=\=^25P4f5f4O2b5b1b7b1,?0EO%P@958>eW4W3o"). Qed.
+Lemma le2_lit : forall z, 0 <= z < 2^64 -> Z_to_le_bytes 2 z = le2 (wz z).
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02Hah16__sat1h24__x1h31zh42Hzh57__arithh64__ffh76__sat0h88__varmaph95__witp;2p;1p;3p;4p;7p;8p;6g006bj21Tg004Ej10Tg004jj16Tg01QMj2ATg00U\j22Tg00EMj2=Tg00bbj1;Tg00c@j1ETg00=Hj17Tg00XLj1<Tg01a\j23Tg00Cbj34Tg00B\j25Tg01SUj2UTg01RGj2TTg01UHj2STg01V0j3RTg00Wkj2QTg00<hj1NTg00=hj2ITg00>dj1HTg00?Bj1FTg00?mj2:Tg00A5j2DTg00Ehj49Tg01XRj3CTg00G7j7GTg00AXj1BTg00G[j8JTg00B:j2KTg00C6j2@Tg00D<j3LTg00D[j4MTg01bYj2?Tg000Mj6OTg01d;j1PTg00FSj7>Tf1R0g00IDR1g00IcR2P2g00JCR3f0R4g00JcF>p=8g00H?R5g00PKR6/14g00N:R7#0R8#6R9%08#0R8#0#0#0R:#6R;'AR<,24'=R=P5P0%;8#E#7R8g00af#<#<R>f2R?'313>434X3513>0R>,58%;:R:1U:0R@'T1S9;1269RA116;126<[RB[1169RCg01^^RDAR9;0UW0116<\D^0CP0g00a@1Q69'5PAeO1PBg00N_RB#N%7B1I50%H5%F5RBP1P2P2P3PBP1P2P2P3P51:56g00H]1D57R7C9,8BP5P7g01]Y1:59=C5:C9,8BFGR:%B2P:GJ1KB3P4P?g00OKRBg00OkR3'51@4?=4B3dAL560CMb6b8b9X251160120<'=\=^25P4f5f4O2b5b1b7b1,?0EO%P@948>eW4W3o"). Qed.
+Ltac fix_litstore :=
+  match goal with
+  | |- evt _ _ (MS _ _ _ _ _ (write_to_mem _ _ (Z_to_le_bytes 8 ?z)) _) => rewrite (le8_lit z) by lia
+  | |- evt _ _ (MS _ _ _ _ _ (write_to_mem _ _ (Z_to_le_bytes 4 ?z)) _) => rewrite (le4_lit z) by lia
+  | |- evt _ _ (MS _ _ _ _ _ (write_to_mem _ _ (Z_to_le_bytes 2 ?z)) _) => rewrite (le2_lit z) by lia
+  end.
+
+Ltac zs := zstep; try (fix_litstore; mem_after_store_opt); rewrite ?sx32_wz, ?zx32_wz, ?bv_swrap32_id by lia.
+
+Lemma bv8_small : forall v, 0 <= v < 256 -> bv_unsigned (Z_to_bv 8 v) = v.
+Proof.
+ltac2:(KReplay.run1 (kr_t_ZGp_dkit ()) [] "h02Hah16__sat1h24__x1h32Hvh47__arithh54__ffh66__sat0h78__varmaph85__with91vp;2p;1p;3p;4p;8p;7g006bj22Tg004Ej10Tg004jj17Tg00U\j21Tg00EMj23Tg00bbj1MTg01UHj2DTg01QMj29Tg01V0j3@Tg00Wkj2?Tg00B\j2:Tg00<hj1<Tg00=Hj1;Tg00=hj2QTg00>dj1PTg00?Bj1OTg00?mj25Tg00A5j2LTg00Ehj46Tg00AXj1CTg01XRj3BTg00G[j8ATg00B:j2ETg00C6j2FTg00Cbj3GTg00D<j3HTg00D[j4ITg01ZXj1JTg01eQj1KTg01f:j3>Tg00FSj7=Tg00G7j7NTf1R0g00IDR1g00IcR2P2g00JCR3f0R4g00JcF=p=4f2R5P1P2P2P3P0P4FNp=8g00H?R6g00PKR7/24g00N:R8#0R9#0#0R:#0#0#0#0#0#7R;,14'3R<%M:R=%79R9%7:R:'D1179R>127:199:R?,17[R@[1279RAg01^^RBA@9:0UW0127?\B^0AP0g00a@1?79':P>eO1P@g00N_R@#<%;@1Q60%P6%O6R@P1P2P2P3P61567g00H]1L68R8C6,4@R1P6P8g01]YR>156;C6,4@58@%C2P6P8P>1569=B6=C6,4@98@1GA1E@3P4P5g00OKR@g00OkR3':1F45=G@3dAH670CIb5b7b8X261270R7110?'3\<^26P4f5f4O2b4b1b6b1%J=,99,10,37e%K=,10,37e7>0W3W9o"). Qed.
+
+Ltac ld8 ARR a n A idx RNG :=
+  let RD := fresh "RD" in
+  lazymatch type of ARR with u8arr ?segs _ _ _ =>
+    pose proof (u8arr_read segs _ A (av8 a n) idx (Z_to_bv 8 (arr_get a idx)) (wa (A + idx)) ARR (av8_nth a n idx ltac:(lia)) ltac:(lia) eq_refl) as RD end;
+  zs; cbv beta; rewrite (bv8_small (arr_get a idx)) by RNG; clear RD.
+
+Ltac ld16 ARR a n A idx RNG :=
+  let RD := fresh "RD" in
+  lazymatch type of ARR with u8arr ?segs _ _ _ =>
+    pose proof (u16arr_read segs _ A (av16 a n) idx (wz (arr_get a idx)) (wa (A + 2 * idx)) ARR (av16_nth a n idx ltac:(lia)) ltac:(lia) eq_refl) as RD end;
+  zs; rewrite (zx16_small (arr_get a idx)) by RNG; clear RD.

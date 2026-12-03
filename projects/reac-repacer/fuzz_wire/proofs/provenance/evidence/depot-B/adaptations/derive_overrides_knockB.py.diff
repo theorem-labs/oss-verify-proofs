@@ -1,9 +1,9 @@
---- the image-A core's evidence-src/derive_overrides_knock.py (its image-A knock run; not in 4483a8de6e6f)
+--- the image-A core's evidence-src/derive_overrides_knock.py (its image-A knock run)
 +++ depot-B/derive_overrides_knockB.py
 @@ -1,67 +1,107 @@
 -#!/usr/bin/env python3
 -"""derive_overrides_knock.py IMAGES LIBREAC_IMAGES STAGE > overrides-knock.tsv -- port_core --override rows for the
--knock-donor part of reac-repacer/fuzz_wire image A (donor libreac/fuzz_knock's release 88154566652a), by role, as
+-knock-donor part of reac-repacer/fuzz_wire image A (donor libreac/fuzz_knock's release), by role, as
 -derive_overrides.py does for the grant donor: each donor value is ASSERTED to be its role in fuzz_knock.asan (pin
 -61768cf4739b, names from its twin) before the role read in fuzz_wire.asan (pin 2f8f8697cd4f) is written.
 -STAGE: the run's stage/ (the donor text port_core relocates; line numbers are the donor's)."""
@@ -11,7 +11,7 @@
 +"""derive_overrides_knockB.py [--czone VALUE] [--files LIST] UNIT IMAGES LIBREAC_IMAGES STAGE UNIT_PIN_SHA256 UNIT_TWIN_SHA256
 +  > overrides-knockB.tsv 2> overrides-knockB-roles.tsv
 +port_core --override rows for the knock-donor files of a reac-repacer image-B core (donor libreac/fuzz_knock's release
-+88154566652a lib/AU), by role: the image-A core's derive_overrides_knock.py (image A of fuzz_wire) for image B and any unit. UNIT:
++lib/AU), by role: the image-A core's derive_overrides_knock.py (image A of fuzz_wire) for image B and any unit. UNIT:
 +the unit (fuzz_wire); IMAGES: reac-repacer's result directory (bin/UNIT/UNIT.asan-ubsan, unstripped/UNIT/UNIT.asan-ubsan,
 +whose sha256 must be UNIT_PIN_SHA256 / UNIT_TWIN_SHA256); LIBREAC_IMAGES: libreac's (fuzz_knock.asan-ubsan pin
 +f834165f5002, twin 6b6e06f3c924). STAGE: the relocation run's stage/ (the donor text port_core relocates; line numbers are
@@ -62,7 +62,7 @@
 -    w = syms(imgs + '/bin/fuzz_wire/fuzz_wire.asan', imgs + '/unstripped/fuzz_wire/fuzz_wire.asan', 'wire')
 -    k = syms(lri + '/bin/fuzz_knock/fuzz_knock.asan', lri + '/unstripped/fuzz_knock/fuzz_knock.asan', 'knock')
 -    out = ['# --override rows for reac-repacer/fuzz_wire image A, DONOR = libreac/fuzz_knock released lib (recipes '
--           '88154566652a, normalised), port_core 0e4e065eab9f; written by derive_overrides_knock.py by role.']
+-           'internal, normalised), port_core 0e4e065eab9f; written by derive_overrides_knock.py by role.']
 +    args = sys.argv[1:]
 +    czone, flist = None, None
 +    while args[:1] in (['--czone'], ['--files']):

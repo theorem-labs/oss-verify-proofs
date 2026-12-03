@@ -14,16 +14,23 @@ write one.
    port source, including the linked `infra/base-builder/driver/`. A rebuild
    from the published recipe and sources gives the same SHA-256 for each
    recipe-built binary.
-2. **Statements.** The release's statements, unedited, on the LPS version
-   that `release.yaml` names. A proof does not change LPS.
-3. **Check.** In the checker image, with the packages tools/oft/requirements.txt
+2. **Statements.** The release's statements, unedited, on the LPS version of
+   the model of their fuzz target: the one that `release.yaml` names, or the
+   one that the fuzz target's `harness.yaml` or its project's `project.yaml`
+   names ([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)).
+   A proof does not change LPS.
+3. **Check.** In the checker image of that model, with the packages tools/oft/requirements.txt
    pins on PYTHONPATH, `./oft check <project>/<harness> --parts statements,proofs` passes:
    every proof compiles on Rocq 9.2.0 and assumes only the axioms in
    [toolchain/allowed-axioms.txt](../toolchain/allowed-axioms.txt)
    ([checking.md](checking.md)).
 4. **Programs.** No patch fixes or reveals a bug that is not yet disclosed
    upstream ([SECURITY.md](../SECURITY.md)). Build glue is allowed, and the
-   build record labels it.
+   build record labels it. Each patch of a port build names its source: a
+   `patches` entry of `project.yaml` with the patch's bytes, which is a fix
+   disclosed upstream (`upstream` `reported` or `fixed-upstream`, with a
+   `url`) or build glue (`upstream: not-a-defect`). Every `./oft lint` checks
+   this for each project that ships ([facts.md](facts.md), "Public patches").
 5. **Text.** Comments and names hold nothing private: no internal names and no
    paths from the machine the proof was written on.
 6. **Records.** `projects/<project>/<harness>/proofs/provenance/` holds the
@@ -40,8 +47,11 @@ write one.
    `project.yaml` says, and a port-built project's `PROVENANCE.yaml` cites no
    recipe. GPL and LGPL code has its source archive and manifest in the source
    release, and the recipe or port archive that built it is attached too. The
-   maintainer writes and updates the build record, and a release checks each
-   record against the facts (`./oft lint --release`, rule `records` in
+   maintainer writes and updates the build record. Every `./oft lint` checks
+   that each record names the port and the archives its `project.yaml` pins,
+   so a change of a pin fails its pull request until the records follow; a
+   release also checks the rest of each record against the facts
+   (`./oft lint --release`, rule `records` in
    [tools/oft/README.md](../tools/oft/README.md#the-rules-oft-lint)).
 7. **Licences.** A file's licence lines say where it comes from and under
    which licence it is. They are the copyright line and the licence tag that
@@ -66,16 +76,33 @@ write one.
       computed from one, also when you wrote them, begins with the one-line
       comment of its kind (as in the file it came from, or in another file
       here of the same kind), then the `Modified by` lines of the file it
-      came from. It has no Anthropic lines: the program's code in it keeps
-      the program's licences. As the paragraph after the rules says, a
-      changed file of this case also gets one new `Modified by` line of its
-      own. A new file made from more than one file also follows the rules
-      below.
+      came from. A comment that holds a list or table of values read from the
+      program image makes the file hold data computed from the program, and
+      a comment that cites one such value does not. It has no Anthropic
+      lines: the program's code in it keeps the program's licences. As the
+      paragraph after the rules says, a changed file of this case also gets
+      one new `Modified by` line of its own. A new file made from more than
+      one file also follows the rules below.
    2. A file made from a file with Anthropic's two lines,
       `Copyright 2026 Anthropic PBC` and
       `SPDX-License-Identifier: Apache-2.0 OR MIT`, a whole copy or a part,
-      has those lines and the lines that file has under them, unchanged. A
-      file that was there before the change with Anthropic's two lines, and
+      has those lines and the lines that file has under them, unchanged.
+      In this case, a file is made from a part of an Anthropic-lined file
+      when it holds a whole delivered top-level item (a Definition, Fixpoint,
+      Inductive, Record, Lemma or Theorem statement, or a proof) or one
+      adapted from it (renamed or retyped, as BqIfaceB.v's aview_kept_out);
+      lines that only state hypotheses or goals over the kit's names, with no
+      whole item, do not make it so.
+      A whole delivered item counts whatever its size, its name included. The
+      one exception is an item whose name and text are both of a form that
+      any author writes the same, such as a lone constant with a one-letter
+      name (`Definition X : nat := 3.`): it does not make a file made from a
+      part.
+      Short renamed or adapted items alone do not make a file made from a
+      part: such a file is made from a part when an adapted item reaches 40
+      tokens, or when the file's history shows that it was made from the
+      delivered file.
+      A file that was there before the change with Anthropic's two lines, and
       takes code from another such file, is not made from that file: it
       keeps its own licence lines and copies none of the other file's. It
       adds one `Modified by` line under the last of them, which names the
@@ -139,6 +166,37 @@ write one.
       `SPDX-License-Identifier` line. A file of case 4 that takes code copied
       from a file with Anthropic's lines keeps its own lines, and the copied
       code goes in a new file, as a rule below says.
+
+   Three rules hold for these lines (2026-11-27):
+
+   - No agent asks a person about licence lines. Requirement 7 decides each
+     file's case. A case that it does not decide goes to the owner of
+     requirement 7, never to a person. The owner of requirement 7 is the
+     architect of Dispatch issue OSSV-276, an agent and not a person.
+   - An Anthropic claim that cannot be shown is deleted. A change that
+     touches a file with Anthropic's two lines checks whether the file holds
+     a delivered item, by requirement 7's readings of 08:50Z, 15:32Z and
+     16:28Z. If it holds none, the change deletes Anthropic's lines, and the
+     file takes case 4's lines. Those readings are the sentences of case 2
+     that say when a file is made from a part. The change deletes only
+     Anthropic's two lines and a `NOTICE` line directly under them
+     (`(* The proofs in this file are Anthropic's; ... (see NOTICE). *)`),
+     puts case 4's lines in their place (`Copyright 2026 Theorem Labs` over
+     `SPDX-License-Identifier: MIT`), keeps every `Modified by` line under
+     them byte for byte and in order, and adds no `Modified by` line of its
+     own. In a unit with a licence record (its
+     `proofs/provenance/evidence/licence/` holds `made-from.tsv`), the file
+     instead keeps no licence lines, its `Modified by` lines included; the
+     unit's `left-bare.tsv` declares it with a reason that names the lines it
+     removed, and the change writes the unit's `made-from.tsv` again with the
+     unit's `made_from.py --record`, after it takes out by hand a row that
+     the record keeps for the file as applied, as the strip check and the
+     made-from check below ask. This rule wins over the sentence before the
+     cases that keeps a `lib/` file under Apache-2.0 OR MIT, and over case
+     2's sentence that a file keeps its own licence lines.
+   - No correction project. Nobody changes files only to correct their
+     licence lines. A file changes its lines only when another change touches
+     it. The same holds for the one-line comment of case 1.
 
    Files made from other files, and code that you write:
 
@@ -279,8 +337,7 @@ write one.
      and not at the head, and its unit at the base has a licence record. A
      unit has a licence record when its
      `proofs/provenance/evidence/licence/made-from.tsv` is in the tree at the
-     base or at the head: today `curl/fuzz_bufq`, `curl/fuzz_fnmatch` and
-     `libreac/fuzz_scene`. The check does not fail on a file that a
+     base or at the head. The check does not fail on a file that a
      `left-bare.tsv` declares. That is the
      `proofs/provenance/evidence/licence/left-bare.tsv` of the unit that the
      file's path is in at the head, and its row holds the path relative to
@@ -319,10 +376,15 @@ write one.
      `proofs/provenance/evidence/licence/`, beside the other. On a pull
      request of kind `contributor` it then stops, since it runs no code of
      the change. In every other kind of run, it then takes each fuzz target
-     that passed. When the tree has `dev/licence/made_from.py`, it first runs
+     that passed. The base's `dev/licence/made_from.py` and
+     `tools/oft/rocq.py` take the places of the change's, so the base's
+     generator and lexer decide. It first runs
      `dev/licence/made_from.py --unit-file` on the fuzz target's
      `made_from.py`, and a fuzz target that fails it gets no `--check`. Then
-     it runs `proofs/provenance/evidence/licence/made_from.py --check`. A
+     it runs `proofs/provenance/evidence/licence/made_from.py --check`. Both
+     run Python isolated (`python3 -I`), as does each run that `--check`
+     starts, so a module of the change beside either file never runs in
+     place of one the generator imports. A
      fuzz target that fails a step fails the job, with two exceptions of
      `--check`. Exit 2, a check that could not decide, is a warning, and
      nothing is failed. Exit 3 comes when the record names no path twice,
@@ -346,7 +408,14 @@ write one.
      passes: on a pull request that is not a draft, on a merge queue group,
      and on a push to `main` that no merge queue group checked first. There
      it reads each file under a fuzz target's `proofs/` that the head adds
-     or changes against the base and that the lint job checked out. On a
+     or changes against the base and that the lint job checked out. It
+     leaves out the files of a project whose `project.yaml` says
+     `release: private` at the head, which is never published, and names
+     each such project in the job's log and summary. A `project.yaml` that
+     is missing, is no regular file, or does not parse as a mapping is not
+     private. When the change takes `release: private` off a project, the
+     scan reads each file under that project's fuzz targets' `proofs/` that
+     the lint job checked out, whether the change touches it or not. On a
      push to `main` that has no base to compare with, the base is the pushed
      commit, so it reads no file. A merge queue group and a push to `main`
      check out every file. On a pull request whose lint reads only the
@@ -423,8 +492,8 @@ write one.
    [the adding-a-proof skill](../.claude/skills/adding-a-proof/SKILL.md),
    which goes through the files one at a time.
 3. Run the lint and the check that CI runs, `oft lint` and `oft check`.
-   Commit, with what `oft generate --skip-shared` renders (the shared pages
-   and the index are rendered after the merge) and a DCO sign-off, before
+   Commit, with what `oft generate --skip-shared` renders (each release
+   renders the shared pages and the index) and a DCO sign-off, before
    the lint, so that `git diff` lists every changed path:
 
        ./oft fetch <project>
@@ -435,8 +504,15 @@ write one.
        ./oft lint --changed "$changed" --changed-only "$(git merge-base origin/main HEAD)" --pr-kind contributor
        python3 -m pip install --require-hashes --target "$HOME/oft-pydeps" -r tools/oft/requirements.txt
        docker run --rm --network none --ulimit stack=-1:-1 -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONPATH=/pydeps \
-         -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work <checker image of release.yaml> \
+         -v "$HOME/oft-pydeps:/pydeps:ro" -v "$PWD:/work" -w /work <checker image of the harness page> \
          ./oft check <project>/<harness> --parts statements,proofs
+
+   `<checker image of the harness page>` is the checker image that the page
+   of the fuzz target, `projects/<project>/<harness>/README.md`, names in its
+   section "Check it": the one that release.yaml names (`images.checker`),
+   or, for a fuzz target at its own model, the one that its `harness.yaml`
+   or its project's `project.yaml` names
+   ([checking.md](checking.md#a-project-or-a-harness-at-its-own-model)).
 
    The list of changed paths goes to a file outside the checkout, so that
    lint does not read it and no commit holds it. It lists each path that your

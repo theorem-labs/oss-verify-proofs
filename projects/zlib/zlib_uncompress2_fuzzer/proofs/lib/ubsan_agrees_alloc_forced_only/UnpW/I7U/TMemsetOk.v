@@ -1,7 +1,10 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* (uncompress 1.4 UBSan): the memset spec the I8U walks call, for this binary: musl memset at
    0x218b0 (137392) with n = 7176 (inflateInit_'s memset of the whole inflate_state, from state + 0), from
    U8Memset7176R.memset7176_run through IGlueMemset.memset_glue. The plain build's I7SW/SMemsetOk.v, moved. *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* a worker 2026-11-07 (uncompress 1.4 UBSan): the memset spec the I7U walks call, for this binary: musl memset at
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx. (* (uncompress 1.4 UBSan): the memset spec the I7U walks call, for this binary: musl memset at
    0x217f4 (137204) with n = 7176 (inflateInit_'s memset of the whole inflate_state, from state + 0), from
    U7Memset7176R.memset7176_run through IGlueMemset.memset_glue. The plain build's I7SW/SMemsetOk.v, moved. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.

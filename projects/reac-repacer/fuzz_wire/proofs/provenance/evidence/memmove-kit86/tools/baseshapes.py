@@ -192,7 +192,7 @@ for key, (nm, xa, ya, z, IY) in pairs.items():
                 rows.append((run, nm, hex(xa), hex(o), '+'.join(sorted(sh)) or '-', v,
                              '; '.join(det) + ('; runtime terms: ' + ', '.join(sorted(runt)) if runt else '')))
 with open(out, 'w') as f:
-    f.write('# baseshapes (kit known fail-opens, registry 7f2e3c70626): X %s, Y twin %s, Y pin %s\n'
+    f.write('# baseshapes (kit known fail-opens, registry internal): X %s, Y twin %s, Y pin %s\n'
             % (s3.sha(xe)[:12], s3.sha(yte)[:12], s3.sha(ype)[:12]))
     f.write('# function pairs scanned %d; memory / jump bases %d; functions with 2-byte parcels %d (c.lui words %d)\n'
             % (nfun, nbase, parcelfn, clui))

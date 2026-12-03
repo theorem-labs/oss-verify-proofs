@@ -83,7 +83,7 @@ Proof.
   apply andb_prop in E as [E1 E2]. apply Z.leb_le in E1. apply Z.leb_le in E2. lia.
 Qed.
 
-(** The byte the fold loop stores: `a3 = (b - 'A') <u 26`, `a0 = b + (a3 << 5)` (image A 0x882a4 .. 0x882b0). *)
+(** The byte the fold loop stores: with b in a2, `a3 = ((b - 'A') <u 26) << 5`, `a2 = b + a3` (image A 0x882a4 .. 0x882b0). *)
 Lemma a11f_fold_byte : forall x, 0 <= x < 256 ->
   x + Z.shiftl (Z.b2z ((x + -65) mod 18446744073709551616 <? 26)) 5 = lower x.
 Proof.
@@ -503,7 +503,7 @@ Qed.
     cur->model_set, 0x88590 snprintf into cur->model_file): every byte of the block [c, c + SEG_C_SIZE) outside
     the three windows is the entry reader's, and the three windows hold the two C strings and the flag. The
     agreement is asked only inside the block, which is all rconf_enc reads and all a caller of snprintf can give:
-    each snprintf keeps nothing in its own scratch window below sp (lib/A/Rt/RtPFCmd.v:342-343). *)
+    each snprintf keeps nothing in its own scratch window below sp (lib/A/Rt/RtPFCmd.v:349-350). *)
 Definition a11f_wrote (rd0 rd : reader) (c : Z) (gi : nat) (m file : list Z) : Prop :=
   (forall a, c <= a < c + seg_spec.SEG_C_SIZE ->
      ~ (seg_spec.rseg_addr c gi + seg_spec.RS_MODEL <= a

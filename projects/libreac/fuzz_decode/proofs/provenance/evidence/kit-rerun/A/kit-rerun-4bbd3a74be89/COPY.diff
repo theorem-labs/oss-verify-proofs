@@ -1,4 +1,4 @@
-# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs
+# written by copycheck.py: every removed span is shown as <redacted>; nothing else differs (later, the private commit ids were taken out or replaced by the word internal, on both sides of these hunks and in four copy lines that no hunk here shows: resolve.py:52, run.sh:50, run.sh:53 and out/resolve-kit.out:4)
 --- original/KIT-RERUN.md (sha256 510be3d58e199aaa02e4b74ec66811d075c6279720c136680af1c72eed0917ab)
 +++ copy/KIT-RERUN.md (sha256 ddcfcfa5e36bd456e579dde539a601d3b8d2948638a6f8453a68c5f1d7fc65d7)
 @@ -1,1 +1,1 @@
@@ -8,8 +8,8 @@
 -Why: <redacted>'s order of <redacted> <redacted>. The record of <redacted> (<redacted> decode/ALLOC-PATTERN.md section 8,
 +Why: AGENT's order of TIME DATE. The record of DATE (WORKER decode/ALLOC-PATTERN.md section 8,
 @@ -12,1 +12,1 @@
--| cmpkit (the kit id = first 12 of sha256(SHA256SUMS)) | 4bbd3a74be89 | hub <redacted>, commit 3c3e62ee2786af6133699ff6684d17d66adcb03c (<redacted>), tools/cmpkit/4bbd3a74be89/ |
-+| cmpkit (the kit id = first 12 of sha256(SHA256SUMS)) | 4bbd3a74be89 | hub HUB, commit 3c3e62ee2786af6133699ff6684d17d66adcb03c (BRANCH), tools/cmpkit/4bbd3a74be89/ |
+-| cmpkit (the kit id = first 12 of sha256(SHA256SUMS)) | 4bbd3a74be89 | hub <redacted>, a <redacted> commit, tools/cmpkit/4bbd3a74be89/ |
++| cmpkit (the kit id = first 12 of sha256(SHA256SUMS)) | 4bbd3a74be89 | hub HUB, a BRANCH commit, tools/cmpkit/4bbd3a74be89/ |
 @@ -17,1 +17,1 @@
 -| repin_check e5487165abb8 (the OLD tool controls/negctl.py compares against) | e5487165abb8 | same <redacted> commit, tools/repin_check/e5487165abb8/repin_check.py |
 +| repin_check e5487165abb8 (the OLD tool controls/negctl.py compares against) | e5487165abb8 | same BRANCH commit, tools/repin_check/e5487165abb8/repin_check.py |
@@ -61,11 +61,11 @@
 --- original/LUI-HANDTRACE.md (sha256 0a84f50288235502c4c3173fb276d808f802796accb9d47fec960580ec83a119)
 +++ copy/LUI-HANDTRACE.md (sha256 f77b0ff6100f59b4101d1ed5aa9ebb908e869d618dd40419ca97d7d6d8623f2b)
 @@ -3,1 +3,1 @@
--Why: the KIT LIMIT registered by <redacted> at <redacted> 6d8ff128a01 (<redacted> <redacted>) and its addendum at
-+Why: the KIT LIMIT registered by WORKER at BRANCH 6d8ff128a01 (AGENT TIME) and its addendum at
+-Why: the KIT LIMIT registered by <redacted> (<redacted> <redacted>) and its addendum at
++Why: the KIT LIMIT registered by WORKER (AGENT TIME) and its addendum at
 @@ -4,1 +4,1 @@
--797c750bbb0 (<redacted>). strictcmp3 65688e94214a's rule 8, and therefore luiscan 9ae61e4a0e01, carry a lui value
-+797c750bbb0 (TIME). strictcmp3 65688e94214a's rule 8, and therefore luiscan 9ae61e4a0e01, carry a lui value
+-a commit (<redacted>). strictcmp3 65688e94214a's rule 8, and therefore luiscan 9ae61e4a0e01, carry a lui value
++a commit (TIME). strictcmp3 65688e94214a's rule 8, and therefore luiscan 9ae61e4a0e01, carry a lui value
 @@ -10,1 +10,1 @@
 -This is the THIRD version of the file. The fresh review of <redacted> <redacted> REJECTED the second one: the 18-row
 +This is the THIRD version of the file. The fresh review of AGENT TIME REJECTED the second one: the 18-row
@@ -142,8 +142,8 @@
 -**(5) the six (iii-v) rows with a false reason — three per image.** <redacted>'s third review showed that
 +**(5) the six (iii-v) rows with a false reason — three per image.** AGENT's third review showed that
 @@ -413,1 +413,1 @@
--<redacted>'s registry of cmpkit 86da41d3ef68's known fail-opens (<redacted> 7f2e3c70626, <redacted> <redacted>):
-+WORKER's registry of cmpkit 86da41d3ef68's known fail-opens (BRANCH 7f2e3c70626, AGENT TIME):
+-<redacted>'s registry of cmpkit 86da41d3ef68's known fail-opens (<redacted> <redacted>):
++WORKER's registry of cmpkit 86da41d3ef68's known fail-opens (AGENT TIME):
 @@ -442,1 +442,1 @@
 -Allocator::Allocate — **not 5**. An UNNAMED target is compared by its CONTENTS, as <redacted>'s final review
 +Allocator::Allocate — **not 5**. An UNNAMED target is compared by its CONTENTS, as AGENT's final review
@@ -153,11 +153,11 @@
 -Why: the kit re-run beside this file (KIT-RERUN.md, <redacted>, <redacted>) was made on cmpkit 4bbd3a74be89, which
 +Why: the kit re-run beside this file (KIT-RERUN.md, DATE, WORKER) was made on cmpkit 4bbd3a74be89, which
 @@ -13,1 +13,1 @@
--| cmpkit (kit id = first 12 of sha256(SHA256SUMS)) | 86da41d3ef68 | hub <redacted>, commit 98e50c029045 (<redacted>), tools/cmpkit/86da41d3ef68/ |
-+| cmpkit (kit id = first 12 of sha256(SHA256SUMS)) | 86da41d3ef68 | hub HUB, commit 98e50c029045 (BRANCH), tools/cmpkit/86da41d3ef68/ |
+-| cmpkit (kit id = first 12 of sha256(SHA256SUMS)) | 86da41d3ef68 | hub <redacted>, a <redacted> commit, tools/cmpkit/86da41d3ef68/ |
++| cmpkit (kit id = first 12 of sha256(SHA256SUMS)) | 86da41d3ef68 | hub HUB, a BRANCH commit, tools/cmpkit/86da41d3ef68/ |
 @@ -19,1 +19,1 @@
--Extracted with `git -C <redacted> archive 98e50c029045 tools/cmpkit/86da41d3ef68/` into one directory
-+Extracted with `git -C HUB archive 98e50c029045 tools/cmpkit/86da41d3ef68/` into one directory
+-Extracted with `git -C <redacted> archive internal tools/cmpkit/86da41d3ef68/` into one directory
++Extracted with `git -C HUB archive internal tools/cmpkit/86da41d3ef68/` into one directory
 @@ -25,1 +25,1 @@
 -| donor twin, C (cgif asan-ubsan; pin 1c29845fe605) | <redacted> | ce511d541cda |
 +| donor twin, C (cgif asan-ubsan; pin 1c29845fe605) | DONOR_TWIN | ce511d541cda |
@@ -213,10 +213,10 @@
 -C = '<redacted>'
 +C = 'DONOR_TWIN'
 --- original/luitrace.py (sha256 c3409fe33a88211a2f0a0b56fa7ae422b2bdc2af87c78e846d6498f4910524ec)
-+++ copy/luitrace.py (sha256 3f3ff007156b85dcfce882255fc60aaf293ce8682a0dee57e61ec00dd488294d)
++++ copy/luitrace.py (sha256 9aec3f007e207e87e4824865a2ac1087469bc0e60095b891677315e59a960087)
 @@ -2,1 +2,1 @@
--"""luitrace.py -- hand-trace helper for the KIT LIMIT of <redacted> <redacted> (<redacted> 6d8ff128a01):
-+"""luitrace.py -- hand-trace helper for the KIT LIMIT of AGENT TIME (BRANCH 6d8ff128a01):
+-"""luitrace.py -- hand-trace helper for the KIT LIMIT of <redacted> <redacted>:
++"""luitrace.py -- hand-trace helper for the KIT LIMIT of AGENT TIME:
 @@ -441,1 +441,1 @@
 -    reviewer scripts static_base.py + static_mem.py (<redacted>/, <redacted> <redacted> and <redacted>), logic copied.
 +    reviewer scripts static_base.py + static_mem.py (REVIEW_DIR/, AGENT TIME and TIME), logic copied.
@@ -313,10 +313,10 @@
 -# A <redacted> 4cb0a852e826
 +# A DECODE_A_TWIN 4cb0a852e826
 --- original/out/headers.out (sha256 70db95c6a3ce4c1269f7bc83a9d3c5693c18db378f1153511a5e1e980b2d4180)
-+++ copy/out/headers.out (sha256 5c52416dc6d62fed00ddd9553d8cfecad78ab346609b86d43c1a0f6903edcfdf)
++++ copy/out/headers.out (sha256 4ee92ff33015f674b7282aabed2e8d9ac8bb84c9add56174c0e35b9643c3241f)
 @@ -1,1 +1,1 @@
--# hub <redacted> commit 88154566652a
-+# hub HUB commit 88154566652a
+-# hub <redacted>
++# hub HUB
 --- original/out/luiscan-86da41d3ef68.out (sha256 4aaea46a8e2d94e99b41627deac23c1336fd9ca31e1bbe287316446cad6dfba3)
 +++ copy/out/luiscan-86da41d3ef68.out (sha256 5102bbc4ba074207f72feb8f87c21f9198c5c76faf0d131778569ab4fa2eb86d)
 @@ -2,1 +2,1 @@
@@ -1496,7 +1496,7 @@
 -# A <redacted> 4cb0a852e826
 +# A DECODE_A_TWIN 4cb0a852e826
 --- original/out/resolve-kit.out (sha256 05c6ff4e585042a06eeedcbac3f740819940f4304ab95baf6f2982e12e19f144)
-+++ copy/out/resolve-kit.out (sha256 4b563dbd73e240cb960779113451101a6b1b9c43e0da07bf023fea630f895f6b)
++++ copy/out/resolve-kit.out (sha256 4fb39856b38f4db92934f31aa82a68742c6dec4658aaa3adb3fb61ac4894dcd7)
 @@ -2,1 +2,1 @@
 -# C <redacted> ce511d541cda
 +# C DONOR_TWIN ce511d541cda
@@ -1561,7 +1561,7 @@
 -A = '<redacted>'
 +A = 'DECODE_A_TWIN'
 --- original/resolve.py (sha256 b6f2612cac18d29f03aea42c0a7eb29ef3a092021b4636aba2c27a492d41e12e)
-+++ copy/resolve.py (sha256 a52ca3837a4ccb804aae083109009532fc2e858e64005f7d54acda28671c2318)
++++ copy/resolve.py (sha256 24f8dfa0ab518561d790b4cd807dd7e894d3abbe42c98e81fa88703cadb4c896)
 @@ -27,1 +27,1 @@
 -C = '<redacted>'
 +C = 'DONOR_TWIN'
@@ -1569,13 +1569,13 @@
 -A = '<redacted>'
 +A = 'DECODE_A_TWIN'
 --- original/run.sh (sha256 fa153ce7d741c12c12c4bca032b0a1c88b7a0f627add11ad8270cfb45922b38f)
-+++ copy/run.sh (sha256 d897c3de0da0c69e9165c299efab0e887583ae5fc00fe99f02bab44fa07985e4)
++++ copy/run.sh (sha256 d886103b5ce72f8ca9c9b8441edf7c5ce5c698b451fa998700e243095660612f)
 @@ -5,1 +5,1 @@
 -HUB=${HUB:-<redacted>}
 +HUB=${HUB:-HUB}
 @@ -6,1 +6,1 @@
--KITCOMMIT=3c3e62ee2786af6133699ff6684d17d66adcb03c          # <redacted>, the kit commit
-+KITCOMMIT=3c3e62ee2786af6133699ff6684d17d66adcb03c          # BRANCH, the kit commit
+-KITCOMMIT=internal                                          # <redacted>, the kit commit
++KITCOMMIT=internal                                          # BRANCH, the kit commit
 @@ -8,1 +8,1 @@
 -C=<redacted>          # donor twin ce511d541cda
 +C=DONOR_TWIN          # donor twin ce511d541cda

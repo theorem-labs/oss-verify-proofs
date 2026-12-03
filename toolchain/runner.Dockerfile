@@ -142,6 +142,12 @@ SKIP = {
     "oft.tests.test_workflow_verdicts.PlanSizeTest.test_no_step_takes_the_whole_plan_into_its_environment",
     # Session runs tools/oft/ci/facts-review-run, the facts review's CI script, which reads the agent's output with jq.
     "oft.tests.test_facts_review_session.Session",
+    # Structure reads .github/workflows (pr.yml), which this image does not hold; Rehearsal packs its stand-in
+    # tarballs with `tar --xz`, and this image has no xz (images.yml run 44994002924, 2026-11-22).
+    "oft.tests.test_shellcheck_cache.Structure",
+    "oft.tests.test_shellcheck_cache.Rehearsal",
+    # reads theories/Shapes.v, which this image does not hold
+    "oft.tests.test_instance.InstanceType.test_the_agreement_premises_are_those_of_shapes_v",
 }
 def flat(suite):
     for t in suite:

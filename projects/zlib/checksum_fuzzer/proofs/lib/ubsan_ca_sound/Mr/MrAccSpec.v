@@ -138,7 +138,7 @@ Proof.
   cbn [forget_vm_ranges]. etransitivity; [apply IH|]. apply mat_forget_range.
 Qed.
 
-(* port727 (): a brk GROW now records the whole pages Linux installs, [PAGE_ALIGN(old),
+(* a brk GROW now records the whole pages Linux installs, [PAGE_ALIGN(old),
    PAGE_ALIGN(req)) (Mmap.brk_grants / brk_page_range), up to one page more than req - old. Hence the size
    premise keeps a page of room (2^30 - 4096) and the byte budget grows by at most req - old + 4096. *)
 Lemma pru_bounds_a2 : forall z, 0 <= z -> z <= page_round_up_Z z <= z + 4095.
@@ -208,9 +208,9 @@ Proof.
       apply Z.ltb_lt in L. rewrite u64' by lia. lia.
 Qed.
 
-(* port727 (): accs_munmap moved to the end of this file (it now uses accs_destroyed and chk_walk). *)
+(* accs_munmap moved to the end of this file (it now uses accs_destroyed and chk_walk). *)
 
-(* port727 (): accs_mprotect moved to the end of this file ('s check_mprotect has the vDSO
+(* accs_mprotect moved to the end of this file (linux-process-semantics' check_mprotect has the vDSO
    gate; the proof walks it with chk_walk). *)
 
 Lemma page_round_up_le : forall z, 0 <= z -> z <= page_round_up_Z z <= z + 4095.
@@ -302,7 +302,7 @@ Proof.
     pose proof (live_bytes_maps_subtract_le (vm_maps (m_vmmaps m)) (bv_unsigned addr) (bv_unsigned addr + nZ) ltac:(lia)). lia.
 Qed.
 
-(* port727 (): accs_mmap re-walked over 's check_mmap. The tree is new (the placement
+(* accs_mmap re-walked over linux-process-semantics' check_mmap. The tree is new (the placement
    decline gate, linux_place_is, the MAP_FIXED overflow arm, the fd arm), but its LEAVES are the old ones: the model
    unchanged (CheckOk m), a fresh entry (accs_cons), the range destroyed (accs_destroyed), replaced in place
    (accs_repl_same) or spanned (accs_span). So the walk keeps every branch condition (mm_walk) and each leaf is
@@ -410,7 +410,7 @@ Proof.
   destruct (m_vmmaps m); reflexivity.
 Qed.
 
-(* port727 (): munmap now removes the RANGE (Mmap.mmap_fixed_destroyed_next, a maps_subtract that can
+(* munmap now removes the RANGE (Mmap.mmap_fixed_destroyed_next, a maps_subtract that can
    split an entry), in its exact arm and in its new partial arm, and both arms may answer ENOMEM. So the entry count
    may grow, as in accs_destroyed (C + 2); the bytes never grow. *)
 Lemma accs_munmap : forall addr len eff m m' evs C U,
@@ -427,8 +427,8 @@ Proof.
   all: apply accs_destroyed; [exact Hacc | exact Hal | exact Hwf].
 Qed.
 
-(* port727 (): mprotect changes vm_noaccess only (never vm_maps' entries or bytes); every leaf of
-   's check_mprotect (EINVAL / ENOMEM / the vDSO gate / the modeled arm) keeps the count and the bytes. *)
+(* mprotect changes vm_noaccess only (never vm_maps' entries or bytes); every leaf of
+   linux-process-semantics' check_mprotect (EINVAL / ENOMEM / the vDSO gate / the modeled arm) keeps the count and the bytes. *)
 Lemma accs_mprotect : forall addr len prot eff m m' evs C U,
   check_mprotect addr len prot eff m = CheckOk m' evs -> accs C U m -> accs C U m'.
 Proof.
@@ -446,7 +446,7 @@ Proof.
   all: lia.
 Qed.
 
-(* port727 (): a SAFE munmap (Lib/Nodes' munmap_safe_b: an exact entry, or a range free of the
+(* a SAFE munmap (Lib/Nodes' munmap_safe_b: an exact entry, or a range free of the
    ledger) never splits an entry, so it costs no entry: accs C U, not C + 2. Only the partial arm (munmap_cut_ok)
    can split, and safety excludes it. A splitting entry is one that strictly straddles both ends of the range. *)
 Definition straddles (lo hi : Z) (p : word * word) : bool :=

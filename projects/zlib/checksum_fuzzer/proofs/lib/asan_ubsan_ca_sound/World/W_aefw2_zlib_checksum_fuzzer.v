@@ -1,3 +1,6 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (** [W_aefw2_zlib_checksum_fuzzer]: the names that the texts of this proof library use for the input distribution of
     this harness.  Each is an alias of the repository's [OSSVerify.zlib.checksum_fuzzer.Distribution], whose
     text is the same byte for byte.  This file defines nothing new. *)

@@ -147,7 +147,7 @@ Ltac oom_stdio_exit HL P0 RES_EQ FD2 MFS :=
                    _ _ 0x10358 19 HK eq_refl) by (cbn; lia);
         apply S0PilotOOM.msg_oom_img
       | apply FD2
-      | (* port727 (): LibWritev's channel-reader premise (the section's Hrdr) *)
+      | (* LibWritev's channel-reader premise (the section's Hrdr) *)
         first [reflexivity | assumption]
       | first [reflexivity | assumption]
       | first [reflexivity | assumption]
@@ -180,7 +180,7 @@ Context {RCa1 : RunCtx}.
   Hypothesis Hh : m_halted model = None.
   Hypothesis Hlazy : m_vm_lazy model = [].
   Hypothesis Hfd2 : fd_lookup (m_fds model) (Z_to_bv 64 2) = Some (FdChannel (Z_to_bv 64 2)).
-  (* port727 (): the launch's channel reader (LibWritev's premise), form (B). *)
+  (* the launch's channel reader (LibWritev's premise), form (B). *)
   Hypothesis Hrdr : m_channel_reader model = true.
 
   Let SPlo : (0x7fff80000000 <= bv_unsigned sp0)%Z := proj1 Hvsp.

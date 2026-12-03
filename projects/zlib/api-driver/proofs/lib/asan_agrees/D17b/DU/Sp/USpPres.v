@@ -1,0 +1,105 @@
+(* RELOCATED Tgt_checksum_fuzzer_dsl_ubsan -> Tgt_checksum_fuzzer_dsl_ubsan (cross-target law du7) by                                       from                                   + SPEC                                                      literals through the evidence-based law (                         ); Rocq re-verifies every word and cell. Do not edit: edit the SOURCE (example_small text) or the SPEC and re-run. *)
+(* [comment removed for export]
+
+
+
+
+
+
+ *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU Require AddrU.
+(* tablify: table AddrU.v md5                                 , map                *)
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import Tac Image ZBridge Walk Arr Mem Bytes InitMem RunConst.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import Prelim PState.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU Require Import DUImg RMallocRep RMallocTree RMalloc_iface.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU Require RMalloc_ifaceP.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Import ListNotations.
+Open Scope Z_scope.
+
+Section Pres.
+  Context {rc : runConstT}.
+
+  Definition rpres (LB : list block) (SP : Z) (X : Z -> Prop) (m m' : word -> option byte) : Prop :=
+    forall a, 0 <= a < 2^64 -> rclient_addr LB SP a -> ~ X a ->
+      m' (wa a) = m (wa a) /\ (wview psegs m (wa a) <> None -> wview psegs m' (wa a) <> None).
+
+  Lemma rpres_refl : forall LB SP X m, rpres LB SP X m m.
+  Proof. intros LB SP X m a _ _ _. split; [reflexivity| intros W; exact W]. Qed.
+
+  Lemma rpres_trans : forall LB SP X m1 m2 m3, rpres LB SP X m1 m2 -> rpres LB SP X m2 m3 -> rpres LB SP X m1 m3.
+  Proof.
+    intros LB SP X m1 m2 m3 H1 H2 a Ha HC HX. destruct (H1 a Ha HC HX) as [E1 W1]. destruct (H2 a Ha HC HX) as [E2 W2].
+    split; [congruence| auto].
+  Qed.
+
+  Lemma rpres_weaken : forall LB LB' SP SP' (X X' : Z -> Prop) m m',
+    rpres LB SP X m m' -> SP <= SP' -> (forall b, In b LB' -> In b LB) -> (forall a, X a -> X' a) -> rpres LB' SP' X' m m'.
+  Proof.
+    intros LB LB' SP SP' X X' m m' H HS HL HX a Ha HC NX. apply H; [exact Ha| | intros Xa; apply NX, HX, Xa].
+    destruct HC as [HC|[HC|(b & Hb & Hr)]]; [left; lia| right; left; exact HC| right; right].
+    exists b. split; [apply HL; exact Hb| exact Hr].
+  Qed.
+
+  (** composing fragments with different exclusion sets: the union *)
+  Lemma rpres_trans_union : forall LB SP (X1 X2 : Z -> Prop) m1 m2 m3,
+    rpres LB SP X1 m1 m2 -> rpres LB SP X2 m2 m3 -> rpres LB SP (fun a => X1 a \/ X2 a) m1 m3.
+  Proof.
+    intros LB SP X1 X2 m1 m2 m3 H1 H2. eapply rpres_trans.
+    - eapply rpres_weaken; [exact H1| lia| intros b Hb; exact Hb| intros a Xa; left; exact Xa].
+    - eapply rpres_weaken; [exact H2| lia| intros b Hb; exact Hb| intros a Xa; right; exact Xa].
+  Qed.
+
+  (** a silent machine fragment: footprint [W]; every interval of W is inside X or strictly between the heap top and SP *)
+  Lemma rpres_of_munch : forall s LB SP lo (X : Z -> Prop) W m m',
+    RHEAP s LB m -> munch W m m' -> wmono psegs m m' ->
+    Forall (fun iv : Z * Z => (forall a, fst iv <= a < snd iv -> X a) \/ (lo <= fst iv /\ snd iv <= SP)) W ->
+    ATOP <= lo -> AddrU.img_hi <= lo ->
+    rpres LB SP X m m'.
+  Proof.
+    intros s LB SP lo X W m m' HP MU WM FW CE GT a Ha HC NX. split; [| intros W0; apply WM; exact W0].
+    apply MU. rewrite wa_unsigned by lia.
+    assert (LOW : forall x, (x < lo \/ SP <= x) -> ~ X x -> outside W x).
+    { intros x Hx Nx. clear MU. induction W as [|[l h] W IH]; cbn; [exact I|]. inversion FW as [|iv W' F1 F2]; subst. cbn in F1.
+      split; [| apply IH; exact F2]. destruct F1 as [F1|F1]; [| lia]. intros In1. apply Nx. apply F1. exact In1. }
+    apply LOW; [| exact NX]. destruct HC as [HC|[HC|HC]]; [lia| lia|].
+    destruct HC as (b & Hb & Hr). pose proof (RMalloc_ifaceP.RHEAP_block_range_proof _ _ _ _ HP Hb) as (_ & _ & _ & R4 & _). lia.
+  Qed.
+
+  (** transport of chunks on client addresses outside X *)
+  Lemma rpres_bytes_at : forall LB SP X m m' A bs,
+    rpres LB SP X m m' -> bytes_at psegs m A bs -> rclient_range LB SP A (Z.of_nat (length bs)) ->
+    (forall a, A <= a < A + Z.of_nat (length bs) -> ~ X a) -> bytes_at psegs m' A bs.
+  Proof.
+    intros LB SP X m m' A bs HP (H0 & H1 & HB) HR NX. split; [exact H0|]. split; [exact H1|].
+    intros i Hi. rewrite <- (HB i Hi). unfold mrd.
+    destruct (HP (A + Z.of_nat i) ltac:(lia) ltac:(eapply rclient_range_addr; [exact HR|lia]) ltac:(apply NX; lia)) as [E _].
+    rewrite E. reflexivity.
+  Qed.
+
+  Lemma rpres_wr_at : forall LB SP X m m' A n,
+    rpres LB SP X m m' -> wr_at psegs m A n -> rclient_range LB SP A n -> (forall a, A <= a < A + n -> ~ X a) -> wr_at psegs m' A n.
+  Proof.
+    intros LB SP X m m' A n HP (H0 & H1 & HW) HR NX. split; [exact H0|]. split; [exact H1|].
+    intros i Hi. destruct (HP (A + i) ltac:(lia) ltac:(eapply rclient_range_addr; [exact HR|lia]) ltac:(apply NX; lia)) as [_ W].
+    apply W. apply HW. exact Hi.
+  Qed.
+
+  Lemma rpres_rw_cells : forall LB SP X m m' A cs,
+    rpres LB SP X m m' -> rw_cells psegs m A cs -> rclient_range LB SP A (Z.of_nat (cells_size cs)) ->
+    (forall a, A <= a < A + Z.of_nat (cells_size cs) -> ~ X a) -> rw_cells psegs m' A cs.
+  Proof.
+    intros LB SP X m m' A cs HP [[Hwf HB] HW] HR NX. split; [split; [exact Hwf|]|].
+    - eapply rpres_bytes_at; eauto; rewrite cells_bytes_length by assumption; [exact HR| exact NX].
+    - eapply rpres_wr_at; eauto.
+  Qed.
+
+  (** addresses whose bytes are unchanged keep [None] (the relro page stays pristine) *)
+  Lemma rpres_none : forall LB SP X m m' a,
+    rpres LB SP X m m' -> 0 <= a < 2^64 -> rclient_addr LB SP a -> ~ X a -> m (wa a) = None -> m' (wa a) = None.
+  Proof. intros LB SP X m m' a HP Ha HC NX E. destruct (HP a Ha HC NX) as [E' _]. rewrite E'. exact E. Qed.
+End Pres.

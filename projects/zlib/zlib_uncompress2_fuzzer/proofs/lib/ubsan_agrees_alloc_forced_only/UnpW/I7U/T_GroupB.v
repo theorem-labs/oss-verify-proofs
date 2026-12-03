@@ -1,7 +1,9 @@
 (* reloc-zl14c *)
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to oss-verify-proofs *)
 (* [comment removed for export] *)
-(* [comment removed for export] *)
-From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.  (* a worker (A1) tool *)
+From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only Require Import RunCtx.
 From OSSVerify.Proofs.zlib.zlib_uncompress2_fuzzer.lib.ubsan_agrees_alloc_forced_only.IK Require IConj.
 From Stdlib Require ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Equivalence.
@@ -436,7 +438,7 @@ Proof. intros cx M H. unfold i_frame in H. destr_conj H. split_conj; assumption.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CLT.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ITABLE : itable_spec_t.
 Hypothesis LENU : lenu_stmt.
 
@@ -750,7 +752,7 @@ Qed.
 Lemma st_rest_llt_t {RCa1 : RunCtx}  : forall cx st M v,
   st_rest (run_segments R_segs rc_inp rc_sp rc_mb) cx st M -> 0 <= c_p cx -> c_p cx + 7176 <= two64 ->
   st_rest (run_segments R_segs rc_inp rc_sp rc_mb) cx (st_lt st v 0)
-    (* a worker 1.4 UBSan: the distcode store (p+128) comes between lencode and lenbits (as plain S_GroupB) *)
+    (* 1.4 UBSan: the distcode store (p+128) comes between lencode and lenbits (as plain S_GroupB) *)
     (wbytes (wbytes (wbytes (wbytes M (w64 (c_p cx + 120)) (Z_to_le_bytes 8 (c_p cx + 1384)))
                             (w64 (c_p cx + 128)) (Z_to_le_bytes 8 (c_p cx + 1384)))
                     (w64 (c_p cx + 136)) (Z_to_le_bytes 4 v))
@@ -836,7 +838,7 @@ Ltac zval k :=
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section TABLE_CODE_T.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis ITABLE : itable_spec_t.
 Hypothesis CLHEAD : clhead_stmt.
 
@@ -1767,7 +1769,7 @@ Unset Lia Cache. Unset Nia Cache.
 (* [comment removed for export] *)
 Definition L_CL_CHK_T : Z := 90140.    (* [comment removed for export] *)
 Definition L_BADREP0_T : Z := 95912.   (* [comment removed for export] *)
-Definition L_BADREP_T : Z := 95788.    (* a worker 1.4 UBSan: 0x1759c *)
+Definition L_BADREP_T : Z := 95788.    (* 1.4 UBSan: 0x1759c *)
 Definition MSG_BADREP_T : Z := 66210.  (* [comment removed for export] *)
 
 (* [comment removed for export] *)
@@ -2323,7 +2325,7 @@ Qed.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
 Section CL.
-Context {RCa1 : RunCtx}.  (* a worker (A1) tool *)
+Context {RCa1 : RunCtx}.
 Hypothesis CLDONE : cldone_stmt.
 
 Theorem clhead_t : clhead_stmt.

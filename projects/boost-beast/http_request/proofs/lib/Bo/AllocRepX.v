@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -50,11 +51,11 @@ Proof. pose proof sh_ceiling_range. unfold AHI_LO. lia. Qed.
 (* #38 RESERVED-CEILING-CLASS: the floor for the launch's extra reserved bases,
    the same constant as [As/AsanPlanSound.v RESX_LO] in this file's vocabulary.
    [Run.v:3154 valid_mmap_base] - the va-INDEPENDENT predicate, assumed at
-   [As/AsanInit.v:105], NOT [valid_mmap_base_va], so Sv39's zero floor is not
+   [As/AsanInit.v:162], NOT [valid_mmap_base_va], so Sv39's zero floor is not
    reachable here - gives [State.v:321 mmap_base_min] = 0x154555557000, and
-   [As/AsanInit.v:482 vtop_range] with [State.vdso_len_bounds] puts every extra
+   [As/AsanInit.v:544 vtop_range] with [State.vdso_len_bounds] puts every extra
    base at or above 0x154555542001.  This is that rounded DOWN; margin 0x542001.
-   It sits far above [AHI_LO] = [AsanPlanCore.v:34 KHI] = 0x10007fff8000, where
+   It sits far above [AHI_LO] = [AsanPlanCore.v:36 KHI] = 0x10007fff8000, where
    every window this unit maps ends ([AHIGHSH], [sh_ceiling_lt_AHI_LO]). *)
 Definition ARESX_LO : Z := 0x154555000000.
 
@@ -184,7 +185,7 @@ Section X.
      hypothesis by name (ak_hsm_full, constr:(AK)) needs the conjunction
      visible SYNTACTICALLY; with a Definition wrapper the replay sees
      "akernel_pre mo" and refuses it against the spelled-out type, even
-     though the two are convertible.  Measured on the farm,
+     though the two are convertible.  Measured on the build cluster,
      both mirrors, "The term proj1 AKfull has type akernel_pre mo while it is
      expected to have type (forall e, ...) /\ ...". *)
   #[local] Notation akernel_pre mo :=
@@ -242,7 +243,7 @@ Section X.
      builds: [As/AsanPlanSound.v:333-337 co_res] and [Bo/BoMainFacts.v pm_reserved]
      give exactly this [rx], and the entry facts are [As/AsanPlanSound.v:126-139
      resx_entry_ok] transcribed into this file's own vocabulary ([img_hi BOTH_H] is
-     [AIMG_TOP]; [AsanPlanCore.v:34 KHI] is [AHI_LO], both 0x10007fff8000).  NOT a
+     [AIMG_TOP]; [AsanPlanCore.v:36 KHI] is [AHI_LO], both 0x10007fff8000).  NOT a
      claim that the pair is above the allocator's ceiling: [vdso_top =
      page_round_down (mmap_top)] and [mmap_top = min (vm_mmap_base)
      (page_round_down alloc_top)] (State.v:3466, :3483), so the pair is BELOW
@@ -367,7 +368,7 @@ Section X.
        for the ptr-array window, on the bullet IMMEDIATELY PRECEDING the one that
        needs this.  So the consumer passes the same term twice and derives no new
        geometry.
-       Proof body transcribed from this unit's own [As/AsanNodesMmLib.v:1501-1514
+       Proof body transcribed from this unit's own [As/AsanNodesMmLib.v:1520-1532
        reserved_free_inside], with [co_mres] replaced by the [akernel_resx]
        conjunct that carries it and the [In iv] premise replaced by the
        [existsb_exists] elimination of [map_contains] ([State.v:8279-8286]), which

@@ -1,6 +1,6 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-11: copied from projects/zlib/zlib_uncompress3_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AsanW/ATsafeAlloc.v, with the UnpW.AsanW module names of these copies in place of AsanW for AProto and ATsafeCore. *)
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Specs.
 From LinuxProcessSemantics.LinuxProcessSem.Sys.Mm Require Import Mmap.
@@ -861,7 +861,7 @@ Proof.
            ++ exact HKC.
     +
       (* port727 c2: aok's AMunmap arm carries AMI's seps and entry_ok (727298f3's maps_subtract munmap,
-         Spec/AsanNodeSem); nothing here reads them (the donor 05f10205's own second hunk) *)
+         Spec/AsanNodeSem); nothing here reads them (the donor's own second hunk) *)
       destruct Hok as (Hlen & Ha & Haal & Hce & Hmh & _ & _). cbn [aev_node] in En. injection En as <- <-.
       cbn [evq] in HE.
       rewrite aembed_vis. cbn [aev_tree]. apply TS_event.

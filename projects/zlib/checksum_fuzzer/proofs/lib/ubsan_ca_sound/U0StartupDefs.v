@@ -27,7 +27,7 @@ Definition progname_off (s : list byte) : nat := after_last_slash s 0 0.
 
 Section Defs.
   Variable sp0 : word.
-  (* port727 (): the launch is one ProcInput, as in Common/ArgvEnv's Scaffold: argv / envp / uid /
+  (* the launch is one ProcInput, as in Common/ArgvEnv's Scaffold: argv / envp / uid /
      gid / AT_HWCAP / the exec name / the kernel build are its fields; the old names stay as notations. *)
   Variable inp : ProcInput.
   Variable mbase : word.        (* the launch's mmap base: AT_SYSINFO_EHDR is the vDSO above it *)
@@ -49,7 +49,7 @@ Section Defs.
   Definition progname_w : word :=
     Z_to_bv 64 (bv_unsigned pn_w + Z.of_nat (progname_off (nth 0 av []))).
   Definition rnd_w : word := at_random_ptr sp0 rseq av ev.
-  (* port727: AT_EXECFN's value, the address of the exec name at the block's top. *)
+  (* AT_EXECFN's value, the address of the exec name at the block's top. *)
   Definition xfn_w : word := at_execfn_ptr (ed_top rdraw) (in_execfn inp).
 
   Definition D_libc : word -> option byte :=
@@ -73,7 +73,7 @@ Section Defs.
       (Z_to_bv 64 (bv_unsigned sp0 - 56)) (word_to_le_bytes 8 argc_w))
       (Z_to_bv 64 (bv_unsigned sp0 - 64)) (word_to_le_bytes 8 (Z_to_bv 64 0x13d70)).
 
-  (* port727 (): __init_libc's aux[AUX_CNT] after its auxv loop. 's vector is
+  (* __init_libc's aux[AUX_CNT] after its auxv loop. linux-process-semantics' vector is
      StackLayout.auxv_entries: 26 pairs (+ AT_RSEQ_FEATURE_SIZE / AT_RSEQ_ALIGN under CONFIG_RSEQ) + AT_NULL. The loop
      stores aux[key] := value for every key below AUX_CNT (38), in the vector's order; AT_SYSINFO_EHDR (33) is below
      38 too. The keys 40-47 (the cache words) and 51 (AT_MINSIGSTKSZ) are skipped. aux[k] is at sp0 - 368 + 8 k. *)

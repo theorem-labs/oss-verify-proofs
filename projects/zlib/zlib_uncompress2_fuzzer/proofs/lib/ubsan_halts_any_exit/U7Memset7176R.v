@@ -1,3 +1,4 @@
+(* SPDX-License-Identifier: MIT *)
 (* memset(d, 0, 7176) at 0x218b0. Below, the plain text: memset(d, 0, 7168): the opening steps (memset304_run's, offsets moved) and
    the whole run, over S9Memset7168's loop. Split from S9Memset7168.v (one file went over 300 s). *)
 

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported from proofs/cgif/cgif_file_fuzzer/lib/A/AChd.v (the leaf walk: the seed at
-   the entry, the run, the return) and lib/A/AC8b.v (loops by fuel induction) at c8557374ad2e: the walk of
+   the entry, the run, the return) and lib/A/AC8b.v (loops by fuel induction) at theorem-labs/oss-verify-proofs@a6839bb9e433: the walk of
    syntax_reply_matches on fuzz_command.asan. This file: the prologue (0x8857c to the item loop at 0x885e8), the entry
    facts the statement's premises give, and the theorem. The segments are in syntax_reply_matches_s1.v .. _s7.v. *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/plugin-hostd/fuzz_command/lib/A/Prog/syntax_reply_matches.v, with its module paths and module names changed; 645 of its 702 lines of code are new or changed and 209 lines of the source are left out. *)
@@ -61,7 +61,7 @@ From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Reusable Require Import YM05.
 (* REG_SIZE, the size of struct reac_boxreg, is ReacBoxregInit's. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import ReacBoxregInit.
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.Prog Require Boxreg reac_boxreg_find_c.
-(* The walk layer (a Theorem Labs lane, 96ab2dc6c23): the engine's tactics and the frame / call lemmas the walk uses. *)
+(* The walk layer (a Theorem Labs lane): the engine's tactics and the frame / call lemmas the walk uses. *)
 From OSSVerify.Proofs.libreac.fuzz_boxreg.lib.A.Prog Require Import PaStep BoxPaLib YC1g YC1h YC4b YC45 YC81 YC85 BoxFrame.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache.
@@ -102,7 +102,7 @@ afobj SEGS B ly S W mem p 6 -> length M = 6%nat ->
 (forall i, 0 <= i < 6 ->
   aview SEGS (w_H W) mem (p + i) = Some (bv_unsigned (nth (Z.to_nat i) M (Z_to_bv 8 0)))) ->
 SRr SEGS W (cfg_at SEGS A_reac_boxreg_findP regs mem md) (treac_boxreg_find_post regs ly S W mem md r p bs M).
-(* ---- The walk (a Theorem Labs lane, rule 24: a re-walk; the old walk is 67b70ae1ec3:lib/A/Prog/reac_boxreg_find.v). ----
+(* ---- The walk (a Theorem Labs lane, rule 24: a re-walk; the old walk is internal:lib/A/Prog/reac_boxreg_find.v). ----
    Stops of the code (WALK-PLANS.md section 2): the six iterations of the inlined mac_is_zero (0x816dc .. 0x81718),
    each with the shadow check of its MAC byte (the harness's 0x06 shadow byte: the slow path 0x8170c .. 0x81710
    returns to the load; the engine's shadow tokens take it from fnd_SH); then the check of n's shadow at r + 280

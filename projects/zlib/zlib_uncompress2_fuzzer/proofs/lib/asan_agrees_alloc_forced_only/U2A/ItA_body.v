@@ -43,7 +43,7 @@ Section P.
   Notation RES := (resA ty lf lo codes nx bits cf wf).
   Notation RET r wfx cfx nxt bts := (ret_pre SP SPA S F PB LP gp tp FR fc m1 r lf wfx cfx nxt bts).
 
-  (* the 1.3.1 register homes of ALL moved to 1.4 by tools/regmap_text_gr.py (t0>a7 t1>t2 t2>t1 a7>t0) *)
+  (* the 1.3.1 register homes of ALL moved to 1.4 (t0>a7 t1>t2 t2>t1 a7>t0) *)
   Definition body_post : machine_state -> Prop :=
     RET (it_ret RES) (arr_get (it_work RES)) (arr_get (it_tbl RES)) (Z_to_bv 64 (S + 1384 + 4 * it_table RES)) (Z_to_bv 64 (it_bits RES)).
 
@@ -74,7 +74,7 @@ Section P.
     split; [exact S1 | intros Hne; exact (proj2 (proj2 (S2 Hne)))].
   Qed.
 
-  (* the loop's CODES bound (U1A/ItA_safe20), as safe_sort gives it_loop_ok *)
+  (* the loop's CODES bound (ItA_safe20), as safe_sort gives it_loop_ok *)
   Lemma safe20 : mx <> 0 -> itm_reject ty mx (it_left_check cntAr) = false ->
     it_not_enough ty (itm_used rt) = false -> it_loop20 (Z.to_nat (codes + 1)) X st0 = true.
   Proof.

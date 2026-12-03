@@ -23,7 +23,7 @@ import argparse, json, re, sys
 sys.path.insert(0, '.')
 import hsform                                           # frozen b1d794ec6122
 
-# --- constants, each quoted from the core at 4b14024f7e8 -------------------------------------------
+# --- constants, each quoted from the core -------------------------------------------
 SHADOW_OFF      = 0x7fff8000          # YG0f.v:12 (= shadow_off A for these images; see --shadow-off)
 kLowShadowBeg   = 0x7fff7000          # YG0f.v:21
 kLowShadowEnd   = 0x8fff7000          # YG0f.v:22

@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: the lemma text below the generated part is proofs/cgif/cgif_file_fuzzer/lib/A/ACej.v:545-592 (origin/ossv/recipes c8557374ad2) with a B prefix, using the boolean helpers of lib/A/Prog/BoxTraces.v; the data is fuzz_boxreg.asan-ubsan's, written by gen_traces.py. *)
+(* Modified by Theorem Labs, 2026-10: the lemma text below the generated part is proofs/cgif/cgif_file_fuzzer/lib/A/ACej.v:545-592 (theorem-labs/oss-verify-proofs@a6839bb9e433) with a B prefix, using the boolean helpers of lib/A/Prog/BoxTraces.v; the data is fuzz_boxreg.asan-ubsan's, written by gen_traces.py. *)
 (* The allocation-trace universe of libreac/fuzz_boxreg's asan-ubsan build, in cgif's A/ACej.v form, B-prefixed so
    that a file can import both builds (BCTX_<fn>, BTRACES_<fn>, BTfib_universe, BTfib_universe_ok).
    Image: the ORIGINAL fuzz_boxreg.asan-ubsan (sha256 7620eb05e0adf5cb...), symbols

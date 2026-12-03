@@ -1,0 +1,148 @@
+(* Copyright 2026 Anthropic PBC *)
+(* SPDX-License-Identifier: Apache-2.0 OR MIT *)
+(* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/example_small_fuzzer. *)
+
+
+
+
+
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.AS Require Import ShapeAlg AsanAcct.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr Frame.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Lib Require Import StoreFast.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Str_tac Startup_glue.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_irep Z_ikit Z_infl_pure Z_infl_pure2.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.P Require Z_infl_defs Z_infl_defs2 Z_infl_c_pure Z_infl_c_tab Zg_infl_defs Zg_infl_iface Zg_inffast_defs Zg_inffast_exit Zg_inffast_copy Zg_inffast_win Zg_inffast_dist Zg_inffast_len.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.Z Require Import ZProg ZIface InflateState InflateArms Inflate InflateFast InffastModel InffastCtx InffastSafe InffastMem RefInffast17 RefInffast_run RefInflateOkb.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import Layout Shadow R_cache_defs R_isPoisoned RT_iface D_defs D_kit I_lift I_lkit Zlib_iface Zh_kit.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit ZG_irep ZA_kit ZA_ienv Z_dimgA Z_iimgA Z_infl_defsA Z_infl_c_kitA Z_infl_c_tabA Zg_infl_defsA Zg_infl_ifaceA.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import Zg_inffastA_defs Zg_inffastA_dkit Zg_inffastA_pro Zg_inffastA_exit Zg_inffastA_brk Zg_inffastA_lit Zg_inffastA_len Zg_inffastA_head Zg_inffastA_dlook Zg_inffastA_loop.
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import Zg_inffastA_dkitv.   
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Import Zg_infl_t_kitA Zg_infl_iface504A.   
+From OSSVerify.Proofs.zlib.example_small_fuzzer.lib.asan_halts_any_exit.A Require Zg_adler32_kitA.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
+Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
+Import ListNotations.
+Open Scope Z_scope.
+Local Notation wz := (Z_to_bv 64).
+Import Zg_inffast_defs (ffsave, mkFS, fs_ra, fs_x8, fs_x9, fs_x18, fs_x19, fs_x20, fs_x21, fs_x22, fs_x23, fs_x24, fs_x25, fs_x26, fs_x27, FINV,
+                        ffL, ffL_step, ffL_le0, loop_ok_step, loop_ok_le0, ff_loop_ffL, ff_ok_loop_ok).
+
+Section TOP.
+Variable RT : rt_sig.
+Hypothesis AF : art_facts RT.
+
+Let IM28 : imsg_ptr haII MSG_ff_invalid_literal_length_code = 0x24c40 := eq_refl.
+Let IM29 : imsg_ptr haII MSG_ff_invalid_distance_code = 0x24c00 := eq_refl.
+Let IM30 : imsg_ptr haII MSG_ff_invalid_distance_too_far_back = 0x24bc0 := eq_refl.
+
+Let DLOOK : forall X Σ s c r sv F fc, dlookA_stmt RT X Σ s c r sv F fc :=
+  fun X Σ s c r sv F fc => ff_dlookA RT AF X Σ s c r sv F fc IM29 IM30.
+
+
+Definition inflate_fast_postAv (v504 : word) (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)
+    (ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 : word) (m : mem) : machine_state -> Prop :=
+  fun ms' => exists x5 x6 x7 x10 x11 x12 x13 x14 x15 x16 x17 x28 x29 x30 x31 F' (fc' : (bv 32)) m',
+    ms' = MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17
+                 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
+             F' (ret_pc ra) fc' None m' (seg_rom asegs)
+    /\ IMEMg (iframeFv v504) X (LOAD (inflate_fast (mkW s c r))) m' /\ ART RT Σ m'
+    /\ munch (ffWA X) m m' /\ wmono asegs m m'
+    /\ (let c2 := w_c (inflate_fast (mkW s c r)) in
+        ic_input c2 = ic_input c /\ arr_len (ic_outbuf c2) = arr_len (ic_outbuf c)
+        /\ ic_next_out c <= ic_next_out c2 <= arr_len (ic_outbuf c)
+        /\ (forall i, 0 <= i < ic_next_out c2 -> 0 <= arr_get (ic_outbuf c2) i < 256)).
+
+
+Theorem inflate_fast_proofAv : forall (v504 : word) (X : ictx) (Σ : rts RT) (s : inflate_state) (c : icall) (r : iregs)
+         (ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word)
+         (F : bvmap 5 word) (fc : (bv 32)) (m : mem),
+    IMEMg (iframeKv v504) X (mkW s c r) m -> ART RT Σ m -> ix_ok X -> IΣ RT X Σ ->
+    ff_restored s c r -> ff_typed (ixP X) s c r -> ff_ok s c r = true ->
+    evt asegs (inflate_fast_postAv v504 X Σ s c r ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 m)
+      (MS (mkR ra (wz (ix_spb X)) (ix_gp X) (ix_tp X) x5 x6 x7 x8 x9 (wz (il_S (ix_L X))) (wz (ir_out r)) x12 x13 x14 x15 x16 x17
+               x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31)
+          F (wz ZA_INFFAST) fc None m (seg_rom asegs)).
+Proof.
+  intros v504 X Σ s c r ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m HMEM HA XO HS HRS HT FOK.
+  pose proof HMEM as (_ & _ & _ & _ & _ & _ & _ & _ & _ & CPA & WM0). cbn [w_s w_c w_r] in CPA, WM0.
+  pose proof HT as (Pin & Pout & Rn & Rh & Rnh & Rin31 & Rp & Rl & Rpl & Rout31 & Rout & Rbeg & Bin & Bout & Bwin & Rb & Rhold
+               & Rlb & Rdb & CPL & CPD & Rws & Rwh & Rwn & Rsane & Wnone & Wz & Whas).
+  cbn [ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in Pin, Pout, Bout.
+  pose proof HRS as (Q1 & Q2 & Q3 & Q4 & Q5 & Q6). ix_open XO. destruct XSt as (XS1 & XS2 & XS3 & XS4 & XS5 & XS6 & XS7 & XS8).
+  set (sv := mkFS ra x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27).
+
+  eapply evt_cut; [eapply (ff_prologueAv RT AF v504 X Σ s c r); eassumption|].   
+  intros ms1 (y1 & y6 & y10 & y11 & y13 & y15 & y16 & y21 & m1 & -> & MU1 & WM1 & MI1 & HM1 & ST1). fold sv in HM1.
+  assert (SUB1 : sub_fp [(ff_spA X, ff_spA X + 240)] (ffWA X)).
+  { unfold sub_fp, ffWA, ff_spA. cbn [outside]. intros x (O1 & _). split; [lia| exact I]. }
+  pose proof (ART_ffWA RT AF X Σ m m1 XO HS HA (munch_weaken _ _ _ _ SUB1 MU1) WM1) as HA1.
+
+  assert (FI0 : FINV (ixP X) s c (ff0_of s c)).
+  { unfold FINV, ff0_of. cbn [f_bits f_hold f_in f_out f_ob ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush].
+    rewrite <- Q5, <- Q6 in *. rewrite Q3 in *. repeat (split; [lia|]). exact Bout. }
+  set (N := 8 * ic_avail_in c + ic_avail_out c + 80).
+  assert (LOK : loop_ok (ffx_of s c r) s (arr_len (ic_input c)) (arr_len (ic_outbuf c)) (arr_len (is_window s)) N (ff0_of s c) = true)
+    by (rewrite <- ff_ok_loop_ok; exact FOK).
+  eapply evt_cut; [eapply (ff_loopA RT AF X Σ s c r sv F fc (DLOOK X Σ s c r sv F fc) IM28 (Z.to_nat N) N (ff0_of s c) _ _ _ _ _ _ _ _ m1 XO HS HA1 HRS HT FI0 HM1 ltac:(lia) LOK)|].
+  intros ms2 LP. unfold loop_postA in LP.
+  destruct (ffL (ffx_of s c r) s N (ff0_of s c)) as [f' mm] eqn:EL.
+  destruct LP as (z1 & z5 & z6 & z9 & z10 & z11 & z13 & z15 & z16 & z19 & z20 & z21 & z24 & z25 & z31 & m2 & -> & MU2 & WM2 & MI2 & HM2 & FI2 & XOK).
+  pose proof (ART_of_ffWbA RT AF X Σ m1 m2 XO HS HA1 MU2 WM2) as HA2.
+  pose proof (FSTATv_munch RT AF v504 X Σ s r m1 m2 XO HS HA1 ST1 MU2 WM2) as ST2.   
+  assert (SUB2 : sub_fp (ffWbA X) (ffWA X)) by (apply ffWbA_sub_WA; unfold ff_spA; lia).
+  assert (MU02 : munch (ffWA X) m m2).
+  { eapply munch_trans; [exact (munch_weaken _ _ _ _ SUB1 MU1)| exact (munch_weaken _ _ _ _ SUB2 MU2)]. }
+  pose proof (CP_agree_ffWA RT AF X Σ (ix_m0 X) m m2 XO HS HA CPA MU02) as CPA2.
+  assert (WM02 : wmono asegs (ix_m0 X) m2) by (eapply wmono_trans; [eapply wmono_trans; [exact WM0| exact WM1]| exact WM2]).
+
+  eapply evt_mono; [eapply (ff_exitAv RT AF v504 X Σ s c r sv f' mm); first [eassumption]|].   
+  intros ms3 (w5 & w6 & w7 & w10 & w11 & w12 & w13 & w14 & w15 & w16 & w17 & w28 & w29 & w30 & w31 & m3 & -> & MU3 & WM3 & MI3 & HIM).
+
+  assert (SUB3 : sub_fp [(il_S (ix_L X), il_S (ix_L X) + 40); (il_As (ix_L X) + 96, il_As (ix_L X) + 108)] (ffWA X)).
+  { unfold sub_fp, ffWA. cbn [outside]. intros x (_ & O2 & O3 & _). split; [lia| split; [lia| exact I]]. }
+  unfold inflate_fast_postAv. subst sv.    cbn [fs_ra fs_x8 fs_x9 fs_x18 fs_x19 fs_x20 fs_x21 fs_x22 fs_x23 fs_x24 fs_x25 fs_x26 fs_x27].
+  do 18 eexists. split; [reflexivity|].
+  assert (EIF : inflate_fast (mkW s c r) = ff_post s c r (ffx_of s c r) (ff_fin f') mm).
+  { rewrite inflate_fast_eq. rewrite ff_loop_ffL. fold N. rewrite EL. reflexivity. }
+  rewrite EIF. split; [exact HIM|].
+  split; [exact (ART_ffWA RT AF X Σ m2 m3 XO HS HA2 (munch_weaken _ _ _ _ SUB3 MU3) WM3)|].
+  split; [eapply munch_trans; [exact MU02| exact (munch_weaken _ _ _ _ SUB3 MU3)]|].
+  split; [eapply wmono_trans; [eapply wmono_trans; [exact WM1| exact WM2]| exact WM3]|].
+  destruct FI2 as (Gb & Gh & Gin & Gout & Gob & Gbytes).
+  cbn [ixP Z_infl_defs.ix_L Z_infl_defs.ix_input Z_infl_defs.ix_rest0 Z_infl_defs.ix_hasw Z_infl_defs.ix_flush] in Gin, Gout, Gob, Gbytes.
+  unfold ff_post, ff_fin; destruct mm as [[md [g|]]|];
+    cbn [w_c ic_input ic_outbuf ic_next_out icset_outbuf icset_next_in icset_next_out icset_avail_in icset_avail_out icset_msg
+         f_ob f_out f_in f_bits f_hold fset_in fset_bits fset_hold];
+    (split; [reflexivity|]); (split; [exact Gob|]); (split; [lia|]); exact Gbytes.
+Qed.
+
+
+Theorem inflate_fast_proofA : inflate_fast_specA RT.
+Proof.
+  intros X Σ s c r ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m HMEM HA XO HS HRS HT FOK.
+  eapply evt_mono; [exact (inflate_fast_proofAv (v504_home X) X Σ s c r ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m
+                             (IMEMK_v X _ m HMEM) HA XO HS HRS HT FOK)|].
+  intros ms (x5' & x6' & x7' & x10 & x11 & x12' & x13' & x14' & x15' & x16' & x17' & x28' & x29' & x30' & x31' & F' & fc' & m' & E & HM & R).
+  exists x5', x6', x7', x10, x11, x12', x13', x14', x15', x16', x17', x28', x29', x30', x31', F', fc', m'.
+  split; [exact E|]. split; [exact (IMEMFv_home X _ m' HM)| exact R].
+Qed.
+
+
+Theorem inflate_fast_proofA504 : inflate_fast_specA504 RT.
+Proof.
+  intros X Σ s c r ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m HMEM HA XO HS HRS HT FOK.
+  destruct HMEM as (HF & HR). destruct HF as (r0 & v504 & j0 & j112 & j512 & j520 & EQ & HF).
+  assert (HMv : IMEMg (iframeKv v504) X (mkW s c r) m).
+  { split; [| exact HR]. exists r0, j0, j112, j512, j520. split; [exact EQ| exact HF]. }
+  eapply evt_mono; [exact (inflate_fast_proofAv v504 X Σ s c r ra x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 F fc m
+                             HMv HA XO HS HRS HT FOK)|].
+  intros ms (x5' & x6' & x7' & x10 & x11 & x12' & x13' & x14' & x15' & x16' & x17' & x28' & x29' & x30' & x31' & F' & fc' & m' & E & HM & R).
+  exists x5', x6', x7', x10, x11, x12', x13', x14', x15', x16', x17', x28', x29', x30', x31', F', fc', m'.
+  split; [exact E|]. split; [| exact R].
+  destruct HM as (HF' & HR'). split; [| exact HR'].
+  destruct HF' as (r1 & k0 & k112 & k512 & k520 & EQ' & HF'). exists r1, v504, k0, k112, k512, k520. split; [exact EQ'| exact HF'].
+Qed.
+End TOP.

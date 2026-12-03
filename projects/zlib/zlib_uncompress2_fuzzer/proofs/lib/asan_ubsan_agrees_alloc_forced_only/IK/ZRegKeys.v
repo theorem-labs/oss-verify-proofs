@@ -129,7 +129,7 @@ Proof.
   - discriminate.
   - discriminate.
   - discriminate.
-  - (* port727: 's interp_eff_accesses answers a failed load by the
+  - (* linux-process-semantics' interp_eff_accesses answers a failed load by the
        vvar test (Unmodeled / Fault), as Lib/StepFast's interp_eff0 mirrors it: neither is MachineOk *)
     destruct (ov_read_bytes segs m a (width_bytes n)) as [bs|];
       [|destruct (RiscvSemantics.range_meets_vvar segs a (width_bytes n)); discriminate].

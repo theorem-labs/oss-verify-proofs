@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (brk's budget charge brk_grow_bytes, munmap's cut of the maps, and the model's channel reader). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.spirv_tools.spvtools_binary_parser_fuzzer.lib Require BvWfKernel.
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -117,7 +118,7 @@ Proof.
      [brk_grow_bytes h r = Z.max 0 (page_round_up_Z (bv_unsigned r)
      - page_round_up_Z (bv_unsigned (vm_brk h)))] (75d69e00 Mmap.v:372-378).  So the
      old [bv_sub_unsigned]/[bv_wrap] tail has no subject.  Both roundings collapse by
-     the SAME two alignment facts this proof already used at :106-:108, and the max
+     the SAME two alignment facts this proof already used at :108-:110, and the max
      by [0 < d]. *)
   unfold Mmap.brk_grow_bytes in Hbud. fold h in Hbud. fold b in Hbud.
   rewrite Hureq in Hbud.
@@ -622,13 +623,13 @@ Proof.
       | |- vm_noaccess _ = _ /\ m_vm_lazy _ = _ =>
           rewrite Hvm', Hlz'; unfold h'; cbn [vm_noaccess]; exact co_vmx0
       | |- (exists rx, vm_reserved _ = _ /\ _) /\ _ =>
-          (* #38: [co_res] is a three-way conjunction (an earlier farm round printed it
+          (* #38: [co_res] is a three-way conjunction (an earlier build-cluster round printed it
              as this lazymatch's "UNSOLVED FIELD").  Transported as at
-             bpA/Start/AsanNodesMmLib.v:1548-1562: [model'] only changes [vm_maps]/[vm_brk],
+             bpA/Start/AsanNodesMmLib.v:1573-1587: [model'] only changes [vm_maps]/[vm_brk],
              so the reserved ledger, the kernel build and the vDSO top (a function of
              [vm_mmap_base]/[vm_init_sp] alone, AsanNodesMmLib.vdso_top_eq) are [model]'s,
              and the new entry is apart from the reserved ledger by the reserved half of
-             [Hrf].  [h] and [b] were substituted away at :557 ("subst b. subst h."), so
+             [Hrf].  [h] and [b] were substituted away at :559 ("subst b. subst h."), so
              they are spelled [m_vmmaps model] / left to unification here. *)
           change (m_kernel model') with (m_kernel model);
           change (vdso_top (m_vmmaps model')) with (vdso_top (m_vmmaps model));

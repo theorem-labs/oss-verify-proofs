@@ -21,7 +21,7 @@ Proof.
   assert (Hn0 : 0 <= page_round_up_Z len) by (apply page_round_up_Z_nonneg; lia).
   pose proof (MmapSim.grant_not_errno _ _ _ _ Hn0 Hg) as Hne.
   unfold MmapSim.grant_ok in Hg.
-  (* port727 (): grant_ok leads with Linux's placement (linux_place_is), and check_mmap's modeled
+  (* grant_ok leads with Linux's placement (linux_place_is), and check_mmap's modeled
      arm grants exactly that address (after the decline gate, which the NULL hint never takes). *)
   apply andb_prop in Hg as [Hg Hbud]. apply andb_prop in Hg as [Hg Hfree]. apply andb_prop in Hg as [Hg Htop].
   apply andb_prop in Hg as [Hg Hpos]. apply andb_prop in Hg as [Hplace Hal].

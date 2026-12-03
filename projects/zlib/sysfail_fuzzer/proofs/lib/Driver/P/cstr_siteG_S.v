@@ -1,0 +1,82 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Common.Dsl Require DslBytes DslState DslRun.
+Import -(notations) DslBytes DslState DslRun.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.spec.zmodel Require ZIface DeflateState InflateState.
+Import -(notations) ZIface DeflateState InflateState.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec Require GzStateS DslZlibS.
+Import -(notations) DslZlibS.
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Lib Require Import Tac Image ZBridge SysStep Walk ITree Nodes Decode Arr FP RunConst InitMem.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Malloc Require Import MallocBlocks Malloc_iface ProgDeps.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.Specification Require Import Prelim Monad Stdio PState KLink.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Model.DslSpec Require Import KitFacts VmRep DslMonad DslPrimD.
+ 
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.ArmD Require Import A26D.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.Spec.DslSpec Require Import ArmSpec ArmKitP.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require AddrPS.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import DPSImg RMallocRep SSpFrame ArmStmtS.    
+
+
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P Require Import RMalloc_iface.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sp Require Import PSpPres PA_model TakeModelS.    
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require Import zalloc_siteAS dsl_zalloc_spec_r2 LibRepGrant_r2.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.P.Sites Require Import zinl_mallocO_r2 zinl_grantO_r2.    
+Import ListNotations.
+Open Scope Z_scope.
+
+#[local] Abbreviation DS := (dstate bptr DslZlibS.zt DslZlibS.zobj).
+#[local] Abbreviation mem := (word -> option byte).
+
+Definition S_DSL_CSTR : Z := AddrPS.f_dsl_cstr.
+ 
+Definition CSTR_DEPTH_S : Z := 48 + Z.max 32 P_ZALLOC_STACK.
+
+Section CstrS.
+  Context {rc : runConstT}.
+  Variable librep : mem -> DS -> list Z -> list block -> list block -> Prop.
+  Variable hp : option DslZlibS.zobj -> Z -> Prop.
+
+  
+
+  Definition cstrS_post (F : actxS) (cap : N) (d : DS) (st : PState) (c : vmc) (m : mem) (sp : Z) (frame : list cell)
+      (x3 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 : word) (FR : bvmap 5 word) (fc : bv 32) (x1 : word)
+      : option (list Z) * DS -> PState -> machine_state -> Prop :=
+    fun r st' ms' =>
+      let dt := snd (takeD cap d) in
+      let ct := take_vmc c (to_bytes (d_prog d)) (Z.of_N cap) in
+      exists (t0 t1 t2 a0 a1 a2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (m' : mem),
+        ms' = MS (mkR x1 (wz sp) x3 (wz RATP) t0 t1 t2 x8 x9 a0 a1 a2 a3 a4 a5 a6 a7 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 t3 t4 t5 t6)
+                 FR (ret_pc x1) fc None m' (seg_rom psegsS)
+        /\ ps_so st' = ps_so st
+        /\ rw_cells psegsS m' sp frame
+        /\ presS F (winVS F) m m'
+        /\ rpres (ac_lb F) sp (winVS F) m m'
+        /\ dkeep d dt /\ mf 0 d dt /\ dinv dt
+        /\ match r with
+           | (None, d') => d' = dt /\ a0 = wz 0 /\ MemInvSc librep hp F dt st' m' ct
+           | (Some bs, d') => exists (p : bptr) (A : Z),
+               d' = zgrant dt p (16 + zlength bs) /\ a0 = wz (A + 16) /\ rblock_range A (16 + zlength bs)
+               /\ d_live dt + (16 + zlength bs) <= 4194304
+               /\ MemInvSc (librepG librep) hp F d' st' m' (zgrow_c ct A (16 + zlength bs))
+               /\ rw_cells psegsS m' (A + 16) [CB (length bs) (map (fun v => Z_to_bv 8 v) bs)]
+               /\ 1 <= zlength bs <= Z.of_N cap + 1 /\ Forall (fun v => 0 <= v < 256) bs /\ In 0 bs
+           end.
+
+   
+  Definition cstr_siteG_S_stmt : Prop :=
+    zalloc_siteAS_stmt librep hp ->
+    forall (F : actxS) (cap : N) (d : DS) (st : PState) (m : mem) (c : vmc) (sp : Z) (frame : list cell)
+      (FR : bvmap 5 word) (fc : bv 32)
+      (x1 x3 x5 x6 x7 x8 x9 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31 : word),
+    (1 <= cap <= 4096)%N ->
+    sactx_ok F -> MemInvSc librep hp F d st m c -> dinv d ->
+    rw_cells psegsS m sp frame -> ac_sp F - S_DS_FRAME <= sp + Z.of_nat (cells_size frame) <= ac_sp F -> sp mod 16 = 0 ->
+    sp <= ac_sp F - S_DS_FRAME -> ac_lo F + CSTR_DEPTH_S <= sp ->
+    bv_unsigned x1 mod 2 = 0 -> frm0 fc ->
+    implM psegsS (DslPrimD.dsl_cstr raw_malloc DslZlib.Lz cap d) st
+      (cstrS_post F cap d st c m sp frame x3 x8 x9 x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 FR fc x1)
+      (MS (mkR x1 (wz sp) x3 (wz RATP) x5 x6 x7 x8 x9 (wz (ac_sp F + S_V_OFF)) (wz (Z.of_N cap)) x12 x13 x14 x15 x16 x17
+               x18 x19 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x30 x31) FR (wz S_DSL_CSTR) fc None m (seg_rom psegsS)).
+End CstrS.

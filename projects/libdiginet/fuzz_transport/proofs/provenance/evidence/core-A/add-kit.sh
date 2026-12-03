@@ -1,14 +1,14 @@
 #!/bin/bash
 # Add to fuzz_transport's trunk lib what fuzz_frame's trunk seed (TRUNK-SEED.md, sha256 62d9ae661937; internal record) added and the
 # transport lib lacks: port_core's composition kit (YK0j YK0t YK18 YK1e YK1g YM08 YM09 YQ00..YQ06 and A/RelimCut.v) as
-# released in libreac/fuzz_grant at recipes 25e3d17bdb50, and Reusable/HaltsKitB.v, Reusable/YJ00.v of libreac/fuzz_decode
-# at recipes bf7779f81ed7. One change per file: the module path becomes libdiginet.fuzz_transport. Writes kit-table.tsv.
+# released in libreac/fuzz_grant, and Reusable/HaltsKitB.v, Reusable/YJ00.v of libreac/fuzz_decode.
+# One change per file: the module path becomes libdiginet.fuzz_transport. Writes kit-table.tsv.
 #   HUB=<hub repository> add-kit.sh <lib-dir> <table-out>
 # (row TCA's preparation script, sha256 1cfe18d70bfd, with the hub path taken from HUB instead of written in; behaviour unchanged)
 set -euo pipefail
 LIB=${1:?lib}; TAB=${2:?table}
 H=${HUB:?set HUB to the hub repository}
-G=25e3d17bdb50; D=bf7779f81ed7
+G=internal; D=internal
 : > "$TAB"
 put() { # <dest rel path> <commit> <donor path> <donor module>
   local dst=$1 c=$2 src=$3 mod=$4

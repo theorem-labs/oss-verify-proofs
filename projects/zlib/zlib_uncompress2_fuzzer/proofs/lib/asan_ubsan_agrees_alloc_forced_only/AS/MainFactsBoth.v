@@ -9,7 +9,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AP.
 Open Scope Z_scope.
 
-(* port727: the r30q2 list, kept under this name; both_mem_facts () is defined from it below *)
+(* the old list, kept under this name; both_mem_facts is defined from it below *)
 Definition both_mem_facts_r30 : list mfact := [
   MCell (ZLit 878336) 8 (ZLit 1)
   ; MCell (ZLit 878344) 1 (ZLit 1)
@@ -942,13 +942,13 @@ Definition both_abytes : Z := 2461355008.
 
 (* the LOCAL w1 / w2 block over the r30 states left out. *)
 
-(* a worker (Both): this block is a worker's, its asan names renamed to both; the memory drop list at this binary's positions by content (rows 1-3's Both 233 :: 394 :: seq 402 22 = here 233 :: 453 :: seq 461 22); the pure drop list is the same; both_totsz / both_ylo: this binary's r30q2 values +/- 81920 *)
+(* (Both): this block is copied, its asan names renamed to both; the memory drop list at this binary's positions by content (rows 1-3's Both 233 :: 394 :: seq 402 22 = here 233 :: 453 :: seq 461 22); the pure drop list is the same; both_totsz / both_ylo: this binary's old values +/- 81920 *)
 (* ===================================================================================================== *)
-(* The main-entry exports at .
-   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the r30q2 numbering
+(* The main-entry exports.
+   - The start-up plans move every variable >= 15 by 4 (AsanRenum.rv 15 4). The lists keep the old numbering
      and are justified against the states AFTER the rename (rz / rmf / rpf / rvis / rle below).
-   - 27 r30q2 facts describe the argument area of the r30q2 stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
-     they cannot hold at . 24 are unused by every reader and are left out; the stack fact is replaced by the
+   - 27 old facts describe the argument area of the old stack (a 10-pair auxv, argv at +184, 8 MB of stack below sp);
+     they cannot hold in the current model. 24 are unused by every reader and are left out; the stack fact is replaced by the
      one (6144513 bytes below sp); the argv[0] / argv[1] pointer facts move to both_argv_facts, by rseq. *)
 (* ===================================================================================================== *)
 
@@ -979,8 +979,8 @@ Definition argv1_z (r : Z) : zexp :=
 Definition both_argv_facts (r : Z) : list mfact :=
   [MRo (ZAdd usp_z (ZLit 8)) 8 (argv0_z r); MRo (ZAdd usp_z (ZLit 16)) 8 (argv1_z r)].
 
-Definition both_totsz : Z := 17729665187840.   (* r30q2 + 81920: the vDSO pair's 20-page reservation bound *)
-Definition both_ylo : Z := 23387528507392.     (* r30q2 - 81920 *)
+Definition both_totsz : Z := 17729665187840.   (* old + 81920: the vDSO pair's 20-page reservation bound *)
+Definition both_ylo : Z := 23387528507392.     (* old - 81920 *)
 
 (* --- the rename --- *)
 Fixpoint rz (e : zexp) : zexp :=

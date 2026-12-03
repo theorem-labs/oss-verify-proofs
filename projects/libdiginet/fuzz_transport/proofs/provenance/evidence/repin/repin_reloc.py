@@ -22,7 +22,7 @@ DWARF). REL paths are relative to UNIT_DIR/lib. `all` is the one command of a re
   2. kit: every kit file (a file K2 writes) of the tree is the old K2 output plus the unit's own edits after K2; each
      becomes the new K2 output plus the same edits (git merge-file; a conflict stops the run). A kit file K2 no longer
      writes, or a new one, is reported (and removed / added). Then the image-geometry facts of the post-K2 edits
-     (commit b3942fa436c) are MEASURED on the new images and must hold (GEOMETRY below).
+     are MEASURED on the new images and must hold (GEOMETRY below).
   3. own: every OTHER .v file of lib/ (written neither by K2 nor by srcreloc: Prog/T, U/Prog/T, TModel, TSim, Spec, ...)
      by the rules below.
   4. src/: provenance/evidence/srcreloc/relocate.py with --target-plain / --target-ubsan = the new pins (after own:
@@ -82,11 +82,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = None  # --kit: the comparison kit directory (set in main, after codedelta.load_kit has checked it)
 # K2: the unit's kit relocation script, shipped beside this directory; its sha256 must be K2_SHA
 K2 = os.path.join(os.path.dirname(HERE), 'kit-relocation', 'kit_relocate.py')
-K2_SHA = 'b3f6713fe96aff2c0a508238be941648ae604031a26d353e9f60d787e83ab773'
+K2_SHA = 'e226669b59789b807fa17c5ad9113629ef069718ac11127c534c3a52d33e1753'
 # this unit's K2 arguments (provenance/evidence/kit-relocation/MANIFEST); --git, --pac, --decode-bin and --donor-bin
 # follow them from this script's own options
-K2_ARGS = ['--project', 'libdiginet', '--unit', 'fuzz_transport', '--donor-ref', 'bf7779f81ed764787b77895d2f5c0db2627f33f3',
-           '--kit-ref', '25e3d17bdb5059606131377a3722d585415ab5d6']
+K2_ARGS = ['--project', 'libdiginet', '--unit', 'fuzz_transport', '--donor-ref', 'internal',
+           '--kit-ref', 'internal']
 PAGE = 0x1000
 NUM = re.compile(r'(?<![0-9A-Za-z_\'.])(0x[0-9a-fA-F]+|[0-9]+)(?![0-9A-Za-z_\'])')
 DEC_KEEP = {65536: '2^16 (u16 modulus, config bounds, SLOT_STACK)', 65616: 'W_LEN (the world length 0x10050)',
@@ -530,7 +530,7 @@ def merge3(ours, base, theirs):
     """line-level 3-way merge: the edits of base->ours and base->theirs applied together when they touch different base
     lines (adjacent edits are fine; an insertion is anchored to its position). Where ours deletes lines that theirs
     only rewrites in place (the same base lines, as many lines: the new K2 output moved a numeral of a header line
-    the tree removed, a8ba5c079e62), the deletion wins. None on any other overlap that differs."""
+    the tree removed), the deletion wins. None on any other overlap that differs."""
     import difflib
     def edits(x):
         return [(i1, i2, x[j1:j2]) for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, base, x, autojunk=False).get_opcodes()

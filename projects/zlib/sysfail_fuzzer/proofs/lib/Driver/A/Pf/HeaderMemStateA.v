@@ -1,0 +1,26 @@
+(* SPDX-License-Identifier: MIT *)
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require Import DeflateResetContextA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Pf Require HeaderWritesA HeaderFieldsA DefHeaderEditMemoryA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require Import A_minvA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Sp Require AcquireCloseA LibRepAP LibRepA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.AsanW Require ABase AMalloc_iface AFpZone.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zi Require A_i2wKitA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.Zd Require A_dkitF.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A.D6A Require RtCellsA RtCellsHeapA.
+From OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.A Require Import ArmStmtSA.
+Import ListNotations. Local Open Scope Z_scope.
+Section Store.
+Context {rc:runConstT}.
+Variables (F:actxA) (FB:Z) (R:footprint) (s:PStateA) (m mx:mem) (p:aptrA) (hb:Z) (pre tail lb:list(aptrA*Z*Z)).
+Let G:=arm_ctxA F FB.
+Local Notation b:=(p,hb-16,96).
+Let LA:=pre++b::tail.
+Definition bare (_:mem) (_:DS) (_:list Z) (_ _:list(aptrA*Z*Z)) := True.
+Hypotheses (ctx:actx_okA F)(top:ac_sp F=ac_s1 F+SA_DS_FRAME)(site:actx_siteA G)
+ (mu:munch (HeaderFieldsA.writes F hb) m mx)(mono:wmono psegsAS m mx)(valid:mem_inv psegsAS mx).
+Lemma reopen (d:DS) c er : MemInvAo LR HP AI G R d s m c LA lb er -> (4<=length tail)%nat ->
+ MemInvAo bare HP AI G R d s mx c LA lb er.
+Proof.
+ exact (DefHeaderEditMemoryA.reopen F FB R s m mx p hb pre tail lb ctx top site (HeaderWritesA.edit F m mx hb mu) mono valid d c er).
+Qed.
+End Store.

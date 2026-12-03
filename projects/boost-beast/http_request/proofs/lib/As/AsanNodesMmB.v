@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (among others, the presence of the launch block above sp0 kept by brk, munmap and the brk keep). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Common Require KReplay.
 (* [comment removed for export] *)
 (* [comment removed for export] *)
@@ -17,7 +18,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.boost_beast.http_request.lib Require Import PropExec CatExec CatSim SeqExec StoreOk ShapeAlg SpinAlg AgentLib AgentNodes Nodes RefNodes AllocSim MmapSim AsanAcct AsanAcctShape AsanPlacement BackingAlgebra AsanNodesMmLib AsanNodesLibE.
 From OSSVerify.Proofs.boost_beast.http_request.lib Require Import AxSymExec3 AxSymExec3Sound AxSymRun3 AsanPlanCore AsanPlan AsanPlanSound.
 From OSSVerify.Proofs.boost_beast.http_request.lib Require Import AsanCeil Scfg AsanRefNodes.
-(* [lia_guard] is used at :1185; this unit had no copy of it.  Taken verbatim
+(* [lia_guard] is used at :1218; this unit had no copy of it.  Taken verbatim
    from the in-tree donor projects/openssl/echconfiglist_parser/proofs/lib/Lib/
    LiaGuard.v, which is where every other user of the tactic imports it from. *)
 From OSSVerify.Proofs.boost_beast.http_request.lib.Lib Require Import LiaGuard.
@@ -888,12 +889,12 @@ Proof. intros m1 ->. apply bv_eq. rewrite !Z_to_bv_unsigned. reflexivity. Qed.
    name screen could reach it.  Found by a premise-position search on the equation's TEXT, and
    independently by BeastSinv0Bo with a different regex over a different repaired population.
    No live caller can supply the old premise -- the only `eapply reserved_free_above` in this
-   unit (As/AsanNodesMmLib.v:2407) passes a [CSOK] to the already-repaired overload -- so
+   unit (As/AsanNodesMmLib.v:2445) passes a [CSOK] to the already-repaired overload -- so
    taking [CSOK] and the [KHI] bound here costs nothing.
-   Shape taken verbatim from the in-file donor at As/AsanNodesMmLib.v:1461-1474, nine lines
+   Shape taken verbatim from the in-file donor at As/AsanNodesMmLib.v:1479-1492, nine lines
    above its own stale sibling: one file, two siblings, one repaired and one not.
-   RENAMED, and the rename is the point.  This file Requires AsanNodesMmLib (:16), whose
-   :1461 declares `reserved_free_above` with -- after this restatement -- the IDENTICAL
+   RENAMED, and the rename is the point.  This file Requires AsanNodesMmLib (:18), whose
+   :1479 declares `reserved_free_above` with -- after this restatement -- the IDENTICAL
    signature.  BEFORE the repair the two differed, so a mis-resolution would have ERRORED;
    making them interchangeable would have made it SILENT, and As/LazyNodes.v imports both.
    That is the two-namesakes-in-one-unit defect CREATED BY A REPAIR rather than inherited,
@@ -1236,7 +1237,7 @@ Proof.
   (* [comment removed for export] *)
   (* #38 made munmap PAGE-GRANULAR: [munmap_model]'s map ledger is now
      [maps_subtract ... lo (lo + n)], not [map_remove ... addr], so this
-     [reflexivity] stopped holding (measured on the farm:
+     [reflexivity] stopped holding (measured on the build cluster:
      Unable to unify "map_remove (vm_maps (m_vmmaps model)) addr"
      with "vm_maps (m_vmmaps model')").
      The four sibling facts below were already ported to the range form; only
@@ -1247,7 +1248,7 @@ Proof.
        maps_subtract X (u a) (u a + u n) = filter (nz_at (u a + u n)) (map_remove X a)
      under [ms_cond], which is exactly what [UNIQ] (the base-equal case) and
      [DISJl] (the disjoint case) already supply in this proof; and [nz_at] drops
-     only ZERO-SIZE entries, which [BPOS] (:1082) rules out for every entry of
+     only ZERO-SIZE entries, which [BPOS] (:1111) rules out for every entry of
      this ledger.  So the filter is the identity and the range form collapses to
      [map_remove] HERE - which leaves all sixteen consumers of [PM] untouched.
      (I had earlier judged this route closed by reading [iv_wf]
@@ -1258,7 +1259,7 @@ Proof.
                   = maps_subtract (vm_maps (m_vmmaps model))
                       (bv_unsigned addr) (bv_unsigned addr + bv_unsigned n)) by reflexivity.
     (* Binders are suffixed [_ms]/[_id]: [He], [e] and [D] are already live in this
-       proof's context at this point (a farm round answered
+       proof's context at this point (a build-cluster round answered
        ":1236 He is already used"), and [ms_cond]'s two obligations are both
        proved under the same focus, so a fresh name per binder is required
        rather than merely tidy. *)
@@ -1268,7 +1269,7 @@ Proof.
         (* [rewrite Hfe_ms] can close this outright: the goal's right-hand side
            is already [addr] here, so it becomes [addr = addr] and the
            [symmetry; exact Haddr] I wrote overshoots - which is exactly what
-           a farm round reported at :1243, "The term Haddr has
+           a build-cluster round reported at :1243, "The term Haddr has
            type edenot E (am_base m) = addr while it is expected to have type
            addr = addr".  Branch on it rather than assume either shape. *)
         pose proof (UNIQ e_ms He_ms
@@ -1291,7 +1292,7 @@ Proof.
                     find witness": the failing tactic is the [lia], and the reason is that
                     [ms_cond]'s right disjunct is written with [LazyLedger.lo]/[LazyLedger.hi]
                     (As/LazyLedger.v:137-138, functions on an entry), which [lia] cannot see
-                    through, while :1097's [set (lo := bv_unsigned addr) in *. set (hi := lo +
+                    through, while :1123's [set (lo := bv_unsigned addr) in *. set (hi := lo +
                     nZ).] SHADOWS both names locally - so neither [unfold lo] nor [subst lo hi]
                     reaches the goal's occurrences and only the hypothesis was ever normalised.
                     Unfold the qualified FUNCTIONS in the goal, which is LazyLedger's own idiom
@@ -1309,7 +1310,7 @@ Proof.
        not the `In e_id (vm_maps (m_vmmaps model))` that BPOS takes.  I read that as a missing
        un-wrapping and added two more peels; the next, at :1291 chars 29-66,
        then named the INNER term, which is the half I had left alone.  The real shape is
-       simpler than either reading: :1280's `apply forallb_filter_id. apply forallb_forall.`
+       simpler than either reading: :1306's `apply forallb_filter_id. apply forallb_forall.`
        turns the goal `filter (nz_at _) (map_remove X addr) = map_remove X addr` into
        `forall x, In x (map_remove X addr) -> nz_at _ x = true`, so He_id has NO filter
        wrapper at all -- `filter_In` was the wrong lemma here, not an incomplete one.  One
@@ -1519,8 +1520,8 @@ Proof.
   - (* [comment removed for export] *) eapply SINV_frame; [|exact Xsinv]. intros x Hx. unfold FULL'. apply unfill_out. pose proof (argH_sp0 _ _ Hx). rewrite Un. subst hi. lia.
   - (* [comment removed for export] *) subst cs'. cbn [a_vmops vm_replay]. destruct (vm_replay E (a_vmops cs)) as [na lz]. cbn [fst snd] in Xvmx |- *. destruct Xvmx as [Xna Xlz].
     rewrite PN, PL, <- Xna, <- Xlz. unfold vm_step, vm_lo, vm_hi. rewrite Hne, HnZw. fold addr. fold lo. rewrite Un. unfold hi. split; reflexivity.
-  - (* [co_rdr]: [model'] is [munmap_model addr n model] (:1236, MmapSim.v:118), which
-       rebuilds the VM state only, so the reader is [model]'s, as [m_halted] at :1420 *)
+  - (* [co_rdr]: [model'] is [munmap_model addr n model] (:1232, MmapSim.v:118), which
+       rebuilds the VM state only, so the reader is [model]'s, as [m_halted] at :1416 *)
     change (m_channel_reader model') with (m_channel_reader model). exact Xrdr.
   - (* [co_pres] (LPS 727298f3): the unmapped range ends below sp0 (the bound [co_sinv] uses above), so
        the launch block above sp0 keeps its bytes *)
