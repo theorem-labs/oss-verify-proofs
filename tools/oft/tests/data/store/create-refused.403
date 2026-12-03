@@ -1,0 +1,13 @@
+{
+  "error": {
+    "code": 403,
+    "message": "Caller does not have storage.objects.create access to the Google Cloud Storage object. Permission 'storage.objects.create' denied on resource '//storage.googleapis.com/projects/_/buckets/theorem-ossv-runs/objects/verdicts/oft-check/units/fixture/none/build/0.json' (or it may not exist).",
+    "errors": [
+      {
+        "message": "Caller does not have storage.objects.create access to the Google Cloud Storage object. Permission 'storage.objects.create' denied on resource '//storage.googleapis.com/projects/_/buckets/theorem-ossv-runs/objects/verdicts/oft-check/units/fixture/none/build/0.json' (or it may not exist).",
+        "domain": "global",
+        "reason": "forbidden"
+      }
+    ]
+  }
+}

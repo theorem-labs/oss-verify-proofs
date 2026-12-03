@@ -10,7 +10,8 @@ Reads `.v` files as text -- no Rocq runs -- and gives the census and the generat
     `Notation`/`Local Notation`/`Tactic Notation`, `Ltac`/`Ltac2`, `Arguments`, `Hint`,
     and the declarations (`Lemma`, `Theorem`, `Definition`, `Fixpoint`, `Inductive`,
     `Record`, `Class`, `Instance`, `Example`, `Corollary`, `Fact`, `Remark`, ...)
-    with their proof up to `Qed.` / `Defined.` / `Admitted.`;
+    with their proof up to `Qed.` / `Defined.` / `Admitted.` / `Abort.` / `Save x.` /
+    `Proof <term>.`, each after any control flags and attributes (`Time Qed.`);
   * an index of every declaration, inductive constructor and record field of the tree,
     and a resolver from a name as it is written to the declaration it names.
 
@@ -27,10 +28,55 @@ IDENT = r"[A-Za-z_][A-Za-z0-9_']*"
 QID = r"%s(?:\.%s)*" % (IDENT, IDENT)
 IDENT_RE = re.compile(IDENT)
 QID_RE = re.compile(QID)
+#: The boundaries of a token, an identifier or a number: no identifier character just before
+#: it or just after it (`x` is no token of `x'` or `_x`, `8` none of `0x8` or `x8`).
+TOKEN_BEFORE = r"(?<![A-Za-z0-9_'])"
+TOKEN_AFTER = r"(?![A-Za-z0-9_'])"
+#: A whole Rocq identifier (Rocq's `ident`: a letter, Unicode letters included, or `_`, then letters, digits, `_`
+#: and `'`), and the end of one: a command's first word is read so, and a keyword only where such a word is it
+#: (`Lemmaα` and `Lemma'` are names, not `Lemma`).
+ROCQ_IDENT = r"[^\W\d][\w']*"
+ROCQ_IDENT_RE = re.compile(ROCQ_IDENT)
+ROCQ_IDENT_AFTER = r"(?![\w'])"
+
+
+def token_re(name):
+    """NAME, written as it is, as a whole token (TOKEN_BEFORE, TOKEN_AFTER)."""
+    return re.compile(TOKEN_BEFORE + re.escape(name) + TOKEN_AFTER)
+
+
 #: Every identifier-or-qualified-identifier occurrence, with its span.
 REF_RE = re.compile(r"(?<![A-Za-z0-9_'.@])@?(" + QID + r")")
 
 TERMINATORS = ("Qed", "Defined", "Admitted", "Abort", "Save")
+#: The words of a command's lead: the control flags `Time`, `Instructions`, `Profile`, `Redirect "<file>"` (the text is
+#: blanked, so its string is white space), `Timeout <n>`, `Fail` and `Succeed`, and the legacy attributes `Local`,
+#: `Global`, `Export`, `Polymorphic`, `Monomorphic`, `Cumulative`, `NonCumulative`, `Private` and `Program`.
+LEAD_WORDS = ("Timeout", "Time", "Instructions", "Profile", "Redirect", "Fail", "Succeed", "Local", "Global", "Export",
+              "Polymorphic", "Monomorphic", "Cumulative", "NonCumulative", "Private", "Program")
+#: The words a goal selector may be (`all:`, `par:`), and a goal selector (`1:`, `2-3:`, `[g]:`, `!:`, `all:`, `par:`),
+#: with the white space after it.
+SELECTOR_WORDS = ("all", "par")
+SELECTOR = r"(?:\d\w*(?:\s*[-,]\s*\d\w*)*|\[\s*\w+\s*\]|!|" + "|".join(SELECTOR_WORDS) + r")\s*:\s*"
+#: What may stand before a command's first word, as in tools/oft/lint.py's `_COMMAND_LEAD`:
+#: a byte-order mark (at a file's start); white space; proof-mode bullets and braces, which
+#: share a sentence with the command after them (`... lia. }` + newline + `Qed.`), and a goal
+#: selector before a brace (`1:{`, `[g]:{`); the words of LEAD_WORDS, each a whole identifier (ROCQ_IDENT_AFTER;
+#: `Timeout` with its number); and attributes `#[...]`.  Rocq takes the flags, then the
+#: attributes, then the legacy attributes; this takes them in any order, which reads no more
+#: than sentences Rocq rejects.  It is the one rule for where a command starts: where a
+#: declaration starts (`Time Lemma w : T.`), where a proof ends (`} Time Qed.`), and every
+#: other command parse_file reads after `Require`, `Import` and `Export` (before a name,
+#: `Export` is that command: Rocq reads `Export Lemma w` so too, and refuses it).
+COMMAND_LEAD_RE = re.compile(
+    r"\ufeff?(?:\s|[-+*{}]|#\[[^\]]*\]"
+    r"|" + SELECTOR + r"\{"
+    r"|(?:" + "|".join(word + r"\s+\d\w*" if word == "Timeout" else word for word in LEAD_WORDS) + r")"
+    + ROCQ_IDENT_AFTER + r")*")
+ATTRIBUTE_RE = re.compile(r"#\[[^\]]*\]")
+#: `Proof <term>.`, which Rocq reads as `Proof. exact <term>. Qed.`; `Proof.`, `Proof using ...`,
+#: `Proof with ...` and `Proof Mode "..."` open a proof.
+PROOF_TERM_RE = re.compile(r"Proof\s*(?!(?:using|with|Mode)" + ROCQ_IDENT_AFTER + r"|\.)\S")
 
 #: Keywords that always carry a proof script.
 PROOF_KW = ("Lemma", "Theorem", "Corollary", "Fact", "Remark", "Proposition",
@@ -40,134 +86,314 @@ TERM_KW = ("Definition", "Fixpoint", "CoFixpoint", "Example", "Instance", "Let",
            "SubClass")
 #: Keywords that introduce constructors or fields.
 TYPE_KW = ("Inductive", "CoInductive", "Variant", "Record", "Structure", "Class")
+#: The types whose body is a field block (`{ f : T ; ... }`), or a single field (`record_fields`).
+RECORD_KW = ("Record", "Structure", "Class")
 
 DECL_KW = PROOF_KW + TERM_KW + TYPE_KW
+#: The commands that open or close a scope.
+SCOPE_KW = ("Section", "Module", "End")
 
-#: Prefixes a declaration may carry before its keyword.
-MODIFIERS = ("Local", "Global", "Program", "Polymorphic", "Monomorphic", "Private",
-             "#[export]", "#[global]", "#[local]", "#[universes(polymorphic)]")
 
-ATTR_RE = re.compile(r"^\s*#\[[^\]]*\]\s*")
+#: The `names` of a Lead that holds no attribute.
+_NO_NAMES = frozenset()
+
+
+class Lead(object):
+    """The lead of a blanked sentence (COMMAND_LEAD_RE): where the command's first word starts
+    (`end`), the words before it (control flags and legacy attributes), its attributes, and the
+    names of their items (`names`): each `#[...]` split on its commas that nest in no bracket,
+    an item's name its identifier before any `=` or `(` (`#[global, warnings="-x"]` has the
+    items `global` and `warnings`, `#[universes(polymorphic, cumulative)]` the one `universes`)."""
+
+    __slots__ = ("end", "words", "attributes", "names")
+
+    def __init__(self, text):
+        lead = COMMAND_LEAD_RE.match(text).group()
+        self.end = len(lead)
+        self.attributes = ATTRIBUTE_RE.findall(lead)
+        self.words = IDENT_RE.findall(ATTRIBUTE_RE.sub(" ", lead))
+        self.names = _NO_NAMES if not self.attributes else frozenset(
+            attribute[2:-1][start:end].split("=", 1)[0].split("(", 1)[0].strip()
+            for attribute in self.attributes for start, end in _top_level_split(attribute[2:-1], (",",)))
+
+    @property
+    def undone(self):
+        """The control flag `Fail` or `Succeed`: Rocq runs the command, then undoes it, so it
+        declares nothing, opens or closes nothing and ends no proof (`Succeed Qed.` leaves the
+        proof open).  `#[Fail]` is an attribute, not the flag."""
+        return "Fail" in self.words or "Succeed" in self.words
+
+    @property
+    def program(self):
+        """`Program` or an item `program` (`#[program]`): the declaration's obligations may be closed apart."""
+        return "Program" in self.words or "program" in self.names
+
+    @property
+    def refine(self):
+        """An item `refine` (`#[refine]`): the declaration opens a proof although it gives a body."""
+        return "refine" in self.names
+
+    @property
+    def is_local_decl(self):
+        """`Local` or an item `local` (`#[local]`, `#[local, warnings="-x"]`): the command's effect ends with its
+        section or file."""
+        return "Local" in self.words or "local" in self.names
+
+    @property
+    def crossing(self):
+        """`Global` or `Export`, or an item `global` or `export` (`#[global, warnings="-x"]`): the command's effect
+        crosses a Require of its file (Rocq 9.2: `#[global, warnings="-deprecated"] Set Program Mode.` in a file A
+        turns Program Mode on in a file that requires A)."""
+        return "Global" in self.words or "Export" in self.words or not self.names.isdisjoint(("global", "export"))
+
+
+def command_head(sentence):
+    """(Lead, the command's first word, a whole Rocq identifier (ROCQ_IDENT), or None) of a blanked
+    sentence."""
+    lead = Lead(sentence)
+    m = ROCQ_IDENT_RE.match(sentence, lead.end)
+    return lead, m.group() if m else None
+
+
+def terminator(sentence, head):
+    """The word that ends a proof at this blanked sentence, whose `command_head` is `head`, or None:
+    after the lead, a word of TERMINATORS, or `Proof` given a term (PROOF_TERM_RE).  Under `Fail` or
+    `Succeed` nothing ends: Rocq undoes the command, and the proof goes on."""
+    lead, word = head
+    if lead.undone:
+        return None
+    if word in TERMINATORS:
+        return word
+    if word == "Proof" and PROOF_TERM_RE.match(sentence, lead.end):
+        return "Proof"
+    return None
 
 
 # --------------------------------------------------------------- lexing
 
-def blank_text(src):
-    """Return `src` with comments and string literals blanked (spaces), same length.
+#: The delimiters the lexer reads in a text of each type it reads, and what it blanks with: `(*`, `*)`, `"`, a newline
+#: and a space.
+_DELIMITERS = {str: ("(*", "*)", '"', "\n", " "), bytes: (b"(*", b"*)", b'"', b"\n", b" ")}
 
-    Rocq comments `(* ... *)` nest; a string literal inside a comment does not open a
-    string, and `"` inside a string is escaped by doubling.  Newlines are kept so that
-    line numbers of the blanked text are the line numbers of the source.
-    """
-    out = list(src)
-    i, n = 0, len(src)
-    depth = 0
-    in_str = False
-    while i < n:
-        c = src[i]
-        if in_str:
-            if c == '"':
-                if i + 1 < n and src[i + 1] == '"':
-                    out[i] = out[i + 1] = ' '
-                    i += 2
-                    continue
-                in_str = False
-                out[i] = ' '
-                i += 1
-                continue
-            if c != '\n':
-                out[i] = ' '
-            i += 1
-            continue
-        if depth:
-            if c == '(' and i + 1 < n and src[i + 1] == '*':
+
+def _next(text, delimiter, start):
+    """The offset of the next `delimiter` in `text` from `start`, or the text's length when there is none."""
+    found = text.find(delimiter, start)
+    return len(text) if found < 0 else found
+
+
+def _blanked(text, newlines):
+    """`text` (str or bytes) as spaces, of the same length; with `newlines`, its newlines kept."""
+    _, _, _, newline, space = _DELIMITERS[type(text)]
+    if not newlines:
+        return space * len(text)
+    return newline.join(space * len(line) for line in text.split(newline))
+
+
+def _lex(text, stray, newlines=False, strings=True):
+    """`text` (str or bytes) lexed from code, as Rocq lexes comments and strings: (the depth of the comments open at
+    its end, whether it ends in a string, where the outermost of them opened, the text with each closed comment, and
+    with `strings` each string closed outside comments, blanked to spaces, newlines too unless `newlines`); None for
+    a `*)` that closes no comment, unless `stray`, which keeps it as code.  Comments nest; a string inside a comment
+    is part of the comment, and a `*)` in that string does not close it; `""` inside a string stands for `"`.  It
+    keeps the offset of each delimiter's next occurrence (`(*`, `*)`, `"`), takes the nearest (in a string, the next
+    `"`), and goes on after it, as a scan for the three from the left would: a text holds few delimiters, and `find`
+    passes over the text between them faster than a regular expression or a loop over its characters.  It is the one
+    lexer of the census: blank_text (parse_file, the exact rule) and blank_bytes, code_text and command_at (layer 1
+    and the byte prefilter) read through it."""
+    opener, closer, quote_mark, _, _ = _DELIMITERS[type(text)]
+    pieces, kept = [], 0        # the text before `kept`, with its closed comments and strings blanked
+    depth, string, mark, size = 0, False, 0, len(text)
+    opens, closes, quote = _next(text, opener, 0), _next(text, closer, 0), _next(text, quote_mark, 0)
+    while True:
+        at = quote if string else min(opens, closes, quote)
+        if at == size:
+            pieces.append(text[kept:])
+            return depth, string, mark, text[:0].join(pieces)
+        closed = False
+        if at == quote:
+            end = at + 1
+            if string:
+                string = False
+                closed = strings and not depth
+            else:
+                string = True
+                if not depth:
+                    mark = at
+        else:
+            end = at + 2
+            if at == opens:
+                if not depth:
+                    mark = at
                 depth += 1
-                out[i] = out[i + 1] = ' '
-                i += 2
-                continue
-            if c == '*' and i + 1 < n and src[i + 1] == ')':
+            elif depth:
                 depth -= 1
-                out[i] = out[i + 1] = ' '
-                i += 2
-                continue
-            if c == '"':
-                # a string inside a comment: Rocq still reads it as a string, so an
-                # unbalanced `*)` in it does not close the comment.  Blank it through.
-                j = i + 1
-                while j < n:
-                    if src[j] == '"':
-                        if j + 1 < n and src[j + 1] == '"':
-                            j += 2
-                            continue
-                        break
-                    j += 1
-                for k in range(i, min(j + 1, n)):
-                    if src[k] != '\n':
-                        out[k] = ' '
-                i = j + 1
-                continue
-            if c != '\n':
-                out[i] = ' '
+                closed = not depth
+            elif not stray:
+                return None
+        if closed:
+            pieces += (text[kept:mark], _blanked(text[mark:end], newlines))
+            kept = end
+        if opens < end:
+            opens = _next(text, opener, end)
+        if closes < end:
+            closes = _next(text, closer, end)
+        if quote < end:
+            quote = _next(text, quote_mark, end)
+
+
+def blank_text(src, strings=True):
+    """Return `src` with comments and string literals blanked (spaces), same length (`_lex`).
+
+    Rocq comments `(* ... *)` nest; a string literal inside a comment is part of the
+    comment, and a `*)` in it does not close the comment.  `"` inside a string is
+    escaped by doubling.  Newlines are kept so that line numbers of the blanked text
+    are the line numbers of the source.  With `strings=False` only comments are
+    blanked: a string outside them is kept.  A comment or a string that does not
+    close runs to the end.
+    """
+    depth, string, mark, out = _lex(src, True, newlines=True, strings=strings)
+    if depth or (string and strings):
+        out = out[:mark] + _blanked(out[mark:], True)
+    return out
+
+
+def blank_bytes(data, strings=True):
+    """A file's bytes with its comments and strings blanked, every offset kept, as blank_text blanks a file's text
+    (`_lex`): a comment or a string that does not close runs to the end.  It turns a newline in a comment or a string
+    into a space too, where blank_text keeps the newline.  With `strings=False` only comments are blanked: a string
+    outside them is kept."""
+    depth, string, mark, out = _lex(data, True, strings=strings)
+    if depth or (string and strings):
+        out = out[:mark] + _blanked(out[mark:], False)
+    return out
+
+
+def code_text(text, quoted):
+    """`text` (bytes) lexed as Rocq text that starts in code (`_lex`): (whether it ends in a comment, the text with its
+    closed comments and its strings blanked); None when it cannot so start: a comment closes that it did not open, or
+    it ends out of a string if `quoted`, or in one if not.  Where it starts in a string the quotes after give the
+    other parity, and where it starts in a comment, a comment closes that it did not open, so a text that lexes is
+    the text of a command, or of the comment that holds its end."""
+    found = _lex(text, False)
+    if found is None or found[1] != quoted:
+        return None
+    depth, string, mark, out = found
+    if string and not depth:
+        out = out[:mark] + _blanked(out[mark:], False)
+    return depth > 0, out
+
+
+def header_blocks(text):
+    """The leading comment blocks of a file (each a list of lines) and its other lines."""
+    lines, blocks, i = text.split("\n"), [], 0
+    while i < len(lines) and lines[i].strip().startswith("(*"):
+        block, depth = [], 0
+        while True:
+            block.append(lines[i])
+            depth += lines[i].count("(*") - lines[i].count("*)")
             i += 1
-            continue
-        if c == '(' and i + 1 < n and src[i + 1] == '*':
-            depth = 1
-            out[i] = out[i + 1] = ' '
-            i += 2
-            continue
-        if c == '"':
-            in_str = True
-            out[i] = ' '
-            i += 1
-            continue
-        i += 1
-    return "".join(out)
+            if depth <= 0 or i >= len(lines):
+                break
+        blocks.append(block)
+    return blocks, lines[i:]
+
+
+#: Where Rocq 9.2's lexer ends a sentence, before white space or the end of the text: at a `.` that is no part of
+#: `..`, alone (`Z.lt.` ends at its last `.`), or the last of `...` (`split...`, the tactic `Proof with` completes),
+#: and never at the second `.` of `..` (`x .. y`, `[ x ; .. ; y ]`, a recursive notation's).  A longer run of dots
+#: (`....`) is a lexer error to Rocq; it ends a sentence here at its last `.`.  The pattern starts with the `.`, so that
+#: the regular expression engine looks for one before it tries the rest.
+_SENTENCE_END = r"\.(?:(?<!\.\.)|(?<=\.\.\.))"
+_SENTENCE_END_RE = re.compile(_SENTENCE_END + r"(?=[ \t\r\n]|\Z)")
+_SPACES_RE = re.compile(r"[ \t\r\n]*")
 
 
 def split_sentences(blank):
     """Split blanked Rocq text into sentences; return [(start, end)] offsets.
 
-    A sentence ends at a `.` followed by whitespace or end of file.  `..` (the recursive
-    notation marker) and the `.` of a qualified name never end one, and `.(` (record
-    projection) does not either.
+    A sentence ends where Rocq ends one (_SENTENCE_END), at a `.` followed by whitespace or
+    end of file: `..` (the recursive notation marker) and the `.` of a qualified name never end
+    one, and `.(` (record projection) does not either; `...` does.
     """
     res = []
-    n = len(blank)
-    start = 0
-    while start < n and blank[start] in " \t\r\n":
-        start += 1          # the file's head comment is not part of the first command
-    i = start
-    while i < n:
-        c = blank[i]
-        if c == '.':
-            if i + 1 < n and blank[i + 1] == '.':
-                i += 2
-                continue
-            if i and blank[i - 1] == '.':
-                i += 1
-                continue
-            if i + 1 >= n or blank[i + 1] in " \t\r\n":
-                res.append((start, i + 1))
-                i += 1
-                while i < n and blank[i] in " \t\r\n":
-                    i += 1
-                start = i
-                continue
-        i += 1
+    start = _SPACES_RE.match(blank).end()     # the file's head comment is not part of the first command
+    for m in _SENTENCE_END_RE.finditer(blank, start):
+        res.append((start, m.end()))
+        start = _SPACES_RE.match(blank, m.end()).end()
     if blank[start:].strip():
-        res.append((start, n))
+        res.append((start, len(blank)))
     return res
+
+
+#: A sentence's start in a file's blanked bytes (`byte_sentences`), after the `.` that ends the one before it
+#: (_SENTENCE_END, before white space or the end), and its first word after the part of COMMAND_LEAD_RE that ASCII
+#: text holds most often: white space, bullets and braces.  groups.py's `library_commands` reads any other lead by
+#: COMMAND_LEAD_RE itself.
+_FAST_LEAD = rb"[ \t\n\r\x0b\x0c\-+*{}]*(" + IDENT.encode() + rb")?"
+_NEXT_SENTENCE_RE = re.compile(_SENTENCE_END.encode() + rb"(?![^\s])" + _FAST_LEAD)
+_FIRST_SENTENCE_RE = re.compile(_FAST_LEAD)
+#: A sentence end before white space (`command_at`).
+_END_BEFORE_SPACE_RE = re.compile(_SENTENCE_END.encode() + rb"(?=\s)")
+#: How far before a byte offset `command_at` looks for the sentence end its command follows.
+REACH = 1 << 20
+
+
+def byte_sentences(blank):
+    """(start, end, the match of its fast lead and first word, `_FAST_LEAD`) of each sentence of a file's blanked bytes
+    `blank` (blank_bytes), its end the offset of the `.` that ends it; then (start, None, match) of the text after the
+    last one.  A `.` ends a sentence, as in split_sentences (_SENTENCE_END), before white space or the end; white
+    space is here what `bytes.isspace` reads (a vertical tab and a form feed too, which split_sentences does not
+    count)."""
+    start, found = 0, _FIRST_SENTENCE_RE.match(blank)
+    for m in _NEXT_SENTENCE_RE.finditer(blank):
+        yield start, m.start(), found
+        start, found = m.start() + 1, m
+    yield start, None, found
+
+
+def command_at(data, i, quoted=False):
+    """(first word after its lead, its text before `i`, comments and strings blanked) of the command that a file's
+    byte offset `i` is in, `quoted`: in a string; None when it cannot tell.  The command starts after the nearest
+    sentence end before `i` (_SENTENCE_END before white space) from which the text to `i` lexes as `code_text`; None
+    when there is none within REACH bytes.  (None, "") when that text ends in a comment it opens, which is so when
+    `i` is in a comment that holds no sentence end before `i`; in a comment that holds one, the comment's text after
+    that end is taken for the command's."""
+    k = i
+    while k >= 0 and i - k <= REACH:
+        k = data.rfind(b".", 0, k)
+        if k >= 0 and not _END_BEFORE_SPACE_RE.match(data, k):
+            continue
+        found = code_text(data[k + 1:i], quoted)
+        if found is not None:
+            if found[0]:
+                return None, ""
+            text = found[1].decode("utf8", errors="replace")
+            return command_head(text)[1], text
+    return None
 
 
 # --------------------------------------------------------------- the model
 
 class Item(object):
-    """One parsed top-level command."""
+    """One parsed top-level command.
+
+    A declaration (`decl`) records its `lead` (Lead: control flags, attributes, `Program`)
+    and its `terminator`: the word of the sentence that ends its proof (`Qed`, `Abort`, ...,
+    or `Proof` for `Proof <term>.`; see `terminator`), `:=` when its first sentence gives it
+    a body, or None when no sentence of the file ends its proof.  Its `inner` lists the
+    sentences of its proof extent whose first word (`command_head`) starts a declaration, a
+    Section, a Module or an End (not under Fail or Succeed), each as (start, end, Lead, first
+    word): the proof ended before it, at a terminator the reader does not read, or the proof is
+    nested.  It is empty when no sentence ends the proof.
+    A `notation` and an `other` command (and a binder command, which may be `other`) record
+    their `lead` too.
+    """
 
     __slots__ = ("kind", "name", "names", "kw", "start", "end", "line", "endline",
                  "text", "module", "sections", "modules", "stmt", "proof",
-                 "constructors", "is_local", "attrs", "proof_using", "notation_body",
-                 "args")
+                 "constructors", "is_local", "lead", "terminator", "inner", "proof_using",
+                 "notation_body", "args")
 
     def __init__(self, **kw):
         for s in self.__slots__:
@@ -213,41 +439,21 @@ class VFile(object):
         return [i for i in self.items if i.kind == "decl"]
 
 
-REQ_RE = re.compile(r"^\s*(?:From\s+(" + QID + r")\s+)?Require\s+"
+#: `Require` and `Import`/`Export`, read before the lead: a byte-order mark may stand first.
+REQ_RE = re.compile(r"^\ufeff?\s*(?:From\s+(" + QID + r")\s+)?Require\s+"
                     r"(Import|Export)?\s*(.*)$", re.S)
-IMPORT_RE = re.compile(r"^\s*(Import|Export)\s+(.*)$", re.S)
+IMPORT_RE = re.compile(r"^\ufeff?\s*(Import|Export)\s+(.*)$", re.S)
 SECTION_RE = re.compile(r"^\s*Section\s+(" + IDENT + r")\s*$")
 MODULE_RE = re.compile(r"^\s*Module\s+(?:Type\s+)?(?:Import\s+|Export\s+)?("
                        + IDENT + r")\b(.*)$", re.S)
 END_RE = re.compile(r"^\s*End\s+(" + IDENT + r")\s*$")
 BINDER_RE = re.compile(r"^\s*(Variables?|Context|Hypothes[ie]s|Let|Universe|"
-                       r"Implicit\s+Types?)\b", re.S)
-NOTATION_RE = re.compile(r"^\s*(?:(?:Local|Global|Export)\s+|#\[[^\]]*\]\s*)*"
-                         r"(Reserved\s+Notation|Tactic\s+Notation|Notation|"
-                         r"Abbreviation|Infix|Declare\s+Scope)\b", re.S)
-LTAC_RE = re.compile(r"^\s*(?:(?:Local|Global)\s+|#\[[^\]]*\]\s*)*"
-                     r"Ltac2?\b\s*(?:Notation\s+)?(" + QID + r")?", re.S)
-ARGS_RE = re.compile(r"^\s*(?:(?:Local|Global)\s+|#\[[^\]]*\]\s*)*Arguments\s+("
-                     + QID + r")", re.S)
-HINT_RE = re.compile(r"^\s*(?:(?:Local|Global|Export)\s+|#\[[^\]]*\]\s*)*"
-                     r"(?:Hint|Existing\s+Instance|Existing\s+Class)\b", re.S)
+                       r"Implicit\s+Types?)" + ROCQ_IDENT_AFTER, re.S)
+NOTATION_RE = re.compile(r"^\s*(Reserved\s+Notation|Tactic\s+Notation|Notation|"
+                         r"Abbreviation|Infix|Declare\s+Scope)" + ROCQ_IDENT_AFTER, re.S)
+ARGS_RE = re.compile(r"^\s*Arguments\s+(" + QID + r")", re.S)
+HINT_RE = re.compile(r"^\s*(?:Hint|Existing\s+Instance|Existing\s+Class)" + ROCQ_IDENT_AFTER, re.S)
 PROOF_USING_RE = re.compile(r"^\s*Proof\s+using\b([^.]*)\.", re.S)
-
-
-def _strip_mods(s):
-    """Drop attributes and `Local`/`Global`/... from the head of a sentence."""
-    out = s
-    while True:
-        m = ATTR_RE.match(out)
-        if m:
-            out = out[m.end():]
-            continue
-        m = re.match(r"^\s*(Local|Global|Program|Polymorphic|Monomorphic|Private|"
-                     r"#\[[^\]]*\])\s+", out)
-        if m:
-            out = out[m.end():]
-            continue
-        return out
 
 
 def _top_level_split(s, seps):
@@ -303,11 +509,13 @@ def _constructors(body):
     return names
 
 
-def parse_binders(text):
+def parse_binders(text, ident_re=IDENT_RE):
     """Binder groups of a `Variable`/`Context`/`Hypothesis` command.
 
     Returns [(names, type text, open bracket)]; the bracket is `(`, `{`, `[`, `` ` ``
-    or `` for the unbracketed `Variable x y : T` form.
+    or `` for the unbracketed `Variable x y : T` form.  A name is what `ident_re` finds:
+    IDENT_RE, as parse_file and the index read every name, or ROCQ_IDENT_RE for a whole
+    Rocq identifier.
     """
     s = text.strip()
     out = []
@@ -315,8 +523,8 @@ def parse_binders(text):
     if not s.startswith(("(", "{", "[", "`")):
         k = _find_top(s, ":")
         if k < 0:
-            return [([n for n in IDENT_RE.findall(s)], "", "")]
-        return [([n for n in IDENT_RE.findall(s[:k])], s[k + 1:].strip(), "")]
+            return [([n for n in ident_re.findall(s)], "", "")]
+        return [([n for n in ident_re.findall(s[:k])], s[k + 1:].strip(), "")]
     while i < len(s):
         if s[i] in " \t\r\n":
             i += 1
@@ -333,7 +541,6 @@ def parse_binders(text):
             break
         if not br:
             br = s[i]
-        close = {"(": ")", "{": "}", "[": "]"}[s[i]]
         depth = 0
         j = i
         while j < len(s):
@@ -347,28 +554,121 @@ def parse_binders(text):
         inner = s[i + 1:j]
         k = _find_top(inner, ":")
         if k < 0:
-            out.append(([n for n in IDENT_RE.findall(inner)[:1]], inner.strip(), br))
+            out.append(([n for n in ident_re.findall(inner)[:1]], inner.strip(), br))
         else:
-            out.append(([n for n in IDENT_RE.findall(inner[:k])],
+            out.append(([n for n in ident_re.findall(inner[:k])],
                         inner[k + 1:].strip(), br))
         i = j + 1
     return out
 
 
-def _record_fields(body):
-    """Record constructor and field names from the text after `:=`."""
-    names = []
-    m = re.match(r"\s*(" + IDENT + r")?\s*\{(.*)\}\s*$", body.strip(), re.S)
-    if not m:
-        return names
-    if m.group(1):
-        names.append(m.group(1))
-    for a, b in _top_level_split(m.group(2), [";"]):
-        chunk = m.group(2)[a:b].strip()
-        mm = re.match(r"^(" + IDENT + r")\b", chunk)
-        if mm:
-            names.append(mm.group(1))
-    return names
+#: What opens and closes a nesting in a declaration's text (`outer_text`), each closer with what it closes; what may
+#: stand between a type's `:=` and its field block, the name of its constructor; a `with` that starts a block of a
+#: mutual type; the attributes before a field; where a field's type ends (its body, its priority `| 2`, its `where`
+#: notation); and a `where` (groups.py's where_strings and library_commands read it too).
+_NEST_RE = re.compile(r"[()\[\]{}]|" + TOKEN_BEFORE + r"(?:match|end|let|in)" + TOKEN_AFTER)
+_OPENERS = {")": "(", "]": "[", "}": "{", "end": "match", "in": "let"}
+_FIELD_BLOCK_RE = re.compile(r"\s*(?:(" + ROCQ_IDENT + r")\s*)?")
+_WITH_RE = re.compile(TOKEN_BEFORE + r"with" + TOKEN_AFTER)
+_ATTRIBUTES_RE = re.compile(r"\s*(?:#\[[^\]]*\]\s*)*")
+_FIELD_TYPE_END_RE = re.compile(r":=|\||" + TOKEN_BEFORE + r"where" + TOKEN_AFTER)
+WHERE_RE = re.compile(TOKEN_BEFORE + r"where" + TOKEN_AFTER)
+
+
+def outer_text(text):
+    """A blanked declaration's `text` with what nests in it blanked: what brackets, `match ... end` and `let ... in`
+    hold, so a constructor, a field or a `with` block is read only where the declaration declares one; a nesting that
+    does not close runs to the end."""
+    out = list(text)
+    stack = []          # (opener, its offset)
+    for m in _NEST_RE.finditer(text):
+        word = m[0]
+        if word in ("(", "[", "{", "match", "let"):
+            stack.append((word, m.start()))
+        elif stack and stack[-1][0] == _OPENERS[word]:
+            start = stack.pop()[1]
+            if not stack:
+                out[start:m.end()] = " " * (m.end() - start)
+    if stack:
+        out[stack[0][1]:] = " " * (len(out) - stack[0][1])
+    return "".join(out)
+
+
+#: `:=` or what opens and closes a nesting (`assigns`).
+_ASSIGNS_RE = re.compile(r":=|" + _NEST_RE.pattern)
+
+
+def assigns(text):
+    """Whether a blanked declaration's `text` holds a `:=` that nests in nothing: whether `":=" in outer_text(text)`,
+    read up to the first such `:=` only, with outer_text's nesting."""
+    stack = []          # the openers
+    for m in _ASSIGNS_RE.finditer(text):
+        word = m[0]
+        if word == ":=":
+            if not stack:
+                return True
+        elif word in ("(", "[", "{", "match", "let"):
+            stack.append(word)
+        elif stack and stack[-1] == _OPENERS[word]:
+            stack.pop()
+    return False
+
+
+def record_fields(word, text):
+    """The constructors and the fields a `Record`, `Structure` or `Class` command declares, or an `Inductive`,
+    `CoInductive` or `Variant` command with a record's syntax, from its `text` (from its keyword `word`, blanked, up to
+    its final `.`): (the name of each field block's constructor, where it names one; its fields, each as (its name,
+    whether it carries a `where` notation, its type after `:>` up to a `:=`, `|` or `where` when it declares a
+    coercion, else None)).  In each of its blocks (`with` blocks too) whose body, after its `:=`, is a field block (`{
+    ... }`, after the name of its constructor, if any), each field where it nests in nothing in the block, its name
+    read as a whole Rocq identifier after any attributes (`#[canonical=no] False : Prop`); and a definitional class's
+    one field (`Class C := f : T`).  None when a field it cannot read so may be declared: a Record, Structure or Class
+    block with no `:=` or no field block, a field block that does not close, a field with no name.  It is the one
+    reader of a type's fields: of parse_file (a record's constructors), and of groups.py's refusal of a field
+    (`library_commands`) and exact rule (`redefinitions`)."""
+    outer = outer_text(text)
+    starts = [0] + [m.start() for m in _WITH_RE.finditer(outer)]
+    constructors, fields = [], []
+    for start, end in zip(starts, starts[1:] + [len(text)]):
+        assign = outer.find(":=", start, end)
+        if assign < 0:
+            if word in RECORD_KW:
+                return None
+            continue
+        block = _FIELD_BLOCK_RE.match(text, assign + 2)
+        brace = block.end()
+        if brace < end and text[brace] == "{":
+            depth, parts, mark = 0, [], brace + 1
+            for k in range(brace, end):
+                if text[k] in "([{":
+                    depth += 1
+                elif text[k] in ")]}":
+                    depth -= 1
+                    if not depth:
+                        parts.append(text[mark:k])
+                        break
+                elif text[k] == ";" and depth == 1:
+                    parts.append(text[mark:k])
+                    mark = k + 1
+            else:
+                return None
+            if block[1]:
+                constructors.append(block[1])
+        elif word == "Class":
+            parts = [text[assign + 2:end]]
+        elif word in RECORD_KW:
+            return None
+        else:
+            continue
+        for part in parts:
+            if part.strip():
+                name = ROCQ_IDENT_RE.match(part, _ATTRIBUTES_RE.match(part).end())
+                if name is None:
+                    return None
+                coercion = part.find(":>", name.end())
+                coercion = None if coercion < 0 else _FIELD_TYPE_END_RE.split(part[coercion + 2:], 1)[0]
+                fields.append((name[0], WHERE_RE.search(part) is not None, coercion))
+    return constructors, fields
 
 
 def parse_file(path, module, src=None):
@@ -387,7 +687,7 @@ def parse_file(path, module, src=None):
         body = raw.rstrip()
         if body.endswith("."):
             body = body[:-1]
-        head = body.lstrip()
+        head = body.lstrip("\ufeff").lstrip()      # a file's byte-order mark stands before its first command
 
         def mk(kind, **kw):
             kw.setdefault("start", a)
@@ -423,14 +723,23 @@ def parse_file(path, module, src=None):
             i += 1
             continue
 
-        m = SECTION_RE.match(body)
+        lead = Lead(body)
+        if lead.undone:
+            # `Fail ...` and `Succeed ...` run the command and undo it
+            vf.items.append(mk("other", lead=lead))
+            i += 1
+            continue
+        stripped = body[lead.end:]
+        is_local = lead.is_local_decl
+
+        m = SECTION_RE.match(stripped)
         if m:
             vf.items.append(mk("section_open", name=m.group(1)))
             sections.append(m.group(1))
             i += 1
             continue
 
-        m = END_RE.match(body)
+        m = END_RE.match(stripped)
         if m:
             nm = m.group(1)
             if sections and sections[-1] == nm:
@@ -446,25 +755,22 @@ def parse_file(path, module, src=None):
             i += 1
             continue
 
-        m = MODULE_RE.match(body)
-        if m and head.startswith("Module"):
+        m = MODULE_RE.match(stripped)
+        if m:
             nm = m.group(1)
             rest = m.group(2) or ""
             if ":=" in rest:            # module alias / application, no scope
-                vf.items.append(mk("other", name=nm))
+                vf.items.append(mk("other", name=nm, lead=lead))
             else:
                 vf.items.append(mk("module_open", name=nm))
                 modules.append(nm)
             i += 1
             continue
 
-        stripped = _strip_mods(body)
-        is_local = bool(re.match(r"^\s*(Local\b|#\[\s*local\s*\])", body))
-
-        if NOTATION_RE.match(body):
+        if NOTATION_RE.match(stripped):
             mm = re.match(r"^\s*(?:Tactic\s+Notation|Notation|Abbreviation|"
                           r"Infix)\s+(.*)$",
-                          _strip_mods(body), re.S)
+                          stripped, re.S)
             nm = None
             nbody = None
             if mm:
@@ -476,11 +782,11 @@ def parse_file(path, module, src=None):
                     if mi:
                         nm = mi.group(1)
             vf.items.append(mk("notation", name=nm, notation_body=nbody,
-                               is_local=is_local))
+                               is_local=is_local, lead=lead))
             i += 1
             continue
 
-        if re.match(r"^\s*Ltac2?\b", stripped):
+        if re.match(r"^\s*Ltac2?" + ROCQ_IDENT_AFTER, stripped):
             mm = re.match(r"^\s*Ltac2?\s+(?:Notation\s+)?(" + QID + r")", stripped)
             nm = mm.group(1) if mm else None
             k = _find_top(stripped, ":=")
@@ -491,13 +797,13 @@ def parse_file(path, module, src=None):
             i += 1
             continue
 
-        m = ARGS_RE.match(body)
+        m = ARGS_RE.match(stripped)
         if m:
             vf.items.append(mk("arguments", name=m.group(1)))
             i += 1
             continue
 
-        if HINT_RE.match(body):
+        if HINT_RE.match(stripped):
             vf.items.append(mk("hint"))
             i += 1
             continue
@@ -511,18 +817,18 @@ def parse_file(path, module, src=None):
                     "Context": "context", "Hypothesis": "hypothesis",
                     "Hypotheses": "hypothesis", "Let": "let"}.get(kw, "other")
             if kind == "let":
-                # `Let x := e.` is a definition in the section; keep it as a decl too
-                mm2 = re.match(r"^\s*Let\s+(" + IDENT + r")", stripped)
+                # `Let x := e.` (or `Let Fixpoint x ...`) is a definition in the section; keep it as a decl too
+                mm2 = re.match(r"^\s*Let\s+(?:(?:Co)?Fixpoint\s+)?(" + IDENT + r")", stripped)
                 vf.items.append(mk("let", name=mm2.group(1) if mm2 else None,
                                    kw="Let", is_local=is_local))
                 i += 1
                 continue
             vf.items.append(mk(kind, names=names, kw=kw, is_local=is_local,
-                               args=groups))
+                               args=groups, lead=lead))
             i += 1
             continue
 
-        mkw = re.match(r"^\s*(" + "|".join(DECL_KW) + r")\b(.*)$", stripped, re.S)
+        mkw = re.match(r"^\s*(" + "|".join(DECL_KW) + r")" + ROCQ_IDENT_AFTER + r"(.*)$", stripped, re.S)
         if mkw:
             kw = mkw.group(1)
             rest = mkw.group(2)
@@ -532,17 +838,20 @@ def parse_file(path, module, src=None):
             end_i = i
             proof_txt = ""
             pusing = None
+            inner = []
+            ended = ":=" if assign >= 0 else None
             needs_proof = kw in PROOF_KW or assign < 0
             if needs_proof:
+                ended = None
                 j = i + 1
                 while j < len(sents):
-                    s2 = bl[sents[j][0]:sents[j][1]].strip()
-                    # a closing brace or a bullet may share the sentence with the
-                    # `Qed.` that follows it (`... lia. }` + newline + `Qed.`), so
-                    # look past them; otherwise the declaration swallows the rest of
-                    # the file.
-                    w = re.match(r"^[\s\-+*{}]*(" + IDENT + r")", s2)
-                    if w and w.group(1) in TERMINATORS:
+                    sentence = bl[sents[j][0]:sents[j][1]]
+                    sentence_head = command_head(sentence)
+                    inner_lead, word = sentence_head
+                    if not inner_lead.undone and word in DECL_KW + SCOPE_KW:
+                        inner.append(sents[j] + sentence_head)
+                    ended = terminator(sentence, sentence_head)
+                    if ended:
                         break
                     j += 1
                 if j < len(sents):
@@ -554,16 +863,18 @@ def parse_file(path, module, src=None):
                         pusing = pm.group(1).strip()
                 else:
                     end_i = i
+                    inner = []
             cons = []
             if kw in TYPE_KW and assign >= 0:
-                tail = rest[assign + 2:]
-                if kw in ("Record", "Structure", "Class"):
-                    cons = _record_fields(tail)
+                if kw in RECORD_KW:
+                    # the record's constructors and fields, each by its ASCII prefix, as the index reads every name
+                    record = record_fields(kw, stripped) or ((), ())
+                    cons = [m.group() for m in map(IDENT_RE.match, [*record[0], *(f[0] for f in record[1])]) if m]
                 else:
-                    cons = _constructors(tail)
+                    cons = _constructors(rest[assign + 2:])
             a2, b2 = sents[i][0], sents[end_i][1]
             it = mk("decl", name=nm, kw=kw, constructors=cons, is_local=is_local,
-                    proof=proof_txt, proof_using=pusing,
+                    lead=lead, terminator=ended, inner=inner, proof=proof_txt, proof_using=pusing,
                     stmt=vf.src[a2:sents[i][1]], start=a2, end=b2,
                     line=vf.lineno(a2), endline=vf.lineno(b2 - 1),
                     text=vf.src[a2:b2])
@@ -571,7 +882,7 @@ def parse_file(path, module, src=None):
             i = end_i + 1
             continue
 
-        vf.items.append(mk("other"))
+        vf.items.append(mk("other", lead=lead))
         i += 1
     return vf
 
@@ -594,6 +905,7 @@ class Index(object):
         self._resolved = {}
         self._rawcache = {}
         self._aliascache = {}
+        self._modcands = {}        # name -> the modules _full_module may take for it, in self.files' order
         self.mod_by_suffix = defaultdict(list)
         paths = []
         for d, dirs, fs in os.walk(root):
@@ -734,7 +1046,9 @@ class Index(object):
     def _full_module(self, name, here):
         if name in self.files:
             return name
-        cands = [m for m in self.files if m == name or m.endswith("." + name)]
+        cands = self._modcands.get(name)
+        if cands is None:
+            cands = self._modcands[name] = [m for m in self.files if m == name or m.endswith("." + name)]
         if len(cands) == 1:
             return cands[0]
         if cands:
@@ -743,8 +1057,7 @@ class Index(object):
             same = [c for c in cands if c.startswith(pre + ".")]
             if len(same) == 1:
                 return same[0]
-            cands.sort(key=len)
-            return cands[0]
+            return min(cands, key=len)
         return None
 
     # ---- resolution

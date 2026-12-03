@@ -36,8 +36,9 @@ defs:
       licence: {type: spdx}
       checks: {type: list, items: {type: ref, name: check}}
       # where the fuzz target turns an input away by returning a value other than 0 or -1
-      # (the driver's status 78); a halts statement with a finite exit set includes 78
-      # exactly when this list is present (`exits: any` allows every status)
+      # (the driver's status 78). An explicit list of halts exit statuses includes 78
+      # exactly when the harness lists rejects. Both exits: any and exits: count allow 78
+      # independently of this list. In counting mode 78 can be an allocation count.
       rejects: {type: list, items: {type: ref, name: reject}, min: 1, optional: true}
       # whether code linked into the binary can end a failed check with another status (docs/facts.md,
       # "Failure handlers"): none, present or unknown.  Absent is unknown.  Only none lets a statement prove a check.
@@ -71,6 +72,34 @@ defs:
         type: map
         keys: statement-name
         values: {type: ref, name: statement}
+      # The harness's own model (OSSV-775): its unit is checked at this semantics and in this checker in place of its
+      # project's (the project.yaml's own, else release.yaml's semantics and images.checker; tools/oft/unitmodel.py is
+      # the reader of the two that resolves a unit's model, and tools/oft/ci/model-projects.py, which lists the files
+      # whose blocks moved, and ossv-gate publish read them on their own).  Both or neither, as the file's last two
+      # top-level entries (lint, model-field), in project.yaml's form: semantics has release.yaml's form, and its name
+      # is release.yaml's (the same package at another commit); images holds the checker alone, since the runner stays
+      # release.yaml's.  A release keeps the two blocks of each harness.yaml it publishes while their model commit is
+      # public (OSSV-798); docs/checking.md, "A project or a harness at its own model", gives the form and its place
+      semantics: {type: ref, name: semantics, optional: true}
+      images:
+        type: object
+        optional: true
+        fields:
+          checker: {type: image}      # Rocq and the model at semantics.commit (toolchain/checker.Dockerfile)
+
+  # release.yaml's semantics (schemas/release.yaml, release.semantics), copied, since a schema names no definition of
+  # another file (schema.py); test_unitmodel holds each copy equal to it
+  semantics:
+    type: object
+    fields:
+      # the model's opam package, which dune-project depends on
+      name: {type: str, pattern: '^[a-z][a-z0-9-]*$'}
+      version: {type: str, pattern: '^[0-9A-Za-z][0-9A-Za-z.+-]*$'}
+      repository: {type: const, value: https://github.com/theorem-labs/rocq-linux-process-semantics}
+      commit: {type: commit}
+      # the model is public at that commit, even while its version is still "unreleased"; not part of any
+      # fingerprint (only version is), so publishing the model leaves every statement and proof as it is
+      published: {type: bool, optional: true}
 
   origin_ref:
     type: object
@@ -251,22 +280,26 @@ defs:
       shape: {type: str, pattern: '^[a-z][a-z0-9_]*$', optional: true}   # redundant; if given, must be the one the fields give
       env: {type: enum, values: [may_fail, alloc_forced_only, forced_only], optional: true}   # redundant, likewise
       builds: {type: list, items: {type: build-name}, min: 1}
-      # what the environment may refuse: budget (halts: only what the memory
-      # budget forces), may-fail (any call, at any time), alloc-forced-only
-      # (any call, but memory only when the budget is spent or no address range
-      # is free).  Every kind has one but classifier-total, classifier-maybe and classifier-bound, whose terms name
+      # what the environment may refuse: budget (halts: only what the process state forces, with no memory
+      # refusal for exceeding the budget), may-fail (any call, at any time), alloc-forced-only (any call,
+      # but memory only when the budget is spent or no address range is free).
+      # Every kind has one but classifier-total, classifier-maybe and classifier-bound, whose terms name
       # no build, which refuse it (shapes.py)
       reading: {type: enum, values: [budget, may-fail, alloc-forced-only], optional: true}
-      exits: {type: union, of: [{type: const, value: any}, {type: list, items: {type: int, min: 0, max: 255}, min: 1}], optional: true}
+      # Halts: any allows every exit status. The explicit lists are [0, 2], [0, 2, 78] and [0, 2, 3].
+      # For a scripted driver (entry target_run, reading budget), [0, 2, 3] covers inputs outside counting
+      # mode. Its required counting twin uses count and allows statuses 0 through 251 on inputs requesting that mode.
+      exits: {type: union, of: [{type: const, value: any}, {type: const, value: count}, {type: list, items: {type: int, min: 0, max: 255}, min: 1}], optional: true}
       budgets: {type: enum, values: [standard, asan], optional: true}   # agreement only; absent when project.yaml budgets.agrees sets a pair for its sanitizer
       abort: {type: enum, values: [error, signal], optional: true}      # agreement only; default error
       machine: {type: enum, values: [rv64g, rv64gc], optional: true}    # pair statements; default rv64g
-      # a second statement beside its first (the statement the same kind,
-      # builds and reading name without a twin), and how it differs from it:
-      # any-exit (halts: exits any, beside a finite set) or alloc-forced-only
-      # (agreement: read alloc-forced-only, beside may-fail); its name is its
-      # first's name + _any_exit or _alloc_forced_only (tools/oft/names.py)
-      twin: {type: enum, values: [any-exit, alloc-forced-only], optional: true}
+      # A twin's name appends a suffix to its first statement's name (tools/oft/names.py).
+      # any-exit appends _any_exit: the first halts statement allows a finite set of statuses. Its twin
+      # allows any status for the same build and reading, on all input modes.
+      # alloc-forced-only appends _alloc_forced_only: the same agreement pair restricts memory refusals
+      # to forced ones, where its first statement uses may-fail.
+      # counting appends _counting: together with the first statement it covers both input modes of the scripted driver.
+      twin: {type: enum, values: [any-exit, alloc-forced-only, counting], optional: true}
       # halts only: whether a check of the harness that ends the process on
       # failure is excluded by this statement; recomputed and compared
       binds_checks: {type: bool, optional: true}
@@ -286,6 +319,8 @@ defs:
     type: object
     fields:
       build: {type: build-name}                       # the build that was run
+      # A witness of either half of a scripted halts statement must give input_hex. A file requests
+      # counting mode when it has at least two bytes and bit 7 of its second byte is set.
       input_hex: {type: str, pattern: '^([0-9a-f]{2})*$', max: 512, optional: true}   # the whole input file
       input: {type: object, optional: true, fields: {bytes: {type: int, min: 1}, sha256: {type: sha256}}}  # or, when longer
       refused:                                        # absent: nothing was refused
@@ -305,7 +340,8 @@ defs:
       runner: {type: str, max: 80}                    # what ran it, e.g. "qemu-riscv64 10.0.11"
 
   # path: refused-by-driver (argv has no input file name, so the driver exits 2) or reaches-harness (the driver calls
-  # the harness on the file)
+  # the harness on the file). An instance proof for a split halts statement must also establish that the launch
+  # selects its input mode. With no file argument, refused-by-driver is outside counting mode.
   instance:
     type: object
     fields:

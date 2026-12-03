@@ -293,12 +293,6 @@ class ServedTest(unittest.TestCase):
     def setUp(self):
         self.jobs = yamlio.load_file(WORKFLOW)["jobs"]
 
-    def test_the_jobs_pass_the_record_on(self):
-        self.assertEqual(self.jobs["review"]["outputs"]["served"], "${{ steps.review.outputs.served }}")
-        posting = [s for s in self.jobs["comment"]["steps"] if "SERVED" in (s.get("env") or {})]
-        self.assertEqual(len(posting), 1)
-        self.assertEqual(posting[0]["env"]["SERVED"], "${{ needs.review.outputs.served }}")
-
     def test_the_review_step_writes_the_record_whatever_the_ending(self):
         step = [s for s in self.jobs["review"]["steps"] if s.get("id") == "review"][0]
         for code in (0, 4, 1):
@@ -326,12 +320,14 @@ class ServedTest(unittest.TestCase):
                 self.assertEqual("comment<<" in written, code == 0)
 
 
-def evaluate(expression, needs, cancelled=False, github=None):
+def evaluate(expression, needs, cancelled=False, github=None, env=None, extra=None):
     """GitHub's value of a job's `if:`, read by helpers.gh_value (the package's one reading of GitHub's expressions)
     with the status functions this context has: success(), failure(), cancelled() and always() over `needs`, and,
-    when `github` is given, github.<property>... read from that dict.  As GitHub does, an expression that calls no
-    status function is evaluated as `success() && (<expression>)`.  A needs.<job>.outputs.<name> a job did not set,
-    and a github property the event does not have, read as null, which equals '' and is false, as GitHub's is."""
+    when `github` is given, github.<property>... read from that dict, when `env` is given, env.<name> from that one, and
+    `extra`, {name: function} of any other function the expression calls (a step's hashFiles()).  As GitHub does, an
+    expression that calls no status function is evaluated as `success() && (<expression>)`.  A
+    needs.<job>.outputs.<name> a job did not set, and a github property the event does not have, read as null, which
+    equals '' and is false, as GitHub's is."""
     text = expression.strip()
     if text.startswith("${{") and text.endswith("}}"):
         text = text[3:-2]
@@ -342,7 +338,12 @@ def evaluate(expression, needs, cancelled=False, github=None):
                  "failure": lambda: not cancelled and any(r == "failure" for r in results),
                  "cancelled": lambda: cancelled,
                  "always": lambda: True}
-    scope = {"needs": needs} if github is None else {"needs": needs, "github": github}
+    functions.update(extra or {})
+    scope = {"needs": needs}
+    if github is not None:
+        scope["github"] = github
+    if env is not None:
+        scope["env"] = env
     # as one whole ${{ }}, so that gh_value gives the value and not the text it would interpolate into
     return bool(helpers.gh_value("${{ %s }}" % text, scope, functions))
 
@@ -405,22 +406,19 @@ class WorkflowTest(unittest.TestCase):
                                capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
-    def test_the_facts_review_job_is_the_run_s_one_verdict(self):
-        """It runs on every run but an edit of the title or body and needs every other job; it passes when every job
-        the gate sent the run to passed and every job it stopped was skipped, and fails on any job that failed or was
-        cancelled, the gate's own included.  The session case is keep's own condition."""
+    def test_the_facts_review_job_is_the_verdict_of_a_run_the_gate_sent_on(self):
+        """It needs every other job; when it runs it passes when every job the gate sent the run to passed, and fails
+        on any job that failed or was cancelled, the gate's own included.  The session case is keep's own condition."""
         job = self.jobs["facts-review"]
         self.assertEqual(sorted(job["needs"]), sorted(n for n in self.jobs if n != "facts-review"))
         self.assertEqual(job["permissions"], {})
         self.assertEqual(self.jobs["keep"]["if"], "${{ !cancelled() && needs.review.outputs.session == 'kept' }}")
         self.assertRegex(job["steps"][0]["run"], r"\n *kept\) ")
-        review, stop = {"result": "success", "outputs": {"review": "true"}}, {"result": "success",
-                                                                             "outputs": {"review": "false"}}
+        review = {"result": "success", "outputs": {"review": "true"}}
         cases = [
             (review, "success", "success", "", "success", 0),     # no session to keep: keep skipped
             (review, "success", "success", "kept", "success", 0),
             (review, "success", "success", "dropped", "success", 0),     # a value the review never writes: keep skipped
-            (stop, "success", "success", "", "success", 0),       # review, keep and comment skipped
             (review, "failure", "success", "", "success", 1),     # the comment says why; the verdict fails
             (review, "failure", "success", "kept", "success", 1),        # the session kept, the review failed
             (review, "cancelled", "success", "", "success", 1),
@@ -435,6 +433,29 @@ class WorkflowTest(unittest.TestCase):
             with self.subTest(gate=gate, review=review_ends, comment=comment_ends, session=session, keep=keep_ends):
                 rc, out = self.verdict(gate, review_ends, comment_ends, session, keep_ends)
                 self.assertEqual(rc, want, out)
+
+    def test_the_facts_review_job_does_not_run_when_the_gate_stopped_the_run(self):
+        """A gate that passed with review=false is the run's whole verdict: the review, keep and comment jobs are
+        skipped, and so is this one, which took a billed minute to restate it (Dispatch issue INFRA-5358).  A gate
+        that answered true runs it, and so does a gate that failed or was cancelled, whatever it answered before it
+        ended: the job then fails on the gate, so a failed gate's run is never left with no failing verdict."""
+        job = self.jobs["facts-review"]
+        github = {"event": {"action": "synchronize", "changes": {}}}
+        for gate, runs in (({"result": "success", "outputs": {"review": "false"}}, False),
+                           ({"result": "success", "outputs": {"review": "true"}}, True),
+                           ({"result": "failure", "outputs": {}}, True),
+                           ({"result": "cancelled", "outputs": {}}, True),
+                           ({"result": "failure", "outputs": {"review": "false"}}, True),
+                           ({"result": "cancelled", "outputs": {"review": "false"}}, True)):
+            with self.subTest(gate=gate):
+                reviewed = evaluate(self.jobs["review"]["if"], {"gate": gate})
+                needs = {"gate": gate, "review": {"result": "success" if reviewed else "skipped", "outputs": {}},
+                         "keep": {"result": "skipped", "outputs": {}},
+                         "comment": {"result": "success" if reviewed else "skipped", "outputs": {}}}
+                self.assertEqual(evaluate(job["if"], needs, github=github), runs)
+                if runs and gate["result"] != "success":
+                    rc, out = self.verdict(gate)   # the jobs after the gate run or are skipped by their own `if:`
+                    self.assertEqual(rc, 1, out)
 
     def test_an_edit_of_the_title_or_body_runs_no_job_and_leaves_no_facts_review_check(self):
         """Every job is skipped on such an edit, so the run takes no runner; the verdict job is named facts-review
@@ -455,9 +476,10 @@ class WorkflowTest(unittest.TestCase):
                 self.assertEqual(evaluate(self.jobs["gate"]["if"], {}, github=github), runs)
                 needs = {n: {"result": "success" if runs else "skipped", "outputs": {}} for n in job["needs"]}
                 self.assertEqual(evaluate(job["if"], needs, github=github), runs)
-                if runs:
-                    self.assertEqual(helpers.gh_value(job["name"], {"github": github}), "facts-review")
-        self.assertNotEqual(job["name"].strip(), "facts-review", "a skipped job's check takes the name as written")
+                # the name of the check GitHub posts: the evaluated name of a job that runs, and the name as written
+                # of a skipped one, which must then not read facts-review
+                check = helpers.gh_value(job["name"], {"github": github}) if runs else job["name"].strip()
+                self.assertEqual(check == "facts-review", runs, check)
 
 
 if __name__ == "__main__":

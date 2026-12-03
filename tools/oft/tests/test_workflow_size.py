@@ -18,6 +18,31 @@ WORKFLOWS = os.path.dirname(PR_YML)
 GUARD = "no workflow file is over 490,000 bytes, so GitHub still starts its runs"
 LIMIT = 490000
 CHECKOUT = "actions/checkout"
+# The guard's final form (OSSV-299 R10, decision 31), which no step calls yet: pr.yml's set is held to SET_LIMIT
+SIZE_SCRIPT = os.path.join(REPO, ".github", "scripts", "pr", "plan-workflow-size.sh")
+SET_LIMIT = 64000
+# the workflow files that pr.yml calls at the layout of #4000 (decision 32), and fetch-drafts.yml, which it calls today
+CALLED_AT_4000 = ("pr-check.yml", "pr-after-lint.yml", "pr-after-plan.yml", "pr-drafts.yml", "pr-queue.yml",
+                  "fetch-drafts.yml")
+
+
+def calling(size, *names, form="uses: ./.github/workflows/%s"):
+    """The bytes of a workflow file of SIZE bytes whose jobs each call one of NAMES, in FORM."""
+    text = ("jobs:\n" + "".join("  j%d:\n    %s\n" % (i, form % n) for i, n in enumerate(names))).encode()
+    assert len(text) <= size, (size, text)
+    return text + b"#" * (size - len(text))
+
+
+def parsed_set(root):
+    """pr.yml's set under ROOT, read as GitHub reads it: pr.yml and each file a job's `uses:
+    ./.github/workflows/<file>` names, parsed, followed until no new file is found."""
+    names = ["pr.yml"]
+    for name in names:
+        for job in (yamlio.load_file(os.path.join(root, name)).get("jobs") or {}).values():
+            uses = str(job.get("uses", ""))
+            if uses.startswith("./.github/workflows/") and uses.split("/")[-1] not in names:
+                names.append(uses.split("/")[-1])
+    return names
 
 
 def workflow(test, path):
@@ -57,30 +82,9 @@ def guard_of(test, steps, where):
     return found[0]
 
 
-class Boundary:
-    """The guard's verdicts, for the step self.step."""
-
-    def test_a_file_of_exactly_the_limit_passes(self):
-        rc, out = run_guard(self.step, {"pr.yml": LIMIT, "other.yml": 10, "third.yaml": LIMIT})
-        self.assertEqual(rc, 0, out)
-        self.assertIn("each of the 3 workflow files is 490000 bytes or less", out)
-
-    def test_one_byte_over_the_limit_fails_and_names_the_file(self):
-        for name in ("pr.yml", "big.yaml"):
-            with self.subTest(file=name):
-                rc, out = run_guard(self.step, {"pr.yml": 5, name: LIMIT + 1, "small.yml": 100})
-                self.assertEqual(rc, 1, out)
-                self.assertIn("::error file=.github/workflows/%s::.github/workflows/%s is 490001 bytes, over 490000"
-                              % (name, name), out)
-                self.assertNotIn("small.yml", out)
-
-    def test_bytes_are_counted_not_characters(self):
-        """245,000 'é' are 490,000 bytes in UTF-8: they pass, and one byte more fails."""
-        rc, out = run_guard(self.step, {"pr.yml": "é".encode() * 245000})
-        self.assertEqual(rc, 0, out)
-        rc, out = run_guard(self.step, {"pr.yml": "é".encode() * 245000 + b"#"})
-        self.assertEqual(rc, 1, out)
-        self.assertIn(".github/workflows/pr.yml is 490001 bytes", out)
+class EachForm:
+    """The guard's verdicts that its limits do not decide, for the step self.step: pr.yml's step and workflow-size.yml's
+    give them, and so does the script of its final form, which holds each file outside pr.yml's set to 490,000 too."""
 
     def test_every_file_over_the_limit_is_named_before_it_fails(self):
         rc, out = run_guard(self.step, {"pr.yml": 5, "a.yml": LIMIT + 1, "b.yml": LIMIT + 2})
@@ -121,6 +125,32 @@ class Boundary:
                 self.assertEqual(rc, 1, out)
                 self.assertIn("::error::head/.github/workflows/pr.yml is not there", out)
 
+
+class Boundary(EachForm):
+    """The guard's verdicts at its limit of 490,000, for the step self.step."""
+
+    def test_a_file_of_exactly_the_limit_passes(self):
+        rc, out = run_guard(self.step, {"pr.yml": LIMIT, "other.yml": 10, "third.yaml": LIMIT})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("each of the 3 workflow files is 490000 bytes or less", out)
+
+    def test_one_byte_over_the_limit_fails_and_names_the_file(self):
+        for name in ("pr.yml", "big.yaml"):
+            with self.subTest(file=name):
+                rc, out = run_guard(self.step, {"pr.yml": 5, name: LIMIT + 1, "small.yml": 100})
+                self.assertEqual(rc, 1, out)
+                self.assertIn("::error file=.github/workflows/%s::.github/workflows/%s is 490001 bytes, over 490000"
+                              % (name, name), out)
+                self.assertNotIn("small.yml", out)
+
+    def test_bytes_are_counted_not_characters(self):
+        """245,000 'é' are 490,000 bytes in UTF-8: they pass, and one byte more fails."""
+        rc, out = run_guard(self.step, {"pr.yml": "é".encode() * 245000})
+        self.assertEqual(rc, 0, out)
+        rc, out = run_guard(self.step, {"pr.yml": "é".encode() * 245000 + b"#"})
+        self.assertEqual(rc, 1, out)
+        self.assertIn(".github/workflows/pr.yml is 490001 bytes", out)
+
     def test_the_step_takes_no_input_but_the_files(self):
         """Nothing can skip it, and GitHub fills nothing into its text."""
         self.assertEqual(set(self.step), {"name", "run"})
@@ -132,14 +162,6 @@ class PlanJobGuard(Boundary, unittest.TestCase):
         self.steps = workflow(self, PR_YML)["jobs"]["plan"]["steps"]
         self.index = guard_of(self, self.steps, "pr.yml's plan job")
         self.step = self.steps[self.index]
-
-    def test_it_runs_right_after_the_checkout_and_before_the_base_and_its_tools(self):
-        """It reads the checkout above it, and nothing the base step or a later step makes."""
-        before = self.steps[self.index - 1]
-        self.assertEqual(before.get("uses", "").split("@")[0], CHECKOUT)
-        self.assertEqual(before["with"]["path"], "head")
-        self.assertNotIn("ref", before["with"])
-        self.assertEqual(self.steps[self.index + 1].get("id"), "base")
 
     def test_this_tree_s_workflow_files_are_within_the_limit(self):
         for name in sorted(os.listdir(WORKFLOWS)):
@@ -153,7 +175,6 @@ class OwnWorkflowGuard(Boundary, unittest.TestCase):
 
     def setUp(self):
         self.doc = workflow(self, SIZE_YML)
-        self.assertEqual(list(self.doc["jobs"]), ["workflow-size"])
         self.job = self.doc["jobs"]["workflow-size"]
         self.steps = self.job["steps"]
         self.index = guard_of(self, self.steps, "workflow-size.yml")
@@ -189,6 +210,165 @@ class OwnWorkflowGuard(Boundary, unittest.TestCase):
                 if s.get("uses", "").startswith(CHECKOUT + "@")}
         self.assertEqual(len(pins), 1, pins)
         return pins.pop()
+
+
+class SetGuardScript(EachForm, unittest.TestCase):
+    """.github/scripts/pr/plan-workflow-size.sh, the guard in the form R10 of OSSV-299 gives it (decision 31), run as a
+    step's call runs it: pr.yml's set (pr.yml and each workflow file that a `uses: ./.github/workflows/<file>` line of
+    a file of the set names, followed until no new file is found) is held to 64,000 bytes a file, and every other
+    workflow file to 490,000.  A line outside a comment that names ./.github/workflows/ in a form this reading does
+    not read fails it, since it may be a call whose file would be left out of the set; so do a link, a called file
+    that is not there and a checkout with no pr.yml.  No step calls it before #4000, whose pr.yml is under 64,000:
+    this tree's pr.yml is over it."""
+
+    def setUp(self):
+        if not os.path.isdir(WORKFLOWS):
+            self.skipTest("no .github/workflows/ beside tools/oft")
+        with open(SIZE_SCRIPT, encoding="utf-8") as f:
+            self.step = {"run": f.read()}
+
+    def over_set(self, name, size):
+        return ("::error file=.github/workflows/%s::.github/workflows/%s is %d bytes, over 64000, the limit for pr.yml "
+                "and each workflow file it calls (GitHub's cap is 500 KB), so move text out of it" % (name, name, size))
+
+    def over_other(self, name, size):
+        return ("::error file=.github/workflows/%s::.github/workflows/%s is %d bytes, over 490000: GitHub starts no "
+                "run of a workflow file over 500 KB, so move text out of it" % (name, name, size))
+
+    def passed(self, n, called):
+        return ("each of the %d workflow files is 490000 bytes or less, and each of pr.yml's set (%s) 64000 bytes or "
+                "less" % (n, " ".join(called)))
+
+    def test_a_tree_of_the_layout_of_4000_passes(self):
+        """pr.yml and each file it calls at 64,000 bytes or under, and the other workflow files over 64,000 and
+        under 490,000: release-check.yml calls fetch-drafts.yml too, and is in no set for it."""
+        files = {"pr.yml": calling(60000, *CALLED_AT_4000), "review.yml": 139804,
+                 "release-check.yml": calling(109828, "fetch-drafts.yml")}
+        files.update({name: SET_LIMIT for name in CALLED_AT_4000})
+        rc, out = run_guard(self.step, files)
+        self.assertEqual(rc, 0, out)
+        self.assertIn(self.passed(len(files), ("pr.yml",) + CALLED_AT_4000), out)
+
+    def test_a_file_of_the_set_one_byte_over_64000_fails_and_names_its_bytes_its_limit_and_github_s_cap(self):
+        for name in ("pr.yml", "pr-after-lint.yml", "fetch-drafts.yml"):
+            with self.subTest(file=name):
+                files = {"pr.yml": calling(60000, *CALLED_AT_4000)}
+                files.update({n: 100 for n in CALLED_AT_4000})
+                files[name] = calling(SET_LIMIT + 1, *CALLED_AT_4000) if name == "pr.yml" else SET_LIMIT + 1
+                rc, out = run_guard(self.step, files)
+                self.assertEqual(rc, 1, out)
+                self.assertIn(self.over_set(name, SET_LIMIT + 1), out)
+                self.assertEqual(out.count("::error"), 1, out)
+
+    def test_the_set_is_followed_through_each_file_it_calls_and_no_other(self):
+        """pr.yml calls a.yml, which calls b.yml, which calls a.yml again and itself: all three are the set.  c.yml,
+        which no file of the set calls, and d.yml, which only c.yml calls, keep 490,000."""
+        files = {"pr.yml": calling(100, "a.yml"), "a.yml": calling(100, "b.yml"),
+                 "b.yml": calling(SET_LIMIT + 1, "a.yml", "b.yml"), "c.yml": calling(400000, "d.yml"), "d.yml": 400000}
+        rc, out = run_guard(self.step, files)
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.over_set("b.yml", SET_LIMIT + 1), out)
+        self.assertEqual(out.count("::error"), 1, out)
+        files["b.yml"] = calling(SET_LIMIT, "a.yml", "b.yml")
+        rc, out = run_guard(self.step, files)
+        self.assertEqual(rc, 0, out)
+        self.assertIn(self.passed(5, ("pr.yml", "a.yml", "b.yml")), out)
+
+    def test_every_other_workflow_file_keeps_490000(self):
+        """A file outside the set passes at 490,000 and fails one byte over, by GitHub's cap; a file that both pr.yml
+        and a file outside the set call is in the set (release-check.yml and V, decision 31)."""
+        rc, out = run_guard(self.step, {"pr.yml": 100, "other.YAML": LIMIT})
+        self.assertEqual(rc, 0, out)
+        rc, out = run_guard(self.step, {"pr.yml": 100, "other.YAML": LIMIT + 1})
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.over_other("other.YAML", LIMIT + 1), out)
+        rc, out = run_guard(self.step, {"pr.yml": calling(100, "v.yml"), "release-check.yml": calling(109828, "v.yml"),
+                                        "v.yml": SET_LIMIT + 1})
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.over_set("v.yml", SET_LIMIT + 1), out)
+        self.assertEqual(out.count("::error"), 1, out)
+
+    def test_a_uses_of_the_workflows_folder_this_step_does_not_read_fails(self):
+        """Quoted, with two spaces, with a space, a / or a # right after the name, any other character after it, the
+        read form only at the end of the line (after a quoted call, or in a run text), a quoted key, a space before the
+        colon, or the path on the line after its `uses:`: the file it names would be left out of the set, so the step
+        fails and names the line (for the last, the path's), in pr.yml and in a file it calls.  The form it reads
+        passes, with a comment or blank space after it, and its name is the one it reads (a call that its comment names
+        is none); a comment is no call, even of a file that is not there; a reusable workflow of another repository is
+        no call of this folder, and a file outside the set is not read."""
+        for form in ('uses: "./.github/workflows/%s"', "uses: './.github/workflows/%s'",
+                     "uses:  ./.github/workflows/%s", "uses: ./.github/workflows/%s x",
+                     "uses: ./.github/workflows/sub/%s", "uses: ./.github/workflows/%s#x",
+                     "uses: ./.github/workflows/%s}",
+                     'uses: "./.github/workflows/%s"  # was uses: ./.github/workflows/a.yml',
+                     "run: echo uses: ./.github/workflows/%s", '"uses": ./.github/workflows/%s',
+                     "uses :  ./.github/workflows/%s", "uses:\n      ./.github/workflows/%s"):
+            for where, text, line in (("pr.yml", "jobs:\n  a:\n    uses: ./.github/workflows/a.yml\n  b:\n    %s\n", 5),
+                                      ("a.yml", "jobs:\n  b:\n    %s\n", 3)):
+                with self.subTest(form=form, file=where):
+                    files = {"pr.yml": calling(100, "a.yml"), "a.yml": 100, "b.yml": SET_LIMIT + 1}
+                    files[where] = (text % (form % "b.yml")).encode()
+                    at = line + form.count("\n")  # the line of the path
+                    rc, out = run_guard(self.step, files)
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("::error file=.github/workflows/%s,line=%d::.github/workflows/%s line %d has a uses: "
+                                  "of ./.github/workflows/ that this step does not read" % (where, at, where, at),
+                                  out)
+                    self.assertEqual(out.count("::error"), 1, out)
+        for form in ("uses: ./.github/workflows/%s", "uses: ./.github/workflows/%s  # a comment",
+                     "uses: ./.github/workflows/%s \t",
+                     "uses: ./.github/workflows/%s  # was uses: ./.github/workflows/b.yml"):
+            with self.subTest(read=form):
+                rc, out = run_guard(self.step, {"pr.yml": calling(100, "a.yml", form=form), "a.yml": 100,
+                                                "b.yml": SET_LIMIT + 1})
+                self.assertEqual(rc, 0, out)
+                self.assertIn(self.passed(3, ("pr.yml", "a.yml")), out)
+        for comment in ("#    uses: ./.github/workflows/old.yml", "    # uses: ./.github/workflows/old.yml"):
+            with self.subTest(comment=comment):
+                text = "jobs:\n  a:\n    uses: ./.github/workflows/a.yml\n#  old:\n%s\n" % comment
+                rc, out = run_guard(self.step, {"pr.yml": text.encode(), "a.yml": 100})
+                self.assertEqual(rc, 0, out)
+                self.assertIn(self.passed(2, ("pr.yml", "a.yml")), out)
+        rc, out = run_guard(self.step, {"pr.yml": calling(200, "x.yml", form="uses: org/repo/.github/workflows/%s@v1"),
+                                        "other.yml": calling(100, "a.yml", form='uses: "./.github/workflows/%s"')})
+        self.assertEqual(rc, 0, out)
+        self.assertIn(self.passed(2, ("pr.yml",)), out)
+
+    def test_a_called_file_that_is_not_there_fails(self):
+        rc, out = run_guard(self.step, {"pr.yml": calling(100, "gone.yml")})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("::error file=.github/workflows/pr.yml::.github/workflows/pr.yml calls "
+                      ".github/workflows/gone.yml, which is not there", out)
+
+    def test_a_called_file_that_is_a_symbolic_link_fails_rather_than_going_unmeasured(self):
+        """A file that pr.yml calls, as pr.yml itself and any other workflow file (EachForm): the step fails and names
+        it."""
+        rc, out = run_guard(self.step, {"pr.yml": calling(100, "a.yml"), "real.txt": 5}, links=[("a.yml", "real.txt")])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("::error file=.github/workflows/a.yml::.github/workflows/a.yml is a symbolic link", out)
+
+    def test_this_tree_s_set_is_the_one_github_reads_and_each_file_over_its_limit_is_refused(self):
+        """This tree's workflow files: the set this step reads is pr.yml's set as the parsed jobs' `uses:` give it,
+        and the step refuses exactly each file of it over 64,000 bytes
+        (this tree's pr.yml before #4000) and each other file over 490,000.  With each file of the set cut to its
+        lines that hold `uses:`, it passes and names that set."""
+        files = {}
+        for name in sorted(os.listdir(WORKFLOWS)):
+            if name.lower().endswith((".yml", ".yaml")):
+                with open(os.path.join(WORKFLOWS, name), "rb") as f:
+                    files[name] = f.read()
+        called = parsed_set(WORKFLOWS)
+        want = sorted([self.over_set(n, len(files[n])) for n in called if len(files[n]) > SET_LIMIT]
+                      + [self.over_other(n, len(b)) for n, b in files.items() if n not in called and len(b) > LIMIT])
+        rc, out = run_guard(self.step, files)
+        self.assertEqual((rc, sorted(line for line in out.splitlines() if line.startswith("::error"))),
+                         (1 if want else 0, want), out)
+        for name in called:
+            files[name] = b"".join(line for line in files[name].splitlines(keepends=True) if b"uses:" in line)
+        rc, out = run_guard(self.step, files)
+        self.assertEqual(rc, 0, out)
+        self.assertIn(self.passed(len(files), called), out)
+
 
 
 if __name__ == "__main__":

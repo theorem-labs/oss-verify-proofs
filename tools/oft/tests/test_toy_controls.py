@@ -1,12 +1,7 @@
-"""The falsifiability controls (tests/toy/ebreak/) say what the generator says, for every choice it makes.
+"""The hand-written controls cover each choice the statement generator makes.
 
-tests/toy/ebreak/Statements.v is written by hand.  This test renders each of its statements with shapes.term and
-shapes.templates, requires the file to hold exactly that text, requires every choice those functions make (each halts
-reading and exit set, each agreement shape and budget pair, each bound and decidability reading and machine, each
-classifier template, each classifier statement's kind, classifier, reading and originals, with and without an input
-distribution) to have a statement there, and requires each control statement to have its Refutation.v under
-tests/proofs/toy/ebreak/ and nothing else to be there.  So a change to shapes.py that adds or moves a choice, or a
-deleted control, fails here.
+The ordinary statements and their refutations live in tests/toy/ebreak/ and tests/proofs/toy/ebreak/.
+The counting-mode split uses the same layout under tests/scripted/ because its shapes need the model's path walk.
 
 A classifier-sound statement is written with its classifier a parameter [C], in the place of the classifier image the
 generator names: the toy's classifiers give no answer, so they are sound for every property, and the control applies
@@ -16,17 +11,21 @@ import os
 import re
 import unittest
 
-from oft import names, shapes
+from oft import claims, names, shapes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 STATEMENTS = os.path.join(ROOT, "tests", "toy", "ebreak", "Statements.v")
+SPLIT_STATEMENTS = os.path.join(ROOT, "tests", "scripted", "toy", "ebreak", "Statements.v")
 PROOFS = os.path.join(ROOT, "tests", "proofs", "toy", "ebreak")
+SCRIPTED_PROOFS = os.path.join(ROOT, "tests", "scripted", "proofs", "toy", "ebreak")
 # tests/ is beside tools/, not under it; tools/oft alone, as the runner image carries it, has no tests/toy, and this
 # class says so instead of ending setUpClass in FileNotFoundError (images.yml run 42574457306, 2026-11-09).
 HAVE_STATEMENTS = os.path.exists(STATEMENTS)
 NO_STATEMENTS = "no tests/toy/ebreak/Statements.v: tools/oft without the checkout around it"
 PAIR = ["plain", "asan"]
 EXITS = {"any": "any", "ok_or_refused": [0, 2], "rejected": [0, 2, shapes.REJECTED]}
+# a scripted driver's exit sets, which take the shapes split at the counting bit and only the reading budget
+SPLIT_EXITS = {"check_failed": list(shapes.CHECK_FAILED_SET), "count": "count"}
 BUDGET_NAMES = {"standard": "standard", "asan": "asan"}
 ENV_NAMES = {"may-fail": "may_fail", "alloc-forced-only": "alloc_forced_only"}
 ORIGINALS = ("published", "unpatched")
@@ -43,6 +42,9 @@ def statements():
         for reading, stem in (("budget", "plain_halts_"), ("may-fail", "plain_halts_may_fail_")):
             name = stem + key
             out.append((name, {"kind": "halts", "builds": ["plain"], "reading": reading, "exits": exits}, name))
+    for key, exits in SPLIT_EXITS.items():
+        name = "plain_halts_" + key
+        out.append((name, {"kind": "halts", "builds": ["plain"], "reading": "budget", "exits": exits}, name))
     for (reading, abort, machine), shape in sorted(shapes.AGREEMENT.items()):
         for budgets in shapes.BUDGETS:
             name = "asan_%s_%s" % (shape, BUDGET_NAMES[budgets])
@@ -125,6 +127,8 @@ class ToyControls(unittest.TestCase):
     def setUpClass(cls):
         with open(STATEMENTS, encoding="utf-8") as f:
             cls.text = f.read()
+        with open(SPLIT_STATEMENTS, encoding="utf-8") as f:
+            cls.text += f.read()
 
     def test_each_statement_is_the_generators_rendering(self):
         for name, fields, _ in statements():
@@ -153,6 +157,10 @@ class ToyControls(unittest.TestCase):
                 else:
                     self.assertIn(definition(control, "", control_body), self.text)
 
+    def test_the_toys_scripted_shapes_are_the_templates(self):
+        with open(os.path.join(os.path.dirname(SPLIT_STATEMENTS), "ScriptedShapes.v"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), claims.scripted_shapes_v("OSSVerify", "toy", "ebreak"))
+
     def test_every_choice_of_the_generator_has_a_statement(self):
         rendered = {shapes.term(f, distribution=True)[1].split(" Images.")[0] for _, f, _ in statements()}
         for (reading, abort, machine), shape in shapes.AGREEMENT.items():
@@ -162,6 +170,10 @@ class ToyControls(unittest.TestCase):
                 self.assertIn("%s %s%s.lim_source %s.lim_target" % (shape, env, mod, mod), rendered)
         for key in shapes.EXIT_SETS:
             ex = shapes.EXIT_SETS[key]
+            if key in shapes.SPLIT_SHAPES:
+                # read budget only (shapes.term refuses may-fail for them)
+                self.assertIn("%s %s %s" % (shapes.SPLIT_SHAPES[key], shapes.HALTS_BUDGET[0], ex), rendered)
+                continue
             self.assertIn("halts_within_budget %s %s" % (shapes.HALTS_BUDGET[0], ex), rendered)
             self.assertIn("halts_may_fail %s" % ex, rendered)
         for reading in shapes.ENV:
@@ -201,10 +213,13 @@ class ToyControls(unittest.TestCase):
     def test_each_control_has_its_refutation_and_nothing_else_is_there(self):
         controls = {c for _, _, c in statements() if c} | {c for _, _, _, c in classifier_templates()}
         controls |= {c for _, _, _, c, _ in classifier_statements()}
+        split = {"plain_halts_count", "plain_halts_check_failed"}
         for c in sorted(controls):
             with self.subTest(control=c):
-                self.assertTrue(os.path.isfile(os.path.join(PROOFS, c, "Refutation.v")))
-        self.assertEqual(set(os.listdir(PROOFS)), controls)
+                folder = SCRIPTED_PROOFS if c in split else PROOFS
+                self.assertTrue(os.path.isfile(os.path.join(folder, c, "Refutation.v")))
+        self.assertEqual(set(os.listdir(PROOFS)), controls - split)
+        self.assertEqual(set(os.listdir(SCRIPTED_PROOFS)), split)
 
 
 if __name__ == "__main__":

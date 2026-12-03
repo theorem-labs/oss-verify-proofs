@@ -554,9 +554,16 @@ def _idle_problem(name, idle, sessions, checks):
     return None
 
 
-def _own(path, session, rel):
-    """The Transcript at path, whose own session id must be session, as the ledger at rel tags it."""
-    t = read_transcript(path)
+def _own(path, session, rel, copies=None):
+    """The Transcript at path, whose own session id must be session, as the ledger at rel tags it.  copies, a dict made
+    for one sum alone, maps each transcript path to the Transcript read from it: the first call for a path reads the
+    file and puts the copy in it, and each later call for that path takes that copy.  Without copies the file is read
+    at each call.  The session id is checked at each call either way."""
+    if copies is None:
+        copies = {}
+    if path not in copies:
+        copies[path] = read_transcript(path)
+    t = copies[path]
     if t.session != session:
         raise LedgerError("%s is the transcript of session %s, not of %s as %s/sessions.tsv tags it"
                           % (path, t.session, session, rel))
@@ -1253,8 +1260,11 @@ def summarize(root, change, unit=None, base=None, head="HEAD", samples=(), delet
     if problem:
         raise LedgerError(problem)
     # the fragments of one session (and the tags of one transcript, each with its window), each read after those it
-    # began before, share the ids of the entries counted; the sessions are then kept in the order they were tagged
-    read = [(n, r, _own(os.path.expanduser(r["transcript"]), r["session"], led.rel)) for n, r in enumerate(tagged)]
+    # began before, share the ids of the entries counted; the sessions are then kept in the order they were tagged;
+    # each transcript path (its row's string, ~ expanded) is read once, however many rows tag it, and only for this sum
+    copies = {}
+    read = [(n, r, _own(os.path.expanduser(r["transcript"]), r["session"], led.rel, copies))
+            for n, r in enumerate(tagged)]
     seen, built = collections.defaultdict(set), {}
     for n, r, t in sorted(read, key=lambda nrt: (_logical(nrt[1]["transcript"]), _began(nrt[2]), nrt[0])):
         built[n] = Session(r, t, seen[_logical(r["transcript"])])

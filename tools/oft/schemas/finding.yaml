@@ -6,6 +6,8 @@
 # Each run is one build on input.bin or control.bin, as `oft check --parts findings` makes it: its exit status as a
 # shell reports it, the signal that ended it, and the SHA-256 of its stdout and of its stderr.  `oft check --parts
 # findings --record` prints the input and control of a finding that has none yet.
+# For a scripted halts statement split by counting mode, an input.bin that shows it false and the control.bin
+# must both select the statement's mode. A pruned finding's input no longer shows the named statements false.
 tag: oss-fuzz-theorems/finding/1
 root: {type: ref, name: finding}
 defs:

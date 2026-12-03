@@ -527,7 +527,7 @@ class TheRule(unittest.TestCase):
         self.assertGreater(passed, 20)
 
     def test_every_shared_generated_file_is_passed_over(self):
-        """paths.SHARED: .github/workflows/index.yml renders them after each merge and no key holds them
+        """paths.SHARED: no pull request carries them, and no key holds them
         (test_keys.test_the_shared_generated_files_are_in_no_key)."""
         for pattern in paths.SHARED:
             rel = pattern.replace("{project}", "zlib").replace("*", "x")

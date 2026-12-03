@@ -17,16 +17,18 @@ import sys
 import tempfile
 import textwrap
 import time
+import types
 import unittest
 from unittest import mock
 
-from oft import (check, deviation, facts, generate, layout, lint, names, nsrename, paths, port, shapes, symbols, urls,
-                 yamlio)
-from oft.tests import helpers
-from oft.tests.helpers import (FIXTURE_RECIPE, NEXT_RECIPE, OTHER_OWN_RECIPE, OWN_RECIPE, REPO, Tree, add_build_record,
-                               add_findings,
+from oft import (check, deviation, disclosure, facts, generate, layout, lint, names, nsrename, paths, port,
+                 release_tree, rules, schema, shapes, symbols, unitmodel, urls, yamlio)
+from oft.tests import helpers, test_release_tree
+from oft.tests.helpers import (FIXTURE, FIXTURE_RECIPE, NEXT_RECIPE, OTHER_OWN_RECIPE, OWN_RECIPE, REPO, Tree, TreeCopy,
+                               add_build_record, add_findings, archive_pins,
                                build_record, edit, errors, git_repo, later_release, older_shape, own_recipe, port_built,
-                               recipe_file, recipe_only_rebuild, recount, rename_namespace, rules_of, tree)
+                               recipe_built_zlib, recipe_file, recipe_only_rebuild, recount, rename_namespace, rules_of,
+                               tree)
 from oft.tests.test_classifier_images import with_images
 from oft.tests.test_deviation import NO_TLS, PIN, write_release
 from oft.tests.test_facts_review_gate import evaluate
@@ -34,6 +36,9 @@ from oft.tests.test_layout import old_layout_tree
 from oft.tests.test_release_tree import add_proof, copy_harness
 
 INTERNAL = "theorem-labs/oss-verify-proofs" + "-internal"
+PUBLIC = "theorem-labs/oss-verify-proofs"
+# pr.yml's job that calls the model gateway's jobs (gateway-model-group.yml): in a merge queue group alone
+GATEWAY_MODEL_JOB = "gateway_model"
 
 
 def pr_yml_jobs(test):
@@ -104,10 +109,7 @@ class TestsJobCheckout(unittest.TestCase):
               " && (github.event_name != 'pull_request' || github.event.pull_request.base.ref != 'main'"
               " || github.repository == 'theorem-labs/oss-verify-proofs')")
     SPARSE = ("filter", "sparse-checkout-cone-mode", "sparse-checkout")
-    # the condition of the checkouts for the publishing tools' tests: they run only where tools/publish/tests is
-    PUBLISH_TESTS = "hashFiles('head/tools/publish/tests/*.py') != ''"
     INTERNAL = "theorem-labs/oss-verify-proofs" + "-internal"   # split, as line 30 is: the private-data rule
-    PUBLIC = "theorem-labs/oss-verify-proofs"
     #: (the github context, what it is) over every event, base and repository the workflow runs on
     WHERE = (({"event_name": "pull_request", "repository": INTERNAL,
                "event": {"pull_request": {"base": {"ref": "main"}}}}, "a pull request into this main, queued"),
@@ -132,21 +134,22 @@ class TestsJobCheckout(unittest.TestCase):
         self.assertEqual(" ".join(self.jobs["tests"]["runs-on"].split()),
                          "${{ %s && 'ubuntu-24.04-16core' || 'ubuntu-24.04' }}" % self.LINTED)
 
+    def head_checkouts_run(self, job, needs, github):
+        """The checkouts of `job` into head, the change's own path, that run for these needs and this github context.
+        A checkout into a path of its own (the publishing tools' reviewed ofts, the released units tools/budgetwit's
+        tests read) is apart; one into head with no `if:` would run beside the others: s["if"] fails on it rather than
+        counting it."""
+        return [s["with"] for s in self.checkouts(job)
+                if s["with"].get("path") == "head" and evaluate(s["if"], needs, github=github)]
+
     def test_the_whole_tree_is_checked_out_exactly_when_it_is_linted(self):
         plan = next(s["with"] for s in self.checkouts(self.jobs["plan"]) if "sparse-checkout" in s["with"])
         self.assertEqual(plan["sparse-checkout"].split(), ["/*", "!/proofs/*/*/lib/", "!/projects/*/*/proofs/lib/"])
-        # the publishing tools' checkouts carry PUBLISH_TESTS, each into a path of its own, never head
-        tree, publish = [], []
-        for s in self.checkouts(self.jobs["tests"]):
-            (publish if s.get("if") == self.PUBLISH_TESTS else tree).append(s)
-        for s in publish:
-            self.assertNotEqual(s["with"]["path"], "head")
         for github, what in self.WHERE:
             for value in ("true", "false", ""):
                 needs = {"plan": {"result": "success", "outputs": {"repository_lint": value}},
                          "lint": {"result": "success"}}
-                # a checkout with no `if:` would run beside the others: s["if"] fails on it rather than counting it
-                ran = [s["with"] for s in tree if evaluate(s["if"], needs, github=github)]
+                ran = self.head_checkouts_run(self.jobs["tests"], needs, github)
                 with self.subTest(where=what, repository_lint=value):
                     self.assertEqual(len(ran), 1, "exactly one checkout runs")
                     self.assertEqual((ran[0]["path"], ran[0]["persist-credentials"]), ("head", False))
@@ -155,6 +158,17 @@ class TestsJobCheckout(unittest.TestCase):
                     else:
                         self.assertEqual({k: ran[0].get(k) for k in self.SPARSE}, {k: plan[k] for k in self.SPARSE})
 
+    def test_a_second_checkout_into_the_head_s_own_path_is_counted(self):
+        """Only a checkout into a path of its own is apart: a second one into head runs beside the change's checkout
+        and is counted, so the test above fails on it."""
+        steps = self.jobs["tests"]["steps"]
+        needs = {"plan": {"result": "success", "outputs": {"repository_lint": "false"}}, "lint": {"result": "success"}}
+        github = self.WHERE[0][0]
+        self.assertEqual(len(self.head_checkouts_run({"steps": steps}, needs, github)), 1)
+        sparse = next(s for s in self.checkouts({"steps": steps})
+                      if s["with"].get("path") == "head" and "sparse-checkout" in s["with"])
+        self.assertEqual(len(self.head_checkouts_run({"steps": steps + [sparse]}, needs, github)), 2)
+
     def test_only_a_pull_request_a_queue_checks_again_leaves_the_whole_tree_lint_test_to_it(self):
         """Everywhere else the change can reach a main without a group of its own, so the test runs here."""
         needs = {"plan": {"result": "success", "outputs": {"repository_lint": "true"}},
@@ -162,7 +176,7 @@ class TestsJobCheckout(unittest.TestCase):
         for github, what in self.WHERE:
             queued = (github["event_name"] == "pull_request"
                       and github["event"]["pull_request"]["base"]["ref"] == "main"
-                      and github["repository"] != self.PUBLIC)
+                      and github["repository"] != PUBLIC)
             self.assertEqual(evaluate(self.LINTED, needs, github=github), not queued, what)
 
     def test_the_rule_is_the_required_job_s_queued_condition(self):
@@ -222,18 +236,33 @@ class QueueCheckedPush(unittest.TestCase):
     def setUp(self):
         self.jobs = pr_yml_jobs(self)
 
+    # the jobs whose `if:` reads the event (github.*) besides needs.*: main-gate reads the event's name and base, rekey,
+    # release_window and corpus_rows run on a pull request and a merge queue group alone, unread_tables on those of the
+    # internal repository alone, and the gateway model's job in a merge queue group alone
+    READS_THE_EVENT = ("main-gate", "rekey", "release_window", "corpus_rows", "unread_tables", GATEWAY_MODEL_JOB)
+    # the jobs that run on a pull request and a merge queue group alone, of the internal repository for unread_tables
+    CHANGE_ONLY = ("rekey", "release_window", "corpus_rows", "unread_tables")
+    # the jobs that run in the internal repository alone (dev/stream/, which is internal) and that no output of plan
+    # skips
+    INTERNAL_ONLY = ("unread_tables",)
+
     @staticmethod
-    def github(event, base):
-        """The github context main-gate's condition reads: a pull request names its base; a merge queue group names
-        its own (github.base_ref is empty on it), and a push names none."""
-        return {"event_name": event, "base_ref": base if event == "pull_request" else "",
+    def github(event, base, repository=INTERNAL):
+        """The github context the jobs of READS_THE_EVENT read: a pull request names its base; a merge queue group
+        names its own (github.base_ref is empty on it), and a push names none.  The repository is this one unless a
+        case names the public one."""
+        return {"event_name": event, "repository": repository, "base_ref": base if event == "pull_request" else "",
                 "event": {"pull_request": {"base": {"ref": base}}} if event == "pull_request"
                 else {"merge_group": {"base_ref": "refs/heads/" + base}} if event == "merge_group" else {}}
 
-    def results(self, event, checked="", failed=(), base="main", outputs=None):
+    def results(self, event, checked="", failed=(), base="main", outputs=None, cancelled=(), kept=False,
+                repository=INTERNAL):
         """Each job's result in a run of this event, in the order of its needs, with GitHub's rules for a skipped
-        ancestor (evaluate()); queue_run's output `checked`, the jobs in `failed` failing when they run, and `base` the
-        pull request's or the merge queue's base.  A job that runs sets every output that starts a later job."""
+        ancestor (evaluate()); queue_run's output `checked`, the jobs in `failed` failing when they run and those in
+        `cancelled` ending cancelled (a job that reached its limit), `base` the pull request's or the merge queue's
+        base, and `repository` the repository it runs in.  A job that runs sets every output that starts a later job
+        (`outputs` merged in).  A job in `failed` or `cancelled` sets none, or, with `kept`, every one, as a job stopped
+        at its last step keeps the outputs of the steps before it."""
         done = {"queue_run": {"result": "success", "outputs": {"checked": checked}} if event == "push"
                 else {"result": "skipped", "outputs": {}}}
         self.assertEqual(self.jobs["queue_run"]["if"], "github.event_name == 'push'")
@@ -262,19 +291,49 @@ class QueueCheckedPush(unittest.TestCase):
                         if job not in direct:
                             raise KeyError("needs.%s: not a need of %s" % (job, name))
                         return dict.__getitem__(self, job)
-                # every job but queue_run (seeded above from the event), main-gate (which reads the event's name and
-                # base), rekey and release_window (on a pull request and a merge queue group alone) reads needs.*
+                # every job but queue_run (seeded above from the event) and those of READS_THE_EVENT reads needs.*
                 # alone in its `if:`: an expression that read the event would fail evaluate()
                 runs = evaluate(self.jobs[name].get("if", "success()"), Needs({n: done[n] for n in ancestors}),
-                                github=self.github(event, base)
-                                if name in ("main-gate", "rekey", "release_window") else None)
-                done[name] = {"result": ("failure" if name in failed else "success") if runs else "skipped",
-                              "outputs": {} if name in failed or not runs else
-                              dict({"tests": "true", "units": "1", "controls": "true", "repository_lint": "true",
-                                    "lps_pin": "true", "stream_tools": "true", "farm_tests": "true",
-                                    "made_from": "true", "made_from_proofs": '["projects/curl/fuzz_bufq"]',
-                                    "public_rows": "true", "draft_legs": '["x"]', "hold": "none"}, **(outputs or {}))}
+                                github=self.github(event, base, repository)
+                                if name in self.READS_THE_EVENT else None)
+                every = dict({"tests": "true", "units": "1", "controls": "true", "repository_lint": "true",
+                              "lps_pin": "true", "stream_tools": "true", "farm_tests": "true",
+                              "made_from": "true", "made_from_proofs": '["projects/curl/fuzz_bufq"]',
+                              "corpus_rows": "true", "public_rows": "true", "outside_inputs": "true",
+                              "gateway_scripts": "true", "draft_legs": '["x"]', "hold": "none",
+                              # the plan's archive_judge, which archive_head's if: reads, and archive_join's outputs,
+                              # which archive-drafts, archive_check and archive_check_base read (D35 (6))
+                              "archive_projects": '["x"]', "archive_legs": '["x"]',
+                              "archive_every": "", "archive_judge": "head", "archive_base": "true"},
+                             **(outputs or {}))
+                stopped = name in failed or name in cancelled
+                done[name] = {"result": ("failure" if name in failed else "cancelled" if name in cancelled
+                                         else "success") if runs else "skipped",
+                              "outputs": every if runs and (kept or not stopped) else {}}
         return {n: r["result"] for n, r in done.items()}
+
+    def test_archive_head_starts_where_the_merge_commits_tools_judge_and_archive_join_after_any_passed_plan(self):
+        """archive_head (the merge commit's route) starts only where the plan named the merge commit's tools as the
+        judge, and archive_join (which runs no code of either tree) starts on every event once the plan passed, though
+        archive_head was skipped: its if: calls a status function, which GitHub needs to start a job whose need was
+        skipped.  Neither reads the event, and archive_head waits for the plan alone, so a draft runs both, and a
+        failed lint stops neither; the archive jobs after archive_join wait for its answer."""
+        for job in ("archive_head", "archive_join"):
+            self.assertNotIn("github.", self.jobs[job]["if"], job)
+        for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false")):
+            for judge, head in (("head", "success"), ("base", "skipped")):
+                for name, hold, failed in (("a run", "none", ()), ("a failed lint", "none", ("lint",)),
+                                           ("a draft", "draft", ())):
+                    with self.subTest(event=event, archive_judge=judge, case=name):
+                        got = self.results(event, checked, failed=failed,
+                                           outputs={"archive_judge": judge, "hold": hold})
+                        self.assertEqual((got["archive_head"], got["archive_join"]), (head, "success"), got)
+        for job in ("plan", "archive_join"):
+            with self.subTest(failed=job):
+                got = self.results("pull_request", failed=(job,))
+                self.assertEqual(got["archive_head"], "success" if job == "archive_join" else "skipped", got)
+                self.assertEqual((got["archive-drafts"], got["archive_check"], got["archive_check_base"]),
+                                 ("skipped", "skipped", "skipped"), got)
 
     def test_a_push_the_queue_checked_runs_only_queue_run_and_the_verdict_jobs(self):
         got = self.results("push", checked="true")
@@ -282,23 +341,59 @@ class QueueCheckedPush(unittest.TestCase):
 
     def test_every_other_run_runs_every_job(self):
         """A pull request or a merge queue group (queue_run skipped) and a push the queue did not check run every
-        job: the default rule would skip the jobs after plan and lint for a skipped ancestor.  rekey and
-        release_window run on a pull request and a merge queue group alone."""
+        job: the default rule would skip the jobs after plan and lint for a skipped ancestor.  rekey, release_window,
+        corpus_rows and unread_tables run on a pull request and a merge queue group alone, and the gateway model's job
+        on a merge queue group alone."""
         for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"), ("push", "")):
             with self.subTest(event=event, checked=checked):
                 got = self.results(event, checked)
                 want = {n for n in self.jobs
-                        if (n != "queue_run" or event == "push")
-                        and (n not in ("rekey", "release_window") or event != "push")}
+                        if (n != "queue_run" or event == "push") and (n not in self.CHANGE_ONLY or event != "push")
+                        and (n != GATEWAY_MODEL_JOB or event == "merge_group")}
                 self.assertEqual({n for n, r in got.items() if r == "success"}, want, got)
+                # each by name: a job renamed or gone fails here, where the set above would only lose it
+                for name in self.CHANGE_ONLY:
+                    self.assertEqual(got[name], "skipped" if event == "push" else "success", (name, got))
 
     def test_a_failed_plan_or_lint_starts_no_later_job_and_required_judges(self):
-        for failed in ("plan", "lint"):
-            with self.subTest(failed=failed):
-                got = self.results("pull_request", failed=(failed,))
+        """A failed lint, and a plan that failed or was cancelled (as a job that reached its limit is), start no
+        check job, and required and main-gate run and judge.  After such a plan no job runs but required, main-gate
+        and queue_run, which is before it: the set is of every job of pr.yml, so a job added later is held to it too
+        (Dispatch issue OSSV-878: lint ran after a plan that failed).  The plan's cases run twice: with no outputs,
+        and with the outputs of the steps before the one that stopped it, every one of them (a plan job stopped in its
+        plan step keeps its hold, base and tools, as job 136803985071 did), so a later job that an output alone
+        starts, with no test of the plan's result, runs in the model as it would on GitHub."""
+        cases = [("lint", "failed", "pull_request", "", False)]
+        cases += [("plan", how, event, checked, kept) for how in ("failed", "cancelled")
+                  for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"))
+                  for kept in (False, True)]
+        for job, how, event, checked, kept in cases:
+            with self.subTest(job=job, how=how, event=event, kept=kept):
+                got = self.results(event, checked, kept=kept, **{how: (job,)})
                 self.assertEqual({n: got[n] for n in ("tests", "check", "controls")},
                                  {"tests": "skipped", "check": "skipped", "controls": "skipped"}, got)
                 self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+                if job == "plan":
+                    self.assertEqual({n for n, r in got.items() if r != "skipped"},
+                                     {"plan", "required", "main-gate"} | ({"queue_run"} if event == "push" else set()),
+                                     got)
+
+    def test_lint_starts_only_after_a_plan_that_succeeded(self):
+        """lint waits for a plan that succeeded, as the tests job does: after a plan that failed or was cancelled,
+        lint has no base, or a base without the plan's lint answers, and required names the plan's failure.  A plan
+        job stopped in its plan step keeps its earlier steps' outputs (the hold answer and the base, as job
+        136803985071 did), so its hold answer does not decide.  After a plan that succeeded lint starts as before:
+        on the hold answers none and label, and not on a draft."""
+        queue_run = {"result": "skipped", "outputs": {}}
+        for result in ("failure", "cancelled", "skipped"):
+            for outputs in ({}, {"hold": "none", "base": "b" * 40}):
+                with self.subTest(result=result, outputs=outputs):
+                    plan = {"result": result, "outputs": outputs}
+                    self.assertFalse(evaluate(self.jobs["lint"]["if"], {"queue_run": queue_run, "plan": plan}))
+        for hold, runs in (("none", True), ("label", True), ("draft", False)):
+            with self.subTest(result="success", hold=hold):
+                plan = {"result": "success", "outputs": {"hold": hold, "base": "b" * 40}}
+                self.assertEqual(evaluate(self.jobs["lint"]["if"], {"queue_run": queue_run, "plan": plan}), runs)
 
     def test_required_always_runs(self):
         """No condition may skip required: a skipped job reports success, and the final job always runs and
@@ -306,24 +401,37 @@ class QueueCheckedPush(unittest.TestCase):
         self.assertEqual(" ".join(self.jobs["required"]["if"].split()), "always()")
 
     def test_a_held_pull_request_runs_every_job_but_check_and_a_draft_no_lint(self):
-        """The plan job's hold answer holds back check and the fetch-drafts legs that feed it.  On no label `check` it
-        holds back nothing else but a made_from job that only units whose proofs changed would start (below).  On a
-        draft it holds back lint too, and with it every job that waits for lint (tests, controls, stream_tools, rekey,
-        farm_tests, made_from, public_rows); plan, lps_pin, release_window, required and main-gate run and report.
-        check runs only on the answer none: an empty or other answer holds it back, and required fails on it.  A merge
-        queue group and a push are never held (the hold step), so check runs there.  The made_from job runs held too
-        when the plan named a unit for it (made_from true), and on made_from false it runs for a list of units whose
-        proofs changed only on the answer none."""
-        draft = {"lint", "tests", "check", "fetch-drafts", "controls", "stream_tools", "rekey", "farm_tests",
-                 "made_from", "public_rows"}
-        for hold, made_from, held in (("label", "true", {"check", "fetch-drafts"}), ("draft", "true", draft),
+        """The plan job's hold answer holds back check, the fetch-drafts legs that feed it and draft_ids, which reads
+        the legs' artifact ids, and, in the internal repository, the route jobs, which check the legs' build parts
+        (check_route, whose `if:` is check's but for its own legs, and check_route_restarts, which reads them).  On no
+        label `check` it holds back nothing else but a made_from job that only units whose proofs changed would start
+        (below).  On a draft it holds back lint too, and with it every job that waits for lint (tests, publish_tests,
+        controls, stream_tools, rekey, farm_tests, made_from, public_rows, archive-drafts, archive_check,
+        archive_check_base, outside_inputs, gateway_scripts, unread_tables); plan, lps_pin, release_window, corpus_rows,
+        archive_head, archive_join, required and main-gate run and report (the two jobs of the archive route before its
+        checks wait for the plan alone).  The label holds back no archive job.  check runs only on the answer none: an
+        empty or other answer holds it back, and required fails on it.  A merge queue group and a push are never held
+        (the hold step), so check runs there.  The made_from job runs held too when the plan named a unit for it
+        (made_from true), and on made_from false it runs for a list of units whose proofs changed only on the answer
+        none.  The gateway model's job (gateway_model) runs on no pull request, whatever the hold: in a merge queue
+        group alone."""
+        # the route jobs, which the public repository's pr.yml (the cut of this one) does not have
+        route = {n for n in ("check_route", "check_route_restarts") if n in self.jobs}
+        draft = {"lint", "tests", "publish_tests", "check", "fetch-drafts", "draft_ids", "controls", "stream_tools",
+                 "rekey", "farm_tests", "made_from", "public_rows", "archive-drafts", "archive_check",
+                 "archive_check_base", "outside_inputs", "gateway_scripts", "unread_tables"} | route
+        for hold, made_from, held in (("label", "true", {"check", "fetch-drafts", "draft_ids"} | route),
+                                      ("draft", "true", draft),
                                       ("none", "false", set()),
-                                      ("label", "false", {"check", "fetch-drafts", "made_from"}),
+                                      ("label", "false", {"check", "fetch-drafts", "draft_ids", "made_from"} | route),
                                       ("draft", "false", draft)):
             with self.subTest(hold=hold, made_from=made_from):
                 got = self.results("pull_request", outputs={"hold": hold, "made_from": made_from})
-                self.assertEqual({n for n, r in got.items() if r == "skipped"}, {"queue_run"} | held, got)
+                self.assertEqual({n for n, r in got.items() if r == "skipped"},
+                                 {"queue_run", GATEWAY_MODEL_JOB} | held, got)
                 self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+                # the ratchet waits for lint, not for the label: it runs on every pull request that is no draft
+                self.assertEqual(got["unread_tables"], "skipped" if hold == "draft" else "success", got)
         for answer in ("", "yes", "false"):
             with self.subTest(answer=answer):
                 self.assertEqual(self.results("pull_request", outputs={"hold": answer})["check"], "skipped")
@@ -331,6 +439,30 @@ class QueueCheckedPush(unittest.TestCase):
             with self.subTest(event=event):
                 self.assertEqual(self.results(event, checked)["check"], "success")
                 self.assertEqual(self.results(event, checked, outputs={"made_from": "false"})["made_from"], "success")
+
+    def test_a_merge_group_checked_elsewhere_still_runs_the_ratchet(self):
+        """A merge queue group whose every pull request was checked on a VM skips check and fetch-drafts (the plan's
+        checked_elsewhere), and that skip took the ratchet's first wiring, a step of check, off the path proof changes
+        merge by (pull request #2484).  The jobs of INTERNAL_ONLY read no output of plan, so they still run."""
+        got = self.results("merge_group", outputs={"checked_elsewhere": "true"})
+        self.assertEqual({n: got[n] for n in ("check", "fetch-drafts") + self.INTERNAL_ONLY},
+                         dict({"check": "skipped", "fetch-drafts": "skipped"},
+                              **{n: "success" for n in self.INTERNAL_ONLY}), got)
+        self.assertEqual((got["required"], got["main-gate"]), ("success", "success"), got)
+
+    def test_the_public_repository_runs_no_ratchet(self):
+        """dev/stream/ is internal (a release cuts it out), so on theorem-labs/oss-verify-proofs each job of
+        INTERNAL_ONLY is skipped on every event, and every other job runs as it does here."""
+        for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"), ("push", "")):
+            with self.subTest(event=event, checked=checked):
+                got = self.results(event, checked, repository=PUBLIC)
+                self.assertEqual({n: got[n] for n in self.INTERNAL_ONLY}, {n: "skipped" for n in self.INTERNAL_ONLY},
+                                 got)
+                self.assertEqual(got, dict(self.results(event, checked), **{n: "skipped" for n in self.INTERNAL_ONLY}))
+
+    def test_required_needs_the_ratchet(self):
+        """The ratchet decides a merge (R6), so required needs its job and reads its result."""
+        self.assertIn("unread_tables", self.jobs["required"]["needs"])
 
     def test_a_draft_still_holds_a_change_to_the_pins_or_theories(self):
         """lps_pin waits for the plan alone, so the hold does not reach it: on #2360, a draft whose one change was
@@ -404,11 +536,11 @@ class QueueCheckedPush(unittest.TestCase):
                     got = dict(line.rstrip("\n").split("=", 1) for line in f if "=" in line)
             return r.returncode, r.stdout + r.stderr, got
 
-    def run_of(self, run_id, event, sha=None, conclusion="success", base=None, branch=None):
+    def run_of(self, run_id, event, sha=None, conclusion="success", base=None, branch=None, status="completed"):
         branch = branch or {"push": "main",
                             "merge_group": "gh-readonly-queue/main/pr-1-" + (base or self.BEFORE)}.get(event, "x")
-        return {"id": run_id, "event": event, "head_sha": sha or self.SHA, "head_branch": branch,
-                "conclusion": conclusion}
+        return {"id": run_id, "event": event, "head_sha": sha or self.SHA, "head_branch": branch, "status": status,
+                "conclusion": conclusion if status == "completed" else None}
 
     @staticmethod
     def gate(main_gate, queue_run=None):
@@ -497,34 +629,46 @@ class QueueCheckedPush(unittest.TestCase):
                 self.assertEqual((rc, got.get("checked"), got.get("runs")), (0, "false", ""), output)
                 self.assertIn("is no ancestor of it (a rewind or a force push)", output)
 
+    def shared_text(self, workflow, job, step_name, name):
+        """The text of that step of WORKFLOW between `# NAME` and `# end of NAME`, which it holds once, from the start
+        of the first one's line and up to the indentation it sits at, a step that runs a script of .github/scripts/pr/
+        read as that script's text (helpers.with_scripts); the case is skipped without the workflow."""
+        path = os.path.join(REPO, ".github", "workflows", workflow)
+        if not os.path.exists(path):
+            self.skipTest("no .github/workflows/%s beside tools/oft" % workflow)
+        jobs = helpers.with_scripts(yamlio.load_file(path))["jobs"]
+        text = next(s for s in jobs[job]["steps"] if s.get("name") == step_name)["run"]
+        self.assertEqual(text.count("# %s\n" % name), 1, step_name)
+        start = text.rfind("\n", 0, text.index("# %s\n" % name)) + 1
+        return textwrap.dedent(text[start:text.index("# end of %s" % name)])
+
     def test_pr_yml_and_release_check_yml_walk_the_queue_with_the_same_text(self):
-        def chain(workflow, job, step_name):
-            path = os.path.join(REPO, ".github", "workflows", workflow)
-            if not os.path.exists(path):
-                self.skipTest("no .github/workflows/%s beside tools/oft" % workflow)
-            step = next(s for s in yamlio.load_file(path)["jobs"][job]["steps"] if s.get("name") == step_name)
-            text = step["run"]
-            self.assertEqual(text.count("# queue chain\n"), 1, workflow)
-            return text[text.index("# queue chain\n"):text.index("# end of queue chain")]
-        self.assertEqual(chain("pr.yml", "queue_run", self.QUEUE_STEP),
-                         chain("release-check.yml", "plan", self.RELEASE_CHECK_QUEUE_STEP))
+        self.assertEqual(self.shared_text("pr.yml", "queue_run", self.QUEUE_STEP, "queue chain"),
+                         self.shared_text("release-check.yml", "plan", self.RELEASE_CHECK_QUEUE_STEP, "queue chain"))
 
-    def test_pr_yml_reads_the_vm_evidence_comment_with_the_same_text_in_both_steps(self):
-        """The plan job's elsewhere step and required's held-check acceptance read merge-pr.sh's comment by one
-        rule: the text between `# vm evidence` and `# end of vm evidence`, which both hold, up to the indentation
-        each sits at."""
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
+    def test_pr_yml_and_release_check_yml_read_a_marker_with_the_same_text(self):
+        """The plan job's elsewhere step and required's held-check acceptance read the App's comment by one rule, and
+        release-check.yml's release-check job reads the marker on its commit by it too: the text between
+        `# vm evidence` and `# end of vm evidence`, which all three hold, up to the indentation each sits at.  It
+        says whose comment it reads: merge-pr.sh posts a pull request's, and the queue check a pull request's or, the
+        one release-check.yml reads, a commit's."""
+        elsewhere = self.shared_text("pr.yml", "plan", "the parts a check of record outside this run checked",
+                                     "vm evidence")
+        self.assertEqual(elsewhere, self.shared_text(
+            "pr.yml", "required", "every job green, and something checked when the plan named anything", "vm evidence"))
+        self.assertEqual(elsewhere, self.shared_text(
+            "release-check.yml", "release-check", "the marker on this commit, for each unit of the build cluster",
+            "vm evidence"))
+        self.assertIn("# The App's VM evidence comment (merge-pr.sh's or the queue check's)", elsewhere)
 
-        def marker(job, step_name):
-            jobs = helpers.with_scripts(yamlio.load_file(path))["jobs"]
-            step = next(s for s in jobs[job]["steps"] if s.get("name") == step_name)
-            text = step["run"]
-            self.assertEqual(text.count("# vm evidence\n"), 1, step_name)
-            start = text.rfind("\n", 0, text.index("# vm evidence\n")) + 1
-            return textwrap.dedent(text[start:text.index("# end of vm evidence")])
-        self.assertEqual(marker("plan", "the parts a check of record outside this run checked"),
-                         marker("required",
-                                "every job green, and something checked when the plan named anything"))
+    def route_env(self):
+        """The env lines of required's collecting step that read the legs (test_workflow_verdicts'
+        PrRequiredRouteTest): HOSTED and ROUTE, in every copy of pr.yml, and ROUTE_RESULT, this repository's alone, in
+        a marked block of pr.yml that the cut takes out."""
+        env = {"HOSTED": "${{ needs.plan.outputs.plan != '[]' }}", "ROUTE": "${{ needs.plan.outputs.route != '[]' }}"}
+        if "check_route" in self.jobs:
+            env["ROUTE_RESULT"] = "${{ needs.check_route.result }}"
+        return env
 
     def required_step(self, name, env):
         """required's step of this name, run as GitHub runs it with this environment (its `env:` values), with a gh
@@ -577,18 +721,20 @@ class QueueCheckedPush(unittest.TestCase):
         renamed output) must fail required rather than read as "not needed" and pass a job that never ran."""
         collect = "every job green, and something checked when the plan named anything"
         step = next(s for s in self.jobs["required"]["steps"] if s.get("name") == collect)
-        self.assertEqual(step["env"], {
+        self.assertEqual(step["env"], dict(self.route_env(), **{
             "DRAFTS_LISTED": "${{ needs.plan.outputs.draft_legs != '[]' }}",
             "FETCH_DRAFTS_RESULT": "${{ needs.fetch-drafts.result }}",
             "PLAN_RESULT": "${{ needs.plan.result }}", "TESTS": "${{ needs.plan.outputs.tests }}",
             "CONTROLS": "${{ needs.plan.outputs.controls }}",
             "LPS_PIN": "${{ needs.plan.outputs.lps_pin }}", "LPS_PIN_RESULT": "${{ needs.lps_pin.result }}",
             "REPOSITORY_LINT": "${{ needs.plan.outputs.repository_lint }}", "UNITS": "${{ needs.plan.outputs.units }}",
+            "PLANNED": "${{ needs.plan.outputs.planned }}",
             "HOLD": "${{ needs.plan.outputs.hold }}",
             "QUEUED": "${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' "
                       "&& github.repository != 'theorem-labs/oss-verify-proofs' }}",
             "PLANNED_TOOLS": "${{ needs.plan.outputs.tools }}",
             "LINT_RESULT": "${{ needs.lint.result }}", "TESTS_RESULT": "${{ needs.tests.result }}",
+            "PUBLISH_TESTS_RESULT": "${{ needs.publish_tests.result }}",
             "CONTROLS_RESULT": "${{ needs.controls.result }}", "CHECK_RESULT": "${{ needs.check.result }}",
             "STREAM_TOOLS": "${{ needs.plan.outputs.stream_tools }}",
             "STREAM_TOOLS_RESULT": "${{ needs.stream_tools.result }}",
@@ -599,27 +745,51 @@ class QueueCheckedPush(unittest.TestCase):
             "MADE_FROM_RESULT": "${{ needs.made_from.result }}",
             "PUBLIC_ROWS": "${{ needs.plan.outputs.public_rows }}",
             "PUBLIC_ROWS_RESULT": "${{ needs.public_rows.result }}",
+            "OUTSIDE_INPUTS": "${{ needs.plan.outputs.outside_inputs }}",
+            "OUTSIDE_INPUTS_RESULT": "${{ needs.outside_inputs.result }}",
+            # the gateway model's job, which a merge queue group alone runs: the result this event wants, and its own
+            "GATEWAY_MODEL": "${{ github.event_name == 'merge_group' && 'success' || 'skipped' }}",
+            "GATEWAY_MODEL_RESULT": "${{ needs.gateway_model.result }}",
             # merge-pr.sh's evidence comment, for a check held for the label (test_workflow_verdicts.PrHoldTest)
             "GH_TOKEN": "${{ github.token }}", "PR": "${{ github.event.pull_request.number }}",
             "HEAD_SHA": "${{ github.event.pull_request.head.sha }}", "VM_EVIDENCE_BY": "sjawhar-agent[bot]",
             # the parts a check of record outside this run checked: the pinned tree's deferred check, or a merge
-            # queue group checked on a VM (test_workflow_verdicts.CollectTest)
+            # queue group or a pull request checked on a VM; and the units of the plan's cluster a pull request's
+            # run left to the merge queue group (test_workflow_verdicts.CollectTest)
             "CHECKED_ELSEWHERE": "${{ needs.plan.outputs.checked_elsewhere }}",
-            "CHECKED_ELSEWHERE_NOTE": "${{ needs.plan.outputs.checked_elsewhere_note }}"})
-        # no draft listed, so fetch-drafts was skipped, as the release line's own step requires
+            "CHECKED_ELSEWHERE_NOTE": "${{ needs.plan.outputs.checked_elsewhere_note }}",
+            "CLUSTER_SKIPPED": "${{ needs.plan.outputs.cluster_skipped }}",
+            # the ratchet's job, and where it runs: on a pull request and a merge queue group of the internal
+            # repository (test_workflow_verdicts.CollectTest)
+            "UNREAD_TABLES_RESULT": "${{ needs.unread_tables.result }}",
+            "INTERNAL": "${{ github.repository != 'theorem-labs/oss-verify-proofs' }}"}))
+        # no draft listed, so fetch-drafts was skipped, as the release line's own step requires; a pull request of the
+        # internal repository, whose ratchet ran and passed (the step reads the event's name as GitHub sets it)
         nothing = {"DRAFTS_LISTED": "false", "FETCH_DRAFTS_RESULT": "skipped",
                    "PLAN_RESULT": "success", "TESTS": "false", "CONTROLS": "false", "REPOSITORY_LINT": "false",
-                   "UNITS": "0", "HOLD": "none", "QUEUED": "true", "PLANNED_TOOLS": "base", "LINT_RESULT": "success",
-                   "TESTS_RESULT": "skipped", "CONTROLS_RESULT": "skipped", "CHECK_RESULT": "skipped",
+                   "UNITS": "0", "PLANNED": "0", "HOLD": "none", "QUEUED": "true", "PLANNED_TOOLS": "base",
+                   "LINT_RESULT": "success",
+                   "TESTS_RESULT": "skipped", "PUBLISH_TESTS_RESULT": "skipped", "CONTROLS_RESULT": "skipped",
+                   "CHECK_RESULT": "skipped",
                    "GH_TOKEN": "t", "PR": "7", "HEAD_SHA": "c" * 40, "VM_EVIDENCE_BY": "sjawhar-agent[bot]",
-                   "CHECKED_ELSEWHERE": "false", "CHECKED_ELSEWHERE_NOTE": "",
+                   "CHECKED_ELSEWHERE": "false", "CHECKED_ELSEWHERE_NOTE": "", "CLUSTER_SKIPPED": "",
                    "STREAM_TOOLS": "false", "STREAM_TOOLS_RESULT": "skipped",
                    "LPS_PIN": "false", "LPS_PIN_RESULT": "skipped",
                    "FARM_TESTS": "false", "FARM_TESTS_RESULT": "skipped",
                    "MADE_FROM": "false", "MADE_FROM_PROOFS": "[]", "MADE_FROM_RESULT": "skipped",
-                   "PUBLIC_ROWS": "false", "PUBLIC_ROWS_RESULT": "skipped"}
-        everything = dict(nothing, TESTS="true", CONTROLS="true", REPOSITORY_LINT="true", UNITS="3",
-                          TESTS_RESULT="success", CONTROLS_RESULT="success", CHECK_RESULT="success",
+                   "PUBLIC_ROWS": "false", "PUBLIC_ROWS_RESULT": "skipped",
+                   "OUTSIDE_INPUTS": "false", "OUTSIDE_INPUTS_RESULT": "skipped",
+                   "UNREAD_TABLES_RESULT": "success", "INTERNAL": "true", "GITHUB_EVENT_NAME": "pull_request",
+                   "GATEWAY_MODEL": "skipped", "GATEWAY_MODEL_RESULT": "skipped",
+                   # the legs: the plan names no harness, so its `plan` and its `route` are []
+                   "HOSTED": "false", "ROUTE": "false"}
+        # a merge queue group's: gateway-model-group.yml's route answered, and the call passed
+        gateway_model = {"GATEWAY_MODEL": "success", "GATEWAY_MODEL_RESULT": "success"}
+        # a leg of check holds the 3 harnesses, and the plan's `route` is [], as the public repository's is
+        everything = dict(nothing, TESTS="true", CONTROLS="true", REPOSITORY_LINT="true", UNITS="3", PLANNED="3",
+                          HOSTED="true",
+                          TESTS_RESULT="success", PUBLISH_TESTS_RESULT="success", CONTROLS_RESULT="success",
+                          CHECK_RESULT="success",
                           STREAM_TOOLS="true", STREAM_TOOLS_RESULT="success",
                           # release.yaml, toolchain/ or theories/ changed: lps_pin ran and passed.  It waits for the
                           # plan alone, so a draft runs it too (Dispatch issue OSSV-440: on #2360 nothing compiled its
@@ -627,30 +797,44 @@ class QueueCheckedPush(unittest.TestCase):
                           LPS_PIN="true", LPS_PIN_RESULT="success",
                           FARM_TESTS="true", FARM_TESTS_RESULT="success",
                           MADE_FROM="true", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]',
-                          MADE_FROM_RESULT="success", PUBLIC_ROWS="true", PUBLIC_ROWS_RESULT="success")
+                          MADE_FROM_RESULT="success", PUBLIC_ROWS="true", PUBLIC_ROWS_RESULT="success",
+                          OUTSIDE_INPUTS="true", OUTSIDE_INPUTS_RESULT="success", **gateway_model)
         # a draft: lint, and every job after it, skipped (lint's `if:`)
         draft = dict(everything, HOLD="draft", LINT_RESULT="skipped", TESTS_RESULT="skipped",
+                     PUBLISH_TESTS_RESULT="skipped",
                      CONTROLS_RESULT="skipped", CHECK_RESULT="skipped", STREAM_TOOLS_RESULT="skipped",
-                     FARM_TESTS_RESULT="skipped", MADE_FROM_RESULT="skipped", PUBLIC_ROWS_RESULT="skipped")
+                     FARM_TESTS_RESULT="skipped", MADE_FROM_RESULT="skipped", PUBLIC_ROWS_RESULT="skipped",
+                     OUTSIDE_INPUTS_RESULT="skipped", UNREAD_TABLES_RESULT="skipped", GATEWAY_MODEL="skipped",
+                     GATEWAY_MODEL_RESULT="skipped")
         unlabelled = dict(everything, HOLD="label", CHECK_RESULT="skipped")
+        group = dict(everything, QUEUED="false", GITHUB_EVENT_NAME="merge_group")
         for name, env in (("nothing needed", nothing), ("everything needed and green", everything),
                           ("the base pins this change's tools", dict(everything, PLANNED_TOOLS="head")),
-                          ("a merge queue group", dict(everything, QUEUED="false")),
+                          ("a merge queue group", group),
                           ("a draft into main: lint skipped", draft),
                           ("no label check, into main: check skipped", unlabelled),
                           ("a draft that plans nothing: lint skipped", dict(draft, TESTS="false", CONTROLS="false",
                                                                             REPOSITORY_LINT="false", UNITS="0",
+                                                                            PLANNED="0",
                                                                             LPS_PIN="false",
                                                                             LPS_PIN_RESULT="skipped",
                                                                             STREAM_TOOLS="false", FARM_TESTS="false",
-                                                                            MADE_FROM="false", PUBLIC_ROWS="false")),
+                                                                            MADE_FROM="false", PUBLIC_ROWS="false",
+                                                                            OUTSIDE_INPUTS="false")),
                           ("no label, plans nothing, no queue", dict(nothing, HOLD="label", QUEUED="false")),
                           ("the farm runner's tests alone needed and green",
                            dict(nothing, FARM_TESTS="true", FARM_TESTS_RESULT="success")),
                           ("a unit's proofs alone, nothing held, checked",
                            dict(nothing, MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]', MADE_FROM_RESULT="success")),
                           ("a unit's proofs alone, held for the label, not checked",
-                           dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]'))):
+                           dict(nothing, HOLD="label", MADE_FROM_PROOFS='["projects/curl/fuzz_bufq"]')),
+                          # the ratchet runs on the internal repository's pull requests and groups alone
+                          ("the public repository: no ratchet",
+                           dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="skipped")),
+                          ("a push: no ratchet",
+                           dict(nothing, GITHUB_EVENT_NAME="push", QUEUED="false", UNREAD_TABLES_RESULT="skipped")),
+                          ("a merge queue group: the gateway model's jobs alone needed and green",
+                           dict(nothing, QUEUED="false", GITHUB_EVENT_NAME="merge_group", **gateway_model))):
             with self.subTest(case=name):
                 rc, output = self.required_step(collect, env)
                 self.assertEqual(rc, 0, output)
@@ -670,6 +854,12 @@ class QueueCheckedPush(unittest.TestCase):
                ("no repository_lint answer", dict(nothing, REPOSITORY_LINT="")),
                ("a tests answer of another word", dict(nothing, TESTS="yes")),
                ("no units answer", dict(nothing, UNITS="")), ("units not a count", dict(nothing, UNITS="1 2")),
+               ("no planned answer", dict(nothing, PLANNED="")),
+               ("more units left than planned", dict(everything, UNITS="4")),
+               # a unit left out of the check jobs with no check of record and no unit of the cluster for it
+               ("fewer units left than planned, and no reason", dict(everything, UNITS="2")),
+               ("a unit of the cluster left to a merge queue that does not follow",
+                dict(everything, QUEUED="false", UNITS="2", CLUSTER_SKIPPED="acme/long_fuzzer\tno marker")),
                ("no tools answer", dict(nothing, PLANNED_TOOLS="")),
                ("a tools answer of another word", dict(nothing, PLANNED_TOOLS="base/tools")),
                ("repository_lint without tests", dict(nothing, REPOSITORY_LINT="true")),
@@ -679,6 +869,10 @@ class QueueCheckedPush(unittest.TestCase):
                ("controls needed, not run", dict(everything, CONTROLS_RESULT="skipped")),
                ("check needed, cancelled", dict(everything, CHECK_RESULT="cancelled")),
                ("tests not needed, yet ran", dict(nothing, TESTS_RESULT="success")),
+               ("the publishing tools' tests needed, not run", dict(everything, PUBLISH_TESTS_RESULT="skipped")),
+               ("the publishing tools' tests needed, failed", dict(everything, PUBLISH_TESTS_RESULT="failure")),
+               ("the publishing tools' tests not needed, yet ran", dict(nothing, PUBLISH_TESTS_RESULT="success")),
+               ("a draft, yet the publishing tools' tests ran", dict(draft, PUBLISH_TESTS_RESULT="success")),
                ("no harness planned, yet check ran", dict(nothing, CHECK_RESULT="success")),
                ("no hold answer", dict(everything, HOLD="")),
                ("a hold answer of another word", dict(nothing, HOLD="false")),
@@ -717,27 +911,95 @@ class QueueCheckedPush(unittest.TestCase):
                ("the record changed, its rows' check not run", dict(everything, PUBLIC_ROWS_RESULT="skipped")),
                ("the record changed, a row failed", dict(everything, PUBLIC_ROWS_RESULT="failure")),
                ("the record did not change, yet its rows' check ran", dict(nothing, PUBLIC_ROWS_RESULT="success")),
-               ("a draft, yet the rows' check ran", dict(draft, PUBLIC_ROWS_RESULT="success"))]
+               ("a draft, yet the rows' check ran", dict(draft, PUBLIC_ROWS_RESULT="success")),
+               ("the ratchet failed", dict(nothing, UNREAD_TABLES_RESULT="failure")),
+               ("the ratchet did not run", dict(nothing, UNREAD_TABLES_RESULT="skipped")),
+               ("the ratchet cancelled", dict(nothing, UNREAD_TABLES_RESULT="cancelled")),
+               ("no ratchet result", dict(nothing, UNREAD_TABLES_RESULT="")),
+               ("a merge queue group, the ratchet failed", dict(group, UNREAD_TABLES_RESULT="failure")),
+               ("a merge queue group, the ratchet did not run", dict(group, UNREAD_TABLES_RESULT="skipped")),
+               ("the public repository, yet the ratchet ran",
+                dict(nothing, INTERNAL="false", QUEUED="false", UNREAD_TABLES_RESULT="success")),
+               ("a push, yet the ratchet ran",
+                dict(nothing, GITHUB_EVENT_NAME="push", QUEUED="false", UNREAD_TABLES_RESULT="success")),
+               ("a draft, yet the ratchet ran", dict(draft, UNREAD_TABLES_RESULT="success")),
+               ("no outside_inputs answer", dict(nothing, OUTSIDE_INPUTS="")),
+               ("an outside_inputs answer of another word", dict(nothing, OUTSIDE_INPUTS="yes")),
+               ("a project.yaml or failure_handlers.tsv changed, their tests not run",
+                dict(everything, OUTSIDE_INPUTS_RESULT="skipped")),
+               ("a project.yaml or failure_handlers.tsv changed, their tests failed",
+                dict(everything, OUTSIDE_INPUTS_RESULT="failure")),
+               ("nothing they read changed, yet the outside inputs' tests ran",
+                dict(nothing, OUTSIDE_INPUTS_RESULT="success")),
+               ("a draft, yet the outside inputs' tests ran", dict(draft, OUTSIDE_INPUTS_RESULT="success")),
+               ("no wanted gateway_model result", dict(nothing, GATEWAY_MODEL="")),
+               ("no gateway_model result", dict(nothing, GATEWAY_MODEL_RESULT=""))]
+        bad += [("the gateway model's job needed, not run", dict(everything, GATEWAY_MODEL_RESULT="skipped")),
+                ("the gateway model's job needed, failed", dict(everything, GATEWAY_MODEL_RESULT="failure")),
+                ("the gateway model's job needed, cancelled", dict(everything, GATEWAY_MODEL_RESULT="cancelled")),
+                ("the gateway model's job not needed, yet it ran", dict(nothing, GATEWAY_MODEL_RESULT="success")),
+                ("a draft, yet the gateway model's job ran", dict(draft, GATEWAY_MODEL_RESULT="success"))]
         for name, env in bad:
             with self.subTest(case=name):
                 rc, output = self.required_step(collect, env)
                 self.assertEqual(rc, 1, output)
 
+    def test_required_names_a_failed_plan_and_not_lint(self):
+        """A plan that failed or was cancelled sets no output, and skips lint and every job after them (lint's `if:`
+        wants a plan that succeeded): required fails and names the plan, the job that failed, and not lint, which did
+        not run."""
+        collect = "every job green, and something checked when the plan named anything"
+        step = next(s for s in self.jobs["required"]["steps"] if s.get("name") == collect)
+        for result in ("failure", "cancelled"):
+            # every output of the plan empty: DRAFTS_LISTED is `needs.plan.outputs.draft_legs != '[]'`, true on ''
+            env = {"DRAFTS_LISTED": "true", "FETCH_DRAFTS_RESULT": "skipped", "PLAN_RESULT": result,
+                   "TESTS": "", "CONTROLS": "", "REPOSITORY_LINT": "", "UNITS": "", "PLANNED": "",
+                   "CLUSTER_SKIPPED": "", "HOLD": "", "QUEUED": "true",
+                   "PLANNED_TOOLS": "", "LINT_RESULT": "skipped", "TESTS_RESULT": "skipped",
+                   "PUBLISH_TESTS_RESULT": "skipped",
+                   "CONTROLS_RESULT": "skipped", "CHECK_RESULT": "skipped",
+                   "GH_TOKEN": "t", "PR": "7", "HEAD_SHA": "c" * 40, "VM_EVIDENCE_BY": "sjawhar-agent[bot]",
+                   "CHECKED_ELSEWHERE": "", "CHECKED_ELSEWHERE_NOTE": "",
+                   "STREAM_TOOLS": "", "STREAM_TOOLS_RESULT": "skipped", "LPS_PIN": "", "LPS_PIN_RESULT": "skipped",
+                   "FARM_TESTS": "", "FARM_TESTS_RESULT": "skipped",
+                   "MADE_FROM": "", "MADE_FROM_PROOFS": "", "MADE_FROM_RESULT": "skipped",
+                   "PUBLIC_ROWS": "", "PUBLIC_ROWS_RESULT": "skipped",
+                   "OUTSIDE_INPUTS": "", "OUTSIDE_INPUTS_RESULT": "skipped",
+                   # the ratchet's job needs plan and lint, so it was skipped too
+                   "UNREAD_TABLES_RESULT": "skipped", "INTERNAL": "true",
+                   "GATEWAY_MODEL": "skipped", "GATEWAY_MODEL_RESULT": "skipped"}
+            # the legs, here: both comparisons true on the empty outputs, and the route jobs skipped with lint
+            env.update({k: v for k, v in (("HOSTED", "true"), ("ROUTE", "true"), ("ROUTE_RESULT", "skipped"))
+                        if k in self.route_env()})
+            self.assertEqual(set(env), set(step["env"]))
+            with self.subTest(plan=result):
+                rc, output = self.required_step(collect, env)
+                self.assertEqual(rc, 1, output)
+                self.assertIn("::error::the plan failed", output)
+                self.assertNotIn("lint failed", output)
+
 
 class ScheduledProofCheck(unittest.TestCase):
-    """weekly.yml is the one workflow that checks proofs on a schedule. A publication checks only the parts whose keys
-    it changes (pr.yml and release-check.yml also check each change by its own diff), so weekly.yml's Monday run is
-    what checks again every proof that no change touched (docs/versioning.md). A scheduled check publishes nothing."""
+    """weekly.yml is the one workflow that checks proofs on a schedule with check-units.sh. A publication checks only
+    the parts whose keys it changes (pr.yml and release-check.yml also check each change by its own diff), so
+    weekly.yml's Monday run is what checks again every proof that no change touched (docs/versioning.md). A scheduled
+    check publishes nothing. rocq-dev.yml (Dispatch issue OSSV-868) also checks every unit once a week, on a checker
+    built from upstream Rocq's dev, through the CI route. It gates nothing: no check of record, release or required
+    check reads its results."""
 
     def workflows(self):
+        """Each workflow of .github/workflows by its name, each step that runs a script of .github/scripts/pr/ given
+        that script's text (helpers.with_scripts)."""
         d = os.path.join(REPO, ".github", "workflows")
         if not os.path.isdir(d):
             self.skipTest("no .github/workflows beside tools/oft")
-        return {name: yamlio.load_file(os.path.join(d, name)) for name in sorted(os.listdir(d))}
+        return {name: helpers.with_scripts(yamlio.load_file(os.path.join(d, name))) for name in sorted(os.listdir(d))}
 
     def test_only_weekly_checks_proofs_on_a_schedule(self):
         """A workflow checks proofs when a step of it runs check-units.sh, or when a job of it calls (`uses:`) a
-        workflow of this repository that does, as release.yml calls weekly.yml."""
+        workflow of this repository that does, as release.yml calls weekly.yml. rocq-dev.yml's schedule is not counted:
+        no step of it runs check-units.sh. Its route jobs give the CI route a command that runs the stream's verdict
+        tool in a Job of the build cluster (test_rocq_dev_workflow.py holds its triggers and its jobs)."""
         flows = self.workflows()
         checking = {name for name, w in flows.items()
                     if any("check-units.sh" in s.get("run", "") for job in w["jobs"].values()
@@ -776,11 +1038,15 @@ class ScheduledProofCheck(unittest.TestCase):
 
 
 # A gh stand-in for the calls of pr.yml's queue_run: the runs of a workflow, filtered by the query as GitHub filters
-# them (event, head_sha, branch, status), one run's jobs, and one commit's parents.
+# them (event, head_sha, branch, and status, which GitHub matches with a run's status or its conclusion), one run's
+# jobs, and one commit's parents (and its tree, from `trees`).  With `answers` in the data, the n-th list call takes the
+# n-th of them (the last again once they run out), counted in the file <data>.lists beside the data: a list of runs
+# (None: the call fails), or {"runs": ..., "jobs": ...}, whose jobs also answer the reads of jobs after that call.
 # A list is paged as the API pages it (per_page, default 30): without --paginate gh reads the first page only, and
 # with it every page, each through the step's own --jq.  Anything else is an error.
-FAKE_GH_API = r'''import json, subprocess, sys, urllib.parse
-with open(%s) as f:
+FAKE_GH_API = r'''import json, os, subprocess, sys, urllib.parse
+path = %s
+with open(path) as f:
     data = json.load(f)
 args = sys.argv[1:]
 paginate = "--paginate" in args
@@ -789,6 +1055,17 @@ url = urllib.parse.urlparse(args[1])
 query = dict(urllib.parse.parse_qsl(url.query))
 jq = args[args.index("--jq") + 1] if "--jq" in args else "."
 parts = url.path.strip("/").split("/")
+lists = 0
+if os.path.exists(path + ".lists"):
+    with open(path + ".lists") as f:
+        lists = int(f.read())
+if parts[-1] == "runs" and "workflows" in parts:
+    lists += 1
+    with open(path + ".lists", "w") as f:
+        f.write(str(lists))
+if data.get("answers") and lists:
+    answer = data["answers"][min(lists, len(data["answers"])) - 1]
+    data.update(answer if isinstance(answer, dict) else {"runs": answer})
 key = None
 if parts[-1] == "jobs":
     if parts[-2] not in data["jobs"]:
@@ -797,13 +1074,15 @@ if parts[-1] == "jobs":
 elif parts[-2] == "commits":
     if parts[-1] not in data["parents"]:
         sys.exit("gh: no commit " + parts[-1])
-    bodies = [{"sha": parts[-1], "parents": [{"sha": p} for p in data["parents"][parts[-1]]]}]
+    bodies = [{"sha": parts[-1], "parents": [{"sha": p} for p in data["parents"][parts[-1]]],
+               "commit": {"tree": {"sha": data.get("trees", {}).get(parts[-1])}}}]
 elif parts[-1] == "runs" and "workflows" in parts:
     if data["runs"] is None:
         sys.exit("gh: the run list cannot be read")
     key, items = "workflow_runs", [r for r in data["runs"]
-        if all(str(r[k]) == query[q] for q, k in (("event", "event"), ("head_sha", "head_sha"),
-                                                   ("branch", "head_branch"), ("status", "conclusion"))
+        if all(query[q] in [str(r[k]) for k in ks]
+               for q, ks in (("event", ["event"]), ("head_sha", ["head_sha"]), ("branch", ["head_branch"]),
+                             ("status", ["status", "conclusion"]))
                if q in query)]
 else:
     sys.exit("gh: no answer for " + args[1])
@@ -885,15 +1164,15 @@ class NoDuneCache(unittest.TestCase):
         """The container's hard limit is what `oft check` can raise its soft limit to (check.py, raise_stack_limit:
         min(hard, STACK_NEEDED)), so a checker container below STACK_NEEDED caps every compile -- plugin-hostd's
         fuzz_command overflows at 1 GiB.  So check-units.sh names the stack, soft and hard, on every container of the
-        checker image: each unit check's `docker run`, and the facts run, whose image is the checker's when there are
-        units (the checker arm of `facts_image`).  The two are held to each other here rather than written down
-        twice."""
+        checker image: each unit check's `docker run`, in the unit's own checker (`unit_checker`, OSSV-769), and the
+        facts run, whose image is the checker's when there are units (the checker arm of `facts_image`).  The two are
+        held to each other here rather than written down twice."""
         with open(os.path.join(REPO, "tools", "oft", "ci", "check-units.sh")) as f:
             script = f.read()
         self.assertEqual(check.STACK_NEEDED, 2 << 30)
         limit = "--ulimit stack=%d:%d" % (check.STACK_NEEDED, check.STACK_NEEDED)
         self.assertIn("stack=(%s)" % limit, script)
-        runs = re.findall(r'docker run [^\n]*(?:\\\n[^\n]*)*"\$checker"', script)
+        runs = re.findall(r'docker run [^\n]*(?:\\\n[^\n]*)*"(?:\$checker|\$\{unit_checker\[\$u\]\})"', script)
         self.assertTrue(runs, "no unit check's docker run of the checker image")
         arms = [a for a in re.findall(r'\bfacts_image=\(([^)\n]*)\)', script) if a.endswith('"$checker"')]
         self.assertEqual(len(arms), 1, "no single checker arm of facts_image")
@@ -931,6 +1210,16 @@ class Paths(unittest.TestCase):
         with tree() as t:
             t.write("projects/zlib/checksum_fuzzer/Statements.vo", "x")
             self.assertIn("paths", rules_of(t.lint()))
+
+    def test_an_opam_file_of_a_project_is_a_finding(self):
+        """No row of the paths table owns projects/<project>/rocq-oss-verify-<project>.opam, so lint refuses the file
+        as it refuses any path no row names; the same tree without it has no such finding."""
+        rel = "projects/zlib/rocq-oss-verify-zlib.opam"
+        finding = "paths %s: matches no path pattern" % rel
+        with tree() as t:
+            self.assertNotIn(finding, [str(f) for f in t.lint()])
+            t.write(rel, 'opam-version: "2.0"\n')
+            self.assertIn(finding, [str(f) for f in t.lint()])
 
     def test_the_rows_of_the_prove_tools(self):
         """The paths the prove tools add each have one owner before the tools arrive, so that a pull request into
@@ -1147,6 +1436,26 @@ class Paths(unittest.TestCase):
                 t.write(".gitattributes", line + "\n")
                 self.assertIn("paths .gitattributes: " + msg, [str(f) for f in t.lint()])
 
+    def test_a_gitattributes_below_the_top_of_the_tree(self):
+        """A .gitattributes below the top of the tree sets how git checks out the files under it, so the bytes on disk,
+        which the text rules read, can differ from the blobs: `working-tree-encoding` hides a file's text, `eol` and
+        `ident` change it.  Whatever it holds, and where a path pattern admits it (a proof's provenance/recipe/ and
+        provenance/evidence/, tools/), it is a finding, in the whole tree and as a changed file.  The top one is judged
+        by its lines (the case above), and one with no such line is no finding."""
+        msg = "a .gitattributes below the top of the tree, which changes how the files under it are checked out"
+        for rel, kind in (("projects/zlib/checksum_fuzzer/proofs/provenance/recipe/.gitattributes", "contributor"),
+                          ("projects/zlib/checksum_fuzzer/proofs/provenance/evidence/.gitattributes", "contributor"),
+                          ("tools/oft/.gitattributes", "maintainer")):
+            for text in ("*.txt working-tree-encoding=UTF-16LE\n", "*.md text eol=crlf ident\n", "# no attribute\n"):
+                with self.subTest(rel=rel, text=text), tree() as t:
+                    t.write(rel, text)
+                    want = "paths %s: %s" % (rel, msg)
+                    self.assertIn(want, [str(f) for f in t.lint()])
+                    self.assertIn(want, [str(f) for f in t.lint(changed=[rel], pr_kind=kind)])
+        with tree() as t:
+            t.write(".gitattributes", "* text=auto eol=lf\n")
+            self.assertEqual([str(f) for f in t.lint() if ".gitattributes" in str(f)], [])
+
     def test_a_non_release_change_to_facts(self):
         with tree() as t:
             changed = ["projects/zlib/checksum_fuzzer/harness.yaml"]
@@ -1276,7 +1585,7 @@ class Paths(unittest.TestCase):
         internal, never released, and mirrors the box).  That checker runs on a box with no tools/ beside it, so it
         cannot import LINKS_ALLOWED; its LANE_MIRROR is named relative to dev/stream/, and this holds the two equal
         so that neither moves alone.  CI runs this test on a change under tools/ only, so its twin in
-        dev/stream/tests/test_repo_checks.py asserts the same on a change under dev/stream/ (the review of 698, F1).
+        dev/stream/tests/test_narrow_readers.py asserts the same on a change under dev/stream/ (the review of 698, F1).
         A released tree carries no dev/stream/ (release_tree.INTERNAL)."""
         import ast
         checker = os.path.join(REPO, "dev", "stream", "src", "ossv", "tools_check.py")
@@ -1724,6 +2033,525 @@ class Schemas(unittest.TestCase):
             self.assertTrue(any("does not name" in f.msg for f in t.lint()))
 
 
+class Held(unittest.TestCase):
+    """The rule held (lint.check_held): no file that a change touches names what the release holds back where the
+    release keeps it, read as the search of `oft release-tree` reads it, with the cut's own needles and plan.  The tree
+    is test_release_tree.HeldFuzzTarget's: zlib holds held_target, a stand-in of these tests (private_harnesses), and
+    the tree has tools/publish/, as the internal tree has; the cut takes it.  Each test holds a refusal of the rule, so
+    each fails without it.
+
+    The tree is built once for the class (setUpClass, with HeldFuzzTarget.build), and build gives each test a copy of
+    it of its own (helpers.TreeCopy): the copy and render of the fixture and HeldFuzzTarget.build's steps, which end in
+    a lint of the whole tree, take some 2 s in the 4-CPU pod, where the copy takes 0.2 s, and a copy is the tree made
+    in place byte for byte, mode for mode (none of its files names the folder it is in).  The rule's lint run (held)
+    is the whole lint.run, about 0.46 s a call in the pod: most of what the class costs is that run, which it tests."""
+
+    PROJECT_YAML = test_release_tree.HeldFuzzTarget.PROJECT_YAML
+    make_tree = test_release_tree.HeldFuzzTarget.build
+    HELD = test_release_tree.HELD
+    # a workflow, which the release keeps, as .github/workflows/pr.yml is
+    WORKFLOW = ".github/workflows/kept.yml"
+    # what the cut says the held fuzz target is
+    LABEL = "%s, a held fuzz target (private_harnesses of zlib)" % test_release_tree.HELD
+    JSON = "json/fuzzer-parse_bjdata"
+    JSON_LABEL = "%s, a fuzz target of held project json" % JSON
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.prepared = Tree()
+        cls.addClassCleanup(cls.prepared.close)
+        # an instance that has no test, for make_tree's self: it takes the tree as self.t, and asserts with self
+        maker = cls()
+        maker.t = cls.prepared
+        cls.make_tree(maker)
+
+    def build(self):
+        """The tree of test_release_tree.HeldFuzzTarget.build, which setUpClass made once for the class, as a copy of
+        its own (self.t) that the test closes, so that what a test writes in it reaches no other test."""
+        self.t = TreeCopy(self.prepared.root)
+        self.addCleanup(self.t.close)
+
+    def held(self, changed, t=None, **kw):
+        """The findings of the rule held, as str, when the change touches the paths changed."""
+        with contextlib.redirect_stderr(io.StringIO()):
+            return [str(f) for f in (t or self.t).lint(changed=changed, pr_kind="maintainer", **kw) if f.rule == "held"]
+
+    def refused(self, rel, label=None):
+        """The finding of the rule held on the file rel, which names label (the held fuzz target's, by default)."""
+        return "held %s: %s" % (rel, lint.HELD_NAMED % (label or self.LABEL))
+
+    def test_a_kept_workflow_that_names_a_held_fuzz_target_fails_the_change_that_touches_it(self):
+        """A comment that names the held fuzz target in a workflow the release keeps fails the change, which names the
+        file and what it names in the cut's words; `oft release-tree` stops on the same file with the same words.  A
+        change that does not touch the file does not read it."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# the job that read %s is gone\non: push\n" % self.HELD)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: %s names %s\n" % (self.WORKFLOW, self.LABEL), out)
+        self.assertEqual(self.held(["CHANGELOG.md"]), [])
+
+    def test_the_name_in_a_file_the_release_removes_passes(self):
+        """The same comment in a file the cut removes is no finding: an internal workflow (release_tree.INTERNAL), a
+        file under an internal directory, and a file of the held fuzz target's own folder.  In the workflow the
+        release keeps, it is."""
+        self.build()
+        removed = [".github/workflows/search-rows.yml", "dev/stream/notes.md", "projects/%s/notes.md" % self.HELD]
+        for rel in removed + [self.WORKFLOW]:
+            self.t.write(rel, "# the job that read %s is gone\n" % self.HELD)
+        for rel in removed:
+            with self.subTest(rel=rel):
+                self.assertEqual(self.held([rel]), [])
+        self.assertEqual(self.held(removed + [self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_every_file_of_a_tree_the_cut_takes_passes_as_the_cut_writes_it(self):
+        """A change that touches every file of a tree the cut takes passes: each file that names the held fuzz target
+        or this internal repository (zlib's project.yaml, its build records and their copies of the port,
+        lint-exceptions.yaml) is read as the cut writes it, which names neither.  A kept CHANGELOG.md that names it
+        fails."""
+        self.build()
+        every = self.t.files()
+        loaded = facts.load(self.t.root)
+        plan = lint.release_search(self.t.root, loaded, facts.hold(loaded))[1]
+        self.assertLessEqual({self.PROJECT_YAML, release_tree.LINT_EXCEPTIONS}, set(plan.writes) & set(every))
+        self.assertEqual(self.held(every), [])
+        self.t.write("CHANGELOG.md", "Fixed %s.\n" % self.HELD)
+        self.assertEqual(self.held(every), [self.refused("CHANGELOG.md")])
+
+    def test_a_held_fuzz_target_that_public_before_hold_lists_passes(self):
+        """A fuzz target of a project held whole that a public release carried before the hold began (a unit row of
+        tools/publish/public-before-hold.tsv, with a row for each statement) is no name, as the cut relaxes it; without
+        the rows the name fails the change, and the cut stops on it."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        self.t.write(self.WORKFLOW, "# %s\n" % self.JSON)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW, self.JSON_LABEL)])
+        self.assertIn("error: %s names %s\n" % (self.WORKFLOW, self.JSON_LABEL), test_release_tree.release(self.t)[1])
+        self.t.write(disclosure.PUBLIC_BEFORE_HOLD, self.json_rows())
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.assertNotIn("error: %s names" % self.WORKFLOW, test_release_tree.release(self.t)[1])
+
+    def test_a_changed_file_that_names_nothing_passes(self):
+        """A changed kept file that names nothing held passes; the same file with the held fuzz target's Rocq module
+        in it fails, by the module and by the bare name in it (disclosure.held_match)."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# the job that read zlib/checksum_fuzzer is gone\non: push\n")
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.write(self.WORKFLOW, "# Require OssFuzzTheorems.zlib.held_target.Statements.\n", "a")
+        module = "OssFuzzTheorems.zlib.held_target, the Rocq module of held fuzz target %s" % self.HELD
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW, module),
+                                                      self.refused(self.WORKFLOW)])
+
+    def test_a_tree_with_no_held_project_gives_no_finding(self):
+        """In a tree that holds nothing back, the name of a fuzz target is no finding: here the fixture with
+        tools/publish/ and zlib/held_target named in a kept workflow.  In a tree that holds it, the same file fails."""
+        with tree() as plain:
+            os.makedirs(plain.path(lint.PUBLISH_DIR))
+            plain.write(self.WORKFLOW, "# %s\n" % self.HELD)
+            hold = facts.hold(facts.load(plain.root))
+            self.assertFalse(hold.whole or hold.entries or hold.ids, hold)
+            self.assertEqual(self.held([self.WORKFLOW], plain), [])
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_the_rule_does_not_repeat_the_cuts_two_stops_that_decide_no_kept_file(self):
+        """Two stops of the cut decide neither which files the release keeps nor what it reads in them, and the rule
+        does not repeat them (release_tree.plan, whole=False): a file git tracks at an ignored path (tracked_ignored)
+        and the rules over the facts as the release has them (rules.check of the cut's facts, here a stand-in that finds
+        an error).  On each, the cut stops in its words, and the rule still reads the change and names the kept
+        workflow that names the held fuzz target."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        git_repo(self.t.root)
+        self.t.write("docs/_build/page.html", "built\n")
+        helpers.git(self.t.root, "add", "-f", "docs/_build/page.html")
+        helpers.git_commit(self.t.root, "a file at an ignored path")
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: docs/_build/page.html (tracked by git at an ignored path): a file a release cannot "
+                      "carry\n", out)
+        os.remove(self.t.path("docs/_build/page.html"))
+        helpers.git_commit(self.t.root, "no file at an ignored path")
+        # release_tree's rules, but for check: the cut checks the tree's facts and then the facts as the release has
+        # them, and the stand-in finds an error in the second; lint's own rules stay as they are
+        checked = []
+
+        def check(tree):
+            rules.check(tree)
+            checked.append(tree)
+            if len(checked) > 1:
+                tree.errors.append("a stand-in error of the release's facts")
+        with mock.patch.object(release_tree, "rules", types.SimpleNamespace(**dict(vars(rules), check=check))):
+            self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+            self.assertEqual(checked, [])
+            rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("error: after the cut: a stand-in error of the release's facts\n", out)
+
+    def test_a_tree_whose_facts_have_an_error_gets_no_finding(self):
+        """The cut refuses a tree whose facts have an error, and the schema rule names it, so the rule reads nothing
+        there: here an unknown key in json's project.yaml (zlib, which holds the fuzz target back, loads as before), and
+        a tree with no release.yaml (facts.load names it missing), each with a kept workflow that names the held fuzz
+        target.  With the facts mended, the same change fails."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        json_yaml = "projects/json/project.yaml"
+        project = self.t.yaml(json_yaml)
+        self.t.put_yaml(json_yaml, dict(project, no_such_key=1))
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.put_yaml(json_yaml, project)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        release_yaml = self.t.read("release.yaml")
+        os.remove(self.t.path("release.yaml"))
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.write("release.yaml", release_yaml)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_a_skeleton_with_no_release_yaml_gets_no_finding(self):
+        """lint --skeleton clears the facts' errors of a tree with no project and no release.yaml (lint._run), so its
+        facts have no error even though release.yaml is missing; the cut cannot cut such a tree, and the rule reads
+        nothing there.  Here a skeleton with tools/publish/ and a kept workflow that names this internal repository,
+        which the cut's needles always hold."""
+        with tempfile.TemporaryDirectory(prefix="oft-skeleton-") as d:
+            os.makedirs(os.path.join(d, lint.PUBLISH_DIR))
+            os.makedirs(os.path.join(d, ".github", "workflows"))
+            with open(os.path.join(d, self.WORKFLOW), "w") as f:
+                f.write("# see %s\n" % schema.INTERNAL_PORT_REPOSITORY)
+            self.assertIn("release.yaml: missing", facts.load(d).errors)
+            with contextlib.redirect_stderr(io.StringIO()):
+                found = lint.run(d, skeleton=True, changed=[self.WORKFLOW], pr_kind="maintainer")
+            self.assertEqual([str(f) for f in found if f.rule == "held"], [])
+
+    def test_a_tree_without_tools_publish_reads_nothing(self):
+        """A tree without tools/publish/ (the public repository, a release) is no tree the cut cuts, so the rule reads
+        nothing there.  With tools/publish/ the same change fails."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        shutil.rmtree(self.t.path(lint.PUBLISH_DIR))
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+
+    def test_the_rule_reads_with_the_cuts_own_needles_and_plan(self):
+        """lint.release_search gives the needles and the plan that `oft release-tree` searches the same tree with: the
+        needles of disclosure.search, its skip, and the text of each file the cut writes, on a tree with a held fuzz
+        target and a project held whole.  So the two cannot differ on what is held back, what the release keeps or how
+        it reads a file it writes."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        searched = []
+        real = disclosure.search
+
+        def search(root, needles, skip, writes):
+            searched.append((needles, sorted(s.rstrip("/") for s in skip), writes))
+            return real(root, needles, skip, writes)
+        with mock.patch.object(disclosure, "search", search):
+            self.assertIn("error: %s names %s\n" % (self.WORKFLOW, self.LABEL), test_release_tree.release(self.t)[1])
+        loaded = facts.load(self.t.root)
+        rules.check(loaded)
+        needles, plan = lint.release_search(self.t.root, loaded, facts.hold(loaded))
+        [(cut_needles, cut_skip, cut_texts)] = searched
+        self.assertEqual(needles, cut_needles)
+        self.assertTrue(needles.held and needles.names)
+        self.assertEqual(sorted(s.rstrip("/") for s in plan.skip), cut_skip)
+        self.assertEqual({rel: cut_texts[rel] for rel in plan.writes}, plan.writes)
+        self.assertIn(self.PROJECT_YAML, plan.writes)
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+
+    def test_where_the_cut_stops_before_its_search_the_rule_says_why(self):
+        """Where the cut stops before its search (here AGENTS.md holds a marked block that never ends) or cannot read
+        a holding finding's evidence, which files it keeps, or what it looks for, is not known: the rule says why, in
+        the cut's words, and reads no file."""
+        self.build()
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        self.t.write("AGENTS.md", "# Agents\n\nBEGIN-INTERNAL\nours\n")
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        why = [line[len("error: AGENTS.md: "):] for line in out.splitlines() if line.startswith("error: AGENTS.md: ")]
+        self.assertEqual(len(why), 1, out)
+        stop = ("held %s: oft release-tree stops on this tree (AGENTS.md: %s), so which files the release keeps is "
+                "not known" % (self.t.root, why[0]))
+        self.assertEqual(self.held([self.WORKFLOW]), [stop])
+        os.remove(self.t.path("AGENTS.md"))
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        with mock.patch.object(disclosure, "needles", side_effect=facts.BoundedFileError("x: over the 9-byte cap")):
+            self.assertEqual(self.held([self.WORKFLOW]), [
+                "held %s: a holding finding's evidence cannot be read within its cap, so what the release may not keep "
+                "is not known: x: over the 9-byte cap" % self.t.root])
+
+    def test_ossv1020_where_the_cut_stops_on_pr_yml_the_rule_says_why(self):
+        """The twin of test_where_the_cut_stops_before_its_search_the_rule_says_why for pr.yml (Dispatch issue
+        OSSV-1020, R3): where pr.yml's markers do not pair (here an end that no line starts), the cut stops before its
+        search, and the rule says why, in the cut's words, and reads no file.  With the markers paired, the cut takes
+        the block out of pr.yml, so the block's name of the held fuzz target is no finding, and the change fails on the
+        kept workflow alone."""
+        self.build()
+        rel = test_release_tree.PR_YML
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        text, _strip = test_release_tree.pr_yml("job")
+        start = test_release_tree.PR_YML_JOB_START
+        self.assertEqual(text.count(start), 1)
+        self.t.write(rel, text.replace(start, ""))
+        rc, out = test_release_tree.release(self.t)
+        self.assertEqual(rc, 1, out)
+        prefix = "error: %s: " % rel
+        why = [line[len(prefix):] for line in out.splitlines() if line.startswith(prefix)]
+        self.assertEqual(len(why), 1, out)
+        stop = ("held %s: oft release-tree stops on this tree (%s: %s), so which files the release keeps is not known"
+                % (self.t.root, rel, why[0]))
+        self.assertEqual(self.held([self.WORKFLOW, rel]), [stop])
+        self.t.write(rel, text.replace(start, start + "  # %s\n" % self.HELD))
+        self.assertEqual(self.held([self.WORKFLOW, rel]), [self.refused(self.WORKFLOW)])
+
+    def test_a_touched_file_a_sparse_checkout_leaves_out(self):
+        """A file the change touches that a sparse checkout leaves out is read from git's objects: without
+        --changed-only it is read so and refused by name, and one whose bytes git cannot give is this rule's finding;
+        with --changed-only, a file that differs from its base is lint's paths finding (the lint job checks it out), and
+        the rule leaves the file to that."""
+        self.build()
+        self.t.write(self.WORKFLOW, "on: push\n")
+        git_repo(self.t.root)
+        self.t.write(self.WORKFLOW, "# %s\n" % self.HELD)
+        helpers.git_commit(self.t.root, "a comment")
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + self.WORKFLOW)
+        self.assertEqual(lint.left_out(self.t.root), {self.WORKFLOW})
+        self.assertEqual(self.held([self.WORKFLOW]), [self.refused(self.WORKFLOW)])
+        with mock.patch.object(lint, "_head_blobs", return_value=({}, [self.WORKFLOW])):
+            self.assertEqual(self.held([self.WORKFLOW]), ["held %s: %s" % (self.WORKFLOW, lint.HELD_LEFT_OUT)])
+        with contextlib.redirect_stderr(io.StringIO()):
+            found = [str(f) for f in self.t.lint(changed=[self.WORKFLOW], pr_kind="maintainer", changed_only="HEAD~1")]
+        self.assertEqual([f for f in found if f.startswith("held ")], [])
+        self.assertIn("paths %s: this file differs from HEAD~1, and this sparse checkout leaves it out" % self.WORKFLOW,
+                      "\n".join(found))
+
+    def test_a_left_out_file_the_release_does_not_keep_is_not_read(self):
+        """A file the change touches that a sparse checkout leaves out and that the release does not keep is not read
+        from git, and no blob is asked for it: an internal-only workflow (release_tree.INTERNAL, which the cut skips
+        only where it is on disk) and a file under an internal directory, each naming the held fuzz target.  The same
+        change on the whole checkout passes too."""
+        self.build()
+        internal = [".github/workflows/search-rows.yml", "dev/stream/notes.md"]
+        for rel in internal:
+            self.t.write(rel, "# the job that read %s is gone\n" % self.HELD)
+        git_repo(self.t.root)
+        self.assertEqual(self.held(internal), [])
+        helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", *("!/" + rel for rel in internal))
+        self.assertEqual(lint.left_out(self.t.root), set(internal))
+        self.assertEqual(self.held(internal), [])
+        with mock.patch.object(lint, "_head_blobs", return_value=({}, internal)) as blobs:
+            self.assertEqual(self.held(internal), [])
+        self.assertEqual(blobs.call_count, 0)
+
+    def json_rows(self):
+        """tools/publish/public-before-hold.tsv with a unit row for json/fuzzer-parse_bjdata and a row for each of its
+        statements: a public release carried them before the hold of json began."""
+        statements = sorted(facts.load(self.t.root).projects["json"].harnesses["fuzzer-parse_bjdata"].statements)
+        rows = [self.JSON] + ["%s/%s" % (self.JSON, s) for s in statements]
+        return "".join("%s\tv2026.10.1\t#7\n" % row for row in rows)
+
+    def test_with_changed_only_it_reads_the_touched_files_the_per_file_rules_read(self):
+        """With --changed-only the rule reads the touched files that differ from that commit, as the per-file rules
+        do: a push that leaves a touched file as it is does not read it again (beside the files the cut writes, which
+        it reads whatever the change touches)."""
+        self.build()
+        test_release_tree.make_private(self.t, "json")
+        self.t.write(disclosure.PUBLIC_BEFORE_HOLD, self.json_rows())
+        git_repo(self.t.root)
+        self.t.write(self.WORKFLOW, "# %s\n" % self.JSON)
+        helpers.git_commit(self.t.root, "a comment that names a fuzz target the table allows")
+        self.assertEqual(self.held([self.WORKFLOW]), [])
+        self.t.write("CHANGELOG.md", "- A note.\n", "a")
+        helpers.git_commit(self.t.root, "a note")
+        read, real = [], disclosure.search_files
+
+        def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+            read.append(list(rels))
+            return real(root, needles, rels, skip, writes, jobs, blobs)
+        with mock.patch.object(disclosure, "search_files", search_files):
+            self.assertEqual(self.held([self.WORKFLOW, "CHANGELOG.md"], changed_only="HEAD~1"), [])
+        # beside the files the cut writes, which the rule reads whatever the change touches
+        writes = set(lint.release_search(self.t.root, facts.load(self.t.root), facts.hold(facts.load(self.t.root)))[1]
+                     .writes)
+        self.assertEqual([[rel for rel in rels if rel not in writes] for rels in read], [["CHANGELOG.md"]])
+
+    def test_a_kept_file_the_cut_writes_from_a_file_it_does_not_keep_is_read(self):
+        """The cut writes tools/oft/templates/farm-checks.tsv from the corpus check table,
+        dev/stream/data/corpus-checks.tsv, which it does not keep (release_tree.cut_pack_data).  A change to the table
+        alone touches no kept file, and the rule still reads each file the cut writes, as the cut's search does: here
+        the cut's farm checks (a stand-in of cut_pack_data, so that the text names the held fuzz target) fail the change
+        on farm-checks.tsv, and the cut stops on the same file."""
+        self.build()
+        self.t.write(release_tree.PACK, test_release_tree.PACK_STANDIN)
+        self.t.write(release_tree.SWEEP_TIMES, test_release_tree.SWEEP_STANDIN)
+        self.t.write(release_tree.PROOF_TIMES, test_release_tree.TIMES_STANDIN)
+        self.t.write(release_tree.CORPUS_CHECKS, test_release_tree.corpus_table(()))
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        change = [release_tree.CORPUS_CHECKS]
+        self.assertEqual(self.held(change), [])
+        farm = {release_tree.FARM_CHECKS: "# the farm checks\nunit\trun\tdate\n%s\tr1\t2026-11-24\n" % self.HELD}
+        with mock.patch.object(release_tree, "cut_pack_data", return_value=(farm, [])):
+            self.assertEqual(self.held(change), [self.refused(release_tree.FARM_CHECKS)])
+            self.assertIn("error: %s names %s\n" % (release_tree.FARM_CHECKS, self.LABEL),
+                          test_release_tree.release(self.t)[1])
+
+    def test_a_generated_file_is_read_as_the_cut_renders_it(self):
+        """The cut reads the render of the release's facts in place of each generated file (render_all).  A change that
+        touches a generated file is read so: here a render that names the held fuzz target (a stand-in of
+        generate.render_all) fails the change on that file, as the cut does, and a change that does not touch it does
+        not read it."""
+        self.build()
+        real = generate.render_all
+        rendered = real(facts.load(self.t.root))
+        gen = sorted(rel for rel in rendered if paths.is_gen(rel) and not paths.is_internal(rel)
+                     and rel.startswith("projects/zlib/") and os.path.isfile(self.t.path(rel)))[0]
+
+        def render_all(tree, *args, **kwargs):
+            texts = real(tree, *args, **kwargs)
+            texts[gen] = texts[gen] + "\nThe job that read %s is gone.\n" % self.HELD
+            return texts
+        self.assertEqual(self.held([gen]), [])
+        with mock.patch.object(generate, "render_all", render_all):
+            self.assertEqual(self.held([gen]), [self.refused(gen)])
+            self.assertEqual(self.held(["CHANGELOG.md"]), [])
+            self.assertIn("error: %s names %s\n" % (gen, self.LABEL), test_release_tree.release(self.t)[1])
+
+    def test_head_blobs_fetches_the_blobs_a_blob_none_clone_lacks_in_one_request(self):
+        """pr.yml's lint of a pull request is a `filter: blob:none` clone with the proof libraries out of its sparse
+        checkout, so it has no blob of a library at all.  lint._head_blobs fetches those blobs from origin in one
+        request (no lazy fetch, which GIT_NO_LAZY_FETCH stops), and gives their bytes; with origin gone, git cannot
+        give them, and the paths come back as missing, which the rule names (HELD_LEFT_OUT).  The clone is over file://,
+        as HeadRepoTest.partial of test_workflow_verdicts builds one: a clone from a path copies every object and
+        ignores the filter."""
+        lib = "proofs/zlib/api-driver/lib/Names.v"
+        other = "proofs/zlib/api-driver/lib/Other.v"
+        with tempfile.TemporaryDirectory(prefix="oft-head-blobs-") as d:
+            src, bare, head = (os.path.join(d, n) for n in ("src", "origin.git", "head"))
+            for rel, text in ((lib, "(* the names *)\n"), (other, "Definition one := 1.\n"), ("README.md", "x\n")):
+                os.makedirs(os.path.dirname(os.path.join(src, rel)), exist_ok=True)
+                with open(os.path.join(src, rel), "w") as f:
+                    f.write(text)
+            git_repo(src)
+            helpers.git(d, "clone", "-q", "--bare", src, bare)
+            helpers.git(bare, "config", "uploadpack.allowfilter", "true")
+            helpers.git(bare, "config", "uploadpack.allowanysha1inwant", "true")
+            helpers.git(d, "clone", "-q", "--filter=blob:none", "--no-checkout", "file://" + bare, head)
+            helpers.git(head, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*")
+            helpers.git(head, "checkout", "-q", "--detach", "HEAD")
+            self.assertFalse(os.path.exists(os.path.join(head, lib)))
+            missing_before = helpers.git(head, "rev-list", "--objects", "--missing=print", "HEAD")
+            self.assertEqual(missing_before.count("\n?") + missing_before.startswith("?"), 2, missing_before)
+            trace = os.path.join(d, "trace.json")
+            with mock.patch.dict(os.environ, {"GIT_TRACE2_EVENT": trace}):
+                blobs, missing = lint._head_blobs(head, [lib, other])
+            self.assertEqual((blobs, missing), ({lib: b"(* the names *)\n", other: b"Definition one := 1.\n"}, []))
+            with open(trace) as f:
+                events = [json.loads(line) for line in f]
+            starts = [e for e in events if e.get("event") == "start" and "fetch" in e.get("argv", [])]
+            lazy = [e for e in events if e.get("event") == "child_start" and "fetch" in e.get("argv", [])]
+            self.assertEqual((len(starts), len(lazy)), (1, 0), starts + lazy)
+            # a second clone with origin gone: git cannot give the bytes, and the paths come back as missing
+            again = os.path.join(d, "again")
+            helpers.git(d, "clone", "-q", "--filter=blob:none", "--no-checkout", "file://" + bare, again)
+            helpers.git(again, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*")
+            helpers.git(again, "checkout", "-q", "--detach", "HEAD")
+            shutil.rmtree(bare)
+            self.assertEqual(lint._head_blobs(again, [lib]), ({}, [lib]))
+
+    # a fuzz target of zlib with no proof in HeldFuzzTarget's tree, so the cut ships no proofs folder of it
+    DRIVER = "zlib/api-driver"
+
+    def statements(self):
+        """The statements of DRIVER that a proof may prove (no counterexample, rendered), sorted."""
+        h = facts.load(self.t.root).projects["zlib"].harnesses[self.DRIVER.split("/")[1]]
+        return sorted(s.name for s in h.statements.values() if not s.counterexample and s.rendered())
+
+    def test_a_change_that_makes_the_release_keep_a_proof_library_has_the_rule_read_it(self):
+        """The cut keeps a fuzz target's proofs folder, its proof library with it, only beside a proof it keeps.  A
+        library of zlib/api-driver that names the held fuzz target passes while the fuzz target has no proof, and a
+        change that adds its first proof, and leaves the library as it is, fails on the library, as the cut does.
+        With --changed-only the rule reads by git's tree at that commit: the change that brings the first proof reads
+        the library, and a change that adds a second proof reads only that proof's folder.  The library's file is
+        named Proof.v, as a statement folder's proof is: git's tree reads it as no proof."""
+        self.build()
+        lib = "proofs/%s/lib/Proof.v" % self.DRIVER
+        self.t.write(lib, "(* the names %s used *)\n" % self.HELD)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        self.assertEqual(self.held([lib]), [])
+        git_repo(self.t.root)
+        first, second = ("%s/%s" % (self.DRIVER, s) for s in self.statements()[:2])
+        test_release_tree.add_proof(self.t, first)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        helpers.git_commit(self.t.root, "the first proof")
+        change = ["proofs/%s/proof.yaml" % first, "proofs/%s/Proof.v" % first]
+        self.assertEqual(self.held(change), [self.refused(lib)])
+        self.assertEqual(self.held(change, changed_only="HEAD~1"), [self.refused(lib)])
+        self.assertIn("error: %s names %s\n" % (lib, self.LABEL), test_release_tree.release(self.t)[1])
+        test_release_tree.add_proof(self.t, second)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        helpers.git_commit(self.t.root, "a second proof")
+        read, real = [], disclosure.search_files
+
+        def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+            read.append(list(rels))
+            return real(root, needles, rels, skip, writes, jobs, blobs)
+        change = ["proofs/%s/proof.yaml" % second, "proofs/%s/Proof.v" % second]
+        with mock.patch.object(disclosure, "search_files", search_files):
+            self.assertEqual(self.held(change, changed_only="HEAD~1"), [])
+        writes = set(lint.release_search(self.t.root, facts.load(self.t.root), facts.hold(facts.load(self.t.root)))[1]
+                     .writes)
+        self.assertEqual([[rel for rel in rels if not rel.startswith("proofs/%s/" % second) and rel not in writes]
+                          for rels in read], [[]])
+
+    def test_a_library_a_sparse_checkout_leaves_out_is_read_from_git(self):
+        """pr.yml's lint of a pull request checks out the tree without the proof libraries (/proofs/*/*/lib/*, as the
+        lint job's sparse checkout).  The change that brings a fuzz target's first kept proof makes the release keep its
+        library, which that checkout leaves out: the rule reads it from git's objects (lint._head_blobs) and fails the
+        change on the library file that names the held fuzz target, as the cut does."""
+        self.build()
+        lib = "proofs/%s/lib/Names.v" % self.DRIVER
+        self.t.write(lib, "(* the names %s used *)\n" % self.HELD)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        base = git_repo(self.t.root)
+        first = "%s/%s" % (self.DRIVER, self.statements()[0])
+        test_release_tree.add_proof(self.t, first)
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        helpers.git_commit(self.t.root, "the first proof")
+        helpers.git(self.t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*")
+        self.assertFalse(os.path.exists(self.t.path(lib)))
+        self.assertIn(lib, lint.left_out(self.t.root))
+        changed = [rel for rel in helpers.git(self.t.root, "diff", "--name-only", base, "HEAD").split("\n") if rel]
+        self.assertEqual(self.held(changed, changed_only=base), [self.refused(lib)])
+        with mock.patch.object(lint, "_head_blobs", return_value=({}, [lib])):
+            self.assertEqual(self.held(changed, changed_only=base), ["held %s: %s" % (lib, lint.HELD_LEFT_OUT)])
+
+    def test_a_refutation_that_becomes_a_proof_has_the_rule_read_the_library_the_release_then_keeps(self):
+        """A fuzz target whose one proof refutes ships no proofs folder: its library that names the held fuzz target
+        passes.  The change that makes that refutation a proof makes the release keep the library, and fails on it,
+        with --changed-only too, where the refutation's folder kept a stale Proof.v beside its Refutation.v at that
+        commit (git's tree then reads it as no proof: lint._proofs_at)."""
+        self.build()
+        lib = "proofs/%s/lib/Names.v" % self.DRIVER
+        self.t.write(lib, "(* the names %s used *)\n" % self.HELD)
+        sid = "%s/%s" % (self.DRIVER, self.statements()[0])
+        test_release_tree.refute(self.t, sid)
+        self.t.write("proofs/%s/Proof.v" % sid, "(* a stale proof *)\n")
+        self.assertEqual(self.t.generate(), 0, self.t.last_output)
+        self.assertEqual(self.held([lib, "proofs/%s/proof.yaml" % sid, "proofs/%s/Refutation.v" % sid]), [])
+        git_repo(self.t.root)
+        test_release_tree.add_proof(self.t, sid)
+        os.remove(self.t.path("proofs", sid, "Refutation.v"))
+        helpers.git_commit(self.t.root, "the refutation becomes a proof")
+        change = ["proofs/%s/%s" % (sid, f) for f in ("proof.yaml", "Proof.v", "Refutation.v")]
+        self.assertEqual(self.held(change), [self.refused(lib)])
+        self.assertEqual(self.held(change, changed_only="HEAD~1"), [self.refused(lib)])
+        self.assertIn("error: %s names %s\n" % (lib, self.LABEL), test_release_tree.release(self.t)[1])
+
+
 class PrivateHarnesses(unittest.TestCase):
     """A project.yaml's private_harnesses (lint.check_private_harnesses; K9 of Dispatch issue OSSV-424): the fuzz
     targets of the project that no public repository may hold.  The field is a list, given one time.  Each name is of
@@ -2017,8 +2845,9 @@ class InternalEnrollment(unittest.TestCase):
 
     def enroll(self, t, repository=INTERNAL, held=True, publish=True):
         """zlib as an enrollment through repository writes it: build.oss_verify and the port of each fuzz target's
-        build record (old layout) name it, and with held, private_harnesses holds HELD.  With publish, t has
-        tools/publish/, as the internal tree has."""
+        build record (old layout) name it, and with held, private_harnesses holds HELD.  Each record names the port
+        archive and the archives that project.yaml pins.  With publish, t has tools/publish/, as the internal tree
+        has."""
         port_built(t, "zlib")
 
         def change(y):
@@ -2026,9 +2855,13 @@ class InternalEnrollment(unittest.TestCase):
             if held:
                 y["private_harnesses"] = [self.HELD]
         edit(t, self.ZLIB, change)
+        assets = t.yaml(self.ZLIB)["assets"]
+        record = {"schema": "oss-verify-proofs build record v1",
+                  "port": {"repository": repository, "commit": "d" * 40, "path": "projects/zlib",
+                           "asset": {k: assets["port"][k] for k in lint.PIN}}}
+        record.update(archive_pins(t.root, "zlib"))
         for rel in self.records():
-            t.write(rel, "schema: oss-verify-proofs build record v1\nport:\n  repository: %s\n  commit: %s\n"
-                         "  path: projects/zlib\n" % (repository, "d" * 40))
+            t.write(rel, yamlio.dump(record))
         if publish:
             os.makedirs(t.path("tools", "publish"))
 
@@ -2083,8 +2916,9 @@ class InternalEnrollment(unittest.TestCase):
         with tree() as t:
             self.enroll(t)
             rel = self.records()[0]
+            line = len(t.read(rel).splitlines()) + 2   # the second line appended
             t.write(rel, "upstream:\n  repository: %s\n" % INTERNAL, "a")
-            self.assertEqual([(f.rule, f.where) for f in t.lint()], [("private-data", rel + ":7")])
+            self.assertEqual([(f.rule, f.where) for f in t.lint()], [("private-data", "%s:%d" % (rel, line))])
 
     def test_the_facts_pull_request_is_taken_only_for_a_project_that_may_build_from_the_internal_copy(self):
         """The schema takes a pull request of the OSS Verify port or of this repository (schema.py
@@ -2780,6 +3614,27 @@ class PrivateData(unittest.TestCase):
     def test_a_host_path(self):
         self.assertEqual(len(self.check("see /" + "data/someone/x\n")), 1)
 
+    # (path, what is written there, the private-data messages expected): each kind of file the rule reads for host
+    # paths, and each kind it reads for none
+    LEGION_KINDS = (("notes/zlib.md", "see %s\n", ["a host path"]),
+                    ("tools/oft/notes.py", "# see %s\n", ["a host path"]),
+                    ("projects/zlib/checksum_fuzzer/proofs/lib/Other.v", "(* see %s *)\n", ["a host path"]),
+                    ("projects/zlib/checksum_fuzzer/proofs/provenance/gen.py", "T = '%s'\n", ["a host path"]),
+                    ("projects/zlib/checksum_fuzzer/source/fuzz.c", "/* see %s */\n", ["a host path"]),
+                    ("docs/reference/x.md", "see %s\n", ["a host path"]),
+                    ("changes/c/checks.tsv", "implement\t%s\n", []),
+                    ("dev/stream/bin/x", "# see %s\n", []),
+                    ("dev/evals/x.py", "# see %s\n", []))
+
+    def test_a_legion_host_path_is_read_except_in_change_ledgers(self):
+        """A Legion pod's path is read as every other host path is: a finding wherever the rule reads host paths, and
+        none where it reads none (a change ledger, an internal path).  The /data/ path on the same file is the
+        control: it shows the rule reads that file for host paths."""
+        for path, line, expected in self.LEGION_KINDS:
+            for shape in ("/" + "legion/scratch/tmp/run.log", "/" + "data/someone/x"):
+                with self.subTest(path=path, shape=shape):
+                    self.assertEqual(sorted({f.msg for f in self.check(line % shape, path)}), expected)
+
     def test_a_path_on_a_data_disk_of_our_machines(self):
         """/mnt/disks/ and /mnt/nvme/ name a machine's disk, in a module the release ships too."""
         for path in ("/" + "mnt/nvme/someone/compute-inventory.csv", "/" + "mnt/disks/someone/x"):
@@ -2894,7 +3749,11 @@ class PrivateData(unittest.TestCase):
         mail = "/* by someone" + "@" + "example.com */\n"
         self.assertEqual(self.check(mail, "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"), [])
         self.assertTrue(lint.verbatim("projects/zlib/checksum_fuzzer/source/x.c"))
-        self.assertFalse(lint.verbatim("projects/zlib/api-driver/source/driver.c"))
+        # the API driver is a fuzz target OSS Verify builds (origin oss-verify): its source is the port's own text,
+        # held to the rules through oss_verify_source, with no exception of its own in verbatim
+        self.assertTrue(lint.verbatim("projects/zlib/api-driver/source/dsl.c"))
+        self.assertEqual([f.msg for f in self.check(mail, "projects/zlib/api-driver/source/dsl.c")],
+                         ["an e-mail address"])
 
     def test_an_exception_clears_one_finding_in_an_upstream_copy(self):
         with tree() as t:
@@ -3122,6 +3981,79 @@ class PrivateData(unittest.TestCase):
             t.put_yaml(record, r)
             self.assertIn(("private-data", record), self.named(t, self.INTERNAL_NAME))
 
+    # zlib/checksum_fuzzer's source copy, the harness's own bytes; and two lines of a harness of a private library
+    # that name the port's internal copy, which builds it (as the repository it reads a default corpus from)
+    SOURCE = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+    CORPUS = '#define CORPUS_REPOSITORY "%s"\n' % INTERNAL
+    CORPUS_NOTE = "/* reads its default corpus from %s */\n" % INTERNAL
+
+    def private_library_in(self, t, lay, **kw):
+        """private_library, with zlib/checksum_fuzzer's proofs, and so its build record, in the layout lay."""
+        if lay == layout.OLD:
+            t.write(layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/A.v", "Definition a := 0.\n")
+        self.private_library(t, **kw)
+        self.assertEqual(facts.load(t.root).unit_layout("zlib/checksum_fuzzer"), lay)
+
+    def test_a_private_projects_source_copy_may_name_the_internal_port(self):
+        """A fuzz target's source copy of a project that says `release: private` and builds from the port's internal
+        copy, the condition of its own library (_own_library), may name that copy as owner/name on any of its lines,
+        in either layout; written after a /, as a URL's path, it is still refused there."""
+        for lay in layout.LAYOUTS:
+            with self.subTest(layout=lay), tree() as t:
+                self.private_library_in(t, lay)
+                t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS + self.CORPUS_NOTE)
+                self.assertEqual(self.named(t, self.INTERNAL_NAME), set())
+                t.write(self.SOURCE, t.read(self.SOURCE) + "/* https://github.com/%s */\n" % INTERNAL)
+                self.assertIn(("private-data", self.SOURCE), self.named(t, self.INTERNAL_NAME))
+
+    def test_the_internal_port_is_refused_in_a_private_projects_other_files(self):
+        # beside its source copy that may name it: the same project's harness.yaml, its READMEs, a proof file of the
+        # same fuzz target (in either layout), and a source/ folder that is no fuzz target's.  Only a fuzz target's
+        # source copy is the harness's bytes
+        for lay in layout.LAYOUTS:
+            with self.subTest(layout=lay), tree() as t:
+                self.private_library_in(t, lay)
+                t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS)
+                lines = {"projects/zlib/checksum_fuzzer/harness.yaml": "# the corpus: %s\n",
+                         "projects/zlib/checksum_fuzzer/README.md": "The corpus is in %s.\n",
+                         "projects/zlib/README.md": "The corpus is in %s.\n",
+                         layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/Corpus.v": "(* the corpus: %s *)\n",
+                         "projects/zlib/source/corpus.c": "/* reads its default corpus from %s */\n"}
+                for rel, line in lines.items():
+                    t.write(rel, (t.read(rel) if os.path.isfile(t.path(rel)) else "") + line % INTERNAL)
+                self.assertEqual({w for rule, w in self.named(t, self.INTERNAL_NAME) if rule == "private-data"},
+                                 set(lines))
+
+    def test_the_internal_port_is_refused_in_the_source_copy_of_another_project(self):
+        # zlib's, when it does not say `release: private`, or does but builds from elsewhere; and json's, a public
+        # project, beside a zlib that may
+        for kw in ({"private": False}, {"internal": False}):
+            with self.subTest(**kw), tree() as t:
+                self.private_library(t, **kw)
+                t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS)
+                self.assertIn(("private-data", self.SOURCE), self.named(t, self.INTERNAL_NAME))
+        json = "projects/json/fuzzer-parse_bjdata/source/fuzzer-parse_bjdata.cpp"
+        with tree() as t:
+            self.private_library(t)
+            for rel in (self.SOURCE, json):
+                t.write(rel, t.read(rel) + self.CORPUS)
+            self.assertEqual(self.named(t, self.INTERNAL_NAME), {("private-data", json)})
+
+    def test_the_internal_port_is_refused_in_every_file_outside_projects(self):
+        # beside a private project's source copy that may name it: a note, a document, a tool, a path shaped as a
+        # source copy, and the project's own row of failure_handlers.tsv, which may name its own library
+        handlers = "analyses/failure-handlers/failure_handlers.tsv"
+        with tree() as t:
+            self.private_library(t)
+            t.write(self.SOURCE, t.read(self.SOURCE) + self.CORPUS)
+            rels = ["notes/zlib.md", "docs/corpus.md", "tools/oft/corpus.c", "zlib/checksum_fuzzer/source/corpus.c",
+                    "source/checksum_fuzzer.c"]
+            for rel in rels:
+                t.write(rel, self.CORPUS)
+            t.write(handlers, "project\tharness\tvalue\tevidence\nzlib\tchecksum_fuzzer\tnone\tread %s\n" % INTERNAL)
+            self.assertEqual({w for rule, w in self.named(t, self.INTERNAL_NAME) if rule == "private-data"},
+                             set(rels + [handlers]))
+
     def test_an_unused_exception(self):
         with tree() as t:
             t.put_yaml("tools/oft/lint-exceptions.yaml", {
@@ -3152,6 +4084,86 @@ class PrivateData(unittest.TestCase):
                                                           "exceptions": later + [stale]})
             self.assertEqual([f.msg for f in t.lint() if "not used" in f.msg],
                              ["an exception for private-data notes/zlib.md that is not used 1 time(s)"])
+
+
+class PrivateDataGates(unittest.TestCase):
+    """scan_shapes searches a text with a private-data pattern only when the text holds one of the pattern's texts
+    (lint._SHAPE_TEXTS): every form each pattern takes is found as before, on its own line, wherever the line and the
+    text put it, in any case the pattern reads.  The shapes are written in pieces so that this file holds none."""
+    SHAPES = {"a host path": "/" + "home/someone/x",
+              "a private key": "-----BEGIN " + "RSA PRIVATE KEY-----",
+              "an access token": "ghp_" + "a" * 36,
+              "a private address": ".".join(["10", "1", "2", "3"]),
+              "a private repository's name": "theorem-" + "labs/secret-tool",
+              "a private host name": "build" + ".corp",
+              "an e-mail address": "someone" + "@" + "example.org"}
+    # each alternative of each pattern, which a text missing from _SHAPE_TEXTS would no longer find
+    FORMS = {"a host path": ["/" + d + "/someone/x" for d in ("data", "home", "srv", "Users", "legion", "root",
+                                                              "mnt/disks", "mnt/nvme")],
+             "an access token": (["gh" + k + "_" + "a" * 36 for k in "pousr"]
+                                 + ["xo" + "x" + k + "-" + "a" * 10 for k in "abprs"]
+                                 + ["github_" + "pat_" + "a" * 22, "AK" + "IA" + "A" * 16, "AI" + "za" + "a" * 35,
+                                    "ya" + "29." + "a" * 20]),
+             "a private address": [".".join(p) for p in (("10", "1", "2", "3"), ("100", "64", "1", "2"),
+                                                         ("172", "16", "1", "2"), ("192", "168", "1", "2"),
+                                                         ("169", "254", "1", "2"))],
+             "a private host name": ["build." + s for s in lint.PRIVATE_SUFFIXES],
+             "a private repository's name": ["theorem-" + "labs/secret-tool",
+                                             "theorem-" + "labs.github.io/secret-tool"]}
+
+    def found(self, text, where="notes/zlib.txt", **kw):
+        return [(f.where.rsplit(":", 1)[1], f.msg) for f in lint.scan_shapes(text, where, **kw)]
+
+    def test_each_shape_is_found_on_each_line_that_holds_it(self):
+        for what, shape in self.SHAPES.items():
+            with self.subTest(what=what):
+                # line 1 is the shape alone, 3 starts with it, 4 ends with it, 6 (the last, with no line break after
+                # it) is it alone again; 2 and 5 hold none, and the lines end with CR LF
+                text = "\r\n".join([shape, "nothing here", shape + " starts this line", "this line ends with " + shape,
+                                    "", shape])
+                self.assertEqual(self.found(text), [(no, what) for no in ("1", "3", "4", "6")])
+                self.assertEqual(self.found(text.replace(shape, "")), [])
+
+    def test_every_form_of_each_pattern_is_found(self):
+        for what, forms in self.FORMS.items():
+            for form in forms:
+                with self.subTest(form=form):
+                    self.assertEqual(self.found("Lemma x : True.\nsee " + form + "\n"), [("2", what)])
+
+    def test_a_pattern_that_reads_any_case_is_asked_in_any_case(self):
+        """IGNORECASE matches `ſ` with s and `ı` with i, which str.lower does not: the texts are searched the same way."""
+        for name in ("THEOREM-" + "LABS/secret-tool", "theorem-" + "lab\u017f/secret-tool",
+                     "theorem-" + "labs/secret-tool".upper()):
+            with self.subTest(name=name):
+                self.assertEqual(self.found(name + "\n"), [("1", "a private repository's name")])
+        self.assertEqual(self.found("build" + ".CORP\n"), [("1", "a private host name")])
+        self.assertEqual(self.found("build" + ".\u0131nternal\n"), [("1", "a private host name")])
+
+    def test_a_name_that_only_an_unescaped_line_holds_is_found_on_its_line(self):
+        """A percent-encoded or an HTML-escaped name has no shape in the line as written, nor the text any of its
+        pattern's texts: each unescaped variant of a line that holds a `%` or a `&` is asked again, and holds it."""
+        what = "a private repository's name"
+        for escaped in ("theorem%2D" + "labs/secret-tool", "theorem&#45;" + "labs/secret-tool"):
+            with self.subTest(escaped=escaped):
+                text = "\n".join([escaped, "x", "a link to " + escaped, "y", escaped])
+                self.assertEqual(self.found(text), [("1", what), ("3", what), ("5", what)])
+
+    def test_a_markdown_file_reads_each_line_s_unescaped_variant(self):
+        what = "a private repository's name"
+        text = "\n".join(["# Notes", "see theorem\\-" + "labs/secret-tool", "", "theorem\\-" + "labs/secret-tool"])
+        self.assertEqual(self.found(text, "notes/zlib.md"), [("2", what), ("4", what)])
+        self.assertEqual(self.found(text, "notes/zlib.txt"), [])
+
+    def test_the_e_mail_check_reads_its_own_text_s_lines(self):
+        """email_text (a proof with its string literals blanked) gives the lines the e-mail check reads; the other
+        shapes are still read in the text itself."""
+        mail = self.SHAPES["an e-mail address"]
+        text = "\n".join(['Definition a := "%s".' % mail, mail, "(* " + self.SHAPES["a host path"] + " *)"])
+        blanked = "\n".join(['Definition a := "%s".' % (" " * len(mail)), mail, "(* *)"])
+        self.assertEqual(self.found(text, "proofs/zlib/x/Proof.v", email_text=blanked),
+                         [("3", "a host path"), ("2", "an e-mail address")])
+        self.assertEqual(self.found(text, "proofs/zlib/x/Proof.v"),
+                         [("3", "a host path"), ("1", "an e-mail address"), ("2", "an e-mail address")])
 
 
 class InternalOnly(unittest.TestCase):
@@ -3462,6 +4474,492 @@ class FreeText(unittest.TestCase):
             y["reason_args"]["text"] = "a note that no sentence uses"
             t.put_yaml("projects/imagemagick/project.yaml", y)
             self.assertIn("free-text", rules_of(t.lint()))
+
+
+class ModelField(unittest.TestCase):
+    """model-field, on every lint: a project names its own model and checker in its project.yaml, and a harness its own
+    in its harness.yaml (tools/oft/unitmodel.py), with both blocks or neither, release.yaml's package, a checker
+    images.yml pushes, each block's key a line `semantics:` or `images:` and nothing else, and in a harness.yaml the two
+    blocks as the file's last top-level entries.  Any project may, public or private, and any harness (OSSV-775, R1).
+    Each harness case mirrors the project case of the same name, on the shared fixture's pub/own (helpers)."""
+    REL = "projects/json/project.yaml"
+    SEMANTICS = {"name": "linux-process-semantics", "version": "unreleased",
+                 "repository": "https://github.com/theorem-labs/rocq-linux-process-semantics",
+                 "commit": "c0dd863a0f8f307beca7f2ee5cb4d7686a875779", "published": True}
+    CHECKER = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "5" * 64
+    RUNNER = "ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:" + "6" * 64
+
+    def lint_on(self, t, rel):
+        """[(where, message)] of the model-field findings of t's lint; self.on_file is then the (rule, message) of
+        every finding on rel, and self.schema the messages of the schema findings on it."""
+        found = t.lint()
+        self.on_file = [(f.rule, f.msg) for f in found if f.where == rel]
+        self.schema = [msg for rule, msg in self.on_file if rule == "schema"]
+        return [(f.where, f.msg) for f in found if f.rule == "model-field"]
+
+    def found(self, change):
+        """lint_on's findings of the fixture whose json, a public project, names its own model, with change applied
+        to its project.yaml data."""
+        with tree() as t:
+            y = t.yaml(self.REL)
+            y.update(semantics=dict(self.SEMANTICS), images={"checker": self.CHECKER})
+            change(y)
+            t.put_yaml(self.REL, y)
+            return self.lint_on(t, self.REL)
+
+    def found_in_harness(self, **model):
+        """lint_on's findings, on its harness.yaml, of the fixture whose pub/own names its own model
+        (helpers.name_harness_model with model) and whose project names none."""
+        with tree() as t:
+            helpers.name_harness_model(t, **model)
+            return self.lint_on(t, helpers.OWN_YAML)
+
+    def test_a_private_project_that_names_both_blocks(self):
+        with tree() as t:
+            y = t.yaml(self.REL)
+            y.update(release="private", semantics=dict(self.SEMANTICS), images={"checker": self.CHECKER})
+            t.put_yaml(self.REL, y)
+            self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_a_public_project_that_names_both_blocks_passes(self):
+        """R1: any project may name its own model, public or private, and a release keeps its blocks (OSSV-798).
+        `ossv-gate publish`'s refusal of such a source (R2) is that route's, not lint's."""
+        with tree() as t:
+            helpers.name_project_model(t)
+            self.assertNotIn("release", t.yaml(helpers.PUB_YAML))
+            self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_a_harness_that_names_both_blocks_passes(self):
+        """R1: a harness.yaml may name its own model, in the form docs/checking.md gives (its two blocks as its last
+        entries), whether its project names one (the shared fixture: pub at model A, pub/own at model B) or not."""
+        for lay in (helpers.pub_fixture, helpers.name_harness_model):
+            with self.subTest(lay=lay.__name__), tree() as t:
+                lay(t)
+                self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_one_block_alone(self):
+        """Refused once: the loader records the resolver's refusal of the project.yaml it read, which the schema
+        rule reports, so model-field does not say it again."""
+        for block, other in (("semantics", "images"), ("images", "semantics")):
+            with self.subTest(block=block):
+                self.found(lambda y: y.pop(other))
+                self.assertEqual(len(self.on_file), 1, self.on_file)
+                self.assertEqual(self.on_file[0][0], "schema", self.on_file)
+                self.assertTrue(self.on_file[0][1].startswith("names %s and no %s: a project names its own model "
+                                                              "with `semantics`" % (block, other)), self.on_file)
+
+    def test_a_harness_with_one_block_alone(self):
+        """Refused once, as a project.yaml is: the loader records the resolver's refusal of the harness.yaml it read
+        and judged, which the schema rule reports.  The loader judges no harness of a project whose project.yaml the
+        resolver refuses, so there model-field says the harness's refusal itself (fail closed)."""
+        for block, other in (("semantics", "images"), ("images", "semantics")):
+            with self.subTest(block=block):
+                self.found_in_harness(blocks=(block,))
+                self.assertEqual(len(self.on_file), 1, self.on_file)
+                self.assertEqual(self.on_file[0][0], "schema", self.on_file)
+                self.assertTrue(self.on_file[0][1].startswith("names %s and no %s: a harness names its own model "
+                                                              "with `semantics`" % (block, other)), self.on_file)
+        with tree() as t:
+            helpers.name_project_model(t)
+            edit(t, helpers.PUB_YAML, lambda y: y.pop("images"))
+            helpers.name_harness_model(t, blocks=("semantics",))
+            self.lint_on(t, helpers.OWN_YAML)
+        self.assertEqual(self.on_file, [("model-field", "names semantics and no images: a harness names its own model "
+                                                        "with %s, and keeps its project's with neither"
+                                         % unitmodel.FORM)])
+
+    def test_another_package(self):
+        self.assertEqual(self.found(lambda y: y["semantics"].update(name="rocq-linux-process-semantics-core")), [(
+            self.REL, "semantics.name is 'rocq-linux-process-semantics-core' and release.yaml's is "
+            "'linux-process-semantics': a project's own model is that package at another commit, so write "
+            "`name: linux-process-semantics`")])
+
+    def test_a_harness_naming_another_package(self):
+        self.assertEqual(self.found_in_harness(name="rocq-linux-process-semantics-core"), [(
+            helpers.OWN_YAML, "semantics.name is 'rocq-linux-process-semantics-core' and release.yaml's is "
+            "'linux-process-semantics': a harness's own model is that package at another commit, so write "
+            "`name: linux-process-semantics`")])
+
+    def test_a_checker_images_yml_does_not_push(self):
+        """The schema's `image` takes any theorem-labs image by digest; the checker is the checker's alone."""
+        found = self.found(lambda y: y["images"].update(checker=self.RUNNER))
+        self.assertEqual(self.schema, [])
+        self.assertEqual([w for w, _ in found], [self.REL])
+        self.assertTrue(found[0][1].startswith("images.checker is %r, no checker images.yml pushes: write "
+                                               "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>"
+                                               % self.RUNNER), found)
+
+    def test_a_harness_checker_images_yml_does_not_push(self):
+        found = self.found_in_harness(checker=self.RUNNER)
+        self.assertEqual(self.schema, [])
+        self.assertEqual([w for w, _ in found], [helpers.OWN_YAML])
+        self.assertTrue(found[0][1].startswith("images.checker is %r, no checker images.yml pushes: write "
+                                               "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>"
+                                               % self.RUNNER), found)
+
+    def test_a_runner_of_its_own_is_the_schemas_refusal(self):
+        """OSSV-292 v33: the runner stays release.yaml's, so a project's images holds the checker alone."""
+        self.assertEqual(self.found(lambda y: y["images"].update(runner=self.RUNNER)), [])
+        self.assertEqual(self.schema, ["project.images: unknown key 'runner'"])
+
+    def test_a_key_that_reads_as_a_model(self):
+        """A model spelled another way is refused by name with the form, beside the schema's unknown key; an unknown
+        key that reads as no model is the schema's alone."""
+        def spell(y):
+            for key in ("semantics", "images"):
+                del y[key]
+            y.update(model="c0dd863a0f8f307beca7f2ee5cb4d7686a875779", checker=self.CHECKER, LPS_commit="x",
+                     colour="blue")
+        found = self.found(spell)
+        self.assertEqual(sorted(self.schema), ["project: unknown key %r" % k for k in ("LPS_commit", "checker",
+                                                                                      "colour", "model")])
+        self.assertEqual([(w, m.split(" ")[0]) for w, m in found],
+                         [(self.REL, "'LPS_commit'"), (self.REL, "'checker'"), (self.REL, "'model'")])
+        for _, msg in found:
+            self.assertIn("is no key of project.yaml: a project names its own model and checker with `semantics` "
+                          "(name, version, repository, commit, and published if it is, in release.yaml's form) and "
+                          "`images: {checker: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>}`, both "
+                          "or neither", msg)
+
+    def test_a_harness_key_that_reads_as_a_model(self):
+        """The harness.yaml the schema refused for its unknown keys is read from its file, as a project.yaml is;
+        model_gap, which the schema lists, is no such key."""
+        with tree() as t:
+            self.assertIn("model_gap", schema.load_schema("harness")["defs"]["harness"]["fields"])
+            t.write(helpers.OWN_YAML, "model: %s\nchecker: %s\nLPS_commit: x\ncolour: blue\nmodel_gap: []\n"
+                    % (helpers.B_COMMIT, self.CHECKER), "a")
+            found = self.lint_on(t, helpers.OWN_YAML)
+        self.assertEqual(sorted(self.schema), ["harness: unknown key %r" % k for k in ("LPS_commit", "checker",
+                                                                                      "colour", "model")])
+        self.assertEqual([(w, m.split(" ")[0]) for w, m in found], [(helpers.OWN_YAML, "'LPS_commit'"),
+                                                                     (helpers.OWN_YAML, "'checker'"),
+                                                                     (helpers.OWN_YAML, "'model'")])
+        for _, msg in found:
+            self.assertIn("is no key of harness.yaml: a harness names its own model and checker with %s"
+                          % unitmodel.FORM, msg)
+
+    def test_a_harness_s_blocks_that_are_not_its_last_entries(self):
+        """D1: a harness.yaml's two blocks are its last top-level entries, so that the key and the view of each of
+        its siblings, which hold the file less them (unitmodel.strip_model), cut them as whole lines.  A project.yaml
+        holds its blocks where the enrollment writes them, mid-file (tools/enroll/facts.py), since no key cuts one."""
+        blocks = list(unitmodel.BLOCKS)
+        for order in (blocks + ["statements"], blocks[:1] + ["statements"] + blocks[1:]):
+            with self.subTest(order=order), tree() as t:
+                helpers.name_harness_model(t)
+                y = t.yaml(helpers.OWN_YAML)
+                t.put_yaml(helpers.OWN_YAML, {k: y[k] for k in [k for k in y if k not in order] + order})
+                self.assertEqual(self.lint_on(t, helpers.OWN_YAML), [(helpers.OWN_YAML, (
+                    "semantics and images are not the file's last two top-level entries ('statements' comes after "
+                    "semantics), and a harness names its own model with its two blocks as the last entries of its "
+                    "harness.yaml, so that the key and the view of each of its siblings, which hold the file less "
+                    "them (tools/oft/unitmodel.py, strip_model), cut them as whole lines: move both to the end of "
+                    "the file"))])
+        with tree() as t:
+            helpers.name_project_model(t)
+            y = t.yaml(helpers.PUB_YAML)
+            at = list(y).index("status") + 1
+            t.put_yaml(helpers.PUB_YAML, dict(list(y.items())[:at] + [(k, y[k]) for k in blocks]
+                                              + [(k, v) for k, v in list(y.items())[at:] if k not in blocks]))
+            self.assertNotEqual(list(t.yaml(helpers.PUB_YAML))[-2:], blocks)
+            self.assertEqual(self.lint_on(t, helpers.PUB_YAML), [])
+
+    def test_a_harness_s_blocks_that_strip_model_cannot_cut(self):
+        """D6 fails closed: unitmodel.strip_model refuses a harness.yaml whose blocks it cannot cut as whole lines, and
+        each sibling's key and view hold the file less them, so lint refuses it, naming the file and strip_model's
+        reason, though YAML reads its blocks as the form gives them: a lone \\r line break or a U+2028 (both of which
+        YAML reads as a line break and str.split("\\n") does not), read with no line break translated, and a kept block
+        scalar just above the blocks, whose value would lose the blank line above them.  The same file with \\n line
+        breaks, and summary a plain scalar, passes (test_a_harness_that_names_both_blocks_passes)."""
+        why = "its semantics and images cannot be cut as whole lines: "
+        breaks = why + "the file holds a line break other than \\n and \\r\\n"
+        kept = why + "the text without them does not hold the file's other entries as they were"
+        with tree() as t:
+            rel = helpers.name_harness_model(t)
+            plain = t.read(rel)
+            blocks = {k: t.yaml(rel)[k] for k in unitmodel.BLOCKS}
+            above = "\n\n# this harness's own model"
+            self.assertIn(above, plain)
+            summary = next(line for line in plain.split("\n") if line.startswith("summary: "))
+            texts = {"a lone \\r": plain.replace(above, "\n\r" + above[2:]),
+                     "U+2028": plain.replace(above, "\n# above the blocks\u2028" + above[1:]),
+                     "a kept block scalar": plain.replace(summary + "\n", "").replace(
+                         above, "\nsummary: |+\n  %s\n" % summary[len("summary: "):] + above)}
+            for case, text in texts.items():
+                with self.subTest(case=case):
+                    t.write(rel, text.encode("utf-8"), "wb")
+                    self.assertEqual({k: t.yaml(rel)[k] for k in unitmodel.BLOCKS}, blocks)
+                    found = self.lint_on(t, rel)
+                    self.assertEqual([w for w, _ in found], [rel])
+                    self.assertTrue(found[0][1].startswith(kept if case == "a kept block scalar" else breaks),
+                                    found)
+                    self.assertIn("the key and the view of each of its siblings hold the file less them", found[0][1])
+
+    def spelt(self, t, rel, text):
+        """lint_on's findings on rel in t with text as rel's text, after a check that YAML reads its two blocks as
+        they were."""
+        before = {k: t.yaml(rel)[k] for k in unitmodel.BLOCKS}
+        t.write(rel, text)
+        self.assertEqual({k: t.yaml(rel)[k] for k in unitmodel.BLOCKS}, before)
+        return [(w, m.split(" ")[0]) for w, m in self.lint_on(t, rel)]
+
+    def assert_spelling_messages(self):
+        for rule, msg in self.on_file:
+            self.assertEqual(rule, "model-field")
+            self.assertRegex(msg, r"^(semantics|images) is a top-level key of this file, and no line of it is "
+                                  r"`\1:` and nothing else: write the key at the start of its line, with no quote and "
+                                  r"no escape, and its mapping in block style on the lines below it \(no `\{\.\.\.\}`\)")
+
+    def test_a_harness_key_its_bytes_do_not_spell(self):
+        """D4: each block a harness.yaml's parsed keys hold is a line `semantics:` or `images:` and nothing else, the
+        one spelling of a block key: the resolver parses a harness.yaml only when its bytes hold the name of a block,
+        so a key escaped or quoted, or a flow mapping, which YAML reads as the same block, is refused.
+        Escaped, with the values that hold either name, it is a block the resolver does not read at all: it takes the
+        unit at its project's model."""
+        def escaped(value):
+            return '"%s"' % value.replace("semantics", "s\\x65mantics").replace("images", "im\\x61ges")
+
+        both = list(unitmodel.BLOCKS)
+        with tree() as t:
+            base = t.read(helpers.OWN_YAML)
+            rel = helpers.name_harness_model(t)
+            plain = t.read(rel)
+            sem = helpers.model_semantics(t, helpers.B_COMMIT)
+            texts = {
+                "escaped": base + "".join(['"\\x73emantics":\n']
+                                          + ["  %s: %s\n" % (k, escaped(v)) for k, v in sem.items()]
+                                          + ['"im\\x61ges":\n', "  checker: %s\n" % escaped(helpers.B_CHECKER)]),
+                "quoted": plain.replace("\nsemantics:\n", '\n"semantics":\n').replace("\nimages:\n", "\n'images':\n"),
+                "flow": plain[:plain.index("\nimages:\n")] + "\nimages: {checker: '%s'}\n" % helpers.B_CHECKER,
+            }
+            for how, keys in (("escaped", both), ("quoted", both), ("flow", ["images"])):
+                with self.subTest(how=how):
+                    self.assertEqual(self.spelt(t, rel, texts[how]), [(rel, k) for k in keys])
+                    self.assert_spelling_messages()
+                    if how == "escaped":
+                        self.assertNotIn(b"semantics", texts[how].encode())
+                        self.assertNotIn(b"images", texts[how].encode())
+                        self.assertEqual(unitmodel.units_of_tree(t.root, [helpers.OWN])[helpers.OWN].where,
+                                         "release.yaml")
+
+    def test_a_project_key_its_bytes_do_not_spell(self):
+        """D4 holds for a project.yaml too: the plain line is the one spelling of a block key in either file."""
+        with tree() as t:
+            helpers.name_project_model(t)
+            text = t.read(helpers.PUB_YAML)
+            self.assertTrue(text.endswith("\nimages:\n  checker: %s\n" % helpers.A_CHECKER), text)
+            text = text[:text.rindex("\nimages:\n")] + "\nimages: {checker: '%s'}\n" % helpers.A_CHECKER
+            found = self.spelt(t, helpers.PUB_YAML, text.replace("\nsemantics:\n", "\n'semantics':\n"))
+        self.assertEqual(found, [(helpers.PUB_YAML, "semantics"), (helpers.PUB_YAML, "images")])
+        self.assert_spelling_messages()
+
+
+class ModelImport(unittest.TestCase):
+    """model-import, on every lint (R3 of OSSV-769): a Rocq file at one model requires no file checked at another.
+    The fixture's json names its own model, whose theories/Premises.v (a stand-in here) is not release.yaml's."""
+    OWN = "projects/json/project.yaml"
+    LIB = "projects/json/fuzzer-parse_bjdata/proofs/lib/Witness.v"   # a file of a unit at json's own model
+    OTHER = "projects/zlib/checksum_fuzzer/proofs/lib/Other.v"        # a file of a unit at release.yaml's model
+    NS = names.NAMESPACE_DEFAULT                                      # the fixture's namespace: release.yaml has none
+
+    def plant(self, t, files, own=True):
+        """Write theories/Premises.v and files ({path: text}) into t, with json at its own model unless not."""
+        t.write("theories/Premises.v", "(* a stand-in for the premise witnesses *)\nDefinition p := 0.\n")
+        t.write(self.OTHER, "Definition other := 0.\n")
+        if own:
+            y = t.yaml(self.OWN)
+            y.update(release="private", semantics=dict(ModelField.SEMANTICS), images={"checker": ModelField.CHECKER})
+            t.put_yaml(self.OWN, y)
+        for rel, text in files.items():
+            t.write(rel, text)
+        release = t.yaml("release.yaml")
+        self.release = "release.yaml's model (%s %s at %s) in checker %s" % (
+            release["semantics"]["name"], release["semantics"]["version"], release["semantics"]["commit"],
+            release["images"]["checker"])
+
+    def found(self, files, own=True):
+        """[(where, message)] of the model-import findings of the fixture planted with files (plant)."""
+        with tree() as t:
+            self.plant(t, files, own)
+            return [(f.where, f.msg) for f in t.lint() if f.rule == "model-import"]
+
+    OWN_MODEL = "projects/json/project.yaml's model (linux-process-semantics unreleased at %s) in checker %s" % (
+        ModelField.SEMANTICS["commit"], ModelField.CHECKER)
+
+    def premises(self, line=1):
+        return (self.LIB, "line %d requires theories/Premises.v (%s.Core.Premises), which is checked at %s alone, and "
+                "this file, of json/fuzzer-parse_bjdata, is at %s: only theories/Shapes.v, theories/Images.v, "
+                "theories/Driver.v, theories/ClassifierShapes.v compile at every model, so keep a copy of what it "
+                "needs, at this model, in the fuzz target's proof library" % (line, self.NS, self.release,
+                                                                            self.OWN_MODEL))
+
+    def test_premises_at_a_projects_own_model(self):
+        """curl's three files that require OSSVerify.Core.Premises, at c0dd863a, are this case."""
+        found = self.found({self.LIB: "From %s.Core Require Premises.\n" % self.NS})
+        self.assertEqual(found, [self.premises()])
+
+    @staticmethod
+    def words(t, where, commit, checker):
+        """How a finding names the model at commit, in checker, that where names: release.yaml's package and version
+        at that commit (helpers.model_semantics)."""
+        sem = t.yaml("release.yaml")["semantics"]
+        return "%s's model (%s %s at %s) in checker %s" % (where, sem["name"], sem["version"], commit, checker)
+
+    def test_premises_at_a_harness_s_own_model(self):
+        """A unit at its harness's own model is held to theories/ as a unit at its project's own model is, and its
+        sibling, at release.yaml's model with its project, may require theories/Premises.v (D5)."""
+        own = "projects/zlib/checksum_fuzzer/proofs/lib/Witness.v"
+        sib = "projects/zlib/api-driver/proofs/lib/Witness.v"
+        text = "From %s.Core Require Premises.\n" % self.NS
+        with tree() as t:
+            self.plant(t, {}, own=False)
+            helpers.name_harness_model(t)
+            t.write(own, text)
+            t.write(sib, text)
+            mine = self.words(t, helpers.OWN_YAML, helpers.B_COMMIT, helpers.B_CHECKER)
+            found = [(f.where, f.msg) for f in t.lint() if f.rule == "model-import"]
+        self.assertEqual(found, [(own, "line 1 requires theories/Premises.v (%s.Core.Premises), which is checked at %s "
+                                       "alone, and this file, of zlib/checksum_fuzzer, is at %s: only theories/Shapes.v, "
+                                       "theories/Images.v, theories/Driver.v, theories/ClassifierShapes.v compile at "
+                                       "every model, so keep a copy of what it needs, at this model, in the fuzz "
+                                       "target's proof library" % (self.NS, self.release, mine))])
+
+    def test_every_form_that_resolves_to_premises(self):
+        """The qualified form and a From prefix with a partial name resolve as Rocq resolves them; a Require in a
+        comment or a string is none."""
+        for text in ("Require %s.Core.Premises.\n" % self.NS, "Require Import %s.Core.Premises.\n" % self.NS,
+                     "From %s Require Core.Premises.\n" % self.NS, "From %s Require Import Premises.\n" % self.NS,
+                     "From %s.Core Require Import\n  (notations) Shapes Premises.\n" % self.NS,
+                     "(* x *) From (* y *) %s.Core (* z *) Require Export Premises.\n" % self.NS):
+            with self.subTest(text=text):
+                self.assertEqual(self.found({self.LIB: text}), [self.premises()])
+        for text in ("(* From %s.Core Require Premises. *)\n" % self.NS,
+                     'Definition s := "From %s.Core Require Premises.".\n' % self.NS, "Require Premises.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.found({self.LIB: text}), [])
+
+    def test_shapes_and_images_compile_at_every_model(self):
+        self.assertEqual(self.found({self.LIB: "From %s.Core Require Import Shapes Images.\n" % self.NS}), [])
+
+    def test_a_unit_at_release_yamls_model_may_require_premises(self):
+        text = "From %s.Core Require Import Premises.\n" % self.NS
+        self.assertEqual(self.found({self.OTHER.replace("Other", "Uses"): text}), [])
+        self.assertEqual(self.found({self.LIB: text}, own=False), [])
+
+    def test_another_projects_unit_at_another_model(self):
+        """Each way: json's file requires zlib's, at release.yaml's model, and zlib's file requires json's, which a
+        file outside json's project is read for only when it names json or its fuzz target."""
+        zlib = "%s.Proofs.zlib.checksum_fuzzer.lib" % self.NS
+        json = "%s.Proofs.json.fuzzer_parse_bjdata.lib" % self.NS
+        uses = self.OTHER.replace("Other", "Uses")
+        found = self.found({self.LIB: "Definition w := 0.\nFrom %s Require Other.\n" % zlib,
+                            uses: "From %s Require Import Proofs.json.fuzzer_parse_bjdata.lib.Witness.\n" % self.NS})
+        self.assertEqual(found, [
+            (self.LIB, "line 2 requires %s (%s.Other), a file of zlib/checksum_fuzzer, which is at %s, and this file, "
+             "of json/fuzzer-parse_bjdata, is at %s: a fuzz target's files are compiled at its own model alone, so "
+             "two models would meet in one proof" % (self.OTHER, zlib, self.release, self.OWN_MODEL)),
+            (uses, "line 1 requires %s (%s.Witness), a file of json/fuzzer-parse_bjdata, which is at %s, and this "
+             "file, of zlib/checksum_fuzzer, is at %s: a fuzz target's files are compiled at its own model alone, so "
+             "two models would meet in one proof" % (self.LIB, json, self.OWN_MODEL, self.release))])
+
+    def test_a_harness_at_its_own_model_requires_its_sibling_at_its_project_s(self):
+        """D5, each way: on the shared fixture (pub at model A, pub/own at model B, pub/sib at A), a file of pub/own
+        requires one of pub/sib, and a file of pub/sib one of pub/own: two harnesses of one project at two models meet
+        in no proof, as two projects' units do.  With pub/own's harness at A, its project's model, both are at one
+        model, and neither is a finding."""
+        own = "projects/zlib/checksum_fuzzer/proofs/lib/Own.v"
+        sib = "projects/zlib/api-driver/proofs/lib/Sib.v"
+        own_lib = "%s.Proofs.zlib.checksum_fuzzer.lib" % self.NS
+        sib_lib = "%s.Proofs.zlib.api_driver.lib" % self.NS
+        files = {own: "Definition o := 0.\nFrom %s Require Sib.\n" % sib_lib,
+                 sib: "From %s Require Import Own.\n" % own_lib}
+        for commit, checker in ((helpers.B_COMMIT, helpers.B_CHECKER), (helpers.A_COMMIT, helpers.A_CHECKER)):
+            with self.subTest(commit=commit[:8]), tree() as t:
+                helpers.name_project_model(t)
+                helpers.name_harness_model(t, commit=commit, checker=checker)
+                for rel, text in files.items():
+                    t.write(rel, text)
+                a = self.words(t, helpers.PUB_YAML, helpers.A_COMMIT, helpers.A_CHECKER)
+                b = self.words(t, helpers.OWN_YAML, commit, checker)
+                found = sorted((f.where, f.msg) for f in t.lint() if f.rule == "model-import")
+            self.assertEqual(found, [] if commit == helpers.A_COMMIT else [
+                (sib, "line 1 requires %s (%s.Own), a file of zlib/checksum_fuzzer, which is at %s, and this file, of "
+                 "zlib/api-driver, is at %s: a fuzz target's files are compiled at its own model alone, so two models "
+                 "would meet in one proof" % (own, own_lib, b, a)),
+                (own, "line 2 requires %s (%s.Sib), a file of zlib/api-driver, which is at %s, and this file, of "
+                 "zlib/checksum_fuzzer, is at %s: a fuzz target's files are compiled at its own model alone, so two "
+                 "models would meet in one proof" % (sib, sib_lib, a, b))])
+
+    def test_its_own_project_at_its_own_model(self):
+        """A unit's file may require its own statements and proof library, at its own model."""
+        found = self.found({self.LIB: "From %s.json.fuzzer_parse_bjdata Require Import Statements.\n" % self.NS,
+                            self.LIB.replace("Witness", "Uses"): "From %s.Proofs.json.fuzzer_parse_bjdata.lib "
+                                                                 "Require Witness.\n" % self.NS})
+        self.assertEqual(found, [])
+
+    def test_with_no_project_at_its_own_model_no_file_is_read(self):
+        with tree() as t:
+            t.write(self.LIB, "From %s.Core Require Premises.\n" % self.NS)
+            loaded, files = facts.load(t.root), lint.walk(t.root)
+            with mock.patch.object(lint.facts, "read_bounded", side_effect=AssertionError("a file was read")):
+                self.assertEqual(lint.check_model_import(loaded, files), [])
+
+    def test_under_changed_only_it_reads_the_changed_files_alone(self):
+        """As the per-file rules: a file outside the scope is not read, so its planted import is left to a run whose
+        scope holds it; --changed-only gives that scope, and widens it to every file when a fact changes."""
+        with tree() as t:
+            self.plant(t, {self.LIB: "From %s.Core Require Premises.\n" % self.NS})
+            loaded, files = facts.load(t.root), lint.walk(t.root)
+            for scope in (set(), {self.OTHER}):
+                with self.subTest(scope=scope):
+                    self.assertEqual(lint.check_model_import(loaded, files, scope), [])
+            for scope in ({self.LIB}, None):
+                with self.subTest(scope=scope):
+                    got = [(f.where, f.msg) for f in lint.check_model_import(loaded, files, scope)]
+                    self.assertEqual(got, [self.premises()])
+            PerFileScope.commit(self, t)   # the base --changed-only compares with
+            t.write("docs/y.md", "a change elsewhere\n")
+            self.assertEqual([f for f in PerFileScope.changed_only(self, t)[0] if f.startswith("model-import ")], [])
+            t.write(self.LIB, "(* changed *)\n", "a")
+            self.assertEqual([f for f in PerFileScope.changed_only(self, t)[0] if f.startswith("model-import ")],
+                             ["model-import %s: %s" % self.premises()])
+            PerFileScope.commit(self, t)   # a new base, which holds that change
+            t.write(self.OWN, "# a change to a fact, which every file's verdict reads\n", "a")
+            self.assertEqual([f for f in PerFileScope.changed_only(self, t)[0] if f.startswith("model-import ")],
+                             ["model-import %s: %s" % self.premises()])
+
+    def test_a_projects_own_checker_at_release_yamls_model_commit(self):
+        """OSSV-766's window (plan v7, Departure 9): release.yaml names the same model as the project, but its
+        images.checker is another image, built from another model.  theories/Premises.v is checked in release.yaml's
+        checker alone, and a file of zlib/checksum_fuzzer in that checker, while json's files are checked in json's
+        own checker: each import across the two checkers is still two models meeting in one proof, and is refused,
+        naming both files (a finding of the OSSV-769 tester on internal pull request 2907)."""
+        zlib = "%s.Proofs.zlib.checksum_fuzzer.lib" % self.NS
+        uses = self.OTHER.replace("Other", "Uses")
+        with tree() as t:
+            self.plant(t, {self.LIB: "From %s.Core Require Premises.\nFrom %s Require Other.\n" % (self.NS, zlib),
+                           uses: "From %s Require Import Proofs.json.fuzzer_parse_bjdata.lib.Witness.\n" % self.NS})
+            y = t.yaml("release.yaml")
+            y["semantics"] = dict(ModelField.SEMANTICS)
+            self.assertNotEqual(y["images"]["checker"], ModelField.CHECKER)
+            t.put_yaml("release.yaml", y)
+            found = [(f.where, f.msg) for f in t.lint() if f.rule == "model-import"]
+        self.assertEqual(sorted((where, required) for where, msg in found
+                                for required in ("theories/Premises.v", self.OTHER, self.LIB) if required in msg
+                                and required != where),
+                         sorted([(self.LIB, "theories/Premises.v"), (self.LIB, self.OTHER), (uses, self.LIB)]))
+
+    def test_the_findings_do_not_depend_on_jobs(self):
+        """The files are read on the run's processes (forked_map), and the findings come back in the files' order."""
+        zlib = "%s.Proofs.zlib.checksum_fuzzer.lib" % self.NS
+        json = "%s.Proofs.json.fuzzer_parse_bjdata.lib" % self.NS
+        with tree() as t:
+            self.plant(t, {self.LIB: "Definition w := 0.\nFrom %s Require Other.\n" % zlib,
+                           self.LIB.replace("Witness", "Uses"): "From %s.Core Require Premises.\n" % self.NS,
+                           self.OTHER.replace("Other", "Uses"): "From %s Require Import Witness.\n" % json})
+            loaded, files = facts.load(t.root), lint.walk(t.root)
+            serial = [str(f) for f in lint.check_model_import(loaded, files)]
+            self.assertEqual(len(serial), 3, serial)
+            self.assertEqual([str(f) for f in lint.check_model_import(loaded, files, jobs=4)], serial)
 
 
 class ProofsException(unittest.TestCase):
@@ -3831,6 +5329,162 @@ class Proofs(unittest.TestCase):
             found = [str(f) for f in t.lint() if f.rule == "proofs" and path in str(f)]
         self.assertEqual(len(found), 1, found)
         self.assertIn("'Load' is not allowed in a file of projects/", found[0])
+
+
+# The three build files of zlib/checksum_fuzzer that oft check builds from, as main holds them at its merge of pull
+# request 3715: the statement folder's dune, the proofs folder's barrier dune and the proof library's lib/dune
+MAIN_BUILD_FILES = {
+    "projects/zlib/checksum_fuzzer/dune":
+        "; generated by oft generate from harness.yaml; do not edit.\n"
+        "(rocq.theory\n"
+        " (name OSSVerify.zlib.checksum_fuzzer)\n"
+        " (package rocq-oss-verify-zlib)\n"
+        " (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core))\n"
+        "\n"
+        "(include_subdirs qualified)\n",
+    "projects/zlib/checksum_fuzzer/proofs/dune":
+        "; generated by oft generate; do not edit.\n"
+        "; The statement theory of the folder above takes every subfolder (include_subdirs qualified).  What this "
+        "folder\n"
+        "; holds is not part of it: each proof and the proof library have their own dune file, and dune 3.23 fails on "
+        "a\n"
+        "; theory nested in another's subfolders.\n"
+        "(include_subdirs no)\n",
+    "projects/zlib/checksum_fuzzer/proofs/lib/dune":
+        "; generated by oft generate; do not edit.\n"
+        "; The proof library of this harness: every .v file below, at any depth.\n"
+        "(include_subdirs qualified)\n"
+        "(rocq.theory\n"
+        " (name OSSVerify.Proofs.zlib.checksum_fuzzer.lib)\n"
+        " (package rocq-oss-verify-zlib-proofs)\n"
+        " (theories Stdlib stdpp ReadFile Flocq LinuxProcessSemantics OSSVerify.Core Ltac2 "
+        "OSSVerify.zlib.checksum_fuzzer))\n",
+}
+
+
+class BuildFiles(unittest.TestCase):
+    """proofs: a build file oft check builds from (lint.BUILD_FILE: a statement folder's dune, the proofs folder's
+    barrier dune, a proof library's lib/dune, in either layout) holds a theory's name, package and theories and an
+    include_subdirs mode alone, as check.build_file_problems of #2900 will hold it.  A (flags ...) field or
+    an (env ...) stanza there reaches `rocq compile`, and the audit does not see every flag (OSSV-688)."""
+    STATEMENT, BARRIER, LIB = MAIN_BUILD_FILES
+    OLD_LIB = layout.proof_lib_dir("zlib", "checksum_fuzzer", layout.OLD) + "/dune"
+    # a theory for a file that holds none (the barrier), so that a field has a stanza to be in
+    THEORY = "(rocq.theory\n (name OSSVerify.Other)\n (theories Stdlib))\n"
+    ENV = "(env (_ (rocq (flags (:standard -impredicative-set)))))\n"
+
+    @classmethod
+    def with_theory(cls, text):
+        return text if "(rocq.theory\n" in text else text + cls.THEORY
+
+    @classmethod
+    def with_field(cls, text, field):
+        """text with field as the first field of its rocq.theory (one added where it has none)."""
+        return cls.with_theory(text).replace("(rocq.theory\n", "(rocq.theory\n" + field, 1)
+
+    # each kind of field or stanza the rule refuses: (what it does to a file's text, what the finding says of it)
+    REFUSED = {
+        "a flags field": (lambda text: BuildFiles.with_field(text, " (flags -type-in-type)\n"),
+                          "(flags -type-in-type) in rocq.theory, which may hold only (name ...), (package ...), "
+                          "(theories ...)"),
+        "an env stanza": (lambda text: text + BuildFiles.ENV,
+                          "(env (_ (rocq (flags (:standard -impredicative-set))))) is no rocq.theory or include_subdirs "
+                          "stanza"),
+        "an unlisted field": (lambda text: BuildFiles.with_field(text, " (ocamlopt_flags (:standard -O3))\n"),
+                              "(ocamlopt_flags (:standard -O3)) in rocq.theory, which may hold only"),
+        "a second rocq.theory": (lambda text: BuildFiles.with_theory(text) + BuildFiles.THEORY,
+                                 "a second rocq.theory stanza"),
+        "another stanza": (lambda text: text + "(rule (targets x) (action (with-stdout-to x (echo x))))\n",
+                           "(rule (targets x) (action (with-stdout-to x (echo x)))) is no rocq.theory or "
+                           "include_subdirs stanza"),
+    }
+
+    @contextlib.contextmanager
+    def unit(self, lay=layout.NEW):
+        """A copy of the fixture whose zlib/checksum_fuzzer has a proof library in lay, rendered."""
+        with tree() as t:
+            t.write(layout.proof_lib_dir("zlib", "checksum_fuzzer", lay) + "/Base.v", "Definition one := 1.\n")
+            self.assertEqual(t.generate(), 0, t.last_output)
+            yield t
+
+    def found(self, t, rels):
+        """{rel: [str of each proofs finding of the lint of t on rel]} for each of rels."""
+        found = t.lint()
+        return {rel: [str(f) for f in found if f.rule == "proofs" and f.where == rel] for rel in rels}
+
+    def test_the_files_main_holds_pass(self):
+        for rel, text in MAIN_BUILD_FILES.items():
+            with self.subTest(file=rel):
+                self.assertTrue(lint.BUILD_FILE.fullmatch(rel))
+                self.assertEqual(lint.build_file_problems(text), [])
+        with self.unit() as t:
+            for rel, text in MAIN_BUILD_FILES.items():
+                t.write(rel, text)
+            self.assertEqual(self.found(t, MAIN_BUILD_FILES), {rel: [] for rel in MAIN_BUILD_FILES})
+
+    def test_the_rendered_files_pass_and_no_other_dune_file_is_read(self):
+        """What oft generate renders passes, in either layout; a dune file oft check holds to its rendering alone
+        (a proof directory's, images/dune, whose rules build the images) is not this rule's."""
+        for lay, rels in ((layout.NEW, (self.STATEMENT, self.BARRIER, self.LIB)), (layout.OLD, (self.OLD_LIB,))):
+            with self.subTest(layout=lay), self.unit(lay) as t:
+                for rel in rels:
+                    self.assertTrue(os.path.isfile(t.path(rel)), rel)
+                self.assertEqual(self.found(t, rels), {rel: [] for rel in rels})
+        for rel in ("projects/zlib/checksum_fuzzer/images/dune", "projects/zlib/checksum_fuzzer/proofs/plain_halts/dune",
+                    "projects/zlib/checksum_fuzzer/counterexamples/dune", "theories/dune", "dune-project"):
+            with self.subTest(file=rel):
+                self.assertIsNone(lint.BUILD_FILE.fullmatch(rel))
+
+    def test_each_refused_field_or_stanza_in_each_file_is_a_finding_that_names_both(self):
+        for lay, rels in ((layout.NEW, (self.STATEMENT, self.BARRIER, self.LIB)), (layout.OLD, (self.OLD_LIB,))):
+            with self.unit(lay) as t:
+                rendered = {rel: t.read(rel) for rel in rels}
+                for kind, (change, said) in self.REFUSED.items():
+                    with self.subTest(layout=lay, kind=kind):
+                        for rel in rels:
+                            t.write(rel, change(rendered[rel]))
+                        found = self.found(t, rels)
+                        for rel in rels:
+                            self.assertEqual(len(found[rel]), 1, found)
+                            self.assertTrue(found[rel][0].startswith("proofs %s: %s" % (rel, said)), found[rel])
+
+    def test_a_build_file_with_a_nul_byte_is_refused(self):
+        with self.unit() as t:
+            t.write(self.LIB, t.read(self.LIB) + "; \0\n")
+            self.assertEqual(self.found(t, [self.LIB]),
+                             {self.LIB: ["proofs %s: a build file oft check builds from that is not read as text (it "
+                                         "holds a NUL byte, or it is not a regular file of at most its cap) is not "
+                                         "allowed" % self.LIB]})
+
+    def test_what_the_reader_cannot_read_or_the_set_does_not_allow_is_refused(self):
+        theory = "(rocq.theory\n (name OSSVerify.Proofs.zlib.checksum_fuzzer.lib))\n"
+        for name, text in [
+                ("modules_flags", self.with_field(theory, " (modules_flags ((Base (-impredicative-set))))\n")),
+                ("stdlib", self.with_field(theory, " (stdlib no)\n")),
+                ("plugins", self.with_field(theory, " (plugins evil.plugin)\n")),
+                ("modules", self.with_field(theory, " (modules :standard)\n")),
+                ("a bare atom as a field", self.with_field(theory, " -impredicative-set\n")),
+                ("rocq.extraction", theory + "(rocq.extraction (prelude Base) (extracted_modules base))\n"),
+                ("subdir", theory + "(subdir sub (rocq.theory (name X)))\n"),
+                ("a bare atom between stanzas", theory + "flags\n"),
+                ("a second include_subdirs", "(include_subdirs no)\n(include_subdirs qualified)\n"),
+                ("a second name", self.with_field(theory, " (name Other)\n")),
+                ("a name of two atoms", "(rocq.theory (name A B))\n"),
+                ("a theories list with a flag", "(rocq.theory (name A) (theories :standard))\n"),
+                ("a theories list with a form", "(rocq.theory (name A) (theories (flags x)))\n"),
+                ("an include_subdirs of no mode", "(include_subdirs everything)\n"),
+                ("a string", '(rocq.theory (name "A"))\n'),
+                ("a sexp comment", "(rocq.theory (name A) #;(flags x))\n"),
+                ("a block comment", "(rocq.theory (name A)) #| (env) |#\n"),
+                ("a character outside printable ASCII", "(rocq.theory\u00a0(name A))\n"),
+                ("a '(' with no ')'", "(rocq.theory (name A)\n"),
+                ("a ')' with no '('", "(rocq.theory (name A)))\n")]:
+            with self.subTest(case=name):
+                self.assertNotEqual(lint.build_file_problems(text), [])
+
+    def test_comments_and_blanks_pass(self):
+        self.assertEqual(lint.build_file_problems("; a comment (flags x)\n\t(include_subdirs qualified) ; (env)\r\n"),
+                         [])
 
 
 # a contract file of zlib/checksum_fuzzer (old layout), and the build plain's symbol fact the ContractLiterals tests
@@ -4387,7 +6041,7 @@ class Licence(unittest.TestCase):
         with self.tree() as t:
             if prepare is not None:
                 prepare(t)
-            t.write(self.RECORD, build_record(proofs={"licence": "Apache-2.0 OR MIT", "texts": list(texts)}))
+            t.write(self.RECORD, build_record(None, proofs={"licence": "Apache-2.0 OR MIT", "texts": list(texts)}))
             for name, text in files.items():
                 t.write(self.at(name), text + "Definition x := 0.\n")
             return sorted((f.where.replace(self.LIB, ""), f.msg) for f in t.lint(**kw) if f.rule == "licence")
@@ -4604,10 +6258,10 @@ class Licence(unittest.TestCase):
     def test_a_changed_build_record_rereads_the_files_it_licenses(self):
         # --changed-only: dropping a text from the record must refuse a proof file that did not change
         with self.tree() as t:
-            t.write(self.RECORD, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS)}))
+            t.write(self.RECORD, build_record(None, proofs={"texts": list(lint.ANTHROPIC_TEXTS)}))
             t.write(self.LIB + "Kept.v", self.ANTHROPIC % "Apache-2.0 OR MIT" + "Definition x := 0.\n")
             PerFileScope.commit(self, t)   # the base --changed-only compares with
-            t.write(self.RECORD, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS[1:])}))
+            t.write(self.RECORD, build_record(None, proofs={"texts": list(lint.ANTHROPIC_TEXTS[1:])}))
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 found = [f.where for f in t.lint(changed_only="HEAD") if f.rule == "licence"]
@@ -4903,8 +6557,9 @@ class Licence(unittest.TestCase):
         passes a lint by this base's rules."""
         with self.tree() as t:
             self.private(t)
-            t.write(self.RECORD, build_record(proofs={"licence": "Apache-2.0 OR MIT",
-                                                      "texts": list(lint.ANTHROPIC_TEXTS)}))
+            t.write(self.RECORD, build_record(None, proofs={"licence": "Apache-2.0 OR MIT",
+                                                            "texts": list(lint.ANTHROPIC_TEXTS)},
+                                              archives=archive_pins(t.root, "zlib")))
             t.write(self.LIB + "Ours.v", self.notice_lines() + "Definition x := 0.\n")
             t.write(self.LIB + "Kept.v", self.ANTHROPIC % "Apache-2.0 OR MIT" + "Definition y := 0.\n")
             self.assertEqual([str(f) for f in t.lint()], [])
@@ -5027,10 +6682,11 @@ class Licence(unittest.TestCase):
                      "reason": "its licence lines are applied in its own series"}, **changes)
 
     def write_pending(self, t, files, entries):
-        """Write files (a name under lib/, or a path, -> text), a build record that lists the three texts, and
-        lint-exceptions.yaml with entries."""
-        t.write(self.RECORD, build_record(proofs={"licence": "Apache-2.0 OR MIT",
-                                                  "texts": list(lint.ANTHROPIC_TEXTS)}))
+        """Write files (a name under lib/, or a path, -> text), a build record that lists the three texts and names
+        zlib's archives, and lint-exceptions.yaml with entries."""
+        t.write(self.RECORD, build_record(None, proofs={"licence": "Apache-2.0 OR MIT",
+                                                        "texts": list(lint.ANTHROPIC_TEXTS)},
+                                          archives=archive_pins(t.root, "zlib")))
         for name, text in files.items():
             t.write(self.at(name), text)
         t.put_yaml(lint.EXCEPTIONS, {"schema": "oss-fuzz-theorems/lint-exceptions/1", "exceptions": entries})
@@ -5131,7 +6787,8 @@ class Licence(unittest.TestCase):
         with self.tree() as base, self.tree() as head:
             for t in (base, head):
                 self.write_pending(t, {"Kept.v": "Definition x := 0.\n"}, [])
-                t.write(record, build_record(proofs={"texts": list(lint.ANTHROPIC_TEXTS)}))
+                t.write(record, build_record(None, proofs={"texts": list(lint.ANTHROPIC_TEXTS)},
+                                             archives=archive_pins(t.root, "zlib")))
             head.write(ship + "First.v", self.GPL)
             head.write(ship + "Second.v", self.GPL)
             entries = {"schema": "oss-fuzz-theorems/lint-exceptions/1",
@@ -5678,11 +7335,12 @@ class BareLicenceCount(unittest.TestCase):
     def counts(self, files=(), **kw):
         """(the total, {fuzz target: count}) of a whole-tree lint over the fixture with files (path -> header) written
         into it, each given a body so it is a Rocq file; zlib/checksum_fuzzer gets the build record that lets a file
-        of its proofs carry Anthropic's licence.  The run must find nothing, so the count never stands in for a
-        finding."""
+        of its proofs carry Anthropic's licence, which names zlib's archives.  The run must find nothing, so the count
+        never stands in for a finding."""
         with tree() as t:
-            t.write(self.RECORD, build_record(proofs={"licence": lint.ANTHROPIC_LICENCE,
-                                                      "texts": list(lint.ANTHROPIC_TEXTS)}))
+            t.write(self.RECORD, build_record(None, proofs={"licence": lint.ANTHROPIC_LICENCE,
+                                                            "texts": list(lint.ANTHROPIC_TEXTS)},
+                                              archives=archive_pins(t.root, "zlib")))
             for name, text in dict(files).items():
                 t.write(name, text + "Definition x := 0.\n")
             err = io.StringIO()
@@ -6207,9 +7865,11 @@ class ProofHarnessDirs(unittest.TestCase):
 
     LIB = {"proofs/zlib/checksum_fuzzer/lib/Base.v": "Definition one := 1.\n",
            "proofs/zlib/checksum_fuzzer/lib/Sub/Deep.v": "Definition two := 2.\n"}
-    PROVENANCE = {"proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml": build_record(),
+    # the record names zlib's archives as the fixture's project.yaml pins them, which every lint compares
+    PROVENANCE = {"proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml": build_record(
+                      None, archives=archive_pins(FIXTURE, "zlib")),
                   "proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.md": "# Build record\n",
-                  "proofs/zlib/checksum_fuzzer/provenance/recipe/targets/checksum_fuzzer/build.sh": "make\n",
+                  "proofs/zlib/checksum_fuzzer/provenance/port/projects/zlib/build.sh": "make\n",
                   "proofs/zlib/checksum_fuzzer/provenance/LICENSES/zlib-LICENSE": "zlib licence\n"}
 
     def test_a_library_and_a_build_record_are_allowed_and_are_not_proof_directories(self):
@@ -6218,7 +7878,9 @@ class ProofHarnessDirs(unittest.TestCase):
         loaded = facts.load(t.root)
         self.assertEqual(loaded.errors, [])
         self.assertEqual(loaded.proof_libs, {"zlib/checksum_fuzzer": "proofs/zlib/checksum_fuzzer/lib"})
-        self.assertEqual(loaded.records, {("zlib", "checksum_fuzzer"): FIXTURE_RECIPE})
+        # the fixture's zlib is port-built, so its build record cites no recipe
+        self.assertEqual(loaded.records, {})
+        self.assertIn(("zlib", "checksum_fuzzer"), loaded.record_proofs)
         self.assertEqual(loaded.proofs, {})
 
     def test_another_file_in_the_build_record(self):
@@ -6546,6 +8208,7 @@ class Withheld(unittest.TestCase):
         v<release>-src, and a binary archive is never in a source release (the control: the fixture, everything in
         v2026.11.0, lints clean)."""
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             self.assertEqual([str(f) for f in t.lint()], [])
             p = t.yaml("projects/zlib/project.yaml")
             for k in ("src", "src_manifest"):
@@ -6659,7 +8322,7 @@ class Recipes(unittest.TestCase):
     def test_an_archive_and_its_build_records_cite_one_listed_recipe(self):
         with tree() as t:
             later_release(t)
-            t.write(self.JSON_RECORD, build_record(FIXTURE_RECIPE))
+            t.write(self.JSON_RECORD, build_record(FIXTURE_RECIPE, archives=archive_pins(t.root, "json")))
             self.assertTrue(any(self.JSON_RECORD in f and "recipe.asset, recipe.tar.zst in v2026.11.0, is not the "
                                 "recipe of projects/json's binary archive (assets.bin.recipe: %s in "
                                 "v2026.12.0-src)" % NEXT_RECIPE["file"] in f for f in map(str, t.lint())))
@@ -6667,7 +8330,7 @@ class Recipes(unittest.TestCase):
             p = t.yaml(self.JSON)
             p["assets"]["bin"]["recipe"] = unlisted
             t.put_yaml(self.JSON, p)
-            t.write(self.JSON_RECORD, build_record(unlisted))
+            t.write(self.JSON_RECORD, build_record(unlisted, archives=archive_pins(t.root, "json")))
             found = [str(f) for f in t.lint()]
             self.assertTrue(any(self.JSON in f and "assets.bin.recipe, %s in v2026.12.0-src, is not one "
                                 "of release.yaml's recipes" % NEXT_RECIPE["file"] in f for f in found), found)
@@ -6678,10 +8341,11 @@ class Recipes(unittest.TestCase):
 
     def test_a_fallback_record_may_cite_no_recipe(self):
         """A fallback record's binaries were built by the unpublished internal recipe, so it cites none; any other
-        record without recipe.asset is refused (above)."""
+        record without recipe.asset is refused (above).  It names its project's archives, as every record does."""
         with tree() as t:
             t.write(self.JSON_RECORD, "schema: oss-verify-proofs build record v1\n"
-                                      "fallback: {reason: built before the recipe was published}\n")
+                                      "fallback: {reason: built before the recipe was published}\n"
+                    + yamlio.dump(archive_pins(t.root, "json")))
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertEqual([str(f) for f in t.lint()], [])
             self.assertEqual(facts.load(t.root).records, {})
@@ -6776,13 +8440,15 @@ class RecipeShapes(unittest.TestCase):
 
     def test_the_shape_before_recipes_reads_as_its_one_recipe(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             newer = {p: t.read(p) for p in self.PAGES}
             older_shape(t)
-            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record())
+            zlib = archive_pins(t.root, "zlib")
+            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(archives=zlib))
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertEqual([str(f) for f in t.lint()], [])
             self.assertEqual({p: t.read(p) for p in self.PAGES}, newer)
-            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(NEXT_RECIPE))
+            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record(NEXT_RECIPE, archives=zlib))
             self.assertTrue(any("recipe.asset, %s in v2026.12.0-src, is not the recipe of projects/zlib's binary archive "
                                 "(release.yaml's recipe: recipe.tar.zst in v2026.11.0)" % NEXT_RECIPE["file"] in f.msg
                                 for f in t.lint()))
@@ -6802,7 +8468,8 @@ class RecipeShapes(unittest.TestCase):
     def test_an_older_release_yaml_that_does_not_load_adds_no_finding_to_the_records(self):
         with tree() as t:
             older_shape(t)
-            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml", build_record())
+            t.write("proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml",
+                    build_record(archives=archive_pins(t.root, "zlib")))
             r = t.yaml("release.yaml")
             r["recipe"]["sha256"] = "x"
             t.put_yaml("release.yaml", r)
@@ -6818,6 +8485,7 @@ class RecipeShapes(unittest.TestCase):
 
     def test_a_newer_archive_names_its_recipe(self):
         with tree() as t:
+            recipe_built_zlib(t, regenerate=True)
             p = t.yaml(self.ZLIB)
             del p["assets"]["bin"]["recipe"]
             t.put_yaml(self.ZLIB, p)
@@ -7085,6 +8753,7 @@ def ported_tree():
     """The fixture tree in the per-project layout, as `oft port-layout` leaves it: a build record's evidence and a
     statement's instance file are under projects/<p>/<h>/proofs/provenance/ there."""
     with tree() as t:
+        recipe_built_zlib(t, regenerate=True)     # the deviation record reads its recipe
         assert port.port_worktree(t.root, out=io.StringIO()) == 0
         yield t
 
@@ -7092,10 +8761,15 @@ def ported_tree():
 def put_build_record(t, pin=DEBUG_PIN, patches=("fuzz.cc",), scanned=None):
     """Give the zlib fixture fuzz target of the ported tree t what deviation_record() says, by default: a release
     recipe that deviation.from_recipe reads (test_deviation.write_release; pin, and a patch of each file of patches,
-    the harness by default) in a build record that cites the fixture's recipe, and for each build a TLS scan that holds
-    no TLS name, of the binary with sha256 scanned[build], or else of the one harness.yaml pins."""
+    the harness by default) in a build record that cites the fixture's recipe and names zlib's archives, and for each
+    build a TLS scan that holds no TLS name, of the binary with sha256 scanned[build], or else of the one harness.yaml
+    pins."""
     write_release(t, ZLIB_PROVENANCE, pin, patches)
-    edit(t, ZLIB_PROVENANCE + "/PROVENANCE.yaml", lambda r: r["recipe"].update(asset=dict(FIXTURE_RECIPE)))
+
+    def cite(r):
+        r["recipe"].update(asset=dict(FIXTURE_RECIPE))
+        r.update(archive_pins(t.root, "zlib"))
+    edit(t, ZLIB_PROVENANCE + "/PROVENANCE.yaml", cite)
     for b, rec in t.yaml(ZLIB_HARNESS)["builds"].items():
         deviation.write_scan(t.path("%s/evidence/deviation/%s.tls.tsv" % (ZLIB_PROVENANCE, b)),
                              deviation.Scan((scanned or {}).get(b, rec["sha256"]), "ab" * 32, NO_TLS))
@@ -7116,8 +8790,9 @@ def put_instance(t, statement, data, name="input.bin", **over):
 
 class DeviationRecord(unittest.TestCase):
     """deviation, excluded_scenarios, debug_additions and statements.<s>.instance (docs/facts.md): what the builds are,
-    the upstream scenarios they do not run, the functions only the debug configuration exports, and one input on which
-    every premise of a statement holds.  All four are optional."""
+    the upstream scenarios they do not run, the functions that only the debug configuration (ENABLE_DEBUG with
+    UNITTESTS) makes callable from outside their file, and one input on which every premise of a statement holds.
+    All four are optional."""
 
     def test_every_field_valid_is_clean(self):
         with ported_tree() as t:
@@ -7476,10 +9151,12 @@ class CopyleftSources(unittest.TestCase):
 
 
 class SharedFiles(unittest.TestCase):
-    """paths: a pull request changes no shared generated file (paths.SHARED), except a release, which carries each
-    one byte for byte as `oft generate` renders it from its own tree: the line's render after the merge writes them
-    (the public line has none, so its release commit is that render), and a project page is asked for only in a
-    release."""
+    """paths: the shared generated files (paths.SHARED).  A deletion passes in either repository.  In the internal
+    repository (its tree has lint.PUBLISH_DIR), no pull request carries one, a release included: its main holds none,
+    and each release renders them.  In the public repository, a release pull request carries each one byte for byte
+    as `oft generate` renders it from its own tree, and no other pull request carries one: the public line has no
+    render after the merge, so its release commit is that render.  The fixture tree has no lint.PUBLISH_DIR, so it
+    is the public repository's, unless a test adds it.  A project page is asked for only in a release."""
     SHARED = ("index/statements.tsv", "README.md", "projects/zlib/README.md", "analyses/known-issues.md")
 
     @staticmethod
@@ -7533,6 +9210,18 @@ class SharedFiles(unittest.TestCase):
                 self.assertEqual(sorted(found), sorted("paths %s: %s" % (rel, lint.SHARED_FILE) for rel in self.SHARED),
                                  kind)
 
+    def test_in_the_internal_tree_no_pull_request_carries_one_a_release_with_the_render_included(self):
+        """A tree that has lint.PUBLISH_DIR is the internal repository's, whose main holds no shared generated file,
+        so a release there that carries the exact render is refused, as every other kind is.  The control: the same
+        release-kind change passes in the public repository's tree (no lint.PUBLISH_DIR)."""
+        with tree() as t:
+            self.assertEqual(self.at(t.lint(changed=list(self.SHARED), pr_kind="release"), self.SHARED), [])
+            os.makedirs(t.path(lint.PUBLISH_DIR))
+            for kind in ("release", "maintainer", "contributor"):
+                found = self.at(t.lint(changed=list(self.SHARED), pr_kind=kind), self.SHARED)
+                self.assertEqual(sorted(found),
+                                 sorted("paths %s: %s" % (rel, lint.SHARED_INTERNAL) for rel in self.SHARED), kind)
+
     def test_a_release_whose_facts_do_not_render_carries_no_shared_file(self):
         # oft generate renders nothing from a tree whose facts have an error, so no shared file is the render
         rel = "README.md"
@@ -7544,12 +9233,16 @@ class SharedFiles(unittest.TestCase):
                                        r"nothing from this tree \(the facts have \d+ error\(s\)\)")
 
     def test_one_that_deletes_a_shared_file_passes(self):
+        # in either repository: the internal repository's tree has lint.PUBLISH_DIR
         for rel in ("index/statements.tsv", "projects/zlib/README.md"):
-            with tree() as t:
-                os.remove(t.path(rel))
-                found = [f for f in t.lint(changed=[rel], pr_kind="maintainer")
-                         if f.where in (rel, "projects/zlib")]
-                self.assertEqual([str(f) for f in found], [])
+            for internal in (False, True):
+                with tree() as t:
+                    if internal:
+                        os.makedirs(t.path(lint.PUBLISH_DIR))
+                    os.remove(t.path(rel))
+                    found = [f for f in t.lint(changed=[rel], pr_kind="maintainer")
+                             if f.where in (rel, "projects/zlib")]
+                    self.assertEqual([str(f) for f in found], [], (rel, internal))
 
     def test_a_project_page_is_required_only_in_a_release(self):
         with tree() as t:
@@ -7568,10 +9261,13 @@ class SharedFiles(unittest.TestCase):
 class LintOnlyHand(unittest.TestCase):
     """paths: the moved skills' files, dev/licence/, the files of the public repository's three checks and a project's
     NOTICE are hand-written to lint alone (lint.LINT_ONLY_HAND), each entry of lint.LINT_ONLY_INTERNAL is internal to
-    lint alone, and paths.TABLE, part of the checker, names none of them.  The tests of this class check nine of those
-    entries: dev/enroll/, .github/rekey-window, .github/workflows/held-refscan.yml, .github/workflows/verdicts.yml,
-    .github/workflows/rocq-release.yml, .github/theorem-rule-classes.tsv, .github/README.md,
-    .github/workflows/ci-review.yaml and .github/ci-review.md."""
+    lint alone, and paths.TABLE, part of the checker, names none of them.  The tests of this class check sixteen of
+    those entries: dev/enroll/, .github/rekey-window, .github/workflows/held-refscan.yml,
+    .github/workflows/verdicts.yml, .github/workflows/candidate.yml, .github/workflows/rocq-release.yml,
+    .github/README.md, .github/workflows/ci-review.yaml, .github/ci-review.md, .github/workflows/platform-release.yml,
+    .github/workflows/search-rows.yml, .github/workflows/rocq-dev.yml, .github/workflows/dequeued.yml,
+    .github/workflows/held-content-private.yml, .github/actions/check-route/action.yml and
+    .github/scripts/pr/stream-tools-test-blobs.sh."""
 
     MOVED = {".claude/skills/porting-released-proofs/": (
                  "SKILL.md", "references/asan-kit.md", "references/porting-pitfalls.md",
@@ -7665,15 +9361,14 @@ class LintOnlyHand(unittest.TestCase):
             t.write(rel, "open\n")
             self.assertEqual([str(f) for f in t.lint() if f.where == rel], [])
 
-    def test_a_maintainer_s_change_may_add_the_build_service_files(self):
-        """paths: .github/workflows/rocq-release.yml and .github/theorem-rule-classes.tsv, the build service's files
-        (OSSV-299), are internal (lint.LINT_ONLY_INTERNAL), so a maintainer's change that adds them has no paths
-        finding on them.  A contributor's has one for each, as for every path outside the proofs and counterexamples
-        folders, docs/ and generated files (check_changes)."""
+    def test_a_maintainer_s_change_may_add_the_build_service_release_test(self):
+        """paths: .github/workflows/rocq-release.yml, the build service's release test (OSSV-299), is internal
+        (lint.LINT_ONLY_INTERNAL), so a maintainer's change that adds it has no paths finding on it.  A contributor's
+        has one, as for every path outside the proofs and counterexamples folders, docs/ and generated files
+        (check_changes)."""
         with tree() as t:
             t.write(".github/workflows/rocq-release.yml", "name: rocq-release\n")
-            t.write(".github/theorem-rule-classes.tsv", "*\tstd\n")
-            changed = [".github/workflows/rocq-release.yml", ".github/theorem-rule-classes.tsv"]
+            changed = [".github/workflows/rocq-release.yml"]
             found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
                      if f.rule == "paths" and f.where in changed]
             self.assertEqual(found, [])
@@ -7764,6 +9459,47 @@ class LintOnlyHand(unittest.TestCase):
             self.assertFalse(lint.is_internal(near), near)
             self.assertFalse(release_tree._under(near, release_tree.INTERNAL), near)
 
+    def test_the_candidate_workflow_is_internal_to_lint_and_no_near_name_is(self):
+        """.github/workflows/candidate.yml, the workflow that makes a release candidate at each push to this
+        repository's main (Dispatch issue OSSV-892), is internal to lint alone (lint.LINT_ONLY_INTERNAL), as
+        .github/workflows/verdicts.yml is, since a paths.TABLE row would move keys.checker; the cut removes it
+        (release_tree.INTERNAL).  pr.yml lints a change by its base's rules, so a maintainer's change that adds the file
+        gets no finding on it from a base that has this entry.  The entry names that one file: a workflow with a near
+        name, or with that name in another folder, has no class, lint refuses it, and the cut keeps it."""
+        from oft import release_tree
+        from oft.tests.test_release_tree import APPROVED, approve, release
+        rel = ".github/workflows/candidate.yml"
+        self.assertEqual([c for c, _, _ in lint.classify_path(rel)], ["internal"])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertIn(rel, release_tree.INTERNAL)
+        self.assertTrue(release_tree._under(rel, release_tree.INTERNAL))
+        near = (".github/workflows/candidates.yml", ".github/workflows/candidate.yaml",
+                ".github/workflows/candidate.yml.bak", ".github/workflows/candidate-2.yml",
+                ".github/workflows/old/candidate.yml", ".github/candidate.yml")
+        for other in near:
+            self.assertEqual(lint.classify_path(other), [], other)
+            self.assertFalse(lint.is_internal(other), other)
+            self.assertFalse(release_tree._under(other, release_tree.INTERNAL), other)
+        text = "name: candidate\non:\n  push:\n    branches: [main]\n"
+        with tree() as t:
+            for path in (rel,) + near:
+                t.write(path, text)
+            changed = [rel, near[0]]
+            found = sorted((f.rule, f.where) for f in t.lint(changed=changed, pr_kind="maintainer")
+                           if f.where.split(":")[0] in changed)
+            self.assertEqual(found, [("paths", near[0])])
+            add_proof(t, APPROVED + "/plain_halts")
+            approve(t, APPROVED)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            rc, out = release(t)
+            self.assertEqual(rc, 0, out)
+            self.assertFalse(os.path.lexists(t.path(rel)))
+            self.assertIn(rel, out)
+            for other in near:
+                self.assertTrue(os.path.isfile(t.path(other)), other)
+
     # The CI reviewer's two files, which the pull request of Dispatch issue OSSV-774 adds, and five names near them.
     CI_REVIEW = (".github/workflows/ci-review.yaml", ".github/ci-review.md")
     CI_REVIEW_NEAR = (".github/workflows/ci-review.yml", ".github/workflows/ci-review-model.yaml",
@@ -7785,7 +9521,7 @@ class LintOnlyHand(unittest.TestCase):
               "      rules_file: .github/ci-review.md\n")
     RULES = ("# What the CI review checks\n"
              "\n"
-             "This file holds OS Verify's own check. The CI rules are on %s.\n" % LINK)
+             "This file holds OSS Verify's own check. The CI rules are on %s.\n" % LINK)
 
     def test_the_ci_review_files_are_internal_to_lint_by_their_exact_paths(self):
         """.github/workflows/ci-review.yaml is the caller of agent-infra's CI reviewer.  .github/ci-review.md holds
@@ -7838,15 +9574,370 @@ class LintOnlyHand(unittest.TestCase):
                            if f.rule == "paths" and f.where in changed)
             self.assertEqual(found, sorted(changed))
 
-    CHECKS = (".github/workflows/held-content.yml", ".github/workflows/held-content-private.yml",
-              ".github/held/held_content_scan.py", ".github/held/detectors.tsv", ".github/held/must-pass-lines.txt",
-              ".github/held/private-detectors.sha256", ".github/workflows/statement-freeze.yml",
-              ".github/guards/statement_freeze.py", ".github/workflows/pin-coherence.yml",
-              ".github/guards/pin_coherence.py")
+    # The release workflow of this repository, which the pull request of Dispatch issue OSSV-838 adds, and four names
+    # near it.
+    PLATFORM_RELEASE = ".github/workflows/platform-release.yml"
+    PLATFORM_RELEASE_NEAR = (".github/workflows/platform-release.yaml", ".github/workflows/platform-release-test.yml",
+                             ".github/workflows/old/platform-release.yml", ".github/platform-release.yml")
+    # RELEASE is a short text of the workflow.  Line 8 calls the push workflow of agent-infra, a private repository.
+    # Lint refuses that line in a file that is not internal.  A release publishes this file, so this file builds the
+    # private name from parts.
+    RELEASE = ("name: platform-release\n"
+               "on:\n"
+               "  workflow_dispatch:\n"
+               "    inputs:\n"
+               "      content: {type: string, required: true}\n"
+               "jobs:\n"
+               "  push-main:\n"
+               "    uses: " + "theorem-labs/" + "agent-infra/.github/workflows/repo-pair-push.yml@main\n")
+
+    def test_the_platform_release_workflow_is_internal_to_lint_by_its_exact_path(self):
+        """.github/workflows/platform-release.yml is the release workflow of this repository.  The pull request of
+        Dispatch issue OSSV-838 adds it.  One entry of lint.LINT_ONLY_INTERNAL names its exact path, so it is internal
+        to lint alone.  paths.TABLE does not name it, and the cut removes it (release_tree.INTERNAL).  A name near its
+        path matches no pattern."""
+        from oft import release_tree
+        rel = self.PLATFORM_RELEASE
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertIn(rel, release_tree.INTERNAL)
+        for near in self.PLATFORM_RELEASE_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+
+    def test_lint_reads_the_platform_release_workflow_for_secrets_alone(self):
+        """Lint reads the workflow for a private key or an access token alone.  The planted workflow calls a workflow
+        of a private repository, which lint refuses in a file that is not internal.  Lint gives no finding of any rule
+        on the workflow.  The same text under a near name gets each finding, and so shows that the planted text holds
+        what lint refuses."""
+        rel, near = self.PLATFORM_RELEASE, ".github/workflows/platform-release.yaml"
+        with tree() as t:
+            t.write(rel, self.RELEASE)
+            t.write(near, self.RELEASE)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":8", "a private repository's name")])
+
+    def test_a_maintainer_s_change_may_add_the_platform_release_workflow(self):
+        """paths: a maintainer's change that adds the workflow has no paths finding on it.  The pull request of Dispatch
+        issue OSSV-838 is such a change.  A contributor's change has one paths finding for it, as for every path outside
+        the proofs and counterexamples folders, docs/ and generated files (check_changes)."""
+        with tree() as t:
+            t.write(self.PLATFORM_RELEASE, self.RELEASE)
+            changed = [self.PLATFORM_RELEASE]
+            found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, [])
+            found = [f.where for f in t.lint(changed=changed, pr_kind="contributor")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, changed)
+
+    # The workflow that publishes the search rows of main's commits, which the pull request of Dispatch issue OSSV-464
+    # adds, and four names near it.
+    SEARCH_ROWS = ".github/workflows/search-rows.yml"
+    SEARCH_ROWS_NEAR = (".github/workflows/search-rows.yaml", ".github/workflows/search-rows-test.yml",
+                        ".github/workflows/old/search-rows.yml", ".github/search-rows.yml")
+    # ROWS is a short text of a workflow.  Line 8 calls a workflow of agent-infra, a private repository.  Lint refuses
+    # that line in a file that is not internal.  A release publishes this file, so this file builds the private name
+    # from parts.
+    ROWS = ("name: search-rows\n"
+            "on:\n"
+            "  push:\n"
+            "    branches: [main]\n"
+            "  workflow_dispatch:\n"
+            "jobs:\n"
+            "  publish:\n"
+            "    uses: " + "theorem-labs/" + "agent-infra/.github/workflows/repo-pair-push.yml@main\n")
+
+    def test_the_search_rows_workflow_is_internal_to_lint_by_its_exact_path(self):
+        """.github/workflows/search-rows.yml publishes the search rows of main's commits with this repository's own
+        account.  The pull request of Dispatch issue OSSV-464 adds it.  One entry of lint.LINT_ONLY_INTERNAL names its
+        exact path, so it is internal to lint alone.  paths.TABLE does not name it, and the cut removes it
+        (release_tree.INTERNAL).  A name near its path matches no pattern."""
+        from oft import release_tree
+        rel = self.SEARCH_ROWS
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertIn(rel, release_tree.INTERNAL)
+        for near in self.SEARCH_ROWS_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+
+    def test_lint_reads_the_search_rows_workflow_for_secrets_alone(self):
+        """Lint reads the workflow for a private key or an access token alone.  The planted workflow calls a workflow
+        of a private repository, which lint refuses in a file that is not internal.  Lint gives no finding of any rule
+        on the workflow.  The same text under a near name gets each finding, and so shows that the planted text holds
+        what lint refuses."""
+        rel, near = self.SEARCH_ROWS, ".github/workflows/search-rows.yaml"
+        with tree() as t:
+            t.write(rel, self.ROWS)
+            t.write(near, self.ROWS)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":8", "a private repository's name")])
+
+    def test_a_maintainer_s_change_may_add_the_search_rows_workflow(self):
+        """paths: a maintainer's change that adds the workflow has no paths finding on it.  The pull request of Dispatch
+        issue OSSV-464 is such a change.  A contributor's change has one paths finding for it, as for every path outside
+        the proofs and counterexamples folders, docs/ and generated files (check_changes)."""
+        with tree() as t:
+            t.write(self.SEARCH_ROWS, self.ROWS)
+            changed = [self.SEARCH_ROWS]
+            found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, [])
+            found = [f.where for f in t.lint(changed=changed, pr_kind="contributor")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, changed)
+
+    # The weekly check of every unit on a checker built from upstream Rocq's dev, which the pull request of Dispatch
+    # issue OSSV-868 adds, and three names near it.
+    ROCQ_DEV = ".github/workflows/rocq-dev.yml"
+    ROCQ_DEV_NEAR = (".github/workflows/rocq-dev.yaml", ".github/workflows/old/rocq-dev.yml", ".github/rocq-dev.yml")
+    # ROCQ_DEV_TEXT is a short text of the workflow.  Line 9 calls the CI route of agent-infra, an action of a private
+    # repository.  Lint refuses that line in a file that is not internal.  A release publishes this file, so this file
+    # builds the private name from parts.
+    ROCQ_DEV_TEXT = ("name: rocq-dev\n"
+                     "on:\n"
+                     "  schedule:\n"
+                     "    - cron: \"41 3 * * 6\"\n"
+                     "jobs:\n"
+                     "  facts:\n"
+                     "    runs-on: ubuntu-24.04\n"
+                     "    steps:\n"
+                     "      - uses: " + "theorem-labs/" + "agent-infra/.github/actions/ci-route@" + "0" * 40 + "\n")
+
+    def test_the_rocq_dev_workflow_is_internal_to_lint_by_its_exact_path(self):
+        """.github/workflows/rocq-dev.yml is the weekly check of every unit on a checker built from upstream Rocq's dev,
+        which gates nothing.  The pull request of Dispatch issue OSSV-868 adds it.  One entry of
+        lint.LINT_ONLY_INTERNAL names its exact path, so it is internal to lint alone.  paths.TABLE does not name it,
+        and the cut removes it (release_tree.INTERNAL).  A name near its path matches no pattern."""
+        from oft import release_tree
+        rel = self.ROCQ_DEV
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertIn(rel, release_tree.INTERNAL)
+        for near in self.ROCQ_DEV_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+
+    def test_lint_reads_the_rocq_dev_workflow_for_secrets_alone(self):
+        """Lint reads the workflow for a private key or an access token alone.  The planted workflow calls an action
+        of a private repository, which lint refuses in a file that is not internal.  Lint gives no finding of any rule
+        on the workflow.  The same text under a near name gets each finding, and so shows that the planted text holds
+        what lint refuses."""
+        rel, near = self.ROCQ_DEV, ".github/workflows/rocq-dev.yaml"
+        with tree() as t:
+            t.write(rel, self.ROCQ_DEV_TEXT)
+            t.write(near, self.ROCQ_DEV_TEXT)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":9", "a private repository's name")])
+
+    def test_a_maintainer_s_change_may_add_the_rocq_dev_workflow(self):
+        """paths: a maintainer's change that adds the workflow has no paths finding on it.  The pull request of Dispatch
+        issue OSSV-868 is such a change.  A contributor's change has one paths finding for it, as for every path outside
+        the proofs and counterexamples folders, docs/ and generated files (check_changes)."""
+        with tree() as t:
+            t.write(self.ROCQ_DEV, self.ROCQ_DEV_TEXT)
+            changed = [self.ROCQ_DEV]
+            found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, [])
+            found = [f.where for f in t.lint(changed=changed, pr_kind="contributor")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, changed)
+
+    # The merge queue's cancel of the runs of a pull request that left the queue, which the pull request of Dispatch
+    # issue INFRA-5358 adds, and three names near it.
+    DEQUEUED = ".github/workflows/dequeued.yml"
+    DEQUEUED_NEAR = (".github/workflows/dequeued.yaml", ".github/workflows/old/dequeued.yml", ".github/dequeued.yml")
+
+    def test_the_dequeued_workflow_is_internal_to_lint_by_its_exact_path(self):
+        """.github/workflows/dequeued.yml cancels the pr.yml runs of the merge queue groups a pull request left; the
+        public repository has no merge queue.  One entry of lint.LINT_ONLY_INTERNAL names its exact path, so it is
+        internal to lint alone, paths.TABLE does not name it, and the cut removes it (release_tree.INTERNAL).  A
+        maintainer's change that adds it has no paths finding on it; a name near its path matches no pattern."""
+        from oft import release_tree
+        rel = self.DEQUEUED
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertIn(rel, release_tree.INTERNAL)
+        for near in self.DEQUEUED_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+        with tree() as t:
+            for path in (rel,) + self.DEQUEUED_NEAR:
+                t.write(path, "name: dequeued\non:\n  pull_request_target:\n    types: [dequeued]\n")
+            changed = [rel] + list(self.DEQUEUED_NEAR)
+            found = sorted(f.where for f in t.lint(changed=changed, pr_kind="maintainer")
+                           if f.rule == "paths" and f.where in changed)
+        self.assertEqual(found, sorted(self.DEQUEUED_NEAR))
+
+    # The scan of the public repository's pull requests with the private rows (Dispatch issue OSSV-898), and four names
+    # near it.
+    HELD_PRIVATE = ".github/workflows/held-content-private.yml"
+    HELD_PRIVATE_NEAR = (".github/workflows/held-content-private.yaml",
+                         ".github/workflows/held-content-private-test.yml",
+                         ".github/workflows/old/held-content-private.yml", ".github/held-content-private.yml")
+    # HELD_PRIVATE_TEXT is a short text of a workflow.  Line 7 names a private repository of theorem-labs.  Lint refuses
+    # that line in a file that is not internal.  A release publishes this file, so this file builds the private name
+    # from parts.
+    HELD_PRIVATE_TEXT = ("name: held-content-private\n"
+                         "on:\n"
+                         "  schedule:\n"
+                         "    - cron: '7,17,27,37,47,57 * * * *'\n"
+                         "jobs:\n"
+                         "  find:\n"
+                         "    if: github.repository == '" + "theorem-labs/" + "oss-verify-proofs" + "-internal'\n"
+                         "    runs-on: ubuntu-24.04\n")
+
+    def test_the_private_held_content_workflow_is_internal_to_lint_by_its_exact_path(self):
+        """.github/workflows/held-content-private.yml is the scan of the public repository's pull requests with the
+        private rows (Dispatch issue OSSV-898).  It runs in this repository alone.  One entry of
+        lint.LINT_ONLY_INTERNAL names its exact path, so it is internal to lint alone, and lint.LINT_ONLY_HAND does
+        not name it.  paths.TABLE does not name it, and the cut removes it (release_tree.INTERNAL).  A name near its
+        path matches no pattern."""
+        from oft import release_tree
+        rel = self.HELD_PRIVATE
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertIn(rel, release_tree.INTERNAL)
+        for near in self.HELD_PRIVATE_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+
+    def test_lint_reads_the_private_held_content_workflow_for_secrets_alone(self):
+        """Lint reads the workflow for a private key or an access token alone.  The planted workflow names a private
+        repository, which lint refuses in a file that is not internal.  Lint gives no finding of any rule on the
+        workflow.  The same text under a near name gets each finding, and so shows that the planted text holds what
+        lint refuses."""
+        rel, near = self.HELD_PRIVATE, self.HELD_PRIVATE_NEAR[0]
+        with tree() as t:
+            t.write(rel, self.HELD_PRIVATE_TEXT)
+            t.write(near, self.HELD_PRIVATE_TEXT)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":7", "a private repository's name")])
+
+    def test_a_maintainer_s_change_may_add_the_private_held_content_workflow(self):
+        """A maintainer's change that adds the workflow has no finding of any rule on it, also with a line that names a
+        private repository.  A contributor's change has one paths finding for it, as for every path outside the proofs
+        and counterexamples folders, docs/ and generated files (check_changes)."""
+        with tree() as t:
+            t.write(self.HELD_PRIVATE, self.HELD_PRIVATE_TEXT)
+            changed = [self.HELD_PRIVATE]
+            found = [str(f) for f in t.lint(changed=changed, pr_kind="maintainer")
+                     if f.where.split(":")[0] in changed]
+            self.assertEqual(found, [])
+            found = [f.where for f in t.lint(changed=changed, pr_kind="contributor")
+                     if f.rule == "paths" and f.where in changed]
+            self.assertEqual(found, changed)
+
+    def test_the_comments_of_the_lists_and_the_readme_say_what_the_private_workflow_is(self):
+        """Three texts name the private held-content workflow among the paths that only this repository has: the
+        comment above lint.LINT_ONLY_INTERNAL, the comment above release_tree.INTERNAL and the list of internal paths
+        in tools/oft/README.md.  Each says what the workflow is: the scan of the public repository's pull requests with
+        the private rows, which no release carries (Dispatch issue OSSV-898).  In each text, the words on the workflow
+        start at its path and stop at the path of the next entry, .github/workflows/verdicts.yml.  The comment above
+        lint.LINT_ONLY_HAND says that a release carries the files of that list, so it does not name the workflow by its
+        path, but its one sentence on the workflow says what the workflow is: the scan of the public repository's pull
+        requests with the private patterns, which no release carries (Dispatch issue OSSV-898)."""
+        here = os.path.dirname(os.path.abspath(lint.__file__))
+
+        def read(name):
+            with open(os.path.join(here, name), encoding="utf-8") as f:
+                return f.read()
+
+        def comment_above(name, assignment):
+            lines = read(name).splitlines()
+            end = start = next(i for i, line in enumerate(lines) if line.startswith(assignment))
+            while start and lines[start - 1].startswith("#"):
+                start -= 1
+            return " ".join(w for line in lines[start:end] for w in line[1:].split())
+
+        hand = re.split(r"(?<=\.) ", comment_above("lint.py", "LINT_ONLY_HAND = ("))
+        self.assertEqual([s for s in hand if "held-content-private" in s], [])
+        scan = [s for s in hand if "with the private patterns" in s]
+        self.assertEqual(len(scan), 1, scan)
+        for phrase in ("public repository", "no release carries", "Dispatch issue OSSV-898"):
+            self.assertIn(phrase, scan[0], "lint.py, LINT_ONLY_HAND")
+        for name, text in (("lint.py", comment_above("lint.py", "LINT_ONLY_INTERNAL = (")),
+                           ("release_tree.py", comment_above("release_tree.py", "INTERNAL = (")),
+                           ("README.md", " ".join(read("README.md").split()))):
+            start = text.find(self.HELD_PRIVATE)
+            end = text.find(".github/workflows/verdicts.yml", start)
+            self.assertTrue(0 <= start < end, name)
+            for phrase in ("public repository", "no release carries", "Dispatch issue OSSV-898"):
+                self.assertIn(phrase, text[start:end], name)
+
+    # The internal local action that holds the route of the proof checks of a pull request (Dispatch issue OSSV-1011),
+    # and four names near it.
+    CHECK_ROUTE = ".github/actions/check-route/action.yml"
+    CHECK_ROUTE_NEAR = (".github/actions/check-route/other.yml", ".github/actions/check-route/action.yaml",
+                        ".github/actions/check-route/action.yml.bak", ".github/actions/action.yml")
+    # CHECK_ROUTE_TEXT is a short text of the action.  Line 8 calls an action of agent-infra, a private repository of
+    # theorem-labs.  Lint refuses that line in a file that is not internal.  A release publishes this file, so this file
+    # builds the private name from parts.
+    CHECK_ROUTE_TEXT = ("name: check-route\n"
+                        "description: the route of the proof checks of a pull request\n"
+                        "runs:\n"
+                        "  using: composite\n"
+                        "  steps:\n"
+                        "    - id: route\n"
+                        "      name: the route\n"
+                        "      uses: " + "theorem-labs/" + "agent-infra/.github/actions/ci-route@main\n")
+
+    def test_ossv1020_the_check_route_action_is_internal_to_lint_by_its_exact_path(self):
+        """.github/actions/check-route/action.yml is the internal local action that holds the route of the proof checks
+        of a pull request and calls agent-infra's action (Dispatch issue OSSV-1011).  pr.yml lints a change by its
+        base's rules, so the entry is here before the pull request that adds the file.  One entry of
+        lint.LINT_ONLY_INTERNAL names its exact path, so it is internal to lint alone and has no other class.
+        paths.TABLE does not name it, and the cut removes it (release_tree.INTERNAL; test_release_tree's
+        test_ossv1020_the_check_route_action_is_not_published runs the cut).  A name near its path, in its directory or
+        in .github/actions/, has no class, is not internal, and the cut keeps it."""
+        from oft import release_tree
+        rel = self.CHECK_ROUTE
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertTrue(release_tree._under(rel, release_tree.INTERNAL))
+        for near in self.CHECK_ROUTE_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+            self.assertFalse(release_tree._under(near, release_tree.INTERNAL), near)
+
+    def test_ossv1020_lint_reads_the_check_route_action_for_secrets_alone(self):
+        """Lint reads the action for a private key or an access token alone.  The planted action calls an action of
+        agent-infra, a private repository, which lint refuses in a file that is not internal.  Lint gives no finding of
+        any rule on the action.  The same text under a near name gets each finding, and so shows that the planted text
+        holds what lint refuses."""
+        rel, near = self.CHECK_ROUTE, self.CHECK_ROUTE_NEAR[1]
+        with tree() as t:
+            t.write(rel, self.CHECK_ROUTE_TEXT)
+            t.write(near, self.CHECK_ROUTE_TEXT)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":8", "a private repository's name")])
+
+    CHECKS = (".github/workflows/held-content.yml", ".github/held/held_content_scan.py", ".github/held/detectors.tsv",
+              ".github/held/must-pass-lines.txt", ".github/held/private-detectors.sha256",
+              ".github/workflows/statement-freeze.yml", ".github/guards/statement_freeze.py",
+              ".github/workflows/pin-coherence.yml", ".github/guards/pin_coherence.py")
 
     def test_each_file_of_the_public_checks_is_hand_to_lint_by_its_exact_path(self):
         """The files of the three checks each pull request of the public repository gets that OSSV-553 adds and that
-        no paths.TABLE row matches: held-content's two workflows and its files under .github/held/, and the
+        no paths.TABLE row matches: held-content's workflow and its files under .github/held/, and the
         statement-freeze and pin-coherence workflows with their scripts under .github/guards/.  A paths.TABLE row would
         move keys.checker, so lint.LINT_ONLY_HAND admits them, each by its exact path, so that a neighbour gets no
         class.  A release carries them: the cut (release_tree.INTERNAL) removes none of them."""
@@ -7861,7 +9952,7 @@ class LintOnlyHand(unittest.TestCase):
             self.assertEqual(lint.classify_path(other), [], other)
 
     def test_a_tree_with_the_files_of_the_public_checks_has_no_finding_there(self):
-        """In a tree that holds a placeholder text at each of the ten paths, no rule gives a finding on those paths.
+        """In a tree that holds a placeholder text at each of the nine paths, no rule gives a finding on those paths.
         The test does not read the files' real text."""
         with tree() as t:
             for rel in self.CHECKS:
@@ -7926,15 +10017,27 @@ class LintOnlyHand(unittest.TestCase):
             self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == self.SIZE], [])
 
     SCRIPTS = tuple(".github/scripts/pr/%s.sh" % n for n in (
-        "check-build-files", "lint-left-out", "lint-since", "lint-strip", "made-from-records", "made-from-tests",
-        "plan-elsewhere", "plan-lint-gate", "stream-tools-base-tree", "stream-tools-entry-points",
-        "stream-tools-history", "stream-tools-pins"))
+        "check-build-files", "lint-left-out", "lint-since", "lint-strip", "lps-pin-labels", "lps-pin-manifest",
+        "lps-pin-packages", "made-from-records", "made-from-tests", "plan-elsewhere", "plan-lint-gate",
+        "stream-tools-base-tree", "stream-tools-entry-points", "stream-tools-history", "stream-tools-pins",
+        "plan", "plan-fork-drafts", "plan-lint-record-key", "lint-ledger", "lint", "lint-binscan", "lint-record",
+        "lint-render", "check-statements", "check-draft-ids", "check-drafts", "check", "check-log-links",
+        "stream-tools-shellcheck-key", "stream-tools-shellcheck", "stream-tools-changed", "stream-tools-check",
+        "stream-tools-collect", "check-dependencies",
+        "plan-hold", "plan-workflow-size", "plan-pr-head", "plan-reach", "lint-base", "tests-reviewed",
+        "tests-released-pin", "check-work", "lps-pin-verifier-base", "lps-pin-pin", "lps-pin-attestation",
+        "lps-pin-runner-attestation", "lps-pin-runner-tools", "lps-pin-no-project-models", "lps-pin-opam-packages",
+        "lps-pin-theories", "farm-tests-pytest", "corpus-rows-history", "corpus-rows-checker", "rekey-rekey",
+        "rekey-own", "release-window-window", "release-window-drift", "required-collect",
+        "service-check-rules-work", "service-check-rules-tree"))
 
     def test_the_scripts_of_pr_yml_s_steps_are_hand_to_lint_by_their_exact_paths(self):
-        """The scripts under .github/scripts/pr/ that OSSV-841 moves pr.yml's long run texts into, so that pr.yml
-        stays under GitHub's 500 KB limit.  No paths.TABLE row matches them, and a row there would move
-        keys.checker, so lint.LINT_ONLY_HAND admits each by its exact path, here first, since pr.yml lints a change by
-        its base's rules.  A neighbour gets no class, and a release carries them, as it carries pr.yml."""
+        """The scripts under .github/scripts/pr/ that OSSV-841, OSSV-135 and OSSV-299's R10 move the long run texts
+        of pr.yml, of the workflows it calls and of service.yml's check_rules job into, so that each workflow file stays
+        under its size limit.  No paths.TABLE row matches them, and a row there would move keys.checker, so
+        lint.LINT_ONLY_HAND admits each by its exact path, here first, since pr.yml lints a change by its base's rules.
+        A neighbour gets no class, and a release carries them, as it carries pr.yml.  The one script of a step that is
+        internal is not here (TEST_BLOBS, below)."""
         from oft import release_tree
         for rel in self.SCRIPTS:
             self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
@@ -7942,12 +10045,161 @@ class LintOnlyHand(unittest.TestCase):
             self.assertFalse(lint.is_internal(rel), rel)
             self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
         for other in (".github/scripts/pr/other.sh", ".github/scripts/pr/lint-since.bash", ".github/scripts/other.sh",
-                      ".github/scripts/pr/sub/lint-since.sh", ".github/scripts/lint-since.sh"):
+                      ".github/scripts/pr/sub/lint-since.sh", ".github/scripts/lint-since.sh",
+                      ".github/scripts/pr/plan_hold.sh", ".github/scripts/pr/plan-size-guard.sh",
+                      ".github/scripts/pr/service-check-rules.sh"):
             self.assertEqual(lint.classify_path(other), [], other)
+            self.assertFalse(lint.is_internal(other), other)
         with tree() as t:
             for rel in self.SCRIPTS:
                 t.write(rel, "set -euo pipefail\necho x\n")
             self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in self.SCRIPTS], [])
+
+    # The script of the step of pr.yml's stream_tools job that fetches the blobs the job's tests read, and four names
+    # near it
+    TEST_BLOBS = ".github/scripts/pr/stream-tools-test-blobs.sh"
+    TEST_BLOBS_NEAR = (".github/scripts/pr/stream-tools-test-blobs.bash",
+                       ".github/scripts/pr/stream-tools-test-blobs.sh.bak",
+                       ".github/scripts/pr/sub/stream-tools-test-blobs.sh",
+                       ".github/scripts/stream-tools-test-blobs.sh")
+
+    def test_the_test_blobs_script_is_internal_to_lint_by_its_exact_path(self):
+        """.github/scripts/pr/stream-tools-test-blobs.sh, the script of the step of pr.yml's stream_tools job that
+        fetches the blobs the job's tests read, holds the full ids of two internal commits, and only the internal
+        stream_tools job uses it.  So it is not hand, as the other scripts of pr.yml's steps are (SCRIPTS).  One entry
+        of lint.LINT_ONLY_INTERNAL names its exact path, so it is internal to lint alone, and lint.LINT_ONLY_HAND does
+        not name it.  paths.TABLE does not name it, and the cut removes it (release_tree.INTERNAL).  A name near its
+        path matches no pattern.  Lint reads the script for a private key or an access token alone: a host path in it
+        is no finding, and the same text under a near name gets one."""
+        from oft import release_tree
+        rel = self.TEST_BLOBS
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertNotIn(rel, lint.LINT_ONLY_HAND)
+        self.assertNotIn(rel, self.SCRIPTS)
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        self.assertIn(rel, release_tree.INTERNAL)
+        self.assertTrue(release_tree._under(rel, release_tree.INTERNAL))
+        for near in self.TEST_BLOBS_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+            self.assertFalse(release_tree._under(near, release_tree.INTERNAL), near)
+        near = self.TEST_BLOBS_NEAR[0]
+        text = "set -euo pipefail\n# blobs in " + "/" + "home/runner/blobs\n"
+        with tree() as t:
+            t.write(rel, text)
+            t.write(near, text)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":2", "a host path")])
+
+    UNREAD_TABLES_SCRIPTS = tuple(".github/scripts/pr/unread-tables-%s.sh" % n
+                                  for n in ("touched", "overlay", "install", "ratchet"))
+
+    def test_the_scripts_of_the_unread_tables_job_are_hand_to_lint_by_their_exact_paths(self):
+        """The four scripts of pr.yml's unread_tables job, which OSSV-299's R6 adds (pull request #3566), one for each
+        step whose run text is over 10 lines, as R10 asks.  lint.LINT_ONLY_HAND admits each by its exact path, here
+        first, since pr.yml lints a change by its base's rules.  A neighbour gets no class, and a release carries them,
+        as it carries pr.yml."""
+        from oft import release_tree
+        for rel in self.UNREAD_TABLES_SCRIPTS:
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
+            self.assertEqual(paths.classify(rel), [], rel)
+            self.assertFalse(lint.is_internal(rel), rel)
+            self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
+        for other in (".github/scripts/pr/unread-tables-baseline.sh", ".github/scripts/pr/unread-tables.sh",
+                      ".github/scripts/pr/unread_tables_touched.sh", ".github/scripts/unread-tables-touched.sh",
+                      ".github/scripts/pr/sub/unread-tables-touched.sh"):
+            self.assertEqual(lint.classify_path(other), [], other)
+        with tree() as t:
+            for rel in self.UNREAD_TABLES_SCRIPTS:
+                t.write(rel, "set -euo pipefail\necho x\n")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in self.UNREAD_TABLES_SCRIPTS], [])
+
+    SPLIT_WORKFLOWS = tuple(".github/workflows/%s.yml" % n for n in (
+        "pr-check", "pr-after-lint", "pr-after-plan", "pr-drafts", "pr-queue"))
+
+    def test_the_workflows_pr_yml_s_jobs_are_split_among_are_hand_to_lint_by_their_exact_paths(self):
+        """The five workflows that pr.yml calls once OSSV-299's R10 splits its jobs among them.  No paths.TABLE row
+        matches them, and a row there would move keys.checker, so lint.LINT_ONLY_HAND admits each by its exact path,
+        here first, since pr.yml lints a change by its base's rules.  A neighbour gets no class, and a release carries
+        them, as it carries pr.yml, which calls them."""
+        from oft import release_tree
+        for rel in self.SPLIT_WORKFLOWS:
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
+            self.assertEqual(paths.classify(rel), [], rel)
+            self.assertFalse(lint.is_internal(rel), rel)
+            self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
+        for other in (".github/workflows/pr-checks.yml", ".github/workflows/pr-check.yaml",
+                      ".github/workflows/old/pr-check.yml", ".github/pr-check.yml"):
+            self.assertEqual(lint.classify_path(other), [], other)
+        with tree() as t:
+            for rel in self.SPLIT_WORKFLOWS:
+                t.write(rel, "name: x\n")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in self.SPLIT_WORKFLOWS], [])
+
+    SERVICE = ".github/workflows/service.yml"
+
+    def test_the_build_service_workflow_is_hand_to_lint_by_its_exact_path(self):
+        """.github/workflows/service.yml, which OSSV-299 adds: the jobs of a half of a run on the shared Rocq build
+        service, which pr.yml and release-check.yml call.  No paths.TABLE row matches it, and a row there would move
+        keys.checker, so lint.LINT_ONLY_HAND admits it by its exact path, here first, since pr.yml lints a change by its
+        base's rules.  A release carries it, as it carries pr.yml, which calls it."""
+        from oft import release_tree
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(self.SERVICE)], [("hand", self.SERVICE)])
+        self.assertEqual(paths.classify(self.SERVICE), [])
+        self.assertFalse(lint.is_internal(self.SERVICE))
+        self.assertFalse(release_tree._under(self.SERVICE, release_tree.INTERNAL))
+        for other in (".github/workflows/service.yaml", ".github/workflows/service-x.yml",
+                      ".github/workflows/services.yml", ".github/service.yml"):
+            self.assertEqual(lint.classify_path(other), [], other)
+        with tree() as t:
+            t.write(self.SERVICE, "name: x\n")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == self.SERVICE], [])
+
+    GATEWAY_GROUP = ".github/workflows/gateway-model-group.yml"
+
+    def test_the_gateway_model_group_workflow_is_hand_to_lint_by_its_exact_path(self):
+        """.github/workflows/gateway-model-group.yml, which OSSV-498 adds: the model gateway's formal model's jobs of a
+        merge queue group, which pr.yml calls.  No paths.TABLE row matches it, and a row there would move keys.checker,
+        so lint.LINT_ONLY_HAND admits it by its exact path, here first, since pr.yml lints a change by its base's
+        rules.  A release carries it, as it carries pr.yml, which calls it; the workflow of the model's on-demand runs,
+        .github/workflows/gateway-model.yml, stays internal."""
+        from oft import release_tree
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(self.GATEWAY_GROUP)], [("hand", self.GATEWAY_GROUP)])
+        self.assertEqual(paths.classify(self.GATEWAY_GROUP), [])
+        self.assertFalse(lint.is_internal(self.GATEWAY_GROUP))
+        self.assertFalse(release_tree._under(self.GATEWAY_GROUP, release_tree.INTERNAL))
+        self.assertTrue(lint.is_internal(".github/workflows/gateway-model.yml"))
+        for other in (".github/workflows/gateway-model-group.yaml", ".github/workflows/gateway-model-group-x.yml",
+                      ".github/workflows/gateway-model-groups.yml", ".github/gateway-model-group.yml"):
+            self.assertEqual(lint.classify_path(other), [], other)
+        with tree() as t:
+            t.write(self.GATEWAY_GROUP, "name: x\n")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == self.GATEWAY_GROUP], [])
+
+    SEARCH_ROWS_ROCQ = ".github/workflows/search-rows-rocq.yml"
+
+    def test_the_search_rows_rocq_workflow_is_hand_to_lint_by_its_exact_path(self):
+        """.github/workflows/search-rows-rocq.yml, which OSSV-464 adds: the compiled rows' test job, which pr.yml calls.
+        No paths.TABLE row matches it, and a row there would move keys.checker, so lint.LINT_ONLY_HAND admits it by its
+        exact path, here first, since pr.yml lints a change by its base's rules.  A release carries it, as it carries
+        pr.yml, which calls it; the workflow that publishes the search rows, .github/workflows/search-rows.yml, stays
+        internal."""
+        from oft import release_tree
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(self.SEARCH_ROWS_ROCQ)],
+                         [("hand", self.SEARCH_ROWS_ROCQ)])
+        self.assertEqual(paths.classify(self.SEARCH_ROWS_ROCQ), [])
+        self.assertFalse(lint.is_internal(self.SEARCH_ROWS_ROCQ))
+        self.assertFalse(release_tree._under(self.SEARCH_ROWS_ROCQ, release_tree.INTERNAL))
+        self.assertTrue(lint.is_internal(".github/workflows/search-rows.yml"))
+        for other in (".github/workflows/search-rows-rocq.yaml", ".github/workflows/search-rows-rocq-x.yml",
+                      ".github/workflows/search-rows-rocqs.yml", ".github/search-rows-rocq.yml"):
+            self.assertEqual(lint.classify_path(other), [], other)
+        with tree() as t:
+            t.write(self.SEARCH_ROWS_ROCQ, "name: x\n")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] == self.SEARCH_ROWS_ROCQ], [])
 
     def test_a_project_s_notice_is_hand_to_lint_and_unknown_to_the_checker(self):
         """projects/<project>/NOTICE (lint.PROJECT_NOTICE), the NOTICE that the proof files of a `release: private`
@@ -7986,6 +10238,126 @@ class LintOnlyHand(unittest.TestCase):
             self.assertEqual(notices(found), [refused % ("zlib", "zlib")], err)
 
 
+class RepoPairPaths(unittest.TestCase):
+    """paths: the new paths of the move of the repository pair (Dispatch issue OSSV-602).  This repository registers
+    them before the pull requests that add them, since pr.yml lints a change by its base's rules.  repo-pairs/, nine
+    workflows and .public/ are internal to lint alone (lint.LINT_ONLY_INTERNAL), and the cut removes them.  .public/
+    holds the public text of files that the export publishes at other paths.  Lint reads its files for a private key or
+    an access token alone, as it reads every internal path.  The export publishes .github/repo-pair-import-paths from
+    .public/, so lint admits that file as hand (lint.LINT_ONLY_HAND), and the cut keeps it.  paths.TABLE, part of the
+    checker, names none of them, so no unit's key moves."""
+
+    # MOVE is the inventory of the new entries of lint's tables.  For each entry, it gives the class that lint gives to
+    # the entry's files, and whether the cut (release_tree.INTERNAL) removes those files.  FILES gives the files that
+    # the tests write for a directory entry.  Each other entry is one file, and the tests write that file.
+    MOVE = {"repo-pairs/**": ("internal", True),
+            ".github/workflows/repo-pair-export.yml": ("internal", True),
+            ".github/workflows/repo-pair-import.yml": ("internal", True),
+            ".github/workflows/repo-pair-preview.yml": ("internal", True),
+            ".github/workflows/repo-pair-scan.yml": ("internal", True),
+            ".github/workflows/maintainer-holds.yml": ("internal", True),
+            ".github/workflows/repo-pairs-ready.yml": ("internal", True),
+            ".github/workflows/public-projection.yml": ("internal", True),
+            ".github/workflows/public-scan.yml": ("internal", True),
+            ".github/workflows/release-pull-request.yml": ("internal", True),
+            ".public/**": ("internal", True),
+            ".github/repo-pair-import-paths": ("hand", False)}
+    FILES = {"repo-pairs/**": ("repo-pairs/pairs.yaml", "repo-pairs/registry/registry.go",
+                               "repo-pairs/tests/testdata/paths.txt"),
+             ".public/**": (".public/README.md", ".public/AGENTS.md", ".public/.github/CODEOWNERS",
+                            ".public/.github/repo-pair-import-paths", ".public/projects/zlib/README.md",
+                            ".public/index/projects.md")}
+    # The list of requirement R2 of Dispatch issue OSSV-859: 12 paths, a directory with its trailing / and a file by its
+    # exact path.  MOVE holds each of them and no other path, so a new path of the move must get its row in MOVE.
+    R2 = ("repo-pairs/", ".github/workflows/repo-pair-export.yml", ".github/workflows/repo-pair-import.yml",
+          ".github/workflows/repo-pair-preview.yml", ".github/workflows/repo-pair-scan.yml",
+          ".github/workflows/maintainer-holds.yml", ".github/workflows/repo-pairs-ready.yml",
+          ".github/workflows/public-projection.yml", ".github/workflows/public-scan.yml",
+          ".github/workflows/release-pull-request.yml", ".public/", ".github/repo-pair-import-paths")
+    NEAR = ("repo-pairsx/a", "x/repo-pairs/a", ".github/workflows/repo-pair-exports.yml",
+            ".github/workflows/repo-pair-export.yaml", ".github/workflows/public-scan.yaml",
+            ".github/repo-pair-import-paths.txt", ".github/repo-pair-import-paths/x", ".publicx/a", "x/.public/a")
+
+    def files(self):
+        """(file, entry, class, removed) for each file that the tests write: the FILES of a directory entry, and each
+        other entry itself."""
+        return [(rel, entry, cls, removed) for entry, (cls, removed) in self.MOVE.items()
+                for rel in self.FILES.get(entry, (entry,))]
+
+    def test_every_path_of_the_move_has_its_class(self):
+        """Each file of MOVE gets the class of its entry, and of no other entry, from lint alone.  paths.classify gives
+        no row, so no unit's key moves.  lint.is_internal is true for a file of an internal entry alone.  The cut
+        removes each file whose row says so, and keeps the other files.  A directory entry also gives its class to the
+        directory's own name, since paths.match matches a /** pattern on that name.  MOVE holds the 12 paths of R2 and
+        no other path."""
+        from oft import release_tree
+        for rel, entry, cls, removed in self.files():
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [(cls, entry)], rel)
+            self.assertEqual(lint.is_internal(rel), cls == "internal", rel)
+            self.assertEqual(paths.classify(rel), [], rel)
+            self.assertEqual(release_tree._under(rel, release_tree.INTERNAL), removed, rel)
+        for name in ("repo-pairs", ".public"):
+            cls = self.MOVE[name + "/**"][0]
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(name)], [(cls, name + "/**")], name)
+            self.assertEqual(lint.is_internal(name), cls == "internal", name)
+        self.assertEqual({e[:-len("**")] if e.endswith("/**") else e for e in self.MOVE}, set(self.R2))
+        self.assertEqual(len(self.R2), 12)
+
+    def test_names_near_the_move_have_no_class(self):
+        """Each entry names its exact path or its directory, so a name near one has no class, and lint does not hold it
+        internal.  The bare names repo-pairs and .public are not near names: a /** entry also matches its directory's
+        own name (paths.match), as the row tools/publish/** classifies tools/publish."""
+        for near in self.NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+
+    def test_lint_finds_nothing_in_a_tree_that_holds_the_move(self):
+        """In a tree that holds an empty file at each file of MOVE, no rule gives a finding on those files.  The test
+        does not read the real text of the files."""
+        files = [rel for rel, _, _, _ in self.files()]
+        with tree() as t:
+            for rel in files:
+                t.write(rel, "")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in files], [])
+
+    def test_curl_s_upstream_source_gets_no_finding_under_public(self):
+        """Lint gives no finding on curl's source files fuzz_bufq.cc and fuzz_bufq.h, written under
+        .public/projects/curl/fuzz_bufq/source/.  They are the upstream curl-fuzzer source that this repository holds at
+        projects/curl/fuzz_bufq/source/, and public main holds the same bytes there.  Lint reads a file of .public/ for
+        a private key or an access token alone.  The rules that depend on where a path starts would judge these files
+        wrongly at a .public/ path: read as hand files (lint.LINT_ONLY_HAND), these bytes give two private-data findings
+        (an e-mail address) and two links findings.  The test checks the git blob id of each file, so it writes public
+        main's exact bytes, and a change to either file here fails the test.  The test reads the two files from this
+        checkout and does not ship them, so no release has to carry them.  The test skips where they are absent (a
+        released tree, or tools/oft alone)."""
+        source = os.path.join(REPO, "projects", "curl", "fuzz_bufq", "source")
+        planted = {}
+        for name, blob in (("fuzz_bufq.cc", "aeb5a1141aef0ca4a2985e67553ddcee9b9fef10"),
+                           ("fuzz_bufq.h", "e62ea4e7cc396432bcafbbce7ad18e7989b4921b")):
+            path = os.path.join(source, name)
+            if not os.path.isfile(path):
+                self.skipTest("no projects/curl/fuzz_bufq/source/%s beside tools/oft" % name)
+            with open(path, "rb") as f:
+                data = f.read()
+            self.assertEqual(hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest(), blob, name)
+            planted[".public/projects/curl/fuzz_bufq/source/" + name] = data
+        with tree() as t:
+            for rel, data in planted.items():
+                t.write(rel, data, "wb")
+            self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in planted], [])
+
+    def test_a_private_key_under_public_is_a_finding(self):
+        """Lint reads a file of .public/ for a private key, as it reads every internal path.  So a private key in
+        .public/README.md gives the private-data finding "a private key" at that path.  This file builds the key's
+        first line from parts, so that its own text does not hold it."""
+        key = "-----BEGIN " + "OPENSSH PRIVATE KEY-----"
+        rel = ".public/README.md"
+        with tree() as t:
+            t.write(rel, "# notes\n" + key + "\n")
+            found = [(f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] == rel]
+        self.assertEqual(found, [("private-data", rel + ":2", "a private key")])
+
+
 class OldNamespace(unittest.TestCase):
     """paths: in a tree whose release.yaml renames the Rocq namespace, a file that still names the old one is a finding
     that names the command that fixes it (OSSV-162, Review Focus 5)."""
@@ -8007,7 +10379,7 @@ class OldNamespace(unittest.TestCase):
     def test_a_file_naming_the_old_namespace_in_a_renamed_tree_is_a_finding(self):
         with tree() as t:
             self.rename(t)
-            # the shared generated files still name it until the line's render, and the tools always do: no finding
+            # the shared generated files still name it until their next render, and the tools always do: no finding
             self.assertEqual(self.old_names(t), [])
             self.note(t)
             self.assertEqual(self.old_names(t), ["paths %s: %s" % (self.NOTE, lint.OLD_NAMESPACE % "OSSVerify")])
@@ -8024,10 +10396,59 @@ class OldNamespace(unittest.TestCase):
             t.write("dev/other/x.py", mask)
             self.assertEqual(self.old_names(t), ["paths dev/other/x.py: %s" % (lint.OLD_NAMESPACE % "OSSVerify")])
 
+    def test_a_fuzz_target_s_source_copy_may_name_the_old_namespace(self):
+        # projects/<p>/<h>/source/ is the harness's own bytes, which the rename leaves alone (nsrename.EXEMPT): a
+        # harness that holds the old name as its data is no finding; the same name in the fuzz target's Statements.v
+        # or in a proof file is still one
+        src = "projects/zlib/checksum_fuzzer/source/checksum_fuzzer.c"
+        statements = "projects/zlib/checksum_fuzzer/Statements.v"
+        proof = layout.proof_lib_dir("zlib", "checksum_fuzzer", layout.NEW) + "/A.v"
+        with tree() as t:
+            self.rename(t)
+            t.write(src, t.read(src) + '#define NS_DEFAULT "OssFuzzTheorems"\n')
+            self.assertEqual(self.old_names(t), [])
+            t.write(statements, t.read(statements) + "(* OssFuzzTheorems *)\n")
+            t.write(proof, "From OssFuzzTheorems.Core Require Import Shapes.\n")
+            want = sorted("paths %s: %s" % (rel, lint.OLD_NAMESPACE % "OSSVerify") for rel in (statements, proof))
+            self.assertEqual(sorted(self.old_names(t)), want)
+
     def test_the_old_namespace_in_a_tree_that_was_not_renamed_is_no_finding(self):
         with tree() as t:
             self.note(t)
             self.assertEqual(self.old_names(t), [])
+
+
+class StaticAsanPins(unittest.TestCase):
+    """lint.static_asan_pins: (field, value, record) of each build record that reads as a mapping, in the order of
+    record_units.  A fallback record gives fallback.static_asan.public_commit, each other record
+    toolchain.static_asan.commit, whatever the value is.  static_asan_commits keeps only the full commit ids of it."""
+
+    def test_each_record_gives_its_field_and_value_and_static_asan_commits_keeps_the_full_ids(self):
+        with tree() as t:
+            own = add_build_record(t)
+            other = add_build_record(t, "json/fuzzer-parse_bjdata")
+            r = t.yaml(other)
+            r["fallback"] = {"static_asan": {"internal_commit": "f" * 40, "public_commit": "d0" * 20}}
+            t.put_yaml(other, r)
+            loaded = facts.load(t.root)
+            self.assertEqual(list(lint.static_asan_pins(loaded)),
+                             [("fallback.static_asan.public_commit", "d0" * 20, other),
+                              ("toolchain.static_asan.commit", "b0" * 20, own)])
+            self.assertEqual(lint.static_asan_commits(loaded), ({"b0" * 20: [own]}, {"d0" * 20: [other]}))
+            # a value that is no full commit id is given as the record holds it, and static_asan_commits leaves it out
+            for value in ("b0b0", "B0" * 20, 12345, None):
+                with self.subTest(value=value):
+                    r = t.yaml(own)
+                    r["toolchain"]["static_asan"]["commit"] = value
+                    t.put_yaml(own, r)
+                    loaded = facts.load(t.root)
+                    self.assertEqual(list(lint.static_asan_pins(loaded))[1:],
+                                     [("toolchain.static_asan.commit", value, own)])
+                    self.assertEqual(lint.static_asan_commits(loaded), ({}, {"d0" * 20: [other]}))
+            # a record that is no YAML mapping gives nothing
+            t.write(own, "- a list, not a record\n")
+            self.assertEqual(list(lint.static_asan_pins(facts.load(t.root))),
+                             [("fallback.static_asan.public_commit", "d0" * 20, other)])
 
 
 if __name__ == "__main__":

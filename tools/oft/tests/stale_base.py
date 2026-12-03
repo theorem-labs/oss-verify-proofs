@@ -86,7 +86,7 @@ FEEDS_THE_CHECKS = (
     (r"theories/", "the statements"),
     # the controls: tests/check.sh and the theories they build
     (r"tests/", "the controls"),
-    # the checker and runner images every check runs in (keys.images)
+    # the checker and runner images every check runs in (keys.checker_images, keys.runner_image)
     (r"release\.yaml\Z", "the pinned images"),
     # every dune file a build reads (layout.DUNE_FILES): dune-project, dune-workspace, dune-file, and the dune of a
     # directory a check compiles
@@ -130,9 +130,9 @@ THE_FACTS = (r"projects/", r"patches/")
 #   a project's page and a fuzz target's page, which `oft generate` renders and no check opens
 #   (test_keys.Checker measures that: no file of a check's reads is a README.md under projects/).  Every merge of a
 #   proof renders them, so without this row the step would fail every pull request open while a proof lands.  The
-#   project page is also one of the shared generated files (paths.SHARED) that .github/workflows/index.yml renders
-#   after each merge; the other shared generated files (README.md, index/, analyses/) match no row of
-#   FEEDS_THE_CHECKS, and so need no row here.
+#   project page is also one of the shared generated files (paths.SHARED): no pull request carries them, and no key
+#   holds them.  The other shared generated files (README.md, index/, analyses/) match no row of FEEDS_THE_CHECKS,
+#   and so need no row here.
 RENDERED_PAGES = re.compile(r"projects/[^/]+(?:/[^/]+)?/README\.md\Z")
 
 # A .gitattributes decides the bytes git checks out for every file under it (line ends, encoding, filters), which

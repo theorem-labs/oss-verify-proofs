@@ -5,6 +5,7 @@ was read; a source that could not be read is written as not measured, never as z
 import contextlib
 import csv
 import datetime
+import errno
 import io
 import json
 import os
@@ -608,6 +609,25 @@ def walk(d):
         user(10), assistant(11, usage(4, 40, 0, 0, 0.125)), tool_result(12), assistant(13, usage(8, 80, 0, 0, 0.0625))])
 
 
+def add_row(folder, **row):
+    """Add row, {column: cell}, to folder's sessions.tsv by hand as one more line, its cells in the order of
+    SESSION_COLUMNS: a row that tag refuses, which only an edit of the file can put there."""
+    with open(os.path.join(folder, "sessions.tsv"), "a", encoding="utf-8") as f:
+        f.write("\t".join(row[c] for c in change_ledger.SESSION_COLUMNS) + "\n")
+
+
+def ledger_kinds(d):
+    """{kind: (tag, summarize, folder, rel)} of one ledger of each kind under d: the change c, and the fuzz target
+    TARGET, which d is given.  tag takes change_ledger.tag's arguments after the change, summarize takes none, folder
+    is the ledger's folder and rel is that folder from d."""
+    known_target(d)
+    return {"change": (lambda *a, **k: change_ledger.tag(d, "c", *a, **k), lambda: change_ledger.summarize(d, "c"),
+                       os.path.join(d, "changes", "c"), "changes/c"),
+            "target": (lambda *a, **k: change_ledger.tag(d, None, *a, target=TARGET, **k),
+                       lambda: change_ledger.summarize(d, None, target=TARGET), target_folder(d),
+                       "changes/" + TARGET_LEDGER)}
+
+
 class Windows(unittest.TestCase):
     """A session that worked on several steps or changes is tagged once for each, each tag with a window, no two of
     one session overlapping: each transcript entry counts in the one tag whose window holds it, so the tags' figures
@@ -688,6 +708,87 @@ class Windows(unittest.TestCase):
             self.assertEqual((row["input_tokens"], row["cost_usd"]), ("1 + not measured", "0.5000 + not measured"))
             self.assertIn("a usage in %s has no timestamp: no window can be said to hold it" % path,
                           [g["what"] for g in rows(d, "c", "gaps.tsv")])
+
+    def test_a_transcript_tagged_in_many_windows_is_read_once(self):
+        """A long session counted in several steps has one window for each step, since no two tags of a session share
+        a moment.  The sum reads its transcript once for all of them, and reads it again at the next sum.  Each row's
+        session id is still checked against that one copy: a row of another session on the same file, which tag
+        refuses, is refused with the text that names the file's session and the row's, and nothing is written.  Both
+        kinds of ledger do this."""
+        with scratch() as d:
+            self.assertEqual(set(ledger_kinds(d)), set(change_ledger.KIND_WORD))
+        reads = unittest.mock.patch.object(change_ledger, "read_transcript", wraps=change_ledger.read_transcript)
+        for kind in sorted(change_ledger.KIND_WORD):
+            with self.subTest(kind), scratch() as d:
+                tag, summarize, folder, rel = ledger_kinds(d)[kind]
+                path = walk(d)
+                tag("one", "s-walk", "box", path, until=at(2))
+                tag("two", "s-walk", "box", path, since=at(2), until=at(5))
+                tag("three", "s-walk", "box", path, since=at(10), until=at(12))
+                with reads as read:
+                    summarize()
+                    self.assertEqual(read.call_count, 1)
+                    summarize()
+                    self.assertEqual(read.call_count, 2)
+                for name in os.listdir(folder):
+                    if name != "sessions.tsv":
+                        os.remove(os.path.join(folder, name))
+                with reads as read:
+                    with self.assertRaises(change_ledger.LedgerError):
+                        tag("four", "s-other", "box", path, since=at(12))
+                    self.assertEqual(read.call_count, 1)
+                with open(os.path.join(folder, "sessions.tsv"), encoding="utf-8", newline="") as f:
+                    stored = next(csv.DictReader(f, delimiter="\t"))["transcript"]
+                add_row(folder, **{"step": "four", "session": "s-other", "host": "box", "vms": "-",
+                                   "transcript": stored, "from": "2026-10-31T10:12:00Z", "until": "-"})
+                with self.assertRaises(change_ledger.LedgerError) as e:
+                    summarize()
+                self.assertEqual(str(e.exception), "%s is the transcript of session s-walk, not of s-other as "
+                                 "%s/sessions.tsv tags it" % (os.path.expanduser(stored), rel))
+                self.assertEqual(sorted(os.listdir(folder)), ["sessions.tsv"])
+
+    def test_the_first_wrong_row_of_sessions_tsv_is_the_one_refused(self):
+        """When two rows are wrong, the sum refuses the first of them in the order of sessions.tsv, whichever
+        transcript each one names, and writes nothing."""
+        for first in ("other", "missing"):
+            with self.subTest(first=first), scratch() as d:
+                path = walk(d)
+                change_ledger.tag(d, "c", "walk", "s-walk", "box", path, until=at(2))
+                folder = os.path.join(d, "changes", "c")
+                stored = rows(d, "c", "sessions.tsv")[0]["transcript"]
+                gone = os.path.join(d, "Gone.jsonl")
+                wrong = {"other": ({"session": "s-other", "transcript": stored, "from": "2026-10-31T10:12:00Z"},
+                                   "%s is the transcript of session s-walk, not of s-other as changes/c/sessions.tsv "
+                                   "tags it" % os.path.expanduser(stored)),
+                         "missing": ({"session": "s-gone", "transcript": gone, "from": "-"},
+                                     "cannot read the transcript %s: %s" % (gone, os.strerror(errno.ENOENT)))}
+                for name in sorted(wrong, key=lambda name: name != first):
+                    add_row(folder, step=name, host="box", vms="-", until="-", **wrong[name][0])
+                with self.assertRaises(change_ledger.LedgerError) as e:
+                    change_ledger.summarize(d, "c")
+                self.assertEqual(str(e.exception), wrong[first][1])
+                self.assertEqual(sorted(os.listdir(folder)), ["sessions.tsv"])
+
+    def test_a_transcript_is_the_path_its_row_names(self):
+        """A transcript is the path that its row's string gives once ~ is expanded: two strings that give one path are
+        one read, and two strings that give two paths of one file are two reads, so each error names the path that its
+        own row's string gives."""
+        with scratch() as d, unittest.mock.patch.dict(os.environ, {"HOME": d}):
+            path = walk(d)
+            dotted = os.path.join(d, ".", "Walk.jsonl")
+            change_ledger.tag(d, "c", "one", "s-walk", "box", path, until=at(2))
+            folder = os.path.join(d, "changes", "c")
+            add_row(folder, **{"step": "two", "session": "s-walk", "host": "box", "vms": "-", "transcript": path,
+                               "from": "2026-10-31T10:02:00Z", "until": "2026-10-31T10:05:00Z"})
+            add_row(folder, **{"step": "three", "session": "s-walk", "host": "box", "vms": "-", "transcript": dotted,
+                               "from": "2026-10-31T10:10:00Z", "until": "-"})
+            self.assertEqual([r["transcript"] for r in rows(d, "c", "sessions.tsv")], ["~/Walk.jsonl", path, dotted])
+            with unittest.mock.patch.object(change_ledger, "read_transcript",
+                                            wraps=change_ledger.read_transcript) as read:
+                change_ledger.summarize(d, "c")
+            self.assertEqual([c.args[0] for c in read.call_args_list], [path, dotted])
+            total = by_step(d, "c")["total"]
+            self.assertEqual((total["input_tokens"], total["cost_usd"]), ("15", "0.9375"))
 
 
 SAMPLES = ("time\tvm\tzone\ttype\tload15\tcontainers\n"

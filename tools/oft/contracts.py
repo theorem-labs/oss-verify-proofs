@@ -43,6 +43,16 @@ def blobs(repo, oids):
     return out
 
 
+def _requires(stripped):
+    """(match, words, libraries) of each Require command of stripped, a Rocq text with its comments and strings blanked
+    (rocq.strip), in order: its _REQUIRE match, the qualified names after Require with each import category left out,
+    and those of them that name a library, all but Import and Export.  _read_rocq and lint's rule model-import read a
+    Require with it."""
+    for m in _REQUIRE.finditer(stripped):
+        words = _QUALID.findall(_CATEGORY.sub(" ", m.group(2)))
+        yield m, words, [q for q in words if q not in ("Import", "Export")]
+
+
 def _read_rocq(data):
     """What a contract key reads of a Rocq file, data its bytes, its comments and strings blanked: ([(From prefix or
     None, library)] of the libraries its Require commands load; {(module, path): (line, name as written)} of the first
@@ -57,10 +67,8 @@ def _read_rocq(data):
     text = data.decode("utf-8", "replace")
     stripped = rocq.strip(text)
     requires, spans, imports_symbols = [], [], False
-    for m in _REQUIRE.finditer(stripped):
+    for m, words, libraries in _requires(stripped):
         spans.append(m.span())
-        words = _QUALID.findall(_CATEGORY.sub(" ", m.group(2)))
-        libraries = [q for q in words if q not in ("Import", "Export")]
         requires += [(m.group(1), q) for q in libraries]
         imports_symbols |= words[:1] in (["Import"], ["Export"]) and any(q.rsplit(".", 1)[-1] == "Symbols"
                                                                         for q in libraries)
@@ -232,13 +240,14 @@ def _contract_components(repo, unit, commit, read):
                 if rel in blob}
     tables = symbol_tables(load_facts(repo, commit, facts_at), commit)
     # the proof environment, as the build key holds it (keys.keys), less what HARNESS_DROP and the statement library
-    # leave out of the statement folder: every proof is checked against it
+    # leave out of the statement folder: every proof is checked against it, in its unit's checker image, its harness's
+    # own, else its project's, else release.yaml's (keys.checker_images)
     harness_drop = HARNESS_DROP + tuple(name[len("harness/"):] for name in named.values()
                                         if name.startswith("harness/"))
     environment = {"harness": attrs.id(statements, harness_drop), "theories": attrs.id("theories"),
                    "allowed-axioms": attrs.id("toolchain/allowed-axioms.txt"),
                    "dune-project": keys.dune_project(repo, commit, [p], attrs, opam_stem)[p],
-                   "checker": keys.checker(repo, commit), "image": keys.images(repo, commit)[0]}
+                   "checker": keys.checker(repo, commit), "image": keys.checker_images(repo, commit, [unit])[unit]}
     out = {}
     for contract in contracts:
         required, stack = set(), [contract]
@@ -328,7 +337,9 @@ def contract_keys(repo, unit, ref, base=None):
                         (Symbols.<Build>.s_<name>, .Size.s_<name>, .Sec.s_<name>, as lint's contract-literals reads a
                         reference), from the symbol fact at ref: _symbol_id, its masked bytes or bytes, and its size
                         when it has no bytes or a reference names its size
-        checker, image  the checker of the tools at ref (keys.checker) and the checker image release.yaml at ref pins
+        checker, image  the checker of the tools at ref (keys.checker) and the checker image the unit is checked in
+                        at ref, as its build key holds it (keys.checker_images: its harness.yaml's own when it names
+                        its own model, else its project.yaml's, else release.yaml's)
 
     A file's code id is its mode, the SHA-256 of its code (rocq.code, as a statement's fingerprint reads Statements.v:
     its comments and layout left out, which Rocq does not read) and its checkout attributes: a comment in a file many

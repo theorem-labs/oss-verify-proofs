@@ -131,16 +131,19 @@ class Structure(unittest.TestCase):
     def test_the_entry_is_saved_before_any_code_of_the_change_runs(self):
         """The job runs the change's code from its install of dev/stream/uv.lock on, and code that runs as the job's
         user can rewrite the cache directory between the hash check and the save.  So the steps up to the save are
-        the checkout, the deepen of its history, setup-python and the four shellcheck steps, and nothing of the
-        change runs among them: no `run` starts a file of the checkout, uv, pip or python."""
+        the checkout, the step that stops the job when the plan named no base commit, the base's scripts of the job's
+        steps (test_pr_scripts), the deepen of the checkout's history, setup-python and the four shellcheck steps, and
+        nothing of the change runs among them: no `run` starts a file of the checkout, uv, pip or python."""
         all_steps = steps()
         at = all_steps.index(cache_step("save"))
         before = [s.get("name") or s["uses"].split("@")[0] for s in all_steps[:at + 1]]
-        self.assertEqual(before, ["actions/checkout", "this commit's whole history, and no other branch's",
+        self.assertEqual(before, ["actions/checkout", "the plan named a base commit to check out into base/",
+                                  "actions/checkout", "this commit's whole history, and no other branch's",
                                   "actions/setup-python", "the key of the pinned shellcheck tarball",
                                   "the pinned shellcheck tarball, where a run before this one kept it",
                                   "shellcheck on PATH, hashed whichever way it came",
                                   "keep the pinned shellcheck tarball for the runs after this one"])
+        self.assertEqual(all_steps[2]["with"]["path"], "base")
         for s in all_steps[:at + 1]:
             run = "\n".join(line for line in s.get("run", "").splitlines() if not line.strip().startswith("#"))
             self.assertNotRegex(run, r"\./dev/stream|head/dev/stream|\buv |\bpip |\bpython3? ", s.get("name"))

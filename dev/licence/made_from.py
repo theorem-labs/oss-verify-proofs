@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """made_from.py: which proof files of a unit were made from a file that carries Anthropic's licence lines,
 among the files with no licence lines, the files whose licence lines are Anthropic's tag without Anthropic's
-copyright line and the files whose licence lines are only `Modified by` lines, and the licence lines each takes
-(docs/adding-a-proof.md, requirement 7).  This file is the one generator of every unit's made-from record; each
-unit's evidence/licence/made_from.py holds only that unit's data and calls it.
+copyright line, the files whose licence lines are only `Modified by` lines and the files with no copyright line or
+tag that name a path of another fuzz target, and the licence lines each takes (docs/adding-a-proof.md, requirement
+7).  This file is the one generator of every unit's made-from record; each unit's evidence/licence/made_from.py
+holds only that unit's data and calls it.
 
 Usage (from the top of a checkout of this repository; L is a unit's directory
 projects/<p>/<h>/proofs/provenance/evidence/licence):
@@ -33,41 +34,77 @@ fixed block, exit 4 it is refused.  A unit file whose fixed block no longer call
 check, so the made-from job of .github/workflows/pr.yml runs --unit-file on each unit file before its --check.
 The data are read from the unit file's text (its checked literals), never from the process that runs it.
 
-The files: every .v file under projects/<p>/<h>/proofs/.  A file is Anthropic-licensed when its first 10 lines
-hold `Copyright <year> Anthropic PBC`.  The files decided: those whose first 10 lines hold no copyright, SPDX or
-`Modified by` line and no comment of a program's instruction words, and those whose licence lines are Anthropic's
-tag, `(* SPDX-License-Identifier: Apache-2.0 OR MIT *)` or the earlier bundle's `Apache-2.0`, perhaps with
-`Modified by` lines, without Anthropic's copyright line (the licence rule of `oft lint` refuses them), and those
-whose licence lines are only `Modified by` lines (lint reads them as MIT).  A decided file's own `Modified by` lines
-stay, after the licence lines it takes; one that is exactly a comment of those its source gives is not written again:
-it stands once, as the source's.
+The files: every .v file under projects/<p>/<h>/proofs/ outside provenance/ (unit_texts), each by its path under that
+folder.  A file of another fuzz target that a run reads (Named origins in another fuzz target, below) is held apart
+from them by its type (Far) and named by its path proofs/<p>/<h>/<rest>: a file of the unit under a folder
+proofs/<p>/<h>/ of its own is the unit's file, never that one, and that one is never the unit's; a copy in another
+unit and its source (Copies in other units, below) are held by their lines of code alone (Unit.copies), never as files
+of the unit.  A file is Anthropic-licensed when its first 10 lines hold `Copyright <year> Anthropic PBC`.  The files
+decided: those whose first 10 lines hold no copyright, SPDX or `Modified by` line and no comment of a program's
+instruction words; those whose licence lines are Anthropic's tag, `(* SPDX-License-Identifier: Apache-2.0 OR MIT *)`
+or the earlier bundle's `Apache-2.0`, perhaps with `Modified by` lines, without Anthropic's copyright line (the licence
+rule of `oft lint` refuses them); those whose licence lines are only `Modified by` lines (lint reads them as MIT); and
+those whose opening comments name a path in another fuzz target's proofs folder (Named origins, below), whether or not
+a file is there, and whose first 10 lines hold no copyright line, no SPDX tag and no comment of a program's instruction
+words, whatever comment comes first in them (a `Relocated from` comment above their `Modified by` lines, or a
+`Modified by` comment over several lines at line 1, which the other three kinds leave undecided).  A decided file made
+from a source keeps its own `Modified by` lines: its leading licence comments (after the tag of a tagged file) and
+every other whole `Modified by` comment among the comments that open it, wherever it stands, below a note or below its
+line 10.  They stay, in their order, after the licence lines it takes and above its other comments; one that is
+exactly a comment of those its source gives is not written again.  With a record of removed words, neither is one that
+stands in the place of such a comment, as the comment with the words the record names for the file taken out or
+replaced, when the file carries the line that says so (Removed words, below).
 
 Measure.  A file's lines of code are its lines with a character outside comments (which nest), after its licence
 lines.  Each line is compared after four masks, in this order: module paths (OssFuzzTheorems. or OSSVerify., then
 Proofs.<p>.<h>.lib... or <p>.<h>.images), module names (the stem of a .v file of the unit or of its images),
 addresses (0x...), decimal numbers.  The decision reads the lines of code without From/Require/Import/Export lines
-(every file of the unit has such lines, so they show nothing of where a file came from), and the distinctive lines
-among them: those of DISTINCT (20) or more characters after the masks, which leaves out lines such as `Proof.`,
-`lia.` and `reflexivity.`, common to every proof.
-held_d is the length of a longest common subsequence of the file's distinctive lines and a source's, held the same of
-all its lines of code, share = held / its lines of code.  The best source is the Anthropic-licensed file with the
-largest held_d; on a tie the largest held, then the file X.v beside a twin X_cf.v, X_cfw.v, X_cfwi.v or X_mf.v,
-then the file with the same name, then path order.  The search passes over sources that cannot hold MIN_D (5)
-distinctive lines (an upper bound: the distinctive lines the two files share, with repeats).  A file whose named
-origin the run licenses while the file is undecided takes it with no score, unless its history row decides it (Named
-origins, below).
+(every file of the unit has such lines, so they show nothing of where a file came from), each of them whatever its
+length, as one list of tokens, in order and across line ends (tokens): a mask's character, an identifier, a run of
+digits, or a run of other characters that are not blank.  Each run of K (5) tokens in a row is hashed (kgram_hash:
+blake2b of the tokens joined by blanks, a digest of 8 bytes read big-endian, never Python's hash()), and of each
+window of W (16) hashes in a row the smallest is kept, of equal smallest ones the rightmost (fingerprints:
+winnowing, Schleimer, Wilkerson and Aiken 2003): two files that share a run of W + K - 1 tokens share a fingerprint,
+whatever stands around it and in whatever order such runs come.  A text of fewer than W hashes keeps its smallest,
+and one of fewer than K tokens has none.  A file's fingerprints are the hashes kept with their positions, one entry
+for each position, in position order (Unit.prints), and a file holds the hashes of its fingerprints.  A hash is base
+when more than CUTOFF (50) of the unit's .v files outside provenance/ hold it, whatever their licence lines
+(Unit.base): text that many files share, as a common tactic or proof shape is, shows nothing of where a file came
+from.  The base is counted once, before any file is decided, over files whose lines of code --apply does not change,
+so a run on the output of --apply counts the same base.  Against a source: held is the number of the file's distinct
+hashes that the source holds, base ones included; held_distinctive the number of its distinct hashes that are not
+base and that the source holds; share = held_distinctive / the number of the file's distinct hashes that are not
+base (0 when it has none).  The best source is the Anthropic-licensed file with the largest held_distinctive; on a
+tie the largest held, then the file X.v beside a twin X_cf.v, X_cfw.v, X_cfwi.v or X_mf.v, then the file with the
+same name, then path order.  No source is best when none holds MIN_F (8) of the file's hashes that are not base, so a
+file that has no such hash has no best source.  A file is scored only against the sources that hold a hash of it
+that is not base (an index of those hashes, to the licensed files that hold them).  A file whose named origin the
+run licenses while the file is undecided, or whose named origin is a file of another fuzz target with Anthropic's
+copyright line, takes it with no score, unless its history row decides it (Named origins, below).
 
-Rule: a file was made from its best source when held_d >= HELD_D (30: a block of 30 or more distinctive lines of
-Anthropic's code, in order, is a copy whatever the file's size), or share >= SHARE (0.5) with held_d >= MIN_D, or it
-shares with an Anthropic-licensed file a block of consecutive lines of code, line for line after the masks, that
-holds RUN (6) or more distinctive lines (a copied tactic or proof body; that file is then its source), or the history
+Rule: a file was made from its best source when held_distinctive >= HELD_F (47: `made from (block)`, a block of
+Anthropic's code is a copy whatever the file's size), or share >= SHARE (0.5) with held_distinctive >= MIN_F (`made
+from (share)`, half of a small file), or an Anthropic-licensed file holds a run of RUN_F (9) or more of the file's
+fingerprints that are not base (`made from (run of N)`: a copied tactic or proof body in a large file; a run is a series
+of them in a row, in position order, whose hashes the source holds, the base ones left out of that sequence so that they
+break no run, and N the number of distinct hashes in the run with the most: a hash repeated in a row counts once, and is
+no run of its own, since a file that repeats one run of tokens is not a copy of a source that holds it; the file with
+the largest N, then the first path, is its source, and the row is counted against it), or the history
 TSV names it (path, source; history.py writes it: the commit that first added the file added it as a copy of a file
-with Anthropic's lines).  A history row comes first: the named file waits while its source carries no licence lines,
-and is made from it when the source carries them while the file waits, before the run or by it, whatever its named
-origin or the rule finds; when the run can license no other file and the source still carries none, the wait fails.
-The history row of a failed wait still decides its file when the run licenses its source while the file is
-undecided: a file that names no origin is open to the rule meanwhile, and a file that names one is decided by the two
-together, by its history source when that is licensed, or else by its named origin when that is.
+with Anthropic's lines).  A history row comes first while it waits: the named file waits while its source carries no
+licence lines, and is made from it when the source carries them while the file waits, before the run or by it,
+whatever its named origin (one of another fuzz target, which carries Anthropic's lines from the start, among them) or
+the rule finds; when the run can license no other file and the source still carries none, the wait fails (the wait of
+a file that left-bare.tsv declares never fails: it stands to the end of the run, where its history source, when that
+is licensed, comes first).  After a failed wait the history row decides its file only when the run has licensed its
+source by the time it decides the file: a file that names no origin is open to the rule meanwhile, and is made from
+its history source when that is licensed while the file is undecided; a file that names one is decided by the two
+together, once no other file is left to join the licensed files by a history row or a named origin, by its history
+source when that is licensed then, or else by its named origin when that is (an origin of another fuzz target always
+is), so that a history source that the run licenses only after the file (one whose named origin is the file, say)
+does not decide it; and while neither is licensed, the file waits for its origin, or is open to the rule when it may
+stop waiting for it (Named origins, below), and the two decide it in the same way when either is licensed while it is
+undecided.
 A file whose text came into the repository's history after the file's
 (the first commit, on any ref, that added a file at its path in this unit or in a fuzz target of DONORS, as
 evidence/licence/first-added.tsv records it; --record-first-added writes that file from the git history of a clone
@@ -75,23 +112,27 @@ that has the branches the unit was built on) is never its source by the rule; a 
 no such test.  The run licenses one file at a time, the strongest first (licensed_in_order).  The licensed files
 start as those with Anthropic's copyright line.  Each file whose history row names a licensed file while the file
 waits joins them; so does each file whose wait failed and that names no origin, when its history row names a
-licensed file, and each file with no history row whose named origin is licensed; and when none of those is left,
-each file whose wait failed and that names an origin joins them by its history source when that is licensed, or
-else by its origin when that is, all of them read against the same licensed files.  That repeats until none is left;
-then, of the files the rule finds made from a licensed file, the one with the largest held_d, then the largest held,
-then the first path joins them, and the history rows and named origins are read again.  When the rule finds none,
-each history row that still waits fails; when none waits, each file that waits for an origin with Anthropic's tag
-alone, or for its origin on a cycle of named origins of which no file is licensed or tagged, stops waiting (Named
-origins, below); the run ends when neither is left, and each file the rule decides that is still undecided then is
-written here (or borderline).  A file licensed in the run is a candidate source for each file still undecided when
-it joins, and a file decided is not decided again, so no chain of sources returns to a file of the chain, and each
-ends at a file that carried Anthropic's lines before the run.  An undecided file has at most one claim at any moment
-(its history row while it waits, or else the one of its history row and its named origin that it has), except a
-file whose wait failed and that names an origin, and such files are decided together against one set of licensed
-files; every choice is made by numbers and paths, so the record is the same for any order of the files.  A file
-made from its source
-takes the source's licence lines (its copyright, its SPDX tag, its `Modified by` lines, as this run leaves them),
-then its own `Modified by` lines, then one line
+licensed file, and each file with no history row whose named origin is licensed (an origin of another fuzz target is,
+from the start, and never joins them); and when none of those is left, each file whose wait failed and that names an
+origin joins them by its history source when that is licensed, or else by its origin when that is, all of them read
+against the same licensed files.  That repeats until none is left;
+then, of the files the rule finds made from a licensed file, the one with the largest held_distinctive, then the largest
+held, then the first path joins them, and the history rows and named origins are read again.  When the rule finds none,
+every file it finds written here or borderline that takes the decision of a copy in another unit (Copies in other
+units, below) is decided at once, against those same licensed files, and they all join them, made from their best
+sources, and the history rows, the named origins and the rule are read again.  When neither finds one, each history
+row that still waits fails; when none waits, each file that waits for an origin with Anthropic's tag alone, or for its
+origin on a cycle of named origins of which no file is licensed or tagged, stops waiting (Named origins, below); the
+run ends when neither is left, and each file the rule decides that is still undecided then is written here (or
+borderline).  A file licensed in the run is a candidate source for each file still undecided when it joins, and a
+file decided is not decided again, so no chain of sources returns to a file of the chain, and each ends at a file that
+carried Anthropic's lines before the run.  An undecided file has at most one claim at any moment (its history row
+while it waits, or else the one of its history row and its named origin that it has), except a file whose wait
+failed and that names an origin, and such files are decided together against one set of licensed files, as the files
+that copies decide at once are; every choice is made by numbers and paths, so the record is the same for any order of
+the files.  A file made from its source
+takes the source's licence lines (its copyright, its SPDX tag, its `Modified by` lines, as this run leaves them, or,
+with --copy-sources, as carried gives them), then its own `Modified by` lines, then one line
 
   (* Modified by Theorem Labs, 2026-11: made from proofs/<source>, with its <kinds> changed; N of its M lines of
      code are new or changed and K lines of the source are left out. *)
@@ -100,30 +141,80 @@ then its own `Modified by` lines, then one line
 with the source's after the four masks, N = this file's lines of code not matched, M = its lines of code, K = the
 source's lines of code not matched, and a kind is named when a matched pair of lines differs with the other three
 masks applied.  Paths are spelled proofs/<p>/<h>/<path>, as every such line in this repository spells them.  The
-licence lines go at the top of the file, in place of its own (the copyright and the tag within its first 10 lines,
-counted in the file's lines as written, where lint reads them); its lines of code stay as they are (checked, for
-every file a run writes).  A source's licence lines, and a written file's own `Modified by` lines, are copied as
-whole comments: a `Modified by` comment that goes on over several lines is copied with all its lines
-(licence_comments).  A source's licence lines are every licence comment among the comments that open it, with no
-bound of 10 lines, each whole, in order, to its first line of code (source_licence); the 10-line rule is for the
-copyright and the tag of the file as written, above, so the source's `Modified by` lines below its line 10 are
-taken too.  A comment of another kind among them, such as a note of the branch the file was carried from, is passed
-over and not copied, so the copyright and the tag below such a note are taken too; a source whose lines taken hold
-no Anthropic copyright line is refused.  No file is written whose comments and string literals do
-not close, read by oft lint's own Rocq lexer (tools/oft/rocq.py, which the checkout at --top must hold; READS names
-it): the run stops and names it instead.  A tagged file that the rule finds written here takes the repository's
-licence: its tag becomes `(* SPDX-License-Identifier: MIT *)`.  A file with no licence lines that the rule finds
-written here is not changed.  A file with Anthropic's copyright line whose tag is the earlier bundle's `Apache-2.0`
-takes the final package's `Apache-2.0 OR MIT` (LICENSES/anthropic-proofs-NOTICE); the files decided above include
-those with the tag `Apache-2.0` alone.
+licence lines go at the top of the file, in place of its leading licence comments (the copyright and the tag within
+its first 10 lines, counted in the file's lines as written, where lint reads them), and its own `Modified by` lines
+that stood lower come up under them, so that the new line goes under the last of them (requirement 7) and no comment
+is lost; its other comments, a note among them, and its lines of code stay as they are, below (own_and_rest; the
+code is checked, for every file a run writes).  A source's licence lines, and a written file's own `Modified by`
+lines, are copied as whole comments: a `Modified by` comment that goes on over several lines is copied with all its
+lines (licence_comments, opening_comments).  A source's licence lines are every licence comment among the comments
+that open it, with no bound of 10 lines, each whole, in order, to its first line of code (source_licence); the
+10-line rule is for the copyright and the tag of the file as written, above, so the source's `Modified by` lines
+below its line 10 are taken too.  A comment of another kind among them, such as a note of the branch the file was
+carried from, is passed over and not copied, so the copyright and the tag below such a note are taken too; a source
+whose lines taken hold no Anthropic copyright line is refused.  No file is written whose comments and string
+literals do not close, read by oft lint's own Rocq lexer (tools/oft/rocq.py, which the checkout at --top must hold;
+READS names it): the run stops and names it instead.  A tagged file that the rule finds written here takes the
+repository's licence: its tag becomes `(* SPDX-License-Identifier: MIT *)`, its leading `Modified by` lines after
+it as they are.  A file with no licence lines, or of the fourth kind above, that the rule finds written here is not
+changed.  A file with Anthropic's copyright line whose tag is the earlier bundle's `Apache-2.0` takes the final
+package's `Apache-2.0 OR MIT` (LICENSES/anthropic-proofs-NOTICE); the files decided above include those with the
+tag `Apache-2.0` alone.
 
-A file below the rule with share >= BORDER (0.25) or held_d >= HELD_D / 2 is listed as borderline (decision:
-written here).  OUT gets one row per file decided: path, held, held_d, lines of code, share, best source, decision,
-the line; the decided files in path order, then the rows of the tag pass.  --apply writes the files.  Run on its
-own output it changes nothing.  Every refusal of a run -- a write that would change a file's code, a copyright or
-tag that would not fit in the first 10 lines, licence lines taken that hold no Anthropic copyright line, a file
-whose comment would not close, and the three refusals of --record below -- is decided before the run writes OUT or
-any .v file, so a refused run writes neither (--record-first-added writes first-added.tsv before them).
+A file below the rule with a best source, and with share >= BORDER (0.25) or held_distinctive >= HELD_F // 2 against it,
+is listed as borderline (decision: `borderline: written here`).  OUT gets one row per file decided, in the columns of
+HEADER: path; held, held_distinctive and share, counted against the row's source as above; lines_of_code, the number of
+the lines of code the decision reads; best_source, the row's source (its best source, the source of its run, of its
+history row or of its named origin), or `-` for none, where held, held_distinctive and share are 0; decision; and line,
+the `Modified by` line the file takes, or `-` for a file made from its named origin that takes none (Named origins), the
+reason of a file left bare, or nothing.  A row of a decision --apply carried out before this measure, an applied or a
+stamped row that a record keeps (Refreshing the record, below), keeps the numbers of the measure that made it, which
+counted lines of code held in order (a longest common subsequence): no run gives such a row again, and --check compares
+none of them.  The decided files come in path order, then the rows of the tag pass.  --apply writes the files.  Run on
+its own output it changes nothing.  Every refusal of a run -- a write that would change a file's code, a copyright or
+tag that would not fit in the first 10 lines, licence lines taken that hold no Anthropic copyright line, a file whose
+comment would not close, and the three refusals of --record below -- is decided before the run writes OUT or any .v
+file, so a refused run writes neither (--record-first-added writes first-added.tsv before them).
+
+Removed words.  A release carries this file, and no release carries the record of the words removed from copies'
+comments or the publication checks' matchers, so this file holds neither and names neither.  --copy-sources FILE, to a
+run, to --record or to --check (which gives it to each of its runs), is
+the record of each copy's source and of the words removed from its carried lines or replaced there: UTF-8,
+tab-separated, comment lines starting with `#`, then the header COPY_SOURCES_HEADER, then rows `source` (pr, copy,
+source_path, source_commit, source_sha256, kept, and `-` twice), `removed` (pr, copy, `-` four times, kind, word),
+`replaced` (pr, copy, `-` three times, replacement, kind, word) and `ambiguous` (pr, copy, `-`, the 40 lower-case hex
+digits of a commit, `-`, an account of its candidates, and `-` twice), a copy named by its path from the top of the
+repository, projects/<p>/<h>/proofs/<path>, kind one of WORD_KINDS, and a newline in a word or a replacement written
+`\\n` (copy_sources_of; a row of another form is refused with exit 4, naming its line).  A commit id is a word of its 40
+lower-case hex digits, which stands in a line wherever the line prints 7 or more of its first digits with no letter,
+digit or `_` right beside them (PRINTED_ID, word_spans).
+A file made from a source keeps its own line in place of the source's line, which
+then stands once as the file's, when the own line is the source's line with the words that the record names for that
+copy taken out (a removed text is a word or a phrase, up to a whole sentence, matched alike): every place where one of
+them stands, each with at most one blank, comma, semicolon or colon right before or right after it, or with one or two
+of PREPOSITIONS and the white space around them before it, and words that stand together in parentheses (one space
+between neighbours) with the parentheses and the blanks before them (span_forms), with every word that the record
+replaces for it, if any, replaced by its replacement (swapped), or with none replaced (carried tries those two forms
+only); and only when the file carries the line that names the kinds of its removed words, in WORD_KINDS's order, joined
+as a sentence joins them: `(* Modified by Theorem Labs, 2026-11: <kinds> in comments removed. *)`, or, for commit ids
+alone, with `replaced by public commits or removed` in place of `removed`, or, when the record replaces a word, the
+second of those two (said_of).  Each own line takes one place at most, the source's lines in order, and one that is
+exactly a line of the source takes that line's place before any other line takes it (carried).  A `source` row and an
+`ambiguous` row change nothing.  A line that differs from the
+source's by any word the record does not name for that copy, other than one or two of PREPOSITIONS before a recorded
+word, is not equal, and the source's line is written as it is.  --check reads it as any input, needs no git, no
+network and no matcher.  --publication-matcher FILE, to --apply alone,
+is a publication-check module, imported into this process from that path whatever its name (load_matcher) and trusted
+not to change this process, that defines refused(text): the words of text that a publication check refuses, a list of
+(word, kind) pairs of strings.  Of the lines --apply would write, those a file takes from its source and its `made from`
+line, one with a word that the matcher refuses refuses the run, naming the file, the line and the words (Refusals).  A
+module that does not load (an error raised or an exit made while it loads, a syntax error among them) or defines no
+callable refused exits 4 before the run; an error raised or an exit made by refused(), by a word it gives or by the
+error's text, or an answer that is not a list of (word, kind) pairs of strings, exits 4, naming the matcher and the
+line.  A matcher that changes this process -- rebinds a builtin or a module name, sets an error class's name to
+something that is not a str, defines an error class whose type attributes run code, or ends the process itself, as
+os._exit does -- is outside what this tool promises.  Without either option no word is taken out and none is refused, as
+in a release's tree, which holds neither file.
 
 Named origins.  A file names its origin in the comments that open it, before its first line of code, each whole and
 every one, not only its licence comments, however far down they go (lib/AU/YFk0g.v of curl/fuzz_fnmatch at its line
@@ -134,42 +225,268 @@ blanks, starts with `Relocated from <path>` (a `Relocated from` later in a comme
 nothing).  The path ends at its first blank or at the `*)` that closes its comment, less each `.`, `,`,
 `;`, `:` and `)` at its end; it is under the unit's proofs/, or it is a path from the top of the repository,
 proofs/<p>/<h>/<path> of the layout before projects/ read as tools/oft/layout.py's canonical reads it (new_layout:
-this file does not load layout.py, which READS would then name).  It names no origin when ` at <commit>`
-or ` (at <commit>)` (7 to 40 hex digits) follows it, when it is of another unit, when it is no .v file of
-the unit outside provenance/, or when it is the file's own path.  A file whose comments name two different
-origins names none, and the run says so on stderr.  An origin that carries no Anthropic copyright line
-before the run and is no file the run decides (the MIT tag, a comment of a program's instruction words, a first
-comment over several lines) names none either.
+this file does not load layout.py, which READS would then name).  A path of the unit names no origin when ` at
+<commit>` or ` (at <commit>)` (7 to 40 hex digits) follows it, when it is no .v file of the unit outside provenance/,
+or when it is the file's own path; a path of another unit names no file of the unit, and names a file there by the
+rules of the next paragraph.  A file whose comments name two different origins, of its unit or of another fuzz
+target (a file of each are two, even when they are spelled alike: The files, above), names none, whatever their
+licence lines, and the run says so on stderr.  An origin of the unit that carries no Anthropic copyright line before
+the run and is no file the run decides (the MIT tag, a comment of a program's instruction words, a first comment over
+several lines) names none either.
 A file with a named origin waits until its origin is licensed, before the run or by it, and is then `made from (named
-origin)`, with no score and no age test: the origin is its best source, held, held_d, its lines of code and share
-are counted against the origin (as for a history row, so a file of fewer than MIN_D distinctive lines has its
-counts too), and its line is `-`.  --apply writes into it the origin's licence lines as this run leaves them
-(source_licence), unchanged, then each of its own `Modified by` lines that they do not hold, then the file without
-its own licence comments, and no `made from` line; every refusal of a write holds for it.  An origin that the run
-does not license gives the file the origin's own decision (written here,
-borderline, or a `left bare` one, whose reason the file's row carries as its line), decided before the file, with
-the counts and best source the rule gives the file; a tagged file's tag then becomes MIT, as above, and a `left bare`
-one is then plain `left bare`, a row --check does not compare, since the file carries the MIT tag after --apply.  An
-origin with Anthropic's tag alone that the run does not license is the exception: --apply gives it the MIT tag, after
-which it names no origin (a file waits for it all the same, since --apply gives it Anthropic's lines when the run
-licenses it).  So when the run would end, each file that still waits for such an origin stops waiting and is decided
-by the rule, as a run on the output of --apply, where the origin carries the MIT tag, decides the file there when it
-is still a file a run decides (a file the rule licenses carries Anthropic's lines after --apply, and no run decides it
-again); and the file still takes the origin if the run licenses it while the file is undecided.  A cycle of named
-origins among the files the run decides is the other exception: the first of its files that the run licenses cannot
-take its origin, so when the run would end, each file of the cycle that still waits stops waiting in the same way,
-while the run licenses no file of the cycle and no file of it is tagged, and the run says so on stderr, one line for
-each cycle.  When the run licenses a file of it, the others wait again, and the file that names that one takes it,
-and so on round the cycle: on the output of --apply that file carries Anthropic's lines and the cycle is gone, so a
-run there gives each file of the cycle that it still decides the same row, and decides no file --apply licensed; a
-file of the cycle whose origin the run never licenses (a file left bare is never licensed) takes that origin's
-decision, as above, and so does a file that leads into the cycle.  A history row that decides the file (Rule, above)
-wins over its named origin, and when the two name different files the decision is `made from (history; it names
-<origin>)`.  At the end of the run, when a file
-left bare is decided, an origin that is a tagged file the run does not license is not named there, since --apply
-gives it the MIT tag, after which the file names no origin: the decision is `made from (history)`.  When the
-history row's wait failed, the two are read together against the same licensed files: the file takes its history
-source when that is licensed, or else its origin when that is.
+origin)`, with no score and no age test: the origin is its best source, held, held_distinctive, its lines of code and
+share are counted against the origin (as for a history row, so a file whose origin holds fewer than MIN_F of its hashes
+that are not base has its counts too), and, for an origin of its unit, its line is `-`.  --apply writes into it the
+origin's licence lines as this run leaves them (source_licence), or, with --copy-sources, as carried gives them, then
+each of its own `Modified by` lines that they do not hold, then the file without its leading licence comments and
+those own lines (own_and_rest), and, for
+an origin of its unit, no `made from` line (for an origin of another fuzz target, the one `made from` line that
+far_sentence gives, if any: Named origins in another fuzz target, below); every refusal of a write holds for it.  An
+origin that the run does not license gives the file the origin's own decision (written here, borderline, or a `left
+bare` one, whose reason the file's row carries as its line), decided before the file, with the counts and best source
+the rule gives the file; a tagged file's tag then becomes MIT, as above, and a `left bare` one is then plain `left
+bare`, a row --check does not compare, since the file carries the MIT tag after --apply.  An origin with Anthropic's tag
+alone that the run does not license is the exception: --apply gives it the MIT tag, after which it names no origin (a
+file waits for it all the same, since --apply gives it Anthropic's lines when the run licenses it).  So when the run
+would end, each file that still waits for such an origin stops waiting and is decided by the rule, as a run on the
+output of --apply, where the origin carries the MIT tag, decides the file there when it is still a file a run decides (a
+file the rule licenses carries Anthropic's lines after --apply, and no run decides it again); and the file still takes
+the origin if the run licenses it while the file is undecided.  A cycle of named origins among the files the run decides
+is the other exception: the first of its files that the run licenses cannot take its origin, so when the run would end,
+each file of the cycle that still waits stops waiting in the same way, while the run licenses no file of the cycle and
+no file of it is tagged, and the run says so on stderr, one line for each cycle.  When the run licenses a file of it,
+the others wait again, and the file that names that one takes it, and so on round the cycle: on the output of --apply
+that file carries Anthropic's lines and the cycle is gone, so a run there gives each file of the cycle that it still
+decides the same row, and decides no file --apply licensed; a file of the cycle whose origin the run never licenses (a
+file left bare is never licensed) takes that origin's decision, as above, and so does a file that leads into the cycle.
+A history row that decides the file (Rule, above) wins over its named origin, and when the two name different files the
+decision is `made from (history; it names <origin>)`.  At the end of the run, when a file left bare is decided, an
+origin that is a tagged file the run does not license is not named there, since --apply gives it the MIT tag, after
+which the file names no origin: the decision is `made from (history)`.  When the history row's wait failed, the two are
+read together against the same licensed files: the file takes its history source when that is licensed, or else its
+origin when that is.
+
+Named origins in another fuzz target.  A path in the proofs folder of a fuzz target <p>/<h> other than the unit,
+proofs/<p>/<h>/<rest> or projects/<p>/<h>/proofs/<rest>, whose rest is not under provenance/ (and has no empty, `.`
+or `..` part), and at which a file can be (it holds no NUL, and no part of more than 255 bytes as UTF-8: NAME_MAX),
+names a file there in two forms (far_named, far_path): a comment whose text starts with `Relocated from <path>`, as
+above, and a comment that holds `copied from <path>` anywhere, with `by derive_y.py` after it or
+without.  The path ends as above, and what follows it, ` at <commit>`, ` (at <commit>)` or ` at commit <commit>`, does
+not stop it from naming the file, as it does a path of the unit.  A path of the unit keeps the forms and the rules
+above.  Such a path names a file when it is a .v file that is there in the checkout at --top.  The file's origins are
+the files it names that are there, of its unit and of other fuzz targets, counted before their licence lines are
+read: two or more different ones name none, as above; one file of another fuzz target is its origin when that file's
+first 10 lines hold Anthropic's copyright line, and when they do not the file names no origin and the rule decides it.
+Such an origin carries Anthropic's lines before the run, so the file takes it at once, unless it has a history row:
+the file then waits while that row waits, and its history source decides it when that is licensed while the file
+waits; when the wait fails, that source is not licensed, and this origin decides the file at once (Rule, above);
+when the two name different files the decision is `made from (history; it names proofs/<p>/<h>/<rest>)`.  The row
+is `made from (named origin)` with no age test, its best_source the origin's path spelled proofs/<p>/<h>/<rest> (as
+every path of a `Modified by` line is spelled), held,
+held_distinctive, lines_of_code and share counted against the origin whatever their size (its lines of code masked
+with the unit's module names, as the unit's files are; a file of another fuzz target adds nothing to the base), and
+its line the one `made from` line it takes, or `-` when it takes none.  --apply writes into it the origin's licence
+lines (source_licence; with --copy-sources, as carried gives them), then its own `Modified by` lines that they do not
+hold, then that `made from` line, then the rest of the file.
+It takes the line of a file the rule finds made from its source (sentence), which names the origin by
+its path in its own fuzz target, proofs/<p>/<h>/<rest>, when two things hold (far_sentence): its lines of code differ
+from the origin's as describe aligns them, for the counts of that line (a line of either that is not matched, or a
+matched pair that differs in a kind, its module paths among them), so that a whole copy with no change takes none; and
+none of its own `Modified by` lines written there names the origin after `copied from` or `Relocated from`: holds, in
+its own text, `copied from <path>` or `Relocated from <path>` with a path that names that file as the paths above do, in
+either layout, with a commit after it or not, which is then the file's one line, as derive_y.py's line is for a file of
+the unit.  A path of the origin after other words (a bare `from <path>`, `made from <path>`) holds nothing back, nor
+does a comment that starts with `Relocated from <path>`, which is no `Modified by` line.  An origin of the unit gives no
+such line (Named origins, above).  The file then joins the licensed files and is a source for the unit's other files;
+the file of another fuzz target never joins them, and is a source for no other file.  The files decided include a file
+whose opening comments name a path in another fuzz target's proofs folder in one of the two forms that name it
+(far_named, above), whether or not a file is there (The files, above): whether a file is decided does not hang on
+another fuzz target.  So the files of other fuzz targets that a run reads for its named origins are each .v file that
+is there at a path that a file it decides names in another fuzz target (far_paths, Unit.far; Copies in other units,
+below, says what else it reads of them).  A path is not there only when the system says so (no such file, or a part
+of it that is no folder), when what is there is no regular file (a folder named *.v), or when its whole path in the
+checkout holds 4096 bytes or more (PATH_MAX, the most that a path given to the system holds, its closing NUL among
+them) from the top of the checkout resolved once with os.path.realpath, as a run (on "." or on any --top) and --check
+both resolve it (a path from the root of the file system, through no symbolic link, so that a run from the top through
+a link and --check of the unit file through it read the path alike), so that no file there can be tested or read by
+it; a path at which, or at a folder of which below the top of the checkout, there is a symbolic link
+(it could lead out of that fuzz target's proofs folder), and a path that testing fails on otherwise, with an error of
+the system (EACCES for a folder that cannot be searched, say), is a path that cannot be read (far_file).  A path with a
+NUL or with a part of more than 255 bytes is none of these, and no run tests it: it is no path of that folder (above),
+so it names no file there, whatever that fuzz target's folder holds, and a file is not decided for naming it
+(names_another); far_path decides it from the path alone, before any test of the checkout, so that a file that comes to
+that folder changes no exit.  A path too long for the system is read as not there from its length, before any test
+(far_file), so that a file that comes to its folders changes no exit either; that length hangs on the checkout's top, so
+far_path does not read it: whether a file that names such a path is decided does not hang on it.  These hold where the
+file system encoding (sys.getfilesystemencoding()) is UTF-8, as under a UTF-8 locale and, by default, under the C locale
+(PEP 538 and 540): under another encoding, a named path with a character that it cannot encode stops the run with an
+uncaught exception (exit 5).  A run, and --check, tests each such path ending in .v, but one too long for the system,
+that a file a run decides names, and reads each .v file there whole, as UTF-8, before it writes anything (read_inputs),
+and refuses a path or a file that cannot be read with exit 4, naming it.  These files are held apart
+from the unit's (Far): a path proofs/<p>/<h>/<rest> names the file of <p>/<h> there, and its row spells it so, even
+when the unit's proofs/ holds a file of its own at proofs/<p>/<h>/<rest>, which is the unit's file and no file of
+<p>/<h>.
+
+Drift from another fuzz target.  A run reads files of other fuzz targets (below), so a unit's record can differ from a
+run when those files change, are added, are removed or move; the made-from job of .github/workflows/pr.yml does not
+check a unit for such a change, and the next --check of the unit reports it, with exit 1 or 3 in the four cases below,
+or 2 when a run refuses to write the decision that such a change gives (below), or 4 when a path or a file there cannot
+be read (Named origins in another fuzz target).  For its named origins, of another fuzz target a run reads only each
+path ending in .v there that a file it decides names (far_paths): whether a .v file is at it, and the text of each one
+that is, of which it uses only whether its first 10 lines hold Anthropic's copyright line, the hashes it holds, the
+licence lines it gives, which --apply writes (with --copy-sources, as carried gives them) and no row shows, and its
+lines of code, against which the `made from`
+line of a file made from it is counted (far_sentence), which --apply writes and that file's `made from (named origin)`
+row shows.  So a change there reaches a row through a named origin only through the origin of a file that names such
+paths -- none, a file of its unit, or a file there, and at which path -- and through the hashes and the lines of code
+that such an origin holds; what a run reads of other units for their copies, and which change there moves a row,
+Copies in other units (below) says.  Each case starts from a tree on which --check passes, as after `--record
+--apply`, so that a run there licenses no file: each row it gives is one a run gives again (given_again).
+
+The first case: a file that left-bare.tsv does not declare and that has no origin comes to have one, a file there with
+Anthropic's copyright line: the files it names that are there, of its unit and of other fuzz targets, come to be exactly
+that file, by an add, an edit or a move-in of such a file, or by a delete or a move-out of another file there that it
+names.  The run's row for it is then `made from (named origin)`, or `made from (history; it names
+proofs/<p>/<h>/<rest>)` when its history row decides it by a file that the same change licenses while that row waits
+(Rule, above); a history source that the change licenses only after the row's wait fails, as one whose named origin is
+the file, leaves the file `made from (named origin)`.
+Neither is a row a run gives again, so --check exits 1, not 3, naming it as a decision --apply
+carries out; `--record --apply` carries it out.  The second case: a file that left-bare.tsv declares, whose origin is a
+file F there with Anthropic's copyright line (the files it names that are there are exactly F), and that no history row
+with a licensed source decides first.  --check compares its row, `left bare (overrules made from (named origin))`, its
+best_source F's path and its counts taken against F, so the row moves, and --check exits 3 (drift), when a change alters
+how many of the declared file's distinct hashes (held, held_distinctive) F holds; when F moves to another path that the
+declared file names, which its best_source then names, its counts as they were; when the files there stop being exactly
+F with that line (F loses the line, is deleted or moved out, or another file the declared file names comes there), after
+which the file names no origin and the rule decides it; and when they come to be exactly one such file, again or for the
+first time.  A change to F that leaves as they were both the declared file's distinct hashes that F holds and
+Anthropic's copyright line in F's first 10 lines moves nothing: other licence lines of F, say, or code added to F that
+gives it no new run of K tokens in common with the declared file and that stands more than W + K - 1 tokens from each
+run of K tokens that the two share (code put among those runs changes F's windows of W hashes, and so which hashes F
+holds).  The third case: a file that left-bare.tsv declares, whose origin is a file F there as in the second case, and
+that a history row with a licensed source decides (by_history).  --check compares its row, `left bare (overrules made
+from (history; it names proofs/<p>/<h>/<rest>))`, counted against the history source, a file of its unit, so that no
+change to F's code moves it.  The row moves, and --check exits 3, when F moves to another path that the declared file
+names, which the row then names; to `left bare (overrules made from (history))` when the files there stop being exactly
+F, as in the second case; and to `left bare (overrules made from (history; it names proofs/<p>/<h>/<rest>))` when they
+come to be exactly one such file, again or for the first time.  The fourth case: a file names one file of its unit, U,
+and paths there.  While a .v file is at one of those paths, whatever its licence lines, it names two or more origins,
+and so none; while none is, it names U alone, when U is an origin at all (U carries Anthropic's copyright line or is a
+file a run decides: Named origins).  When the first .v file comes to those paths, or the last one goes, the file's row
+moves between the row it takes with U as its origin (Named origins) and the row it takes with none, unless the two are
+one row: as they are when a history row decides the file by U itself, licensed, whose decision then names no other
+origin (by_history), so that both rows are `left bare (overrules made from (history))`, counted against U, for a
+declared file, whatever the file there carries, the MIT tag or Anthropic's lines (an undeclared one carries
+Anthropic's lines after --apply, and no run decides it); and when no history row with a licensed source decides the
+file, U is not licensed, and either U's decision is the rule's decision for the file (`written here` for both, say) or
+the file is declared and the rule finds it made from no source (both are plain `left bare`); and no row moves when U
+is no origin.  The file's new row is one a
+run does not give again, a `made from` row, so that --check exits 1, when the file, undeclared, is made from U,
+licensed, as the file there goes, or is made from a source by the rule as the file comes, where it took the decision of
+U, not licensed, though the rule finds it made from that source (the record's row gives that source and its counts, with
+the decision of U).  Any other row it moves to is one a run gives again -- a declared file's, as when `left bare
+(overrules made from (named origin))`, counted against U, licensed, gives way to the rule's row, or when `left bare
+(overrules made from (history; it names <the path of U>))` gives way to `left bare (overrules made from (history))`
+where a history row decides the file by a licensed source other than U, U licensed or not; and an undeclared file's,
+when it takes the decision of U, not licensed, and that is not the rule's decision for it -- and the exit is 3, unless
+a row that follows is a `made from` row (below).
+
+Each such change moves too rows that follow from the file whose row or origin it changes (the file of the case), but of
+those never the row of a file that was tagged (--apply gave it the MIT tag or Anthropic's lines, and no run decides it)
+or whose history row's source is licensed before the change (its row names its named origin by that file's path alone).
+While the change licenses no file, the files a run licenses are the same, and so is each count and best source that the
+rule gives: a file whose named origin is the file of the case, or in turn one of those, and that takes its origin's
+decision (Named origins) takes the new one, its counts and best source the rule's, as they were (given), so the change
+moves no other row when it moves only the counts of the file of the case, and no file left bare that waits for its
+origin before the change and after it, whose row is plain `left bare` whatever that origin's decision.  In the fourth
+case the change can also make or break a cycle of named origins, and so change whether a file of the cycle waits for its
+origin or is decided by the rule at a stall (Named origins): that file's decision moves, its counts and best source the
+rule's, as they were, even where the row of the file of the case does not move, and the rule can find it made from a
+source, and it then joins the licensed files.  When the change licenses a file (the file of the first case, or of the
+fourth with exit 1, or such a file of a cycle), that file joins the licensed files: each file still undecided whose
+history row names it, or that waits for it as its origin, is made from it, `made from (history ...)` or `made from
+(named origin)` (the history row first: Rule, above; a file left bare takes `left bare (overrules ...)` of that
+decision, counted against it), and in turn so are the files whose history row or origin names one of those, and a file
+that holds its code can be made from it by the rule; the row of each file the change licenses is one a run does not give
+again, and --check exits 1.  Where a run refuses to write a decision that such a change gives (the refusals above, as
+when an origin's copyright line stands below a line of code in its first 10 lines, so that the lines it gives hold
+none), the run exits 1, and --check cannot decide (2).  No other change there moves a row, but those that Copies in
+other units (below) names: those reads, and the reads of that paragraph, are all that a run makes of another fuzz
+target, whether a file is decided does not hang on another fuzz target (The files), the rule reads no file of another
+fuzz target and the base counts none, the licence lines such an origin gives are written by --apply (with
+--copy-sources, as carried gives them) and shown by no row, and a file that --apply made from such an origin carries
+Anthropic's lines, so that no run decides it or reads the paths it names.
+
+Copies in other units.  Equal code measured against sources of equal code gets one decision in each unit that has a
+record.  When the rule finds no file made from a licensed file (Rule, above), a file it finds written here or
+borderline takes the decision of a copy in another unit when three things hold: (a) its lines of code and the copy's
+are equal, each as copy_key reads them (the lines of code after the licence lines, with their module paths masked and
+no other mask: neither the unit's module names nor addresses nor numbers), and they hold more than one line that is no
+From, Require, Import or Export line; (b) the copy's row in its unit's made-from.tsv, as that file stands in the
+checkout, says `made from (block)`, `made from (share)` or `made from (run of N)`, whole (RULE): not a named origin, a
+history row, a stamped row, a `left bare` row or a decision of this paragraph; and (c) the file's best source, which
+its row names, is a licensed file, with Anthropic's copyright line in its first 10 lines before the run or licensed by
+the run (its text as written holds that line there), and its lines of code, read as in (a), are those of the copy's
+source, the file of the copy's unit that the copy's row names as its source.  The file is then made from its own best
+source, as a file the rule finds made from it is: it joins the licensed files, --apply writes that source's licence
+lines (with --copy-sources, as carried gives them), the file's own `Modified by` lines and the one `made from` line
+that names that source (sentence), and its row
+keeps the rule's counts and best source, with the decision `made from (copy in proofs/<p>/<h>/<path>)`, which names
+the copy by its unit and its path there.  When several copies qualify, the row names the first in the order of the
+string <project>/<harness> of its unit, then of its path; their own decisions do not change the file's.  Every file that
+qualifies where the rule finds none is decided then, all against the same licensed files, each row read before any of
+them joins, so that two files with one copy are each made from their own best source and never from each other, and
+no order of the files changes a row; then the run reads the history rows, the named origins and the rule again, with
+the files decided so among the candidate sources, and decides this again where the rule next finds none.  That
+repeats until nothing changes, and ends, since the licensed files only grow; a file decided so keeps its decision, as
+every file decided does.  A row of this decision is no copy for another file (it is no RULE decision), so no decision
+passes along a chain of copies; and a file that left-bare.tsv declares is never decided so: it stays as declared.
+
+The other units are those, other than the unit, whose projects/<p>/<h>/proofs/provenance/evidence/licence/made-from.tsv
+is in the checkout at --top, found by listing projects/ and each projects/<p>/ in it: a name there that is no folder,
+that is a symbolic link (it can lead to the unit's own folder, or out of the checkout), that a row cannot hold (not
+UTF-8, or with a tab, a newline or a CR, which split a row or a line), or whose path, or whose path to its record, is
+too long for the system (4096 bytes or more, PATH_MAX, from the top of the checkout resolved once with
+os.path.realpath, as for a row's path below, so that a run from the top, through a symbolic link or not, and --check
+read it alike) is no unit, and refuses nothing.  Of each a run reads that record, and of each of its rows decided by
+score (RULE) whose path and source column can each name a file of that unit's proofs/ (below) the copy, the file there
+at the row's path, and, when the copy's lines of code (copy_key) are those of a file of the unit with no Anthropic
+copyright line in its first 10 lines (one a run can decide) and hold more than one line that is no From, Require,
+Import or Export line, the copy's source; it reads each whole, as UTF-8, before it writes anything (read_inputs,
+copies, Unit.copies), and refuses with exit 4, naming it, one that is there and cannot be read, and a folder of those
+it lists, or of those on the way to a record, a copy or a source, that is there and cannot be listed or searched, or a
+name in it that cannot be tested.  It tests each part of the path from projects/<p>/<h> down to the record, to a copy
+and to a source with os.lstat, which follows no link, before it opens the file: when one is a symbolic link, which can
+lead to the unit's own files or out of the checkout, that record is no record of another unit (the unit is passed
+over) and that row is no copy, as a folder that is a link is no unit, and that refuses nothing.  A copy or a source
+that is not there is no copy, and so is a row whose path or source column can name no file of that unit's proofs/,
+read from its text before any system call: one with an empty, `.` or `..` part; one under provenance/, which a unit's
+own files leave out (The files, above); one with a part that holds a NUL or more than 255 bytes (NAME_MAX); and one
+of 4096 bytes or more (PATH_MAX) from the top of the checkout resolved once with os.path.realpath, as Named origins in
+another fuzz target reads such a path.  The other unit's record is then stale, which refuses nothing of the unit.
+These hold where the file system encoding (sys.getfilesystemencoding()) is UTF-8, as under a UTF-8 locale and, by
+default, under the C locale (PEP 538 and 540): under another encoding, a folder name is read in that encoding, so which
+folders are units, and how a row names them, can hang on the locale (under ASCII, as under the C locale with
+PYTHONUTF8=0 and PYTHONCOERCECLOCALE=0, a name that is not ASCII decodes with surrogates and reads as not UTF-8, so
+that a unit whose name is UTF-8 and not ASCII is no unit), and a row decided by score stops the run with an uncaught
+exception (exit 5), as a named path does, when its path column, or its source column once the path column can name a
+file, holds a character that it cannot encode and passes the other tests of its text (no empty, `.` or `..` part, not
+under provenance/, no NUL and no part of more than 255 bytes).  So a
+row moves when a row of such a record is added, taken out or changed (its path, its decision or its source column),
+when the lines of code of such a copy or of its source change, and when a record is added to a unit or taken from one,
+a folder's name or kind (a link, say) among the ways, and when a part of a path to a record, a copy or a source comes
+to be a link or stops being one; the made-from job of .github/workflows/pr.yml does not check a unit for such a change
+(none of these files is in READS, and a change to them names only their own unit), and the next --check of the unit
+reports it.  On a tree on which --check passes, as after `--record --apply`, a run licenses no file, so each file a
+copy decided carries Anthropic's lines and no run decides it again: a change there moves no row of such a file, and
+moves a row only where a file that a run still decides, written here or borderline, comes to take a copy's decision.
+The run's row for it is then `made from (copy in ...)`, no row a run gives again (given_again), so --check exits 1,
+not 3, naming it as a decision --apply carries out; that file joins the licensed files, so the rows that follow from it
+move too, as when a change licenses a file (Drift from another fuzz target, above), and `--record --apply` carries
+them out.  Where a run refuses to write that decision (the refusals above), the run exits 1 and --check cannot decide
+(2); and a record, a copy or a source of another unit, or a folder on the way to them, that is there and cannot be read
+is refused (4), where a folder that is no unit, a record or a row reached through a symbolic link or too long for the
+system, and a row that can name no file refuse nothing.
 
 A better match is not a wrong line.  The score finds the file that shares the most with a file, not the file it came
 from: a tie across many copies shows a family of copies, any of which holds the file's text, and a nearer copy that
@@ -181,7 +498,9 @@ Refreshing the record.  A run gives a row only for the files it decides, so OUT 
 also holds a row for each file this generator once decided and no run decides now -- what --apply wrote (the file
 carries Anthropic's lines now, or the MIT tag), and what some other change stamped since a refresh, whose row keeps its
 numbers and takes the decision `carries licence lines since (was: ...)`.  It holds no row for a file this generator has
-never decided, which is most of a unit's files.  `--record RECORD` writes the record: this run's rows, and those rows
+never decided, which is most of a unit's files, except a row that a person writes by hand as `carries licence lines
+since (was: no row)` for a file they gave Anthropic's lines: no run decides that file, so --record keeps the row and
+--check compares none of it.  `--record RECORD` writes the record: this run's rows, and those rows
 of the files this run gives no row for, all in path order.  It is how to bring a record up to date after a change to
 the tree -- editing a row by hand instead is what --check catches, among the rows it compares.  Without --apply it
 writes no .v file.  Keeping those rows is what lets --record see a licence line that goes missing later: without them
@@ -235,9 +554,11 @@ over: that file, deleted or mistaken, would otherwise be a way to turn the check
 
 The limit of the record.  After a file loses Anthropic's copyright line, the record reports the change only when
 the file is left with (a) nothing licence-like in its first 10 lines; (b) only `Modified by` comments from line 1,
-each closing on its own line (a `Modified by` comment over more than one line leaves the file undecided: 100 of
-2,027 such files of libreac/fuzz_scene, measured in OSSV-348's comment 5d882363); (c) Anthropic's tag without its
-copyright line; or (d) a header that oft lint refuses.  It reports no other change.  For example, a file whose
+each closing on its own line (a `Modified by` comment over more than one line leaves the file undecided, as it left
+100 of 2,027 such files of libreac/fuzz_scene, measured in OSSV-348's comment 5d882363, unless the file is of (e));
+(c) Anthropic's tag without its copyright line; (d) a header that oft lint refuses; or (e) no copyright line, SPDX
+tag or comment of a program's instruction words in its first 10 lines and a path of another fuzz target named in its
+opening comments (Named origins in another fuzz target).  It reports no other change.  For example, a file whose
 Anthropic lines are replaced by our MIT tag is not reported, and that is what --apply writes for a tagged file that
 it decides written here (#2279: none of 2,027 such changes on libreac/fuzz_scene is reported).  The strip check of
 the lint job of .github/workflows/pr.yml (its rules: docs/adding-a-proof.md, requirement 7) fails, in a unit with a
@@ -245,7 +566,7 @@ licence record, a change that takes Anthropic's copyright line off a proof file 
 and no left-bare.tsv row declares a file that carries our MIT tag (left_bare() takes only a file with no licence
 lines).  So that change fails the merge checks when one change makes it; a file that one change deletes and a later
 change adds back with our MIT tag, or a stripped file the check pairs with no base, is still seen only by a reader
-of the diffs.  The record itself still reports only (a) to (d).
+of the diffs.  The record itself still reports only (a) to (e).
 
 --check checks the record, evidence/licence/made-from.tsv (or RECORD), against this generator's output on the tree
 as it is, writing no file of the tree (its two runs write their rows in a directory of their own, and it takes them
@@ -278,8 +599,19 @@ an input is missing or cannot be read, or the lexer does not load, before any ru
 checks, and the RECORD --record refreshes, since a refresh without it would drop every row --apply wrote),
 first-added.tsv (unless --record-first-added writes it), the history TSV (--history, and for --check the unit's HISTORY
 file when no --history is given), the images' dune file, the proofs folder (it holds a .v file outside provenance, and
-each such file is UTF-8), and oft lint's lexer tools/oft/rocq.py (it must be there, be UTF-8 and load: no error or exit
-while it loads, and a callable tokens); or --check finds no .v file of the unit with Anthropic's copyright line.
+each such file is UTF-8), each path ending in .v of another fuzz target that a file a run decides names and each .v
+file there (far_paths: no symbolic link at the path or at a folder of it, no error testing it but that it is not
+there, and the file UTF-8), each other unit's made-from.tsv and each copy and copy's source of it that a run reads
+(copies: projects/ and each projects/<p>/ listed and each name in them tested, each part of the path to a record, a
+copy or a source tested, and each of those files that is there UTF-8, with no error but that a folder or a file is not
+there; a folder that is no unit, a record or a row reached through a symbolic link or too long for the system, and a
+row that can name no file, are none of these: "Copies in other units"), oft lint's lexer tools/oft/rocq.py (it
+must be there, be UTF-8 and load: no error or exit while it loads, and a callable tokens), the record of
+--copy-sources, when a run or --check is given one (every row of the form copy_sources_of reads), and the module of
+--publication-matcher, for --apply (it must load, with no error raised or exit made while it loads, and define a
+callable refused): "Removed words"; or --apply's matcher raises an error or makes an exit in refused(), in a word it
+gives or in the error's text, or answers with no list of (word, kind) pairs of strings; or --check finds no .v file of
+the unit with Anthropic's copyright line.
 5 (DEFECT): a defect of this generator's own code: a run or --check stops on a Fault (which no input should reach),
 printing FAULT and the fault on stderr with no traceback, or on any other uncaught exception, printing its traceback;
 or --check finds that a run exited 5 (printing the run's stderr, which holds the fault or the traceback), that a run
@@ -291,25 +623,52 @@ other code is given.
 """
 import argparse
 import ast
-import bisect
 import collections
 import difflib
+import hashlib
+import importlib.machinery
 import importlib.util
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
 import traceback
 
 LEXER = "tools/oft/rocq.py"   # oft lint's Rocq lexer: comments (nested) and string literals, as Rocq lexes them
-# the files of the repository outside a unit and outside dev/licence/ that this generator reads; the made-from job
-# of .github/workflows/pr.yml runs every unit's --check when a change touches one of them (its MADE_FROM_READS)
+# the fixed files of the repository outside a unit and outside dev/licence/ that a run reads; the made-from job of
+# .github/workflows/pr.yml runs every unit's --check when a change touches one of them (its MADE_FROM_READS).  A run
+# reads too the files of other fuzz targets that a file it decides names (Unit.far), and each other unit's
+# made-from.tsv with the copies and their sources that its rows decided by score name (Unit.copies), none of which is
+# in READS: the job does not check a unit for a change to them (the module docstring, "Drift from another fuzz target"
+# and "Copies in other units")
 READS = (LEXER,)
+# --copy-sources and --publication-matcher (the module docstring, "Removed words"): neither file is in READS, since the
+# caller names each, and a release's tree holds neither.
+COPY_SOURCES_HEADER = "row\tpr\tcopy\tsource_path\tsource_commit\tsource_sha256\tkept\tkind\tword"
+WORD_KINDS = (("commit", "internal commit ids"), ("agent", "agent ids"), ("path", "internal paths"),
+              ("branch", "branch names"), ("name", "internal names"))
+SEPARATORS = " \t,;:"
+PREPOSITIONS = ("at", "by", "from", "in", "of", "on", "onto", "via", "commit")
+PREPOSITION_TAILS = tuple(
+    re.compile(r"[ \t\n]+(?:(?:%s)[ \t\n]+){%d}\Z" % ("|".join(PREPOSITIONS), n)) for n in (1, 2))
+FULL_ID = re.compile(r"[0-9a-f]{40}")
+PRINTED_ID = re.compile(r"(?<![A-Za-z0-9_])[0-9A-Fa-f]{7,40}(?![A-Za-z0-9_])")
+SCRUB_LINE = ("(* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or "
+              "removed. *)")
+MATCHER_REFUSED = "refused"
 WHO, WHEN = "Theorem Labs", "2026-11"
-SHARE, BORDER = 0.5, 0.25           # share of a file's lines of code held in order by its source
-HELD_D, MIN_D, DISTINCT = 30, 5, 20  # distinctive lines (DISTINCT+ characters after the masks) held in order
-RUN = 6                              # distinctive lines in one block of consecutive lines shared line for line
+SHARE, BORDER = 0.5, 0.25   # held_distinctive over the number of the file's own hashes that are not base (share)
+K = 5                       # the tokens of each run of tokens in a row that is hashed (kgram_hash)
+W = 16                      # the hashes in a row of each window, of which the smallest is kept (fingerprints)
+CUTOFF = 50                 # a hash that more than this many of the unit's .v files hold is base (Unit.base)
+# HELD_F, MIN_F and RUN_F are the 30, 5 and 6 long lines of the earlier rule (before OSSV-552) times 1.574: the distinct
+# hashes of the files of curl/fuzz_bufq, curl/fuzz_fnmatch and libreac/fuzz_scene for each such line (OSSV-552's
+# calibration, at CUTOFF 50, which no other cutoff of 10, 25, 100 or none bettered on the files whose origin is known)
+HELD_F = 47                 # hashes of a file, not base, that a source holds: a block, whatever the file's size
+MIN_F = 8                   # the fewest hashes of a file, not base, that its best source holds
+RUN_F = 9                   # distinct hashes of a file's fingerprints, not base, held in a row by a source: a run
 IMPORTS = ("From ", "Require ", "Import ", "Export ")
 HEADER_LINES = 10
 ANTHROPIC = re.compile(r"Copyright \d{4} Anthropic PBC")
@@ -320,16 +679,24 @@ IDENT = re.compile(r"(?<![\w'])[^\W\d][\w']*")
 ADDRESS = re.compile(r"\b0x[0-9a-fA-F]+\b")
 DECIMAL = re.compile(r"\b\d+\b")
 TOKEN = re.compile(r"\(\*|\*\)|\"")
+# the tokens of a masked line of code: a mask's character, an identifier, a run of digits, or a run of other
+# characters that are not blank
+CODE_TOKEN = re.compile(r"[\x01-\x04]|[^\W\d][\w']*|\d+|[^\w\s\x01-\x04]+")
 IMAGE_TARGET = re.compile(r"\(targets ([^)]*)\)")
 KIND_NAMES = ("module paths", "module names", "addresses", "numbers")
 TWIN_SUFFIXES = ("_cf", "_cfw", "_cfwi", "_mf")
+
+
+def header_of(text):
+    """The first HEADER_LINES lines of a text, where oft lint reads the copyright and the tag."""
+    return "\n".join(text.split("\n", HEADER_LINES)[:HEADER_LINES])
 
 
 def licence_lines(text):
     """The leading comment lines of the file's first HEADER_LINES that are a copyright, an SPDX tag or a Modified by
     line, and the rest of the file."""
     # what this reading leaves the record unable to report: the module docstring, "The limit of the record"
-    lines = text.split("\n")
+    lines = text.split("\n", HEADER_LINES)   # the first HEADER_LINES lines, then the rest of the text as one item
     j = 0
     # a licence line is one whole comment on its line: a comment that goes on below its first line is the file's text
     while j < min(len(lines), HEADER_LINES) and LICENCE.match(lines[j]) and lines[j].rstrip().endswith("*)"):
@@ -437,15 +804,63 @@ def source_licence(text):
     return ["\n".join(lines[j:k + 1]) for j, k, _comment in opening_comments(text) if LICENCE.match(lines[j])]
 
 
-# The three forms of a line that names a file's origin (origins_named): the two notes derive_y.py writes into a copy,
-# and the first words of a comment that a relocation wrote.  Words may be split by any blanks, newlines included.
+# The three forms of a line that names a file's origin in its unit (origins_named): the two notes derive_y.py writes
+# into a copy, and the first words of a comment that a relocation wrote; and the two forms of a line that names a file
+# of another fuzz target (far_named): that relocation comment, and `copied from <path>`.  Words may be split by any
+# blanks, newlines included.
 DERIVED = re.compile(r"\bderived\s+from\s+(\S+)\s+of\s+this\s+library\s+by\s+derive_y\.py")
 COPIED = re.compile(r"\bcopied\s+from\s+(proofs/\S+)")
+COPIED_FAR = re.compile(r"\bcopied\s+from\s+((?:proofs|projects)/\S+)")
 BY_DERIVE_Y = re.compile(r"\bby\s+derive_y\.py")
 RELOCATED = re.compile(r"\(\*\s*Relocated\s+from\s+(\S+)")
-# After a path: ` at <commit>` or ` (at <commit>)`, the path at a commit, not in this tree.
+# The two forms that hold back the `made from` line (far_sentence) of a file whose origin is in another fuzz target: a
+# `Modified by` comment of the file's own that names that origin after `copied from` (COPIED_FAR), or after
+# `Relocated from` anywhere in the comment (a comment that starts with it, RELOCATED's, is no `Modified by` comment)
+RELOCATED_FAR = re.compile(r"\bRelocated\s+from\s+((?:proofs|projects)/\S+)")
+# After a path of the unit: ` at <commit>` or ` (at <commit>)`, the path at a commit, not in this tree.
 AT_COMMIT = re.compile(r"\s+(?:at\s+[0-9a-fA-F]{7,40}(?!\w)|\(at\s+[0-9a-fA-F]{7,40}\))")
 NO_PLACE = ("lib", "lib-lean")   # proofs/lib/ and proofs/lib-lean/: no fuzz target's (tools/oft/layout.py NO_PLACE)
+# A copyright line or an SPDX tag, of any holder or licence: a file that names a path of another fuzz target is decided
+# only when its first HEADER_LINES lines hold neither (names_another)
+COPYRIGHT_OR_TAG = re.compile(r"\(\* (?:Copyright \d{4} |SPDX-License-Identifier:)")
+# The most bytes that a part of a path can hold (NAME_MAX) on the file systems a checkout is on: 255 on ext4, XFS,
+# Btrfs, tmpfs and overlayfs.  A path of another fuzz target with a longer part names no file there, as one with a NUL
+# names none (far_path), and so does such a path of a row of another unit's record (copies: unholdable).  A fixed
+# number, not os.pathconf(top, "PC_NAME_MAX"): far_path reads a path without a checkout, and whether a file is decided
+# hangs on what it gives (names_another), so a number read from the checkout's file system would let one file be decided
+# on one checkout and not on another.  A file system that holds fewer bytes gives ENAMETOOLONG for a shorter part: an
+# error of the system when far_file tests the path (exit 4)
+NAME_MAX = 255
+# The most bytes that a path given to the system can hold, its closing NUL among them: PATH_MAX of Linux, a limit of
+# the kernel and not of a file system.  A path of another fuzz target whose whole path in the checkout, from the top
+# resolved once with os.path.realpath (command_line), holds as many or more names no file there, since no file there can
+# be tested or read by it (far_file), and so does such a path of a row of another unit's record, of that record, or of a
+# folder on the way to it (copies: too_long, read_plain).  It is read in far_file, which has the checkout's top, and not
+# in far_path, so that whether a file is decided does not hang on the checkout.  A fixed number, as NAME_MAX: a system
+# that holds fewer bytes gives ENAMETOOLONG for a shorter path, an error of the system when far_file tests it (exit 4)
+PATH_MAX = 4096
+
+
+def unholdable(parts):
+    """Whether no file can be at a path of these parts, whatever a folder holds, read from its text alone, before any
+    system call: a part holds a NUL, which os.lstat and open refuse with a ValueError (exit 5, a defect), or more than
+    NAME_MAX bytes as UTF-8, which the system refuses with ENAMETOOLONG only once the folder above it is there (exit 4,
+    where a run exits 0 before).  far_path reads a path of another fuzz target so, and copies a path of a row of another
+    unit's record."""
+    return any("\0" in x or len(x.encode("utf-8")) > NAME_MAX for x in parts)
+
+
+def too_long(top, path):
+    """Whether path, from the top of the checkout at top, holds PATH_MAX bytes or more joined to top.  top is the top as
+    command_line resolves it, once, with os.path.realpath, for a run (on "." or on any --top) and for --check alike (and
+    each run of --check resolves it again to the same string): a path from the root of the file system with no symbolic
+    link in it and no `.` or `..` part, so that this string is the one a run gives the system for path, and a run from
+    the top through a symbolic link and --check of the unit file through that link measure path alike, from the folder
+    the link leads to.  No file there can be tested or read by it, and os.lstat of it gives ENAMETOOLONG only once each
+    of its folders is there, so this is read from its length, before any test: far_file reads a path of another fuzz
+    target so, and copies a path of a row of another unit's record, the path to that record and each folder on the way
+    to it (read_plain)."""
+    return len(os.fsencode(os.path.join(top, path))) >= PATH_MAX
 
 
 def new_layout(path):
@@ -462,14 +877,43 @@ def new_layout(path):
 def origin_path(path, unit):
     """The path under the proofs/ of unit (<p>, <h>) that a path of a provenance line names, each `.`, `,`, `;`, `:`
     and `)` at its end not part of it: a path under the unit's proofs/, or a path from the top of the repository in
-    either layout (new_layout); None for a path of another unit or of no unit.  The path given ends at its first
-    blank or at the `*)` that closes its comment, and a path with ` at <commit>` or ` (at <commit>)` after it names
-    no origin (origins_named)."""
+    either layout (new_layout); None for a path of another unit (far_path reads those) or of no unit.  The path given
+    ends at its first blank or at the `*)` that closes its comment, and a path with ` at <commit>` or ` (at <commit>)`
+    after it names no origin (origins_named)."""
     path = new_layout(path.rstrip(".,;:)"))
     prefix = "projects/%s/%s/proofs/" % unit
     if path.startswith(prefix):
         return path[len(prefix):]
     return None if path.startswith(("projects/", "proofs/")) else path
+
+
+class Far(str):
+    """The key of a .v file of another fuzz target (far_path, Unit.far): its path proofs/<p>/<h>/<rest>, which is its
+    text, so that a row's source column and every message print it as it is.  A unit whose proofs/ holds a folder
+    proofs/<p>/<h>/ has a file of its own at that same path (Unit.files), and a str is equal to each str of its text,
+    as a key of a dict or a set too, so the kind of a key is its type: a Far is the file of the other fuzz target, any
+    other path a file of the unit.  Each table holds one kind (Unit.files and Unit.far, licensed_in_order's lic and
+    far), and each place that can meet both kinds reads the type before it uses a table (Unit.slot and Unit.text,
+    named_origins, licensed_in_order's far table, its waiters loop, licensed, join and by_history), so that no path of
+    another fuzz target is read as a path of the unit, nor a path of the unit as one of another fuzz target."""
+    __slots__ = ()
+
+
+def far_path(path, unit):
+    """The path proofs/<p>/<h>/<rest> that a path of a provenance line names in the proofs/ folder of a fuzz target
+    <p>/<h> other than unit, in either layout (new_layout), each `.`, `,`, `;`, `:` and `)` at its end not part of it:
+    the spelling of a row's source column, as of every path of a `Modified by` line (sentence), as a Far.  None for a
+    path of the unit, of no fuzz target, under the other fuzz target's provenance/, or with an empty, `.` or `..` part,
+    which could name a file outside that folder; and None for a path at which no file can be, whatever that folder
+    holds (unholdable: a part with a NUL, or of more than NAME_MAX bytes as UTF-8), read from the path alone, before any
+    test of the checkout, so that a file that came to that folder would change the exit of no run that reads no file
+    there.  These paths are kept apart from the unit's own (origin_path) by their type, Far, so that no path of another
+    fuzz target is read as a path of the unit."""
+    parts = new_layout(path.rstrip(".,;:)")).split("/")
+    if (len(parts) < 5 or parts[0] != "projects" or parts[3] != "proofs" or (parts[1], parts[2]) == tuple(unit)
+            or parts[4] == "provenance" or any(x in ("", ".", "..") for x in parts) or unholdable(parts)):
+        return None
+    return Far("proofs/%s/%s/%s" % (parts[1], parts[2], "/".join(parts[4:])))
 
 
 def own_comments(text):
@@ -496,57 +940,88 @@ def own_comments(text):
     return out
 
 
-def origins_named(text, unit):
-    """The paths under the proofs/ of unit that a file's text names as its origin, in its opening comments
-    (own_comments, however far down they go): `derived from <path> of this library by derive_y.py`; `copied from
+def paths_named(text, unit):
+    """(origins_named, far_named) of a file's text: the paths it names in its opening comments (own_comments, however
+    far down they go), under the proofs/ of unit and in the proofs/ folder of another fuzz target, each list in the
+    order of the comments.  Of the unit: `derived from <path> of this library by derive_y.py`; `copied from
     proofs/<p>/<h>/<path>` with `by derive_y.py` later in the same comment; and a comment whose text, after `(*` and
     blanks, starts with `Relocated from <path>` (a `Relocated from` later in a comment, and a `relocated from`, name
-    nothing).  The path ends at its first blank or at the `*)` that closes its comment (own_comments, origin_path);
-    a path with ` at <commit>` or ` (at <commit>)` after it (7 to 40 hex digits) is one at another commit and names
-    nothing, nor does a path of another unit or of no unit."""
-    if "derive_y.py" not in text and "Relocated" not in text:
-        return []   # none of the three forms can stand in it
-    out = []
+    nothing); a path with ` at <commit>` or ` (at <commit>)` after it (7 to 40 hex digits) is one at another commit
+    and names nothing, nor does a path of another unit or of no unit (origin_path).  Of another fuzz target (far_path):
+    that `Relocated from <path>` comment, and a comment that holds `copied from <path>` anywhere, with `by derive_y.py`
+    or without, the path in either layout; what follows the path, ` at <commit>`, ` (at <commit>)` or ` at commit
+    <commit>`, does not stop it from naming the file there.  The path ends at its first blank or at the `*)` that
+    closes its comment (own_comments)."""
+    own, far = [], []
+    if "derive_y.py" not in text and "Relocated" not in text and "copied" not in text:
+        return own, far   # none of the forms can stand in it
     for comment in own_comments(text):
+        relocated = RELOCATED.match(comment)
         found = list(DERIVED.finditer(comment))
         found += [m for m in COPIED.finditer(comment) if BY_DERIVE_Y.search(comment, m.end())]
-        relocated = RELOCATED.match(comment)
         if relocated:
             found.append(relocated)
         for m in found:
             path = None if AT_COMMIT.match(comment, m.end(1)) else origin_path(m.group(1), unit)
             if path is not None:
-                out.append(path)
-    return out
+                own.append(path)
+        for m in list(COPIED_FAR.finditer(comment)) + ([relocated] if relocated else []):
+            path = far_path(m.group(1), unit)
+            if path is not None:
+                far.append(path)
+    return own, far
 
 
-def named_origins(u, files, unit):
+def origins_named(text, unit):
+    """The paths under the proofs/ of unit that a file's text names as its origin (paths_named)."""
+    return paths_named(text, unit)[0]
+
+
+def far_named(text, unit):
+    """The paths proofs/<p>/<h>/<rest> of other fuzz targets that a file's text names (paths_named), each a Far,
+    whether or not a file is there."""
+    return paths_named(text, unit)[1]
+
+
+def named_origins(u, files):
     """({file: its named origin}, {file on a cycle of named origins: the files of its cycle, in path order}) for the
-    files a run decides (files, in any order; the result does not depend on it).  A file's origin is a path
-    origins_named gives that is a .v file of the unit outside provenance/ (u.files) and not the file itself; a file
-    that names two different such files names none, and the run says so on stderr.  An origin that carries no
-    Anthropic copyright line before the run (u.anthropic) and is no file the run decides names none either (the MIT
-    tag, a comment of a program's instruction words, a first comment over several lines): the rule decides the file.
+    files a run decides (files, in any order; the result does not depend on it).  A file's origins are the paths
+    origins_named gives that are .v files of the unit outside provenance/ (u.files) and not the file itself, and the
+    paths far_named gives that are .v files of another fuzz target that are there (u.far, each a Far); a file that names
+    two different such files names none, whatever their licence lines, and the run says so on stderr.  A path of the
+    unit and a Far spelled alike are two files (Far), so a file that names both names none.  An origin of the unit that
+    carries no Anthropic copyright line before the run (u.anthropic) and is no file the run decides names none either
+    (the MIT tag, a comment of a program's instruction words, a first comment over several lines), and an origin of
+    another fuzz target is one only when its first HEADER_LINES lines hold Anthropic's copyright line: else the rule
+    decides the file.
     A cycle of named origins among the files the run decides keeps its origins: the first of its files that the run
     licenses cannot take its origin, so each file of it that still waits for its origin may stop waiting when the run
     stalls (licensed_in_order, step 4), and a file that leads into the cycle waits for its own as any other file does.
+    An origin of another fuzz target ends a chain of named origins: it is no file the run decides.
     The run says so on stderr, one line for each cycle, its files in path order, the cycles in the order of their
     first paths."""
     decided, named = set(files), {}
     for p in files:
-        found = sorted({o for o in origins_named(u.files[p], unit) if o in u.files and o != p})
+        mine, theirs = paths_named(u.files[p], u.unit)
+        # the two kinds in one list and never in one set, where a path of the unit and a Far spelled alike would be one:
+        # in path order, a path of the unit before a Far of the same spelling
+        found = sorted([o for o in set(mine) if o in u.files and o != p] + [o for o in set(theirs) if o in u.far],
+                       key=lambda o: (o, isinstance(o, Far)))
         if len(found) > 1:
             print("made_from.py: %s names %d origins, %s: it names none" % (p, len(found), words(found)),
                   file=sys.stderr)
-        elif found and (found[0] in u.anthropic or found[0] in decided):
+        elif found and (ANTHROPIC.search(header_of(u.far[found[0]])) if isinstance(found[0], Far)
+                        else found[0] in u.anthropic or found[0] in decided):
             named[p] = found[0]
+    # a chain of named origins runs through files of the unit alone: an origin of another fuzz target ends it
+    chain = {p: o for p, o in named.items() if not isinstance(o, Far)}
     cycles, seen = [], set()
     for p in files:
         trail, at, x = [], {}, p
-        while x in named and x not in seen and x not in at:
+        while x in chain and x not in seen and x not in at:
             at[x] = len(trail)
             trail.append(x)
-            x = named[x]
+            x = chain[x]
         if x in at:
             cycles.append(sorted(trail[at[x]:]))
         seen.update(trail)
@@ -586,7 +1061,7 @@ MIT_TAG = "(* SPDX-License-Identifier: MIT *)"
 
 
 def headerless(text):
-    head = "\n".join(text.split("\n")[:HEADER_LINES])
+    head = header_of(text)
     return not ANTHROPIC.search(head) and not LICENCE.search(head) and not PROGRAM.search(head)
 
 
@@ -596,23 +1071,50 @@ def tagged(text):
     a headerless file.  Its own `Modified by` lines stay, after the licence lines it takes."""
     lic = licence_lines(text)[0]
     return (bool(lic) and lic[0] in (APACHE_TAG, BUNDLE_TAG) and all(x.startswith("(* Modified by ") for x in lic[1:])
-            and not ANTHROPIC.search("\n".join(text.split("\n")[:HEADER_LINES])))
+            and not ANTHROPIC.search(header_of(text)))
 
 
 def modified_only(text):
     """A file whose licence lines are only `Modified by` lines (no copyright, no tag): lint reads it as MIT, written
     here, and this generator decides it as it decides a headerless file; its `Modified by` lines stay."""
     lic = licence_lines(text)[0]
-    return bool(lic) and all(x.startswith("(* Modified by ") for x in lic) and not ANTHROPIC.search(
-        "\n".join(text.split("\n")[:HEADER_LINES]))
+    return bool(lic) and all(x.startswith("(* Modified by ") for x in lic) and not ANTHROPIC.search(header_of(text))
 
 
-def own_lines(text):
-    """A decided file's own `Modified by` lines (none for a headerless file), as its whole leading licence comments
-    (licence_comments): a write keeps each of them whole, after the lines the file takes.  Which files are decided
-    is licence_lines' to say (tagged, modified_only); this says only what a written file keeps."""
-    lic = licence_comments(text)[0]
-    return lic[1:] if tagged(text) else lic if modified_only(text) else []
+def names_another(text, unit):
+    """A file of unit of the fourth kind a run decides: its opening comments name a path in another fuzz target's
+    proofs/ folder (far_named), whether or not a file is there, and its first HEADER_LINES lines hold no copyright line,
+    no SPDX tag (COPYRIGHT_OR_TAG, Anthropic's copyright line among them) and no comment of a program's instruction
+    words (PROGRAM), whatever comment comes first in it: a `Relocated from` comment above its `Modified by` lines, or a
+    `Modified by` comment over several lines at line 1, which the other three kinds leave undecided.  Whether a file is
+    of it does not hang on another fuzz target."""
+    head = header_of(text)
+    return (not ANTHROPIC.search(head) and not COPYRIGHT_OR_TAG.search(head) and not PROGRAM.search(head)
+            and bool(far_named(text, unit)))
+
+
+def decides(text, unit):
+    """Whether a run decides a file of unit with this text: no licence lines (headerless), Anthropic's tag alone
+    (tagged), `Modified by` lines alone (modified_only), or a path named in another fuzz target (names_another)."""
+    return headerless(text) or tagged(text) or modified_only(text) or names_another(text, unit)
+
+
+def own_and_rest(text):
+    """What a decided file made from a source keeps (licensed_in_order's join): (its own `Modified by` lines, the rest
+    of the file).  Its own lines are its whole leading licence comments (licence_comments), after the tag of a tagged
+    file, which the lines it takes replace; then every other whole `Modified by` comment among the comments that open
+    it (opening_comments), wherever it stands: below a note, such as a `Relocated from` comment, or below its line 10.
+    The rest is the file without its leading licence comments and without those other comments.  So the file as
+    written opens with the lines it takes and its own `Modified by` lines, a new `Modified by` line goes under the last
+    of them (docs/adding-a-proof.md, requirement 7), and no comment is lost; its other comments, a note among them,
+    stay as they are, below."""
+    lead, body = licence_comments(text)
+    own, lines, below = (lead[1:] if tagged(text) else lead), body.split("\n"), set()
+    for j, k, _comment in opening_comments(body):
+        if lines[j].startswith("(* Modified by "):
+            own.append("\n".join(lines[j:k + 1]))
+            below.update(range(j, k + 1))
+    return own, "\n".join(x for i, x in enumerate(lines) if i not in below)
 
 
 def code_lines(body):
@@ -658,6 +1160,41 @@ def masked(line, stems, keep=None):
     return line
 
 
+def tokens(lines):
+    """The tokens of a masked line of code, of each of lines (masked lines of code), in order and across line ends:
+    each match of CODE_TOKEN, a mask's character, an identifier, a run of digits, or a run of other characters that
+    are not blank."""
+    return [t for line in lines for t in CODE_TOKEN.findall(line)]
+
+
+def kgram_hash(run):
+    """The hash of a run of K tokens: blake2b, with a digest of 8 bytes read big-endian, of the tokens joined by
+    blanks.  Not Python's hash(), which the hash seed of a process changes."""
+    return int.from_bytes(hashlib.blake2b(" ".join(run).encode("utf-8"), digest_size=8).digest(), "big")
+
+
+def fingerprints(toks):
+    """The winnowed fingerprints of the tokens toks (winnowing, Schleimer, Wilkerson and Aiken 2003): of the
+    hashes of each run of K tokens in a row (kgram_hash), the smallest of each window of W hashes in a row, of equal
+    smallest ones the rightmost; [(position, hash)], one entry for each position kept, in position order.  A text with
+    fewer than W hashes keeps its smallest, and one with fewer than K tokens has none.  So two texts that share a run of
+    W + K - 1 tokens share a fingerprint, whatever stands around it."""
+    hs = [kgram_hash(toks[i:i + K]) for i in range(len(toks) - K + 1)]
+    out, window, first = [], collections.deque(), min(W, len(hs)) - 1
+    for i, h in enumerate(hs):
+        # the window's positions whose hashes are smaller than every hash after them in it, the smallest first: an
+        # equal hash later in the window takes the place of an earlier one, so of equal smallest the rightmost is kept
+        while window and hs[window[-1]] >= h:
+            window.pop()
+        window.append(i)
+        if window[0] <= i - W:
+            window.popleft()
+        # the position kept moves only to the right, so a position kept again by the next window is one entry
+        if i >= first and (not out or out[-1][0] != window[0]):
+            out.append((window[0], hs[window[0]]))
+    return out
+
+
 def _trim(a, b):
     n, m, lo = len(a), len(b), 0
     while lo < n and lo < m and a[lo] == b[lo]:
@@ -668,24 +1205,29 @@ def _trim(a, b):
     return lo, hi
 
 
-def _myers(a, b):
-    n, m = len(a), len(b)
-    off = n + m + 1
-    v = [0] * (2 * off + 3)
-    for d in range(n + m + 1):
-        for k in range(-d, d + 1, 2):
-            if k == -d or (k != d and v[off + k - 1] < v[off + k + 1]):
-                x = v[off + k + 1]
-            else:
-                x = v[off + k - 1] + 1
-            y = x - k
-            while x < n and y < m and a[x] == b[y]:
-                x += 1
-                y += 1
-            v[off + k] = x
-            if x >= n and y >= m:
-                return d
-    return n + m
+def _lcs_bits(a, b):
+    """The length of a longest common subsequence of a and b, by the bit-parallel recurrence of Allison and Dix
+    (Hyyro's form): bit i of v is 1 while row i of the LCS table has not grown in this column, and each element of b
+    updates every row at once through Python's arbitrary-length integers.  The bits go along the longer sequence, so
+    the Python loop runs over the shorter one.  Exact: the same number as the edit-distance search it replaced, in
+    O(len(a) * len(b) / 64) machine-word operations instead of O((len(a) + len(b)) * D) Python steps.  The cost: a
+    line's mask reaches its last place, so the masks of n mostly distinct lines hold about n * n / 128 words, and two
+    long files that differ in few lines, which the old search measured in O(n + D * D) steps, take the full
+    n * n / 64.  On this repository's largest unit, curl/fuzz_bufq (proof files up to 17,855 lines), a run peaks at
+    734 MB against the old 723 MB and ends in 27 s against 213 s."""
+    if len(a) < len(b):
+        a, b = b, a
+    masks = {}
+    for i, x in enumerate(a):
+        masks[x] = masks.get(x, 0) | (1 << i)
+    full = (1 << len(a)) - 1
+    v = full
+    for y in b:
+        m = masks.get(y)
+        if m is not None:
+            u = v & m
+            v = ((v + u) | (v - u)) & full
+    return len(a) - v.bit_count()
 
 
 def lcs_len(a, b):
@@ -693,7 +1235,7 @@ def lcs_len(a, b):
     ma, mb = a[lo:len(a) - hi], b[lo:len(b) - hi]
     if not ma or not mb:
         return lo + hi
-    return lo + hi + (len(ma) + len(mb) - _myers(ma, mb)) // 2
+    return lo + hi + _lcs_bits(ma, mb)
 
 
 def align(a, b, weight):
@@ -764,6 +1306,32 @@ def sentence(src, kinds, n, m, k):
     return "(* Modified by %s, %s: %s. *)" % (WHO, WHEN, s)
 
 
+def far_sentence(u, p, o, own):
+    """The one `made from` line that p, a file of the unit u made from its named origin o, a file of another fuzz target
+    (a Far: named_origins), takes under o's licence lines (with --copy-sources, as carried gives them) and its own
+    `Modified by` lines own (those own_and_rest gives that o's lines do not hold: licensed_in_order's join), or None
+    when it takes none.  The line is the one that a file
+    the rule finds made from its source takes (sentence, of describe), naming o by its path in its own fuzz target,
+    proofs/<p>/<h>/<rest>, which is o's text, and not by a path of the unit.  p takes it when both hold: (a) its lines
+    of code differ from o's as describe aligns them, a line of either that is not matched (n or k) or a matched pair
+    that differs in a kind (kinds, its module paths among them), so that a whole copy with no change takes none; and
+    (b) no `Modified by` comment of own names o after `copied from` or `Relocated from`: the own text of none of them
+    (own_comments: not a comment inside it, and a path ended by the `*)` that closes it) holds `copied from <path>`
+    (COPIED_FAR, the form paths_named reads) or `Relocated from <path>` (RELOCATED_FAR) where far_path reads the path as
+    o, in either layout, with a commit after it or not.  Such a line stands as the file's one line, as derive_y.py's
+    line does in a file of the unit.  A path of o after other words (a bare `from <path>`, `made from <path>`, the path
+    in words of its own) holds nothing back, and neither does a comment that starts with `Relocated from <path>`, which
+    is no `Modified by` comment, and is how p names o, even where it stands on the last line of a `Modified by` comment,
+    which own_and_rest then takes with it.  (b) is read first, so that describe aligns no lines for a file that it
+    gives no line.  own_comments reads with oft lint's lexer, which a run loads (load_lexer) and a script that calls
+    this loads first."""
+    if any(far_path(hit.group(1), u.unit) == o for line in own for c in own_comments(line)
+           if c.startswith("(* Modified by ") for form in (COPIED_FAR, RELOCATED_FAR) for hit in form.finditer(c)):
+        return None
+    n, m, k, kinds = u.describe(p, o)
+    return sentence(o, kinds, n, m, k) if n or k or kinds else None
+
+
 class Layout:
     """Where a unit's files are, from the path of its unit file (projects/<p>/<h>/proofs/provenance/evidence/licence/
     made_from.py), and the data the unit file holds.  Every path but top and unit_file is relative to a checkout's
@@ -787,122 +1355,339 @@ class Layout:
         self.donors = donors
 
 
+def unit_texts(top, layout):
+    """(path under the unit's proofs, text) of each .v file of the unit outside provenance/, read whole as UTF-8, in
+    path order."""
+    base = os.path.join(top, layout.root_dir)
+    for d, dirs, names in os.walk(base):
+        dirs.sort()
+        if os.path.relpath(d, base).split(os.sep)[0] == "provenance":
+            continue
+        for n in sorted(names):
+            if n.endswith(".v"):
+                yield os.path.relpath(os.path.join(d, n), base), text_of(os.path.join(d, n))
+
+
+def far_file(top, k):
+    """Whether the path k of another fuzz target (a Far: far_path) is a .v file there in the checkout at top: True when
+    a regular file is at it; False when it is not there, which is only when the system says so (ENOENT, or ENOTDIR for
+    a part of it that is no folder), when what is at it is no regular file (a folder named *.v, say), or when it is too
+    long for the system (too_long: PATH_MAX bytes or more, joined to top, the top that command_line resolves once with
+    os.path.realpath), read from its length before any test, so that a file that came to its folders would change the
+    exit of no run that reads no file there, and a run on "." and --check read it alike.  Unreadable,
+    naming new_layout(k), the path projects/<p>/<h>/proofs/<rest> from the top of the checkout, when there is a
+    symbolic link at it or at one of its folders below top, or when testing a part of it fails otherwise (EACCES for a
+    folder that cannot be searched, say): os.path.isfile answers False for that error and True through a link, and a
+    run that read such a path as absent would decide the file by the measure, where --apply then writes another
+    source's lines.  A symbolic link is refused because it can lead out of the other fuzz target's proofs folder (into
+    its provenance/, another unit, or out of the checkout), which far_path keeps out by refusing a `..` part: the file
+    read would not be the file that the path names.  k holds no NUL and no part longer than NAME_MAX bytes (far_path
+    refuses such a path, at which no file can be), and its whole path holds fewer than PATH_MAX, so each test of a part
+    is one the system answers, and an error is one of its OSErrors, where the file system encoding is UTF-8 (the module
+    docstring, "Named origins in another fuzz target"): under another, os.fsencode and os.lstat raise UnicodeEncodeError
+    for a character that it cannot encode, which stops the run (exit 5)."""
+    path = new_layout(k)
+    full, at = os.path.join(top, path), top
+    # full is the string a run gives the system for k: the walk below tests each folder of it, and read_inputs and Unit
+    # read it (too_long measures it; top is the resolved top, so it is the path from the root of the file system)
+    if too_long(top, path):
+        return False
+    for part in path.split("/"):
+        at = os.path.join(at, part)
+        try:
+            mode = os.lstat(at).st_mode
+        except (FileNotFoundError, NotADirectoryError):
+            return False
+        except OSError as e:
+            raise Unreadable(unreadable(top, full, e))
+        if stat.S_ISLNK(mode):
+            link = "it is" if at == full else "%s, a folder of it, is" % os.path.relpath(at, top)
+            raise Unreadable(unreadable(top, full, "%s a symbolic link, which a run does not follow" % link))
+    return stat.S_ISREG(mode)
+
+
+def far_paths(top, texts, unit):
+    """The files of other fuzz targets that a run of unit reads: of the paths that the files it decides (decides, of
+    texts: those of the unit's files, or of those of them whose first HEADER_LINES lines hold no Anthropic copyright
+    line, the only ones decides takes) name in another fuzz target (far_named), each ending in .v that is a file there
+    in the checkout at top (far_file), as a Far, proofs/<p>/<h>/<rest>, in path order.  Unreadable when a path ending
+    in .v cannot be read (far_file: a symbolic link, or an error other than that it is not there), naming each such
+    path, in path order: read_inputs refuses the run with it, before any write."""
+    named = set()
+    for t in texts:
+        if decides(t, unit):
+            named.update(far_named(t, unit))
+    out, problems = [], []
+    for k in sorted(named):
+        try:
+            if k.endswith(".v") and far_file(top, k):
+                out.append(k)
+        except Unreadable as e:
+            problems.append(str(e))
+    if problems:
+        raise Unreadable("; ".join(problems))
+    return out
+
+
+def copy_key(text):
+    """A file's lines of code as a copy in another unit is compared with it (the module docstring, "Copies in other
+    units"), a tuple: code_lines of the file after its licence lines, each with its module paths masked (MODULE) and no
+    other mask of masked(), neither the unit's module names nor addresses nor numbers.  A module path names its unit
+    (Proofs.<p>.<h>.lib...), so a copy in another unit spells it otherwise."""
+    return tuple(MODULE.sub("\x01", line) for line in code_lines(licence_lines(text)[1]))
+
+
+# The decisions of R1's measure (licensed_in_order's rule), each matched whole: a row of another unit's record with one
+# of them is a copy for a file of the unit (copies), and a row of any other decision, `made from (copy in ...)` among
+# them, is none, so that no decision passes along a chain of copies
+RULE = re.compile(r"made from \((?:block|share|run of \d+)\)")
+
+
+def copies(top, unit, keys):
+    """The copies in other units that a run of unit reads (the module docstring, "Copies in other units"): {code key:
+    [(<p>/<h>, path, the code key of its source)]}, each list in the order of the string <p>/<h>, then of path.  The
+    other units are those, other than unit, whose projects/<p>/<h>/proofs/provenance/evidence/licence/made-from.tsv is
+    in the checkout at top, found by listing projects/ and each projects/<p>/ in it (unit_folders), and read in the
+    order of the string <p>/<h>.  A name there that is no folder, that is a symbolic link (it can lead to this unit's
+    own folder, or out of the checkout), that a row cannot hold (it is not UTF-8, or holds a tab, a newline or a CR,
+    which split a row or a line), or whose path is too long for the system (too_long), is no unit, and so is one whose
+    path to its record is too long (read_plain): top is resolved once (command_line), so a run from the top, through a
+    symbolic link or not, and --check read it alike.  Of each such record it reads every row (rows_of), and of each row
+    decided by score (RULE, whole) whose path and source column can each name a file of that unit (holds) the copy, the
+    file of that unit at the row's path; when the copy's code key (copy_key) is one of keys, those of the unit's files
+    that a run can decide, and holds more than one line that is no From, Require, Import or Export line, it reads the
+    copy's source too, the file of that unit that the row's source column names, and the copy goes in the index.  A
+    folder, a record, a copy or a source that is not there, and a row's path or source column that can name no file of
+    that unit, read from its text before any system call (holds: an empty, `.` or `..` part, a path under provenance/,
+    which the generator's own files leave out too (unit_texts), a part at which no file can be (unholdable), or a path
+    too long for the system (too_long)), is no copy: the other unit's record is stale, or there is none, which refuses
+    nothing of this run.  Each part of the path from projects/<p>/<h> down to the record, the copy or the source is
+    tested with os.lstat, which follows no link, before the file is opened (read_plain): when one is a symbolic link,
+    which can lead to this unit's own files or out of the checkout, the record is no record of another unit and the row
+    is no copy, as a folder that is a link is no unit, and that refuses nothing either.  Unreadable when a folder it
+    lists cannot be listed, or a name in it or a part of such a path cannot be tested, or a record, a copy or a source
+    is there and cannot be read (an error of the system, EACCES say, for the file or for a folder on the way to it, or a
+    byte that is not UTF-8), naming each, in the order it reads them: read_inputs refuses the run with it, before any
+    write.  glob would pass over a folder that it cannot list or search, and the record in it.  These hold where the
+    file system encoding is UTF-8 (the module docstring, "Copies in other units"): under another, a folder name is read
+    in that encoding (under ASCII, one that is not ASCII reads as not UTF-8), and a row decided by score whose path
+    column, or whose source column once the path column can name a file, holds a character that it cannot encode and
+    passes the other tests of holds stops the run (too_long's os.fsencode: exit 5)."""
+    found, problems = [], []
+
+    def read_plain(base, rel, reader=None):
+        """reader(the file at rel below base, a folder from the top of the checkout), or, with no reader, its os.lstat,
+        when that file is there and reached through no symbolic link: each part of rel is tested with os.lstat, which
+        follows no link, before reader opens the file, so that a run opens no file that is not there, as it opens no
+        other file outside its unit but those it reads, and reads no file of this unit or of any other place, through a
+        link, as a file of the other unit.  None when its path is too long for the system (too_long), measured before
+        any system call (each step of the walk is a part of that path, so none of them is too long when it is not), from
+        the resolved top, so that a run and --check read it alike; None when a part is not there, is no folder, or
+        is a link, or when the file is a folder; and None, with an error that names the file, when testing a part or
+        reading the file fails otherwise (EACCES of a folder that cannot be searched, or a byte that is not UTF-8)."""
+        if too_long(top, os.path.join(base, rel)):
+            return None
+        full, at, st = os.path.join(top, base, rel), os.path.join(top, base), None
+        for part in rel.split("/"):
+            at = os.path.join(at, part)
+            try:
+                st = os.lstat(at)
+            except (FileNotFoundError, NotADirectoryError):
+                return None   # not there: no unit, no record or no copy
+            except OSError as e:
+                problems.append(unreadable(top, full, e))
+                return None
+            if stat.S_ISLNK(st.st_mode):
+                return None
+        if reader is None:
+            return st
+        try:
+            return reader(full)
+        except (FileNotFoundError, NotADirectoryError, IsADirectoryError):
+            return None
+        except (OSError, ValueError) as e:   # UnicodeDecodeError is a ValueError
+            problems.append(unreadable(top, full, e))
+            return None
+
+    def holds(p, h, rel):
+        """Whether rel, a path of a row of the record of <p>/<h>, can name a file of that unit's proofs/ outside
+        provenance/, read from its text alone, before any system call: no empty, `.` or `..` part, which could name a
+        file outside that folder, no first part provenance, no part at which no file can be (unholdable), and a path
+        from the top of the checkout that is not too long for the system (too_long)."""
+        parts = rel.split("/")
+        return (parts[0] != "provenance" and not any(x in ("", ".", "..") for x in parts) and not unholdable(parts)
+                and not too_long(top, "/".join(("projects", p, h, "proofs", rel))))
+
+    def unit_folders(base):
+        """The names in the folder base, from the top of the checkout, that can be a unit's folder, sorted: each a
+        folder and no symbolic link, by os.lstat, which follows no link, and whose path is not too long for the system
+        (read_plain), and a name that a row can hold: UTF-8, with no tab, newline or CR.  No name when that folder is
+        not there or is no folder."""
+        path = os.path.join(top, base)
+        try:
+            names = os.listdir(path)
+        except (FileNotFoundError, NotADirectoryError):
+            return []
+        except OSError as e:
+            problems.append(unreadable(top, path, e))
+            return []
+        out = []
+        for name in sorted(names):
+            try:
+                name.encode("utf-8")
+            except UnicodeEncodeError:
+                continue
+            if any(c in name for c in "\t\n\r"):
+                continue
+            st = read_plain(base, name)
+            if st is not None and stat.S_ISDIR(st.st_mode):
+                out.append(name)
+        return out
+
+    # each part below projects/<p>/<h> is tested before the record is opened (read_plain): a run opens no record that is
+    # not there, and reads none through a symbolic link or at a path too long for the system; an error of the system on
+    # the way to it (EACCES of a folder that cannot be searched) is refused as it is when the record is opened
+    record = "proofs/provenance/evidence/licence/made-from.tsv"
+    for other, p, h in sorted(("%s/%s" % (p, h), p, h) for p in unit_folders("projects")
+                              for h in unit_folders(os.path.join("projects", p)) if (p, h) != tuple(unit)):
+        base = os.path.join("projects", p, h)
+        for row in (read_plain(base, record, rows_of) or [])[1:]:   # the header first
+            cols = row.split("\t")
+            if len(cols) < 7 or not RULE.fullmatch(cols[6]) or not (holds(p, h, cols[0]) and holds(p, h, cols[5])):
+                continue
+            text = read_plain(base, "proofs/" + cols[0], text_of)
+            key = None if text is None else copy_key(text)
+            if key not in keys or sum(1 for x in key if not x.strip().startswith(IMPORTS)) < 2:
+                continue
+            source = read_plain(base, "proofs/" + cols[5], text_of)
+            if source is not None:
+                found.append((other, cols[0], key, copy_key(source)))
+    if problems:
+        raise Unreadable("; ".join(problems))
+    index = {}
+    for other, path, key, source in sorted(found, key=lambda x: x[:2]):
+        index.setdefault(key, []).append((other, path, source))
+    return index
+
+
 class Unit:
     def __init__(self, top, layout):
         self.top = top
-        base = os.path.join(top, layout.root_dir)
-        self.files = {}
-        for d, dirs, names in os.walk(base):
-            dirs.sort()
-            if os.path.relpath(d, base).split(os.sep)[0] == "provenance":
-                continue
-            for n in sorted(names):
-                if n.endswith(".v"):
-                    rel = os.path.relpath(os.path.join(d, n), base)
-                    with open(os.path.join(d, n), encoding="utf-8", newline="") as f:
-                        self.files[rel] = f.read()
+        self.unit = layout.unit
+        self.files = dict(unit_texts(top, layout))
         self.stems = {p.rsplit("/", 1)[-1][:-2] for p in self.files}
         dune = os.path.join(top, layout.images_dune)
         if os.path.isfile(dune):
-            for t in IMAGE_TARGET.findall(open(dune, encoding="utf-8").read()):
+            for t in IMAGE_TARGET.findall(text_of(dune)):
                 self.stems.update(x[:-2] for x in t.split() if x.endswith(".v"))
-        self.anthropic = {p for p, t in self.files.items()
-                          if ANTHROPIC.search("\n".join(t.split("\n")[:HEADER_LINES]))}
-        self._all, self._code, self._dist, self._bag = {}, {}, {}, {}
-        self._index, self._indexed = collections.defaultdict(dict), set()   # masked line -> {source: count}
-        self._lcs = {}   # (kind, p, q) -> lcs_len of the two files' lines of that kind (lcs)
+        self.anthropic = {p for p, t in self.files.items() if ANTHROPIC.search(header_of(t))}
+        # the .v files of other fuzz targets that the files a run decides name (far_paths), held apart from self.files:
+        # each keyed by its Far, proofs/<p>/<h>/<rest>, which a path of the unit can equal, so a method that takes a
+        # path reads its kind from its type (text, slot), and no path of another fuzz target is read as a path of the
+        # unit.  Their lines of code are measured as the unit's are, with the unit's module names; their hashes are in
+        # no base
+        self.far = {k: text_of(os.path.join(top, new_layout(k)))
+                    for k in far_paths(top, self.files.values(), self.unit)}
+        # each cache keyed by slot(p): a file of the unit and one of another fuzz target spelled alike are two entries
+        self._all, self._code, self._hashes, self._nonbase, self._sequence = {}, {}, {}, {}, {}
+        self._hash_sequences = {}   # the hashes of each file's fingerprints, in position order (_hash_sequence)
+        self._base = None   # the base, counted at its first reading (base)
+        # the copies in other units (copies), read once: an index from the code key of a file of the unit that a run can
+        # decide (code_key) to the copies with that key, each with its unit, its path there and its source's code key
+        self._keys = {}   # each file's code key (code_key), a file of the unit's alone
+        self.copies = copies(top, self.unit, {self.code_key(p) for p in self.files if p not in self.anthropic})
+
+    @staticmethod
+    def slot(p):
+        """p's key in the caches: (whether p is a file of another fuzz target, p).  A Far and a path of the unit spelled
+        alike are equal strings, so a cache keyed by the path alone would give the one the other's lines (Far)."""
+        return isinstance(p, Far), p
+
+    def text(self, p):
+        """p's text: of the file of another fuzz target (self.far) when p is a Far, else of the file of the unit
+        (self.files), never the one for the other."""
+        return self.far[p] if isinstance(p, Far) else self.files[p]
+
+    def code_key(self, p):
+        """p's lines of code as a copy in another unit is compared with them: copy_key of its text (self.files[p], p a
+        file of the unit and never a Far), the one reading that read_inputs keys copies() with too, so that a run reads
+        no copy or source of another unit that read_inputs did not check.  A run compares a file it decides, and its
+        best source, a file of A, with copies (licensed_in_order's by_copy).  Kept for each file: a file's lines of code
+        do not change once the run reads them (_hash_sequence)."""
+        if p not in self._keys:
+            self._keys[p] = copy_key(self.files[p])
+        return self._keys[p]
 
     def code_all(self, p):
-        """(lines of code, masked): every line with code, the measure of the Modified by line's counts."""
-        if p not in self._all:
-            raw = code_lines(licence_lines(self.files[p])[1])
-            self._all[p] = (raw, [masked(l, self.stems) for l in raw])
-        return self._all[p]
+        """(lines of code, masked): every line with code, the measure of the Modified by line's counts; p a file of the
+        unit or of another fuzz target (text)."""
+        k = self.slot(p)
+        if k not in self._all:
+            raw = code_lines(licence_lines(self.text(p))[1])
+            self._all[k] = (raw, [masked(l, self.stems) for l in raw])
+        return self._all[k]
 
     def code(self, p):
         """The masked lines of code that the decision reads: without From/Require/Import/Export lines."""
-        if p not in self._code:
+        k = self.slot(p)
+        if k not in self._code:
             raw, m = self.code_all(p)
-            self._code[p] = [x for r, x in zip(raw, m) if not r.strip().startswith(IMPORTS)]
-        return self._code[p]
+            self._code[k] = [x for r, x in zip(raw, m) if not r.strip().startswith(IMPORTS)]
+        return self._code[k]
 
-    def dist(self, p):
-        """The distinctive lines: lines of code (as code) of DISTINCT or more characters after the masks."""
-        if p not in self._dist:
-            self._dist[p] = [x for x in self.code(p) if len(x.strip()) >= DISTINCT]
-        return self._dist[p]
+    def prints(self, p):
+        """p's fingerprints, [(position, hash)] in position order: those of the tokens of the masked lines of code that
+        the decision reads (fingerprints, tokens, code), counted at each call: the run reads only their hashes
+        (_hash_sequence)."""
+        return fingerprints(tokens(self.code(p)))
 
-    def lcs(self, kind, p, q):
-        """lcs_len(self.code(p), self.code(q)) when kind is "code", lcs_len(self.dist(p), self.dist(q)) when it is
-        "dist": measured once for each pair and kept, since a run decides a file again each time a file joins the
-        licensed files, and so measures the same pairs again.  Keeping it is right because a file's text does not
-        change once the run measures it, as the caches of code_all, code and dist assume too: self.files is rewritten
-        only in the tag pass (to_decide), before any measure, and a file the run licenses is written as a text of its
-        own (licensed_in_order's written), never back into self.files."""
-        key = (kind, p, q)
-        if key not in self._lcs:
-            lines = self.code if kind == "code" else self.dist
-            self._lcs[key] = lcs_len(lines(p), lines(q))
-        return self._lcs[key]
+    def _hash_sequence(self, p):
+        """The hash of each of p's fingerprints (prints), in position order, a tuple: what hashes and sequence read.
+        Kept for each file, since a run decides a file again each time a file joins the licensed files, and only the
+        hashes, which is all the run reads of the fingerprints.  Keeping them is right because a file's lines of code
+        do not change once the run measures it, as the caches of code_all and code assume too: self.files is
+        rewritten only in the tag pass (to_decide), which changes a licence line and no line of code, and a file the
+        run licenses is written as a text of its own (licensed_in_order's written), never back into self.files."""
+        k = self.slot(p)
+        if k not in self._hash_sequences:
+            self._hash_sequences[k] = tuple(h for _, h in self.prints(p))
+        return self._hash_sequences[k]
 
-    def best(self, p, sources):
-        """(held, held_d, source): the source with the most distinctive lines in common, in order (held_d, a longest
-        common subsequence of the distinctive lines); on a tie the most lines of code in common (held), then the
-        twin's X.v, then the file of the same name, then path order.  None when no source holds MIN_D of them."""
-        for q in sources:
-            if q not in self._indexed:
-                self._indexed.add(q)
-                for line, c in collections.Counter(self.dist(q)).items():
-                    self._index[line][q] = c
-        da = self.dist(p)
-        shared = collections.Counter()
-        for line, c in collections.Counter(da).items():
-            for q, d in self._index.get(line, {}).items():
-                if q in sources and q != p:
-                    shared[q] += min(c, d)
-        out, top = [], 0
-        for bound, q in sorted(((b, q) for q, b in shared.items()), key=lambda x: (-x[0], x[1])):
-            if bound < max(top, MIN_D):
-                break
-            h = self.lcs("dist", p, q)
-            if h >= max(top, MIN_D):
-                out.append((h, q))
-                top = h
-        if not out:
-            return 0, 0, None
-        cands = [(self.lcs("code", p, q), q) for h, q in out if h == top]
-        most = max(h for h, _ in cands)
-        ties = sorted(q for h, q in cands if h == most)
-        twin, name = twin_of(p, sources), p.rsplit("/", 1)[-1]
-        pick = twin if twin in ties else next((q for q in ties if q.rsplit("/", 1)[-1] == name), ties[0])
-        return most, top, pick
+    def hashes(self, p):
+        """The hashes p holds: those of its fingerprints, a frozenset."""
+        k = self.slot(p)
+        if k not in self._hashes:
+            self._hashes[k] = frozenset(self._hash_sequence(p))
+        return self._hashes[k]
 
-    def run(self, p, sources):
-        """(run, source): the longest block of consecutive lines of code (as code) that p and a source share, line for
-        line, counted in the distinctive lines it holds; the source with the longest, then path order.  (0, None)
-        when no source shares RUN distinctive lines."""
-        da = collections.Counter(self.dist(p))
-        shared = collections.Counter()
-        for line, c in da.items():
-            for q, d in self._index.get(line, {}).items():
-                if q in sources and q != p:
-                    shared[q] += min(c, d)
-        a = self.code(p)
-        best = (0, None)
-        for q in sorted(q for q, b in shared.items() if b >= RUN):
-            pos = collections.defaultdict(list)
-            for j, x in enumerate(self.code(q)):
-                pos[x].append(j)
-            prev, top = {}, 0
-            for x in a:
-                inc = len(x.strip()) >= DISTINCT
-                cur = {j: prev.get(j - 1, 0) + inc for j in pos.get(x, ())}
-                if cur:
-                    top = max(top, max(cur.values()))
-                prev = cur
-            if top > best[0]:
-                best = (top, q)
-        return best if best[0] >= RUN else (0, None)
+    @property
+    def base(self):
+        """The base: the hashes that more than CUTOFF of the unit's .v files outside provenance/ hold (self.files,
+        whatever their licence lines), a frozenset.  It is counted once, at its first reading, before any file is
+        decided (licensed_in_order reads it first), over every file, so no order of the files changes it; and --apply
+        changes no line of code, so a run on its output counts the same base, where a base counted over the files with
+        Anthropic's lines would grow by each file --apply licenses."""
+        if self._base is None:
+            held = collections.Counter(h for p in self.files for h in self.hashes(p))
+            self._base = frozenset(h for h, n in held.items() if n > CUTOFF)
+        return self._base
+
+    def nonbase(self, p):
+        """p's distinct hashes that are not base, in the order of their first position, a tuple: their number is the
+        m of p's share, and those a source holds are its held_distinctive."""
+        k = self.slot(p)
+        if k not in self._nonbase:
+            self._nonbase[k] = tuple(dict.fromkeys(self.sequence(p)))
+        return self._nonbase[k]
+
+    def sequence(self, p):
+        """The hash of each of p's fingerprints that is not base, one for each position, in position order, a tuple: the
+        sequence the rule's run reads, from which the base ones are left out, so that they break no run."""
+        k = self.slot(p)
+        if k not in self._sequence:
+            base = self.base
+            self._sequence[k] = tuple(h for h in self._hash_sequence(p) if h not in base)
+        return self._sequence[k]
 
     def describe(self, p, q):
         variants = {}
@@ -1068,7 +1853,8 @@ def left_bare(top, files, layout):
 # `... (Apache-2.0 OR MIT tag becomes MIT)` gave it the MIT tag, and `Anthropic-licensed: tag Apache-2.0 becomes
 # Apache-2.0 OR MIT` rewrote its tag, so the file is no longer one this generator decides and its row records the run
 # on the tree before --apply; `carries licence lines since (was: ...)` is a row --record kept of a file this generator
-# decided when the record was written and that has taken licence lines since, which a run cannot give again either.
+# decided when the record was written and that has taken licence lines since, or one a person wrote by hand as `(was:
+# no row)` for a file this generator never decided, which a run cannot give again either.
 # --check compares the rows a run gives again and each row of fewer than 7 columns (regenerable), and no row of another
 # decision: comparing any of those would fail a correct record.
 REGENERABLE = ("written here", "borderline: written here")
@@ -1093,12 +1879,17 @@ def regenerable(row):
     return len(row.split("\t")) < 7 or given_again(row)
 
 
-def generate(layout, top, history, out):
-    """Start one run of the unit file on the tree at top (with --history history, unless None), in a process of its
+def generate(layout, top, history, out, copy_sources=None):
+    """Start one run of the unit file on the tree at top (with --history history, unless None, and --copy-sources
+    copy_sources, unless None), in a process of its
     own (so its own hash seed), that writes its rows to out and no other file.  The unit file, not this file, is
-    what runs: it holds the unit's data."""
-    return subprocess.Popen([sys.executable, layout.unit_file, "--top", top, out]
-                            + (["--history", history] if history else []),
+    what runs: it holds the unit's data.  The run is isolated (-I): Python would put the unit file's directory first
+    on sys.path, and a module there with the name of one this file imports would run in place of it and could write
+    any rows (the made-from job of .github/workflows/pr.yml runs --check itself as `python3 -I`, for the same
+    reason).  -I also leaves out every PYTHON* variable, PYTHONHASHSEED among them, and the user's site-packages."""
+    return subprocess.Popen([sys.executable, "-I", layout.unit_file, "--top", top, out]
+                            + (["--history", history] if history else [])
+                            + (["--copy-sources", copy_sources] if copy_sources else []),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
@@ -1121,9 +1912,8 @@ def differing(have, want):
 
 
 class Unreadable(Exception):
-    """An input of a run or of --check that is missing or cannot be read, or oft lint's lexer when it does not load,
-    refused with exit REFUSED before any run or write; the message names each such file, by its path from the top of
-    the checkout, and why."""
+    """An input of a run or of --check that is missing or cannot be read, refused with exit REFUSED before any run or
+    write."""
 
 
 class Fault(Exception):
@@ -1144,8 +1934,8 @@ FAULT = "made_from.py: a fault of this generator: "
 
 
 def unreadable(top, path, e):
-    """What a refusal says of the input at path, which reading raised e for: it is missing, or why it cannot be
-    read."""
+    """What a refusal says of the input at path, which reading or testing raised e for, or for which e says why: it is
+    missing, or why it cannot be read."""
     shown = os.path.relpath(path, top)
     return "%s is missing" % shown if isinstance(e, FileNotFoundError) else "%s cannot be read: %s" % (shown, e)
 
@@ -1156,15 +1946,270 @@ def text_of(path):
         return f.read()
 
 
+def copy_sources_row_ok(cols):
+    """Whether cols, the columns of a line of the record of --copy-sources, are one of its four rows, each with a copy
+    under projects/<p>/<h>/proofs/: nine columns, and `source` (its last two `-`), `removed` (four `-` after its copy,
+    a kind of WORD_KINDS and a word), `replaced` (three `-` after its copy, a replacement, a kind and a word) or
+    `ambiguous` (a `-`, a commit of 40 lower-case hex digits, a `-`, an account of its candidates, and `-` twice)."""
+    def filled(x):
+        return x not in ("", "-")
+
+    kinds = {k for k, _said in WORD_KINDS}
+    if not (len(cols) == 9 and re.fullmatch(r"projects/[^/]+/[^/]+/proofs/.+", cols[2])):
+        return False
+    if cols[0] == "source":
+        return cols[7:] == ["-", "-"]
+    if cols[0] == "removed":
+        return cols[3:7] == ["-"] * 4 and cols[7] in kinds and filled(cols[8])
+    if cols[0] == "replaced":
+        return cols[3:6] == ["-"] * 3 and filled(cols[6]) and cols[7] in kinds and filled(cols[8])
+    return (cols[0] == "ambiguous" and cols[3] == "-" and FULL_ID.fullmatch(cols[4]) is not None and cols[5] == "-"
+            and filled(cols[6]) and cols[7:] == ["-", "-"])
+
+
+def copy_sources_of(path, root_dir):
+    """The record of --copy-sources at path, for the unit whose proofs are under root_dir: {path under the unit's
+    proofs: ([(kind, word)], [(kind, word, replacement)])} of the record's `removed` and `replaced` rows for the unit's
+    files, each list in the record's order, a `\\n` of a word or a replacement read as a newline (the module docstring,
+    "Removed words")."""
+    removed, replaced = collections.defaultdict(list), collections.defaultdict(list)
+    header = False
+    for n, line in enumerate(text_of(path).split("\n"), 1):
+        if not line or line.startswith("#"):
+            continue
+        if not header:
+            if line != COPY_SOURCES_HEADER:
+                raise ValueError("line %d is not the header %r" % (n, COPY_SOURCES_HEADER))
+            header = True
+            continue
+        cols = line.split("\t")
+        if not copy_sources_row_ok(cols):
+            raise ValueError("line %d is not a `source`, `removed`, `replaced` or `ambiguous` row of the record's "
+                             "form: %r" % (n, line))
+        if cols[0] in ("removed", "replaced") and cols[2].startswith(root_dir + "/"):
+            copy, word = cols[2][len(root_dir) + 1:], cols[8].replace("\\n", "\n")
+            if cols[0] == "removed":
+                removed[copy].append((cols[7], word))
+            else:
+                replaced[copy].append((cols[7], word, cols[6].replace("\\n", "\n")))
+    if not header:
+        raise ValueError("it has no header %r" % COPY_SOURCES_HEADER)
+    return {p: (removed.get(p, []), replaced.get(p, [])) for p in sorted(set(removed) | set(replaced))}
+
+
+def removed_said(kinds):
+    """The lines with which a copy says that words of kinds (kinds of WORD_KINDS) came out of its comments: those kinds
+    named in WORD_KINDS's order, joined as words joins them, then `in comments removed`, and, for commit ids alone, also
+    `in comments replaced by public commits or removed`."""
+    named = words([said for k, said in WORD_KINDS if k in kinds])
+    out = ["(* Modified by Theorem Labs, 2026-11: %s in comments removed. *)" % named]
+    if set(kinds) == {"commit"}:
+        out.append(SCRUB_LINE)
+    return out
+
+
+def said_of(removed, replaced):
+    """The lines with which a copy says that the record's words for it came out of its comments: removed_said of the
+    kinds of its removed words, if it has any, and SCRUB_LINE, if the record replaces any."""
+    return (removed_said({k for k, _w in removed}) if removed else []) + ([SCRUB_LINE] if replaced else [])
+
+
+def word_spans(text, gone):
+    """[(start, end)] of each place of text where a word of gone stands, in order and apart: of places that overlap,
+    the first, and of those that start together, the longest.  A word of 40 lower-case hex digits (a commit id, as
+    the record holds it) stands where text prints a run of 7 or more of its first digits (PRINTED_ID), as a source
+    prints it."""
+    found = []
+    for w in set(gone):
+        if FULL_ID.fullmatch(w):
+            found += [(m.start(), m.end()) for m in PRINTED_ID.finditer(text) if w.startswith(m[0].lower())]
+            continue
+        at = text.find(w)
+        while at >= 0:
+            found.append((at, at + len(w)))
+            at = text.find(w, at + 1)
+    out = []
+    for s, e in sorted(found, key=lambda x: (x[0], -x[1])):
+        if not out or s >= out[-1][1]:
+            out.append((s, e))
+    return out
+
+
+def swapped(text, swaps):
+    """text with each place where a word of swaps ((word, replacement) pairs) stands (word_spans) replaced by its
+    replacement, nothing else changed: of places that overlap, the first, and of those that start together, the
+    longest."""
+    found = sorted(((s, e, new) for w, new in swaps for s, e in word_spans(text, [w])), key=lambda x: (x[0], -x[1]))
+    out, at = [], 0
+    for s, e, new in found:
+        if s >= at:
+            out += [text[at:s], new]
+            at = e
+    return "".join(out) + text[at:]
+
+
+def grouped(text, spans):
+    """spans (word_spans' places in text), with each run of words that stand in parentheses (one space between
+    neighbours, the opening parenthesis right before the first, the closing one right after the last) made one span: the
+    words, the parentheses and the blanks before the opening one, as ` (a b)`."""
+    runs = []
+    for s, e in spans:
+        if runs and s == runs[-1][-1][1] + 1 and text[s - 1] == " ":
+            runs[-1].append((s, e))
+        else:
+            runs.append([(s, e)])
+    out = []
+    for run in runs:
+        first, last = run[0][0], run[-1][1]
+        if text[first - 1:first] == "(" and text[last:last + 1] == ")":
+            start = first - 1
+            while start > (out[-1][1] if out else 0) and text[start - 1] in " \t":
+                start -= 1
+            out.append((start, last + 1))
+        else:
+            out.extend(run)
+    return out
+
+
+def span_forms(text, gone):
+    """The ways that the words of gone that stand in text (word_spans) go out: each alone, and, when some stand in
+    parentheses (grouped), with the parentheses."""
+    spans = word_spans(text, gone)
+    merged = grouped(text, spans)
+    return [spans] if merged == spans else [spans, merged]
+
+
+def taken_out(text, spans, form):
+    """Whether form is text with each word of spans ((start, end) offsets into text, in order, apart) taken out, each
+    alone, with one character of SEPARATORS right before or right after it, or with one or two of PREPOSITIONS and the
+    white space around them right before it; a character between two words goes out with one of them at most."""
+    cuts = [0] + [x for s, e in spans for x in (s, e)] + [len(text)]
+    pieces = [text[cuts[i]:cuts[i + 1]] for i in range(0, len(cuts), 2)]
+    states = {(0, False)}   # (characters of form matched, whether the word before the piece takes its first character)
+    for i, piece in enumerate(pieces):
+        last, after = i == len(pieces) - 1, set()
+        for at, took in states:
+            head = piece[1:] if took else piece
+            if last:
+                if form[at:] == head:
+                    return True
+                continue
+            ends = [""] + ([head[-1]] if head and head[-1] in SEPARATORS else []) + [
+                m.group() for m in (tail.search(head) for tail in PREPOSITION_TAILS) if m]
+            for end in ends:
+                body = head[:len(head) - len(end)]
+                if form[at:at + len(body)] == body:
+                    after.add((at + len(body), False))
+            if pieces[i + 1][:1] and pieces[i + 1][0] in SEPARATORS and form[at:at + len(head)] == head:
+                after.add((at + len(head), True))
+        states = after
+    return False
+
+
+def carried(lines, own, removed, replaced=()):
+    """The licence lines that a file made from a source takes in place of the source's lines (lines), given the file's
+    own lines (own) and what the record of --copy-sources names for it (removed: [(kind, word)]; replaced: [(kind,
+    word, replacement)]), when own holds a line of said_of for the rows: each own line that is exactly a line of the
+    source takes the place of the first such line not yet taken, the source's lines in order; then each line of the
+    source not taken, in order, in which such words stand, takes an own line not yet taken: the first, in own's order,
+    that is that line with the replaced words replaced (swapped) and the removed words taken out each alone
+    (taken_out); else the first that is so with the words that stand together in parentheses taken out with their
+    parentheses (span_forms); else the same two with no word replaced.  Each own line takes one place at most, and a
+    line of the source that no own line takes stays the source's: one that differs from the source's by a word the
+    record does not name, other than one or two of PREPOSITIONS before a recorded word, is not equal."""
+    if not set(said_of(removed, replaced)) & set(own):
+        return lines
+    gone, swaps = [w for _k, w in removed], [(w, new) for _k, w, new in replaced]
+    free, out, untaken = list(own), list(lines), []
+    for i, x in enumerate(lines):
+        if x in free:
+            free.remove(x)
+        else:
+            untaken.append(i)
+    for i in untaken:
+        for form in dict.fromkeys([swapped(lines[i], swaps), lines[i]]):
+            own_line = next((y for spans in span_forms(form, gone) for y in free if taken_out(form, spans, y)), None)
+            if own_line is not None:
+                free.remove(own_line)
+                out[i] = own_line
+                break
+    return out
+
+
+def taken_lines(lines, own, record=None):
+    """(the licence lines that a file made from a source takes, its own lines written under them), given the source's
+    lines (lines), the file's own lines (own) and the file's (removed, replaced) of the record of --copy-sources, if
+    any (record): the lines carried gives, and the own lines that are not exactly one of them."""
+    if record:
+        lines = carried(lines, own, *record)
+    return lines, [x for x in own if x not in lines]
+
+
+def load_matcher(path):
+    """The module of --publication-matcher at path, loaded by import as load_lexer loads the lexer, whatever the file's
+    name: the Refusals of --apply.  It raises what loading the module raises, and
+    ImportError when the module has no callable MATCHER_REFUSED (the module docstring, "Removed words")."""
+    loader = importlib.machinery.SourceFileLoader("publication_matcher", path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_file_location("publication_matcher", path,
+                                                                                    loader=loader))
+    loader.exec_module(module)
+    refused = getattr(module, MATCHER_REFUSED, None)
+    if not callable(refused):
+        raise ImportError("it has no callable %s" % MATCHER_REFUSED)
+    return Refusals(path, refused)
+
+
+def fault_of(e):
+    """How a refusal names e, what the publication matcher raised or exited with, or what loading it raised
+    (load_matcher's ImportError for a module with no callable refused, the loader's FileNotFoundError for a path where
+    no file is): its type's name, and its text when it gives one; an error raised or an exit made by the text gives the
+    type's name alone."""
+    try:
+        text = str(e)
+        return "%s: %s" % (type(e).__name__, text) if text else type(e).__name__
+    except (Exception, SystemExit):
+        return type(e).__name__
+
+
+class Refusals:
+    """The lines that --apply with --publication-matcher refuses to write (the module docstring, "Removed words"):
+    refused gathers (file, line, words) for each line that holds a word the matcher refuses.  An error raised or an exit
+    made by refused(), by a word it gives or by the error's text, or an answer that is not a list of (word, kind) pairs
+    of strings, stops the run with exit REFUSED, naming the matcher and the line."""
+
+    def __init__(self, path, matcher):
+        self.path, self.matcher, self.refused = path, matcher, []
+
+    def check(self, p, text):
+        """Refuse text, a line that p would take, when the matcher refuses a word of it.  The call of refused(), the
+        reading of its answer (the words' own methods among them) and the error's text (fault_of) are inside a guard."""
+        try:
+            got = self.matcher(text)
+            ok = isinstance(got, list) and all(
+                isinstance(w, (tuple, list)) and len(w) == 2 and all(isinstance(x, str) for x in w) for w in got)
+            said = ", ".join("%s (%s)" % tuple(w) for w in got) if ok else ""
+            why = "" if ok else "it gives %r, no list of (word, kind) pairs of strings" % (got,)
+        except (Exception, SystemExit) as e:   # the matcher's fault: the run cannot say what the line holds
+            ok, why = False, fault_of(e)
+        if not ok:
+            print("made_from.py: refusing the run: the publication matcher %s fails on the line %s (%s)"
+                  % (self.path, text, why), file=sys.stderr)
+            sys.exit(REFUSED)
+        if said:
+            self.refused.append((p, text, said))
+
+
 def proof_file_counts(top, layout):
-    """How many .v files the unit has outside provenance, and how many of those carry Anthropic's copyright line,
-    each file read whole as UTF-8, as a run reads it.  Unreadable, naming the path, when the proofs folder is missing,
-    a folder in it cannot be listed, or a .v file cannot be read (a byte that is not UTF-8, a path that cannot be
-    opened): a run would fail on it.  A checkout that holds the licence folder but not the unit's proofs (a sparse
-    checkout of the top of the tree) gives 0 and 0, which read_inputs refuses, and one whose .v files have all lost
-    Anthropic's copyright line gives 0 for the second, which --check refuses: a run on either has no file to take
-    licence lines from, so neither is a record that differs."""
-    base, files, anth = os.path.join(top, layout.root_dir), 0, 0
+    """(how many .v files the unit has outside provenance, how many of those carry Anthropic's copyright line, the text
+    of each of the others), each file read whole as UTF-8, as a run reads it.  The texts kept are those of the files
+    whose first HEADER_LINES lines hold no Anthropic copyright line, in no order: only such a file can be decided, and
+    read_inputs reads them for far_paths, so that it reads each file once.  Unreadable, naming the path, when the
+    proofs folder is missing, a folder in it cannot be listed, or a .v file cannot be read (a byte that is not UTF-8, a
+    path that cannot be opened): a run would fail on it.  A checkout that holds the licence folder but not the unit's
+    proofs (a sparse checkout of the top of the tree) gives the counts 0 and 0, which read_inputs refuses, and one
+    whose .v files have all lost Anthropic's copyright line gives 0 for the second, which --check refuses: a run on
+    either has no file to take licence lines from, so neither is a record that differs."""
+    base, files, anth, texts = os.path.join(top, layout.root_dir), 0, 0, []
 
     def unlisted(e):   # without this, os.walk passes over a folder it cannot list
         raise Unreadable(unreadable(top, e.filename or base, e))
@@ -1178,25 +2223,36 @@ def proof_file_counts(top, layout):
                 files += 1
                 path = os.path.join(d, n)
                 try:
-                    head = "\n".join(text_of(path).split("\n")[:HEADER_LINES])
+                    text = text_of(path)
                 except (OSError, ValueError) as e:   # UnicodeDecodeError is a ValueError
                     raise Unreadable(unreadable(top, path, e))
-                if ANTHROPIC.search(head):
+                if ANTHROPIC.search(header_of(text)):
                     anth += 1
-    return files, anth
+                else:
+                    texts.append(text)
+    return files, anth, texts
 
 
-def read_inputs(layout, top, record, history, record_first_added=False):
+def read_inputs(layout, top, record, history, record_first_added=False, copy_sources=None, matcher=None):
     """Read each input of a run or of --check whole, before it runs, with the reader a run reads it with: record
     (the record --check checks, or the RECORD --record refreshes; None for a plain run) with rows_of, first-added.tsv
     with first_added_of (unless record_first_added: --record-first-added writes it), history (the history TSV, unless
     None) with history_of, the images' dune file and oft lint's lexer (LEXER) as UTF-8 text, and the proofs folder,
     which holds a .v file outside provenance, with proof_file_counts; then it loads the lexer (load_lexer), once its
-    text reads.  (the record's rows, or None; the two counts of proof_file_counts), or Unreadable naming every input
-    that is missing or cannot be read, and the lexer when it does not load, and why.  Such an input is refused rather
-    than left to fail a run: the refusal (REFUSED) names the input as what to fix, where the run would stop on an
-    uncaught exception (a lexer that exits while it loads aside), which main and --check report as a defect of this
-    generator (DEFECT)."""
+    text reads; then, once the proofs folder reads and the lexer loads, each path ending in .v of another fuzz target
+    that a file a run decides names (far_paths: one that cannot be read, a symbolic link among them, is refused) and,
+    once each of them can be read, each .v file there, as UTF-8 text; and each other unit's made-from.tsv, and of its
+    rows decided by score each copy and each source of a copy that a run reads (copies), as a run reads them; and the
+    record of --copy-sources, copy_sources, unless None, with copy_sources_of, and the module of --publication-matcher,
+    matcher, unless None, which it loads (load_matcher).  (the record's rows, or None; the two counts of
+    proof_file_counts; the removed words of copy_sources_of, or None; the matcher's Refusals, or None), or Unreadable
+    naming every input that is missing or cannot be read, and the lexer or the matcher when it does not load (an error
+    raised or an exit made while it loads, or no callable tokens or refused), and why.
+    Such an input is refused rather than left to fail a run: the refusal (REFUSED) names the input as what to fix; a
+    named path of another fuzz target that cannot be read is refused rather than read as one where no file is, which
+    would let the measure decide the file that names it, and --apply write another source's lines into it; and a copy
+    in another unit, or its source, that is there and cannot be read is refused rather than read as no copy, which would
+    leave a file written here that the copy decides."""
     problems = []
 
     def read(path, reader):
@@ -1211,26 +2267,53 @@ def read_inputs(layout, top, record, history, record_first_added=False):
     if history:
         read(history, history_of)
     read(os.path.join(top, layout.images_dune), text_of)
-    files = anth = 0
+    files, anth, texts = 0, 0, []
     try:
-        files, anth = proof_file_counts(top, layout)
+        files, anth, texts = proof_file_counts(top, layout)
         if not files:
             problems.append("%s holds no .v file outside provenance/: this checkout does not hold the unit's proofs"
                             % layout.root_dir)
     except Unreadable as e:
         problems.append(str(e))
+    loaded = False
     if read(os.path.join(top, LEXER), text_of) is not None:
         try:
             load_lexer(top)
+            loaded = True
         except (Exception, SystemExit) as e:   # what the fixed block's load of this file catches
             why = "%s: %s" % (type(e).__name__, e) if str(e) else type(e).__name__
             problems.append("%s cannot be loaded: %s" % (LEXER, why))
+    removed = read(copy_sources, lambda path: copy_sources_of(path, layout.root_dir)) if copy_sources else None
+    refusals = None
+    if matcher:
+        try:
+            refusals = load_matcher(matcher)
+        except (Exception, SystemExit) as e:
+            problems.append("the publication matcher %s cannot be loaded: %s" % (matcher, fault_of(e)))
+    if files and loaded:   # files: the proofs folder read, and holds a .v file
+        # which files of other fuzz targets a run reads, the lexer reads in the opening comments of the unit's files
+        # (those proof_file_counts kept, the files a run can decide), so they are known only once those read and the
+        # lexer loads; a named path that cannot be read is refused here with the other inputs, before any write, and
+        # never read as a path where no file is
+        try:
+            far = far_paths(top, texts, layout.unit)
+        except Unreadable as e:
+            problems.append(str(e))
+            far = []
+        for k in far:
+            read(os.path.join(top, new_layout(k)), text_of)
+    # the copies in other units, keyed by the lines of code of the files a run can decide (those proof_file_counts
+    # kept), as Unit reads them: a record, a copy or a source that is there and cannot be read is refused here
+    try:
+        copies(top, layout.unit, {copy_key(t) for t in texts})
+    except Unreadable as e:
+        problems.append(str(e))
     if problems:
         raise Unreadable("; ".join(problems))
-    return rows, files, anth
+    return rows, files, anth, removed, refusals
 
 
-def check(layout, top, record, history):
+def check(layout, top, record, history, copy_sources=None):
     """--check: 0 when the record's header and the rows of it that --check compares (regenerable) are, in order, the
     rows a run on the tree at top gives; 1 when they are not and the difference is not drift, printing the rows that
     differ, or when the record names a path twice, and for no other cause; DRIFT (3) when they are not and the
@@ -1241,12 +2324,13 @@ def check(layout, top, record, history):
     writes no OUT, a run's OUT is not UTF-8, or the two runs differ; 2 when it cannot decide, for a cause outside this
     code: a run cannot start or its OUT cannot be read (OSError), a run is killed by a signal, or a run exits non-zero
     otherwise (a refusal of its own); REFUSED, before any run, when an input is missing or cannot be read, or oft lint's
-    lexer does not load (read_inputs), or when no .v file of the unit carries Anthropic's copyright line (the checkout
-    does not hold the unit's proofs, or every file lost that line).  It reads the runs' exit codes and OUT files, never
-    the text of their stderr, which text of the tree (a path of left-bare.tsv, say) can shape.  An uncaught exception
-    of the check itself exits DEFECT too (main)."""
+    lexer does not load or the record of --copy-sources, copy_sources, is not of its form (read_inputs), or when no .v
+    file of the unit carries Anthropic's copyright line (the checkout does not hold the unit's proofs, or every file
+    lost that line).  Each run is given copy_sources too, when there is one (generate).  It reads the runs' exit codes
+    and OUT files, never the text of their stderr, which text of the tree (a path of left-bare.tsv, say) can shape.  An
+    uncaught exception of the check itself exits DEFECT too (main)."""
     try:
-        rows, files, anth = read_inputs(layout, top, record, history)
+        rows, files, anth, _removed, _refusals = read_inputs(layout, top, record, history, copy_sources=copy_sources)
     except Unreadable as e:
         print("made_from.py --check: refusing the check: %s" % e)
         return REFUSED
@@ -1258,7 +2342,8 @@ def check(layout, top, record, history):
     try:
         with tempfile.TemporaryDirectory(prefix="made_from-check-") as tmp:
             outs = [os.path.join(tmp, "run%d.tsv" % i) for i in (1, 2)]
-            procs = [generate(layout, top, history, out) for out in outs]   # at once: the check takes one run's time
+            # at once: the check takes one run's time
+            procs = [generate(layout, top, history, out, *([copy_sources] if copy_sources else [])) for out in outs]
             ends = [proc.communicate()[1] for proc in procs]
             for out, proc, err in zip(outs, procs, ends):   # a defect of this code first: the check fails closed
                 if proc.returncode == DEFECT:
@@ -1332,38 +2417,51 @@ def check(layout, top, record, history):
 
 
 NAMED = "made from (named origin)"   # the decision of a file made from the origin it names (licensed_in_order)
-# licensed_in_order decides again, when a file joins the licensed files, only the undecided files that share a
-# distinctive line with it (Unit.best and Unit.run read no source that shares none) or whose history row names it.
+# the decision of a file made from its best source by a copy in another unit, which it names by its unit, <p>/<h>, and
+# its path there (licensed_in_order's by_copy; the module docstring, "Copies in other units")
+COPY_IN = "made from (copy in proofs/%s/%s)"
+# licensed_in_order decides again, when a file joins the licensed files, only the undecided files that hold a hash of
+# it that is not base (the rule reads no source that holds none: top_source, longest_run) or whose history row or
+# named origin names it.
 # False decides every undecided file again at each step: the same rows, more slowly, the run to compare it with.
 SHORTCUT = True
 
 
-def licensed_in_order(u, files, layout, bare, history, born, shortcut):
+def licensed_in_order(u, files, layout, bare, history, born, shortcut, removed=None, refusals=None):
     """Decide the files a run decides (files, a list in any order, read in that order and never sorted: the result
     does not depend on it, every choice is made by numbers and paths), one file at a time, the strongest first:
 
     1. The licensed files, A, start as those with Anthropic's copyright line before the run (u.anthropic, after the
-       tag pass), each with the licence lines it gives a file made from it (source_licence).
+       tag pass), each with the licence lines it gives a file made from it (source_licence).  Apart from A, each origin
+       of another fuzz target that a file names (named_origins: it carries Anthropic's copyright line before the run)
+       has its licence lines too (far, keyed by its Far: A, keyed by the unit's paths, can hold a file spelled alike,
+       which is another file): a file takes it as it takes an origin in A, and it never joins A, so it is a source for
+       no other file and no file waits for it.
     2. Cascade, until nothing changes, over the undecided files not left bare (bare), each by its claim (claim): a file
        whose history row (history) waits and names a file of A is `made from (history)`; a file whose history row's
        wait failed (4) and that names no origin is `made from (history)` when A holds its history source; a file with
-       no history row whose named origin (named_origins) is in A is `made from (named origin)`.  A file whose history
-       row's wait failed and that names an origin is deferred (deferred): when no other file is left to join, each
-       deferred file is decided against that one A (either), by its history source when A holds it, else by its named
-       origin when A holds it, and the cascade goes on with the files that name the files decided.  Each file decided
-       joins A; a deferred file that neither source decides stays undecided.
+       no history row whose named origin (named_origins) is in A, or is of another fuzz target, is `made from (named
+       origin)`.  A file whose history row's wait failed and that names an origin is deferred (deferred): when no other
+       file is left to join, each deferred file is decided against that one A (either), by its history source when A
+       holds it, else by its named origin when A holds it (or it is of another fuzz target), and the cascade goes on
+       with the files that name the files decided.  Each file decided joins A; a deferred file that neither source
+       decides stays undecided.
     3. Rule: each undecided file open to the rule (no named origin it waits for, not left bare, no history row that
-       waits) takes the rule's decision (Unit.best, then Unit.run) against the files of A that the age test (born) lets
-       be its source.  Of those it finds `made from`, the one with the largest held_d, then the largest held, then the
-       first path, joins A with that decision.  Back to 2.
-    4. Stall: when 3 finds none, each history row that still waits fails: 2 decides its file as one whose wait failed,
-       and a file that names no origin is open to the rule as well; back to 2.  When none waits, each file not decided
-       that waits for its named origin stops waiting for it when the origin is a tagged file (one that --apply gives
-       the MIT tag, after which it names no origin), or when the file is on a cycle of named origins (named_origins:
-       the first file of a cycle that joins A cannot take its origin) of which A holds no file and no file is tagged
-       (may_stop): one not left bare is open to the rule, and 2 still decides it if its origin, or its history source,
-       joins A while it is undecided; one left bare takes at the end what 5 gives it.  A file of a cycle waits again
-       once A holds a file of its cycle.  Back to 3.  When there is none, the run ends.
+       waits) takes the rule's decision (top_source, then longest_run) against the files of A that the age test (born)
+       lets be its source.  Of those it finds `made from`, the one with the largest held_distinctive, then the largest
+       held, then the first path, joins A with that decision.  Back to 2.  When it finds none, every file open to the
+       rule that it finds written here or borderline and that takes the decision of a copy in another unit (by_copy:
+       its best source is in A, and a copy of u.copies has its lines of code and a source with that source's) is
+       decided at once, all against this one A, each row read before any of them joins: each is made from its best
+       source, `made from (copy in proofs/<p>/<h>/<path>)` with the rule's counts, and they all join A.  Back to 2.
+    4. Stall: when 3 finds neither, each history row that still waits fails: 2 decides its file as one whose wait
+       failed, and a file that names no origin is open to the rule as well; back to 2.  When none waits, each file not
+       decided that waits for its named origin stops waiting for it when the origin is a tagged file (one that --apply
+       gives the MIT tag, after which it names no origin), or when the file is on a cycle of named origins
+       (named_origins: the first file of a cycle that joins A cannot take its origin) of which A holds no file and no
+       file is tagged (may_stop): one not left bare is open to the rule, and 2 still decides it if its origin, or its
+       history source, joins A while it is undecided; one left bare takes at the end what 5 gives it.  A file of a
+       cycle waits again once A holds a file of its cycle.  Back to 3.  When there is none, the run ends.
     5. End: each file still undecided takes its history source when the final A holds it, else its named origin when
        the final A holds it (either; only a file left bare, which 2 passes over, can have one of them in A then, and
        its history row's wait can stand to the end, since a file left bare never stalls); its history decision names
@@ -1375,82 +2473,194 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
        takes `left bare`, or `left bare (overrules <what 2 to 5 give it>)`, against the final A, and never joins A.
 
     A file joins A with a source already in A and is not decided again, so no chain of sources returns to a file of
-    the chain, and each ends at a file with Anthropic's lines before the run.  An undecided file that is not deferred
-    has at most one claim at any moment, and the deferred files are decided together against one A, so no decision
-    depends on the order of the files.  shortcut: SHORTCUT.
-    (result {file: (held, held_d, lines of code, share, source, decision)}, taken {file made from: the licence lines
-    written at its top}, written {file made from: its text as written}, reasons {file: the reason of left-bare.tsv its
-    line carries}, (files licensed by named origin, by history, by the rule, steps))."""
+    the chain, and each ends at a file with Anthropic's lines before the run; a file a copy decides keeps that decision.
+    An undecided file that is not deferred has at most one claim at any moment, the deferred files are decided together
+    against one A, and so are the files that copies decide at a fixpoint of the rule (two files with one copy are each
+    made from their own best source, never from each other), so no decision depends on the order of the files.
+    shortcut: SHORTCUT.  removed: the removed and replaced words of --copy-sources ({file: ([(kind, word)], [(kind,
+    word, replacement)])}: copy_sources_of), with which a file's licence lines taken from its source are read
+    (carried); refusals: the Refusals of --apply's --publication-matcher, which check those lines and the `made from`
+    line.  Each None without its option.
+    (result {file: (held, held_distinctive, lines of code, share, source, decision)}, taken {file made from: the licence
+    lines written at its top, its `made from` line last when it takes one}, written {file made from: its text as
+    written}, reasons {file: the reason of left-bare.tsv its line carries}, sentences {file made from that takes a
+    `made from` line: that line}, (files licensed by named origin, by history, by the rule, by a copy in another unit,
+    steps))."""
     older = lambda q, p: not (q in born and p in born and born[q] > born[p])   # the rule's age test
-    origins, cycle = named_origins(u, files, layout.unit)
+    origins, cycle = named_origins(u, files)
     lic = {q: source_licence(u.files[q]) for q in sorted(u.anthropic)}   # A: each file's lines, copied whole
-    licensed = sorted(lic)   # A's paths in path order: the rule's candidate sources
-    result, taken, written, reasons, ruled, failed = {}, {}, {}, {}, {}, set()
+    # the origins of other fuzz targets, kept apart from A: what a file made from one takes (Unit.far).  Each is a Far,
+    # and a file of the unit can be spelled as one, so they are told from the unit's by their type, not by u.files
+    far = {o: source_licence(u.far[o]) for o in sorted({o for o in origins.values() if isinstance(o, Far)})}
+    result, taken, written, reasons, sentences, ruled, failed = {}, {}, {}, {}, {}, {}, set()
     counts = collections.Counter()
     waiters = collections.defaultdict(list)   # a file -> the files whose history row or named origin names it
-    near = collections.defaultdict(list)      # a distinctive line -> the files to decide that hold it (shortcut)
+    near = collections.defaultdict(list)      # a hash that is not base -> the files to decide that hold it (shortcut)
+    holders = collections.defaultdict(list)   # a hash that is not base -> the files of A that hold it, as they joined
     released = set()   # the files that stopped waiting for an origin not in A, a tagged one or one of a cycle (step 4)
+    # A's index, kept only at the hashes that are not base of the files to decide (wanted): the rule reads it at those
+    # alone (top_source, longest_run), and a file that joins A is one of those files, so an entry at another hash of a
+    # file of A would never be read.  Unit.base, which nonbase reads, counts the base over every file of the unit
+    wanted = {h for p in files for h in u.nonbase(p)}
+    for q in sorted(lic):
+        for h in u.hashes(q) & wanted:
+            holders[h].append(q)
     for p in files:
         for source in (history.get(p), origins.get(p)):
-            if source is not None:
+            # a file of another fuzz target never joins A, so no file waits for it; kept here, it would be woken by a
+            # file of the unit spelled alike that joins A
+            if source is not None and not isinstance(source, Far):
                 waiters[source].append(p)
         if shortcut:
-            for line in dict.fromkeys(u.dist(p)):   # each of its lines once, in their first order
-                near[line].append(p)
+            for h in u.nonbase(p):
+                near[h].append(p)
+
+    def top_source(p):
+        """(held, held_distinctive, source): p's best source among the files of A that its age test lets be its source,
+        the one that holds the most of p's hashes that are not base (held_distinctive); on a tie the most of its hashes
+        (held, base ones included), then the twin's X.v, then the file of the same name, then path order.  (0, 0, None)
+        when none holds MIN_F of them.  Only the files of A that hold such a hash are read (holders)."""
+        shared = collections.Counter(q for h in u.nonbase(p) for q in holders.get(h, ()))
+        top = max((n for q, n in shared.items() if older(q, p)), default=0)
+        if top < MIN_F:
+            return 0, 0, None
+        tied = [q for q, n in sorted(shared.items()) if n == top and older(q, p)]
+        held = {q: len(u.hashes(p) & u.hashes(q)) for q in tied}
+        most = max(held.values())
+        ties = [q for q in tied if held[q] == most]
+        twin, name = twin_of(p, ties), p.rsplit("/", 1)[-1]
+        return most, top, twin or next((q for q in ties if q.rsplit("/", 1)[-1] == name), ties[0])
+
+    def longest_run(p):
+        """(N, source): the largest N of a run of p's sequence (its fingerprints that are not base, in position order:
+        Unit.sequence) against a file of A that its age test lets be its source, and that file, the first path of those
+        with the largest; (0, None) when none reaches RUN_F.  A run is a series of entries in a row whose hashes the
+        file holds, as long as it goes, and its N the number of distinct hashes among them: a hash repeated in a row
+        counts once, so one hash in a row is a run of 1, as a file that repeats one run of tokens is no copy of a source
+        that holds it."""
+        seq = u.sequence(p)
+        at = collections.defaultdict(list)   # a file of A -> the positions of p's sequence whose hashes it holds
+        for i, h in enumerate(seq):
+            for q in holders.get(h, ()):
+                at[q].append(i)
+        out = (0, None)
+        for q in sorted(at):
+            if not older(q, p):
+                continue
+            top, run = 0, set()
+            for j, i in enumerate(at[q]):
+                if not (j and at[q][j - 1] == i - 1):
+                    run.clear()   # a position that does not follow the one before it starts a run
+                run.add(seq[i])
+                top = max(top, len(run))
+            if top > out[0]:
+                out = (top, q)
+        return out if out[0] >= RUN_F else (0, None)
 
     def rule(p):
         """The rule's decision for p against the files of A its age test lets be its source, kept until a file that
-        shares a distinctive line with p joins A."""
+        holds a hash of p that is not base joins A: no other file can be its best source or the source of its run."""
         if p in ruled:
             return ruled[p]
-        m = len(u.code(p))
-        srcs = {q: lic[q] for q in licensed if older(q, p)}
-        held, held_d, q = u.best(p, srcs)
-        share = held / m if m else 0.0
-        if q and held_d >= HELD_D:
+        held, distinctive, q = top_source(p)
+        mine = len(u.nonbase(p))
+        share = distinctive / mine if mine else 0.0
+        if q and distinctive >= HELD_F:
             decision = "made from (block)"
         elif q and share >= SHARE:
             decision = "made from (share)"
         else:
-            run, rq = u.run(p, srcs)
+            run, rq = longest_run(p)
             if rq:
                 ruled[p] = against(p, rq, "made from (run of %d)" % run)
                 return ruled[p]
-            decision = ("borderline: written here" if q and (share >= BORDER or held_d >= HELD_D // 2)
+            decision = ("borderline: written here" if q and (share >= BORDER or distinctive >= HELD_F // 2)
                         else "written here")
-        ruled[p] = (held, held_d, m, share, q, decision)
+        ruled[p] = (held, distinctive, len(u.code(p)), share, q, decision)
         return ruled[p]
 
     def against(p, q, decision):
-        """The row of p made from q with decision, held and held_d counted against q whatever their size: q is the
-        source its history row or its named origin gives (no score, no age test), or the source of a run."""
-        held, held_d, m = u.lcs("code", p, q), u.lcs("dist", p, q), len(u.code(p))
-        return held, held_d, m, held / m if m else 0.0, q, decision
+        """The row of p made from q with decision, held, held_distinctive and share counted against q whatever their
+        size: q is the source its history row or its named origin gives (no score, no age test; an origin of another
+        fuzz target among them, measured as a file of the unit is: Unit.far), or the source of a run."""
+        mine, theirs = u.nonbase(p), u.hashes(q)
+        distinctive = sum(1 for h in mine if h in theirs)
+        return (len(u.hashes(p) & theirs), distinctive, len(u.code(p)), distinctive / len(mine) if mine else 0.0, q,
+                decision)
 
     def by_history(p):
+        """The decision of p made from its history source: it names p's origin too when that is another file.  The
+        source of a history row is a path of the unit, so an origin of another fuzz target spelled as it is (Far) is
+        another file."""
         o = origins.get(p)
-        return "made from (history)" if o in (None, history[p]) else "made from (history; it names %s)" % o
+        same = o is None or (not isinstance(o, Far) and o == history[p])
+        return "made from (history)" if same else "made from (history; it names %s)" % o
+
+    def by_copy(p):
+        """The row of p, a file open to the rule at its fixpoint, made from its best source by a copy in another unit
+        (the module docstring, "Copies in other units"), or None.  The rule finds p written here or borderline against
+        A, its best source q, which its row names, is a file of A (one with Anthropic's copyright line in its first
+        HEADER_LINES lines before the run, u.anthropic, or one the run licensed, whose text as written holds that line
+        there), and a copy in another unit has p's lines of code and a source with q's (u.copies, code_key).  The row
+        keeps the rule's counts and source, and names the first such copy in the order of the string <p>/<h> of its
+        unit, then of its path, the order u.copies keeps.  A row of this decision is no copy for any file (RULE).  Where
+        the loop calls it, the rule's fixpoint, the rule finds no file open to it made from a source, so the test that
+        its row is written here or borderline always holds there: it is kept so that this states R7 on its own.  A best
+        source that is not in A, or none (None, which is in no A), fails (c)."""
+        row, mine = rule(p), u.copies.get(u.code_key(p), ())
+        q = row[4]
+        if not mine or row[5] not in REGENERABLE or q not in lic:
+            return None
+        theirs = u.code_key(q)
+        for unit, path, source in mine:
+            if source == theirs:
+                return row[:5] + (COPY_IN % (unit, path),)
+        return None
 
     def join(p, row):
         """p is decided made from the source of row and joins A; the files whose history row or origin names it."""
         result[p] = row
         q = row[4]
-        # a comment of the file's own that is exactly one the source gives above it is not written again: it stands
-        # once, as the source's; the file's body below stays as it is
-        taken[p] = lic[q] + [x for x in own_lines(u.files[p]) if x not in lic[q]]
-        if row[5] != NAMED:   # a file made from its named origin takes the origin's lines and no sentence
+        lines = far[q] if isinstance(q, Far) else lic[q]   # an origin of another fuzz target, or a file of A
+        # the file's own `Modified by` lines, wherever they stand among its opening comments, go under the lines it
+        # takes (own_and_rest), and one that is exactly a comment of those lines is not written again; its other
+        # comments and its code stay as they are, below
+        own, rest = own_and_rest(u.files[p])
+        apart = [x for x in own if x not in lines]
+        lines, own = taken_lines(lines, own, removed.get(p) if removed else None)
+        if refusals is not None:
+            for x in lines:
+                refusals.check(p, x)
+        taken[p] = lines + own
+        # then the one `made from` line: a file made from a file of A by the rule or its history row takes the line of
+        # that source; one made from its named origin in the unit takes none (Named origins); one made from its named
+        # origin in another fuzz target takes the line far_sentence gives, when it gives one: when its code differs from
+        # the origin's and no `Modified by` comment of the file's own names the origin after `copied from` or `Relocated
+        # from`.  far_sentence reads the file's own lines that the origin's lines do not hold, as they were before
+        # carried, so that a line of the origin's own that names the origin, which the file takes and may carry too,
+        # holds nothing back, and an own line that carried puts in the place of one of the origin's lines counts as
+        # the file's, with the record as without it
+        if row[5] != NAMED:
             n, mm, k, kinds = u.describe(p, q)
-            taken[p].append(sentence("%s/%s" % (layout.logical, q), kinds, n, mm, k))
-        written[p] = "\n".join(taken[p]) + "\n" + licence_comments(u.files[p])[1]
+            said = sentence("%s/%s" % (layout.logical, q), kinds, n, mm, k)
+        else:
+            said = far_sentence(u, p, q, apart) if isinstance(q, Far) else None
+        if said is not None:
+            if refusals is not None:
+                refusals.check(p, said)
+            taken[p].append(said)
+            sentences[p] = said
+        written[p] = "\n".join(taken[p]) + "\n" + rest
         # what p gives a file made from it: the licence comments among the opening comments of p as it is written
-        # (source_licence), the rule of a source this run does not write.  taken[p] alone would leave out p's own
-        # `Modified by` lines that stay in its body, below a note or below line 10
+        # (source_licence), the rule of a source this run does not write.  taken[p] alone would leave out a licence
+        # comment of p's body other than its own `Modified by` lines, a copyright or a tag below a note or line 10
         lic[p] = source_licence(written[p])
-        bisect.insort(licensed, p)
+        for h in u.nonbase(p):   # p is a candidate source of each file that holds a hash of it that is not base
+            holders[h].append(p)
         if shortcut:
-            for line in u.dist(p):
-                for h in near.get(line, ()):
-                    ruled.pop(h, None)
+            for h in u.nonbase(p):
+                for x in near.get(h, ()):
+                    ruled.pop(x, None)
         else:
             ruled.clear()
         return waiters.get(p, [])
@@ -1469,10 +2679,20 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
             return True
         return p in cycle and not any(q in lic or tagged(u.files[q]) for q in cycle[p])
 
+    def licensed(o):
+        """The origin o carries Anthropic's lines: an origin of another fuzz target (far, a Far), which carried them
+        before the run and never joins A, or a file of A; never the one for the other, though spelled alike."""
+        return o in far if isinstance(o, Far) else o in lic
+
     def waits_for_origin(p):
-        """p names an origin that A does not hold, and has not stopped waiting for it at a stall, or waits again
+        """p names an origin that is not licensed, and has not stopped waiting for it at a stall, or waits again
         (may_stop, step 4)."""
-        return p in origins and origins[p] not in lic and not (p in released and may_stop(p))
+        return p in origins and not licensed(origins[p]) and not (p in released and may_stop(p))
+
+    def open_to_rule(p):
+        """p is open to the rule (step 3): undecided, not left bare, waiting for no named origin, and with no history
+        row that waits."""
+        return p not in result and p not in bare and not waits_for_origin(p) and not waits(p)
 
     def deferred(p):
         """p's history row's wait failed and p names an origin: a cascade defers p until no other file is left to
@@ -1480,14 +2700,14 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
         return p in failed and p in origins
 
     def either(p):
-        """(source, decision) of p's history row when A holds its source, else of p's named origin when A holds that,
+        """(source, decision) of p's history row when A holds its source, else of p's named origin when it is licensed,
         else None.  Its three callers: claim, for a file not deferred, unless its history row waits for a source that
         A does not hold (claim relies on this order, history first: a row that waits decides its file once A holds its
         source, whatever its named origin); cascade, for each deferred file (step 2); and given, for a file still
         undecided at the end (step 5)."""
         if history.get(p) in lic:
             return history[p], by_history(p)
-        return (origins[p], NAMED) if origins.get(p) in lic else None
+        return (origins[p], NAMED) if licensed(origins.get(p)) else None
 
     def claim(p):
         """(source, decision) that decides p, a file not deferred, in a cascade against A, or None: while p's history
@@ -1531,7 +2751,7 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
         steps += 1
         pick = None
         for p in files:
-            if p in result or p in bare or waits_for_origin(p) or waits(p):
+            if not open_to_rule(p):
                 continue
             row = rule(p)
             if row[5].startswith("made from") and (pick is None or (-row[1], -row[0], p) < pick[0]):
@@ -1539,6 +2759,15 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
         if pick:
             counts["rule"] += 1
             cascade(join(pick[0][2], pick[1]))
+            continue
+        # the rule's fixpoint: every file open to it that a copy in another unit decides (by_copy), each row read
+        # against this one A before any of them joins, so that two files with one copy are each made from their own
+        # best source and not from each other, and no order of the files changes a row; then they all join A, and the
+        # rule may find other files made from them.  A file decided so is not decided again
+        copied = [(p, row) for p, row in ((p, by_copy(p)) for p in files if open_to_rule(p)) if row]
+        if copied:
+            counts["copy"] += len(copied)
+            cascade([x for p, row in copied for x in join(p, row)])
             continue
         stalled = [p for p in files if p not in result and p not in bare and waits(p)]
         if stalled:
@@ -1561,7 +2790,7 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
         """What steps 2 to 5 give p against the final A, and the reason of left-bare.tsv its line carries, if any."""
         c = either(p)
         o = origins.get(p)
-        if c and o is not None and o not in lic and tagged(u.files[o]):
+        if c and o is not None and not licensed(o) and tagged(u.files[o]):
             # a history row decides p, and its origin is a tagged file that A does not hold: --apply gives that the
             # MIT tag, after which p names no origin, so the decision names none either
             c = c[0], "made from (history)"
@@ -1605,22 +2834,23 @@ def licensed_in_order(u, files, layout, bare, history, born, shortcut):
             result[x] = row
             if reason is not None:
                 reasons[x] = reason
-    return result, taken, written, reasons, (counts["named origin"], counts["history"], counts["rule"], steps)
+    return (result, taken, written, reasons, sentences,
+            (counts["named origin"], counts["history"], counts["rule"], counts["copy"], steps))
 
 
 def to_decide(u):
     """The tag pass, then the files a run decides.  The tag pass: in each file with Anthropic's copyright line,
     Anthropic's tag in the earlier bundle's form, `Apache-2.0`, becomes the final package's `Apache-2.0 OR MIT` (the
     release carries the final package), written into u.files; nothing else of the file changes.  The files decided
-    are then those of u.files with no licence lines (headerless), with Anthropic's tag alone (tagged) or with
-    `Modified by` lines alone (modified_only).  ({file the tag pass rewrites: its text}, the files to decide in path
-    order)."""
+    are then those of u.files with no licence lines (headerless), with Anthropic's tag alone (tagged), with `Modified
+    by` lines alone (modified_only), or that name a path in another fuzz target (names_another): those decides takes.
+    ({file the tag pass rewrites: its text}, the files to decide in path order)."""
     line2 = {}
     for p in sorted(u.anthropic):
         lic, body = licence_lines(u.files[p])
         if BUNDLE_TAG in lic:
             line2[p] = u.files[p] = "\n".join([APACHE_TAG if x == BUNDLE_TAG else x for x in lic] + [body])
-    return line2, sorted(p for p, t in u.files.items() if headerless(t) or tagged(t) or modified_only(t))
+    return line2, sorted(p for p, t in u.files.items() if decides(t, u.unit))
 
 
 def decide(layout, args):
@@ -1631,8 +2861,9 @@ def decide(layout, args):
     first)."""
     try:
         # the rows of the record --record refreshes; None without --record
-        record_rows = read_inputs(layout, args.top, args.out if args.record else None, args.history,
-                                  args.record_first_added)[0]
+        record_rows, _files, _anth, removed, refusals = read_inputs(
+            layout, args.top, args.out if args.record else None, args.history, args.record_first_added,
+            args.copy_sources, args.publication_matcher)
     except Unreadable as e:
         print("made_from.py: refusing the run: %s" % e, file=sys.stderr)
         sys.exit(REFUSED)
@@ -1650,19 +2881,22 @@ def decide(layout, args):
     history = history_of(args.history) if args.history else {}
     bare = left_bare(args.top, u.files, layout)   # the files this unit declares carry no licence lines on purpose
     born = first_added(args.top, layout)
-    result, taken, written, reasons, (by_origin, by_history, by_rule, steps) = licensed_in_order(
-        u, heads, layout, bare, history, born, SHORTCUT)
-    print("licensed in this run, one file at a time: %d by named origin, %d by history, %d by the rule, in %d step(s)"
-          % (by_origin, by_history, by_rule, steps), file=sys.stderr)
+    result, taken, written, reasons, sentences, (by_origin, by_history, by_rule, by_copy, steps) = licensed_in_order(
+        u, heads, layout, bare, history, born, SHORTCUT, removed, refusals)
+    print("licensed in this run, one file at a time: %d by named origin, %d by history, %d by the rule, %d by a copy "
+          "in another unit (those of one step at once), in %d step(s)" % (by_origin, by_history, by_rule, by_copy,
+                                                                           steps), file=sys.stderr)
     rows, writes, bad = [], {}, []
     for p in heads:
-        held, held_d, m, share, q, decision = result[p]
-        body = licence_comments(u.files[p])[1]   # the file without its own licence comments; a headerless file whole
+        held, distinctive, m, share, q, decision = result[p]
+        lead, body = licence_comments(u.files[p])   # its own licence comments, and the rest: a headerless file whole
         # the reason its row of left-bare.tsv gives, for a file left bare (nothing is written to it: it is headerless,
         # and its decision is no `made from`) or for the origin left bare whose decision the file takes
         line = reasons.get(p, "")
         if decision.startswith("made from"):
-            line = "-" if decision == NAMED else taken[p][-1]   # the lines of a named origin hold no sentence
+            # the one `made from` line the file takes (licensed_in_order's join), or `-` for a file made from its named
+            # origin that takes none: one of the unit, or one of another fuzz target that far_sentence gives none
+            line = sentences.get(p, "-")
             new = written[p]
             # lint reads the copyright and the tag in the first HEADER_LINES lines of the file as written (a comment
             # of several lines counts each of its lines); `Modified by` lines may go on below, a source's among them
@@ -1674,9 +2908,9 @@ def decide(layout, args):
                 bad.append(p)
             writes[p] = new
         elif tagged(u.files[p]):
-            writes[p] = "\n".join([MIT_TAG] + own_lines(u.files[p]) + [body])   # written here: the repository's MIT
+            writes[p] = "\n".join([MIT_TAG] + lead[1:] + [body])   # written here: the repository's MIT
             decision += " (Apache-2.0 OR MIT tag becomes MIT)"
-        rows.append((p, held, held_d, m, "%.3f" % share, q or "-", decision, line))
+        rows.append((p, held, distinctive, m, "%.3f" % share, q or "-", decision, line))
     for p, new in line2.items():
         writes[p] = new
         rows.append((p, "-", "-", "-", "-", "-", "Anthropic-licensed: tag Apache-2.0 becomes Apache-2.0 OR MIT", ""))
@@ -1693,6 +2927,9 @@ def decide(layout, args):
     if bad:
         sys.exit("made_from.py: the licence lines would change the code of, or not fit in the first %d lines of, or "
                  "hold no Anthropic copyright line for: %s" % (HEADER_LINES, " ".join(bad)))
+    if refusals is not None and refusals.refused:
+        sys.exit("made_from.py: refusing to write a line with words that the publication matcher %s refuses: %s"
+                 % (refusals.path, "; ".join("%s takes %s: %s" % r for r in refusals.refused)))
     if args.record:
         # A run gives a row only for the files it decides, so its rows are not the record.  A refresh keeps the rows of
         # the record that no run gives again -- what --apply wrote, and what some other change stamped since -- for the
@@ -1799,9 +3036,10 @@ def decide(layout, args):
             with open(os.path.join(args.top, layout.root_dir, p), "w", encoding="utf-8", newline="") as f:
                 f.write(new)
     counts = collections.Counter(r[6] for r in rows)
-    print("files decided: %d (no licence lines, Anthropic's tag alone, or Modified by lines alone); "
-          "Anthropic-licensed: %d; %s; %d files %s%s"
-          % (len(heads), len(u.anthropic), "; ".join("%s: %d" % kv for kv in sorted(counts.items())), len(writes),
+    print("files decided: %d (no licence lines, Anthropic's tag alone, Modified by lines alone, or a path named in "
+          "another fuzz target; %d files of other fuzz targets read); Anthropic-licensed: %d; %s; %d files %s%s"
+          % (len(heads), len(u.far), len(u.anthropic), "; ".join("%s: %d" % kv for kv in sorted(counts.items())),
+             len(writes),
              "written" if args.apply else "to write (no --apply)",
              "; %d rows kept of files that carry licence lines" % (len(given) - len(rows)) if args.record else ""))
 
@@ -1831,8 +3069,10 @@ UNIT_PATH = "projects/<p>/<h>/proofs/provenance/evidence/licence/made_from.py"
 DATA = ("DONORS", "HISTORY")
 DONOR = re.compile(r"[^/\s]+/[^/\s]+")
 CODING = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)")   # a coding declaration: PEP 263's regular expression
-# the exit code of a refused unit file, of a fixed block that cannot load this file, and of an input of a run or of
-# --check that is missing or cannot be read, or of oft lint's lexer when it does not load (read_inputs)
+# the exit code of a refused unit file, of a fixed block that cannot load this file, of an input of a run or of
+# --check that is missing or cannot be read, of oft lint's lexer or the publication matcher when it does not load
+# (read_inputs), of a matcher that fails on a line or gives no list of (word, kind) (Refusals.check), and of --check
+# when no .v file of the unit outside provenance carries Anthropic's copyright line (check)
 REFUSED = 4
 # the exit code of --check when the record names no path twice and differs from a run only in drift: every row that
 # differs is one a run gives again (given_again), and none of them names a path that the record holds in a row that is
@@ -2027,6 +3267,18 @@ def command_line(layout):
     ap.add_argument("--history", help="TSV: path, source (paths under %s/); with --check, default %s"
                                       % (layout.root_dir, layout.history or "none"))
     ap.add_argument("--apply", action="store_true", help="write the files the run decides")
+    ap.add_argument("--copy-sources", metavar="FILE",
+                    help="the record of each copy's source and of the words removed from its carried lines or "
+                         "replaced there: a file's own line that is its source's line with the words the record "
+                         "names for it taken out or replaced stands in its place, when the file carries the line "
+                         "that says so (the module docstring, \"Removed words\"); with --check, given to each run.  "
+                         "Without it no word is taken out")
+    ap.add_argument("--publication-matcher", metavar="FILE",
+                    help="with --apply: a Python module that defines refused(text), the words of a text that a "
+                         "publication check refuses, as [(word, kind)]; a line that a file takes from its source, or "
+                         "its made-from line, that holds such a word refuses the run with exit 1, naming the file, "
+                         "the line and the words; a matcher that does not load, or fails on a line or gives no list "
+                         "of (word, kind), exits 4.  Without it no word is refused")
     ap.add_argument("--record-first-added", action="store_true",
                     help="write first-added.tsv from the git history of the checkout at --top (every .v file of the "
                          "unit), then decide as usual")
@@ -2040,19 +3292,29 @@ def command_line(layout):
                          "cannot be read, is killed by a signal, or refuses), 3 it names no path twice and differs "
                          "only in rows a run gives again, none for a file that the record holds in a row of another "
                          "kind (the rows printed; --record brings it up to date), 4 an input is missing or cannot be "
-                         "read, or oft lint's lexer does not load, 5 a defect of this generator (a run or the check "
-                         "stops on a fault or an uncaught exception, a run exits 0 and writes no OUT or an OUT that is "
-                         "not UTF-8, or the two runs differ)")
+                         "read (a --copy-sources record not of its form among them), oft lint's lexer does not load, "
+                         "or no .v file of the unit outside provenance holds Anthropic's copyright line, 5 a defect of "
+                         "this generator (a run or the check stops on a fault or an uncaught exception, a run exits 0 "
+                         "and writes no OUT or an OUT that is not UTF-8, or the two runs differ)")
     args = ap.parse_args()
+    # the top resolved once, with os.path.realpath, for --check and for a run alike (each run of --check, given it as
+    # --top, resolves it to the same string): every path of the checkout that a run measures (too_long) and reads is
+    # then one string from the root of the file system, so that a run from the top through a symbolic link, whose "."
+    # is the folder the link leads to, and --check of the unit file through that link read each path alike.  The
+    # record's rows stay relative.  OUT, RECORD, --history, --copy-sources and
+    # --publication-matcher are the paths given, relative to the current folder
+    if args.publication_matcher and not args.apply:
+        ap.error("--publication-matcher is read only by --apply's refusal: it takes --apply")
     if args.check:
         if args.apply or args.record_first_added or args.record:
             ap.error("--check writes no file of the tree: it takes no --apply, --record or --record-first-added")
-        top = args.top or layout.top
+        top = os.path.realpath(args.top or layout.top)
         history = args.history or (os.path.join(top, layout.history) if layout.history else None)
-        sys.exit(check(layout, top, args.out or os.path.join(top, layout.record), history))
+        sys.exit(check(layout, top, args.out or os.path.join(top, layout.record), history,
+                       args.copy_sources and os.path.abspath(args.copy_sources)))
     if not args.out:
         ap.error("the TSV to write is required (or --check)")
-    args.top = args.top or "."
+    args.top = os.path.realpath(args.top or ".")
     decide(layout, args)
 
 

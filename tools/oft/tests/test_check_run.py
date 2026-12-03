@@ -8,13 +8,14 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from unittest import mock
 
 from oft import __main__ as cli
 from oft import check_run, classify, keys, prove, symbols
-from oft.tests.helpers import tree
+from oft.tests.helpers import Tree, TreeCopy, bytecode_env, ready_for_copies
 from oft.tests.test_contracts import LIB, contract_repo, put_row
 from oft.tests.test_keys import TOOLS, UNIT, commit
 
@@ -96,7 +97,8 @@ def github(status=201, reply=None, headers=None, mode=None, replies=None):
     server.reply = (status, headers or {}, created("example/libreac", SHA) if reply is None else reply)
     server.replies = {"/repos/%s/check-runs" % repo: (s, {}, created(repo, SHA, 4242 + i) if r is None else r)
                       for i, (repo, (s, r)) in enumerate((replies or {}).items())}
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    # serve_forever looks for shutdown() each poll_interval; its default, 0.5 s, made every exit wait that long
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
     thread.start()
     try:
         yield server, "http://127.0.0.1:%d" % server.server_address[1]
@@ -479,22 +481,100 @@ def posted(check_id, repo, sha, conclusion="success", title="0 contracts need wo
             "https://github.com/%s/runs/%d\n" % (check_id, repo, sha, conclusion, title, repo, check_id))
 
 
-class PostCheck(unittest.TestCase):
+class OftChildren:
+    """A test class whose tests run tools/oft in Python children: `python -B -m oft` (PostCheckCase), or
+    tools/oft/ci/prove-pr, which imports oft, and the ./oft that ./theorem runs (test_prove_pr.Driver).  Two things are
+    made once a class, in setUpClass, rather than by each test:
+    - the tree they run over (prepare, a function of a fresh tree() that makes it and returns what the tests take from
+      it, the class's `made`): each test, and each case of a test that takes a tree of its own, runs in a copy of it of
+      its own (tree_copy), which it may write, made ready for its copies as test_keys.Prepared makes its trees
+      (ready_for_copies): a copy of contract_repo's tree takes 0.12 to 0.19 s in the 4-CPU pod, where tree() and
+      contract_repo take 0.5 s;
+    - the bytecode of what those children import, in a cache of the class's own (bytecode), outside the checkout,
+      which their environment names (PYTHONPYCACHEPREFIX).  Every one of them writes no bytecode (-B, prove-pr's own
+      sys.dont_write_bytecode, ./oft's PYTHONDONTWRITEBYTECODE, and CI's for every process), so without the cache each
+      compiles tools/oft and the standard library it imports afresh: `python3 -B -m oft prove` with an argument it
+      refuses takes 1.0 s in the pod without the cache and 0.48 s with it, and prove-pr 0.82 s and 0.5 s; the tests of
+      PostCheck and PostCheckRefusedBeforeTheReport start 34 such children, and Driver's 35.
+    The class holds no test."""
+
+    # the modules the children import, which the seed imports so that their bytecode is in the cache: oft's command
+    # line (every module of tools/oft that `oft prove` and prove-pr import, the standard library's and PyYAML's with
+    # them), and idna, which ./oft imports to find that the pinned packages are there (none where it is not installed)
+    SEED = "import oft.__main__\ntry:\n    import idna\nexcept ImportError:\n    pass\n"
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        scratch = tempfile.TemporaryDirectory(prefix="oft-class-")
+        cls.addClassCleanup(scratch.cleanup)
+        cls.bytecode = os.path.join(scratch.name, "bytecode")
+        # A child that has PYTHONPYCACHEPREFIX looks there for the bytecode of every module, the standard library's
+        # too, and reads it although it writes none; so the seed, the one child that writes bytecode (bytecode_env),
+        # writes it all there.  Python keeps a module's bytecode there under the path it imports the module from: the
+        # seed takes tools/oft from where the children take it, this process's working directory or TOOLS
+        # (PYTHONPATH, prove-pr's own sys.path, ./oft's).
+        done = subprocess.run([sys.executable, "-c", cls.SEED], capture_output=True, text=True,
+                              env=bytecode_env(cls.bytecode, PYTHONPATH=TOOLS))
+        if done.returncode:
+            raise AssertionError("the seed of the bytecode cache %s failed: %s" % (cls.bytecode, done.stderr[-2000:]))
+        cls.prepared = Tree()
+        cls.addClassCleanup(cls.prepared.close)
+        cls.made = cls.prepare(cls.prepared)
+        ready_for_copies(cls.prepared)
+
+    def tree_copy(self):
+        """A copy of the class's tree, the test's or the case's own (helpers.TreeCopy), which the test closes, or
+        leaves to a `with` statement."""
+        return TreeCopy(self.prepared.root)
+
+
+class PostCheckCase(OftChildren):
     """`oft prove --post-check OWNER/REPO@SHA`: the report to stdout, and the check run on that commit, with the token
     in GH_TOKEN, at GITHUB_API_URL (GitHub's own variable for its API; https://api.github.com when unset).  Each
     --post-check and --post-check-optional is posted, the --post-check ones first, each in the order given; a refusal
     stops no other post.  The exit status is 1 when a post failed, except a --post-check-optional one that GitHub
-    refused with 403 or 404 (the App is not installed there, or may not write checks): that is a warning."""
+    refused with 403 or 404 (the App is not installed there, or may not write checks): that is a warning.
+
+    The tree of every test is a copy of contract_repo's (OftChildren), whose one commit (made) is the base and the
+    head of the change of every test but one; the report of that change, which several tests compare the command's
+    with, is made once a class, at its first use (unchanged), on the class's tree, of which each test's is a copy.
+
+    The 13 tests of these classes start 34 `python -B -m oft prove`.  With the tree made once and the children's
+    bytecode in a cache (OftChildren), 23 of those children take 0.5 s each in the pod to refuse an argument before the
+    report, and the other 11 1.4 s each with the report, and the tests took 52 to 66 s in the pod as one class while
+    other work loaded it, where a class has 60 s on CI's runner; so they are in two classes: PostCheck, the posts, 22
+    to 25 s under the same load, and PostCheckRefusedBeforeTheReport, what the command refuses before the report, 16 to
+    20 s.  The class holds no test."""
+
+    prepare = staticmethod(contract_repo)
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._unchanged = None
+
+    def unchanged(self):
+        """The report of UNIT on the class's commit against itself, made once a class, for the first test that asks."""
+        if self._unchanged is None:
+            type(self)._unchanged = prove.report(self.prepared.root, UNIT, self.made, self.made)
+        return self._unchanged
 
     def prove(self, t, *args, **env):
         return subprocess.run([sys.executable, "-B", "-m", "oft", "--root", t.root, "prove", UNIT, *args],
                               capture_output=True, text=True,
                               env=dict({k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_API_URL")},
-                                       PYTHONPATH=TOOLS, **env))
+                                       PYTHONPATH=TOOLS, PYTHONPYCACHEPREFIX=self.bytecode, **env))
+
+
+class PostCheck(PostCheckCase, unittest.TestCase):
+    """The posts of `oft prove --post-check` (PostCheckCase): the report and each check run, GitHub's refusals of a
+    post, a refusal that quotes the token, the API's URL when GITHUB_API_URL is unset or empty, and the modules that
+    import check_run.py."""
 
     def test_oft_prove_post_check_posts_the_report(self):
-        with tree() as t:
-            base = contract_repo(t)
+        with self.tree_copy() as t:
+            base = self.made
             put_row(t, "LLVMFuzzerTestOneInput", exact="1e" * 32, masked="2d" * 32, lines="fuzz/checksum.c:3-9")
             head = commit(t)
             with github() as (server, api):
@@ -509,25 +589,24 @@ class PostCheck(unittest.TestCase):
                                check_run.payload(r, SHA))])
 
     def test_a_refused_post_fails_after_the_report(self):
-        with tree() as t:
-            head = contract_repo(t)
+        with self.tree_copy() as t:
+            head = self.made
             with github(403, {"message": "Resource not accessible by integration"},
                         {"X-Accepted-GitHub-Permissions": "checks=write"}) as (_server, api):
                 done = self.prove(t, "--base", head, "--head", head, "--post-check", "example/libreac@" + SHA,
                                   GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-            self.assertEqual((done.returncode, done.stdout),
-                             (1, prove.markdown(prove.report(t.root, UNIT, head, head))))
+            self.assertEqual((done.returncode, done.stdout), (1, prove.markdown(self.unchanged())))
             self.assertEqual(done.stderr, "FAIL oft prove --post-check: POST /repos/example/libreac/check-runs: HTTP "
                                           "403: Resource not accessible by integration (the token needs "
                                           "checks=write)\n")
 
     def test_each_post_check_is_posted(self):
-        with tree() as t:
-            head = contract_repo(t)
+        with self.tree_copy() as t:
+            head = self.made
             with github(replies={"acme/proofs": (201, None), "example/libreac": (201, None)}) as (server, api):
                 done = self.prove(t, "--base", head, "--head", head, "--post-check", "acme/proofs@" + HEAD,
                                   "--post-check", "example/libreac@" + SHA, GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-            r = prove.report(t.root, UNIT, head, head)
+            r = self.unchanged()
             self.assertEqual((done.returncode, done.stdout), (0, prove.markdown(r)), done.stderr)
             self.assertEqual(done.stderr, posted(4242, "acme/proofs", HEAD) + posted(4243, "example/libreac", SHA))
             self.assertEqual([(p, b) for _m, p, _h, b in server.requests],
@@ -537,8 +616,8 @@ class PostCheck(unittest.TestCase):
     def test_a_refused_post_stops_no_other_and_fails_the_run(self):
         """Refused with 403 or 404 without --post-check-optional: a failure."""
         for status, message in ((403, "Resource not accessible by integration"), (404, "Not Found")):
-            with self.subTest(status=status), tree() as t:
-                head = contract_repo(t)
+            with self.subTest(status=status), self.tree_copy() as t:
+                head = self.made
                 with github(replies={"acme/proofs": (status, {"message": message}),
                                      "example/libreac": (201, None)}) as (server, api):
                     done = self.prove(t, "--base", head, "--head", head, "--post-check", "acme/proofs@" + HEAD,
@@ -552,23 +631,22 @@ class PostCheck(unittest.TestCase):
     def test_an_optional_post_refused_with_403_or_404_is_a_warning(self):
         """The App not installed on the code repository (404), or not allowed to write its checks (403)."""
         for status, message in ((404, "Not Found"), (403, "Resource not accessible by integration")):
-            with self.subTest(status=status), tree() as t:
-                head = contract_repo(t)
+            with self.subTest(status=status), self.tree_copy() as t:
+                head = self.made
                 with github(replies={"acme/proofs": (201, None),
                                      "example/libreac": (status, {"message": message})}) as (server, api):
                     done = self.prove(t, "--base", head, "--head", head, "--post-check-optional",
                                       "example/libreac@" + SHA, "--post-check", "acme/proofs@" + HEAD,
                                       GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
-                self.assertEqual((done.returncode, done.stdout),
-                                 (0, prove.markdown(prove.report(t.root, UNIT, head, head))), done.stderr)
+                self.assertEqual((done.returncode, done.stdout), (0, prove.markdown(self.unchanged())), done.stderr)
                 self.assertEqual(done.stderr, posted(4242, "acme/proofs", HEAD)
                                  + "WARN oft prove --post-check-optional: POST /repos/example/libreac/check-runs: HTTP "
                                    "%d: %s; no check run there\n" % (status, message))
 
     def test_an_optional_post_that_fails_otherwise_fails_the_run(self):
         for status, message in ((401, "Bad credentials"), (422, "Validation Failed"), (500, "Server Error")):
-            with self.subTest(status=status), tree() as t:
-                head = contract_repo(t)
+            with self.subTest(status=status), self.tree_copy() as t:
+                head = self.made
                 with github(replies={"example/libreac": (status, {"message": message})}) as (_server, api):
                     done = self.prove(t, "--base", head, "--head", head, "--post-check-optional",
                                       "example/libreac@" + SHA, GH_TOKEN="ghs_stand-in", GITHUB_API_URL=api)
@@ -576,31 +654,9 @@ class PostCheck(unittest.TestCase):
                                  (1, "FAIL oft prove --post-check-optional: POST /repos/example/libreac/check-runs: "
                                      "HTTP %d: %s\n" % (status, message)))
 
-    def test_post_check_without_a_token_fails_before_the_report(self):
-        with tree() as t:
-            head = contract_repo(t)
-            for flag in ("--post-check", "--post-check-optional"):
-                with self.subTest(flag=flag), github() as (server, api):
-                    done = self.prove(t, "--base", head, "--head", head, flag, "example/libreac@" + SHA,
-                                      GITHUB_API_URL=api)
-                self.assertEqual((done.returncode, done.stdout, done.stderr, server.requests),
-                                 (1, "FAIL oft prove: %s needs a token in GH_TOKEN\n" % flag, "", []))
-
-    def test_a_malformed_gh_token_fails_before_the_report_and_is_not_shown(self):
-        """Each malformed token an environment can hold (not an empty one, which is none, nor one with a NUL)."""
-        with tree() as t:
-            head = contract_repo(t)
-            for token in (k for k in MALFORMED if k and "\x00" not in k):
-                with self.subTest(token=token), github() as (server, api):
-                    done = self.prove(t, "--base", head, "--head", head, "--post-check", "example/libreac@" + SHA,
-                                      GH_TOKEN=token, GITHUB_API_URL=api)
-                    self.assertEqual((done.returncode, done.stdout, done.stderr, server.requests),
-                                     (1, "FAIL oft prove: GH_TOKEN holds whitespace, a control character or a "
-                                         "non-ASCII character; it is not shown\n", "", []))
-
     def test_a_refusal_that_quotes_the_token_does_not_show_it(self):
-        with tree() as t:
-            head = contract_repo(t)
+        with self.tree_copy() as t:
+            head = self.made
             with github(401, {"message": "Bad credentials for " + SECRET}) as (_server, api):
                 done = self.prove(t, "--base", head, "--head", head, "--post-check", "example/libreac@" + SHA,
                                   GH_TOKEN=SECRET, GITHUB_API_URL=api)
@@ -612,8 +668,8 @@ class PostCheck(unittest.TestCase):
     def test_with_no_github_api_url_the_check_goes_to_api_github_com(self):
         """GITHUB_API_URL unset or empty.  check_run.post is replaced, at the edge of the network, by a recorder that
         answers as GitHub does."""
-        with tree() as t:
-            head = contract_repo(t)
+        with self.tree_copy() as t:
+            head = self.made
             for env in ({}, {"GITHUB_API_URL": ""}):
                 with self.subTest(env=env):
                     calls = []
@@ -630,9 +686,54 @@ class PostCheck(unittest.TestCase):
                                        "--post-check", "example/libreac@" + SHA])
                     self.assertEqual((rc, calls), (0, [("example/libreac", "ghs_stand-in", "https://api.github.com")]))
 
+    def test_check_run_is_not_the_checker(self):
+        """keys.NOT_THE_CHECKER names check_run.py, so a change to it re-checks no fuzz target; that holds only while
+        a check opens it not, so oft.check, with oft.facts and oft.fetch, does not import it."""
+        self.assertTrue(keys.not_the_checker("tools/oft/check_run.py"))
+        done = subprocess.run([sys.executable, "-c", "import sys, oft.check, oft.facts, oft.fetch; "
+                               "print('oft.check_run' in sys.modules)"],
+                              capture_output=True, text=True,
+                              env=dict(os.environ, PYTHONPATH=TOOLS, PYTHONPYCACHEPREFIX=self.bytecode))
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
+
+    def test_the_report_does_not_import_the_poster(self):
+        """prove.py makes the report; the command posts it with check_run.run: no import cycle between them."""
+        done = subprocess.run([sys.executable, "-c", "import sys, oft.prove; print('oft.check_run' in sys.modules)"],
+                              capture_output=True, text=True,
+                              env=dict(os.environ, PYTHONPATH=TOOLS, PYTHONPYCACHEPREFIX=self.bytecode))
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
+
+
+class PostCheckRefusedBeforeTheReport(PostCheckCase, unittest.TestCase):
+    """What `oft prove --post-check` and --post-check-optional refuse before the report, and so post nothing
+    (PostCheckCase): no token in GH_TOKEN, a malformed one, and a commit to post on that is not OWNER/REPO@SHA with a
+    full commit id."""
+
+    def test_post_check_without_a_token_fails_before_the_report(self):
+        with self.tree_copy() as t:
+            head = self.made
+            for flag in ("--post-check", "--post-check-optional"):
+                with self.subTest(flag=flag), github() as (server, api):
+                    done = self.prove(t, "--base", head, "--head", head, flag, "example/libreac@" + SHA,
+                                      GITHUB_API_URL=api)
+                self.assertEqual((done.returncode, done.stdout, done.stderr, server.requests),
+                                 (1, "FAIL oft prove: %s needs a token in GH_TOKEN\n" % flag, "", []))
+
+    def test_a_malformed_gh_token_fails_before_the_report_and_is_not_shown(self):
+        """Each malformed token an environment can hold (not an empty one, which is none, nor one with a NUL)."""
+        with self.tree_copy() as t:
+            head = self.made
+            for token in (k for k in MALFORMED if k and "\x00" not in k):
+                with self.subTest(token=token), github() as (server, api):
+                    done = self.prove(t, "--base", head, "--head", head, "--post-check", "example/libreac@" + SHA,
+                                      GH_TOKEN=token, GITHUB_API_URL=api)
+                    self.assertEqual((done.returncode, done.stdout, done.stderr, server.requests),
+                                     (1, "FAIL oft prove: GH_TOKEN holds whitespace, a control character or a "
+                                         "non-ASCII character; it is not shown\n", "", []))
+
     def test_post_check_is_owner_repo_at_a_full_commit_id(self):
-        with tree() as t:
-            head = contract_repo(t)
+        with self.tree_copy() as t:
+            head = self.made
             for flag in ("--post-check", "--post-check-optional"):
                 for bad in ("example/libreac", "example/libreac@" + SHA[:12], "example@" + SHA, "../libreac@" + SHA,
                             "example/..@" + SHA, "example/libreac/x@" + SHA, "example/libreac@" + SHA.upper()):
@@ -640,21 +741,6 @@ class PostCheck(unittest.TestCase):
                         done = self.prove(t, "--base", head, "--head", head, flag, bad, GH_TOKEN="ghs_stand-in")
                         self.assertEqual((done.returncode, done.stdout), (2, ""))
                         self.assertIn("%s: not OWNER/REPO@SHA" % flag, done.stderr)
-
-    def test_check_run_is_not_the_checker(self):
-        """keys.NOT_THE_CHECKER names check_run.py, so a change to it re-checks no fuzz target; that holds only while
-        a check opens it not, so oft.check, with oft.facts and oft.fetch, does not import it."""
-        self.assertTrue(keys.not_the_checker("tools/oft/check_run.py"))
-        done = subprocess.run([sys.executable, "-c", "import sys, oft.check, oft.facts, oft.fetch; "
-                               "print('oft.check_run' in sys.modules)"],
-                              capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=TOOLS))
-        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
-
-    def test_the_report_does_not_import_the_poster(self):
-        """prove.py makes the report; the command posts it with check_run.run: no import cycle between them."""
-        done = subprocess.run([sys.executable, "-c", "import sys, oft.prove; print('oft.check_run' in sys.modules)"],
-                              capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=TOOLS))
-        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
 
 
 if __name__ == "__main__":

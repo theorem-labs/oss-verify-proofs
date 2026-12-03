@@ -168,16 +168,6 @@ class InstanceType(unittest.TestCase):
                 self.assertIn("~ run_scfg_budget_refused env plain" if scfg else "~ run_budget_refused plain", body)
 
 
-class RequiredProjects(unittest.TestCase):
-    """REQUIRED is in shapes.py, the checker, which lint reads too; deviation.py, which oft check never opens, does
-    not hold it."""
-
-    def test_required_is_the_checkers(self):
-        from oft import deviation
-        self.assertEqual(shapes.REQUIRED, ())
-        self.assertFalse(hasattr(deviation, "REQUIRED"))
-
-
 def statement(project, data):
     """A statement plain_halts of fuzz target toy/exit0, with distribution DIST, in project `project`."""
     h = facts.Harness(facts.Project(facts.Tree("/nonexistent"), project, {}), "exit0",

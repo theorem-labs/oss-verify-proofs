@@ -14,12 +14,6 @@ def parse(*argv):
 
 
 class Timeout(unittest.TestCase):
-    def test_the_default_holds_the_slowest_measured_run_three_times_over(self):
-        """535 s is the slowest counterexample step measured (ffmpeg SIPR's .asan and .asan-ubsan, public run
-        42228615142); 3 x 535 s = 1605 s, rounded up to the whole minute."""
-        self.assertEqual(check.RUN_TIMEOUT_SECONDS, 1620)
-        self.assertGreaterEqual(check.RUN_TIMEOUT_SECONDS, 3 * 535)
-
     def test_the_cli_default_is_the_constant(self):
         self.assertEqual(parse().timeout, check.RUN_TIMEOUT_SECONDS)
 

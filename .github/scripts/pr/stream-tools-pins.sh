@@ -10,7 +10,10 @@ set -euo pipefail
 # from that lock.  Written out here instead, the list is a second copy of the lock, and the copy
 # drifts: it pinned pytest 8.4.2 while the lock resolved 9.2.0, a major apart, under a comment
 # claiming the two agreed (the quality review of pull request 496, round 5).  Raise a version with
-# `uv lock --upgrade-package <name>` in dev/stream and this job takes it with no edit.
+# `uv lock --upgrade-package <name>` in dev/stream and this job takes it with no edit, once that
+# change is on the base: the lock is the base's (base/dev/stream), as the checker that reads these
+# tools is, since a package installed here runs in every later step of the job (a wheel's .pth file
+# runs at each start of python), the base's steps among them.
 #
 # uv itself is the one pin this file writes, because uv is what reads the lock and so cannot come out
 # of it: it resolves this repository's dependencies rather than being one of them.  It is installed
@@ -27,7 +30,7 @@ python -m pip install --quiet --require-hashes --only-binary=:all: -r "$RUNNER_T
 # group changed without `uv lock` fails the job instead of quietly installing the old list.  `--frozen`
 # alone is only the first half: measured, an unlocked `ci` dependency exports the stale set and exits 0,
 # while `--locked` exits 2 with "The lockfile at uv.lock needs to be updated" (496, round 5.2, R5-3).
-uv export --project head/dev/stream --locked --only-group ci --no-emit-project \
+uv export --project base/dev/stream --locked --only-group ci --no-emit-project \
   --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
 python -m pip install --quiet --require-hashes --only-binary=:all: \
   -r "$RUNNER_TEMP/stream-tools-requirements.txt"

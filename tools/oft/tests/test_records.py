@@ -1,12 +1,21 @@
-"""lint rule `records` (with --release): every fuzz target with a proof has a complete build record, and the record
-says what the facts say of the binaries it describes, the archives they ship in and what built them."""
+"""lint rule `records`.  On every lint, with or without --release or --changed-only (check_records_every_lint): each
+build record names the port and the archives its project.yaml pins, a port-built project with a binary archive has a
+port archive, and each port patch of a project that ships has the bytes of a patches entry that names its source (a
+fix disclosed upstream, or build glue) and follows the record's copy of the port's series.  With --release
+(check_records, check_static_asan): every fuzz target with a proof has a complete build record, and the record says
+what the facts say of the binaries it describes and what built them."""
+import contextlib
 import hashlib
 import io
 import os
+import shutil
+import tempfile
 import unittest
+from unittest import mock
 
 from oft import facts, layout, lint, port
-from oft.tests.helpers import Public, Tree, add_build_record, port_built
+from oft.tests.helpers import (FINDING, Public, Tree, add_build_record, add_findings, align_unpatched_pins, edit,
+                               entry_patch, git_repo, port_built, public_patch, recipe_built_zlib)
 from oft.tests.test_oss_verify import PORT, PORT_ASSET, add_standin
 
 UNIT = "zlib/checksum_fuzzer"
@@ -21,11 +30,29 @@ def add_proof(t, sid):
     t.write("proofs/%s/Proof.v" % sid, "Theorem holds : True. Proof. exact I. Qed.\n")
 
 
+# the copy of the port's project directory that RECORD keeps: <its provenance folder>/port/<port.path>/
+COPY = os.path.dirname(RECORD) + "/port/projects/zlib/"
+
+
+def port_record(t, unit=UNIT):
+    """Give unit, a fuzz target of zlib after helpers.port_built, a complete port record: add_build_record's, with
+    zlib's port in place of any recipe, as its project.yaml pins it (build.oss_verify, and assets.port by file, bytes
+    and sha256: Contract C1), and no patch in port.patches.  The record's path."""
+    rel = add_build_record(t, unit)
+    y = t.yaml("projects/zlib/project.yaml")
+    r = t.yaml(rel)
+    r.pop("recipe", None)   # the fixture's zlib is port-built, so add_build_record cites no recipe
+    r["port"] = dict(y["build"]["oss_verify"], asset={k: y["assets"]["port"][k] for k in lint.PIN}, patches=[])
+    t.put_yaml(rel, r)
+    return rel
+
+
 class Records(unittest.TestCase):
     def setUp(self):
         self.t = Tree()
         self.addCleanup(self.t.close)
         add_proof(self.t, UNIT + "/plain_halts")
+        recipe_built_zlib(self.t)   # Records reads a recipe-built zlib
         add_build_record(self.t)
         self.assertEqual(self.t.generate(), 0, self.t.last_output)
 
@@ -55,7 +82,9 @@ class Records(unittest.TestCase):
     def test_a_complete_record_passes_every_rule(self):
         self.assertEqual([str(f) for f in self.t.lint(release=True)], [])
 
-    def test_only_a_release_is_held_to_the_records(self):
+    def test_a_proof_with_no_build_record_fails_only_a_release(self):
+        """The parts of records that do not compare a record with its pins (check_records_every_lint, on every lint)
+        are release rules: with no record at all, only a release names the fuzz target."""
         os.remove(self.t.path(RECORD))
         self.assertEqual([str(f) for f in self.t.lint()], [])
         self.assertEqual(self.records(), [
@@ -365,7 +394,7 @@ class PortRecords(unittest.TestCase):
         add_proof(self.t, self.UNIT + "/plain_halts")
         add_build_record(self.t, self.UNIT)
         r = self.t.yaml(self.REL)
-        del r["recipe"]
+        r.pop("recipe", None)
         r["port"] = dict(PORT, asset={k: PORT_ASSET[k] for k in ("file", "bytes", "sha256")})   # Contract C1
         self.t.put_yaml(self.REL, r)
         self.assertEqual(self.t.generate(), 0, self.t.last_output)
@@ -428,6 +457,333 @@ class PortRecords(unittest.TestCase):
         found = [str(f) for f in self.t.lint(release=True) if f.rule == "records"]
         self.assertIn("records projects/standin/project.yaml: a port-built project's binary archive goes with its "
                       "port archive, and assets.port is missing", found)
+
+
+class PortPatchSources(unittest.TestCase):
+    """Each port patch of a project that ships names its source, on every lint (lint.check_records_every_lint): an
+    entry of a port record's port.patches is accepted only when a patches entry of its project.yaml has the entry's
+    bytes (the sha256 of that entry's file in the project's patches folder is the one port.patches names) and is a fix
+    disclosed upstream (reported or fixed-upstream, with a url) or build glue (not-a-defect); and port.patches names,
+    in order, the patches that the record's own copy of the port's series lists.  The match reads no finding, so a
+    public finding's patch passes through its own patches entry, with the findings or without them (the cut holds
+    none).  A project held back whole (facts.hold) is not judged.  Each refusal is a records finding on the record.
+
+    zlib is port-built, and its checksum_fuzzer has a complete port record with a copy of the port's directory."""
+    URL = "https://bugs.example.org/zlib/port-fix"
+    FIX = b"--- a/zutil.c\n+++ b/zutil.c\n@@ -1 +1 @@\n-a stand-in line\n+a stand-in fix of it\n"
+    GLUE = b"--- a/Makefile\n+++ b/Makefile\n@@ -1 +1 @@\n-CC = cc\n+CC = clang\n"
+    # the names the port gives them, in the form of zlib's port
+    FIX_NAME, GLUE_NAME = "zlib-checksum_fuzzer.0001-port-fix.patch", "zlib-checksum_fuzzer.0002-build.patch"
+
+    def setUp(self):
+        self.t = Tree()
+        self.addCleanup(self.t.close)
+        port_built(self.t, "zlib")
+        add_proof(self.t, UNIT + "/plain_halts")   # in the fixture's layout, as findings/ is: the record is RECORD
+        self.assertEqual(port_record(self.t), RECORD)
+        self.t.write(COPY + "build.sh", "make\n")
+
+    def carry(self, *patches):
+        """The record's port copy carries patches, (name, bytes) in build order: each file beside the series, which
+        lists them, and port.patches names each by file, sha256 and fuzz target, as tools/enroll writes it."""
+        for name, data in patches:
+            self.t.write(COPY + name, data, "wb")
+        self.t.write(COPY + "series", "".join(name + "\n" for name, _ in patches))
+        self.set_port(patches=[{"file": name, "sha256": hashlib.sha256(data).hexdigest(), "harness": "checksum_fuzzer"}
+                               for name, data in patches])
+
+    def set_port(self, **values):
+        """Give the record's port these values."""
+        edit(self.t, RECORD, lambda r: r["port"].update(values))
+
+    def set_entry(self, **values):
+        """Give zlib's last patches entry these values."""
+        edit(self.t, "projects/zlib/project.yaml", lambda y: y["patches"][-1].update(values))
+
+    def found(self, **kw):
+        """Each records finding of a lint, with no release unless kw gives one, as text."""
+        return [str(f) for f in self.t.lint(**kw) if f.rule == "records"]
+
+    def assertRefused(self, *phrases, **kw):
+        """The lint's one records finding names the record and holds each of phrases.  It is returned."""
+        found = self.found(**kw)
+        self.assertEqual(len(found), 1, found)
+        self.assertTrue(found[0].startswith("records %s: " % RECORD), found)
+        for phrase in phrases:
+            self.assertIn(phrase, found[0])
+        return found[0]
+
+    def test_a_reported_entry_with_a_url_and_the_bytes_is_accepted(self):
+        """And so is a fixed-upstream one, the other state of a fix disclosed upstream."""
+        entry_patch(self.t, "zlib", "port-fix", self.FIX_NAME, self.FIX, upstream="reported", url=self.URL)
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertEqual(self.found(), [])
+        self.set_entry(upstream="fixed-upstream")
+        self.assertEqual(self.found(), [])
+
+    def test_a_not_a_defect_entry_with_the_bytes_is_accepted(self):
+        entry_patch(self.t, "zlib", "port-build", self.GLUE_NAME, self.GLUE, upstream="not-a-defect")
+        self.carry((self.GLUE_NAME, self.GLUE))
+        self.assertEqual(self.found(), [])
+
+    def test_a_public_findings_entry_under_another_name_is_accepted_with_and_without_its_finding(self):
+        """The public finding's own patches entry, named by its slug, has the patch's bytes and its report's url, and
+        names a file other than the port's name for the patch."""
+        add_findings(self.t)
+        public_patch(self.t)
+        finding = self.t.yaml(FINDING + "/finding.yaml")
+        with open(self.t.path(FINDING, finding["patch"]), "rb") as f:
+            data = f.read()
+        entry = self.t.yaml("projects/zlib/project.yaml")["patches"][-1]
+        name = "zlib-checksum_fuzzer.0001-stand-in-abort.patch"
+        self.assertEqual((finding["state"], entry["id"], entry["upstream"], entry["url"]),
+                         ("public", "stand-in-abort", "reported", finding["upstream"]))
+        self.assertNotEqual(entry["file"], name)
+        self.carry((name, data))
+        self.assertEqual(self.found(), [])
+        shutil.rmtree(self.t.path("findings"))
+        self.assertEqual(self.found(), [])
+
+    def test_bytes_that_no_entry_has_are_refused(self):
+        self.carry((self.FIX_NAME, self.FIX))
+        refusal = self.assertRefused("port.patches[0] %s" % self.FIX_NAME,
+                                     "no patches entry of projects/zlib/project.yaml has its bytes")
+        with self.subTest(release=True):
+            self.assertEqual(self.found(release=True).count(refusal), 1)
+
+    def test_bytes_that_no_entry_has_are_refused_under_changed_only(self):
+        """As pr.yml's lint runs: on a committed tree, with --changed-only, after a change of the record alone."""
+        base = git_repo(self.t.root)
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertEqual({p for p in lint.changed_since(self.t.root, base)
+                          if not p.startswith(os.path.dirname(RECORD) + "/")}, set())
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertRefused("port.patches[0] %s" % self.FIX_NAME,
+                               "no patches entry of projects/zlib/project.yaml has its bytes", changed_only=base)
+
+    def test_a_reported_entry_with_no_url_is_refused(self):
+        entry_patch(self.t, "zlib", "port-fix", self.FIX_NAME, self.FIX, upstream="reported")
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertRefused("port.patches[0] %s" % self.FIX_NAME, "patches[1] %s (upstream reported, no url)"
+                           % self.FIX_NAME)
+
+    def test_an_entry_that_names_the_file_with_other_bytes_is_refused(self):
+        """A match by name would accept it: the patches entry names the port's file, and its file holds other text."""
+        entry_patch(self.t, "zlib", "port-fix", self.FIX_NAME, self.GLUE, upstream="reported", url=self.URL)
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertRefused("port.patches[0] %s" % self.FIX_NAME,
+                           "no patches entry of projects/zlib/project.yaml has its bytes")
+
+    def test_port_patches_out_of_the_series_order_are_refused(self):
+        entry_patch(self.t, "zlib", "port-fix", self.FIX_NAME, self.FIX, upstream="reported", url=self.URL)
+        entry_patch(self.t, "zlib", "port-build", self.GLUE_NAME, self.GLUE)
+        self.carry((self.FIX_NAME, self.FIX), (self.GLUE_NAME, self.GLUE))
+        self.assertEqual(self.found(), [])
+        patches = self.t.yaml(RECORD)["port"]["patches"]
+        self.set_port(patches=patches[::-1])
+        refusal = self.assertRefused("port.patches lists %s, %s" % (self.GLUE_NAME, self.FIX_NAME),
+                                     "%sseries" % COPY, "lists %s, %s" % (self.FIX_NAME, self.GLUE_NAME))
+        with self.subTest(release=True):
+            self.assertEqual(self.found(release=True).count(refusal), 1)
+        with self.subTest("the record lists no patch, and its series lists one"):
+            self.carry()
+            self.t.write(COPY + "series", self.FIX_NAME + "\n")
+            self.assertRefused("port.patches lists no patch", "%sseries" % COPY, "lists %s" % self.FIX_NAME)
+
+    def test_port_patches_with_no_series_copy_are_refused(self):
+        entry_patch(self.t, "zlib", "port-fix", self.FIX_NAME, self.FIX, upstream="reported", url=self.URL)
+        self.carry((self.FIX_NAME, self.FIX))
+        os.remove(self.t.path(COPY + "series"))
+        self.assertRefused("port.patches lists %s" % self.FIX_NAME, "no copy of the port's series",
+                           "%sseries" % COPY)
+
+    def test_a_project_held_whole_or_private_is_not_judged(self):
+        """A patch that no patches entry has: a project held back whole may carry undisclosed patches."""
+        self.carry((self.FIX_NAME, self.FIX))
+        with self.subTest(hold="a patched finding"):
+            add_findings(self.t)
+            self.assertEqual(facts.hold(facts.load(self.t.root)).held, {"zlib"})
+            self.assertEqual(self.found(), [])
+            shutil.rmtree(self.t.path("findings"))
+        with self.subTest(hold="release: private"):
+            y = self.t.yaml("projects/zlib/project.yaml")
+            self.t.put_yaml("projects/zlib/project.yaml", dict(y, release="private"))
+            self.assertEqual(facts.hold(facts.load(self.t.root)).private, {"zlib"})
+            self.assertEqual(self.found(), [])
+
+    def test_a_project_held_only_by_private_harnesses_is_judged(self):
+        """As zlib is on main: it holds a fuzz target, and ships the others."""
+        y = self.t.yaml("projects/zlib/project.yaml")
+        self.t.put_yaml("projects/zlib/project.yaml", dict(y, private_harnesses=["api-driver"]))
+        held = facts.hold(facts.load(self.t.root))
+        self.assertEqual((held.whole, held.harnesses), (set(), {"zlib": ("api-driver",)}))
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertRefused("port.patches[0] %s" % self.FIX_NAME,
+                           "no patches entry of projects/zlib/project.yaml has its bytes")
+
+    def test_an_enrolled_project_held_only_by_statements_is_judged(self):
+        """An enrolled project whose only holding finding is open, held as test_hold.EnrolledHold holds one: it ships
+        its binaries, with the statements the finding names held back."""
+        add_findings(self.t)
+        y = self.t.yaml("projects/zlib/project.yaml")
+        self.t.put_yaml("projects/zlib/project.yaml", dict(y, enrolled=True))
+        y = self.t.yaml(FINDING + "/finding.yaml")
+        normal = y["control"]["plain"]
+        y.update(state="open", statements=["asan_agrees"],
+                 input={"plain": dict(normal), "asan": dict(normal, stdout_sha256="c0" * 32)},
+                 control={"plain": dict(normal), "asan": dict(normal)})
+        self.t.put_yaml(FINDING + "/finding.yaml", y)
+        self.t.write("findings/zlib/checksum_fuzzer/series", "")
+        align_unpatched_pins(self.t)
+        held = facts.hold(facts.load(self.t.root))
+        self.assertEqual(held.whole, set())
+        self.assertIn("checksum_fuzzer/asan_agrees", held.statements["zlib"])
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertRefused("port.patches[0] %s" % self.FIX_NAME,
+                           "no patches entry of projects/zlib/project.yaml has its bytes")
+
+    def test_a_malformed_port_patches_entry_is_refused(self):
+        entry_patch(self.t, "zlib", "port-fix", self.FIX_NAME, self.FIX, upstream="reported", url=self.URL)
+        self.carry((self.FIX_NAME, self.FIX))
+        self.assertEqual(self.found(), [])
+        good = self.t.yaml(RECORD)["port"]["patches"][0]
+        for what, entry in (("a file name alone", self.FIX_NAME), ("no sha256", {"file": self.FIX_NAME}),
+                            ("a sha256 in upper case", dict(good, sha256=good["sha256"].upper())),
+                            ("a sha256 of 40 digits", dict(good, sha256=good["sha256"][:40])),
+                            ("a path for a file name", dict(good, file="../" + self.FIX_NAME))):
+            with self.subTest(entry=what):
+                self.set_port(patches=[entry])
+                found = self.found()
+                self.assertEqual(len([f for f in found if f.startswith("records %s: port.patches[0] is " % RECORD)
+                                      and "not a mapping of a patch file name and its sha256" in f]), 1, found)
+        for value in (dict(good), self.FIX_NAME, None):
+            with self.subTest(patches=value):
+                self.set_port(patches=value)
+                self.assertRefused("port.patches is ", "not a list")
+
+    def test_a_port_path_that_leaves_the_record_is_refused_and_not_read(self):
+        """Each series here lies outside the tree, and lists a patch that port.patches does not name: no lint reads
+        it.  A port.path that is not a string is refused too.  Neither is read behind a symbolic link on the way to the
+        series, which a no-follow open of the series alone would not see."""
+        port_dir = os.path.dirname(RECORD) + "/port"
+        for case in ("not a string", "absolute", "a .. part", "a symbolic link"):   # the link last: it stays
+            with self.subTest(port_path=case), tempfile.TemporaryDirectory(prefix="oft-outside-") as outside:
+                series = os.path.join(outside, "projects", "zlib", "series")
+                os.makedirs(os.path.dirname(series))
+                with open(series, "w") as f:
+                    f.write("0009-outside.patch\n")
+                where = {"not a string": 7, "absolute": os.path.join(outside, "projects", "zlib"),
+                         "a .. part": os.path.relpath(os.path.join(outside, "projects", "zlib"),
+                                                      self.t.path(port_dir)),
+                         "a symbolic link": "projects/zlib"}[case]
+                self.set_port(path=where)
+                if case == "a symbolic link":
+                    shutil.rmtree(self.t.path(port_dir, "projects"))
+                    os.symlink(os.path.join(outside, "projects"), self.t.path(port_dir, "projects"))
+                    refusal = "records %s: %s/projects is a symbolic link" % (RECORD, port_dir)
+                else:
+                    refusal = "records %s: port.path %s " % (RECORD, "is 7," if case == "not a string" else where)
+                read = []
+                read_bounded = facts.read_bounded
+
+                def spy(path, *a, **kw):
+                    read.append(path)
+                    return read_bounded(path, *a, **kw)
+                with mock.patch.object(facts, "read_bounded", spy):
+                    found = self.found()
+                self.assertEqual(len([f for f in found if f.startswith(refusal)]), 1, found)
+                self.assertEqual([f for f in found if "0009-outside" in f], [])
+                self.assertNotIn(os.path.realpath(series), [os.path.realpath(p) for p in read])
+
+
+class RecordPinsEveryLint(unittest.TestCase):
+    """Every lint, with or without --release or --changed-only, compares each build record with its project's pins
+    (lint.check_records_every_lint): a record with a port and no fallback block names its project.yaml's
+    build.oss_verify and assets.port, every record names its assets.bin, assets.src and assets.src_manifest, and a
+    port-built project with assets.bin has assets.port.  A lint with no release gives each such finding with the text
+    a release gives, and a release gives it once.  The rest of records stays a release rule (check_records).
+
+    zlib is port-built, and each of its two fuzz targets has a complete port record."""
+    UNITS = ("zlib/checksum_fuzzer", "zlib/api-driver")
+    PROJECT = "projects/zlib/project.yaml"
+
+    def setUp(self):
+        self.t = Tree()
+        self.addCleanup(self.t.close)
+        port_built(self.t, "zlib")
+        self.records = [port_record(self.t, unit) for unit in self.UNITS]
+
+    def found(self, **kw):
+        return [str(f) for f in self.t.lint(**kw) if f.rule == "records"]
+
+    def assertFailsEveryLint(self, *wheres, **kw):
+        """A lint with no release (and kw) gives the records findings that a release gives on this tree, text and
+        all, and they name wheres, each one time.  They are returned."""
+        release = self.found(release=True)
+        found = self.found(**kw)
+        self.assertEqual(found, release)
+        self.assertEqual(sorted(f.split(": ", 1)[0] for f in found), sorted("records " + w for w in wheres))
+        return found
+
+    def test_a_record_port_commit_that_is_not_the_projects_fails(self):
+        edit(self.t, self.records[0], lambda r: r["port"].update(commit="e" * 40))
+        self.assertFailsEveryLint(self.records[0])
+        with self.subTest("the record and the project's pin both change, to two commits"):
+            edit(self.t, self.PROJECT, lambda y: y["build"]["oss_verify"].update(commit="c" * 40))
+            edit(self.t, self.records[1], lambda r: r["port"].update(commit="c" * 40))
+            self.assertFailsEveryLint(self.records[0])
+
+    def test_a_project_oss_verify_commit_that_moves_alone_fails_its_records(self):
+        edit(self.t, self.PROJECT, lambda y: y["build"]["oss_verify"].update(commit="e" * 40))
+        self.assertFailsEveryLint(*self.records)
+
+    def test_an_archive_that_disagrees_fails(self):
+        rel = self.records[0]
+        for archive, change in (("port.asset", lambda r: r["port"]["asset"].update(sha256="8" * 64)),
+                                ("binary_asset", lambda r: r["binary_asset"].update(sha256="0" * 64)),
+                                ("source_asset", lambda r: r["source_asset"].pop("src_manifest"))):
+            with self.subTest(archive=archive):
+                before = self.t.yaml(rel)
+                edit(self.t, rel, change)
+                found = self.assertFailsEveryLint(rel)
+                self.assertIn(archive, found[0])
+                self.t.put_yaml(rel, before)
+
+    def test_a_port_built_project_with_assets_bin_and_no_assets_port_fails(self):
+        """Each record's port.asset then names no archive of the project, too."""
+        edit(self.t, self.PROJECT, lambda y: y["assets"].pop("port"))
+        self.assertFailsEveryLint(self.PROJECT, *self.records)
+
+    def test_a_fallback_record_gets_no_port_finding(self):
+        """A fallback record's binaries are those of the internal recipe that built them first, so the port it names
+        is not compared, as with --release."""
+        edit(self.t, self.records[0], lambda r: r.update(fallback=dict(Records.FALLBACK)))
+        edit(self.t, self.records[0], lambda r: r["port"].update(commit="e" * 40))
+        self.assertEqual(self.found(), [])
+        self.assertEqual(self.found(release=True), [])
+
+    def test_a_change_of_project_yaml_alone_fails_the_record_it_did_not_touch(self):
+        """As pr.yml's lint runs on a release pull request: a committed tree, --changed-only from the commit before,
+        and the change, which moves the port commit of project.yaml and touches no record."""
+        base = git_repo(self.t.root)
+        edit(self.t, self.PROJECT, lambda y: y["build"]["oss_verify"].update(commit="e" * 40))
+        self.assertEqual(lint.changed_since(self.t.root, base), {self.PROJECT})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertFailsEveryLint(*self.records, changed=[self.PROJECT], pr_kind="release", changed_only=base)
+
+    def test_records_that_agree_give_no_records_finding(self):
+        """Port records, and json's recipe record."""
+        add_build_record(self.t, "json/fuzzer-parse_bjdata")
+        self.assertEqual(self.found(), [])
+        self.assertEqual(self.found(release=True), [])
+
+    def test_the_rest_of_records_stays_a_release_rule(self):
+        """An unfinished value, and a fuzz target with a proof and no build record."""
+        edit(self.t, self.records[0], lambda r: r["upstream"].update(licence_evidence="TODO: read LICENSE"))
+        add_proof(self.t, "json/fuzzer-parse_bjdata/plain_halts")
+        self.assertEqual(self.found(), [])
+        self.assertEqual(sorted(f.split(": ", 1)[0] for f in self.found(release=True)),
+                         sorted("records " + w for w in (self.records[0], JSON_RECORD)))
 
 
 class Enrolled(unittest.TestCase):

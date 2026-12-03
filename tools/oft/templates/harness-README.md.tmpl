@@ -33,8 +33,6 @@ OSS-Fuzz's fuzz target `$harness` ($source_link) over $library.
 $project's own fuzz target `$harness` ($source_link), one of the targets OSS-Fuzz builds, over $library.
 @@ intro_upstream_no_oss_fuzz
 $project's own fuzz target `$harness` ($source_link), which OSS-Fuzz does not run, over $library.
-@@ intro_this-repository
-The API driver written for this repository ($source_link), over $library.
 @@ intro_oss-verify
 The fuzz target `$harness` ($source_link), which OSS Verify builds and OSS-Fuzz does not run, over $library.
 
@@ -43,7 +41,21 @@ The fuzz target `$harness` ($source_link), which OSS Verify builds and OSS-Fuzz 
 @@ check_it
     ./oft fetch $project && ./oft check $project/$harness
 
+$needs
+@@ needs_release
 Checking needs the checker image that release.yaml names ([docs/checking.md](../../../docs/checking.md)).
+@@ needs_own
+Checking needs the checker image that this project's [project.yaml](../project.yaml) names, `$checker`, and not the one that release.yaml names. This image holds LPS at $commit, the model of this project's statements and proofs ([docs/checking.md](../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).
+@@ needs_own_harness
+Checking needs the checker image that this harness's [harness.yaml](harness.yaml) names, `$checker`, and not the one that release.yaml names. This image holds LPS at $commit, the model of this harness's statements and proofs ([docs/checking.md](../../../docs/checking.md#a-project-or-a-harness-at-its-own-model)).
+@@ check_own
+The command below checks the statements and the proofs of this fuzz target in that image. The part `proofs` needs a unit with a proof: `oft check` refuses it for a fuzz target that has none. To check a fuzz target with no proof, end the command with `--parts statements` in place of `--parts statements,proofs`; that checks its statements. Run the command in the top folder of the repository, after `./oft fetch $project` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
+
+$command
+@@ check_own_statements
+The command below checks the statements of this fuzz target in that image. Run the command in the top folder of the repository, after `./oft fetch $project` and the `pip install` command of [Check a proof](../../../README.md#check-a-proof):
+
+$command
 @@ check_it_none
 No binary of this harness is in this release yet, so there is nothing to fetch or check.
 
@@ -93,8 +105,6 @@ the fuzz target is the file of OSS-Fuzz.
 the fuzz target is the project's own, in its repository, and OSS-Fuzz builds it.
 @@ origin_upstream_no_oss_fuzz
 the fuzz target is the project's own, in its repository. OSS-Fuzz does not have this project and does not run the fuzz target.
-@@ origin_this-repository
-the harness is an API driver, written for this repository.
 @@ origin_oss-verify
 OSS Verify builds the fuzz target, and OSS-Fuzz does not run it.
 @@ harness_origin_upstream
@@ -116,7 +126,7 @@ Each binary that the statements here are about contains $library_name built with
 @@ debug_setting
 `$name`
 @@ debug_additions
-The $who calls these functions, which only the debug configuration exports:
+The $who calls these functions, which this build makes callable from outside their file:
 
 $items
 
@@ -169,15 +179,21 @@ $rows
 The status does not say which line returned, so a failure of a check above that reports it by returning ($lines) also exits with status $status, and these statements allow it.
 
 @@ model_gap
-**Blocked by the model.** On ordinary inputs each of these binaries $features, which this release's model treats as an error, so every statement here is false in this model for that reason alone. The program is not at fault; the statements become meaningful when the model covers it.
+**Blocked by the model.** On ordinary inputs each of these binaries $features, which $whose model treats as an error, so every statement here is false in this model for that reason alone. The program is not at fault; the statements become meaningful when the model covers it.
 @@ model_gap_some
-**Some statements are blocked by the model.** On the inputs they cover, the binary $features, which this release's model does not decode, so the statements marked "blocked by the model" are false in this model for that reason alone. The program is not at fault.
+**Some statements are blocked by the model.** On the inputs they cover, the binary $features, which $whose model does not decode, so the statements marked "blocked by the model" are false in this model for that reason alone. The program is not at fault.
+@@ whose_release
+this release's
+@@ whose_own
+this project's
+@@ whose_own_harness
+this harness's
 
 @@ row
 | `$name` | $line | $status |
 
 @@ line_halts_budget
-on every input on which the $build build is never refused memory for exceeding $budget (a premise), it exits with $exits$binds
+on every input${input_mode} on which the $build build is never refused memory for exceeding $budget (a premise), it exits with $exits$binds
 @@ line_halts_may_fail
 with no memory premise, and even if any request is refused at any time: the $build build exits with $exits
 @@ line_agreement

@@ -173,14 +173,15 @@ TABLE = [
     ("gen", "analyses/harness-checks/checks.tsv"),
     ("gen", "analyses/known-issues.md"),
     ("gen", "projects/{project}/README.md"),
-    # a project's opam file, rocq-<opam stem>-<project>.opam: lint holds its name to the release's stem (check_paths)
-    ("gen", "projects/{project}/rocq-*.opam"),
     ("gen", "projects/{project}/{harness}/README.md"),
     ("gen", "projects/{project}/{harness}/dune"),
     ("gen", "projects/{project}/{harness}/Images.v"),
     # each build's functions by name, from its symbol fact, for a fuzz target with one (templates/Symbols.v.tmpl)
     ("gen", "projects/{project}/{harness}/Symbols.v"),
     ("gen", "projects/{project}/{harness}/Statements.v"),
+    # a scripted driver's halts shapes split at the counting bit, for a fuzz target with one (shapes.SPLIT_SHAPES,
+    # templates/ScriptedShapes.v.tmpl)
+    ("gen", "projects/{project}/{harness}/ScriptedShapes.v"),
     ("gen", "projects/{project}/{harness}/Characterise.v"),
     ("gen", "projects/{project}/{harness}/images/dune"),
     ("gen", "proofs/{project}/{harness}/{statement}/dune"),
@@ -236,8 +237,8 @@ TABLE = [
 # them.  No pull request changes them (lint, paths); the checks of a pull request, a merge queue group and a push leave
 # them out (oft generate --check --skip-shared); .github/workflows/index.yml renders them after each merge, through
 # tools/oft/ci/regenerate-shared.sh (oft generate --shared-only).  Each is a gen row of TABLE and in no check key
-# (keys.py).  dune-project and the opam files are not here: a build reads them, so they change with the facts that
-# make them, in the same pull request.
+# (keys.py).  dune-project is not here: a build reads it, so it changes with the facts that make it, in the same pull
+# request.
 SHARED = ("README.md", "index/STATUS.md", "index/PROOFS.md", "index/*.tsv", "analyses/harness-checks/checks.tsv",
           "analyses/known-issues.md", "projects/{project}/README.md")
 
@@ -277,7 +278,8 @@ IGNORED_PATTERNS = ("projects/*/bin/**", "projects/*/unpatched-bin/**", "finding
 # so that `projects/zlib/README.md` is not read as a harness named README.md,
 # nor a project's patches/, unpatched-bin/ or unpatched.yaml as one.
 _NOT_A_NAME = {"README.md", "project.yaml", "harness.yaml", "dune", "images", "source", "bin",
-               "Images.v", "Symbols.v", "Statements.v", "Characterise.v", "Distribution.v", "lib", "provenance",
+               "Images.v", "Symbols.v", "Statements.v", "ScriptedShapes.v", "Characterise.v", "Distribution.v", "lib",
+               "provenance",
                "patches", "unpatched-bin", "unpatched.yaml"}
 
 

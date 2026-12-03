@@ -75,8 +75,8 @@ forms, in the file's path and in each reading of its bytes as they are.
 
 A fuzz target of a project held whole is no name when a public release carried it before the hold began, and so is
 each statement of it that a public release carried then: what went public before a hold stays public (Sami's answer
-of 2026-11-16 in Dispatch issue OSSV-142, "Keep them public", which #2769 put in the release gate's R8; the record's
-header links the ask).  The tree records no release's contents, so a reviewed record says which those are:
+of 2026-11-16 in Dispatch, OSSV-142/ask/90784d37-7d8c-4b54-96a0-8ebc51e06852, "Keep them public", which #2769 put
+in the release gate's R8).  The tree records no release's contents, so a reviewed record says which those are:
 PUBLIC_BEFORE_HOLD (public_before_hold reads it, from the tree root needles is given: tree.path), a unit row
 <project>/<harness> for each such fuzz target and a statement row <project>/<harness>/<statement> for each such
 statement of it, each with the first public release that carried it and the pull request whose merge began the hold.
@@ -592,6 +592,18 @@ def _search_one(root, needles, rel):
         return found(rel, fh.read(), needles)
 
 
+def _walks_into(root, rel, skip):
+    """Whether the search walks into the directory rel: not at a path of skip, not ignored, and no link."""
+    return rel not in skip and not paths.ignored(rel) and not os.path.islink(os.path.join(root, rel))
+
+
+def _reads(root, rel, skip):
+    """Whether the search reads rel, a name in a directory it walks into, on disk: not at a path of skip, not ignored
+    or generated, and a regular file (no link)."""
+    return rel not in skip and not paths.ignored(rel) and not paths.is_gen(rel) \
+        and stat.S_ISREG(os.lstat(os.path.join(root, rel)).st_mode)
+
+
 def search(root, needles, skip, writes):
     """[(path, label)]: each kept on-disk file or write that holds a needle.  needles() always gives one, the name of
     this internal repository, so the search reads every kept file; with no needle at all it reads nothing.  The files
@@ -606,14 +618,49 @@ def search(root, needles, skip, writes):
     for d, dirs, fs in os.walk(root):
         rd = os.path.relpath(d, root).replace(os.sep, "/")
         rd = "" if rd == "." else rd + "/"
-        dirs[:] = [x for x in dirs if rd + x not in skip and not paths.ignored(rd + x)
-                   and not os.path.islink(os.path.join(d, x))]
-        for f in sorted(fs):
-            rel, full = rd + f, os.path.join(d, f)
-            if rel not in skip and not paths.ignored(rel) and not paths.is_gen(rel) \
-                    and stat.S_ISREG(os.lstat(full).st_mode):
-                files.append(rel)
+        dirs[:] = [x for x in dirs if _walks_into(root, rd + x, skip)]
+        files += [rd + f for f in sorted(fs) if _reads(root, rd + f, skip)]
     judged = lint.forked_map(lambda rel: _search_one(root, needles, rel), files, lint.default_jobs())
+    for rel, labels in zip(files, judged):
+        hits += [(rel, label) for label in labels]
+    return sorted(set(hits))
+
+
+def reads_blob(rel, skip):
+    """Whether search_files reads rel, a tracked file that a sparse checkout leaves out, from its bytes in git: when
+    search would read it on disk, by its path alone (not at or under a path of skip, a set of paths without a trailing
+    `/`, and not ignored or generated)."""
+    parts = rel.split("/")
+    return not paths.is_gen(rel) and all("/".join(parts[:i]) not in skip and not paths.ignored("/".join(parts[:i]))
+                                         for i in range(1, len(parts) + 1))
+
+
+def search_files(root, needles, rels, skip, writes, jobs, blobs=None):
+    """search, for the paths rels alone: [(path, label)], sorted, of each of rels that search reads and that holds a
+    needle.  A path of writes is read as its text there; a path of blobs ({path: bytes}: a tracked file that a sparse
+    checkout leaves out, read from git) as those bytes, when search would read it on disk (not at or under a path of
+    skip, ignored or generated); any other path as search reads it on disk, when its walk reaches it (each directory
+    above it is one the walk goes into, and it is a file it reads: _walks_into, _reads), so a path the cut removes, a
+    generated one and one that is no file are not read.  The files on disk are judged on jobs processes
+    (lint.forked_map).  lint's rule `held` reads the files of a change so, with the cut's own skip and writes
+    (release_tree.Plan)."""
+    if not any((needles.names, needles.exact, needles.windows, needles.whole, needles.byte_windows, needles.held)):
+        return []
+    skip = {s.rstrip("/") for s in skip}
+    rels = sorted(set(rels))
+    blobs = blobs or {}
+    hits = [(rel, label) for rel in rels if rel in writes for label in found(rel, writes[rel].encode(), needles)]
+    for rel in rels:
+        if rel not in writes and rel in blobs and reads_blob(rel, skip):
+            hits += [(rel, label) for label in found(rel, blobs[rel], needles)]
+    files = []
+    for rel in rels:
+        parts = rel.split("/")
+        if rel not in writes and rel not in blobs and os.path.lexists(os.path.join(root, rel)) \
+                and all(_walks_into(root, "/".join(parts[:i]), skip) for i in range(1, len(parts))) \
+                and _reads(root, rel, skip):
+            files.append(rel)
+    judged = lint.forked_map(lambda rel: _search_one(root, needles, rel), files, jobs)
     for rel, labels in zip(files, judged):
         hits += [(rel, label) for label in labels]
     return sorted(set(hits))

@@ -1,0 +1,132 @@
+# The build cluster's readings (tools/oft/pack.py, CLUSTER_TIMES_TSV), which pack.cluster_units reads for a unit
+# whose check no hosted sweep run has seen finish.  One row is one passing run of a unit's full check on the build
+# cluster: the unit, the run as the build cluster's index names it (farm/<id>), the seconds the run took and the
+# CPUs it ran on.  A row is kept whatever its CPUs, but pack.cluster_units decides by a row only when its run had 16
+# CPUs or more, the hosted runner's: a run on fewer can show that 16 finish in time, but not that they do not.
+#   How a row is read.  A unit's index records are out/ossv-index/<class>/n6-unit/<label>.json in the build
+# cluster's bucket (the stream's queue check's BUCKET), for the classes build and build-nosandbox, with
+# <label> as the queue check's unit_label makes it from <project>__<harness>__build.  Each run that a record's
+# `last` or `recent` names is read by its id, the run without farm/: the seconds are `duration_s` of
+# out/ossv/<id>/result.json and the CPUs are `cpu` of in/ossv/<id>/job.json.  A run is a row only when it passed a
+# full check: its job.json carries the label ossv-shape=proofs and no build store (`store` null), its result's
+# `exit_code` is 0, and the last line of out/ossv/<id>/job.log is one that the stream's check-of-record reader's
+# STEPS_LINE accepts (`oft check: N step(s) passed, 0 failed`, which a real log follows with `; work files in ...`).
+#   The records these rows were read from, every run the index named whether it counts or not, are copied in
+# dev/stream/data/cluster-times-records.json, with the time of the read; tools/oft/tests/test_pack.py holds these
+# rows equal to the runs of that copy that count, so a new reading changes both.  A line that starts with `#` is a
+# comment, and the first other line is the header.
+unit	run	seconds	cpus
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261123t222011z-082fb2	1278	15
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261124t045122z-a4a361	1971	3
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261125t001817z-e46e14	2041	3
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261125t012851z-da8111	2004	3
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261125t062425z-5c64ed	1473	3
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261125t180503z-a4671b	2286	8
+ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer	farm/20261126t022350z-9b56cc	2072	3
+libtasn1/asn1_get_length_der_fuzzer	farm/20261124t055809z-ccca4f	1110	10
+libtasn1/asn1_get_length_der_fuzzer	farm/20261124t112906z-bdab19	709	5
+libtasn1/asn1_get_length_der_fuzzer	farm/20261125t015610z-fc881f	467	10
+libtasn1/asn1_get_length_der_fuzzer	farm/20261125t061853z-cc1f05	1156	10
+libtasn1/asn1_get_length_der_fuzzer	farm/20261125t153703z-dee739	881	5
+libtasn1/asn1_get_length_der_fuzzer	farm/20261125t171532z-2ed855	647	10
+libtasn1/asn1_get_length_der_fuzzer	farm/20261125t213657z-049a04	1050	5
+libtasn1/asn1_get_length_der_fuzzer	farm/20261126t033344z-7de18e	763	10
+openssl/hashtable	farm/20261122t183144z-7abaa8	17396	22
+openssl/hashtable	farm/20261123t192315z-59f8a5	22961	11
+openssl/hashtable	farm/20261124t010957z-996b18	20107	22
+openssl/hashtable	farm/20261124t233525z-4365ea	19297	22
+openssl/hashtable	farm/20261125t052655z-155e65	18703	22
+openssl/hashtable	farm/20261125t115247z-da673f	19438	22
+openssl/hashtable	farm/20261125t195646z-838103	20971	22
+zlib/compress_fuzzer	farm/20261124t194855z-0c293d	2426	5
+zlib/compress_fuzzer	farm/20261125t034054z-c3023d	1662	5
+zlib/compress_fuzzer	farm/20261125t094950z-1b781c	4033	5
+zlib/compress_fuzzer	farm/20261125t145518z-b92327	3027	5
+zlib/compress_fuzzer	farm/20261125t195049z-c3063f	847	30
+zlib/compress_fuzzer	farm/20261125t225349z-04f2c0	954	30
+zlib/compress_fuzzer	farm/20261125t233218z-d2a139	4223	5
+zlib/compress_fuzzer	farm/20261126t004157z-74d2da	4951	30
+zlib/compress_fuzzer	farm/20261126t042802z-3d4a6d	4342	30
+zlib/compress_fuzzer	farm/20261126t060607z-f53690	1230	3
+zlib/compress_fuzzer	farm/20261126t075444z-8c2a2f	4009	30
+zlib/example_dict_fuzzer	farm/20261124t145830z-3345cd	2530	8
+zlib/example_dict_fuzzer	farm/20261125t034122z-ca8794	3114	8
+zlib/example_dict_fuzzer	farm/20261125t095142z-a6b936	4907	7
+zlib/example_dict_fuzzer	farm/20261125t225932z-4947dc	955	30
+zlib/example_dict_fuzzer	farm/20261126t001146z-cbb2b0	2338	29
+zlib/example_dict_fuzzer	farm/20261126t022753z-5e7010	1794	30
+zlib/example_dict_fuzzer	farm/20261126t031157z-b435db	1898	30
+zlib/example_dict_fuzzer	farm/20261126t075507z-4db397	2434	30
+zlib/example_dict_fuzzer	farm/20261126t084109z-7c7dae	1514	2
+zlib/example_flush_fuzzer	farm/20261124t081242z-60f2ae	10525	5
+zlib/example_flush_fuzzer	farm/20261124t152104z-ce16a7	5159	5
+zlib/example_flush_fuzzer	farm/20261124t195004z-78ff15	6770	14
+zlib/example_flush_fuzzer	farm/20261125t034136z-4a30ce	5316	11
+zlib/example_flush_fuzzer	farm/20261125t073359z-8a32bf	5186	8
+zlib/example_flush_fuzzer	farm/20261125t095249z-b1ff6b	7334	14
+zlib/example_flush_fuzzer	farm/20261125t101305z-27428e	3287	2
+zlib/example_flush_fuzzer	farm/20261125t182349z-d34d91	3819	30
+zlib/example_flush_fuzzer	farm/20261125t200258z-e53c57	3822	30
+zlib/example_flush_fuzzer	farm/20261125t230158z-536716	2654	30
+zlib/example_flush_fuzzer	farm/20261126t075533z-6a6590	3028	30
+zlib/example_large_fuzzer	farm/20261124t154400z-f27de5	3032	13
+zlib/example_large_fuzzer	farm/20261124t195028z-53994f	4679	13
+zlib/example_large_fuzzer	farm/20261125t034149z-1bcd3d	3072	13
+zlib/example_large_fuzzer	farm/20261125t095405z-402300	3863	17
+zlib/example_large_fuzzer	farm/20261125t113448z-5dfb90	2986	30
+zlib/example_large_fuzzer	farm/20261125t180416z-ba6a9a	3082	30
+zlib/example_large_fuzzer	farm/20261125t201646z-e36b94	3968	30
+zlib/example_large_fuzzer	farm/20261125t221100z-dde685	2396	30
+zlib/example_large_fuzzer	farm/20261125t230350z-34b887	3934	30
+zlib/example_large_fuzzer	farm/20261126t030415z-97ea0c	3868	16
+zlib/example_large_fuzzer	farm/20261126t074041z-56be59	3928	30
+zlib/example_small_fuzzer	farm/20261124t154421z-b0737d	1927	6
+zlib/example_small_fuzzer	farm/20261124t165000z-7c4b04	3404	5
+zlib/example_small_fuzzer	farm/20261124t195049z-9559d7	2429	10
+zlib/example_small_fuzzer	farm/20261125t034203z-1069ad	2101	8
+zlib/example_small_fuzzer	farm/20261125t095458z-dac0f1	6366	10
+zlib/example_small_fuzzer	farm/20261125t134208z-8458ec	4250	30
+zlib/example_small_fuzzer	farm/20261125t180445z-ae0335	2364	30
+zlib/example_small_fuzzer	farm/20261125t203825z-183de1	2911	30
+zlib/example_small_fuzzer	farm/20261125t221211z-361397	569	30
+zlib/example_small_fuzzer	farm/20261125t230619z-42ab0b	3070	30
+zlib/example_small_fuzzer	farm/20261126t074117z-3c30a4	3172	30
+zlib/zlib_uncompress2_fuzzer	farm/20261124t093240z-57cfe2	2514	30
+zlib/zlib_uncompress2_fuzzer	farm/20261124t150042z-cefae3	3790	30
+zlib/zlib_uncompress2_fuzzer	farm/20261124t195157z-8b4635	2704	30
+zlib/zlib_uncompress2_fuzzer	farm/20261125t034245z-b000b5	2098	30
+zlib/zlib_uncompress2_fuzzer	farm/20261125t095727z-99a678	2340	30
+zlib/zlib_uncompress2_fuzzer	farm/20261125t102402z-05f0ba	3359	3
+zlib/zlib_uncompress2_fuzzer	farm/20261125t184546z-5a24e2	2778	18
+zlib/zlib_uncompress2_fuzzer	farm/20261125t205945z-894113	2452	30
+zlib/zlib_uncompress2_fuzzer	farm/20261125t233229z-9e8728	2254	30
+zlib/zlib_uncompress2_fuzzer	farm/20261126t075726z-89a666	2512	30
+zlib/zlib_uncompress3_fuzzer	farm/20261124t150135z-9167ca	4193	30
+zlib/zlib_uncompress3_fuzzer	farm/20261124t195222z-d243e6	2808	30
+zlib/zlib_uncompress3_fuzzer	farm/20261124t215049z-c56d5c	2711	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t034300z-60b439	2210	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t095823z-76e195	3440	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t113729z-7b1d65	2747	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t131155z-ef65b1	2110	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t180638z-ed1f42	2408	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t211348z-172f54	3149	30
+zlib/zlib_uncompress3_fuzzer	farm/20261125t233405z-609210	2701	30
+zlib/zlib_uncompress3_fuzzer	farm/20261126t074154z-0b3b0c	2879	30
+zlib/zlib_uncompress_fuzzer	farm/20261124t150228z-cb85ee	5314	19
+zlib/zlib_uncompress_fuzzer	farm/20261124t195245z-8614be	4866	19
+zlib/zlib_uncompress_fuzzer	farm/20261125t034314z-41250d	5757	19
+zlib/zlib_uncompress_fuzzer	farm/20261125t095912z-0aee25	6527	20
+zlib/zlib_uncompress_fuzzer	farm/20261125t131135z-696bf7	3726	30
+zlib/zlib_uncompress_fuzzer	farm/20261125t182742z-59796e	2942	30
+zlib/zlib_uncompress_fuzzer	farm/20261125t212425z-9d5c02	4302	30
+zlib/zlib_uncompress_fuzzer	farm/20261125t233040z-e3707c	3195	30
+zlib/zlib_uncompress_fuzzer	farm/20261126t033118z-705e2c	4026	18
+zlib/zlib_uncompress_fuzzer	farm/20261126t061326z-3b577a	4527	30
+zlib/zlib_uncompress_fuzzer	farm/20261126t075828z-1a20b7	3233	30
+zstd/simple_decompress	farm/20261123t223851z-7d4657	5578	30
+zstd/simple_decompress	farm/20261124t011034z-7fb67b	12069	25
+zstd/simple_decompress	farm/20261124t233316z-f3ebdb	10379	25
+zstd/simple_decompress	farm/20261125t000126z-4ee827	7533	25
+zstd/simple_decompress	farm/20261125t052555z-85ab1d	14983	25
+zstd/simple_decompress	farm/20261125t114907z-92597b	8010	25
+zstd/simple_decompress	farm/20261125t195652z-1ed71f	11616	25

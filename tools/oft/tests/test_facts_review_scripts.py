@@ -864,9 +864,10 @@ AGENT_PATHS = ("AGENTS.md", "CLAUDE.md", f"projects/zlib/fz/source/{INSTRUCTIONS
                      "no .github/CODEOWNERS or review.md: the internal repository alone has them")
 class CodeOwnersTest(unittest.TestCase):
     def owned_lines(self, text):
-        """Hold the owned lines of CODEOWNERS `text` as the test below says, and return the statement templates'
-        lines and the lines of claims.py, shapes.py and render.py. No subTest here: a failure raises, so that the
-        control (test_dropping_an_agent_file_line_fails_the_check) sees it."""
+        """Hold the owned lines of CODEOWNERS `text` as the test below says, and return the lines of the CI reviewer's
+        caller workflow and its rules file, the statement templates' lines and the lines of claims.py, shapes.py and
+        render.py. No subTest here: a failure raises, so that the control
+        (test_dropping_an_agent_file_line_fails_the_check) sees it."""
         patterns = [line.split("#", 1)[0].split() for line in text.splitlines()]
         patterns = [" ".join(p) for p in patterns if p]
         owned = [p for p in patterns if len(p.split()) > 1]
@@ -874,13 +875,14 @@ class CodeOwnersTest(unittest.TestCase):
         self.assertEqual({p.split(None, 1)[1] for p in owned}, {TEAM})
         kept = [f"/theories/ {TEAM}", f"/toolchain/allowed-axioms.txt {TEAM}",
                 f"/toolchain/checker.Dockerfile {TEAM}", f"/toolchain/lps-core.paths {TEAM}",
-                f"/.github/workflows/index.yml {TEAM}"]
+                f"/tools/oft/model.yaml {TEAM}"]
+        ci_review = [f"/.github/ci-review.md {TEAM}", f"/.github/workflows/ci-review.yaml {TEAM}"]
         agent = [f"{pattern} {TEAM}" for pattern in AGENT_FILES]
         templates = [f"/tools/oft/templates/{name} {TEAM}" for name in ("*.v.tmpl", "images-dune.tmpl",
                                                                         "proof-dune.tmpl", "harness-dune.tmpl")]
         claims = [f"/tools/oft/claims.py {TEAM}", f"/tools/oft/shapes.py {TEAM}", f"/tools/oft/render.py {TEAM}"]
         last = [f"/review.md {TEAM}", f"/.github/CODEOWNERS {TEAM}"]
-        self.assertEqual(owned, agent + kept + templates + claims + last)
+        self.assertEqual(owned, agent + kept + ci_review + templates + claims + last)
         # the templates' and the modules' lines are the suffix with the last two, and those two match no path of
         # theirs, so no line of any form (a directory, a wildcard or an unanchored name) can follow and take them back
         self.assertEqual(patterns[-len(templates + claims + last):], templates + claims + last)
@@ -889,7 +891,7 @@ class CodeOwnersTest(unittest.TestCase):
         self.assertEqual(patterns[-len(owned):], owned)
         for path in AGENT_PATHS:
             self.assertEqual(owners_of(text, path), [TEAM], path)
-        return templates, claims
+        return ci_review, templates, claims
 
     def test_theories_the_axioms_review_md_and_codeowners_are_the_owned_paths(self):
         """review.md says what the facts review checks, and CODEOWNERS who may change it: only a human may change
@@ -902,9 +904,12 @@ class CodeOwnersTest(unittest.TestCase):
         (OSSV-129/comment/111bc5d4-f81f-48f6-a9a7-48d6e07a8c79) reads "I don't think we should be
         widening allowed axioms without approval"; no later line matches a path of either. toolchain/checker.Dockerfile
         and toolchain/lps-core.paths are owned too: they define the image every proof is checked in, with its Rocq
-        and the process model that gives a statement's words their meaning. index.yml is owned too: its push-main
-        job pushes onto main past the merge queue with a deploy key, and its own check of each render commit is all
-        that keeps the bot from writing a statement file. The statement templates
+        and the process model that gives a statement's words their meaning. tools/oft/model.yaml is owned too: it
+        pins, by the hash of its files, each model a project.yaml or a harness.yaml may name in place of release.yaml's
+        (OSSV-769), as the Dockerfile pins release.yaml's (OSSV-688, ask 58c43963-f2d9-403a-b8f5-beb9e6e5e8d3). The CI
+        reviewer's caller workflow and its rules file (.github/workflows/ci-review.yaml, .github/ci-review.md) are owned
+        too: they decide what the CI reviewer checks and approves, and their lines come before the statement templates',
+        so no later line matches a path of either. The statement templates
         (tools/oft/templates/*.v.tmpl, tools/oft/templates/images-dune.tmpl) are owned too: a template sets the text
         of each statement, in every fuzz target, one added later included, so a change to a template waits for a
         code owner (OSSV-688, comment bbfa8cfc-1426-4491-b972-4eb899c48208); the folder's other templates
@@ -920,15 +925,17 @@ class CodeOwnersTest(unittest.TestCase):
         team, never an App, so naming people there left an agent no way to approve a release but the stream owner's
         admin token, which reaches him as an approval card, while R12 of OSSV-122's spec lets an agent approve a
         release in his name (CODEOWNERS' header)."""
-        templates, claims = self.owned_lines(read(CODEOWNERS))
-        # each of these lines names what is there, so that a rename cannot leave a template or a module unowned
+        ci_review, templates, claims = self.owned_lines(read(CODEOWNERS))
+        # each of these lines names what is there, so that a rename cannot leave the CI reviewer's caller workflow or
+        # its rules file, a template or a module unowned
         folder = os.path.join(REPO, "tools", "oft", "templates")
         self.assertTrue([n for n in os.listdir(folder) if n.endswith(".v.tmpl")], folder)
-        for line in templates[1:] + claims:
+        for line in ci_review + templates[1:] + claims:
             with self.subTest(line=line):
                 self.assertTrue(os.path.exists(os.path.join(REPO, line.split()[0].strip("/"))), line)
         for path in ("theories/X.v", "toolchain/allowed-axioms.txt", "toolchain/checker.Dockerfile",
-                     "toolchain/lps-core.paths", ".github/workflows/index.yml",
+                     "toolchain/lps-core.paths", "tools/oft/model.yaml",
+                     ".github/ci-review.md", ".github/workflows/ci-review.yaml",
                      "tools/oft/templates/Statements.v.tmpl", "tools/oft/templates/Images.v.tmpl",
                      "tools/oft/templates/New.v.tmpl", "tools/oft/templates/images-dune.tmpl",
                      "tools/oft/templates/proof-dune.tmpl", "tools/oft/templates/harness-dune.tmpl",
@@ -936,10 +943,12 @@ class CodeOwnersTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(owners_of(read(CODEOWNERS), path), [TEAM])
         # the folder's other files are no statement template, and a .v.tmpl one folder down or in a folder whose name
-        # only begins as the templates' does is none either: on no line
+        # only begins as the templates' does is none either, and neither is a near miss of the CI reviewer's two
+        # paths (.yml for .yaml, a longer name, the same name one folder down): on no line
         for path in ("tools/oft/templates/README.md.tmpl", "tools/oft/templates/harness-README.md.tmpl",
-                     "tools/oft/templates/dune-project.tmpl", "tools/oft/templates/project.opam.tmpl",
-                     "tools/oft/templates/sub/x.v.tmpl", "tools/oft/templatesX/a.v.tmpl"):
+                     "tools/oft/templates/dune-project.tmpl", "tools/oft/templates/sub/x.v.tmpl",
+                     "tools/oft/templatesX/a.v.tmpl",
+                     ".github/workflows/ci-review.yml", ".github/ci-review.md.bak", ".github/x/ci-review.md"):
             with self.subTest(path=path):
                 self.assertIsNone(owners_of(read(CODEOWNERS), path))
         # a fuzz target's files request no one's review: its harness.yaml, Distribution.v and source copy are listed

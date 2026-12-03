@@ -107,12 +107,31 @@ only the seven witness files with the regenerated output. Preserve `tools/Layout
 existing assertions; add the probe's imports to its import header and append the probe's
 remaining commands. This makes the normal smoke phase execute the discharged-type check.
 
-Read the farm's `README.md`, `libreac-farmbuild.sh` and `libreac-farm-pod.sh` before using it.
-After applying the stream's pending-pod rule and server-side Job dry run, call the existing
-farm driver with `OSSV_KIND=lean-precheck`, `OSSV_UNIT=libreac__fuzz_knock`, `PKG` set to the
-scratch Lake package and all seven module names as targets. Leave sizing to that driver.
-`control/libreac/RESULTS.md` records the source ref, byte comparison, line accounting and farm
-evidence for the checked-in recipe.
+Read `dev/stream/docs/lean-build.md` first. Then do these steps:
+
+1. Commit the scratch package onto `lean/libreac`, as `lean-proofs/libreac`.
+2. Push the commit to a `wip/` branch of origin. The build takes only a commit that origin
+   holds, and it refuses each other commit (section "A scratch commit" of
+   `dev/stream/docs/lean-build.md`):
+
+   ```sh
+   git push origin <sha>:refs/heads/wip/<issue>/<name>
+   ```
+
+   GitHub refuses this push from an identity that has no workflows permission, for example
+   the review App. Then the build of step 3 refuses the commit, and its message gives the
+   command that pushes the commit with the token of the implement App. Run that command, then
+   do step 3 again.
+3. From the top of a checkout of this repository, run this command. Give the names of the
+   seven witness modules as targets:
+
+   ```sh
+   dev/stream/bin/ossv-lean-build --project libreac --commit <sha> <the seven modules>
+   ```
+
+Give no size. The build cluster sizes the run, and the script gives its first-run size only
+when the build cluster refuses to size it. `control/libreac/RESULTS.md` records the source ref,
+byte comparison, line accounting and farm evidence for the checked-in recipe.
 
 ## Limits and parser decision
 

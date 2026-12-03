@@ -422,6 +422,15 @@ def mask_targets(code, addr, image=NO_IMAGE):
 
     The high half of an auipc or a lui whose low half the mask did zero gets no target of its own: the low half's
     target is the address both form, and only one pair of a high and a 12-bit low half makes it."""
+    out, points = _mask_targets(code, addr, image, None, None)[:2]
+    n = len(code) // 4
+    return struct.pack("<%dI" % n, *out) + code[4 * n:], points
+
+
+def _mask_targets(code, addr, image, spans, adds):
+    # mask_targets' (masked words, targets), then the words, the control flow it reads them on (succ) and the jumps
+    # through a register that flow sends to every instruction (neither a proven table nor a tail call bounds them);
+    # spans and adds, when given, get _tables' spans and adds of the proven tables
     n = len(code) // 4
     words = struct.unpack_from("<%dI" % n, code)
     out = list(words)
@@ -436,18 +445,22 @@ def mask_targets(code, addr, image=NO_IMAGE):
             out[i] = w & KEEP_U
             pcs.add(i)
     succ, entered, body_calls = _edges(words, addr, image.noreturn)
+    unbounded = ()
     jumps = _jumps(words, body_calls)
     if jumps or any(w & 0x7F == OP_JALR and (w >> 7) & 0x1F for w in words):
         taken, inward = _labels_taken(words, addr, image, succ, set(jumps))
         if inward and not body_calls:
             body_calls = True
             jumps = _jumps(words, True)
-        if jumps and taken and not body_calls and _loaded_tail_calls(words, addr, image, entered, jumps, succ):
+        if jumps and taken and not body_calls and _loaded_tail_calls(words, addr, image, entered, jumps, succ, spans,
+                                                                     adds):
             pass
-        elif jumps and not _tables(words, addr, image.constant, entered, jumps, succ, not body_calls and not taken):
+        elif jumps and not _tables(words, addr, image.constant, entered, jumps, succ, not body_calls and not taken,
+                                   spans=spans, adds=adds):
             everywhere = list(range(n))
             for i in jumps:
                 succ[i] = everywhere
+            unbounded = tuple(jumps)
     # held[i]: register, or frame slot (base register, offset) -> the indices of the auipc and lui instructions whose
     # address high half it holds at i, for each that holds one on every path to i; none at all in a function with
     # landing pads (image.landing), which the unwinder enters from outside at instructions other than its entry
@@ -484,7 +497,119 @@ def mask_targets(code, addr, image=NO_IMAGE):
                     out[high] = words[high] & KEEP_U
     for i in pcs - done:
         points[i] = ("none", "an auipc whose low half the mask did not zero")
-    return struct.pack("<%dI" % n, *out) + code[4 * n:], tuple(sorted(points.items()))
+    return out, tuple(sorted(points.items())), words, succ, unbounded
+
+
+def made_addresses(code, addr, code_range, entries, image=NO_IMAGE):
+    """(the addresses that the code of one function at addr, its bytes, makes for a jump or a call to go to, the jumps
+    through a register of it that neither a proven table nor a tail call bounds), or None where it may make an address
+    of code those leave out, so that it may go into any code.  The addresses: mask_targets' "at" targets (what an
+    auipc or a lui and its 12-bit low half form, a jal's or a branch's target outside the function) and where an entry
+    of a table _tables proves leads outside the function (table_exits; an entry inside is one of its own cases).  None
+    where an auipc's low half is not followed (its "none" target: the address is made by other arithmetic), or where
+    the code moves an address of code past its low half (_moves, with code_range the build's [start, end) of code and
+    entries the addresses of its sized functions: a function's address plus a constant, which C cannot make but
+    assembly can).  The jumps the tables of no proof bound go, as mask_targets reads them, to every instruction of the
+    function; where else they may go, a reader of the function that bounds them otherwise (facts.py's masked_tables)
+    may tell."""
+    spans, adds = {}, {}
+    _masked, points, words, succ, unbounded = _mask_targets(code, addr, image, spans, adds)
+    if any(kind == "none" and words[i] & 0x7F == OP_AUIPC for i, (kind, _why) in points) or _moves(
+            words, addr, succ, code_range, entries, set(spans), adds):
+        return None
+    out = {a for _i, (kind, value) in points if kind == "at" for _high, a in value}
+    for span in spans.values():
+        out |= table_exits(span, addr, 4 * len(words), image.constant)
+    return out, unbounded
+
+
+def table_exits(span, addr, size, constant):
+    """The addresses outside [addr, addr + size) that the entries of the jump table at span, [start, end), lead to:
+    each 32-bit entry (constant: elf.Elf.constant, the bytes the program cannot write) plus start."""
+    start, end = span
+    exits = set()
+    for e in range(start, end, 4):
+        target = start + sx(int.from_bytes(constant(e, 4), "little"), 32)
+        if not 0 <= target - addr < size:
+            exits.add(target & M64)
+    return exits
+
+
+def _moves(words, addr, succ, code_range, entries, proven, adds):
+    """Whether the function at addr, of words, on its control flow succ (mask_targets'), may move an address of code
+    past its 12-bit low half.  On some path to an instruction (a may analysis: the union where paths meet) a register
+    may hold an auipc's value ("pc"); a lui's ("hi": a number as often as an address, so that no instruction but an
+    add or a move of adds, as for a "pc", reads it as one); the address that an auipc's value and an addi of its low
+    half form inside code_range ([start, end): the build's code), or that a lui's value and an addi form exactly at an
+    entry of entries (the addresses of the build's sized functions: a plain constant that merely lands in code is no
+    address of code), moved by addi of 0 (mv) alone ("code"); or what an instruction of adds ({index: "a" or "t"}: the
+    adds and moves of the tables of the jumps proven, _tables' adds) makes of such a table's address: with the scaled
+    index ("a"), or with the entry ("t").  A load, a call (of the caller-saved registers, CALLER_SAVED), an ecall (of
+    a0) and any other write of an integer register end what it held.  The code moves one where an instruction reads it
+    otherwise than so: a "pc" but as the base of an addi, a load, a store or a jalr (its low half) or as the value of an
+    sd (a spill, which mask_targets follows); a "code" but as a move, a load's or store's base, a stored value or the
+    base of a jalr with no offset; an "a" but as a load's base; a "t" but as the base of its proven jump; a comparison
+    (a branch, slt, sltu, slti, sltiu) of any, which makes no address; and the adds of adds themselves aside.  A "pc", a
+    "code", an "a" and a "t" in a register that a call, a tail call, a return or an ecall hands on (an argument, a
+    return's a0 and a1) is no move, nor is it followed past that: what the callee or the caller then does with it is
+    outside the premise of facts.py's section comment (a pointer to a function's middle that is passed on).  So a
+    table's address is moved past its low half only as far as the proof of its table bounds the jump through it."""
+    lo, hi = code_range
+
+    def step(i, state):
+        w = words[i]
+        op, rd, f3, rs1 = w & 0x7F, (w >> 7) & 0x1F, (w >> 12) & 7, (w >> 15) & 0x1F
+        if op in (OP_JAL, OP_JALR) and rd or w == 0x73:
+            state = {r: tags for r, tags in state.items() if r not in (CALLER_SAVED if w != 0x73 else (10,))}
+        if not rd or not (op in WRITES_RD or op in (OP_LUI, OP_AUIPC) or (op == OP_SYSTEM and f3)
+                          or (op == 0x53 and w >> 25 in FP_TO_INTEGER)):
+            return state
+        state, tags = dict(state), set()
+        if op in (OP_AUIPC, OP_LUI):
+            tags.add(("pc" if op == OP_AUIPC else "hi", _high(words, i, addr)))
+        elif i in adds:
+            if state.get(rs1) or state.get((w >> 20) & 0x1F):
+                tags.add((adds[i],))
+        elif op == OP_IMM and f3 == 0:
+            for tag in state.get(rs1, ()):
+                value = (tag[1] + i_imm(w)) & M64 if tag[0] in ("pc", "hi", "code") else None
+                if (tag[0] == "pc" and lo <= value < hi) or (tag[0] == "hi" and value in entries) or (
+                        tag[0] == "code" and not i_imm(w)):
+                    tags.add(("code", value))
+        state.pop(rd, None)
+        if tags:
+            state[rd] = frozenset(tags)
+        return state
+    at = _flow(len(words), succ, step,
+               lambda a, b: {r: a.get(r, frozenset()) | b.get(r, frozenset()) for r in a.keys() | b.keys()})
+    for i, w in enumerate(words):
+        state = at.get(i) or {}
+        op, rd, f3, rs1, rs2 = w & 0x7F, (w >> 7) & 0x1F, (w >> 12) & 7, (w >> 15) & 0x1F, (w >> 20) & 0x1F
+        if not state or i in adds or op == OP_BRANCH or (
+                f3 in (2, 3) and (op == OP_IMM or (op == OP_REG and w >> 25 == 0))):
+            continue
+        based = (op in (OP_IMM, OP_IMM_32) and not f3) or op in (OP_LOAD, OP_LOADFP, OP_STORE, OP_STOREFP, OP_JALR,
+                                                                 OP_AMO)
+        handed = op in (OP_JAL, OP_JALR) or w == 0x73
+        for r in set(_reads(w)) | ({rs1} if based else set()):
+            for tag in state.get(r, ()):
+                base = based and r == rs1
+                if tag[0] == "hi":
+                    continue
+                if tag[0] == "pc":
+                    fine = base and op not in (OP_IMM_32, OP_AMO) or (op == OP_STORE and f3 == 3 and r == rs2)
+                elif tag[0] == "code":
+                    fine = base and (op in (OP_LOAD, OP_LOADFP, OP_STORE, OP_STOREFP)
+                                     or (op in (OP_IMM, OP_JALR) and not i_imm(w)))
+                    fine = fine or (op in (OP_STORE, OP_STOREFP) and r == rs2) or (
+                        op == OP_AMO and (r == rs1 or w >> 27 in (1, 3)))
+                elif tag[0] == "a":
+                    fine = base and op in (OP_LOAD, OP_LOADFP)
+                else:
+                    fine = base and op == OP_JALR and not rd and not i_imm(w) and i in proven
+                if not (fine or (handed and not base)):
+                    return True
+    return False
 
 
 def _edges(words, addr, noreturn):
@@ -567,13 +692,15 @@ def _known(words, i, addr, state):
     return state
 
 
-def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spans=None):
+def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spans=None, adds=None):
     """True, with each jump of jumps given the targets of its jump table as its successors in succ, when _table proves
     the table of every jump a path from the entry reaches, with the numbers the registers hold on every such path
     (_known) while the jumps go only to those targets, and no target is inside the straight-line code of a jump (a
     jump no path reaches goes nowhere); with leave, a jump with no proven table may instead be a tail call by its
     target (_tail_calls, on the same paths, with loads only through a loaded pointer), which leaves the function and
-    gets no successor; spans, when given, then gets the [start, end) of each proven table's entries, by jump.
+    gets no successor; spans, when given, then gets the [start, end) of each proven table's entries, by jump, and
+    adds, when given, the adds and moves of the straight-line code of the proven tables that make the table's address
+    plus the scaled index or plus the entry (_table's {index: "a" or "t"}).
     Otherwise False.  Such proofs hold of every run: the first jump of a run to go elsewhere would contradict its
     proof or its target's provenance, which held on the way there."""
     proven = {}
@@ -582,7 +709,9 @@ def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spa
             succ[i] = list(proven.get(i, ()))
         known = _flow(len(words), succ, lambda i, state: _known(words, i, addr, state),
                       lambda a, b: {r: v for r, v in a.items() if b.get(r) == v}, unreached=False)
-        tables = {i: _table(words, i, addr, constant, entered, known) if i in known else (i + 1, []) for i in jumps}
+        table_adds = {}
+        tables = {i: _table(words, i, addr, constant, entered, known, table_adds.setdefault(i, {})) if i in known
+                  else (i + 1, []) for i in jumps}
         unproven = [i for i, table in tables.items() if table is None]
         if unproven and not (leave and set(unproven) <= _tail_calls(words, addr, succ, unproven, loads)):
             return False
@@ -596,6 +725,9 @@ def _tables(words, addr, constant, entered, jumps, succ, leave, loads=False, spa
         if found == proven:
             if spans is not None:
                 spans.update((i, table[2]) for i, table in tables.items() if table and len(table) == 3)
+            if adds is not None:
+                adds.update(kv for i, table in tables.items() if table and len(table) == 3
+                            for kv in table_adds[i].items())
             return True
         proven = found
     return False
@@ -626,12 +758,13 @@ def _tail_calls(words, addr, succ, jumps, loads=False):
     return frozenset(out)
 
 
-def _loaded_tail_calls(words, addr, image, entered, jumps, succ):
+def _loaded_tail_calls(words, addr, image, entered, jumps, succ, spans=None, adds=None):
     """True, with succ given the control flow it proves, when each jump of jumps has a proven table or is a tail call
     through a pointer loaded with nothing added (_tables, loads) and, on that control flow, the program takes no label
     of the function (_labels_taken, with escapes): every rule of _labels_taken holds but the last, which only a value
     an auipc or a lui made that the function stores, or that arithmetic other than an immediate add moved and the
-    function hands on, meets.  Otherwise False, and succ is as it was.
+    function hands on, meets; spans and adds, when given, then get _tables' of the proven tables.  Otherwise False,
+    and succ is as it was.
 
     Why the control flow may be the one this proves: such a tail call jumps to the word memory holds.  Take the first
     jump of a run to go to an instruction of the function other than its entry.  Until then every instruction of the
@@ -642,13 +775,17 @@ def _loaded_tail_calls(words, addr, image, entered, jumps, succ):
     auipc or a lui and immediate adds, outside the function, that the function passes to a callee or gives back to
     its caller, and that code then moves into a label and stores: the residual of Ruling 54, which _labels_taken
     leaves too."""
-    trial = [list(to) for to in succ]
-    if not _tables(words, addr, image.constant, entered, jumps, trial, True, loads=True):
+    trial, trial_spans, trial_adds = [list(to) for to in succ], {}, {}
+    if not _tables(words, addr, image.constant, entered, jumps, trial, True, loads=True, spans=trial_spans,
+                   adds=trial_adds):
         return False
     taken, inward = _labels_taken(words, addr, image, trial, (), escapes=True)
     if taken or inward:
         return False
     succ[:] = trial
+    for out, got in ((spans, trial_spans), (adds, trial_adds)):
+        if out is not None:
+            out.update(got)
     return True
 
 
@@ -961,7 +1098,17 @@ MAX_ROUNDS = 8
 MAX_DERIVE = 8
 
 
-def _table(words, j, addr, constant, entered, known):
+def _straight_start(words, j, entered):
+    """The index where the straight-line code that ends at words[j] starts: back from j to the target of a branch or
+    jal of the function (entered), or to the first instruction after a jump, call or system instruction, or, at the
+    most, 64 instructions."""
+    s = j
+    while s > 0 and s not in entered and j - s < 64 and words[s - 1] & 0x7F not in (OP_JAL, OP_JALR, OP_SYSTEM):
+        s -= 1
+    return s
+
+
+def _table(words, j, addr, constant, entered, known, adds=None):
     """(the index of the second instruction of the straight-line code that ends at the jump through a register
     words[j], the indices of its targets, [t, t + 4(N + 1)): the table's entries) when that code gives the jump's
     register t + the 32-bit entry at t + 4i, with t an address it computes (auipc, addi) and i in [0, N] (a bltu of a
@@ -975,10 +1122,9 @@ def _table(words, j, addr, constant, entered, known):
     function the entries lead to (one outside it leaves it).  The straight-line code runs back from the jump to the
     target of a branch or jal of the function (entered), or to the first instruction after a jump, call or system
     instruction; where it starts, a register holds the number known gives it there (known[start], _known), if any.
-    None for any other jump, which may go anywhere."""
-    s = j
-    while s > 0 and s not in entered and j - s < 64 and words[s - 1] & 0x7F not in (OP_JAL, OP_JALR, OP_SYSTEM):
-        s -= 1
+    None for any other jump, which may go anywhere.  adds, when given, gets {index: "a" or "t"} of the adds and moves
+    of that code that make t + 4i and t + the entry (both read, though the jump turns out to be another)."""
+    s = _straight_start(words, j, entered)
     # the value of each register: ("c", c) the number c; ("b", N) a number in [0, N]; ("s", N) 4 times one; ("a", t, N)
     # t + 4i, i in [0, N]; ("e", t, N) the 32-bit entry at that address; ("t", t, N) t + that entry; None unknown
     val = {r: ("c", c) for r, c in known[s].items()}
@@ -1015,6 +1161,8 @@ def _table(words, j, addr, constant, entered, known):
         elif op == OP_LOAD and f3 == 2 and w >> 20 == 0 and a and a[0] == "a":  # lw rd, 0(rs1)
             v = ("e",) + a[1:]
         val[rd] = v
+        if adds is not None and v and v[0] in ("a", "t"):
+            adds[k] = v[0]
     x = val.get((words[j] >> 15) & 0x1F)
     if not (x and x[0] == "t" and words[j] >> 20 == 0):
         return None

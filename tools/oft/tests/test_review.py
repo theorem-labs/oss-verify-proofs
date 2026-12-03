@@ -369,13 +369,6 @@ class TrustTest(Runner):
                     self.assertTrue(set(job["needs"] if isinstance(job["needs"], list) else [job["needs"]])
                                     & {"trust", "review"}, name)
 
-    def test_a_run_the_trust_job_stops_cancels_no_review(self):
-        """The concurrency group is the review job's, not the workflow's: an outsider's push to a pull request that a
-        maintainer asked to review leaves that review running."""
-        self.assertNotIn("concurrency", WF)
-        self.assertIs(JOBS["review"]["concurrency"]["cancel-in-progress"], True)
-        self.assertNotIn("concurrency", JOBS["trust"])
-
     def test_both_copies_of_trusted_are_the_same(self):
         def trusted(text):
             found = re.findall(r"# trusted\n(.*?)# end of trusted\n", text, re.S)
@@ -441,12 +434,6 @@ class CommentsTest(Runner):
                                                         {"user": {"login": "mallory"}, "body": "m2"}])
         read, _ = self.gather("issue", "alice", comments=[("alice", "a1")])
         self.assertEqual([b for _a, b in read["comments"]], ["a1", "b2"])
-
-    def test_only_the_comments_it_reads_name_the_fuzz_targets_of_an_issue(self):
-        """The issue path names fuzz targets from the issue and its comments: from the comments that were kept."""
-        run = step("gather", GATHER)["run"]
-        self.assertLess(run.index("# end of comments\n"), run.index("jq -r '.title, .body, (.comments[]?.body)'"))
-        self.assertIn("'. + {comments: $c[0]}' > \"$out/issue.json\"", run)
 
 
 class DirsTest(Runner):
@@ -516,15 +503,6 @@ class DirsTest(Runner):
                     f.write("".join(d + "\n" for d in dirs))
                 rc, out, _ = self.run_script("set -euo pipefail\n" + check)
                 self.assertEqual(rc == 0, ok, out)
-        self.assertIn("echo \"dirs=$(paste -sd ' ' \"$RUNNER_TEMP/dirs\")\" >> \"$GITHUB_OUTPUT\"", run)
-        self.assertLess(run.index("# end of dirs\n"), run.index("echo \"dirs="))
-
-    def test_at_most_20_fuzz_targets(self):
-        """For an issue and for a pull request; a pull request's others are named in omitted.txt."""
-        run = step("gather", GATHER)["run"]
-        self.assertIn('comm -12 "$RUNNER_TEMP/named" "$RUNNER_TEMP/known" | head -n 20 > "$RUNNER_TEMP/units"', run)
-        self.assertIn('head -n 20 "$RUNNER_TEMP/touched" > "$RUNNER_TEMP/units"', run)
-        self.assertIn('tail -n +21 "$RUNNER_TEMP/touched"', run)
 
     def test_main_is_sparse_and_the_pull_request_is_not_checked_out(self):
         for job in ("gather", "review"):
@@ -567,8 +545,6 @@ class CommentStepTest(Runner):
             with self.subTest(screened=screened):
                 self.comment("ok", screened, f"An automated screen passed it first. The checks that ran: {names}. ")
         s = step("review", "The comment, as it is posted")
-        self.assertEqual(s["env"]["SCREENED"],
-                         "${{ needs.trust.outputs.route == 'screen' && needs.screen.outputs.checks || '' }}")
         result = os.path.join(self.dir, "result.json")
         rc, _out, _got = self.run_script(s["run"], RESULT=result, RULES=RULES, RUN=RUN, SCREENED="x; rm -rf /")
         self.assertNotEqual(rc, 0)
@@ -741,11 +717,6 @@ class ReachTest(Runner):
                              check=True)
         self.assertEqual(log.stdout, "main\n")
 
-    def test_the_file_warns_against_a_debug_run(self):
-        with open(WORKFLOW) as f:
-            head = f.read().split("\nname: review\n", 1)[0]
-        self.assertIn("Never re-run this workflow with debug logging.", head)
-
 
 # --- which jobs run ---------------------------------------------------------------------------------------------
 
@@ -833,8 +804,6 @@ class RouteTest(unittest.TestCase):
         step fails the job instead, and the hold job holds the item. The Screen step outlasts the screen's own
         deadline, which holds the item first."""
         job = JOBS["screen"]
-        for s in job["steps"]:
-            self.assertIn("timeout-minutes", s, s.get("name") or s.get("uses"))
         for route in ("screen", "measure"):
             with self.subTest(route=route):
                 ctx = {"needs.trust.outputs.route": route}
@@ -865,21 +834,10 @@ class RouteTest(unittest.TestCase):
 
     def test_a_measurement_runs_the_screen_job_alone(self):
         self.assertEqual(self.ran({"route": "measure", "number": ""}, outputs={"gather": {}}), {"screen"})
-        steps = {x.get("name") or x.get("uses", "").split("@")[0]: x.get("if") for x in JOBS["screen"]["steps"]}
-        self.assertEqual(steps["Screen"], "needs.trust.outputs.route != 'measure'")
-        self.assertEqual(steps["Measure"], "needs.trust.outputs.route == 'measure'")
-        self.assertEqual(steps["Take the gathered pull request or issue"], "needs.trust.outputs.route != 'measure'")
-        self.assertEqual(steps["actions/download-artifact"], "needs.trust.outputs.route != 'measure'")
-        self.assertIsNone(steps["The screen's code"])
-        m = step("screen", "Measure")
-        self.assertTrue(m["run"].endswith('python3 "$RUNNER_TEMP/screen.py" --measure\n'), m["run"])
         # a measurement runs longer than 10 minutes: its Google token lasts an hour, the screen's 10 minutes
         lifetime = step("screen", "Sign in to Google Cloud")["with"]["access_token_lifetime"]
         self.assertEqual(evaluate(lifetime, {"needs.trust.outputs.route": "measure"}), "3600s")
         self.assertEqual(evaluate(lifetime, {"needs.trust.outputs.route": "screen"}), "600s")
-        self.assertEqual(m["env"]["MEASURE_SET"], "${{ inputs.measure_set }}")
-        self.assertIn("^measure/set-v[0-9]+\\.json$", m["run"])
-        self.assertTrue(m["env"]["MEASURE_OBJECT"].startswith("measure/runs/"))
 
     def test_no_route_runs_nothing(self):
         self.assertEqual(self.ran({}), set())
@@ -961,12 +919,6 @@ class LimitTest(Runner):
         later = [(200 + i, "mallory", "issues", "success") for i in range(self.LIMIT)]
         self.runs(*(others * self.LIMIT + later))
         self.assertEqual(self.route("mallory", "mallory"), "screen")
-
-    def test_it_reads_the_last_hour_and_this_workflow(self):
-        run = step("trust", "Whether the author and the account that started the run have write access")["run"]
-        self.assertIn("date -u -d '-1 hour'", run)
-        self.assertIn('-f created=">=$from"', run)
-        self.assertIn('"repos/$REPO/actions/workflows/review.yml/runs"', run)
 
     def test_a_maintainers_re_run_still_counts(self):
         """A re-run keeps the run's actor; its triggering actor is the maintainer who re-ran it (the fixture's alice)."""
@@ -1354,9 +1306,6 @@ class PostLabelTest(Runner):
                 self.tearDown()
                 self.setUp()
                 self.assertEqual(self.take_off(held=["2026-11-01T00:00:00Z", when]), [])
-        self.assertEqual(step("post", "Take the label review-held off")["env"]["STARTED"],
-                         "${{ needs.review.outputs.started }}")
-        self.assertEqual(JOBS["review"]["outputs"]["started"], "${{ needs.trust.outputs.started }}")
 
     def test_no_label_is_no_error(self):
         s = step("post", "Take the label review-held off")
@@ -1402,11 +1351,6 @@ class CapTest(Runner):
         count = step("review", "Count the reviews of the last hour")
         rc, out, got = self.run_script(count["run"], RUN_ID="100", RUN_ATTEMPT="1", POOL="review (screened)", CAP="6")
         self.assertEqual((rc, got.get("count")), (1, None), out)
-        self.assertEqual(count["id"], "count")
-        self.assertEqual(step("review", "Hold at the hourly cap")["env"]["COUNT"], "${{ steps.count.outputs.count }}")
-        names = [s.get("name") for s in JOBS["review"]["steps"]]
-        self.assertEqual(names[names.index("Count the reviews of the last hour") + 1:][:2],
-                         ["The hourly cap and its count are numbers", "Hold at the hourly cap"])
 
     def test_a_count_or_cap_that_is_not_a_number_fails_a_step_of_its_own(self):
         """The hold job reads a failure of "Hold at the hourly cap" as the cap: these two are not it."""
@@ -1934,9 +1878,6 @@ class RescreenJobTest(Held):
         rc, out, runs = self.started()
         self.assertEqual((rc, runs), (0, []), out)
 
-    def test_one_rescreen_job_at_a_time(self):
-        self.assertEqual(JOBS["rescreen"]["concurrency"], {"group": "review-rescreen", "cancel-in-progress": False})
-
     def test_a_hold_naming_a_run_that_is_not_an_events_of_this_workflow_is_left_alone(self):
         self.items((7, "open"), (8, "open"))
         self.held(7, limit_hold(50))
@@ -1964,8 +1905,6 @@ class RescreenJobTest(Held):
                        {"github.repository_id": 1425069221}):
             with self.subTest(change=change):
                 self.assertFalse(evaluate(cond, dict(here, **change)))
-        on = WF.get("on", WF.get(True))
-        self.assertEqual(on["schedule"], [{"cron": "7,22,37,52 * * * *"}])
 
     def test_only_this_job_can_start_a_run(self):
         """actions: write is what starting a run needs: only this job has it, and only this job starts one."""

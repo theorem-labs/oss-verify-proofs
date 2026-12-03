@@ -9,7 +9,9 @@ from unittest import mock
 import yaml
 
 from oft import facts, revisions, shapes, yamlio
-from oft.tests.helpers import recount, tree
+from oft.tests.helpers import (B_COMMIT, OWN, PUB, SIB, name_harness_model, name_project_model, pub_fixture, recount,
+                               tree)
+from oft.tests.test_fetch_check import OWN_COMMIT, name_own_model
 
 HARNESS = "projects/zlib/checksum_fuzzer/harness.yaml"
 STATEMENTS = "projects/zlib/checksum_fuzzer/Statements.v"
@@ -181,6 +183,73 @@ class Revisions(unittest.TestCase):
                 self.assertEqual(rows[PROVED][2:], ["2", "model-changed", "re-check"])
                 self.assertIn("the model it is stated in changed", out)
                 self.assertIn("0 pins rewritten", out)
+
+    def test_a_project_s_own_model_marks_its_statements_alone(self):
+        """OSSV-769 (OSSV-292's spec v33, part 7): json names its own model, so a new commit of it, or json taking a
+        model of its own at release.yaml's version, marks json's statements model-changed and no other project's,
+        and the note names json.  A new commit of release.yaml's model marks the statements of every project that
+        names none, and not json's."""
+        def own(t, **semantics):
+            name_own_model(t, "json", **semantics)
+
+        for case, prev_edit, cur_edit, moved, note in (
+                ("a new commit of json's own model", own, lambda t: own(t, commit="0" * 40), "json",
+                 "note: the model of json changed: commit is %s, was %s" % ("0" * 40, OWN_COMMIT)),
+                ("json takes a model of its own", lambda t: None, own, "json",
+                 "note: the model of json changed: commit is %s, was " % OWN_COMMIT),
+                ("a new commit of release.yaml's model", own, lambda t: (own(t), new_model(t)), "zlib",
+                 "note: the model changed: commit is %s, was " % ("0" * 40))):
+            with self.subTest(case=case), tree() as prev, tree() as cur:
+                for t, edit in ((prev, prev_edit), (cur, cur_edit)):
+                    edit(t)
+                prints = fingerprints(prev)
+                self.assertEqual(fingerprints(cur), prints)
+                stated = sorted(k for k, v in prints.items() if v)
+                self.assertEqual({k.split("/")[0] for k in stated}, {"json", "zlib"})
+                rc, out, rows = run(cur, prev)
+                self.assertEqual(rc, 1, out)
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "model-changed"),
+                                 [k for k in stated if k.startswith(moved + "/")])
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "same"),
+                                 [k for k in stated if not k.startswith(moved + "/")])
+                self.assertIn(note, out)
+                self.assertEqual(out.count("note: "), 1, out)
+
+    def test_a_harness_s_own_model_marks_its_statements_alone(self):
+        """OSSV-775, on the shared fixture: pub/own's harness.yaml names model B over pub's A.  A new commit of B marks
+        pub/own's statements model-changed and no other unit's, and the note names pub/own; a new commit of A marks
+        pub/sib's, which take it, and not pub/own's, and the note names pub; a new commit of release.yaml's model
+        marks dflt's alone.  Each note is said once."""
+        def b(t, **semantics):
+            pub_fixture(t)
+            name_harness_model(t, **semantics)
+
+        def a(t, **semantics):
+            pub_fixture(t)
+            name_project_model(t, **semantics)
+
+        for case, cur_edit, moved, note in (
+                ("a new commit of pub/own's model", lambda t: b(t, commit="b1" * 20), OWN,
+                 "note: the model of %s changed: commit is %s, was %s" % (OWN, "b1" * 20, B_COMMIT)),
+                ("a new commit of pub's model", lambda t: a(t, commit="a1" * 20), SIB,
+                 "note: the model of %s changed: commit is %s, was " % (PUB, "a1" * 20)),
+                ("a new commit of release.yaml's model", lambda t: (pub_fixture(t), new_model(t)), "json",
+                 "note: the model changed: commit is %s, was " % ("0" * 40))):
+            with self.subTest(case=case), tree() as prev, tree() as cur:
+                pub_fixture(prev)
+                cur_edit(cur)
+                prints = fingerprints(prev)
+                self.assertEqual(fingerprints(cur), prints)
+                stated = sorted(k for k, v in prints.items() if v)
+                self.assertLessEqual({OWN, SIB, "json/fuzzer-parse_bjdata"}, {k.rsplit("/", 1)[0] for k in stated})
+                rc, out, rows = run(cur, prev)
+                self.assertEqual(rc, 1, out)
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "model-changed"),
+                                 [k for k in stated if k.startswith(moved + "/")])
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "same"),
+                                 [k for k in stated if not k.startswith(moved + "/")])
+                self.assertIn(note, out)
+                self.assertEqual(out.count("note: "), 1, out)
 
     def test_a_retired_proof_and_a_new_one(self):
         with tree() as prev, tree() as cur:
@@ -443,13 +512,13 @@ class Revisions(unittest.TestCase):
 
     def test_write_revisions_says_to_render_again_as_the_tree_s_own_tools_do(self):
         """Review of #429 by the CI/CD lead, N2.  index/statements.tsv lists each revision, so after a write the run
-        names the render that comes next: with --skip-shared when the tree's own tools offer it (the shared
-        files are rendered after the merge), read as port-branch reads it (port.offers_skip_shared; review of #438): an
+        names the render that comes next: with --skip-shared when the tree's own tools offer it (no pull request
+        carries the shared files), read as port-branch reads it (port.offers_skip_shared; review of #438): an
         option line of their `generate --help`, not the flag named in prose.  Nothing written, nothing to render."""
         usage = "usage: oft generate [-h] [--check]%s\n\noptions:\n  -h, --help     show this help message and exit\n"
         helps = (("no tools", None, "./oft generate"),
                  ("an option line", usage % " [--skip-shared]" + "  --check        compare instead of writing\n"
-                  "  --skip-shared  leave the shared generated files to the line's render\n",
+                  "  --skip-shared  do not render or compare the shared generated files\n",
                   "./oft generate --skip-shared"),
                  ("prose only", usage % "" + "  --check        compare instead of writing (--skip-shared is not "
                   "taken here)\n", "./oft generate"))

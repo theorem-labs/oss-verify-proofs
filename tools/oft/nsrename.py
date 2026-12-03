@@ -2,9 +2,9 @@
 
 The namespace and the opam stem come from release.yaml (`namespace`, `opam_stem`; the defaults of names.py when it
 names none).  `rename_tree` renames both in every tracked file but the ones EXEMPT names and the shared generated files
-(paths.is_shared), sets them in release.yaml, removes the opam files of the old stem and renders the generated files
-again (`oft generate --skip-shared`).  `rename_paths` renames some files of one commit, for `oft port-branch`, and
-`verify` compares a commit with the rename of another.  All three rename a file's text with `rename_text`:
+(paths.is_shared), sets them in release.yaml and renders the generated files again (`oft generate --skip-shared`).
+`rename_paths` renames some files of one commit, for `oft port-branch`, and `verify` compares a commit with the rename
+of another.  All three rename a file's text with `rename_text`:
 
   a file that holds neither the namespace nor `rocq-<stem>` is returned as it is, unread (a .v file whose compressed
   blobs hide the namespace in their decoded bytes is read, below);
@@ -87,10 +87,15 @@ _FORBIDDEN = '"()*.'
 # cut removes (release_tree.INTERNAL): some of its files already use the new name by design, and a compiled .glob there
 # keeps the old one.  And dev/licence/, the shared licence-record generator of OSSV-400, whose module-path mask names
 # both namespaces on purpose (`(?:OssFuzzTheorems|OSSVerify)\.`): it already holds the new name, so the rename would
-# refuse the tree, and in a renamed tree lint would refuse its old one.  A path ending in `/` names a folder; a `*`
-# stands for one path component.
+# refuse the tree, and in a renamed tree lint would refuse its old one.  And each fuzz target's source copy,
+# projects/<p>/<h>/source/ (one place in both layouts): the bytes of the harness its build compiled, which its build
+# record's source block lists (with where they came from in source.from, where the record names it).  A name of the
+# old namespace there is that harness's data (one of ours may hold it as a string, `#define NS_DEFAULT
+# "OssFuzzTheorems"`), not a module path of this tree; renamed, the copy would no longer be those bytes.  rename_paths
+# (`oft port-branch`) keeps such a file's bytes, verify refuses a change to one, and lint's namespace rule
+# (scan_namespace) does not read one.  A path ending in `/` names a folder; a `*` stands for one path component.
 EXEMPT = ("tools/", "CHANGELOG.md", "docs/versioning.md", "docs/statements.md", "tests/negative/old_namespace/",
-          "projects/*/*/proofs/provenance/evidence/", "dev/stream/", "dev/licence/")
+          "projects/*/*/proofs/provenance/evidence/", "dev/stream/", "dev/licence/", "projects/*/*/source/")
 
 
 class Error(Exception):
@@ -113,6 +118,16 @@ def exempt(rel):
 def exclude_pathspecs():
     """git pathspecs that leave out every path of EXEMPT, for `git grep` and the like."""
     return [":(glob,exclude)" + (e + "**" if e.endswith("/") else e) for e in EXEMPT]
+
+
+# an opam file an older tree held beside project.yaml: projects/<p>/rocq-<stem>-<p>.opam
+_OPAM_FILE = re.compile(r"projects/([^/]+)/rocq-.+-\1\.opam")
+
+
+def opam_file(rel):
+    """Whether rel is an opam file of an older tree (`oft generate` wrote one per project): a release ships none now,
+    so port-branch drops one and verify does not count it as a path only one side has."""
+    return _OPAM_FILE.fullmatch(rel) is not None
 
 
 # --------------------------------------------------------------------------
@@ -1479,11 +1494,6 @@ def _outside_codec(text, lits):
     return "\0".join(out)
 
 
-def _old_opam(rel, stem):
-    m = re.fullmatch(r"projects/([^/]+)/rocq-(.+)\.opam", rel)
-    return m is not None and m.group(2) == "%s-%s" % (stem, m.group(1))
-
-
 _BLOBS = None   # the _Blobs of a worker of verify
 
 
@@ -1498,7 +1508,7 @@ def _verify_one(row):
     if mode_a != mode_b:
         problems.append("%s: its mode changed from %s to %s" % (rel, mode_a, mode_b))
     if paths.is_shared(rel):
-        return problems + ["%s: a shared generated file differs (the line's render writes it)" % rel], 0, 0
+        return problems + ["%s: a shared generated file differs (only a render writes it)" % rel], 0, 0
     if exempt(rel):
         return problems + ["%s: a file the rename leaves alone (nsrename.EXEMPT) differs" % rel], 0, 0
     got = _BLOBS.get(oid_b)
@@ -1563,8 +1573,7 @@ def verify(repo, a, b, jobs=None):
         any other text must be rename_text of a's blob, except that in a .v file each literal of a stored encoding
         must decode to a's literal's decoded value with each path's first component old replaced (_not_renamed, which
         reads a apart from the rename's code), the filler `~` aside;
-      - a path only in a or only in b: an opam file of the old stem and its counterpart of the new, or a generated
-        file;
+      - a path only in a or only in b: a generated file or an opam file (opam_file);
       - every generated file of b is what b's own tools render from b's facts (_generated_problems);
       - no file of b outside EXEMPT and the shared generated files holds the old namespace or `rocq-<old stem>`."""
     return _verify(repo, a, b, jobs)[0]
@@ -1585,12 +1594,10 @@ def _verify(repo, a, b, jobs=None):
     only_a = {r[5] for r in rows if r[4] == "D"}
     only_b = {r[5] for r in rows if r[4] == "A"}
     for rel in sorted(only_a):
-        twin = re.sub(r"/rocq-%s-" % re.escape(old_stem), "/rocq-%s-" % new_stem, rel)
-        if not ((_old_opam(rel, old_stem) and twin in only_b) or paths.is_gen(rel)):
+        if not paths.is_gen(rel) and not opam_file(rel):
             problems.append("%s: only in %s" % (rel, a))
     for rel in sorted(only_b):
-        twin = re.sub(r"/rocq-%s-" % re.escape(new_stem), "/rocq-%s-" % old_stem, rel)
-        if not ((_old_opam(rel, new_stem) and twin in only_a) or paths.is_gen(rel)):
+        if not paths.is_gen(rel) and not opam_file(rel):
             problems.append("%s: only in %s" % (rel, b))
     both = [r for r in rows if r[4] not in ("A", "D")]
     compared = decoded = 0
@@ -1747,13 +1754,13 @@ def _hidden_one(rel):
 def rename_tree(root, new, new_stem, check=False, jobs=None, out=sys.stdout):
     """`oft rename-namespace --to NEW --opam-stem STEM` on root, a git checkout: rename its namespace and opam stem
     (release.yaml's, or the defaults) to new and new_stem in every tracked file but the ones EXEMPT names and the shared
-    generated files, set both in release.yaml, remove the opam files of the old stem and render the generated files
-    again (`oft generate --skip-shared`).  It refuses, and writes nothing, when release.yaml already names new, when a
-    tracked path holds the old name or is not in the checkout (a sparse checkout would be half renamed), when a tracked
-    file differs from HEAD, when a file outside EXEMPT already holds the new name or `rocq-<new stem>` (the rename must
-    be one-to-one), or when any file fails the before-gate or the rename; every refusal is printed.  Then the
-    after-gate: no file outside EXEMPT and the shared generated files holds the old name or `rocq-<old stem>`, and no
-    stored encoding decodes to the old name.  With check it stops before writing.  Exit 0, or 1."""
+    generated files, set both in release.yaml and render the generated files again (`oft generate --skip-shared`).  It
+    refuses, and writes nothing, when release.yaml already names new, when a tracked path holds the old name or is not
+    in the checkout (a sparse checkout would be half renamed), when a tracked file differs from HEAD, when a file
+    outside EXEMPT already holds the new name or `rocq-<new stem>` (the rename must be one-to-one), or when any file
+    fails the before-gate or the rename; every refusal is printed.  Then the after-gate: no file outside EXEMPT and the
+    shared generated files holds the old name or `rocq-<old stem>`, and no stored encoding decodes to the old name.
+    With check it stops before writing.  Exit 0, or 1."""
     root = os.path.abspath(root)
     try:
         _check_names(new, new_stem)
@@ -1774,12 +1781,9 @@ def rename_tree(root, new, new_stem, check=False, jobs=None, out=sys.stdout):
         problems.append("%d tracked file(s) are not in this checkout (a sparse checkout, say), among them %s: the "
                         "rename runs on a whole checkout" % (len(missing), ", ".join(missing[:5])))
     if dirty:
-        problems.append("%d tracked file(s) differ from HEAD, among them %s: commit or drop them first (the rename "
-                        "removes files with git rm, and writes nothing unless every step can pass)"
+        problems.append("%d tracked file(s) differ from HEAD, among them %s: commit or drop them first"
                         % (len(dirty), ", ".join(line[3:] for line in dirty[:5])))
-    opams = [rel for rel in tracked if _old_opam(rel, old_stem)]
-    gone = set(opams)
-    files = [rel for rel in tracked if not exempt(rel) and rel not in gone]
+    files = [rel for rel in tracked if not exempt(rel)]
     hand = [rel for rel in files if not paths.is_shared(rel)]
     shared = [rel for rel in files if paths.is_shared(rel)]
     jobs = jobs or (os.cpu_count() or 1)
@@ -1822,8 +1826,8 @@ def rename_tree(root, new, new_stem, check=False, jobs=None, out=sys.stdout):
         print("rename-namespace: %d problem(s); nothing written" % len(problems), file=out)
         return 1
     summary = ("%d file(s) renamed (%d encoded literals, %d dotted-name literals, %d plain lines); %d blob(s) left "
-               "unparsed (listed above); %d opam files renamed"
-               % (len(staged), totals["encoded"], totals["dotted"], totals["plain"], len(unparsed), len(opams)))
+               "unparsed (listed above)"
+               % (len(staged), totals["encoded"], totals["dotted"], totals["plain"], len(unparsed)))
     if check:
         print("rename-namespace --check: %s; 0 problem(s); nothing written" % summary, file=out)
         return 0
@@ -1834,19 +1838,13 @@ def rename_tree(root, new, new_stem, check=False, jobs=None, out=sys.stdout):
         text = fh.read()
     with open(release, "w", encoding="utf-8", newline="") as fh:
         fh.write(set_release_names(text, new, new_stem))
-    if opams:
-        subprocess.run(["git", "-C", root, "rm", "-q", "--pathspec-from-file=-", "--pathspec-file-nul"],
-                       input="\0".join(opams).encode("utf-8", "surrogateescape"), check=True, capture_output=True)
     if generate.run(root, shared=False, out=out) != 0:
         print("rename-namespace: the generated files do not render after the rename; 1 problem(s)", file=out)
         return 1
-    problems = ["%s: its opam file of the new stem was not rendered" % rel for rel in opams
-                if not os.path.isfile(os.path.join(root, re.sub(r"/rocq-%s-" % re.escape(old_stem),
-                                                                 "/rocq-%s-" % new_stem, rel)))]
     now = sorted(set(_git_lines(root, "ls-files"))
                  | set(_git_lines(root, "ls-files", "--others", "--exclude-standard")))
     scan = [rel for rel in now if not exempt(rel) and not paths.is_shared(rel)]
-    problems += [p for p in _map(_after_one, scan, jobs, (root, n, new_rules, False, False)) if p]
+    problems = [p for p in _map(_after_one, scan, jobs, (root, n, new_rules, False, False)) if p]
     for p in problems:
         print("after the rename: %s" % p, file=out)
     if problems:

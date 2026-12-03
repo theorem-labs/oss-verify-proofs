@@ -257,7 +257,7 @@ def _stage(archive, want, stage, pins, others):
                     if digest.hexdigest() != rec["sha256"] or m.size != rec["bytes"]:
                         raise FetchError("%s: %s does not match its %s SHA-256" % (archive, name, pins))
                     got[name] = out
-        except tarfile.TarError as e:
+        except (tarfile.TarError, ValueError) as e:
             unreadable = e
         # tarfile stops at the end-of-archive blocks, or at a block it cannot read, while zstd is still writing.  Read
         # the rest, or closing the pipe can kill zstd with SIGPIPE and a complete archive reads as a failed one.

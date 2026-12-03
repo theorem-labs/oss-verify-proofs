@@ -1,0 +1,16 @@
+distribution:
+  file: Distribution.v
+  argv0: client
+  input_file: input.bin
+  prefix_hex: 0000000000001603030039020000350303
+  payload:
+    length: geometric
+    p: 1/513
+    mean_bytes: 512
+    alphabet: bytes
+  components:
+    payload: 9/10
+    wrong_argc: 1/50
+    missing_file: 1/50
+    full_support: 3/50
+  mass: '1'

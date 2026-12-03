@@ -35,9 +35,11 @@ runs:
         done
         if [ "${#files[@]}" -eq 1 ]; then one_of="${files[0]}"; else one_of="{$(IFS=,; echo "${files[*]}")}"; fi
         echo "pattern=drafts-$GITHUB_RUN_ID-$one_of-*" >> "$GITHUB_OUTPUT"
-    # each artifact into a directory of its own, so that two attempts' copies of one file are never written at once
+    # each artifact into a directory of its own, so that two attempts' copies of one file are never written at once;
+    # v8.0.2 puts the one artifact a pattern matches in the path itself (its src/download-artifact.ts:190-194), and the
+    # next step reads it there
     - name: those draft files, which fetch-drafts checked and this job's read-only token cannot download
-      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
       with:
         pattern: ${{ steps.names.outputs.pattern }}
         path: ${{ runner.temp }}/draft-artifacts
@@ -59,7 +61,10 @@ runs:
             if [ -d "$d" ] && [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt "$attempt" ]; then attempt="$n"; fi
           done
           src="$STAGE/drafts-$GITHUB_RUN_ID-$file-$attempt/$file"
-          if [ "$attempt" -eq 0 ] || [ ! -f "$src" ]; then
+          if [ "$attempt" -eq 0 ] && [ -f "$STAGE/$file" ]; then
+            # the one artifact the download matched, in the path itself
+            src="$STAGE/$file" attempt=one
+          elif [ "$attempt" -eq 0 ] || [ ! -f "$src" ]; then
             echo "::error::$file, a draft this group needs, is in no artifact of this run. fetch-drafts' artifacts expire one day after upload: run the whole workflow again, not only its failed jobs, which do not fetch the drafts again"; exit 1
           fi
           mv -f -- "$src" "$ASSETS/$file"
