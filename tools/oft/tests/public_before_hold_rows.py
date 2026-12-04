@@ -33,12 +33,12 @@ GITHUB_TOKEN, when set, is sent), no commit names the pull request (not merged y
 short of the merge).  Nothing here skips.
 
 `unittest discover` does not find this module (its name does not begin with `test`), so oft.tests.parallel, which
-pr.yml's tests job runs, does not run it.  That job's checkout is one commit deep (actions/checkout's default, with no
-fetch-depth) and it sets no token: it reaches api.github.com, but no hold's merge is in its history, so every row
-would fail there.  pr.yml's public_rows job runs it, when a change touches the record: with this commit's whole
-history and GH_TOKEN, the job's token.  The record is in tools/publish/, which no release keeps, so this module checks
-rows only in the repository the releases are cut from.  The tests of check_row itself, which read neither the
-network nor the history, are tools/oft/tests/test_disclosure.py's.
+pr.yml's tests job runs over tools/oft/tests, does not run it.  That job's checkout is one commit deep
+(actions/checkout's default, with no fetch-depth) and it sets no token: it reaches api.github.com, but no hold's merge
+is in its history, so every row would fail there.  pr.yml's public_rows job runs it, when a change
+touches the record: with this commit's whole history and GH_TOKEN, the job's token.  The record is in tools/publish/,
+which no release keeps, so this module checks rows only in the repository the releases are cut from.  The tests of
+check_row itself, which read neither the network nor the history, are tools/oft/tests/test_disclosure.py's.
 """
 import base64
 import datetime

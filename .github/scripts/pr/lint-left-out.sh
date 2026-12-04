@@ -1,9 +1,5 @@
 set -euo pipefail
-if [ -n "$RECORD_KEY" ] && [ -z "$SINCE" ]; then
-  echo "::error title=re-run this run::the plan job read lint record $RECORD_KEY and chose this job's checkout by it, and that record does not hold here (the step above says why), so lint would read files this checkout leaves out. Re-run the whole run (gh run rerun <id>, not --failed, which keeps the plan job's old answers): its plan job reads the record again and chooses the checkout and the runner by what it finds."
-  exit 1
-fi
-python - "${SINCE:-$BASE}" <<'EOF'
+python - "$BASE" <<'EOF'
 import os, subprocess, sys, time
 started = time.monotonic()
 git = ["git", "-C", "head", "-c", "core.quotePath=false"]

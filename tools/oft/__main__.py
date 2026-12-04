@@ -316,7 +316,7 @@ def cmd_plan(a):
     if a.contracts:
         ignored = [flag for flag, given in (("--pr-kind", a.pr_kind != "release"), ("--tools", a.tools),
                                             ("--store", a.store), ("--units", a.units), ("--rocqchk", a.rocqchk),
-                                            ("--hosted", a.hosted))
+                                            ("--hosted", a.hosted), ("--corpus-checks", a.corpus_checks))
                    if given]
         if ignored:
             print("oft plan: --contracts reads only --change and --base, not %s" % ", ".join(ignored),
@@ -330,6 +330,20 @@ def cmd_plan(a):
         except ValueError as e:
             print("oft plan: %s" % e, file=sys.stderr)
             return 2
+    deferred = None
+    if a.corpus_checks is not None:
+        try:
+            with open(a.corpus_checks, encoding="utf-8") as f:
+                deferred, unheld, no_run = plan.corpus_passes(f.read(), plan.CORPUS_BEFORE_JOB, plan.CORPUS_TABLE,
+                                                              _root(a))
+        except (OSError, ValueError) as e:
+            print("plan: %s defers nothing: %s" % (plan.CORPUS_TABLE, e), file=sys.stderr)
+        else:
+            for found, why, shown in ((no_run, plan.NO_RUN_WHY, repr), (unheld, plan.UNHELD_WHY, str)):
+                if found:
+                    cells = " ".join(sorted(shown(cell) for cell in set().union(*found.values())))
+                    print("plan: %s: the pass rows at %d unit key(s) defer nothing, each with %s: %s"
+                          % (plan.CORPUS_TABLE, len(found), why, cells), file=sys.stderr)
     units = None
     if a.units:
         with open(a.units, encoding="utf-8") as f:
@@ -337,9 +351,9 @@ def cmd_plan(a):
     try:
         if a.explain:
             return plan.explain(_root(a), a.explain, change=a.change, base=a.base, kind=a.pr_kind, tools=a.tools,
-                                store=a.store, rocqchk=a.rocqchk)
+                                store=a.store, rocqchk=a.rocqchk, deferred=deferred)
         return plan.plan(_root(a), change=a.change, base=a.base, kind=a.pr_kind, tools=a.tools, store=a.store,
-                         units=units, max_jobs=a.max_jobs, rocqchk=a.rocqchk, hosted=a.hosted)
+                         units=units, max_jobs=a.max_jobs, rocqchk=a.rocqchk, hosted=a.hosted, deferred=deferred)
     except plan.StoreError as e:
         # a store that cannot be read fails the plan, and is never read as empty
         print("oft plan: %s" % e, file=sys.stderr)
@@ -572,6 +586,14 @@ def main(argv=None):
                     help="plan for GitHub-hosted runners: leave out each unit whose measured check is longer than "
                          "any hosted job may run (templates/sweep-times.tsv against pack.HOSTED_CAP) and put a "
                          "sentence about each in the plan's `skipped`, for the run's summary")
+    pl.add_argument("--corpus-checks", metavar="FILE",
+                    help="the corpus check table, dev/stream/data/corpus-checks.tsv, as the base holds it: a build "
+                         "part that would be checked is not, when a `pass` row after the rows the table held when "
+                         "pr.yml's corpus_rows job came (plan.CORPUS_BEFORE_JOB, whose rows no tool read back) names "
+                         "its unit at its own key, its job is a build-cluster run (farm/<run>), and its run_commit is "
+                         "the full id of a commit of --root's repository (fetched from origin by that id when the "
+                         "clone lacks it). A table that cannot be read, or that does not begin with those rows, defers "
+                         "nothing")
     what = pl.add_mutually_exclusive_group()
     what.add_argument("--explain", metavar="PROJECT/HARNESS",
                       help="print each part of one unit, whether it is checked and why, and every input of its key")

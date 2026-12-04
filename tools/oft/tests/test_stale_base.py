@@ -215,6 +215,16 @@ class BaseMovedWithoutTheChecks(Case):
         rc, out, _ = self.script(repo)
         self.assertEqual(rc, 0, out)
 
+    def test_a_base_moved_under_lean_proofs_outside_the_integrity_tool_passes(self):
+        """lean/libreac's proofs folder outside its integrity tool (ci/integrity/, which the row of FEEDS_THE_CHECKS
+        names) is no input of this run's checks."""
+        repo = self.make([{"lean-proofs/Proofs/Libreac/Grant.lean": "theorem t : True := trivial\n",
+                           "lean-proofs/ci/README.md": "the lean checks\n"}])
+        rc, out, summary = self.script(repo)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("no check of this run reads any of those paths", out)
+        self.assertEqual(summary, "")
+
 
 class BaseMovedUnderTheChecks(Case):
     def fails(self, moves, path, what, kind=None, brings=None, whole_tree=False):
@@ -242,6 +252,12 @@ class BaseMovedUnderTheChecks(Case):
     def test_a_base_moved_by_the_toolchain_fails(self):
         self.fails([{"toolchain/allowed-axioms.txt": "classic\n"}], "toolchain/allowed-axioms.txt", "the toolchain")
 
+    def test_a_base_moved_by_lean_libreac_s_integrity_tool_fails(self):
+        """The row lean/libreac's own copy holds (Dispatch issue OSSV-847, R5), which main keeps for that branch's
+        next port of main's tools/."""
+        self.fails([{"lean-proofs/ci/integrity/integrity_check.py": "check, changed\n"}],
+                   "lean-proofs/ci/integrity/integrity_check.py", "lean/libreac's integrity tool")
+
     def test_a_base_moved_by_this_change_s_own_statements_fails(self):
         self.fails([{"projects/zlib/checksum_fuzzer/Statements.v": "Theorem u.\n"}],
                    "projects/zlib/checksum_fuzzer/Statements.v",
@@ -259,8 +275,8 @@ class BaseMovedUnderTheChecks(Case):
         self.assertEqual(summary, "")
 
     def test_another_fuzz_target_s_statements_fail_a_run_that_read_the_whole_tree(self):
-        """With the tools' tests, and the whole-tree lint with them, a change anywhere in the base's facts can
-        change what this run found (pr.yml's reach step: repository_lint and tests)."""
+        """With the tools' tests run, the whole-tree lint among them where the whole_tree_lint job started, a change
+        anywhere in the base's facts can change what this run found (pr.yml's reach step: repository_lint and tests)."""
         self.fails([{"projects/json/fuzzer/Statements.v": "Theorem v.\n"}],
                    "projects/json/fuzzer/Statements.v", "the statements", whole_tree=True)
 

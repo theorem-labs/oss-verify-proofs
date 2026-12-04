@@ -59,8 +59,8 @@ from .. import layout
 # What a run of pr.yml takes from its base to judge a change.  Each row is a path pattern, anchored at the start of
 # the path, and the name this script calls it by.  The set is pr.yml's own: the plan, lint and check jobs run
 # `PYTHONPATH=base/tools` and the base's tools/oft/ci scripts, and each job runs the base's copy of
-# .github/actions/; the reach step runs the tools' tests for a change under tools/ or .github/ and the controls for
-# one under theories/, tests/ or toolchain/, for any dune file, or for a release.yaml that names another image;
+# .github/actions/; the tools' tests read tools/ and .github/, and the controls theories/, tests/, toolchain/, every
+# dune file and release.yaml's image, and both run whole in each run that takes this step (pr.yml's fast filter);
 # the tools' tests themselves open .claude/skills/review-facts/SKILL.md (test_facts_review_scripts); and keys.py
 # holds the facts (projects/, theories/, toolchain/allowed-axioms.txt, dune-project), the images release.yaml
 # pins, the checker (tools/) and the checkout attributes of every file it keys.
@@ -69,8 +69,9 @@ from .. import layout
 FEEDS_THE_CHECKS = (
     # the tools every job runs from the base: `oft plan`, `oft lint`, `oft check` and the ci scripts the check job runs
     (r"tools/", "the tools"),
-    # the enrollment scripts, whose tests the tools' tests job runs (test_enroll_tools) and whose check.sh the
-    # enrollment's facts job runs against this base: tools/enroll/ until they moved (OSSV-276)
+    # dev/enroll/, the enrollment scripts' place once tools/enroll/ moves there (OSSV-276; plan.ENROLLMENT_SCRIPTS):
+    # this tree has no such folder yet, and the row above holds tools/enroll/, whose tests pr.yml's
+    # enroll_publish_tests job runs and whose check.sh the enrollment's facts job runs against this base
     (r"dev/enroll/", "the tools"),
     # the shared licence-record generator of OSSV-400, whose tests and whose `--unit-file` check the made_from job of
     # pr.yml runs against this base
@@ -78,7 +79,7 @@ FEEDS_THE_CHECKS = (
     # the shared actions each job runs from the base, and this workflow, which a pull request runs as its merge
     # commit has it: a base change to it is in the merge that lands and in every run after this one
     (r"\.github/", "the workflows"),
-    # the skills the tools' tests read (pr.yml's reach step)
+    # the skills the tools' tests read (test_facts_review_scripts, above)
     (r"\.claude/", "the tools"),
     # the checker and runner Dockerfiles, lps-core.paths, and the axiom allowlist every proof is judged against
     (r"toolchain/", "the toolchain"),
@@ -86,6 +87,10 @@ FEEDS_THE_CHECKS = (
     (r"theories/", "the statements"),
     # the controls: tests/check.sh and the theories they build
     (r"tests/", "the controls"),
+    # lean/libreac's integrity tool and its tests, whose base copy that branch's pr.yml integrity job runs for its
+    # verdict (Dispatch issue OSSV-847, R5): main has no lean-proofs/, so here the row reads nothing; it is here so
+    # that a port or a merge of main's tools/ into that branch keeps its row, which reads as this one does
+    (r"lean-proofs/ci/integrity/", "lean/libreac's integrity tool"),
     # the checker and runner images every check runs in (keys.checker_images, keys.runner_image)
     (r"release\.yaml\Z", "the pinned images"),
     # every dune file a build reads (layout.DUNE_FILES): dune-project, dune-workspace, dune-file, and the dune of a
@@ -104,8 +109,9 @@ FEEDS_THE_CHECKS = (
 #   they belong to a fuzz target or a project this change itself touches (owned_by_this_change), where the merged
 #   tree would carry a key neither run checked; or
 #
-#   this run read the whole tree: the tools' tests, and with them the whole-tree lint, ran (pr.yml's reach step,
-#   repository_lint and tests), and then a change anywhere in the base's facts can change what they found.
+#   this run read the whole tree: the tools' tests ran, the whole-tree lint among them where pr.yml's whole_tree_lint
+#   job started (pr.yml's reach step, repository_lint and tests), and then a change anywhere in the base's facts can
+#   change what they found.
 #
 # Counted as read by every run instead, one statements pull request would fail `required` on every open pull
 # request: #427 brought the statements of five projects, and #461 is to touch 159 fuzz targets.
@@ -158,8 +164,8 @@ def feeds_the_checks(path, units=(), projects=(), whole_tree=False):
 
     units and projects are what this change itself brings files for (own_units): a file of one of those fuzz
     targets or projects is read, whoever brought it.  whole_tree says this run read every file of the tree (the
-    tools' tests and the whole-tree lint ran: pr.yml's reach step), and then the facts of any fuzz target are read
-    as well.
+    tools' tests ran, the whole-tree lint among them where the whole_tree_lint job started: pr.yml's reach step), and
+    then the facts of any fuzz target are read as well.
     """
     if ATTRIBUTES.match(path):
         return "the checkout attributes"
@@ -399,8 +405,9 @@ def main(argv=None):
     p.add_argument("--repo", required=True, help="owner/name of the repository")
     p.add_argument("--base-ref", required=True, help="the branch the pull request is into")
     p.add_argument("--whole-tree", action="store_true",
-                   help="this run read every file of the tree (the tools' tests and the whole-tree lint ran: "
-                        "pr.yml's reach step), so the facts of any fuzz target are read, not only this change's")
+                   help="this run read every file of the tree (the tools' tests ran, the whole-tree lint among them "
+                        "where pr.yml's whole_tree_lint job started: its reach step), so the facts of any fuzz target "
+                        "are read, not only this change's")
     args = p.parse_args(argv)
     try:
         return run(args.root, args.repo, args.base_ref, args.whole_tree)

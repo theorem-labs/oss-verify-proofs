@@ -7,7 +7,7 @@ import subprocess
 import sys
 import unittest
 
-from oft import contracts, keys, layout, names, symbols
+from oft import contracts, keys, layout, names, plan, symbols
 from oft.tests.helpers import (A_CHECKER, B_CHECKER, NEW_NAMESPACE, SIB, name_harness_model, name_project_model,
                                rename_namespace, tree)
 from oft.tests.test_fetch_check import OWN_CHECKER, name_own_model
@@ -554,6 +554,26 @@ class ContractKeys(unittest.TestCase):
                 done = subprocess.run(oft + extra, capture_output=True, text=True, env=env)
                 self.assertEqual((done.returncode, done.stdout, done.stderr),
                                  (2, "", "oft plan: --contracts reads only --change and --base, not %s\n" % named))
+
+    def test_oft_plan_contracts_refuses_the_corpus_check_table(self):
+        """`oft plan --contracts` refuses --corpus-checks: no contract key reads the table, and a contract key is never
+        a basis for leaving a check out.  The control: the same command without it prints the contract keys."""
+        with tree() as t:
+            base = contract_repo(t)
+            t.write(TABLE, CONTRACT_LIB["Prog/table_c.v"] + "(* changed *)\n")
+            head = commit(t)
+            table = t.path("corpus-checks.tsv")
+            with open(table, "w", encoding="utf-8") as f:
+                f.write("\t".join(plan.CORPUS_COLUMNS) + "\n")
+            oft = [sys.executable, "-B", "-m", "oft", "--root", t.root, "plan", "--contracts", UNIT,
+                   "--change", head, "--base", base]
+            env = dict(os.environ, PYTHONPATH=TOOLS)
+            control = subprocess.run(oft, capture_output=True, text=True, env=env)
+            self.assertEqual((control.returncode, json.loads(control.stdout)), (0, self.keys(t, head, base)),
+                             control.stderr)
+            done = subprocess.run(oft + ["--corpus-checks", table], capture_output=True, text=True, env=env)
+            self.assertEqual((done.returncode, done.stdout, done.stderr),
+                             (2, "", "oft plan: --contracts reads only --change and --base, not --corpus-checks\n"))
 
     def test_contracts_is_not_the_checker(self):
         """keys.NOT_THE_CHECKER names contracts.py, so a change to it re-checks no fuzz target; that holds only while

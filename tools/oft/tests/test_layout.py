@@ -10,9 +10,8 @@ import unittest
 
 from oft import facts, generate, layout, names, paths, port
 from oft.tests import helpers
-from oft.tests.helpers import REPO
+from oft.tests.helpers import HAVE_WORKFLOWS, NO_WORKFLOWS, REPO
 from oft.tests.test_release_tree import add_proof
-from oft.tests.test_workflow_verdicts import HAVE_WORKFLOWS, NO_WORKFLOWS
 
 
 def canon(error):

@@ -1,26 +1,26 @@
 """oft plan: which parts of which units a CI run checks, as JSON for its job matrix.
 
 A part is checked when its key (keys.py) has no pass record in the store that --store names, and, for a run that
-judges a change against a base, when the key differs from the base's: a change is checked on what it changes.  Each
-part's row says why it is or is not checked.  `oft plan --contracts` gives the work key of each contract file of one
-unit instead (contracts.py).
+judges a change against a base, when the key differs from the base's: a change is checked on what it changes.  A
+build part that --corpus-checks defers (corpus_passes) is not checked either.  Each part's row says why it is or is
+not checked.  `oft plan --contracts` gives the work key of each contract file of one unit instead (contracts.py).
 
 The store is the bucket `theorem-ossv-runs`, under `verdicts/oft-check/`: one record for each pass of a part, at its
 key.  This file holds the names of its objects, the fields of a record and their validation, and Store, the client
 that reads and creates them (the section after explain).  The store's one writer imports main's copy of this file,
 so the format is written in one place."""
 import concurrent.futures
+import hashlib
 import http.client
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-
-import yaml
 
 from . import facts, keys, layout, pack, schema
 
@@ -59,12 +59,13 @@ LICENCE_GENERATOR = "dev/licence/"
 STREAM_TOOLS = "dev/stream/"
 
 
-def rows(root, wanted, change="HEAD", base=None, kind="release", tools=None, store=None, rocqchk=False):
+def rows(root, wanted, change="HEAD", base=None, kind="release", tools=None, store=None, rocqchk=False,
+         deferred=None):
     """[(row, components, the base's components or None)] for each (unit, part) of wanted.  root is the tree a check
     job checks, inside a git repository that holds the commits named here.
 
     change   the commit whose proofs, counterexamples and findings are checked
-    base     the commit the change is judged against, or None to check every part with no recorded pass
+    base     the commit the change is judged against, or None to check every part with no recorded pass and no deferral
     kind     pr.yml's KIND: for maintainer and contributor the statements are the base's, as pr.yml's check job takes
              them; for release they are the change's own
     tools    the commit of the tools the check jobs run (default: base, else change)
@@ -74,7 +75,12 @@ def rows(root, wanted, change="HEAD", base=None, kind="release", tools=None, sto
              whose name is not of the form of schema.SCALARS' fuzz-target has no record: the store names a record by
              its unit (record_name), and facts.load takes a project folder's name as it is.  The store is not asked
              for such a unit.  A base still credits its unchanged part, and with no base its part's why says that the
-             store cannot name it."""
+             store cannot name it.
+    deferred {(unit, key): the runs of its pass rows} of the corpus check table at the base (corpus_passes), or None.
+             A build part that would be checked here is not checked when its unit and its own key are there, and its
+             why names those runs (DEFERRED_WHY).  The key holds the checker of the tools that key it (its `checker`
+             component, keys.checker of tools), so a pass at that key is a pass under that checker."""
+    deferred = deferred or {}
     if kind not in KINDS:
         raise ValueError("no kind %r" % kind)
     if kind != "release" and base is None:
@@ -104,6 +110,8 @@ def rows(root, wanted, change="HEAD", base=None, kind="release", tools=None, sto
             row["why"] = "recorded pass: " + recorded[(unit, part)]
         elif old and old[0] == key:
             row["why"] = "unchanged from the base"
+        elif part == "build" and deferred.get((unit, key)):
+            row["why"] = DEFERRED_WHY + " ".join(sorted(deferred[(unit, key)]))
         else:
             row["check"] = True
             if old:
@@ -137,7 +145,7 @@ def hosted_skips(skipped, rows, checks, cap=pack.HOSTED_CAP):
 
 
 def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None, units=None, max_jobs=20,
-         rocqchk=False, hosted=False, out=sys.stdout):
+         rocqchk=False, hosted=False, deferred=None, out=sys.stdout):
     """Print {"all", "units", "check_units", "parts", "jobs"} for the parts rows() checks; units, if given, limits
     the plan to those units (the units named in weekly.yml's dispatch).  parts holds every part's row with its key and
     components.  Each job lists its units, the units whose build it checks (check_units) and those of them with a proof
@@ -158,13 +166,15 @@ def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None,
     merge queue checks after it takes only the units of `cluster` out (drop_units), for the group; in the internal
     repository release-check.yml's plan step takes each out of the hosted plan (drop_units), and its release-check
     job reads the marker on the commit for it (vm_evidence_units).  A plan with no `cluster` was written by tools
-    older than that rule."""
+    older than that rule.  `deferred` is rows()'s: a part it defers is in parts, with check false, and in no job.  A
+    unit whose every part to check is deferred is not in `units`, so it is in no job and not in `cluster`."""
     tree = facts.load(root)
     proved = {st.harness.project.name + "/" + st.harness.name for st in tree.statements() if st.proof}
     wanted = keys.wanted(tree)
     if units is not None:
         wanted = [(u, p) for u, p in wanted if u in units]
-    parts = [dict(r, components=c) for r, c, _o in rows(root, wanted, change, base, kind, tools, store, rocqchk)]
+    parts = [dict(r, components=c)
+             for r, c, _o in rows(root, wanted, change, base, kind, tools, store, rocqchk, deferred)]
     of = {}
     for r in parts:
         if r["check"]:
@@ -258,7 +268,7 @@ def drop_units(plan, units):
 
 
 def explain(root, unit, change="HEAD", base=None, kind="release", tools=None, store=None, rocqchk=False,
-            out=sys.stdout):
+            deferred=None, out=sys.stdout):
     """Each part of unit: its key, whether a run would check it and why, and every component's id; a component that
     differs from the base's is marked *."""
     wanted = [(u, p) for u, p in keys.wanted(facts.load(root)) if u == unit]
@@ -266,7 +276,7 @@ def explain(root, unit, change="HEAD", base=None, kind="release", tools=None, st
         print("%s: nothing to check (no such harness, or no published build, counterexample or finding)" % unit,
               file=out)
         return 1
-    for row, comp, old in rows(root, wanted, change, base, kind, tools, store, rocqchk):
+    for row, comp, old in rows(root, wanted, change, base, kind, tools, store, rocqchk, deferred):
         print("%s %s %s: %s, %s" % (row["unit"], row["part"], row["key"], "checked" if row["check"] else "not checked",
                                      row["why"]), file=out)
         for name in sorted(comp):
@@ -722,53 +732,12 @@ class Store:
         return CREATED if lost else PRESENT_OWN
 
 
-# The keys of release.yaml that name the containers a check runs in: tools/oft/ci/check-units.sh's image() reads
-# images.checker (the statements are built and the proofs compiled in it) and images.runner (the counterexamples and
-# the findings run in it).
-IMAGE_KEYS = (("images", "checker"), ("images", "runner"))
-
-
-def _images(path):
-    """The value of each of IMAGE_KEYS in the release.yaml at path, as check-units.sh's image() reads it
-    (yaml.safe_load, then printed), or None when the file cannot be read or parsed or lacks one of them.  yaml.safe_load
-    raises RecursionError, not yaml.YAMLError, for lists or mappings nested past Python's recursion limit: that file
-    cannot be parsed either."""
-    try:
-        with open(path, encoding="utf-8") as f:
-            v = yaml.safe_load(f)
-    except (OSError, ValueError, RecursionError, yaml.YAMLError):
-        return None
-    values = []
-    for key in IMAGE_KEYS:
-        x = v
-        for k in key:
-            if not isinstance(x, dict) or k not in x:
-                return None
-            x = x[k]
-        values.append(str(x))
-    return values
-
-
-def images_differ(head_release, base_release):
-    """Whether the release.yaml at the path head_release names another checker or runner image than the one at
-    base_release (a path, or None).  No base_release, a file that cannot be read or parsed and a missing key all
-    count as a difference, so that no caller takes a release.yaml it could not compare for the same images.
-
-    pr.yml's reach step asks it, with the base's tools, whether a changed release.yaml makes the controls run.  It is
-    here and not in check.py or keys.py because keys.NOT_THE_CHECKER leaves plan.py out of every key: a change to it
-    re-checks no fuzz target."""
-    if base_release is None:
-        return True
-    base = _images(base_release)
-    return base is None or _images(head_release) != base
-
-
 # pr.yml's checked-elsewhere step: a merge queue group whose every pull request carries merge-pr.sh's VM evidence
 # comment runs no check job when nothing a planned part's check reads moved between the tree its check of record ran
-# on and the group head.  These answer that, with the base's tools, as the reach step asks images_differ, and they
-# are here for the same reason: keys.NOT_THE_CHECKER leaves plan.py out of every key, so a change to them re-checks
-# no fuzz target.  release-check.yml's release-check job, in the internal repository, reads the marker on its commit
-# for each unit of the plan's `cluster` alone, with the commit's own tools (vm_evidence_units).
+# on and the group head.  These answer that, with the base's tools, and they are here and not in check.py or keys.py
+# because keys.NOT_THE_CHECKER leaves plan.py out of every key, so a change to them re-checks no fuzz target.
+# release-check.yml's release-check job, in the internal repository, reads the marker on its commit for each unit of
+# the plan's `cluster` alone, with the commit's own tools (vm_evidence_units).
 KEY_LINE = re.compile(r"(?P<unit>[^/\s]+/[^/\s]+) (?P<key>[0-9a-f]{64})")
 # The parts of a unit an evidence line can record, and so the parts a pull request may have checked elsewhere.
 # This tuple is the ONE place that set is written: vm_evidence_keys below refuses a plan that marks any other part
@@ -1177,3 +1146,117 @@ def vm_evidence_units(planned, markers, checker, base_checker):
             if all(ruling for _i, ruling in cover):
                 by_ruling[cover[0][1]].append(named)
     return {"units": verdicts, "parts_line": _parts_line(counted, by_ruling) if counted else ""}
+
+
+# The corpus check table, and CORPUS_BEFORE_JOB, the rows it held when pr.yml's corpus_rows job came: their count, and
+# the sha256 of their cells, each row's cells joined by tabs and ended by a newline, in table order, as UTF-8.  That
+# job recomputes each row a pull request adds before it merges and refuses a change to a row the base has, so only
+# the rows after those were recomputed, and the table must begin with those rows (corpus_passes).  pr.yml's elsewhere
+# step names the same rows in a copy of its own (before_job_rows, before_job_sha256).
+CORPUS_TABLE = "dev/stream/data/corpus-checks.tsv"
+CORPUS_COLUMNS = ("run", "run_commit", "unit", "key", "job", "result")
+CORPUS_BEFORE_JOB = (4346, "ca15cf5704b2638bfb79046f6c72faa49f6cfdb79acabd7771e2f431beaa4d00")
+# a deferred part's why, then the runs of its pass rows
+DEFERRED_WHY = "deferred: %s records a pass of this key in run(s) " % CORPUS_TABLE
+# a run_commit as the table's writer writes it and the check-of-record tool reads it: a full commit id
+COMMIT_ID = re.compile(schema.SCALARS["commit"])
+# what is said of a pass row whose run_commit is no commit of the clone (held_commits), then those run_commits
+UNHELD_WHY = "a run_commit that is not the full id of a commit this clone holds or could fetch from origin"
+# what is said of a pass row whose job is not a build-cluster run, `farm/<run>` (pack.FARM_RUN), then those jobs
+NO_RUN_WHY = "a job that is not a build-cluster run, farm/<run>"
+# the seconds the fetches of held_commits may take, together
+FETCH_SECONDS = 120
+
+
+class NotRecomputed(ValueError):
+    """The corpus check table does not begin with the rows it held when the corpus_rows job came (CORPUS_BEFORE_JOB),
+    so no row of it can be told to be one the corpus_rows job recomputed (corpus_passes)."""
+
+
+def held_commits(repo, ids):
+    """The ids of IDS that name a commit of the git repository at REPO: each a full commit id (COMMIT_ID) whose object
+    there is a commit, not a tree, a blob or a tag.  A short id or a ref name is none, though git resolves it, and so
+    is any other text; no id but a full commit id is handed to git, so a cell of the table never reaches `git fetch`'s
+    command line as an option.
+
+    Each full id REPO does not hold is first asked of its `origin` by that id, in ONE `git fetch`, then each alone
+    when that one failed (an id origin has not got fails the whole fetch), all within FETCH_SECONDS.  A row's commit
+    is often on no branch: a rows pull request merges through the queue, which squashes, so only a ref such as
+    refs/ossv/queue-check/<pr>/<sha> holds it.  In a shallow clone, as pr.yml's plan job checks out head/ one commit
+    deep, the fetch is one commit deep too: without a depth it would bring the commit's whole history.  For the same
+    reason git never fetches a missing object on its own here (GIT_NO_LAZY_FETCH): in a partial clone, looking an
+    object up would fetch it with all of its history.  An id still not held after the fetches is none."""
+    ids = list(dict.fromkeys(i for i in ids if COMMIT_ID.fullmatch(i)))
+    look = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+
+    def commits(asked):
+        if not asked:
+            return set()
+        done = subprocess.run(["git", "-C", repo, "cat-file", "--batch-check=%(objectname) %(objecttype)"],
+                              input="".join(i + "\n" for i in asked), capture_output=True, text=True, env=look)
+        if done.returncode != 0:
+            raise ValueError("git cat-file --batch-check in %s: %s" % (repo, done.stderr.strip()))
+        return {i for i, line in zip(asked, done.stdout.splitlines()) if line == i + " commit"}
+
+    held = commits(ids)
+    absent = [i for i in ids if i not in held]
+    if not absent:
+        return held
+    shallow = subprocess.run(["git", "-C", repo, "rev-parse", "--is-shallow-repository"], capture_output=True,
+                             text=True).stdout.strip() == "true"
+    deadline = time.monotonic() + FETCH_SECONDS
+
+    def fetched(asked):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return False
+        try:
+            return subprocess.run(["git", "-C", repo, "fetch", "--quiet", "--no-tags"]
+                                  + (["--depth=1"] if shallow else []) + ["origin"] + asked, capture_output=True,
+                                  env=dict(os.environ, GIT_TERMINAL_PROMPT="0"), timeout=left).returncode == 0
+        except subprocess.TimeoutExpired:
+            return False
+
+    if not fetched(absent) and len(absent) > 1:
+        for i in absent:
+            fetched([i])
+    return held | commits(absent)
+
+
+def corpus_passes(table, before, where, repo):
+    """({(unit, key): {run, ...}} of the `pass` rows of TABLE, the corpus check table's text, after its first rows,
+    those BEFORE names by their count and the sha256 of their cells (CORPUS_BEFORE_JOB's form), each whose job is a
+    build-cluster run and whose run_commit names a commit of the git repository at REPO (held_commits);
+    {(unit, key): {run_commit, ...}} of the other `pass` rows after them of a
+    build-cluster run, whose run_commit names no such commit; {(unit, key): {job, ...}} of the `pass` rows after them
+    whose job is not a build-cluster run).  A run_commit is the commit the row's run checked, so a row at no commit
+    REPO holds or can fetch says nothing of a tree.  A job is a build-cluster run when it is `farm/<run>`
+    (pack.FARM_RUN), the only job the check-of-record tool reads a row's check of record from.  The table's writer
+    refuses both kinds of row, but the table is a file a change can edit, so it is held to them here too.  TABLE is
+    read by pack.table_lines, so a line that is no row, no comment and no blank (a row with no job cell among them) is a
+    ValueError that names WHERE; a TABLE whose first rows are fewer than BEFORE's count, or hash to another sha256, is
+    NotRecomputed: no tool read those rows back, and only a row after them was recomputed."""
+    rows = [cells for _line, cells in pack.table_lines(table, CORPUS_COLUMNS, where) if cells]
+    count, sha256 = before
+    first = rows[:count]
+    if len(first) < count or hashlib.sha256("".join("\t".join(cells) + "\n" for cells in first)
+                                            .encode("utf-8")).hexdigest() != sha256:
+        raise NotRecomputed("the base table does not begin with the %d row(s) it held at the commit that added the "
+                            "corpus_rows job (#2636)" % count)
+    later, no_run = [], {}
+    for cells in rows[count:]:
+        _run, _commit, unit, key, job, result = cells
+        if result != "pass":
+            continue
+        if pack.FARM_RUN.fullmatch(job):
+            later.append(cells)
+        else:
+            no_run.setdefault((unit, key), set()).add(job)
+    held = held_commits(repo, [commit for _run, commit, _unit, _key, _job, _result in later])
+    passed, unheld = {}, {}
+    for run, commit, unit, key, _job, _result in later:
+        if commit in held:
+            passed.setdefault((unit, key), set()).add(run)
+        else:
+            unheld.setdefault((unit, key), set()).add(commit)
+    return passed, unheld, no_run
