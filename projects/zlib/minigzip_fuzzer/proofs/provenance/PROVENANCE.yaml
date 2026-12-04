@@ -40,15 +40,6 @@ harness:
   - In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only
     on its input.
   - A small driver reads the input file, calls the harness one to four times and prints each return value.
-  - 'Model limit, not a program change: The Linux model c0dd863a answers the harness''s open of a just-deleted file as unmodeled,
-    where Linux returns ENOENT (minigzip harness l.405, l.438-447, l.513; model Sys/Fs/Open.v l.1265-1266). As modeled, every
-    input of 1 byte to 1 MiB reaches that open.'
-  - 'Model limit, not a program change: The unmodeled open concerns 15 statements, namely asan_ca_sound, ubsan_ca_sound, asan_ubsan_ca_sound;
-    asan_cb_sound, ubsan_cb_sound, asan_ubsan_cb_sound; asan_agrees, ubsan_agrees, asan_ubsan_agrees, asan_disagrees_at_most,
-    ubsan_disagrees_at_most, asan_ubsan_disagrees_at_most; asan_agreement_decidable, ubsan_agreement_decidable, asan_ubsan_agreement_decidable.'
-  - 'Model limit, not a program change: For asan_cb_sound, ubsan_cb_sound, asan_ubsan_cb_sound, asan_agreement_decidable,
-    ubsan_agreement_decidable and asan_ubsan_agreement_decidable, as modeled every input of 1 byte to 1 MiB reaches that open,
-    so these rows say little about those inputs.'
 port:
   repository: theorem-labs/oss-verify
   commit: 4cea2ff5ab117cb371b28b88aa470d5e4e4485ea
@@ -102,7 +93,7 @@ port:
     sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
     harness: sysfail_fuzzer
   - file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
-    sha256: fc618f25df243634ce717ac90700287ee75da061c134b7f4816e152319da2488
+    sha256: b4f639d593e49961eece03f20e82d4e3df0b966ea0820d926651601b6bd4288d
     harness: sysfail_fuzzer
   - file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch
     sha256: deb5cfcea724ffd480e2418e89242a4b8b6e9b77a3e2c610b6f890d1c931a127

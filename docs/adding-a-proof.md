@@ -360,20 +360,26 @@ write one.
      whether a row declares a file and to pair a deleted file with another.
      It runs no code of the change, whatever the kind of the run.
    - The made-from check is the `made_from` job of `pr.yml`. It runs only
-     after the lint job passes, and only for a fuzz target whose
-     `proofs/provenance/` holds a `made_from.py` or a `made-from.tsv`: for
-     such a fuzz target when the change touches its `proofs/provenance/` or
-     its `images/dune`, and for every fuzz target whose `proofs/provenance/`
-     holds a `made-from.tsv` when the change touches `dev/licence/`,
+     after the lint job passes. It does not run on a pull request of Theorem
+     Labs' internal repository: the merge queue group of that change runs it.
+     It runs in a merge queue group, on a push to `main` that no merge queue
+     group checked first, and on a pull request of
+     theorem-labs/oss-verify-proofs. There it checks every fuzz target whose
+     `proofs/provenance/` holds a `made-from.tsv`, and each fuzz target whose
+     `proofs/provenance/` holds a `made_from.py` when the change touches that
+     `proofs/provenance/` or its `images/dune`. Each fuzz target gets one of
+     two kinds. It is strict when the change touches its
+     `proofs/provenance/` or its `images/dune`. Every fuzz target with a
+     `made-from.tsv` is strict when the change touches `dev/licence/`,
      `tools/oft/rocq.py`, the job or the list of paths it reads in `pr.yml`,
      a `.gitattributes` or a path that git quotes, or has no base to compare
-     with. When the plan's `hold` is `none` (in a merge queue group, on a
-     push, and on a pull request that is no draft and has the label
-     `check`), it also takes each fuzz target whose `proofs/provenance/`
-     holds a `made-from.tsv` and whose `proofs/` the change touches outside
-     `proofs/provenance/`. In every kind of run, it first fails each such
-     fuzz target whose `made_from.py` or `made-from.tsv` is not in
-     `proofs/provenance/evidence/licence/`, beside the other. On a pull
+     with. Each other fuzz target is proofs only, whether the change touches
+     its `proofs/` or not. The job checks a proofs-only fuzz target only when
+     the plan's `hold` is `none` (in a merge queue group, on a push, and on a
+     pull request that is no draft and has the label `check`). In every kind
+     of run, it first fails each fuzz target it checks whose `made_from.py`
+     or `made-from.tsv` is not in `proofs/provenance/evidence/licence/`,
+     beside the other. On a pull
      request of kind `contributor` it then stops, since it runs no code of
      the change. In every other kind of run, it then takes each fuzz target
      that passed. The base's `dev/licence/made_from.py` and
@@ -389,10 +395,11 @@ write one.
      `--check`. Exit 2, a check that could not decide, is a warning, and
      nothing is failed. Exit 3 comes when the record names no path twice,
      and every row that differs is one a run gives again, for a file that
-     the record holds in no row of another kind: it fails the job as exit 1
-     does, except for a fuzz target that the `hold` reason above alone
-     names, where it is a warning that gives the number of rows that differ
-     and the first 20 of them. Exit 5, a defect of the generator's own code,
+     the record holds in no row of another kind: it fails a strict fuzz
+     target as exit 1 does. For a proofs-only fuzz target it is a warning
+     that gives the number of rows that differ and the first 20 of them.
+     So exit 3 fails a merge queue group only for a fuzz target that the
+     change makes strict. Exit 5, a defect of the generator's own code,
      fails the job for every fuzz target. The `--check` compares
      files: by a rule of its own, it finds which proof files were made from a
      file with Anthropic's lines, and compares the result with the fuzz
@@ -403,31 +410,41 @@ write one.
    - The name scan, `ossv-binscan`, holds a fixed list of names, and refuses
      a name of that list in a comment, for example in a `Modified by` line.
      A reviewed row of its exceptions file clears a hit of a name of that
-     list. In Theorem Labs' internal repository, where `tools/publish/`
-     holds the scan, `pr.yml` runs it in the lint job after the lint step
-     passes: on a pull request that is not a draft, on a merge queue group,
-     and on a push to `main` that no merge queue group checked first. There
-     it reads each file under a fuzz target's `proofs/` that the head adds
-     or changes against the base and that the lint job checked out. It
-     leaves out the files of a project whose `project.yaml` says
-     `release: private` at the head, which is never published, and names
-     each such project in the job's log and summary. A `project.yaml` that
-     is missing, is no regular file, or does not parse as a mapping is not
-     private. When the change takes `release: private` off a project, the
-     scan reads each file under that project's fuzz targets' `proofs/` that
-     the lint job checked out, whether the change touches it or not. On a
-     push to `main` that has no base to compare with, the base is the pushed
-     commit, so it reads no file. A merge queue group and a push to `main`
-     check out every file. On a pull request whose lint reads only the
-     changed files, the job can leave out each file under `proofs/lib/`,
-     other than `proofs/lib/dune` and the files under
-     `proofs/lib/Instances/`, that is the same as in the tree that lint
-     compares with. When the job leaves those files out and the pull
-     request's lint record holds, that tree is the one its last passing lint
-     read, so of those files the scan reads only the ones that changed since
-     that lint, and it can read none of them. The platform release runs it
-     over what it publishes. It does not run on a pull request to
-     theorem-labs/oss-verify-proofs, which has no `tools/publish/`.
+     list. In Theorem Labs' internal repository, where `dev/stream/bin/`
+     holds the scan, a step of the lint job in `pr.yml` runs it. The step
+     runs after the lint step, whether that step passed or failed. It needs
+     the job's base step to have passed, and the step for the left-out
+     files not to have failed. It runs on a pull request that is not a
+     draft and on a merge queue group. It runs the base's copy of the scan
+     and of its exceptions file. On a push, the step records its start time
+     and then ends at its test of the event. It scans nothing.
+     The scan reads each file whose bytes in the release the change
+     changes. The step finds these files from the release cut's plan of the
+     base and its plan of the head (`tools/oft/release_tree.py`). So the
+     scan also reads each file of a project that the change makes public,
+     whether the change touches the file or not. The scan leaves out each
+     project that the release holds whole at the head: a project whose
+     `project.yaml` says `release: private`, or a project with a finding.
+     The step names each such project in the job's log and summary. When
+     the base's tools cannot plan the cut of the base or of the head, the
+     step chooses the files by their paths. On a pull request, the step
+     first reads the paths that the change adds, changes or deletes. It
+     takes its 1-second path when each path meets three conditions. The
+     path is a regular file under an entry of `INTERNAL` in
+     `tools/oft/release_tree.py`, the list of what no release carries. That
+     entry is in the base and in the head. The file is not one that the
+     release cut's plan reads, such as `approvals.yaml`. On this path the
+     step makes no cut and scans no file. It prints one line that gives its
+     own time. A merge queue group never takes this path. On a pull request,
+     the lint job can check out the tree without the proof libraries. Then
+     a file to scan can be missing from the checkout. The step fetches the
+     missing files from the origin repository in one request. A file that
+     is still missing is UNKNOWN, and the step fails. The step fails itself
+     after 180 s, within its own 15 minutes, and a scan that could not read
+     the change exits 3 with an `UNKNOWN` line. The platform release runs
+     the scan over what it publishes. In theorem-labs/oss-verify-proofs,
+     whose base has no `dev/stream/bin/ossv-binscan`, the step passes at
+     once.
 
    A fuzz target whose licence lines are applied in a series of their own has
    a `licence-pending` entry in `tools/oft/lint-exceptions.yaml`: its unit
@@ -452,9 +469,8 @@ write one.
    `-LICENSE-MIT` and `-NOTICE`, and `LICENSES/coq-community-huffman-LICENSE`),
    or, when lint runs from the checkout as in step 3, a file under
    `tools/oft/`. In step 3 that commit is the
-   merge base with `origin/main`. In CI it can be a commit of the tree that
-   the pull request's last passing lint read, and then a path that an
-   earlier push changed does not count. An entry may wait for a fuzz target
+   merge base with `origin/main`. In CI it is the base of the run
+   (`--changed-only BASE`). An entry may wait for a fuzz target
    whose proofs have not come yet. After its due date it fails a lint with
    no `--changed` list of changed paths, and a lint whose list holds a path
    of its fuzz target. When the list holds
