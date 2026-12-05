@@ -25,6 +25,7 @@ from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, F
                                align_unpatched_pins, archive_pins, build_record, edit, model_semantics,
                                name_harness_model, name_project_model, own_recipe, port_built, pub_fixture,
                                public_patch, recipe_built_zlib, recipe_file, recount, rules_of)
+from oft.tests.test_check_job_isolation import CALL
 from oft.tests.test_deviation import COMMIT as DEVIATION_COMMIT, NO_TLS, SANITIZER, write_release
 from oft.tests.test_oss_verify import add_json_oss_verify_target, add_standin
 
@@ -1937,22 +1938,26 @@ class ReleaseTree5(ReleaseTreeCase):
         self.assertIn(".github/README.md", out)
         self.assertTrue(os.path.isfile(self.t.path(".github/workflows/pr.yml")))
 
-    def test_the_gateway_model_and_its_workflow_are_not_published(self):
+    def test_the_gateway_model_and_its_workflows_are_not_published(self):
         """release_tree.INTERNAL names dev/gateway-model/ (lint.LINT_ONLY_INTERNAL, OSSV-498), the model gateway's
-        formal model, which no release carries, and .github/workflows/gateway-model.yml, which builds and checks it.
-        The directory goes whole, NOTICE with it; the rest of .github/workflows/ stays."""
+        formal model, which no release carries, .github/workflows/gateway-model.yml, which builds and checks it, and
+        .github/workflows/gateway-model-group.yml, its jobs in a merge queue group, which pr.yml's job gateway_model
+        calls from a marked block (OSSV-1046).  The directory goes whole, NOTICE with it; the rest of
+        .github/workflows/ stays."""
         model = ("dev/gateway-model/NOTICE", "dev/gateway-model/build.sh", "dev/gateway-model/theories/Json.v",
                  "dev/gateway-model/tests/run.sh")
-        for rel in model + (".github/workflows/gateway-model.yml",):
+        workflows = (".github/workflows/gateway-model.yml", ".github/workflows/gateway-model-group.yml")
+        for rel in model + workflows:
             self.t.write(rel, "# the gateway model\n")
         self.t.write(".github/workflows/pr.yml", "name: pr\n")
         approve(self.t, APPROVED)
         rc, out = release(self.t)
         self.assertEqual(rc, 0, out)
         self.assertFalse(os.path.lexists(self.t.path("dev/gateway-model")))
-        self.assertFalse(os.path.lexists(self.t.path(".github/workflows/gateway-model.yml")))
         self.assertIn("dev/gateway-model/", out)
-        self.assertIn(".github/workflows/gateway-model.yml", out)
+        for rel in workflows:
+            self.assertFalse(os.path.lexists(self.t.path(rel)), rel)
+            self.assertIn(rel, out)
         self.assertTrue(os.path.isfile(self.t.path(".github/workflows/pr.yml")))
 
     def test_the_evals_tools_and_their_workflow_are_not_published(self):
@@ -2072,6 +2077,26 @@ class ReleaseTree5(ReleaseTreeCase):
         kept = (".github/workflows/pr.yml", ".github/workflows/dequeued.yaml", ".github/workflows/dequeued.yml.bak",
                 ".github/workflows/old/dequeued.yml", ".github/dequeued.yml")
         self.t.write(rel, "on:\n  pull_request_target:\n    types: [dequeued]\n")
+        for k in kept:
+            self.t.write(k, "on: push\n")
+        approve(self.t, APPROVED)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(self.t.path(rel)))
+        self.assertIn(rel, out)
+        for k in kept:
+            self.assertTrue(os.path.isfile(self.t.path(k)), k)
+
+    def test_the_enroll_push_workflow_is_not_published(self):
+        """release_tree.INTERNAL names .github/workflows/enroll-push.yml (lint.LINT_ONLY_INTERNAL), which starts a
+        project's image build on a push to its enrollment branch (Dispatch issue OSSV-1027): it runs in this
+        repository alone, so no release carries it.  The cut removes that one file: a workflow beside it and files
+        with names near its name stay."""
+        rel = ".github/workflows/enroll-push.yml"
+        kept = (".github/workflows/pr.yml", ".github/workflows/enroll-push.yaml",
+                ".github/workflows/enroll-push.yml.bak", ".github/workflows/old/enroll-push.yml",
+                ".github/enroll-push.yml")
+        self.t.write(rel, "on:\n  push:\n    branches: ['enroll/*']\n")
         for k in kept:
             self.t.write(k, "on: push\n")
         approve(self.t, APPROVED)
@@ -4051,6 +4076,63 @@ class StripInternalBlocks(unittest.TestCase):
                 ("one\r" + b + "\rtwo\r", "line 2 starts a block that no line ends")):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, "^%s$" % re.escape(why)):
                 release_tree.strip_internal_blocks(text)
+
+
+# a job of pr.yml that a `needs.<job>` expression names; a call of a workflow of the same repository, which GitHub reads
+# from the caller's own commit, is test_check_job_isolation's CALL, which captures the workflow's file name
+NEEDS_JOB = re.compile(r"\bneeds\.([A-Za-z_][\w-]*)")
+
+
+def released_pr_yml_problems(text, carried):
+    """What makes TEXT, a pr.yml as a release carries it, one that GitHub cannot run: each job that an entry of a job's
+    `needs` or a `needs.<job>` of the text names and that the text does not define, and each workflow of the same
+    repository that a job calls (`uses: ./.github/workflows/<file>`) and for which carried(its path) is false."""
+    jobs = (yaml.safe_load(text) or {}).get("jobs") or {}
+    named, calls = set(NEEDS_JOB.findall(text)), set()
+    for job in jobs.values():
+        if isinstance(job, dict):
+            needs = job.get("needs") or []
+            named.update([needs] if isinstance(needs, str) else needs)
+            m = CALL.fullmatch(str(job.get("uses") or "").strip())
+            if m:
+                calls.add(".github/workflows/" + m.group(1))
+    return (["pr.yml names the job %s, which it does not define" % j for j in sorted(named - set(jobs))]
+            + ["pr.yml calls ./%s, which the release does not carry" % p for p in sorted(calls) if not carried(p)])
+
+
+class ReleasedPrYml(unittest.TestCase):
+    """This repository's pr.yml as a release carries it (release_tree.strip_internal_blocks of it, as the cut writes
+    it) is one that GitHub can run: it names no job that it lacks and calls no workflow that the release lacks (R1 of
+    Dispatch issue OSSV-1046).  GitHub refuses a run whose `needs` names a job the file does not define, and fails to
+    start one whose called workflow is missing, whatever the calling job's `if:` says.  So pr.yml's job gateway_model,
+    which calls .github/workflows/gateway-model-group.yml, a path release_tree.INTERNAL removes, is in a marked block,
+    and so is each line of pr.yml that names that job.  In the public repository, whose pr.yml is the cut and holds no
+    marked block, the strip is the file as it is."""
+
+    def test_the_released_pr_yml_names_no_job_it_lacks_and_calls_no_workflow_the_release_lacks(self):
+        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
+        if not os.path.isfile(path):
+            self.skipTest("no .github/workflows/pr.yml beside tools/oft")
+        with open(path, encoding="utf-8") as f:
+            cut = release_tree.strip_internal_blocks(f.read())
+
+        def carried(rel):
+            return (os.path.isfile(os.path.join(REPO, *rel.split("/")))
+                    and not release_tree._under(rel, release_tree.INTERNAL))
+        self.assertEqual(released_pr_yml_problems(cut, carried), [])
+
+    def test_the_check_names_a_job_the_file_lacks_and_a_workflow_the_release_lacks(self):
+        """The control of the check: a pr.yml that names a job it lacks as an entry of a job's `needs` and another in a
+        `needs.<job>` expression, and calls a workflow that the release does not carry beside one that it carries."""
+        text = ("jobs:\n"
+                "  plan:\n    runs-on: ubuntu-24.04\n"
+                "  model:\n    needs: [plan, lint]\n    uses: ./.github/workflows/model.yml\n"
+                "  drafts:\n    needs: plan\n    uses: ./.github/workflows/drafts.yml\n"
+                "  required:\n    needs: [plan]\n    if: ${{ needs.gone.result != 'x' }}\n    runs-on: ubuntu-24.04\n")
+        self.assertEqual(released_pr_yml_problems(text, lambda rel: rel == ".github/workflows/drafts.yml"),
+                         ["pr.yml names the job gone, which it does not define",
+                          "pr.yml names the job lint, which it does not define",
+                          "pr.yml calls ./.github/workflows/model.yml, which the release does not carry"])
 
 
 class WriteApprovals(SharedCheckout):

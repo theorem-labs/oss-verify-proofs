@@ -90,6 +90,10 @@ class QueueRunWait(unittest.TestCase):
     # the job and the step of each workflow that run the chain
     STEPS = {"pr.yml": ("queue_run", QUEUE_STEP), "release-check.yml": ("plan", RELEASE_CHECK_QUEUE_STEP)}
     TIMEOUT = 30   # seconds a run of the step may take here: a step that has not ended by then fails its test
+    # The jobs of a push whose every commit a merge queue run passed: queue_run, required and main-gate, and
+    # cache_in_main, which judges nothing and starts on a push whose commits change a file a cache key is made of, as
+    # the push of QueueCheckedPush.github does (test_lint.QueueCheckedPush, the test of a push the queue checked).
+    CHECKED_PUSH_JOBS = {"queue_run", "required", "main-gate", "cache_in_main"}
 
     def step(self, workflow):
         job, name = self.STEPS[workflow]
@@ -205,12 +209,13 @@ class QueueRunWait(unittest.TestCase):
 
     def test_a_push_whose_group_run_passed_is_matched_and_runs_nothing_again(self):
         """Row (1): the first list holds the run, completed with success, main-gate passed, made on the parent: matched,
-        with no sleep, and the push runs no job but queue_run, required and main-gate."""
+        with no sleep, and the push runs no job but queue_run, required and main-gate (and cache_in_main:
+        CHECKED_PUSH_JOBS)."""
         for workflow in self.STEPS:
             with self.subTest(workflow=workflow):
                 ran = self.run_step(workflow, self.data([self.group_run()]))
                 self.assertRan(ran, "true", "11", sleeps=0, lists=1)
-                self.assertEqual(self.push_jobs(ran.outputs["checked"]), {"queue_run", "required", "main-gate"})
+                self.assertEqual(self.push_jobs(ran.outputs["checked"]), self.CHECKED_PUSH_JOBS)
             with self.subTest(workflow=workflow, answers="GitHub's, as captured"):
                 run = self.captured_run("runs-completed.json")
                 self.assertEqual((run["status"], run["conclusion"]), ("completed", "success"))
@@ -245,7 +250,8 @@ class QueueRunWait(unittest.TestCase):
 
     def test_a_run_in_progress_is_waited_for_and_then_counts(self):
         """Row (4): the run is in_progress on the first two lists and completed with success on the third: the step
-        sleeps QUEUE_EVERY seconds twice, says which run it waits for, and matches it; the push runs nothing again."""
+        sleeps QUEUE_EVERY seconds twice, says which run it waits for, and matches it; the push runs nothing again
+        (CHECKED_PUSH_JOBS)."""
         for workflow in self.STEPS:
             with self.subTest(workflow=workflow):
                 running = self.group_run(status="in_progress")
@@ -253,7 +259,7 @@ class QueueRunWait(unittest.TestCase):
                 self.assertRan(ran, "true", "11", sleeps=2, lists=3)
                 self.assertEqual(ran.every, "30")
                 self.assertWaitedFor(ran, 11, "in_progress")
-                self.assertEqual(self.push_jobs(ran.outputs["checked"]), {"queue_run", "required", "main-gate"})
+                self.assertEqual(self.push_jobs(ran.outputs["checked"]), self.CHECKED_PUSH_JOBS)
             with self.subTest(workflow=workflow, answers="GitHub's, as captured"):
                 running = self.captured_run("runs-in-progress.json")
                 self.assertEqual((running["status"], running["conclusion"]), ("in_progress", None))

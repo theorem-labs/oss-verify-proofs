@@ -28,9 +28,10 @@ done
 case "$HOLD" in none|draft|label) ;; *)
   echo "::error::the plan answered hold '$HOLD', none of none, draft and label"; exit 1 ;;
 esac
-# Each unit to check, with its kind: the strict units, then the proofs-only units.  A proofs-only unit is
-# checked only when the plan's hold is none.  For any other hold, the step prints one line for the unit and
-# does nothing more with it.
+# Each unit to check, with its kind: the strict units, then the proofs-only units.  A strict unit is one whose
+# proofs/provenance/ or images/dune the change touches, or any unit with a record when the change can move every
+# record.  A proofs-only unit is any other unit with a record.  It is checked only when the plan's hold is none.  For
+# any other hold, the step prints one line for the unit and does nothing more with it.
 todo=()
 declare -A kind=()
 for u in "${units[@]}"; do todo+=("$u"); kind[$u]=strict; done
@@ -38,14 +39,14 @@ for u in "${proofs[@]}"; do
   # a unit in both lists is strict, and todo holds it once
   [ -z "${kind[$u]:-}" ] || continue
   if [ "$HOLD" != none ]; then
-    echo "$u: not checked: its proofs changed outside proofs/provenance/, and the plan's hold is $HOLD, not none"
+    echo "$u: not checked: it is proofs only, and the plan's hold is $HOLD, not none"
     continue
   fi
   todo+=("$u")
   kind[$u]=proofs
 done
 if [ "$KIND" = contributor ]; then
-  echo "KIND=contributor: this job runs no code of the change (no --unit-file, no --check, no tests), as the lint job takes a contributor's tools from the base. Code an outside contributor brings runs only in the tests job. Each unit that the step checks still fails when it holds a made_from.py or a made-from.tsv under its proofs/provenance/ anywhere but evidence/licence/, or one of the two there without the other."
+  echo "KIND=contributor: this job runs no code of the change (no --unit-file, no --check, no tests), as the lint job takes a contributor's tools from the base. Code an outside contributor brings runs only in the jobs that exist to run it: the tools' test jobs and controls. Each unit that the step checks still fails when it holds a made_from.py or a made-from.tsv under its proofs/provenance/ anywhere but evidence/licence/, or one of the two there without the other."
 fi
 # one line of a workflow command: GitHub reads %0A as a new line
 escape() { local s=${1//'%'/'%25'}; s=${s//$'\r'/'%0D'}; printf '%s' "${s//$'\n'/'%0A'}"; }
@@ -152,9 +153,9 @@ done
 # run of a unit file the same way (generate, in dev/licence/made_from.py).
 for u in "${kept[@]}"; do
   if [ "${kind[$u]}" = strict ]; then
-    why="strict: its provenance tree or its images/dune changed, or the change can move every record"
+    why="strict: the change touches its proofs/provenance/ or its images/dune, or the change can move every record"
   else
-    why="proofs only: its proofs changed outside proofs/provenance/"
+    why="proofs only: the change does not touch its proofs/provenance/ or its images/dune, and cannot move every record"
   fi
   rel=$u/proofs/provenance/evidence/licence/made_from.py
   # The shared generator's check of the file: only its unit's data and one call of that generator.  A file

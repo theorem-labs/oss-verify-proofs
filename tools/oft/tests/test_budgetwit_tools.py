@@ -4,13 +4,14 @@ tools/budgetwit is a package of the repository root (its tests import it as tool
 `python -m tools.budgetwit`), so each of its test modules runs as its own unittest in a process of its own, from the
 repository root; one class here per module, so that oft.tests.parallel runs them at once.  A class fails, with the
 module's whole output, when any of its tests fails.  Layer 2 of its group census, and the tests that read a released
-unit, are in dev/stream/budgetwit-layer2/ (its LAYER2.md), which only the internal repository has.  The stream_tools
-job runs that directory's layer-2 tests (dev/stream/tests/outside_tests.tsv, which its test_outside_tests_listed.py
-holds to that), for a change under dev/stream/ or tools/budgetwit/ (BudgetwitStreamTools), and this job its
-released-unit tests, test_released.py: BudgetwitReleased runs them where that file is, and skips, saying so, where it
-is not.  They read released.RELEASED_UNITS at released.RELEASED_PIN, the census commit, and not at the change: pr.yml's
-tests job reads the pin from released.py and checks them out there into a path of its own, which
-BudgetwitReleasedUnits holds to those two, and stream_tools has no such checkout.
+unit, are in dev/stream/budgetwit-layer2/ (its LAYER2.md), which only the internal repository has.  The
+stream_outside_tests job runs that directory's layer-2 tests (dev/stream/tests/outside_tests.tsv, which its
+test_outside_tests_listed.py holds to that) in every merge queue group, and a change under tools/budgetwit/ starts the
+fast stream jobs on a pull request (BudgetwitStreamTools), and this job runs its released-unit tests,
+test_released.py: BudgetwitReleased runs them where that file is, and skips, saying so, where it is not.  They read
+released.RELEASED_UNITS at released.RELEASED_PIN, the census commit, and not at the change: pr.yml's tests job reads
+the pin from released.py and checks them out there into a path of its own, which BudgetwitReleasedUnits holds to those
+two, and stream_outside_tests has no such checkout.
 
 Each module runs under outcome_record.py, which records each test's id, outcome and seconds, or "not run"; a class
 prints that output where the module passes, as its failure message holds it where the module fails.
@@ -76,7 +77,7 @@ class BudgetwitUnits(_Module, unittest.TestCase):
 class BudgetwitReleased(unittest.TestCase):
     """dev/stream/budgetwit-layer2/test_released.py, the generator's tests that read a released unit: they read it at
     released.RELEASED_PIN, from the checkout of the released units that only this job has (BudgetwitReleasedUnits), so
-    they run here, and the stream_tools job, which runs that directory's other tests, excludes them.  unittest
+    they run here, and the stream_outside_tests job, which runs that directory's other tests, excludes them.  unittest
     discovers the file from the repository root, its directory first on the path, as it imports released.py beside it
     and puts the root on its path for tools.budgetwit itself."""
     MODULE = "test_released"
@@ -140,7 +141,8 @@ class BudgetwitReleasedUnits(unittest.TestCase):
         credential left behind, before the tools' tests run, and both only where released.py is.  The read step gives
         the steps after it BUDGETWIT_RELEASED_ROOT through GITHUB_ENV, so that no step's env: names it, and needs no
         env: of its own.  pr.yml names no commit: the pin is a commit of this repository's own, and pr.yml ships."""
-        runs = [i for i, step in enumerate(self.steps) if step.get("run") == "python -B -m oft.tests.parallel"]
+        runs = [i for i, step in enumerate(self.steps)
+                if step.get("run", "").startswith("python -m oft.tests.parallel ")]
         self.assertEqual(len(runs), 1, "one step runs the tools' tests")
         self.assertNotIn("BUDGETWIT_RELEASED_ROOT", self.steps[runs[0]].get("env") or {})
         released = [i for i, step in enumerate(self.steps) if (step.get("with") or {}).get("path") == "released"]
@@ -231,16 +233,18 @@ class BudgetwitReleasedUnits(unittest.TestCase):
     def test_a_change_to_released_py_or_to_test_released_py_alone_runs_the_tests_job(self):
         """pr.yml's reach step, run as test_fetch_check.ReachStep runs it, runs this job for a change to released.py
         alone, whose pin its checkout reads, and for one to test_released.py alone, which only this job runs
-        (BudgetwitReleased); not for one to another file of dev/stream/budgetwit-layer2/ alone, layer2.py, whose tests
-        the stream_tools job runs."""
+        (BudgetwitReleased), in a merge queue group, as it runs every slow job there whatever the change (layer2.py,
+        whose tests the stream_outside_tests job runs, among them); on a pull request of this repository it starts the
+        job for none of the three (the reach step's fast filter, Dispatch issue OSSV-737)."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         reach = test_fetch_check.ReachStep().pr_reach_step
-        for name, tests in (("released.py", "true"), ("test_released.py", "true"), ("layer2.py", "false")):
-            with self.subTest(name):
-                rc, output, got = reach(release, release, ["dev/stream/budgetwit-layer2/" + name])
-                self.assertEqual(rc, 0, output)
-                self.assertEqual(got.get("tests"), tests, output)
+        for name in ("released.py", "test_released.py", "layer2.py"):
+            for event, tests in (("merge_group", "true"), ("pull_request", "false")):
+                with self.subTest(name, event=event):
+                    rc, output, got = reach(release, release, ["dev/stream/budgetwit-layer2/" + name], event=event)
+                    self.assertEqual(rc, 0, output)
+                    self.assertEqual(got.get("tests"), tests, output)
 
 
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
@@ -248,19 +252,15 @@ class BudgetwitStreamTools(unittest.TestCase):
     def test_a_change_under_tools_budgetwit_alone_runs_the_stream_tools_job(self):
         """pr.yml's plan job, run for a push as test_keys.Plan runs it (`farm_answer`), runs the stream_tools job for a
         change to a file of tools/budgetwit/ alone: dev/stream/budgetwit-layer2/layer2.py imports tools/budgetwit, and
-        only that job runs layer 2's tests (dev/stream/tests/outside_tests.tsv).  The list of changed rows it hands
-        that job then holds none, as for a change to a file of tools/publish/ that the stream tools' tests read, and the
-        job runs in full (stream_narrow empty): layer 2's tests are in no row of dev/stream/tests/narrow_tests.tsv.  A
-        change elsewhere under tools/ alone, outside tools/oft/ (pr.yml's `oft`, which runs it too) and the five files
-        of tools/publish/ of `held`, does not run it."""
+        the stream tools' jobs run layer 2's tests (dev/stream/tests/outside_tests.tsv).  The list of changed rows it
+        hands that job then holds none, as for a change to a file of tools/publish/ that the stream tools' tests read.
+        Such a push starts every slow job (the reach step's fast filter); on a pull request of this repository the
+        change starts the fast stream jobs alone, by stream_tools' rule at main
+        (test_workflow_verdicts.FastFilterRouteTest)."""
         plan = test_keys.Plan()
-        for rel, stream, rows, narrow in (("tools/budgetwit/groups.py", "true", "", ""),
-                                          ("tools/enroll/x.py", "false", None, None)):
-            with self.subTest(path=rel):
-                _, _, got, output = plan.farm_answer("push", {rel: "# changed\n"})
-                self.assertEqual(got, stream, output)
-                self.assertEqual(plan.stream_changed, rows, output)
-                self.assertEqual(plan.stream_narrow, narrow, output)
+        _, _, got, output = plan.farm_answer("push", {"tools/budgetwit/groups.py": "# changed\n"})
+        self.assertEqual(got, "true", output)
+        self.assertEqual(plan.stream_changed, "", output)
 
 
 if __name__ == "__main__":

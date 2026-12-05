@@ -467,10 +467,11 @@ def plan_outputs(**given):
     base's tools judge and the base routes nothing (the archive outputs are archive_join's: joined)."""
     out = {"plan": "[]", "units": "0", "tools": "base", "checked_elsewhere": "false", "checked_elsewhere_note": "",
            "base": "b" * 40, "draft_legs": "[]", "routed": "true", "lint_changed_only": "true",
-           "lint_files_left_out": "true", "lint_record": "", "repository_lint": "false", "tests": "false",
-           "controls": "false", "lps_pin": "false", "theories": "false", "checker_repin": "false",
-           "runner_repin": "false", "stream_tools": "false", "farm_tests": "false", "farm_legs": "[]",
-           "made_from": "false", "made_from_units": "[]", "made_from_every": "false", "made_from_proofs": "[]",
+           "lint_files_left_out": "true", "repository_lint": "false", "tests": "false",
+           "enroll_publish_tests": "false", "controls": "false", "lps_pin": "false", "theories": "false",
+           "checker_repin": "false", "runner_repin": "false", "stream_tools": "false", "stream_fast": "false",
+           "farm_tests": "false", "farm_legs": "[]", "made_from": "false", "made_from_units": "[]",
+           "made_from_proofs": "[]",
            "public_rows": "false", "outside_inputs": "false", "corpus_rows": "false", "checker": "", "hold": "none",
            "gateway_scripts": "false",
            "do_not_merge": "false", "archive_judge": "base", "archive_scope": "pr", "archive_names": "[]", "fork": "",
@@ -488,7 +489,8 @@ def archive_needs(plan=None, join=None, **results):
     """The needs of an archive job: the plan's outputs as PLAN gives them (plan_outputs), archive_join's as JOIN
     gives them (joined), and each job's result success but as RESULTS ({job, `__` for `-`: its result}) gives it."""
     needs = {"plan": {"result": "success", "outputs": plan_outputs(**(plan or {}))},
-             "lint": {"result": "success", "outputs": {}}, "archive-drafts": {"result": "success", "outputs": {}},
+             "archive-drafts": {"result": "success", "outputs": {}},
+             "archive_facts": {"result": "success", "outputs": {}},
              "archive_join": {"result": "success", "outputs": joined(**(join or {}))}}
     for name, result in results.items():
         needs[name.replace("__", "-")]["result"] = result
@@ -510,7 +512,8 @@ def required_run(test, wf, given, github, job_run=JobRun):
     """(exit status, output, the run) of WF's job required, run whole (JOB_RUN) for the run of GITHUB that plans no
     harness: each need skipped with no outputs, but plan, lint, rekey and release_window passed and queue_run having
     checked nothing, then each need as GIVEN ({need: its result, its outputs or both}) gives it; and main's ratchet
-    (unread_tables) and the call of the model gateway's jobs (gateway_model) passed wherever their if: starts them,
+    (unread_tables), the call of the model gateway's jobs (gateway_model, where WF has that job: the public
+    repository's pr.yml, the cut of this one, does not) and archive_facts passed wherever their if: starts them,
     unless GIVEN gives their result."""
     jobs = wf["jobs"]
     needs = {n: {"result": "skipped", "outputs": {}} for n in needs_of(jobs["required"])}
@@ -519,8 +522,8 @@ def required_run(test, wf, given, github, job_run=JobRun):
     needs["queue_run"]["outputs"] = {"checked": ""}
     for n, ended in given.items():
         needs[n].update(ended)
-    for n in ("unread_tables", "gateway_model"):
-        if "result" not in given.get(n, {}):
+    for n in ("unread_tables", "gateway_model", "archive_facts"):
+        if n in jobs and "result" not in given.get(n, {}):
             needs[n]["result"] = "success" if job_starts(jobs[n], needs, github) else "skipped"
     ws = tempfile.mkdtemp(prefix="oft-required-")
     test.addCleanup(shutil.rmtree, ws)
@@ -572,7 +575,7 @@ def job_legs(test, wf, job_name, scope, where, origin=None, artifacts=None, only
 def judges(wf, outputs):
     """{archive_check: the tools it judges with (its env TOOLS, as GitHub gives it), archive_check_base: the same},
     None for a job GitHub does not start, in a run whose archive_join gave OUTPUTS (its other outputs joined') and
-    whose plan, lint and archive-drafts passed."""
+    whose plan and archive-drafts passed."""
     needs = archive_needs(join=outputs)
     out = {}
     for name in ("archive_check", "archive_check_base"):
@@ -624,8 +627,8 @@ class Jobs(unittest.TestCase):
         self.assertEqual(set(ARCHIVE_OUTPUTS) & set(self.jobs["plan"]["outputs"]), set())
 
     def test_only_the_two_calls_of_fetch_drafts_have_contents_write(self):
-        # the boundary of the header: the write token goes to fetch-drafts.yml's calls alone, which run no script of the
-        # tree (fetch-drafts.yml's header says so)
+        # the trust boundary (tools/oft/README.md, "The trust boundary"): the write token goes to fetch-drafts.yml's
+        # calls alone, which run no script of the tree (fetch-drafts.yml's header says so)
         writers = {n for n, j in self.jobs.items() if (j.get("permissions") or {}).get("contents") == "write"}
         self.assertEqual(writers, {"fetch-drafts", "archive-drafts"})
         for name in writers:
@@ -636,47 +639,122 @@ class Jobs(unittest.TestCase):
         job = self.jobs["archive-drafts"]
         self.assertEqual(job.get("uses"), FETCH_DRAFTS)
         self.assertEqual(job.get("permissions"), {"contents": "write"})
-        self.assertEqual(sorted(job["needs"]), ["archive_join", "lint", "plan"])
+        self.assertEqual(sorted(job["needs"]), ["archive_facts", "archive_join", "plan"])
         self.assertEqual(helpers.gh_text((job.get("with") or {}).get("prefix")), "archive")
-        # it runs when plan, lint and archive_join passed and the join listed an archive: whatever the hold (the check
-        # is cheap and no proof's), and whether or not the checks of record are elsewhere; a draft runs no lint, so it
-        # runs not
+        # it runs when plan, archive_join and archive_facts passed and the join listed an archive, on no draft:
+        # whatever the label (the check is cheap and no proof's), and whether or not the checks of record are
+        # elsewhere; it waits for no lint (Dispatch issue OSSV-1029, P1), and a failed or skipped archive_facts, the
+        # copyleft rules of the plan's tools over the head's facts, stops the download (P3)
         for plan in ("success", "failure", "cancelled"):
-            for lint in ("success", "failure", "skipped", "cancelled"):
-                for join in ("success", "failure", "skipped"):
-                    for legs in ("[]", leg("zlib")):
-                        for hold in ("none", "label", "draft"):
-                            for elsewhere in ("false", "true"):
+            for join in ("success", "failure", "skipped"):
+                for legs in ("[]", leg("zlib")):
+                    for hold in ("none", "label", "draft"):
+                        for elsewhere in ("false", "true"):
+                            for facts in ("success", "failure", "skipped"):
                                 needs = {"plan": {"result": plan, "outputs": plan_outputs(
                                              hold=hold, checked_elsewhere=elsewhere)},
-                                         "lint": {"result": lint, "outputs": {}},
                                          "archive_join": {"result": join, "outputs": joined(
-                                             archive_legs=legs, archive_projects="[]" if legs == "[]" else '["zlib"]')}}
-                                with self.subTest(plan=plan, lint=lint, join=join, legs=legs, hold=hold,
-                                                  elsewhere=elsewhere):
-                                    self.assertEqual(job_starts(job, needs), plan == "success" and lint == "success"
-                                                     and join == "success" and legs != "[]")
+                                             archive_legs=legs,
+                                             archive_projects="[]" if legs == "[]" else '["zlib"]')},
+                                         "archive_facts": {"result": facts, "outputs": {}}}
+                                with self.subTest(plan=plan, join=join, legs=legs, hold=hold, elsewhere=elsewhere,
+                                                  archive_facts=facts):
+                                    self.assertEqual(job_starts(job, needs),
+                                                     plan == "success" and hold != "draft" and join == "success"
+                                                     and legs != "[]" and facts == "success")
+
+    def test_archive_facts_reads_the_contents_alone_and_runs_wherever_the_plan_lists_a_project(self):
+        # P3 of Dispatch issue OSSV-1029's plan: it needs the plan alone and holds contents: read and no other
+        # permission; it runs once the plan passed and listed a project (archive_names), whatever the hold (a draft
+        # too, as archive_head) and the judge; it uploads nothing and saves no cache (checkout and setup-python alone)
+        job = self.jobs["archive_facts"]
+        self.assertEqual((needs_of(job), job.get("permissions")), (["plan"], {"contents": "read"}))
+        self.assertNotIn("uses", job)
+        self.assertEqual(sorted({str(s["uses"]).split("@")[0] for s in job["steps"] if "uses" in s}),
+                         ["actions/checkout", "actions/setup-python"])
+        for plan in ("success", "failure", "cancelled"):
+            for names in ("[]", '["zlib"]'):
+                for hold in ("none", "label", "draft"):
+                    for judge in ("base", "head"):
+                        needs = {"plan": {"result": plan, "outputs": plan_outputs(hold=hold, archive_names=names,
+                                                                                  archive_judge=judge)}}
+                        with self.subTest(plan=plan, archive_names=names, hold=hold, archive_judge=judge):
+                            self.assertEqual(job_starts(job, needs), plan == "success" and names != "[]")
+
+    def test_required_wants_archive_facts_exactly_where_the_plan_lists_a_project(self):
+        # a draft too, since archive_facts runs on one: passed where archive_names lists a project, skipped where it
+        # lists none, and any other result fails required, naming the job
+        draft = dict(hold="draft", lint_result="skipped", rekey_result="skipped")
+        for names, facts, want in (("[]", "skipped", 0), ('["zlib"]', "success", 0), ("[]", "success", 1),
+                                   ('["zlib"]', "skipped", 1), ('["zlib"]', "failure", 1), ('["zlib"]', "cancelled", 1)):
+            for case, given in (("a run", {}), ("a draft", draft)):
+                with self.subTest(archive_names=names, archive_facts=facts, case=case):
+                    rc, out = self.required("[]", archive_names=names, archive_facts_result=facts, **given)
+                    self.assertEqual(rc, want, out)
+                    if want:
+                        self.assertTrue([e for e in out.splitlines() if e.startswith("::error::")
+                                         and "archive_facts" in e], out)
+
+    def test_after_a_failed_lint_each_verdict_step_after_the_collecting_step_names_its_job_s_failure(self):
+        # P6 of Dispatch issue OSSV-1029: the collecting step ends at a failed lint, and the verdict steps after it
+        # still run, as the runner runs them (JobRun, each step's if: as GitHub reads it), each naming its own job's
+        # failure: the archive step archive_facts', and rule D11's, corpus_rows', release_window's and gateway_scripts'
+        rc, out = self.required("[]", lint_result="failure", archive_names='["zlib"]', archive_facts_result="failure",
+                                rekey_result="failure", corpus_rows="true", corpus_rows_result="failure",
+                                release_window_result="failure", gateway_scripts="true",
+                                gateway_scripts_result="failure")
+        self.assertEqual(rc, 1, out)
+        errors = [line for line in out.splitlines() if line.startswith("::error::")]
+        for said in ("lint failed",
+                     "archive_facts, lint's schema and records rules by the plan's tools over the head's facts: "
+                     "failure, not success",
+                     "the re-key guard (job rekey, rule D11) did not pass (failure): its log says why",
+                     "the rows check (job corpus_rows) did not pass (failure) for a change that touches "
+                     "dev/stream/data/corpus-checks.tsv: its log says why",
+                     "the release-window rule (job release_window) did not pass (failure): its log says why",
+                     "the change touches what the gateway's scripts read, and the gateway_scripts job did not pass "
+                     "(failure): its log says why"):
+            self.assertIn("::error::" + said, errors, out)
+
+    def test_after_a_failed_plan_no_verdict_step_after_the_collecting_step_names_a_job_that_only_skipped(self):
+        # P2 of Dispatch issue OSSV-1029: the plan job's paths step refuses a path after the steps hold, base, pr_head
+        # and plan set their outputs, so the plan fails with those outputs alone and every other job skips; the
+        # verdict steps after the collecting step (the archive step, rule D11's, corpus_rows', release_window's and
+        # gateway_scripts') skip too (their if:), and the step of the five jobs names the plan's failure (the review
+        # of #4597, round 2)
+        left = {"hold": "none", "do_not_merge": "false", "base": "b" * 40, "routed": "true", "pr_head": "c" * 40,
+                "planned": "0", "tools": "base"}
+        given = {n: {"result": "skipped"} for n in needs_of(self.jobs["required"])}
+        given["plan"] = {"result": "failure", "outputs": {k: left.get(k, "") for k in self.jobs["plan"]["outputs"]}}
+        rc, out, _run = required_run(self, self.wf, given, pull_request("b" * 40, "c" * 40))
+        self.assertEqual(rc, 1, out)
+        errors = [line for line in out.splitlines() if line.startswith("::error::")]
+        self.assertIn("::error::the plan failed", errors, out)
+        self.assertTrue([e for e in errors if e.startswith("::error::the plan failed (failure): ")], out)
+        for job in ("archive_join", "rekey", "corpus_rows", "release_window", "gateway_scripts"):
+            self.assertEqual([e for e in errors if job in e], [], out)
 
     def test_archive_check_reads_the_contents_alone_after_the_archives(self):
         self.assertIn("archive_check", self.jobs)
         job = self.jobs["archive_check"]
         self.assertEqual(job.get("permissions"), {"contents": "read"})
-        self.assertEqual(sorted(job["needs"]), ["archive-drafts", "archive_join", "lint", "plan"])
-        # it runs once archive-drafts fetched the archives of the projects archive_join listed, and never otherwise
-        for plan, lint, drafts in (("success", "success", "success"), ("success", "success", "failure"),
-                                   ("success", "success", "cancelled"), ("success", "success", "skipped"),
-                                   ("success", "failure", "skipped"), ("failure", "skipped", "skipped")):
+        self.assertEqual(sorted(job["needs"]), ["archive-drafts", "archive_join", "plan"])
+        # it runs once archive-drafts fetched the archives of the projects archive_join listed, on no draft, and never
+        # otherwise
+        for plan, drafts in (("success", "success"), ("success", "failure"), ("success", "cancelled"),
+                             ("success", "skipped"), ("failure", "skipped")):
             for projects in ("[]", '["zlib"]'):
-                for hold in ("none", "label"):
+                for hold in ("none", "label", "draft"):
                     for elsewhere in ("false", "true"):
                         needs = archive_needs(plan=dict(hold=hold, checked_elsewhere=elsewhere),
                                               join=dict(archive_projects=projects,
                                                         archive_legs="[]" if projects == "[]" else leg("zlib")),
-                                              lint=lint, archive__drafts=drafts)
+                                              archive__drafts=drafts)
                         needs["plan"]["result"] = plan
-                        with self.subTest(plan=plan, lint=lint, drafts=drafts, projects=projects, hold=hold,
+                        with self.subTest(plan=plan, drafts=drafts, projects=projects, hold=hold,
                                           elsewhere=elsewhere):
-                            self.assertEqual(job_starts(job, needs), drafts == "success" and projects != "[]")
+                            self.assertEqual(job_starts(job, needs),
+                                             drafts == "success" and projects != "[]" and hold != "draft")
 
     def required(self, projects="[]", drafts="skipped", check="skipped", **given):
         """(exit status, output) of required, run whole for this run (run_required)."""
@@ -779,23 +857,32 @@ class Jobs(unittest.TestCase):
                 self.assertEqual(rc, 0 if result == "success" else 1, out)
 
     def test_pr_steps_records_and_judges_both_jobs(self):
-        # and, since D35 (6), archive_head and archive_join: each is judged, decided and recorded, and the join's
-        # outputs have a stand-in that plans no archive (an output with no stand-in reads as '', and '' != '[]' would
-        # start archive-drafts in the rehearsal)
+        # and, since D35 (6), archive_head and archive_join, and archive_facts (OSSV-1029's P3): each is judged, decided
+        # and recorded, and the join's outputs, and the plan's archive_names, have a stand-in that plans no archive (an
+        # output with no stand-in reads as '', and '' != '[]' would start archive-drafts, or archive_facts, in the
+        # rehearsal)
         with open(PR_STEPS, encoding="utf-8") as f:
             text = f.read()
-        judged = re.search(r'^JUDGED_PR="([^"]*)"$', text, re.M)
-        self.assertIsNotNone(judged)
-        # bash drops a backslash and the line end after it inside double quotes
-        self.assertLessEqual({"archive-drafts", "archive_check", "archive_check_base", "archive_head", "archive_join"},
-                             set(judged.group(1).replace("\\\n", "").split()))
-        self.assertLessEqual({"archive_head", "archive_join"}, set(self.jobs["required"]["needs"]))
+        judged = re.findall(r'^JUDGED_PR\+?="([^"]*)"$', text, re.M)
+        self.assertTrue(judged)
+        # pr-steps.sh writes the list as one assignment and += lines
+        self.assertLessEqual({"archive-drafts", "archive_check", "archive_check_base", "archive_head", "archive_facts",
+                              "archive_join"}, set(" ".join(judged).split()))
+        self.assertLessEqual({"archive_head", "archive_facts", "archive_join"}, set(self.jobs["required"]["needs"]))
         # a result for every job required needs, which its collecting step reads
         recorded = set(re.findall(r"^\s*record ([A-Za-z0-9_-]+) ", text, re.M))
+        # and each job of the loop over the jobs the rehearsal never runs, which records "$job"
+        loop = re.search(r"^for job in ((?:[^;\n]|\\\n)*); do\n((?:(?!done$).*\n)*?)done$", text, re.M)
+        self.assertIsNotNone(loop)
+        never_run = set(loop.group(1).replace("\\\n", " ").split())
+        if re.search(r'^\s*record "\$job" ', loop.group(2), re.M):
+            recorded |= never_run
         for job in self.jobs["required"]["needs"]:
             self.assertIn(job, recorded)
         decided = set(re.findall(r"^decide ([A-Za-z0-9_-]+)$", text, re.M))
-        self.assertLessEqual({"archive_head", "archive_join"}, decided)
+        if re.search(r'^\s*decide "\$job"$', loop.group(2), re.M):
+            decided |= never_run
+        self.assertLessEqual({"archive_head", "archive_facts", "archive_join"}, decided)
         # judge.py's source, the heredoc that holds STAND_INS, parsed, and the value it gives STAND_INS
         at = text.index("STAND_INS = ")
         source = text[text.rindex("<<'PY'\n", 0, at) + len("<<'PY'\n"):text.index("\nPY\n", at)]
@@ -803,6 +890,8 @@ class Jobs(unittest.TestCase):
                        and [getattr(t, "id", None) for t in node.targets] == ["STAND_INS"]]
         self.assertTrue([step for step, outputs in (stand_ins.get("archive_join") or {}).items()
                          if outputs.get("archive_projects") == "[]" and outputs.get("archive_legs") == "[]"], stand_ins)
+        [names_step] = [step for step, outputs in (stand_ins.get("plan") or {}).items() if "archive_names" in outputs]
+        self.assertEqual(stand_ins["plan"][names_step]["archive_names"], "[]", stand_ins)
 
     # Which tools judge (D26): required wants archive_check, by the plan's archive_judge, and archive_check_base, by
     # the base's tools, exactly where the plan's archive_base is true; its summary names the tools that judged
@@ -886,7 +975,7 @@ class Jobs(unittest.TestCase):
             with self.subTest(job=name):
                 self.assertNotIn("uses", job)
                 self.assertEqual(job.get("permissions"), {"contents": "read"})
-                self.assertEqual(sorted(job["needs"]), ["archive-drafts", "archive_join", "lint", "plan"])
+                self.assertEqual(sorted(job["needs"]), ["archive-drafts", "archive_join", "plan"])
                 self.assertEqual(" ".join(str(job["strategy"]["matrix"]["leg"]).split()),
                                  "${{ fromJSON(needs.archive_join.outputs.archive_legs) }}")
                 self.assertIs(job["strategy"].get("fail-fast"), False)
@@ -1865,6 +1954,185 @@ class ArchiveCheckPins(ArchiveCheckRuns, unittest.TestCase):
                 self.assertIn("zlib: zlib-bin.tar.zst passes", out.splitlines())
 
 
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+@unittest.skipUnless(TOOLS_AT_HAND, NO_TOOLS)
+class ArchiveFactsJob(unittest.TestCase):
+    """The job archive_facts (P3 of Dispatch issue OSSV-1029's plan), run whole as a runner runs it (JobRun): ORIGIN
+    stands for this repository, its base commit holding this checkout's tools/oft, and a head commit on it of the facts
+    of the tools' fixture tree (helpers.Tree), its zlib's fuzz target with a build record (helpers.add_build_record).
+    Its check step runs, with the tools the plan names (its output tools: base, this checkout's, or head, the head
+    commit's), every clause of the schema rule's rules._project for each listed project and of rules._release, takes
+    each error facts.load recorded on a facts file it checked out, and runs lint.bundle_problems over the head's facts,
+    which its sparse checkout holds: a GPL binary whose project pins no source archive and whose record cites no source
+    bundle fails it, each fault named, as does one whose harness.yaml fails the schema, a copyleft binary that links a
+    library of the build image while release.yaml names no sources, a binary that links a library of the build image
+    release.yaml does not list, and an included fuzz target with no harness.yaml; the same binary with its source
+    archives pinned and cited passes, and fails where the plan names the head's tools and they record a fault of their
+    own."""
+    UNIT = "zlib/checksum_fuzzer"
+    PROJECT = "projects/zlib/project.yaml"
+    GPL = "GPL-2.0-or-later"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tempfile.mkdtemp(prefix="oft-archive-facts-")
+        cls.origin = os.path.join(cls.root, "origin")
+        os.mkdir(cls.origin)
+        git(cls.origin, "init", "-q")
+        git(cls.origin, "config", "uploadpack.allowFilter", "true")
+        git(cls.origin, "config", "uploadpack.allowAnySHA1InWant", "true")
+        shutil.copytree(os.path.join(REPO, "tools", "oft"), os.path.join(cls.origin, "tools", "oft"),
+                        ignore=shutil.ignore_patterns("tests", "__pycache__", "*.pyc"))
+        git(cls.origin, "add", "-A")
+        git(cls.origin, "commit", "-qm", "the base: the tools")
+        git(cls.origin, "branch", "base")
+        cls.base = git(cls.origin, "rev-parse", "HEAD")
+        cls.n = 0
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.root)
+
+    def fixture(self, sourced):
+        """The fixture tree, its zlib's fuzz target a GPL binary whose build record's component is GPL too; SOURCED:
+        project.yaml pins the source archives and the record's source bundle cites them, else neither."""
+        t = helpers.Tree()
+        self.addCleanup(t.close)
+        record = helpers.add_build_record(t, self.UNIT)
+        harness = "projects/%s/harness.yaml" % self.UNIT
+        t.put_yaml(harness, dict(t.yaml(harness), licence=self.GPL))
+        y, r = t.yaml(self.PROJECT), t.yaml(record)
+        r["licence"]["components"][0]["licence"] = self.GPL
+        if sourced:
+            r["licence"]["source_bundle"] = [{k: y["assets"][a][k] for k in ("file", "sha256")}
+                                             for a in ("src", "src_manifest")]
+        else:
+            for a in ("src", "src_manifest"):
+                del y["assets"][a]
+        t.put_yaml(self.PROJECT, y)
+        t.put_yaml(record, r)
+        return t, record
+
+    def run_job(self, t, tools="base", rules=""):
+        """(exit status, output) of archive_facts for a pull request whose head commit holds the facts of T, and
+        RULES at the end of its tools/oft/rules.py, the plan having listed each project of T's projects/ and answered
+        TOOLS."""
+        ArchiveFactsJob.n += 1
+        git(self.origin, "checkout", "-q", "-B", "case-%d" % self.n, self.base)
+        for rel in t.files():
+            os.makedirs(os.path.dirname(os.path.join(self.origin, rel)), exist_ok=True)
+            shutil.copyfile(t.path(rel), os.path.join(self.origin, rel))
+        with open(os.path.join(self.origin, "tools", "oft", "rules.py"), "a") as f:
+            f.write(rules)
+        git(self.origin, "add", "-A")
+        git(self.origin, "commit", "-qm", "the fixture's facts")
+        head = git(self.origin, "rev-parse", "HEAD")
+        names = json.dumps(sorted(os.listdir(t.path("projects"))))
+        needs = {"plan": {"result": "success", "outputs": plan_outputs(base=self.base, archive_names=names,
+                                                                       tools=tools)}}
+        ws = tempfile.mkdtemp(prefix="ws-", dir=self.root)
+        return JobRun(self, load("pr.yml"), "archive_facts", {"github": pull_request(self.base, head), "needs": needs},
+                      ws, origin=self.origin).run()
+
+    def test_a_gpl_binary_without_its_source_fails_naming_each_fault(self):
+        t, record = self.fixture(sourced=False)
+        rc, out = self.run_job(t)
+        self.assertEqual(rc, 1, out)
+        lines = out.splitlines()
+        # and the port archive, which the fixture's project.yaml still pins with no source archive: each error of
+        # rules._project's clauses is the job's (the review of #4597, finding 1)
+        for said in ("schema %s: a GPL- or LGPL-licensed binary ships only with its source bundle (assets.src)"
+                     % self.PROJECT,
+                     "schema %s: a GPL- or LGPL-licensed binary ships only with its source manifest "
+                     "(assets.src_manifest)" % self.PROJECT,
+                     "schema %s: assets.port goes with assets.src: the port archive is attached as part of the "
+                     "corresponding source, with the source trees and their manifest" % self.PROJECT):
+            self.assertIn(said, lines)
+        self.assertTrue([line for line in lines if line.startswith(
+            "records %s: a GPL- or LGPL-licensed component, and licence.source_bundle is " % record)], out)
+        self.assertIn("::error::4 fault(s) of lint's schema and records rules in the head's facts (above): no draft "
+                      "archive is downloaded", lines)
+
+    def test_a_gpl_binary_with_its_source_pinned_and_cited_passes(self):
+        t, _record = self.fixture(sourced=True)
+        rc, out = self.run_job(t)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("no copyleft binary without its source in the head's facts", out.splitlines())
+
+    def test_a_gpl_binary_whose_harness_yaml_fails_the_schema_fails_naming_that_error(self):
+        # facts.load leaves out a facts file the schema refuses, so no rule sees its fuzz target: the job names the
+        # error facts.load recorded on it (Dispatch issue OSSV-1118)
+        t, _record = self.fixture(sourced=False)
+        harness = "projects/%s/harness.yaml" % self.UNIT
+        t.put_yaml(harness, dict(t.yaml(harness), stray=1))
+        rc, out = self.run_job(t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("schema %s: harness: unknown key 'stray'" % harness, out.splitlines())
+
+    def test_a_copyleft_binary_that_links_an_image_library_fails_while_release_yaml_names_no_sources(self):
+        # rules._release's copyleft clause, which lint's schema rule runs too (Dispatch issue OSSV-1118)
+        t, _record = self.fixture(sourced=True)
+        harness = "projects/%s/harness.yaml" % self.UNIT
+        y = t.yaml(harness)
+        for b in y["builds"].values():
+            b["uninstrumented"] = [{"name": "libgmp.a", "kind": "image-library"}]
+        t.put_yaml(harness, y)
+        r = t.yaml("release.yaml")
+        self.assertNotIn("sources", r)
+        r["image_libraries"] = {"libgmp.a": {"library": "GMP", "licence": "LGPL-3.0-or-later", "copyleft": True,
+                                             "in_sysroot_src": True}}
+        t.put_yaml("release.yaml", r)
+        rc, out = self.run_job(t)
+        self.assertEqual(rc, 1, out)
+        lines = out.splitlines()
+        self.assertIn("schema release.yaml: %s is copyleft and links libraries from the build image, so release.yaml "
+                      "names sources (the toolchain and sysroot source archives)" % self.UNIT, lines)
+        self.assertIn("::error::1 fault(s) of lint's schema and records rules in the head's facts (above): no draft "
+                      "archive is downloaded", lines)
+
+    def test_a_binary_that_links_an_image_library_release_yaml_does_not_list_fails_naming_it(self):
+        # facts.copyleft counts a library of the build image as copyleft only where release.yaml's image_libraries
+        # says so, so one it does not list leaves unknown whether the binary is copyleft: rules._release's clause on
+        # it, which names no copyleft (the review of #4597, finding 1)
+        t = helpers.Tree()
+        self.addCleanup(t.close)
+        harness = "projects/%s/harness.yaml" % self.UNIT
+        y = t.yaml(harness)
+        for b in y["builds"].values():
+            b["uninstrumented"] = [{"name": "libgmp.a", "kind": "image-library"}]
+        t.put_yaml(harness, y)
+        self.assertNotIn("image_libraries", t.yaml("release.yaml"))
+        rc, out = self.run_job(t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("schema %s: links libgmp.a from the build image, which release.yaml's image_libraries does not "
+                      "list" % harness, out.splitlines())
+
+    def test_an_included_fuzz_target_with_no_harness_yaml_fails_naming_it(self):
+        # facts.load loads no fuzz target without its harness.yaml, so no copyleft clause reads this GPL binary,
+        # whose project pins no source archive and whose build record is gone too: rules._project's clause on the
+        # entry project.yaml includes, which names no GPL (the review of #4597, finding 1)
+        t, record = self.fixture(sourced=False)
+        for rel in ("projects/%s/harness.yaml" % self.UNIT, record):
+            os.remove(t.path(rel))
+        rc, out = self.run_job(t)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("schema %s: checksum_fuzzer is included but projects/%s/harness.yaml is missing"
+                      % (self.PROJECT, self.UNIT), out.splitlines())
+
+    def test_where_the_plan_names_the_head_s_tools_it_runs_them(self):
+        # the change the base's migration pin names is judged by its own tools, as lint judges it (the plan's output
+        # tools): the head commit's rules.py records a fault of its own, which the job names by those tools, and which
+        # the base's tools, over the same head, do not record (the review of #4597, finding 2)
+        t, _record = self.fixture(sourced=True)
+        rules = '\n\ndef _release(tree):\n    tree.err("release.yaml", "a rule of the head\'s tools alone")\n'
+        rc, out = self.run_job(t, "head", rules)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("schema release.yaml: a rule of the head's tools alone", out.splitlines())
+        rc, out = self.run_job(t, "base", rules)
+        self.assertEqual(rc, 0, out)
+
+
+
 class PinKeptRuns:
     """The fixtures and runs of PinKept, PinKeptGroup, PinKeptShared, PinKeptJudges, PinKeptData and PinKeptNarrow.
     R4's exception (Dispatch issue OSSV-717, spec v22 R4, c4's cases), end to end: a change that keeps a project's -bin
@@ -2645,13 +2913,15 @@ def required_with(test, wf, join=("success", None), head=("skipped", {}), drafts
     """(exit status, output, the run) of WF's job required, run whole, for a run (GITHUB, a pull request's when None)
     that plans no harness, the plan's other outputs as PLAN gives them (plan_outputs), archive_head and archive_join
     ending as HEAD and JOIN ((result, outputs); JOIN's outputs None: no archive, the base's tools judging), and
-    archive-drafts, archive_check and archive_check_base ending DRAFTS, CHECK and BASE_CHECK."""
-    test.assertLessEqual({"archive_head", "archive_join"}, set(needs_of(wf["jobs"]["required"])),
-                         "required does not need archive_head and archive_join")
+    archive-drafts, archive_check and archive_check_base ending DRAFTS, CHECK and BASE_CHECK; archive_facts ends as
+    GitHub starts it (required_run)."""
+    test.assertLessEqual({"archive_head", "archive_facts", "archive_join"}, set(needs_of(wf["jobs"]["required"])),
+                         "required does not need archive_head, archive_facts and archive_join")
     ended = {"plan": {"outputs": plan_outputs(**(plan or {}))},
              "archive_join": {"result": join[0], "outputs": joined() if join[1] is None else join[1]},
-             "archive_head": {"result": head[0], "outputs": head[1]}, "archive-drafts": {"result": drafts},
-             "archive_check": {"result": check}, "archive_check_base": {"result": base_check}}
+             "archive_head": {"result": head[0], "outputs": head[1]},
+             "archive-drafts": {"result": drafts}, "archive_check": {"result": check},
+             "archive_check_base": {"result": base_check}}
     return required_run(test, wf, ended, github or pull_request("b" * 40, "c" * 40), RunnerJobRun)
 
 
@@ -3000,9 +3270,12 @@ class ArchiveRouteSteps(unittest.TestCase):
     """The inventory of the archive route (D35 (8), verification v37's c14 (3)): which job runs which code. KINDS
     declares every step of the archive check's jobs, in pr.yml's order, with its kind: base (it runs the base's code),
     merge (the merge commit's), text (pr.yml's run text, which runs no file of either tree), data (it reads files as
-    data), action (a pinned action), or pin (the plan step's migration-pin branch, which can run the pinned change's
-    tools before the base's steps: D35 (10) puts it out of the archive route). Its jobs: plan (every step),
-    archive_head, archive_join, archive-drafts, archive_check, archive_check_base, and required's archive step. Then
+    data), action (a pinned action), or pin (a step that runs the tools the plan step names, the pinned change's under
+    the migration pin: the plan step's migration-pin branch, which can run them before the base's steps, D35 (10)
+    putting it out of the archive route, and the steps after it that take the plan's tools). Its jobs: plan (every
+    step),
+    archive_head, archive_facts, archive_join, archive-drafts, archive_check, archive_check_base, and required's archive
+    step. Then
     the behaviour: the plan job's steps, archive_head and archive_join run in turn (route_chain) with stand-ins of both
     copies that log which copy ran, c14 (1) and (2) in the pod among them. The names of the new steps are this file's
     (the implementer's pr.yml follows them): archive_head's steps are its checkout of head, "the base commit, fetched
@@ -3021,8 +3294,16 @@ class ArchiveRouteSteps(unittest.TestCase):
             ("the base branch, whose tools judge this change", "data"),
             ("the pull request's own head, for ReviewedRow", "text"),
             ("actions/setup-python", "action"),
+            # the cache of the wheels of the base's pins: restore, a download of the base's pins on a
+            # miss, and the save, before the install reads them alone
+            ("the wheels tools/oft/requirements.txt pins, where a run before this one kept them", "action"),
+            ("the wheels tools/oft/requirements.txt pins, from PyPI, where no run kept them", "base"),
+            ("keep the wheels tools/oft/requirements.txt pins for the runs after this one", "action"),
             ("the tools' dependencies (PyYAML, idna), hash-pinned, from the base", "base"),
             ("plan", "pin"),
+            # OSSV-1029's P2: lint's rule paths over changed.txt, by the tools of the plan step: under the migration
+            # pin, the pinned change's
+            ("each changed path is one this kind of change may touch (lint's paths rule, by the plan's tools)", "pin"),
             ("the parts a check of record outside this run checked", "base"),
             ("the units left to the check jobs", "text"),
             # the base's action, with the tools of the plan step: under the migration pin, the pinned change's
@@ -3034,9 +3315,6 @@ class ArchiveRouteSteps(unittest.TestCase):
             ("a pull request from a fork needs no draft binary", "base"),
             ("what the change can reach beyond the harnesses it names", "base"),
             ("the paths under dev/stream/ this change touches, for the stream_tools job", "action"),
-            ("the key of this pull request's lint records, by the base's tools", "base"),
-            ("the record of this pull request's last passing lint, by the base's tools", "action"),
-            ("the tree of the last passing lint, when its record holds", "base"),
             ("whether lint reads only the changed files", "base")),
         "archive_head": (
             ("actions/checkout head", "action"),
@@ -3044,6 +3322,16 @@ class ArchiveRouteSteps(unittest.TestCase):
             ("actions/setup-python", "action"),
             ("the merge commit's packages, hash-pinned, from its tools/oft/requirements.txt", "merge"),
             ("the merge commit's route of the binary archives (archive_check.py route)", "merge")),
+        # OSSV-1029's P3: the copyleft rules of the plan's tools (under the migration pin, the pinned change's) over the
+        # head's facts, which it reads as data, before archive-drafts
+        "archive_facts": (
+            ("actions/checkout head", "action"),
+            ("the plan named a base commit to check out into base/", "text"),
+            ("actions/checkout base", "action"),
+            ("actions/setup-python", "action"),
+            ("the tools' dependencies (PyYAML, idna), hash-pinned, from the plan's tools", "pin"),
+            ("the head's facts of archive_names' projects hold no copyleft binary without its source (by the plan's "
+             "tools)", "pin")),
         "archive_join": (
             ("the base's route and the merge commit's, checked and joined", "text"),),
         # a call of fetch-drafts.yml, the merge commit's copy of a workflow as pr.yml is, which runs no file of either
@@ -3243,10 +3531,11 @@ class ArchiveRouteSteps(unittest.TestCase):
     def test_archive_head_runs_on_a_machine_of_its_own_with_read_contents(self):
         # D35 (4): it needs the plan, and runs when the plan passed and named the merge commit's tools as the judge;
         # its runs-on is a virtual machine's label, not ubuntu-slim (a container); its permissions are contents: read
-        # alone; it reads and writes no Actions cache (cache-mode: none), nor does archive_check, which runs the merge
-        # commit's code in a merge queue group (Jobs holds archive_check_base equal to it); its checkout of head is the
-        # plan job's (blobless, the same sparse set, the token kept); and BASE is fetched, by the run text, before the
-        # install of its packages, which is before the route
+        # alone; it reads and writes no Actions cache (cache-mode: none), nor do archive_check, which runs the merge
+        # commit's code in a merge queue group (Jobs holds archive_check_base equal to it), and archive_facts, which
+        # runs the change's tools/oft under the migration pin; its checkout of head is the plan job's (blobless, the
+        # same sparse set, the token kept); and BASE is fetched, by the run text, before the install of its packages,
+        # which is before the route
         self.assertIn("archive_head", sorted(self.jobs), "pr.yml has no job archive_head")
         job = self.jobs["archive_head"]
         self.assertEqual(needs_of(job), ["plan"])
@@ -3256,7 +3545,7 @@ class ArchiveRouteSteps(unittest.TestCase):
         self.assertNotEqual(job.get("runs-on"), "ubuntu-slim")
         self.assertEqual(job.get("runs-on"), "ubuntu-24.04")
         self.assertEqual(job.get("permissions"), {"contents": "read"})
-        for name in ("archive_head", "archive_check"):
+        for name in ("archive_head", "archive_check", "archive_facts"):
             self.assertEqual(self.jobs[name].get("cache-mode"), "none", name)
         [plan_checkout] = [s for s in self.jobs["plan"]["steps"] if step_key(s) == "actions/checkout head"]
         checkouts = [i for i, s in enumerate(job["steps"]) if step_key(s) == "actions/checkout head"]

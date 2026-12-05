@@ -9,10 +9,11 @@ test_fetch_check.py, 61 to plain `mkdtemp()` end-to-end cases.  A lane session r
 the box and leaves them behind.
 
 So `oft/tests/__init__.py` calls `own_tmpdir()`, which every runner of these tests imports before a test module:
-`python3 -B -m unittest discover -s oft/tests -t .` (oft/README.md), `python -B -m oft.tests.parallel` (the tests job
-of .github/workflows/pr.yml) and pytest alike.  A checker, a container stand-in or a git a test starts inherits that
-TMPDIR and leaves its files inside it, and the whole subtree goes when the process does.  A conftest.py would hold
-only the pytest runs, and the runner this repository's own CI uses is unittest.
+`python3 -B -m unittest discover -s oft/tests -t .` (oft/README.md), `python -m oft.tests.parallel` (the tests
+job of .github/workflows/pr.yml, which runs it over oft/tests) and pytest alike.  A checker, a
+container stand-in or a git a test starts inherits that TMPDIR and leaves its files inside it, and the whole subtree
+goes when the process does.  A conftest.py would hold only the pytest runs, and the runner this repository's own CI
+uses is unittest.
 
 The same thing, for the tests of dev/stream/, is dev/stream/conftest.py.  The two cannot share a file: a deploy of
 the stream tools copies dev/stream/ alone, and a check job copies tools/ alone.  Keep them in step.

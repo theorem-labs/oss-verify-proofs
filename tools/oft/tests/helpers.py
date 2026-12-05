@@ -1,22 +1,25 @@
 """Shared pieces of the tests: a fresh copy of the fixture tree, rendered, the edits several modules make to it, the
-forms a held finding's text takes, test git repositories, the environment of a script a test runs, and the readers of
-the stream's check-of-record tool."""
+forms a held finding's text takes, test git repositories, the environment of a script a test runs, the readers of the
+stream's check-of-record tool, and what the tests of the workflows share: where the workflows are, and the events, the
+cache path and the files of a case the tests of pr.yml read."""
 import ast
 import contextlib
 import glob
 import hashlib
 import html
 import io
+import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
 import urllib.parse
 
 import yaml
 
-from oft import facts, generate, layout, lint, model, names, release_tree, rules, unitmodel, yamlio
+from oft import facts, generate, layout, lint, model, names, release_tree, rules, schema, unitmodel, yamlio
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(HERE, "fixtures", "tree")
@@ -29,6 +32,40 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))   # tools/oft/tes
 THEOREM = os.path.join(REPO, "theorem")
 HAVE_THEOREM = os.path.exists(THEOREM)
 NO_THEOREM = "no ./theorem: tools/oft without the checkout around it"
+# The checkout's workflows.  A checkout has .github/workflows; tools/oft alone (the runner image's copy, which runs
+# these tests) has none.  A missing file in a checkout still fails: only a missing directory skips.
+WORKFLOWS = os.path.join(REPO, ".github", "workflows")
+HAVE_WORKFLOWS = os.path.isdir(WORKFLOWS)
+NO_WORKFLOWS = "no .github/workflows: tools/oft without the checkout around it"
+# This repository and the public one, by their GitHub names: this one's is schema's, written there in two parts, so
+# that the private-data rule reads no private repository name.
+INTERNAL = schema.INTERNAL_PORT_REPOSITORY
+PUBLIC = "theorem-labs/oss-verify-proofs"
+# (the github context, what it is) over every event, base and repository pr.yml runs on: the first two take the reach
+# step's fast filter (FAST_FILTER), and the first is the collecting step's QUEUED, a pull request the merge queue takes
+WHERE = (({"event_name": "pull_request", "repository": INTERNAL,
+           "event": {"pull_request": {"base": {"ref": "main"}}}}, "a pull request into this main, queued"),
+         ({"event_name": "pull_request", "repository": INTERNAL,
+           "event": {"pull_request": {"base": {"ref": "release/9.2"}}}}, "a pull request into another base"),
+         ({"event_name": "pull_request", "repository": PUBLIC,
+           "event": {"pull_request": {"base": {"ref": "main"}}}}, "a pull request on the public repository"),
+         ({"event_name": "merge_group", "repository": INTERNAL, "event": {}}, "a merge queue group"),
+         ({"event_name": "push", "repository": INTERNAL, "event": {}}, "a push to main"))
+# The path of the Actions cache entry of the wheels of a pr.yml job's pip install, the same string in every job that
+# restores one (tools/oft/README.md, "The wheels in the Actions cache", says why)
+PIP_WHEELS = "${{ runner.temp }}/pip-wheels"
+# The folder each step of a pr.yml test job that runs Python names in PYTHONPYCACHEPREFIX (tools/oft/README.md,
+# "Python's bytecode")
+PYCACHE = "${{ runner.temp }}/pycache"
+# pr.yml's steps by their names: required's collecting step, and the whole_tree_lint job's step that runs the whole-tree
+# lint test
+COLLECT_STEP = "every job green, and something checked when the plan named anything"
+WHOLE_TREE_LINT_STEP = "the whole-tree lint (test_this_repository_is_clean), at this change, on the whole tree"
+# The files that dev/stream/bin/test_ossv_n6.py's case that installs tools/oft/requirements.txt for each image's
+# Python reads, with the pytest that runs it: a push that changes one starts pr.yml's cache_in_main job, which checks
+# them all out and runs the case
+IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-farm", "dev/stream/bin/test_ossv_n6.py",
+                      "dev/stream/conftest.py", "dev/stream/pyproject.toml", "dev/stream/uv.lock")
 # .github/CODEOWNERS is a path of release_tree.INTERNAL that a release's tree holds too: the release puts public
 # main's own file in its tree (`release keep-codeowners`), so the file is no sign of this repository's tree.
 KEPT_BY_A_RELEASE = (".github/CODEOWNERS",)
@@ -78,6 +115,47 @@ def inline_scripts(text, root=REPO):
         return m.group(1) + "run: |\n" + "".join(m.group(1) + "  " + line if line.strip() else line
                                                  for line in lines).removesuffix("\n")
     return re.sub(r"(?m)^( *)run: %s$" % SCRIPT_CALL.pattern, block, text)
+
+
+# The script of pr.yml's name scan step (the lint job's run of the base's ossv-binscan), whose two lists tests read as
+# Python literals: SPARSE, the patterns of the lint checkout without the proof libraries, and CUT_INPUTS, the paths
+# under an entry of release_tree.INTERNAL that the step's plan of the cut reads
+NAME_SCAN_SCRIPT = os.path.join(REPO, ".github", "scripts", "pr", "lint-binscan.sh")
+# The one line of the step's 1-second path, for N paths (its %d), as a regular expression (Dispatch issue OSSV-998:
+# decision 5 of its plan, in its architect's wording after the first review)
+ONE_SECOND_LINE = (r"the 1-second path: none of the %d path\(s\) this change adds, changes or deletes is carried or "
+                   r"read by the release cut's plan, so no cut is made and no file is scanned \(\d+\.\d{3} s since "
+                   r"the step started\)")
+
+
+def name_scan_list(name):
+    """The tuple NAME = (...) of NAME_SCAN_SCRIPT, a Python literal at the start of its line; None when the script has
+    no such line."""
+    with open(NAME_SCAN_SCRIPT, encoding="utf-8") as f:
+        m = re.search(r"(?ms)^%s = \((.*?)\)\n" % name, f.read())
+    return None if m is None else ast.literal_eval("(" + m.group(1) + ")")
+
+
+def flagged_files(out):
+    """The path of each FLAGGED line of ossv-binscan's output OUT, in its order, without the commit that --git-tree
+    labels it with (the name scan step's scan commit, which each run makes anew)."""
+    return re.findall(r"(?m)^  FLAGGED [0-9a-f]{12}:(.*)$", out)
+
+
+def fetches(trace):
+    """(git fetch processes, of them those a git process started, a lazy fetch), from the GIT_TRACE2_EVENT file TRACE,
+    (0, 0) when there is none: each git process writes one start event, and a git process that starts another writes
+    a child_start event.  So git's lazy fetch is in both counts, and a fetch that another program starts (the name scan
+    step's own, from Python) is in the first alone."""
+    started = lazy = 0
+    if os.path.exists(trace):
+        with open(trace) as f:
+            for line in f:
+                event = json.loads(line)
+                if "fetch" in event.get("argv", []):
+                    started += event["event"] == "start"
+                    lazy += event["event"] == "child_start"
+    return started, lazy
 
 
 # Git's automatic maintenance (gc --auto, maintenance run --auto) starts detached after a commit and can still be
@@ -501,6 +579,15 @@ def tree(render=True):
         yield t
     finally:
         t.close()
+
+
+@contextlib.contextmanager
+def silent_git_origin():
+    """The git:// URL of an origin that takes each connection and never answers.  Its listener is never accept()ed,
+    so the kernel completes each connection's handshake from the listener's backlog and nothing ever answers: a git
+    fetch from it waits for ever."""
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        yield "git://127.0.0.1:%d/proofs.git" % server.getsockname()[1]
 
 
 def edit(t, rel, change):
@@ -927,13 +1014,19 @@ def add_build_record(t, unit="zlib/checksum_fuzzer"):
 
 
 # GitHub's expressions, for every test here that reads a workflow key's value: the subset the workflows use
-# ('...' strings with '' for a quote, numbers, null, true, false, context paths, format(), the status functions a
-# caller passes in, parentheses, !, ==, !=, && and ||).  `a && b` gives b when a is true and a otherwise, `a || b`
-# gives a when a is true and b otherwise, and a comparison of two unlike types casts both to a number (null and ''
-# are 0, any other string is NaN, so null equals no action name); strings compare without regard to case, and an
-# object or an array equals only itself.  One reading of these rules for the whole package, so a correction to them
-# lands once.  https://docs.github.com/en/actions/reference/workflows-and-actions/expressions
-_TOKEN = re.compile(r"\s*(\|\||&&|==|!=|!|\(|\)|,|'(?:[^']|'')*'|[A-Za-z_][A-Za-z0-9_.-]*|-?\d+(?:\.\d+)?)")
+# ('...' strings with '' for a quote, numbers, null, true, false, context paths, the object filter `*` in a path,
+# format(), contains(), toJSON(), the status functions a caller passes in, parentheses, !, ==, !=, && and ||).
+# `a && b` gives b when a is true and a otherwise, `a || b` gives a when a is true and b otherwise, and a comparison of
+# two unlike types casts both to a number (null and '' are 0, any other string is NaN, so null equals no action name);
+# strings compare without regard to case, and an object or an array equals only itself.  `x.*` is an array of x's
+# elements (an array's items, an object's values, nothing for any other value), and a name after it is read from each
+# element that is an object holding it (`github.event.commits.*.added`: each commit's list of added files).
+# contains(search, item) is whether the array search holds item, or the text search holds the text item, without
+# regard to case; toJSON(value) is the value as JSON, indented as GitHub's.  One reading of these rules for the whole
+# package, so a correction to them lands once.
+# https://docs.github.com/en/actions/reference/workflows-and-actions/expressions
+_TOKEN = re.compile(r"\s*(\|\||&&|==|!=|!|\(|\)|,|'(?:[^']|'')*'|[A-Za-z_][A-Za-z0-9_-]*(?:\.(?:[A-Za-z0-9_-]+|\*))*"
+                    r"|-?\d+(?:\.\d+)?)")
 _WORDS = {"null": None, "true": True, "false": False}
 
 
@@ -1002,9 +1095,16 @@ def _format(args):
     return out
 
 
+def _contains(search, item):
+    if isinstance(search, list):
+        return any(_equal(element, item) for element in search)
+    return gh_text(item).lower() in gh_text(search).lower()
+
+
 class _Expression:
     """One ${{ }} expression over a scope of contexts ({"github": …, "needs": …}); a name the scope does not hold
-    is null, as GitHub's is.  `functions` gives the value of each function the expression calls, beside format()."""
+    is null, as GitHub's is.  `functions` gives the value of each function the expression calls, beside format(),
+    contains() and toJSON()."""
 
     def __init__(self, text, scope, functions):
         self.tokens, self.scope, self.functions, self.at = _tokens(text), scope, functions, 0
@@ -1071,12 +1171,24 @@ class _Expression:
                     raise ValueError("no ) after %s(" % token)
             if token == "format":
                 return _format(args)
+            if token == "contains":
+                return _contains(*args)
+            if token == "toJSON":
+                return json.dumps(*args, indent=2, ensure_ascii=False)
             if token not in self.functions:
                 raise ValueError("no stand-in for %s()" % token)
             return self.functions[token](*args)
-        got = self.scope
+        got, filtered = self.scope, False
         for part in token.split("."):
-            got = got.get(part) if isinstance(got, dict) else None
+            if part == "*":
+                got = [element for value in (got if filtered else [got])
+                       for element in (value if isinstance(value, list)
+                                       else list(value.values()) if isinstance(value, dict) else [])]
+                filtered = True
+            elif filtered:
+                got = [value[part] for value in got if isinstance(value, dict) and part in value]
+            else:
+                got = got.get(part) if isinstance(got, dict) else None
         return got
 
 

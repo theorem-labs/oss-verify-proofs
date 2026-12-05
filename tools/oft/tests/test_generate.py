@@ -1786,12 +1786,10 @@ WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 # files too, since a document makes no checkout (no job runs it), and tests, which check out trees of their own.
 FACTS_TREES = ("projects",) + layout.OLD_TOPS
 # the paths the guard (partial_checkouts) leaves out: a file under a facts tree, a Markdown file, and a test (one under
-# a tests or testdata folder, or whose name starts with test_).  pr.yml's reach step holds these patterns word for word,
-# in this order, as the patterns of its `grep -vE` (test_keys.py checks it).
+# a tests or testdata folder, or whose name starts with test_).
 GUARD_SKIPS = (r"^(%s)/" % "|".join(FACTS_TREES), r"\.md$", r"(^|/)(tests|testdata)/", r"(^|/)test_[^/]*$")
 # a line that makes or widens a partial checkout: a `git sparse-checkout set` or `add`, in shell or as the words of a
-# Python list or call, or a write of git's sparse-checkout file itself.  pr.yml's reach step holds it word for word,
-# with partial_checkouts' skips, and runs these tests when a changed file holds such a line: change the two together.
+# Python list or call, or a write of git's sparse-checkout file itself.
 SPARSE_COMMAND = r"sparse-checkout[^A-Za-z0-9_-]+(set|add)([^A-Za-z0-9_-]|$)|info/sparse-checkout"
 EXPRESSION = re.compile(r"\$\{\{.*?\}\}")   # a GitHub Actions expression
 _WHOLE = "whole directories in cone mode, so each proof library is in the checkout whole or not at all"
@@ -1807,15 +1805,19 @@ UNREAD = {
     (".github/scripts/pr/unread-tables-touched.sh", 'git -C head sparse-checkout add "${dirs[@]}"'):
         "the touched step of pr.yml's unread_tables job (#3566): the folders /projects/<p>/<h>/ of the fuzz targets "
         "the change touches, added to the job's non-cone set /dev/stream/: " + _FOLDERS,
-    (".github/workflows/pr.yml",
-     "sparse='sparse-checkout[^A-Za-z0-9_-]+(set|add)([^A-Za-z0-9_-]|$)|info/sparse-checkout'"):
-        "the pattern the reach step searches the changed files for, to run these tests: it makes no checkout",
     (".github/workflows/pr.yml", 'git -C base sparse-checkout set --no-cone "${paths[@]}"'):
         "the release_window job's DRIFT_PATHS (/tools/ /theories/ /toolchain/ /tests/ /dune-project /release.yaml "
         ".gitattributes), which platform_drift reads: no file of a proof library",
     (".github/workflows/pr.yml", 'git -C head sparse-checkout set --no-cone "${paths[@]}"'):
         "the release_window job's DRIFT_PATHS (/tools/ /theories/ /toolchain/ /tests/ /dune-project /release.yaml "
         ".gitattributes), which platform_drift reads: no file of a proof library",
+    (".github/workflows/publish-gate.yml", "${{ inputs.platform && '/tools/publish/' || '' }}"):
+        "the gate jobs' checkout of work/ (OSSV-1072): on the platform route /tools/publish/ alone in non-cone mode, "
+        "and the step right after it, s-copy whole, fetches every other blob of B and checks the whole tree out; on "
+        "publish.yml's route no sparse checkout: no library, or each one whole",
+    (".github/workflows/publish-gate.yml", "${{ inputs.platform && !inputs.image-only && '/tools/publish/' || '' }}"):
+        "the image job's checkout of work/ (OSSV-1072): as the gate jobs' checkout of work/ above, and in image-only "
+        "mode no sparse checkout of B with its parent: no library, or each one whole",
     (".github/workflows/publish.yml", "${{ needs.cut.result != 'success' && 'tools/publish' || '' }}"):
         "tools/publish in cone mode, or no sparse checkout: no library, or each one whole",
     (".github/workflows/review.yml", 'git sparse-checkout add --stdin < "$RUNNER_TEMP/dirs"'):
@@ -1858,6 +1860,10 @@ UNREAD = {
     ("tools/publish/dry-run", 'git(path, "sparse-checkout", "set", "--no-cone", *sparse)'):
         "each caller gives DRIFT_PATHS or a few of /tools/, /release.yaml, /toolchain/allowed-axioms.txt and "
         "/.github/actions/place-drafts/: no file of a proof library",
+    (".github/workflows/weekly.yml", '[ "${#libs[@]}" -eq 0 ] || git -C work sparse-checkout add "${libs[@]}"'):
+        "the sweep job's add, to its checkout in pr.yml's lint set (each proof library's lib/dune and lib/Instances/, "
+        "which this test compares), of the library of each unit of its leg as /projects/<p>/<h>/proofs/lib/**: each "
+        "library whole, or as the lint set keeps it (test_workflow_verdicts' TagCheckoutTest)",
     # on main since #2581; the entry stands only where the file is, so it holds at every base too
     ("dev/stream/bin/ossv-find-mirror", 'git(["sparse-checkout", "set", "--no-cone"] + sparse_patterns(row), path)'):
         "a mirror of another repository's published proof corpus, at its pinned commit: not a tree of this "

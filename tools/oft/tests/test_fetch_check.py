@@ -19,10 +19,11 @@ import unittest
 from unittest import mock
 
 from oft import check, facts, fetch, generate, layout, plan, port, rules, schema, symbols, unitmodel, unitpaths, yamlio
-from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, NEXT_RECIPE, OWN, OWN_RECIPE, OWN_YAML,
-                               PUB_YAML, REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, git_commit, git_repo,
-                               later_release, name_harness_model, older_shape, own_recipe, pub_fixture,
-                               recipe_built_zlib, recipe_only_rebuild, rename_namespace, tree, with_scripts)
+from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN, OWN_RECIPE,
+                               OWN_YAML, PUB_YAML, PUBLIC, REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, gh_text,
+                               gh_value, git_commit, git_repo, later_release, name_harness_model, older_shape,
+                               own_recipe, pub_fixture, recipe_built_zlib, recipe_only_rebuild, rename_namespace, tree,
+                               with_scripts)
 
 HAVE_ZSTD = shutil.which("zstd") is not None
 PR_YML = os.path.join(REPO, ".github", "workflows", "pr.yml")
@@ -3064,11 +3065,11 @@ class LogErrors(unittest.TestCase):
 
 @functools.cache
 def reach_step():
-    """The text of pr.yml's reach step, its script in place of its call (with_scripts), read once a process: pr.yml
-    parsed whole and the script read in took about 0.1 s in the pod for each of the 175 runs of the step below.  No
-    case writes it."""
+    """pr.yml's reach step, its script in place of its call (with_scripts), its text and its env:, read once a process:
+    pr.yml parsed whole and the script read in took about 0.1 s in the pod for each of the 175 runs of the step below.
+    No case writes it."""
     return next(s for s in with_scripts(yamlio.load_file(PR_YML))["jobs"]["plan"]["steps"]
-                if s.get("id") == "reach")["run"]
+                if s.get("id") == "reach")
 
 
 def head_checkout(head, head_release, projects):
@@ -3147,14 +3148,14 @@ class ReachCase:
         return base
 
     def pr_reach_step(self, head_release, base_release, changed, routed="true", event="pull_request",
-                      old_base_tools=False, projects=None, run_once=None):
-        """pr.yml's reach step, run as the workflow runs it for this event, with this text as the change's
-        release.yaml and the base's (None: no such file), these changed paths and the base step's `routed`: (its
-        exit, its output, the outputs it wrote).  With old_base_tools, the base's tools are an oft whose plan module
-        has no images_differ.  head/ is a git checkout of one commit, as the plan job's is, and BASE is that commit;
-        with projects, {path: (the base's text, the change's text)} (None: no such file), BASE is a commit of the
-        base's texts and head/'s one commit after it holds the change's.  run_once is the step's RUN_ONCE, `true` for
-        a pull request into main of a repository whose main merges through a queue; None leaves it unset."""
+                      repository=INTERNAL, old_base_tools=False, projects=None):
+        """pr.yml's reach step, run as the workflow runs it for this event of this repository, with this text as the
+        change's release.yaml and the base's (None: no such file), these changed paths and the base step's `routed`:
+        (its exit, its output, the outputs it wrote).  With old_base_tools, the base's tools are an oft of an empty
+        __init__.py and plan.py alone, so with no tools/oft/ci/model-projects.py.  head/ is a git checkout of one
+        commit, as the plan job's is, and BASE is that commit; with projects, {path: (the base's text, the change's
+        text)} (None: no such file), BASE is a commit of the base's texts and head/'s one commit after it holds the
+        change's."""
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "base"))
             if base_release is not None:
@@ -3178,17 +3179,19 @@ class ReachCase:
             with open(os.path.join(tmp, "changed.txt"), "w", encoding="utf-8", errors="surrogateescape") as f:
                 f.write("".join(rel + "\n" for rel in changed))
             script = os.path.join(d, "reach.sh")
+            step = reach_step()
             with open(script, "w") as f:
-                f.write(reach_step())
+                f.write(step["run"])
             out = os.path.join(d, "output")
             # the step starts python itself, and -B of this process does not reach that child: without this the run
-            # leaves tools/oft/__pycache__ behind, which the repository's own lint then refuses
+            # leaves tools/oft/__pycache__ behind, which the repository's own lint then refuses.  FAST_FILTER as the
+            # step's env: gives it for this event and repository
+            fast = gh_text(gh_value(step["env"]["FAST_FILTER"],
+                                    {"github": {"event_name": event, "repository": repository}}))
             env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], RUNNER_TEMP=tmp,
                        GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=os.path.join(d, "summary"), BASE=base, ROUTED=routed,
-                       GITHUB_EVENT_NAME=event, PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8")  # a runner's locale
-            env.pop("RUN_ONCE", None)
-            if run_once is not None:
-                env["RUN_ONCE"] = run_once
+                       GITHUB_EVENT_NAME=event, PYTHONDONTWRITEBYTECODE="1", LC_ALL="C.UTF-8",  # a runner's locale
+                       FAST_FILTER=fast)
             r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], cwd=d, env=env,
                                capture_output=True, text=True)
             got = {}
@@ -3199,265 +3202,105 @@ class ReachCase:
 
 
 class ReachStepControls(ReachCase, unittest.TestCase):
-    """The reach step runs the controls when release.yaml names other images."""
+    """The reach step hands the controls job the checker release.yaml names."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_reach_step_runs_the_controls_when_release_yaml_names_another_image(self):
-        """The controls run in the checker image release.yaml names, and no file under toolchain/ changes with that
-        pin: a release.yaml whose checker or runner differs from the base's runs them, and the plan job hands the
-        change's checker to the controls job.  A release.yaml the base's tools cannot compare counts as another
-        image, and anything but a checker digest is handed over as nothing, which the controls job refuses."""
+    def test_the_reach_step_hands_the_controls_job_the_checker_release_yaml_names(self):
+        """The controls run in the checker image release.yaml names: the plan job hands the change's checker to the
+        controls job, and anything but a checker digest, or a release.yaml that does not parse, is handed over as
+        nothing, which the controls job refuses.  Whether the controls run is the fast filter's answer alone, whatever
+        release.yaml names (test_the_reach_step_starts_the_slow_jobs_by_the_kind_of_run_alone)."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             base = f.read()
         checker = "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:" + "1" * 64
         self.assertIn(checker, base)
-        other_checker = base.replace("1" * 64, "a" * 64)
-        other_runner = base.replace("2" * 64, "b" * 64)
-        other_date = base.replace("date: 2026-11-02", "date: 2026-11-03")
-        self.assertNotEqual(other_date, base)
-        docs = ["docs/checking.md"]
         cases = [
-            ("no release.yaml change", base, base, docs, "false", checker),
-            ("another checker", other_checker, base, ["release.yaml"], "true", checker.replace("1" * 64, "a" * 64)),
-            ("another runner", other_runner, base, ["release.yaml"], "true", checker),
-            ("another key only", other_date, base, ["release.yaml"], "false", checker),
-            ("a release.yaml that does not parse", "images: [\n", base, ["release.yaml"], "true", ""),
-            ("no base release.yaml", base, None, ["release.yaml"], "true", checker),
+            ("no release.yaml change", base, base, ["docs/checking.md"], checker),
+            ("another checker", base.replace("1" * 64, "a" * 64), base, ["release.yaml"],
+             checker.replace("1" * 64, "a" * 64)),
+            ("another runner", base.replace("2" * 64, "b" * 64), base, ["release.yaml"], checker),
+            ("a release.yaml that does not parse", "images: [\n", base, ["release.yaml"], ""),
+            ("no base release.yaml", base, None, ["release.yaml"], checker),
             ("a checker that is not a digest", base.replace("@sha256:" + "1" * 64, ":latest"), base,
-             ["release.yaml"], "true", ""),
+             ["release.yaml"], ""),
         ]
-        for name, head_release, base_release, changed, controls, handed in cases:
-            with self.subTest(case=name):
-                rc, output, got = self.pr_reach_step(head_release, base_release, changed)
-                self.assertEqual(rc, 0, output)
-                self.assertEqual((got.get("controls"), got.get("checker")), (controls, handed), output)
-        # base tools older than plan.images_differ: the call fails, and that alone runs the controls (the images are
-        # the same, so nothing else would)
-        rc, output, got = self.pr_reach_step(other_date, base, ["release.yaml"], old_base_tools=True)
-        self.assertEqual(rc, 0, output)
-        self.assertEqual((got.get("controls"), got.get("checker")), ("true", checker), output)
+        for event, controls in (("pull_request", "false"), ("merge_group", "true")):
+            for name, head_release, base_release, changed, handed in cases:
+                with self.subTest(case=name, event=event):
+                    rc, output, got = self.pr_reach_step(head_release, base_release, changed, event=event)
+                    self.assertEqual(rc, 0, output)
+                    self.assertEqual((got.get("controls"), got.get("checker")), (controls, handed), output)
 
 
 class ReachStepRoutes(ReachCase, unittest.TestCase):
-    """The reach step routes every event by its changed paths: 48 runs of the step in one test, 45 to 54 s in the pod,
+    """The reach step starts the slow jobs by the kind of run alone (the fast filter): 36 runs of the step in one test,
     in a class of its own."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_reach_step_routes_every_event_by_its_change_alone(self):
-        """A push to main and a merge queue group are routed by their changed paths as a pull request is.  Only a
-        change to the workflows, a .gitattributes or a quoted path, and a run the base step could not route (no base
-        to compare with), run the tools' tests and the controls whatever the paths, and all but the change to the
-        workflows the tests' whole-tree lint too: the workflows are no code of the tools that lint, so that test would
-        repeat the lint job's run of the base's lint.  The tools' tests read the facts review's skill, what that
-        review checks (review.md) and the repository's release.yaml, so a change to any of them alone runs them."""
+    def test_the_reach_step_starts_the_slow_jobs_by_the_kind_of_run_alone(self):
+        """The fast filter (Dispatch issue OSSV-737, R6 and R10).  A pull request of the internal repository starts
+        none of the tools' tests, the whole-tree lint and the controls, whatever it changes: a workflow, a
+        .gitattributes, a quoted path, a tool, theories/ and a run with no base among them.  A merge queue group, a
+        push and a pull request of theorem-labs/oss-verify-proofs start all three, whatever they change: CHANGELOG.md
+        alone and a proof among them.  A filter that kept a path rule on either side fails here."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         cases = [
-            # (case, changed, routed, (repository_lint, tests, controls))
-            ("CHANGELOG.md only", ["CHANGELOG.md"], "true", ("false", "false", "false")),
-            ("docs and a proof", ["docs/checking.md", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v"], "true",
-             ("false", "false", "false")),
-            ("a workflow", [".github/workflows/pr.yml"], "true", ("false", "true", "true")),
-            ("a workflow and a tool", [".github/workflows/pr.yml", "tools/oft/plan.py"], "true",
-             ("true", "true", "true")),
-            ("a .gitattributes", ["proofs/.gitattributes"], "true", ("true", "true", "true")),
-            ("a quoted path", ['"docs/a\\tb.md"'], "true", ("true", "true", "true")),
-            ("the facts review's skill", [".claude/skills/review-facts/SKILL.md"], "true", ("false", "true", "false")),
-            # test_facts_review_scripts.SkillTest and CodeOwnersTest read review.md at the repository's root
-            ("what the facts review checks", ["review.md"], "true", ("false", "true", "false")),
-            ("a file named review.md elsewhere", ["docs/review.md"], "true", ("false", "false", "false")),
-            ("release.yaml, the same images", ["release.yaml"], "true", ("false", "true", "false")),
-            ("a file named release.yaml elsewhere", ["docs/release.yaml"], "true", ("false", "false", "false")),
-            ("test data only", ["tools/oft/tests/fixtures/tree/README.md"], "true", ("false", "true", "false")),
-            ("a tool", ["tools/oft/lint.py"], "true", ("true", "true", "false")),
-            ("theories", ["theories/Shapes.v"], "true", ("false", "false", "true")),
-            ("not routed", ["CHANGELOG.md"], "false", ("true", "true", "true")),
-            ("routed left unset", ["CHANGELOG.md"], "", ("true", "true", "true")),
+            # (case, changed, routed)
+            ("CHANGELOG.md only", ["CHANGELOG.md"], "true"),
+            ("docs and a proof", ["docs/checking.md", "proofs/zlib/checksum_fuzzer/plain_halts/Proof.v"], "true"),
+            ("a workflow", [".github/workflows/pr.yml"], "true"),
+            ("a .gitattributes", ["proofs/.gitattributes"], "true"),
+            ("a quoted path", ['"docs/a\\tb.md"'], "true"),
+            ("release.yaml, the same images", ["release.yaml"], "true"),
+            ("a tool", ["tools/oft/lint.py"], "true"),
+            ("theories", ["theories/Shapes.v"], "true"),
+            ("not routed", ["CHANGELOG.md"], "false"),
         ]
-        for event in ("pull_request", "merge_group", "push"):
-            for name, changed, routed, want in cases:
-                with self.subTest(event=event, case=name):
-                    rc, output, got = self.pr_reach_step(release, release, changed, routed=routed, event=event)
+        for event, repository, want in (("pull_request", INTERNAL, "false"), ("merge_group", INTERNAL, "true"),
+                                        ("push", INTERNAL, "true"), ("pull_request", PUBLIC, "true")):
+            for name, changed, routed in cases:
+                with self.subTest(event=event, repository=repository, case=name):
+                    rc, output, got = self.pr_reach_step(release, release, changed, routed=routed, event=event,
+                                                         repository=repository)
                     self.assertEqual(rc, 0, output)
-                    self.assertEqual((got.get("repository_lint"), got.get("tests"), got.get("controls")), want,
-                                     output)
+                    self.assertEqual((got.get("repository_lint"), got.get("tests"), got.get("controls")),
+                                     (want, want, want), output)
 
 
 class ReachStepRunOnce(ReachCase, unittest.TestCase):
-    """The reach step and the stream_tools job's steps under the run-once rule (RUN_ONCE)."""
+    """The stream_outside_tests job's two steps of the proofs clone, which run where the job's env holds NS_TEST_OLD."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_a_pull_request_into_main_leaves_the_slow_suites_to_its_merge_group(self):
-        """Root R46 of OSSV-276: a test job whose p90 is over 5 billed minutes on pull requests runs in the merge group
-        only, whole, so a slow test runs once.  With RUN_ONCE true (a pull request into main of a repository whose
-        main merges through a queue) the step plans none of the tools' tests with their whole-tree lint, the
-        controls, the farm suites and the made-from records, whatever the change touches; with it false or unset (a
-        merge queue group, a push, a pull request into another base or into a main with no queue) the paths plan
-        them as before.  Each change below plans its job by its paths alone: that is the control."""
-        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
-            release = f.read()
-        record = "projects/zlib/checksum_fuzzer/proofs/provenance/made-from.tsv"
-        proof = "projects/zlib/checksum_fuzzer/proofs/Proof.v"
-        tree = {"dev/stream/bin/test_ossv_job_farm.py": ("x\n", "x\n"), record: ("a\tb\n", "a\tc\n"),
-                proof: ("x\n", "y\n")}
-        cases = [
-            # (what the change touches, its paths, the outputs its paths plan, and their values then)
-            ("a workflow and a tool", [".github/workflows/pr.yml", "tools/oft/lint.py"],
-             ("repository_lint", "tests", "controls"), ("true", "true", "true")),
-            ("a file a farm suite reads", ["dev/stream/bin/ossv-job-farm"], ("farm_tests",), ("true",)),
-            ("a made-from record", [record], ("made_from",), ("true",)),
-            ("a proof of a unit with a made-from record", [proof], ("made_from_proofs",),
-             ('["projects/zlib/checksum_fuzzer"]',)),
-        ]
-        for name, changed, outputs, routed in cases:
-            for event, run_once in (("pull_request", "true"), ("pull_request", "false"), ("pull_request", None),
-                                    ("merge_group", "false"), ("push", "false")):
-                with self.subTest(case=name, event=event, run_once=run_once):
-                    rc, output, got = self.pr_reach_step(release, release, changed, event=event, projects=tree,
-                                                         run_once=run_once)
-                    self.assertEqual(rc, 0, output)
-                    once = {"repository_lint": "false", "tests": "false", "controls": "false",
-                            "farm_tests": "false", "made_from": "false", "made_from_proofs": "[]"}
-                    want = tuple(once[o] for o in outputs) if run_once == "true" else routed
-                    self.assertEqual(tuple(got.get(o) for o in outputs), want, output)
-                    said = "run in its merge group, whole, and not here"
-                    self.assertEqual(said in output, run_once == "true", output)
-
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_run_once_rule_holds_for_a_pull_request_into_main_of_a_queued_repository_alone(self):
-        """The reach step's RUN_ONCE and the stream_tools job's test steps read one rule from GitHub's context: a
-        pull request into main of a repository other than theorem-labs/oss-verify-proofs, whose main merges with no
-        queue.  RUN_ONCE is true there and false for every other event, base and repository; each of the four test
-        steps of stream_tools is skipped there and runs everywhere else (and after a failed step, by !cancelled()), in
-        a job whose base/ holds the blobs step's script (that step's own condition: the test after this one) and whose
-        env holds NS_TEST_OLD, as the step before them sets it from dev/stream/data/test-commits.env.  Without it (a
-        tree without that file, the public one) the two steps of the proofs clone skip everywhere."""
+    def test_the_two_steps_of_the_proofs_clone_run_only_where_the_job_s_env_holds_ns_test_old(self):
+        """The two steps of the proofs clone, which Dispatch issue OSSV-737 moved from stream_tools into the
+        stream_outside_tests job, run in a job whose env holds NS_TEST_OLD, as the step before them sets it from
+        dev/stream/data/test-commits.env.  Without it (a tree without that file, the public one) the two steps of the
+        proofs clone skip everywhere.  The blobs step also runs only where base/ holds the script it calls (its `if:`
+        ends in hashFiles of that path): a base without it (a release's, whose cut removes the script) skips it."""
         from oft.tests.test_facts_review_gate import evaluate
-        jobs = with_scripts(yamlio.load_file(PR_YML))["jobs"]
-        reach = next(s for s in jobs["plan"]["steps"] if s.get("id") == "reach")
-        tests = {"the stream tools' tests", "a proofs clone of the four commits the lane/tools tests read",
-                 "the other three commits, and the blobs the tests read",
-                 "the bin/, lane/ and cloudbuild/ tests that need no lane VM"}
-        steps = [s for s in jobs["stream_tools"]["steps"] if s.get("name") in tests]
+        steps = yamlio.load_file(PR_YML)["jobs"]["stream_outside_tests"]["steps"]
+        names = [s.get("name") for s in steps]
         clone = {"a proofs clone of the four commits the lane/tools tests read",
                  "the other three commits, and the blobs the tests read"}
         env = {"NS_TEST_OLD": "0" * 40}
-        self.assertEqual(len(steps), len(tests), [s.get("name") for s in jobs["stream_tools"]["steps"]])
-        # any repository but the public one merges main through a queue (as required's QUEUED reads it)
-        internal, public = "example/a-copy-whose-main-merges-through-a-queue", "theorem-labs/oss-verify-proofs"
-        contexts = [
-            ("pull_request", "main", internal, True), ("pull_request", "release/1", internal, False),
-            ("pull_request", "main", public, False), ("merge_group", "", internal, False),
-            ("push", "", internal, False), ("workflow_dispatch", "", internal, False),
-        ]
-        for event, base, repository, once in contexts:
-            github = {"event_name": event, "base_ref": base, "repository": repository}
-            with self.subTest(event=event, base=base, repository=repository):
-                self.assertEqual(evaluate(reach["env"]["RUN_ONCE"], {}, github=github), once)
-                # a job that made base/: hashFiles of the blobs step's script finds it
-                held = {"hashFiles": lambda *paths: "the hash of the files"}
-                for s in steps:
-                    self.assertEqual(evaluate(s["if"], {}, github=github, env=env, extra=held), not once, s["name"])
-                    self.assertEqual(evaluate(s["if"], {"x": {"result": "failure"}}, github=github, env=env,
-                                              extra=held), not once, s["name"])
-                    self.assertFalse(evaluate(s["if"], {}, cancelled=True, github=github, env=env, extra=held),
-                                     s["name"])
-                    if s["name"] in clone:
+        # a job whose base/ holds the blobs step's script: hashFiles of it finds it; and one whose base/ does not
+        held = {"hashFiles": lambda *paths: "the hash of the files"}
+        gone = {"hashFiles": lambda *paths: ""}
+        self.assertLessEqual(clone, set(names), names)
+        self.assertLess(names.index("the commits the lane/tools tests read"), min(names.index(n) for n in clone))
+        for event, repository in (("pull_request", INTERNAL), ("merge_group", INTERNAL), ("push", INTERNAL),
+                                  ("pull_request", PUBLIC)):
+            github = {"event_name": event, "repository": repository}
+            for s in steps:
+                if s.get("name") in clone:
+                    with self.subTest(event=event, repository=repository, step=s["name"]):
+                        self.assertTrue(evaluate(s["if"], {}, github=github, env=env, extra=held), s["name"])
                         self.assertFalse(evaluate(s["if"], {}, github=github, env={"NS_TEST_OLD": ""}, extra=held),
                                          s["name"])
-
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_blobs_step_of_stream_tools_runs_only_where_base_holds_its_script(self):
-        """The step that fetches the blobs the lane/tools tests read is the call of the base's
-        stream-tools-test-blobs.sh, in base/, which the job's checkout of the plan's base makes.  Its text before it
-        was a call needed nothing of base/, so a job that failed before base/ was there (its checkout of head/, the
-        test of the plan's base, or that checkout) still ran it, by !cancelled(); the call cannot open its script
-        there and fails a second step.  So the step's condition is the run-once rule (the test above), the commits
-        the step fetches (NS_TEST_OLD in the job's env, as the test above gives it) and hashFiles of the very script
-        the step calls, which GitHub reads under GITHUB_WORKSPACE, where base/ is: with no base/ the step is skipped,
-        after a failed step as after none; with base/ holding the script it runs.  A release's tree has no such
-        script: the cut removes it (release_tree.INTERNAL), since it holds the ids of two internal commits, and so on
-        public main the step is skipped.  There base/ holds a stand-in, since hashFiles reads only whether the file
-        is there.  The condition's own subtest is the control: a call with no hashFiles of its script, or with
-        hashFiles of another file, fails it in either tree."""
-        from oft.tests.helpers import SCRIPT_CALL
-        from oft.tests.test_check_logs import hash_files
-        from oft.tests.test_facts_review_gate import evaluate
-        step = next(s for s in yamlio.load_file(PR_YML)["jobs"]["stream_tools"]["steps"]
-                    if s.get("name") == "the other three commits, and the blobs the tests read")
-        call = SCRIPT_CALL.fullmatch(step["run"])
-        self.assertIsNotNone(call, step["run"])
-        rule = ("!cancelled() && env.NS_TEST_OLD != '' && !(github.event_name == 'pull_request' "
-                "&& github.base_ref == 'main' && github.repository != 'theorem-labs/oss-verify-proofs')")
-        with self.subTest(part="the condition is the run-once rule and the script the step calls"):
-            self.assertEqual(" ".join(step["if"].split()),
-                             "${{ " + rule + f" && hashFiles('base/{call.group(1)}') != '' " + "}}")
-        # a merge queue group, which the run-once rule runs the step for
-        github = {"event_name": "merge_group", "base_ref": "", "repository": "example/a-copy-of-the-repository"}
-        with tempfile.TemporaryDirectory(prefix="oft-test-") as ws:
-            def runs(needs):
-                return evaluate(step["if"], needs, github=github, env={"NS_TEST_OLD": "0" * 40},
-                                extra={"hashFiles": hash_files(ws)})
-            for needs in ({}, {"x": {"result": "failure"}}):
-                with self.subTest(base="none", failed=bool(needs)):
-                    self.assertFalse(runs(needs))
-            script = os.path.join(ws, "base", call.group(1))
-            os.makedirs(os.path.dirname(script))
-            # this tree's script, or a stand-in in a tree without it
-            source = os.path.join(REPO, call.group(1))
-            if os.path.isfile(source):
-                shutil.copy(source, script)
-            else:
-                with open(script, "w", encoding="utf-8") as f:
-                    f.write("# a stand-in for %s, which this tree does not have\n" % call.group(1))
-            for needs in ({}, {"x": {"result": "failure"}}):
-                with self.subTest(base="holds the script", failed=bool(needs)):
-                    self.assertTrue(runs(needs))
-
-
-class ReachStepDune(ReachCase, unittest.TestCase):
-    """The reach step on a change of a dune file."""
-
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_a_proof_s_generated_dune_file_alone_runs_no_controls(self):
-        """A proof directory's dune file is generated (lint's `oft generate --check` holds it equal to its rendering)
-        and declares that proof's theory alone: a proof pull request that adds one runs no controls, unless the
-        renderer, tools/oft/, changes with it.  Any other dune file still runs them."""
-        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
-            base = f.read()
-        proof = ["proofs/zlib/checksum_fuzzer/plain_halts/Proof.v", "proofs/zlib/checksum_fuzzer/plain_halts/dune",
-                 "proofs/zlib/checksum_fuzzer/plain_halts/proof.yaml"]
-        cases = [
-            ("a proof with its dune file", proof, "false"),
-            ("a proof library's dune file", ["proofs/zlib/checksum_fuzzer/lib/dune"], "false"),
-            ("with a change to the renderer", proof + ["tools/oft/templates/proof-dune.tmpl"], "true"),
-            ("the shared proof library's dune file", ["proofs/lib/dune"], "true"),
-            ("a hand-written dune file deep in the shared proof library", ["proofs/lib/a/b/dune"], "true"),
-            ("a dune file deeper in a proof", ["proofs/zlib/checksum_fuzzer/plain_halts/sub/dune"], "true"),
-            ("a harness's dune file", ["projects/zlib/checksum_fuzzer/dune"], "true"),
-            # the per-project layout (tools/oft/layout.py): the same rule in the fuzz target's own folder
-            ("a per-project proof with its dune file", [p.replace("proofs/zlib/checksum_fuzzer/",
-                                                                  "projects/zlib/checksum_fuzzer/proofs/")
-                                                        for p in proof], "false"),
-            ("a per-project proof library's dune file", ["projects/zlib/checksum_fuzzer/proofs/lib/dune"], "false"),
-            ("the barrier dune files", ["projects/zlib/checksum_fuzzer/proofs/dune",
-                                        "projects/zlib/checksum_fuzzer/counterexamples/dune"], "false"),
-            ("a per-project dune file deeper in a proof",
-             ["projects/zlib/checksum_fuzzer/proofs/plain_halts/sub/dune"], "true"),
-            ("a dune file in a counterexample", ["projects/zlib/checksum_fuzzer/counterexamples/plain_halts/dune"],
-             "true"),
-            ("a per-project proof with a change to the renderer",
-             ["projects/zlib/checksum_fuzzer/proofs/plain_halts/dune", "tools/oft/generate.py"], "true"),
-            ("tests/", proof + ["tests/check.sh"], "true"),
-            ("dune-project", proof + ["dune-project"], "true"),
-            # a name that is not valid UTF-8, under the runner's UTF-8 locale
-            ("a non-UTF-8 name under tests/", proof + ["tests/a\udcffb/check.sh"], "true"),
-        ]
-        for name, changed, controls in cases:
-            with self.subTest(case=name):
-                rc, output, got = self.pr_reach_step(base, base, changed)
-                self.assertEqual(rc, 0, output)
-                self.assertEqual(got.get("controls"), controls, output)
+                        blobs = s["name"] == "the other three commits, and the blobs the tests read"
+                        self.assertEqual(evaluate(s["if"], {}, github=github, env=env, extra=gone), not blobs,
+                                         s["name"])
 
 
 class LpsPinCases(ReachCase):

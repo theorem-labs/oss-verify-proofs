@@ -1,8 +1,4 @@
 set -euo pipefail
-if [ "$EVERY" != true ]; then
-  echo "the plan did not name every unit with a made-from record: the tests of dev/licence/ do not run"
-  exit 0
-fi
 if [ "$KIND" = contributor ]; then
   echo "KIND=contributor: the tests of dev/licence/ are code of this change, which this job does not run"
   exit 0
@@ -20,9 +16,10 @@ case "$rc" in
   *) echo "::error::git config cannot read head/.git/config (exit $rc), so this job runs no code of the change"; exit 1 ;;
 esac
 rc=0
-# as the records step: the tests run with no command file of the runner in their environment
+# as the records step: the tests run with no command file of the runner in their environment, and their bytecode goes
+# under the step's PYTHONPYCACHEPREFIX, out of the tree (pr.yml's workflow env says why)
 out=$(cd head && env -u GITHUB_OUTPUT -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_STATE -u GITHUB_STEP_SUMMARY \
-  timeout 900 python3 -B -m unittest discover -s dev/licence -t dev/licence -v 2>&1) || rc=$?
+  timeout 900 python3 -m unittest discover -s dev/licence -t dev/licence -v 2>&1) || rc=$?
 # What the tests wrote, on stdout and stderr alike.  The runner reads no workflow command between these
 # two lines, and the token is this block's alone.
 if [ -n "$out" ]; then

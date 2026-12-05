@@ -1,11 +1,4 @@
 set -euo pipefail
-# The narrow mode of pr.yml's stream_tools job (STREAM_NARROW, the plan's `stream_narrow`): the change touches
-# nothing under dev/stream/, so no entry point of it can import differently from the base's.
-if [ -n "${STREAM_NARROW:-}" ]; then
-  echo "narrow run ($STREAM_NARROW): the change touches nothing under dev/stream/, so no entry point of it" \
-       "changed: nothing to run"
-  exit 0
-fi
 # The subjects.  Two shapes name the package:
 #   * `from ossv import` / `from ossv.` / `import ossv` -- the third deliberately loose, because
 #     `import ossv_statements` is the flat form of exactly the same dependency and is the defect this
