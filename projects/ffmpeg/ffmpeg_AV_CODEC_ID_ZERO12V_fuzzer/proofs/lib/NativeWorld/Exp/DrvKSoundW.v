@@ -1,0 +1,664 @@
+(* zero12v-pipe3 SCRATCH (B155 link 3; PLAYBOOK rule 9): ported from runs/aura2-walks2-root/theories/Harness/NativeExecution/DrvKSoundW.v by the installed
+   retarget_decoder_next.py --add (tag Aura2=ZERO12V; literal decisions runs/zero12v-pipe3/port/a2-z12-decisions2.json) and
+   runs/zero12v-pipe3/scripts/fix_names.py (AURA2 rule-table modules -> Codec.Rule.Z12Check / Z12Inst; a2_ -> z12_).  Run
+   names 'zero12v-skel*', 'zero12v-walks*', 'zero12v-entry*' in the comments below are AURA2's runs (aura2-...), renamed by
+   the tag pass; AURA2 job / certificate names in comments describe AURA2's data, not ZERO12V's. *)
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import SmallMapBudget.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import NativeRunImage.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.AlBig4.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.AlBig7.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.AlPre.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.AvSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.CallK.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv2Defs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv2PmSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv2Sound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv5Defs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv5Lem.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv5Site.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv5Sound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6Defs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S0.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S1.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S2.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S3.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S4.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6SDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvBDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvCoal.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSite1.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSite2.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRSoundW.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvMR.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPPay.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPost.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPostS.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvRDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvRSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvSDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvUDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvVDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvVLin.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvVSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvVSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWLin.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.JoinDefs.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.JoinSound.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafRel.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafWr.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LinDrv.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Mset0.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Mset1.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.PmGlue.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.PmPre.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.PmSiteA.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.PmSiteB.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaSite.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaTop.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.RnBig0.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH02.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YL0o.
+Require OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZImage.
+Section NativeWorldImage.
+Context `{native_image_ctx : NativeRunImage}.
+Local Notation FNULL_ok := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPost.FNULL_ok native_image_ctx) (only parsing).
+Local Notation FREE_POST_ok := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPost.FREE_POST_ok native_image_ctx) (only parsing).
+Local Notation G10 := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaY01.G10 native_image_ctx) (only parsing).
+Local Notation HI := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN1u.HI native_image_ctx) (only parsing).
+Local Notation HI1 := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN06.HI1 native_image_ctx) (only parsing).
+Local Notation HL1 := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN0n.HL1 native_image_ctx) (only parsing).
+Local Notation HW := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN08.HW native_image_ctx) (only parsing).
+Local Notation HW' := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN06.HW' native_image_ctx) (only parsing).
+Local Notation Ha0 := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaW09.Ha0 native_image_ctx) (only parsing).
+Local Notation Hbs := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaY02.Hbs native_image_ctx) (only parsing).
+Local Notation Hin := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaW09.Hin native_image_ctx) (only parsing).
+Local Notation Hlen := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaY02.Hlen native_image_ctx) (only parsing).
+Local Notation Hmd := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaY02.Hmd native_image_ctx) (only parsing).
+Local Notation Hn := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.ReaY02.Hn native_image_ctx) (only parsing).
+Local Notation Inv2_factsU := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWSound.Inv2_factsU native_image_ctx) (only parsing).
+Local Notation Inv2_gotoW := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWSound.Inv2_gotoW native_image_ctx) (only parsing).
+Local Notation Inv2_k := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWSound.Inv2_k native_image_ctx) (only parsing).
+Local Notation Inv2_reord := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWSound.Inv2_reord native_image_ctx) (only parsing).
+Local Notation InvLW := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRSoundW.InvLW native_image_ctx) (only parsing).
+Local Notation InvLW_coal := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRSoundW.InvLW_coal native_image_ctx) (only parsing).
+Local Notation Inv_add_cond := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvSound.Inv_add_cond native_image_ctx) (only parsing).
+Local Notation Inv_shrink := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S4.Inv_shrink native_image_ctx) (only parsing).
+Local Notation MC0_sitef := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPSite.MC0_sitef native_image_ctx) (only parsing).
+Local Notation MCV_sitef := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPSite.MCV_sitef native_image_ctx) (only parsing).
+Local Notation MSV_sitef := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPSite.MSV_sitef native_image_ctx) (only parsing).
+Local Notation PM6_SOME_ok := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S2.PM6_SOME_ok native_image_ctx) (only parsing).
+Local Notation REA6_ok := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S2.REA6_ok native_image_ctx) (only parsing).
+Local Notation block_sep_check_mono := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S1.block_sep_check_mono native_image_ctx) (only parsing).
+Local Notation bv_eqb_eq := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN3h.bv_eqb_eq native_image_ctx) (only parsing).
+Local Notation driveW_ok := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.driveW_ok native_image_ctx) (only parsing).
+Local Notation free_check := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvDefs.free_check native_image_ctx) (only parsing).
+Local Notation free_check_mono := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S1.free_check_mono native_image_ctx) (only parsing).
+Local Notation free_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvDefs.free_hints native_image_ctx) (only parsing).
+Local Notation free_hints_spec := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvSound.free_hints_spec native_image_ctx) (only parsing).
+Local Notation free_sitef := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafSite.free_sitef native_image_ctx) (only parsing).
+Local Notation in_wrange_writable := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafRel.in_wrange_writable native_image_ctx) (only parsing).
+Local Notation node_runLW := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRSoundW.node_runLW native_image_ctx) (only parsing).
+Local Notation pm6_check := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6Defs.pm6_check native_image_ctx) (only parsing).
+Local Notation pmV_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.pmV_hints native_image_ctx) (only parsing).
+Local Notation pm_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvDefs.pm_hints native_image_ctx) (only parsing).
+Local Notation pm_hints_spec := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvSound.pm_hints_spec native_image_ctx) (only parsing).
+Local Notation pm_hints_spec2 := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafRel.pm_hints_spec2 native_image_ctx) (only parsing).
+Local Notation pm_hints_tabs := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvPost.pm_hints_tabs native_image_ctx) (only parsing).
+Local Notation pm_site04_allf := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSite1.pm_site04_allf native_image_ctx) (only parsing).
+Local Notation rel_envL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_envL native_image_ctx) (only parsing).
+Local Notation rel_freeL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_freeL native_image_ctx) (only parsing).
+Local Notation rel_gotoL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_gotoL native_image_ctx) (only parsing).
+Local Notation rel_pmL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_pmL native_image_ctx) (only parsing).
+Local Notation rel_rnL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_rnL native_image_ctx) (only parsing).
+Local Notation rel_wfrL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_wfrL native_image_ctx) (only parsing).
+Local Notation rel_wrL := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRRel.rel_wrL native_image_ctx) (only parsing).
+Local Notation rn6_check := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6Defs.rn6_check native_image_ctx) (only parsing).
+Local Notation rnV_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.rnV_hints native_image_ctx) (only parsing).
+Local Notation rn_hints := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvRDefs.rn_hints native_image_ctx) (only parsing).
+Local Notation rn_hints_spec := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvRSound.rn_hints_spec native_image_ctx) (only parsing).
+Local Notation rn_hints_spec2 := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSound.rn_hints_spec2 native_image_ctx) (only parsing).
+Local Notation run_stopsU := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvUDefs.run_stopsU native_image_ctx) (only parsing).
+Local Notation scan_preV := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.scan_preV native_image_ctx) (only parsing).
+Local Notation scan_stepLW := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvLRSoundW.scan_stepLW native_image_ctx) (only parsing).
+Local Notation site_check_k_mono := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S1.site_check_k_mono native_image_ctx) (only parsing).
+Local Notation site_check_ks_mono := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S1.site_check_ks_mono native_image_ctx) (only parsing).
+Local Notation site_check_ks_sound := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.PmSiteB.site_check_ks_sound native_image_ctx) (only parsing).
+Local Notation src0segs := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.YH00.src0segs native_image_ctx) (only parsing).
+Local Notation sv_denot_agree := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable.YN1y.sv_denot_agree native_image_ctx) (only parsing).
+Local Notation wr_checkb_mono := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6S1.wr_checkb_mono native_image_ctx) (only parsing).
+Local Notation zsegs := (@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.ZImage.zsegs native_image_ctx) (only parsing).
+(* DrvKSoundW: a third soundness theorem for the unchanged checker DrvWDefs.driveW_ok (n = 0, no payload), with
+   DrvLRSoundW's frame invariant InvLW and driveB's per-state allocator invariant RK (DrvBRes) in place of the
+   allocation budget DrvWSound.RIU.  The resources are RK hmax Lm Ub A |gs| at every state (gs the ghost heap), so a
+   loop's back edge (gs = gsI) costs nothing and the only numeric premise is the structural bound
+   certB_live |gs| c <= Mg (DrvBDefs: the largest ghost heap before an allocation), checked apart from driveW_ok.
+   The proof is DrvLRSoundW.driveLW_sound's, with the resource cases of DrvFSound.driveF_sound:
+   - posix_memalign / realloc(NULL): DrvBRes.RK_malloc / RK_rnull (|gs| <= Mg before the call);
+   - free: DrvBRes.RK_free (|drop_gs| = |gs| - 1);
+   - join / loop / goto: the targets' continuations take RK at their ghost heap;
+   - leaf: the leaf continuation gets RK A |gs| (with gs = [] at a leafP return, RK A 0).
+   InvLW, node_runLW, InvLW_coal and scan_stepLW are DrvLRSoundW's, reused unchanged. *)
+From Stdlib Require Import ZArith NArith List Lia Bool.
+From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
+From LinuxProcessSemantics.Riscv Require Import Prelude Instr.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.ProofKit.Reusable Require Import YK11 YK0h YK0i YK14 YK15 YM06 YM02 YP0m YP0e YP09 YP0l YP0k YP02 YP03 YP06 YO0i YO0f YO0x YO0e YM05.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import YH00 YH02.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YL07 YL01 YL0d YL08 YO0d YO02 YO0n YO0p YI04 FStep YO05 YO03 YO0j YO0m YO0o YO09 YO04.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld Require Import ZImage.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import StepX CallF.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import CallK AvSite PmGlue PmPre AlPre PmSiteA PmSiteB.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import AlgnB FoldBytes.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvDefs DrvSound DrvPost DrvPostS DrvCoal DrvMR.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import ResA ResB.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import Drv2PmSite Drv2Defs Drv2Sound.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import ReaDefs.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import ReaSite.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import ReaRes.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require ReaTop.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require YN2b.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvRDefs DrvRSound.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import Mset0 Mset1 RnBig0.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import RnBig1.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import AlBig4 AlBig7 Drv5Defs Drv5Lem Drv5Site Drv5Sound DrvLSite.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YN3v YL0c YL0a.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Lib.Reusable Require Import YL0o.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Reusable Require Import YL02.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import LoopCov LoopX JoinCov.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import JoinSound DrvLDefs DrvLSound.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import ExtLin ExtMem ExtLoop ExtBDef ExtBSnd ExtBLoop ExtD0 DrvSFr.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvSDefs.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require JoinDefs.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import LinFM LinCov LinExit.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import LinDrv.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import Drv6Defs Drv6S0 Drv6S1 Drv6S2 Drv6S3 Drv6SDefs Drv6S4.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require EngY LinStep.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvUDefs DrvVDefs DrvVLin DrvVSite DrvVSound DrvBDefs.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Import DrvBRes.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.Exp Require Bal7a.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import LeafWr LeafRel LeafSite DrvFSite1 DrvPSite DrvPPay.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvWDefs DrvWLin DrvWSite DrvWSound DrvPDefs DrvPSound DrvLRRel DrvLRDefs.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require DrvFSound DrvFSite2.
+From OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp Require Import DrvLRSound DrvLRSoundW.
+Import ListNotations.
+Unset Lia Cache. Unset Nia Cache.
+Open Scope Z_scope.
+
+Section m. Context {fx : FPState} {rc : RunCeil}.
+Variable API : AllocAPI B.
+Let MR := aa_MR API.
+Let LAWS := aa_laws API.
+Hypothesis AX : AllocExtra B MR.
+Hypothesis PMRA : forall fx' : FPState, @pm16_realizes_all fx' rc B MR PM_ENTRY REPL.
+Hypothesis TABS : forall L A m md E, MR L A m md -> chunk_ok zsegs E m 0 (mkChunk TDEB (CImg TLEN)).
+Hypothesis RN : forall fx' : FPState, @realloc_null_realizes fx' rc B MR.
+Variable lin : bool.
+Variable thr thrc N : Z.
+Variable xs : list Z.
+Variable d : nat.
+(* the resource invariant's parameters (DrvBRes) *)
+Variables (hmax Lm sb : Z) (Ub Mg : nat).
+Hypothesis HLm : 2 ^ 20 <= Lm.
+Hypothesis HLN : page_round (N + IB + UNIT) <= Lm.
+Hypothesis Hsb : 0 <= sb.
+Hypothesis Hsbh : hmax < 101 * (2 ^ (sb + 1) - 2 - sb).
+Hypothesis Hhmax : Z.of_nat (64 * (S (Ub + Mg) + 48) + 130) <= hmax.
+Hypothesis ROOMK : room (SmallMapBudget.bnd_small (Ub + Mg) hmax Lm sb) N.
+Local Notation RKs A gs := (RK hmax Lm Ub A (length gs)).
+(* the entry snapshot *)
+Variables (E0 : env) (mem0 : word -> option byte) (md0 : Model) (L0 : layout) (A0 : astate) (gb0 : list (nat * Z)).
+Variable STK : Z.
+Variable T : TSet.
+Variable leaf_chk : nat -> list (nat * sv) -> sstate -> bool.
+Local Notation ILW := (InvLW API E0 mem0 md0 L0 A0 gb0 STK).
+Local Notation node_runKW := (node_runLW API AX lin E0 mem0 md0 L0 A0 gb0 STK T).
+Local Notation InvLcoalKW := (InvLW_coal API E0 mem0 md0 L0 A0 gb0 STK).
+Local Notation scan_stepKW := (scan_stepLW API AX).
+Hypothesis LEAFKW : forall k gs ss E ms md L A, leaf_chk k gs ss = true -> ILW E ss ms md L A (gbx E gs) k ->
+  RKs A gs -> realizes zsegs (mkCfg ms md) T.
+
+(* ---------- the targets' continuations: InvLW and RK at the target ---------- *)
+Definition tcompKW (t : targetU) (fz : list nat) (Ef : env) : Prop :=
+match t with
+| TJU J kJ gsJ => (KLR <= kJ)%nat /\ forall E ms md L A, ILW E J ms md L A (gbx E gsJ) kJ -> fagree fz Ef E -> RKs A gsJ ->
+    realizes zsegs (mkCfg ms md) T
+| TLU P kI gsI m => (KLR <= kI)%nat /\ forall E ms md L A, ILW E P ms md L A (gbx E gsI) kI -> fagree fz Ef E ->
+    (rank E m + d <= rank Ef m \/ (rank E m = 0 /\ rank E m < rank Ef m))%nat -> RKs A gsI -> realizes zsegs (mkCfg ms md) T
+end.
+Fixpoint tsemKW (ts : list targetU) (Ef : env) : Prop :=
+match ts with
+| [] => True
+| t :: ts' => tcompKW t (tfzU ts') Ef /\ tsemKW ts' Ef
+end.
+
+Lemma tcompKW_agree : forall t fz Ef Ef', tcompKW t fz Ef -> fagree (tfz1U t ++ fz) Ef Ef' -> tcompKW t fz Ef'.
+Proof.
+intros [J kJ gsJ | P kI gsI m] fz Ef Ef' [Hk H] Ha0;
+pose proof (fagree_sub _ fz _ _ (fun a Hin => in_or_app _ _ a (or_intror Hin)) Ha0) as Ha; cbn [tcompKW] in *;
+split; try exact Hk.
+- intros E ms md L A HI Hf HR. exact (H E ms md L A HI (fagree_trans fz _ _ _ Ha Hf) HR).
+- intros E ms md L A HI Hf Hr HR. apply (H E ms md L A HI (fagree_trans fz _ _ _ Ha Hf)); [|exact HR].
+  rewrite <- (rank_fagree _ Ef Ef' m Ha0 (fun a Hin => in_or_app _ _ a (or_introl Hin))). exact Hr.
+Qed.
+Lemma tsemKW_agree : forall ts Ef Ef', tsemKW ts Ef -> fagree (tfzU ts) Ef Ef' -> tsemKW ts Ef'.
+Proof.
+induction ts as [|t ts IH]; intros Ef Ef' H Ha; [exact I|].
+destruct H as [Ht Hs]. split.
+- exact (tcompKW_agree t _ Ef Ef' Ht Ha).
+- apply (IH Ef Ef' Hs). apply (fagree_sub _ _ _ _ (fun a Hin => in_or_app _ _ a (or_intror Hin)) Ha).
+Qed.
+Lemma tsemKW_nth : forall i ts Ef t, tsemKW ts Ef -> nth_error ts i = Some t -> tcompKW t (tfzU (skipn (S i) ts)) Ef.
+Proof.
+induction i as [|i IH]; intros ts Ef t H Hn; destruct ts as [|t' ts]; try discriminate.
+- injection Hn as ->. exact (proj1 H).
+- exact (IH ts Ef t (proj2 H) Hn).
+Qed.
+
+(* ---------- the soundness ---------- *)
+Theorem driveKW_sound : forall c ts Ef ss0 k gs E ms md L A,
+driveW_ok lin leaf_chk thr thrc N xs d ts c ss0 k gs = true -> certLR_ok c = true ->
+ILW E ss0 ms md L A (gbx E gs) k ->
+fagree (tfzU ts) Ef E -> fz_lt (tfzU ts) k = true ->
+(certB_live (length gs) c <= Mg)%nat -> RKs A gs -> tsemKW ts Ef ->
+realizes zsegs (mkCfg ms md) T.
+Proof.
+induction c as [| t f IHt IHf | cs IHs | c' IH | c' IH | cs IHr | c' IHm | c' IHc | z nz IHz IHnz | c' IH0
+  | J kJ gsJ sub rest IHsub IHrest | m mb body IHb | i s | sc cs IHcs] using certU_ind';
+intros ts Ef ss0 k gs E ms md L A Hd Hcl HI0 Hfa Hfl Hm HR HT.
+(* the join: rest once from J (from |gsJ|), then sub with J as the innermost target *)
+11:{ cbn [OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.driveW_ok certB_live certLR_ok] in Hd, Hm, Hcl. apply andb_prop in Hd as [Hd Hs]. apply andb_prop in Hd as [Hkj Hr].
+  apply andb_prop in Hcl as [Hcl Hcr]. apply andb_prop in Hcl as [HkJ Hcs]. apply Nat.leb_le in HkJ.
+  apply (IHsub (TJU J kJ gsJ :: ts) Ef ss0 k gs E ms md L A Hs Hcs HI0 Hfa Hfl ltac:(lia) HR).
+  split; [| exact HT]. cbn [tcompKW]. split; [exact HkJ|]. intros E' ms' md' L' A' HI' Hfa' HR'.
+  exact (IHrest ts Ef J kJ gsJ E' ms' md' L' A' Hr Hcr HI' Hfa' Hkj ltac:(lia) HR' HT). }
+(* the loop: induction on a bound of the head's rank; the back edge needs RK at gs again, nothing multiplies *)
+11:{ cbn [OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.driveW_ok certB_live certLR_ok] in Hd, Hm, Hcl.
+  revert Hd. destruct (run_stopsU lin 1 (fun _ => false) (coalesce_ss ss0)) as [s1 st] eqn:Hrun. intros Hd.
+  apply andb_prop in Hd as [Hd Hb]. apply andb_prop in Hd as [Hd Han]. apply andb_prop in Hd as [Hd Hwr0].
+  apply andb_prop in Hd as [Hd Hml]. apply andb_prop in Hd as [Hd0 Hmb]. apply Nat.ltb_lt in Hd0.
+  destruct st as [| |why]; [| discriminate Hb | discriminate Hb].
+  assert (Hfl' : fz_lt (tfzU (TLU ss0 k gs m :: ts)) k = true) by exact (fz_lt_app _ _ k Hml Hfl).
+  assert (HkA : (KLR <= k)%nat) by (destruct HI0 as (_ & _ & _ & Hk' & _); exact Hk').
+  assert (CL : forall r E1 ms1 md1 L1 A1, ILW E1 ss0 ms1 md1 L1 A1 (gbx E1 gs) k -> fagree (tfzU ts) Ef E1 ->
+    (rank E1 m <= r)%nat -> RKs A1 gs -> realizes zsegs (mkCfg ms1 md1) T).
+  { induction r as [|r IHr]; intros E1 ms1 md1 L1 A1 HI1 Hfa1 Hr1 HR1;
+    pose proof (InvLcoalKW E1 ss0 ms1 md1 L1 A1 _ k HI1) as HI1c;
+    pose proof (wr_checkb_mono _ _ (gbL_le E1 _ gs (Inv2_factsU API _ _ _ _ _ _ _ _ (proj1 HI1c))) _ _ _ Hwr0) as Hwr;
+    apply (node_runKW 1 (fun _ => false) E1 _ ms1 md1 L1 A1 _ k s1 RS_running HI1c Hwr Han Hrun ltac:(discriminate));
+    intros ms2 HI2.
+    - apply (IHb (TLU ss0 k gs m :: ts) E1 s1 k gs E1 ms2 md1 L1 A1 Hb Hcl HI2 (fagree_refl _ _) Hfl' Hm HR1).
+      split; [| exact (tsemKW_agree ts Ef E1 HT Hfa1)].
+      cbn [tcompKW]. split; [exact HkA|]. intros E' ms' md' L' A' _ _ Hrk _. lia.
+    - apply (IHb (TLU ss0 k gs m :: ts) E1 s1 k gs E1 ms2 md1 L1 A1 Hb Hcl HI2 (fagree_refl _ _) Hfl' Hm HR1).
+      split; [| exact (tsemKW_agree ts Ef E1 HT Hfa1)].
+      cbn [tcompKW]. split; [exact HkA|]. intros E' ms' md' L' A' HI' Hfa' Hrk HR'.
+      exact (IHr E' ms' md' L' A' HI' (fagree_trans _ _ E1 _ Hfa1 Hfa') ltac:(lia) HR'). }
+  apply (CL mb E ms md L A HI0 Hfa).
+  - exact (meas_bndU_sound E _ m mb (Inv2_factsU API _ _ _ _ _ _ _ _ (proj1 HI0)) Hmb).
+  - exact HR. }
+all: cbn [OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.driveW_ok certB_live certLR_ok] in Hd, Hm, Hcl;
+pose proof (InvLcoalKW E ss0 ms md L A _ k HI0) as HI;
+revert Hd; destruct (run_stopsU lin FUEL (stopV thr thrc xs ts) (coalesce_ss ss0)) as [s1 st] eqn:Hrun; intros Hd;
+apply andb_prop in Hd as [Hd Hc]; apply andb_prop in Hd as [Hd Hga]; apply andb_prop in Hd as [Hwr0 Han];
+pose proof (wr_checkb_mono _ _ (gbL_le E _ gs (Inv2_factsU API _ _ _ _ _ _ _ _ (proj1 HI))) _ _ _ Hwr0) as Hwr;
+(destruct st as [| |why]; [| cbv beta iota in Hc; discriminate Hc | destruct why]); try (cbv beta iota in Hc; discriminate Hc).
+- (* leaf *)
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 HI1. exact (LEAFKW k gs s1 E ms1 md L A Hc HI1 HR).
+- (* branch *)
+apply andb_prop in Hc as [Ht Hf]. apply andb_prop in Hcl as [Hct Hcf'].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 ((HI1 & Hid) & HR1). pose proof HI1 as (HS1 & _).
+apply (st_okF_branch zsegs E s1 ms1 _ c a b HS1); intros _ HSc.
++ apply (IHt ts Ef _ k gs E ms1 md L A Ht Hct
+    (conj (conj (Inv_add_cond API E s1 ms1 md L A _ k _ HI1 HSc) Hid) HR1) Hfa Hfl);
+    [lia | exact HR | exact HT].
++ apply (IHf ts Ef _ k gs E ms1 md L A Hf Hcf'
+    (conj (conj (Inv_add_cond API E s1 ms1 md L A _ k _ HI1 HSc) Hid) HR1) Hfa Hfl);
+    [lia | exact HR | exact HT].
+- (* posix_memalign(n), n a term *)
+destruct (pmV_hints N s1 k) as [[[pi v] hi]|] eqn:Hpi; [|discriminate Hc].
+apply andb_prop in Hc as [Hpc Hs].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 HI1. pose proof HI1 as (((HS1 & HSA1 & HMR1 & HW & HB & HH) & Hid) & HRel & HSV & HKL & HCN).
+pose proof (Inv2_factsU API _ _ _ _ _ _ _ _ (proj1 HI1)) as HG.
+unfold OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.pmV_hints in Hpi.
+destruct (rngV N (ss_facts s1) (sr_get (ss_regs s1) 12)) as [[lo hi']|] eqn:Hr; [|discriminate].
+destruct (pm_hints (set_reg s1 12%bv (SLit lo)) k) as [pi'|] eqn:Hpm; [|discriminate].
+injection Hpi as -> <- ->.
+destruct (pm_hints_spec _ k pi Hpm) as (H12 & Hst0 & Hst2).
+destruct (pm_hints_tabs _ k pi Hpm) as (_ & Ht2).
+destruct (pm_hints_spec2 _ k pi Hpm) as (Hl0 & Hl1 & _ & _). unfold set_reg in Hl0. cbn [ss_mem] in Hl0.
+unfold set_reg in H12. cbn [ss_regs sr_sets] in H12. rewrite sr_get_set_same in H12 by reflexivity.
+injection H12 as Hlo.
+pose proof Hpc as Hpc'. unfold OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6Defs.pm6_check in Hpc'. repeat rewrite andb_true_iff in Hpc'.
+destruct Hpc' as ((((((((Hck & Hat) & Hn0) & Hhi) & HN) & Hz) & Hfr) & HK) & Hsep).
+apply Z.ltb_lt in Hn0. apply Z.ltb_lt in Hhi. apply Z.leb_le in HN.
+set (v := sr_get (ss_regs s1) 12) in *.
+pose proof (rngV_sound E N _ v _ _ HG Hr) as Hv.
+set (n := U E v) in *.
+pose proof (gbL_le E _ gs HG) as Hle.
+pose proof (site_check_ks_mono _ _ Hle _ _ _ _ _ _ _ _ _ Hck) as Hck'.
+pose proof (block_sep_check_mono _ _ Hle _ _ Hsep) as Hsep'.
+destruct (RK_malloc hmax Lm sb N Ub Mg HLm HLN Hsb Hsbh Hhmax ROOMK A (length gs) n HR ltac:(lia) ltac:(lia))
+  as (Hok & Hnext).
+pose proof (st_okF_to_legacy zsegs E s1 ms1 HS1) as HL1.
+assert (Hva : sv_atoms_lt k v = true).
+{ destruct (site_check_ks_sound B _ _ _ _ _ _ _ _ _ _ Hck) as (Hck0 & _).
+  destruct (site_check_k_sound B PM_STACK _ _ _ _ _ _ _ _ Hck0) as (_ & _ & _ & _ & _ & _ & _ & Hat0 & _).
+  unfold ss_atoms_lt in Hat0. repeat rewrite andb_true_iff in Hat0. destruct Hat0 as (((Hrg & _) & _) & _).
+  exact (sr_get_atoms k _ 12%bv Hrg). }
+apply ((@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSite1.pm_site04_allf native_image_ctx) (fp_of ms1) rc B MR LAWS AX PM_ENTRY REPL (PMRA (fp_of ms1)) E s1 ms1 md L A n (pi_sp pi)
+  (pi_slot pi) DKEEP (gbx E gs) k (pi_l0 pi) (pi_l1 pi) (pi_rs0 pi) (pi_rs2 pi) (pi_ra pi) T HL1 HSA1 Hck' Hst0 Hst2 Hat
+  HMR1 HW HB).
++ intros Hf. rewrite Hid in Hf. discriminate.
++ rewrite (st_okF_regs_ok zsegs E s1 ms1 HS1 12%bv). unfold n, U. symmetry. apply lit_of_unsigned.
++ lia.
++ intros i Hi. destruct HS1 as (_ & _ & _ & _ & _ & _ & _ & HM & _).
+  pose proof (zero_check_sound src0segs E (ms_mem ms1) (ss_mem s1) (SLit REPL) 4 HM Hz i ltac:(lia)) as Hb.
+  cbn [sv_denot] in Hb. rewrite u64_id in Hb by (unfold REPL; lia). exact Hb.
++ intros kb sz Hin. destruct HH as (HH1 & _). destruct (HH1 kb sz Hin) as (_ & _ & p & Hp & Ha). exists p. auto.
++ exact Hok.
++ intros q A' L' ms' md' g tr HS' HSA' HMR' HW' HB' Hvm Hpath Hkeep _ Hbk Ha0 Hnz Hsplit _ FA FS FL.
+  assert (Hqin : In (q, n) (user_blocks A'))
+    by (destruct Hsplit as (b1 & b2 & Hb1 & _); rewrite Hb1; apply in_or_app; right; left; reflexivity).
+  set (E2 := OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.PmSiteB.pm_env E k (ms_regs ms') g (ptr_addr L' q)).
+  assert (HA2 : env_agree k E E2) by apply pm_env_agree.
+  pose proof (PM6_SOME_ok API AX TABS E s1 ms1 md L A (gbx E gs) k pi n q A' L' ms' md' g (proj1 (proj1 HI1)) Ht2 Hfr Hsep' ltac:(lia)
+    HS' HSA' HMR' HW' HB' Hkeep Ha0 Hnz Hsplit) as HP.
+  apply (Inv_shrink API _ _ _ _ (pi_n pi) _ _ _ _ _ _ _ _) in HP; [| lia | reflexivity].
+  pose proof (rel_pmL API AX E0 mem0 md0 L0 A0 gb0 STK 1 E s1 (ms_mem ms1) md L A (gbx E gs) k pi n q A' L' (ms_mem ms') md'
+    (ms_regs ms') g (gbx E gs) HRel HH Hck' Hl0 Hl1 Hst2 Ht2 ltac:(lia) HMR' HW' Hvm Hkeep Hbk Hsplit FA FS FL) as HRP.
+  assert (Hgx : gbx E2 (((k + 17)%nat, v) :: gs) = ((k + 17)%nat, n) :: gbx E gs).
+  { cbn [gbx map fst snd]. f_equal.
+    - f_equal. unfold n, U. rewrite (sv_denot_agree k E E2 v HA2 Hva). reflexivity.
+    - exact (gbx_agree k E E2 gs HA2 Hga). }
+  assert (HCN' : (length (user_blocks A') <= length (user_blocks A0) + length (((k + 17)%nat, n) :: gbx E gs))%nat).
+  { destruct Hsplit as (b1 & b2 & Hb1 & Hb2). rewrite Hb1. rewrite Hb2 in HCN.
+    rewrite length_app in *. cbn [length] in *. lia. }
+  eapply (IHs ts Ef _ _ (((k + 17)%nat, v) :: gs) E2 ms' md' L' A' Hs Hcl).
+  * rewrite Hgx. split; [split; [exact HP | exact (init_done_of_block A' _ HW' Hqin)]|].
+    split; [exact HRP|]. split; [exact (savok_agreeW E0 E E2 k HSV HA2 HKL)|]. split; [lia|]. exact HCN'.
+  * exact (fagree_step _ Ef E _ k Hfa Hfl HA2).
+  * apply (fz_lt_mono _ k _ Hfl). lia.
+  * cbn [length]. lia.
+  * exact (Hnext tr q A' (cpath04_cpath _ _ _ Hpath) HW' Hsplit).
+  * exact HT.
+- (* free(p) *)
+destruct (free_hints s1 k) as [fi|] eqn:Hfi; [|discriminate Hc].
+apply andb_prop in Hc as [Hfc0 Hc].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 HI1. pose proof HI1 as (((HS1 & HSA1 & HMR1 & HW & HB & HH) & Hid) & HRel & HSV & HKL & HCN).
+pose proof (Inv2_factsU API _ _ _ _ _ _ _ _ (proj1 HI1)) as HG.
+pose proof (free_check_mono _ _ s1 fi k (gbL_le E _ gs HG) Hfc0) as Hfc.
+set (gb := gbx E gs) in *.
+destruct (free_hints_spec s1 k fi Hfi) as (Hfold & Hst2).
+pose proof Hfc as Hfc'. unfold OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvDefs.free_check in Hfc'.
+apply andb_prop in Hfc' as [Hfc' _]. apply andb_prop in Hfc' as [Hfc' _]. apply andb_prop in Hfc' as [Hbs Hck].
+destruct (blk_size gb (fi_kb fi)) as [n|] eqn:Hbsz; [|discriminate Hbs].
+pose proof HH as HH0. destruct HH as (HH1 & HND & HDA).
+destruct (HH1 (fi_kb fi) n (blk_size_In _ _ _ Hbsz)) as (_ & _ & p & Hp & Hpa).
+pose proof (st_okF_to_legacy zsegs E s1 ms1 HS1) as HL1.
+apply ((@OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.LeafSite.free_sitef native_image_ctx) (fp_of ms1) rc B API AX E s1 ms1 md L A p n (fi_sp fi) DKEEP (drop_gb (fi_kb fi) gb) k (fi_l1 fi)
+  (fi_rs2 fi) (fi_ra fi) T HL1 HSA1 Hck Hst2 HMR1 HW HB Hid Hp).
++ rewrite (st_okF_regs_ok zsegs E s1 ms1 HS1 10%bv).
+  rewrite <- (fold_bytes_sound E (ss_facts s1) _ HG). change (sr_get (ss_regs s1) 10%bv) with (sr_get (ss_regs s1) 10).
+  rewrite Hfold, denot_off0, Hpa. symmetry. apply lit_of_unsigned.
++ intros kb' sz Hin. unfold drop_gb in Hin. apply filter_In in Hin as [Hin Hne]. cbn [fst] in Hne.
+  apply negb_true_iff in Hne. apply Nat.eqb_neq in Hne.
+  destruct (HH1 kb' sz Hin) as (_ & _ & q & Hq & Hqa). exists q. split; [exact Hq|]. split; [exact Hqa|].
+  intros ->. apply (HDA kb' sz (fi_kb fi) n Hin (blk_size_In _ _ _ Hbsz) Hne). rewrite <- Hqa, <- Hpa. reflexivity.
++ intros A' L' ms' md' g tr HS' HSA' HMR' HW' HB' Hvm Hpath Hsplit Hkeep _ Hbk FA FS.
+  set (E2 := post_env E k (ms_regs ms') g).
+  assert (HA2 : env_agree k E E2) by apply post_env_agree.
+  pose proof (rel_freeL API E0 mem0 md0 L0 A0 gb0 STK 1 E s1 (ms_mem ms1) md L A gb k fi p n A' L' (ms_mem ms') md'
+    (ms_regs ms') g HRel HH0 HMR1 Hfi Hfc Hbsz Hp Hpa Hvm Hsplit Hkeep Hbk FA FS) as HRP.
+  assert (Hlen : length (drop_gs (fi_kb fi) gs) = pred (length gs)).
+  { apply OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSound.length_drop_gsF.
+    - rewrite <- (map_fst_gbx E gs). exact HND.
+    - rewrite <- (map_fst_gbx E gs). fold gb. apply (in_map fst _ (fi_kb fi, n)). exact (blk_size_In _ _ _ Hbsz). }
+  assert (HCN' : (length (user_blocks A') <= length (user_blocks A0) + length (drop_gb (fi_kb fi) gb))%nat).
+  { unfold gb. rewrite <- gbx_drop, length_gbx, Hlen. unfold gb in HCN. rewrite length_gbx in HCN.
+    destruct Hsplit as (b1 & b2 & Hb1 & Hb2). rewrite Hb2. rewrite Hb1 in HCN.
+    rewrite length_app in *. cbn [length] in *. lia. }
+  eapply (IH ts Ef _ _ _ E2 ms' md' L' A' Hc Hcl).
+  * rewrite gbx_drop, (gbx_agree k E _ gs HA2 Hga). fold gb. split; [split|].
+    -- exact (FREE_POST_ok API TABS E s1 ms1 md L A gb k fi p n A' L' ms' md' g (proj1 (proj1 HI1)) Hfi Hfc Hbsz Hp Hpa HS' HSA' HMR' HW' HB' Hsplit Hkeep).
+    -- exact (free_keeps_init_done (Some p) A tr tt A' Hid (cpath_yields _ _ _ Hpath)).
+    -- split; [exact HRP|]. split; [exact (savok_agreeW E0 E E2 k HSV HA2 HKL)|]. split; [lia|]. exact HCN'.
+  * exact (fagree_step _ Ef E _ k Hfa Hfl HA2).
+  * apply (fz_lt_mono _ k _ Hfl). lia.
+  * rewrite Hlen. exact Hm.
+  * rewrite Hlen. exact (RK_free hmax Lm Ub A (length gs) p n tr tt A' HR Hp Hpath HW' Hsplit).
+  * exact HT.
+- (* free(NULL) *)
+apply andb_prop in Hc as [Hfn Hc].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 ((HI1 & Hid) & HR1). pose proof HI1 as (HS1 & HSA1 & HMR1 & HW & HB & HH).
+pose proof Hfn as Hfn'. unfold fnull_check in Hfn'.
+destruct (lit_of (sr_get (ss_regs s1) 1)) as [ra|] eqn:Hra; [|rewrite andb_false_r in Hfn'; discriminate].
+assert (Hra' : sr_get (ss_regs s1) 1 = SLit ra) by (destruct (sr_get (ss_regs s1) 1); try discriminate; injection Hra as ->; reflexivity).
+apply andb_prop in Hfn' as [Hfn' Hj]. apply andb_prop in Hj as [Hj Hra2]. apply andb_prop in Hj as [Hj Hra1].
+apply andb_prop in Hfn' as [Hfn' Hrv]. apply andb_prop in Hfn' as [Hpc Ha0].
+apply Z.eqb_eq in Hpc. apply sv_eqb_eq in Ha0.
+destruct (mr_model B MR LAWS _ _ _ _ HMR1) as (Hh & Hlz & _).
+pose proof (st_okF_to_legacy zsegs E s1 ms1 HS1) as HL1.
+assert (G10 : getr (ms_regs ms1) 10%bv = Z_to_bv 64 0).
+{ rewrite (st_okF_regs_ok zsegs E s1 ms1 HS1 10%bv).
+  destruct HS1 as (_ & _ & _ & _ & _ & _ & _ & _ & HG).
+  rewrite <- (fold_bytes_sound E (ss_facts s1) _ HG). change (sr_get (ss_regs s1) 10%bv) with (sr_get (ss_regs s1) 10).
+  rewrite Ha0. reflexivity. }
+assert (G1 : getr (ms_regs ms1) 1%bv = Z_to_bv 64 ra).
+{ rewrite (st_okF_regs_ok zsegs E s1 ms1 HS1 1%bv). change (sr_get (ss_regs s1) 1%bv) with (sr_get (ss_regs s1) 1).
+  rewrite Hra'. reflexivity. }
+assert (Gr : Hoare.ret_ok (Z_to_bv 64 ra)) by (unfold Hoare.ret_ok; apply bv_eqb_eq; exact Hj).
+apply (SR_realizes zsegs _ _ _ (@jfree_null (fp_of ms1) B (@aa_free_null _ _ API (fp_of ms1)) E s1 ms1 md (Z_to_bv 64 ra) HL1
+  ltac:(rewrite Hpc; reflexivity) ltac:(destruct (ss_resv s1); [discriminate | reflexivity]) Hh Hlz G10 G1 Gr)).
+intros cc ->. apply (IH ts Ef _ k gs E _ md L A Hc Hcl); [| exact Hfa | exact Hfl | exact Hm | exact HR | exact HT].
+split; [exact (conj (FNULL_ok API E s1 ms1 md L A _ k ra HI1 Hfn Hra') Hid)|].
+unfold fnull_state. rewrite Hra. exact HR1.
+- (* realloc(NULL, n), n a term *)
+destruct (rnV_hints N s1 k) as [[[ri v] hi]|] eqn:Hri; [|discriminate Hc].
+apply andb_prop in Hc as [Hrc Hs].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 HI1. pose proof HI1 as (((HS1 & HSA1 & HMR1 & HW & HB & HH) & Hid) & HRel & HSV & HKL & HCN).
+pose proof (Inv2_factsU API _ _ _ _ _ _ _ _ (proj1 HI1)) as HG.
+unfold OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvWDefs.rnV_hints in Hri.
+destruct (rngV N (ss_facts s1) (sr_get (ss_regs s1) 11)) as [[lo hi']|] eqn:Hr; [|discriminate].
+destruct (rn_hints (set_reg s1 11%bv (SLit lo)) k) as [ri'|] eqn:Hrn; [|discriminate].
+injection Hri as -> <- ->.
+destruct (rn_hints_spec _ k ri Hrn) as (Hf0 & H11 & Hst2 & Ht2).
+destruct (OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.DrvFSound.rn_hints_spec2 _ k ri Hrn) as (Hl1 & _ & _). unfold set_reg in Hl1. cbn [ss_mem] in Hl1.
+rewrite sr_get_set_reg_other in Hf0 by discriminate. cbn [ss_facts set_reg] in Hf0.
+unfold set_reg in H11. cbn [ss_regs sr_sets] in H11. rewrite sr_get_set_same in H11 by reflexivity.
+injection H11 as Hlo.
+pose proof Hrc as Hrc'. unfold OSSVerify.Proofs.ffmpeg.ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer.lib.NativeWorld.Exp.Drv6Defs.rn6_check in Hrc'. repeat rewrite andb_true_iff in Hrc'.
+destruct Hrc' as ((((((Hck & Hn0) & Hhi) & HN) & Hfr) & HK) & Hsep).
+apply Z.ltb_lt in Hn0. apply Z.ltb_lt in Hhi. apply Z.leb_le in HN.
+set (v := sr_get (ss_regs s1) 11) in *.
+pose proof (rngV_sound E N _ v _ _ HG Hr) as Hv.
+set (n := U E v) in *.
+pose proof (gbL_le E _ gs HG) as Hle.
+pose proof (site_check_k_mono _ _ Hle _ _ _ _ _ _ _ _ Hck) as Hck'.
+pose proof (block_sep_check_mono _ _ Hle _ _ Hsep) as Hsep'.
+destruct (RK_rnull hmax Lm sb N Ub Mg HLm HLN Hsb Hsbh Hhmax ROOMK A (length gs) n HR ltac:(lia) ltac:(lia))
+  as (Hok & Hnext).
+pose proof (st_okF_to_legacy zsegs E s1 ms1 HS1) as HL1.
+assert (Hva : sv_atoms_lt k v = true).
+{ destruct (site_check_k_sound B REALLOC_STACK _ _ _ _ _ _ _ _ Hck) as (_ & _ & _ & _ & _ & _ & _ & Hat0 & _).
+  unfold ss_atoms_lt in Hat0. repeat rewrite andb_true_iff in Hat0. destruct Hat0 as (((Hrg & _) & _) & _).
+  exact (sr_get_atoms k _ 11%bv Hrg). }
+assert (G10 : getr (ms_regs ms1) 10%bv = Z_to_bv 64 0).
+{ rewrite (st_okF_regs_ok zsegs E s1 ms1 HS1 10%bv).
+  rewrite <- (fold_bytes_sound E (ss_facts s1) _ HG). change (sr_get (ss_regs s1) 10%bv) with (sr_get (ss_regs s1) 10).
+  rewrite Hf0. reflexivity. }
+assert (G11 : getr (ms_regs ms1) 11%bv = Z_to_bv 64 n).
+{ rewrite (st_okF_regs_ok zsegs E s1 ms1 HS1 11%bv). unfold n, U. symmetry. apply lit_of_unsigned. }
+apply (@realloc_null_site04_bigf (fp_of ms1) rc B MR LAWS AX REA_PC eq_refl (RN (fp_of ms1)) E s1 ms1 md L A n
+  (ri_sp ri) DKEEP (gbx E gs) k (ri_l1 ri) (ri_rs2 ri) (ri_ra ri) T HL1 HSA1 Hck' Hst2 HMR1 HW HB
+  ltac:(intros Hf; rewrite Hid in Hf; discriminate) G10 G11 ltac:(lia)).
++ intros kb sz Hin. destruct HH as (HH1 & _). destruct (HH1 kb sz Hin) as (_ & _ & p & Hp & Ha). exists p. auto.
++ exact Hok.
++ intros q A' L' ms' md' g tr HS' HSA' HMR' HW' HB' Hvm Hpath Hkeep _ Hbk Ha0 Hnz Hsplit FA FS.
+  assert (Hqin : In (q, n) (user_blocks A'))
+    by (destruct Hsplit as (b1 & b2 & Hb1 & _); rewrite Hb1; apply in_or_app; right; left; reflexivity).
+  set (E2 := post_env E k (ms_regs ms') g).
+  assert (HA2 : env_agree k E E2) by apply post_env_agree.
+  pose proof (REA6_ok API AX TABS E s1 ms1 md L A (gbx E gs) k ri n q A' L' ms' md' g (proj1 (proj1 HI1)) Ht2 Hfr Hsep' ltac:(lia)
+    HS' HSA' HMR' HW' HB' Hkeep Ha0 Hsplit) as HP.
+  apply (Inv_shrink API _ _ _ _ (ri_n ri) _ _ _ _ _ _ _ _) in HP; [| lia | reflexivity].
+  pose proof (rel_rnL API AX E0 mem0 md0 L0 A0 gb0 STK 1 E s1 (ms_mem ms1) md L A (gbx E gs) k ri n q A' L' (ms_mem ms') md'
+    (ms_regs ms') g (gbx E gs) HRel HH Hck' Hl1 Hst2 Ht2 ltac:(lia) HMR' HW' Hvm Hkeep Hbk Ha0 Hsplit FA FS) as HRP.
+  assert (Hgx : gbx E2 (((k + 4)%nat, v) :: gs) = ((k + 4)%nat, n) :: gbx E gs).
+  { cbn [gbx map fst snd]. f_equal.
+    - f_equal. unfold n, U. rewrite (sv_denot_agree k E E2 v HA2 Hva). reflexivity.
+    - exact (gbx_agree k E E2 gs HA2 Hga). }
+  assert (HCN' : (length (user_blocks A') <= length (user_blocks A0) + length (((k + 4)%nat, n) :: gbx E gs))%nat).
+  { destruct Hsplit as (b1 & b2 & Hb1 & Hb2). rewrite Hb1. rewrite Hb2 in HCN.
+    rewrite length_app in *. cbn [length] in *. lia. }
+  eapply (IHr ts Ef _ _ (((k + 4)%nat, v) :: gs) E2 ms' md' L' A' Hs Hcl).
+  * rewrite Hgx. split; [split; [exact HP | exact (init_done_of_block A' _ HW' Hqin)]|].
+    split; [exact HRP|]. split; [exact (savok_agreeW E0 E E2 k HSV HA2 HKL)|]. split; [lia|]. exact HCN'.
+  * exact (fagree_step _ Ef E _ k Hfa Hfl HA2).
+  * apply (fz_lt_mono _ k _ Hfl). lia.
+  * cbn [length]. lia.
+  * exact (Hnext tr q A' (cpath04_cpath _ _ _ Hpath) HW' Hsplit).
+  * exact HT.
+- (* memset *)
+destruct (msV_hints N s1 gs) as [mm|] eqn:Hmi; [|discriminate Hc].
+apply andb_prop in Hc as [Hmc Hs].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 ((HI1 & Hid) & HRel & HSV & HKL & HCN).
+apply (MSV_sitef API AX N E s1 ms1 md L A gs k mm T HI1 Hmi Hmc).
+intros E' ms' HA HI' Hwf.
+pose proof HI1 as (_ & _ & HMR1 & _ & _ & HH1).
+pose proof (rel_wfrL API AX E0 mem0 md0 L0 A0 gb0 STK 1 E E' _ _ (ms_mem ms1) (ms_mem ms') md L A (gbx E gs) k (k + KSTEP)
+  HRel HMR1 HH1 HA (Nat.le_add_r k KSTEP) Hwf) as HRP.
+rewrite <- (gbx_agree k E E' gs HA Hga) in HI', HRP.
+apply (IHm ts Ef _ (k + KSTEP)%nat gs E' ms' md L A Hs Hcl);
+  [| exact (fagree_step _ Ef E E' k Hfa Hfl HA) | exact (fz_lt_mono _ k _ Hfl (Nat.le_add_r k KSTEP)) | exact Hm | exact HR | exact HT].
+split; [exact (conj HI' Hid)|]. split; [exact HRP|]. split; [exact (savok_agreeW E0 E E' k HSV HA HKL)|].
+split; [lia|]. rewrite length_gbx in *. exact HCN.
+- (* memcpy *)
+destruct (mcV_hints N s1 gs) as [mm|] eqn:Hci; [|discriminate Hc].
+apply andb_prop in Hc as [Hcc Hs].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 ((HI1 & Hid) & HRel & HSV & HKL & HCN).
+apply (MCV_sitef API AX N E s1 ms1 md L A gs k mm T HI1 Hci Hcc).
+intros E' ms' HA HI' Hwf.
+pose proof HI1 as (_ & _ & HMR1 & _ & _ & HH1).
+pose proof (rel_wfrL API AX E0 mem0 md0 L0 A0 gb0 STK 1 E E' _ _ (ms_mem ms1) (ms_mem ms') md L A (gbx E gs) k (k + KSTEP)
+  HRel HMR1 HH1 HA (Nat.le_add_r k KSTEP) Hwf) as HRP.
+rewrite <- (gbx_agree k E E' gs HA Hga) in HI', HRP.
+apply (IHc ts Ef _ (k + KSTEP)%nat gs E' ms' md L A Hs Hcl);
+  [| exact (fagree_step _ Ef E E' k Hfa Hfl HA) | exact (fz_lt_mono _ k _ Hfl (Nat.le_add_r k KSTEP)) | exact Hm | exact HR | exact HT].
+split; [exact (conj HI' Hid)|]. split; [exact HRP|]. split; [exact (savok_agreeW E0 E E' k HSV HA HKL)|].
+split; [lia|]. rewrite length_gbx in *. exact HCN.
+- (* split on a2 = 0 *)
+apply andb_prop in Hc as [Hz Hnz]. apply andb_prop in Hcl as [Hcz Hcnz].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 ((HI1 & Hid) & HR1). pose proof HI1 as (HS1 & _).
+apply (st_okF_branch zsegs E s1 ms1 _ BC_EQ (sr_get (ss_regs s1) 12) (SLit 0) HS1); intros _ HSc.
++ apply (IHz ts Ef _ k gs E ms1 md L A Hz Hcz
+    (conj (conj (Inv_add_cond API E s1 ms1 md L A _ k _ HI1 HSc) Hid) HR1) Hfa Hfl);
+    [lia | exact HR | exact HT].
++ apply (IHnz ts Ef _ k gs E ms1 md L A Hnz Hcnz
+    (conj (conj (Inv_add_cond API E s1 ms1 md L A _ k _ HI1 HSc) Hid) HR1) Hfa Hfl);
+    [lia | exact HR | exact HT].
+- (* memcpy of 0 bytes *)
+destruct (lit_of (sr_get (ss_regs s1) 1)) as [ra|] eqn:Hra; [|discriminate Hc].
+repeat rewrite andb_true_iff in Hc. destruct Hc as (((Hm0 & Hz) & Hfr) & Hs).
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 ((HI1 & Hid) & HRel & HSV & HKL & HCN).
+apply (MC0_sitef API E s1 ms1 md L A _ k ra T HI1 Hm0 Hz Hfr).
+intros E' ms' HA HI' Hmm.
+pose proof HI1 as (_ & _ & HMR1 & _ & _ & HH1).
+assert (Hat : mem_atoms_lt k (ss_mem s1) = true).
+{ unfold memcpy0_check in Hm0. apply andb_prop in Hm0 as [_ Hat]. exact (ss_atoms_lt_mem k s1 Hat). }
+pose proof (rel_envL API AX E0 mem0 md0 L0 A0 gb0 STK 1 E E' (ss_mem s1) (ms_mem ms1) md L A (gbx E gs) k (k + KSTEP)
+  HRel HMR1 HH1 HA (Nat.le_add_r k KSTEP) Hat) as HRP.
+rewrite <- Hmm in HRP.
+rewrite <- (gbx_agree k E E' gs HA Hga) in HI', HRP.
+apply (IH0 ts Ef _ (k + KSTEP)%nat gs E' ms' md L A Hs Hcl);
+  [| exact (fagree_step _ Ef E E' k Hfa Hfl HA) | exact (fz_lt_mono _ k _ Hfl (Nat.le_add_r k KSTEP)) | exact Hm | exact HR | exact HT].
+split; [exact (conj HI' Hid)|]. split; [exact HRP|]. split; [exact (savok_agreeW E0 E E' k HSV HA HKL)|].
+split; [lia|]. rewrite length_gbx in *. exact HCN.
+- (* goto: the i-th target covers the state *)
+unfold goto_chkW in Hc. destruct (nth_error ts i) as [tg|] eqn:Hnth; [|discriminate Hc].
+pose proof (tsemKW_nth i ts Ef tg HT Hnth) as Hcomp.
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 (HI1 & HRel & HSV & HKL & HCN). pose proof (Inv2_factsU API _ _ _ _ _ _ _ _ HI1) as HG.
+pose proof HI1 as ((HS1 & _) & _).
+assert (RS0 : forall n, (n < 1)%nat -> ew (renv E s) n = ew E n).
+{ intros n0 Hn0. replace n0 with 0%nat by lia. exact (ren_sav_fix s E 0 Hcl eq_refl). }
+assert (SV' : savok E0 (renv E s)) by (intros n0 Hn0; rewrite (ren_sav_fix s E n0 Hcl Hn0); exact (HSV n0 Hn0)).
+destruct tg as [J kJ gsJ | P kI gsI mm]; cbn [tcompKW] in Hcomp; destruct Hcomp as [HkT Hcomp].
++ apply andb_prop in Hc as [Hc Hg]. apply andb_prop in Hc as [Hk Hgs].
+  apply gs_eqb_eq in Hgs. subst gsJ.
+  destruct (Inv2_gotoW API s J s1 E ms1 md L A gs k _ Hg HI1) as (HI' & Hfix).
+  apply (Hcomp (renv E s) ms1 md L A); [| | exact HR].
+  * split; [exact (Inv2_k API _ _ _ _ _ _ _ k kJ HI' (gs_lt_gbx kJ _ gs Hk))|].
+    split; [exact (rel_gotoL API E0 mem0 md0 L0 A0 gb0 STK 1 s J s1 gs _ E ms1 (ms_mem ms1) md L A k kJ HRel Hg HS1
+      (proj1 (proj1 (Inv2_reord API J _ _ _ _ _ _ _ _ HI1))) RS0 ltac:(unfold KLR in HkT; lia))|].
+    split; [exact SV'|]. split; [exact HkT|]. rewrite length_gbx in *. exact HCN.
+  * exact (fagree_ren _ Ef E s (fagree_sub _ _ _ _ (tfzU_skipn (S i) ts) Hfa) Hfix).
++ apply andb_prop in Hc as [Hc Hmd]. apply andb_prop in Hc as [Hc Hg]. apply andb_prop in Hc as [Hk Hgs].
+  apply gs_eqb_eq in Hgs. subst gsI.
+  destruct (Inv2_gotoW API s P s1 E ms1 md L A gs k _ Hg HI1) as (HI' & Hfix).
+  apply (Hcomp (renv E s) ms1 md L A); [| | | exact HR].
+  * split; [exact (Inv2_k API _ _ _ _ _ _ _ k kI HI' (gs_lt_gbx kI _ gs Hk))|].
+    split; [exact (rel_gotoL API E0 mem0 md0 L0 A0 gb0 STK 1 s P s1 gs _ E ms1 (ms_mem ms1) md L A k kI HRel Hg HS1
+      (proj1 (proj1 (Inv2_reord API P _ _ _ _ _ _ _ _ HI1))) RS0 ltac:(unfold KLR in HkT; lia))|].
+    split; [exact SV'|]. split; [exact HkT|]. rewrite length_gbx in *. exact HCN.
+  * exact (fagree_ren _ Ef E s (fagree_sub _ _ _ _ (tfzU_skipn (S i) ts) Hfa) Hfix).
+  * pose proof (meas_decD_sound E (ss_facts s1) s mm d HG Hmd) as Hlt.
+    rewrite (rank_fagree (tfzU ts) Ef E mm Hfa) in Hlt; [exact Hlt|].
+    intros a Ha. apply (tfzU_skipn i ts). exact (tfzU_nth i ts (TLU P kI gs mm) a Hnth Ha).
+- (* scan: the node's run stops at the scan head; the loop runs as one step; each exit continues *)
+destruct (scan_preV sc s1 k (gbL (ss_facts s1) gs)) as [EX|] eqn:Hsp; [|discriminate Hc].
+apply (node_runKW _ _ E _ ms md L A _ k s1 _ HI Hwr Han Hrun ltac:(discriminate)).
+intros ms1 (HI1 & HRel & HSV & HKL & HCN). pose proof (Inv2_factsU API _ _ _ _ _ _ _ _ HI1) as HG.
+pose proof HI1 as ((_ & _ & HMR1 & _ & _ & HH) & _).
+destruct (scan_stepKW sc s1 k _ _ EX E ms1 md L A (gbL_le E _ gs HG) Hsp HI1) as (Lx & ms2 & E2 & HLx & Hm2 & HA2 & Hex).
+destruct (all2_In _ _ _ Hc Lx HLx) as (c' & Hc' & Hf). cbv beta in Hf.
+destruct (scan_exit sc s1 Lx) as [L'|] eqn:HL'; [|discriminate Hf].
+apply andb_prop in Hf as [Hok Hd'].
+destruct (Hex L' eq_refl Hok (Nat.max k (fresh L')) (Nat.le_max_l _ _)) as (HI2 & Hfr2 & Hw2 & HM2).
+pose proof (rel_wrL API AX E0 mem0 md0 L0 A0 gb0 STK 1 E E2 (ss_mem s1) (ss_mem (exit_stateU L')) (ms_mem ms1) (ms_mem ms2)
+  md L A (gbx E gs) k (Nat.max k (fresh L')) HRel HMR1 HH HA2 (Nat.le_max_l _ _)
+  (fun x Hx _ => Hfr2 x Hx) (fun a Ha => or_introl (proj1 (Hw2 a) Ha))
+  (fun a _ Ha _ _ => in_wrange_writable E2 (ms_mem ms2) _ a HM2 (proj2 (Hw2 a) Ha))) as HRP.
+rewrite <- (gbx_agree k E E2 gs HA2 Hga) in HI2, HRP.
+destruct (mr_model B MR LAWS _ _ _ _ HMR1) as (Hh & Hlz & _).
+apply (rz_msteps zsegs ms1 ms2 md T Hh Hlz Hm2).
+rewrite Forall_forall in IHcs. rewrite forallb_forall in Hcl.
+apply (IHcs c' Hc' ts Ef (exit_stateU L') (Nat.max k (fresh L')) gs E2 ms2 md L A Hd' (Hcl c' Hc')).
++ split; [exact HI2|]. split; [exact HRP|]. split; [exact (savok_agreeW E0 E E2 k HSV HA2 HKL)|]. split; [lia|].
+  rewrite length_gbx in *. exact HCN.
++ exact (fagree_step _ Ef E _ k Hfa Hfl HA2).
++ exact (fz_lt_mono _ k _ Hfl (Nat.le_max_l _ _)).
++ apply (Nat.le_trans _ (list_max (map (certB_live (length gs)) cs))); [|exact Hm].
+  apply In_list_max. apply in_map. exact Hc'.
++ exact HR.
++ exact HT.
+Qed.
+End m.
+Print Assumptions driveKW_sound.
+
+End NativeWorldImage.
