@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026.12.1 (2026-12-05)
+
+- No statement or proof changes. The binary pins stay the same.
+- The zlib `gz_fetch` patch now cites [madler/zlib #1405](https://github.com/madler/zlib/pull/1405). Only the patch header changes.
+- The [check records](tools/oft/templates/farm-checks.tsv) list a passing check dated 2026-12-03 for each of the 14 zlib fuzz targets.
+- The `minigzip_fuzzer` page no longer marks two print-only checks of `gzwrite` and `gzclose` as confirmed in the binary. This does not show that the binary omits the checks. No statement relies on them.
+- The `minigzip_fuzzer` page no longer lists a limit of model `c0dd863a`. The fuzz target still uses model `3de439ea`.
+- `release.yaml` lists two more builder image pins for builds with frame pointers. [Reproducing builds](docs/reproducing.md) describes the images. [Building](docs/building.md) explains how the port selects a toolchain image.
+- For plugin-hostd `fuzz_command`, the evidence script now reports each static variable's own address. The script's verdict test does not change. The recorded tables stay the same. The evidence index now gives the correct SHA-256 for each section's manifest.
+- The per-file rules of `oft lint` share one Rocq lexer pass. The path checks also use `--jobs`.
+- `oft lint` rejects the `Conjectures` command in proof files. It still accepts `Conjectures` as a module name.
+- `oft lint` no longer reports keys made of two C identifiers joined by a dot in generated Rocq symbol tables as private host names.
+- With `--changed-only BASE`, `oft lint` still checks every path name. It can skip byte checks on unchanged files. In CI, this option now uses the run's base instead of the last passing lint's tree.
+- The local CI rehearsal script, `tools/oft/ci/pr-steps.sh`, no longer runs the tools' tests. Use `--plan-only` to rehearse the plan and list the jobs it would start.
+- `pr.yml` runs the tools' tests, controls and whole-tree lint on non-draft pull requests and pushes to `main`. Whole-tree lint has its own job, `whole_tree_lint`. These jobs wait for the plan to accept the changed paths. They do not wait for lint. Proof checks still wait for lint. See the [workflow guide](tools/oft/README.md#prymls-jobs-and-why-they-run-as-they-do).
+- The `made_from` job now includes every fuzz target with a `made-from.tsv` record on pushes to `main` and non-draft pull requests labelled `check`.
+- The `required` job now lists the failed tests it finds in job logs. It names the job for each test.
+- The release and weekly workflows no longer check out the whole tree. Each weekly sweep job adds full proof libraries only for the fuzz targets it checks. The weekly asset check downloads, verifies and deletes one asset at a time. The weekly determinism check keeps one project's binaries on disk at a time.
+- In public CI, `lint` and `made_from` can restore the Git object cache only on pushes to `main` or the publisher's release pull requests.
+- `images.yml` now saves the Git object cache on pushes to public `main`. It checks that a checkout uses the saved cache.
+
 ## 2026.12.0 (2026-12-02)
 
 - The release no longer includes opam files. To check a proof, run `./oft check` in the checker image that the fuzz target's page names.

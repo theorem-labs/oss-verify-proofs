@@ -66,9 +66,30 @@ jobs:
       sample: ${{ steps.plan.outputs.sample }}
       sample_projects: ${{ steps.plan.outputs.sample_projects }}
     steps:
+      # The files the steps read, and no proof library: the tag's whole tree does not fit on this runner's disk
+      # (release.yml's job publish says so).  oft plan reads the facts of every fuzz target (facts.load: the files at
+      # the top, such as release.yaml and approvals.yaml, theories/, notes/, projects/, and the old layout's proofs/,
+      # counterexamples/ and patches/, which a tree may still hold; no tree holds the old layout's findings/ now), the
+      # key of each part from git's objects (keys.keys), its own tables in tools/oft/ (pack.py), and the corpus check
+      # table where this repository has one (pack.farm_checks).
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           ref: ${{ inputs.release || github.ref }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /tools/
+            /theories/
+            /notes/
+            /projects/
+            !/projects/*/*/proofs/lib/
+            /proofs/
+            !/proofs/*/*/lib/
+            /counterexamples/
+            /patches/
+            /dev/stream/data/corpus-checks.tsv
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -135,10 +156,39 @@ jobs:
       matrix:
         job: ${{ fromJSON(needs.plan.outputs.plan) }}
     steps:
+      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/ (pr.yml's lint set):
+      # check-units.sh reads the facts of the whole tree once, and the check of a unit reads the library of that unit
+      # alone (tools/oft/unitpaths.py).  The next step adds the library of each unit that this leg checks.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           ref: ${{ inputs.release || github.ref }}
           path: work
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/*/*/lib/*
+            /proofs/*/*/lib/dune
+            /proofs/*/*/lib/Instances/
+            !/projects/*/*/proofs/lib/*
+            /projects/*/*/proofs/lib/dune
+            /projects/*/*/proofs/lib/Instances/
+      # Each library whole, with its blobs in one fetch, by the job's token that the checkout keeps in work/.git/config.
+      # A unit is a fuzz target's name (tools/oft/schema.py), so its pattern names no other library.
+      - name: the proof library of each unit that this leg checks
+        env:
+          UNITS: ${{ matrix.job.check_units }}
+        run: |
+          set -euo pipefail
+          read -r -a units <<< "${UNITS:-}"
+          libs=()
+          for u in "${units[@]}"; do
+            [[ "$u" =~ ^[a-z0-9][a-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || {
+              echo "::error::'$u' is not the name of a fuzz target"; exit 1; }
+            libs+=("/projects/$u/proofs/lib/**")
+          done
+          [ "${#libs[@]}" -eq 0 ] || git -C work sparse-checkout add "${libs[@]}"
+          echo "the proof libraries of ${#libs[@]} unit(s), whole"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -173,28 +223,39 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
+      # The files the steps read, and no proof library (the plan job's comment says why): oft fetch reads the facts of
+      # every fuzz target (facts.load, as the plan job's comment says) and its code in tools/.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           ref: ${{ inputs.release || github.ref }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /tools/
+            /theories/
+            /notes/
+            /projects/
+            !/projects/*/*/proofs/lib/
+            /proofs/
+            !/proofs/*/*/lib/
+            /counterexamples/
+            /patches/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
       - run: python -m pip install --quiet --require-hashes -r tools/oft/requirements.txt
       - name: every asset, downloaded again and hashed
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # a published archive comes from the repository oft fetch downloads pins from (fetch.RELEASES): in
-          # another repository the release of the same name may be a draft, which this job's token cannot see
-          releases="$(PYTHONPATH=tools python -c 'from oft import fetch; print("/".join(fetch.RELEASES.split("/")[3:5]))')"
           ./oft fetch --all --list > "$RUNNER_TEMP/assets.txt"
           [ -s "$RUNNER_TEMP/assets.txt" ] || { echo "::error::no asset listed: nothing examined"; exit 1; }
-          mkdir -p "$RUNNER_TEMP/assets"
-          while read -r rel file _; do
-            gh release download "$rel" --repo "$releases" --pattern "$file" --dir "$RUNNER_TEMP/assets"
-          done < "$RUNNER_TEMP/assets.txt"
-          ./oft fetch --all --assets-only --source "$RUNNER_TEMP/assets"
+          # oft fetch downloads each asset from the repository that it reads its pins from (fetch.RELEASES), where a
+          # published release has a download URL, checks its size and SHA-256, and deletes it before the next one.  The
+          # assets do not fit on this runner's disk together: at release 2026.12.0 the published assets are 19.5 GB,
+          # and the runner has about 12 GB free
+          ./oft fetch --all --assets-only
           echo "assets checked: $(wc -l < "$RUNNER_TEMP/assets.txt")" >> "$GITHUB_STEP_SUMMARY"
 
   determinism:
@@ -205,9 +266,28 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
+      # The files the steps read, and no proof library (the plan job's comment says why): oft.unitmodel reads
+      # release.yaml, project.yaml and harness.yaml; tools/oft/ci/model-cut.sh reads tools/oft/model.yaml and
+      # toolchain/; oft fetch reads the facts of every fuzz target (facts.load, as the plan job's comment says) and
+      # writes the binaries into projects/<p>/bin/.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           ref: ${{ inputs.release || github.ref }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /tools/
+            /theories/
+            /toolchain/
+            /notes/
+            /projects/
+            !/projects/*/*/proofs/lib/
+            /proofs/
+            !/proofs/*/*/lib/
+            /counterexamples/
+            /patches/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -247,24 +327,36 @@ jobs:
             fi
             echo "$unit: elf-snapshot of the model $commit, from its cut, sha256 $(< "$cut.sha256")"
           done 3< "$RUNNER_TEMP/models.txt"
-          mkdir -p "$RUNNER_TEMP/assets" "$RUNNER_TEMP/snap"
+          mkdir -p "$RUNNER_TEMP/snap"
           read -r -a projects <<< "$SAMPLE_PROJECTS"
           releases="$(PYTHONPATH=tools python -c 'from oft import fetch; print("/".join(fetch.RELEASES.split("/")[3:5]))')"
-          ./oft fetch --list "${projects[@]}" | while read -r rel file _; do
-            case "$file" in *-bin.tar.zst)
-              gh release download "$rel" --repo "$releases" --pattern "$file" --dir "$RUNNER_TEMP/assets" ;;
-            esac
-          done
-          ./oft fetch --source "$RUNNER_TEMP/assets" "${projects[@]}"
-          n=0
-          for unit in "${sample[@]}"; do
-            for elf in projects/"${unit%%/*}"/bin/"${unit#*/}"/*; do
-              out="$RUNNER_TEMP/snap/${unit//\//__}/$(basename -- "$elf")"
-              mkdir -p "$out"
-              python "${snapshot[$unit]}" "$elf" "$out/Image.v" --prefix Image --module-name M --namespace X
-              n=$((n + 1))
+          # One project at a time: its builds are downloaded, unpacked, snapshotted and deleted before the next
+          # project's.  The sample's builds do not fit on the runner's disk together: at release 2026.12.0 their
+          # archives alone are 6.9 GB (ffmpeg's 1.9 GB), and unpacked beside the archives they filled the disk.
+          n=0 m=0
+          for p in "${projects[@]}"; do
+            mkdir -p "$RUNNER_TEMP/assets"
+            ./oft fetch --list "$p" | while read -r rel file _; do
+              case "$file" in *-bin.tar.zst)
+                gh release download "$rel" --repo "$releases" --pattern "$file" --dir "$RUNNER_TEMP/assets" ;;
+              esac
             done
+            ./oft fetch --source "$RUNNER_TEMP/assets" "$p"
+            rm -rf -- "$RUNNER_TEMP/assets"
+            for unit in "${sample[@]}"; do
+              [ "${unit%%/*}" = "$p" ] || continue
+              m=$((m + 1))
+              for elf in projects/"$p"/bin/"${unit#*/}"/*; do
+                out="$RUNNER_TEMP/snap/${unit//\//__}/$(basename -- "$elf")"
+                mkdir -p "$out"
+                python "${snapshot[$unit]}" "$elf" "$out/Image.v" --prefix Image --module-name M --namespace X
+                n=$((n + 1))
+              done
+            done
+            rm -rf -- "projects/$p/bin"
           done
+          [ "$m" -eq "${#sample[@]}" ] ||
+            { echo "::error::$((${#sample[@]} - m)) unit(s) of the sample have no project in SAMPLE_PROJECTS"; exit 1; }
           [ "$n" -gt 0 ] || { echo "::error::no ELF snapshotted: nothing examined"; exit 1; }
           echo "snapshotted $n ELF files on ${{ matrix.os }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2

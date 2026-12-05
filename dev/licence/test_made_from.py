@@ -6589,9 +6589,10 @@ class Coupling(Fixture):
     another fuzz target that a file the run decides names (OSSV-552's R4), and each other unit's made-from.tsv with the
     copies and sources its rows decided by score name (OSSV-552's R7; this fixture has no other unit with a record), and
     MADE_FROM_READS, in the reach step of pr.yml, names dev/licence/ and each path of READS: a change under one of them
-    makes the made-from job check every unit with a record.  A change to a named file of another fuzz target, or to
-    another unit's record, copy or source, is one the job does not check (OSSV-552's plan, PD8, and the generator's
-    docstring, "Copies in other units")."""
+    makes every unit with a record strict in the made-from job.  A change to a named file of another fuzz target, or to
+    another unit's record, copy or source, does not make this unit strict: where the job runs, it checks this unit for
+    its proofs only, and an exit 3 is a warning (OSSV-552's plan, PD8, and the generator's docstring, "Copies in other
+    units")."""
 
     def test_files_read_outside_the_unit_are_the_generator_and_reads(self):
         """A run with --apply reads, outside its unit, dev/licence/made_from.py, each path of READS, and lib/O.v of the
@@ -6640,11 +6641,10 @@ class Coupling(Fixture):
 
     def test_pr_yml_made_from_reads_names_dev_licence_and_reads(self):
         # the reach step of the made-from job holds the generator's reads on one shell line, read here as text
-        path = os.path.join(REPO, ".github", "workflows", "pr.yml")
-        with open(path, encoding="utf-8") as f:
+        with open(PR_YML, encoding="utf-8") as f:
             found = re.findall(r"^\s*MADE_FROM_READS='([^']*)'\s*$", f.read(), re.M)
         self.assertEqual(len(found), 1, "%s holds %d lines MADE_FROM_READS='...', not one: the made-from job must "
-                                        "name dev/licence/ and %s" % (path, len(found), " ".join(mf.READS)))
+                                        "name dev/licence/ and %s" % (PR_YML, len(found), " ".join(mf.READS)))
         reads = found[0].split()
         self.assertEqual(len(reads), len(set(reads)), reads)
         self.assertEqual(set(reads), {"dev/licence/"} | set(mf.READS))

@@ -12,9 +12,6 @@ Writes the input to a file, gzips it with gzopen / gzwrite and gunzips it back w
 - A harness fix, not a zlib fix: file_uncompress returns -1 when the .gz file or the output file cannot be opened, and the harness compares the file it reads back with the input only when file_compress and file_uncompress both return 0 (theorem-labs/oss-verify pull request 310).
 - In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only on its input.
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
-- Model limit, not a program change: The Linux model c0dd863a answers the harness's open of a just-deleted file as unmodeled, where Linux returns ENOENT (minigzip harness l.405, l.438-447, l.513; model Sys/Fs/Open.v l.1265-1266). As modeled, every input of 1 byte to 1 MiB reaches that open.
-- Model limit, not a program change: The unmodeled open concerns 15 statements, namely asan_ca_sound, ubsan_ca_sound, asan_ubsan_ca_sound; asan_cb_sound, ubsan_cb_sound, asan_ubsan_cb_sound; asan_agrees, ubsan_agrees, asan_ubsan_agrees, asan_disagrees_at_most, ubsan_disagrees_at_most, asan_ubsan_disagrees_at_most; asan_agreement_decidable, ubsan_agreement_decidable, asan_ubsan_agreement_decidable.
-- Model limit, not a program change: For asan_cb_sound, ubsan_cb_sound, asan_ubsan_cb_sound, asan_agreement_decidable, ubsan_agreement_decidable and asan_ubsan_agreement_decidable, as modeled every input of 1 byte to 1 MiB reaches that open, so these rows say little about those inputs.
 
 ## The build these statements are about
 The `deviation` record in harness.yaml says what these builds are. It also says where they differ from the builds of OSS-Fuzz.
@@ -35,8 +32,8 @@ The `deviation` record in harness.yaml says what these builds are. It also says 
 ## What the harness checks
 - Each block read back from the file that file_uncompress wrote must equal the input bytes at the same offset (memcmp); the input survives the gzip round trip ([lines 520-530](source/minigzip_fuzzer.c#L520-L530)): assert(); confirmed in the binary.
 - When gzread fails while reading back the file just written, the gzerror code must be Z_ERRNO or Z_MEM_ERROR ([lines 353-361](source/minigzip_fuzzer.c#L353-L361)): assert(); confirmed in the binary.
-- gzwrite must write every byte it is given and gzclose must return Z_OK; a failure is only printed ([lines 301-304](source/minigzip_fuzzer.c#L301-L304)): prints only; confirmed in the binary.
-- gzclose of the file read back must return Z_OK; a failure is only printed ([line 371](source/minigzip_fuzzer.c#L371)): prints only; confirmed in the binary.
+- gzwrite must write every byte it is given and gzclose must return Z_OK; a failure is only printed ([lines 301-304](source/minigzip_fuzzer.c#L301-L304)): prints only; not confirmed in the binary.
+- gzclose of the file read back must return Z_OK; a failure is only printed ([line 371](source/minigzip_fuzzer.c#L371)): prints only; not confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 

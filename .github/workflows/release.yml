@@ -64,17 +64,17 @@
 # checks every proof again.
 #
 # A platform release's source archive, oss-verify-proofs-<release>.tar.gz, is git archive of the release commit P, and
-# it gets two attestations here (spec R14 of Dispatch issue OSSV-838), so that GitHub keeps them under this
+# it can get two attestations here (spec R14 of Dispatch issue OSSV-838), so that GitHub keeps them under this
 # repository: SLSA build provenance (https://slsa.dev/provenance/v1), and an in-toto test-result attestation
 # (https://in-toto.io/attestation/test-result/v0.1) whose result is PASSED and which names the check of record that the
 # release read by the SHA-256 of its record alone.  The releases of this repository are immutable: once one is
-# published, no file can be added to it.  So the internal workflow that makes the release (platform-release.yml) puts
-# the archive on the draft v<release> before it pushes the tags, and the job publish publishes that draft only when the
+# published, no file can be added to it.  So the archive can go only on the draft v<release>, before the tags, and the
+# job publish publishes a draft that holds it only when the
 # archive is byte-equal to git archive of the tagged commit, which it builds again with the recipe of the tag's tree,
 # tools/oft/templates/source-archive.sh (the internal workflow builds the archive with the same file).  Any other file
-# that the facts do not pin stops the publish.  After the publish, the internal workflow sends the event
-# repository_dispatch attest-release, as theorem-publisher, with the payload {tag, record_sha256}.  The job attest runs
-# on that event alone, and the jobs of a tag's push never run on it.  A run of that event runs this file as the default
+# that the facts do not pin stops the publish.  The job attest runs on the event repository_dispatch
+# attest-release, with the payload {tag, record_sha256}, alone, and the jobs of a tag's push never run on it.  A run of
+# that event runs this file as the default
 # branch holds it, so the job makes no attestation unless the event's sender and the run's actor are
 # theorem-publisher[bot] (the bot user named above), the payload is the tag v<release> and a SHA-256 alone, the tag
 # names a published release that holds the archive, the default branch's release.yml, which runs, is the tag's own
@@ -109,7 +109,24 @@ jobs:
       checks: read      # to read the publishing check's check run on the tagged commit
       pull-requests: read  # to read the pull request whose head is the tagged commit, and its reviews
     steps:
+      # The tag's tree without the proof libraries, but each library's lib/dune and lib/Instances/: the sparse set of
+      # pr.yml's job lint, on which `oft lint --release` and `oft generate --check` run as they run there (lint judges
+      # a file that the set leaves out by its name).  The whole tree does not fit on this runner's disk: release
+      # 2026.12.0 holds 427,208 files, 15.4 GiB, and the proof libraries are 14.5 GB of them (a checkout of the whole
+      # tag ran out of disk).  The publishing check reads every file of the commit before the commit is pushed here
+      # (above).
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/*/*/lib/*
+            /proofs/*/*/lib/dune
+            /proofs/*/*/lib/Instances/
+            !/projects/*/*/proofs/lib/*
+            /projects/*/*/proofs/lib/dune
+            /projects/*/*/proofs/lib/Instances/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -287,7 +304,16 @@ jobs:
             if [[ "$GITHUB_REF_NAME" != *-src ]] && awk -v n="$archive" '$1 == n {f = 1} END {exit !f}' "$RUNNER_TEMP/have.txt"; then
               mkdir -p "$RUNNER_TEMP/source"
               gh release download "$GITHUB_REF_NAME" -p "$archive" --dir "$RUNNER_TEMP/source"
-              bash tools/oft/templates/source-archive.sh . "$GITHUB_SHA" "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/rebuilt.tar.gz"
+              # The tag one commit deep, with every blob, in a repository with no work tree: the checkout above holds
+              # no blob of a proof library, and git archive there would fetch each blob on its own.  The job's token
+              # gets to git in its environment, never as an argument.
+              git init -q --bare "$RUNNER_TEMP/tag.git"
+              auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+              GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="$auth" \
+                GIT_TERMINAL_PROMPT=0 git -C "$RUNNER_TEMP/tag.git" fetch -q --depth 1 --no-tags \
+                "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME" || {
+                echo "::error::the tag $GITHUB_REF_NAME cannot be fetched from $GITHUB_REPOSITORY: the draft is not published"; exit 1; }
+              bash tools/oft/templates/source-archive.sh "$RUNNER_TEMP/tag.git" "$GITHUB_SHA" "${GITHUB_REF_NAME#v}" "$RUNNER_TEMP/rebuilt.tar.gz"
               cmp -- "$RUNNER_TEMP/rebuilt.tar.gz" "$RUNNER_TEMP/source/$archive" || {
                 echo "::error::$archive on the draft is not git archive of $GITHUB_SHA, built with the tag's tools/oft/templates/source-archive.sh, byte for byte: the draft is not published"; exit 1; }
               echo "$archive on the draft is git archive of $GITHUB_SHA, byte for byte"
@@ -377,7 +403,20 @@ jobs:
       all: ${{ steps.published.outputs.all }}
       units: ${{ steps.units.outputs.units }}
     steps:
+      # The sparse set of the job publish, which says why: the facts that `oft fetch --all --list` and facts.load read
+      # are there, and no proof library.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/proofs/*/*/lib/*
+            /proofs/*/*/lib/dune
+            /proofs/*/*/lib/Instances/
+            !/projects/*/*/proofs/lib/*
+            /projects/*/*/proofs/lib/dune
+            /projects/*/*/proofs/lib/Instances/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -502,12 +541,21 @@ jobs:
           curl -q -sSfL -H @<(builtin printf 'Authorization: Bearer %s\n' "$GH_TOKEN") -H 'Accept: application/octet-stream' \
             -o "$RUNNER_TEMP/release/$name" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/assets/$id"
           echo "name=$name" >> "$GITHUB_OUTPUT"
-      - name: the tag, checked out
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-        with:
-          ref: refs/tags/${{ steps.event.outputs.tag }}
-          path: tag
-          persist-credentials: false
+      # The tag one commit deep, with every blob, in a repository with no work tree: the job reads two files of the tag
+      # and git archive of it, and the tag's whole tree does not fit on this runner's disk (the job publish says so).
+      # The job's token gets to git in its environment, never as an argument.
+      - name: the tag, fetched one commit deep into a repository with no work tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.event.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git init -q --bare "$RUNNER_TEMP/tag.git"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="$auth" \
+            GIT_TERMINAL_PROMPT=0 git -C "$RUNNER_TEMP/tag.git" fetch -q --depth 1 --no-tags \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "+refs/tags/$TAG:refs/tags/$TAG" || {
+            echo "::error::the tag $TAG cannot be fetched from $GITHUB_REPOSITORY: no attestation is made"; exit 1; }
       # The run of a repository_dispatch event runs release.yml as the default branch holds it, at github.workflow_sha:
       # it must be the tag's own copy, which a release commit carries, so that this job is the one that the tag holds.
       - name: this run's own release.yml, at the commit that the run reads it from
@@ -525,7 +573,10 @@ jobs:
           WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           set -euo pipefail
-          cmp -- main/.github/workflows/release.yml tag/.github/workflows/release.yml || {
+          git -C "$RUNNER_TEMP/tag.git" cat-file blob "refs/tags/$TAG:.github/workflows/release.yml" \
+            > "$RUNNER_TEMP/tag-release.yml" || {
+            echo "::error::the tag $TAG holds no .github/workflows/release.yml: no attestation is made"; exit 1; }
+          cmp -- main/.github/workflows/release.yml "$RUNNER_TEMP/tag-release.yml" || {
             echo "::error::.github/workflows/release.yml at $WORKFLOW_SHA, which this run runs, is not the copy at the tag $TAG: no attestation is made"; exit 1; }
       # The archive as the tag's own tools/oft/templates/source-archive.sh builds it, the one recipe of its bytes, which
       # the job publish and the internal workflow run too.  Its bytes depend on the tag's commit alone.
@@ -537,9 +588,11 @@ jobs:
           NAME: ${{ steps.release.outputs.name }}
         run: |
           set -euo pipefail
-          commit="$(git -C tag rev-parse --verify "HEAD^{commit}")"
+          commit="$(git -C "$RUNNER_TEMP/tag.git" rev-parse --verify "refs/tags/$TAG^{commit}")"
+          git -C "$RUNNER_TEMP/tag.git" cat-file blob "$commit:tools/oft/templates/source-archive.sh" \
+            > "$RUNNER_TEMP/source-archive.sh"
           mkdir -p "$RUNNER_TEMP/archive"
-          bash tag/tools/oft/templates/source-archive.sh tag "$commit" "$RELEASE" "$RUNNER_TEMP/archive/$NAME"
+          bash "$RUNNER_TEMP/source-archive.sh" "$RUNNER_TEMP/tag.git" "$commit" "$RELEASE" "$RUNNER_TEMP/archive/$NAME"
           cmp -- "$RUNNER_TEMP/archive/$NAME" "$RUNNER_TEMP/release/$NAME" || {
             echo "::error::$NAME of the release $TAG is not git archive of the tag's commit $commit, byte for byte: no attestation is made"; exit 1; }
           echo "the release's $NAME is git archive of $commit, the commit of $TAG, byte for byte"

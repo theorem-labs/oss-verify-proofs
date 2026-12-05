@@ -86,16 +86,20 @@
 # the Write role under "Manage Actions access" in the settings of oss-fuzz-theorems-checker and of
 # oss-fuzz-theorems-runner (GitHub has no API for it).
 #
-# This workflow has no concurrency group, and a push run must never share one.  A push plans by the diff from the
-# push before it (github.event.before, the plan step), and reads no registry state for the checker, so each push to
-# main is the only run that can see what that push changed.  Put two pushes in one group and GitHub cancels one of
-# them -- the run in progress with cancel-in-progress, else the one waiting, since it keeps at most one pending run
-# per group -- and the change that run was to build is then built by nobody: the next push's diff starts after it.
-# A toolchain change would go silently unbuilt.  So a push run is left to finish, however many pushes land.
+# This workflow has no concurrency group, and no image job of a push run may share one.  A push plans by the diff
+# from the push before it (github.event.before, the plan step), and reads no registry state for the checker, so each
+# push to main is the only run that can see what that push changed.  Put two pushes in one group and GitHub cancels
+# one of them -- the run in progress with cancel-in-progress, else the one waiting, since it keeps at most one pending
+# run per group -- and the change that run was to build is then built by nobody: the next push's diff starts after
+# it.  A toolchain change would go silently unbuilt.  So a push run's image jobs are left to finish, however many
+# pushes land.  git_objects and git_objects_used build no image, and in the public repository a push runs them, each
+# in its own job-level group: a newer push may cancel one that waits there, and the newer push's own save, of main's
+# tip, keeps what the cancelled one would have kept.
 #
-# Two jobs at the end of this file keep and check something else that this repository needs once a day and that no
-# image job reads: git_objects, the object store pr.yml's whole-tree checkouts start from, and git_objects_used, its
-# guard.  They run on the daily schedule and on every run by hand, whatever its `image` input, and never on a push.
+# Two jobs at the end of this file keep and check something else that no image job reads: git_objects, the object
+# store pr.yml's whole-tree checkouts start from, and git_objects_used, its guard.  In this repository they run on the
+# daily schedule and on a run by hand, whatever its `image` input, but never on a merge queue group's branch, and
+# never on a push; in the public repository they run on each push to main and on nothing else.
 # They take no `needs` from the jobs above and give none, hold their own permissions and their own concurrency
 # groups, and the run's verdict for the images is still the job `images` alone (its `needs` says why it lists them).
 # Their own comment says what they do and why they are here.
@@ -121,6 +125,9 @@ on:
         type: string
         default: ""
 permissions: {}
+# Only git_objects, which sets its own cache-mode, writes the Actions cache; every other job may read it at most
+# (rule 9 of the CI rules of OSSV-276).
+cache-mode: read
 defaults:
   run:
     shell: bash
@@ -1496,8 +1503,9 @@ jobs:
     # Every other job of this workflow, so that a job added later cannot pass unseen
     # (tools/oft/tests/test_workflow_verdicts.py, CollectTest).  git_objects and git_objects_used are about the
     # object store, not the images: this job waits for them and its step below reads neither, so a store that fails
-    # leaves this verdict as it is (the run's own conclusion carries the store's failure).  They are skipped on a
-    # push, the event that builds images, so they delay nothing there.
+    # leaves this verdict as it is (the run's own conclusion carries the store's failure).  In this repository they
+    # are skipped on a push, the event that builds images, so they delay nothing there; in the public repository,
+    # which builds no image, a push runs them and this job waits for them.
     needs: [plan, image, verify-pins, git_objects, git_objects_used]
     if: always()
     runs-on: ubuntu-slim
@@ -1552,11 +1560,14 @@ jobs:
   # 2.4 GB of pack for one commit.  In lint job 128798148514 (merge queue group of #2347, 2026-11-08) the step took
   # 524 s, of which the fetch ran from 16:57:53Z to 17:05:40Z (467 s) and writing the 287,199 files took the other
   # 55 s; the same fetch takes 467 s from this repository's own box, so it is GitHub's pack, not the runner's
-  # network.  Five jobs of pr.yml pay it -- lint and tests where they read every file, controls, check and made_from
-  # always -- and lint pays it in every merge queue group, on the group's critical path.
+  # network.  Five jobs of pr.yml pay it -- lint where it reads every file, whole_tree_lint, controls, check and
+  # made_from -- and lint pays it in every merge queue group, on the group's critical path.
   #
-  # WHAT THESE JOBS DO.  Once a day git_objects fetches main one commit deep into a repository with no working tree
-  # and keeps that .git in the Actions cache under git-objects-v1-<date>.  Those pr.yml jobs but check restore it into
+  # WHAT THESE JOBS DO.  git_objects fetches main one commit deep into a repository with no working tree and keeps
+  # that .git in the Actions cache: in this repository once a day, under git-objects-v1-<date>, and in the public
+  # repository on each push to main, under git-objects-v1-<date>-<the pushed commit>.  Those pr.yml jobs but check
+  # (in the public repository lint and made_from only on a push to main and on the release App's release pull
+  # request; pr.yml's lint job says why) restore it into
   # head/.git before their actions/checkout: the action keeps a repository whose origin is this one
   # (prepareExistingDirectory in actions/checkout 11bd7190), and its fetch then asks only for what the store lacks.
   # check restores no Actions cache and pays the cold fetch (pr.yml's check job says why).
@@ -1566,17 +1577,24 @@ jobs:
   # WHY DAILY.  Main moves 250 files in a day (measured against main 24 h before) but 273,969 of its 287,199 in a
   # week.  Measured against GitHub: fetching a commit a day away into this store took 1.6 s and added no bytes, one a
   # week away 387 s and 2.4 GB -- no better than cold.  So each pr.yml job takes the newest store there is
-  # (restore-keys), whatever its date, and this runs on the daily schedule above.
+  # (restore-keys), whatever its date, and in this repository this runs on the daily schedule above.  In the public
+  # repository it runs on each push to main instead, and the key names the pushed commit: a release's tools pull
+  # request and its proofs pull request merge on one UTC day, and a key of the date alone would keep the first
+  # push's store and skip the second's.
   #
   # WHAT IT DOES NOT DECIDE.  Not what any job checks out.  The job's actions/checkout still fetches the commit it
   # was asked for by name, and `git checkout` fails on an object it does not have, so a store that is missing, stale
   # or broken costs that run the cold fetch and changes no verdict.  The packs are not re-hashed object by object
   # (`git index-pack --verify` of the 2.4 GB pack: 90 s of wall and 33 minutes of CPU on 8 cores, measured on the
-  # box) because nothing untrusted can write the entry: only a trusted trigger -- this schedule, or a
-  # workflow_dispatch -- may write a cache in the default branch's scope (docs.github.com, "Dependency caching
-  # reference", "Cache access for low-trust workflow triggers"), and the only other scopes a run searches are its own
-  # pull request's merge ref and its own merge queue group's branch, which only runs of the very workflow file that
-  # reads them can write.
+  # box) because nothing untrusted can write main's entry: only a run of main's own workflow files may write a cache
+  # in the default branch's scope (docs.github.com, "Dependency caching reference", "Cache access for low-trust
+  # workflow triggers") -- a push to main, this schedule, a workflow_dispatch, or a pull_request_target job that sets
+  # a cache-mode that writes (facts-review.yml's keep job is one) -- and git_objects alone saves this key.  A run
+  # searches its own pull request's merge ref, or its own merge queue group's branch, before main's scope, though, and
+  # a run of that pull request or group can save an entry there from the change's own code, which a restore there would
+  # take first.  In the public repository pr.yml's guard lets lint and made_from, which judge a change by the base's
+  # rules, restore on no pull request but the release App's; whole_tree_lint and controls restore on every run, since
+  # the change's own code decides their verdict already.  In this repository that is OSSV-944's to close.
   #
   # THE BUDGET.  A repository holds 10 GiB of cache and GitHub evicts the least recently used entry over that.  Read
   # page by page from repos/<owner>/<repo>/actions/caches on 2026-11-09 (`gh cache list` returns 30 rows and is no
@@ -1588,14 +1606,18 @@ jobs:
   # other lane's caches, putting its cold build cost back on it.  So the step below deletes every older store of
   # main after each save on main, and one is all there ever is.
   git_objects:
-    # this repository only, as the plan job; on the daily schedule and by hand, never on a push (a push to main
-    # happens many times an hour, and one store a day is what the measurements above ask for)
+    # in this repository on the daily schedule and by hand, never on a push (a push to main happens many times an
+    # hour, and one store a day is what the measurements above ask for); in the public repository on each push to
+    # main (WHY DAILY says why its key names the pushed commit); never on a merge queue group's branch (CI rule 9)
     if: >-
-      github.repository_id == '1425069221'
-      && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      !startsWith(github.ref, 'refs/heads/gh-readonly-queue/')
+      && ((github.repository_id == '1425069221'
+           && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))
+          || (github.repository_id == '1430054678' && github.event_name == 'push'))
     runs-on: ubuntu-24.04
     # the fetch alone is 467 s and the upload of 2.4 GB follows it
     timeout-minutes: 60
+    cache-mode: write   # the one job of this file that saves a cache
     permissions:
       contents: read   # the one commit of main this fetches
       actions: write   # the cache entry it keeps
@@ -1609,11 +1631,13 @@ jobs:
     steps:
       - name: today's key
         id: key
+        env:
+          COMMIT: ${{ github.repository_id == '1430054678' && format('-{0}', github.sha) || '' }}
         run: |
           set -euo pipefail
-          echo "key=git-objects-v1-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-      # Whether today's entry is already there: a re-run, or a run by hand after the schedule, then costs nothing.
-      # lookup-only, so this downloads none of it.
+          echo "key=git-objects-v1-$(date -u +%Y-%m-%d)$COMMIT" >> "$GITHUB_OUTPUT"
+      # Whether today's entry is already there: a re-run, or in this repository a run by hand after the schedule, then
+      # costs nothing.  lookup-only, so this downloads none of it.
       - name: is today's store kept already
         id: have
         uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
@@ -1667,11 +1691,12 @@ jobs:
         with:
           path: head/.git
           key: ${{ steps.key.outputs.key }}
-      # One store, ever.  Nothing in the Actions cache expires on a key, so without this yesterday's 2.355 GiB entry
-      # would sit beside today's and take the repository to its 10 GiB cap (THE BUDGET above), where GitHub's
-      # eviction would fall on the least recently used entries -- another lane's build caches, not ours.  It runs on
-      # every run of this job that is on main, not only where the save ran, so a day whose save was skipped still
-      # tidies a store an earlier failure left behind.
+      # One store, ever.  Nothing in the Actions cache expires on a key, so without this each older store would stay:
+      # in this repository yesterday's 2.355 GiB entry would sit beside today's and take the repository to its 10 GiB
+      # cap (THE BUDGET above), where GitHub's eviction would fall on the least recently used entries -- another
+      # lane's build caches, not ours -- and in the public repository each push's store would pile up beside the
+      # newest.  It runs on every run of this job that is on main, not only where the save ran, so a day whose save
+      # was skipped still tidies a store an earlier failure left behind.
       #
       # ONLY ON MAIN, AND ONLY MAIN'S ENTRIES.  A cache entry belongs to the ref that saved it, a DELETE by id
       # crosses scopes, and the entry pr.yml's jobs restore is main's: so a run by hand on a branch, which saves
@@ -1682,7 +1707,7 @@ jobs:
       #
       # It refuses loudly rather than guessing: today's key must be in the listing before anything is deleted (an
       # empty match and a missing entry are different answers), the listing is read page by page, and a DELETE the
-      # API refuses fails the job.  Deleting nothing is not a failure: the first run of a day has nothing older.
+      # API refuses fails the job.  Deleting nothing is not a failure: the first store there is has nothing older.
       - name: today's store is the only one
         if: github.ref == 'refs/heads/main'
         env:
