@@ -1,5 +1,6 @@
 """The released-proof index's builder, .github/proof-index.py: what it reads of a branch's proofs in both layouts
-(tools/oft/layout.py): a fuzz target's proofs in proofs/<p>/<h>/ and in projects/<p>/<h>/proofs/.
+(tools/oft/layout.py): a fuzz target's proofs in proofs/<p>/<h>/ and in projects/<p>/<h>/proofs/; the names it gives
+the C++ functions of a symbol table; and when a run reads a file of the last index again.
 
 The builder is in the internal repository only (`oft release-tree` removes it), so these tests skip where it is not:
 in a released tree, and in tools/oft alone (the runner image's copy, which runs these tests). They run its index_rows
@@ -244,6 +245,116 @@ class ProofIndex(unittest.TestCase):
         self.assertIn(("foo", "by-address", "%s/%s" % (p, h), folder + "/plain_halts/Proof.v", "main"),
                       {r[:5] for r in rows})
         self.assertEqual([c[4].startswith(self.pi.CONTRACTS) for c in coverage], [True])
+
+    def first_index(self, demangled_row):
+        """(repository, head, tables, rows, coverage) of a unit whose one proof file holds the address of
+        demangled_row, its plain build's one line of a symbol table, indexed with no last index."""
+        files = {"projects/boost-json/fuzz_parse/harness.yaml": harness_yaml(),
+                 "projects/boost-json/fuzz_parse/proofs/plain_halts/Proof.v": "Definition at := %s.\n"
+                 % demangled_row.split("\t")[0]}
+        d = tempfile.mkdtemp(prefix="proof-index-test-")
+        self.addCleanup(shutil.rmtree, d, True)
+        head = repository(d, files)
+        tables = {SHA: ("table-blob", self.pi.table_of(demangled_row))}
+        rows, coverage, _names, _read = self.pi.index_rows(d, {"main": head}, tables, None)
+        return d, head, tables, rows, coverage
+
+    def test_a_kept_file_whose_rows_hold_an_old_cut_name_is_scanned_again(self):
+        """A file and its unit's table are as the last index read them, but the last index's rows name the function
+        by the old cut (at the first `(`), so table_of now gives other names at that address: the file is read
+        again, and its rows take the new name. Planted error: a file was kept while its unit's table blob was the
+        same, so a change of table_of's rule never reached the published index."""
+        new, old = "std::__1::hash<boost::json::array>::operator()", "std::__1::hash<boost::json::array>::operator"
+        d, head, tables, rows, coverage = self.first_index(OPERATOR_CALL)
+        self.assertIn(new, {r[0] for r in rows})
+        planted = [(old,) + r[1:] if r[0] == new else r for r in rows]
+        again, _coverage, _names, read = self.pi.index_rows(d, {"main": head}, tables, ({"main": head}, planted,
+                                                                                        coverage))
+        self.assertEqual(read, 1)
+        self.assertEqual(again, rows)
+
+    def test_a_kept_file_whose_rows_hold_the_names_of_the_table_is_not_read(self):
+        """The same file, with the rows the last index holds naming what the table gives: none is read again."""
+        d, head, tables, rows, coverage = self.first_index(OPERATOR_CALL)
+        again, _coverage, _names, read = self.pi.index_rows(d, {"main": head}, tables, ({"main": head}, rows,
+                                                                                        coverage))
+        self.assertEqual(read, 0)
+        self.assertEqual(again, rows)
+
+
+# Real lines of the proof index's table of the plain build of boost-json/fuzz_parse, `git show
+# origin/proof-index:symbols/22b0a959394aec2aadae27a110ae1853fd2390fe221b5bc9e6bd79879488b962.tsv` at proof-index
+# 516b2a7ec99846001a3d94b1581d9029fa3b3392 (index v6): lines 52, 146 and 339, each with more than one `(`, and line 48,
+# a template function.
+OPERATOR_CALL = ("0x4a338\t288\t_ZNKSt3__14hashIN5boost4json5arrayEEclERKS3_\t"
+                 "std::__1::hash<boost::json::array>::operator()(boost::json::array const&) const")
+WRITE_IMPL = ("0x53f20\t208\t_ZN5boost4json6detail10write_implIDnLb1EEEbRNS1_6writerERNS1_6streamE\t"
+              "bool boost::json::detail::write_impl<decltype(nullptr), true>(boost::json::detail::writer&, "
+              "boost::json::detail::stream&)")
+ANONYMOUS = ("0x6d8ec\t304\t_ZN12_GLOBAL__N_114format_specialEPcdb\t"
+             "(anonymous namespace)::format_special(char*, double, bool)")
+EMPLACE_BACK = ("0x49c7c\t248\t_ZN5boost4json5array12emplace_backINS0_5valueEEERS3_OT_\t"
+                "boost::json::value& boost::json::array::emplace_back<boost::json::value>(boost::json::value&&)")
+# Demangled names and the name that function_name gives each: the four lines above, lines 11 and 12 of the same
+# table (one `(`, and none), four other forms as GNU c++filt prints them, and a name with an ABI tag, which the name
+# keeps.
+TWIN_NAMES = (
+    (OPERATOR_CALL.split("\t")[3], "std::__1::hash<boost::json::array>::operator()"),
+    (WRITE_IMPL.split("\t")[3], "boost::json::detail::write_impl<decltype(nullptr), true>"),
+    (ANONYMOUS.split("\t")[3], "(anonymous namespace)::format_special"),
+    (EMPLACE_BACK.split("\t")[3], "boost::json::array::emplace_back<boost::json::value>"),
+    ("fuzz_parse(boost::core::basic_string_view<char>)", "fuzz_parse"),
+    ("LLVMFuzzerTestOneInput", "LLVMFuzzerTestOneInput"),
+    ("ns::operator<<(std::__1::basic_ostream<char, std::__1::char_traits<char> >&, ns::X const&)", "ns::operator<<"),
+    ("ns::ptr<int>::operator->() const", "ns::ptr<int>::operator->"),
+    ("std::__1::enable_if<((sizeof (int))>(4)), void>::type ns::f<int>(int)", "ns::f<int>"),
+    ("decltype(nullptr) ns::null<int>()", "ns::null<int>"),
+    ("ns::name[abi:cxx11]() const", "ns::name[abi:cxx11]"),
+)
+
+
+@unittest.skipUnless(HAVE_BUILDER, NO_BUILDER)
+class CppNames(unittest.TestCase):
+    """A C++ function of a symbol table is indexed under its mangled name and under its demangled name without its
+    parameter list (table_of). Planted error, in each test that reads a captured line: the name was cut at its first
+    `(`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pi = load_builder()
+
+    def names(self, line):
+        """The names table_of gives the one line of a table."""
+        (names,) = self.pi.table_of(line).values()
+        return names
+
+    def test_a_function_of_an_anonymous_namespace_keeps_its_namespace(self):
+        """The first `(` opens `(anonymous namespace)`, which the name keeps."""
+        self.assertEqual(self.names(ANONYMOUS), ["_ZN12_GLOBAL__N_114format_specialEPcdb",
+                                                 "(anonymous namespace)::format_special"])
+
+    def test_operator_call_keeps_its_parentheses(self):
+        """The `()` of `operator()` is part of the name."""
+        self.assertEqual(self.names(OPERATOR_CALL), ["_ZNKSt3__14hashIN5boost4json5arrayEEclERKS3_",
+                                                     "std::__1::hash<boost::json::array>::operator()"])
+
+    def test_a_parenthesis_of_a_template_argument_opens_no_parameter_list(self):
+        """The `(` of `decltype(nullptr)` is in a template argument."""
+        self.assertEqual(self.names(WRITE_IMPL)[1], "boost::json::detail::write_impl<decltype(nullptr), true>")
+
+    def test_a_template_function_loses_its_return_type(self):
+        """The demangler prints a template function's return type first (`bool `, `boost::json::value& `): the name
+        leaves it out."""
+        self.assertEqual(self.names(EMPLACE_BACK), ["_ZN5boost4json5array12emplace_backINS0_5valueEEERS3_OT_",
+                                                    "boost::json::array::emplace_back<boost::json::value>"])
+        self.assertFalse(self.names(WRITE_IMPL)[1].startswith("bool "))
+
+    def test_each_name_is_the_one_twin_names_gives(self):
+        """On each input of TWIN_NAMES, table_of gives the name TWIN_NAMES pairs it with. Planted error: a change to
+        the rule."""
+        table = "".join("0x%x\t8\t_Zf%d\t%s\n" % (n, n, demangled) for n, (demangled, _name) in enumerate(TWIN_NAMES))
+        self.assertEqual({address: names[1:] for address, names in self.pi.table_of(table).items()},
+                         {n: [name] for n, (_demangled, name) in enumerate(TWIN_NAMES)})
 
 
 if __name__ == "__main__":

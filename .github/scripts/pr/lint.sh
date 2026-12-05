@@ -13,7 +13,7 @@ fi
 # The licence-pending entries a pull request may keep are those of the base commit: lint reads them through
 # git from this checkout of the base, so a pull request that changes proof files adds none
 # (tools/oft/lint.py, apply_pending).  Tools older than --pending-base take none.  The change's own tools,
-# when the plan names them (below), read the tree's own entries, as the tests job's whole-tree lint does.
+# when the plan names them (below), read the tree's own entries, as the whole_tree_lint job's lint does.
 if grep -q -- '"--pending-base"' base/tools/oft/__main__.py; then
   args+=(--pending-base "$GITHUB_WORKSPACE/base")
 fi
@@ -25,8 +25,8 @@ fi
 # -LICENSE-MIT and -NOTICE, and LICENSES/coq-community-huffman-LICENSE): a margin over the four files a
 # verdict reads, a build record and a NOTICE, which decide their own files' licence verdicts, and the table
 # and the licence texts that decide a third-party file's (tools/oft/lint.py, read_by_every_verdict).  So an
-# unchanged file gets the verdict it has at the base: the
-# same rules (the base's; a change to tools/ gets the tests job's whole-tree lint with its own tools) over the
+# unchanged file gets the verdict it has at the base: the same rules (the base's; the change's own tools lint
+# the whole tree in the whole_tree_lint job, in each run that starts every slow job) over the
 # same blobs and attributes, and the same facts.  Into main, each commit of main was judged so on its own
 # change, from main as its push runs linted it whole before this routing on.  Into another branch (a stacked
 # one, a lane's branch) the base's files may never have been linted whole, and that is accepted: such a
@@ -39,24 +39,12 @@ fi
 # exception is used.  A push with no base to compare with lints every file, and so do tools older than
 # --changed-only.  One cost: a per-file finding on main, which only a commit whose run failed could leave
 # there, fails no later change that leaves that file as it is; the run that let it in stays failed.
-# A push to a pull request whose last passing lint's record holds (the lint_since step above): the
-# per-file text rules read only the files that differ from the tree that lint read, or every file when
-# one of them is one read_by_every_verdict names, as above.  The record names the base's tools/ tree, so
-# the rules are the ones that lint ran, and the files every verdict reads are the same or read whole.  It
-# comes before the rule for main, and holds for a pull request into any branch: a file of the tree that
-# no push since that lint changed was judged then, by the same rules, over the same bytes.
 # The plan job's lint_gate step answers the same question before this job starts, to choose its
 # runner: its clauses are these and two more (the plan's `tools` answer, and whether a changed path
-# is one read_by_every_verdict, which has lint read every file anyway).  Its answer is `true` only where
-# this step takes --changed-only, unless this job's reading of the record the plan read
-# does not hold (the step "the record the plan read still holds here" warns of it): this step then takes
-# the rule without a record, which can be a whole-tree lint on the small runner, slower, with the same
-# verdict.  The verdict is this step's alone: it reads ROUTED, the record and the base's tools from this
-# job's own checkout, as the ledger step above does.
-if [ -n "$SINCE" ] && [ "$PLANNED_TOOLS" != head ] \
-    && grep -q -- '"--changed-only"' base/tools/oft/__main__.py; then
-  args+=(--changed-only "$SINCE")
-elif [ "$ROUTED" = true ] \
+# is one read_by_every_verdict, which has lint read every file anyway), so its answer is `true` only
+# where this step takes --changed-only.  The verdict is this step's alone: it reads ROUTED and the
+# base's tools from this job's own checkout, as the ledger step above does.
+if [ "$ROUTED" = true ] \
     && grep -q -- '"--changed-only"' base/tools/oft/__main__.py; then
   args+=(--changed-only "$BASE")
 fi

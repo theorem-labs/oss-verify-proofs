@@ -194,7 +194,10 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # tools/enroll/ here, then match nothing until paths.py next changes), .github/rekey-window, the file whose bytes
 # say whether a re-key window is open, which pr.yml's rekey job reads on this repository's main and which a release,
 # having no such window, never carries (OSSV-413), dev/gateway-model/, the model gateway's formal model, which no
-# release carries (OSSV-498), .github/workflows/gateway-model.yml, which builds and checks it, dev/evals/, the tools
+# release carries (OSSV-498), .github/workflows/gateway-model.yml, which builds and checks it,
+# .github/workflows/gateway-model-group.yml, the workflow of the model's jobs in a merge queue group, which pr.yml's
+# gateway_model job calls (the cut drops both the file and, by the marked blocks of pr.yml, that job and each line of
+# pr.yml that names it, OSSV-1046), dev/evals/, the tools
 # that run this repository's evals, which no release carries (OSSV-643), .github/workflows/paired-run.yml, which
 # runs the paired run's tests, repo-pairs/, the nine workflows of the repository pair and .public/ (Dispatch issue
 # OSSV-602), .github/workflows/rocq-release.yml, the shared Rocq build service's release test, the one workflow whose
@@ -226,7 +229,11 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # .github/workflows/dequeued.yml.
 # .github/workflows/dequeued.yml, which the pull request of Dispatch issue INFRA-5358 adds: on pull_request_target's
 # `dequeued`, it cancels the pr.yml runs of the merge queue groups a pull request left.  The public repository has no
-# merge queue, so no release carries it.  It comes after rocq-dev.yml and before .github/README.md.
+# merge queue, so no release carries it.  It comes after rocq-dev.yml and before .github/workflows/enroll-push.yml.
+# .github/workflows/enroll-push.yml, which the pull request of Dispatch issue OSSV-1027 adds: on a push to an
+# enroll/<p> branch, or to a build-only/<p>/input-row-<...> branch, it starts that project's image build
+# (enroll-build.yml).  It runs in this repository alone, so no release carries it.  It comes after dequeued.yml and
+# before .github/README.md.
 # .github/scripts/pr/stream-tools-test-blobs.sh, the script of the step of pr.yml's stream_tools job that fetches the
 # blobs the job's tests read.  It holds the full ids of two internal commits, so the release gate's check of commits
 # refuses a release that carries it.  Only the internal stream_tools job uses it.  pr.yml runs that step only where the
@@ -241,6 +248,7 @@ INTERNAL = (
     ".github/rekey-window",
     "dev/gateway-model/",
     ".github/workflows/gateway-model.yml",
+    ".github/workflows/gateway-model-group.yml",
     "dev/evals/",
     ".github/workflows/paired-run.yml",
     "repo-pairs/",
@@ -263,6 +271,7 @@ INTERNAL = (
     ".github/workflows/verdicts.yml",
     ".github/workflows/rocq-dev.yml",
     ".github/workflows/dequeued.yml",
+    ".github/workflows/enroll-push.yml",
     ".github/README.md",
     ".github/workflows/candidate.yml",
     ".github/actions/check-route/action.yml",
@@ -328,32 +337,49 @@ def _inside_a_cut(rel):
     """Whether `rel` is inside an INTERNAL entry this cut removes whole, rather than being that entry itself.
 
     The gate below exists so that no facts path the cut reads can point out of the checkout; it runs before
-    `facts.load`, which is why it cannot wait for the cut.  A file inside `dev/stream/` or `tools/enroll/` is
-    read by nothing here and is deleted whole by `shutil.rmtree`, which unlinks a child link rather than
-    following it, so a link there can take the cut nowhere.  Gating it instead refuses the whole cut: with
-    `dev/stream/lane/`'s three mirrored links in the tree, `oft release-tree` exited 1 and changed nothing, so
-    the first release cut from a main carrying them would have failed (the review of pull request 669, B1).
-    The entry itself is still gated: a link AT `dev/stream` is what rmtree would follow.
+    `facts.load`, which is why it cannot wait for the cut.  A file inside `tools/enroll/`, or inside `dev/stream/` but
+    `dev/stream/data/corpus-checks.tsv` (below), is read by nothing here and is deleted whole by `shutil.rmtree`,
+    which unlinks a child link rather than following it, so a link there can take the cut nowhere.  Gating it instead
+    refuses the whole cut: with `dev/stream/lane/`'s three mirrored links in the tree, `oft release-tree` exited 1 and
+    changed nothing, so the first release cut from a main carrying them would have failed (the review of pull request
+    669, B1).  The entry itself is still gated: a link AT `dev/stream` is what rmtree would follow.
 
     The directories of INTERNAL meet that test, and all are meant: `dev/stream/`, `tools/enroll/`, `dev/enroll/`,
     `dev/gateway-model/`, `dev/evals/`, `repo-pairs/`, `.public/`, `tools/publish/`, `changes/`, `docs/reference/` and
-    the two skill directories of SKILLS.  None is read by `facts.load`, `rules.check` or any later step of the cut --
+    the two skill directories of SKILLS.  None is read by `facts.load` or `rules.check`, and no later step of the cut
+    reads a file in one but `dev/stream/data/corpus-checks.tsv` and two files of `tools/publish/` (below) --
     `tools/enroll/` and `dev/enroll/` are the enrollment scripts that enroll.yml runs (they move from the first to the
     second, OSSV-276), `dev/gateway-model/` the model gateway's formal model (OSSV-498), `dev/evals/` the tools that
     run this repository's evals (OSSV-643), `repo-pairs/` the parts of the repository pair and `.public/` the public
     text of files that the export publishes at other paths (Dispatch issue OSSV-602), `tools/publish/`
     the publication's own tools, `changes/` the change ledgers, `docs/reference/` the reference book and the skill
-    directories agents' instructions, which this
-    tool only deletes -- and each is removed by one `shutil.rmtree`.  The one INTERNAL entry this tool reads is
-    `approvals.yaml`, a fact file: `facts.load` reads it and `rules.check` checks it while it exists, and no
-    step of the cut reads it for the proofs the cut keeps; the rest, `.github/CODEOWNERS` and `review.md` among them,
+    directories agents' instructions -- and each is removed by one `shutil.rmtree`.  Under INTERNAL the cut reads five
+    things: `approvals.yaml`, a fact file, which `facts.load` reads and `rules.check` checks while it exists, and which
+    no step of the cut reads for the proofs the cut keeps; `dev/stream/data/corpus-checks.tsv`, which `cut_pack_data`
+    reads when `tools/oft/pack.py` is a file, to write the release's `tools/oft/templates/farm-checks.tsv`; each
+    regular file under `.github/` but pr.yml, the INTERNAL files there among them, whose marker lines
+    `github_marker_lines` reads; `tools/publish/private-harnesses.txt` (generate.PRIVATE_HARNESSES), which
+    `private_harnesses_problem` holds to the private_harnesses fields before the cut removes it, and which
+    `check_generated` then compares with its render; and `tools/publish/public-before-hold.tsv`
+    (disclosure.PUBLIC_BEFORE_HOLD), which `disclosure.needles` reads when a project is held whole.
+    `private_harnesses_problem` and `disclosure.needles` read their file with `facts.read_bounded`, which never follows
+    a symbolic link (`facts.open_bounded` opens with O_NOFOLLOW): a link at the first file stops the cut, before
+    `check_generated` runs, as a file that cannot be read, and a link at the second reads as no record
+    (disclosure.public_before_hold), so that no needle relaxes.  So a link there takes the cut nowhere either.  The
+    name scan's step in pr.yml plans the cut with `facts.load`, `facts.hold`, `plan` (whole=False) and
+    `lint._cut_texts` alone, and these read neither file.  The rest, `review.md` among them,
     are only listed and deleted.  The other entries are files, not directories, so no path is ever "inside" them and the
     gate still covers every one of them; that is why this skip is of a path inside a cut entry rather than of
     INTERNAL itself, and why the cut cannot simply run before the gate.  A link under `tools/enroll/` is still
     refused by `oft lint`, whose LINKS_ALLOWED is `dev/stream/lane/` alone, so it cannot reach main in the first
-    place: the two rules answer different questions and both are kept.  A directory entry of INTERNAL ends in `/`
-    (as INTERNAL in paths.py writes it), and an entry is compared without it, so `dev/stream` and `dev/stream/` read
-    alike.
+    place: the two rules answer different questions and both are kept.  A link at `dev/stream/data/corpus-checks.tsv`
+    is inside `dev/stream/` too, so the gate skips it, and `cut_pack_data` would open the file through it.  Such a
+    link still cannot reach the cut: `oft lint` refuses every link outside LINKS_ALLOWED (`dev/stream/lane/`, in
+    tools/oft/lint.py), so it cannot reach main.  The name scan's step in pr.yml plans the change's head with the call
+    that lint's own rule `held` makes in the lint step: `release_tree.plan(tree, hold, whole=False)`, after
+    `facts.load` (`release_search`, in tools/oft/lint.py).  So the step's plan reads no file that lint's plan of the
+    same head does not read.  A directory entry of INTERNAL ends in `/` (as INTERNAL in paths.py writes it), and an
+    entry is compared without it, so `dev/stream` and `dev/stream/` read alike.
     """
     return any(rel.startswith(entry.rstrip("/") + "/") for entry in INTERNAL)
 
@@ -544,7 +570,8 @@ def cut_handler_rows(tree, withheld, hidden):
 # AGENTS.md, what an agent reads first
 AGENTS = "AGENTS.md"
 # the workflow that checks each change; its marked blocks hold what only this repository runs (the route of the proof
-# checks, Dispatch issue OSSV-1011)
+# checks, Dispatch issue OSSV-1011, and the gateway model's job gateway_model with each line that names it, Dispatch
+# issue OSSV-1046)
 PR_YML = ".github/workflows/pr.yml"
 
 
@@ -557,7 +584,9 @@ def strip_internal_blocks(text):
     line with no partner is a ValueError: a line that holds both texts, a start inside a block, an end outside one, or a
     start never ended.  The reading is line for line that of agents_md_cut_ok in tools/publish/verify and must stay so,
     for a tree the cut accepts must make an AGENTS.md and a pr.yml that the publication gate accepts; AgentsMdCut in
-    tools/publish/tests/test_verify.py runs both on the same texts to hold the two equal."""
+    tools/publish/tests/test_verify.py runs both on the same texts to hold the two equal.  dev/gateway-model/ci/route.sh
+    holds one more copy of the reading (its Python's `released`, since that script imports nothing of tools/oft), which
+    must read the blocks the same way."""
     kept, start = [], None   # start: the line number of the start of the open block, None outside a block
     for n, line in enumerate(text.splitlines(True), 1):
         begins, ends = "BEGIN-INTERNAL" in line, "END-INTERNAL" in line

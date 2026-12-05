@@ -21,12 +21,10 @@ import textwrap
 import unittest
 
 from oft import yamlio
-from oft.tests.helpers import REPO, SCRIPT_CALL, gh_truthy, gh_value, with_scripts
+from oft.tests.helpers import (HAVE_WORKFLOWS, NO_WORKFLOWS, REPO, SCRIPT_CALL, WORKFLOWS, gh_truthy, gh_value,
+                               with_scripts)
 from oft.tests.test_workflow_verdicts import stop_command_blocks
 
-WORKFLOWS = os.path.join(REPO, ".github", "workflows")
-HAVE_WORKFLOWS = os.path.isdir(WORKFLOWS)
-NO_WORKFLOWS = "no .github/workflows: tools/oft without the checkout around it"
 ERROR = 'File "proofs/zlib/checksum_fuzzer/lib/Lib.v", line 42, characters 0-10:\nError: The reference foo was not found.\n'
 # 200 warnings ahead of the error, 3 lines each, in the form a proof library's dune log on the check runner holds them:
 # 40 of their `File` lines with context would fill the 8,000 bytes before the error

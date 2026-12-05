@@ -175,12 +175,19 @@ import urllib.parse
 
 from . import (deviation, facts, generate, layout, model, names, nsrename, paths, rocq, rules, schema, shapes, symbols,
                unitmodel, urls, yamlio)
+# paths.py's INTERNAL, under a name of its own: the module's name, a dot and the list's name read as a private host
+# name (PRIVATE_HOST_NAME, its suffix `internal`), and a release carries this file
+from .paths import INTERNAL as PATHS_INTERNAL
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 PROOF_DIR_CAP = 5 << 20
 PARALLEL_FILES = 256  # at least this many files to read run their text rules on every CPU by default (run's jobs)
+# the paths a worker of check_paths takes at a time (forked_map's chunksize).  The name checks of a path take some 15
+# microseconds, so the pool's cost of a chunk outweighs 16 of them: on 4 processes, 4,057 paths' name checks took 0.19 s
+# in chunks of 16 and 0.12 s in chunks of 64 or 256, and 256 sends a whole tree's paths in a quarter of the chunks of 64
+PATHS_CHUNK = 256
 DERIVED_SUFFIXES = (".vo", ".vos", ".vok", ".glob", ".aux", ".hex", ".cache", ".pyc", ".pyo")
 QUOTED_NAME = re.compile(r'["\\\x00-\x1f\x7f]')  # what git quotes in a path whatever core.quotePath says
 LFS_POINTER = b"version https://git-lfs.github.com/spec/v1"
@@ -419,7 +426,10 @@ PRIVATE_HOST_NAME = re.compile(r"(?i)(?<![\w-])(?<![\w-]\.)(?:[a-z0-9-]+\.)+(?:%
                                % "|".join(re.escape(s) for s in PRIVATE_SUFFIXES))
 REPOSITORY_PATH = re.compile(r"(?i)(?:(?<![\w.@/\\:%-])|(?<!ghcr\.io)(?<!ghcr\\\.io)[/\\:])theorem-labs[/\\]+([a-z0-9._-]+)"
                              r"|(?<![\w.-])theorem-labs" r"\.github\.io\.?[/\\]+([a-z0-9._-]+)")
-EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
+# a character of an address's user part, and its host part, after its `@`: EMAIL's, which _ADDRESS_AT reads too
+_EMAIL_USER = r"[A-Za-z0-9._%+-]"
+_EMAIL_HOST = r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"
+EMAIL = re.compile(r"\b" + _EMAIL_USER + "+@" + _EMAIL_HOST)
 # The user `git` at `github.com` is GitHub's one SSH account, the fixed user half of an SSH clone URL of GitHub, which
 # every tool that clones over SSH writes.  It is nobody's address and carries no secret -- the secret in that shape is
 # a password or a token, which is matched in place of `git` and is still read as a URL's user information.  Any other
@@ -432,6 +442,17 @@ TOKEN = re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,
                    r"|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|ya29\.[0-9A-Za-z_-]{20,})")
 GITHUB_ORG_PACKAGES = re.compile(r"(?i)(?<![\w.-])(?:https?://)?(?:www\.)?github\.com/orgs\Z")
 ROCQ_QUALIFIED_LINE = re.compile(r"(?i)^\s*(?:Lemma\s+\w+\s*:\s+|Require\s+Import\s+)[A-Za-z_][\w.]*\.\s*$")
+# A key of a symbol table that a proof library's symbol-table generator writes is an ELF symbol of the compiled
+# program, not a machine.  The generator writes a table as one line, `  <tree>.`, a tree being SLeaf or
+# `(SNode <left> "<key>" <value> <right>)`, a key holding no `"` and a symbol's value being its address, `0x<hex>`.  So
+# a key stands after `(SNode SLeaf ` (an empty left subtree) or after ` SLeaf` and the `)`s that close its left subtree
+# and a space, and its address, a space and its right subtree follow it.  One such key, `mbrlen` + `.internal`, has a
+# private host's shape: it is a function-local static of musl's mbrlen (STB_LOCAL STT_OBJECT, in .bss).  A key is read
+# as a symbol only when it is two C identifiers joined by a dot, in that place of a line of that shape in a proof's
+# Rocq file, as the file writes the line (not a decoded reading of it), and with no comment on the line or around it.
+SYMTAB_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*")
+SYMTAB_BEFORE_KEY = re.compile(r'(?:\(SNode SLeaf| SLeaf\)+) "\Z')
+SYMTAB_AFTER_KEY = re.compile(r'" 0x[0-9a-f]+ (?:SLeaf\)|\(SNode )')
 
 
 def _ordinary_code_name(where, line, match):
@@ -446,6 +467,25 @@ def _ordinary_code_name(where, line, match):
             and line[match.end():].startswith(";")):
         return True
     return proof_rocq(where) and ROCQ_QUALIFIED_LINE.fullmatch(line) is not None
+
+
+def _symbol_table_lines(text, where):
+    """The 1-based numbers of TEXT's lines that are a symbol table's line, with no comment on or around them."""
+    if not proof_rocq(where) or "  (SNode " not in text:
+        return frozenset()
+    lines = text.split("\n")
+    shaped = [no for no, line in enumerate(lines, 1) if line.startswith("  (SNode ") and line.endswith(").")]
+    if not shaped:
+        return frozenset()
+    stripped = rocq.strip(text, strings=False).split("\n")
+    return frozenset(no for no in shaped if stripped[no - 1] == lines[no - 1])
+
+
+def _symbol_table_key(line, match):
+    """Whether a private-host shape on a symbol table's line (_symbol_table_lines) is in the place of a key of the table
+    as the symbol-table generator writes one, and has a key's shape (SYMTAB_KEY)."""
+    return (SYMTAB_KEY.fullmatch(match.group()) is not None and SYMTAB_AFTER_KEY.match(line, match.end()) is not None
+            and SYMTAB_BEFORE_KEY.search(line, 0, match.start()) is not None)
 
 
 def _github_org_page(line, match):
@@ -594,23 +634,25 @@ def _repository_value(line, match):
 SECRETS = (("a private key", PRIVATE_KEY), ("an access token", TOKEN))
 
 
-def scan_internal_secrets(root, rels):
+def scan_internal_secrets(root, rels, *, jobs=1):
     """private-data's secret scan over the internal paths rels: each regular file on disk (a sparse checkout reads
-    only what it holds; check_paths reports a link and a file over its cap), read as UTF-8 with errors replaced."""
-    out = []
-    for rel in rels:
+    only what it holds; check_paths reports a link and a file over its cap), read as UTF-8 with errors replaced, on up
+    to jobs processes (forked_map), the findings in the order of rels."""
+    def one(rel):
+        out = []
         full = os.path.join(root, rel)
         if os.path.islink(full) or not os.path.isfile(full):
-            continue
+            return out
         try:
             text = facts.read_bounded(full, facts.file_cap(rel)).decode("utf-8", "replace")
         except facts.BoundedFileError:
-            continue
+            return out
         for no, line in enumerate(text.split("\n"), 1):
             for what, r in SECRETS:
                 for m in r.finditer(line):
                     out.append(Finding("private-data", "%s:%d" % (rel, no), what, key=_key(m.group())))
-    return out
+        return out
+    return [f for found in forked_map(one, rels, jobs) for f in found]
 
 
 def _key(text):
@@ -636,13 +678,104 @@ _SHAPE_TEXTS = {
     REPOSITORY_PATH: ("theorem-labs",),
     PRIVATE_HOST_NAME: tuple("." + s for s in PRIVATE_SUFFIXES),
 }
-_SHAPE_GATES = {r: re.compile("|".join(re.escape(t) for t in texts), r.flags & re.IGNORECASE)
-                for r, texts in _SHAPE_TEXTS.items()}
+
+
+def _gate(texts, flags):
+    """A pattern that matches where one of texts stands, in any case when flags holds IGNORECASE.  re's search skips to
+    a pattern's first characters only when they have no case, so in any case each text is led by its first character
+    that is no ASCII letter, with what stands before it read behind; a match then starts there, on the same line."""
+    def one(t):
+        k = next((i for i, c in enumerate(t) if not (c.isascii() and c.isalpha())), 0)
+        return re.escape(t[k]) + ("(?<=%s)" % re.escape(t[:k + 1]) if k else "") + re.escape(t[k + 1:])
+    return re.compile("|".join(one(t) if flags & re.IGNORECASE else re.escape(t) for t in texts), flags)
+
+
+_SHAPE_GATES = {r: _gate(texts, r.flags & re.IGNORECASE) for r, texts in _SHAPE_TEXTS.items()}
+
+# For each pattern of _SHAPE_TEXTS, whether a text holds one of its texts, as its gate's search answers (_SHAPE_HELD,
+# which _shapes_in asks): that search, or for three patterns a test that gives its answer on every text in less time.
+# scan_shapes still reads the gates for the places of the texts (_lines_at).  re's search reads a character at a time
+# up to one that can start the pattern, testing each against a set where the pattern can start with several (TOKEN's
+# gate: g, A, x or y), then tries the pattern there; str's `in` skips through the text in C.  On a 1-in-100 sample of
+# this repository's files (4,545 texts, 161 MB) in a gVisor pod, the gates of TOKEN, PRIVATE_KEY and PRIVATE_HOST_NAME
+# took 0.86, 0.12 and 0.20 s, these tests 0.29, 0.06 and 0.10 s:
+# - TOKEN (one case): its six GitHub texts as one pattern, which starts with one letter, g; `in` for AKIA, AIza and
+#   ya29.; and its five Slack texts as one pattern, searched only in a text that holds xox, which each of them starts
+#   with (_token_held).
+# - PRIVATE_KEY: `in` for its texts.
+# - PRIVATE_HOST_NAME (any case): `.` and PRIVATE_SUFFIXES, but for each suffix that starts with another one
+#   (.localhost, .internal.cloudapp.net), since a text that holds it holds the other.  re tries each alternative of a
+#   pattern read in any case in turn, so the set of their first letters is asked first, at each `.` (the lookahead):
+#   read in any case, it matches a character exactly where one of those letters does, since re folds a character the
+#   same way for a set as for a letter (`ı` with i, say).  Built from PRIVATE_SUFFIXES, as the pattern and its gate
+#   are, so that a suffix added there is held here too.
+_GITHUB_TOKEN_TEXT = re.compile(r"g(?:h[pousr]_|ithub_pat_)")
+_SLACK_TOKEN_TEXT = re.compile(r"xox[abprs]-")
+
+
+def _token_held(text):
+    """Whether text holds one of _SHAPE_TEXTS[TOKEN] (_SHAPE_HELD)."""
+    return (_GITHUB_TOKEN_TEXT.search(text) is not None or "AKIA" in text or "AIza" in text or "ya29." in text
+            or "xox" in text and _SLACK_TOKEN_TEXT.search(text) is not None)
+
+
+def _private_key_held(text):
+    """Whether text holds one of _SHAPE_TEXTS[PRIVATE_KEY] (_SHAPE_HELD)."""
+    return any(t in text for t in _SHAPE_TEXTS[PRIVATE_KEY])
+
+
+_HELD_SUFFIXES = tuple(s for s in PRIVATE_SUFFIXES if not any(s != o and s.startswith(o) for o in PRIVATE_SUFFIXES))
+_SHAPE_HELD = {**{r: gate.search for r, gate in _SHAPE_GATES.items()}, TOKEN: _token_held,
+               PRIVATE_KEY: _private_key_held,
+               PRIVATE_HOST_NAME: re.compile(r"\.(?=[%s])(?:%s)" % (
+                   "".join(re.escape(c) for c in sorted({s[0] for s in _HELD_SUFFIXES})),
+                   "|".join(re.escape(s) for s in _HELD_SUFFIXES)), re.IGNORECASE).search}
 
 
 def _shapes_in(text, patterns):
-    """The (what, pattern) of PATTERNS that can match in TEXT: those whose _SHAPE_TEXTS it holds."""
-    return [(what, r) for what, r in patterns if _SHAPE_GATES[r].search(text)]
+    """The (what, pattern) of PATTERNS that can match in TEXT: those whose _SHAPE_TEXTS it holds (_SHAPE_HELD)."""
+    return [(what, r) for what, r in patterns if _SHAPE_HELD[r](text)]
+
+
+def _lines_at(text, positions):
+    """(number, line) of each line of text.split("\\n") that holds one of positions (offsets into text), numbered from
+    1, each once and in order: the lines a rule reads of a text, found without splitting the whole of it."""
+    out, no, end = [], 0, -1
+    for pos in sorted(positions):
+        if pos > end:
+            no += 1 + text.count("\n", end + 1, pos)
+            end = text.find("\n", pos)
+            end = len(text) if end < 0 else end
+            out.append((no, text[text.rfind("\n", 0, pos) + 1:end]))
+    return out
+
+
+# an `@` as every EMAIL match holds it: after a character of an address's user part, before the address's host part
+# (_EMAIL_USER, _EMAIL_HOST); the `@` first, so that re's search skips from one to the next
+_ADDRESS_AT = re.compile("@(?<=" + _EMAIL_USER + "@)(?=" + _EMAIL_HOST + ")")
+
+
+def _address_ats(text):
+    """The offset of each `@` of text that an address can hold (_ADDRESS_AT).  A proof writes many an `@name`, and its
+    encoded data many an `@` between letters, which no address holds."""
+    return [m.start() for m in _ADDRESS_AT.finditer(text)]
+
+
+def _email_in(text):
+    """Whether EMAIL.search(text) finds an address, searched on each line that holds an `@` an address can hold
+    (_address_ats) alone: a match holds no line end, and its `\\b`s read the end of a line as the end of the text."""
+    return any(EMAIL.search(line) for _no, line in _lines_at(text, _address_ats(text)))
+
+
+# What urls.unescape or urllib.parse.unquote can change in a line: a %XX escape (two hexadecimal digits: unquote
+# keeps any other `%`), and a character reference that stands for another text, which is an `&` before `#` or an
+# ASCII letter.  urls.unescape replaces a match of urls.CHARREF, whose set is wider (an `&` before a digit or a
+# punctuation mark is one there), by html.unescape's reading of it; and html.unescape replaces a named reference by
+# an entity name's text, or by that text and the rest of the name, where every entity name starts with an ASCII
+# letter, so a named reference that is no `&` before an ASCII letter stands for itself.  A numeric reference starts
+# with `#`.  A line with neither is its own decoded variant (scan_shapes).  Two patterns, each led by its one
+# character, which re's search skips to, where it tries every character for a pattern led by either.
+_DECODES = (re.compile(r"%[0-9A-Fa-f]{2}"), re.compile(r"&[#A-Za-z]"))
 
 
 def scan_shapes(text, where, source=False, internal=False, email_text=None, internal_port_lines=frozenset(),
@@ -679,8 +812,20 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
     # the patterns this text can match in; an unescaped variant of a line, which may hold a name the text does not,
     # is asked again below
     rx_here, names_here = _shapes_in(text, rx), _shapes_in(text, names)
-    for no, line in enumerate(text.split("\n"), 1):
-        for what, r in rx_here:
+    table_lines = _symbol_table_lines(text, where)
+    # Outside Markdown, a line gives nothing unless it holds a text of a pattern here (no such text holds a line end,
+    # so its gate finds each such line in the whole text) or, where a name pattern is read (names), a variant of it
+    # differs from it (_DECODES), since a variant is read for names alone: only those lines are read, each with its
+    # own number.
+    lines = (enumerate(text.split("\n"), 1) if markdown else _lines_at(
+        text, [m.start() for _what, r in rx_here + names_here for m in _SHAPE_GATES[r].finditer(text)]
+        + [m.start() for decodes in (_DECODES if names else ()) for m in decodes.finditer(text)]))
+    for no, line in lines:
+        # A pattern is read on a line only where its gate finds one of its texts, which it holds wherever it
+        # matches: a gate is led by a character, which re's search skips to in C, where each pattern below is led
+        # by a `\b` or a lookaround and re tries it at every character of the line.  A proof's data lines are long,
+        # and most of them hold no text of any pattern.
+        for what, r in _shapes_in(line, rx_here):
             for m in r.finditer(line):
                 out.append(Finding("private-data", "%s:%d" % (where, no), what, key=_key(m.group())))
         seen, variants = set(), [line]
@@ -688,7 +833,7 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
             variants.append(urls.unescape_markdown(line))
         variants += [urllib.parse.unquote(urls.unescape(v)) for v in variants if "%" in v or "&" in v]
         for variant in dict.fromkeys(variants):
-            for what, r in names_here if variant is line else _shapes_in(variant, names):
+            for what, r in _shapes_in(variant, names):
                 for m in r.finditer(variant):
                     if r is REPOSITORY_PATH:
                         if _github_org_page(variant, m):
@@ -699,15 +844,17 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
                                 bare and name == INTERNAL_PORT_REPO and (internal_port_source or (
                                     no in internal_port_lines and _repository_value(variant, m)))):
                             continue
-                    if r is PRIVATE_HOST_NAME and _ordinary_code_name(where, variant, m):
+                    if r is PRIVATE_HOST_NAME and (_ordinary_code_name(where, variant, m) or (
+                            variant is line and no in table_lines and _symbol_table_key(variant, m))):
                         continue
                     if m.group().lower() not in seen:
                         seen.add(m.group().lower())
                         out.append(Finding("private-data", "%s:%d" % (where, no), what, key=_key(m.group())))
     if not source:
         mail = text if email_text is None else email_text
-        for no, line in enumerate(mail.split("\n") if "@" in mail else (), 1):
-            for m in EMAIL.finditer(line) if "@" in line else ():
+        # the lines that hold an `@` an address can hold (_address_ats), each with its own number
+        for no, line in _lines_at(mail, _address_ats(mail)):
+            for m in EMAIL.finditer(line):
                 if EMAIL_OK.search(m.group()):
                     continue
                 # user:password@host or user@host after a scheme's //: a URL's user information, which can be
@@ -734,6 +881,7 @@ FIXED_URLS = ("https://github.com/google/oss-fuzz", "https://google.github.io/os
               "https://spdx.org/", "https://www.qemu.org", "https://opam.ocaml.org")
 URL = urls.URL
 GHCR = re.compile(r"\bghcr\.io/theorem-labs/([a-z0-9._-]+)")
+GHCR_PREFIX = "ghcr.io/theorem-labs/"   # what each match of GHCR holds: a text without it holds no image of GHCR
 # The hosts GitHub serves a repository's contents from, the repository named first in the path; the API names it
 # under /repos/.
 GITHUB_HOSTS = ("github.com", "www.github.com", "codeload.github.com", "raw.github.com", "raw.githubusercontent.com")
@@ -889,9 +1037,14 @@ def link_targets(text, where):
     """(link, target) of each link a reader can follow in text, the file at where (urls.links): an absolute URL alone,
     and a Markdown or HTML link against each page that shows the file (_bases), in that order.  target is what a
     browser opens for it (urls.parse): None for a link that opens nothing, and False for one that urls.parse cannot
-    read for sure.  What scan_links judges, and what write_inputs asks of the facts' URLs for a project's files."""
+    read for sure.  What scan_links judges, and what write_inputs asks of the facts' URLs for a project's files.  A
+    text that is not Markdown holds a link only as an absolute URL (urls.links), whose `://` it then holds: a text
+    without one is not searched."""
+    markdown = bool(urls.MARKDOWN.search(where))
+    if not markdown and "://" not in text:
+        return
     bases = None
-    for link in urls.links(text, bool(urls.MARKDOWN.search(where))):
+    for link in urls.links(text, markdown):
         if link.kind == "link":
             bases = bases or _bases(where)
         for base in (bases if link.kind == "link" else [None]):
@@ -908,7 +1061,8 @@ def scan_links(text, where, known, strict=True, own_library=_no_library):
     (GitHub's extent of a bare URL, the text with character references decoded, a line of Markdown as GitHub shows
     its text) for privacy only.  A URL urls.parse cannot read for sure is refused wherever this rule reads; one that
     opens nothing, only in rendered text, docs and facts (strict), and only as an absolute URL.  One finding per line
-    and target.  own_library: as scan_shapes takes it, of the link's line."""
+    and target.  own_library: as scan_shapes takes it, of the link's line.  A text holds an image of GHCR only after
+    its prefix: a text without it is not searched for one."""
     out, reported, judged = [], set(), set()
     for link, target in link_targets(text, where):
         key = (link.line, link.ref if target is None or target is False else str(target))
@@ -926,7 +1080,7 @@ def scan_links(text, where, known, strict=True, own_library=_no_library):
             reported.add(key)
             out.append(Finding("links", "%s:%d" % (where, link.line),
                                "a link that is not on the allowlist: %s" % link.text))
-    for no, line in enumerate(text.split("\n"), 1):
+    for no, line in enumerate(text.split("\n") if GHCR_PREFIX in text else (), 1):
         for m in GHCR.finditer(line):
             if not m.group(1).startswith("oss-fuzz-theorems-"):
                 out.append(Finding("links", "%s:%d" % (where, no), "an image that is not one of ours: %s" % m.group()))
@@ -959,8 +1113,57 @@ def admitting(u, index):
 
 # ------------------------------------------------------------------- proofs
 
+def _blank(piece):
+    """rocq.strip's blanking of a comment's or a string literal's piece, _BLANK.sub(" ", piece): each character a
+    space but a line end, built a line at a time."""
+    if "\n" not in piece:
+        return " " * len(piece)
+    return "\n".join(" " * len(line) for line in piece.split("\n"))
+
+
+class _Strip:
+    """rocq.strip of one Rocq text in each variant the rules ask for: strip(comments, strings) is rocq.strip(text,
+    comments, strings).  The text is lexed once (rocq.tokens), at the first ask, and each variant is built at its own
+    first ask; a piece is blanked a line at a time (_blank), where rocq.strip's regular expression takes a character at
+    a time, which was most of its cost.  sentences() and words() are what the proof rules read of strip(), each found
+    once, at its first ask.  scan_file gives one to each rule that reads its text stripped."""
+
+    def __init__(self, text):
+        self.text, self._tokens, self._variants = text, None, {}
+        self._sentences = self._words = None
+
+    def __call__(self, comments=True, strings=True):
+        variant = self._variants.get((comments, strings))
+        if variant is None:
+            if self._tokens is None:
+                self._tokens = list(rocq.tokens(self.text))
+            variant = self._variants[comments, strings] = "".join(
+                _blank(piece) if (strings and kind == "string") or (comments and inside) else piece
+                for kind, piece, inside in self._tokens)
+        return variant
+
+    def sentences(self):
+        """Where each sentence of strip() starts (_sentence_starts)."""
+        if self._sentences is None:
+            self._sentences = _sentence_starts(self())
+        return self._sentences
+
+    def words(self):
+        """The matches of the patterns of _RULE_WORDS in strip() (_rule_word_matches)."""
+        if self._words is None:
+            self._words = _rule_word_matches(self())
+        return self._words
+
+
+# The first word of each alternative is a word of _RULE_WORDS below, or starts with one (Conjectures with Conjecture):
+# the rules match this pattern only where one of those words starts (_rule_word_matches), so an alternative led by
+# another word would never be tried.
+# Conjectures is refused only where no `.` follows it: the keyword always takes a name or a binder after it, and a `.`
+# after the word makes it a module's name or a qualified name (`Module Conjectures.`, `End Conjectures.`,
+# `Conjectures.x`).  Proof libraries here name a module Conjectures.
 FORBIDDEN_IN_PROOFS = re.compile(
-    r"\b(?:Axiom|Axioms|Parameter|Parameters|Conjecture|Admitted|admit|give_up|Declare\s+ML\s+Module"
+    r"\b(?:Axiom|Axioms|Parameter|Parameters|Conjecture|Conjectures(?!\s*\.)|Admitted|admit|give_up"
+    r"|Declare\s+ML\s+Module"
     r"|Declare\s+(?:Instance|Module)|Admit\s+Obligations"   # each declares an axiom wherever it stands
     r"|Redirect|Add\s+(?:Rec\s+)?LoadPath|Add\s+ML\s+Path|(?:Separate\s+|Recursive\s+)?Extraction"
     r"|Unset\s+(?:\w+\s+)*Checking|bypass_check|ReadFile(?:Bytes|Int63|String)|Locate\s+File)\b"
@@ -987,24 +1190,39 @@ _ATTRIBUTE = re.compile(r"#\[[^\]]*\]")
 _LTAC_PROFILE = re.compile(r"\s+Ltac\s+Profile\b")
 
 
-def _assumptions_outside_sections(stripped, where):
-    out, opened = [], []
-    ends = [e.end() for e in _SENTENCE_END.finditer(stripped)]
-    for start, stop in zip([0] + ends, ends + [len(stripped)]):
-        lead = _COMMAND_LEAD.match(stripped, start)
-        m = _SECTION_WORD.match(stripped, lead.end())
-        if not m or m.start() >= stop:
+def _assumptions_outside_sections(strip, where):
+    """The proofs rule's findings on the words of _SECTION_WORD in the Rocq text of strip (a _Strip).  A sentence counts
+    by its first word after its lead (_COMMAND_LEAD), so each place _SECTION_WORD matches counts, in the text's order,
+    when its sentence's lead ends there; no other sentence is read, and the lead of each sentence read is matched
+    once, at its first word.
+
+    A word that a word character precedes is no candidate (_rule_word_matches leaves it out), and none is needed: a
+    lead never ends right after a word character.  A lead ends at its sentence's start, which is the text's start or
+    a blank (the `.` of _SENTENCE_DOT has one after it), or after one of its pieces -- white space, a bullet or brace
+    of `[-+*{}]`, the `]` of an attribute, the `{` of a goal selector, a byte-order mark, or a flag word, whose `\\b`
+    holds only where no word character follows, and these words all start with one."""
+    out, opened, leads = [], [], {}
+    stripped = strip()
+    line = _line_counter(stripped)
+    for m in strip.words()[_SECTION_WORD]:
+        starts = strip.sentences()
+        i = bisect.bisect_right(starts, m.start())
+        lead = leads.get(i)
+        if lead is None:
+            lead = leads[i] = _COMMAND_LEAD.match(stripped, starts[i - 1])
+        if lead.end() != m.start():
             continue
+        stop = starts[i] if i < len(starts) else len(stripped)
         word = m.group(1)
-        no = stripped.count("\n", 0, m.start()) + 1
         if word == "Reset":
             if not _LTAC_PROFILE.match(stripped, m.end()):
-                out.append(Finding("proofs", "%s:%d" % (where, no), "'Reset' goes back in the file, past an open Section "
-                                   "too, which is not allowed in a proof"))
+                out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "'Reset' goes back in the file, "
+                                   "past an open Section too, which is not allowed in a proof"))
             continue
         if word == "Attributes":
-            out.append(Finding("proofs", "%s:%d" % (where, no), "'Attributes' sets attributes of the whole file (a "
-                               "deprecated or warn note prints wherever it is used), which is not allowed in a proof"))
+            out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "'Attributes' sets attributes of the "
+                               "whole file (a deprecated or warn note prints wherever it is used), which is not "
+                               "allowed in a proof"))
             continue
         if word in ("Section", "Module", "End") and _UNDOING_FLAG.search(_ATTRIBUTE.sub(" ", lead.group())):
             continue
@@ -1017,7 +1235,7 @@ def _assumptions_outside_sections(stripped, where):
             if opened:
                 opened.pop()
         elif "Section" not in opened:
-            out.append(Finding("proofs", "%s:%d" % (where, no),
+            out.append(Finding("proofs", "%s:%d" % (where, line(m.start())),
                                "%r outside a Section declares an axiom, which is not allowed in a proof" % word))
     return out
 
@@ -1027,7 +1245,9 @@ def _assumptions_outside_sections(stripped, where):
 # or after a proof-mode bullet or brace), after any control flags (Time, Fail, Timeout 5, ...), attributes (#[...])
 # and legacy attributes (Local, Program, ...); elsewhere they are ordinary names, such as the model's instruction
 # constructor `Load`.  Extra Dependency is two keywords anywhere.  Every pattern runs over the whole text with comments
-# and strings blanked, so a command split across lines is found.
+# and strings blanked, so a command split across lines is found.  The first word of each alternative is a word of
+# _RULE_WORDS below, as FORBIDDEN_IN_PROOFS' are: _file_commands matches this pattern only where one of those words
+# starts.
 FILE_WORDS = re.compile(r"\b(?:(Load|Cd)|(Extra\s+Dependency))\b")
 # what may stand between a sentence's start and Load or Cd: proof-mode bullets and braces (sentences with no `.`), a
 # goal selector before a brace (`1:{`, `[g]:{`), Rocq's control flags, attributes and legacy attributes, and a
@@ -1041,8 +1261,10 @@ _COMMAND_LEAD = re.compile(
     r"|Local|Global|Export|Polymorphic|Monomorphic|Cumulative|NonCumulative|Private|Program)\b)*")
 # A sentence ends at a `.` that a blank follows, but not at the second dot of a bare `..`, which Rocq lexes as one
 # token (a recursive notation's body, stdpp's `λ..`, `∀..`, `∃..`): `(cons x .. Section (cons y nil) ..)` is one
-# sentence, and no Section opens in it.  A third dot (`...`) ends one, as Rocq lexes `..` then `.`.
-_SENTENCE_END = re.compile(r"(?<!(?<!\.)\.)\.(?=[ \t\n\r])")
+# sentence, and no Section opens in it.  A third dot (`...`) ends one, as Rocq lexes `..` then `.`.  The test of the
+# dots before the `.` stands after it (the `.` and the one before it are not a bare `..`), so that re's search skips
+# from one `.` to the next, where a leading lookbehind has it try every character.
+_SENTENCE_DOT = re.compile(r"\.(?<!(?<!\.)\.\.)(?=[ \t\n\r])")
 # Rocq lexes a declared token whole, so a `(` or a `"` inside one opens no comment or string there, where rocq.strip
 # opens one and blanks what follows: after `Notation "<(*" := 0.` and `Definition a := <(*.`, every later sentence is
 # hidden from these rules.  Only a declared token with a `"`, or with a `(` after its first character, can do that.
@@ -1051,50 +1273,153 @@ _SENTENCE_END = re.compile(r"(?<!(?<!\.)\.)\.(?=[ \t\n\r])")
 # anything but `.`, `` ` `` or `:`, and writes no comment right after `.`, `` ` `` or `:`.  Nor does a proof declare a
 # token that ends in `.` (but `..`, Rocq's own): after `Notation "x '+.' 'Section' y" := 0.`, the sentence
 # `Check (1 +. Section 2).` reads to these rules as a sentence that ends at `+.` and one that opens a Section.
-_TOKEN_DECLARATION = re.compile(r"(?:Notation|Infix|where)\b")   # no leading \b: it stops re's literal search
+# no leading `\b`: _lexer_doubts matches it where a word of _RULE_WORDS starts, which no word character precedes
+_TOKEN_DECLARATION = re.compile(r"(?:Notation|Infix|where)\b")
 _UNSAFE_TOKEN = re.compile(r'""|[^ \t\n\r.`:]\(')
 _COMMENT_AFTER = re.compile(r"[.`:](?=\(\*)")
 
 
-def _file_commands(stripped, where, rule, what):
-    out, starts = [], None
-    for m in FILE_WORDS.finditer(stripped):
+def _sentence_starts(stripped):
+    """Where each sentence of the stripped Rocq text starts, in order: at the text's start, and after each
+    _SENTENCE_DOT."""
+    return [0] + [e.end() for e in _SENTENCE_DOT.finditer(stripped)]
+
+
+def _line_counter(text):
+    """A function of a position in text, giving the number of its line, counting from 1, for positions asked in
+    order: each count goes on from the position asked before it, so the line numbers of a rule's findings cost one
+    pass over the text, where a count from the text's start for each cost one pass for each."""
+    at, no = 0, 1
+
+    def line(pos):
+        nonlocal at, no
+        no += text.count("\n", at, pos)
+        at = pos
+        return no
+    return line
+
+
+# Where the four patterns above can match, keyed by the pattern, as _SHAPE_TEXTS is: the first word of each of its
+# alternatives.  _rule_word_matches finds the matches of all four in one pass over the text, where a pass for each
+# cost four: re reads a character at a time to find the next place a pattern can start, so a pass costs a pass over
+# the text whatever it looks for.  It finds each place where one of these words starts, and the word's pattern decides
+# there (pattern.match), so the table holds no more of a pattern than its first words.
+#
+# The scan (_rule_word_scan) writes each word with the `\b` before it as a lookbehind after it -- `(?<!\wLoad)` is "no
+# word character before Load", which is what `\b` tests before a word character, and which holds at the text's start.
+# So written, each alternative starts with a literal letter, and re's search skips in C to a character one of them
+# starts with; a leading `\b` stops that search and has re try the whole pattern at every character.  The words'
+# alternation is factored by their common prefixes, each shared letter written once:
+# `(?:A(?:d(?:d(?<!\wAdd)|mit(?<!\wAdmit))|ttributes(?<!\wAttributes)|xiom(?<!\wAxiom))|C(?:d(?<!\wCd)|on(?:...` -- so
+# where a word can start, re reads each letter after it once, where with an alternative for each whole word it read
+# the letters again for each word that starts with them.  On the proof files of a 1-in-100 sample of this repository's
+# files (4,187 texts, 146 MB, stripped) in a gVisor pod, finditer over all the words took 1.23 s so, against 1.54 s
+# for the alternation of whole words, longest first, and gave the same matches.  A match is its word alone, so no
+# word is hidden inside the match of another: a word of this table holds word characters only, so a word that starts
+# inside another is preceded by a word character, and its own lookbehind leaves it out.  Such a word is no match of
+# FORBIDDEN_IN_PROOFS or of FILE_WORDS, which are led by `\b`, and _assumptions_outside_sections and _lexer_doubts
+# refuse one (their docstrings say why), so leaving it out keeps every finding.  The scan tries the longer words
+# first -- where a word ends and longer ones go on, their letters come before its lookbehind, as Extraction's before
+# Extra's in `E(?:nd(?<!\wEnd)|xtra(?:ction(?<!\wExtraction)|(?<!\wExtra)))` -- so that where Extraction stands it
+# gives Extraction, never the Extra of FILE_WORDS that starts it: FILE_WORDS cannot match there, since it takes Extra
+# only before white space.
+_RULE_WORDS = {
+    FORBIDDEN_IN_PROOFS: ("Axiom", "Parameter", "Conjecture", "Admit", "admit", "give_up", "Declare", "Redirect", "Add",
+                          "Separate", "Recursive", "Extraction", "Unset", "bypass_check", "ReadFile", "Locate",
+                          "Primitive", "Register"),
+    _SECTION_WORD: ("Section", "Module", "End", "Variable", "Hypothes", "Context", "Reset", "Attributes"),
+    _TOKEN_DECLARATION: ("Notation", "Infix", "where"),
+    FILE_WORDS: ("Load", "Cd", "Extra"),
+}
+_RULE_PATTERN_OF_WORD = {word: pattern for pattern, words in _RULE_WORDS.items() for word in words}
+
+
+def _rule_word_scan(words):
+    """A pattern that matches each of words where no word character precedes it, the longer words first: the words'
+    alternation factored by their common prefixes (see _RULE_WORDS)."""
+    def rest(prefix):
+        # the pattern after prefix of the words that start with it: each next letter followed by its own rest, then,
+        # where one of the words is prefix itself, that word's lookbehind, so that the longer words are tried first
+        here = [word for word in words if word.startswith(prefix)]
+        alternatives = [c + rest(prefix + c) for c in sorted({word[len(prefix)] for word in here if word != prefix})]
+        alternatives += [r"(?<!\w%s)" % prefix] if prefix in here else []
+        return alternatives[0] if len(alternatives) == 1 else "(?:%s)" % "|".join(alternatives)
+    return re.compile(rest(""))
+
+
+_RULE_WORD_SCAN = _rule_word_scan(_RULE_PATTERN_OF_WORD)
+# The words above that start with a lower-case letter: a lower-case letter opens far more of a Rocq text's words
+# than a capital does, so these alternatives have re's search stop at many more characters than the others.  A text
+# that holds none of these words at all is scanned without them, which drops no match: a word that is nowhere in the
+# text starts no match.  `in` reads the text as memchr does, where re's search reads a character at a time.
+_RULE_LOWER_WORDS = tuple(word for word in _RULE_PATTERN_OF_WORD if not word[:1].isupper())
+_RULE_WORD_SCAN_CAPITAL = _rule_word_scan([word for word in _RULE_PATTERN_OF_WORD if word[:1].isupper()])
+
+
+def _rule_word_matches(stripped):
+    """{pattern: its matches} for each pattern of _RULE_WORDS in the stripped Rocq text, each list in the text's order:
+    the pattern at the first word of its own that no word character precedes, at or after the end of its match before
+    it, which is the match its own finditer gives (but for one that a word character precedes: see _RULE_WORDS)."""
+    found = {pattern: [] for pattern in _RULE_WORDS}
+    ends = dict.fromkeys(_RULE_WORDS, 0)
+    for w in (_RULE_WORD_SCAN if any(word in stripped for word in _RULE_LOWER_WORDS)
+              else _RULE_WORD_SCAN_CAPITAL).finditer(stripped):
+        pattern = _RULE_PATTERN_OF_WORD[w.group()]
+        if w.start() >= ends[pattern]:
+            m = pattern.match(stripped, w.start())
+            if m:
+                ends[pattern] = m.end()
+                found[pattern].append(m)
+    return found
+
+
+def _file_commands(strip, where, rule, what):
+    """The findings on the commands of FILE_WORDS in the Rocq text of strip (a _Strip)."""
+    out = []
+    stripped = strip()
+    line = _line_counter(stripped)
+    for m in strip.words()[FILE_WORDS]:
         if m.group(1):
-            if starts is None:   # where each sentence starts: the text's start, and after each `.` that a blank follows
-                starts = [0] + [e.end() for e in _SENTENCE_END.finditer(stripped)]
+            starts = strip.sentences()   # the text's start, and after each `.` that a blank follows
             if not _COMMAND_LEAD.fullmatch(stripped, starts[bisect.bisect_right(starts, m.start()) - 1], m.start()):
                 continue
-        no = stripped.count("\n", 0, m.start()) + 1
         word = " ".join(m.group().split())
-        out.append(Finding(rule, "%s:%d" % (where, no), "%r is not allowed in %s" % (word, what)))
+        out.append(Finding(rule, "%s:%d" % (where, line(m.start())), "%r is not allowed in %s" % (word, what)))
     return out
 
 
-def _lexer_doubts(text, stripped, where):
-    """The places where Rocq could lex text otherwise than rocq.strip does (see _TOKEN_DECLARATION)."""
+def _lexer_doubts(strip, where):
+    """The places where Rocq could lex the text of strip (a _Strip) otherwise than rocq.strip does (see
+    _TOKEN_DECLARATION).  A declaration that a word character precedes is no candidate (_rule_word_matches leaves it
+    out, as the test here did: re's `\\w` in a pattern of str is a character that `isalnum()` holds for, or `_`)."""
     out = []
+    text, stripped = strip.text, strip()
+    comment = _line_counter(text)
     for m in _COMMENT_AFTER.finditer(text) if ".(*" in text or "`(*" in text or ":(*" in text else ():
         if stripped[m.start()] == m.group() and stripped[m.end()] == " ":   # code, then a comment's `(*`
-            out.append(Finding("proofs", "%s:%d" % (where, text.count("\n", 0, m.end()) + 1),
+            out.append(Finding("proofs", "%s:%d" % (where, comment(m.end())),
                                "a comment right after %r, which a token can take its '(' into, is not allowed in a "
                                "proof" % m.group()))
+    line = _line_counter(text)
     stop = 0
-    for m in _TOKEN_DECLARATION.finditer(stripped):
-        before = stripped[m.start() - 1] if m.start() else " "
-        if m.start() < stop or before.isalnum() or before == "_":
+    for m in strip.words()[_TOKEN_DECLARATION]:
+        if m.start() < stop:
             continue
-        end = _SENTENCE_END.search(stripped, m.end())   # the string literals of this sentence after the keyword
-        stop, at = (end.start() if end else len(stripped)), m.end()
-        for kind, piece, inside in rocq.tokens(text[at:stop]):
+        starts = strip.sentences()
+        # the string literals of this sentence after the keyword, up to the first _SENTENCE_DOT after it
+        i = bisect.bisect_right(starts, m.end())
+        stop, at = (starts[i] - 1 if i < len(starts) else len(stripped)), m.end()
+        # every finding below is a string literal of the sentence, so a sentence with no `"` is not lexed
+        for kind, piece, inside in rocq.tokens(text[at:stop]) if text.find('"', at, stop) >= 0 else ():
             if kind == "string" and not inside and _UNSAFE_TOKEN.search(piece, 1, len(piece) - 1):
-                out.append(Finding("proofs", "%s:%d" % (where, text.count("\n", 0, at) + 1),
+                out.append(Finding("proofs", "%s:%d" % (where, line(at)),
                                    "a notation token with a '\"', or a '(' after anything but '.', '`' or ':', is not "
                                    "allowed in a proof", key=piece))
             if kind == "string" and not inside:
                 for word in piece[1:-1].split():
                     token = word[1:-1] if len(word) > 2 and word[0] == word[-1] == "'" else word
                     if token.endswith(".") and token != "..":
-                        out.append(Finding("proofs", "%s:%d" % (where, text.count("\n", 0, at) + 1),
+                        out.append(Finding("proofs", "%s:%d" % (where, line(at)),
                                            "a notation token that ends in '.' is not allowed in a proof: these rules "
                                            "would end a sentence there", key=piece))
                         break
@@ -1159,36 +1484,41 @@ def external_violations(code, uncommented):
     return out
 
 
-def scan_wall_clock(text, where, stripped=None):
-    """The findings of the wall-clock check (timeout_violations, external_violations) on the Rocq file `text`."""
+def scan_wall_clock(text, where, stripped=None, *, strip=None):
+    """The findings of the wall-clock check (timeout_violations, external_violations) on the Rocq file `text`.  strip:
+    the text's _Strip, which scan_file shares among the rules that read the text stripped (None: one of its own)."""
     if "imeout" not in text and "external" not in text:
         return []
-    stripped = rocq.strip(text) if stripped is None else stripped
+    strip = _Strip(text) if strip is None else strip
+    stripped = strip() if stripped is None else stripped
     out = [Finding("proofs", "%s:%d" % (where, no),
                    "'%s' is not allowed in Rocq source: a wall-clock limit can fail a check on a loaded machine "
                    "(keep one only on a line that ends with '(* timeout-ok: <why> *)')" % form)
-           for no, form in timeout_violations(stripped, rocq.strip(text, comments=False))]
+           for no, form in timeout_violations(stripped, strip(comments=False))]
     out += [Finding("proofs", "%s:%d" % (where, no),
                     "a Ltac2 @external may bind only a primitive of lint.EXTERNAL_ALLOWED (%s); this one binds %s"
                     % (", ".join('"%s" "%s"' % a for a in sorted(EXTERNAL_ALLOWED)),
                        '"%s" "%s"' % prim if prim else "a primitive lint cannot read"))
-            for no, prim in external_violations(stripped, rocq.strip(text, strings=False))]
+            for no, prim in external_violations(stripped, strip(strings=False))]
     return out
 
 
-def scan_proof(text, where):
+def scan_proof(text, where, *, strip=None):
+    """proofs: the findings on the proof file `text` at `where`.  strip: as scan_wall_clock takes it."""
     out = []
-    stripped = rocq.strip(text)
-    for m in FORBIDDEN_IN_PROOFS.finditer(stripped):
-        no = stripped.count("\n", 0, m.start()) + 1
+    strip = _Strip(text) if strip is None else strip
+    stripped = strip()
+    line = _line_counter(stripped)
+    for m in strip.words()[FORBIDDEN_IN_PROOFS]:
         word = " ".join(m.group().split())
-        out.append(Finding("proofs", "%s:%d" % (where, no), "%r is not allowed in a proof" % word))
-    for m in NOTE_ATTRIBUTE.finditer(stripped):
-        no = stripped.count("\n", 0, m.start()) + 1
-        out.append(Finding("proofs", "%s:%d" % (where, no), "the attribute %r is not allowed in a proof" % m.group(1)))
-    out += (_assumptions_outside_sections(stripped, where) + _lexer_doubts(text, stripped, where)
-            + _file_commands(stripped, where, "proofs", "a proof"))
-    return out + scan_wall_clock(text, where, stripped)
+        out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "%r is not allowed in a proof" % word))
+    note = _line_counter(stripped)
+    for m in NOTE_ATTRIBUTE.finditer(stripped) if "#[" in stripped else ():
+        out.append(Finding("proofs", "%s:%d" % (where, note(m.start())),
+                           "the attribute %r is not allowed in a proof" % m.group(1)))
+    out += (_assumptions_outside_sections(strip, where) + _lexer_doubts(strip, where)
+            + _file_commands(strip, where, "proofs", "a proof"))
+    return out + scan_wall_clock(text, where, strip=strip)
 
 
 # A proof file's licence lines (NOTICE; docs/adding-a-proof.md, requirement 7) open it, in its first HEADER_LINES
@@ -1497,8 +1827,18 @@ def scan_licence(text, where, targets, licence=None, private=None):
     lines = text.split("\n", HEADER_LINES)
     head = "\n".join(lines[:HEADER_LINES])
     rest = lines[HEADER_LINES] if len(lines) > HEADER_LINES else ""
-    # a plain search first: most files have none (lower: a changed copyright line may spell the name in any case)
-    low = rest.lower()
+    # a plain search first: most files have none (lower: a changed copyright line may spell the name in any case).  The
+    # two words are ASCII, hold no k and end in no i; and str.lower() gives an ASCII character for a character that is
+    # not ASCII in two cases alone (ReferenceRules.test_scan_licence of test_lint_equivalence holds them): the Kelvin
+    # sign, a k, and `İ`, an i and then a combining dot, which is not ASCII (a capital sigma's lowering reads its
+    # neighbours, and is Greek either way).  So a word's match in rest.lower() is the lowering of a run of rest's ASCII
+    # characters (the Kelvin sign's k is in neither word, and the i of `İ`, which the dot follows, could only end one),
+    # and the word stands in rest.lower() just where it stands in the lowering of rest with each other character
+    # written as a `?`, which is in neither word.  That ASCII copy of a text that is not ASCII lowers several times
+    # faster than the text itself, which str.lower() reads a character at a time; an ASCII text lowers as it is.  (re,
+    # with each letter as a class of its two cases or with re.I in ASCII, would copy nothing, but it searches a text
+    # several times slower than a copy lowers and `in` searches it.)
+    low = (rest if rest.isascii() else rest.encode("ascii", "replace").decode("ascii")).lower()
     if "SPDX-License-Identifier" in rest or "anthropic" in low or _PRIVATE_MARK in low:
         late = _LICENCE_LINE.search(text, len(head) + 1)
         if late:
@@ -1659,12 +1999,14 @@ def _expression(tag):
 _PROJECT_PREFILTER = re.compile(r"\b(?:Load|Cd|Dependency)\b")
 
 
-def scan_project_rocq(text, where):
+def scan_project_rocq(text, where, *, strip=None):
     """A generated Rocq file of projects/ reads no file while it compiles (generate --check holds it to its
-    rendering; this says why, if the rendering ever does).  The ReadFile commands are left to the generator."""
+    rendering; this says why, if the rendering ever does).  The ReadFile commands are left to the generator.  strip:
+    the text's _Strip, which scan_file shares among the rules that read the text stripped (None: one of its own)."""
     if not _PROJECT_PREFILTER.search(text):
         return []
-    return _file_commands(rocq.strip(text), where, "proofs", "a file of projects/")
+    strip = _Strip(text) if strip is None else strip
+    return _file_commands(strip, where, "proofs", "a file of projects/")
 
 
 # The build files oft check builds a fuzz target's proofs from, in either layout: the statement folder's dune, which is
@@ -1883,15 +2225,15 @@ def _decimal_value(m):
     return value if value < 2 ** 64 else None
 
 
-def scan_contract(text, where, builds):
+def scan_contract(text, where, builds, *, strip=None):
     """contract-literals.  The findings on the contract file `text` at `where` of a fuzz target with symbol facts,
     builds ({build: build_symbols of its fact, or None for one that does not load}): each numeral, hexadecimal or
     decimal, whose value an allocated section of one of the builds holds, an address, which a rebuild moves and
     Symbols.v names; and
     each reference to Symbols.v (symbols.reference), read as the whole name Rocq reads, that the build's module does
     not define, so that a function the build lost (inlined, merged) is named before any compile (spec R3).  Comments
-    and strings do not count (rocq.strip)."""
-    stripped = rocq.strip(text)
+    and strings do not count (rocq.strip).  strip: as scan_wall_clock takes it."""
+    stripped = (_Strip(text) if strip is None else strip)()
     out = []
     for numeral, value_of in ((_HEX, _hex_value), (_DECIMAL, _decimal_value)):
         for m in numeral.finditer(stripped):
@@ -2128,6 +2470,7 @@ LINKS_ALLOWED = "dev/stream/lane/"
 # anywhere under it (its tools check's REFUSED_FILE_PATTERNS and REFUSED_DIR_PATTERNS), and
 # `__pycache__` stays a finding here whatever directory it is in.
 DERIVED_ALLOWED = LINKS_ALLOWED
+DERIVED_FILE = "a derived file (.vo, .hex, .pyc, ...): these are never stored"
 
 
 # What `index_files` answers when it asked git and git could not answer, which is neither "the index holds it"
@@ -2256,10 +2599,6 @@ def _link_refusal(full, rel, indexed):
 # call, which holds the jobs of a half of a run on the shared Rocq build service.  Here first, since pr.yml lints a
 # change by its base's rules; a release carries it, as it carries pr.yml, which calls it.  It is named by its exact
 # path, so a neighbour gets no class.
-# And .github/workflows/gateway-model-group.yml, which Dispatch issue OSSV-498 adds: a workflow that pr.yml calls,
-# which holds the model gateway's formal model's jobs of a merge queue group.  Here first, since pr.yml lints a change
-# by its base's rules; a release carries it, as it carries pr.yml, which calls it.  It is named by its exact path, so
-# a neighbour gets no class.
 # And .github/workflows/search-rows-rocq.yml, which Dispatch issue OSSV-464 adds: a workflow that pr.yml calls, which
 # holds the compiled rows' test job.  Here first, since pr.yml lints a change by its base's rules; a release carries it,
 # as it carries pr.yml, which calls it.  It is named by its exact path, so a neighbour gets no class.
@@ -2307,7 +2646,6 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/workflows/workflow-size.yml",
                   ".github/scripts/pr/check-build-files.sh",
                   ".github/scripts/pr/lint-left-out.sh",
-                  ".github/scripts/pr/lint-since.sh",
                   ".github/scripts/pr/lint-strip.sh",
                   ".github/scripts/pr/lps-pin-labels.sh",
                   ".github/scripts/pr/lps-pin-manifest.sh",
@@ -2322,11 +2660,9 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/stream-tools-pins.sh",
                   ".github/scripts/pr/plan.sh",
                   ".github/scripts/pr/plan-fork-drafts.sh",
-                  ".github/scripts/pr/plan-lint-record-key.sh",
                   ".github/scripts/pr/lint-ledger.sh",
                   ".github/scripts/pr/lint.sh",
                   ".github/scripts/pr/lint-binscan.sh",
-                  ".github/scripts/pr/lint-record.sh",
                   ".github/scripts/pr/lint-render.sh",
                   ".github/scripts/pr/check-dependencies.sh",
                   ".github/scripts/pr/check-statements.sh",
@@ -2345,7 +2681,6 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/unread-tables-ratchet.sh",
                   ".github/repo-pair-import-paths",
                   ".github/workflows/service.yml",
-                  ".github/workflows/gateway-model-group.yml",
                   ".github/workflows/search-rows-rocq.yml",
                   ".github/workflows/pr-check.yml",
                   ".github/workflows/pr-after-lint.yml",
@@ -2397,6 +2732,11 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # dev/gateway-model/, the model gateway's formal model (OSSV-498): Rocq definitions and an extracted checker that no
 # checker unit reads and its own build script builds, which no release carries, so the cut removes it whole and no
 # unit's key moves; and .github/workflows/gateway-model.yml, the workflow that builds and checks it.
+# And .github/workflows/gateway-model-group.yml, which Dispatch issue OSSV-498 adds: a workflow that pr.yml calls,
+# which holds the model gateway's formal model's jobs of a merge queue group.  Here first, since pr.yml lints a change
+# by its base's rules.  No release carries it: the cut removes it, and pr.yml's job gateway_model, which calls it, and
+# each line of pr.yml that names that job are in marked blocks that the cut takes out (OSSV-1046).  It is named by its
+# exact path, so a neighbour gets no class.
 # dev/evals/, the tools that run this repository's evals (OSSV-643: dev/evals/paired-run/, the runner and the
 # sandbox of a paired run), which no check opens and no release carries, so the cut removes it whole and no unit's
 # key moves; and .github/workflows/paired-run.yml, the workflow that runs the paired run's tests.
@@ -2448,6 +2788,10 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # .github/workflows/dequeued.yml, which the pull request of Dispatch issue INFRA-5358 adds: on pull_request_target's
 # `dequeued`, it cancels the pr.yml runs of the merge queue groups a pull request left.  The public repository has no
 # merge queue, so no release carries it; it is here first, since pr.yml lints a change by its base's rules.
+# .github/workflows/enroll-push.yml, which the pull request of Dispatch issue OSSV-1027 adds: on a push to an enroll/<p>
+# branch, or to a build-only/<p>/input-row-<...> branch, it starts enroll-build.yml for that project's image build.  It
+# runs in this repository alone, so no release carries it; it is here first, since pr.yml lints a change by its base's
+# rules.  It is named by its exact path, so a neighbour gets no class.
 # .github/README.md, the page GitHub shows on this repository's front page in place of the root README.md, which
 # OSSV-668 stops committing: here first, since pr.yml lints a change by its base's rules.  It is internal, so the cut
 # removes it, and a release's front page is its own rendered README.md.  It is named by its exact path.
@@ -2468,7 +2812,8 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # repository's own account (OSSV-464): only this repository publishes them, so the cut removes it too.
 LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
                       "dev/enroll/**", ".github/rekey-window", "dev/gateway-model/**",
-                      ".github/workflows/gateway-model.yml", "dev/evals/**", ".github/workflows/paired-run.yml",
+                      ".github/workflows/gateway-model.yml", ".github/workflows/gateway-model-group.yml",
+                      "dev/evals/**", ".github/workflows/paired-run.yml",
                       "repo-pairs/**", ".github/workflows/repo-pair-export.yml",
                       ".github/workflows/repo-pair-import.yml", ".github/workflows/repo-pair-preview.yml",
                       ".github/workflows/repo-pair-scan.yml", ".github/workflows/maintainer-holds.yml",
@@ -2478,7 +2823,8 @@ LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
                       ".github/workflows/ci-review.yaml", ".github/ci-review.md",
                       ".github/workflows/platform-release.yml", ".github/workflows/held-refscan.yml",
                       ".github/workflows/held-content-private.yml", ".github/workflows/verdicts.yml",
-                      ".github/workflows/rocq-dev.yml", ".github/workflows/dequeued.yml", ".github/README.md",
+                      ".github/workflows/rocq-dev.yml", ".github/workflows/dequeued.yml",
+                      ".github/workflows/enroll-push.yml", ".github/README.md",
                       ".github/workflows/candidate.yml", ".github/actions/check-route/action.yml",
                       ".github/scripts/pr/stream-tools-test-blobs.sh")
 
@@ -2493,8 +2839,22 @@ def classify_path(rel):
             + [("internal", p, b) for p in LINT_ONLY_INTERNAL if (b := paths.match(p, rel)) is not None])
 
 
+@functools.lru_cache(maxsize=1)
+def _internal_firsts():
+    """The first segments of the entries of PATHS_INTERNAL and of the patterns of LINT_ONLY_INTERNAL, each a literal
+    that a path under it, or the path itself, starts with (paths.is_internal compares an entry as a string, and
+    paths.match a literal segment as itself); None when one of them has a placeholder ({) or a glob (*, ?, [) there,
+    which another first segment can match."""
+    firsts = frozenset(p.split("/", 1)[0] for p in PATHS_INTERNAL + LINT_ONLY_INTERNAL)
+    return None if any(c in first for first in firsts for c in "{*?[") else firsts
+
+
 def is_internal(rel):
-    """paths.is_internal, or a path of LINT_ONLY_INTERNAL: what only this repository has, which no release carries."""
+    """paths.is_internal, or a path of LINT_ONLY_INTERNAL: what only this repository has, which no release carries.  A
+    path whose first segment is none of theirs (_internal_firsts) is neither, and takes no further test."""
+    firsts = _internal_firsts()
+    if firsts is not None and rel.split("/", 1)[0] not in firsts:
+        return False
     return paths.is_internal(rel) or any(paths.match(p, rel) is not None for p in LINT_ONLY_INTERNAL)
 
 
@@ -2507,31 +2867,72 @@ def _secret_only(rel):
     return is_internal(rel) and not rel.startswith(paths.INTERNAL_DIRS)
 
 
-def check_paths(tree, files, unread=(), links=None):
+def check_paths(tree, files, unread=(), links=None, *, jobs=1, read=None):
     """paths, path by path: each file's name, and the bytes of each file on disk.  unread: the tracked files a sparse
     checkout leaves off disk (left_out).  Their names are judged as every other file's (pattern, project, harness,
     statement), so a stray path under a proof library still fails; their bytes are not read, and a symbolic link
     among them is a finding, since its target cannot be judged.  links: the paths of unread that git's index holds as
     symbolic links (index_links), or None to ask git here; a per-project run takes them from its input file.
-    pr.yml's pull-request lint takes such a checkout (lint_files_left_out) only when it reads only the changed files,
-    and the lint job then checks out each left-out file that changed: a file still left out did not change, and keeps
-    the verdict its bytes had there.  The merge queue's lint reads the whole tree.  Each finding names its path, so a
-    run gives it to the part of that path's project (project_of).  The rules over every name of the tree are
-    check_tree_paths', and the size of each proof folder is check_proof_folders'."""
-    out = []
+    pr.yml's lint takes such a checkout (lint_files_left_out) where its plan answers so (tools/oft/README.md, the lint
+    job), and the lint job then checks out each left-out file that changed: a file still left out did not change, and
+    keeps the verdict its bytes had there.  whole_tree_lint reads every file in every merge queue group.  read: whether
+    the per-file rules read a path (_run's read: under --changed-only, the files that differ from its BASE, or every
+    file), or None for every path.  Each path gets its name checks (a derived file's too, which reads the name alone, on
+    each path that is a regular file on disk), and its bytes are read where read admits it, and for each path under
+    LINKS_ALLOWED, since a lane link's verdict reads its target, and each path under the classifier/ folder of a
+    directory whose proof.yaml read admits (one the change deletes too), since that file says whether the path is the
+    program it pins (classifier.elf, which is always under classifier/: schemas/proof.yaml), whose SHA-256 it then
+    checks, or an ELF file or a NUL byte no proof pins.  Under --changed-only the byte checks so read every path under
+    dev/stream/lane/ and each path under the classifier/ folder of a changed proof.yaml, not only the scope; that is
+    wider than the "only" of Dispatch issue OSSV-1032's spec, so no verdict is lost, and its plan's W2 chose it.  So
+    --changed-only may leave the bytes of an unchanged file unread, which is sound since a lint of the whole tree reads
+    every byte in every merge group (pr.yml's whole_tree_lint, pull request #2869, which its required job judges;
+    decision 3 of Dispatch issue OSSV-1029).  jobs: the processes that judge the paths (forked_map); the findings, in
+    the order of the paths, do not depend on it.  Each finding names its path, so a run gives it to the part of that
+    path's project (project_of).  The rules over every name of the tree are check_tree_paths', and the size of each
+    proof folder is check_proof_folders'."""
     programs = classifier_programs(tree)
-    # git's index, read only for a link where links are allowed: _link_refusal reads it there alone
-    indexed, asked = None, False
     unread = {rel for rel in unread if not paths.ignored(rel)}
     links = index_links(tree.path(""), unread) if links is None else links
-    # the files the patch entries of each project name, in its patches folder (facts.Project.patch_path), as needed
+    rels = sorted(set(files) | unread)
+    # git's index, read here before the workers fork, where a path whose bytes are read is under LINKS_ALLOWED: there
+    # alone _link_refusal reads it, and each link then reads the same one.  Those paths sort together, from
+    # LINKS_ALLOWED on.
+    lane = bisect.bisect_left(rels, LINKS_ALLOWED)
+    while lane < len(rels) and rels[lane] in unread and rels[lane].startswith(LINKS_ALLOWED):
+        lane += 1
+    indexed = index_files(tree.path("")) if lane < len(rels) and rels[lane].startswith(LINKS_ALLOWED) else None
+    # the files the patch entries of each project name, in its patches folder (facts.Project.patch_path), as needed:
+    # each process fills its own
     entry_files = {}
-    for rel in sorted(set(files) | unread):
+
+    def bytes_read(rel):
+        if read is None or rel.startswith(LINKS_ALLOWED) or read(rel):
+            return True
+        # a path under the classifier/ folder of a directory whose proof.yaml read admits, a deleted one too: every
+        # program a proof.yaml pins is such a path (a classifier.elf with a `.`, a `..` or an empty part names no path
+        # of the tree)
+        at = rel.find("/classifier/")
+        while at >= 0:
+            if read(rel[:at] + "/proof.yaml"):
+                return True
+            at = rel.find("/classifier/", at + 1)
+        return False
+
+    def derived(rel):
+        """Whether rel names a derived file where none may be: a check of the name alone, so check_paths gives it to
+        every path that is a regular file on disk, read admits its bytes or not (every path keeps its name checks:
+        decision D-A of Dispatch issue OSSV-1032, condition 1)."""
+        return rel.endswith(DERIVED_SUFFIXES) and not rel.startswith(DERIVED_ALLOWED) or "__pycache__" in rel.split("/")
+
+    def one(rel):
+        """The findings of the path rel, in their order."""
+        out = []
         if QUOTED_NAME.search(rel):
             # git lists such a name quoted (even with core.quotePath=false), and the changed-path list CI reads
             # (pr.yml, check_changes, oft plan) holds it in that form: no path pattern can judge it
             out.append(Finding("paths", rel, "a name with a '\"', a '\\' or a control character"))
-            continue
+            return out
         if os.path.basename(rel) == ".gitattributes" and rel != ".gitattributes":
             # It sets how git checks out the files under it, so their bytes on disk, which the text rules read, can
             # differ from their blobs (a working-tree-encoding hides a file's text).  The top one alone is allowed, and
@@ -2542,18 +2943,18 @@ def check_paths(tree, files, unread=(), links=None):
         if len(m) != 1:
             out.append(Finding("paths", rel, "matches no path pattern" if not m else
                                "matches %d path patterns: %s" % (len(m), [x[1] for x in m])))
-            continue
+            return out
         cls, pat, b = m[0]
         p = b.get("project")
         if p is not None and p not in tree.projects:
             out.append(Finding("paths", rel, "no project %r" % p))
-            continue
+            return out
         h = b.get("harness")
         if h is not None:
             proj = tree.projects[p]
             if h not in proj.harnesses:
                 out.append(Finding("paths", rel, "no included harness %r in %s" % (h, p)))
-                continue
+                return out
             s = b.get("statement")
             if s is not None and s not in proj.harnesses[h].statements:
                 out.append(Finding("paths", rel, "no statement %r" % s))
@@ -2575,25 +2976,28 @@ def check_paths(tree, files, unread=(), links=None):
             if rel in links:
                 out.append(Finding("paths", rel, "a symbolic link this sparse checkout leaves out: its target is not "
                                    "judged here"))
-            continue
+            return out
+        if not bytes_read(rel):
+            # its bytes are left unread: of the checks below only the derived file's runs (it reads the name alone),
+            # on a regular file as below
+            if derived(rel) and stat.S_ISREG(os.lstat(tree.path(rel)).st_mode):
+                out.append(Finding("paths", rel, DERIVED_FILE))
+            return out
         full = tree.path(rel)
         st = os.lstat(full)
         if stat.S_ISLNK(st.st_mode):
-            if not asked and rel.startswith(LINKS_ALLOWED):
-                indexed, asked = index_files(tree.path("")), True
             refusal = _link_refusal(full, rel, indexed)
             if refusal is not None:
                 out.append(Finding("paths", rel, refusal))
-            continue
+            return out
         if not stat.S_ISREG(st.st_mode):
             out.append(Finding("paths", rel, "not a regular file"))
-            continue
+            return out
         size, cap = st.st_size, facts.file_cap(rel)
         if size > cap:
             out.append(Finding("paths", rel, "%d bytes, over the %d-byte cap" % (size, cap)))
-        derived = rel.endswith(DERIVED_SUFFIXES) and not rel.startswith(DERIVED_ALLOWED)
-        if derived or "__pycache__" in rel.split("/"):
-            out.append(Finding("paths", rel, "a derived file (.vo, .hex, .pyc, ...): these are never stored"))
+        if derived(rel):
+            out.append(Finding("paths", rel, DERIVED_FILE))
         try:
             with os.fdopen(facts.open_bounded(full, max(size, cap)), "rb") as f:
                 head = f.read(64)
@@ -2607,7 +3011,7 @@ def check_paths(tree, files, unread=(), links=None):
                         break
         except facts.BoundedFileError as e:
             out.append(Finding("paths", rel, str(e)))
-            continue
+            return out
         if digest is not None:
             if digest.hexdigest() != programs[rel][0]:
                 out.append(Finding("paths", rel, "a classifier program whose SHA-256 is not the classifier.sha256 of "
@@ -2625,7 +3029,8 @@ def check_paths(tree, files, unread=(), links=None):
             # a checkout in another encoding than the blob's hides a file's text from the text rules
             if "working-tree-encoding" in attributes:
                 out.append(Finding("paths", rel, "a working-tree-encoding"))
-    return out
+        return out
+    return [f for found in forked_map(one, rels, jobs, chunksize=PATHS_CHUNK) for f in found]
 
 
 def check_tree_paths(tree, files, unread=()):
@@ -3856,7 +4261,7 @@ def _logical_path(namespace, rel):
     return ".".join([names.rocq_harness(namespace, p, h)] + parts[3:])
 
 
-# where contracts._REQUIRE ends a Require sentence: a full stop before a blank or the end (not _SENTENCE_END's rule)
+# where contracts._REQUIRE ends a Require sentence: a full stop before a blank or the end (not _SENTENCE_DOT's rule)
 _REQUIRE_END = re.compile(r"\.(?=\s|\Z)")
 
 
@@ -3905,10 +4310,16 @@ def check_model_import(tree, files, scope=None, jobs=1):
     or of the fuzz target of such a unit beside a dot (`.curl`, `curl.`, `fuzz_bufq.`), each only as far as its last
     Require (_require_text).  A Require reaches a file of such a fuzz target only by a name that holds one of them as
     a part, but a partial name under <namespace> or <namespace>.Proofs alone (`From OSSVerify Require lib.X.`), which
-    Rocq looks up only in the libraries a compile maps, and for a fuzz target those are its own and the core's.  A
-    file over its cap, or no regular file, is not read: check_paths reports it.  The files are read on up to jobs
-    processes (forked_map), as the per-file rules read theirs, and the findings come back in the order of the files,
-    so they do not depend on jobs.
+    Rocq looks up only in the libraries a compile maps, and for a fuzz target those are its own and the core's.  The
+    bytes are searched for each identifier alone first, and for its two dotted forms only where it is: each dotted
+    form holds the identifier, so the test holds on exactly the files that hold a dotted form, and a file that holds
+    no identifier is searched once for each, not twice.  A file over its cap, or no regular file, is not read:
+    check_paths reports it.  The files are read on up to jobs processes (forked_map), as the per-file rules read
+    theirs, and the findings come back in the order of the files, so they do not depend on jobs.  Each process
+    resolves a Require's (prefix, library) once a run (lookup), since a file asks about 17 times and most pairs come
+    again: contracts._libraries reads nothing but the pair and modules, which stays as it is for the run, and judge
+    only iterates over what it gives; a name that is the whole logical path of a file is found by that path (first),
+    not along every module of its last name.
 
     scope: the files whose bytes it reads, the per-file rules' scope of a --changed-only run (_run), or None for
     every file.  It resolves against the logical path of every file whatever the scope, but under --changed-only
@@ -3924,10 +4335,28 @@ def check_model_import(tree, files, scope=None, jobs=1):
     logical = {rel: m for rel, m in ((rel, _logical_path(tree.namespace, rel)) for rel in files if rel.endswith(".v"))
                if m is not None}
     modules = {}   # contracts._libraries's form: {last name: [(logical path, file)]}
+    first = {}     # {logical path: its first file in the order of logical, which is each list of modules' order}
     for rel, m in logical.items():
         modules.setdefault(m.rsplit(".", 1)[-1], []).append((m, rel))
+        first.setdefault(m, rel)
     idents = {names.ident(part) for u in own for part in u.split("/")}
-    needles = [n.encode() for i in sorted(idents) for n in ("." + i, i + ".")]
+    # (identifier, `.` + identifier, identifier + `.`), as bytes, of each identifier
+    needles = [(i.encode(), ("." + i).encode(), (i + ".").encode()) for i in sorted(idents)]
+
+    # This run's, made at each call: a run in the same process (as the tests make) can have another tree's modules.
+    # A forked worker starts with the parent's, empty, and fills its own.
+    @functools.lru_cache(maxsize=None)
+    def lookup(prefix, library):
+        """contracts._libraries(modules, prefix, library), as a tuple, which no caller can change.  When the whole
+        name (prefix.library, or library with no prefix) is the logical path of a file, it is first[whole] alone, as
+        _libraries gives it: the whole name's last part is library's, so every file of that path is in the one list
+        _libraries walks, in the order of logical as in first, and _libraries returns the first of them alone as soon
+        as it meets it, whatever it met before."""
+        whole = library if prefix is None else prefix + "." + library
+        if whole in first:
+            return (first[whole],)
+        return tuple(contracts._libraries(modules, prefix, library))
+
     # (what the file is at, its model as model() with the checker that checks it, and its words, which name the file
     # that names the model) of a file of no fuzz target, and of each unit's
     home = (default, _model_words(release, release.where))
@@ -3947,7 +4376,7 @@ def check_model_import(tree, files, scope=None, jobs=1):
             data = facts.read_bounded(tree.path(rel), facts.file_cap(rel))
         except facts.BoundedFileError:
             return []
-        if unit not in own and not any(n in data for n in needles):
+        if unit not in own and not any(i in data and (left in data or right in data) for i, left, right in needles):
             return []
         stripped = _require_text(data.decode("utf-8", "replace"))
         if stripped is None:
@@ -3956,13 +4385,13 @@ def check_model_import(tree, files, scope=None, jobs=1):
         for req, _words, libraries in contracts._requires(stripped):
             prefix = req.group(1)
             for library in libraries:
-                for d in contracts._libraries(modules, prefix, library):
+                for d in lookup(prefix, library):
                     if d == rel or d in named or (prefix is None and logical[d] != library):
                         continue
                     named.add(d)
                     to = layout.unit_of(d)
                     if to is not None:
-                        theirs = at(d)
+                        theirs = placed.get(to)   # at(d), whose unit is to
                         if to == unit or theirs is None or theirs[0] == mine[0]:
                             continue
                         why = ("a file of %s, which is at %s" % (to, theirs[1]),
@@ -4884,18 +5313,21 @@ def scan_namespace(text, rel, tree):
 
 # --------------------------------------------------------------------- run
 
-def rule_texts(rel, text, own):
+def rule_texts(rel, text, own, *, strip=None):
     """What two per-file rules read of rel, whose text is text: (blanked, the text with its string literals blanked
     for a proof file that may hold an address or a link, else None; the text the link rule reads (scan_links), None
     where it reads none; the text the read-from rule reads (scan_read_from), None where it reads none).  own:
-    oss_verify_sources.  scan_file reads rel so, and write_inputs asks the same of a project's files."""
+    oss_verify_sources.  scan_file reads rel so, and write_inputs asks the same of a project's files.  strip: as
+    scan_wall_clock takes it."""
     src = verbatim(rel, text)
     proof_v = proof_rocq(rel)
     # In a proof, a string literal holds encoded data whose random byte runs can take the shape of an address or a
-    # link: the e-mail and link checks read the file with string literals blanked (comments are still read).
+    # link: the e-mail and link checks read the file with string literals blanked (comments are still read).  Each
+    # search runs only where it can match: a URL holds `://`, an image of GHCR its prefix, an address `@`.
     blanked = None
-    if proof_v and (EMAIL.search(text) or URL.search(text) or GHCR.search(text)):
-        blanked = rocq.strip(text, comments=False)
+    if proof_v and ("://" in text and URL.search(text) or GHCR_PREFIX in text and GHCR.search(text)
+                    or _email_in(text)):
+        blanked = (_Strip(text) if strip is None else strip)(comments=False)
     # the link rule judges a link by what a reader's browser would open; no reader opens this directory's text
     # (internal_only), and its lock file pins every package by its URL
     links = None
@@ -4942,11 +5374,17 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
     own_source = oss_verify_source(own, rel)
     port_text = port_record(rel)
     proof_v = proof_rocq(rel)
-    blanked, link_text, read_from_text = rule_texts(rel, text, own)
+    # the text stripped, in each variant a rule asks for, lexed once for them all
+    strip = _Strip(text)
+    blanked, link_text, read_from_text = rule_texts(rel, text, own, strip=strip)
     # A third-party proof file's row of THIRD_PARTY decides, in one step, whether the file is under the row's licence
     # and which of its lines the private-data rule reads (_row_licence).  Every other rule reads it as any proof's.
     row = third_party.get(layout.canonical(rel)) if third_party and proof_v else None
     row_found, shapes_text, email_text, licence = _row_licence(root, rel, path, text, blanked, row)
+    if proof_v and blanked is None:
+        # rule_texts found no address in the text, so the e-mail check finds none in it (or in it with some lines
+        # blanked, _row_licence): it reads nothing
+        email_text = ""
     library = _own_library(tree, rel, text)
     out += scan_shapes(shapes_text, rel, source=src and not own_source, internal=inside, email_text=email_text,
                        internal_port_lines=_internal_port_lines(tree, rel, text),
@@ -4959,7 +5397,7 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
         out += scan_port_manifest(text, rel)
     bare = False
     if proof_v:
-        out += scan_proof(text, rel) + row_found
+        out += scan_proof(text, rel, strip=strip) + row_found
         if licence is not _REFUSED:
             out += scan_licence(text, rel, targets, licence, private)
         # a bare file of a private project with a NOTICE is a licence finding (scan_licence), not a count (bare_licence)
@@ -4969,13 +5407,13 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
             out += scan_read_from(read_from_text, rel, tree)
         builds = None if contracts is None or not CONTRACT_FILE.match(rel) else contracts.get(unit)
         if builds:
-            out += scan_contract(text, rel, builds)
+            out += scan_contract(text, rel, builds, strip=strip)
     elif rel.startswith("projects/") and rel.endswith(".v"):
-        out += scan_project_rocq(text, rel)
+        out += scan_project_rocq(text, rel, strip=strip)
     if BUILD_FILE.fullmatch(rel):
         out += scan_build_file(text, rel)
     if not proof_v and wall_clock_scanned(rel):
-        out += scan_wall_clock(text, rel)
+        out += scan_wall_clock(text, rel, strip=strip)
     return out, True, bare
 
 
@@ -5716,11 +6154,19 @@ def run(root, changed=None, pr_kind=None, base=None, skeleton=False, release=Fal
     over every file when one that a verdict may read differs from it
     (read_by_every_verdict) or the code running this lint does
     (running_tools), and says so on stderr; the rules over the whole tree
-    still run.  root must then be the top of a git checkout and BASE a commit
+    still run, but the byte checks of paths read the files the per-file
+    rules read, each path under LINKS_ALLOWED (a lane link's target) and each
+    path under the classifier/ folder of a directory whose proof.yaml they
+    read, a deleted one too (that file says whether the path is the program
+    it pins), while every path keeps its name checks (check_paths): sound
+    since a lint of the whole tree reads every byte in every merge group
+    (pr.yml's whole_tree_lint, pull request #2869, which its required job
+    judges; decision 3 of Dispatch issue OSSV-1029).  root must then be the
+    top of a git checkout and BASE a commit
     of it (ChangedOnlyError).  The per-file text rules read an internal path
     (is_internal), which no release carries, for secrets alone
     (scan_internal_secrets).  jobs: how many processes run the text rules
-    (default: default_jobs(), bounded by the CPUs
+    and check_paths (default: default_jobs(), bounded by the CPUs
     and the memory available, for at least PARALLEL_FILES files to read);
     the findings do not depend on it.  max_rss_gib: the resident memory each
     process of the run may hold (None: no bound); one that holds more stops
@@ -5858,8 +6304,36 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
                                    % ("no project" if key is None else "project %s" % key, f))
             found.append((part, f))
 
+    scope = None   # the files the per-file rules read in the whole run and the cross-project mode: None for every one
+    every_file = []
+    if since is not None:
+        # a file's verdict reads the facts, the findings and the lint exceptions (the links they record, the sources
+        # that are OSS Verify's own, the projects a finding holds back, the findings an entry clears), and is made by
+        # the running code: a change to one can change the verdict on a file that did not change, so then every
+        # file is read (said on stderr below, where the run has always said it)
+        every_file = _reads_every_file(root, since)
+        scope = None if every_file else since
+    # each part's scope (_Part.scope), known before check_paths, whose byte checks read the files the per-file rules
+    # read: the run's in the whole run and the cross-project mode, its input file's in the per-project mode
+    if given is None:
+        scopes = dict.fromkeys(keys, scope)
+    else:
+        context = {p: _given_part(data) for p, data in given.items()}
+        scopes = {p: part.scope for p, part in context.items()}
+
+    def read(rel):   # whether the per-file rules read rel: every file of its part, or those its part's scope names
+        # a path that is no file of the tree (one the change deletes, which check_paths asks of) is its project's
+        # (project_of), and a part this run does not have reads nothing
+        part_scope = scopes.get(owner[rel] if rel in owner else project_of(rel), ())
+        return part_scope is None or rel in part_scope
     links = None if given is None else {rel for data in given.values() for rel in data["unread_links"]}
-    found += [(project_of(f.where), f) for f in check_paths(tree, mine, mine_unread, links)]
+    # check_paths' processes: --jobs, else default_jobs() for at least PARALLEL_FILES paths (every path gets its name
+    # checks, whatever the per-file rules read), with no line on stderr
+    paths_jobs = (jobs if jobs is not None else default_jobs() if len(mine) + len(mine_unread) >= PARALLEL_FILES
+                  else 1)
+    check_rss()   # before check_paths' workers fork: each starts with what this process holds
+    found += [(project_of(f.where), f) for f in check_paths(tree, mine, mine_unread, links, jobs=paths_jobs,
+                                                            read=read)]
     if cross_part:
         add(None, check_tree_paths(tree, files, unread))
     if per_project:
@@ -5900,20 +6374,11 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
                     reader.close()
     if cross_part and changed is not None:
         add(None, check_changes(tree, changed, pr_kind or "maintainer", base))
-    scope = None   # the files the per-file rules read in the whole run and the cross-project mode: None for every one
-    if since is not None:
-        # a file's verdict reads the facts, the findings and the lint exceptions (the links they record, the sources
-        # that are OSS Verify's own, the projects a finding holds back, the findings an entry clears), and is made by
-        # the running code: a change to one can change the verdict on a file that did not change, so then every
-        # file is read
-        every_file = _reads_every_file(root, since)
-        if every_file:
-            what = every_file[0] if len(every_file) == 1 else "%s and %d more" % (every_file[0], len(every_file) - 1)
-            print("oft lint --changed-only: %s changed, and the verdict on a file that did not change can depend on "
-                  "%s: the per-file rules read every file" % (what, "it" if len(every_file) == 1 else "them"),
-                  file=sys.stderr)
-        else:
-            scope = since
+    if every_file:
+        what = every_file[0] if len(every_file) == 1 else "%s and %d more" % (every_file[0], len(every_file) - 1)
+        print("oft lint --changed-only: %s changed, and the verdict on a file that did not change can depend on "
+              "%s: the per-file rules read every file" % (what, "it" if len(every_file) == 1 else "them"),
+              file=sys.stderr)
     if cross_part and changed is not None:
         # what the change touches, of the files the per-file rules read, as the release cut's search reads it
         add(None, check_held(root, tree, changed, unread, since, scope, changed_only, jobs))
@@ -5929,7 +6394,7 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
             p = _entry_project(e)
             entries[p if p in every else None].append((i, e))
         named, edits_exceptions, proof_change = change_units(changed, base_entries)
-        context = {k: _live_part(entries[k], proof_change, base_entries, scope, canonical, unread_units)
+        context = {k: _live_part(entries[k], proof_change, base_entries, scopes[k], canonical, unread_units)
                    for k in keys}
         # the cross part, the one part that reads the date, runs its rules for the entries of every part
         # (_settle_late): so the date moves no subject's part, nor its input file
@@ -5941,19 +6406,15 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
             late=late, touched=pending_touched(late, named, edits_exceptions, base_entries))
         known, own, private = fact_urls(tree), oss_verify_sources(tree), private_projects(tree)
     else:
-        context = {p: _given_part(data) for p, data in given.items()}
         known = {u for data in given.values() for u in data["fact_urls"]}
         own = frozenset(s for data in given.values() for s in data["oss_verify_sources"])
         private = {p: data["private"] for p, data in given.items() if data["private"] is not None}
-    # the per-file text rules read an internal path for secrets alone (_secret_only, scan_internal_secrets, below)
-    internal = [rel for rel in mine if _secret_only(rel)]
-    secret_only = set(internal)
-
-    def read(rel):   # whether the per-file rules read rel: every file of its part, or those its part's scope names
-        part_scope = context[owner[rel]].scope
-        return part_scope is None or rel in part_scope
-    scanned = [rel for rel in mine if rel not in secret_only and read(rel)]
-    internal = [rel for rel in internal if read(rel)]
+    # the per-file text rules read an internal path for secrets alone (_secret_only, scan_internal_secrets, below);
+    # _secret_only asks only of the files they read
+    internal, scanned = [], []
+    for rel in mine:
+        if read(rel):
+            (internal if _secret_only(rel) else scanned).append(rel)
     if jobs is None:   # a run told --jobs knows its own number; one that chose it says so, on stderr (default_jobs)
         jobs = default_jobs(explain=True) if len(scanned) >= PARALLEL_FILES else 1
     if cross_part:
@@ -5981,7 +6442,8 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
     # smaller debt than there is.
     if bare and all(context[k].scope is None for k in keys):
         print(bare_report(bare), file=sys.stderr)
-    found += [(owner[_where_path(f.where)], f) for f in scan_internal_secrets(root, internal)]
+    check_rss()   # before the secret scan's workers fork: each starts with what this process holds
+    found += [(owner[_where_path(f.where)], f) for f in scan_internal_secrets(root, internal, jobs=jobs)]
     check_rss()
     # The canary: a whole tree always holds a text file, so none read back means the reading itself broke.  Under
     # --changed-only the files to read are the changed ones, and a change of binary files alone (a finding's

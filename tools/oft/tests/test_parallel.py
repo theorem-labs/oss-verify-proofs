@@ -1,17 +1,22 @@
-"""tools/oft/tests/parallel.py, the runner pr.yml's tests job uses: it never reports green while it ran less than
-`unittest discover` would have.  And the record its classes give, as the publishing tools' tests in that job and the
-inner runs of test_enroll_tools.py and test_budgetwit_tools.py give it: each case's id, outcome and seconds, or "not
-run" for a case a skip decorator skips."""
+"""tools/oft/tests/parallel.py, the runner pr.yml's test jobs use: it never reports green while it ran less than
+`unittest discover` would have, in each of the folders it takes, and it reports EnrollTools's test where the run of
+tools/enroll/tests stands in for that class.  With --weights it runs the heaviest classes in parts and the other
+classes of a module in groups, and with --leg one leg's share of those, and the legs together run each test exactly
+once.  And the record its classes give, as the inner runs of test_enroll_tools.py and test_budgetwit_tools.py give it:
+each case's id, outcome and seconds, or "not run" for a case a skip decorator skips."""
 import contextlib
 import io
 import json
+import math
 import os
 import re
 import subprocess
 import sys
 import tempfile
 import textwrap
+import types
 import unittest
+from unittest import mock
 
 from oft import yamlio
 from oft.tests import helpers, outcome_record, parallel
@@ -48,18 +53,8 @@ class Fails(unittest.TestCase):
     def test_it(self):
         self.fail("the probe's own " + "diagnostic")
 '''
+
 DIAGNOSTIC = "the probe's own diagnostic"
-
-#: a case that prints where its run imports from (sys.path), and each module of an oft package the run imported
-IMPORTS = '''
-import json
-import sys
-import unittest
-
-class Imports(unittest.TestCase):
-    def test_it(self):
-        print(json.dumps([sys.path, sorted(m for m in sys.modules if m.split(".")[0] == "oft")]))
-'''
 
 #: a case's line in unittest's list of durations (`--durations 0`) starts with its seconds
 SECONDS = r"[0-9]+\.[0-9]{3}s"
@@ -153,65 +148,193 @@ def passing(cls, n):
         cls, "".join("    def test_%d(self):\n        pass\n\n" % i for i in range(n)))
 
 
-class Runner(unittest.TestCase):
-    def run_over(self, modules, jobs=2, progress=None):
-        """parallel.run over a package of its own holding modules ({file name: source}): (its exit, its output).  The
-        line it writes as each class ends goes to progress, when it is given."""
-        with tempfile.TemporaryDirectory() as top:
-            pkg = os.path.join(top, "parallel_probe")
-            os.mkdir(pkg)
-            open(os.path.join(pkg, "__init__.py"), "w").close()
-            for name, source in modules.items():
-                with open(os.path.join(pkg, name), "w", encoding="utf-8") as f:
-                    f.write(textwrap.dedent(source))
-            out = io.StringIO()
-            try:
-                status = parallel.run(jobs=jobs, out=out, progress=io.StringIO() if progress is None else progress,
-                                      start=pkg, top=top)
-            finally:
-                # discovery imports the probe package into this process; the next test's package has the same name
-                # in another directory, which unittest refuses as "incorrectly imported"
-                for m in [m for m in sys.modules if m == "parallel_probe" or m.startswith("parallel_probe.")]:
-                    del sys.modules[m]
-            return status, out.getvalue()
+# a module whose one class skips itself in setUpClass, as tools/enroll/tests/test_go.py's GoEndToEnd does on a tree
+# with no Go build: unittest records one skip, in setUpClass's name, and runs neither of the class's tests
+SKIPS_IN_SET_UP_CLASS = '''
+import unittest
 
-    def test_every_class_passing_passes_with_discovery_s_count(self):
-        """The count `unittest discover` would report, and each case of the class with its id, its outcome and its
-        seconds, not its class's time alone: what a comparison of two runs reads case by case."""
-        status, out = self.run_over({"test_a.py": PASSING})
-        self.assertEqual(status, 0, out)
-        self.assertIn("ran 2 test(s) in 1 class(es)", out)
-        for name in ("test_one", "test_two"):
-            assert_recorded(self, out, "parallel_probe.test_a.Passes." + name)
+class GoLike(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise unittest.SkipTest("no Go build")
 
+    def test_one(self):
+        pass
+
+    def test_two(self):
+        pass
+'''
+
+# a module that skips itself in setUpModule: unittest records one skip, in setUpModule's name, and runs none of the
+# tests of its two classes
+SKIPS_IN_SET_UP_MODULE = '''
+import unittest
+
+def setUpModule():
+    raise unittest.SkipTest("no Go build")
+
+class NoGo(unittest.TestCase):
+    def test_one(self):
+        pass
+
+    def test_two(self):
+        pass
+
+class AlsoNoGo(unittest.TestCase):
+    def test_it(self):
+        pass
+'''
+
+# a module whose class has a second test in discovery's process and not in the class's own process (`--one` is on that
+# process's command line alone), which loads the class by its name: that process runs fewer tests than discovery
+# found, none of them failed or skipped
+SHRINKS = '''
+import sys
+import unittest
+
+class Shrinks(unittest.TestCase):
+    def test_one(self):
+        pass
+
+if "--one" not in sys.argv:
+    Shrinks.test_two = lambda self: None
+'''
+
+# The three kinds of folder the runner takes (parallel.SUITES), each laid out under a scratch root that stands for the
+# repository: a package, discovered from the folder above it, as tools/oft/tests is from tools/; and two folders that
+# are no package, each its own top and run from the root, as tools/enroll/tests and tools/publish/tests are.
+PACKAGE = "parallel_probe"
+FOLDERS = (PACKAGE, "tools/enroll/tests", "tools/publish/tests")
+
+# the line unittest's verbose output prints for EnrollTools's one test, with its outcome
+ENROLL_TOOLS_LINE = ("test_tools_enroll_tests_pass "
+                     "(oft.tests.test_enroll_tools.EnrollTools.test_tools_enroll_tests_pass) ... %s\n")
+
+
+def lay_out(root, folder, modules):
+    """folder under root, holding modules ({file name: source}), as the parallel.Suite that runs it as parallel.SUITES
+    runs its kind: PACKAGE discovered from root in this process's working directory, any other folder its own top, in
+    root."""
+    start = os.path.join(root, *folder.split("/"))
+    os.makedirs(start)
+    if folder == PACKAGE:
+        open(os.path.join(start, "__init__.py"), "w").close()
+    for name, source in modules.items():
+        with open(os.path.join(start, name), "w", encoding="utf-8") as f:
+            f.write(textwrap.dedent(source))
+    return parallel.Suite(start, root, None) if folder == PACKAGE else parallel.Suite(start, start, root)
+
+
+def ident(folder, name):
+    """The id unittest gives name, a module, class or test of folder: under the package's name in PACKAGE."""
+    return "%s.%s" % (PACKAGE, name) if folder == PACKAGE else name
+
+
+def failed(out):
+    """The lines of the runner's FAILED list in out, `FAILED (n):` and the ids after it (a worker's own output says
+    `FAILED (failures=1)`)."""
+    parts = re.split(r"\nFAILED \(\d+\):\n", out)
+    return parts[-1].splitlines() if len(parts) > 1 else []
+
+
+class Probe(unittest.TestCase):
+    def run_suites(self, root, suites, jobs=2, progress=None, **leg):
+        """parallel.run over suites, with root as the repository it names files from, and leg's keywords (leg,
+        weights): (its exit, its output).  The line it writes as each class ends goes to progress, when it is given."""
+        out = io.StringIO()
+        with mock.patch.object(parallel, "REPO", root):
+            status = parallel.run(jobs=jobs, out=out, progress=io.StringIO() if progress is None else progress,
+                                  suites=suites, **leg)
+        return status, out.getvalue()
+
+    def run_over(self, modules, folder=PACKAGE, jobs=2, progress=None):
+        """parallel.run over folder holding modules, under a root of its own: (its exit, its output).  The line it
+        writes as each class ends goes to progress, when it is given."""
+        with tempfile.TemporaryDirectory() as root:
+            return self.run_suites(root, [lay_out(root, folder, modules)], jobs=jobs, progress=progress)
+
+
+class Runner(Probe):
     def test_no_test_class_fails(self):
         """`unittest discover` exits 5 when no test ran; the runner fails too."""
         status, out = self.run_over({})
         self.assertEqual(status, 1, out)
         self.assertIn("no test class found", out)
 
-    def test_a_failing_test_fails_and_is_named(self):
-        status, out = self.run_over({"test_a.py": PASSING, "test_b.py": FAILS})
+    def test_a_folder_that_is_not_in_the_tree_fails(self):
+        with tempfile.TemporaryDirectory() as root:
+            start = os.path.join(root, "tools", "publish", "tests")
+            status, out = self.run_suites(root, [parallel.Suite(start, start, root)])
         self.assertEqual(status, 1, out)
-        self.assertIn("parallel_probe.test_b.Fails.test_it", out)
+        self.assertEqual(out, "tools/publish/tests: no such folder in this tree\n")
 
-    def test_a_module_that_cannot_be_imported_fails(self):
-        status, out = self.run_over({"test_a.py": PASSING, "test_b.py": "import no_such_module_anywhere\n"})
-        self.assertEqual(status, 1, out)
-        self.assertIn("parallel_probe.test_b", out)
+    def test_publish_tests_on_the_command_line_of_a_tree_without_it_is_a_usage_error(self):
+        """A release's tree has no tools/publish/tests, since its cut removes tools/publish/: there the FOLDER
+        publish/tests is a usage error, exit 2 with argparse's error line, before any run starts, where the test above's
+        folder that is not in the tree fails its run, exit 1 (parallel._folder says why)."""
+        with tempfile.TemporaryDirectory() as root:
+            gone = os.path.join(root, "tools", "publish", "tests")
+            with mock.patch.object(parallel, "REPO", root), mock.patch.object(parallel, "PUBLISH_TESTS", gone):
+                self.assertUsageError(["publish/tests"], "argument FOLDER: tools/publish/tests is not in this tree: "
+                                                         "the internal repository's alone")
 
-    def test_a_process_that_ends_with_status_0_and_no_report_fails(self):
-        """A test that calls os._exit(0) ends its process with status 0 and no report: a failure, not a pass."""
-        status, out = self.run_over({"test_a.py": PASSING, "test_b.py": '''
-            import os
-            import unittest
+    def assertUsageError(self, argv, refusal):
+        """parallel.main(argv) is refused as a usage error: exit 2, refusal as argparse's error line (the last it
+        writes to stderr), and no run started."""
+        with mock.patch.object(parallel, "run") as run, contextlib.redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit) as e:
+                parallel.main(argv)
+        self.assertEqual(e.exception.code, 2)
+        self.assertEqual(err.getvalue().splitlines()[-1:], ["oft.tests.parallel: error: " + refusal])
+        run.assert_not_called()
 
-            class Leaves(unittest.TestCase):
-                def test_it(self):
-                    os._exit(0)
-            '''})
-        self.assertEqual(status, 1, out)
-        self.assertIn("parallel_probe.test_b.Leaves (its process exited 0 and wrote no report", out)
+    def test_fewer_than_one_process_on_the_command_line_is_a_usage_error(self):
+        """--jobs is the size of the pool: none or a negative number of processes runs nothing, so the command line
+        is refused before any run starts, exit 2 (parallel._processes)."""
+        for jobs in ("0", "-1"):
+            with self.subTest(jobs=jobs):
+                self.assertUsageError(["--jobs=" + jobs], "argument --jobs: at least one process")
+
+    def test_a_folder_that_the_runner_does_not_take_on_the_command_line_is_a_usage_error(self):
+        """A FOLDER is one of parallel.SUITES' names; any other (a folder with no suite, or a suite's path in the tree
+        in place of its name) is refused before any run starts, exit 2, whatever else the command line names
+        (parallel._folder)."""
+        refusal = "argument FOLDER: not one of %s" % ", ".join(parallel.SUITES)
+        for folders in (["nope/tests"], ["tools/oft/tests"], ["oft/tests", "nope/tests"]):
+            with self.subTest(folders=folders):
+                self.assertUsageError(folders, refusal)
+
+    def test_a_leg_that_is_not_k_of_n_legs_on_the_command_line_is_a_usage_error(self):
+        """--leg is K/N with K from 0 to N - 1; any other text (a K as large as N, no legs, no slash, a K or an N that
+        is no integer, a K below 0) is refused before any run starts, exit 2 (parallel._leg)."""
+        for leg in ("3/2", "2/2", "0/0", "-1/2", "1", "x", "0/x", "/2"):
+            with self.subTest(leg=leg):
+                self.assertUsageError(["--leg=" + leg], "argument --leg: not K/N, a leg K from 0 to N - 1 of N legs")
+
+    def test_the_classes_with_the_most_tests_start_first_and_print_in_name_order(self):
+        def starts(name, tests):
+            return ("import unittest\n\nclass %s(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                    "        with open(%r, 'a') as f:\n            f.write('%s\\n')\n" % (name, log, name)
+                    + "".join("\n    def test_%d(self):\n        pass\n" % i for i in range(tests)))
+        with tempfile.TemporaryDirectory() as root:
+            log = os.path.join(root, "started")
+            suite = lay_out(root, PACKAGE, {"test_a.py": starts("A", 1), "test_b.py": starts("B", 3),
+                                            "test_c.py": starts("C", 2)})
+            status, out = self.run_suites(root, [suite], jobs=1)
+            with open(log, encoding="utf-8") as f:
+                started = f.read().split()
+        self.assertEqual(status, 0, out)
+        self.assertEqual(started, ["B", "C", "A"])
+        self.assertEqual([line.split(" (")[0] for line in out.splitlines() if line.startswith(PACKAGE + ".")],
+                         [PACKAGE + ".test_a.A", PACKAGE + ".test_b.B", PACKAGE + ".test_c.C"])
+
+    def test_a_worker_does_not_import_lint(self):
+        """Every worker imports this runner; lint takes about a second to import, and only the pool's default size
+        reads it."""
+        r = subprocess.run([sys.executable, "-B", "-c",
+                            "import sys, oft.tests.parallel; print('oft.lint' in sys.modules)"],
+                           cwd=parallel.TOOLS, capture_output=True, text=True)
+        self.assertEqual((r.returncode, r.stdout), (0, "False\n"), r.stderr)
 
     def test_the_classes_with_most_tests_start_first_and_print_in_name_order(self):
         """With one process at a time, the line each class writes as it ends gives the order the classes started in:
@@ -233,6 +356,969 @@ class Runner(unittest.TestCase):
         assert_recorded(self, out, "parallel_probe.test_a.Skips.test_skipped", "skipped 'not here'", "not run")
         assert_recorded(self, out, "parallel_probe.test_a.Skips.test_run")
         self.assertNotRegex(out, r"(?m)^%s +test_skipped " % SECONDS)
+
+
+class Bytecode(Probe):
+    """A process the runner starts writes Python's bytecode as the runner does: none under -B, which the process does
+    not inherit with the environment, and under PYTHONPYCACHEPREFIX alone, there and none beside a test (pr.yml's
+    test jobs run it that way)."""
+
+    def compiled(self, dont_write_bytecode, **env):
+        """parallel.run over a package whose test imports a module beside it, with this process's -B as given and
+        only env's of PYTHONDONTWRITEBYTECODE and PYTHONPYCACHEPREFIX: (its exit, its output, the .pyc files under
+        the package's root, the .pyc files under the folder PYTHONPYCACHEPREFIX names, by name)."""
+        flags = {k: getattr(sys.flags, k) for k in dir(sys.flags)
+                 if not k.startswith("_") and not callable(getattr(sys.flags, k))}
+        flags["dont_write_bytecode"] = dont_write_bytecode
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as cache:
+            suite = lay_out(root, PACKAGE, {"test_a.py": "from parallel_probe import helper\n" + PASSING,
+                                            "helper.py": "X = 1\n"})
+            env = {k: v.replace("CACHE", cache) for k, v in env.items()}
+            with mock.patch.dict(os.environ, env), mock.patch.object(sys, "flags", types.SimpleNamespace(**flags)):
+                for name in {"PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX"} - set(env):
+                    os.environ.pop(name, None)
+                status, out = self.run_suites(root, [suite])
+            beside = sorted(os.path.relpath(os.path.join(d, f), root)
+                            for d, _, fs in os.walk(root) for f in fs if f.endswith(".pyc"))
+            cached = sorted(f for _, _, fs in os.walk(cache) for f in fs if f.endswith(".pyc"))
+        return status, out, beside, cached
+
+    def test_under_minus_b_no_process_writes_bytecode(self):
+        status, out, beside, cached = self.compiled(True)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(beside, [])
+
+    def test_under_pycache_prefix_alone_the_processes_write_it_there_and_none_beside_a_test(self):
+        status, out, beside, cached = self.compiled(False, PYTHONPYCACHEPREFIX="CACHE")
+        self.assertEqual(status, 0, out)
+        self.assertEqual(beside, [])
+        tag = sys.implementation.cache_tag
+        for module in ("helper", "test_a"):
+            self.assertIn("%s.%s.pyc" % (module, tag), cached)
+
+
+class Folders(Probe):
+    """Each kind of folder, run as its own `unittest discover` runs it."""
+
+    def test_every_class_passing_passes_with_discovery_s_count(self):
+        """The count `unittest discover` would report, and each case of the class with its id, its outcome and its
+        seconds, not its class's time alone: what a comparison of two runs reads case by case."""
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_a.py": PASSING}, folder)
+                self.assertEqual(status, 0, out)
+                self.assertIn("ran 2 test(s) in 1 class(es)", out)
+                for name in ("test_one", "test_two"):
+                    assert_recorded(self, out, ident(folder, "test_a.Passes." + name))
+
+    def test_each_folder_s_tests_run_with_its_top_first_on_sys_path_and_in_its_working_directory(self):
+        for folder in FOLDERS:
+            with self.subTest(folder=folder), tempfile.TemporaryDirectory() as root:
+                suite = lay_out(root, folder, {})
+                with open(os.path.join(suite.start, "test_where.py"), "w", encoding="utf-8") as f:
+                    f.write("import os\nimport sys\nimport unittest\n\nclass Where(unittest.TestCase):\n"
+                            "    def test_it(self):\n        self.assertEqual(sys.path[0], %r)\n"
+                            "        self.assertEqual(os.path.realpath(os.getcwd()), os.path.realpath(%r))\n"
+                            % (suite.top, suite.cwd or os.getcwd()))
+                status, out = self.run_suites(root, [suite])
+                self.assertEqual(status, 0, out)
+
+    def test_a_failing_test_fails_and_is_named(self):
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_a.py": PASSING, "test_b.py": FAILING}, folder)
+                self.assertEqual(status, 1, out)
+                self.assertEqual(failed(out), ["    " + ident(folder, "test_b.Fails.test_it")])
+
+    def test_a_module_that_cannot_be_imported_fails_and_is_named_with_its_file(self):
+        """unittest's loader turns an ImportError into a failing test; any other error at import ends the worker
+        without a report.  Either way the summary names the module and its file, from the repository root."""
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_a.py": PASSING, "test_b.py": "import no_such_module_anywhere\n",
+                                             "test_c.py": "raise RuntimeError('at import')\n"}, folder)
+                self.assertEqual(status, 1, out)
+                self.assertEqual(failed(out), ["    %s (%s/test_b.py)" % (ident(folder, "test_b"), folder),
+                                               "    %s (%s/test_c.py)" % (ident(folder, "test_c"), folder)])
+
+    def test_a_process_that_ends_with_status_0_and_no_report_fails(self):
+        """A test that calls os._exit(0) ends its process with status 0 and no report: a failure, not a pass."""
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_a.py": PASSING, "test_b.py": '''
+                    import os
+                    import unittest
+
+                    class Leaves(unittest.TestCase):
+                        def test_it(self):
+                            os._exit(0)
+                    '''}, folder)
+                self.assertEqual(status, 1, out)
+                self.assertEqual(failed(out), ["    %s (its process exited 0 and wrote no report; see its output above)"
+                                               % ident(folder, "test_b.Leaves")])
+
+    def test_a_class_that_skips_itself_in_set_up_class_passes_with_its_tests_skipped(self):
+        """GoLike's setUpClass raises SkipTest, as tools/enroll/tests/test_go.py's GoEndToEnd does on a tree with no Go
+        build: unittest runs neither of its tests and records one skip, in setUpClass's name, and `unittest discover`
+        passes (OK (skipped=1)).  The runner passes too: its output says the skip, and its closing line counts the
+        class's 2 tests as run and skipped, beside Passes's 2."""
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_a.py": PASSING, "test_golike.py": SKIPS_IN_SET_UP_CLASS}, folder)
+                self.assertEqual(status, 0, out)
+                self.assertIn("\nsetUpClass (%s) ... skipped 'no Go build'\n" % ident(folder, "test_golike.GoLike"),
+                              out)
+                self.assertIn("\nran 4 test(s) in 2 class(es) over ", out)
+                self.assertIn(" (2 skipped)\nOK\n", out)
+                self.assertEqual(failed(out), [])
+
+    def test_a_module_that_skips_itself_in_set_up_module_passes_with_its_tests_skipped(self):
+        """test_nogo's setUpModule raises SkipTest: in the process of each of its two classes unittest runs none of the
+        class's tests and records one skip, in setUpModule's name.  The runner passes, says each skip, and counts the
+        module's 3 tests as run and skipped, beside Passes's 2."""
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_a.py": PASSING, "test_nogo.py": SKIPS_IN_SET_UP_MODULE}, folder)
+                self.assertEqual(status, 0, out)
+                self.assertEqual(out.count("\nsetUpModule (%s) ... skipped 'no Go build'\n" % ident(folder, "test_nogo")),
+                                 2, out)
+                self.assertIn("\nran 5 test(s) in 3 class(es) over ", out)
+                self.assertIn(" (3 skipped)\nOK\n", out)
+                self.assertEqual(failed(out), [])
+
+    def test_a_process_that_runs_fewer_tests_than_discovery_found_fails_beside_a_class_that_skipped_itself(self):
+        """Shrinks's process runs 1 of the 2 tests discovery found, none failed or skipped: the runner fails, naming the
+        class, while GoLike's skip beside it counts its 2 tests as skipped and names nothing."""
+        for folder in FOLDERS:
+            with self.subTest(folder=folder):
+                status, out = self.run_over({"test_golike.py": SKIPS_IN_SET_UP_CLASS, "test_b.py": SHRINKS}, folder)
+                self.assertEqual(status, 1, out)
+                self.assertEqual(failed(out), ["    %s (ran 1 of the 2 test(s) discovery found)"
+                                               % ident(folder, "test_b.Shrinks")])
+                self.assertIn("\nran 3 test(s) in 2 class(es) over ", out)
+                self.assertIn(" (2 skipped)\nFAILED (1):\n", out)
+
+
+class EnrollToolsReport(Probe):
+    """Where tools/enroll/tests is in the tree, its run reports EnrollTools's one test, and a run of tools/oft/tests
+    leaves the class to it; each case stands a folder of its own in for tools/enroll/tests."""
+
+    # a stand-in for EnrollTools in a run of the tools' tests, which skips where the folder is not, as that class does
+    STAND_IN = '''
+        import unittest
+
+        class EnrollTools(unittest.TestCase):
+            def test_tools_enroll_tests_pass(self):
+                self.skipTest("this tree has no tools/enroll/tests")
+        '''
+
+    def run_enroll(self, modules):
+        """parallel.run over a stand-in tools/enroll/tests holding modules: (its exit, its output)."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, "tools/enroll/tests", modules)
+            with mock.patch.object(parallel, "ENROLL_TESTS", suite.start):
+                return self.run_suites(root, [suite])
+
+    def run_tools_tests(self, enroll_tests):
+        """parallel.run over a stand-in tools/oft/tests holding a passing class and the stand-in EnrollTools, in a
+        tree with a stand-in tools/enroll/tests or not: (its exit, its output)."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, {"test_a.py": PASSING, "test_enroll_tools.py": self.STAND_IN})
+            enroll = os.path.join(root, "tools", "enroll", "tests")
+            if enroll_tests:
+                os.makedirs(enroll)
+            with mock.patch.object(parallel, "ENROLL_TESTS", enroll), \
+                    mock.patch.object(parallel, "ENROLL_TOOLS", PACKAGE + ".test_enroll_tools.EnrollTools"):
+                return self.run_suites(root, [suite])
+
+    def test_the_runner_reports_the_one_test_of_enroll_tools(self):
+        loaded = unittest.TestLoader().loadTestsFromName(parallel.ENROLL_TOOLS)
+        self.assertEqual([t.id() for t in loaded],
+                         ["oft.tests.test_enroll_tools.EnrollTools." + parallel.ENROLL_TOOLS_TEST])
+
+    def test_the_enroll_folder_s_run_reports_enroll_tools_passed_when_every_class_passed(self):
+        status, out = self.run_enroll({"test_a.py": PASSING, "test_b.py": PASSING})
+        self.assertEqual(status, 0, out)
+        self.assertIn("\n" + ENROLL_TOOLS_LINE % "ok", out)
+        self.assertIn("ran 5 test(s) in 3 class(es)", out)
+
+    def test_the_enroll_folder_s_run_reports_enroll_tools_failed_when_a_class_failed(self):
+        status, out = self.run_enroll({"test_a.py": PASSING, "test_b.py": FAILING})
+        self.assertEqual(status, 1, out)
+        self.assertIn("\n" + ENROLL_TOOLS_LINE % "FAIL", out)
+        self.assertEqual(failed(out), ["    test_b.Fails.test_it",
+                                       "    oft.tests.test_enroll_tools.EnrollTools.test_tools_enroll_tests_pass "
+                                       "(1 class(es) of tools/enroll/tests failed)"])
+
+    def test_the_tools_tests_leave_enroll_tools_to_the_enroll_folder_s_run_where_that_folder_is(self):
+        status, out = self.run_tools_tests(enroll_tests=True)
+        self.assertEqual(status, 0, out)
+        self.assertNotIn("test_tools_enroll_tests_pass", out)
+        self.assertIn("ran 2 test(s) in 1 class(es)", out)
+        self.assertIn("\n%s.test_enroll_tools.EnrollTools is left to the run of tools/enroll/tests, which reports its "
+                      "test in its place\n" % PACKAGE, out)
+
+    def test_the_tools_tests_run_enroll_tools_and_it_skips_where_the_enroll_folder_is_not(self):
+        status, out = self.run_tools_tests(enroll_tests=False)
+        self.assertEqual(status, 0, out)
+        self.assertIn("\ntest_tools_enroll_tests_pass (%s.test_enroll_tools.EnrollTools.test_tools_enroll_tests_pass) "
+                      "... skipped 'this tree has no tools/enroll/tests'\n" % PACKAGE, out)
+        self.assertIn("ran 3 test(s) in 2 class(es)", out)
+        self.assertIn("(1 skipped)", out)
+        self.assertNotIn("is left to the run of", out)
+
+    def test_a_leg_reports_enroll_tools_in_place_of_its_own_classes_of_the_enroll_folder_and_only_then(self):
+        """Each leg reports the class's test for the classes of tools/enroll/tests it ran; a leg that ran none of
+        them does not.  Here, with no weights, the tools' tests' class goes to leg 0 and the enroll folder's to leg
+        1, by name."""
+        with tempfile.TemporaryDirectory() as root:
+            tools = lay_out(root, PACKAGE, {"test_b.py": PASSING})
+            enroll = lay_out(root, "tools/enroll/tests", {"test_a.py": FAILING})
+            with mock.patch.object(parallel, "ENROLL_TESTS", enroll.start):
+                (status0, out0), (status1, out1) = (self.run_suites(root, [tools, enroll], leg=(k, 2))
+                                                    for k in range(2))
+        self.assertEqual(status0, 0, out0)
+        self.assertIn("ran 2 test(s) in 1 class(es)", out0)
+        self.assertNotIn("test_tools_enroll_tests_pass", out0)
+        self.assertEqual(status1, 1, out1)
+        self.assertIn("\n" + ENROLL_TOOLS_LINE % "FAIL", out1)
+        self.assertEqual(failed(out1), ["    test_a.Fails.test_it",
+                                        "    oft.tests.test_enroll_tools.EnrollTools.test_tools_enroll_tests_pass "
+                                        "(1 class(es) of tools/enroll/tests failed)"])
+
+
+def unit(name, suite=0):
+    """A class of the suite of index suite, as parallel.discovered gives it, with one test."""
+    return parallel.Unit(suite, name, 1, None)
+
+
+def module_of(name):
+    """The source of a module holding one passing test class, name."""
+    return "import unittest\n\n\nclass %s(unittest.TestCase):\n    def test_it(self):\n        pass\n" % name
+
+
+class DealtOnce:
+    """assertDealtOnce, assertRanOnce and assertGroups, for a TestCase of parallel.deal's legs."""
+
+    def assertDealtOnce(self, legs, units):
+        """Each of units on exactly one of legs, each leg's units in their order in units."""
+        self.assertEqual(sorted(u for leg in legs for u in leg), sorted(units))
+        for leg in legs:
+            self.assertEqual(leg, [u for u in units if u in leg])
+
+    def assertRanOnce(self, found, legs):
+        """Each test of found, the tests discovery found (each once), in exactly one of legs (each leg's list of the
+        tests it ran) and exactly once there, and no other test in any."""
+        self.assertEqual(len(set(found)), len(found), "discovery found a test twice")
+        self.assertEqual(sorted(t for leg in legs for t in leg), sorted(found))
+
+    def assertGroups(self, units, pool, weights):
+        """pool, units (split) as parallel.grouped gives them by weights (Weights), holds a group.  Each group holds
+        two classes or more of one module of one folder, none a module unittest could not import, a part or a class
+        whose row says `whole`, and weighs parallel.CAP or less.  The classes of a module that can be in a group, in
+        the order of their names, run in its groups and alone, one run after the other, and a run ends only where the
+        next class would take it over parallel.CAP."""
+        weight = {(u.suite, u.name): w for u, w in zip(units, parallel.weighed(units, weights.seconds)) if not u.part}
+        free = {}   # (folder, module): the names of its classes that can be in a group, sorted
+        for u in sorted(units, key=lambda u: (u.suite, u.name)):
+            if not (u.part or u.file or u.name in weights.whole):
+                free.setdefault((u.suite, u.name.rsplit(".", 1)[0]), []).append(u.name)
+        runs = {}   # (folder, module): the classes of each of its groups and of each of its classes alone
+        for u in pool:
+            module = (u.suite, u.name if u.classes else u.name.rsplit(".", 1)[0])
+            if u.classes:
+                self.assertGreater(len(u.classes), 1, u)
+                self.assertLessEqual(set(u.classes), set(free.get(module, ())), u)
+                self.assertLessEqual(sum(weight[u.suite, c] for c in u.classes), parallel.CAP, u)
+            if u.classes or u.name in free.get(module, ()):
+                runs.setdefault(module, []).append(u.classes or (u.name,))
+        self.assertTrue(any(u.classes for u in pool))
+        for (suite, module), names in free.items():
+            cut = sorted(runs.get((suite, module), []))
+            self.assertEqual([c for run in cut for c in run], names, module)
+            for run, after in zip(cut, cut[1:]):
+                self.assertGreater(sum(weight[suite, c] for c in run) + weight[suite, after[0]], parallel.CAP,
+                                   (module, run, after[0]))
+
+
+class Legs(DealtOnce, Probe):
+    """--leg K/N: each leg deals the classes it discovers to the N legs by weight, the same deal in every leg, and
+    runs its own share, so that the legs together run each class exactly once."""
+
+    # A, then B, C and E (no row: the median of the rows, 3) by name, then D: A to leg 0 (a tie), B and C to leg 1,
+    # E to leg 0, D to leg 1.  Were E to weigh 1, as with no weights, or a tie to go to the higher leg, the legs would
+    # differ.
+    WEIGHTS = {"test_a.A": 5.0, "test_b.B": 3.0, "test_c.C": 3.0, "test_d.D": 2.0}
+    UNITS = [unit(n) for n in ("test_a.A", "test_b.B", "test_c.C", "test_d.D", "test_e.E")]
+
+    def test_the_heaviest_class_first_each_to_the_lightest_leg(self):
+        legs, loads = parallel.deal(self.UNITS, 2, self.WEIGHTS)
+        self.assertDealtOnce(legs, self.UNITS)
+        self.assertEqual([[u.name for u in leg] for leg in legs],
+                         [["test_a.A", "test_e.E"], ["test_b.B", "test_c.C", "test_d.D"]])
+        self.assertEqual(loads, [8.0, 8.0])
+
+    def test_every_class_is_on_one_leg_the_two_heaviest_on_two_and_one_with_no_row_on_one(self):
+        """Over planted classes and weights of pr.yml's heaviest, a class named alike in two folders and one with no
+        row, for 1 to 4 legs."""
+        weights = {"test_verify.Project": 531.7, "test_verify.Platform": 485.0, "test_verify.Cut": 164.1,
+                   "test_dry_run.DryRun": 139.8, "test_facts.EndToEnd": 125.9, "test_copy_release.Copy": 39.0,
+                   "test_record.Write": 4.5, "test_plan.Plan": 0.2}
+        units = ([unit(name) for name in sorted(weights)]
+                 + [unit("test_copy_release.Copy", suite=1), unit("test_new.NoRow", suite=1)])
+        for n in range(1, 5):
+            with self.subTest(legs=n):
+                legs, _ = parallel.deal(units, n, weights)
+                self.assertEqual(len(legs), n)
+                self.assertDealtOnce(legs, units)
+                if n > 1:
+                    where = {u: k for k, leg in enumerate(legs) for u in leg}
+                    self.assertNotEqual(where[unit("test_verify.Project")], where[unit("test_verify.Platform")])
+
+    def test_with_no_weights_every_class_weighs_the_same(self):
+        """No weights, or a weights file with no row: the classes go to the legs by name, in turn."""
+        for weights in (None, {}):
+            with self.subTest(weights=weights):
+                legs, loads = parallel.deal(self.UNITS, 2, weights)
+                self.assertDealtOnce(legs, self.UNITS)
+                self.assertEqual([[u.name for u in leg] for leg in legs],
+                                 [["test_a.A", "test_c.C", "test_e.E"], ["test_b.B", "test_d.D"]])
+                self.assertEqual(loads, [3.0, 2.0])
+
+    def run_legs(self, n, weights):
+        """parallel.run of each of n legs over a planted package of the classes of UNITS, with a weights file of the
+        rows weights ({class: seconds}; None: no --weights): [(its exit, the classes it ran, its output)]."""
+        got = []
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, {u.name.split(".")[0] + ".py": module_of(u.name.split(".")[1])
+                                            for u in self.UNITS})
+            path = None
+            if weights is not None:
+                path = os.path.join(root, "weights.tsv")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("# a comment\n\n" + "".join("%s.%s\t%s\n" % (PACKAGE, c, s) for c, s in weights.items()))
+            for k in range(n):
+                status, out = self.run_suites(root, [suite], leg=(k, n), weights=path)
+                ran = re.findall(r"^%s\.(\S+) \(\d+ test\(s\), " % PACKAGE, out, re.M)
+                got.append((status, ran, out))
+        return got
+
+    def test_the_legs_of_a_run_run_every_class_once(self):
+        """Each leg's run, as pr.yml's job runs it: it says its share first, runs it and passes, and the legs' classes
+        are the deal's; with no --weights too."""
+        for n, weights, want in ((2, self.WEIGHTS, [["test_a.A", "test_e.E"], ["test_b.B", "test_c.C", "test_d.D"]]),
+                                 (3, self.WEIGHTS, [["test_a.A"], ["test_b.B", "test_e.E"], ["test_c.C", "test_d.D"]]),
+                                 (2, None, [["test_a.A", "test_c.C", "test_e.E"], ["test_b.B", "test_d.D"]])):
+            with self.subTest(legs=n, weights=weights is not None):
+                got = self.run_legs(n, weights)
+                for k, (status, ran, out) in enumerate(got):
+                    self.assertEqual(status, 0, out)
+                    self.assertTrue(out.startswith("leg %d of %d (from 0): %d of 5 class(es), weighing "
+                                                   % (k, n, len(want[k]))), out)
+                    self.assertIn("ran %d test(s) in %d class(es)" % (len(want[k]), len(want[k])), out)
+                self.assertEqual([ran for _, ran, _ in got], want)
+
+    def test_a_leg_with_no_class_fails(self):
+        """As a folder with none does: a leg of nothing is no pass."""
+        with tempfile.TemporaryDirectory() as root:
+            status, out = self.run_suites(root, [lay_out(root, PACKAGE, {"test_a.py": PASSING})], leg=(1, 2))
+        self.assertEqual(status, 1, out)
+        self.assertTrue(out.endswith("leg 1 of 2 holds no test class\n"), out)
+        self.assertNotIn("ran ", out)
+
+    def test_a_weights_file_is_rows_of_a_class_and_its_seconds_or_no_weights_at_all(self):
+        """Comment and blank lines are skipped; a line that is not `<class><TAB><seconds>` (seconds a finite number,
+        0 or more), with no third field but `whole` (an empty one too) and no fourth, or that names a class twice is an
+        error, naming its line; a missing file is no weights."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "weights.tsv")
+            self.assertIsNone(parallel.read_weights(path))
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("# class\tseconds\n\n  \ntest_a.A\t5\ntest_b.B\t0.5\n")
+            self.assertEqual(parallel.read_weights(path),
+                             parallel.Weights({"test_a.A": 5.0, "test_b.B": 0.5}, frozenset()))
+            for bad in ("test_c.C\tfast", "test_c.C\t-1", "test_c.C\tnan", "test_c.C\tinf", "test_c.C\t1\t6",
+                        "test_c.C", "\t1", "test_a.A\t1", "test_c.C\t1\tWhole", "test_c.C\t1\tparts", "test_c.C\t1\t",
+                        "test_c.C\t1\twhole\t6", "test_c.C\t1\twhole\twhole", "test_c.C\twhole"):
+                with self.subTest(row=bad):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write("# a comment\ntest_a.A\t5\n%s\n" % bad)
+                    with self.assertRaisesRegex(ValueError, ", line 3: %s is no " % re.escape(repr(bad))):
+                        parallel.read_weights(path)
+
+    def test_a_row_s_third_field_whole_keeps_its_class_whole(self):
+        """`<class><TAB><seconds><TAB>whole` is a row whose class is never split (any other third field is no row:
+        the test above)."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "weights.tsv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("test_a.A\t500\twhole\ntest_b.B\t400\n")
+            self.assertEqual(parallel.read_weights(path),
+                             parallel.Weights({"test_a.A": 500.0, "test_b.B": 400.0}, frozenset({"test_a.A"})))
+
+
+# the head of a planted module whose tests record where they ran: record(what) appends `<process> <what>` to the file
+# log in the folder $PARALLEL_PROBE_LOG, <process> a token of the process that wrote it
+RECORDS = '''
+import os
+import unittest
+
+PROCESS = os.urandom(8).hex()
+SET = None
+
+
+def record(what):
+    with open(os.path.join(os.environ["PARALLEL_PROBE_LOG"], "log"), "a", encoding="utf-8") as f:
+        f.write(PROCESS + " " + what + "\\n")
+'''
+# the module fixtures of such a module (recording), each recording itself; setUpModule sets the global its tests
+# assert
+MODULE_FIXTURES = '''
+
+def setUpModule():
+    global SET
+    SET = "module"
+    record("setUpModule")
+
+
+def tearDownModule():
+    record("tearDownModule")
+'''
+# and its class's fixtures; setUpClass sets the attribute its tests assert
+CLASS_FIXTURES = '''
+    @classmethod
+    def setUpClass(cls):
+        cls.set = "class"
+        record("setUpClass")
+
+    @classmethod
+    def tearDownClass(cls):
+        record("tearDownClass")
+'''
+
+
+def recording(name, tests, fixtures=False):
+    """The source of a module holding one test class, name, of `tests` passing tests, test_0 on, each of which records
+    its id (RECORDS); with fixtures, that module's and class's fixtures (MODULE_FIXTURES, CLASS_FIXTURES), whose
+    module global and class attribute each test asserts."""
+    return recording_classes([(name, tests)], fixtures)
+
+
+def recording_classes(classes, fixtures=False):
+    """The source of a module holding a test class of each (name, number of tests) of classes, each as recording()
+    writes its one class; with fixtures, the module's fixtures once and each class's own."""
+    check = "        self.assertEqual((SET, self.set), ('module', 'class'))\n" if fixtures else ""
+    return (RECORDS + (MODULE_FIXTURES if fixtures else "")
+            + "".join("\n\nclass %s(unittest.TestCase):\n" % name + (CLASS_FIXTURES if fixtures else "")
+                      + "".join("\n    def test_%d(self):\n%s        record(self.id())\n" % (i, check)
+                                for i in range(tests))
+                      for name, tests in classes))
+
+
+def records(folder):
+    """[(process, what)] of each line the planted tests recorded (RECORDS) in folder, in order, and the log removed, so
+    that the next run's records are its own."""
+    path = os.path.join(folder, "log")
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError:
+        return []
+    os.remove(path)
+    return [tuple(line.split(" ", 1)) for line in lines]
+
+
+def by_process(log):
+    """{process: [what it recorded, in order]} of a log of records()."""
+    processes = {}
+    for process, what in log:
+        processes.setdefault(process, []).append(what)
+    return processes
+
+
+def ran(log):
+    """The ids of the tests a log of records() names, in order: each test records its id, under PACKAGE."""
+    return [what for _, what in log if what.startswith(PACKAGE + ".")]
+
+
+def headers(out):
+    """The units a run's output prints, each header's name under PACKAGE, in order."""
+    return re.findall(r"^%s\.(\S+(?: \((?:part \d+ of \d+|a group of \d+ classes: [^)]*)\))?) \(\d+ test\(s\), "
+                      % PACKAGE, out, re.M)
+
+
+class Planted(DealtOnce, Probe):
+    """run_planted, for a TestCase of the runs of a planted package."""
+
+    def run_planted(self, modules, rows, legs, jobs=2):
+        """parallel.run of each of `legs` legs (None: one whole pool) over a planted package of modules ({file name:
+        source}), as pr.yml's jobs run it, with a weights file of rows ({class, under the package: the rest of its
+        row}; None: no --weights): [(its exit, its output, what its tests recorded there, as records() reads it)].
+        records() removes the log it reads, so each run's records are its own."""
+        got = []
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, modules)
+            path = None
+            if rows is not None:
+                path = os.path.join(root, "weights.tsv")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("".join("%s.%s\t%s\n" % (PACKAGE, c, rest) for c, rest in rows.items()))
+            folder = os.path.join(root, "records")
+            os.mkdir(folder)
+            with mock.patch.dict(os.environ, PARALLEL_PROBE_LOG=folder):
+                for leg in [None] if legs is None else [(k, legs) for k in range(legs)]:
+                    status, out = self.run_suites(root, [suite], jobs=jobs, leg=leg, weights=path)
+                    got.append((status, out, records(folder)))
+        return got
+
+
+class Parts(Planted):
+    """In a run with weights, a leg or a whole pool, a class that weighs more than parallel.CAP runs in parts, each a
+    process of its own that loads only its tests, so that its module's and its class's fixtures run in each, and the
+    run (or the legs together) runs each test that discovery found exactly once; a row's `whole` keeps a class in one
+    process."""
+
+    BIG = PACKAGE + ".test_big.Big"
+
+    def test_a_class_over_the_cap_runs_in_parts_over_the_legs_and_each_test_once(self):
+        """Big, 7 tests that weigh 3.5 times the cap: 4 parts of 262.5 s, 2 on each of 2 legs (parts 1 and 3 and the
+        heavier of two light classes on leg 0).  Each leg passes; its line after the first names Big and its parts; it
+        prints each part under a header of its own; each part's tests ran in a process of their own and no other test
+        there; its closing line counts Big once; and over the two legs each test discovery found ran once.  The check
+        of that last fails for the legs' ids doctored: a test run on both legs, twice on one, or on neither."""
+        got = self.run_planted({"test_big.py": recording("Big", 7), "test_a.py": recording("A", 2),
+                                "test_b.py": recording("B", 1)},
+                               {"test_big.Big": 3.5 * parallel.CAP, "test_a.A": 100, "test_b.B": 50}, 2)
+        big = ["%s.test_%d" % (self.BIG, i) for i in range(7)]
+        a, b = (["%s.test_%s.%s.test_%d" % (PACKAGE, c.lower(), c, i) for i in range(n)]
+                for c, n in (("A", 2), ("B", 1)))
+        want = (([(1, (big[0], big[4])), (3, (big[2], big[6]))], a), ([(2, (big[1], big[5])), (4, (big[3],))], b))
+        for k, ((status, out, log), (parts, light)) in enumerate(zip(got, want)):
+            with self.subTest(leg=k):
+                self.assertEqual(status, 0, out)
+                lines = out.splitlines()
+                self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): 3 of 6 class(es) and part(s) of a class, "
+                                                    "weighing " % k), out)
+                self.assertEqual(lines[1], "in parts, each a process of its own, as each weighs more than 300 s: "
+                                           "%s (1050.0 s) in 4 parts" % self.BIG)
+                self.assertEqual(headers(out), [light[0].split(".", 1)[1].rsplit(".", 1)[0]]
+                                 + ["test_big.Big (part %d of 4)" % i for i, _ in parts])
+                tests = len(light) + sum(len(t) for _, t in parts)
+                self.assertIn("\nran %d test(s) in 2 class(es) over " % tests, out)
+                self.assertEqual(sorted(by_process(log).values()), sorted([light] + [list(t) for _, t in parts]))
+        legs = [ran(log) for _, _, log in got]
+        found = big + a + b
+        self.assertRanOnce(found, legs)
+        for case, doctored in (("on both legs", [legs[0], legs[1] + legs[0][:1]]),
+                               ("twice on one leg", [legs[0] + legs[0][-1:], legs[1]]),
+                               ("on neither leg", [legs[0][1:], legs[1]])):
+            with self.subTest(doctored=case), self.assertRaises(AssertionError):
+                self.assertRanOnce(found, doctored)
+
+    def test_each_part_runs_its_module_s_and_its_class_s_fixtures_in_its_own_process(self):
+        """Big, 6 tests that weigh 2.5 times the cap, in 3 parts on one leg: in each part's process, setUpModule and
+        setUpClass, which set what each test asserts, then that part's tests and no other, then tearDownClass and
+        tearDownModule, each once."""
+        (status, out, log), = self.run_planted({"test_big.py": recording("Big", 6, fixtures=True)},
+                                               {"test_big.Big": 2.5 * parallel.CAP}, 1, jobs=3)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(headers(out), ["test_big.Big (part %d of 3)" % i for i in (1, 2, 3)])
+        self.assertIn("\nran 6 test(s) in 1 class(es) over ", out)
+        self.assertEqual(sorted(by_process(log).values()),
+                         [["setUpModule", "setUpClass", "%s.test_%d" % (self.BIG, i), "%s.test_%d" % (self.BIG, i + 3),
+                           "tearDownClass", "tearDownModule"] for i in range(3)])
+
+    def test_a_whole_row_keeps_a_class_over_the_cap_in_one_process_and_the_leg_says_so(self):
+        """Big as in the first case, its row `whole`: one process runs it, whole, on leg 0, and the light class's on
+        leg 1; each leg's line after the first names Big kept whole, and why."""
+        got = self.run_planted({"test_big.py": recording("Big", 7), "test_a.py": recording("A", 2)},
+                               {"test_big.Big": "%s\twhole" % (3.5 * parallel.CAP), "test_a.A": 100}, 2)
+        for k, ((status, out, log), units) in enumerate(zip(got, (["test_big.Big"], ["test_a.A"]))):
+            with self.subTest(leg=k):
+                self.assertEqual(status, 0, out)
+                lines = out.splitlines()
+                self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): 1 of 2 class(es), weighing " % k), out)
+                self.assertEqual(lines[1], "kept whole, though each weighs more than 300 s: %s (1050.0 s: its row "
+                                           "says whole)" % self.BIG)
+                self.assertEqual(headers(out), units)
+                self.assertEqual(len(by_process(log)), 1, log)
+        self.assertRanOnce(["%s.test_%d" % (self.BIG, i) for i in range(7)]
+                           + ["%s.test_a.A.test_%d" % (PACKAGE, i) for i in range(2)], [ran(log) for _, _, log in got])
+
+    def test_a_whole_pool_with_weights_runs_a_class_over_the_cap_in_parts_and_each_test_once(self):
+        """The first case's classes and weights in one whole pool, as pr.yml's tests job runs its pool: it passes; its
+        first line names Big and its parts, and no line names a leg; it prints each part under a header of its own,
+        after the light classes, in name order; each part's tests ran in a process of their own and no other test
+        there; its closing line counts Big once; and each test discovery found ran once."""
+        (status, out, log), = self.run_planted({"test_big.py": recording("Big", 7), "test_a.py": recording("A", 2),
+                                                "test_b.py": recording("B", 1)},
+                                               {"test_big.Big": 3.5 * parallel.CAP, "test_a.A": 100, "test_b.B": 50},
+                                               None)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(out.splitlines()[0], "in parts, each a process of its own, as each weighs more than 300 s: "
+                                              "%s (1050.0 s) in 4 parts" % self.BIG)
+        self.assertFalse([line for line in out.splitlines() if line.startswith("leg ")], out)
+        self.assertEqual(headers(out),
+                         ["test_a.A", "test_b.B"] + ["test_big.Big (part %d of 4)" % i for i in range(1, 5)])
+        self.assertIn("\nran 10 test(s) in 3 class(es) over ", out)
+        big = ["%s.test_%d" % (self.BIG, i) for i in range(7)]
+        a, b = (["%s.test_%s.%s.test_%d" % (PACKAGE, c.lower(), c, i) for i in range(n)]
+                for c, n in (("A", 2), ("B", 1)))
+        self.assertEqual(sorted(by_process(log).values()), sorted([a, b] + [big[i::4] for i in range(4)]))
+        self.assertRanOnce(big + a + b, [ran(log)])
+
+    def test_a_whole_pool_without_its_weights_file_runs_each_class_whole_and_one_with_a_bad_row_fails(self):
+        """--weights naming no file: the pool runs as with no --weights, each class whole, and its first line says so.
+        A file with a line that is no row: the pool runs nothing and fails, naming the line, as a leg does."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, PACKAGE, {"test_big.py": recording("Big", 3), "test_a.py": PASSING})
+            path = os.path.join(root, "weights.tsv")
+            with mock.patch.dict(os.environ, PARALLEL_PROBE_LOG=root):
+                status, out = self.run_suites(root, [suite], weights=path)
+                self.assertEqual(status, 0, out)
+                self.assertEqual(out.splitlines()[0], "no weights in weights.tsv: each class runs whole, the classes "
+                                                      "with the most tests first")
+                self.assertEqual(headers(out), ["test_a.Passes", "test_big.Big"])
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("%s\t%s\tparts\n" % (self.BIG, 3.5 * parallel.CAP))
+                status, out = self.run_suites(root, [suite], weights=path)
+        self.assertEqual(status, 1, out)
+        self.assertTrue(out.startswith("no weights to run the classes by: %s, line 1: " % path), out)
+        self.assertEqual(headers(out), [])
+        self.assertNotIn("\nran ", out)
+
+    def test_a_run_with_weights_starts_the_heaviest_first_in_a_leg_and_in_a_whole_pool(self):
+        """With one process, the start order: by weight (of one weight, the most tests first), not by the number of
+        tests as a whole pool with no weights starts them, which a leg with no weights keeps; and a whole pool whose
+        weights split nothing prints no line of its own."""
+        modules = {"test_%s.py" % c.lower(): recording(c, n) for c, n in (("A", 1), ("B", 3), ("C", 2), ("D", 1))}
+        for legs in (1, None):
+            for rows, want in (({"test_a.A": 10, "test_b.B": 2, "test_c.C": 5, "test_d.D": 2}, ["A", "C", "B", "D"]),
+                               (None, ["B", "C", "A", "D"])):
+                with self.subTest(legs=legs, weights=rows is not None):
+                    (status, out, log), = self.run_planted(modules, rows, legs, jobs=1)
+                    self.assertEqual(status, 0, out)
+                    started = [what.split(".")[2] for what in ran(log)]
+                    self.assertEqual(list(dict.fromkeys(started)), want)
+                    if legs is None:
+                        self.assertTrue(out.startswith("=" * 70 + "\n"), out)
+
+    def test_weights_with_no_leg_are_no_usage_error(self):
+        """The command line of pr.yml's tests job: --weights alone runs the whole pool of oft/tests by that file."""
+        with mock.patch.object(parallel, "run", return_value=0) as run:
+            self.assertEqual(parallel.main(["--weights", "oft/tests/class-times.tsv"]), 0)
+        run.assert_called_once_with(None, suites=[parallel.SUITES["oft/tests"]], leg=None,
+                                    weights="oft/tests/class-times.tsv")
+
+    def test_a_split_class_s_parts_go_to_different_legs_where_they_can(self):
+        """3 parts of 300 s, of 6 tests round the parts, and three lighter classes: over 2 legs, parts on both; over
+        3, one part on each; every unit on exactly one leg."""
+        big = parallel.Unit(0, "test_big.Big", 6, None, tuple("test_%d" % i for i in range(6)))
+        light = [unit(name) for name in ("test_a.A", "test_b.B", "test_c.C")]
+        weights = {"test_big.Big": 3 * parallel.CAP, "test_a.A": 200.0, "test_b.B": 100.0, "test_c.C": 50.0}
+        units, parted, kept = parallel.split([big] + light, weights)
+        self.assertEqual((parted, kept), ([("test_big.Big", 900.0, 3)], []))
+        parts = units[:3]
+        self.assertEqual([(u.name, u.tests, u.names, u.part) for u in parts],
+                         [("test_big.Big", 2, ("test_%d" % i, "test_%d" % (i + 3)), (i, 3)) for i in range(3)])
+        self.assertEqual(units[3:], light)
+        for n in (2, 3):
+            with self.subTest(legs=n):
+                legs, loads = parallel.deal(units, n, weights)
+                self.assertDealtOnce(legs, units)
+                self.assertEqual([sum(u in parts for u in leg) for leg in legs], [2, 1] if n == 2 else [1, 1, 1])
+                self.assertEqual(sum(loads), 1250.0)
+
+
+def with_tests(name, tests=1, suite=0, **fields):
+    """A class of the suite of index suite, as parallel.discovered gives it, with `tests` tests, test_0 on, and the
+    fields of a Unit that fields names (a part's names and part, a module's file)."""
+    return parallel.Unit(suite, name, tests, None, tuple("test_%d" % i for i in range(tests)))._replace(**fields)
+
+
+# a module of two classes, a test of one of which fails
+GROUP_FAILS = '''
+import unittest
+
+class Fails(unittest.TestCase):
+    def test_it(self):
+        self.fail("no")
+
+class Passes(unittest.TestCase):
+    def test_it(self):
+        pass
+'''
+# a module of two classes, a test of one of which ends the process with status 0 and no report
+GROUP_LEAVES = '''
+import os
+import unittest
+
+class Leaves(unittest.TestCase):
+    def test_it(self):
+        os._exit(0)
+
+class Passes(unittest.TestCase):
+    def test_it(self):
+        pass
+'''
+# a module of two classes, the setUpClass of one of which fails
+GROUP_SET_UP_FAILS = '''
+import unittest
+
+class Broken(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        raise RuntimeError("no")
+
+    def test_it(self):
+        pass
+
+class Fine(unittest.TestCase):
+    def test_it(self):
+        pass
+'''
+
+
+class Groups(Planted):
+    """In a run with weights, a leg or a whole pool, the classes of one module of one folder run in groups of
+    parallel.CAP or less, a process each, which loads their tests by their ids: their module's fixtures run once
+    there and each class's once, each test runs once and prints its own line, a failed test is named by its id and a
+    group whose process dies by the group's name; and never a module unittest could not import, a part, a class whose
+    row says `whole`, a class alone, or classes of two folders."""
+
+    # p.test_a's A (1 s), B (2 s), C (no row: the median of the rows, 1 s) and Mid (50 s) form a group of 54 s, and
+    # Whole's row says `whole`; p.test_b's Alone (1 s) and Over, a class of one test that weighs more than parallel.CAP
+    # and so runs whole, cannot share a group; each part of p.test_e.Split weighs 200 s, beside p.test_e's E (1 s);
+    # p.test_x and p.test_y, modules of the package p that unittest could not import, weigh the median; and test_m's M
+    # and N are of two folders
+    WEIGHTS = {"p.test_a.A": 1.0, "p.test_a.B": 2.0, "p.test_a.Mid": 50.0, "p.test_a.Whole": 1.0,
+               "p.test_b.Alone": 1.0, "p.test_b.Over": 400.0, "p.test_e.E": 1.0, "p.test_e.Split": 400.0,
+               "test_m.M": 1.0, "test_m.N": 1.0}
+    UNITS = [with_tests("p.test_a.A", 2), with_tests("p.test_a.B"), with_tests("p.test_a.C"),
+             with_tests("p.test_a.Mid"), with_tests("p.test_a.Whole"), with_tests("p.test_b.Alone"),
+             with_tests("p.test_b.Over"), with_tests("p.test_e.E"),
+             with_tests("p.test_e.Split", names=("test_0",), part=(0, 2)),
+             with_tests("p.test_e.Split", names=("test_1",), part=(1, 2)), with_tests("p.test_x", file="p/test_x.py"),
+             with_tests("p.test_y", file="p/test_y.py"), with_tests("test_m.M"), with_tests("test_m.N", suite=1)]
+    # a planted package: test_group's A, B and C of 53 s together, with the module's and the classes' fixtures;
+    # test_heavy's Heavy, of 100 s; and test_alone's Alone, its module's one class
+    PLANTED = {"test_group.py": recording_classes([("A", 2), ("B", 1), ("C", 1)], fixtures=True),
+               "test_heavy.py": recording("Heavy", 2), "test_alone.py": recording("Alone", 1)}
+    ROWS = {"test_group.A": 1, "test_group.B": 2, "test_group.C": 50, "test_heavy.Heavy": 100, "test_alone.Alone": 4}
+    GROUP = "test_group (a group of 3 classes: A, B, C)"
+
+    def test_a_module_s_classes_form_a_group_but_parts_whole_rows_failed_imports_and_other_folders(self):
+        """p.test_a's A, B, C and Mid form one group, in A's place, of their tests, weighing the sum of their weights;
+        no other unit changes; the group passes assertGroups, which fails for a pool grouped as if Mid's row said
+        `whole` (Mid alone, as the groups of only the classes under 10 s left it) or as if Whole's did not (Whole in
+        the group); and with no weights there is no group."""
+        rows = parallel.Weights(self.WEIGHTS, frozenset({"p.test_a.Whole"}))
+        units, groups = parallel.grouped(self.UNITS, rows.seconds, rows.whole)
+        group = parallel.Unit(0, "p.test_a", 5, None, ("A.test_0", "A.test_1", "B.test_0", "C.test_0", "Mid.test_0"),
+                              classes=("p.test_a.A", "p.test_a.B", "p.test_a.C", "p.test_a.Mid"))
+        self.assertEqual(units, [group] + self.UNITS[4:])
+        self.assertEqual(groups, [("p.test_a", 4, 54.0)])
+        self.assertEqual(parallel.weighed(units, self.WEIGHTS)[0], 54.0)
+        self.assertRanOnce(ids_of(self.UNITS), [ids_of(units)])
+        self.assertGroups(self.UNITS, units, rows)
+        for case, whole in (("Mid alone", {"p.test_a.Whole", "p.test_a.Mid"}), ("Whole in the group", set())):
+            with self.subTest(doctored=case), self.assertRaises(AssertionError):
+                self.assertGroups(self.UNITS, parallel.grouped(self.UNITS, self.WEIGHTS, frozenset(whole))[0], rows)
+        for weights in (None, {}):
+            with self.subTest(weights=weights):
+                self.assertEqual(parallel.grouped(self.UNITS, weights), (self.UNITS, []))
+
+    def test_a_module_s_classes_over_the_cap_together_form_groups_of_the_cap_or_less_in_name_order(self):
+        """Classes of 100 s: of 8, the first 3 by name (300 s, the cap itself) form a group, the next 3 another and the
+        last 2 a third; of 7, the last is left alone, as no group."""
+        for n, sizes in ((8, [3, 3, 2]), (7, [3, 3])):
+            with self.subTest(classes=n):
+                units = [with_tests("p.test_many.K%02d" % i) for i in range(n)]
+                weights = {u.name: 100.0 for u in units}
+                pool, groups = parallel.grouped(units, weights)
+                self.assertEqual([(module, k) for module, k, _ in groups], [("p.test_many", k) for k in sizes])
+                ends = [sum(sizes[:k]) for k in range(len(sizes) + 1)]
+                self.assertEqual([u.classes for u in pool if u.classes],
+                                 [tuple(u.name for u in units[a:b]) for a, b in zip(ends, ends[1:])])
+                self.assertEqual(pool[len(sizes):], units[ends[-1]:])
+                self.assertLessEqual(max(parallel.weighed(pool, weights)), parallel.CAP)
+                self.assertGroups(units, pool, parallel.Weights(weights, frozenset()))
+
+    def test_a_group_runs_its_module_s_fixtures_once_and_each_of_its_tests_once(self):
+        """Over 2 legs (Heavy on leg 0; Alone and the group of test_group's A, B and C, whose C weighs 50 s, on leg 1)
+        and in one whole pool, each run passes; its line after the leg's names the group, its classes and their weight;
+        it prints the group under a header that names its classes, and each of the group's tests on its own line; in
+        the group's one process setUpModule ran once, then each class's setUpClass, tests and tearDownClass, then
+        tearDownModule; the closing line counts each class of the group; and each test discovery found ran once."""
+        members = ["%s.test_group.%s.test_%d" % (PACKAGE, c, i) for c, i in (("A", 0), ("A", 1), ("B", 0), ("C", 0))]
+        alone, heavy = (["%s.test_%s.%s.test_%d" % (PACKAGE, c.lower(), c, i) for i in range(n)]
+                        for c, n in (("Alone", 1), ("Heavy", 2)))
+        group = (["setUpModule"]
+                 + [what for c in "ABC" for what in ["setUpClass"] + [t for t in members if ".%s." % c in t]
+                    + ["tearDownClass"]]
+                 + ["tearDownModule"])
+        said = ("in groups of 300 s or less, each a process of its own, of the classes of one module: "
+                "%s.test_group (3 classes, 53.0 s)" % PACKAGE)
+        for legs, want in ((2, [(["test_heavy.Heavy"], [heavy], 2, 1),
+                                (["test_alone.Alone", self.GROUP], [alone, group], 5, 4)]),
+                           (None, [(["test_alone.Alone", self.GROUP, "test_heavy.Heavy"], [alone, heavy, group], 7,
+                                    5)])):
+            with self.subTest(legs=legs):
+                got = self.run_planted(self.PLANTED, self.ROWS, legs)
+                for k, ((status, out, log), (units, processes, tests, classes)) in enumerate(zip(got, want)):
+                    self.assertEqual(status, 0, out)
+                    lines = out.splitlines()
+                    if legs:
+                        self.assertTrue(lines[0].startswith("leg %d of 2 (from 0): %d of 3 class(es) and group(s) of "
+                                                            "classes, weighing " % (k, len(units))), out)
+                    self.assertEqual(lines[1 if legs else 0], said)
+                    self.assertEqual(headers(out), units)
+                    self.assertEqual(sorted(by_process(log).values()), sorted(processes))
+                    self.assertIn("\nran %d test(s) in %d class(es) over " % (tests, classes), out)
+                    if self.GROUP in units:
+                        for t in members:
+                            self.assertIn("%s (%s) ... ok\n" % (t.rsplit(".", 1)[1], t), out)
+                self.assertRanOnce(members + alone + heavy, [ran(log) for _, _, log in got])
+
+    def test_a_failed_test_of_a_group_is_named_by_its_id_and_a_group_whose_process_died_by_the_group(self):
+        """A whole pool of two groups: test_g's, where Fails fails and Passes passes, each test on its own line; and
+        test_h's, whose process Leaves ends with status 0 and no report.  The closing line counts their 4 classes."""
+        (status, out, _), = self.run_planted({"test_g.py": GROUP_FAILS, "test_h.py": GROUP_LEAVES},
+                                             dict.fromkeys(("test_g.Fails", "test_g.Passes", "test_h.Leaves",
+                                                            "test_h.Passes"), 1), None)
+        self.assertEqual(status, 1, out)
+        self.assertEqual(headers(out), ["test_g (a group of 2 classes: Fails, Passes)",
+                                        "test_h (a group of 2 classes: Leaves, Passes)"])
+        self.assertIn("\ntest_it (%s.test_g.Fails.test_it) ... FAIL\n" % PACKAGE, out)
+        self.assertIn("\ntest_it (%s.test_g.Passes.test_it) ... ok\n" % PACKAGE, out)
+        self.assertIn("\nran 2 test(s) in 4 class(es) over ", out)
+        self.assertEqual(failed(out), ["    %s.test_g.Fails.test_it" % PACKAGE,
+                                       "    %s.test_h (a group of 2 classes: Leaves, Passes) (its process exited 0 and "
+                                       "wrote no report; see its output above)" % PACKAGE])
+
+    def test_enroll_tools_counts_each_class_of_a_group_that_failed(self):
+        """A run of a stand-in tools/enroll/tests with weights, of three groups: test_a's, where Fails failed; test_b's,
+        whose process died, so both its classes; and test_c's, where Broken's setUpClass failed: 4 of its 6 classes
+        failed, and EnrollTools's test with them."""
+        with tempfile.TemporaryDirectory() as root:
+            suite = lay_out(root, "tools/enroll/tests",
+                            {"test_a.py": GROUP_FAILS, "test_b.py": GROUP_LEAVES, "test_c.py": GROUP_SET_UP_FAILS})
+            path = os.path.join(root, "weights.tsv")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("".join("%s\t1\n" % c for c in ("test_a.Fails", "test_a.Passes", "test_b.Leaves",
+                                                         "test_b.Passes", "test_c.Broken", "test_c.Fine")))
+            with mock.patch.object(parallel, "ENROLL_TESTS", suite.start):
+                status, out = self.run_suites(root, [suite], weights=path)
+        self.assertEqual(status, 1, out)
+        self.assertEqual(len(re.findall(r"^test_. \(a group of 2 classes: ", out, re.M)), 3, out)
+        self.assertIn("\n" + ENROLL_TOOLS_LINE % "FAIL", out)
+        self.assertIn("\nran 4 test(s) in 7 class(es) over ", out)
+        self.assertEqual(failed(out), ["    test_a.Fails.test_it",
+                                       "    test_b (a group of 2 classes: Leaves, Passes) (its process exited 0 and "
+                                       "wrote no report; see its output above)",
+                                       "    setUpClass (test_c.Broken)",
+                                       "    oft.tests.test_enroll_tools.EnrollTools.test_tools_enroll_tests_pass "
+                                       "(4 class(es) of tools/enroll/tests failed)"])
+
+    def test_a_group_counts_the_tests_of_a_class_or_a_module_that_skipped_itself_as_skipped(self):
+        """A whole pool of two groups that pass: test_g's, where GoLike's setUpClass raises SkipTest and Passes passes,
+        and test_m's, whose setUpModule raises SkipTest, so that none of its 3 tests runs.  Each test that did not run
+        for its fixture's skip counts as run and skipped, as `unittest discover` passes it, and the output says each
+        skip, once in each group's one process."""
+        rows = dict.fromkeys(("test_g.GoLike", "test_g.Passes", "test_m.AlsoNoGo", "test_m.NoGo"), 1)
+        (status, out, _), = self.run_planted({"test_g.py": SKIPS_IN_SET_UP_CLASS + PASSING,
+                                              "test_m.py": SKIPS_IN_SET_UP_MODULE}, rows, None)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(headers(out), ["test_g (a group of 2 classes: GoLike, Passes)",
+                                        "test_m (a group of 2 classes: AlsoNoGo, NoGo)"])
+        self.assertIn("\nsetUpClass (%s.test_g.GoLike) ... skipped 'no Go build'\n" % PACKAGE, out)
+        self.assertIn("\ntest_one (%s.test_g.Passes.test_one) ... ok\n" % PACKAGE, out)
+        self.assertEqual(out.count("\nsetUpModule (%s.test_m) ... skipped 'no Go build'\n" % PACKAGE), 1, out)
+        self.assertIn("\nran 7 test(s) in 4 class(es) over ", out)
+        self.assertIn(" (5 skipped)\nOK\n", out)
+
+
+def ids_of(units):
+    """(the index of its folder, its id) of each test of units, Units as parallel.discovered, parallel.split or
+    parallel.grouped give them."""
+    return [(u.suite, "%s.%s" % (u.name, t)) for u in units for t in u.names]
+
+
+# the weights pr.yml's enroll_publish_tests job deals its two legs by (that job's pool step passes it)
+WEIGHTS = os.path.join(parallel.PUBLISH_TESTS, "class-times.tsv")
+# the weights pr.yml's tests job runs its pool by (that job's pool step passes it)
+TOOLS_WEIGHTS = os.path.join(parallel.HERE, "class-times.tsv")
+
+
+class TreePool(DealtOnce):
+    """For a TestCase of one of pr.yml's pools over this tree, with no test run: setUpClass, once for all the tests of
+    the class, discovers the classes of SUITES, reads the weights file WEIGHTS_FILE, and splits, then groups, the
+    classes by it, as each run of that pool or of one of its legs does before it deals them (parallel._pool,
+    parallel._share).  It keeps units (as discovered), weights (Weights), parted and kept (as split gives them), split
+    (the units split) and pool (those units grouped)."""
+
+    @classmethod
+    def setUpClass(cls):
+        out = io.StringIO()
+        cls.units, _ = parallel.discovered(cls.SUITES, out)
+        if cls.units is None:
+            raise AssertionError(out.getvalue())
+        cls.weights = parallel.read_weights(cls.WEIGHTS_FILE)
+        if cls.weights is None:
+            raise AssertionError("no weights file %s" % cls.WEIGHTS_FILE)
+        cls.split, cls.parted, cls.kept = parallel.split(cls.units, cls.weights.seconds, cls.weights.whole)
+        cls.pool, _ = parallel.grouped(cls.split, cls.weights.seconds, cls.weights.whole)
+
+
+@unittest.skipUnless(os.path.isfile(WEIGHTS), "no tools/publish/tests/class-times.tsv: the internal repository alone "
+                                              "has it")
+class EnrollPublishLegs(TreePool, unittest.TestCase):
+    """pr.yml's enroll_publish_tests legs over this tree's folders and its weights file, split, grouped and dealt as
+    each leg splits, groups and deals them, and no test run."""
+
+    SUITES = [s for s in (parallel.SUITES["enroll/tests"], parallel.SUITES["publish/tests"]) if os.path.isdir(s.start)]
+    WEIGHTS_FILE = WEIGHTS
+
+    def test_no_class_runs_in_parts(self):
+        """Since #4397 split the longest classes (test_verify.Platform and test_verify.Project among them) into classes
+        that each end within 60 s alone, no row weighs more than parallel.CAP: a leg runs no class in parts and keeps
+        none whole."""
+        self.assertLessEqual(max(self.weights.seconds.values()), parallel.CAP)
+        self.assertEqual((self.parted, self.kept), ([], []))
+
+    def test_each_module_s_classes_run_in_groups_and_every_test_on_one_leg_once(self):
+        """By the file's rows the classes of each module run in groups of the cap or less (assertGroups), dealt to the
+        two legs with the other units: every test the job's pool discovers on exactly one leg, once; and neither leg
+        over 60% of the weight."""
+        self.assertGroups(self.split, self.pool, self.weights)
+        legs, loads = parallel.deal(self.pool, 2, self.weights.seconds)
+        self.assertDealtOnce(legs, self.pool)
+        self.assertRanOnce(ids_of(self.units), [ids_of(leg) for leg in legs])
+        self.assertLessEqual(max(loads), 0.6 * sum(loads), loads)
+
+
+class ToolsTestsPool(TreePool, unittest.TestCase):
+    """pr.yml's tests job's pool over this tree's tools/oft/tests and tools/oft/tests/class-times.tsv, split and grouped
+    as that pool splits and groups it, and no test run."""
+
+    SUITES = [parallel.SUITES["oft/tests"]]
+    WEIGHTS_FILE = TOOLS_WEIGHTS
+    PR_STEPS = "oft.tests.test_workflow_verdicts.PrStepsTest"
+
+    def test_no_class_runs_in_parts(self):
+        """The weights file is in the tree (setUpClass), and since #4256 moved the rehearsals out of PrStepsTest no row
+        weighs more than parallel.CAP: the pool runs no class in parts and keeps none whole, and PrStepsTest runs in a
+        group of its module's classes."""
+        self.assertLessEqual(max(self.weights.seconds.values()), parallel.CAP)
+        self.assertEqual((self.parted, self.kept), ([], []))
+        self.assertTrue(any(self.PR_STEPS in (u.classes or ()) for u in self.pool), self.pool)
+
+    def test_each_module_s_classes_run_in_groups_and_every_test_once(self):
+        """By the file's rows the classes of each module run in groups of the cap or less (assertGroups), no unit of
+        the pool weighs more than the cap, and every test the pool discovers is in exactly one of its units, once."""
+        self.assertGroups(self.split, self.pool, self.weights)
+        self.assertLessEqual(max(parallel.weighed(self.pool, self.weights.seconds)), parallel.CAP)
+        self.assertRanOnce(ids_of(self.units), [ids_of(self.pool)])
 
 
 class Start(unittest.TestCase):
@@ -287,10 +1373,12 @@ class Start(unittest.TestCase):
         self.assertIn("FAILED (1):\n    test_b.Fails.test_it\n", out)
 
     def test_start_a_module_that_cannot_be_imported_fails_and_is_named(self):
+        """Named with its file, as parallel.py names a module unittest could not import in every run."""
         status, out = self.runner({"test_a.py": USES_SUPPORT, "test_b.py": "import no_such_module_anywhere\n"},
                                   "--start", "suite")
         self.assertEqual(status, 1, out)
-        self.assertIn("FAILED (1):\n    unittest.loader._FailedTest.test_b\n", out)
+        named = os.path.join(os.path.realpath(self.here), "suite", "test_b.py")
+        self.assertIn("FAILED (1):\n    test_b (%s)\n" % named, out)
 
     def test_start_counts_a_skipped_test(self):
         status, out = self.runner({"test_a.py": USES_SUPPORT, "test_b.py": '''
@@ -322,6 +1410,14 @@ class Start(unittest.TestCase):
                                   "--start", "suite/pkg", "--top", "suite")
         self.assertEqual(status, 0, out)
         self.assertIn("\npkg.test_a.Passes (2 test(s), ", out)
+
+    def test_start_with_a_folder_on_the_command_line_is_a_usage_error(self):
+        """--start DIR runs the tests under DIR in place of the FOLDERs: a command line with both is refused before any
+        run starts, exit 2, with argparse's error line (parallel.main)."""
+        status, out = self.runner({"test_a.py": PASSING}, "--start", "suite", "oft/tests")
+        self.assertEqual(status, 2, out)
+        self.assertEqual(out.splitlines()[-1:], ["oft.tests.parallel: error: --start DIR runs the tests under DIR in "
+                                                 "place of the FOLDERs: name one or the other"])
 
 
 class RecordedRun(unittest.TestCase):
@@ -421,29 +1517,31 @@ class OutcomeRecordOptions(unittest.TestCase):
             assert_recorded(self, r.stderr, "test_probe.Mixed.test_fails", "FAIL")
             assert_recorded(self, r.stderr, "test_probe.Mixed.test_skipped", "skipped 'not here'", "not run")
             progress = io.StringIO()
-            name, _seconds, output, errors, spawned = parallel._spawn("test_probe.Mixed", 3, d, progress, start,
-                                                                       as_unittest=True)
-            self.assertEqual((name, output, spawned), ("test_probe.Mixed", "", got))
+            _seconds, output, errors, spawned = parallel._spawn(parallel.Unit(0, "test_probe.Mixed", 3, None),
+                                                                parallel.Suite(start, start, None),
+                                                                os.path.join(d, "test_probe.Mixed"), progress,
+                                                                as_unittest=True)
+            self.assertEqual((output, spawned), ("", got))
             assert_recorded(self, errors, "test_probe.Mixed.test_fails", "FAIL")
             self.assertRegex(progress.getvalue(), r"\AFAIL +[0-9.]+s  test_probe\.Mixed\n\Z")
 
 
 @unittest.skipUnless(os.path.exists(PR_YML), "no .github/workflows/pr.yml beside tools/oft")
 class PublishingStep(unittest.TestCase):
-    """pr.yml's tests job's step for the publishing tools' tests, run by bash as the job runs a step, from a head/ of
+    """pr.yml's step for the publishing tools' tests, which run in the enroll_publish_tests job's legs with the
+    enrolment tools' tests (Dispatch issue OSSV-737), run by bash as that job runs a step, leg by leg, from a head/ of
     its own whose tools/publish/tests holds probes and whose tools/oft is this one."""
-    NAME = "the publishing tools' own tests, at this change, one process per test class"
+    NAME = "the enrolment and the publishing tools' tests, at this change, in one pool of processes"
 
-    def run_in_head(self, *runs, pythonpath=None):
-        """Each of `runs`, in turn, run as a step's `run:` from that head/, `python` being this interpreter, with
-        PYTHONPATH `pythonpath` where it is given, each ${{ github.workspace }} in it the directory that holds head/:
-        [its completed process]."""
+    def run_in_head(self, run, legs):
+        """`run`, run as the step's `run:` from that head/ once for each of `legs` (its LEG), `python` being this
+        interpreter and PYTHONPATH head/tools, as the step's env has it: [its completed process, a leg each]."""
         with tempfile.TemporaryDirectory() as d:
             head = os.path.join(d, "head")
             tests = os.path.join(head, "tools", "publish", "tests")
             os.makedirs(tests)
             os.symlink(os.path.dirname(parallel.HERE), os.path.join(head, "tools", "oft"))
-            for name, source in (("test_probe.py", SKIPS), ("test_imports.py", IMPORTS)):
+            for name, source in (("test_probe.py", SKIPS), ("test_passes.py", PASSING)):
                 with open(os.path.join(tests, name), "w", encoding="utf-8") as f:
                     f.write(source)
             # `python` is setup-python's on the runner; here the interpreter running these tests
@@ -452,30 +1550,26 @@ class PublishingStep(unittest.TestCase):
                 f.write('#!/bin/sh\nexec "%s" "$@"\n' % sys.executable)
             os.chmod(os.path.join(d, "bin", "python"), 0o755)
             env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"],
-                       PYTHONDONTWRITEBYTECODE="1")
-            if pythonpath is not None:
-                env["PYTHONPATH"] = pythonpath.replace("${{ github.workspace }}", d)
-            return [subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run], cwd=head, env=env,
-                                   capture_output=True, text=True) for run in runs]
+                       PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=os.path.join(head, "tools"))
+            return [subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run], cwd=head,
+                                   env=dict(env, LEG=str(leg)), capture_output=True, text=True) for leg in legs]
 
-    def test_it_records_a_skipped_case_as_not_run_and_imports_as_python_m_unittest(self):
-        """The step's command over a case a skip decorator skips and one it runs: the skipped one with its outcome and
-        "not run", the other with its seconds, which unittest alone does not give.  Its tests import as under
-        `python -m unittest`, the step's command before: the same sys.path, and no oft imported before them, for they
-        choose their oft themselves (OSSV_REVIEWED_OFTS, the base's tools)."""
-        [step] = [s for s in helpers.with_scripts(yamlio.load_file(PR_YML))["jobs"]["publish_tests"]["steps"]
+    def test_each_leg_records_a_skipped_case_as_not_run_and_each_other_case_with_its_seconds(self):
+        """The step's command, in both of its legs, over a module with a case a skip decorator skips and one it runs,
+        and a module of another class: the legs deal the two classes one each, and parallel.py runs each class with
+        outcome_record.Runner, so the skipped case is listed with its outcome and "not run", and each other case with
+        its seconds, which unittest alone does not give, whichever leg runs it."""
+        [step] = [s for s in helpers.with_scripts(yamlio.load_file(PR_YML))["jobs"]["enroll_publish_tests"]["steps"]
                   if s.get("name") == self.NAME]
         self.assertEqual(step["working-directory"], "head")
-        # the step's own PYTHONPATH, which holds the runner's module oft, for both commands
-        stepped, stock = self.run_in_head(step["run"], "python -m unittest discover -s tools/publish/tests",
-                                          pythonpath=step["env"]["PYTHONPATH"])
-        self.assertEqual(stepped.returncode, 0, stepped.stdout + stepped.stderr)
-        assert_recorded(self, stepped.stderr, "test_probe.Skips.test_skipped", "skipped 'not here'", "not run")
-        assert_recorded(self, stepped.stderr, "test_probe.Skips.test_run")
-        self.assertEqual(stock.returncode, 0, stock.stdout + stock.stderr)
-        path, oft = json.loads(stepped.stdout)
-        self.assertEqual([path, oft], json.loads(stock.stdout))
-        self.assertEqual(oft, [])
+        legs = self.run_in_head(step["run"], (0, 1))
+        for leg in legs:
+            self.assertEqual(leg.returncode, 0, leg.stdout + leg.stderr)
+        out = "".join(leg.stdout for leg in legs)
+        assert_recorded(self, out, "test_probe.Skips.test_skipped", "skipped 'not here'", "not run")
+        assert_recorded(self, out, "test_probe.Skips.test_run")
+        for name in ("test_one", "test_two"):
+            assert_recorded(self, out, "test_passes.Passes." + name)
 
 
 if __name__ == "__main__":

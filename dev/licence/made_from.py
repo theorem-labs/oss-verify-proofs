@@ -328,10 +328,11 @@ when the unit's proofs/ holds a file of its own at proofs/<p>/<h>/<rest>, which 
 <p>/<h>.
 
 Drift from another fuzz target.  A run reads files of other fuzz targets (below), so a unit's record can differ from a
-run when those files change, are added, are removed or move; the made-from job of .github/workflows/pr.yml does not
-check a unit for such a change, and the next --check of the unit reports it, with exit 1 or 3 in the four cases below,
-or 2 when a run refuses to write the decision that such a change gives (below), or 4 when a path or a file there cannot
-be read (Named origins in another fuzz target).  For its named origins, of another fuzz target a run reads only each
+run when those files change, are added, are removed or move; the made-from job of .github/workflows/pr.yml runs the
+--check of every unit with a record in each run that starts it, whatever the change touches, and the next --check of the
+unit reports it, with exit 1 or 3 in the four cases below, or 2 when a run refuses to write the decision that such a
+change gives (below), or 4 when a path or a file there cannot be read (Named origins in another fuzz target).  For its
+named origins, of another fuzz target a run reads only each
 path ending in .v there that a file it decides names (far_paths): whether a .v file is at it, and the text of each one
 that is, of which it uses only whether its first 10 lines hold Anthropic's copyright line, the hashes it holds, the
 licence lines it gives, which --apply writes (with --copy-sources, as carried gives them) and no row shows, and its
@@ -475,11 +476,11 @@ under provenance/, no NUL and no part of more than 255 bytes).  So a
 row moves when a row of such a record is added, taken out or changed (its path, its decision or its source column),
 when the lines of code of such a copy or of its source change, and when a record is added to a unit or taken from one,
 a folder's name or kind (a link, say) among the ways, and when a part of a path to a record, a copy or a source comes
-to be a link or stops being one; the made-from job of .github/workflows/pr.yml does not check a unit for such a change
-(none of these files is in READS, and a change to them names only their own unit), and the next --check of the unit
-reports it.  On a tree on which --check passes, as after `--record --apply`, a run licenses no file, so each file a
-copy decided carries Anthropic's lines and no run decides it again: a change there moves no row of such a file, and
-moves a row only where a file that a run still decides, written here or borderline, comes to take a copy's decision.
+to be a link or stops being one; none of these files is in READS, and the made-from job of .github/workflows/pr.yml runs
+the --check of every unit with a record in each run that starts it, whatever the change touches, and the next --check of
+the unit reports it.  On a tree on which --check passes, as after `--record --apply`, a run licenses no file, so each
+file a copy decided carries Anthropic's lines and no run decides it again: a change there moves no row of such a file,
+and moves a row only where a file that a run still decides, written here or borderline, comes to take a copy's decision.
 The run's row for it is then `made from (copy in ...)`, no row a run gives again (given_again), so --check exits 1,
 not 3, naming it as a decision --apply carries out; that file joins the licensed files, so the rows that follow from it
 move too, as when a change licenses a file (Drift from another fuzz target, above), and `--record --apply` carries
@@ -638,11 +639,10 @@ import traceback
 
 LEXER = "tools/oft/rocq.py"   # oft lint's Rocq lexer: comments (nested) and string literals, as Rocq lexes them
 # the fixed files of the repository outside a unit and outside dev/licence/ that a run reads; the made-from job of
-# .github/workflows/pr.yml runs every unit's --check when a change touches one of them (its MADE_FROM_READS).  A run
+# .github/workflows/pr.yml runs every unit's --check in each run that starts it, whatever the change touches.  A run
 # reads too the files of other fuzz targets that a file it decides names (Unit.far), and each other unit's
 # made-from.tsv with the copies and their sources that its rows decided by score name (Unit.copies), none of which is
-# in READS: the job does not check a unit for a change to them (the module docstring, "Drift from another fuzz target"
-# and "Copies in other units")
+# in READS (the module docstring, "Drift from another fuzz target" and "Copies in other units")
 READS = (LEXER,)
 # --copy-sources and --publication-matcher (the module docstring, "Removed words"): neither file is in READS, since the
 # caller names each, and a release's tree holds neither.
@@ -867,7 +867,7 @@ def new_layout(path):
     """A path from the top of the repository as tools/oft/layout.py canonical gives it, for a path under proofs/:
     proofs/<p>/<h>/<rest> of the layout before projects/ is projects/<p>/<h>/proofs/<rest>, and any other path is
     itself (proofs/lib/ and proofs/lib-lean/ among them, which the new layout gives no place).  This file does not
-    load layout.py: READS, and the made-from job's MADE_FROM_READS, would then have to name it."""
+    load layout.py: READS would then have to name it."""
     parts = path.split("/")
     if parts[0] == "proofs" and len(parts) > 3 and parts[1] not in NO_PLACE:
         return "projects/%s/%s/proofs/%s" % (parts[1], parts[2], "/".join(parts[3:]))

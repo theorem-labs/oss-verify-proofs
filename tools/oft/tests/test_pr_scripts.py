@@ -36,6 +36,10 @@ INTERNAL_TREE = os.path.isdir(os.path.join(REPO, "tools", "publish"))
 # A script of .github/scripts/pr/, which a step's run names only in the one call: a base checkout names the directory
 # in its sparse patterns, and that is no call
 SCRIPT_FILE = re.compile(r"\.github/scripts/pr/[a-z0-9-]+\.sh")
+# The call's two pieces, which helpers.SCRIPT_CALL and each copy of its pattern (ScriptCalls.COPIES and
+# ReadNoWorkflow.COPIES) hold
+CALL_PIECES = ("exec bash --noprofile --norc -eo pipefail ",
+               r"GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)")
 # the shared generator of the made-from records, which the made_from job's records step runs from the base
 GENERATOR = os.path.join(REPO, "dev", "licence", "made_from.py")
 # The scripts that main holds before a step calls them: rows of (exact path, the number of the pull request that adds
@@ -46,7 +50,8 @@ GENERATOR = os.path.join(REPO, "dev", "licence", "made_from.py")
 # test_each_uncalled_script_is_listed_and_waits_for_its_call stands in for that, and fails once a step of the set calls
 # a listed script.  So the calling pull request removes its rows in the same change that adds its calls.  (#3566
 # removed the rows of the four scripts of pr.yml's unread_tables job, which it calls; OSSV-299 R6.  #3813 removed the
-# rows of the twenty scripts of the plan, lint, check and stream_tools jobs, which it calls; OSSV-299 R10.)
+# rows of the twenty scripts of the plan, lint, check and stream_tools jobs, which it calls; OSSV-299 R10.  Two of
+# them, the scripts of the lint record, are not in this tree: #2869 (OSSV-737) removed them with the record (R3).)
 UNCALLED = (
     (".github/scripts/pr/plan-hold.sh", 4000),
     (".github/scripts/pr/plan-workflow-size.sh", 4000),
@@ -133,10 +138,21 @@ def base_holds_the_scripts(steps):
     return held
 
 
-def reads_the_calls(workflow, job, step):
-    """Whether the step is the plan job's reach step of pr.yml, which names .github/scripts/pr/ in its text to read
-    the scripts the made_from job calls, and calls none."""
-    return (workflow, job, step.get("id")) == ("pr.yml", "plan", "reach")
+def copy_holds_the_call(test, rel):
+    """In a subtest of test: the copy of the call's pattern at rel (ScriptCalls.COPIES, ReadNoWorkflow.COPIES) holds
+    each of CALL_PIECES, pr.yml's in its reach step alone; skipped in a release's tree, whose cut removes an internal
+    copy."""
+    with test.subTest(copy=rel):
+        if not INTERNAL_TREE and paths.is_internal(rel):
+            test.skipTest("no tools/publish/ beside tools/oft: a release's tree, whose cut removes %s" % rel)
+        if rel == ".github/workflows/pr.yml":
+            text = next(s for s in yamlio.load_file(os.path.join(REPO, rel))["jobs"]["plan"]["steps"]
+                        if s.get("id") == "reach")["run"]
+        else:
+            with open(os.path.join(REPO, rel), encoding="utf-8") as f:
+                text = f.read()
+        for piece in CALL_PIECES:
+            test.assertIn(piece, text)
 
 
 def runs_only_where_its_script_is(step, script):
@@ -158,22 +174,24 @@ def runs_only_where_its_script_is(step, script):
 def skipped_here(step, script):
     """Whether this tree has no such script and the step runs only where base/ holds it
     (runs_only_where_its_script_is): GitHub skips the step in a checkout of this tree, so the step is no call here.  A
-    release's tree is such a tree for the stream_tools job's step that fetches the blobs the job's tests read: its
-    script, .github/scripts/pr/stream-tools-test-blobs.sh, holds the ids of two internal commits, and the cut removes
-    it (release_tree.INTERNAL)."""
+    release's tree is such a tree for the stream_outside_tests job's step that fetches the blobs the job's tests read
+    (Dispatch issue OSSV-737 moved it there from stream_tools): its script,
+    .github/scripts/pr/stream-tools-test-blobs.sh, holds the ids of two internal commits, and the cut removes it
+    (release_tree.INTERNAL)."""
     return not os.path.isfile(os.path.join(REPO, script)) and runs_only_where_its_script_is(step, script)
 
 
 def script_calls(texts):
     """[(workflow, job, step, script)] of each call (helpers.SCRIPT_CALL) in the workflows of TEXTS ({file name: its
-    text}) but the reach step's (reads_the_calls); a step is named by its name, else its id, else #<its index>."""
+    text}); a step is named by its name, else its id, else #<its index>.  No step but a call names a script
+    (ScriptCalls' setUp holds it): the reach step reads no script since Dispatch issue OSSV-737's fast filter."""
     found = []
     for name, text in sorted(texts.items()):
         doc = yamlio.load(text, where=name) or {}
         for job_name, job in (doc.get("jobs") or {}).items():
             for i, step in enumerate((job or {}).get("steps") or []):
                 m = helpers.SCRIPT_CALL.fullmatch(step["run"]) if isinstance(step.get("run"), str) else None
-                if m and not reads_the_calls(name, job_name, step):
+                if m:
                     found.append((name, job_name, step.get("name") or step.get("id") or "#%d" % i, m.group(1)))
     return found
 
@@ -210,8 +228,6 @@ class ScriptCalls(unittest.TestCase):
             for job_name, job in (doc.get("jobs") or {}).items():
                 for i, step in enumerate(job.get("steps") or []):
                     run = step.get("run")
-                    if reads_the_calls(name, job_name, step):
-                        continue
                     if isinstance(run, str) and SCRIPT_FILE.search(run):
                         m = helpers.SCRIPT_CALL.fullmatch(run)
                         self.assertIsNotNone(m, "%s %s step %d: a run that names a script of .github/scripts/pr/ is "
@@ -231,13 +247,13 @@ class ScriptCalls(unittest.TestCase):
         self.assertEqual(sorted(on_disk - called - waiting), [], "scripts no step calls")
 
     def test_only_a_guard_on_its_own_script_makes_a_call_none_where_the_script_is_not(self):
-        """The control of skipped_here.  The stream_tools job's step that calls stream-tools-test-blobs.sh runs only
-        where base/ holds that script, so a tree without the script skips it.  A call of a script that is not there
+        """The control of skipped_here.  The stream_outside_tests job's step that calls stream-tools-test-blobs.sh runs
+        only where base/ holds that script, so a tree without the script skips it.  A call of a script that is not there
         still counts, and so still fails test_each_call_runs_a_script_that_is_there_and_each_script_is_called, when its
         step has no `if:`, when the `if:` reads hashFiles of another file, and when an `||` makes the guard not
         required."""
         blobs = [(step, script) for name, _doc, job_name, _i, step, script in self.calls
-                 if (name, job_name) == ("pr.yml", "stream_tools")
+                 if (name, job_name) == ("pr.yml", "stream_outside_tests")
                  and script == ".github/scripts/pr/stream-tools-test-blobs.sh"]
         self.assertEqual(len(blobs), 1, blobs)
         self.assertTrue(runs_only_where_its_script_is(*blobs[0]))
@@ -260,15 +276,12 @@ class ScriptCalls(unittest.TestCase):
                 self.assertEqual(skipped_here(step, absent), skipped)
 
     def test_each_uncalled_script_is_listed_and_waits_for_its_call(self):
-        """Each script of UNCALLED is listed once, is a file of .github/scripts/pr/, and no step of the set calls it:
-        the pull request that adds a listed script's call removes the script's row in the same change, so that the
-        rule that each script is called holds for it again."""
+        """Each script of UNCALLED is a file of .github/scripts/pr/, and no step of the set calls it: the pull request
+        that adds a listed script's call removes the script's row in the same change, so that the rule that each
+        script is called holds for it again.  That each is listed once, by such a path, ReadNoWorkflow holds."""
         called = {script for *_, script in self.calls}
-        listed = [script for script, _ in UNCALLED]
-        self.assertEqual(sorted({s for s in listed if listed.count(s) > 1}), [], "paths listed twice in UNCALLED")
         for script, pull in UNCALLED:
             with self.subTest(script=script, pull_request=pull):
-                self.assertRegex(script, r"\A\.github/scripts/pr/[a-z0-9-]+\.sh\Z")
                 self.assertTrue(os.path.isfile(os.path.join(REPO, script)), "%s is not in the tree" % script)
                 self.assertNotIn(script, called, "a step calls %s: pull request #%d, which adds the call, removes its "
                                                  "row of UNCALLED" % (script, pull))
@@ -366,8 +379,7 @@ class ScriptCalls(unittest.TestCase):
     PLANNED = "1"
     # required's values for a merge queue group whose one planned harness the check job did not check: every other
     # job passed or was skipped as the plan said, so the check job alone decides
-    REQUIRED = {"PLAN_RESULT": "success", "TESTS": "true", "TESTS_RESULT": "success", "PUBLISH_TESTS_RESULT": "success",
-                "CONTROLS": "true",
+    REQUIRED = {"PLAN_RESULT": "success", "TESTS": "true", "TESTS_RESULT": "success", "CONTROLS": "true",
                 "CONTROLS_RESULT": "success", "REPOSITORY_LINT": "false", "HOLD": "none",
                 "QUEUED": "false", "PLANNED_TOOLS": "base", "LINT_RESULT": "success", "CHECK_RESULT": "skipped",
                 "DRAFTS_LISTED": "false", "FETCH_DRAFTS_RESULT": "skipped", "LPS_PIN": "false",
@@ -388,7 +400,8 @@ class ScriptCalls(unittest.TestCase):
         changes .github/scripts/pr/plan-elsewhere.sh and a proof, with head/ holding HEAD_COPY as that script and
         base/ BASE_COPY (None: this repository's script) and this repository's tools, and the plan step's halves.json
         holding HALVES (None: no such file); then required's collecting step with what the plan job gives it from
-        the step's outputs (its UNITS, PLANNED, CHECKED_ELSEWHERE, note and CLUSTER_SKIPPED) and the check job skipped.
+        the step's outputs (its UNITS, PLANNED, CHECKED_ELSEWHERE, note, DEFERRED_NOTE and CLUSTER_SKIPPED) and the
+        check job skipped.
         (the elsewhere step's outputs, required's exit status, what both said)"""
         doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
         elsewhere = next(s for s in doc["jobs"]["plan"]["steps"] if s.get("id") == "elsewhere")
@@ -526,42 +539,21 @@ class ScriptCalls(unittest.TestCase):
                 with open(os.path.join(REPO, script), encoding="utf-8") as f:
                     self.assertNotIn("${{", f.read())
 
-    def test_the_jobs_whose_text_the_reach_step_compares_read_their_scripts_or_call_none(self):
-        """The plan job's reach step compares two jobs' parsed text with the base's: the made_from job's, whose
-        comparison reads each script a step calls in its place (MadeFromReachTest), and the farm_tests job's, whose
-        comparison does not.  So no step of the farm_tests job calls a script: a change to one would reach no farm
-        leg, where the same change in the job's own text runs every leg.  Moving one there needs that comparison to
-        read scripts first, as the made_from one does."""
-        doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
-        calls = [s.get("name") or s.get("id") for s in doc["jobs"]["farm_tests"].get("steps") or []
-                 if helpers.SCRIPT_CALL.fullmatch(str(s.get("run", "")))]
-        self.assertEqual(calls, [])
-        reach = next(s for s in doc["jobs"]["plan"]["steps"] if s.get("id") == "reach")["run"]
-        made_from = re.search(r"\n *# made-from records\n(.*?\n) *# end of made-from records\n", reach, re.S).group(1)
-        self.assertIn(r"(\.github/scripts/pr/[a-z0-9-]+\.sh)", made_from)
-        self.assertIn(r"'^\.github/(workflows/pr\.yml|scripts/pr/.*)$'", made_from)
-
-    # The call's pattern is written again where helpers cannot be imported: the rehearsal script, the tests of
-    # dev/licence/, dev/stream/, tools/publish/ and tools/enroll/, the reach step of pr.yml itself, the release gate's
-    # publicci (dev/stream/bin/ossv-gate), and the merge-evidence tool's wfx.  A change to the call changes each of
-    # these, and helpers.SCRIPT_CALL.  A release has no internal copy (paths.is_internal): the cut removes it, so a
-    # release's tree skips each of those, and the internal tree reads every copy.
-    COPIES = ("tools/oft/ci/pr-steps.sh", "dev/licence/test_made_from.py", "dev/stream/tests/test_repo_checks.py",
+    # The call's pattern is written again where helpers cannot be imported: the tests of dev/licence/, dev/stream/,
+    # tools/publish/ and tools/enroll/, the reach step of pr.yml itself, the release gate's publicci
+    # (dev/stream/bin/ossv-gate), the merge-evidence tool's wfx, and the rehearsal script, whose check reads no workflow
+    # (ReadNoWorkflow.COPIES).  A change to the call changes each of these, and helpers.SCRIPT_CALL.  A release has no
+    # internal copy (paths.is_internal): the cut removes it, so a release's tree skips each of those, and the internal
+    # tree reads every copy.  pr.yml's copy is read from its reach step alone, since every script call of pr.yml holds
+    # the call's first piece whatever that step's copy says.
+    COPIES = ("dev/licence/test_made_from.py", "dev/stream/tests/test_repo_checks.py",
               "tools/publish/tests/test_workflows.py", "tools/enroll/tests/test_ci.py", ".github/workflows/pr.yml",
               "dev/stream/bin/ossv-gate", "dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh")
 
     def test_each_copy_of_the_call_s_pattern_reads_the_same_call(self):
-        pieces = ("exec bash --noprofile --norc -eo pipefail ", r"GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)")
-        for piece in pieces:
-            self.assertIn(piece, helpers.SCRIPT_CALL.pattern)
+        # helpers.SCRIPT_CALL and the copy under tools/oft/ are ReadNoWorkflow's, whose checks read no workflow
         for rel in self.COPIES:
-            with self.subTest(copy=rel):
-                if not INTERNAL_TREE and paths.is_internal(rel):
-                    self.skipTest("no tools/publish/ beside tools/oft: a release's tree, whose cut removes %s" % rel)
-                with open(os.path.join(REPO, rel), encoding="utf-8") as f:
-                    text = f.read()
-                for piece in pieces:
-                    self.assertIn(piece, text)
+            copy_holds_the_call(self, rel)
         for name, _doc, _job, _i, step, script in self.calls:
             self.assertEqual(step["run"], 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script)
 
@@ -582,12 +574,56 @@ class ScriptCalls(unittest.TestCase):
         doc = helpers.with_scripts(yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml")))
         for job_name, job in doc["jobs"].items():
             for step in job.get("steps") or []:
-                if not reads_the_calls("pr.yml", job_name, step):
-                    # with_scripts keeps the call of a step that is skipped_here: this tree has no script to give it
-                    call = helpers.SCRIPT_CALL.fullmatch(str(step.get("run", "")))
-                    if call and skipped_here(step, call.group(1)):
-                        continue
-                    self.assertNotRegex(str(step.get("run", "")), SCRIPT_FILE)
+                # with_scripts keeps the call of a step that is skipped_here: this tree has no script to give it
+                call = helpers.SCRIPT_CALL.fullmatch(str(step.get("run", "")))
+                if call and skipped_here(step, call.group(1)):
+                    continue
+                self.assertNotRegex(str(step.get("run", "")), SCRIPT_FILE)
+
+
+class ReadNoWorkflow(unittest.TestCase):
+    """The checks of ScriptCalls and BaseDecides that read no workflow, in a class that skips none of them: those two
+    classes skip where there is no .github/workflows/, as in tools/oft alone, which the runner image carries.  They are
+    UNCALLED's rows, the call's pattern in helpers and in each copy under tools/oft/, and the public_rows job's real
+    validator over a record written here."""
+
+    def test_each_uncalled_script_is_listed_once_by_its_path(self):
+        listed = [script for script, _ in UNCALLED]
+        self.assertEqual(sorted({s for s in listed if listed.count(s) > 1}), [], "paths listed twice in UNCALLED")
+        for script, pull in UNCALLED:
+            with self.subTest(script=script, pull_request=pull):
+                self.assertRegex(script, r"\A\.github/scripts/pr/[a-z0-9-]+\.sh\Z")
+
+    # the copy of the call's pattern under tools/oft/: the rehearsal script (ScriptCalls.COPIES holds the others)
+    COPIES = ("tools/oft/ci/pr-steps.sh",)
+
+    def test_the_call_s_pattern_and_each_copy_under_tools_oft_read_the_same_call(self):
+        for piece in CALL_PIECES:
+            self.assertIn(piece, helpers.SCRIPT_CALL.pattern)
+        for rel in self.COPIES:
+            copy_holds_the_call(self, rel)
+
+    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "tools", "oft", "tests", "public_before_hold_rows.py")),
+                         "no tools/oft/tests/public_before_hold_rows.py in this tree")
+    def test_the_real_row_validator_reads_the_record_of_the_tree_oft_public_rows_root_names(self):
+        """The public_rows job runs the base's validator from base/tools, whose sparse checkout holds no tools/publish/,
+        and names the change's checkout in OFT_PUBLIC_ROWS_ROOT: the real module reads the record there and no other.
+        Its test_the_record_is_read_whole, run so, fails on a record of that tree that holds a row twice, and passes on
+        a well-formed one (the control).  A module that read its own checkout's record would pass both."""
+        test = "oft.tests.public_before_hold_rows.Rows.test_the_record_is_read_whole"
+        row = "curl/fuzz_bufq\tv2026.10.0\t#2668\n"
+        with tempfile.TemporaryDirectory(prefix="oft-public-rows-root-") as change:
+            path = os.path.join(change, "tools", "publish", "public-before-hold.tsv")
+            os.makedirs(os.path.dirname(path))
+            for case, record, rc in (("control: a well-formed record", row, 0), ("a row twice", row + row, 1)):
+                with self.subTest(case=case):
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write("# the change's record\n" + record)
+                    env = dict(os.environ, OFT_PUBLIC_ROWS_ROOT=change)
+                    env.pop("PYTHONPATH", None)
+                    r = subprocess.run([sys.executable, "-B", "-m", "unittest", test], cwd=os.path.join(REPO, "tools"),
+                                       env=env, capture_output=True, text=True)
+                    self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
 
 
 # the made_from job's records step
@@ -810,24 +846,6 @@ class BaseDecides(unittest.TestCase):
                 self.assertEqual(code, 0 if passes else 1, out)
                 self.assertIn("base reads " + os.path.join(self.ws, "head"), out)
                 self.assertNotIn("head reads", out)
-
-    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "tools", "oft", "tests", "public_before_hold_rows.py")),
-                         "no tools/oft/tests/public_before_hold_rows.py in this tree")
-    def test_the_real_row_validator_reads_the_record_of_the_tree_oft_public_rows_root_names(self):
-        """The public_rows job runs the base's validator from base/tools, whose sparse checkout holds no tools/publish/,
-        and names the change's checkout in OFT_PUBLIC_ROWS_ROOT: the real module reads the record there and no other.
-        Its test_the_record_is_read_whole, run so, fails on a record of that tree that holds a row twice, and passes on
-        a well-formed one (the control).  A module that read its own checkout's record would pass both."""
-        test = "oft.tests.public_before_hold_rows.Rows.test_the_record_is_read_whole"
-        row = "curl/fuzz_bufq\tv2026.10.0\t#2668\n"
-        for case, record, rc in (("control: a well-formed record", row, 0), ("a row twice", row + row, 1)):
-            with self.subTest(case=case):
-                self.write({"change/tools/publish/public-before-hold.tsv": "# the change's record\n" + record})
-                env = dict(os.environ, OFT_PUBLIC_ROWS_ROOT=os.path.join(self.ws, "change"))
-                env.pop("PYTHONPATH", None)
-                r = subprocess.run([sys.executable, "-B", "-m", "unittest", test], cwd=os.path.join(REPO, "tools"),
-                                   env=env, capture_output=True, text=True)
-                self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
 
     def test_the_stream_tools_pins_come_from_the_base_s_lock(self):
         """The `ci` group that the stream tools' checker needs is exported from base/dev/stream's lock and no other:
@@ -1226,7 +1244,9 @@ class BaseFromPlan(unittest.TestCase):
         ("pr.yml", "check_route", "the base's worktree, sparse, and the entry's proof libraries in both trees",
          FROM_THE_PLAN),
         ("pr.yml", "check_route_restarts", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
+        ("pr.yml", "archive_facts", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "stream_tools", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
+        ("pr.yml", "stream_outside_tests", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "made_from", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "corpus_rows", "the base's copy of the stream tools, which judges this change", FROM_THE_PLAN),
         ("pr.yml", "public_rows", CHECKOUT_INTO_BASE, FROM_THE_PLAN),

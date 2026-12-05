@@ -1,16 +1,91 @@
+started=$EPOCHREALTIME
 set -euo pipefail
-# The merge queue group alone: it runs before every merge, so a name that would stop a release still never reaches
-# main, and a pull request's lint keeps the time this step costs.  Choosing the files grows with the tree (about 30 s
-# on a hosted 4-core runner); scanning them grows with the change (under 2 s for 44 files).  First of all, so that a
-# pull request's run ends at once.
-if [ "${GITHUB_EVENT_NAME:-}" != merge_group ]; then
-  echo "the merge queue group reads the files of the release tree (${GITHUB_EVENT_NAME:-no event} runs no scan here)"
-  exit 0
-fi
+# A pull request's run and the merge queue group: a pull request's own run finds a name that would stop a release a
+# queue round before its merge group does, and the merge group, which runs before every merge, still keeps the name out
+# of main.  A push ends here, as it did before this step ran in pull requests: what reached main through the queue was
+# read in its merge group.  First of all, so that any other run ends at once; only the clock comes before it, so that
+# the 1-second path's line counts the whole step.
+case "${GITHUB_EVENT_NAME:-}" in
+  merge_group | pull_request) ;;
+  *) echo "a pull request's run and the merge queue group read the files of the release tree"\
+          "(${GITHUB_EVENT_NAME:-no event} runs no scan here)"
+     exit 0 ;;
+esac
 bin="$GITHUB_WORKSPACE/base/dev/stream/bin"
 if [ "${GITHUB_REPOSITORY:-}" = theorem-labs/oss-verify-proofs ] && [ ! -e "$bin/ossv-binscan" ]; then
   echo "the public repository: its base has no release gate scanner, and nothing publishes from here"
   exit 0
+fi
+# The 1-second path, in a pull request's run alone.  A cut costs about 31 s of the base's tooling (the scan of 44 files,
+# under 2 s), so a change of files that the release cut's plan neither carries nor reads (a tool under dev/stream/,
+# say) is judged by its paths alone and ends here.  The merge group still makes both cuts, so a path this test accepts
+# in error only puts its warning off to the merge group.  Its own timeout, as the cap below starts after it:
+# BINSCAN_PATHS_SECONDS replaces the 10 s, as BINSCAN_SECONDS replaces the cap.  Any end but "every path is quiet", an
+# error or the timeout too, goes on to the cut.
+if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+  paths=0
+  timeout "${BINSCAN_PATHS_SECONDS:-10}" python - "$BASE" "$GITHUB_WORKSPACE/base/tools/oft/release_tree.py" \
+    "$started" <<'EOF' || paths=$?
+import ast
+import os
+import subprocess
+import sys
+import time
+
+base, source, started = sys.argv[1:]
+# The paths under an entry of INTERNAL that the step's plan of the cut reads (facts.load, facts.hold, release_tree.plan
+# with whole=False, lint._cut_texts): approvals.yaml (facts.load), corpus-checks.tsv (cut_pack_data) and each file
+# under .github/ (github_marker_lines).  An entry that ends in / covers each path below it.  NameScanCutInputsTest
+# holds the list to what those calls open.
+CUT_INPUTS = ("approvals.yaml", "dev/stream/data/corpus-checks.tsv", ".github/")
+env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_LITERAL_PATHSPECS="1")
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", "head", *args], stdout=subprocess.PIPE, check=True, env=env).stdout
+
+
+def tops(path, entries):
+    """The entries of ENTRIES that PATH is under, as release_tree._under reads `under`, each without its /."""
+    return {e for e in (e.rstrip("/") for e in entries) if path == e or path.startswith(e + "/")}
+
+
+# INTERNAL as the literal of its one assignment in the base's source: an import of release_tree alone costs most of a
+# second.  A base whose source gives no such literal leaves the choice to the cut.
+try:
+    with open(source, "rb") as f:
+        module = ast.parse(f.read(), source)
+    internal, = (ast.literal_eval(n.value) for n in module.body
+                 if isinstance(n, ast.Assign) and [getattr(t, "id", None) for t in n.targets] == ["INTERNAL"])
+except (OSError, SyntaxError, ValueError):
+    sys.exit(1)
+if not isinstance(internal, tuple) or not all(isinstance(e, str) for e in internal):
+    sys.exit(1)
+raw = git("diff", "-z", "--raw", "--no-abbrev", "--no-renames", base, "HEAD").split(b"\0")
+entries = set()
+for meta, path in zip(raw[::2], raw[1::2]):
+    old, new, _, _, status = meta[1:].split(b" ")
+    f = os.fsdecode(path)
+    under = tops(f, internal)
+    # (a) an added, changed or deleted regular file: a link or a gitlink is not a plain file that the cut deletes;
+    # (b) under an entry of INTERNAL, which the cut deletes, so that no release carries it;
+    # (c) under no entry of CUT_INPUTS, which the cut reads.
+    if (status not in (b"A", b"M", b"D") or not {old, new} <= {b"000000", b"100644", b"100755"} or not under
+            or tops(f, CUT_INPUTS)):
+        sys.exit(1)
+    entries |= under
+# (d) each such entry is in both trees: the cut asks whether each entry of INTERNAL exists, and the answer feeds its
+# rewrite of tools/oft/lint-exceptions.yaml, so a change that makes an entry appear or go is the cut's to judge.
+if entries:
+    for rev in (base, "HEAD"):
+        if not {os.fsencode(e) for e in entries} <= set(
+                git("ls-tree", "-z", "--name-only", rev, "--", *sorted(entries)).split(b"\0")):
+            sys.exit(1)
+print("the 1-second path: none of the %d path(s) this change adds, changes or deletes is carried or read by the "
+      "release cut's plan, so no cut is made and no file is scanned (%.3f s since the step started)"
+      % (len(raw) // 2, time.time() - float(started.replace(",", "."))))
+EOF
+  if [ "$paths" = 0 ]; then exit 0; fi
 fi
 repo="$RUNNER_TEMP/binscan.git"
 was="$RUNNER_TEMP/binscan-base"
@@ -43,6 +118,7 @@ import pickle
 import subprocess
 import sys
 import tempfile
+import time
 
 from oft import disclosure, facts, lint, release_tree, yamlio
 
@@ -260,12 +336,31 @@ if lines:
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
         summary.write("### the name scan left out each project the release holds whole\n\n")
         summary.writelines(lines)
-# The texts of the cut this scan reads go into the scan's repository first.  Every blob to scan is then in it or in
-# head/'s own objects: the merge group's lint checks the whole tree out (pr.yml's lint job, the arm without
-# lint_files_left_out), and this step runs in the merge group alone.  A blob that is missing all the same is a file no
-# scan would read, so it is UNKNOWN here rather than a file passed unread.
+# The texts of the cut this scan reads go into the scan's repository first, so that only a blob of a tree can be
+# missing.  The merge group's lint checks the whole tree out, so there none is.  A pull request's lint can check out
+# the tree without the proof libraries (pr.yml's lint job, lint_files_left_out), a `blob:none` clone.  There
+# lint-left-out.sh checks out each left-out file that differs from the base, and this step does not run after that
+# step fails.  So a missing blob here is that of a left-out file that this change does not touch.  This step reads
+# such a file only when the change makes the release carry it (a file of a project the change makes public, say).
+# This step fetches such a blob itself, as its verdict must not rest on which files lint-left-out.sh fetched.  The
+# missing blobs are fetched from origin in one request, with no retry, as a retry's waits would spend the cap.  A blob
+# that is missing all the same is a file no scan would read, so it is UNKNOWN here rather than a file passed unread.
 store(list(dict.fromkeys(o for m, o in wanted.values() if o in texts)))
 absent = missing({o for m, o in wanted.values() if m != b"160000"})
+if absent:
+    sys.stdout.flush()
+    began = time.monotonic()
+    rc = subprocess.run(["git", "-C", "head", "-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags",
+                         "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin"],
+                        input=b"".join(o + b"\n" for o in sorted(absent)), env=env).returncode
+    took, still = time.monotonic() - began, missing(absent)
+    if rc:
+        print("::warning::the fetch of %d blob(s) from origin failed (exit %d); the step does not try again"
+              % (len(absent), rc))
+    else:
+        print("fetched %d blob(s) of the file(s) to scan that this checkout does not hold, from origin in 1 request "
+              "(%.1f s)" % (len(absent - still), took))
+    absent = still
 if absent:
     print("::error::UNKNOWN: this checkout does not hold the blobs of these file(s), so no scan read them:" + "".join(
         "%0A" + f.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")

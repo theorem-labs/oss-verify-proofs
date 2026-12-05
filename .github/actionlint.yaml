@@ -2,8 +2,9 @@
 # Both are GitHub-hosted larger runners that an org admin created: ubuntu-24.04-16core (16 cores, 64 GB) runs the
 # proof checks on a hosted runner (in the internal repository pr.yml's proof checks run their counterexamples and
 # findings alone on it: there each build part is checked as a Job of the build cluster), pr.yml's lint job for every
-# other change and its tests job when that runs the whole-tree lint, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB
-# of disk) runs pr.yml's controls job, and its lint job when lint reads only the changed files.
+# other change, and its whole_tree_lint and made_from jobs, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk)
+# runs pr.yml's controls job, its lint job when lint reads only the changed files, and its tests, enroll_publish_tests,
+# lps_pin, stream_tools and farm_tests jobs.
 # linux-2cpu-ephemeral is the company's self-hosted runner pool in the build cluster (agent-infra, cluster-grants; each
 # runner 2 CPU and 8 GiB, used once), whose egress alone reaches the cluster's API server.  The jobs that call the CI
 # route action run on it: verdicts.yml's and rocq-dev.yml's legs, and pr.yml's internal route legs.
@@ -15,9 +16,10 @@ self-hosted-runner:
 # A key GitHub documents that actionlint (1.7.12) does not know yet: concurrency's queue (docs.github.com, "Workflow
 # syntax for GitHub Actions", concurrency: "To allow more than one pending job or workflow run to wait in the same
 # concurrency group, use the optional queue property"), which enroll.yml, rocq-dev.yml and platform-release.yml set to
-# max so that no waiting run of their groups, and no waiting live release, cancels another, and the export, import and
-# scan pair workflows set to max so that a run waits for the one before it and cancels none. One entry ignores it in
-# the six of them.
+# max so that no waiting run of their groups, and no waiting live release, cancels another, the export, import and
+# scan pair workflows set to max so that a run waits for the one before it and cancels none, and enroll-push.yml sets
+# to max so that one branch's runs run one at a time, in the order they began to wait, and no newer run cancels a
+# waiting one, whose push's decision would be lost. One entry ignores it in the seven of them.
 # And cache-mode, at the top of a workflow and in a job (GitHub changelog, 2026-09-10, "Control GitHub Actions cache
 # access with cache-mode"), which several workflows set to keep a job from reading or writing the cache. It is ignored
 # in every workflow file, .yml and .yaml, so that a workflow that sets it next needs no entry here.
@@ -25,6 +27,6 @@ paths:
   .github/workflows/*.{yml,yaml}:
     ignore:
       - 'unexpected key "cache-mode" for "(workflow|job)" section'
-  .github/workflows/{enroll,platform-release,repo-pair-export,repo-pair-import,repo-pair-scan,rocq-dev}.yml:
+  .github/workflows/{enroll,enroll-push,platform-release,repo-pair-export,repo-pair-import,repo-pair-scan,rocq-dev}.yml:
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
