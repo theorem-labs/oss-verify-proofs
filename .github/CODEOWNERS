@@ -8,7 +8,7 @@
 #
 # The owners are the two teams @theorem-labs/engineering and @theorem-labs/research, not a list of people
 # (Sami, 2026-12-02: dispatch://OSSV-276/ask/aaa1f4b3-5198-4dc0-9cb1-bb428e4ffb23).  Both teams own every line below,
-# because research and engineering have the same permissions on OSS Verify (Tewaro, 2026-12-06:
+# because research and engineering need the same permissions on OSS Verify (Tewaro, 2026-12-06:
 # dispatch://OSSV-286/ask/69bd1597-737b-4647-b8a5-a1ce8816f4da).  The ruleset of main requires a code owner's approval
 # and no other approval.  So a change that touches none of the paths below needs nobody.  A change that touches one of
 # them needs the approval of one member of either team.
