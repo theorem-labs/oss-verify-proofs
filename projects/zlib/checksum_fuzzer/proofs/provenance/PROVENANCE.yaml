@@ -88,7 +88,7 @@ port:
     sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
     harness: sysfail_fuzzer
   - file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
-    sha256: fc618f25df243634ce717ac90700287ee75da061c134b7f4816e152319da2488
+    sha256: b4f639d593e49961eece03f20e82d4e3df0b966ea0820d926651601b6bd4288d
     harness: sysfail_fuzzer
   - file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch
     sha256: deb5cfcea724ffd480e2418e89242a4b8b6e9b77a3e2c610b6f890d1c931a127

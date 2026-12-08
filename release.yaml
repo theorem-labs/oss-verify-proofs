@@ -1,6 +1,6 @@
 schema: oss-fuzz-theorems/release/1
-release: 2026.12.0
-date: '2026-12-02'
+release: 2026.12.1
+date: '2026-12-05'
 namespace: OSSVerify
 opam_stem: oss-verify
 oss_fuzz:
@@ -23,6 +23,8 @@ images:
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:c7c5abdc2676e121ca7532b553a83148b384001a553b6ffea63b1911848fd711
   - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain-rust@sha256:ad8a4572d32dcb70ea3c4ac90e0c4d9c4ecd5cc61721792b0b456b748469e48f
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:4db3a6787b5e872b5b1238058b92bb13bcc750d3b3a67bbc12fd781f7951586c
+  - ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:776cc4de335c17f8a4e12c8681d331a004b737916183e6bdbad2c964380ef5f2
 binaries:
   store: github-release-assets
 counts:

@@ -43,7 +43,7 @@ harness:
   modifications:
   - Linked against zlib 1.4 at commit 99623ef7.
   - zlib carries the public inflate fix https://github.com/madler/zlib/pull/1390 in every build.
-  - zlib also carries three fixes of its gz layer in every build, those of https://github.com/madler/zlib/pull/1363 (gz_fetch),
+  - zlib also carries three fixes of its gz layer in every build, those of https://github.com/madler/zlib/pull/1405 (gz_fetch),
     https://github.com/madler/zlib/pull/1361 (gzseek64) and https://github.com/madler/zlib/pull/1399 (gzwrite).
   - In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only
     on its input.
@@ -105,7 +105,7 @@ port:
     sha256: 4092e42e50efa4ff6804d8bb9d1094008a7533eb43a1e6cd299145fc58d87014
     harness: sysfail_fuzzer
   - file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
-    sha256: fc618f25df243634ce717ac90700287ee75da061c134b7f4816e152319da2488
+    sha256: b4f639d593e49961eece03f20e82d4e3df0b966ea0820d926651601b6bd4288d
     harness: sysfail_fuzzer
   - file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch
     sha256: deb5cfcea724ffd480e2418e89242a4b8b6e9b77a3e2c610b6f890d1c931a127

@@ -74,7 +74,7 @@ patches:
   summary: Preserve the bytes read by gz_fetch before a read error in the zlib tree used by sysfail_fuzzer.
   file: zlib-sysfail_fuzzer.0002-gz_fetch-copy-partial-output-after-read-error.patch
   upstream: reported
-  url: https://github.com/madler/zlib/pull/1363
+  url: https://github.com/madler/zlib/pull/1405
 - id: zlib-sysfail-fuzzer-0003-gzseek64-overflow-after-initial-pushback
   summary: Check the signed seek offset after pushback in the zlib tree used by sysfail_fuzzer.
   file: zlib-sysfail_fuzzer.0003-gzseek64-overflow-after-initial-pushback.patch

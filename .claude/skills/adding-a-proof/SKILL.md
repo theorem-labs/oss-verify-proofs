@@ -66,6 +66,53 @@ pins (images.checker), and its counterexamples only on the runner image that rel
 check on any other image, or on an image named by a digest from somewhere else, does not count. Sign every commit
 off: `git commit -s`.
 
+In Theorem Labs' internal repository, also run the name scan before you push, as the lint job runs it: the job's
+step `.github/scripts/pr/lint-binscan.sh` of `main`, with the scanner `dev/stream/bin/ossv-binscan` of `main`, the
+table of reviewed exceptions beside it, and `main`'s `tools/oft/`, whose release cut (`release_tree.plan`) chooses the
+files to scan. All of them come from `origin/main`, not from your branch, so the scan is the one that CI gets: the lint
+job runs `main`'s copy of the step, and the step's first lines say for which events it scans. It reads every
+file whose bytes in the release your change adds or changes, and leaves out the files of a project that the release
+holds whole (`release: private` in its `project.yaml`, or a finding; a `left out:` line names each such project). A
+change that takes `release: private` off a project makes its files public, and the scan reads them. The public
+repository has no `dev/stream/` folder and no such scan.
+If `origin/main` changed a project's `release:` line after your branch point, run `git fetch origin main` and
+`git merge origin/main` first, so that the command reads what CI reads.
+Run this from the top of your checkout, after your commits, with a `python3` that has PyYAML (as `./oft` needs).
+`GITHUB_EVENT_NAME=merge_group` makes the step scan as the step of a merge queue group scans. The step's 180 s
+cap is the CI step's own; `BINSCAN_SECONDS=3600` gives your run a longer one, since choosing the files can take longer
+on your machine than on a CI runner.
+
+```bash
+git fetch origin main
+s=$(mktemp -d)
+mkdir "$s/base" "$s/bin"
+git archive origin/main -- .github/scripts/pr/lint-binscan.sh 'dev/stream/bin/ossv-binscan*' tools/oft | tar -x -C "$s/base"
+git -c advice.detachedHead=false clone --quiet --shared --sparse "$PWD" "$s/head"
+sparse=$(python3 -c 'import ast, re, sys
+m = re.search(r"(?ms)^SPARSE = \((.*?)\)\n", open(sys.argv[1]).read())
+print("\n".join(ast.literal_eval("(" + m.group(1) + ")")))' "$s/base/.github/scripts/pr/lint-binscan.sh") &&
+  git -C "$s/head" sparse-checkout set --no-cone --stdin <<< "$sparse"
+printf '#!/bin/sh\nexec python3 "$@"\n' > "$s/bin/python" && chmod +x "$s/bin/python"
+b=$(git merge-base origin/main HEAD)
+(cd "$s" && PATH="$s/bin:$PATH" GITHUB_EVENT_NAME=merge_group BINSCAN_SECONDS=3600 GITHUB_WORKSPACE="$s" \
+  RUNNER_TEMP="$s" GITHUB_STEP_SUMMARY="$s/summary.md" BASE="$b" bash base/.github/scripts/pr/lint-binscan.sh)
+```
+
+Each `FLAGGED` line names a file that holds a name internal to Theorem Labs, and the command then exits 1;
+`$s/binscan/hits.tsv` gives each hit with the text around it. Take the name out of the file. If the name must stay, have
+the hit reviewed into the table of exceptions on `main` (a pull request that changes it in `dev/stream/bin/`), and scan
+again after that pull request merges. An exit status of 3, with an `UNKNOWN` line, means that no scan read the change,
+and the line says why.
+
+`$s/head` is a clone of your repository at your `HEAD` commit. It shares your repository's objects, so it copies none
+of them, and it checks out only the files that the `SPARSE` patterns of `main`'s lint-binscan.sh name, which the block
+reads out of the copy in `$s/base`: the files the script's release plan reads, every file but those of the proof
+libraries, of which it keeps each `lib/dune` and `lib/Instances/`. The scan reads that commit, not changes you have not
+committed. It runs in a clone because the scan adds a worktree of `head`, sets that worktree's sparse checkout, removes
+it and prunes `head`'s worktree records, which changes that repository's config (`extensions.worktreeConfig`) and drops
+the record of any other worktree whose folder is missing. Delete the folder when you are done: `rm -rf "$s"` removes
+the clone with it (git writes the scan's objects read-only, so `rm -r` alone asks about each).
+
 ## Mistakes that a review sends back
 
 | Mistake | Instead |

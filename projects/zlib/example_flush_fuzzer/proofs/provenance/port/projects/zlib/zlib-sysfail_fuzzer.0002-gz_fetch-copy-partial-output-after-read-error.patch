@@ -4,7 +4,7 @@ read that delivers some bytes and then fails leaves x.next at those bytes.
 Without it, gz_read copies x.have bytes from a stale pointer (gzread.c:369 at 99623ef7), which can read past the
 output buffer.
 
-Upstream: madler/zlib pull request #1363, head commit 37627fd3bb4726e064e43cbc048e740e8c6478c0, its only commit.
+Upstream: madler/zlib pull request #1405, its first commit 37627fd3bb4726e064e43cbc048e740e8c6478c0 (head 96eba8d5f2a5b0c08ebd2cd777b8f0059a02c0b1).
 The diff below is that commit's diff, unchanged.
 
 diff --git a/gzread.c b/gzread.c
