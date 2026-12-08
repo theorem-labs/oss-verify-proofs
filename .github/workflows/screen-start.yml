@@ -1,0 +1,120 @@
+# screen-start.yml: it starts the rescreen pass (rescreen.yml, and docs/review.md, "The rescreen pass") for one pull
+# request from a fork to the public repository theorem-labs/oss-verify-proofs, at each event of that pull request on
+# which a pull_request workflow of the repository runs. It is the one workflow of that repository that runs on
+# pull_request_target.
+#
+# This file is kept where the public repository's tree is made. A publication pushes no workflow file (NO_WORKFLOWS in
+# tools/publish/verify): a pull request on the public repository's main copies this file there byte for byte (OSSV-791).
+# Its job runs only there (its name and its id, 1430054678), and only for a pull request from a fork. GitHub skips the
+# job on any other repository, and for a pull request from a branch of the public repository.
+#
+# Why it runs on pull_request_target. GitHub holds the pull_request runs of a first-time contributor until an account
+# with write access approves them. A held run starts no workflow_run event, so a held pr run does not start the
+# rescreen pass. GitHub does not hold a pull_request_target run. So this file starts the pass from the event itself.
+# The pass screens the pull request, and approves its held runs when the screen passes it (the task approve of
+# review.yml). GitHub starts no pull_request run for a pull request with a merge conflict either: the pass then asks
+# its author to resolve the conflict (the task conflict of review.yml).
+#
+# When it runs. Its types (on, below) are the types on which a pull_request workflow of the repository runs, over all
+# of them. Today pr.yml runs on opened, synchronize (a new head), reopened and ready_for_review, and held-content.yml
+# on opened, synchronize, reopened, labeled and unlabeled. Only an event of these types starts a pull_request run,
+# which GitHub can hold. Another event, such as an edit of the title, starts nothing here. A label that a person adds
+# or removes starts the same run of rescreen.yml as each other type: the step gets no type of the event, and
+# rescreen.yml gets only the number. review.yml sets its labels with the workflow token, and GitHub starts no workflow
+# run for an event of that token, so the workflow's own labels start nothing here.
+#
+# What it holds. Its one job has actions: write and no other permission: the step needs it to read the list of runs
+# and to start a run of rescreen.yml. The job holds no secret, no identity token and no environment. It checks nothing
+# out, so it runs no code of the pull request. It runs no model.
+#
+# What it reads. GitHub runs the copy of this file that the repository has, never the copy of the pull request. No
+# step reads a text that the author writes: no title, no body and no branch name. No step reads the event file
+# ($GITHUB_EVENT_PATH) or the branch ($GITHUB_HEAD_REF). Only these values go to the step, through env: the number of
+# the pull request, its head commit, the time of the event (updated_at, which GitHub sets), the repository and the
+# token. The name of the run holds only fixed words and the number of the pull request.
+#
+# What it does. The step reads the list of the runs of event pull_request at the head of the pull request, at most 12
+# times, 10 seconds apart: for 2 minutes at most. It counts only the runs that GitHub made at or after the time of the
+# event. These are the runs of this event, not the runs of an earlier event at the same commit. A pass that starts
+# before GitHub lists the held runs of this event cannot find them. A read that fails counts as no run listed. When
+# GitHub lists a run of this event, or after the 12th read, the step starts rescreen.yml on main (workflow_dispatch)
+# with the number of the pull request, and exits 0. When that start fails, the step fails.
+#
+# What rescreen.yml does with the number. It first does the work of that one pull request alone.
+# Its first step reads the pull request, with its merge state, and the held runs at its head. When GitHub holds no run
+# there and the pull request has no merge conflict, it starts no run of review.yml after these two reads of the API.
+# Otherwise it starts the approval of the held runs or the request to resolve the merge conflict, when the rules and caps
+# of the pass allow it. At its end, also when its work failed, it starts one run of rescreen.yml on main with no number.
+#
+# What an event costs. In the usual case, an event costs about 6 API calls of the workflow token:
+# - one list read here, when GitHub lists the runs of the event at the first read
+# - two calls of gh workflow run (it reads the workflow before it starts it)
+# - the two reads of rescreen.yml, and its start of a run with no number
+# An event of a pull request with a merge conflict costs about 25: GitHub starts no pull_request run for it, so this
+# step reads the list 12 times. rescreen.yml then makes about 10 calls for that pull request: the lists of the pass and
+# the start of the request. The run with no number reads a few lists. For each open outside pull request, it reads the
+# author's access, the pull request, its runs, and its comments, reviews and review comments.
+#
+# What a burst of events costs. GitHub keeps at most one run with no number pending. A newer run takes the place of
+# the pending run, but not of a run that started. So a long burst of events starts several runs with no number, one
+# after another, and each one reads every waiting item. The tokens of the workflow runs of this repository share 1,000
+# requests an hour. Such a run costs more for each open outside pull request, so a long burst can spend all 1,000.
+#
+# rescreen.yml keeps its own rules and caps: it starts a run of review.yml only for an item that is due one, once for
+# each head or each comment, and under the hourly caps. So no event of a pull request starts a loop of screens.
+name: screen-start
+# The name of each run: fixed words and the number of the pull request, and no text that the author writes.
+run-name: "screen start for #${{ github.event.pull_request.number }}"
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions: {}
+# a run of main's copy on a fork's pull_request_target event must not write a cache that another run reads
+cache-mode: none
+
+jobs:
+  start:
+    if: >-
+      github.repository == 'theorem-labs/oss-verify-proofs' && github.repository_id == 1430054678
+      && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {actions: write}
+    steps:
+      - name: Start the rescreen pass for the pull request once GitHub lists the runs of this event
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # The time of this event. GitHub sets it, and the author does not write it.
+          EVENT_AT: ${{ github.event.pull_request.updated_at }}
+        run: |
+          set -euo pipefail
+          # GitHub gives these two values. A value in another form is a fault that someone must see.
+          [[ $NUMBER =~ ^[1-9][0-9]*$ ]] || { echo "::error::the event gives no number of a pull request."; exit 1; }
+          [[ $EVENT_AT =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+            || { echo "::error::the event gives no time."; exit 1; }
+          # The runs of event pull_request at the head that GitHub made at or after the time of this event: the runs of
+          # this event, a held run among them, and not the runs of an earlier event at the same commit. 12 reads at
+          # most, 10 seconds apart. A read that fails counts as no run listed.
+          for try in {1..12}; do
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this step's environment
+            listed=$(gh api "repos/$GH_REPO/actions/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=100" \
+              --jq '[.workflow_runs[] | select(.event == "pull_request" and .head_sha == $ENV.HEAD_SHA
+                       and (.created_at // "") >= $ENV.EVENT_AT)] | length') || listed=0
+            if [[ $listed =~ ^[1-9][0-9]*$ ]]; then
+              runs=runs
+              [ "$listed" != 1 ] || runs=run
+              echo "GitHub lists $listed $runs of this event at $HEAD_SHA."
+              break
+            fi
+            if (( try < 12 )); then
+              sleep 10
+            else
+              echo "::notice::GitHub listed no run of this event at $HEAD_SHA in 12 reads: the run of rescreen.yml for this pull request starts all the same."
+            fi
+          done
+          gh workflow run rescreen.yml --ref main -f number="$NUMBER"

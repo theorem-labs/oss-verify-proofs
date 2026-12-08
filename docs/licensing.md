@@ -20,7 +20,11 @@ crate, `infra/base-builder/rust/oft-rust-rt/` (`Apache-2.0`), and a Python
 port-built binary the port's interpreter host and `atheris` stand-in,
 `infra/base-builder/python/` (`Apache-2.0`). A contribution is
 under the MIT licence, apart from files made from the proofs below, which keep
-their licence.
+their licence. The copies of three writing skills under `.github/review/skills/`
+keep the licences of their sources: `ce-noslop` and `asd-ste100` are under the
+MIT licence, whose text is the `LICENSE` file beside each, and
+`write-to-maintainer` is Theorem Labs' text from theorem-labs/oss-verify, under
+that repository's licence (Apache-2.0).
 
 ## Proofs made from Anthropic's proofs
 
