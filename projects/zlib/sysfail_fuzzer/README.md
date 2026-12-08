@@ -8,7 +8,7 @@ Runs the API driver’s 28 operations, seven operations for the failure schedule
 ## How this program differs from a libFuzzer build of this fuzz target
 - Linked against zlib 1.4 at commit 99623ef7.
 - zlib carries the public inflate fix https://github.com/madler/zlib/pull/1390 in every build.
-- zlib also carries three fixes of its gz layer in every build, those of https://github.com/madler/zlib/pull/1363 (gz_fetch), https://github.com/madler/zlib/pull/1361 (gzseek64) and https://github.com/madler/zlib/pull/1399 (gzwrite).
+- zlib also carries three fixes of its gz layer in every build, those of https://github.com/madler/zlib/pull/1405 (gz_fetch), https://github.com/madler/zlib/pull/1361 (gzseek64) and https://github.com/madler/zlib/pull/1399 (gzwrite).
 - In every build, getenv() returns NULL, getpid() returns 1 and mkstemp() uses a fixed name, so the program depends only on its input.
 - Every build redirects zlib's open, read, write, lseek, close and fcntl calls to the driver's in-memory file and descriptors. The failure schedule applies to the first five calls. The fcntl wrapper handles descriptor flags and reports invalid descriptors or commands.
 - Every build redirects zlib's allocation calls to the driver's allocation wrappers, which can fail allocations selected by the input mask.

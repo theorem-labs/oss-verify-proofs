@@ -31,11 +31,13 @@
     (b) When gzread fails while reading back the file just written, the gzerror
     code must be Z_ERRNO or Z_MEM_ERROR. [assert(); confirmed in the binary]
     (c) gzwrite must write every byte it is given and gzclose must return Z_OK;
-    a failure is only printed. [prints only; confirmed in the binary]
+    a failure is only printed. [prints only; not confirmed in the binary]
     (d) gzclose of the file read back must return Z_OK; a failure is only
-    printed. [prints only; confirmed in the binary]
-    Each check was confirmed in the binary: its assertion text or message is in
-    the binary's bytes.
+    printed. [prints only; not confirmed in the binary]
+    Only the checks marked ''confirmed in the binary'' had their assertion text
+    or message found in the binary's bytes; for the others no usable text was
+    found, which does not mean that they are compiled out, and no statement
+    below relies on them.
 
     Whether each statement is open, proved or known false is recorded in the
     harness README, not here: this file changes only when a statement does. *)

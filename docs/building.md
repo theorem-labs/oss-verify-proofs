@@ -79,18 +79,37 @@ Two more sets of flags are added:
 Each proof's build record quotes the flags as the recipe writes them, with the
 file and line of each, and the pin of its library.
 
-A project first built by the OSS Verify port after its frame-pointer toolchain
-images were added is built in one of them: the port's toolchain image with the
-environment variable `OFT_FRAME_POINTERS=1`, and no other change. Its builds
-also compile with `-fno-omit-frame-pointer` (C and C++) and
-`-Cforce-frame-pointers=yes` (Rust, the standard library included), so that
-AddressSanitizer's fast unwinder records each allocation's stack as a call
-chain. The C library, compiler-rt and the sysroot libraries that a link takes
-from the image are the same bytes as in the image without frame pointers. Its
-`project.yaml` names that image in `build.builder`, and release.yaml lists it in
-`images.builder`. A project that already has a `build.builder` keeps it when it
-is built again, so its published binaries, statements and proofs do not change.
-The port's `docs/build-contract.md` ("Frame pointers") tells the details.
+The OSS Verify port has three frame-pointer toolchain images: one for C and
+C++, one for Rust and one for Python. Each is the port's toolchain image for
+that language with the environment variable `OFT_FRAME_POINTERS=1`, and no
+other change. A build in one of them also compiles with
+`-fno-omit-frame-pointer` (C and C++) and `-Cforce-frame-pointers=yes` (Rust,
+the standard library included), so that AddressSanitizer's fast unwinder
+records each allocation's stack as a call chain. The C library, compiler-rt
+and the sysroot libraries that a link takes from the image are the same bytes
+as in the image without frame pointers. A project builds in a frame-pointer
+image only after the port's workflow `toolchain-images-publish.yaml` on its
+`main` branch pushed that image to ghcr.io, and the port's
+`infra/toolchains.tsv` made it the newest row for the project's language.
+release.yaml lists the C and C++ and the Rust frame-pointer images in
+`images.builder`.
+
+A build takes its toolchain image in this order, so that a project that has
+binaries keeps the image that built them, and its published binaries,
+statements and proofs do not change:
+
+1. the image that `build.builder` of the project's `project.yaml` on `main`
+   names;
+2. else the image that `build.builder` names in the project's facts that are
+   still in review, in the open facts pull request with the highest number;
+3. else the image that the enrollment's pin list names for the project, for a
+   project whose facts are on a branch with no open pull request;
+4. else none, and the build takes the newest image for the project's language
+   in the port's `infra/toolchains.tsv`.
+
+The port's
+[`docs/build-contract.md`, "Frame pointers"](https://github.com/theorem-labs/oss-verify/blob/main/docs/build-contract.md#frame-pointers)
+gives the details.
 
 ## Which code is instrumented
 
