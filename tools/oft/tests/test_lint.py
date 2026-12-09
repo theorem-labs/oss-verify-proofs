@@ -10677,10 +10677,11 @@ class LintOnlyHand(unittest.TestCase):
 
     def test_each_file_of_the_public_review_is_hand_to_lint_by_its_exact_path(self):
         """The files of the public repository's review that OSSV-612 adds and that no paths.TABLE row matches: its two
-        scripts and the skills it loads, under .github/review/, and the rescreen and screen-start workflows.  A row of
-        paths.TABLE matches its other new files, such as docs/review-answer.md.  A paths.TABLE row would move
-        keys.checker, so lint.LINT_ONLY_HAND admits them.  It admits each file by its exact path, so a neighbour gets
-        no class.  A release carries them: the cut (release_tree.INTERNAL) removes none of them."""
+        scripts (rules.py and trim.py), the shell functions its workflows source (lib.sh) and the skills it loads,
+        under .github/review/, and the rescreen and screen-start workflows.  A row of paths.TABLE matches its other
+        new files, such as docs/review-answer.md.  A paths.TABLE row would move keys.checker, so lint.LINT_ONLY_HAND
+        admits them.  It admits each file by its exact path, so a neighbour gets no class.  A release carries them: the
+        cut (release_tree.INTERNAL) removes none of them."""
         from oft import release_tree
         for rel in self.REVIEW:
             self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
@@ -10695,7 +10696,7 @@ class LintOnlyHand(unittest.TestCase):
             self.assertEqual(lint.classify_path(other), [], other)
 
     def test_a_tree_with_the_files_of_the_public_review_has_no_finding_there(self):
-        """In a tree that holds a placeholder text at each of the 14 paths, no rule gives a finding on those paths.
+        """In a tree that holds a placeholder text at each path of REVIEW, no rule gives a finding on those paths.
         The test does not read the files' real text."""
         with tree() as t:
             for rel in self.REVIEW:
