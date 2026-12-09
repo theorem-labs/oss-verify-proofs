@@ -84,7 +84,8 @@
 #
 # Whether GitHub starts a job is its `if:`, read from the checked-out workflow and evaluated, in needs order, with what
 # the run knows: the results and outputs above, cancelled() false, success() and failure() over every job the job
-# needs, directly or not (as GitHub reads them), and of github.*, only event_name, repository, ref, base_ref and, for a
+# needs, directly or not (as GitHub reads them), and of github.*, only event_name, repository, repository_id, ref,
+# base_ref and, for a
 # pull request, event.pull_request.base.ref (BASE_BRANCH) and event.pull_request.head.repo.full_name (the repository:
 # a branch of it), and for a push, event.commits: each commit from BASE to HEAD, oldest first, with the paths it adds
 # (added), changes (modified) and deletes (removed) against its first parent, as the push event lists them (GitHub's
@@ -594,11 +595,11 @@ STAND_INS = {"plan": {"hold": {"hold": "none"}, "drafts": {"draft_legs": "[]", "
                                        "archive_every": "", "archive_judge": "", "archive_base": "false"}}}
 EVENT, BRANCH = os.environ["PR_STEPS_EVENT"], os.environ["PR_STEPS_BRANCH"]
 REPOSITORY, REF = os.environ["PR_STEPS_REPOSITORY"], os.environ["PR_STEPS_REF"]
-GITHUB = {"event_name": EVENT, "repository": REPOSITORY, "ref": REF,
-          "base_ref": BRANCH if EVENT == "pull_request" else "", "event": {}}
+GITHUB = {"event_name": EVENT, "repository": REPOSITORY, "repository_id": os.environ["PR_STEPS_REPOSITORY_ID"],
+          "ref": REF, "base_ref": BRANCH if EVENT == "pull_request" else "", "event": {}}
 if EVENT == "pull_request":
     GITHUB["event"] = {"pull_request": {"base": {"ref": BRANCH}, "head": {"repo": {"full_name": REPOSITORY}}}}
-KNOWN = {"github.event_name", "github.repository", "github.ref", "github.base_ref",
+KNOWN = {"github.event_name", "github.repository", "github.repository_id", "github.ref", "github.base_ref",
          "github.event.pull_request.base.ref", "github.event.pull_request.head.repo.full_name",
          "github.event.commits"}
 
@@ -802,6 +803,7 @@ PY
 # judge.py reads the end of its stdin.
 coproc JUDGE {
   PR_STEPS_W=$W PR_STEPS_TOOLS=$TOOLS PR_STEPS_EVENT=$event PR_STEPS_REPOSITORY=$repository \
+    PR_STEPS_REPOSITORY_ID=$repository_id \
     PR_STEPS_BRANCH=$BASE_BRANCH PR_STEPS_REF=$ref PR_STEPS_REPO=$REPO \
     exec "$PY" -B "$W/judge.py" serve 2>> "$OUT/setup.log" {worklock}>&-
 }

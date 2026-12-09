@@ -4749,6 +4749,12 @@ jobs:
   # group runs this job on the commit that lands; a push straight to main is a ruleset bypass, which skips every
   # check of record.  required's step is held to the same two events.
   #
+  # On this repository alone, by the last conjunct of its if: 1425069221 is this internal repository's id, as
+  # `gh api repos/{owner}/{repo} --jq .id` gives it (images.yml names it the same way).  pr.yml goes to the public
+  # repository as it is, and there no run of a pull request may hold an identity token (OSSV-612's R4).  The test
+  # of that rule (TriggerTest) skips a job only for that exact conjunct at the top level of its if.  The public
+  # repository has no dev/stream/, so its plan answers corpus_rows=false, and required passes the skipped job there.
+  #
   # Cost: the table changes when a rows pull request has rows to write, and the job is one standard runner.  A key is
   # a `git archive` of tools/ and one run of check_key_equal.py per commit.  A `pass` or `fail` row reads its job's
   # `exit_code` and `job.log`, and `in/ossv/<run>/job.json`; and each run's `pass` rows hold their run's tree, and its
@@ -4767,7 +4773,8 @@ jobs:
     needs: [plan]
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.corpus_rows == 'true'
-      && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+      && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
+      && github.repository_id == '1425069221' }}
     # A standard runner, not ubuntu-slim, which GitHub ends at 15 minutes: the runs measured above took minutes, and
     # this job may take up to 120 (below).
     runs-on: ubuntu-24.04

@@ -336,8 +336,10 @@ class QueueCheckedPush(unittest.TestCase):
         pull request names its base; a merge queue group names its own (github.base_ref is empty on it), and a push
         names none, and its one commit changes tools/oft/requirements.txt, which starts cache_in_main
         (test_shellcheck_cache.WheelsJob reads the other files); the repository is this one, whose main takes pull
-        requests through a merge queue, unless a case names the public one."""
+        requests through a merge queue, unless a case names the public one. Its id is the one that corpus_rows'
+        condition reads (1425069221 for this one, 1430054678 for the public one)."""
         return {"event_name": event, "base_ref": base if event == "pull_request" else "", "repository": repository,
+                "repository_id": "1425069221" if repository == INTERNAL else "1430054678",
                 "event": {"pull_request": {"base": {"ref": base}}} if event == "pull_request"
                 else {"merge_group": {"base_ref": "refs/heads/" + base}} if event == "merge_group"
                 else {"commits": [{"added": [], "modified": ["tools/oft/requirements.txt"], "removed": []}]}}
@@ -584,13 +586,16 @@ class QueueCheckedPush(unittest.TestCase):
 
     def test_the_public_repository_runs_no_ratchet(self):
         """dev/stream/ is internal (a release cuts it out), so on theorem-labs/oss-verify-proofs each job of
-        INTERNAL_ONLY is skipped on every event, and every other job runs as it does here."""
+        INTERNAL_ONLY is skipped on every event. corpus_rows is skipped there too: its condition has the top-level
+        conjunct on this repository's id, because it holds an identity token (TriggerTest of test_review.py). Every
+        other job runs as it does here."""
+        skipped = self.INTERNAL_ONLY + ("corpus_rows",)
         for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"), ("push", "")):
             with self.subTest(event=event, checked=checked):
                 got = self.results(event, checked, repository=PUBLIC)
                 self.assertEqual({n: got[n] for n in self.INTERNAL_ONLY}, {n: "skipped" for n in self.INTERNAL_ONLY},
                                  got)
-                self.assertEqual(got, dict(self.results(event, checked), **{n: "skipped" for n in self.INTERNAL_ONLY}))
+                self.assertEqual(got, dict(self.results(event, checked), **{n: "skipped" for n in skipped}))
 
     def test_required_needs_the_ratchet(self):
         """The ratchet decides a merge (R6), so required needs its job and reads its result."""

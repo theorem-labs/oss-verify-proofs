@@ -1,0 +1,1368 @@
+# rescreen.yml: the rescreen pass of the review of the public repository theorem-labs/oss-verify-proofs (review.yml,
+# docs/review.md, "The rescreen pass"). It starts, as a run of review.yml on main, the run that each waiting item is
+# due, and writes nothing on any item itself.
+#
+# This file is kept where the public repository's tree is made. A publication pushes no workflow file (NO_WORKFLOWS in
+# tools/publish/verify): a pull request on the public repository's main copies this file there byte for byte.
+# Its job runs only there (its name and its id, 1430054678) and only on main: anywhere else it is skipped.
+#
+# When a run starts. On events alone, never on a schedule: each completed run of the pr workflow (pr.yml, its name pr:
+# a pull request's, a push's or a merge queue group's, whatever its conclusion), each push to main, each issue opened
+# or reopened, and a run on main (workflow_dispatch): a run by hand, which only an account with write access can
+# start, or the run that screen-start.yml starts with the token of its own run and the number of the pull request
+# (-f number=<n>), for each event of a pull request from a fork on which a pull_request workflow of the repository
+# runs (pr.yml's types, and a label added or removed, on which held-content.yml runs). A run with a number does the
+# work of that one pull request alone, until its last step. It first reads that pull request, with its merge
+# state, and the held runs at its head. When GitHub holds no run there and the pull request has no merge conflict,
+# it starts no run of review.yml after these two reads of the API. Otherwise it starts the run of review.yml that
+# this pull request is due, the approval of its held runs or the request to resolve its merge conflict, under the same
+# rules and caps as a run with no number. Its last step then starts one run of this file on main with no number, also
+# when its work failed, so that the items that a cap or a failed sign-in held can move at this event too. A run with no
+# number starts no such run. It reads the repository's waiting items again, oldest
+# first and under the caps, and starts, for each one that is due, a run of review.yml on main (workflow_dispatch) with
+# its number, as docs/automated-review.md, "Holds that are screened again" and "The runs that an item is due", says:
+#
+# - the screen again of an item held for a reason that is not its own, over an hour ago: at OUTSIDE_HOURLY_LIMIT, at
+#   SCREENED_HOURLY_CAP, a screen that could not sign in, a screened review that did not finish, or a post job of
+#   review.yml that did not finish (-f task=rescreen); for the last three, a re-run of the failed jobs of the run that
+#   held it, while that run can run again;
+# - the approval of the runs that GitHub holds at the head of a first-time contributor's pull request
+#   (-f task=approve), whose screen and approval run in the run that it starts;
+# - the request to resolve a merge conflict (-f task=conflict), the catch-up (-f task=catchup) and the label again
+#   (-f task=relabel);
+# - the stop of a held work whose rescreens settled nothing, REVIEW_TRIES of them since its hold (-f task=stop): the
+#   label job of that run, in the group write-<n> of the item (docs/automated-review.md, "The write group"), rewrites its
+#   hold comment to say that a person at Theorem starts its next run, and gives an outside item the state stopped
+#   (waits-on-theorem). The stop of an answer gives no state while the label comment keeps a state that asks the
+#   author for a change: that label comment stays, and the hold comment says that the author makes the change. A
+#   screen's hold of the head that the pull request has now keeps its text and the state screen: the stop takes out its
+#   retry marker, and the line of a call of the OSS Verify App that did not complete.
+#
+# A held run starts no event of its own: GitHub starts no workflow_run for a run that it holds for a first-time
+# contributor's approval. On theorem-labs/oss-verify, the held Tests runs 44140189670 and 43931972100 started no
+# Enroll dispatch run, while the other runs of the same heads each started one within a minute (read 2026-11-18).
+# GitHub holds no pull_request_target run. So screen-start.yml, the one workflow of the public repository that runs
+# on pull_request_target, starts a run of this file on main (workflow_dispatch) with the number of the pull request,
+# for each event of a pull request from a fork on which a pull_request workflow runs, once GitHub lists the runs of
+# that event or after 2 minutes. GitHub starts no pull_request run for a pull request with a merge conflict either,
+# so that run also asks the author of such a pull request from a fork to resolve the conflict. An item that a run of
+# this file leaves waiting, a hold that becomes an hour old among them, waits for the next run with no number: a pr
+# run that completes, a push to main, an issue opened or reopened, a run by hand, or the run with no number that each
+# run with a number starts at its end.
+#
+# What it holds. Its token has actions: write, which starting a run of review.yml or of this file and re-running the
+# failed jobs of a run need, and beside it read alone: contents, issues, pull-requests and checks. It holds no
+# identity token, no secret and no environment, checks nothing out, and runs no model: the screen, the review and
+# the post job run in the run of review.yml that it starts. It writes no label and no comment: a label or a hold
+# comment that it decides is
+# written by the run of review.yml that it starts. GitHub makes github-actions[bot] the actor of such a run, and
+# review.yml's trust job takes from github-actions[bot] only the tasks that this file starts, by the names that
+# review.yml's run-name gives them, and only when the API shows that the item is due the task.
+name: rescreen
+# A fixed name: the counts of review.yml read the names of review.yml's own runs, never this file's.
+run-name: rescreen pass on ${{ github.event_name }}
+
+on:
+  # The pr workflow's run, once it completes: a pull request's, a push's or a merge queue group's.
+  workflow_run:
+    workflows: [pr]
+    types: [completed]
+  push:
+    branches: [main]
+  issues:
+    types: [opened, reopened]
+  # A run by hand, or the run that screen-start.yml starts for one pull request (number).
+  workflow_dispatch:
+    inputs:
+      number:
+        description: This optional input is the number of a pull request, and screen-start.yml gives the number of the pull request of its event. With no number, this workflow starts each run of review.yml that the rules and caps of this workflow allow for open pull requests and issues. With a number, this workflow starts at most one such run for that pull request, and then starts this workflow again with no number. That run of review.yml approves the checks that GitHub holds for the pull request, or asks the author to resolve a merge conflict. An approval screens the pull request first, within the author's hourly limit, unless its diff has more than 3000 paths. It approves only after a passing screen, and never for a change under .github/, GitHub's list of 3000 files, or no OSS Verify App key.
+        required: false
+        type: number
+
+permissions: {}
+# a run of main's copy for a pull request's event must not write a cache that another run reads
+cache-mode: none
+
+# One run with no number at a time, in the group rescreen, so that two such runs cannot start the same item. GitHub
+# keeps one waiting run in a group, and replaces an older waiting run of the group with a newer one. Each run with no
+# number reads every item again, so the one that waits last does what the others would. A run with a number is in the
+# group of its own pull request, rescreen-<number>, and works on that pull request alone: a newer run of the same
+# pull request reads it again, so it does what an older one that it replaces would. So a run with a number replaces
+# no waiting run with no number, and no event of a pull request drops the work of the whole pass. A run with a number
+# and a run with no number can run at the same time. The trust job of each run of review.yml that they start checks
+# again against the API that the item is due that run.
+#
+# A run with a number and a run with no number can each start the same task of review.yml for one head. The task is
+# approve, the approval of the held runs, or conflict, the request to resolve the merge conflict. The trust jobs of
+# the two runs of review.yml can both find the task due: each one can read the pull request before a post job acts on
+# it. For both tasks, the post jobs of review.yml run one at a time, in the group write-<number> of the pull request
+# (docs/automated-review.md, "The write group"):
+# - approve: a run that the first post job approved is no longer held, so the second post job does not approve it
+#   again.
+# - conflict: the second post job finds the request that the first one posted, and posts nothing.
+concurrency:
+  group: ${{ inputs.number && format('rescreen-{0}', inputs.number) || 'rescreen' }}
+  cancel-in-progress: false
+
+# review.yml's values of the same names, which the runs that this file starts read there again: the tests of
+# review.yml hold each one equal to review.yml's.
+env:
+  APPS: "sjawhar-agent[bot],oss-verify[bot],legion-reviewer[bot],legion-implementer[bot]"
+  HANDS_OFF: "23 33 35 36 37 38 40"
+  OUTSIDE_HOURLY_LIMIT: "3"
+  SCREENED_HOURLY_CAP: "6"
+  REVIEW_TRIES: "3"
+  HELD_LABEL: review-held
+  # The OSS Verify App's id. The filter of the check run repo-pairs/import-approved reads it.
+  OSS_VERIFY_APP_ID: "5447700"
+
+jobs:
+  # Each hold of an open pull request or issue that is tried again, over an hour old, the newest of the review's and the
+  # newest of the answer's (each held work has a hold comment of its own), is tried again. A screened review that did
+  # not finish (transient), a screen whose sign-in failed (signin) and a post job that failed or was cancelled (by its
+  # timeout, or in its group) (post) get a re-run of the failed jobs of the run that held them, which the hold names,
+  # at most once an hour: the screen's verdict of a review stands and is paid once, and the caps count that run once
+  # (the review job's count step counts a run once, whatever its attempts); a post job reads again, in its group, what
+  # posted. Past 50 re-runs of that run, after 30 days, once the data that it gathered has expired (not for a post
+  # hold), or when its pull request moved on from the head that it was for, this job does not run its failed jobs
+  # again. A post hold whose head the OSS Verify App still approves for Theorem's import is the exception to the last
+  # case, and so is the post hold of a closed pull request or of a draft pull request then. This job reads such an
+  # item only for a hold of the kind transient, signin or post, and re-runs only such a post hold
+  # (docs/automated-review.md, "Holds that are screened again"). Else it checks whether it can start a
+  # new run that screens the hold again, as for every other hold: a run
+  # of review.yml that this job starts (-f task=rescreen, with -f hold=answer for the answer's). It can start one only
+  # when the hold names a run of an item's event, or a catch-up of the rescreen pass, and GitHub still has that run.
+  # Those holds: at OUTSIDE_HOURLY_LIMIT; of a screened review stopped at SCREENED_HOURLY_CAP; of a screen that could
+  # not sign in; of a screened review that failed or ran out of time, under REVIEW_TRIES; and of a post job that did not
+  # finish, a post job in which only a call of the OSS Verify App failed among them, under REVIEW_TRIES too (a post job
+  # counts one try, but after the approval's own sign-in as the App: docs/automated-review.md, "What counts as a
+  # try"). Never one that the screen held:
+  # that waits on a person. A screen's hold whose post job did not finish (that job only withdraws the App's approval of
+  # the head) has the marker of a post hold, and gets the re-run of its run's failed jobs, which runs no screen again.
+  # Nor one of HANDS_OFF, which only a run by hand screens again, so that this job starts no run for it. Nor a release
+  # pull request (released: a branch release/* of this repository), which is no outside item: this job starts no
+  # rescreen, no re-run and no stop for it. A run with a number does none of this: its first step reads one pull
+  # request and the held runs at its head, and ends.
+  # Oldest hold first, each account gets at most OUTSIDE_HOURLY_LIMIT rescreens an hour, less those it had in the last
+  # hour; the trust job of each run counts again, with the account's own events, and holds the item again at the
+  # limit, with a comment that says when it is tried next. A rescreen that this job started and that its trust job
+  # stopped with no task (the item was not due it) settles its hold: no rescreen and no stop of that hold starts until
+  # there is a new hold. A stop for work that another run already did, or for a state that the next pass can read
+  # differently (a duplicate), settles nothing. A held work
+  # whose rescreens since its hold count REVIEW_TRIES tries (counts_try), with none of those runs ending in a new hold
+  # or a posted review, is not started again: this job starts the run
+  # stop #<n> of review.yml (-f task=stop), whose trust job checks the count again and whose label job rewrites the
+  # hold comment, with no marker, to say that a person at Theorem starts its next run, gives an outside item the state
+  # stopped (not for an answer while the label comment asks the author for a change: that label comment stays), and
+  # fails once, so that someone sees it. A screen's hold of the head that the pull request has now keeps its text and
+  # the state screen (docs/review.md, "Labels"). A failed read or start leaves that item for the next run
+  # and fails this job. A list of runs that GitHub cut at its 1,000 results (its total_count is more than it gave)
+  # starts nothing that the cut may hide, and the step says so.
+  # Its second step starts the run that each open outside item is due (docs/review.md, "The rescreen pass", and
+  # docs/automated-review.md, "The runs that an item is due"): the approval of a first-time contributor's held runs,
+  # the request to resolve a merge conflict, the catch-up and the relabel. In a run with a number, it reads the same
+  # lists and counts, and starts for that one pull request the approval or the request to resolve a merge conflict,
+  # and nothing else. Each one is named for its item and its head or comment, which the trust job checks again against
+  # the API, and is started once: a name that this job gave a run in the last 8 days (read from review.yml's dispatches
+  # alone, apart from its runs of the last 3
+  # hours, so that the list stays under GitHub's 1,000 results) is not given again while a run of it has not finished
+  # or settled it (its trust job stopped it with no task, but not as a duplicate, or its post job or its hold job
+  # succeeded), or once
+  # REVIEW_TRIES runs of it count a try (counts_try): each one whose trust job failed, or that ended with no post and no
+  # hold (a screen that ran out of time), or in a hold job that failed, or in a post job that failed with no hold job
+  # that held the item after it. At REVIEW_TRIES tries of an
+  # approval, a draft, or the catch-up of a comment or of a head, it starts the run stop #<n> of review.yml for that
+  # held work (-f hold=approve, draft, comment or head), whose label job writes a hold comment that says that a person
+  # at Theorem starts that work again. A run that a sign-in, the limit or the cap stopped before
+  # any work counts no try, the approval's own sign-in as the OSS Verify App among them (a post job that failed with a
+  # hold of kind post after it runs again by the first step's re-run of the failed jobs); an approval, again for a held
+  # run that GitHub made after the last approval of its head
+  # started (a label event can make one); the catch-up of a head, once for each head however long ago, by the head
+  # that the label comment records (review-catchup); a relabel, which a new value of the variable makes due again,
+  # waits for the marker that the last one recorded, up to REVIEW_TRIES tries an hour apart. A relabel that its trust
+  # job stopped settles the relabel of its head until there is a new decision, but one that it stopped as a duplicate
+  # (the decision recorded the value of the variable then) settles nothing. It counts each account's
+  # runs of the last hour as the trust job counts them, with its events, rescreens and the catch-ups and approvals of
+  # its items, whichever account started them, all of them, which keeps the count high rather than low. It also counts
+  # the requests to resolve a merge conflict of its items, which stand for the runs of its pushes. It starts no run that
+  # screens, and no such request, beyond OUTSIDE_HOURLY_LIMIT; nor more runs that screen of its own in an hour than
+  # SCREENED_HOURLY_CAP.
+  # Its token's one write is actions: write, which starting a run and re-running one need, and it uses it for that alone
+  # (review.yml's post job approves held runs with the OSS Verify App's token, and starts none); checks: read for
+  # the check run of Theorem's import. Its cost: one job of a few seconds for each event that starts it, which GitHub
+  # does not bill in a public repository. A run with a number whose pull request has neither a held run at its head nor
+  # a merge conflict makes three API calls: the first step's two reads, and the last step's start of a run with no
+  # number.
+  rescreen:
+    if: >-
+      github.ref == 'refs/heads/main'
+      && github.repository == 'theorem-labs/oss-verify-proofs' && github.repository_id == 1430054678
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {actions: write, checks: read, contents: read, issues: read, pull-requests: read}
+    steps:
+      - name: Start the screen again of each item held over an hour ago for a reason not its own
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # The input number: the pull request of a run that screen-start.yml started, or of a run by hand that names one.
+          NUMBER: ${{ inputs.number }}
+        run: |
+          set -euo pipefail
+          # The branch, with its case: GitHub's expressions compare strings with no case, so the job's if lets a run by
+          # hand on refs/heads/MAIN by. On any ref but refs/heads/main this step starts nothing.
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::notice::this run is on $GITHUB_REF: only a run on refs/heads/main starts a run of review.yml."; exit 0; }
+          # A run for one pull request (number) does the work of that pull request alone, until its last step. This
+          # step reads that pull request with its mergeable state (dirty: it has a merge conflict), and the runs that
+          # GitHub holds (action_required) at its head, of any pull request. A state that GitHub has not computed yet
+          # (unknown) is no conflict, as in the next step. With no held run there and no conflict, the next step starts
+          # nothing after these two reads, so a burst of events costs two API calls here for each event. With
+          # either one, the next step decides, by the rules and caps of the pass, whether to start the approval or the
+          # request to resolve the merge conflict of that pull request ($RUNNER_TEMP/one), and this step reads no held
+          # item. The next step goes on only with that file. So a read that fails here fails this step, and the next
+          # step then starts nothing either. The last step runs in each case.
+          if [ -n "${NUMBER:-}" ]; then
+            [[ $NUMBER =~ ^[1-9][0-9]*$ ]] || { echo "::error::the number $NUMBER is not a number."; exit 1; }
+            pull=$(gh api "repos/$REPO/pulls/$NUMBER" --jq '"\(.head.sha) \(.mergeable_state // "unknown")"') \
+              || { echo "::error::pull request #$NUMBER could not be read."; exit 1; }
+            read -r pull_head mergeable _ <<< "$pull"
+            [[ $pull_head =~ ^[0-9a-f]{40}$ ]] || { echo "::error::pull request #$NUMBER has no head."; exit 1; }
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this command's environment
+            held_runs=$(FOR_HEAD=$pull_head gh api \
+              "repos/$REPO/actions/runs?head_sha=$pull_head&event=pull_request&status=action_required&per_page=100" \
+              --jq '[.workflow_runs[] | select(.head_sha == $ENV.FOR_HEAD and .event == "pull_request"
+                      and (.conclusion == "action_required" or .status == "action_required"))] | length') \
+              || { echo "::error::the runs at the head of #$NUMBER could not be read."; exit 1; }
+            # The merge state in words: unknown, which GitHub gives until it computes the state, is no conflict here,
+            # and GitHub has not said yet whether there is one.
+            conflict="GitHub does not report a merge conflict (mergeable_state $mergeable)"
+            [ "$mergeable" != unknown ] || conflict="GitHub has not said yet whether #$NUMBER has a merge conflict"
+            [ "$mergeable" != dirty ] || conflict="GitHub reports a merge conflict"
+            if [ "$held_runs" = 0 ] && [ "$mergeable" != dirty ]; then
+              echo "#$NUMBER: GitHub holds no run at its head ${pull_head:0:12}, and $conflict. So this run starts no run of review.yml."
+              exit 0
+            fi
+            runs=runs
+            [ "$held_runs" != 1 ] || runs=run
+            echo "#$NUMBER: GitHub holds $held_runs $runs at its head ${pull_head:0:12}, and $conflict. For #$NUMBER alone, the next step decides whether to start a run."
+            : > "$RUNNER_TEMP/one"
+            exit 0
+          fi
+          [[ $OUTSIDE_HOURLY_LIMIT =~ ^[1-9][0-9]*$ ]] || { echo "::error::OUTSIDE_HOURLY_LIMIT is not a number"; exit 1; }
+          [[ $REVIEW_TRIES =~ ^[1-9][0-9]*$ ]] || { echo "::error::REVIEW_TRIES is not a number"; exit 1; }
+          # held
+          # limit_hold <number> [answer]: "<time> <run> <tries> <kind> <by> <head>" of the newest hold comment of
+          # <number> of the review (with no second word) or of the answer (answer), when it is one that the rescreen
+          # pass tries again (its marker <!-- review-held-<kind> <run> <tries> <by> <head> -->): <kind> is limit
+          # (OUTSIDE_HOURLY_LIMIT), cap (SCREENED_HOURLY_CAP), transient (a screened review that failed or ran out of
+          # time), signin (the screen's sign-in failed) or post (the post job failed, or was cancelled: by its timeout,
+          # or in its group), <run> the run whose event was held first, <tries> the screened reviews of it that
+          # failed so far, <by> the run that wrote the hold, and <head> the head that run was for (- for an issue; - for
+          # both in a marker without them). "<time> -" when the screen held it, or a person decides. Nothing when it has
+          # no hold comment of that task. The held work of each task has a comment of its own, so that a hold of one
+          # never takes the place of the other's: the answer's starts with <!-- review-held --> and then
+          # <!-- review-held-for answer -->, and the review's (the review, its rescreen, the draft, the approval and the
+          # post of each other task) has no such second line. Only github-actions[bot]'s comments count.
+          limit_hold() {
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this function's environment
+            FOR=${2:-} gh api --paginate "repos/$REPO/issues/$1/comments" --jq '.[]
+              | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- review-held -->"))
+                       and ((.body | startswith("<!-- review-held -->\n<!-- review-held-for answer -->\n"))
+                            == ($ENV.FOR == "answer")))
+              | "\(.updated_at) \((.body
+                  | capture("\n<!-- review-held-(?<kind>limit|cap|transient|signin|post) (?<run>[0-9]+)(?: (?<tries>[0-9]+))?(?: (?<by>[0-9]+) (?<head>[0-9a-f]{40}|-))? -->(\n|$)")
+                  | "\(.run) \(.tries // "0") \(.kind) \(.by // "-") \(.head // "-")") // "-")"' \
+              | sort | tail -n 1
+          }
+          # held_account <run>: "<account> <event> <comment>" of <run>, when <run> is a run of review.yml that an event
+          # of a pull request or an issue started, or a catch-up that the rescreen pass started. The account is, for
+          # issues, the run's actor; for workflow_run and issue_comment, the account that the run's name ends with
+          # (review <head> by <account>, answer #<n> by <account>): the pr run's actor, or the comment's author; for a
+          # catch-up (catch up #<n>, catch up #<n> at <head12>, catch up #<n> for <comment>, by github-actions[bot]),
+          # the author of #<n>, as the API gives it now. <comment> is the comment that a catch-up answers, else -.
+          # Nothing when it is not such a run, or when GitHub no longer has it (a deleted or expired run: a person
+          # decides). It fails when GitHub could not say.
+          held_account() {
+            local workflow run id event login title by='^(review [0-9a-f]{40}|answer #[0-9]+) by ([A-Za-z0-9-]+(\[bot\])?)$'
+            local comment=- catchup='^catch up #([1-9][0-9]*)( at [0-9a-f]{12}| for ([1-9][0-9]*))?$'
+            [[ $1 =~ ^[1-9][0-9]*$ ]] || return 0
+            workflow=$(gh api "repos/$REPO/actions/workflows/review.yml" --jq .id) || return 1
+            run=$(gh api "repos/$REPO/actions/runs/$1" \
+              --jq '"\(.workflow_id) \(.event) \(.actor.login) \(.display_title // "" | gsub("[\r\n]"; " "))"' 2>&1) \
+              || { [[ $run == *"(HTTP 404)"* ]] || return 1; return 0; }
+            read -r id event login title <<< "$run"
+            [[ $id == "$workflow" ]] || return 0
+            case $event in
+              issues) ;;
+              workflow_run|issue_comment) [[ $title =~ $by ]] || return 0; login=${BASH_REMATCH[2]} ;;
+              workflow_dispatch)
+                [[ $login == 'github-actions[bot]' && $title =~ $catchup ]] || return 0
+                comment=${BASH_REMATCH[3]:--}
+                login=$(gh api "repos/$REPO/issues/${BASH_REMATCH[1]}" --jq .user.login) || return 1 ;;
+              *) return 0 ;;
+            esac
+            [[ $login =~ ^[A-Za-z0-9-]+(\[bot\])?$ ]] || return 0
+            echo "$login $event $comment"
+          }
+          # rescreens <number> <time> [answer]: the runs of review.yml since <time>, the time of a hold of <number>,
+          # that screen its held work again, by their names: rescreen #<number> of <account>, with " for its answer"
+          # after it for the held work of the answer (answer), whoever started them. A line "page <total_count> <runs>"
+          # for each page of the list, then "<time> <status> <id> <actor>" of each such run (<actor>: the login of the
+          # account that started it, github-actions[bot] for the rescreen pass). It fails when GitHub could not say.
+          rescreens() {
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this function's environment
+            AT=$2 PREFIX="rescreen #$1 of " FOR=${3:-} gh api --method GET --paginate \
+              "repos/$REPO/actions/workflows/review.yml/runs" -f event=workflow_dispatch -f created=">=$2" \
+              -F per_page=100 --jq '"page \(.total_count // 0) \(.workflow_runs // [] | length)",
+                (.workflow_runs[] | (.display_title // "") as $title | select(.event == "workflow_dispatch"
+                  and (.created_at // "") >= $ENV.AT and ($title | startswith($ENV.PREFIX))
+                  and (($title | endswith(" for its answer")) == ($ENV.FOR == "answer")))
+                  | "\(.created_at) \(.status // "-") \(.id) \(.actor.login // "-")")'
+          }
+          # end of held
+          # released
+          # released <head repository> <head branch>: 0 for a release pull request: its head is a branch release/* of
+          # this repository, never of a fork. review.yml's trust job and both steps of rescreen.yml hold this copy.
+          released() { [[ $1 == "$REPO" && $2 == release/* ]]; }
+          # end of released
+          # counts_try
+          # counts_try <run> <attempt> <status>: 0 when the run <run> of review.yml counts one try, 1 when it counts none
+          # (docs/automated-review.md, "Code notes: trust": counts_try).
+          counts_try() {
+            local got kind job name other=false held=false trust=- label=false dup=false
+            outcome=try ran=""
+            if [ "$3" != completed ]; then outcome=running; return 1; fi
+            # shellcheck disable=SC2016 # $job is jq's
+            got=$(gh api --method GET --paginate "repos/$REPO/actions/runs/$1${2:+/attempts/$2}/jobs" -F per_page=100 \
+              --jq '.jobs[] | (.name // "" | gsub("[\t\r\n]"; " ")) as $job | "job\t\($job)\t\(.conclusion // "-")",
+                (.steps[]? | select(.conclusion == "failure" or ($job == "trust" and .conclusion == "success"))
+                  | "step\t\($job)\t\(.name // "" | gsub("[\t\r\n]"; " "))")') \
+              || { outcome=unread; return 0; }
+            while IFS=$'\t' read -r kind job name; do
+              if [ "$kind" = job ]; then
+                case $job in
+                  trust) trust=$name; continue ;;
+                  hold) [ "$name" = skipped ] || held=true ;;
+                  label) [ "$name" = skipped ] || label=true ;;
+                  *) [ "$name" = skipped ] || other=true ;;
+                esac
+                ran+="$job $name"$'\n'
+              elif [[ $kind == step && ($job == screen || $job == "screen "* || $job == review* ) ]]; then
+                if [[ $name == "Sign in"* ]]; then
+                  outcome=signin
+                elif [[ $name == "Hold at the hourly cap" && $job == review* && $outcome != signin ]]; then
+                  outcome=cap
+                fi
+              elif [[ $kind == step && $job == post && $name == "Sign in as the OSS Verify App to approve" \
+                      && $outcome == try ]]; then
+                outcome=approve
+              elif [[ $kind == step && $job == trust \
+                      && $name == "Stop as a duplicate, which settles nothing" ]]; then
+                dup=true
+              fi
+            done <<< "$got"
+            ran=${ran%$'\n'}
+            [[ $outcome != try || $other == true || $held == false ]] || outcome=limit
+            [[ $outcome != try || $other == true || $label == true || $trust != success || -z $ran ]] || outcome=stopped
+            [[ $outcome != stopped || $dup == false ]] || outcome=duplicate
+            [ "$outcome" = try ]
+          }
+          # end of counts_try
+          from=$(date -u -d '-1 hour' +%Y-%m-%dT%H:%M:%SZ)
+          since=$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)
+          month=$(date -u -d '-30 days' +%Y-%m-%dT%H:%M:%SZ)
+          # totals <list>: "<total> <listed>" of a list of runs whose jq gave a line "page <total_count> <runs>" for each
+          # page: the smallest total_count, and the runs that all the pages gave. GitHub lists at most 1,000 runs for a
+          # created filter, so a list whose total is more than it gave is cut, and the runs it left out are unknown.
+          totals() {
+            local first count total=-1 given listed=0
+            while read -r first count given _; do
+              [ "$first" = page ] || continue
+              [[ $count =~ ^[0-9]+$ && $given =~ ^[0-9]+$ ]] || return 1
+              (( total >= 0 && total <= count )) || total=$count
+              listed=$((listed + given))
+            done <<< "$1"
+            echo "$((total < 0 ? 0 : total)) $listed"
+          }
+          # review.yml's runs that GitHub made in the last 3 hours, by their names. An item with such a run that has not
+          # finished is not started again. Its screen and review can outlast the time between two runs of this file. A
+          # second run would cancel them and use the hour's screened reviews twice. The rescreens of the last hour count
+          # toward each account's limit (a rescreen's name, which its trust job checks against the hold, names the
+          # account). A run that GitHub made before those 3 hours is not in this list, and it can still be running. So
+          # this step can start a new run of its item. The two runs can have screen jobs or review jobs in one
+          # concurrency group of review.yml. Then the job that GitHub queues later cancels the other one, if that one
+          # has not finished. No count of the hour counts the older run (docs/automated-review.md, "The runs that an
+          # item is due"). The names of a run of one item: review #<n> (an issue's event,
+          # or a run by hand), reply #<n> (a run by hand of the approved reply), answer #<n> by <account> (a comment's),
+          # rescreen #<n> of <account> (for its answer, the hold of an answer), and the names of this job's other
+          # dispatches (<task> #<n> at <head12>, catch up #<n> for <comment>, stop #<n>); review <head> by <account> (a
+          # pr run's) names a head, whose pull request the open pull requests give. Only runs of review.yml by its own
+          # events name an item: a fork's pull request can run its own copy of review.yml (event pull_request) under any
+          # name, a line break in it included. A list that GitHub cut may leave out a run that has not finished, so with
+          # one this step starts nothing, and says so for each item.
+          runs=$(gh api --method GET --paginate "repos/$REPO/actions/workflows/review.yml/runs" \
+            -f created=">=$since" -F per_page=100 \
+            --jq '"page \(.total_count // 0) \(.workflow_runs // [] | length)", (.workflow_runs[]
+              | select((.path // "" | startswith(".github/workflows/review.yml"))
+                       and (.event == "workflow_run" or .event == "issue_comment" or .event == "issues"
+                            or .event == "workflow_dispatch"))
+              | "\(.created_at // "-") \(.status // "-") \(.event // "-") \(.display_title // "" | gsub("[\r\n]"; " "))")') \
+            || { echo "::error::the runs of review.yml could not be read."; exit 1; }
+          counted=$(totals "$runs") || { echo "::error::a page of the runs gives no count."; exit 1; }
+          read -r total listed <<< "$counted"
+          declare -A used=() running=() heads=()
+          rescreen_re='^rescreen #([0-9]+) of ([A-Za-z0-9-]+(\[bot\])?)( for its answer)?$'
+          item_re='^(review|reply|answer|catch up|approve|conflict|relabel|stop) #([0-9]+)( (by|at|for) .+)?$'
+          head_re='^review ([0-9a-f]{40}) by [A-Za-z0-9-]+(\[bot\])?$'
+          while read -r created status event title; do
+            [ "$created" != page ] || continue
+            if [[ $event == workflow_dispatch && ${title:-} =~ $rescreen_re ]]; then
+              [ "$status" = completed ] || running[${BASH_REMATCH[1]}]=1
+              if [[ ! $created < $from ]]; then
+                used[${BASH_REMATCH[2]}]=$(( ${used[${BASH_REMATCH[2]}]:-0} + 1 ))
+              fi
+            elif [[ ${title:-} =~ $item_re ]]; then
+              [ "$status" = completed ] || running[${BASH_REMATCH[2]}]=1
+            elif [[ ${title:-} =~ $head_re ]]; then
+              [ "$status" = completed ] || heads[${BASH_REMATCH[1]}]=1
+            fi
+          done <<< "$runs"
+          if (( ${#heads[@]} > 0 )); then
+            open=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | "\(.head.sha) \(.number)"') \
+              || { echo "::error::the open pull requests could not be read."; exit 1; }
+            while read -r sha number; do
+              [[ -z ${sha:-} || -z ${heads[$sha]:-} ]] || running[$number]=1
+            done <<< "$open"
+          fi
+          # A draft is read only for a hold of the kind transient, signin or post, as a closed pull request is below:
+          # the trust job takes no draft, and a run it stops would still count toward the account's limit. Marking it
+          # ready starts its own run. Each one with whether it is a pull request, and the word draft for a draft pull
+          # request.
+          numbers=$(gh api --paginate "repos/$REPO/issues?state=open&labels=$HELD_LABEL&per_page=100" \
+            --jq '.[] | select(.state == "open") | "\(.number) \(.pull_request != null)\(if .draft // false then " draft" else "" end)"') \
+            || { echo "::error::the held pull requests and issues could not be read."; exit 1; }
+          # A closed held pull request, for the same holds (docs/automated-review.md, "Holds that are screened
+          # again"). The run of a hold is older than the last change of its item, and rerun takes no run over 30 days
+          # old. So the list leaves out each item that did not change in the last 30 days.
+          shut=$(gh api --paginate "repos/$REPO/issues?state=closed&labels=$HELD_LABEL&since=$month&per_page=100" \
+            --jq '.[] | select(.state == "closed" and .pull_request != null) | "\(.number) true closed"') \
+            || { echo "::error::the closed held pull requests could not be read."; exit 1; }
+          numbers+=$'\n'"$shut"
+          if (( total > listed )); then
+            echo "::warning::GitHub listed $listed of the $total runs of review.yml in the last 3 hours. A run that has not finished may be missing, so no held item is started again in this run."
+            while read -r number _; do
+              [ -z "${number:-}" ] || echo "#$number waits: the runs of the last 3 hours are more than GitHub lists."
+            done <<< "$numbers"
+            exit 0
+          fi
+          failed=0
+          : > "$RUNNER_TEMP/due"
+          # rerun <number> <of> <by> <head> <kind>: a screened review that did not finish (transient), a screen whose
+          # sign-in failed (signin), or a post job that failed or was cancelled (post), is tried again by a re-run of
+          # the failed jobs of the run that held it, <by>, so that the screen's verdict stands and is paid once, and the
+          # caps count that run once; at most once an hour, as its hold job's new hold, or the start of its last
+          # attempt, says. 0 when this handled the hold: re-run, or waiting, or nothing to re-run (its last attempt
+          # succeeded). 1 when no re-run can take the hold: the run is gone, was re-run 50 times, is over 30 days old,
+          # its gathered data (the artifact review-data, kept for a day) has expired, or the pull request moved on from
+          # the head that the run was for, or is closed, or is a draft (only: closed or draft, else empty). The pass then
+          # checks whether it can start a rescreen, by the rules below, but not for a closed pull request or a draft. A
+          # post hold whose head the App still approves for Theorem's import is re-run there too, so that the run can
+          # withdraw that approval (docs/automated-review.md, "Holds that are screened again"). The log line says that
+          # the run can withdraw only for the hold of a review whose hold comment has the line review-author writer or
+          # unknown: the hold of an outsider's review, and of an answer, does not tell whether its re-run withdraws. A
+          # post job reads no gathered data (it reads the outputs of the jobs before it, which a re-run keeps), so a post
+          # hold needs none.
+          rerun() {
+            local number=$1 of=$2 by=$3 head=$4 kind=$5 got status conclusion attempt created started kept stands="" more=""
+            local skip="this pass does not run the failed jobs of run $by again. Next, this pass checks whether it can start a rescreen of this hold."
+            [ -z "$only" ] || skip=${skip%% Next,*}
+            got=$(gh api "repos/$REPO/actions/runs/$by" \
+              --jq '"\(.status // "-") \(.conclusion // "-") \(.run_attempt // 1) \(.created_at // "-") \(.run_started_at // .created_at // "-")"' 2>&1) \
+              || { if [[ $got == *"(HTTP 404)"* ]]; then echo "#$number$of: run $by is gone, so $skip"; return 1; fi
+                   echo "::error::run $by could not be read."; failed=1; return 0; }
+            read -r status conclusion attempt created started <<< "$got"
+            if [ "$status" != completed ]; then echo "#$number$of: run $by has not finished."; return 0; fi
+            if [ "$conclusion" = success ]; then
+              echo "#$number$of: the last attempt of run $by succeeded, so that run has no job to run again."
+              return 0
+            fi
+            [[ $attempt =~ ^[1-9][0-9]*$ ]] || { echo "::error::run $by gives no attempt."; failed=1; return 0; }
+            if (( attempt > 50 )); then echo "#$number$of: run $by ran again 50 times, so $skip"; return 1; fi
+            if [[ $created < $month ]]; then echo "#$number$of: run $by is over 30 days old, so $skip"; return 1; fi
+            if [[ -n $only || ( $head != - && $pr_now != "$head" ) ]]; then
+              local where="the pull request is no longer at ${head:0:12}, which run $by was for"
+              [ "$only" != closed ] || where="the pull request is closed"
+              [ "$only" != draft ] || where="the pull request is a draft"
+              if [[ $kind == post && $head != - ]]; then
+                # shellcheck disable=SC2016 # $ENV is jq's, read from this command's environment
+                stands=$(N=$number H=$head gh api --paginate \
+                  "repos/$REPO/commits/$head/check-runs?check_name=repo-pairs%2Fimport-approved&filter=all&per_page=100" \
+                  --jq '.check_runs[] | select(.name == "repo-pairs/import-approved" and .app.id == ($ENV.OSS_VERIFY_APP_ID | tonumber)
+                    and .head_sha == $ENV.H and .external_id == "\($ENV.N):\($ENV.H)" and .conclusion == "success") | .id') \
+                  || { echo "::error::the check runs of ${head:0:12} could not be read."; failed=1; return 0; }
+              fi
+              if [ -z "$stands" ]; then echo "#$number$of: $where. So $skip"; return 1; fi
+              if [ -z "$of" ]; then
+                # shellcheck disable=SC2016 # $ENV is jq's, read from this command's environment
+                more=$(B=$by H=$head gh api --paginate "repos/$REPO/issues/$number/comments" --jq '.[]
+                  | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- review-held -->\n")
+                    and (startswith("<!-- review-held -->\n<!-- review-held-for answer -->\n") | not)
+                    and test("\n<!-- review-held-post [0-9]+ [0-9]+ \($ENV.B) \($ENV.H) -->(\n|$)")))
+                  | .body | split("\n")[1:4][] | capture("^<!-- review-author (?<a>writer|unknown) -->$").a' 2> /dev/null | tail -n 1) \
+                  || more=""
+              fi
+              [ -z "$more" ] || more=" Then that run can withdraw the approval."
+              echo "#$number$of: $where. The OSS Verify App still approves ${head:0:12} for Theorem's import. So this pass tries to run the failed jobs of run $by again.$more"
+            fi
+            if [ "$kind" != post ]; then
+              kept=$(gh api --paginate "repos/$REPO/actions/runs/$by/artifacts?per_page=100" \
+                --jq '.artifacts[] | select(.name == "review-data" and (.expired | not)) | .id') \
+                || { echo "::error::the artifacts of run $by could not be read."; failed=1; return 0; }
+              if [ -z "$kept" ]; then
+                echo "#$number$of: what run $by gathered has expired, so $skip"
+                return 1
+              fi
+            fi
+            if [[ ! $started < $from ]]; then
+              echo "#$number$of: the last attempt of run $by started at $started, less than an hour ago."
+              return 0
+            fi
+            if gh api --method POST "repos/$REPO/actions/runs/$by/rerun-failed-jobs" > /dev/null; then
+              echo "#$number$of: the failed jobs of run $by run again, attempt $((attempt + 1))."
+              # For the next step, which starts nothing for an item with a run that has not finished.
+              echo "$number" >> "$RUNNER_TEMP/rerun"
+            else
+              echo "::error::the failed jobs of run $by could not be started again."
+              failed=1
+            fi
+            return 0
+          }
+          while read -r number is_pr only; do
+            [ -n "${number:-}" ] || continue
+            [[ $number =~ ^[1-9][0-9]*$ ]] || { echo "::error::not a number: $number"; exit 1; }
+            # Only a run by hand screens an item of HANDS_OFF again: this job starts none, and no stop of its hold.
+            if [[ " $HANDS_OFF " == *" $number "* ]]; then
+              echo "#$number is on HANDS_OFF: no rescreen is started for it."
+              continue
+            fi
+            # A release pull request (released) is no outside item: this job starts nothing for it. pr_now: the head
+            # of a pull request now, which rerun compares with the head of its hold.
+            pr_now=""
+            if [ "$is_pr" = true ]; then
+              pull=$(gh api "repos/$REPO/pulls/$number" --jq '"\(.head.sha) \(.head.repo.full_name // "-") \(.head.ref // "")"') \
+                || { echo "::error::pull request #$number could not be read."; failed=1; continue; }
+              read -r pr_now name branch <<< "$pull"
+              if released "$name" "$branch"; then
+                echo "#$number is a release pull request: this pass starts no rescreen, no re-run and no stop for it."
+                continue
+              fi
+            fi
+            if [ -n "${running[$number]:-}" ]; then
+              echo "#$number: a run of it has not finished."
+              continue
+            fi
+            # The held work of the review, then of the answer, each with its own hold comment.
+            for task in review answer; do
+              for_task="" of="" named=""
+              if [ "$task" = answer ]; then for_task=answer of=" (its answer)" named=" for its answer"; fi
+              hold=$(limit_hold "$number" "$for_task") \
+                || { echo "::error::the comments of #$number could not be read."; failed=1; continue; }
+              # An item with no hold comment of its answer has no held answer.
+              [[ -n $hold || $task == review ]] || continue
+              read -r at origin _ kind by head <<< "$hold"
+              # No hold comment of the review: a hold of the answer alone can keep the label review-held on the item.
+              if [[ -z ${origin:-} ]]; then
+                echo "#$number: it has no hold comment of its review."
+                continue
+              fi
+              if [[ $origin == - ]]; then
+                echo "#$number$of: its hold comment has no marker of a hold that this pass tries again, so this pass does not try this hold again."
+                continue
+              fi
+              if [[ ! $at < $from ]]; then
+                echo "#$number$of: its hold at $at is less than an hour old."
+                continue
+              fi
+              [[ $at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+                || { echo "::error::#$number$of: its hold has no time."; failed=1; continue; }
+              if [[ $kind == transient || $kind == signin || $kind == post ]] && [[ $by =~ ^[1-9][0-9]*$ ]]; then
+                if rerun "$number" "$of" "$by" "$head" "$kind"; then continue; fi
+              fi
+              # A closed pull request and a draft get no rescreen and no stop.
+              [ -z "$only" ] || continue
+              # An item rescreened since its hold whose rescreens left neither a new hold (which moves the hold's
+              # time) nor a posted review (which settles the hold) is started again up to REVIEW_TRIES tries in all: one
+              # such run may have failed on a GitHub read, or its hold job failed to write. A rescreen counts one try
+              # (counts_try), but one that has not finished, or that a sign-in, the limit or the cap stopped before any
+              # work. After that a maintainer decides, so that no item is screened and reviewed without end. A rescreen
+              # that this pass started (github-actions[bot]) and that its trust job stopped with no task (stopped: the
+              # item was not due it) counts no try, and it settles the hold: this pass starts no rescreen and no stop of
+              # that hold until there is a new hold (docs/automated-review.md, "What counts as a try"). A rescreen by
+              # hand that its trust job stopped, and one that it stopped as a duplicate (work that another run did, or a
+              # state that the next pass can read differently), count no try and settle nothing. The runs since the
+              # hold are read, however long ago
+              # it was: the rescreens of this held work alone, by their names. A list that GitHub cut, which gave fewer
+              # than REVIEW_TRIES tries, cannot count them: the item waits, and this run says so.
+              since_hold=$(rescreens "$number" "$at" "$for_task") \
+                || { echo "::error::the runs since the hold of #$number could not be read."; failed=1; continue; }
+              counted=$(totals "$since_hold") || { echo "::error::a page of the runs gives no count."; failed=1; continue; }
+              read -r total listed <<< "$counted"
+              since_hold=$(grep -v '^page ' <<< "$since_hold" || true)
+              since_count=$(grep -c . <<< "$since_hold" || true)
+              unsettled=0 settled_by=""
+              while read -r _ run_status run_id run_actor; do
+                [[ ${run_id:-} =~ ^[0-9]+$ ]] || continue
+                if counts_try "$run_id" "" "$run_status"; then unsettled=$((unsettled + 1)); fi
+                [[ $outcome != stopped || $run_actor != 'github-actions[bot]' ]] || { settled_by=$run_id; break; }
+              done <<< "$since_hold"
+              if [ -n "$settled_by" ]; then
+                echo "#$number$of: the trust job of run $settled_by, a rescreen since its hold at $at, stopped that run with no task. That rescreen settled the hold, so this pass starts no rescreen and no stop of it until there is a new hold."
+                continue
+              fi
+              if (( unsettled < REVIEW_TRIES && total > listed )); then
+                echo "::warning::#$number$of waits: GitHub listed $listed of the $total dispatches since its hold at $at, so its rescreens cannot be counted."
+                continue
+              fi
+              if (( unsettled >= REVIEW_TRIES )); then
+                # The run stop #<n> of review.yml (" for its answer" after it for the held work of the answer) writes
+                # what this job decides: its trust job counts the rescreens since the hold again, and its label job, in
+                # the group write-<n> of the item, rewrites the hold comment with no marker, which no later run picks, to
+                # say that a person at Theorem starts the next run, while that hold is still the newest of its held
+                # work, and gives an outside item the state stopped. A screen's hold of the head that the pull request
+                # has now keeps its text and the state screen. This job writes no comment.
+                stop=()
+                [ "$task" != answer ] || stop=(-f "inputs[hold]=answer")
+                if gh api --method POST "repos/$REPO/actions/workflows/review.yml/dispatches" -f ref=main \
+                    -f "inputs[number]=$number" -f "inputs[task]=stop" "${stop[@]}" > /dev/null; then
+                  echo "#$number$of: since its hold at $at, $unsettled rescreens of it counted a try. None of those rescreens held it again or posted a review. That number is at least the limit REVIEW_TRIES ($REVIEW_TRIES), so the rescreen pass starts no rescreen of this hold again. This pass started the run stop #$number$named."
+                else
+                  echo "::error::the stop of #$number$of could not be started."
+                  failed=1
+                fi
+                continue
+              fi
+              if (( since_count > 0 )); then
+                # Its rescreens settle nothing, so the hold's time does not move: each next try waits an hour after the
+                # last, as the first waited after the hold, so that one GitHub fault does not use up every try.
+                last=$(sort <<< "$since_hold" | tail -n 1)
+                last=${last%% *}
+                if [[ ! $last < $from ]]; then
+                  echo "#$number$of: its last rescreen, at $last, settled nothing and is less than an hour old."
+                  continue
+                fi
+                echo "#$number$of: $since_count rescreens since its hold settled nothing, so this pass tries to start another rescreen of it."
+              fi
+              got=$(held_account "$origin") || { echo "::error::run $origin could not be read."; failed=1; continue; }
+              read -r account _ <<< "$got"
+              if [ -z "$account" ]; then
+                echo "#$number$of: this pass starts no rescreen of it. Only a run of an item's event, or a catch-up that the rescreen pass started, gives the account for a rescreen. The run that its hold names is neither, or GitHub no longer has that run."
+                continue
+              fi
+              echo "$at $number $account $task" >> "$RUNNER_TEMP/due"
+            done
+          done <<< "$numbers"
+          while read -r at number account task; do
+            of="" inputs=()
+            if [ "$task" = answer ]; then of=" (its answer)" inputs=(-f "inputs[hold]=answer"); fi
+            if (( ${used[$account]:-0} >= OUTSIDE_HOURLY_LIMIT )); then
+              echo "#$number$of waits: $account had ${used[$account]} rescreens in the last hour, the limit is $OUTSIDE_HOURLY_LIMIT."
+              continue
+            fi
+            if gh api --method POST "repos/$REPO/actions/workflows/review.yml/dispatches" -f ref=main \
+                -f "inputs[number]=$number" -f "inputs[task]=rescreen" -f "inputs[account]=$account" "${inputs[@]}" \
+                > /dev/null; then
+              used[$account]=$(( ${used[$account]:-0} + 1 ))
+              # For the next step, which counts the account's runs of the hour with this one.
+              echo "$number $account" >> "$RUNNER_TEMP/rescreened"
+              echo "#$number$of: this pass started a rescreen of its hold at $at, for $account."
+            else
+              echo "::error::the rescreen of #$number could not be started."
+              failed=1
+            fi
+          done < <(sort "$RUNNER_TEMP/due")
+          exit "$failed"
+      # The run that each open outside item is due (docs/review.md, "The rescreen pass"), oldest item first: not one on
+      # HANDS_OFF, a release pull request (released), a draft, a writer's, or one with a run of review.yml that GitHub
+      # made in the last 3 hours and that has not finished, and one run at most for each item. An item
+      # whose author's access GitHub did not say gets none, and the pass ends red: its next run reads the access again.
+      # A held item (review-held) gets no catch-up and no relabel: its hold decides. A pull request into another branch
+      # than main gets none. A run with a number reads the same lists and counts, for the same rules and caps, but takes
+      # that one pull request alone, and starts for it no catch-up and no relabel: only the approval or the request to
+      # resolve the merge conflict.
+      # - approve: GitHub holds a run of this pull request at its head for an approval (a first-time contributor), of
+      #   any workflow. An approval of the head that started before GitHub made the newest held run (held_at of
+      #   pr_runs) does not count. So when a label event holds a run of held-content.yml after the approval of the head
+      #   ran, a new approval is due. A held run that a label of the workflow's own accounts made (by_label) makes none
+      #   due, so that those labels start no loop of screens. It approves each held run of the head. A held run of
+      #   another pull request at the same commit makes none due (pr_runs). Nothing else runs for it until that
+      #   approval: the catch-up comes after it. A head that the label comment names in its line
+      #   <!-- review-runs <head> --> (facts' steered) gets no approval again, however long ago its approval ran, and
+      #   no later event of it starts a second screen: a person at Theorem approves its runs. That head changes a file
+      #   under .github/, or the OSS Verify App had no key when the screen passed it, or its approvals did not finish
+      #   in REVIEW_TRIES tries (the run stop #<n> of the approval, which this step starts).
+      # - conflict: it has a merge conflict, so GitHub starts no pr run for it, and no request at its head asked its
+      #   author yet to resolve it.
+      # - catchup with a comment: the author's newest comment, review or review comment is newer than the newest answer,
+      #   review, fix or hold of review.yml on it, and over 15 minutes old (a comment's own run answers it first). It
+      #   goes before the review of a head, which would leave that comment behind it. On an issue, only once the first
+      #   reply posted.
+      # - catchup of an issue: it has no reply (of review.yml, or of the workflow before it) and no run of its draft.
+      # - catchup at a head: the head has no review of review.yml, no pr run of it is queued or runs, and the newest
+      #   completed over an hour ago (with none, the pull request was opened over an hour ago). The run reviews a head
+      #   that the workflow before review.yml reviewed, from the API; for a head with no review, the post job closes
+      #   the pull request and opens it again, which needs its head repository and a mergeable state that GitHub
+      #   computed.
+      # - relabel: the value of REPO_PAIRS_IMPORT_PATHS now is not the value that the decision on its head recorded, in
+      #   the newer of the label comment's marker line and the output text of the head's check run. A head with neither
+      #   marker gets none.
+      - name: Start the run that each open outside item is due
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # The paths of Theorem's import now: an empty value, which Actions gives for a variable that is not set, is none.
+          IMPORT_PATHS: ${{ vars.REPO_PAIRS_IMPORT_PATHS }}
+          # The input number, as the step before this one reads it.
+          NUMBER: ${{ inputs.number }}
+        run: |
+          set -euo pipefail
+          # The branch, with its case, as the step before this one reads it.
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::notice::this run is on $GITHUB_REF: only a run on refs/heads/main starts a run of review.yml."; exit 0; }
+          # A run for one pull request goes on here only when the step before this one found a held run at its head or
+          # a merge conflict.
+          if [ -n "${NUMBER:-}" ] && [ ! -f "$RUNNER_TEMP/one" ]; then
+            echo "#$NUMBER: the step before this one failed or found neither a held run at its head nor a merge conflict, so this step starts nothing."
+            exit 0
+          fi
+          for name in OUTSIDE_HOURLY_LIMIT SCREENED_HOURLY_CAP REVIEW_TRIES; do
+            [[ ${!name} =~ ^[1-9][0-9]*$ ]] || { echo "::error::$name is not a number"; exit 1; }
+          done
+          # trusted
+          # trusted <login>: 0 when <login> is one of the APPS, or an account that GitHub's collaborator permission API
+          # gives admin or write; 1 when it is neither; 2 when the API could not say.
+          trusted() {
+            local permission
+            [[ $1 =~ ^[A-Za-z0-9-]+(\[bot\])?$ ]] || return 1
+            [[ ,$APPS, != *",$1,"* ]] || return 0
+            [[ $1 != *'[bot]' ]] || return 1
+            permission=$(gh api "repos/$REPO/collaborators/$1/permission" --jq .permission) || return 2
+            [[ $permission == admin || $permission == write ]]
+          }
+          # access_of <login>: the kind of <login> by trusted: writer (0), outsider (1), or unknown (2: GitHub did not
+          # say). The trust job decides the kind of an item's author by it once; rescreen.yml's copy maps the same
+          # answers to the same three words.
+          access_of() {
+            local rc=0
+            trusted "$1" || rc=$?
+            case $rc in
+              0) echo writer ;;
+              1) echo outsider ;;
+              *) echo unknown ;;
+            esac
+          }
+          # end of trusted
+          # released
+          # released <head repository> <head branch>: 0 for a release pull request: its head is a branch release/* of
+          # this repository, never of a fork. review.yml's trust job and both steps of rescreen.yml hold this copy.
+          released() { [[ $1 == "$REPO" && $2 == release/* ]]; }
+          # end of released
+          # due
+          # The facts of the run that an item is due (docs/automated-review.md, "Code notes: trust": facts).
+          facts() {
+            local file=$RUNNER_TEMP/facts-$1
+            gh api --paginate "repos/$REPO/issues/$1/comments?per_page=100" --jq '.[] | {kind: "comment", id,
+              login: .user.login, at: .created_at, last: (.updated_at // .created_at), body: (.body // "")} | @json' \
+              > "$file" || return 1
+            if [ "$3" = true ]; then
+              gh api --paginate "repos/$REPO/pulls/$1/reviews?per_page=100" --jq '.[] | select(.state != "PENDING")
+                | {kind: "review", id, login: .user.login, at: .submitted_at, last: .submitted_at, body: (.body // "")}
+                | @json' >> "$file" || return 1
+              gh api --paginate "repos/$REPO/pulls/$1/comments?per_page=100" --jq '.[] | {kind: "review comment", id,
+                login: .user.login, at: .created_at, last: .created_at, body: (.body // "")} | @json' \
+                >> "$file" || return 1
+            fi
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this function's environment
+            FOR_AUTHOR=$2 FOR_HEAD=$4 jq -s -c '$ENV.FOR_HEAD as $h
+              | [.[] | select(.login == "github-actions[bot]" and .kind == "comment")] as $said
+              | ([$said[] | select(.body | startswith("<!-- review-label -->"))] | last) as $label
+              | [.[] | select(.login == $ENV.FOR_AUTHOR and .login != "github-actions[bot]"
+                              and (.kind != "review" or .body != ""))] as $own
+              | ([($label.body // "") | split("\n")[] | capture("^<!-- review-answered (?<id>[0-9]+) -->$").id]
+                 | last) as $none
+              | ([.[] | select(.login == "github-actions[bot]")
+                  | select((.kind == "comment" and (.body | startswith("<!-- review -->")
+                              or startswith("<!-- review-answer ") or startswith("<!-- review-held -->")))
+                           or (.kind == "review" and (.body | startswith("<!-- review-fix "))))
+                  | ((.body | capture("^<!-- review[a-z-]*( [0-9a-z]+)? -->\n(<!-- review-[a-z-]+( [0-9a-z]+)? -->\n)?<!-- review-read (?<at>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z) -->\n").at)
+                     // .last)]
+                 + [$own[] | select($none != null and (.id | tostring) == $none) | .at] | max) as $last
+              | {reviewed: (if $h == "" then "none"
+                   elif any($said[]; .body | startswith("<!-- review -->\n<!-- review-head " + $h + " -->\n")) then "new"
+                   elif any($said[]; (.body | contains("<!-- review-head ") | not)
+                                     and (.body | test("^<!-- review -->\n\\*\\*Automated review\\*\\* of commit "
+                                                       + ($h | .[0:12]) + "(\n|$)"))) then "old"
+                   else "none" end),
+                 wait: ([$own[] | select($last == null or .at > $last)] | sort_by(.at, .id) | last
+                        | if . == null then null else {id, at} end),
+                 own: [$own[].id],
+                 replied: (($label != null and ($label.body | test("(^|\n)<!-- issue-reply-posted [0-9]+ -->(\n|$)")))
+                           or any($said[]; .body | startswith("<!-- review -->"))),
+                 drafted: any($said[]; .body | startswith("<!-- review-label -->") or startswith("<!-- review-held -->")),
+                 asked: ($h != "" and any($said[]; .body | startswith("<!-- review-conflict " + $h + " -->"))),
+                 caught: ($h != "" and $label != null
+                          and ($label.body | split("\n") | any(. == "<!-- review-catchup " + $h + " -->"))),
+                 steered: ($h != "" and $label != null
+                           and ($label.body | split("\n") | any(. == "<!-- review-runs " + $h + " -->"))),
+                 label: (if $label == null or $h == "" then null
+                         else ($label.body | split("\n")) as $lines
+                              | ([$lines[] | capture("^<!-- repo-pairs-import-paths " + $h + ": (?<v>.*) -->$").v]
+                                 | last) as $v
+                              | if $v == null
+                                   or (any($lines[]; startswith("<!-- repo-pairs-import-from " + $h + " ")) | not)
+                              then null
+                                else {at: ([$lines[] | capture("^<!-- repo-pairs-import-paths-at " + $h
+                                                               + " (?<at>[^ ]+) -->$").at] | last // $label.last),
+                                      value: $v} end end)}' "$file"
+          }
+          # its_run
+          # its_run: the jq function its_run, which a filter puts before its own text. It tells whether a run of the
+          # runs API is a run of pull request FOR_NUMBER (a name of the filter's environment): its list of pull
+          # requests names that number; or, for the run of a fork's head, which GitHub lists with no pull request, its
+          # head repository's id is FOR_REPO and its head branch is FOR_BRANCH, the pull request's. A commit can be the
+          # head of another pull request too, from another fork: a run of that pull request is never this one's.
+          # shellcheck disable=SC2016 # $p and $ENV are jq's
+          its_run='def its_run: (.pull_requests // []) as $p
+            | if $p != [] then any($p[]; .number == ($ENV.FOR_NUMBER | tonumber))
+              else .head_repository.id == ($ENV.FOR_REPO | tonumber) and .head_branch == $ENV.FOR_BRANCH end;'
+          # end of its_run
+          # by_label
+          # by_label <number> <runs>: <runs> (JSON lines of runs of pull request <number>, each with held, made and by:
+          # whether GitHub holds it, when GitHub made it, and its actor), but each held run that a label put on or taken
+          # off by the workflow's own accounts made (docs/automated-review.md, "A label of the workflow's own accounts").
+          # It fails when GitHub could not say.
+          by_label() {
+            local events=""
+            if jq -e -s 'any(.[]; .held and (.by == "github-actions[bot]" or .by == "oss-verify[bot]"))' <<< "$2" \
+              > /dev/null; then
+              events=$(gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq '.[]
+                | select(.event | test("^((un)?labeled|reopened|ready_for_review)$"))
+                | {at: .created_at, by: .actor.login, label: (.event | endswith("labeled"))} | @json') || return 1
+            fi
+            # shellcheck disable=SC2016 # $ENV and $r are jq's
+            EVENTS=$events jq -c '[$ENV.EVENTS | split("\n")[] | select(. != "") | fromjson] as $e
+              | select(. as $r | .held and (.by == "github-actions[bot]" or .by == "oss-verify[bot]")
+                  and ([$e[] | select(.by == $r.by and .at <= $r.made)] | max_by(.at) | .label) == true | not)' <<< "$2"
+          }
+          # end of by_label
+          # pr_runs <number> <head> <repo id> <branch>: {held, held_at, busy, done} of the runs at <head> (event
+          # pull_request) that are runs of pull request <number>, whose head repository's id is <repo id> and whose head
+          # branch is <branch> (its_run). A run of another pull request at <head> counts in none of the four: its
+          # approval and its review are that pull request's.
+          # - held: whether GitHub holds one of the runs for an approval (action_required), of any workflow, but a run
+          #   that by_label leaves out. A label event can hold a run of held-content.yml alone, also after the approval
+          #   of the head ran.
+          # - held_at: the time at which GitHub made the newest of the held runs, null when there is none. The rescreen
+          #   pass counts an approval of the head only when it started at that time or later.
+          # - busy: whether a run of the pr workflow (.github/workflows/pr.yml) is queued or runs.
+          # - done: when the newest of the other runs of the pr workflow completed, null when there is none.
+          pr_runs() {
+            local runs
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this function's environment
+            runs=$(FOR_NUMBER=$1 FOR_HEAD=$2 FOR_REPO=$3 FOR_BRANCH=$4 gh api --paginate \
+              "repos/$REPO/actions/runs?head_sha=$2&event=pull_request&per_page=100" \
+              --jq "$its_run"' .workflow_runs[] | select(.head_sha == $ENV.FOR_HEAD and .event == "pull_request" and its_run)
+                    | {status, conclusion, at: (.updated_at // .created_at), made: .created_at, by: .actor.login,
+                       held: (.conclusion == "action_required" or .status == "action_required"),
+                       pr: (.path // "" | startswith(".github/workflows/pr.yml"))} | @json') || return 1
+            runs=$(by_label "$1" "$runs") || return 1
+            jq -s -c '[.[] | select(.held)] as $held | {held: ($held != []), held_at: ([$held[].made] | max),
+                busy: any(.[]; .pr and .status != "completed" and .status != "action_required"),
+                done: ([.[] | select(.pr and .status == "completed" and .conclusion != "action_required") | .at] | max)}' \
+              <<< "$runs"
+          }
+          # checked <number> <head>: {at, value} of the newest check run repo-pairs/import-approved of the OSS Verify
+          # App (the id OSS_VERIFY_APP_ID of the env) on <head> whose external_id is <number>:<head>, value
+          # the marker line of <head> in its output text, null when it has none; null when there is no such check run. A
+          # commit can be the head of another fork's pull request too, and GitHub lists a commit's check runs whatever
+          # pull request they were recorded for.
+          checked() {
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this function's environment
+            FOR_NUMBER=$1 FOR_HEAD=$2 gh api --paginate \
+              "repos/$REPO/commits/$2/check-runs?check_name=repo-pairs%2Fimport-approved&filter=all&per_page=100" \
+              --jq '.check_runs[] | select(.name == "repo-pairs/import-approved"
+                      and .app.id == ($ENV.OSS_VERIFY_APP_ID | tonumber)
+                      and .head_sha == $ENV.FOR_HEAD and .external_id == ($ENV.FOR_NUMBER + ":" + $ENV.FOR_HEAD)
+                      and .status == "completed" and .conclusion == "success")
+                    | {at: (.completed_at // .started_at // ""), value: ([(.output.text // "") | split("\n")[]
+                        | capture("^<!-- repo-pairs-import-paths " + $ENV.FOR_HEAD + ": (?<v>.*) -->$").v] | last)}
+                    | @json' \
+              | jq -s -c 'sort_by(.at) | last'
+          }
+          # relabel_due <facts> <checked>: "<due> <time>". due is true when the value that the newer of the two markers
+          # of the head records (the label comment's, facts' label, and the check run's, checked) is not IMPORT_PATHS
+          # now, an empty value being none (null), else false. A head with neither marker is never due (unrecorded): a
+          # relabel decides only from a decision that a run recorded. time is the time of that marker, - for none.
+          relabel_due() {
+            # shellcheck disable=SC2016 # $ENV is jq's, read from this function's environment
+            FACTS=$1 CHECKED=$2 jq -n -r '($ENV.FACTS | fromjson) as $f | ($ENV.CHECKED | fromjson) as $c
+              | ([$f.label, $c] | map(select(. != null and .value != null)) | sort_by(.at) | last) as $r
+              | (($ENV.IMPORT_PATHS // "") | if . == "" then null else . end) as $now
+              | if $r == null then "unrecorded -"
+                else "\((try ($r.value | fromjson) catch {}) != $now) \(if $r.at == "" then "-" else $r.at end)" end'
+          }
+          # tried <runs> [<since>]: the runs of one name that the rescreen pass gave (<runs>, "<id>:<status>:<time>"
+          # each), but those made before <since>. found: how many it read; tries: how many count a try (counts_try). 0
+          # when one of them has not finished, or settled the name: its trust job stopped it with no task (stopped: the
+          # item was not due that run; docs/automated-review.md, "What counts as a try"), its hold job succeeded (a hold
+          # of kind post after a post job that did not finish makes the first step re-run that post job), or its post
+          # job succeeded and its hold job did not fail and was not cancelled. 1 when none did. Such a run ended with no
+          # post and no hold (a trust job that failed, a screen that ran out of time, a cancelled run), or with a post or
+          # hold job that failed or was cancelled, or with jobs that GitHub did not give.
+          tried() {
+            local entry id status created
+            found=0 tries=0
+            for entry in $1; do
+              IFS=: read -r id status created <<< "$entry"
+              [[ -z ${2:-} || ! $created < $2 ]] || continue
+              found=$((found + 1))
+              if counts_try "$id" "" "$status"; then tries=$((tries + 1)); fi
+              case $outcome in
+                running|stopped) return 0 ;;
+                unread) continue ;;
+              esac
+              grep -qx 'hold success' <<< "$ran" && return 0
+              grep -qE '^(post|hold) (failure|cancelled)$' <<< "$ran" && continue
+              grep -qx 'post success' <<< "$ran" && return 0
+            done
+            return 1
+          }
+          # end of due
+          hour=$(date -u -d '-1 hour' +%Y-%m-%dT%H:%M:%SZ)
+          since=$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)
+          week=$(date -u -d '-8 days' +%Y-%m-%dT%H:%M:%SZ)
+          settled=$(date -u -d '-15 minutes' +%Y-%m-%dT%H:%M:%SZ)
+          # The open pull requests and issues, oldest first: number, author, pull request or not, draft or not, and
+          # held or not.
+          # shellcheck disable=SC2016 # $ENV is jq's, read from this step's environment
+          items=$(gh api --paginate "repos/$REPO/issues?state=open&per_page=100" --jq '.[] | select(.state == "open")
+            | "\(.number) \(.user.login) \(.pull_request != null) \(.draft // false) \(any(.labels[]?; .name == $ENV.HELD_LABEL))"' \
+            | sort -n) || { echo "::error::the open pull requests and issues could not be read."; exit 1; }
+          declare -A authors=() running=() heads=() used=() names=() known=()
+          while read -r number login _; do
+            [ -z "${number:-}" ] || authors[$number]=$login
+          done <<< "$items"
+          # A run for one pull request works on that one alone: the others give only the authors that the counts read.
+          if [ -n "${NUMBER:-}" ]; then
+            items=$(grep -E "^$NUMBER " <<< "$items" || true)
+            [ -n "$items" ] || echo "#$NUMBER: it is not an open pull request, so this step starts nothing."
+          fi
+          # totals <list>: "<total> <listed>" of a list of runs whose jq gave a line "page <total_count> <runs>" for each
+          # page: the smallest total_count, and the runs that all the pages gave. GitHub lists at most 1,000 runs for a
+          # created filter, so a list whose total is more than it gave is cut, and the runs it left out are unknown.
+          totals() {
+            local first count total=-1 given listed=0
+            while read -r first count given _; do
+              [ "$first" = page ] || continue
+              [[ $count =~ ^[0-9]+$ && $given =~ ^[0-9]+$ ]] || return 1
+              (( total >= 0 && total <= count )) || total=$count
+              listed=$((listed + given))
+            done <<< "$1"
+            echo "$((total < 0 ? 0 : total)) $listed"
+          }
+          # This step reads two lists of review.yml's runs, each only of its own events. A fork's pull request can run
+          # its own copy of review.yml (event pull_request) under any name, a line break in it included. The first list
+          # holds the runs that GitHub made in the last 3 hours, for the runs that have not finished and the counts of
+          # the hour. A run that GitHub made before those 3 hours is not in it, and it can still be running. So this
+          # step can start a new run of its item. Then one of the two runs can cancel the screen job or the review job
+          # of the other. No count of the hour counts the older run (docs/automated-review.md, "The runs that an item
+          # is due"). The second list holds review.yml's dispatches of the last 8 days, for the names that this
+          # job gave. Two listings, so that each stays under the 1,000 runs that GitHub lists for a time filter: the
+          # runs of 8 days of a busy repository's events can pass it. Each is read with its total_count. When GitHub cut
+          # the runs of the last 3 hours, a run that has not finished, or a run that counts toward the hourly limit of an
+          # account, may be missing: this step starts nothing, and says so for each item. When it cut the dispatches of
+          # 8 days, a name that the list does not give may still have been given: such a run is not started, and the
+          # step says so for its item.
+          runs=$(gh api --method GET --paginate "repos/$REPO/actions/workflows/review.yml/runs" -f created=">=$since" \
+            -F per_page=100 --jq '"page \(.total_count // 0) \(.workflow_runs // [] | length)", (.workflow_runs[]
+              | select((.path // "" | startswith(".github/workflows/review.yml"))
+                       and (.event == "workflow_run" or .event == "issue_comment" or .event == "issues"
+                            or .event == "workflow_dispatch"))
+              | "\(.id) \(.created_at // "-") \(.status // "-") \(.event) \(.actor.login // "-") \(.display_title // "" | gsub("[\r\n]"; " "))")') \
+            || { echo "::error::the runs of review.yml could not be read."; exit 1; }
+          dispatched=$(gh api --method GET --paginate "repos/$REPO/actions/workflows/review.yml/runs" \
+            -f event=workflow_dispatch -f created=">=$week" -F per_page=100 \
+            --jq '"page \(.total_count // 0) \(.workflow_runs // [] | length)", (.workflow_runs[]
+              | select((.path // "" | startswith(".github/workflows/review.yml")) and .event == "workflow_dispatch"
+                       and .actor.login == "github-actions[bot]")
+              | "\(.id) \(.created_at // "-") \(.status // "-") \(.display_title // "" | gsub("[\r\n]"; " "))")') \
+            || { echo "::error::the dispatches of review.yml could not be read."; exit 1; }
+          counted=$(totals "$runs") || { echo "::error::a page of the runs gives no count."; exit 1; }
+          read -r total listed <<< "$counted"
+          if (( total > listed )); then
+            echo "::warning::GitHub listed $listed of the $total runs of review.yml in the last 3 hours. A run that has not finished, or a run that counts toward the hourly limit of an account, may be missing. So no run is started in this run."
+            while read -r number _; do
+              [ -z "${number:-}" ] || echo "#$number waits: the runs of the last 3 hours are more than GitHub lists."
+            done <<< "$items"
+            exit 0
+          fi
+          counted=$(totals "$dispatched") || { echo "::error::a page of the dispatches gives no count."; exit 1; }
+          read -r total8 listed8 <<< "$counted"
+          item_re='^(review|reply|answer|rescreen|catch up|approve|conflict|relabel|stop) #([0-9]+)( (by|of|at|for) .+)?$'
+          head_re='^review ([0-9a-f]{40}) by ([A-Za-z0-9-]+(\[bot\])?)$'
+          answer_re='^answer #[0-9]+ by ([A-Za-z0-9-]+(\[bot\])?)$'
+          rescreen_re='^rescreen #[0-9]+ of ([A-Za-z0-9-]+(\[bot\])?)( for its answer)?$'
+          authored_re='^(catch up|approve|conflict) #([0-9]+)( at [0-9a-f]{12}| for [0-9]+)?$'
+          mine_re='^(catch up|approve|conflict|relabel) #([0-9]+)( at [0-9a-f]{12}| for [0-9]+)?$'
+          # The runs of this job's approvals, requests to resolve a merge conflict, catch-ups and relabels, by name:
+          # <id>:<status>:<time> each.
+          while read -r id created status title; do
+            [[ ${id:-} =~ ^[0-9]+$ && ${title:-} =~ $mine_re ]] || continue
+            names[$title]+="$id:$status:$created "
+          done <<< "$dispatched"
+          pool=0
+          while read -r id created status event actor title; do
+            [[ ${id:-} =~ ^[0-9]+$ ]] || continue
+            if [ "$status" != completed ] && [[ ! $created < $since ]]; then
+              if [[ $title =~ $item_re ]]; then
+                running[${BASH_REMATCH[2]}]=1
+              elif [[ $title =~ $head_re ]]; then
+                heads[${BASH_REMATCH[1]}]=1
+              fi
+            fi
+            [[ ! $created < $hour ]] || continue
+            account=""
+            case $event in
+              issues) account=$actor ;;
+              workflow_run) if [[ $title =~ $head_re ]]; then account=${BASH_REMATCH[2]}; fi ;;
+              issue_comment) if [[ $title =~ $answer_re ]]; then account=${BASH_REMATCH[1]}; fi ;;
+              workflow_dispatch)
+                if [[ $title =~ $rescreen_re ]]; then
+                  account=${BASH_REMATCH[1]} pool=$((pool + 1))
+                elif [[ $title =~ $authored_re ]]; then
+                  # A catch-up or an approval counts toward its author's limit whoever started it, as the trust job
+                  # counts it; only this job's own catch-ups count toward its SCREENED_HOURLY_CAP. A request to
+                  # resolve a merge conflict stands for the run of the author's push, which GitHub does not start. This
+                  # job counts it toward the author's limit too, and starts one only within that limit, so that the
+                  # pushes of one account put few writer jobs in its item's write group (docs/automated-review.md, "The
+                  # count stop").
+                  number=${BASH_REMATCH[2]}
+                  [[ $actor != 'github-actions[bot]' || $title != "catch up "* ]] || pool=$((pool + 1))
+                  if [ -z "${authors[$number]+set}" ]; then
+                    authors[$number]=$(gh api "repos/$REPO/issues/$number" --jq .user.login) \
+                      || { echo "::error::#$number could not be read."; exit 1; }
+                  fi
+                  account=${authors[$number]}
+                fi ;;
+            esac
+            [ -z "$account" ] || used[$account]=$(( ${used[$account]:-0} + 1 ))
+          done <<< "$runs"
+          # The rescreens that the step before this one started, which GitHub may not list yet, and the runs whose
+          # failed jobs it started again, which may be older than the 3 hours read.
+          if [ -f "$RUNNER_TEMP/rescreened" ]; then
+            while read -r number account; do
+              [ -n "${account:-}" ] || continue
+              running[$number]=1 used[$account]=$(( ${used[$account]:-0} + 1 )) pool=$((pool + 1))
+            done < "$RUNNER_TEMP/rescreened"
+          fi
+          if [ -f "$RUNNER_TEMP/rerun" ]; then
+            while read -r number; do
+              [ -z "${number:-}" ] || running[$number]=1
+            done < "$RUNNER_TEMP/rerun"
+          fi
+          failed=0
+          # counts_try
+          # counts_try <run> <attempt> <status>: 0 when the run <run> of review.yml counts one try, 1 when it counts none
+          # (docs/automated-review.md, "Code notes: trust": counts_try).
+          counts_try() {
+            local got kind job name other=false held=false trust=- label=false dup=false
+            outcome=try ran=""
+            if [ "$3" != completed ]; then outcome=running; return 1; fi
+            # shellcheck disable=SC2016 # $job is jq's
+            got=$(gh api --method GET --paginate "repos/$REPO/actions/runs/$1${2:+/attempts/$2}/jobs" -F per_page=100 \
+              --jq '.jobs[] | (.name // "" | gsub("[\t\r\n]"; " ")) as $job | "job\t\($job)\t\(.conclusion // "-")",
+                (.steps[]? | select(.conclusion == "failure" or ($job == "trust" and .conclusion == "success"))
+                  | "step\t\($job)\t\(.name // "" | gsub("[\t\r\n]"; " "))")') \
+              || { outcome=unread; return 0; }
+            while IFS=$'\t' read -r kind job name; do
+              if [ "$kind" = job ]; then
+                case $job in
+                  trust) trust=$name; continue ;;
+                  hold) [ "$name" = skipped ] || held=true ;;
+                  label) [ "$name" = skipped ] || label=true ;;
+                  *) [ "$name" = skipped ] || other=true ;;
+                esac
+                ran+="$job $name"$'\n'
+              elif [[ $kind == step && ($job == screen || $job == "screen "* || $job == review* ) ]]; then
+                if [[ $name == "Sign in"* ]]; then
+                  outcome=signin
+                elif [[ $name == "Hold at the hourly cap" && $job == review* && $outcome != signin ]]; then
+                  outcome=cap
+                fi
+              elif [[ $kind == step && $job == post && $name == "Sign in as the OSS Verify App to approve" \
+                      && $outcome == try ]]; then
+                outcome=approve
+              elif [[ $kind == step && $job == trust \
+                      && $name == "Stop as a duplicate, which settles nothing" ]]; then
+                dup=true
+              fi
+            done <<< "$got"
+            ran=${ran%$'\n'}
+            [[ $outcome != try || $other == true || $held == false ]] || outcome=limit
+            [[ $outcome != try || $other == true || $label == true || $trust != success || -z $ran ]] || outcome=stopped
+            [[ $outcome != stopped || $dup == false ]] || outcome=duplicate
+            [ "$outcome" = try ]
+          }
+          # end of counts_try
+          # recorded <name> [<since>]: 0 when the name is due no run. tried reads the runs that this job gave that name
+          # in the last 8 days: 0 when one of them has not finished or settled the name (its trust job stopped it with
+          # no task, or its hold job or post job settled it: tried), which no new run then tries again. Else each of
+          # them that counts a try (counts_try) is one try, and the name is due again, up to REVIEW_TRIES tries: then it
+          # is 0, and spent is true. A run that a sign-in, the limit or the cap stopped before any work counts no try,
+          # the approval's own sign-in as the OSS Verify App among them: with no hold job after it that succeeded, its
+          # name is due again. Also 0, and it says why, when GitHub cut the dispatches
+          # of 8 days and gave no run of that name: it may be one that the list left out. With <since>, a run that this
+          # job gave before <since> does not count, and the line of a cut list names <since>. After the call, found is
+          # the number of the runs of that name that it read, and tries the number of those that count a try.
+          recorded() {
+            spent=false
+            if tried "${names[$1]:-}" "${2:-}"; then return 0; fi
+            if (( found == 0 && total8 > listed8 )); then
+              echo "#$number waits: GitHub listed $listed8 of the $total8 dispatches of the last 8 days. So it is not known whether $1 was started${2:+ at $2 or later}."
+              return 0
+            fi
+            (( tries >= REVIEW_TRIES )) || return 1
+            spent=true
+          }
+          # spend <work> <name>: REVIEW_TRIES runs of <name> counted a try, and none of them settled it. This job starts
+          # the run stop #<n> of review.yml for the held work <work> (approve, draft, comment or head): its trust job
+          # counts those runs again, and its label job writes the hold comment, with no marker, that says that a person
+          # at Theorem starts that work again, and gives an outside item the state stopped.
+          spend() {
+            start stop "" false "$tries runs of $2 counted a try, and none of them did its work or held #$number. So this pass started the run stop #$number" "hold=$1"
+          }
+          # room <account> <screens>: 0 when one more run of <account> fits under its OUTSIDE_HOURLY_LIMIT, and, when it
+          # screens (true), one more of this job's under SCREENED_HOURLY_CAP; else it says why the item waits.
+          room() {
+            if (( ${used[$1]:-0} >= OUTSIDE_HOURLY_LIMIT )); then
+              echo "#$number waits: $1 had ${used[$1]} runs in the last hour, the limit is $OUTSIDE_HOURLY_LIMIT."
+              return 1
+            fi
+            if [ "$2" = true ] && (( pool >= SCREENED_HOURLY_CAP )); then
+              echo "#$number waits: this job started $pool runs that screen in the last hour, the cap is $SCREENED_HOURLY_CAP."
+              return 1
+            fi
+          }
+          # start <task> <account> <screens> <what> [<input>=<value>...]: starts the run of #$number on main, and
+          # counts it; with no account, it counts nothing.
+          start() {
+            local task=$1 account=$2 screens=$3 what=$4 kv inputs=()
+            shift 4
+            for kv in "$@"; do inputs+=(-f "inputs[${kv%%=*}]=${kv#*=}"); done
+            if ! gh api --method POST "repos/$REPO/actions/workflows/review.yml/dispatches" -f ref=main \
+                -f "inputs[number]=$number" -f "inputs[task]=$task" "${inputs[@]}" > /dev/null; then
+              echo "::error::the run of #$number ($task) could not be started."
+              failed=1
+              return 0
+            fi
+            echo "#$number: $what."
+            if [ -n "$account" ]; then
+              used[$account]=$(( ${used[$account]:-0} + 1 ))
+              [ "$screens" = false ] || pool=$((pool + 1))
+            fi
+          }
+          while read -r number author is_pr draft held; do
+            [[ ${number:-} =~ ^[1-9][0-9]*$ ]] || continue
+            if [[ " $HANDS_OFF " == *" $number "* ]]; then
+              echo "#$number is on HANDS_OFF: no run of the rescreen pass is started for it."
+              continue
+            fi
+            if [ "$draft" = true ]; then
+              echo "#$number: a draft, whose own run starts when it is marked ready."
+              continue
+            fi
+            # The kind of the author, by the trust job's words: a writer's item is due no run; an item whose author's
+            # access GitHub did not say waits, and this pass takes it again at its next run.
+            [ -n "${known[$author]+set}" ] || known[$author]=$(access_of "$author")
+            case ${known[$author]} in
+              writer) continue ;;
+              unknown) echo "::error::GitHub did not say whether $author has write access: #$number waits."; failed=1; continue ;;
+            esac
+            if [ -n "${running[$number]:-}" ]; then
+              echo "#$number: a run of it has not finished."
+              continue
+            fi
+            head="" h12=""
+            if [ "$is_pr" = true ]; then
+              pull=$(gh api "repos/$REPO/pulls/$number" \
+                --jq '"\(.head.sha) \(.base.ref) \(.mergeable_state // "unknown") \(.head.repo != null) \(.created_at // "-") \(.head.repo.id // 0) \(.head.repo.full_name // "-") \(.head.ref // "")"') \
+                || { echo "::error::pull request #$number could not be read."; failed=1; continue; }
+              read -r head base mergeable reopenable created repo_id name branch <<< "$pull"
+              [[ $head =~ ^[0-9a-f]{40}$ ]] || { echo "::error::pull request #$number has no head."; failed=1; continue; }
+              h12=${head:0:12}
+              # A release pull request (released) is no outside item: this job starts no run for it.
+              if released "$name" "$branch"; then
+                echo "#$number is a release pull request: this pass starts no run for it."
+                continue
+              fi
+              [ "$base" = main ] || continue
+              if [ -n "${heads[$head]:-}" ]; then
+                echo "#$number: a run of it has not finished."
+                continue
+              fi
+              at=$(pr_runs "$number" "$head" "$repo_id" "$branch") \
+                || { echo "::error::the runs of $h12 could not be read."; failed=1; continue; }
+              if [ "$(jq -r .held <<< "$at")" = true ]; then
+                f=$(facts "$number" "$author" false "$head") \
+                  || { echo "::error::the comments of #$number could not be read."; failed=1; continue; }
+                if [ "$(jq -r .steered <<< "$f")" = true ]; then
+                  echo "#$number: its label comment names its head $h12 in the line review-runs, so a person at Theorem approves the held runs of that head."
+                elif recorded "approve #$number at $h12" "$(jq -r '.held_at // ""' <<< "$at")"; then
+                  if [ "$spent" = true ]; then
+                    spend approve "approve #$number at $h12"
+                  elif (( found > 0 )); then
+                    echo "#$number: the approval of the held runs of $h12 was started already."
+                  fi
+                elif room "$author" false; then
+                  start approve "$author" false "the approval of the held runs of $h12" "head=$h12"
+                fi
+                continue
+              fi
+              if [ "$mergeable" = dirty ]; then
+                f=$(facts "$number" "$author" false "$head") \
+                  || { echo "::error::the comments of #$number could not be read."; failed=1; continue; }
+                if [ "$(jq -r .asked <<< "$f")" = true ]; then
+                  echo "#$number: its author was asked already to resolve the merge conflict at $h12."
+                elif recorded "conflict #$number at $h12"; then
+                  [ -z "${names["conflict #$number at $h12"]:-}" ] \
+                    || echo "#$number: the request to resolve the merge conflict at $h12 was started already."
+                elif room "$author" false; then
+                  start conflict "$author" false "the request to resolve the merge conflict at $h12" "head=$h12"
+                fi
+                continue
+              fi
+            fi
+            # A run for one pull request starts only the approval or the request to resolve the merge conflict. A merge
+            # state that GitHub has not computed yet (unknown) is no conflict here, as in the step before this one, and
+            # the line then does not say that no request to resolve a merge conflict is due.
+            if [ -n "${NUMBER:-}" ]; then
+              if [ "${mergeable:-}" = unknown ]; then
+                echo "#$number: no approval is due, and GitHub has not said yet whether #$number has a merge conflict. So this step starts nothing."
+              else
+                echo "#$number: neither an approval nor a request to resolve a merge conflict is due. A run with a number starts no other run of review.yml, so this step starts nothing."
+              fi
+              continue
+            fi
+            # A held item gets no catch-up and no relabel: its hold decides. So its comments are not read.
+            if [ "$held" = true ]; then
+              echo "#$number: it is held, and its hold decides."
+              continue
+            fi
+            f=$(facts "$number" "$author" "$is_pr" "$head") \
+              || { echo "::error::the comments of #$number could not be read."; failed=1; continue; }
+            wait=$(jq -r '.wait | if . == null then "" else "\(.id) \(.at)" end' <<< "$f")
+            if [ -n "$wait" ] && { [ "$is_pr" = true ] || [ "$(jq -r .replied <<< "$f")" = true ]; }; then
+              read -r id when <<< "$wait"
+              if ! recorded "catch up #$number for $id"; then
+                if [[ ! $when < $settled ]]; then
+                  echo "#$number: the comment $id is less than 15 minutes old; the run of its own event answers it first."
+                elif room "$author" true; then
+                  start catchup "$author" true "the answer to the comment $id" "comment=$id"
+                fi
+                continue
+              fi
+              if [ "$spent" = true ]; then
+                spend comment "catch up #$number for $id"
+                continue
+              fi
+            fi
+            if [ "$is_pr" = false ]; then
+              if [ "$(jq -r '.replied or .drafted' <<< "$f")" = false ]; then
+                if ! recorded "catch up #$number"; then
+                  if room "$author" true; then start catchup "$author" true "the draft of the reply"; fi
+                elif [ "$spent" = true ]; then
+                  spend draft "catch up #$number"
+                fi
+              fi
+              continue
+            fi
+            # Once for each head: the label comment records the catch-up of a head (review-catchup), which its run's
+            # label job writes whatever the run ends in, however long ago that was.
+            reviewed=$(jq -r .reviewed <<< "$f")
+            caught=$(jq -r .caught <<< "$f")
+            if [ "$reviewed" != new ] && [ "$caught" = true ]; then
+              echo "#$number: its label comment records a catch-up of $h12 already."
+            fi
+            if [ "$reviewed" != new ] && [ "$caught" = false ]; then
+              if recorded "catch up #$number at $h12"; then
+                if [ "$spent" = true ]; then
+                  spend head "catch up #$number at $h12"
+                  continue
+                fi
+              else
+                ended=$(jq -r '.done // ""' <<< "$at")
+                if [ "$(jq -r .busy <<< "$at")" = true ] || [[ ! ${ended:-$created} < $hour ]]; then
+                  echo "#$number: a pr run of $h12 is queued or runs, or completed less than an hour ago."
+                elif [ "$reviewed" = none ] && [ "$reopenable" != true ]; then
+                  echo "#$number: its head repository is gone, so GitHub could not open it again once closed."
+                elif [ "$reviewed" = none ] && [ "$mergeable" = unknown ]; then
+                  echo "#$number: GitHub has not said yet whether it has a merge conflict."
+                elif room "$author" true; then
+                  if [ "$reviewed" = none ]; then
+                    start catchup "$author" true "a close and a reopen, for the review of $h12" "head=$h12"
+                  else
+                    start catchup "$author" true "the review of $h12 from the API" "head=$h12"
+                  fi
+                fi
+                continue
+              fi
+            fi
+            checks=$(checked "$number" "$head") || { echo "::error::the check runs of $h12 could not be read."; failed=1; continue; }
+            read -r due marked <<< "$(relabel_due "$f" "$checks")"
+            [ "$due" = true ] || continue
+            # The relabels of the head since its last decision, each one try (counts_try), but one that has not
+            # finished. A relabel that its trust job stopped with no task (stopped: the head was not due it, as when it
+            # has no recorded decision) counts no try, and it settles the relabel of that head until there is a new
+            # decision. One that its trust job stopped because the decision recorded the value of the variable then
+            # (duplicate) counts no try and settles nothing, so a later change of the variable starts a relabel again
+            # (docs/automated-review.md, "What counts as a try"). The pass reads no time of the last change of the
+            # variable.
+            tries=0 last="" settled_by=""
+            for entry in ${names["relabel #$number at $h12"]:-}; do
+              IFS=: read -r id status when <<< "$entry"
+              if [[ $marked == - || $when > $marked ]]; then
+                if counts_try "$id" "" "$status"; then tries=$((tries + 1)); fi
+                [ "$outcome" != stopped ] || { settled_by=$id; break; }
+                [[ $when < ${last:-0} ]] || last=$when
+              fi
+            done
+            if [ -n "$settled_by" ]; then
+              echo "#$number: the trust job of run $settled_by, a relabel of $h12 since its last decision, stopped that run with no task. That relabel settled the relabel of $h12, so this pass starts no relabel of it until there is a new decision."
+            elif (( tries >= REVIEW_TRIES )); then
+              echo "#$number: $tries relabels of $h12 since its last decision recorded no new one."
+            elif [[ -n $last && ! $last < $hour ]]; then
+              echo "#$number: its last relabel of $h12, at $last, is less than an hour old."
+            else
+              start relabel "" false "its label again, by the variable now" "head=$h12"
+            fi
+          done <<< "$items"
+          exit "$failed"
+      # A run with a number ends here (docs/automated-review.md, "The run with no number that a run with a number
+      # starts"): after its own work, also when that work failed, it starts one run of this file on main with no
+      # number. That run reads every waiting item, so an item that a cap held, and a run that a failed sign-in held,
+      # can move at this event too. The group rescreen keeps GitHub's default: at most one run with no number waits.
+      # A run with no number starts no such run (the if), so no run of this file starts a loop. A cancelled run starts
+      # none.
+      - name: Start a run of this workflow with no number
+        if: ${{ !cancelled() && inputs.number }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          # The input number, as the first step reads it.
+          NUMBER: ${{ inputs.number }}
+        run: |
+          set -euo pipefail
+          # The branch, with its case, as the first step reads it.
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::notice::this run is on $GITHUB_REF: only a run on refs/heads/main starts a run of this workflow with no number."; exit 0; }
+          gh api --method POST "repos/$REPO/actions/workflows/rescreen.yml/dispatches" -f ref=main > /dev/null \
+            || { echo "::error::the run of this workflow with no number could not be started."; exit 1; }
+          echo "#$NUMBER: this run started a run of this workflow on main with no number. That run can start a run of review.yml for each waiting item, as the rules and caps allow."

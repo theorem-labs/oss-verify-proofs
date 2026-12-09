@@ -2446,14 +2446,16 @@ class CorpusRowsJobTest(StandIn):
         """Its `if:` reads the plan's routing output and the event, and it waits for the plan alone (so a draft,
         which skips lint, runs it); test_the_plan_routes_the_table_alone_to_the_job runs the step that answers
         that output.  It runs on a pull request and a merge queue group alone, the events whose tokens its
-        provider admits.  Its sign-in is the read-only account of its own pool, with every action pinned by
-        commit sha."""
+        provider admits, and on this internal repository alone (its id 1425069221): pr.yml goes to the public
+        repository as it is, where no run of a pull request may hold an identity token (OSSV-612's R4).  Its
+        sign-in is the read-only account of its own pool, with every action pinned by commit sha."""
         job = self.jobs["corpus_rows"]
         self.assertEqual(job["needs"], ["plan"])
         self.assertEqual(" ".join(job["if"].split()),
                          "${{ !cancelled() && needs.plan.result == 'success' "
                          "&& needs.plan.outputs.corpus_rows == 'true' "
-                         "&& (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}")
+                         "&& (github.event_name == 'pull_request' || github.event_name == 'merge_group') "
+                         "&& github.repository_id == '1425069221' }}")
         self.assertEqual(job["permissions"], {"contents": "read", "id-token": "write"})
         self.assertEqual(self.jobs["plan"]["outputs"]["corpus_rows"], "${{ steps.reach.outputs.corpus_rows }}")
         # the sign-in: the account's own pool, the account, and no key
@@ -9477,7 +9479,8 @@ jobs:
     needs: [plan]
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.corpus_rows == 'true'
-      && (github.event_name == 'pull_request' || github.event_name == 'merge_group') }}
+      && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
+      && github.repository_id == '1425069221' }}
     steps:
       - run: "false"
   public_rows:
@@ -10290,13 +10293,15 @@ class PrStepsCorpusRowsTest(PrStepsRehearsal):
         """When the change touches dev/stream/data/corpus-checks.tsv the plan answers corpus_rows=true, GitHub starts
         the corpus_rows job (the fixture's has pr.yml's own `if:`), and pr-steps.sh does not run it, since the job
         reads the runs bucket, which a rehearsal signs in to nothing to read: the rehearsal fails and gives required
-        no verdict, as for public_rows.  With false the job is skipped, and the summary does not name it."""
+        no verdict, as for public_rows.  With false the job is skipped, and the summary does not name it.  Both
+        rehearsals set GITHUB_REPOSITORY to INTERNAL, so pr-steps.sh evaluates the job's `if:` with repository_id
+        1425069221, the one id that the `if:` accepts."""
         self.assertEqual(yamlio.load(FIXTURE_PR_YML)["jobs"]["corpus_rows"]["if"],
                          load("pr.yml")["jobs"]["corpus_rows"]["if"])
         with tempfile.TemporaryDirectory(prefix="oft-pr-steps-") as d:
             repo, base = self.fixture(d)
             head = self.commit(repo, {"units": "0\n", "rows": "true\n"}, "a change to the corpus table")
-            rc, summary, out = self.rehearse(d, repo, head, base)
+            rc, summary, out = self.rehearse(d, repo, head, base, GITHUB_REPOSITORY=INTERNAL)
             self.assertEqual(rc, 1, summary + out)
             lines = [re.sub(r" \(\d+ s\)$", "", line) for line in summary.splitlines()]
             self.assertEqual([line for line in lines if line.startswith("FAIL(-) ")],
@@ -10306,7 +10311,7 @@ class PrStepsCorpusRowsTest(PrStepsRehearsal):
         with tempfile.TemporaryDirectory(prefix="oft-pr-steps-") as d:
             repo, base = self.fixture(d)
             head = self.commit(repo, {"units": "0\n", "change.txt": "c\n"}, "the change")
-            rc, summary, out = self.rehearse(d, repo, head, base)
+            rc, summary, out = self.rehearse(d, repo, head, base, GITHUB_REPOSITORY=INTERNAL)
             self.assertEqual(rc, 0, summary + out)
             self.assertNotIn("corpus_rows", summary)
 

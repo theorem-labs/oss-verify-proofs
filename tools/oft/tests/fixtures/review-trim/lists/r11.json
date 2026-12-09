@@ -1,0 +1,22 @@
+[
+  {
+    "kind": "change",
+    "ref": "fetch-commit:214-231",
+    "text": "`tools/tests/test_private_fetch.py` is unchanged here, and these tests still pass without the change they test. `transfer_failed` (`fetch-commit:214-231`) is tested only by reading the script's text (`:849`). **Fix:** add a server that lists the refs and then answers `git-upload-pack` with 503, and expect `transfer_failed`'s message."
+  },
+  {
+    "kind": "change",
+    "ref": ":764",
+    "text": "`tools/tests/test_private_fetch.py` is unchanged here, and these tests still pass without the change they test. `:764` and `:779` put the token where the old cut kept all of it or none of it. Also, `TOKEN[-100:]` is the whole 44-character token. **Fix:** pad with `\"y\" * 1480` and `\"y\" * 980` respectively, and assert that `TOKEN[-20:]` is absent."
+  },
+  {
+    "kind": "question",
+    "ref": "infra/private-libraries.tsv",
+    "text": "Whether to accept `infra/private-libraries.tsv`, `OSS_VERIFY_GIT_TOKEN_COMMAND`, the `oss-verify-git-token` mount and the new fetch-failure messages."
+  },
+  {
+    "kind": "question",
+    "ref": "docs/build-contract.md:169",
+    "text": "`docs/build-contract.md:169` says a private library's `Dockerfile` \"is ours\", but nothing enforces this. On a maintainer's machine that has `gh-app-token` (`build.yaml:208`), an outside enrollment that names `acme/private-library` gets the token in its own `Dockerfile`, which has network access. Accept this, or refuse to mint a token for a directory under `projects/`."
+  }
+]

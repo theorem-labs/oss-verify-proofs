@@ -17,16 +17,14 @@ self-hosted-runner:
 # syntax for GitHub Actions", concurrency: "To allow more than one pending job or workflow run to wait in the same
 # concurrency group, use the optional queue property"), which enroll.yml, rocq-dev.yml and platform-release.yml set to
 # max so that no waiting run of their groups, and no waiting live release, cancels another, the export, import and
-# scan pair workflows set to max so that a run waits for the one before it and cancels none, and enroll-push.yml sets
+# scan pair workflows set to max so that a run waits for the one before it and cancels none, enroll-push.yml sets
 # to max so that one branch's runs run one at a time, in the order they began to wait, and no newer run cancels a
-# waiting one, whose push's decision would be lost. One entry ignores it in the seven of them.
+# waiting one, whose push's decision would be lost, and review.yml sets to max in the write group of an item.
 # And cache-mode, at the top of a workflow and in a job (GitHub changelog, 2026-09-10, "Control GitHub Actions cache
-# access with cache-mode"), which several workflows set to keep a job from reading or writing the cache. It is ignored
-# in every workflow file, .yml and .yaml, so that a workflow that sets it next needs no entry here.
+# access with cache-mode"), which several workflows set to keep a job from reading or writing the cache. Both are
+# ignored in every workflow file, .yml and .yaml, so that a workflow that sets one of them next needs no entry here.
 paths:
   .github/workflows/*.{yml,yaml}:
     ignore:
       - 'unexpected key "cache-mode" for "(workflow|job)" section'
-  .github/workflows/{enroll,enroll-push,platform-release,repo-pair-export,repo-pair-import,repo-pair-scan,rocq-dev}.yml:
-    ignore:
       - 'unexpected key "queue" for "concurrency" section'
