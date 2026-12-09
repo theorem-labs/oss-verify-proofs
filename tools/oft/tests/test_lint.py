@@ -10665,7 +10665,8 @@ class LintOnlyHand(unittest.TestCase):
             found = [str(f) for f in t.lint() if f.where.split(":")[0] in self.CHECKS]
             self.assertEqual(found, [])
 
-    REVIEW = (".github/review/rules.py", ".github/review/trim.py", ".github/review/skills/asd-ste100/LICENSE",
+    REVIEW = (".github/review/rules.py", ".github/review/trim.py", ".github/review/lib.sh",
+              ".github/review/skills/asd-ste100/LICENSE",
               ".github/review/skills/asd-ste100/SKILL.md", ".github/review/skills/asd-ste100/examples/before-after.md",
               ".github/review/skills/asd-ste100/references/writing-rules.md", ".github/review/skills/ce-noslop/LICENSE",
               ".github/review/skills/ce-noslop/SKILL.md", ".github/review/skills/ce-noslop/references/patterns.md",

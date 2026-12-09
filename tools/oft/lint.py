@@ -2571,7 +2571,8 @@ def _link_refusal(full, rel, indexed):
 # And the files of the public repository's review that Dispatch issue OSSV-612 adds and that no paths.TABLE row
 # matches (a row of paths.TABLE matches its other new files, such as docs/review-answer.md).  Under .github/review/:
 # rules.py, the rules of the review that code applies, whatever the model wrote; trim.py, the fresh reader that trims
-# a text before it is posted; and the three skills that the review loads, each copy with its licence where it has one.
+# a text before it is posted; lib.sh, the shell functions that the review workflows source from the checkout of the
+# base; and the three skills that the review loads, each copy with its licence where it has one.
 # And two workflows: .github/workflows/rescreen.yml, the rescreen pass; and .github/workflows/screen-start.yml, which
 # OSSV-612 makes the one workflow of the public repository that starts on pull_request_target.  Here first, since
 # pr.yml lints a change by its base's rules.  Each is named by its exact path, so a new file in .github/review/ has no
@@ -2631,6 +2632,7 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/guards/pin_coherence.py",
                   ".github/review/rules.py",
                   ".github/review/trim.py",
+                  ".github/review/lib.sh",
                   ".github/review/skills/asd-ste100/LICENSE",
                   ".github/review/skills/asd-ste100/SKILL.md",
                   ".github/review/skills/asd-ste100/examples/before-after.md",
