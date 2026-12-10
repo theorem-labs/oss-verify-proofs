@@ -1631,7 +1631,7 @@ class ReleaseTree4(ReleaseTreeCase):
 
     def test_the_public_checks_ship_byte_for_byte(self):
         """The `.github/` entries of lint.LINT_ONLY_HAND, except .github/repo-pair-import-paths, admit files that the
-        public repository runs as this repository holds them, the three public checks and the files they read among
+        public repository runs as this repository holds them, the files of the three public checks among
         them.  So a release must carry each of these files as this repository holds it: the cut keeps each of them, with
         the same bytes.  This repository never holds .github/repo-pair-import-paths at that path: the export writes it
         to the public repository from .public/.  So the test leaves it out.  Then, in a tree that holds every other file
