@@ -1630,17 +1630,17 @@ class ReleaseTree4(ReleaseTreeCase):
         self.assertEqual([str(f) for f in self.t.lint()], [])
 
     def test_the_public_checks_ship_byte_for_byte(self):
-        """The three public checks and the files they read run on the public repository alone, so a release must
-        carry each of them as this repository holds it: the cut keeps each of them, with the same bytes.  They are the
-        files of the `.github/` entries of lint.LINT_ONLY_HAND, except .github/repo-pair-import-paths.  This repository
-        never holds that file at that path: the export writes it to the public repository from .public/.  So the test
-        leaves it out.  Then, in a tree that holds every other file of the list, the test runs whether that file is
-        there or not.  The test accepts two kinds of entry: an exact path, and an entry `<directory>/**`, such as
-        .github/review/**, with no *, ? or [ before its /**, which stands for each file of this repository under that
-        directory that paths.match matches with it.  Any other entry that holds *, ? or [ fails the test, because the
-        test cannot list that entry's files.  This repository lacks other files of the list (.github/workflows/review.md
-        among them), so the test skips here in any case.  test_the_repository_pair_paths_are_not_published checks that
-        the cut keeps .github/repo-pair-import-paths.  The test, and not the class, skips where a file it lists is
+        """The `.github/` entries of lint.LINT_ONLY_HAND, except .github/repo-pair-import-paths, admit files that the
+        public repository runs as this repository holds them, the three public checks and the files they read among
+        them.  So a release must carry each of these files as this repository holds it: the cut keeps each of them, with
+        the same bytes.  This repository never holds .github/repo-pair-import-paths at that path: the export writes it
+        to the public repository from .public/.  So the test leaves it out.  Then, in a tree that holds every other file
+        of the list, the test runs whether that file is there or not.  The test accepts two kinds of entry: an exact
+        path, and an entry `<directory>/**`, such as .github/review/**, with no *, ? or [ before its /**, which stands
+        for each file of this repository under that directory that paths.match matches with it.  Any other entry that
+        holds *, ? or [ fails the test, because the test cannot list that entry's files.  This repository lacks other
+        files of the list, so the test skips here in any case.  test_the_repository_pair_paths_are_not_published checks
+        that the cut keeps .github/repo-pair-import-paths.  The test, and not the class, skips where a file it lists is
         absent (tools/oft alone, as the runner image carries it), and an entry `<directory>/**` that stands for no file
         counts as absent."""
         import_paths = ".github/repo-pair-import-paths"
@@ -1653,11 +1653,9 @@ class ReleaseTree4(ReleaseTreeCase):
         # each other entry is an exact path: the test cannot list the files that any other pattern admits
         self.assertEqual([p for p in exact if set(p) & set("*?[")], [])
         under = {p: files_under(REPO, p) for p in trees}
-        # each exact path, and each file that an entry <directory>/** stands for
-        files = list(dict.fromkeys(rel for p in entries for rel in under.get(p, [p])))
+        files = exact + [rel for p in trees for rel in under[p]]
         sources = {rel: os.path.join(REPO, *rel.split("/")) for rel in files}
-        # an entry <directory>/** that stands for no file is absent, as an exact path that is not there is
-        missing = [p for p in entries if not (under[p] if p in under else os.path.exists(sources[p]))]
+        missing = [p for p in exact if not os.path.exists(sources[p])] + [p for p in trees if not under[p]]
         if missing:
             self.skipTest("no %s beside tools/oft" % ", ".join(missing))
         for rel in files:
