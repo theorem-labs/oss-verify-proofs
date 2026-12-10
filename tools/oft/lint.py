@@ -2568,14 +2568,19 @@ def _link_refusal(full, rel, indexed):
 # scripts under .github/guards/.  Each is named by its exact path, so a new file in .github/held/ or .github/guards/ has
 # no class until a change names it; and a release carries them, since release_tree.INTERNAL does not name them.
 # The tests of the three checks, which OSSV-553 adds under tools/oft/tests/, have the class of a paths.TABLE row.
-# And the files of the public repository's review that Dispatch issue OSSV-612 adds and that no paths.TABLE row
-# matches (a row of paths.TABLE matches its other new files, such as docs/review-answer.md).  Under .github/review/:
-# rules.py, the rules of the review that code applies, whatever the model wrote; trim.py, the fresh reader that trims
-# a text before it is posted; and the three skills that the review loads, each copy with its licence where it has one.
+# And the files of the public repository's review that no paths.TABLE row matches.  The pattern .github/review/** admits
+# each file under .github/review/, at any depth: the review's rules files, among them review.md and review-answer.md;
+# rules.py, the rules that code applies to what the model wrote; trim.py, the fresh reader that trims a text; and the
+# copies of the skills that the review loads, each with its licence where it has one.  So a new file there needs no
+# change to lint.  Four exact entries admit the files of the gh-aw workflow that runs the review:
+# .github/workflows/review.md, the workflow's source; .github/workflows/review.lock.yml, the workflow that
+# `gh aw compile` writes from it; .github/workflows/issue-reply.yml, the plain workflow that posts a reply to an issue
+# once its text is approved; and .github/aw/actions-lock.json, gh-aw's pins of the actions that the
+# compiled workflow uses.
 # And two workflows: .github/workflows/rescreen.yml, the rescreen pass; and .github/workflows/screen-start.yml, which
-# OSSV-612 makes the one workflow of the public repository that starts on pull_request_target.  Here first, since
-# pr.yml lints a change by its base's rules.  Each is named by its exact path, so a new file in .github/review/ has no
-# class until a change names it; and a release carries them, since release_tree.INTERNAL does not name them.
+# starts that pass for a pull request from a fork.  All of these are here first, since pr.yml lints a change by its
+# base's rules: so the entries are on main before the files.  An exact entry gives a neighbour no class; and a release
+# carries them, since release_tree.INTERNAL does not name them.
 # And .github/workflows/workflow-size.yml, which Dispatch issue OSSV-841 adds: a workflow of its own that fails a pull
 # request or a merge queue group in which any workflow file is over 490,000 bytes.  GitHub starts no run of a workflow
 # file over 500 KB, so pr.yml's own guard cannot run once pr.yml is past that, and this small file still starts.  Here
@@ -2629,18 +2634,11 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/guards/statement_freeze.py",
                   ".github/workflows/pin-coherence.yml",
                   ".github/guards/pin_coherence.py",
-                  ".github/review/rules.py",
-                  ".github/review/trim.py",
-                  ".github/review/skills/asd-ste100/LICENSE",
-                  ".github/review/skills/asd-ste100/SKILL.md",
-                  ".github/review/skills/asd-ste100/examples/before-after.md",
-                  ".github/review/skills/asd-ste100/references/writing-rules.md",
-                  ".github/review/skills/ce-noslop/LICENSE",
-                  ".github/review/skills/ce-noslop/SKILL.md",
-                  ".github/review/skills/ce-noslop/references/patterns.md",
-                  ".github/review/skills/ce-noslop/references/terminology.md",
-                  ".github/review/skills/write-to-maintainer/SKILL.md",
-                  ".github/review/skills/write-to-maintainer/judge.md",
+                  ".github/review/**",
+                  ".github/workflows/review.md",
+                  ".github/workflows/review.lock.yml",
+                  ".github/workflows/issue-reply.yml",
+                  ".github/aw/actions-lock.json",
                   ".github/workflows/rescreen.yml",
                   ".github/workflows/screen-start.yml",
                   ".github/workflows/workflow-size.yml",

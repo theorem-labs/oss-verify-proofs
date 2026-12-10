@@ -10665,40 +10665,53 @@ class LintOnlyHand(unittest.TestCase):
             found = [str(f) for f in t.lint() if f.where.split(":")[0] in self.CHECKS]
             self.assertEqual(found, [])
 
-    REVIEW = (".github/review/rules.py", ".github/review/trim.py", ".github/review/skills/asd-ste100/LICENSE",
-              ".github/review/skills/asd-ste100/SKILL.md", ".github/review/skills/asd-ste100/examples/before-after.md",
-              ".github/review/skills/asd-ste100/references/writing-rules.md", ".github/review/skills/ce-noslop/LICENSE",
-              ".github/review/skills/ce-noslop/SKILL.md", ".github/review/skills/ce-noslop/references/patterns.md",
-              ".github/review/skills/ce-noslop/references/terminology.md",
-              ".github/review/skills/write-to-maintainer/SKILL.md",
-              ".github/review/skills/write-to-maintainer/judge.md", ".github/workflows/rescreen.yml",
-              ".github/workflows/screen-start.yml")
+    # Files under .github/review/, at its top and deeper, review.md and review-answer.md among them, and a new name one
+    # directory deeper: the pattern .github/review/** admits each of them.
+    REVIEW_DIR = (".github/review/rules.py", ".github/review/trim.py",
+                  ".github/review/skills/asd-ste100/LICENSE", ".github/review/skills/asd-ste100/SKILL.md",
+                  ".github/review/skills/asd-ste100/examples/before-after.md",
+                  ".github/review/skills/asd-ste100/references/writing-rules.md",
+                  ".github/review/skills/ce-noslop/LICENSE", ".github/review/skills/ce-noslop/SKILL.md",
+                  ".github/review/skills/ce-noslop/references/patterns.md",
+                  ".github/review/skills/ce-noslop/references/terminology.md",
+                  ".github/review/skills/write-to-maintainer/SKILL.md",
+                  ".github/review/skills/write-to-maintainer/judge.md",
+                  ".github/review/review.md", ".github/review/review-answer.md", ".github/review/new/x.md")
+    # The files of the gh-aw workflow that runs the review, the workflow that posts an approved reply to an issue, and
+    # the rescreen and screen-start workflows: an exact entry admits each of them.
+    REVIEW_EXACT = (".github/workflows/review.md", ".github/workflows/review.lock.yml",
+                    ".github/workflows/issue-reply.yml", ".github/aw/actions-lock.json",
+                    ".github/workflows/rescreen.yml", ".github/workflows/screen-start.yml")
+    REVIEW = REVIEW_DIR + REVIEW_EXACT
 
-    def test_each_file_of_the_public_review_is_hand_to_lint_by_its_exact_path(self):
-        """The files of the public repository's review that OSSV-612 adds and that no paths.TABLE row matches: its two
-        scripts and the skills it loads, under .github/review/, and the rescreen and screen-start workflows.  A row of
-        paths.TABLE matches its other new files, such as docs/review-answer.md.  A paths.TABLE row would move
-        keys.checker, so lint.LINT_ONLY_HAND admits them.  It admits each file by its exact path, so a neighbour gets
-        no class.  A release carries them: the cut (release_tree.INTERNAL) removes none of them."""
+    def test_each_file_of_the_public_review_is_hand_to_lint_by_the_pattern_or_its_own_entry(self):
+        """The files of the public repository's review that no paths.TABLE row matches.  A paths.TABLE row would move
+        keys.checker, so lint.LINT_ONLY_HAND admits them.  The pattern .github/review/** admits any file under
+        .github/review/, at any depth: each path of REVIEW_DIR gets the hand class from that pattern and from no other
+        entry.  Each path of REVIEW_EXACT gets the hand class from its own exact entry alone.  lint.is_internal is false
+        for each path, and a release carries them: the cut (release_tree.INTERNAL) removes none of them.  A name near
+        one of them, beside .github/review/ or beside a workflow, gets no class."""
         from oft import release_tree
-        for rel in self.REVIEW:
-            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", rel)], rel)
+        cases = [(rel, ".github/review/**") for rel in self.REVIEW_DIR] + [(rel, rel) for rel in self.REVIEW_EXACT]
+        for rel, entry in cases:
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("hand", entry)], rel)
             self.assertEqual(paths.classify(rel), [], rel)
             self.assertFalse(lint.is_internal(rel), rel)
             self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
-        for other in (".github/review/other.py", ".github/review/sub/rules.py", ".github/review/skills/other/SKILL.md",
-                      ".github/review/skills/SKILL.md", ".github/review/skills/asd-ste100/README.md",
-                      ".github/review/skills/ce-noslop/license", ".github/review/skills/ce-noslop/references/other.md",
-                      ".github/review.py", ".github/workflows/rescreen-x.yml", ".github/workflows/rescreen.yaml",
-                      ".github/workflows/screen-start.yaml"):
+        for other in (".github/review.py", ".github/reviewx/a.md", ".github/workflows/review-x.md",
+                      ".github/workflows/review.lock.yaml", ".github/workflows/issue-reply.yaml",
+                      ".github/aw/other.json", ".github/aw/actions-lock.yaml", ".github/workflows/rescreen-x.yml",
+                      ".github/workflows/rescreen.yaml", ".github/workflows/screen-start.yaml"):
             self.assertEqual(lint.classify_path(other), [], other)
 
     def test_a_tree_with_the_files_of_the_public_review_has_no_finding_there(self):
-        """In a tree that holds a placeholder text at each of the 14 paths, no rule gives a finding on those paths.
-        The test does not read the files' real text."""
+        """In a tree that holds a placeholder text at each path of REVIEW, no rule gives a finding on those paths.  Each
+        placeholder is valid for its type (YAML, Python, JSON or plain text), so a finding would come from the path's
+        class and not from a parse error.  The test does not read the files' real text."""
+        texts = {".yml": "name: x\n", ".py": "X = 1\n", ".json": "{}\n"}
         with tree() as t:
             for rel in self.REVIEW:
-                t.write(rel, "name: x\n" if rel.endswith(".yml") else "X = 1\n" if rel.endswith(".py") else "x\n")
+                t.write(rel, texts.get(os.path.splitext(rel)[1], "x\n"))
             found = [str(f) for f in t.lint() if f.where.split(":")[0] in self.REVIEW]
             self.assertEqual(found, [])
 

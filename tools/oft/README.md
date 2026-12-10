@@ -730,10 +730,13 @@ key, and a new file under `.github/` needs a row in
 [`paths.py`](paths.py), which is the checker too, or an exact entry in
 `LINT_ONLY_HAND` of [`lint.py`](lint.py), which is not. That entry is on
 `main` one pull request before the file, because `pr.yml` lints a change with
-the tools of its base. So adding it, and changing
-it, re-check no fuzz target. It imports `layout.py` and nothing else of the
-package: it cannot import `keys.py`, which imports `yaml`, because the
-`required` job installs no dependency.
+the tools of its base. So adding it, and changing it, re-check no fuzz target.
+A file under `.github/review/` needs no row and no entry of its own: the
+pattern `.github/review/**` of `LINT_ONLY_HAND` admits it, and an exact entry
+for such a file gives it two classes, so lint gives the finding
+`matches 2 path patterns`. `stale_base.py` imports `layout.py` and nothing
+else of the package: it cannot import `keys.py`, which imports `yaml`, because
+the `required` job installs no dependency.
 
 ### The shared generated files
 
