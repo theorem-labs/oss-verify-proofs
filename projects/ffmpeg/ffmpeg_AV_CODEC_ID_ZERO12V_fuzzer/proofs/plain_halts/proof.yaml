@@ -1,0 +1,3 @@
+schema: oss-fuzz-theorems/proof/1
+proves: ffmpeg/ffmpeg_AV_CODEC_ID_ZERO12V_fuzzer/plain_halts
+fingerprint: 00a1b2f110f4aa30ab9356f321639728d92dc9a5c500779c8a78e603cf99c702
