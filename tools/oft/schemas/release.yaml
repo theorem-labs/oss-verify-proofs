@@ -38,13 +38,27 @@ defs:
         type: object
         fields:
           package: {type: enum, values: [rocq-core]}
-          version: {type: str, pattern: '^[0-9]+\.[0-9]+(\.[0-9]+)?$'}
+          # the opam version of rocq-core in the checker image: 9.2.0 for the official release; for a build from
+          # Theorem's fork of Rocq, the fork's own version, which holds the fork's tag with / written as -
+          # (9.2+bet-rocq-9.2-speed-8.0.9) and equals images.checker_build.rocq.opam_version
+          version: {type: ref, name: rocq_version}
       images:
         type: object
         fields:
           checker: {type: image}      # Rocq and the process model, nothing else (toolchain/checker.Dockerfile)
           runner: {type: image}       # qemu-user 10 and tools/oft (toolchain/runner.Dockerfile)
           builder: {type: list, items: {type: image}, min: 1}
+          # the record of the checker's build from Theorem's fork of Rocq, as images.yml's step "the record of the
+          # fork build" writes it into the artifact checker-fork-scan-<attempt> of the run that built the image.
+          # Absent while the checker is the stock build.  The switch to the fork's Rocq (OSSV-276's switch merge)
+          # sets it and makes it required
+          checker_build: {type: ref, name: checker_build, optional: true}
+          # the tree digest of the checker image, as `theorem build` gives it and `theorem check` reads it (OSSV-654):
+          # HASH/SIZE.  The switch to the fork's Rocq (OSSV-276's switch merge) sets it and makes it required
+          checker_tree: {type: tree-digest, optional: true}
+          # the tree digest of the runner image, in the same form.  The switch to the fork's Rocq (OSSV-276's switch
+          # merge) sets it and makes it required
+          runner_tree: {type: tree-digest, optional: true}
       # the build recipes: the build scripts, pins and patches binaries were built with, at most one archive per
       # GitHub release and each file name once. Each recipe-built project's binary archive pins the one it was built
       # with, in any release (project.yaml assets.bin.recipe), and so does each of its build records
@@ -109,3 +123,94 @@ defs:
       licence: {type: spdx-expression}
       copyleft: {type: bool}
       in_sysroot_src: {type: bool}
+  # an opam version of rocq-core: MAJOR.MINOR or MAJOR.MINOR.PATCH, and for a fork's build a + and the fork's own part
+  # (9.2+bet-rocq-9.2-speed-8.0.9), which opam orders above MAJOR.MINOR and below the next minor, inside the bound
+  # every generated opam file and dune-project gives rocq-core.  Not dev, which names no release, and not 9.2~x, which
+  # opam orders below 9.2
+  rocq_version: {type: str, pattern: '^[0-9]+\.[0-9]+(\.[0-9]+)?(\+[0-9A-Za-z][0-9A-Za-z.-]*)?$'}
+  # a tag or branch of the fork's repository: path segments of letters, digits and _ . + -, none of them starting
+  # with a dot, as git's refs take them
+  rocq_ref: {type: str, pattern: '^[A-Za-z0-9_+-][A-Za-z0-9_.+-]*(/[A-Za-z0-9_+-][A-Za-z0-9_.+-]*)*$'}
+  # The record of a build of the checker image from Theorem's fork of Rocq, in the shape images.yml's step "the
+  # record of the fork build" writes it: the image's every input by its public source and commit, the build
+  # arguments and the image's rocq labels.  Each repository is the one images.yml builds from, so no record names a
+  # copy of the fork elsewhere.  ossv-imgverify --build-record reads the same shape.
+  checker_build:
+    type: object
+    fields:
+      schema: {type: const, value: oss-fuzz-theorems/checker-fork-build/1}
+      dockerfile: {type: const, value: toolchain/checker.Dockerfile}
+      rocq:
+        type: object
+        fields:
+          repository: {type: const, value: https://github.com/theorem-labs/rocq}
+          tag: {type: ref, name: rocq_ref}
+          branch: {type: ref, name: rocq_ref}
+          commit: {type: commit}
+          # the archive GitHub makes of the commit, and its sha256
+          archive:
+            type: object
+            fields:
+              url: {type: url}
+              sha256: {type: sha256}
+          opam_version: {type: ref, name: rocq_version}
+      build_args:
+        type: object
+        fields:
+          # the packages the image installs, NAME.VERSION each, one space apart: the Dockerfile's default with
+          # rocq-runtime and rocq-core at the fork's version and coq-core added at it (244 characters in the first
+          # record, over a str's default limit of 200)
+          OPAM_PACKAGES:
+            type: str
+            max: 1000
+            pattern: '^[A-Za-z0-9][A-Za-z0-9_+-]*\.[A-Za-z0-9_+.~-]+( [A-Za-z0-9][A-Za-z0-9_+-]*\.[A-Za-z0-9_+.~-]+)*$'
+          OPAMJOBS: {type: str, pattern: '^[0-9]+$'}
+          # an image by its digest, as images.yml takes the Dockerfile's ARG OPAM_BASE
+          OPAM_BASE: {type: str, pattern: '^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[0-9a-f]{64}$'}
+          ROCQ_OPAM_REPO_SHA: {type: commit}
+      contexts:
+        type: object
+        fields:
+          # the model's files: the commit, the pathspecs of toolchain/lps-core.paths and the hash of the cut
+          lps:
+            type: object
+            fields:
+              repository: {type: const, value: https://github.com/theorem-labs/rocq-linux-process-semantics}
+              commit: {type: commit}
+              paths: {type: list, items: {type: str}, min: 1}
+              tree_sha256: {type: sha256}
+          # rocq-prover/opam's released/ at a commit, and the fork's package files, each made from the stock file of
+          # the package at 9.2.0 in ocaml/opam-repository with its url section naming the fork's archive
+          rocq-opam-released:
+            type: object
+            fields:
+              base:
+                type: object
+                fields:
+                  repository: {type: const, value: https://github.com/rocq-prover/opam}
+                  commit: {type: commit}
+                  path: {type: const, value: released}
+              derived:
+                type: list
+                min: 1
+                items:
+                  type: object
+                  fields:
+                    path: {type: str}
+                    from:
+                      type: object
+                      fields:
+                        repository: {type: const, value: https://github.com/ocaml/opam-repository}
+                        commit: {type: commit}
+                        path: {type: str}
+                    url: {type: url}
+                    checksum: {type: str, pattern: '^sha256=[0-9a-f]{64}$'}
+                    sha256: {type: sha256}
+              tree_sha256: {type: sha256}
+      # the image's labels that name the fork's release, as the build step gives them
+      labels:
+        type: object
+        fields:
+          oss-fuzz-theorems.rocq.repository: {type: const, value: https://github.com/theorem-labs/rocq}
+          oss-fuzz-theorems.rocq.tag: {type: ref, name: rocq_ref}
+          oss-fuzz-theorems.rocq.commit: {type: commit}

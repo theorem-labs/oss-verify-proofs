@@ -23,10 +23,12 @@ beside tools/oft."""
 import base64
 import contextlib
 import datetime
+import email.message
 import fnmatch
 import functools
 import html
 import importlib.util
+import io
 import itertools
 import json
 import os
@@ -1445,8 +1447,8 @@ class DirsTest(Runner):
 
 @functools.cache
 def load_code(name):
-    """.github/review/<name>.py as a module, under a name of its own: oft has a rules module too. Loaded once: no
-    test changes a value of either module."""
+    """.github/review/<name>.py as a module, under a name of its own: oft has a rules module too. Loaded once; tests
+    that patch a module restore it and keep their own token cache."""
     spec = importlib.util.spec_from_file_location("review_" + name, os.path.join(REVIEW_CODE, name + ".py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -2028,6 +2030,311 @@ class RawServer:
         self.sock.close()
 
 
+@unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
+class HttpRetryTest(unittest.TestCase):
+    """The reader's retry budget, with no network, wall-clock time or shared token-cache changes."""
+
+    URL = "https://reader.example/v1/messages?credential=PRIVATE-QUERY"
+
+    def setUp(self):
+        self.trim = load_code("trim")
+        self.now = 10_000.0
+        self.calls, self.waits, self.outcomes = [], [], []
+        patches = contextlib.ExitStack()
+        self.addCleanup(patches.close)
+        # Replace this module's time binding, not the shared time module used by the other tests' servers.
+        self.clock = patches.enter_context(mock.patch.object(self.trim, "time"))
+        self.clock.monotonic.side_effect = lambda: self.now
+        self.clock.sleep.side_effect = self.sleep
+        patches.enter_context(mock.patch.object(self.trim.urllib.request, "urlopen", side_effect=self.urlopen))
+        # Keep the cached load_code fixture and its original cached token untouched, whichever class runs first.
+        patches.enter_context(mock.patch.object(self.trim, "token", functools.cache(self.trim.token.__wrapped__)))
+        self.stderr = patches.enter_context(contextlib.redirect_stderr(io.StringIO()))
+
+    def queue(self, *outcomes):
+        """Each outcome is (seconds spent in the request, JSON answer or exception)."""
+        self.outcomes = list(outcomes)
+        self.calls.clear()
+        self.waits.clear()
+        self.stderr.seek(0)
+        self.stderr.truncate()
+
+    def urlopen(self, request, timeout):
+        self.calls.append({"request": request, "timeout": timeout, "at": self.now})
+        self.assertTrue(self.outcomes, "an unexpected request")
+        elapsed, answer = self.outcomes.pop(0)
+        self.now += elapsed
+        if isinstance(answer, Exception):
+            raise answer
+        return io.BytesIO(json.dumps(answer).encode())
+
+    def sleep(self, seconds):
+        self.assertGreaterEqual(seconds, 0)
+        self.waits.append(seconds)
+        self.now += seconds
+
+    def failure(self, status, headers=None, kind="rate_limit_error", message=None):
+        """An HTTPError of `status` whose headers are the given names and values in an email.message.Message, the type
+        that urllib gives: its lookup of a name ignores the name's case."""
+        answer = {"error": {"type": kind, "message": message if message is not None else
+                            "PRIVATE-BODY\n##[set-output name=x;]bad ::error::hidden"}}
+        fields = email.message.Message()
+        for name, value in (headers or {}).items():
+            fields[name] = value
+        return self.trim.urllib.error.HTTPError(self.URL, status, "PRIVATE-REASON", fields,
+                                               io.BytesIO(json.dumps(answer).encode()))
+
+    def fetch(self, code=True):
+        return self.trim.http("POST", self.URL, {"text": "PRIVATE-REQUEST"},
+                              {"Authorization": "Bearer PRIVATE-TOKEN"}, code=code)
+
+    def assertPrivate(self, error):
+        public = str(error) + self.stderr.getvalue()
+        for private in ("PRIVATE-", "##[", "::error::"):
+            self.assertNotIn(private, public)
+
+    def test_429_waits_for_five_or_301_header_seconds(self):
+        # Both spellings of the name: the model gateway sends it in lower case.
+        for name, seconds in itertools.product(("retry-after", "Retry-After"), (5, 301)):
+            with self.subTest(name=name, seconds=seconds):
+                self.queue((0, self.failure(429, {name: str(seconds)})), (0, {"ok": True}))
+                self.assertEqual(self.fetch(), {"ok": True})
+                self.assertEqual(self.waits, [seconds])
+                self.assertEqual(self.calls[1]["at"] - self.calls[0]["at"], seconds)
+                self.assertEqual([c["timeout"] for c in self.calls], [600, min(600, 840 - seconds)])
+                self.assertIn(f"{seconds} seconds", self.stderr.getvalue())
+                self.assertIn("Retry-After", self.stderr.getvalue())
+                self.assertPrivate("")
+
+    def test_a_shed_429_still_waits_for_the_header(self):
+        self.queue((0, self.failure(429, {"retry-after": "5", "x-should-retry": "false"})), (0, {}))
+        self.assertEqual(self.fetch(), {})
+        self.assertEqual((len(self.calls), self.waits), (2, [5]))
+        self.assertIn("Retry-After", self.stderr.getvalue())
+
+    def test_the_last_try_never_sleeps_for_a_valid_retry_header(self):
+        self.queue(*[(0, self.failure(429, {"retry-after": "5"})) for _ in range(4)])
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual((len(self.calls), self.waits), (4, [5, 5, 5]))
+        self.assertIn("tries spent", str(stopped.exception))
+        self.assertPrivate(stopped.exception)
+
+    def test_zero_and_leading_zero_header_seconds_are_valid(self):
+        for header, seconds in (("0", 0), (" 005 ", 5), ("0" * 5000 + "5", 5)):
+            with self.subTest(seconds=seconds):
+                self.queue((0, self.failure(429, {"retry-after": header})), (0, {}))
+                self.assertEqual(self.fetch(), {})
+                self.assertEqual(self.waits, [seconds])
+                self.assertIn("Retry-After", self.stderr.getvalue())
+
+    def test_an_overbudget_header_stops_without_a_sleep_or_another_request(self):
+        for header in ("1000", "9" * 5000):
+            with self.subTest(header=header[:16]):
+                self.queue((0, self.failure(429, {"retry-after": header, "x-should-retry": "false"})))
+                with self.assertRaises(self.trim.ReaderError) as stopped:
+                    self.fetch()
+                self.assertEqual((len(self.calls), self.waits), (1, []))
+                self.assertIn("retry time past time left", str(stopped.exception))
+                self.assertIn("HTTP 429 from reader.example", str(stopped.exception))
+                self.assertIn("error code rate_limit_error", str(stopped.exception))
+                self.assertEqual(self.stderr.getvalue(), "")
+                self.assertPrivate(stopped.exception)
+
+    def test_a_header_wait_must_leave_at_least_sixty_seconds(self):
+        self.queue((0, self.failure(429, {"retry-after": "780"})), (0, {}))
+        self.assertEqual(self.fetch(), {})
+        self.assertEqual(self.waits, [780])
+        self.assertEqual(self.calls[1]["timeout"], 60)
+        self.queue((0, self.failure(429, {"retry-after": "781"})))
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual((len(self.calls), self.waits), (1, []))
+        self.assertIn("retry time past time left", str(stopped.exception))
+
+    def test_a_zero_header_wait_still_needs_the_minimum_request_budget(self):
+        self.queue((600, self.failure(503)), (179, self.failure(429, {"retry-after": "0"})))
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual((len(self.calls), self.waits), (2, [2]))
+        self.assertIn("HTTP 429", str(stopped.exception))
+        self.assertIn("retry time past time left", str(stopped.exception))
+
+    def test_absent_or_invalid_headers_keep_two_four_eight_second_waits(self):
+        for header in (None, "", "-1", "+5", "1.5", "5 seconds", "Wed, 21 Oct 2015 07:28:00 GMT",
+                       "5\nPRIVATE-HEADER", "\u0665"):
+            with self.subTest(header=header):
+                headers = {} if header is None else {"retry-after": header}
+                self.queue(*[(0, self.failure(429, headers)) for _ in range(4)])
+                with self.assertRaises(self.trim.ReaderError) as stopped:
+                    self.fetch()
+                self.assertEqual((len(self.calls), self.waits), (4, [2, 4, 8]))
+                self.assertIn("tries spent", str(stopped.exception))
+                lines = self.stderr.getvalue().splitlines()
+                self.assertEqual(len(lines), 3)
+                for seconds, line in zip((2, 4, 8), lines):
+                    self.assertIn(f"{seconds} seconds", line)
+                    self.assertIn("default", line)
+                self.assertPrivate(stopped.exception)
+
+    def test_5xx_and_connection_failures_keep_default_retries_and_hide_private_text(self):
+        failures = [
+            (lambda status=status, kind=kind: self.failure(
+                status, {"Retry-After": "301", "x-should-retry": "false"}, kind), str(status), kind)
+            for status, kind in ((500, "api_error"), (503, "overloaded_error"), (529, "overloaded_error"))
+        ]
+        failures += [
+            (lambda: self.trim.urllib.error.URLError(ConnectionResetError("PRIVATE-CONNECTION")),
+             "ConnectionResetError", None),
+            (lambda: self.trim.urllib.error.URLError("PRIVATE-PROXY"), "URLError", None),
+            (lambda: TimeoutError("PRIVATE-TIMEOUT"), "TimeoutError", None),
+            (lambda: ConnectionError("PRIVATE-CONNECTION"), "ConnectionError", None),
+        ]
+        for fail, status, kind in failures:
+            with self.subTest(status=status):
+                self.queue(*[(0, fail()) for _ in range(4)])
+                with self.assertRaises(self.trim.ReaderError) as stopped:
+                    self.fetch()
+                self.assertEqual((len(self.calls), self.waits), (4, [2, 4, 8]))
+                self.assertIn(status, str(stopped.exception))
+                self.assertIn("reader.example", str(stopped.exception))
+                self.assertIn("tries spent", str(stopped.exception))
+                if kind:
+                    self.assertIn(f"error code {kind}", str(stopped.exception))
+                self.assertNotIn("Retry-After", self.stderr.getvalue())
+                self.assertPrivate(stopped.exception)
+
+    def test_retryable_5xx_and_connection_failures_can_recover(self):
+        for failure in (self.failure(503), TimeoutError("PRIVATE-TIMEOUT"),
+                        self.trim.urllib.error.URLError(ConnectionResetError("PRIVATE-CONNECTION"))):
+            with self.subTest(failure=type(failure).__name__):
+                self.queue((0, failure), (0, {"ok": True}))
+                self.assertEqual(self.fetch(), {"ok": True})
+                self.assertEqual((len(self.calls), self.waits), (2, [2]))
+                self.assertPrivate("")
+
+    def test_nonretryable_4xx_keep_the_refusal_and_never_wait(self):
+        for status in (400, 401, 403, 404, 413):
+            with self.subTest(status=status):
+                self.queue((0, self.failure(status, {"Retry-After": "301"}, "invalid_request_error",
+                                            "The request was refused.")))
+                with self.assertRaises(self.trim.ReaderError) as refused:
+                    self.fetch()
+                self.assertEqual((len(self.calls), self.waits), (1, []))
+                self.assertEqual(str(refused.exception), f"HTTP {status} from reader.example, error code "
+                                                        "invalid_request_error, message: The request was refused.")
+                self.assertEqual(self.stderr.getvalue(), "")
+
+    def test_sign_in_retry_failures_show_no_response_code_or_body(self):
+        self.queue(*[(0, self.failure(429)) for _ in range(4)])
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch(code=False)
+        self.assertEqual((len(self.calls), self.waits), (4, [2, 4, 8]))
+        self.assertIn("HTTP 429 from reader.example", str(stopped.exception))
+        self.assertIn("tries spent", str(stopped.exception))
+        self.assertNotIn("rate_limit_error", str(stopped.exception))
+        self.assertPrivate(stopped.exception)
+
+    def test_request_time_and_waits_reduce_the_next_urlopen_timeout(self):
+        self.queue((550, self.failure(503)), (100, self.failure(429, {"retry-after": "5"})), (0, {}))
+        self.assertEqual(self.fetch(), {})
+        self.assertEqual(self.waits, [2, 5])
+        self.assertEqual([c["timeout"] for c in self.calls], [600, 288, 183])
+
+    def test_no_request_starts_without_positive_time(self):
+        with mock.patch.object(self.trim, "_deadline", self.now), self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual((len(self.calls), self.waits), (0, []))
+        self.assertIn("deadline", str(stopped.exception))
+        self.assertIn("reader.example", str(stopped.exception))
+
+    def test_a_request_that_uses_the_deadline_gets_no_retry_sleep(self):
+        self.queue((600, TimeoutError("PRIVATE-TIMEOUT")), (238, self.failure(503)))
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual((len(self.calls), self.waits), (2, [2]))
+        self.assertEqual([c["timeout"] for c in self.calls], [600, 238])
+        self.assertIn("HTTP 503", str(stopped.exception))
+        self.assertIn("deadline", str(stopped.exception))
+        self.assertPrivate(stopped.exception)
+
+    def test_default_backoff_cannot_sleep_past_the_deadline(self):
+        self.queue((600, self.failure(503)), (237, self.failure(503)))
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual((len(self.calls), self.waits), (2, [2]))
+        self.assertIn("retry time past time left", str(stopped.exception))
+
+    def test_the_deadline_is_checked_again_after_sleep(self):
+        def oversleep(seconds):
+            self.sleep(seconds + 840)
+        self.clock.sleep.side_effect = oversleep
+        self.queue((0, self.failure(429, {"retry-after": "5"})))
+        with self.assertRaises(self.trim.ReaderError) as stopped:
+            self.fetch()
+        self.assertEqual(len(self.calls), 1)
+        self.assertIn("HTTP 429", str(stopped.exception))
+        self.assertIn("deadline", str(stopped.exception))
+        self.assertPrivate(stopped.exception)
+
+    def model_answer(self):
+        return {"model": self.trim.MODEL, "stop_reason": "end_turn", "content": [{"type": "text", "text": "Short."}]}
+
+    def test_sign_in_and_all_fix_parts_share_one_invocation_deadline(self):
+        suggestion = {"path": "p.v", "start_line": 1, "line": 1, "replacement": "x\n",
+                      "why": "Why this line changes."}
+        fix = {"summary": "The summary of the fix.", "suggestions": [suggestion], "off": [suggestion]}
+        # split the fixture key so the public leak check does not mistake its value for a credential
+        self.queue((100, {"value": "PRIVATE-IDENTITY"}), (100, {"access" + "_token": "PRIVATE-ACCESS-TOKEN"}),
+                   (100, self.model_answer()), (300, self.model_answer()),
+                   (0, self.failure(429, {"retry-after": "301"})))
+        env = {"READER_TOKEN": "", "READER_URL": "https://reader.example",
+               "ACTIONS_ID_TOKEN_REQUEST_URL": "https://identity.example/oidc",
+               "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "PRIVATE-OIDC", "ANTHROPIC_FEDERATION_RULE_ID": "rule",
+               "ANTHROPIC_ORGANIZATION_ID": "org", "ANTHROPIC_SERVICE_ACCOUNT_ID": "account",
+               "ANTHROPIC_WORKSPACE_ID": "workspace"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(self.trim, "text_of", return_value=json.dumps(fix)), \
+                contextlib.redirect_stdout(io.StringIO()) as stdout:
+            rc = self.trim.main(["fix", "--fix", "fix.json", "--commit", HEAD])
+        self.assertEqual(rc, 1)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertEqual([urllib.parse.urlsplit(c["request"].full_url).path for c in self.calls],
+                         ["/oidc", "/v1/oauth/token", "/v1/messages", "/v1/messages", "/v1/messages"])
+        self.assertEqual([c["timeout"] for c in self.calls], [600, 600, 600, 540, 240])
+        self.assertEqual(self.waits, [])
+        self.assertIn("HTTP 429", self.stderr.getvalue())
+        self.assertIn("retry time past time left", self.stderr.getvalue())
+        self.assertPrivate("")
+        # A caller that imports main does not leave an expired deadline behind for later library calls.
+        self.now += 900
+        self.queue((0, {}))
+        self.assertEqual(self.fetch(), {})
+        self.assertEqual(self.calls[0]["timeout"], 600)
+
+    def test_each_main_invocation_counts_local_work_and_gets_a_fresh_deadline(self):
+        def text_of(_path):
+            self.now += 300
+            return "The answer before the trim."
+        for _ in range(2):
+            self.now += 900
+            self.queue((0, self.model_answer()))
+            with mock.patch.dict(os.environ, {"READER_TOKEN": "PRIVATE-TOKEN", "READER_URL": "https://reader.example"}), \
+                    mock.patch.object(self.trim, "text_of", side_effect=text_of), \
+                    contextlib.redirect_stdout(io.StringIO()) as stdout:
+                rc = self.trim.main(["answer", "--text", "answer.txt"])
+            self.assertEqual(rc, 0, self.stderr.getvalue())
+            self.assertIn("Short.", stdout.getvalue())
+            self.assertEqual(self.calls[0]["timeout"], 540)
+            self.assertEqual(self.waits, [])
+
+    def test_standalone_calls_do_not_inherit_an_import_time_deadline(self):
+        for _ in range(2):
+            self.now += 9000
+            self.queue((0, {}))
+            self.assertEqual(self.fetch(), {})
+            self.assertEqual(self.calls[0]["timeout"], 600)
+
+
 class ReaderTest(ReviewStep):
     """The three steps of docs/review.md for each review comment (OSSV-612 R17, check a8): the prompt names
     the whole copies of the three skills, a second model call (the fresh reader) trims the text, and code adds, word
@@ -2205,23 +2512,6 @@ class ReaderTest(ReviewStep):
         want = " ".join(f"w{i}" for i in range(len(controls))) + " ## [set-output name=verdict;]blocking"
         self.assertEqual(got, "message: " + want)
         self.assertEqual(len(got.splitlines()), 1, got)
-
-    def test_a_429_or_a_5xx_after_the_last_try_names_the_status_and_the_error_type_alone(self):
-        """R24 of spec v107 (the tester, round 25): the reader tries a 429 and a 5xx again, ATTEMPTS times in all. After
-        the last try the error names the HTTP status and the error type of Anthropic's answer, and no message, for
-        such an answer is no refusal of the request. A refusal (a 4xx other than 429) names the message too."""
-        host = urllib.parse.urlsplit(self.reader.url).netloc
-        for status, kind in ((429, "rate_limit_error"), (529, "overloaded_error"), (500, "api_error")):
-            with self.subTest(status=status):
-                self.reader.reset()
-                self.reader.failing = {"/v1/messages": (status, {"type": "error", "error": {
-                    "type": kind, "message": "SERVER-TEXT of the try"}})}
-                with mock.patch.dict(os.environ, {"READER_URL": self.reader.url, "READER_TOKEN": "t"}), \
-                        mock.patch("time.sleep"):
-                    with self.assertRaises(self.trim.ReaderError) as refused:
-                        self.trim.read("review", self.REVIEW, [self.CHANGE])
-                self.assertEqual(str(refused.exception), f"HTTP {status} from {host}, error code {kind}")
-                self.assertEqual(len(self.reader.to("/v1/messages")), self.trim.ATTEMPTS)
 
     def test_the_cut_note_is_shown_when_the_cut_falls_in_a_comment_a_code_block_or_a_details(self):
         """A review over 20,000 characters is cut, and a line after the cut says so. The cut can fall inside an HTML

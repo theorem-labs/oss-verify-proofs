@@ -1,6 +1,6 @@
 """The ELF files `oft symbols` reads: 64-bit little-endian executables (riscv64), of which it needs the section headers,
-.text, the allocated sections and their bytes, and the functions and data objects of .symtab.  The standard library
-only: tools/oft takes no ELF package."""
+.text and the other executable sections, the allocated sections and their bytes, and the functions and data objects
+of .symtab.  The standard library only: tools/oft takes no ELF package."""
 import collections
 import hashlib
 import struct
@@ -20,6 +20,7 @@ SHT_NOTE = 7
 SHT_NOBITS = 8
 SHF_WRITE = 0x1
 SHF_ALLOC = 0x2
+SHF_EXECINSTR = 0x4
 SHF_TLS = 0x400
 STT_OBJECT = 1
 STT_FUNC = 2
@@ -100,6 +101,13 @@ class Elf:
         section with no file contents (SHT_NOBITS: .bss, .tbss)."""
         return [Section(self._names[i], s.type, s.addr, s.size, None if s.type == SHT_NOBITS else self._bytes(i))
                 for i, s in enumerate(self._sections) if s.flags & SHF_ALLOC]
+
+    def code(self):
+        """[(address, bytes)] of every allocated executable section with file contents (SHF_EXECINSTR), in the order of
+        the section headers: .text, and any other, such as libc++'s __lcxx_override, which holds its replaceable
+        operator new and delete."""
+        return [(s.addr, self._bytes(i)) for i, s in enumerate(self._sections)
+                if s.flags & SHF_ALLOC and s.flags & SHF_EXECINSTR and s.type != SHT_NOBITS]
 
     def _string(self, table, offset):
         end = table.find(b"\0", offset)

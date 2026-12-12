@@ -10,7 +10,7 @@ the counts, the tables of proofs and the coverage table are filled in by
 
 OSS-Fuzz runs the fuzz targets of open-source projects to search for inputs that make them fail. This repository holds Rocq proofs that, for some of these fuzz targets, no such input exists within stated limits. Each proof is about compiled binaries, not source code. It shows that, on every input within the limits, the build with a sanitizer behaves like the plain build and the sanitizer never detects an error, or that every execution of a build ends with a status the statement allows. OSS Verify is a Theorem program; a maintainer enrolls a project at [theorem-labs/oss-verify](https://github.com/theorem-labs/oss-verify).
 
-$proved_lead The proofs are checked with Rocq $rocq_version. They are stated in LPS, a formal model of a Linux process that runs a RISC-V binary.
+$proved_lead $rocq_lead They are stated in LPS, a formal model of a Linux process that runs a RISC-V binary.
 
 **LPS is best effort and not complete.** It describes part of Linux, and it makes some assumptions that it does not check. A proof is only as good as LPS. [docs/semantics.md](docs/semantics.md) gives the design principles of LPS and its limits.$not_checkable
 
@@ -64,7 +64,7 @@ Each agreement and halts form in [theories/Shapes.v](theories/Shapes.v) is prove
 ## Versions
 | item | version |
 |---|---|
-| Rocq | $rocq_version, the official release (opam package `rocq-core`). The proofs load their libraries with plain `Require`. |
+| Rocq | $rocq_row The proofs load their libraries with plain `Require`. |
 | checker image | `$checker_image`. It holds Rocq, LPS with its `elf-snapshot` tool, the Rocq libraries that the proofs use, dune and Python 3, and LPS's proof library `LinuxProcessSemantics.Common` with its tactics ([toolchain/checker.Dockerfile](toolchain/checker.Dockerfile), [toolchain/lps-core.paths](toolchain/lps-core.paths)). |
 | LPS | [rocq-linux-process-semantics](https://github.com/theorem-labs/rocq-linux-process-semantics) $lps_version, for every statement and every proof$lps_but ([docs/semantics.md](docs/semantics.md)) |$own_model_rows
 | static AddressSanitizer | [static-asan](https://github.com/theorem-labs/static-asan) commit [`b0506135`](https://github.com/theorem-labs/static-asan/commit/b05061352064fa2be1813ac5429149f3de5f057d): the published source of the static AddressSanitizer that built every ASan binary of this release ([docs/building.md](docs/building.md#the-addresssanitizer-runtime)) |
@@ -138,6 +138,15 @@ $counterexamples_row
 
 ## Licence
 What we wrote is under the MIT licence ([LICENSE](LICENSE)): the statements, the tools, the documentation and our proofs. Proofs that we made from proofs that Anthropic licensed under the Apache License 2.0 or the MIT licence, at the recipient's option, keep those licences. The licence texts are [LICENSES/anthropic-proofs-LICENSE](LICENSES/anthropic-proofs-LICENSE) and [LICENSES/anthropic-proofs-LICENSE-MIT](LICENSES/anthropic-proofs-LICENSE-MIT) and the notices are [LICENSES/anthropic-proofs-NOTICE](LICENSES/anthropic-proofs-NOTICE); the build record of each such proof names these three files ([docs/licensing.md](docs/licensing.md)). The proof files that come from coq-community/huffman keep the licence of that project, LGPL-2.1-or-later. [tools/oft/third-party-proofs.yaml](tools/oft/third-party-proofs.yaml) lists each of them, and their licence text, `LICENSES/coq-community-huffman-LICENSE`, comes into this repository with them. The binaries, the source archives and the harness copies keep their own licences ([NOTICE](NOTICE)). The classifiers and the originals that a harness publishes are under the licences of the code that they are built from, as its builds are. This project is not affiliated with or endorsed by Google or the OSS-Fuzz project.
+
+@@ rocq_lead_official
+The proofs are checked with Rocq $rocq_version.
+@@ rocq_row_official
+$rocq_version, the official release (opam package `rocq-core`).
+@@ rocq_lead_fork
+The proofs are checked with Theorem's fork of Rocq, [$rocq_name]($rocq_repository), at its release [`$rocq_tag`]($rocq_repository/tree/$rocq_tag).
+@@ rocq_row_fork
+Theorem's fork of Rocq, [$rocq_name]($rocq_repository): the release [`$rocq_tag`]($rocq_repository/tree/$rocq_tag), commit [`$rocq_commit12`]($rocq_repository/commit/$rocq_commit), opam version `$rocq_version` (opam package `rocq-core`).
 
 @@ not_checkable
 

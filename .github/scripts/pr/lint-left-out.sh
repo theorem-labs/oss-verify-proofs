@@ -63,3 +63,11 @@ if checkout:
     print("::error::git checkout of the %d left-out file(s) that lint reads exited %d" % (len(want), checkout))
     sys.exit(1)
 EOF
+# the interface this script needs of the base's guard, named here: a guard that implements another, or answers
+# anything but true, stops the step
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 base/tools/publish/pr_checkout.py lint
+fi

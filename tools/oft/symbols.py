@@ -174,18 +174,22 @@ NO_IMAGE = Image(frozenset(), lambda address, size: None, lambda address, size: 
 UNWIND = (".eh_frame", ".eh_frame_hdr", ".gcc_except_table")
 
 
-def code_addresses(sections, lo, hi, skip=()):
-    """The sorted 4-aligned addresses in [lo, hi) (.text) that sections (elf.Elf.sections) but the unwind tables
-    (UNWIND) hold as 32-bit little-endian words at 4-aligned addresses, and, when hi passes 2^32, as 64-bit ones too
+def code_addresses(sections, code, skip=()):
+    """The sorted 4-aligned addresses inside a range [lo, hi) of code, sorted and disjoint (the executable sections:
+    .text, and any other such as libc++'s __lcxx_override) that sections (elf.Elf.sections) but the unwind tables
+    (UNWIND) hold as 32-bit little-endian words at 4-aligned addresses, and, when code passes 2^32, as 64-bit ones too
     (a 64-bit pointer below 2^32 at a 4-aligned address starts with such a 32-bit word): the code addresses the
     program keeps as data, such as the labels of a computed goto's table (Image.stored).  A word, or a 64-bit word,
     that starts inside a range [start, end) of skip, sorted (jump_table_words: the entries of relative jump tables,
     offsets that no code reads as an address), is left out."""
-    starts_of_skip = [start for start, _end in skip]
+    if not code:
+        return ()
+    starts_of_skip, starts_of_code = [start for start, _end in skip], [start for start, _end in code]
+    lo, hi = code[0][0], code[-1][1]
 
-    def skipped(address):
-        k = bisect.bisect_right(starts_of_skip, address) - 1
-        return k >= 0 and address < skip[k][1]
+    def inside(v, starts, ranges):
+        k = bisect.bisect_right(starts, v) - 1
+        return k >= 0 and v < ranges[k][1]
     found = set()
     for s in sections:
         if s.bytes is None or s.name in UNWIND:
@@ -195,7 +199,8 @@ def code_addresses(sections, lo, hi, skip=()):
             for start in starts:
                 count = max(0, (len(s.bytes) - start) // size)
                 for k, v in enumerate(struct.unpack_from(fmt % count, s.bytes, start)):
-                    if lo <= v < hi and not v & 3 and not skipped(s.address + start + size * k):
+                    if (lo <= v < hi and not v & 3 and inside(v, starts_of_code, code)
+                            and not inside(s.address + start + size * k, starts_of_skip, skip)):
                         found.add(v)
     return tuple(sorted(found))
 
@@ -220,8 +225,13 @@ def jump_table_words(text, text_addr, functions, constant, noreturn=frozenset())
         spans = {}
         if jumps and _tables(words, address, constant, entered, jumps, succ, False, spans=spans):
             out += spans.values()
+    return _merged(out)
+
+
+def _merged(spans):
+    """spans ([start, end) each) sorted, those that overlap or touch joined into one."""
     merged = []
-    for start, stop in sorted(out):
+    for start, stop in sorted(spans):
         if merged and start <= merged[-1][1]:
             merged[-1] = (merged[-1][0], max(merged[-1][1], stop))
         else:
@@ -350,10 +360,12 @@ def build_image(binary, sections, noreturn, warn=None, functions=()):
             return binary.contents(address, size)
         except ValueError:
             return None
-    lo, hi = binary.text_addr, binary.text_addr + len(binary.text)
+    code = binary.code()
+    skip = _merged(span for address, text in code
+                   for span in jump_table_words(text, address, functions, binary.constant, noreturn))
     return Image(noreturn, binary.constant, data, tuple((s.address, s.address + s.size) for s in sections if s.size),
-                 code_addresses(sections, lo, hi,
-                                jump_table_words(binary.text, lo, functions, binary.constant, noreturn)),
+                 code_addresses(sections, _merged((address, address + len(text)) for address, text in code if text),
+                                skip),
                  landing_ranges(sections, warn=warn))
 
 
@@ -1428,7 +1440,8 @@ def read(unstripped, stripped, lines_text, sha256):
     """[Sym] of every function and data object of the unstripped twin (elf.Elf.symbols) and every allocated section,
     by address and then name, its bytes taken from the stripped binary, which must be the one whose sha256 harness.yaml
     pins, sha256, and whose .text, data objects' bytes and allocated sections must be the twin's (a note aside: each
-    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin."""
+    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin.  A function's
+    bytes are those of the executable section that holds it: .text, or another, such as libc++'s __lcxx_override."""
     full, bare = elf.Elf(unstripped), elf.Elf(stripped)
     if bare.sha256 != sha256:
         raise ValueError("%s has sha256 %s, but the build's pinned sha256 is %s: it is not the published binary"
@@ -1437,7 +1450,7 @@ def read(unstripped, stripped, lines_text, sha256):
         raise ValueError("%s is not the stripped twin of %s: their .text differs (%d bytes at 0x%x, %d bytes at 0x%x)"
                          % (stripped, unstripped, len(bare.text), bare.text_addr, len(full.text), full.text_addr))
     table = line_table(lines_text)
-    lo, hi = bare.text_addr, bare.text_addr + len(bare.text)
+    code_of = bare.code()
     out, points = [], {}    # points: the index in out of each function row -> its mask_targets() targets
     functions = full.symbols()
     sections = bare.sections()
@@ -1452,13 +1465,17 @@ def read(unstripped, stripped, lines_text, sha256):
                                  % (stripped, unstripped, name, address))
             out.append(Sym(name, kind, address, size, "-" if data is None else _sha256(data), "-", "-", "-"))
             continue
-        if not (lo <= address and address + size <= hi):
-            raise ValueError("%s: function %s at 0x%x (%d bytes) is outside .text (0x%x to 0x%x)"
-                             % (unstripped, name, address, size, lo, hi))
+        holder = next(((start, text) for start, text in code_of
+                       if start <= address and address + size <= start + len(text)), None)
+        if holder is None:
+            raise ValueError("%s: function %s at 0x%x (%d bytes) is outside every executable section (%s)"
+                             % (unstripped, name, address, size,
+                                ", ".join("0x%x to 0x%x" % (start, start + len(text)) for start, text in code_of)))
         if size == 0:
             out.append(Sym(name, kind, address, 0, "-", "-", "-", "-"))
             continue
-        code = bare.text[address - lo:address - lo + size]
+        start, text = holder
+        code = text[address - start:address - start + size]
         masked, points[len(out)] = mask_targets(code, address, image)
         out.append(Sym(name, kind, address, size, _sha256(code), _sha256(masked), "-",
                        source_lines(table, address, size)))

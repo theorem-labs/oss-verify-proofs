@@ -9,6 +9,7 @@ import importlib.util
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -284,7 +285,7 @@ class ProofIndex(unittest.TestCase):
 
 # Real lines of the proof index's table of the plain build of boost-json/fuzz_parse, `git show
 # origin/proof-index:symbols/22b0a959394aec2aadae27a110ae1853fd2390fe221b5bc9e6bd79879488b962.tsv` at proof-index
-# 516b2a7ec99846001a3d94b1581d9029fa3b3392 (index v6): lines 52, 146 and 339, each with more than one `(`, and line 48,
+# (index v6): lines 52, 146 and 339, each with more than one `(`, and line 48,
 # a template function.
 OPERATOR_CALL = ("0x4a338\t288\t_ZNKSt3__14hashIN5boost4json5arrayEEclERKS3_\t"
                  "std::__1::hash<boost::json::array>::operator()(boost::json::array const&) const")
@@ -355,6 +356,28 @@ class CppNames(unittest.TestCase):
         table = "".join("0x%x\t8\t_Zf%d\t%s\n" % (n, n, demangled) for n, (demangled, _name) in enumerate(TWIN_NAMES))
         self.assertEqual({address: names[1:] for address, names in self.pi.table_of(table).items()},
                          {n: [name] for n, (_demangled, name) in enumerate(TWIN_NAMES)})
+
+
+@unittest.skipUnless(HAVE_BUILDER, NO_BUILDER)
+class Branches(unittest.TestCase):
+    def test_the_index_is_built_from_the_four_branches_its_readers_read_and_no_other(self):
+        """The OSS Verify tools read the index of main, archive/main-before-join, ossv/candidates and
+        release/pau-projects-recipes; a build over a repository that has those four and one more branch names those
+        four in heads.tsv, each at its commit, and not the fifth."""
+        four = ("main", "archive/main-before-join", "ossv/candidates", "release/pau-projects-recipes")
+        with tempfile.TemporaryDirectory() as d:
+            origin = os.path.join(d, "origin")
+            head = repository(origin, {"README.md": "a repository with no proofs\n"})
+            for branch in four[1:] + ("scratch/other",):
+                subprocess.run(["git", "-C", origin, "branch", branch, head], check=True, capture_output=True)
+            subprocess.run(["git", "-C", origin, "branch", "-M", "main"], check=True, capture_output=True)
+            out = os.path.join(d, "out")
+            done = subprocess.run([sys.executable, BUILDER, "--url", origin, "--repo", os.path.join(d, "bare"),
+                                   "--out", out], capture_output=True, text=True, timeout=600)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            with open(os.path.join(out, "heads.tsv")) as f:
+                rows = [line.split("\t") for line in f.read().splitlines() if "\t" in line and not line.startswith("#")]
+        self.assertEqual(sorted((r[0], r[1]) for r in rows if r[0] != "branch"), sorted((b, head) for b in four))
 
 
 if __name__ == "__main__":

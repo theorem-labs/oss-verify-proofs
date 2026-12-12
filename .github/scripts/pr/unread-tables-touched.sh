@@ -1,4 +1,12 @@
 set -euo pipefail
+# the interface this script needs of the base's guard, named here: a guard that implements another, or answers
+# anything but true, stops the step
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 "$guard" --repo head --commit "$(git -C head rev-parse HEAD)" --mode paths --walk dev/stream
+fi
 basic=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
 echo "::add-mask::$basic"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
@@ -91,6 +99,14 @@ if [ ! -s "$list/units" ]; then
 fi
 if [ "${#dirs[@]}" -gt 0 ]; then
   git -C head sparse-checkout add "${dirs[@]}"
+fi
+# the base's guard, which answered true above, checks the folders this leg added to the checkout
+if [ -e "$guard" ]; then
+  inputs=()
+  for dir in "${dirs[@]}"; do inputs+=(--walk "${dir#/}"); done
+  if [ "${#inputs[@]}" -gt 0 ]; then
+    python3 "$guard" --repo head --commit "$(git -C head rev-parse HEAD)" --mode unit "${inputs[@]}"
+  fi
 fi
 echo "the fuzz targets this change touches that leg $LEG of $LEGS ratchets:"
 sed 's/^/  /' "$list/units"

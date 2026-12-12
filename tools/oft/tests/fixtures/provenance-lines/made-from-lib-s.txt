@@ -1,0 +1,2 @@
+# source: projects/curl/fuzz_bufq/proofs/lib/R/A/DMdrainTFRh.v, line 3 | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E "made from lib/[^ ]+'s" BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+(* Modified by Theorem Labs, 2026-10: made from lib/A/DMdrainTF.v's statement of ret_arm (its premises unchanged), restated at the drain's re-hide twin (DIfaceRh.drain_leaf_g_rh over YG0dH.amreal'); the proof is one lift of DMdrainTF.ret_arm. *)

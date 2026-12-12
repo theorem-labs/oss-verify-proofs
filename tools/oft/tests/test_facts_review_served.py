@@ -954,14 +954,14 @@ class RunScript(StandIn):
 class Comment(StandIn):
     """facts-review-comment: the review is posted only with a record that shows the provider asked for."""
 
-    def comment(self, review, record=None, why=""):
+    def comment(self, review, record=None, why="", **extra):
         path = os.path.join(self.dir, "review.md")
         with open(path, "w") as f:
             f.write(review)
         # PATH names this interpreter first, so the script's `env python3` is not a version manager's shim, which
         # would read the person's own configuration under this HOME (test_facts_review_scripts.Scripts).
         env = child_environment(self.dir, HEAD_SHA="a" * 40, BASE_REF="main",
-                                PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"])
+                                PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"], **extra)
         if record is not None:
             env["SERVED"] = record
         r = subprocess.run(["bash", COMMENT, path, why], env=env, capture_output=True, text=True)
@@ -971,7 +971,7 @@ class Comment(StandIn):
     def test_a_review_the_provider_asked_for_answered_is_posted_with_what_answered(self):
         out = self.comment(REVIEW, f"{HEAD}usage firstParty/model-a-1\nfirstParty/model-a-1 112\n")
         self.assertIn(REVIEW, out)
-        self.assertIn("Answered by firstParty/model-a-1 (112 turns), as the review agent's tool reported it.", out)
+        self.assertIn("The review agent's tool reported that firstParty/model-a-1 (112 turns) answered the review.", out)
 
     def test_a_review_another_provider_answered_is_not_posted(self):
         out = self.comment(REVIEW, f"{HEAD}firstParty/model-a-1 3\nfirstParty/other-b-1 2\n")
@@ -979,48 +979,64 @@ class Comment(StandIn):
         lines = out.strip().splitlines()
         self.assertEqual(lines[:2], ["<!-- facts-review -->", "## Facts review"])
         self.assertEqual(len([line for line in lines[2:] if line]), 1, out)
-        self.assertIn("review of this push of commit aaaaaaaaaaaa against `main` is not published: it asked for "
+        self.assertIn("No review of commit aaaaaaaaaaaa against `main` is posted. The review asked for "
                       f"{ASKED}, which the tool calls firstParty/model-a-1, but firstParty/model-a-1 (3 turns), "
                       "firstParty/other-b-1 (2 turns) answered, and the tool's usage names nothing.", out)
 
     def test_a_review_whose_record_names_no_turn_is_not_posted(self):
         out = self.comment(REVIEW, HEAD)
         self.assertNotIn(REVIEW.strip(), out)
-        self.assertIn("is not published: it asked for anthropic/model-a-1, and no turn named the provider", out)
+        self.assertIn("is posted. The review asked for anthropic/model-a-1, and no turn named the provider", out)
 
     def test_a_review_with_no_record_is_not_posted(self):
         for record in (None, ""):
             with self.subTest(record=record):
                 out = self.comment(REVIEW, record)
                 self.assertNotIn(REVIEW.strip(), out)
-                self.assertIn("is not published: nothing recorded which provider answered the review", out)
+                self.assertIn("is posted. Nothing recorded which provider answered the review", out)
 
     def test_a_review_stopped_at_another_provider_says_so_rather_than_that_the_job_failed(self):
         out = self.comment("", f"{HEAD}none/other-b-1 1\n",
                            why="the review job ended with the result failure")
-        self.assertIn("is not published: it asked for anthropic/model-a-1", out)
+        self.assertIn("is posted. The review asked for anthropic/model-a-1", out)
         self.assertNotIn("the review job ended", out)
 
     def test_no_review_names_what_answered_or_that_nothing_did(self):
-        """Every comment names what answered, the one that says there is no review too (GateReview, finding 3)."""
-        why = "did not review this push of commit aaaaaaaaaaaa against `main`: the review job ended with the result " \
-              "failure. What answered it, as the review agent's tool reported it: "
-        for record, answered in ((None, "nothing recorded which provider answered the review: it is not attributable"),
-                                 (HEAD, "it asked for anthropic/model-a-1, and no turn named the provider"),
+        """Every comment of a run whose review step ran names what answered, the one that says there is no review too
+        (GateReview, finding 3), and says that the review agent's tool reported it only when there is a record that
+        shows it. When the review step did not run (a step before it failed, or the pull request no longer changes a
+        facts file), the review agent was asked nothing: nothing answered, and the comment names nothing that did."""
+        why = ("No review of commit aaaaaaaaaaaa against `main` is posted. The review job ended with the result "
+               "failure. ")
+        for record, answered in ((None, "Nothing recorded which provider answered the review: it is not attributable"),
+                                 (HEAD, "The review asked for anthropic/model-a-1, and no turn named the provider"),
                                  (f"{HEAD}none/model-a-1 4\n",
-                                  "it asked for anthropic/model-a-1, and none/model-a-1 (4 turns) answered, "
+                                  "The review asked for anthropic/model-a-1, and none/model-a-1 (4 turns) answered, "
                                   "where none"),
                                  (f"{HEAD}usage firstParty/model-a-1\nfirstParty/model-a-1 2\n",
-                                  "firstParty/model-a-1 (2 turns). The maintainers")):
-            with self.subTest(record=record):
-                out = self.comment("", record, why="the review job ended with the result failure")
-                self.assertIn(why + answered, out)
+                                  "The review agent's tool reported that firstParty/model-a-1 (2 turns) answered the "
+                                  "review. The maintainers")):
+            for step in ("", "failure", "success"):
+                with self.subTest(record=record, review_step=step):
+                    out = self.comment("", record, why="the review job ended with the result failure",
+                                       REVIEW_STEP=step)
+                    self.assertIn(why + answered, out)
+        for extra, said in (({"REVIEW_STEP": "skipped"}, why + "The maintainers review the facts.\n"),
+                            ({"REVIEW_STEP": "skipped", "NO_FACTS": "true"},
+                             "No review of commit aaaaaaaaaaaa against `main` is posted. This pull request no longer "
+                             "changes a facts file.\n")):
+            with self.subTest(**extra):
+                why_given = ("this pull request no longer changes a facts file" if "NO_FACTS" in extra
+                             else "the review job ended with the result failure")
+                out = self.comment("", None, why=why_given, **extra)
+                self.assertTrue(out.endswith(said), out)
+                self.assertNotIn("answered", out)
 
     def test_a_review_whose_record_check_cannot_count_is_not_published_rather_than_failed(self):
         """A count of non-ASCII digits once crashed check with exit 1, and the comment said the job failed."""
         out = self.comment(REVIEW, f"asked {ASKED}\nfirstParty/model-a-1 ²\n")
         self.assertNotIn(REVIEW.strip(), out)
-        self.assertIn("is not published: a line of the record of what answered the review is not one", out)
+        self.assertIn("is posted. A line of the record of what answered the review is not one", out)
 
     def test_a_check_that_cannot_run_shows_nothing_and_posts_nothing(self):
         """facts-review-comment alone, with no facts-review-served beside it: the record cannot be checked."""
@@ -1028,11 +1044,11 @@ class Comment(StandIn):
         os.mkdir(alone)
         shutil.copy(COMMENT, alone)
         path = os.path.join(self.dir, "review.md")
-        for review, why, said in ((REVIEW, "", "is not published: facts-review-served could not check the record of "
-                                                "what answered: it is not attributable"),
+        for review, why, said in ((REVIEW, "", "is posted. Nothing checked the record of what answered the "
+                                                "review. The maintainers"),
                                   ("", "the review job ended with the result failure",
-                                   "What answered it, as the review agent's tool reported it: facts-review-served "
-                                   "could not check the record")):
+                                   "The review job ended with the result failure. Nothing checked the record of what "
+                                   "answered the review. The maintainers")):
             with self.subTest(review=review):
                 with open(path, "w") as f:
                     f.write(review)
@@ -1047,8 +1063,8 @@ class Comment(StandIn):
     def test_a_review_through_another_endpoint_is_not_posted(self):
         out = self.comment(REVIEW, f"asked {ASKED}\nendpoint https:proxy.example\nfirstParty/model-a-1 2\n")
         self.assertNotIn(REVIEW.strip(), out)
-        self.assertIn("is not published: it asked for anthropic/model-a-1, whose API is api.anthropic.com, but the "
-                      "tool's environment or settings set https:proxy.example", out)
+        self.assertIn("is posted. The review asked for anthropic/model-a-1, whose API is api.anthropic.com, but "
+                      "the tool's environment or settings set https:proxy.example", out)
 
 
 if __name__ == "__main__":

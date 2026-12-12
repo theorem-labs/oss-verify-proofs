@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from oft import model, unitmodel
+from oft import facts, model, unitmodel
 from oft.tests import helpers
 from oft.tests.helpers import B_CHECKER, FIXTURE_LPS_TREE, REPO, Public, Tree, add_build_record
 from oft.tests.test_records import add_proof
@@ -173,6 +173,26 @@ class Model(unittest.TestCase):
                 self.assertEqual(model.pins(other), [])
         self.assertEqual(model.recipe(text % ("ab" * 32)), ["FROM scratch", "RUN true"])
 
+    def test_the_pin_is_the_one_value_less_the_blanks_after_it(self):
+        """pin: the value of a Dockerfile's one ARG LPS_TREE_SHA256= line less the blanks after it, so that lint's
+        rules `model` and `release` hold the model's files to one hash whatever blank follows it.  A blank before the
+        value stays part of it, so `ARG LPS_TREE_SHA256= <sha256>` pins no sha256 (BuildKit and lps_pin's sed refuse
+        it); None for a text with no such line or with two, which pins no one hash."""
+        text = 'FROM scratch\nARG LPS_TREE_SHA256=%s\nRUN true\n'
+        self.assertEqual(model.pin(text % ("ab" * 32)), "ab" * 32)
+        self.assertEqual(model.pin(text % ("ab" * 32 + " ")), "ab" * 32)
+        self.assertEqual(model.pin(text % (" " + "ab" * 32)), " " + "ab" * 32)
+        self.assertIsNone(model.pin("FROM scratch\n"))
+        self.assertIsNone(model.pin(text % ("ab" * 32) + "ARG LPS_TREE_SHA256=%s\n" % ("ab" * 32)))
+
+    def test_a_cut_file_lists_its_lines_less_blanks_and_comments(self):
+        """pathspecs, the line rule of a cut file: a blank line, one of blanks and a line that starts with `#` are
+        no pathspec, and every other line is one as it is, its blanks kept (git reads them so)."""
+        text = "# the model's files\n\ndune-project\n   \n theories \n # not a comment\n:(exclude)theories/Common\n#\n"
+        self.assertEqual(model.pathspecs(text), ["dune-project", " theories ", " # not a comment",
+                                                 ":(exclude)theories/Common"])
+        self.assertEqual(model.pathspecs(""), [])
+
     def test_an_inline_cut_hashes_as_the_same_pathspecs_in_a_file(self):
         c = self.origin.commit(MODEL_FILES)
         checkout = os.path.join(self.tmp, "checkout")
@@ -190,6 +210,88 @@ class Model(unittest.TestCase):
         self.assertIsNone(model.cut_pathspecs({"cut": "package/", "sha256": "2" * 64}, checkout))
         with self.assertRaises(model.ModelError):
             model.cut_pathspecs(filed, self.tmp)   # a line whose file the tree lacks has no cut
+
+    def test_a_cut_that_is_no_path_inside_the_tree_is_refused_before_any_read(self):
+        """A line's `cut:` names a file of this repository by a relative, normal path: an absolute path, one under
+        `..`, one that is not its own normal form, an empty one, one holding a NUL byte and one that is no string are
+        each a ModelError before anything is read, with a reader and with the plain open.  The tree holds
+        toolchain/lps-core.paths, and outside.paths beside it holds pathspecs too, so that each of these cuts would
+        read a file there without the check, but `..` and the empty cut, which name a folder, and
+        toolchain/lps-core.paths/, which names a file as a folder: the plain open refuses those three anyway, and the
+        reader reads them."""
+        root, outside = os.path.join(self.tmp, "tree"), os.path.join(self.tmp, "outside.paths")
+        os.makedirs(os.path.join(root, "toolchain"))
+        for path in (os.path.join(root, "toolchain", "lps-core.paths"), outside):
+            with open(path, "w") as f:
+                f.write("dune-project\n")
+        calls = []
+
+        def read(rel):
+            calls.append(rel)
+            return "dune-project\n"
+        for cut in (outside, "../outside.paths", "..", "toolchain/../../outside.paths", "toolchain/./lps-core.paths",
+                    "./toolchain/lps-core.paths", "toolchain//lps-core.paths", "toolchain/lps-core.paths/", "",
+                    "toolchain/lps-core.paths\0", ["toolchain/lps-core.paths"]):
+            for reader in (read, None):
+                with self.subTest(cut=cut, reader=reader), self.assertRaises(model.ModelError):
+                    model.cut_pathspecs({"cut": cut, "commit": "a" * 40}, root, reader)
+        self.assertEqual(calls, [])
+
+    def test_read_text_reads_a_regular_file_of_the_tree_alone(self):
+        """read_text, the reader the project-models action gives cut_pathspecs over the change's tree: a regular file
+        of UTF-8 text within its cap is its text.  A symbolic link to a file outside the tree, a file through a link
+        to a folder outside it, a file over its cap, a FIFO, a folder, a file that is not UTF-8 and a missing file are
+        None, and the file a link leads to is not read.  Its default cap is facts.MAX_BYTES, lint's, and its check of
+        the folders on the way, link_on_path, gives facts.link_on_path's answer for each of these paths."""
+        root, outside = os.path.join(self.tmp, "tree"), os.path.join(self.tmp, "outside")
+        os.makedirs(os.path.join(root, "toolchain"))
+        os.makedirs(outside)
+        for path, data in ((os.path.join(root, "toolchain", "lps-core.paths"), b"theories\n"),
+                           (os.path.join(outside, "lps-core.paths"), b"theories\n"),
+                           (os.path.join(root, "eleven.paths"), b"theories\nx\n"),
+                           (os.path.join(root, "latin-1.paths"), b"th\xe9ories\n")):
+            with open(path, "wb") as f:
+                f.write(data)
+        os.symlink(os.path.join(outside, "lps-core.paths"), os.path.join(root, "toolchain", "linked.paths"))
+        os.symlink(outside, os.path.join(root, "up"))
+        os.mkfifo(os.path.join(root, "fifo.paths"))
+        self.assertEqual(model.read_text(root, "toolchain/lps-core.paths"), "theories\n")
+        self.assertEqual(model.read_text(root, "eleven.paths", 11), "theories\nx\n")
+        refused = (("toolchain/linked.paths", model.MAX_BYTES), ("up/lps-core.paths", model.MAX_BYTES),
+                   ("eleven.paths", 10), ("fifo.paths", model.MAX_BYTES), ("toolchain", model.MAX_BYTES),
+                   ("latin-1.paths", model.MAX_BYTES), ("missing.paths", model.MAX_BYTES))
+        for rel, cap in refused:
+            with self.subTest(rel=rel):
+                self.assertIsNone(model.read_text(root, rel, cap))
+        self.assertEqual(model.MAX_BYTES, facts.MAX_BYTES)
+        for rel in ["toolchain/lps-core.paths"] + [rel for rel, _ in refused]:
+            with self.subTest(link_on_path=rel):
+                self.assertEqual(facts.link_on_path(root, rel), model.link_on_path(root, rel))
+
+    def test_a_cut_is_read_by_the_reader_given_and_one_it_cannot_read_shows_none_of_its_text(self):
+        """With read (lint's reader of the tree it lints), a `cut:` file is what read gives for the cut: its pathspecs.
+        None (a file missing, a symbolic link, no regular file or over its cap) is a ModelError that names the cut and
+        says it is missing or unreadable, and holds no text of the file, which then is not opened under root either.
+        An inline cut and package/ read nothing."""
+        secret = "SECRET_LINE_IN_THE_CUT"
+        os.makedirs(os.path.join(self.tmp, "toolchain"))
+        with open(os.path.join(self.tmp, "toolchain", "lps-core.paths"), "w") as f:
+            f.write(secret + "\n")
+        line = {"cut": "toolchain/lps-core.paths", "commit": "a" * 40, "tree": "0" * 40, "sha256": "1" * 64}
+        calls = []
+
+        def reader(text):
+            return lambda rel: calls.append(rel) or text
+        self.assertEqual(model.cut_pathspecs(line, self.tmp, reader("# the cut\n\n" + "\n".join(CUT) + "\n")), CUT)
+        self.assertEqual(calls, ["toolchain/lps-core.paths"])
+        with self.assertRaises(model.ModelError) as e:
+            model.cut_pathspecs(line, self.tmp, reader(None))
+        self.assertEqual(str(e.exception), "toolchain/lps-core.paths, the cut of model.yaml's line for %s, is missing "
+                                           "or unreadable" % ("a" * 40))
+        self.assertNotIn(secret, str(e.exception))
+        self.assertEqual(model.cut_pathspecs({"paths": list(CUT)}, self.tmp, reader(None)), CUT)
+        self.assertIsNone(model.cut_pathspecs({"cut": "package/"}, self.tmp, reader(None)))
+        self.assertEqual(calls, ["toolchain/lps-core.paths"] * 2)
 
     def test_every_model_line_has_one_cut_and_c0dd863a_takes_its_own_line(self):
         """Every line has one cut, toolchain/lps-core.paths or inline, and other has the package cut.  c0dd863a, the
@@ -405,9 +507,9 @@ class ModelRule(unittest.TestCase):
         held = model.line_named(V2AFBA80, data)
 
         class Descendant(Public):   # model.yaml's 2afba80c line holds the commit by its history
-            def required_cut(self, url, commit, root):
+            def required_cut(self, url, commit, root, read=None):
                 self.read.append(("required_cut", url, commit, None))
-                return held, model.cut_pathspecs(held, root), held["sha256"]
+                return held, model.cut_pathspecs(held, root, read), held["sha256"]
 
         for public in (Public(lines=lines), Descendant()):
             with self.subTest(public=type(public).__name__):

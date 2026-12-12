@@ -27,12 +27,20 @@
     private-data  no host paths (but in the change ledgers, changes/, which
                   the release removes), private network addresses, private host
                   names, private theorem-labs repositories named in a path,
-                  e-mail addresses, private keys or access tokens in what this
-                  repository wrote (the lines of the upstream author's notice
-                  in a third-party proof file whose row pins its bytes are not
-                  read), and no build host in a port build record
+                  as owner/name or owner:name, or in a path whose steps (..)
+                  resolve to one, e-mail addresses, private keys or access
+                  tokens in what this repository wrote (the lines of the
+                  upstream author's notice in a third-party proof file whose
+                  row pins its bytes are not read), and no build host in a port
+                  build record
     links         links point only where they may: never to a machine on a
                   private network or to a private theorem-labs repository
+    release       the record of a build of the checker image from Theorem's
+                  fork of Rocq (release.yaml's images.checker_build) holds
+                  each value it copies as release.yaml and the tree hold it:
+                  rocq.version, the fork's labels and archive, the model's
+                  commit, pathspecs and hash, and, with --release, the build
+                  arguments of toolchain/checker.Dockerfile (check_fork_build)
     free-text     every free-text field has a place in the rendering
     proofs        no axioms, admits, plugins or file effects in a fuzz target's
                   proofs folder, no file reads (Load, Cd, Extra Dependency) in
@@ -46,7 +54,8 @@
                   third-party proof file, with its row of
                   tools/oft/third-party-proofs.yaml, which pins its bytes,
                   and its licence's text is in LICENSES/; a licence text
-                  lint pins is its pinned bytes; and while a harness
+                  lint pins, and each copy of the notice in a LICENSES/
+                  folder, is its pinned bytes; and while a harness
                   publishes a classifier or an original, NOTICE holds its
                   sentence on them (scan_licence, load_third_party,
                   scan_third_party_text, scan_pinned, check_notice)
@@ -72,19 +81,76 @@
                   touches names what the release holds back where the
                   release keeps it, read as `oft release-tree`'s search
                   reads it, with the cut's own needles and plan (check_held)
+    cluster-word  in a tree with tools/publish/: no line of a text file (an
+                  internal path's among them) and no path says the old name
+                  of the build cluster (f-a-r-m as a part of a name or of
+                  text), but a run id of the old form, under projects/ a run
+                  of 512 characters or more with no whitespace, and what
+                  lint-exceptions.yaml allows (scan_cluster_word,
+                  cluster_word_name)
     model-field   a project or a harness names its own model and checker
                   (unitmodel.py) in its project.yaml or harness.yaml with
                   both semantics and images.checker or neither, the package
                   release.yaml names at another commit, a checker images.yml
                   pushes, each block's key a line `semantics:` or `images:`
                   and nothing else, and a harness.yaml's two blocks its last
-                  top-level entries
+                  top-level entries; the record of its checker's fork build
+                  (its own images.checker_build) holds each value it copies
+                  as release.yaml's does, its model's commit, pathspecs and
+                  hash being its semantics.commit and that commit's line of
+                  the tree's tools/oft/model.yaml; an own checker holds such
+                  a record exactly when release.yaml's checker does; and
+                  files that name one checker give it one record
     model-import  a Rocq file at one model requires no file checked at
                   another: a fuzz target's file no file of another fuzz
                   target at another model, of its own project or another,
                   nor, at a model other than release.yaml's, a file of
                   theories/ but Shapes.v, Images.v, Driver.v and
                   ClassifierShapes.v, or of tests/ (check_model_import)
+    sources       a proof file names another fuzz target when its first 10
+                  lines hold Anthropic's copyright line and a path that
+                  begins with proofs/<project>/<harness>/ or
+                  projects/<project>/<harness>/proofs/; then proofs.sources of
+                  the build record of the file's own fuzz target is a list of
+                  strings, and one entry holds the whole name
+                  <project>/<harness>.  The rule does not read the build
+                  record in a contributor's pull request: the maintainer
+                  writes it before the merge (check_sources)
+    provenance-path
+                  a proof file's lines that say `copied`, `relocated`,
+                  `ported` or `made from` a path, in its first 10 lines, name
+                  a file or a folder that git's index holds (and that is on
+                  disk, or that a sparse checkout leaves out); a line that
+                  holds a commit or a digest is left alone.  A line that
+                  holds `by derive_y.py` is judged wherever it is in the file,
+                  and a commit on it does not exempt it.  The rule runs in
+                  every kind of run, a contributor's pull request among them.
+                  A tree that has no tools/publish/ is a cut.  There a path
+                  in a fuzz target that tools/oft/lint-exceptions.yaml names
+                  under removed_by_cut or taken_from_public is not refused.
+                  A line whose source is in such a fuzz target passes when
+                  each path that it names, read in that source, is in such
+                  a fuzz target (not a derive_y line).  A path in
+                  another fuzz target that the tree lacks is refused, also
+                  when its proofs folder holds no file.  The rule judges
+                  each file of a fuzz target under removed_by_cut.  It
+                  judges a file of one under taken_from_public only in a
+                  --changed-only run whose change adds or edits it, and
+                  only the lines that the change adds or alters.  For such
+                  a file, a path in its own fuzz target is not exempt, and
+                  its lines do not pass by their source.  An entry of
+                  tools/oft/lint-exceptions.yaml of rule
+                  provenance-path clears a line that fails on main (its file
+                  and its line); the rule refuses an entry whose line is gone,
+                  one whose line now names only paths the tree holds, and, in
+                  a tree that has tools/publish/, one that is new against the
+                  base unless a source line that the base lists carries its
+                  line.  A change that deletes or renames a proof file, or
+                  that edits, in one that the --changed-only commit holds, a
+                  line that a verdict on another file can read, makes the
+                  rule read every proof file, and a change that adds a
+                  proof file makes it judge every entry
+                  (check_provenance_paths)
     records       each build record names its project.yaml's binary archive
                   and source archives, a port record (no fallback) its port
                   and port archive, and a port-built project with a binary
@@ -109,7 +175,8 @@
 The per-file text rules (private-data, links, proofs) read an internal path
 (is_internal: INTERNAL in paths.py, a row of the internal class or one of
 INTERNAL_FILES, and LINT_ONLY_INTERNAL here), which no release carries, for a
-private key or an access token alone.
+private key or an access token alone; cluster-word reads it as it reads every
+other text file (scan_internal_secrets).
 private-data and links say what a release may publish, so in a directory a
 release never carries whose files keep their own rows (internal_only:
 dev/stream/, which `oft release-tree` cuts whole) they read only what a cut
@@ -117,8 +184,9 @@ cannot make safe: a private key, an access token, or a URL carrying user
 information.
 
 Every rule fails when it examined nothing, but `records` in a tree with no
-proof and no build record.  `run` returns the findings; the command exits 1 if
-there is any.
+proof and no build record, and `release` in a tree whose release.yaml holds no
+record of a fork build (the stock checker's).  `run` returns the findings; the
+command exits 1 if there is any.
 
 `oft lint` runs whole, or in one of two modes (Dispatch issue OSSV-887), each
 with or without --release.  The per-project mode (--project P, --inputs DIR)
@@ -219,8 +287,7 @@ def walk(root):
 
     A git that will not answer raises IndexUnreadable, and `run` turns that into a finding naming the tree.  It
     used to be `check=True`, which ended the whole lint with git's exit 128 and no message of this tool's: a
-    linter that dies tells a reader nothing, and it also made the refusal in `_link_refusal` unreachable through
-    `oft lint` -- a guard against an error becoming a permission that could not itself run (the review of 673)."""
+    linter that dies tells a reader nothing (the review of 673)."""
     if os.path.exists(os.path.join(root, ".git")):   # a directory in a clone, a file in a worktree
         r = subprocess.run(["git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
                            capture_output=True)
@@ -248,10 +315,11 @@ def walk(root):
 
 def left_out(root):
     """The tracked files a sparse checkout leaves off disk (git's skip-worktree bit), as relative paths.  walk lists
-    none of them, so no rule reads their bytes; check_paths still judges their names.  Lint draws no conclusion from
-    their absence: an exception that names one is not called unused, and a licence-pending entry whose unit has one is
-    not called stale (apply_exceptions, apply_pending).  A lint of the whole tree judges those entries and those
-    bytes: pr.yml's merge-queue and push lints check the tree out whole.  Empty outside a git checkout."""
+    none of them, so only the rules held and provenance-path read their bytes, from git's objects (check_held,
+    check_provenance_paths); check_paths still judges their names.  Lint draws no conclusion from their absence: an
+    exception that names one is not called unused, and a licence-pending entry whose unit has one is not called stale
+    (apply_exceptions, apply_pending).  A lint of the whole tree judges those entries and those bytes: pr.yml's
+    merge-queue and push lints check the tree out whole.  Empty outside a git checkout."""
     if not os.path.exists(os.path.join(root, ".git")):
         return set()
     r = subprocess.run(["git", "-C", root, "ls-files", "-z", "-t", "--cached"], capture_output=True)
@@ -268,17 +336,24 @@ def read_text(path, cap=facts.MAX_BYTES):
         data = facts.read_bounded(path, cap)
     except facts.BoundedFileError:
         return None
-    if b"\0" in data[:8192]:
+    if _binary(data):
         return None
     return data.decode("utf-8", errors="replace")
+
+
+def _binary(data):
+    """Whether data, a file's bytes, are binary: they hold a NUL byte in their first 8 KiB (read_text)."""
+    return b"\0" in data[:8192]
 
 
 # Verbatim copies of files from elsewhere, pinned by content: the licence texts and the notice that came with the proofs
 # made from a bundle under Apache-2.0 OR MIT, and the licence file of coq-community/huffman, whose proof files some
 # fuzz targets carry under LGPL-2.1-or-later (THIRD_PARTY).  Each is held to its bytes: a file of them that the tree
-# holds with other bytes is a licence finding (scan_pinned), and is ordinary text, held to every other rule too.  A
-# row's file of THIRD_PARTY needs its licence's text to be one of them, not one of Anthropic's own (ANTHROPIC_TEXTS),
-# and in the tree (scan_third_party_text).
+# holds with other bytes is a licence finding (scan_pinned), and is ordinary text, held to every other rule too.  A file
+# named anthropic-proofs-NOTICE in a LICENSES/ folder at any depth (a build record's copy of the notice, _notice_copy)
+# is held to the pin of LICENSES/anthropic-proofs-NOTICE in the same way.  A row's file of THIRD_PARTY needs its
+# licence's text to be one of them, not one of Anthropic's own (ANTHROPIC_TEXTS), and in the tree
+# (scan_third_party_text).
 PINNED_VERBATIM = {
     "LICENSES/anthropic-proofs-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "LICENSES/anthropic-proofs-LICENSE-MIT": "2e6105c36a95f04adbc36000b7b1ce65544385e27f8febb1b2f53b61fdb62bca",
@@ -358,6 +433,107 @@ def proof_rocq(rel):
     return rel.endswith(".v") and PROOFS_FOLDER.match(rel) is not None
 
 
+def deleted_proof_files(changed, held):
+    """The paths of `changed` that are proof files (proof_rocq) and that `held` does not hold: sorted, each once, and
+    never an empty line.  changed: any iterable of repository paths, such as the lines of a `git diff --no-renames
+    --name-only`; held: any container that answers `in`, such as a set of the paths of the head commit's tree.  A
+    rename reaches this function as two paths, its old one (given, since the head does not hold it) and its new one,
+    only from a diff with --no-renames: with renames, git lists the new path alone.  pr.yml's lint_gate step gives a
+    pull request for which this is not empty the whole-tree checkout (check_paths), and the provenance-path rule reads
+    every proof file of such a change (check_provenance_paths)."""
+    return sorted({rel for rel in changed if rel and proof_rocq(rel) and rel not in held})
+
+
+def head_altered_proof_files(root, changed, base):
+    """The paths of `changed` that are proof files (proof_rocq) of commit `base` in which the checkout root does not
+    hold, as base holds them, the lines of provenance_lines that a verdict on another file can read (_compared_lines):
+    sorted, each once.
+    changed: any iterable of repository paths, such as the lines of a `git diff --no-renames --name-only` from base.
+    The bytes at base come from git's objects.  Those of the checkout come from disk, or from git's index for a file
+    that is not on disk, such as one that a sparse checkout leaves out.  _blob_bytes reads the blobs of both sides at
+    once.  The rule reads no line of a symbolic link, on either side (mode LINK_MODE in git, and read_bounded refuses
+    one on disk).  A path that base does not hold (a file that the change adds) is not given: _head_proof_changes gives
+    those from the same listing of base's tree, for _run.  Neither is a path that root holds neither on disk nor in its
+    index: that is a deletion, which deleted_proof_files gives.  A path whose bytes git cannot give on one side is
+    given.  When git cannot list the tree of base, every proof file of changed is given, an added one and a deleted one
+    among them.  The rule then reads every proof file, which costs time and misses nothing.
+
+    The rule reads a line that a copy carries from a source in that source, and reads the source's own provenance
+    lines for the sources of the source (_carried).  So a run with a scope reads every proof file when this is not
+    empty (check_provenance_paths), and pr.yml's lint_gate step gives such a pull request the whole-tree checkout.  The
+    two sides are compared by _compared_lines: lines 1 to HEADER_LINES + 1 by their numbers, and the later lines that
+    hold DERIVE_Y or that are source statements of the leading comment block by their texts in order, since no verdict
+    on another file reads the number of such a line.  So a change of another line gives no path: an edit of line
+    HEADER_LINES + 2 of a file, say, or an edit, an added line or a removed line, past line HEADER_LINES + 1, that holds
+    no DERIVE_Y and is no source statement of the block, such as a line of the prose of a licence header."""
+    return _head_proof_changes(root, changed, base)[0]
+
+
+def _head_proof_changes(root, changed, base):
+    """(head_altered_proof_files, the proof files of changed that commit base does not hold), each sorted and each path
+    once, from one listing of the tree of base.  When git cannot list that tree, both are every proof file of changed.
+    The second holds the files that the change adds: _run gives check_provenance_paths those of them that git's index
+    holds."""
+    proofs = sorted({rel for rel in changed if rel and proof_rocq(rel)})
+    if not proofs:
+        return [], []
+    at_base = _tree_blobs(root, base, proofs)
+    if at_base is None:
+        return proofs, proofs   # which of them base holds is not known
+    edited, now, left = set(), {}, set()   # now: provenance_lines of each path in the checkout
+    for rel in at_base:
+        full = os.path.join(root, rel)
+        if os.path.lexists(full):
+            now[rel] = provenance_lines_on_disk(rel, full)
+        else:
+            left.add(rel)
+    indexed = {}   # the blob id of each path of left that git's index holds as a file
+    if left:
+        try:
+            listed = subprocess.run(["git", "-C", root, "ls-files", "-s", "-z"], check=True, capture_output=True,
+                                    env=dict(os.environ, GIT_NO_LAZY_FETCH="1")).stdout
+        except (OSError, subprocess.CalledProcessError):
+            listed = b""
+            edited |= left
+        for rec in listed.split(b"\0"):
+            meta, _, path = rec.partition(b"\t")
+            rel = path.decode("utf-8", "surrogateescape")
+            fields = meta.split(b" ")
+            if rel in left and len(fields) == 3:
+                if fields[2] != b"0":
+                    edited.add(rel)   # a path with a merge conflict
+                elif fields[0] == LINK_MODE:
+                    now[rel] = None
+                else:
+                    indexed[rel] = fields[1]
+    got = _blob_bytes(root, [oid for mode, oid in at_base.values() if mode != LINK_MODE] + list(indexed.values()))
+    for rel, oid in indexed.items():
+        if oid in got:
+            now[rel] = provenance_lines(rel, got[oid])
+        else:
+            edited.add(rel)
+    for rel, read in now.items():
+        mode, oid = at_base[rel]
+        link = mode == LINK_MODE
+        if (not link and oid not in got   # git cannot give the bytes at base
+                or _compared_lines(rel, read)
+                != _compared_lines(rel, None if link else provenance_lines(rel, got[oid]))):
+            edited.add(rel)
+    return sorted(edited), [rel for rel in proofs if rel not in at_base]
+
+
+def _base_provenance(root, base, rels):
+    """{path: provenance_lines of the path at commit base, or None} for each of rels, read with _head_blobs at base.
+    None where base does not hold the path, or holds it as a symbolic link (LINK_MODE), where git cannot give its bytes,
+    and for each path when git cannot list the tree of base.  {} for no rels, with no call of git.  _run gives
+    check_provenance_paths this for the files of taken fuzz targets that differ from the commit that --changed-only
+    names (taken_base)."""
+    if not rels:
+        return {}
+    blobs, _ = _head_blobs(root, rels, links=False, rev=base)
+    return {rel: provenance_lines(rel, blobs.get(rel)) for rel in rels}
+
+
 PORT_MANIFEST = re.compile(layout.PROOF_HARNESS_RE + r"/provenance/port/manifest\.yaml$")
 # a build record's copy of the port's own files for its project: the record's project (group 1 in the old layout, 2 in
 # the new), never proofs/lib/
@@ -417,15 +593,19 @@ PUBLIC_REPOS = ("oss-verify", "oss-verify-proofs", "rocq-linux-process-semantics
 INTERNAL_PORT_REPO = schema.INTERNAL_PORT_REPOSITORY.split("/", 1)[1]
 # Private names, refused in any text whether or not it is a link (the link rule judges links by what they open):
 # a host name under a private suffix, in any case; and a theorem-labs repository named as a path (after a /,
-# backslash or the : of an ssh remote) or as owner/name, also with %2F or a character reference (a line with % or &
-# is read decoded too) and, in a file GitHub renders as Markdown, split by a backslash escape or an HTML comment (a
-# line of it is read as GitHub shows its text too, urls.unescape_markdown).  An image on ghcr.io, also as a regular
-# expression writes it, is the GHCR rule's.  A host name starts after anything but a name character or a name and a
-# dot, so a proof's qualified names (`AW_Init.internal`, `Mod_X.Sub.internal`) are not read as one.
+# backslash or the : of an ssh remote), as owner/name or as owner:name (GitHub's form of a fork's branch, as in a
+# compare link's `main...theorem-labs:<name>:main`; then a branch can read as a repository, the safe side), also with
+# %2F or a character reference (a line with % or & is read decoded too), in a path whose steps (`..`, `.`, `//`)
+# resolve to it (urls.resolved: `theorem-labs/rocq/../<name>`) and, in a file GitHub renders as Markdown, split by a
+# backslash escape or an HTML comment (a line of it is read as GitHub shows its text too, urls.unescape_markdown).  An
+# image on ghcr.io, also as a regular expression writes it, is the GHCR rule's.  A host name starts after anything but
+# a name character or a name and a dot, so a proof's qualified names (`AW_Init.internal`, `Mod_X.Sub.internal`) are
+# not read as one.
 PRIVATE_HOST_NAME = re.compile(r"(?i)(?<![\w-])(?<![\w-]\.)(?:[a-z0-9-]+\.)+(?:%s)(?![\w-]|\.[a-z0-9])"
                                % "|".join(re.escape(s) for s in PRIVATE_SUFFIXES))
 REPOSITORY_PATH = re.compile(r"(?i)(?:(?<![\w.@/\\:%-])|(?<!ghcr\.io)(?<!ghcr\\\.io)[/\\:])theorem-labs[/\\]+([a-z0-9._-]+)"
-                             r"|(?<![\w.-])theorem-labs" r"\.github\.io\.?[/\\]+([a-z0-9._-]+)")
+                             r"|(?<![\w.-])theorem-labs" r"\.github\.io\.?[/\\]+([a-z0-9._-]+)"
+                             r"|(?<![\w@/\\%-])theorem-labs:([a-z0-9._-]+)")
 # a character of an address's user part, and its host part, after its `@`: EMAIL's, which _ADDRESS_AT reads too
 _EMAIL_USER = r"[A-Za-z0-9._%+-]"
 _EMAIL_HOST = r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"
@@ -462,6 +642,11 @@ def _ordinary_code_name(where, line, match):
         return True
     if name == "env" + ".local" and match.start() and line[match.start() - 1] == ".":
         return True
+    # a Python object's attribute `local`, read through `self` as a whole word in a Python file: PRIVATE_HOST_NAME lets
+    # no name character stand before a match, and no `.` may stand there either
+    if (match.group() == "self" + ".local" and where.endswith(".py")
+            and (not match.start() or line[match.start() - 1] != ".")):
+        return True
     if (name.startswith(("com.", "org.", "net.", "io.", "edu.", "gov."))
             and re.search(r"(?i)(?:^|[`\s])(?:import|package)\s+$", line[:match.start()])
             and line[match.end():].startswith(";")):
@@ -490,7 +675,7 @@ def _symbol_table_key(line, match):
 
 def _github_org_page(line, match):
     """Whether a theorem-labs path is GitHub's organisation packages page, not a repository."""
-    return ((match.group(1) or match.group(2)).lower().rstrip(".").removesuffix(".git") == "packages"
+    return ((match.group(1) or match.group(2) or match.group(3)).lower().rstrip(".").removesuffix(".git") == "packages"
             and GITHUB_ORG_PACKAGES.search(line[:match.start()]) is not None)
 
 
@@ -634,23 +819,28 @@ def _repository_value(line, match):
 SECRETS = (("a private key", PRIVATE_KEY), ("an access token", TOKEN))
 
 
-def scan_internal_secrets(root, rels, *, jobs=1):
+def scan_internal_secrets(root, rels, *, jobs=1, internal_tree=False):
     """private-data's secret scan over the internal paths rels: each regular file on disk (a sparse checkout reads
     only what it holds; check_paths reports a link and a file over its cap), read as UTF-8 with errors replaced, on up
-    to jobs processes (forked_map), the findings in the order of rels."""
+    to jobs processes (forked_map), the findings in the order of rels.  In the same pass cluster-word reads each of
+    them that is text (_binary, as read_text reads every other file), in a tree that is the internal one
+    (internal_tree: it has PUBLISH_DIR; scan_cluster_word)."""
     def one(rel):
         out = []
         full = os.path.join(root, rel)
         if os.path.islink(full) or not os.path.isfile(full):
             return out
         try:
-            text = facts.read_bounded(full, facts.file_cap(rel)).decode("utf-8", "replace")
+            data = facts.read_bounded(full, facts.file_cap(rel))
         except facts.BoundedFileError:
             return out
+        text = data.decode("utf-8", "replace")
         for no, line in enumerate(text.split("\n"), 1):
             for what, r in SECRETS:
                 for m in r.finditer(line):
                     out.append(Finding("private-data", "%s:%d" % (rel, no), what, key=_key(m.group())))
+        if internal_tree and not _binary(data):
+            out += scan_cluster_word(text, rel)
         return out
     return [f for found in forked_map(one, rels, jobs) for f in found]
 
@@ -801,10 +991,12 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
     out = []
     # a key and a token are literal credential material: they count wherever they are written
     rx = [("a private key", PRIVATE_KEY), ("an access token", TOKEN)]
-    names = []
+    repository, names = [], []
     if not internal:
         rx = ([("a host path", HOST_PATH)] if host_paths else []) + rx
-        names = [("a private repository's name", REPOSITORY_PATH)]
+        # the one shape a resolved path run is read for (below)
+        repository = [("a private repository's name", REPOSITORY_PATH)]
+        names = list(repository)
         if not source:
             rx += [("a private address", PRIVATE_IP)]
             names += [("a private host name", PRIVATE_HOST_NAME)]
@@ -828,18 +1020,30 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
         for what, r in _shapes_in(line, rx_here):
             for m in r.finditer(line):
                 out.append(Finding("private-data", "%s:%d" % (where, no), what, key=_key(m.group())))
-        seen, variants = set(), [line]
+        seen, named, variants = set(), set(), [line]
         if markdown:
             variants.append(urls.unescape_markdown(line))
         variants += [urllib.parse.unquote(urls.unescape(v)) for v in variants if "%" in v or "&" in v]
-        for variant in dict.fromkeys(variants):
-            for what, r in _shapes_in(variant, names):
+        variants = list(dict.fromkeys(variants))
+        # A path names where its steps lead: theorem-labs/rocq/../<name> names <name>.  Each step holds a / and each
+        # segment of a resolved run is a segment of the run as written (urls.resolved), so a run without a / or without
+        # the organisation's name (in any case, as REPOSITORY_PATH reads it) resolves to no repository name, and a
+        # resolved run adds only the repository names this line does not name already.
+        stepped = [s for v in variants if "/" in v and "theorem-labs" in v.casefold() for s in urls.resolved(v)] \
+            if not internal else []
+        for variant, resolved in [(v, False) for v in variants] + [(s, True) for s in dict.fromkeys(stepped)]:
+            # a resolved run asks REPOSITORY_PATH alone; the line and each unescaped variant of it, the patterns it
+            # can match in itself
+            for what, r in repository if resolved else _shapes_in(variant, names):
                 for m in r.finditer(variant):
                     if r is REPOSITORY_PATH:
                         if _github_org_page(variant, m):
                             continue
-                        name = (m.group(1) or m.group(2)).lower().rstrip(".").removesuffix(".git")
+                        name = (m.group(1) or m.group(2) or m.group(3)).lower().rstrip(".").removesuffix(".git")
                         bare = m.group(1) is not None and m.group()[:1].lower() == "t"
+                        if resolved and name in named:
+                            continue
+                        named.add(name)
                         if name in PUBLIC_REPOS or name in own_library(no) or (
                                 bare and name == INTERNAL_PORT_REPO and (internal_port_source or (
                                     no in internal_port_lines and _repository_value(variant, m)))):
@@ -875,10 +1079,12 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
 # -------------------------------------------------------------------- links
 
 # Where a link in rendered text may go, each compared with the parsed URL (urls.parse): its scheme, host and port, and
-# a prefix of its path.
+# a prefix of its path.  ocaml/opam-repository is there because release.yaml's record of a fork build of the checker
+# (images.checker_build) names the stock opam files of Rocq that the fork's are derived from, in that repository.
 FIXED_URLS = ("https://github.com/google/oss-fuzz", "https://google.github.io/oss-fuzz",
               "https://rocq-prover.org", "https://github.com/rocq-prover/", "https://reuse.software",
-              "https://spdx.org/", "https://www.qemu.org", "https://opam.ocaml.org")
+              "https://spdx.org/", "https://www.qemu.org", "https://opam.ocaml.org",
+              "https://github.com/ocaml/opam-repository")
 URL = urls.URL
 GHCR = re.compile(r"\bghcr\.io/theorem-labs/([a-z0-9._-]+)")
 GHCR_PREFIX = "ghcr.io/theorem-labs/"   # what each match of GHCR holds: a text without it holds no image of GHCR
@@ -950,12 +1156,18 @@ def private_host(host):
     return "." not in host or any(host == s or host.endswith("." + s) for s in PRIVATE_SUFFIXES)
 
 
+# a repository as GitHub names a fork's branch, owner:name, at the start of a path segment or after the `..` of a
+# compare link's range (`main...theorem-labs:<name>:main`)
+_OWNER_NAME = re.compile(r"(?:^|(?<=\.\.))theorem-labs:([^:]+)")
+
+
 def theorem_repositories(u):
     """Every theorem-labs repository a parsed URL names, on any host: each path segment after a theorem-labs one
-    (github.dev and vscode.dev/github/ open a repository too), or the first segment on the organisation's Pages host,
-    lower case."""
+    (github.dev and vscode.dev/github/ open a repository too), each theorem-labs:<name> inside a segment
+    (_OWNER_NAME), or the first segment on the organisation's Pages host, lower case."""
     parts = u.path.lower().split("/")
     out = [r.removesuffix(".git") for o, r in zip(parts, parts[1:]) if o == "theorem-labs" and r]
+    out += [m.group(1).removesuffix(".git") for p in parts if "theorem-labs:" in p for m in _OWNER_NAME.finditer(p)]
     if u.host.lower().rstrip(".") == "theorem-labs.github.io" and len(parts) > 1 and parts[1]:
         out.append(parts[1].removesuffix(".git"))
     return out
@@ -1131,6 +1343,7 @@ class _Strip:
     def __init__(self, text):
         self.text, self._tokens, self._variants = text, None, {}
         self._sentences = self._words = None
+        self._leads = {}
 
     def __call__(self, comments=True, strings=True):
         variant = self._variants.get((comments, strings))
@@ -1149,10 +1362,18 @@ class _Strip:
         return self._sentences
 
     def words(self):
-        """The matches of the patterns of _RULE_WORDS in strip() (_rule_word_matches)."""
+        """The matches of the patterns of _RULE_WORDS in _apart(strip()), at strip()'s offsets (_rule_word_matches)."""
         if self._words is None:
             self._words = _rule_word_matches(self())
         return self._words
+
+    def lead(self, at):
+        """The typed lead of the sentence holding at, bounded by that sentence and cached for every rule."""
+        starts = self.sentences()
+        i = bisect.bisect_right(starts, at)
+        if i not in self._leads:
+            self._leads[i] = _Lead(self(), starts[i - 1], starts[i] if i < len(starts) else len(self.text))
+        return self._leads[i]
 
 
 # The first word of each alternative is a word of _RULE_WORDS below, or starts with one (Conjectures with Conjecture):
@@ -1176,18 +1397,32 @@ FORBIDDEN_IN_PROOFS = re.compile(
 NOTE_ATTRIBUTE = re.compile(r"#\[[^\]]*?\b(deprecated|warn)\b")
 # Variable, Hypothesis and Context are a Section's assumptions, which End turns into arguments; outside any Section
 # each is a #[local] Axiom or Parameter of the file.  A sentence's first word, after its control flags, attributes and
-# legacy attributes, opens or closes what it names: Section, Module (not `Module M := N.`, an alias) and End.  Under
+# legacy attributes, identifies Section, Module (not `Module M := N.`, an alias) and End (_Lead.opens).  Under
 # the control flag Fail or Succeed it opens or closes nothing: Rocq runs that sentence and then undoes it, so neither
 # `Succeed Section S.` nor `Fail Section S.` (which succeeds inside a proof, where Section is an error) opens one.  The
 # flag is a control word, never an attribute: `#[Fail] End S.` closes the Section (Rocq only warns of an unsupported
-# attribute, and a proof can silence that warning).
+# attribute, and a proof can silence that warning).  A flag joined to a Timeout's number counts too: Rocq ends the
+# number where its digits end (_TIMEOUT_NUMBER), so `Timeout 5Succeed Section S.` is `Timeout 5 Succeed Section S.`.
+# A flag is a piece of the lead of its own (_LEAD_PIECES), never a part of a goal selector, whose name is
+# data: `[Fail']:{` undoes nothing.  Section and Module open only after Rocq's blanks, a byte-order mark, Timeouts and
+# flags but Export, which before a name is the Export command (`Export Section S.` exports modules Section and S).
+# After a bullet, a brace or a goal selector a proof is open, where Rocq opens neither, so none opens there, whatever
+# notation the text stands for (`Tactic Notation "[x]:{" "Section"`).  After an attribute Rocq opens one, but lint
+# takes no attributed Section or Module for a scope (docs/proving.md).  End closes the innermost block after any lead
+# but one with Fail or Succeed.  _SECTION_WORD and _BLOCK_WORD take a word only where no `'`, word character or
+# character from U+0080 up follows it, as a flag word (_LEAD_PIECES): Rocq's identifiers go on with Unicode letters,
+# digits and marks, and `\b` holds before a mark (`Section` and U+0323 is a name, not Section).
+# Rocq's blanks are a space, a tab, a CR and a LF (_BLANKS, the body of a character class).  Rocq reads U+00A0 as a
+# letter, so `\u00a0Section` is one name (a tactic, after `Tactic Notation "\u00a0Section" ident(x)`) and
+# `\u00a0Section S.` opens no Section, and it reads VT, FF and the rest of re's `\s` as no blank.  So between two
+# words of a sentence, and two tokens of a notation's string, lint takes only Rocq's blanks, never `\s`; but a
+# pattern each of whose matches is a refusal may take `\s` between two words: a wider class only refuses more.
+_BLANKS = r" \t\r\n"
 # Reset goes back in the file (`Section S. Reset S.` leaves no Section open, and rocq compile accepts it), so it is
 # refused, but for `Reset Ltac Profile`, which only clears a profile; and so is Attributes, the command form of the
 # note attributes.
-_SECTION_WORD = re.compile(r"(Section|Module|End|Variables?|Hypothes[ie]s|Context|Reset|Attributes)\b")
-_UNDOING_FLAG = re.compile(r"\b(?:Fail|Succeed)\b")
-_ATTRIBUTE = re.compile(r"#\[[^\]]*\]")
-_LTAC_PROFILE = re.compile(r"\s+Ltac\s+Profile\b")
+_SECTION_WORD = re.compile(r"(Section|Module|End|Variables?|Hypothes[ie]s|Context|Reset|Attributes)(?![\w'\x80-\U0010ffff])")
+_LTAC_PROFILE = re.compile(rf"[{_BLANKS}]+Ltac[{_BLANKS}]+Profile\b")
 
 
 def _assumptions_outside_sections(strip, where):
@@ -1197,22 +1432,19 @@ def _assumptions_outside_sections(strip, where):
     once, at its first word.
 
     A word that a word character precedes is no candidate (_rule_word_matches leaves it out), and none is needed: a
-    lead never ends right after a word character.  A lead ends at its sentence's start, which is the text's start or
-    a blank (the `.` of _SENTENCE_DOT has one after it), or after one of its pieces -- white space, a bullet or brace
-    of `[-+*{}]`, the `]` of an attribute, the `{` of a goal selector, a byte-order mark, or a flag word, whose `\\b`
-    holds only where no word character follows, and these words all start with one."""
-    out, opened, leads = [], [], {}
+    lead ends at its sentence's start, which is the text's start or a blank (the `.` of _SENTENCE_DOT has one after it),
+    after a byte-order mark, which _COMMAND_LEAD takes before the pieces and not as one of them, or after one of its
+    pieces (_LEAD_PIECES): Rocq's blanks, a bullet or brace of `[-+*{}]`, the `]` of an attribute, the `{` of a goal
+    selector, a flag word, after which no word starts, since no word character follows it, or a Timeout's number, which
+    _apart blanks where a letter follows it."""
+    out, opened = [], []
     stripped = strip()
     line = _line_counter(stripped)
     for m in strip.words()[_SECTION_WORD]:
-        starts = strip.sentences()
-        i = bisect.bisect_right(starts, m.start())
-        lead = leads.get(i)
-        if lead is None:
-            lead = leads[i] = _COMMAND_LEAD.match(stripped, starts[i - 1])
-        if lead.end() != m.start():
+        lead = strip.lead(m.start())
+        stop = lead.stop
+        if lead.end != m.start():
             continue
-        stop = starts[i] if i < len(starts) else len(stripped)
         word = m.group(1)
         if word == "Reset":
             if not _LTAC_PROFILE.match(stripped, m.end()):
@@ -1224,7 +1456,7 @@ def _assumptions_outside_sections(strip, where):
                                "whole file (a deprecated or warn note prints wherever it is used), which is not "
                                "allowed in a proof"))
             continue
-        if word in ("Section", "Module", "End") and _UNDOING_FLAG.search(_ATTRIBUTE.sub(" ", lead.group())):
+        if word in ("Section", "Module", "End") and not lead.opens(word):
             continue
         if word == "Section":
             opened.append(word)
@@ -1240,6 +1472,487 @@ def _assumptions_outside_sections(strip, where):
     return out
 
 
+# A sealed tie (OSSV-523; Verification v131's C6): `Module Type X_seal_t.`, each sentence of which is a field,
+# `Parameter <name> : <type>.`, and right after its End, `Module X_seal : X_seal_t.`, which ascribes the
+# type opaquely and defines each field by a Definition, Fixpoint, Lemma or Theorem of its own.  Such a Parameter is a
+# field that a module of the file implements, no axiom, so the proofs rule passes it: Rocq checks the module against the
+# type, and each theorem's Print Assumptions, which oft check's audit reads, still names any axiom that enters.  No other
+# Parameter passes: none outside a module type; none of a type that no module implements, or that one implements
+# transparently (`<:`), or that a functor implements, or a module that leaves a field undefined (an `Include X_seal_t.`
+# there declares it); and none of a type whose name stands anywhere but in those three sentences (a functor's argument,
+# a `Declare Module`, an Include).  None of the sentences named here, nor the module's End, has a flag, an attribute
+# or a legacy attribute.
+_SEAL_TYPE = re.compile(rf"Module[{_BLANKS}]+Type[{_BLANKS}]+(\w+_seal_t)[{_BLANKS}]*\.")
+_SEAL_MODULE = re.compile(rf"Module[{_BLANKS}]+(\w+_seal)[{_BLANKS}]*:[{_BLANKS}]*(\1_t)[{_BLANKS}]*\.")
+_SEAL_FIELD = re.compile(rf"Parameter[{_BLANKS}]+([^\W\d][\w']*)[{_BLANKS}]*:(?!=)")
+_SEAL_DEFINITION = re.compile(rf"(?:Definition|Fixpoint|Lemma|Theorem)[{_BLANKS}]+([^\W\d][\w']*)(?![\w'])")
+_BLOCK_WORD = re.compile(rf"(Section|Module|End)(?![\w'\x80-\U0010ffff])(?:[{_BLANKS}]+Type\b)?"
+                         rf"(?:[{_BLANKS}]+(?:Import|Export)\b)?[{_BLANKS}]*([^\W\d][\w']*)?")
+
+
+class _Block:
+    """An open block of _sealed_parameters: seal, its match of _SEAL_TYPE or _SEAL_MODULE, else None; names, a type's
+    fields (name: where its Parameter starts) or the names a module defines; plain, whether a type holds fields alone;
+    types, the type whose End is its last sentence, holding fields alone (name: its fields), kept while the module that
+    the next sentence opens is open; name, the name it opened with (None for the file's own)."""
+
+    __slots__ = ("seal", "names", "plain", "types", "name")
+
+    def __init__(self, seal, name):
+        self.seal, self.names, self.plain, self.types, self.name = seal, {}, True, {}, name
+
+
+def _sealed_parameters(strip):
+    """Where each Parameter of a sealed tie (_SEAL_TYPE) starts in the Rocq text of strip (a _Strip): the matches of
+    FORBIDDEN_IN_PROOFS that the proofs rule passes.  Blocks open and close as _assumptions_outside_sections reads
+    them, and each End must name the innermost block: where one does not, or a `Module` sentence has both `:=` and
+    `with` (`Module A <: T with Definition t := nat.` opens a module, which the test of `:=` takes for an alias), none
+    passes.  A module implements only the type whose End is the sentence before it, so that nothing between them (an
+    Import) rebinds the type's name; each identifier of the text is counted once, at the first such module."""
+    stripped, starts, sealed, counts = strip(), strip.sentences(), set(), None
+    blocks = [_Block(None, None)]   # each open block, the innermost last
+    for s, stop in zip(starts, starts[1:] + [len(stripped)]):
+        lead = strip.lead(s)
+        at, top, bare = lead.end, blocks[-1], lead.bare
+        word = _BLOCK_WORD.match(stripped, at, stop)
+        if word and lead.opens(word.group(1)):
+            if word.group(1) == "End":
+                if top.name is not None and word.group(2) == top.name:
+                    block = blocks.pop()
+                    seal, types = bare and block.seal, blocks[-1].types
+                    if seal and seal.re is _SEAL_TYPE and block.plain:
+                        types[seal.group(1)] = block.names
+                    elif seal and seal.re is _SEAL_MODULE:
+                        fields = types.get(seal.group(2))
+                        if fields and fields.keys() <= block.names.keys():
+                            counts = counts or collections.Counter(re.findall(r"[\w']+", stripped))
+                            if counts[seal.group(2)] == 3:
+                                sealed.update(fields.values())
+                    continue
+                return set()   # an End that closes no block read here, or not the innermost one: tracking is lost
+            if word.group(1) == "Section" or ":=" not in stripped[word.end():stop]:
+                seal = bare and (_SEAL_TYPE.fullmatch(stripped, at, stop) or _SEAL_MODULE.fullmatch(stripped, at, stop))
+                if not (seal and seal.re is _SEAL_MODULE and seal.group(2) in top.types):
+                    top.types.clear()
+                blocks.append(_Block(seal or None, word.group(2)))
+                top.plain = False
+                continue
+            if re.search(r"\bwith\b", stripped[word.end():stop]):
+                return set()
+        top.types.clear()
+        if top.seal is not None:
+            named = bare and (_SEAL_FIELD if top.seal.re is _SEAL_TYPE else _SEAL_DEFINITION).match(stripped, at, stop)
+            if named:
+                top.names[named.group(1)] = at
+            elif top.seal.re is _SEAL_TYPE:
+                top.plain = False
+    return sealed
+
+
+# Generated from the installed libraries by Proofs.test_library_module_type_list; one last name part per line.
+LIBRARY_MODULE_TYPES = frozenset(
+    """
+ALLOC_CFG
+ALLOWED_EXITS
+AddSubMul
+AddSubMul'
+AddSubMulNotation
+BUDGETS
+Bits
+Bits'
+BitsNotation
+BoolOrdSpecs
+BoolOrderFacts
+BooleanDecidableType
+BooleanDecidableType'
+BooleanEqualityType
+BooleanEqualityType'
+CmpNotation
+CmpSpec
+CompareBasedOrder
+CompareBasedOrderFacts
+CompareFacts
+CyclicType
+DISTRIBUTION
+DecStrOrder
+DecStrOrder'
+DecidableSet
+DecidableType
+DecidableType'
+DecidableTypeBoth
+DecidableTypeBoth'
+DecidableTypeFull
+DecidableTypeFull'
+DecidableTypeOrig
+DecidableTypeOrig'
+DivMod
+DivMod'
+DivModNotation
+DivideNotation
+Eq
+Eq'
+EqLe
+EqLe'
+EqLeNotation
+EqLt
+EqLt'
+EqLtLe
+EqLtLe'
+EqLtLeNotation
+EqLtNotation
+EqNotation
+EqbNotation
+EqbSpec
+EqdepElimination
+EqualityType
+EqualityType'
+EqualityTypeBoth
+EqualityTypeBoth'
+EqualityTypeOrig
+EqualityTypeOrig'
+EuclidSpec
+Gcd
+GenericSgn
+HasAbs
+HasBoolOrdFuns
+HasBoolOrdFuns'
+HasCmp
+HasCompare
+HasEq
+HasEqBool
+HasEqDec
+HasEqb
+HasLe
+HasLeb
+HasLt
+HasLtb
+HasMax
+HasMin
+HasMinMax
+HasOrdOps
+HasSgn
+HasUsualEq
+HasWOps
+IMAGE_WF
+IN
+InfoTyp
+Int
+IsAddSubMul
+IsEq
+IsEqOrig
+IsNZDomain
+IsNZOrd
+IsOneTwo
+IsOpp
+IsStrOrder
+IsTotalOrder
+LeBool
+LeBool'
+LeIsLtEq
+LeNotation
+LebIsTotal
+LebIsTransitive
+LebNotation
+LebSpec
+Log2
+LtBool
+LtBool'
+LtIsTotal
+LtLeNotation
+LtNotation
+LtbNotation
+LtbSpec
+MSetInterface_S_Ext
+MSetRemoveMin
+MakeRaw
+MemImage
+MiniDecidableType
+MiniOrderedType
+NAxiom
+NAxiomsFullSig
+NAxiomsFullSig'
+NAxiomsMiniSig
+NAxiomsMiniSig'
+NAxiomsRec
+NAxiomsRecSig
+NAxiomsRecSig'
+NAxiomsSig
+NAxiomsSig'
+NBasicProp
+NBitsProp
+NDivProp
+NDivProp0
+NDivPropPrivate
+NDivSpecific
+NExtraPreProp
+NExtraProp
+NExtraProp0
+NGcdProp
+NLcmProp
+NLcmProp0
+NLcmPropPrivate
+NLog2Prop
+NMaxMinProp
+NParityProp
+NPowProp
+NSubProp
+NZAddOrderProp
+NZAddProp
+NZAxiomsSig
+NZAxiomsSig'
+NZBaseProp
+NZBasicFunsSig
+NZBasicFunsSig'
+NZBits
+NZBits'
+NZBitsSpec
+NZDecOrdAxiomsSig
+NZDecOrdAxiomsSig'
+NZDecOrdSig
+NZDecOrdSig'
+NZDiv
+NZDiv'
+NZDivProp
+NZDivSpec
+NZDivSpec0
+NZDomainSig
+NZDomainSig'
+NZGcd
+NZGcd'
+NZGcdSpec
+NZLog2
+NZLog2Prop
+NZLog2Spec
+NZMulOrderProp
+NZMulProp
+NZOrd
+NZOrd'
+NZOrdAxiomsSig
+NZOrdAxiomsSig'
+NZOrdSig
+NZOrdSig'
+NZOrderProp
+NZParity
+NZParityProp
+NZPow
+NZPow'
+NZPowProp
+NZPowSpec
+NZProp
+NZSqrt
+NZSqrt'
+NZSqrtProp
+NZSqrtSpec
+NZSqrtUpProp
+NZSquare
+Nop
+OMNI_SPEC
+OMNI_SPEC_ERROR_FREE
+OneTwo
+OneTwo'
+OneTwoNotation
+Opp
+Opp'
+OppCstNotation
+OppNotation
+Ops
+OrderFunctions
+OrderFunctions'
+OrderedType
+OrderedType'
+OrderedTypeAlt
+OrderedTypeFull
+OrderedTypeFull'
+OrderedTypeOrig
+OrderedTypeWithLeibniz
+Pow
+Pow'
+PowNotation
+PredSortOfSimplSignature
+PrivateBitwiseSpec
+ProofIrrelevance
+Props
+QuotRem
+QuotRem'
+QuotRemNotation
+QuotRemSpec
+RawSets
+RbaseSymbolsSig
+RinvSig
+S
+SPEC
+SPEC_ABORT
+SPEC_BUDGETS
+SPEC_BUDGETS_ABORT
+SPEC_BUDGETS_ABORT_HWCAP_RV64GC
+SPEC_BUDGETS_ABORT_HWCAP_RV64GCV
+SPEC_BUDGETS_EITHER
+SPEC_BUDGETS_HWCAP_RV64GC
+SPEC_BUDGETS_HWCAP_RV64GCV
+SPEC_CFG
+SPEC_EITHER
+SPEC_ERROR_FREE
+SPEC_ERROR_FREE_ABORT
+SPEC_ERROR_FREE_BUDGETS
+SPEC_ERROR_FREE_BUDGETS_ABORT
+SPEC_ERROR_FREE_BUDGETS_ABORT_HWCAP_RV64GC
+SPEC_ERROR_FREE_BUDGETS_ABORT_HWCAP_RV64GCV
+SPEC_ERROR_FREE_BUDGETS_EITHER
+SPEC_ERROR_FREE_BUDGETS_HWCAP_RV64GC
+SPEC_ERROR_FREE_BUDGETS_HWCAP_RV64GCV
+SPEC_ERROR_FREE_CFG
+SPEC_ERROR_FREE_EITHER
+SPEC_ERROR_FREE_HWCAP_RV64GC
+SPEC_ERROR_FREE_HWCAP_RV64GCV
+SPEC_ERROR_FREE_SCFG
+SPEC_ERROR_FREE_SCFG_ABORT
+SPEC_ERROR_FREE_SCFG_BUDGETS
+SPEC_ERROR_FREE_SCFG_BUDGETS_ABORT
+SPEC_ERROR_FREE_SCFG_BUDGETS_ABORT_HWCAP_RV64GC
+SPEC_ERROR_FREE_SCFG_BUDGETS_ABORT_HWCAP_RV64GCV
+SPEC_ERROR_FREE_SCFG_BUDGETS_HWCAP_RV64GC
+SPEC_ERROR_FREE_SCFG_BUDGETS_HWCAP_RV64GCV
+SPEC_ERROR_FREE_SCFG_EITHER
+SPEC_HALTS_ALLOWED
+SPEC_HALTS_ALLOWED_SCFG
+SPEC_HALTS_ALLOWED_SCFG_BUDGETS
+SPEC_HWCAP_RV64GC
+SPEC_HWCAP_RV64GCV
+SPEC_PATCH_CLASSIFY
+SPEC_PATCH_CLASSIFY_ERROR_FREE
+SPEC_PATCH_CLASSIFY_SCFG
+SPEC_PATCH_CLASSIFY_SCFG_ERROR_FREE
+SPEC_PATCH_CLASSIFY_SCFG_ERROR_FREE_HWCAP_RV64GC
+SPEC_PATCH_CLASSIFY_SCFG_ERROR_FREE_HWCAP_RV64GCV
+SPEC_PATCH_CLASSIFY_SCFG_HWCAP_RV64GC
+SPEC_PATCH_CLASSIFY_SCFG_HWCAP_RV64GCV
+SPEC_SCFG
+SPEC_SCFG_ABORT
+SPEC_SCFG_BUDGETS
+SPEC_SCFG_BUDGETS_ABORT
+SPEC_SCFG_BUDGETS_ABORT_HWCAP_RV64GC
+SPEC_SCFG_BUDGETS_ABORT_HWCAP_RV64GCV
+SPEC_SCFG_BUDGETS_HWCAP_RV64GC
+SPEC_SCFG_BUDGETS_HWCAP_RV64GCV
+SPEC_SCFG_EITHER
+SPEC_SV39
+SPEC_SV57
+SPEC_VA_ANY
+SPURIOUS_CFG
+SWithLeibniz
+Sdep
+Sets
+SetsOn
+Sfun
+Sord
+Sqrt
+Sqrt'
+SqrtNotation
+StrOrder
+StrOrder'
+TotalLeBool
+TotalLeBool'
+TotalOrder
+TotalOrder'
+TotalTransitiveLeBool
+TotalTransitiveLeBool'
+Typ
+TypElt
+UNDER_REL
+UsualBoolEq
+UsualDecStrOrder
+UsualDecStrOrder'
+UsualDecidableType
+UsualDecidableTypeBoth
+UsualDecidableTypeFull
+UsualDecidableTypeOrig
+UsualEq
+UsualEqualityType
+UsualIsEq
+UsualIsEqOrig
+UsualOrderedType
+UsualOrderedType'
+UsualOrderedTypeFull
+UsualOrderedTypeFull'
+UsualStrOrder
+UsualStrOrder'
+UsualTotalOrder
+UsualTotalOrder'
+WOps
+WRawSets
+WS
+WSets
+WSetsOn
+WSfun
+ZAxiom
+ZAxiomsMiniSig
+ZAxiomsMiniSig'
+ZAxiomsSig
+ZAxiomsSig'
+ZBasicProp
+ZBitsProp
+ZDecAxiomsSig
+ZDecAxiomsSig'
+ZDiv
+ZDiv'
+ZDivProp
+ZDivSpecific
+ZEuclid
+ZExtraProp
+ZGcdProp
+ZLcmProp
+ZMaxMinProp
+ZMulOrderProp
+ZParityProp
+ZPowProp
+ZQuot
+ZQuot'
+ZQuotProp
+ZSgnAbsProp
+ZeroSuccPred
+ZeroSuccPred'
+ZeroSuccPredNotation
+""".split()
+)
+_MODULE_SENTENCE = re.compile(r"(?:Include|Module)(?![\w'\x80-\U0010ffff])|<\+")
+_MODULE_TYPE_SENTENCE = re.compile(rf"Module[{_BLANKS}]+Type(?![\w'\x80-\U0010ffff])")
+# _Strip blanks comments and strings.  Universe annotations stay code, as removing `@{...}` lets a notation token such
+# as '@{|' hide a listed name up to a later `}`.  A name joins its parts around dots before its last part is tested.
+_MODULE_NAME = re.compile(rf"(?<![\w'])[^\W\d][\w']*(?:[{_BLANKS}]*\.[{_BLANKS}]*[^\W\d][\w']*)*")
+
+
+def _module_type_sentences(strip, where):
+    """Refuse a listed or sealed module type in an Include, a Module Type sentence holding `:=` or one holding `<+`."""
+    stripped = strip()
+    if "Include" not in stripped and "Module" not in stripped and "<+" not in stripped:
+        return []
+    out, starts, seen = [], strip.sentences(), set()
+    line = _line_counter(stripped)
+    for m in _MODULE_SENTENCE.finditer(stripped):
+        i = bisect.bisect_right(starts, m.start())
+        lead = strip.lead(m.start())
+        if i in seen or m.group() != "<+" and lead.end != m.start():
+            continue
+        sentence = stripped[lead.end : lead.stop]
+        if m.group() == "Module" and not (_MODULE_TYPE_SENTENCE.match(sentence) and ":=" in sentence):
+            continue  # a `<+` in this sentence, if it holds one, reads it
+        seen.add(i)
+        for name in _MODULE_NAME.finditer(sentence):
+            last = name.group().rsplit(".", 1)[-1].strip()
+            if last in LIBRARY_MODULE_TYPES or last.endswith("_seal_t"):
+                shown = " ".join(name.group().split())
+                out.append(
+                    Finding(
+                        "proofs",
+                        f"{where}:{line(lead.end)}",
+                        f"this sentence names the module type {shown!r}, whose Parameters it can declare as "
+                        "axioms, which is not allowed in a proof",
+                    )
+                )
+                break
+    return out
+
+
 # The commands that make a compile read a file: Load, Cd (which moves where Load and Extra Dependency look) and Extra
 # Dependency.  Load and Cd are commands only where a sentence starts (the file's start, after a `.` and white space,
 # or after a proof-mode bullet or brace), after any control flags (Time, Fail, Timeout 5, ...), attributes (#[...])
@@ -1249,22 +1962,58 @@ def _assumptions_outside_sections(strip, where):
 # _RULE_WORDS below, as FORBIDDEN_IN_PROOFS' are: _file_commands matches this pattern only where one of those words
 # starts.
 FILE_WORDS = re.compile(r"\b(?:(Load|Cd)|(Extra\s+Dependency))\b")
-# what may stand between a sentence's start and Load or Cd: proof-mode bullets and braces (sentences with no `.`), a
-# goal selector before a brace (`1:{`, `[g]:{`), Rocq's control flags, attributes and legacy attributes, and a
-# byte-order mark (Rocq skips one at a file's start).
-# Rocq takes the flags, then the attributes, then the legacy attributes; this takes them in any order, which refuses no
-# more than sentences that Rocq rejects too.
-_COMMAND_LEAD = re.compile(
-    r"\ufeff?(?:\s|[-+*{}]|#\[[^\]]*\]"
-    r"|(?:\d\w*(?:\s*[-,]\s*\d\w*)*|\[\s*\w+\s*\]|!|all|par)\s*:\s*\{"
-    r"|(?:Time|Instructions|Profile|Redirect|Timeout\s+\d\w*|Fail|Succeed"
-    r"|Local|Global|Export|Polymorphic|Monomorphic|Cumulative|NonCumulative|Private|Program)\b)*")
+# A Timeout's number as Rocq reads it: `0x` and all the hexadecimal digits and `_` after it, or digits and `_`, each
+# read whole.  Rocq ends the number there, so a word or another Timeout may follow it with no white space between:
+# `Timeout 5Timeout 6Axiom` is `Timeout 5 Timeout 6 Axiom`.  So a lead takes each Timeout (_COMMAND_LEAD),
+# and the rules' word scan reads the text with each such number that a letter follows blanked (_apart): white space
+# stands before the number, so it starts a token wherever it stands, and so does the letter after it.
+_TIMEOUT_NUMBER = r"(?:0[xX][0-9a-fA-F_]+(?![0-9a-fA-F_])|(?!0[xX])[0-9][0-9_]*(?![0-9_]))"
+_TIMEOUT_JOINED = re.compile(rf"(Timeout[{_BLANKS}]+)({_TIMEOUT_NUMBER})(?=[A-Za-z])")
+# The pieces of a lead, by kind: a blank of Rocq's, a bullet or brace, an attribute, a Timeout and its number
+# (TIMEOUT_COMMAND), a goal selector and its brace, and a flag word.  A selector's name and an attribute's contents are
+# data, never flag words.  A byte-order mark may stand first.  A flag word is one that no `'`, word character or
+# character from U+0080 up follows: `Fail` and U+0323 is a name, and a symbol from U+0080 up, an arrow for one, right
+# after a flag makes a sentence Rocq 9.2 rejects.  Rocq takes flags, attributes, then legacy attributes; taking them in
+# any order also reads sentences Rocq rejects.
+_LEAD_PIECES = {"space": rf"[{_BLANKS}]", "proof": r"[-+*{}]", "attribute": r"#\[[^\]]*\]",
+                "timeout": rf"Timeout[{_BLANKS}]+{_TIMEOUT_NUMBER}",
+                "selector": rf"(?:\d\w*(?:[{_BLANKS}]*[-,][{_BLANKS}]*\d\w*)*|\[[{_BLANKS}]*[^{_BLANKS}\[\]]+"
+                            rf"[{_BLANKS}]*\]|!|all|par)[{_BLANKS}]*:[{_BLANKS}]*\{{",
+                "flag": r"(?:Time|Instructions|Profile|Redirect|Fail|Succeed"
+                        r"|Local|Global|Export|Polymorphic|Monomorphic|Cumulative|NonCumulative|Private|Program)"
+                        r"(?![\w'\x80-\U0010ffff])"}
+_COMMAND_LEAD = re.compile(r"\ufeff?(?:%s)*" % "|".join(_LEAD_PIECES.values()))
+_LEAD_PIECE = re.compile("|".join("(?P<%s>%s)" % piece for piece in _LEAD_PIECES.items()))
+
+
+class _Lead:
+    """The lead of the sentence of code from start to stop (_COMMAND_LEAD), never read past stop, so a `#[` or a `[`
+    that only a later sentence closes is no piece of it; _Strip.lead caches one for each sentence.  end: where it ends;
+    stop: the stop given, where the sentence ends (_assumptions_outside_sections reads a Module sentence up to it);
+    bare: whether it holds nothing but Rocq's blanks; undone: whether a flag of it is Fail or Succeed; structural:
+    whether it holds only Rocq's blanks, a byte-order mark, Timeouts and flags but Export, so that a Section or Module
+    may open after it (lint takes no attributed one for a scope, though Rocq does); timeouts: each Timeout's start."""
+    def __init__(self, code, start, stop):
+        lead = _COMMAND_LEAD.match(code, start, stop)
+        self.end, self.stop, self.bare = lead.end(), stop, not lead.group().strip()
+        self.undone, self.structural, self.timeouts = False, True, set()
+        for m in _LEAD_PIECE.finditer(code, start, self.end):
+            kind, flag = m.lastgroup, m.group("flag")
+            self.undone = self.undone or flag in ("Fail", "Succeed")
+            self.structural = self.structural and kind not in ("proof", "attribute", "selector") and flag != "Export"
+            if kind == "timeout":
+                self.timeouts.add(m.start())
+
+    def opens(self, word):
+        return not self.undone and (word == "End" or self.structural)
+
+
 # A sentence ends at a `.` that a blank follows, but not at the second dot of a bare `..`, which Rocq lexes as one
 # token (a recursive notation's body, stdpp's `λ..`, `∀..`, `∃..`): `(cons x .. Section (cons y nil) ..)` is one
 # sentence, and no Section opens in it.  A third dot (`...`) ends one, as Rocq lexes `..` then `.`.  The test of the
 # dots before the `.` stands after it (the `.` and the one before it are not a bare `..`), so that re's search skips
 # from one `.` to the next, where a leading lookbehind has it try every character.
-_SENTENCE_DOT = re.compile(r"\.(?<!(?<!\.)\.\.)(?=[ \t\n\r])")
+_SENTENCE_DOT = re.compile(rf"\.(?<!(?<!\.)\.\.)(?=[{_BLANKS}])")
 # Rocq lexes a declared token whole, so a `(` or a `"` inside one opens no comment or string there, where rocq.strip
 # opens one and blanks what follows: after `Notation "<(*" := 0.` and `Definition a := <(*.`, every later sentence is
 # hidden from these rules.  Only a declared token with a `"`, or with a `(` after its first character, can do that.
@@ -1275,7 +2024,7 @@ _SENTENCE_DOT = re.compile(r"\.(?<!(?<!\.)\.\.)(?=[ \t\n\r])")
 # `Check (1 +. Section 2).` reads to these rules as a sentence that ends at `+.` and one that opens a Section.
 # no leading `\b`: _lexer_doubts matches it where a word of _RULE_WORDS starts, which no word character precedes
 _TOKEN_DECLARATION = re.compile(r"(?:Notation|Infix|where)\b")
-_UNSAFE_TOKEN = re.compile(r'""|[^ \t\n\r.`:]\(')
+_UNSAFE_TOKEN = re.compile(rf'""|[^{_BLANKS}.`:]\(')
 _COMMENT_AFTER = re.compile(r"[.`:](?=\(\*)")
 
 
@@ -1356,10 +2105,16 @@ _RULE_LOWER_WORDS = tuple(word for word in _RULE_PATTERN_OF_WORD if not word[:1]
 _RULE_WORD_SCAN_CAPITAL = _rule_word_scan([word for word in _RULE_PATTERN_OF_WORD if word[:1].isupper()])
 
 
+def _apart(stripped):
+    """stripped with the number of each _TIMEOUT_JOINED blanked, so that the word after it starts one (offsets kept)."""
+    return _TIMEOUT_JOINED.sub(lambda m: m[1] + _blank(m[2]), stripped) if "Timeout" in stripped else stripped
+
+
 def _rule_word_matches(stripped):
-    """{pattern: its matches} for each pattern of _RULE_WORDS in the stripped Rocq text, each list in the text's order:
+    """{pattern: its matches} for each pattern of _RULE_WORDS in _apart(stripped), each list in the text's order:
     the pattern at the first word of its own that no word character precedes, at or after the end of its match before
     it, which is the match its own finditer gives (but for one that a word character precedes: see _RULE_WORDS)."""
+    stripped = _apart(stripped)   # so a word right after a Timeout's number starts a word (_TIMEOUT_JOINED)
     found = {pattern: [] for pattern in _RULE_WORDS}
     ends = dict.fromkeys(_RULE_WORDS, 0)
     for w in (_RULE_WORD_SCAN if any(word in stripped for word in _RULE_LOWER_WORDS)
@@ -1379,16 +2134,14 @@ def _file_commands(strip, where, rule, what):
     stripped = strip()
     line = _line_counter(stripped)
     for m in strip.words()[FILE_WORDS]:
-        if m.group(1):
-            starts = strip.sentences()   # the text's start, and after each `.` that a blank follows
-            if not _COMMAND_LEAD.fullmatch(stripped, starts[bisect.bisect_right(starts, m.start()) - 1], m.start()):
-                continue
+        if m.group(1) and strip.lead(m.start()).end != m.start():
+            continue
         word = " ".join(m.group().split())
         out.append(Finding(rule, "%s:%d" % (where, line(m.start())), "%r is not allowed in %s" % (word, what)))
     return out
 
 
-def _lexer_doubts(strip, where):
+def _lexer_doubts(strip, where, what="a proof"):
     """The places where Rocq could lex the text of strip (a _Strip) otherwise than rocq.strip does (see
     _TOKEN_DECLARATION).  A declaration that a word character precedes is no candidate (_rule_word_matches leaves it
     out, as the test here did: re's `\\w` in a pattern of str is a character that `isalnum()` holds for, or `_`)."""
@@ -1398,8 +2151,8 @@ def _lexer_doubts(strip, where):
     for m in _COMMENT_AFTER.finditer(text) if ".(*" in text or "`(*" in text or ":(*" in text else ():
         if stripped[m.start()] == m.group() and stripped[m.end()] == " ":   # code, then a comment's `(*`
             out.append(Finding("proofs", "%s:%d" % (where, comment(m.end())),
-                               "a comment right after %r, which a token can take its '(' into, is not allowed in a "
-                               "proof" % m.group()))
+                               "a comment right after %r, which a token can take its '(' into, is not allowed in "
+                               "%s" % (m.group(), what)))
     line = _line_counter(text)
     stop = 0
     for m in strip.words()[_TOKEN_DECLARATION]:
@@ -1414,14 +2167,14 @@ def _lexer_doubts(strip, where):
             if kind == "string" and not inside and _UNSAFE_TOKEN.search(piece, 1, len(piece) - 1):
                 out.append(Finding("proofs", "%s:%d" % (where, line(at)),
                                    "a notation token with a '\"', or a '(' after anything but '.', '`' or ':', is not "
-                                   "allowed in a proof", key=piece))
+                                   "allowed in %s" % what, key=piece))
             if kind == "string" and not inside:
-                for word in piece[1:-1].split():
+                for word in re.split(rf"[{_BLANKS}]+", piece[1:-1]):
                     token = word[1:-1] if len(word) > 2 and word[0] == word[-1] == "'" else word
                     if token.endswith(".") and token != "..":
                         out.append(Finding("proofs", "%s:%d" % (where, line(at)),
-                                           "a notation token that ends in '.' is not allowed in a proof: these rules "
-                                           "would end a sentence there", key=piece))
+                                           "a notation token that ends in '.' is not allowed in %s: these rules "
+                                           "would end a sentence there" % what, key=piece))
                         break
             at += len(piece)
     return out
@@ -1436,9 +2189,14 @@ def _lexer_doubts(strip, where):
 # alternative that is itself a proof step. A reviewer judges the reason; lint checks only that one is there.
 WALL_CLOCK = (
     re.compile(r"(?<![A-Za-z0-9_'])(?:[A-Za-z_][A-Za-z0-9_']*\.)*timeoutf?(?![A-Za-z0-9_'])"),
-    re.compile(r"Set\s+Default\s+Timeout\s+[0-9]+"),
+    re.compile(rf"Set[{_BLANKS}]+Default[{_BLANKS}]+Timeout[{_BLANKS}]+[0-9]+"),
 )
-TIMEOUT_COMMAND = re.compile(r"(?<![A-Za-z0-9_'.])Timeout\s+[0-9]+(?=\s)")
+# A Timeout control flag, `Timeout` and its number (_TIMEOUT_NUMBER), counts where it is a Timeout piece of its
+# sentence's lead (_Lead.timeouts; timeout_violations), as Load and Cd count where their sentence's lead ends: Rocq
+# reads one there as the flag whatever follows its number, since a notation may start a tactic with any character
+# (`Timeout 5-~x.` after `Tactic Notation "-~x" := exact I.`), and one elsewhere as a name (`Check (Timeout 5(0)).`).
+# The sentence ends are those _lexer_doubts guards, which scan_wall_clock runs on every file it reads.
+TIMEOUT_COMMAND = re.compile(_LEAD_PIECES["timeout"])
 TIMEOUT_JUSTIFIED = re.compile(r"\(\*\s*timeout-ok:\s*(?:(?!\*\))\S)(?:(?!\*\))[^\n])*\*\)[ \t]*$")
 # A Ltac2 `@external` binds a name to any OCaml primitive of a plugin, `"timeout"` among them, under a name that need
 # not say so. So each one must bind a primitive on this list, (plugin, primitive), and no justification comment
@@ -1456,17 +2214,21 @@ def wall_clock_scanned(rel):
             or rel.startswith("tools/oft/templates/") and rel.endswith(".v.tmpl"))
 
 
-def timeout_violations(code, commented):
+def timeout_violations(code, commented, *, strip):
     """(line, text) of each wall-clock limit lint refuses: `code` is a file's text without comments or string
-    literals, `commented` the same with its comments kept (rocq.strip, comments=False); both keep its offsets."""
+    literals, `commented` the same with its comments kept (rocq.strip, comments=False); both keep its offsets.
+    strip: the text's _Strip, whose strip() is code; its leads tell a Timeout flag (_Lead.timeouts) from a name."""
     lines = commented.split("\n")
-    out = set()
+    out, justified = set(), {}
     for regex in WALL_CLOCK + (TIMEOUT_COMMAND,):
+        line = _line_counter(code)
         for m in regex.finditer(code):
-            if regex is TIMEOUT_COMMAND and re.search(r"Default\s*$", code[max(0, m.start() - 40):m.start()]):
+            if regex is TIMEOUT_COMMAND and m.start() not in strip.lead(m.start()).timeouts:
                 continue
-            no = code.count("\n", 0, m.start()) + 1
-            if not TIMEOUT_JUSTIFIED.search(lines[no - 1]):
+            no = line(m.start())
+            if no not in justified:   # each line's comment read once
+                justified[no] = TIMEOUT_JUSTIFIED.search(lines[no - 1])
+            if not justified[no]:
                 out.add((no, " ".join(m.group().split())))
     return sorted(out)
 
@@ -1484,17 +2246,19 @@ def external_violations(code, uncommented):
     return out
 
 
-def scan_wall_clock(text, where, stripped=None, *, strip=None):
-    """The findings of the wall-clock check (timeout_violations, external_violations) on the Rocq file `text`.  strip:
-    the text's _Strip, which scan_file shares among the rules that read the text stripped (None: one of its own)."""
-    if "imeout" not in text and "external" not in text:
-        return []
+def scan_wall_clock(text, where, stripped=None, *, strip=None, doubts=True):
+    """The findings of the wall-clock check (timeout_violations, external_violations) on the Rocq file `text`, and
+    those of _lexer_doubts, which guard the sentence ends it reads, unless doubts is false (scan_proof gives them).
+    strip: the text's _Strip, which scan_file shares among the rules that read the text stripped (None: its own)."""
     strip = _Strip(text) if strip is None else strip
+    out = _lexer_doubts(strip, where, "Rocq source") if doubts else []
+    if "imeout" not in text and "external" not in text:
+        return out
     stripped = strip() if stripped is None else stripped
-    out = [Finding("proofs", "%s:%d" % (where, no),
+    out += [Finding("proofs", "%s:%d" % (where, no),
                    "'%s' is not allowed in Rocq source: a wall-clock limit can fail a check on a loaded machine "
                    "(keep one only on a line that ends with '(* timeout-ok: <why> *)')" % form)
-           for no, form in timeout_violations(stripped, strip(comments=False))]
+           for no, form in timeout_violations(stripped, strip(comments=False), strip=strip)]
     out += [Finding("proofs", "%s:%d" % (where, no),
                     "a Ltac2 @external may bind only a primitive of lint.EXTERNAL_ALLOWED (%s); this one binds %s"
                     % (", ".join('"%s" "%s"' % a for a in sorted(EXTERNAL_ALLOWED)),
@@ -1509,16 +2273,24 @@ def scan_proof(text, where, *, strip=None):
     strip = _Strip(text) if strip is None else strip
     stripped = strip()
     line = _line_counter(stripped)
-    for m in strip.words()[FORBIDDEN_IN_PROOFS]:
+    found = strip.words()[FORBIDDEN_IN_PROOFS]
+    sealed = _sealed_parameters(strip) if "_seal_t" in stripped and any(m.group() == "Parameter" for m in found) else ()
+    for m in found:
+        if m.start() in sealed:
+            continue
         word = " ".join(m.group().split())
         out.append(Finding("proofs", "%s:%d" % (where, line(m.start())), "%r is not allowed in a proof" % word))
     note = _line_counter(stripped)
     for m in NOTE_ATTRIBUTE.finditer(stripped) if "#[" in stripped else ():
         out.append(Finding("proofs", "%s:%d" % (where, note(m.start())),
                            "the attribute %r is not allowed in a proof" % m.group(1)))
-    out += (_assumptions_outside_sections(strip, where) + _lexer_doubts(strip, where)
-            + _file_commands(strip, where, "proofs", "a proof"))
-    return out + scan_wall_clock(text, where, strip=strip)
+    out += (
+        _assumptions_outside_sections(strip, where)
+        + _lexer_doubts(strip, where)
+        + _file_commands(strip, where, "proofs", "a proof")
+        + _module_type_sentences(strip, where)
+    )
+    return out + scan_wall_clock(text, where, strip=strip, doubts=False)
 
 
 # A proof file's licence lines (NOTICE; docs/adding-a-proof.md, requirement 7) open it, in its first HEADER_LINES
@@ -1617,21 +2389,21 @@ _PROJECT_PROOF = re.compile(layout.PROOF_HARNESS_PROJECT_RE + r"/.+\.v$")
 
 def anthropic_targets(root):
     """The fuzz targets, as "<project>/<harness>" (layout.unit_of), whose build record (provenance/PROVENANCE.yaml of
-    the fuzz target's proofs folder, in either layout) lists every one of ANTHROPIC_TEXTS under proofs.texts.  A
-    record that cannot be read counts as naming none; facts.load reports it."""
+    the fuzz target's proofs folder, in either layout) lists every one of ANTHROPIC_TEXTS under proofs.texts.  Each
+    record is read as a file of the tree (_tree_yaml): one it reads nothing of (a symbolic link on its path, a file that
+    is not regular or over its cap, not UTF-8 or no YAML) counts as naming none; facts.load reports it."""
     out = set()
     for top, lay in (("proofs", layout.OLD), ("projects", layout.NEW)):
         base = os.path.join(root, top)
         for p in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             pd = os.path.join(base, p)
             for h in sorted(os.listdir(pd)) if os.path.isdir(pd) else []:
-                path = os.path.join(root, layout.record_path(p, h, lay))
-                if (lay == layout.OLD and "proofs/" + p in layout.NO_PLACE) or not os.path.isfile(path):
+                if lay == layout.OLD and "proofs/" + p in layout.NO_PLACE:
                     continue
-                try:
-                    data = yamlio.load_file(path)
-                except (OSError, yamlio.YamlError):
+                rel = layout.record_path(p, h, lay)
+                if not os.path.lexists(os.path.join(root, rel)):
                     continue
+                data = _tree_yaml(root, rel)
                 pr = data.get("proofs") if isinstance(data, dict) else None
                 texts = pr.get("texts") if isinstance(pr, dict) else None
                 if isinstance(texts, list) and all(t in texts for t in ANTHROPIC_TEXTS):
@@ -1671,17 +2443,21 @@ def _third_party_row(row, at):
 
 def load_third_party(root):
     """({path in the per-project layout (layout.canonical): row of THIRD_PARTY}, the licence findings of the table
-    itself).  A tree without the table has no third-party proof file.  A table that does not load, or is not
-    one mapping whose one key, `files`, is the list of its rows, is a finding and gives no row; a row that is not of its
-    form (_third_party_row), or whose path an earlier row names, in either layout, is a finding that names what is
-    wrong, field by field, and is no row, so its file is held to the rules of any other proof file."""
-    p = os.path.join(root, THIRD_PARTY)
-    if not os.path.isfile(p):
+    itself).  A tree without the table has no third-party proof file.  A table _text does not read (a symbolic link on
+    its path, a file that is not regular or is over its cap), one that does not load, or one that is not one mapping
+    whose one key, `files`, is the list of its rows, is a finding and gives no row; a row that is not of its form
+    (_third_party_row), or whose path an earlier row names, in either layout, is a finding that names what is wrong,
+    field by field, and is no row, so its file is held to the rules of any other proof file."""
+    if not os.path.lexists(os.path.join(root, THIRD_PARTY)):
         return {}, []
     try:
-        with open(p, encoding="utf-8") as f:
-            data = yamlio.load(f.read(), THIRD_PARTY)
-    except (OSError, UnicodeDecodeError, yamlio.YamlError) as e:
+        text = _text(root, THIRD_PARTY, "strict")
+        if text is None:
+            return {}, [Finding("licence", THIRD_PARTY, "the table of third-party proof files is not a regular file of "
+                                                      "the tree of at most %d bytes, so it is not read and gives no "
+                                                      "row" % facts.file_cap(THIRD_PARTY))]
+        data = yamlio.load(text, THIRD_PARTY)
+    except (UnicodeDecodeError, yamlio.YamlError) as e:
         return {}, [Finding("licence", THIRD_PARTY, "the table of third-party proof files does not load: %s" % e)]
     if not isinstance(data, dict) or set(data) != {"files"} or not isinstance(data["files"], list):
         return {}, [Finding("licence", THIRD_PARTY, "the table of third-party proof files is one mapping whose one "
@@ -1708,18 +2484,34 @@ def file_sha256(path, cap):
         return None
 
 
+# The path of the notice that came with the proofs made from Anthropic's bundle, at the root: a key of PINNED_VERBATIM
+# and one of ANTHROPIC_TEXTS.  A build record that lists the notice holds a copy of it in its own LICENSES/.
+_NOTICE = "LICENSES/anthropic-proofs-NOTICE"
+
+
+def _notice_copy(rel):
+    """Whether rel is the notice at _NOTICE or a copy of it: a file named anthropic-proofs-NOTICE whose own folder is
+    named LICENSES, at any depth (a build record's copy, say).  The two names match only in this exact case.  Each such
+    file is held to the pin of _NOTICE (scan_pinned), and no licence-pending entry holds its finding
+    (_settle_pending)."""
+    return rel == _NOTICE or rel.endswith("/" + _NOTICE)
+
+
 def scan_pinned(path, rel):
-    """The licence finding of rel, the file at path, when it is a text of PINNED_VERBATIM whose bytes are not its pin,
-    whatever the other rules find in it.  Any other file has none."""
-    if rel not in PINNED_VERBATIM:
+    """The licence finding of rel, the file at path, when it is a text of PINNED_VERBATIM or a copy of the notice
+    (_notice_copy) and its bytes are not its pin, whatever the other rules find in it.  A copy of the notice is held to
+    the pin of the root's notice, _NOTICE, since its one correct value is those bytes.  Every other path is held only to
+    the pin of its own path.  The message names the pin's key and SHA-256.  Any other file has none."""
+    key = _NOTICE if _notice_copy(rel) else rel
+    if key not in PINNED_VERBATIM:
         return []
     digest = file_sha256(path, facts.file_cap(rel))
-    if digest == PINNED_VERBATIM[rel]:
+    if digest == PINNED_VERBATIM[key]:
         return []
-    return [Finding("licence", rel, "a licence text that lint pins is the bytes of its pin (PINNED_VERBATIM in "
-                                    "tools/oft/lint.py): this file's SHA-256 is %s, the pin's %s "
+    return [Finding("licence", rel, "a licence text that lint pins is the bytes of its pin (the pin of %s in "
+                                    "PINNED_VERBATIM, tools/oft/lint.py): this file's SHA-256 is %s, the pin's %s "
                                     "(docs/adding-a-proof.md, requirement 7)"
-                                    % (digest or "unread", PINNED_VERBATIM[rel]))]
+                                    % (key, digest or "unread", PINNED_VERBATIM[key]))]
 
 
 def third_party_text(row):
@@ -2298,8 +3090,8 @@ def scan_contract(text, where, builds, *, strip=None):
 # The comment's text runs to its `*)`, or to the end of the file when it has none: a `(.*?)\*\)` that can fail
 # backtracks over every start, which on a 5 MiB file with an unclosed `(* Read from:` takes hours rather than the
 # milliseconds this costs.
-READ_FROM = re.compile(r"\(\*\s*Read from:[ \t\r\n]*([^\s()]+)(.*?)(?:\*\)|\Z)", re.S)
-READ_FROM_TWIN = re.compile(r"unstripped twin[ \t\r\n]+sha256[ \t\r\n]+[0-9a-f]{64}")
+READ_FROM = re.compile(rf"\(\*\s*Read from:[{_BLANKS}]*([^\s()]+)(.*?)(?:\*\)|\Z)", re.S)
+READ_FROM_TWIN = re.compile(rf"unstripped twin[{_BLANKS}]+sha256[{_BLANKS}]+[0-9a-f]{{64}}")
 READ_FROM_DIGEST = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{64}(?![0-9A-Fa-f])")
 
 # the rule name of an exempt donor line: not a finding, and not silence either (split_donors, donors_by_unit)
@@ -2426,7 +3218,11 @@ BINARY_OK = tuple("%s/%s" % (d, run) for lay in layout.LAYOUTS
                   for d in (layout.counterexample_dir("*", "*", "*", lay), layout.finding_dir("*", "*", "*", lay))
                   for run in ("input.bin", "control.bin")) + (
     "projects/*/*/proofs/provenance/evidence/mutants/*/input.bin",
-    "projects/*/*/proofs/provenance/evidence/instances/*", "tools/oft/tests/**")
+    "projects/*/*/proofs/provenance/evidence/instances/*", "tools/oft/tests/**",
+    "dev/stream/tests/data/img-overlap-preset/bin/fuzz_preset/fuzz_preset.asan",
+    "dev/stream/tests/data/img-overlap-preset/bin/fuzz_preset/fuzz_preset.asan-ubsan",
+    "dev/stream/tests/data/img-overlap-preset/unstripped/fuzz_preset/fuzz_preset.asan",
+    "dev/stream/tests/data/img-overlap-preset/unstripped/fuzz_preset/fuzz_preset.asan-ubsan")
 NUL_BYTE = "a NUL byte: binary data is a release asset, not a file in git"
 
 
@@ -2436,40 +3232,23 @@ def classifier_programs(tree):
     return {pd.path + "/" + pd.data["classifier"]["elf"]: (pd.data["classifier"]["sha256"], pd.path)
             for pd in tree.proofs.values() if pd.data.get("classifier")}
 
-# the ELF files the tests of oft symbols read (tests/test_symbols.py), small and built as their README.md says: the
-# only ELF files kept in git outside a classifier program its proof.yaml pins (their NUL bytes are under
-# tools/oft/tests/**, which BINARY_OK holds).  The four named ones are the fixtures of revision 3 of the symbol fact
-# (OSSV-591), listed here a pull request before the one that adds them, since pr.yml lints a change by its base's rules
+# This tuple lists the only ELF files kept in git, besides a classifier program that its proof.yaml pins.  check_paths
+# skips the ELF rule for a path listed here and then applies the NUL-byte rule to it, so BINARY_OK allows each path too.
+# A path under tools/oft/tests/fixtures/elf/ is for a small ELF file of the tests of tools/oft, built as the README.md
+# of that directory says; BINARY_OK's tools/oft/tests/** allows it.  A path under
+# dev/stream/tests/data/img-overlap-preset/ is for a fuzz_preset image of record that the stream's overlap test reads;
+# the SHA256SUMS of that directory pins it, and BINARY_OK lists it by exact path.  pr.yml lints a change by its base's
+# rules, so a path goes in here before its file does.
 ELF_FIXTURES = ("tools/oft/tests/fixtures/elf/two.stripped", "tools/oft/tests/fixtures/elf/two.unstripped",
                 "tools/oft/tests/fixtures/elf/computed_goto_global.elf",
                 "tools/oft/tests/fixtures/elf/computed_goto_biased.elf",
                 "tools/oft/tests/fixtures/elf/named.stripped", "tools/oft/tests/fixtures/elf/named.unstripped",
                 "tools/oft/tests/fixtures/elf/named-moved.stripped",
-                "tools/oft/tests/fixtures/elf/named-moved.unstripped")
-# Where a tracked symbolic link is allowed, and nowhere else: the lane tools of dev/stream/, which mirror
-# `cold/tools` on the lane VM path for path and hold links because that directory holds them (the drift check of
-# pull request 666 compares a live path with its lane path directly, so flattening a link breaks the mirror).  It is
-# inside release_tree.INTERNAL, so no release carries it -- and a release is what the rule protects, since the views
-# the gate builds of a released tree refuse a link.  The target must stay inside this directory and name a file
-# git has in its index, and be a file rather than another link: a link that escapes the directory, that dangles,
-# that names a link, or that names itself, is still a finding (496, round 5.2, R5-2, and the review of 669).
-LINKS_ALLOWED = "dev/stream/lane/"
-
-# Where a derived file may be tracked, and nowhere else: the same lane tools, for the reason that
-# scoped the link rule there.  dev/stream/lane/ mirrors `cold/tools` on the lane VM path for path,
-# and the drift check of pull request 666 compares a live path with its lane path directly, so a
-# file the box holds and the lane does not is reported as held by no object -- which is what
-# leaving `twin-controls/C_reac_ctrl_build_asLib.6df2c242679.glob` out would do, after that count
-# first reached zero on 2026-11-01.  That .glob is not a build product nobody meant to commit: the
-# tracked dev/stream/lane/tools/twin-controls/README.md names it as one of the two controls the
-# twin test reads.  The rule stands everywhere else, because what it protects is a released tree
-# and `oft release-tree` cuts this directory whole (release_tree.INTERNAL), so nothing a release
-# carries can reach it (669, and the review of 672).
-#
-# Narrower than it looks: dev/stream's own checker refuses `*.pyc` and a `__pycache__` directory
-# anywhere under it (its tools check's REFUSED_FILE_PATTERNS and REFUSED_DIR_PATTERNS), and
-# `__pycache__` stays a finding here whatever directory it is in.
-DERIVED_ALLOWED = LINKS_ALLOWED
+                "tools/oft/tests/fixtures/elf/named-moved.unstripped",
+                "dev/stream/tests/data/img-overlap-preset/bin/fuzz_preset/fuzz_preset.asan",
+                "dev/stream/tests/data/img-overlap-preset/bin/fuzz_preset/fuzz_preset.asan-ubsan",
+                "dev/stream/tests/data/img-overlap-preset/unstripped/fuzz_preset/fuzz_preset.asan",
+                "dev/stream/tests/data/img-overlap-preset/unstripped/fuzz_preset/fuzz_preset.asan-ubsan")
 DERIVED_FILE = "a derived file (.vo, .hex, .pyc, ...): these are never stored"
 
 
@@ -2477,7 +3256,7 @@ DERIVED_FILE = "a derived file (.vo, .hex, .pyc, ...): these are never stored"
 # nor "there is no index here".  An error that becomes a permission is how a check stops checking: four of them
 # were found in one evening (a manifest blob that would not read scoring as "no manifest", `uv export --frozen`
 # exiting 0 on a stale lock, a file of planted cases under a `main()` nobody called, and a job skipped behind an
-# unrelated red), so a link whose target this cannot check against the index is a finding (the review of 669).
+# unrelated red), so a path that this cannot check against the index is a finding (the review of 669).
 INDEX_UNREADABLE = object()
 
 
@@ -2485,11 +3264,11 @@ def index_files(root):
     """Every path in git's index; None where root is no git checkout; INDEX_UNREADABLE where git could not say.
 
     `walk` lists the untracked files .gitignore does not exclude as well, which is right for "what could be
-    committed" and wrong for "what a link may point at": a link to a file that is on this disk and in nobody's
+    committed" and wrong for "what a provenance line may name": a path that is on this disk and in nobody's
     index passes here and fails in CI, and a check that disagrees with CI teaches people to distrust CI.
 
     The two absences are different and are kept apart.  A tree with no `.git` (a fixture, an unpacked release)
-    has no index to disagree with, and the other conditions still judge the link.  A tree that HAS one and whose
+    has no index to disagree with, and the other conditions still judge the path.  A tree that HAS one and whose
     git will not read it is a question this cannot answer, and the caller refuses rather than allows.
     """
     if not os.path.exists(os.path.join(root, ".git")):
@@ -2517,34 +3296,6 @@ def index_links(root, among):
         if rel in among and meta.startswith("120000 "):
             out.add(rel)
     return out
-
-
-def _link_refusal(full, rel, indexed):
-    """Why the tracked symbolic link `rel` is a finding, or None when it is an allowed lane link.
-
-    `walk` already fails the whole lint where git will not answer, so the INDEX_UNREADABLE branch is the second
-    line rather than the first: this function is also called directly, and a git that fails between the two
-    reads must not become a permission here either.
-    """
-    if not rel.startswith(LINKS_ALLOWED):
-        return "a symbolic link"
-    if indexed is INDEX_UNREADABLE:
-        return "a symbolic link whose target could not be checked against git's index"
-    leaves = "a symbolic link whose target leaves %s or is no file of the index" % LINKS_ALLOWED
-    target = os.readlink(full)
-    if os.path.isabs(target):
-        return leaves
-    dest = os.path.normpath(os.path.join(os.path.dirname(rel), target))
-    if not dest.startswith(LINKS_ALLOWED) or (indexed is not None and dest not in indexed):
-        return leaves
-    whole = os.path.join(os.path.dirname(full), target)
-    if not os.path.lexists(whole):
-        return leaves   # a name the tree does not hold, whether or not git has an index here
-    # and a file, not another link: `dest in indexed` is true of a link too, so without this a lane link may name
-    # another one, or itself, and a cycle reads as "names a file" (the review of 669, N2)
-    if os.path.islink(whole) or not os.path.isfile(whole):
-        return "a symbolic link whose target is not a regular file of %s" % LINKS_ALLOWED
-    return None
 
 
 # Hand-written files that only lint judges, kept here rather than in paths.TABLE because paths.py is part of the
@@ -2589,9 +3340,6 @@ def _link_refusal(full, rel, indexed):
 # that limit: each holds one step's run text byte for byte, and the step's whole `run:` calls it from the commit the
 # workflow runs from.  Here first, since pr.yml lints a change by its base's rules.  Each is named by its exact path, so
 # a new file in .github/scripts/ has no class until a change names it; a release carries them, as it carries pr.yml.
-# One script there is internal (LINT_ONLY_INTERNAL, below), so this list does not name it: the script of the step of the
-# stream_tools job that fetches the blobs the job's tests read, which holds the ids of two internal commits.  No release
-# carries it.
 # And the four scripts of pr.yml's unread_tables job, which OSSV-299's R6 adds with the job (pull request #3566):
 # unread-tables-touched.sh, unread-tables-overlay.sh, unread-tables-install.sh and unread-tables-ratchet.sh, each the
 # run text of one of the job's steps, as OSSV-299's R10 asks of a body over 10 lines.  Here first, for the same reason.
@@ -2701,7 +3449,7 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/scripts/pr/lps-pin-no-project-models.sh",
                   ".github/scripts/pr/lps-pin-opam-packages.sh",
                   ".github/scripts/pr/lps-pin-theories.sh",
-                  ".github/scripts/pr/farm-tests-pytest.sh",
+                  ".github/scripts/pr/cluster-tests-pytest.sh",
                   ".github/scripts/pr/corpus-rows-history.sh",
                   ".github/scripts/pr/corpus-rows-checker.sh",
                   ".github/scripts/pr/rekey-rekey.sh",
@@ -2764,11 +3512,6 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # .github/workflows/rocq-release.yml, the release test of the shared Rocq build service (OSSV-299) on the service's
 # test instance, the one workflow whose token the service's release-test account accepts (INFRA-4207).  `oft check`
 # does not open it, so no release carries it.
-# The two files of the CI reviewer, which the pull request of Dispatch issue OSSV-774 adds:
-# .github/workflows/ci-review.yaml, the caller that runs agent-infra's CI reviewer on each pull request that Legion does
-# not run, and .github/ci-review.md, the rules file that holds this repository's own check for that reviewer.
-# `oft check` opens neither.  No release carries them, because the public repository can use neither: the caller calls a
-# workflow of agent-infra, and the rules file holds this repository's own check for agent-infra's CI reviewer.
 # .github/workflows/platform-release.yml, which the pull request of Dispatch issue OSSV-838 adds: the release workflow
 # of this repository, which makes each platform release from this repository's main.  It is here first, since
 # pr.yml lints a change by its base's rules.  It never ships: only this repository makes a release, as with
@@ -2793,19 +3536,21 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # .github/README.md, the page GitHub shows on this repository's front page in place of the root README.md, which
 # OSSV-668 stops committing: here first, since pr.yml lints a change by its base's rules.  It is internal, so the cut
 # removes it, and a release's front page is its own rendered README.md.  It is named by its exact path.
-# .github/workflows/candidate.yml, the workflow that makes a release candidate at each push to this repository's main
-# (Dispatch issue OSSV-892), which no check opens and no release carries: here first, since pr.yml lints a change by
-# its base's rules, and the cut removes it too.
+# .github/actions/arc-check/action.yml and .github/actions/arc-check/arc-check.sh, the two files of the internal local
+# action: it runs a proof check of verdicts.yml and rocq-dev.yml on agent-infra's ARC runner scale set
+# linux-14cpu-ephemeral under runc, since the checker needs a 2 GiB stack, which gVisor does not give.  They are here
+# first, since pr.yml lints a change by its base's rules.  Each is named by its exact path, so a neighbour gets no
+# class.  No release carries them, so the cut removes them too.
+# .github/workflows/candidate.yml, the workflow that runs the release checks of a pull request into this repository's
+# main (Dispatch issue OSSV-892), which no check opens and no release carries: here first, since pr.yml lints a change
+# by its base's rules, and the cut removes it too.
 # .github/actions/check-route/action.yml, the internal local action that the pull request of Dispatch issue OSSV-1011
 # adds: it holds the route of the proof checks of a pull request and calls agent-infra's action, which the public
 # repository cannot use.  It is here first, since pr.yml lints a change by its base's rules.  It is named by its exact
 # path, so a neighbour gets no class.  No release carries it, so the cut removes it too.
-# .github/scripts/pr/stream-tools-test-blobs.sh, the script of the step of pr.yml's stream_tools job that fetches the
-# blobs the job's tests read: it holds the full ids of two internal commits, so the release gate's check of commits
-# refuses a release that carries it.  Only the internal stream_tools job uses it, and pr.yml runs that step only where
-# the base holds the script (the step's `if:` ends in hashFiles of that path), so on public main the step is skipped.
-# It is not in LINT_ONLY_HAND with the other scripts of pr.yml's steps, so lint reads it for secrets alone, and the cut
-# removes it.  It is the last entry here.
+# .github/workflows/branch-references.yml, the last entry here, scans every branch and cross-repository pull request
+# head for committed file references to candidate branches of OSSV branch cleanup.  Only
+# this repository runs it, so no release carries it and the cut removes it too.
 # .github/workflows/search-rows.yml, the first entry, publishes the search rows of main's commits with this
 # repository's own account (OSSV-464): only this repository publishes them, so the cut removes it too.
 LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
@@ -2818,13 +3563,13 @@ LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
                       ".github/workflows/repo-pairs-ready.yml", ".github/workflows/public-projection.yml",
                       ".github/workflows/public-scan.yml", ".github/workflows/release-pull-request.yml", ".public/**",
                       ".github/workflows/rocq-release.yml",
-                      ".github/workflows/ci-review.yaml", ".github/ci-review.md",
                       ".github/workflows/platform-release.yml", ".github/workflows/held-refscan.yml",
                       ".github/workflows/held-content-private.yml", ".github/workflows/verdicts.yml",
                       ".github/workflows/rocq-dev.yml", ".github/workflows/dequeued.yml",
                       ".github/workflows/enroll-push.yml", ".github/README.md",
+                      ".github/actions/arc-check/action.yml", ".github/actions/arc-check/arc-check.sh",
                       ".github/workflows/candidate.yml", ".github/actions/check-route/action.yml",
-                      ".github/scripts/pr/stream-tools-test-blobs.sh")
+                      ".github/workflows/branch-references.yml")
 
 
 def classify_path(rel):
@@ -2857,15 +3602,15 @@ def is_internal(rel):
 
 
 def _secret_only(rel):
-    """Whether the per-file text rules read rel for secrets alone (scan_internal_secrets): an internal path
-    (is_internal), which no release carries, where dev/stream/bin/ holds the publishing scanner's needles, host paths
-    and addresses on purpose.  The directories the cut removes whose files keep a row of their own
-    (paths.INTERNAL_DIRS) are read as those rows say: dev/stream/ by internal_only, docs/reference/ and changes/ by
-    every rule."""
+    """Whether the per-file text rules read rel for secrets alone, and cluster-word as every other text file
+    (scan_internal_secrets): an internal path (is_internal), which no release carries, where dev/stream/bin/ holds the
+    publishing scanner's needles, host paths and addresses on purpose.  The directories the cut removes whose files
+    keep a row of their own (paths.INTERNAL_DIRS) are read as those rows say: dev/stream/ by internal_only,
+    docs/reference/ and changes/ by every rule."""
     return is_internal(rel) and not rel.startswith(paths.INTERNAL_DIRS)
 
 
-def check_paths(tree, files, unread=(), links=None, *, jobs=1, read=None):
+def check_paths(tree, files, unread=(), links=None, internal_tree=False, *, jobs=1, read=None):
     """paths, path by path: each file's name, and the bytes of each file on disk.  unread: the tracked files a sparse
     checkout leaves off disk (left_out).  Their names are judged as every other file's (pattern, project, harness,
     statement), so a stray path under a proof library still fails; their bytes are not read, and a symbolic link
@@ -2877,35 +3622,29 @@ def check_paths(tree, files, unread=(), links=None, *, jobs=1, read=None):
     the per-file rules read a path (_run's read: under --changed-only, the files that differ from its BASE, or every
     file), or None for every path.  Each path gets its name checks (a derived file's too, which reads the name alone, on
     each path that is a regular file on disk), and its bytes are read where read admits it, and for each path under
-    LINKS_ALLOWED, since a lane link's verdict reads its target, and each path under the classifier/ folder of a
-    directory whose proof.yaml read admits (one the change deletes too), since that file says whether the path is the
-    program it pins (classifier.elf, which is always under classifier/: schemas/proof.yaml), whose SHA-256 it then
-    checks, or an ELF file or a NUL byte no proof pins.  Under --changed-only the byte checks so read every path under
-    dev/stream/lane/ and each path under the classifier/ folder of a changed proof.yaml, not only the scope; that is
+    the classifier/ folder of a directory whose proof.yaml read admits (one the change deletes too), since that file
+    says whether the path is the program it pins (classifier.elf, which is always under classifier/:
+    schemas/proof.yaml), whose SHA-256 it then checks, or an ELF file or a NUL byte no proof pins.  Under --changed-only
+    the byte checks so read each path under the classifier/ folder of a changed proof.yaml, not only the scope; that is
     wider than the "only" of Dispatch issue OSSV-1032's spec, so no verdict is lost, and its plan's W2 chose it.  So
     --changed-only may leave the bytes of an unchanged file unread, which is sound since a lint of the whole tree reads
     every byte in every merge group (pr.yml's whole_tree_lint, pull request #2869, which its required job judges;
     decision 3 of Dispatch issue OSSV-1029).  jobs: the processes that judge the paths (forked_map); the findings, in
     the order of the paths, do not depend on it.  Each finding names its path, so a run gives it to the part of that
     path's project (project_of).  The rules over every name of the tree are check_tree_paths', and the size of each
-    proof folder is check_proof_folders'."""
+    proof folder is check_proof_folders'.  internal_tree: whether the tree is the internal one (it has PUBLISH_DIR),
+    where cluster-word judges the name of each of these paths (cluster_word_name), whatever read admits and a left-out
+    one too: so a --changed-only run judges every name."""
     programs = classifier_programs(tree)
     unread = {rel for rel in unread if not paths.ignored(rel)}
     links = index_links(tree.path(""), unread) if links is None else links
     rels = sorted(set(files) | unread)
-    # git's index, read here before the workers fork, where a path whose bytes are read is under LINKS_ALLOWED: there
-    # alone _link_refusal reads it, and each link then reads the same one.  Those paths sort together, from
-    # LINKS_ALLOWED on.
-    lane = bisect.bisect_left(rels, LINKS_ALLOWED)
-    while lane < len(rels) and rels[lane] in unread and rels[lane].startswith(LINKS_ALLOWED):
-        lane += 1
-    indexed = index_files(tree.path("")) if lane < len(rels) and rels[lane].startswith(LINKS_ALLOWED) else None
     # the files the patch entries of each project name, in its patches folder (facts.Project.patch_path), as needed:
     # each process fills its own
     entry_files = {}
 
     def bytes_read(rel):
-        if read is None or rel.startswith(LINKS_ALLOWED) or read(rel):
+        if read is None or read(rel):
             return True
         # a path under the classifier/ folder of a directory whose proof.yaml read admits, a deleted one too: every
         # program a proof.yaml pins is such a path (a classifier.elf with a `.`, a `..` or an empty part names no path
@@ -2921,7 +3660,7 @@ def check_paths(tree, files, unread=(), links=None, *, jobs=1, read=None):
         """Whether rel names a derived file where none may be: a check of the name alone, so check_paths gives it to
         every path that is a regular file on disk, read admits its bytes or not (every path keeps its name checks:
         decision D-A of Dispatch issue OSSV-1032, condition 1)."""
-        return rel.endswith(DERIVED_SUFFIXES) and not rel.startswith(DERIVED_ALLOWED) or "__pycache__" in rel.split("/")
+        return rel.endswith(DERIVED_SUFFIXES) or "__pycache__" in rel.split("/")
 
     def one(rel):
         """The findings of the path rel, in their order."""
@@ -2931,6 +3670,8 @@ def check_paths(tree, files, unread=(), links=None, *, jobs=1, read=None):
             # (pr.yml, check_changes, oft plan) holds it in that form: no path pattern can judge it
             out.append(Finding("paths", rel, "a name with a '\"', a '\\' or a control character"))
             return out
+        if internal_tree:
+            out += cluster_word_name(rel)
         if os.path.basename(rel) == ".gitattributes" and rel != ".gitattributes":
             # It sets how git checks out the files under it, so their bytes on disk, which the text rules read, can
             # differ from their blobs (a working-tree-encoding hides a file's text).  The top one alone is allowed, and
@@ -2984,9 +3725,7 @@ def check_paths(tree, files, unread=(), links=None, *, jobs=1, read=None):
         full = tree.path(rel)
         st = os.lstat(full)
         if stat.S_ISLNK(st.st_mode):
-            refusal = _link_refusal(full, rel, indexed)
-            if refusal is not None:
-                out.append(Finding("paths", rel, refusal))
+            out.append(Finding("paths", rel, "a symbolic link"))
             return out
         if not stat.S_ISREG(st.st_mode):
             out.append(Finding("paths", rel, "not a regular file"))
@@ -3511,6 +4250,8 @@ PIN = ("file", "bytes", "sha256")
 STATIC_ASAN = "https://github.com/theorem-labs/static-asan"
 DOCKERFILE = "toolchain/checker.Dockerfile"
 LPS_PATHS = "toolchain/lps-core.paths"
+# the models a checker image may be built from, as the tree being linted holds them (model.py reads the running tools')
+MODEL_YAML = "tools/oft/model.yaml"
 
 
 def record_units(tree):
@@ -4079,7 +4820,7 @@ def check_enrolled(tree, projects=None):
 MODEL_SPELLING = re.compile(r"model|semantic|checker|lps|image", re.IGNORECASE)
 
 
-def check_model_field(tree):
+def check_model_field(tree, release=False):
     """model-field: a project names its own model and checker in its project.yaml, and a harness its own in its
     harness.yaml (tools/oft/unitmodel.py), only in the form OSSV-292's spec v33 (part 7) fixes.  Any project, public or
     private, and any harness may (OSSV-775, R1), and a release keeps the blocks of each file it publishes while their
@@ -4092,22 +4833,35 @@ def check_model_field(tree):
     hold is a line of its text that is `semantics:` or `images:` and nothing else: no quote, no escape, no flow
     mapping, so that the plain line is the one spelling of a block key, and the resolver, which parses a harness.yaml
     only when its bytes hold the name of a block, misses no block this rule passes (OSSV-775 plan, D4).  In a
-    harness.yaml the two blocks are the file's last top-level entries (OSSV-775 plan, D1), so that the key and the view
-    of each sibling, which hold the file less its blocks (unitmodel.strip_model), cut them as whole lines, and
+    harness.yaml the two blocks are the file's last top-level entries (OSSV-775 plan, D1), so that the key and the
+    view of each sibling, which hold the file less its blocks (unitmodel.strip_model), cut them as whole lines, and
     strip_model, given the file's text with no line break translated, cuts them: a file it refuses (a line break other
     than \\n and \\r\\n, a kept block scalar just above the blocks, ...) would leave every sibling with no key and no
     view, so its refusal is this rule's finding.  A project.yaml holds its blocks where the enrollment writes them
     (tools/enroll/facts.py), since no key cuts one.  A top-level key the schema does not list whose name reads as a
     model's (MODEL_SPELLING: `model:`, `checker:`, `lps_commit:`, ...) is refused naming the form, so that it is read
     as the model it tried to name and not as an unknown key alone.  A file the schema refused is read here from its
-    file, since the loader keeps none of it.  The resolver's refusal of a file the loader judged is the loader's
-    (facts.load records it, a schema finding), so this rule does not say it again; the loader judges a harness.yaml
-    only when its project.yaml resolves, so this rule says the refusal of any other.  Each finding names the file."""
+    file (_facts_text, as _text reads it), since the loader keeps none of it.  The resolver's refusal of a file the
+    loader judged is the loader's (facts.load records it, a schema finding), so this rule does not say it again; the
+    loader judges a harness.yaml only when its project.yaml resolves, so this rule says the refusal of any other.
+
+    A project.yaml's own images block, and a harness.yaml's alike, may hold images.checker_build, the record of its
+    checker's build from Theorem's fork of Rocq in release.yaml's form (OSSV-135; the two schemas hold copies of
+    release.yaml's definition); unitmodel.py gives no record, so this rule reads it from the block's data
+    (_OwnRecords), a harness.yaml's as a project.yaml's.  Each value the record copies is the value it copies, by
+    check_fork_build's rule (fork_build_pairs, the defaults of the Dockerfile with release alone), and its model's are
+    the file's own (_own_record_findings).  A project's or a harness's own checker is a fork build with its record
+    exactly when release.yaml's is: from the switch to the fork's Rocq, when release.yaml holds a record, a block with
+    none is refused; before it, a block with one is refused, since no period has two checkers deciding a verdict.  And
+    one checker image has one record: a block that names release.yaml's checker, or an earlier file's, with another
+    record is refused naming both files, since CI keys a checker's record by its digest.  Each finding names the
+    file."""
     out = []
     try:
         name = unitmodel.resolve(tree.release).semantics["name"]
     except unitmodel.UnitModelError:
         name = None   # the schema rule says what release.yaml lacks
+    records = _OwnRecords(tree, release)
     pdir = tree.path("projects")
     for p in sorted(os.listdir(pdir)) if os.path.isdir(pdir) else []:
         proj = tree.projects.get(p)
@@ -4118,22 +4872,23 @@ def check_model_field(tree):
             except unitmodel.UnitModelError:
                 judged = False
         out += _model_field(tree, "project", "projects/%s/project.yaml" % p, None if proj is None else proj.data,
-                            proj is not None, name)
+                            proj is not None, name, records)
         hdir = os.path.join(pdir, p)
         for h in sorted(os.listdir(hdir)) if os.path.isdir(hdir) else []:
-            if h in layout.NOT_A_HARNESS:
+            if h in layout.NOT_A_HARNESS or not os.path.isdir(os.path.join(hdir, h)):
                 continue
             har = proj.harnesses.get(h) if proj is not None else None
             out += _model_field(tree, "harness", "projects/%s/%s/harness.yaml" % (p, h),
-                                None if har is None else har.data, har is not None and judged, name)
+                                None if har is None else har.data, har is not None and judged, name, records)
     return out
 
 
-def _model_field(tree, owner, where, data, recorded, name):
+def _model_field(tree, owner, where, data, recorded, name, records):
     """check_model_field's findings on where, a project.yaml or a harness.yaml (owner "project" or "harness"): data is
     what the loader kept of it, or None for a file it kept nothing of, which is read here (none for a file that is not
     there); recorded, whether the loader recorded the resolver's refusal of it; name, release.yaml's semantics.name, or
-    None when release.yaml names no model."""
+    None when release.yaml names no model; records, the lint's _OwnRecords, which holds the block's
+    images.checker_build."""
     text = None
     if data is None:
         text = _facts_text(tree, where)
@@ -4193,17 +4948,113 @@ def _model_field(tree, owner, where, data, recorded, name):
         out.append(Finding("model-field", where, "images.checker is %.120r, no checker images.yml pushes: write "
                            "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>, the checker built "
                            "at semantics.commit, by digest" % (m.checker,)))
+    out += records.findings(owner, where, m, data["images"].get("checker_build"))
     return out
+
+
+class _OwnRecords:
+    """What model-field holds the images.checker_build of each own block to, across the files of one lint: fork,
+    release.yaml's record, or None before the switch to the fork's Rocq; first, {checker: (the first file that names it
+    with a record, release.yaml before every other file, that record)}; and sources, the tree's model.yaml
+    (_model_lines) and, with release, its Dockerfile, read when a record first needs them."""
+
+    def __init__(self, tree, release):
+        images = _mapping(_mapping(tree.release).get("images"))
+        self.fork = images.get("checker_build") if isinstance(images.get("checker_build"), dict) else None
+        self.first = {}
+        if self.fork is not None and isinstance(images.get("checker"), str):
+            self.first[images["checker"]] = ("release.yaml", self.fork)
+        self.tree, self.release, self.sources = tree, release, None
+
+    def findings(self, owner, where, m, record):
+        """model-field's findings on where, the file of owner ("project" or "harness") whose blocks name the model m,
+        of record, its images.checker_build, or None when its images holds none."""
+        out = []
+        if record is None:
+            if self.fork is not None:
+                out.append(Finding("model-field", where, "images holds no checker_build, and release.yaml's checker is "
+                                   "a build of Theorem's fork of Rocq with its record: from the switch to the fork, a "
+                                   "%s's own checker is a fork build too, with its record, so name the fork checker "
+                                   "images.yml built at semantics.commit and copy the record its run printed into "
+                                   "images.checker_build" % owner))
+            return out
+        if self.fork is None:
+            out.append(Finding("model-field", where, "images.checker_build records a build of the checker from "
+                               "Theorem's fork of Rocq, and release.yaml holds no such record: a %s's own checker is "
+                               "a fork build only from the switch to the fork, when release.yaml's is one too, since "
+                               "no period has two checkers deciding a verdict, so until then name the stock checker "
+                               "images.yml built at semantics.commit, with no checker_build" % owner))
+        if not isinstance(record, dict):
+            return out   # the schema rule says what it is
+        if self.sources is None:
+            self.sources = _model_lines(self.tree), (_text(self.tree.root, DOCKERFILE) or "") if self.release else ""
+        lines, dockerfile = self.sources
+        out += _own_record_findings(self.tree, owner, where, m.commit, record, lines, dockerfile, self.release)
+        first, theirs = self.first.setdefault(m.checker, (where, record))
+        if theirs != record:
+            out.append(Finding("model-field", where, "images.checker %s is %s's too, with another "
+                               "images.checker_build: one checker image has one record, so name the checker this "
+                               "record describes, or give it %s's record" % (m.checker, first, first)))
+        return out
+
+
+def _model_lines(tree):
+    """The tree's own tools/oft/model.yaml (MODEL_YAML) as data (_text), or None where it is missing, unreadable or no
+    YAML: the lines a project's or a harness's own model is one of, as the tree being linted holds them, and not as
+    the running tools' (model.load)."""
+    text = _text(tree.root, MODEL_YAML)
+    try:
+        return None if text is None else yamlio.load(text, MODEL_YAML)
+    except yamlio.YamlError:
+        return None
+
+
+def _own_record_findings(tree, owner, where, commit, record, lines, dockerfile, release):
+    """model-field's findings, on where, of the record of the own checker of owner ("project" or "harness"; record,
+    its images.checker_build) at the model commit commit: fork_build_pairs, with the file's sources for the model.  Its
+    model's commit is commit, its semantics.commit; its pathspecs and its hash are those of the line of lines
+    (_model_lines) whose commit is commit (model.line_named), the line images.yml builds the checker from.  A `cut:`
+    file of that line is read by model.cut_pathspecs with _text, and a cut that is no relative path inside the tree,
+    or a file _text does not read, is no cut: one finding that names the commit and none of the file's text.  So is a
+    commit on no line, or a line whose cut is package/, which no checker is built from, and then the record's
+    pathspecs and hash are held to nothing.  A project or a harness has no rocq.version, so rocq.opam_version is held
+    to nothing either."""
+    out, sources = [], [("commit", "semantics.commit", commit)]
+    line = model.line_named(commit, lines)
+    if line is None:
+        out.append(Finding("model-field", where, "semantics.commit %s is the commit of no line of %s, so "
+                           "images.checker_build.contexts.lps copies the pathspecs and the hash of no model images.yml "
+                           "builds a checker from: a %s names only a model that file carries"
+                           % (commit, MODEL_YAML, owner)))
+    else:
+        try:
+            specs = model.cut_pathspecs(line, tree.root, read=functools.partial(_text, tree.root))
+        except (model.ModelError, KeyError, TypeError) as e:
+            out.append(Finding("model-field", where, "the line of %s for semantics.commit %s has no cut this lint can "
+                               "read (%s), so images.checker_build.contexts.lps copies the pathspecs of no cut"
+                               % (MODEL_YAML, commit, e)))
+        else:
+            if specs is None:
+                out.append(Finding("model-field", where, "the line of %s for semantics.commit %s cuts package/, which "
+                                   "no fork checker is built from: images.yml builds a %s's checker from the "
+                                   "pathspecs of its line, which images.checker_build.contexts.lps copies"
+                                   % (MODEL_YAML, commit, owner)))
+            else:
+                of_line = "the %s of the line of " + MODEL_YAML + " for semantics.commit"
+                sources += [("paths", of_line % "pathspecs", specs),
+                            ("tree_sha256", of_line % "sha256", line.get("sha256"))]
+    return out + _copies("model-field", where, fork_build_pairs(record, sources, dockerfile, release=release))
 
 
 def _facts_text(tree, rel, newline=None):
     """The text of the facts file rel, its line breaks read as open's newline says (None: each \\r\\n and lone \\r is
-    read as \\n; "": none is translated), or None when there is no such file or it cannot be read as UTF-8 (the schema
-    rule says why)."""
+    read as \\n, facts.text_mode; "": none is translated), or None when facts.read_tree_file reads nothing (a symbolic
+    link on its path, a file that is not regular or over its cap, no such file) or it cannot be read as UTF-8 (the
+    schema rule says why)."""
     try:
-        with open(tree.path(rel), encoding="utf-8", newline=newline) as f:
-            return f.read()
-    except (OSError, UnicodeDecodeError):
+        data = facts.read_tree_file(tree.root, rel)
+        return data.decode("utf-8") if newline == "" else facts.text_mode(data)
+    except (facts.BoundedFileError, UnicodeDecodeError):
         return None
 
 
@@ -4411,6 +5262,952 @@ def check_model_import(tree, files, scope=None, jobs=1):
     return [f for found in forked_map(judge, to_read, jobs) for f in found]
 
 
+# What the licence lines of a proof file say about the fuzz targets it was made from (OSSV-289, R1): a path that begins
+# with the proofs folder of a fuzz target, in either layout, and is no part of a longer path: no character of a name or
+# a slash before it, so `lib/proofs/p/h/` and `xprojects/p/h/proofs/` name none.  Groups 1 and 2 are the project and the
+# harness of the old layout's form, 3 and 4 those of the new layout's.
+_NAME = r"[\w.+-]+"
+_NAMES_PROOFS = re.compile(r"(?<![\w.+/-])(?:proofs/(%s)/(%s)/|projects/(%s)/(%s)/proofs/)" % ((_NAME,) * 4))
+_HARNESS_YAML = re.compile(r"projects/([^/]+)/([^/]+)/harness\.yaml")
+
+
+def _fuzz_targets(files):
+    """The fuzz targets of the tree, as "<project>/<harness>": each folder projects/<project>/<harness>/ with a
+    harness.yaml among files."""
+    return {"%s/%s" % m.groups() for m in (_HARNESS_YAML.fullmatch(rel) for rel in files
+                                           if rel.endswith("/harness.yaml")) if m}
+
+
+def _head_bytes(data, lines):
+    """The first `lines` lines of data, without the last line end: data up to its `lines`-th line feed, or all of it
+    when it holds fewer.  The bytes after the head are not copied."""
+    end = -1
+    for _ in range(lines):
+        end = data.find(b"\n", end + 1)
+        if end < 0:
+            return data
+    return data[:end]
+
+
+def read_head(path, cap):
+    """The first HEADER_LINES lines of the file at path, cut and decoded as scan_licence cuts and decodes its head, or
+    None where read_text gives None: a binary file, or one that is not a regular file of at most cap bytes
+    (check_paths reports a link, a special file or a file over its cap, so none is followed here).  Only the head is
+    read: a proof file can hold megabytes, and a whole tree holds about 310,000 of them.  The bytes come from os.read
+    on the descriptor open_bounded gives, with no buffered file object: a system call costs most of the time of a read
+    here."""
+    try:
+        fd = facts.open_bounded(path, cap)
+    except facts.BoundedFileError:
+        return None
+    try:
+        data = os.read(fd, 8192)
+        if b"\0" in data:   # the bytes read_text looks at for a NUL
+            return None
+        chunks, newlines = [data], data.count(b"\n")
+        while data and newlines < HEADER_LINES:   # a head of long lines: read on to its last line
+            data = os.read(fd, 65536)
+            chunks.append(data)
+            newlines += data.count(b"\n")
+    finally:
+        os.close(fd)
+    return _head_bytes(b"".join(chunks), HEADER_LINES).decode("utf-8", errors="replace")
+
+
+def _record_sources(tree, where):
+    """(the string items of proofs.sources, whether proofs.sources is absent or a list of strings) of the build record
+    at where, or None for a record that is not judged: one that does not load, or that has no `proofs:` mapping (the
+    schema and records rules say what is wrong with it).  A proofs.sources that is no list has no items."""
+    record = _read_record(tree, where)
+    proofs = record.get("proofs") if record is not None else None
+    if not isinstance(proofs, dict):
+        return None
+    sources = proofs.get("sources", [])
+    if not isinstance(sources, list):
+        return [], False
+    items = [s for s in sources if isinstance(s, str)]
+    return items, len(items) == len(sources)
+
+
+def _holds(entry, name):
+    """Whether the text of an entry of proofs.sources holds the fuzz target `name` as a whole name: with no character
+    of a name on either side.  A slash is a boundary, so an entry that gives the proofs folder's path holds the name,
+    and a longer name (zlib/api-driver-two) does not hold a shorter one (zlib/api-driver)."""
+    return re.search(r"(?<![\w.+-])%s(?![\w.+-])" % re.escape(name), entry) is not None
+
+
+SOURCES_RULE = "sources"
+
+
+def check_sources(tree, files, scope=None, pr_kind=None, jobs=1, taken=frozenset()):
+    """sources (R1 and R2 of OSSV-289): the build record of a fuzz target names, in an entry of its proofs.sources,
+    each other fuzz target that a proof file of its own names, and its proofs.sources is a list of strings.  A proof
+    file names the fuzz target <project>/<harness> (a folder projects/<project>/<harness>/ with a harness.yaml among
+    files) when its first HEADER_LINES lines hold Anthropic's copyright line, as the licence rule writes it
+    (_ANTHROPIC_COPYRIGHT), and a path that begins with proofs/<project>/<harness>/ or
+    projects/<project>/<harness>/proofs/, whatever word comes before it (_NAMES_PROOFS).  An entry holds the name
+    when it stands in the entry whole (_holds).  Only the string items of proofs.sources count: a name in
+    proofs.origin, in proofs.modified or in a YAML comment does not.
+
+    The findings are on the build record (their `where`): one for each pair of a record and a fuzz target that no
+    entry holds, which names the fuzz target and the first file, in sorted order, that names it; and one for a
+    proofs.sources that is no list of strings (a string, or a list with a mapping in it), whose pairs are judged
+    against its string items.  The record of a file is its own fuzz target's, in the file's own layout, so a file that
+    `oft port-layout` moved is judged by the record next to it; a path of the file's own fuzz target, in either layout,
+    is not counted, while the file's other paths are (layout.unit_of).  A record that does not load, or has no `proofs:`
+    mapping, is not judged (_record_sources).
+
+    pr_kind "contributor", a pull request from outside, gives no finding and reads no file: the maintainer writes the
+    build record before the merge, and the licence rule does not read the build record in that kind either.  Any other
+    kind runs the rule, a merge queue group and a push (which pr.yml lints as kind "release") among them.
+
+    taken: the fuzz targets, "<project>/<harness>", whose folder a release took from the public repository: a held
+    project's, each kept unit, whose model is not public, and each unit that a platform release leaves out
+    (--exclude-unit), but the held entries and each unit whose proofs folder a platform release takes from the internal
+    tree (--held-proofs-from-source) (read_taken; _run gives the set in a tree with no tools/publish/ alone, else it is
+    empty).  Their files are public main's copies, which this rule did not judge.  A
+    proof file of a taken fuzz target names nothing, and the build record of a taken fuzz target is not judged, neither
+    its pairs nor its shape.  A proof file of another fuzz target that names a taken fuzz target is judged as before.
+
+    Cheap on a whole tree: each proof file is read as far as its head only (read_head), on up to jobs processes
+    (forked_map), and the findings come back in the order of the files, so they do not depend on jobs.  With jobs None
+    (a run that --jobs does not name: _run), the rule chooses the number from the proof files that it reads, as
+    check_held does: default_jobs() for PARALLEL_FILES files or more, else 1.  scope: the proof files that are read, the
+    per-file rules' scope of a --changed-only run (_run), or None for every one.  A run with a scope has no changed
+    build record and no changed harness.yaml (read_by_every_verdict makes such a change read every file), so the shape
+    of a record is judged only in a run that reads every file, and, under a scope, for the records of the pairs that it
+    finds."""
+    if pr_kind == "contributor":
+        return []
+    targets = _fuzz_targets(files)
+
+    def names(rel):
+        """The fuzz targets, other than rel's own, that rel names."""
+        head = read_head(tree.path(rel), facts.file_cap(rel))
+        if head is None or "proofs/" not in head or _ANTHROPIC_COPYRIGHT.search(head) is None:
+            return ()
+        named = {"%s/%s" % ((m[1], m[2]) if m[1] else (m[3], m[4])) for m in _NAMES_PROOFS.finditer(head)}
+        return tuple(sorted((named & targets) - {layout.unit_of(rel)}))
+
+    to_read = sorted(rel for rel in files if proof_rocq(rel) and (scope is None or rel in scope))
+    if taken:
+        to_read = [rel for rel in to_read if layout.unit_of(rel) not in taken]
+    jobs = jobs or (default_jobs() if len(to_read) >= PARALLEL_FILES else 1)
+    pairs = {}   # build record -> {fuzz target: the first file that names it}
+    for rel, named in zip(to_read, forked_map(names, to_read, jobs)):
+        unit = layout.unit_of(rel) if named else None
+        if unit is not None:
+            record = layout.record_path(*unit.split("/"), layout.of_path(rel))
+            for target in named:
+                pairs.setdefault(record, {}).setdefault(target, rel)
+    records = set(pairs)
+    if scope is None:
+        records |= {rel for rel in files if rel.endswith("/PROVENANCE.yaml") and _BUILD_RECORD.match(rel)}
+    if taken:
+        records = {rel for rel in records if layout.unit_of(rel) not in taken}
+    out = []
+    for record in sorted(records):
+        judged = _record_sources(tree, record)
+        if judged is None:
+            continue
+        items, shaped = judged
+        if not shaped:
+            out.append(Finding(SOURCES_RULE, record, "proofs.sources is not a list of strings: write it as a list "
+                                                     "and each entry as a string. Only the string entries count."))
+        for target, rel in sorted(pairs.get(record, {}).items()):
+            if not any(_holds(item, target) for item in items):
+                out.append(Finding(SOURCES_RULE, record, "%s holds Anthropic's copyright line and a path of the fuzz "
+                                                         "target %s in its first %d lines. No entry of "
+                                                         "proofs.sources holds the whole name of this fuzz target. "
+                                                         "Add an entry that names it."
+                                                         % (rel, target, HEADER_LINES)))
+    return out
+
+
+# --------------------------------------------------------------- provenance-path (OSSV-289, R7)
+
+# The words of a provenance line: its verb, and the next word, which names a path or does not.
+PROVENANCE_WORDS = re.compile(r"(?i)\b(?:copied|relocated|ported|made) from[ \t]+(\S+)")
+# What a word may end with that its path does not hold, removed from the end again and again until none is left: `'s`,
+# `:<n>` or `:<n>-<m>` of decimal digits, or one of `.,;:)`.  The pattern is written backwards.  _strip_word matches it
+# on the word reversed, each match at the end of the last, so its time is linear in the length of the word.  A run of
+# the one-character endings is one match, which removes what one match for each would remove.
+_WORD_END = re.compile(r"s'|[.,;:)]+|(?:[0-9]+-)?[0-9]+:")
+# The word after the word of a match of PROVENANCE_WORDS, matched at the end of the match: the first word that
+# str.split gives of the rest of the line (\s is the white space of str.split).
+_NEXT_WORD = re.compile(r"\s*(\S+)")
+# A path in the old layout, and in the per-project one: (project, harness, the rest below the proofs folder).  The rest
+# may be empty in both: `proofs/<p>/<h>/` and `projects/<p>/<h>/proofs/` name the proofs folder itself (R7).
+_OLD_PATH = re.compile(r"proofs/([^/]+)/([^/]+)/(.*)")
+_NEW_PATH = re.compile(r"projects/([^/]+)/([^/]+)/proofs/(.*)")
+# What pins the source a line names: a token of seven or more characters of [0-9a-f] with no letter or digit beside it
+# (R7's words, read literally: seven decimal digits are one too), or a digest.  Such a line stays true for the content
+# it pins, and a one-commit-deep clone, or a donor not released yet, cannot be read to check it.
+_PINNED = re.compile(r"(?<![A-Za-z0-9])[0-9a-f]{7,}(?![A-Za-z0-9])|file sha256 [0-9a-f]+|generator [0-9a-f]+")
+# derive_y.py writes a provenance line into each copy it makes, which names the file it copied.  Two forms are read:
+# `derived from <path> of this library by derive_y.py`, <path> below the fuzz target's proofs folder (lib/A/Rt/X.v), and
+# `copied from <path>.v ... by derive_y.py`, <path> in either layout.  The form that names a path at a commit
+# (`<path>.v at <commit>, derived by derive_y.py`) is not read.
+DERIVE_Y = "by derive_y.py"
+_DERIVED_FROM = re.compile(r"derived from (\S+?) of this library")
+_COPIED_FROM = re.compile(r"copied from ((?:proofs/[^/\s]+/[^/\s]+|projects/[^/\s]+/[^/\s]+/proofs)/\S+?\.v)\b")
+PROVENANCE_RULE = "provenance-path"
+_PROVENANCE_KEYS = {"path", "rule", "line", "reason"}
+ProvenanceLine = collections.namedtuple("ProvenanceLine", "number text derive_y named")
+
+
+def _strip_word(word):
+    """word without the endings that its path does not hold (_WORD_END)."""
+    back, end = word[::-1], 0
+    while True:
+        m = _WORD_END.match(back, end)
+        if m is None:
+            return word[:len(word) - end]
+        end = m.end()
+
+
+def _split_path(path):
+    """(project, harness, the rest below the proofs folder) of a path of either layout, or None."""
+    m = _OLD_PATH.fullmatch(path) or _NEW_PATH.fullmatch(path)
+    return m.groups() if m else None
+
+
+def _provenance_path(word, following, own, targets):
+    """(project, harness, rest) of the path that `word`, the word after a verb, names, or None for a word that names
+    none: the word with its endings removed.  `proofs/<p>/<h>/<rest>` and `projects/<p>/<h>/proofs/<rest>` name that
+    path in the two layouts; `lib/<rest>` names it under own, the (project, harness) of the file's own proofs folder;
+    and a word that is a fuzz target <p>/<h> of targets, with a following word that begins `lib/`, as the fleet tool
+    shacite writes it, names that path under <p>/<h>.  A word that is in targets and is no `<p>/<h>` of two non-empty
+    parts names none, whatever targets holds.  following: the word after `word` on its line, or None."""
+    word = _strip_word(word)
+    read = _split_path(word)
+    if read is not None:
+        return read
+    if word.startswith("lib/"):
+        return own + (word,)
+    if word in targets and following is not None:
+        following = _strip_word(following)
+        target = word.split("/")
+        if following.startswith("lib/") and len(target) == 2 and all(target):
+            return tuple(target) + (following,)
+    return None
+
+
+def _named(read, word, lay, found):
+    """Add the path read, which is (project, harness, rest), to found, a dict from each path a line names to (the word
+    as written, the path in the layout lay of the file, the fuzz target's proofs folder with a slash), unless found
+    holds that path: a line names each path once.  The path is in the layout of the file, the layout in which git's
+    index holds the files of the tree.  A read that is not of three parts (or None) names no path, and adds none."""
+    if read is None or len(read) != 3:
+        return
+    folder = layout.proofs_dir(read[0], read[1], lay) + "/"
+    path = folder + read[2]
+    if path not in found:
+        found[path] = (word, path, folder)
+
+
+# What provenance_lines gives of a proof file: lines, {number: text} of the lines that the provenance-path rule reads,
+# and block, the number of the last line of the file's leading comment block (_leading_block).
+ProvenanceRead = collections.namedtuple("ProvenanceRead", "lines block")
+# the blanks before a file's first comment, in bytes: Rocq's blanks (rocq._BLANKS)
+_LEADING_BLANKS = re.compile(rb"[ \t\n\r]*")
+
+
+def _leading_block(data):
+    """The number of the last line of the leading comment block of data, a proof file's bytes: from line 1, the
+    comments and the blanks between them, nested as Rocq reads them (rocq.tokens), up to the line that holds the first
+    character of code, which is not in the block.  A string literal outside a comment is code.  0 when line 1 holds
+    code; the number of the last line when the file holds no code.  The bytes are read as Latin-1, one character for
+    each byte: rocq.tokens reads only `(*`, `*)` and `"`, which UTF-8 never writes inside another character."""
+    start = _LEADING_BLANKS.match(data).end()
+    if start == len(data):
+        return data.count(b"\n") + 1
+    if not data.startswith(b"(*", start):
+        return data.count(b"\n", 0, start)
+    text = data.decode("latin-1")
+    at = 0   # where piece starts in text
+    for kind, piece, inside in rocq.tokens(text):
+        if not inside:
+            rest = piece.lstrip(" \t\n\r") if kind == "text" else piece
+            if rest:
+                return text.count("\n", 0, at + len(piece) - len(rest))
+        at += len(piece)
+    return text.count("\n") + 1
+
+
+def provenance_lines(rel, data):
+    """ProvenanceRead of the proof file rel, from data, its bytes: the lines that the provenance-path rule reads, each
+    with its number from 1, in the order of the lines, and decoded as UTF-8 (a bad byte as U+FFFD), and the last line
+    of its leading comment block (_leading_block).  The lines are the first HEADER_LINES + 1 lines, the lines of the
+    leading comment block, and each line that holds DERIVE_Y, wherever it stands.  The rule reads no other line:
+    scan_provenance_paths reads a line of the first HEADER_LINES lines and the line after it, for a pin, and, past
+    those, a line that holds DERIVE_Y, without the line after it; _carried reads the first HEADER_LINES lines, and
+    takes the sources of a file from the lines of its leading comment block too.  A file with no DERIVE_Y is decoded
+    only to its line HEADER_LINES + 1, or to the end of its leading comment block when that is later.  None where the
+    rule reads no line of rel: data is None, or holds more bytes than rel's cap (facts.file_cap, as read_bounded
+    refuses such a file), or holds a NUL byte in its first 8192 bytes (read_text reads no such file).
+    check_provenance_paths reads each file with this function, and head_altered_proof_files compares a file at the base
+    and in the checkout with it (_compared_lines), so the two read the same lines."""
+    if data is None or len(data) > facts.file_cap(rel) or b"\0" in data[:8192]:
+        return None
+    block = _leading_block(data)
+    keep = max(HEADER_LINES + 1, block)
+    if DERIVE_Y.encode() not in data:
+        data = _head_bytes(data, keep)
+    lines = enumerate(data.decode("utf-8", errors="replace").split("\n"), 1)
+    return ProvenanceRead({number: line for number, line in lines if number <= keep or DERIVE_Y in line}, block)
+
+
+def provenance_lines_on_disk(rel, path):
+    """provenance_lines of the file at path, the proof file rel on disk, or None for a file that read_bounded refuses:
+    a symbolic link, a special file, or one over rel's cap."""
+    try:
+        return provenance_lines(rel, facts.read_bounded(path, facts.file_cap(rel)))
+    except facts.BoundedFileError:
+        return None
+
+
+class _TargetShaped:
+    """A container that holds each word of the form `<p>/<h>` (two non-empty parts, one slash), as targets for
+    scan_provenance_paths.  It holds every fuzz target of any tree, since a fuzz target is such a word, and more, so a
+    scan with it names every line that a scan with the fuzz targets of the tree names, and may name a few more."""
+
+    def __contains__(self, word):
+        parts = word.split("/")
+        return len(parts) == 2 and all(parts)
+
+
+def _source_lines(numbered, rel, targets):
+    """The lines of numbered, provenance_lines of the proof file rel, that name the sources of rel, as a list of
+    ProvenanceLine: scan_provenance_paths with pins False, since a line that a pin exempts from the rule names a source
+    too, over the first HEADER_LINES lines and the whole leading comment block, and each line that holds DERIVE_Y.
+    _carried takes the sources of a file from these lines, and _compared_lines takes the source statements past line
+    HEADER_LINES + 1 from them, so the gate's trigger and the rule read the same lines.  targets: as for
+    scan_provenance_paths."""
+    return scan_provenance_paths(numbered.lines, rel, targets, pins=False, last=max(HEADER_LINES, numbered.block))
+
+
+def _compared_lines(rel, numbered):
+    """What a verdict on another file can read of numbered, provenance_lines of the proof file rel: (lines 1 to
+    HEADER_LINES + 1, {number: text}, and the texts, in their order, of the later lines that hold DERIVE_Y or that are
+    source statements of the leading comment block), or None for None.  A source statement is a line of the block that
+    _source_lines gives, with each word `<p>/<h>` read as a fuzz target (_TargetShaped), as the compare has no tree to
+    say which are: it can take a line for a statement that the rule does not, and never the reverse.  Another line of
+    the block, such as the prose of a licence header, names no source, so an edit of it changes no verdict on another
+    file.
+    No verdict on another file reads the number of a later line: _carried reads the first HEADER_LINES lines, and the
+    scan reads no number of a line that holds DERIVE_Y or of a source.  A finding gives such a number, but only a
+    finding of the file itself.  head_altered_proof_files compares two files with this, so a line added or removed above
+    a later DERIVE_Y line or source statement is no edit.  An edit that moves a source statement into the block, or out
+    of it, changes the texts."""
+    if numbered is None:
+        return None
+    sources = {read.number for read in _source_lines(numbered, rel, _TargetShaped())}
+    return ({n: t for n, t in numbered.lines.items() if n <= HEADER_LINES + 1},
+            [t for n, t in numbered.lines.items() if n > HEADER_LINES + 1 and (DERIVE_Y in t or n in sources)])
+
+
+def scan_provenance_paths(lines, rel, targets, pins=True, last=HEADER_LINES):
+    """The lines of the proof file at `rel` that name a path, as a list of ProvenanceLine (the line's number from 1,
+    its text, whether it holds DERIVE_Y, and its [(word as written, path read, the fuzz target's proofs folder with a
+    slash)]), in the order of the lines.  lines: {number: text} of the lines of the file, in their order, such as
+    provenance_lines gives; the scan reads no other line.  Two kinds of line:
+
+    - in the first `last` lines (HEADER_LINES), each match of PROVENANCE_WORDS (R7), unless a pin exempts the line:
+      _PINNED on the line itself, or on the next one while the comment that holds the match does not close (`*)`)
+      after the match on its own line.  A line that holds DERIVE_Y is not read this way.
+    - wherever it is, each line that holds DERIVE_Y: the paths of _DERIVED_FROM and _COPIED_FROM, its commit and its
+      pins not read.
+
+    With pins False, no pin exempts a line: the scan gives the paths that every provenance line names, as _carried
+    takes the sources of a file, with last the end of the file's leading comment block when that is past
+    HEADER_LINES.  A path is read in the layout of the file, so that it names the path git's index holds in a tree of
+    that layout.
+    targets: the fuzz targets of the tree (_fuzz_targets), which a `made from <p>/<h> lib/...` line may name."""
+    parts = rel.split("/")
+    lay = layout.of_path(rel)
+    own = (parts[1], parts[2])   # the project and the harness of a file of a proofs folder, in either layout
+    out = []
+    for number, line in lines.items():
+        found = {}   # an ordered set of the paths the line names, with what names each (_named)
+        if DERIVE_Y in line:
+            for m in _DERIVED_FROM.finditer(line):
+                _named(own + (m.group(1),), m.group(1), lay, found)
+            for m in _COPIED_FROM.finditer(line):
+                _named(_split_path(m.group(1)), m.group(1), lay, found)
+        elif number <= last and PROVENANCE_WORDS.search(line) and not (pins and _PINNED.search(line)):
+            # a pin on the line exempts each match of the line, so the branch reads no pinned line
+            pinned_next = pins and _PINNED.search(lines.get(number + 1, "")) is not None   # the next line of the file
+            close = line.rfind("*)")   # where the line's last `*)` starts, or -1
+            for m in PROVENANCE_WORDS.finditer(line):
+                if pinned_next and close < m.end():
+                    continue   # no `*)` after the match on its line closes the comment, and the next line pins it
+                after = _NEXT_WORD.match(line, m.end())
+                read = _provenance_path(m.group(1), after.group(1) if after else None, own, targets)
+                if read is not None:
+                    _named(read, m.group(1), lay, found)
+        if found:
+            out.append(ProvenanceLine(number, line, DERIVE_Y in line, list(found.values())))
+    return out
+
+
+def _holds_folder(sorted_held, prefix):
+    """Whether a path of sorted_held, a sorted list, begins with prefix (a folder's path with its slash)."""
+    i = bisect.bisect_left(sorted_held, prefix)
+    return i < len(sorted_held) and sorted_held[i].startswith(prefix)
+
+
+# The most sources that provenance-path reads down one chain for a carried line (_carried), not counting the copy: a
+# source of the copy is the first, a source of that source the second, and so on.  A chain of copies is short, and a
+# longer one ends as not carried.
+CARRIED_DEPTH = 8
+
+
+def _carried(line, rel, numbered, read, refusal, held, targets, clears, memo, cut_away, exempt):
+    """Whether `line`, the text of a judged line of the proof file rel that check_provenance_paths refuses in rel's own
+    fuzz target, is a carried line that passes in a source of rel.  A copy can carry a line byte for byte from its
+    source, and such a line can name a path of the source's own fuzz target.  Requirement 7 of docs/adding-a-proof.md
+    has a copy carry its source's licence lines so (case 2), but this function checks no case: it takes a line of any
+    proof file.  numbered: provenance_lines of rel.  The sources of rel are the proof files (proof_rocq) but rel that
+    the lines of _source_lines name: a line that a pin exempts from the rule also names a source.  No source is checked
+    to be the file that rel came from.  The search reads a source that held holds, the paths of git's index (never
+    INDEX_UNREADABLE).  line is carried from a source when it is, byte for byte, one of the source's first HEADER_LINES
+    lines.  read(source) gives provenance_lines of the source, or None for a file that it does not give.  That is a file
+    that read_bounded refuses, or one with a NUL byte, or a left-out one that git cannot give, or that HEAD holds as a
+    symbolic link, or that check_provenance_paths did not read from git yet.  Such a file carries nothing.  So a
+    symbolic link is no source, on disk (read_bounded refuses it) or in git, and the line is judged in rel's own fuzz
+    target.  The line passes in that source by its paths when the source judges no line with that text (a pin there
+    exempts it), or when no path of such a line has a refusal in the source's own fuzz target (refusal:
+    check_provenance_paths's, with its cut-tree exemption).  It passes there too when clears(source, line) is true and
+    line holds no DERIVE_Y, since no entry clears a derive_y line.  Else it passes when it is a carried line of the
+    source that passes in a source of that source, and so on down the chain.  check_provenance_paths judges a line,
+    and asks whether an entry is unneeded, with clears true for no line (cleared_by_none): a file's verdict never
+    depends on another file's entry.  It gives clears true for the entries (cleared_by_any, cleared_in_base) only to ask
+    whether line is carried from a source line that an entry lists.
+
+    cut_away(folder) is true, in a cut tree, for the proofs folder (with its slash) of a listed fuzz target: one that
+    the key REMOVED_KEY or the key TAKEN_KEY of lint-exceptions.yaml names (check_provenance_paths gives the test).  It
+    is always false in a tree with tools/publish/.  The cut tree does not hold a listed source, or holds public main's
+    older copy of it, so the search does not ask whether the source holds the line.  check_provenance_paths judges
+    some files inside a listed fuzz target: each file of a removed fuzz target, and a file of a taken fuzz target that
+    the change adds or edits.  For the lines of such a file, cut_away is false for the file's own fuzz target, and
+    exempt is False.  exempt is True for a judged line of any other file.  For such a line, rule (i) applies when the
+    search reaches a named source in a fuzz target that cut_away names.  The rule reads line as if it stood in that
+    source (scan_provenance_paths of line alone).  line passes when each path that it names there lands in a fuzz
+    target that cut_away names.  A derive_y line never passes so.  Else the search skips that source: the line does not
+    pass there, and the search goes no step down its chain.  The source can be a source of rel itself, or a source
+    further down the chain through sources that hold the line in their first HEADER_LINES lines.  exempt is False in
+    the searches for the entries and for the lines of a file inside a listed fuzz target: there the search skips each
+    source in a fuzz target that cut_away names, so such a source makes no line pass.
+
+    Rule (i) has a residual, in a cut tree alone.  A relative path (`lib/...`) of a file that names a listed source
+    passes, because the path read in that source is in the listed fuzz target.  So a bad relative path in such a file
+    is not refused in a cut tree.  The lint of this repository judges that line with every file present, when the change
+    comes here.  A file inside a listed fuzz target that check_provenance_paths judges has no such residual.
+
+    The search goes breadth first, from rel, to the sources that hold line in their first HEADER_LINES lines, and
+    reaches each file once at the least number of steps.  A chain of copies has at most CARRIED_DEPTH sources, not
+    counting rel, and the search ends at that depth.  The line is carried exactly when some chain of that length
+    reaches a source where it passes, and a shortest such chain visits no file twice.  So a loop of sources, or a
+    longer chain, ends as not carried, never in an error, and the work is the size of the sources that hold line, not
+    the number of chains.  memo: a dict that the caller keeps for the run (an empty one to begin with), which holds
+    what the search finds of a file from its lines alone: its sources, the texts of its first HEADER_LINES lines, and
+    its scan.  targets: the fuzz targets of the tree (_fuzz_targets), and in a cut tree the listed ones too."""
+    def of(what, path, make):
+        """memo's value for `what` of the file path, made once from the lines of path."""
+        if (what, path) not in memo:
+            memo[what, path] = make()
+        return memo[what, path]
+
+    def sources(path, lines):
+        """(source, its fuzz target's proofs folder with a slash) of each source of path, in their order, each once."""
+        return of("sources", path, lambda: tuple(dict.fromkeys(   # an ordered set
+            (p, folder) for named in _source_lines(lines, path, targets) for _, p, folder in named.named
+            if proof_rocq(p))))
+
+    def holds(path, lines):
+        head = of("head", path, lambda: frozenset(t for n, t in lines.lines.items() if n <= HEADER_LINES))
+        return line in head
+
+    def passes(path, lines):
+        if DERIVE_Y not in line and clears(path, line):
+            # an entry of the source lists the line: only in the searches for the note and the leave (cleared_by_any,
+            # cleared_in_base)
+            return True
+        scan = of("scan", path, lambda: scan_provenance_paths(lines.lines, path, targets))
+        return all(refusal(p, folder) is None for same in scan if same.text == line for _, p, folder in same.named)
+
+    def lands(source):
+        """Rule (i): whether line names a path when read as if it stood in source, a file of a fuzz target that cut_away
+        names, and each such path lands in a fuzz target that cut_away names."""
+        named = [folder for same in scan_provenance_paths({1: line}, source, targets) for _, _, folder in same.named]
+        return bool(named) and all(cut_away(folder) for folder in named)
+
+    seen = {rel}   # the files that the search has reached
+    level = [(rel, numbered)]
+    for _ in range(CARRIED_DEPTH):
+        following = []
+        for path, lines in level:
+            for source, folder in sources(path, lines):
+                if source in seen:
+                    continue
+                seen.add(source)
+                if cut_away(folder):
+                    if exempt and DERIVE_Y not in line and lands(source):
+                        return True   # rule (i): each path of line, read in that source, is in such a fuzz target
+                    continue
+                there = read(source) if source in held else None
+                if there is None or not holds(source, there):
+                    continue
+                if passes(source, there):
+                    return True
+                following.append((source, there))
+        level = following
+    return False
+
+
+def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, added, entries, base_entries, cut, taken,
+                           removed, taken_base, jobs=1):
+    """provenance-path (R7 of OSSV-289): a proof file's provenance lines name a file, or a folder that holds one, of
+    git's index.  Which lines, and what each names: scan_provenance_paths.  A judged path is held when `held` has it,
+    or, as a folder, has a path below it ("a folder that holds one"); a line whose path is not held is a finding at
+    `<file>:<line>` that gives the word as the line writes it, the path it reads, and why.  held: the paths of git's
+    index that are on disk (walk) or that a sparse checkout leaves out (left_out), as OSSV-595's rule had it, so that
+    a deletion that is not committed yet fails before CI; the tree's files where root is no git checkout; and
+    INDEX_UNREADABLE where git could not list its index, then each judged path is a finding that says so (a check that
+    cannot read what it checks refuses).  unread: the tracked files a sparse checkout leaves
+    out.  The rule runs in every kind of run, a contributor's included: the maintainer does not write a line's file
+    before the merge.
+
+    A judged line that the rule refuses in its file's own fuzz target, because held does not hold a path that it names
+    (so never where held is INDEX_UNREADABLE), is judged again in the sources of its file (_carried): the proof files
+    that the provenance lines of the file name, a line that a pin exempts among them, in the first HEADER_LINES lines
+    and in the whole leading comment block.  It is no finding when the file carries it byte for byte from the first
+    HEADER_LINES lines of a source and it passes there by its paths, by the same rule, and so on down the chain
+    (_carried with cleared_by_none).  An entry of a source does not make it pass: a file's verdict never depends on
+    another file's entry.  Else the finding is the one of the line in its own file.  When an entry lists the line in a
+    source down the chain (_carried with cleared_by_any; never a derive_y line), the finding also says that the line is
+    carried from a source line that an entry lists, and that the file needs its own entry for the line.  A source that
+    a sparse checkout leaves out (unread) is read from git's objects at HEAD (_head_blobs).  The parent process reads
+    such files for all the lines that wait on them, in one call for each round, and then judges those lines (settle).
+    So such a line gets the verdict and the finding of a whole checkout.  A source that git cannot give carries
+    nothing, and so does a symbolic link (_carried).  The rule judges no line of a left-out file.
+
+    A tree with tools/publish/, this repository, judges every line with all its sources present, and reads no hold: a
+    hold that a change adds or lifts changes no verdict there.  A cut tree reads two lists of fuzz targets, each
+    `<project>/<harness>`: removed, the fuzz targets whose proofs folder the cut removed, and taken, the fuzz targets
+    whose folder a release took from public main.  A listed fuzz target is a fuzz target of either list.  In a cut
+    tree, a judged path in a listed fuzz target is not refused (cut_away, in refusal).  The rule also judges some files
+    inside a listed fuzz target: each file of a fuzz target of removed, which a change wrote after the cut removed the
+    folder, and a file of taken_base (below).  For such a file, a path in its own fuzz target is not exempt, and a path
+    in another listed fuzz target stays exempt (exempts).  So a file that a change adds to the proofs folder of a fuzz
+    target of removed changes no other file's exemption.  Like any file that a change adds, it can make a path exist
+    that a line of another file names: that line then passes, and an entry whose line now names only held paths is
+    refused (below), which a maintainer removes, since a contributor's pull request cannot change
+    tools/oft/lint-exceptions.yaml.  A refused line of any other file also passes by rule (i)
+    (_carried with exempt True).  The rule applies when the line's search reaches a named source in a listed fuzz
+    target.  The line passes when each path that it names, read as if the line stood in that source, lands in a listed
+    fuzz target.  A derive_y line never passes so.  Rule (i) does not apply to a file inside a listed fuzz target
+    (exempt False).  The rule is per line: each other refused line of the file is judged on its own.  The cut tree does
+    not hold a listed source, or holds public main's older copy of it, and the lint of this repository judges the line
+    with the source present.  A path or a source in a fuzz target that neither list names is refused when the tree
+    does not hold it, also when its fuzz target's proofs folder holds no file.  The public repository is a cut tree,
+    and the pull requests of its contributors are checked there alone, so an absence that the cut did not list stays
+    refused.  A contributor's pull request cannot change the lists: check_changes refuses each change of
+    tools/oft/lint-exceptions.yaml in a contributor's run.  Rule (i) has a residual: in a cut tree, a bad relative path
+    in a file that names a listed source passes (_carried).  The exemption is for the judged lines alone: in the
+    searches for the entries (below), a listed source makes no line pass.  So the lint of a cut tree does not call
+    unneeded an entry that this repository needs.
+
+    cut: whether the tree is a cut tree, one that has no tools/publish/ (PUBLISH_DIR, as check_port_none reads it;
+    _run decides it once for this rule and for sources).  The exemptions of a cut tree apply in every run, with or
+    without --release.  This repository has tools/publish/, so there no exemption of a cut tree applies.  A cut tree has
+    no entry that is new against the base either: each entry of a cut tree came through the cut from the internal tree,
+    whose lint refused a new entry unless a source line that the base lists carries its line, and a publication brings
+    the entries of the files that it publishes (a platform release takes those of a held project from public main).
+
+    removed: the fuzz targets whose proofs folder the cut removed (read_removed of the key REMOVED_KEY, which `oft
+    release-tree` and a platform release write; _run gives the set in a cut tree alone, else it is empty).  Every file
+    of such a fuzz target is judged, each of its lines, with its own fuzz target not exempt (exempts).  In a cut tree,
+    the shacite form `<project>/<harness> lib/...` of a listed fuzz target is read as a path, also with no harness.yaml
+    (targets).
+
+    taken: the fuzz targets, "<project>/<harness>", whose folder a release took from the public repository: a held
+    project's, each kept unit, whose model is not public, and each unit that a platform release leaves out
+    (--exclude-unit), but the held entries and each unit whose proofs folder a platform release takes from the internal
+    tree (--held-proofs-from-source) (read_taken; _run gives the set in a cut tree alone, else it is empty).  Their
+    files are public main's copies, which this rule did not judge.  The rule judges no line of an
+    unchanged proof file of a taken fuzz target.  A run with no base commit judges no line of a file of a taken fuzz
+    target: a run with no --changed-only, such as a whole-tree lint, the release gate's, or a --changed run without
+    --changed-only.  A run with a base commit, the commit that --changed-only names, judges a file of taken_base in
+    part: a file of a taken fuzz target that the change adds or edits.  It does so also when the per-file rules read
+    every file (no scope).  It judges only the lines that the change adds or alters.  The file's other lines are
+    public main's copy.  For the lines that the rule judges, a path in the file's own fuzz target is not exempt, a
+    path in another listed fuzz target stays exempt, and rule (i) does not apply (exempts).  An entry whose path is in
+    a taken fuzz target is judged for its keys alone: it is no finding when its file is not held, when its line is
+    gone, when its line now names only held paths, or when its line is a carried line that passes in a source of its
+    file.  A judged path of another fuzz target's file that is in a taken fuzz target is not refused: the tree holds
+    public main's older copy of that fuzz target, so a verdict against that copy says nothing true of the line, and
+    the lint of this repository, where the path's file is present, judges the line.
+
+    taken_base: {path: provenance_lines of the file at the commit that --changed-only names, or None} for each proof
+    file of a taken fuzz target that differs from that commit (_run, _base_provenance), and empty in a run with no
+    --changed-only.  The rule judges a line of such a file unless a line that scan_provenance_paths gives of the file
+    at that commit has the same text and names the same paths (old_lines).  So a line that the change moves and does
+    not change is not judged, and a line whose pin the change removes is, also when a pin on the next line hid only a
+    part of its paths.  None is a file that the commit does not hold, such as one that the change adds: each of its
+    lines is new.  None is also a file whose copy at the commit cannot be read: git cannot give its bytes or list the
+    commit's tree, or the commit holds it as a symbolic link.  The rule then judges every line of the file: it fails
+    closed.
+
+    scope: the proof files that are read, the per-file rules' scope of a --changed-only run (_run), or None for every
+    one (but a file of a taken fuzz target only when taken_base holds it).  deleted: the proof files that the change
+    deletes or renames (deleted_proof_files).  edited: the proof files of the commit that --changed-only names in which
+    the change edits a line that a verdict on another file can read (head_altered_proof_files), which _run gives only to
+    a run with a scope whose change deletes none.  When a run with a scope has deleted or edited files, a line of a file
+    that did not change can name a deleted file, or be carried from an edited one.  So the run reads every proof file,
+    and says so on stderr.  When its sparse checkout leaves proof files out as well, no rule judges their lines, and it
+    gives one finding that names the first deleted or edited file and asks for the whole checkout.  added: the proof
+    files that the change adds and that held holds (_head_proof_changes), which _run gives only to a run with a scope
+    whose change deletes none.  The line of an entry can pass in an added file.  So when added is not empty, the run
+    judges every entry, as a run that reads every proof file does: it reads the file of each entry, but not every proof
+    file.
+
+    entries: the entries of tools/oft/lint-exceptions.yaml of rule provenance-path, as _run reads them, and
+    base_entries: the set of (path, line) of the entries of the base, the commit of the checkout that --pending-base
+    names (_base_entries), or None where the run has no base (a local lint, the tests job's whole-tree lint), in which
+    case no entry is new.  The rule settles its entries
+    itself, and EXCEPTION_RULES does not name its kind, so apply_exceptions ignores them, and the lint of
+    the base, which does not know the kind, passes a pull request that adds the rule and its entries together.  An
+    entry has exactly the keys path, rule, line and reason, each a non-empty text; another is a finding on
+    EXCEPTIONS.  It clears each finding of a judged line (not a derive_y line, which no entry clears) of its file
+    whose text is its `line`, and no line of another file.  It is a finding when its line is gone: its file is not
+    held, or the run judges the file (it reads every proof file, the file is in scope, or added is not empty) and no
+    line of its first HEADER_LINES lines is that text; when its line now names a file: every path the line names (read
+    as the rule reads it) is held, which needs no read of the file; when the run judges the file and the rule refuses a
+    line of it with that text in its own fuzz target, but that line passes in a source of the file by its paths, with
+    no entry clearing anywhere down the chain (_carried with cleared_by_none); and when it is new against the base, in
+    a tree that has tools/publish/.  A new entry is no finding when its line is carried from a source line that the
+    base already lists: _carried with cleared_in_base, which clears with each entry that the base and the tree both
+    hold, finds a source down the chain whose entry lists the line.  An entry that only the tree holds gives no such
+    leave, so two new files that name each other cannot give each other's new entries leave.  Each such finding says
+    to remove the entry, but the one of a new entry says to fix the line.  No entry makes another entry unneeded, and
+    no verdict reads the rule's verdict on another entry, so the rule judges each entry once.  The searches for the
+    entries read from git only through settle, as those of the judged lines do.
+
+    Each proof file is read as bytes once by the process that judges it (facts.read_bounded, as read_text bounds it), on
+    up to jobs processes (forked_map), and the rule keeps the lines that it reads (provenance_lines, lines_of): the
+    first HEADER_LINES + 1 lines, the last one for a pin on the next line, the lines of the leading comment block, and
+    each line that holds DERIVE_Y, which can stand on any line.  Only a file with DERIVE_Y is decoded whole as UTF-8.
+    _leading_block reads a file that opens with a comment as Latin-1, and lexes it up to its first code.  A source of a
+    refused line is read from disk once for each process, and what _carried finds of its lines is kept for the run
+    (memo), also in a run that does not read the source's own lines.  _carried reaches each file once, so the work for
+    a refused line is the size of the files that hold it, never the number of chains of sources.  A left-out source is
+    read from git once (settle).  The file of each entry that the run judges is read once, from disk, or from git's
+    objects at HEAD when a sparse checkout leaves it out (all such files in one call).  The findings come back in the
+    order of the files, so they do not depend on jobs.  With jobs None (a run that --jobs does not name: _run), the
+    rule chooses the number from the proof files that it reads, as check_held does: default_jobs() for PARALLEL_FILES
+    files or more, else 1."""
+    listed = taken | removed
+    targets = _fuzz_targets(files) | listed
+    proofs = [rel for rel in files if proof_rocq(rel)]
+    out = []
+    if deleted:
+        changes, does = deleted, ("deletes or renames %d proof file(s)%s" if held is not INDEX_UNREADABLE else
+                                  "touches %d proof file(s)%s, and git could not list its index to say which are gone")
+        reach, there = "a line of a file that did not change can name one", "a line of one of them can name it"
+    else:
+        changes = edited
+        does = "edits a line that provenance-path reads in %d proof file(s) that the --changed-only commit holds%s"
+        reach, there = "a file that did not change can carry a line from one", "one of them can carry a line from it"
+    if changes:
+        if scope is not None:
+            print("oft lint --changed-only: this change %s, and %s: provenance-path reads the provenance lines of "
+                  "every proof file" % (does % (len(changes), " (%s first)" % changes[0]), reach), file=sys.stderr)
+        left = sum(map(proof_rocq, unread))
+        if left:
+            out.append(Finding(PROVENANCE_RULE, changes[0], "this change %s, and this sparse checkout leaves %d proof "
+                               "file(s) out: %s, and no rule judges their lines. Lint the whole checkout"
+                               % (does % (len(changes), ""), left, there)))
+    every = scope is None or bool(changes)   # the run reads every proof file: no scope, or a change above
+    to_read = proofs if every else [rel for rel in proofs if rel in scope]
+    if taken:   # a file of a taken fuzz target is read only when the change adds or edits it (taken_base)
+        to_read = [rel for rel in to_read if layout.unit_of(rel) not in taken or rel in taken_base]
+    jobs = jobs or (default_jobs() if len(to_read) >= PARALLEL_FILES else 1)
+    sorted_held = () if held is INDEX_UNREADABLE else sorted(held)
+
+    def is_held(path):
+        return path in held or _holds_folder(sorted_held, path.rstrip("/") + "/")
+
+    def cut_away(folder, own=None):
+        """Whether, in a cut tree, the judged paths in the fuzz target whose proofs folder is folder (with its slash)
+        are exempt: it is a listed fuzz target, and it is not own.  own: the fuzz target of a file that the rule judges
+        inside a listed fuzz target (exempts), or None.  Always false in a tree with tools/publish/, where both lists
+        are empty."""
+        unit = layout.unit_of(folder)
+        return unit != own and unit in listed
+
+    def refusal(path, folder, own=None):
+        """Why the judged path is refused, or None.  In a cut tree, a path is not refused when cut_away(folder, own)
+        names its fuzz target's proofs folder (folder)."""
+        if held is INDEX_UNREADABLE:
+            return "which could not be checked: git could not list its index"
+        if is_held(path) or cut_away(folder, own):
+            return None
+        return "which is neither a file nor a folder of git's index"
+
+    def exempts(rel):
+        """(refusal, cut_away, exempt) for the lines of rel and for the searches of its lines (_carried).  A file that
+        the rule judges inside a listed fuzz target is a file of taken_base, or any file of a fuzz target of removed:
+        the cut removed that proofs folder, so a change wrote each file that it holds now.  For such a file, its own
+        fuzz target is not exempt (own), and rule (i) does not apply to its lines (exempt False).  For any other file:
+        refusal, cut_away and True."""
+        own = layout.unit_of(rel)
+        if rel not in taken_base and own not in removed:
+            return refusal, cut_away, True
+        return functools.partial(refusal, own=own), functools.partial(cut_away, own=own), False
+
+    def old_lines(rel):
+        """The lines of rel that the rule does not judge, as (text, the paths that it names) pairs, since the base's
+        copy of rel holds them: for a file of taken_base that the base holds, the pairs of the lines that
+        scan_provenance_paths gives of that copy.  Else none: every line of rel is judged."""
+        base = taken_base.get(rel)
+        if base is None:
+            return frozenset()
+        return frozenset((line.text, tuple(line.named)) for line in scan_provenance_paths(base.lines, rel, targets))
+
+    def lines_of(rel):
+        """provenance_lines of rel on disk (provenance_lines_on_disk)."""
+        return provenance_lines_on_disk(rel, tree.path(rel))
+
+    fetched = {}   # provenance_lines of each left-out file that fetch read from git's objects
+    disk = {}   # provenance_lines_on_disk of each file that a search or the entries read, read once
+    memo = {}   # what _carried finds of a file from its lines alone, kept for the run
+
+    def fetch(paths):
+        """Read the left-out files paths from git's objects at HEAD into fetched, in one call (_head_blobs, which gives
+        no symbolic link here).  A file that git cannot give gets None."""
+        blobs, _ = _head_blobs(tree.root, sorted(paths), links=False)
+        fetched.update((rel, provenance_lines(rel, blobs.get(rel))) for rel in paths)
+
+    def reader(wants):
+        """The read of _carried: lines_of, but a left-out file (unread) gives its lines in fetched.  A left-out file
+        that fetched does not have yet gives None, and its path is added to wants.  A file on disk is read once, and the
+        lines go in disk: only the sources of a refused line and the files of the entries, never the file of each
+        judge."""
+        def read(rel):
+            if rel in fetched:
+                return fetched[rel]
+            if rel in unread:
+                wants.add(rel)
+                return None
+            if rel not in disk:
+                disk[rel] = lines_of(rel)
+            return disk[rel]
+        return read
+
+    exact = {}   # an ordered set: the (path, line) of each exact entry
+    for e in entries:
+        if set(e) != _PROVENANCE_KEYS or not all(isinstance(e[k], str) and e[k] for k in _PROVENANCE_KEYS):
+            out.append(Finding(PROVENANCE_RULE, EXCEPTIONS, "an entry of rule %s for %s must have exactly the keys "
+                               "path, rule, line and reason, each a non-empty text" % (PROVENANCE_RULE, e.get("path"))))
+        else:
+            exact[(e["path"], e["line"])] = None
+    cleared = frozenset(exact)   # the (path, line) of every entry as it stands
+    entry_texts = frozenset(line for _, line in exact)   # the line of every entry
+
+    def cleared_by_any(path, line):
+        """Whether an entry clears the line of path: the search for a source line that an entry lists, which the
+        finding of a judged line names (_carried)."""
+        return (path, line) in cleared
+
+    def cleared_in_base(path, line):
+        """Whether an entry clears the line of path, and the base lists that entry too: the search that gives a new
+        entry leave."""
+        return (path, line) in cleared and (path, line) in base_entries
+
+    def cleared_by_none(path, line):
+        """No clearance: the verdict on a judged line, and whether an entry is unneeded.  A file's verdict never depends
+        on another file's entry."""
+        return False
+
+    def may_inherit(text):
+        """Whether a finding of the line text can name a missing entry: an entry lists that text, and the line holds no
+        DERIVE_Y (no entry clears such a line).  judge asks only for a line that no entry of its file clears."""
+        return text in entry_texts and DERIVE_Y not in text
+
+    def is_new(path, line):
+        """Whether the entry (path, line) is new against the base, in a tree that has tools/publish/."""
+        return not cut and base_entries is not None and (path, line) not in base_entries
+
+    def judge(rel):
+        """(numbered, [(found, wants, inherits)]) of rel.  There is one (found, wants, inherits) for each line of rel
+        that the rule refuses in rel's own fuzz target, that no entry of rel clears (an entry clears no derive_y line),
+        and that _carried does not find carried by its paths (cleared_by_none).  For a file of taken_base, the rule
+        judges only the lines that are not lines of the base's copy (old_lines).  For a file that the rule judges inside
+        a listed fuzz target, its own fuzz target is not exempt, and rule (i) does not apply (exempts).  A line that an
+        entry of rel clears runs no search: it is no finding whatever the search says.  found: its refusals, as (number,
+        text, derive_y, word, path, why).  wants: the left-out files that _carried waits on (empty: the line is
+        refused).  inherits: whether the line is carried from a source line that an entry lists (_carried with
+        cleared_by_any), False when may_inherit says no, and None while the line waits (settle answers it then).  A
+        search with entries reads a part of what the same search without them reads, so with no wait it waits on no
+        file either.  numbered: provenance_lines of rel (lines_of) when a line waits, else None."""
+        numbered = lines_of(rel)
+        if numbered is None:
+            return None, ()
+        refuse, away, exempt = exempts(rel)
+        old = old_lines(rel)
+        refused = []
+        for line in scan_provenance_paths(numbered.lines, rel, targets):
+            if (line.text, tuple(line.named)) in old:
+                continue   # a line of the base's copy of a file of a taken fuzz target: public main's, not judged
+            found = []
+            for word, path, folder in line.named:
+                why = refuse(path, folder)
+                if why is not None:
+                    found.append((line.number, line.text, line.derive_y, word, path, why))
+            if not found or (not line.derive_y and (rel, line.text) in cleared):
+                continue
+            if held is INDEX_UNREADABLE:
+                refused.append((found, set(), False))
+                continue
+            wants = set()
+            if _carried(line.text, rel, numbered, reader(wants), refuse, held, targets, cleared_by_none, memo, away,
+                        exempt):
+                continue
+            inherits = (None if wants else may_inherit(line.text) and _carried(
+                line.text, rel, numbered, reader(set()), refuse, held, targets, cleared_by_any, memo, away, exempt))
+            refused.append((found, wants, inherits))
+        if not refused:
+            return None, ()
+        return (numbered if any(wants for _, wants, _ in refused) else None), refused
+
+    asks = []   # (line, its file, the file's lines_of, entries that clear, exempt, wants): a _carried that waits on git
+
+    def ask(line, rel, numbered, clear, exempt, wants):
+        """The index in asks of a _carried of line in rel, with the entries clear and exempt (exempts for a judged line,
+        False for an entry), that waits on the left-out files wants (settle)."""
+        asks.append((line, rel, numbered, clear, exempt, wants))
+        return len(asks) - 1
+
+    def settle():
+        """[bool] for each of asks: whether its line is carried (_carried), with the left-out files read from git's
+        objects at HEAD (fetch).  A round reads the files that the lines wait on in one call, and tries each waiting
+        line again.  A line can then wait on a file one step further down its chain, so there are at most CARRIED_DEPTH
+        rounds.  A file that git cannot give carries nothing."""
+        answers = [None] * len(asks)
+        want = set().union(*(wants for _, _, _, _, _, wants in asks))
+        while want:
+            fetch(want)
+            want = set()
+            for i, (line, rel, numbered, clear, exempt, _) in enumerate(asks):
+                if answers[i] is None:
+                    wants = set()
+                    refuse, away, _ = exempts(rel)
+                    if _carried(line, rel, numbered, reader(wants), refuse, held, targets, clear, memo, away, exempt):
+                        answers[i] = True
+                    elif wants:
+                        want |= wants
+                    else:
+                        answers[i] = False
+        return answers
+
+    def search(line, rel, numbered, clear):
+        """_carried of the line of an entry of rel (exempt False) with the entries clear, as a verdict: (its answer,
+        None), or (None, the index in asks of it) when it waits on left-out files (settle)."""
+        wants = set()
+        refuse, away, _ = exempts(rel)
+        if _carried(line, rel, numbered, reader(wants), refuse, held, targets, clear, memo, away, False):
+            return True, None
+        return (None, ask(line, rel, numbered, clear, False, wants)) if wants else (False, None)
+
+    def answer(verdict):
+        """The answer of a verdict, once settle has run."""
+        now, waits = verdict
+        return now if waits is None else answers[waits]
+
+    judged = []   # (file, [(found, carried by its paths, inherits)]) of each file with a refused line, each a verdict
+    for rel, (numbered, refused) in zip(to_read, forked_map(judge, to_read, jobs)):
+        lines = []
+        for found, wants, inherits in refused:
+            text = found[0][1]
+            if wants:
+                exempt = exempts(rel)[2]
+                passes = (None, ask(text, rel, numbered, cleared_by_none, exempt, wants))
+                inherits = ((None, ask(text, rel, numbered, cleared_by_any, exempt, wants)) if may_inherit(text)
+                            else (False, None))
+            else:
+                passes, inherits = (False, None), (inherits, None)
+            lines.append((found, passes, inherits))
+        if lines:
+            judged.append((rel, lines))
+    unneeded = "is carried from a source of its file, where the line passes. Remove the entry"
+    # the files of the entries that the run judges, each read once: every entry's when the run reads every proof file
+    # or the change adds one (an added file can be a source from which an entry's line passes), else those in scope.
+    # A left-out file is read from git's objects at HEAD, all of them in one call
+    judges = every or bool(added)
+    entry_files = sorted({path for path, _ in exact if proof_rocq(path) and (judges or path in scope)
+                          and layout.unit_of(path) not in taken and (held is INDEX_UNREADABLE or path in held)})
+    left = [path for path in entry_files if path in unread]
+    if left:
+        fetch(left)
+    read = reader(set())
+    entry_lines = {path: read(path) for path in entry_files}
+    judged_entries = []   # (path, line, about, why or None) of each judged entry
+    # (path, line): (its line passes in a source by its paths, it has leave), each a verdict of search, for each entry
+    # whose line the rule refuses in its file
+    verdicts = {}
+    for path, line in exact:
+        if layout.unit_of(path) in taken:
+            continue
+        # the whole line: two entries of one file can share any first part of it, and a finding must name one entry
+        about = "an entry of rule %s for %s (line %r)" % (PROVENANCE_RULE, path, line)
+        why = None
+        numbered = entry_lines.get(path)   # None: the run does not judge the file, or cannot read it
+        if held is not INDEX_UNREADABLE and path not in held:
+            why = "names a file that git's index does not hold: remove the entry"
+        elif numbered is not None and line not in (t for n, t in numbered.lines.items() if n <= HEADER_LINES):
+            why = "is gone: no line of the first %d lines of its file is this line. Remove the entry" % HEADER_LINES
+        if why is None and held is not INDEX_UNREADABLE and proof_rocq(path):
+            named = [p for read in scan_provenance_paths({1: line}, path, targets) if not read.derive_y
+                     for _, p, _ in read.named]
+            if named and all(is_held(p) for p in named):
+                why = "now names only paths that the tree holds, each a file or a folder holding one. Remove the entry"
+        if why is None and held is not INDEX_UNREADABLE and numbered is not None:
+            scanned = scan_provenance_paths(numbered.lines, path, targets)
+            refuse = exempts(path)[0]   # as judge refuses a line of the file
+            if any(same.text == line and not same.derive_y and any(refuse(p, f) is not None for _, p, f in same.named)
+                   for same in scanned):
+                by_paths = search(line, path, numbered, cleared_by_none)
+                leave = (search(line, path, numbered, cleared_in_base) if by_paths[0] is not True and is_new(path, line)
+                         else (False, None))
+                verdicts[(path, line)] = (by_paths, leave)
+        judged_entries.append((path, line, about, why))
+    answers = settle()
+    for rel, refused in judged:
+        for found, passes, inherits in refused:
+            if answer(passes):
+                continue   # carried from a left-out source, where it passes by its paths
+            for number, text, derive_y, word, path, why in found:   # judge left out each line that an entry clears
+                what = "this derive_y.py line" if derive_y else "this provenance line"
+                msg = "%s names %s, read as %s, %s" % (what, word, path, why)
+                if answer(inherits):
+                    msg += (". It is carried from a source line that an entry lists. %s needs its own entry of rule %s "
+                            "for the line %r" % (rel, PROVENANCE_RULE, text))
+                out.append(Finding(PROVENANCE_RULE, "%s:%d" % (rel, number), msg))
+    neither = ((False, None), (False, None))
+    for path, line, about, why in judged_entries:
+        by_paths, leave = verdicts.get((path, line), neither)
+        if why is None and answer(by_paths):
+            why = unneeded
+        if why is None and is_new(path, line) and not answer(leave):
+            why = ("is new against the base: this rule takes a new entry only for a line that is carried from a source "
+                   "line that the base already lists. Fix the line")
+        if why is not None:
+            out.append(Finding(PROVENANCE_RULE, EXCEPTIONS, "%s %s" % (about, why)))
+    return out
+
+
 # The form of a name in a project's private_harnesses: the harness half of HELD_ENTRY, the form of a held entry
 # `<project>/<harness>` that every reader of the held entries takes (tools/publish/release_pins.py,
 # dev/stream/bin/release_pins.py), each of which refuses the whole list for one entry outside it.  The schema's
@@ -4475,9 +6272,9 @@ def check_private_harnesses(tree):
     project (HOLD_PROJECT).  Each other message tells a person to hold such a harness with its whole project
     (HOLD_WHOLE).
 
-    facts.load does not load a project.yaml that the schema refuses, so this rule reads the field of such a file
-    from the file itself: the schema finding says what the shape breaks, and this one gives the way out.  Such a
-    project has no loaded fuzz target, so the refusal of a field that holds every fuzz target that builds does not
+    facts.load does not load a project.yaml that the schema refuses, so this rule reads the field of such a file from
+    the file itself (_tree_yaml): the schema finding says what the shape breaks, and this one gives the way out.  Such
+    a project has no loaded fuzz target, so the refusal of a field that holds every fuzz target that builds does not
     judge it.  The field given two times makes the file unreadable (yamlio refuses a repeated key), so then the schema
     finding alone speaks.
 
@@ -4493,11 +6290,7 @@ def check_private_harnesses(tree):
         if name in tree.projects:
             data[name] = tree.projects[name].data
             continue
-        rel = os.path.join("projects", name, "project.yaml")
-        try:
-            raw = yamlio.load_file(tree.path(rel)) if os.path.isfile(tree.path(rel)) else None
-        except (OSError, yamlio.YamlError):
-            continue   # the schema rule names the file (facts.load)
+        raw = _tree_yaml(tree.root, os.path.join("projects", name, "project.yaml"))
         if isinstance(raw, dict):
             data[name] = raw
     held = {name: d["private_harnesses"] for name, d in data.items() if "private_harnesses" in d}
@@ -4682,25 +6475,38 @@ def newly_kept(root, tree, cut, hold, rels, unread, compare):
     return sorted(found - set(rels))
 
 
-def _head_blobs(root, rels):
-    """({path: bytes}, [path]): the bytes at HEAD of each of rels, tracked files that this checkout leaves out, read
-    from git's objects, and the paths whose bytes git cannot give.  The blobs a partial clone lacks are fetched from
-    origin in one request first, as pr.yml's lint job fetches the left-out files it checks out
-    (.github/scripts/pr/lint-left-out.sh); no blob is fetched one at a time."""
-    quiet = dict(os.environ, GIT_NO_LAZY_FETCH="1")
-    git = ["git", "-C", root, "-c", "core.quotePath=false"]
-    wanted, oids = set(rels), {}
+# The mode with which git's index and trees hold a symbolic link, as `git ls-files -s` and `git ls-tree` write it.
+LINK_MODE = b"120000"
+
+
+def _tree_blobs(root, rev, rels):
+    """{path: (mode, blob id)} of each of rels that the tree of commit rev holds as a blob, a file or a symbolic link
+    (LINK_MODE), or None when git cannot list that tree, or when rev begins with `-`, which git would read as an option.
+    The modes and the blob ids are as git writes them, as bytes."""
+    if rev.startswith("-"):
+        return None
     try:
-        listed = subprocess.run(git + ["ls-tree", "-r", "-z", "HEAD"], check=True, capture_output=True,
-                                env=quiet).stdout
+        listed = subprocess.run(["git", "-C", root, "-c", "core.quotePath=false", "ls-tree", "-r", "-z", rev],
+                                check=True, capture_output=True, env=dict(os.environ, GIT_NO_LAZY_FETCH="1")).stdout
     except (OSError, subprocess.CalledProcessError):
-        return {}, sorted(wanted)
+        return None
+    wanted, blobs = set(rels), {}
     for rec in listed.split(b"\0"):
         meta, _, path = rec.partition(b"\t")
         rel = path.decode("utf-8", "surrogateescape")
         fields = meta.split(b" ")
         if rel in wanted and len(fields) == 3 and fields[1] == b"blob":
-            oids[rel] = fields[2]
+            blobs[rel] = (fields[0], fields[2])
+    return blobs
+
+
+def _blob_bytes(root, ids):
+    """{id: bytes} of each of ids (blob ids, hex, as bytes) that git can give in the checkout root.  One `git cat-file
+    --batch` reads them, with no lazy fetch (GIT_NO_LAZY_FETCH).  The blobs that a partial clone lacks are then fetched
+    from origin in one request, as pr.yml's lint job fetches the left-out files it checks out
+    (.github/scripts/pr/lint-left-out.sh), and read in one more; no blob is fetched one at a time."""
+    quiet = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+    git = ["git", "-C", root, "-c", "core.quotePath=false"]
 
     def read(ids):
         """{oid: bytes} of each of ids that git has here."""
@@ -4719,7 +6525,7 @@ def _head_blobs(root, rels):
                 got[head[0]] = data[at:at + size]
                 at += size + 1
         return got
-    ids = sorted(set(oids.values()))
+    ids = sorted(set(ids))
     got = read(ids) if ids else {}
     absent = [o for o in ids if o not in got]
     if absent:
@@ -4727,6 +6533,22 @@ def _head_blobs(root, rels):
                               "--recurse-submodules=no", "--filter=blob:none", "--stdin", "origin"],
                        input=b"".join(o + b"\n" for o in absent), capture_output=True)
         got.update(read(absent))
+    return got
+
+
+def _head_blobs(root, rels, links=True, rev="HEAD"):
+    """({path: bytes}, [path]): the bytes at commit rev (HEAD by default) of each of rels, read from git's objects
+    (_blob_bytes), and the paths whose bytes git cannot give: at HEAD, tracked files that this checkout leaves out, and
+    at the commit that --changed-only names, the files of taken fuzz targets (_base_provenance).  With links False, a
+    path that rev holds as a symbolic link (LINK_MODE) is one of the second, and its blob, the path that the link
+    points to, is not read: check_provenance_paths reads no symbolic link, on disk or in git.  The rule held reads each
+    path that HEAD holds (links True)."""
+    wanted = set(rels)
+    listed = _tree_blobs(root, rev, wanted)
+    if listed is None:
+        return {}, sorted(wanted)
+    oids = {rel: oid for rel, (mode, oid) in listed.items() if links or mode != LINK_MODE}
+    got = _blob_bytes(root, oids.values())
     blobs = {rel: got[oid] for rel, oid in oids.items() if oid in got}
     return blobs, sorted(wanted - set(blobs))
 
@@ -4740,7 +6562,7 @@ def release_search(root, tree, hold):
     imported here and not at load: each imports this module at load, so an import at load is a cycle."""
     from . import disclosure, release_tree
     needles = disclosure.needles(tree, hold)
-    return needles, release_tree.plan(tree, hold, whole=False)
+    return needles, release_tree.plan(tree, hold, whole=False, needles=needles)
 
 
 def _cut_search(root, tree, hold):
@@ -4777,7 +6599,7 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     release-tree`, with the cut's own needles and plan (release_search), over those files (disclosure.search_files),
     each file read as the cut reads it -- a file the cut writes as the text it writes (a project.yaml without its
     private_harnesses, AGENTS.md and .github/workflows/pr.yml without their marked blocks, the build records,
-    lint-exceptions.yaml and the tables it rewrites, tools/oft/templates/farm-checks.tsv from the corpus check table), a
+    lint-exceptions.yaml and the tables it rewrites, tools/oft/templates/cluster-checks.tsv from the corpus check table), a
     generated file as rendered from the release's facts (render_all), any other on disk -- and none that the cut removes
     or a path that is no file.  So a change that would stop the cut ("nothing changed") fails its own pull request,
     where before the cut was the first to read it: a comment that named a held fuzz target in a workflow the release
@@ -4832,7 +6654,7 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
         return stopped
     again = newly_kept(root, tree, cut, hold, rels, unread, compare)
     # every file the cut writes, too: its text can come from a file the change touches that the release does not keep
-    # (tools/oft/templates/farm-checks.tsv from dev/stream/data/corpus-checks.tsv, cut_pack_data), and there are few
+    # (tools/oft/templates/cluster-checks.tsv from dev/stream/data/corpus-checks.tsv, cut_pack_data), and there are few
     read = rels + again + [rel for rel in sorted(cut.writes) if rel not in rels and rel not in again]
     # a generated file is read as the cut reads it, rendered from the release's facts (render_all), so the render runs
     # only when the change touches one
@@ -4854,41 +6676,65 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     return out + [Finding("held", rel, HELD_NAMED % label) for rel, label in named]
 
 
-def _text(tree, rel):
-    """The text of the regular file at rel of at most its cap, or None."""
+def _text(root, rel, errors="replace"):
+    """The text of the file at rel, a relative path inside the tree at root, or None: None where a symbolic link is on
+    any part of the path, on a folder before the file as on the file itself, or where the file is not a regular file
+    of at most its cap (facts.read_tree_file, the reader of facts.load too), so that what is read is a file of the tree
+    and never one a link leads out of it.  Its bytes are decoded as UTF-8 with errors ("strict" raises
+    UnicodeDecodeError)."""
     try:
-        return facts.read_bounded(tree.path(rel), facts.file_cap(rel)).decode("utf-8", "replace")
+        return facts.read_tree_file(root, rel).decode("utf-8", errors)
     except facts.BoundedFileError:
         return None
+
+
+def _tree_yaml(root, rel):
+    """The YAML of the file at rel, a relative path inside the tree at root, as _text reads it with its bytes UTF-8, or
+    None where _text reads nothing, the bytes are not UTF-8 or the YAML does not load.  Where the bytes are not UTF-8
+    or the YAML does not load, the schema rule says why (facts.load names the file).  Where _text reads nothing (a
+    symbolic link on the path, a file that is not regular or one over its cap), check_paths reports it."""
+    try:
+        text = _text(root, rel, "strict")
+        return None if text is None else yamlio.load(text, rel)
+    except (UnicodeDecodeError, yamlio.YamlError):
+        return None
+
+
+def _lps_paths(tree):
+    """The pathspecs of the model's files: model.pathspecs of toolchain/lps-core.paths (_text); none where _text reads
+    nothing."""
+    return model.pathspecs(_text(tree.root, LPS_PATHS) or "")
 
 
 def check_model(tree, public):
     """model (with --release): each model a checker image is built from is the one the tree names, with its files.
     release.yaml's: the cut of the model at semantics.commit (the files toolchain/lps-core.paths lists, or without it
     package/), as public reads it, hashes to the LPS_TREE_SHA256 toolchain/checker.Dockerfile pins, and model.yaml
-    requires that hash of the commit.  Each model a project.yaml or a harness.yaml names (model.named_models:
-    any project's or harness's, in an uncut tree and in a release, which keeps the blocks of each file it publishes
-    while their model commit is public (OSSV-798); on a pull request lps_pin holds them): its commit is the `commit` of
-    a line of model.yaml, since a project or a harness may name only a model that code-owned file carries, and the cut
-    of the commit with that line's cut (model.required_cut) hashes to the line's sha256, which images.yml's build of
-    its checker pins.  Such a finding names the file that names the model; public reads each model once, however many
-    files name it.  A file the resolver refuses, and each harness.yaml of a project whose project.yaml it refuses, is
-    left out: the schema rule (facts.load records the refusal) or model-field says why, and fails the lint."""
+    requires that hash of the commit.  Each model a project.yaml or a harness.yaml names (model.named_models: any
+    project's or harness's, in an uncut tree and in a release, which keeps the blocks of each file it publishes while
+    their model commit is public (OSSV-798); on a pull request lps_pin holds them): its commit is the `commit` of a line
+    of model.yaml, since a project or a harness may name only a model that code-owned file carries, and the cut of the
+    commit with that line's cut (model.required_cut, which reads a `cut:` file with _text) hashes to the line's sha256,
+    which images.yml's build of its checker pins.  Such a finding names the file that names the model; public reads each
+    model once, however many files name it.  A file the resolver refuses, and each harness.yaml of a project whose
+    project.yaml it refuses, is left out: the schema rule (facts.load records the refusal) or model-field says why, and
+    fails the lint."""
     out = _release_model(tree, public)
-    read = {}   # (repository, commit) -> what public answers for it, or the ModelError it raised
+    answers = {}   # (repository, commit) -> what public answers for it, or the ModelError it raised
     for where, m in model.named_models(tree, skip_refused=True):
         url, commit = m.semantics["repository"], m.commit
-        if (url, commit) not in read:
+        if (url, commit) not in answers:
             try:
-                line, specs, want = public.required_cut(url, commit, tree.root)
+                line, specs, want = public.required_cut(url, commit, tree.root,
+                                                        read=functools.partial(_text, tree.root))
                 got = public.cut_sha256(url, commit, specs) if line and line["commit"] == commit else None
-                read[url, commit] = line, want, got
+                answers[url, commit] = line, want, got
             except model.ModelError as e:
-                read[url, commit] = e
-        if isinstance(read[url, commit], model.ModelError):
-            out.append(Finding("model", where, "could not read the model: %s" % read[url, commit]))
+                answers[url, commit] = e
+        if isinstance(answers[url, commit], model.ModelError):
+            out.append(Finding("model", where, "could not read the model: %s" % answers[url, commit]))
             continue
-        line, want, got = read[url, commit]
+        line, want, got = answers[url, commit]
         if not line or line["commit"] != commit:
             out.append(Finding("model", where, "semantics.commit %s is the commit of no line of tools/oft/model.yaml: "
                                "a project or a harness may name only a model that code-owned file carries, so add "
@@ -4903,17 +6749,19 @@ def check_model(tree, public):
 
 
 def _release_model(tree, public):
-    """check_model's half for release.yaml's model."""
+    """check_model's half for release.yaml's model: the one hash toolchain/checker.Dockerfile pins (_text; model.pin,
+    as rule release takes it; model.pins tells a Dockerfile with no pin from one with two), and the cut
+    toolchain/lps-core.paths lists (_lps_paths)."""
     sem = (tree.release or {}).get("semantics")
     if not sem:
         return []
-    pins = model.pins(_text(tree, DOCKERFILE) or "")
-    if len(pins) != 1 or not re.fullmatch(r"[0-9a-f]{64}", pins[0].strip()):
+    text = _text(tree.root, DOCKERFILE) or ""
+    pin = model.pin(text)
+    if pin is None or not SHA256.fullmatch(pin):
         return [Finding("model", DOCKERFILE, "no ARG LPS_TREE_SHA256=<sha256>: the checker image pins the hash of the "
-                        "model's files" if not pins else "ARG LPS_TREE_SHA256 is not one sha256: the checker image "
-                        "pins one hash of the model's files")]
-    pin = pins[0].strip()
-    specs = [l for l in (_text(tree, LPS_PATHS) or "").splitlines() if l.strip() and not l.startswith("#")] or None
+                        "model's files" if not model.pins(text) else "ARG LPS_TREE_SHA256 is not one sha256: the "
+                        "checker image pins one hash of the model's files")]
+    specs = _lps_paths(tree) or None
     try:
         got = public.cut_sha256(sem["repository"], sem["commit"], specs)
         want, line = public.required_tree(sem["repository"], sem["commit"])
@@ -4978,21 +6826,219 @@ def check_free_text(tree, projects=None):
     return out
 
 
+# ------------------------------------------------------ the record of a fork build
+
+# the labels of a fork build's image that name the fork's release: this prefix and repository, tag or commit
+FORK_LABEL = "oss-fuzz-theorems.rocq."
+
+
+def dockerfile_arg(text, name):
+    """The default of build argument name in a Dockerfile's text, as images.yml reads it: the value of the one line
+    `ARG <name>=<value>`, without the quotes around it; None where there is no such line or more than one.  A stage's
+    `ARG <name>` with no default is no such line."""
+    found = re.findall(r"^ARG %s=(.*)$" % re.escape(name), text, re.M)
+    if len(found) != 1:
+        return None
+    value = found[0].strip()
+    return value[1:-1] if len(value) > 1 and value[0] == value[-1] == '"' else value
+
+
+def fork_packages(default, version):
+    """The OPAM_PACKAGES of a fork build, as images.yml makes it from the Dockerfile's default: rocq-runtime.9.2.0 and
+    rocq-core.9.2.0 at the fork's opam version, and coq-core at it right after rocq-core; None when the default lacks
+    either, which images.yml refuses.
+
+    This is one of three copies of images.yml's rule (its step "the rocq-opam-released context of the fork build"),
+    and lint holds both release.yaml's record and each project's or harness's own record with it (fork_build_pairs).
+    The other two are .github/scripts/pr/lps-pin-packages.sh, the script of the lps_pin step that holds the image's
+    opam packages, which pr.yml and release-check.yml both run, and the package step of
+    tools/oft/ci/project-models/action.yml, which holds each checker image of a project or a harness that a change
+    moves to its own record's list the same way.  That action's label step holds the same record's rocq values to the
+    image's rocq labels, as the lps_pin label step's script, .github/scripts/pr/lps-pin-labels.sh, holds
+    release.yaml's.  images.yml and each copy name 9.2.0, the stock Rocq of toolchain/checker.Dockerfile, so a change
+    of that Rocq changes all of them together, and a new copy is named here.  The tests hold each copy to the real
+    record (tools/oft/tests/fixtures/fork-build.json): test_fork_pin.ForkPinLint holds this one, for release.yaml's
+    record and a project's or a harness's, and test_workflow_verdicts.LpsPinTest holds the two scripts, through
+    pr.yml's steps, release-check.yml's lps_pin job equal to pr.yml's, and the action's package and label steps."""
+    tokens = default.split() if isinstance(default, str) else []
+    if not isinstance(version, str) or "rocq-runtime.9.2.0" not in tokens or "rocq-core.9.2.0" not in tokens:
+        return None
+    fork = {"rocq-runtime.9.2.0": ["rocq-runtime." + version],
+            "rocq-core.9.2.0": ["rocq-core." + version, "coq-core." + version]}
+    return " ".join(p for t in tokens for p in fork.get(t, [t]))
+
+
+def _shown_value(value):
+    """A value as a finding names it: a string as it is, `absent` for none, anything else as JSON."""
+    return "absent" if value is None else value if isinstance(value, str) else json.dumps(value, sort_keys=True)
+
+
+def _arg_source(name):
+    """The source that a record's copy of the default of build argument name names, in a finding."""
+    return "the default of ARG {0} in {1} (its one line ARG {0}=<value>)".format(name, DOCKERFILE)
+
+
+def _arg(dockerfile, name):
+    """(_arg_source(name), the default in dockerfile, a toolchain/checker.Dockerfile's text, as dockerfile_arg reads
+    it)."""
+    return _arg_source(name), dockerfile_arg(dockerfile, name)
+
+
+def fork_build_pairs(record, lps, dockerfile, version=None, release=False):
+    """[(copy, its value, the source it copies, the source's value)] of each value that record copies, record being
+    the record of a build of the checker image from Theorem's fork of Rocq (an images.checker_build: release.yaml's,
+    for check_fork_build, or a project's or a harness's own, for check_model_field).  Each copy is held to its source
+    and never to another copy, so one wrong value is one pair that differs: the labels name the record's own rocq, and
+    the archive URL each derived opam file fetches is the archive of rocq.commit, as rocq.archive.url must be.  The
+    caller gives the sources of the model's files: lps, [(key, source, value)], holds contexts.lps.<key> to each; and
+    version, (source, value), holds rocq.opam_version, where there is one (a project or a harness has no rocq.version).
+
+    The four values the record copies from the defaults of build arguments of dockerfile, a
+    toolchain/checker.Dockerfile's text, are held with release (oft lint --release) alone.  A change of the checker's
+    recipe merges before images.yml can build an image from it, and the pin moves in a later change, so on any other
+    lint the record still describes the image of the recipe before the change; a release holds them, since the
+    publish gate rebuilds the image from the record and the release's Dockerfile."""
+    rocq, args, contexts = (_mapping(record.get(k)) for k in ("rocq", "build_args", "contexts"))
+    copied, released = _mapping(contexts.get("lps")), _mapping(contexts.get("rocq-opam-released"))
+    archive = _mapping(rocq.get("archive"))
+    fork_archive = ("the archive GitHub makes of images.checker_build.rocq.commit",
+                    "%s/archive/%s.tar.gz" % (rocq.get("repository"), rocq.get("commit")))
+    pairs = [("rocq.opam_version", rocq.get("opam_version")) + version] if version else []
+    pairs += [("labels", record.get("labels"), "the label set of images.checker_build.rocq's repository, tag and "
+               "commit", {FORK_LABEL + k: rocq.get(k) for k in ("repository", "tag", "commit")}),
+              ("rocq.archive.url", archive.get("url")) + fork_archive]
+    pairs += [("contexts.lps." + key, copied.get(key), source, value) for key, source, value in lps]
+    if release:
+        packages_source, default = _arg(dockerfile, "OPAM_PACKAGES")
+        pairs += [
+            ("build_args.ROCQ_OPAM_REPO_SHA", args.get("ROCQ_OPAM_REPO_SHA")) + _arg(dockerfile, "ROCQ_OPAM_REPO_SHA"),
+            ("contexts.rocq-opam-released.base.commit", _mapping(released.get("base")).get("commit"))
+            + _arg(dockerfile, "ROCQ_OPAM_REPO_SHA"),
+            ("build_args.OPAM_BASE", args.get("OPAM_BASE")) + _arg(dockerfile, "OPAM_BASE"),
+            ("build_args.OPAM_PACKAGES", args.get("OPAM_PACKAGES"),
+             packages_source + " with rocq-runtime and rocq-core at images.checker_build.rocq.opam_version and "
+             "coq-core added at it (images.yml's rule)", fork_packages(default, rocq.get("opam_version")))]
+    # each opam file of the fork's packages fetches the fork's archive, so no record points one at another archive
+    derived = released.get("derived")
+    for i, entry in enumerate(derived if isinstance(derived, list) else []):
+        entry, at = _mapping(entry), "contexts.rocq-opam-released.derived[%d]." % i
+        pairs += [(at + "url", entry.get("url")) + fork_archive,
+                  (at + "checksum", entry.get("checksum"),
+                   "sha256= followed by images.checker_build.rocq.archive.sha256", "sha256=%s" % archive.get("sha256"))]
+    return pairs
+
+
+def _copies(rule, where, pairs):
+    """One finding of rule on where for each pair of fork_build_pairs that differs, naming both values."""
+    return [Finding(rule, where, "images.checker_build.%s is %s, and %s is %s: one is a copy of the other"
+                    % (copy, _shown_value(value), source, _shown_value(want)))
+            for copy, value, source, want in pairs if value != want]
+
+
+def check_fork_build(tree, release=False):
+    """release: the record of a build of the checker image from Theorem's fork of Rocq (release.yaml's
+    images.checker_build) repeats values that release.yaml and the tree hold elsewhere, and each copy is the value it
+    copies (fork_build_pairs, which holds the copies of the Dockerfile's defaults with release alone).  The model's
+    files are release.yaml's semantics.commit, the pathspecs of toolchain/lps-core.paths (_lps_paths) and the hash the
+    Dockerfile pins (_text; model.pin, its one value less the blanks after it, as rule model takes it).  One finding
+    per pair that differs, naming both values.
+
+    With no record, rocq.version has no `+` part: the schema takes the fork's opam version (9.2+bet-...) for a pin
+    with its record, and with none the checker is the official release, which the README names as such."""
+    data = _mapping(tree.release)
+    record = _mapping(data.get("images")).get("checker_build")
+    version = _mapping(data.get("rocq")).get("version")
+    if not isinstance(record, dict):
+        if isinstance(version, str) and "+" in version:
+            return [Finding("release", "release.yaml", "rocq.version is %s, the opam version of a build of Theorem's "
+                            "fork of Rocq (its + part), and images holds no checker_build: with no record the checker "
+                            "is the official release, and the README says so, so name the version of rocq-core that "
+                            "%s's OPAM_PACKAGES pins, or pin the fork's checker with the record images.yml's run "
+                            "printed" % (version, DOCKERFILE))]
+        return []
+    dockerfile = _text(tree.root, DOCKERFILE) or ""
+    lps = [("commit", "semantics.commit", _mapping(data.get("semantics")).get("commit")),
+           ("paths", "the list of pathspecs of " + LPS_PATHS, _lps_paths(tree)),
+           ("tree_sha256", _arg_source("LPS_TREE_SHA256"), model.pin(dockerfile))]
+    return _copies("release", "release.yaml", fork_build_pairs(
+        record, lps, dockerfile, ("rocq.version", version), release))
+
+
 # --------------------------------------------------------------- exceptions
 
 EXCEPTIONS = "tools/oft/lint-exceptions.yaml"
 # The entry kinds (`rule`) apply_exceptions reads; apply_pending reads the `licence-pending` ones.  The lint job
 # judges a pull request's tree with the base's tools, so a pull request that adds the lint of a new kind together with
 # its entries must pass a lint that does not know that kind.
-EXCEPTION_RULES = ("proofs", "private-data")
+EXCEPTION_RULES = ("proofs", "private-data", "cluster-word")
+# a cluster-word entry that is neither a line entry nor a folder entry of its form, once (_cluster_entry)
+CLUSTER_ENTRY = ("an exception for cluster-word %s must name its path, its line's key and a count of at least 1, or a "
+                 "folder (a path ending in /) alone, with a reason, once")
+# an entry that clears fewer findings than its count (1 for an exact entry and a folder entry): its rule, its path
+# (path:line for an exact entry) and its count (_settle_exceptions, _clear_folders)
+UNUSED_EXCEPTION = "an exception for %s %s that is not used %d time(s)"
+_CLUSTER_KEY = re.compile(r"[0-9a-f]{16}")
+
+
+def read_exceptions(root):
+    """The mapping of EXCEPTIONS (its `exceptions` and any other key), read as a file of the tree (_text): {} where
+    _text reads nothing (no such file, a symbolic link on its path, a file that is not regular or over its cap).  Bytes
+    that are not UTF-8 raise UnicodeDecodeError, and YAML that does not load raises yamlio.YamlError naming the file,
+    whose message may show a line of it: a line of this tree's own file, never of one a link leads to.  _run reads it
+    once."""
+    text = _text(root, EXCEPTIONS, "strict")
+    if text is None:
+        return {}
+    return yamlio.load(text, where=os.path.join(root, EXCEPTIONS))
 
 
 def load_exceptions(root):
-    p = os.path.join(root, EXCEPTIONS)
-    if not os.path.isfile(p):
-        return []
-    data = yamlio.load_file(p)
-    return data.get("exceptions") or []
+    """The entries of EXCEPTIONS (read_exceptions)."""
+    return read_exceptions(root).get("exceptions") or []
+
+
+# The key of tools/oft/lint-exceptions.yaml that a release writes (tools/publish/platform's `platform tree`, and a
+# project publication's overlay_oft.merged_exceptions): the fuzz targets, each `<project>/<harness>`, whose folder its
+# tree took from the public repository: a held project's, each kept unit, whose model is not public, and each unit that
+# a platform release leaves out (--exclude-unit), but the held entries and each unit whose proofs folder a platform
+# release takes from the internal tree (--held-proofs-from-source).  Their proof
+# files and build records are public main's, so check_sources leaves them alone in a cut tree.  check_provenance_paths
+# judges only the lines of such a file that the change since the commit that --changed-only names adds or alters.  The
+# internal tree never has the key.
+TAKEN_KEY = "taken_from_public"
+# The key of tools/oft/lint-exceptions.yaml that the step that makes a cut tree writes: `oft release-tree`
+# (release_tree.cut_lint_exceptions) and a platform release (tools/publish/platform, `platform tree`).  It names the
+# fuzz targets, each `<project>/<harness>`, whose proofs folder the cut removed, sorted, but the held entries and each
+# name that the cut's disclosure needles hold.  A platform release names only the fuzz targets whose names are public
+# already (tools/publish/overlay.py, removed_by_cut).  check_provenance_paths reads the key in a cut tree.
+# tools/publish/verify computes it again.  The internal tree never has the key.
+REMOVED_KEY = "removed_by_cut"
+
+
+def _read_fuzz_targets(exception_file, key, rules):
+    """(the fuzz targets that the key `key` of exception_file names, as a frozenset; the findings about the key).
+    exception_file: the mapping that read_exceptions gives.  A tree without the key names no fuzz target.  A key that
+    is no list of texts of the form <project>/<harness> is one finding, rule provenance-path at EXCEPTIONS, and names
+    no fuzz target.  rules: the words of the finding that name the rules that read the key."""
+    if key not in exception_file:
+        return frozenset(), []
+    names = exception_file[key]
+    if isinstance(names, list) and all(isinstance(n, str) and _UNIT.fullmatch(n) for n in names):
+        return frozenset(names), []
+    return frozenset(), [Finding(PROVENANCE_RULE, EXCEPTIONS, "%s must be a list of fuzz targets, each a text of the "
+                                 "form <project>/<harness>: %s read it as an empty list" % (key, rules))]
+
+
+def read_taken(exception_file):
+    """(the fuzz targets that the key TAKEN_KEY of exception_file names, as a frozenset; the findings about the key),
+    as _read_fuzz_targets reads them.  A tree without the key took no fuzz target."""
+    return _read_fuzz_targets(exception_file, TAKEN_KEY, "the rules sources and provenance-path")
+
+
+def read_removed(exception_file):
+    """(the fuzz targets that the key REMOVED_KEY of exception_file names, as a frozenset; the findings about the key),
+    as _read_fuzz_targets reads them.  A tree without the key lists no fuzz target that the cut removed."""
+    return _read_fuzz_targets(exception_file, REMOVED_KEY, "the rule provenance-path")
 
 
 # A licence-pending entry of lint-exceptions.yaml: a fuzz target whose proof files' licence lines its own series applies
@@ -5047,29 +7093,53 @@ def is_expired(f):
     return f.rule == "paths" and f.where == EXCEPTIONS and _EXPIRED.fullmatch(f.msg) is not None
 
 
-def base_pending_entries(root):
-    """The licence-pending entries of the base commit, {unit: entry}, for apply_pending: root is a git checkout of
-    that commit (pr.yml's sparse one serves), and its HEAD's tools/oft/lint-exceptions.yaml is read through git, not
-    from the checkout's files.  None of them when that file cannot be read there, so every entry counts as new."""
+def _base_exceptions(root):
+    """The entries of the base commit's tools/oft/lint-exceptions.yaml, as a list, for base_pending_entries and
+    _base_entries: root is a git checkout of that commit (pr.yml's sparse one serves), and its HEAD's file is read
+    through git, not from the checkout's files.  Empty when that file cannot be read there."""
     r = subprocess.run(["git", "-C", root, "show", "HEAD:" + EXCEPTIONS], capture_output=True)
     if r.returncode:
-        return {}
+        return []
     data = yamlio.load(r.stdout.decode("utf-8"), EXCEPTIONS)
-    entries = (data.get("exceptions") if isinstance(data, dict) else None) or []
-    return {e.get("unit"): e for e in entries if isinstance(e, dict) and e.get("rule") == PENDING}
+    return (data.get("exceptions") if isinstance(data, dict) else None) or []
+
+
+def _pending_of(listed):
+    """The licence-pending entries of listed, a list of entries of tools/oft/lint-exceptions.yaml, as {unit: entry}."""
+    return {e.get("unit"): e for e in listed if isinstance(e, dict) and e.get("rule") == PENDING}
+
+
+def base_pending_entries(root):
+    """The licence-pending entries of the base commit, {unit: entry}: root is a git checkout of that commit (pr.yml's
+    sparse one serves), and its HEAD's tools/oft/lint-exceptions.yaml is read through git, not from the checkout's
+    files (_base_exceptions).  None of them when that file cannot be read there, so every entry counts as new.  Its
+    caller is _write_inputs, for the input files of the per-project mode.
+    _run reads the base's file through _base_entries, which gives these entries and those of rule provenance-path."""
+    return _pending_of(_base_exceptions(root))
 
 
 def _base_entries(changed, pending_base):
-    """The base commit's licence-pending entries (base_pending_entries) of the checkout pending_base, for a run that
-    judges a change (changed) and names that checkout; else None."""
-    return base_pending_entries(pending_base) if changed is not None and pending_base else None
+    """The base commit's tools/oft/lint-exceptions.yaml in the checkout pending_base (_base_exceptions), read once, for
+    a run that judges a change (changed) and names that checkout: (its licence-pending entries, {unit: entry}, for
+    apply_pending; the (path, line) of each of its entries of rule provenance-path, as a set, for
+    check_provenance_paths).  (None, None) for any other run.  Each is empty when that file cannot be read there, so
+    every entry counts as new."""
+    if changed is None or not pending_base:
+        return None, None
+    listed = _base_exceptions(pending_base)
+    return _pending_of(listed), {(e.get("path"), e.get("line")) for e in listed
+                                 if isinstance(e, dict) and e.get("rule") == PROVENANCE_RULE
+                                 and isinstance(e.get("path"), str) and isinstance(e.get("line"), str)}
 
 
 def apply_pending(found, entries, scope=None, today=None, pending=None, base=None, present=None, changed=None,
                   expired=None, unread=frozenset()):
     """The licence findings of a fuzz target that a licence-pending entry of lint-exceptions.yaml lists do not fail:
-    they go to pending, a list, when one is given, and not to the result.  The entry stays until the series that
-    applies the unit's licence lines removes it, and the list only shrinks.  An entry is itself a finding:
+    they go to pending, a list, when one is given, and not to the result.  There is one exception: a copy of the notice
+    whose bytes are not the pin (_notice_copy, scan_pinned) fails and is never held, since its one correct value is the
+    pinned bytes, which no series of licence lines gives it.  It still counts as its unit's licence finding.  The entry
+    stays until the series that applies the unit's licence lines removes it, and the list only shrinks.  An entry is
+    itself a finding:
       - when it is not exact: other keys than unit, rule, due, series and reason, a unit that is not
         <project>/<fuzz target>, a due date that is not a date written YYYY-MM-DD, a series that is neither `pending`
         nor #<number>, an empty reason, or a second entry for its unit (its unit's findings then fail);
@@ -5084,7 +7154,7 @@ def apply_pending(found, entries, scope=None, today=None, pending=None, base=Non
         (unread: those units, left_out); and not while an entry whose series is the pull request that
         brings the unit's files ('#<number>') is within its due date, since those findings arrive with that pull
         request.  After the due date the rule applies to it as it does to any other entry;
-      - with base (base_pending_entries: the base commit's entries, in a pull request's lint), when the base does not
+      - with base (_base_entries: the base commit's entries, in a pull request's lint), when the base does not
         list its unit and the pull request changes a file of a fuzz target's proofs folder (changed): a proof pull
         request adds no entry, for any unit; a tools pull request adds one, and review judges it."""
     today = utc_today() if today is None else today
@@ -5160,7 +7230,8 @@ def _settle_pending(found, units, malformed, scope, proof_change, base, present,
         unit = finding_unit(f) if f.rule == "licence" else None
         if unit is not None:
             with_licence.add(unit)
-            if unit in units:
+            # a copy of the notice whose bytes are not the pin fails at once, though it counts for its unit (_stale)
+            if unit in units and not _notice_copy(f.where):
                 held.append(f)
                 continue
         kept.append(f)
@@ -5205,7 +7276,7 @@ def _stale(unit, e, licensed, scope, present, unread):
     return []
 
 
-def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
+def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset(), internal_tree=False):
     """A private-data finding in an upstream copy (a host path in its authors' comments, say) or in a port record's
     copied project.yaml (the project's own address, say), or an e-mail address in any other file of a port record's
     copy of the port's project files (port/projects/<project>/: the enrollment author's copyright line, say), or the
@@ -5220,9 +7291,19 @@ def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
     without those, or with another count, is itself a finding, and so is one that matches no finding (the token moved
     or left that line).
 
+    A `cluster-word` finding (cluster_word_line, cluster_word_name) may be cleared in the internal tree
+    (internal_tree: it has PUBLISH_DIR, where the rule runs) by a line entry, which names exactly its path, its
+    line's key (_key of the whole line: 16 lower-case hex digits), a count of at least 1 and a reason, and clears up
+    to count findings of that file's lines with that key; or by a folder entry, which names exactly its path, ending
+    in /, and a reason, and clears every finding of a line of a file under that folder, but no name's.  Any other
+    `cluster-word` entry is itself a finding, and so is a second one for the same path and key, or for the same
+    folder.  An entry of the rule in a tree that is not the internal one is not read: it clears nothing, its form is
+    not judged, and it is not reported.
+
     Nothing else can be cleared.  An entry left unused is a finding, unless its path is outside `scope` (when the
     per-file rules read only some files: the paths that differ from the base, deleted ones among them) or among
-    `unread` (the files a sparse checkout leaves out, left_out: no rule read them).
+    `unread` (the files a sparse checkout leaves out, left_out: no rule read them); a folder entry is reported only
+    when the per-file rules read every file (`scope` None) and none under its folder is in `unread`.
     An entry whose rule is not one of EXCEPTION_RULES (a later lint's kind, which may have no path) clears nothing and
     is not reported; a `licence-pending` entry is apply_pending's.
 
@@ -5230,7 +7311,8 @@ def apply_exceptions(findings, exceptions, own, scope=None, unread=frozenset()):
     in either (layout.canonical): the entries stay in the old layout's form, since the base's lint judges a pull
     request's tree and matches them by path, and keep clearing their findings once the tree moves.  A message names
     an entry as it is written."""
-    kept, made = _settle_exceptions(findings, list(enumerate(exceptions)), own, *canonical_paths(scope, unread))
+    kept, made = _settle_exceptions(findings, list(enumerate(exceptions)), own, *canonical_paths(scope, unread),
+                                    internal_tree=internal_tree)
     return kept + [f for _, f in made]
 
 
@@ -5241,12 +7323,29 @@ def canonical_paths(scope, unread):
             {layout.canonical(rel) for rel in unread})
 
 
-def _settle_exceptions(findings, exceptions, own, scope, unread):
+def _cluster_entry(e):
+    """The kind of the cluster-word entry e: "line" for exactly path, rule, key, count and reason, with a path that does
+    not end in /, a key of 16 lower-case hex digits (_CLUSTER_KEY) and an int count (no bool) of at least 1; "folder"
+    for exactly path, rule and reason, with a path that ends in /; None for any other.  Path and reason are non-empty
+    strings in both."""
+    path, reason = e.get("path"), e.get("reason")
+    if not (isinstance(path, str) and path and isinstance(reason, str) and reason):
+        return None
+    if set(e) == {"path", "rule", "reason"} and path.endswith("/"):
+        return "folder"
+    if (set(e) == {"path", "rule", "key", "count", "reason"} and not path.endswith("/") and isinstance(e["key"], str)
+            and _CLUSTER_KEY.fullmatch(e["key"]) and type(e["count"]) is int and e["count"] >= 1):
+        return "line"
+    return None
+
+
+def _settle_exceptions(findings, exceptions, own, scope, unread, internal_tree=False):
     """apply_exceptions on findings with exceptions, [(index, entry)], and scope and unread as canonical_paths gives
     them: (kept, the entries' findings as [(order, finding)]), order placing each where apply_exceptions puts it (the
-    unused entries that clear a count, then the unused exact ones, then the ones that are not exact, each by its
-    index)."""
-    budget, exact, made = {}, {}, []
+    unused entries that clear a count, the unused folder entries among them, then the unused exact ones, then the ones
+    that are not exact, each by its index).  internal_tree: whether the tree is the internal one, where the
+    cluster-word entries are read."""
+    budget, exact, folders, made = {}, {}, {}, []
     for i, e in exceptions:
         if e.get("rule") not in EXCEPTION_RULES:
             continue
@@ -5260,6 +7359,17 @@ def _settle_exceptions(findings, exceptions, own, scope, unread):
                                              % e.get("path"))))
                 continue
             exact[("%s:%d" % (layout.canonical(e["path"]), e["line"]), e["message"], e["key"])] = (i, e)
+        elif e.get("rule") == "cluster-word":
+            if not internal_tree:
+                continue
+            kind = _cluster_entry(e)
+            path = layout.canonical(e["path"]) if kind else None
+            if kind == "folder" and path not in folders:
+                folders[path] = (i, e)
+            elif kind == "line" and (path, e["rule"], e["key"]) not in budget:
+                budget[(path, e["rule"], e["key"])] = (i, e)
+            else:
+                made.append(((2, i), Finding("paths", EXCEPTIONS, CLUSTER_ENTRY % e.get("path"))))
         else:
             key = (layout.canonical(e["path"]), e["rule"], e["key"])
             budget[key] = (budget[key][0] if key in budget else i, e)
@@ -5278,20 +7388,52 @@ def _settle_exceptions(findings, exceptions, own, scope, unread):
                                                        and f.msg == "an e-mail address")
                                                    or internal_only(path)
                                                    or (verbatim(path) and not oss_verify_source(own, path)))
+        # every cluster-word finding that a line entry names, by its file and its line's key, is clearable
+        clearable = clearable or f.rule == "cluster-word"
         if clearable and key in budget and used.get(key, 0) < budget[key][1]["count"]:
             used[key] = used.get(key, 0) + 1
             continue
         kept.append(f)
     for key, (i, e) in budget.items():
         if used.get(key, 0) < e["count"] and (scope is None or key[0] in scope) and key[0] not in unread:
-            made.append(((0, i), Finding("paths", EXCEPTIONS, "an exception for %s %s that is not used %d time(s)"
-                                         % (e["rule"], e["path"], e["count"]))))
+            made.append(((0, i), Finding("paths", EXCEPTIONS, UNUSED_EXCEPTION % (e["rule"], e["path"], e["count"]))))
+    kept, unused = _clear_folders(kept, folders, scope, unread)
+    made += [((0, i), f) for i, f in unused]
     for key, (i, e) in exact.items():
         path = layout.canonical(e["path"])
         if key not in used and (scope is None or path in scope) and path not in unread:
-            made.append(((1, i), Finding("paths", EXCEPTIONS, "an exception for proofs %s:%d that is not used 1 "
-                                         "time(s)" % (e["path"], e["line"]))))
+            made.append(((1, i), Finding("paths", EXCEPTIONS,
+                                         UNUSED_EXCEPTION % ("proofs", "%s:%d" % (e["path"], e["line"]), 1))))
     return kept, sorted(made, key=lambda m: m[0])
+
+
+def _clear_folders(kept, folders, scope, unread):
+    """The folder entries of _settle_exceptions, folders ({canonical folder: (index, entry)}), on kept, the findings no
+    other entry clears, with scope and unread as canonical_paths gives them.  It returns kept less the findings they
+    clear, and, when scope is None, the finding of each entry that clears nothing and has no file under it in unread,
+    as [(index, finding)]."""
+    if not folders:
+        return kept, []
+    out, used = [], set()
+    for f in kept:
+        # a folder entry clears the finding of a line (one with a key: a name's has none) of each file under it
+        if f.rule == "cluster-word" and f.key is not None:
+            path = layout.canonical(f.where.rsplit(":", 1)[0])
+            folder = next((d for d in folders if path.startswith(d)), None)
+            if folder is not None:
+                used.add(folder)
+                continue
+        out.append(f)
+    made = []
+    for folder, (i, e) in folders.items():
+        # A folder entry that clears nothing is unused only when the per-file rules read every file (scope None): a run
+        # that reads only the files that differ from the base can read a file under the folder and not the one that
+        # holds the line the entry clears.  It is left to a lint of the whole tree, too, while a sparse checkout leaves
+        # out any file under the folder, not only all of them: that file can hold the line it clears, and lint draws no
+        # conclusion from a file's absence (left_out).
+        if folder not in used and scope is None and not any(rel.startswith(folder) for rel in unread):
+            made.append((i, Finding("paths", EXCEPTIONS, UNUSED_EXCEPTION % ("cluster-word", e["path"], 1))))
+    return out, made
 
 
 # the finding for a file that still names the default namespace in a tree whose release.yaml renames it (OSSV-162): a
@@ -5307,6 +7449,74 @@ def scan_namespace(text, rel, tree):
             or paths.is_shared(rel)):
         return []
     return [Finding("paths", rel, OLD_NAMESPACE % tree.namespace)]
+
+
+# ------------------------------------------------------------ cluster-word
+
+# The rule runs in the internal tree alone (internal_tree: it has PUBLISH_DIR).  A release cut has none, and it drops
+# the entries of what it holds back (release_tree.cut_lint_exceptions), so the rule does not run there and its entries
+# are not read (apply_exceptions).
+
+# The old name of the build cluster (Dispatch issues OSSV-957 and OSSV-665), written in two pieces so that no line of
+# this file holds a part equal to it (_cluster_parts).
+CLUSTER_WORD = "fa" "rm"
+# Under projects/, a run of this many characters or more with no whitespace is not read (cluster_word_line): encoded
+# data (a proof's byte strings, a hash list), whose letters spell the name by chance.
+CLUSTER_WORD_LONG_RUN = 512
+CLUSTER_WORD_WHY = 'the old name of the build cluster; write "build cluster" or "cluster" (Dispatch issue OSSV-665)'
+# the four letters in any case: a text without them holds no line to split (scan_cluster_word)
+_CLUSTER_GATE = re.compile(CLUSTER_WORD, re.I)
+# a run of ASCII letters, and its parts: capitals before a capital that a lower-case letter follows, a capital (or
+# none) with the lower-case letters after it, or capitals.  A part says the name when its lower-case form is the name
+# or the name with an s.
+_LETTER_RUN = re.compile(r"[A-Za-z]+")
+_WORD_PART = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+")
+_CLUSTER_PARTS = (CLUSTER_WORD, CLUSTER_WORD + "s")
+# a run id of the old form, <name>/<YYYYMMDD>t<HHMMSS>z-<6 hex digits>, with no letter or digit on either side: a log
+# of a past run keeps it as the run printed it, so it is not read
+_CLUSTER_RUN_ID = re.compile(r"(?<![A-Za-z0-9])%s/\d{8}t\d{6}z-[0-9a-f]{6}(?![0-9A-Za-z])" % CLUSTER_WORD)
+_LONG_RUN = re.compile(r"\S{%d,}" % CLUSTER_WORD_LONG_RUN)
+
+
+def _cluster_parts(text):
+    """The parts of text that say CLUSTER_WORD, in their order (_LETTER_RUN, _WORD_PART, _CLUSTER_PARTS)."""
+    return [part for run in _LETTER_RUN.findall(text) for part in _WORD_PART.findall(run)
+            if part.lower() in _CLUSTER_PARTS]
+
+
+def _said(parts):
+    return ", ".join('"%s"' % part for part in parts)
+
+
+def cluster_word_line(rel, no, line):
+    """cluster-word.  [the finding of line no of the file at rel] when a part of the line says CLUSTER_WORD
+    (_cluster_parts), else []: one finding that names each such part, its key the _key of the whole line, as
+    text.split("\\n") gives it, which a line entry of lint-exceptions.yaml names.  A run id of the old form
+    (_CLUSTER_RUN_ID) is not read, nor, under projects/, a run of CLUSTER_WORD_LONG_RUN characters or more with no
+    whitespace.  It does not test the tree: the callers of scan_cluster_word do (internal_tree)."""
+    text = _LONG_RUN.sub(" ", line) if rel.startswith("projects/") else line
+    parts = _cluster_parts(_CLUSTER_RUN_ID.sub(" ", text))
+    if not parts:
+        return []
+    return [Finding("cluster-word", "%s:%d" % (rel, no), "says %s, %s" % (_said(parts), CLUSTER_WORD_WHY),
+                    key=_key(line))]
+
+
+def scan_cluster_word(text, rel):
+    """cluster-word.  cluster_word_line of each line of rel, whose text is text, after a search of the whole text for
+    the name's letters in any case (_CLUSTER_GATE, as _SHAPE_GATES gates the private-data shapes): only a file that
+    holds them is split into lines, and only a line that holds them is split into parts."""
+    if _CLUSTER_GATE.search(text) is None:
+        return []
+    return [f for no, line in enumerate(text.split("\n"), 1) if _CLUSTER_GATE.search(line)
+            for f in cluster_word_line(rel, no, line)]
+
+
+def cluster_word_name(rel):
+    """cluster-word.  [the finding of the path rel] when a part of the whole path says CLUSTER_WORD, else []: a name
+    holds no run id, and no run of it is left unread for its length."""
+    parts = _cluster_parts(rel) if _CLUSTER_GATE.search(rel) else []
+    return [Finding("cluster-word", rel, "its name says %s, %s" % (_said(parts), CLUSTER_WORD_WHY))] if parts else []
 
 
 # --------------------------------------------------------------------- run
@@ -5337,7 +7547,8 @@ def rule_texts(rel, text, own, *, strip=None):
     return blanked, links, read_from
 
 
-def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_party=None, private=None):
+def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_party=None, private=None,
+              internal_tree=False):
     """(the findings of the per-file text rules on rel, whether it is a text file, whether it is a proof file that
     carries no licence line: bare_licence, which no rule reads and a whole-tree run counts).  A binary file, or one
     that is not a regular file of at most its cap, is not read.  known: the links the facts record (fact_urls); own:
@@ -5349,8 +7560,9 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
     the symbol facts of the fuzz targets whose contract files are read (contract_symbols), or None to leave the
     contract files unchecked (scan_contract); third_party: the rows of the table of third-party proof files
     (load_third_party), or None for none; private: the projects that are `release: private`, each with whether it has
-    a NOTICE (private_projects, scan_licence).  A text of PINNED_VERBATIM is held to its pin whether it is read as text
-    or not (scan_pinned)."""
+    a NOTICE (private_projects, scan_licence); internal_tree: whether the tree is the internal one (it has PUBLISH_DIR),
+    where cluster-word reads rel (scan_cluster_word).  A text of PINNED_VERBATIM or a copy of the notice (_notice_copy)
+    is held to its pin whether it is read as text or not (scan_pinned)."""
     path = os.path.join(root, rel)
     pinned = scan_pinned(path, rel)
     text = read_text(path, facts.file_cap(rel))
@@ -5367,6 +7579,8 @@ def scan_file(root, rel, tree, known, own, targets=None, contracts=None, third_p
                                            "allowed")], False, False
         return pinned, False, False
     out = pinned + scan_namespace(text, rel, tree)
+    if internal_tree:
+        out += scan_cluster_word(text, rel)
     src = verbatim(rel, text)
     inside = internal_only(rel)
     own_source = oss_verify_source(own, rel)
@@ -5665,22 +7879,26 @@ def forked_map(fn, items, jobs, chunksize=16):
                            "above, or ended by the system): the run stops") from e
 
 
-def scan_files(root, tree, known, own, files, jobs, targets=None, contracts=None, third_party=None, private=None):
+def scan_files(root, tree, known, own, files, jobs, targets=None, contracts=None, third_party=None, private=None,
+               internal_tree=False):
     """scan_file for each of files, in their order, on up to jobs processes (forked_map), each starting with the tree
     loaded here."""
-    return forked_map(lambda rel: scan_file(root, rel, tree, known, own, targets, contracts, third_party, private),
-                      files, jobs)
+    return forked_map(lambda rel: scan_file(root, rel, tree, known, own, targets, contracts, third_party, private,
+                                            internal_tree), files, jobs)
 
 
 class ChangedOnlyError(Exception):
     """--changed-only cannot say which files differ from its base: lint stops rather than read too few."""
 
 
-def changed_since(root, base):
-    """The paths that differ from commit `base`: changed, added, renamed or deleted since it, staged or not, and the
-    untracked files .gitignore does not exclude.  root must be the top of a git checkout: git names every path from
-    there, and walk names them from root.  base must name a commit: a word that names a path instead would compare
-    the index with the work tree, an empty change after a commit."""
+def git_changes(root, base):
+    """(the paths that git's diff names, the untracked files .gitignore does not exclude): the change since commit
+    `base`, each a list with no empty name.  root must be the top of a git checkout: git names every path from there,
+    and walk names them from root.  base must name a commit: a word that names a path instead would compare the index
+    with the work tree, an empty change after a commit.  A path of the diff that git's index lacks, or that is neither
+    on disk nor left out by a sparse checkout (left_out), is a file the base holds and the change deletes (a rename's
+    old path among them), and an untracked file that the diff does not name is one that the base does not hold
+    (deleted_proof_files, _run)."""
     top = subprocess.run(["git", "-C", root, "rev-parse", "--show-toplevel"], capture_output=True)
     if top.returncode != 0 or os.path.realpath(top.stdout.decode().rstrip("\n")) != os.path.realpath(root):
         raise ChangedOnlyError("%s is not the top of a git checkout: git names the files that differ from %s "
@@ -5694,7 +7912,14 @@ def changed_since(root, base):
                           stdout=subprocess.PIPE, check=True).stdout.decode().split("\0")
     new = subprocess.run(["git", "-C", root, "ls-files", "-z", "--others", "--exclude-standard", "--"],
                          stdout=subprocess.PIPE, check=True).stdout.decode().split("\0")
-    return {p for p in diff + new if p}
+    return [p for p in diff if p], [p for p in new if p]
+
+
+def changed_since(root, base):
+    """The paths that differ from commit `base`: changed, added, renamed or deleted since it, staged or not, and the
+    untracked files .gitignore does not exclude (git_changes)."""
+    diff, new = git_changes(root, base)
+    return set(diff) | set(new)
 
 
 def read_by_every_verdict(rel):
@@ -5757,8 +7982,9 @@ _OLD_UNIT_TOPS = tuple(top + "/" for top in layout.CHANGE_NAMES)
 # per-project mode read, the namespace (scan_namespace, and the logical names of the proof files), the recipes and
 # source archives a source bundle may cite (bundle_pins), and images with builder alone (check_records).  An enrolment
 # changes counts and image_libraries, which it leaves out, and opam_stem names no file a release ships (OSSV-798), so
-# it is left out too.
-INPUT_FORMAT = "oft lint project input v1"
+# it is left out too.  v2 holds internal_tree (cluster-word), so an input file of v1, which lacks it, is refused by its
+# format and never read as a public tree's.
+INPUT_FORMAT = "oft lint project input v2"
 INPUT_RELEASE = ("namespace", "recipe", "recipes", "sources")
 # the report of a run (oft lint --report, report)
 REPORT_FORMAT = "oft lint report v1"
@@ -5915,8 +8141,9 @@ def write_inputs(root, out_dir, projects=None, changed=None, pr_kind=None, chang
     """Write <out_dir>/<P>.json, the input file of the per-project mode, for each subject P of the tree at root (or
     each of projects), and return their paths, in the order of the subjects.  It holds each value that a step of P's
     part reads and that is no file of P or of mode_files (plan D5): of the whole tree, release.yaml's values that the
-    steps read (_input_release), its facts layout, the URLs of fact_urls that admit a link of P's files, the names of
-    read_from_donor_names that their `Read from:` comments name, P's entries of oss_verify_sources,
+    steps read (_input_release), its facts layout, whether it is the internal tree (it has PUBLISH_DIR, which a copy of
+    P's files has not: cluster-word reads it, _run's internal_tree), the URLs of fact_urls that admit a link of P's
+    files, the names of read_from_donor_names that their `Read from:` comments name, P's entries of oss_verify_sources,
     private_projects and anthropic_targets (None for every input with pr_kind contributor), P's entries of
     lint-exceptions.yaml in file order, P's paths a sparse checkout leaves out and those of them git holds as symbolic
     links; and what the flags give P's steps: changed with pr_kind and pending_base (apply_pending's proof_change, and
@@ -5948,7 +8175,7 @@ def _write_inputs(root, out_dir, projects, changed, pr_kind, changed_only, pendi
     targets = None if pr_kind == "contributor" else anthropic_targets(root)
     private = private_projects(tree)
     links = index_links(root, unread)
-    base = _base_entries(changed, pending_base)
+    base = base_pending_entries(pending_base) if changed is not None and pending_base else None
     reads_every = None if since is None else bool(_reads_every_file(root, since))
     entries = {p: [] for p in named}
     for e in load_exceptions(root):
@@ -5978,10 +8205,12 @@ def _write_inputs(root, out_dir, projects, changed, pr_kind, changed_only, pendi
     for s in sorted(own):   # projects/<p>/<h>/source/
         own_of[s.split("/")[1]].append(s)
     release, tree_layout = _input_release(tree.release), tree.layout
+    internal_tree = os.path.isdir(tree.path(PUBLISH_DIR))
     os.makedirs(out_dir, exist_ok=True)
     written = []
     for p in named:
         data = {"format": INPUT_FORMAT, "project": p, "release": release, "layout": tree_layout,
+                "internal_tree": internal_tree,
                 "fact_urls": sorted(admitted[p]), "donor_names": sorted(named_donors[p]),
                 "oss_verify_sources": own_of[p], "private": private.get(p),
                 "anthropic_targets": None if targets is None else targets_of[p],
@@ -6015,7 +8244,7 @@ _INPUT_KEYS = {
     "format": lambda v: v == INPUT_FORMAT, "project": lambda v: isinstance(v, str),
     "release": lambda v: v is None or isinstance(v, dict), "layout": lambda v: v in layout.LAYOUTS,
     "fact_urls": _strings, "donor_names": _strings, "oss_verify_sources": _strings,
-    "private": lambda v: v is None or isinstance(v, bool),
+    "private": lambda v: v is None or isinstance(v, bool), "internal_tree": lambda v: isinstance(v, bool),
     "anthropic_targets": lambda v: v is None or _strings(v),
     "exceptions": lambda v: isinstance(v, list) and all(isinstance(e, dict) for e in v),
     "unread": _strings, "unread_links": _strings,
@@ -6031,8 +8260,8 @@ _INPUT_KEYS = {
 def read_inputs(inputs, projects):
     """{P: the data of its input file, <inputs>/<P>.json} for each P of projects (write_inputs).  Refused (a
     ValueError), naming the file, for one that is missing, is not JSON, or is not of the format or of P; and for input
-    files that differ in release, in layout or in whether anthropic_targets is null, which were written from different
-    trees or with different pr_kind, so that no run takes them together."""
+    files that differ in release, in layout, in internal_tree or in whether anthropic_targets is null, which were
+    written from different trees or with different pr_kind, so that no run takes them together."""
     given, where = {}, {}
     for p in sorted(set(projects)):
         path = where[p] = os.path.join(inputs, p + ".json")
@@ -6053,6 +8282,7 @@ def read_inputs(inputs, projects):
     for p, data in sorted(given.items()):
         for what, same in (("release", data["release"] == given[first]["release"]),
                            ("layout", data["layout"] == given[first]["layout"]),
+                           ("internal_tree", data["internal_tree"] == given[first]["internal_tree"]),
                            ("whether anthropic_targets is null",
                             (data["anthropic_targets"] is None) == (given[first]["anthropic_targets"] is None))):
             if not same:
@@ -6104,7 +8334,7 @@ def _part(entries, units, malformed, proof_change, base, scope, canonical, unrea
 
 def _live_part(entries, proof_change, base, scope, canonical, unread_units):
     """The _Part of entries ([(index, entry)]) in the whole run or the cross-project mode: proof_change, of the change
-    read once for every part (change_units); base, the base's licence-pending entries (base_pending_entries)."""
+    read once for every part (change_units); base, the base's licence-pending entries (_base_entries)."""
     units, malformed = pending_units([(i, e) for i, e in entries if e.get("rule") == PENDING])
     return _part(entries, units, malformed, proof_change, None if base is None else set(base), scope, canonical,
                  unread_units)
@@ -6153,7 +8383,7 @@ def run(root, changed=None, pr_kind=None, base=None, skeleton=False, release=Fal
     (read_by_every_verdict) or the code running this lint does
     (running_tools), and says so on stderr; the rules over the whole tree
     still run, but the byte checks of paths read the files the per-file
-    rules read, each path under LINKS_ALLOWED (a lane link's target) and each
+    rules read and each
     path under the classifier/ folder of a directory whose proof.yaml they
     read, a deleted one too (that file says whether the path is the program
     it pins), while every path keeps its name checks (check_paths): sound
@@ -6162,7 +8392,8 @@ def run(root, changed=None, pr_kind=None, base=None, skeleton=False, release=Fal
     judges; decision 3 of Dispatch issue OSSV-1029).  root must then be the
     top of a git checkout and BASE a commit
     of it (ChangedOnlyError).  The per-file text rules read an internal path
-    (is_internal), which no release carries, for secrets alone
+    (is_internal), which no release carries, for secrets alone, and
+    cluster-word reads it as every other text file
     (scan_internal_secrets).  jobs: how many processes run the text rules
     and check_paths (default: default_jobs(), bounded by the CPUs
     and the memory available, for at least PARALLEL_FILES files to read);
@@ -6170,12 +8401,15 @@ def run(root, changed=None, pr_kind=None, base=None, skeleton=False, release=Fal
     process of the run may hold (None: no bound); one that holds more stops
     the run (ResourceStop).  The licence findings
     of a fuzz target that a licence-pending entry lists go to pending (a
-    list, when given), not to the result (apply_pending); today is the date
+    list, when given), not to the result (apply_pending), but a copy of the
+    notice whose bytes are not the pin (_notice_copy, scan_pinned) is never
+    held: it goes to the result and still counts as its unit's licence
+    finding; today is the date
     an entry's due date is compared with (default: utc_today()); an expired
     entry that a change does not touch goes to expired (a list, when given);
     and a pull request's lint (changed and pending_base given: a git
     checkout of the base commit, which may be sparse) compares the entries
-    with the base commit's (base_pending_entries).  The exempt donor
+    with the base commit's (_base_entries).  The exempt donor
     `Read from:` lines of relocated proof files go to donors (a list, when
     given), not to the result (split_donors).
 
@@ -6229,8 +8463,15 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
          expired, donors, projects, cross, inputs, parts):
     root = os.path.abspath(root)
     given = None if projects is None else read_inputs(inputs, projects)   # first: a refused input file reads nothing
-    since = None if changed_only is None else changed_since(root, changed_only)   # first: it may refuse the run
+    # since: the paths that differ from changed_only; tracked: those that git's diff names, all but the untracked files
+    tracked, since = [], None
+    if changed_only is not None:   # first: it may refuse the run
+        tracked, untracked = git_changes(root, changed_only)
+        since = set(tracked) | set(untracked)
     tree = facts.load(root)
+    # whether the tree is the internal one, where cluster-word runs: a per-project run reads a copy of its project's
+    # files, which has no PUBLISH_DIR, so it takes that from its input files (write_inputs)
+    internal_tree = os.path.isdir(tree.path(PUBLISH_DIR)) if given is None else given[min(given)]["internal_tree"]
     # (its part, finding) of each step's findings, in the order the whole run has always given them; a part is None,
     # the cross-project part, or a subject
     found = []
@@ -6258,8 +8499,8 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
     covered = set(keys)
     if unread:
         print("oft lint: %d tracked file(s) are left out of this sparse checkout (%s first): the paths rules judge "
-              "their names and read no byte of them, the rule held reads from git's objects those it must read, no "
-              "other rule reads them, and an exception or a licence-pending "
+              "their names and read no byte of them, the rules held and provenance-path read from git's objects those "
+              "they must read, no other rule reads them, and an exception or a licence-pending "
               "entry that names one, or its unit, is left to a lint of the whole tree" % (len(unread), min(unread)),
               file=sys.stderr)
     # a file that differs from the commit --changed-only compares with is read by this lint, so it must be on disk
@@ -6330,8 +8571,8 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
     paths_jobs = (jobs if jobs is not None else default_jobs() if len(mine) + len(mine_unread) >= PARALLEL_FILES
                   else 1)
     check_rss()   # before check_paths' workers fork: each starts with what this process holds
-    found += [(project_of(f.where), f) for f in check_paths(tree, mine, mine_unread, links, jobs=paths_jobs,
-                                                            read=read)]
+    found += [(project_of(f.where), f) for f in check_paths(tree, mine, mine_unread, links, internal_tree,
+                                                            jobs=paths_jobs, read=read)]
     if cross_part:
         add(None, check_tree_paths(tree, files, unread))
     if per_project:
@@ -6342,11 +8583,13 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         by_project(check_disclosure(tree, sel))
         by_project(check_enrolled(tree, sel))
     if cross_part:
-        add(None, check_model_field(tree))
+        add(None, check_model_field(tree, release))
         add(None, check_private_harnesses(tree))
         add(None, check_port_none(tree))
     if per_project:
         by_project(check_free_text(tree, sel))
+    if cross_part:
+        add(None, check_fork_build(tree, release))
     third_party, table_found = load_third_party(root)
     if cross_part:
         add(None, table_found)
@@ -6382,13 +8625,20 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         add(None, check_held(root, tree, changed, unread, since, scope, changed_only, jobs))
     if given is None:
         today = utc_today() if today is None else today
-        base_entries = _base_entries(changed, pending_base)
+        # the base's lint-exceptions.yaml, read once (_base_entries): its licence-pending entries, and the (path, line)
+        # of its entries of rule provenance-path, for the cross part's provenance-path; each None where the run has no
+        # base
+        base_entries, base_provenance = _base_entries(changed, pending_base)
         canonical = canonical_paths(scope, unread)
         unread_units = {layout.unit_of(rel) for rel in unread} - {None}
+        exception_file = read_exceptions(root)   # read once: each entry's part below, and the cross part's rules
+        exceptions = exception_file.get("exceptions") or []
+        # the entries of rule provenance-path, which the rule settles itself (EXCEPTION_RULES does not name it)
+        provenance_entries = [e for e in exceptions if isinstance(e, dict) and e.get("rule") == PROVENANCE_RULE]
         # each entry in its part, whether the run has that part or not: an entry of a project that is no subject is the
         # cross part's
         entries = collections.defaultdict(list)
-        for i, e in enumerate(load_exceptions(root)):
+        for i, e in enumerate(exceptions):
             p = _entry_project(e)
             entries[p if p in every else None].append((i, e))
         named, edits_exceptions, proof_change = change_units(changed, base_entries)
@@ -6407,17 +8657,70 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         known = {u for data in given.values() for u in data["fact_urls"]}
         own = frozenset(s for data in given.values() for s in data["oss_verify_sources"])
         private = {p: data["private"] for p, data in given.items() if data["private"] is not None}
-    # the per-file text rules read an internal path for secrets alone (_secret_only, scan_internal_secrets, below);
-    # _secret_only asks only of the files they read
+    # the per-file text rules read an internal path for secrets alone, and cluster-word as every other text file
+    # (_secret_only, scan_internal_secrets, below); _secret_only asks only of the files they read
     internal, scanned = [], []
     for rel in mine:
         if read(rel):
             (internal if _secret_only(rel) else scanned).append(rel)
+    told = jobs   # the number that --jobs gives, or None
     if jobs is None:   # a run told --jobs knows its own number; one that chose it says so, on stderr (default_jobs)
         jobs = default_jobs(explain=True) if len(scanned) >= PARALLEL_FILES else 1
     if cross_part:
-        check_rss()   # before model-import's workers fork: each starts with what this process holds
+        # git's index, read once: held is the paths a provenance line may name (check_provenance_paths): the paths of
+        # the index that are on disk (walk lists them) or that a sparse checkout leaves out (left_out).  A file on disk
+        # that git does not track is none of them, and neither is a file the working tree deleted or renamed: git keeps
+        # its old path in the index until the change is staged (a jj colocated workspace, until it is committed), but
+        # CI's checkout of the change does not hold it.  Where root is no git checkout (a fixture, an unpacked release),
+        # held is the tree's files; where git would not list its index, INDEX_UNREADABLE.
+        indexed = index_files(root)
+        if indexed is None:
+            held = set(files)
+        elif indexed is INDEX_UNREADABLE:
+            held = INDEX_UNREADABLE
+        else:
+            held = indexed & (set(files) | unread)
+        # what the change does to the proof files, from the diff alone (never an untracked file): the files the base
+        # holds that held lacks.  Where git could not list its index, each proof file of the diff counts as gone, which
+        # reads more and misses nothing.
+        deleted = deleted_proof_files(tracked, () if held is INDEX_UNREADABLE else held)
+        # and, in a run with a scope whose change deletes none, the proof files of the --changed-only commit in which
+        # the change edits a line that a verdict on another file can read: a file that did not change can carry a line
+        # from one (head_altered_proof_files); and the proof files that the change adds and git's index holds, since
+        # the line of an entry can pass in an added source (_head_proof_changes gives both from one listing)
+        edited, added = (_head_proof_changes(root, tracked, changed_only) if scope is not None and not deleted
+                         else ([], []))
+        added = [rel for rel in added if held is not INDEX_UNREADABLE and rel in held]
+        check_rss()   # before the workers of the three steps fork: each starts with what this process holds
+        # a cut tree has no tools/publish/ (check_port_none reads it so too).  There lint-exceptions.yaml has two keys
+        # that name fuzz targets.  The key `taken_from_public` names those whose folder a release took from the public
+        # repository: those of a held project, each kept unit, whose model is not public, and each unit that a platform
+        # release leaves out (--exclude-unit), but the held entries and each unit whose proofs folder a platform
+        # release takes from the internal tree (--held-proofs-from-source) (read_taken).  The rule
+        # sources leaves them alone.  provenance-path judges only the lines that the change since the --changed-only
+        # commit adds to or alters in a file of one (taken_base).
+        # The key `removed_by_cut` names those whose proofs folder the cut removed (read_removed).  provenance-path does
+        # not refuse a path in a fuzz target of either list, but in the file's own fuzz target for a file inside one
+        # that it judges.  It judges a line whose search reaches a source there by rule (i) (check_provenance_paths).
+        # A tree with tools/publish/ reads neither key, and provenance-path reads no hold there: it judges every line
+        # with all its sources present
+        cut = not os.path.isdir(tree.path(PUBLISH_DIR))
+        taken, taken_found = read_taken(exception_file) if cut else (frozenset(), [])
+        removed, removed_found = read_removed(exception_file) if cut else (frozenset(), [])
+        # the proof files of taken fuzz targets that differ from the commit that --changed-only names (since), each
+        # with its provenance_lines at that commit (_base_provenance): provenance-path judges the lines that the change
+        # adds or alters, also when the per-file rules read every file (scope None).  A run with no --changed-only has
+        # no such commit, and gives none
+        taken_base = _base_provenance(root, changed_only, sorted(
+            rel for rel in since or () if proof_rocq(rel) and layout.unit_of(rel) in taken))
         add(None, check_model_import(tree, files, scope, jobs))
+        # sources and provenance-path read proof files, which can be many more than scanned, the files that jobs was
+        # chosen for: each takes told and chooses its own number from the proof files that it reads
+        add(None, check_sources(tree, files, scope, pr_kind, told, taken))
+        add(None, taken_found)
+        add(None, removed_found)
+        add(None, check_provenance_paths(tree, files, unread, scope, held, deleted, edited, added, provenance_entries,
+                                         base_provenance, cut, taken, removed, taken_base, told))
     contracts = contract_symbols(tree, scanned)
     check_rss()   # before the workers fork: each starts with what this process holds
     n_text = 0
@@ -6430,7 +8733,7 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
     else:
         targets = None if pr_kind == "contributor" or not any(map(proof_rocq, scanned)) else anthropic_targets(root)
     for rel, (file_found, is_text, is_bare) in zip(scanned, scan_files(root, tree, known, own, scanned, jobs, targets,
-                                                                       contracts, third_party, private)):
+                                                                       contracts, third_party, private, internal_tree)):
         add(owner[rel], file_found)
         n_text += is_text and owner[rel] is None   # the canary reads the cross-project part's files (plan D9)
         if is_bare:
@@ -6441,14 +8744,17 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
     if bare and all(context[k].scope is None for k in keys):
         print(bare_report(bare), file=sys.stderr)
     check_rss()   # before the secret scan's workers fork: each starts with what this process holds
-    found += [(owner[_where_path(f.where)], f) for f in scan_internal_secrets(root, internal, jobs=jobs)]
+    found += [(owner[_where_path(f.where)], f)
+              for f in scan_internal_secrets(root, internal, jobs=jobs, internal_tree=internal_tree)]
     check_rss()
     # The canary: a whole tree always holds a text file, so none read back means the reading itself broke.  Under
     # --changed-only the files to read are the changed ones, and a change of binary files alone (a finding's
     # input.bin) legitimately holds no text, so the canary cannot speak there.  Every real tree holds a text file
-    # outside projects/ (release.yaml, tools/), so it is the cross-project part's.
+    # outside projects/ (release.yaml, tools/), so it is the cross-project part's.  sources and provenance-path, which
+    # read the proof files, then read nothing either, and fail beside private-data.
     if cross_part and not n_text and context[None].scope is None:
-        add(None, [Finding("private-data", root, "no text files: nothing examined")])
+        add(None, [Finding(rule, root, "no text files: nothing examined")
+                   for rule in ("private-data", SOURCES_RULE, PROVENANCE_RULE)])
     # a unit's Rocq files are its project's, so a part reads alike which of its units have one in the run's files or
     # in every file; and the cross part's rules of the late entries judge every part's units (_settle_late)
     present = {layout.unit_of(rel) for rel in files if _PROJECT_PROOF.match(rel)}
@@ -6462,14 +8768,14 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         if absent:
             licensed |= _licence_verdicts(root, tree, [rel for rel in files if layout.unit_of(rel) in absent], known,
                                           own, jobs, pr_kind, third_party, private)
-    return _settle(found, keys, context, own, present, licensed, parts, pending, donors, expired)
+    return _settle(found, keys, context, own, present, licensed, parts, pending, donors, expired, internal_tree)
 
 
 def _licence_verdicts(root, tree, rels, known, own, jobs, pr_kind, third_party, private):
     """licence_units of the per-file rules over rels, files of projects whose parts the run does not have, read as the
-    whole run reads them (scan_files, but an internal path, which they read for secrets alone): the licence verdicts
-    that the cross-project mode's rule of a late '#<number>' entry reads (_settle_late).  The run files none of their
-    findings, which are those projects' parts'."""
+    whole run reads them (scan_files, but an internal path, which they read for secrets alone, and not as the internal
+    tree: cluster-word gives no licence finding): the licence verdicts that the cross-project mode's rule of a late
+    '#<number>' entry reads (_settle_late).  The run files none of their findings, which are those projects' parts'."""
     rels = [rel for rel in rels if not _secret_only(rel)]
     if not rels:
         return set()
@@ -6477,14 +8783,16 @@ def _licence_verdicts(root, tree, rels, known, own, jobs, pr_kind, third_party, 
     targets = None if pr_kind == "contributor" or not any(map(proof_rocq, rels)) else anthropic_targets(root)
     check_rss()   # before the workers fork: each starts with what this process holds
     return licence_units(f for file_found, _, _ in scan_files(root, tree, known, own, rels, jobs, targets, None,
-                                                                 third_party, private) for f in file_found)
+                                                                 third_party, private)
+                         for f in file_found)
 
 
-def _settle(found, keys, context, own, present, licensed, parts, pending, donors, expired):
+def _settle(found, keys, context, own, present, licensed, parts, pending, donors, expired, internal_tree):
     """The findings of a run: apply_exceptions and apply_pending once for each part, on the part's findings and its
     entries (context, _Part), and split_donors; parts filled, the side lists given; and the findings returned.  present:
     the units with a Rocq file among the tree's files; licensed, the units with a licence finding (licence_units),
-    which the rules of the late entries read (_settle_late).  Each list keeps the order a whole run has always given
+    which the rules of the late entries read (_settle_late); internal_tree, whether the tree is the internal one, where
+    apply_exceptions reads the cluster-word entries.  Each list keeps the order a whole run has always given
     it: a step's finding at its place among found, then the entries' findings of apply_exceptions and of
     apply_pending, each in its order (_settle_exceptions, _settle_pending, _settle_late)."""
     rank = {id(f): (0, i) for i, (_, f) in enumerate(found)}
@@ -6494,7 +8802,7 @@ def _settle(found, keys, context, own, present, licensed, parts, pending, donors
     out = {}
     for k in keys:
         c = context[k]
-        kept, made = _settle_exceptions(of[k], c.entries, own, *c.canonical)
+        kept, made = _settle_exceptions(of[k], c.entries, own, *c.canonical, internal_tree=internal_tree)
         rank.update((id(f), (1,) + order) for order, f in made)
         kept, held, made = _settle_pending(kept + [f for _, f in made], c.units, c.malformed, c.scope, c.proof_change,
                                            c.base, present, c.unread_units)

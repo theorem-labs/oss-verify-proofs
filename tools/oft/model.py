@@ -3,10 +3,13 @@
 
 model.yaml says which hash over the model's files a checker image must pin for a model commit, and which files that
 hash covers (line_of, line_named, cut_pathspecs: one reading of a line, for release.yaml's model and for a project's
-or a harness's own alike; required_tree, required_cut), and cut_sha256 computes that hash as
-toolchain/checker.Dockerfile does; pins reads the hash that Dockerfile pins, and recipe is that Dockerfile less its pin,
-the one reading images.yml and the rollback rule take of it.  fetch_history fetches a public repository's branches and
-tags anonymously; Public does it once per repository, into a scratch directory.
+or a harness's own alike; pathspecs, the line rule of a cut file; read_text, the reader of a file of a tree a change
+controls, a cut file and each file the project-models action reads, and link_on_path, its check of the folders on the
+way; required_tree, required_cut), and cut_sha256 computes that hash as toolchain/checker.Dockerfile does; pins reads
+the hash that Dockerfile pins (pin, its one value), and recipe is that Dockerfile less its pin, the one reading
+images.yml and the rollback rule take of it.
+fetch_history fetches a public repository's branches and tags anonymously; Public does it once per repository, into
+a scratch directory.
 
 named_models lists the project.yaml and harness.yaml files of a tree's facts that name their own model (lint's rules
 `model` and `pins`), not_the_default words the finding that `ossv-gate publish` refuses a source with for each of them
@@ -19,6 +22,7 @@ import hashlib
 import io
 import os
 import re
+import stat
 import subprocess
 import tarfile
 import tempfile
@@ -31,6 +35,9 @@ PACKAGE = "package/"
 COMMIT = re.compile(r"[0-9a-f]{40}")
 # the line of toolchain/checker.Dockerfile that pins the hash of release.yaml's model's cut (cut_sha256), and its value
 LPS_TREE_PIN = re.compile(r"^ARG LPS_TREE_SHA256=(.*)$", re.M)
+# the size cap of a file read_text reads: facts.MAX_BYTES, lint's cap of a file of the tree, which this module does not
+# import (the base's sparse checkout the project-models action runs holds no facts.py)
+MAX_BYTES = 5 << 20
 # how long one git command may take: a fetch of a public repository takes seconds
 TIMEOUT = 600
 
@@ -115,9 +122,20 @@ def line_of(git_dir, commit, data=None):
 
 def pins(text):
     """The values of a toolchain/checker.Dockerfile's text's LPS_TREE_PIN lines, in order, each as its line holds it:
-    one sha256 in a Dockerfile that pins one.  The one reader of that pin, for lint's rule `model`, the rollback rule
-    (tools/oft/ci/project-models) and tools/oft/ci/model-cut.sh."""
+    one sha256 in a Dockerfile that pins one.  pin takes the one value; lint's rule `model` reads pins alone to tell a
+    Dockerfile with no such line from one with two."""
     return LPS_TREE_PIN.findall(text)
+
+
+def pin(text):
+    """The one value of a toolchain/checker.Dockerfile's text's LPS_TREE_PIN lines (pins), with the blanks after it
+    dropped, or None when the text holds not exactly one: what lint's rules `model` and `release`, the rollback rule
+    (tools/oft/ci/project-models) and tools/oft/ci/model-cut.sh take for the pin.  A blank before the value stays part
+    of it, so `ARG LPS_TREE_SHA256= <sha256>` pins no sha256, as BuildKit takes it.  The pin step of the lps_pin job
+    of pr.yml and release-check.yml reads the value with a strict sed (`^ARG LPS_TREE_SHA256=<64 hex>$`), which
+    refuses a blank after it too."""
+    found = pins(text)
+    return found[0].rstrip() if len(found) == 1 else None
 
 
 def recipe(text):
@@ -133,22 +151,85 @@ def cut_name(line):
     return line.get("cut", "inline paths:")
 
 
-def cut_pathspecs(line, root):
-    """The git pathspecs of a line's cut (or of `other`'s), for cut_sha256: its inline `paths:` when it has them, else
-    the lines of the file its `cut:` names, read from root (a tree of this repository: toolchain/lps-core.paths) less
-    blank lines and `#` comments, as lint's rule `model` reads that file; None for `cut: package/`, the package/ cut.
-    The one reader of a line's cut, so that lint, lps_pin and images.yml take a model's files one way.  ModelError
-    when the file is missing or unreadable: a line that names a file the tree lacks has no cut."""
-    if "paths" in line:
-        return list(line["paths"])
-    if line["cut"] == PACKAGE:
+def pathspecs(text):
+    """The git pathspecs a cut file's text lists (a `cut:` file, toolchain/lps-core.paths): its lines that are neither
+    blank nor a `#` comment, each as it is; for cut_pathspecs and lint's _lps_paths (rules model and release).  The
+    shell readers of toolchain/lps-core.paths (the pin step of the lps_pin job, images.yml's model step, and the build
+    toolchain/checker.Dockerfile describes) read it with `grep -v -e '^#' -e '^$'`, which keeps a line of blanks."""
+    return [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
+
+
+def link_on_path(root, rel):
+    """Whether a folder on the path of rel, a relative path inside the tree at root, is a symbolic link, which a read
+    of rel would follow out of the tree.  read_text checks the folders before a file with it, and refuses a link on the
+    file itself with O_NOFOLLOW; the project-models action reads the change's files with read_text.  facts.link_on_path
+    is the checker's copy of this rule (lint's _text reads through facts.read_tree_file), since facts.py cannot import
+    this module."""
+    parts = rel.split("/")
+    return any(os.path.islink(os.path.join(root, *parts[:n])) for n in range(1, len(parts)))
+
+
+def read_text(root, rel, cap=MAX_BYTES):
+    """The text of the file at rel, a relative path inside the tree at root, or None: None when a folder on its path
+    (link_on_path) or the file itself is a symbolic link, when the file is not a regular file or is over cap bytes
+    (MAX_BYTES by default), or when it is not UTF-8.  What it reads is a file of the tree, never one a link leads out
+    of it: the reader of a file of a tree a change controls where facts.py's reader is not at hand, a cut file
+    (cut_pathspecs's read) and each file the project-models action reads.  It reads the size fstat gives, and past it,
+    to cap + 1 bytes in all, only for a file that grew after the open."""
+    if link_on_path(root, rel):
         return None
     try:
-        with open(os.path.join(root, line["cut"]), encoding="utf-8") as f:
-            text = f.read()
-    except (OSError, UnicodeDecodeError) as e:
-        raise ModelError("%s, the cut of model.yaml's line for %s: %s" % (line["cut"], line.get("commit"), e)) from None
-    return [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
+        fd = os.open(os.path.join(root, rel), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except (OSError, ValueError):
+        return None
+    st = os.fstat(fd)
+    if not stat.S_ISREG(st.st_mode) or st.st_size > cap:
+        os.close(fd)
+        return None
+    with os.fdopen(fd, "rb") as f:
+        data = f.read(st.st_size + 1)
+        if len(data) > st.st_size:
+            data += f.read(cap - st.st_size)
+    if len(data) > cap:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def cut_pathspecs(line, root, read=None):
+    """The git pathspecs of a line's cut (or of `other`'s), for cut_sha256: its inline `paths:` when it has them, else
+    those the file its `cut:` names lists (pathspecs), a file of this repository (toolchain/lps-core.paths); None for
+    `cut: package/`, the package/ cut.  A `cut:` that is no relative, normal path inside the tree (not a string,
+    absolute, holding a NUL byte, not its own os.path.normpath, or under `..`) is a ModelError before any read.  With
+    read, read(the cut) is the file's text, or None; without it, the file is opened under root.  The readers of a
+    checkout a change controls pass one, so that no link leads the read out of the tree: lint (its _text) and the
+    project-models action (read_text over the change's head).  images.yml's record of the fork build and model-cut.sh
+    read main's checkout with the plain open, and so does the rollback rule a file it wrote itself from an attested
+    commit.  ModelError when the file is missing or unreadable, never with any text of it: a line that names a file
+    the tree lacks has no cut."""
+    if "paths" in line:
+        return list(line["paths"])
+    cut = line["cut"]
+    if cut == PACKAGE:
+        return None
+    # a line of model.yaml names its commit; a caller's own cut, toolchain/lps-core.paths, is named alone
+    of = ", the cut of model.yaml's line for %s," % line["commit"] if line.get("commit") else ""
+    if not isinstance(cut, str) or "\0" in cut or os.path.isabs(cut) or cut != os.path.normpath(cut) \
+            or cut.split("/")[0] == "..":
+        raise ModelError("%r%s is no relative path inside the tree" % (cut, of))
+    if read is None:
+        try:
+            with open(os.path.join(root, cut), encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, UnicodeDecodeError) as e:
+            raise ModelError("%s%s cannot be read: %s" % (cut, of, e)) from None
+    else:
+        text = read(cut)
+        if text is None:
+            raise ModelError("%s%s is missing or unreadable" % (cut, of))
+    return pathspecs(text)
 
 
 def required_tree(git_dir, commit, data=None):
@@ -159,32 +240,32 @@ def required_tree(git_dir, commit, data=None):
     return held["sha256"], cut_name(held)
 
 
-def required_cut(git_dir, commit, root, data=None):
+def required_cut(git_dir, commit, root, data=None, read=None):
     """(line or None, pathspecs, sha256) that model.yaml (or data) gives commit: its line (line_of), or None with
     `other`'s cut and hash for a commit on no line; the pathspecs of that cut (cut_pathspecs, a `cut:` file read from
-    root; None for package/), and the sha256 the cut must hash to.  The one answer lint (a project's or a harness's own
-    model), the workflows' lps_pin and images.yml take for a model commit: hash the commit's cut with these pathspecs,
-    and compare."""
+    root, or by read when given; None for package/), and the sha256 the cut must hash to.  The one answer lint (a
+    project's or a harness's own model), the workflows' lps_pin and images.yml take for a model commit: hash the
+    commit's cut with these pathspecs, and compare."""
     data = data or load()
     line = line_of(git_dir, commit, data)
     held = line or data["other"]
-    return line, cut_pathspecs(held, root), held["sha256"]
+    return line, cut_pathspecs(held, root, read), held["sha256"]
 
 
-def cut_sha256(git_dir, commit, pathspecs=None):
+def cut_sha256(git_dir, commit, specs=None):
     """The hash toolchain/checker.Dockerfile pins over the model's cut at commit: the regular files `git archive`
-    gives for pathspecs (a line's cut, cut_pathspecs), or without them those of package/, named from inside package/;
-    `sha256sum` of each in C order of its name, then the sha256 of those lines.  A name sha256sum would escape (a
-    backslash or a line break in it) is refused."""
-    spec = list(pathspecs) if pathspecs else [PACKAGE.rstrip("/")]
+    gives for specs (the pathspecs of a line's cut, cut_pathspecs), or without them those of package/, named from
+    inside package/; `sha256sum` of each in C order of its name, then the sha256 of those lines.  A name sha256sum
+    would escape (a backslash or a line break in it) is refused."""
+    spec = list(specs) if specs else [PACKAGE.rstrip("/")]
     data = _git(git_dir, "archive", "--format=tar", _commit(commit), "--", *spec, data=True)
     files = []
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:", encoding="utf-8", errors="surrogateescape") as tar:
         for m in tar:
             name = m.name
-            if not m.isreg() or (not pathspecs and not name.startswith(PACKAGE)):
+            if not m.isreg() or (not specs and not name.startswith(PACKAGE)):
                 continue
-            name = name if pathspecs else name[len(PACKAGE):]
+            name = name if specs else name[len(PACKAGE):]
             if any(c in name for c in "\\\n\r"):
                 raise ModelError("%r: a file name sha256sum escapes" % name)
             files.append((name.encode("utf-8", "surrogateescape"), hashlib.sha256(tar.extractfile(m).read())))
@@ -270,14 +351,14 @@ class Public:
     def containing(self, url, commit):
         return containing(self._repository(url), commit)
 
-    def cut_sha256(self, url, commit, pathspecs):
-        return cut_sha256(self._repository(url), commit, pathspecs)
+    def cut_sha256(self, url, commit, specs):
+        return cut_sha256(self._repository(url), commit, specs)
 
     def required_tree(self, url, commit):
         return required_tree(self._repository(url), commit)
 
-    def required_cut(self, url, commit, root):
-        return required_cut(self._repository(url), commit, root)
+    def required_cut(self, url, commit, root, read=None):
+        return required_cut(self._repository(url), commit, root, read=read)
 
     def close(self):
         if self._tmp is not None:

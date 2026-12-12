@@ -466,6 +466,7 @@ class TheRule(unittest.TestCase):
                 ("dev/licence/made_from.py", "the tools"),
                 (".github/workflows/pr.yml", "the workflows"),
                 (".github/actions/plan-drafts/action.yml", "the workflows"),
+                (".github/review/skills/ce-noslop/SKILL.md", "the workflows"),
                 (".claude/skills/review-facts/SKILL.md", "the tools"),
                 ("toolchain/checker.Dockerfile", "the toolchain"),
                 ("toolchain/allowed-axioms.txt", "the toolchain"),

@@ -1,11 +1,12 @@
 """What pr.yml's check job holds and takes besides the change's proofs, read from the workflow files (Dispatch issue
 OSSV-909, R1).  The check job compiles the change's own proofs, so the change's code runs in it with the job's token:
 the job holds contents: read and packages: read alone (a); no job of pr.yml can cancel a run, lint, check and made_from
-among them (b); the check job restores no Actions cache, whose entries another job can write (c); and it downloads
-each draft binary itself, by the id of the artifact its own fetch-drafts leg uploaded, never by a name that another job
-of the run can upload under (e).  No job of pr.yml, of release-check.yml or of a workflow they call holds id-token:
-write unless ID_TOKEN_ALLOWED names it with the reason it runs no file of the change (d); pr.yml's corpus_rows job,
-the one such job, compares keys.checker of the base and of the head before it signs in (f).
+among them (b); the check job's one Actions cache step restores main's object store before its checkout, and no step of
+it saves an entry (c); and it downloads each draft binary itself, by the id of the artifact its own fetch-drafts leg
+uploaded, never by a name that another job of the run can upload under (e).  No job of pr.yml, of release-check.yml or
+of a workflow they call holds id-token: write unless ID_TOKEN_ALLOWED names it with the reason it runs no file of the
+change (d); pr.yml's corpus_rows job, the one such job, compares keys.checker of the base and of the head before it
+signs in (f).
 
 In this repository pr.yml's job check_route checks each leg's build parts as a Job of the build cluster, through its
 internal local action, which calls agent-infra's CI route (Dispatch issue OSSV-1011, R3).  The route job holds
@@ -293,12 +294,32 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
                     found.append("%s/action.yml: its step %r uses %s" % (m.group(1), label(a, j), a["uses"]))
         return found, read
 
-    def test_no_step_of_the_check_job_restores_a_cache(self):
-        """(c) An Actions cache entry is written by any job that can save one under its key, so a restore would put
-        another job's bytes in the check job: no step of pr.yml's check job, nor of a local action it calls, uses
-        actions/cache, actions/cache/restore or actions/cache/save."""
+    def test_the_check_job_restores_only_the_store_before_its_checkout(self):
+        """(c) A restore puts the bytes of a cache entry in the check job, which runs the change's code.  images.yml's
+        git_objects alone saves the store (GitObjectsStoreTest), and no job of a pull_request or merge_group run saves
+        any entry (test_cache_mode.py).  So the one step of pr.yml's check job that uses actions/cache,
+        actions/cache/restore or actions/cache/save is an actions/cache/restore of the store: path head/.git, key and
+        restore-keys git-objects-v1-, before the job's first actions/checkout.  No step of a local action it calls uses
+        one of them."""
+        steps = self.job("pr.yml", "check").get("steps") or []
         found, _read = self.cache_steps("check")
-        self.assertEqual(found, [], "steps of pr.yml's check job that restore or save a cache:\n" + "\n".join(found))
+        cached = [i for i, s in enumerate(steps) if CACHE.match(str(s.get("uses", "")).strip())]
+        # cache_steps lists the job's own steps first, then the steps of the local actions it calls
+        self.assertEqual(found[len(cached):], [], "steps of the local actions pr.yml's check job calls that restore or "
+                         "save a cache")
+        self.assertEqual(len(cached), 1, "steps of pr.yml's check job that restore or save a cache:\n"
+                         + "\n".join(found))
+        [i] = cached
+        restore, given = steps[i], steps[i].get("with") or {}
+        where = self.at("pr.yml", "jobs", "check", "steps", i)
+        self.assertTrue(str(restore["uses"]).strip().startswith("actions/cache/restore@"),
+                        "%s: pr.yml/check's step %r uses %s, which saves too" % (where, label(restore, i),
+                                                                             restore["uses"]))
+        self.assertEqual({k: str(given.get(k, "")).strip() for k in ("path", "key", "restore-keys")},
+                         {"path": "head/.git", "key": STORE_PREFIX, "restore-keys": STORE_PREFIX}, where)
+        checkouts = [j for j, s in enumerate(steps) if CHECKOUT.match(str(s.get("uses", "")).strip())]
+        self.assertTrue(checkouts, "pr.yml/check has no actions/checkout")
+        self.assertLess(i, checkouts[0], "%s: pr.yml/check restores the store after its first checkout" % where)
 
     @unittest.skipUnless(ROUTE_HERE, NO_ROUTE)
     def test_no_step_of_the_route_job_restores_a_cache(self):
@@ -560,24 +581,28 @@ STORE_EVENTS = ("push", "schedule", "workflow_dispatch", "pull_request", "pull_r
                 "issue_comment", "workflow_run", "release")
 STORE_REFS = ("refs/heads/main", "refs/heads/x", QUEUE_REF, "refs/pull/1/merge")
 # The plan job's outputs that start each job whose if: these tests read: pr.yml's lint over the whole tree,
-# whole_tree_lint, controls and made_from, and release-check.yml's check (a plan of one unit)
+# whole_tree_lint, controls, made_from, check (no hold) and private_ids, and release-check.yml's check (a plan of one
+# unit)
 PLAN_OUTPUTS = {"lint_files_left_out": "false", "made_from": "true", "repository_lint": "true", "controls": "true",
-                "units": "1"}
+                "private_ids": "true", "units": "1", "hold": "none"}
 # GitHub's startsWith(), which ignores case, as test_pr_archive_check.py gives it: the one function the if: and env:
 # values these tests read call beside those of helpers.gh_value and test_facts_review_gate.evaluate
 STORE_FUNCTIONS = {"startsWith": lambda text, start: gh_text(text).lower().startswith(gh_text(start).lower())}
 # T4's table: each step that restores the store, as (<file>, <job>, the step's name or id), and the runs on which it
 # may: GUARDED, in the public repository a push to main and the release App's release pull request from a branch of
-# that repository, and in the internal one every run (OSSV-1117's D1); EVERY, every run; MAIN, a push to main and a
-# run by hand (release-check.yml has no pull request trigger); SAVED, the runs on which git_objects keeps a store
-# (store_saved).  The lint job's step after its restore is a row too: it reads the store, under an if: of its own.
-GUARDED, EVERY, MAIN, SAVED = "guarded", "every", "main", "saved"
+# that repository, and in the internal one every run (OSSV-1117's D1); EVERY, every run; QUEUE, a merge queue group
+# (pr.yml's private_ids, whose job runs there alone: Dispatch issue OSSV-636); MAIN, a push to main and a run by hand
+# (release-check.yml has no pull request trigger); SAVED, the runs on which git_objects keeps a store (store_saved).
+# The lint job's step after its restore is a row too: it reads the store, under an if: of its own.
+GUARDED, EVERY, QUEUE, MAIN, SAVED = "guarded", "every", "queue", "main", "saved"
 STORE_RESTORES = {
     ("pr.yml", "lint", "git_objects"): GUARDED,
     ("pr.yml", "lint", "the object store this checkout starts from"): GUARDED,
     ("pr.yml", "made_from", "git_objects"): GUARDED,
+    ("pr.yml", "check", "git_objects"): GUARDED,
     ("pr.yml", "whole_tree_lint", "git_objects"): EVERY,
     ("pr.yml", "controls", "git_objects"): EVERY,
+    ("pr.yml", "private_ids", "git_objects"): QUEUE,
     ("release-check.yml", "check", "git_objects"): MAIN,
     ("images.yml", "git_objects", "is today's store kept already"): SAVED,
     ("images.yml", "git_objects_used", "the store the save job kept"): SAVED,
@@ -585,8 +610,8 @@ STORE_RESTORES = {
 # T4's pull requests of the public repository, as GitHub's API gave them on 2026-12-03 to the command beside each
 # (but #55's login, which its comment names), where JQ='{number, user: {login: .user.login}, author_association, head:
 # {ref: .head.ref, repo: {full_name: .head.repo.full_name, fork: .head.repo.fork}}, base: {ref: .base.ref}} |
-# tojson', each with whether lint and made_from restore the store for it: for the release App's release pull request
-# alone
+# tojson', each with whether lint, made_from and check restore the store for it: for the release App's release pull
+# request alone
 PUBLIC_PULLS = (
     # gh api repos/theorem-labs/oss-verify-proofs/pulls/58 --jq "$JQ"
     ('{"author_association":"CONTRIBUTOR","base":{"ref":"main"},"head":{"ref":"release/v2026.12.0-47001449794",'
@@ -608,7 +633,7 @@ PUBLIC_PULLS = (
 )
 # T4's public pull requests made by hand, because the public repository has none such: a member's fork whose branch
 # is named as a release's, a fork that an account named as the release App opened, and the release App's pull request
-# from a branch of the public repository that is not a release/ branch.  None restores in lint or made_from.
+# from a branch of the public repository that is not a release/ branch.  None restores in lint, made_from or check.
 HAND_MADE_PULLS = (
     {"author_association": "MEMBER", "base": {"ref": "main"},
      "head": {"ref": "release/x", "repo": {"fork": True, "full_name": "a-member/oss-verify-proofs"}}, "number": 901,
@@ -622,7 +647,8 @@ HAND_MADE_PULLS = (
 )
 # T5: the grant of each job of pr.yml that restores the store, as main has it
 STORE_GRANTS = {"lint": {"contents": "read"}, "whole_tree_lint": {"contents": "read"},
-                "controls": {"contents": "read", "packages": "read"}, "made_from": {"contents": "read"}}
+                "controls": {"contents": "read", "packages": "read"}, "made_from": {"contents": "read"},
+                "check": {"contents": "read", "packages": "read"}, "private_ids": {"contents": "read"}}
 # {"<file>/<job>": "<why T5 does not read it>"}: the two jobs that keep the store and check it
 STORE_KEEPERS = {
     "images.yml/git_objects": "it runs only on a push, a schedule or a run by hand, runs no code of a pull request, "
@@ -630,10 +656,12 @@ STORE_KEEPERS = {
     "images.yml/git_objects_used": "it runs only after git_objects, on the same runs, and runs no code of a pull "
                                    "request",
 }
-# T6: the jobs of the workflows a pull request or a merge queue group starts that check out the whole tree, and the
-# one of them that restores no store, since it compiles the change's proofs (OSSV-909)
-WHOLE_TREE_JOBS = ("pr.yml/check", "pr.yml/controls", "pr.yml/lint", "pr.yml/made_from", "pr.yml/whole_tree_lint")
-COLD_JOB = "pr.yml/check"
+# T6: the jobs of the workflows a pull request or a merge queue group starts that check out the whole tree, each after
+# a restore of the store.  check, controls and made_from among them: their checkout's filter and sparse-checkout are
+# the plan's outputs, which a base with no guard (tools/publish/checkout_inputs.py) leaves empty, so that each checks
+# out the whole tree there, as before (plan-lint-gate.sh)
+WHOLE_TREE_JOBS = ("pr.yml/check", "pr.yml/controls", "pr.yml/lint", "pr.yml/made_from", "pr.yml/private_ids",
+                   "pr.yml/whole_tree_lint")
 
 
 def store_saved(github):
@@ -650,6 +678,8 @@ def store_admits(row, github, admitted):
     says whether a GUARDED step may."""
     if row == GUARDED:
         return admitted
+    if row == QUEUE:
+        return github["event_name"] == "merge_group"
     if row == MAIN:
         return github["event_name"] == "workflow_dispatch" or (github["event_name"] == "push"
                                                                and github["ref"] == "refs/heads/main")
@@ -807,12 +837,13 @@ class GitObjectsStoreTest(unittest.TestCase):
                          "%s: the path images.yml/git_objects saves the store from" % found[0][2])
 
     def test_the_store_is_saved_on_a_push_to_public_main_and_on_an_internal_schedule_or_dispatch_alone(self):
-        """The store is saved in main's cache scope, which only a push, the schedule and a run by hand can write, and
-        which every restore reads.  images.yml/git_objects saves it on a push to main in the public repository, each
-        push, so that it holds the newest release, and in the internal repository on the schedule and on a run by
-        hand, as before; never on a merge queue branch (CI rule 9).  Each repository (the public one, the internal one,
-        another), event and ref is read through the workflow's on:, its push branch filter and the job's if:.  The
-        workflow's cache-mode is read, git_objects' is write, and no other job of the file sets one that writes."""
+        """The store is saved in main's cache scope, which every restore reads.  A push, the schedule and a run by hand
+        may write that scope, and so does facts-review.yml's keep on pull_request_target, which saves only facts-review/
+        keys.  images.yml/git_objects saves the store on a push to main in the public repository, each push, so that it
+        holds the newest release, and in the internal repository on the schedule and on a run by hand, as before; never
+        on a merge queue branch (CI rule 9).  Each repository (the public one, the internal one, another), event and ref
+        is read through the workflow's on:, its push branch filter and the job's if:.  The workflow's cache-mode is
+        read, git_objects' is write, and no other job of the file sets one that writes."""
         wrong = []
         at = self.at("images.yml", "jobs", "git_objects", "if")
         for repository_id in (PUBLIC_ID, INTERNAL_ID, OTHER_ID):
@@ -923,13 +954,17 @@ class GitObjectsStoreTest(unittest.TestCase):
                              "%s: the store's origin" % where)
 
     def test_each_restore_of_the_store_runs_only_where_no_entry_of_unmerged_code_can_mislead_its_job(self):
-        """A restore takes the newest git-objects-v1- entry of its run's cache scope, and then of main's, and every
-        run of one pull request shares a scope that any of them can write to from the change's own code.  So each step
-        of images.yml, pr.yml and release-check.yml that restores the store is a row of STORE_RESTORES, which says on
-        which runs it may, and over T4's event fixtures (store_events) the step runs there alone, its job's if: and its
-        workflow's on: read with it: lint and made_from, which judge the change by the base's rules, restore in the
-        public repository on a push to main and on the release App's release pull request alone; whole_tree_lint and
-        controls, whose verdict the change's own code decides already, on every run; release-check.yml's check on a
+        """A restore takes the newest git-objects-v1- entry of its run's cache scope, and then of main's.  No run of a
+        pull request or of a merge queue group saves one: images.yml's git_objects alone saves the store
+        (test_only_images_git_objects_saves_the_store), on a push, the schedule or a run by hand alone (the test after
+        that one); and no job of a pull_request or merge_group run saves any entry (test_cache_mode.py).  Each
+        step of images.yml, pr.yml and release-check.yml that restores the store is a row of STORE_RESTORES, which says
+        on which runs it may, and over T4's event fixtures (store_events) the step runs there alone, its job's if: and
+        its workflow's on: read with it: lint and made_from, which judge the change by the base's rules, and check,
+        which compiles the change's proofs, restore in the public repository on a push to main and on the release App's
+        release pull request alone, and in the internal repository on every run; whole_tree_lint and controls, whose
+        verdict the change's own code decides already, on every run; private_ids, whose verdict the change's own
+        private-ids decides, in a merge queue group, where its job's if: runs it alone; release-check.yml's check on a
         push to main and on a run by hand; images.yml's two jobs where git_objects saves.  A restore the table does not
         name fails, so that a new one is classified before it lands."""
         wrong = []
@@ -978,11 +1013,13 @@ class GitObjectsStoreTest(unittest.TestCase):
                 wrong.append("%s: pr.yml/%s's grant is not exactly %s" % (at, name, STORE_GRANTS.get(name)))
         self.assertEqual(wrong, [], "the grants of the jobs that restore the object store:\n" + "\n".join(wrong))
 
-    def test_every_whole_tree_checkout_of_a_pull_request_job_starts_after_a_restore_of_the_store_but_check_s(self):
+    def test_every_whole_tree_checkout_of_a_pull_request_job_starts_after_a_restore_of_the_store(self):
         """A whole-tree checkout with no store downloads every object of the tree.  So in every job of every workflow
         that a pull request or a merge queue group starts, each actions/checkout with no filter and no sparse-checkout
-        comes after a step of the same job that restores the store, but in pr.yml's check, which compiles the change's
-        proofs and restores nothing (OSSV-909).  Those jobs are WHOLE_TREE_JOBS."""
+        comes after a step of the same job that restores the store, pr.yml's check among them, which compiles the
+        change's proofs and restores the store alone (PrCheckIsolationWorkflowTest, (c)).  A filter or a sparse set
+        that an expression gives is read as on a base with no guard, whose plan writes no checkout_filter and no
+        checkout_<job> (PLAN_OUTPUTS): empty, the whole tree.  Those jobs are WHOLE_TREE_JOBS."""
         restores = {(workflow, name, i) for workflow, name, i, _s in self.store_restores()}
         found, wrong = [], []
         for workflow in self.workflow_files():
@@ -990,13 +1027,16 @@ class GitObjectsStoreTest(unittest.TestCase):
             if not {"pull_request", "merge_group"} & set(self.events(workflow)):
                 continue
             for name, job in (doc.get("jobs") or {}).items():
+                scope = self.scope(job, {})
                 for i, s in enumerate(job.get("steps") or []):
                     given = s.get("with") or {}
-                    if not CHECKOUT.match(str(s.get("uses", "")).strip()) or {"filter", "sparse-checkout"} & set(given):
+                    if not CHECKOUT.match(str(s.get("uses", "")).strip()) or any(
+                            gh_text(gh_value(given.get(key), scope, STORE_FUNCTIONS)).strip()
+                            for key in ("filter", "sparse-checkout")):
                         continue
                     here = "%s/%s" % (workflow, name)
                     found.append(here)
-                    if here != COLD_JOB and not any((workflow, name, j) in restores for j in range(i)):
+                    if not any((workflow, name, j) in restores for j in range(i)):
                         wrong.append("%s: %s's whole-tree checkout %r comes after no restore of the object store" % (
                             self.at(workflow, "jobs", name, "steps", i), here, label(s, i)))
         self.assertEqual(wrong, [], "whole-tree checkouts with no object store:\n" + "\n".join(wrong))

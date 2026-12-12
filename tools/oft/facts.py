@@ -388,9 +388,23 @@ def sha256_file(path):
 
 def read_release_names(root):
     """(namespace, opam stem) of the tree at root, read from its release.yaml alone, by Tree.namespace's and
-    Tree.opam_stem's rule: names.release_names, the defaults when the file is absent or names neither."""
-    path = os.path.join(root, "release.yaml")
-    return names.release_names(yamlio.load_file(path) if os.path.isfile(path) else None)
+    Tree.opam_stem's rule: names.release_names, the defaults when the file is absent or names neither.  A release.yaml
+    that is neither a regular file nor a symbolic link to one reads as absent, as load's does (os.path.isfile); any
+    other is read as load reads it (read_tree_file): BoundedFileError, naming release.yaml and why and holding none of
+    its text, for a symbolic link or a file over its cap."""
+    if not os.path.isfile(os.path.join(root, "release.yaml")):
+        return names.release_names(None)
+    try:
+        data = read_tree_file(root, "release.yaml")
+    except BoundedFileError as e:
+        raise BoundedFileError("release.yaml: %s" % e) from None
+    return names.release_names(yamlio.load(text_mode(data), where=os.path.join(root, "release.yaml")))
+
+
+def text_mode(data):
+    """The bytes of a facts file as a text-mode open reads them: decoded as UTF-8 (UnicodeDecodeError), each \\r\\n and
+    each lone \\r read as \\n."""
+    return data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
 
 
 def in_fingerprint_namespace(text, namespace):
@@ -408,9 +422,15 @@ def code_sha256(path, namespace):
     return hashlib.sha256(rocq.code(in_fingerprint_namespace(read_raw(path), namespace)).encode()).hexdigest()
 
 
+# The kinds of facts file read from under a unit's proofs/ or counterexamples/ folder, in either layout: a proof.yaml,
+# an expect.yaml and a build record (provenance/ of the proofs folder).  A symbolic link on a folder of their path is
+# check's library guard's (VOID, not a verdict) and lint's rule `paths`'s to refuse, so load reads them by read_bounded.
+_IN_UNIT_FOLDER = ("proof", "counterexample", "record")
+
+
 def _parse(item):
-    """(data or None, errors) of one facts file: item is (path, kind).  A build record (kind "record") is not a facts
-    file: of it only the recipe it cites, recipe.asset, and where its proofs came from (proofs.origin, and
+    """(data or None, errors) of one facts file: item is (root, rel, kind).  A build record (kind "record") is not a
+    facts file: of it only the recipe it cites, recipe.asset, and where its proofs came from (proofs.origin, and
     proofs.written_here, the statements of a ported fuzz target whose proofs were written here) are read and
     returned as data, {"asset": ..., "origin": ..., "written_here": ...} (origin None unless a string; written_here
     as written, for the rules to judge).  A fallback record (one with `fallback`, whose binaries the unpublished
@@ -418,11 +438,19 @@ def _parse(item):
     without a `recipe` key gives (data with asset None, None), which load() judges once it knows the project: a
     port-built project's records cite none, since the OSS Verify port built its binaries.  A record with a `recipe`
     key, or one that is not a mapping, is judged on recipe.asset whatever its project: asset is None when that has
-    errors.  A record that cannot be read gives (None, errors)."""
-    path, kind = item
+    errors.  A record that cannot be read gives (None, errors).
+    rel is a file of the tree at root.  Every file read from under a unit's proofs/ or counterexamples/ folder (the
+    kinds of _IN_UNIT_FOLDER: proof, counterexample and record, in either layout) gets read_bounded alone: no symbolic
+    link on the file itself, a regular file of at most its cap (file_cap).  release.yaml, approvals.yaml, project.yaml
+    and harness.yaml get the folder check as well (read_tree_file): no symbolic link on any part of the path.  Each is
+    decoded as UTF-8, with its line breaks read as text mode reads them (text_mode): a file refused, or that is not
+    UTF-8, gives (None, [why]), which holds none of the file's text."""
+    root, rel, kind = item
     try:
-        data = yamlio.load_file(path)
-    except (OSError, yamlio.YamlError) as e:
+        raw = (read_bounded(os.path.join(root, rel), file_cap(rel)) if kind in _IN_UNIT_FOLDER
+               else read_tree_file(root, rel))
+        data = yamlio.load(text_mode(raw), where=os.path.join(root, rel))
+    except (OSError, BoundedFileError, UnicodeDecodeError, yamlio.YamlError) as e:
         return None, [str(e)]
     if kind == "record":
         rec = data.get("recipe") if isinstance(data, dict) else None
@@ -444,7 +472,7 @@ def _parse(item):
 
 
 def _yaml(tree, rel, kind, parsed=None):
-    data, problems = parsed if parsed is not None else _parse((tree.path(rel), kind))
+    data, problems = parsed if parsed is not None else _parse((tree.root, rel, kind))
     for p in problems:
         tree.err(rel, p)
     return data
@@ -494,7 +522,7 @@ def load(root, record=False, jobs=None):
     units = _scan_units(tree)
     records = _record_paths(tree, units)
     items += [(rel, "record") for rel in records]
-    parsed = dict(zip((rel for rel, _ in items), _parse_all([(tree.path(rel), kind) for rel, kind in items], jobs)))
+    parsed = dict(zip((rel for rel, _ in items), _parse_all([(tree.root, rel, kind) for rel, kind in items], jobs)))
     # assembled in the order the files were always read, so the errors and the objects are those of a serial load
     if "release.yaml" in parsed:
         tree.release = _yaml(tree, "release.yaml", "release", parsed["release.yaml"])
@@ -935,12 +963,37 @@ def open_bounded(path, cap=FINDING_FILE_CAP):
 
 
 def read_bounded(path, cap=FINDING_FILE_CAP):
-    """The whole regular file of at most cap bytes, never following a symlink."""
-    with os.fdopen(open_bounded(path, cap), "rb") as f:
-        data = f.read(cap + 1)
+    """The whole regular file of at most cap bytes, never following a symlink.  It reads one byte past the size
+    fstat gives, and on to cap + 1 bytes in all only for a file that grew after the open."""
+    fd = open_bounded(path, cap)
+    with os.fdopen(fd, "rb") as f:
+        size = min(os.fstat(fd).st_size, cap)
+        data = f.read(size + 1)
+        if size < cap and len(data) > size:
+            data += f.read(cap - size)
     if len(data) > cap:
         raise BoundedFileError("over the %d-byte cap" % cap)
     return data
+
+
+def link_on_path(root, rel):
+    """Whether a folder on the path of rel, a relative path inside the tree at root, is a symbolic link, which a read
+    of rel would follow out of the tree; read_bounded refuses a link on the file itself.  model.link_on_path is the
+    same rule, for the project-models action, which runs model.py from a checkout that holds no facts.py."""
+    parts = rel.split("/")
+    return any(os.path.islink(os.path.join(root, *parts[:n])) for n in range(1, len(parts)))
+
+
+def read_tree_file(root, rel):
+    """The bytes of the file at rel, a relative path inside the tree at root, read as a file of the tree and never one
+    a link leads out of it: no symbolic link on any part of its path, on a folder before the file (link_on_path) as on
+    the file itself, and a regular file of at most its cap (file_cap, read by read_bounded).  BoundedFileError for any
+    other, naming why and holding none of its bytes.  load reads each facts file with it but those under a unit's
+    proofs/ or counterexamples/ folder (_parse), and lint's _text and _facts_text read with it; lint's text rules read
+    each file with lint.read_text, which calls read_bounded with no check of the folders on its path."""
+    if link_on_path(root, rel):
+        raise BoundedFileError("a symbolic link on its path")
+    return read_bounded(os.path.join(root, rel), file_cap(rel))
 
 
 def _finding_fd(tree, rel, cap=FINDING_FILE_CAP):

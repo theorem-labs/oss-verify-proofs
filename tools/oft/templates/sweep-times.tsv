@@ -6,8 +6,9 @@
 # job.
 #   The minutes are measured on the machine the sweep runs on, one 16-core 64 GB GitHub-hosted runner, from the
 # unit's `view of <unit> build` line in the job log to its `peak memory` line.  They are not proof-times.tsv's
-# minutes, which are the release gate's 32-vCPU figures and which the build cluster's job sizing projects widths
-# from (minutes * 60 * 32/n); proof-times.tsv still gives each unit its `cpus` and its peak memory.
+# minutes, which come from the release gate or, for a later row, a full-width run on the build cluster. The build
+# cluster's job sizing reads every row as a 32-vCPU figure (minutes * 60 * 32/n). proof-times.tsv also gives each
+# unit its `cpus`, a planning limit, and its peak memory.
 #   `finished` means that run saw the check end.  `cut` means the job was cancelled while the check was running, by
 # the 6-hour limit or by the merge queue (below), so the reading is only a floor.  A unit no run ever finished is
 # untimed for packing and takes a job of its own, never its partial time as a weight, while the hosted cap still

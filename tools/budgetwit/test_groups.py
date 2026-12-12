@@ -12,6 +12,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+import unicodedata
 from unittest import mock
 
 from . import groups, rocqparse
@@ -548,6 +549,285 @@ class GroupCensusTests(CensusCase):
         self.assertEqual([(item.name, item.terminator, item.sections) for item in vf.decls()],
                          [("time_qed", "Qed", ["s"]), ("redirect_abort", "Abort", ["s"]), ("succeed_qed", "Abort", ["s"]),
                           ("proof_term", "Proof", ["s"]), ("body", ":=", ["s"])])
+
+    def test_rocq_ident_continues_and_ends_where_rocq_9_2_s_lexer_does(self):
+        # U+0903 (Mc) is Unknown to Rocq 9.2, which fails there: ROCQ_IDENT_CONT accepts it, conservatively
+        for char, starts, continues in (("A", True, True), ("α", True, True), ("_", True, True),
+                                       ("'", False, True), ("\u00a0", True, True), ("\u0323", False, True),
+                                       ("\u1734", False, True), ("\u0903", False, True), ("½", False, True),
+                                       ("²", False, False), ("¬", False, False), ("\u2003", False, False)):
+            with self.subTest(char=char):
+                self.assertEqual(bool(re.fullmatch(rocqparse.ROCQ_IDENT_START, char)), starts)
+                self.assertEqual(bool(re.fullmatch(rocqparse.ROCQ_IDENT_CONT, char)), continues)
+                self.assertEqual(groups._word_char(char.encode(), 0, True), continues)
+                self.assertEqual(groups._space_start(char.encode(), len(char.encode())), len(char.encode()))
+        self.assertEqual(groups._space_start(b"x \t\r\n", 5), 1)
+
+    def test_rocq_ident_covers_full_unicode_domain_without_escape_mismatches(self):
+        # what callers read: ROCQ_IDENT_RE (alone, after `a`) and ROCQ_IDENT_AFTER (after `a`)
+        letters, after, wrong = ("Lu", "Ll", "Lt", "Lm", "Lo"), re.compile("a" + rocqparse.ROCQ_IDENT_AFTER), []
+        for c in range(0x110000):
+            char, category = chr(c), unicodedata.category(chr(c))
+            starts = category in letters or char in "_\u00a0"
+            continues = ((category in letters or category[0] in "NM" or char in "_'\u00a0")
+                         and char not in "¹²³⁰⁴⁵⁶⁷⁸⁹\U000111c9")
+            if (bool(rocqparse.ROCQ_IDENT_RE.fullmatch(char)) != starts
+                    or bool(rocqparse.ROCQ_IDENT_RE.fullmatch("a" + char)) != continues
+                    or bool(after.match("a" + char)) == continues):
+                wrong.append(f"U+{c:04X}")
+        self.assertFalse(wrong, unicodedata.unidata_version)
+
+    def test_the_rocq_ident_tables_are_python_s_unicodedata(self):
+        marks, numbers = map(re.compile, ("[" + rocqparse._MARKS + "]", "[" + rocqparse._NUMBERS + "]"))
+        start, cont = map(re.compile, (rocqparse.ROCQ_IDENT_START, rocqparse.ROCQ_IDENT_CONT))
+        wrong = []
+        for c in range(0x110000):
+            char, category = chr(c), unicodedata.category(chr(c))
+            if (bool(marks.fullmatch(char)) != (category[0] == "M" and c != 0x111C9)
+                    or bool(numbers.fullmatch(char)) != (category in ("Nl", "No"))
+                    or bool(start.fullmatch(char)) != (category[0] == "L" or char in "_\u00a0")
+                    or bool(cont.fullmatch(char)) != ((char.isalnum() or category[0] == "M" or char in "_'\u00a0")
+                                                     and char not in "¹²³⁰⁴⁵⁶⁷⁸⁹\U000111c9")):
+                wrong.append(c)
+        self.assertEqual(wrong, [], unicodedata.unidata_version)
+
+    def test_parse_file_keeps_nbsp_inside_raw_module_lists_and_splits_on_rocq_blanks(self):
+        vf = rocqparse.parse_file("x.v", "X", src="Require Import M\u00a0N \t\r\nO.\nImport M\u00a0N \t\r\nO.\n")
+        self.assertEqual(vf.requires, [("import", "M\u00a0N"), ("import", "O")] * 2)
+        self.assertEqual(rocqparse.parse_file("x.v", "X", src="\u00a0Section S.\n").items[-1].kind, "other")
+
+    def test_a_goal_selector_a_timeout_the_fast_lead_and_section_module_end_read_only_rocq_blanks(self):
+        for blank, read in (("\u00a0", False), ("\x0b", False), ("\x0c", False), (" ", True), ("\t", True),
+                            ("\r", True), ("\n", True)):
+            with self.subTest(blank=blank):
+                self.assertEqual(rocqparse.command_head("1:" + blank + "{ Qed.")[1], "Qed" if read else None)
+                self.assertEqual(rocqparse.command_head("Timeout" + blank + "5 Qed.")[1] == "Qed", read)
+                found = next(rocqparse.byte_sentences((blank + "Qed.").encode()))[2]
+                self.assertEqual(found[1], b"Qed" if read else None)
+                for src, kind in (("Section" + blank + "S.", "section_open"), ("Module" + blank + "M.", "module_open"),
+                                  ("Section S.\nEnd" + blank + "S.", "section_close")):
+                    vf = rocqparse.parse_file("x.v", "X", src=src + "\n")
+                    self.assertEqual(vf.items[-1].kind, kind if read else "other")
+        # a scope's name by its ASCII name (`S\u00a0` is `S`), closed by its End; no scope after VT, FF, U+2003 or `²`
+        for tail, read in [(t, True) for t in ("", *" \t\r\n'\u00a0\u0323α")] + [(t, False) for t in "\x0b\x0c\u2003²"]:
+            with self.subTest(tail=tail):
+                scopes = [f"{word} S{tail}.\nEnd S{tail}.\n" for word in ("Module", "Module Type", "Section")]
+                vf = rocqparse.parse_file("x.v", "X", src="".join(scopes) + "Definition e := 1.\n")
+                kinds = ["module_open", "module_close"] * 2 + ["section_open", "section_close"]
+                self.assertEqual([item.kind for item in vf.items], (kinds if read else ["other"] * 6) + ["decl"])
+                self.assertEqual((vf.decls()[0].modules, vf.decls()[0].sections), ([], []))
+        # a module's name after Type, or the export token and its import category: e inside the module, f after its End
+        for head, m in (("Import Import .", "Import"), ("Type Import (X:T).", "Import"), ("Import(notations)M.", "M")):
+            src = f"Module {head}\nDefinition e := 1.\nEnd {m}.\nDefinition f := 1.\n"
+            self.assertEqual([item.modules for item in rocqparse.parse_file("x.v", "X", src=src).decls()], [[m], []])
+
+    def test_the_prefilter_parses_a_file_for_each_character_of_split_re(self):
+        # may_redefine reads _SPLIT_RE's marks in non-ASCII runs alone, with _SPLIT_RE's answer at every code point
+        def wrong(c):
+            data = f"a{chr(c)}b".encode()
+            return (groups.may_redefine(data, data) is True) != bool(groups._SPLIT_RE.search(chr(c)))
+
+        self.assertEqual([c for c in range(0x110000) if not 0xD800 <= c < 0xE000 and wrong(c)], [])
+
+    def test_a_command_word_followed_by_a_combining_mark_or_a_non_breaking_space_is_no_keyword(self):
+        for token in ("Qed\u0323", "Qed\u00a0", "\u00a0Qed", "Lemma\u0323", "Section\u0323"):
+            with self.subTest(token):
+                sentence = token + "."
+                head = rocqparse.command_head(sentence)
+                self.assertEqual(head[1], token)
+                self.assertIsNone(rocqparse.terminator(sentence, head))
+                [item] = rocqparse.parse_file("x.v", "X", src=f"Lemma x : True. Proof. {sentence} Qed.").decls()
+                self.assertEqual((item.terminator, item.inner), ("Qed", []))
+        for sentence, end in (("Qed.", "Qed"), ("Time Qed.", "Qed"), ("Proof using.", None),
+                              ("Proof using\u0323.", "Proof"), ("Proof¬.", "Proof")):
+            with self.subTest(sentence):
+                self.assertEqual(rocqparse.terminator(sentence, rocqparse.command_head(sentence)), end)
+                [item] = rocqparse.parse_file("x.v", "X", src="Lemma x : True. " + sentence).decls()
+                self.assertEqual(item.terminator, end)
+
+    def test_proof_using_lists_are_not_read_from_rocq_proof_terms(self):
+        # Rocq 9.2 reads the first three as Proof <term>; no ` x\u00a0y` list is kept (HIDDEN_BLANK_RE); ` x` keeps x
+        for suffix, using in (("\u0323", None), ("\u00a0x", None), ("'", None), (" x\u00a0y", None), (" x", "x")):
+            with self.subTest(suffix=suffix):
+                [item] = rocqparse.parse_file("x.v", "X", src=f"Lemma w : True. Proof using{suffix}. Qed.").decls()
+                self.assertEqual(item.proof_using, using)
+
+    def test_required_names_splits_only_on_rocq_blanks(self):
+        for text, names in (("M N", ["M", "N"]), ("M\tN", ["M", "N"]), ("M(f, g) N", ["M", "N"]), ("\tM", ["M"]),
+                            ("\u00a0M", None), ("M\u00a0N", None), ("M\u00a0", None), ("\u00a0", None),
+                            ("M\u00a0(f, g)", None), ("M(f, g)\u00a0N", None)):
+            with self.subTest(text=text):
+                self.assertEqual(groups.required_names(text), names)
+
+    def test_every_reader_of_a_name_takes_only_rocq_blanks(self):
+        # each reader of a name the census reports or compares, its blank written `~`: a space reads the name, and
+        # none of NBSP, VT and FF is read as that blank; a scratch reader with a Python `\s` prefix, the fault this
+        # guards against, is named failing for all three
+        def group(regex, how="match"):
+            return lambda text: (m := getattr(regex, how)(text)) and m[1]
+
+        def commands(text):
+            return groups.library_commands(text.encode(), rocqparse.blank_bytes(text.encode()))
+
+        def misread(read, template, name):
+            self.assertEqual(read(template.replace("~", " ")), name, template)
+            return [blank for blank in ("\u00a0", "\x0b", "\x0c") if read(template.replace("~", blank)) == name]
+
+        scratch = re.compile(r"\s*(" + rocqparse.ROCQ_IDENT + r")")
+        self.assertEqual(misread(group(scratch), "~False", "False"), ["\u00a0", "\x0b", "\x0c"])
+        for reader, (read, template, name) in {
+            "_NAME_RE": (group(groups._NAME_RE), "~False", "False"),
+            "_LET_NAME_RE": (group(groups._LET_NAME_RE), "Let Fixpoint~False", "False"),
+            "_ABBREVIATION_RE": (group(groups._ABBREVIATION_RE), "Notation~False", "False"),
+            "_NAMED_RE": (group(groups._NAMED_RE), "Canonical~Structure False", "False"),
+            "_MODULE_NAME_RE": (group(groups._MODULE_NAME_RE), "Module Type~Images", "Images"),
+            "_MODULE_TYPE_RE": (lambda text: bool(groups._MODULE_TYPE_RE.match(text)), "Module Type~Images", True),
+            "_SCOPE_NAME_RE": (group(groups._SCOPE_NAME_RE), "End~Logic", "Logic"),
+            "_MODULE_BYTES_RE": (lambda text: group(groups._MODULE_BYTES_RE)(text.encode()), "Module~Images", b"Images"),
+            "_RENAMED_RE": (group(groups._RENAMED_RE, "search"), "Defined~False.", "False"),
+            "_AFTER_RE": (groups._AFTER_RE.findall, "t :=~False", ["False"]),
+            "_MUTUAL_RE": (groups._MUTUAL_RE.findall, "a with~False", ["False"]),
+            "_FROM_REQUIRE_RE": (group(groups._FROM_REQUIRE_RE), "From~M Require N", "M"),
+            "_REQUIRE_RE": (group(groups._REQUIRE_RE, "fullmatch"), "Require Import~N", "N"),
+            "required_names": (groups.required_names, "M~N", ["M", "N"]),
+            "_DELIMIT_RE": (group(groups._DELIMIT_RE), "Delimit Scope s with~Z", "Z"),
+            "_ARGUMENTS_RE": (group(groups._ARGUMENTS_RE), "Arguments @~valid_input", "valid_input"),
+            "_ALIAS_RE": (group(groups._ALIAS_RE, "fullmatch"), " f (only~parsing)", "f"),
+            "coercion_class": (groups.coercion_class, "list~nat", "list"),
+            "parse_binders": (lambda text: rocqparse.parse_binders(text, rocqparse.ROCQ_IDENT_RE), "~(x : T)",
+                              [(["x"], "T", "(")]),
+            "record_fields": (lambda text: rocqparse.record_fields("Record", text), "Record r :=~{~False : Prop }",
+                              ([], [("False", False, None)])),
+            "Proof using": (lambda text: rocqparse.parse_file("x.v", "X", src=text).decls()[0].proof_using,
+                            "Lemma w : True. Proof~using x. Qed.", "x"),
+            "Implicit Types": (lambda text: [n for _, names, *_ in commands(text).implicits for n in names or ()],
+                               "Implicit Types~lim : positive.", ["lim"]),
+            "Set": (lambda text: commands(text).refused == [], "Set Printing~Width 80.", True),
+        }.items():
+            with self.subTest(reader):
+                self.assertEqual(misread(read, template, name), [])
+
+    def test_an_implicit_types_name_without_a_mark_or_nbsp_is_itself(self):
+        # `α` is no token of a plain-ASCII statement and `lim` is one; a name with a non-breaking space or a mark holds
+        # by its runs (`groups._words`: `lim\u00a0` and `lim\u0323` hold `lim`)
+        [(_, _, _, header, _, _)] = groups.candidate_statements("x.v", "X", "Implicit Types α : positive.\n" + UNIVERSAL)
+        for name, holds in (("α", False), ("lim", True), ("limit", False), ("lim\u00a0", True), ("lim\u0323", True),
+                            ("α\u00a0", False)):
+            with self.subTest(name=name):
+                self.assertEqual(groups.implicit_holds([name], header), holds)
+
+    def test_candidates_are_named_as_their_raw_text_writes_the_name(self):
+        # a candidate's name is read whole, a non-breaking space in it too, and its statement, which `normalize` would
+        # read otherwise, is unread; an inner candidate is named so too, and its reason names the declaration around it
+        src = (f"Theorem w\u00a0x : {WITNESS_STATEMENT}.\nProof. Qed.\nLemma outer : True.\nProof.\n"
+               f"Theorem inner\u00a0y : {WITNESS_STATEMENT}.\nProof. Qed.\nLemma\x0bhidden : True.\nProof.\n"
+               f"Theorem inner : {WITNESS_STATEMENT}.\nProof. Qed.\n")
+        nbsp = "U+00A0 in the statement, which Rocq reads as no white space"
+        self.assertEqual([(line, name, why, header.unlexed) for line, name, _, header, _, why
+                          in groups.candidate_statements("x.v", "X", src)],
+                         [(1, "w\u00a0x", None, nbsp),
+                          (6, "inner\u00a0y", "proof extent unreadable: inside the proof of outer (line 4)", nbsp),
+                          (11, "inner", "proof extent unreadable: inside the proof of a Lemma whose name the census "
+                                        "cannot read (line 9)", None)])
+
+    def test_a_binder_that_starts_no_binder_item_leaves_every_candidate_of_its_file_unread(self):
+        # `hidden_binder` reads each sentence after its lead, a proof's too.  In a proof a binder starts no binder item
+        # of parse_file's and leaves each candidate of its file unread; at a section's top it starts one, but for
+        # `Context(`, which Rocq reads as `Context (` and parse_file as another command.  Rocq 9.2 takes the first
+        # five in both places, and rejects Local, Global, #[local] and #[global] there; Fail and Succeed undo one
+        witness = f"Theorem w : {WITNESS_STATEMENT}.\nProof. Qed.\nEnd S.\n"
+        in_proof = "Section S.\nLemma l : True.\nProof.\n{}\nexact I.\nQed.\n" + witness
+        at_top = "Section S.\n{}\n" + witness
+        hidden = "its file holds `%s` at line %d, a binder that the census does not read"
+        for binder, word, item in (("Variables H : False.", "Variables", True),
+                                   ("Hypotheses H : False.", "Hypotheses", True),
+                                   ('#[warnings="-deprecated"] Variable H : False.', "Variable", True),
+                                   ("Polymorphic Hypothesis H : False.", "Hypothesis", True),
+                                   ("#[universes(polymorphic)] Context (H : False).", "Context", True),
+                                   ("Context(H : False).", "Context", False),
+                                   ("Fail Hypothesis H : False.", None, False),
+                                   ("Succeed Variable H : False.", None, False)):
+            for src, line, under in ((in_proof, 4, False), (at_top, 2, item)):
+                with self.subTest(src=src.format(binder)):
+                    found = groups.candidate_statements("x.v", "X", src.format(binder))
+                    self.assertEqual([(flag, why) for *_, flag, why in found],
+                                     [(under, hidden % (word, line) if word and not under else None)])
+        # a candidate with a reason of its own keeps it, and the binder's is added to it
+        src = ("Section S.\nLemma outer : True.\nProof.\nHypothesis H : False.\n"
+               f"Theorem w : {WITNESS_STATEMENT}.\nProof. Qed.\nQed.\nEnd S.\n")
+        self.assertEqual([why for *_, why in groups.candidate_statements("x.v", "X", src)],
+                         ["proof extent unreadable: inside the proof of outer (line 2); " + hidden % ("Hypothesis", 4)])
+
+    def test_a_scope_that_a_declaration_extent_hides_leaves_every_candidate_of_its_file_unread(self):
+        # `Inductive E : Prop.` has no `:=`, so parse_file reads it as opening a proof, and each sentence after it up to the
+        # next Qed as in its extent, where a Section, Module or End is no item.  The End that closes a hidden Section pops
+        # the visible section's frame (rocqparse's fallback), so `w`, proved from the Hypothesis, would count; a hidden End
+        # leaves the frame open.  The Module rows have no section (Rocq refuses a module in one): their `w` follows the
+        # module.  Each file is unread for its scope sentence; with no Inductive line, `w` is under binders.
+        lemma, w = "Lemma d : True. Proof. exact I. Qed.\n", f"Theorem w : {WITNESS_STATEMENT}.\nProof. Qed.\n"
+        a = "Section A.\nHypothesis H : False.\n"
+        for src, under, word, line in ((a + "Inductive E : Prop.\nSection B.\n%sEnd B.\n%sEnd A.\n", False, "Section", 4),
+                                       ("Inductive E : Prop.\nModule M.\n%sEnd M.\n%s", False, "Module", 2),
+                                       ("Inductive E : Prop.\nModule Type T.\n%sEnd T.\n%s", False, "Module", 2),
+                                       (a + "Section B.\nInductive E : Prop.\nEnd B.\n%s%sEnd A.\n", True, "End", 5)):
+            with self.subTest(src):
+                found = groups.candidate_statements("x.v", "X", src % (lemma, w))
+                self.assertEqual([(flag, why) for *_, flag, why in found], [(under, f"its file holds `{word}` at line "
+                                 f"{line} in a declaration's extent, a scope that the census does not read")])
+        found = groups.candidate_statements("x.v", "X", a + "Section B.\n" + lemma + "End B.\n" + w + "End A.\n")
+        self.assertEqual([(flag, why) for *_, flag, why in found], [(True, None)])
+
+    def test_parse_file_reads_a_word_joined_to_a_timeout_number(self):
+        # as tools/oft/lint.py's _COMMAND_LEAD does: Rocq 9.2 reads `Timeout 5Lemma` as `Timeout 5 Lemma`,
+        # and `Timeout 5_Succeed Lemma b` declares nothing
+        vf = rocqparse.parse_file("x.v", "X", src="Timeout 5Lemma a : True.\nProof. exact I. Timeout 0x5Qed.\n"
+                                  "Timeout 5_Succeed Lemma b : True.\nTimeout 5Timeout 6Lemma c : True.\nProof I.\n")
+        self.assertEqual([(item.name, item.line, item.endline, item.terminator) for item in vf.decls()],
+                         [("a", 1, 2, "Qed"), ("c", 4, 5, "Proof")])
+
+    def test_parse_file_opens_no_scope_after_export(self):
+        # before a name, Export is the Export command (Rocq 9.2): `Time Export Section S.` exports the modules Section
+        # and S and opens nothing, as `Export Section S.`, which IMPORT_RE reads first, does
+        for text, want in (("Time Export Section S.\n%sEnd S.\n", ([], [], "X.w")),
+                           ("Section S.\n%sEnd S.\n", (["S"], [], "X.w")),
+                           ("Time Export Module M.\n%sEnd M.\n", ([], [], "X.w")),
+                           ("Module M.\n%sEnd M.\n", ([], ["M"], "X.M.w"))):
+            with self.subTest(text):
+                [w] = rocqparse.parse_file("x.v", "X", src=text % "Lemma w : True. Proof. exact I. Qed.\n").decls()
+                self.assertEqual((w.sections, w.modules, w.full), want)
+
+    def test_parse_file_opens_no_scope_after_a_proof_piece(self):
+        # after a bullet, a brace or a goal selector a proof is open, where Rocq opens no Section or Module; parse_file
+        # reads such sentences itself where no declaration it reads holds the proof (after `Next Obligation.`)
+        for piece, want in (("- ", ([], [])), ("{ ", ([], [])), ("[g]:{ ", ([], [])), ("", (["S"], ["M"]))):
+            with self.subTest(piece):
+                src = "%sSection S.\n%sModule M.\nLemma w : True. Proof. exact I. Qed.\n" % (piece, piece)
+                [w] = rocqparse.parse_file("x.v", "X", src=src).decls()
+                self.assertEqual((w.sections, w.modules), want)
+
+    def test_a_goal_selector_names_any_identifier(self):
+        # as tools/oft/lint.py's _COMMAND_LEAD does: Rocq 9.2 takes `[g']:{` and `[x̣]:{` as selectors
+        self.assertEqual([rocqparse.command_head(s)[1] for s in ("[g']:{ idtac.", "[x\u0323]:{ idtac.")], ["idtac"] * 2)
+
+    def test_selector_and_attribute_contents_are_not_flags(self):
+        for text in ("[Fail\u0323]:{ x.", "[Export\u0323]:{ x.", "#[Fail] x.", "Fail\u0323 x."):
+            self.assertEqual(rocqparse.Lead(text).words, [])
+        self.assertTrue(rocqparse.Lead("Fail [g']:{ x.").undone)
+        self.assertEqual(rocqparse.Lead("Timeout 5_Succeed x.").words, ["Timeout", "Succeed"])
+
+    def test_a_goal_name_does_not_hide_a_constant_declaration(self):
+        for name in ("Fail\u0323", "g"):
+            text = "Lemma x : (Prop * True)%%type.\nProof.\nrefine (pair ?[%s] ?[h]).\n" % name
+            data = (text + "[%s]:{ transparent_abstract (exact True) using False. }\n" % name
+                    + "[h]:{ exact I. }\nDefined.\n").encode()
+            found = groups.library_commands(data, rocqparse.blank_bytes(data)).refused
+            self.assertEqual((found[0][0], found[0][1].split(",")[0]), (4, "a tactic that may declare a constant"))
+
+    def test_export_uses_the_actual_flag_position(self):
+        data = b"Export [Export]:{ Check I.\n"
+        with mock.patch.object(groups, "command_rule", wraps=groups.command_rule) as read:
+            groups.library_commands(data, rocqparse.blank_bytes(data))
+        self.assertEqual(read.call_args.args[2], 0)   # not the Export inside the selector
 
     def test_a_false_or_not_that_may_not_be_rocqs_is_unread(self):
         # a cast to another type may insert a coercion, and another qualifier names another constant (Rocq 9.2.0 has

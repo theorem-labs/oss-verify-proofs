@@ -82,8 +82,8 @@ def is_the_package(name, where=Path("src")):
     and this check stayed green with the tool never run.
 
     A flat name counts only when the module it names is really there, as src/ossv/<m>.py or
-    src/ossv/<m>/. Six bin/test_ossv_vm_*.py import a sibling `ossv_vm_fake_gcs` that way,
-    which is not the package and must not turn the tree red.
+    src/ossv/<m>/. bin/test_ossv_gate_service.py imports its sibling `ossv_gate_service` that
+    way (bin/ossv_gate_service.py), which is not the package and must not turn the tree red.
     """
     if name == "ossv" or name.startswith("ossv."):
         return True

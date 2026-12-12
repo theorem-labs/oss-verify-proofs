@@ -4,7 +4,7 @@
 # findings alone on it: there each build part is checked as a Job of the build cluster), pr.yml's lint job for every
 # other change, and its whole_tree_lint and made_from jobs, and ubuntu-24.04-4core (4 cores, 16 GB, 150 GB of disk)
 # runs pr.yml's controls job, its lint job when lint reads only the changed files, and its tests, enroll_publish_tests,
-# lps_pin, stream_tools and farm_tests jobs.
+# lps_pin, search_rows_rocq, stream_tools and cluster_tests jobs.
 # linux-2cpu-ephemeral is the company's self-hosted runner pool in the build cluster (agent-infra, cluster-grants; each
 # runner 2 CPU and 8 GiB, used once), whose egress alone reaches the cluster's API server.  The jobs that call the CI
 # route action run on it: verdicts.yml's and rocq-dev.yml's legs, and pr.yml's internal route legs.

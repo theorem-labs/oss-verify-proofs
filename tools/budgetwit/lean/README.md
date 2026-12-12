@@ -88,12 +88,12 @@ operate on numerals and register reads; `YL0v`'s carrier-typed walk macros are n
 
 Private helpers have compiler-generated names and are not paired by this probe. Carrier
 soundness and the composed witness are fresh claims, not theorem twins. The probe prints
-the three top-level axiom sets; the farm's axiom gate verdict and kernel replay, not the
+the three top-level axiom sets; the build cluster's axiom gate verdict and kernel replay, not the
 presence of those prints alone, check the proofs. Review the explicit strengthening and fresh
 claim lists too. Declaration discovery supports the ASCII line-oriented forms in this tree;
 the Lean elaborator, rather than this reader, resolves the actual discharged types.
 
-## Checks and farm control
+## Checks and build-cluster control
 
 ```sh
 python3 -m unittest tools.budgetwit.lean.test_lean -v
@@ -131,7 +131,7 @@ Read `dev/stream/docs/lean-build.md` first. Then do these steps:
 
 Give no size. The build cluster sizes the run, and the script gives its first-run size only
 when the build cluster refuses to size it. `control/libreac/RESULTS.md` records the source ref,
-byte comparison, line accounting and farm evidence for the checked-in recipe.
+byte comparison, line accounting and build-cluster evidence for the checked-in recipe.
 
 ## Limits and parser decision
 
@@ -154,4 +154,4 @@ It is not a general Lean elaborator. The identifier copier uses ASCII identifier
 its substitution in comments and strings too, like the scratch tool. It does not reformat or
 understand Lean syntax. Fragments may be incomplete syntax on their own: their manifest
 ranges say exactly where each piece is inserted. Choose ranges and rename tables by reading
-the released proof, then run the elaborated-type probe and farm build.
+the released proof, then run the elaborated-type probe and build-cluster build.

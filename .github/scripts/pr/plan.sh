@@ -1,4 +1,12 @@
 set -euo pipefail
+# The base supplies both the guard and the read set. Check before an omitted release.yaml can mean no plan. The
+# interface this script needs is named here: a guard that implements another, or answers anything but true, stops.
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 base/tools/publish/pr_checkout.py plan
+fi
 # On theorem-labs/oss-verify-proofs, release-check.yml checks a push to main on that commit alone: the parts
 # whose content key the push changes, the same parts this run would check.  So this run plans none (an empty
 # plan: no check job, no draft), and lint, tests and controls still run in full (the reach step's fast filter
@@ -126,7 +134,7 @@ if [ -n "$pin" ]; then
 fi
 # The pin may defer a proof check, too: the pin's `check: deferred` names a check of record outside this
 # workflow (`check_of_record`), because every part of a whole tree does not fit in a merge queue group's
-# 360 minutes (a release line's join; a change that re-keys every part of the corpus).  Then every part is
+# 325 minutes (a release line's join; a change that re-keys every part of the corpus).  Then every part is
 # planned below (`deferred`, which the elsewhere step reads), and the elsewhere step decides whether a check
 # job runs: where the base lists dev/stream/data/corpus-checks.tsv, only on a pass row of every planned part
 # at its key here (the pin's own line holds none); where it lists none (theorem-labs/oss-verify-proofs),

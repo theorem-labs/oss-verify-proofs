@@ -1,4 +1,12 @@
 set -euo pipefail
+# the interface this script needs of the base's guard, named here: a guard that implements another, or answers
+# anything but true, stops the step
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ] && [ "$(git -C head config --bool core.sparseCheckout || true)" != true ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 "$guard" --repo head --commit "$(git -C head rev-parse HEAD)" --mode whole
+fi
 args=(--changed "$RUNNER_TEMP/changed.txt" --pr-kind "$KIND")
 # the findings ledger is compared with the base's when the base has one, in either layout; tools older than
 # findings/ take no --base

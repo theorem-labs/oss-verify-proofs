@@ -85,6 +85,9 @@ def rebuild(t, sha, revision, names=UBSAN):
 
 HARNESSES = (HARNESS, "projects/zlib/api-driver/harness.yaml", "projects/json/fuzzer-parse_bjdata/harness.yaml")
 SHAPES_CODE = "\nDefinition a_new_definition := 0.\n"   # a change to the code of Shapes.v: every fingerprint moves
+# images.checker_build.rocq of a checker built from Theorem's fork of Rocq: each test takes a copy
+FORK_ROCQ = {"repository": "https://github.com/theorem-labs/" + "rocq", "tag": "bet/rocq-9.2-speed-8.0.9",
+             "commit": "07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72"}
 
 
 def block(t, rels=HARNESSES):
@@ -113,6 +116,30 @@ def new_model(t):
     r = t.yaml("release.yaml")
     r["semantics"]["commit"] = "0" * 40
     t.put_yaml("release.yaml", r)
+
+
+@contextlib.contextmanager
+def forks(records, projects=None, harnesses=None):
+    """facts.load, as oft revisions calls it, with the loaded release.yaml of the tree at each root of records given
+    that record of the Rocq fork the checker is built from (images.checker_build.rocq), or none for None; and with the
+    own images block of each project of projects[root] ({project: rocq}, a project that names its own model), and of
+    each harness of harnesses[root] ({<project>/<harness>: rocq}, a harness that names its own model), given such a
+    record of its own.  The records are written after the load, so no schema reads them."""
+    load = facts.load
+
+    def with_record(root, *args, **kwargs):
+        loaded = load(root, *args, **kwargs)
+        if records.get(root) is not None:
+            loaded.release["images"]["checker_build"] = {"rocq": records[root]}
+        for project, rocq in ((projects or {}).get(root) or {}).items():
+            loaded.projects[project].data["images"]["checker_build"] = {"rocq": rocq}
+        for unit, rocq in ((harnesses or {}).get(root) or {}).items():
+            project, harness = unit.split("/")
+            loaded.projects[project].harnesses[harness].data["images"]["checker_build"] = {"rocq": rocq}
+        return loaded
+
+    with mock.patch.object(facts, "load", with_record):
+        yield
 
 
 class Revisions(unittest.TestCase):
@@ -184,6 +211,35 @@ class Revisions(unittest.TestCase):
                 self.assertIn("the model it is stated in changed", out)
                 self.assertIn("0 pins rewritten", out)
 
+    def test_a_change_of_the_rocq_fork_needs_the_next_revision(self):
+        """The repository, tag and commit of the Rocq fork the checker is built from (images.checker_build.rocq) are
+        part of the model: a record added, or one of the three changed alone, changes no fingerprint and every
+        statement's meaning.  The record is written into the loaded release.yaml, so no schema reads it."""
+        record = dict(FORK_ROCQ)
+        with tree() as prev, tree() as cur:
+            for t in (prev, cur):
+                prove(t, PROVED, fingerprints(prev)[PROVED])
+            with self.subTest(case="no record in either tree"), forks({}):
+                rc, out, rows = run(cur, prev)
+                self.assertEqual(rc, 0, out)
+                self.assertNotIn("note: the model changed", out)
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] != "same"), [WITHHELD])
+            cases = [("added", None, "commit", record["commit"])] + [
+                ("changed", key, key, value) for key, value in (
+                    ("commit", "e" * 40), ("tag", "bet/rocq-9.2-speed-8.0.10"),
+                    ("repository", "https://github.com/theorem-labs/" + "rocq-next"))]
+            for case, key, label, value in cases:
+                before = record if key else None
+                after = dict(record, **{key: value}) if key else record
+                with self.subTest(case=case, key=key), forks({prev.root: before, cur.root: after}):
+                    self.assertEqual(fingerprints(cur), fingerprints(prev))
+                    rc, out, rows = run(cur, prev)
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("note: the model changed: rocq fork %s is %s, was %s" % (
+                        label, value, before[label] if before else None), out)
+                    self.assertEqual(sorted(k for k, r in rows.items() if r[3] != "model-changed"), [WITHHELD])
+                    self.assertEqual(rows[PROVED][2:], ["2", "model-changed", "re-check"])
+
     def test_a_project_s_own_model_marks_its_statements_alone(self):
         """OSSV-769 (OSSV-292's spec v33, part 7): json names its own model, so a new commit of it, or json taking a
         model of its own at release.yaml's version, marks json's statements model-changed and no other project's,
@@ -215,6 +271,30 @@ class Revisions(unittest.TestCase):
                 self.assertIn(note, out)
                 self.assertEqual(out.count("note: "), 1, out)
 
+    def test_a_change_of_a_project_s_own_rocq_fork_marks_its_statements_alone(self):
+        """A project whose own images block holds the record of its checker's fork build rests on that record's fork,
+        not on release.yaml's: its record's rocq.commit changed alone, with release.yaml's record as it was, marks that
+        project's statements model-changed and no other project's, and the note names the project and its fork
+        commit."""
+        record = dict(FORK_ROCQ)
+        before, after = dict(record, commit="d" * 40), dict(record, commit="e" * 40)
+        with tree() as prev, tree() as cur:
+            for t in (prev, cur):
+                name_own_model(t, "json")
+            prints = fingerprints(prev)
+            self.assertEqual(fingerprints(cur), prints)
+            stated = sorted(k for k, v in prints.items() if v)
+            self.assertEqual({k.split("/")[0] for k in stated}, {"json", "zlib"})
+            with forks({prev.root: record, cur.root: record}, {prev.root: {"json": before}, cur.root: {"json": after}}):
+                rc, out, rows = run(cur, prev)
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "model-changed"),
+                         [k for k in stated if k.startswith("json/")])
+        self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "same"),
+                         [k for k in stated if not k.startswith("json/")])
+        self.assertIn("note: the model of json changed: rocq fork commit is %s, was %s" % ("e" * 40, "d" * 40), out)
+        self.assertEqual(out.count("note: "), 1, out)
+
     def test_a_harness_s_own_model_marks_its_statements_alone(self):
         """OSSV-775, on the shared fixture: pub/own's harness.yaml names model B over pub's A.  A new commit of B marks
         pub/own's statements model-changed and no other unit's, and the note names pub/own; a new commit of A marks
@@ -243,6 +323,37 @@ class Revisions(unittest.TestCase):
                 stated = sorted(k for k, v in prints.items() if v)
                 self.assertLessEqual({OWN, SIB, "json/fuzzer-parse_bjdata"}, {k.rsplit("/", 1)[0] for k in stated})
                 rc, out, rows = run(cur, prev)
+                self.assertEqual(rc, 1, out)
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "model-changed"),
+                                 [k for k in stated if k.startswith(moved + "/")])
+                self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "same"),
+                                 [k for k in stated if not k.startswith(moved + "/")])
+                self.assertIn(note, out)
+                self.assertEqual(out.count("note: "), 1, out)
+
+    def test_a_change_of_a_harness_s_own_rocq_fork_marks_its_statements_alone(self):
+        """A harness whose own images block holds the record of its checker's fork build rests on that record's fork,
+        as a project's does, and not on its project's or release.yaml's (the shared fixture: pub/own over pub, each at
+        a model of its own).  pub/own's record's rocq.commit changed alone marks pub/own's statements model-changed and
+        no other unit's, and the note names pub/own; pub's record's changed alone, with pub/own's as it was, marks
+        pub/sib's, which take it, and not pub/own's."""
+        record = dict(FORK_ROCQ)
+        before, after = dict(record, commit="d" * 40), dict(record, commit="e" * 40)
+        for case, projects, harnesses, moved, note in (
+                ("pub/own's record", None, ({OWN: before}, {OWN: after}), OWN,
+                 "note: the model of %s changed: rocq fork commit is %s, was %s" % (OWN, "e" * 40, "d" * 40)),
+                ("pub's record", ({PUB: before}, {PUB: after}), ({OWN: record}, {OWN: record}), SIB,
+                 "note: the model of %s changed: rocq fork commit is %s, was %s" % (PUB, "e" * 40, "d" * 40))):
+            with self.subTest(case=case), tree() as prev, tree() as cur:
+                for t in (prev, cur):
+                    pub_fixture(t)
+                prints = fingerprints(prev)
+                self.assertEqual(fingerprints(cur), prints)
+                stated = sorted(k for k, v in prints.items() if v)
+                self.assertLessEqual({OWN, SIB}, {k.rsplit("/", 1)[0] for k in stated})
+                sides = lambda pair: {} if pair is None else {prev.root: pair[0], cur.root: pair[1]}
+                with forks({prev.root: record, cur.root: record}, sides(projects), sides(harnesses)):
+                    rc, out, rows = run(cur, prev)
                 self.assertEqual(rc, 1, out)
                 self.assertEqual(sorted(k for k, r in rows.items() if r[3] == "model-changed"),
                                  [k for k in stated if k.startswith(moved + "/")])
@@ -484,8 +595,32 @@ class Revisions(unittest.TestCase):
                 # without --write-revisions the summary line ends as it did before the flag existed
                 self.assertTrue(out.splitlines()[-1].endswith("pins to rewrite (--write-pins)"), out)
 
+    def test_a_revision_raised_while_its_meaning_is_the_same_is_refused_with_its_reason(self):
+        """c-gate-plants' W3 row (verification v95; open-merges-md v3's row 24): the plant raises the revision: of one
+        published statement by one while its meaning stays (PROVED at revision 2, as the 'changed' case of
+        test_write_revisions_sets_the_expected_revision sets it), then `oft generate`.  `oft revisions` without
+        --write-revisions refuses it with an error line that names the statement, both revisions and the reason, and
+        with no other error line; the same trees without the plant pass.  A scratch copy of revisions.py whose
+        WHY['same'] says another text fails this test."""
+        with tree() as prev, tree() as cur:
+            block(cur)
+            self.assertEqual(cur.generate(), 0, cur.last_output)
+            rc, out, rows = run(cur, prev)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(rows[PROVED][:4], ["1", "1", "1", "same"])
+            y = cur.yaml(HARNESS)
+            y["statements"]["plain_halts"]["revision"] = 2
+            cur.put_yaml(HARNESS, y)
+            self.assertEqual(cur.generate(), 0, cur.last_output)
+            rc, out, rows = run(cur, prev)
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(rows[PROVED][:4], ["1", "2", "1", "same"])
+        self.assertEqual([line for line in out.splitlines() if line.startswith("error: ")],
+                         ["error: %s: revision 2, expected 1: its meaning is the same as in the previous release"
+                          % PROVED])
+
     def test_write_revisions_never_lowers_a_new_statement_s_revision(self):
-        """Review of #429 by the CI/CD lead, N1.  A statement released at revision 2, held back by the previous release
+        """Review of #429, N1.  A statement released at revision 2, held back by the previous release
         and back here at revision 2, is new unless --earlier names the release that has it: --write-revisions does
         not write it down to 1, it writes nothing and fails, and with that release named the statement is the same."""
         sid = "zlib/checksum_fuzzer/ubsan_halts"
@@ -511,7 +646,7 @@ class Revisions(unittest.TestCase):
             self.assertIn("0 revisions written", out)
 
     def test_write_revisions_says_to_render_again_as_the_tree_s_own_tools_do(self):
-        """Review of #429 by the CI/CD lead, N2.  index/statements.tsv lists each revision, so after a write the run
+        """Review of #429, N2.  index/statements.tsv lists each revision, so after a write the run
         names the render that comes next: with --skip-shared when the tree's own tools offer it (no pull request
         carries the shared files), read as port-branch reads it (port.offers_skip_shared; review of #438): an
         option line of their `generate --help`, not the flag named in prose.  Nothing written, nothing to render."""
@@ -539,7 +674,7 @@ class Revisions(unittest.TestCase):
                 self.assertNotIn("now run", out)
 
     def test_write_revisions_refuses_a_tree_that_is_not_a_release(self):
-        """Review of #429 by the CI/CD lead, N5.  A release is what `oft release-tree` makes, and it removes every file
+        """Review of #429, N5.  A release is what `oft release-tree` makes, and it removes every file
         of release_tree.INTERNAL: a previous or earlier checkout that holds one is a commit of this repository, and
         the revisions it gives are not a release's.  --write-revisions compares nothing then; --repin-changed alone
         still runs against such a commit (plan C4)."""
@@ -567,7 +702,7 @@ class Revisions(unittest.TestCase):
             self.assertIn("0 pins rewritten", out)
 
     def test_the_cli_passes_both_flags(self):
-        """Review of #429 by the CI/CD lead, N3: `oft revisions` hands --write-revisions and --repin-changed on."""
+        """Review of #429, N3: `oft revisions` hands --write-revisions and --repin-changed on."""
         from oft import __main__ as cli
         with tree() as prev, tree() as cur:
             old = fingerprints(prev)

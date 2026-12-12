@@ -470,10 +470,10 @@ def plan_outputs(**given):
            "lint_files_left_out": "true", "repository_lint": "false", "tests": "false",
            "enroll_publish_tests": "false", "controls": "false", "lps_pin": "false", "theories": "false",
            "checker_repin": "false", "runner_repin": "false", "stream_tools": "false", "stream_fast": "false",
-           "farm_tests": "false", "farm_legs": "[]", "made_from": "false", "made_from_units": "[]",
+           "cluster_tests": "false", "cluster_legs": "[]", "made_from": "false", "made_from_units": "[]",
            "made_from_proofs": "[]",
            "public_rows": "false", "outside_inputs": "false", "corpus_rows": "false", "checker": "", "hold": "none",
-           "gateway_scripts": "false",
+           "gateway_scripts": "false", "private_ids": "false",
            "do_not_merge": "false", "archive_judge": "base", "archive_scope": "pr", "archive_names": "[]", "fork": "",
            "planned": "0", **route_outputs("base")}
     out.update(given)
@@ -2733,7 +2733,7 @@ ROUTE_PIECE, ROUTE_PIECES, ROUTE_CAP, NAMES_BOUND, MAX_ARG_STRLEN = 120_000, 4, 
 # names for it, the words of a fault line that name the route)}
 ROUTES = {"base": ("plan", "archive_base_route", "BASE_ROUTE", "the base's"),
           "head": ("archive_head", "route", "HEAD_ROUTE", "the merge commit's")}
-# the fork step's archive sentence (pr.yml:1209 at ae851514), which archive_join says now (D35 (5))
+# the fork step's archive sentence (pr.yml:1209 at a commit of #3270, 2026-11-25), which archive_join says now (D35 (5))
 FORK_SENTENCE = ("this change touches an input of the check of a binary archive, which archive-drafts downloads with a "
                  "write token, and a pull request from a fork gets a read-only one. A maintainer runs the change again "
                  "from a branch in this repository.")
@@ -3294,11 +3294,10 @@ class ArchiveRouteSteps(unittest.TestCase):
             ("the base branch, whose tools judge this change", "data"),
             ("the pull request's own head, for ReviewedRow", "text"),
             ("actions/setup-python", "action"),
-            # the cache of the wheels of the base's pins: restore, a download of the base's pins on a
-            # miss, and the save, before the install reads them alone
+            # the cache of the wheels of the base's pins: restore, and a download of the base's pins on a miss, before
+            # the install reads them alone
             ("the wheels tools/oft/requirements.txt pins, where a run before this one kept them", "action"),
             ("the wheels tools/oft/requirements.txt pins, from PyPI, where no run kept them", "base"),
-            ("keep the wheels tools/oft/requirements.txt pins for the runs after this one", "action"),
             ("the tools' dependencies (PyYAML, idna), hash-pinned, from the base", "base"),
             ("plan", "pin"),
             # OSSV-1029's P2: lint's rule paths over changed.txt, by the tools of the plan step: under the migration
@@ -3717,9 +3716,9 @@ class ArchiveJoin(unittest.TestCase):
     (route_outputs); the transport of the routes; the bound of NAMES; its union, which the merge commit's route can
     add to and never take from; the fork rule; #3270's own runs, in which the plan job, archive_head and archive_join
     run in turn (route_chain); and required's verdict on the two new jobs. The choices of this file that D35 leaves
-    open: archive_projects and archive_kept are sorted in C order, as ae851514's archive step sorted them (LC_ALL=C
-    sort); the notice of one list's pin reads "<whose> oft fetch --list alone pins <p>-bin.tar.zst: it is checked";
-    and archive_names is one line of JSON (jq -c), sorted."""
+    open: archive_projects and archive_kept are sorted in C order, as the archive step of a commit of #3270
+    (2026-11-25) sorted them (LC_ALL=C sort); the notice of one list's pin reads "<whose> oft fetch --list alone pins
+    <p>-bin.tar.zst: it is checked"; and archive_names is one line of JSON (jq -c), sorted."""
 
     WITHHELD = "tools/publish/withheld.yaml"
 

@@ -250,7 +250,7 @@ class BudgetwitReleasedUnits(unittest.TestCase):
 @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
 class BudgetwitStreamTools(unittest.TestCase):
     def test_a_change_under_tools_budgetwit_alone_runs_the_stream_tools_job(self):
-        """pr.yml's plan job, run for a push as test_keys.Plan runs it (`farm_answer`), runs the stream_tools job for a
+        """pr.yml's plan job, run for a push as test_keys.Plan runs it (`cluster_answer`), runs the stream_tools job for a
         change to a file of tools/budgetwit/ alone: dev/stream/budgetwit-layer2/layer2.py imports tools/budgetwit, and
         the stream tools' jobs run layer 2's tests (dev/stream/tests/outside_tests.tsv).  The list of changed rows it
         hands that job then holds none, as for a change to a file of tools/publish/ that the stream tools' tests read.
@@ -258,7 +258,7 @@ class BudgetwitStreamTools(unittest.TestCase):
         change starts the fast stream jobs alone, by stream_tools' rule at main
         (test_workflow_verdicts.FastFilterRouteTest)."""
         plan = test_keys.Plan()
-        _, _, got, output = plan.farm_answer("push", {"tools/budgetwit/groups.py": "# changed\n"})
+        _, _, got, output = plan.cluster_answer("push", {"tools/budgetwit/groups.py": "# changed\n"})
         self.assertEqual(got, "true", output)
         self.assertEqual(plan.stream_changed, "", output)
 

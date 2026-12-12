@@ -25,7 +25,7 @@ PORT_CHECK = os.path.join(OFT, "ci", "port-check.sh")
 
 UNIT_PROOFS = "proofs/zlib/checksum_fuzzer"
 
-# `oft generate --help` of tools before #416, and of #416's (ci/shared-generated-files at bb23bbbb9a5)
+# `oft generate --help` of tools before #416, and of #416's (ci/shared-generated-files on 2026-10-30)
 HELP_BEFORE_416 = ("usage: oft generate [-h] [--check]\n\noptions:\n"
                    "  -h, --help  show this help message and exit\n"
                    "  --check     compare instead of writing\n")

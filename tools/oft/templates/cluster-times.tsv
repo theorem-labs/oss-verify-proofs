@@ -1,16 +1,18 @@
 # The build cluster's readings (tools/oft/pack.py, CLUSTER_TIMES_TSV), which pack.cluster_units reads for a unit
 # whose check no hosted sweep run has seen finish.  One row is one passing run of a unit's full check on the build
-# cluster: the unit, the run as the build cluster's index names it (farm/<id>), the seconds the run took and the
+# cluster: the unit, the run as the build cluster's index names it (<prefix>/<id>), the seconds the run took and the
 # CPUs it ran on.  A row is kept whatever its CPUs, but pack.cluster_units decides by a row only when its run had 16
 # CPUs or more, the hosted runner's: a run on fewer can show that 16 finish in time, but not that they do not.
 #   How a row is read.  A unit's index records are out/ossv-index/<class>/n6-unit/<label>.json in the build
 # cluster's bucket (the stream's queue check's BUCKET), for the classes build and build-nosandbox, with
 # <label> as the queue check's unit_label makes it from <project>__<harness>__build.  Each run that a record's
-# `last` or `recent` names is read by its id, the run without farm/: the seconds are `duration_s` of
+# `last` or `recent` names is read by its id, the run without its prefix: the seconds are `duration_s` of
 # out/ossv/<id>/result.json and the CPUs are `cpu` of in/ossv/<id>/job.json.  A run is a row only when it passed a
 # full check: its job.json carries the label ossv-shape=proofs and no build store (`store` null), its result's
-# `exit_code` is 0, and the last line of out/ossv/<id>/job.log is one that the stream's check-of-record reader's
-# STEPS_LINE accepts (`oft check: N step(s) passed, 0 failed`, which a real log follows with `; work files in ...`).
+# `exit_code` is 0, the last line of out/ossv/<id>/job.log is one that the stream's check-of-record reader's
+# STEPS_LINE accepts (`oft check: N step(s) passed, 0 failed`, which a real log follows with `; work files in ...`),
+# and its job.json neither sets N6_LPS_CORE in its command nor holds an lps-core- archive among its inputs (such a
+# run checked the tree against an LPS core of its own, not the release checker's; OSSV-1087).
 #   The records these rows were read from, every run the index named whether it counts or not, are copied in
 # dev/stream/data/cluster-times-records.json, with the time of the read; tools/oft/tests/test_pack.py holds these
 # rows equal to the runs of that copy that count, so a new reading changes both.  A line that starts with `#` is a
@@ -49,6 +51,8 @@ zlib/compress_fuzzer	farm/20261126t004157z-74d2da	4951	30
 zlib/compress_fuzzer	farm/20261126t042802z-3d4a6d	4342	30
 zlib/compress_fuzzer	farm/20261126t060607z-f53690	1230	3
 zlib/compress_fuzzer	farm/20261126t075444z-8c2a2f	4009	30
+zlib/compress_roundtrip_full_fuzzer	farm/20261201t131329z-ee8afc	20003	30
+zlib/compress_roundtrip_full_fuzzer	farm/20261203t204124z-78dc64	14972	30
 zlib/example_dict_fuzzer	farm/20261124t145830z-3345cd	2530	8
 zlib/example_dict_fuzzer	farm/20261125t034122z-ca8794	3114	8
 zlib/example_dict_fuzzer	farm/20261125t095142z-a6b936	4907	7
@@ -91,6 +95,8 @@ zlib/example_small_fuzzer	farm/20261125t203825z-183de1	2911	30
 zlib/example_small_fuzzer	farm/20261125t221211z-361397	569	30
 zlib/example_small_fuzzer	farm/20261125t230619z-42ab0b	3070	30
 zlib/example_small_fuzzer	farm/20261126t074117z-3c30a4	3172	30
+zlib/sysfail_fuzzer	farm/20261203t043100z-889456	15167	16
+zlib/sysfail_fuzzer	farm/20261203t095458z-de95b5	14412	16
 zlib/zlib_uncompress2_fuzzer	farm/20261124t093240z-57cfe2	2514	30
 zlib/zlib_uncompress2_fuzzer	farm/20261124t150042z-cefae3	3790	30
 zlib/zlib_uncompress2_fuzzer	farm/20261124t195157z-8b4635	2704	30

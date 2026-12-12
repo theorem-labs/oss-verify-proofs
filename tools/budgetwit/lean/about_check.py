@@ -1,4 +1,4 @@
-"""Generate a Lean elaborator check; execution belongs on the Lean farm."""
+"""Generate a Lean elaborator check; execution belongs on the Lean build cluster."""
 from pathlib import Path
 import re
 

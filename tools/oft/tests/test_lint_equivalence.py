@@ -18,6 +18,11 @@ with it on planted inputs and on a sample of this repository's files; its test_s
 search below a proof file's head (scan_licence), passes at the base too.  test_rule_word_scan compares lint's word
 scans with the alternations of whole words that the change built before it factored them (a copy of the pull
 request's head before its word scan was factored, the one copy that is not the base's).
+ReferenceRules' scan_proof takes OSSV-523's exception too: a Parameter of a sealed tie passes (lint._sealed_parameters).
+Its copies read lint's patterns and lint._apart, which read a flag or a word joined to a Timeout's number, and its copy
+of timeout_violations counts a Timeout only where lint._Strip(code).lead(at).timeouts holds it (OSSV-523).
+The copy also calls lint._module_type_sentences: library and sealed module types in Include, Module Type sentences
+holding `:=` and sentences holding `<+` are refused; Proofs pins that rule independently.
 PathsPool compares check_paths with the base's copy on a tree that holds one of each of its findings, on one process
 and on four, and holds read, which leaves the bytes of a path it does not admit unread.  PooledEqualsSerial runs `oft
 lint` on one process and on four over a tree with a positive of each per-file rule and of each byte check, and
@@ -28,7 +33,6 @@ repository's whole file list with a sample of its files judged; it passes at the
 
 Each private-data shape here is built at run time, as test_lint.py builds them, so that this file holds none; so are
 the NUL byte and the ELF header."""
-import bisect
 import contextlib
 import hashlib
 import io
@@ -53,13 +57,23 @@ ELF = bytes([0x7F]) + b"ELF" + bytes([2, 1, 1])
 
 # ------------------------------------------------------------------ the base's functions
 #
-# Each function below is a verbatim copy of the function of the same name of tools/oft/lint.py at the base, but for two
+# Each function below copies its namesake in tools/oft/lint.py at the base, but for the departures below and two
 # changes that keep what it computes: each module-level name of lint it reads is read as lint.<name> (and lint's
 # modules, facts, layout, names, paths, rocq, unitmodel and urls, and the contracts that check_model_import imports, as
 # oft's own), and each line that the prefix makes longer, or whose call it moves, is wrapped or aligned again.  A copy
-# calls the copies of the other functions the change rewrites, never lint's, so each computes what the base computes
-# whatever lint holds now; but for one call: the copy of scan_shapes calls lint's _shapes_in, whose presence tests the
-# change rewrites (_SHAPE_HELD), and ReferenceRules.test_shapes_in holds _shapes_in to the base's gates.
+# calls the copies of the other rewritten functions, with these departures, some of which change what a copy computes:
+# scan_shapes calls lint._shapes_in; scan_proof calls lint._sealed_parameters; scan_proof,
+# _file_commands and _lexer_doubts search lint._apart's text; _assumptions_outside_sections, _file_commands and
+# timeout_violations read lint's typed, bounded lead (lint._Lead), so the copy of _assumptions_outside_sections opens
+# no Section or Module after an attribute, a bullet, a brace, a goal selector or Export, where the base opened one;
+# scan_wall_clock gives lint._lexer_doubts.  These shared helpers make the comparisons compatibility checks, not
+# independent evidence that the parser is safe.  The direct Proofs and budgetwit tests pin the required behavior,
+# including selector data and structural openings.  One copy also carries a later change of the paths rule, which its
+# heading names: check_paths judges a symbolic link and a derived file as lint does since the lane exemption was
+# removed.
+# The copies read lint's lead, _apart, _LTAC_PROFILE, WALL_CLOCK, TIMEOUT_COMMAND and _sealed_parameters, which take
+# only Rocq's blanks between two words (test_scan_proof_on_blanks_between_words), and FORBIDDEN_IN_PROOFS and
+# FILE_WORDS, which take re's `\s`; the copy of _lexer_doubts, as lint's, splits a notation's string at lint._BLANKS.
 
 # tools/oft/lint.py on main after pull request #4523: scan_shapes, which pull request #4241 (OSSV-1041) changed
 # after pull request #4462 (a symbol table's keys)
@@ -200,7 +214,7 @@ def scan_links(text, where, known, strict=True, own_library=lint._no_library):
 
 # tools/oft/lint.py on main after pull request #4462: _SENTENCE_END, which the change removes from
 # lint (its rules search for lint._SENTENCE_DOT, which matches at the same places).  The copies of
-# _assumptions_outside_sections, _file_commands and _lexer_doubts below read it here, by the name the base wrote,
+# _assumptions_outside_sections and _lexer_doubts below read it here, by the name the base wrote,
 # where the note above would have them read lint._SENTENCE_END, which lint no longer holds: that is their one
 # departure from the note.  test_sentence_starts reads it here too.
 _SENTENCE_END = re.compile(r"(?<!(?<!\.)\.)\.(?=[ \t\n\r])")
@@ -211,8 +225,8 @@ def _assumptions_outside_sections(stripped, where):
     out, opened = [], []
     ends = [e.end() for e in _SENTENCE_END.finditer(stripped)]
     for start, stop in zip([0] + ends, ends + [len(stripped)]):
-        lead = lint._COMMAND_LEAD.match(stripped, start)
-        m = lint._SECTION_WORD.match(stripped, lead.end())
+        lead = lint._Lead(stripped, start, stop)
+        m = lint._SECTION_WORD.match(stripped, lead.end)
         if not m or m.start() >= stop:
             continue
         word = m.group(1)
@@ -227,7 +241,7 @@ def _assumptions_outside_sections(stripped, where):
                                     "(a deprecated or warn note prints wherever it is used), which is not allowed in "
                                     "a proof"))
             continue
-        if word in ("Section", "Module", "End") and lint._UNDOING_FLAG.search(lint._ATTRIBUTE.sub(" ", lead.group())):
+        if word in ("Section", "Module", "End") and not lead.opens(word):
             continue
         if word == "Section":
             opened.append(word)
@@ -243,23 +257,19 @@ def _assumptions_outside_sections(stripped, where):
     return out
 
 
-# tools/oft/lint.py on main after pull request #4462: _file_commands
+# tools/oft/lint.py on main after pull request #4462: _file_commands, which searches lint._apart's text (OSSV-523)
 def _file_commands(stripped, where, rule, what):
-    out, starts = [], None
-    for m in lint.FILE_WORDS.finditer(stripped):
-        if m.group(1):
-            if starts is None:   # where each sentence starts: the text's start, and after each `.` that a blank follows
-                starts = [0] + [e.end() for e in _SENTENCE_END.finditer(stripped)]
-            if not lint._COMMAND_LEAD.fullmatch(stripped, starts[bisect.bisect_right(starts, m.start()) - 1],
-                                                m.start()):
-                continue
+    out, strip = [], lint._Strip(stripped)
+    for m in lint.FILE_WORDS.finditer(lint._apart(stripped)):
+        if m.group(1) and strip.lead(m.start()).end != m.start():
+            continue
         no = stripped.count("\n", 0, m.start()) + 1
         word = " ".join(m.group().split())
         out.append(lint.Finding(rule, "%s:%d" % (where, no), "%r is not allowed in %s" % (word, what)))
     return out
 
 
-# tools/oft/lint.py on main after pull request #4462: _lexer_doubts
+# tools/oft/lint.py on main after pull request #4462: _lexer_doubts, which searches lint._apart's text (OSSV-523)
 def _lexer_doubts(text, stripped, where):
     """The places where Rocq could lex text otherwise than rocq.strip does (see _TOKEN_DECLARATION)."""
     out = []
@@ -269,8 +279,8 @@ def _lexer_doubts(text, stripped, where):
                                     "a comment right after %r, which a token can take its '(' into, is not allowed "
                                     "in a proof" % m.group()))
     stop = 0
-    for m in lint._TOKEN_DECLARATION.finditer(stripped):
-        before = stripped[m.start() - 1] if m.start() else " "
+    for m in lint._TOKEN_DECLARATION.finditer(lint._apart(stripped)):
+        before = m.string[m.start() - 1] if m.start() else " "
         if m.start() < stop or before.isalnum() or before == "_":
             continue
         end = _SENTENCE_END.search(stripped, m.end())   # the string literals of this sentence after the keyword
@@ -281,7 +291,7 @@ def _lexer_doubts(text, stripped, where):
                                         "a notation token with a '\"', or a '(' after anything but '.', '`' or ':', "
                                         "is not allowed in a proof", key=piece))
             if kind == "string" and not inside:
-                for word in piece[1:-1].split():
+                for word in re.split(rf"[{lint._BLANKS}]+", piece[1:-1]):
                     token = word[1:-1] if len(word) > 2 and word[0] == word[-1] == "'" else word
                     if token.endswith(".") and token != "..":
                         out.append(lint.Finding("proofs", "%s:%d" % (where, text.count("\n", 0, at) + 1),
@@ -301,16 +311,36 @@ def _rule_word_scan(words):
     return re.compile("|".join(r"%s(?<!\w%s)" % (word, word) for word in sorted(words, key=len, reverse=True)))
 
 
-# tools/oft/lint.py on main after pull request #4462: scan_wall_clock
-def scan_wall_clock(text, where, stripped=None):
+# tools/oft/lint.py on main after pull request #4883, the base of OSSV-523's pull request #4890: timeout_violations,
+# but that a Timeout counts only where lint._Strip(code).lead(at).timeouts holds it, where the base's skipped one after
+# `Default`. It reads lint's TIMEOUT_COMMAND and that lead, so it tells apart only a timeout_violations that reads them
+# otherwise (one of pull request #4890's own commits did); test_lint's Proofs pin the lead itself
+def timeout_violations(code, commented):
+    lines = commented.split("\n")
+    out = set()
+    strip = lint._Strip(code)
+    for regex in lint.WALL_CLOCK + (lint.TIMEOUT_COMMAND,):
+        for m in regex.finditer(code):
+            if regex is lint.TIMEOUT_COMMAND and m.start() not in strip.lead(m.start()).timeouts:
+                continue
+            no = code.count("\n", 0, m.start()) + 1
+            if not lint.TIMEOUT_JUSTIFIED.search(lines[no - 1]):
+                out.add((no, " ".join(m.group().split())))
+    return sorted(out)
+
+
+# tools/oft/lint.py on main after pull request #4462: scan_wall_clock, which calls the copy of timeout_violations above;
+# and with OSSV-523's #4890 it gives lint's _lexer_doubts, the guard of its sentence ends, but where doubts is false
+def scan_wall_clock(text, where, stripped=None, doubts=True):
     """The findings of the wall-clock check (timeout_violations, external_violations) on the Rocq file `text`."""
+    out = lint._lexer_doubts(lint._Strip(text), where, "Rocq source") if doubts else []
     if "imeout" not in text and "external" not in text:
-        return []
+        return out
     stripped = rocq.strip(text) if stripped is None else stripped
-    out = [lint.Finding("proofs", "%s:%d" % (where, no),
+    out += [lint.Finding("proofs", "%s:%d" % (where, no),
                         "'%s' is not allowed in Rocq source: a wall-clock limit can fail a check on a loaded machine "
                         "(keep one only on a line that ends with '(* timeout-ok: <why> *)')" % form)
-           for no, form in lint.timeout_violations(stripped, rocq.strip(text, comments=False))]
+           for no, form in timeout_violations(stripped, rocq.strip(text, comments=False))]
     out += [lint.Finding("proofs", "%s:%d" % (where, no),
                          "a Ltac2 @external may bind only a primitive of lint.EXTERNAL_ALLOWED (%s); this one binds %s"
                          % (", ".join('"%s" "%s"' % a for a in sorted(lint.EXTERNAL_ALLOWED)),
@@ -320,10 +350,17 @@ def scan_wall_clock(text, where, stripped=None):
 
 
 # tools/oft/lint.py on main after pull request #4462: scan_proof
+# with OSSV-523's pull request #4854: the Parameter fields of a sealed tie pass, at the offsets lint._sealed_parameters
+# finds in lint's _Strip of the text, which is rocq.strip's text, character for character (test_strip); and with
+# OSSV-523's joined Timeout: it searches FORBIDDEN_IN_PROOFS in lint._apart's text (the note at the top)
 def scan_proof(text, where):
     out = []
     stripped = rocq.strip(text)
-    for m in lint.FORBIDDEN_IN_PROOFS.finditer(stripped):
+    strip = lint._Strip(text)
+    sealed = lint._sealed_parameters(strip)
+    for m in lint.FORBIDDEN_IN_PROOFS.finditer(lint._apart(stripped)):
+        if m.start() in sealed:
+            continue
         no = stripped.count("\n", 0, m.start()) + 1
         word = " ".join(m.group().split())
         out.append(lint.Finding("proofs", "%s:%d" % (where, no), "%r is not allowed in a proof" % word))
@@ -331,12 +368,17 @@ def scan_proof(text, where):
         no = stripped.count("\n", 0, m.start()) + 1
         out.append(lint.Finding("proofs", "%s:%d" % (where, no),
                                 "the attribute %r is not allowed in a proof" % m.group(1)))
-    out += (_assumptions_outside_sections(stripped, where) + _lexer_doubts(text, stripped, where)
-            + _file_commands(stripped, where, "proofs", "a proof"))
-    return out + scan_wall_clock(text, where, stripped)
+    out += (
+        _assumptions_outside_sections(stripped, where)
+        + _lexer_doubts(text, stripped, where)
+        + _file_commands(stripped, where, "proofs", "a proof")
+        + lint._module_type_sentences(strip, where)
+    )
+    return out + scan_wall_clock(text, where, stripped, doubts=False)
 
 
-# tools/oft/lint.py on main after pull request #4462: check_paths
+# tools/oft/lint.py on main after pull request #4462: check_paths, with pull request #3949's (OSSV-665) removal of the
+# lane exemption: a symbolic link is a finding wherever it is, and so is a derived file
 def check_paths(tree, files, unread=(), links=None):
     """paths, path by path: each file's name, and the bytes of each file on disk.  unread: the tracked files a sparse
     checkout leaves off disk (left_out).  Their names are judged as every other file's (pattern, project, harness,
@@ -350,8 +392,6 @@ def check_paths(tree, files, unread=(), links=None):
     check_tree_paths', and the size of each proof folder is check_proof_folders'."""
     out = []
     programs = lint.classifier_programs(tree)
-    # git's index, read only for a link where links are allowed: _link_refusal reads it there alone
-    indexed, asked = None, False
     unread = {rel for rel in unread if not paths.ignored(rel)}
     links = lint.index_links(tree.path(""), unread) if links is None else links
     # the files the patch entries of each project name, in its patches folder (facts.Project.patch_path), as needed
@@ -409,11 +449,7 @@ def check_paths(tree, files, unread=(), links=None):
         full = tree.path(rel)
         st = os.lstat(full)
         if stat.S_ISLNK(st.st_mode):
-            if not asked and rel.startswith(lint.LINKS_ALLOWED):
-                indexed, asked = lint.index_files(tree.path("")), True
-            refusal = lint._link_refusal(full, rel, indexed)
-            if refusal is not None:
-                out.append(lint.Finding("paths", rel, refusal))
+            out.append(lint.Finding("paths", rel, "a symbolic link"))
             continue
         if not stat.S_ISREG(st.st_mode):
             out.append(lint.Finding("paths", rel, "not a regular file"))
@@ -421,8 +457,7 @@ def check_paths(tree, files, unread=(), links=None):
         size, cap = st.st_size, facts.file_cap(rel)
         if size > cap:
             out.append(lint.Finding("paths", rel, "%d bytes, over the %d-byte cap" % (size, cap)))
-        derived = rel.endswith(lint.DERIVED_SUFFIXES) and not rel.startswith(lint.DERIVED_ALLOWED)
-        if derived or "__pycache__" in rel.split("/"):
+        if rel.endswith(lint.DERIVED_SUFFIXES) or "__pycache__" in rel.split("/"):
             out.append(lint.Finding("paths", rel, "a derived file (.vo, .hex, .pyc, ...): these are never stored"))
         try:
             with os.fdopen(facts.open_bounded(full, max(size, cap)), "rb") as f:
@@ -857,6 +892,17 @@ def planted():
                             "Variable v : nat.\n"),
         ("Succeed and Fail", "Succeed Section S.\nHypothesis h : False.\nFail End S.\n#[Fail] End S.\n"
                              "Time Succeed Module M.\nVariables a b : nat.\n"),
+        ("a flag joined to a Timeout's number (OSSV-523)", "Timeout 5Succeed Section S.\nVariable c : False.\n"
+                                                           "Lemma t : True.\nProof. Timeout 5_Fail Section T. exact I. "
+                                                           "Qed.\nHypothesis h : False.\n"),
+        ("a word joined to a Timeout's number (OSSV-523)", "Timeout 5Axiom a : False.\nSection S.\nTimeout 5End S.\n"
+         "Variable c : nat.\nTimeout 5Load \"f\".\nTimeout 5_Notation \"a(b\" := 0.\nTimeout 0x5Parameter p : nat.\n"),
+        ("a chain of Timeouts (OSSV-523)", "Timeout 5Timeout 6Axiom a : False.\nSection S.\nTimeout 0x5Timeout 6End S."
+         "\nVariable c : nat.\nTimeout 5_Timeout 6Section T.\nVariable d : nat.\nEnd T.\nTimeout 5Timeout 6Load \"f\".\n"
+         "Timeout 5Timeout 6Attributes deprecated.\nTimeout 5#[local] Definition e := 0.\nTimeout 5(idtac).\n"
+         "Timeout 5{ idtac. }\nTimeout 5λt.\nCheck (Timeout 5, Timeout 6%nat).\nTimeout (* x *)\n5Timeout 1 idtac.\n"
+         'Tactic Notation "-~x" := idtac.\nTimeout 5-~x.\nCheck (Timeout 5(0)).\nidtac; Timeout 5 idtac.\n'
+         "Notation \"'+.'\" := 0.\nCheck +..\nTimeout 5 x.\n[g']:{ Timeout 5 x. }\n[x\u0323]:{ Timeout 6 x. }\n"),
         ("`..` and `...`", "Notation \"'\u03bb..' x .. y , P\" := (fun x => .. (fun y => P) ..).\n"
                            "Check (cons x .. Section (cons y nil) ..).\nVariable u : nat.\nCheck x... Section S.\n"
                            "Variable v : nat.\n"),
@@ -881,6 +927,9 @@ def planted():
          "Notation \"x '+.' 'Section' y\" := 0.\nCheck (1 +. Section 2).\nVariable v : nat.\n"
          "Definition c := x.(* comment *) y.\nDefinition d := `(* c *) e.\nDefinition e := f:(* c *) g.\n"
          'Reserved Notation "<<" where "x << y" := (f x y).\n'),
+        ("a notation token's `.` after U+00A0, VT, FF, U+2003, nothing and a space", "".join(
+            f"Notation \"x '+{c}.' 'Section' y\" := 0.\nCheck (1 +{c}. Section 2).\nVariable v : nat.\n"
+            for c in ("\u00a0", "\x0b", "\x0c", "\u2003", "", " "))),
         ("a notation that opens a comment", 'Notation "<(*" := 0.\nDefinition a := <(*.\nHypothesis h : False.\n'),
         ("Load, Cd and Extra Dependency in other places",
          '1:{ Load x. }\n[g]:{ Cd "d". }\nTime Load y.\nFrom R Extra   Dependency "f" as g.\n'
@@ -962,6 +1011,8 @@ def planted():
     for word, sentence in SENTENCES:
         for place, template in PLACES:
             out.append(("%s %s" % (word, place), template % sentence + "Hypothesis h : False.\nEnd S.\n"))
+    out.append(("a sealed tie (OSSV-523)", test_lint.Proofs.SEAL))
+    out += [("a sealed tie, refused: " + what, body) for what, (body, _) in test_lint.Proofs.refused_cases().items()]
     return out
 
 
@@ -1227,6 +1278,17 @@ class ReferenceRules(unittest.TestCase):
         self.each("scan_wall_clock", lambda: ((name, (text, PROOF), {}) for name, text in self.planted),
                   rocq_only(lambda rel, text: [(rel, (text, rel), {})]))
 
+    def test_scan_proof_on_blanks_between_words(self):
+        """On test_lint.Proofs' blank cases and its probe of U+00A0 before Section, with a space for its control, the
+        copies, which read lint's lead and patterns (the note above them), give lint's findings."""
+        probe = test_lint.Proofs.NBSP_SECTION
+        texts = [(what, body) for what, (body, _) in test_lint.Proofs.blank_cases().items()]
+        texts += [("the probe", probe), ("the probe with a space", probe.replace("\u00a0", " "))]
+        self.assert_same("scan_proof", ((what, (text, PROOF), {}) for what, text in texts))
+
+    def test_scan_proof_on_module_types(self):
+        self.assert_same("scan_proof", ((text, (text, PROOF), {}) for text in test_lint.Proofs.module_type_cases()))
+
     # The helpers of scan_proof below take the text's _Strip in lint, as scan_proof gives it, where the base's took
     # rocq.strip of the text: each case gives both, (text, stripped, ...).
 
@@ -1305,6 +1367,7 @@ class ReferenceRules(unittest.TestCase):
         every finding of its alternatives; and no word starts another of a different pattern, but those of
         WORD_PREFIXES, whose shorter word's pattern matches at no planted place of the longer one."""
         def base(stripped):
+            stripped = lint._apart(stripped)
             return [(r.pattern, [(m.span(), m.groups()) for m in r.finditer(stripped)
                                  if not m.start() or not (stripped[m.start() - 1].isalnum()
                                                           or stripped[m.start() - 1] == "_")])
@@ -1429,7 +1492,6 @@ def paths_fixture():
     """A fixture tree holding one of each finding of check_paths: (args, planted), args the arguments of check_paths
     over it (the loaded tree, its files, the unread files and the links among them), planted {where: a part of the
     message} of each finding it plants.  The cases are test_lint.Paths'."""
-    lane = "dev/stream/lane/tools/"
     with tree() as t:
         planted = {}
 
@@ -1453,23 +1515,16 @@ def paths_fixture():
         plant("patches/zlib/stray.patch", "--- a/crc32.c\n", "no patches entry of zlib names it")
         plant("projects/zlib/NOTICE", "Copyright Theorem Labs. All rights reserved.\n", "a project's NOTICE")
         plant("tools/enroll/ci/C_x.glob", "derived bytes\n", "a derived file")
-        t.write("dev/stream/lane/tools/twin-controls/C_x.vo", "derived bytes\n")   # where one may be: no finding
         plant("docs/big.md", "x" * (facts.file_cap("docs/big.md") + 1), "-byte cap")
         plant("docs/nul.md", "a NUL byte " + NUL + " here\n", lint.NUL_BYTE)
         plant("tools/publish/blob", ELF, "an ELF file", "wb")
         plant("docs/lfs.md", "version https://git-lfs.github.com/spec/v1\noid sha256:00\n", "a Git LFS pointer")
         plant(".gitattributes", "*.bin filter=lfs diff=lfs merge=lfs -text\n"
                                 "notes/*.md working-tree-encoding=UTF-16LE\n", "an LFS filter")
-        # the links: one outside the lanes, and lane links to a file (allowed), to a missing file and to another link
+        # a link, to a file beside it
         t.write("dev/stream/bin/ossv-agent", "#!/bin/sh\necho agent\n")
-        t.write(lane + "cb-90203d09.sh", "#!/bin/sh\necho cb\n")
-        for link, target, msg in (("dev/stream/bin/ossv-cb", "../lane/tools/cb-90203d09.sh", "a symbolic link"),
-                                  (lane + "cb-link", "cb-90203d09.sh", None),
-                                  (lane + "gone", "never-imported.sh", "or is no file of the index"),
-                                  (lane + "chain", "cb-link", "is not a regular file of")):
-            os.symlink(target, t.path(link))
-            if msg is not None:
-                planted[link] = msg
+        os.symlink("ossv-agent", t.path("dev/stream/bin/ossv-cb"))
+        planted["dev/stream/bin/ossv-cb"] = "a symbolic link"
         # a special file: a FIFO where the fixture's note was, made after the render, which would read it
         os.remove(t.path("notes/zlib.md"))
         os.mkfifo(t.path("notes/zlib.md"))

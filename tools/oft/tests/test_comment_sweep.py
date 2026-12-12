@@ -386,7 +386,7 @@ class CommentSweep(unittest.TestCase):
             self.assertEqual(cs.main(["check", "--repo", self.repo.root, "--unit", "nounit", "--head", "main"]), 2)
 
     def test_the_citation_rows_go_to_the_approval(self):
-        """The CI/CD lead's ruling on pull request 639: each approval carries the edit and citation-left rows, each
+        """The ruling on pull request 639: each approval carries the edit and citation-left rows, each
         marked checked or deleted by the owner; --citations writes them with an empty owner column."""
         path = os.path.join(self.repo._tmp.name, "citations.tsv")
         with contextlib.redirect_stdout(io.StringIO()):

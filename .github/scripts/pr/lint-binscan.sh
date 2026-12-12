@@ -34,10 +34,11 @@ import time
 
 base, source, started = sys.argv[1:]
 # The paths under an entry of INTERNAL that the step's plan of the cut reads (facts.load, facts.hold, release_tree.plan
-# with whole=False, lint._cut_texts): approvals.yaml (facts.load), corpus-checks.tsv (cut_pack_data) and each file
-# under .github/ (github_marker_lines).  An entry that ends in / covers each path below it.  NameScanCutInputsTest
-# holds the list to what those calls open.
-CUT_INPUTS = ("approvals.yaml", "dev/stream/data/corpus-checks.tsv", ".github/")
+# with whole=False, lint._cut_texts): approvals.yaml (facts.load), corpus-checks.tsv (cut_pack_data), each file under
+# .github/ (github_marker_lines) and public-before-hold.tsv (disclosure.needles, which release_tree.plan calls when a
+# fuzz target loses its whole proofs folder and a project is held whole).  An entry that ends in / covers each path
+# below it.  NameScanCutInputsTest holds the list to what those calls open.
+CUT_INPUTS = ("approvals.yaml", "dev/stream/data/corpus-checks.tsv", ".github/", "tools/publish/public-before-hold.tsv")
 env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_LITERAL_PATHSPECS="1")
 
 

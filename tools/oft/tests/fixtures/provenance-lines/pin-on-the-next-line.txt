@@ -1,0 +1,3 @@
+# source: projects/cjson/cjson_read_fuzzer/proofs/lib/AS/PlanRegen.v, line 2 (the fixture holds lines 2 and 3: the commit that pins the source is on line 3) | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: row 1 of exempt-by-next-line.tsv, which r7scan.py (the artifact r7scan-py of Dispatch issue OSSV-289) writes for the base; the lines are those of `git show BASE:projects/cjson/cjson_read_fuzzer/proofs/lib/AS/PlanRegen.v`
+(* Made from projects/jsoncons/fuzz_bigint/proofs/lib/PlanRegenK.v and
+   projects/double-conversion/string_to_double_fuzzer/proofs/lib/PlanRegen.v (their LPS 727298f3

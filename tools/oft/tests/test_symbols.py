@@ -451,17 +451,17 @@ class Symbols(unittest.TestCase):
                 self.assertEqual(struct.unpack("<%dI" % (len(before) + 5), masked)[-4], low)
 
     def test_code_addresses_are_the_aligned_words_inside_text(self):
-        """code_addresses keeps the 4-aligned 32-bit words at 4-aligned addresses that are 4-aligned addresses in
-        [lo, hi): of a section at 0x20002, the words at 0x20004 and 0x2000c; 0x10010 (the low word of a 64-bit
-        pointer) and 0x10000 count, 0x10002 (unaligned value), 0x0ffff (outside) and the word at 0x20002 (unaligned
-        address) do not; a section with no bytes (.bss) holds none, and the unwind tables (.eh_frame, .eh_frame_hdr,
-        .gcc_except_table), whose words are offsets and function starts, are not read."""
+        """code_addresses keeps the 4-aligned 32-bit words at 4-aligned addresses that are 4-aligned addresses in the
+        code range [0x10000, 0x10020): of a section at 0x20002, the words at 0x20004 and 0x2000c; 0x10010 (the low word
+        of a 64-bit pointer) and 0x10000 count, 0x10002 (unaligned value), 0x0ffff (outside) and the word at 0x20002
+        (unaligned address) do not; a section with no bytes (.bss) holds none, and the unwind tables (.eh_frame,
+        .eh_frame_hdr, .gcc_except_table), whose words are offsets and function starts, are not read."""
         data = struct.pack("<H", 0) + struct.pack("<I", 0x10010) + struct.pack("<I", 0) + struct.pack("<III", 0x10000,
                                                                                                      0x10002, 0xFFFF)
         sections = [elf.Section(".data", 1, 0x20002, len(data), data), elf.Section(".bss", 8, 0x30000, 64, None),
                     elf.Section(".x", 1, 0x20002, 4, struct.pack("<I", 0x10004))]
         sections += [elf.Section(name, 1, 0x40000, 4, struct.pack("<I", 0x10008)) for name in symbols.UNWIND]
-        self.assertEqual(symbols.code_addresses(sections, 0x10000, 0x10020), (0x10000, 0x10010))
+        self.assertEqual(symbols.code_addresses(sections, ((0x10000, 0x10020),)), (0x10000, 0x10010))
 
     @staticmethod
     def eh_frame(base, fdes):
@@ -805,6 +805,184 @@ class Symbols(unittest.TestCase):
         self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "[]\n", ""))
 
 
+# The code of a program whose replaced is in an executable section of its own, __lcxx_override, as libc++'s
+# replaceable operator new and delete are (zlib's asan builds hold _Znwm there, where .text ends), as Debian 12's
+# riscv64 cross GCC 12.2.0 compiles it with -O2 -march=rv64g -mabi=lp64d and binutils 2.40 links it at 0x10000:
+#   __attribute__((noinline, section("__lcxx_override"))) int replaced(int n) { return n * 3 + 1; }
+#   __attribute__((noinline)) int caller(int n) { return replaced(n) + 2; }
+# and _start (li a0,7; call caller; j .), in assembly, of no size.  .text is _start and caller, __lcxx_override is
+# replaced, right after it: caller calls replaced with auipc ra,0 (its word 2) and jalr 24(ra) (its word 3).
+OVERRIDE_TEXT = words(0x00700513, 0x00000097, 0x00C080E7, 0x0000006F,                          # _start
+                      0xFF010113, 0x00113423, 0x00000097, 0x018080E7, 0x00813083, 0x0025051B,  # caller
+                      0x01010113, 0x00008067)
+OVERRIDE_CODE = words(0x0015179B, 0x00A7853B, 0x0015051B, 0x00008067)                        # replaced
+
+# Symbols.TABLE_CODE as a function switch in __lcxx_override, right after replaced: its table is at
+# 0x10054 (its auipc) + 0x7ec = 0x10840, in .rodata
+SWITCH, SWITCH_TABLE = 0x10040, 0x10840
+
+
+def write_elf(path, stripped, sections, funcs):
+    """A riscv64 ELF64 executable at path with sections, (name, flags, address, bytes) of each allocated section, and,
+    but when stripped, .symtab with funcs, (name, section index, address, size) of each, global functions, and its
+    .strtab."""
+    names = b"\0" + b"".join(n + b"\0" for n, _shndx, _a, _s in funcs)
+    symtab = b"\0" * 24 + b"".join(struct.pack("<IBBHQQ", names.index(b"\0" + n + b"\0") + 1, 0x12, 0, shndx, a, s)
+                                   for n, shndx, a, s in funcs)
+    # (name, type, flags, address, bytes, link, info, entsize), after the null section
+    sections = [(name, 1, flags, address, data, 0, 0, 0) for name, flags, address, data in sections]
+    if not stripped:
+        sections += [(".symtab", elf.SHT_SYMTAB, 0, 0, symtab, len(sections) + 2, 1, 24),
+                     (".strtab", 3, 0, 0, names, 0, 0, 0)]
+    shstrtab = b"\0" + b"".join(s[0].encode() + b"\0" for s in sections) + b".shstrtab\0"
+    sections.append((".shstrtab", 3, 0, 0, shstrtab, 0, 0, 0))
+    body, headers = b"", [b"\0" * 64]
+    for name, kind, flags, address, data, link, info, entsize in sections:
+        body += b"\0" * (-len(body) % 8)
+        headers.append(struct.pack("<IIQQQQIIQQ", shstrtab.index(name.encode() + b"\0"), kind, flags, address,
+                                   64 + len(body), len(data), link, info, 4, entsize))
+        body += data
+    body += b"\0" * (-len(body) % 8)
+    header = struct.pack("<16sHHIQQQIHHHHHH", b"\x7fELF\x02\x01\x01", 2, 243, 1, 0x10000, 0, 64 + len(body), 0, 64,
+                         0, 0, 64, len(headers), len(headers) - 1)
+    with open(path, "wb") as f:
+        f.write(header + body + b"".join(headers))
+
+
+def write_override(path, stripped, flags=elf.SHF_ALLOC | elf.SHF_EXECINSTR, switch=False, data=()):
+    """A riscv64 ELF64 executable at path of the code above: .text at 0x10000, __lcxx_override at 0x10030 with flags
+    (replaced, then, with switch, the function switch), then data, (name, flags, address, bytes) of each further
+    allocated section, and, but when stripped, .symtab with _start, caller, replaced (and switch), global functions,
+    and its .strtab (write_elf)."""
+    code = OVERRIDE_CODE + (words(*Symbols.TABLE_CODE) if switch else b"")
+    funcs = ((b"_start", 1, 0x10000, 0), (b"caller", 1, 0x10010, 32), (b"replaced", 2, 0x10030, 16))
+    funcs += ((b"switch", 2, SWITCH, 4 * len(Symbols.TABLE_CODE)),) if switch else ()
+    write_elf(path, stripped, ((".text", elf.SHF_ALLOC | elf.SHF_EXECINSTR, 0x10000, OVERRIDE_TEXT),
+                               ("__lcxx_override", flags, 0x10030, code)) + tuple(data), funcs)
+
+
+class OtherCodeSection(unittest.TestCase):
+    """libc++ puts its replaceable operator new and delete in an executable section of their own, __lcxx_override,
+    beside .text: a function there is read from that section's bytes, its addresses kept as data are code addresses
+    and its jump tables are offsets, and a function in a section that is not executable is still refused
+    (write_override's twins)."""
+
+    @staticmethod
+    def read(flags=elf.SHF_ALLOC | elf.SHF_EXECINSTR, switch=False, data=()):
+        """(the stripped twin's code(), its build_image as symbols.read makes it, {name: Sym} of symbols.read)."""
+        with tempfile.TemporaryDirectory() as d:
+            unstripped, stripped = os.path.join(d, "unstripped"), os.path.join(d, "stripped")
+            write_override(unstripped, False, flags, switch, data)
+            write_override(stripped, True, flags, switch, data)
+            bare, functions = elf.Elf(stripped), elf.Elf(unstripped).symbols()
+            image = symbols.build_image(bare, bare.sections(), symbols.noreturn_addresses(functions),
+                                        functions=[(s.address, s.size) for s in functions if s.kind == "func"])
+            return bare.code(), image, {s.name: s for s in symbols.read(unstripped, stripped, "", bare.sha256)}
+
+    def test_a_function_in_another_executable_section_is_read(self):
+        """replaced, which starts where .text ends, is read at its own address from __lcxx_override's bytes, and
+        caller's call to it (its auipc, word 2, and jalr, word 3) lands in it."""
+        code, _image, syms = self.read()
+        self.assertEqual(code, [(0x10000, OVERRIDE_TEXT), (0x10030, OVERRIDE_CODE)])
+        sha = hashlib.sha256(OVERRIDE_CODE).hexdigest()
+        self.assertEqual(syms["replaced"], symbols.Sym("replaced", "func", 0x10030, 16, sha, sha, "-", "-"))
+        self.assertEqual(syms["__lcxx_override"], symbols.Sym("__lcxx_override", "section", 0x10030, 16, sha, "-", "-",
+                                                              "-"))
+        self.assertEqual((syms["caller"].address, syms["caller"].size), (0x10010, 32))
+        self.assertEqual(syms["caller"].exact, hashlib.sha256(OVERRIDE_TEXT[0x10:]).hexdigest())
+        self.assertEqual(syms["caller"].targets, hashlib.sha256(b"3 2 replaced+0x0").hexdigest())
+
+    def test_a_function_in_a_section_that_is_not_executable_is_refused(self):
+        """The same twins with __lcxx_override allocated but not executable: replaced is refused, naming the
+        executable sections there are."""
+        with self.assertRaisesRegex(ValueError, r"function replaced at 0x10030 \(16 bytes\) is outside every "
+                                                r"executable section \(0x10000 to 0x10030\)"):
+            self.read(elf.SHF_ALLOC)
+
+    def test_a_label_of_another_executable_section_kept_as_data_is_a_stored_code_address(self):
+        """A .data that holds 0x10034, inside replaced but not its entry: the build keeps a label of replaced, so
+        image.stored holds 0x10034, as it holds a label of .text (0x10014, inside caller)."""
+        _code, image, _syms = self.read(data=((".data", elf.SHF_ALLOC | elf.SHF_WRITE, 0x11000,
+                                               struct.pack("<II", 0x10034, 0x10014)),))
+        self.assertEqual(image.stored, (0x10014, 0x10034))
+
+    def test_a_jump_table_of_a_function_in_another_executable_section_is_no_stored_code_address(self):
+        """switch, in __lcxx_override, with its table's entries -0x7cc (its ret at 0x10074) and 0x10014 (0x20854, it
+        leaves) in a .rodata the program cannot write: the table is proven, so its 0x10014, which reads as an
+        address inside caller, is an offset and no stored code address.  With the table in a writable .data, no
+        proof holds and 0x10014 is stored."""
+        table = struct.pack("<ii", -0x7CC, 0x10014)
+        for name, flags, stored in ((".rodata", elf.SHF_ALLOC, ()),
+                                    (".data", elf.SHF_ALLOC | elf.SHF_WRITE, (0x10014,))):
+            with self.subTest(section=name):
+                _code, image, syms = self.read(switch=True, data=((name, flags, SWITCH_TABLE, table),))
+                self.assertEqual(image.stored, stored)
+                self.assertEqual((syms["switch"].address, syms["switch"].size), (SWITCH, 60))
+
+    def test_a_word_inside_executable_sections_that_overlap_is_a_stored_code_address(self):
+        """A further executable section over caller's first 16 bytes, [0x10010, 0x10020) inside .text, and a .data
+        that holds 0x10014, inside both, and 0x10024, inside .text past the end of the other: code_addresses reads
+        its code ranges sorted and disjoint, so build_image joins those that overlap, and image.stored holds both
+        words, 0x10024 too."""
+        _code, image, _syms = self.read(data=((".text.hot", elf.SHF_ALLOC | elf.SHF_EXECINSTR, 0x10010,
+                                               OVERRIDE_TEXT[0x10:0x20]),
+                                              (".data", elf.SHF_ALLOC | elf.SHF_WRITE, 0x11000,
+                                               struct.pack("<II", 0x10014, 0x10024))))
+        self.assertEqual(image.stored, (0x10014, 0x10024))
+
+    def test_stored_code_addresses_are_those_inside_any_executable_section(self):
+        """Of the words 0x10004, 0x10014 and 0x10024, the one between the two code ranges is no code address."""
+        data = struct.pack("<III", 0x10004, 0x10014, 0x10024)
+        self.assertEqual(symbols.code_addresses([elf.Section(".data", 1, 0x20000, len(data), data)],
+                                                ((0x10000, 0x10010), (0x10020, 0x10030))), (0x10004, 0x10024))
+
+
+# A build whose .init, an executable section beside .text, holds no function, as a .init or a .plt holds none: .text
+# at 0x10000 is tail, the words of Symbols.tail_call(0x50); .init at 0x10100 is nop; nop; ret; and .data at 0x11000
+# holds 0x10104, an address inside .init past its start.
+INIT_CODE = words(0x00000013, 0x00000013, 0x00008067)
+
+
+def write_init(path, stripped):
+    """write_elf of the build above, whose one function is tail, 20 bytes at 0x10000."""
+    write_elf(path, stripped, ((".text", elf.SHF_ALLOC | elf.SHF_EXECINSTR, 0x10000, tail_call(())),
+                               (".init", elf.SHF_ALLOC | elf.SHF_EXECINSTR, 0x10100, INIT_CODE),
+                               (".data", elf.SHF_ALLOC | elf.SHF_WRITE, 0x11000, struct.pack("<I", 0x10104))),
+              ((b"tail", 1, 0x10000, 20),))
+
+
+class CodeOfNoFunction(unittest.TestCase):
+    """A build may have an executable section other than .text that holds no function, as .init and .plt do: a word it
+    keeps that points into one is a stored code address, and its fact is the one the code on main wrote, when .text was
+    the only code read (write_init's twins)."""
+
+    # symbols.write of write_init's twins with main's code from before the change that made symbols read every
+    # executable section: the stripped twin's sha256, then tail's
+    # row, its auipc and its 0x50 masked, and a row of each allocated section
+    MAIN_FACT = (
+        b"# oss-fuzz-theorems/symbols/2 sha256=1e32dbb1dfc2b3f9dba178f2e182fc35d200d1f693eb24c5d64c1dca7b3d0bfd\n"
+        b".text\tsection\t0x10000\t20\t2390a9f4ea178d2838b36149ac477d6fe58e332f67408f56863532c80e798dfe\t-\t-\t-\n"
+        b"tail\tfunc\t0x10000\t20\t2390a9f4ea178d2838b36149ac477d6fe58e332f67408f56863532c80e798dfe"
+        b"\ta60fedd30b25768c5e44f028d7c29585422148f2a16854bb2e485dc293911780\t?\t-\n"
+        b".init\tsection\t0x10100\t12\ta6a06f80c24704fc15654715a835359ff8105d6bb1a87ee28185b8be5d0a8935\t-\t-\t-\n"
+        b".data\tsection\t0x11000\t4\t35ba39dbab54ef031c7bf6fe7db90c88a86e1c4f38ebf4dab2200bf76e033dc7\t-\t-\t-\n")
+
+    def test_a_word_into_an_executable_section_of_no_function_leaves_the_fact_as_main_wrote_it(self):
+        """.data holds 0x10104, inside .init and past its start: image.stored holds it, and since it is no label of
+        tail, tail's 0x50 is still masked and the fact is byte for byte MAIN_FACT."""
+        with tempfile.TemporaryDirectory() as d:
+            unstripped, stripped, fact = (os.path.join(d, name) for name in ("unstripped", "stripped", "plain.tsv"))
+            write_init(unstripped, False)
+            write_init(stripped, True)
+            bare, functions = elf.Elf(stripped), elf.Elf(unstripped).symbols()
+            image = symbols.build_image(bare, bare.sections(), symbols.noreturn_addresses(functions),
+                                        functions=[(s.address, s.size) for s in functions if s.kind == "func"])
+            symbols.write(fact, symbols.read(unstripped, stripped, "", bare.sha256), bare.sha256)
+            with open(fact, "rb") as f:
+                self.assertEqual(f.read(), self.MAIN_FACT)
+        self.assertEqual(image.stored, (0x10104,))
+
+
 # auipc a1,0x45; ld a1,0x50(a1); ld t1,0(a1); li a1,0; jr t1 after the words of before: Symbols.tail_call
 def tail_call(before):
     return words(*before + (0x00045597, 0x0505B583, 0x0005B303, 0x00000593, 0x00030067))
@@ -942,8 +1120,8 @@ class JumpTableWords(unittest.TestCase):
         functions = [(0x10000, 60), (0x1003C, 20)]
         spans = symbols.jump_table_words(self.TEXT, 0x10000, functions, self.table(entries))
         self.assertEqual(spans, ((0x10800, 0x10808),))
-        self.assertEqual(symbols.code_addresses(rodata, 0x10000, 0x10050, spans), ())
-        self.assertEqual(symbols.code_addresses(rodata, 0x10000, 0x10050), (0x10044,))
+        self.assertEqual(symbols.code_addresses(rodata, ((0x10000, 0x10050),), spans), ())
+        self.assertEqual(symbols.code_addresses(rodata, ((0x10000, 0x10050),)), (0x10044,))
         self.assertEqual(symbols.jump_table_words(self.TEXT, 0x10000, functions, self.table(entries, True)), ())
         self.assertEqual(symbols.jump_table_words(self.TEXT, 0x10000, [(0x1003C, 20)], self.table(entries)), ())
         for stored, low in (((), MASKED), ((0x10044,), KEPT)):
@@ -1070,7 +1248,7 @@ class RealLoadedTailCalls(unittest.TestCase):
         """__sanitizer::VSNPrintf's jump table at 0x20e70 holds 33 offsets, 29 of them in [0x4654c, 0x46abc) when read
         as addresses, inside wcrtomb.  jump_table_words proves the table from VSNPrintf's code, so code_addresses
         leaves them out; stored, they would make wcrtomb's tail call a possible computed goto, and it would mask
-        unequal across the move, as 40e964d5bd98 had it."""
+        unequal across the move, as the masker of ossv267/tools on 2026-11-02 had it."""
         v = self.fixture["vsnprintf"]
         rows = {int(k.split(":")[0], 16): bytes.fromhex(b) for k, b in v["constant"].items() if b}
         spans = symbols.jump_table_words(bytes.fromhex(v["code"]), v["address"],
@@ -1079,9 +1257,9 @@ class RealLoadedTailCalls(unittest.TestCase):
         self.assertEqual(spans, ((0x20E70, 0x20EF4),))
         table = b"".join(rows[a] for a in range(0x20E70, 0x20EF4, 4))
         rodata = [elf.Section(".rodata", 1, 0x20E70, len(table), table)]
-        inside = symbols.code_addresses(rodata, 0x4654C, 0x4654C + 1392)
+        inside = symbols.code_addresses(rodata, ((0x4654C, 0x4654C + 1392),))
         self.assertEqual(inside, (0x4662C, 0x4664C, 0x466B4, 0x46890))
-        self.assertEqual(symbols.code_addresses(rodata, 0x4654C, 0x4654C + 1392, spans), ())
+        self.assertEqual(symbols.code_addresses(rodata, ((0x4654C, 0x4654C + 1392),), spans), ())
         for build in ("asan", "asan-ubsan"):
             with self.subTest(build=build):
                 offset = self.fixture["functions"]["1842185/" + build]["___interceptor_wcrtomb"]["address"] - 0x4654C

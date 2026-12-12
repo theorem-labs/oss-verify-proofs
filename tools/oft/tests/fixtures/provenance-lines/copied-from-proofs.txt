@@ -1,0 +1,3 @@
+# source: projects/curl/fuzz_bufq/proofs/lib/BudgetWit/AW/AB1n_w.v, line 4 | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E '^\(\* Modified by Theorem Labs, 2026-1[01]: copied from proofs/[A-Za-z0-9_./+-]+\.v, with its module paths changed\. \*\)$' BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+# note: the first hit of `git grep -n -E 'copied from proofs/'` says "Modified by" and a person's name, which no file of this repository may hold; this is the first hit of the narrower command above, which names Theorem Labs.
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AB1n.v, with its module paths changed. *)

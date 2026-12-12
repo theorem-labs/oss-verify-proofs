@@ -1,6 +1,6 @@
 {
   "family": "YK15",
-  "reference": "b0aef8518ca2a9313b20a19284d6ff1e07eb632b",
+  "reference": "branch lean/libreac at its commit of 2026-11-08 04:01 UTC, the merge of pull request #2288",
   "files": [
     {"output": "BudgetWit/Rzb.lean", "pieces": [
       {"carrier": true}

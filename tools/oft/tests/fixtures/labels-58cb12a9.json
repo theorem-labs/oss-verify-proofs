@@ -1,0 +1,9 @@
+{
+  "org.opencontainers.image.licenses": "MIT",
+  "org.opencontainers.image.revision": "0123456789abcdef0123456789abcdef01234567",
+  "org.opencontainers.image.title": "oss-fuzz-theorems checker",
+  "org.opencontainers.image.version": "24.04",
+  "oss-fuzz-theorems.rocq.commit": "07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72",
+  "oss-fuzz-theorems.rocq.repository": "https://github.com/theorem-labs/rocq",
+  "oss-fuzz-theorems.rocq.tag": "bet/rocq-9.2-speed-8.0.9"
+}

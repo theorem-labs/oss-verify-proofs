@@ -16,6 +16,7 @@ which pull requests are open, and hold every number the scan writes to `git log 
 Each class skips, with a reason, when a file of .github/ that it reads is absent: tools/oft alone, as the runner image
 carries it, has no .github, and a release carries no held-content-private.yml."""
 import ast
+import collections
 import contextlib
 import copy
 import fnmatch
@@ -57,9 +58,11 @@ FREEZE_WORKFLOW = os.path.join(WORKFLOWS, "statement-freeze.yml")
 PINS_WORKFLOW = os.path.join(WORKFLOWS, "pin-coherence.yml")
 STATEMENT_FREEZE = os.path.join(REPO, ".github", "guards", "statement_freeze.py")
 PIN_COHERENCE = os.path.join(REPO, ".github", "guards", "pin_coherence.py")
-# the steps of held-content.yml, by name
+# the steps of held-content.yml, by name: the demonstrate job's, the scan job's two, and the job held-content's
 PLANT = "plant one fresh canary per detector, and require a refusal"
+LEGS = "whether the base's scanner takes --leg"
 SCAN = "nothing this change adds is held content"
+GATE = "every leg of the scan passed, and no demonstration ran"
 # the steps of held-content-private.yml, by name
 PATTERNS = "the patterns and their self-test"
 PULLS = "the pull requests to scan"
@@ -103,9 +106,10 @@ GUARDS_ABSENT = absent(STATEMENT_FREEZE, PIN_COHERENCE)
 #   repos/<owner>/<repo>/pulls and .../pulls/<n>: the open pull requests, state["pulls"], each {"number", "head"}
 #       with "base" (a branch, main when absent) and "labels".  state["moved"][<n>] = {"after": k, "head": id} gives
 #       pull request n that other head from its read number k + 1 on: a head that moved during a run.
-#   repos/<owner>/<repo>/compare/<base>...<head>: the merge base, the count of the commits of base..head (plus
-#       state["miscount"]) and one page of them, with message, parents, committer date and tree.  The commits are in
-#       an order that is not git's: by committer date, then by id.
+#   repos/<owner>/<repo>/compare/<base>...<head>, each a commit or a branch: the status (identical, ahead, behind or
+#       diverged, as GitHub says how head stands to base), ahead_by and behind_by, the merge base, the count of the
+#       commits of base..head (plus state["miscount"]) and one page of them, with message, parents, committer date
+#       and tree.  The commits are in an order that is not git's: by committer date, then by id.
 #   repos/<owner>/<repo>/git/trees/<id>: one folder.  With state["cut_listings"] it lacks its last entry and says
 #       `truncated: true`.  A recursive read always does, as GitHub's does on a large tree.
 #   repos/<owner>/<repo>/git/blobs/<id>: the bytes with the raw media type, else GitHub's JSON with base64.  The
@@ -348,10 +352,15 @@ def commit(sha):
 
 def compare(base, head):
     base = git("rev-parse", "--verify", urllib.parse.unquote(base) + "^{commit}")
+    head = git("rev-parse", "--verify", urllib.parse.unquote(head) + "^{commit}")
     commits = [commit(sha) for sha in git("rev-list", "%s..%s" % (base, head)).split()]
     commits.sort(key=lambda c: (c["commit"]["committer"]["date"], c["sha"]))
     size, page = int(query.get("per_page", 30)), int(query.get("page", 1))
-    answer = {"merge_base_commit": commit(git("merge-base", base, head)),
+    merge_base = git("merge-base", base, head)
+    status = ("identical" if base == head else "ahead" if merge_base == base else "behind" if merge_base == head
+              else "diverged")
+    answer = {"status": status, "ahead_by": len(commits),
+              "merge_base_commit": commit(merge_base),
               "total_commits": len(commits) + state.get("miscount", 0),
               "commits": commits[(page - 1) * size:page * size]}
     if page == 1:
@@ -391,7 +400,7 @@ SERVED = (("GET", REPOSITORY, repository),
           ("GET", REPOSITORY + r"/pulls/(\d+)/reviews", reviews),
           ("GET", REPOSITORY + r"/pulls", pulls),
           ("GET", REPOSITORY + r"/pulls/(\d+)", one_pull),
-          ("GET", REPOSITORY + r"/compare/(.+)\.\.\.([0-9a-f]+)", compare),
+          ("GET", REPOSITORY + r"/compare/(.+?)\.\.\.([^/]+)", compare),
           ("GET", REPOSITORY + r"/git/trees/([0-9a-f]+)", tree),
           ("GET", REPOSITORY + r"/git/blobs/([0-9a-f]+)", blob),
           ("GET", REPOSITORY + r"/labels/([^/]+)", label),
@@ -663,11 +672,29 @@ def api_server(test, directory, token):
     return servers[directory, token]
 
 
+def checkout(bare, work, ref, patterns, cone, git_command=None):
+    """A fresh actions/checkout-style checkout of BARE, including REF by id before the sparse checkout.  A REF that
+    names a branch of BARE is that branch's tip, which actions/checkout checks out as a local branch of that name; any
+    other REF is checked out detached."""
+    if git_command is None:
+        git_command = git
+    git_command(os.path.dirname(work), "init", "-q", "--template=", work)
+    git_command(work, "remote", "add", "origin", "file://" + bare)
+    git_command(work, "fetch", "-q", "--filter=blob:none", "origin", "+refs/heads/*:refs/remotes/origin/*")
+    git_command(work, "fetch", "-q", "--filter=blob:none", "origin", ref)
+    git_command(work, "sparse-checkout", "set", "--cone" if cone else "--no-cone", *patterns)
+    if git_command(work, "for-each-ref", "refs/remotes/origin/" + ref):
+        git_command(work, "checkout", "-q", "-B", ref, "refs/remotes/origin/" + ref)
+    else:
+        git_command(work, "checkout", "-q", "--detach", ref)
+
+
 class Origin:
     """A scratch repository that a test makes its commits in (`src`, on branch main, its first commit `base` holding
     `files`), and the bare repository a job's checkout and fetches read as origin (`bare`).  publish() points the
-    bare repository's main at the base and refs/pull/<n>/head at a head, as GitHub keeps the head of a pull request
-    in the base repository, fork or not.  checkout() makes the checkout of a job, and keeps it for the next job."""
+    bare repository's main at the base, refs/pull/<n>/head at a head and refs/pull/<n>/merge at the merge commit of the
+    two, as GitHub keeps the head of a pull request in the base repository, fork or not, and the merge commit it builds
+    for the pull request's runs.  checkout() makes the checkout of a job, and keeps it for the next job."""
 
     def __init__(self, root, files):
         self._place(root)
@@ -687,26 +714,25 @@ class Origin:
         self.root, self.checkouts = root, {}
         self.src, self.bare = os.path.join(root, "src"), os.path.join(root, "origin.git")
 
+
     def checkout(self, work, ref, patterns, cone):
         """The folder `work` as actions/checkout makes it: every branch of the bare repository with no blob (fetch-depth
-        0, filter blob:none), the sparse-checkout `patterns` (in cone mode when cone), and a detached checkout of
-        `ref`.  The first checkout of a state of the branches, a ref and patterns is made by git, in five processes
-        that took 0.2 to 0.4 s in the pod.  Each later one is a copy of that checkout, which took 0.04 s: a run of the
-        private workflow checks out three times and a test runs it many times, always the same files of main.  A copy
-        is a folder of its own, so what a step writes in it reaches no other job.  The state of the branches is read
-        at each call, so a branch that a test moved or made since is a new checkout.  The repository is made with no
-        template, which leaves out the 14 sample hooks that git copies into each new repository and that no step
-        runs: a copy of 21 files took 0.04 s, and of 37 files 0.08 s."""
+        0, filter blob:none), and the commit of `ref` by its id, as actions/checkout fetches a commit that no branch
+        holds (the merge commit GitHub builds for a pull request, refs/pull/<n>/merge); then the sparse-checkout
+        `patterns` (in cone mode when cone), and a checkout of `ref` as checkout() makes it: detached, or a local branch
+        when `ref` names a branch.  The first checkout of a state of the branches, a ref and patterns is made by git, in
+        seven processes (the five before the fetch by id took 0.2 to 0.4 s in the pod).  Each later one is a copy of
+        that checkout, which took 0.04 s: a run of the private workflow checks out three times and a test runs it many
+        times, always the same files of main.  A copy is a folder of its own, so what a step writes in it reaches no
+        other job.  The state of the branches is read at each call, so a branch that a test moved or made since is a
+        new checkout.  The repository is made with no template, which leaves out the 14 sample hooks that git copies
+        into each new repository and that no step runs: a copy of 21 files took 0.04 s, and of 37 files 0.08 s."""
         branches = git(self.bare, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads")
         key = (branches, ref, tuple(patterns), cone)
         if key in self.checkouts:
             shutil.copytree(self.checkouts[key], work, symlinks=True, dirs_exist_ok=True)
             return
-        git(os.path.dirname(work), "init", "-q", "--template=", work)
-        git(work, "remote", "add", "origin", "file://" + self.bare)
-        git(work, "fetch", "-q", "--filter=blob:none", "origin", "+refs/heads/*:refs/remotes/origin/*")
-        git(work, "sparse-checkout", "set", "--cone" if cone else "--no-cone", *patterns)
-        git(work, "checkout", "-q", "--detach", ref)
+        checkout(self.bare, work, ref, patterns, cone)
         self.checkouts[key] = shutil.copytree(work, os.path.join(self.root, "checkout-%d" % len(self.checkouts)),
                                               symlinks=True)
 
@@ -737,13 +763,20 @@ class Origin:
         git(self.src, "commit", "-q", "--allow-empty", "-m", message)
         return git(self.src, "rev-parse", "HEAD")
 
-    def publish(self, head, number=7):
+    def publish(self, head, number=7, main=None):
+        """Point the bare repository's main at main (the base when none is given), refs/pull/<n>/head at head, and
+        refs/pull/<n>/merge at the merge commit GitHub builds for the pull request: main and head merged, with main as
+        its first parent.  A merge with a conflict fails the test, since GitHub builds none."""
+        main = main or self.base
+        merge = git(self.src, "commit-tree", git(self.src, "merge-tree", "--write-tree", main, head),
+                    "-p", main, "-p", head, "-m", "Merge %s into %s" % (head, main))
         # The origin fetches from src, and src pushes nothing: a push from a machine of ours runs a leak check that
         # refuses the samples these tests plant, even into a scratch repository.
-        git(self.src, "update-ref", "refs/published/base", self.base)
+        git(self.src, "update-ref", "refs/published/base", main)
         git(self.src, "update-ref", "refs/published/head", head)
+        git(self.src, "update-ref", "refs/published/merge", merge)
         git(self.bare, "fetch", "-q", self.src, "+refs/published/base:refs/heads/main",
-            "+refs/published/head:refs/pull/%d/head" % number)
+            "+refs/published/head:refs/pull/%d/head" % number, "+refs/published/merge:refs/pull/%d/merge" % number)
 
     def ref(self, name, commit):
         """Point the ref `name` of the bare repository at commit, by a fetch, as publish() does."""
@@ -761,16 +794,20 @@ class Origin:
 
 
 def pull_request(origin, head, number=7, labels=(), event="pull_request", repository=PUBLIC):
-    """The github context of a pull_request (or pull_request_review) event of pull request `number`, from main of
-    origin at its base to head."""
-    pr = {"number": number, "base": {"ref": "main", "sha": origin.base}, "head": {"ref": "a-branch", "sha": head},
-          "labels": [{"name": label} for label in labels]}
+    """The github context of a pull_request (or pull_request_review) event of pull request `number` into main of
+    origin, at head, after origin.publish(): github.sha is the merge commit GitHub built for it (refs/pull/<n>/merge),
+    and the event's base is that commit's first parent.  github.base_ref is the base branch, main, on a pull_request
+    event, and empty on any other, as GitHub's documentation gives it."""
+    merge = git(origin.bare, "rev-parse", "refs/pull/%d/merge" % number)
+    pr = {"number": number, "base": {"ref": "main", "sha": git(origin.bare, "rev-parse", merge + "^1")},
+          "head": {"ref": "a-branch", "sha": head}, "labels": [{"name": label} for label in labels]}
     payload = {"action": "submitted" if event == "pull_request_review" else "synchronize", "number": number,
                "pull_request": pr}
     if event == "pull_request_review":
         payload["review"] = {"commit_id": head}
-    return {"event_name": event, "repository": repository, "token": TOKEN, "sha": head,
-            "ref": "refs/pull/%d/merge" % number, "event": payload}
+    return {"event_name": event, "repository": repository, "token": TOKEN, "sha": merge,
+            "ref": "refs/pull/%d/merge" % number, "base_ref": "main" if event == "pull_request" else "",
+            "event": payload}
 
 
 # an object filter of GitHub's expressions: `a.b.*.c`, the c of each item of the array a.b
@@ -861,29 +898,33 @@ class Job:
     after a step fails, each later one is skipped, as GitHub skips a step with no status function in its `if:`, and a
     step whose `if:` names one (always(), cancelled(), failure(), success()) is judged by it.  A step with
     `continue-on-error: true` that fails does not fail the job.  The checkout step is emulated: every branch of origin
-    with no blob (fetch-depth 0, filter blob:none), the step's own sparse-checkout patterns, and a detached checkout of
-    the step's own `ref`.  An upload-artifact step keeps its one file in the store of the stand-in, as an artifact of
-    the run github["run_id"] with the fields of record_artifact, and the run as {"path", "event", "head_branch"}.  It
-    honours if-no-files-found and overwrite, as upload-artifact v4 does.  A download-artifact step copies the
-    artifacts of the same run whose name matches its `pattern` as download-artifact v8.0.2 (DOWNLOAD) does: each into
-    <path>/<name>/ when two or more match, the one into <path> itself when one matches or with merge-multiple (its
-    src/download-artifact.ts gives the path `resolvedPath` when `inputs.mergeMultiple || artifacts.length === 1`), and
-    nothing, with success, when none matches.  A step that uses any other action fails the test.  A `run:` step runs
-    its own text, or the text that `edits` gives for its name, in that checkout, with the workflow's, the job's and the
-    step's `env`, the stand-in gh first on PATH, and GITHUB_API_URL at a StandInApi of the same stand-in, which the
-    first `run:` step starts.  Each step is {name, outcome, conclusion, status, stdout, stderr, calls} in `steps`,
-    where `calls` holds the calls of the stand-in that the step made, as gh or by HTTP, and `calls` of the job holds
-    those of every step.
+    with no blob (fetch-depth 0, filter blob:none), and the commit of the step's own `ref` by its id, as
+    actions/checkout fetches a commit that no branch holds (the merge commit GitHub builds for a pull request, say);
+    then the step's own sparse-checkout patterns, and a checkout of that `ref`: detached, or a local branch of that
+    name when it names a branch of origin, at that branch's tip, as actions/checkout makes it.  An upload-artifact step
+    keeps its one file in the store of the stand-in, as an artifact of the run github["run_id"] with the fields of
+    record_artifact, and the run as {"path", "event", "head_branch"}.  It honours if-no-files-found and overwrite, as
+    upload-artifact v4 does.  A download-artifact step copies the artifacts of the same run whose name matches its
+    `pattern` as download-artifact v8.0.2 (DOWNLOAD) does: each into <path>/<name>/ when two or more match, the one
+    into <path> itself when one matches or with merge-multiple (its src/download-artifact.ts gives the path
+    `resolvedPath` when `inputs.mergeMultiple || artifacts.length === 1`), and nothing, with success, when none
+    matches.  A step that uses any other action fails the test.  A `run:` step runs its own text, or the text that
+    `edits` gives for its name, in that checkout, with the workflow's, the job's and the step's `env`, the stand-in gh
+    first on PATH, and GITHUB_API_URL at a StandInApi of the same stand-in, which the first `run:` step starts.  Each
+    step is {name, outcome, conclusion, status, stdout, stderr, calls} in `steps`, where `calls` holds the calls of the
+    stand-in that the step made, as gh or by HTTP, and `calls` of the job holds those of every step.
 
     The stand-in gh is a new one that answers from gh_state, or the one in the directory `gh`, which several jobs
-    then share.  needs, matrix and secrets are the job's contexts of those names, and runner.temp is the job's
-    RUNNER_TEMP.  variables are more variables of every step's environment, under the workflow's own.  With cancelled,
-    the job has the job status `cancelled` from its first step, as when a person cancels the run while the job runs:
-    for each step, cancelled() is true, success() and failure() are false, and a step with no status function in its
-    `if:` is skipped, as GitHub's runner does."""
+    then share.  When gh_state names no pulls, the new one serves the pull request of a pull_request or
+    pull_request_review event as open, into the event's base branch, as GitHub has it while the run runs.  needs,
+    matrix, strategy and secrets are the job's contexts of those names, and runner.temp is the job's RUNNER_TEMP.
+    variables are more variables of every step's environment, under the workflow's own.  With cancelled, the job has
+    the job status `cancelled` from its first step, as when a person cancels the run while the job runs: for each step,
+    cancelled() is true, success() and failure() are false, and a step with no status function in its `if:` is
+    skipped, as GitHub's runner does."""
 
     def __init__(self, test, workflow, name, github, origin, gh_state=None, inputs=None, gh=None, needs=None,
-                 matrix=None, secrets=None, variables=None, cancelled=False):
+                 matrix=None, secrets=None, variables=None, cancelled=False, strategy=None):
         self.test, self.origin, self.path = test, origin, workflow
         self.workflow = load_workflow(workflow)
         self.job = self.workflow["jobs"][name]
@@ -893,8 +934,13 @@ class Job:
         os.makedirs(self.temp)
         os.makedirs(self.home)
         self.scope = {"github": github, "inputs": inputs or {}, "env": {}, "steps": {}, "needs": needs or {},
-                      "matrix": matrix or {}, "secrets": secrets or {}, "runner": {"temp": self.temp, "os": "Linux"}}
-        self.gh = gh or install_gh(os.path.join(self.dir, "bin"), dict(gh_state or {}, git=origin.bare))
+                      "matrix": matrix or {}, "strategy": strategy or {}, "secrets": secrets or {},
+                      "runner": {"temp": self.temp, "os": "Linux"}}
+        state = dict(gh_state or {}, git=origin.bare)
+        pull = (github.get("event") or {}).get("pull_request")
+        if pull and "pulls" not in state:
+            state["pulls"] = [{"number": pull["number"], "head": pull["head"]["sha"], "base": pull["base"]["ref"]}]
+        self.gh = gh or install_gh(os.path.join(self.dir, "bin"), state)
         self.variables = dict(variables or {})
         self.cancelled = cancelled
         self.edits, self.steps, self.calls, self.api = {}, [], [], None
@@ -1080,7 +1126,7 @@ class Covers:
 
 def held_origin(test, files):
     """An Origin in a scratch folder that test deletes after it.  Its first commit holds the files of .github/held and
-    files ({path: text})."""
+    files ({path: text}), which may change one of those files."""
     root = tempfile.mkdtemp()
     test.addCleanup(shutil.rmtree, root)
     held = {}
@@ -1090,18 +1136,76 @@ def held_origin(test, files):
     return Origin(os.path.join(root, "repository"), dict(held, **files))
 
 
+def scan_legs(test, origin, github, inputs=None):
+    """The jobs of the scan job of held-content.yml on the event of github, not run: one for each entry of its matrix,
+    in its order, each with the strategy context that GitHub gives it (job-index, from 0, and job-total)."""
+    legs = load_workflow(HELD_CONTENT)["jobs"]["scan"]["strategy"]["matrix"]["leg"]
+    return [Job(test, HELD_CONTENT, "scan", github, origin, inputs=inputs, matrix={"leg": leg},
+                strategy={"job-index": k, "job-total": len(legs)}) for k, leg in enumerate(legs)]
+
+
+def check_job(test, origin, github, scan, demonstrate, inputs=None):
+    """The job held-content of held-content.yml on the event of github, not run, after a scan job whose result is scan
+    and a demonstrate job whose result is demonstrate (success, failure, cancelled or skipped)."""
+    return Job(test, HELD_CONTENT, "held-content", github, origin, inputs=inputs,
+               needs={"scan": {"result": scan, "outputs": {}}, "demonstrate": {"result": demonstrate, "outputs": {}}})
+
+
+def public_run(test, origin, github, inputs=None, edits=None):
+    """One run of held-content.yml on the event of github, job by job as GitHub runs them: each job of scan_legs and the
+    demonstrate job, each when its `if:` holds, each step with the text that edits ({step name: text}) gives for its
+    name; then the job held-content (check_job), when its `if:` holds, with the result of each as its needs.  With the
+    scan job's fail-fast, true when its strategy does not set it, a leg that fails cancels each leg after it, which
+    then runs no step, as GitHub cancels each job of a matrix that has not ended.  A matrix job's result is failure
+    when one of its jobs failed, else cancelled when one was cancelled, success when each passed, and skipped when none
+    ran.  Returns (the scan jobs whose `if:` holds, in the order of their legs, the demonstrate job, the job
+    held-content), each run when its `if:` holds."""
+    legs = [leg for leg in scan_legs(test, origin, github, inputs) if leg.runs()]
+    demonstrate = Job(test, HELD_CONTENT, "demonstrate", github, origin, inputs=inputs)
+    fail_fast = bool(legs) and legs[0].job["strategy"].get("fail-fast", True) is not False
+    ended, stopped = [], []
+    for leg in legs:
+        leg.edits.update(edits or {})
+        if fail_fast and any(job.failed() for job in ended):
+            stopped.append(leg)
+        else:
+            ended.append(leg.run())
+    demonstrated = demonstrate.runs()
+    if demonstrated:
+        demonstrate.edits.update(edits or {})
+        demonstrate.run()
+    scan = ("skipped" if not legs else "failure" if any(job.failed() for job in ended)
+            else "cancelled" if stopped else "success")
+    shown = "skipped" if not demonstrated else "failure" if demonstrate.failed() else "success"
+    check = check_job(test, origin, github, scan, shown, inputs)
+    if check.runs():
+        check.run()
+    return legs, demonstrate, check
+
+
 @unittest.skipIf(HELD_CONTENT_ABSENT, HELD_CONTENT_ABSENT)
 class HeldContentWorkflow(Covers, unittest.TestCase):
-    """held-content.yml on a pull_request event, with no HELD_CONTENT_RULES: the job's if:, the checkout of the base
-    (sparse, .github/held alone), the range step and the scan step."""
+    """held-content.yml with no HELD_CONTENT_RULES, run job by job (public_run): the `if:` of each job; the legs of the
+    scan job, each with its checkout of the merge commit GitHub built (sparse, .github/held alone), the move to its
+    first parent, the base, its test of the base's scanner, its range step and its scan step; the demonstrate job; and
+    the job held-content, the check, which joins them."""
+
+    FILES = {"README.md": "A scratch repository of the held-content tests.\n", "docs/a.txt": "the first line\n"}
 
     def setUp(self):
-        self.origin = held_origin(self, {"README.md": "A scratch repository of the held-content tests.\n",
-                                         "docs/a.txt": "the first line\n"})
+        self.origin = held_origin(self, self.FILES)
 
-    def job(self, head, labels=()):
+    def workflow_run(self, head, labels=(), edits=None):
+        """public_run on a pull_request event of pull request 7, from main of self.origin to head."""
         self.origin.publish(head)
-        return Job(self, HELD_CONTENT, "held-content", pull_request(self.origin, head, labels=labels), self.origin)
+        return public_run(self, self.origin, pull_request(self.origin, head, labels=labels), edits=edits)
+
+    def branch(self, name):
+        """The commits that follow go on a branch `name` of their own, from the first commit."""
+        git(self.origin.src, "checkout", "-q", "-b", name, self.origin.base)
+
+    def assertPasses(self, check, passes=True):
+        self.assertEqual(check.step(GATE)["outcome"], "success" if passes else "failure", check.output())
 
     def test_it_starts_on_pull_request_with_no_secret_and_runs_in_the_public_repository_alone(self):
         workflow = yamlio.load_file(HELD_CONTENT)
@@ -1112,75 +1216,173 @@ class HeldContentWorkflow(Covers, unittest.TestCase):
         with open(HELD_CONTENT, encoding="utf-8") as f:
             self.assertNotIn("secrets.", f.read())
         head = self.origin.commit("a clean change", {"docs/b.txt": "nothing held here\n"})
-        self.assertTrue(self.job(head).runs())
-        self.assertFalse(Job(self, HELD_CONTENT, "held-content",
-                             pull_request(self.origin, head, repository="acme/proofs"), self.origin).runs())
+        self.origin.publish(head)
+        merge_group = {"event_name": "merge_group", "token": TOKEN, "sha": head,
+                       "ref": "refs/heads/gh-readonly-queue/main/pr-7-" + self.origin.base,
+                       "event": {"merge_group": {"base_sha": self.origin.base, "head_sha": head}}}
+        dispatch = {"event_name": "workflow_dispatch", "token": TOKEN, "sha": head, "ref": "refs/heads/main",
+                    "event": {"inputs": {}}}
+        # Each event runs the legs or the demonstration, never both and never neither: the input of a run by hand or
+        # the label makes it the demonstration.  The check runs after any result of the legs (always()).  In any
+        # other repository no job runs, the check neither.
+        for event, github, inputs, demonstrates in (
+                ("a pull request", pull_request(self.origin, head), None, False),
+                ("a pull request with the label", pull_request(self.origin, head, labels=("prove-it-can-fail",)),
+                 None, True),
+                ("a merge group", merge_group, None, False),
+                ("a run by hand", dispatch, {"demonstrate_a_refusal": False}, False),
+                ("a run by hand with the input", dispatch, {"demonstrate_a_refusal": True}, True)):
+            for repository in (PUBLIC, "acme/proofs"):
+                with self.subTest(event=event, repository=repository):
+                    github, public = dict(github, repository=repository), repository == PUBLIC
+                    legs = scan_legs(self, self.origin, github, inputs)
+                    self.assertGreater(len(legs), 1)
+                    self.assertEqual({leg.runs() for leg in legs}, {public and not demonstrates})
+                    self.assertEqual(Job(self, HELD_CONTENT, "demonstrate", github, self.origin, inputs=inputs).runs(),
+                                     public and demonstrates)
+                    for scan in ("success", "failure", "cancelled", "skipped"):
+                        self.assertEqual(check_job(self, self.origin, github, scan, "skipped", inputs).runs(), public)
 
     def test_a_clean_change_passes_and_says_it_covers_detectors_tsv_only(self):
         head = self.origin.commit("a clean change", {"docs/b.txt": "nothing held here\n"})
-        job = self.job(head).run()
-        self.assertEqual([o for _, o in job.outcomes()], ["success", "success", "skipped", "success"], job.output())
-        scan = job.step(SCAN)
-        self.assertCovers(scan["stdout"])
-        self.assertIn(head, scan["stdout"])
-        self.assertIn("HELD CONTENT: clean", scan["stdout"])
+        legs, demonstrate, check = self.workflow_run(head)
+        # each leg K of the N legs gives the base's scanner --leg K/N, and each passes
+        for k, leg in enumerate(legs):
+            with self.subTest(leg=k):
+                # the checkout, the base step, the test of the scanner, the range step and the scan
+                self.assertEqual([o for _, o in leg.outcomes()], ["success"] * 5, leg.output())
+                # the scanner ran at the base, the merge commit's first parent
+                self.assertEqual(git(leg.work, "rev-parse", "HEAD"), self.origin.base, leg.output())
+                scan = leg.step(SCAN)
+                self.assertEqual((leg.failed(), scan["status"]), (False, 0), leg.output())
+                self.assertCovers(scan["stdout"])
+                self.assertIn("HELD CONTENT: clean", scan["stdout"])
+                self.assertIn(" of leg %d/%d of the commits up to head %s " % (k, len(legs), head), scan["stdout"])
+        self.assertFalse(demonstrate.runs())
+        self.assertPasses(check)
 
     def test_a_sample_fails_the_scan_which_names_its_place_by_number_alone(self):
         in_message, in_name, in_line = sample("github-token"), sample("aws-key"), sample("slack-token")
         first = self.origin.commit("a first, clean commit", {"docs/b.txt": "clean\n"})
         head = self.origin.commit("a second commit\n\nIt quotes %s here.\n" % in_message, {
             "notes/%s.txt" % in_name: "clean\n", "docs/a.txt": "the first line\n%s\n" % in_line})
-        job = self.job(head).run()
-        scan = job.step(SCAN)
-        self.assertEqual(scan["status"], 3, job.output())
+        legs, _, check = self.workflow_run(head)
         commits, paths = self.origin.places(head)
-        self.assertEqual(sorted(hits(scan["stdout"])), sorted([
-            ("commit %d" % (commits.index(head) + 1), "detector github-token (secret)"),
-            ("path %d" % (paths.index("notes/%s.txt" % in_name) + 1), "detector aws-key (secret)"),
-            ("path %d line 2" % (paths.index("docs/a.txt") + 1), "detector slack-token (secret)")]))
-        self.assertCovers(scan["stdout"])
-        self.assertIn(head, scan["stdout"])
+        name, line = paths.index("notes/%s.txt" % in_name) + 1, paths.index("docs/a.txt") + 1
+        # each hit is named as a scan of the whole change names it, by the leg whose share holds its place: the
+        # message by leg 0, and path P by leg P % N
+        owners = {("commit %d" % (commits.index(head) + 1), "detector github-token (secret)"): 0,
+                  ("path %d" % name, "detector aws-key (secret)"): name % len(legs),
+                  ("path %d line 2" % line, "detector slack-token (secret)"): line % len(legs)}
+        for k, leg in enumerate(legs):
+            with self.subTest(leg=k):
+                scan = leg.step(SCAN)
+                own = sorted(hit for hit, owner in owners.items() if owner == k)
+                self.assertEqual((scan["status"], sorted(hits(scan["stdout"]))), (3 if own else 0, own), leg.output())
+                self.assertCovers(scan["stdout"])
+                self.assertIn(head, scan["stdout"])
+                # the scan names the head and no other commit
+                for other in (first, self.origin.base):
+                    self.assertNotIn(other[:7], scan["stdout"] + scan["stderr"])
+        self.assertPasses(check, False)
+        output = "".join(job.output() for job in legs + [check])
         for withheld in (in_message, in_name, in_line, "notes/", "docs/a.txt"):
-            self.assertNotIn(withheld, job.output())
-        # the scan names the head and no other commit
-        for other in (first, self.origin.base):
-            self.assertNotIn(other[:7], scan["stdout"] + scan["stderr"])
+            self.assertNotIn(withheld, output)
 
     def test_a_submodule_is_a_path_with_no_text(self):
         in_name = sample("aws-key")
         head = self.origin.commit("two submodules", gitlinks={"vendor/lib": self.origin.base,
                                                               "vendor/%s" % in_name: self.origin.base})
-        job = self.job(head).run()
-        scan = job.step(SCAN)
-        self.assertEqual(scan["status"], 3, job.output())
+        legs, _, check = self.workflow_run(head)
         _, paths = self.origin.places(head)
         self.assertEqual(paths, ["vendor/%s" % in_name, "vendor/lib"])
-        self.assertEqual(hits(scan["stdout"]), [("path 1", "detector aws-key (secret)")])
-        self.assertNotIn(in_name, job.output())
+        # path 1 is leg 1's
+        self.assertEqual([(leg.step(SCAN)["status"], hits(leg.step(SCAN)["stdout"])) for leg in legs],
+                         [(3, [("path 1", "detector aws-key (secret)")]) if k == 1 % len(legs) else (0, [])
+                          for k in range(len(legs))], "".join(leg.output() for leg in legs))
+        self.assertPasses(check, False)
+        self.assertNotIn(in_name, "".join(job.output() for job in legs + [check]))
+
+    def test_the_check_passes_only_when_every_leg_passed_and_no_demonstration_ran(self):
+        # A matrix job's result is failure when a leg failed, cancelled when one was cancelled, and skipped when no leg
+        # ran: then nothing was read.  The demonstration fails whatever it finds.
+        head = self.origin.commit("a clean change", {"docs/b.txt": "nothing held here\n"})
+        self.origin.publish(head)
+        github = pull_request(self.origin, head)
+        for scan, demonstrate, passes in (("success", "skipped", True), ("failure", "skipped", False),
+                                          ("cancelled", "skipped", False), ("skipped", "skipped", False),
+                                          ("skipped", "failure", False), ("skipped", "cancelled", False),
+                                          ("success", "success", False)):
+            with self.subTest(scan=scan, demonstrate=demonstrate):
+                self.assertPasses(check_job(self, self.origin, github, scan, demonstrate).run(), passes)
+
+    def test_where_the_base_s_scanner_takes_no_leg_leg_0_scans_the_whole_change_alone(self):
+        # On a base whose scanner takes no --leg, leg 0 scans the whole change with no --leg, and each other leg reads
+        # nothing, says so, and passes, so that the check passes or fails as leg 0 does.  A sample in path 1, which
+        # leg 1 would read, is found by leg 0.
+        # The answer of the test made `false`, with this checkout's scanner: the scan step's own text for that answer.
+        edits = {LEGS: 'echo "legs=false" >> "$GITHUB_OUTPUT"'}
+        for what, line in (("clean", "nothing held here"), ("held", sample("slack-token"))):
+            with self.subTest(head=what):
+                self.branch(what)
+                head = self.origin.commit("a %s change" % what, {"docs/a.txt": "the first line\n%s\n" % line})
+                legs, _, check = self.workflow_run(head, edits=edits)
+                whole = [] if what == "clean" else [("path 1 line 2", "detector slack-token (secret)")]
+                self.assertGreater(len(legs), 1)
+                for k, leg in enumerate(legs):
+                    scan = leg.step(SCAN)
+                    if k == 0:
+                        self.assertEqual((scan["status"], hits(scan["stdout"])), (3 if whole else 0, whole),
+                                         leg.output())
+                        self.assertCovers(scan["stdout"][scan["stdout"].index("HELD CONTENT"):])
+                        self.assertIn(" of the commits up to head %s" % head, scan["stdout"])
+                        self.assertNotIn(" of leg ", scan["stdout"])
+                    else:
+                        self.assertEqual(scan["status"], 0, leg.output())
+                        self.assertIn("takes no --leg", scan["stdout"])
+                        self.assertNotIn("HELD CONTENT", scan["stdout"] + scan["stderr"])
+                self.assertPasses(check, not whole)
+                output = "".join(job.output() for job in legs + [check])
+                for withheld in [line, "docs/"] if whole else ["docs/"]:
+                    self.assertNotIn(withheld, output)
+
+    def test_a_base_scanner_that_cannot_be_read_fails_each_leg_and_is_not_taken_for_one_without_legs(self):
+        with open(SCANNER, "rb") as f:
+            scanner = f.read()
+        for why, broken in (("a line that is no Python", scanner + b"\nthis line is no Python\n"),
+                            ("no records_for_commits", scanner + b"\ndel records_for_commits\n")):
+            with self.subTest(why=why):
+                self.origin = held_origin(self, dict(self.FILES, **{".github/held/held_content_scan.py": broken}))
+                head = self.origin.commit("a clean change", {"docs/b.txt": "nothing held here\n"})
+                legs, _, check = self.workflow_run(head)
+                for leg in legs:
+                    self.assertEqual(leg.step(LEGS)["outcome"], "failure", leg.output())
+                    self.assertTrue(leg.failed())
+                    self.assertNotIn("takes no --leg", leg.output())
+                self.assertPasses(check, False)
 
     def test_the_demonstration_plants_every_pattern_of_detectors_tsv_and_ends_red(self):
         head = self.origin.commit("a clean change", {"docs/b.txt": "nothing held here\n"})
-        job = self.job(head, labels=("prove-it-can-fail",))
-        plant = next(s for s in job.job["steps"] if s.get("name") == PLANT)["run"]
-        self.assertIn("/tmp/planted.txt", plant)
-        # the step writes its canaries to the runner's /tmp; here they go to the job's own folder
-        job.edits[PLANT] = plant.replace("/tmp/planted.txt", os.path.join(job.temp, "planted.txt"))
-        job.run()
-        self.assertEqual(job.step(SCAN)["outcome"], "skipped")
-        step = job.step(PLANT)
-        self.assertEqual(step["outcome"], "failure", job.output())
-        self.assertIn("::error::HELD CONTENT:", step["stdout"], job.output())
+        legs, demonstrate, check = self.workflow_run(head, labels=("prove-it-can-fail",))
+        # one job scans, whole, and no leg of the scan job runs
+        self.assertEqual(legs, [])
+        step = demonstrate.step(PLANT)
+        self.assertEqual(step["outcome"], "failure", demonstrate.output())
+        self.assertIn("::error::HELD CONTENT:", step["stdout"], demonstrate.output())
+        self.assertIn(" of the commits up to head ", step["stdout"])
+        self.assertNotIn(" of leg ", step["stdout"])
         # the scan's exit 3 does not end the step: the step reports it, and then ends red on purpose
         lines = step["stdout"].split("\n")
-        self.assertIn("The scan of the planted commit exited 3 (3 is a refusal).", lines, job.output())
+        self.assertIn("The scan of the planted commit exited 3 (3 is a refusal).", lines, demonstrate.output())
         self.assertIn("::error::demonstration: the check refused the planted canaries, as it must. This run is red "
-                      "on purpose.", lines, job.output())
-        self.assertEqual(step["status"], 1, job.output())
+                      "on purpose.", lines, demonstrate.output())
+        self.assertEqual(step["status"], 1, demonstrate.output())
         self.assertCovers(step["stdout"])
         with open(DETECTORS, encoding="utf-8") as f:
             public = {d.name for d in load_scanner().parse_table(f.read(), "detectors.tsv")}
         found = {d.split()[1] for _, d in hits(step["stdout"])}
         self.assertEqual(public - found, set(), "a pattern of detectors.tsv the demonstration did not plant")
+        self.assertPasses(check, False)
 
 
 # the files that one change of the next class changes
@@ -1196,12 +1398,14 @@ def fetches(trace):
 
 
 @unittest.skipIf(HELD_CONTENT_ABSENT, HELD_CONTENT_ABSENT)
-class HeldContentFetches(unittest.TestCase):
-    """The scan of held-content.yml gets the blobs of a change of MANY files into its blobless checkout with ONE `git
-    fetch`.  Without that fetch, `git cat-file --batch` fetches each missing blob with a `git fetch` of its own, two
-    for each changed path, so a large pull request can run past the 10 minutes of the job.  A step runs its own text
-    with GIT_TRACE2_EVENT set, and the test counts the fetches in the trace.  The verdict is the one that a full clone
-    of the same origin gives, and the full clone makes no fetch: its remote is gone."""
+class HeldContentFetches(Covers, unittest.TestCase):
+    """Each leg of the scan of held-content.yml gets the blobs of its share of a change of MANY files into its blobless
+    checkout with ONE `git fetch`, and a leg whose share holds no path makes none.  Without that fetch, `git cat-file
+    --batch` fetches each missing blob with a `git fetch` of its own, two for each changed path, so a large pull request
+    can run past the time of the job.  A step runs its own text with GIT_TRACE2_EVENT set, and the test counts the
+    fetches in the trace.  Each leg's verdict is the one that the same leg gives in a full clone of the same origin, and
+    the full clone makes no fetch: its remote is gone.  The demonstration reads its one planted commit alone, whose blob
+    its clone has, and makes no fetch."""
 
     def setUp(self):
         self.origin = held_origin(self, {"docs/f%02d.txt" % k: "the first line of file %d\n" % k
@@ -1226,15 +1430,19 @@ class HeldContentFetches(unittest.TestCase):
         return fetches(trace)
 
     def scan(self, head):
-        """The scan step of the job on a pull request from main to head, and the count of its fetches."""
+        """The scan step of each leg of the scan job on a pull request from main to head, with the count of its
+        fetches, in the order of the legs."""
         self.origin.publish(head)
-        job = Job(self, HELD_CONTENT, "held-content", pull_request(self.origin, head), self.origin)
-        count = self.traced(job, SCAN)
-        return job.step(SCAN), count
+        scans = []
+        for leg in scan_legs(self, self.origin, pull_request(self.origin, head)):
+            count = self.traced(leg, SCAN)
+            scans.append((leg.step(SCAN), count))
+        return scans
 
-    def full_clone_scan(self, head):
+    def full_clone_scans(self, head, legs):
         """The scan step's command in a full clone of origin that holds head, with GIT_TRACE2_EVENT set, after the
-        clone's remote is gone: its result, and the count of its fetches."""
+        clone's remote is gone, once for each of legs: (K, N) for `--leg K/N`, or None for a scan of the whole change.
+        Each result, with the count of its fetches."""
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)
         clone = os.path.join(d, "clone")
@@ -1242,56 +1450,97 @@ class HeldContentFetches(unittest.TestCase):
         git(clone, "fetch", "-q", "origin", "refs/pull/7/head:refs/held-content/head")
         git(clone, "remote", "set-url", "origin", "file://" + os.path.join(d, "gone.git"))
         base = git(clone, "merge-base", self.origin.base, head)
-        trace = os.path.join(d, "trace2.json")
-        r = subprocess.run([sys.executable, ".github/held/held_content_scan.py", "--public-only", "--commits", base,
-                            head], cwd=clone, capture_output=True, text=True,
-                           env=child_environment(NO_HOME, GIT_CONFIG_NOSYSTEM="1", GIT_TRACE2_EVENT=trace))
-        return r, fetches(trace)
+        scans = []
+        for at, leg in enumerate(legs):
+            trace = os.path.join(d, "trace2-%d.json" % at)
+            r = subprocess.run([sys.executable, ".github/held/held_content_scan.py", "--public-only",
+                                *(("--leg", "%d/%d" % leg) if leg else ()), "--commits", base, head], cwd=clone,
+                               capture_output=True, text=True,
+                               env=child_environment(NO_HOME, GIT_CONFIG_NOSYSTEM="1", GIT_TRACE2_EVENT=trace))
+            scans.append((r, fetches(trace)))
+        return scans
+
+    @staticmethod
+    def fetches_of(k, n):
+        """The fetches of leg k of n: one when its share holds a path of the MANY, else none."""
+        return 1 if any(p % n == k for p in range(1, MANY + 1)) else 0
 
     def test_a_clean_change_of_many_files_is_read_with_one_fetch_and_passes_as_in_a_full_clone(self):
         head = self.change()
-        scan, count = self.scan(head)
-        self.assertEqual(scan["status"], 0, scan["stdout"] + scan["stderr"])
-        self.assertIn("HELD CONTENT: clean", scan["stdout"])
-        self.assertEqual(count, 1, "the git fetches of the scan of %d changed files" % MANY)
-        full, full_count = self.full_clone_scan(head)
-        self.assertEqual((full.returncode, full_count), (0, 0), full.stdout + full.stderr)
-        self.assertEqual(scan["stdout"], full.stdout)
+        scans = self.scan(head)
+        n = len(scans)
+        full = self.full_clone_scans(head, [None] + [(k, n) for k in range(n)])
+        self.assertEqual([(r.returncode, count) for r, count in full], [(0, 0)] * (n + 1),
+                         "".join(r.stdout + r.stderr for r, _ in full))
+        for k, (scan, count) in enumerate(scans):
+            with self.subTest(leg=k):
+                self.assertEqual(scan["status"], 0, scan["stdout"] + scan["stderr"])
+                self.assertIn("HELD CONTENT: clean", scan["stdout"])
+                self.assertEqual(count, self.fetches_of(k, n), "the git fetches of leg %d of %d" % (k, n))
+                self.assertEqual(scan["stdout"], full[k + 1][0].stdout)
 
     def test_a_sample_in_a_change_of_many_files_is_read_with_one_fetch_and_gets_the_hits_of_a_full_clone(self):
         head = self.change({1: sample("slack-token"), MANY: sample("github-token")})
-        scan, count = self.scan(head)
-        self.assertEqual(scan["status"], 3, scan["stdout"] + scan["stderr"])
-        self.assertEqual(count, 1, "the git fetches of the scan of %d changed files" % MANY)
+        scans = self.scan(head)
+        n = len(scans)
         _, paths = self.origin.places(head)
-        self.assertEqual(hits(scan["stdout"]), [
-            ("path %d line 2" % (paths.index("docs/f01.txt") + 1), "detector slack-token (secret)"),
-            ("path %d line 2" % (paths.index("docs/f%02d.txt" % MANY) + 1), "detector github-token (secret)")])
-        full, full_count = self.full_clone_scan(head)
-        self.assertEqual((full.returncode, full_count), (3, 0), full.stdout + full.stderr)
-        self.assertEqual(scan["stdout"], full.stdout)
+        whole = [("path %d line 2" % (paths.index("docs/f01.txt") + 1), "detector slack-token (secret)"),
+                 ("path %d line 2" % (paths.index("docs/f%02d.txt" % MANY) + 1), "detector github-token (secret)")]
+        full = self.full_clone_scans(head, [None] + [(k, n) for k in range(n)])
+        self.assertEqual((full[0][0].returncode, full[0][1], hits(full[0][0].stdout)), (3, 0, whole),
+                         full[0][0].stdout + full[0][0].stderr)
+        found = []
+        for k, (scan, count) in enumerate(scans):
+            with self.subTest(leg=k):
+                leg, leg_count = full[k + 1]
+                self.assertEqual((scan["status"], count, leg_count), (leg.returncode, self.fetches_of(k, n), 0),
+                                 scan["stdout"] + scan["stderr"])
+                self.assertEqual(scan["stdout"], leg.stdout)
+                found += hits(scan["stdout"])
+        # the legs give each hit of the whole scan once
+        self.assertEqual(sorted(found), sorted(whole))
 
-    def test_the_demonstration_fetches_once_and_asks_for_no_blob_that_its_clone_alone_has(self):
-        # Main moved after the head branched off.  So the range from the merge base holds the commit of main, whose
-        # blobs the clone does not have, and the planted commit, whose blob is in the clone alone: the remote refuses
-        # a fetch that asks for that blob.
-        first = self.origin.base
+    def test_the_demonstration_reads_its_one_planted_commit_alone_and_fetches_nothing_after_main_moved(self):
+        # Main moved after the head branched off, and main's own commit adds a fresh sample.  The demonstration checks
+        # out main's tip, the base branch by name, and plants its commit on it.  It reads that commit alone: not main's
+        # commit, which the merge base of the pull request would bring in, and not the pull request.  The planted blob
+        # is in the clone, so the scan fetches nothing.  GitHub's merge commit is built on the moved main: main's line
+        # goes before the line the head adds after it, so the two merge.
+        first, held = self.origin.base, sample("slack-token")
         head = self.change()
         git(self.origin.src, "checkout", "-q", "-b", "moved", first)
-        moved = self.origin.commit("main moves", {"docs/f01.txt": "the first line of file 1\nmain's own line\n"})
-        self.origin.publish(head)
-        self.origin.ref("refs/heads/main", moved)
+        moved = self.origin.commit("main moves", {"docs/f01.txt": "%s\nthe first line of file 1\n" % held})
+        self.origin.publish(head, main=moved)
         github = pull_request(self.origin, head, labels=("prove-it-can-fail",))
-        github["event"]["pull_request"]["base"]["sha"] = moved
-        job = Job(self, HELD_CONTENT, "held-content", github, self.origin)
-        plant = next(s for s in job.job["steps"] if s.get("name") == PLANT)["run"]
-        # the step writes its canaries to the runner's /tmp; here they go to the job's own folder
-        job.edits[PLANT] = plant.replace("/tmp/planted.txt", os.path.join(job.temp, "planted.txt"))
+        # the event names the base before main moved, which the demonstration does not read
+        github["event"]["pull_request"]["base"]["sha"] = first
+        job = Job(self, HELD_CONTENT, "demonstrate", github, self.origin)
         count = self.traced(job, PLANT)
         step = job.step(PLANT)
+        self.assertEqual(step["status"], 1, job.output())
         self.assertIn("The scan of the planted commit exited 3 (3 is a refusal).", step["stdout"].split("\n"),
                       job.output())
-        self.assertEqual(count, 1, job.output())
+        # the planted commit is the one child of main's tip, its one path is the planted file, and the scan names it
+        planted = git(job.work, "rev-parse", "HEAD")
+        self.assertEqual(git(job.work, "rev-parse", planted + "^"), moved)
+        self.assertEqual(git(job.work, "diff", "--name-only", "--no-renames", moved, planted),
+                         ".github/held/demonstration/planted.txt")
+        self.assertIn(" of the commits up to head %s." % planted, step["stdout"])
+        # one hit place for each planted line, all of path 1, and none for main's sample
+        with open(os.path.join(job.work, ".github", "held", "demonstration", "planted.txt"), "rb") as f:
+            lines = f.read().split(b"\n")[:-1]
+        with open(DETECTORS, encoding="utf-8") as f:
+            public = {d.name for d in load_scanner().parse_table(f.read(), "detectors.tsv")}
+        self.assertEqual(len(lines), len(public))
+        found = hits(step["stdout"])
+        self.assertEqual({place for place, _ in found}, {"path 1 line %d" % k for k in range(1, len(lines) + 1)},
+                         step["stdout"])
+        self.assertEqual(public - {d.split()[1] for _, d in found}, set(), step["stdout"])
+        self.assertEqual(count, 0, job.output())
+        # no secret, and no planted or held text in the public log
+        self.assertCovers(step["stdout"])
+        for withheld in lines + [held.encode(), b"docs/"]:
+            self.assertNotIn(withheld, job.output().encode())
 
 
 def pin_of(table):
@@ -1308,11 +1557,14 @@ MADE_UP_TABLE = ("# a made-up private table\n\n"
                  "made-up-first\tmade-up-kind\t-\t\\bqzvx[0-9a-f]{16}\\b\tqzvx{16:hex}\n"
                  "made-up-second\tmade-up-kind\ti\t\\bwqkj-[a-z0-9-]{12}\twqkj-{12:lowerdash}\n")
 
+# tools/oft/ci/pr-steps.sh, which a release carries: the rehearsal of a pull request's pr.yml run
+PR_STEPS = os.path.join(REPO, "tools", "oft", "ci", "pr-steps.sh")
+
 
 @unittest.skipIf(HELD_ABSENT, HELD_ABSENT)
 class ScannerSelfTest(Covers, unittest.TestCase):
     """held_content_scan.py with the real detectors.tsv and must-pass-lines.txt, and with a scratch copy of
-    .github/held whose pin names a made-up private table."""
+    .github/held whose pin names a made-up private table; and the legs of --commits (--leg K/N)."""
 
     def scan(self, held, *args, rules=None, cwd=None, **variables):
         env = child_environment(NO_HOME, **variables)
@@ -1375,6 +1627,102 @@ class ScannerSelfTest(Covers, unittest.TestCase):
         for withheld in (planted, "made-up-first", "made-up-kind", "docs/b.txt", origin.base[:12]):
             self.assertNotIn(withheld, r.stdout + r.stderr)
         self.assertIn(head, r.stdout)
+
+    def test_a_leg_that_is_not_k_of_n_legs_of_commits_stops_the_run_before_it_reads_anything(self):
+        # A leg K of N legs of --commits scans its share of the change, and a clean share passes.  Any other --leg
+        # stops the run with exit 2 before it prints or reads anything, so no run passes on a share that it was not
+        # given.
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        origin = Origin(root, {"README.md": "A scratch repository.\n"})
+        head = origin.commit("a clean change", {"docs/b.txt": "clean\n"})
+        commits, verdict = ["--commits", origin.base, head], os.path.join(root, "verdict.json")
+
+        def run(*words):
+            return self.scan(HELD, "--public-only", *words, cwd=origin.src)
+
+        # --leg can stand before the mode or after its arguments
+        for words in (commits + ["--leg", "1/2"], ["--leg", "1/2"] + commits):
+            with self.subTest(words=words):
+                r = run(*words)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertIn("HELD CONTENT: clean: ", r.stdout)
+                self.assertIn(" of leg 1/2 of the commits up to head %s " % head, r.stdout)
+        # A K as large as N or larger, no legs, a K below 0, a number with a sign, a space, a leading zero or a digit
+        # that is not ASCII, no slash, no number, two slashes, an empty K/N and none at all; then two legs, and a leg
+        # of each other mode.
+        cases = [commits + ["--leg", leg]
+                 for leg in ("2/2", "3/2", "0/0", "-1/2", "+1/2", " 1/2", "1/2 ", "01/2", "\u0661/2", "1", "x", "0/x",
+                             "/2", "1/", "1/2/3", "")]
+        cases += [commits + ["--leg"], commits + ["--leg", "0/2", "--leg", "1/2"]]
+        cases += [mode + ["--leg", "0/2"]
+                  for mode in (["--self-test"], ["--files", "README.md"],
+                               ["--pull-request", PUBLIC, head, "7", "--verdict", verdict])]
+        for words in cases:
+            with self.subTest(words=words):
+                r = run(*words)
+                self.assertEqual((r.returncode, r.stdout), (2, ""), r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(verdict))
+
+    def test_the_legs_of_a_change_give_each_hit_of_the_whole_scan_once_by_its_whole_number(self):
+        # The head deletes path 1 and adds path 3 as a submodule, two paths with a name and no text, and it adds a line
+        # to paths 2, 4 and 5.  A sample in the message, in the names of paths 1 and 3 and in the new line of paths 2, 4
+        # and 5 gives each of three legs two hits: leg 0 the message and path 3, leg 1 paths 1 and 4, and leg 2 paths 2
+        # and 5, each named as the scan with no --leg names it.  Each leg runs in a blobless clone of its own: it
+        # fetches the blobs of its own paths in one `git fetch`, and no other blob, and leg 0, which reads no blob,
+        # makes no fetch.
+        names, lines = [sample("aws-key") for _ in range(2)], [sample("slack-token") for _ in range(3)]
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        deleted, submodule = "a-%s.txt" % names[0], "c-%s" % names[1]
+        origin = Origin(root, {deleted: "a deleted file\n", "b.txt": "b's first line\n", "e.txt": "e's first line\n"})
+        os.remove(os.path.join(origin.src, deleted))
+        head = origin.commit("a change\n\nIt quotes %s here.\n" % sample("github-token"), {
+            "b.txt": "b's first line\n%s\n" % lines[0], "d.txt": "d's first line\n%s\n" % lines[1],
+            "e.txt": "e's first line\n%s\n" % lines[2]}, gitlinks={submodule: origin.base})
+        self.assertEqual(origin.places(head)[1], [deleted, "b.txt", submodule, "d.txt", "e.txt"])
+        aws, slack = "detector aws-key (secret)", "detector slack-token (secret)"
+        message, path1, path2, path3, path4, path5 = (("commit 1", "detector github-token (secret)"), ("path 1", aws),
+                                                      ("path 2 line 2", slack), ("path 3", aws),
+                                                      ("path 4 line 2", slack), ("path 5 line 2", slack))
+        whole = self.scan(HELD, "--public-only", "--commits", origin.base, head, cwd=origin.src)
+        self.assertEqual((whole.returncode, hits(whole.stdout)), (3, [message, path1, path2, path3, path4, path5]),
+                         whole.stdout + whole.stderr)
+        legs = ([message, path3], [path1, path4], [path2, path5])
+
+        def blob(commit, path):
+            return git(origin.src, "rev-parse", "%s:%s" % (commit, path))
+
+        # the blobs that the records of each path read: none for the deleted path 1 and the submodule path 3
+        reads = {1: set(), 2: {blob(origin.base, "b.txt"), blob(head, "b.txt")}, 3: set(), 4: {blob(head, "d.txt")},
+                 5: {blob(origin.base, "e.txt"), blob(head, "e.txt")}}
+        git(origin.bare, "config", "uploadpack.allowAnySHA1InWant", "true")
+        origin.publish(head)
+        for k, want in enumerate(legs):
+            with self.subTest(leg=k):
+                clone, trace = os.path.join(root, "leg-%d" % k), os.path.join(root, "trace-%d.json" % k)
+                git(root, "clone", "-q", "--no-checkout", "--filter=blob:none", "file://" + origin.bare, clone)
+                git(clone, "fetch", "-q", "origin", "refs/pull/7/head")
+                r = self.scan(HELD, "--public-only", "--commits", origin.base, head, "--leg", "%d/3" % k, cwd=clone,
+                              GIT_CONFIG_NOSYSTEM="1", GIT_TRACE2_EVENT=trace)
+                self.assertEqual((r.returncode, hits(r.stdout)), (3, want), r.stdout + r.stderr)
+                # --missing=print lists each object that the clone does not have, and fetches none of them
+                missing = {line[1:] for line in git(clone, "rev-list", "--objects", "--missing=print", head).split("\n")
+                           if line.startswith("?")}
+                own = set().union(*(reads[p] for p in reads if p % 3 == k))
+                other = set().union({blob(origin.base, deleted)}, *(reads[p] for p in reads if p % 3 != k))
+                self.assertEqual((own & missing, other - missing), (set(), set()))
+                self.assertEqual(fetches(trace), 1 if own else 0)
+
+    @unittest.skipIf(absent(PR_STEPS), absent(PR_STEPS))
+    def test_pr_steps_sh_passes_the_public_scan(self):
+        """`held_content_scan.py --public-only --files tools/oft/ci/pr-steps.sh` exits 0.  OSSV-664 R19, check C23:
+        a release carries tools/oft/ci/pr-steps.sh, so its stand-in values must match no public detector
+        (environment-password matched the ones from before #4801).  Negative control: OFT_PR_STEPS names another copy
+        of the file in place of this checkout's; the file from before #4801 exits 3, with four hits of
+        environment-password."""
+        r = self.scan(HELD, "--public-only", "--files", os.environ.get("OFT_PR_STEPS") or PR_STEPS)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
 @unittest.skipIf(GUARDS_ABSENT, GUARDS_ABSENT)
@@ -1963,6 +2311,15 @@ class PrivateWorkflowShape(unittest.TestCase):
                     self.assertFalse(self.runs(name, event, inputs, repository=PUBLIC))
                     self.assertEqual(self.runs(name, event, inputs),
                                      (name == "demonstrate") == bool(inputs.get("demonstrate_a_refusal")))
+
+    def test_the_scan_job_needs_find_and_runs_its_heads_two_at_a_time_and_one_failure_cancels_no_other(self):
+        """The scan job needs find, whose outputs its `if:` and its matrix read; its matrix is find's; it runs at most
+        2 heads' scans at a time; and a scan that fails cancels none of the other heads' scans. Restored from #3552's
+        deleted lines of WorkflowInvariants.test_one_scan_job_for_each_head_and_never_two_at_once_on_one_head."""
+        scan = self.jobs["scan"]
+        self.assertEqual(scan["needs"], "find")
+        self.assertEqual(scan["strategy"], {"fail-fast": False, "max-parallel": 2, "matrix": {
+            "include": "${{ fromJSON(needs.find.outputs.matrix) }}"}})
 
     def test_it_starts_on_the_ten_minute_schedule_and_by_hand_on_main_alone(self):
         on = self.workflow["on"]
@@ -2737,14 +3094,12 @@ class PrivateScanReads(PrivateScanHeads):
         self.verdicts(origin, clean, held, m, "gh-coloured-log")
 
     def test_one_changed_line_of_a_large_file_is_judged_as_git_judges_it(self):
-        # held-content.yml counts toward MAX_BYTES the text that a change adds (records_of), so it judges a change of
-        # one line in a file of 34 MiB.  The API mode stops before its first blob read when the blobs it reads, the
-        # old and the new together, are over MAX_BYTES, so it posts `error` on that change at every run.  Public #6 is
-        # such a pull request (measured 2026-11-18): its old and new blobs are 448.8 MiB, the largest is 4.1 MiB, and
-        # the text of git's records is 62.2 MiB, under MAX_BYTES.
+        # No mode caps the text that it judges, and the API mode reads both blobs of a changed file, the old and the
+        # new, as held-content.yml reads them with git.  So it judges a change of one line in a file of 34 MiB, whose
+        # two blobs are over 64 MiB together.
         m = mark(0)
         filler = "".join("filler line %07d %s\n" % (n, "x" * 1000) for n in range(34 * 1024))
-        self.assertGreater(2 * len(filler), load_scanner().MAX_BYTES)
+        self.assertGreater(2 * len(filler), 64 << 20)
         origin = self.repository({"data/big.txt": filler})
         git(origin.src, "checkout", "-q", "-B", "topic", origin.base)
         head = origin.commit("one line more", {"data/big.txt": filler + "a sample %s here\n" % m})
@@ -3300,9 +3655,8 @@ class PrivateErrors(PrivateErrorHeads):
     """Each way a scan of held-content-private.yml does not finish gets one head-fault comment with the fixed text of
     its cause, for each pull request on the head, and a later run with the same cause on that pull request and head
     writes nothing more: the first causes, a scan job that left no verdict, a scan job that GitHub stopped, and a
-    redirect.  The other causes are in PrivateErrorCauses and PrivateErrorReads, the text of more than MAX_BYTES is in
-    PrivateErrorCauses, the read that hangs is in PrivateErrorReads, and the verdicts that fail the grammar are in
-    PrivateErrorVerdicts."""
+    redirect.  The other causes are in PrivateErrorCauses and PrivateErrorReads, the read that hangs is in
+    PrivateErrorReads, and the verdicts that fail the grammar are in PrivateErrorVerdicts."""
 
     def test_each_cause_gets_one_head_fault_comment_once(self):
         # each fixed cause of a scan job, so a new cause fails this test until it is here
@@ -3359,19 +3713,21 @@ class PrivateErrors(PrivateErrorHeads):
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
 class PrivateErrorCauses(PrivateErrorHeads):
     """The next causes of a scan job that gets a head fault of fixed text, as PrivateErrors tests the first ones, and
-    the text of more than MAX_BYTES, which the scan reads whole before it stops."""
+    a change of more than 64 MiB of text, which gets no fault: the scan reads it whole and judges it."""
 
     def test_each_cause_gets_one_head_fault_comment_once_part_2(self):
         # the causes that follow those of PrivateErrors: each cause of self.causes() is run in one of the four parts
         scanner = load_scanner()
         self.each_cause(scanner, self.causes(scanner), range(4, 7))
 
-    def test_more_text_than_max_bytes_gets_error_once_after_the_blob_is_read(self):
-        # MAX_BYTES counts the text that a change introduces (records_of), as in held-content.yml, and not the size of
-        # its blobs.  So the scan reads the blob of a new file of a little more than 64 MiB, and then stops on its text.
-        scanner = load_scanner()
-        text = "".join("filler line %07d %s\n" % (n, "x" * 1000) for n in range(66 * 1024))
-        self.assertGreater(len(text) - text.count("\n"), scanner.MAX_BYTES)     # the text of its lines alone
+    def test_more_than_64_mib_of_text_gets_a_verdict(self):
+        # No cap stops the scan on the text that a change introduces, as none stops held-content.yml: the scan reads
+        # its records one at a time and keeps none.  So it reads the blob of a new file of a little more than 64 MiB,
+        # and a fresh sample on the last line of that file gets `failure`.
+        scanner, token = load_scanner(), sample("github-token")
+        filler = "".join("filler line %07d %s\n" % (n, "x" * 1000) for n in range(66 * 1024))
+        text = filler + "a sample %s here\n" % token
+        self.assertGreater(len(filler) - filler.count("\n"), 64 << 20)     # the text of its lines alone
         self.assertLess(len(text), scanner.MAX_BLOB)
         git(self.origin.src, "checkout", "-q", "-B", "large", self.origin.base)
         head = self.origin.commit("a large new file", {"data/big.txt": text})
@@ -3380,16 +3736,13 @@ class PrivateErrorCauses(PrivateErrorHeads):
         self.serve({"number": 7, "head": head})
         run = self.run_workflow()
         (scan,) = run.scans
-        self.assertEqual(verdict_of(scan), verdict_file(head, error(7, scanner.TOO_LARGE)), run.output())
-        self.assertIn("this change introduces more than %d bytes of text" % scanner.MAX_BYTES, run.output())
+        place = ("path 1 line %d" % (filler.count("\n") + 1), "detector github-token (secret)")
+        self.assertEqual(verdict_of(scan), verdict_file(head, failure(7, place)), run.output())
         self.assertEqual([c["endpoint"] for c in scan.calls if "/git/blobs/" in c["endpoint"]],
                          ["repos/%s/git/blobs/%s" % (PUBLIC, blob)])
         self.assertEqual(scan.step(API_SCAN)["status"], 0, run.output())
-        comment = fault_comment(run_url(run), [fault_line(7, head, scanner.TOO_LARGE)], NOT_AGAIN)
-        self.assertEqual(self.comments(), [comment])
-        # no later run scans that head again, and none writes the fault again
-        again = self.run_workflow()
-        self.assertEqual((again.scans, self.comments()), ([], [comment]), again.output())
+        self.assertEqual(self.comments(), [match_comment(run_url(run), [place_line(7, head, *place)])])
+        self.assertEqual(self.record(), [(head, 7, "match")])
 
 
 @unittest.skipIf(PRIVATE_ABSENT, PRIVATE_ABSENT)
@@ -3951,17 +4304,67 @@ class ApiReads(Private):
             return answer
 
         api.read = read
-        _records, _commits, paths = self.scanner.pull_request_records(api, "main", head)
+        records, _commits, paths = self.scanner.pull_request_records(api, "main", head)
+        collections.deque(records, maxlen=0)        # the scan reads the blobs as it reads the records, and keeps none
         old, new, one, two, three = (git(self.origin.src, "rev-parse", at) for at in (
             base + ":README.md", head + ":README.md", head + ":docs/1.txt", head + ":docs/2.txt", head + ":docs/3.txt"))
         self.assertEqual(paths, 5)
         self.assertEqual(reads, [(old, []), (new, []), (one, []), (two, [one]), (three, [one])])
         self.assertEqual(sorted(freed), sorted([old, new, one, two, three]))    # none is in memory after the scan
 
+    def test_the_search_of_the_paths_of_one_blob_stops_the_scan_when_the_time_is_out(self):
+        # Twelve paths hold one text, so the scan reads its blob once and keeps it for the later paths: no request comes
+        # between their records.  Each search of a detector takes a millisecond of the clock of the scan, as a search
+        # takes time, and the 10 seconds of the scan are out long before the last path.  The scan of pull request 7
+        # then stops with TIME before its next record, and pull request 8, on the same head, gets TIME too.
+        scanner, clock, checked, counts = self.scanner, self.clock, self.scanner.checked_detectors, []
+        text = "".join("line %d of the text that twelve paths hold\n" % n for n in range(100))
+        head = self.origin.commit("twelve paths of one text", {"docs/%02d.txt" % n: text for n in range(12)})
+        self.serve({"number": 7, "head": head}, {"number": 8, "head": head})
+
+        class Timed:
+            """The pattern of a detector, each of whose searches takes a millisecond of the clock of the scan."""
+
+            def __init__(self, rx):
+                self.rx = rx
+
+            def search(self, line):
+                clock.now += 0.001
+                return self.rx.search(line)
+
+        def checked_detectors(public_only):
+            detectors = checked(public_only)        # their self-test, which reads no clock
+            for detector in detectors:
+                detector.rx = Timed(detector.rx)
+            counts.append(len(detectors))
+            return detectors
+
+        with mock.patch.dict(os.environ, {"HELD_CONTENT_TIME_LIMIT": "10"}):
+            api = self.api()
+        verdict, out = os.path.join(self.root, "verdict.json"), io.StringIO()
+        with mock.patch.object(scanner, "GitHub", lambda repo: api), \
+                mock.patch.object(scanner, "checked_detectors", checked_detectors), contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(out):
+            status = scanner.scan_pull_requests(PUBLIC, head, [7, 8], verdict, True, False)
+        self.assertEqual(status, 0, out.getvalue())
+        with open(verdict) as f:
+            self.assertEqual(json.load(f), {"head": head, "state": "error", "demonstration": False, "pull_requests": [
+                {"number": 7, "state": "error", "fault": scanner.TIME},
+                {"number": 8, "state": "error", "fault": scanner.TIME}]}, out.getvalue())
+        self.assertIn("pull request 7 could not be judged: the scan ran past its time before it searched every "
+                      "record", out.getvalue())
+        # one read of the blob, and the search of one record at most after the end of the time
+        blob = git(self.origin.src, "rev-parse", head + ":docs/00.txt")
+        self.assertEqual([c["endpoint"] for c in gh_calls(self.gh) if "/git/blobs/" in c["endpoint"]],
+                         ["repos/%s/git/blobs/%s" % (PUBLIC, blob)])
+        (count,) = counts
+        self.assertLess(clock.now - api.end, count * 0.001)
+
     def test_records_of_reads_the_blobs_of_blob_reads_in_their_order(self):
         # fetch_blobs fetches the ids of blob_reads, and the API mode reads each of them once and keeps it until its
-        # last read.  So records_of reads those ids, in that order, and no other.
-        changes = [(b"added", None, b"blob-1"), (b"changed", b"blob-2", b"blob-3"), (b"deleted", b"blob-4", None),
+        # last read.  So records_of, as its records are read, reads those ids, in that order, and no other.  A None
+        # holds the place of a path of another leg of --commits --leg, and nothing of it is read.
+        changes = [(b"added", None, b"blob-1"), None, (b"changed", b"blob-2", b"blob-3"), (b"deleted", b"blob-4", None),
                    (b"a submodule, or a change of mode alone", None, None), (b"changed too", b"blob-3", b"blob-5")]
         reads = []
 
@@ -3971,7 +4374,7 @@ class ApiReads(Private):
             reads.append(oid)
             return b"a line of %s\n" % oid
 
-        self.scanner.records_of([b"a message"], changes, read)
+        collections.deque(self.scanner.records_of([b"a message"], changes, read), maxlen=0)
         self.assertEqual(reads, self.scanner.blob_reads(changes))
         self.assertEqual(reads, [b"blob-1", b"blob-2", b"blob-3", b"blob-3", b"blob-5"])
 
@@ -4194,11 +4597,12 @@ class ScannerArguments(Private):
                                           scanner.TOO_LARGE, scanner.INCOMPLETE, scanner.READ, scanner.TIME,
                                           scanner.PLANTED))
         self.assertEqual(len(set(scanner.FAULTS)), 9)
+        self.assertEqual(scanner.TOO_LARGE, "a file is over 100 MB")
         for fault in scanner.FAULTS:
             with self.subTest(fault=fault):
-                # a fixed text: no count, no time and no run in it but the two limits it names
+                # a fixed text: no count, no time and no run in it but the one limit that TOO_LARGE names
                 self.assertIsInstance(fault, str)
-                self.assertNotRegex(fault.replace("100 MB", "").replace("64 MiB", ""), r"\d")
+                self.assertNotRegex(fault.replace("100 MB", ""), r"\d")
         # Each cause that the scanner gives a stop, and each that it gives a stop with no cause, is a fault of FAULTS.
         # So a new cause fails this test until FAULTS names it.
         with open(self.path, encoding="utf-8") as f:
@@ -4318,8 +4722,10 @@ class PublicWorkflowInvariants(unittest.TestCase):
                 self.assertNotIn("pull_request_target", workflow["on"])
                 self.assertEqual(workflow["permissions"], {})
                 for job in workflow["jobs"].values():
-                    self.assertTrue(job["permissions"])
-                    self.assertEqual(set(job["permissions"].values()), {"read"})
+                    # each job names its permissions, and each is read; a job with none, such as held-content's
+                    # check, names {}
+                    self.assertIsInstance(job["permissions"], dict)
+                    self.assertLessEqual(set(job["permissions"].values()), {"read"})
                 with open(path, encoding="utf-8") as f:
                     text = f.read()
                 for refused in ("secrets.", "id-token"):
