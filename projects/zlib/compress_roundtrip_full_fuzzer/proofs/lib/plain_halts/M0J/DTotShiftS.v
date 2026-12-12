@@ -17,11 +17,11 @@
     and zs_totalout t' = zs_totalout t + d). *)
 
 From Stdlib Require Import ZArith Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Deflate.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DTotShiftC.
-Module DS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateState.
-Module SDfl := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.
+Module DS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateState.
+Module SDfl := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.
 
 Local Open Scope Z_scope.
 

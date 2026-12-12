@@ -17,8 +17,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSp
   InflateInvC InflateCall InflateResultR.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require Import IRealS.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require IRepS IRealSL IJunkRS IRealSPost.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import J1Frame I3Init I4bRun RtLoop RtGlueIface DhRt Z2Inst Z2Glue
-  Z2Junk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame asan_agrees.ZL2.I3Init asan_agrees.ZL2.I4bRun plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.DhRt asan_agrees.ZL2.Z2Inst asan_agrees.ZL2.Z2Glue
+  asan_agrees.ZL2.Z2Junk.
 Import ListNotations.
 Local Open Scope Z_scope.
 

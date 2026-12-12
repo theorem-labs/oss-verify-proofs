@@ -6,7 +6,7 @@
     strategy (the harness passes 0..255 each). *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

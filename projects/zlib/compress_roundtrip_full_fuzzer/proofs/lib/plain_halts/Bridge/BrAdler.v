@@ -18,7 +18,7 @@
     [GtAdlerChunk.ad_closed_is_adwf]). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require ZChecksum DeflateLz InflateState.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.ZChecksum asan_agrees.Z.DeflateLz asan_agrees.Z.InflateState.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Checksum.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts Require GtAdlerChunk.
 Import ListNotations.

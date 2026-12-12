@@ -15,6 +15,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_o
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require HarnessC AdapterC DriverC.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.UnpW.AsanW Require Import CLogicA.   (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_ATsafeProg () := KReplay.lz_vm "##@OI47Corelib4Init9Datatypes4list00!sF=prod!sF/7Numbers7BinNums1Z00I99OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libMasan_agrees_alloc_forced_only4Spec6Driver8diag_msg00C<!t6sUnpW5AsanW:ATsafeProg7CANSEC14Prog3TSJ!v<=unit00C!uv~r6s_diagC=!ur~!ur:5StdioAstderr_fprintf_ok!ufy!t<%<pieces_usageK!yo~!yo-1!uG~oB!uG&cannot_open!uM~!uM/2!uM~oA!uM&read_error!uL~!uL/3!{p~!{pB@!{p'write_okC46Stdlib5Lists4List6concat!wB~o:!wB&oom!w;~!w;/4!uE~o>!uE&too_big!uI~!uI/5!uI~o@!uI&short_hd!|'~!|'06!#4x~!#4x'fg_overru!#4x~!#4x-7".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -199,7 +201,8 @@ Proof. intros. unfold stderr_fwrite. apply TSJ_if; [apply stdio_write_ok| apply 
 
 (* [comment removed for export] *)
 Lemma s_diag_ok : forall Y v d, TSJ Y v (s_diag d).
-Proof. intros Y v d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_ok | apply stderr_fwrite_ok]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ATsafeProg ()) [] "##,`p%1p'2g0000S10g000Pp,1Pg0010S11O2O1Q11g001NS12Q12g0036S13g004nS14f3f2g005NS15p,2Stf0O2O4f0Q10Q11O1g0072S16f4f3g009>f0O1O3Q13Q14f4f3Q!s_&g00:g!sC$2O4ei205argv0pB0120f0O1!sx'Q!ss+<O!ss>>>!ss-14path!sr$1!sr9?f!sr>AT!sr+!sj,g00C<S17f2f1g00EGS18!vK%EbO2!sp+2f1!sp-GI!sl$Q16!s]&I1!sP:J\!sP&!t/$Q!t&'LD!t&<N1!sX8OY!sX<QH!v>&21dn0112200071012010121!s'$0!s#&!up$2i231v!s1$3i241Y!s1$4o").
+Qed.
 
 Lemma s_emit_ok : forall Y v z, TSJ Y v (s_emit get set z).
 Proof. intros. unfold s_emit. apply stdout_vprintf_ok. Qed.

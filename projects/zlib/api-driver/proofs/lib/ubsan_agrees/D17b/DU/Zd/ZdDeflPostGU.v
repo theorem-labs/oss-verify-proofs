@@ -30,6 +30,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require I
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require TreeModel.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DU.Zd Require Import ZdNormW.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZdDeflPostGU () := KReplay.lz_vm "##f8I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX?0C99OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees6Malloc<!s,%Blocks5block!t:>Z00I:!t:U8ZlibSpec6zmodel6ZIface5zstrm!syi<DeflateState=d!s3%_state00I!v>V2E18DSLayout7ds_ptrs00C;!spU4D17b2DU2Zd6ZdRepU7srep_at!w~W3Lib5Frame5wmonoC:!t`]5DUImg5psegsC<!sn]3Tr22Sp5ZRepU5zsrep!{925Logic2eq00C!x\s9ds_gzhead!v&\3D6U4DS6u<ds6u_scalars!sue;!su$arrays!ung9TreeM!s0$tree_lens!ukkwindowA!sue:!su$prev!sslhead!thmen!ssY!wT34Prog3blk!{9t;ds_self_!t'w=ds!x[&_!u2{prev!t'|head!t'xBds!y3$ing_bu!wCl!#;4%7arr_len!#5Vw!x>%!t%t7!x:&!t#x!#7XZ!t#@>!x21!#=Fh:dsk_ranges!#>?idsizesU!stlk_inv!stb;ZdDeflPostU=!#@0%_after!wlW!sz%7ZdNormW5normwC!#>S68eq_ind_r!xzt?set!x{0!u=eamap8!twg>!tw'ettersF!#@O$_!u$f!v1@:set!#33m!u<2A!u<-!t3&!zQa<!zQ,GU=!#@0%_!yb%!t$n;pend!s~'!v5uH!#=a&!xMw!t:2C!t:0!xX|J!#?#+!uK~!uK'E!t<2!uM|H!#@G&!wp~!wp+!t:0!uI}!#Ae&!uI~!uI+!t:0!uI|O!#C'1!uP~!uP'J!tA7!uWm!#DQ%3arr!#7=v!|M&!w[~rsD!{5$!wP~!wP&?!t6+!uA}!#<yz!uA3!#;s2!t1uK!zv/!uH~!uH&F!t=3!uO]!#BW0;normw_bytes".
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (*          step 1 (    speed, proof-only;          ) *)
 Open Scope Z_scope.
 
@@ -91,13 +93,7 @@ Lemma srep_at_after_n : forall (m m' : mem) L HA pv z ds S p gh z' X,
   ZdRepU.dsk_ranges X -> ZdRepU.dsizesU X -> ZdRepU.dsk_inv X S p ->
   ZdRepU.srep_at m' L HA pv z' (set_gzhead (normw X) (ds_gzhead ds)) S p gh.
 Proof.
-  intros m m' L HA pv z ds S p gh z' X SA WM ZS' GX SC AR TL WA PA HDA PBA
-         ESB EWB EPB EHB EBB LW LP LH LB RG SZ IV.
-  refine (srep_at_after m m' L HA pv z ds S p gh z' (normw X) SA WM ZS'
-            _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).
-  (*      speed (         ): the 21 independent premises (no shared evar) in sentences of 5 (one all: cost 5.7 s, 99.9% autorewrite) *)
-  1-5: postg_one X WA PBA. 1-5: postg_one X WA PBA. 1-5: postg_one X WA PBA. 1-5: postg_one X WA PBA.
-  all: postg_one X WA PBA.
+  ltac2:(KReplay.run1z (kr_t_ZdDeflPostGU ()) [] "##HTp%1p'2g0000S10g000SS11g0011S12Q!s%1g001VO1O1O1S13!s/%O1O1g002;S14Q10Q11Q!sA'pB1!s}$5Q15g002]Q14g003;!sA'g004IS16Q14Q16!s<'Q16g004gS17g006:S18!s9%7[Q16Q17Q18g008ef;f9f8f7f6f5f4f3f2O9g00:3g00;7f<f;O3g00<?f<f9f6f3O4g00=NS19!sw%=hS1:f3O1f5!sP$?CS1;f>!sz$4!sS$@RS1<f?f9!sH&A`S1=f6!ui$C8fAf:f7!s?$DGS1>fBf;f8!s6$ETS1?fCf<f9!s6$FafDf=f:O3Q19g00GnS1@g00I;S1Af;O1Q1Af@O1!sF$!v-$@!t3$JXS1Bf<O1Q1BfA!sF5L7S1Cf=O1Q1CfB!sF5MTS1Df>O1Q1DfC!sF5O1S1Ef?O1Q1EfD!sF+6g00PUS1F!s1%QhS1G!tm$2Q!s:$Q1GfEO1O2!sV'Q!sQ'SCS1H!tx$!sQ+HfF!sQ8T\S1I!u'$!sQ+IfG!sQ8V5S1J!u6$!sQ+JfH!sQ%g00WUS1KfD!uH$XfS1LfE!s2$Z4S1MfFfJfI!sN$[BfRfQfPfOfNfMfLfKfJfIfHg00\[S1NfGO1fFfEfDg00]cS1O!t9$:g00^AfGg00_bS1PQ1J!tv$1S1QO2S1RO1S1S!sQ$9Q16f0fJO3i201zpB0120S1TQ!sq'fGO1Q1TfCQ1Sg00`jfGQ1QO2O!t6&bTQ1RQ1PQ1G!t2'UO2S1V!uG$d0!sD$U!sV%!vA%:Q!u/%O1fIO3efBQ1;fQfKfJ!s?'4efAQ1<fQfK!s9'3ef@Q1=!sa+eg00eUfQfJfGf?O4f>Q1>fQ!sj,3ef=Q1?!s91g00fo!s[&<O4!u[$@Q1AQ!v1%W!s4$9Q1@f0Q1AfMO1O3i211b!v6$1S1X!sY+!v6%Xf;Q1Wg00hG!v6-AQ!uu&j3!uu2!t;%!u:&Q1AfL!tf$!s|$!{J%Q1B!t\&Y!s9,!{h+f0Q1B!tf'21o!tf$2S1Z!sh1!tk%Zf:Q1Yg00kZ!tk-B!tk'mH!tk2!tO-!tp+B!tp7C!tp&[!tp:C!tp%!tk'\!sc1!tk%\f9Q1[g00o1!tk-C!tk&10]!tk:C!tk-C!tk7D!tk&]!tk:D!tk1^!sc1!tk%^f8Q1]g012D!tk-D!tk'40!tk:D!tk-D!tk7E!tk&_!tk:E!tk1`!sc1!tk%`f7Q1_g015W!tk-E!tk'7J!tk:E!tk-E!tk,g0198S1aQ1UQ1a!#4v-f0O2S1b!#6@+M!#4o$i231a!tq$3f6Q1G!tH':G!~K5!sa&!tI+!#77-L!su%!v@%aQ1H!v;&c!tV-!tL+H!tL'!tG%S1d!s]+!v5%df5Q1cg01;l!v5-H!tk'=T!tk;H!tk6H!tk4I!tk&e!tk7I!tk3f!s]+!tk%ff4Q1eg01?7!tk-I!tk'@_!tk;I!tk6I!tk4J!tk&g!tk7J!tk3h!s]'QQ1hf3Q1gg01BB!tg-J!tg'D1!tg;J!tg6J!tg+f2Q1!#7b'1ef1Q1L!#7b-1E[fG!{Y%M!s>&fKfJO3eOTi242IV!t{$4i252SZ!s2$5i262RG!s2$6i272LB!s2$7i282LH!s2$8i292LP!s2$9i2:2LW!s2$:i2;3EB!sW%;i2<3EH!s3%<i2=3EP!s3%=i2>3EW!s3%>i2?3ES!s3%?i2@3PBA!s3$@i2A3HD!s3%Ai2B2P!s2%Bi2C2W!s2%Ci2D2TL!s2$Di2E2AR!s2$Ei2F2SC!s2$Fi2G2GX!s2$Gi2H3ZS'!s3$Hi2I2WM!s2$Ii2J2S!s{%Ji2K1!sV%Ki2L2z!sU%Li2M2gh!s2$Mi2N1p!s1$Ni2O1S!s1$Oi2P2ds!s2$!v=%0i2Q2pv!s2$Qi2R2H!t1%Ri2S1!u,%Si2T2m!t1%Ti2U1m!s1$Uo").
 Qed.
 
 (** ZdDeflPostU.srep_at_run with deflate_core_g gzh as the model of the run *)

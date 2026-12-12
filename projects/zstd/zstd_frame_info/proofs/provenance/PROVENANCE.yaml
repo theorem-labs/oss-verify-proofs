@@ -209,6 +209,9 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name a file of the fuzz target libreac/fuzz_boxreg
+    (projects/libreac/fuzz_boxreg/proofs/) in some other way than that'
   written_here:
   - ubsan_agrees
 flags:

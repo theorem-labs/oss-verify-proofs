@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs: generated for reac-pw/fuzz_pin image A by gen_ad2.py 8a509576b937 (the start-up tool set at tools) from this image's 50 collected hand-off states (lib/A/AB01.v), its atable (lib/A/AB12.v) and Tfib_owned_static (lib/A/AF0m.v), templates proofs/cgif/cgif_file_fuzzer/lib/A/AD2i.v / A/AD2j.v, module paths changed; rw window [0x9a000, 0x5f6000) = the atable's rw_lo .. img_hi *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD2i.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the stack layout's head size, argv and AT_RANDOM spellings and the entry checks taken at the run's CONFIG_RSEQ flag, in reac-pw/fuzz_segconf's form over libreac/fuzz_identity's, with this image's own values); launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* Read from: fuzz_pin.asan (reac-pw/fuzz_pin asan) sha256 3e4859aed23f78a6eb028120d664abda29bcb8a3bfdea5d6ee5b32b646de9d16; unstripped twin sha256 435309a6b12c4d3e09a8484ec253b5fab600e4f00c28694ac28db2fc7a4475ab *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_pin.lib.Reusable Require YZ00.
@@ -78,7 +79,7 @@ end.
    (the released 43 and 60 named the recorded states' variables; the start-up renumbering of
    A/AB01r.v moves them to 47 and 64; the run at the 16 GiB limit too: its computed states, mapped back
    by the inverse renumbering, differ from AB01_w.v's at no register (ZZPINDRVW0/1_D, build.log
-   300435-300673, 303345-303583 of a farm round)).  Every
+   300435-300673, 303345-303583 of a build-cluster round)).  Every
    computed state, at both CONFIG_RSEQ flags, holds [KRange (EVar 47) 1 4194303] and [EVar 64] at both canary
    cells of [IMG_REGIONS] (the [SOff CANARY_ATOM 0] chunks): [entry_check_all] checks it by computation
    (probe: lib/BudgetWit/AW/ZZ_pinstartW.v). *)

@@ -50,32 +50,32 @@ Ltac w3d_fs_shed :=
   repeat match goal with H : _ |- _ => clear H end.
 Ltac Zify.zify_pre_hook ::= w3d_fs_shed.
 (* ===== end fast-shadow insert ===== *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Bits.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  BwStream.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  ZBitsIn.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Huff.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  DeflateSpec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Bits.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.BwStream.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.ZBitsIn.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Huff.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.DeflateSpec.
 Require Import
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.Spec.PngModel.Inflate.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Inflate.
 Require Import
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.Spec.PngModel.InflateFast.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.InflateFast.
 Require Import
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.Spec.PngModel.InflateThy.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  ZBitsBridge.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.InflateThy.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.ZBitsBridge.
 Require Import
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.Spec.PngModel.DecodeBridge.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.W1Content.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.W2Stream.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.W3Trip.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.ZReproQ6P.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.DecodeBridge.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.W1Content.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.W2Stream.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.W3Trip.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZReproQ6P.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.A1StmtsV3.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.A1core.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.GtDecHsel.
@@ -88,7 +88,7 @@ Local Open Scope Z_scope.
    1.  Helpers.
    ========================================================================== *)
 
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.

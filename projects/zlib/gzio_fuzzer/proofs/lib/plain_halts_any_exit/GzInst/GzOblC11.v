@@ -15,6 +15,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzD Require Impo
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzC3 Require Import GzPrintf GzVsOf.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzC3 Require GzPf80 PGzPrintf PGzVprintf PGzVacate PMemmove BrVsnprintf.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_GzOblC11 () := KReplay.lz_vm "##veC99OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit4GzC39PGzPrintf;gzp!s/$_okI!s~_6GzInst4GzSt3GSt00C!suk4gptr!stg8GzModels3GDS!swrIS!v]g5GzEnv3gcl!v^b3GzD9DrvGzDefs5ggops!uhp;gm_strerror!zOe6GzVsOf6gvs_of!sv`1P8F_fpglue6FPP_gz!unp:gm_d_init2!s~p<!s~$deflate!u$vreset!xptd_param!yqq8!t#$end!u}ti!x#zi_in!x#yi!x#v8!s~$!v~c3GzH<GzStackTable=!s\$stack!}zc!u$35gm_cs!sytx!syh4GzSt5gadd!#:Cp6gm_zrd!szvi!}evtin!s|p9!s|%ou!{bw!t{wi!t{u:gm_dblocks!#3_t!s~m!#@C$4genv!sum6gframe!swm7gclient!sxm:g_env_law!vekObl<!~T%_!uto!s}+i!s}m!#5L$wr_okC:!zZhOblC113C11<gm_gzv!#K_$C47Corelib7Classes?Relation!s6&;reflexivityI!sT,Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z2le!t6EBPreOrder_R!t?&e!sw<;le_preorderK!w5_2Gz;GzContracts5gz_fn0II!szu0K!vZ?1!vx,4Init5Logic3and00!sA82eq!s@49Datatypes4bool!wW>3lebK!scA1!sc<6leb_le!w>v1K!ua;1!t<v2!szv3!szv4!szv5!szv6!szv7!szv8!szv9!szv:!szv;!szv<!szv=!szv>!szv?!szv@!szvA!szvB!szvC!szvD!szvE!szvF!szvG!szvH!szvJ!szvK!szvL!szvM!szvN!szvO!szvP!szvQ!szvR!szvS!szvT!szvU!szvV".
 Open Scope Z_scope.
 
 Section C11.
@@ -69,8 +71,7 @@ Qed.
 Lemma gm_gzprintf : gzprintf_stmt psegs gops gfuel gzio_pc stack_of gaddr gm_zrd gm_zri gm_d_tin gm_d_tout gm_i_tin
                       gm_i_tout gm_dblocks gm_iblocks genv gframe wr_ok.
 Proof.
-  eapply PGzPrintf.gzprintf_ok with (client := gclient).
-  all: first [ exact gm_gzvprintf | gm_whyp | solve [gm_num] ].
+  ltac2:(KReplay.run1z_chk (kr_t_GzOblC11 ()) [] "##Jwp%1p'2g0000g001Hg002Wg003eS10g0056S11g006Gg007Wp,4CE__Q10Q!s=$8hg00:Ag00;QO1g00<`!sI&!s4$>8g00?Rg00@jg00BC!sC/CY!s4/E1!s4/FKg00Gc!s9+O>p,5gfuelg00I9S12g00JUS13g00KhS14O2g00M;g00NJg00O^g00Q2g00RHg00S_g00U5g00VLg00Wdg00Y<!t,&p,4RN__!sh$ZKg00[\g00\n!sE6^Cg00_Zg00a1g00b@g00c^g00dLS15g00djS16g00eFQ15Q!s1$f;O3Q12Q13Q14g00f`O3S17O4g00h4S18Q18!sP%iHS19!sQ+f0O3O2f0!so$5g00ifg00jAS1:g00j[S1;g00k;S1<f1f0!tn$kXS1=O3Q16f2f1O2pB1000S1>Q16!sK%Q1:Q1;Q1<!sG%Q1=O3S1?!sO%Q1?Q16f3f2!sa'g00l8!s`%f1n20010!s#$12!s-%0i201mpB0120i211n!s1$1S1@!u,%Q1>pB1120!s+$1S1Af0Q!u[-g00lXO3S1Bg00ml!ti$=O2S1C!tw+!sU$B!ty&dO3i221HpB2122Q1@Q!sx6nFO3S1DQ!sk3D!sk,!sf@oZO3S1E!sf4E!sfI10nO3S1F!sf4F!sfJ2BO3S1G!sf4G!sfJ3VO3S1H!sf4H!sfJ4jO3S1I!sf4I!sfJ6>O3S1J!sf4J!sfJ7RO3S1K!sf4K!sfJ8fO3S1L!sf4L!sfJ::O3S1M!sf4M!sfJ;NO3S1N!sf4N!sfJ<bO3S1O!sf4O!sfJ>6O3S1P!sf4P!sfJ?JO3S1Q!sf4Q!sfJ@^O3S1R!sf4R!sfJB2O3S1S!sf4S!sfJC!~^$T!sf4T!sfJD!~^$U!sf4U!sfJE!~^$V!sf4V!sfJG!~^$W!sf4W!sfJH!~^$X!sf4X!sfJI!~^$Y!sf4Y!sfJK!~^$Z!sf4Z!sf@7!sV47!t>JLRO3S1[!sf4[!sfJMfO3S1\!sf4\!sfJO:O3S1]!sf4]!sfJPNO3S1^!sf4^!sfJQbO3S1_!sf4_!sfJS6O3S1`!sf4`!sfJTJO3S1a!sf4a!sfJU^O3S1b!sf4b!sfJW2O3S1c!sf4c!sfJXFO3S1d!sf4d!sfJYZO3S1e!sf4e!sfJZnO3S1f!sf4f!sfJ\BO3S1g!sf4g!sf3i231gn01123000V01!s$mi242cfpB0124OKo").
 Qed.
 
 (** Harness case 11 at the instance (GzTop's [ob_case11]). *)

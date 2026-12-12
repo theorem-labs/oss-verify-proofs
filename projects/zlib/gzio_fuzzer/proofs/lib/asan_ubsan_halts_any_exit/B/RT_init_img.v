@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/RT_init_img.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names and addresses changed; 8 of its 42 lines of code are new or changed and 52 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
@@ -9,6 +10,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import HandoffImage R_intalloc.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.World Require Import Tgt_gzio_fuzzer_both.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import AsanAcct AsanPlanImagesB.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RT_init_img () := KReplay.lz_vm "##,6K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1B<HandoffImage9seg_rw_ok!t%e3Lib6!s|$A5bsegsC56Stdlib6ZArith6BinInt1Z3add!uAg:R_intalloc3IAP!vv,7Numbers7BinNums1Z02!sD=8positive!sKI3!sKG1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 
@@ -42,10 +45,12 @@ Qed.
 
 Lemma seg_rw_IAP1 : seg_rw_ok bsegs (IAP + 8) 0x40000 = true.
 Proof.
-vm_compute. reflexivity. Qed.
+ltac2:(KReplay.run1z (kr_t_RT_init_img ()) [] "##%1p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003?g004Rg004og006BS12g006`S13Q!s%$g007EO1O1O1S14O1O2Q12Q!sD'!s%I4!sf%!s$>3Q11O3do").
+Qed.
 Lemma seg_rw_IAP2 : seg_rw_ok bsegs (IAP + 0x40040) 0xd80 = true.
 Proof.
 vm_compute. reflexivity. Qed.
 Lemma seg_rw_IAP3 : seg_rw_ok bsegs (IAP + 0x40dc0) 0x40248 = true.
 Proof.
-vm_compute. reflexivity. Qed.
+ltac2:(KReplay.run1z (kr_t_RT_init_img ()) [] "##%rp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003?g004Rg004og006BS12g006`S13Q!s%1g007jS14Q!s%&3!s/-!sO4EO1!s$,S15!s5/!s$22Q12!se-4!s/=!sl?3Q11O3do").
+Qed.

@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
+(* Modified by Theorem Labs, 2026-12: module paths changed to the copies that stay in other statement libraries of this fuzz target. *)
 (* the shared part (everything above the image lines) restated at rocq-linux-process-semantics .
    At a run reads every step against [run_segments segs inp sp mbase = segs ++ vdso_segments ...]
    (Run.v l.328) and starts from [with_vdso (vdso_run_init (ed_vdso draw)) (init_model ...)] (Run.v l.1435).
@@ -18,9 +19,9 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Sem DecodeC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import PropExec MState Frame Exec ITree Nodes RegsEquiv FP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import ITreeFO RegsEquivFO.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.FO Require Import FOCore.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.PropExec asan_agrees.Lib.MState asan_agrees.Lib.Frame asan_agrees.Lib.Exec asan_agrees.Lib.ITree asan_agrees.Lib.Nodes plain_halts.Lib.RegsEquiv asan_agrees.Lib.FP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.ITreeFO plain_halts.Lib.RegsEquivFO.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.FO.FOCore.
 Import ListNotations.
 Open Scope bv_scope.
 

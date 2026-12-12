@@ -15,8 +15,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzP Require GzCall.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import ZIface InflateState.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require InflateIeq.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.PropExec.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.E1 Require MemRel.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.PropExec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.E1.MemRel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.J6S Require ISLayout.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzI Require Import IRepS.
 Import ListNotations.
@@ -25,7 +25,7 @@ Local Open Scope Z_scope.
 Local Notation mem := (word -> option byte).
 
 Section K.
-Context {fx : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.PropExec.FPState}.
+Context {fx : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.PropExec.FPState}.
 
 (** outside [0, A) and [A + n, A + n + 2^64) is inside [A, A + n) *)
 Definition fr_on (A n : Z) : MemRel.franges := [(0, A); (A + n, 2 ^ 64)].

@@ -15,6 +15,8 @@
  *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Spec Require Import Prelim Malloc MI_Inv MI_Cnt LB_Tables LB_Inv LB_Sum LB_StmtA LB_Raw LB_PCaps LB_Proph.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_CapsD () := KReplay.lz_vm "##+^K47Corelib4Init5Logic2eq01I!s@19Datatypes4list00!sF,7Numbers7BinNums1Z00K!sdA2K!sd?!sD>8positive03!sKG1!sKG2!t{B!v%3!vC,0C!s@+5Lists7ListDef3mapC99OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees7DslSpec5CapsD6minreq!soW4Spec9LB_Tables7classes".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -54,7 +56,8 @@ Lemma minreq_table : map minreq classes =
   [1; 13; 29; 45; 61; 77; 93; 109; 125; 141; 157; 189; 237; 285; 317; 397; 493; 573; 669; 797; 1005; 1149; 1341; 1629;
    2029; 2333; 2717; 3261; 4077; 4669; 5437; 6541; 8173; 9341; 10909; 13085; 16365; 18701; 21821; 26189; 32749; 37437; 43677;
    52413; 65517; 74877; 87357; 104829].
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CapsD ()) [] "##>tp%1g0000g000JS1!s-$jS11O1g001HS12Q1!s1$hS13g002FS14O1Q!s>$Q!s9%kS15g003PS16Q15Q14O1O1S17O1S18!sS-!sC$!sI%!sL,9!s,%:!sN<6!sQ+;O1S1<O1O1!sS99O1S1=!sR%>!sv?!sy,?O1S1@O1S1A!s~=<O1S1B!sF=8!sA%!sC9=O1S1C!t<%D!tc??!sj%S1E!ss=AO1S1F!sF=B!tX?:!sC?EO1S1G!sF=F!sc?!vt+!xa$H!sO%S1I!sX=>!su?GO1S1J!t=@!t@+!y&$K!st'S1L!s]=I!tB?D!sC?J!sC?LO!v8A!s2+HO1S1M!sT'S1N!s]@!s/%CO1S1O!sZ'O!v/F6Q1@!t-%P!t9,Q!sbI5Q!vi%S1R!sb,S!sb=N!tcB!s/%OO1S1TO!u:BQO1S1U!sF=S!t:E!u;+!w'&S1V!s/'W!tvFTO1S1X!tvCU!tVB!vk/!vd$S1Y!sY'S1Z!sb=WO!uWD5Q1XO1S1[O!tsB!v-/!s8%!x{-\!sdCZ!t%H5Q!v}%S1]O!t]H5Q1[O1S1^!sUF!s%%!tx+S1_!sUC!tc+Y!t,/S1`!t6F!u7+S1aO!u<E!u70!sR9_!sC?`!sC?!tO&O1g0045Q11O1O3!s$~3O3S1bO2g004UQ10Q!#>;%4o!ti$1g005Kg006TO4Q1bO3do").
+Qed.
 
 Lemma PHI_Pdsl_eq : PHI Pdsl = 557488128.
 Proof.

@@ -23,8 +23,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z Require DeflateState DeflateLz Deflate DeflateSafe
   RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI5b.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate Checksum BuildChain.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require ZRepro SwTally ZRTreeFacts ZRTreeState RtGzJ RtGzK.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.BuildChain.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro plain_halts.SwTally plain_halts.ZRTreeFacts plain_halts.ZRTreeState plain_halts.RtGzJ plain_halts.RtGzK.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge Require Import IRelArr IRelDefl S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge Require BrCrc.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge.DMatch Require Import DMatchDefs.
@@ -32,13 +32,13 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge
 Import ListNotations.
 (* [fb14]                     rt_gz_call_eq is ZRepro's RT one-shot by definition, so it stays on RT's own deflate
    (a NEW alias name, so importers keep RD); its consumers meet the 1.4 twin through the off-arm transfer *)
-Module RDr131 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.
+Module RDr131 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
 Module SI5b := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.RefDeflSafeI5b.
 Module ZD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.Deflate.
-Module RK2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.RtGzK.
+Module RK2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.
 
 (* ------------------------------------------------------------------------- *)
 (* 1.  The two entry states                                                  *)

@@ -21,6 +21,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require Import PropExec SeqExec FuzzZ FuzzCk FuzzMem.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.cks Require Import CkTables CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_FuzzCrcLib () := KReplay.lz_vm "##%RI47Corelib7Numbers7BinNums1Z00K!sD+4Init5Logic2eq01C89OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees:FuzzCrcLib6mlaneYC56Stdlib6ZArith6BinInt1Z4lxor!t2W5FuzzZ4sx32".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -153,7 +155,8 @@ Definition bT3 (y : Z) : Z := sx32 (btab 3 (Z.shiftr (y mod two32) 24)).
 Definition mlaneY (y : Z) : Z := Z.lxor (Z.lxor (bT3 y) (bT2 y)) (Z.lxor (bT1 y) (bT0 y)).
 
 Lemma mlane_Y : forall x w, mlane x w = mlaneY (Z.lxor (sx32 w) x).
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_FuzzCrcLib ()) [] "###rp%1p'2g0000S10Q10g000N!s-&hg001ng002Lf0O1f1O2O1O2i201wpB0120i211x!s1$1o").
+Qed.
 
 Lemma sx32_range' : forall x, 0 <= x < two32 -> 0 <= sx32 x < two64.
 Proof. exact sx32_range. Qed.

@@ -12,9 +12,9 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch Require Import DMatchDefsG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2 DEmitIfaceG.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Deflate DeflateSafe RefDeflSafeI1 RefDeflSafeI2
-  RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2
+  asan_agrees.Z.RefDeflSafeI5b.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl IRelCall IRelCallC IRelCallR2 IRelCallL0
   IRelParamsF2.
@@ -37,9 +37,9 @@ Module MEG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_hal
 Module MEGz := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch.MEntryGz.
 Module MZ := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W.RtM0DZero.
 Module MZG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W.RtM0DZeroG.
-Module TI1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI1.
-Module TI2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI2.
-Module TSf := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateSafe.
+Module TI1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI1.
+Module TI2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI2.
+Module TSf := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateSafe.
 Module DJ6G := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DJunk6G.
 Module DI6G := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.
 

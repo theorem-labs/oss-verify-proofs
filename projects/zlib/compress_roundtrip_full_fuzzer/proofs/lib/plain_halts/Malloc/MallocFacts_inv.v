@@ -2,14 +2,14 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Geom MI_Ext
-  MI_WFree2 MI_WNtf2 MI_TF2 MI_WSlot MI_WMalloc MI_Sim MI_Contracts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Malloc Require Import MallocRep MallocTree MallocBlocks.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl plain_halts.Spec.KInv plain_halts.Spec.MI_Tree plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Geom plain_halts.Spec.MI_Ext
+  plain_halts.Spec.MI_WFree2 plain_halts.Spec.MI_WNtf2 plain_halts.Spec.MI_TF2 plain_halts.Spec.MI_WSlot plain_halts.Spec.MI_WMalloc plain_halts.Spec.MI_Sim plain_halts.Spec.MI_Contracts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Malloc.MallocRep plain_halts.Malloc.MallocTree plain_halts.Malloc.MallocBlocks.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Malloc Require Import CeilWin.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Malloc.CeilWin.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Ltac std_lia__ := lia.

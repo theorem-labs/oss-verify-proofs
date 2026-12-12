@@ -26,8 +26,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Re
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import PropExec MState Mem Frame Cells Step Arr Exec ITree.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Prelim Canon Stdio Prog.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Monad.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.MonadX.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.ITreeLeaf.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib.MonadX.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib.ITreeLeaf.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Decode.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Driver.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Driver_rt.
@@ -87,7 +87,7 @@ Lemma implM_getb : forall {B} (f : PState -> SM.M PState B) (s : PState) Q ms,
 Proof. intros B f s Q ms H. exact H. Qed.
 
 Lemma msys_leaf : forall {A} (n : node) (dec : resp -> option A) (s : PState) a s',
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.ITreeLeaf.tleaf ((SM.msys n dec) s) (Ok (a, s')) -> exists rsp, dec rsp = Some a /\ s' = s.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib.ITreeLeaf.tleaf ((SM.msys n dec) s) (Ok (a, s')) -> exists rsp, dec rsp = Some a /\ s' = s.
 Proof.
   intros A n dec s a s' H. unfold SM.msys, enode in H. cbn in H. destruct H as [rsp H]. exists rsp.
   destruct (dec rsp); cbn in H; inversion H; subst; auto.
@@ -326,7 +326,7 @@ Proof using AF AF_DRV FPR READ MCPY VARGV OUT_loc ERR_loc XENV_loc LIB_loc IO_im
   unfold rd_read_part. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Driver.rd_cap OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Driver.rd_buf OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Driver.rd_content].
   apply implM_getb. cbv beta.
   eapply SM.implM_bind.
-  { apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.ITreeLeaf.implM_reach.
+  { apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib.ITreeLeaf.implM_reach.
     exact (READ Σ (Z_to_bv 64 (symaddr (Symbols.Asan.s_main + 0xe8)%Z)) (Z_to_bv 64 (usp - 80)) gp (Z_to_bv 64 TP_A) t0 t1 t2 (Z_to_bv 64 2) (Z_to_bv 64 (paddr q))
              (Z_to_bv 64 fd) (Z_to_bv 64 g_read_stage) (Z_to_bv 64 count) a3 a4 a5 a6 a7 (Z_to_bv 64 path) (Z_to_bv 64 len)
              (Z_to_bv 64 fd) (Z_to_bv 64 cap) (Z_to_bv 64 g_read_stage) s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc m s fd count lo
@@ -1306,7 +1306,7 @@ Proof using AF AF_DRV FPR READ MCPY VARGV OUT_loc ERR_loc XENV_loc LIB_loc IO_im
   assert (ERRT : exists v, rw_cells asegs m (errno_cell (Z_to_bv 64 TP_A)) [C4 v]) by (exists ev; rewrite errno_A; exact ERRN0).
   unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Driver_rt.read_all. rewrite map_z8_unsigned.
   eapply SM.implM_bind.
-  { apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.ITreeLeaf.implM_reach.
+  { apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib.ITreeLeaf.implM_reach.
     exact (OPN Σ (Z_to_bv 64 RET_OPEN) (Z_to_bv 64 (usp - 80)) gp (Z_to_bv 64 TP_A) t0 t1 t2 (Z_to_bv 64 2) s1
              (Z_to_bv 64 path) (Z_to_bv 64 0) a2 a3 a4 a5 a6 a7 (Z_to_bv 64 path) s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6
              F fc m s path (path_b argvb) lo eq_refl eq_refl HB NZ ltac:(rewrite EU; exact ST0) ltac:(rewrite EU; ul)

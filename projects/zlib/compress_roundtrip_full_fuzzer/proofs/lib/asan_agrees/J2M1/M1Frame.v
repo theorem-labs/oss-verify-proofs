@@ -5,14 +5,14 @@
    - the entry drain [flush_pending] (a [bwo_eq] step, M1Fold.flush_pending_bwo).
    An open state's writer is well-formed ([m1_open_wf]: the event chain from the header keeps it so). *)
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwStep SwDrain
-  G3DynA G3DynB G3Event G5Body ZREmitShell ZREmitBody ZREmitBytes Gap7Strict ZRStrictSupply
-  ZRTreeState DfArm RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1Fold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain
+  plain_halts.G3DynA plain_halts.G3DynB plain_halts.G3Event plain_halts.G5Body plain_halts.ZREmitShell plain_halts.ZREmitBody plain_halts.ZREmitBytes plain_halts.Gap7Strict plain_halts.ZRStrictSupply
+  plain_halts.ZRTreeState plain_halts.DfArm plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Fold.
 Import ListNotations.
 Import SymbolIdDeclIface.
 Unset Lia Cache.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/ItRep.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -20,6 +21,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import ItShape.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import ItTable.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import ItProof.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_ItRep () := KReplay.lz_vm "##B:I47Corelib4Init9Datatypes4prod00!sF,7Numbers7BinNums1Z00C46Stdlib5Lists4List2InC99OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit1Z6ItDefs<trips_writes!syi2NZ!ug25Logic3an!ub0!sA-2ex00C5!u^&6ZArith6BinInt1Z2leK!v@?1!s`>t!uJi;trip!vDi7ItCover?In_!wC0!xU'9micromega;ZifyClasses7rew_iff!v^:q!vx4!y|,3nat00C!sE;6lengthK!se@2!sEA!wI=6of_nat!x/@2!sD=8positive!sKI3!vdB5mkrelC!vb77iff_sym!u@34Znat5Nat2Z7inj_iffK!wJ;1!sc>9is_nonneg!vJ<>pow_po!sN+!zyh4MAXL!tA<3pow!yi84True!}K>:pow!tv&!y1<4list01I!wZ5:ZM!we,!t#$!uV$!{'>!sr%0K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op203!spE!#33<!ur%1!sF<6option02!v{<8B!uI&C!yl@CZ!sT$Checker_sou!wX?bool00K!sFA1!t@A=!t@0C!zH<4f!y35!#3H%or00!#:Nifill!#=lo;link!sx&!#5V9x!xG4!#>7,1!#;}i>!#;}%!tY&".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -291,9 +294,8 @@ Variable table : Z.
   Lemma In_trips_cases : forall p, In p (trips_writes NZ) ->
     exists k, 0 <= k < NZ /\ (In p (fill_writes k) \/ In p (link_writes k)).
   Proof.
-    intros p Hin. apply (In_trips_writes wl ll root ty table HW HL Hroot HM1 HK NZ p ltac:(lia)) in Hin as [k [Hk Hin]].
-    exists k. split; [exact Hk|]. apply (In_trip_writes wl ll root ty table HW HL Hroot HM1 HK). exact Hin.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ItRep ()) [] "##GIp%1p'2g0000g000PS10Q10O2S11g000nS12Q11f0g001Ep,2wlp,2llp,4rootp,2typ,5tableg002XS13!sL$O1O6S14O3g003aS15Q!so%1Q!s;&4<S16Q!t<$Q15Q15g004VS17g0052S18f0O2g005PS19f0Q!s~,2O2S1:!sv&3g005lS1;!tjAf0O6S1<O3O2i201kpB012!u]$=pB1000S1>Q!t^0!t/'2Q!s]%!sX'!s=,4O3S1?!se%Q1?!se94!se0S1@O2!sX%g007>!u'Ap,2HWp,2HLp,5H!sE%3HM1p,2HK!v/,f1g008Ug009<S1Ag009VS1Bg00:5Q10!sL%2S1Cg00:US1DQ!s%Og00;4O1!s$AS1EO3Q1AQ10g00;SS1FQ1CO1S1Gg00<3S1Hg00<QS1IQ!s%'g00=6S1J!sl/KO3S1Lg00=[Q1B!vj$AQ1BO1Q1F!t,%O1!s?$Bg00>@!s9%Q1Ff1!sI$f0O1!tV&Bf1f0!z#$>]!s1$2O3i211y!wO$1i221x!s1$2Q1CQ!tu$?@S1M!sv$GO2Q1EQ1KQ!s7&KO2O<!wP$O4Q!to$?Z!uW$Q17Q18!sX$g00@?Q1H!uT$!uL$S1Ng00@gS1O!zz+Q19!sW$NO2!sb'!sC3g00B2Q1N!s@/S1P!yO'!z/'7!sn'S1Qg00BOS1Rg00Bk!sa0f1O3pB0000i232Ha!uj$3Q1QQ1R!sj'!t%/!sC$0g00COg00CoS1SO1g00D[Q!s0&E;Q10f1!ug$EY!wY$g00F7g00F[S1T!s8'GFS1Ug00GeS1VQ1Vg00HES1Wg00HeS1XQ!sQ&Q1UQ!sG$Q!sB$IIS1Y!tQ%J4S1Z!wF$H!vp%2g00JWS1[g00K>!s@$JO2S1\O4g00KaS1]O7g00LAQ1VO1Q!t39Q!t-$Q!t%&8O2Q1[Q1\O4Q1]O7O8g00Lc!s_,W!tE$MEf0f2Q1Mg00N7S1^g00NWS1_O2!z-$^g00O7f0f2O2Q1_O3dg00Oc!t1%f1O3O4i244__ffpB2124i258__varmap!s8$5i265__wit!s5$6i274__x1!wx$7!so$7!v$'f0!yU'f!y3$`!x--7!#6'-p,2NPO2i287__arith!t'$8i296__sat2!s6$9i2:!s6%3!s6$:i2;4cstr!s4$;i2<3HL0!s3$<O=f1n20010!s#$12!s-%0Q1>f0!}?%=!#5b&@!#5k1g00PBS1a!#5s%5g00P\S1b!#7cFcO3!s]-QnS1d!s]&!sX85S1eO3O2!#7`+f!#7C36!#7C%!#9w$Q1`Q19f1!#9a0!sQ&7Q!#9YC1O6S1fO3!#8W3!ue'9Q!u;-9Q!tn75!xD&!tc$9f3!tZ8:!tZE4O6O3g00S@!tY9<!tY/<!tY2!w#$SZ!t\,5!t\%5!t\3!st';Q!x1D5O6!t>+;Q!x%?5O5O3O2f1!u,$1Q!#>y'0Q!v|%!tD'1!tDE2!tD-1!tD@2!tD%!#>K&g!t5,0!t5E1!t5-0!t5@1!t5%!ta,;!u8GS1h!#8D&h!tg,2!tgE3!tg-2!tg@3!uv/g00T5!t%A!#@&?f1f0O<!#3,8i2=1p!y~$=!z+%!xU'gpB1!s;$1120f0f6f<f1O3i2>1HpB212>O4O4i2?3Hin!sa$?i2@2H!#CR$@!#={$!t@0!s/&!sF$>!{A&!sL6122!sL$212?!t7%!t+%!ts%o").
+Qed.
 
   Lemma here_bits : forall k, 0 <= k < NZ -> code_bits (here k) = len_at k - drop k.
   Proof.

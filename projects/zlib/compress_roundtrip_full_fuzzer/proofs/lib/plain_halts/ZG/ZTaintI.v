@@ -2,10 +2,10 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface InflateState Inftrees InflateFast InflateArms Inflate ModelRel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefZApi RefInflateRel RefUpdWin1 RefInflateInit1 RefInflateInit_run RefInflate_runA.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefInflateSafeD RefInflateSafeS2 RefInflateSafeS3.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InflateCall HarnessSmall ZApiInst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.InflateState asan_agrees.Z.Inftrees asan_agrees.Z.InflateFast asan_agrees.Z.InflateArms asan_agrees.Z.Inflate asan_agrees.Z.ModelRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefZApi asan_agrees.Z.RefInflateRel asan_agrees.Z.RefUpdWin1 asan_agrees.Z.RefInflateInit1 asan_agrees.Z.RefInflateInit_run asan_agrees.Z.RefInflate_runA.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefInflateSafeD asan_agrees.Z.RefInflateSafeS2 asan_agrees.Z.RefInflateSafeS3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InflateCall asan_agrees.Z.HarnessSmall asan_agrees.Z.ZApiInst.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG Require Import RefInflateEqD RefInflateEqA2 RefInflateEqF RefInflateEqS RefInflateEqU.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG Require Import InflateFrameIn.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

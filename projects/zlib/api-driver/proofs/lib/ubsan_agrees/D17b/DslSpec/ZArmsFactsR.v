@@ -15,6 +15,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Spec Require Import Preli
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Import KitFacts. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Import ArmSpec. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Import RSimD. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DslSpec Require Import EquivD. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Import ZLogFacts. From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Import ZLiftFacts.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DslSpec Require Export ZArmsD.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZArmsFactsR () := KReplay.lz_vm "##5[I47Corelib7Numbers7BinNums1Z00!sD,4Init9Datatypes6option00I89OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees7DslZlib4zobj00C9!siYSpec5RSimD3RSD!tW_2zt!ub>4unit!tua8DslMonad2MD!sncPrimD3retK!u#A1!t7_6ZArmsD:zkillD_def!stninf!w3=list!y&g8RSD_ret'I:!sqU8Zlib!u0$zmodel6ZIface5zstrm00!syg<DeflateState=d!s3%_state00C;!t/U4D17b!uz';!w8$FactsR5LiftR<!x9,_R!u7hIn!u7-in!u7~!u70inf_R!|ScZlibD7z_!sy$".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -326,7 +328,8 @@ Qed.
 (** the concrete kill dispatcher (closed, so it applies at any CapLaws instance: the room chain's RSimD.CAPr frame) *)
 Lemma killD_RG kind p n :
   RSD (z_killD (zkillD_def malloc1 free1) (zkillD_inf malloc1 free1) kind p n) (z_killD (zkillD_def malloc2 free2) (zkillD_inf malloc2 free2) kind p n).
-Proof. unfold z_killD. destruct p as [[bs|bs|z ds|z st]|]; first [apply zkillD_def_R| apply zkillD_inf_R| apply RSD_ret']. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ZArmsFactsR ()) [] "##57p%1p'2g0000S10g000NS11g0010S12O1Q10Q11Q12g0023S13p,2S1p,2S2p,2P1p,2P2p,5step1!s-&2p,4Phi1!s,%2p,2RXp,3CAPg0039S14!sv%4:S15!t++4ZS16!t+'P1Q!sL$Q15O5S17f0!s3$7f0g005bS18!sP6g006kS19O6S1:Q1:g007KS1;!sQ,p,7malloc1p,5free1f1f0O6g008YS1<!sPEi202z0i212bsi221zi232dsi242stn01120000410121!s'$20122123!s-&4S1=Q1:i251pn101125000210!s_$!v'%Q!u~%!w#$2!u~0>!u~&!s-$8!sK6Q!ut%?Q1?Q!uo%!sG%!uE+2!uE&2!uE%Q!uj%!sKA!uMI@Q1?!uH5O?f!uI%2Q!yRb!uZ-=Q1@O?!xz$9gQ10O1g00:G!t,k9O>S1ApB0121f0O1S1BQ1Bg00;RS1Cg00<eg00>F!v<$2!sN$3!s+$!vN%2Q!sK$?fg00AG!sK-4!sK/!vs$201!vs?!sV$0f0O1Q1Ai261o!w#%601021!sf$0!vulg00BgS1D!|g/!|I@O4Q!|@AO4f!uc%7Q!s}%!zk'!zW@!s}+!sG=!s}'O?ei271n!vF$7!s+$5i284kind!s4$8o").
+Qed.
 End LiftR.
 
 (** J3 (e): the budgeted atom at the PState instance (no cap, room is free: EquivD.CL_P): the lockstep of an entry point

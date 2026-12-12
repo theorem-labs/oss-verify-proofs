@@ -16,6 +16,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Requ
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.D6P Require Import DeflSlow6_2p DeflSlow6_Mp.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.D6P Require Import FillWin6Ap DeflBlkApi6p.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require LiaFastL.   (*                     step 3: LAST import, text-local *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_DeflFast6p_M () := KReplay.lz_vm "##<xI:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init5Logic8eq_ind_rI!sD19Datatypes4prod00!u8l:!u8&Blk8loop_out!u1/!tM3bool00C56Stdlib6ZArith6BinInt1Z3ltbC!v|x<ds_lookahead!t1y=MIN_LOOKAHEAD!t2l9!t2&Lz;fill_windowC!w%<andb!w#=eq!w#m6ZIface:Z_NO_FLUSHK!z6A1K!z6~t03K!w:vblock!}J&1K!}J?!uT~out02!w~l=DeflFastModel7p1_specI!#3X62eq00C;!tGZ4D17b3D6P<!t@'6p_M3FXG6f_body!#3/;6option!#5>3!sH,3sndK!seC1!sHD2!t/=fst!upyrestK!w4;1!tBv5p1_eqC!z]vA!#:S&fast!xA$!zdzD!t74_eq".
 #[local] Ltac Stdlib.micromega.Lia.lia ::= LiaFastL.lia_fast.   (*                     step 3 *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (*                     step 1 *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -214,10 +216,7 @@ Qed.
 
 Lemma f_body_eq : forall s flush, deflate_fast_body s flush = f_body s flush.
 Proof using .
-  intros s flush. rewrite DeflFastModel.deflate_fast_body_eq. unfold f_body, st_fill.
-  destruct (ds_lookahead s <? MIN_LOOKAHEAD).
-  - destruct (_ && _); [reflexivity|]. destruct (_ =? 0); [reflexivity|]. cbn [fst snd]. apply p1_eq.
-  - cbn [fst snd]. apply p1_eq.
+  ltac2:(KReplay.run1z (kr_t_DeflFast6p_M ()) [] "##C]p%1p'2g0000S10g001Vg0024g002RS11Q!s;$32S12O2S13g004QS14Q!s1$51S15g005NS16f1O1g0071S17O2S18g008US19f1O1Q10Q!s\':4S1:Q15Q16f0O1Q17O2g00:RS1;f1g00:oS1<O2S1=!s?$<JS1>!sg$2f0g00<jS1?g00>IS1@O1O4!t$%Q1;!sx&g00?jS1AO2Q!s_0@HS1BO4g00AgS1Cf0O1n010!s#$20000!s41i202s1pB2120Q1Cf1!sU3S1D!uH%CFS1EQ13!t4$C`S1Ff2f1O2O3i211ppB0121Q18!tw$4Q!sR$!u'%f!v5&Q!v0'Q19f3O1O1S1G!v8$Q1;f2Q1<O!wG$H!uH+!sO&Q1?Q!u|4GQ1AO2S1I!sT5BO4Q1C!t4+!uv?Q1Cf3!sI3g00E:S1J!sz$3g00E\S1K!t3$JQ12O1!tU$1!s7-O2S1L!u^&LQ!u8,!sU'!tX$g00F9S1M!s}$!uH&2S1NO4S1O!sa'I!sa8Q!s\&BO2S1PO4!t-<[S1Q!t`%4!umA!sf/f3Q!s\+S1R!sQ-100S1SO3!w&+g00G=S1T!v'3Lf!s-&!xS04!xS%U!xS+3!xS&!u654O1Q!v%%V!so';Q1U!xS&W!sW:PO4S1X!sC:!uI,Y!{:3Z!v,@4Q!vc7100O3f0!|j$GZS1[Q!u}2SO3O1i221xi231on10112200021112301O!{q$!v>-2O1!~z&Q1=O2!|I9!{D-4!{r7W!sI5!{g,!wH&\!x{A!{P&Q!{K5!{;$VQ!vO3S1]!y'-Q!x~:!w\35!xR&!xO-6!s>&O1Q!#4z-!sZ2!xU$^!sC:!xU,_!u\?!x&%Q!w}5]O3O1!ws9g00I4S1`!v:$!vC:O!v#>V!tC<O!tC3012300O2!~`$!xuB5!xR15!#5;4!xAD^Q!vL3S1a!xAV6!we&!s@:!#4:8!v4<a!v4:!uw$!wL@X!u2>^!t><X!wL;g00INS1b!|Q+!wT'\!tP<Y!tP>_!tP<Y!uh;ei241bn011240102010!#==$4!s:7Q1bf2!tt,C!s3%!tx:!#5B/2!|O/c!u:>R!u:<c!u:<!ty9!tr%DQ1Ff1f0O2O3eg00Jg!s4%g00LM!s?&6i255flushpB0125i261s!s1$6o").
 Qed.
 
 Lemma floop_step : forall f s flush,

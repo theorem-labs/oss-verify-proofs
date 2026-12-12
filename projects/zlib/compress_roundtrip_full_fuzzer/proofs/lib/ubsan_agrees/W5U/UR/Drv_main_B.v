@@ -504,7 +504,7 @@ Section B.
 
   Definition rd_read_part (fd : Z) (path : list Z) (len : Z) (st1 : rd_st (ptr:=bptr)) : M PState (rd_st + rd_result) :=
     s <- mget ;;
-    let buf := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU in
+    let buf := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU in
     let cnt := Z.min (rd_cap st1 - len) 65536 in
     a <- msys (NRead fd buf cnt) (dec_read buf cnt) ;;
     match a with
@@ -526,7 +526,7 @@ Section B.
     else mret (Some st).
 
   Lemma read_loop_body_eq : forall fd path st,
-    read_loop_body io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU fd path st
+    read_loop_body io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU fd path st
     = (g <- rd_grow_part st ;; match g with None => mret (inr RdExit) | Some st1 => rd_read_part fd path (zlength (rd_content st)) st1 end).
   Proof. intros. reflexivity. Qed.
 
@@ -564,7 +564,7 @@ Section B.
     apply evt_done.
     lazymatch goal with |- impl _ _ (?tm _) _ ?msx => apply (implM_unfold__ psegs tm s (POSTBODY fd P1v) msx) end.
     eapply implM_bind.
-    { set (w1 := Z_to_bv 64 RSTAGE). unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU. replace RSTAGE with (bv_unsigned w1) by (subst w1; rewrite unsigned_lit; lia).
+    { set (w1 := Z_to_bv 64 RSTAGE). unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU. replace RSTAGE with (bv_unsigned w1) by (subst w1; rewrite unsigned_lit; lia).
       eapply implM_of_enode.
       eapply Drv_sys.read_spec with (lo := usp0 - 6144513) (junk := sjk) (errv := errv); subst w1; unfold RATP;
         rewrite ?(unsigned_lit RMallocRep.RATP) by (unfold RMallocRep.RATP; lia); rewrite ?(unsigned_lit (usp0 + -128)) by lia; rewrite ?(unsigned_lit RSTAGE) by lia; try reflexivity;

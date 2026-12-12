@@ -200,6 +200,14 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: fast_float/from_chars (projects/fast_float/from_chars/proofs/),
+    leptonica/bilateral_fuzzer (projects/leptonica/bilateral_fuzzer/proofs/) and openssl/bndiv
+    (projects/openssl/bndiv/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    coturn/FuzzStunClient (projects/coturn/FuzzStunClient/proofs/), jsoncons/fuzz_bigint
+    (projects/jsoncons/fuzz_bigint/proofs/) and libpcap/fuzz_pcap (projects/libpcap/fuzz_pcap/proofs/)'
   written_here:
   - asan_agreement_decidable
   - asan_disagrees_at_most

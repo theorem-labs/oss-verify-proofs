@@ -14,17 +14,17 @@
     the window ([WinOkTok], D2's clause). *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream Huff DeflateSpec Deflate Trees CbEmit
-  StreamPos CresChain CbFold StoredRt TokLzBridge.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import
-  DeclIface SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwStep SwDrain
-  BtFrame G3Stored G3Static G3DynA G3DynB G3Block G3Event G5Body ZREmitShell ZREmitBody ZREmitBytes
-  Gap7Strict ZRStrictSupply ZRTreeState.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Gap7Bridge EnoughFitsB14.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session M1Fold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require Import D6Blk D6Arm D4bCb D4bDyn D5dBody D4bBody.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require J1Frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CbEmit
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold plain_halts.Spec.PngModel.StoredRt plain_halts.Spec.PngModel.TokLzBridge.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain
+  plain_halts.BtFrame plain_halts.G3Stored plain_halts.G3Static plain_halts.G3DynA plain_halts.G3DynB plain_halts.G3Block plain_halts.G3Event plain_halts.G5Body plain_halts.ZREmitShell plain_halts.ZREmitBody plain_halts.ZREmitBytes
+  plain_halts.Gap7Strict plain_halts.ZRStrictSupply plain_halts.ZRTreeState.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Gap7Bridge ubsan_agrees.EnoughFitsB14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session ubsan_agrees.J2M1.M1Fold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.D6Blk plain_halts.ZL2.D6Arm plain_halts.ZL2.D4bCb plain_halts.ZL2.D4bDyn plain_halts.ZL2.D5dBody ubsan_agrees.ZL2.D4bBody.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.J1Frame.
 Import ListNotations.
 Import SymbolIdDeclIface.
 Unset Lia Cache.

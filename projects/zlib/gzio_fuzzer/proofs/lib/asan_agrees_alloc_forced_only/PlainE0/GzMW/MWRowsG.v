@@ -24,6 +24,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzM Req
    invariant [gm_isinv] *)
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.PlainE0.GzM Require Import MIsInvInstL.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzMW Require Import MWCompTop MWApi MWInst MWInstG.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_MWRowsG () := KReplay.lz_vm "##W,C99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only4GzMW5MWApi8gzputc_mC:!t$g7PlainE06GzInst9GzModelsL3GDS!t1~!t1%I!t1r3GzM;MIsInvInstL8gm_isinv!u@~elsL:gm_dblocks!t8~!t8'i!t8~!t8,;gm_strerror!v]~!v]+_init2!t8~elsL<!t8$deflate!uL~!uL,reset!wq~!wq'd_param!y+~!y+$8!t9$end!{N~!{N+!y%~!y%1i_in!y%~!y%0i!y%~!y%,8!t8$end!#9wm6MWInst8mi_dsinv!t%zlive!t%u7mi_dbudK47Corelib7Numbers7BinNums1Z02!sD=8positive!sKI1!sKG3!sK,4Init9Datatypes4list01I46Stdlib9micromega:ZM!s1';ZArith!v=$00I!srA0K!sr56VarMap1!t8$!v5>0I!sb?!t$75Tauto8GFormula04!sh6=Ring!uC+7!sQ'0C!su;5eKind!u^=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!stF3Op2!xW?!u'$1!uj<8B!t\&C!xy@CZ!sT$Checker_sound!tB25Logic2eq!x[/!t\3bool00K!sFA!sf3!t$,0!ttA=!tt0C!yk<4fin!}_A1C5!sc&6!{k%6BinInt1Z2le!zNF5!u983and00!#4&m7!#4&$G7gm_HDEF!t%v9gm_HQUIET!zlE5!sIE3!vw<3mul!sC=add!uS{RESET!t'v8gm_DINIT!#Nbys_m!t$t:gzfwrite!t&v9gzflush!t%v=gzset!#Ew$!t,p!x:':gm_HPARAMS!w:wprintf!v7v;gzclose_w!v5x7gm_DEND".
 Local Open Scope Z_scope.
 
 (** MApiS's laws of [obound] / [wcost] at the instance's numbers. *)
@@ -65,36 +67,43 @@ Proof. exact (ob_laws_inst gfuel mi_dbud 12 ltac:(lia) 5 ltac:(lia) GFUEL 23 105
 Theorem gm_gzputc : gzputc_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzputc_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z_chk (kr_t_MWRowsG ()) [] "##5Ep%1p'2g0000p,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3['ORo").
+Qed.
 
 Theorem gm_gzputs : gzputs_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzputs_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWRowsG ()) [] "##5Ep%1p'2g00fTp,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3['ORo").
+Qed.
 
 Theorem gm_gzfwrite : gzfwrite_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzfwrite_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWRowsG ()) [] "##5Ep%1p'2g00gnp,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3['ORo").
+Qed.
 
 Theorem gm_gzflush : gzflush_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzflush_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWRowsG ()) [] "##5Ep%1p'2g00iJp,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3['ORo").
+Qed.
 
 Theorem gm_gzsetparams : gzsetparams_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzsetparams_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWRowsG ()) [] "##5Jp%1p'2g00jep,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3n-lDOSo").
+Qed.
 
 Theorem gm_gzprintf : gzprintf_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzprintf_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWRowsG ()) [] "##5Ep%1p'2g00mbp,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3['ORo").
+Qed.
 
 Theorem gm_gzclose_w : gzclose_w_s gm_dblocks gm_iblocks (hd_dsinv mi_dsinv mi_dlive mi_dbud)
   (MWCompTop.obound mi_dbud 23 105) (MWCompTop.wcost 5 23 105) gm_strerror vsnprintf gm_d_init2 gm_d_deflate gm_d_reset
   gm_d_params gm_d_end gm_i_init2 gm_i_inflate gm_i_reset gm_i_end gfuel.
-Proof. apply gzclose_w_m with (DK := 12); rows_g. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWRowsG ()) [] "##5Sp%1p'2g00o>p,4CE__g001Jg002mg004Pg0067g007ag009Kp,9vsnprintfg00;6!s\&O1g00<`g00>Lg00@6g00Aa!sC/CI!s4/E3!s4/F_g00H!sG,p,5gfuelg00J1g00KLg00Lgg00NAS10g00N_S11Q11g00ODS12g00OiS13O1O1S14!s,%5g00PNS16g00PnS17!t;$QZS18Q!s3&R:S19g00RXS1:!s8$S6S1;Q!s3'TS1<g00T8S1=!s;'TcS1>g00UBS1?Q1?g00UbS1@g00VBS1AQ1:g00VmS1BQ1:Q10Q!tf$2g00WPS1CQ!s>&5O2S1DO4g00X7S1EO7g00XWQ!t8&Q1@O2S1Fg00Y9f0f2g00Ykg00ZES1Gg00ZeS1H!s}$[EQ!s8$[_f0f2O2Q1HO3dg00\K!t[%\jS1If1O3O4S1Ji204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00]HS1K!u@'!u0$f0i237__arith!sN$3!sF$2Q11Q!wN'LO1S1MQ16!w5$Q!w=&Q19!uW&!w-+]d!ul,>Q!vt$Q1@Q1<!s=9A!v^$!vd%IO2S1NQ!vu,MO2S1OO4Q1EO7!siBO!s^$!sS'O7Q1FQ1J!v6%!v&%!uy+^HQ1KQ1I!t/$!s1$M!s1$O2f!sQ%3g00^cg00`>p,5GFUEL!v0'2Q1LO1!v2%P!vE-1!s/$!zl$!sE'Q!vLC!uHB!v$/PO2S1R!v$+!uQ9!uL'P!u?,!tQ`g00a[!wf-!uc%!y#&S!zm$b>!s@$RQ1DO3O3!u$-QO2!t}Eg00baQ1Sg00c>Q1P!zN$O2!sd$!wR-c[g00e8!#3n,10[!s4+OSo").
+Qed.
 
 End RowsG.

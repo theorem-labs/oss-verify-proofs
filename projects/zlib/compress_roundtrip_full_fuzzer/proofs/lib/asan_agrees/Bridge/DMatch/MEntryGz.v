@@ -23,9 +23,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState DeflateLz Deflate DeflateSafe
   RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI5b.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate Checksum BuildChain.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require ZRepro SwTally ZRTreeFacts ZRTreeState RtGzJ RtGzK.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.BuildChain.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro plain_halts.SwTally plain_halts.ZRTreeFacts plain_halts.ZRTreeState plain_halts.RtGzJ plain_halts.RtGzK.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require BrCrc.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require MEntry.
@@ -96,9 +96,9 @@ Proof.
   rewrite !andb_true_iff, !Z.leb_le in E. lia.
 Qed.
 
-Lemma ts_of_ok : forall s, ZRTreeState.ZRTreeInv (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (ts_of s))).
+Lemma ts_of_ok : forall s, ZRTreeState.ZRTreeInv (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (ts_of s))).
 Proof.
-  intros s. apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.treeinv_keep.
+  intros s. apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.treeinv_keep.
   - intros b Hb. cbn [RT.ts_blcount ts_of].
     destruct ((0 <=? b) && (b <? 16)) eqn:E; [|reflexivity].
     rewrite andb_true_iff, Z.leb_le, Z.ltb_lt in E. lia.
@@ -109,20 +109,20 @@ Proof.
     apply nn_in_nonneg.
 Qed.
 
-Definition jk_of (s : DS.deflate_state) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.Junk :=
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.mkJunk (fun i => arr_get (DS.ds_window s) i) (fun i => arr_get (DS.ds_prev s) i)
+Definition jk_of (s : DS.deflate_state) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.Junk :=
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.mkJunk (fun i => arr_get (DS.ds_window s) i) (fun i => arr_get (DS.ds_prev s) i)
              (DS.ds_prev_match s) (DS.ds_match_start s) (ts_of s) (ts_of_ok s).
 
 (** RT's entry: deflate_reset with S5's junk, then the call. *)
 Definition rt_gz_t0 (G : N -> Z -> Z) (lv : Z) : RD.DSt :=
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.setD_junkk (jk_of (dinitG2 G lv)) (RD.deflate_reset (cf_geom_s 2 lv 0) 2).
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.setD_junkk (jk_of (dinitG2 G lv)) (RD.deflate_reset (cf_geom_s 2 lv 0) 2).
 
 Definition rt_gz_entry (G : N -> Z -> Z) (lv : Z) (inp : list Z) (ao : Z) : RD.DSt :=
   RD.setD_strm (RD.setZ_availout ao (RD.setZ_in inp (RD.d_strm (rt_gz_t0 G lv)))) (rt_gz_t0 G lv).
 
 (** RT's entry at strategy [sg]. *)
 Definition rt_gz_t0s (G : N -> Z -> Z) (lv sg : Z) : RD.DSt :=
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.setD_junkk (jk_of (dinitG2s G lv sg)) (RD.deflate_reset (cf_geom_s 2 lv sg) 2).
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.setD_junkk (jk_of (dinitG2s G lv sg)) (RD.deflate_reset (cf_geom_s 2 lv sg) 2).
 
 Definition rt_gz_entrys (G : N -> Z -> Z) (lv sg : Z) (inp : list Z) (ao : Z) : RD.DSt :=
   RD.setD_strm (RD.setZ_availout ao (RD.setZ_in inp (RD.d_strm (rt_gz_t0s G lv sg)))) (rt_gz_t0s G lv sg).
@@ -158,15 +158,15 @@ Qed.
 
 (** RT's one call at this entry is [zr_deflate_k]'s. *)
 Lemma rt_gz_call_eq : forall G lv inp ao, 0 <= lv <= 9 ->
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.zr_deflate_k lv 31 ao (jk_of (dinitG2 G lv)) inp
-  = match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.deflate 4 (rt_gz_entry G lv inp ao) with   (* [fb14] RT's own *)
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.zr_deflate_k lv 31 ao (jk_of (dinitG2 G lv)) inp
+  = match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.deflate 4 (rt_gz_entry G lv inp ao) with   (* [fb14] RT's own *)
     | RD.DfUnmodelled => None
     | RD.DfRet code t2 =>
-        if Z.eqb code Base.Z_STREAM_END && OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.nilb (RD.zs_in (RD.d_strm t2))
+        if Z.eqb code Base.Z_STREAM_END && OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.nilb (RD.zs_in (RD.d_strm t2))
         then Some (RD.zs_out (RD.d_strm t2)) else None
     end.
 Proof.
-  intros G lv inp ao Hl. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.zr_deflate_k.
+  intros G lv inp ao Hl. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.zr_deflate_k.
   change ZRepro.ZR_STRATEGY with 0.
   rewrite (m_rt_new_gz lv Hl). reflexivity.
 Qed.
@@ -334,7 +334,7 @@ Proof.
 Qed.
 
 Local Ltac tsx :=
-  cbn [RD.d_ts RD.setD_strm RD.setD_ts RD.setD_ls rt_gz_entrys rt_gz_t0s OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.setD_junkk jk_of OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.jk_ts].
+  cbn [RD.d_ts RD.setD_strm RD.setD_ts RD.setD_ls rt_gz_entrys rt_gz_t0s OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.setD_junkk jk_of OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.jk_ts].
 
 Lemma gz_tree_rel : forall G lv sg inp ao,
   tree_rel (s5_gz_entrys G lv sg inp ao) (rt_gz_entrys G lv sg inp ao).
@@ -342,12 +342,12 @@ Proof.
   intros G lv sg inp ao. unfold tree_rel. cbv zeta.
   unfold s5_gz_entrys. autorewrite with s5f_strm. tsx.
   set (S := dinitG2s G lv sg).
-  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (ts_of S))) RT.TK_L)
+  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (ts_of S))) RT.TK_L)
     with (RT.t_setfreq (RT.tree_zero_freq (Z.to_nat RT.L_CODES) 0
             (tree_of 573 (DS.ds_dyn_ltree_fc S) (DS.ds_dyn_ltree_dl S))) RT.END_BLOCK 1).
-  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (ts_of S))) RT.TK_D)
+  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (ts_of S))) RT.TK_D)
     with (RT.tree_zero_freq (Z.to_nat RT.D_CODES) 0 (tree_of 61 (DS.ds_dyn_dtree_fc S) (DS.ds_dyn_dtree_dl S))).
-  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (ts_of S))) RT.TK_BL)
+  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (ts_of S))) RT.TK_BL)
     with (RT.tree_zero_freq (Z.to_nat RT.BL_CODES) 0 (tree_of 39 (DS.ds_bl_tree_fc S) (DS.ds_bl_tree_dl S))).
   split.
   { (* L freqs: S5 cleared [0, 286) and set END_BLOCK to 1, as RT's init_block does *)
@@ -400,7 +400,7 @@ Proof.
   split.
   { (* bl_count *)
     intros i Hi. unfold DS.MAX_BITS in Hi.
-    change (RT.ts_blcount (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (ts_of S))) i)
+    change (RT.ts_blcount (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (ts_of S))) i)
       with (if (0 <=? i) && (i <? 16) then arr_get (DS.ds_bl_count S) i else 0).
     replace ((0 <=? i) && (i <? 16)) with true by (symmetry; rewrite andb_true_iff, Z.leb_le, Z.ltb_lt; lia).
     reflexivity. }

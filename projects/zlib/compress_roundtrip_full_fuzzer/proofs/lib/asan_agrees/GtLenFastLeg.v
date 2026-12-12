@@ -11,7 +11,7 @@
     w4_syms_prefix = zr_syms_prefix, w5_root_opshape =
     GtDecHsel.lcode_root_opshape, br_haligned shared via W2Stream). *)
 
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import ZReproQ6Q W5Bridge.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.ZReproQ6Q plain_halts.W5Bridge.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

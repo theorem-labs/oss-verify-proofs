@@ -14,15 +14,15 @@
     - [m1_quiet_l0 : M1Quiet.rt_sess_quiet_cls m1_l0_b true]: with        's [M1QuietHR.m1_quiet_all], [M1_quiet]. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  DeclIface ZRepro SwWin SwTally SwInv SwEv SwStep RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require ZReproL0.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M1 Require Import M1Session M1Trail M1Init M1Hdr M1Entry M1Run M1Status M1Keep
-  M1Close M1End M1Tail M1ClsHR M1L0Session M1L0Dec M1L0Frame M1L0Step M1L0Trip M1L0Loop M1L0Win M1L0Tail M1L0Close
-  M1L0Start M1L0Run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M1 Require M1Quiet.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwTally plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZReproL0.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1Trail plain_halts.J2M1.M1Init plain_halts.J2M1.M1Hdr plain_halts.J2M1.M1Entry plain_halts.J2M1.M1Run plain_halts.J2M1.M1Status plain_halts.J2M1.M1Keep
+  plain_halts.J2M1.M1Close ubsan_halts.J2M1.M1End plain_halts.J2M1.M1Tail plain_halts.J2M1.M1ClsHR plain_halts.J2M1.M1L0Session plain_halts.J2M1.M1L0Dec plain_halts.J2M1.M1L0Frame plain_halts.J2M1.M1L0Step plain_halts.J2M1.M1L0Trip plain_halts.J2M1.M1L0Loop plain_halts.J2M1.M1L0Win plain_halts.J2M1.M1L0Tail plain_halts.J2M1.M1L0Close
+  plain_halts.J2M1.M1L0Start ubsan_halts.J2M1.M1L0Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.J2M1.M1Quiet.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

@@ -18,7 +18,7 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Z Require ZIface DeflateState HarnessCompress ZApiInst.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Deflate Inflate Codec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require Import IRelArr IRelDefl IRelInfl.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

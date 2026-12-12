@@ -16,12 +16,12 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSp
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.GzI Require Import IRealS.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.R2 Require Import ZSem ZRun.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.R2W Require ZS2n Z5Fin Z5Close ZW0.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import I3Init I3Top J1Frame I4bRun.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require RtGlueIface I4bS2l31 I3bTop31.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_halts.ZL2.I3Init ubsan_halts.ZL2.I3Top plain_halts.ZL2.J1Frame ubsan_halts.ZL2.I4bRun.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtGlueIface ubsan_halts.ZL2.I4bS2l31 ubsan_halts.ZL2.I3bTop31.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Z1fS2n31 Z1fZ31 Z1fTop31a Z1fInit.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import Z1fW0 Z1fW0b Z1fW0c.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require DeclIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Base.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.DeclIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -154,7 +154,7 @@ Proof.
   - assert (We : 9 <= j1_weff w <= 15) by (unfold j1_weff; destruct (Z.eqb_spec w 8); lia).
     destruct HJ as (b0 & b1 & body & ad & Hfr & Hb0 & Hb1 & Hok' & Hci & _ & _).
     hnf in Hfr. destruct Hok' as (Hcm & _).
-    rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Base.u8_id b0 Hb0) in Hci, Hcm.
+    rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Base.u8_id b0 Hb0) in Hci, Hcm.
     assert (N0 : nth 0 F 0 = b0) by (rewrite Hfr; reflexivity).
     assert (L0 : Z.land (hof F) 255 = b0) by (rewrite <- N0; apply hof_lo; exact HB).
     assert (Ng : (hof F =? 35615) = false).

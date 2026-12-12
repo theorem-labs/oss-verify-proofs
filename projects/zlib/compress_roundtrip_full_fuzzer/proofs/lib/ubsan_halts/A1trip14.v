@@ -8,13 +8,13 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk Bits BwStream ZBitsIn Huff DeflateSpec Inflate Inflate14 Inflate14Iter.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  ZReproQ6A ZReproQ6I ZReproQ6N ZReproQ6P.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import GtBrAlign.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.Inflate14 plain_halts.Spec.PngModel.Inflate14Iter.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZReproQ6A plain_halts.ZReproQ6I plain_halts.ZReproQ6N plain_halts.ZReproQ6P.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GtBrAlign.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import A1StmtsV3 A1core A1trip A1StmtsV3_14.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require W2Stream.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.W2Stream.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

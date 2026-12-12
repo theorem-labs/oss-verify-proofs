@@ -14,7 +14,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
   DeflateSafe FillWinModel FlushBlockModel RefDeflateRel RefDeflSafeL1 RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI3
   RefDeflSafeI4 RefDeflSafeI5b RefDeflSafeI6 RefDeflSafeL0 RefDeflSafeL2 RefDeflSafeL3 RefDeflSafeL4 RefDeflSafeL5.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require Import Br_pat Br_qzd QZ_Arm QZ_St QZ_Hf QZ_Rl QZ_Lz AI_Gen AI_Lf.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.Br_pat plain_halts.GzDA.Br_qzd plain_halts.GzDA.QZ_Arm plain_halts.GzDA.QZ_St asan_agrees.GzDA.QZ_Hf asan_agrees.GzDA.QZ_Rl asan_agrees.GzDA.QZ_Lz asan_agrees.GzDA.AI_Gen plain_halts.GzDA.AI_Lf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

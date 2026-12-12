@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflSafeW.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -14,6 +15,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Requi
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateState.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateLz.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateBlk.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefDeflSafeW () := KReplay.lz_vm "##]TI99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3ltbC!tnw;ds_strstart!t/x?set_block_!t3}<set!u=~!u='match!u=~:set_window!t-k6ZIface8arr_bli!u-y9ds!u,&K!{E?1!uKr6wrap32!|C=su!|Cy>ds!xz~!xz%>ds!|E~!|E%9ds_insert!#4E+4Init9Datatypes4bool!#4e-!sF$5Logic3and!sA:2eq00!|2yds_pending!t-x8set_prev!t+}head!#3F|!x?%!t-k9!t-&Lz?slide_hash_loop!},<6to_na!#87yds!tP%size!t0x7ds!wg}9ds_w!u2~ds!zy}>!}/,_ou!xMy;ds_bi_vali!wG}bi_buf!#:&q3arr!w=~!w=%!u,n!t24lit_buf!zZ|C!u>1!{k};ds_sym_nex!#C+y!t/&en!zby8ds_level!v=}trategy!t/x?!#AS'length!{|}rev!t2~eB!u?+available!vO|dyn_ltree_fc!t3~n_d!t3~e9!yr$atus!#D~<list!#DIzcs_out_!#;Hz7!|I%m!t'x<cs!y~%!#<K{<cs_tota!t0%!#MK;ad!#5,x<ds_looka!#B<{;!va+inK!#Kw;1K!#Kw:!#QVk<RefDeflSafeW7fw_keep!t'lFillWinModel8fw_slide".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -42,7 +45,7 @@ Qed.
 
 Lemma fw_slide_keep : forall s ws more, fw_keep s (fw_slide s ws more).
 Proof.
-  intros s ws more. unfold fw_keep, fw_slide, slide_hash. destruct (_ <? _); dsred; repeat split; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefDeflSafeW ()) [] "##V0p%1p%2p'2g0000S10g001US11Q11g0023g002PS12g0041S13g005VS14g0078S15g008]S16f2g00:=S17!s`%;US18f2O1g00=4S19Q!s5%f!s7$RS1:g00>hS1;f1f0O2O1O6O2S1<Q1:Q1;g00?ES1=Q1<O1f1!sF$2S1>Q1;Q12Q1>!s<&2S1?!sU%@iS1@Q1?!s?,A!tK$BMQ1AO1O2g00ClS1BQ1Bg00DLS1Cg00DgS1D!u%%EAS1Eg00FaS1Fg00H?S1GQ1BQ10f0g00I]S1HQ13Q14Q15Q16f4Q!ue$Q18f4O1Q!u[%4O1f3!u<%f3f2!uQ,I!s;%Q1=Q1IO1f3!uL'J!uL'J!s<&2S1K!s:$@Q1K!s:,L!sK$LO1O2Q1Ln010!s#$20101S1Mg00K=S1Ng00L_S1Og00M?S1PQ1MO1S1Q!v,$NaS1R!s8$Q1Qg00P>S1S!sH&TO4O2S1UQ1NQ1OQ1T!sX$Q]S1VQ1UO1Q1TQ!sK'WO1Q1Ef4O1O3Q1CQ!vc'S:S1XQ!sE%X!sE5T^S1Y!sE&Y!sE5V?S1Z!sE&Z!sE/g00W^S1[g00Y1S1\!sJ&\!si5ZUS1]!sE&]!sE5\9S1^!sE&^!sE5]bS1_!sE&_!sE5_CS1`!sE&`!sE5`cS1a!sE&a!sE5bAS1b!sE&b!sE5cbS1c!sE&c!sE5eGS1d!sE&d!sE5fkS1e!sE&e!sE1[g00hSS1f!sE&f!sE5j8S1g!sE&g!t'5k]S1h!sE&h!w^2m<S1iQ11!yC$m\S1jg00o<S1k!sW$S1lO1Q1jQ1k!s_$!t$110YS1mQ!sJ%m!sJ:2;S1n!sJ&n!sJ0!sG&3]S1og014:S1p!tD$g015\S1q!s\$O2Q1oQ1pf!}[$q!sh,2O!|h$!s$Gf0g017=S1r!tD%Q1Ef3O!s,'!t~-Q1X!s?%!s,$O3S1s!sB-Y!sB%Y!sB't!sB-Z!sB%Z!sB'u!wg+Q1\!sB%\!sB'v!s^-]!sB%]!sB'w!sB-^!sB%^!sB'x!sB-_!sB%_!sB'y!sB-`!sB%`!sB'z!sB-a!sB%a!sB'{!sB-b!sB%b!sB'|!sB-c!sB%c!sB'}!sB-d!sB%d!sB'~!sB-e!sB%e!sB&20!v6-f!sB%f!sB'1!sB-g!sB%g!sB'2!sz-h!sB%h!sB'!x-+!{0%!zn&3O1O1S24Q24O3S25!sg-m!sF-6Q26O3S27!sF-n!sF-8Q28O3S29!sC'!zK$!tO$q!sM+O2S2:Q2:O3S2;O2S2<O2S2=O2S2>O2S2?O2S2@O2S2AO2S2BO2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2S2KO2S2LO2S2MO2g017XS2N!tX$!z|%2Q1rQ1sQ2MQ!s>&X!s>-tQ2L!s>'Y!s>-uQ2K!s>'Z!s>-vQ2J!s>$!zv'!s>&wQ2I!sV']!s>-xQ2H!s>'^!s>-yQ2G!s>'_!s>-zQ2F!s>'`!s>-{Q2E!s>'a!s>-|Q2D!s>'b!s>-}Q2C!s>'c!s>-~Q2B!s>'d!s>,20Q2A!s>'e!s>-1Q2@!uf'f!s>-2Q2?!s>'g!s>-3Q2>!sn'h!s>-5Q2=!s>$!zB&24!s?&7Q2<!sW&26!s:&9Q2;!s:'8O2!s1':O2O4!s$IS2O!zn-EQ1FQ1GQ!#@p13!#@p+!zn$9!s0&f2!#@p%2!#B{%6O2S2P!#@p+2PO1!#A3%2S2Q!#@p%2Q!s<&2S2R!#@p%2R!s:,S!sK$S!s[%T!#?n&PQ2TO1S2UO1Q1R!s3$Q2UQ1S!s>&VO4O2S2W!sV&2VO1Q1VQ2WO1Q2VQ!sF'XO!#7U8Q!s@%X!s@4Y!s@&Y!s@4Z!s@&Z!s@1[Q1\!s@&\!sZ4]!s@&]!s@4^!s@&^!s@4_!s@&_!s@4`!s@&`!s@4a!s@&a!s@4b!s@&b!s@4c!s@&c!s@4d!s@&d!s@4e!s@&e!uz4f!s@&f!s@4g!s@&g!st4h!s@&h!s@1!#75-!sH$S2Y!|%%!sc/mQ!s<%6!s<0n!s<&8O!#>h%!#6w$!t7&q!sD$O2Q2:!#>DLeQ!|C82S!zi-SO1S2ZO!zi%SO1Q2Z!zi$!s>$[!zI%\!zi'[O!zi%\O1Q2[Q!sF']O!zi;!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi8!s@$!zi@]O1S2^!zi8^!zi8^!zi8!t7$q!sD$!ziSi201bn0112001!#P3$pB2120g0182f2g019Of2f1f0O3!sV$14morepB0121i222ws!s2$2i231!s1%3o").
 Qed.
 
 Lemma read_buf_keep : forall s off more,

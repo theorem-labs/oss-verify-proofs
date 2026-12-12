@@ -2,11 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/FuzzCrcLib.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 21 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzW.S1 Require Import PropExec SeqExec FuzzZ FuzzCk FuzzMem.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzW.S1.cks Require Import CkTables CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_FuzzCrcLib () := KReplay.lz_vm "##%rI47Corelib7Numbers7BinNums1Z00K!sD+4Init5Logic2eq01C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit3GzW2S1:FuzzCrcLib6mlaneYC56Stdlib6ZArith6BinInt1Z4lxor!tBg5FuzzZ4sx32".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -120,7 +123,8 @@ Definition bT3 (y : Z) : Z := sx32 (btab 3 (Z.shiftr (y mod two32) 24)).
 Definition mlaneY (y : Z) : Z := Z.lxor (Z.lxor (bT3 y) (bT2 y)) (Z.lxor (bT1 y) (bT0 y)).
 
 Lemma mlane_Y : forall x w, mlane x w = mlaneY (Z.lxor (sx32 w) x).
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_FuzzCrcLib ()) [] "###rp%1p'2g0000S10Q10g000N!s-&hg002>g002\f0O1f1O2O1O2i201wpB0120i211x!s1$1o").
+Qed.
 
 
 Lemma lxor4_mod32 : forall a b c d,

@@ -19,6 +19,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU Require AddrU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU Require RHeapTailU.   (* zlib 1.4: wr_bytes_rd, for the struct's padding bytes *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU.Zi Require Import H_updwinU H_isdU H_uwrunU.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ZiSetdictKit () := KReplay.lz_vm "##=WC:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel6ZIface3arrI47Corelib7Numbers7BinNums1Z00I!t:e<InflateState=i!s3%_state00C56Stdlib6ZArith6BinInt1Z3lebC!tKr8is_wsize!uj,4Init9Datatypes4bool!td?eqbK!vO?1!u&f=!u&&IeqApi6UWnorm!u%25Logic2eq!wih4Prog1M00!v7=prod!sF>6option00!z[m2SM!ssm4sretK!u4C1!z0s:iset_whave!t%znext!t%s;!t%%indow!wIm8arr_bli!t}t9is!t{'!}n<subC!{B<negb!u^m6wrap32!#50=t!#50x!xyw!t#$!z}$!uE<addK!#41l1K!#41@!sF3!#5_+!#6yt3UWKC;!s{T4D17b2DU2Zi<ZiSetdictKit7uwk_res".
 Open Scope Z_scope.
 
 (* ===================================================================== *)
@@ -243,9 +245,7 @@ Definition uwk_res (src : arr) (e copy : Z) (s : inflate_state) : inflate_state 
 
 Lemma UWK_res : forall {St : Type} src e copy s (st : St), UWK src e copy (Some s) st = Prog.MRet (Some (uwk_res src e copy s), st).
 Proof.
-  intros St src e copy s st. unfold UWK, UWbody, uwk_res, uwk_body.
-  destruct (is_wsize _ <=? copy); [reflexivity|]. cbv zeta. destruct (negb _); [reflexivity|].
-  destruct (_ =? _); destruct (_ <? _); reflexivity.
+  ltac2:(KReplay.run1z (kr_t_ZiSetdictKit ()) [] "##QIp%1p%2p'2p200g00!s'$1>S10Q1!s1$\S11f4g003<g003YS12g0052S13Q11g005RS14Q12f1O!s5$oS15O2g006MS16f1O1f1n010!s#$20000O1f2O2Q13Q13g007eS17g008?S18g009KS19g009kS1:Q11O1f7O2S1;O1S1<!sZ%:MS1=f8Q!sG&O2S1>f0g00;ZS1?f7!s?'g00<iS1@!ty%=KS1Ag00>fS1Bg00@AS1C!tV$1Q!u:%3O1Q15O2Q16f3O1f3!u01S1Dg00A]S1E!v=%C0S1FQ1DO1S1GQ15f6g00DJS1Hf5Q12!s@&IO2Q1IO6O2S1J!t-$S1K!sE$JO1O2O2O3!tT$>g00DgS1LQ14g00EES1MQ1Hf4!sD$0g00FVS1Nf4Q!s>$Q1Ig00G3S1O!t7&PO2O1S1QO2f4Q1Q!u33R!sE%S!tQ$O1S1TQ!vK/Q!vF$Q1AQ1BQ1C!s%$DQ!ua$Q1GQ1Pf6Q1Hf5f4O2Q1R!uF%U!sG'FQ1U!v\$!sL&Q1SO2Q1S!sM%V!s5$S1W!um$V!um,!tN6!wV%Ng00HLS1X!wg-O!th$UQ1Mg00IeS1Y!s:$!tF$!uS$O2S1ZO1!t3$Z!s5%[!sZ$Z!xE&Z!v2-101S1\O1S1]!sW$\O1O2!uu$\!w#$YQ1]!s~+Q1\!sa3^O2O3!s;1!s41f2!z@$JBS1_Q1;g00KNS1`!uf'f7!uh/f0!tI$KQ!yE%!uj%T!s:$!vS%U!uF%aQ1^!tC?O2f2O4O2O3!{w$KnS1bQ18Q19!tF+!wX$cO1S1dQ1_Q1cQ!tc-6!xu4!|--2!|--2O1f2!yy3e!x}-eO1S1fQ15f5!{+&2!s;&gO2Q1gO6O2!st&gO2O2f1!u-$2Q!{g$!{J%f!|$%0Q1Nf3!{]'g!xd$!sp$h!{/%iO2f3Q1i!t]3j!sE%k!{X+l!#3}$Q17!v228O2S1mO!wS%=f!s?+O2f0Q1?!#3r+!|47!v@-4!v@-4O1f4!ta3n!v@-nO1!uA$nO1S1of7Q1Hf6f5!xn&!uk$5!uk'2!sU&o!u?%pO2f5Q1p!t,3q!|~%r!t4-r!}M%!t+%!vu&5Q1q!so%sO2Q1s!s\%tQ1sO2S1u!t=$t!}\/8!}\:Q!}W6r!|M'O!tK&q!}R'v!}R&vO1S1wO2!sU$v!#5i%xQ1v!|r3yO1S1z!sZ$y!}U+y!t-'z!t%+Q1y!sa3{!}U5!#8-$_Q1m!{X/8!}=6!ux%r!t%%{!|p43!|p'Q1bQ1<!sz$;Q!~97a!}F+2Q1[!z<;9O2S1|O1S1}Q1?!z<,!w3;f0!vX$!}V45!z<-5O1f5!y53~!y--~!z<&~O1S20f8Q1Hf7f6!z</6!z<-~O1Q20!yK$21O2f6Q2!#=o1S22!y^$23!xo,23O1Q22!xo&24!xZ%25Q24!ww226O1S27Q12Q26!xZ'2!tP%YQ27!sl+Q26!wW3S28f4O4!wN$|!wN/9Q!s@%!wt'!va%x!zE&x!t5%!wZ9:O2S29O1S2:Q1?f:!wZ7!yD&!wQ76!wQ-6O1f6!vJ3;!wQ,2;!wQ%2;O1S2<f9Q1Hf8f7!wQ/7!wQ,!sU$2<!wQ%=O2f7Q2=!t,3>!wQ%?!wQ-?O1Q2>!wQ'@!wQ&A!sH'XQ2A!sH-Q2A!w,5Bf5!w,%29!w,/:Q!s@%!{{-}!wS7!#6:'25!tD-5!y9-O2!wu&2!slC25!sR,i201bn0112001!t|%pB212!x`+vO1Q!#3w$!x['!xDD2@!tq-@!v70@!v75C!v7<C!v7Q4!tD-4!v7Y4!sR,!v27!s:K!{y$d!v1$=!#C++O2Q1lQ1?f6!vY3!#;X-!#>F'fQ1h!#>>%f3O2Q1j!zV%D!{d-D!#:?$!#>d&kO2Q1k!sM%E!s5$S2F!{^$E!#:0-6!#5{B!#:0+2D!{l-!t<$j!{l'G!~i%2G!uP%BQ2G!}m%2G!#4N2HO1S2I!sT$H!#4N'H!#4N&I!s{+Q2H!sa3J!#:&51!#:&%!#B\8!u7%l!t2$!us%D!t&%J!#:'3!#Am$3e!x2<!#5,/!~R$KO1g00LHf5f4f3f2!tD%f1O2f0O6!{,$K!te/5!sG%g00M]!sX%!tD%f0!tJ&i212stpB0121i221s!s1$2i234copy!s4$3i241e!s1$4i253src!s3$5i262S!sc%6o").
 Qed.
 
 (** uw_out after the initialisation *)

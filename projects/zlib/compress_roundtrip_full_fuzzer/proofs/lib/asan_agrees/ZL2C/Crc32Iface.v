@@ -16,23 +16,23 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2C R
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World Require Import SrcO_zlib_compress_roundtrip_full_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.World.SrcO_zlib_compress_roundtrip_full_fuzzer_repro.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge Arr Exec MState.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface ZChecksum DeflateLz.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW Require Import RegsFull.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzW.RegsFull.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImage.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2C Require Import Crc32Null.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1 Require PropExec CatSim Hoare SeqExec RefMemcpyLib Frame StoreOk FuzzMem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.GzW.S1.PropExec ubsan_agrees.GzW.S1.CatSim ubsan_agrees.GzW.S1.Hoare ubsan_agrees.GzW.S1.SeqExec ubsan_agrees.GzW.S1.RefMemcpyLib ubsan_agrees.GzW.S1.Frame ubsan_agrees.GzW.S1.StoreOk ubsan_agrees.GzW.S1.FuzzMem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2C.S1 Require S0FuzzBase S0FuzzIface S0Fuzz_crc.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks Require CkXt CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.GzW.S1.cks.CkXt ubsan_agrees.GzW.S1.cks.CkModel ubsan_agrees.GzW.S1.cks.CkMathCrc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module S1P := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.PropExec.
+Module S1P := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.PropExec.
 (* kitfix4 alias stage: Module S1C := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.CatSim expanded *)
-Module S1H := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.Hoare.
-Module S1S := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.SeqExec.
+Module S1H := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.Hoare.
+Module S1S := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.SeqExec.
 (* kitfix4 alias stage: Module S1R := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.RefMemcpyLib expanded *)
 (* kitfix4 alias stage: Module S1F := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.Frame expanded *)
 (* kitfix4 alias stage: Module S1O := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.StoreOk expanded *)
@@ -42,7 +42,7 @@ Module S1B := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agre
 (* kitfix4 alias stage: Module S1Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2C.S1.S0Fuzz_crc expanded *)
 (* kitfix4 alias stage: Module CX := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkXt expanded *)
 (* kitfix4 alias stage: Module CM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkModel expanded *)
-Module CC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkMathCrc.
+Module CC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkMathCrc.
 
 Local Notation wz := (Z_to_bv 64).
 
@@ -50,18 +50,18 @@ Local Notation wz := (Z_to_bv 64).
 (* The model: submission 1's bytewise CRC is submission 5's crc32_upd         *)
 (* ------------------------------------------------------------------------- *)
 
-Lemma xtn_same : forall n c, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkXt.xtn n c = ZChecksum.xtn n c.
-Proof. induction n as [|n IH]; intros c; [reflexivity|]. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkXt.xtn ZChecksum.xtn]. rewrite IH. reflexivity. Qed.
+Lemma xtn_same : forall n c, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkXt.xtn n c = ZChecksum.xtn n c.
+Proof. induction n as [|n IH]; intros c; [reflexivity|]. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkXt.xtn ZChecksum.xtn]. rewrite IH. reflexivity. Qed.
 
-Lemma crc_fold_same : forall bs c, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkXt.crc_fold c bs = ZChecksum.crc_fold c bs.
+Lemma crc_fold_same : forall bs c, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkXt.crc_fold c bs = ZChecksum.crc_fold c bs.
 Proof.
   induction bs as [|b bs IH]; intros c; [reflexivity|].
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkXt.crc_fold, ZChecksum.crc_fold in *. cbn [fold_left]. rewrite IH. f_equal.
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkXt.crc_fold, ZChecksum.crc_fold in *. cbn [fold_left]. rewrite IH. f_equal.
 Qed.
 
-Lemma crc_pre_same : forall c, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkModel.crc_pre c = Z.lxor (wrap32 c) MASK32.
+Lemma crc_pre_same : forall c, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkModel.crc_pre c = Z.lxor (wrap32 c) MASK32.
 Proof.
-  intros c. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkModel.crc_pre, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks.CkModel.M32, wrap32, MASK32. apply Z.bits_inj'. intros n Hn.
+  intros c. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkModel.crc_pre, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkModel.M32, wrap32, MASK32. apply Z.bits_inj'. intros n Hn.
   rewrite Z.land_spec, Z.lnot_spec, Z.lxor_spec, Z.land_spec by lia.
   destruct (Z.testbit 4294967295 n), (Z.testbit c n); reflexivity.
 Qed.
@@ -102,7 +102,7 @@ Definition crc32_stmt : Prop :=
 (* Submission 1's premises and conclusions, in submission 5's terms           *)
 (* ------------------------------------------------------------------------- *)
 
-Lemma msteps_s1 : forall a b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.CatSim.msteps psegs a b -> msteps psegs a b.
+Lemma msteps_s1 : forall a b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.CatSim.msteps psegs a b -> msteps psegs a b.
 Proof.
   intros a b H. induction H as [ms|ms ms1 ms2 Hsvc Hst _ IH]; [apply msteps_refl|].
   eapply msteps_cons; [split; [exact Hsvc| exact Hst]| exact IH].
@@ -135,11 +135,11 @@ Proof.
 Qed.
 
 Lemma bytes_at_s1 : forall d m B, bytes_at psegs m B d ->
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.FuzzMem.bytes_at psegs m B (length d) = map (fun b : byte => bv_unsigned b) d.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.FuzzMem.bytes_at psegs m B (length d) = map (fun b : byte => bv_unsigned b) d.
 Proof.
   induction d as [|b d IH]; intros m B (H0 & H1 & H); [reflexivity|].
-  cbn [length OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.FuzzMem.bytes_at map]. f_equal.
-  - unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.FuzzMem.byte_at. rewrite (rdn1_mrd m _ b); [reflexivity|].
+  cbn [length OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.FuzzMem.bytes_at map]. f_equal.
+  - unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.FuzzMem.byte_at. rewrite (rdn1_mrd m _ b); [reflexivity|].
     specialize (H 0%nat ltac:(cbn; lia)). cbn [nth_error] in H. rewrite <- H. unfold wa. f_equal. f_equal. lia.
   - apply IH. cbn [length] in H1. split; [lia|]. split; [lia|].
     intros i Hi. specialize (H (S i) ltac:(cbn [length]; lia)). cbn [nth_error] in H. rewrite <- H. unfold wa. f_equal. f_equal. lia.
@@ -162,15 +162,15 @@ Qed.
 
 (** what an 80-byte frame below sp, and nothing else, being written does to submission 5's memory facts *)
 Lemma frame_post : forall m m' lo usp,
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.Frame.frame_mod m m' [(wz (usp - 80), 80)] -> stk psegs m lo usp -> lo <= usp - 80 -> mem_inv psegs m ->
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.Frame.frame_mod m m' [(wz (usp - 80), 80)] -> stk psegs m lo usp -> lo <= usp - 80 -> mem_inv psegs m ->
   munch [(lo, usp)] m m' /\ wmono psegs m m' /\ mem_inv psegs m' /\ stk psegs m' lo usp.
 Proof.
   intros m m' lo usp [OUT GROW] STK LO MI.
   pose proof STK as (Hlo & Hhi & HS).
   assert (EU : bv_unsigned (wz (usp - 80)) = usp - 80) by (apply unsigned_lit; lia).
   assert (OUTZ : forall x : word, ~ (usp - 80 <= bv_unsigned x < usp) -> m' x = m x).
-  { intros x Hx. apply OUT. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.Frame.outside]. split; [|exact I]. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.Frame.in_rng. rewrite EU. lia. }
-  assert (WM : wmono psegs m m') by (intros x Hx; exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.StoreOk.wview_grows psegs m m' x GROW Hx)).
+  { intros x Hx. apply OUT. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.Frame.outside]. split; [|exact I]. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.Frame.in_rng. rewrite EU. lia. }
+  assert (WM : wmono psegs m m') by (intros x Hx; exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.StoreOk.wview_grows psegs m m' x GROW Hx)).
   split; [| split; [exact WM| split]].
   - intros x Hx. cbn [outside] in Hx. apply OUTZ. lia.
   - intros a. destruct (Z_lt_le_dec (bv_unsigned a) (usp - 80)) as [La|La];

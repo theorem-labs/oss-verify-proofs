@@ -5,7 +5,7 @@
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzW.S1 Require Import PropExec CatExec StoreOk Frame RefMemcpyLib Hoare AgentLib FuzzMem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.PropExec ubsan_agrees.GzW.S1.CatExec ubsan_agrees.GzW.S1.StoreOk ubsan_agrees.GzW.S1.Frame ubsan_agrees.GzW.S1.RefMemcpyLib ubsan_agrees.GzW.S1.Hoare ubsan_agrees.GzW.S1.AgentLib ubsan_agrees.GzW.S1.FuzzMem.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

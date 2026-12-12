@@ -11,12 +11,12 @@
     [reset_status] / [reset_ck] here, so this file needs no DhStart (which reads it). *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel
-  Require Import Base Checksum Chunk ZBitsOut Trees Deflate DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZRepro DeclIface SwWin SwTally SwInv SwInit SwEv SwStep RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZRTreeState DfArm.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require D3Geom.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session M1ClsHR M1Start M1L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib
+  Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZRepro plain_halts.DeclIface plain_halts.SwWin plain_halts.SwTally plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZRTreeState plain_halts.DfArm.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.D3Geom.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1ClsHR plain_halts.J2M1.M1Start ubsan_agrees.J2M1.M1L0Session.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M2 Require Import M2L0Session M2L0View.
 Import ListNotations.
 Unset Lia Cache.

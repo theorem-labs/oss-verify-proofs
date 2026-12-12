@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/MallocKit_B.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -11,6 +12,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Impo
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocRep F_malloc_free MallocTree.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MallocKit_B () := KReplay.lz_vm "##JyC99OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit6Malloc7CeilWinAceil_window_holds!t+o;!t+-I47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?1!s`>t!sB<3pow!s}@2!sD=8positive!sKI3!w2g=F_m!s/$_free9le4_congrC45stdpp9bitvector;definitions7Z_to_bv!u`>N02!vC=lor!u3u3sxv!s|g9!s,%Rep2wz!tuu;lor_range64!x0vsxv!t+%!t&aCommon8PropExec;Z_!u,+!xE<>pow_pos_nonneg!}K84True!}L>:pow!sf&K!sf72eq01!t$29Datatypes:comparison!t2>7!sL%eK!sm;4list01I4!sg&9micromega:ZM!s1';!s|%!vx$!#403!sr30K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F5!sJF4K!uHL!tA77EnvRing5PExpr!sI8!st13Op203!spE2K!v>A!t8J5!t8E7!t8<6option02!x9<8B!v;&C!{&@CZ!sT$Checker_sou!xn?bool00K!sFA1I!}m;0!tZA=!tZ0C!{x<4findC!t378eq_ind_r!~X<6modulo!#:{@;bv_unsigne!t696eq_sym!t4<9mod_small!#4q73a!|5J3!#7ioAZ_bounded_by_bits!#4B?1C!xV;3orb!#6Z<testbit!y<B2!uQp>Z_!tE&_high!tk<8lor_spec!sHAcomm!#=0t=!tK$xv_mod32!#@7p;wz!zq,!uR;;lt_le_tran!#Hu`3Lib6MState<!tD'_lit".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
@@ -264,14 +267,6 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). rewrite <- (wz_unsign
 
 Lemma le4_lor_sxv : forall f s, 0 <= f < 2^32 -> 0 <= s < 2^32 ->
   le4 (Z_to_bv 64 (Z.lor (sxv s) (sxv f))) = le4 (wz (Z.lor f s)).
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
-  intros f s Hf Hs. apply le4_congr. pose proof (lor_range64 (sxv s) (sxv f) (sxv_range _) (sxv_range _)).
-  pose proof (Z_lor_range f s ltac:(lia) ltac:(lia)).
-  rewrite unsigned_lit by lia. rewrite wz_unsigned.
-  2:{ split; [lia|]. apply (Z.lt_le_trans _ (2^32)); [|lia]. apply Z_bounded_by_bits; [lia|lia|].
-      intros k Hk. rewrite Z.lor_spec, (Z_testbit_high 32 f k), (Z_testbit_high 32 s k) by lia. reflexivity. }
-  rewrite lor_sxv_mod32 by lia. rewrite Z.lor_comm. symmetry. apply Z.mod_small.
-  split; [lia|]. apply Z_bounded_by_bits; [lia|lia|].
-  intros k Hk. rewrite Z.lor_spec, (Z_testbit_high 32 f k), (Z_testbit_high 32 s k) by lia. reflexivity.
+Proof. ltac2:(KReplay.run1z (kr_t_MallocKit_B ()) [] "##Vup%1p%2p'2g0000p,4CE__O1g001N!s4/2fS10Q10g003DS11g003_S12g004;S13f1O2S14g004YS15f1g0055S16g005RS17g0060S18g006US19O1O1S1:Q17Q18!s%1!sB$!s$%S1;O1S1<O2S1=O2O2S1>Q1>g007:!tm&g008VS1?g009<S1@!si$!s\$AO1S1Bg009ZS1Cg00:7S1Df2O1Q1Df3O!u%$EO2g00;MS1FQ1Cf3f2O2!uh$<^!t/&Q!sZ0g00><S1G!sC&f2O2Q!s4,3O2O5Q11Q12Q13Q1EO2Q15Q1EQ16Q!ud&!te$HO2S1IO2!tL$?Xf4f3g00A1S1J!sN$!uh$K!sb$3Q1:O2S1L!s{'!sB$M!sB'=O2pB1000S1N!s/'O!sQ'!s_$Pg00AYS1Qg00B5S1R!t0%f1O3pB0000i202HapB0120S1SQ1PQ1Q!si'!t-+pB1!sF$TQ!tr&!u:$UQ!tg,H!ud&3Q1I!td,V!s/'W!t#'!tO%H!tO,!tI'X!tI1I!tI3Y!yn$BYS1Zg00C3g00CY!u_'O2Q1LeS1[O1S1\Q1Vf4Q!s3%]Q1N!zz%D:S1^g00DZS1!{?%EFS1`Q!s3'fQ10!{1%ag00FDS1bQ10!sB$FbS1cg00GFS1d!s;'H1S1eg00HPS1fQ1fg00I0S1gg00IPS1hQ!sQ&Q1eQ!sG$Q!sB$J4S1i!sB;XS1j!t|%KCS1kQ10Q13O2S1lg00KfS1mg00LM!s>$9O2S1nO4g00M0S1oO7S1pQ!t&9Q!s}$Q1ng00MPS1qg00N7S1r!s<$!t6%!yF$sQ1@!|Q$O3S1tO4Q1oO7O7S1ug00NZS1vQ1fO1Q!uU9Q!tOEQ1qQ!tE&sQ1BO3S1w!t5-xO8g00O<!sj,gO2S1yg00O^f0f2Q!xm$PPS1zg00Q0S1{!|V$QPS1|Q!s;%jf0!}R%{O3dg00RV!vg%f1O3O4S1}i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3i244__x1!zi$4S1~!su$!~G&f0O2S20Q15f0Q!#4W%21!sE$4Q15f1!{2$O2S2!{7/4S23f0f;f9O2S24i257__arith!tA$5i266__sat3!s6$6i27!s6%1!s6$7i28!s6%0!s6$8!s<'9!s<%2!s6$9!sb%Q1KQ1OQ1SQ1TQ1UQ1WQ1XQ1YQ!|8$Q!|1&~Q!t`$:f8O!sd%5!sd%!t$%!t4/!t&/O4!#5H,Cf4f3O2S25!~k%25Q!#5>'S5S26!vV$CQ1Df4!#6S$5O1O2S27!s?$|!{`%SSS28!vj&S29Q28g00T3S2:Q1BQ!#7Q$6f5O2S2;O1O2!w;%3i2:1z!wh$:Q!t8'f5f4O2S2<!t-+Q28!tP&5!tP%6!si+Q29O3!sg34!t7%=!sg+f!si$2;!tD&!sV%S2>!sY&2<Q2>g00T]!t;&2<!t'&<g00U9!s6%g00U\S2?!vW&2<O2S2@!vQ$!sU&!wyFp-0!td$^Q1_O1Q!#4x%Q1aQ!#4g%Q1c!}A9!}r;g00V7!sB7f3O6O7Q!~[+pO8Q1yQ1}!xs$!zQ%!yK%!v/%4i2;4__p!|@%;!tx'1Q20f!w5$4!{q/!s+$;f0Q15Q1Cf<f;O2S2A!yR$Q2Af7O!{k%5i2<!{E%4!s6$<!zG-!zS0!sD%S2Bg00V[Q1<!vu$!{kG!vj1g00X:S2C!v-&!vt'!#57?lQ1m!#6P&!xE$D!#54%!vO;Q1Mf!}{%5!uLIEQ2B!t,$2Q1<!#4+$F!z<$zg00XXS2Gg00Y5S2Hf7f!|m$IQ2Hf6!s2%JO2Q1z!{2$zf0g00YVS2KO3i2=1b!wu$=!ss%Q2K!sO+Q2Gf0Q!sw$2O2O2Q2K!{a&!sS9Q2Kf0!sM11Z!sM%O2Q2Jg00Z6S2LQ1<f6f1Q2E!weI!{TXu!zv,u!zvCS2M!}n$1Q1>!#7T0Nf0f=f;!#5r/!wqB!uJ~!zA?2D!zA$n!z6&S2O!uw+2O!uwC!sg$F!yr&1!#Bb/4f0f8f7!uxOS2PO6O6Q2IQ!x[%7!x[M2MQ!w;$>f<!w;P!tA'HQ1Cf7f6O2f1O2g00[Rf7!{l$3O6i2>2Hk!ui$>i2?1!s1%?O5S2QO4O3O4Q2=g00\4!#8P$O6Q28Q27Q1=!sr$\V!#Il&4f5!uEMQ24!u@N!vDO<f:!vDOO5O6Q!#<?'2<O!vA%^6!#Lf&2<Q2?Q!#:2+IO2Q2Bg00_P!#:B$Q1IQ2Q!#6TVQ!#6OPt!{4$w!#6DC2!tc%O2!#6LNO5!x\$!v&+?Q1BQ27!#@B%`5!xa$!}||x!#4H+x!}OG11Q!#E?'I!#7-$!}W2!#@j%;O1Q1Df!xE$!#CV1!v/C2O6i2@2H!vc%@i2A1H!s1$AO4i2B2Hs!t^$Bi2C2Hf!s2$Ci2D1!s=%Di2E1!s<%Ei2F<CEIL_RANGE__!sl$Fo").
 Qed.
 End WithCeiling2.

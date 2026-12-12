@@ -15,11 +15,11 @@
     the lane log, and the guard is free at the one real CODES call). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Inftrees Inflate InflateThy.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  ItGTblRev ItGTblGeom ItGTblSortWin ItGTblCover ItGTblRepl ItGTblLeafPos
-  GtUsedBits GtLenProv ItGSubCover.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateThy.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin plain_halts.Spec.PngModel.ItGTblCover plain_halts.Spec.PngModel.ItGTblRepl plain_halts.Spec.PngModel.ItGTblLeafPos
+  plain_halts.Spec.PngModel.GtUsedBits plain_halts.Spec.PngModel.GtLenProv ubsan_agrees.Spec.PngModel.ItGSubCover.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

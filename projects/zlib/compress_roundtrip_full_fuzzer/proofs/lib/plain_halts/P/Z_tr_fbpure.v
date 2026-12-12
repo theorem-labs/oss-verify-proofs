@@ -1,7 +1,7 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Trees SendModel ScanModel TreeModel FlushBlockModel RefSendTree3 RefSendTree4.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.SendModel asan_agrees.Z.ScanModel asan_agrees.Z.TreeModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.RefSendTree3 asan_agrees.Z.RefSendTree4.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

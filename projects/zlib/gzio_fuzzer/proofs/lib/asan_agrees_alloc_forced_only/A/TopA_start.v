@@ -4,11 +4,14 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start over the launch input ProcInput, the CONFIG_RSEQ flag and the m_channel_reader fact). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/bzip2/bzip2_compress_target/proofs/lib/K/A/TopA_start.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 121 of its 163 lines of code are new or changed and 178 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/A/TopA_start.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Vdso Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.World Require Import Tgt_gzio_fuzzer_asan.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_TopA_start () := KReplay.lz_vm "#$<XI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I4ELinuxProcessSemantics?!s<2;StackLayout9EntryDraw00I!t3+4Init9Datatypes4list00C!t-J2Fs2Fs!t\K5State;InputStream00!sbQ8NetQueue!u9?bool!sF/!wQ4Z!tES;KernelBuild!v;M3Run8valid_sp!s[O9!s[%brkC99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only2AS>AsanPlanImages5ASEGS!tbO?!tb%mmap_base!sbO:!sb%argv!s]Venv!v\P@entry_stack_fits!wvVid!s[O;!s[%hwcapC56Stdlib6ZArith6BinInt1Z2le!x<l8AsanInit5LIMIT!tzO<!tz%launch!t_u3in!wsPB!ws%!t]%_ok_vaK!}QP6VaSize02K!|oOExecEntry01C8!uzg8TopLevel<vdso_nonexec!|oPrecorded_kernel!#4n+5Lists7ListDef6Forall!#4qL<Mem!~T$Type7Segment!#6>35Logic2eq!#56L!t#0>seg_executableK!#7D@2!v8O=!vq$s!u/%s!wvrErun!t&+_reservedK!#;f@1!#9s<pro!#8qQA!tL4!#8Dz>!sV$img_factsI!~\t9!t&+00!u;l;AsanTablesA6ASAN_A!v?{3APHC!{~78eq_ind_rI!xGN6config00C:!t}j=!t}'Sound3APS6cfg_ofC!zN;3app!#84t2R!uJm8!uJ'2AP7a_entry!#;ouFULL!u'j5WorldDTgt_!s^-_asan1M7init_pc!u9u6model0!}ll7SpinAlg9srealize!}ko!u++:!v-$cs_okK!#9h:1!#Ak;4of_NI!|M}5!tg$0!{4y3NX!vov5SINV!s~wargH!s~v2E!v|y;!yo$acs_of!t/x6rseq_zC!#EeO7kb_rseq!|Wv!wf$_high!{wl:AxSymExec33AX23en!#Wj/!#CA71!w3x4CEILC!#YW?;bv_unsign!#AXm!v}+;!v}%!sQ$!t+l9!v~$Run39env!t'r!u1,!~p$_frame!#Eo;6option!#81v!tN&!uT%!#7R|:holes_stmt!u\<3nat!uYk1A:TopA_start8t_or_nil!#EQz7!sV$wx!weqAcct>wx_segs_nowrap!u7{<!sV$in_hull!xu~7!t1'!#7>I>Riscv!sE+<find!#OW&!#f,=Z!#e`-!|Z:2!vj~a!u\%_ok!vj~7!t1'!u>z!#Q#$shadow!u@~APS9!t3,!wZ~n_res_len!#5=~!t1&!uA~=!uA+hull!#[O73and!#G=y6img_lo!#Qi<fst!#J/;3add!s`=snd!u%}hi!wV{?!~M,cover!t6qNodesMmLib:!t1,K!t1k!#PT53!|+~2s!#D&mShapeAlg5t_ni!#:R~;check_soun!u5m;AsanStartup3XN0!t#zE!t#{B0!x8u4TSet!#Vf8or01!#xDP5event!#GXm<!}E-B>node_sys!y,r!t30?!t3$brk2!t4~B@!t4+!uC~mAD!t5$mmap!uD&_OBL!t9yE!t9+in!t:~!t:$H!t:%protect!uQ~!uQ$!y%&exit!#4>}E!sS$!t8$x!uG&al!#MRuSound2!uI%jo!wr'!uIx9XN0!t,~9XE!t,~p9XB!t,&I!#AWv7loopctx!#rUy;!sS%_ini!#8+84True01!tKi!#UO/=sd_!#Vw$only!#r{8iff_refl!sD83iff!s?89iff_trans!u,v;!#WV&_!#bjn!#<U't_eq!$/HO!#lt$onfig!t]mA!#\o%?!t+%fg_eq_run".
 Local Instance topa_fx : PropExec.FPState := PropExec.fx0.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import
   ShapeAlg SpinAlg AgentLib AsanAcct AsanAcctImages AxSymExec3 AxSymExec3Sound AxSymRun3
@@ -100,64 +103,8 @@ Section StartupGen.
          sp brk0 mbase rdraw lim (AsanInit.inp argv envp fs stdin uid gid hw groups net nof sigm abt urnd kb efn sigdef))
       (T argv fs).
   Proof using IT0_ok startup_cert Hshape T_nil T_holes.
-    intros sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net nof sigm abt urnd lim kb efn sigdef
-           Hsp Hbrk Hmb Hva Hve Hfit Huid Hhw Hlim Hlaunch Hlau HP.
-    pose proof (TopLevel.vdso_nonexec (recorded_kernel kb) sp mbase) as VS_nx.
-    assert (VS_res : segments_reserved (vdso_segments (recorded_kernel kb) sp mbase) = []).
-    { exact (TopLevel.run_segments_reserved [] (AsanInit.inp argv envp fs stdin uid gid hw groups net nof sigm abt urnd kb efn sigdef)
-               sp mbase). }
-    pose proof asan_img_facts as IMG.
-    rewrite (init_cfg_eq_run ASEGS ASAN_A APH Tgt_gzio_fuzzer_asan.M.init_pc sp rdraw brk0 mbase argv envp fs stdin uid gid hw
-               groups net eq_refl nof sigm abt urnd lim kb efn sigdef (vdso_segments (recorded_kernel kb) sp mbase) VS_res).
-    pose proof (init_cs_ok ASEGS ASAN_A APH Tgt_gzio_fuzzer_asan.M.init_pc sp rdraw brk0 mbase argv envp fs stdin uid gid hw
-                  groups net IMG eq_refl Hsp Hbrk Hmb Hva Hve Hfit Huid nof sigm abt urnd lim Hlim kb efn sigdef Hlaunch Hlau)
-      as HC.
-    pose proof (argH0_high Tgt_gzio_fuzzer_asan.M.init_pc sp rdraw argv envp Hsp Hva kb efn) as AH.
-    pose proof (argH0_agree sp rdraw argv envp kb efn) as AA.
-    pose proof (SINV0_frame APH Tgt_gzio_fuzzer_asan.M.init_pc sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net
-                  nof sigm abt urnd kb efn sigdef) as SF.
-    pose proof (SINV0_agree APH Tgt_gzio_fuzzer_asan.M.init_pc sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net
-                  nof sigm abt urnd kb efn sigdef) as SA.
-    pose proof (T_holes sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net nof sigm abt urnd kb efn sigdef
-                  Hsp Hbrk Hmb Hva Hve Hfit Huid Hhw Hlaunch Hlau HP) as HOLES_sound.
-    pose proof asan_wx as AW. pose proof asan_in_hull as AIH. pose proof asan_hull_ok as AHO.
-    pose proof asan_shadow_ok as ASO. pose proof asan_res_len as ARL. pose proof asan_res_hull as ARH.
-    pose proof asan_hull_cover as AHC.
-    apply (srz_conseq (ASEGS ++ vdso_segments (recorded_kernel kb) sp mbase) _
-             (sd (fun (_ : nat) (_ : env) (fs' : Fs.Fs) => t_or_nil (T argv fs')) t_nil
-                 (AsanInit.E0 sp rdraw brk0 mbase argv envp uid gid hw kb efn) fs startup_shape)).
-    2: { intros tr.
-         pose proof (sd_holes_only (fun (_ : nat) (_ : env) (fs' : Fs.Fs) => t_or_nil (T argv fs')) t_nil
-                       (AsanInit.E0 sp rdraw brk0 mbase argv envp uid gid hw kb efn) fs (t_or_nil (T argv fs))
-                       startup_shape (fun h tr' => iff_refl _) Hshape tr) as Hsd.
-         exact (iff_trans Hsd (t_or_nil_eq (T argv fs) (T_nil argv fs HP) tr)). }
-    refine (check_sound ASEGS (vdso_segments (recorded_kernel kb) sp mbase) VS_nx IT0 IT0_ok ASAN_A NX0 AsanInit.LIMIT
-              (rseq_z (kb_rseq kb)) (HS_asan (rseq_z (kb_rseq kb))) XN0 XE0 XB0
-              AW AIH AHO ASO
-              (SINV0 APH Tgt_gzio_fuzzer_asan.M.init_pc sp rdraw brk0 mbase argv envp fs stdin uid gid hw groups net
-                     nof sigm abt urnd kb efn sigdef)
-              (argH0 sp rdraw argv envp kb efn) AH AA SF SA
-              (fun (_ : nat) (_ : env) (fs' : Fs.Fs) => t_or_nil (T argv fs')) (fun _ _ _ _ _ => eq_refl)
-              (fun _ _ fs' => or_introl eq_refl)
-              fs KC0 _ _ _ _ _ _ _ _ _ _ _ _ HOLES_sound
-              FUEL BFUEL None (startup_plan (rseq_z (kb_rseq kb))) (asan_a_init (rseq_z (kb_rseq kb))) startup_shape
-              (startup_cert (kb_rseq kb)) _ _ _ _ t_nil HC I eq_refl).
-    (* the twelve node obligations, each by its lemma; the image facts and the SINV0 / argH0 facts are in context *)
-    all: first
-      [ eapply AsanNodesMmB.node_sys_sound
-      | eapply AsanNodesMmB.node_brk2_sound
-      | eapply AsanNodesMmB.node_brk2s_sound
-      | eapply node_mmap2_sound_OBL
-      | eapply node_mmapin_sound_OBL
-      | eapply node_mprotect2_sound_OBL
-      | eapply AsanNodesMmB.node_exit_sound
-      | eapply asan_node_x_sound_all
-      | eapply node_join_sound
-      | eapply XN0_sound
-      | eapply XE0_sound
-      | eapply XB0_sound ];
-      solve [ eauto | intros ? ? Hs; exact Hs ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_TopA_start ()) [] "##b\p%1p%2p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14!s/%O1S15O1S16g002;Q16Q!s1$3;S17Q17Q10Q11Q!sU%S18O1S19O1S1:Q1:g003[S1;g004IS1<!sd%!s%$7Q16O1g005E!sz+6>S1=Q1<g006^S1>g007<Q19Q1=g0088fD!sX$8mg009cS1?fCO2g00;AfC!s@$<=!s/&=4!s/'kfIfEfDO3g00>hfB!s<$?]fA!s/$@US1@g00A1S1Af;!st$BIg00CBS1BfIfHfGfFfEfDfCfBfAf@f?f>f=f;f:f9O@!sk$DXg00EWg00FNfNfLfKfMO4Q1BfJ!sh<<f;f:O@O3p,1PfI!sn$GFg00HbS1Cf>O1fPfM!u+$I^S1Dg00J?S1EQ1Eg00K>S1F!v4%KXf0!sd$L\S1GO3i201spB0120g00M<S1HQ!sw/!sy$N6g00O[S1IQ1EO1Q1BfM!u-$!u#7!ug$O@fQfNO4Q1FQ17g00P!xy&O2S1J!tO$P[S1KQ!t=%?O1!sV$3O1Q1IQ1JO1!tG$QYg00S@Q1?g00T^S1Lg00V:S1!ua%WVg00X4S1Ng00XiS1Og00ZKS1PQ1EQ1?!t+&AO1fSfPO3S1QO3S1Rg00ZhS1SfS!tX$\=S1TQ1L!s3$]ZS1UQ1Mg00_2S1VfSfRfPfOfN!uj:!wi$OES1Wg00`]S1XQ1?!s\$Q!s^@!xK&OFS1YO5Q!u:$b6Q!u22BO1fTfQO3O3f0p,1TfPfNO2O3i211c!x#$1g00cS!sY$LQ1MQ!u&&!tL90g00e0S1ZQ!|>$eJQ1VO1O2S1[!zg$!z#$f9f8!tv-6!zE&5f4OUg00eh!t;%g00gKS1\Q1Ag00hdS1]!tND!vT1Fg00j<S1^!sX$OfNfAf@O6fMg00kTS1_!sp0!sl%Af@O;g00lig00nJS1`g00ofS1afAO1O1Q1LO2Q!xK%Q1WQ1YO<g010\Q1VfTfS!ss$?f<fBfAO9g0129S1b!z\$FQ1=Q1^fVfU!tE$DfCf1f0O8g013WS1cO3Q1@g0147g015QS1dQ15f!v]$eO2pB1000i221apB1122i231E!s1$3g016;fUfT!uD$CfBO6Q1b!s%$6g017YQ1\f2f1O3S1f!tX,YfX!s[$GfFf3f1O8!s;32f1O8O3!tI%!tD'42E'!s2$4!tK+96!wa&V!sa$!wg?!xc$OF!tj+:TS1gQ!#7Q$hi251x!s|$5S1iQ1i!vW0ZfY!t/$HfGf3f0O8Q!vR%FQ1h!ty$1!u<$1!u#1Q!yN+Z!uR$W!ts>!tq%3f2OH!s],[!s_D!uR%4f2OH!tH+!wr$62M!vI%6i271M!s1$7!vT+;!vT'W!vVD!{=$!vT&!yd%h!t2%S1jQ1f!t{U3f1!uZ/\!s_D!tX%3!uZ3!uI-!x}&p,7T_holes!w3BIfH!#:l7<!#3%$OOg01<T!#4[+FO1fXfUO3Q1LQ!~v$p,7HS_asanQ1`Q1afF!#>c$!uN,!tPJOFQ1^!sS$TfSfFfEO6g01>:S1k!w6$;g01>YS1lp,1TfWf0O2O1i283fs'pB0128pB0!v+$0000fRO:g01@5g01AUQ1?O1g01C6!{3+g01D[!u<$!~@$0O2O2Q1G!{2&gQ1E!sX$F>!us$eg01GBQ13!#:U$1G`S1m!sJ$!{O1g01HBg01Ig!#9d%1KJg01M1!s5'NVg01P;!#6]$O2g01QaQ1DQ1JQ1Jg01SG!#4-$Sb!sX$!tl%g01U>!#<L$f0O3O2S1nO2!sO%U[Q1n!sM+V8!sM/!t-$VU!sp$O2O2i292iv!vK$9Q1K!v4$!uE$X1g01YY!td-[<!#:F2NO1f`f]O3S1oO3S1pQ1OQ1pQ1Sf`O1Q!#<N%Q1U!xe&`f_f]!{;>!xq$OES1qQ!#<?$`f_f^!sY@!yN&OFS1rO5g01\YS1sQ!y7'Q!y2&_!y2%!y'5S1tg01^7S1uQ1_!t?0!t;%NfMO;S1vfZp,=startup_shapeO5S1w!t+$\fZO2S1xg01_O!v=$of?p,3IT0p,6IT0_ok!|++!{z&N!#G2$y!|;/y!x~$a6g01bOg01chf6f5f4f3!|I,!v1E!v/+zQ1^!sV$\f[!u>$6S1{!#>%&Q1t!vD'!vG%fQ1Zg01eA!vR'af1O2O1O2!vH%i2:2f!#Dd$:!s+$4!s+$3i2;1h!s1$;Q!}N-fX!#D5&1g2S1|!#Ck%!s--O3!wa'!s8,Q1ZQ17!sM12S1}O3!x%+12!s2%;fZp,3KC0g01gh!w<'!w,-zQ1{fZf2f4f3!#4j%?g01iM!sR=5f1!sT$;f9!sR$k3!sRMlZ!sR?2!sT+!#BG$0OCg01nE!sZT201!sZU1`!sZ<O9g023F!yn&!yl%KfHfGfXfVfFf]fZfY!#;T$UfTfN!y}+MfLfBf!sn%bQ1j!za,bfa!zeB!}n%1f0OHf0i2<1H!xA$<!s+$7!xS%!zc%of?ORg025!ul&!u658g026Y!sD?88!sD?9W!sD<f7p,4FUELp,5BFUELQ1mg02;6O1p,<!~k'pl!}r+2<U!s0$!#312!sT-cert!~^+Q1v!#6''qQ1rQ1uf<g02>6Q1}Oh!{q'g02>R!#5&3`!#5&<~Q!#4}$!wN/!wJ%OfNO;S20f[!sm']f[O2S21!u+5!t@$!tP+@3!#6K+]O2!#<[&=3tr!#<[$=!}M%p,6H!se$f0!yr$@QQ1sQ!ta%20f[!t43f0O6Q1lQ21!#<`$g02@jQ!#7j5a!uf;!uc&!z5/!z1%PfOO;f\!t@41!t@$!s{$^f\O2S22f1O2!s7'f1O3f0g02AIQ22p,5T_nil!s@$BO3f1O3O5i2>3HsdpB212>i2?2tr!tg$?g02BhQ1wQ1xO2eO6i2@3AHC!sO$@i2A3ARH!s3$Ai2B3ARL!s3$Bi2C3ASO!s3$Ci2D3AH!s3%Di2E3AI!sZ%Ei2F2AW!s2$Fi2G;HOLES_soun!tY%Gi2H2SA!s2$Hi2I2SF!s2$Ii2J2A!s>%Ji2K2A!sw%Ki2L2!tl&Lg02D?Q1RQ1VQ1MfS!~E$RfBQ1B!#O;C@!xZ$E7!#>n$!#OxBQ1[!#E:2Q1Qf1OLO6i2M3IMG!ta$Mi2N6VS_res!s6$Ni2O5VS_nx!s5$Oi2P2HP!w?$Pi2Q4Hlau!s4$Qi2R7Hlaunc!#::$Ri2S4Hlim!s4$Si2T3Hhw!s3$Ti2U4Huid!s4$Ui2V4Hfit!s4$Vi2W3Hve!s3$Wi2X3Hva!s3$Xi2Y3Hmb!s3$Yi2Z4Hbrk!s4$Zi2[3Hsp!s3$[i2\6sigdef!s6$\i2]3efn!s3$]i2^2k!sj%^i2_3!to'_i2`4urn!tb%`i2a3ab!ta%ai2b4sig!sO%bi2c3no!t&%ci2d3ne!sN%di2e6group!#=K$ei2f2!ui&fi2g3g!uh&gi2h3!uu'hi2i5stdi!to%i!s+$:i2j4env!uH%ji2k4arg!#Dd$ki2l5mbas!vB%li2m4brk0!s4$mi2n5rdra!tE%ni2o2!v6&oo").
+Qed.
 
   (** Every valid start, read as the launch input of [asan_boot], at any limit at or above the certificate's. *)
   Theorem asan_startup_lim : forall lim, AsanInit.LIMIT <= lim -> forall en inp,

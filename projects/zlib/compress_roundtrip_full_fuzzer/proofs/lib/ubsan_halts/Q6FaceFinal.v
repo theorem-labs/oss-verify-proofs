@@ -14,9 +14,9 @@
     TRUST BOUNDARY: pure Gallina, image-independent. *)
 
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  ZRepro Q6HuffResidue Q6RawFace Q6GzipFace Q6ZlibFace
-  ZrRawAsm ZrGzipAsm ZrZlibAsm GtHuffFixed.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZRepro plain_halts.Q6HuffResidue plain_halts.Q6RawFace plain_halts.Q6GzipFace plain_halts.Q6ZlibFace
+  plain_halts.ZrRawAsm plain_halts.ZrGzipAsm plain_halts.ZrZlibAsm ubsan_halts.GtHuffFixed.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

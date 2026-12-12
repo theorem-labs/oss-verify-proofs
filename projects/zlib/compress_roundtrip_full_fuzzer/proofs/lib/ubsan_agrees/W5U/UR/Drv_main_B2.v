@@ -99,7 +99,7 @@ Section B2.
   Lemma rd_body : forall (fd P1v : Z) (st : rd_st) (s : PState) ms,
     3 <= fd < 2^32 -> nth_error (argv_ptrs (ed_top run_draw) argv envp run_execfn) 1 = Some (Z_to_bv 64 P1v) ->
     RDHEAD' fd P1v st s ms ->
-    implM psegs (read_loop_body io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU fd (map bv_unsigned arg1) st) s (POSTBODY' fd P1v) ms.
+    implM psegs (read_loop_body io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU fd (map bv_unsigned arg1) st) s (POSTBODY' fd P1v) ms.
   Proof.
     intros fd P1v st s ms FD HP1 RI.
     destruct RI as (x1 & t0 & t1 & t2 & a0 & a1 & a2 & a3 & a4 & a5 & a6 & a7 & t3 & t4 & t5 & t6 & F & fc & mm & A & DATA & junk & errv
@@ -264,7 +264,7 @@ Section B2.
   Lemma rd_loop : forall (fuel : nat) (fd P1v : Z) (st : rd_st) (s : PState) ms,
     3 <= fd < 2^32 -> nth_error (argv_ptrs (ed_top run_draw) argv envp run_execfn) 1 = Some (Z_to_bv 64 P1v) ->
     RDHEAD' fd P1v st s ms ->
-    implM psegs (mloop fuel (read_loop_body io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU fd (map bv_unsigned arg1)) st) s (POSTLOOP fd P1v) ms.
+    implM psegs (mloop fuel (read_loop_body io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU fd (map bv_unsigned arg1)) st) s (POSTLOOP fd P1v) ms.
   Proof.
     induction fuel as [|fuel IH]; intros fd P1v st s ms FD HP1 RI.
     - cbn [mloop]. apply implM_unr.

@@ -1,8 +1,8 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Prelim ZApi ZHarness.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require ZApiInst ZApiOk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Prelim asan_agrees.Spec.ZApi asan_agrees.Spec.ZHarness.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.ZApiInst plain_halts.Z.ZApiOk.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

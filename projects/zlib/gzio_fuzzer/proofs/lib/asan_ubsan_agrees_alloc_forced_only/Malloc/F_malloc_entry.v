@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bignum/proofs/lib/Malloc/F_malloc_entry.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.M
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Malloc Require Import Malloc_fp.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_F_malloc_entry () := KReplay.lz_vm "##/NC99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only6M!s9$7CeilWinAceil_window_holds!t;~;!t;-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C:!v3t>F_m!sB%entry<WithCeiling06stc_fn!wQv@!tD-frame4zseqK!us?1!sD@2!sD=8positive!si?!sK,3".
 Open Scope Z_scope.
 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import Ceiling.
@@ -60,7 +63,8 @@ Definition stc_fn (q : Z) : bool :=
   let sc := stc_q q in (0 <=? sc) && (sc <? 48) && (q + 1 <=? size_class sc)
                     && ((q <? 10) || ((3 <=? Z.log2 (q + 1)) && (Z.log2 (q + 1) <=? 12))).
 Lemma stc_check_true : forallb stc_fn (zseq 0 8191) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_malloc_entry ()) [] "##%?p%1p'2g0000p,4CE__O1g001]!s4/3Dg003^S10g004>S11O2g004^Q!s8$58g005Tg0062g007hg009Qg009og00:MS12Q!s%Cg00;2O1!s$<2O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 
 Lemma size_to_class_q n : 0 <= n -> size_to_class n = stc_q ((n + 3) / 16).
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).

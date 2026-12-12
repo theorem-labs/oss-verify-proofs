@@ -12,9 +12,9 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState Trees TreeModel FlushBlockModel DeflateOverlayLB RefDeflSafeFBLB RefDeflSafeE3LB RefDeflSafeE5LB.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.FlushBlockModel plain_halts.Z.DeflateOverlayLB plain_halts.Z.RefDeflSafeFBLB plain_halts.Z.RefDeflSafeE3LB plain_halts.Z.RefDeflSafeE5LB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefsLB DTreeDefsLB BrSendAllLB BrFbKitLB.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require BrBuildTreeLB BrBlTreeLB.
 Import ListNotations.
@@ -44,26 +44,26 @@ Theorem br_fb_trees : forall s t pre_out pre_in last,
 Proof.
   intros s t pre_out pre_in last Hrel Hem Hlz Hlast.
   pose proof (fb_entry_of s t pre_out pre_in last Hrel Hem Hlz Hlast) as FE.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tree_phase s (E5.OP s last FE)) as TP.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tree_phase s (E5.OP s last FE)) as TP.
   destruct Hrel as (_ & _ & Hb & _ & Ht & _).
   (* the trees *)
   assert (HT0 : trel (FBM.tfb_X0 s) (RD.d_ts t)) by (apply (trel_nbw s); [apply nbw_X0 | exact Ht]).
   assert (HL0 : TM.tree_lens (FBM.tfb_X0 s)) by (apply (tree_lens_nbw s); [apply nbw_X0 | exact (ec_tl _ Hem)]).
-  pose proof (BrBuildTreeLB.br_build_tree _ _ DS.TL HT0 HL0 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h1 _ TP)) as T1.
-  pose proof (BrBuildTreeLB.br_build_tree_lens _ _ DS.TL HT0 HL0 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h1 _ TP)) as L1.
+  pose proof (BrBuildTreeLB.br_build_tree _ _ DS.TL HT0 HL0 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h1 _ TP)) as T1.
+  pose proof (BrBuildTreeLB.br_build_tree_lens _ _ DS.TL HT0 HL0 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h1 _ TP)) as L1.
   cbn [tk_of] in T1.
-  pose proof (BrBuildTreeLB.br_build_tree _ _ DS.TD T1 L1 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h2 _ TP)) as T2.
-  pose proof (BrBuildTreeLB.br_build_tree_lens _ _ DS.TD T1 L1 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h2 _ TP)) as L2.
+  pose proof (BrBuildTreeLB.br_build_tree _ _ DS.TD T1 L1 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h2 _ TP)) as T2.
+  pose proof (BrBuildTreeLB.br_build_tree_lens _ _ DS.TD T1 L1 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h2 _ TP)) as L2.
   cbn [tk_of] in T2.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h3 _ TP) as H3. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_lmax _ TP) as Hlm. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h4 _ TP) as H4.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h7 _ TP) as H7. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_dmax _ TP) as Hdm. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h8 _ TP) as H8.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h3 _ TP) as H3. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_lmax _ TP) as Hlm. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h4 _ TP) as H4.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h7 _ TP) as H7. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_dmax _ TP) as Hdm. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h8 _ TP) as H8.
   unfold DS.L_CODES in Hlm. unfold DS.D_CODES in Hdm.
   assert (HsL : scan_ok (DO.ov_X2 s) DS.TL (DS.ds_l_max_code (DO.ov_X2 s))).
   { split; [discriminate|]. cbn [TM.tsize]. rewrite H3. split; [lia|]. split; [lia|]. rewrite <- H3. exact H4. }
   assert (HmcL : DS.ds_l_max_code (DO.ov_X2 s) < DS.L_CODES) by (rewrite H3; unfold DS.L_CODES; lia).
   assert (HsD1 : scan_ok (DO.ov_X3 s) DS.TD (DS.ds_d_max_code (DO.ov_X3 s))).
   { split; [discriminate|]. cbn [TM.tsize]. rewrite H7. split; [lia|]. split; [lia|]. rewrite <- H7. exact H8. }
-  pose proof (BrBlTreeLB.br_build_bl_tree_x3 (DO.ov_X2 s) _ T2 L2 HsL HmcL HsD1 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_h11 _ TP)) as (E & T6 & L6).
+  pose proof (BrBlTreeLB.br_build_bl_tree_x3 (DO.ov_X2 s) _ T2 L2 HsL HmcL HsD1 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_h11 _ TP)) as (E & T6 & L6).
   change (DO.ov_X2 s) with (DT.build_tree (DT.build_tree (FBM.tfb_X0 s) DS.TL) DS.TD) in E, T6, L6.
   rewrite (FBM.build_bl_tree_tfb (FBM.tfb_X0 s)) in E, T6, L6.
   rewrite snd_pair' in E. rewrite fst_pair' in T6, L6.

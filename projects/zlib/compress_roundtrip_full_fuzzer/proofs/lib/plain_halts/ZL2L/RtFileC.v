@@ -20,10 +20,10 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import Sym
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Uapi.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame Exec Ceiling
-  SysStep ITree Nodes MonadX.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Malloc Require Import MallocBlocks Malloc_iface CeilWin.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Monad Prog.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.PropExec asan_agrees.Lib.MState asan_agrees.Lib.Mem asan_agrees.Lib.Cells asan_agrees.Lib.Step asan_agrees.Lib.Arr asan_agrees.Lib.FP asan_agrees.Lib.Frame asan_agrees.Lib.Exec asan_agrees.Lib.Ceiling
+  asan_agrees.Lib.SysStep asan_agrees.Lib.ITree asan_agrees.Lib.Nodes plain_halts.Lib.MonadX.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Malloc.MallocBlocks plain_halts.Malloc.Malloc_iface asan_agrees.Malloc.CeilWin.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Monad plain_halts.Spec.Prog.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P Require Import Rnd.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.MallocP.RMallocRep.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.MallocP.RMallocTree.
@@ -37,7 +37,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_ha
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Drv_sys.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Gz Require Import GzDefs GzRel GzContracts GzEnvLaws.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2 Require Import RtLoop RtMProg.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W Require Import RtImage RtM2Defs RtM2FileDefs RtEnvLX.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.ZL2W.RtImage plain_halts.ZL2W.RtM2Defs plain_halts.ZL2W.RtM2FileDefs plain_halts.ZL2W.RtEnvLX.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W Require RtWrBytes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2L Require Import RtEnvLaws.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2L Require RtSysW.
@@ -613,7 +613,7 @@ Proof.
       + intros (_ & X34). apply Z.eqb_eq. apply (f_equal bv_unsigned) in X34.
         rewrite !unsigned_lit in X34 by lia. exact X34.
     - pose proof (dec_read_Some B 2 rsp (RdData bs) ltac:(lia) DR) as (_ & HL).
-      destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib.Tac.rw_cells_forget _ _ _ _ (proj1 CASE)) as (jk' & J').
+      destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Tac.rw_cells_forget _ _ _ _ (proj1 CASE)) as (jk' & J').
       replace (cells_size [CB (length bs) bs; CB (2 - length bs) (skipn (length bs) jk)]) with 2%nat in J'
         by (cbn [cells_size csize]; lia).
       destruct CASE as (_ & [(A0 & EX)|(A0 & EX)]); injection Hdec as <-; subst a0'.

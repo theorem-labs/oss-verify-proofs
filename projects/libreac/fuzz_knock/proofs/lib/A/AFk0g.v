@@ -3,9 +3,9 @@
 (* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane, the B2 prover, for another Theorem Labs lane: the
    statement of knock's FIRST StackDepotPut (StackDepotPut 0x70ef0, 8 insns, which tail-jumps to
    StackDepotBase<StackDepotNode,1,20>::Put 0x70f10, 161 insns; fuzz_knock.asan sha256 61768cf4739b...), the Put that
-   finds the depot empty and maps both depot blocks. It composes the Theorem Labs lane's S7 (lib/A/AD3g.v
-   tfib_tlm_create_nb_ok, TwoLevelMap::Create 0x71714, the nodes block) and S1 (lib/A/AD3a.v tfib_store_ok,
-   StackStore::Store 0x6e8f4, the store block through S2 AD3b.tfib_alloc_ok and S3 AD3c.tfib_blockinfo_create_ok) with
+   finds the depot empty and maps both depot blocks. It composes lib/A/AD3g.v's
+   tfib_tlm_create_nb_ok (TwoLevelMap::Create 0x71714, the nodes block) and lib/A/AD3a.v's tfib_store_ok
+   (StackStore::Store 0x6e8f4, the store block through AD3b.tfib_alloc_ok and AD3c.tfib_blockinfo_create_ok) with
    a Theorem Labs lane's lib/A/AD3i.v (depot_room, depot_store_one_block). rule 24: proves function
    StackDepotBase<StackDepotNode,1,20>::Put (reuse search: see (internal path)). *)
 (* Modified by Theorem Labs, 2026-11: made from proofs/libreac/fuzz_knock/lib/A/AD3j.v; 165 of its 237 lines of code are new or changed and 2124 lines of the source are left out. *)
@@ -40,7 +40,7 @@ Local Ltac YM03.lf_lia_orig ::= Zify.zify; xlia zchecker.
 Open Scope Z_scope.
 Section d. Context {fx : YK11.FPState} {rc : YM05.RunCeil}.
 (* The ledger after knock's first StackDepot Put, at the grown layout (both blocks mapped, the store block lazy), from
-   the ledger at the walk's layout lyW (ly up to its secondary slots) and B2's post (placement, freshness of both blocks
+   the ledger at the walk's layout lyW (ly up to its secondary slots) and the first-Put block's post (placement, freshness of both blocks
    against every map of the Put's entry model md, whose maps are mdold's). *)
 Lemma ALedger_grow : forall (B : asyms) (ly lyW : alayout) (S Sf : astate) (mdold mdf : Model) (Wc W' : world tfibsegs)
     (regs : bvmap 5 word) (mem : word -> option byte) (md : Model) (tr : list Z) (nb sb : Z) (md' : Model) (c' : config),

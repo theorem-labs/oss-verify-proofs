@@ -16,8 +16,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState DeflateLz DeflateBlk.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefs MBasic MLz MReadBuf
   MFill1 MFill2 MFill3 MFill4.
@@ -76,11 +76,11 @@ Qed.
 
 (** [fb14] the same at RT's own FLUSH_BLOCK (RT's loops call it at 0) *)
 Lemma rt_fb_frame131 : forall last s,
-  rt_frame s (snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block last s))
-  /\ RD.d_ls (snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block last s))
+  rt_frame s (snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block last s))
+  /\ RD.d_ls (snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block last s))
      = RD.setL_blockstart (RD.ls_strstart (RD.d_ls s)) (RD.d_ls s).
 Proof.
-  intros last s. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block. destruct (Z.eqb _ 0); apply rt_fbo_frame.
+  intros last s. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block. destruct (Z.eqb _ 0); apply rt_fbo_frame.
 Qed.
 
 (** B4: a flush leaves no symbol ([_tr_flush_block] ends in [init_block]). *)
@@ -107,11 +107,11 @@ Proof.
 Qed.
 
 (** [fb14] the same at RT's own FLUSH_BLOCK *)
-Lemma rt_fb_symnext131 : forall last s, RT.ts_symnext (RD.d_ts (snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block last s))) = 0.
+Lemma rt_fb_symnext131 : forall last s, RT.ts_symnext (RD.d_ts (snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block last s))) = 0.
 Proof.
   intros last s.
-  assert (E : snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block last s) = RD.flush_block_only last s)
-    by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block; destruct (Z.eqb _ 0); reflexivity).
+  assert (E : snd (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block last s) = RD.flush_block_only last s)
+    by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block; destruct (Z.eqb _ 0); reflexivity).
   rewrite E. apply rt_fbo_symnext.
 Qed.
 

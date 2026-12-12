@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateTaintLz.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and numbers changed; 2 of its 766 lines of code are new or changed and 1 line of the source is left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/Z/DeflateTaintLz.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Requi
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import Deflate.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import FillWinModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateTaintLz () := KReplay.lz_vm "##3qI47Corelib7Numbers7BinNums1Z00!sD,4Init9Datatypes4bool00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state!t3m?!t3&TaintRel3REL00C!t+z7r_clean!va25Logic2eq!tH}5!tF$C!tF76eq_symC!w}ys_hash_shift!uS{?!uS$_eq_fieldTK!v};1!uw88eq_ind_rC56Stdlib6ZArith6BinInt1Z4land!sD>xor!uRk6ZIface6wrap32!tB<6!vo$l!w{x<!w{'mask!t0k9!t0&Lz;update!t1$".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -27,7 +30,8 @@ Lemma land_wmask v : 0 <= Z.land v 32767 <= 32767.
 Proof. apply land_mask_range. lia. Qed.
 
 Lemma update_hash_rel W C B bnd ms pm s1 s2 h c : REL W C B bnd ms pm s1 s2 -> update_hash s2 h c = update_hash s1 h c.
-Proof. intros R. unfold update_hash. rel_fields R. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateTaintLz ()) [] "##0/p%1p'2g0000S10p-0pB1000Q!s2=g000NS11Q11g000nS12Q12Q1!sB&2Sf9f8f7f6f5f4f3f2O8g0041f:!s?20O9g005QS13Q12g005kS14f4O1Q14f3O1O3g007IS15!t%%7eS16f5O1Q16f4O1g009HS17!tJ$!s|%0!sp%;0S18!s=&0O1O2i201spB0120O6O4Q13!sD&!t<$!s{$!t<$;JS19!sA&6O1!s0$3!tL%;hS1:g00<FS1;g00<dS1<g00>:S1=f5f0O2O1f4O2g00>ZS1>f6O1O2Q1:Q1;Q1<Q1=f5Q16f7O1!sQ'Q1>!s5%S1?O3i211z!ts$1Q!uj$Q!sk%Q1>!ul%7!s:'f5f1!w;$!u[%>!u[%!uV5!s^&!tY%3Q!uQ&!tB$!uQ+!to06Q16f8!to&5O2S1@f0!u;&@Q1>!sB&3!tt'!tN%?!u@%6O1f0O6i221HpB2122!vy&f0O6!s7%i233EQC!s3$3!vy+@<S1Af3f2f!tt$Af4!s1%O3ei241R!t<$4i251c!s1$5i261h!s1$6i272s!uq%7i282s1!s2$8i292pm!s2$9i2:2m!xm%:i2;3bnd!s3$;i2<1B!s1$<i2=1C!s1$=i2>1W!s1$>o").
+Qed.
 
 Lemma update_hash_range15 s h c : INV s -> 0 <= update_hash s h c < 32768.
 Proof. intros I. unfold update_hash. rewrite (iv_hmask s I). pose proof (land_mask_range (Z.lxor (wrap32 (Z.shiftl h (ds_hash_shift s))) c) 32767). lia. Qed.

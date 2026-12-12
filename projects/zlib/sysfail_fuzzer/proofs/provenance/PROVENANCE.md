@@ -49,3 +49,7 @@ at the repository root. Adapted files identify their modification in the header.
 Files that record instructions or memory contents from a compiled image carry
 the licences of the components listed above. The remaining proof sources carry
 MIT licence headers. Their licence text is in `LICENSE` at the repository root.
+
+Where the library comes from:
+
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `cgif/cgif_file_fuzzer` (`projects/cgif/cgif_file_fuzzer/proofs/`), `varnish/esi_parse_fuzzer` (`projects/varnish/esi_parse_fuzzer/proofs/`), `zlib/checksum_fuzzer` (`projects/zlib/checksum_fuzzer/proofs/`), `zlib/compress_fuzzer` (`projects/zlib/compress_fuzzer/proofs/`), `zlib/example_flush_fuzzer` (`projects/zlib/example_flush_fuzzer/proofs/`), `zlib/example_large_fuzzer` (`projects/zlib/example_large_fuzzer/proofs/`), `zlib/example_small_fuzzer` (`projects/zlib/example_small_fuzzer/proofs/`), `zlib/zlib_uncompress2_fuzzer` (`projects/zlib/zlib_uncompress2_fuzzer/proofs/`), `zlib/zlib_uncompress3_fuzzer` (`projects/zlib/zlib_uncompress3_fuzzer/proofs/`) and `zlib/zlib_uncompress_fuzzer` (`projects/zlib/zlib_uncompress_fuzzer/proofs/`).

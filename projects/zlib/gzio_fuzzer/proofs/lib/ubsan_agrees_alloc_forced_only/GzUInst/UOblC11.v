@@ -19,6 +19,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzUIns
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzUInst Require UOblW.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzUC3 Require UBrSnprintf UBrVsnprintf UPMemmove.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_UOblC11 () := KReplay.lz_vm "##j]C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only3GzU9UGzPrintf=gzp!s/$_ok_uI!t1i6GzInst4GzSt3GSt00C!t#u4gptr!u#j7GzU!t#$UEnv3gcl!u$x5gzopsC!u%q;UStackTable?!si$stack_of_u!t9r8UBudgets3ucs!t&}xs!wBxaddr!u'r4UZri4zriU!}RmI9IInstance5i_tin!t%x6i_tout!t&x7iblock!y8s!}R$4genv!t#w6gframe!t%w7gclient!t&w:g_env_laws!{Bw:zriU_!v8o!}J0wr_okC:!u-p7UOblC113C11=uob_gzv!#;$$C47Corelib7Classes?Relation!s6&;reflexivityI!sT,Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z2le!t6EBPreOrder_R!t?&e!sw<;le_preorderK!wJi2Gz;GzContracts5gz_fn0II!t+~00K!vn?1!w4,4Init5Logic3and00!sA82eq!s@49Datatypes4bool!wk>3lebK!scA1!sc<6leb_le!wR~n01K!uk;1!tF~n02!t+~n03!t+~n04!t+~n05!t+~n06!t+~n07!t+~n08!t+~n09!t+~n0:!t+~n0;!t+~n0<!t+~n0=!t+~n0>!t+~n0?!t+~n0@!t+~n0A!t+~n0B!t+~n0C!t+~n0D!t+~n0E!t+~n0F!t+~n0G!t+~n0H!t+~n0J!t+~n0K!t+~n0L!t+~n0M!t+~n0N!t+~n0O!t+~n0P!t+~n0Q!t+~n0R!t+~n0S!t+~n0T!t+~n0U!t+~n0V".
 Open Scope Z_scope.
 
 Local Notation mem := (word -> option byte).
@@ -107,6 +109,7 @@ Qed.
 
 Lemma uob_gzprintf : gzprintf_stmt usegs gops gfuel gzio_pc_u stack_of gaddr zrd zriU d_tin d_tout i_tin i_tout
   dblocks iblocks genv gframe wr_ok.
-Proof. eapply UGzPrintf.gzprintf_ok_u. all: first [ exact uob_gzvprintf | c11 ]. Qed.
+Proof. ltac2:(KReplay.run1z_chk (kr_t_UOblC11 ()) [] "##KFp%1p'2g0000g001Sg002lS10p,2DSQ10g004Dg005^p,4CE__!s?'p,8strerrorp,9vsnprintfp,7d_init2p,9d_deflate!s<$resetp,8d_paramsp,5d_endp,7i!sY+i_in!sY'i!sY'5i_endO>p,5gfuelg0077S11g008bS12g00:>S13O2g00;Zp,3zrdg00=3!t2$tinp,6d_toutg00>LQ10O1g00?g!s0$p,7dblocksg00AC!sD'B`!ui+4RN__!t+$D9g00ETg00G0!sE3p,9ZRD_FRAMEg00HOg00Ing00KGg00M0g00M^S14g00N<S15g00NXQ14Q!s1$OMO3Q11Q12Q13g00P2O3S16O4g00QPS17Q17!sP%RnS18!sQ+f0O3O2f0!so$4g00SLg00SgS19g00TAS1:g00TaS1;f1f0!u<$U>S1<O3Q15f2f1O2pB1000S1=Q15!sK%Q19Q1:Q1;!sG%Q1<O3S1>!sO%Q1>Q15f3f2!sa'g00U^!s`%f1n20010!s#$12!s-%0i201mpB0120i211n!s1$1S1?!u,%Q1=pB1120!s+$1S1@f0Q!u[-g00V>O3S1Ag00W\!ti$<O2S1B!tw+!sU$A!ty&dO3i221HpB2122Q1?Q!sx6X6O3S1CQ!sk3C!sk,!sf@YTO3S1D!sf4D!sfJ[!xP$E!sf4E!sfJ\PO3S1F!sf4F!sfJ]nO3S1G!sf4G!sfJ_LO3S1H!sf4H!sfJ`jO3S1I!sf4I!sfJbHO3S1J!sf4J!sfJcfO3S1K!sf4K!sfJeDO3S1L!sf4L!sfJfbO3S1M!sf4M!sfJh@O3S1N!sf4N!sfJi^O3S1O!sf4O!sfJk!~r$P!sf4P!sfJlZO3S1Q!sf4Q!sfJn8O3S1R!sf4R!sfJoVO3S1S!sf4S!sfI114O3S1T!sf4T!sfJ2RO3S1U!sf4U!sfJ40O3S1V!sf4V!sfJ5NO3S1W!sf4W!sfJ6lO3S1X!sf4X!sfJ8JO3S1Y!sf4Y!sf@6!sV46!t>J9hO3S1Z!sf4Z!sfJ;FO3S1[!sf4[!sfJ<dO3S1\!sf4\!sfJ>BO3S1]!sf4]!sfJ?`O3S1^!sf4^!sfJA>O3S1_!sf4_!sfJB\O3S1`!sf4`!sfJD:O3S1a!sf4a!sfJEXO3S1b!sf4b!sfJG6O3S1c!sf4c!sfJHTO3S1d!sf4d!sfJJ2O3S1e!sf4e!sfJKPO3S1f!sf4f!sf3i231gn01123000V01!s$mi242cfpB0124OKo").
+Qed.
 
 End C11.

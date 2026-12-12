@@ -61,6 +61,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Pf Req
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Seg Require AU_A27.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require ImplAKit.
 From Stdlib Require Import Lia.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_MutI () := KReplay.lz_vm "#$${C<9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b4DUAU3Tr25SitesCnote_siteA_r2_proof!s:8!tCi2Sp7LibRepA8librepAH!t%kZd6ZdRepA9srep_defA!t%li6Zi!t%,infAC;!t%h6ZtRepA5trep!szr4tfpA!w~u3h!s|o8ASpMachI4AI_I!s~m;GlobShzTopA<glob_s!s3%!v/u9ll_frame!x-k;!t#%FullA<!|4%!s2$H!t-v?lib_lawsAH_full!v=u6ll_vm!v:k:AsanLawsAI?!sQ$!u2$_r2!ySo9!zS&Of>if_aci_gotstd!{^w:img_facts!u7x<!u7&stdc!u5k3D6A>GlobRelroHeapA@stdout_sho_hea!#4yk9FrameRelA@fake_release_AHI!uCn<RtMemsetArtA:rtms!u;&!t1m7SmOcc6aDstack_malloc_occ6a_0!t6~!t6/3!vQoCalleeSnp6aPEvsnprintf_run6a!#>qo!t<$AsanFwrite6a?f!s/$!t9&okI9!t6Z3DUA6ModelA7PStateA00C!stf6psa_so!sqg:set_so_psa!vnj!#C~$Freport_siteGP!#Cm'!s=:C>!#4Hj4MutI!s'$1H7NSITE_H!#5Nn_hsiteAW:hpu!u=%A!wM\7DslSpec6ZArmsD:zkillD_def!sy\4Spec8AsanCtrl4aptr!y<g8a!~G%D!z|hafreeD!vUsin!~po=!vb$alleeF6aE!sX$memset!~v%F_ok!#D|zs!#Cu$!#D|p!#>O'8aci_I_eq!#>M~fileA!t/w;!t/&buf!#H9yclear!t&zkinds!t&v;ll_hp_none!t+}some!v6zzstrm!#LMv>lr!zJ%!#KD$I!t0i8ArmStmtA5actxA00I!#4zcDState6dstate00I8!sw^Zlib2zt!slf4zobj00I47Corelib7Numbers7BinNums1N00I:!t4Z8Zlib!ut$zmodel6ZIface5!x|$!s~n<Deflate!w%$=d!s3%_!w0'!uR=Z!sD/4Init5Logic2eq!s@49Datatypes6option00C!u6[6Common3Dsl8Dsl!u,$3h_p!swkBytes4nthNI!tqo6handle!#Fa]!{t23d_h!vcp7h_emptyK!x&C1K!|Hi3!#=Vn_ksiteL@kill_stmtAH_of_x!#F]p!#;E$=A_DEFLATE_END!t0kZd8ZdKillA6:!u<$def_!#8Ewrep!#ZX%!#\cp!#@x4dslc!#@xw=!t/&errnoA!u9~_auxvAK!#5@8x01!#5@;4prod!#5z93and00C46Stdlib5Lists4List2In!uCj5AsanW=AM!#W'$iface3aciC5!tD&6ZArith6BinInt1Z2leC!uC;3fstK!#8Z>2!sD=8positive!sKI1!sKG3!u<<3add!u==sn!sC-!w=%7ListDef3nth!#5Q;3nat!u5/!sE71!x#p:ADslRanges>drv_img_r!s5$K!z0A1!wn@1K!zN<!u6sInstanceF<AI_of_DRV_CI!t3{8AHI_free!|d76nth_InI!x-@!#@C<4bool00!z2+5!z1$8PeanoNat3Nat3ltbK!sfA1!zU25!sf$2lt!s~?6ltb_lt!{8<6leng!zw4!#Bh+1!|7=leb!sC<6leb_le!s}9or!#5M3!s@,!#5G85False00!vA=lis!|p?!sF%1!#FtlIn!#Ft,in!#Ft/!#@ni4!#?byIN!#?bti8ZiKillA2!#?b$inf_A".
 Open Scope Z_scope.
 Local Ltac prem1 T := lazymatch T with ?P -> _ => exact P end.
 Module I4a := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sp.ASpMachI4a.
@@ -323,31 +325,14 @@ Section MutI.
       all: try (discM HA).
     Qed.
     Lemma NSITE_H : note_siteA_r2.note_siteA_r2_stmt (LIBH HA) HPA AI GSZ.
-    Proof using rc RESV. eapply note_siteA_r2_proof.note_siteA_r2_proof. 
-      all: try (discM HA).
-      all: try (lawH HA).
-      all: try (discM HA).
-    Qed.
+    Proof using rc RESV. ltac2:(KReplay.run1z (kr_t_MutI ()) [] "##&vp%1g0000p,2rcg001eg003@g004[g0066g007Jp,2HAO5g008]S10g00:3S11!s[$O1g00;KS12g00<ng00>JS13!sY%1Q!sT$?jS14!s8&O3g00AMQ!sI/Q!sD1Bf!t$,DH!s2$Q!t<+Q!t7$EkS15!s8&O4g00GI!sN5Q!sI1Hj!sI2O2g00JU!t;,L7!sH7MZ!sH,OB!s2,Pjg00RXg00T@g00UNg00VYO3OAo").
+Qed.
     Lemma RSITE_H : report_siteGP_r2.report_siteGP_r2_stmt (LIBH HA) HPA AI GSZ.
-    Proof using rc RESV. eapply report_siteGP_r2_proof.report_siteGP_r2_proof.
-      all: try (exact NSITE_H).
-      all: try (discM HA).
-      all: try (lawH HA).
-      all: try (discM HA).
-    Qed.
+    Proof using rc RESV. ltac2:(KReplay.run1z (kr_t_MutI ()) [] "##$op%1g00Whp,2rcg001eg003@g004[g0066g007Jp,2HAO5g008]S10g00:3!sX$O1g00;Kg00<ng00>JS11!sS%1Q!sN$?jS12!s8&O3g00AMQ!sI/Q!sD1Bf!s},YcO9o").
+Qed.
     Lemma HPUT_H : A_hsiteS.hput_siteA_stmt (LIBH HA) HPA AI GSZ ZKDA ZKIA.
-    Proof using rc RESV. eapply A_hsiteAW.hput_siteA.
-      (* the two kill facts (goals 14 and 13), opened step by step before the dispatch *)
-      14: intros.
-      13: intros.
-      14: eapply A_ksiteL.kill_stmtAH_of_x.
-      14: first [ eapply ZdKillA6.kill_def_A; [ .. | eassumption ] | eapply ZiKillA2.kill_inf_A; [ .. | eassumption ] ].
-      13: eapply A_ksiteL.kill_stmtAH_of_x.
-      13: first [ eapply ZdKillA6.kill_def_A; [ .. | eassumption ] | eapply ZiKillA2.kill_inf_A; [ .. | eassumption ] ].
-      all: try (discM HA).
-      all: try (lawH HA).
-      all: try (discM HA).
-    Qed.
+    Proof using rc RESV. ltac2:(KReplay.run1z (kr_t_MutI ()) [] "##eop%1p%2p'2g00[Ap,2rcg001eg003@S10g004[S11g0066S12g007JS13p,2HAO5g008]S14g00:3S15!sg$O1g00;KS16g00\`S17g00T@S18g00^3S19g00_?!sR$p,4RESVO2S1:g00`LS1;!sk&O4g00aWS1<Q18Q19Q1:Q!sC1bjg00<ng00>JS1=!tb%1Q!t]$?jS1>!s8&O3g00AMQ!sI/Q!sD1dY!t#$Q!u9/f<!t;'3S1?g00gX!sK2Q!uY$EkS1@!tf+S1Ag00i9!sQ5Q!sL0Bg00jY!tb?l5!sD?mQ!sD?no!sD>10!v&?11i!s4&g013KS1Cg014cQ19g0164S1Dg017:S1EO3S1Fg018BS1Gg018`S1Hg01:8g01;^S1Ig01<<S1Jg01<VS1KQ1E!s}$=8Q1Eg01>Ig01?[!s=$f3g01A1!xX$DQ1Ef4O4g01B=!sD$O4O2S1Lg01CRS1M!se%D4f2f1O2O2!u/$E<S1N!w>&0Q11Q12Q13!uW$!wM-!uS$g01F`Q17!yq6f3f2O6f1f6f4f5g01HB!sz&!sw+!st0!{#$g01I`S1OQ1?g01KB!xlCPg01Lc!sLCQg00DH!sLCRg00GI!sLCSg01NE!sLCTQ1AQ1Bg01OfS1Ug01P@Q1IQ1IO2S1VQ1Vg01P`S1Wg01Q;S1XQ1Vf0g01QR!t&2O2S1YO3S1ZQ!sT$S1S1[g01SMS1\!sz%f0O3S1]g01SjS1^g01THS1_Q!s%'g01TmS1`!s4$`!s=+!s2$!s55!s80g01URS1aO1O1S1b!s,%cO1!s$'S1d!s/'e!s:,f!s,%g!sN/hO2Q!u/$V7S1iQ1hQ1^!t8-a!sN'j!ui%kg01VTS1l!uY/m!zb$2i202ivpB0120g01W1S1n!vq%WMS1oQ!s%=g01Wl!td,!tn/pg01XKS1qg01Z2S1r!tG%g01ZRS1sQ1sO4S1tO4S1ug01[0S1vQ!w~$Q1uQ1YO3Q1WQ1[Q!w\'Q1uO3S1wQ1hO2S1x!sB$kQ!uH'!sE&yO2S1zO2g01[KS1{!xd$g01]0S1|!yu+ug01^QS1}!t=$pQ1qQ1tg01^lS1~Q1~!tI$Jg01_KS!v2$_kS21f1f0!t$$`KS2!~:%`kS23!~L%pB1000S24Q23!sP%Q1JQ20Q21!sG%Q22O3S25!sO%Q25Q23!~4$!sa&g01aC!s`%f1n20010!s#$12!s-%0i211m!wm$1i221n!s1$2S26!u$$~Q24pB1121!s+$2S27f0Q!wN$af!u^$qO2S28g01bFS29!ti$2O2S2:!tw+Q1pQ28!ty&dO3i232H0pB2123O5O4Q1vQ1xQ1z!w:'W!sa%g01b`S2;!un&22O3Q1[!v61<Q1[!v61;!v60=!v6'=Q1[!v62c=!v6?!v1%!v+'>!tj&2<!v+1?f0Q!yT$Q!ug,;!s8%!ug,!ua%Q2>Q!sV%kQ1y!sV1kQ1y!sV3O4O4O4S2@Q1U!w0$V!v8$Z!{$']!}R1!s%2!#3&-`Q!~_%S2A!|e7!sA%B!~Y$!sz:`!sz-`Q!sm1S2C!s51DQ!~b'!~\%Q!~W$!~@-p!sP'E!|2%O4S2FQ!}`+2F!}`82FO3S2GQ2BO2S2HQ1[Q2D!}`,!sE%IO2S2JO2Q!}[&Q!}V,2FQ!}Q%!tE'Q26Q!{5$2EQ28!wW-1!s8%!wW4!zj&2HQ2J!x<+!t`$!x<0!tr&!xl:2DQ2I!sV1DQ2I!xl;K!xlX!s%2jO!x_6L!s3/M!xl&i!s}L!#9~'bO1S2NO1S2O!t55!s$,Q1^Q!tB$2S2P!y84!#7o%Q2MQ2PO4S2Q!x~-Q!x~9QO3Q!u/'2P!xx-QO3O2O2S2R!xu7Qg01c]Q1J!t&&2QO3g01d7S2S!s<&!t]+!v'0`!uz=!sA-!v%%T!uy7S2U!v03!su2!sG1O4S2V!u^&!tiA_!~L1!#>t62TO1S2W!tV%XO1!s$;!xo7`!s|-!sv+!sj+S2Y!so64S2Z!u2V!sr7!wM=!uk7!uZ%!s$,S2[!sy44S2\!tkQ`Q!sm1S2]O!ti'`Q!s3%O4S2^!s}S1!ws5!s%$!|\3S2_!s3/`!s1'!t#-`Q!s=,O4S2a!tZN!#8&'!t4+S2b!t?,!wI3!sB/O4S2c!t9K!t<11!v&/!v#/!s/+!#EI&2d!t?-!s$8S2eO!wX-!#Fh$4S2f!tiN!tT2!tl/!u+/`Q!t]E!s$'!t5:!u]2`!tM7c!sz;S2g!s924S2h!u^H!{4+gO1S2i!sk/!#4>6i!t43j!t4<h!t74g!sa1k!y:Qf!tI0!~cD`Q!#LK,2!#J^24S2m!tMP2lO1S2n!tP=!sL%n!t43o!t4;2B!u84`Q!#Aq0O4S2p!#:-'Q!#;h$!s$7Q29!#:[$O2O3!#;l'g01dnS2q!#:v&!s/%V!s/'Z!s/'\!s/'^!s/'a!s/'c!s/'f!s/'h!s/'j!s/'k!s/'m!s/'o!s/'pg01eNQ1VO1O3!s$?e!#=q,qO3e!#I{%[Q2M!#=i-2PO2!#Ao+M!s%$!#Ao-!sS&!#BG9P!s%$!sV/!sx'!#BG0Q2Re!#BK$rf6f5f4f3f2f1f0OJO@pB!#M;$42p!#R'$4i252ds!s2$5i261z!s1$6i271i!s1$7i281d!s1$8i291F!s1$9Q1CQ1FQ1GQ1Hg01en!y/$JQ!#[p%Q1LQ!#[2&gT!#[2+Q!#[,Mh\Q!#ax7!#[,3j>!sz,!#[,:Q1OQ1?Q1PQ1QQ1RQ1SQ!#Y%&Q2@Q2KQ!vN=!vH':2st!s2$:!vC%!v>%!v9%!v4%OEo").
+Qed.
     Lemma CLAMP_H : acct_post_r2.acct_post_clamp_r2A_stmt (LIBH HA) HPA AI GSZ.
     Proof using rc RESV. eapply acct_post_r2_proof.acct_post_clamp_r2A. 
       all: try (discM HA).

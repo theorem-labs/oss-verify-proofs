@@ -9,6 +9,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.S
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Gz Require Import GzDefs GzOps GzWrite GzRel GzFrame GzContracts GzDeflCalls GzEnvLaws.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzP Require Import GzCall.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_GzCompKitB () := KReplay.lz_vm "##=TI99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only2Gz6GzDefs4gzst00!t'|_z00I47Corelib7Numbers7BinNums1Z!sD/4Init9Datatypes4list00C:!tim4GzBW:GzCompKitB7!s/&2ck!tU25Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!uR?1C!vux5s_ain!t&y6g_strm!w;~!w;+7ck_same!u?y:in_advanc!t/z5set_z!t&y7out_put!wM~!wM+6ck_advK!{f72eq!{'|x_pos!t&y3g_x!|,}eek!t'}kip!t'}ize!#87x6gz_src00!#5G{src!t&y8g_direct!w=|want".
 Open Scope Z_scope.
 
 Section CompKit.
@@ -1335,9 +1337,7 @@ Qed.
 Lemma ck_defl : forall g gh z k bs, ck g gh -> 0 <= k <= s_ain (g_strm gh) ->
   ck g (out_put bs (in_advance k (set_z z gh))).
 Proof.
-  intros g gh z k bs H Hk.
-  apply (ck_same g (in_advance k (set_z z gh))); [| reflexivity ..].
-  apply ck_adv; [| exact Hk]. apply (ck_same g gh); [exact H| reflexivity ..].
+  ltac2:(KReplay.run1z (kr_t_GzCompKitB ()) [] "##1up%1p'2g0000p,3ptrp,2DSp,2ISO3S10Q10g001M!s=-2g002jS11g003HQ11O!s0$hf4f3!sC$5Og005jS12g006Ff2O2Q12f!s4$dS13!sr,g008@S14!tI3f4O4O3O2!su$9]S15f6g00;I!sO43g00<j!sf5f5O5S16O5S17g00>F!sI42Q17O5g00?df6Q16f3Q15f6f5Q16f1g00AOS18Q!u]$AiS19g00CES1:!sp45O4O1O2Q!sT'D_S1;!sL8!sJ,F<S1<!sJBGYS1=!sJ?Q!vj/Q!ve65O4S1>O3!sW$g00I6S1?g00JUS1@!sa/!sJ'!tG%L1S1A!tkBMPS1B!sJ9O<f0O5!tq'9Q!vQ5Q17!vR/Q!vM5!sH%!sF+<!sFB=!sFB!vFA!sS$S1C!u{+?Q!v=1!s@,1Q!v85!t:2B!sF:O<i202HkpB0120i211H!s1$1i222bs!s2$2i231!sH%3i241z!s1$4i252gh!s2$5i261g!s1$6o").
 Qed.
 
 (** gz_init's handle (called with the size 0 and nothing pending): nothing pending after either. *)

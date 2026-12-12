@@ -43,6 +43,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require A_
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common Require Stdio_pure.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmCells. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmRepA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import SpineStmtA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ASpKitW () := KReplay.lz_vm "##6hI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z00I;9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr28ArmStmtA5atrsA!swpscrA00C9!swT3Lib4Step8rw_cellsC:!td]5DAImg5psegsC!uTk:aflo!tj%K!x115Logic3and01C56Stdlib6ZArith6BinInt1Z3add!yy>Z!yTI1K!yT;4list02I!wBY5Cells4cell00K!sje1C!}#@7Z_to_bv!uDB1I!w/<0C<!xFa2Sp7ASpKitB>!z2'_takeB!x1<6of_natC!v=_:!t7%sizeC!uS+5Lists7ListDef6firstn!v:<3nat!yD/!sE71!t';5skipn!v[xskipB".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -271,13 +273,7 @@ Lemma slots_scA : forall m A FB T X, rw_cells psegs m A (aflo_cells FB T X) ->
   /\ rw_cells psegs m (A + 464) [C8 (Z_to_bv 64 AddrA.p_target_run__524); C8 (Z_to_bv 64 AddrA.p_target_run__51c)]
   /\ rw_cells psegs m (A + 488) [C8 (Z_to_bv 64 AddrA.p_target_run__514)].
 Proof.
-  intros m A FB T X H. split; [| split].
-  - pose proof (rw_cells_takeB _ _ _ 1 (rw_cells_skipB _ _ _ 56 H)) as H1.
-    unfold aflo_cells in H1. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  - pose proof (rw_cells_takeB _ _ _ 2 (rw_cells_skipB _ _ _ 58 H)) as H1.
-    unfold aflo_cells in H1. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  - pose proof (rw_cells_takeB _ _ _ 1 (rw_cells_skipB _ _ _ 61 H)) as H1.
-    unfold aflo_cells in H1. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
+  ltac2:(KReplay.run1z (kr_t_ASpKitW ()) [] "##8Xp%1p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14!s/%O1S15O1g002;Q10Q11Q!sA'pB1000g002]S16Q16g003;g004Lg005]S17g006bS18f4f3g007jS19f2f1f0O3O4g009>S1:Q17Q18f5g009YS1;f4g00:6S1<Q!tu7:TS1=Q1=Q!t{%S1>O1S1?!t~'!s$$2g00;9S1@g00;YS1Ag00<]S1Bg00=aS1CQ15Q!t-,=!s+'=!s51!sA;2!s_-3!tG0!s$6S1DO1S1E!s<02!vr$>GS1FQ1AO1!v-&>g!v''Q1;f4Q!uy3=Q!u_3Q1@Q1AQ1BQ!uK6!t|%EO1S1G!tK1!s]@2Q!sU5!tu+3O4S1H!tu>!vG+>!tx0!tzF!s`%D!s]3!tM04S1I!xM$?BS1J!tO&g00@\S1Kg00A<S1Lg00BDS1MQ!xg$BcS1NQ!s%~!s%lg00CBS1OO!yM$P!v#2!s$~O1S1QQ19f3f2f1O3S1RO!{?%2S1Sg00CaS1T!x'$QQ1RO3S1U!u%$O!{-$D?S1Vf5f4Q1RQ1Qf0O5O5!y9,SQ!wQ$!sW'Q1UO3O4f0i202H1pB2120Q1:Q1HQ1IQ!xD+Q1KQ1L!sb-NQ1Q!tz%WQ!to/XQ!tj&!s=%S1YQ1PQ!t`-W!t`3X!s|'PQ1Y!t[%!tU'!tL?NQ1W!vM'Z!tQ0[!tQ'!s=%S1\!ud,!tV,Z!tV3[!v83\!t[/O4O4i211HpB0121i221X!s1$2i231T!s1$3i242FB!s2$4i251A!s1$5i261m!s1$6o").
 Qed.
 
 (** Orig/ r0: a [win_g] window below target_run's frame base: the callee's stack pieces end at ac_s1 F *)

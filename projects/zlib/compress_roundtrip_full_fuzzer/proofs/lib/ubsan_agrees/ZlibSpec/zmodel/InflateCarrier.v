@@ -3,8 +3,8 @@
    `<api>_m .. = (s', ..) -> CAR s -> CAR s'`; a creating call (inflateInit2_) gives CAR of its fresh state. *)
 From Stdlib Require Import ZArith Lia Bool List.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState Inflate InflateApi2 GzHeader
-  InflateInv InflateInvCall InflateInvW InflateInvC InflateInvApi InflateLeave InflateSync InflateCarDef HarnessFacts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.ZlibSpec.zmodel.Prog ubsan_agrees.ZlibSpec.zmodel.ZIface ubsan_agrees.ZlibSpec.zmodel.InflateState ubsan_agrees.ZlibSpec.zmodel.Inflate ubsan_agrees.ZlibSpec.zmodel.InflateApi2 plain_halts.ZlibSpec.zmodel.GzHeader
+  ubsan_agrees.ZlibSpec.zmodel.InflateInv ubsan_agrees.ZlibSpec.zmodel.InflateInvCall ubsan_agrees.ZlibSpec.zmodel.InflateInvW ubsan_agrees.ZlibSpec.zmodel.InflateInvC ubsan_agrees.ZlibSpec.zmodel.InflateInvApi ubsan_agrees.ZlibSpec.zmodel.InflateLeave ubsan_agrees.ZlibSpec.zmodel.InflateSync ubsan_agrees.ZlibSpec.zmodel.InflateCarDef ubsan_agrees.ZlibSpec.zmodel.HarnessFacts.
 Local Open Scope Z_scope.
 
 (* the drift check (                   , mandatory): InflateCarDef spells UIc / UR out (lia-neutral imports); CAR is

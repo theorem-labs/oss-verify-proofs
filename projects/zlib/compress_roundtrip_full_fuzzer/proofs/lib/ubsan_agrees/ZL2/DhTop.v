@@ -8,7 +8,7 @@
     memory level, D3 (b)), for any inflate half. *)
 
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require Import RtLoop RtGlueIface DhRt DhStart DhRt14 DhRt14b D3bL0Start.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface ubsan_agrees.ZL2.DhRt ubsan_agrees.ZL2.DhStart ubsan_agrees.ZL2.DhRt14 ubsan_agrees.ZL2.DhRt14b ubsan_agrees.ZL2.D3bL0Start.
 Local Open Scope Z_scope.
 
 Section Zo.

@@ -11,10 +11,10 @@
     pending symbol or literal ([QZ_bdone]).  [core_QZ_call] states it in [GzDA.Br_qz]'s Section Call shape. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe FillWinModel FlushBlockModel RefDeflateRel RefDeflSafeL1 RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI3
-  RefDeflSafeI4 RefDeflSafeI5b RefDeflSafeI6 RefDeflSafeL0 RefDeflSafeL2 RefDeflSafeL3 RefDeflSafeL4 RefDeflSafeL5.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import Br_pat Br_qzd QZ_Arm QZ_St QZ_Hf QZ_Rl QZ_Lz AI_Gen AI_Lf.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.FillWinModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeL1 asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI3
+  asan_agrees.Z.RefDeflSafeI4 asan_agrees.Z.RefDeflSafeI5b plain_halts.Z.RefDeflSafeI6 asan_agrees.Z.RefDeflSafeL0 asan_agrees.Z.RefDeflSafeL2 asan_agrees.Z.RefDeflSafeL3 asan_agrees.Z.RefDeflSafeL4 asan_agrees.Z.RefDeflSafeL5.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.Br_pat plain_halts.GzDA.Br_qzd plain_halts.GzDA.QZ_Arm plain_halts.GzDA.QZ_St plain_halts.GzDA.QZ_Hf plain_halts.GzDA.QZ_Rl plain_halts.GzDA.QZ_Lz asan_agrees.GzDA.AI_Gen plain_halts.GzDA.AI_Lf.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

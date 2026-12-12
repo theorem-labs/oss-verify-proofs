@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzW Require Impo
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzW.S1 Require PropExec CatSim Hoare SeqExec RefMemcpyLib Frame StoreOk FuzzMem
   S0FuzzBase S0FuzzIface S0Fuzz_crc.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzW.S1.cks Require CkXt CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_Crc32Iface () := KReplay.lz_vm "##,{I47Corelib4Init9Datatypes4list00!sF,7Numbers7BinNums1Z00C!sd;8list_ind!t-25Logic2eq00C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit3GzW:Crc32Iface2CX8crc_foldC9!s~^1Z9ZChecksum!sx+K!u:;1K!v\A1C!s`78eq_ind_rC46Stdlib5Lists4List9fold_left!u>qstep!w8wstep!u|B2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -41,8 +43,7 @@ Proof. induction n as [|n IH]; intros c; [reflexivity|]. cbn [CX.xtn ZChecksum.x
 
 Lemma crc_fold_same : forall bs c, CX.crc_fold c bs = ZChecksum.crc_fold c bs.
 Proof.
-  induction bs as [|b bs IH]; intros c; [reflexivity|].
-  unfold CX.crc_fold, ZChecksum.crc_fold in *. cbn [fold_left]. rewrite IH. f_equal.
+  ltac2:(KReplay.run1z (kr_t_Crc32Iface ()) [] "##+>p%1p'2g0000S10g000PS11O1g000nQ11Q10Q11O1Q11g001PS12!s1&jS13f0f1O2g003BS14!s4%O3i201cpB1120S15i212bspB012!sl&4TS16!t&$4f0g004n!t1$O2O2!sM$0!tF05!s[%5N!s-&lS17!sG$1g006JS18f2g007\S19f0f3O2S1:O5!sI$2Q11f0Q!sW'Q18f3Q18f1f4O2O5O3i221z!tC$2Q!tb&!sR-2Q18!sy%O5O2!sA-9f2Q1:O5f1Q1:O1O6!t9%!sH/g0094Q11f3f2O3S1;f0O5!t+/Q!s9%O3e!sc'3f0Q1;O2!v6$!s0$O3e!v0%i232IH!s2$3!vi%i241b!s1$4f0O5!s;%o").
 Qed.
 
 Lemma crc_pre_same : forall c, CM.crc_pre c = Z.lxor (wrap32 c) MASK32.

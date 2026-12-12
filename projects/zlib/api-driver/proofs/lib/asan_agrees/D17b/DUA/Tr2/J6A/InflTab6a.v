@@ -20,13 +20,16 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6BA Require 
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.J6U Require InflDec6.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6A Require Import InflCtx6a.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_InflTab6a () := KReplay.lz_vm "##/4K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C99OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees2E17RomRead7chk_romC<!slT4D17b3DUA3Tr23D6A6Segs6a8s6a_segs!szdJ6A9InflCtx6a9IA_LENFIX!uhV3J6S7InflMem9ctab_byteC:!soT8ZlibSpec6zmodel6ZIface7arr_get!wm,7Numbers7BinNums1Z00!t>f<InflateState8lenfix_aC!y413Nat3mul!yk<3nat02!sEA1".
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache.
 
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.PropExec.FPState}.
 
 Lemma ia_lenfix_chk : chk_rom s6a_segs IA_LENFIX (ctab_byte (arr_get lenfix_a)) (4 * 512) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_InflTab6a ()) [] "##E@p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002jg004>g005Vg006_g0081g008OO2O1g009hg00:?S12Q!s%'g00:^O1!s$%S13Q!sB-!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%]3!#8P&!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$'2O4Q11O3do").
+Qed.
 Lemma ia_distfix_chk : chk_rom s6a_segs IA_DISTFIX (ctab_byte (arr_get distfix_a)) (4 * 32) = true.
 Proof. vm_compute. reflexivity. Qed.
 

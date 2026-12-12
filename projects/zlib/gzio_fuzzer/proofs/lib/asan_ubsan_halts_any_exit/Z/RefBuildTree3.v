@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefBuildTree3.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import NArith.
@@ -37,6 +38,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require I
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefGenCodes_run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefBuildTree1.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefBuildTree2.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RefBuildTree3 () := KReplay.lz_vm "##K;I47Corelib4Init9Datatypes3nat00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1Z6ZIface3arr!t<,7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z2leC!tv15Logic8eq_ind_r!u<<4prod00I!u=f<DeflateState=d!s3%_state00!tO=bool!uQ>3lebC!tls;ds_heap_len!t'g>BuildTreeModel6bt_updC!uj<andb!uh>t!uhh5Trees7smaller!sxm8!vX$get!u8=addK!{0?2!sD=8positive03K!zsA1!uIm?pqdown!y%%oop!vKss!vK>6shiftlI!}v72eq00C;!t[e=Ref!zb+34Walk6PhaseD4smal!#4tm7arr!y3$!u+~eD4sel3!u+s!wl?3mul!zsG2!#7-76eq_symK!#5[@1!xr83and!#5v=6leb_le!t%=list01I4!sf&9micromega:ZM!s1';!s{%!vb$!#7R>!sr$0K!sr56VarMap1t03!sD@2!sD@!tt7!sD,!tF75Tauto8GFormula08!sh6=Ring!ua+7!sQ'0C!su;5eKind!u|=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!vz8!st13Op2!#6U>!uO$1!sF<6option02!vX<8B!t~&C!z,@CZ!sT$Checker_soundK!#5V:1!srA=!sr0C!yW<4fin!#:3@1!}q<ind!~w=pow!sC<?!#8&$_mul_pow2!x3E1!#66~eD9!#>L%_W!#A,u;bt_!#>Z'!t,~s!t,~!#DB$!{i<3nat02!tLg9!tG+A!#?c1_S".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -136,14 +139,7 @@ Lemma loop3_S_sel : forall f h v k j, j <= HL ->
     if smal v (arr_get h (sel3 h j)) then (W h, k)
     else pqdownheap_loop f (W (arr_set h k (arr_get h (sel3 h j)))) t v (sel3 h j) (sel3 h j * 2).
 Proof.
-  intros f h v k j Hj. rewrite pqdownheap_loop_S. autorewrite with btupd.
-  replace (j <=? HL) with true by (symmetry; apply Z.leb_le; lia). cbv zeta.
-  autorewrite with btupd. rewrite !smaller_W. unfold sel3.
-  destruct ((j <? HL) && smal (arr_get h (j + 1)) (arr_get h j)).
-  - destruct (smal v (arr_get h (j + 1))); [reflexivity|]. autorewrite with btupd.
-    rewrite Z.shiftl_mul_pow2 by lia. change (2 ^ 1) with 2. reflexivity.
-  - destruct (smal v (arr_get h j)); [reflexivity|]. autorewrite with btupd.
-    rewrite Z.shiftl_mul_pow2 by lia. change (2 ^ 1) with 2. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefBuildTree3 ()) [] "##h/p%1p%2p'2g0000g000Og001^S10Q!s%$g002<S11f0p,2HLO2g002XS12g0036g003VS13Q10O2S14g0057S15Q!s1%WS16f1g0064S17g007QS18p,2dsp,1tp,2FCp,2DLf4!t+$p,2HMp,2DPp,2BCp,2OLp,2SLp,2MCO<S19O1S1:O2Q15!tk%8kS1;g009IS1<f1Q1:!tq$9fS1=Q19p,1tg00;8S1>Q19g00<KS1?!tc$<hS1@g00=FS1AO1O2S1BO2S1CQ!sR$f!s8$DO4O2Q1Bf1n010!s#$2000!v<%5Q14Q1=Q!uJ95!uJJEp,1tf4!tD$Ef!vg$FO4g00=kS1GQ!v|$Q1Ef3O4S1Hg00>KS1If6g00?eS1J!sB$Q1FO3!so%f0g00A8S1Kf0Q1@Q!uS'LO6!u:1i202j'pB2120Q!t8,9f2O4!sP-100!x>%AXS1MQ14f!uq&g00B2S1Nf4g00CUS1OQ10f5g00DhS1Pf5f2O2S1QO3S1RO2Q1HQ1If6!vM9g00FKS1S!si$f3Q1RO!y'I!v\'Qg00G^S1TQ1QQ!xG$H;S1U!uu%1S1VO2!uw3S1WO3i211ppB0121Q12!ux$!u>$4Q1BO!v0%M!xV$!x\%6f2Q17Q1EO1S1XO2S1Y!zK%Q1;Q1<f2Q!s<%Z!y/$!xJ%0!xJ&2O2!ye%?f2!w`/[f2!ytT6!ytJ\!tP$5!tP$\!yt%]O4!x]-\f4O4S1^Q1If7Q1J!s8$Q1]!ye&5f0Q!yQ5S1_!yN'H!yA3!vr$21z!vr$2!vr1f1!vq6!v_/!vU-!sZ&5Q1[O3S1`f0!v[%!vL9!t^@!tY/!vV$!xE7f0!#3^&!x9'!s8%!t^,`!ta'f2O3S1aO4S1b!ta`g00H`!tC$6f1!#6`%S1cg00I<S1d!#7&'I\!t}$!sN%!te%dO3Q11f2!#4V$epB1!tF$1!sF'!sU'!sG$!sU$!sI%S1fQ1e!sF,3f2!sF0g00J7!sk%f0n20!u1'1!uO$000i231m!u5$3i241n!s1$4!ty%Q1fpB1123!s+$4f0f2!w6,!t%$WS1gg00K7S1hO1g00KcS1iQ!s3&LC!sM%LaQ10f2O2f1g00M?S1jQ10O1O4g00M]S1k!s5$g00N;g00N_S1l!s8'OJS1mg00OiS1nQ1ng00PIS1og00PiS1pQ!sQ&Q1mQ!sG$Q!sB$QMS1q!tL%R8S1r!u%$AO2g00R[S1sQ!s9&!#3X%2!tY$SBS1tO7S1ug00SbQ1nO1Q1uO8g00TD!t8,oO2S1vg00Tff0f2g00UXS1w!wI$d!wt'g00V2f0!wV+dg00V^!ta%W=S1xf1O3O4S1yi254__ff!yw$5i268__varmap!s8$6i275__wit!s5$7i284__x1!wp$8i294__x2!s4$9!w~'1f0!y?%1f1f2O2!x{%!x5$8!s+$9!#>A%!yG$3i2:7__arith!t2$:O3i2;1H!s3$;O4!yv'dQ1cO3g00W[!s6'5!}0/!#9B%!}%'3!{j+z!}/$\!~g-6Q1?f3!#66-{O3S1|!sE'f3O3S1}!#3'${f3!#4`2~!t5$!#6T@7!#6TH20p,1tf6Q1>Q20f0O2S21!#6T-20f5O4S22Q1If8Q1J!s8$Q21!#6T%6!#6T7!#36&^!#362!u'%Nf5!v%,P!ug$2S23O3S2!uj$!#7i&!uP7Q!#<H$6f4Q24!#<HN5Q23Q1T!s+$!#<1625O3i2<1b!ye$<Q12!uy$!tR>5f3!#;V$!#6k0!xh'26Q!#6S9S27O2S28!u5J!tV$!#82-!yf'!#;T&Q1~O2O4!vW'f0!sC'~Q1K!s+$!z%+29!uo21Q!uo%=1d!uo$=!#;-/5Q27O3S2:!#9^3!tR,f0!tI,!wzCf0!wyQ1~Q!u$:!#;P,5Q1Nf4Q2!#Gu&!}K1!ycJ!zN+~O3!trp<!tr+Q1`Q1aO2S2;!tv2!{y2!yd+z!#;H$!~b52<O3S2=!|;O=!|;R<Q1K!s+$!yR'!uY@;Q26Q2;O2S2>!u7$!uV46!uV&7!uV%f0Q1?f4!zY/?f4!u]3@O3S2AO2S2BQ!#42'!u`>7f5Q2A!u`JS2C!#5T%2@!uc$@!uc>!u>%!tU-!sc0T!s+$!#3]41O3f0!xL&|!z]&!z`4!#F@'!#7p78!uBHf6O4S2DQ1If9!v@@8!wO+8Q1?f5!wG/E!{aLS2F!ut$7Q2E!vY$E!vY<0!u_+!tm'!sb0T!s+$!vX$S2G!s`1!v[%w!w?$2O2S2H!#4K&TQ2?g00X7Q1V!u8/IO2!#4X,!t;2f0O6Q2G!#3B+w!sL&!yjE!zy'2?!~|Q6Q2?!t|%!uZ&O2!vM$?!u',g00XTS2J!s;-Q1gQ1hO1Q!#D~%Q!#Dc%Q!#D\%Q!#D&8Q!#C}&Y=S2K!u~$xO2Q1sQ!s4&!wh+4Q1tO7Q1vQ1y!#BY$!#BM$!#BD$Q11Q1x!sU,f!#=f$:S2LO3!xL$12<01!{G%!sA$<!{I&}!{I:!zWRf5!zGNM!xN%f5Q1K!{5/!zEE!s`-Tf5!zC+N!zC6!z8-f4Q!y}7!ss+!y|%N!y|^f4!y{Rf4!tf%!yy-!#6X-Q2J!s5,Q!x3=!s:-1!xG,!#7l04!#R'+5Q10Q2>!#@n7OO3S2PO!#XyA!#A~,2P!#XtP2O!|V$O!#7X>WO3eQ1bg00Y`S2Qf5!#<o%3O6!#Wz,4Q2:O4Q2Qf5!s2%3O6Q28g00[HS2R!#^OZQ27O=O6Q!#]m&28O3g00\g!sw[!sj%>O6!wY&27!zA$!#TJ'!ud%6!#EV'f0O!~-%;Q1:g00^F!tH7!w;IO6Q1DQ!v'9!shGf1!v&%C!sj^Q1B!sk%Ig00_ef5O1!#dF%f3f2f1O6g00`Df5!s<2O6i2>2Hj!}E$>i2?1!s1%?i2@1k!s1$@i2A1v!s1$Ai2B1h!s1$Bi2C1f!s1$Co").
 Qed.
 
 Definition L3 (h : arr) (n : Z) : deflate_state := build_tree_loop3 (Z.to_nat n) (W h) t n.

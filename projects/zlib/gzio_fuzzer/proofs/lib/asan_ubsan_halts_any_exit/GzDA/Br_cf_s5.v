@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_defl_pathi2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 132 of its 288 lines of code are new or changed and 549 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 (** * GzDA.Br_cf_s5: the source's config-field and block-state lemmas for the block functions (copied)
 
     Copied unchanged from the source's bridge, which the gzio kit does not carry: its P/Zg_defl_pathi.v lines
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require I
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import RefDeflFastM RefDeflFast1 RefDeflFast2 RefDeflFast3 RefDeflFast6.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import BoundFw BoundSlow BoundPat.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require Import Z_defl_model Z_defl_path Zg_defl_path Zg_defl_path2.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Br_cf_s5 () := KReplay.lz_vm "##B_I99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK!t#?1I!t#<bool!te/!sF$5Logic2eq!s@4!s`-prod00C!vPf7BoundFw2CFC!wGs?set_block_start!vc=leb!tLt9ds_w_size!t%t:set_insert!t&t<set_str!vP%!u0xwindow!t&t;set_matches!{y@2!sD=8positive!sKI3!u;g6ZIface7arr_upd!zGy!w9l!t|&9arr_slic!{Du8cs_inpu!z<u7ds_strm!~g=su!~gu:cs_next_in!{Zu!uH%!}cy>!yO+!#4u$!#6=<t!vTvds!~''!zun8arr_bli!#8Z=ad!}9y!#7Vl:!t%&Blk3MIN!v=n6wrap3!#5Q,!#>Q11!t:g>RefDeflStored67st_wupd".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -58,11 +61,7 @@ Proof. intros s. unfold hw_st. destruct (_ <? _); reflexivity. Qed.
 
 Lemma CF_wupd : forall s used, CF (st_wupd s used) = CF s.
 Proof.
-  intros s used. unfold st_wupd.
-  destruct (negb (used =? 0)); [|reflexivity].
-  destruct (ds_w_size s <=? used); [reflexivity|].
-  destruct (ds_window_size s - ds_strstart s <=? used); [|reflexivity].
-  dsred. destruct (ds_matches s <? 2); dsred; destruct (ds_strstart s - ds_w_size s <? ds_insert s); dsred; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Br_cf_s5 ()) [] "##Z,p%1p%2p'2g0000S10g001QS11g001og002Mf0g002jS12O2O1g003HS13Q13g003hS14g004BS15Q!s%,1Q11O2!s'2S16g004bS17Q13Q10!t$$61S18!s6%g007RS19g007oS1:f3O1f2O2g009JS1;g00:fS1<g00<DS1=g00=`S1>f3g00?=S1?g00?[g00@@S1@O1O1S1AO2S1Bg00@eS1CQ!uP$B8S1DQ1BO1Q12g00CSS1E!sA%DhS1Fg00FBS1G!sI$S1H!um$G[S1Ig00H8S1JQ1HO1Q1:!sH&KO2Q1KO4O4O2S1L!s?$LO!uj$Mg00ITS1NQ1MO!v%$;Q1<Q1=!uj%Q19Q!s}$K1S1Of3O1Q1Nf3O1O2f2O2S1P!v:+LQS1QQ1N!s_'Qg00LnS1R!ss$<f3Q1I!sc&Q!v[%O!sh$Sg00NJS1T!w^$DQ1SO1S1UQ12Q1U!ty$S!tD$!s-$O6O2S1VO1S1WQ1AO2Q1>Q1Vg00O^S1XQ1WQ1?Q!v{$2O2Q1Vn010!s#$20101S1YO1S1Zg00P;S1[Q1Y!uk+YQ1ZO2Q1Y!sY1f3!s600S1\Q!wo$!tz$\!ti&!s-$E!s<$FQ1G!s7$S1]O1!uk$JQ1]!yB%f2!wL'^Q1X!sa$^!s@%O2S1_!s:$[Q1_O1S1`g00QVS1af2g00RiS1b!st$:!sF$Q1`O2!u]%O2!u\3c!t$$c!wm$!u62O1Q17!wD$3f!xM%:f2O1f!u}$3!s%$4Q16Q17Q!{_'f0!y+->f4!w?$S1d!u~-d!zj$!uy1dO1S1e!uy,e!zQ&!s>$fO2Q1f!v''g!s?$g!zQ%h!u3$h!zL<Q1Of4!zG%4!uX%!u1&0Q!z?1Q!z:+4!z:&!s]$:!s]%O2S1iQ!z5,iO1S1j!u<$j!t]$i!xJ&i!z5'kO1S1l!z5,k!wu$l!z01k!wR3mO1S1n!xE$m!uJ+mQ1nO2Q1m!sT3of4!z-3p!w--p!tb&p!z-3pO1S1q!w3,qO1f3!v:$!w%&r!z-'r!s@%O2S1s!z-'sO1S1tQ1af3Q!y|,sO1Q1t!y|=u!sv$u!sE$!yl$4!yl%g00T;S1v!y]%!~H%Q!#30%!yu2!xM0f0!x5B5!x5&5!x5%5!yF%wO2S1x!x8-xO1S1y!x8$y!u?$x!vT&x!x8'zO1S1{!x8,z!v#${!x81z!uf3|O1S1}!vO$|!x8+|Q1}O2Q1|!#3=15!x53~!x5-~!t_&~!x53~O1S20!x5+20O1f4O2f4!x5&21!x5&21!s@%O2S22!x5&22O1S23Q1af4!x5,22O1Q23!x5,S24!sh$4!x#,5!~m'QQ1R!|4%A!~n9!}F2!wo,f0!vh$!wn$6!wn&6!wn%6!wn$25O2!wk+!sA%2!s0+!sK$Q25!we$26!uG$R!sA%!wY,S27Q26!vv-000S28O1S29!uv$8!w\'28Q29O2Q28!x222:!wL,2:!wL%2:O1S2;!wO0!s:%<!wO,<O1f5O2f5!wO%Q1XQ2;f5O2S2=O!wG+!s\$>Q1af5!wG-:O1Q2>!wG,Q2=!w?'6!w?-wQ1[!{:&2?!|;H;!w9,7!w9&7!vl%7!sm%@!w9/7!w9+!sK,Q2@!w9%A!w9&7!w93BQ!sl$2B!w>3C!vh-C!vh&CO1S2D!vh1!s:$E!vh,EO1f6O2f6!vh-Df!tS$F!vh,!s\$GQ1af6!vh-CO1Q2G!vh/F!vh'7!vh'!#3}&!z4&H!vb:;Q27Q2!x/$I!u@-I!u@&IO1S2J!u@1!s:$K!u@,K!y&6J!y&%L!u@,!s\$M!y&3IO1Q2M!u@/L!y&0eQ!u0;27!t}-7!t}&7O1S2N!t}1!s:$O!t},O!t}6N!t}%P!t},!s\$Q!t}3!yA$Q!t}/P!t}1i201bn0112001!|{%pB2120!#3EE!{&%!#7h+!#8-$2!s0+:!s,%w!zh%R!zh&5!zh3SO1S2T!u;$S!~g+SQ2TO2Q2S!#7512U!vd-U!vd&UO1S2V!vd1!s:$W!vd,W!#780!vd$Vf4O2S2X!vd,!s\$Y!#702UO1Q2Y!vd/X!#7$/eQ!~WL2A!}N&A!}N3Z!uO-Z!uO&ZO1S2[!uO1!s:$\!uO,\!}N6[!}N%]!uO,!s\$^!}N3ZO1Q2^!uO/]!}N3!}??6!}?&_!u1-_!u1&_O1S2`!u11!s:$a!u1,a!{@6`!{@%b!u1,!s\$c!{@3_O1Q2c!u1/b!}?K6!t}-6!t}&6O1S2d!t}1!s:$!#G/+2e!t}6d!t}%f!t},!s\$g!t}36O1Q2g!t}/f!t}1!}:Y2RO1S2h!tG$R!|K+RQ2hO2Q2R!|K3i!up-!#GM%2iO1S2j!up1!s:$k!up,k!|K6j!|K%l!up,!s\$m!|K3iO1Q2m!up/l!|K1!upNo!#Bj,o!u6%!s-%!#Bj-oO1S2n!u3,n!#Gy12oQ!#Bj%o!#Gy'2p!u;'pO1S2q!#Gy12pO1Q2q!u;,S2r!sh$rO!#Bj'4!z4%!#:f'4O1O2!uR00!uR%!s:-0!uf,!s]'2!s];!v1+g00TUf1f0!tH'1!#7p%14usedpB0121i221s!s1$2o").
 Qed.
 
 Lemma CF_slide3 : forall s have, CF (fst (st_slide3 s have)) = CF s.

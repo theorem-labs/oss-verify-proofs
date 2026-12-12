@@ -27,6 +27,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Zd Req
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA.Zd Require Import A_dcCells.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA.Sp Require Import FpKitA.   (* LAST: the footprint kit *)
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_A_dcKitF () := KReplay.lz_vm "##D>I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z00I:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees3DUA2Zd9A_dcCells3dcs00C!t^15Logic9iff_transC9!t=[Lib4Step8rw_cellsC!u0[4D17b4DUAU6DAUImg5psegsC!vh;3appI!u-_5!v>$4cell00C<!u,d3Tr22Zd8A_dcKitF6dc_hdAK!u7;4list02K!u:k5!t8<3nat!zw/!sE71C!z1l4c_b8!umB1!w7v7dc_midA!u@m5c_b12!y2ztlAI!}M73and00C56Stdlib6ZArith6BinInt1Z3add!sC<6of_natC!yje:!~+$_size!#63=Z!#5fH!x\w>!#3x&_app5!|u3!vi%2eq01I!{^@0I!s_;!#6388eq_ind_r!sD83iffI4!wc&9micromega:ZM!s1';!wx%!uz$!tK4!|430K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula04!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr03!sIE2!sIE!tbE3Op201K!uqA1!vX<8B!uJ&C!yI@CZ!sT$Checker_sou!w5?bool!#@w-!sF81!t@A=!t@0C!y}<4find!~}@1!|586!|S%!sB,7Classes?Relation!s6&;reflexivity!sTE=iff_R!sX&e".
 Open Scope Z_scope.
 
 #[local] Abbreviation mem := (word -> option byte).
@@ -153,19 +155,7 @@ Lemma dc_cells_split3 : forall (m : mem) A c,
   /\ rw_cells psegs m (A + 2904) (dc_midA c) /\ rw_cells psegs m (A + 3008) [CB 2880 (c_b12 c)]
   /\ rw_cells psegs m (A + 5888) (dc_tlA c).
 Proof.
-  intros m A c.
-  change (dc_cells c) with (dc_hdA c ++ [CB 2728 (c_b8 c)] ++ dc_midA c ++ [CB 2880 (c_b12 c)] ++ dc_tlA c).
-  apply (iff_trans (rw_cells_app5A psegs m A (dc_hdA c) [CB 2728 (c_b8 c)] (dc_midA c) [CB 2880 (c_b12 c)] (dc_tlA c))).
-  assert (E1 : cells_size (dc_hdA c) = 176%nat) by reflexivity.
-  assert (E2 : cells_size [CB 2728 (c_b8 c)] = 2728%nat) by reflexivity.
-  assert (E3 : cells_size (dc_midA c) = 104%nat) by reflexivity.
-  assert (E4 : cells_size [CB 2880 (c_b12 c)] = 2880%nat) by reflexivity.
-  rewrite E1, E2, E3, E4.
-  change (Z.of_nat 176) with 176. change (Z.of_nat 2728) with 2728. change (Z.of_nat 104) with 104.
-  change (Z.of_nat 2880) with 2880.
-  replace (A + 176 + 2728) with (A + 2904) by lia. replace (A + 2904 + 104) with (A + 3008) by lia.
-  replace (A + 3008 + 2880) with (A + 5888) by lia.
-  reflexivity.
+  ltac2:(KReplay.run1z (kr_t_A_dcKitF ()) [] "#%K,p%1p%2p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14!s/%O1O1g002;Q10Q11Q!s>'pB1000g002]S15g003;g004Kg004jS16g0065S17f2f1g007ES18g007bS19g008lS1:f0O1Q18Q!s8$:FS1;!s1&fS1<g00<0S1=Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%4g00<O!$,W+!s$~!s$~!s$3S1>!sKE!s$~!s$6S1?!sKE!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$DS1@g00<nS1Af0O1O2g00>=S1BQ19O1O3S1C!$jr'>]S1D!$k++Q1;!s+$<!#fPU!s%~!s%~!s%~!s%~!s%N@!yGE!s$~!s$~!s${S1Eg00@8S1F!|M%Q!|H-Gg00AHS1H!sA$3!s$&4g00BbS1IQ16Q!$u$$Q!$tk$O4S1JQ!s?,g00C=S1Kf1g00CZS1Lg00D:S1M!sW'1S1NO1O2S1OQ1CO4!sc-Q1KQ1OQ1LQ1MQ1C!t}$2S1PQ!}y%!sR5P!sR'!sF%!sV&QQ1GO4!sO0Q!sO'G!sK%Q!uW&4O2!s$%!t$$J!t-1!u:$EHS1R!$xt1EfS1SQ1S!s7$3!uJ%TO1S1UO1S1V!w/,WO2!uZ6f1Q!sy0!sq+SQ!sc%S1X!ww1YO2!uz:!sr3!s{2!t_$ZO!xp4[O2!vC3!sp<!s%%!sk4O1S1\!vh6g00FK!y;1Q1C!u5&Q1G!sW'8g00GmS1]g00HGS1^Q1?!sd$HfS1_Q1^Q1NQ1?O3Q1]!s4$@O2Q!s?&M!#7n,@Q1Af1!{-1O1Q1@!s`,>!s`0Df2O1O1Q1>!sH,E!t&9EQ1Ff3!t&5EO3g00I@S1`!sZ$?Q1^g00I^S1a!wf,7f6Q1:f5!|4%b!s?-Q1Kf6Q1L!}6%S1c!uF35!}N3d!xg/7!{:$c!{:'d!wU$2S1eQ1D!t=%!sR3e!|7,5!x''fO2S1g!ud3!tH4h!y<+!sq%g!sq'h!sm%i!xr%5!|\4!ug6WO2S1jQ!uD5f6Q1YO2S1k!u9:f6Q1[O2S1lQ!t`2f6Q!zF'!tR0S1mO2i201npB0120Q!wr&@!s+$a!tq;LQ1?!vl%n!tv$S1o!vk3n!x$-p!w9<pQ!w$%q!u#3Q1qQ!vT:mO2!t{1>!t{4!t\8!#;L$2S1r!t]+S1s!sP3r!u--t!td5t!tdLE!td:!t@8Q1>!tA%u!tA5u!t`+!tEA5Q1Bg00J7S1vO1g00JcS1wQ!s3&KCQ15f!t2$xg00KaS1yQ15!sB$L?S1zg00LcS1{!s;'MNS1|g00MmS1}Q1}g00NMS1~g00NmS!t?$g00OXS21!s1%P;!tR$3O2S22g00P^S23!s9$YO2O3S24g00QAS25Q!sY$!s+'2Q!sM&WO2O3!s3'!#8J1!s+2T!#6g4O1S26O2!#<w%QhS27O7g00RHQ!uK&Q1~O2S28g00Rjf0f2Q1]g00S\S29g00T<S2:!#59$!s6%\f0f2O2Q2:O3dg00UH!u_%Ugf1O3O4S2;i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3i244__x1!wy$4!u^$_!s+$Kf0!~:%2<!xb$!s6$WO2Q!uI%pB1124f0f6O1i257__arith!s{$!sj-!w1%!sg&5!sg/g00VES2=!sO$k!s+$!#7&,8f7Q1:f6!{y$2>!s?-Q1Kf7!so%!#6{16!#8?14S2?!sx/0Q1D!sx%!su20!xJ:3!x;3@O2S2A!#6y2!tF2S2B!|=+8Q1KQ2A!#=86!#>i02C!|Z%6!#752!ur%!u?0!ux&!wb$D!uJ;7!#6v$2EQ!t]2f7Q1\O2S2F!t>4O2i261z!xy$6!}t%!}b$Q!}j&Q1xQ!}Y&Q1z!{&,|Q!}E$Q1~Q!~T%!|U3[!||%GQ!|w,4!sB&2@!|/%Q27O7Q28Q2;!zx%!zl%!zc%!z[9!uV$H!w$$<!sn&!zT+7O1!zI1l!zB$k!sN&Q!z6%2E!z639f8Q1:f7!z6%I!s?-Q1Kf8!z687!z65J!s_5!#D:%!t$&K!tA/0!yh3!sx2S2L!x1+!su$0Q!yF'7!yF4!u&$!tO%!t40!tU&!vS$MQ!sx38!y'&N!s{4S2O!#7w%!y%p\!wM%!s?+G!x~'C!x~\\!#3o$2H!sk&!x{+8!x{22F!sN$E!sN&!x{'N!x{3:f9Q1:f8!wy%P!s?-Q1Kf9!x{88!x{5Q!s_5!x{&!t$&R!sG5[!t$0!y'$!t$6S!tw+0Q1H!su%!x{0!u&$!tO%!t4%!sY,!t7&!#Ba%!sa0!x^'g00Vap-0Q1ag00WOQ2OO4!vY$M!vY$f0O6i271H!v|$7!s@$D!|p$f0O6!s;,1jQ26!s;1!#H|34!uT21f0O6!#Fy%4O1O1f1!s6&!w61!s^52!sN&:!s^&3O6i282E4!tJ$8i292E3!s2$9i2:2E!yj%:i2;2E!y>%;O5i2<1c!u|$<i2=1A!s1$=i2>1m!s1$>o").
 Qed.
 
 (** ** zlib 1.4: the kit of the success piece's seven cuts (A_dcOk1F .. A_dcOk7F). A cut's statement carries ONE

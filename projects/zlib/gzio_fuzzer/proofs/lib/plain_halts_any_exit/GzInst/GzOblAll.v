@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzD Require Impo
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzP Require GzLibP GzOpenP.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.World Require Import Src_zlib_gzio_fuzzer_repro.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_GzOblAll () := KReplay.lz_vm "##k}I:9OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit6GzInst8GzOblAll4Open7gm_open00C9!t&e:GzModelsGm>gm_obligations!t+`3GzP7GzOpenP?snprintf1_cspecI!u,f4GzSt3GSt!u|i!su$4gptr!tkg5GzEnv3gcl!tli8!wj'5gm_cs!ugl5gaddrC!uhl4genv!sum6gframe!zFd6GzLib!zE,3!zE%!s~`2Gz;GzContracts>gzclose_w_stmt!u%aLib5Image5psegs!yXp3GDS!swrIS!whcD9DrvGzDefs5ggop!uiq;gm_strerror!t#p:gm_d_init2!s~p<!s~$deflate!u$vreset!w%td_param!x&q8!t#$end!u}ti!x#zi_in!x#yi!x#v8!s~$!v~c!#5c17!sZ$pc!~ucH<GzStackTable=!s\$stack_of!u|p5gm_x!zwq6gm_zrd!szvi!|ovtin!s|p9!s|%ou!zlw!t{wi!t{u:gm_dblocks!~iu!s~m!#D7$wr_ok!~bo<gzflush!#AEd!t#2;gzputc!s~t@gzset!#:a$!u'z!s~u=gzfwrite!#ELeGzH;HarnessDefs9cas!s}i!#Cd/h!#Cdb!#8f9gz!#8i$!{yg!#KD$7gclientK47Corelib7Numbers7BinNums1Z02!sD=8positive01!sKG!spH3K!uUiTopFgz_machine!#UK-01!#4[iOblLib<gm_ob_gzopen!t$p=!t$'close!xejObl!#XS$_zrd_keep!t#vi!t#r!w&+tell!s}m;!s}'e!#BLh!u|0gzoff!#FKi!t#%@!x~,earerr!u&vrewi!#KQh!t#2buffer!y%vseek!s}m!}&+!#SRk9!s~$Read!u%+getc!#30o;gm_gz_!u&v=!u&/_!t&q!y2+direct!t'zun!w5k!x86read!y;}s!x:zfread".
 Open Scope Z_scope.
 
 Section Open.
@@ -47,17 +49,7 @@ Record gm_open : Prop := {
 (** GzTop's record at the instance, from the open list. *)
 Theorem gm_obligations_of_open : gm_open -> gm_obligations vsnprintf gfuel.
 Proof.
-  intros [S1 S3 CW FL PC SP PS FW C11]. constructor.
-  all: first [ exact FL | exact PC | exact SP | exact PS | exact FW | exact C11
-             | exact gm_ob_zrd_keep | exact gm_ob_zri_keep
-             | eapply gm_ob_gztell | eapply gm_ob_gzeof | eapply gm_ob_gzbuffer | eapply gm_ob_gzerror
-             | eapply gm_ob_gzoffset
-             | eapply gm_ob_gzclearerr | eapply gm_ob_gzrewind | eapply gm_ob_gzseek
-             | eapply gm_ob_gzopen | eapply gm_ob_gzclose
-             | eapply gm_ob_gzread | eapply gm_ob_gzfread | eapply gm_ob_gzgetc | eapply gm_ob_gzgetc_
-             | eapply gm_ob_gzdirect | eapply gm_ob_gzungetc | eapply gm_ob_gzgets ].
-  all: first [ exact S1 | exact S3 | exact CW | eapply gm_gz_error ].
-  all: first [ exact S1 | exact S3 ].
+  ltac2:(KReplay.run1z (kr_t_GzOblAll ()) [] "##?dp%1p'2g0000S10Q10g001Lp,4CE__p,4RN__p,9vsnprintfp,5gfuelO4f0g002jg004CS11g005RS12g006`S13g0080S14g009CS15g00:R!s~1O2S16g00;aS17O7g00=2Q11Q12Q13Q14Q15Q16Q!sB&>Jg00?eS18!sJ%g00A2S19g00BCS1:Q!tB$CT!t2&Q19Q1:g00DeS1;!u9/g00F>S1<!sO&O1g00GVS1=g00I0S1>g00JHS1?g00KaS1@!sO/M7S1A!s7/NOS1B!s7/OiS1Cg00QAS1D!s?+O>S1E!v['g00RWS1Fg00SkQ!vB$UGS1GO2S1HQ!vJ$VZS1Ig00WnS1Jg00YBS1Kg00ZXS1Lg00[oS1Mg00]ES1Ng00^\S1Og00`4S1P!vT%g00aLS1QOFg00b[Q!vW'!v8%!w%$!t`+Q1FQ!tI$Q1IQ1JQ1KQ1LQ1MQ1NQ1OQ!sy'Q!st&d4!stoeL!stofi!stohA!stoi[!sq5g00k2!sv,5g00lC!{d$GO2!s}Ag00m_g00o1g00oOS1RQ1Rg0104g010YO1!s$&Fg011>!}31!tQ'!|%0Q!{|-Q1=Q1>Q1?Q!{h-Q!{c-Q!{^-Q1CQ!{T-!uE,4Q1G!u;;g012a!#3q<f8O4g014;!#4<Df7f6O6g015Vg016og018H!s]=O3g019_!sGB;5!sGB<N!sGB=i!sG?f5f4f3f2f1g01?B!srB@[!sGBB2!sGBCJ!vgEg01De!wY>7O4S1SO5g01F>!suEQ!sR&GZ!sRMI7!sRMJT!sRMKo!sRMMJ!sRJf0Oci203C11pB0120i212FW!s2$1i222PS!s2$2i232SP!s2$3i242PC!s2$4i252FL!s2$5i262C!sb%6i272S3!s2$7i282S!t-%8f8f7f6!yQ,f0O9i29<op_!to'1i2:!s6/3i2;<op_gzclose_wi2<:!s6$flushi2=9!s4$putci2>>!s3$setparamsi2?!sE+si2@;!s`%writei2A9op_case11n010!s#$19112912:12;12<12=12>12?12@12Ai2B1H!uB$Bo").
 Qed.
 
 End Open.

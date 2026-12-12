@@ -110,6 +110,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Zc Require ZcLibD
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Zd Require ZdC1U.   (* r9: qualified: ZC_U's DEF (G09 C1,      ) *)
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Ck Require CkStmtDU.   (* LAST *)
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZContractsU () := KReplay.lz_vm "##+XK<9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees4D17b2DU3Tr22Sp8ZiStmtDU8zi_libDU01C;!s}]2Zi6ZiRepU8srep_inf!sub8ZiInit2U:init2_U_ok!tpeApiU7prime_U!stb:ZiGetDictU9getdict!szd7ZiMarkU6mark_U".
 Open Scope Z_scope.
 
 (** the concrete UBSan representations (11-15 DslZlibClosed.v l.153-157); notations only (     no definition
@@ -266,10 +268,8 @@ Section ZContractsU.
   (** 11-15 l.226-240, without the five unlinked alternatives (FORCED) *)
   Lemma ZI_U : ZiStmtDU.zi_libDU srep_infU.
   Proof.   (* r5: PROVED by G11's texts, BUILT in       round l0bi *)
-    constructor;
-      first [ eapply ZiInit2U.init2_U_ok | eapply ZiApiU.prime_U | eapply ZiGetDictU.getdict_U | eapply ZiMarkU.mark_U ];
-      first [ exact MALLOC | exact FREE ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ZContractsU ()) [] "###yg0000p,2rcg001Gg002V!s5$p,6MALLOCp,4FREEO3g003i!sB$O1g0057!s2,6K!s2&O6o").
+Qed.
 
   (** 11-15 l.241-247: the second inflate record at the gz_header representation ZtHrepU.hrep / hfp.
       r8: PROVED by G11's ZiLib2U.zi_lib2DU_of (        ) with ZiSyncU.zi_sync_U_ok (        ), BUILT in       round l0bn *)

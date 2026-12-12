@@ -12,6 +12,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Im
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import RefDeflatePost.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import GzHeader DeflateParams DeflateGz.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU Require Import ZtMsgKeepD.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ZtMsgKeepG () := KReplay.lz_vm "##I3I:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel8GzHeader9gz_h!s0$00!s~f<DeflateState=d!s3%_state00C47Corelib4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbC!tir9ds!td$us!t$s:HCRC_STATEI!uf<bool00!sF25Logic2eq!s@/7Numbers7BinNums1Z00C9!u%T2DU:ZtMsgKeepD3msk!wS<3fst!u0<6option!u24!uR-prod00K!sFA1K!t0C2C!{Ln8gzh_hcrcK!vw?1!zA=lt!zAtCds_pending_buf_size!tO=add!zht!tO,!v5@2!sD=8positive!sKI3!u9f9!u9&Lz=flush!u9'!t%nGz9need_room!zfD1!w]s8set_strm!t#tput_byt!y|=4lan!y}t8cs_adler!t#s7ds!vF$!z8G!~9=6shift!tkt:cset!unl!{[,:crc32_init!u%t!z7%!#;[wBUSY!#;[$K!#;;:!|Wt>set_last_flush!#5:?!#4Hf6ZIface4Z_OKC!u\78eq_ind_r!#=WcAmsk_!#5U0!sybGDmskg_!vQ1'!s|d>!s|$!#4#&!svk!#5x&!sve@!sv-atus'!#9=oB!#G#&hcrc!#G+$".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -151,14 +153,7 @@ Proof.
 Qed.
 Lemma mskg_hcrc_state : forall gzh s, msk (fst (deflate_hcrc_state gzh s)) = msk s.
 Proof.
-  intros gzh s. unfold deflate_hcrc_state.
-  destruct (negb (ds_status s =? HCRC_STATE)); [reflexivity|].
-  unfold need_room. cbv zeta.
-  repeat (first [ progress cbv beta iota
-                | match goal with |- context [match (if ?c then _ else _) with pair _ _ => _ end] => destruct c end
-                | match goal with |- context [match (match (if ?c then _ else _) with pair _ _ => _ end) with pair _ _ => _ end] =>
-                    destruct c end ]).
-  all: cbn [fst]; mskgR.
+  ltac2:(KReplay.run1z (kr_t_ZtMsgKeepG ()) [] "##f<p%1p%2p'2g0000g001HS10g002hS11g003FS12g003cf0O1g005=O2!s/$6XS13Q13g0078S14g007RS15g0080S16g0095S17Q!sv$9RS18Q15O1!sY%:4S19Q10Q!s<&O2S1:f0g00:TS1;!s@-f2g00;4S1<!sO%4S1=Q!sb0Q1:Q13!s+$1Q!t|$;VS1>f3!tv$<kS1?O2O1!s[:g00=IS1@g00=fS1Af!uU%?JS1Bg00?gS1C!s:&ABS1Dg00A`S1Eg00BES1FO1O1S1GO2O2S1H!tW/Q1Cg00BjS1If2O1O1Q!tW%g00DES1JQ!s>,!ug/!s=&Q!ug+n010!s#$20000Q1=!s738Q15Q1:f0Q!vX5E\S1KQ15f0O2O4S1L!sJ1g00F>S1Mg00GWS1NQ1Nf1g00I0S1Og00INS1Pg00JgS1Qf1!uc%RQ!u}$L?S1SQ!s%6!v2$!s$/S1TO2O2Q!sy$LdS1UQ!sk$Q1E!s%'!sZ+S1VO2Q!sW%S1Wg00MDS1XQ1QQ1W!u#$N_S1Y!sv%!vA'i202r3i212rcn1011!v8$21012101S1Zi221xi232s3n200112200012112312!vs21!vs2L!xD2Q1Ig00P7S1[!vK$QRS1\O2O1S1]!xT+S1^Q1JQ!s8%!xN1]!u/,S1_!x<1i242r2!u:%4!u:,0S1`i252s2!u53512!y811O3O1Q16!yr$3!|b$RmS1a!uF$6!x2$2!uA'>!z$%!u#&b!u^$3Q14!sR%Q!}t$!u-,!|N8f0!}D<@Q1Af!t[$BQ1C!s0%!|7$!vn5f3!|/-S1c!zd4SGS1d!sO&g00TfS1e!yL%2Q!{G$g00UDO2S1fO4!|_53!|_?!|C03!wc/g!sQ3Z!yT9g!yTG^!te3d!xy$!u=,!u0$!x~2!xx7h!xr7!xd'3!xd%Q!#4:%!x<N!xM<!ws44!ws-!uK6!sG$!uO,S1i!uR$S1j!w_54!w_L4!sN=!w\:!vF@4!vF'c!vFl!v#65!v#/Q!zZ95!uy?!uQW5!~W+VSS1k!uM'!w~&S1l!s8$4Q15f0!sV+i261zpB0126S1mQ!s]'!wg%mQ!#3F'4!xA%nQ1lg00W1S1o!s:$6!t2$i!}T$XDS1p!xv4O6!w&<j!w\0e!z'/Q1[Q1MQ1N!s%$!sy&OQ1PQ1Q!uJ+O1S1qQ!#9\'Q1UQ1qQ!#9@/rQ!#9;%rO1Q!#96&!#7\%sO!#4%+t!x}B!x[=!tx36!tx26!tx'u!tx2u!tx1v!tx'v!tx5w!ydBw!y`81!#8c+6!{]'!y,,!u-35!u-25!u-'x!tq$S1yO2S1z!u4'x!u4,S1{O2S1|!u7'|!u7+S1}!u:$S1~O1S20O1S21!zE2!ti$!z@&22!tp-!sY$3Q!s:0}O1S24!s:1|O1S25!s:1zO1S26!s:1!uI&S27!s>/!un$22!{P,5!w+$27Q1o!s2$6Q26g00YZS28!vF+y!{>$25Q28Q1zQ1{!s6%4g00ZjS29Q1|!uy%6Q23g00\:S2:Q!v+&O6Q21Q1o!uY$O6S2;!tn$dQ20!#6=,2<O1Q1p!s;0!|Z>!y#02<!y=$!~x0eQ2;!sdJ0!ye,!si1i271bn0112701!yx%pB2127!|F@Q1t!|G6s!{:Bs!{:C!#3;$!t\9!#3O8f3!{H+!#?`$S2=!}K12=!}K02>!{:&2>!}K42?O!#3E'2@!#3Egf5!tn,!zj&A!tn2A!tn1B!tn'B!tn5C!w#A2C!w#C5!#3;@f4!t|,!#9Y$2D!~n%2EO2S2F!u&'D!#31,2GO2S2H!u,'H!u,+S2I!#31$2JO1S2KO1S2LQ!#:1,Q!s?%M!s:1IO1S2N!s:1HO1S2O!s:1FO1S2PQ!#;%6nQ2PQ28f4Q2E!}S%OQ28Q2FQ2G!s6%NQ29Q2H!~0+MQ2:Q!t~&O6Q2LQ1o!tm$O6S2Q!~''K!~'/RO!~'%K!~'VR!~'0!#;r%2Q!sdJK!~'5!|H?!}~?2@!{$52?!y}B?!y}C3!}~Kf!{B,S!}2-T!}2_f4!sz+U!u?BU!#C5:!#E23!|>0f3!{>&VO1S2WO1S2X!sF$!#;I+4!#;I-Y!zt-!sY$ZQ!s:-f3O1!s6$a!s6,O2Q2ZQ2:!t8&O6Q2X!zP$V!zP%[!zP'W!zP/\!zP&W!zPV\!zP0!x/%Q2[!sdJW!zP5!xr00!zPNT!zP6S!x7BS!x7C2!|-U!#Rj9b!#S+@1O!#S+&!s0$!#\=$2]!sJ'!#N:,1!#S/-2!#Pb6!sJ$!#K<C!sJ$!#RH'2_!#N:?!sQ0`!#KjH!sN010!#K{B1!#Ip%!vuj!vZ+2!#Y}$!vW'!u_4!uE]`!uEE!yP-0!yPBg00]Lf1f0O2!sj'0!#BI%81s!~r$8i293gzh!s3$9o").
 Qed.
 
 (** deflate() with the header record: ZDefKeepG.deflate_core_g_gk's walk, the gzhead only *)

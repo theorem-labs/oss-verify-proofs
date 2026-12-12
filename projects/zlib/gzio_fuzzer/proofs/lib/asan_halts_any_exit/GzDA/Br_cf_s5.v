@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_defl_pathi2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 132 of its 288 lines of code are new or changed and 549 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 (** * GzDA.Br_cf_s5: the source's config-field and block-state lemmas for the block functions (copied)
 
     Copied unchanged from the source's bridge, which the gzio kit does not carry: its projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_defl_pathi.v
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import RefDeflFastM RefDeflFast1 RefDeflFast2 RefDeflFast3 RefDeflFast6.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import BoundFw BoundSlow BoundPat.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Import Z_defl_model Z_defl_path Zg_defl_path Zg_defl_path2.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Br_cf_s5 () := KReplay.lz_vm "##RTI99OSSVerify6Proofs4zlib;gzio_fuzzer3libCasan_halts_any_exit1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK!t#?1I!t#<bool!te/!sF$5Logic2eq!s@4!s`-prod00C!vJ`7BoundFw2CFC!w;m?set_block_start!vW=leb!tFn9ds_w_size!s{n:set_insert!s|n<set_str!v>%!t|rwindow!s|n;set_matches!{O@2!sD=8positive!sKI3!u5a6ZIface7arr_upd!y{s!w#f!tp&9arr_slic!zro8cs_inpu!ypo7ds_strm!~'=su!~'o:cs_next_in!{0o!u<%!},s>!y'+!#4,$!#5G<t!vBpds!}M'!zKh8arr_bli!#7X=ad!|[s!#6Zf:!s{&Blk3MIN!v'h6wrap3!#4[,!#=111!t4a>RefDeflStored67st_wupd!#?i;3orb!t@o54t_mb!{jr!#>3-!#@G;andb!zmiZ_FINISH!sth:Z_NO_FLU!svc!#3w0cs_avail!#4vc!x,26t_have!yF=fst!#Go`9!u>&Lz;!xF+te00K!#Ei@!{~b!tD,=flush_pending!s|a5Trees?tr_s!v]$!zh%!u@<6option01K!v`w3!s|x1C!#4X68eq_ind_r!sD<tran!#95a?FlushBlockModelAk_!w0K!#Lo$!yJ`4GzDA8Br_cf_s58keeps_!#L?b9BoundSlow@CF_!zHn!#8F18st_final".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -58,11 +61,7 @@ Proof. intros s. unfold hw_st. destruct (_ <? _); reflexivity. Qed.
 
 Lemma CF_wupd : forall s used, CF (st_wupd s used) = CF s.
 Proof.
-  intros s used. unfold st_wupd.
-  destruct (negb (used =? 0)); [|reflexivity].
-  destruct (ds_w_size s <=? used); [reflexivity|].
-  destruct (ds_window_size s - ds_strstart s <=? used); [|reflexivity].
-  dsred. destruct (ds_matches s <? 2); dsred; destruct (ds_strstart s - ds_w_size s <? ds_insert s); dsred; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Br_cf_s5 ()) [] "##Z,p%1p%2p'2g0000S10g001KS11g001ig002Gf0g002dS12O2O1g003BS13Q13g003bS14g004<S15Q!s%,1Q11O2!s'2S16g004\S17Q13Q10!t$$5eS18!s6%g007@S19g007]S1:f3O1f2O2g0092S1;g00:HS1<g00;`S1=g00=6S1>f3g00>MS1?g00>kg00?PS1@O1O1S1AO2S1Bg00@5S1CQ!uP$ABS1DQ1BO1Q12g00BWS1E!sA%CfS1Fg00E:S1G!sI$S1H!um$FMS1Ig00FjS1JQ1HO1Q1:!sH&KO2Q1KO4O4O2S1L!s?$LO!uj$Mg00H@S1NQ1MO!v%$;Q1<Q1=!uj%Q19Q!s}$IWS1Of3O1Q1Nf3O1O2f2O2S1P!v:+K1S1QQ1N!s_'Qg00KNS1R!ss$<f3Q1I!sc&Q!v[%O!sh$Sg00LdS1T!w^$DQ1SO1S1UQ12Q1U!ty$S!tD$!s-$O6O2S1VO1S1WQ1AO2Q1>Q1Vg00N2S1XQ1WQ1?Q!v{$2O2Q1Vn010!s#$20101S1YO1S1Zg00NOS1[Q1Y!uk+YQ1ZO2Q1Y!sY1f3!s600S1\Q!wo$!tz$\!ti&!s-$E!s<$FQ1G!s7$S1]O1!uk$JQ1]!yB%f2!wL'^Q1X!sa$^!s@%O2S1_!s:$[Q1_O1S1`g00OdS1af2g00Q1S1b!st$:!sF$Q1`O2!u]%O2!u\3c!t$$c!wm$!u62O1Q17!wD$3f!xM%:f2O1f!u}$3!s%$4Q16Q17Q!{_'f0!y+->f4!w?$S1d!u~-d!zj$!uy1dO1S1e!uy,e!zQ&!s>$fO2Q1f!v''g!s?$g!zQ%h!u3$h!zL<Q1Of4!zG%4!uX%!u1&0Q!z?1Q!z:+4!z:&!s]$:!s]%O2S1iQ!z5,iO1S1j!u<$j!t]$i!xJ&i!z5'kO1S1l!z5,k!wu$l!z01k!wR3mO1S1n!xE$m!uJ+mQ1nO2Q1m!sT3of4!z-3p!w--p!tb&p!z-3pO1S1q!w3,qO1f3!v:$!w%&r!z-'r!s@%O2S1s!z-'sO1S1tQ1af3Q!y|,sO1Q1t!y|=u!sv$u!sE$!yl$4!yl%g00R=S1v!y]%!~H%Q!#30%!yu2!xM0f0!x5B5!x5&5!x5%5!yF%wO2S1x!x8-xO1S1y!x8$y!u?$x!vT&x!x8'zO1S1{!x8,z!v#${!x81z!uf3|O1S1}!vO$|!x8+|Q1}O2Q1|!#3=15!x53~!x5-~!t_&~!x53~O1S20!x5+20O1f4O2f4!x5&21!x5&21!s@%O2S22!x5&22O1S23Q1af4!x5,22O1Q23!x5,S24!sh$4!x#,5!~m'QQ1R!|4%A!~n9!}F2!wo,f0!vh$!wn$6!wn&6!wn%6!wn$25O2!wk+!sA%2!s0+!sK$Q25!we$26!uG$R!sA%!wY,S27Q26!vv-000S28O1S29!uv$8!w\'28Q29O2Q28!x222:!wL,2:!wL%2:O1S2;!wO0!s:%<!wO,<O1f5O2f5!wO%Q1XQ2;f5O2S2=O!wG+!s\$>Q1af5!wG-:O1Q2>!wG,Q2=!w?'6!w?-wQ1[!{:&2?!|;H;!w9,7!w9&7!vl%7!sm%@!w9/7!w9+!sK,Q2@!w9%A!w9&7!w93BQ!sl$2B!w>3C!vh-C!vh&CO1S2D!vh1!s:$E!vh,EO1f6O2f6!vh-Df!tS$F!vh,!s\$GQ1af6!vh-CO1Q2G!vh/F!vh'7!vh'!#3}&!z4&H!vb:;Q27Q2!x/$I!u@-I!u@&IO1S2J!u@1!s:$K!u@,K!y&6J!y&%L!u@,!s\$M!y&3IO1Q2M!u@/L!y&0eQ!u0;27!t}-7!t}&7O1S2N!t}1!s:$O!t},O!t}6N!t}%P!t},!s\$Q!t}3!yA$Q!t}/P!t}1i201bn0112001!|{%pB2120!#3EE!{&%!#7h+!#8-$2!s0+:!s,%w!zh%R!zh&5!zh3SO1S2T!u;$S!~g+SQ2TO2Q2S!#7512U!vd-U!vd&UO1S2V!vd1!s:$W!vd,W!#780!vd$Vf4O2S2X!vd,!s\$Y!#702UO1Q2Y!vd/X!#7$/eQ!~WL2A!}N&A!}N3Z!uO-Z!uO&ZO1S2[!uO1!s:$\!uO,\!}N6[!}N%]!uO,!s\$^!}N3ZO1Q2^!uO/]!}N3!}??6!}?&_!u1-_!u1&_O1S2`!u11!s:$a!u1,a!{@6`!{@%b!u1,!s\$c!{@3_O1Q2c!u1/b!}?K6!t}-6!t}&6O1S2d!t}1!s:$!#G/+2e!t}6d!t}%f!t},!s\$g!t}36O1Q2g!t}/f!t}1!}:Y2RO1S2h!tG$R!|K+RQ2hO2Q2R!|K3i!up-!#GM%2iO1S2j!up1!s:$k!up,k!|K6j!|K%l!up,!s\$m!|K3iO1Q2m!up/l!|K1!upNo!#Bj,o!u6%!s-%!#Bj-oO1S2n!u3,n!#Gy12oQ!#Bj%o!#Gy'2p!u;'pO1S2q!#Gy12pO1Q2q!u;,S2r!sh$rO!#Bj'4!z4%!#:f'4O1O2!uR00!uR%!s:-0!uf,!s]'2!s];!v1+g00RWf1f0!tH'1!#7p%14usedpB0121i221s!s1$2o").
 Qed.
 
 Lemma CF_slide3 : forall s have, CF (fst (st_slide3 s have)) = CF s.
@@ -81,8 +80,7 @@ Qed.
 
 Lemma CF_final : forall s flush, CF (fst (st_final s flush)) = CF s.
 Proof.
-  intros s flush. unfold st_final. cbv zeta. destruct (_ || _); [|reflexivity]. cbn [fst].
-  rewrite CF_flush_pending. etransitivity; [|apply (k_tr_stored_block CF true true keeps_CF eq_refl)]. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Br_cf_s5 ()) [] "##7wp%1p'2g0000S10g001KS11g00SlS12g007@S13g00TIf1O1g00Q1S14g00FMS15g00H@S16!sB&U[S17f1O1O2O1S18O2g00W5S19Q!s%&2g001iS1:g002GS1;Q18g002dS1<O2O1Q1;f0g00WSS1=O2S1>O2Q1:!s='XaO2O1O2Q1;g00Z1S1?g00E:S1@!tE$1Q1<O2S1AO2Q13!t&%[HS1B!tc&2O2S1Cg003BS1DQ1Dg003bS1Eg004<S1FQ!s%,1Q1!t8$!s'0S1Gg004\S1Hg00\\S1IQ!vV$]9S1JQ1D!sa$0Q1JO2S1K!u'$^OS1L!s;%g00^oS1Mg005eS1Ng00`ES1Of3g00aYS1P!tF$7f3O1!v[$OdS1QQ14Q15Q16f3O!sD,O1S1RQ1B!s4%S1S!tL$1!w0';f2Q1=!vI$Q1?Q1@!sN$!v?%!s<&SQ1RO2!t6$>MS1Tg00?PS1U!sL$n010!s#$2!y3%VO4S1Wg00N2S1XQ17Q1WO1Q1S!vu$1!tK$J!wq%Q1V!t5%1g00b;S1Yg00cQS1Z!s{1O4Q!v7'f3Q1ZO4!sF-100O!ue$H!u/$3!vi$dgQ1GQ1HQ1NQ1Of2Q!vO+!y,$S1[Q!vM/!tf$!sB&O1S1\Q1B!sP']!vM31!vM22!vM3]Q1\!s3%TQ!vC:^O4S1_Q!v>&_O1Q1]!z3%`O1S1a!u4$EQ1Gf0!uO+i201ppB0120g00eE!sJ$a!u[$_O1S1bQ1Hf!vj%R=S1c!sF$b!w|$e!s3%Hg00gCS1dQ1dg00gcQ1c!uT$dO2f2Q1[!u2$^O:O6!s}$MQ!t]%e!s{$i6!s5$O6!th%!sH$I!w\%!we+Q1e!xO1^!xO&Q1YQ!xE5!x#'2O1O3eQ!u&&!s6%2i211bn0112101!xW%pB2121!tN7DQ1KQ1C!tW-M!xj&1!xj,!~:$!xg$8Q!~I'S1f!xO1>Q!~t%;Q1fQ18!x7BgO4S1h!x7'hO1Q1f!{O7g!u~@!{E,1!{E>1!vD&!ut3g00jOf1f0O2!sQ1i225flush!yL$2i231s!s1$3o").
 Qed.
 
 Lemma st_final_bstate : forall s flush, snd (st_final s flush) = finish_started \/ snd (st_final s flush) = need_more.

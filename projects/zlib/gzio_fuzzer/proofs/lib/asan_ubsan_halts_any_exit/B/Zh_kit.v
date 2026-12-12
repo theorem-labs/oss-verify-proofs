@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zh_kit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 150 of its 215 lines of code are new or changed and 192 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
@@ -9,6 +10,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Bytes Tac ImageA RzCPS NodesA SysStep.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import RT_iface D_iface D_defs D_kit D_libiface D_clx I_lkit I_lift Zlib_iface.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Fcsr0.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Zh_kit () := KReplay.lz_vm "##>VI47Corelib4Init9Datatypes4list00I45stdpp9bitvector;definitions2bv00K!si+7Numbers7BinNums1N02!sD=8positive!sKI3!ty25Logic2eq00!u;<3nat00C!sE;6lengthK!se@2!sEA1C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit3Lib3TacAmk_CB_cells_bytesK!wdA2!sFB!tjj5Cells;!tf-!ujm;!uj-!s|m>!vh/wf!u}o8!s{'!zM83and!z//5Lists7ListDef6firstn!sE;5skipn!s~84True!{O4!{i'x!s@/!};4Z00!uwe1B:Zlib_iface6zs_pub!s|g6Zh_kit<le8_of!yt&56Stdlib6ZArith6BinInt1Z2le!#3s=Z01!s`>t!sB<3pow!s}@2!zWjMem3le8C!#6Q?7Z_to_bv!v{q4!v{,!uBo4K!zO;1K!|,<1C!sA78eq_ind_r!#7T;3appI!~$n4cell00K!syt1!syu2!syu5K!#3o<1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -122,25 +125,7 @@ Lemma zs_pub_of_bytes : forall bs : list byte, length bs = 48%nat ->
   exists ni ai ti no ao to p1 p2,
     cells_bytes (zs_pub ni ai ti no ao to p1 p2) = bs /\ cells_wf (zs_pub ni ai ti no ao to p1 p2).
 Proof.
-  intros bs L.
-  pose proof (mk_CB_cells_bytes [8; 4; 4; 8; 8; 4; 4; 8]%nat bs L) as EB.
-  pose proof (mk_CB_cells_wf [8; 4; 4; 8; 8; 4; 4; 8]%nat bs L) as WF.
-  cbn [mk_CB_cells] in EB, WF. cbn [cells_wf cell_wf] in WF.
-  destruct WF as (L0 & L1 & L2 & L3 & L4 & L5 & L6 & L7 & _).
-  set (c0 := firstn 8 bs) in *. set (r0 := skipn 8 bs) in *.
-  set (c1 := firstn 4 r0) in *. set (r1 := skipn 4 r0) in *.
-  set (c2 := firstn 4 r1) in *. set (r2 := skipn 4 r1) in *.
-  set (c3 := firstn 8 r2) in *. set (r3 := skipn 8 r2) in *.
-  set (c4 := firstn 8 r3) in *. set (r4 := skipn 8 r3) in *.
-  set (c5 := firstn 4 r4) in *. set (r5 := skipn 4 r4) in *.
-  set (c6 := firstn 4 r5) in *. set (r6 := skipn 4 r5) in *.
-  set (c7 := firstn 8 r6) in *.
-  destruct (le8_of_bytes c0 L0) as (ni & Rni & Eni). destruct (le4_of_bytes c1 L1) as (ai & Rai & Eai).
-  destruct (le8_of_bytes c3 L3) as (ti & Rti & Eti). destruct (le8_of_bytes c4 L4) as (no & Rno & Eno).
-  destruct (le4_of_bytes c5 L5) as (ao & Rao & Eao). destruct (le8_of_bytes c7 L7) as (to & Rto & Eto).
-  exists ni, ai, ti, no, ao, to, c2, c6. split.
-  - unfold zs_pub. cbn [cells_bytes cbytes] in EB |- *. rewrite Eni, Eai, Eti, Eno, Eao, Eto. exact EB.
-  - unfold zs_pub. cbn [cells_wf cell_wf]. repeat split; assumption.
+  ltac2:(KReplay.run1z (kr_t_Zh_kit ()) [] "#$c$p%1p%2p'2g0000g000Pg0013S10g001QS11Q!s%$g0026S12O1O1O1S13!s,%4O1S15g002[S16g0035S17g003TS18Q14f0O2g0044S19Q!s%~!s%Tg004S!uD%O1S1:!s1,;!s1'!s$l3g0052g006NS1<Q17Q1;Q!s/&:!s/4;Q!sJFg006nS1=Q17O1O3!s$1S1>f1f0O3Q16Q!we$7NS1?g008fS1@Q1>f1O2O1f!ti%:<Q1>f2!s4&;US1AQ!sL%2O2O1g00<jS1B!ss$7Q!xE$g00=ES1CQ14Q1;f3O3O2Q1;O3Q!sN1Q!sI&:g00=dS1D!sW,S1E!s\%:!s\=Q!sW&:Q1EO3S1F!sXC;!sX-FO3S1G!thC!sX+;Q1GO3S1H!uBD!sX-HO3S1I!u>OIO3S1J!u>OJO!v},g00>BS1KO2!s$/g00>^S1Lg00?8S1MQ1MQ1LQ!s/Q5!s%$!s/+!te%5Q!yM$?VS1Nf7f6f5f4f3f2!yu$8S1OO1S1Pf<O3Q1AQ!s5%QO2i202p2pB0120O2i212p1!s4$1O2i222to!s4$2O2i232a!s4%3O2i242n!s4%4O2i252ti!s4$5O2i262a!s4%6O2i272n!s4%7O2f0!vc8f5!x:Mf6O3S1R!x9ORO3S1S!x9OSO3S1T!zQOTO3S1U!zQOUO3S1V!u>OVO3S1W!u>OW!zQ-Q!zL3!w1E7O3S1X!tqOXO3S1Y!tqOYO3S1Z!w1OZO3S1[!w1O[O3S1\!u>O\O3S1]!u>O]!w1=!~BU!~KDPf@O3Q1QO!}s+!}m'!}g'!}a'!}['!}U'!}O'!}IA!xs-9!uO'!vXI!s]':!#;#$^!vbO^O3S1_!xzO_O3S1`!xzO`O3S1a!uHOaO3S1b!u>Ob!xz?!v`L;!v`%c!tHOcO3S1d!v`OdO3S1e!v`OeO3S1f!v`OfO3S1g!u>Og!v`;!|ZxD!|Z~!|Z-!xJ-=!#D1%!v/L!sh4>!#Dq&h!x\OhO3S1i!x\OiO3S1j!x\OjO3S1k!uSOk!x\=!v7U?!v7'l!v7OlO3S1m!v7OmO3S1n!v7OnO3S1o!v7Oo!v79!{kxH!{k~!wyBA!{t&!wvN!ss=B!ss'S1p!x>OpO3S1q!x>OqO3S1r!x>Or!x>;!uf^C!uf,s!ufOsO3S1t!ufOtO3S1u!ufOu!uf7!z|xL!z|~!z|-!wP@E!{,+!wMN!s~FF!s~,S1v!wxOvO3S1w!wxOw!wx9!u=gG!u=/x!u=OxO3S1y!u=Oy!u=5!z5xPO!#HT~!#HT+!w#HI!z>-!v|N!t1OJ!t1/S1z!wZOz!wZ7!tlpK!tl1{!tlO{!tl3!yFxTO!#E@~!#E@5!vVHM!vV/!vSO!t<XN!t<2!w<2!tCyO!tC=!xWxXO!#B+~!#B+>!v,HQ!v,?!t2&fSO3!uD$!s['T!s6&!z'&f0O3S1|!sI-:f1O3S1}!s9$!s?%}!sX-;!sX%~!s{01O3S20!s9$!s?$!s2&!sd/!s2/~!#jF$@lS21f>f\!}^0BQ1Bg00BDS22g00B`S23f0O2S24g00C>S25f0g00CZS26g00D7S27Q11Q!#p>$S28Q!s6&!s%%!#pK$29O1S2:O1O2S2;O2O2S2<!xX%g00DUS2=g00EcS2>Q10Q2:O1S2?!tF%@O1S2Af?O3O2i281z!xF$8!u+2!su'Q2Af@O!y+'8!zWxl!zWn!u34B!y_%B!s>$2Q23f!vS$BQ25f1Q!v['C!sW'=Q2>Q2?!sK%DO1S2EfCO3!unxp!unn!uS'3O2S2FQ25f3!uS+G!uS34O2S2HO1S2IfFO3g00FIS2JfEfa!z{4Q24Q25f0Q26Q!zK%29!z6%K!t+%L!z6+GaS2MQ!yw%NfF!yL,!yr3!sY&Q2NfG!yr~Q1Pfu!yrt!u3-I!yr/!yh'!v5&O!sM'MQ!y^%PfJ!y^zy!y^q!yT'!u?&Q!u?-!yJ$RfMO3Q21fJfb!#3<=K!xn=!sL-L!xn~Q1Pf~!#3b~N!xn'!#3F+EfO!xTyp+01C!uCm!~s,IfR!x=%Qfg!wo>R!x=HS!x=~!u{&H!x@~fU!x@7V!x@}L!x@yYO3Q2JfXfl!#6y=Y!#7GGZ!x@~!x@&Q!#7J~\!x@+!#78'Pf]!x@}U!x@n!#6y'Rf`!}Z%]fm!}4>^!}ZH_!x@~!x@&Z!}Z~fa!}Z7b!x@}^!}ZyeO3g00HoS2S!u,xa!u,hfbQ!tnT!te;?Q1Nfi!$2$32TO1p+01`O3Q1AQ2TO1!u+[fY!t|L!ts@hf_!ts3U!ts%_!ts&U!tsUfP!tkC!tb@gf^fU!tb1V!tb%^!tb&V!tbMfG!tZ:!tQ@ff]fTfK!tQ/W!tQ%]!tQ&W!tQEf>!tI1!t@@ef\fSfJfA!t@,X!t@%\!t@&X!t@=f5!t8$!t/@df[fRfIf@f7!t/'Y!t/%[!t/&Y!t/5fp!t#-!sv1cfZfQfHf?f6fq!sv%Z!sv%Z!sv&Z!sv,fhg00IIS2[!sj0bfYfPfGf>f5fpfhO8S2\!sj%YO3S2]!sm$\O1S2^g00IdS2_Q15ft!sh$6!#NJ$JBS2`Q14f0Q!s-$Q2M!#Oc%ZO2O1!s;%fq!sC'!#P$&Q!sC,!s;,H!s;/!sm'?!sm-i!sX36!sC$1=Q14O1S2aO3O3S2bO3S2cO3S2d!s7%eO3O3!v:&i291l!v5$9Q!uF%r!uF+!t5&uQ!uI+!s`/!s[0n!s[;s!ui1f0Q!tT%!so;l!soKo!sw,c!#]S+!sy7j!sySm!t%,b!#^X-!t'7f!t'[k!s-&i!t;,aO!#_q1!t?0p+01W!xZ,5O2S2fO1f0O6!y5,>O2S2gO1f9O6!sR,GO2S2hO1fB!s</PO2S2iO1fK!sh/YO2S2jO1fT!sR/bO2S2kO1f]O6!|C-<g00J_S2lg00L2S2mQ2kO1Q1<Q!s9$MES2nQ2j!s9-NXS2oQ1:fpO2!s;%Q2mQ2i!sI'!s4$h!s4,nQ2g!s4,!s`$h!s`0f!{X%2l!$M'52p!}v+eQ2]eQ2[Q1KQ1B!s+'!#d~+!t^%:O3S2q!sG-!sS:h!sS+r!sG'KO2S2sO2S2tO2S2uO2S2vO2S2wO2S2xO2g00OkS2y!tS&2xQ!s2%2qQ2wp+01K!s@'vQ!sL,u!s2-t!sX'rQ2sfz!uD'K!s=$yO4!s$1Q1AQ2pO1eQ2^e!sC3O4i2:3E!$Hd%:i2;3R!s3&;f1f0O2n200100001012!s/$00i2<1H!sK$<!#89%!sQ$i2=1xn201!sV,12=!sV$>1epB212>i2?3E!$Im%?i2@3R!s3&@!t==!t8-3!sL+!t34!t-'A3E!$Jg%Ai2B3R!s3&B!t-H4!t-EC3E!$Ka%Ci2D3R!s3&D!t-H5!t-EE3E!$L[%Ei2F3R!s3&F!t-H6!t-EG3E!$MU%Gi2H3R!s3&H!t-H7!t-EI2c7!s2$Ii2J2r6!s2$Ji2K2c!s2%Ki2L2r5!s2$Li2M2c!s2%Mi2N2r4!s2$Ni2O2c!s2%Oi2P2r3!s2$Pi2Q2c!s2%Qi2R2r2!s2$Ri2S2c!s2%Si2T2r1!s2$Ti2U2c!s2%Ui2V2r!tv%Vi2W2c!s2%Wi2X2_!{6%Xi2Y2L7!s2$Y!ub'1!v0:i2Z2L6!s2$Z!sR+1!sR;[2L5!s2$[!sRE\2L4!s2$\!sRE]2L!#8h$]!sRE^2L!#A2$^!sRE_2L!$Th$_!sRE`2L!s2%`!sR=i2a2WF!w8$ai2b2EB!s2$bi2c1L!sc$ci2d2bs!s2$do").
 Qed.
 
 

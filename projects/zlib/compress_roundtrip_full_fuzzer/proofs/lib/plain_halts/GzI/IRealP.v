@@ -13,9 +13,9 @@
       inffast.c / zutil.c; generated and checked against the source by                         ). *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface InflateState Inftrees InflateFast InflateArms Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefZApi RefInflateRel RefUpdWin1 RefInflateInit1 RefInflateInit_run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefInflate_runA HarnessSmall InflateCall.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.InflateState asan_agrees.Z.Inftrees asan_agrees.Z.InflateFast asan_agrees.Z.InflateArms asan_agrees.Z.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefZApi asan_agrees.Z.RefInflateRel asan_agrees.Z.RefUpdWin1 asan_agrees.Z.RefInflateInit1 asan_agrees.Z.RefInflateInit_run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefInflate_runA asan_agrees.Z.HarnessSmall asan_agrees.Z.InflateCall.
 Import ListNotations.
 Local Open Scope Z_scope.
 

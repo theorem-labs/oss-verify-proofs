@@ -1,7 +1,7 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Malloc MI_Arith.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Malloc plain_halts.Spec.MI_Arith.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 

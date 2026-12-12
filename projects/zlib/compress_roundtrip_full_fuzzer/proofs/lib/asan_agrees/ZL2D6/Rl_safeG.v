@@ -8,7 +8,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import FillWinModel SendModel FlushBlockModel ZIface DeflateState Trees
   DeflateLz DeflateBlk Deflate DeflateSafe RefDeflateRel RefDeflSafeG RefDeflSafeF RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4
   RefDeflSafeI6 RefDeflSafeFB RefFlushBlk13 RefDeflFast1 RefDeflFast6 RefDeflSafeL2 RefDeflSafeL3 RefDeflSafeL4.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA.DA_Model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA.DA_Model.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Hf_safe.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Rl_model.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Rl_safe.

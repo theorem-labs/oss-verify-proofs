@@ -4,6 +4,8 @@
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import KInv MI_Tree MI_Inv. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import MI_Kit MI_Arith. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import MI_Geom MI_List MI_Ext. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import MI_Shadow. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import MI_Pres1 MI_Pres2 MI_Read MI_WFree2 MI_WGroup. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import MI_Cnt. From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Spec Require Import MI_TF2.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_MI_WEnframe () := KReplay.lz_vm "##+sK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C:9OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only4UnpW4Spec;MI_WEnframe6fold_fC9!t;rSpec6MI_Cnt6zrangeK!ud?1!sD@2!sD=8positive!sKI3".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -14,7 +16,8 @@ Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 (* [comment removed for export] *)
 
 Definition fold_f (s : Z) : bool := forallb (fun off => negb (s <? off) || ((0 <=? fold_off off s) && (fold_off off s <=? s))) (zrange 0 256).
-Lemma fold_all : forallb fold_f (zrange 0 256) = true. Proof. vm_compute. reflexivity. Qed.
+Lemma fold_all : forallb fold_f (zrange 0 256) = true. Proof. ltac2:(KReplay.run1z (kr_t_MI_WEnframe ()) [] "##$Np%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002^g004Kg005ng006Lg006jS12Q!s%7g007OO1!s$42O3Q11O3do").
+Qed.
 
 Lemma fold_off_le off slack : 0 <= off < 256 -> 0 <= slack -> 0 <= fold_off off slack <= slack.
 Proof.

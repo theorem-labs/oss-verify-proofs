@@ -25,10 +25,10 @@
     trailer ([DZTrailLive]), group M's [DMatchIface] and the closed group D pairs. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState DeflateLz DeflateBlk Deflate DeflateSafe
-  RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI6 DeflateTaintTop DeflateTaintCall ZTaintC ZApiOkC
-  HarnessSmall HarnessCompress ZApiInst ZApiInstC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe
+  asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 plain_halts.Z.RefDeflSafeI6 plain_halts.Z.DeflateTaintTop asan_agrees.Z.DeflateTaintCall plain_halts.Z.ZTaintC plain_halts.Z.ZApiOkC
+  asan_agrees.Z.HarnessSmall asan_agrees.Z.HarnessCompress asan_agrees.Z.ZApiInst asan_agrees.Z.ZApiInstC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts Require ZRepro.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields.
@@ -42,9 +42,9 @@ Local Open Scope Z_scope.
 Module DTT := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateTaintTop.
 Module ZTC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.ZTaintC.
 Module ZOC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.ZApiOkC.
-Module HC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.HarnessCompress.
-Module HSm := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.HarnessSmall.
-Module ZAC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.ZApiInstC.
+Module HC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.HarnessCompress.
+Module HSm := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.HarnessSmall.
+Module ZAC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.ZApiInstC.
 Module SI6 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI6.
 
 (* The fresh states are computed constants; facts about them are S5's own lemmas. *)
@@ -152,11 +152,11 @@ Definition BrCompressCall28 : Prop :=
     ZRepro.zr_deflate level 15 data = Some enc ->
     let '(ds', consumed, out, rc) :=
       ZApiInstC.zdc_deflate data (ZApiInstC.zdc_init level)
-        (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.compressBound_m (ZIface.zlength data)) 4 in
+        (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.compressBound_m (ZIface.zlength data)) 4 in
     out = enc /\ rc = 1 /\ 0 <= consumed <= ZIface.zlength data
     /\ ZIface.zs_total_out (ZApiInst.dz_z ds') = ZIface.zlength out
     /\ Forall (fun b => 0 <= b < 256) out
-    /\ ZIface.zlength out <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.compressBound_m (ZIface.zlength data).
+    /\ ZIface.zlength out <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.compressBound_m (ZIface.zlength data).
 
 Theorem br_compress_call28 : BrCompressCall28.
 Proof.

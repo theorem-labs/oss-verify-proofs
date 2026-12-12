@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_onl
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateLz.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import Deflate.
 From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflateInitLib.
+From OSSVerify.Proofs.zlib.example_flush_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateReset14 () := "I99OSSVerify6Proofs4zlibDexample_flush_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState=deflate_state00K47Corelib4Init5Logic2eq01C99OSSVerify6Proofs4zlibDexample_flush_fuzzer3libMasan_agrees_alloc_forced_only1Z>DeflateReset149lm_init_cC99OSSVerify6Proofs4zlibDexample_flush_fuzzer3libMasan_agrees_alloc_forced_only1Z9DeflateLzCconfiguration_tableC99OSSVerify6Proofs4zlibDexample_flush_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState8ds_level".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -95,7 +97,8 @@ Definition deflateReset14 (s : deflate_state) : deflate_state * Z :=
 (** ** Agreement with the 1.3.1 row *)
 
 Lemma lm_init_cfg : forall s, lm_init s = lm_init_c (configuration_table (ds_level s)) s.
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateReset14 ()) [] "p%1p'2g0000S10g001^Q10g0028g003bg005Qf0O1O1f0O2O2i201spB0120o").
+Qed.
 
 Lemma deflateResetKeep_prefix : forall s, deflateStateCheck s = false ->
   deflateResetKeep s = (tr_init (rk_prefix s), Z_OK).

@@ -13,14 +13,14 @@
       [m1_fin1_l0s : M1QuietW.rt_sess_fin1_cls m1_l0_b true], so [M1QuietW.m1_fin1_all m1_fin1_l0s : M1_fin1]. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import
-  DeclIface ZRepro SwWin SwTally SwInv SwEv SwStep RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require ZReproL0.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session M1Trail M1Init M1Hdr M1Entry M1Run M1Status M1Keep
-  M1Close M1End M1Tail M1ClsHR M1L0Session M1L0Dec M1L0Frame M1L0Step M1L0Trip M1L0Loop M1L0Win M1L0Tail M1L0Close
-  M1L0Start M1L0Run M1L0Quiet.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwTally plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZReproL0.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session ubsan_agrees.J2M1.M1Trail ubsan_agrees.J2M1.M1Init ubsan_agrees.J2M1.M1Hdr plain_halts.J2M1.M1Entry ubsan_agrees.J2M1.M1Run plain_halts.J2M1.M1Status ubsan_agrees.J2M1.M1Keep
+  ubsan_agrees.J2M1.M1Close ubsan_agrees.J2M1.M1End ubsan_agrees.J2M1.M1Tail plain_halts.J2M1.M1ClsHR ubsan_agrees.J2M1.M1L0Session ubsan_agrees.J2M1.M1L0Dec ubsan_agrees.J2M1.M1L0Frame ubsan_agrees.J2M1.M1L0Step ubsan_agrees.J2M1.M1L0Trip ubsan_agrees.J2M1.M1L0Loop ubsan_agrees.J2M1.M1L0Win ubsan_agrees.J2M1.M1L0Tail ubsan_agrees.J2M1.M1L0Close
+  ubsan_agrees.J2M1.M1L0Start ubsan_agrees.J2M1.M1L0Run ubsan_agrees.J2M1.M1L0Quiet.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require M1Quiet M1QuietW.
 Import ListNotations.
 Unset Lia Cache.

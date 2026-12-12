@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanStartup.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 35 of its 132 lines of code are new or changed and 80 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_ubsan_halts_any_exit/AS/AsanStartupB.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -10,6 +11,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Import Tgt_gzio_fuzzer_both.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import PropExec.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_AsanStartupB () := KReplay.lz_vm "##MZC99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only2AS8AsanInit:argH0_highI:!t1p:AxSymExec33AX23env00I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init5Logic2eq00!s@29Datatypes4bool00!wR{5!wR$K!tLA1C56Stdlib6ZArith6BinInt1Z2leC:!thuPlan2AP4CEILC!x,@;bv_unsigned!vB{;!zn%!sQ$!t2r9!zo$Run39env!t1&!vo}3NX0I!t,}5xnode00!u8r=!t1'Sound3APS6x_stmt!wSr?!t6'ImagesB5ASEGS!t3r;AsanTablesB6ASAN_B!~:|LIMIT!ye~6rseq_zC4ELinuxProcessSemantics?!s<25State7kb_rseq!ulr=SumsBothCloseJ!s[$node_x_sound_XIMemset!tF~!tF=cpy!tF~seI!tF6!ue~!ue'!tE:!ud~!ud$L!tE9IsZero!tHrCAsanNodesStartXBothN!tI1EnvScan_!sw$gen!tP~!tP'M!tP1Pn!tO~!#5n$!tO->!tF'layou!yx~oseK!|_7Strn!yz~!yz$!~$7PopF!#>Bt:AsanSmearBH!tC6Sniff!#;0~esB7!s]$wx!t5~gesB<!s]$in_hull!t:~!t:,hull_ok!y@sAsanHeapSortB!za7!sC'".
 Local Instance asanreflect_fx : PropExec.FPState := PropExec.fx0.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import
   ShapeAlg SpinAlg AgentLib AsanAcct AsanAcctImagesB AxSymExec3 AxSymExec3Sound AxSymRun3
@@ -72,22 +75,8 @@ Section XAll.
   Theorem asan_node_x_sound_all : forall x,
     x_stmt ASEGS VSEGS ASAN_B NX0 AsanInit.LIMIT (rseq_z (kb_rseq kb)) SINV (argH0 sp rdraw argv envp kb efn) FS0 x.
   Proof.
-    pose proof (argH0_high apc sp rdraw argv envp Hsp Hva kb efn) as AH.
-    pose proof (argH0_agree sp rdraw argv envp kb efn) as AA.
-    intros [ | | | | | | | | | | | ].
-    - eapply asan_node_x_sound_XIMemset; xclose.
-    - eapply asan_node_x_sound_XIMemcpy; xclose.
-    - eapply asan_node_x_sound_XMemset; xclose.
-    - eapply asan_node_x_sound_XMemcpy; xclose.
-    - eapply asan_node_x_sound_XMemIsZero; xclose.
-    - eapply node_x_sound_XEnvScan_asan_gen; xclose.
-    - eapply node_x_sound_XPnScan_asan_gen; xclose.
-    - eapply x_sound_layout; xclose.
-    - eapply asan_node_x_sound_XIStrncpy; xclose.
-    - eapply asan_node_x_sound_XPopFree; xclose.
-    - eapply asan_node_x_sound_XSniff; xclose.
-    - eapply asan_node_x_sound_XHeapSort; xclose.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_AsanStartupB ()) [] "##=2p%1p'2g0000p,3apcp,2spp,5rdrawp,4argvp,4envpp,3Hs!s+$vap,2kbp,3efnO9g001SS10g0037g003Zg0048S11Q!s%1g004]O1!s$/S12O1S13g005BS14g005\S15g006<S16!t^@!tR+f1f0O8g007ZO3g008:g008Vg00:6Q12f1O2O2pB1000i201apB1120i211E!s1$1g00:`!t:IO6Q10!s%$3g00<Dg00=gS17f2f1O3Q14Q15Q!u/L3f1O8!sUM2f1O8O3!uA%!u<'22E'!s2$2!uC+?FS18Q18g00@ig00BQS19p,5VSEGSg00D6S1:Q17g00EXS1;g00G6g00HX!t<$!w`%<p,4SINV!tmLO6S1=p,3FS0f0O:f0g00INQ17Q1;Q!su-=f2f1p,:SINV_frame!s3'agree!sh%!t|'p,8!s-$_nxO<g00KF!swrM>!swrO5!swrPl!swrRf!x?3brk0p,5mbase!xN4fsp,5stdin!s}'!~h/3Hvep,3uidp,2hwp,4Hfit!#3U&3gidp,6groupsp,3net!yH'nofp,4sigmp,3abtp,4urnd!yb%p,6sigdefp,7Hlaunchp,4Hlau!uK6!v4&!ux'SINV0!v:0OQg00Th!ul~!ult!ub\!xv0!uo$ViQ!~\,Q!~W$!yd3!uY%O9g00XW!z+rZP!swr\H!u8<g00^;g00_bg00aNf2!t22!sw5=g00c:!tpoi231xn01123000<0!s#:pB0123i242AApB2124i252AH!s2$5o").
+Qed.
 End XAll.
 
 Section Startup.

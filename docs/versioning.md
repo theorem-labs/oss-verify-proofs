@@ -94,9 +94,13 @@ wrote: a statement whose code in PREVIOUS's `Statements.v`, `Images.v`,
 scripted split) is not what the same tools render from the same facts was
 re-rendered, and its meaning changed. A statement is model-changed when the
 name, version, repository or commit of the model of its fuzz target (the
-fuzz target's own, its project's own, or release.yaml's), or the Rocq package
-or version, differs between the two
-trees: its meaning may have changed though its fingerprint did not.
+fuzz target's own, its project's own, or release.yaml's), the Rocq package
+or version, or the repository, tag or commit of Theorem's fork of Rocq that
+its checker image is built from (`images.checker_build.rocq` of the own
+`images` block in force, the fuzz target's or its project's, when that block
+holds a record, else of `release.yaml`'s, and absent for the stock checker)
+differs between the two trees: its meaning may have changed though its
+fingerprint did not.
 A statement withheld in either tree has no fingerprint, so no revision is
 expected of it. A release leaves out what is held back from it, so a statement
 can be absent from the previous release and present again in this one. Its

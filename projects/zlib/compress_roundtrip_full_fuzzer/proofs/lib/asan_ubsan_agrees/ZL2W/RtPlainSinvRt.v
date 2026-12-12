@@ -28,10 +28,10 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agre
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainPair.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainTop.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtWire14.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Driver_rt.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtCuSpec.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.
 Import ListNotations.
 Import ITree.Exc.
 Local Open Scope Z_scope.
@@ -86,7 +86,7 @@ Qed.
 (** ** 2. sinv at nstep_rt for the plain whole program from the plain entry model *)
 
 Theorem plain_sinv_moE : forall {CE : Ceiling} cu u2win fuel argv v inp t b mb sp,
-  0 < bv_unsigned t < PID_MAX_ENVELOPE -> valid_brk OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs b -> bv_unsigned sp - stack_max_size = alloc_ceiling ->
+  0 < bv_unsigned t < PID_MAX_ENVELOPE -> valid_brk OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs b -> bv_unsigned sp - stack_max_size = alloc_ceiling ->
   mmap_base_min <= bv_unsigned mb -> in_channel_reader inp = true -> valid_image inp ->
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.ImplJA.sinv nstep_rt nexit mem_node (rt_whole_g alP cu u2win OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Driver_rt.pstage fuel argv OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainTop.sP0) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainPair.moEv v b mb sp inp t)
     (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.ImplJA.kexc (fun (_ : Empty_set) (_ : Prog.PState) (_ : Model) => t_nil)).
@@ -127,12 +127,12 @@ Qed.
 (** ** 3. THE G2 STATEMENT (unit-d       , word for word) *)
 
 Theorem plain_ppick_rt : forall (fuel : nat) (en : ExecEntry) (inp : ProcInput),
-  valid_entry (mkImage OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.init_pc OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.phdrs) en inp ->
+  valid_entry (mkImage OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.init_pc OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.phdrs) en inp ->
   valid_input inp ->
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib.ITreeInvS.ppick_inv node nstep_rt nexit
     (@OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtWire14.rt_whole (ceiling_of_sp (bv_unsigned (en_sp en))) fuel (in_argv inp)
-       (Prog.ps_init (Prog.reservedZ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs)))
-    (TopLevel.mo0 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs Equivalence.ShippedBudgets.lim_source en inp).
+       (Prog.ps_init (Prog.reservedZ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs)))
+    (TopLevel.mo0 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs Equivalence.ShippedBudgets.lim_source en inp).
 Proof.
   intros fuel [sp brk mb draw] inp VE VI.
   rewrite (valid_entry_sv48 _ _ _ (valid_input_va_size _ VI)) in VE.
@@ -156,9 +156,9 @@ Proof.
   Time cbn [bind fst snd].
   (* in range: the whole program (RtPlainTop's wholeP form) from the plain entry model *)
   Time rewrite (rt_main_exit_whole CE0 fuel (in_argv inp)).
-  change (with_tid t (with_vdso (LinuxProcessSemantics.LinuxProcessSem.Vdso.vdso_run_init (ed_vdso draw)) (init_model (segments_reserved OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs) brk mb sp Equivalence.ShippedBudgets.lim_source inp)))
+  change (with_tid t (with_vdso (LinuxProcessSemantics.LinuxProcessSem.Vdso.vdso_run_init (ed_vdso draw)) (init_model (segments_reserved OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs) brk mb sp Equivalence.ShippedBudgets.lim_source inp)))
     with (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainPair.moEv (LinuxProcessSemantics.LinuxProcessSem.Vdso.vdso_run_init (ed_vdso draw)) brk mb sp inp t).
-  change (Prog.ps_init (Prog.reservedZ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs)) with OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainTop.sP0.
+  change (Prog.ps_init (Prog.reservedZ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs)) with OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainTop.sP0.
   apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib.ITreeInvS.ppick_inv_of_sinv nstep_rt nexit mem_node _ _
            (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.ImplJA.kexc (fun (_ : Empty_set) (_ : Prog.PState) (_ : Model) => t_nil))).
   - intros r mo'' tr. destruct r; cbn; tauto.

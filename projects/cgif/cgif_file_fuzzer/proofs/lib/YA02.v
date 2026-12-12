@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch premises entry_launch_ok_va and valid_input; the run's CONFIG_RSEQ flag; the start-up stack anchored at its top; AT_EXECFN; the launch's group id; the vDSO's mappings and steps; the channel-reader flag that fdchan asks for; the launch's channel-reader and SIGPIPE fields; the launch's SIGPIPE disposition left free): changed img_facts, stack_image_size, inp, bsb, W, vals0, argH0, SINV0 and 42 more; added apc, kb, execfn, sdef, Hapc, Hlaunch, Hlau, Hvi and 55 more; removed SIMG, W_range; launch_auxv / vdso_text_base at the entry's stack pointer (LPS b84e73ef). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From OSSVerify.Proofs.cgif.cgif_file_fuzzer.lib Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -262,7 +263,7 @@ Qed.
    bounds: [472 + 32*RZ] from CHEAD, [0] from W ([pad_range]), [2] from LSTR ([lstr_lo]), [8]
    from the slot, [8*G >= 0] from [gap_range] -- so 482 + 32*RZ, and 514 at RZ = 1.  At
    RZ = 0 the 514 was not merely unproved, it was FALSE by 32 bytes, and [lia] reported it as
-   "No applicable tactic" in farm round 20261106t073727z-309fe1.  Every use site below is
+   "No applicable tactic" in build-cluster round 20261106t073727z-309fe1.  Every use site below is
    given [rz_range] so the bound is still worth 514 where the flag is on. *)
 Lemma bsb_ge : 8 * argc + 8 * envc + 482 + 32 * RZ <= Z.of_nat (length bsb).
 Proof.
@@ -534,7 +535,7 @@ pose proof len_av. pose proof len_ev. pose proof chead_eq. pose proof pad_range.
 (* rz_range added: STR0 unfolds to usp + CHEAD + W, and chead_eq now carries 472 + 32*RZ
    rather than a closed constant, so lia sees an UNBOUNDED RZ and has nothing to do -
    which it reports as "No applicable tactic", its own `first` running out, not as a
-   missing hypothesis.  rz_range (0 <= RZ <= 1) is already proved at :104 and the chain
+   missing hypothesis.  rz_range (0 <= RZ <= 1) is already proved at :109 and the chain
    at :188 in this same file poses it for exactly this reason.  Donor is in-file. *)
 pose proof gap_range. pose proof str0_hi. pose proof lstr_lo. pose proof rz_range. unfold STR0 in *. lia.
 Qed.
@@ -566,7 +567,7 @@ intros j v Hj Hv. pose proof usp_lo. pose proof usp_fit. pose proof len_av. pose
 pose proof chead_eq. pose proof pad_range. pose proof gap_range. pose proof length_bsb_sum.
 (* auxv_count_rz added: the hypothesis is Hj : (j < 2 * auxv_count rseq)%nat, and with
    rseq free lia cannot use it until auxv_count rseq is arithmetic.  auxv_count_rz
-   (Z.of_nat (auxv_count rseq) = 27 + 2 * RZ) is proved at :115 and :581/:582 pose it
+   (Z.of_nat (auxv_count rseq) = 27 + 2 * RZ) is proved at :120 and :598/:599 pose it
    for exactly this reason; this proof posed rz_range but not it.  The bound itself is
    already in the owner's prescribed form - j < 2 * auxv_count, not a literal 20 - so
    this is the missing FACT about the count, not a stale vector. *)
@@ -889,10 +890,10 @@ destruct uE0 as (U1 & U2 & U3 & U4 & U5 & U6 & U7 & U8).
 assert (HL0 : 0 <= L0 <= 131071).
 { unfold L0. pose proof (valid_argv_str_len argv 0 Hva Hav0). lia. }
 (* auxv_count_rz: init_kn_with is parameterised on RZ, so its KRange bounds carry
-   27 + 2*RZ through auxv_count.  This proof posed rz_range at :800 but not the
+   27 + 2*RZ through auxv_count.  This proof posed rz_range at :886 but not the
    count fact, which is what turns `auxv_count rseq` into arithmetic lia can use -
-   the same gap auxv_word_ok had at :550, where :581/:582 already posed it.
-   AT_RANDOM's own offset needs no re-keying here: u_e_atr8 (:381) is symbolic,
+   the same gap auxv_word_ok had at :561, where :598/:599 already posed it.
+   AT_RANDOM's own offset needs no re-keying here: u_e_atr8 (:386) is symbolic,
    `usp / 8 + argc + envc + G`, with no literal, so the 136 -> 392 re-derivation
    does not apply to this row. *)
 pose proof auxv_count_rz.
@@ -960,12 +961,12 @@ all: try (rewrite edenot_lit; reflexivity).
 1: rewrite edenot_lit, P3; reflexivity.
 (* 75d69e00: the ninth row's AT_RANDOM value slot is now the SEVENTH ARGUMENT of
    [auxv_words] (75d69e00:theories/LinuxProcessSem/StackLayout.v:229-262 feeds it through),
-   so the [rewrite Hrs] on line 869 -- which this branch needs to decide the AT_NULL index --
+   so the [rewrite Hrs] on line 955 -- which this branch needs to decide the AT_NULL index --
    also rewrites [rseq] INSIDE that argument, leaving the slot at the literal [true]/[1].
    [atr_ptr_eq] is still stated over the free [rseq]/[RZ]; carry the branch's own equations
    into it rather than un-rewriting the goal. *)
 (* 11c-HOIST: [Q] is posed INSIDE the branch ON PURPOSE -- this placement is load-bearing.
-   Line 869 rewrites only the GOAL, never [in *], so there is no lemma-vs-goal flag skew to
+   Line 955 rewrites only the GOAL, never [in *], so there is no lemma-vs-goal flag skew to
    hoist around; each branch needs [atr_ptr_eq] carrying ITS OWN literal.  The rewrites are
    written WITHOUT [?] so a missing occurrence fails here with "Found no subterm matching"
    rather than silently at the [exact].  Both occurrences are measured, not assumed: the

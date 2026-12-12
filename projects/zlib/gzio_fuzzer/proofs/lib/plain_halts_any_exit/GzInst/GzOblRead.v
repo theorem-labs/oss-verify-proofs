@@ -16,6 +16,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzP Require GzEr
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzR Require PAvail PLook PDecomp PFetch PRead PApi PGetc.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzRU Require PUngetc PGets.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_GzOblRead () := KReplay.lz_vm "##[8C99OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit3GzI6IInitP>iinit2_specS_PI!s}_6GzInst4GzSt3GSt00C!suf8GzModels3GDS!tng5GzEnv3gcl!toi!uf$4gptr!w[cD9DrvGzDefs5ggops!v^rIS!swp;gm_strerror!t#p:gm_d_!zW$!s~p<!s~$deflate!u$vreset!w%td_param!x{q8!t#$end!u}ti!x#zi_in!x#yi!x#v8!s~$endK47Corelib4Init5Logic2eq01!t>`4Spec5Monad1MI!t219Datatypes3sum00I!#4EaI6IRealS6istate00!t>,7Numbers7BinNums1Z!#6Ra!t=-;g!ya&_of!sz`2Gz5GzOps7gmalloc!sti6gfresh!yMp5gm_c!~Hh4GzSt5gadd!#7Bg!#;{$4genv!sum6gframe!v`txsK!zBbH<GzStackTable:gz_xcallee02!uujMem=g_!zN%_specI!#3/63and!|~/!#3J10!~X<4bool00C56Stdlib6ZArith6BinInt1Z3lebK!scA1!sc<2le!sB<6leb_l!xBa7M!v5$P=R!s/%_iface=RMALLOC_STACKK!}zb;GzContracts9gz_!xM&;!xMm<g_fresh!xL$!|Cm9g_mem_i!}?o5g_stk!svm;g_stack_sep!#35n_perm!tupown_wri!#?<h!tu,u!#8fh!wd+po!vfn=g_frame_trans!s~m<!s~'mono!t}vabove!t}pheap_below!s}m:!s}&img!s{m8g_lo!syq:g_sp_bou!#Izh!s{%7g_relroK!#:k;1K!#Dk>2!sD=8positive!sKI3!#;A<add!z\powned_align!s~g9GzOblRead;gm!yb%top".
 Open Scope Z_scope.
 
 Section Img.
@@ -132,7 +134,8 @@ Proof. eapply PDecomp.gz_decomp_ok. all: first [gm_r14 | exact gm_availD]. Qed.
 (** IRealS's inflateInit2 at [genv] (S form). *)
 Lemma gm_iinit2 : GzReadCallsG.iinit2_specS psegs gops (gm_xs XInflateInit2_) gaddr gm_zri gm_i_tin gm_i_tout
                     gm_iblocks genv gframe.
-Proof. eapply IInitP.iinit2_specS_P with (cstack_of := gm_cs). all: gm_r14. Qed.
+Proof. ltac2:(KReplay.run1z_chk (kr_t_GzOblRead ()) [] "##7Zp%1p'2g0000g001GS10g002VS11g003gg0057S12g006Ep,4CE__Q!sB$7Vg008gS13p,9vsnprintfg00:@S14!sQ&O1g00;XS15g00=2S16g00>JS17g00?cS18!sO/A9S19!s7/BQS1:!s7/CkS1;g00ECS1<!s?+O>S1=g00FYS1>g00G3S1?Q!u@$H=g00H\S1@Q12!si$ImS1AO2O2g00JKQ10Q!uT$K_Q!sZ$O1Q12Q11Q!sX&Q1=O5g00Lm!sF>O4!su$N:S1Bg00OMg00P\!tn&p,4RN__!sH$Qkg00S<S1Cg00TOS1D!tb$Uj!sR1!t-0!v~0Q!vy-Q15Q16Q17Q!ve-Q!v`-Q!v[-Q1;Q!vQ-Q1BQ1AQ1Ag00WBg00W]S1Eg00X7S1Fg00XWS1Gf1f0!u-$Y4S1HO3g00YTS1If2f1O2pB1000S1JQ1I!sP%Q1EQ1FQ1G!sG%Q1HO3S1K!sO%Q1KQ1If3f2!sa'g00Z0!s`%f1n20010!s#$12!s-%0i201mpB0120i211n!s1$1S1L!u2%Q1JpB1120!s+$1S1Mf!sz$PS1NQ!wP$\1S1OO1Q1>!tf$HO2S1P!tt+Q!sM$Q1OO!t{'dO3i221HpB2122OAg00]I!{],!w[~!{-%g00^`!yN6`4!s;6aD!s;6bZ!s;6ck!s;6eA!s;6fR!s;6gbg00i:g00jQg00ki!sJ6m@!s;6nU!s;6oh!s;511=!s;62OQ1Ig012jS1Qg013HS1RQ!s%4g013mO1!s$'S1S!s/'TQ1CQ1D!xM%Ig014RQ1QQ1S!{g&!xg$S1U!sM/LQ1Mf0Q!sb,Q!yH0!sy0!yH%!yC%!s`,U!s`9U!s`;O4g014o!uw66G!s;3OOo").
+Qed.
 
 (** IRealS's inflateReset at [genv]. *)
 Lemma gm_ireset : GzReadCallsG.ireset_spec psegs gops (gm_xs XInflateReset) gaddr gm_zri gm_i_tin gm_i_tout

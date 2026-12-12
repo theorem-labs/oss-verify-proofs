@@ -8,7 +8,7 @@
     contains, since every rule in a named database is tried at every subterm (one
     database holding all 4456 rules made a 4-setter goal take minutes). *)
 From Stdlib Require Import ZArith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState.
 
 Lemma ds_status__set_status : forall x v, DeflateState.ds_status (DeflateState.set_status x v) = v. Proof. reflexivity. Qed.
 Global Hint Rewrite ds_status__set_status : s5f_status.

@@ -2,7 +2,7 @@
     every level 1..9 (RtL<L>ZD5B, through mmap-port's D5dBody.body_blocks_ok). DRAFT (              ,           ). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import J1Frame RtLoop RtGlueIface D5Compress2 D5Frame D5Assembly.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.D5Compress2 plain_halts.ZL2.D5Frame asan_agrees.ZL2.D5Assembly.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require
   RtL1ZD5B RtL2ZD5B RtL3ZD5B RtL4ZD5B RtL5ZD5B RtL6ZD5B RtL7ZD5B RtL8ZD5B RtL9ZD5B.
 Local Open Scope Z_scope.

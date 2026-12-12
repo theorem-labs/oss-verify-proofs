@@ -26,7 +26,20 @@ Each proof has a build record:
   record credits the package with no proof that it does not have;
 - which proof files of this repository a proof file was made from, where one
   was (`proofs.sources`, one entry per group of files; a file of another fuzz
-  target is named by that fuzz target's proofs folder);
+  target is named by that fuzz target's proofs folder). In every lint whose
+  kind is not `contributor` (in CI, for example: the lint job of a pull
+  request that is not a contributor's, the lint job of a push to `main` that
+  no merge queue group checked, the merge queue, and the whole-tree lint of
+  the `whole_tree_lint` job, which lints with no kind), and not in the lint
+  job of a contributor's pull request, whose build record the maintainer
+  writes before the merge, the `sources` rule of `oft lint` refuses a record
+  with a `proofs:` block whose `proofs.sources` does not name each other fuzz
+  target whose proofs folder a proof file of the record's fuzz target names
+  (requirement 7 of [adding-a-proof.md](adding-a-proof.md) says when a file
+  names one), and a `proofs.sources` that is not a list of strings. In
+  theorem-labs/oss-verify-proofs the `whole_tree_lint` job lints every pull
+  request that is not a draft, a contributor's included, so there a missing
+  name fails that job until the maintainer adds it;
 - the build system, the compiler, the builder image digest and the static
   AddressSanitizer commit;
 - the file name, size and SHA-256 of each of the four builds;

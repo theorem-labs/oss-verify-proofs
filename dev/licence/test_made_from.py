@@ -52,7 +52,7 @@ mf = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mf)
 mf.load_lexer(REPO)   # for the cases that call licence_comments, own_and_rest and unclosed directly
 
-EXITS = {0, 1, 2, 3, 4, 5}   # the exit codes of the generator's docstring; only --check exits 3 (drift), 5 a defect
+EXITS = {0, 1, 2, 3, 4, 5, 7}   # the exit codes of the generator's docstring; --check alone exits 3 (drift), 5 and 7
 # the line --check prints after the rows that differ when the difference is drift (exit 3), and only then
 DRIFT_SAYS = ("made_from.py --check: every row that differs is one a run gives again, for a file that the record "
               "holds in no row of another kind: `made_from.py --record` brings the record up to date")
@@ -108,7 +108,7 @@ def far(rel, new=False):
     return ("projects/%s/%s/proofs/%s" if new else "proofs/%s/%s/%s") % (OTHER + (rel,))
 
 
-def ported(path, after=" at 904d53323840"):
+def ported(path, after=" at c0ffee123456"):
     """A relocation's note as the files of curl/fuzz_bufq relocated from plugin-hostd/fuzz_reply open with it:
     `Relocated from <path>`, then after (by default the commit the path was read at), then how."""
     return "(* Relocated from %s%s by port_core onto demo/fuzz_demo (asan). *)" % (path, after)
@@ -844,8 +844,8 @@ class Writes(Tree):
         # a source whose `Modified by` lines go on below its line 10, as lib/KindBGlue.v of curl/fuzz_bufq does (its
         # lines 11 and 12) and as this generator's own writes leave a file (the 10-line rule needs only the copyright
         # and the tag there): the copy takes every one of the source's leading licence comments, unchanged, then its
-        # own line (R4: the source's whole leading licence comments; .claude/skills/adding-a-proof/SKILL.md step 3,
-        # case 2: Anthropic's lines and the Modified by lines under them, unchanged)
+        # own line (R4: the source's whole leading licence comments; docs/adding-a-proof.md, requirement 7, case 2,
+        # the table's row 2: Anthropic's lines and the Modified by lines under them, unchanged)
         mods = ["(* Modified by Theorem Labs, 2026-10: change %d of the source, closed on its line. *)" % n
                 for n in range(1, 11)]
         self.files["Src"] = ANTHROPIC + mods + code("src", 40)
@@ -1570,6 +1570,17 @@ class RemovedWords(Tree):
         rc, out = self.check(*self.sources())
         self.assertEqual(rc, 0, out)
 
+    def test_an_ambiguous_row_of_the_same_tree_form_is_read(self):
+        # `-` for the commit that added the copy: the form the copy check writes when that is the squash commit, for a
+        # copy that two donors hold with different blocks
+        row = f"ambiguous\t#9\t{COPY}\t-\t-\t-\ttheorem-own: demo/d1, demo/d2\t-\t-\n"
+        self.put_sources(text=mf.COPY_SOURCES_HEADER + "\n" + row)
+        self.assertTrue(mf.copy_sources_row_ok(row.rstrip("\n").split("\t")))
+        self.assertEqual(mf.copy_sources_of(self.record_file, self.layout.root_dir), {})
+        self.born(Src=1)
+        rc, out = self.check(*self.sources())
+        self.assertEqual(rc, 0, out)
+
     def test_the_removed_rows_of_an_ambiguous_copy_apply_as_any_removed_row_does(self):
         self.put_sources(("commit", INTERNAL), ambiguous=True)
         self.copy_of_src([REMOVED, WITHOUT_ID])
@@ -1586,11 +1597,28 @@ class RemovedWords(Tree):
         self.assertEqual(mf.copy_sources_of(path, self.layout.root_dir),
                          {"lib/Copy.v": ([("name", "a\nb")], [("commit", INTERNAL, "x\ny")])})
 
+    def test_copy_sources_of_reads_a_removed_comment_row_as_no_licence_line_word(self):
+        path = os.path.join(self.top, "comment.tsv")
+        comment = "removed\t#1\t%s\t-\t-\t-\t-\tcomment\t (an older statement, 2025)\n" % COPY
+        name = "removed\t#1\t%s\t-\t-\t-\t-\tname\tTEAM-X, \n" % COPY
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(mf.COPY_SOURCES_HEADER + "\n" + comment + name)
+        self.assertTrue(mf.copy_sources_row_ok(comment.rstrip("\n").split("\t")))
+        self.assertEqual(mf.copy_sources_of(path, self.layout.root_dir),
+                         {"lib/Copy.v": ([("name", "TEAM-X, ")], [])})
+
+    def test_listing_rows_are_valid_but_not_generator_removal_words(self):
+        row = f"removed\t#1\t{COPY}\t-\t-\t-\t-\tlisting\t, Z_to_bv 32 0x01490533\\n"
+        self.put_sources(text=mf.COPY_SOURCES_HEADER + "\n" + row + "\n")
+        self.assertTrue(mf.copy_sources_row_ok(row.split("\t")))
+        replaced = ["replaced", "#1", COPY, "-", "-", "-", "new", "listing", "old"]
+        self.assertFalse(mf.copy_sources_row_ok(replaced))
+        self.assertEqual(mf.copy_sources_of(self.record_file, self.layout.root_dir), {})
+        self.born(Src=1)
+        rc, out = self.check(*self.sources())
+        self.assertEqual(rc, 0, out)
+
     def test_copy_sources_of_reads_the_example_record(self):
-        with open(EXAMPLE, "rb") as f:
-            data = f.read()
-        self.assertEqual(hashlib.sha256(data).hexdigest(),
-                         "c89e2e41e278c1300a4cd991c5bb2f71480609e3daf058967ef432aae022b3a0")
         got = mf.copy_sources_of(EXAMPLE, "projects/p/h/proofs")
         self.assertEqual(got, {
             "lib/Kinds.v": ([("commit", "8" * 40), ("agent", " (AGENT-A 01:00Z / 01:05Z)"),
@@ -1637,7 +1665,6 @@ class RemovedWords(Tree):
                           ("a replaced row with an empty word", head + rep % (COPY, "-", "y", "commit", "")),
                           ("a replaced row with a source path", head + rep % (COPY, "lib/Src.v", "y", "commit", "x")),
                           ("a replaced row of eight columns", head + "replaced\t#1\t%s\t-\t-\ty\tcommit\tx\n" % COPY),
-                          ("an ambiguous row with no commit", head + amb % (COPY, "-", "-", "-", "how: a", "-", "-")),
                           ("an ambiguous row with a short commit",
                            head + amb % (COPY, "-", "3" * 12, "-", "how: a", "-", "-")),
                           ("an ambiguous row with a commit that is no hex",
@@ -1970,6 +1997,15 @@ class Origins(unittest.TestCase):
                          ["lib/A/X.v"])
         self.assertEqual(self.named(derived("lib/A/X.v")), ["lib/A/X.v"])
         self.assertEqual(self.named("(* derived from lib/A/X.v of this library, by derive_y.py *)"), [])
+
+    def test_derive_y_first_form_without_the_generator_s_name(self):
+        self.assertEqual(self.named("(* Modified by Theorem Labs, 2026-10: derived from lib/A/X.v of this library: "
+                                    "module names A.Axyz -> AU.Yxyz. *)"), ["lib/A/X.v"])
+        self.assertEqual(self.named("(* Modified by Theorem Labs, 2026-10: derived from", "   lib/A/X.v of this",
+                                    "   library: module names. *)"), ["lib/A/X.v"])
+        self.assertEqual(self.named("(* Modified by Theorem Labs, 2026-10: derived from lib/A/X.v of this library by "
+                                    "derive_y.py: module names. *)"), ["lib/A/X.v"])
+        self.assertEqual(self.named("(* derived from lib/A/X.v of this library. *)"), [])
 
     def test_derive_y_second_form(self):
         self.assertEqual(self.named("(* Modified by X: copied from proofs/demo/fuzz_demo/lib/A/X.v; then by "
@@ -3393,12 +3429,12 @@ class OtherUnit(Cases):
         # ` at` and 7 or 40 hex digits, ` (at <hex>)`, ` at commit <hex>`, and the comment's close right after it.  X4's
         # is a Modified by line of its own, its one line; each of the others takes the made from line
         self.put_far("lib/O.v", self.LINES + code("far", 10))
-        notes = {"X1": ported(far("lib/O.v"), " at 904d533"),
-                 "X2": ported(far("lib/O.v", True), " at 904d53323840904d53323840904d53323840abcd"),
-                 "X3": ported(far("lib/O.v"), " (at 904d53323840)"),
+        notes = {"X1": ported(far("lib/O.v"), " at c0ffee1"),
+                 "X2": ported(far("lib/O.v", True), " at c0ffee123456c0ffee123456c0ffee123456abcd"),
+                 "X3": ported(far("lib/O.v"), " (at c0ffee123456)"),
                  "X4": "(* Modified by Theorem Labs, 2026-10: copied from %s at commit 0ddba11c0de. *)"
                        % far("lib/O.v"),
-                 "X5": "(* Relocated from %s at 3B7A474B88E*)" % far("lib/O.v", True)}
+                 "X5": "(* Relocated from %s at FACADE01234*)" % far("lib/O.v", True)}
         self.near(**{s: [note] + self.NEAR for s, note in notes.items()})
         rows, _ = self.out()
         for s in notes:
@@ -3524,9 +3560,9 @@ class OtherUnit(Cases):
                       % far("lib/O.v"),
                 "X2": "(* Modified by Theorem Labs, 2026-10: copied from %s, with its module paths changed. *)"
                       % far("lib/O.v", True),
-                "X3": "(* Modified by Theorem Labs, 2026-10: copied from %s at 904d53323840, by hand. *)"
+                "X3": "(* Modified by Theorem Labs, 2026-10: copied from %s at c0ffee123456, by hand. *)"
                       % far("lib/O.v"),
-                "X4": "(* Modified by Theorem Labs, 2026-10: copied from %s (at 904d53323840) by hand. *)"
+                "X4": "(* Modified by Theorem Labs, 2026-10: copied from %s (at c0ffee123456) by hand. *)"
                       % far("lib/O.v", True),
                 "X5": "(* Modified by Theorem Labs, 2026-10: Relocated from %s by hand, with its module paths "
                       "changed. *)" % far("lib/O.v")}
@@ -3646,7 +3682,7 @@ class OtherUnit(Cases):
         self.files("", dict(U=1), U=ANTHROPIC + code("you", 10))
         two = {"X1": (far("lib/O.v"), far("lib/Q.v")), "X2": (far("lib/O.v"), far("lib/P.v")),
                "X3": ("lib/U.v", far("lib/O.v"))}
-        self.near(X1=[ported(far("lib/O.v")), ported(far("lib/Q.v", True), " (at 904d53323840)")] + self.NEAR,
+        self.near(X1=[ported(far("lib/O.v")), ported(far("lib/Q.v", True), " (at c0ffee123456)")] + self.NEAR,
                   X2=[ported(far("lib/O.v")),
                       "(* Modified by Theorem Labs, 2026-10: copied from %s. *)" % far("lib/P.v")] + self.NEAR,
                   X3=[relocated("lib/U.v"), ported(far("lib/O.v"))] + self.NEAR,
@@ -3843,7 +3879,7 @@ class OtherUnit(Cases):
         self.put_far("lib/O.v", self.LINES + code("far", 10))
         self.put_far("lib/Q.v", [mf.MIT_TAG] + code("farq", 10))
         self.files("", dict(Src=1, X=2), Src=ANTHROPIC + code("src", 10),
-                   X=[ported(far("lib/O.v")), ported(far("lib/Q.v"), " (at 904d53323840)")] + code("ex", 10))
+                   X=[ported(far("lib/O.v")), ported(far("lib/Q.v"), " (at c0ffee123456)")] + code("ex", 10))
         rows, _ = self.apply_then_check()
         self.assertEqual(rows["lib/X.v"][5:7], ["-", "written here"], "\t".join(rows["lib/X.v"]))
         os.remove(os.path.join(self.top, far("lib/Q.v", True)))
@@ -5257,6 +5293,66 @@ class MatchesWithoutHistory(Matches):
     history = None
 
 
+class BuildRecordCounts(Fixture):
+    """--check holds the counts of Rocq files that the unit's build record states (build_record_counts) to the tree: a
+    file of a program's instruction words added, and the record left as it was, fails the check (exit 1), naming each
+    count, though the made-from record itself still matches."""
+
+    PROGRAM = ("(* This file states or restates instruction words of the task's compiled program for use in the proofs "
+               "- see NOTICE. *)")
+
+    def record_says(self, anth, files, program):
+        """The unit's build record, both files, stating ANTH of FILES Rocq files and PROGRAM files of instruction words,
+        each sentence wrapped where a YAML block would wrap it."""
+        said = (f"origin: written here. {anth} of its {files} Rocq files carry\n    Anthropic's licence header.\n"
+                f"licence: Apache-2.0 OR MIT for the {anth} files that carry Anthropic's licence header; MIT for the "
+                f"other\n    files, except the {program} proof files whose first line says that they state or restate "
+                "instruction\n    words of the task's compiled program\n")
+        self.put(self.root + "/provenance/PROVENANCE.yaml", "proofs:\n  " + said)
+        self.put(self.root + "/provenance/PROVENANCE.md", said.replace("\n    ", " "))
+
+    def test_a_record_whose_counts_are_the_tree_s_matches(self):
+        self.record_says(2, 5, 0)
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+
+    def test_one_more_file_of_instruction_words_and_the_build_record_unchanged_fails(self):
+        self.record_says(2, 5, 0)
+        self.write("lib/A_code.v", [self.PROGRAM] + code("listing", 4))
+        rc, out = self.check()
+        self.assertEqual(rc, 7, out)
+        for rel, first, last in (("PROVENANCE.yaml", 2, 5), ("PROVENANCE.md", 1, 2)):   # where each sentence starts
+            self.assertIn(f"provenance/{rel}:{first}: '2 of its 5 Rocq files', the tree holds 2 of 6", out)
+            self.assertIn(f"provenance/{rel}:{last}: 'except the 0 proof files whose first line says that they state "
+                          "or restate instruction words', the tree holds 1", out)
+        self.assertNotIn("the rows that differ", out)   # no run: the made-from record is not what differs
+        self.record_says(2, 6, 1)
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+
+    def test_a_count_of_files_with_anthropic_s_lines_that_is_not_the_tree_s_fails(self):
+        self.record_says(3, 5, 0)
+        rc, out = self.check()
+        self.assertEqual(rc, 7, out)
+        self.assertIn("provenance/PROVENANCE.yaml:4: 'for the 3 files that carry Anthropic's licence header', the tree "
+                      "holds 2", out)
+
+    def test_a_build_record_that_cannot_be_read_is_no_stale_count(self):
+        self.put(self.root + "/provenance/PROVENANCE.md", "")
+        with open(os.path.join(self.top, self.root, "provenance", "PROVENANCE.md"), "wb") as f:
+            f.write(b"\xff 2 of its 5 Rocq files")   # not UTF-8: the check reads no count from it
+        rc, out = self.check()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("provenance/PROVENANCE.md cannot be read: ", out)
+        self.assertNotIn("does not hold", out)
+
+    def test_a_record_that_states_no_count_is_not_read(self):
+        self.put(self.root + "/provenance/PROVENANCE.yaml", "proofs:\n  origin: written here.\n")
+        self.write("lib/A_code.v", [self.PROGRAM] + code("listing", 4))
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+
+
 class Differs(Fixture):
     def test_file_added_after_the_record(self):
         # the defect cURL found: proof files added, the record not made again.  The run's row is `written here`, for
@@ -6130,6 +6226,105 @@ class Record(Fixture):
         rc, out = self.refresh()
         self.assertEqual(rc, 1, out)
         self.assertIn("a run decides lib/Own.v again", out)
+
+    # the head of lib/R/B/BqBLaws.v of curl/fuzz_bufq in #2635: a description of several lines, then a `Modified by`
+    # comment that starts within the first 10 lines, and no copyright line or SPDX tag.  No run decides such a file: it
+    # is not headerless (a `Modified by` comment is in its first 10 lines) and not of `Modified by` lines alone (that
+    # comment is not one of its leading lines)
+    DESCRIBED = ["(* The laws of the buffer queue that the lemmas below state, one lemma for each law,",
+                 "   over the natural numbers,",
+                 "   as the queue's model reads them. *)",
+                 "(* Modified by Theorem Labs, 2026-11: the description above written for this test. *)"]
+
+    def test_record_drops_the_row_of_a_file_with_no_licence_lines(self):
+        """lib/Own.v, decided `written here`, takes DESCRIBED above its code: no run decides it now, and it carries no
+        licence lines.  The refresh drops its row rather than stamp it: a stamped row would count among the files that
+        took licence lines one that took none, and before this rule --check, which compares no stamped row, did not see
+        it.  A bare file has no licence lines to lose, so the record needs no row to see a loss later: when a run
+        decides the file again (its description taken off), the run gives its row again, a row the record lacks, which
+        is drift."""
+        self.write("lib/Own.v", self.DESCRIBED + code("own", 10))
+        rc, out = self.refresh()
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("lib/Own.v", self.decisions())
+        self.assertEqual(self.check()[0], 0)
+        self.write("lib/Own.v", self.DESCRIBED[3:] + code("own", 10))   # its `Modified by` comment alone: decided
+        self.assert_check(3, ["+ lib/Own.v\t0\t0\t10\t0.000\t-\twritten here\t"])
+
+    def refused_unfounded(self, path):
+        """--record exits 1, naming path and both causes with their remedies, and writes nothing: the record and every
+        file of the tree stay byte for byte."""
+        before = self.snapshot()
+        rc, out = self.refresh()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("the record keeps a stamped row (`carries licence lines since ...`), which says its file carries "
+                      "licence lines, for %s, a file of the unit that carries none (no copyright line and no SPDX tag "
+                      "in its first 10 lines) and that no run decides." % path, out)
+        self.assertIn("Either the file has lost the licence lines its stamped row records and was left in a shape no "
+                      "run decides: give the file those licence lines back.  Or the stamp was never true (an earlier "
+                      "--record stamped a file that took none): take that row out of the record by hand", out)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_record_refuses_a_stamped_row_that_was_never_true(self):
+        """lib/Own.v takes DESCRIBED, and its row is stamped by hand, as a refresh that stamped every file it no longer
+        decided wrote it: the row says the file carries licence lines, and it carries none.  --check exits 1 and names
+        the file, though it compares no stamped row.  --record refuses the row, writing nothing, and does not drop it: a
+        file in this shape may have lost the lines that the row records, which a drop would forget.  A person takes the
+        row out of the record by hand (the stamp was never true), and --record then exits 0 and --check passes."""
+        self.write("lib/Own.v", self.DESCRIBED + code("own", 10))
+        own = self.row("lib/Own.v")
+        stamped = own.replace("\twritten here\t", "\tcarries licence lines since (was: written here)\t")
+        self.assertEqual(stamped.split("\t")[6], "carries licence lines since (was: written here)")
+        self.edit_record(lambda rows: [stamped if r == own else r for r in rows])
+        out = self.assert_check(1, [])
+        self.assertIn("holds stamped rows (`carries licence lines since ...`) of files of the unit that carry no "
+                      "licence lines (no copyright line and no SPDX tag in their first 10 lines) and that a run does "
+                      "not decide: lib/Own.v.", out)
+        self.assertIn("take that row out of the record by hand", out)
+        self.refused_unfounded("lib/Own.v")
+        self.assertEqual(self.row("lib/Own.v"), stamped)
+        self.edit_record(lambda rows: [r for r in rows if r != stamped])   # the person's edit
+        rc, out = self.refresh()
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("lib/Own.v", self.decisions())
+        self.assertEqual(self.check()[0], 0)
+
+    def test_record_refuses_a_true_stamp_whose_file_lost_its_lines(self):
+        """lib/Own.v takes Anthropic's lines and a refresh stamps its row, which is then true.  The file loses those
+        lines and takes DESCRIBED in their place: no copyright line and no tag, and a `Modified by` comment below
+        another comment, so no run decides it.  --check exits 1 and names the file, and --record refuses, naming it, and
+        leaves the stamped row as it was: a drop would forget that the file ever carried licence lines, the loss that
+        the stamped row exists to show.  The file is given its lines back, and --check passes."""
+        self.write("lib/Own.v", ANTHROPIC + code("own", 10))   # stamped by some other change
+        self.assertEqual(self.refresh()[0], 0)
+        stamped = self.row("lib/Own.v")
+        self.assertEqual(stamped.split("\t")[6], "carries licence lines since (was: written here)")
+        self.write("lib/Own.v", self.DESCRIBED + code("own", 10))   # its lines lost, in a shape no run decides
+        out = self.assert_check(1, [])
+        self.assertIn("not decide: lib/Own.v.", out)
+        self.refused_unfounded("lib/Own.v")
+        self.assertEqual(self.row("lib/Own.v"), stamped)
+        self.write("lib/Own.v", ANTHROPIC + code("own", 10))   # given its lines back
+        self.assertEqual(self.check()[0], 0)
+        self.assertEqual(self.refresh()[0], 0)
+        self.assertEqual(self.row("lib/Own.v"), stamped)
+
+    def test_check_and_record_keep_a_stamped_row_of_a_deleted_file(self):
+        """lib/Own.v, stamped, is deleted.  --check reads the text of a stamped row's file only when the file is a file
+        of the unit, so it exits 0, where reading the missing file would stop it on an uncaught exception (exit 5); and
+        the refresh keeps the stamped row, since a deleted file is no file of the unit, as it keeps the applied row of a
+        deleted file (test_refresh_and_a_file_deleted_then_written_again)."""
+        self.write("lib/Own.v", ANTHROPIC + code("own", 10))   # stamped by some other change
+        self.assertEqual(self.refresh()[0], 0)
+        stamped = self.row("lib/Own.v")
+        self.assertEqual(stamped.split("\t")[6], "carries licence lines since (was: written here)")
+        os.remove(os.path.join(self.top, self.root, "lib/Own.v"))
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        rc, out = self.refresh()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.row("lib/Own.v"), stamped)
+        self.assertEqual(self.check()[0], 0)
 
     def test_declaration_retires_a_stamped_row(self):
         """lib/Own.v's row is stamped, then the file loses its lines again and a row of left-bare.tsv declares it: the

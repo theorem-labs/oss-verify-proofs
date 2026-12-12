@@ -12,22 +12,22 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Import Base Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees Require RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require D4d14 D4d14Twin RtDeflate14 D4dLoop D5Compress2 RtLoop.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.ZL2.D4d14 ubsan_agrees.ZL2.D4d14Twin ubsan_agrees.ZL2.RtDeflate14 ubsan_agrees.ZL2.D4dLoop ubsan_agrees.ZL2.D5Compress2 plain_halts.ZL2.RtLoop.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtC2LinkB.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module D4 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14.
-Module RD14 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtDeflate14.
-Module D4L := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4dLoop.
+Module D4 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14.
+Module RD14 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.RtDeflate14.
+Module D4L := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dLoop.
 Module LK := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtC2LinkB.
-Module D5 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D5Compress2.
+Module D5 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D5Compress2.
 
 (** RT's answer Z_STREAM_END is not the arm (the arm needs RT's Z_OK) *)
 Lemma not_arm_end : forall f t t1, deflate f t = DfRet Z_STREAM_END t1 ->
-  ~ D4.TwArm OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14Twin.deflate14c f t.
+  ~ D4.TwArm OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14Twin.deflate14c f t.
 Proof.
   intros f t t1 E (_ & t2 & lf & E2 & _). rewrite E in E2. injection E2 as Ec _.
   unfold Z_STREAM_END, Z_OK in Ec. discriminate.
@@ -48,9 +48,9 @@ Qed.
 (** compress2's one call: deflateInit(level) state, all the input, compressBound room, Z_FINISH *)
 Theorem c2_dcall14_end : forall X lv,
   Forall (fun x => 0 <= x < 256) X -> -1 <= lv <= 9 ->
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen X <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.RT_INPUT_CAP ->
-  D4.rt_dcall14 RD14.deflate (LK.c2_t0 lv) X (D5.rt_cbound (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen X)) Z_FINISH
-  = D4L.rt_dcall (LK.c2_t0 lv) X (D5.rt_cbound (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen X)) Z_FINISH.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen X <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.RT_INPUT_CAP ->
+  D4.rt_dcall14 RD14.deflate (LK.c2_t0 lv) X (D5.rt_cbound (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen X)) Z_FINISH
+  = D4L.rt_dcall (LK.c2_t0 lv) X (D5.rt_cbound (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen X)) Z_FINISH.
 Proof.
   intros X lv HB Hl HC.
   destruct (LK.c2_dcall_end X lv HB Hl HC) as (t1 & used & c & E & _).

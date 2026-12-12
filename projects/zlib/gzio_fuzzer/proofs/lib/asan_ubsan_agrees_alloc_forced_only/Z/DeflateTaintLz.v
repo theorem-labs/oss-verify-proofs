@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateTaintLz.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and numbers changed; 2 of its 766 lines of code are new or changed and 1 line of the source is left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/Z/DeflateTaintLz.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import Deflate.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import FillWinModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateTaintLz () := KReplay.lz_vm "##F;I99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00!tWq?!tW&TaintRel3INV00C!tP+4Init5Logic8eq_ind_rK!tn?2!sD=8positive!sKI3I!tT72eq00C!uzp6ZIface7arr_get!t'q9!w#&Lz?slide_hash_loopC56Stdlib6ZArith6BinInt1Z6to_na!tVr!z007ds_prev!w$29Datatypes4bool!xv4!sF-andb!u7<3leb!y;@1!sa>tb!uorFillWinModel3shm!t,~C!xQ2_getK!{+;!u{=6of!xo$!sF;2leK!w`<list01I4!sb&9micromega:ZM!s1';!sw%!us$!#3v-!sr80K!sr56VarMap1!t89!sD,!sb75Tauto8GFormula04!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!stF3Op203K!u'A1!uj<8B!t\&C!x[@CZ!sT$Checker_soundK!~WA1!sxA=!sx0C!xo<4find!#7R|lenC!#;S~l5iv_pl!#7-}9ds_w_size!u?~Rel8iv_w!t5u!uB08set_prev!t2~!t2$head!t2~<ds!#7g$!vN~!#<r&!uAu!#?U+:!#:&+".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -150,7 +153,8 @@ Lemma slide_hash_get_head s i : INV s ->
 Proof. intros I. unfold slide_hash. dsr. rewrite (iv_wsize s I), (iv_hsize s I). apply slide_hash_loop_get; [reflexivity|rewrite (iv_hl s I); lia]. Qed.
 Lemma slide_hash_get_prev s i : INV s ->
   arr_get (ds_prev (slide_hash s)) i = if (0 <=? i) && (i <? 32768) then shm 32768 (arr_get (ds_prev s) i) else arr_get (ds_prev s) i.
-Proof. intros I. unfold slide_hash. dsr. rewrite (iv_wsize s I). apply slide_hash_loop_get; [reflexivity|rewrite (iv_pl s I); lia]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateTaintLz ()) [] "##2jp%1p'2g0000g001[S10g0029f1O1g003]S11Q!s:$4;g004YS12Q!s%Lg005>O1!s$AS13!t0%5cS14!s1%6=S15!s1%7ZS16g009BS17f0!te$9bS18f3O1f0f0O4f2O3g00;ES19!s[%;eS1:g00<CS1;g00<`S1<f2O2g00=>S1=f2Q13O!s7&[S1>Q13Q!tA$Q!t$&2O3S1?O2Q1?n010!s#$20000O3i201zpB0120g00?:Q17Q13O1S1@Q18f2O1Q13f1Q13g00@iS1A!td%ACQ1@O1O2Q!vs$Q!uo'AcS1BQ13f0O2!s}+B?g00B_S1C!ui$CKQ!s0'kQ1!u}%DI!s0+gg00EKS1D!s8'F6g00FUS1EQ1Eg00G5S1Fg00GU!tB%H@!tP%O2S1Gg00HcQ1GO4g00IJO7g00IjQ!st&Q1F!vF$JLf0f2Q1AQ19g00K>S1HO2Q14!s6&^f0f2O2Q1HO3dg00LJ!t1$<f1O3O4i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3Q!v0$!to$f0i247__arith!sD$4g00Li!ws&2O1!tm$NFf2f0O2O6!u6$OjS1If2!v'$QO!sA'!t|$0!xX+g00S6g00TZf2Q16Q17g00V>S1J!s}$1g00Wf!x?%!s8$Q!sy%O4O2S1K!sX%!s:'1Q18Q1K!sK+!sR-O1f1O3Q!z\$Q1:Q1;!v5%2Q1=!y>$O!vV$!zC1!s\&S1LO2Q1L!zC1S1MO3S1NeQ!s&$!uK3Y!ta&!tE%MO3ei251I!ys$5i261i!s1$6i271s!s1$7o").
+Qed.
 
 Lemma INV_slide_hash s : INV s -> INV (slide_hash s).
 Proof.

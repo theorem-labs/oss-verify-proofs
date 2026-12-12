@@ -20,16 +20,16 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2 DEmitIfaceG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require DeflateState Deflate DeflateSafe.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge Require Import IRelArr IRelDefl IRelCall IRelCallC IRelCallR2 IRelCallL0
   IRelCallM5T.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge.DEmit Require Import DEmitDefs BrTopDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge.DMatch Require Import DMatchDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge.DMatch Require MEntryGz.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees Require RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require D4dRank D4dCall D4dTot D4dTot3 D4dLoop.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require D4d14 RtDeflate14 RtDeflate14Facts.   (* [14] *)
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE14.                                (* [14] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.D4dRank ubsan_agrees.ZL2.D4dCall ubsan_halts.ZL2.D4dTot ubsan_agrees.ZL2.D4dTot3 ubsan_agrees.ZL2.D4dLoop.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.ZL2.D4d14 ubsan_agrees.ZL2.RtDeflate14 ubsan_agrees.ZL2.RtDeflate14Facts.   (* [14] *)
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE14.                                (* [14] *)
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.Dinv6.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DJunk6.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DCallRT.
@@ -42,15 +42,15 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agre
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DM0Call64.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DRebaseStmt.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DRebaseTz.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftStmt.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftStmt.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTotShiftS.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
 Module TRG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTinRTG.
-Module SH := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftStmt.
+Module SH := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftStmt.
 
 (** ** 1. One call moves M0's totals by what it took and wrote, at the 64-bit input total *)
 Theorem dm0_call_tot64 : forall sa t din room fl rc t1 used made,
@@ -104,10 +104,10 @@ Definition DM0W_CALL64 : Prop := forall sa t din room fl,
 Theorem dm0w_call64 : DM0W_CALL64.
 Proof.
   pose proof OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DRebaseTz.dm0_tz as Htz.
-  pose proof OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE14.rd_shift_call14 as Hrd.   (* [14] *)
+  pose proof OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE14.rd_shift_call14 as Hrd.   (* [14] *)
   pose proof OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTotShiftS.ds_core_shift as Hds.
   intros sa t din room fl (H0 & Hnn & Hmod) Hb Hdl Hroom Hti Hfl.
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE14.RD_SHIFT_CALL14 in Hrd.   (* [14] *)
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE14.RD_SHIFT_CALL14 in Hrd.   (* [14] *)
   assert (Hti0 : RD.zs_totalin (RD.d_strm (tzR t)) + Chunk.zlen din < 2 ^ 64)
     by (destruct t; destruct d_strm; exact Hti).
   assert (Hto0 : RD.zs_totalout (RD.d_strm (tzR t)) + room + 2 ^ 17 < 2 ^ 64)
@@ -156,7 +156,7 @@ Theorem dm0w_call_tot64 : forall sa t din room fl rc t1 used made,
 Proof.
   intros sa t din room fl rc t1 used made (H0 & Hnn & _) Hb Hdl Hroom Hti Hfl E.
   set (T := RD.zs_totalout (RD.d_strm t)) in *.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE14.rd_shift_call14 T (tzR t) din room fl) as Esh.   (* [14] *)
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE14.rd_shift_call14 T (tzR t) din room fl) as Esh.   (* [14] *)
   unfold T in Esh. rewrite (shift_tzR t Hnn) in Esh. fold T in Esh.
   destruct (D4d14.rt_dcall14 RtDeflate14.deflate (tzR t) din room fl) as [[[rc0 t10] used0] made0] eqn:E0.   (* [14] *)
   rewrite E in Esh. injection Esh as Erc Et1 Eu Em. subst rc t1 used made.

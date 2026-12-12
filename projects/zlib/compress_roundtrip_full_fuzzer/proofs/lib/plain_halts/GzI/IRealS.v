@@ -19,7 +19,7 @@
 
 From Stdlib Require Import ZArith List Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateArms Inflate HarnessFacts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Monad.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Monad.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzI Require IRealP.
 Import ListNotations.
 Local Open Scope Z_scope.

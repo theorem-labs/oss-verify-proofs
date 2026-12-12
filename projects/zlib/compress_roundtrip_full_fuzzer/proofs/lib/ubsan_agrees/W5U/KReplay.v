@@ -1,5 +1,6 @@
 (* w5u-carry (       ): KReplay.v, source md5                                  *)
 (* [comment removed for export] *)
+From Corelib Require PrimInt63 PrimString.
 From Ltac2 Require Import Ltac2 Constr.
 From Ltac2 Require Pstring.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -636,3 +637,94 @@ Ltac2 run1_chk (tab : string) (secs : string list) (s : string) : unit :=
   | Err e => Control.zero e
   end.
 Ltac2 run_chk (secs : string list) (s : string) : unit := run1_chk "" secs s.
+
+Module LZ.
+Import PrimInt63 PrimString.
+Local Open Scope uint63_scope.
+Definition dval (c : int) : int :=
+  if ltb c 40 then PrimInt63.sub c 35 else if ltb c 46 then PrimInt63.sub c 38 else PrimInt63.sub c 39.
+(* [comment removed for export] *)
+Record st := St { sF : string; sM : string; sC : string }.
+Definition total (s : st) : int := add (add (length (sF s)) (length (sM s))) (length (sC s)).
+Definition part (x : string) (base pos len : int) : string :=
+  (* [comment removed for export] *)
+  let lx := length x in
+  let lo := if ltb pos base then base else pos in
+  let hi0 := add pos len in let hi1 := add base lx in
+  let hi := if ltb hi0 hi1 then hi0 else hi1 in
+  if leb hi lo then ""%pstring else PrimString.sub x (PrimInt63.sub lo base) (PrimInt63.sub hi lo).
+Definition getrange (s : st) (pos len : int) : string :=
+  let lF := length (sF s) in let lM := length (sM s) in
+  cat (cat (part (sF s) 0 pos len) (part (sM s) lF pos len)) (part (sC s) (add lF lM) pos len).
+Definition append (s : st) (p : string) : st :=
+  let c := cat (sC s) p in
+  if ltb (length c) 1024 then St (sF s) (sM s) c
+  else let m := cat (sM s) c in
+       if ltb (length m) 32768 then St (sF s) m ""%pstring else St (cat (sF s) m) ""%pstring ""%pstring.
+Fixpoint expand (k : nat) (p : string) (len : int) : string :=
+  match k with
+  | O => PrimString.sub p 0 len
+  | S k' => if leb len (length p) then PrimString.sub p 0 len else expand k' (cat p p) len
+  end.
+(* [comment removed for export] *)
+Fixpoint scan (fuel : nat) (z : string) (k : int) : int :=
+  match fuel with
+  | O => k
+  | S f => if leb (length z) k then k else if PrimInt63.eqb (get z k) 33 then k else scan f z (add k 1)
+  end.
+Definition step (fuel : nat) (z : string) (i : int) (s : st) : int * st :=
+  let c := get z i in
+  if PrimInt63.eqb c 33 then
+    if PrimInt63.eqb (get z (add i 1)) 33 then (add i 2, append s "!"%pstring) else (
+    let d1 := dval (get z (add i 1)) in
+    let d2 := dval (get z (add i 2)) in
+    if ltb d1 76 then
+      let d3 := dval (get z (add i 3)) in
+      let len := add (dval (get z (add i 4))) 5 in
+      let dist := add (add (mul d1 7744) (add (mul d2 88) d3)) 1 in
+      let avail := if ltb dist len then dist else len in
+      let p := expand 8 (getrange s (PrimInt63.sub (total s) dist) avail) len in
+      (add i 5, append s p)
+    else
+      let len := add (dval (get z (add i 3))) 4 in
+      let dist := add (add (mul (PrimInt63.sub d1 76) 88) d2) 1 in
+      let avail := if ltb dist len then dist else len in
+      let p := expand 8 (getrange s (PrimInt63.sub (total s) dist) avail) len in
+      (add i 4, append s p))
+  else
+    let k := scan fuel z (add i 1) in
+    (k, append s (PrimString.sub z i (PrimInt63.sub k i))).
+(* [comment removed for export] *)
+Fixpoint inner (fuel : nat) (big : nat) (z : string) (i : int) (s : st) : int * st :=
+  match fuel with
+  | O => (i, s)
+  | S f => if leb (length z) i then (i, s) else let r := step big z i s in inner f big z (fst r) (snd r)
+  end.
+Fixpoint outer (fuel : nat) (big : nat) (z : string) (i : int) (s : st) : st :=
+  match fuel with
+  | O => s
+  | S f => if leb (length z) i then s else let r := inner big big z i s in outer f big z (fst r) (snd r)
+  end.
+Fixpoint unary (k : nat) (acc : nat) : nat := match k with O => acc | S k' => unary k' (S (S acc)) end.
+Definition n4096 : nat := unary 32 (unary 32 (unary 32 (unary 32 (unary 32 (unary 32 (unary 32 O)))))).  (* [comment removed for export] *)
+Definition lz_inflate (z : string) : string :=
+  let s := outer n4096 n4096 z 4 (St ""%pstring ""%pstring ""%pstring) in
+  cat (cat (sF s) (sM s)) (sC s).
+(* The "!!" escape, checked: this blob holds back-references and literal '!'s written "!!"; without the escape it does not give the text back. *)
+Example escape_check : lz_inflate "##$SLZ check: a!!b!!!!c!!!!!!d!! !s<~!s<6"%pstring = "LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! "%pstring.
+Proof. vm_compute. reflexivity. Qed.
+End LZ.
+
+Ltac2 lz_vm (s : string) : string :=
+  match Pstring.of_string s with
+  | None => kr_fail "KReplay.lz: blob is not a valid primitive string"
+  | Some ps =>
+    let lit := Constr.Unsafe.make (Constr.Unsafe.String ps) in
+    let c := Constr.Unsafe.make (Constr.Unsafe.App constr:(LZ.lz_inflate) (Array.make 1 lit)) in
+    match Constr.Unsafe.kind (Std.eval_vm None c) with
+    | Constr.Unsafe.String r => Pstring.to_string r
+    | _ => kr_fail "KReplay.lz: the VM did not return a string literal"
+    end
+  end.
+Ltac2 run1z (tab : string) (secs : string list) (s : string) : unit := run1 tab secs (lz_vm s).
+Ltac2 run1z_chk (tab : string) (secs : string list) (s : string) : unit := run1_chk tab secs (lz_vm s).

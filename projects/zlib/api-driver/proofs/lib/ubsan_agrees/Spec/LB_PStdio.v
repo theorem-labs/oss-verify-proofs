@@ -9,6 +9,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Spec Require Import Preli
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Lib Require Import CTree.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Spec Require Import CMonad CLogic.   (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.Spec Require DriverC.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_LB_PStdio () := KReplay.lz_vm "##:#I99OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees4Spec6D!sC$8diag_msg00C!sq[8LB_Logic6mspecL!tb]PState!s,&00I47Corelib4Init9Datatypes4unit!u$^!us&6s_diag!t5=list!tU/7Numbers7BinNums1Z00C:!tSZ9LB_PStdio6!s+$L@stderr_fprintf_L!uV\5!sw$<pieces_usageK!y?l1!tebB!te&cannot_open!tkm2!tkbA!tk&read_error!tjm3!yAm?!yA'write_LC46Stdlib5Lists4List6concat!v/b:!v/&oom!v$m4!tcb>!tc&too_big!tgm5!tgb@!tg&short_hd!yTn6!},kfg_overru!},n7".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -113,7 +115,8 @@ Proof. intros s. unfold stderr_fwrite. apply mspecL_if; intros _; [apply stdio_w
 
 (* [comment removed for export] *)
 Lemma s_diag_L : forall d, mspecL I (s_diag d) (fun _ => I).
-Proof. intros d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_L | apply stderr_fwrite_L]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_LB_PStdio ()) [] "##-Up%1p'2g0000S10Q10g001;S11g002DS12p,1Bg003MS13p,1Ig003mS14Q12f0O2Q!s<%pB0000O6f0g0054S15g005TS16O1g0062S17g007Mf0O1O1Q11Q!t%%!sf&Q!sw$g008Y!sH$!s~3ei205argv0pB0120f0O1Q15Q16O1Q!t%$9d!t%C;6!t%;14path!t$$1!t$5<A!t$C=R!t$9!sx,g00>]S18g00@7S19Q16g00@RO2!s~?A\!sz5!tb%Bg!s^?D5!s^78Q!tF'E@!tFAFP!sfAG[!sfAHm!w+721dn0112200071012010121!s'$0!s#&!vP$2o").
+Qed.
 
 Lemma s_emit_L : forall v, mspecL I (s_emit ps_so set_so_ps v) (fun _ => I).
 Proof. intros v. unfold s_emit. apply stdout_vprintf_L. Qed.

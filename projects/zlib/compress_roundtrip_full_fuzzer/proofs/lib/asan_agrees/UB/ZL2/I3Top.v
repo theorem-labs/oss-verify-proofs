@@ -32,12 +32,12 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import InflateInvW.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZlibSpec.zmodel.InflateInvC.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZlibSpec.zmodel.InflateInvLoop.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Chunk.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require ZBitsIn.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Inflate.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Chunk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.ZBitsIn.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Inflate.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZRepro.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZRepro14.   (* [14] *)
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.BridgeM Require Import IRelArr.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.BridgeM.IRelInfl.
@@ -71,15 +71,15 @@ Local Open Scope Z_scope.
 (* RT at windowBits iwb                                                      *)
 (* ------------------------------------------------------------------------- *)
 
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.
 
 Definition rt_zW (iwb : Z) : RI.Strm :=
-  match RI.inflateInit2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.z_fresh OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.state_fresh iwb with Some (z, _) => z | None => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.z_fresh end.
+  match RI.inflateInit2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.z_fresh OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.state_fresh iwb with Some (z, _) => z | None => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.z_fresh end.
 Definition rt_stW (iwb : Z) : RI.IState :=
-  match RI.inflateInit2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.z_fresh OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.state_fresh iwb with Some (_, s) => s | None => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.state_fresh end.
+  match RI.inflateInit2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.z_fresh OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.state_fresh iwb with Some (_, s) => s | None => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.state_fresh end.
 
 End RtBudS.
 Arguments rt_zW : simpl never.
@@ -95,7 +95,7 @@ Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.
 Definition rt_argsW' (z : RI.Strm) (s : RI.IState) (enc : list Z) (n : Z) : RI.InfArgs :=
   {| RI.g_st := s; RI.g_state_null := false; RI.g_z := z;
      RI.g_inbuf := RBa.zlist enc; RI.g_next_in := 0;
-     RI.g_avail_in := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc; RI.g_in_null := false;
+     RI.g_avail_in := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc; RI.g_in_null := false;
      RI.g_outbuf := RBa.zzero; RI.g_next_out := 0;
      RI.g_avail_out := n; RI.g_out_null := false;
      RI.g_flush := 0; RI.g_walloc := true;
@@ -108,11 +108,11 @@ Lemma rt_callW_eq : forall z s enc n,
   = match RI14.inf_loop14 (RI.inf_fuel (RI.inf_st0 (rt_argsW' z s enc n))) (RI.inf_ctx (rt_argsW' z s enc n))
                       (RI.inf_st0 (rt_argsW' z s enc n)) with
     | Some (RI.InfRet q r) =>
-        Some (r, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q), RI.q_st q, RI.q_z q,
+        Some (r, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q), RI.q_st q, RI.q_z q,
               RI.ob_slice (RI.q_ob q) 0 (RI.o_put (RI.q_ob q)))
     | Some (RI.InfLeave q) =>
         let '(q', r) := RI.inf_leave (RI.inf_ctx (rt_argsW' z s enc n)) q in
-        Some (r, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q'), RI.q_st q', RI.q_z q',
+        Some (r, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q'), RI.q_st q', RI.q_z q',
               RI.ob_slice (RI.q_ob q') 0 (RI.o_put (RI.q_ob q')))
     | _ => None
     end.
@@ -165,7 +165,7 @@ Qed.
 
 (** The per-windowBits facts, computed at each of the 18 values. *)
 Lemma W_facts : forall iwb, iwb_ok iwb ->
-  RI.inflateInit2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.z_fresh OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.Spec.PngModel.Codec.state_fresh iwb = Some (rt_zW iwb, rt_stW iwb)
+  RI.inflateInit2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.z_fresh OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.Spec.PngModel.Codec.state_fresh iwb = Some (rt_zW iwb, rt_stW iwb)
   /\ RI.h_mode (RI.s_hdr (rt_stW iwb)) = RI.M_HEAD /\ RI.s_hold (rt_stW iwb) = 0 /\ RI.s_bits (rt_stW iwb) = 0
   /\ (forall i, RI.t_codes (RI.s_tab (rt_stW iwb)) i = RBa.mkCode 0 0 0)
   /\ (forall i, RI.w_win (RI.s_win (rt_stW iwb)) i = 0)
@@ -200,10 +200,10 @@ Proof. intros iwb H. apply is_relb_sound. exact (proj1 (proj2 (proj2 (proj2 (pro
 Lemma rt_q0_eqW : forall iwb enc n, iwb_ok iwb ->
   RI.inf_st0 (rt_argsW iwb enc n)
   = {| RI.q_st := rt_stW iwb; RI.q_z := rt_zW iwb;
-       RI.q_br := {| RB.br_in := RBa.zlist enc; RB.br_have := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc; RB.br_next := 0;
+       RI.q_br := {| RB.br_in := RBa.zlist enc; RB.br_have := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc; RB.br_next := 0;
                      RB.br_hold := 0; RB.br_bits := 0 |};
        RI.q_ob := {| RI.o_buf := RBa.zzero; RI.o_put := 0; RI.o_left := n |};
-       RI.q_in := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc; RI.q_out := n; RI.q_ret := RBa.Z_OK |}.
+       RI.q_in := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc; RI.q_out := n; RI.q_ret := RBa.Z_OK |}.
 Proof.
   intros iwb enc n H. pose proof (rt_stW_facts iwb H) as (Rm & Rh & Rb & _).
   unfold RI.inf_st0, rt_argsW, rt_argsW'. cbn [RI.g_st RI.g_z RI.g_inbuf RI.g_next_in RI.g_avail_in
@@ -340,7 +340,7 @@ Lemma rt_sideW : forall iwb n enc out cons s' z', iwb_zga iwb ->
     /\ RI.q_ret qf = RBa.Z_STREAM_END
     /\ RI.inf_leave (RI.inf_ctx (rt_argsW iwb enc n)) qf = (q', RBa.Z_STREAM_END)
     /\ out = RI.ob_slice (RI.q_ob q') 0 (RI.o_put (RI.q_ob q'))
-    /\ cons = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q').
+    /\ cons = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q').
 Proof.
   intros iwb n enc out cons s' z' Hz Hb Hlen Hn Hgz Hx.
   pose proof (entry_invW iwb enc n Hz Hb Hlen Hn Hgz) as Hinv. pose proof (entry_ctxW iwb enc n) as Hc.
@@ -563,7 +563,7 @@ Proof.
   pose proof Hfin as ((_ & _ & _ & Hnx & Hhv & _ & _ & Hlen & _ & Hput & _ & Hp0 & _ & _ & Harr & _) & _).
   rewrite Hbr in Hcons.
   assert (Hnext : ir_next (w_r wf) = zlength F)
-    by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen in Hcons; unfold zlength in Hcons, Hlenin |- *; lia).
+    by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen in Hcons; unfold zlength in Hcons, Hlenin |- *; lia).
   assert (Hxs : arr_slice (ic_outbuf (w_c wf)) 0 (ir_put (w_r wf)) = x).
   { rewrite Hout, Hob, (arr_rel_slice _ _ 0 (ir_put (w_r wf)) 0 (ir_put (w_r wf)) Harr) by lia.
     unfold RI.ob_slice. rewrite Hput. reflexivity. }

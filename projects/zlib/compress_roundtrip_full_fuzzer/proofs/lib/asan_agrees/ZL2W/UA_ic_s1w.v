@@ -11,7 +11,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Re
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require Import RtImageA RtKitA RtKitA2 U_rt_u16 U_rt_piece U_run_init
   U_inflate_call UA_run_end UU_rt_cur UA_rt_u16 UA_run_init UA_inflate_call.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require U_cells_conv.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2W.U_cells_conv.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation psegs := RtImageA.rta_psegs.

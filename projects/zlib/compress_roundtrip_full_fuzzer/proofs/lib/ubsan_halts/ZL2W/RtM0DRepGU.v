@@ -24,7 +24,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z Require DeflateState.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Chunk Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge.DMatch Require Import DMatchDefs DMatchDefsG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge.DMatch Require MEntryG.
@@ -61,15 +61,15 @@ Local Open Scope Z_scope.
 Local Notation mem := (word -> option byte).
 
 (** the RT state's geometry sizes *)
-Definition gWS (t : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.DSt) : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Chunk.dg_w_size (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.d_cfg t).
-Definition gHS (t : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.DSt) : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Chunk.dg_hash_size (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.d_cfg t).
-Definition gLB (t : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.DSt) : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Chunk.dg_lit_bufsize (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.d_cfg t).
+Definition gWS (t : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.dg_w_size (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.d_cfg t).
+Definition gHS (t : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.dg_hash_size (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.d_cfg t).
+Definition gLB (t : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) : Z := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.dg_lit_bufsize (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.d_cfg t).
 
 (** at RT's reset they are deflateInit2_'s *)
 Lemma gsizes_reset : forall w lv wb ml st,
-  gWS (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) = Z.shiftl 1 wb
-  /\ gHS (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) = Z.shiftl 1 (ml + 7)
-  /\ gLB (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) = Z.shiftl 1 (ml + 6).
+  gWS (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) = Z.shiftl 1 wb
+  /\ gHS (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) = Z.shiftl 1 (ml + 7)
+  /\ gLB (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) = Z.shiftl 1 (ml + 6).
 Proof. intros. split; [reflexivity| split; reflexivity]. Qed.
 
 Section M0DG.
@@ -78,7 +78,7 @@ Variable gptr : Type.
 Variable gaddr : gptr -> Z.
 
 (** the private part of a deflate stream at [S], between calls, at the RT state's geometry *)
-Definition dsrG (ds : option (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRepU.dblk5 gptr) * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.DSt) (m : mem) (S : Z) : Prop :=
+Definition dsrG (ds : option (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRepU.dblk5 gptr) * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) (m : mem) (S : Z) : Prop :=
   exists b L sa,
     fst ds = Some b /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRepU.dblk_at gptr gaddr b L /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5V.U.Z_drep.dl_S L = S
     /\ DREPqG m L sa (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.DeflateState.zstrm_of_cs (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z.DeflateState.ds_strm sa))
@@ -87,7 +87,7 @@ Definition dsrG (ds : option (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzz
     /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J.DRebaseStmt.dm0w sa (snd ds).
 
 (** zlib's blocks of a deflate stream, in allocation order, at the RT state's geometry *)
-Definition dsownG (ds : option (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRepU.dblk5 gptr) * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.DSt) : list (gptr * Z) :=
+Definition dsownG (ds : option (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRepU.dblk5 gptr) * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) : list (gptr * Z) :=
   match fst ds with
   | Some (b0, b1, b2, b3, b4) =>
       [(b0, 5968); (b1, gWS (snd ds) * 2); (b2, gWS (snd ds) * 2); (b3, gHS (snd ds) * 2); (b4, gLB (snd ds) * 4)]
@@ -153,7 +153,7 @@ Theorem dsrG_init : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubs
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtM0DRepU.dblk_at gptr gaddr b (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5V.U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0) ->
   DREPqG m (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5V.U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0) (dinitGSG_of G w wb ml lv st) (zsGwG w) ->
   dlay_ceilG (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5V.U.Z_drep.mkDL S As Aw Ap Ah Ab 0 0) (Z.shiftl 1 wb) (Z.shiftl 1 (ml + 7)) (Z.shiftl 1 (ml + 6)) ->
-  dsrG (Some b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) m S.
+  dsrG (Some b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.deflate_reset (cf_geom_g w lv wb ml st) w) m S.
 Proof.
   intros HDD w G lv st wb ml b S As Aw Ap Ah Ab m Hw Hl Hs Hb Hm Hbl Hr Hc.
   rewrite (zsGwG_eq G w wb ml lv st Hw) in Hr.

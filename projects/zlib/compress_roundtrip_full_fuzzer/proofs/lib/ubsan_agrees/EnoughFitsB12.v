@@ -8,11 +8,11 @@
     evenness is the coverage fact (finding f-d's corollary). *)
 
 From Stdlib Require Import ZArith List Lia Bool FMapPositive.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Inftrees.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import EnoughDP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import EnoughFitsDesign EnoughFitsA12 EnoughFitsB1
-  EnoughFitsB2 EnoughFitsB4 EnoughFitsB8 EnoughFitsB11.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughFitsDesign plain_halts.EnoughFitsA12 plain_halts.EnoughFitsB1
+  ubsan_agrees.EnoughFitsB2 ubsan_agrees.EnoughFitsB4 ubsan_agrees.EnoughFitsB8 ubsan_agrees.EnoughFitsB11.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

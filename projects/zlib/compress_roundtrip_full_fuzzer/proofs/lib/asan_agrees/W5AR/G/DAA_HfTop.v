@@ -18,8 +18,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.AS Require Import ShapeAlg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac ImageA ZBridge Arr RzCPS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep Z_slow_frame Zg_slow_frame Zg_fast_model.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Z_defl_iface Z_slow_kit Z_slow_model.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_kit plain_halts.P.Z_dview asan_agrees.P.Z_drep plain_halts.P.Z_slow_frame plain_halts.P.Zg_slow_frame plain_halts.P.Zg_fast_model.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.P.Z_defl_iface asan_agrees.P.Z_slow_kit plain_halts.P.Z_slow_model.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel RefDeflSafeW RefDeflFast1 RefDeflFastM RefDeflFast2 RefDeflFast3 RefDeflFast6 DeflateOverlay.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Layout.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.Shadow.
@@ -128,11 +128,11 @@ Proof.
   intros X fl. pose proof (WR_hu_fill X fl) as E1. rewrite huff_body_eq.
   destruct (snd (hu_fill X fl)) as [o|]; cbn [fst]; [exact E1|].
   set (X1 := fst (hu_fill X fl)) in *. clearbody X1.
-  pose proof (SF_st_lit (set_match_length X1 0)) as E7. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_slow_frame.SF in E7.
+  pose proof (SF_st_lit (set_match_length X1 0)) as E7. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_slow_frame.SF in E7.
   assert (EM : ds_wrap (set_match_length X1 0) = ds_wrap X1) by reflexivity.
   rewrite st_bflush_fst. destruct (snd (st_lit (set_match_length X1 0))).
   - destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeLF.PF_fields _ _
-                (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_slow_frame.PF_fbo (fst (st_lit (set_match_length X1 0))) 0))
+                (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_slow_frame.PF_fbo (fst (st_lit (set_match_length X1 0))) 0))
       as (_ & (_ & _ & _ & _ & _ & _ & _ & EW) & _).
     rewrite EW. congruence.
   - congruence.

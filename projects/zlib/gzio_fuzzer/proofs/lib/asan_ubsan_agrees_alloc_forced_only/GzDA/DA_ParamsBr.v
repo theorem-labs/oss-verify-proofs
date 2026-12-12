@@ -3,12 +3,15 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/P/Zl_dparams_pathi.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 151 of its 188 lines of code are new or changed and 128 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/GzDA/DA_ParamsBr.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState DeflateLz Deflate DeflateSafe RefDeflateRel
   RefDeflSafeI1.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzDA Require Import DA_Stmt Br_path DA_PathBr.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzDP Require Import DP_Model DP_Stmt.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DA_ParamsBr () := KReplay.lz_vm "##<RI99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!tWp9!tW&LzCconfiguration_table!tX,4Init9Datatypes4prod!tx/!sF$5Logic2eq00!vM~5cstrm!v#s!t107ds_strm!t1~Dset_max_chain_length!t>~>set_nice_matc!t8~!t8%good!t8~!t8%B!vb'lazy!t<~!t<%9set_level!{}=bool00C!sF<andbC56Stdlib6ZArith6BinInt1Z3eqb!u6~8ds!u5%K!#3f>1!u3=neg!tn~e:ds!x2%es!t4~;!yJ%!t5$!v#@2!sD=8positive03!#74z:slide_hash!t1|clear!t1$K!#7n:1!tKo4GzDP8DP_ModelAdparams_!|e+".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -28,9 +31,7 @@ Qed.
 (** the level change keeps the stream fields *)
 Lemma strm_dp_set_level : forall X lv, ds_strm (dparams_set_level X lv) = ds_strm X.
 Proof.
-  intros X lv. unfold dparams_set_level. cbv zeta.
-  destruct (configuration_table lv) as [[[g l] n] c].
-  destruct ((ds_level X =? 0) && negb (ds_matches X =? 0)); [destruct (ds_matches X =? 1)|]; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_DA_ParamsBr ()) [] "##<yp%1p'2g0000S10g001[S11g0029S12f0O1g003eS13Q!s%&1Q11O2S14!s-&5!s-$!sA$5Q!sa$4ES16g004_S17g006BS18!sG+Q10f0!s4$4!s4&1!s~+!s4$g007eS19g009US1:g00;?S1;g00<iS1<g00>WS1=g00@<S1>Q!u-$@\S1?g00A:S1@g00AWS1Af9!u6$C;S1BO2g00CYS1CQ!sG$D7S1Df9O1Q1BO2O1!sF$E]S1EQ!sz$Q1@Q!sG%g00GDS1Fg00GbS1G!sR&HGS1H!sF&IjS1If9O1n010!s#$20000!t%$f9!s;1f8O2f0O2f1O2f2O2f4O2i202p0i214goodi224lazyn20011!s[$120121122i231pi244nice!sG&3!sG'0124i251xi265chain!sH&5!sH$1123126O1Q18f3O1O3f0!w[$!wS+1Q16Q17Q!wv&!wh:Q19Q1:Q1;Q1<Q1=!vN'?!vQ$Af;!vr&Q!w1$Q1D!s8+O!y@$!w#1!sB$FQ!vu%Q1H!s7%If;!vk9;!vk2:!vk5!vU7!vH7!u~%7O1O3i271zpB1127f0!un$!uf+!v45!u~'2!u~B=!u~4=!u~>=!u~3!s7$If=!u~9=!u~2<!u~-3!v&%!u~7!uj%;O1O3!ue%!uk,!ue/!u9'>!u94>!u90>!s%$!v;+!v,6f0!u_3@!u_3!s7$If@!u_9@!u_2?!xS%f5!u_,!uK%@!{7'!t4$?!t41!twAE!tz,HfA!t]%A!t]:!tI&6!tU&3!tM'A!tM%g00KMS1J!t8%!tc$2S1KQ1Ki281bn01128!sy'pB2128Q!sT+?O1O2!sI7i291cpB0129i2:1n!s1$:i2;1l!s1$;i2<1g!s1$<f1f0!xk+301!xh%7!xZ$0123!sF93!sFH2123!{s1!#7y%Q!#8{$!#3<]7!z%47!|<>7!y[3!s7$If7!w|97!y[26!#3<\!#6P<1O1O3e!v=+g00Kg!vk%!sF/i2=2lv!w1$=i2>1X!s1$>o").
 Qed.
 
 Lemma strm_dp_switch : forall X lv strategy,

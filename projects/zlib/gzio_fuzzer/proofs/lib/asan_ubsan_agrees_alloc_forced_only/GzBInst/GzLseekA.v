@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.G
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzB Require Import GzContractsB WalkB GzLibContractsB.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzA Require NodeObs.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzBInst Require Import GzEnvB GzObsB MuslLseekB GzWriteB.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_GzLseekA () := KReplay.lz_vm "##>oI99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only6GzInst4GzSt3GSt00I47Corelib7Numbers7BinNums1Z!sD/4Init5Logic2eq00!td{8seek_ans00C!t1z:!t1$ghostK!u<~!u<%2!u<{3gfd!we29Datatypes6option00I4ELinuxProcessSemantics?!s<25State7FdEntry!xg4!t$,4prod00C!s~J2Fs4pathI45stdpp9bitvector;definitions2bv00K!zH=N02!sD=8positive!sKI3!wWo3Lib8RelSpecF7fe_file!vZ=list!vZP9fs_lookup!y]{5gs_fsC6!taI3Sys2Fs9ReadWrite:l!{P$baseC!xQ@7Z_to_bv!usK6BvBase8len_word!tpcde!~L~!~L+1!ys|5fe_atC!~,P6EINVAL!um~!um&3!tfQ5EBADF!#9R8or00C!s@76eq_ind!s\84True!#:L95False!#3e-!s_41!t?89!s_$_ind!sE87f_equal!#4e=Z!#4@H1K!v$;2!s@9eq!sZ>1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -187,12 +189,7 @@ Qed.
 (** the plain instance's two facts of the ghost's answer *)
 Lemma seek_ghost_err_l : forall s fd off whence e, seek_ghost s fd off whence = SkErr e -> e = EBADF \/ e = EINVAL.
 Proof.
-  intros s fd off whence e H. unfold seek_ghost in H.
-  destruct (gfd s fd) as [en|]; [| injection H as <-; left; reflexivity].
-  destruct (fe_file en) as [[p cur]|]; [| discriminate].
-  destruct (fs_lookup (gs_fs s) p); [| discriminate].
-  destruct (lseek_base _ _ _); [| discriminate].
-  destruct (lseek_dest _ _); [discriminate| injection H as <-; right; reflexivity].
+  ltac2:(KReplay.run1z (kr_t_GzLseekA ()) [] "##Mep%1p'2g0000g001NS10Q!s%'g001lS11g002FS12g003if4f3f2f1O4g005LS13f0O1O3g006of5f4O2g008KS14g008mS15O1Q14Q15Q11Q12!s2'2f0Q!sJ$9eS16g00:ES17g00;5S18g00;XS19g00<6S1:Q!s%1g00<[S1;O1O1S1<O1S1=O1!s$%S1>O1S1?O2S1@Q!u,$=@S1Af0O1Q16Q17Q1?!tN->aQ18Q19Q!si%S1BO1S1C!s`%?AS1Dg00@6S1Ef;O1f1O!u9%?!sG%ATS1Fg00BXS1GQ1>f9O2f1g00C>S1HQ1Bf0O2S1IO3!s\/D6S1Jf0Q!sY%;O2!vT$E:S1Kf0g00F]S1Lf6f0O2O2Q13g00H<S1MO1i201xi211rn101120000210121!x0$I1S1Ni224base!sH2200Q1Ni234data!sC/112300i242p0i251pi263curn2001124000121125126Q1N!sa2400S1O!tt%JTS1PO1i271e!sM2700Q13f3!yD&KHS1Q!y%$0f4Q1PO3!s3,MO3O2i281HpB1128f0!yU-OQ13f4O1O3Q1Af1!yt&@!s-'!y|-@!xT&!xb2Q!xK$Q1DQ1Ef>!xA2Q1F!w\&<O2f1Q!x$0Q!w{->O2S1RO2Q1Kf0Q1Lf9!wt+Q1MO1!we5!vX2!wX+!wP5!w>LQ13f7!v%%!vj'8!vj/8!vj&S1S!vh,@!v0-!vJ%!v???!v?<=!v?A?!v+%!v<&:!v<~!v<$3f9!v#1:!v#/:!v#&!u|,!uv/!uh1@!uh7R!ua?@!ua0;!uamQ13f<!uM%!ti$AO1f2!ti&C!{X&C!u<2!x1&!wr1AO2f4!u7=C!u70>!u7XS1T!u:<?!wa1@!wa/@!zb+U!wd,!uK+TQ13f@!se%!uC'BO2f5Q!#6\$1O2!uJ'O1S1V!uU'!v1+?!v13!ul,F!ul0A!ulCS1W!x$:3fC!uW1D!uW/D!uW+X!uW,!tq+WQ13fD!se%Jf1!ti&G!tY%!uE=!u'&D!u'%S1Y!wt?3fG!tn1H!tn/H!|&4!t?+YQ13fH!#7X&bS1Z!s=$Kf1Q1LfE!wD$2!s9$2p-0f0g00L>S1[g00LZS1\Q1\i291si2:2e'n0112900032!}p%:1012700i2;2e0pB012;g00M7S1]Q13fIO1f0O6Q1\g00MSS1^!u9,J!u9/J!u9&f0O2i2<2H0pB212<!sy$8i2=2b!t,%=!#>D$!uT%!vO%Q13fF!uY&N2S1_!sB$0!uL%Q1!uL%NOS1`!#?_$NmS1aQ1aQ1:Q!#?h$!#?^&bf0Q1b!u\<!uV%!tE/G!uV'1!t?$MfG!uH'Q1MfHO3Q1Z!s3%!s+$!uq'0!uq/0!x++0127S1cg00OR!sl+!sQ-!s4$M!u^$OlS1d!s9%O2O3fIf0O6!vK%f0O1!v[1>1oi2?1b!yp%>!~9'?01f1!sR&>!sR%!s+$?!w%/NQ13fB!z;%Z!s8'!yE+Q!y8$Q1[!vRBS1eQ!y$%C!y$+Q1^Q1Xf0O2!t|/!tr'1!tr'0!tr3i2@1l!s1$@!tw4>!tw2!tD'?!tD1U!tDB@!tD5!s+$!w$%5f1f0O2!#:d%501!#:d'?!sF$4!te46!te:7!te1S!teB5!v'7A2en!s2$A!|$2P!za%2!tJ%!{{5Q1`!{k$<!{b%ff0Q1f!{bG!t#&3!{b1Pf3!zf,Pf4!{b,PQ!{:$PF!sD+!{:0P!{:$Q!{5&P!{5$5!{5?B1f!v72B!{0:7i2C6whence!s6$Ci2D3off!s3$Di2E2fd!s2$E!s+$9o").
 Qed.
 
 Lemma seek_ghost_to_l : forall s fd off whence r e', seek_ghost s fd off whence = SkTo r e' -> bv_unsigned r < 2 ^ 63.

@@ -69,7 +69,7 @@ Local Open Scope Z_scope.
 Notation NF := Z_NO_FLUSH.
 
 (** The exit's return code: the leave state's ret, Z_BUF_ERROR, or Z_MEM_ERROR. *)
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.

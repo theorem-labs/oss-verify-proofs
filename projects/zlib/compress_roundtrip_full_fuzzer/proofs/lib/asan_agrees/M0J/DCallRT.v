@@ -22,19 +22,19 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2 DEmitIfaceG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState Deflate DeflateSafe.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl IRelCall IRelCallC IRelCallR2 IRelCallL0
-  IRelCallL0T IRelCallM5T IRelCallM5B.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl asan_agrees.Bridge.IRelCall asan_agrees.Bridge.IRelCallC asan_agrees.Bridge.IRelCallR2 asan_agrees.Bridge.IRelCallL0
+  asan_agrees.Bridge.IRelCallL0T asan_agrees.Bridge.IRelCallM5T asan_agrees.Bridge.IRelCallM5B.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require IRelCallL0M.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefs BrTopDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require MEntryGz.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW Require DInstance.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2Top Require S5SessLem.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require RtParamsBs RtParamsBsD RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtParamsBs plain_halts.RtParamsBsD plain_halts.RtSession.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require D4dLoop D4d14 RtDeflate14.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Dp6_pat.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2D6.Dp6_pat.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DJunk6.
 Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dkit.slia_W5R_P_Z_dkit. (* slia pin (        applier): winner W5R/P/Z_dkit.v *)
 Import ListNotations.
@@ -141,16 +141,16 @@ Qed.
 
 (** J2 r3's between-call relation plus D6's invariant, on the zero-junk side *)
 Definition rbi (s : DS.deflate_state) (t : RD.DSt) (pre_out pre_in : list Z) : Prop :=
-  dst_rel s t pre_out pre_in /\ rt_bi_g 15 8 t /\ RtParamsBs.bs_inv t /\ em_core_bl_w s /\ st4 s /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6.dinvq6 s.
+  dst_rel s t pre_out pre_in /\ rt_bi_g 15 8 t /\ RtParamsBs.bs_inv t /\ em_core_bl_w s /\ st4 s /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6.dinvq6 s.
 
 (** S5's result for the harness call: gzio's call record over the state's own stream *)
 Definition dc_res (s : DS.deflate_state) (din : list Z) (room flush : Z) : DS.deflate_state * Z :=
   SDfl.deflate_core (DS.set_strm s (DIn.call_strm (DS.ds_strm s) din room)) flush.
 
-Lemma st4_of_dinvq6 : forall x, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6.dinvq6 x -> st4 x.
+Lemma st4_of_dinvq6 : forall x, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6.dinvq6 x -> st4 x.
 Proof.
   intros x ((_ & P & _) & _). unfold st4.
-  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Dp6_pat.pg6_st _ P) as [E|[E|[E|E]]]; rewrite E;
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2D6.Dp6_pat.pg6_st _ P) as [E|[E|[E|E]]]; rewrite E;
     [left | right; right; right | right; left | right; right; left]; reflexivity.
 Qed.
 
@@ -173,7 +173,7 @@ Proof.
   assert (Hzc : DeflateSafe.dcall_wf (DIn.dcall (DS.ds_strm s) din room)).
   { unfold DeflateSafe.dcall_wf, DIn.dcall. cbn [zc_strm zc_avail_out zc_input].
     rewrite (MEntryGz.map_mod_bytes din Hb).
-    split; [exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6.dinvq6_zok s Hq)|]. split; [lia|]. split; [lia | exact Hb]. }
+    split; [exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6.dinvq6_zok s Hq)|]. split; [lia|]. split; [lia | exact Hb]. }
   assert (HF5 : 0 <= flush <= Z_BLOCK) by exact (m2f_range flush Hfl).
   assert (HL31 : zlength (zc_input (DIn.dcall (DS.ds_strm s) din room)) < 2 ^ 31)
     by (unfold DIn.dcall; cbn [zc_input]; rewrite (MEntryGz.map_mod_bytes din Hb); exact Hdl).
@@ -269,7 +269,7 @@ Proof.
   assert (Hzc : DeflateSafe.dcall_wf (DIn.dcall (DS.ds_strm s) din room)).
   { unfold DeflateSafe.dcall_wf, DIn.dcall. cbn [zc_strm zc_avail_out zc_input].
     rewrite (MEntryGz.map_mod_bytes din Hb).
-    split; [exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6.dinvq6_zok s Hq)|]. split; [lia|]. split; [lia | exact Hb]. }
+    split; [exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6.dinvq6_zok s Hq)|]. split; [lia|]. split; [lia | exact Hb]. }
   assert (HF5 : 0 <= flush <= Z_BLOCK) by exact (m2f_range flush Hfl).
   assert (HL31 : zlength (zc_input (DIn.dcall (DS.ds_strm s) din room)) < 2 ^ 31)
     by (unfold DIn.dcall; cbn [zc_input]; rewrite (MEntryGz.map_mod_bytes din Hb); exact Hdl).

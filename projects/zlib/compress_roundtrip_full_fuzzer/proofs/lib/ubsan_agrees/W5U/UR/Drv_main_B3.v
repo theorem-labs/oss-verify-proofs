@@ -125,7 +125,7 @@ Section B3.
   Lemma main_read_all : forall (t0 t1 t2 a3 a4 a5 a6 a7 t3 t4 t5 t6 : word) (fc : bv 32) (mm : mem),
     FRAME' mm -> BASE' mm -> RHEAP (ps_init (reservedZ psegs)) [] mm -> EXTRA mm (ps_init (reservedZ psegs)) ->
     rw_cells psegs mm RMallocRep.RERRNO [C4 (Z_to_bv 64 0)] -> STG mm -> frm0 fc ->
-    implM psegs (read_all io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU (map bv_unsigned arg1)) (ps_init (reservedZ psegs)) POSTB
+    implM psegs (read_all io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU (map bv_unsigned arg1)) (ps_init (reservedZ psegs)) POSTB
       (MS (mkR (Z_to_bv 64 RMAIN_RET) (Z_to_bv 64 (usp0 + -128)) (Z_to_bv 64 (symaddr (Symbols.Ubsan.s_crc_table + 0x178)%Z)) (Z_to_bv 64 RATP) t0 t1 t2
                (Z_to_bv 64 2) (Z_to_bv 64 2) (Z_to_bv 64 2) (Z_to_bv 64 (usp0 + 8)) (Z_to_bv 64 (envp_addr sp0 argv)) a3 a4 a5 a6 a7
                (Z_to_bv 64 RMAIN) (Z_to_bv 64 (envp_addr sp0 argv)) S4 S5 S6 S7 S8 S9 S10 S11 t3 t4 t5 t6)

@@ -63,7 +63,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubs
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.FrmA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainTopB.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainP1.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.
 Require LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5P.P.Driver_rt.
 Module RPT := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtPlainTopB.
@@ -167,7 +167,7 @@ Proof.
   pose proof ANG as (HPa & LPa & HPa0).
   pose proof (HPa0 inp t (Hok t HT) Hcr Hvim) as H1a. clear HPa0.
   set (sP := RPT.sP0) in Hso, H1, H1a, HTf |- *. set (stP := DR.pstage).
-  set (rP := segments_reserved OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtImage.rt_psegs).
+  set (rP := segments_reserved OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtImage.rt_psegs).
   set (bP := P1.brkP). set (mbP := P1.mbP). set (spP := P1.spP).
   set (limP := LinuxProcessSemantics.EquivalenceDefinition.Equivalence.ShippedBudgets.lim_source).
   change (P1.moP inp t) with (with_tid t (init_model rP bP mbP spP limP inp)) in H1, H1a.

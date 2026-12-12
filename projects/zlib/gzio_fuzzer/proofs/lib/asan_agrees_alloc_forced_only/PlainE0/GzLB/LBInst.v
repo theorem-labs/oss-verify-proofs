@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.PlainE0
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzW Require DInstance.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzI Require IInstance.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.PlainE0.GzLB Require Import LBLogicS LBDrv LBPrim.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_LBInst () := KReplay.lz_vm "##>VI47Corelib4Init9Datatypes4list00!sF=prod00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only6GzInst4GzSt4gptr!tE,7Numbers7BinNums1Z00C:!tCg7PlainE04GzLB6LBPrim;gd_init2_LSI!uQt3GSt!u4tSpec6LB_Raw7LBUDGETC;!v>wInst;WithCeiling3QIp!t8~!t8-7mal_okP!z'u8g_m!sG$!t%u6g_free!t#u7!t#$sh!wB~!wB-;!v@'_LS!t@~!t@-9!vW%!t>~!t>1:!vn&!t?~!t?18QIp_perm!#4vu8LBLogicS7mspecLS!#7g;3sum!#4;r!ze&9GzModelsL3GDSI4ELinuxProcessSemantics?!s<25State5!s`$!#9o35!uL$3and!#8M~5droom!v2~elsL:gm_!#9\%C!wc<app!#3@h3GzW9DInstance7dblocksK!#>5@1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -91,9 +93,7 @@ Lemma gm_d_init2_LS : forall X level strategy,
   mspecLS LBUDGET (fun s mo => QIp X s mo /\ droom mal_okP X) (gm_d_init2 level strategy)
     (fun r => QIp (match r with inl d => DInstance.dblocks d | inr _ => [] end ++ X)).
 Proof.
-  intros X level strategy. unfold gm_d_init2.
-  apply (gd_init2_LS LBUDGET QIp mal_okP g_malloc g_free g_fresh); first [exact g_malloc_LS| exact g_free_LS|
-    exact g_fresh_LS| exact QIp_perm].
+  ltac2:(KReplay.run1z_chk (kr_t_LBInst ()) [] "##'dp%1p'2g0000g000Pg0010S10g002GS11O2S12O1S13Q11Q11g002eg004KS14Q!sN$5cS15g007ES16g008oS17g00:]p,4CE__O1g00<8!s4/=Qg00>kg00@]g00BMg00D>f2f1f0O?g00EmQ14Q!s~$GQS18g00H0S19Q!ta%:Q14g00ISg00JIQ16f4!sa$3g00JdQ10Q17f4O3O2i202mopB0120i211s!s1$1g00LD!t`&!s`%Q1:Q!u6$MnQ12Q18Q!t<$Q13f0g00NKQ10f0O2g00OgQ12O1i221ri231di241zn200112200021012310124f3O3O1!tC$2O6ei258strategy!s;$5i265level!s5$6i271X!s1$7o").
 Qed.
 
 Lemma gm_d_end_LS : forall X d, mspecLS LBUDGET (QIp (DInstance.dblocks d ++ X)) (gm_d_end d) (fun _ => QIp X).

@@ -8,19 +8,19 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits BwStream ZBitsIn InflateFast Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import
-  DeclIface ZRepro ZReproL0E ZReproL0C ZReproQ6I Q6AsmSupport GtInfTotal.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Decapp Q6TailPos W2Stream GtCrcChunk.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZReproQ6A ZReproQ6W.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.ZReproL0E plain_halts.ZReproL0C plain_halts.ZReproQ6I plain_halts.Q6AsmSupport ubsan_agrees.GtInfTotal.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Decapp plain_halts.Q6TailPos plain_halts.W2Stream plain_halts.GtCrcChunk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZReproQ6A plain_halts.ZReproQ6W.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZlibSpec.zmodel Require ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require Import J1Frame.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require RtGlueIface I3Init I3Top.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.I3bL1 Require Import
-  RtEntry Seg BsAsmW RtHeadZ RtHeadG RtTail RtTailOb RtRun RtInit J1Strict DecBytes RtTopZ.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.I3bL1 Require Q6TailPosW Q6TailPos7.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import Q6AsmSupport14 Spec.PngModel.Inflate14 Spec.PngModel.Inflate14Iter ZRepro14 ZReproL0E14.                                    
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtGlueIface ubsan_agrees.ZL2.I3Init ubsan_agrees.ZL2.I3Top.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  ubsan_agrees.I3bL1.RtEntry ubsan_agrees.I3bL1.Seg ubsan_agrees.I3bL1.BsAsmW ubsan_agrees.I3bL1.RtHeadZ ubsan_agrees.I3bL1.RtHeadG ubsan_agrees.I3bL1.RtTail ubsan_agrees.I3bL1.RtTailOb ubsan_agrees.I3bL1.RtRun ubsan_agrees.I3bL1.RtInit ubsan_agrees.I3bL1.J1Strict plain_halts.I3bL1.DecBytes ubsan_agrees.I3bL1.RtTopZ.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.I3bL1.Q6TailPosW plain_halts.I3bL1.Q6TailPos7.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Q6AsmSupport14 plain_halts.Spec.PngModel.Inflate14 plain_halts.Spec.PngModel.Inflate14Iter plain_halts.ZRepro14 plain_halts.ZReproL0E14.                                    
 
 Local Open Scope Z_scope.
 

@@ -25,9 +25,11 @@
     (a) after string -> ODP key -> flow -> ODP key, the regenerated key must fit
     ODPUTIL_FLOW_KEY_BYTES; violation only printf's and sets exit_code=1, and
     LLVMFuzzerTestOneInput discards parse_keys()'s return value, so the check
-    never fails the run [prints only; confirmed in the binary]
-    Each check was confirmed in the binary: its assertion text or message is in
-    the binary's bytes.
+    never fails the run [prints only; not confirmed in the binary]
+    Only the checks marked ''confirmed in the binary'' had their assertion text
+    or message found in the binary's bytes; for the others no usable text was
+    found, which does not mean that they are compiled out, and no statement
+    below relies on them.
 
     Whether each statement is open, proved or known false is recorded in the
     harness README, not here: this file changes only when a statement does. *)

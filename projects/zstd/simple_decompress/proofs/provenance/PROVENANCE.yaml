@@ -211,6 +211,9 @@ proofs:
     licence lines of the Anthropic-licensed file each was made from, in this fuzz target or another (docs/adding-a-proof.md,
     requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file and says how the file was changed
     from it
+  sources:
+  - 'files of lib/ whose licence lines name a file of the fuzz target libreac/fuzz_boxreg
+    (projects/libreac/fuzz_boxreg/proofs/) in some other way than that'
   written_here:
   - asan_agrees
   - ubsan_agrees

@@ -14,12 +14,12 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe RefDeflateRel RefDeflSafeL1 RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeL1 asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI4 asan_agrees.Z.RefDeflSafeI5b.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import DA_Model Br_path Br_qzd.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require QZ_Core.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflateTaintRel DeflateTaintRelG GeoZ DeflateTaintBlkG
-  DeflateTaintCallG DeflateTaintCoreG DeflateTaintInitG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflateTaintRel plain_halts.Z.DeflateTaintRelG plain_halts.Z.GeoZ plain_halts.Z.DeflateTaintBlkG
+  plain_halts.Z.DeflateTaintCallG plain_halts.Z.DeflateTaintCoreG plain_halts.Z.DeflateTaintInitG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzEq Require Import DJFlushG.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2D6.Dp6_pat.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2D6.Dp6_pathiG.

@@ -17,7 +17,7 @@
     says yes. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require ZIface DeflateState HarnessCompress ZApiInst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.HarnessCompress asan_agrees.Z.ZApiInst.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Deflate Inflate Codec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl IRelInfl.
 Import ListNotations.
@@ -27,12 +27,12 @@ Local Open Scope Z_scope.
 Definition probe_data : list Z := [72; 101; 108; 108; 111; 44; 32; 122; 108; 105; 98; 33].
 
 Definition s5_entry (level : Z) (data : list Z) : DS.deflate_state :=
-  let cb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.compressBound_m (ZIface.zlength data) in
+  let cb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.compressBound_m (ZIface.zlength data) in
   DS.set_strm (HarnessCompress.dsC level)
               (DS.cstrm_of_call (ZIface.mkZCall data cb (HarnessCompress.dzC level))).
 
 Definition rt_entry (level : Z) (data : list Z) : option RD.DSt :=
-  let cb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.compressBound_m (ZIface.zlength data) in
+  let cb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.compressBound_m (ZIface.zlength data) in
   match RD.defl_new level 8 15 8 0 with
   | None => None
   | Some t0 => Some (RD.setD_strm (RD.setZ_availout cb (RD.setZ_in data (RD.d_strm t0))) t0)

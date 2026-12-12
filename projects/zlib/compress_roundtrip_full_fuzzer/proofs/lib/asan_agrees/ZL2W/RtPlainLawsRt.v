@@ -17,9 +17,9 @@ From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Prelim Monad MSafe STree Malloc MallocCtrl Prog KInv KStep
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_TF2 MI_WFree2 MI_WGroup MI_WSlot MI_WMalloc MI_WEnframe2 MI_Cnt MI_Sim MI_Contracts
-  LB_Logic LB_Kernel LB_Embed LB_Tables LB_Inv LB_Sum LB_Bound LB_Tree LB_StmtA LB_WFree.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Prelim asan_agrees.Spec.Monad asan_agrees.Spec.MSafe asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.Prog asan_agrees.Spec.KInv asan_agrees.Spec.KStep
+  asan_agrees.Spec.MI_Tree asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith asan_agrees.Spec.MI_List asan_agrees.Spec.MI_Geom asan_agrees.Spec.MI_Ext asan_agrees.Spec.MI_TF2 asan_agrees.Spec.MI_WFree2 asan_agrees.Spec.MI_WGroup asan_agrees.Spec.MI_WSlot asan_agrees.Spec.MI_WMalloc asan_agrees.Spec.MI_WEnframe2 plain_halts.Spec.MI_Cnt asan_agrees.Spec.MI_Sim asan_agrees.Spec.MI_Contracts
+  asan_agrees.Spec.LB_Logic asan_agrees.Spec.LB_Kernel asan_agrees.Spec.LB_Embed plain_halts.Spec.LB_Tables asan_agrees.Spec.LB_Inv asan_agrees.Spec.LB_Sum asan_agrees.Spec.LB_Bound asan_agrees.Spec.LB_Tree asan_agrees.Spec.LB_StmtA asan_agrees.Spec.LB_WFree.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Unforced LB_Raw LB_WMalloc.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.LBC Require Import Unforced2 LB_KCount2 LB_Embed2 LB_Mmc LB_Cnt2 LB_Raw2.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Ceiling NodesRt.

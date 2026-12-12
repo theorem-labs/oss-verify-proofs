@@ -3,6 +3,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import ZChecksum.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import
   Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate InflateGarbBase InflateInvW.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_InflateInv () := KReplay.lz_vm "##7\C:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel:InflateInv;rep_ok_of_b!t-l6ZIface7arr_getI47Corelib7Numbers7BinNums1Z00!tDl<!uL&State8lenfix_aK!tK?2!sD=8positive01!sKG!spH3!sK,4Init9Datatypes4list01I46Stdlib9micromega:ZM!s1';ZArith!vB$00I!srA0K!sr56VarMap1!t89!sD,!sb75Tauto8GFormula04!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!x\?1Z!t:F3Op2!xW?!uI$1!v0<8B!tz&C!xy@CZ!sT$Checker_sound!tB25Logic2eq01!w#=bool00K!sFA!sf3!t$,0!ttA=!tt0C!z1<4findC5!sE&6!{M%6BinInt1Z2le!#5Pv9rep_rootb!t+w8no_linkb".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -222,7 +224,8 @@ Proof.
 Qed.
 
 Lemma lenfix_rep : rep_ok (arr_get lenfix_a) 9.
-Proof. apply rep_ok_of_b; [lia | vm_compute; reflexivity | vm_compute; reflexivity]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_InflateInv ()) [] "##+/p%1p'2g0000g001Pg002hS10g003FO2S11g004eg005Cg005hS12Q12g006MO1!s$%S13g0072g007RS14O1g008>Q!s0'^Q10!s0$9<!s0+Zg00:>S15!s8':ig00;HS16Q16g00;hS17g00<HQ!t\$=3S18!s1&VS19O2g00>4Q!s;$Q13O2O4g00>[O7g00?;Q!t%&Q17!sQ$?]f0f2g00@Og00@iS1:g00AIS1;O2S1<g00AiS1=Q!s>$BCf0f2O2Q1;O3dg00Bo!t5$9f1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00CNQ19!tu$f0i237__arith!sF$3Q1<Q!tH'CjQ11!sO$!tJ%!sB/EH!sB1O5o").
+Qed.
 Lemma distfix_rep : rep_ok (arr_get distfix_a) 5.
 Proof. apply rep_ok_of_b; [lia | vm_compute; reflexivity | vm_compute; reflexivity]. Qed.
 

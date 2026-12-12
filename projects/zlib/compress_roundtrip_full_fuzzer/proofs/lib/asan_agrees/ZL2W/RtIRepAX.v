@@ -20,10 +20,10 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.ZApi.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.I3Init.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.
 From Stdlib Require Import Permutation.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtEnvAX.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Gz Require Import GzRel GzContracts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gz.GzRel plain_halts.Gz.GzContracts.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImageA.
 Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.ZG_dkit.slia_A_ZG_dkit. (* slia pin (        applier): winner A/ZG_dkit.v *)
 Import ListNotations.
@@ -134,7 +134,7 @@ Proof.
   intros i m S (x & s_z & ZR & HR & _).
   destruct ZR as (L & sa & EL & ES & IQ & IRa & TY & PA).
   destruct HR as (IRz & _ & ETR & _).
-  unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.IEQ in IRa, IRz. cbv zeta in IRa, IRz.
+  unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.IEQ in IRa, IRz. cbv zeta in IRa, IRz.
   destruct IRa as (((_ & _ & _ & _ & _ & _ & _ & HDa & _) & _) & _).
   destruct IRz as (((_ & _ & _ & _ & _ & _ & _ & HDz & _) & _) & _).
   destruct PA as [(_ & _ & PH & _)|(_ & _ & PH & _)].
@@ -147,7 +147,7 @@ Proof.
   intros i x s_z m S ZR HR. apply (isrA_intro i m S x s_z ZR HR).
   pose proof ZR as (L & sa & EL & ES & IQ & IRa & TY & PA).
   pose proof HR as (IRz & _).
-  unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.IEQ in IRa, IRz. cbv zeta in IRa, IRz.
+  unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.IEQ in IRa, IRz. cbv zeta in IRa, IRz.
   destruct IRa as (((_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & BLa & _) & _) & _).
   destruct IRz as (((_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & BLz & _) & _) & _).
   assert (EW : GR.ii_w i = None <-> ZS.is_window_blk sa = None).

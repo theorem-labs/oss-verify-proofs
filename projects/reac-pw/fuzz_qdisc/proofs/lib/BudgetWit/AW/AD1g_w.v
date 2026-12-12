@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/A/AD1g.v (donor image sha256 c954b804786c), with its module paths changed and its addresses moved to reac-pw/fuzz_qdisc's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1g.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the CONFIG_RSEQ-symbolic auxiliary vector; YA02's launch spine in the argument lists; the launch variables of the start-up plan (V_G, V_HW and the CONFIG_RSEQ flag); the stack strings at the top of the stack VMA (with the exec file name); the launch's free SIGPIPE disposition; the start-up hand-off states made in the build per CONFIG_RSEQ flag); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -34,7 +35,7 @@ Open Scope Z_scope.
 Definition epg (v : nat) : expr := EMd M_MUL (ELit 4096) (EVar v).
 (* 727298f3: the variable numbers below are the run's own (BudgetWit/AW/AB01r_w.v's computed hand-off
    states), as A/AD1g.v: the 16 GiB run's hand-off states are A's, token for token
-   (a farm round: ZZQDHSW_* build.log 160663-162786 equal ZZQDHS_* 163521-165644), so
+   (a build-cluster round: ZZQDHSW_* build.log 160663-162786 equal ZZQDHS_* 163521-165644), so
    its numbers are A's: vsh of the recorded ones, except 357 -> 363 and 358 -> 364.  Read, not mapped. *)
 Definition eP : expr := epg 259.
 Definition eSp1 : expr := EAlu ALU_ADD eP (EMd M_MUL (ELit (-4096)) (EVar 260)).
@@ -299,7 +300,7 @@ Hypothesis Hch : HS_tfib_r (rseq_z (kb_rseq (in_kernel inp))) h = Some ch.
    (YA02_w.v:215-255), whose premise is [entry_launch_ok_va] AT YA02'S REBUILT INPUT, and
    no projection of an abstract [inp] supplies that.  So [SINV] is taken ABSTRACTLY here,
    exactly as YA0e.v:74 and YA0b.v:86 take it, together with the one consequence this
-   file consumes ([uS0] at :521 is its only reader).  The glue discharges [SINV_sp0] with
+   file consumes ([uS0] at :583 is its only reader).  The glue discharges [SINV_sp0] with
    [YA02_w.SINV0_sp0] at the point where the input IS [YA02_w.inp ...] (AB1n.v:66-75), and
    [cs_ok]'s [SINV] slot (YA0e.v:74, field [co_sinv] at YA0e.v:252) is a plain predicate
    parameter, so nothing downstream of [HC] changes shape.

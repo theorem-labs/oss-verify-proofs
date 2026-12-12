@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YL0q.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3, with libreac/fuzz_boxreg's port of its copy of this file (changed open_prefix, errno_branch, src0_open_file, src0_open_dir, src0_open_empty, src0_open_absent and 1 more; added ss_drv_eq, ss_drv_eq_def, grun_open, ss_o3, grun_m1, sym_run_ecall_eq and 3 more). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.libreac.fuzz_decode.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
@@ -22,7 +23,7 @@ Open Scope Z_scope.
    states YL0k already holds, and proved opaque.  Measured locally (-vok, checker image
    2c6b6db8, RLIMIT_AS 3.4 GiB): this file's imports alone cost 0.47 GiB; each lemma below
    adds 0.07 GiB and under a second.  Performing the SAME two runs with the tactics
-   `sym_run_with` / `sym_run_to_with` cost 8,054 MiB and 123 s on the build farm,
+   `sym_run_with` / `sym_run_to_with` cost 8,054 MiB and 123 s on the build cluster,
    because those tactics carry the symbolic state as an inline LITERAL through `assert`,
    `eapply`, the transport side conditions and the `Qed` term.  Reusable/YN1k.v states
    seventeen runs in this same form and costs 585 MiB in 4 s. *)
@@ -131,7 +132,7 @@ change (E0 _ _ _ _ _ _ _ _) with (E_main sp inp tid rnd) in H2. rewrite ?Hargv i
 (* G1StartupChain: the old `vm_compute; reflexivity` on this side condition normalises
    `sv_denot (E_main sp inp tid rnd) (SOff 3 0)` -- and since 08b1429 `E_main` is built from the
    whole ProcInput, so that is a vm_compute over an OPEN term and it is where this file's 8 GiB
-   went (on the build farm, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
+   went (on the build cluster, Reusable/YL0q.v, 8,054 MiB / 123 s).  YL0j.v:206-211 is the
    ported idiom for the same branch on the other arm: name argc with `ew3`, then the only
    computation left is on closed words. *)
 apply (st_ok_add_cond src0segs _ _ _ BC_EQ (SOff 3 0) (SLit 2)) in HS; [ | ].

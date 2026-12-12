@@ -12,10 +12,10 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import Sym
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.World Require Import SrcO_zlib_compress_roundtrip_full_fuzzer_repro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzW.S1 Require Import PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac FuzzLib FuzzZ FuzzCk FuzzMem FuzzCrcLib.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2C.S1 Require Import S0FuzzBase S0Fuzz_code S0FuzzIface S0Fuzz_crcA S0Fuzz_crcB S0Fuzz_crcC S0Fuzz_crcD S0Fuzz_crc.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzW.S1.cks Require Import CkTables CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.World.SrcO_zlib_compress_roundtrip_full_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.PropExec ubsan_agrees.GzW.S1.CatExec ubsan_agrees.GzW.S1.CatSim ubsan_agrees.GzW.S1.SeqExec ubsan_agrees.GzW.S1.StepTac ubsan_agrees.GzW.S1.Hoare ubsan_agrees.GzW.S1.WalkTac ubsan_agrees.GzW.S1.StoreOk ubsan_agrees.GzW.S1.Frame ubsan_agrees.GzW.S1.RefMemcpyLib ubsan_agrees.GzW.S1.AgentLib ubsan_agrees.GzW.S1.SumWalkTac ubsan_agrees.GzW.S1.FuzzLib ubsan_agrees.GzW.S1.FuzzZ ubsan_agrees.GzW.S1.FuzzCk ubsan_agrees.GzW.S1.FuzzMem ubsan_agrees.GzW.S1.FuzzCrcLib.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.ZL2C.S1.S0FuzzBase ubsan_agrees.ZL2C.S1.S0Fuzz_code ubsan_agrees.ZL2C.S1.S0FuzzIface ubsan_agrees.ZL2C.S1.S0Fuzz_crcA ubsan_agrees.ZL2C.S1.S0Fuzz_crcB ubsan_agrees.ZL2C.S1.S0Fuzz_crcC ubsan_agrees.ZL2C.S1.S0Fuzz_crcD ubsan_agrees.ZL2C.S1.S0Fuzz_crc.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.cks.CkTables ubsan_agrees.GzW.S1.cks.CkModel ubsan_agrees.GzW.S1.cks.CkMathCrc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -23,7 +23,7 @@ Open Scope Z_scope.
 
 (* [bytes_at_frame2]: FuzzMem's bytes_at_frame1 with the bytes on either side of the frame, in its own file *)
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2C.S1 Require Import FrameMem2.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzW.S1 Require Import LiaFast.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.LiaFast.
 
 Section GFX.
 Context {fx : FPState}.

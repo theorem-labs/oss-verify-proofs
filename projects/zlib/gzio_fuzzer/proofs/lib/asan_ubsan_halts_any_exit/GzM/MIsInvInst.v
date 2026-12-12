@@ -9,6 +9,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzInst Requ
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzM Require Import MOwn MHandle MApi.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzI Require IRealS.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.zspec.zmodel Require Inflate.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MIsInvInst () := KReplay.lz_vm "##Z4I47Corelib4Init9Datatypes4list00!sF,7Numbers7BinNums1Z00C!sd15Logic8eq_ind_r!t&=bool00K!sFA2I!t+72eq00C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit3GzM:MIsInvInst3ZMIAinflateStateCheckC!to;3fstI!tRd5zspec6zmodel<I!tL-=!tY&_state00!t:r6ZIface5zstrm!xR/!wN3prod!wn?!sF$1C9!wTfI6IRealS:init31_pre!s~p3iz!yMf!ve7>Z_STREAM_ERROR!t3r7!y-&@!y%&ResetKeepC!z>~8ivar_ref!t3~e:iset_wnext!t5~!t5'have!t5~!t5'sizeK!#62>1!#6276eq_sym!{Xp@!|X,_c!#4}5!tH,ind!ztz4aux!zh~te9!w=$back!w<@3!sD=8positive03!tw~!tw&san!y5A2!tR~!tR&!}#~!}#$=!t4$distcod!}&~te<!t8$len!t7~!t7$!y|&its!t4~!t4&hold!t4~!t4'ea!t4~!t4'dmax!}0G2!#7@~!#7@$flags!{]~!{]&havedict!vz~!vz&las!t4~!t4'm!|h~!wc,total!t5~e4HEADK!t/~7codeptr!#=v3!#GT,negbC56Stdlib6ZArith6BinInt1Z3eqb!ux~e7is_wra!#<{r!#G&%<zs_set_adler!uZ<4la!#?Ps!tO&:!tO&msg!t/y8MSG_NULL!t,y?!u6&!{p$_in!t4y@!t40out!t5y4Z_OKK!#Tl:1!tCr!#EB&!#Tn5!t7y<!#NI-!#I%o6!#I%$".
 Local Open Scope Z_scope.
 
 Module ZMI := OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.zspec.zmodel.Inflate.
@@ -29,11 +31,7 @@ Qed.
 
 Lemma init31_check : forall j, ZMI.inflateStateCheck (fst (IRealS.init31 j)) = false.
 Proof.
-  intros j. unfold IRealS.init31. unfold ZMI.inflateReset. rewrite (IRealS.init31_pre_check j).
-  unfold ZMI.inflateResetKeep.
-  match goal with |- context [if ZMI.inflateStateCheck ?y then _ else _] =>
-    replace (ZMI.inflateStateCheck y) with false by (symmetry; exact (IRealS.init31_pre_check j)) end.
-  reflexivity.
+  ltac2:(KReplay.run1z (kr_t_MIsInvInst ()) [] "##4|p%1p'2g0000g000PS10O1g000ng001LS11g001lS12Q!s1$2LS13!s1&fS14g004MS15g004jS16g006VS17Q!s9$84S18Q16Q17O2S19Q10Q11Q18Q!s2$O2S1:f0g008TS1;!s;%Q1;!sX%g0094S1<f1!t`$:LS1=O4g00;]S1>!s0$=BS1?g00>jS1@g00@OS1Ag00B6S1Bg00C]S1CQ!si+EDS1DO2Q!s'+S1EQ1=O3n010!s#$20000O3O3O1Q12O3i201bpB0120g00Eb!u4$4Q1AQ1BQ!t%%0O1Q!s|3FO1S1GQ12g00F>S1Hf0O1O4Q!vY$Q12Q1GO3g00G\!s6'1!sB'4Q15!uv%!s/$!vQ+:f!v8%!vA0!tW02!tW6IQ1=O4Q1>O4Q!w#7H8S1JQ1@Q!x$$IT!wS$K:S1Kg00KXS1LO1O2i211s!u|$1Q!sU-L=!sU$McS1MQ!sP%!sK%g00NAg00Ogg00QQg00S:g00T`g00VF!si/Wlf0Q1Mg00YRS1NQ!s%NLO1!s$B!t\,Z7g00[^g00]Hg00^ng00`TQ1I!vE&Og00b;!vY/Q1K!uI&O3!vt2g00c\S1PQ1DO1O2Q!s0-DO2O3O!x7%7g00eBg00e`g00f=Q1OO1S1Q!sL%1g00gag00iDQ1QQ!v_+g00ibg00kCg00lbQ1Dg00nHQ1DQ1=O2O2O2S1RO2Q1R!zs24g00ooO4!s=01!{2-!{,'11J!z4%O2!z,$EO1f0O6i221HpB2122!zJ@?!x'$F!|F$!t+-eg011d!{w&O1Q!{Z&6!sr>g013M!st$!|T&!sx2!sa5g0151!s~$!sK+i231j!uQ$3o").
 Qed.
 
 (** MRead's [I_RESET_INV] on the instance. *)

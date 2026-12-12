@@ -7,8 +7,8 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import BrDFlush.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -17,24 +17,24 @@ Local Open Scope Z_scope.
    whose FLUSH_BLOCK calls are RT's flush_block 0, not the 1.4 twin's; a NEW alias name, so importers keep RD *)
 (* kitfix4 alias stage: Module RDr131 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate expanded *)
 
-Lemma rt_fb0_some : forall t bs t', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block 0 t = (Some bs, t') -> bs = RD.NeedMore.
+Lemma rt_fb0_some : forall t bs t', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block 0 t = (Some bs, t') -> bs = RD.NeedMore.
 Proof.
-  intros t bs t' H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block in H. cbv zeta in H.
+  intros t bs t' H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block in H. cbv zeta in H.
   destruct (Z.eqb _ 0); inversion H; reflexivity.
 Qed.
 
-Lemma rt_fb_none_avail : forall last t t', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block last t = (None, t') ->
+Lemma rt_fb_none_avail : forall last t t', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block last t = (None, t') ->
   RD.zs_availout (RD.d_strm t') <> 0.
 Proof.
-  intros last t t' H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block in H. cbv zeta in H.
+  intros last t t' H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block in H. cbv zeta in H.
   revert H. destruct (Z.eqb_spec (RD.zs_availout (RD.d_strm (RD.flush_block_only last t))) 0) as [E|E]; intros H;
     [discriminate H|]. injection H as <-. exact E.
 Qed.
 
 Ltac rh_cases H :=
   repeat match type of H with
-  | context [match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block 0 ?x with _ => _ end] =>
-      let E := fresh "E" in destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.flush_block 0 x) as [[?b|] ?s4] eqn:E
+  | context [match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block 0 ?x with _ => _ end] =>
+      let E := fresh "E" in destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block 0 x) as [[?b|] ?s4] eqn:E
   | context [if ?c then _ else _] => let C := fresh "C" in destruct c eqn:C
   end.
 

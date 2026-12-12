@@ -12,7 +12,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_infl_defs.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_infl_defs2.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_infl_c_defs.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_head0_pure.   (* [N4] hd_len0, qualified *)
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_head0_pure.   (* [N4] hd_len0, qualified *)
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateSafeH.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImage.
 Local Notation psegs := RtImage.rt_psegs.
@@ -69,7 +69,7 @@ Ltac iwsz_from_pat ::=
     flags -1. The call's window bits ix_wb X are the header's own (Zn_head0_pure.hd_len0, read off the model's
     NEEDBITS), so the header's wbits := len lands in PATG. LINV is the loop's invariant: PATG or PATG0. *)
 Definition HDR0 (X : ictx) (w : iw) : Prop :=
-  match NEEDBITS 16 w with ARun _ _ => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_head0_pure.hd_len0 w = ix_wb X | _ => True end.
+  match NEEDBITS 16 w with ARun _ _ => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_head0_pure.hd_len0 w = ix_wb X | _ => True end.
 
 Definition PATG0 (X : ictx) (w : iw) : Prop :=
   let s := w_s w in let r := w_r w in

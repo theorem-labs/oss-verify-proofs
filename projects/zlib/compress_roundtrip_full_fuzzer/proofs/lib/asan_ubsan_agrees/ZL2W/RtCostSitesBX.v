@@ -18,13 +18,13 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec Require Import Monad.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import RtLoop RtMProg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtMProg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require Import RtM2DefsB RtCostTabBX.
 (* section 2a: the B instance's costs that do not read the run pair *)
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_iface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require RtU2JSB.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require RtMSpecA D5Compress2.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_ubsan_agrees.ZL2.RtMSpecA ubsan_agrees.ZL2.D5Compress2.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.
 Import ListNotations.
 Local Open Scope Z_scope.
 Local Notation mem := (word -> option byte).
@@ -235,12 +235,12 @@ Proof. intros n H. apply mcost_le_MB; lia. Qed.
 
 (** HZB at the model: zc_bound is rt_cbound, at most 268,517,400 below the cap (A's cbound_le_AX, word for word) *)
 Lemma cbound_le_BX : forall n, 0 <= n <= RT_INPUT_CAP ->
-  0 <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D5Compress2.rt_cbound n <= RT_INPUT_CAP + 2 ^ 17.
+  0 <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D5Compress2.rt_cbound n <= RT_INPUT_CAP + 2 ^ 17.
 Proof.
   intros n Hn. unfold RT_INPUT_CAP in *.
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D5Compress2.rt_cbound,
-    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZRepro.zr_deflate_bound.
-  change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZRepro.zr_wraplen 15) with 6.
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D5Compress2.rt_cbound,
+    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.zr_deflate_bound.
+  change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.zr_wraplen 15) with 6.
   rewrite !Z.shiftr_div_pow2 by lia.
   change (2 ^ 12) with 4096. change (2 ^ 14) with 16384. change (2 ^ 25) with 33554432.
   assert (A1 : 0 <= n / 4096 <= 65536) by (split; [apply Z.div_pos; lia| apply Z.div_le_upper_bound; lia]).
@@ -254,7 +254,7 @@ Lemma HZB_BX : forall CE AR cu u2win n, 0 <= n <= RT_INPUT_CAP ->
 Proof.
   intros CE AR cu u2win n H.
   change (zc_bound (@OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.rzc_specA CE AR cu u2win) n)
-    with (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D5Compress2.rt_cbound n).
+    with (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D5Compress2.rt_cbound n).
   apply cbound_le_BX; exact H.
 Qed.
 

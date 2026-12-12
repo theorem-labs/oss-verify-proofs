@@ -2,8 +2,8 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_Geom MI_List MI_Ext MI_Shadow
-  MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4 MI_Read MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_WTry MI_WTry2 MI_WGroup MI_WCreate MI_Cnt MI_TF2 MI_WCreate2 MI_WSlot.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.KInv asan_agrees.Spec.MI_Tree asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith asan_agrees.Spec.MI_Geom asan_agrees.Spec.MI_List asan_agrees.Spec.MI_Ext plain_halts.Spec.MI_Shadow
+  asan_agrees.Spec.MI_Pres1 asan_agrees.Spec.MI_Pres2 asan_agrees.Spec.MI_Pres3 asan_agrees.Spec.MI_Pres4 asan_agrees.Spec.MI_Read asan_agrees.Spec.MI_WFree2 asan_agrees.Spec.MI_Ledger asan_agrees.Spec.MI_WAMeta asan_agrees.Spec.MI_WAMeta2 asan_agrees.Spec.MI_WTry asan_agrees.Spec.MI_WTry2 asan_agrees.Spec.MI_WGroup asan_agrees.Spec.MI_WCreate plain_halts.Spec.MI_Cnt asan_agrees.Spec.MI_TF2 asan_agrees.Spec.MI_WCreate2 asan_agrees.Spec.MI_WSlot.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

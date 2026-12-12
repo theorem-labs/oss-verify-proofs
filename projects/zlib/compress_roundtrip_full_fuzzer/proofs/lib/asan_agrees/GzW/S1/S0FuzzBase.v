@@ -7,11 +7,11 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1 Require Import
-  PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac
-  FuzzLib FuzzZ.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1 Require Import LiaFast.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks Require Import CkTables.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  ubsan_agrees.GzW.S1.PropExec ubsan_agrees.GzW.S1.CatExec ubsan_agrees.GzW.S1.CatSim ubsan_agrees.GzW.S1.SeqExec ubsan_agrees.GzW.S1.StepTac ubsan_agrees.GzW.S1.Hoare ubsan_agrees.GzW.S1.WalkTac ubsan_agrees.GzW.S1.StoreOk ubsan_agrees.GzW.S1.Frame ubsan_agrees.GzW.S1.RefMemcpyLib ubsan_agrees.GzW.S1.AgentLib ubsan_agrees.GzW.S1.SumWalkTac
+  ubsan_agrees.GzW.S1.FuzzLib ubsan_agrees.GzW.S1.FuzzZ.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.LiaFast.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.cks.CkTables.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

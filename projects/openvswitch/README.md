@@ -11,7 +11,7 @@ Built from ovs (commit `1d415764`).
 | harness | what it does | checks beyond "does not crash" | statements |
 |---|---|---|---|
 | [json_parser_target](json_parser_target/) | json_from_string -> json_to_string (sorted, pretty) -> jsonrpc_msg_from_json -> jsonrpc_msg_to_json -> json_to_string; serialized strings are freed without comparison (a round trip is exercised but never checked). | none | 13 |
-| [odp_target](odp_target/) | odp_flow_from_string / odp_flow_key_to_flow / odp_flow_key_from_flow / odp_flow_key_format and odp_actions_from_string / format_odp_actions; the reformatted strings are puts()'d, never compared to the input. | 1 check (invariant; all confirmed in the binary) | 13 |
+| [odp_target](odp_target/) | odp_flow_from_string / odp_flow_key_to_flow / odp_flow_key_from_flow / odp_flow_key_format and odp_actions_from_string / format_odp_actions; the reformatted strings are puts()'d, never compared to the input. | 1 check (invariant; 0 confirmed in the binary) | 13 |
 | [ofctl_parse_target](ofctl_parse_target/) | parse_ofp_flow_mod_str then ofputil_encode_flow_mod for the first usable protocol; encoded message deleted unchecked. | 1 check (invariant; 1 weak; 0 confirmed in the binary) | 13 |
 
 Not included: **api-driver** (held from this release); **flow_extract_target** (built, but not included in this release yet); **miniflow_target** (built, but not included in this release yet); **ofp_print_target** (built, but not included in this release yet).

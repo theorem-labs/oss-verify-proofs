@@ -16,11 +16,11 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSp
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require InflateInvCall InflateInvW.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require Import IRealS.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require IRepS IJunkRS IRealSL.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import J1Frame RtLoop RtGlueIface RtGlueJ1 I3Init I3Top I4bRun.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface plain_halts.ZL2.RtGlueJ1 asan_agrees.ZL2.I3Init asan_agrees.ZL2.I3Top asan_agrees.ZL2.I4bRun.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import Z2Glue Z2Junk Z2Top64S.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Top.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I4bRun.
@@ -42,16 +42,16 @@ Local Open Scope Z_scope.
 
 (** ** 1. The twin definitions *)
 
-Definition f2u (f : j1_fmt) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.j1_fmt :=
-  match f with J1Raw => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.J1Raw | J1Zlib => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.J1Zlib | J1Gzip => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.J1Gzip end.
+Definition f2u (f : j1_fmt) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.j1_fmt :=
+  match f with J1Raw => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.J1Raw | J1Zlib => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.J1Zlib | J1Gzip => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.J1Gzip end.
 
-Lemma x_frame : forall f w enc X, J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.J1Frame (f2u f) w enc X.
+Lemma x_frame : forall f w enc X, J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.J1Frame (f2u f) w enc X.
 Proof. intros f w enc X H. destruct f; exact H. Qed.
 
-Lemma x_rtiwb : forall f w iwb, rt_iwb_ok f w iwb -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb.
+Lemma x_rtiwb : forall f w iwb, rt_iwb_ok f w iwb -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb.
 Proof. intros f w iwb H. destruct f; exact H. Qed.
 
-Lemma x_rtiwb_back : forall f w iwb, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb -> rt_iwb_ok f w iwb.
+Lemma x_rtiwb_back : forall f w iwb, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb -> rt_iwb_ok f w iwb.
 Proof. intros f w iwb H. destruct f; exact H. Qed.
 
 Lemma x_iwbok : forall iwb, iwb_ok iwb -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwb_ok iwb.
@@ -63,7 +63,7 @@ Proof. reflexivity. Qed.
 Lemma x_hdr : forall iwb F, hdr_ok iwb F -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Top.hdr_ok iwb F.
 Proof. intros iwb F H. exact H. Qed.
 
-Lemma x_weff : forall w, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.j1_weff w = j1_weff w.
+Lemma x_weff : forall w, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.j1_weff w = j1_weff w.
 Proof. reflexivity. Qed.
 
 Lemma x_iW : forall (ptr : Type) j (p : ptr) iwb, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iW j p iwb = iW j p iwb.
@@ -97,7 +97,7 @@ End Conv.
 (** ** 2. One call and one run agree, at every budget instance *)
 
 Section Agree.
-Context `{B : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.RtBud}.
+Context `{B : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.RtBud}.
 Context {ptr : Type}.
 
 Lemma x_zstep : forall iv (i : istate ptr) inb ao a fl, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I4bRun.zstep iv i inb ao a fl = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.ZstepU.zstepU iv i inb ao a fl.
@@ -154,8 +154,8 @@ End Agree.
 
 (** ** 3. The budget instance for a stream, and the top *)
 
-Definition B_of (n : Z) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.RtBud :=
-  {| OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.rt_bud := Z.max (2 ^ 64) (n + 6); OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.rt_bud_ge := Z.le_max_l _ _ |}.
+Definition B_of (n : Z) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.RtBud :=
+  {| OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.rt_bud := Z.max (2 ^ 64) (n + 6); OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.rt_bud_ge := Z.le_max_l _ _ |}.
 
 Theorem z1all_live : forall (ptr : Type) (p : ptr), Z1ALL p.
 Proof.
@@ -164,7 +164,7 @@ Proof.
   pose proof (rt_iwb_ok_ok f w iwb Hw Hrt) as Hok.
   pose proof (j1_frame_bytes f w enc X HJ) as Hb.
   unfold RT_PIECE_MAX in HX, Hao. destruct Hfeed as (Hfe & Hfd). unfold RT_PIECE_MAX in Hfe.
-  assert (Hen : zlength enc <= @OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.rt_bud (B_of (zlength enc)) - 6) by (unfold B_of; cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.rt_bud]; lia).
+  assert (Hen : zlength enc <= @OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.rt_bud (B_of (zlength enc)) - 6) by (unfold B_of; cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.rt_bud]; lia).
   assert (HJ0 : RJ (iW [] p iwb) (iW [] p iwb)) by exact (rj_iW p [] iwb Hok).
   assert (HF : Forall (fun o => zlength (zf_extra o) <= 65536 /\ 0 <= zf_ao o <= 65536) ops).
   { apply Forall_forall. intros o Ho. rewrite Forall_forall in Hfe, Hao.
@@ -177,12 +177,12 @@ Proof.
     by (apply Forall_map; eapply Forall_impl; [| exact Hao]; intros o Ho; exact Ho).
   assert (HaU : Forall (fun o => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I4bRun.zf_alloc o <> None) (map conv ops))
     by (apply Forall_map; eapply Forall_impl; [| exact Ha]; intros o Ho; exact Ho).
-  assert (HOK : forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwb_ok iwb')
+  assert (HOK : forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwb_ok iwb')
     by (intros iwb' H'; exact (x_iwbok iwb' (rt_iwb_ok_ok f w iwb' Hw (x_rtiwb_back f w iwb' H')))).
-  assert (HHD : forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Top.hdr_ok iwb' enc)
+  assert (HHD : forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Top.hdr_ok iwb' enc)
     by (intros iwb' H'; exact (x_hdr iwb' enc (hdr_ok_of_J1 f w enc X iwb' HJ (x_rtiwb_back f w iwb' H')))).
-  assert (HWE : forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwbits iwb' <> 0 ->
-            0 <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.j1_weff w <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwbits iwb' /\ 0 < OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwbits iwb' <= 15).
+  assert (HWE : forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok (f2u f) w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwbits iwb' <> 0 ->
+            0 <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.j1_weff w <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwbits iwb' /\ 0 < OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.iwbits iwb' <= 15).
   { intros iwb' H' Hnz. rewrite x_iwbits, x_weff in *.
     exact (weff_le_iwbits f w iwb' Hw (x_rtiwb_back f w iwb' H') Hnz). }
   destruct (@OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.Z2AllU.z1_all_u (B_of (zlength enc)) ptr p (f2u f) w enc X iwb (map conv ops) i' u codes outs Hen HX

@@ -19,9 +19,9 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch Require Import DMatchDefsG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2 DEmitIfaceG.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Deflate DeflateSafe.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateTaintRel DeflateTaintCallG.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateTaintRel plain_halts.Z.DeflateTaintCallG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl IRelCall IRelCallC IRelCallR2 IRelCallL0
   IRelCallM5T.
@@ -98,11 +98,11 @@ Proof.
   destruct Hj as (Dq & _).
   pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateTaintCallG.DQ_cleanG _ _ Dq) as EC.
   assert (Ew : DS.ds_w_size sa = DS.ds_w_size s0)
-    by (apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateTaintRel.clean_eq_fieldT DS.ds_w_size _ _ EC); reflexivity).
+    by (apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateTaintRel.clean_eq_fieldT DS.ds_w_size _ _ EC); reflexivity).
   assert (Eh : DS.ds_hash_size sa = DS.ds_hash_size s0)
-    by (apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateTaintRel.clean_eq_fieldT DS.ds_hash_size _ _ EC); reflexivity).
+    by (apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateTaintRel.clean_eq_fieldT DS.ds_hash_size _ _ EC); reflexivity).
   assert (El : DS.ds_lit_bufsize sa = DS.ds_lit_bufsize s0)
-    by (apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateTaintRel.clean_eq_fieldT DS.ds_lit_bufsize _ _ EC);
+    by (apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateTaintRel.clean_eq_fieldT DS.ds_lit_bufsize _ _ EC);
         reflexivity).
   destruct Hgeo as (_ & _ & _ & Hws & _ & _ & Hhs & _ & _ & Hlb & _).
   rewrite Ec in Hws, Hhs, Hlb.

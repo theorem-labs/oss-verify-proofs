@@ -4,6 +4,7 @@
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the plan's start state follows the new entry block (the 27- or 29-pair auxv by the run's CONFIG_RSEQ flag rz, argv strings above AT_RANDOM, new variables V_G for the alignment gap and V_GID for the group id, every auxv type word claimed, a smaller stack claim below sp); the image tables and budget count the vDSO pair in the reserved list (n_resx, p_resx) and fixed mmaps keep below it (resx_clear); the gap check uses GAP_CEIL; adds node_munmap2; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/AS/AsanPlanCore.v, 124 lines within its lines 32-3672. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/simdjson/fuzz_dump/proofs/lib/AS/AsanPlanCore.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, addresses and numbers changed; 55 of its 3105 lines of code are new or changed and 148 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/AS/AsanPlanCore.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 6 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -12,6 +13,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import PropExec.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require Import AxSymExec3 AxSymExec3B.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.AS Require AsanHeapSortDef.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_AsanPlanCore () := KReplay.lz_vm "##wcI47Corelib4Init9Datatypes4list00I:9OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only2AS:AxSymExec33AX26kentry00C46Stdlib5LogicHFunctionalExtens!s1$ityIf!s?+_e!s@1!tqz4expr00!v@,7Numbers7BinNums1Z!sD/!v^3bool00C;!tkj<AsanPlanCore3APC8WithSegs?!vi%_apart_bBC!v-k;!v-,B4AX2B4mkbc!uH~!uH'>!uH1C!w&1!y?%8eq_ind_rC!xmz>ranges!tS&xI!tS72eq!|1}5saddr00C!yy<andbC5!|N'Arith8PeanoNat3Nat3lebK!sd;3nat02!sEA1K!|j~r01!u3+6Z!u4$6BinInt1Z6of_nat!sF<!uP1!}O6!t%=3ltb!sC=sub!yg{5two64K!#37@1K!y~;1!~6}?!{Q1!#3H}C!t82_eqf!#3W~!#3W%8kfill_xB!t:~!t:'7!t:&!}m<8list_indK!#<j@!{%>eq!{%=6modulo!|+@2!sD=8positive!sKI3!|<{8expr_eqb!#<P;6option00!#;7}xhi!#<>~xloB!xT=add!#34A2!tj}8xinsideB!xO{3xhi!t&}lo!t&{7!v7&!wA~xlo!#5p$!t1~hi!t1~AX2B<!yW'_eqf!#5AA2!#7>~!#7>%5xlo1!#8O~!#8O&4xlo1!#J6<prod!#4bm!z\2:lin_brangeK!#67B1!tS{6zlit64!yr}7e!uX$!#6:=max!tM};lin_s!tQ%!w+D2!w+|!u{%!y`~!u['!vh~!x7&!#49~2B?!wv-!t8~!y0'!}5%B!uF~!t4-!#Gh~!#Gh,5xhi!#6<~!#6<,hi!#Fx=min!tS~!tS,b2!uc~!uc+3xb!#;A~!#;A'dea!#K5>prod01!tW~!tW'9xlo1!zq~!zq09!zq$_eqfI!#X3?!#YW<7nat_ind!t{~!t{';copy_facts!z7~!z7+:!t=,!#T,~!#T,'read8e!uP~!uP+<!t:$_bytes!#L&{>z!t-$_le_to_Z!#^dz!#jC&!#_m{!#bA%1!#ja{lres!#TO~<know_lookupB!u<{8sidecond!#l=~!#l='7!|;&!#3{~!#3{&!|:-!|9{;!wh-!xv}@!xv/!#9V~!#9V,<!#5+&!t>~!t>/@!#50-_eqf".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Local Set Keyed Unification.
@@ -415,7 +418,8 @@ Definition kentry_apart_bB (bc : bctx) (ub : expr) (uk : Z) (un : expr) (K : ken
   end.
 
 Lemma kentry_apart_bB_eqf : forall fk, kentry_apart_bB (mkbc fk) = kentry_apart_b fk.
-Proof. intros. bcfe. unfold kentry_apart_bB, kentry_apart_b. autorewrite with bceq. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_AsanPlanCore ()) [] "##:ap%1p'2g0000g000PS10O1g0021S11g0033S12g004RS13Q12Q10g0050S14i201KpB1120i212un!s2$1S15i222uk!s5$2g005PS16g007CS17f0O1!t0$8bS18f0O1!s|$1Q13Q15Q16Q17f1O1f0O2Q18f!s/&3!sI$2Q10Q14!tC%!sR&2O1!sK$3Q18f2!s1'!sy%0Q14!sM&3O1!sD&4Q18f3!s3,0g00:T!sY$!s_%!s/+4i232n2!t=$3i242k!s2%4i252b!s2%5i262n1!s2$6i272k!s2%7i282b!s2%8S19g00;2S1:f4O1Q!s5$<YS1;!to$0Q14f1g00=3S1<Q14f2g00>SS1=g00?1f3g00?QS1>Q!s%7g00@!vt$!s$02S1?f5f9f8f7f1f0g00@OS1@g00Anf3O1O1S1AO6O2i291ai2:1bi2;1kn0112900012012:12;Q!tc%1f4!ss$6f1f0f2O6!sP5S1B!sS&2!tJ/f3!sS9CQ1=!s%%g00BNS1Dg00BkS1Ef1O2Q1D!xm%O2g00CIg00Cff0f!uR$Fg00DCO2O2S1Gf2f6f5f4Q1@Q1EO1f1!s0$FO1S1HO6!sf$EaS1IQ1IQ1B!s+$CQ1Bi2<1wi2=1vi2>1li2?2k0i2@2loi2A2hii2B1ei2C1mi2D1ni2E2a1i2F2a2i2G1c!uK$0000:3012912<12=2!s1%>!s9&>12?2012@12A2012B12C3!s-%!s9'912D4012E12612F123!sb,G!su'!y>'!w#'!vW$?Q1:f:!w0,Q1AO7O2!x2=Q1!sT'!x5'7!w`7J!t4,!t-0f3!sV9K!t\$GQ1:!t$$!wR2HO7O2Q!wE&J!s+$KQ1J!v\~!v\4O3pB012:g00FA!}+,0!vl5!v<-!vlH!sT%5!vl?L!vl/!wD/!vl:M!vl,!vj$f3!vl<L!s+$MQ1L!vl~!vl52g00F[Q17f4!#7v%HE!s1$6Q!#5'%6!sC&!#6i'5Q18f4!s5,O3ei2H2x2!w_$HO5i2I2x1!s4$IO5i2J2x0!s4$JO5i2K1x!s3$KO5i2L2fk!s4$Lo").
+Qed.
 #[local] Hint Rewrite kentry_apart_bB_eqf : bceq.
 
 Definition kentry_apart_bp (allkn : list kentry) (sp : sprep) (ub : expr) (uk : Z) (un : expr) (K : kentry) : bool :=
@@ -812,9 +816,7 @@ Fixpoint kfill_xB (bc : bctx) (k : list kentry) (b : expr) (off : Z) (n : expr) 
 
 Lemma kfill_xB_eqf : forall fk, kfill_xB (mkbc fk) = kfill_x fk.
 Proof.
-  intros fk. apply functional_extensionality; intros k. apply functional_extensionality; intros b. apply functional_extensionality; intros off. apply functional_extensionality; intros n. apply functional_extensionality; intros c.
-  revert b off n c. induction k as [|K rest IH]; intros; bcfe; [reflexivity|].
-  cbn [kfill_xB kfill_x]. rewrite IH. autorewrite with bceq. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_AsanPlanCore ()) [] "##O8p%1p'2g0000S10g000PS11O1g0021S12Q10Q!s6&33S13g004RS14Q13Q14g0050S15i201cpB1120i211n!s1$1S16i223off!s6$2S17i231b!s4$3g00J3S18g007CS19f0O!t6%K_S1:f0O1!tJ'Q12!t=$7Q18Q19f1O1f0O2Q1:f!s/&3!sI$4Q16!sI&2O1!sB$3Q1:f2!s1'4!sp'4Q15!t}%!sV&3O1!sM&4Q1:f3!s3,!t%+5!sQ&4O1!sF+5Q1:f4!s5/4g00MJQ1!u3-!t>%!vM&<YS1;!ss,:O1!sf-6Q1:f!sw/6O3!tu%!vo%!ve%!v]%i241kpB0124!t12FAS1<!t1$:f9g00Ml!tW$!s{-2!s^$0!s+$1!s+$!s8%3!u-:Q!u%/;!u%5;!u%I!tv2:TS1=!tv&<f5!sy/5!t@'1Q15f7!sA$3f2!s+&4g00=3S1>Q15f2!sN$!s%&g00>SS1?Q1?g00NLS1@g00NiS1Af2g00OIg00OgS1BQ!s%7g00PLO1!s$3S1CO2S1DQ1Af6Q1CO2O2S1Eg00Q1S1Ff9f1O2O2g00BNS1Gf0f8!sI%Hg00RRS1I!yW%g00S4S1JQ19fBO1f7O2Q!sB-TSS1KQ19fCO1f4O2Q1Gg00V2S1Lf:f1O2Q1Lf2f0O2S1MO2S1Ng00VOS1Oi251xi262zln10112500021012600S1PQ1Oi272nh!sD2700Q1On010!s#$2!~d%Qg00EaS1R!vu'?Q!uc$VoS1S!u2'9f8f7f1f0f3O!u>$Rf5!so1!s401i281ai292zbi2:2zkn0112800012112912:f2i2;2k0i2<1wi2=1vi2>2n0i2?2k1i2@2loi2A2hii2B1ei2C1mi2D2a1i2E2n1i2F2a2i2G2n2i2H2zni2I2c'!t8$;000:3012812<12=2!s1%>!s9&>12?2012@12A2012B12C3!s-%!s9'812>4012D12E12F12G31!s<$H12I!sG'!zp'Q1:f@f9f7f6f5f4O6S1TQ1:f?f8!s8%f3O6S1UQ1TQ1UQ!s/,:fAf:!vz$6f5O6S1VQ!{N6Q1H!yP/XRS1WfBf7O2S1X!s@/YnS1YfC!ye%NQ1O!y65!s;5!y,7Q!x}4[JS1ZfB!xx6Q1:fBf;!s@&6O6S1[!y{3\!y51!x|5Q1U!x#~!x#4S1]O3!#5[&=!#4X,!s/+!#9#$Gi2J2k!#5#$Ji2K2b!s2%K!s+$E!s+$?i2L2b!#5Q$LS1^Q1Zf<O1Q1^!#5,0!xb'!xq2!x`4Q!wC2f5!w;06!w;&[!}6?!w#~!w#IQ!w#5IQ14O!vE%BS1_Q1W!vE%_!vEY!|#3f5f7O1Q1P!{HN\!vT~!vT\i2M1o!vY$M!vY$_Q1Y!vHpQ!#3;,f6f4O1!#33e\!z?~!z?aMQ!#AV%!vT$6!#6v%>f7!#7?$f2O6S1`!s=$`Q!s/,T!ve9?!s%$@Q!#>^$5!#>^'aQ1Ff8!#>Y$Q1Gf0f7!s1%!w;+WfAf6!s80YfB!#>8%Q1L!#?>$Q1MO2!#7_kaQ1ZfA!#9V%!#7Z0V!#3ER`!x+~!x+4O2Q!#AS$<!#JD%\j!s1$6Q!#B-$!s='^M!s='S!s=/`0!s='8!s=&!#EG-!#F=,4O6!#Fl/<!se$aWQ11f6f5O3S1b!#F{0<Q!s8/O3e!#H':i2N2IH!s2$Ni2O4rest!s4$Oi2P1K!s1$P!tY-9!so%O5!sq%!s-&2!s-&3!s-&4O5i2Q2f!#J&$Qo").
 Qed.
 #[local] Hint Rewrite kfill_xB_eqf : bceq.
 
@@ -961,7 +963,8 @@ Definition xlo1B (bc : bctx) (e : expr) : option Z :=
   end.
 
 Lemma xlo1B_eqf : forall fk, xlo1B (mkbc fk) = xlo1 fk.
-Proof. intros. bcfe. unfold xlo1B, xlo1. autorewrite with bceq. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_AsanPlanCore ()) [] "##PNp%1p'2g0000g000PO1g0021g0033S10g00RRS11g004RS12!sE$b7S13g007CS14f0O1!s<$c`S15f0O1Q!s]$:TS16Q10Q!sc$eHS17Q12Q12O2S18O1i201epB1120S19g00ehS1:f1O1Q!s5$<YS1;Q11Q12!sy$!s1'f1g00gKS1<Q12g00gm!tP$2S1=!sI$8!sO'g00iLS1>Q14f3O1f!tG$?Q!tU'!sv+0!s]1f4f5O1!sM8!t@&jnf4f1O2O2i212p0i223lo'i232z0n2001121000120122123S1@!sc%f!tv$Ai241xn101124000210!sW$i251pi262loi271z!sq&5!sq'6127!tz21f2!tz:A!sd32127S1B!vB4kKS1C!vB-!stI6!st$Dg00m1S1E!sO$!uH2500!s8G!t_1Q!wv%5O1f4O2S1F!wvE6f7O1Q1@Q1A!vr5!vbF3f4O1Q!v83Q!v3%!tW&Q1DQ!u\`S1GQ!s%,!uh66O1f5O2S1H!uhE7f8!uh`!{H&!uh9!tW&!uhfIQ1Ii281ni292opi2:1ai2;1bi2<2sxi2=2e0i2>1ki2?1in01120000810127111283112912:12;!s1D4112<!uf$812=!s4&>12?128!#3F/Q!#305mSS1Jf3!{g<!vG1:f6!ws%K!wLOS1L!so5!tA$S1MQ!}Q6o2S1N!tc'!wUPS1O!|xEJf5!{B%!ufF8f7O2!ucQP!sl5!t>$S1Q!z:6N!t['!u^RR!s;7SQ!s%,!uj3!x$$!ujH9f8!ujST!sl3K!ua86!|pVS1U!s;7VQ1Vi2@2k0!|Nx@!|N%S1WO3i2A1opB012AQ16Q19Q1N!#=F%Q!#=A9!|y4Q1?Q!{m5!{d5!#:x&!#43a!t73FQ!zU5!zL5!#8a&!#5XcXQ!s%,!tC1HQ!yBG!#7P&!tWdYQ1Y!#6^~Q1WO3!y11J!y1S!xa'LQ!#4kD!wh'PQ!~_9ZQ!s%,!vo7TQ!|\9[Q1[!vF~!vF/g00FA!v870!|C6Jf2f1!#4eGQ!#>V\Q1:!t5'!#4b5!s@&!}GrJf4f3!#76I7f6!#76P!si5!t;&!uU6!s@&!|xd\Q!s%,SQ1S!#7<~O2!#Dk%1!#NA$10U!s1$6!#CQ%!s='2;!s=%g013e!s?/5K!sV'!}Z-3!sH&f0O2Q15f!s/$O3e!zu$4O5i2B2fk!s4$Bo").
+Qed.
 #[local] Hint Rewrite xlo1B_eqf : bceq.
 
 Definition xhi1 (k : list kentry) (e : expr) : option Z :=
@@ -987,7 +990,8 @@ Definition xhi1B (bc : bctx) (e : expr) : option Z :=
   end.
 
 Lemma xhi1B_eqf : forall fk, xhi1B (mkbc fk) = xhi1 fk.
-Proof. intros. bcfe. unfold xhi1B, xhi1. autorewrite with bceq. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_AsanPlanCore ()) [] "##PTp%1p'2g0000g000PO1g0021g0033S10g00RRS11g004RS12O1g0175S13g007CS14f0O1!s<$8^S15f0O1Q!s]$:TS16Q10Q!sc$eHS17Q12Q12O2S18O1i201epB1120S19g00ehS1:f1O1Q!s5$<YS1;Q11Q12!sy$!s1'f1g00gKS1<Q12g00gm!tP$2S1=!sI$8!sO'g00iLS1>Q14f3O1f!tG$?Q!tU'!sv+0!s]1f4f5O1!sM8!t@%1:Ff3f0O2O2i212p0i222z0i233hi'n2001121000120122123S1@!sc%f0O2S1Ai241xn101124000210!sW$i251pi261zi272hi!sq&5!sq'6127!tz21f2!tz:A!sd63S1B!vB4kKS1C!vB-!stL7S1Dg00m1S1E!sO$!uH2500!s8G!t_1Q!wv%5O1f4O2S1F!wvE6f7O1Q1@Q1A!vr5!vbF3f4O1Q!v83Q!v3%!tW&Q1DQ!u\`S1GQ!s%,!uh66O1f5O2S1H!uhE7f8!uh`!{H&!uh9!tW&!uhfIQ1Ii281ni292opi2:1ai2;1bi2<2sxi2=2loi2>2e0i2?1ki2@1in0112000081!u3$11283112912:12;!s1D4112<12=12812>!s4&?12@128!#3L/Q!#365mSS1Jf3!{m<!vM1:f6!wy%K!wROS1L!so5!tA$S1MQ!}W6o2S1N!tc'!w[PS1O!|~EJf5!{H%!ufF8f7O2!ucQP!sl5!t>$S1Q!z@6N!t['!u^RR!s;7SQ!s%,!uj3!x$$!ujH9f8!ujST!sl3K!ua86!|vVS1U!s;7VQ1Vi2A2k0!|NxA!|N%S1WO3i2B1opB012BQ16Q19Q1N!#=L%Q!#=G9!|y4Q1?Q!{m5!{d5!#:~&!#49a!t73FQ!zU5!zL5!#8g&!#5^cXQ!s%,!tC1HQ!yBG!#7V&!tWdYQ1Y!#6^~Q1WO3!y11J!y1S!xa'LQ!#4kD!wh'PQ!~_9ZQ!s%,!vo7TQ!|\9[Q1[!vF~!vF/g00FA!v870!|C6Jf2f1!#4eGQ!#>\\Q1:!t5'!#4b5!s@&!}GrJf4f3!#76I7f6!#76P!si5!t;&!uU6!s@&!|xd\Q!s%,SQ1S!#7<~O2!#Dq%1!#NG%0U!s1$6!#CW%!s='2;!s=%g013e!s?/5K!sV'!}Z-3!sH&f0O2Q15f!s/$O3e!zu$4O5i2C2fk!s4$Co").
+Qed.
 #[local] Hint Rewrite xhi1B_eqf : bceq.
 
 Fixpoint deand (e : expr) : expr * Z :=
@@ -1033,7 +1037,8 @@ Definition xb2B (bc : bctx) (e : expr) : option (Z * Z) :=
   end.
 
 Lemma xb2B_eqf : forall fk, xb2B (mkbc fk) = xb2 fk.
-Proof. intros. bcfe. unfold xb2B, xb2. autorewrite with bceq. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_AsanPlanCore ()) [] "##>mp%1p'2g0000g000PO1g0021g0033S10g00RRS11g00eHS12g004RS13Q13O2S14O1S15g01:cS16g007CS17f0O1O1g01<KS18f0O1Q!sp$:TS19Q10Q11Q13O1i201epB1120S1:g018^S1;f1O1Q1:g00<YS1<Q15Q12!s\$3Q!t:$>2S1=f!t0$050S1>!s=$0NLf0g00BkO2S1?!t2%!s@%b7S1@Q17f4O1f3O2!sB+f3f4!sm$gKS1AQ14g01?[S1B!sE$3f1f0O4O2S1Cg00m1Q!uf%Di211xi222hin10112100021012200Q1Di232lo!sA2300S1E!tI+Q!t`,1!t`12O1Q!uJ'BNf2f1O2S1F!sI$4!s`$!si16O1f5!si/5f6O1Q1CQ1D!tm8!tg7G!w&$3!sh&0Q!v+$Q!v#'g00jnf1g00CfS1Hf4f5O2O2g01:Ff0f3O2O4O2i241pn2001124000120123122S1I!sw2Q1Hf1f2O2!w#'Ji255plain!tl%5!tl'400Q1Gn010!s#$20100!ux35O1f4!ux/4f5!uxRi263hi'!s?/112600Q1Ei273lo!sB3700!td-001i282e'i291s!u{&1!u{$1128129!{'/Q!z~%!xU%Q!zk1c`S1Kf4!zf0Q1;f5!uY%!uJ9S1L!xG:M!sk-Kf4!z'0!s}%2O2S1N!tZ'!y~8Kf6!yy0Q1;f7f6!t^?O!t^:PQ1IQ1J!xT7P!xT<K!ut'!tN-!t`&!tN;Q!tN:R!xQ7M!xJC!x?7S1SO3i2:1opB012:Q19Q1:Q1K!#4o%Q!#4j3!xe<f2f3O1Q!x3<T!sP/!sh$!v#+!x#?!{n'!wR;U!wR=U!wR:!#60$Q!v}:!vz7T!vzWQ1SO3!vu%g00FA!vg60!vg7Q1Kf3f2!yA2!|[&!#5gOV!sz2!|F34!t4%!wB5R!vs=R!vs3M!vO7V!vOWO2!#5b%1!#<i%@;!s1$6g0175!s?/Ah!s?%!z]'6!sC&f0O2Q18f!s/$O3e!wD$1O5i2;2fk!s4$;o").
+Qed.
 #[local] Hint Rewrite xb2B_eqf : bceq.
 
 Definition xlo2 (k : list kentry) (e : expr) : option Z := match xb2 k e with Some (lo, _) => Some lo | None => None end.
@@ -2504,8 +2509,7 @@ Fixpoint copy_factsB (bc : bctx) (fuel : nat) (sb : expr) (sk : Z) (db : expr) (
 
 Lemma copy_factsB_eqf' : forall fk fuel, copy_factsB (mkbc fk) fuel = copy_facts fuel fk.
 Proof.
-  intros fk fuel. induction fuel as [|f IH]; bcfe; [reflexivity|].
-  cbn [copy_factsB copy_facts]. rewrite IH. autorewrite with bceq. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_AsanPlanCore ()) [] "##W?p%1p%2p'2g0000S10g000PS11O1g01CUS12g01D4Q12g00<YS13g0033S14g004RS15Q14Q15Q15g00RRS16Q10Q11O1O1S17i201npB1120S18i212dk!s5$1S19i222db!s5$2S1:i232s!sD%3S1;i242s!sD%4S1<g01DUS1=g007CS1>f2O1f0O2g01FDS1?f0f2O2O3S1@i254fuelpB0125g0021S1A!tw$;Q1=Q1>f!uW$0@0S1BO2Q1?Q1Bf1O2!sJ$A!uF$:!sP&2O1Q1Bf0O3!sM&2!s2%5Q!sy&9!sO&3!sO%1f0O4!sQ&3!s4'!s|+8!sS&4!sS%2!sG$5!sU&4!s6,5!sW'7!sW&5!sW%3!sI&6!sY&5!s8/5g00FAS1C!s]$!sF$6f4!sH+7O2i262x3!v6$6O5i272x2!s4$7O5i282x1!s4$8O5i292x0!s4$9O5i2:1x!s3$:O5Q12Q1@Q!vp23!vp$?QS1Df1O1!vt&!s2$f3!vx8!uz$D!x6&!v|%!s4%4!w$:!uz$Df3O1!w+-!s6%5!w0<6!s[%4O1!w40!s8%6!w8>7!s_%5O1!w<2!s:%7!w@3:TS1EQ1<Q1?f6f8O2!s2$3Q17g0050S1F!s1%>SS1Gg00BNS1Hg00OIS1Ig00OgS1JQ!s%$g00PLS1KO!|U$O1S1Lf1O2S1MQ16!uZ$Fg01H2S1NQ1>f9!uw$4O3S1Og00EaS1PQ!}?&!vR$Fg01I^S1Q!sT&Q1D!s%:B!tA'!tI,R!t&$4S1SQ1Pg00VOS1Ti2;1ln10112:00021012;00i2<1e!s=2<00O2!u-'7!s/'6Q1!xn$Og00gKS1UQ14f0O2S1V!u10!sN'SQ!sI$g00@Og01KNf0!to$2S1Wg00m1S1X!sQ$i2=2bs!tR2=00i2>1v!s=2>00Q!#4_+Q17f1f6g00V2S1Yf5Q1LO2S1Zf4Q1Yf3!s5&[g00CfS1\f2!s8&]O5!tl$!sm%g00aWS1^Q11g01M5S1_g01NVS1`!vh$2Q1Rf1O3f0O3O2S1aQ1X!#62-bi2?4rest!t{2?00Q1b!s;/1!u8&F!vv$HQ1IQ1KO1!yA%cg01P6S1d!z4$1QUS1ep,4segs!yJ-!xc'Q1Tg00MlS1fQ1FO1Q1fg01S<S1gO1O8S1h!tq$g!vB$!vR23f8Q1Yf7!tN'O2S1if6Q!va%!s:,jQ1\f4!s8/k!vW0Q!vR$Q1_Q1`f7f6O2!tl'f3!vM,l!u{2!v8+i2@3scsi2A1!xm&@0002002012A12;Q1b!sM$B5hintsn!sj'33112>12@12B20!s-%00!tg0f!wd%2S1mn010!s#$20100!s401!wQ'GQ!}`1T_S1nf9!}['oQ!}V6VJS1pQ1R!sM&4S1q!sM$T!|t5S1r!|r7S1s!|u<oQ!|f:qQ1WQ!|I&!|C5S1t!|ACQ1?f8f:f6Q!|7%[Q1]O7Q1a!wn8S1u!{'8S1v!v['cQ!zr'X9S1w!zr&!v5%!zm-Q!zh,Q!zc%!z`<Q1?f:f<f8Q!zV%jQ1kO7Q!ya=!yU8S1x!yX%!yOD!y:@S1yO3i2C1opB012CQ1EQ12!#A|&!wh+O1i2D3offpB112Di2E1!#AB$E!s+$5S1z!s]$pf0f9O!#=[$5Q1z!#9h$!zG8Q1O!z74f0Q!#8/%3S1{!z/;!#7xP!z%;{!z%@!y~7u!#5G?!y?&Q1hQ!wa[S1|!}x3yO3!w_-!w\+4O1!wP%!wK%S1}Q1nf8O1Q1}!w:>f0!#8B$S1~!v{$r!viP~!vi$t!v9O!uFH2!tz$0!|N&0!|N$Q1di2F3acc!uX$F!s+$Bi2G2sx!s2$G!#I=$i2H2r!#Ht$Hi2I2r!zU%IS20Q!}d,8O2Q20!v71sQ!~C4!v=%!~4?6Q!},i!v#,;Q!#GG%!wu+HQ1Lf!wN-F!xI$f4f3O3S21!|C4Q!#7O$!sH%4S22!|Fg21!|F:22!|FT!#5S27f9f5Q1Yf4Q1LO2f3Q1Y!#@L%Q1\f1!s0$O7!#<z:4!#I7$!#@D,!#67@!}c7!#@++!uz$!}o%!yE,f4f3!#8'\9f;f7Q1Yf6!#?D+!ug+!s7'Q1\f3!s5,!ue=6f5!#?a6!#8{O!zqgO2Q!#C9/8O1O2g01Y]f8!s=&O2O6Q!#I{$8O!#Tc$[H!s1$6Q!#Id$!s=']8!s='=!s=&f6O2f5O6!}['!s>'Q1Df6O1!#PG-!#Le%6O1!wp%!#P_'3e!#PZ&!#PT&!#PN&!#PH&!#PC&i2J2IH!s4$Ji2K1f!s1$Kf0O4!#:Z$i2L2fk!s2$Lo").
 Qed.
 Lemma copy_factsB_eqf : forall fk, copy_factsB (mkbc fk) = (fun fuel => copy_facts fuel fk).
 Proof. intros fk. apply functional_extensionality; intros fuel. apply copy_factsB_eqf'. Qed.

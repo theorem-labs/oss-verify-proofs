@@ -2,12 +2,15 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bignum/proofs/lib/BgA/RT_state.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, addresses and numbers changed; 216 of its 420 lines of code are new or changed and 21 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import ImageA.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import AsanAcct.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import Layout. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import Shadow. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import RT_iface. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import R_sizeclass. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import R_prim_defs R_depot_defs R_fs_defs R_unwind_chain.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RT_state () := KReplay.lz_vm "##D<I99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1B8RT_state4rtsA00I47Corelib7Numbers7BinNums1Z00C!t@o6pot_okC56Stdlib6ZArith6BinInt1Z2le!sB<3mul!t[kiface4MEMK!sxp:MCOST_PRIMK!vs+4Init5Logic2eq01!voqrt_pot!szp8chargeΣI!u:;0C!s@76eq_ind!x/=add!twe2AS8AsanAcct7A_bytes!uup2aw!u9=sub!x-qcredi!x-q7CREDIT0!zA29Datatypes4list02I4!u\&9micromega:ZM!s1';!uq%!t[$00K!sRM2!sR6=Ring!sU+5Psatz06!sOK2!u@<3nat!sEC1!u2N1!vRB1I!sFA!vF76VarMap1t03!sD@2!sD@1I!sD?!tF75Tauto8GFormula08I!w5C7!sQ'0C!su;5eKind!u|=uni!t\?4kind!wX8!t|34K!t|L!su77EnvRing5PExpr05!sIE!xi-!#;M52!sD=8positive!sKI3!tYE!snH1!v?D3Op203K!wrA!{X=6option!zV8!u#2!uJF4!yi<8B!x7&!sH6!}^-CZ!sT$Checker_sou!zF?bool0!#5X=!sF$1!t@A=!t@0C!}6<4find!yT@!#>2p8pot_room".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -480,10 +483,7 @@ Qed.
 
 Lemma pot_room_charge : forall Σ k, pot_ok Σ -> MEMK * MCOST_PRIM <= k -> pot_room (chargeΣ Σ k).
 Proof.
-intros Σ k Hp Hk. unfold pot_room.
-change (aw (chargeΣ Σ k)) with (aw Σ). change (credit (chargeΣ Σ k)) with (credit Σ - k).
-replace (rt_pot (chargeΣ Σ k)) with (rt_pot Σ) by reflexivity.
-unfold pot_ok in Hp. unfold MEMK in *. lia.
+ltac2:(KReplay.run1z (kr_t_RT_state ()) [] "##98p%1p'2g0000g001DS1!s-$bf1O1g0036S1!s-$RS12g003oS13g005AS14O2f1O2g006YS15Q!s`$73S16g008GS17f3f2O2S18O1S19!sQ$9]S1:Q10Q16f3O1Q19O3g00:7!s:&4O1!s0$1g00:SS1;Q12Q13Q1;Q1;g00;0S1<g00<FS1=f5O1O1S1>f0O2Q14O2!t2$=VS1?g00>3S1@f5O1f!s@'?GS1AO2i201zpB0120!t;$!s%0g00@\g00A<S1Bg00Ahg00BTS1C!sC%C=S1D!s1&fS1EQ1Eg00DES1FO1O1O2Q!sP$Q!sK$Q1EQ!s>$2!s6'FO2O3!uj$Dd!tb$EPQ1BO1!s9$F0!s2$g00FPS1G!sW$G!t:%FnS1HQ10f4O2f2Q!s2%6O2O4f1!sK%!s:&5O2f3g00GLQ10O1O4O4g00Gj!s4$g00HHS1Ig00HlS1J!s;'IWS1Kg00J6S1LQ1Lg00JVS1Mg00K6S1NQ!sQ&Q1KQ!sG$Q!sB%ZS1O!tn%LES1P!s1&h!s-%MKg00MiS1QQ!s%1g00NNS1R!x+%S!vU$!s$$S1TO2S1Ug00O3S1V!sn%OVS1WQ!sU$2S1X!vH$P;S1YQ!sH$Q1W!s}$!su$O2S1Z!uh$PbS1[O7g00QBS1\Q1LO1Q1I!u@7Q!uW9Q!uR'QdS1]!t8$P!s+$UQ!s5&!tM%RO2!s1'!tU&2O3S1^O3!s='SO2S1_O3Q!u&,QQ!uJ'!u&$`O4Q1[O7Q!tx+!ta>Q!t\9^Q1X!yr&R!y#%_Q1ZO3!tF&!t1'O8O8g00Rj!t/,M!zH$SLf0f2Q15g00T>S1ag00T^S1bO2Q1:Q!s6$U>f0f2O2Q1bO3dg00Uj!vB%VIf1O3O4i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3i244__x1!}D$4i254__x2!s4$5i264__x3!s4$6i274__x4!s4$7i284__x5!s4$8i294__x6!s4$9!uq$!s%21Q12Q1Tf2O2f4O2!s7$!#3b$TQ1;f1f2O!sA&f6!sE4Q1;f2f3!sF%O2Q1?f5!}2$2f7O2pB1000!s++124!s+$5!s+$6!s+$7!s+$8!s+$9f0Q1Af4Q!#4J$Q14Q16!s0%>!t4$8i2:7__arith!vC$:!t]-!#5`%Q1<Q1=f4O1O1!#65%!#5X'Q1?Q1@f4O1f3!s6%AO2eQ16Q17f4!s:$1f0O6i2;1H!t/$;g00VgQ18O1ei2<2Hk!vg$<i2=2Hp!s2$=i2>1!s=%>i2?2Σ!s2$?o").
 Qed.
 
 Lemma rt_wf0_charge : forall Σ k, rt_wf0 Σ -> 0 <= k <= credit Σ -> rt_wf0 (chargeΣ Σ k).

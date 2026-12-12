@@ -3,14 +3,14 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Prelim ZApi ZApiL ZHarnessL ZApiC ZHarnessC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe DeflateOverlay.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefDeflateRel RefDeflSafeI1 RefDeflSafeI5b RefDeflSafeI6 DeflateTaintRel DeflateTaintCall DeflateTaintTop RefCompress2Spec RefDeflProgress.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InflateState Inftrees InflateFast InflateArms Inflate HarnessSmall ZApiInst.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefZApi RefInflateRel RefInflate_runA RefInflateSafeD RefInflateSafeS2 RefInflateEqS RefInflateEqU RefInflateEqB.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InflateFrameIn InflateCall BoundArith ZTaint ZTaintI.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InflateStall InflateStallC InflateStallCS HarnessCompress ZApiInstC ZTaintC InflateCallsC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflStrategy.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Spec.Prelim asan_agrees.Spec.ZApi asan_agrees.Spec.ZApiL asan_agrees.Spec.ZHarnessL asan_agrees.Spec.ZApiC asan_agrees.Spec.ZHarnessC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe asan_agrees.Z.DeflateOverlay.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI5b plain_halts.Z.RefDeflSafeI6 asan_agrees.Z.DeflateTaintRel asan_agrees.Z.DeflateTaintCall plain_halts.Z.DeflateTaintTop asan_agrees.Z.RefCompress2Spec plain_halts.Z.RefDeflProgress.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InflateState asan_agrees.Z.Inftrees asan_agrees.Z.InflateFast asan_agrees.Z.InflateArms asan_agrees.Z.Inflate asan_agrees.Z.HarnessSmall asan_agrees.Z.ZApiInst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefZApi asan_agrees.Z.RefInflateRel asan_agrees.Z.RefInflate_runA asan_agrees.Z.RefInflateSafeD asan_agrees.Z.RefInflateSafeS2 asan_agrees.Z.RefInflateEqS asan_agrees.Z.RefInflateEqU asan_agrees.Z.RefInflateEqB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InflateFrameIn asan_agrees.Z.InflateCall asan_agrees.Z.BoundArith plain_halts.Z.ZTaint asan_agrees.Z.ZTaintI.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InflateStall asan_agrees.Z.InflateStallC asan_agrees.Z.InflateStallCS asan_agrees.Z.HarnessCompress asan_agrees.Z.ZApiInstC plain_halts.Z.ZTaintC asan_agrees.Z.InflateCallsC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflStrategy.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZApiOkC.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.Z.ZTwoTrips0.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

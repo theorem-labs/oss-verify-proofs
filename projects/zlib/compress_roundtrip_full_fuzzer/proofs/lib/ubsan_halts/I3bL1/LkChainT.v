@@ -16,18 +16,18 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk Bits BwStream ZBitsIn Huff Inftrees DeflateSpec
-  InflateFast Inflate InflateThy StepReach ItGTblCover InftreesBridge
-  ItGModelExt DynTblOkHolds.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  ZReproL0E ZReproQ6A ZReproQ6K Q6HuffResidue ItGTblSortWin
-  Q6TblChainCore Q6TblChain GtCodesRes W2Stream GtBrAlign.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import Gap7Strict.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import StrictExtract ClNoBad.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import LkHdr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.DeflateSpec
+  plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateThy plain_halts.Spec.PngModel.StepReach plain_halts.Spec.PngModel.ItGTblCover plain_halts.Spec.PngModel.InftreesBridge
+  plain_halts.Spec.PngModel.ItGModelExt plain_halts.Spec.PngModel.DynTblOkHolds.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZReproL0E plain_halts.ZReproQ6A plain_halts.ZReproQ6K plain_halts.Q6HuffResidue plain_halts.ItGTblSortWin
+  plain_halts.Q6TblChainCore plain_halts.Q6TblChain plain_halts.GtCodesRes plain_halts.W2Stream plain_halts.GtBrAlign.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7Strict.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.StrictExtract plain_halts.ClNoBad.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.LkHdr.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.I3bL1 Require Import RtEntry LkHdrT.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import Q6TblChain14 Spec.PngModel.Inflate14.                                    
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Q6TblChain14 plain_halts.Spec.PngModel.Inflate14.                                    
 
 Unset Lia Cache.
 Unset Nia Cache.

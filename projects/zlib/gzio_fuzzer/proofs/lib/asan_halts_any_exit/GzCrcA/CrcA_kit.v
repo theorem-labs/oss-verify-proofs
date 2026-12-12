@@ -13,6 +13,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import ZG_dview ZG_drep ZA_kit Z_dimgA ZG_dkit ZA_trkit.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require ZA_trrod.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzW.S1.cks Require CkTables CkXt CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_CrcA_kit () := KReplay.lz_vm "##?,I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libCasan_halts_any_exit3Lib3Mem7mem_inv!src6ImageA5asegs!tgg;ro_bytes_at!sv_6GzCrcA8CrcA_kit9CRCA_BTAB!ttdArr4u32s!tmo7btab_wsK!xl;4list01I46Stdlib9micromega:ZM!s1';ZArith!tZ$00I!srA0K!sr56VarMap1!t8$!{V<Z00I!sb?!t$75Tauto8GFormula04!sh6=Ring!uC+7!sQ'0C!su;5eKind!u^=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr01!#3-=Z!t:F3Op203!sk@!#3NG1K!v4A1!vs<8B!ue&C!z&@CZ!sT$Checker_sound!tB25Logic2eq!yd/!t\3bool!#6\-!sF8!sf3!t$,0!ttA=!tt0C!zt<4findC5!sE&6!|V%6BinInt1Z2le!u7<:comparison!u=>!sL/2!sLH3C!ui76eq_!{Y5!sB%5False!~V4!sC%4True!to4!sB/1!t?89!s{$_!v<?3ad!sC=6of_natC!ui;6length!t'=pow!#7Xb5Image@!#9P'b!zl%!s}i:!s},".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -63,7 +65,8 @@ Ltac crc_rod_tac := intros m MI; apply ro_bytes_at; [exact MI| unfold CRCA_CTAB,
 Lemma rod_ctab : forall m, mem_inv asegs m -> bytes_at asegs m CRCA_CTAB (u32s ctab_ws).
 Proof. crc_rod_tac. Qed.
 Lemma rod_btab : forall m, mem_inv asegs m -> bytes_at asegs m CRCA_BTAB (u32s btab_ws).
-Proof. crc_rod_tac. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CrcA_kit ()) [] "##1&p%1p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14O1S15!s2%6O1O1g002;Q10Q11Q14!s?%7O1pB1000g002]g003iS18f0O2g0056Q18f1g006FS19g007\S1:g008eS1;O1f0g00:9g00:YS1<!t1$;EQ!s0'eg00<CS1=!s5$<aQ!s0&=?g00=cS1>!s8'>Ng00>mS1?Q1?g00?MS1@g00?mQ1=g00@XS1A!s1%A;S1B!tm$AYQ!s;'B@S1C!v-5B^S1D!s4$D!s%'!s2+!v8$!s$;S1EO2O4g00CCO7g00CcQ!t|&Q1@!tL$DEf0f2g00E7g00EQS1Fg00F1S1GO2S1Hg00FQS1IQ!s>%kf0f2O2Q1GO3dg00GWQ1=Q1Bf1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00H6S1JQ1BQ1EO2f0i237__arith!sI$3Q!sD&9O2eQ1Ig00HRS1Kg00I8S1Lg00I^S1MO3g00JDQ1KQ1L!s+$Kp-0!xF$J`S1Ng00K=Q1Ni241cn0112400030!s#$i251epB0125g00KYQ1Mf0O6Q!s]$L5Q1Nf0O2i261H!tc$6i271x!sW$7Q1Jg00LTQ!yn$M1g00MQQ17Q1:Q1;O1O2O1!w-$N1Q!xI&!{@$!s3$6!sF$2dg00NNQ18!s['Q19Q1HQ!w;'Oe!sB$9!sz+3!wE%O4O8i282MI!tZ$8i291m!s1$9o").
+Qed.
 
 Lemma ctab_len : length CT.crc_table = 256%nat.
 Proof. vm_compute. reflexivity. Qed.

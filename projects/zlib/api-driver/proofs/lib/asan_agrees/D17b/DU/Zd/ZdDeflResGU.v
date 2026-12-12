@@ -15,6 +15,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require Import ZdDef
   ZdDeflInvG7U ZdDeflInvG8U ZdDeflInvG9U ZdDeflInvG10U ZdDeflInvG11U ZdDeflInvG12U.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU.Zd Require ZdRepU. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU.Zd Require ZdDeflPostU. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require ZdDeqU. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require ZdDeqEarlyU. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require ZdHdrpU.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ZdDeflResGU () := KReplay.lz_vm "##S9I47Corelib7Numbers7BinNums1Z00I:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00C!t-r<FINISH_STATE!t's9ds!u-$us!t$f:!t$&HpkEhpk_run_compress_func!w_,4Init5Logic2eq00!s@29Datatypes4prod!vsh!tl-3hpkC!t@;3fst!y:f9!t=&Lz;block!y5n7!t%&A!w#C!uK,6option!w/?bool00!v5=orbC!v5o?!v5-_eqbK!w:|1!t%}3K!zwA1C56Stdlib6ZArith6BinInt1Z3eqb!#31scs_avail_out!t's7ds_strm!vk}4!u%s:set!#55%K!#8b>1!tGs>set_last_flush!tK@3!sD=8positiv!y~?!~8'!u:g6ZIface4Z_OK!xU}2!#3Mo=!w$$_pending!u{m?Z_PARTIAL_FLUSH!t$f5T!s<$tr_align!#6i;4negb!u@m7Z_BLOCK!sxm<Z_FUL!v7m!#4s0ds_lookahead!yAp:clear_hash!x<l?tr_stored_!{J$!}^D2!#5;winser!#8As?set_!}q+!t-u<!#7F$r!t'%!#DK68eq_ind_r!tIV2DU2Zd7ZdHdrpU5hp_stK!#EX:1!t/d7hpk_slf!vCf!#F%,<hpk_!#38'!t%pAhpk_!#6<r!t--C!u1&!|,/!t0q>hpk_!~3`!x17ss!sojb!soe8!so$in!#N]f>Ref!vZ'dr5!#=&$s_body".
 Local Open Scope Z_scope.
 
 (** a state that passes deflateStateCheck has one of the eight legal statuses (F0a's status_range_of_check) *)
@@ -252,24 +254,7 @@ Create HintDb fghk.
 Lemma blocks_body_P : forall (P : Z -> Prop) t flush, P FINISH_STATE -> P (ds_status t) ->
   P (ds_status (fst (blocks_body t flush))).
 Proof.
-  intros P t flush PF N. unfold blocks_body.
-  pose proof (hpk_run_compress_func t flush) as HA.
-  destruct (run_compress_func t flush) as [a bs]. cbn [fst] in HA. cbv beta iota zeta.
-  match goal with |- context [if ?b then set_status a FINISH_STATE else a] =>
-    assert (NX : P (ds_status (if b then set_status a FINISH_STATE else a)))
-      by (destruct b; [exact PF | rewrite (ZdHdrpU.hp_st _ _ HA); exact N]);
-    set (x := if b then set_status a FINISH_STATE else a) in *
-  end.
-  assert (K : forall y, hpk y = hpk x -> P (ds_status y)) by (intros y Hy; rewrite (ZdHdrpU.hp_st _ _ Hy); exact NX).
-  clearbody x. apply K.
-  repeat (cbv beta iota; match goal with |- context [if ?b then _ else _] =>
-    lazymatch b with true => fail | false => fail | _ => destruct b end end);
-    cbn [fst];
-    (*           (G09 speed,     ): the state transformers OPAQUE while autorewrite matches (tactic-level only): a hint
-       whose transformer differs from the node's fails at once instead of unfolding both (13 calls, 74 s u, Ltac profile) *)
-    with_strategy opaque [flush_pending tr_align tr_stored_block clear_hash set_last_flush set_strstart set_block_start
-                          set_insert] (autorewrite with fghk);
-    reflexivity.
+  ltac2:(KReplay.run1z (kr_t_ZdDeflResGU ()) [] "#$0Rp%1p%2p'2g0000S10p-0pB1000g000NS11Q10f2g001nS12O1f3g003KS13f2O1O1g004ef3f2O2g006IS14g006cS15Q!s%&0Q10O2!s',S16g007CS17g008US18Q11g0092S19g00:MS1:!sz%O3O1Q17f3O1O3Q1:f4f3O2!s}$1Q19!s1-Q14Q16Q17Q!su$Q19f0!sd'6O1O3f8Q13Q!t:';jS1;Q10O1!sh-!s/%!s=%O2S1<f1g00<LS1=Q1<g00<lS1>g00=IS1?f0g00>fS1@O2Q!s5&@AS1AO2S1B!v-$A\S1C!s{-Q1=!tM%B<S1Dg00BYS1Eg00D6S1F!sD%Q1>Q1B!sw'ENS1GO!v|%FiS1Hf1Q12O2f1n010!s#$2!x%%I!wU&HDS1J!sV$HbS1KQ1Ig00JAS1Lg00J_S1MO1O2Q1I!sg1g00KDQ1!s-$fO2S1NO4!t_$<!tY'M5S1OO2!s;'DQ1EQ1Fg00NPS1P!u3'Df8g00OkS1Q!tS$QES1RQ1I!us-RWS1S!sP'S5S1TO2!sE'!s='TGS1U!t;&1Q!vJ$U^S1Vg00W;S1Wg00XSS1X!uU%YlS1Y!w$&JQ1JO4S1ZO1S1[!s8$!tW$ZNS1\g00[iS1]g00]IS1^Q1[!sF$!s'/[!v71Q1Z!s7-100!vY1100!sV01O1S1_O1!tG&Q!xn2KQ1_Q1LQ!wL'!w+$!sI1_Q!uB&O4!t601!sO3I!sO:0!s]1i201xi211si226bstaten20011!uV$121!s%$!|z$O1i232HApB1123f0!|j;!tY'9f1f0O4!|w'9!}]%>Q1?f1Q!{p%`!s3&!{+$S1a!xA$=f=!}D$=Q11f0Q1Hf4!{=%4i241bn01124!wH'O1O1f0f9g00^fS1bQ10Q13f;O1Q10f=f0O1i251zpB0125!~F$f3!{r$_DS1cf3f;f1O3O6!s}1pB2124f;!tW+Q1aQ1Hf2!tX$S1df2!tV5!}Z-?f2!uY$!s0&!uV$Q1Hf3!u@%3!sc1!s\$1!vh+f!x0$7f1O1O3S1eQ!uM+!{q$0f@f0O1!uH&3Q13f!tK$cf1f2f0O3O6i262Hy!sH$6i271!s1%7!t3$ef?!sY&O1!#7u$!x?$7f0!x0'!#4>,<!uD&4Q!#4x&4!uN$O2S1fQ!#4n5!~Z+!t/%!{N&Kf1!{?,!#4M2Q!#3U04Q!#3P5Q!#3K-<Q1QO2Q1Rf!w;-S!s@&!#361<Q!#31/Q1VQ1WQ1Xf1Q!~t4gO1S1h!u'+\Q1]Q1^Q1h!~e4h!u83g!s71!uY3!~d5i!~d?i!~dBi!~dI!uZ,!~c>00!y{$jQ1f!}4%!~/4!x}/f0!xcA3!xc03!u>,S1k!{\$!v3-!xf26!xfD>!xf+3!xf2>!xf4>!xf;3!xf5lO1S1m!xf5m!xf4m!u83l!xf23!xfCn!v?+S1o!xi6n!xiBn!xi;S1p!xl2!u`+O4S1q!xoAO!#B$+f0!x=,2!t|-r!y5B!y,5f0Q1Kf4!~X-4!xp6!tK'4!tK'b!#5\%!s>$6!t>%f0!sI+i281ppB0128g00`KS1s!sW,O2S1t!tk$kO1g00`eS1u!zF/O6!u7Jk!tk0!v8$eQ1t!sdHf3!sc6!#8A,1!#9W&!vkNQ1rQ1Kf2!vl-2!vl>2!u#&?f5!|f$S1v!~=J!}6=?!}6$S1wQ1Rf4O!}91?!}94?!}9;4!}95xO1S1yO!}94y!}94y!uk3x!}924!}9Cz!#6y>z!}62S1{!sL3z!|f/|!}<1!xv24!#7#:!{[4o!wdJ!u#4!wf-@!#5v'5!wc2@!wc&S1}!sU0!wf95!wf5~O1S20!wf420!wf320!wf3~!wf25!s61S21!wi422!#5\@22!#5\:!vv'5!vv'w!vvB!vn;f0Q1Rf6!vf2A!{K4A!vc$S23!vf66!vf424O1S25!vf55!vf4!vE2Q2!{>2S26f6!{QB27!vf2!#RS0!#6j+!um$!yM$O1S28O1S29!#6z1!sY$!#6u$S2:!s`-!s]+;Q!s>-!zA$2:Q!#7C'5!tS$2;g00an!s4$6Q29g00cIS2<!sm+O6S2=!s~$KQ28!#>~,2>O1Q1u!s;0!#7sJ2>!ut05!#5r%}!y2^!xn'B!|S;7!xk5?O1S2@!xk&S2A!xn-@!xn4@!x]3BQ2?!|Y27!s61O1S2C!x`:7!x`&!zg&!uk`!u[,8!u[5DO1S2E!{H5E!ul&F!s-&G!s-&HQ2E!{Q3D!uN5I!uN:8!uN'A!uN^!#9e'!uK$9!uK3O1S2J!wg4J!ts5K!ts:9!|}62HO1S2LO1S2M!|y29!|y/N!s\,!sY%OQ!s:0GO1S2P!s:1FO1S2Q!s:1EO1S2R!s:1!wr$S!s:/f8O1!s6$s!s6,O2Q2Sg00diS2T!xa5O6Q2Rg00fK!sw$O6S2UQ2Qg00gh!xe'O6Q2Pg00i1Q!xo&O6Q2Og00j:Q!xy&O6Q2MQ2<!u]$O6S2V!~e'L!~e/WO!~e%L!~eVW!yQ5e!w[1!vD$XO1S2Y!v5,!vU%2UQ2Y!tn$E!tn%Z!tn'X!tn/[!tn&X!tnV[!tn6!#De%1!#:~$!#DeO!{K$2BO1S2\!~u?!uz2?O1S2]O1S2^!zW28!zW/_!y_-!sY$`Q!s:-f7O1!s6$s!s6,O2Q2`Q2T!#5r4O6Q2^!vz$?!vz%a!vz']!vz/b!vz&]!vzVb!un6!vzd6O1S2c!#<S>!vz0!s9$1S2d!vv27!vv/!sX,f6O1Q2e!vb,6!vb%dQ2<!s2$6S2f!vG&!t'%!vK/g!vK%!s?3!vOLg!uC6!vOd!uu$h!vO:5!t2U{!#Go/e!#CvQ2!zG+!#AQ42!sjK8!sj5!#?GW2C!so5!#=LX2I!sp5!#;nX2K!sp5!#:k&2V!sjJL!t\:eQ2Z!siJX!si;!zO]2\!w5:eQ2a!siJ]!si;!te^c!zQ:eQ2f!|yJ!~P&!sm9!ti^h!{P;!szP|!}i1!sbPp!sb'!#Z-Dq!sQ1!t50!#YtB!#XQ$v!s/'!#XZ6=!#Sr'!#Ou,S!s@&!#P21=!#JB:2!#Ge4iO1S2jO!#Ge3j!#EV3j!#G\2i!#J<12!#P+Bk!#XW=2k!#7K1!x{3k!x{,!#T10!sO1f!#TY:!#XQ'2!xuG!v0$!#ox%eO2i291K!sK$9!s+$0i2:2NX!s2$:!#ql%!xA7!#t'&@O2Q1`!un5!wh+!x^%!s5%aQ!#rM%!vk-S2l!#i`-Q2l!vM-2!#g<1!v^&!#i_&1!#i_C9!ys'Q2l!yt29!yt49!yt:!tb$!yu3mO1S2n!yu5n!yu4n!yu3m!x,1!u\1!#{062o!yv?o!yvBo!yvI!u\-!#{0@O3O1O1epB0123i2;2bs!s2$;i2<1a!s1$<f1f0O2i2=1d!#{K%801!#{K$=124f1O!zX%8!s+$3f4!z#4g00kD!$,u+O1ei2>1N!t,$>i2?2PF!s2$?i2@5flush!s5$@i2A1t!s1$Ai2B1P!s1$Bo").
 Qed.
 
 Lemma tail_ni : forall t f, ds_status t <> INIT_STATE -> ds_status (fst (core_tail t f)) <> INIT_STATE.

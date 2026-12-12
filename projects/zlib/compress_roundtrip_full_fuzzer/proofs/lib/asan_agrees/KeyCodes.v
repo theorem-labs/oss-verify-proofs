@@ -31,12 +31,12 @@
     (every CODES symbol is < 19 < 20). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Bits Huff Inftrees ItGTblRev ItGTblGeom ItGTblSortWin
-  InftreesBridge ItGTblCover ItGSubCover Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import ZReproQ6K ZReproQ6M.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin
+  plain_halts.Spec.PngModel.InftreesBridge plain_halts.Spec.PngModel.ItGTblCover asan_agrees.Spec.PngModel.ItGSubCover plain_halts.Spec.PngModel.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZReproQ6K plain_halts.ZReproQ6M.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import GtCodesBridge.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import KeyTie KeyRank KeyBits KeyClass KeyStep.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.KeyTie plain_halts.KeyRank plain_halts.KeyBits asan_agrees.KeyClass asan_agrees.KeyStep.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

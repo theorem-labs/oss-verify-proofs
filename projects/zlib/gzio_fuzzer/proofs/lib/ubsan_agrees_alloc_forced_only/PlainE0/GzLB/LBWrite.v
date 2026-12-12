@@ -23,6 +23,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainE
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzW Require DInstance.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzDP Require DP_Bridge.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainE0.GzLB Require Import LBLogicS LBDrv LBInst LBBase LBHandle.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_LBWrite () := KReplay.lz_vm "##f;I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only2Gz6GzDefs4gzst00C!s~i6GzInst4GzSt4gptrC:!s~h7PlainE0!t-&9GzModelsL3GDS!vr<4list00!sF,7Numbers7BinNums1Z!sD/!sd3prod00!u8r4GzLB8LBLogicS7mspecLSI!wEu3GSt!u4uSpec6LB_Raw7LBUDGET!v_<6option00C;!vau7LBWrite3LBW2LIC!{~l7Gz!t#$<gz_wbuf_loop!t,j!v]$5Monad1M!yozHandle4gops!#3T;3fst!{>~cS<!{>&_munr!wbm5GzOps4gunrK!#6G?1!~4=bool00C56Stdlib6ZArith6BinInt1Z3eqbC!#6cr5s_ain!s}t6g_strmK!#56>1!tDt7set_srcK!uEuz_src01!wc=min!sC=sub!w%xize!tC=add!tCuin_off!x$ypos!{Fux!s}x3g_x!u{y!}Dw!t#$in!zBu4lput!y{ub_data!t|ug_!v{v4lsubI4ELinuxProcessSemantics?!s<25State5Model!#?d~!#?d$6LI_upd!#:/15Logic2eq!#7$u6g_sel!~~u5b_ptr!s}ug_o!{#wg_mode!s~wpath!u}wmsg!#C|~e3zbl!#7+ts_z!v'werr!x&wwan!z&u8g_direct!#Gy+7Classes?Relation!s6&;reflexivityC!~r73iff!smE=iff_R!sq&eI!#3c:0!#Ugv_z00K!s~y!#5cj!#M`,4mretK!#Tt@1K!#Q[B2!tgu5mbin!#DLm!#QP&7gz_comp!{Lt:Z_NO_FLUSH!#Jr?3!sD=8positive!sK/!w9:1!{l,5Lists7ListDef5skip!#I_<6to_na!#Qw~cS;!#Qw&re!#S0~!#S0,!yB$!uI~!uI,pre!#AJ~3LBW:!za&_LS!zdm!#UT&ret!s{s5gbind!#VR@2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -285,21 +287,7 @@ Qed.
 Lemma gz_wbuf_loop_LS : forall n (g : G) buf len Y,
   mLS (LI g Y) (gz_wbuf_loop gops gfuel n g buf len) (fun p => LI (fst p) Y).
 Proof.
-  induction n as [|n IH]; intros g buf len Y; cbn [gz_wbuf_loop]; gzr; [apply mspecLS_munr|].
-  cbv zeta.
-  set (g1 := if s_ain (g_strm g) =? 0 then set_src (SrcIn 0) g else g).
-  set (copy := Z.min (g_size g1 - (in_off g1 + s_ain (g_strm g1))) len).
-  set (g2 := set_pos (x_pos (g_x g1) + copy)
-               (set_ain (s_ain (g_strm g1) + copy)
-                  (set_inb (lput (b_data (g_in g1)) (in_off g1 + s_ain (g_strm g1)) (lsub buf 0 copy)) g1))).
-  assert (L2 : forall s mo, LI g Y s mo -> LI g2 Y s mo).
-  { intros s mo H. assert (H1 : LI g1 Y s mo) by (unfold g1; destruct (s_ain (g_strm g) =? 0); li_upd H).
-    unfold g2. li_upd H1. }
-  destruct (len - copy =? 0); [apply mspecLS_ret; intros s mo H; exact (L2 s mo H)|].
-  eapply mspecLS_bind; [eapply mspecLS_pre; [exact (gz_comp_LS g2 Z_NO_FLUSH Y)| exact L2]|].
-  intros [g3 r3]. cbv beta iota. cbn [fst].
-  destruct (r3 =? -1); [apply mspecLS_ret; intros s mo H; exact H|].
-  exact (IH g3 (skipn (Z.to_nat copy) buf) (len - copy) Y).
+  ltac2:(KReplay.run1z (kr_t_LBWrite ()) [] "##nap%1p%2p'2g0000S10g000OQ!s-$!s'$2HS11g003`S12p,4ISofQ11O1O3S13g005DS14g005dS15O1Q15Q!s6$6BS16Q11Q15O2O1S17g006bS18g008GS19g009`S1:Q16Q!sq$;CS1;Q15O1O2S1<g00;eS1=f3f0O2S1>g00=HS1?g00>gS1@Q19O1!t1$!th0g00@;p,4CE__!s>&p,:i_init2_ofp,<i_inflate_!sB&reset!s3$8i_end!s1$9vsnprintfO7S1Ap,5gfuelf4f3f2f1O:Q1<Q1=g00A]S1BQ13Q!u6&f0O3S1Cf1O2i201ppB0120S1DO6i211YpB1121i223len!s3$2i233buf!s3$3i241g!s1$4S1Ei251n!si$5!t2$4Q!w0+7g00B:Q19Q1!t\%>Q1DO5Q18!s:/g00CdQ!vO<Q1AQ1<O6Q1DO6e!sb2Q1?!s`@!v4'g00E9!v7,DO6e!u%$1!s+$2!s+$3!s+$4Q10Q1E!uA7EXS1F!x{%F8S1Gg00FUS1H!xP5GlS1I!t_5f3O4O3g00IDS1JO2g00IbS1K!y<8K;S1LQ1J!s]$5f3n010!s#$2!{s%M!tX%LUS1Ng00M2S1Og00MOS1P!tI60O4g00NgS1Qg00ODS1R!sL9Q!uG4Q!uB80O4O3O2O2S1Sf2O2Q15g00P\S1T!wQ7Qg00R5S1Ug00SLS1V!sy61O4!t#$2S1Wg00TaS1X!sr8!trK1O4O3S1Y!sz%Zg00V:S1[!w68WSS1\g00XiS1]Q11g00ZAS1^!s}:2S1_!tX$R!sG9Q1YO2S1`g00[WS1af4Q1Jf0O3O3f1O5O5O!|=%9g00\mS1bQ1=f8f5f!vx$S1cQ1G!u]K9O4O3Q1JO2Q1F!s%'3f0Q!yq7Q!yl';O5f;!yl1!t`$NQ1Sf:!x?$Q!x:9WQ!w^9ZQ!vz7Q1\Q1_Q1`Q1af<!u|9=!u%&3!u%A>O5f>!u%1f;f7f6O4i262g2pB2126i274copy!s4$7i282g1!s2$8!v2C:!t^&!uz$9O2S1d!u}x;!u}4S1e!~/%]cS1ff=!tvA=O5f:f6f5g00_JS1g!zo%_dS1h!y76=!zo%iQ1g!uE$P!sJ=j!sJ$;!s:$g00a<S1k!sT$^!sZ;O2S1l!s\-Q!sW$g00bSS1m!s\?n!t^%g00cjS1o!tc=p!sO$!#=G$4!#<r'qg00eBS1r!s_=s!tf'qO1S1tg00fZS1u!sW=v!sW$7g00h1S1w!sI&p,3iblg00iRS1x!w[4I!sv:3S1yO3O2S1z!u`+jgS1{!tN=|!sO+l>S1}!sO=~!sO+mVS20!sO<21g00o0S22p-0g00o^S23g0107S24g010gS25g011A!sf2O2S26Q1yg012Y!sB67O3O4S28f4OB!},%!|}%!|w&:!|V$!|L%e!s2$ff=f=!zt%Q1iQ1jQ1lQ1nQ1pQ1sQ1vQ1zQ1|Q1~Q21Q!s~;i291bn011290102010!~8%9Q1=f5f6f2f1O4S29eQ29Q1ff6!}s:QQ1UQ!#9|76O4O1f5O2Q!#9ta6O4S2:O3S2;!su%!~t;]!|o<!si$<O2!#9`;6O4Q2;O2Q1af9Q1Jf5O3O3f6!#3[$f7f3f2!y@$1Q!~x86O4O2!~u?!sG,!~</Q2<O2!s>7!~O8!sj$!t5,o!t5@qQ!~/8!sG,tQ!}w8!sG,7Q!}o2Q!}j5!w^%=O3!te,{!v=C}!sGB!}<8!sG%!}4$Q23Q24Q25Q26Q2=Q!|Q%f0OBQ1=f4!ws%O4ei2:2H!{=%:i2;1HpB012;i2<2mo!s2$<i2=1s!s1$=Q19Q1bQ1cQ1=f3!{h'pB1000pB112<!s+$=Q1GQ1Of5!#C2$!#>j,!#Gw-=f9f6!sA&@!s>$<O2S2>f0g0141S2?!s;%g015HS2@!#Jt-3g015hS2A!#7G$4O3g016JS2B!sZ$6!sR$5O2S2C!sh%7bS2D!#I5G!t&$9<S2EO8Q2C!ss+Q2>f0Q1FQ2>Q1G!ts$:Xg01;6!#4R$FQ!u#'Q!tz11g01;[S2G!xG$Of:f7O2S2HO2!#B%$!#JtHf>!so$<=S2IQ15g01<[S2Jf7O1f;O3Q2HO:!#@<0i2>2x0i2?2g3i2@1rn200112>00012112?12@S2Ki2A1x!xN$AO5!si01!wn%Q1Cf7O!#L#$0O6!uq$=;S2L!x;,!uh12Q!w_+!#E@%O2S2M!st,6!st'S2N!yj'=f:f7!#Eh$f4f2!s0$!#M=$;!zF%!zA%O7g01>d!tI&!xM$Q!xHK2Q2EO8S2O!xF;!x3>Q!x-+!zt$S2P!x-R=f1Q!x%$Q2Jf6O1f:O3Q2P!w|3!wk7!wc%Q2M!u-$=Q!#Sh%5f0O3S2Q!vm/RQ2Ng01@N!v?,2OQ1=f2f5O2!si$Rg01B7!v'$f5O3f1O9!v-0!}[1Q2Qf7O2Q2K!x,,8!x{/!vd'F!~B93f<!~B%!w,$!v|:3!v|,=f:O2S2S!v|RAf3!v|,:O1f>O3Q2S!v|3!u:,=!u:0!{2@!ti'<f9O2S2TO2!{>%2f;O2!sx,<!sx'!{8,4f=!{8&0!{07f?f2!u+,9O1f=O3Q2Tf;O4!#?^/0!#?^&!wa1!xv'!u%'!#O7%O3!#Mi$!{9M;f8O2S2U!w;R?!{9/8O1f<O3Q2U!w;=;!w;,S2VeQ2Vei2B2r!~F%B!s+$?!u;$2i2C1z!{s&001!{s%412Ci2D1a!sP$DO;!#B|6i2E2L!#N\$E!#C[4!#Zs3!#7w%Q1Of1Q1NQ1O!#@'7Q1MO4!#AQ:!sC&!#C1G!sR$O3S2WO2S2XO2f1O2S2Y!#;p%S2Z!ww:!#E3R!t7%1Q!t%%!#E592W!sF&!#D^S!t,%2Q2XQ1af2Q1JQ2YO3O3Q1M!#Pu%2[!#8W+S2\O3Q!#=6$!#7\OQ2[!#7]%]!#7]_4!xK@F!s\$GQ2;!#@>%!#Rp>6O5f6!#^b12^!y5>!sC%!y5I2^!#^'&f4O2S2_O2S2`O2O4S2a!}SN8!}S-Q2_O1f5O3Q2`O:S2b!u3-101!#9j<!#>O/101!#dG9!wL%Zg01CbS2c!#e7BQ2\O7g01E7!sPA!y>&!xf@!t;FaO7Q!uiN9!uiH!#g2J1FMf5O1!#g6Hi2F2I!#HQ$F!s+$5f0O4!s0%o").
 Qed.
 
 Lemma gz_wdir_loop_LS : forall n (g : G) len Y,

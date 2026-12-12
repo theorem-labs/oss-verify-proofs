@@ -29,7 +29,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Local Open Scope Z_scope.
 
 (** The distance's extra-bit pulls stay inside the bytes the position budget allows. *)
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Local Ltac sp_c1 :=
   repeat match goal with
          | H : _ \/ _ |- _ => clear H

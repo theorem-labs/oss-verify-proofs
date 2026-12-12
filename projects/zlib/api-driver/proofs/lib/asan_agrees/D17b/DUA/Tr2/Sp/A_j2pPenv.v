@@ -15,6 +15,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require C
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowA ShadowWrA LayoutA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require Import DAImg.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common Require F_fmt_fp_lib.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require PenvA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pPenv () := KReplay.lz_vm "##,>K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!tD=prod00!sF,7Numbers7BinNums1Z!sD/!sd3list00C<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp9A_j2pPenv6str_okC!tB+!uE%7ListDef6firstn!vE<3nat02!sEA1!t';5skipnC!sc13Nat3mulC;!u\a5PenvA<A_SPINE_STRS".
 Local Notation zb := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.F_fmt_fp_lib.zb.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import A_j2pBase A_j2pStk A_j2pShd A_j2pImg A_j2pKb A_j2pExit.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -59,21 +61,28 @@ Proof.
         replace (c * i + c)%nat with (c * S i)%nat by lia. exact H.
 Qed.
 Lemma str_ok_ck0 : forallb str_ok (firstn 10 (skipn (10 * 0) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%0p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060S15O1!s$5S16g006O!sp%6mQ16Q15!t[$7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck1 : forallb str_ok (firstn 10 (skipn (10 * 1) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%5p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060S15O1!s$5S16g006O!sp%6mQ16!s[$5O!t`%7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck2 : forallb str_ok (firstn 10 (skipn (10 * 2) PenvA.A_SPINE_STRS)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma str_ok_ck3 : forallb str_ok (firstn 10 (skipn (10 * 3) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%0p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060O1O1O1S15!s/%!s$'S16g006O!sp%6mQ16Q15!t[$7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck4 : forallb str_ok (firstn 10 (skipn (10 * 4) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%0p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060O1!s$%S15!s1'!s5%6g006O!sp%6mQ16Q15!t[$7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck5 : forallb str_ok (firstn 10 (skipn (10 * 5) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%0p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060O1!s$'S15!s3/6g006O!sp%6mQ16Q15!t[$7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck6 : forallb str_ok (firstn 10 (skipn (10 * 6) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%0p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060O1!s$,S15!s1,6g006O!sp%6mQ16Q15!t[$7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck7 : forallb str_ok (firstn 10 (skipn (10 * 7) PenvA.A_SPINE_STRS)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##%0p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%=g0060O1!s$/S15!s/'6g006O!sp%6mQ16Q15!t[$7DO3O3O3Q11O3do").
+Qed.
 Lemma str_ok_ck8 : forallb str_ok (firstn 10 (skipn (10 * 8) PenvA.A_SPINE_STRS)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma str_ok_all : forallb str_ok PenvA.A_SPINE_STRS = true.

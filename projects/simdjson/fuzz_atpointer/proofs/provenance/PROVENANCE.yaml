@@ -215,6 +215,9 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name a file of the fuzz target simdjson/fuzz_dump
+    (projects/simdjson/fuzz_dump/proofs/) in some other way than that'
 flags:
   note: as written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends
     -O3 -DNDEBUG), see the pin and recipes.sh

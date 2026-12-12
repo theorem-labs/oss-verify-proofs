@@ -14,16 +14,16 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelCallC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState DeflateLz Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP Require DP_Model.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.GzDP.DP_Model.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefs BrTopDefs DZHeader DStKit DStWin.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefs MLz MFill3.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
-Module RDP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.DeflateParams.
+Module RDP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.DeflateParams.
 (* kitfix4 alias stage: Module DPM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP.DP_Model expanded *)
 
 (* ------------------------------------------------------------------------- *)
@@ -31,9 +31,9 @@ Module RDP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agre
 (* ------------------------------------------------------------------------- *)
 
 Lemma cfunc_dfn : forall a b,
-  (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP.DP_Model.cfunc_id a =? OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP.DP_Model.cfunc_id b) = RDP.dfn_eqb (RC.cfg_func a) (RC.cfg_func b).
+  (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDP.DP_Model.cfunc_id a =? OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDP.DP_Model.cfunc_id b) = RDP.dfn_eqb (RC.cfg_func a) (RC.cfg_func b).
 Proof.
-  intros a b. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP.DP_Model.cfunc_id, RC.cfg_func.
+  intros a b. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDP.DP_Model.cfunc_id, RC.cfg_func.
   destruct (a =? 0), (b =? 0), (a <=? 3), (b <=? 3); reflexivity.
 Qed.
 
@@ -148,10 +148,10 @@ Qed.
 
 (** S5's part of deflateParams after the flush (DP_Model's [None] arm). *)
 Definition s5_params_set (s : DS.deflate_state) (lv sg : Z) : DS.deflate_state :=
-  DS.set_strategy (if negb (DS.ds_level s =? lv) then OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP.DP_Model.dparams_set_level s lv else s) sg.
+  DS.set_strategy (if negb (DS.ds_level s =? lv) then OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDP.DP_Model.dparams_set_level s lv else s) sg.
 
 Lemma dparams_set_level_eq : forall s lv,
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDP.DP_Model.dparams_set_level s lv
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDP.DP_Model.dparams_set_level s lv
   = s5_set_cfg (if (DS.ds_level s =? 0) && negb (DS.ds_matches s =? 0)
                 then DS.set_matches (if DS.ds_matches s =? 1 then DL.slide_hash s else DL.clear_hash s) 0
                 else s) lv.

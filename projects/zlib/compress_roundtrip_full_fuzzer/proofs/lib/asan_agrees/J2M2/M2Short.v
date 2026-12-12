@@ -13,15 +13,15 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwArmPre SwStep SwDrain SwLoop SwPend
-  ZRTreeState ZREvSnap RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1Fold M1Frame M1After.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import
-  M2Ledger M2Reset M2Pend M2Bits M2Inv M2Frame M2Side M2Fill M2Open M2Small M2Reach.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwEv plain_halts.SwArmPre plain_halts.SwStep plain_halts.SwDrain plain_halts.SwLoop plain_halts.SwPend
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Fold asan_agrees.J2M1.M1Frame asan_agrees.J2M1.M1After.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M2.M2Ledger plain_halts.J2M2.M2Reset plain_halts.J2M2.M2Pend plain_halts.J2M2.M2Bits plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2Frame plain_halts.J2M2.M2Side plain_halts.J2M2.M2Fill asan_agrees.J2M2.M2Open plain_halts.J2M2.M2Small plain_halts.J2M2.M2Reach.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

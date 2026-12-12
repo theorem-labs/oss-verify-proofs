@@ -6,12 +6,15 @@
                                                   
 (* kreplay: replayed numerals moved to the unpatched link *)
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/gzio_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Lib Require Import ImageA.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanAcct.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import Layout. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import Shadow. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import RT_iface. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import R_sizeclass. From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import R_prim_defs R_depot_defs R_fs_defs R_unwind_chain.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RT_state () := KReplay.lz_vm "##ERI99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1B8RT_state4rtsA00I47Corelib7Numbers7BinNums1Z00C!tJy6pot_okC56Stdlib6ZArith6BinInt1Z2le!sB<3mul!teuiface4MEMK!t&z:MCOST_PRIMK!w9+4Init5Logic2eq01!w5{rt_pot!t+z8chargeΣI!uN;0C!s@76eq_ind!xW=add!u%o2AS8AsanAcct7A_bytes!v1z2aw!uM=sub!xV{credi!xV{7CREDIT0!z}29Datatypes4list02I4!up&9micromega:ZM!s1';!v,%!te$00K!sRM2!sR6=Ring!sU+5Psatz06!sOK2!u@<3nat!sEC1!u2N1!vRB1I!sFA!vF76VarMap1t03!sD@2!sD@1I!sD?!tF75Tauto8GFormula08I!w5C7!sQ'0C!su;5eKind!u|=uni!t\?4kind!wX8!t|34K!t|L!su77EnvRing5PExpr05!sIE!xi-!#<O52!sD=8positive!sKI3!tYE!snH1!v?D3Op203K!wrA!{X=6option!zV8!u#2!uJF4!yi<8B!x7&!sH6!}^-CZ!sT$Checker_sou!zF?bool0!#5X=!sF$1!t@A=!t@0C!}6<4find!yT@!#>nz8pot_room".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -484,10 +487,7 @@ Qed.
 
 Lemma pot_room_charge : forall Σ k, pot_ok Σ -> MEMK * MCOST_PRIM <= k -> pot_room (chargeΣ Σ k).
 Proof.
-intros Σ k Hp Hk. unfold pot_room.
-change (aw (chargeΣ Σ k)) with (aw Σ). change (credit (chargeΣ Σ k)) with (credit Σ - k).
-replace (rt_pot (chargeΣ Σ k)) with (rt_pot Σ) by reflexivity.
-unfold pot_ok in Hp. unfold MEMK in *. lia.
+ltac2:(KReplay.run1z (kr_t_RT_state ()) [] "##98p%1p'2g0000g001NS1!s-$lf1O1g003JS1!s-$fS12g004CS13g005_S14O2f1O2g007AS15Q!s`$7[S16g0099S17f3f2O2S18O1S19!sQ$:YS1:Q10Q16f3O1Q19O3g00;3!s:&4O1!s0$1g00;OS1;Q12Q13Q1;Q1;g00;lS1<g00=LS1=f5O1O1S1>f0O2Q14O2!t2$>fS1?g00?CS1@f5O1f!s@'@aS1AO2i201zpB0120!t;$!s%0g00B@g00B`S1Bg00CLg00D8S1C!sC%DaS1D!s1%EJS1EQ1Eg00EiS1FO1O1O2Q!sP$Q!sK$Q1EQ!s>$2!s6'FO2O3!uj$FH!tb$G4Q1BO1!s9$GT!s2$g00H4S1G!sW$G!t:%HRS1HQ10f4O2f2Q!s2%6O2O4f1!sK%!s:&5O2f3g00I0Q10O1O4O4g00IN!s4$g00IlS1Ig00JPS1J!s;'K;S1Kg00KZS1LQ1Lg00L:S1Mg00LZS1NQ!sQ&Q1KQ!sG$Q!sB$M>S1O!tn%MiS1P!s1%NL!s-&og00OMS1QQ!s%1g00P2S1R!x+%S!vU$!s$$S1TO2S1Ug00PWS1V!sn%Q:S1WQ!sU$2S1X!vH$Q_S1YQ!sH$Q1W!s}$!su$O2S1Z!uh$RFS1[O7g00RfS1\Q1LO1Q1I!u@7Q!uW9Q!uR'SHS1]!t8$P!s+$UQ!s5&!tM%RO2!s1'!tU&2O3S1^O3!s='SO2S1_O3Q!u&,QQ!uJ'!u&$`O4Q1[O7Q!tx+!ta>Q!t\9^Q1X!yr&Sk!s8$_Q1ZO3!tF&!t1'O8O8g00T!t/-M!zH$U0f0f2Q15g00UbS1ag00VBS1bO2Q1:Q!s6%bf0f2O2Q1bO3dg00WN!vB%Wmf1O3O4i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3i244__x1!}D$4i254__x2!s4$5i264__x3!s4$6i274__x4!s4$7i284__x5!s4$8i294__x6!s4$9!uq$!s%21Q12Q1Tf2O2f4O2!s7$!#3b$TQ1;f1f2O!sA&f6!sE4Q1;f2f3!sF%O2Q1?f5!}2$2f7O2pB1000!s++124!s+$5!s+$6!s+$7!s+$8!s+$9f0Q1Af4Q!#4J$Q14Q16!s0%>!t4$8i2:7__arith!vC$:!t]-!#5`%Q1<Q1=f4O1O1!#65%!#5X'Q1?Q1@f4O1f3!s6%AO2eQ16Q17f4!s:$1f0O6i2;1H!t/$;g00XKQ18O1ei2<2Hk!vg$<i2=2Hp!s2$=i2>1!s=%>i2?2Σ!s2$?o").
 Qed.
 
 Lemma rt_wf0_charge : forall Σ k, rt_wf0 Σ -> 0 <= k <= credit Σ -> rt_wf0 (chargeΣ Σ k).

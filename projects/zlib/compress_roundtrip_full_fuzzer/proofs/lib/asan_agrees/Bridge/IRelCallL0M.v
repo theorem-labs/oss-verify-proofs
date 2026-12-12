@@ -24,10 +24,10 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import B1Coro3Kit.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState DeflateLz Deflate DeflateSafe DeflateBlk CompressModel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields BrFlush IRelCall IRelCallC
-  IRelCallE IRelCallH IRelCallB IRelCallF IRelCallT IRelCallR2 IRelCallM5R IRelCallM5P IRelCallM5D IRelCallM5T
-  IRelCallL0 IRelCallL0K IRelCallL0H IRelCallL0T IRelParamsC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields asan_agrees.Bridge.BrFlush asan_agrees.Bridge.IRelCall asan_agrees.Bridge.IRelCallC
+  asan_agrees.Bridge.IRelCallE asan_agrees.Bridge.IRelCallH asan_agrees.Bridge.IRelCallB asan_agrees.Bridge.IRelCallF asan_agrees.Bridge.IRelCallT asan_agrees.Bridge.IRelCallR2 asan_agrees.Bridge.IRelCallM5R asan_agrees.Bridge.IRelCallM5P asan_agrees.Bridge.IRelCallM5D asan_agrees.Bridge.IRelCallM5T
+  asan_agrees.Bridge.IRelCallL0 asan_agrees.Bridge.IRelCallL0K asan_agrees.Bridge.IRelCallL0H asan_agrees.Bridge.IRelCallL0T asan_agrees.Bridge.IRelParamsC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefs BrDFlush BrTopDefs DZHeader DStKit
   DStRt0 DStoredL0 DTrStored DSt5L0 DStoredL0B.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require BrDeflate BrDeflateGz.

@@ -4,6 +4,8 @@
 From Stdlib Require Import ZArith List.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import PblAProf PblAChk.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_PblACert256 () := KReplay.lz_vm "##+zK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel7PblAChk7chk_all!ta,7Numbers7BinNums1Z01!sD@2!sD=8positive!si?!sK,3!uUl;!uU$ert2565SR256!t%x7tabs256".
 Local Open Scope Z_scope.
 
 Definition SR256 : list Z := [2; 3; 4; 4; 4; 4; 4; 4; 5; 5; 5; 5; 5; 5; 5; 15; 15; 15; 15].
@@ -1472,4 +1474,5 @@ Definition tabs256 : list (list pcert) := [
 ].
 
 Theorem tabs256_ok : chk_all 0 7 15 SR256 tabs256 = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_PblACert256 ()) [] "##$<p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003=g003[S12g0049S13Q13g004^O1O1S14O1Q12Q13Q14O1O1g005Cg006^O5Q11O3do").
+Qed.

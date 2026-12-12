@@ -12,6 +12,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require AddrA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require AsanEmbed.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import AddrEval.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import A_j2pBase A_j2pStk.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pShd () := KReplay.lz_vm "##;OC=9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp8A_j2pShd2JB;j_lit_cellsK47Corelib7Numbers7BinNums1Z02!sD=8positive!sKI1!sKG3C<!u^a5AsanW5ABase?ARELRO_SH_BYTES!tO,4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0!uFc!w~/<lit_bytes_okC:!t#Y2AS=MainFactsAsan>!sH$mem_facts!ua=list01I46Stdlib9micromega:ZM!s1';ZArith!t^$00I!srA0K!sr56VarMap1t!vs/!zV60I!sb?!t$75Tauto8GFormula04!sh6=Ring!uC+7!sQ'0C!su;5eKind!u^=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!|v?1Z!t:F3Op203K!uIA1!v0<8B!tz&C!y?@CZ!sT$Checker_sound!sXA=!sX0C!xm<4findC5!sE&6!zO%6BinInt1Z2le!wt<:comparison!~Q>!sL/2!sLH3C!~}76eq_!yR5!sB%5False!|O4!sC%4True!to4!sB/1!t?89!s{$_!v<?3ad!sC=6of_natC!ui;6lengthI45stdpp9bitvector;definitions2bv!u1/!z`4N02!tl=pow".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -126,7 +128,6 @@ Section JB.
   Lemma j_relro_sh : rw_cells asegs m (addr! (AsanEmbed.shad (AddrA.d_configuration_table - 92 * 8)))
     [CB 1024 ABase.ARELRO_SH_BYTES].
   Proof.
-    change 1024%nat with (length ABase.ARELRO_SH_BYTES).
-    apply j_lit_cells; [vm_compute; reflexivity | lia | vm_compute; intro; discriminate].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_A_j2pShd ()) [] "##0-p%1p'2g0000g001KS1!s-$iS11Q!s%-g002NS12Q12!s:'2!s%-1!s;-1!s%Jg0033S13O1O1O1S14!s/'5!s/%!s$QS16g003XS17g0054g005NS18g005nS19O2S1:g006NS1;Q!s>$6hg008AQ16Q17O3Q19O3dg009Yg00:9S1<O1g00:eQ!s0&;Eg00;cS1=!s5$<AQ!s0'_g00=CS1>!s8'=ng00>MS1?Q1?g00>mS1@g00?MQ1=g00@8S1A!s1&[S1BO2g00A9Q!s;$Q16O2O4g00A`O7g00B@Q!t%&Q1@!sQ$Bbf0f2Q1:Q!uD'CTf0f2O2!u=+D@!sq$Bf1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00D_S1CQ1B!t\$f0i237__arith!sI$3Q1;g00E;S1Dg00EaS1Eg00FGS1FO3g00FmQ1DQ1E!s+$Dp-0f0g00GIS1Gg00GfQ1Gi241cn0112400030!s#$i251epB0125g00HBQ1Ff0O6Q!s]$H^Q1Gf0O2i261H!tW$6i271x!sW$7Q1Cg00I=Q!x|$IZg00J:g00JZg00K=Q!y{%Q17O2O1!vg$K[Q10!zO$!zG$!s3$5O1O2O2dO5o").
+Qed.
 End JB.

@@ -15,10 +15,10 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import Base Chunk ZBitsOut Trees Deflate DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require RtParamsFacts RtParamsBs RtParamsBsD RtParamsIns RtParamsInsD RtParamsPl
-  RtParamsLf SwArmPre.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require D4d14 D4d14Twin RtDeflate14 D4dRank D4dCall D4dTot D4dTot3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.RtParamsFacts ubsan_halts.RtParamsBs ubsan_halts.RtParamsBsD ubsan_halts.RtParamsIns ubsan_halts.RtParamsInsD ubsan_halts.RtParamsPl
+  ubsan_halts.RtParamsLf plain_halts.SwArmPre.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.ZL2.D4d14 ubsan_halts.ZL2.D4d14Twin ubsan_halts.ZL2.RtDeflate14 plain_halts.ZL2.D4dRank ubsan_halts.ZL2.D4dCall ubsan_halts.ZL2.D4dTot ubsan_halts.ZL2.D4dTot3.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.M0J Require Import DShiftStmt DShiftA DShiftB DShiftC DShiftD.
 Import ListNotations.
 Unset Lia Cache.

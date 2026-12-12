@@ -18,17 +18,17 @@
     m2_open0's writer bound, as M3L0Fill; the block now covers the room (at least the room, M3L0Fill.fp_fill_le). *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees CresChain.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwTally SwChain SwInv SwEv SwStep SwPend DfArm RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require G3Stored.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1Fold M1Frame M1Trail M1Init
-  M1L0Session M1L0Dec M1L0Frame M1L0Step M1L0Trip M1L0Loop M1L0Win.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwTally plain_halts.SwChain plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwPend plain_halts.DfArm plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.G3Stored.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Fold asan_agrees.J2M1.M1Frame asan_agrees.J2M1.M1Trail asan_agrees.J2M1.M1Init
+  asan_agrees.J2M1.M1L0Session asan_agrees.J2M1.M1L0Dec asan_agrees.J2M1.M1L0Frame asan_agrees.J2M1.M1L0Step asan_agrees.J2M1.M1L0Trip asan_agrees.J2M1.M1L0Loop asan_agrees.J2M1.M1L0Win.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require M1L0Quiet M1L0QuietW M1L0Fin2.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M3 Require Import M3Gen.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import M2Ledger M2Inv M2Frame M2L0Session M2L0View M2L0Hash
-  M2L0Step M2L0Trip M2L0Loop M2L0Win M2L0Frame M2L0Tail.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M3.M3Gen.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Ledger plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2Frame asan_agrees.J2M2.M2L0Session asan_agrees.J2M2.M2L0View asan_agrees.J2M2.M2L0Hash
+  asan_agrees.J2M2.M2L0Step asan_agrees.J2M2.M2L0Trip asan_agrees.J2M2.M2L0Loop asan_agrees.J2M2.M2L0Win asan_agrees.J2M2.M2L0Frame asan_agrees.J2M2.M2L0Tail.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M3 Require Import M3L0Fill.
 Import ListNotations.
 Unset Lia Cache.

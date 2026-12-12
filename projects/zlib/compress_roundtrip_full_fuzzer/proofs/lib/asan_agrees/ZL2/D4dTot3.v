@@ -8,12 +8,12 @@
     (with D4dRoom's OI).  The headers touch only the checksum; the trailer writes through the queue. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import SwWin SwFill SwEv.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwWin plain_halts.SwFill plain_halts.SwEv.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require M2L0Keep.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import D4dRank D4dTrip D4dStored D4dCall D4dCall2 D4dRoom D4dRoom2
-  D4dRoom3 D4dTot D4dTot2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.D4dRank plain_halts.ZL2.D4dTrip plain_halts.ZL2.D4dStored asan_agrees.ZL2.D4dCall asan_agrees.ZL2.D4dCall2 plain_halts.ZL2.D4dRoom asan_agrees.ZL2.D4dRoom2
+  asan_agrees.ZL2.D4dRoom3 plain_halts.ZL2.D4dTot asan_agrees.ZL2.D4dTot2.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

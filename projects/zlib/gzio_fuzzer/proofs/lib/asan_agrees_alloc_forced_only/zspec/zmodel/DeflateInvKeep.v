@@ -2,8 +2,11 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: comments removed. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/example_flush_fuzzer/proofs/lib/example_flush_fuzzer_ubsan/zspec/zmodel/DeflateInvKeep.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Import ZIface DeflateState Trees DeflateLz.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateInvKeep () := KReplay.lz_vm "##rDI47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only5zspec6zmodel<DeflateState=d!s3%_state00!t>~!t>$7tree_id00!v8,7Numbers7BinNums1Z!sD/!v7$5Logic2eq!s@4!vQ,4prod!sF?list00C!uXu>!uX&InvKeep5kproj!t6v5Trees@build_!vg$loop4K!vJ;1K!z<@1C56Stdlib6ZArith6BinInt1Z3lebK!wf?2!sD=8positive!sKI3C!z0~tate;ds_heap_len!wZ|:pqdownheap!t2|8!u<$set!vP~!vP$7set_Dad!u@|9depth!uA~!uA+8set_Freq!t7~!t7$<set!y}%max!t;~!t;2!{:y!va1SMALLEST!{?~eap_get!#4><sub!#3-~!#3-/max!tW=add!tW~!tW$4Freq!#:d<bool!#:dw!}R0getC!#9M68eq_ind_r!#<5~!#<5$;kp_!#5I}!t<2?k!t7$!|e~!t@3=kp_!#9,~!uX@!#4T~!#4T%8set_Code!yA~!yA-!t<~!t<2<kp_!#:`~!#:`/7set_L!zN~!zN+:!vc&Len!#Df@2!#4K;6option!#Jew!t|23cty!#IC~!#IC&6buf_ok!}U~!}U'cty!wF$pending!#P%;4negb!#:@<eq!#I1@1!zp~!zp$?!u;-_buf!#:I|put_short!t1}bi_windu!#IM|9send_bits!xB<6shiftl!x#~!x#$<STORED_BLOCK!#NzF!yaw6ZIface6wrap16!v1<4lnot!tM}8arr_bli!#8,~!w:$>ds!|:~!t=4:!t=,!t9~!t9$9ds!|I$ow!#6:~!#6:$=cty_!~l~!t>8!~y~!t>8!#3-+!t>~!t>%9kp!x&~!x&1<kp!uQ~!uQ4<kp!x$~!x$4<kp!zW~!#4^'3arrK!#BtB1!ue~!ue&C!#@S1!#5&y!tD28u8a!#7Tz!t925ct_p!#B\<2lt!#i073and00!s]>e!y2}7arr!#R0~!#R0+3u8a!t4~!t4&6ct_win!{UD2!tYv!#C9$?tr_stored_block".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -316,8 +319,7 @@ Qed.
 Hint Rewrite kp_build_tree_loop3 : kp.
 Lemma kp_build_tree_loop4 : forall f s t node, kproj (build_tree_loop4 f s t node) = kproj s.
 Proof.
-  induction f as [|f IH]; intros s t node; cbn [build_tree_loop4]; [reflexivity|].
-  match goal with |- context [if ?c then _ else _] => destruct c end; rewrite ?IH; kp.
+  ltac2:(KReplay.run1z (kr_t_DeflateInvKeep ()) [] "##Amp%1p%2p'2g0000S10g000OQ!s-$10S11g002`S12g004JS13g004hS14g005BQ!sF$5bQ13O1O2S15g006BS16g007jS17f3f2f1f0O4O1Q16f2O1O3i204nodepB1120i211t!s1$1i221s!s1$2S18i231fpB0123Q11Q12Q!tM$9TS19Q15!su'2Q14!s5%Q17g009n!tA6e!sn$0!s+$1!s+$2Q10Q18!t$/:MS1:g00:jS1;g00;Hg00;mS1<O1O1g00<RS1=g00>>S1>g00?bS1?g00ADS1@Q1@g00BlS1Ag00DOS1BQ!sD$F8S1CQ1?Q1CQ!s]$GeS1DQ1?f2g00IRS1Eg00K;S1Ff2Q1=!uL%O3S1Gg00L]S1HQ1=Q1GO1Q1;Q!t\$2O2f1Q1EO3S1IQ1Hg00M:S1JQ1I!sL1S1KQ1JQ1KO1Q!t-%EO2S1LO3S1MQ1H!sC$M!sZ3N!s=$N!sZ$Q1I!s[&OO3S1Pf1f0g00NfS1Qg00OCS1RQ1Pf1Q1LO3Q!s3+OO3O2O4S1Sf0Q!sQ$PhS1TQ13Q!w+$QHS1UQ1SQ1OO2S1VQ!s4&LO2S1WO2Q1WQ1Vn010!s#$2010!tt/3!t2$f0O4!tH$f0O4Q1Ef0!s?%EO!zP$Q1T!s%$!y7+TQ11f0Q17f6Q1>!w[$@!s%$AQ!wu$Q!wp-Q!wk%4Q1EQ1Ff4Q1=f4!wa'XQ!w\&X!w\23!w\&Y!v{'Y!v{3Z!s=$Z!wW%4!vz&[O3S1\!sZ'\!sZ3]!s=$]!wW&Y!s[&^O3S1_f3f2Q1Q!w@$_f3Q1[!wM&!s3$^!wM'`!sL&!wH&!w5$`Q1^O2S1a!s4'[O2S1bO2Q1bQ1a!wC>3Q1^f2O4!t>$f2!wC%!s?&!uv$cf3Q1Qf2!s\-4Q1c!sy1!}X%4O1O3!yk$RkS1d!wr'!weI3!we&3Q1=f!#45%eO3S1f!wh'f!vk/S1gO2S1h!{p%3S1i!w:'i!sM1jO2S1k!s@$kO1S1l!t3&!w?$mO3S1n!s`'n!s`1oO2S1p!s@$pO1S1q!wz$i!sa&rO3S1sf!}u$!wz%sf2Q1m!wz&!s3$rO3O2S1tO4S1u!sO&!w}/uQ1rO2S1v!s4'mO2S1wO2Q1wQ1v!w};S1xO3S1y!t1$f1O4S1z!tJ$!s2%{Q1Ef1O3S1|!v<+}O1S1~!wX$4Q15f0!wv+i241ppB0124S20Q!w},|O1S21Q!s:0{O!s72z!s73yO1S22!s:1u!sK3sO1S23!s:1pO1S24!s:1nO1S25!s:1kO1S26!s:1iO1S27!s:1hO1S28!s:1fO1S29!s:/f3!tj&9!s6,O2Q29g00SIS2:!zV&eO3O6Q28g00U7Q1fQ1gO2O6Q27g00ViS2;Q!zJ+O6Q26g00XYS2<!yG$j!sR%5Q2:Q1kQ1l!y>$O6Q24Q2<Q1nQ1o!sI%3!sI$pQ1q!yT%6Q16g00ZKQ!z&'tO4O1g00\4!s906Q22g00]bQ!z$%x!sc,_QS2=Q!yE-!sf$a9S2>!s<06Q16Q2=Q!yc-O1Q2>!s706Q21!tr$!y|'O6Q1~Q2;Q!z++O6S2?!#=]$f5Q1}f2Q1Qf!z~/2@O4O1f4!sC%2@!v&%?i251bn0112501!{[%pB2125!#>X1bff4O1!#>\Hi262IH!s2$6!#?j$f0O4!s0%o").
 Qed.
 Hint Rewrite kp_build_tree_loop4 : kp.
 Lemma kp_build_tree : forall s t, kproj (build_tree s t) = kproj s.
@@ -775,13 +777,7 @@ Definition buf_ok (s : deflate_state) (buf : option Z) (len : Z) : Prop :=
 
 Lemma cty_tr_stored_block : forall s buf len last, cty s -> buf_ok s buf len -> cty (tr_stored_block s buf len last).
 Proof.
-  intros s buf len last H Hb. unfold tr_stored_block. apply cty_set_pending.
-  set (s1 := put_short (put_short (bi_windup (send_bits s (Z.shiftl STORED_BLOCK 1 + last) 3)) (wrap16 len)) (wrap16 (Z.lnot len))).
-  assert (C1 : cty s1) by (subst s1; ct).
-  assert (W1 : ds_window s1 = ds_window s) by (apply (kp_window s s1); subst s1; kp).
-  destruct (negb (len =? 0)); [| exact C1]. destruct buf as [off|]; [| exact C1].
-  apply cty_set_pending_buf; [exact C1|]. apply u8a_blit; [exact (ct_pb _ C1) | | rewrite W1; exact (ct_win _ H)].
-  intros Hn. rewrite W1. exact (Hb off eq_refl Hn).
+  ltac2:(KReplay.run1z (kr_t_DeflateInvKeep ()) [] "##9^p%1p'2g0010S10g00cES11g004JS12O1Q12Q12g00cgS13f3O1g00eOS14f4f3f2O3g00g8g00PhS15Q!sj$hjS16g00iHS17f3g00ieS18O!sv$!sy%0f4g00jCS19g00l3S1:Q1:g00mVS1;g00o9S1<f6g00NfS1=g010\g011<g00:jS1>g00;mS1?O1O2S1@f3O2S1AQ1>g012iQ!s?$1S1BO3S1CO1S1Dg013NS1Ef4!sZ%FQ1Eg014oS1G!s:$1S1HO2S1Ig015MS1J!uq$170S1KQ1IO1g018_S1L!s3':JS1M!s3$f0f4O6O2Q!u>$Q1;Q1<f5Q1=Q1@f2O2Q1BO3O1Q1Ef3O1O2Q1EQ1G!s2$!tZ$Ni203bufi213offn10112000021112100Q1Nn010!s#$20100S1O!t,$LQ1OO1f3O2Q1N!wF$1<4S1PQ1FQ1HQ1PQ1DQ!uk%g01=dQ1Cg01?Tf6Q1AQ1Bf2O4O2O3O3Q13f0!sL$ADf7f1g00RkS1Qg005B!xH%5bQ12!u$%Rg006BS1S!uf,7!uf&4O2S1T!ui$S1UO1S1VQ1Ef5!s_%WO1S1XQ!sg$4hS1YQ1Rf0Q1Sf8O1O3i221ppB0122S1ZQ1QQ1RQ1SQ1VO1S1[Q!s:0!t'$\!s:/f7O1Q1Zg009TS1]!s;,O2Q1\g01C0f7Q!tl&O6Q1[g01D_!sq$O6Q1Xg01FNS1^Q!u'-O6Q!u^&W!x#&5!yE%_!{:%^!s?$_O2O6O3Q1Yg01H=S1`Q1Mf1O1Q1M!tP$3Q16Q17f6Q!{s'5!s%$3!s+$0f0!|+,9Q19f5Q!zA$Q1Kf5O1Q1L!s,%Mf5!z/$9O6O2f4!yB/0!yB$f4!yA-000O1!t%,4f:f0f8!x\$!t=,1Q19f6!t=,6!t=%!s,$Mf6!t=$:!t=$5!t=5O1i232HbpB1123f8!t6&;g01I[S1aQ12f0O2f9O3g01J=!t7A1f:O6f5g01L3!sH<g01M^f6f5O2g01OFQ18f:O2!xt$!w<$=O1Q1`g01Obg01P=S1bQ18!|4%bQ1=f3f<!sb$PY!tm&O2O2i241a!z:$4f1f2Q1]!vA%O1Q!u=%!sL$f0O3!xA&f5O6i252Hn!s\$5!tO,<!tO'R;f0O1!s{%g01Saf<f8O2!uC'4O6O8O4!sF$3!s+$1f0O1Q14f9g01UJ!tM$f7O3f!sE%3i261oi271z!wQ%6!#3+&700f4O1f2i281bn01128!#34&pB2128i292W1!s2$9i2:2C!s2%:i2;2s!s2%;!y0$g01Ulf5!#82%4O1e!tJ'<1H!s1$<i2=4last!s4$=i2>3le!u|%>!s+$0i2?1s!s1$?o").
 Qed.
 
 Lemma cty_compress_block_sym : forall s lfc ldl dfc ddl sx, cty s -> cty (fst (compress_block_sym s lfc ldl dfc ddl sx)).

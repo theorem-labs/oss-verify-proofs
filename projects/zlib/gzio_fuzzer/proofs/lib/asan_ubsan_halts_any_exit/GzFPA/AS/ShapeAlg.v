@@ -3,12 +3,15 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (rz_munmap covers munmap's errno refusal; rz_mmap and rz_alloc_writes take the place_declined_b premise; write nodes take the access_ok premise; top theorems run over run_segments with the vDSO model and the channel-reader premise). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bndiv/proofs/lib/VCommon/ShapeAlg.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 1 of its 325 lines of code is new or changed and 1192 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzFPA.AS Require Import SimInv ExitSim CatSim MmapSim AllocSim AllocSim2 WallSim.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ShapeAlg () := KReplay.lz_vm "##GpI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes4list00C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit5GzFPA2AS8ShapeAlg4TSetK!tGA1I4ELinuxProcessSemantics?!s<25State5event00!uE25Peano2le!vo/!t>23nat!vK/!sE71C!sE;6length!se25Logic3and01!v`w5t_alt!t$w8wr_index!t'w6t_emit!vk,5Lists7ListDef3mapK!xeW2!sx;6firstn!x+26Specif9proj1_sigI!xk@!yk4!xK,0!tG;5skipn!s_82ex!sy4!t`&3sig!zh4!sB/1!sx9or00C!vWJ3Run9is_prefix!tp:q!uP/!v23appK!tU;1!tUO?!tU+_trans!tA,7Classes9MorphismsNReflexive_partial_app_m!sF&!sa?:respectful!sM-Program6Basics4flip!sD=impl!t1?@r!tl,roper!sS?I!sS,!s]0xy!s\?J!sR,eq_dom!sc,!s]5?Relation!s6&>flip_R!sWNimpl!sW?!tg,?eq!uk&!u;EBpointwise_r!t?'46Std!|O+4List:P!sv%map!st?F!w<3!tO;!uT3EEquivalence!u[?;!sN-E!u1,e!s<,!vhFeq!sWQ8symmetr!u>F<eq_S!sT%ic!vg7<!#5V$_skip!#5\2!}k%8eq_ind_r!#8>v!~?-app_r!~{O>!sb,refl!uT77map_appC8!u1c6CatSimB!t~1mono!#5@;2!s@9ex!#>k3!s@%6!w/%!s\:q01!uX79app_assoc!wew7wr_ful!vz8:!yP&allC5!sE'Arith8PeanoNat3Nat7le!we<9!z4$!sh$!#Dsvt_eq".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Import ListNotations.
@@ -105,25 +108,7 @@ Lemma t_alt_wall : forall (ch : word) (rest : list byte) (T : TSet),
                  (t_emit (map (WriteEv ch) (skipn (proj1_sig i) rest)) T)))
        (t_emit (map (WriteEv ch) rest) T).
 Proof.
-  intros ch rest T HT Hnb tr. split.
-  - intros [[n [Hn1 Hn2]] Hi]. cbn [proj1_sig] in Hi.
-    destruct Hi as [Hp | (tr1 & -> & Hi)].
-    + left. eapply is_prefix_trans; [exact Hp|].
-      rewrite <- (firstn_skipn n rest) at 2. rewrite map_app.
-      apply is_prefix_app_r. apply is_prefix_refl.
-    + destruct Hi as [Hp | (tr2 & -> & Ht)].
-      * left.
-        rewrite <- (firstn_skipn n rest) at 2. rewrite map_app.
-        apply is_prefix_app_mono. exact Hp.
-      * right. exists tr2. split; [|exact Ht].
-        rewrite app_assoc, <- map_app, firstn_skipn. reflexivity.
-  - intros [Hp | (tr' & -> & Ht)].
-    + exists (wr_full rest Hnb). unfold wr_full. cbn [proj1_sig].
-      rewrite firstn_all. left. exact Hp.
-    + exists (wr_full rest Hnb). unfold wr_full. cbn [proj1_sig].
-      rewrite firstn_all, skipn_all. right.
-      exists tr'. split; [reflexivity|].
-      cbn [map]. right. exists tr'. split; [reflexivity | exact Ht].
+  ltac2:(KReplay.run1z_chk (kr_t_ShapeAlg ()) [] "#$1?p%1p%2p'2g0000S10g000SS11g0011S12Q!s%1g001VO1O1O1S13!s/%O1O1g002;S14Q10Q11Q!sA%S15O1S16g002[f0g0044S17g004TS18!s^&5JS19g005dS1:g006CS1;!s@$6bS1<Q15f2O2O2Q14Q18!s?$7BS1=g007]S1>g0097S1?f4O1Q!s,%g00:TS1@g00;oS1AQ15Q18g00<KS1Bf6!sH$=AS1CQ15g00=`S1Dg00>@S1EQ1Eg00>_S1FQ19Q1:Q1;O1f0O2S1GQ19f0Q!td%6O!tf$i201npB0120f0O3S1Hf5O3O4Q1@Q!tI'Q!tD+?:S1I!s;$!sM&f4!sk%11i!sk$1!sk%J!se6f5O4S1Kf4f1O3pB1000!sL35O1f4O4f3!sl%LQ1>Q1?f5!v9%!s,$!sW17O1Q!u}$Q1DQ!us$Q1FQ!u_17O2S1MO2O2!u]/Nf6O3O4S1O!sz8!u[%!sK&f5O2S1P!sg&1!u6/Jg00?XS1Q!tv6OQ1Pf2O3!s\%!t56f6O4S1Rf5f2O3f0Q1?f7!w,$@2!uC;9!w|%!u@%S1S!s|3:!v/F:!sj/!v+%Tf9!v+%U!sw8!v+%!sK&f8O2S1Vf5O3!sS3;O1f:O4S1Wf9f6!vD'f0!tU8;!tU%Q!zg11O2Q19f1!sK&<!sI%!t51>!u[F>!vG1Xg00@NS1Y!sS$Xf2f0O4O3S1Zf=!{U7>!um,!sH&f<O2f9!uj5?O1f>O4S1[f=f:!uj/!uK,3!uK%4!tj&?O2S1\!uN5A!uNFA!uN1]Q!uI&]f5Q1=!tC/5!tC%5!s_&@O2S1^O2f1!uq$!us$_f@!us7A!us,!sH&f?O2f<O3g00@jS1`g00ADS1aQ18f=!sb0B!u:'f6fAO3O4O3Q1Q!#5T&!s-,Fg00B:S1b!s9'f>g00BTS1c!sp$!sy-C!sy+7fB!ze%df0O3!wR5C!u/'!sP'fA!sO$2i223tr'!vT$!yg6CO1fB!sT$>!}?%!uO$>Q1d!ui$C1S1e!s;&?!s_0DO1fCO4S1f!u];Q!uX-@Q!uS5EO1fDO4S1g!uI%fCf0O1!xO&2O2g00CK!tG8!v2&8fCO3S1hO4S1iQ1ff0!tA$6!t:$5Q1h!v0&!sN&jO3S1kfC!uO$DGS1l!u'3p-0i232l2pB1123S1m!u:-O1S1ng00EBS1o!sX-Q!s<%ip-0!s%%g00FGS1pO4S1qO4S1r!v_%O1g00Fe!tC,m!|?%S1sQ!sx,Q1mQ1nQ1rO4S1tg00GRS1uQ1sQ!s4$HHS1v!sR0rQ!s7,!t]$qg00I?!s1$pg00J0!zJ$!zL$!tU%O4S1w!wQ3!vr&9fDO3S1xO4S1yg00JaS1z!t>,yO2Q1g!sb5!w7%x!w7&!sk&{O3S1|O4Q1l!sU%!uf'}!wk$!sz%i241l!w6$4S1~g00KM!t&'b!t|%3S20!v?$!sZ+!xU%O1S21Q1nO4S22!ta+O2S23g00L<!s6,4!tv&g00L[S25Q1}Q20Q1u!s/%g00MN!s1+NF!tN1g00O:!vV&O3O3S26!su&O4fDQ1|g00OkS27Q16Q21g00PV!tl&8Q1|fDf0O6O;O;i255lemma!{G$5g00QES29!z`+g00QfS2:!u\,!|A%i!{e5jO4S2;O3!sQ,a!sE$yf0!#<c%4g00RD!sf&2;Q1ig00Sh!s7%O2O5!s{5kO4g00TcS2<!s@2hQ1jO5O6O2O6O3i262Hp!t4$6f0O1!~\E?!uA+!#4k+2;fB!#4P$!#4I+!#3LKy!#5[8!zI${O4fC!t$/!sL$gfCf@!#58$!t%8B!#4O5G!{|+;fFO3O4!tD9!sM$I!sM/E!tM%!t12C!t16H!t1+<fG!sb$1!t17H!t1+!sM'Ff1!sM5IO1fHO4fGfD!ua%!tK,E!tK6J!tK+>fI!s|$3!tK$!zA5!s[-K!s[+?fJ!s[$4!zF/!t_1L!u-+@fKO3O4S2=fJ!#Av6MO1fLO4S2>fK!#E<+i272tr!x5$7!sX3K!t&+!tW'I!tY%`!#:N%5Q2=!#::F6!u\6M!t'+AfL!u/%?!#:D%K!#:D0!{2$>fK!sk;C!sk-f6!sh$!#<T&6Q2?O3Q!#<O&!sh6N!sh+BfMO3S2@O4S2Af7O3!sN3fM!#?W<!ud-!t36O!t3+CfNO3S2BO4f8O3S2C!sT9fNO4S2D!v-&M!v-3!#<q,2@!vd&!u5&EO3S2FfMO3Q!#<l-!#;8%!#:>&Q1wQ2CQ!#9n,2CO2Q2D!u,5!t4%B!t4&!u6&GO3S2H!#9n%}Q1~Q20Q22Q23Q!#8Y$OO1Q!#8T'!#7u$OO1O4fNQ2HQ!#7p&Q28Q2HfN!#7f&!#7]$Q!#7X$!uG$!|852A!x-42EO4S2I!#7S32C!#7S/U?!sf%f7Q2If0!#7G1!so$FO4Q!#7B-!s;$@Q2E!#7B%3!#7:N7!u$'I!x6&L!x63!shC8!yb:2G!#6$&!y21!|8$DfMQ2C!#7/=:!s|6QO!}D'EfP!#7/+fO!t,%!sh2;!sh6R!sh+FfQ!#6f+fPf1O!#4d3SO1fRO4fQ!so6S!|;+GfR!so$<!~2'!tP,=!s_6T!tP+HfS!#6kJU!s[+IfT!#6k2fT!#Un6WO1fVO4S2JfU!sx6W!u6+KfV!#5/$K!v&%!#6p&83tr1!wx$8fS!#Z3%V[S2L!#4T;V!sz+JfUO3S2MO4S2N!sP;I!sP-OO4S2Pf5!#B7$Q!sS3fUO4S2R!#5-L2K!uj;I!uj-!#7-$!sY'J!yd&U!zk/S2SO2g00W5S2T!t3+2S!#Pz%!tF,2!y<'2Rf5O3S2UO3!w`&!xI5!sO%NQ2PO3S2!#VG%!sI'!yV,0!ti,6O3S2W!#3-,WO!sX,!vx3!#5d$MQ2OO3S2XO4!t'6!t%%f0f6O3Q!t$,!t{$6fUQ16!#8|@WO1f0!va%Q!tg1kS2Y!v5,UO2Q2X!#6+%!x\$O6Q2V!#4o/VO1!t}&5O6Q2Qg00XE!vA+f5O4O6!#Ta&i292Ht!t<$9f>f0O6i2:1H!s7$:f1f0O2n20010!s#$12!s/&!sF%i2;3tr!xI%;!sS%i2<1x!sX112<!sX+f0O1!sD-211000!s'$i2=2H!#a%$=fFf0O6!tRI!|a&!sL'1!tF@1!tF5!t@%i2>3Hn!u@%>i2?3Hn!}c%?!uM'@1a!tS$12@01!t,%4124!sK$@!s+$0!sQ'A1s!sQ&A!sQ'<!sK'<!txCQ1L!#BJ+1Q1K!#BJF2!yh'R!}'&5!#9l2>Q1?f6O1!s,+!#550!sy$!#[oA8O2S2Z!#[r,2[f0O3S2\f7O!#[;58!~~'Q!sH'!#gI$!sd$1!#c$&!u^$2Q1RO3Q2T!#c8%!s,+!sx19!tt3S!tO%]f8!tO79!tO,!sH&f7O2f4!#do&g00XcS2^f7f4O2S2_!}d&7!}d$!sr4f0!t1@Z!t1%S2`!t404!#E_'f3!v=3f7O4S2a!xPG4!#3:59O1f8!#=L&S2bQ1@Q2`f7!#Of0f0O3!vT'Mf7O3g00Z?S2cQ!#iA$O6!x{C2[!#aJ%2[Q1M!#aK0Q1MO2!s6$M!s1$f4g00Z^S2dQ1MO1!#aN%2e!y9De!y9,f3O3e!tcF2_O3S2f!t%Df!t%2O!}l%!#CXI!#:o'a!|j&6!#CXG2b!wO$!#C,,!}9$!sD$!s,&@Q1UQ1V!{x+4!#CF=!#Md'W!tT&9!#C'77!y=6<O1f;!#By':!#By$!t[$<!t[%<O!|x4!#j/3X!|x%g!#iSB!sH'!#k-$!uO&8!#CP29!tu6>O1f=!#CF=[!#C'/>!#C'$!u=$@!u=%@!u=5BO!#5,DB!#n{32h!#h7$!st8!u\%!sH&f@!u\-!#Se'!s6$7f=f4O1!#5&%?!tq%?!tq5!#ki3]!tR%i!#jhB!sH'f?O2!vm6AO1f@O4S2j!#@{$k!#s='2^f?f<O2S2l!#5G%?!#5G5A!#5G$S2m!tQ=1^!tQ-!t0+!#A'%Q17Q15O1S2n!t,&2j!s+$m!sU4!#G&<@O1f?O4S2o!#D4$pQ2o!#F5F2k!}l'jf!#\L7AO1Q2nO4f?!#6+-S2qO2Q!#Ep-q!#Ep4pQ2p!sw5@!sw'>!tx%rQ!#C=-pO2!u]+f5!v9$8O1O!#Y=N!sY%!~\&?!#G{0s!u+2s!u+3f5!sm2!tr$tO3!|W&!tz/tO2!#DL&Q2re!#i[&!x`%\f?O3g00[BQ!#s~$O6!z}'!sA$Q!#9N$?!#9N6@!}DA^!#?A-u!#9i&uQ1\!#9i2\!#9i%\!s1$f<Q2dQ1\!#9d+vf?!|J7@!|J,!sH&f>O2!x<$e!tzC2uQ2lO3S2w!t&Dw!t&3!#9f%9f:!#FU;1!#FU72!sL7!#Gu;1!#FU3:!tH&7g00[`!#6+%3!#49$3!#4945O!#6+D5!#6+4xf4!v075!v0,!sH&f3!#6++!#v144O1f3O4!$-[$ei2B3Hnb!sS$Bi2C2HT!s2$Ci2D1!s1%Di2E4res!#L+$Ei2F2ch!s2$Fo").
 Qed.
 
 

@@ -2,8 +2,8 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_Geom MI_List MI_Ext MI_Read MI_WFree
-  MI_Pres2 MI_Pres3 MI_Pres4 MI_WFree2 MI_WNtf2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_Cnt MI_WTry2 MI_WGroup MI_TF2 MI_WSlot MI_WSlot2 MI_WSlot3 MI_WMalloc MI_Sim MI_Contracts MI_Fuel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.KInv asan_agrees.Spec.MI_Tree asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith asan_agrees.Spec.MI_Geom asan_agrees.Spec.MI_List asan_agrees.Spec.MI_Ext asan_agrees.Spec.MI_Read asan_agrees.Spec.MI_WFree
+  asan_agrees.Spec.MI_Pres2 asan_agrees.Spec.MI_Pres3 asan_agrees.Spec.MI_Pres4 asan_agrees.Spec.MI_WFree2 asan_agrees.Spec.MI_WNtf2 asan_agrees.Spec.MI_Ledger asan_agrees.Spec.MI_WAMeta asan_agrees.Spec.MI_WAMeta2 plain_halts.Spec.MI_Cnt asan_agrees.Spec.MI_WTry2 asan_agrees.Spec.MI_WGroup asan_agrees.Spec.MI_TF2 asan_agrees.Spec.MI_WSlot asan_agrees.Spec.MI_WSlot2 asan_agrees.Spec.MI_WSlot3 asan_agrees.Spec.MI_WMalloc asan_agrees.Spec.MI_Sim asan_agrees.Spec.MI_Contracts plain_halts.Spec.MI_Fuel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Malloc Require Import MallocRep MallocTree MallocBlocks MallocFacts_A MallocFacts_B MallocFacts_AM MallocNat MallocFacts_AS
   MallocFacts_inv MallocFacts_inv2 MallocFacts_inv3.
 Import ListNotations.

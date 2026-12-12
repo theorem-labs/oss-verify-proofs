@@ -13,7 +13,7 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2W Require Import RtImageU U_rt_u16 U_rt_u16c U_rt_piece U_run_init U_inflate_call U_cells_conv U_deflate_step U_rt_entry_plan U_rt_entry_mem UU_rt_cur UU_rt_alloc UU_run_init UU_inflate_call UU_deflate_step UU_stream_done UU_run_end.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2W Require RtSymsU.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.ZL2W.RtSymsU.
 
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

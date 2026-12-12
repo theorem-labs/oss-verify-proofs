@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateSafe.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import FillWinModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import SendModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import RefDeflFastM.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_DeflateSafe () := KReplay.lz_vm "##GQI99OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3lebC!ten<ds_lookahead!t#o9MAX_MATCH!u`,4Init9Datatypes4bool!v$/!sF$5Logic2eq!s@4!s`-prod00!wfb:!t~&Blk8loop_out!tC>6option00C!te<and!wdc9!tc&Lz;fill_window!x~=eq!t@c6ZIface:Z_NO_FLUSHK!w>A1K!vAC1K!w`v3K!vxlblock!}@&!uD-!}@6!u@x2!v_D2!}AqIN!}A%!s|o?ds_match_length!t&o@set!t'1!#5f<t!#5fo;ds_strstartC!ximrle_cmpk!xg<3na!y-?!sE$1!y'pds!#3b&!#3Eg7arr_get!wp=sub!|y@2!sD=8positive03!t-=add!wxm<!wx&_loop!s}b5Trees=tr_tally_dist!#=Zoset!zsk!#@B0set!#>\k!u|%<!u|+litI!#7ww0!xtm;flush_!t+$!#8Wv!#<82!#A2+1!u;m@!#EP&rle_body!t%b;!y9'afe7rl!sy$".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -453,16 +456,7 @@ Qed.
 
 Lemma rl_body_eq : forall s flush, deflate_rle_body s flush = rl_body s flush.
 Proof.
-  intros s flush. unfold deflate_rle_body, rl_body, rl_fill, rl_run, rl_tally, st_bflush0.
-  destruct (ds_lookahead s <=? MAX_MATCH).
-  - destruct (_ && (flush =? Z_NO_FLUSH)); [reflexivity|].
-    destruct (ds_lookahead (fill_window s) =? 0); [reflexivity|].
-    set (s1 := set_match_length (fill_window s) 0). clearbody s1.
-    destruct (_ && _); [destruct (rle_cmpk 3 _ _ _) as [sc ok]; destruct ok|];
-      (destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s3 b] | destruct (tr_tally_lit _ _) as [s3 b]]; reflexivity).
-  - set (s1 := set_match_length s 0). clearbody s1.
-    destruct (_ && _); [destruct (rle_cmpk 3 _ _ _) as [sc ok]; destruct ok|];
-      (destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s3 b] | destruct (tr_tally_lit _ _) as [s3 b]]; reflexivity).
+  ltac2:(KReplay.run1z (kr_t_DeflateSafe ()) [] "##lnp%1p%2p'2g0000S10g001LS11g001jS12g002GS13f1O1g003`S14O2g0056S15Q15g005VS16g0060S17Q!sj$6PS18O2S19Q!s9'7eS1:Q18O1Q19Q15!s?%Q!s:&O2S1;f0!s>$;g008GS1<Q12Q13g008eS1=f3O1O1S1>Q!tQ&::S1?f!s0$WS1@O2!s<$;hS1A!t$-Q!s`%g00<HS1BQ18g00<jS1Cg00>?S1D!tL%EO4!tL%Q1?Q1>g00?VS1FO2S1GQ!sx7Q!ss'@4S1HO2S1IO4Q!tJ:AIS1J!u`%4n010!s#$20000!s41!sf1f3Q!s\7100S1K!sK%Q19f!s\+8f2f0O4S1L!v|'5!w315O2S1MQ!xF$AkS1Ng00CAS1O!sJ$0Q!w:&N!w=%D]S1Pf1Q!u|%QO1!w#$F:S1RQ1Fg00FWS1SQ1QO1S1TO2O2!t6$1!ss%g00GoS1Ug00IBS1VQ!s%$g00IaO1!x9%Wg00J@S1X!sj&Yg00KVS1Z!sk$Yg00LdS1[Q1Tg00MAS1\g00M_S1]!wz%^O3Q1^!x#&0!yU&0Q1RQ13Q1PQ1Pf3!u4&_Q1[Q14Q1[g00NDS1`Q1SQ1_O1S1a!yh$S1bg00NaS1cQ!t|'!s%vW!us%!s$YS1dQ1X!u,&eQ!vG&e!uR$aQ1\Q!v8%O3f1Q1bO5O2O2O2S1fO1S1gQ1OQ1fO1O2!v;$fQ1gO2Q1f!yq01Q1_i202okn0112!z0+i211xi224scann2001121000121122120Q1Q!zb3hO1S1i!y,&!wd%Mg00P8S1jQ1h!u#'!u5$iQ1NO2O3!{2'5Q1Pg00QKS1kg00RdS1lf!sQ%3f1O1Q1Of1!uc$2S1mQ!x>&m!s?$!s-$!zN%!xk$n!{|%oi231si246bflush!u<00123124!ty2T>S1p!ty$!w1%XQ1hO1!t9$hO1O3O2!t~-kQ!tq3!wW+2S1q!tr'q!s@3r!tm%s!t^7!wb1S1t!~2%f0!#6>'g00UPS1uO1Q19g00VgS1v!}l&Q1:Q1u!#3&2Q1Cf0O1!#4\+8f1g00X=S1wO4S1xi251ri262bsn10112500021012600S1y!tw65Q1x!yG$4!#4y&S1z!uG7i275earlyi281o!t,%7!t,'801S1{!yt33127!#8}0Q19Q!#5X1!#5I1tQ1zi292s3i2:1b!tX3912:i2;1e!tO%;!tO0|i2<2s1!tU3<12;O3f!#5|'3Q1=f2O!xW$4O2Q1?f1Q!#9~$!tT$5Q16Q!#;H&Q!#;C1;f0!#8z44O1Q!#:#13!s>&O!x?'!sZ8!#9p7!s@$!#9kFS1}Q!w<L}Q1|!v8;g00YRS1~!sO$!yq&!#;t'CQ1DO1O!vH$G!v?Z5!uc<5!uc=S20!uUL20!uU>Q!uP5!w&$H!uK%P!s7+!wo$!#<</!|~$2Q1RQ1FQ1S!s5%!y>9!#=I'M!sd'!#=4%!~R&!#<M%Q1UQ1WQ1Xf2O1!#4M'!s3%[Q1S!s0%!#3m&S21O3Q21!#;r;f4!#;g'!#4V$!u@%4O2S22Q1cQ1dQ1X!s;%!t:'4!t:+4!t:/O3f1Q22!#9t'23O1S24Q1OQ23!#9t&23Q24O2Q23!#580f4!#9m0!#9`6f2!#9_125O1S26!#9_0Q1jQ25!#9Z-26!#9Z'o!#8JBQ1p!sd$!#8E&2!yw$S!s-$!#8E$!#7UF27Q!#5\8!x[0!sL8912:!z3%!xV'1!wB/1!wB+!#9_/S28O3Q28O4!yB+O!#Bt-!z#D!yw,!y9'!yA55!yA35!yA+9!yA,5!t}/5!t}+5!yA59!yA,:O1S2;!yA$:!yA+:Q2;O2Q2:!yA25!yAES2<O1S2=!y16<!y10=!y1R<!y1-<!y1&<!y1P>!y1H>!y1@!wq%!#3GN!x817!x837!x8+?!x8,7!x8/7!x8+7!x822Q2?!x8,@O1S2A!x8$@!x8+@Q2AO2Q2@!v'3Bf7!x;1S2CO1S2D!x#6C!x#0D!x#RC!x#-C!x#&C!x#PE!x#HE!x#@!w^0!wV,6!wV36!wV+F!wV,6!wV/6!wV+6!|h5F!wV,GO1S2H!wV$G!wV+GQ2HO2Q2G!uZ1!sF%!yp?!#EV+!w]'!u@28!u@38!u@+I!u@,8!u@/8!u@+8!u@23Q2I!u@,JO1S2K!u@$J!u@+JQ2KO2Q2J!wt3L!#K+/OQ2LO1!yIRL!yI-L!yI&L!yIPM!yIHM!yI@jQ2B!uB3B!uB-M!ss-!w{5!uI,f0!un:S2N!tuHN!tu@!sM%~!y@'!#Kp-Q!#Kk%Q1vQ1n!#A]%!#Jk9!#BB'nQ1wO4!#Jy,100O2pB012:!s+$9f1f0O2i2=1pi2>1d!sw&=01!#8V$>12:S2OpB212=!x?$B!x?-B!x?&B!x?'!vfO!xk8S2P!vfHP!vfhr!vfJr!vfJ!v\9Q!v\%!se$:01!{>%!s:$:!#4{'f6!#3>Uf8!{:1!~Z%!}UNf8!#3H1Sf8!}RM0S2R!wsHR!}RAf7!u=27!}P0!z<-f7!#<:1Sf7!z9,!w/?!s:30120i2?2sc!s2$?!{n'@!tx+!x3+@!xS$!tP%!wt'!#84Vf3!u]23!wtS3!ut,!sb$Sf3!wtPS!wtHS!wtB2!u=22!wt<2!#Mq1Sf2!wtY2!|V$T!s/$<!sC-0!sW6!s:+Q1Pf2!#P^'!sd6!}<-6!#[E$Yl!xv%g00[G!s1%O3ei2A5flush!yA$A!s+$3o").
 Qed.
 
 Lemma deflate_zlib_header_eq : forall s,

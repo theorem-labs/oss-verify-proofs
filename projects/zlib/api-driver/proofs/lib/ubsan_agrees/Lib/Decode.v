@@ -783,7 +783,7 @@ Proof.
        old [E1..E4] carried - alignment, positivity, the top bound and
        [region_free] - are exactly what [Placement.linux_place_is_admissible]
        gives at Linux's own address, so they are taken from there.  Same port as
-       the sibling unit simdjson/fuzz_atpointer (7b8ddbef572, 483c38d088c).
+       the sibling unit simdjson/fuzz_atpointer (its Lib/Decode.v, 2026-11-06).
        [Htop : alloc_top h <= atop] stays load-bearing in the [Z.leb_le] step
        below, so this lemma's STATEMENT and every caller are unchanged. *)
     apply andb_prop in E as [E E6]. apply andb_prop in E as [Epl E5].

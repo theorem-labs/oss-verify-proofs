@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefInflateSafeFR.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import InflateState.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import InflateFast.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import RefInflateCalleeSpec2.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefInflateSafeFR () := KReplay.lz_vm "##l\I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1Z;InflateFast3ffx00!t-q<!t-&State=i!s3%_state00!v%,7Numbers7BinNums1Z!tWs!u_2s00C:!t-o@Ref!ub'afeFR5Frame2FR!t6~!t6,3FRsC!vO|6dodistK!zy@1!u_~!u_,6FRs_if!|5<4negbC56Stdlib6ZArith6BinInt1Z3eq!sC=4landC!{e}7code_opK!{]?2!sD=8positive!sKI3!t6@1!#46;4bool!}5~t5fstep00!wl=ltb!wNq6ZIface6wrap32!tG=sub!|T}5f_out!t-~fdrop!t-}9fset_dis!u:~6f_bits!}<~9!}<$!t3~tate8!t3$val!}_G1!y%~fpull!{V=add!x:~f!yC~!yC&hol!u8~5zmask!t-~x_beg!#:j<and!#4>}7x_whave!wg~x_saneK!#9A~tep02!vC~fset_!#6Ur!#33/3BAD!#B9;6option!#3'~TMSG_ff_invalid!}k$ance_too_far_back!x2~!x2%!uW~9copy_tail!t2};!t2$while3!}i~x_wnex!#6R}4f_!#?&~!#?&$from!yg}7fromptr!yi~!wO$siz!#6:}5f_len!u8~!zo$!xZ~t8!xZ$len!xY~!xY'!#8P}8!vG$do3!#8Q}!#P%$at!t1~;is_distcod!zt~L!#9B:!tE$!#Uw~!#Uw&:FR_!#=J&!t>~!t>+8FR_!#N7$!t<~!t<+<!uT'dist!t@~!t@,5FR_if!vi~!vi2pull!vi~!vi1!#>W+!t@~!t@+>!t@'!#>e%!yG~!yG5from!}7~!}71!#9R&!t>~!t>+;!uX'len!t?~!t?1!#8b&!#dA@2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -138,11 +141,8 @@ Variable ob0 : arr.
 
   Lemma FR_dodist : forall k x s here f, FR f -> FRs (dodist k x s here f).
   Proof.
-    induction k as [|k IH]; intros x s here f H.
-    - cbn [dodist FRs]. exact H.
-    - cbn [dodist]. cbv zeta. frgo; try exact H.
-      apply IH. frgo. exact H.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_RefInflateSafeFR ()) [] "##F@p%1p%2p'2g0000S10g000OQ!s-$10S11g002PS12g004;S13g004YS14g0069S15f0O1g007aS16g009JS17f5f4f3f2f1O5O1pB1000i201fpB1120i214here!s4$1i221s!s1$2i231x!s1$3S18i241kpB0124Q11Q12Q13Q14Q!tB%f0Q16Q17g00:k!t=/ei251H!s^$5!s+$0!s+$1!s+$2!s+$3Q10Q18!s|6g00;JS19g00=6S1:g00=TS1;g00>1S1<g00>OS1=f2!sR$@2S1>g00@PS1?Q!s%'g00A5S1@O1!s$%S1AO1O2g00AZS1BO2O1S1Cg00B8S1Dg00BXS1Eg00D:S1Fg00DWS1Gg00F3S1Hg00FPS1Ig00H0S1Jg00IPS1KQ1D!u-$Fg00K4S1LQ1KQ1Jf1g00LUS1Mf2O1O2S1Ng00N:S1O!s7'PO1Q1<Q!u<%Q!u7$O^S1QQ!s%&!u/+O2S1RO2S1S!t;+Q1Lg00PCS1Tf4Q1PO2S1UO1Q!sN%VQ!s=%UO2S1WQ1Un010!s#$2!yu%XQ1P!s:-100S1YQ!uc$QcS1Zg00R@S1[Q1Y!ts&Gg00SaS1\!s9$!w<$UBS1]Q1RO1O2!vk%^O2S1_!tS&`O1S1ag00Vbf4!sJ$1S1bQ1[Q!sA%cO2S1d!uH$Eg00XB!vb%X`f4O1Q1GQ1HQ1cQ1b!s`%eO2Q1:Q!xr$ZB!sJ%!x2$O2S1fg00[cS1gg00]ES1hQ1`Q1eO2S1ig00^gS1jg00`FS1kQ!|K$`hO2O3S1lg00bgS1mg00dIS1nf4g00emf4!w2';g00gSS1o!tB+S1p!xd/i5S1qg00jTS1rQ!t?$l8S1sQ!yK$m\S1t!sa%qQ1iO1S1u!uH%vO2S1wO1S1xg00o>S1yQ!s6%zO2S1{Q1rg010^S1|f4g012@S1}Q1w!v:'zQ1x!sp%~O2S20O2S21g013cS22!sH$IQ21O1Q1[!s-$!sR$23O2S24Q1w!xn01S25!ys-!ub&uO2S26!s>-qQ1hQ!u[$Q!uV$Q1ZQ!uT'!sZ$O2Q!uU&27O2S28!t{'qQ28!sL-O1S29O2S2:O1S2;Q1yQ!s1%<O2S2=!tY5y!tE$|f4Q1}Q2:!s}&2<Q2;!st%>O2S2?O2S2@!tj$B!y0$2!~Q$S2B!se/1hQ2A!tY+S2C!ts'yQ2C!wo%2C!tt'DO2S2EO2S2FQ!vu,F!vu&F!sM'GO2S2HQ2A!vu3IQ2:!s:3J!vq1!vn/!w@,O1S2KO2S2LO1S2M!tl$!s1$NO2S2O!v-0L!v-'NQ2M!sa%PO2S2QO2S2R!u--R!u-&R!u-'SO2S2TQ2L!tr3U!s73V!s73WO2S2X!sm%Y!sC3ZQ1mQ!|\%15Gf4!t}$`!tX'aQ1c!s_%[O2S2\O2S2]!s7%^!sp3_!#3%$Q1;!#6+/!#85&A!#5z&!}Q%2`Q17f6f4f3g016j!s,$8Mf3O1!zk$O!se%<Q1\Q1NO1Q1]!sz&!#4u%3S2aQ1NO5S2bQ1gQ1NQ1jQ!#3=%1:4!sI%c!#6P12dQ19Q1dQ2ZQ2^!s2$fQ1lQ2Yg01;kS2e!#4@$g01=[S2fQ1_Q1Rg01?IS2gQ1YQ1^g01A;S2hQ1SQ1XQ1PQ2hQ1VQ1WQ1Ug01BfS2if4Q1UQ!s-%PQ2!tn%!uK%2ff1Q!#9f$f0O3S2jO3S2kO3S2lO3Q2lO5Q2kO5O3O3S2mO3S2nQ16Q1lO!tg$DTS2of4Q2Xg01FFf4Q2W!tQ$pQ25Q2V!s2${Q24Q1wg01H:S2pQ21Q23g01IlS2qf4Q20g01K\S2rQ1wQ1~Q2p!{D$vQ2nO3S2sO3O3O3Q2sO5Q2hQ26Q2JQ2U!s2$=Q!|=$!s2$BQ!|]$Q2pQ2FQ2GQ!t,%EQ2rQ2CQ2DQ2e!}},!sM$!~W+!sR&?!sR$:Q2>!sR$8Q29!t]&27!t]$O3S2t!t_%S2u!s/%O3Q2uO5Q2t!to&OQ!|-$!t0$RQ2S!t'&Q!t'$LQ2P!sz'K!uY&v!sm'vO5!s$$3O3Q16Q2YO1eO5Q!w'%]g01MMf4Q2\!sg$`Q2[Q2m!sb&16Q2^!sU%19Q2`Q2bQ2c!#CW$Q!z_$Q2jO5Q2j!sQ$c!sQ$O5!x=$!|<%CQ2_Q2d!|\1O1e!#C5&1O>f6O1!#C9/!#C4@i262I!#CX$6!#D>$f0O4!s0%o").
+Qed.
 
   Lemma FR_literal : forall f v, FR f -> FR (fset_out (fset_ob f (arr_set (f_ob f) (f_out f) v)) (f_out (fset_ob f (arr_set (f_ob f) (f_out f) v)) + 1)).
   Proof.

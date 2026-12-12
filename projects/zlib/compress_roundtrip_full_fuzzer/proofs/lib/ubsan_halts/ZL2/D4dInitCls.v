@@ -13,17 +13,17 @@
     StepOut, as D4dSF0 / D4dL0 / D4dHR's open-state theorems do. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  SwWin SwFill SwTally SwChain SwInv SwEv SwStep SwPend DfArm RtSession DhPre DrFill DrPre.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwPend plain_halts.DfArm plain_halts.RtSession plain_halts.DhPre plain_halts.DrFill plain_halts.DrPre.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M1 Require Import M1Session M1L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M2 Require Import M2Inv M2Open M2L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M1 Require Import M1ClsHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M2 Require Import M2HRFill M2HRWalkH M2HRWalkR M2KitHR M2KitHRK M2FaceHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import RtLoop D4dRank D4dCall2 D4dLoop D4dDrain D4dDrain2 D4dKeep
-  D4dHC D4dSF0 D4dL0 D4dHR D4dInit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Inv plain_halts.J2M2.M2Open plain_halts.J2M2.M2L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1ClsHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2HRFill plain_halts.J2M2.M2HRWalkH plain_halts.J2M2.M2HRWalkR plain_halts.J2M2.M2KitHR plain_halts.J2M2.M2KitHRK ubsan_halts.J2M2.M2FaceHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.D4dRank ubsan_halts.ZL2.D4dCall2 ubsan_halts.ZL2.D4dLoop plain_halts.ZL2.D4dDrain ubsan_halts.ZL2.D4dDrain2 ubsan_halts.ZL2.D4dKeep
+  ubsan_halts.ZL2.D4dHC ubsan_halts.ZL2.D4dSF0 ubsan_halts.ZL2.D4dL0 ubsan_halts.ZL2.D4dHR ubsan_halts.ZL2.D4dInit.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

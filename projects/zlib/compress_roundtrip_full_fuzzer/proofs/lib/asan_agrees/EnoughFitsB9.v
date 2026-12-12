@@ -15,15 +15,15 @@
     enough_bound native cells at 852/592. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees ItGTblRev ItGTblGeom ItGTblSortWin ItGTblCover
-  ItGTblLeafPos ItGSubCover.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import Gap7Strict
-  Gap7BridgeParts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughDP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughFitsDesign EnoughFitsA12 EnoughFitsB1
-  EnoughFitsB2 EnoughFitsB3 EnoughFitsB4 EnoughFitsB5 EnoughFitsB6
-  EnoughFitsB7 EnoughFitsB8.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin plain_halts.Spec.PngModel.ItGTblCover
+  plain_halts.Spec.PngModel.ItGTblLeafPos asan_agrees.Spec.PngModel.ItGSubCover.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7Strict
+  plain_halts.Gap7BridgeParts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughFitsDesign plain_halts.EnoughFitsA12 plain_halts.EnoughFitsB1
+  asan_agrees.EnoughFitsB2 asan_agrees.EnoughFitsB3 asan_agrees.EnoughFitsB4 asan_agrees.EnoughFitsB5 asan_agrees.EnoughFitsB6
+  asan_agrees.EnoughFitsB7 asan_agrees.EnoughFitsB8.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

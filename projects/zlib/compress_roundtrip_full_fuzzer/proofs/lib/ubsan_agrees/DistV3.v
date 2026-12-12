@@ -20,17 +20,17 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Bits Huff Inftrees InftreesBridge Inflate StepReach
-  ItGSubCover ItGTblCover DynTblOkHolds ItGModelExt ItGTblSortWin
-  ItGClassHead.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import
-  Q6TblChain Q6TblChainCore ZReproQ6K ZReproQ6P A1StmtsV3.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require KeyStep KeyClass KeyPins.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.InftreesBridge plain_halts.Spec.PngModel.Inflate ubsan_agrees.Spec.PngModel.StepReach
+  ubsan_agrees.Spec.PngModel.ItGSubCover plain_halts.Spec.PngModel.ItGTblCover ubsan_agrees.Spec.PngModel.DynTblOkHolds plain_halts.Spec.PngModel.ItGModelExt plain_halts.Spec.PngModel.ItGTblSortWin
+  plain_halts.Spec.PngModel.ItGClassHead.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  ubsan_agrees.Q6TblChain ubsan_agrees.Q6TblChainCore plain_halts.ZReproQ6K plain_halts.ZReproQ6P ubsan_agrees.A1StmtsV3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.KeyStep ubsan_agrees.KeyClass plain_halts.KeyPins.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require ItGMarkersPop.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require ItGWidth ItGPfWin.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.ItGWidth plain_halts.Spec.PngModel.ItGPfWin.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require B3B5Stmts B3Asm.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Gap7Ents.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Gap7Ents.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

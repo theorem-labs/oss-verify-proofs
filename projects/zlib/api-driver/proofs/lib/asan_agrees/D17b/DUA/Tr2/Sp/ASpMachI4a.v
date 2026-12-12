@@ -485,6 +485,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require ArmBu
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import KitFacts VmCells VmRepA ArmSpecA ZArmsD ZArmsGen DslZlibD DslZlibDA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ASpMachI4a () := KReplay.lz_vm "#%FVC<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp7A_nsite:note_siteA!s|gLibRepA7librep!syeZd6ZdRepA9srep_def!szfi6Zi!sz,infAC;!sza6ZtRepA5t!uk$!ssi4tfp!wZo3h!suh8ASpMachI4AI_I!swf;GlobShzTopA<glob_s!s3%!urn9ll_frame!wcd;!sx%FullA;!{L%!s2$!vxo5lawsI!uun6ll_vmA!wsts!vs%!wsj!uv+8aci_I_eqK47Corelib4Init5Logic2ex01I!s@19Datatypes4prod00!sF,7Numbers7BinNums1Z!sD/!s~-3and00C46Stdlib5Lists4List2In!uUc5AsanW=AMalloc_iface3aciC5!t=&6ZArith6BinInt1Z2leC!uZ;3fst!{-c8ArmStmtA9A_DSLC_LO!sytHI!u9=sndK!x2A1K!x2?2!sD=8positive!sKI1!sKG3K!yI<1!y2i:AInstanceF<AI_of_DRV_CI!t+t8AHI_free!|l9or02!|-82eq!|H:2or!s@:5False00!t9<1!~A:q!s@4!y5-list!xJ/!sF8!w]lDslRanges>drv_img_r!s5$!#41<bool00!~9<3lebK!scA1!sc<6leb_le!}bc5RTlsA8RERRNO_A!tz=add!#9,fRelroCellsA?got_std_lawA_ok!t,r<stdc!t&+:!t&]5DAImg:RAUXV_CELL!twc3D6A>Glob!t|$HeapA@stdout_sho_hea!#Djd9FrameRelA@fake_release_AHI!u5g<RtMemsetArtA:rtms!u,&!t&f7SmOcc6aDstack_m!#;p$occ6a_0!t/~!t/$3!v<hCalleeSnp6aPEvsnprintf_run6a_proof!t5hAsanFwrite6a?f!s/$!t2&okI9!t/T3DUA6ModelA7PStateA00C!sn`6psa_so!ska:set_so_psa!{}c:AsanLawsAI?!{~$flag_AI_ofI8!t%T7DslZlib4zobj!#;@3!#:#2!#Eb>N!w/X4Spec8AsanCtrl4aptr!#HMg!#Uh$o;!#Ui+o!s~ihputLS!#ME%PendA!s~nP?PEND_FRAME_A_ok!#OIn>rep_lawsA_full!u,o<!u,$VM!u&$!yZ<6option00!tIiksiteC:keep!xP$C!s}f!#Pt&8!#[;%H!#5;f=!{E$alleeF6aE!sQ$memset!#5A$F!#>xe!t6>cpy!t6-!ygn<!#V2,H!t#o?lib!zh%H!zik!#Y4-arena!#Z1rclear!s{skinds!s{o;ll_hp_none!s}vsome!uyszstrm!s{sbytes!#^~o>lr_file!zp&I!#V~j5actxA00!#ABU7DslSpec6DState6dstate00!#>d]2zt00I!#KOT8Zlib!tZ$zmodel6ZIface5!xK$!sxh<Deflate!ua$=d!s3%_!uh&!#MQU6Common3Dsl8Dsl!s}$3h_p!sqeBytes4nthNI!tei6handle!#B]W!y:23d_h!vKj7h_emptyK!#>LB1K!#F4b3!#?6mL@kill_stmtAH_of_x!t'f9A_h!#8n$=A_DEFLATE_END!ww_ZArmsD:zkillD_def!#Kg`8a!#PR$D!#MCaafreeD!vRdZd8ZdKillA6:!wW$def_A!#3-fIn!#3-,in!#3-/!zHd4!yCsIN!yCvin!#Tjc2Zi8Zi!wg$2!wg%inf_A!uuir!#Nn$=report!#N|tA;hpu!s~%L!#>Cq!#F6&!#>C$!#5Q'!#q7$7ListDef6Forall00C!#kO7notC!s`:3map!#AAndef_blk!#E9g:ZKillPendAA!#4D+_addnb!#CFoin!u'~!|+$!u'm:A_notemsgA?note_msg!{7j!#eY5:rtsl!#cL%=!u2f!$%T&a6!s-%8RSITEO!$%ag9A_wd!v$$>want!yB$!$11hZd;ZdInitTopA2>!#D:%Init2_AI45stdpp9bitvector;definitions2bv!#r?-!#]z52!vwx6NOTE_I!t&x9N!w{$P!t,z6HPUT!y$h!#^C1INTRO_!#pdjHookCiInstA<hook_ciA_drv!#@}VLib3Mem7mem_inv!#qOd5psegs!|cgGlob!u[$:vers_glob!$/Qr:gs_tab!$/Oi9A_wi!~e-in!~eli6A_i2wA>!#Cl%!~`&!#:%fA_kcurA=keep_cur!$<#$!#6qwKEEPCH!|oh:A_refileIA<!s/%_infS!#A9c:ZtRepLawsA8trepA_fp!t}pF!t}-FA!t%pG!t%-G!#F>j!sx$A;!t$&!$C/gSp:NsitePendA;nsite_p!#n<i:ArmLawsHQA!#8{$_!z-f!$0z35AI_!#y'd!#TY%curD!}5-!$G2hd;ZdParamsA14F!#>v%!s7%!#Ug$!#:&fZd=ZdDeflW4TopGA?!#]B&hkGA_ofI=!t/r2OP7F!#{R$0!$#bg:DeflInstWA!vC'!#mv$gF_AIw32!vCd!#{%,3AI!yP'!#{~nrame_geo_!zSh3D6A6SmFk6aG!$&o/!v5$PFk_1!$4ScZRepA6HKA_FA!#v`;:comparison!$9_3!sL92!$BT=t!$?\?!uIkhka_za!$6t<pow!t8of!v5H3!#TI76eq_ind!$=u74Tru!$=t:!sB%1!sz89False_ind!u\i7hka_hd!$%|dZd<ZdSetDictA15:bsroom_s!#9ie!t%$!#6h%v0I7av0_paI!#GoU2DU!#ab$HzPswUCrdi_p!#7X%witch14!#>moH!#>m,H!#?poOA?!#>n+_out!#@vpP!u/-P!x0fc8ZcCloseI5ZCL_II!sxe7ZcStmtA8zc_libDA!$+WePf;A_A01!$9h$!s2/!#d}]8ZArmsGen;z_stepD_all!#OlZ!s{':!s{$Model3ZSD!suq!#ZOh!#Kb%33EKA!#<|n!sJ$!#de$r2_I!w`_DslMonad2MD!xOhop_compres!#TMf8A1_versA;versc!#TMk<!#TM%Img2!#TN$tH!$Eaf!#UP,ImgA9gs_ck!$]xk_stageA<!s,$!#dC&!#SJv7NO!#c<j!#xu'?!$9,'A_of_!$92f!$a&'7KEEPC_I!|rn7heapfk!syd8BudConcA<bud_!uz$nd!~kd8Blk!s|&lk!s|,!#8Ki2!#8K,2!#8Kc!#vJ%>opD_un!~{|u!~{j!uz&3!uz-3!#;Gl:op_def_new!#^<xNSITEP!#^<i!#X4'8NMSG_H!s}s:!#Y3$Qd!t#h!#7{/8mstrTo!$Xcd!}w6df!}wwdf!z{l4!z{-4!z{m@!z{&!#JN%r!#r9x8WD!y+$!#q4x7R!t'~6!|5$!{2e!#_?$endingA2G!#_?&!s7%!#_@+!u9w5RFD!v<z8PARAMS!t+z5RFO!#>@o>!#^2$hb!#^1%!zLxZERRA_!#?Ll@!#4S'!}[%!#4Wl@!#4W'!t$'!#4[i6!#4[,6!#4[l>!#4[%setdict!}Jf!#Z|/N!}K&!s8&ionary!}Q+A!#Af^BudDef5BUD_F!$KL]8ArmSpecA4dinv!$HbW!ux$!sv+BudKeepC3PSd!uVe4dbud!{^l7bud!#=-oA!{U+!yW&!{Vl8!{V-8!{Vm=!{V&heade!#cSf:ZdReset2A4E!{S&!s6$!#9v+!w2Z!#ba$9ZdRows14U@deq_reset14_core!t#a8ZdRdiRkU9rdi!s~%!v+f=!~[$H!v{$A3I!~\,!s9%!v3,!#eiZ:!u,$PostU:rdi_sethdr!#:ncLuNewHeadA<lu_new!y7$!$xydZtLawsPfAA!$$O$!t$'!#x@h!z:$!$%W$<!%BZ'_ha!t%ei:Zi!t%1in!t%$".
 Open Scope Z_scope.
 
 #[local] Abbreviation LIB := (LibRepA.librepA ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA).
@@ -501,239 +503,57 @@ Section MachI4.
   Local Ltac closeS0 := solve [discJ].
   Lemma NOTE_I : A_nsiteS.note_siteA_stmt LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_nsite.note_siteA.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##r~p%1p%2p%3p'2g0000p,2rcg001Fg002Yg003mg005Ag006NO4g007ZS10g008iS11!sV$O1g00::g00;Vg00<kS12Q!sJ$>CS13O3g00?UQ!s;$Q!s6&@g!sa$Q!si/BC!s2&!sH$CXS14g00D2g00DRS15Q15O2S16Q16g00E0S17g00EKS18Q16f0g00Eb!s}2O2S19O3S1:Q!sT$G:S1;g00GVS1<Q!sz$f0O3S1=g00H3S1>O2Q!sH$IFS1?g00JYS1@!sP/AO2O2O2i202ivpB0120g00K6S1B!sM%g00KVS1Cg00L4S1DQ!s%1g00LYS1EQ!s%&!s=%!s//!s%5Dg00M>S1FO1O1O1S1G!s/%!s$ES1HQ1CQ!tT4!t:1!s>8!s82!tJ$S1I!s,%J!t?=K!s73LO4S1Mg00McS1NQ!wu$Q1MQ19O3Q17Q1;Q!wS'Q1MO3Q!wL&Q1?Q!wB'!s?$O2O2S1Og00N>S1P!zl'O\S1Q!x_&Q!t7$Q6S1Rg00QPS1S!t<$!wb&!v&=!s%>!up&TO1S1U!uS3V!s71!t/UE!v|,O1S1W!sv1!s$44S1X!v'$g00QjS1YQ!uX?E!t1-D!s21E!sM1!xF&ZO1S1[!tF5S1\!s5/!u]4EQ!sG1O4S1]!tv$S1^Q!ttB!{]2!{l5!t_-S1_!t60!s=+`!wA:!{K>!uc$a!sq5b!s73cO4S1d!uE&e!uEL!sn2!wa7!wd>aO1S1f!tS,g!st1!s$&4S1h!tg&i!tgI!s2/!sz4S1jO!ty'EQ!s3%O4S1k!t2&l!t2O!x@5!uE$S1m!tE5n!s1'!su-EQ!s=,O4S1o!tS&p!wHL!s82!tF2S1q!s3,!wd4!sB-O4S1r!tK&s!tKF!w/5!ti8!#7lCS1tO!wT-!s3$O4S1u!tZ&v!tZ-M!s:&wQ!~rKKO1S1x!t>1y!vg7!sJ2zO4S1{!#7Q%!x|P!v,>EQ!#9J0S1|!s,%}!s8,~!s,$20!sL,!uP3!sB/O4S21!ttK!tV%~!sd-!}gFEQ!tl-22!sc1O4S23!tMP22O1S24!sk/S2!vo7!sJ36O4S27!t:N!xt/!s/+|O1S28!s~/9!t5/O1S2:!v04!~J5EQ!sk/!sh3;O4S2<!#:_&RDS2=!#B-$O2O2S2>O2S2?O2S2@O2S2AO2S2BO2S2CO2S2DO2S2EO2Q1RQ1^Q2E!s/$eQ2D!s/$iQ2C!s/$lQ2B!s/$pQ2A!s/$sQ2@!s/$vQ2?g00RaS2FQ1wQ2>g00S;S2G!|S%O2O3!s$3!#@@'g00SUS2H!s4$XQ!s/&]!s/'d!s/'h!s/'k!s/'o!s/'r!s/'u!s/'M!s/'{!s/&21!s/'3!s/'7!s/'<g00T5Q16O1!tv5!s$,S2IO3e!u-/TUS2JO3eO4Q1NQ1;Q1H!#BE/LO2!yE'7Q1Sg00V5S2Kg00VUS2Lf1f0O2g00W2S2!y}$;f2f1O2pB1000S2NQ1;!sK%Q1SQ2KQ2L!sG%Q2MO3S2O!sO%Q2OQ1;f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2P!t~&2NpB1121!s+$2S2Qf0!uS%Q2G!tW$MO2S2R!te+!up+2MO3dO3i231HpB2123Q2PQ!sf%?Q1LQ!s[0!vB&!s[&!sV%O4Q1OeO4O4Q14!w1$6!v]$:!#FT&=g00X2S2S!#Jt&YAS2TQ2S!|V$TO1O2S2UQ!#Jr&!#Jl$Q1{Q!#GM+{!#GM8{O3Q!s}&Q2U!#GM,{!#GM%2VQ!#GH%Q!#GC,{!{k$!~~%X!sl%!#37+]!s7$S2W!s:-d!s:&X!s:-h!s:&Y!s:-k!s:&Z!s:-o!s:&[!s:-r!s:&\!s:-u!s:&]!#:l0!s:$!#Dj-{!s:&_!s:,21!u;223!s737!s73<!v\&!#4#'S2`O2S2aO2S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2h!#4&$2WQ2h!s/$XQ2g!s/$YQ2f!s/$ZQ2e!s/$[Q2d!s/$\Q2c!s/$]Q2b!s/$^Q2aQ2FQ2_Q2`Q!#4%%{!#4%6!#4'+{Q!~20{Q!~,2y!x}0zO2!{3,yQ2S!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22V!{c$g00Y^g00[=!{m>\YS2i!to&TQ2i!{h$U!{h%j!{h327!{h,27!{h827O3Q!sx+j!{h,27!{h'k!{h627!{h0!sl$!{h/27O3S2!#Fd-d!s:&m!{h0!s:%n!{h0!s:%o!{h0!s:%!#F/-r!s:&q!{h0!s:%r!{h0!s:%!#EF-{!s:&t!{h0!s:%u!{k0!s:%v!{n0!s:%w!{q0!ve%=O2S2xO2S2yO2S2zO2S2{O2S2|O2S2}O2S2~O2S30O2S31O2S32O2S33O2S34!{z&lQ34!s/$mQ33!s/$nQ3!sA%oQ31!s/$pQ30!s/$qQ2~!s/$rQ2}!s/$sQ2|!s/$tQ2{!s/$uQ2z!s/$vQ2y!|=$wQ2x!|=&27!|=9!|C027!|C027!|C225!yX/26!|C-!sA$!{k1!sS&!|C:jQ26!sV1!sx'!|C3k!#9$?!#Ep9!s%+!#R\835!|i+3!#Ie4!#VR-2S36!#9g3d!#9g,d!#9g8dO3Q!t4'36!#9g,d!|}&37!#9g6d!|}0!sl$!|}/1dO3S38!|}0!s:%9!|}0!s_2k!s73o!s73r!s73u!s73M!s73{!s7221!s733!s737!s73<!s7%!#FS-!s$/S3:O2S3;!|A%38Q3;Q2FQ39Q3:!#8V&d!{?'!wW,!#8H/d!#8H2`!w^0c!#8H-`Q35!#8H0!sS&!{'9!sf$!sV0!sx+!{'237!{'V!#Jn33<!zt,<!sZ$V!z`%=!#8_3<!#8_,<!#8_8<O3Q!sx'3=!#8_,<!z`'>!#8_6<!#8_0<!#8_2<O3S3?!z`0!s:%@!z`0!s:%A!zc0!s:%B!zf0!s:%C!zi0!s:%D!zl0!s:%E!zo0!s:%F!zr0!s:%G!zu0!s:%H!zx0!s:%I!z{0!s:%J!z~0!s:%K!#8b$3LO2S3MO2S3NO2S3OO2S3PO2S3QO2S3RO2S3SO2S3TO2S3UO2S3VO2S3W!{G&?Q3W!s/$@Q3V!s/$AQ3U!s/$BQ3T!s/$CQ3S!s/$DQ3R!s/$EQ3Q!s/$FQ3P!s/$GQ3O!s/$HQ3N!s/$IQ3M!s/$JQ3L!|R$KQ2=!#8k&<!#8k>!#8m+<!#8m0<!#8m2:!yf/2;!#8m-:Q3<!#8=0!sS&!|h:=Q2;!|h1!sx'!|h3>!#B2&]f!#o33g00_J!#p@+`e!sH7bA!sH,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{}2O2OGo").
+Qed.
   Lemma NSITEOP_I : forall o pv n nb, A_nsiteSo.note_siteAo_stmt
       (A_hputLS.librepPendA ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA o pv n nb) LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    intros. eapply A_nsiteo.note_siteAo.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##tEp%1p%2p%3p'2g00m<g00DRS10Q10g00n>g00D2S11g00n^Q!s-$o<Q10O2O2O1g010Bp,2rcg011Zg002YS12g003mS13g005AS14g006NS15f3f2f1f0O8g007Zg008iS16!sg$O1g00::g0132Q12Q13Q14Q15g014N!s_+9g015i!sF/!sz0@g!sr$Q!sz/BC!s2&O3g00CXS17Q11Q!uY$O2S18Q18g00E0S19g00EKS1:Q18f0g00Eb!sv2O2S1;O3S1<Q!sT$G:S1=g00GVS1>!sz%f0O3S1?g00H3S1@O2Q!sH$IFS1Ag00JYS1B!sP/C!vi$2i202ivpB0120g00K6S1DQ!wN'KVS1Eg00L4S1FQ!s%1g00LYS1GQ!s%&!s=%!s//!s%5Fg00M>S1HO1O1O1S1I!s/%!s$ES1JQ1EQ!tT4!t:1!s>8!s82!tJ$S1K!s,%L!t?=M!s73NO4S1Og00McS1PQ!wu$Q1OQ1;O3Q19Q1=Q!wS'Q1OO3Q!wL&Q1AQ!wB'!s?$O2O2S1Qg00N>S1R!{/&0O\S1S!x_&Q!t7$Q6S1Tg00QPS1U!t<$!wb&!v&=!s%>!up&VO1S1W!uS3X!s71!t/UG!v|,O1S1Y!sv1!s$44S1Z!v'$g00QjS1[Q!uX?G!t1-F!s21G!sM1!xF&\O1S1]!tF5S1^!s5/!u]4GQ!sG1O4S1_!tv$S1`Q!ttB!{]2!{l5!t_-S1a!t60!s=+b!wA:!{K>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wa7!wd>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'GQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-GQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7lCS1vO!wT-!s3$O4S1w!tZ&x!tZ-O!s:&yQ!~rKMO1S1z!t>1{!vg7!sJ2|O4S1}!#7Q%!x|P!v,>GQ!#9J0S1~!s,$20!s8+2!s,&2!sL,!uP3!sB/O4S23!ttK!sd%!tN-O!}gFGQ!tl/4!sc1O4S25!tMQ4O1S26!sk/S27!vo6!sJ38O4S29!t:N!xt/!s/+~O1S2:!s~/;!t5/O1S2<!v04!~J5GQ!sk/!sh3=O4S2>!#:_&RDS2?!#B-$O2O2S2@O2S2AO2S2BO2S2CO2S2DO2S2EO2S2FO2S2GO2Q1TQ1`Q2G!s/$gQ2F!s/$kQ2E!s/$nQ2D!s/$rQ2C!s/$uQ2B!s/$xQ2Ag00RaS2HQ1yQ2@g00S;S2I!|S%O2O3!s$3!#@@'g00SUS2J!s4$ZQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'O!s/'}!s/&23!s/'5!s/'9!s/'>g00T5Q18O1!tv5!s$,S2KO3e!u-/TUS2LO3eO4Q1PQ1=Q1J!#BE/NO2!yE'9Q1Ug00V5S2Mg00VUS2Nf1f0O2g00W2S2!y}$=f2f1O2pB1000S2PQ1=!sK%Q1UQ2MQ2N!sG%Q2OO3S2Q!sO%Q2QQ1=f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2R!t~&2PpB1121!s+$2S2Sf0!uS%Q2I!tW$OO2S2T!te+!up+2OO3dO3i231HpB2123Q2RQ!sf%AQ1NQ!s[0!vB&!s[&!sV%O4Q1QeO4O4Q17!w1$8!v]$<!#FT&?g00X2S2U!#Jt&YAS2VQ2U!|V$VO1O2S2WQ!#Jr&!#Jl$Q1}Q!#GM+}!#GM8}O3Q!s}&Q2W!#GM,}!#GM%2XQ!#GH%Q!#GC,}!{k$!~~%Z!sl%!#37+_!s7$S2Y!s:-f!s:&Z!s:-j!s:&[!s:-m!s:&\!s:-q!s:&]!s:-t!s:&^!s:-w!s:&_!#:l0!s:$!#Dj-}!s:&a!s:,23!u;225!s739!s73>!v\&!#4#'S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2hO2S2iO2S2j!#4&$2YQ2j!s/$ZQ2i!s/$[Q2h!s/$\Q2g!s/$]Q2f!s/$^Q2e!s/$_Q2d!s/$`Q2cQ2HQ2aQ2bQ!#4%%}!#4%6!#4'+}Q!~20}Q!~,2{!x}0|O2!{3,{Q2U!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22X!{c$g00Y^g00[=!{m>\YS2k!to&VQ2k!{h$W!{h%l!{h329!{h,29!{h829O3Q!sx+l!{h,29!{h'm!{h629!{h0!sl$!{h/29O3S2!#Fd-f!s:&o!{h0!s:%p!{h0!s:%q!{h0!s:%!#F/-t!s:&s!{h0!s:%t!{h0!s:%!#EF-}!s:&v!{h0!s:%w!{k0!s:%x!{n0!s:%y!{q0!ve%?O2S2zO2S2{O2S2|O2S2}O2S2~O2S30O2S31O2S32O2S33O2S34O2S35O2S36!{z&nQ36!s/$oQ35!s/$pQ34!s/$qQ33!s/$rQ3!sS%sQ31!s/$tQ30!s/$uQ2~!s/$vQ2}!s/$wQ2|!s/$xQ2{!|=$yQ2z!|=&29!|=9!|C029!|C029!|C227!yX/28!|C-!sA$!{k1!sS&!|C:lQ28!sV1!sx'!|C3m!#9$?!#Jj9!s%+!#R\837!|i+37!#C'3!#VR-2S38!#9g3f!#9g,f!#9g8fO3Q!t4'38!#9g,f!|}&39!#9g6f!|}0!sl$!|}/1fO3S3:!|}0!s:%;!|}0!s_2m!s73q!s73t!s73w!s73O!s73}!s7223!s735!s739!s73>!s7%!#FS-!s$/S3<O2S3=!|A%3:Q3=Q2HQ3;Q3<!#8V&f!{?'!wW,!#8H/f!#8H2b!w^0e!#8H-bQ37!#8H0!sS&!{'9!sf$!sV0!sx+!{'239!{'V!#Jn33>!zt,>!sZ$X!z`%?!#8_3>!#8_,>!#8_8>O3Q!sx'3?!#8_,>!z`'@!#8_6>!#8_0>!#8_2>O3S3A!z`0!s:%B!z`0!s:%C!zc0!s:%D!zf0!s:%E!zi0!s:%F!zl0!s:%G!zo0!s:%H!zr0!s:%I!zu0!s:%J!zx0!s:%K!z{0!s:%L!z~0!s:%M!#8b$3NO2S3OO2S3PO2S3QO2S3RO2S3SO2S3TO2S3UO2S3VO2S3WO2S3XO2S3Y!{G&AQ3Y!s/$BQ3X!s/$CQ3W!s/$DQ3V!s/$EQ3U!s/$FQ3T!s/$GQ3S!s/$HQ3R!s/$IQ3Q!s/$JQ3P!s/$KQ3O!s/$LQ3N!|R$MQ2?!#8k&>!#8k>!#8m+>!#8m0>!#8m2<!yf/2=!#8m-<Q3>!#8=0!sS&!|h:?Q2=!|h1!sx'!|h3@!#B2&]f!#o33g00_J!#p9+`e!sH7bA!sH,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{}2O2OGi242nb!}7$4!#N3$i252p!#oZ$5i261o!s1$6o").
+Qed.
   Lemma KEEPCH_I : forall HA, A_ksiteC.keep_siteC_stmt RESV
       (LibRepA.librepAH ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA HA) LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    intros HA. eapply A_ksiteC.keep_siteC.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$CGp%1p%2p%3p%4p%5p'2g00DRS10g017BS11Q10O1pB100!s9$dp,2rcp,4RESVg019;g002YS12g003mS13g005AS14g006NS15f0O5g007ZS16g008iS17!sk$O1g00::S18g01:Og01<7g00;Vg01=_S19f0O1Q16g01?8S1:f0O1O3g00?UQ!sC+Q!s>,1@T!s>9Ai!s>9C>!s>9DSg00<kS1;!tL$0>CS1<!s@$EjQ!s;$Q!s6&GA!sh9HV!s>9Ikf0!um$@g!uy$Q!v%/BC!s2&O3S1=g00CXS1>g00D2Q10Q10O2S1?Q1?g00E0S1@g00EKS1AQ1?f0g00Eb!s{2O2S1BO3S1CQ!sT$G:S1Dg00GVS1E!sz%f0O3S1Fg00H3S1GO2Q!sH$IFS1Hg00JYS1I!sP/JO2O2O2i202ivpB0120S1Kg00K6S1L!sP%g00KVS1Mg00L4S1NQ!s%1g00LYS1OQ!s%&!s=%!s//!s%5Ng00M>S1PO1O1O1S1Q!s/%!s$ES1RQ1MQ!tT4!t:1!s>8!s82!tJ$S1S!s,%T!t?=U!s73VO4S1Wg00McS1XQ!wx$Q1WQ!wc%YQ1@Q1DQ!wY'Q1WO3Q!wR&Q1HQ!wH'!s?$O2O2S1Zg00N>S1[!xX$g00O\S1\!xe&Q!t:$Q6S1]g00QPS1^!t?$!we&!v,=!s%>!us&_O1S1`O1S1aO1S1b!u\/c!s,%d!s:/e!t;UO!w3,O1S1fO1!s$?S1gO4S1h!v:$g00QjS1iQ!ug?O!t4-N!s21O!sM1SO1S1jO1S1kO1S1l!tL7m!s5/!uc4OQ!sG1O4S1n!ty$S1oQ!twB!{r2!|%5!t_-S1p!t60!s=+q!wG:!{`>!uc$r!sq5s!s73tO4S1u!uE&v!uEL!sn2!wd7!wg>rO1S1w!tS,x!st1!s$&4S1y!tg&z!tgI!s2/!sz4S1{O!ty'OQ!s3%O4S1|!t2&}!t2O!x@5!uE$S1~!tE420!s1'!su-OQ!s=,O4S21!tS%22!wHL!s82!tF2S23!s3,!wd3!sB/O4S24!tK&5!tKF!w/5!ti8!#8%CS26O!wT,!s3%O4S27!tZ&8!tZ-W!s:&9Q!~uKUO1S2:!t>1;!vg6!sJ3<O4S2=!#7c%!x|P!v,>OQ!#9_0S2>!s,%?!s8,@!s,%A!sL/B!w~4!sE0CO4S2D!tzK!sg%@!sg,O!}mFOQ!tr/E!sc1O4S2F!tMQEO1S2G!sk/S2H!w]7!sJ2IO4S2J!t:N!xz/!uA+>O1S2K!s~/LO1S2M!t:1N!v34!~S5OQ!sn'S2O!se/!s;'PO4S2Q!#:n&RDS2R!#BR$O2O2S2SO2S2TO2S2UO2S2VO2S2WO2S2XO2S2YO2S2ZO2Q1]Q1oQ2Z!s/$vQ2Y!s/$zQ2X!s/$}Q2WQ1]Q22Q2V!s/$5Q2U!s/$8Q2Tg00RaS2[Q29Q2Sg00S;S2\!|_%O2O3!s$3!#@a'g00SUS2]!s4$hQ!s/&n!s/'u!s/'y!s/'|!s/&21!s/'4!s/'7!sJ'W!s8'=!s/'D!s/'F!s/'J!s/'Qg00T5Q1?O1!tv5!s$,S2^O3e!u-/TUS2_O3eO4S2`Q1XQ1DQ1RQ1GO2S2a!#Bi&!w6$b!yT'@Q1^g00V5S2cg00VUS2df1f0O2g00W2S2eO3Q1Df2f1O2!#M[$S2fQ1D!sK%Q1^Q2cQ2d!sG%Q2eO3S2g!sO%Q2gQ1Df3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2h!t~&2fpB1121!s+$2S2if0!uY%Q2\!tW$eO2S2j!te+!uv'!tg$dO3S2ki231HpB2123Q2hQ!si%HQ1VQ!s^0!vH%!s^,l!sY%O4Q1ZeO4O4Q1>!w@$?!vc$C!#G%&Fg00X2S2m!#KO&YAS2nQ2m!|h$_O1O2S2oQ!#KM&!#KG%2pQ2=Q!#H$'2=!#H$$2q!#H$22=O3Q!t'&Q2o!#H$+2=!#H$%2rQ!#G{%Q!#Gv+2=!|C$!#3A$h!sl%!#3R+n!s7$S2s!s:-u!s:&t!s:-y!s:&u!s:-|!s:&!#At,21!s:&w!s:-4!s:&x!s:-7!s:&y!#;5/!s:%!#A',2=!s:&{!s:-D!u;22F!s73J!s73Q!v\&!#4<'S2|O2S2}O2S2~O2S30O2S31O2S32O2S33O2S34O2S35!#4?$2sQ35!s/$tQ34!s/$uQ33!s/$vQ3!sJ%wQ31!s/$xQ30!s/$yQ2~!s/$zQ2}Q2[Q2{Q2|Q!#4>$2=!#4>6!#4@'2=Q!~G/2=Q!~B'36!~B&2;!y$$S37!y'&2<O2S38!{E+!sG$!{E0!sY&!{E+39!{x2!sl$!sY1!s~%!sY,:!{x+2r!{x$g00Y^S3;g00[=S3<!|0>\YS3=!{'&nQ3=!|'$`O1S3>O2S3?!|-33@Q2J!|--J!|-%3A!|-4JO3Q!t%'3?!|--J!|-&3B!|-7J!|-1J!|-3JO3S3C!|-1!s:$D!|-1!s:$E!|-1!s:$F!|-1!s:$G!|-1!s:$H!|-1!s:$I!|-1!s:$J!|-1!s:$K!|-1!s:$L!|11!s:$M!|41!s:$N!|71J!|7&S3OO2S3PO2S3QO2S3!s:$SO2S3TO2S3UO2S3VO2S3WO2S3XO2S3YO2S3!#=Y%3CQ3Z!s/$DQ3Y!s/$EQ3X!s/$FQ3W!s/$GQ3V!s/$HQ3U!s/$IQ3T!s/$JQ3S!s/$KQ3R!s/$LQ3Q!s/$MQ3PQ2[Q3NQ3O!|['J!|[9!|a1J!|a1J!|a,[!|a'H!y[$S3\!y^&2IO2S3]!|-,HQ3=!|-1!sY%!|-,^!|a2!sl$!sY0!s~&!sY,_!|a+3B!#9[?!#K`9!s%+!#SR83`!}%,`!#Cp3!#WN-2S3a!}:4bQ1u!}:,1u!}:&c!#[D3uO3Q!t:'3a!#[D,u!}:'d!}:61u!}:0!sl$!}:/1uO3S3e!}:0!s:%f!}:0!s_2|!s7221!s734!s737!sj3W!sH3=!s73D!s73F!s73J!s73Q!s7%!#GC-!s$/S3gO2S3h!|V&eQ3h!{T$fQ3g!{T&1u!{T'!wZ,!#DD/u!{@,i!#D?&q!wa$S3j!wd'tO2S3k!#AB+qQ3`!#AB0!sY%!ze,l!{@3aQ1t!{@1!s~%!sY,m!{@,d!{@V2L!{13n!{1,n!sZ$!#gT$3!#B933p!w1$!#91'Q!zu&!#B94QO3S3rQ!t%'3!#B<-!sB$s!w^%t!#976Q!#970Q!#972!sg$!#Ao-u!s:&!#\e-y!s:&w!z~0!s:%!#Ao-1!s:&y!{+0!s:%!#Ao-7!s:&{!{20!s:%|!{50!s:%}!{80!s:%~!{;0!s:$40!{>0!s:%1!{A0!s:%2!#9:$43O2S44O2S45O2S46O2S47O2S48O2S49O2S4:O2S4;O2S4<O2S4=O2S4>!{b&uQ4>!s/$vQ4=!s/$wQ4<!s/$xQ4;!s/$yQ4:!s/$zQ49!s/${Q48!s/$|Q47!s/$}Q46!s/$~Q45Q1]Q40Q44!s/$1Q43Q2[Q!u%$!#9C&Q!#9C>!#9E+Q!#9E0Q!}'+4?!#9E&N!yl$S4@!yo&2PO2S4A!#9E+NQ3n!#9E0!sY%!|P+4B!}'3oQ2P!}'1!s~%!sY,C!}',t!#C$%1KFS4Dg01LWg00o<S4Eg01MbS4Fg00m<S4GO3S4Hg00n^S4Ig01NbS4Jg01P4!{s$^Q11Q4GO1g01QTQ4Gg01R_g01Sk!s=$f3g01U;Q4EQ4FQ4Gf!tF%VA!sD$O!xt$Kg01WPS4L!se%X2!#PM$O2O3g01Y4S4M!|o&2Q13Q14Q15Q16!#rv+Q18f7g01ZQg01[lg00hKS4NQ!uD$]9!sL$!#x1%O2S4Og01^@S4P!se&f3f2O6f1f6f4f5g01_E!t>&!t;+!t8-!#xz+4NS4QQ1=!#4k&KQ1W!xQ$YQ1ZQ!#S{$2aQ2b!wl%Q2ki242H0!wN$4!s;'!#6=$4!#PY+S4R!sx&!#On'2qQ2rQ!#IY$37Q!#IC&Q!#Hw%!sr'!#HS%4!#HS+S4SQ3;Q!#HL'!#G`'3AQ3BQ!#@p$3\Q!#@Z&Q!#@6%!sx+_!sx+!#?j%S4T!sr'!#>@&3cQ3dQ!#9J$3jQ!#94&Q!#8h%!sr+m!sr,!#8D$S4U!sr'!#7=&3qQ3tQ!|9%4@Q!{{'Q!{W&!sr'!{3&4!{3,S4V!#9;;2B!#8m'2BQ3>O2S4W!#8h24XQ2D!#8h,D!#8h$4!#t}32DO3!sy+4W!#8e,D!#@_%4Z!#8b6D!#8b0D!#8b2DO3S4[!#8b0!s:$\!#8b0!s:$]!#8b0!s:$^!#8b0!s:$_!#8b0!s:$`!#8b0!s:$a!#8b0!s:$b!#8b0!s:$c!#8b0!s:$d!#8b0D!#@w1!s72Q!v_&!#@w%S4eO2S4fO2S4gO2S4hO2S4iO2S4jO2S4kO2S4lO2S4mO2S4n!#8S$4[Q4n!s/$\Q4m!s/$]Q4l!s/$^Q4k!s/$_Q4j!s/$`Q4i!s/$aQ4h!s/$bQ4g!s/$cQ4fQ2[Q4dQ4e!#88&D!#88:!y2,!#82/D!#82+o!#82&B!y9$S4p!y<&2CO2S4q!#82+B!s%$!#82-!sY%!#7W+r!{Y/f0!sl%!sY0!s~&!sY,s!{}+4!#3S&t!{}=NO2S4u!|$&!#Jb;NQ!#fW6!sV$bO1O2S4v!|Z2!~&,!t:%3r!t:&w!v'$vQ!#Ar%4xQ!#;[-!sJ%y!sJ&!#:[$!#;X+2N!#;X22N!uq/z!vL3v!#;X2!s{+!sY%!vI,x!vI&{!#E]<e!#3H'!#k%8N!v[:j!vX5!vd4d!vd%|!#4@3}Q1h!#4@+1h!#4@%~!#My3hO3!tq+4|!#My,h!#4@%50!#My6hQ2[!~S'h!sl&!#4@,!s72u!s73y!s73|!s7221!s734!s737!sj3W!sH3=!s73D!s73F!s73J!s73Q!s7%!#Ms:O2O2!#M[&hO2!~F+1h!#MW0h!~F+51!zu&1e!w?$S5!wB+gO2S5!#gs,eQ1e!#MW0!sY%!zx+54!zx3|Q1g!zx1!s~%!sY,5!z{+50!z{%56f6f5f4f3f2f1f0OJO@pB!#jd$52p!$4J$5i262ds!s2$6i271z!s1$7i281i!s1$8i291d!s1$9i2:1F!s1$:Q4DQ4HQ4IQ4Jg01`\!#D'0Q4KQ!#CE&b<!#CE+Q!#C@Jc>g01dYQ4NQ4EQ4OQ!#B{<ef!sy,!#B{:Q!#Bv$4RQ!#A6'4TQ4UQ4VQ4tQ4{Q!vM=!vG';2st!s2$;!vB%!v=%!v8%!v3&!#34$!#>w'4YQ4ZQ!#8Q$4pQ!#8;&Q!#7o%!y&&Q!#7K%3!#7K+!#3}5!#7=8!#vn$M!#3H3!sG/!s+%a!#3p12S57!#7L>!#7A$57!#7A&58!#Bc&y!s?&!#76+Q!#6j%!{K,!sE$!zp0!sW+!#6j,3O4Q58!uh/!#58'4~Q50Q!|d%52Q!|N'Q!|&&!s5+5!so,!{^%OOi2<2HA!uI$<o").
+Qed.
   Lemma RSITEO_I : A_rsiteSo.report_siteAo_stmt LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_rsiteAo.report_siteAo.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##scp%1p%2p%3p'2g01g=p,2rcg001Fg002Yg003mg005Ag006NO4S10g007ZS11g008iS12!sY$O1g00::S13g00;Vg00<kS14Q!sM$>CS15O3S16g00@g!sW$Q!s_/BC!s2&O3S17g00CXS18g00D2g00DRS19Q19O2S1:Q1:g00E0S1;g00EKS1<Q1:f0g00Eb!t$2O2S1=O3S1>Q!sT$G:S1?g00GVS1@Q!sz$f0O3S1Ag00KVS1Bg00L4S1CQ!s%-g00LYS1DQ!s%<!sO%!s/%Dg00M>S1EO1O1S1F!s,%GO1S1HO1!s$'S1I!s3,!s=/JO2Q!tr$YAS1KQ1JQ1B!t[-!t2&!s%$E!sZ'L!si-2S1Mg00JYS1N!uX/OO2O2O2i202ivpB0120g00K6S1P!sM%!t61C!uW4!t~:Q!s^4!sd2!s>5!v&$R!sq5S!s73TO4S1Ug00McS1VQ!xW$Q1UQ1=O3Q1;Q1?Q!x5'Q1UO3Q!v\&Q1MQ!ut'!s?$O2O2S1Wg00N>S1X!{J'O\S1Y!yA&Q!t7$Q6S1Zg00QPS1[!t<$!v<;!s%G!xq&\O1S1]!uS3^!s71!t/RL!sd1!s$44S1_!uq$g00QjS1`Q!uF?!yl/C!s21!s+%H!t15S1a!s5/!yU7!sG0O4S1b!ta$S1cQ!t_,U!s:&dQ!tsB!td+!y>2!uA7!uD>RO1S1e!sc'S1f!st1O!t{+g!yj&!tdG!s2/!sw4S1hO!tv'DQ!s3%O4S1i!t/TD!uA1DQ!u?%S1j!tB5k!s1'!su-DQ!s=,O4S1l!tPND!s84!tC2S1m!s3,!w[4!sB-O4S1n!tHK!v~5!tf8!s/+!#5k'o!tl1!s$5S1pO!w]-!s3$O4S1q!tiN!wZ2!wr8!s%%!t]D!s$'S1r!~j=!t;2!s>2!s5+!#9k%s!t2=t!s73uO4S1v!uqH!w8+tO1S1w!sn1x!yR7!sJ2yO4S1z!{dW!s/2!us/DQ!uf1S1{!s,%|!s8,}!s,%~!sL,!uP4!sB-O4S20!zfQ}!sd-!#4IEDQ!tl-2!sa0!tM%2!tMP2!sm$3!sk/S24!vo6!sJ35O4S26!{^T!uA2{O1S27!s~/8!t5/O1S2!y`5!|>7!sk/!sh3:O4S2;!#:y&RDS2<!#@h$!s$3S2=O2S2>O2Q1ZQ1cQ2>g00RaS2?Q1dQ2=g00S;S2@!#9|$O2O3O3O3!#?L'g00SUS2A!s4$_Q!s/&b!s/'U!s/'g!s/'i!s/'l!s/'n!s/'q!s/'v!s/'z!s/&20!s/'2!s/'6!s/';g00T5Q1:O1!tj%!s$9S2BO3e!u-/TUS2CO3eO4Q1VQ1?Q1Q!#AQ/TO2!xI';Q1[g00V5S2Dg00VUS2Ef1f0O2g00W2S2FO3Q1?f2f1O2pB1000S2GQ1?!sK%Q1[Q2DQ2E!sG%Q2FO3S2H!sO%Q2HQ1?f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2I!t~&2GpB1121!s+$2S2Jf0!uS%Q2@!tW$FO2S2K!te+!up+2FO3dO3i231HpB2123Q2IQ!sf%MQ1TQ!s[0!vB&!s[&!sV%O4Q1WeO4O4S2LQ18!w4$:!v`$>!#Ec&A!}N:!{n4M!wS&KQ2M!sZ$^O1O2S2NQ!#Hw&!#Hq$Q2;Q!#Fx'2;!#Fx72;O3Q!sx'2N!#Fx+2;!#Fx%2OQ!#Fs%Q!#Fn+2;!{~$!~I%_!sl%!~Z,b!s7$S2P!#C0/!s:%Q!s:-g!s:&R!s:-i!s:&S!s:-l!s:&T!s:-n!s:&U!s:-q!s:&V!s:-v!s:&W!s:-z!s:&X!s:,!vL$O3S2Y!s:-2!s:&Z!s:-6!s:&[!s:-;!s:&\Q2<O2S2]O2S2^O2S2_O2S2`O2S2aO2S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2h!#3t$2PQ2h!s/$QQ2g!s/$RQ2f!s/$SQ2e!s/$TQ2d!s/$UQ2c!s/$VQ2b!s/$WQ2a!s/$XQ2`!s/$YQ2_!s/$ZQ2^!s/$[Q2]Q2?Q!u%$Q!#4u$2;!#4u&!s$9!y_,!#3:-2;Q!#35029!yf/2:O2!|;+!sA$!|;0!sS'!|;0!sV,NQ2:!sV1!sx'!|k22O!|k&ig010B!zm&0Q11!#T~+Q13Q16g00?UQ14!sA$5O3Q17!}F;g00H3S2j!#S[&IFS2k!|r31v!|r,1v!#Pl8vO3Q!sm&Q2k!#Pl,v!|r'l!|r61v!|r0!sl$!|r/1vO3S2m!|r0!s:%n!|r0!s:%o!|r0!s:%p!|r0!s:%q!|r0!s:%r!|r0!s:%s!|r0!s:%t!|r0!u#1!vI$!s702!s736!s73;!vY&!#=;,S2uO2S2vO2S2wO2S2xO2S2yO2S2zO2S2{O2S2|!|W&mQ2|!s/$nQ2{!s/$oQ2z!s/$pQ2y!s/$qQ2x!s/$rQ2w!s/$sQ2v!|&$tQ2u!|&&1v!|&7!xe,!#<4/v!{x21r!xl0u!{x-!sA$!#950!sS&!{x:kQ1u!{x1!sx'!{x3l!{x$!{B>X2S2}!#9A+}Q1BQ1\!#9A$~!{M4z!{M-z!{M9zO3Q!sx'2~!{M-z!{M&30!{M7z!{M1z!{M3zO3S31!{M1!s:$2!{M1!s:$3!{M1!s:$4!{M1!s:$5!{M1!s:$6!{M1!s:$7!{M1!s:$8!{M1!s:$9!{P1z!{P3z!{P3z!{P3z!{P0S3:O2S3;O2S3<O2S3=O2S3>O2S3?O2S3@O2S3AO2S3B!{S%31Q3B!s/$2Q3A!s/$3Q3@!s/$4Q3?!s/$5Q3>!s/$6Q3=!s/$7Q3<!s/$8Q3;Q2?Q39Q3:!{\'z!#8`8!xv,!{^0z!{^3x!x}0y!{^/xQ2}!{^1!sS&!{^:~Q1y!{^1!sx'!{^230!{^$g00Y^g00[=!{h>\YS3C!{h+3C!{h$]!{h$3D!#B'36!#B',6!#B'86O3Q!sx'3D!#B',6!{h'E!#B'66!{h0!sl$!{h/26O3S3F!{h0!s:%G!{h0!s:%H!{h0!s:%I!{h0!s:%J!{h0!s:%K!{h0!s:%L!{h0!s:%M!{h0!s:%N!{h0!s:%O!{k0!s:%P!{n0!s:%Q!{q0!uw$2!{\$RO2S3SO2S3TO2S3UO2S3VO2S3WO2S3XO2S3YO2S3ZO2S3[O2S3\O2S3]!{z&FQ3]!s/$GQ3\!s/$HQ3[!s/$IQ3Z!s/$JQ3Y!s/$KQ3X!s/$LQ3W!s/$MQ3V!s/$NQ3U!s/$OQ3T!s/$PQ3S!|=$QQ3R!#Aw&6!#Aw>!yQ,!#Au/6!#Au24!yX/25!#Au-4Q3C!{k1!sS&!|C9!sf$!sV0!sx+!|C3E!#8{$2LQ2ig00]f!#or3g00_J!s4&g00`e!sH7bA!sH,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{u2O2OGO:o").
+Qed.
   Lemma HPUT_I : A_hputLS.hput_siteLA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ
       ZKDA ZKIA.
   Proof using rc RESV.
-    eapply A_hputLA.hput_siteLA.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-    1: closeS0.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$9Zp%1p%2p%3p%4p'2g01hXp,2rcg002YS10g003mS11g005AS12g006NS13g007Zg008iS14!sX$O1g00::S15g01[lg00hKS16g00o<S17g01]9!sO$p,4RESVO2S18g01^@S1!s?%O1O4g01dYQ16Q17Q18Q!s@1:Og014NS1:g01j0g00@g!sF$Q!tR/BC!sZ'3S1;g00CXS1<g00D2S1=g00DRS1>Q1>O2S1?Q1?g00E0S1@g00EKS1AQ1?f0g00Eb!t'2O2S1BO3S1CQ!sT$G:S1Dg00GVS1EQ!sz$f0O3S1Fg00KVS1Gg00L4S1HQ!s%-g00LYS1IQ!s%<!sO%!s/%Ig00M>S1JO1O1S1KO1S1LO1S1MO1S1NO1!s$'S1O!s3,!s=/PO2Q!tu$YAS1QQ1PQ1G!t^-!t5&!s%$J!sZ'R!si-2S1Sg00JYS1T!u[/UO2O2O2i202ivpB0120S1Vg00K6S1W!sP%!t91H!u]4!u%:X!s^4!sd2!s>5!v,$Y!sq5Z!s73[O4S1\g00McS1]Q!x]$Q1\Q!xH%^Q1@Q1DQ!x>'Q1\O3Q!vb&Q1SQ!uz'!s?$O2O2S1_g00N>S1`!|H'O\S1a!yJ&Q!t:$Q6S1bg00QPS1c!t?$!v?;!s%G!xz&dO1S1e!s2%f!uY/g!s,%h!s:/i!t8R!xp/!s$6S1jO4S1k!u}$g00QjS1lQ!uR?!y~/H!s21!s+%N!t47m!s5/!yd7!sG0O4S1n!ta$S1oQ!t_,\!s:&pQ!tsB!td+!yM2!uA7!uD>YO1S1q!sc'S1r!st1O!t{+s!yv&!tdG!s2/!sw4S1tO!tv'IQ!s3%O4S1u!t/TI!uA1IQ!u?%S1v!tB5w!s1'!su-IQ!s=,O4S1x!tPNI!s84!tC2S1y!s3,!w[4!sB-O4S1z!tHK!v~5!tf8!s/+!#5}'{!tl1!s$5S1|O!w]-!s3$O4S1}!tiN!wZ2!wr8!s%%!t]D!s$'S1~!~m=!t;2!s>2!s5+K!so$20!t2<2!s742O4S23!uqH!w8'2!s_$4!sn15!yR6!sJ36O4S27!{dW!s/2!us/IQ!uf1S28!s,%9!s8,:!s,%;!sL/<!uS3!sE1=O4S2>!zlP!t5%!s$,!#4OBIQ!tr/?!sc1O4S2@!tMQ?O1S2A!sk/S2B!w]7!sJ2CO4S2D!{dT!uA28O1S2E!s~/F!t5/O1S2G!v04!|D7!sk'S2H!sg1!s;%IO4S2J!#;&&RDS2K!#A'$!s$3S2LO2S2MO2Q1bQ1oQ2Mg00RaS2NQ1pQ2Lg00S;S2O!#:,$O2O3O3O3!#?d'g00SUS2P!s4$kQ!s/&n!s/'\!s/'s!s/'u!s/'x!s/'z!s/'}!s/&23!s/'7!s/'>!s/'@!s/'D!s/'Jg00T5Q1?O1!tj%!s$9S2QO3e!u-/TUS2RO3eO4S2SQ1]Q1DQ1XQ1PO2S2T!#Al&[O2S2U!xU'@Q1cg00V5S2Vg00VUS2Wf1f0O2g00W2S2XO3Q1Df2f1O2pB1000S2YQ1D!sK%Q1cQ2VQ2W!sG%Q2XO3S2Z!sO%Q2ZQ1Df3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2[!t~&2YpB1121!s+$2S2\f0!uY%Q2O!tW$XO2S2]!te+!uv'!tg$dO3S2^i231HpB2123Q2[Q!si%SQ1[Q!s^0!vH%!s^,_!sY%O4Q1_eO4O4Q1<!w@$?!vc$C!#F+&F!}]:!{}4`!#FG%QQ2`!sZ$gO1O2S2aQ!#IF&!#I@%2bQ2JQ!#GG'2J!#GG$2c!#GG22JO3S2dQ!t%'2a!#GJ+!sB%e!|0%fQ!#GH%Q!#GC+2J!|>$!~d%k!sV$!~u-n!sg&g!#CQ/!s:%h!s:-s!s:&i!s:-u!s:&j!s:-x!s:&k!s:-z!s:&l!s:-}!s:&m!s:,23!s:&n!s:-7!s:&!#EA,2!uk'!#EA,2@!s:&q!s:-D!s:&r!s:-J!s:&sQ2KO2S2tO2S2uO2S2vO2S2wO2S2xO2S2yO2S2zO2S2{O2S2|O2S2}O2S2~O2S3!|0$bQ2gQ30!s/$hQ2~!s/$iQ2}!s/$jQ2|!s/$kQ2{!s/$lQ2z!s/$mQ2y!s/$nQ2x!s/$oQ2w!s/$pQ2v!s/$qQ2u!s/$rQ2tQ2NQ!u%$Q!#55$2J!#55&!s$9!yh,!#3R-2JQ!#3M&31!#3M%2G!yl$S3!yo'2IO2S3!|P,!sG$!|P0!sY&!|P+34!}'2!sl$!sY1!s~%!sY,5!}'+2f!}'$g00n>Q1=g00n^S36Q1=Q17!#V@$37O2S38O1S39g01NbS3:g01P4S3;g01kKS3<Q36Q36g01klQ1AQ36f0g01lEQ38Q36Q1E!sG$7O2f3O4O3O1i241b!}?$4S3=g01laf0O1O3g01n6f3!#Xi/f2f1f0O6pB!#4z$52ds!sb$5i261z!s1$6i272n!sy%7Q39Q!ts$`\S3>Q!tn&=g01oV!t5'20k!t5B82st!sv$8!t0%!t&%g01KFS3?g01LWQ17g01MbS3@g00m<S3AO3S3B!t>$:Q3;Q1>Q1cg017BS3CQ3AO1g01QTQ3Ag01R_g01Sk!s=$f3g01U;Q17Q3@Q3Af!w]$1VA!sD$O4O2S3Dg01WPS3E!se%X2!#8m$O2!vV$_E!#4'%1Q12Q13!#Zu+Q15!#]&%Q1:Q1;!#6b:g00H3S3F!#YF&IFS3G!#661Q23!#63,3Q1BO3!#6033O3Q!sm&Q3G!#6,,3!#VQ%3H!#6&63!#6&03!#6&23O3S3I!#6&0!s:$J!#6&0!s:$K!#6&0!s:$L!#6&0!s:$M!#6&0!s:$N!#6&0!s:$O!#6&0!s:$P!#6&0!u#02>!s73@!s73D!s73J!s7%!#Bc-S3QO2S3RO2S3SO2S3TO2S3UO2S3VO2S3WO2S3X!#5g$3IQ3X!s/$JQ3W!s/$KQ3V!s/$LQ3U!s/$MQ3T!s/$NQ3S!s/$OQ3RQ2NQ3PQ3Q!#5:&3!#5:6!xe,!#50/3!#50&!#AT&~!xl/22O2!#>Q+~Q3F!#>Q0!sS&!#4L%i292H0pB2129!s\+!sl$!s\0!s~+!s\%!sV%O4Q3HeO4O4S3Y!{K>X2S3Z!#>f'3ZQ1GQ1dO1O2S3[!{V47!{V-7!{V97O3Q!sx'3[!{V-7!{V'\!{V77!{V17!{V37O3S3]!{V1!s:$^!{V1!s:$_!{V1!s:$`!{V1!s:$a!{V1!s:$b!{V1!s:$c!{V1!s:$d!{V1!s:$e!{Y17!{Y37!{Y37!{Y37!{Y0S3fO2S3gO2S3hO2S3iO2S3jO2S3kO2S3lO2S3mO2S3n!{\&]Q3n!s/$^Q3m!s/$_Q3l!s/$`Q3k!s/$aQ3j!s/$bQ3i!s/$cQ3h!s/$dQ3g!{e$eQ3f!{e'7!#=y8!xv,!{g07!{g225!x}/26!{g-!sA$!#=50!sS&!{10!{a,[Q26!{a1!sx'!{a3\!{a&og00Y^S3pg00[=S3q!{q>\YS3r!{q,r!{q$eO1S3sO2S3t!{t4D!{t-D!{t9DO3Q!s{'3t!{t-D!{t'u!{t7D!{t1D!{t3DO3S3v!{t1!s:$w!{t1!s:$x!{t1!s:$y!{t1!s:$z!{t1!s:${!{t1!s:$|!{t1!s:$}!{t1!s:$~!{t1DO3S40!{w1!s:$1!{z1!s:$2!{}1D!{}&S43O2S44O2S45O2S46O2S47O2S48O2S49O2S4:O2S4;O2S4<O2S4=O2S4>!|-&vQ4>!s/$wQ4=!s/$xQ4<!s/$yQ4;!s/$zQ4:!s/${Q49!s/$|Q48!s/$}Q47!s/$~Q46Q1bQ40Q45!s/$1Q44Q2NQ42Q43!|I'D!#GD>!yQ,!|O0D!|O3B!yX/2C!|O/BQ3r!|O1!sS&!|O:tQ2C!|O1!sx'!|O3u!|O%4?!|?'VQ1\!t`$^Q1_Q!#UT$2TQ2U!t+%Q2^!t;/Q!#R+%9!#R++S4@!sr&!#P}'2cQ2fQ!#Iy$32Q!#Ic&Q!#I?%!sr'!#Hs%9!#Hs+S4A!#R{;2<!#RU+<Q!}r$4B!}r4>!}r->!}r9>O3!ss+4B!}r->!}r&4C!}r7>!}r1>!}r3>O3S4D!}r1!s:$E!}r1!s:$F!}r1!s:$G!}r1!s:$H!}r1!s:$I!}r1!s:$J!}r1!s:$K!}r1!s:$L!}r1!s:$M!}r1>!#:k2>!#:k2>!#:k,S4NO2S4OO2S4PO2S4QO2S4RO2S4SO2S4TO2S4UO2S4VO2S4W!}f%4DQ4W!s/$EQ4V!s/$FQ4U!s/$GQ4T!s/$HQ4S!s/$IQ4R!s/$JQ4Q!s/$KQ4P!s/$LQ4O!}T$MQ4N!}T'>!}T;!y/,!}P0>!}P3<!y6/2=!}P/<!s%$!}P/!sS&!}P9!sf$!sV0!sx+!}P24C!{h&X!{h=G!{h+!#[p7!#dL$!#d46!sV$fO1O2S4Y!|B4!}j'!t7%2d!t7+4YQ!#[?%4ZQ!#U$/!sG-I!v=/G!s%$!#Tz1G!v==Y!#Tw2!sx+!v=3Z!v=&[!#^|<i!v=?!s%8!vR%L!vO5!v[4h!v[%\!v[31k!#3w+1k!#3w71kO3!tk+4\!$#d,k!#3w&]!#3w51kQ2N!~F'k!sl&!#3w,!s72\!s73s!s73u!s73x!s73z!s73}!s7223!s737!s73>!s73@!s73D!s73J!s7%!#k^:O2O2!~9&1kO2!}}+1k!}}01k!#Na2i!w<0j!#Na-iQ1i!#Na0!sS&!zf:\Q1j!zf1!sx'!zf3]!zf&^f6f5f4f3!#Yj%J!#Yj&:2p!$08$:!#[#$!#Zz&;1i!s1$;i2<1d!s1$<i2=1F!s1$=Q3?Q!#Yl+!yV%cQ!#Yg%Q3DQ!#Y%&b<!#Y%/ef!yo&0!#Y%C3YQ3oQ3pQ3qQ4?Q4@Q4AQ4XQ4[Q!uE;!u?-!#\1-;!u5%!u0%ODo").
+Qed.
   Local Ltac closeS1 := solve [ first [ exact NOTE_I | exact NSITEOP_I | exact KEEPCH_I | exact RSITEO_I | exact HPUT_I
                                       | discJ ] ].
   Lemma NMSG_I : A_notemsgS.note_msg_siteAo_stmt LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_notemsgA.note_msg_siteAo.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##t+p%1p%2p%3p'2g022Kp,2rcg001Fg002Yg003mg005Ag006NO4S10g007ZS11g008iS12!sY$O1g00::S13g00;Vg00<kS14Q!sM$>CS15O3S16g00?UQ!s>$Q!s9%7g00@g!sj$Q!sr/BC!s2&O3S18g00CXS19g00D2g00DRS1:Q1:O2S1;Q1;g00E0S1<g00EKS1=Q1;f0g00Eb!t$2O2S1>O3S1?Q!sT$G:S1@g00GVS1AQ!sz$f0O3S1Bg00KVS1Cg00L4S1DQ!s%-g00LYS1EQ!s%<!sO%!s/%Eg00M>S1FO1O1S1G!s,%HO1S1IO1!s$'S1J!s3,!s=/KO2Q!tr$YAS1LQ1KQ1C!t[-!t2&!s%$F!sZ'M!si-2S1Ng00JYS1O!uX/PO2O2O2i202ivpB0120g00K6S1Q!sM%!t61D!uW4!t~:R!s^4!sd2!s>5!v&$S!sq5T!s73UO4S1Vg00McS1WQ!xW$Q1VQ1>O3Q1<Q1@Q!x5'Q1VO3Q!v\&Q1NQ!ut'!s?$O2O2S1Xg00N>S1Y!{]'O\S1Z!yA&Q!t7$Q6S1[g00QPS1\!t<$!v<;!s%G!xq&]O1S1^!uS3_!s71!t/RM!sd1!s$44S1`!uq$g00QjS1aQ!uF?!yl/D!s21!s+%I!t15S1b!s5/!yU7!sG0O4S1c!ta$S1dQ!t_,V!s:&eQ!tsB!td+!y>2!uA7!uD>SO1S1f!sc'S1g!st1O!t{+h!yj&!tdG!s2/!sw4S1iO!tv'EQ!s3%O4S1j!t/TE!uA1EQ!u?%S1k!tB5l!s1'!su-EQ!s=,O4S1m!tPNE!s84!tC2S1n!s3,!w[4!sB-O4S1o!tHK!v~5!tf8!s/+!#5k'p!tl1!s$5S1qO!w]-!s3$O4S1r!tiN!wZ2!wr8!s%%!t]D!s$'S1s!~j=!t;2!s>2!s5+!#9k%t!t2=u!s73vO4S1w!uqH!w8+uO1S1x!sn1y!yR7!sJ2zO4S1{!{dW!s/2!us/EQ!uf1S1|!s,%}!s8,~!s,$20!sL,!uP3!sB/O4S21!zfQ~!sd-!#4IEEQ!tl-22!sc1O4S23!tMP22O1S24!sk/S25!vo6!sJ36O4S27!{^T!uA2|O1S28!s~/9!t5/O1S2!y`5!|>7!sk/!sh3;O4S2<!#:y&RDS2=!#@h$!s$3S2>O2S2?O2Q1[Q1dQ2?g00RaS2@Q1eQ2>g00S;S2A!#9|$O2O3O3O3!#?L'g00SUS2B!s4$`Q!s/&c!s/'V!s/'h!s/'j!s/'m!s/'o!s/'r!s/'w!s/'{!s/&21!s/'3!s/'7!s/'<g00T5Q1;O1!tj%!s$9S2CO3e!u-/TUS2DO3eO4Q1WQ1@Q1R!#AQ/UO2!xI'<Q1\g00V5S2Eg00VUS2Ff1f0O2g00W2S2GO3Q1@f2f1O2pB1000S2HQ1@!sK%Q1\Q2EQ2F!sG%Q2GO3S2I!sO%Q2IQ1@f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2J!t~&2HpB1121!s+$2S2Kf0!uS%Q2A!tW$GO2S2L!te+!up+2GO3dO3i231HpB2123Q2JQ!sf%NQ1UQ!s[0!vB&!s[&!sV%O4Q1XeO4O4S2MQ19!w4$;!v`$?!#Ec&B!}N:!{n4N!wS&LQ2N!sZ$_O1O2S2OQ!#Hw&!#Hq$Q2<Q!#Fx'2<!#Fx72<O3Q!sx'2O!#Fx+2<!#Fx%2PQ!#Fs%Q!#Fn+2<!{~$!~I%`!sl%!~Z,c!s7$S2Q!#C0/!s:%R!s:-h!s:&S!s:-j!s:&T!s:-m!s:&U!s:-o!s:&V!s:-r!s:&W!s:-w!s:&X!s:-{!s:&Y!s:,21!s:&Z!s:-3!s:&[!s:-7!s:&\!s:-<!s:&]Q2=O2S2^O2S2_O2S2`O2S2aO2S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2hO2S2i!#3t$2QQ2i!s/$RQ2h!s/$SQ2g!s/$TQ2f!s/$UQ2e!s/$VQ2d!s/$WQ2c!s/$XQ2b!s/$YQ2a!s/$ZQ2`!s/$[Q2_!s/$\Q2^Q2@Q!u%$Q!#4u$2<!#4u&!s$9!y_,!#3:-2<Q!#3502:!yf/2;O2!|;+!sA$!|;0!sS'!|;0!sV,OQ2;!sV1!sx'!|k22P!|k&jg023i!#Tx3g010B!s<&0Q11!sB,Q13Q16Q17Q18!}O;g00H3S2k!#Sd&IFS2l!|{31w!|{,1w!#Pu8wO3Q!sm&Q2l!#Pu,w!|{'m!|{61w!|{0!sl$!|{/1wO3S2n!|{0!s:%o!|{0!s:%p!|{0!s:%q!|{0!s:%r!|{0!s:%s!|{0!s:%t!|{0!s:%u!|{0!u#121!s733!s737!s73<!vY&!#=D,S2vO2S2wO2S2xO2S2yO2S2zO2S2{O2S2|O2S2}!|`&nQ2}!s/$oQ2|!s/$pQ2{!s/$qQ2z!s/$rQ2y!s/$sQ2x!s/$tQ2w!|3$uQ2v!|3&1w!|37!xe,!#<=/w!|%21s!xl0v!|%-!sA$!#9>0!sS&!|%:lQ1v!|%1!sx'!|%3m!|%$!{B>X2S2~!#9J+~Q1CQ1]O1O2S30!{M4{!{M-{!{M9{O3Q!sx'30!{M-{!{M&31!{M7{!{M1{!{M3{O3S32!{M1!s:$3!{M1!s:$4!{M1!s:$5!{M1!s:$6!{M1!s:$7!{M1!s:$8!{M1!s:$9!{M1!s:$:!{P1{!{P3{!{P3{!{P3{!{P0S3;O2S3<O2S3=O2S3>O2S3?O2S3@O2S3AO2S3BO2S3C!{S%32Q3C!s/$3Q3B!s/$4Q3A!s/$5Q3@!s/$6Q3?!s/$7Q3>!s/$8Q3=!s/$9Q3<Q2@Q3:Q3;!{\'{!#8i8!xv,!{^0{!{^3y!x}0z!{^/yQ2~!{^1!sS&!{^9!sf$!sV0!sx+!{^231!{^$g00Y^g00[=!{h>\YS3D!{h+3D!{h$^!{h%E!#B437!#B4,7!#B487O3Q!sx'3E!#B4,7!{h'F!#B467!{h0!sl$!{h/27O3S3G!{h0!s:%H!{h0!s:%I!{h0!s:%J!{h0!s:%K!{h0!s:%L!{h0!s:%M!{h0!s:%N!{h0!s:%O!{h0!s:%P!{k0!s:%Q!{n0!s:%R!{q0!uw$2!{\$SO2S3TO2S3UO2S3VO2S3WO2S3XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^!{z&GQ3^!s/$HQ3]!s/$IQ3\!s/$JQ3[!s/$KQ3Z!s/$LQ3Y!s/$MQ3X!s/$NQ3W!s/$OQ3V!s/$PQ3U!s/$QQ3T!|=$RQ3S!#B$&7!#B$>!yQ,!#A~/7!#A~25!yX/26!#A~-5Q3D!#8K0!sS&!|C:EQ26!|C1!sx'!|C3F!#8{$2MQ2jg00]f!#B%50_J!s4&g00`e!sH7bA!sH,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{u2O2OGg025GO=o").
+Qed.
   Lemma WDSITE_I : A_wdsiteS.want_def_siteA_stmt RESV LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_wdsiteA.want_def_siteA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$1_p%1p%2p%3p%4p'2g026ep,2rcp,4RESVg002YS10g003mS11g005AS12g006NS13g007Zg008iS14!s_$O1g00::S15g01:Og01j0g014NS16g00@g!sL$Q!sT/BC!s2&O3g00CXS17g00D2S18g00DRS19Q19O2S1:Q1:g00E0S1;g00EKS1<Q1:f0g00Eb!t$2O2S1=O3S1>Q!sT$G:S1?g00GVS1@Q!sz$f0O3S1Ag00H3S1BO2Q!sH$IFS1Cg00JYS1D!sP/EO2O2O2i202ivpB0120g00K6S1F!sM%g00KVS1Gg00L4S1HQ!s%1g00LYS1IQ!s%&!s=%!s//!s%5Hg00M>S1JO1O1O1S1K!s/%!s$ES1LQ1GQ!tT4!t:1!s>8!s82!tJ$S1M!s,%N!t?=O!s73PO4S1Qg00McS1RQ!wu$Q1QQ1=O3Q1;Q1?Q!wS'Q1QO3Q!wL&Q1CQ!wB'!s?$O2O2S1Sg00N>S1T!xR$g00O\S1U!x_&Q!t7$Q6S1Vg00QPS1W!t<$!wb&!v&=!s%>!up&XO1S1Y!s2%ZO1S1[!uY,\!s,%]!um/^!t;UI!w0,O1S1_O1!s$?S1`O4S1a!v:$g00QjS1bQ!ug?I!t4-H!s21I!sM1MO1S1cO1S1dO1S1e!tL7f!s5/!uc4IQ!sG1O4S1g!ty$S1hQ!twB!{o2!{~5!t_-S1i!t60!s=+j!wG:!{]>!uc$k!sq5l!s73mO4S1n!uE&o!uEL!sn2!wd7!wg>kO1S1p!tS,q!st1!s$&4S1r!tg&s!tgI!s2/!sz4S1tO!ty'IQ!s3%O4S1u!t2&v!t2O!x@5!uE$S1w!tE5x!s1'!su-IQ!s=,O4S1y!tS&z!wHL!s82!tF2S1{!s3,!wd4!sB-O4S1|!tK&}!tKF!w/5!ti8!#7~CS1~O!wT-!s3$O4S20!tZ%21!tZ-Q!s:&2Q!~uKOO1S23!t>024!vg6!sJ35O4S26!#7c%!x|P!v,>IQ!#9\0S27!s,%8!s8,9!s,%:!sL/;!uS3!sE1<O4S2=!tzK!sg%9!sg,O!}mFIQ!tr/>!sc1O4S2?!tMQ>O1S2@!sk/S2A!w]7!sJ2BO4S2C!t:N!xz/!uA+7O1S2D!s~/E!t5/O1S2F!v04!~P5IQ!sk'S2G!sg1!s;%HO4S2I!#:k&RDS2J!#BI$O2O2S2KO2S2LO2S2MO2S2NO2S2OO2S2PO2S2QO2S2RO2Q1VQ1hQ2R!s/$oQ2Q!s/$sQ2P!s/$vQ2O!s/$zQ2N!s/$}Q2MQ1VQ21Q2Lg00RaS2SQ22Q2Kg00S;S2T!|\%O2O3!s$3!#@['g00SUS2U!s4$aQ!s/&g!s/'n!s/'r!s/'u!s/'y!s/'|!s/&20!s8'Q!s8'6!s/'=!s/'?!s/'C!s/'Ig00T5Q1:O1!tv5!s$,S2VO3e!u-/TUS2WO3eO4Q1RQ1?Q1L!#B`/PO2!yH';Q1Wg00V5S2Xg00VUS2Yf1f0O2g00W2S2ZO3Q1?f2f1O2pB1000S2[Q1?!sK%Q1WQ2XQ2Y!sG%Q2ZO3S2\!sO%Q2\Q1?f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2]!t~&2[pB1121!s+$2S2^f0!uS%Q2T!tW$ZO2S2_!te+!up+2ZO3dO3i231HpB2123Q2]Q!sf%CQ1PQ!s[0!vB&!s[&!sV%O4Q1SeO4O4Q17!w1$:!v]$>!#Fo&Ag00X2S2`!#K7&YAS2aQ2`!|Y$XO1O2S2bQ!#K5&!#K/$Q26Q!#Gh'26!#Gh726O3Q!s}&Q2b!#Gh+26!#Gh%2cQ!#Gc%Q!#G^+26!{t$!#3%$a!sl%!#3:+g!s7$S2d!s:-n!s:&e!s:-r!s:&f!s:-u!s:&g!s:-y!s:&!#D7-|!s:&i!s:,!uh$O3S2j!#:u/!s:%k!sN-6!s:&l!s:-=!u;22?!s73C!s73I!v\&!#4#'S2mO2S2nO2S2oO2S2pO2S2qO2S2rO2S2sO2S2tO2S2u!#4&$2dQ2u!s/$eQ2t!s/$fQ2s!s/$gQ2r!s/$hQ2q!s/$iQ2p!s/$jQ2o!s/$kQ2nQ2SQ2lQ2mQ!#4%$26!#4%6!#4''26Q!~2/26Q!~,124!x}/25O2!{3+!sA$!{30!sS'!{30!sV,bQ25!sV1!sx'!{c22c!{c$g00Y^g00[=!{m>\YS2v!to&aQ2v!{h$YO1S2wO2S2x!{k4C!{k-C!{k9CO3Q!s{+x!{k-C!{k'y!{k7C!{k1C!{k3CO3S2z!{k1!s:${!{k1!s:$|!{k1!s:$}!{k1!s:$~!{k1CO3S30!{k1!s:$!#Cb0!s:%2!{k1!s:$3!{k1!s:$4!{n1!s:$5!{q1!s:$6!{t1C!{t&S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=O2S3>O2S3?O2S3@O2S3AO2S3B!{}&zQ3B!s/${Q3A!s/$|Q3@!s/$}Q3?!s/$~Q3>Q1VQ30Q3=!s/$1Q3<!s/$2Q3;!s/$3Q3:!s/$4Q39!s/$5Q38Q2SQ36Q37!|@'C!|@9!|F1C!|F1C!|F3A!yX/2B!|F/AQ2v!{n1!sS&!|F:xQ2B!sV1!sx'!|F3y!#9'?!#Jv9!s%+!#Rh83C!|l+3C!#C13!#Vd-2S3D!|}31n!|},1n!#ZT8nO3Q!t4'3D!#ZT,n!|}&3E!|}61n!|}0!sl$!|}/1nO3S3F!|}0!s:%G!|}0!s_2u!s73y!s73|!s72!u\$!sH0Q!sH36!s73=!s73?!s73C!s73I!s7%!#FV-!s$/S3HO2S3I!|A%3FQ3I!{?$GQ3H!{?&1n!{?'!wW,!#CW/n!{'21j!w^0m!{'-!sA$!#@X0!sS&!{'9!sf$!sV0!sx+!{'23E!{'V!#Jt33J!zt,J!sZ$\!z`%K!#8_3I!#8_,I!z`$S3L!#8b3IO3S3MQ!s~'3K!#8e,!sB$N!wL%O!#8h6I!#8h0I!#8h2!sg$P!zi0!s:%Q!zi0!s:%R!zl0!s:%S!zo0!s:%T!zr0!s:%U!zu0!s:%V!zx0!s:%W!z{0!s:%X!z~0!s:%Y!{%0!s:%Z!{+0!s:%[!{/0!s:%\!#8k%]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3cO2S3dO2S3eO2S3fO2S3gO2S3h!{P&PQ3h!s/$QQ3g!s/$RQ3f!s/$SQ3e!s/$TQ3d!s/$UQ3c!s/$VQ3b!s/$WQ3a!s/$XQ3`!s/$YQ3_!s/$ZQ3^!s/$[Q3]!|[$\Q2J!#8t&I!#8t>!#8v+I!#8v0I!|q'S3i!#8y&F!yl/2H!#8y-FQ3J!#8I0!sS&!|t:KQ2H!|t1!sx'!|t3O!|tA2;!#B2+;Q2wO2S3j!|I4=!|I-=!#B&8=O3!ss+3j!|C-=!#8'&k!|@7=!|@1=!|@3!}\$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@1!s:$q!|@1!s:$r!|@1!s:$s!|@1!s:$t!|@1!s:$u!|@1=!#8C1!s72I!v_&!#8C%S3vO2S3!wT$xO2S3yO2S3zO2S3{O2S3|O2S3}O2S3~O2S40!|1&lQ40!s/$mQ3~!s/$nQ3}!s/$oQ3|!s/$pQ3{!s/$qQ3z!s/$rQ3y!s/$sQ3x!s/$tQ3w!{n$uQ3v!{n'=!{n;!y/,!{h0=!#A`2;!y6/2<!{e/;!s%$!{e/!sS&!{e:jQ2<!{e1!sx'!{e3k!{eBF!{e+!#Ak;HQ!#\y6!sV$ZO1O2S41!#9b8!#9T'3M!t7+41Q!#98%42Q!~y/!sG-!~y32F!~y3!sS$!v:9!sf$!sV0!sx+!v:242!#<oA^!v:?!s%8!vO%c!vL5!vX4]!vX%3!#Dv3a!#Dv,a!#Dv8aO3!tk+43!#Dv,a!#3q%44!#Dv6aQ2S!~+'a!sl&!#3q,!s72n!s73r!s73u!s73y!s73|!s72!uV$!sH0Q!sH36!s73=!s73?!s73C!s73I!s7%!#Dp:O2O2!#DX&aO2!}w+1a!#DT0a!#DT2^!w<0`!#DT-^Q1^!#DT0!sS&!zc:3Q1!#VQ0!sx+!zc34!#Uy%28A!$'=1!$,P%O3g029_S45g02:BS46Q!#|c$g017BS47Q45Q46Q!#}+$O1!#bP%48g00n^Q47Q18Q18g00o<Q19O2!s'$!sN'Q19!sI$9!s7-g01Nbg01P4Q10f5f4f3f2f1f0O6f0pB!#bS$42ds!{:$4i251z!s1$5i262p!$+>$6i272HA!s2$7i281L!s1$8!#c0$g02:`g02<<g02=[g02?7Q10Q11Q12Q13Q16O5g02@SQ48g02Aog02C2!#dn$5f!ut$2D:f2f1g02ERf!sA$O3i292H1!t2$9i2:2H0!s2$:!s+$3OOo").
+Qed.
   Lemma WISITE_I : A_wisiteS.want_inf_siteA_stmt RESV LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_wisiteA.want_inf_siteA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$1ep%1p%2p%3p%4p'2g02Flp,2rcp,4RESVg002YS10g003mS11g005AS12g006NS13g007Zg008iS14!s_$O1g00::S15g01:OS16g01j0g014NS17g029_S18g02:BS19g00L4S1:Q!s%1g00M>S1;O1O1S1<O1S1=!s2%>O1S1?O1O1g017BS1@Q18Q19Q!sG%O1pB1000S1Ag00n^Q1@g00D2S1BQ1Bg00o<g00DRS1CO2Q1CO2!sX'Q1CQ1@Q1C!s7-g01Nbg01`\Q11f5f4f3f2f1f0O6f0pB0000i202stpB0120i211z!s1$1i222pv!s2$2i232HA!s2$3i241L!s1$4i251m!s1$5g00@g!v]$Q!ve/BC!s2&O3g00CXS1DQ1B!tw$CO2S1EQ1Eg00E0S1Fg00EKS1GQ1Ef0g00Eb!sv2O2S1HO3S1IQ!sT$G:S1Jg00GVS1K!sz%f0O3S1Lg00H3S1MO2Q!sH$IFS1Ng00JYS1O!sP/PO2O2O2i262i!ub%6g00K6S1Q!sM%g00KVS1RQ!xO7LYS1SQ!s%&!s=%!s//!s%5:Q!y#%O1S1T!s/%!s$ES1UQ!tO7!t51!s>8!s82!zK&V!s,%W!t?=X!s73YO4S1Zg00McS1[Q!wk$Q1ZQ1HO3Q1FQ1JQ!wI'Q1ZO3Q!wB&Q1NQ!w8'!s?$O2O2S1\g00N>S1]!xH$g00O\S1^!xU&Q!t7$Q6S1_g00QPS1`!t<$!wX&!v&=!s%+?!u/,a!s,%b!uC/c!siF!s%2S!v^,O1S1d!v>1!s$3S1eO4S1f!uh$g00QjS1gQ!u=?S!t4-:!s21S!sM1VO1S1hO1S1iO1S1j!tL7k!s5/!uc4SQ!sG1O4S1l!ty$S1mQ!twB!{@2!{O5!t_-S1n!t60!s=+o!wG:!{3>!uc$p!sq5q!s73rO4S1s!uE&t!uEL!sn2!wd7!wg>pO1S1u!tS,v!st1!s$&4S1w!tg&x!tgI!s2/!sz4S1yO!ty'SQ!s3%O4S1z!t2&{!t2O!x@5!uE$S1|!tE5}!s1'!su-SQ!s=,O4S1~!tS%20!wHL!s82!tF2S2!s3-!wd3!sB/O4S22!tK&3!tKF!w/5!ti8!#7TCS24O!wT,!s3%O4S25!tZ&6!tZ-Z!s:&7Q!~uKXO1S28!t>19!vg6!sJ3:O4S2;!#79%!x|P!v,>SQ!#920S2<!s,%=!s8,>!s,%?!sL/@!w~4!sE0AO4S2B!tzK!sg%>!sg,O!}mFSQ!tr/C!sc1O4S2D!tMQCO1S2E!sk/S2F!w]7!sJ2GO4S2H!t:N!xz/!uA+<O1S2I!s~/J!t5/O1S2K!v04!~P5SQ!sk'S2L!sg1!s;%MO4S2N!#:k&RDS2O!#Am$O2O2S2PO2S2QO2S2RO2S2SO2S2TO2S2UO2S2VO2S2WO2Q1_Q1mQ2W!s/$tQ2V!s/$xQ2U!s/${Q2TQ1_Q20Q2S!s/$3Q2R!s/$6Q2Qg00RaS2XQ27Q2Pg00S;S2Y!|\%O2O3!s$3!#@1'g00SUS2Z!s4$fQ!s/&l!s/'s!s/'w!s/'z!s/'~!s/&22!s/'5!sA'Z!s8';!s/'B!s/'D!s/'H!s/'Ng00T5Q1EO1!tv5!s$,S2[O3e!u-/TUS2\O3eO4Q1[Q1JQ1U!#B6/YO2!yH'FQ1`g00V5S2]g00VUS2^f1f0O2g00W2S2_O3Q1Jf2f1O2!#J~%2`Q1J!sK%Q1`Q2]Q2^!sG%Q2_O3S2a!#Jd%2aQ1Jf3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0!#J2$i271n!s1$7S2b!ty&2`pB1125!s+$7S2cf0!uN%Q2Y!tR$_O2S2d!t`+!uk+2_O3dO3i281HpB2128Q2bQ!sf%NQ1YQ!s[0!v=&!s[&!sV%O4Q1\eO4O4Q1D!w+$E!vX$I!#F@&Lg00X2S2e!#JV&YAS2fQ2e!|T$<O1O2S2gQ!#JT&!#JN$Q2;Q!#G9'2;!#G972;O3Q!s}&Q2g!#G9+2;!#G9%2hQ!#G4%Q!#G/+2;!|%$!~|%f!sl%!#35+l!s7$S2i!s:-s!s:&j!s:-w!s:&k!s:-z!s:&l!s:-~!s:&!#D2,22!s:&n!s:-5!s:&o!#:p/!s:%p!sN-;!s:&q!s:-B!u;22D!s73H!s73N!v\&!#3z'S2rO2S2sO2S2tO2S2uO2S2vO2S2wO2S2xO2S2yO2S2z!#3}$2iQ2z!s/$jQ2y!s/$kQ2x!s/$lQ2w!s/$mQ2v!s/$nQ2u!s/$oQ2t!s/$pQ2sQ2XQ2qQ2rQ!#3|$2;!#3|6!#3~'2;Q!~,/2;Q!~$129!x}/2:O2!{3+!sA$!{30!sS'!{30!sV,gQ2:!sV1!sx'!{c22h!{c$g00Y^g00[=!{m>\YS2{!to&fQ2{!{h$=O1S2|O2S2}!{k4H!{k-H!{k9HO3Q!s{+}!{k-H!{k'~!{k7H!{k1H!{k3HO3S30!{k1!s:$1!{k1!s:$2!{k1!s:$3!{k1!s:$4!{k1!s:$5!{k1!s:$!#C]0!s:%7!{k1!s:$8!{k1!s:$9!{n1!s:$:!{q1!s:$;!{t1H!{t&S3<O2S3=O2S3>O2S3?O2S3@O2S3AO2S3BO2S3CO2S3DO2S3EO2S3FO2S3G!{}%30Q3G!s/$1Q3F!s/$2Q3E!s/$3Q3D!s/$4Q3C!s/$5Q3B!s/$6Q3A!s/$7Q3@!s/$8Q3?!s/$9Q3>!s/$:Q3=Q2XQ3;Q3<!|@'H!|@9!|F1H!|F1H!|F3F!yX/2G!|F/FQ2{!{n1!sS&!|F:}Q2G!sV1!sx'!|F3~!#9'?!#Jq9!s%+!#Rc83H!|l+3H!#C+3!#V_-2S3I!|}31s!|},1s!#Y}8sO3Q!t4'3I!#Y},s!|}&3J!|}61s!|}0!sl$!|}/1sO3S3K!|}0!s:%L!|}0!s_2z!s73~!s7222!s735!sY3Z!sH3;!s73B!s73D!s73H!s73N!s7%!#FQ-!s$/S3MO2S3N!|A&KQ3N!{?$LQ3M!{?&1s!{?'!wW,!#CR/s!{'21o!w^0r!{'-!sA$!#@X0!sS&!{'9!sf$!sV0!sx+!{'23J!{'V!#Jo33O!zt,O!sZ$a!z`%P!#8_3N!#8_,N!z`$S3Q!#8b3NO3S3RQ!s~'3P!#8e,!sB$S!wL%T!#8h6N!#8h0N!#8h2!sg$U!zi0!s:%V!zi0!s:%W!zl0!s:%X!zo0!s:%Y!zr0!s:%Z!zu0!s:%[!zx0!s:%\!z{0!s:%]!z~0!s:%^!{%0!s:%_!{+0!s:%`!{/0!s:%a!#8k%bO2S3cO2S3dO2S3eO2S3fO2S3gO2S3hO2S3iO2S3jO2S3kO2S3lO2S3m!{P&UQ3m!s/$VQ3l!s/$WQ3k!s/$XQ3j!s/$YQ3i!s/$ZQ3h!s/$[Q3g!s/$\Q3f!s/$]Q3e!s/$^Q3d!s/$_Q3c!s/$`Q3b!|[$aQ2O!#8t&N!#8t>!#8v+N!#8v0N!|q'S3n!#8y&K!yl/2M!#8y-KQ3O!#8I0!sS&!|t:PQ2M!|t1!sx'!|t3T!|tA2@!#B2+@Q2|O2S3o!|I4B!|I-B!#B&8BO3!ss+3o!|C-B!#8'&p!|@7B!|@1B!|@3BO3S3q!|@1!s:$r!|@1!s:$s!|@1!s:$t!|@1!s:$u!|@1!s:$v!|@1!s:$w!|@1!s:$x!|@1!s:$y!|@1!s:$z!|@1B!#8C1!s72N!v_&!#8C%S3{O2S3!wT$}O2S3~O2S40O2S41O2S42O2S43O2S44O2S45!|1&qQ45!s/$rQ44!s/$sQ43!s/$tQ4!sJ%uQ41!s/$vQ40!s/$wQ3~!s/$xQ3}!s/$yQ3|!{n$zQ3{!{n'B!{n;!y/,!{h0B!#A`2@!y6/2A!{e/@!s%$!{e/!sS&!{e:oQ2A!{e1!sx'!{e3p!{eBK!{e+!#Ak;:Q!#\t6!sV$>O!wU$6!#9b8!#9T'3R!t7+46Q!#98%47Q!~y/!sG-!~y32K!~y3!sS$!v:9!sf$!sV0!sx+!v:247!#<oAc!v:?!s%8!vO%h!vL5!vX4b!vX%8!#Dv3f!#Dv,f!#Dv8fO3!tk+48!#Dv,f!#3q%49!#Dv6fQ2X!~+'f!sl&!#3q,!s72s!s73w!s73z!s73~!s7222!s735!sY3Z!sH3;!s73B!s73D!s73H!s73N!s7%!#Dp:O2O2!#DX&fO2!}w+1f!#DT0f!#DT2c!w<0e!#DT-cQ1c!#DT0!sS&!zc:8Q1!#VQ0!sx+!zc39!#Uy%2HH!$&\1!$/v%Q16!sF$:`g02<<g02=[g02?7Q10Q11Q12Q13Q17O5g02@SQ1Ag02Aog02C2!#bI$5f1O1g02D:f2f1g02ERf!sA$O3i292H1!zZ$9i2:2H!#b$$:!s+$8OOo").
+Qed.
   Lemma KCUR_I : A_kcurS.keep_cur_infA_stmt RESV LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_kcurA.keep_cur_infA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$+sp%1p%2p%3p'2g02Iap,2rcg008iS10!s3$O1g00::p,4RESVg00@g!s>$Q!sF/BC!s2&O3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!s}2O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!y~'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4Q11!w1$!#Ff$7!#Fl&:g00X2S2X!#K4&YAS2YQ2X!|Y$QO1O2S2ZQ!#K2&!#K+$Q1}Q!#Ge+}!#Ge8}O3Q!s}&Q2Z!#Ge,}!#Ge%2[Q!#G`%Q!#G[,}!{k$!#3%$Y!sl%!#3:+_!s7$S2\!s:-f!s:&]!s:-j!s:&^!s:-m!s:&_!s:-q!s:&!#D7-t!s:&a!s:-w!s:&b!#:u0!s:$c!s:-}!s:&d!s:,25!u;227!s73;!s73A!v\&!#4#'S2eO2S2fO2S2gO2S2hO2S2iO2S2jO2S2kO2S2lO2S2m!#4&$2\Q2m!s/$]Q2l!s/$^Q2k!s/$_Q2j!s/$`Q2i!s/$aQ2h!s/$bQ2g!s/$cQ2fQ2KQ2dQ2eQ!#4%%}!#4%6!#4'+}Q!~20}Q!~,2{!x}0|O2!{3,{Q2X!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22[!{c$g00Y^g00[=!{m>\YS2n!to&YQ2n!{h$RO1S2oO2S2p!{k32;!{k,2;!{k82;O3Q!s{+p!{k,2;!{k'q!{k62;!{k0!sl$!{k/2;O3S2!#EC-f!s:&s!{k0!s:%t!{k0!s:%!#DZ-q!s:&v!{k0!s:%w!{k0!s:%!#Cb0!s:%!#Cb-}!s:&z!{k0!s:%{!{n0!s:%|!{q0!s:%}!{t0!ve%BO2S2~O2S30O2S31O2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:!{}&rQ3:!s/$sQ39!s/$tQ38!s/$uQ37!s/$vQ36!s/$wQ35!s/$xQ34!s/$yQ33!s/$zQ3!sw%{Q31!s/$|Q30!|@$}Q2~!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:pQ2:!sV1!sx'!|F3q!#9'?!#Jv9!s%+!#Rh83;!|l+3;!#C13!#Vd-2S3<!#9j3f!#9j,f!#9j8fO3Q!t4'3!#ZQ-f!|}&3=!#9j6f!|}0!sl$!|}/1fO3S3>!|}0!s:%?!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#FV-!s$/S3@O2S3A!|A%3>Q3AQ2KQ3?Q3@!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3;!#8K0!sS&!{'9!sf$!sV0!sx+!{'23=!{'V!#Jt33B!zt,B!sZ$T!z`%C!#8_3A!#8_,A!z`$S3D!#8b3AO3S3EQ!s~'3C!#8e,!sB$F!wL%G!#8h6A!#8h0A!#8h2!sg$H!zi0!s:%I!zi0!s:%J!zl0!s:%K!zo0!s:%L!zr0!s:%M!zu0!s:%N!zx0!s:%O!z{0!s:%P!z~0!s:%Q!{%0!s:%R!{+0!s:%S!{/0!s:%T!#8k$3UO2S3VO2S3WO2S3XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`!{P&HQ3`!s/$IQ3_!s/$JQ3^!s/$KQ3]!s/$LQ3\!s/$MQ3[!s/$NQ3Z!s/$OQ3Y!s/$PQ3X!s/$QQ3W!s/$RQ3V!s/$SQ3U!|[$TQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3a!#8y&>!yl/2@!#8y->Q3B!#8I0!sS&!|t:CQ2@!|t1!sx'!|t3G!|tA23!#B2+3Q2oO2S3b!|I45!|I-5!#B&85O3!ss+3b!|C-5!#8'&c!|@75!|@15!|@35O3S3d!|@1!s:$e!|@1!s:$f!|@1!s:$g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@15!#8C1!s72A!v_&!#8C%S3nO2S3!wT$pO2S3qO2S3rO2S3sO2S3tO2S3uO2S3vO2S3w!|1&dQ3w!s/$eQ3v!s/$fQ3u!s/$gQ3t!s/$hQ3s!s/$iQ3r!s/$jQ3q!s/$kQ3p!s/$lQ3o!{n$mQ3n!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:bQ24!{e1!sx'!{e3c!{eB>!{e+!#Ak;AQ!#\y6!sV$S!#9b$x!#9b8!#9T'3E!t7+3xQ!#98&yQ!~y/!sG-!~y32>!~y3!sS$!v::x!~y4x!~y:y!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%z!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3z!#Dv,Y!#3q&{!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O2!#DX&YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:zQ1!#VQ0!sx+!zc3{!#Uy%2K:O@o").
+Qed.
   Lemma RFS_I : A_refileIS.refile_infSA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileIA.refile_infSA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Xp%1p%2p%3p'2g02LXp,2rcg002Yg003mg005Ag006Ng008iS10!sG$O1g02N3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!sl$Q!st+O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!yi'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4g007ZS2Xg00::g014Ng01NbS2Yg01`\S2ZQ2YQ2Z!u#$Xg01WPg00m<g01b<f4f3O2O2!uz$0pB!ul%42p!#K=$4i253st'!s3$5i262z!s2%6i272st!s2$7i281z!s1$8g00@g!#M71g00BC!#MC&3Q11!y0$!#He$7!#Hk&:g00X2S2[!#M3&YAS2\Q2[!~X$QO1O2S2]Q!#M1&!#M'$Q1}Q!#Id+}!#Id8}O3Q!s}&Q2]!#Id,}!#Id%2^Q!#I_%Q!#IZ,}!}j$!#5$$Y!sl%!#59+_!s7$S2_!s:-f!s:&!#ER-j!s:&a!s:-m!s:&b!s:-q!s:&c!s:-t!s:&d!s:-w!s:&e!#<t0!s:$f!s:-}!s:&!#Dg,25!u;227!s73;!s73A!v\&!#5~'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#6%$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2KQ2gQ2hQ!#6$%}!#6$6!#6&+}Q!#41/}Q!#4+1{!x}0|O2!}2,{Q2[!}21!sS&!}20!sV+!sf$!sV0!sx+!}b22^!}b'Y^g00[=!{m>\YS2q!to&\Q2q!{h$RO1S2rO2S2s!{k32;!{k,2;!{k82;O3Q!s{+s!{k,2;!{k't!{k62;!{k0!sl$!{k/2;O3S2!#Eu-f!s:&v!{k0!s:%w!{k0!s:%!#D}-q!s:&!#D}-t!s:&z!{k0!s:%{!{k0!s:%|!{k0!s:%}!{k0!s:%~!{n0!s:$30!{q0!s:%1!{t0!ve%BO2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3!w4$2xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1OQ30Q33Q2KQ31Q32!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:sQ2:!sV1!sx'!|F3t!|F$!|<;!#Lu9!s%+!#Tg83>!|l+3!#E04!#Xc-2S3?!#9j3f!#9j,f!#9j8fO3Q!t4'3?!#9j,f!|}&3@!#9j6f!|}0!sl$!|}/1fO3S3A!|}0!s:%B!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#HU-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Ls33E!zt,!#eG$T!z`%F!#8_3A!#8_,A!z`$S3G!#8b3AO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6A!#8h0A!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3d!#8y&>!yl/2@!#8y->Q3E!#8I0!sS&!|t:FQ2@!|t1!sx'!|t3J!|tA23!#B2+3Q2rO2S3e!|I45!|I-5!#B&85O3!ss+3e!|C-5!#8'&f!|@75!|@15!|@35O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@15!#8C1!s72A!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:eQ24!{e1!sx'!{e3f!{eB!#A'+!#Ak;AQ!#^x6!sV$S!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32>!~y32!#<o={!~y4{!~y:|!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%}!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3}!#Dv,Y!#3q&~!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O!#Lq&1YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:}Q1X!zc1!sx'!zc3~!zc$OFo").
+Qed.
   Lemma RFF_I : A_refileIS.refile_infFA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileIF.refile_infFA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Xp%1p%2p%3p'2g02OGp,2rcg002Yg003mg005Ag006Ng008iS10!sG$O1g02N3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!sl$Q!st+O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!yi'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4g007ZS2Xg00::g014Ng01NbS2Yg01`\S2ZQ2YQ2Z!u#$Xg01WPg00m<g01b<f4f3O2O2!uz$0pB!ul%42p!#K=$4i253st'!s3$5i262z!s2%6i272st!s2$7i281z!s1$8g00@g!#M71g00BC!#MC&3Q11!y0$!#He$7!#Hk&:g00X2S2[!#M3&YAS2\Q2[!~X$QO1O2S2]Q!#M1&!#M'$Q1}Q!#Id+}!#Id8}O3Q!s}&Q2]!#Id,}!#Id%2^Q!#I_%Q!#IZ,}!}j$!#5$$Y!sl%!#59+_!s7$S2_!s:-f!s:&!#ER-j!s:&a!s:-m!s:&b!s:-q!s:&c!s:-t!s:&d!s:-w!s:&e!#<t0!s:$f!s:-}!s:&!#Dg,25!u;227!s73;!s73A!v\&!#5~'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#6%$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2KQ2gQ2hQ!#6$%}!#6$6!#6&+}Q!#41/}Q!#4+1{!x}0|O2!}2,{Q2[!}21!sS&!}20!sV+!sf$!sV0!sx+!}b22^!}b'Y^g00[=!{m>\YS2q!to&\Q2q!{h$RO1S2rO2S2s!{k32;!{k,2;!{k82;O3Q!s{+s!{k,2;!{k't!{k62;!{k0!sl$!{k/2;O3S2!#Eu-f!s:&v!{k0!s:%w!{k0!s:%!#D}-q!s:&!#D}-t!s:&z!{k0!s:%{!{k0!s:%|!{k0!s:%}!{k0!s:%~!{n0!s:$30!{q0!s:%1!{t0!ve%BO2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3!w4$2xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1OQ30Q33Q2KQ31Q32!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:sQ2:!sV1!sx'!|F3t!|F$!|<;!#Lu9!s%+!#Tg83>!|l+3!#E04!#Xc-2S3?!#9j3f!#9j,f!#9j8fO3Q!t4'3?!#9j,f!|}&3@!#9j6f!|}0!sl$!|}/1fO3S3A!|}0!s:%B!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#HU-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Ls33E!zt,!#eG$T!z`%F!#8_3A!#8_,A!z`$S3G!#8b3AO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6A!#8h0A!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3d!#8y&>!yl/2@!#8y->Q3E!#8I0!sS&!|t:FQ2@!|t1!sx'!|t3J!|tA23!#B2+3Q2rO2S3e!|I45!|I-5!#B&85O3!ss+3e!|C-5!#8'&f!|@75!|@15!|@35O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@15!#8C1!s72A!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:eQ24!{e1!sx'!{e3f!{eB!#A'+!#Ak;AQ!#^x6!sV$S!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32>!~y32!#<o={!~y4{!~y:|!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%}!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3}!#Dv,Y!#3q&~!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O!#Lq&1YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:}Q1X!zc1!sx'!zc3~!zc$OFo").
+Qed.
   Lemma RFG_I : A_refileIS.refile_infGA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileIG.refile_infGA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Xp%1p%2p%3p'2g02Pbp,2rcg002Yg003mg005Ag006Ng008iS10!sG$O1g02N3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00E!t5%Q!st+O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!yi'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4g007ZS2Xg00::g014Ng01NbS2Yg01`\S2ZQ2YQ2Z!u#$Xg01WPg00m<g01b<f4f3O2O2!uz$0pB!ul%42p!#K=$4i253st'!s3$5i262z!s2%6i272st!s2$7i281z!s1$8g00@g!#M71g00BC!#MC&3Q11!y0$!#He$7!#Hk&:g00X2S2[!#M3&YAS2\Q2[!~X$QO1O2S2]Q!#M1&!#M'$Q1}Q!#Id+}!#Id8}O3Q!s}&Q2]!#Id,}!#Id%2^Q!#I_%Q!#IZ,}!}j$!#5$$Y!sl%!#59+_!s7$S2_!s:-f!s:&!#ER-j!s:&a!s:-m!s:&b!s:-q!s:&c!s:-t!s:&d!s:-w!s:&e!#<t0!s:$f!s:-}!s:&!#Dg,25!u;227!s73;!s73A!v\&!#5~'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#6%$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2KQ2gQ2hQ!#6$%}!#6$6!#6&+}Q!#41/}Q!#4+1{!x}0|O2!}2,{Q2[!}21!sS&!}20!sV+!sf$!sV0!sx+!}b22^!}b'Y^g00[=!{m>\YS2q!to&\Q2q!{h$RO1S2rO2S2s!{k32;!{k,2;!{k82;O3Q!s{+s!{k,2;!{k't!{k62;!{k0!sl$!{k/2;O3S2!#Eu-f!s:&v!{k0!s:%w!{k0!s:%!#D}-q!s:&!#D}-t!s:&z!{k0!s:%{!{k0!s:%|!{k0!s:%}!{k0!s:%~!{n0!s:$30!{q0!s:%1!{t0!ve%BO2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3!w4$2xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1OQ30Q33Q2KQ31Q32!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:sQ2:!sV1!sx'!|F3t!|F$!|<;!#Lu9!s%+!#Tg83>!|l+3!#E04!#Xc-2S3?!#9j3f!#9j,f!#9j8fO3Q!t4'3?!#9j,f!|}&3@!#9j6f!|}0!sl$!|}/1fO3S3A!|}0!s:%B!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#HU-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Ls33E!zt,!#eG$T!z`%F!#8_3A!#8_,A!z`$S3G!#8b3AO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6A!#8h0A!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3d!#8y&>!yl/2@!#8y->Q3E!#8I0!sS&!|t:FQ2@!|t1!sx'!|t3J!|tA23!#B2+3Q2rO2S3e!|I45!|I-5!#B&85O3!ss+3e!|C-5!#8'&f!|@75!|@15!|@35O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@15!#8C1!s72A!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:eQ24!{e1!sx'!{e3f!{eB!#A'+!#Ak;AQ!#^x6!sV$S!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32>!~y32!#<o={!~y4{!~y:|!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%}!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3}!#Dv,Y!#3q&~!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O!#Lq&1YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:}Q1X!zc1!sx'!zc3~!zc$OFo").
+Qed.
   Lemma RSITE_I : A_rsiteS.report_siteA_stmt LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
     eapply A_rsiteA.report_siteA.
@@ -746,65 +566,18 @@ Section MachI4.
   Qed.
   Lemma RFD_I : A_refileS.refile_defA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileA.refile_defA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Xp%1p%2p%3p'2g02R=p,2rcg002Yg003mg005Ag006Ng008iS10!sG$O1g02N3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!sl$Q!st+O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!yi'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4g007ZS2Xg00::g014Ng01NbS2Yg01P4S2ZQ2YQ2Z!u#$Xg01WPg00m<g01X2f4f3O2O2!uz$0pB!ul%42p!#K=$4i253ds'!s3$5i262z!s2%6i272ds!s2$7i281z!s1$8g00@g!#M71g00BC!#MC&3Q11!y0$!#He$7!#Hk&:g00X2S2[!#M3&YAS2\Q2[!~X$QO1O2S2]Q!#M1&!#M'$Q1}Q!#Id+}!#Id8}O3Q!s}&Q2]!#Id,}!#Id%2^Q!#I_%Q!#IZ,}!}j$!#5$$Y!sl%!#59+_!s7$S2_!s:-f!s:&!#ER-j!s:&a!s:-m!s:&b!s:-q!s:&c!s:-t!s:&d!s:-w!s:&e!#<t0!s:$f!s:-}!s:&!#Dg,25!u;227!s73;!s73A!v\&!#5~'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#6%$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2KQ2gQ2hQ!#6$%}!#6$6!#6&+}Q!#41/}Q!#4+1{!x}0|O2!}2,{Q2[!}21!sS&!}20!sV+!sf$!sV0!sx+!}b22^!}b'Y^g00[=!{m>\YS2q!to&\Q2q!{h$RO1S2rO2S2s!{k32;!{k,2;!{k82;O3Q!s{+s!{k,2;!{k't!{k62;!{k0!sl$!{k/2;O3S2!#Eu-f!s:&v!{k0!s:%w!{k0!s:%!#D}-q!s:&!#D}-t!s:&z!{k0!s:%{!{k0!s:%|!{k0!s:%}!{k0!s:%~!{n0!s:$30!{q0!s:%1!{t0!ve%BO2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3!w4$2xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1OQ30Q33Q2KQ31Q32!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:sQ2:!sV1!sx'!|F3t!|F$!|<;!#Lu9!s%+!#Tg83>!|l+3!#E04!#Xc-2S3?!#9j3f!#9j,f!#9j8fO3Q!t4'3?!#9j,f!|}&3@!#9j6f!|}0!sl$!|}/1fO3S3A!|}0!s:%B!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#HU-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Ls33E!zt,!#eG$T!z`%F!#8_3A!#8_,A!z`$S3G!#8b3AO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6A!#8h0A!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3d!#8y&>!yl/2@!#8y->Q3E!#8I0!sS&!|t:FQ2@!|t1!sx'!|t3J!|tA23!#B2+3Q2rO2S3e!|I45!|I-5!#B&85O3!ss+3e!|C-5!#8'&f!|@75!|@15!|@35O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@15!#8C1!s72A!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:eQ24!{e1!sx'!{e3f!{eB!#A'+!#Ak;AQ!#^x6!sV$S!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32>!~y32!#<o={!~y4{!~y:|!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%}!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3}!#Dv,Y!#3q&~!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O!#Lq&1YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:}Q1X!zc1!sx'!zc3~!zc$OFo").
+Qed.
   Lemma NSITEP_I : forall o pv n nb, A_nsiteS.note_siteA_stmt
       (A_hputLS.librepPendA ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA o pv n nb) LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply NsitePendA.nsite_pendA.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##rOp%1p%2p%3p'2g02SVp,2rcg002Yg003mg005Ag006Ng007Zg008iS10!sL$O1g00::g014Ng00@g!s<$Q!sD/BC!s2&O3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!s}2O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!z='O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!uS3S!s71!t/UB!v|,O1S1T!sv1!s$44S1U!v'$g00QjS1VQ!uX?B!t1-A!s21B!sM1!xF&WO1S1X!tF5S1Y!s5/!u]4BQ!sG1O4S1Z!tv$S1[Q!ttB!{]2!{l5!t_-S1\!t60!s=+]!wA:!{K>!uc$^!sq5_!s73`O4S1a!uE&b!uEL!sn2!wa7!wd>^O1S1c!tS,d!st1!s$&4S1e!tg&f!tgI!s2/!sz4S1gO!ty'BQ!s3%O4S1h!t2&i!t2O!x@5!uE$S1j!tE5k!s1'!su-BQ!s=,O4S1l!tS&m!wHL!s82!tF2S1n!s3,!wd4!sB-O4S1o!tK&p!tKF!w/5!ti8!#7lCS1qO!wT-!s3$O4S1r!tZ&s!tZ-J!s:&tQ!~rKHO1S1u!t>1v!vg7!sJ2wO4S1x!#7Q%!x|P!v,>BQ!#9J0S1y!s,%z!s8,{!s,%|!sL,!uP4!sB-O4S1}!ttK!sd%{!sd-!}gFBQ!tl/~!sc1O4S20!tMQ~O1S2!sk0S2!vo7!sJ33O4S24!t:N!xt/!s/+yO1S25!s~/6O!t727!v04!~J5BQ!sk/!sh38O4S29!#:_&RDS2:!#B-$O2O2S2;O2S2<O2S2=O2S2>O2S2?O2S2@O2S2AO2S2BO2Q1OQ1[Q2B!s/$bQ2A!s/$fQ2@!s/$iQ2?!s/$mQ2>!s/$pQ2=!s/$sQ2<g00RaS2CQ1tQ2;g00S;S2D!|S%O2O3!s$3!#@@'g00SUS2E!s4$UQ!s/&Z!s/'a!s/'e!s/'h!s/'l!s/'o!s/'r!s/'J!s/'x!s/'}!s/&20!s/'4!s/'9g00T5Q13O1!tv5!s$,S2FO3e!u-/TUS2GO3eO4Q1KQ18Q1E!#BE/IO2!yE'4Q1Pg00V5S2Hg00VUS2If1f0O2g00W2S2!y}$8f2f1O2pB1000S2KQ18!sK%Q1PQ2HQ2I!sG%Q2JO3S2L!sO%Q2LQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2M!t~&2KpB1121!s+$2S2Nf0!uS%Q2D!tW$JO2S2O!te+!up+2JO3dO3i231HpB2123Q2MQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4Q11!w1$!#FN$7!#FT&:g00X2S2P!#Jt&YAS2QQ2P!|V$QO1O2S2RQ!#Jr&!#Jl$Q1xQ!#GM+x!#GM8xO3Q!s}&Q2R!#GM,x!#GM%2SQ!#GH%Q!#GC,x!{k$!~~%U!sl%!#37+Z!s7$S2T!s:-a!s:&U!s:-e!s:&V!s:-h!s:&W!s:-l!s:&X!s:-o!s:&Y!s:-r!s:&Z!#:l0!s:$!#Dj-x!s:&\!s:-}!u;2!v]$!s704!s739!v\&!#4#'S2]O2S2^O2S2_O2S2`O2S2aO2S2bO2S2cO2S2dO2S2e!#4&$2TQ2e!s/$UQ2d!s/$VQ2c!s/$WQ2b!s/$XQ2a!s/$YQ2`!s/$ZQ2_!s/$[Q2^Q2CQ2\Q2]Q!#4%%x!#4%6!#4'+xQ!~20xQ!~,2v!x}0wO2!{3,vQ2P!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22S!{c$g00Y^g00[=!{m>\YS2f!to&QQ2f!{h$R!{h%g!{h324!{h,24!{h824O3Q!sx+g!{h,24!{h'h!{h624!{h0!sl$!{h/24O3S2!#Fd-a!s:&j!{h0!s:%k!{h0!s:%l!{h0!s:%!#F/-o!s:&n!{h0!s:%o!{h0!s:%!#EF-x!s:&q!{h0!s:%r!{k0!s:%s!{n0!s:%t!{q0!ve%:O2S2uO2S2vO2S2wO2S2xO2S2yO2S2zO2S2{O2S2|O2S2}O2S2~O2S30O2S31!{z&iQ31!s/$jQ30!s/$kQ2~!s/$lQ2}!s/$mQ2|!s/$nQ2{!s/$oQ2z!s/$pQ2y!s/$qQ2x!s/$rQ2w!s/$sQ2v!|=$tQ2u!|=&24!|=9!|C024!|C024!|C222!yX/23!|C-!sA$!{k1!sS&!|C:gQ23!sV1!sx'!|C3h!#9$?!#DI9!s%+!#R\832!|i+3!#Ie4!#VR-2S33!#9g3a!#9g,a!#9g8aO3Q!t4'33!#9g,a!|}&34!#9g6a!|}0!sl$!|}/1aO3S35!|}0!s:%6!|}0!s_2h!s73l!s73o!s73r!s73J!s73x!s73}!s72!vH$!#9R2a!#9R2a!#9R/!s$1S37O2S38!|A%35Q38Q2CQ36Q37!#8V&a!{?'!wW,!#8H/a!#8H2]!w^0`!#8H-]Q32!#8H0!sS&!{'9!sf$!sV0!sx+!{'234!{'V!#Jn339!zt,9!sZ$S!z`%:!#8_39!#8_,9!#8_89O3Q!sx'3:!#8_,9!z`';!#8_69!#8_09!#8_29O3S3<!z`0!s:%=!z`0!s:%>!zc0!s:%?!zf0!s:%@!zi0!s:%A!zl0!s:%B!zo0!s:%C!zr0!s:%D!zu0!s:%E!zx0!s:%F!z{0!s:%G!z~0!s:%H!#8b$3IO2S3JO2S3KO2S3LO2S3MO2S3NO2S3OO2S3PO2S3QO2S3RO2S3SO2S3T!{G&<Q3T!s/$=Q3S!s/$>Q3R!s/$?Q3Q!s/$@Q3P!s/$AQ3O!s/$BQ3N!s/$CQ3M!s/$DQ3L!s/$EQ3K!s/$FQ3J!s/$GQ3I!|R$HQ2:!#8k&9!#8k>!#8m+9!#8m09!#8m27!yf/28!#8m-7Q39!#8=0!sS&!|h::Q28!|h1!sx'!|h3;!#B2&]f!#o33g00_J!#p@+`e!sH7bA!sH,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{}2O2OIo").
+Qed.
   Lemma NSITEH_I : forall HA, A_nsiteS.note_siteA_stmt
       (LibRepA.librepAH ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA HA) LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply ArmLawsHQA.NSITE_H_I.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-    1: closeS1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##qxp%1p%2p%3p'2g02U0p,2rcg00@g!s0'8i!s0$O1g00BC!s2&O3g00CXS10g00D2g00DRS11Q11O2S12Q12g00E0S13g00EKS14Q12f0g00Eb!t#&2VH!t1'O\S15!t$'2S16O2S17O3S18Q!sh$G:S19g00GVS1:Q!t6$f0O3S1;g00H3S1<O2Q!sH$IFS1=g00JYS1>!sP/?O2O2O2i202ivpB0120g00K6S1@!sM%g00KVS1Ag00L4S1BQ!s%1g00LYS1CQ!s%&!s=%!s//!s%5Bg00M>S1DO1O1O1S1E!s/%!s$ES1FQ1AQ!tT4!t:1!s>8!s82!tJ$S1G!s,%H!t?=I!s73JO4S1Kg00McS1LQ!x1$Q1KQ17O3Q13Q19Q!wS'Q1KO3Q!wL&Q1=Q!wB'!s?$O2O2S1Mg00N>S1N!xW$Q!x_+Q!t2$Q6S1Og00QPS1P!t7$!w]&!u}=!s%>!uk&QO1S1R!uN3S!s71!t/UC!vw,O1S1T!sv1!s$44S1U!u~$g00QjS1VQ!uX?C!t1-B!s21C!sM1!xA&WO1S1X!tF5S1Y!s5/!u]4CQ!sG1O4S1Z!tv$S1[Q!ttB!{X2!{g5!t_-S1\!t60!s=+]!wA:!{F>!uc$^!sq5_!s73`O4S1a!uE&b!uEL!sn2!wa7!wd>^O1S1c!tS,d!st1!s$&4S1e!tg&f!tgI!s2/!sz4S1gO!ty'CQ!s3%O4S1h!t2&i!t2O!x@5!uE$S1j!tE5k!s1'!su-CQ!s=,O4S1l!tS&m!wHL!s82!tF2S1n!s3,!wd4!sB-O4S1o!tK&p!tKF!w/5!ti8!#7gCS1qO!wT-!s3$O4S1r!tZ&s!tZ-K!s:&tQ!~rKIO1S1u!t>1v!vg7!sJ2wO4S1x!#7L%!x|P!v,>CQ!#9E0S1y!s,%z!s8,{!s,%|!sL,!uP4!sB-O4S1}!ttK!sd%{!sd-!}gFCQ!tl/~!sc1O4S20!tMQ~O1S2!sk0S22!vo6!sJ33O4S24!t:N!xt/!s/+yO1S25!s~/6O!t727!v04!~J5CQ!sk/!sh38O4S29!#:_&RDS2:!#B%$O2O2S2;O2S2<O2S2=O2S2>O2S2?O2S2@O2S2AO2S2BO2Q1OQ1[Q2B!s/$bQ2A!s/$fQ2@!s/$iQ2?!s/$mQ2>!s/$pQ2=!s/$sQ2<g00RaS2CQ1tQ2;g00S;S2D!|S%O2O3!s$3!#@;'g00SUS2E!s4$UQ!s/&Z!s/'a!s/'e!s/'h!s/'l!s/'o!s/'r!s/'K!s/'x!s/'}!s/&20!s/'4!s/'9g00T5Q12O1!tv5!s$,S2FO3e!u-/TUS2GO3eO4Q1LQ19Q1F!#B@/JO2!yE'3Q1Pg00V5S2Hg00VUS2If1f0O2g00W2S2JO3Q19f2f1O2pB1000S2KQ19!sK%Q1PQ2HQ2I!sG%Q2JO3S2L!sO%Q2LQ19f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2M!t~&2KpB1121!s+$2S2Nf0!uS%Q2D!tW$JO2S2O!te+!up+2JO3dO3i231HpB2123Q2MQ!sf%=Q1JQ!s[0!vB&!s[&!sV%O4Q1MeO4O4Q10!w1$2!v]$8!#FO&;g00X2S2P!#Jo&YAS2QQ2P!|V$QO1O2S2RQ!#Jm&!#Jg$Q1xQ!#GH+x!#GH8xO3Q!s}&Q2R!#GH,x!#GH%2SQ!#GC5x!{k$!~~%U!sl%!#37+Z!s7$S2T!s:-a!s:&U!s:-e!s:&V!s:-h!s:&W!s:-l!s:&X!s:-o!s:&Y!s:-r!s:&Z!#:l0!s:$!#Dj-x!s:&\!s:-}!u;2!v]$!s704!s739!v\&!#4#'S2]O2S2^O2S2_O2S2`O2S2aO2S2bO2S2cO2S2dO2S2e!#4&$2TQ2e!s/$UQ2d!s/$VQ2c!s/$WQ2b!s/$XQ2a!s/$YQ2`!s/$ZQ2_!s/$[Q2^Q2CQ2\Q2]Q!#4%%x!#4%6!#4'+xQ!~20xQ!~,2v!x}0wO2!{3,vQ2P!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22S!{c$g00Y^g00[=!{m>\YS2f!to&QQ2f!{h$R!{h%g!{h324!{h,24!{h824O3Q!sx+g!{h,24!{h'h!{h624!{h0!sl$!{h/24O3S2!#Fd-a!s:&j!{h0!s:%k!{h0!s:%l!{h0!s:%!#F/-o!s:&n!{h0!s:%o!{h0!s:%!#EF-x!s:&q!{h0!s:%r!{k0!s:%s!{n0!s:%t!{q0!ve%:O2S2uO2S2vO2S2wO2S2xO2S2yO2S2zO2S2{O2S2|O2S2}O2S2~O2S30O2S31!{z&iQ31!s/$jQ30!s/$kQ2~!s/$lQ2}!s/$mQ2|!s/$nQ2{!s/$oQ2z!s/$pQ2y!s/$qQ2x!s/$rQ2w!s/$sQ2v!|=$tQ2u!|=&24!|=9!|C024!|C024!|C222!yX/23!|C-!sA$!{k1!sS&!|C:gQ23!sV1!sx'!|C3h!#9$?!#DI9!s%+!#R\832!|i+32!#C'3!#VR-2S33!#9g3a!#9g,a!#9g8aO3Q!t4'33!#9g,a!|}&34!#9g6a!|}0!sl$!|}/1aO3S35!|}0!s:%6!|}0!s_2h!s73l!s73o!s73r!s73K!s73x!s73}!s72!vH$!#9R2a!#9R2a!#9R/!s$1S37O2S38!|A%35Q38Q2CQ36Q37!#8V&a!{?'!wW,!#8H/a!#8H2]!w^0`!#8H-]Q32!#8H0!sS&!{'9!sf$!sV0!sx+!{'234!{'V!#Jn339!zt,9!sZ$S!z`%:!#8_39!#8_,9!#8_89O3Q!sx'3:!#8_,9!z`';!#8_69!#8_09!#8_29O3S3<!z`0!s:%=!z`0!s:%>!zc0!s:%?!zf0!s:%@!zi0!s:%A!zl0!s:%B!zo0!s:%C!zr0!s:%D!zu0!s:%E!zx0!s:%F!z{0!s:%G!z~0!s:%H!#8b$3IO2S3JO2S3KO2S3LO2S3MO2S3NO2S3OO2S3PO2S3QO2S3RO2S3SO2S3T!{G&<Q3T!s/$=Q3S!s/$>Q3R!s/$?Q3Q!s/$@Q3P!s/$AQ3O!s/$BQ3N!s/$CQ3M!s/$DQ3L!s/$EQ3K!s/$FQ3J!s/$GQ3I!|R$HQ2:!#8k&9!#8k>!#8m+9!#8m09!#8m27!yf/28!#8m-7Q39!#8=0!sS&!|h::Q28!|h1!sx'!|h3;!#B2&]f!zj&6O2g00_J!#pH+`e!sA0bA!sA,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{o2O2OAo").
+Qed.
 
   Local Ltac bkI :=
     first [ solve [eapply (BudConcA.bud_keep_ndA RESV ZArmsModel.ZSD ZArmsModel.ZSI); reflexivity]
@@ -848,54 +621,20 @@ Section MachI4.
 
   Lemma NOTEO_I : A_nsiteSo.note_siteAo_stmt LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_nsiteo.note_siteAo.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##r~p%1p%2p%3p'2g010Bp,2rcg001Fg002Yg003mg005Ag006NO4g007ZS10g008iS11!sV$O1g00::g00;Vg00<kS12Q!sJ$>CS13O3g00?UQ!s;$Q!s6&@g!sa$Q!si/BC!s2&!sH$CXS14g00D2g00DRS15Q15O2S16Q16g00E0S17g00EKS18Q16f0g00Eb!s}2O2S19O3S1:Q!sT$G:S1;g00GVS1<Q!sz$f0O3S1=g00H3S1>O2Q!sH$IFS1?g00JYS1@!sP/AO2O2O2i202ivpB0120g00K6S1B!sM%g00KVS1Cg00L4S1DQ!s%1g00LYS1EQ!s%&!s=%!s//!s%5Dg00M>S1FO1O1O1S1G!s/%!s$ES1HQ1CQ!tT4!t:1!s>8!s82!tJ$S1I!s,%J!t?=K!s73LO4S1Mg00McS1NQ!wu$Q1MQ19O3Q17Q1;Q!wS'Q1MO3Q!wL&Q1?Q!wB'!s?$O2O2S1Og00N>S1P!zl'O\S1Q!x_&Q!t7$Q6S1Rg00QPS1S!t<$!wb&!v&=!s%>!up&TO1S1U!uS3V!s71!t/UE!v|,O1S1W!sv1!s$44S1X!v'$g00QjS1YQ!uX?E!t1-D!s21E!sM1!xF&ZO1S1[!tF5S1\!s5/!u]4EQ!sG1O4S1]!tv$S1^Q!ttB!{]2!{l5!t_-S1_!t60!s=+`!wA:!{K>!uc$a!sq5b!s73cO4S1d!uE&e!uEL!sn2!wa7!wd>aO1S1f!tS,g!st1!s$&4S1h!tg&i!tgI!s2/!sz4S1jO!ty'EQ!s3%O4S1k!t2&l!t2O!x@5!uE$S1m!tE5n!s1'!su-EQ!s=,O4S1o!tS&p!wHL!s82!tF2S1q!s3,!wd4!sB-O4S1r!tK&s!tKF!w/5!ti8!#7lCS1tO!wT-!s3$O4S1u!tZ&v!tZ-M!s:&wQ!~rKKO1S1x!t>1y!vg7!sJ2zO4S1{!#7Q%!x|P!v,>EQ!#9J0S1|!s,%}!s8,~!s,$20!sL,!uP3!sB/O4S21!ttK!tV%~!sd-!}gFEQ!tl-22!sc1O4S23!tMP22O1S24!sk/S2!vo7!sJ36O4S27!t:N!xt/!s/+|O1S28!s~/9!t5/O1S2:!v04!~J5EQ!sk/!sh3;O4S2<!#:_&RDS2=!#B-$O2O2S2>O2S2?O2S2@O2S2AO2S2BO2S2CO2S2DO2S2EO2Q1RQ1^Q2E!s/$eQ2D!s/$iQ2C!s/$lQ2B!s/$pQ2A!s/$sQ2@!s/$vQ2?g00RaS2FQ1wQ2>g00S;S2G!|S%O2O3!s$3!#@@'g00SUS2H!s4$XQ!s/&]!s/'d!s/'h!s/'k!s/'o!s/'r!s/'u!s/'M!s/'{!s/&21!s/'3!s/'7!s/'<g00T5Q16O1!tv5!s$,S2IO3e!u-/TUS2JO3eO4Q1NQ1;Q1H!#BE/LO2!yE'7Q1Sg00V5S2Kg00VUS2Lf1f0O2g00W2S2!y}$;f2f1O2pB1000S2NQ1;!sK%Q1SQ2KQ2L!sG%Q2MO3S2O!sO%Q2OQ1;f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2P!t~&2NpB1121!s+$2S2Qf0!uS%Q2G!tW$MO2S2R!te+!up+2MO3dO3i231HpB2123Q2PQ!sf%?Q1LQ!s[0!vB&!s[&!sV%O4Q1OeO4O4Q14!w1$6!v]$:!#FT&=g00X2S2S!#Jt&YAS2TQ2S!|V$TO1O2S2UQ!#Jr&!#Jl$Q1{Q!#GM+{!#GM8{O3Q!s}&Q2U!#GM,{!#GM%2VQ!#GH%Q!#GC,{!{k$!~~%X!sl%!#37+]!s7$S2W!s:-d!s:&X!s:-h!s:&Y!s:-k!s:&Z!s:-o!s:&[!s:-r!s:&\!s:-u!s:&]!#:l0!s:$!#Dj-{!s:&_!s:,21!u;223!s737!s73<!v\&!#4#'S2`O2S2aO2S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2h!#4&$2WQ2h!s/$XQ2g!s/$YQ2f!s/$ZQ2e!s/$[Q2d!s/$\Q2c!s/$]Q2b!s/$^Q2aQ2FQ2_Q2`Q!#4%%{!#4%6!#4'+{Q!~20{Q!~,2y!x}0zO2!{3,yQ2S!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22V!{c$g00Y^g00[=!{m>\YS2i!to&TQ2i!{h$U!{h%j!{h327!{h,27!{h827O3Q!sx+j!{h,27!{h'k!{h627!{h0!sl$!{h/27O3S2!#Fd-d!s:&m!{h0!s:%n!{h0!s:%o!{h0!s:%!#F/-r!s:&q!{h0!s:%r!{h0!s:%!#EF-{!s:&t!{h0!s:%u!{k0!s:%v!{n0!s:%w!{q0!ve%=O2S2xO2S2yO2S2zO2S2{O2S2|O2S2}O2S2~O2S30O2S31O2S32O2S33O2S34!{z&lQ34!s/$mQ33!s/$nQ3!sA%oQ31!s/$pQ30!s/$qQ2~!s/$rQ2}!s/$sQ2|!s/$tQ2{!s/$uQ2z!s/$vQ2y!|=$wQ2x!|=&27!|=9!|C027!|C027!|C225!yX/26!|C-!sA$!{k1!sS&!|C:jQ26!sV1!sx'!|C3k!#9$?!#Ep9!s%+!#R\835!|i+3!#Ie4!#VR-2S36!#9g3d!#9g,d!#9g8dO3Q!t4'36!#9g,d!|}&37!#9g6d!|}0!sl$!|}/1dO3S38!|}0!s:%9!|}0!s_2k!s73o!s73r!s73u!s73M!s73{!s7221!s733!s737!s73<!s7%!#FS-!s$/S3:O2S3;!|A%38Q3;Q2FQ39Q3:!#8V&d!{?'!wW,!#8H/d!#8H2`!w^0c!#8H-`Q35!#8H0!sS&!{'9!sf$!sV0!sx+!{'237!{'V!#Jn33<!zt,<!sZ$V!z`%=!#8_3<!#8_,<!#8_8<O3Q!sx'3=!#8_,<!z`'>!#8_6<!#8_0<!#8_2<O3S3?!z`0!s:%@!z`0!s:%A!zc0!s:%B!zf0!s:%C!zi0!s:%D!zl0!s:%E!zo0!s:%F!zr0!s:%G!zu0!s:%H!zx0!s:%I!z{0!s:%J!z~0!s:%K!#8b$3LO2S3MO2S3NO2S3OO2S3PO2S3QO2S3RO2S3SO2S3TO2S3UO2S3VO2S3W!{G&?Q3W!s/$@Q3V!s/$AQ3U!s/$BQ3T!s/$CQ3S!s/$DQ3R!s/$EQ3Q!s/$FQ3P!s/$GQ3O!s/$HQ3N!s/$IQ3M!s/$JQ3L!|R$KQ2=!#8k&<!#8k>!#8m+<!#8m0<!#8m2:!yf/2;!#8m-:Q3<!#8=0!sS&!|h:=Q2;!|h1!sx'!|h3>!#B2&]f!#o33g00_J!#p@+`e!sH7bA!sH,cb!s2,eCg00fjg00hKg00iSg00jXO3g00ka!{}2O2OGo").
+Qed.
   Lemma KCURD_I : A_kcurDS.keep_cur_defA_stmt RESV LIB LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_kcurDA.keep_cur_defA.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$+sp%1p%2p%3p'2g02W_p,2rcg008iS10!s3$O1g00::p,4RESVg00@g!s>$Q!sF/BC!s2&O3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!s}2O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!y~'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4Q11!w1$!#Ff$7!#Fl&:g00X2S2X!#K4&YAS2YQ2X!|Y$QO1O2S2ZQ!#K2&!#K+$Q1}Q!#Ge+}!#Ge8}O3Q!s}&Q2Z!#Ge,}!#Ge%2[Q!#G`%Q!#G[,}!{k$!#3%$Y!sl%!#3:+_!s7$S2\!s:-f!s:&]!s:-j!s:&^!s:-m!s:&_!s:-q!s:&!#D7-t!s:&a!s:-w!s:&b!#:u0!s:$c!s:-}!s:&d!s:,25!u;227!s73;!s73A!v\&!#4#'S2eO2S2fO2S2gO2S2hO2S2iO2S2jO2S2kO2S2lO2S2m!#4&$2\Q2m!s/$]Q2l!s/$^Q2k!s/$_Q2j!s/$`Q2i!s/$aQ2h!s/$bQ2g!s/$cQ2fQ2KQ2dQ2eQ!#4%%}!#4%6!#4'+}Q!~20}Q!~,2{!x}0|O2!{3,{Q2X!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22[!{c$g00Y^g00[=!{m>\YS2n!to&YQ2n!{h$RO1S2oO2S2p!{k32;!{k,2;!{k82;O3Q!s{+p!{k,2;!{k'q!{k62;!{k0!sl$!{k/2;O3S2!#EC-f!s:&s!{k0!s:%t!{k0!s:%!#DZ-q!s:&v!{k0!s:%w!{k0!s:%!#Cb0!s:%!#Cb-}!s:&z!{k0!s:%{!{n0!s:%|!{q0!s:%}!{t0!ve%BO2S2~O2S30O2S31O2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:!{}&rQ3:!s/$sQ39!s/$tQ38!s/$uQ37!s/$vQ36!s/$wQ35!s/$xQ34!s/$yQ33!s/$zQ3!sw%{Q31!s/$|Q30!|@$}Q2~!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:pQ2:!sV1!sx'!|F3q!#9'?!#Jv9!s%+!#Rh83;!|l+3;!#C13!#Vd-2S3<!#9j3f!#9j,f!#9j8fO3Q!t4'3!#ZQ-f!|}&3=!#9j6f!|}0!sl$!|}/1fO3S3>!|}0!s:%?!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#FV-!s$/S3@O2S3A!|A%3>Q3AQ2KQ3?Q3@!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3;!#8K0!sS&!{'9!sf$!sV0!sx+!{'23=!{'V!#Jt33B!zt,B!sZ$T!z`%C!#8_3A!#8_,A!z`$S3D!#8b3AO3S3EQ!s~'3C!#8e,!sB$F!wL%G!#8h6A!#8h0A!#8h2!sg$H!zi0!s:%I!zi0!s:%J!zl0!s:%K!zo0!s:%L!zr0!s:%M!zu0!s:%N!zx0!s:%O!z{0!s:%P!z~0!s:%Q!{%0!s:%R!{+0!s:%S!{/0!s:%T!#8k$3UO2S3VO2S3WO2S3XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`!{P&HQ3`!s/$IQ3_!s/$JQ3^!s/$KQ3]!s/$LQ3\!s/$MQ3[!s/$NQ3Z!s/$OQ3Y!s/$PQ3X!s/$QQ3W!s/$RQ3V!s/$SQ3U!|[$TQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3a!#8y&>!yl/2@!#8y->Q3B!#8I0!sS&!|t:CQ2@!|t1!sx'!|t3G!|tA23!#B2+3Q2oO2S3b!|I45!|I-5!#B&85O3!ss+3b!|C-5!#8'&c!|@75!|@15!|@35O3S3d!|@1!s:$e!|@1!s:$f!|@1!s:$g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@15!#8C1!s72A!v_&!#8C%S3nO2S3!wT$pO2S3qO2S3rO2S3sO2S3tO2S3uO2S3vO2S3w!|1&dQ3w!s/$eQ3v!s/$fQ3u!s/$gQ3t!s/$hQ3s!s/$iQ3r!s/$jQ3q!s/$kQ3p!s/$lQ3o!{n$mQ3n!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:bQ24!{e1!sx'!{e3c!{eB>!{e+!#Ak;AQ!#\y6!sV$S!#9b$x!#9b8!#9T'3E!t7+3xQ!#98&yQ!~y/!sG-!~y32>!~y3!sS$!v::x!~y4x!~y:y!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%z!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3z!#Dv,Y!#3q&{!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O2!#DX&YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:zQ1!#VQ0!sx+!zc3{!#Uy%2K:O@o").
+Qed.
   Lemma DBOUND_I : A_dbStmt.deflateBound_stmtA.
   Proof using rc RESV.
     eapply A_dbA.deflateBound_okA.
   Qed.
   Lemma PARAMS_I : ZdParamsStmtA.deflateParams_stmtA AI.
   Proof using rc RESV.
-    eapply ZdParamsA14.deflateParams_stmtA_ok.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##-%p%1p'2g02Y9p,2rcg008iS10!s3$O1g02Z_!s2$Q!s:/\@S11g02]^f!s<%g02_D!sg'O\S12!sS&O2g02`Y!si&!s<,O4i202fxpB0120Q!st$b4!st&O2!s=%g00_J!tD,cWS13g00Mcg00QPS14g02ddS15g02eJS16Q16O3S17Q17g00S;Q15Q16O2S18Q18O4S19g00E0S1:g02f0S1;g02fLS1<g02fjS1=Q13O1O2Q1;Q!s3&g02h7g00KVS1>g00L4S1?g00M>S1@O1O1Q1>Q1?!s%4!sB$!s$-2S1AO2O2dQ19Q1:!t0$<g02hTS1B!tE/!s3%Q!sT+4!u=%g02iaS1CO3S1Df0Q1Dg02jG!sC%!s+$5p-0f0g00RDS1Eg02jcQ1Ei211cn0112100030!s#$i221e!w+$2g02k?Q1Cf0O6Q!s]$k[Q1Ef0O2i231HpB2123i243Heq!s3$4i251!x%%5g00G:!u?%l:!u<&dO9g02mHg02ncg030;O6o").
+Qed.
   Lemma PRIME_I : ZdStmt2A.deflatePrime_stmtA.
   Proof using rc RESV.
     eapply ZdPrimeA5.deflatePrime_stmtA_ok.
@@ -905,61 +644,20 @@ Section MachI4.
   Qed.
   Lemma RFH_I : A_refileIS.refile_infHA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileIH.refile_infHA.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Xp%1p%2p%3p'2g031Qp,2rcg002Yg003mg005Ag006Ng008iS10!sG$O1g02N3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!sl$Q!st+O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!yi'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4g007ZS2Xg00::g014Ng01NbS2Yg01`\S2ZQ2YQ2Z!u#$Xg01WPg00m<g01b<f4f3O2O2!uz$0pB!ul%42p!#K=$4i253st'!s3$5i262z!s2%6i272st!s2$7i281z!s1$8g00@g!#M71g00BC!#MC&3Q11!y0$!#He$7!#Hk&:g00X2S2[!#M3&YAS2\Q2[!~X$QO1O2S2]Q!#M1&!#M'$Q1}Q!#Id+}!#Id8}O3Q!s}&Q2]!#Id,}!#Id%2^Q!#I_%Q!#IZ,}!}j$!#5$$Y!sl%!#59+_!s7$S2_!s:-f!s:&!#ER-j!s:&a!s:-m!s:&b!s:-q!s:&c!s:-t!s:&d!s:-w!s:&e!#<t0!s:$f!s:-}!s:&!#Dg,25!u;227!s73;!s73A!v\&!#5~'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#6%$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2KQ2gQ2hQ!#6$%}!#6$6!#6&+}Q!#41/}Q!#4+1{!x}0|O2!}2,{Q2[!}21!sS&!}20!sV+!sf$!sV0!sx+!}b22^!}b'Y^g00[=!{m>\YS2q!to&\Q2q!{h$RO1S2rO2S2s!{k32;!{k,2;!{k82;O3Q!s{+s!{k,2;!{k't!{k62;!{k0!sl$!{k/2;O3S2!#Eu-f!s:&v!{k0!s:%w!{k0!s:%!#D}-q!s:&!#D}-t!s:&z!{k0!s:%{!{k0!s:%|!{k0!s:%}!{k0!s:%~!{n0!s:$30!{q0!s:%1!{t0!ve%BO2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3!w4$2xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1OQ30Q33Q2KQ31Q32!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:sQ2:!sV1!sx'!|F3t!|F$!|<;!#Lu9!s%+!#Tg83>!|l+3!#E04!#Xc-2S3?!#9j3f!#9j,f!#9j8fO3Q!t4'3?!#9j,f!|}&3@!#9j6f!|}0!sl$!|}/1fO3S3A!|}0!s:%B!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#HU-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Ls33E!zt,!#eG$T!z`%F!#8_3A!#8_,A!z`$S3G!#8b3AO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6A!#8h0A!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3d!#8y&>!yl/2@!#8y->Q3E!#8I0!sS&!|t:FQ2@!|t1!sx'!|t3J!|tA23!#B2+3Q2rO2S3e!|I45!|I-5!#B&85O3!ss+3e!|C-5!#8'&f!|@75!|@15!|@35O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@15!#8C1!s72A!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:eQ24!{e1!sx'!{e3f!{eB!#A'+!#Ak;AQ!#^x6!sV$S!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32>!~y32!#<o={!~y4{!~y:|!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%}!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3}!#Dv,Y!#3q&~!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O!#Lq&1YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:}Q1X!zc1!sx'!zc3~!zc$OFo").
+Qed.
   Lemma ZIGH_I : A_ighStmt.inflateGetHeader_stmtA AI.
   Proof using rc RESV.
     eapply A_ighA.igh_okA.
   Qed.
   Lemma RFO_I : A_refileOS.refile_def_outA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileOA.refile_def_outA.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Xp%1p%2p%3p'2g032lp,2rcg002Yg003mg005Ag006Ng008iS10!sG$O1g02N3g00CXS11g00D2g00DRS12Q12O2S13Q13g00E0S14g00EKS15Q13f0g00Eb!sl$Q!st+O2S16O3S17Q!sT$G:S18g00GVS19Q!sz$f0O3S1:g00H3S1;O2Q!sH$IFS1<g00JYS1=!sP/>O2O2O2i202ivpB0120g00K6S1?!sM%g00KVS1@g00L4S1AQ!s%1g00LYS1BQ!s%&!s=%!s//!s%5Ag00M>S1CO1O1O1S1D!s/%!s$ES1EQ1@Q!tT4!t:1!s>8!s82!tJ$S1F!s,%G!t?=H!s73IO4S1Jg00McS1KQ!wu$Q1JQ16O3Q14Q18Q!wS'Q1JO3Q!wL&Q1<Q!wB'!s?$O!xo$Lg00N>S1M!yi'O\S1N!x_&Q!t7$Q6S1Og00QPS1P!t<$!wb&!v&=!s%>!up&QO1S1R!s2%S!uV/T!s,%U!s:/V!t8UB!w,,O1S1WO1!s$?S1XO4S1Y!v7$g00QjS1ZQ!ud?B!t4-A!s21B!sM1FO1S1[O1S1\O1S1]!tL7^!s5/!uc4BQ!sG1O4S1_!ty$S1`Q!twB!{l2!{{5!t_-S1a!t60!s=+b!wG:!{Z>!uc$c!sq5d!s73eO4S1f!uE&g!uEL!sn2!wd7!wg>cO1S1h!tS,i!st1!s$&4S1j!tg&k!tgI!s2/!sz4S1lO!ty'BQ!s3%O4S1m!t2&n!t2O!x@5!uE$S1o!tE5p!s1'!su-BQ!s=,O4S1q!tS&r!wHL!s82!tF2S1s!s3,!wd4!sB-O4S1t!tK&u!tKF!w/5!ti8!#7{CS1vO!wT-!s3$O4S1w!tZ&x!tZ-J!s:&yQ!~uKHO1S1z!t>1{!vg7!sJ2|O4S1}!#7`%!x|P!v,>BQ!#9Y0S1~!s,$20!s8+2!s,&2!sL-23!uS3!sE14O4S25!tzK!sg%!tT-O!}mFBQ!tr/6!sc1O4S27!tMQ6O1S28!sk/S29!vu6!sJ3:O4S2;!t:N!xz/!s/+~O1S2<!s~/=!t5/O1S2>!v04!~P5BQ!sk'S2?!sg1!s;%@O4S2A!#:k&RDS2B!#BF$O2O2S2CO2S2DO2S2EO2S2FO2S2GO2S2HO2S2IO2S2JO2Q1OQ1`Q2J!s/$gQ2I!s/$kQ2H!s/$nQ2G!s/$rQ2F!s/$uQ2E!s/$xQ2Dg00RaS2KQ1yQ2Cg00S;S2L!|\%O2O3!s$3!#@X'g00SUS2M!s4$YQ!s/&_!s/'f!s/'j!s/'m!s/'q!s/'t!s/'w!s/'J!s/'}!s/&25!s/'7!s/';!s/'Ag00T5Q13O1!tv5!s$,S2NO3e!u-/TUS2OO3eO4Q1KQ18Q1E!#B]/IO2!yH'4Q1Pg00V5S2!s-$US2Qf1f0O2g00W2S2RO3Q18f2f1O2pB1000S2SQ18!sK%Q1PQ2PQ2Q!sG%Q2RO3S2T!sO%Q2TQ18f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2U!t~&2SpB1121!s+$2S2Vf0!uS%Q2L!tW$RO2S2W!te+!up+2RO3dO3i231HpB2123Q2UQ!sf%<Q1IQ!s[0!vB&!s[&!sV%O4Q1LeO4O4g007ZS2Xg00::g014Ng01NbS2Yg01P4S2ZQ2YQ2Z!u#$Xg01WPg00m<g01X2f4f3O2O2!uz$0pB!ul%42p!#K=$4i253ds'!s3$5i262z!s2%6i272ds!s2$7i281z!s1$8g00@g!#M71g00BC!#MC&3Q11!y0$!#He$7!#Hk&:g00X2S2[!#M3&YAS2\Q2[!~X$QO1O2S2]Q!#M1&!#M'$Q1}Q!#Id+}!#Id8}O3Q!s}&Q2]!#Id,}!#Id%2^Q!#I_%Q!#IZ,}!}j$!#5$$Y!sl%!#59+_!s7$S2_!s:-f!s:&!#ER-j!s:&a!s:-m!s:&b!s:-q!s:&c!s:-t!s:&d!s:-w!s:&e!#<t0!s:$f!s:-}!s:&!#Dg,25!u;227!s73;!s73A!v\&!#5~'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#6%$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2KQ2gQ2hQ!#6$%}!#6$6!#6&+}Q!#41/}Q!#4+1{!x}0|O2!}2,{Q2[!}21!sS&!}20!sV+!sf$!sV0!sx+!}b22^!}b'Y^g00[=!{m>\YS2q!to&\Q2q!{h$RO1S2rO2S2s!{k32;!{k,2;!{k82;O3Q!s{+s!{k,2;!{k't!{k62;!{k0!sl$!{k/2;O3S2!#Eu-f!s:&v!{k0!s:%w!{k0!s:%!#D}-q!s:&!#D}-t!s:&z!{k0!s:%{!{k0!s:%|!{k0!s:%}!{k0!s:%~!{n0!s:$30!{q0!s:%1!{t0!ve%BO2S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3!w4$2xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1OQ30Q33Q2KQ31Q32!|@&2;!|@9!|F02;!|F02;!|F229!yX/2:!|F-!sA$!{n1!sS&!|F:sQ2:!sV1!sx'!|F3t!|F$!|<;!#Lu9!s%+!#Tg83>!|l+3!#E04!#Xc-2S3?!#9j3f!#9j,f!#9j8fO3Q!t4'3?!#9j,f!|}&3@!#9j6f!|}0!sl$!|}/1fO3S3A!|}0!s:%B!|}0!s_2m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#HU-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!#8Y&f!{?'!wW,!#8K/f!#8K2b!w^0e!#8K-bQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Ls33E!zt,!#eG$T!z`%F!#8_3A!#8_,A!z`$S3G!#8b3AO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6A!#8h0A!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2B!#8t&A!#8t>!#8v+A!#8v0A!|q'S3d!#8y&>!yl/2@!#8y->Q3E!#8I0!sS&!|t:FQ2@!|t1!sx'!|t3J!|tA23!#B2+3Q2rO2S3e!|I45!|I-5!#B&85O3!ss+3e!|C-5!#8'&f!|@75!|@15!|@35O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@15!#8C1!s72A!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'5!{n;!y/,!{h05!#A`2!y6024!{e/3!s%$!{e/!sS&!{e:eQ24!{e1!sx'!{e3f!{eB!#A'+!#Ak;AQ!#^x6!sV$S!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32>!~y32!#<o={!~y4{!~y:|!#<oAV!v:?!s%8!vO%[!vL5!vX4U!vX%}!#Dv3Y!#Dv,Y!#Dv8YO3!tk+3}!#Dv,Y!#3q&~!#Dv6YQ2K!}p'Y!sl&!#3q,!s72f!s73j!s73m!s73q!s73t!s73w!s73J!s73}!s7225!s737!s73;!s73A!s7%!#Dp:O2O!#Lq&1YO2!}w+1Y!#DT0Y!#DT2V!w<0X!#DT-VQ1V!#DT0!sS&!zc:}Q1X!zc1!sx'!zc3~!zc$OFo").
+Qed.
   Lemma RFP_I : A_refileIPS.refile_infPA_stmt ZdRepA.srep_defA ZiRepA.srep_infA ZtRepA.trepA ZtRepA.tfpA LibRepA.hpA AI GSZ.
   Proof using rc RESV.
-    eapply A_refileIP.refile_infPA.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-    1: closeI.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$-Ip%1p%2p%3p'2g034Jp,2rcg002Yg003mg008iS10!s=$O1g007ZS11g00::g014Ng01NbS12g01`\S13Q12Q13g00DRS14Q11g01WPg00m<g01b<f4f3O2O2f0O2f0pB0000i202pvpB0120i213st'!s3$1i222z!s2%2i232st!s2$3i241z!s1$4g00@g!tl$Q!tt/BC!s2&O3g00CXS15g00D2Q14Q14O2S16Q16g00E0S17g00EKS18Q16f0g00Eb!sx2O2S19O3S1:Q!sT$G:S1;g00GVS1<!sz%f0O3S1=g00H3S1>O2Q!sH$IFS1?g00JYS1@!sP/AO2O2O2i252i!ur%5g00K6S1B!sM%g00KVS1Cg00L4S1DQ!s%1g00LYS1EQ!s%&!s=%!s//!s%5Dg00M>S1FO1O1O1S1G!s/%!s$ES1HQ1CQ!tT4!t:1!s>8!s82!tJ$S1I!s,%J!t?=K!s73LO4S1Mg00McS1NQ!wu$Q1MQ19O3Q17Q1;Q!wS'Q1MO3Q!wL&Q1?Q!wB'!s?$O2O2S1Og00N>S1P!{Y'O\S1Q!x_&Q!t7$Q6S1Rg00QPS1S!t<$!wb&!v&=!s%>!up&TO1S1U!s2%V!uV/W!s,%X!s:/Y!t8UE!w,,O1S1ZO1!s$?S1[O4S1\!v7$g00QjS1]Q!ud?E!t4-D!s21E!sM1IO1S1^O1S1_O1S1`!tL7a!s5/!uc4EQ!sG1O4S1b!ty$S1cQ!twB!{l2!{{5!t_-S1d!t60!s=+e!wG:!{Z>!uc$f!sq5g!s73hO4S1i!uE&j!uEL!sn2!wd7!wg>fO1S1k!tS,l!st1!s$&4S1m!tg&n!tgI!s2/!sz4S1oO!ty'EQ!s3%O4S1p!t2&q!t2O!x@5!uE$S1r!tE5s!s1'!su-EQ!s=,O4S1t!tS&u!wHL!s82!tF2S1v!s3,!wd4!sB-O4S1w!tK&x!tKF!w/5!ti8!#7{CS1yO!wT-!s3$O4S1z!tZ&{!tZ-M!s:&|Q!~uKKO1S1}!t>1~!vg7!sJ120O4S21!#7`%!x|P!v,>EQ!#9Y0S22!s,%3!s8,4!s,%5!sL/6!uS3!sE17O4S28!tzK!sg%4!sg,O!}mFEQ!tr/9!sc1O4S2:!tMQ9O1S2;!sk/S2<!vu6!sJ3=O4S2>!t:N!xz/!uA+2O1S2?!s~/@!t5/O1S2A!v04!~P5EQ!sk'S2B!sg1!s;%CO4S2D!#:k&RDS2E!#BF$O2O2S2FO2S2GO2S2HO2S2IO2S2JO2S2KO2S2LO2S2MO2Q1RQ1cQ2M!s/$jQ2L!s/$nQ2K!s/$qQ2J!s/$uQ2I!s/$xQ2H!s/${Q2Gg00RaS2NQ1|Q2Fg00S;S2O!|\%O2O3!s$3!#@X'g00SUS2P!s4$\Q!s/&b!s/'i!s/'m!s/'p!s/'t!s/'w!s/'z!s/'M!s/&21!s/'8!s/':!s/'>!s/'Dg00T5Q16O1!tv5!s$,S2QO3e!u-/TUS2RO3eO4Q1NQ1;Q1H!#B]/LO!#HI%Q17Q1Sg00V5S2!s-$US2Tf1f0O2g00W2S2UO3Q1;f2f1O2pB1000S2VQ1;!sK%Q1SQ2SQ2T!sG%Q2UO3S2W!sO%Q2WQ1;f3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i261mpB0126i271n!s1$7S2X!t~&2VpB1126!s+$7S2Yf0!uS%Q2O!tW$UO2S2Z!te+!up+2UO3dO3i281HpB2128Q2XQ!sf%?Q1LQ!s[0!vB&!s[&!sV%O4Q1OeO4O4Q15!w1$6!v]$:!#Fl&=g00X2S2[!#K4&YAS2\Q2[!|Y$TO1O2S2]Q!#K2&!#K+$Q21Q!#Ge'21!#Ge721O3Q!s}&Q2]!#Ge+21!#Ge%2^Q!#G`%Q!#G[+21!{k$!#3%$\!sl%!#3:+b!s7$S2_!s:-i!s:&`!s:-m!s:&a!s:-p!s:&b!s:-t!s:&!#D7-w!s:&d!s:-z!s:&e!#:u/!s:%f!s:,21!s:&g!s:-8!u;22:!s73>!s73D!v\&!#4#'S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2p!#4&$2_Q2p!s/$`Q2o!s/$aQ2n!s/$bQ2m!s/$cQ2l!s/$dQ2k!s/$eQ2j!s/$fQ2iQ2NQ2gQ2hQ!#4%$21!#4%6!#4''21Q!~2/21Q!~,2~!x}/20O2!{3,~Q2[!{31!sS&!{30!sV+!sf$!sV0!sx+!{c22^!{c$g00Y^g00[=!{m>\YS2q!to&\Q2q!{h$UO1S2rO2S2s!{k4>!{k->!{k9>O3Q!s{+s!{k->!{k't!{k7>!{k1>!{k3>O3S2u!{k1!s:$v!{k1!s:$w!{k1!s:$x!{k1!s:$y!{k1!s:$z!{k1!s:$!#Cb0!s:%|!{k1!s:$}!{k1!s:$~!{n1>O3S30!{q1!s:$1!{t1>!{t&S32O2S33O2S34O2S35O2S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=!{}&uQ3=!s/$vQ3<!s/$wQ3;!s/$xQ3:!s/$yQ39!s/$zQ38!s/${Q37!s/$|Q36!s/$}Q35!s/$~Q34Q1RQ30Q33Q2NQ31Q32!|@'>!|@9!|F1>!|F1>!|F22<!yX/2=!|F-!sA$!{n1!sS&!|F:sQ2=!sV1!sx'!|F3t!#9'?!#Jv9!s%+!#Rh83>!|l+3>!#C13!#Vd-2S3?!|}31i!|},1i!#ZQ8iO3Q!t4'3!#ZQ-i!|}&3@!|}61i!|}0!sl$!|}/1iO3S3A!|}0!s:%B!|}0!s_2p!s73t!s73w!s73z!s73M!s7221!s738!s73:!s73>!s73D!s7%!#FV-!s$/S3CO2S3D!|A%3AQ3D!{?$BQ3C!{?&1i!{?'!wW,!#CW/i!#8K2e!w^0h!#8K-eQ3>!#8K0!sS&!{'9!sf$!sV0!sx+!{'23@!{'V!#Jt33E!zt,E!sZ$W!z`%F!#8_3D!#8_,D!z`$S3G!#8b3DO3S3HQ!s~'3F!#8e,!sB$I!wL%J!#8h6D!#8h0D!#8h2!sg$K!zi0!s:%L!zi0!s:%M!zl0!s:%N!zo0!s:%O!zr0!s:%P!zu0!s:%Q!zx0!s:%R!z{0!s:%S!z~0!s:%T!{%0!s:%U!{+0!s:%V!{/0!s:%W!#8k%XO2S3YO2S3ZO2S3[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3c!{P&KQ3c!s/$LQ3b!s/$MQ3a!s/$NQ3`!s/$OQ3_!s/$PQ3^!s/$QQ3]!s/$RQ3\!s/$SQ3[!s/$TQ3Z!s/$UQ3Y!s/$VQ3X!|[$WQ2E!#8t&D!#8t>!#8v+D!#8v0D!|q'S3d!#8y&A!yl/2C!#8y-AQ3E!#8I0!sS&!|t:FQ2C!|t1!sx'!|t3J!|tA26!#B2+6Q2rO2S3e!|I48!|I-8!#B&88O3!ss+3e!|C-8!#8'&f!|@78!|@18!|@38O3S3g!|@1!s:$h!|@1!s:$i!|@1!s:$j!|@1!s:$k!|@1!s:$l!|@1!s:$m!|@1!s:$n!|@1!s:$o!|@1!s:$p!|@18!#8C1!s72D!v_&!#8C%S3qO2S3!wT$sO2S3tO2S3uO2S3vO2S3wO2S3xO2S3yO2S3z!|1&gQ3z!s/$hQ3y!s/$iQ3x!s/$jQ3w!s/$kQ3v!s/$lQ3u!s/$mQ3t!s/$nQ3s!s/$oQ3r!{n$pQ3q!{n'8!{n;!y/,!{h08!#A`26!y6/27!{e/6!s%$!{e/!sS&!{e:eQ27!{e1!sx'!{e3f!{eBA!{e+!#Ak;DQ!#\y6!sV$V!#9b${!#9b8!#9T'3H!t7+3{Q!#98&|Q!~y/!sG-!~y32A!~y3!sS$!v::{!~y4{!~y:|!#<oAY!v:?!s%8!vO%^!vL5!vX4X!vX%}!#Dv3\!#Dv,\!#Dv8\O3!tk+3}!#Dv,\!#3q&~!#Dv6\Q2N!~+'\!sl&!#3q,!s72i!s73m!s73p!s73t!s73w!s73z!s73M!s7221!s738!s73:!s73>!s73D!s7%!#Dp:O2O!#Lq&1\O2!}w+1\!#DT0\!#DT2Y!w<0[!#DT-YQ1Y!#DT0!sS&!zc:}Q1!#VQ0!sx+!zc3~!zc$OCo").
+Qed.
 
   Lemma MSGB_I : forall m msg p, mem_inv psegs m -> 10 <= msg <= 27 ->
     In p (OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.J6A.MsgA.msgA_addrs msg) ->
@@ -1005,80 +703,20 @@ Section MachI4.
   Qed.
   Lemma arm1_I : A_A01.A_A01_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
-    pose proof (@OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zc.ZcCloseI.ZCL_I rc RESV) as ZCL.
-    eapply A_A01_proof.A_A01_proof with (INF_IMG := GlobShzTopA.glob_shzTopA).
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##_&p%1p%2p'2g035ep,2rcp,4RESVO2g0377!s9$g008iS10!s3$O1!sH&g00::S11O4g038M!sc/g039hg00hKS12g00o<S13g01]9!t11S14g01^@S15!t&&g00iSS16g00jXS17O6g01[lQ12Q13Q14Q!sP+O4g01dY!s@:3;8S18g03<GS19Q!u2+Q11Q11g03=Vg03>g!tE,S;S1:g03@B!sy%g01Mbg00m<g00DRS1;O5g03AI!t@6Q16Q17O6O2g02@Sg029_S1<g02:BS1=g00L4S1>Q!s%1g00M>S1?O1O1O1S1@!s/'AO1O1g017BQ1<Q1=Q!sA'pB1000g02Aog02C2f0O2Q11f!sU$3BYf2f1g02ERf!sA$O3i202H1pB0120i212H0!s2$1i221H!s1$2g03D1!u>$!vD,!xk$ELf0g03Fe!xr'1Fg002YS1Bg003mS1Cg005AS1Dg006NS1EO4g007ZS1F!w80g01<7g00;Vg00<kS1GQ!sr$>CS1HO3g00?UQ!s;$Q!s6%1C>!s61DS!s61HV!s600@g!u82g00BC!uD'3g00CXS1Ig00D2Q1;Q1;O2S1JQ1Jg00E0S1Kg00EKS1LQ1Jf0g00Eb!v24S1MO3S1NQ!sT$G:S1Og00GVS1P!sz%f0O3S1Qg00KVS1R!x]5LYS1SQ!s%<!sO%S!s+'!y/$S1T!s,%UO1S1V!xv%!s8%W!s3,!s=/XO2Q!th$YAS1YQ1XQ!tY0!t,+!t0'O1S1Z!si-2S1[g00JYS1\!uN/]O2O2O2i232iv!yR$3g00K6S1^!sM%Q!ui3!uR2!t~:_!s^4!sd2!s>5!v&$`!sq5a!s73bO4S1cg00McS1dQ!xM$Q1cQ1MO3Q1KQ1OQ!x''Q1cO3Q!v\&Q1[Q!ut'!s?$O2O2S1eg00N>S1f!{y'O\S1!#3J&Q!t7$Q6S1hg00QPS1i!t<$!v<;!s%5A!u/,j!u@1!scF!s%/Z!sd1!s$44S1k!uM$g00QjS1lQ!tz?!yH/>!s21!s+%V!t15S1m!s5/!y17!sG0O4S1n!ta$S1oQ!t_,c!s:&pQ!tsB!td+!xr2!uA7!uD>`O1S1q!sc'S1r!st1O!t{+s!yF&!tdG!s2/!sw4S1tO!tv'SQ!s3%O4S1u!t/TS!uA1SQ!u?%S1v!tB5w!s1'!su-SQ!s=,O4S1x!tPNS!s84!tC2S1y!s3,!w[4!sB-O4S1z!tHK!v~5!tf8!s/+!#5G'{!tl1!s$5S1|O!w]-!s3$O4S1}!tiN!wZ2!wr8!s%%!t]D!s$'!~g=!t82!s>2!s5+!#9D%~!t/;S20!s924S21!ukH!w2'20O1S22!sk/!yI6!sG1O4S23!{XW!s/2!uj/SQ!u]1S24!s,%5!s8,6!s,%7O!ty:SQ!sB/O4S28!zZP!t/%!t+=!u#0!sX%!tl-9!sc1O4S2:!tMQ9O1S2;!tP=!sL%;!t43<!{LT!u;24O1S2=!s{,S2>!t201S2?!v&4!|+7!sk/!sh3@O4S2A!#:g&RDS2B!#@2$!s$3S2CO2S2DO2Q1hQ1oQ2Dg00RaS2EQ1pQ2CQ1:!#9e$O2O3O3O3!#>i'g00SUS2F!s4$kQ!s/&n!s/'c!s/'s!s/'u!s/'x!s/'z!s/'}!s/&21!s/'3!s/'8!s/':!s/'<!s/'Ag00T5Q1JO1!tj%!s$9S2GO3e!u-/TUS2HO3eO4Q1dQ1OQ1_!#@n/bO!#G2%Q1KQ1ig00V5S2Ig00VUS2Jf1f0O2g00W2S2KO3Q1Of2f1O2!#KL$S2LQ1O!sK%Q1iQ2IQ2J!sG%Q2KO3S2M!sO%Q2MQ1Of3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i241mpB0124i251n!s1$5S2N!t~&2LpB1124!s+$5S2Of0!uS%Q1:!tW$KO2S2P!te+!up+2KO3dO3pB2122Q2NQ!sa%[Q1bQ!sV0!v=&!sV0O4Q1eeO4O4Q1I!w+$J!vX$N!#Dx&Q!};:!{a4Q!wK&YQ2!sZ%jO1O2S2RQ!#H4&!#H-$Q2AQ!#F5'2A!#F572AO3Q!sx'2R!#F5+2A!#F5%2SQ!#F0%Q!#F'+2A!{q$!~<%k!sl%!~M,n!s7$S2T!#Bi/!s:%U!s:-s!s:&V!s:-u!s:&W!s:-x!s:&X!s:-z!s:&Y!s:-}!s:&Z!s:,21!s:&[!s:-3!s:&\!s:-8!s:&]!s:-:!s:&^!s:-<!s:&_!s:-A!s:&`Q2BO2S2aO2S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2hO2S2iO2S2jO2S2kO2S2l!#3g$2TQ2l!s/$UQ2k!s/$VQ2j!s/$WQ2i!s/$XQ2h!s/$YQ2g!s/$ZQ2f!s/$[Q2e!s/$\Q2d!s/$]Q2c!s/$^Q2b!s/$_Q2aQ2EQ!u%$!#4m%2A!#4m&!s$9!y_,!#32-2AQ!#3,02?!yf/2@O!|8,!sA$!|80!sS'!|h9!sf$!sV1!sx'!|h22S!|h$O>g03H>g025Gg03I[!zn$!#[w%Q1BQ1CQ1DQ1EQ!#Vb33K7!sS/O2O:g03LK!#Uh'3M^!st18Q19Q1=Q1?O1Q2PO6g03O4!sJBOIi263ZCL!u1$6o").
+Qed.
   Lemma arm2_I : A_A02.A_A02_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
-    pose proof (@OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zc.ZcCloseI.ZCL_I rc RESV) as ZCL.
-    eapply A_A02_proof.A_A02_proof with (INF_IMG := GlobShzTopA.glob_shzTopA).
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-    1: first [ exact ZCL | closeA ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##_2p%1p%2p'2g035ep,2rcp,4RESVO2g0377!s9$g008iS10!s3$O1!sH&g00::S11O4g03PJ!sc/g039hg00hKS12g00o<S13g01]9!t11S14g01^@S15!t&&g00iSS16g00jXS17O6g01[lQ12Q13Q14Q!sP+O4g01dY!s@:3;8S18g03<GS19Q!u2+Q11Q11g03=Vg00S;S1:g03@B!sm%g01Mbg00m<g00DRS1;O5g03Qe!t46Q16Q17O6!vG$>g!u6+2@Sg029_S1<g02:BS1=g00L4S1>Q!s%1g00M>S1?O1O1O1S1@!s/'AO1O1g017BQ1<Q1=Q!sA'pB1000S1Bg02Aog02C2f0O2Q11f!sX$3S6f2f1g02ERf!sA$O3i202H1pB0120i212H0!s2$1i221H!s1$2Q1BQ11f0O1f0i231G!s=$3i241m!s1$4f0g03Fe!x|'1Fg002YS1Cg003mS1Dg005AS1Eg006NS1FO4g007ZS1G!wB0g01<7g00;Vg00<kS1HQ1Gg00>CS1IO3g00?UQ!s;$Q!s6%1C>!s61DS!s61HV!s600@!wP%!tD,g00BC!y0'3g00CXS1Jg00D2Q1;Q1;O2S1KQ1Kg00E0S1Lg00EKS1MQ1Kf0g00Eb!sx2O2S1NO3S1OQ!sT$G:S1Pg00GVS1Q!sz%f0O3S1Rg00KVS1S!xg5LYS1TQ!s%<!sO%T!s+'!y9$S1U!s,%VO1S1W!y$%!s8%X!s3,!s=/YO2Q!th$YAS1ZQ1YQ!tY0!t,+!t0'O1S1[!si-2S1\g00JYS1]!uN/^O2O2O2i252iv!y7$5g00K6S1_!sM%Q!ui3!uR2!t~:`!s^4!sd2!s>5!v&$a!sq5b!s73cO4S1dg00McS1eQ!xM$Q1dQ1NO3Q1LQ1PQ!x''Q1dO3Q!v\&Q1\Q!ut'!s?$O2O2S1fg00N>S1g!{y'O\S1h!{O+dg00Q6S1ig00QPS1j!t<$!v<;!s%5A!u/,k!u@1!scF!s%/[!sd1!s$44S1l!uM$g00QjS1mQ!tz?!yH/>!s21!s+%W!t15S1n!s5/!y17!sG0O4S1o!ta$S1pQ!t_,d!s:&qQ!tsB!td+!xr2!uA7!uD>aO1S1r!sc'S1s!st1O!t{+t!yF&!tdG!s2/!sw4S1uO!tv'TQ!s3%O4S1v!t/TT!uA1TQ!u?%S1w!tB5x!s1'!su-TQ!s=,O4S1y!tPNT!s84!tC2S1z!s3,!w[4!sB-O4S1{!tHK!v~5!tf8!s/+!#5G'|!tl1!s$5S1}O!w]-!s3$O4S1~!tiN!wZ2!wr8!s%%!t]D!s$'!~g=!t82!s>2!s5+!#9D$20!t/;S2!s934S22!ukH!w2'2!sm$3!sk/!yI6!sG1O4S24!{XW!s/2!uj/TQ!u]1S25!s,%6!s8,7!s,%8O!ty:TQ!sB/O4S29!zZP!t/%!t+=!u#0!sX%!tl-:!sc1O4S2;!tMQ:O1S2<!tP=!sL%<!t43=!{LT!u;25O1S2>!s{,S2?!t201S2@!v&4!|+7!sk/!sh3AO4S2B!#:g&RDS2C!#@2$!s$3S2DO2S2EO2Q1iQ1pQ2Eg00RaS2FQ1qQ2DQ1:!#9e$O2O3O3O3!#>i'g00SUS2G!s4$lQ!s/&o!s/'d!s/'t!s/'v!s/'y!s/'{!s/'~!s/&22!s/'4!s/'9!s/';!s/'=!s/'Bg00T5Q1KO1!tj%!s$9S2HO3e!u-/TUS2IO3eO4Q1eQ1PQ1`!#@n/cO!#G2%Q1LQ1jg00V5S2Jg00VUS2Kf1f0O2g00W2S2LO3Q1Pf2f1O2!#KV%2MQ1P!sK%Q1jQ2JQ2K!sG%Q2LO3S2N!sO%Q2NQ1Pf3f2!sa'g00WR!s`%f1n20010!s#$12!s-%!#Kr$4i261n!s1$6S2O!ty&2MpB1124!s+$6S2Pf0!uN%Q1:!tR$LO2S2Q!t`+!uk+2LO3dO3pB2122Q2OQ!sa%\Q1cQ!sV0!v8&!sV0O4Q1feO4O4Q1J!w#$K!vS$O!#Ds&R!}6:!{\4R!wF&ZQ2!sZ%kO1O2S2SQ!#H/&!#H%$Q2BQ!#F0'2B!#F072BO3Q!sx'2S!#F0+2B!#F0%2TQ!#F'%Q!#E~+2B!{l$!~7%l!sl%!~H,o!s7$S2U!#Bd/!s:%V!s:-t!s:&W!s:-v!s:&X!s:-y!s:&Y!s:-{!s:&Z!s:-~!s:&[!s:,22!s:&\!s:-4!s:&]!s:-9!s:&^!s:-!u|%S2_!s:-=!s:&`!s:-B!s:&aQ2CO2S2bO2S2cO2S2dO2S2eO2S2fO2S2gO2S2hO2S2iO2S2jO2S2kO2S2lO2S2m!#3b$2UQ2m!s/$VQ2l!s/$WQ2k!s/$XQ2j!s/$YQ2i!s/$ZQ2h!s/$[Q2g!s/$\Q2f!s/$]Q2e!s/$^Q2d!s/$_Q2c!s/$`Q2bQ2FQ!u%$!#4h%2B!#4h&!s$9!y_,!#3,-2BQ!#3$02@!yf/2AO!|8,!sA$!|80!sS'!|h9!sf$!sV1!sx'!|h22T!|h$O>g03H>g025Gg03I[!zn$!#[|%Q1CQ1DQ1EQ1FQ!#V]33K7!sS/O2O:g03LK!#Uc'3M^!st18Q19Q1=!}]$!#Sn$2nQ2QO6g03O4!sR6!sE&OHi273ZCL!u4$7o").
+Qed.
   Lemma arm3_I : A_A03.A_A03_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
-    eapply A_A03_proof.A_A03_proof.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##yMp%1p%2p%3p'2g03TNp,2rcp,4RESVg039hg00hKS10g00o<S11g01]9!sL/O2S12g01^@S13!s?$O1g00iSS14g00jXS15O6g01[lQ10Q11Q12Q!sP+O4g01dY!s@:3;8S16g03<GS17g008iS18!t3,::S19g03=Vg014Ng03>g!sD,S;S1:g03@B!t,%g01Mbg00m<g00DRS1;O5g03Ui!tL6Q14Q15O6O2g02@Sg01:Og02=[g03W8g03XV!sP$g00@!tA%Q!tg/BC!u<'3S1<g00CXS1=g00D2Q1;Q1;O2S1>Q1>g00E0S1?g00EKS1@Q1>f0g00Eb!t,&2VH!t7'O\S1A!s~'2S1BO2S1CO3S1DQ!sh$G:S1Eg00GVS1F!t6%f0O3S1Gg00H3S1HO2Q!sH$IFS1Ig00JYS1J!sP/KO2O2O2i202ivpB0120g00K6S1L!sM%g00KVS1Mg00L4S1NQ!s%1g00LYS1OQ!s%&!s=%!s//!s%5Ng00M>S1PO1O1O1S1Q!s/%!s$ES1RQ1MQ!tT4!t:1!s>8!s82!tJ$S1S!s,%T!t?=U!s73VO4S1Wg00McS1XQ!x1$Q1WQ1CO3Q1?Q1EQ!wS'Q1WO3Q!wL&Q1IQ!wB'!s?$O2O2S1Yg00N>S1Z!yk&!x_'Q!t2$Q6S1[g00QPS1\!t7$!w]&!u}=!s%>!uk&]O1S1^!uF'_!uQ,`!ub1!t2UO!vz,O1S1a!sv1!s$44S1b!v%$g00QjS1cQ!u[?O!t1-N!s21O!sM1!xD&dO1S1e!tF5S1f!s5/!u]4OQ!sG1O4S1g!tv$S1hQ!ttB!{[2!{j5!t_-S1i!t60!s=+j!wA:!{I>!uc$k!sq5l!s73mO4S1n!uE&o!uEL!sn2!wa7!wd>kO1S1p!tS,q!st1!s$&4S1r!tg&s!tgI!s2/!sz4S1tO!ty'OQ!s3%O4S1u!t2&v!t2O!x@5!uE$S1w!tE5x!s1'!su-OQ!s=,O4S1y!tS&z!wHL!s82!tF2S1{!s3,!wd4!sB-O4S1|!tK&}!tKF!w/5!ti8!#7jCS1~O!wT-!s3$O4S20!tZ%21!tZ-W!s:&2Q!~rKUO1S23!t>024!vg6!sJ35O4S26!#7O%!x|P!v,>OQ!#9H0S27!s,%8!s8,9!s,%:!sL,!uP3!sB/O4S2;!ttK!sd%9!sd-!}gFOQ!tl/<!sc1O4S2=!tMQ<O1S2>!sk/S2?!wW7!sJ2@O4S2A!t:N!xt/!uA+7O1S2B!s~/C!t5/O1S2D!v04!~J5OQ!sk/!sh3EO4S2F!#:_&RDS2G!#B+$O2O2S2HO2S2IO2S2JO2S2KO2S2LO2S2MO2S2NO2S2OO2Q1[Q1hQ2O!s/$oQ2N!s/$sQ2M!s/$vQ2L!s/$zQ2K!s/$}Q2JQ1[Q21Q2Ig00RaS2PQ22Q2HQ1:!|N%O2O3!s$3!#@9'g00SUS2Q!s4$bQ!s/&g!s/'n!s/'r!s/'u!s/'y!s/'|!s/&20!s8'W!s8'6!s/';!s/'=!s/'A!s/'Fg00T5Q1>O1!tv5!s$,S2RO3e!u-/TUS2SO3eO4Q1XQ1EQ1R!#B>/VO!#H>%Q1?Q1\g00V5S2Tg00VUS2Uf1f0O2g00W2S2VO3Q1Ef2f1O2pB1000S2WQ1E!sK%Q1\Q2TQ2U!sG%Q2VO3S2X!sO%Q2XQ1Ef3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2Y!t~&2WpB1121!s+$2S2Zf0!uS%Q1:!tW$VO2S2[!te+!up+2VO3dO3i231HpB2123Q2YQ!sf%IQ1VQ!s[0!vB&!s[&!sV%O4Q1YeO4O4S2\Q1=!w4$>!v`$D!#FP&Gg00X2S2]!#Jp&YAS2^Q2]!|T$]O1O2S2_Q!#Jn&!#Jh$Q26Q!#GI'26!#GI726O3Q!s}&Q2_!#GI+26!#GI%2`Q!#GD426!{r$!~|%b!sl%!#35+g!s7$S2a!s:-n!s:&b!s:-r!s:&c!s:-u!s:&d!s:-y!s:&e!s:-|!s:&f!s:,!uh$O3S2g!#:j/!s:%!#Dh,26!s:&i!s:-;!u;22=!s73A!s73F!v\&!#3}'S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2pO2S2qO2S2r!#4$$2aQ2r!s/$bQ2q!s/$cQ2p!s/$dQ2o!s/$eQ2n!s/$fQ2m!s/$gQ2l!s/$hQ2kQ2PQ2iQ2j!#4+%26!#4+6!#4-'26Q!~5/26Q!~0124!x}/25O2!{6+!sA$!{60!sS'!{60!sV,_Q25!sV1!sx'!{f22`!{f&sg00Y^S2tg00[=S2u!{v>\YS2v!tx&^Q2v!{q$^!{q%w!{q4A!{q-A!{q9AO3Q!sx+w!{q-A!{q'x!{q7A!{q1A!{q3AO3S2y!{q1!s:$z!{q1!s:${!{q1!s:$|!{q1!s:$}!{q1!s:$~!{q1AO3S30!{q1!s:$1!{q1!s:$2!{q1!s:$!{t2!s:$4!{w1!s:$5!{z1A!{z&S36O2S37O2S38O2S39O2S3:O2S3;O2S3<O2S3=O2S3>O2S3?O2S3@O2S3A!|'&yQ3!vz$2zQ3@!s/${Q3?!s/$|Q3>!s/$}Q3=!s/$~Q3<Q1[Q30Q3;!s/$1Q3:!s/$2Q39!s/$3Q38!s/$4Q37Q2PQ35Q36!|F'A!|F9!|L1A!|L1A!|L3?!yX/2@!|L/?Q2v!{t1!sS&!|L:wQ2@!sV1!sx'!|L3x!|L%3B!|<;!#Jt9!s%+!#Rf83C!|l+3C!#C53!#V\-2S3D!}$31n!}$,1n!#Z>8nO3Q!t4'3D!#Z>,n!}$&3E!}$61n!}$0!sl$!}$/1nO3S3F!}$0!s:%G!}$0!s_2u!s73y!s73|!s72!u\$!sH0W!sH36!s73;!s73=!s73A!s73F!s7%!#F]-!s$/S3HO2S3I!|D%3FQ3I!{B$GQ3!#Eh'n!{B'!wW,!#Cc/n!{-21j!w^0m!{--!sA$!#@d0!sS&!{-9!sf$!sV0!sx+!{-23E!{-&J!{-Q!#J{33K!zw,K!sZ$`!zc%L!#8e3F!#8e,F!#8e8FO3Q!sx'3L!#8e,F!zc'M!#8e6F!#8e0F!#8e2FO3S3N!zc0!s:%O!zc0!s:%P!zf0!s:%Q!zi0!s:%R!zl0!s:%S!zo0!s:%T!zr0!s:%U!zu0!s:%V!zx0!s:%W!z{0!s:%X!z~0!s:%Y!{%0!s:%Z!#8h%[O2S3\O2S3]O2S3^O2S3_O2S3`O2S3aO2S3bO2S3cO2S3dO2S3eO2S3f!{J&NQ3f!s/$OQ3e!s/$PQ3d!s/$QQ3c!s/$RQ3b!s/$SQ3a!s/$TQ3`!s/$UQ3_!s/$VQ3^!s/$WQ3]!s/$XQ3\!s/$YQ3[!|U$ZQ2G!#8q&F!#8q>!#8s+F!#8s0F!#8s2D!yf/2E!#8s-DQ3K!#8C0!sS&!|k:LQ2E!|k1!sx'!|k3M!|k&gg00]f!zm&BO2S3hg00_JS3i!#p_+`e!sG/jg00bAS3k!sG,cbS3l!s5,eCS3mg00fjQ10!#r'%3S3ng00ka!|%2O2S3og02!t>&!t2$OBg03Ym!s7&<Q2\Q2sQ2tQ2uQ3BQ3JQ3gQ3hQ!tr+Q3jQ!t^+Q!tY+Q3mQ3nQ3oOAg028!tA%!#s1+!#vB&3g029_S3pg02:BS3qQ!#kN$g017BQ3pQ3qQ!#ki&!#Po&2Aog02C2!#QT$9f!sU$2D:f2f1g02ERf!sA$O3i242H1pB0124i252H0!s2$5!s+$3g03[Fg03\_!tb$!t`&Q16Q17!tE$!#p+'3rQ2[O6g03^5!sR7!sE%OHo").
+Qed.
   Lemma arm4_I : A_A04.A_A04_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
-    eapply A_A04_proof.A_A04_proof.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##+%p%1g03_Kp,2rcp,4RESVg039hg00hKS10g00o<S11g01]9!sL/O2S12g01^@S13!s?$O1g00iSS14g00jXS15O6g01[lQ10Q11Q12Q!sP+O4g01dY!s@:3;8S16g03<GS17g008iS18!t3,::g03=Vg00S;g03@B!sn%g01Mbg00m<g00DRO5g03`f!t26Q14Q15O6O2g03>g!t#+3b;g02:`g03cYg03e6g03fRg03h9g03iTg03k2g02`Y!sZ$g00O\S19!u1'2g03D1!s4$Q!t~+!s<$ELg03lM!sA&!sW0mgg03oD!vz/Q16Q17O4g040^!s?7OKo").
+Qed.
   Lemma arm5_I : A_A05.A_A05_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
     eapply A_A05_proof.A_A05_proof.
@@ -1093,18 +731,8 @@ Section MachI4.
   Qed.
   Lemma arm6_I : A_A06.A_A06_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
-    eapply A_A06_proof.A_A06_proof.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "##]ap%1p%2p'2g0428p,2rcp,4RESVg039hg00hKS10g00o<S11g01]9!sL/O2S12g01^@S13!s?$O1g00iSS14g00jXS15O6g01[lQ10Q11Q12Q!sP+O4g01dY!s@:3;8S16g03<GS17g008iS18!t3,::S19g03=Vg00S;S1:g03@B!st%g01MbS1;g00m<S1<g00DRS1=O5g043S!tA6Q14Q15O6O2g03>g!t6+3b;g03Fe!s7$g001Fg002Yg003mg005Ag006NO4g007ZS1>Q!tr+Q19g01<7g00;Vg00<kS1?Q1>g00>CS1@O3g00?UQ!s;$Q!s6%1C>!s61DS!s61HV!s600@!tx%Q!v8/BC!ve'3g00CXS1Ag00D2Q1=Q1=O2S1BQ1Bg00E0S1Cg00EKS1DQ1Bf0g00Eb!sx2O2S1EO3S1FQ!sT$G:S1Gg00GVS1H!sz%f0O3S1Ig00KVS1Jg00L4S1KQ!s%-g00LYS1LQ!s%<!sO%!s/%Lg00M>S1MO1O1S1N!s,%OO1S1PO1!s$'S1Q!s3,!s=/RO2Q!tr$YAS1SQ1RQ1J!t[-!t2&!s%$M!sZ'T!si-2S1Ug00JYS1V!uX/WO2O2O2i202ivpB0120g00K6S1X!sM%!t61K!uW4!t~:Y!s^4!sd2!s>5!v&$Z!sq5[!s73\O4S1]g00McS1^Q!xW$Q1]Q1EO3Q1CQ1GQ!x5'Q1]O3Q!v\&Q1UQ!ut'!s?$O2O2S1_g00N>S1`!{w'O\S1a!{Y+]g00Q6S1bg00QPS1c!t<$!v<;!s%GM!uZ3!uM%d!s71!t%RT!s{7!s$-4S1e!uk$g00QjS1fQ!u@?!yf/K!s21!s+%P!t15S1g!s5/!yO7!sG0O4S1h!ta$S1iQ!t_,]!s:&jQ!tsB!td+!y82!uA7!uD>ZO1S1k!sc'S1l!st1O!t{+m!yd&!tdG!s2/!sw4S1nO!tv'LQ!s3%O4S1o!t/TL!uA1LQ!u?%S1p!tB5q!s1'!su-LQ!s=,O4S1r!tPNL!s84!tC2S1s!s3,!w[4!sB-O4S1t!tHK!v~5!tf8!s/+!#5e'u!tl1!s$5S1vO!w]-!s3$O4S1w!tiN!wZ2!wr8!s%%!t]D!s$'!~g=!t82!s>2!s5+!#9b%x!t/;S1y!s924S1z!ukH!w2+yO1S1{!sk/!yI7{!t43|!{XW!s/2!uj/LQ!u]1S1}!s,%~!s8+20!s,%!ty<LQ2!tt122!zZP!t/%!t+=!u#0!s/%!tl-3!sc1O4S24!tMQ3O1S25!tP=!sL%5!t436!{LT!u;2}O1S27!s{,S28!t201S29!v&4!|+7!sk/!sh3:O4S2;!#:g&RDS2<!#@P$!s$3S2=O2S2>O2Q1bQ1iQ2>g00RaS2?Q1jQ2=Q1:!#9e$O2O3O3O3!#?/'g00SUS2@!s4$eQ!s/&h!s/']!s/'m!s/'o!s/'r!s/'t!s/'w!s/'z!s/'|!s/&22!s/'4!s/'6!s/';g00T5Q1BO1!tj%!s$9S2AO3e!u-/TUS2BO3eO4Q1^Q1GQ1Y!#A4/\O!#GZ%Q1CQ1cg00V5S2Cg00VUS2Df1f0O2g00W2S2EO3Q1Gf2f1O2pB1000S2FQ1G!sK%Q1cQ2CQ2D!sG%Q2EO3S2G!sO%Q2GQ1Gf3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2!#CO&2FpB1121!s+$2S2If0!uS%Q1:!tW$EO2S2J!te+!up+2EO3dO3i231HpB2123Q2HQ!sf%UQ1\Q!s[0!vB&!s[&!sV%O4Q1_eO4O4Q1A!w1$B!v]$F!#EC&I!}@:!{f4K!wP&SQ2K!sZ$dO1O2S2LQ!#HW&!#HQ$Q2;Q!#FX'2;!#FX72;O3Q!sx'2L!#FX+2;!#FX%2MQ!#FS%Q!#FN+2;!{v$!~A%e!sl%!~R,h!s7$S2N!#Bn/!s:%O!s:-m!s:&P!s:-o!s:&Q!s:-r!s:&R!s:-t!s:&S!s:-w!s:&T!s:-z!s:&U!s:-|!s:&V!s:,22!s:&W!s:-4!s:&X!s:-6!s:&Y!s:-;!s:&ZQ2<O2S2[O2S2\O2S2]O2S2^O2S2_O2S2`O2S2aO2S2bO2S2cO2S2dO2S2eO2S2f!#3l$2NQ2f!s/$OQ2e!s/$PQ2d!s/$QQ2c!s/$RQ2b!s/$SQ2a!s/$TQ2`!s/$UQ2_!s/$VQ2^!s/$WQ2]!s/$XQ2\!s/$YQ2[Q2?Q!u%$!#4r%2;!#4r&!s$9!y_,!#37-2;Q!#32029!yf/2:O2!|8+!sA$!|80!sS'!|80!sV,LQ2:!sV1!sx'!|h22M!|h$O>g02:`g044f!#WP+h9g03ELg01LWQ11Q1;Q1<O3Q10!{R$Gg046U!#4a$47]f3O1g048hQ11f4!s;$:5Q11f3f5O3g03\_!t%$!#[1%Q16Q17g02:BQ1NO1S2g!#3R$g04;<Q2gO1O2f6f5f4f3f2g02k?f0O=i242BD!}_$4pB!#4j$52DI!s8$5i262HB!s2$6i271!s1%7i281s!s1$8i291d!s1$9g04<M!tb5O4ODo").
+Qed.
   Lemma arm7_I : A_A07.A_A07_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
     eapply A_A07_proof.A_A07_proof.
@@ -1122,29 +750,8 @@ Section MachI4.
   Qed.
   Lemma arm8_I : A_A08.A_A08_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
-    eapply A_A08_proof.A_A08_proof.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-    1: closeA.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpMachI4a ()) [] "#$0~p%1p%2p%3p%4p'2g04=hp,2rcp,4RESVg039hg00hKS10g00o<S11g01]9!sL/O2S12g01^@S13!s?$O1g00iSS14g00jXS15O6g01[lQ10Q11Q12Q!sP+O4g01dY!s@:3;8S16g03<GS17g008iS18!t3,::g03=Vg00S;S19g03@B!sq%g01Mbg00m<g00DRS1:O5g04?C!t86Q14Q15O6O2g00@g!s<$Q!t5/BC!tb'3g00CXS1;g00D2Q1:Q1:O2S1<Q1<g00E0S1=g00EKS1>Q1<f0g00Eb!sx2O2S1?O3S1@Q!sT$G:S1Ag00GVS1B!sz%f0O3S1Cg00KVS1Dg00L4S1EQ!s%-g00LYS1FQ!s%<!sO%!s/%Fg00M>S1GO1O1S1HO1S1IO1S1JO1S1KO1!s$'S1L!s3,!s=/MO2Q!tu$YAS1NQ1MQ1D!t^-!t5&!s%$G!sZ'O!si-2S1Pg00JYS1Q!u[/RO2O2O2i202ivpB0120g00K6S1S!sM%!t61E!uZ4!t~:T!s^4!sd2!s>5!v&$U!sq5V!s73WO4S1Xg00McS1YQ!xZ$Q1XQ1?O3Q1=Q1AQ!x8'Q1XO3Q!v\&Q1PQ!ut'!s?$O2O2S1Zg00N>S1[!y7$g00O\S1\!z\+Xg00Q6S1]g00QPS1^!t<$!v<;!s%G!xt&_O1S1`!s2%a!uV/b!s,%c!s:/d!t8R!xj/!s$6S1eO4S1f!u}$g00QjS1gQ!uR?!yx/E!s21!s+%K!t47h!s5/!ya7!sG0O4S1i!ta$S1jQ!t_,X!s:&kQ!tsB!td+!yJ2!uA7!uD>UO1S1l!sc'S1m!st1O!t{+n!yv&!tdG!s2/!sw4S1oO!tv'FQ!s3%O4S1p!t/TF!uA1FQ!u?%S1q!tB5r!s1'!su-FQ!s=,O4S1s!tPNF!s84!tC2S1t!s3,!w[4!sB-O4S1u!tHK!v~5!tf8!s/+!#5w'v!tl1!s$5S1wO!w]-!s3$O4S1x!tiN!wZ2!wr8!s%%!t]D!s$'S1y!~m=!t;2!s>2!s5+H!so%z!t2={!s73|O4S1}!uqH!w8+{O1S1~!sn020!yR7!sJ21O4S22!{dW!s/2!us/FQ!uf1S23!s,%4!s8,5!s,%6!sL/7!uS3!sE18O4S29!zlP!t5%!s$,!#4OBFQ!tr/:!sc1O4S2;!tMQ:O1S2<!sk/S2=!vu6!sJ3>O4S2?!{dT!uA23O1S2@!s~/A!t5/O1S2B!v04!|D7!sk'S2C!sg1!s;%DO4S2E!#;&&RDS2F!#@}$!s$3S2GO2S2HO2Q1]Q1jQ2Hg00RaS2IQ1kQ2GQ19!#:$$O2O3O3O3!#?\'g00SUS2J!s4$fQ!s/&i!s/'X!s/'n!s/'p!s/'s!s/'u!s/'x!s/'}!s/&22!s/'9!s/';!s/'?!s/'Eg00T5Q1<O1!tj%!s$9S2KO3e!u-/TUS2LO3eO4Q1YQ1AQ1T!#Aa/WO!#H2%Q1=Q1^g00V5S2Mg00VUS2Nf1f0O2g00W2S2OO3Q1Af2f1O2pB1000S2PQ1A!sK%Q1^Q2MQ2N!sG%Q2OO3S2Q!sO%Q2QQ1Af3f2!sa'g00WR!s`%f1n20010!s#$12!s-%0i211mpB0121i221n!s1$2S2R!t~&2PpB1121!s+$2S2Sf0!uS%Q19!tW$OO2S2T!te+!up+2OO3dO3i231HpB2123Q2RQ!sf%PQ1WQ!s[0!vB&!s[&!sV%O4Q1ZeO4O4Q1;!w1$<!v]$@!#Ep&C!}I:!{i4U!wP&NQ2U!sZ$bO1O2S2VQ!#I+&!#H~$Q2EQ!#G,'2EQ1?O3S2W!#G022EO3S2XQ!s~'2V!#G3+!sB%Y!{q%ZQ!#G1%Q!#G++2E!|#$!~M%f!sV$!~^-i!sg&[!#C:/!s:%\!s:-n!s:&]!s:-p!s:&^!s:-s!s:&_!s:-u!s:&`!s:-x!s:&a!s:-}!s:&b!s:,22!s:&c!s:-9!s:&d!s:-;!s:&e!s:-?!s:&f!s:-E!s:&gQ2FO2S2hO2S2iO2S2jO2S2kO2S2lO2S2mO2S2nO2S2oO2S2pO2S2qO2S2rO2S2s!#3u$2[Q2s!s/$\Q2r!s/$]Q2q!s/$^Q2p!s/$_Q2o!s/$`Q2n!s/$aQ2m!s/$bQ2l!s/$cQ2k!s/$dQ2j!s/$eQ2i!s/$fQ2hQ2IQ!u%$!#4{%2E!#4{&!s$9!yh,!#3@-2EQ!#3;%S2t!#3>%2B!yl/2DO2!|D+!sA$!|D0!sS'!|D0!sV,VQ2D!sV1!sx'!|t22!|tAg00H3S2u!#S>&IFS2v!|H31}!|H,1}!#PO8}O3Q!sm&Q2v!#PO,}!#PO%2w!|?61}!|?0!sl$!|?/1}O3S2x!|?0!s:%y!|?0!s:%z!|?0!s:%{!|?0!s:%|!|?0!s:%}!|?0!s:%~!|?0!s:$30!|?0!u#129!s73;!s73?!s73E!vY&!#<a,S31O2S3!s0$3O2S34O2S35O2S36O2S37O2S38!{|&xQ38!s/$yQ37!s/$zQ36!s/${Q35!s/$|Q34!s/$}Q33!s/$~Q32Q2IQ30Q31!#=L&}!{O7!xe,!#;_/}Q!#;Z1y!xl0|!{B-!sA$!#8`0!sS&!{B:vQ1|!{B1!sx'!{B3w!{BCX2S39!#8o'39Q1DQ1_O!v~$:!#8o32!#8o,2!{M822O3Q!sx'3:!#8i,2!{M&3;!#8f62!{M0!sl$!{M/22O3S3<!{M0!s:%=!{M0!s:%>!{M0!s:%?!{M0!s:%@!{M0!s:%A!{M0!s:%B!{M0!s:%C!{M0!s:%D!{P0!u;12;!s73?!s73E!s7%!{P,S3EO2S3FO2S3GO2S3HO2S3IO2S3JO2S3KO2S3LO2S3M!{S%3<Q3M!s/$=Q3L!s/$>Q3K!s/$?Q3J!s/$@Q3I!s/$AQ3H!s/$BQ3G!s/$CQ3F!{\$DQ3E!#8,&2!#8,8!xv,!#7}/2!{^220!x}/21!#7z-0Q39!{-1!sS&!{^9!sf$!sV0!sx+!{^23;!{^$g00Y^g00[=!{h>\YS3N!{h,N!{h$`O1S3OO2S3P!{k4?!{k-?!{k9?O3Q!s{'3!#ac,2?!{k'Q!{k7?!{k1?!{k3?O3S3R!{k1!s:$S!{k1!s:$T!{k1!s:$U!{k1!s:$V!{k1!s:$W!{k1!s:$X!{k1!s:$Y!{k1!s:$Z!{k1!s:$[!{n1!s:$\!{q1!s:$]!{t1?!{t&S3^O2S3_O2S3`O2S3aO2S3bO2S3cO2S3dO2S3eO2S3fO2S3gO2S3hO2S3i!{}&RQ3i!s/$SQ3h!s/$TQ3g!s/$UQ3f!s/$VQ3e!s/$WQ3d!s/$XQ3c!s/$YQ3b!s/$ZQ3a!s/$[Q3`!s/$\Q3_!|@$]Q3^!|@'?!#AG>!yQ,!|F0?!|F3=!yX/2>!|F/=Q3N!|F1!sS&!|F:PQ2>!|F1!sx'!|F3Q!#K8@27!#Jj+7Q!|/%j!|/49!|/-9!|/99O3!ss+3j!|/-9!|/'k!|/79!|/19!|/39O3S3l!|/1!s:$m!|/1!s:$n!|/1!s:$o!|/1!s:$p!|/1!s:$q!|/1!s:$r!|/1!s:$s!|/1!s:$t!|/1!s:$u!|/19!#8w29!#8w29!#8w,S3vO2S3wO2S3xO2S3yO2S3zO2S3{O2S3|O2S3}O2S3~O2S40!{{&lQ40!s/$mQ3~!s/$nQ3}!s/$oQ3|!s/$pQ3{!s/$qQ3z!s/$rQ3y!s/$sQ3x!s/$tQ3w!{i$uQ3v!{i'9!{i;!y/,!{e09!{e37!y6/28!{e/7!s%$!{e/!sS&!{e:jQ28!{e1!sx'!{e3k!{eBB!{e+!#T&7!#\J$!#\26!sV$aO1O2S41!#S~8!#Sp'2X!t7+41Q!#ST%42Q!#M=/!sG-!#M=2B!#M=3B!v:<!sf$!sV0!sx+!v:242!#W3Ad!v:?!s%8!vO%I!vL5!vX4!#|]$43!#N63f!#N6,f!#N68fO3!tk+43!#N6,f!#3q%44!#N66fQ2I!~+'f!sl&!#3q,!s72X!s73n!s73p!s73s!s73u!s73x!s73}!s7222!s739!s73;!s73?!s73E!s7%!#cY:O2O2!#Ln&fO2!}w+1f!#L^0f!#L^2d!w<0e!#L^-dQ1d!#L^0!sS&!zc:3Q1e!zc1!sx'!zc34!#C~%1:Og01<7g03b;g04@Ug04B9g04CRO2g04Dcg04FNO1g02:`g04G]g002Yg003mg04I5g04JQg04KlO5g03\_!y1$!$/U%Q16Q17g02:B!#D[$45Q2TO6g03^5!sO5Q!sE&OOo").
+Qed.
   Lemma arm9_I : A_A09.A_A09_stmt RESV ZSA ZKDA ZKIA ZArmsModel.ZSD ZArmsModel.ZSI AI GSZ EKA.
   Proof using rc RESV.
     eapply A_A09_proof.A_A09_proof.

@@ -216,6 +216,11 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/),
+    simdjson/fuzz_ondemand (projects/simdjson/fuzz_ondemand/proofs/), simdjson/fuzz_parser
+    (projects/simdjson/fuzz_parser/proofs/) and simdjson/fuzz_utf8 (projects/simdjson/fuzz_utf8/proofs/)'
 flags:
   note: as written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends
     -O3 -DNDEBUG), see the pin and recipes.sh

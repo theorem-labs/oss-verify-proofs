@@ -2034,8 +2034,29 @@ is the error of an answer that is not 2xx to a request of the reader, when that
 error ends the step. The answer comes from Anthropic (the `READER_URL` of this
 step names the host `api.anthropic.com`). A refused request is one whose answer
 has a 4xx status that is not 429. The reader does not send a refused request
-again. It sends a request again after a 429 or a 5xx, up to four tries in all
-(`ATTEMPTS`).
+again. It sends a request again after a 429, a 5xx or a connection failure, up
+to four tries in all (`ATTEMPTS`).
+
+All requests in one `trim.py` invocation share a monotonic deadline, counted
+from its start. This includes sign-in and every part of a fix. The step has
+900 seconds (`STEP_TIMEOUT`); the deadline reserves 60 (`OUTPUT_MARGIN`) for
+local formatting, output and error reporting. It does not reserve time for
+later workflow steps, which have their own timeouts. Each request's timeout
+is the smaller of 600 seconds (`TIMEOUT`) and the time left before the
+deadline. No request starts with no positive time left.
+
+For a 429 whose `Retry-After` header is a whole nonnegative number of seconds,
+the reader waits that many seconds before its next try, even when
+`x-should-retry` is `false`. It waits only if at least 60 seconds
+(`MIN_REQUEST_BUDGET`) will remain for the next request. Otherwise it stops
+immediately. Six successful facts-review trim steps took 3, 3, 3, 5, 6 and
+9 seconds, so this minimum is over six times the longest observed full trim
+step. An absent or invalid `Retry-After` keeps the default waits: 2, 4 and
+8 seconds. A 5xx or a connection failure uses those default waits too. No
+wait may consume the time left before the deadline, and there is no wait
+after the last try. Each wait is logged to standard error with its duration
+and whether it came from `Retry-After` or the default. These wait lines hold
+no raw header, response body or credential.
 
 The error line of `trim.py` names these parts:
 
@@ -2043,8 +2064,10 @@ The error line of `trim.py` names these parts:
 - the error code of the answer, or the words `no error code`
 - for a refused request, the message of the error, or the words `no message`
 
-So after the last try of a 429 or a 5xx, the line names the status, the host
-and the error code alone.
+For a retryable failure, the line also gives the reader's reason for stopping:
+the retry time is past the time left, the deadline was reached, or the tries
+were spent. A 429 or a 5xx names no message of the server's error. A connection
+failure names the kind of error and the host, never the text of the exception.
 
 The message is on one line. Each control character and each
 bidirectional-text mark in it becomes a space, and each `##[` becomes `## [`.
@@ -2055,7 +2078,7 @@ The second is the stop reason of an answer that stopped for a reason other
 than `end_turn`, when that reason is one of `STOP_REASONS`. The reader then
 gives no text, and nothing posts. The log holds no text of another server,
 such as the token exchange. A sign-in that fails names the HTTP status and the
-host alone.
+host, plus the reader's reason for stopping when the failure was retryable.
 
 The comment has these parts, in this order:
 

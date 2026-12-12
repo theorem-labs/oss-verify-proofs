@@ -30,17 +30,17 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwArmPre
-  SwDrain SwInit SwStep SwLoop SwTail SwSlow G5Chain ZRTreeState ZREvSnap
-  ZRThread ZREmitBody ZREmitBytes ZReproG6O ZReproG6A ZReproG6I ZReproG6J
-  ZReproG6K ZReproG6L ZReproG6N ZReproG6P ZReproG6Q ZReproG6RawLen
-  ZRRawShell DfArm DfIns DfArm1 DfArm2 DfStep DfLoop DfFast Gap7Strict
-  ZREmitShell ZREmitFace ZHOEmit.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Gap7Bridge EnoughFitsB14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwEv plain_halts.SwArmPre
+  plain_halts.SwDrain plain_halts.SwInit plain_halts.SwStep plain_halts.SwLoop plain_halts.SwTail plain_halts.SwSlow plain_halts.G5Chain plain_halts.ZRTreeState plain_halts.ZREvSnap
+  plain_halts.ZRThread plain_halts.ZREmitBody plain_halts.ZREmitBytes plain_halts.ZReproG6O plain_halts.ZReproG6A plain_halts.ZReproG6I plain_halts.ZReproG6J
+  plain_halts.ZReproG6K plain_halts.ZReproG6L plain_halts.ZReproG6N plain_halts.ZReproG6P plain_halts.ZReproG6Q plain_halts.ZReproG6RawLen
+  plain_halts.ZRRawShell plain_halts.DfArm plain_halts.DfIns plain_halts.DfArm1 plain_halts.DfArm2 plain_halts.DfStep plain_halts.DfLoop plain_halts.DfFast plain_halts.Gap7Strict
+  plain_halts.ZREmitShell plain_halts.ZREmitFace plain_halts.ZHOEmit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Gap7Bridge asan_agrees.EnoughFitsB14.
 Import SymbolIdDeclIface.
 Import ListNotations.
 Unset Lia Cache.
