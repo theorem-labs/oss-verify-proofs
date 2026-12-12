@@ -28,21 +28,21 @@
    `natcast` — the kernel evaluates ONCE, by native_compute (the grader compiles native-on; under -native-compiler no this degrades to the VM).
    Statements, exports and assumptions are unchanged (Print Module / Print Assumptions diffed against the base). *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees ItGTblRev ItGTblGeom ItGTblSortWin ItGTblCover
-  ItGTblLeafPos ItGSubCover.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import Gap7Strict
-  Gap7BridgeParts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughDP EnoughCheck.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin plain_halts.Spec.PngModel.ItGTblCover
+  plain_halts.Spec.PngModel.ItGTblLeafPos asan_agrees.Spec.PngModel.ItGSubCover.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7Strict
+  plain_halts.Gap7BridgeParts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP asan_agrees.EnoughCheck.
 (* SPLIT by                              the nine oracle cells live one per file. *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  EnoughBound_286_9_11 EnoughBound_286_9_13 EnoughBound_286_9_14
-  EnoughBound_30_6_9 EnoughBound_30_6_10 EnoughBound_30_6_11
-  EnoughBound_30_6_12 EnoughBound_30_6_13 EnoughBound_30_6_14.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughFitsDesign EnoughFitsA12 EnoughFitsB1
-  EnoughFitsB2 EnoughFitsB3 EnoughFitsB4 EnoughFitsB5 EnoughFitsB6
-  EnoughFitsB7 EnoughFitsB8 EnoughFitsB9.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Export EnoughFitsPhi.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.EnoughBound_286_9_11 plain_halts.EnoughBound_286_9_13 asan_agrees.EnoughBound_286_9_14
+  plain_halts.EnoughBound_30_6_9 plain_halts.EnoughBound_30_6_10 plain_halts.EnoughBound_30_6_11
+  plain_halts.EnoughBound_30_6_12 plain_halts.EnoughBound_30_6_13 plain_halts.EnoughBound_30_6_14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughFitsDesign plain_halts.EnoughFitsA12 plain_halts.EnoughFitsB1
+  asan_agrees.EnoughFitsB2 asan_agrees.EnoughFitsB3 asan_agrees.EnoughFitsB4 asan_agrees.EnoughFitsB5 asan_agrees.EnoughFitsB6
+  asan_agrees.EnoughFitsB7 asan_agrees.EnoughFitsB8 asan_agrees.EnoughFitsB9.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export plain_halts.EnoughFitsPhi.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

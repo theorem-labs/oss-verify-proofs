@@ -3,8 +3,8 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith Lia List Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZChecksum ZProg ZIface DeflateState Trees DeflateLz DeflateBlk.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZChecksum asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.Deflate.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DTotShiftK OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DTotShiftT
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DTotShiftL OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DTotShiftB.
 Import ListNotations.

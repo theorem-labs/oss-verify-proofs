@@ -37,7 +37,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Lib Require Import PropExec MState Mem Cells Step Arr FP Frame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec Require Import Monad.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Gz Require Import GzDefs GzOps GzLib GzWrite GzClose GzRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gz.GzDefs plain_halts.Gz.GzOps plain_halts.Gz.GzLib plain_halts.Gz.GzWrite plain_halts.Gz.GzClose ubsan_agrees.Gz.GzRel.
 Import ListNotations.
 Local Open Scope Z_scope.
 

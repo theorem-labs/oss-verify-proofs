@@ -21,7 +21,7 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZlibSpec.zmodel Require Import ZIface InflateState InflateFast InflateArms.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Inflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.BridgeM Require Import IRelInfl.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

@@ -17,7 +17,7 @@ Notation RAMpre := (@AMpre_g ref_reserved).
 Notation ram_pre := (am_pre_g ref_reserved).
 
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Rnd.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Malloc Require Import CeilWin.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 

@@ -8,8 +8,8 @@
     computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.compress_roundtrip_full_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.World Require
-  Src_zlib_compress_roundtrip_full_fuzzer_repro Tgt_compress_roundtrip_full_fuzzer_both.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require
+  ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro asan_ubsan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_both.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtBothRTRowAsm.
 
 Lemma world_plain_is_images :

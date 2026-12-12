@@ -81,7 +81,7 @@ Section Main.
     valid_sp sp0 -> ceil_ok sp0 -> valid_argv argv -> valid_envp envp ->
     InitMem.launch_ok run_la sp0 (ed_top run_draw) argv envp run_execfn -> argv = [arg0; arg1] -> 0 < TID < 4194304 ->
     P1 sp0 argv envp uid TID ms ->
-    implM psegs (ra <- read_all io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU (map bv_unsigned arg1) ;;
+    implM psegs (ra <- read_all io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU (map bv_unsigned arg1) ;;
                  match ra with RdExit => mret 2 | RdDone buf content => main_rest run buf content end)
           (ps_init (reservedZ psegs)) (fun code s' ms' => at_exit ps_so code s' ms') ms.
   Proof.

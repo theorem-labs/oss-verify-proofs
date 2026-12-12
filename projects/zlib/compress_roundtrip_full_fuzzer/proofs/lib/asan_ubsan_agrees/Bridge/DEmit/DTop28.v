@@ -29,8 +29,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require DeflateState DeflateLz DeflateBlk Deflate DeflateSafe
   RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI6 DeflateTaintTop DeflateTaintCall ZTaintC ZApiOkC
   HarnessSmall HarnessCompress ZApiInst ZApiInstC.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZRepro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge Require IProbe C2Bound28.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge.DEmit Require Import DEmitIface BrTopDefs BrBlocks BrDeflate.
@@ -54,7 +54,7 @@ Local Strategy opaque [HC.dsC HC.dzC].
 (* 1.  The calls, unfolded once over abstract states                         *)
 (* ------------------------------------------------------------------------- *)
 
-Module RTD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel.Deflate.
+Module RTD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.
 
 Lemma rt_zr_deflate_eq_rt : forall level data t,
   IProbe.rt_entry level data = Some t -> 0 <= zlength data < 2 ^ 60 ->
@@ -87,11 +87,11 @@ Lemma rt_zr_deflate_eq : forall level data t enc,
 Proof.
   intros level data t enc Et Hlen Hz.
   rewrite (rt_zr_deflate_eq_rt level data t Et Hlen) in Hz.
-  assert (NT : ~ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14.TwArm OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14Twin.deflate14c 4 t).
+  assert (NT : ~ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14.TwArm OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14Twin.deflate14c 4 t).
   { intros (_ & t1 & lf & E1 & _). rewrite E1 in Hz. cbv beta iota in Hz.
     match type of Hz with context [Z.eqb ?a ?b] =>
       destruct (Z.eqb_spec a b) as [EE|_]; [exfalso; cbv in EE; discriminate EE| discriminate Hz] end. }
-  rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtDeflate14.deflate_same 4 t NT). exact Hz.
+  rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.RtDeflate14.deflate_same 4 t NT). exact Hz.
 Qed.
 
 Lemma zdc_deflate_eq : forall data ds dz aout,

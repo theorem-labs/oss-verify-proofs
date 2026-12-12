@@ -2,7 +2,7 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl KInv MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Shadow MI_Pres1.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.KInv asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith asan_agrees.Spec.MI_List asan_agrees.Spec.MI_Geom asan_agrees.Spec.MI_Ext plain_halts.Spec.MI_Shadow asan_agrees.Spec.MI_Pres1.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

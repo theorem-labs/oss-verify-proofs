@@ -16,14 +16,14 @@
       D4dExit.dstep_rt; DH_CNT is [Reach]'s counters; DH_END reads the status only; DH5 is D5Close. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import SwWin SwFill SwEv RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1ClsHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import M2Inv M2KitHR M2HRWalkH M2HRWalkR M2L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import J1Frame J1FrameE1 J1FrameE2 RtLoop RtGlueIface D4dLoop D4dCall2
-  D4dDrain2 D4dExit D4cMark D4cCall D4bEnd D5Compress2 D5Close DhCls DhClsInst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwWin plain_halts.SwFill plain_halts.SwEv plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtParamsMl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1ClsHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2KitHR plain_halts.J2M2.M2HRWalkH asan_agrees.J2M2.M2HRWalkR asan_agrees.J2M2.M2L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.J1FrameE1 plain_halts.ZL2.J1FrameE2 plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.D4dLoop asan_agrees.ZL2.D4dCall2
+  asan_agrees.ZL2.D4dDrain2 asan_agrees.ZL2.D4dExit asan_agrees.ZL2.D4cMark asan_agrees.ZL2.D4cCall plain_halts.ZL2.D4bEnd asan_agrees.ZL2.D5Compress2 asan_agrees.ZL2.D5Close asan_agrees.ZL2.DhCls asan_agrees.ZL2.DhClsInst.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

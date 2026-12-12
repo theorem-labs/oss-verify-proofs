@@ -2,25 +2,26 @@
 # a commit on main and pushed to ghcr.io under the names release.yaml pins (images.checker and images.runner, less their
 # digests), each with a build provenance attestation (actions/attest-build-provenance) kept in this repository's
 # attestations.  A checker is built for each model a checker is pinned for (release.yaml's, and each model a
-# projects/<p>/project.yaml or a projects/<p>/<h>/harness.yaml names; OSSV-769, OSSV-775), and that of release.yaml's
-# model twice, from the same Dockerfile and the same model: the stock checker, with Rocq 9.2.0, and the fork checker,
+# projects/<p>/project.yaml or a projects/<p>/<h>/harness.yaml names; OSSV-769, OSSV-775), and each such model's
+# checker twice, from the same Dockerfile and the same model: the stock checker, with Rocq 9.2.0, and the fork checker,
 # with the Rocq of a release of theorem-labs/rocq, Theorem's fork of Rocq, that the image job names by commit (its
-# ROCQ_FORK_ lines); each other model's checker is a stock build alone. Each build is a leg of the image job.
-# The runner is built once.
+# ROCQ_FORK_ lines; OSSV-135). Each build is a leg of the image job. The runner is built once.
 #
 # It never changes a pin. It prints each pushed digest in the run's summary, and a new digest reaches release.yaml, a
 # project.yaml or a harness.yaml only by a pull request that changes images.checker or images.runner; pr.yml re-checks,
 # in the new image, what runs in it (tools/oft/keys.py: each part's content key holds the image it runs in). Nothing
-# pins the fork checker yet: the pull request that moves the checks to the fork's Rocq pins it, with the record of its
-# build. A build of the same files gives another digest (the apt mirror state and file times are not pinned), so each
-# build pushes a new digest, under a tag that names the commit, the run and, for a stock checker, its model (the fork
-# checker's tag starts with fork- and names the fork release): no tag is ever moved, and two runs or two legs at once
-# share nothing. A pushed digest is not yet cleared for a release: the every-byte scan of an image is the release
-# gate's image job, and a digest no gate scan has covered may be built and pushed here but must not be pinned in
-# release.yaml. A checker that a project.yaml or a harness.yaml pins is held by pr.yml's lps_pin: to the attestation
-# this workflow stores, and to the rollback rule. `oft release-tree` keeps such a file's blocks (OSSV-798), so the
-# image job of publish-gate.yml also rebuilds and scans each such checker that public main does not name yet, before
-# a release carries it. Before a checker is pushed, the image job lists its opam packages; the fork checker must also
+# pins a fork checker yet: the pull request that moves the checks to the fork's Rocq pins release.yaml's, with the
+# record of its build, and from then on a project's or a harness's own images block names its model's fork checker with
+# the record of its build. A build of the same files gives another digest (the apt mirror state and file times are not
+# pinned), so each build pushes a new digest, under a tag that names the commit, the run and, for a stock checker, its
+# model (a fork checker's tag starts with fork- and names the fork release and, for a model other than release.yaml's,
+# the model): no tag is ever moved, and two runs or two legs at once share nothing. A pushed digest is not yet cleared
+# for a release: the every-byte scan of an image is the release gate's image job, and a digest no gate scan has covered
+# may be built and pushed here but must not be pinned in release.yaml. A checker that a project.yaml or a harness.yaml
+# pins is held by pr.yml's lps_pin: to the attestation this workflow stores, and to the rollback rule.
+# `oft release-tree` keeps such a file's blocks (OSSV-798), so the image job of publish-gate.yml also rebuilds and
+# scans each such checker that public main does not name yet, a fork checker from the record of its build, before a
+# release carries it. Before a checker is pushed, the image job lists its opam packages; each fork checker must also
 # refuse three public proofs of False that Rocq 9.2.0 compiles, have a rocqchk that takes -compare, and pass the scan
 # of the release gate's image job, run here on the image (the steps after the build say how).
 #
@@ -33,8 +34,9 @@
 #     newest runner was built from (the summary names both);
 #   - by hand, on main only: gh workflow run images.yml --ref main -f image=both   (or checker, or runner, or none,
 #     which builds nothing; checker and both build every checker leg); with -f model=<40-hex commit> as well, and
-#     image checker or both, the checker leg is that model's alone, built from its line of tools/oft/model.yaml
-#     (how a project's or a harness's own model gets its first checker, before any file names it)
+#     image checker or both, the checker legs are that model's two alone (the stock and the fork build), built from
+#     its line of tools/oft/model.yaml (how a project's or a harness's own model gets its first checkers, before any
+#     file names it)
 # Daily, and by hand with -f image=none, the job verify-pins also verifies the attestation of each digest
 # release.yaml pins, and of each checker image a project or a harness names (below). A run by hand that builds an
 # image skips it: that run is made for the new images, and the image job verifies each one's attestation.
@@ -49,15 +51,16 @@
 #            release.yaml's semantics.commit, cut to the files lps-core.paths lists (the `lps` build context). The
 #            Dockerfile refuses a cut whose hash is not its LPS_TREE_SHA256, so a new model changes the Dockerfile.
 #            This file is an input too: it names the fork release and holds the fork checker's steps, so a change to it
-#            builds both checkers of release.yaml's model. The fork checker also takes the fork's commit, as GitHub's
-#            archive of it (opam checks its sha256), and the `rocq-opam-released` build context: rocq-prover/opam's
-#            released/ at the Dockerfile's ROCQ_OPAM_REPO_SHA, which the stock checker fetches too, with three package
-#            files added (the image job's step that makes the context says how).
-#            Each other model's leg, a model a project or a harness names or the `model` input, is the commit of a
+#            builds both checkers of release.yaml's model and the fork checker of each other model. A fork checker also
+#            takes the fork's commit, as GitHub's archive of it (opam checks its sha256), and the `rocq-opam-released`
+#            build context: rocq-prover/opam's released/ at the Dockerfile's ROCQ_OPAM_REPO_SHA, which the stock checker
+#            fetches too, with three package files added (the image job's step that makes the context says how).
+#            Each other model's legs, a model a project or a harness names or the `model` input, are the commit of a
 #            line of tools/oft/model.yaml (code-owned), cut by that line's cut and built with the line's sha256 as the
 #            LPS_TREE_SHA256 build argument; its inputs are toolchain/checker.Dockerfile less its ARG LPS_TREE_SHA256
-#            line, that line, and the file its `cut:` names, if any. pr.yml's lps_pin holds the checker a project or a
-#            harness names to the same (its rollback rule).
+#            line, that line, and the file its `cut:` names, if any, and for its fork checker this file too. pr.yml's
+#            lps_pin holds the checker a project or a harness names to the same (its rollback rule), and a fork checker
+#            to its build record.
 #   runner   toolchain/runner.Dockerfile and tests/toy/ (its self-test), and the tools/oft that the public repository
 #            theorem-labs/oss-verify-proofs has on main (the `oft-tools` build context, with the PyYAML its
 #            requirements.txt pins). The runner exists to run released checks, so it carries the released tools, which
@@ -103,6 +106,11 @@
 # They take no `needs` from the jobs above and give none, hold their own permissions and their own concurrency
 # groups, and the run's verdict for the images is still the job `images` alone (its `needs` says why it lists them).
 # Their own comment says what they do and why they are here.
+# git_objects is the one job of this file that saves a cache entry, and the only writer of the store.  No run of a
+# pull request or of a merge queue group saves a git-objects-v1- key (tools/oft/tests/test_cache_mode.py and
+# test_check_job_isolation.py's GitObjectsStoreTest hold that): facts-review.yml's keep writes its own facts-review/
+# entries on pull_request_target and saves no such key.
+# So what the jobs of pr.yml restore is what a run of this file saved on main.
 name: images
 on:
   push:
@@ -222,12 +230,12 @@ jobs:
             return 1
           }
           # the files each image is built from (the header); a path that ends in / stands for every file under it; the
-          # checker's inputs are each leg's, below (this file among those of release.yaml's model)
+          # checker's inputs are each leg's, below (this file among those of each fork leg)
           runner_inputs='toolchain/runner.Dockerfile tests/toy/'
           runner=false
-          # The checker's legs, one per model and two for release.yaml's (the stock and the fork build), which the
-          # script below lists: `every` (release.yaml's model, and each other model a project or a harness names),
-          # `model` (the model input's alone), `changed` (on a push, each leg whose inputs the push changed), or none.
+          # The checker's legs, two per model (the stock and the fork build), which the script below lists: `every`
+          # (release.yaml's model, and each other model a project or a harness names), `model` (the model input's
+          # alone), `changed` (on a push, each leg whose inputs the push changed), or none.
           legs=none
           if [ "$EVENT" = workflow_dispatch ]; then
             case $CHOICE in
@@ -272,18 +280,21 @@ jobs:
             echo "::warning::no tree to compare with ('$BEFORE'): both images are built, the checker for every model"
             runner=true legs=every
           fi
-          # The checker's legs, by main's own resolver and model.py.  release.yaml's model is cut by
-          # toolchain/lps-core.paths and held to the Dockerfile's own LPS_TREE_SHA256, and has two legs, the stock and
-          # the fork build (the header); its inputs on a push are the Dockerfile, lps-core.paths and this file, which
-          # names the fork release and holds the fork build's steps.  Each other model, one a project.yaml or a
-          # harness.yaml names (and not release.yaml's; every project.yaml, whether or not a unit is at its model, and
-          # each fuzz target folder's harness.yaml, as the resolver reads them) or the model input, is a stock build
-          # alone, from the line of tools/oft/model.yaml whose commit it is (model.line_named), the one line model.py's
-          # line_of takes first and the only one lps_pin lets a project or a harness name; with no such line it has no
-          # leg (a file on main that names it was let in by nothing that holds it, and is named here), and the model
-          # input is refused.  On a push such a leg is built when the Dockerfile less its ARG LPS_TREE_SHA256 line
-          # (model.recipe), its line, or the file its line's `cut:` names changed: a change of release.yaml's model
-          # alone, which moves that ARG line, rebuilds no other model's checker.
+          # The checker's legs, by main's own resolver and model.py.  Each model has two, the stock and the fork build
+          # (the header).  release.yaml's model is cut by toolchain/lps-core.paths and held to the Dockerfile's own
+          # LPS_TREE_SHA256; its inputs on a push are the Dockerfile, lps-core.paths and this file, which names the
+          # fork release and holds the fork build's steps.  Each other model, one a project.yaml or a harness.yaml
+          # names (and not release.yaml's; every project.yaml, whether or not a unit is at its model, and each fuzz
+          # target folder's harness.yaml, as the resolver reads them) or the model input, is built from the line of
+          # tools/oft/model.yaml whose commit it is (model.line_named), the one line model.py's line_of takes first and
+          # the only one lps_pin lets a project or a harness name; with no such line it has no leg (a file on main that
+          # names it was let in by nothing that holds it, and is named here), and the model input is refused.  On a
+          # push both its legs are built when the Dockerfile less its ARG LPS_TREE_SHA256 line (model.recipe), its
+          # line, or the file its line's `cut:` names changed, and its fork leg alone when this file changed and none
+          # of those did: a change of release.yaml's model alone, which moves that ARG line, rebuilds no other model's
+          # checker, and a change of this file no other model's stock checker.  The tag of a line's fork build names
+          # its model by its first 12 hexadecimal digits (the image job's name step), so two line models of one run
+          # with the same 12 are refused.
           checker='[]'
           if [ "$legs" != none ]; then
             checker=$(python - "$legs" "${MODEL:-}" "${BEFORE:-}" "$RUNNER_TEMP/changed.txt" <<'PY'
@@ -304,9 +315,9 @@ jobs:
           out = []
 
 
-          def leg(commit, line, why):
-              # release.yaml's model (no line) is built twice, the stock and the fork build; a line's model, stock alone
-              for build in ("stock",) if line else ("stock", "fork"):
+          def leg(commit, line, why, builds=("stock", "fork")):
+              # the model's two builds, the stock and the fork build, or those of builds
+              for build in builds:
                   out.append({"image": "checker", "model": commit, "line": line, "build": build})
               print("the checker for the model %s: %s" % (commit, why), file=sys.stderr)
 
@@ -357,6 +368,22 @@ jobs:
               if legs == "every" or why:
                   leg(commit, True, "named by %s, cut by its line of tools/oft/model.yaml%s"
                       % (", ".join(by), "; changed: " + ", ".join(why) if why else ""))
+              elif IMAGES_YML in paths:
+                  # this file names the fork release and holds the fork build's steps, and no step of a stock build
+                  leg(commit, True, "named by %s, cut by its line of tools/oft/model.yaml; changed: %s, so the fork "
+                      "build alone" % (", ".join(by), IMAGES_YML), ("fork",))
+          # the tag of a line's fork build names its model by its first 12 hexadecimal digits: two line models of this
+          # run with the same 12 would share a tag
+          twelve = {}
+          for o in out:
+              if o["line"]:
+                  twelve.setdefault(o["model"][:12], set()).add(o["model"])
+          shared = [" and ".join(sorted(models)) for models in twelve.values() if len(models) > 1]
+          for models in shared:
+              print("::error::the models %s share their first 12 hexadecimal digits, by which the tag of a line's fork "
+                    "build names its model: no checker is built for them" % models, file=sys.stderr)
+          if shared:
+              sys.exit(1)
           print(json.dumps(out))
           PY
             )
@@ -377,13 +404,15 @@ jobs:
     if: needs.plan.outputs.images != '[]'
     strategy:
       fail-fast: false
-      # one leg per image, and for the checker one per model, and for release.yaml's model one per build:
-      # {image, model, line, build} (the plan step says which)
+      # one leg per image, and for the checker one per model and build: {image, model, line, build} (the plan step
+      # says which)
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.images) }}
     # each checker build compiles Rocq and the model from source: 16 cores, 64 GB
     runs-on: ${{ matrix.image == 'checker' && 'ubuntu-24.04-16core' || 'ubuntu-24.04' }}
-    timeout-minutes: 180
+    # the larger of 45 and this job's longest finished leg over the 7 days 2026-11-27 to 2026-12-03, 46.35 min
+    # (run 46061304759), rounded up to the next 5 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 50
     permissions:
       contents: read      # this commit
       packages: write     # to push the image
@@ -395,8 +424,7 @@ jobs:
       # release.yaml's, cut by toolchain/lps-core.paths (false); empty for the runner
       MODEL: ${{ matrix.model }}
       LINE: ${{ matrix.line }}
-      # stock: the runner, and the checker with Rocq 9.2.0; fork: the checker of release.yaml's model with the fork's
-      # Rocq (the header)
+      # stock: the runner, and a checker with Rocq 9.2.0; fork: a checker with the fork's Rocq (the header)
       BUILD: ${{ matrix.build }}
       TOOLS_COMMIT: ${{ needs.plan.outputs.tools_commit }}
       TOOLS_TREE: ${{ needs.plan.outputs.tools_tree }}
@@ -445,8 +473,9 @@ jobs:
             { echo "::error::release.yaml's images.$KEY is not a ghcr.io/theorem-labs/oss-fuzz-theorems-$KEY digest: '$pin'"; exit 1; }
           name=${pin%@*}
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          # a stock checker's tag names its model too, so two checker legs of one run share no tag; the fork build is of
-          # release.yaml's model alone, one leg a run, and its tag names the fork release instead
+          # a stock checker's tag names its model too, so two checker legs of one run share no tag; a fork checker's
+          # names the fork release instead, and on a line's leg its model's first 12 hexadecimal digits (the plan
+          # refuses two line models of one run with the same 12)
           case $BUILD in
             stock)
               case "$KEY/$LINE" in
@@ -458,13 +487,19 @@ jobs:
               esac ;;
             fork)
               [ "$KEY" = checker ] || { echo "::error::only the checker has a fork build, not $KEY"; exit 1; }
-              [ "$LINE" = false ] ||
-                { echo "::error::the fork build is of release.yaml's model alone, not of a leg with line '$LINE'"; exit 1; }
               [[ "$ROCQ_FORK_COMMIT" =~ ^[0-9a-f]{40}$ ]] ||
                 { echo "::error::ROCQ_FORK_COMMIT is not a commit id of 40 hex digits: '$ROCQ_FORK_COMMIT'"; exit 1; }
               # the release tag, with / written as -, and the commit's first 8 digits; a tag that starts with fork-
               # is never taken for a stock build by a reader that looks for the package's newest build- tag
-              tag="fork-${ROCQ_FORK_TAG//\//-}-${ROCQ_FORK_COMMIT:0:8}-build-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" ;;
+              tag="fork-${ROCQ_FORK_TAG//\//-}-${ROCQ_FORK_COMMIT:0:8}"
+              case $LINE in
+                false) ;;
+                true)
+                  [[ "$MODEL" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan gave the fork leg no model: '$MODEL'"; exit 1; }
+                  tag="$tag-model-${MODEL:0:12}" ;;
+                *) echo "::error::the plan gave the fork leg line '$LINE', neither true nor false"; exit 1 ;;
+              esac
+              tag="$tag-build-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" ;;
             *) echo "::error::no build '$BUILD': stock or fork"; exit 1 ;;
           esac
           # docker takes a tag of at most 128 characters: letters, digits, _, . and -, the first not . or -
@@ -790,8 +825,12 @@ jobs:
       # The record of the fork build, which the pull request that pins the fork checker puts beside its pin: each input
       # of the image by its public source and commit, the build arguments and the image's rocq labels. It names no
       # commit of this repository. OPAMJOBS is read from the image; OPAM_BASE and ROCQ_OPAM_REPO_SHA are the
-      # Dockerfile's defaults, which the build does not pass. The scan below gives the record to ossv-imgverify
-      # (--build-record), which makes the three package files of the context again by it and compares the image's.
+      # Dockerfile's defaults, which the build does not pass. Its `lps` context is the leg's model: on release.yaml's
+      # leg, the model step's, cut to toolchain/lps-core.paths; on a line's leg (a model a project names, or the model
+      # input), the leg's commit of the repository tools/oft/ci/model-cut.sh fetches it from, cut to the pathspecs that
+      # script wrote after the sha256 in $RUNNER_TEMP/lps.cut, and that sha256, the line_model step's and the build's
+      # LPS_TREE_SHA256. The scan below gives the record to ossv-imgverify (--build-record), which makes the three
+      # package files of the context again by it and compares the image's.
       - name: the record of the fork build
         id: record
         if: matrix.build == 'fork'
@@ -801,12 +840,14 @@ jobs:
           LPS_REPOSITORY: ${{ steps.model.outputs.repository }}
           LPS_COMMIT: ${{ steps.model.outputs.commit }}
           LPS_TREE: ${{ steps.model.outputs.tree_sha256 }}
+          LINE_SHA256: ${{ steps.line_model.outputs.sha256 }}
           OPAM_PACKAGES: ${{ steps.context.outputs.opam_packages }}
           OPAM_BASE: ${{ steps.context.outputs.opam_base }}
           ROCQ_OPAM_COMMIT: ${{ steps.context.outputs.rocq_opam_commit }}
           OPAM_REPOSITORY_COMMIT: ${{ steps.context.outputs.opam_repository_commit }}
           DERIVED: ${{ steps.context.outputs.derived }}
           CONTEXT_TREE: ${{ steps.context.outputs.tree_sha256 }}
+          PYTHONPATH: tools
         run: |
           set -euo pipefail
           image_env="$RUNNER_TEMP/fork-image-env.json" image_labels="$RUNNER_TEMP/fork-image-labels.json"
@@ -815,16 +856,51 @@ jobs:
           docker image inspect --format '{{json .Config.Labels}}' "$TAG" > "$image_labels" ||
             { echo "::error::docker image inspect of $TAG failed"; exit 1; }
           python - "$image_env" "$image_labels" "$RUNNER_TEMP/fork-build.json" <<'PY'
-          import json, os, sys
+          import json, os, re, sys
+          from oft import model
           image_env, image_labels, out = sys.argv[1:]
           e = os.environ
           def fail(message):
               print("::error::" + message)
               sys.exit(1)
-          for name in ("TAG", "ARCHIVE_URL", "LPS_REPOSITORY", "LPS_COMMIT", "LPS_TREE", "OPAM_PACKAGES", "OPAM_BASE",
-                       "ROCQ_OPAM_COMMIT", "OPAM_REPOSITORY_COMMIT", "DERIVED", "CONTEXT_TREE"):
+          for name in ("TAG", "ARCHIVE_URL", "OPAM_PACKAGES", "OPAM_BASE", "ROCQ_OPAM_COMMIT", "OPAM_REPOSITORY_COMMIT",
+                       "DERIVED", "CONTEXT_TREE"):
               if not e.get(name):
                   fail("the steps before this one give no %s for the build record" % name)
+          if e.get("LINE") == "false":
+              # release.yaml's leg: its model as the model step cut it, to toolchain/lps-core.paths
+              for name in ("LPS_REPOSITORY", "LPS_COMMIT", "LPS_TREE"):
+                  if not e.get(name):
+                      fail("the steps before this one give no %s for the build record" % name)
+              # the pathspecs as model.cut_pathspecs reads them (as lint's rule `release` holds the record's to them)
+              try:
+                  paths = model.cut_pathspecs({"cut": "toolchain/lps-core.paths"}, ".")
+              except model.ModelError as error:
+                  fail(str(error))
+              lps = {"repository": e["LPS_REPOSITORY"], "commit": e["LPS_COMMIT"], "paths": paths,
+                     "tree_sha256": e["LPS_TREE"]}
+          elif e.get("LINE") == "true":
+              # a line's leg: its model as tools/oft/ci/model-cut.sh fetched and cut it; lps.cut holds the sha256 the
+              # cut hashes to, then its pathspecs, a line each
+              if not re.fullmatch(r"[0-9a-f]{40}", e.get("MODEL", "")):
+                  fail("the plan gave the leg no model: %r" % e.get("MODEL"))
+              if not e.get("LINE_SHA256"):
+                  fail("the line_model step gives no sha256 for the build record")
+              cut_file = os.path.join(e["RUNNER_TEMP"], "lps.cut")
+              try:
+                  with open(cut_file, encoding="utf-8") as f:
+                      cut = f.read().splitlines()
+              except OSError:
+                  fail("tools/oft/ci/model-cut.sh left no %s, the sha256 and the pathspecs of the model's cut"
+                       % cut_file)
+              if cut[:1] != [e["LINE_SHA256"]] or len(cut) < 2:
+                  fail("%s is not the line_model step's sha256 %s and the pathspecs of its cut: %r"
+                       % (cut_file, e["LINE_SHA256"], cut))
+              # the repository model-cut.sh fetches the model from
+              lps = {"repository": "https://github.com/theorem-labs/rocq-linux-process-semantics", "commit": e["MODEL"],
+                     "paths": cut[1:], "tree_sha256": e["LINE_SHA256"]}
+          else:
+              fail("the plan gave the leg line %r, neither true nor false" % e.get("LINE"))
           with open(image_env, encoding="utf-8") as f:
               jobs = [v.split("=", 1)[1] for v in json.load(f) or [] if v.startswith("OPAMJOBS=")]
           if len(jobs) != 1 or not jobs[0]:
@@ -838,8 +914,6 @@ jobs:
           for key, value in pins.items():
               if labels.get(key) != value:
                   fail("%s has the label %s=%r, not %r" % (e["TAG"], key, labels.get(key), value))
-          with open("toolchain/lps-core.paths", encoding="utf-8") as f:
-              paths = [line for line in f.read().splitlines() if line and not line.startswith("#")]
           derived = []
           with open(e["DERIVED"], encoding="utf-8") as f:
               for line in f.read().splitlines():
@@ -863,8 +937,7 @@ jobs:
               "build_args": {"OPAM_PACKAGES": e["OPAM_PACKAGES"], "OPAMJOBS": jobs[0], "OPAM_BASE": e["OPAM_BASE"],
                              "ROCQ_OPAM_REPO_SHA": e["ROCQ_OPAM_COMMIT"]},
               "contexts": {
-                  "lps": {"repository": e["LPS_REPOSITORY"], "commit": e["LPS_COMMIT"], "paths": paths,
-                          "tree_sha256": e["LPS_TREE"]},
+                  "lps": lps,
                   "rocq-opam-released": {
                       "base": {"repository": "https://github.com/rocq-prover/opam", "commit": e["ROCQ_OPAM_COMMIT"],
                                "path": "released"},
@@ -878,7 +951,7 @@ jobs:
           echo "the record of the fork build ($RUNNER_TEMP/fork-build.json):"
           cat "$RUNNER_TEMP/fork-build.json"
       # The checker image's opam packages, as opam lists them, in the log and the run's summary, so that the lists of
-      # release.yaml's model's stock and fork checkers can be compared. The step reads the image and changes nothing
+      # each model's stock and fork checkers can be compared. The step reads the image and changes nothing
       # in it. The fork leg also checks the versions: rocq-runtime, rocq-core and coq-core at ROCQ_FORK_OPAM_VERSION,
       # and each other package of the Dockerfile's default OPAM_PACKAGES at the version that default names. Then it
       # prints, for information only, how its list differs from the list of STOCK_CHECKER.
@@ -1053,8 +1126,8 @@ jobs:
             { echo "::error::rocqchk -compare in $TAG prints on stderr no usage line that starts with -compare config"; exit 1; }
           echo "verdict=exits 1, and its usage on stderr has the line of -compare config" >> "$GITHUB_OUTPUT"
       # The every-byte scan of the release gate's image job, run on this image before its push: the sequence of
-      # tools/publish/gate-job's job_image, given this build's record, except its skip list, which is R1's block of
-      # job_image in the gate's own job script under dev/stream/bin/ (below). It runs ossv-imgverify and ossv-binscan
+      # tools/publish/gate-job's job_image, given this build's record: as there, ossv-binscan reads ossv-imgverify's
+      # members.tsv (--proven) and leaves out what the table proves public. It runs ossv-imgverify and ossv-binscan
       # from this checkout's dev/stream/bin/, as gate-job runs them (its SCAN), with the exception table and the
       # scanner's release_pins.py (the held-entry rule of its --held) beside the scanner. It installs what gate-job's
       # bootstrap installs for these tools when the machine lacks it: zstd, lz4 (ossv-imgverify reads apt's
@@ -1128,38 +1201,6 @@ jobs:
           [ "$rc" -le 1 ] || { echo "::error::ossv-imgverify failed with exit $rc; the end of its log:"
                                tail -n 20 "$out/imgverify.log"; exit 1; }
           cat "$out/imgverify/summary.txt"
-          # the members ossv-imgverify proved public, the list ossv-binscan --skip reads: R1's block of job_image in
-          # the gate's job script under dev/stream/bin/, byte for byte (tools/oft/tests/test_workflow_verdicts.py
-          # holds the two equal)
-          python3 - "$out/imgverify/members.tsv" "$out/skip.txt" <<'PY' \
-            || { echo "::error::could not list the members ossv-imgverify proved public"; exit 1; }
-          import csv, sys
-          # OSSV-624's R1: the list holds a member only when its own row says upstream or derived. ossv-binscan reads the list
-          # one name to a line, and a line feed or a carriage return ends a line, so a name that holds one could put another
-          # file on the list: such a name stays off it, and ossv-binscan reads that member. A row with more or fewer fields
-          # than the first line stops the job, and no list is written.
-          csv.field_size_limit(sys.maxsize)
-          src, dst = sys.argv[1:]
-          names = []
-          with open(src, newline="") as f:
-              rows = csv.reader(f, delimiter="\t")
-              head = next(rows, [])
-              line = rows.line_num + 1
-              for row in rows:
-                  if len(row) != len(head):
-                      sys.exit(f"{src}: line {line} has {len(row)} field(s), but its first line has {len(head)}")
-                  line = rows.line_num + 1
-                  row = dict(zip(head, row))
-                  if row["verdict"] not in ("upstream", "derived"):
-                      continue
-                  if "\n" in row["member"] or "\r" in row["member"]:
-                      print(f"{src}: {row['member']!r} is proven public, but its name holds a line feed or a carriage return: "
-                            "it is not on the list, so ossv-binscan reads it", file=sys.stderr)
-                      continue
-                  names.append(row["member"])
-          with open(dst, "w") as f:
-              f.writelines(name + "\n" for name in names)
-          PY
           # the held entries, kept out of the uploaded outputs; release_pins.py parses withheld.yaml with the PyYAML
           # that `python` has
           held="$RUNNER_TEMP/fork-held.txt"
@@ -1167,8 +1208,8 @@ jobs:
             { echo "::error::tools/publish/release_pins.py held-lines could not read the held entries"; exit 1; }
           echo "held entries, the --held of the scan: $(wc -l < "$held")"
           scan=0
-          python3 dev/stream/bin/ossv-binscan "$out/scan-image" --skip "$out/skip.txt" --held "$held" --tar "${blobs[@]}" \
-            > "$out/scan-image.log" 2>&1 || scan=$?
+          python3 dev/stream/bin/ossv-binscan "$out/scan-image" --proven "$out/imgverify/members.tsv" --held "$held" \
+            --tar "${blobs[@]}" > "$out/scan-image.log" 2>&1 || scan=$?
           [ "$scan" -le 1 ] || { echo "::error::ossv-binscan failed with exit $scan; the end of its log:"
                                  tail -n 20 "$out/scan-image.log"; exit 1; }
           rc=0 cleared=0 remaining=0
@@ -1204,7 +1245,7 @@ jobs:
           ) || { echo "::error::could not count the hits of hits.tsv"; exit 1; }
           {
             echo "the scan of the release gate's image job, on \`${TAG##*:}\` before its push:"
-            echo "- members of the added layers proven public, so not scanned: $proven; the others, scanned: $unproven"
+            echo "- members of the added layers that ossv-imgverify proves public: $proven; the others: $unproven"
             echo "- ossv-binscan: exit $scan, $hits hits in hits.tsv"
             if [ "$scan" = 1 ]; then
               echo "- hits cleared, since a proven public source holds their text: $cleared; hits that remain: $remaining"
@@ -1223,7 +1264,7 @@ jobs:
         if: always() && matrix.build == 'fork'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
-          name: checker-fork-scan-${{ github.run_attempt }}
+          name: checker-fork-scan-${{ matrix.line && format('model-{0}-', matrix.model) || '' }}${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/fork-build.json
             ${{ runner.temp }}/proofs-of-false/
@@ -1319,9 +1360,11 @@ jobs:
           exit 1
       # only an attested and verified image is offered for a pin: in release.yaml, once the release gate's image job
       # has scanned it; in a project.yaml or a harness.yaml, held by pr.yml's lps_pin to its attestation and the
-      # rollback rule, and by publish-gate.yml's image job before a release carries it. The fork checker is offered
-      # for no pin yet: its summary gives the verdicts of its checks, the list of differences (the comment beside the
-      # build step, read from this file) and its build record.
+      # rollback rule, and a fork checker to its build record too, and by publish-gate.yml's image job before a release
+      # carries it. release.yaml's fork checker is offered for no pin yet. A line's checkers are offered for a project's
+      # or a harness's own images block: its stock checker before the switch to the fork's Rocq, with no record, and its
+      # fork checker from the switch on, with its record. A fork checker's summary gives the verdicts of its checks, the
+      # list of differences (the comment beside the build step, read from this file) and its build record.
       - name: the image, for a pull request that pins it
         env:
           REF: ${{ steps.push.outputs.ref }}
@@ -1369,16 +1412,27 @@ jobs:
               echo '```json'
               cat "$RUNNER_TEMP/fork-build.json"
               echo '```'
-              echo "No pull request pins this image before the one that moves the checks to the fork's Rocq. That pull"
-              echo "request pins it, with the build record above."
+              if [ "$LINE" = true ]; then
+                echo "From the switch to the fork's Rocq on (release.yaml holds \`images.checker_build\`), pin it"
+                echo "by a pull request that sets, in the own \`images\` block of the project.yaml of a project, or"
+                echo "the harness.yaml of a harness, at the model $MODEL, \`images.checker\` to this digest and"
+                echo "\`images.checker_build\` to the build record above, copied whole: pr.yml's lps_pin holds it to"
+                echo "this run's attestation, to the rollback rule and to the record's packages and rocq labels."
+                echo "Before the switch, such a file names this model's stock checker, with no record."
+              else
+                echo "No pull request pins this image before the one that moves the checks to the fork's Rocq."
+                echo "That pull request pins it, with the build record above."
+              fi
             elif [ "$LINE" = true ]; then
-              echo "Pin it by a pull request that sets \`images.checker\` in the project.yaml of a project, or the"
-              echo "harness.yaml of a harness, at the model $MODEL to this digest: pr.yml's lps_pin holds it to this"
-              echo "run's attestation and to the rollback rule. A project publication keeps such a file's blocks while"
-              echo "its model commit is public (OSSV-798), and the image job of publish-gate.yml first rebuilds and"
-              echo "scans each such checker that public main does not name yet. In release.yaml, once $MODEL is its"
-              echo "model, pin it only after the release gate's image job, the every-byte scan of this image, has"
-              echo "covered it."
+              echo "Before the switch to the fork's Rocq (release.yaml holds no \`images.checker_build\`), pin it by"
+              echo "a pull request that sets \`images.checker\` in the project.yaml of a project, or the harness.yaml"
+              echo "of a harness, at the model $MODEL to this digest, with no \`images.checker_build\`: pr.yml's"
+              echo "lps_pin holds it to this run's attestation and to the rollback rule. A project publication keeps"
+              echo "such a file's blocks while its model commit is public (OSSV-798), and the image job of"
+              echo "publish-gate.yml first rebuilds and scans each such checker that public main does not name yet."
+              echo "From the switch on, such a file names this model's fork checker, with its record."
+              echo "In release.yaml, once $MODEL is its model, pin it only after the release gate's image job, the"
+              echo "every-byte scan of this image, has covered it."
             else
               echo "The every-byte scan of this image is the release gate's image job. Pin it (a pull request that sets"
               echo "\`images.$KEY\` in release.yaml to this digest) only after a gate scan has covered it."
@@ -1560,17 +1614,16 @@ jobs:
   # 2.4 GB of pack for one commit.  In lint job 128798148514 (merge queue group of #2347, 2026-11-08) the step took
   # 524 s, of which the fetch ran from 16:57:53Z to 17:05:40Z (467 s) and writing the 287,199 files took the other
   # 55 s; the same fetch takes 467 s from this repository's own box, so it is GitHub's pack, not the runner's
-  # network.  Five jobs of pr.yml pay it -- lint where it reads every file, whole_tree_lint, controls, check and
-  # made_from -- and lint pays it in every merge queue group, on the group's critical path.
+  # network.  Five jobs of pr.yml pay it without a store -- lint where it reads every file, whole_tree_lint, controls,
+  # check and made_from -- and lint pays it in every merge queue group, on the group's critical path.
   #
   # WHAT THESE JOBS DO.  git_objects fetches main one commit deep into a repository with no working tree and keeps
   # that .git in the Actions cache: in this repository once a day, under git-objects-v1-<date>, and in the public
-  # repository on each push to main, under git-objects-v1-<date>-<the pushed commit>.  Those pr.yml jobs but check
-  # (in the public repository lint and made_from only on a push to main and on the release App's release pull
+  # repository on each push to main, under git-objects-v1-<date>-<the pushed commit>.  Those five jobs of pr.yml
+  # (in the public repository lint, made_from and check only on a push to main and on the release App's release pull
   # request; pr.yml's lint job says why) restore it into
   # head/.git before their actions/checkout: the action keeps a repository whose origin is this one
   # (prepareExistingDirectory in actions/checkout 11bd7190), and its fetch then asks only for what the store lacks.
-  # check restores no Actions cache and pays the cold fetch (pr.yml's check job says why).
   # Measured on ubuntu-24.04-4core, the runner a merge queue group's lint uses: restore 21-30 s and checkout 70-86 s,
   # against 524-532 s cold.
   #
@@ -1590,11 +1643,14 @@ jobs:
   # in the default branch's scope (docs.github.com, "Dependency caching reference", "Cache access for low-trust
   # workflow triggers") -- a push to main, this schedule, a workflow_dispatch, or a pull_request_target job that sets
   # a cache-mode that writes (facts-review.yml's keep job is one) -- and git_objects alone saves this key.  A run
-  # searches its own pull request's merge ref, or its own merge queue group's branch, before main's scope, though, and
-  # a run of that pull request or group can save an entry there from the change's own code, which a restore there would
-  # take first.  In the public repository pr.yml's guard lets lint and made_from, which judge a change by the base's
-  # rules, restore on no pull request but the release App's; whole_tree_lint and controls restore on every run, since
-  # the change's own code decides their verdict already.  In this repository that is OSSV-944's to close.
+  # searches its own pull request's merge ref, or its own merge queue group's branch, before main's scope, though, so
+  # an entry saved there would be taken first.  The workflow files stop that: no run of a pull request or of a merge
+  # queue group saves a git-objects-v1- key.  Every workflow file sets cache-mode read or none at
+  # its top; facts-review.yml's keep writes its own facts-review/ entries on
+  # pull_request_target and saves no such key (tools/oft/tests/test_cache_mode.py and
+  # test_check_job_isolation.py's GitObjectsStoreTest hold the files to it).  In the public repository pr.yml's guard
+  # still lets lint, made_from and check restore on no pull request but the release App's (lint's comment says why);
+  # whole_tree_lint and controls restore on every run, since the change's own code decides their verdict already.
   #
   # THE BUDGET.  A repository holds 10 GiB of cache and GitHub evicts the least recently used entry over that.  Read
   # page by page from repos/<owner>/<repo>/actions/caches on 2026-11-09 (`gh cache list` returns 30 rows and is no

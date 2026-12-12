@@ -12,6 +12,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.D6P Require Import D
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D6U Require Import RbWrap6u.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Zd Require ZdGzkSlowP ZdGzkHuffP.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZdGzkRleP () := KReplay.lz_vm "##:NI:9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init5Logic8eq_ind_rC!tks<ds_lookaheadI!tJ72eq!u&/!s@$9Datatypes4bool00C56Stdlib6ZArith6BinInt1Z3leb!u't9MAX_MATCHK!u$;1!tCt:set_gzhead!t&oGzSw0Agzsw_!wQ>!w7-prod!wW>6option00!{-g:!ts&Blk8loop_out!za4!tj-and!x\h9!tF&Lz;fill_window!y{=eqbK!|d?1K!vmA!sF=!vm'1K!vm{3K!vOqblock!#3r%!u+}2!vPD2!|4t3gzP!s{t@!}1$!y|/!t0s=!t0$gzP_pai!#7hW4D17b3D6P;DeflRle6p_M6r!u+$".
 Local Open Scope Z_scope.
 
 Section Gz.
@@ -32,7 +34,8 @@ Section Gz.
 
   (** *** the body *)
   Lemma gz_r_fill : forall s flush, r_fill (set_gzhead s g) flush = gzP g (r_fill s flush).
-  Proof. intros s flush. unfold r_fill. gzsolve3 g. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_ZdGzkRleP ()) [] "##UFp%1p%2p'2g0000S10g001QS11g001oS12Q!s1$2MS13f1O1!s5%3kS14g004ES15g004eS16f0g005BS17O2S18Q16Q13f2O1Q!s8%9O3i201zpB0120g006]S1:Q15!sP&1!sP+;O2Q14!s@$;Q1;O3eQ13g0077S1<f1p,1gO2S1=O1S1>g008SS1?!s>'O6!sb'6Q1>!sx$!sj$Q12!s<$9!s+$4g00:6Q!uf$:VS1@g00;8S1AO1O2S1B!sK$Bf0!s-%g00<RS1C!tx%g00=0S1DQ1<f3!t['EO1S1FO1S1G!tB$g00>JS1Hf!s0$gS1IO2S1JO2S1Kg00?ES1LQ10Q1@Q1AO1Q1Fg00?eS1MQ1Ag00@Gg00Aa!t]%NO!uH%BQ1HQ1GQ1IO2Q!sf3Q!sa'C=O2S1OO4Q!t16DWS1P!s6$O4n010!s#$20000!s41S1Q!se3EQ!s`+S1R!sU-100g00E9S1S!sT'p,1g!u%'!xL$3!xL&!s;'!vj&Q1Df3O1O1S1T!sF&!vB$U!tK3!sM$Q!v$2T!v$8!sQ&!uw6!s@&!uvIV!sd1f3!uu/W!uu1O3O3i211b!{C$1!y|'5!zI$!yc2!ur/Q1<f4!yY'XO1S1YO1S1Z!v%&Hf3!uX$S1[O2S1\!uF3Y!v/3Z!v/8Y!v'8Y!v#I!s]3X!u}/]!u}1Q!xo7!un7f4!xb%^!u_&!uU$_!wu54!xb5^!xb:4!xb<4!xbK!x_24!s\8!x\&f0Q12!sT$<!yn&!x5'`!s<$!u%%!uh&f0O1!u`,Q1_O3i221d!yD$2!so$1!{4$1!s_-8!sS,!#61$Q!#6+%U!#5u+UQ1U!#5u$Q1`O1Q1?!t[0O6!~S%FNS1a!#4Z&!#5w+K!sd$!#5o&_!zn6!vi2Q1<f5!sl&1S1b!wb$S1c!we-3Q1bO1!zt&d!sh3b!wi8b!we;S1e!wh3!#3h7!yo-5!yo%f!|P+4!tZ$!yH75!ys&S!so,HQ1f!u2&h!sW:!yy85!yy=S1i!s71O3!x?&1!w:'!w=G6!w=,j!{y33Q1j!w:+k!se3j!u&8j!{yK!~0:!ux36!vk+l!th1!sA$!tl+m!s`:!vt86O!}oJ!}G65!}G,n!}G'B!~?20!vg&!uY2l!wh+!}Q%!s]2Q1n!u`&o!sB$!t#5!tQ&6!tQ'!sU$f0O3i231p!t$$3!~'$BQ1o!~'&BQ1oQ1o!~'$!t^2gO3S1pg00H0S1q!sB1!{+,O6!|W$a!}W'S1r!~H&BQ1cQ1p!t%$!v@%!v0+5!wl%!#4N$IO2Q1m!uq01!{v$!#4D'Hf0!sM2!#4C'h!#4C+hQ1h!#4C&nO!#4C&5!#4C-bQ!tl+5Q1d!sW$!#46&m!{wI7!{w,s!yV$S1t!sO3s!#:J-u!#3QG!zs'7!zs+!zV57!zp&S1v!sC:!tD,w!~[=m!~[L8!ub,x!|:8x!|6;!}vL8!uJ+y!sC:!uJ,z!}4D7!}4,{!}4>O!}46y!}4C{!tv&|!}4A8!tQ,}!sX$f0!s~&!}2+|!}2,|Q1|!}27vO3S1~Q!},5!xr'O6!y}$a!zN'S20!},,tQ1~!},-!v%?!v|'!tP4z!v-F!wa+21!v3<}!sM,!v$421!v$+21Q21!v$7wO3S22!v$;!t%'!v,%!uz/uQ22O3en0112101020101pB2!{i$kf0O6i241E!s8$4!s['!tM5iO3!sl<\f0O6!sg1Q!sg4V!sg$!va'R!vF-]!y05R!y0,RQ1R!v-7WO3S23!v-2!#JC-!uy,RQ2!u3=!#@G$<f2!~B'Q17O2!uH3g00IOS24Q1=f0O2!t\324f1f0O2!uZ$i255flush!uJ$5i261s!s1$6o").
+Qed.
   Lemma gz_r_bf : forall s b, r_bf (set_gzhead s g) b = gzP g (r_bf s b).
   Proof.
     intros s [|]; unfold r_bf; [| reflexivity].

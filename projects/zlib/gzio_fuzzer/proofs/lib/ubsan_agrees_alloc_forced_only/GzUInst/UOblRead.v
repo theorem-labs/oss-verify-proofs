@@ -20,6 +20,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzUIns
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzUInst Require UBridgesF.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzUInst Require Import UOblErrno14.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_UOblRead () := KReplay.lz_vm "##OrC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only3GzU8UIBridge>iinit2_spec_okI!t1i6GzInst4GzSt3GSt00C!t#u4gptr!u#j7GzU!t#$UEnv3gcl!u$x5gzopsC!u%q8UBudgets3ucs!u'xaddrC!w-v4genv!t#w=g_owned_align!t0w6gframe!x9}xsK!~LlH<GzStackTable:gz_xcallee02!v:tMem=g_m!sH%specI47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and!sA:2eq!s@49Datatypes4bool00C56Stdlib6ZArith6BinInt1Z3lebK!scA1!sc<2le!sB<6leb_l!x}lM!s9$U=R!s/%_iface=RMALLOC_STACK!y4j2Gz;GzContracts9gz_!y1&;K!wF;1!yKw;g_free!yI$!ve~ce;RFREE!vc~!vc/<!#4&v9g_mem_i!#6:x5g_stk!t$w;g_stack_sep!#7:x_perm!u1zown_write!u1{ush!x>zpop!#<Tyframe_trans!t0w<!t0'mono!u9~e_above!u9zheap_below!#>msOblRead=uo!t4%img3f!t4{;uo_lo!t2x!vI$:g_sp_bound!t,w7g_relroK!#?Y;1K!#@:>2!sD=8positive!sKI3!#@/<add!shG1".
 Open Scope Z_scope.
 
 Local Notation mem := (word -> option byte).
@@ -94,13 +96,7 @@ Hypothesis ERR : gz_error_stmt usegs gops gzio_pc_u stack_of gaddr genv gframe.
 Lemma ur_init2 : iinit2_spec Image.usegs gops (uxs XInflateInit2_) gaddr zriU i_tin i_tout iblocks genv gframe.
 Proof.
   (* by name, not by position (the group's top is `Proof.`, so its section-variable arity is the proof's). *)
-  eapply (@UIBridge.iinit2_spec_ok GSt gptr DS gcl gops) with (cstack_of := ucs).
-  all: first [ solve [intros; reflexivity] | exact g_owned_align | solve [eapply g_malloc_spec; ub_num]
-             | solve [eapply g_free_spec; ub_num]
-             | exact g_mem_inv | exact g_stk | exact g_stack_sep | exact g_perm | exact g_own_write | exact g_push
-             | exact g_pop | exact g_frame_trans | exact g_frame_mono | exact g_frame_above | exact g_heap_below
-             | exact uo_heap_img3f | exact uo_lo_img3f | exact g_sp_bound | exact g_relro | exact GINIT
-             | solve [split; ub_num] ].
+  ltac2:(KReplay.run1z_chk (kr_t_UOblRead ()) [] "##7Mp%1p'2g0000g001Sg002lS10p,2DSg004Dg005^p,4CE__!s<$Q10p,8strerrorp,9vsnprintfp,7d_init2p,9d_deflate!s<$resetp,8d_paramsp,5d_endp,7i!sY+i_in!sY'i!sY'5i_endO>g0077S11g008Sg009l!tc+4RN__O2g00;E!s;6<gg00>BS12g00?^S13O1g00AC!sR1!uS~!uSBQ!uL$BeS14Q14g00CCg00C^S15g00D8S16g00DXS17f1f0!uK$E5S18O3g00EUS19f2f1O2pB1000S1:Q19!sP%Q15Q16Q17!sG%Q18O3S1;!sO%Q1;Q19f3f2!sa'g00F1!s`%f1n20010!s#$12!s-%0i201mpB0120i211n!s1$1S1<Q!u2$Q1:pB1120!s+$1S1=f!sz$QS1>!u\%H<S1?!wF$I^!th$8O2S1@!tv+Q!sO$Q1?O!t}'dO3i221HpB2122OAg00J8!x%~!x%SQ1<Q!u^&KXS1A!u^%MAS1BO1Q!uQ0A!sU$B!uQ/!uL-Nc!z{6PA!s;6Q[!s;6S;!s;6TV!s;6V6!s;6WQ!s;6Xkg00ZMg00[ng00]P!sJ6_1!s;6`W!s;6b!tp7cZ!s;3p,5GINITg00e6Q19g00eQS1Cg00eoS1DQ!s%4g00fTS1EO1!s$1S1FQ12Q13!w8%9g00g9Q1C!sb2gVQ!sb1!z@,S1G!sh/!xX%Q!s},!xN1!t<0!xN/!s`,G!s`9G!s`;O4ONo").
 Qed.
 
 (** inflateReset's contract at the U instance (GzU/UIReset; plain 1.4: GzOblRead.gm_ireset). *)

@@ -6,14 +6,14 @@
     register modulo 2^32.  These lemmas move the index extractions and the lane xors to the model's terms. *)
 
 From Stdlib Require Import ZArith List Lia Bool Btauto.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzW.S1.cks.CkTables.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzW.S1.cks.CkModel.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzW.S1.cks.CkMathCrc.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkTables.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkModel.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkMathCrc.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module CT := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzW.S1.cks.CkTables.
-Module CM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzW.S1.cks.CkModel.
+Module CT := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkTables.
+Module CM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks.CkModel.
 
 Lemma testbit_small_high : forall x k n, 0 <= x < 2 ^ k -> 0 <= k <= n -> Z.testbit x n = false.
 Proof.

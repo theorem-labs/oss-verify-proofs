@@ -41,10 +41,10 @@
     Ownership: group R (pc-risk).  Reviewer: the part C lead. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflateState Trees TreesTab DeflateLz.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import SendModel CompressModel TreeModel FlushBlockModel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflateOverlay RefDeflSafeFB RefDeflSafeE4 RefDeflSafeE5.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreesTab asan_agrees.Z.DeflateLz.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.SendModel asan_agrees.Z.CompressModel asan_agrees.Z.TreeModel asan_agrees.Z.FlushBlockModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflateOverlay asan_agrees.Z.RefDeflSafeFB asan_agrees.Z.RefDeflSafeE4 asan_agrees.Z.RefDeflSafeE5.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.Risk Require OvKit MsDefs MsFinal.

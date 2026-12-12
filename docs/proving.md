@@ -41,13 +41,47 @@ builds on (stdpp, Flocq, rocq-read-file). A proof
 may not declare an `Axiom` or `Parameter`, end in `Admitted`, admit an
 obligation (`Admit Obligations`), declare an axiom another way (`Declare
 Instance`, `Declare Module`, or a `Variable`, `Hypothesis` or `Context` outside
-a Section), carry a `deprecated` or `warn` attribute (`#[...]` or the
+a Section, where lint does not count a Section or Module that has a `#[...]`
+attribute as one, although Rocq opens it: use one with no such attribute),
+carry a `deprecated` or `warn` attribute (`#[...]` or the
 `Attributes` command), go back in the file with `Reset`, load a plugin, touch
 files or switch a checker off; `oft lint` refuses those on sight (its
 `proofs` rule), and what the wrapper's `Print Assumptions` lists, every entry
 checked against [toolchain/allowed-axioms.txt](../toolchain/allowed-axioms.txt),
-is the authority. Nor may a proof set a wall-clock limit, which can fail a
-check on a loaded machine: no `Set Default Timeout`, no `Timeout` command, no
+is the authority. Lint's limit on attributed Sections and Modules has two more
+effects, both intended. For lint, the `End` of an attributed one closes the
+Section or Module around it, so lint can refuse a `Variable`, `Hypothesis` or
+`Context` after that `End`, also one that Rocq reads inside a Section. And lint
+can then refuse each `Parameter` of a sealed tie (below), wherever the tie
+stands in the file. One kind of `Parameter` is no axiom and passes: a field of a
+sealed tie, `Module Type X_seal_t` of `Parameter` lines alone, which
+`Module X_seal : X_seal_t` of the same file ascribes opaquely (`:`, not `<:`)
+and defines field by field, the type's name standing nowhere else in the file.
+Each `Parameter` names one field (`Parameter a : T.`). The module defines each
+field itself, by a `Definition`, `Fixpoint`, `Lemma` or `Theorem`, not in a
+module or Section inside it. The module's opening sentence comes right after
+the type's `End`, with only comments between (an `Import` there could give the
+type's name another meaning), in the same file or module (Rocq allows no
+module inside a Section). No `Module` sentence of the file has both `with` and
+`:=`, but one under `Fail` or `Succeed`, which defines nothing. Neither
+`Module` sentence, neither `End`, no `Parameter` and no field's
+definition carries a control flag or an attribute (`#[...]`, `Local`,
+`Program`, `Time` and the like).
+Rocq checks each field against the type, so the seal adds no axiom.
+`oft check` still audits the theorem's `Print Assumptions`.
+Lint also refuses an `Include` (including `Include Type` and `Include !`),
+a `Module Type` sentence holding `:=`, or any sentence holding `<+`, when any
+name's last part is on `LIBRARY_MODULE_TYPES` in `tools/oft/lint.py` or ends
+in `_seal_t`: those module types can declare their Parameters as axioms.
+It reads the whole sentence, ignoring comments and strings but not `@{...}`
+universe annotations, and joins qualified names across Rocq's blanks around
+dots. So it also refuses a listed name that includes nothing there and adds
+no axiom: one used bare in a term (`S` in `Include Base with Definition n :=
+S O.`), a universe (`t@{Typ}`) or the type of a functor's parameter (`Typ` in
+`Module Type T (X : Typ with Definition t := nat).`). For a term, define it
+first in a `Definition` of its own and name that definition in the sentence.
+Nor may a proof set a wall-clock limit, which can fail a check on a loaded
+machine: no `Set Default Timeout`, no `Timeout` command, no
 Ltac `timeout` tactical, no Ltac2 `Control.timeout` or `Control.timeoutf`
 (under any qualifier or import, so no use of the name `timeout` or `timeoutf`
 at all). The same rule refuses those in every Rocq file of the repository
@@ -154,6 +188,10 @@ section "Check it". For most fuzz targets it is the one that
 [release.yaml](../release.yaml) names (`images.checker`). The page of a fuzz
 target at its own model names its own checker image, and gives the whole
 command with it.
+
+The check that counts for a pull request is the one that CI runs, or a check
+of record that CI takes in its place ([checking.md](checking.md#what-ci-runs));
+these commands run the same check on your own machine.
 
 `--ulimit stack=-1:-1` gives Rocq the stack it needs ([checking.md](checking.md#stack-size)).
 

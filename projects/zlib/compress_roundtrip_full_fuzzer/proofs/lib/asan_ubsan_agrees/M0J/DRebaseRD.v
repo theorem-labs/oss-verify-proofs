@@ -10,10 +10,10 @@
 
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DRebaseStmt.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DRebaseTz.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE14.   (* [14] *)
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE14.   (* [14] *)
 
 Corollary dm0w_call_rd : DS_CORE_SHIFT -> DM0W_CALL.
 Proof.
   exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DRebaseTz.dm0w_call_sh
-           OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DShiftE14.rd_shift_call14).   (* [14] *)
+           OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.M0J.DShiftE14.rd_shift_call14).   (* [14] *)
 Qed.

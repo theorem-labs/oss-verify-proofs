@@ -33,8 +33,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2 DEmitIfaceG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelCallC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts Require RtParamsFacts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState DeflateLz DeflateBlk Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts Require ZRepro.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl.
@@ -47,9 +47,9 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
-Module SLz := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateLz.
-Module SBlk := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateBlk.
-Module SDfl := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.
+Module SLz := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateLz.
+Module SBlk := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateBlk.
+Module SDfl := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.
 
 (* ------------------------------------------------------------------------- *)
 (* D5: compressBound                                                         *)

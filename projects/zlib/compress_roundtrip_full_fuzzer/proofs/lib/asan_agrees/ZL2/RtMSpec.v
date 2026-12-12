@@ -34,7 +34,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Re
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Monad Prog.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import InflateState Inflate HarnessFacts.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require Import IRealS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop DhRt D4dLoop D5Compress2 I3Init I4bRun RtMProg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop asan_agrees.ZL2.DhRt asan_agrees.ZL2.D4dLoop asan_agrees.ZL2.D5Compress2 asan_agrees.ZL2.I3Init asan_agrees.ZL2.I4bRun plain_halts.ZL2.RtMProg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require D4d14 RtDeflate14.   (* [14] *)
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -196,7 +196,7 @@ Variable cu : list Z -> Z -> Z * list Z * Z.
 Variable u2win : list Z -> Z -> bool.
 
 Definition rzc_spec : rt_zc MP gptr :=
-  mkZc MP gptr (option dblk * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.DSt) (istate gptr)
+  mkZc MP gptr (option dblk * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) (istate gptr)
     (* deflateInit2 *)
     (fun lv wb ml stg =>
        let r := rt_dinit lv wb ml stg in

@@ -14,23 +14,23 @@
     [init_mark_h] / [init_mark_r] instantiate it with M2FaceHR's arguments. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import SwLit.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwInit SwEv SwStep SwDrain SwPend SwTail SwTailS
-  G3DynA G3DynB G3Event G5Body ZREmitShell ZREmitBody ZREmitBytes Gap7Strict ZRStrictSupply
-  ZRTreeState ZREvSnap DfArm DfFast RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import
-  M1Session M1Fold M1Frame M1Trail M1Close M1After M1Status M1Calls M1Run M1Entry M1Init M1Hdr M1Keep M1Keep3
-  M1Start M1ClsHR M1Kit M1Tail.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import
-  M2Ledger M2Reset M2Pend M2Bits M2Inv M2Frame M2Side M2Small M2CallS M2Keep M2Close
-  M2HRFill M2HRTail M2HRRun M2HRWalkH M2HRWalkR M2KitHR M2KitHRK M2FaceHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwLit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain plain_halts.SwPend plain_halts.SwTail plain_halts.SwTailS
+  plain_halts.G3DynA plain_halts.G3DynB plain_halts.G3Event plain_halts.G5Body plain_halts.ZREmitShell plain_halts.ZREmitBody plain_halts.ZREmitBytes plain_halts.Gap7Strict plain_halts.ZRStrictSupply
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.DfArm plain_halts.DfFast plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Fold asan_agrees.J2M1.M1Frame asan_agrees.J2M1.M1Trail asan_agrees.J2M1.M1Close asan_agrees.J2M1.M1After plain_halts.J2M1.M1Status plain_halts.J2M1.M1Calls asan_agrees.J2M1.M1Run plain_halts.J2M1.M1Entry asan_agrees.J2M1.M1Init asan_agrees.J2M1.M1Hdr asan_agrees.J2M1.M1Keep asan_agrees.J2M1.M1Keep3
+  plain_halts.J2M1.M1Start plain_halts.J2M1.M1ClsHR asan_agrees.J2M1.M1Kit asan_agrees.J2M1.M1Tail.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M2.M2Ledger plain_halts.J2M2.M2Reset plain_halts.J2M2.M2Pend plain_halts.J2M2.M2Bits plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2Frame plain_halts.J2M2.M2Side plain_halts.J2M2.M2Small asan_agrees.J2M2.M2CallS asan_agrees.J2M2.M2Keep asan_agrees.J2M2.M2Close
+  plain_halts.J2M2.M2HRFill plain_halts.J2M2.M2HRTail plain_halts.J2M2.M2HRRun plain_halts.J2M2.M2HRWalkH asan_agrees.J2M2.M2HRWalkR asan_agrees.J2M2.M2KitHR asan_agrees.J2M2.M2KitHRK asan_agrees.J2M2.M2FaceHR.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require M2HRCallH.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import D4cFold D4cMark D4cCall D4cJ1 D4cChain D4cHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require J1Frame J1FrameE2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.J1Frame plain_halts.ZL2.J1FrameE2.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

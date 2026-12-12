@@ -17,11 +17,11 @@
     CPRE there (           taken by md5, not re-proved here). *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Prelim ZApi ZApiL ZHarnessL ZApiC ZHarnessC ZInstC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateSafe.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InflateState Inflate HarnessSmall ZApiInst.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefZApi RefInflateSafeD RefInflateEqS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZApiInstC InflateCallsC ZApiOkC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Spec.Prelim asan_agrees.Spec.ZApi asan_agrees.Spec.ZApiL asan_agrees.Spec.ZHarnessL asan_agrees.Spec.ZApiC asan_agrees.Spec.ZHarnessC plain_halts.Spec.ZInstC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateSafe.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InflateState asan_agrees.Z.Inflate asan_agrees.Z.HarnessSmall asan_agrees.Z.ZApiInst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefZApi asan_agrees.Z.RefInflateSafeD asan_agrees.Z.RefInflateEqS.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZApiInstC asan_agrees.Z.InflateCallsC plain_halts.Z.ZApiOkC.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.Z.ZApiOkCR.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Tr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.TrCall.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZlibSpec.zmodel.InflateState OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZlibSpec.zmodel.ZIface

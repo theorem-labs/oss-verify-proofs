@@ -7,11 +7,11 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefsG.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState DeflateSafe.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import DeflateTaintRel DeflateTaintBlk DeflateTaintCall.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import DeflateTaintRelG DeflateTaintBlkG DeflateTaintCallG.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Z.DeflateTaintRelG plain_halts.Z.DeflateTaintBlkG plain_halts.Z.DeflateTaintCallG.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DJunk6.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DJunk6G.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DCallRT.
@@ -39,12 +39,12 @@ Proof.
   split; [exact (DQ_DQG x1 x2 I1 D)|].
   split; [exact (proj1 (proj1 (INV_INVG x1) I1))|].
   split; [exact (proj1 (proj1 (INV_INVG x2) I2))|].
-  split; [exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.dinvq6_dinvq6G x1 Q1) | exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.dinvq6_dinvq6G x2 Q2)].
+  split; [exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.dinvq6_dinvq6G x1 Q1) | exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.dinvq6_dinvq6G x2 Q2)].
 Qed.
 
 Lemma rbi_rbiG : forall s t po pi, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DCallRT.rbi s t po pi -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DCallRTG.rbiG 15 8 s t po pi.
 Proof.
   intros s t po pi (Hrel & Hm & Hbs & Hem & Hst & Hq).
   split; [exact Hrel|]. split; [exact Hm|]. split; [exact Hbs|]. split; [exact Hem|]. split; [exact Hst|].
-  exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.dinvq6_dinvq6G s Hq).
+  exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.dinvq6_dinvq6G s Hq).
 Qed.

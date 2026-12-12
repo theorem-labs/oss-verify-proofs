@@ -12,6 +12,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Imp
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.AS Require StartupHSMach StartupHSRunCut AsanStartupCertNCm AsanStartupCertN2k.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require StartupHSTab2_4.
 Import ListNotations. Import AX2. Import AP. Import AHS.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_AsanStartupCertN2tT1 () := KReplay.lz_vm "##O,C47Corelib4Init5Logic8eq_transI;9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b2AS8AsanPlan2AP4cres00C!szo5check!sya3ASU>AsanHoleStates3AHS4SEGS!t$e?StartupHSTab2_45HST2L4IT2L!v$p4BOTHK!x<19Datatypes3nat02!sEA1C4ELinuxProcessSemantics?!s<25!vC$Btarget_alloc_limitC:!vLcDAsan!vP&CertN2tT16n2xnsT!xTx2XE!s~zB!s~e<!s~$SChains3AHC3HS!x3=4bool01!yld=!zp+Mach3HSM5BFUEL!tG<6option02!#35o7loopctx00!ym}st_1!t+z5n2q_1K!~Applan02!u#}E!v+~2M!t'|6n2qa!t+~2qb_!|eeB!t'3Cm3NCM4comb!{H~!v7~n2sb_1!#?$77f_equalI!{fu0!za}sq1!#=&o6set_kn!#7X<list02I!uG[2AS:AxSymExec33AX26kentry00K!szu6!{i{5lo_of!zd}er_!xFq2knC56Stdlib6ZArith6BinInt1Z3add!x_,7Numbers7BinNums1Z!#Bd-!sD38positive03!w2|hi_of!t+{<split_both_cK!~w72eq01I!#@Q@!~@~sv!#;$}sr!t'~sm!vU3!vo,0".
 Open Scope Z_scope.
 
 (* the target's allocation limit: the limit argument of every check below *)
@@ -78,7 +80,8 @@ Local Strategy expand [n2sb_1].
 Lemma n2sm1 : (Z.leb (AsanStartupCertNCm.NCM.lo_of n2er_1) n2M_1 && Z.ltb n2M_1 (AsanStartupCertNCm.NCM.hi_of n2er_1))%bool = true.
 Proof. vm_cast_no_check (@eq_refl bool true). Qed.
 Lemma n2sp1 : CK 2999 n2st_1 n2q_1 = AsanStartupCertNCm.NCM.comb n2E_1 n2M_1 (CK 2998 n2sa_1 n2qa_1) (CK 2998 n2sb_1 n2qb_1).
-Proof. refine (eq_trans (f_equal (fun p => CK 2999 n2st_1 p) n2sq1) _). refine (eq_trans (AsanStartupCertNCm.NCM.split_both_c SEGS ITv BOTH 453 LIMIT_T n2xnsT XE XB HSr 0 BF 2998 None n2st_1 n2E_1 n2M_1 n2qa_1 n2qb_1 (AsanStartupCertNCm.NCM.lo_of n2er_1) (AsanStartupCertNCm.NCM.hi_of n2er_1) eq_refl n2sv1 n2sr1 n2sm1) _). unfold n2sa_1, n2sb_1. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_AsanStartupCertN2tT1 ()) [] "#%+Cp%1p'2g0000S10g000NS11g001bS12g0035S13g004OS14g005lS15g007>S16Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%tg007]S17O1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$xS18g008<S19g009=S1:g00:[S1;g00<3S1<g00=KS1=g00>bS1>O1Q17g00?BS1?!~cV!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%b8!#~yD!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$6S1@O1S1Ag00@[S1Bg00A=S1CO1g00BTS1Dg00D2S1EO?Q12Q13Q14Q15Q18Q19Q1:Q1;Q1<Q1=Q!$`c%Q1?Q1AQ1BQ1CO1Q!sg$EOg00FcS1Fg00H@S1Gg00I]S1Hg00K;S1IO4S1JO?S1Kg00LYS1LQ1FQ1G!tBN@!tB'g00N6Q1H!u$P!sd/OTQ1IO?O4S1Mg00Q2g00QOS1NQ11Q1N!u~Zf0O?i201ppB0120Q1EQ1Jg00RcO6Q10!t&$KQ!uobT@S1O!w;%UTS1Pg00V4S1Qg00WHS1RQ!wI$X\S1Sg00Z:S1TO1Q1GO3g00[XS1UQ1DO1O3O2!v`\Q!tP$Q1PQ1QQ!tA'\hQ!xd$]Eg00]cO1O2g00^HS1VQ1TO1O3Q!tJ0!wF&WQ!wI$_f!tTVD!vh'HQ1IQ1S!t6$Q!t>&g00aKS1Xg00aeQ1>!t]$bEg00cbg00e?OHQ1X!w[$W!sB$f\!s3%Q1MO3eO6O6o").
+Qed.
 Definition n2bc_2 := StartupHSRunCut.RCUT.rcut_bc n2sa_1.
 Local Strategy expand [n2bc_2].
 Definition n2kx_2 := StartupHSRunCut.RCUT.rcut_kx n2sa_1.

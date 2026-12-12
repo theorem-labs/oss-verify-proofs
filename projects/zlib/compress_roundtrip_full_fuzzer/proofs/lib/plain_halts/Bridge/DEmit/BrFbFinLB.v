@@ -12,8 +12,8 @@
     ([fp_keep], [fp_pbl]) and [tr_flush_block_strm]. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Trees TreeModel SendModel FlushBlockModel DeflateOverlayLB RefDeflSafeFBLB RefDeflSafeE1LB RefDeflSafeE3LB RefDeflSafeE5LB RefFlushBlk13 RefDeflFast6 OverlayCoreLLB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel plain_halts.Z.DeflateOverlayLB plain_halts.Z.RefDeflSafeFBLB plain_halts.Z.RefDeflSafeE1LB plain_halts.Z.RefDeflSafeE3LB plain_halts.Z.RefDeflSafeE5LB asan_agrees.Z.RefFlushBlk13 asan_agrees.Z.RefDeflFast6 plain_halts.Z.OverlayCoreLLB.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrBits.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DEmit Require Import DEmitDefsLB DTreeDefsLB BrSendAllLB BrStoredLB BrFbKitLB BrFbPreLB BrFbEmitLB BrTrFlushDefs.
@@ -23,7 +23,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
 Module E3 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.
-Module FB13 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefFlushBlk13.
+Module FB13 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefFlushBlk13.
 
 Lemma rt_fb_split' : forall buf sl last level strategy dtype ts, 0 < level ->
   RT.tr_flush_block buf sl last level strategy dtype ts =

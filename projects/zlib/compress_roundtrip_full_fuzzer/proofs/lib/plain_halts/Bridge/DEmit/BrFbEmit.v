@@ -12,10 +12,10 @@
     block's final bit position ([EMIT]'s [em_W]), [dyn_ok], [sto_ok]. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Trees TreeModel SendModel FlushBlockModel DeflateOverlay
-  RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE3 RefDeflSafeE5 RefFlushBlk12 RefFlushBlk13 RefSendTree4 OverlayCoreL
-  TreesTab.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.DeflateOverlay
+  asan_agrees.Z.RefDeflSafeFB asan_agrees.Z.RefDeflSafeE1 asan_agrees.Z.RefDeflSafeE3 asan_agrees.Z.RefDeflSafeE5 asan_agrees.Z.RefFlushBlk12 asan_agrees.Z.RefFlushBlk13 asan_agrees.Z.RefSendTree4 asan_agrees.Z.OverlayCoreL
+  asan_agrees.Z.TreesTab.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrBits.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.Risk Require OvKit.
@@ -25,8 +25,8 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
-Module E3 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3.
-Module FB13 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefFlushBlk13.
+Module E3 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3.
+Module FB13 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefFlushBlk13.
 
 Section Emit.
 Variables (s : DS.deflate_state) (t : RD.DSt) (pre_out pre_in : list Z) (last : Z).

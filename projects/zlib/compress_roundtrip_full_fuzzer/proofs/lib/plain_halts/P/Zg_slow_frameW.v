@@ -6,9 +6,9 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P Require Import Z_slow_model Z_slow_frame.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk DeflateOverlay FlushBlockModel FillWinModel
-  SendModel RefFlushBlk13 RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6
-  RefDeflSafeW RefDeflSafeLW RefDeflSafeLF RefDeflSafeI2 RefDeflateDictM BoundFw BoundSlow.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.DeflateOverlay asan_agrees.Z.FlushBlockModel asan_agrees.Z.FillWinModel
+  asan_agrees.Z.SendModel asan_agrees.Z.RefFlushBlk13 asan_agrees.Z.RefDeflFast1 asan_agrees.Z.RefDeflFastM asan_agrees.Z.RefDeflFast6 asan_agrees.Z.RefDeflSlow2 asan_agrees.Z.RefDeflSlow3 asan_agrees.Z.RefDeflSlow5 asan_agrees.Z.RefDeflSlow6
+  asan_agrees.Z.RefDeflSafeW asan_agrees.Z.RefDeflSafeLW asan_agrees.Z.RefDeflSafeLF asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflateDictM asan_agrees.Z.BoundFw asan_agrees.Z.BoundSlow.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

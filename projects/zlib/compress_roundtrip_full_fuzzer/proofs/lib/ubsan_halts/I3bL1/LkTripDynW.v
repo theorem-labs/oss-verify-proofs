@@ -16,18 +16,18 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk Bits BwStream ZBitsIn Huff DeflateSpec Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  ZReproQ6A ZReproQ6I ZReproQ6M ZReproQ6N ZReproQ6P GtBrAlign.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZReproQ6A plain_halts.ZReproQ6I plain_halts.ZReproQ6M plain_halts.ZReproQ6N plain_halts.ZReproQ6P plain_halts.GtBrAlign.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import A1StmtsV3.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require W2Stream.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import Gap7Ents.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import Gap7LeaveKill.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import
-  LkNb LkStage LkStageDyn.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.I3bL1 Require Import RtOff.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import A1trip14 LkStageDyn14 Spec.PngModel.Inflate14 Spec.PngModel.Inflate14Iter.                                    
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.W2Stream.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7Ents.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7LeaveKill.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.LkNb plain_halts.LkStage ubsan_halts.LkStageDyn.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.I3bL1.RtOff.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_halts.A1trip14 ubsan_halts.LkStageDyn14 plain_halts.Spec.PngModel.Inflate14 plain_halts.Spec.PngModel.Inflate14Iter.                                    
 
 Unset Lia Cache.
 Unset Nia Cache.

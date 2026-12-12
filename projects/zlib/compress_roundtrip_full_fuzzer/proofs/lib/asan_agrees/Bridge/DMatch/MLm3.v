@@ -13,8 +13,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefsG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState DeflateLz.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefs MBasic MLz MLm1 MLm2 MChainW.
 (* [fb14]                     RT's own records by record syntax (g-residue        s3); a NEW name, so importers keep RD *)
 (* kitfix4 alias stage: Module RDr := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate expanded *)
@@ -72,12 +72,12 @@ Proof.
     rewrite Z.shiftr_div_pow2 by lia. change (2 ^ 2) with 4. apply Z.div_le_upper_bound; lia. }
   set (nice := if RD.ls_lookahead l <? RC.dg_nice_match g then RD.ls_lookahead l else RC.dg_nice_match g).
   set (limit := if 2 ^ w - 262 <? RD.ls_strstart l then RD.ls_strstart l - (2 ^ w - 262) else 0).
-  set (c := {| OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.x_win := RD.ls_window l; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.x_prev := RD.ls_prev l; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.x_scan := RD.ls_strstart l;
-               OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.x_nice := nice; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.x_limit := limit; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.x_wmask := RC.dg_w_mask g |}).
-  set (st0 := {| OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.m_cur := cm; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.m_best := RD.ls_prevlen l; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.m_start := RD.ls_matchstart l;
-                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.m_end1 := RD.ls_window l (RD.ls_strstart l + RD.ls_prevlen l - 1);
-                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.m_end := RD.ls_window l (RD.ls_strstart l + RD.ls_prevlen l);
-                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.m_chain := chain0 |}).
+  set (c := {| OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.x_win := RD.ls_window l; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.x_prev := RD.ls_prev l; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.x_scan := RD.ls_strstart l;
+               OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.x_nice := nice; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.x_limit := limit; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.x_wmask := RC.dg_w_mask g |}).
+  set (st0 := {| OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.m_cur := cm; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.m_best := RD.ls_prevlen l; OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.m_start := RD.ls_matchstart l;
+                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.m_end1 := RD.ls_window l (RD.ls_strstart l + RD.ls_prevlen l - 1);
+                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.m_end := RD.ls_window l (RD.ls_strstart l + RD.ls_prevlen l);
+                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.m_chain := chain0 |}).
   assert (HL0 : lzm t s (RD.m_start st0)) by exact Hl.
   assert (P1 : 1 <= RD.m_cur st0 < RD.ls_strstart l) by exact Hcm.
   assert (P2 : 0 <= RD.m_best st0 <= 258) by exact Hpl.

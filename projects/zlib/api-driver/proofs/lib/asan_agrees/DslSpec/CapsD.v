@@ -15,6 +15,8 @@
  *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import Prelim Malloc MI_Inv MI_Cnt LB_Tables LB_Inv LB_Sum LB_StmtA LB_Raw LB_PCaps LB_Proph.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_CapsD () := KReplay.lz_vm "##-#K47Corelib4Init5Logic2eq01I!s@19Datatypes4list00!sF,7Numbers7BinNums1Z00K!sdA2K!sd?!sD>8positive03!sKG1!sKG2!t{B!v%3!vC,0C!s@+5Lists7ListDef3mapC99OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees7DslSpec5CapsD6minreq!t2;6firstn!u3<3nat!uR>!sE$1!tsV4Spec9LB_Tables7classes!tu;5skipn".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -54,15 +56,20 @@ Qed.
 Lemma minreq_table_p1 : map minreq (firstn 36 classes) =
   [1; 13; 29; 45; 61; 77; 93; 109; 125; 141; 157; 189; 237; 285; 317; 397; 493; 573; 669; 797; 1005; 1149; 1341; 1629;
    2029; 2333; 2717; 3261; 4077; 4669; 5437; 6541; 8173; 9341; 10909; 13085].
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CapsD ()) [] "##:np%1g0000g000JS1!s-$jS11O1g001HS12Q1!s1$hS13g002FS14O1Q!s>$Q!s9%kS15g003PS16Q15Q14O1O1S17O1S18!sS-!sC$!sI%!sL,9!s,%:!sN<6!sQ+;O1S1<O1O1!sS99O1S1=!sR%>!sv?!sy,?O1S1@O1S1A!s~=<O1S1B!sF=8!sA%!sC9=O1S1C!t<%D!tc??!sj%S1E!ss=AO1S1F!sF=B!tX?:!sC?EO1S1G!sF=F!sc?!vt+!xa$H!sO%S1I!sX=>!su?GO1S1J!t=@!t@+!y&$K!st'S1L!s]=I!tB?D!sC?J!sC?LO!v8A!s2+HO1S1M!sT'S1N!s]@!s/%CO1S1O!sZ'O!v/F6Q1@!sV/S1P!s_I5Q!vf%S1Q!sb,R!sb=N!t`B!s/%OO1S1SO!u7BPO1S1T!sF=R!t:E!u;+M!t;/S1UO!tsE!tn0!sR9T!tPB!ve/Q!su1!s\;!th&O1g0045Q11O1O3!s$iS1VO2g004UQ10Q!#7u%4o!tQ$1g005Kg006S!s3%72S1WQ!s%~!s%0g007!v?6!s$Yg0080O3O4Q1VO3do").
+Qed.
 Lemma minreq_table_p2 : map minreq (firstn 6 (skipn 36 classes)) = [16365; 18701; 21821; 26189; 32749; 37437].
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CapsD ()) [] "##/ap%1g0000g000JS1!s-$jS11O1g001HS12Q1!s1$hS13g002kS14g003PS15Q14!s%$!s/+!s%3g002FS16O1!s$1S17!s5/Q!t4$Q13!st15!s%-4!s/4!s{4O1S18!s}F4!st4!s+/!s}6!szF!ts5!s2/!sz\4Q!vG1!uJB!ut0!x0$45Q11O1O3!s$,S19O2g004UQ10Q!xX&4o!s|$1g005Kg006S!s3%72S1:Q!s%1g007Q!t6/S1;g009:!si$:!s%|;!uT1!s$Qg0080!uw$4Q19O3do").
+Qed.
 Lemma minreq_table_p3 : map minreq (firstn 3 (skipn 42 classes)) = [43677; 52413; 65517].
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CapsD ()) [] "##-3p%1g0000g000JS1!s-$jS11O1g001HS12Q1!s1$hS13g002kS14g003PS15Q14!s%'5Q!s5&!s+6g002FS16O1!s$AQ!t;$Q13!sc-!t//!t5/!s2/!t#[!t02!s%5!t#Dg0045Q11O1O3O3O3S17O2g004UQ10Q!vd&4o!tK$1g005Kg006S!s3%72S18Q!s%$g007Q!sy%S19g009:!sZ$8!s%~!s%<9!ujA!s$Sg0080!v=$4Q17O3do").
+Qed.
 Lemma minreq_table_p4 : map minreq (firstn 2 (skipn 45 classes)) = [74877; 87357].
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CapsD ()) [] "##,Ip%1g0000g000JS1!s-$jS11O1g001HS12Q1!s1$hS13g002kS14g003PS15Q14!s%15!s%'4!s/2g002FS16O1!s$CQ!t@$Q13!sb'!t-54!s+:!t+Fg0045Q11O1O3O3S17O2g004UQ10Q!uk&4o!tN$1g005Kg006S!s3%72S18Q18g007QO1O1S19g009:!sU$8!s%~!s%H9!uqC!s$Yg0080O3O3O4Q17O3do").
+Qed.
 Lemma minreq_table_p5 : map minreq (skipn 47 classes) = [104829].
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CapsD ()) [] "##+2p%1g0000g000JS1!s-$jS11O1g001HQ1!s-$hg002kS12g003PS13Q12!s%13!s+'3!s8-3Q!sX$2FO1!s$Cg0045Q11O1O3S14O2g004UQ10Q!tZ&4oQ11!t]%5Kg009:!s3%72S15Q!s%~!s%Qg007Q!ueE!s$_g0080O3O4Q14O3do").
+Qed.
 
 (** the table of minimal requests per class (documentation; classes 0..47) *)
 Lemma minreq_table : map minreq classes =

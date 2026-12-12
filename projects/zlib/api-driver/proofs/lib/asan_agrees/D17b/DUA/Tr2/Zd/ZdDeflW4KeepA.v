@@ -28,6 +28,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require I
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require DS6a DeflBlkApi6a DeflKitA6a FrameA TreesApiF6a DeflPremA DeflApiF6a.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require StoreOk.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ZdDeflW4KeepA () := KReplay.lz_vm "##hsI47Corelib7Numbers7BinNums1Z00I45stdpp9bitvector;definitions2bv00K!sg=N02!sD=8positive!sKI3!tw,4Init9Datatypes6option00!uA>N!sD/!sf24prod00C99OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4Spec8AsanCtrl4aptrI:!slT8ZlibSpec6zmodel6ZIface5zstrm00!sxf<DeflateState=d!s3%_state00I!unU2E18DSLayout7ds_ptrs00C<!v_UD17b3DUA3Tr22Zd6ZdRepA?srep_defA_at_hz!waV3Lib5Frame5wmonoC:!tk]5DAImg5psegsC;!u[a5ZRepA6zsrepA!vPm9zmsg!vP$!{M25Logic2eq00C!y_r9ds_gzhead!u>c3D6A4DS6a<ds6a_scalars!s|l;!s|$arrays!u{f9TreeM!s0$tree_lens!uxrwindowA!s|l:!s|$prev!szshead!tvtendA!wof4Prog3blk!{`s;ds_self_!t&v=ds!xm&_!u0zprev!t&{head!t&wBds!y,$ing_bu!w?k!#<X%7arr_len!#5wv!x9%!t$s7!x5&!s~whead!s~s>!x,1!#;>l;dsk_ranges!#<<m7dsiz!sxp8dsk_inv!tsqk_sh!sxg:ZdDeflRepAC!#BY/after!#71V2DU2Zd7ZdNormW5normwC!#@$68eq_ind_r!z1s?set!z20!u;damap8!tuf>!tu'ettersF!#Az$_!t~e!v-@:set!#4<l!u:2A!u:-!t2&!zTe=!zT%W4KeepA>!#AJ%_!yb$A!t-t<pend!t++!v@tH!#>n&!xVv!t92C!t90!xa{J!#@3+!uI~!uI&E!t;2!uK{H!#AR&!wl~!wl'!t90!uG|!#Bo&!uG~!uG'!t90!uG{O!#D41!uN~!uN&J!t@7!uUl!#EY%3arr!#7=u!|E&!wW~sD!{-$!wL~!wL%?!t5+!u?|!#<ty!u?3!#;o2!t0tK!zo/!uF~!uF%F!t<3!uM\!#BM0;normw_bytes".
 Open Scope Z_scope.
 
 #[local] Abbreviation mem := (word -> option byte).
@@ -262,53 +264,7 @@ Lemma srep_defA_at_after_nA : forall za zf hdr (m m' : mem) L HA pv z ds S p gh 
   ZdRepA.dsk_rangesA X -> ZdRepA.dsizesA X -> ZdRepA.dsk_invA X S p -> ZdRepA.dsk_shA m' X S p ->
   ZdRepA.srep_defA_at_hz za zf hdr m' L HA pv z' (set_gzhead (ZdNormW.normw X) (ds_gzhead ds)) S p gh.
 Proof.
-  intros za zf hdr m m' L HA pv z ds S p gh z' X SA WM ZS' GX SC AR TL WA PA HDA PBA
-         ESB EWB EPB EHB EBB LW LP LH LB RG SZ IV SH.
-  refine (ZdDeflRepA.srep_defA_at_afterA za zf hdr m m' L HA pv z ds S p gh z' (ZdNormW.normw X) SA WM ZS'
-            _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).
-  (*       the 22-goal sweep in six sentences over goal ranges, the original goal order (was one all:, 5.1 s u) *)
-  1-4: first [ unfold ZdNormW.normw; autorewrite with dsf; assumption
-             | rewrite ZdNormW.normw_window, ZdNormW.amap8_len; assumption
-             | rewrite ZdNormW.normw_pending_buf, ZdNormW.amap8_len; assumption
-             | exact (windowA_normwA _ _ _ WA)
-             | exact (pendA_normwA _ _ _ PBA)
-             | exact (ZdNormW.normw_bytes X)
-             | destruct X; assumption ].
-  1-4: first [ unfold ZdNormW.normw; autorewrite with dsf; assumption
-             | rewrite ZdNormW.normw_window, ZdNormW.amap8_len; assumption
-             | rewrite ZdNormW.normw_pending_buf, ZdNormW.amap8_len; assumption
-             | exact (windowA_normwA _ _ _ WA)
-             | exact (pendA_normwA _ _ _ PBA)
-             | exact (ZdNormW.normw_bytes X)
-             | destruct X; assumption ].
-  1-4: first [ unfold ZdNormW.normw; autorewrite with dsf; assumption
-             | rewrite ZdNormW.normw_window, ZdNormW.amap8_len; assumption
-             | rewrite ZdNormW.normw_pending_buf, ZdNormW.amap8_len; assumption
-             | exact (windowA_normwA _ _ _ WA)
-             | exact (pendA_normwA _ _ _ PBA)
-             | exact (ZdNormW.normw_bytes X)
-             | destruct X; assumption ].
-  1-4: first [ unfold ZdNormW.normw; autorewrite with dsf; assumption
-             | rewrite ZdNormW.normw_window, ZdNormW.amap8_len; assumption
-             | rewrite ZdNormW.normw_pending_buf, ZdNormW.amap8_len; assumption
-             | exact (windowA_normwA _ _ _ WA)
-             | exact (pendA_normwA _ _ _ PBA)
-             | exact (ZdNormW.normw_bytes X)
-             | destruct X; assumption ].
-  1-3: first [ unfold ZdNormW.normw; autorewrite with dsf; assumption
-             | rewrite ZdNormW.normw_window, ZdNormW.amap8_len; assumption
-             | rewrite ZdNormW.normw_pending_buf, ZdNormW.amap8_len; assumption
-             | exact (windowA_normwA _ _ _ WA)
-             | exact (pendA_normwA _ _ _ PBA)
-             | exact (ZdNormW.normw_bytes X)
-             | destruct X; assumption ].
-  all: first [ unfold ZdNormW.normw; autorewrite with dsf; assumption
-             | rewrite ZdNormW.normw_window, ZdNormW.amap8_len; assumption
-             | rewrite ZdNormW.normw_pending_buf, ZdNormW.amap8_len; assumption
-             | exact (windowA_normwA _ _ _ WA)
-             | exact (pendA_normwA _ _ _ PBA)
-             | exact (ZdNormW.normw_bytes X)
-             | destruct X; assumption ].
+  ltac2:(KReplay.run1z (kr_t_ZdDeflW4KeepA ()) [] "##J/p%1p'2g0000S10Q!s%$g000NS11g0011S12g001OS13Q!s%1g0024O1O1O1S1!s/&O1O1g002YS15Q11Q12Q!sA'pB1!t3$6Q16g003;Q15g003YS17Q17g0049Q10O2!s'$!sV'!t`$5Q10!s7-g005?S18g006QS19!s9%81!sR$8Q19g009:f>f=f<f;f9f8f7f6f5f4f3f2O<g00:Tg00;Wf<f;O3g00<_g00=lf@f?f<f9f6f3O7g00?@S1:!t-%?ZS1;f3O1f5!sY$A4S1<f>!t'$4O4g00BJS1=f?f9!sH&C_S1>f6!v0$E6fAf:f7!s?$FLS1?fBf;f8!s6$G`S1@fCf<f9!s6$I4fDf=f:O3Q1:g00JHS1Ag00KTS1Bf;O1Q1Bf@O1!sF$!v=$A!t3$M0S1Cf<O1Q1CfA!sF5NNS1Df=O1Q1DfB!sF5OjS1Ef>O1Q1EfC!sF5QFS1Ff?O1Q1FfD!sF+0g00RiS1G!s1%T;S1H!tm$2Q!s:$Q1HfEO1O2!sV'Q!sQ'UUS1I!tx$!sQ+IfF!sQ8VmS1J!u'$!sQ+JfG!sQ8XES1K!u6$!sQ+KfH!sQ%g00YdS1LfD!uH$[:S1MfE!s2$\LS1NfFfJfI!sN$]_S1OfQfGfKfJ!xO$_1fVfUfTfSfRfQfPfOfNfMfLfKfJfIg00`SS1PfHO1fGfFfEg00aZS1Q!tQ$;g00b8fHg00cXS1R!tc'1S1SO2S1TO1S1U!sQ$:Q10f0fKO3i201zpB0120S1VQ!sq'fHO1Q1VfDQ1Ug00d_fHQ1SO2O6!t6%fHQ1TQ1RQ1H!t2'WO2S1X!u_$gc!sD$W!sV%!vY%;Q!u/%O1fJO3efCQ1<fRfLfK!s?'4efBQ1=fRfL!s9'3efAQ1>!sa+eg00iGfRfKfHf@O4f?Q1?fR!sj,3ef>Q1@!s91g00jg!s[&=O4!u[$AQ1BQ!v1%Y!s4$:Q1Af0Q1BfNO1O3i211b!v6$1S1Z!sY+!v6%Zf<Q1Yg00lE!v6-BQ!uu&n0!uu2!t;%!u:&Q1BfM!tf$!s|$!{b%Q1C!t\&[!s9,!|$+f0Q1C!tf'21o!tf$2S1\!sh1!tk%\f;Q1[g00oV!tk-C!tk&1!t7$!tk/!tO-!tp+C!tp7D!tp&]!tp:D!tp%!tk'^!sc1!tk%^f:Q1]g012k!tk-D!tk'4V!tk:D!tk-D!tk7E!tk&_!tk:E!tk1`!sc1!tk%`f9Q1_g016<!tk-E!tk'7g!tk:E!tk-E!tk7F!tk&a!tk:F!tk1b!sc1!tk%bf8Q1ag019M!tk-F!tk';?!tk:F!tk-F!tk,g01<lS1cQ1WQ1c!#56-f0O2S1d!#6X+N!#5/$i231a!tq$3f7Q1H!tH'>:!~K5!sa&!tI+!#7O-M!su%!v@%cQ1I!v;&e!tV-!tL+I!tL'!tG%S1f!s]+!v5%ff6Q1eg01?^!v5-I!tk'AE!tk;I!tk6I!tk4J!tk&g!tk7J!tk3h!s]+!tk%hf5Q1gg01Bg!tk-J!tk'DN!tk;J!tk6J!tk4K!tk&i!tk7K!tk3j!s]'SQ1jf4Q1ig01F0!tg-K!tg'G^!tg;K!tg6K!tg+f3Q1!#7b'1ef2Q1M!#7b-1IGfHO1f1Q1N!s>&fLfKO3ef0Q1OfR!s;/4eOXi242SH!u8$4i252IV!s2$5i262SZ!s2$6i272RG!s2$7i282LB!s2$8i292L!sb%9i2:2LP!s2$:i2;2LW!s2$;i2<3EB!sW%<i2=3EH!s3%=i2>3EP!s3%>i2?3EW!s3%?i2@3ES!s3%@i2A3PBA!s3$Ai2B3HD!s3%Bi2C2P!s2%Ci2D2W!s2%Di2E2TL!s2$Ei2F2AR!s2$Fi2G2SC!s2$Gi2H2GX!s2$Hi2I3ZS'!s3$Ii2J2WM!s2$Ji2K2S!s{%Ki2L1!sV%Li2M2z!sU%Mi2N2gh!s2$Ni2O1p!s1$Oi2P1S!s1$Pi2Q2ds!s2$Q!s+$0i2R2pv!s2$Ri2S2H!t1%Si2T1!u,%Ti2U2m!t1%Ui2V1m!s1$Vi2W3hdr!s3$Wi2X2zf!s2$Xi2Y2z!#3A$Yo").
 Qed.
 
 (** the twin [ds] at gzhead 0, the run on [set_strm ds (call)], its result [X]: srep_defA_at of normw X *)

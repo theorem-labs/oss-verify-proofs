@@ -161,6 +161,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2.Sites Require
 (* r4: the plain census site zib_libDP_r2 (         ; it restates ZiBackStmtDP / ZiBackRepP in its own module) *)
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2.Sites Require zib_libDP_r2.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2.Sp Require ZtRepP HookP ZdStmtDP ZdStmt2DP ZiStmtDP ZiStmt2DP.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZContractsP () := KReplay.lz_vm "##+XK<9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees4D17b2DP3Tr22Sp8ZiStmtDP8zi_libDP01C;!s}]2Zi6ZiRepP8srep_inf!sub8ZiInit2P:init2_P_ok!tpeApiP7prime_P!stb:ZiGetDictP9getdict!szd7ZiMarkP6mark_P".
 Open Scope Z_scope.
 
 (* the concrete representations, as DslZlibClosed l.259-263 names them (abbreviations only: the statements below
@@ -313,13 +315,8 @@ Section ZContractsP.
         | eapply ZiGetDictP.getdict_P | eapply ZiMarkP.mark_P ]; first [ exact MALLOC | exact FREE ]. *)
   Lemma ZI_P : @OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2.Sp.ZiStmtDP.zi_libDP rc srep_infP.
   Proof.
-    constructor;
-      first [ eapply (@OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Zi.ZiInit2P.init2_P_ok rc)
-            | eapply (@OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Zi.ZiApiP.prime_P rc)
-            | eapply (@OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Zi.ZiGetDictP.getdict_P rc)
-            | eapply (@OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Zi.ZiMarkP.mark_P rc) ];
-      first [ exact MALLOC | exact FREE ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ZContractsP ()) [] "###yg0000p,2rcg001Gg002V!s5$p,6MALLOCp,4FREEO3g003i!sB$O1g0057!s2,6K!s2&O6o").
+Qed.
 
   (** ZI_INIT2 (OrigPlainArmsO l.246-247). Published form: eapply ZiInit2P.init2_P_ok; first [ exact MALLOC | exact FREE ]. *)
   Lemma ZI_INIT2_P : @OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2.Sp.ZiStmtDP.inflateInit2_stmtP rc srep_infP.

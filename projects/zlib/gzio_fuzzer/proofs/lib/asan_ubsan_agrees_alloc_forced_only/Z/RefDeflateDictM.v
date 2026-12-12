@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflateDictM.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -14,6 +15,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import DeflateState.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import DeflateLz.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import Deflate.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefDeflateDictM () := KReplay.lz_vm "##`;I99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3leb!sC=add!sC=subC!uV}9ds_w_size!t3~=MIN_LOOKAHEAD!t7~;ds_strstart!wp,4Init9Datatypes4bool00!tUq?Ref!tX&DictM3SDKC!tP;3fs!tm>prod00K!sFA1!u5q9!u2&Lz:slide_hash!{4>t!zR~e?set_block_!x8$!t9~<set!yH+!uI~!uI$match!uI~!uI%:set_window!t4q6ZIface8arr_blit!#4D~ds!u9&K!#6n>1!uWx6wrap32!uU~>!uU+!#6x~!{F$ds_lookahead!uH~>ds!{E~!{E/>ds!~z~!~z/9ds_inse!}d~!}d&!t4&!#6m;eq!#6m~;cs_avail_in!t5~7!#=2$mK!#=-@!#:w{8read_bufK!t/z6rb_dst!u8s!zR1MIN_MATCH!t3~=set!#3<z!vM,Bfill!#5]&!{hB6to_na!~K~e9!}>&_h!#9Jw7arr_get!vk{;updat!#C=%!vD}8!#5i$_h!#=,?2!sD=8positive03!~fB!#<nq!#Hn29SDK_trans!t6~ctM6SDK_if!t3~ctM8SDK_refl!t5~ctM:SDK!#E0w!t73?SDK!#?5|!t<3<SDK!#Izy!uO8!#@L{!wv8!#@Pv!t73>!#PB+_SDK!wu~ctM<!#=^&!t9~!t9&=SDK!#;Oz!#4?7!#9wu!t63F!#<e4!vgu!#:7+@!t=/body".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -420,18 +423,7 @@ Qed.
 
 Lemma fill_window_body_SDK : forall s ws, SDK s (fst (fill_window_body s ws)).
 Proof.
-  intros s ws. unfold fill_window_body. cbv zeta.
-  destruct (_ <=? ds_strstart s).
-  - destruct (cs_avail_in _ =? 0); [cbn [fst]; sdk|].
-    match goal with |- SDK _ (fst (let '(a, b) := read_buf ?t (RB_window ?off) ?m in _)) =>
-      pose proof (read_buf_SDK t off m) as HR; destruct (read_buf t (RB_window off) m) as [s2 n] end.
-    cbn [fst] in *. apply (SDK_trans s s2); [lazymatch type of HR with SDK ?t _ => apply (SDK_trans s t s2); [sdk | exact HR] end|].
-    sdk. match goal with |- SDK _ (fill_window_insert ?k ?t ?str) => apply (SDK_trans s2 t); [sdk | apply fill_window_insert_SDK] end.
-  - destruct (cs_avail_in _ =? 0); [cbn [fst]; sdk|].
-    match goal with |- SDK _ (fst (let '(a, b) := read_buf ?t (RB_window ?off) ?m in _)) =>
-      pose proof (read_buf_SDK t off m) as HR; destruct (read_buf t (RB_window off) m) as [s2 n] end.
-    cbn [fst] in *. apply (SDK_trans s s2); [exact HR|].
-    sdk. match goal with |- SDK _ (fill_window_insert ?k ?t ?str) => apply (SDK_trans s2 t); [sdk | apply fill_window_insert_SDK] end.
+  ltac2:(KReplay.run1z (kr_t_RefDeflateDictM ()) [] "##X-p%1p%2p'2g0000S10g001[S11g0029S12g002VS13f0g0033S14g003Pf1O1g0055O2O2g006^S15f1O1O2S16g008ES17Q17g008eS18f3g00:GS19Q10!s>%:dS1:!s4$1Q!s/&7O2S1;Q17!s7'!sv$<!tK$;DS1=!s;%g00;dS1>!sO$0g00=GS1?Q15g00=dS1@g00?OS1Ag00A7S1Bg00BbS1C!tT$DHS1D!sl%EfS1Ef3!uB$GKS1FQ!s5%f2g00GiS1GQ14f2Q!s-$Q!ur$IES1H!sY&JoS1If3O1O2Q15!s/%O1S1JO2O1O6S1KO2S1L!se%g00LWS1MQ1LO1f2!sP%NO2S1O!t'$5Q1O!s?%S1PO2S1Q!s[%NAS1RQ1Q!sB'SO2S1TO1S1Ug00OkS1VQ1T!w@%Wg00QPS1XQ1TQ1UO2S1YQ1Tn010!s#$20101S1ZO1S1[!te$3Q1J!t['\O4Q!w%'f3Q1JO4!s`00!w6$;g00S6S1]g00SSS1^g00U:S1_!xm$1Q1FO2!sm'7f1g00V]S1`O4!xB+!sj%W=S1a!sF$X^S1b!tY$!yY$Q1I!y`%O1f0O3!sr+!x\%Q!zR$Z?S1c!sY$Ig00[dS1df1!s6%f1!s^$!vJ$eO1Q1VQ1eO1S1f!zj&]MS1gg00_8S1hQ1Vg00_XS1iQ1iQ1eg00a=S1j!tv$E!sa$!we'!s1$fO2S1kO3O2S1lg00bZS1mQ!s1$d>S1nQ1lO1Q!sf,!s4$3Q1kg00ebS1og00f@S1p!uX$3!so%q!vX%qQ1kO3Q1e!w=1g00feS1rO4S1si201xi211si221nn2001120000121!s%$2!sd-001S1ti234more!sS6!tO$f0Q1]Q1^Q1_Q!|d'Q!|_$Q1@Q1AQ1BQ1Cf2Q!|F$Q1Ef2!xW$!s0&f1!{H%!s-'!s%$H!sJ%If2!|,'!s/$!s&&6O2S1u!sU'MQ1uO1f!sE&S1v!w8'v!s<&2S1w!s:$RQ1w!s:,xO1S1y!xP$x!t4%XQ1xQ1yO2Q1x!{\1O!z\/!yb%8f4Q!#4>&!{A%f0!z+-!v#=4!v#,4!v#+4O!|C$!v#$3!v#0!sJ$If4!v#'4!#3-&z!v&,{!v&-{O1f3!v&'|!v&'|!s<&2S1}!v&'}!s:,~O1S20!v&$~!v&+~Q20O2Q1~!v&3S21Q!}J3Q1aQ21Q!}A'Q2!}B%!s-$O!x;$!#36$z!tk&3S22Q1s!z@B101!yy%g00gES23f3Q1ZQ1[g00hmS2!vK$WQ1YQ1TQ!sD%TQ1Y!s1&Q!s<,OQ1Q!s1&LQ1O!s1$!s3$g00jRS25!#7;%l9S26f3Q1KO2O5g00mbS27!s[$N!s8&oPS28!sx$P!s8%11;S29!t=$SO2O5S2:g012iS2;!#6H&O5Q2:O6g014RS2<Q1ZO1O5Q18f3!y[-!yS+[!v}$O3O2eg016?S2=!s;$!vx$1[!vx%1[!xR$2>Q1\O3Q18!sI$9!wX'a!s5$bQ2>O1!sH$O3O2Q22Q1<!w~-8!zh?6!zh,6!zh+6O1f5!zh&5!zh0!sJ$If6!zh'6!}i22?!ze,2?O1f5!ze&2@!ze&2@!s<&2S2A!ze&2A!s:,BO1S2CQ1VQ2B!ze'2BQ2CO2Q2B!ze3!v'+f0O3S2DO2Q18f7!w7-!z},f1!zK:O3O2S2Ei242HRpB1124f0!v\H9!v\,9!v\+9O1f8!v\&8!v\0!sJ$If9!v\'9!v\3F!v\-FO1f8!v\'G!v\'G!s<&2S2H!v\'H!s:,IO1S2J!v\$I!v\+IQ2JO2Q2I!v\<!#=l+1f0O4O3S2KO2Q23f:f2!#<E'Q!#<@&Q1df2!#<;%2!#6l$S2LO2S2MO1!tK$MO1S2N!tb%OQ1gQ1hQ1VQ!#<2$2M!#;E+!sX%!uR%MO1Q2NO2S2PO3S2QO2S2RQ1mQ2RQ1nQ2RO!#;~,!s4%3Q2PQ1oQ!#;t+S2SO2S2TO1O1S2UQ2TQ!su%VQ2M!#;}0S2W!uY$!xP?:!xP,:!xP+:O1f9!xP&9!xP0!sJ$If:!xP':!xP/S2XO2S2Y!xS-YO1f9O2O1S2ZO2S2[!v&'[!s?%S2\O2S2]!xY']!s='^O2S2_O1S2`!w7$_!y>%a!x_$_Q2`O2S2bQ2_!#Ca12cO1S2df!xK%Q2cQ2dQ24f:Q2aQ!sW$!s?&_!s4$!s1$]!s<,[!s4$!s1$Y!s4$3f:!s3&!uc$Q26f:Q2X!#5e$7!s?$Z!s3%8!sV$\!s3%9!sn$^!#6I$eQ2;!u''O5Q2eO6Q2<Q2cO1O5f0O5Q24f2Q2OQ!x3$Q23f2!xF$V!s1&R!s4$!s1$M!s4$3f2!s3&5f2O1g017jf2Q2L!t?%fg019VS2g!sI$Q!tD%g!s`$S!#8>%;>Q!yS,O5Q2fO6S2h!#7w$:!#7w52WQ1r!#7w$S2iepB0124!s+$2i252s2!s2$5!|o$2i261pi271di281z!#4C%601!#4C$7128f1O1pB2126!s+$4i291bn0112901!x;%!s?$9!#Bx'f2!#@OPf4!#=x6f4!#=w'!#?~/O1Q1zO3S2j!#=iD0!#=i&Q!#<c$!#;K9f3!#;J+Q2=f3!tE&!sX$!#MM%S2kQ1JO3!si01Q1af3Q1bQ2kO1!sF$!#;@$j!#;@1f6Q2DO2Q2E!#7}3f9Q!#5:-2Wf0Q!xN$!x'2!w}/!wnG!wi-0!wi'!w}98f1!#:F7!s5$<Q16!#7<'!#4O>1!#4O+1!#4O'1O1f0!#4O%0!#4O/!#MU-!#Me%!#4,$l!#9|+m!#4O,m!#MB%!wQ$n!#4L&n!#MX'2o!#4I&o!s:,pO1S2qQ1VQ2p!#9|'pQ2qO2Q2p!#9|4GQ13Q2l!t7&!#Pr,1Q2l!#Pr4t!#Km:e!vs1g01=3!x$%!sD$i2:2ws!x?$:!s+$1o").
 Qed.
 
 Lemma fill_window_loop_SDK : forall f s ws, SDK s (fill_window_loop f s ws).

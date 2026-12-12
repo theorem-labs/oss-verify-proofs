@@ -13,8 +13,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Arr Bytes FP ITree Nodes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Monad.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Gz Require Import GzDefs GzRel GzContracts GzEnvLaws.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtMProg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gz.GzDefs plain_halts.Gz.GzRel plain_halts.Gz.GzContracts plain_halts.Gz.GzEnvLaws.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtMProg.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_iface.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.ImplJA.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.ImplJAProofs.
@@ -27,7 +27,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W R
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtEnvLawsJ RtEnvLawsJ2 RtShome RtM2FsA.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require UA_run_end.
 (* r-cf4: the unwinder's chain and the memory-agreement lemma *)
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.R_unwind_chain OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzP.GzCall.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.R_unwind_chain OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzP.GzCall.
 Import ListNotations.
 Open Scope Z_scope.
 Local Notation psegs := RtImageA.rta_psegs.
@@ -180,7 +180,7 @@ Proof.
   cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.R_unwind_chain.uw_chain] in HU |- *.
   destruct HU as (H1 & H2 & H3 & fp' & H4 & HC & HU).
   split; [exact H1|]. split; [exact H2|]. split; [exact H3|]. exists fp'. split; [exact H4|]. split.
-  - eapply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzP.GzCall.rw_cells_agree; [exact HC|]. intros x Hx. apply HA. lia.
+  - eapply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzP.GzCall.rw_cells_agree; [exact HC|]. intros x Hx. apply HA. lia.
   - apply (IH fp fp' HU). intros x Hx. apply HA. lia.
 Qed.
 Local Ltac re_ras := unfold UA_run_end.rta_run_end_ret3, RT_iface.ALLOC_RAS; cbn [In];

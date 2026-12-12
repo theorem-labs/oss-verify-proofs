@@ -7,10 +7,10 @@
 
 From Stdlib Require Import ZArith List Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1 Require Import
-  PropExec CatExec CatSim SeqExec StoreOk Hoare Frame RefMemcpyLib FuzzMem S0FuzzBase.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1 Require Import LiaFast.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW.S1.cks Require Import CkTables CkModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  ubsan_agrees.GzW.S1.PropExec ubsan_agrees.GzW.S1.CatExec ubsan_agrees.GzW.S1.CatSim ubsan_agrees.GzW.S1.SeqExec ubsan_agrees.GzW.S1.StoreOk ubsan_agrees.GzW.S1.Hoare ubsan_agrees.GzW.S1.Frame ubsan_agrees.GzW.S1.RefMemcpyLib ubsan_agrees.GzW.S1.FuzzMem asan_agrees.GzW.S1.S0FuzzBase.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.LiaFast.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.GzW.S1.cks.CkTables ubsan_agrees.GzW.S1.cks.CkModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.

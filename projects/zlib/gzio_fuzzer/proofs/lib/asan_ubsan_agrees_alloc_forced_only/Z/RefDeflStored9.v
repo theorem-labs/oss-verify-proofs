@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflStored9.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import NArith.
@@ -51,6 +52,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import RefDeflStored6.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import RefDeflStored7.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import RefDeflStored8.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefDeflStored9 () := KReplay.lz_vm "##FdI99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK!t#?1I!t#<bool!te/!sF$5Logic3and!sA:2eq00C!vU~ds_high_water!t7~?set_block_start!w&=leb!tV~9ds_w_size!t3~:set_insert!t4~<set_str!vn%!uD~set_window!t4~;set_matches!|r@2!sD=8positive!sKI3!uEq6ZIface7arr_upd!{'~!{'$!wWv!u8&9arr_slic!|2~e8cs_inpu!zx~e7ds_strm!#3s<su!#3s~:cs_next_in!|H~;!u\%!~e~!~e$>!z3+!#6=$!#7g<t!vr~e:ds!#3,&!{cx8arr_bli!#:@=ad!~;~!~;$!#92v:!t3&Blk3MIN!v[x6wrap32!#Cn}5cstrm00K!#B#;1K!#B#:1!ujq>RefDeflStored67st_wupd".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -106,11 +109,7 @@ Qed.
 Lemma st_wupd_facts : forall s u,
   ds_high_water (st_wupd s u) = ds_high_water s /\ ds_strm (st_wupd s u) = ds_strm s.
 Proof.
-  intros s u. unfold st_wupd.
-  destruct (negb (u =? 0)); [| split; reflexivity].
-  destruct (ds_w_size s <=? u); [dsred; split; reflexivity|].
-  destruct (ds_window_size s - ds_strstart s <=? u); cbv zeta; dsred; [| split; reflexivity].
-  destruct (ds_matches s <? 2); dsred; destruct (ds_strstart s - ds_w_size s <? ds_insert s); dsred; split; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefDeflStored9 ()) [] "##UVp%1p%2p'2g0000S10g001[S11g0029g002Wf0g0034S12O2O1g003RS13Q13g0042S14g004MS15Q!s\$4gS16Q13Q10!s`$6PS17!s6%g008;S18g008XS19f3O1f2O2g00:=S1:g00;cS1;g00=KS1<g00?1S1=f3g00@XS1>g00A6g00A[S1?O1O1S1@O2S1Ag00B@S1B!tR%C]S1CQ1AO1Q12g00EBS1D!sA%FaS1Eg00HES1F!sI$S1G!uM$IhS1Hg00JES1IQ1GO1Q19!sH&JO2Q1JO4O4O2S1K!s?$KO1O2S1Lg00KkS1MQ1L!s8%NQ1:Q1;Q1<!um%Q18Q!t$$MRS1Of3O1Q1Mf3O1O2f2O2S1P!v=+O<S1QQ1M!s_'Qg00OYS1R!ss$;f3Q1H!sc&Q!v^%O!sh$Sg00Q?S1TQ11Q1CQ1SO1S1UQ12Q1U!t|$S!tD$!s-$O6O2S1VO1S1WQ1@O2Q1=Q1Vg00R]S1XQ1WQ1>Q!v~$2O2Q1Vn010!s#$20101S1YO1S1Zg00S:S1[Q1YO1O2!uk$YQ1ZO2Q1Y!sY1f3!s600S1\Q!wr$!tz$\!ti&!s-$D!s<$EQ1F!s7$S1]O1!uk$IQ1]!yE%f2!wO'^Q1X!sa$^!s@%O2S1_!s:$[Q1_O1S1`g00T_S1af2g00V<S1b!st$9!sF$Q1`O2!u]%O2!u\3c!t$$c!wm$!u64dO1Q16!wG$3Q15g00WXS1e!u,$!sB$F!sB%O2f!xn%9f2O1f!vF$3!s%$4Q!|@$Q16Q!|-'f0!yP-=f4!wc$S1f!vJ-f!{9$!vE1fO1S1g!vE,g!zx&!s>$hO2Q1h!vO'i!s?$i!zf%j!uW$j!x'+!zp3Q1Of4!zk%4!u|%!u4&0Q!zc1Q!z^+4!z^&!s]$9!s]%O2S1kQ!zY,kO1S1l!u<$l!t]$k!xn&k!zY'mO1S1n!zY,m!xA$n!zT1m!wv3oO1S1p!xi$o!uJ+oQ1pO2Q1o!sT3qf4!xB3r!w--r!tb&r!zR3rO1S1s!w3,sO1f3!v:$!w%&t!zR't!s@%O2S1u!zR'uO1S1vQ1af3Q!zH,uO1Q1v!zH=w!sv$w!w|%x!z8%4!z8&Q!z3&!s=$F!s=%O2f0g00Y;S1y!y|+!#3:$!zq,!s_%!s<%!zk&g00YVS1z!sW,O2Q1z!sP,O2O4!zx4N!tl$N!tl%{!t37Q!s=%!{y+eQ!#5I%!{m5!zE0f0!z,B5!z,&5!z,%5!tR%|O2S1}!z0-}O1S1~!z0$~!w7$}!xL&}!z0&20O1S21!z0+20Q1XQ21!z0020!w^222O1S23Q1[Q22!z0'22Q23O2Q2!x42f5!z,224!z,,2!|u%!s-&!z,-24O1S25!z,+25O1f4O2f4!z,&26!z,&26!s@%O2S27!z,&27O1S28Q1af4!z,,27O1Q28!z,,S29!sh$9!v]$2:!x1%5!x11!s=%F!s=%!#5+$QQ1R!~H%@!#5,8!x&3f0!~,$!x%$6!x%&6!x%%6!tJ%;O2!w~+!sA%2!s0+!sK$Q2;!wx%<!uZ$R!sA%!wl,S2=Q2<!w1-000S2>O1S2?!v1$>!wo+>Q2?O2Q2>!xE3@!uw%6!uw2!s=$F!s=%!uw+|Q1[!z6&2A!uz;!#7~%!uq'7!uq&7!uL%7!sd%B!uq/7!uq+!sK,Q2B!uq%C!uq&7!uq3DQ!sl$2D!uv3E!uH%7!uH2!s=$F!s=%!uH%!#35,6!u|7!s<%!u{&Q!#30'6!#300!s5$O4S2F!v&1:Q2=Q2;O2S2G!w&9G!w&0eQ!sh22=!s]9=!s]1i201bn0112001!xD%pB2120!z]=!wb%!#3;+!#3Y$2!s0+9!s,%|!wH%H!wH&5!wH3IO1S2J!z#$I!z#+IQ2JO2Q2I!~`3KO!|x8!s=$!|x+eQ!yoC2C!xf&C!xf3L!xf9L!xf3!wo6<!wo&M!w89M!woB<!s]9<!s]1!wjP2HO1S2N!v{$H!v{+HQ2NO2Q2H!v{3O!v{9O!v{1!tPE!#:3-q!#>`,qO!#9:$!s-$!#>`-qO1S2PO!#7Y'P!#>`12Q!#7Y&Q!#>`'2R!#7Y&RO1S2S!#>`12RO1Q2S!#7Y-T!sh$T!#3B$U!ub%!#>R1!s=%!#>R'S2VeQ2Ve!~D04!s`7!s<%!s_&!~D,4!~D1!#Cc$4!vL;f!#:~+!#Dt,!vI/!sh$!#B#'!s5&!vI1W!vI'W!vI,X!vI'XO1S2Y!vI3XO1Q2Y!vI/Z!sh$Z!vI%[!vI9[!vI2\eQ2\!y48!yH9!vq-2O!s,'!vq/!s<$F!s<'z!sR,!vq/!u'%4!t100!zS5g00Z0f1f0O2S2]!t=%1!uG2!s=$F!s=%O2ei211upB0121i221s!s1$2o").
 Qed.
 
 Lemma hw_st_facts : forall s,

@@ -47,6 +47,7 @@ The proof files of this entry point were made from final-anthropic-opensource-fo
 Where the library comes from:
 
 - `lib/S8/seg/SegBridgeES8.v` and `lib/S9/seg/SegBridgeES9.v` are made from `lib/seg/SegBridgeE.v`, a file of this same fuzz target, `jsoncons/fuzz_ubjson_encoder`, which their headers name by its old-layout path `proofs/jsoncons/fuzz_ubjson_encoder/`, so no proof of another fuzz target is their source.
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `jsoncons/fuzz_bigint` (`projects/jsoncons/fuzz_bigint/proofs/`), `jsoncons/fuzz_bson_parser_max` (`projects/jsoncons/fuzz_bson_parser_max/proofs/`), `jsoncons/fuzz_json_cursor` (`projects/jsoncons/fuzz_json_cursor/proofs/`) and `jsoncons/fuzz_ubjson_parser_max` (`projects/jsoncons/fuzz_ubjson_parser_max/proofs/`).
 
 ## Compiler and linker flags
 

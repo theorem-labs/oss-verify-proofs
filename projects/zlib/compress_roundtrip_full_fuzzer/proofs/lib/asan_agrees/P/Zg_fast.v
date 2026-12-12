@@ -6,10 +6,10 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge Arr.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_fb14.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_frame Z_slow_kit
-  Z_lmatch Z_tr_rod Zg_defl_iface Zg_defl_iface2 Zg_slow_frame Zg_slow_frameW Zg_fast_model Zg_fast_modelW Zg_fast_kit Zg_fast_fill Zg_fast_hash Zg_fast_dist Zg_fast_lit
-  Zg_fast_fbA Zg_fast_fbB Zg_fast_fbC Zg_fast_tail.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_fb14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_kit plain_halts.P.Z_dview asan_agrees.P.Z_drep asan_agrees.P.Z_dkit asan_agrees.P.Z_trees_iface asan_agrees.P.Z_defl_iface plain_halts.P.Z_slow_model plain_halts.P.Z_slow_frame asan_agrees.P.Z_slow_kit
+  asan_agrees.P.Z_lmatch asan_agrees.P.Z_tr_rod asan_agrees.P.Zg_defl_iface asan_agrees.P.Zg_defl_iface2 plain_halts.P.Zg_slow_frame plain_halts.P.Zg_slow_frameW plain_halts.P.Zg_fast_model plain_halts.P.Zg_fast_modelW asan_agrees.P.Zg_fast_kit asan_agrees.P.Zg_fast_fill asan_agrees.P.Zg_fast_hash asan_agrees.P.Zg_fast_dist asan_agrees.P.Zg_fast_lit
+  asan_agrees.P.Zg_fast_fbA asan_agrees.P.Zg_fast_fbB asan_agrees.P.Zg_fast_fbC asan_agrees.P.Zg_fast_tail.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
   RefDeflFast1 RefDeflFastM RefDeflFast2 RefDeflFast3 RefDeflFast6 LmatchModel.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

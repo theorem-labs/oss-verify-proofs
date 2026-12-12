@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.P Require Import
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk DeflateOverlay FlushBlockModel FillWinModel
   SendModel RefFlushBlk13 RefDeflFast1 RefDeflFastM RefDeflFast2 RefDeflFast3 RefDeflFast6 RefDeflSafeW.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit.GzDA Require Import DA_Model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.plain_halts_any_exit Require KReplay.
+Ltac2 kr_t_Hf_model () := KReplay.lz_vm "##BRI99OSSVerify6Proofs4zlib;gzio_fuzzer3libDplain_halts_any_exit1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3eqbC!ten<ds_lookaheadK!tb?1!u$,4Init9Datatypes4bool!uH/!sF$5Logic2eq!s@4!s`-prod00!w-b:!uG&Blk8loop_out!tC>6option00!vfb9!tE&Lz;fill_window!s{b6ZIface:Z_NO_FLUSHK!v[A1K!u^C1K!v}v3K!v[lblock!{}&!tzx2!vAD2!w|b5Trees<tr_tally_lit!}[o@set_match_length!y{i7arr_ge!typ9ds!{oi!s|0;ds_strstartI!z7x!~kc!z7-;flush_!t+$!#7Qoset!u|+!t#o=set!#8S+!#9q<sub!#8p?2!sD=8positive03!t-=add!~]w1C!~];3snd!sC=fstK!#:q:1!yEmA!#>W&huff_body!t&`4GzDA8DA_Model7hu_fill!yEcRefDeflFast69st_b!{J$!s|o6st_lit".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -78,11 +80,7 @@ Lemma huff_body_eq : forall s flush,
                       (snd (st_lit (set_match_length (fst (hu_fill s flush)) 0)))
   end.
 Proof.
-  intros s flush. unfold deflate_huff_body, hu_fill, st_lit, st_bflush. cbv zeta.
-  destruct (ds_lookahead s =? 0).
-  - destruct (ds_lookahead (fill_window s) =? 0); [destruct (flush =? Z_NO_FLUSH); reflexivity|].
-    cbn [fst snd]. destruct (tr_tally_lit _ _) as [s2 b]. reflexivity.
-  - cbn [fst snd]. destruct (tr_tally_lit _ _) as [s2 b]. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Hf_model ()) [] "##azp%1p%2p'2g0000S10g001LS11g001jS12g002GS13f1O1g003`S14O2S15g004>S16Q16g004^S17g0058S18Q!sm$5XS19O2S1:Q!s9'6mS1;Q19O1Q1:Q16!s?%Q!s:&O2S1<f0!s>$<Q12Q13g007OS1=f3O1O1Q14O2!sE+f2g008dS1>O2S1?g00:5S1@!sw-Q!s_%g00:US1AQ19g00;7S1Bg00<L!t@%CO4Q!s\7Q!sW'=cO2S1DO4n010!s#$20000Q!t9:?8S1E!uF%4S1F!s[?f3Q!sQ-G!sQ-100S1H!sN%Q1:f!s_+9f2f0O4!vW'6Q1:g00?ZS1Ig00@lS1Jf!vF%S1Kg00BIS1LQ!x=$CWS1MQ1K!tt$DmS1N!s3$O3!vr&!t4$!wV&g00FES1O!wo$g00G\S1Pg00I2g00JKf1g00KeQ!y,+LBS1Qg00L`S1RO1O2O2S1Sg00MEQ1NQ1SO1Q1QQ!sB,T!x:&;Q1O!uW3Q1Bf0O1!w^,9!t>$MbS1UO4i201ri212bsn1011!vv$21012!vS$Vi221xi231sn200112200012012312!t5,Q1TQ!su%46bflushn01124!wE,W!sf01!sf$4i255earlyi261o!tO%5!tO'601S1X!s]65!x8+g00O7S1Y!yQ0HO3!tf+g00OTS1Z!sG06Q1<f1!|#/Q1=f4!{z63Q1>O2!zZ54O1Q1CO4S1[!sC:DO4S1\!zm1S1]!sT:!zu,^!{H@4!sQ,!{E1O3!{-%6!~h$Y!{4'8!s/2O2S1_Q1IQ1JQ!v32!vT$!{O$`Q!{J$Q1MQ1`O1!z0$`!{@'@!sx'Tf0O4S1a!y,64S1bO3!#4<,!{_%Q1P!tC'6Q1bO3S1c!w6&V!ysBc!ys$!yi01!yD%2!yD$1!yD$O3f0!x>,2!x>+S1d!tA$6Q17Q!#6>&!up,!#69$<f0Q1]Q!wG3S1eQ!zCBQ!z>2e!z>-Q!z9Af4!yw:5!yw+f!sC:!yw$g!#6CB5!yt/!sS1!yIC!y>:e!y>+h!y>-h!y>&h!y>'!y-:i!y-DiO3S1j!y-Jj!y-N?!xrJfQ!vu3S1k!xrSk!xrF!wr36!xb&!s@:D!x/jk!x/+l!x/-l!x/&l!x/Bm!x/DmO3S1n!x/Jn!x/B0!x/+g00P1S1o!t>$!w<:[!w<>f!vMZ[!vM+p!vM-p!vM&p!vMBq!vMDqO3S1r!vMJr!vMI2Q!vFA\!vF>g!vFZ\!vF+s!vF-s!vF&s!vFBt!vFDtO3S1u!vFJu!vFJi271b!sM$701!sM%pB2127!uZ'!#F:%!uN$v!uN-v!uN&v!uN%S1w!v7$!vC+!#3j-!#D;&!#A87!w->f0!vM<x!vMDxO3S1y!vMJy!vM50!#63$!ss%o!#5w&!tw/a!tRDaO3S1z!tRJz!tR72pB0127i282s!s2%8f1f0O2i291pi2:1d!s}&901!vs%:127S1{!x5$9!wO5Q1w!wP<!|<:F!|<>^!|<ZF!|<+|!yl-|!yl&|!|<B}!wAD}O3S1~!wAJ~!#7'Ie!|8=f2!uE%20!uE,20!uE%20!|3&21!v-$!wb=21!wbS!#;p-f2!#Go,22!w|>G!w|Y!sz%!u]$3!u]-3!u]&3!w|A24!w|C24O3S25!w|I25!w|a!#A<=Q15!s/'!#Gs&1!#M350!#F:9!sP$!#@V7!s@$!#UQE!sN$!#F48!xa21!#M#:S26!#C:Q26O!#C:@!v+%f2!v#2d!v0,1!v0:2!v0<2!v0J2!v0>22!#OrP!{C:6!{C+7!{C-7O!{C%7!{CB8!{CD8O3S29!{CJ9!#IOIe!{/%g00PK!#8h$!xM:g00QgS2:!sK%S2;!x[=2:f2f1O2!vf%g00S:!u=+g00TP!v[6;!v[&O1S2<O3!w=,2<O3O2!}N40O3ei2;5flushpB012;!s+$3o").
 Qed.
 
 Lemma SCFGg_set_insert : forall inp s v, SCFGg inp s -> SCFGg inp (set_insert s v).

@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require I
   RefDeflSlow6 RefDeflSafeF RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 RefDeflSafeI6 RefDeflSafeL1 RefDeflSafeL2
   RefDeflSafeL5 RefDeflSafeLF.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzDA Require Import Br_qzd QZ_Arm AI_Gen AI_Lf AI_Lv AI_Sg.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_QZ_Lz () := KReplay.lz_vm "##H;I99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=d!s3%_state00C!t/f?FlushBlockModel:k_bi_flushI47Corelib4Init9Datatypes4prod00!sF,7Numbers7BinNums1Z!tkg4GzDA5QZ_Lz2FZK!t\<bool01!t>p8keeps_!tD45Logic2eq01I!t^A0I!s`;!w}h5Trees8!wq'C56Stdlib6ZArith6BinInt1Z3eqb!sC=ltbC!zcs<cs_avail_out!t+t7ds_strm!t#g6ZIface6wrap32!tyt:ds_pendingK!|8?1K!|vA1!tht;!vc%star!whu;set!un'!t't8set!xnl!t$0?!u,-!zx$!|C<add!tLt>!yB,!|Ex>cset!}M~!t-%tota!~Uzcs_emit!~Un9arr_slice!x<~g_buf!#4Zr64!#7[w!x+,!{a<sub!vKxblock_!#4>xBds_match!{e%abl!x_u?!t2+length!yhyrev!t-{<ds_lookahea!#54g!#@-$=tr!#@-$_bits!s~g9!u+&Lz=!t#%!|v&".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -247,10 +249,7 @@ Qed.
 
 Lemma FZ_flush_pending : forall s, FZ (flush_pending s) = FZ s.
 Proof.
-  intros s. unfold flush_pending. cbv zeta. unfold tr_flush_bits.
-  pose proof (k_bi_flush FZ true true keeps_FZ eq_refl s) as K.
-  set (b := bi_flush s) in *. clearbody b. unfold FZ in *.
-  destruct (_ =? 0); [exact K|]. dsred. destruct (_ =? 0); dsred; exact K.
+  ltac2:(KReplay.run1z (kr_t_QZ_Lz ()) [] "##F}p%1p%2p'2g0000S10g001Qg0030S11Q!s%-g003PS12Q12O2S13!s-&4!s-&5!s-&6!s-&7g003nS18g005>S19Q19g005^g0074g007NS1:Q19O2f0O7g007nS1;Q17Q!sZ$8HS1<f0O1O1Q18!s/$3Q1<f!s6$0g009[S1=Q1:Q12g00:8S1>g00:US1?g00<3S1@!se%S1Ag00=LS1Bg00>^S1C!s?'DO2Q1AQ1Dn010!s#$2!u}%Eg00@:S1FO2S1G!t4$:Q!tl$g00@XS1HQ!u`$Q1HQ!uq$!s/$4!s/'3!s/'2!tl%A8S1I!si$0f0f2!s0%Q1=Q1Cg00BUS1Jg00D2S1Kg00ELS1Lf2g00FmS1Mg00GJS1Nf2O1!uf%Q1>Q1?Q1@f2!u>%OQ1BQ1C!s5'PO2Q1OQ1P!uM3QO!wb$Rg00HjS1Sg00JJS1Tg00KjS1U!sy&g00MCS1V!u3%NXS1W!tK%!tR&QO4O2S1Xg00P8S1YQ!ts$QJS1ZQ1X!sH%2O1O2S1[g00RhS1\!u#$[!sB'!tU$]Q1\Q1CQ1]!s=+S1^O1Q1FO2Q1LQ1^!s1&^!u?-101!uM01S1_!u%$SES1`Q1_O1O4g00TeS1a!s5,VIS1b!s5,WjS1c!s5,YJS1d!s5&Q!xKOQ1If4O1Q1`f4!sc%a!s/'b!s/'c!s/'d!s/%S1eO3!xv%=!uy%!{<%!xI11!x:%f!xI&!s5&gO2Q1fQ1g!xI3hO2!vK&!zj,!u@S!z`'!wB$JQ1KQ1Lf3Q1MQ1Nf3!tq53!tb%i!tq&!s5&jO2Q1iQ1j!tq3kO2O2Q1SQ1TQ!z&%!sz$V!sz$W!s3%!t6&k!yx%lQ!ys$Q1ZQ1l!s>%!yn$Q!yf&!s:+2!s:&C!se'!yb$m!v0&m!yU1S1n!wx$Q1n!wy&!s0+b!s0+c!s0+d!s0+!y-R5!y-%5!y-'!s/&b!s/'c!s/'d!s/%!y'$3!x%[!wy+R!w%$[!vB'X!}&-!vB&2!|~-o!vB$S1p!v1&p!v1+p!v1+p!v1+p!v1+!s0&eO3e!u&]o!tC&o!tC+o!tC+o!tC+o!tC+o!tC,i201bn0112001!xF%i212b0pB2121!{g_!#7?$!{h,1!{h&!}[$h!{'41!{'/!s3$!sQ+!{'$q!{'-q!si'1O2S1r!wj'r!t$+O2S1s!#5n&s!s=+S1tO!#5n,t!s1&t!{?3u!vo&u!vo+u!vo+u!vo+u!vo+!s0&!{?R!|r$`!~N$!{?$!s/&b!s/'c!s/'d!s/%O3e!wp-001!wj18!w='Gf0!wH90!wH&0O1Q1E!wH40!wH/!s3$!sQ+!wH$v!wH-v!si'!wH$w!wH'w!t$+O2S1x!wH'x!s=+S1y!wH/y!s1&y!#:8>O1Q18f2O1O3e!ui$0i221K!s1$2!ut4=!#6]1g00ZhS1z!#@;&{O1S1|!#6j$Q!s='O1S1}O2Q1|Q1}!#6o2~!ts&!sR$!vx8!sB+MQ1N!s{+S20Q1~!w,2{!w%+!sN+Q!sN%4O2S21!w&,2!uo$~!w&&2!#7T&22!s='2O2S23!w&&23!s=+S24!w&-24!s1%24!w&E0O1O3S25eQ25eQ!#Du,\@!#Dr1ei231spB0123o").
 Qed.
 
 Lemma fbo_facts : forall s last,

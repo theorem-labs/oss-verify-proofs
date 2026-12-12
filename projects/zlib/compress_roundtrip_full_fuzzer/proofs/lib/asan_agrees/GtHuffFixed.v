@@ -11,8 +11,8 @@
     TRUST BOUNDARY: pure Gallina, image-independent. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  Q6HuffResidue ZReproQ6S GtLenFastLeg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Q6HuffResidue asan_agrees.ZReproQ6S asan_agrees.GtLenFastLeg.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

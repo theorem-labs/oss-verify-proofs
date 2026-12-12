@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec R
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.U Require Import Printf_lib F_memset F_memcpy F_fwritex F_pop_arg F_printf_iface.
 Import ListNotations.
 Import ITree.Exc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_Bridge () := KReplay.lz_vm "##TOI47Corelib7Numbers7BinNums1Z00I45stdpp9bitvector;definitions2bv00K!sg=N02!sD=8positive!sKI3!tw,4Init9Datatypes4list00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only3Lib5Cells4cell00!tF<6option00C!u5,Classes9MorphismsMtrans_co_eq_inv_impl_m!sE&C!t&15Logic3iff!sy5?Relation!s6&>iff_Tran!v>%I!sp72ex!u64!t2&and00C:!vQh5GzFPU1P9F_fwritex5wfile!t,r:Printf_lib2zb!t'j4GzFP3Lib4Step8rw_cells!t+s5Image5usegsC56Stdlib6ZArith6BinInt1Z3add!|\>Z!|7I1!yR,5Lists7ListDef3mapI!wYo6Bridge2GC!|9&C9!t+u4c_of!{D:q00!vk<6of_nat!x7t!~y$:!y;$_size!t/o4Spec6Prelim7zlengthC!wxv3GPI6SN_CAP!vx9or!vx>2le!xWj1U!#393!#5N3>!#6I'_Prop?ex_iff!#6@5!sW:@and!sX1!zcv8!u3$_to!#8Y>Freflexive_proper_proxy!sY?I!sY,!sc0!s\7!#8o2=iff_R!s\'!wxl!#7+1!#<cl!#7#1!#=dm!#6z-!#>cr!~h/!t&i!~c8!x+k>F_p!x-%iface!~c&!zA??eq!zm1!#82x!|IAN!{-+_partial_app!~c>!sa,:respectful!|BE8symmetr!|mKS!sU%ic!#7LxSt!{vs!t/0;!t''!wDB<PER!w2>!v83?Equivalence_PER!#FJEeq_e!s[,!tZ?@!#6C2!#Hm;3nat!#Hj@J!sr,eq_dom!#6c+!u&E<eq!#6\,!sUH!yD~ge2GC!#4:t!t00=!t,,!yG0!#>w,8eq_ind_r!v/E;!w2'it!#3Zw7c_to_of!#Avz7SINK_sn!#7Az!t-'".
 Open Scope Z_scope.
 Open Scope mspec_scope.
 
@@ -57,9 +59,7 @@ Proof. intros. unfold GFw.wfile, wfile. rewrite <- !rw_cells_to. reflexivity. Qe
 Lemma sink_to : forall Fp fl0 j1 j2 lbfw frest B TOP m o,
   GPI.SINK_sn Fp fl0 j1 j2 lbfw (map c_of frest) B TOP m o <-> SINK_sn Fp fl0 j1 j2 lbfw frest B TOP m o.
 Proof.
-  intros. unfold GPI.SINK_sn, SINK_sn.
-  setoid_rewrite wfile_to. setoid_rewrite <- rw_cells_to. setoid_rewrite <- cells_size_to.
-  rewrite c_to_of. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Bridge ()) [] "##DJp%1p%2p'2g0000S10g000NS11g0011S12g001OS13Q!s%$g0024S14O1O1S15O1S16!s2%7g002YS18Q17O1S19Q19Q11Q12Q!sc'Q!sR%!s$%S1:Q18g0039S1;O1Q10!s%$:g004Q!sk$pB1000Q18Q10O1g0053S1<p-0g005mS1=g006FS1>g0077S1?!tA$9g007QS1@g007lf2f:f9f8f7f6f4g009KS1Af1O1f0O9S1BQ!sO$:hg00<FS1Cf2g00=bS1Df:g00>?S1E!ur+>]S1F!s4$FQ15!uC,O1S1GO2S1Hg00?BS1IQ1;g00?^S1Jg00A<S1Kf5O4S1LO4S1M!tD%BUS1NQ!w:$BoS1Og00COQ1LO1S1PO1S1QQ!tK'Q!tF,3Q!wF%!tK/RO3S1SQ1@Q!sw$Q1Dg00E0S1TQ10f1O2Q1TQ17f0O2S1UO2g00FPS1VO3!tX%GoS1Wg00HIS1XQ1Df4Q1VO2f:O2Q!s7%:!tY-!t\/F!t\4O1S1YO2f4O2S1ZO2!td$Xf3!ss&f3f4O2O2S1[!s,%\O2S1]O2S1^O2i204junkpB0120S1_O2Q!xG'!ty%HeS1`!xE1Q!x@/aQ1^O2!sf'bO2S1cg00J>S1d!sk$_Q1b!y=%JoS1eQ1BQ1ag00Ka!s|<Q1^Q1^g00M>S1fp-0Q!z;$N1S1g!s4,gS1hO3S1iQ1^O4O6!tR%O4!u7/Q!u23g00OWS1j!t9,@g00PnS1kg00RGS1lf2Q1Hf5O4!xN-Og00S^S1mf!zE$Q1R!x9$!xm/U:S1n!xm+n!xm+o!xm$VUS1p!sZ&WQ!xc+p!xc'!x#$!wh$!s$%!uC&2S1qQ1qg00X4S1r!us$qO2S1sQ!}Q$Q1=Q1>Q1c!uk1a!s+$kQ1C!uC$Q1IQ1J!|2%X`S1tQ!{~%uO4S1vQ!x|%w!x4,xO2S1yQ!x/&bQ1x!x/%Z9S1zp-0!s%%i211BpB1121!wX%[4S1{!sB%!tf$=O4S1|!tY$e!tb$!x9&Q1iQ1aO4S1}!xX$w!sF$MQ1vg00[[S1~!xS+\F!s<%]6!uB,LO4g00^W!s80O6Q1]!s%$!t3/]O4O6O;!y0,q!s%$!v[2y!v[7v!xl/Q1mQ1uO1S20O1S2!xn%S22Q!|\$23O2S24!v^+25O2!v['xQ25!s/$!vV,!vQ+Q!v;0}Q1wQ24!sPCv!uX1vO4Q1]Q23!sC$SQ22g00`7!u,$N!#7o&``!s61aR!s0$O3Q1QQ21g00bCg00c0S26Q10i221n!tJ$2Q1{Q!s:$Q1NQ26O1!sl'O4S27Q1g!sD%!sS&27g00cO!sX,!t>&dF!sZ&O3!vk$PQ20Q1~!sN$!s}%g00e5!t/%20g00edQ1L!s=$gF!s0$O6O7Q1R!s%$r!t+$RO2O9Q1\!s%$!v1/\!xc%!xe6g00hhQ18Q1;O1f4!s0'!s_$!#3:03f;!#3<'5Q1Af2!#35'!|f&3Q1Df;Q1GO2S28f1!#350Q1mf1!#307Q!#8r$2O2Q1UO2Q!#8c%!~t,5!#8Y$;!#8Y';Q1YO2f5O2S29!#8-'4!sH&f4f5O2O2S2:!#3D4!uMBj!uM3lf3Q28f6!uC56!uC:n!uC+oO2Q!#5935!#59$;O2Q!u2$!ts7O2i231l!s5$3g00iF!x;'hQ1qO4!#4l'Q1t!s2$;!s5$Kf4O4S2;!~l$j4f4!y;$:O:O:!#3B$kP!#8E'5Q2;f3f2f1f0O:g00m0!sB,f4!sA,O2ei241o!t[$4i251m!s1$5i263TOP!s3$!#9`$1i275frest!s5$7i284lbfw!s4$8i292j!uY%9i2:2j1!s2$:i2;3fl0!s3$;i2<2Fp!s2$<o").
 Qed.
 
 Lemma ssp_to : forall m c, GLa.ssp_cells m c <-> ssp_cells m c.

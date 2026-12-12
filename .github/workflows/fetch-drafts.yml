@@ -15,6 +15,9 @@
 # GitHub keeps each artifact for the days of the input retention-days. pr.yml and release-check.yml give none, which is
 # 1 day. publish-gate.yml gives 1 for publish.yml and 30 for platform-release.yml, whose fetch job reads these
 # artifacts after its wait job, and a re-run of that wait job can come days later.
+# The fetch job stops after the minutes of the input minutes, and after 45 minutes when the input is empty.
+# publish-gate.yml gives its own input minutes' key drafts when its caller sets that input (20 in candidate.yml's
+# call); the other callers give none.
 # Its input `prefix` is the first word of each artifact's name, <prefix>-<run>-<file>-<attempt>: `drafts`, the
 # default, for every caller but pr.yml's archive-drafts, which passes `archive` (the binary archives that pr.yml's
 # archive_check reads), so that the two matrices of one pr.yml run never write one artifact name.
@@ -34,11 +37,18 @@ on:
         description: the days GitHub keeps each artifact of this leg (1 by default; publish-gate.yml gives 30 for platform-release.yml)
         type: number
         default: 1
+      minutes:
+        description: the fetch job's timeout in minutes, a whole number; empty, the default, is 45 (publish-gate.yml gives the key drafts of its own input minutes when that input is set, 20 in candidate.yml's call)
+        type: string
+        default: ""
       prefix:
         description: the first word of each artifact's name, drafts (the default) or archive (pr.yml's archive-drafts)
         type: string
         required: false
         default: drafts
+# No job reads or writes the Actions cache (rule 9 of the CI rules of OSSV-276; tools/oft/tests/test_cache_mode.py),
+# whatever the calling workflow sets.
+cache-mode: none
 defaults:
   run:
     shell: bash
@@ -46,7 +56,13 @@ defaults:
 jobs:
   fetch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # the larger of 45 and this job's longest finished run over the 7 days 2026-11-27 to 2026-12-03, in the legs of
+    # every caller (pr.yml's fetch-drafts and archive-drafts, release-check.yml's fetch-drafts, publish-gate.yml's
+    # drafts), 4.72 min (run 46439098816), rounded up to the next 5 (R9 of Dispatch issue OSSV-1099, its table
+    # r9-ceilings-md); over 1.5 times its 0.2 min in platform-release.yml's measured times (R3 of Dispatch issue
+    # OSSV-1072)
+    # With the input minutes set, its value instead (the header)
+    timeout-minutes: ${{ fromJSON(inputs.minutes || '45') }}
     steps:
       - name: this job's draft files, each by the tag its pin names, checked against its SHA-256
         id: fetch
@@ -86,7 +102,7 @@ jobs:
             printf '%s  %s\n' "$sha" "$file" >> "$RUNNER_TEMP/pins.sha256"
             # Named by prefix, run, archive and attempt, from characters upload-artifact accepts. A full re-run uploads
             # its own; a re-run of failed jobs runs only the legs that failed: place-drafts and pr.yml's archive_check
-            # match any attempt, and pr.yml's check job takes only this attempt's (its draft_ids job).
+            # match any attempt, and pr.yml's check job takes the one its leg's log names (its draft_ids job).
             name="$prefix-$GITHUB_RUN_ID-$file-$GITHUB_RUN_ATTEMPT"
             [[ "$name" =~ ^(drafts|archive)-[0-9]+-([a-z0-9][a-z0-9_-]*-(bin|src|port)\.tar\.zst|[a-z0-9][a-z0-9_-]*-src\.MANIFEST\.tsv|recipe(-[0-9]+)?\.tar\.zst)-[0-9]+$ ]] || { echo "::error::not an artifact name: '$name'"; exit 1; }
             printf '%s %s\n' "$file" "$name" >> "$RUNNER_TEMP/names.txt"

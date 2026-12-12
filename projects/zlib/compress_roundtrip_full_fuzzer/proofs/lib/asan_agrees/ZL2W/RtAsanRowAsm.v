@@ -10,7 +10,7 @@ From Stdlib Require Import NArith List QArith.
 Require LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
 Require LinuxProcessSemantics.EquivalenceDefinition.HaltsAllowed.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_asan.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Rnd.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Rnd.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.A5EndA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtFuzzJAXA5.
@@ -28,8 +28,8 @@ End ZlibCompressRoundtripFullFuzzerHaltsAsanExits.
 (* one RunRnd: A5EndA's row holds at every one, and its conclusion names none *)
 Module RndAsanRow.
   Import stdpp.bitvector.bitvector.
-  Definition rnd : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Rnd.RunRnd :=
-    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Rnd.mkRunRnd
+  Definition rnd : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Rnd.RunRnd :=
+    OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Rnd.mkRunRnd
       (LinuxProcessSemantics.LinuxProcessSem.StackLayout.mkDraw (Z_to_bv 128 0) (Z_to_bv 64 0)
          LinuxProcessSemantics.LinuxProcessSem.Vdso.vdso_draw_keep)
       (Z_to_bv 64 0)

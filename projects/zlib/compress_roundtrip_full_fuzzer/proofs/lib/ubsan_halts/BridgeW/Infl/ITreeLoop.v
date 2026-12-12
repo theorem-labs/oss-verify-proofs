@@ -12,7 +12,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require Import Inftrees. From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.BridgeM.ItZ Require Import InftreesCoverage. From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.BridgeM.ItZ Require Import ItDefs ItGen ItMath ItSort ItSimPre ItSim1 ItSim2 ItShape ItCover.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require InflateState.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Base Inftrees Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.Inflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.BridgeM Require Import IRelArr IRelInfl.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.BridgeW.Infl Require Import IInv ITreePre ITreeStep.
 Import ListNotations.

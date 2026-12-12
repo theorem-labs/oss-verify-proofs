@@ -43,6 +43,10 @@ Generated from `PROVENANCE.yaml` beside this file. The build files are in `recip
 
 The proof files of this entry point were made from final-anthropic-opensource-formal-verification-proofs-package-2026-10-21 (sha256 4c6c152f61ce538e439b9d2adef439f4dbe1a2d446767d84ac7c3946d7c6687a), libraries/coturn/proofs/submission-1, libraries/boost-beast/proofs/submission-1, libraries/leptonica/proofs/submission-1, libraries/jsoncons/proofs/submission-5, libraries/zstd/proofs/submission-1, libraries/cgif/proofs/submission-2 and libraries/brotli/proofs/submission-1 and are under Apache-2.0 OR MIT, at the recipient's option: the licence texts and the notice are `LICENSES/anthropic-proofs-LICENSE`, `LICENSES/anthropic-proofs-LICENSE-MIT` and `LICENSES/anthropic-proofs-NOTICE` in the repository's top directory; each changed file carries one line under its licence header saying so. The proofs of asan_agrees and asan_ubsan_agrees were written in this repository: they restate the package's theorems at the 2 GiB budget, through lib/RefLim.v.
 
+Where the library comes from:
+
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `cgif/cgif_rgb_fuzzer` (`projects/cgif/cgif_rgb_fuzzer/proofs/`) and `yajl-ruby/json_fuzzer` (`projects/yajl-ruby/json_fuzzer/proofs/`). Files of `lib/` whose licence lines name a file of each of these fuzz targets in some other way than that: `bzip2/bzip2_compress_target` (`projects/bzip2/bzip2_compress_target/proofs/`), `jsoncons/fuzz_json_cursor` (`projects/jsoncons/fuzz_json_cursor/proofs/`) and `openssl/pem` (`projects/openssl/pem/proofs/`).
+
 ## Compiler and linker flags
 
 As written in the recipe; a library's own build system adds its flags after these (e.g. CMake Release appends -O3 -DNDEBUG), see the pin and recipes.sh.

@@ -3,6 +3,8 @@
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import Malloc MI_Arith.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_MI_Cnt () := KReplay.lz_vm "##+hK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only4Spec6MI_Cnt5stc_f!t0~t6zrangeK!uY?1!sD@2!sD=8positive!si?!sK,3".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -47,7 +49,8 @@ Lemma size_to_class_k n : size_to_class n = stc_k (Z.shiftr (n + IB - 1) 4).
 Proof. reflexivity. Qed.
 
 Definition stc_f (k : Z) : bool := let sc := stc_k k in (0 <=? sc) && (sc <? 48) && (k + 1 <=? size_class sc).
-Lemma stc_ok_b_true : forallb stc_f (zrange 0 8191) = true. Proof. vm_compute. reflexivity. Qed.
+Lemma stc_ok_b_true : forallb stc_f (zrange 0 8191) = true. Proof. ltac2:(KReplay.run1z (kr_t_MI_Cnt ()) [] "##$bp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002^g004@g005cg006Ag006_S12Q!s%Cg007DO1!s$<2O3Q11O3do").
+Qed.
 
 Lemma size_to_class_ok n : 0 <= n < MMAP_THRESHOLD ->
   0 <= size_to_class n < 48 /\ n + IB <= UNIT * size_class (size_to_class n).

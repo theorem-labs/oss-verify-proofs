@@ -5,7 +5,7 @@
     ZL2W/RtPlainNil's RTM131 (Z2HaltsPlain.rt_model at 1.3.1). *)
 
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require RtLoop Z2IH17 Z2Glue14 RtMSpec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtLoop ubsan_halts.ZL2.Z2IH17 ubsan_halts.ZL2.Z2Glue14 ubsan_halts.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtWireHarn.
 Local Open Scope Z_scope.
 

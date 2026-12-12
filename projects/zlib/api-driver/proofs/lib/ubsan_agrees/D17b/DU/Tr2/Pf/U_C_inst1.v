@@ -115,6 +115,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Tr2.Pf.ArmI Requi
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Tr2.Pf Require U_S02_R_proof.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Tr2.Pf Require U_V1_HEAD_proof U_V2_SUB0_proof U_V4_SUB14_proof U_V5_SUB5_proof.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Tr2.Seg Require U_V3_SUB23_proof U_V6_SUB6_proof.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_U_C_inst1 () := KReplay.lz_vm "##VzK=9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees4D17b2DU3Tr22Pf9U_C_inst18ZiStmtDU8zi_libDU01C!t/o6ZiRepU8srep_infC;!t']2Zi8ZiInit2U:init2_U_ok!t~p>RF_malloc_spec<r!s3-!t7p<RF_free!t$$@r!s1+_proo!vEc6ZiApiU7prime_U!stb:ZiGetDictU9getdict!szd7ZiMarkU6mark_UC<!vyd8!vy'@target_run!s6$UC:!t'Z7DslSpec:ZArmsModel3ZSD!svrI!}#rd!}#,def!t'rtRepU4trep!t#w3tf!s~rInstU16AMP!#30r!t%&8ARM00!t'~01!t'~02!t'~03!t'~04!t'~05!t'~06!t'~07!t'~08!t'~09!t'~1!}X~M1!}X~M1!}X~M1!}X~M1!}X~M1!}X~M1!}X~M1!}X~M1!}X~M1!}X~M2!}X~M2!}X~M2!}X~M2!}X~M2!}X~M2!}X~M2!}X~M2!}X{6FRR!t%z7HCHK!v2{HSNAP_ok".
 (* edition 4: pin the short module names of edition 3 to the libraries edition 3 used (round c6) *)
 Module ZdRepU := OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Zd.ZdRepU.
 Module ZdLawsU := OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DU.Zd.ZdLawsU.
@@ -263,10 +265,8 @@ Section InstU1.
   (** the K_INF serializer (edition 3):          's U_serinfT at the instance *)
   Lemma ZI_ok : ZiStmtDU.zi_libDU ZiRepU.srep_inf.
   Proof.
-    constructor;
-      first [ eapply ZiInit2U.init2_U_ok | eapply ZiApiU.prime_U | eapply ZiGetDictU.getdict_U | eapply ZiMarkU.mark_U ];
-      first [ exact RF_malloc_spec.rmalloc_spec | exact RF_free_spec.rfree_spec_proof ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_U_C_inst1 ()) [] "##$%g0000p,2rcg001Qg002n!s5'4A!s0$O1g005j!s2&O3g007U!s@,8c!s2,:7!sL'6o").
+Qed.
   Lemma SER_INF_ok : @ser_stmtP rc LRI hpP K_INF (ser_inf_streamf ZSI).
   Proof. exact (U_serinfT.ser_inf_U ZdRepU.srep_def ZiRepU.srep_inf ZtRepU.trep ZtRepU.tfp SREP_LAWS_ok ZiLawsU.srep_inf_zs_ok ZI_ok). Qed.
 
@@ -462,8 +462,6 @@ Section InstU1.
   (** THE TOP of stage 1 (UBSan): target_run at the concrete instance; leaves = the open arm rows (edition 4) *)
   Theorem target_run_instU1 : ptarget_run_stmtx (runDP z_stepD_allP zkillD_defP zkillD_infP ZSD ZSI).
   Proof.
-    eapply (U_C_inst.target_run_instU ZSD ZSI ZdRepU.srep_def ZiRepU.srep_inf ZtRepU.trep ZtRepU.tfp).
-    all: first [ exact AMP_ok | exact HCHK_ok | exact HSNAP_ok | exact FRR_ok
-               | exact ARM00_ok | exact ARM25_ok | exact ARM05_ok | exact ARM06_ok | exact ARM07_ok | exact ARM11_ok | exact ARM12_ok | exact ARM13_ok | exact ARM26_ok | exact ARM27_ok | exact ARM03_ok | exact ARM08_ok | exact ARM09_ok | exact ARM10_ok | exact ARM18_ok | exact ARM20_ok | exact ARM24_ok | exact ARM01_ok | exact ARM02_ok | exact ARM04_ok | exact ARM14_ok | exact ARM15_ok | exact ARM16_ok | exact ARM17_ok | exact ARM19_ok | exact ARM21_ok | exact ARM22_ok | exact ARM23_ok | eassumption ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_U_C_inst1 ()) [] "##%Bg00;Ep,2rcg00<bg00>2g00?Bg001Qg00@_g00B8g00CPg00Dkg00FHg00Geg00IBg00J_g00L<g00MYg00O6g00PSg00R0g00SMg00Tjg00VGg00Wdg00YAg00Z^g00\;g00]Xg00_5g00`Rg00aog00cLg00dig00fFg00gcg00i@g00j]g00l:g00mWg00o2g010NOWo").
+Qed.
 End InstU1.

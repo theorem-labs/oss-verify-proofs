@@ -4,7 +4,7 @@
 
 From Stdlib Require Import ZArith Lia List Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZChecksum ZProg ZIface DeflateState Trees DeflateLz.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DTotShiftK OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DTotShiftT.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.DTotShiftK OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.DTotShiftT.
 Import ListNotations.
 
 Local Open Scope Z_scope.

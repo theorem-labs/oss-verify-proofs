@@ -20,6 +20,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzR Re
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainE0.GzR Require PGetc.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainE0.GzRU Require PUngetc PGets.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_GzOblRead () := KReplay.lz_vm "##e&C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only7PlainE03GzI6ILight=iinit2_spec_LI9!t6h6GzInst4GzSt3GSt00C!t#u4gptr!v7r!t-&9GzModelsL3GDS!v3q5GzEnv3gcl!v4l3GzD9DrvGzDefs5ggops!v7~!v7&IS!t2~!t2$;gm_strerro!xW~!xW%:gm_d_!{r$!t9~!t9$<!t9$deflate!uN~!uN-reset!wu~!wu+d_param!z=~!z=%8!t:$end!v^~!v^+i!y-~!y-2i_in!y-~!y-1i!y-~!y--8!t9$end!#8Su5gaddrC!#7Hu4genv!t#w6gfram!xO~!xO%5gm_xsK!#9XkH<GzStackTable:gz_xcallee02!#@+u7IBridge>!#@,-ok!vS~!vS+cs!xdtMem=g_m!sH%specI47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and!sA:2eq!s@49Datatypes4bool00C56Stdlib6ZArith6BinInt1Z3lebK!scA1!sc<2le!sB<6leb_le!vlj7M!s9$P=R!s/%_iface=RMALLOC_STACK!{Tj2Gz;GzContracts9gz_!{Q&;K!wF;1!#31v9g_mem_i!#47x5g_stk!t$w;g_stack_sep!#6Ax_perm!u1zown_write!u1{ush!x>zpo!w6x=g_frame_trans!t0w<!t0'mono!u9~e_above!u9zheap_below!t/w:!t/&img!t,w8g_lo!t'{:g_sp_bou!#D4r!t,%7g_relr!yPk4Spec5Monad1M!#<G;3sum!#TrnI9IInstance;g!#K:%_of!t/j2Gz5GzOps7g!#?o$K!#?L;1K!#@,>2!sD=8positive!sKI3!#?z<add!vwmR;GzReadCalls;!#E$,!t1kLib5Image5pseg!#R[~delsL6gm_zri!#Nv~!#Nv+tin!t7~!t7$9!t7%out!#RT~!#RT'blocks".
 Open Scope Z_scope.
 
 Section Img.
@@ -137,8 +139,7 @@ Proof. eapply PDecomp.gz_decomp_ok. all: first [gm_r14 | exact gm_availD]. Qed.
 Lemma gm_iinit2L : GzReadCalls.iinit2_spec psegs gops (gm_xs XInflateInit2_) gaddr gm_zri gm_i_tin gm_i_tout
                      gm_iblocks genv gframe.
 Proof.
-  unfold gm_zri. eapply ILight.iinit2_spec_L.
-  eapply IBridge.iinit2_spec_ok with (cstack_of := gm_cs). all: gm_r14.
+  ltac2:(KReplay.run1z_chk (kr_t_GzOblRead ()) [] "##6^p%1p'2g0000g001XS10g0031S11g004IS12g005mS13g007Gp,4CE__Q!s=$8bS14g00:FS15p,9vsnprintfg00<2S16!sT&O1g00=]S17g00?JS18g00A5S19g00BaS1:!sO/DJS1;!s7/F5S1<!s7/GbS1=g00IMS1>!s?+O>S1?g00K6S1@g00LO!sA&p,4RN__O2S1Ag00MhS1Bg00OCS1Cg00PiS1D!s~$RNQ10Q11Q12Q13Q!st$T8S1EQ1@Q1AQ1BQ1CQ!sS&U^!t,1!s[$1Q!v#1Q!uz-Q17Q18Q19Q!uf-Q!ua-Q!u\-Q1=Q!uR-Q1Eg00W@S1FQ1Fg00W^g00X9S1Gg00XSS1Hg00Y3S1If1f0O2g00YPS1JO3g00Z0S1Kf2f1O2pB1000S1LQ1K!sP%Q1GQ1HQ1I!sG%Q1JO3S1M!sO%Q1MQ1Kf3f2!sa'g00ZL!s`%f1n20010!s#$12!s-%0i201mpB0120i211n!s1$1S1NQ!u2$Q1LpB1120!s+$1S1Of!sz$lS1P!u\%\WS1Q!w%$^9S1R!tk$JO2S1S!ty+Q!sR$Q1QO!u$'dO3i221HpB2122OAg00^S!xn3g00`1!s;6aK!s;6bk!s;6dF!s;6ef!s;6gA!s;6h[g00j=g00k^g00m@!sJ6na!s;510!sP611]!s;63<!s;3Q1Rg014XS1TQ10g015l!zg$FO2!sX$6K!{\%g017lQ!sK$O1!{l'1Q1?O5O3!sP$9DQ1Kg019_S1Ug01:=S1VQ!s%4g01:bO1!s$'S1W!s/'X!|N'O2!sp%;GQ1UQ1W!{H$!x>&S1Y!sM/NQ1Of0Q!sb,Q!xw0!sy0!xw%!xr%!s`,Y!s`9Y!s`;O4OLO:g01;dg01=G!~s-4!~v%!sw,@g01>^g01@Eg01Ang01CX!#32$O?eo").
 Qed.
 
 (** ... and in the S form zlib 1.4's gz_look takes (the same statement under one more premise, [S mod 8 = 0]). *)

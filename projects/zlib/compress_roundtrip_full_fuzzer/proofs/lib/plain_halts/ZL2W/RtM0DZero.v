@@ -10,8 +10,8 @@
     array fields (zarr = Z -> Z). *)
 
 From Stdlib Require Import ZArith List Lia Bool FunctionalExtensionality.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Deflate RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Deflate asan_agrees.Z.RefDeflSafeI5b.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts Require RtGzK.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch Require Import DMatchDefs DMatchDefsG.
@@ -24,7 +24,7 @@ Module RDf := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_hal
 Module MGz := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch.MEntryGz.
 Module MGg := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch.MEntryG.
 Module RK := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.
-Module SI5b := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI5b.
+Module SI5b := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI5b.
 
 (** zero malloc junk *)
 Definition G0 : N -> Z -> Z := fun _ _ => 0.
@@ -96,7 +96,7 @@ Qed.
 Section Zero.
 Variables (wrap lv sg : Z).
 
-Let s0 : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.DeflateState.deflate_state := MGg.dinitG G0 wrap 15 8 lv sg.
+Let s0 : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateState.deflate_state := MGg.dinitG G0 wrap 15 8 lv sg.
 
 Lemma nn_in_0 : forall n off i, MGz.nn_in n (DeflateState.arr_u16_of (fun _ => 0) off 4 n) i = 0.
 Proof.
@@ -192,12 +192,12 @@ Proof.
   { change (RK.jk_win (MGz.jk_of s0)) with (fun i => arr_get (DeflateState.ds_window s0) i).
     apply functional_extensionality. intros i.
     cbv beta iota delta [s0 MGg.dinitG SI5b.dFg G0 DeflateState.ds_window RB.zzero RB.zconst].
-    unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.blk_bytes. rewrite arr_get_init. reflexivity. }
+    unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.blk_bytes. rewrite arr_get_init. reflexivity. }
   assert (Ep : RK.jk_prev (MGz.jk_of s0) = RB.zzero).
   { change (RK.jk_prev (MGz.jk_of s0)) with (fun i => arr_get (DeflateState.ds_prev s0) i).
     apply functional_extensionality. intros i.
     cbv beta iota delta [s0 MGg.dinitG SI5b.dFg G0 DeflateState.ds_prev RB.zzero RB.zconst].
-    unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.Deflate.blk_ush. rewrite arr_get_init. reflexivity. }
+    unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.Deflate.blk_ush. rewrite arr_get_init. reflexivity. }
   assert (Epm : RK.jk_pm (MGz.jk_of s0) = 0).
   { change (RK.jk_pm (MGz.jk_of s0)) with (DeflateState.ds_prev_match s0).
     cbv beta iota delta [s0 MGg.dinitG SI5b.dFg G0 DeflateState.ds_prev_match]. reflexivity. }

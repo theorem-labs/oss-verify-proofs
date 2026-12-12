@@ -8,18 +8,18 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits BwStream ZBitsIn InflateFast Inflate.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZRepro OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZReproL0E OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZReproL0C OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZReproQ6I OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Q6AsmSupport OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GtInfTotal.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W2Stream.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZReproQ6A OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZReproQ6W.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.Inflate.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZReproL0E OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZReproL0C OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZReproQ6I OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Q6AsmSupport OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GtInfTotal.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W2Stream.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZReproQ6A OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZReproQ6W.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import J1Frame.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require RtGlueIface I3Init I3Top.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.I3bL1 Require Import
-  RtEntry Seg BsAsmW RtHeadZ RtTail RtTailOb RtRun RtInit J1Strict DecBytes RtTopZ.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Q6AsmSupport14 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZRepro14.                                    
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Import Inflate14.   (* [14] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtGlueIface asan_ubsan_agrees.ZL2.I3Init asan_ubsan_agrees.ZL2.I3Top.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  asan_ubsan_agrees.I3bL1.RtEntry asan_ubsan_agrees.I3bL1.Seg asan_ubsan_agrees.I3bL1.BsAsmW ubsan_agrees.I3bL1.RtHeadZ asan_ubsan_agrees.I3bL1.RtTail asan_ubsan_agrees.I3bL1.RtTailOb asan_ubsan_agrees.I3bL1.RtRun asan_ubsan_agrees.I3bL1.RtInit ubsan_agrees.I3bL1.J1Strict plain_halts.I3bL1.DecBytes asan_ubsan_agrees.I3bL1.RtTopZ.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Q6AsmSupport14 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro14.                                    
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Inflate14.   (* [14] *)
 
 Local Open Scope Z_scope.
 

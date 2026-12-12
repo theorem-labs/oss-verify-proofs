@@ -17,8 +17,8 @@
 
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout State Specs Run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import ITree Nodes Ceiling.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Monad MSafe Malloc KInv Prog Unforced.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.ITree asan_agrees.Lib.Nodes asan_agrees.Lib.Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Monad asan_agrees.Spec.MSafe asan_agrees.Spec.Malloc plain_halts.Spec.KInv plain_halts.Spec.Prog plain_halts.Spec.Unforced.
 Import ListNotations.
 Local Open Scope Z_scope.
 

@@ -7,8 +7,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateArms Inflate
   InflateInvW InflateInvCall HarnessFacts InflateIeq InflateIeqApi.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.GzI Require Import IRealS IRealSL IRepS IJunkRS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import J1Frame I3Init I4bRun RtLoop RtGlueIface RtGlueJ1 RtGlueIrun
-  Z2Inst Z2Glue Z2Junk Z2IHC Z2IH3a Z2BTStmt Z2BTCall.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame ubsan_halts.ZL2.I3Init ubsan_halts.ZL2.I4bRun plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface plain_halts.ZL2.RtGlueJ1 plain_halts.ZL2.RtGlueIrun
+  ubsan_halts.ZL2.Z2Inst ubsan_halts.ZL2.Z2Glue ubsan_halts.ZL2.Z2Junk ubsan_halts.ZL2.Z2IHC ubsan_halts.ZL2.Z2IH3a ubsan_halts.ZL2.Z2BTStmt ubsan_halts.ZL2.Z2BTCall.
 Import ListNotations.
 Local Open Scope Z_scope.
 

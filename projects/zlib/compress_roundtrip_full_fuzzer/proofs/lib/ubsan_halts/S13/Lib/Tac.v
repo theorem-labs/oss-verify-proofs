@@ -4,7 +4,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.S13.Lib Require Export PropExec MState Mem Cells Exec Step Frame Arr Image.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.S13.Lib Require Export StepDiet ExElim.   (* [comment removed for export] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export ubsan_halts.S13.Lib.StepDiet plain_halts.S13.Lib.ExElim.   (* [comment removed for export] *)
 From Ltac2 Require Ltac2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

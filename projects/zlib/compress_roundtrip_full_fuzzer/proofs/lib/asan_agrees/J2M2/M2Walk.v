@@ -9,15 +9,15 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwStep SwDrain SwPend
-  ZRTreeState ZREvSnap DfArm DfFast RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import
-  M2Ledger M2Pend M2Inv M2Open M2Small M2CallS M2CallF M2WalkS M2RunS M2RunF M2ShortW M2ShortF.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain plain_halts.SwPend
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.DfArm plain_halts.DfFast plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M2.M2Ledger plain_halts.J2M2.M2Pend plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2Open plain_halts.J2M2.M2Small asan_agrees.J2M2.M2CallS asan_agrees.J2M2.M2CallF asan_agrees.J2M2.M2WalkS asan_agrees.J2M2.M2RunS asan_agrees.J2M2.M2RunF asan_agrees.J2M2.M2ShortW asan_agrees.J2M2.M2ShortF.
 Import ListNotations.
 Local Open Scope Z_scope.
 

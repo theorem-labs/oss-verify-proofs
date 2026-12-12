@@ -602,7 +602,7 @@ Section CaseOk.
       rewrite (MUO (wa a) I), (MUO1 (wa a) I). apply MUN. rewrite EW. cbn [outside]. split; [exact H1| exact I]. }
     assert (WMMF : forall x, wview psegsS mM x <> None -> wview psegsS mF x <> None)
       by (intros x Hv; apply WMF, WMO, WMO1, WMN; exact Hv).
-    assert (FARM : forall a, 0 <= a < 2^64 -> RMalloc_iface.rclient_addr (LB ++ LBL) SPw a ->
+    assert (F_ARM : forall a, 0 <= a < 2^64 -> RMalloc_iface.rclient_addr (LB ++ LBL) SPw a ->
               ~ (p + 120 <= a < p + 124) -> ~ (p + 128 <= a < p + 136) ->
               ~ (DPSImg.PAEF_BLOCK + 8 <= a < DPSImg.PAEF_BLOCK + 12) -> ~ (EA <= a < EA + 4) ->
               mF (wa a) = m (wa a) /\ (wview psegsS m (wa a) <> None -> wview psegsS mF (wa a) <> None)).
@@ -622,7 +622,7 @@ Section CaseOk.
                                           (ex_intro _ k (conj Hk Hr))) as NX.
       unfold GzCallP.gz_xsys, SchedRepS.sched_fpS in NX.
       destruct (GzCallConcP.gzc_rheap_below st (LB ++ LBL) m k HR Hk) as (C0 & C1 & C2).
-      apply (FARM a ltac:(clear - Hr C0 C1 C2 AH; lia)); [| exact H1| exact H2|
+      apply (F_ARM a ltac:(clear - Hr C0 C1 C2 AH; lia)); [| exact H1| exact H2|
         intros Hw; apply NX; right; right; left; clear - Hw; lia| intros Hw; apply NX; right; left; exact Hw].
       right. right. exists k. split; [exact Hk| exact Hr]. }
     set (L' := LibBlkMap.bmap ((nb, (pp, n)) :: DState.d_blocks d) (KN :: LBL)).
@@ -713,7 +713,7 @@ Section CaseOk.
         split; [cbn [LibBlkMap.lbl_rel]; split; [reflexivity| split; [reflexivity| exact HL0]]|].
         split.
         { unfold PSpPres.rpres. intros a Ha Hc HX.
-          apply (FARM a Ha Hc).
+          apply (F_ARM a Ha Hc).
           - intros Hw. apply HX. cbv beta. left. unfold GzOpenS.gz_error_x. left. exact Hw.
           - intros Hw. apply HX. cbv beta. left. unfold GzOpenS.gz_error_x. right. left. exact Hw.
           - intros Hw. apply HX. cbv beta. right. unfold GzCallP.gz_xsys, SchedRepS.sched_fpS. right. right. left.
@@ -724,7 +724,7 @@ Section CaseOk.
           eapply SysCellsP.sys_cells_magree; [| | exact HSYS].
           2: { intros a Ha. exact Ha. }
           unfold DrvAgree.magree. intros a Ha Hs.
-          apply (FARM a Ha).
+          apply (F_ARM a Ha).
           - right. left. split; [unfold TrampSysStmt.PLAN_TAB, TrampSysStmt.SYS_END in Hs; clear - Hs; lia|].
             unfold RMalloc_iface.ralloc_static.
             try unfold RMallocRep.RLIBC; try unfold RMallocRep.RCTX; try unfold RMallocRep.RERRNO;
@@ -751,7 +751,7 @@ Section CaseOk.
                           mF (wa a) = m (wa a)).
           { intros a Hs Ht. pose proof (GzCallConcP.gzc_sched_apart_tsys a Hs) as NT. unfold GzCallP.gz_tsys in NT.
             pose proof (GzCallConcP.gzc_sched_below _ Hs) as SB.
-            apply (FARM a ltac:(clear - SB AH; lia)).
+            apply (F_ARM a ltac:(clear - SB AH; lia)).
             - right. left. unfold SchedRepS.sched_fpS, DPSImg.PAEF_BLOCK, DPSImg.PAEF_EXT in Hs. split; [clear - Hs; lia|].
               unfold RMalloc_iface.ralloc_static.
               try unfold RMallocRep.RLIBC; try unfold RMallocRep.RCTX; try unfold RMallocRep.RERRNO;

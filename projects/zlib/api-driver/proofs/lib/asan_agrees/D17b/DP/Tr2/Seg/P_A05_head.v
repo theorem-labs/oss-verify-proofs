@@ -29,6 +29,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Sp Require Import USpTa
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP.Tr2 Require Import PSpFrame.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP.Tr2.Sp Require Import P_aflag.   (*       's r2 P_aflag: u8_val / u8_pc / u8_pre *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import KitFacts VmRep.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_P_A05_head () := KReplay.lz_vm "##'?K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b2DP3Tr23Seg:P_A05_head:t5_G_chunk!ta,7Numbers7BinNums1Z01!sD@2!sD=8positive!sKI3!sKG1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -111,10 +113,14 @@ Definition t5_G (x : Z) : Z :=
                  18446744073709551615) 65535.
 Definition t5_G_chunk (s : Z) : bool :=
   zforallb 64 s (fun h => zforallb 256 0 (fun l => Z.eqb (t5_G (Z.lor (256 * h) l)) (t5_good l h))).
-Lemma t5_G_c0 : t5_G_chunk 0 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma t5_G_c1 : t5_G_chunk 64 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma t5_G_c2 : t5_G_chunk 128 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma t5_G_c3 : t5_G_chunk 192 = true. Proof. vm_compute. reflexivity. Qed.
+Lemma t5_G_c0 : t5_G_chunk 0 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A05_head ()) [] "###\p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003=O1Q11O3do").
+Qed.
+Lemma t5_G_c1 : t5_G_chunk 64 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A05_head ()) [] "##$-p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003[g0049S12Q!s%1g004^O1!s$1Q11O3do").
+Qed.
+Lemma t5_G_c2 : t5_G_chunk 128 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A05_head ()) [] "##$3p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003[g0049S12Q!s%4g004^O1!s$3Q11O3do").
+Qed.
+Lemma t5_G_c3 : t5_G_chunk 192 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A05_head ()) [] "##$5p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003[g0049S12Q!s%1g005Cg004^O1!s$3Q11O3do").
+Qed.
 Lemma t5_G_good : forall lo hi, 0 <= lo < 256 -> 0 <= hi < 256 -> t5_G (Z.lor (256 * hi) lo) = t5_good lo hi.
 Proof.
   intros lo hi Hl Hh.

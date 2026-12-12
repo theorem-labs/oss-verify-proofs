@@ -9,7 +9,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Re
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_irep.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_infl_defs.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zg_infl_defs.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_win.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_win.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZProg ZIface InflateState InflateArms Inflate RefInflateSafeD RefInflateSafeTY RefInflateArmLib RefInflateSafeH.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_iface.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_vmgrow.
@@ -42,8 +42,8 @@ Proof.
     assert (RWS : 0 <= is_wsize s <= 32768).
     { destruct HCORE as (_ & _ & C3 & _ & _ & _ & C7 & _). destruct (Z.eq_dec (is_wsize s) 0) as [E|NE]; [lia|].
       pose proof (xo_wb _ XO) as XWB0. rewrite (C3 NE), Pwb.
-      rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_win.shl32_1_pow (ix_wb X)) by lia.
-      pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_win.pow_wb_range _ XWB0). lia. }
+      rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_win.shl32_1_pow (ix_wb X)) by lia.
+      pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_win.pow_wb_range _ XWB0). lia. }
     split; [exact Pw|]. split; [intros _; exact Pwb|]. split; [exact Phd|].
     split. { destruct Pfl as [F|(F1 & F2 & F3 & F4)]; [left; exact F| right].
              split; [left; exact F1|]. split; [destruct F2 as [E|E]; [left| right; left]; exact E|]. split; assumption. }
@@ -63,8 +63,8 @@ Proof.
     assert (RWS : 0 <= is_wsize s <= 32768).
     { destruct HCORE as (_ & _ & C3 & _ & _ & _ & C7 & _). destruct (Z.eq_dec (is_wsize s) 0) as [E|NE]; [lia|].
       pose proof (xo_wb _ XO) as XWB0. rewrite (C3 NE), P2.
-      rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_win.shl32_1_pow (ix_wb X)) by lia.
-      pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zn_win.pow_wb_range _ XWB0). lia. }
+      rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_win.shl32_1_pow (ix_wb X)) by lia.
+      pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5N.P.Zn_win.pow_wb_range _ XWB0). lia. }
     split; [unfold Zg_infl_defs.WRAPR, Zg_infl_defs.WRAPOK; lia|]. split; [intros _; exact P2|]. split; [exact P3|].
     split. { right. split; [destruct P4 as [M|M]; [right; left| right; right]; exact M|].
              split; [destruct P4 as [M|M]; [right; right| right; left]; exact M|]. split; assumption. }

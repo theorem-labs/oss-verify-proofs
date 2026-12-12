@@ -3,10 +3,10 @@
       and SwInit's [dsinv_init] the window and checksum facts. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel
-  Require Import Base Checksum Chunk ZBitsOut Trees Deflate DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZRepro DeclIface SwWin SwTally SwInv SwInit SwEv SwStep RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session M1Start M1ClsHR M1L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib
+  Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZRepro plain_halts.DeclIface plain_halts.SwWin plain_halts.SwTally plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1Start plain_halts.J2M1.M1ClsHR ubsan_agrees.J2M1.M1L0Session.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

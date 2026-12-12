@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require I
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import AdlerModel FillWinModel DeflateInvKeep DeflateInv DeflInvFw.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D6U Require Import SetDict6uM.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_SetDict6uN () := KReplay.lz_vm "##P`I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00!to,7Numbers7BinNums1Z!sD/!tn$5Logic2eq00C!tgf9!tg&LzBfill_window_insertC!ups?set_match_startK!uR;1K!w{@1C!s_78eq_ind_r!x`<4bool!xa>4negbC56Stdlib6ZArith6BinInt1Z3eqb!v1t9ds!w4&K!xu?1!x[lInvFw8fwi_step!uc=lt!v$>add!v$t<ds_lookahea!t+u9MIN_MATCH!w-@2!sD=8positive03!z\A2C9!u3U3D6U:SetDict6uN;ms_!wj+!xipH!~F5!t4$'!x\<2le!wUt=ds_hash_shift!vOf3C32!ttt8!}S%_h!#7'9x!#7E93and00!uLf2nm!#5z9x!#5z3!tI-1!x:<6modulo!~8=pow!{iG!w2u9set!w3%!t%g6ZIface3arr!sug4Prog3blk!#9Q;6option00!#>ms5cstrm00K!#?n~te01!znfEms_!#?-5!#5fenm!#5f+!|ffkz!#>C;3fs!#A0g7!w2&=setdict_inne!#@&=prod00!}P=sub!upeM7sd!vc$K!tVA!x{fMB!uo0!#:ik!vv4outer!#@W=e!#@W<6to_na!#Fgt;ds_strsta!#Glh!#Hu+;!|m-!#=+tset!#Bb}<set!v5,!}|e8kz!yr%!#J,76!#J,$!t6f>kz!#5+-".
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache.
 
@@ -220,12 +222,7 @@ Proof. intros s b str. reflexivity. Qed.
 Lemma ms_fill_window_insert : forall f s b str,
   fill_window_insert f (set_match_start s b) str = set_match_start (fill_window_insert f s str) b.
 Proof.
-  induction f as [|f IH]; intros s b str; [reflexivity|].
-  rewrite !fill_window_insert_step'. change (ds_insert (set_match_start s b)) with (ds_insert s).
-  destruct (negb _); [| reflexivity]. cbv zeta. rewrite ms_fwi_step.
-  change (ds_lookahead (set_match_start (fwi_step s str) b)) with (ds_lookahead (fwi_step s str)).
-  change (ds_insert (set_match_start (fwi_step s str) b)) with (ds_insert (fwi_step s str)).
-  destruct (_ <? _); [reflexivity | apply IH].
+  ltac2:(KReplay.run1z (kr_t_SetDict6uN ()) [] "##7:p%1p'2g0000S10g000OQ!s-$10S11g002QS12Q12g002oS13Q!s<$3IS14f3g004jS15f2f1O2S16f0O3Q15Q14f3f2f0O3f1O2O3i203strpB1120i211b!s1$1i221s!s1$2S17i231fpB0123Q11Q!tF'6KS18!s7$5Q14g006e!t&-2!sW$0!s+$1!s+$2Q10Q17!si/7DS19!u1%7bS1:!s1%8BS1;g008`S1<g009=S1=Q16O1g00:XS1>O2!s2$;6S1?Q!uU$2!s}$!sg&<MS1@g00<jS1Ag00=GS1Bf0O1Q1=f0O1O2g00>eS1CO2S1Df0Q14f5f0Q1Af1g00@@S1Eg00@^S1FO!vH$n010!s#$2!wZ%Gi242s1pB2124Q16!sF1!t[$3Q11f0!v<+ACS1Hf5O1f3f1O3f2!wG%51d!v<$5Q!v$$!u:%Q1;Q1<Q1=f2O1Q!uf%S1IQ1?!w$$!uc%G!tK%f2!tJ:!sq2Q15f!tD$S1J!s{+Q1?Q1J!y<%K!sZ-!v2&6!v2%2Q1EQ!v$%S1L!v'5M!tX%S1NQ1J!t\35f0!ub%!u]'I!t3$:!ts/f0!tW$5f4f3O2S1Of2!x@-!t]+7!t]%3!t]/P!t]5Q!w\'O!tZ4!t=-f4!v'%R!t0$!sZ&f4!sY1f3O2O3f0!wc'5Q1?!x-$2S1S!ts+!u?%M!t-+Q1@Q1AQ1BQ1R!z3$!s-$O2Q1CO2Q1R!vy$!s-$!vk4!t?%!vI'!sm+S!sm&S!sm-!vc7!tn$5!vc%Tf4O2S1U!vX$Q1UQ!vJ5!v00T!sO&T!sO6f4!u~'!~P+R!ty$2f!s1%!uA'121!sZ'i262b0!vv$6Q1Kg00Abf3f2f1O3O6!u0'N!ss$S!v`%!{8'O2O3e!t:'JO2!t#&102010!sy+4Q1Hf4O1!#3|$g00C1S1Vf4!s6%O!sH-Q!#5Y&Vf4!s2&O6!#4O4i272IH!s2$7!#5F$f0O4!s0%o").
 Qed.
 
 Lemma fwi_ms : forall f s str, ds_match_start (fill_window_insert f s str) = ds_match_start s.
@@ -245,15 +242,7 @@ Lemma nm_fill_window_insert : forall f s a b str, 0 <= ds_hash_shift s -> C32 a 
   exists a', fill_window_insert f (nm s a b) str = nm (fill_window_insert f s str) a' b
              /\ C32 a' (ds_ins_h (fill_window_insert f s str)).
 Proof.
-  intros [|f] s a b str Hsh Ha; [exists a; split; [reflexivity | exact Ha]|].
-  rewrite !fill_window_insert_step'. change (ds_insert (nm s a b)) with (ds_insert s).
-  destruct (negb _); [| exists a; split; [reflexivity | exact Ha]]. cbv zeta. rewrite (nm_fwi_step s a b str Hsh Ha).
-  change (ds_lookahead (set_match_start (fwi_step s str) b)) with (ds_lookahead (fwi_step s str)).
-  change (ds_insert (set_match_start (fwi_step s str) b)) with (ds_insert (fwi_step s str)).
-  destruct (_ <? _).
-  - exists (ds_ins_h (fwi_step s str)). split; [reflexivity | reflexivity].
-  - rewrite ms_fill_window_insert. exists (ds_ins_h (fill_window_insert f (fwi_step s str) (str + 1))).
-    split; [| reflexivity]. unfold nm. destruct (fill_window_insert f (fwi_step s str) (str + 1)). reflexivity.
+  ltac2:(KReplay.run1z (kr_t_SetDict6uN ()) [] "##_hp%1p'2p'3g0000S10Q10g0010S11g002QS12Q!s%$g00DXg00:XS13g00E4f3O1O2S14g00FSS15f3g00GZS16f4!sA%7g00I4S18!sj+INS19g002oS1:Q!t3$3IS1;f!sQ$iS1<f6f5f4O3S1=f3O3Q1<Q1;f7f6f3O3S1>f0f4O!s?$5f0Q16Q1>O1O2O2i202a'pB0120O2pB1000!s+%i213strpB1121i221b!s1$2i231a!s1$3i241s!s1$4f0Q11Q!un'Q14Q!u>$JoS1?!s:'9Q!u4$Q1;g006eS1@Q!t}/Q1@!t~'A!t~5A!t~%!tx%f4g00KIS1B!sy+Q1@Q1<f5f4!si%Cf2!t#/5f2O3S1D!sE'E!t&%4!t&$DO1O2g006KS1F!su$EO2f0O4O4i252Ha!tD$5i263Hsh!s3$6!s+$1!s+$!tc%3!s+$4Q1!v$97DS1G!x&%7bS1H!s1%8BS1Ig008`S1Jg009=S1KQ1CO1Q13O2O1g00;6S1LQ!uG$2!t%$!sb&<MS1Mg00<jS1Ng00=GS1Of0O1Q1Kf0!uI&>eS1PO2S1Qf0!y%%0Q1N!z3$@@S1Rg00@^S1S!v|$3n010!s#$2!{@%Ti272s1pB2127Q1C!sF1!t[$8!xL2f1!w;%g00ACS1Uf8O1f7!zZ%Vf0f5!xE1V!xE/O2i281d!s3$8Q!vM$!ud%Q1IQ1JQ1Kf5!v8+S1WQ1L!xG$!v5%T!tu%f5!ttF!s}2Q1<!|;$5O3S1X!t1+Q1LQ1Xf4!w>-Q!vg'9!vg%5Q1RQ!v]%S1Y!v`5Z!tc%S1[Q1X!tg3<f1!v03f1!v/1!v&'W!tM$H!u@;f!tz%<f8f7f6O3S1\f5!u,7:!u,%6!u,/]!u,5^!xa'\!u&4!t?-f8f5O2S1_!t0$!sZ&f8!ss3`f0f6!xe1`!u\1f0Q!|''4jS1aQ1L!~i$2S1b!wE+!x2;MQ1NQ1Of1!{`%!v_$Q1PO2f1!wo%1Q!w`5!u?+!sf+Q1_!sg$!s-$!sh&Q1_!si$!s-$YO3S1c!uS3d!uS5d!x19!t6+b!t6&b!t6-!xKC!v1$9f6O2S1ef7O2S1f!x>$Q1fQ!x05!wn0e!sO&e!sO$S1g!u:3hf0f7!u:1h!wg5!#7n4aQ1_f6O2!t<$_!v#5_!sk/!s8$L!~i$2S1iO1S1jQ!#7g+aQ1i!yd%k!su$iQ1j!}F%l!sy$Q1jQ1jO2Q!#7H%l!s1&2g00KdS1mQ1jg00LDQ1Rg00LaS1n!{H%1!{R$n!s%1!s?$!s$+2S1oO2O2O4O4!#3~&aQ1;f8!tW$Nf4!|>/pO3S1q!t{%r!zY8!#5[%g!vv5g!y29!vz8c!vz+c!vz5c!vz4qO1S1s!vq-r!sb$qQ1s!#3j$S1t!vg$sQ1sO2!s@$1!s%$!t@&!t|$2S1ug00MFS1vQ1uQ16!#9B$O3f0!w4%NaS1w!t~'!s%>w!s+'!sSG!s%;w!s%4!sA2!s2+!sn?g00P0S1xg00Q=S1yQ1xO1Q!s-:g00Q_!s^$!z$%vQ1ag00S8frfqfpfofnfmflfkfjfifhfgfffefdfcfbfaf`f_f^f]f\f[fZfYfXfWfVfUfTfSfRfQfPfOfNfMfLfKfJfIfHfGfFfEfDfCfBfAf@f?f>f=f<f;f:f9!#7w$!#@e$f2f1f0OsS1zp+02=O2!xf$z!xx%i297ds_sli!#</$9i2:!s7$trm!s7$:i2;Bds_pending_buf_blk!sB$;i2<;ds_head!s;+<i2=;ds_prev!s;+=i2>=ds_window!s=+>i2?;ds_sel!s|,?i2@=ds_high_water!s=$@i2A;ds_bi_va!t}'Ai2B9!s;%buf!s9$Bi2C9ds_insert!s9$Ci2D:ds_matches!s:$Di2E=!u_$atic_len!s=$Ei2F:ds_opt!s:+Fi2G:ds_sym_en!tG%Gi2H;!s:&nex!t6%Hi2I>ds_lit_bufsize!s>$Ii2J8ds_dept!#D7$Ji2K!vX&p_max!s;$Ki2L!s;+!tK'Li2M7!s;&!s7$Mi2N!u~$l_coun!tH%Ni2O>!s;%max_cod!tH%Oi2P=ds_d!s=1Pi2Q=ds_!sT2Qi2R=!sl%tree_dl!s=$Ri2S!s=/fc!s=$Si2T?ds_dyn_d!sV/Ti2U!s?1!sX&Ui2V!s?'l!sX/Vi2W!s?1!sX&Wi2X=ds_nice!x,%!s=$Xi2Y=ds_good!s=-Yi2Z!w[$trategy!s;$Zi2[8ds_leve!t<%[i2\A!x}$x_lazy!sh-\i2]C!sA&chain_leng!w{&]i2^>!{@'!s>-^i2_<ds_lookahea!y8%_i2`>!z3'_sta!zK&`i2a!ts&!s;,ai2bB!sS+availabl!w\%bi2c=!tE'!ty,ci2d?!sY+!t]-di2e!xz%ock!tG-ei2f!|f$ash_shif!s=%fi2g<!s='mas!};%gi2h!s<+bit!|C%hi2i!s<+!{E+ii2j8!}$%_!tQ%ji2k!zs&!v'%ki2l7!u:&!s7$li2m>!~o,!sr+mi2n9!s>+!s9$ni2o!s9$!tl,oi2p!s9%!ti+pi2q!s9%!sr+qi2r!{L$ast_flu!#NC%ri2s9ds_metho!tm%si2t:ds_gzinde!}D%ti2u9!s:$!u<+ui2v7ds_wr!}B&vi2w:!#5s+!s:$wi2x>!#6/,ou!w-%xi2yC!#6G1!ty+yi2z>!sC1!s>$zi2{9!#4T%u!u_%{!#9G~!#9GNn011280001s112{12z12y12x12w12v12u12t12s12r12q12p12o12n12m12l12k12j12i12h12g12f12e12d12c12b12a12`12_12^12]12\12[12Z12Y12X12W12V12U12T12S12R12Q12P12O12N12M12L12K12J12I12H12G12F12E12D12C12B12A12@12?12>12=12<12;12:129pB2128Q1te!#DV$Q1mQ1sQ!#Co-;f8Q1kQ1pO3g00TYf8Q1if5Q1pO4O6!v4$201020101i2|2b0!s{$|Q1L!#W`$2g00V2!vm/O6O6!#I>6[!#FS&1Q!#Oz+{!#Rn4{!#DN0e!#DI6X!#Qe$!#PH27!sa/f5!#D7,=Q1=!sO%5Q16f6!#K>$!#@l$=O2f1O4O4!ue0!u_+;Q1Uf6O1!#Y7$g00C1S1|!uh$2O3O6!sH,Q!#Yi&|f6!s2&O!#Xt$5!s+$!#Y$;i2}1!|2%}f0O1i2~1n!t[$~0002011112~i302f0pB0130o").
 Qed.
 
 Lemma nm_fw_insert : forall s a b, 0 <= ds_hash_shift s -> C32 a (ds_ins_h s) ->
@@ -523,17 +512,12 @@ Proof. intros s. unfold kz. rewrite fwz_fill_window. reflexivity. Qed.
 
 Lemma kz_inner : forall k s str n, kz (fst (setdict_inner k s str n)) = kz s.
 Proof.
-  induction k as [|k IH]; intros s str n; [reflexivity|].
-  rewrite setdict_inner_step. destruct (negb (n - 1 =? 0)); [rewrite IH|]; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_SetDict6uN ()) [] "##0Pp%1p'2g0000S10g000OQ!s-$10S11g002QS12Q12g002oS13Q!s<$WAS14g00XGS15Q11!sG%XdS16f3f2f1f0O4O3O1Q14f2O1O3i201npB1120i213str!s3$1i221s!s1$2S17i231kpB0123!s|%!t#%6KS18!s7$!st%2!sI$0!s+$1!s+$2Q10Q17!s[/7DS19g00Z>!s<%O2S1:g007bS1;Q!s1$8Bg008`g00Z^S1<f0g00@@S1=g00@^S1>O1O2S1?g00:XO2O1S1@Q16f4g00[;S1Af2f!sH$Bg00<jS1Cf1Q1=Q!s_'DQ1?O4g00\FS1E!tk'BQ1DO4n010!s#$20000Q1:Q!v{$Q14Q!vq'f0!va'3!va%41p!ud$4Q1@Q1;!s%$!s[3!s;$:f0Q16f6Q1Af4f3O2S1FQ1Cf3!tl/GQ1<f2!s8,O4Q!ts,FQ1G!ts3!t\'4O1O3f0Q19!tJ'Af3f!w#$HO1!s:$3Q11f0!sS+i251d!u1$5Q!x8+3!tU%I!u416f5Q1HQ1C!ti/S1JQ1<!v{1K!yx%f4!sU$JQ1KO3O6Q1Ii261bn01126!u0$100pB2126Q16g00ACf4O1!zc'g00\ff4!zr+6!yq5i272IH!s2$7!zZ%f0O4!s0%o").
 Qed.
 
 Lemma kz_outer : forall f s, kz (setdict_outer f s) = kz s.
 Proof.
-  induction f as [|f IH]; intros s; [reflexivity|]. cbn [setdict_outer].
-  destruct (MIN_MATCH <=? ds_lookahead s); [| reflexivity]. cbv zeta.
-  pose proof (kz_inner (Z.to_nat (ds_lookahead s - (MIN_MATCH - 1))) s (ds_strstart s) (ds_lookahead s - (MIN_MATCH - 1))) as K.
-  destruct (setdict_inner _ s _ _) as [t str1]. cbn [fst] in K. cbv beta iota.
-  rewrite IH, kz_fill_window. rewrite <- K. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_SetDict6uN ()) [] "##4]p%1p'2g0000S10g000OQ!s-$10S11g002oS12Q!s1$WAS13g00^<S14f1f0O2O1Q13f0O1O3i201spB1120S15i211fpB0121!sc%6KS16Q1!sV+2!sC$0Q10Q15!sI%_Vg00>eS17g00=GS18!sP%g007bS19Q19Q!tZ$Q13!s2$1f0g00Z>S1:!sh%2QS1;!s1%XdS1<g00`3S1=g00Z^S1>Q18f!u&$>Q!t3$@@g00@^O1O2S1?O2S1@O1f2g00`SS1A!sR%@O4S1BQ14f6g00b0S1Cg00cJS1Dg00diS1E!v'%Q1?O2O1S1FO2i221xi233strn200112200012!s%%3f2n010!s#$20000!vg%2O1O3!uK$fGQ1=!tv$8f1O1!t%$S1GO1S1Hf1Q1A!s<%GO4!v1+g00XGS1I!s4$;Q1<Q!sQ3S1JO3!t8%1O1O3Q1BQ!vY$Q1;O2!s1+!w'-!ss&f0!s^'4!s^%!sG+!sY+1f1Q14f9Q1FO2!uh7!sf%5!yA%41K!yA$4f0!tB;g00\F!tM&1f0O4!tQ'7O1O3g007DS1K!s['CQ1DQ1Ef2f1!wO&S1LO1S1MO1S1N!sM$2!yH$Q13f9!tT%51d!zD$5S1OQ!sr,LO1Q1Og00gS!s9%!xv%1!tr-!t:$3f2!xc+f0O3!sr%Q!{M+2O!tZ$3f8!sF$6Q1Ng00go!t0$O6!so$4f:Q1M!yM%Pf9Q1M!sA%!t8%P!sd&O3e!t'$4i264str1!s4$6i271t!s1$7!z@%i281pi291z!wH&8!wH$1125129f1O1pB2128!s+$4!x58Q1JQ14f5!x6B!yV$e!ub,1O1O2i2:1bn0112:01020100!t8$:!t8-4g00ACf!vQ%!#3F-!uX%0i2;2IH!s2$;!#3F$f0O4!s0%o").
 Qed.
 
 Lemma kz_set_strm : forall s c, kz (set_strm s c) = kz s.

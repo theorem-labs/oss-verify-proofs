@@ -13,7 +13,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Requ
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Tr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.TrLeave
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.TrCall OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.IStepE.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.IWb23Z.
 (* kitfix4 alias stage: Module ZEUb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU expanded *)
 (* kitfix4 alias stage: Module ZEDb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD expanded *)
@@ -37,7 +37,7 @@ Proof.
   destruct U as [[UR1 _] _].
   destruct UR1 as (_ & _ & _ & _ & _ & _ & _ & _ & WRB & _).
   cbn [trIS SS.is_wbits] in WRB.
-  unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.IEQ in HIR. cbv zeta in HIR.
+  unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.IEQ in HIR. cbv zeta in HIR.
   destruct HIR as (((_ & _ & _ & _ & _ & _ & _ & _ & WB0 & _) & _) & _). cbn [ZAI.iz_s] in WB0.
   unfold W23z. first [rewrite <- WB0 | rewrite WB0]; exact WRB.
 Qed.

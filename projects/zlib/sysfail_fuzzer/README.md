@@ -20,12 +20,12 @@ The driver makes no check of its own beyond not crashing. Its halts statements s
 
 | statement | in one line | status |
 |---|---|---|
-| `plain_halts` | on every input not asking for counting mode on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0, 2 or 3 | open |
+| `plain_halts` | on every input not asking for counting mode on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0, 2 or 3 | [proved](proofs/plain_halts/) |
 | `ubsan_halts` | on every input not asking for counting mode on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0, 2 or 3 | [proved](proofs/ubsan_halts/) |
 | `asan_halts` | on every input not asking for counting mode on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0, 2 or 3 | [proved](proofs/asan_halts/) |
 | `asan_ubsan_halts` | on every input not asking for counting mode on which the ASan+UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with status 0, 2 or 3 | [proved](proofs/asan_ubsan_halts/) |
-| `plain_halts_counting` | on every input asking for counting mode on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with a status from 0 to 251 | open |
-| `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | open |
+| `plain_halts_counting` | on every input asking for counting mode on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with a status from 0 to 251 | [proved](proofs/plain_halts_counting/) |
+| `plain_halts_any_exit` | on every input on which the plain build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/plain_halts_any_exit/) |
 | `ubsan_halts_counting` | on every input asking for counting mode on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with a status from 0 to 251 | [proved](proofs/ubsan_halts_counting/) |
 | `ubsan_halts_any_exit` | on every input on which the UBSan build is never refused memory for exceeding 16 GiB (a premise), it exits with any status | [proved](proofs/ubsan_halts_any_exit/) |
 | `asan_halts_counting` | on every input asking for counting mode on which the ASan build is never refused memory for exceeding 16 GiB (a premise), it exits with a status from 0 to 251 | [proved](proofs/asan_halts_counting/) |

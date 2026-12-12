@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/ItShape.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require I
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ItMath.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ItSort.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ItCover.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ItShape () := KReplay.lz_vm "##GoI47Corelib7Numbers7BinNums1Z00C46Stdlib5Lists4List2In!s[,4Init9Datatypes4prod00K!sFA1C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1Z6ItDefs<trips_writes!s~n2NZ!stjMath6NZ_posC5!vm&6ZArith6BinInt1Z2leK!wO?2!sD=8positive03!w]25Logic3and00!sA82ex!wr/!tF61!u$>t!w4n;trip!x3n7ItCover?In_!y70!{6'9micromega;ZifyClasses7rew_iff!vL:q!vf4!{@,3nat00C!sE;6lengthK!se@2!sEA!wS=6of_nat!y;G2!uyB5mkrelC!uw77iff_sym!tU34Znat5Nat2Z7inj_iffK!v_;1!sc>9is_nonneg!u_<>pow_po!sN+!z@m4MAXL!tF<3pow!y'84True00!s_<:pow!t{&!#5k<list01I!w_5:ZM!wj,!t#$!u[$!zE>!sr%0K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op203!spE!~M=!ur%1!sF<6option!~'8!ut&B!uI&C!yl@CZ!sT$Checker_sou!wX?bool!#=s>!sF$1!t@A=!t@0C!zH<4find!~>g@InftreesCoverage;entry_shape!#3Gnused!#3G<sub!#9L8or00!#<8nfill!#AEt;link!#=7u>!#=7%!t%':!t%hShape5!s+$:!v-$!x[%!t'u!v4$!t'$".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -157,8 +160,6 @@ Variable table : Z.
   Lemma trips_shape : forall i v, In (i, v) (trips_writes wl ll root ty table NZ) ->
     entry_shape ty root (used (NZ - 1)) (i - table) v.
   Proof.
-    intros i v Hin. pose proof (NZ_pos wl HW HL HM1).
-    apply (In_trips_writes wl ll root ty table HW HL Hroot HM1 HK NZ (i, v) ltac:(lia)) in Hin as [k [Hk Hin]].
-    apply (In_trip_writes wl ll root ty table HW HL Hroot HM1 HK) in Hin as [Hin|Hin]; [eapply fill_shape | eapply link_shape]; eauto.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ItShape ()) [] "##Ksp%1p'2g0000S10Q10g000NS11g000eQ!s9$O2S12g001ES13!s9%f1f0O4g001ep,2wlp,2llp,4rootp,2typ,5tableg003=S14!sL$O1O6S15O3g004K!s_'HWp,2HLp,3HM1!s{$5]S16g0069S17g006WS18O1Q!sm,2g007<S19Q11Q12Q!tf+3f2O4S1:Q!t5&7WS1;!sB%Q19!s%$6g0081S1<f0!sn$8OS1=f0!t+/O2S1>!t%35f4!tl$8kS1?!ulAf0O6S1@O3O2i201kpB012!vf$ApB1!w2$BQ!tf0!t<44f3O4S1CQ!sm%!sh'!sM'C!uW$S1D!sv%Q1D!svB6f5O4!ss0S1EO2!se%g00:B!uIA!wo/5H!sE%3HM1p,2HK!vZ,Q1:g00;^g00<ES1Fg00<_S1Gg00=>Q10!sM%2S1Hg00=^S1IQ!s%Og00>=O1!s$AS1JO3Q1F!{4%>\S1KQ1HO1S1LQ!yf$?<S1MQ!s%,8!sb/NO3S1Og00?aQ1G!v\$FQ1GO1Q1K!s{%O1!s?$Gg00@F!s9%Q1Kf1!sI$f0O1!tL&G!|4$3g00@c!s1$2O3i211y!wF$1i221x!s1$2Q1HQ1Lg00AFS1P!sv$LO2Q1JQ1NQ!s7&NO2O<!wG$O4Q!to$A`!uM$Q16Q1<!sX$g00BEQ17!uL,S1Qg00BmS1R!{D+Q1=!sW$QO2!sb'!sC3g00D=Q1Q!s@/S1S!yF'!z3'6!sn'S1Tg00DZS1Ug00E6!sa0f1O3pB0000i232Ha!uj$3Q1TQ1U!sj'!t%/!sC$0g00EZg00F:S1VO1g00FfQ!s0&GFQ10f!~e%Gd!wY$g00HBg00HfS1W!s8'IQS1Xg00J0S1YQ1Yg00JPS1Zg00K0S1[Q!sQ&Q1XQ!sG$Q!sB%TS1\!tQ%L?S1]!wF$7!vp%2g00LbS1^g00MI!s@$8O2S1_!~z$MlS1`O7g00NLQ1YO1Q!t39Q!t-$Q!t%&<O2Q1^Q1_O4Q1`O7O8g00Nn!s_,Z!tE$OPf0f2Q1Pg00PBS1ag00PbS1bO2!z-$ag00QBf0f2O2Q1bO3dg00Qn!t1%f1O3O4i244__ffpB2124i258__varmap!s8$5i265__wit!s5$6i274__x1!wx$7!so$6!v$'f0!yU'f!y3$c!x--7!#6M-f5O2i287__arith!t$$8i296__sat2!s6$9i2:!s6%3!s6$:i2;4cstr!s4$;i2<3HL0!s3$<O=f1n20010!s#$12!s-%0Q1!ur%1Q1A!#5c&Eg00RMS1d!#4z%4rootg00Sn!#5D%!s7'U>S1e!#4u-!x]'O3S1fQ1ef6!#5`&O2f5O5f!#6i<8f7!#6i'!#9k&cQ1=f!#:`/!#7r+!s^'9f8O4Q!#9RC1O6S1gO3Q!uL1Q!tu%:!tu-9!tu%9!wm&!t]$=f3!tTA<f;!tTG4O6O!sY%!uZ%1Q12f0Q1gO3g00U[S1h!s;&1g00V5S1i!sxB2!sx%!sZ+WLS1j!wm/!sU35!#:j$!#<>$kQ!t?+0Q!t:D1!t:-0Q!t5?1!t5%!tf'!v7E!u=$S1l!#5z&l!tg,2!tgE3!tg-2!tg@3!uv/g00Xc!t%A!#=W?f1f0O<!|f9i2=1p!~`$=!#>w$!xd'k!~J$=!s+$0f0f6!y[,>f=O4S1mf1O3!uv+Q1m!uwE6!uw,!sV$!ux>6!wa'h!{&3?f>O4S1n!t=E7!t=/n!t=@7O5!}';@!}'-?!}'%!t_1@f?O4S1o!t_E8O6!|P$Z>f9fAf@f5f0O5i2>3Hin!wF$>f0O1!t/'o!u%@8O!#G+$[[!ss/!sl,!x]-2!s-$!s'$pB212>i2?2H!s2%?!sX%i2@2H!#FJ$@!#@^$!yE0!s/&!sF$!sX%0!sL7122!t2+!t+%i2A1H!s1$A!t7'B1v!s1$Bi2C1i!s1$Co").
+Qed.
 End Shape.

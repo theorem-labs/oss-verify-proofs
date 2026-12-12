@@ -12,9 +12,9 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState Trees DeflateLz FlushBlockModel RefDeflSafeI2LB.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields BrBits BrFlush.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.FlushBlockModel plain_halts.Z.RefDeflSafeI2LB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields asan_agrees.Bridge.BrBits asan_agrees.Bridge.BrFlush.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefsLB DTreeDefsLB BrSendAllLB BrStoredLB BrDFlush BrFbKitLB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -130,8 +130,8 @@ Proof.
     split; [exact Hsn0|]. split; [exact Hsr|].
     split; [|split; [exact Hsz | intros Hi; rewrite O2, O1, N2, N1; specialize (Hsym Hi); lia]].
     intros i Hi. assert (Hsy : DS.ds_pending s + 2 <= DS.ds_lit_bufsize s) by (apply Hsym; lia).
-    rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI2LB.sym_buf_get_put_byte by (rewrite ?N1, ?EL1; lia).
-    rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI2LB.sym_buf_get_put_byte by lia. apply Hsb. exact Hi.
+    rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI2LB.sym_buf_get_put_byte by (rewrite ?N1, ?EL1; lia).
+    rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeI2LB.sym_buf_get_put_byte by lia. apply Hsb. exact Hi.
   - apply tree_rel_trel. rewrite d_ts_setD_ts'. unfold RD.putShortMSB. apply trel_set_bw'.
     apply (trel_nbw s); [rewrite !nbw_put_byte; reflexivity | exact Ht].
   - unfold strm_rel in *. cbv zeta in *. rewrite !strm_put_byte. exact Hm.

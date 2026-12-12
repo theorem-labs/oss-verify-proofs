@@ -169,3 +169,35 @@ proofs:
     2026-11, 699 more of its files took the licence lines of the Anthropic-licensed file each was made from, in this fuzz target
     or another (docs/adding-a-proof.md, requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file
     and says how the file was changed from it'
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
+    bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/), cjson/cjson_read_fuzzer
+    (projects/cjson/cjson_read_fuzzer/proofs/), glaze/binary_reflection
+    (projects/glaze/binary_reflection/proofs/), jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/),
+    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), leptonica/colorfill_fuzzer
+    (projects/leptonica/colorfill_fuzzer/proofs/), libdiginet/fuzz_codec
+    (projects/libdiginet/fuzz_codec/proofs/), libdiginet/fuzz_decode
+    (projects/libdiginet/fuzz_decode/proofs/), libdiginet/fuzz_transport
+    (projects/libdiginet/fuzz_transport/proofs/), libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/),
+    libreac/fuzz_ctrl (projects/libreac/fuzz_ctrl/proofs/), libreac/fuzz_decode
+    (projects/libreac/fuzz_decode/proofs/), libreac/fuzz_identity (projects/libreac/fuzz_identity/proofs/),
+    libreac/fuzz_knock (projects/libreac/fuzz_knock/proofs/), libreac/fuzz_scene
+    (projects/libreac/fuzz_scene/proofs/), omx-clap-core/fuzz_manifest
+    (projects/omx-clap-core/fuzz_manifest/proofs/), omx-clap-core/fuzz_preset
+    (projects/omx-clap-core/fuzz_preset/proofs/), omx-clap-core/fuzz_state
+    (projects/omx-clap-core/fuzz_state/proofs/), openssl/bignum (projects/openssl/bignum/proofs/),
+    openssl/bndiv (projects/openssl/bndiv/proofs/), openssl/pem (projects/openssl/pem/proofs/),
+    plugin-hostd/fuzz_command (projects/plugin-hostd/fuzz_command/proofs/), reac-pw/fuzz_pin
+    (projects/reac-pw/fuzz_pin/proofs/), reac-pw/fuzz_rate (projects/reac-pw/fuzz_rate/proofs/),
+    reac-pw/fuzz_segconf (projects/reac-pw/fuzz_segconf/proofs/), reac-repacer/fuzz_egress
+    (projects/reac-repacer/fuzz_egress/proofs/), reac-repacer/fuzz_lock
+    (projects/reac-repacer/fuzz_lock/proofs/), reac-repacer/fuzz_uci (projects/reac-repacer/fuzz_uci/proofs/),
+    reac-repacer/fuzz_wire (projects/reac-repacer/fuzz_wire/proofs/) and varnish/esi_parse_fuzzer
+    (projects/varnish/esi_parse_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/), cgif/cgif_rgb_fuzzer
+    (projects/cgif/cgif_rgb_fuzzer/proofs/), libreac/fuzz_disco (projects/libreac/fuzz_disco/proofs/),
+    libreac/fuzz_grant (projects/libreac/fuzz_grant/proofs/), libreac/fuzz_pcap
+    (projects/libreac/fuzz_pcap/proofs/) and plugin-hostd/fuzz_reply
+    (projects/plugin-hostd/fuzz_reply/proofs/)'

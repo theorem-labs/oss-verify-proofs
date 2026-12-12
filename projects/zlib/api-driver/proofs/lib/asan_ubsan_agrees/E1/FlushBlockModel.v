@@ -5,6 +5,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Requ
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1 Require Import BitsModel BitsModel2.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import SendModel CompressModel.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import FillWinModel TreeModel ScanModel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_FlushBlockModel () := KReplay.lz_vm "##E%I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00!t4y7tree_id00!u|,7Numbers7BinNums1Z!sD/!u{$5Logic2eq00C!tfk5Trees@build_!te$loop4K!tH;1K!w~@1C56Stdlib6ZArith6BinInt1Z3lebK!ud?2!sD=8positive!sKI3C!w|x;ds_heap_len!wFr:pqdownheap!t$r8!u$$set!v2y7set_Dad!u+r9depth!u,}8set_Freq!t,y<set!yA%max!t1~!t1$!zLo!vC1SMALLEST!zQxget!#32<sub!}z~!w_'!tM<add!tMy4Freq!#;@;4bool!#8&s!|Z&getC!#7{68eq_ind_rC;!tEZ2E1?FlushBlockModel3FXG4Keep:k_!#4/'!t-~!{k$!t-w<k_!#7A,!u8~!zO$!t-z!#5C'!t-w;k_!#7S+!t/w9!u7%Dad!#?a@2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -102,10 +104,7 @@ Proof.
 Qed.
 Lemma k_loop4 : forall f s t node, g (build_tree_loop4 f s t node) = g s.
 Proof.
-  induction f as [|f IH]; intros; cbn [build_tree_loop4]; [reflexivity|].
-  match goal with |- g (if ?c then ?a else ?b) = _ => destruct c end;
-  rewrite ?IH, k_pqdownheap, k_heap_set, !k_set_Dad, k_depth_set, k_set_Freq, !k_heap_set, !(k_heap_max K), k_heap_set,
-    (k_heap_max K), k_pqdownheap, (k_heap_len K), k_heap_set; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_FlushBlockModel ()) [] "##A_p%1p%2p'2g0000S10g000OQ!s-$10S11g002VS12g0046S13g004TS14p,1Ap,1gg004nS15f3f2f1f0O4O1p,1gf2O1O3i204nodepB1120i211t!s1$1i221s!s1$2S16i231fpB0123Q11Q12Q!t7$6NS17!t7'!sw$2Q!tH,Q15g006h!tF7e!ss$0!s+$1!s+$2Q10Q16!t,/7GS18g007dS19g008Bg008gS1:O1O1g009LS1;g00:nS1<g00<HS1=g00=`S1>Q1>g00?>S1?g00@WS1@Q!sD$B6S1AQ1=Q1AQ!s]$CYS1BQ1=f2g00E<S1Cg00F[S1Df2Q1;!uO%O3S1Eg00H3S1FQ1;Q1EO1Q19Q!t\$2O2f1Q1CO3S1GQ1Fg00HPS1HQ1G!sL1S1IQ1HQ1IO1Q!t-%CO2S1JO3S1KQ1F!sC$K!sZ3L!s=$L!sZ$Q1G!s[&MO3S1Nf1f0g00J2S1Og00JOS1PQ1Nf1Q1JO3Q!s3+MO3O2O4S1Qf0Q!sQ$KjS1RQ13Q!w+$LJS1SQ1QQ1MO2S1TQ!s4&JO2S1UO2Q1UQ1Tn010!s#$2010!tt/3!t2$f0O4!tH$f0O4Q1Cf0!s?%CO3!y4%R!s%$!y:-RQ11f0Q15f6Q1<!w]$>!s%$?Q!ww$Q!wr-Q!wm%4Q1CQ1Df4Q1;f4!wc'VQ!w^&V!w^23!w^&W!v}'W!v}3X!s=$X!wY%4!v|&YO3S1Z!sZ'Z!sZ3[!s=$[!wY&W!s[&\O3S1]f3f2Q1O!wB$]f3Q1Y!wO&!s3$\!wO'^!sL&!wJ&!w7$^Q1\O2S1_!s4'YO2S1`O2Q1`Q1_!wE>3Q1\f2O4!t>$f2!wE%!s?&!uv$af3Q1Of2!s\-4Q1a!sy1!}[&4O1O3!yn$McS1b!wu,!whI3!wh&3Q1;f!xh$S1cO3S1d!wk'd!vn/S1eO2S1f!{u%3S1g!w='g!sM1hO2S1i!s@$iO1S1j!t3&!wB$kO3S1l!s`'l!s`1mO2S1n!s@$nO1S1o!w}$g!sa&pO3S1qf!}z$!w}%qf2Q1k!w}&!s3$pO3O2S1rO4S1s!sO&!x$/sQ1pO2S1t!s4'kO2S1uO2Q1uQ1t!x$;S1vO3S1w!t1$f1O4S1x!tJ$!s2%yQ1Cf1O3S1z!v<+{O1S1|p,1A!|X&f0!w{,i241apB0124S1}Q!x&/zO1S1~Q!s<2yO1S20!s<3xO1S21!s<3wO1S22!s<3sO1S23!s<3qO1S24!s<3nO1S25!s<3lO1S26!s<3iO1S27!s<3gO1S28!s<3fO1S29!s<3dO1S2:!s<1f3O!uN%7!s8/O2Q2:g00NAS2;!z~&cO3O6Q29g00Oap,1KQ1dQ1e!s<%8g00QAS2<Q!zv+O6Q27g00RcS2=!sV%gQ1h!s?%6Q2;Q1iQ1j!yn$O6Q25Q!sM'lQ1m!s:%4!sM$nQ1o!z0%6Q23g00TCQ!z^'rO4O6Q22g00UcQ!zI%v!sP%1g00WDS2>Q!yf-O6Q20Q2>Q!yn-O6Q1~!t8$!yv'O6Q1|Q2<Q!y~+O6S2?!ve%5f5Q1{f2Q1Of!zy/2@O4O1f4!sC%2@!tT%?i251bn0112501!{V%pB2125!#>[3Xcf4O1!#>_Ii262IH!s2$6!#?r$f0O4!s0%o").
 Qed.
 Lemma k_gb1 : forall f s t mc b ml h ov, g (fst (gen_bitlen_loop1 f s t mc b ml h ov)) = g s.
 Proof.

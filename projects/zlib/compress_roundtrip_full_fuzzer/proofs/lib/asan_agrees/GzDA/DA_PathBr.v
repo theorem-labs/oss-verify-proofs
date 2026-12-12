@@ -20,8 +20,8 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe
   RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 RefDeflSafeI5b.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require Import DA_Model DA_Stmt Br_path Br_reset.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require Export Br_pat.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.DA_Model asan_agrees.GzDA.DA_Stmt asan_agrees.GzDA.Br_path plain_halts.GzDA.Br_reset.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export plain_halts.GzDA.Br_pat.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require AI_Core.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

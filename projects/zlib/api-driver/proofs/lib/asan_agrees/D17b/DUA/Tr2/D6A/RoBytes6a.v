@@ -19,6 +19,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import PropExec MState Mem.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW Require Import AImg.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_RoBytes6a () := KReplay.lz_vm "##Q6C<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr23D6A9RoBytes6a:houter_chk!t#q6chunk0K47Corelib4Init9Datatypes3nat02!sEA1!sE25Logic2eq01I!s_;4bool0!tF=!sF%!sf3!t$,0!u}r!v~%!t],7Numbers7BinNums1Z01!tAq5ltall!x<w1C56Stdlib6ZArith6BinInt1Z3mul!uZ@2!sD=8positive!sKI1!sKG3I!t[?0!xl83and00!uY<2le!sB>t!}Mrchk_all_ok!t#tunk1_hex!uD<6to_nat!x[=div!sc=moduloC!w$2Peano2l!s{-N!s^+Nat1N3ltbC4ELinuxProcessSemantics?!s<2>Riscv!sE+:hex_nybble!tE,7Strings:Prim!s2%3getC6!y-36Cyclic5Int63<Uint63Axioms4of_Z!u|=add!u|=of_nat!{y>N02C!zD78eq_ind_r!t&<7div_mod!se83no!x#==mod_pos_bound!sMAneg!sM25omega8PreOmega1Z;div_0_r_ext!sL>mod!sL'!#7\;:comparison!}9>7!sL%eC4!sG&9micr!t?$;ZifyClasses7rew_iff!#4\=ax!sjB:impl_morph!sPB5mkrel!uP<3nat!uI54Znat5Nat2Z6inj_lt!t4Eapp!sK68ZifyInst@!z1%_!}s%_eq!yu9iff_refl!v;<8max_spec!#;i8or!#<K>list02I!tu5:ZM!uM,!t?$Proof00K!sRM2!sR6=Ring!sU+5Psatz06!sOK4!sO67EnvRing3Pol!#9c>1Z03!t6K2!u\N1!v|B!#A1=!sF$!vp76VarMap1t!u%8!sD,!x$7!sD,!t$75Tauto8GFormula08I!v1C7!sQ'0C!su;5eKind!u^=uni!t\?4kind01!t|F7!sJF4K!uHL1!ye>5PExpr!sI8!st13Op2!xs?!us$!sF=6option!z18!tZ2!sIF3!sIE5!x5<8B!v7&!sH6!{d-CZ!sT$Checker_sound!sXA=!sX0C!zr<4f!y]5!#4u$5False!#7>:Z2Nat2id!y4F5!x>I3!sqF3!#3'M3!tEI!tlE!#4O%!sOL7".
 Open Scope Z_scope.
 
 (* r2 port: the chunk definitions' unused default is an empty string literal, not PrimString.make (a kernel primitive
@@ -136,8 +138,7 @@ Proof.
 Qed.
 
 Lemma chunk0_hex : chk_all chunk0 624 = true.
-Proof. Transparent chunk0.
-  apply houter_chk. vm_compute. reflexivity.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##KNp%1g0000g001IS10g002^S11Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Sg003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$bS12g003\g0046S13g004VS14O2g0056Q!s8$5PQ10Q!sP$6eO3Q14O3dO3o").
 Qed.
 
 Lemma chunk0_nyb : forall j, 0 <= j < 319488 ->
@@ -203,7 +204,8 @@ Qed.
 Lemma lt_chunk0 : ltall 319488%uint63 312 0 = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma lt_chunk1 : ltall 1245184%uint63 1216 0 = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##l{p%1g003\g0046S10g004VS11O2g0056Q!s8$7Cp@04`0!s#&g002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%bg003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$cg006eO3Q11O3do").
+Qed.
 
 Lemma hex_byte_at_chunk0 : forall i, (i < 159744)%N -> exists b, hex_byte_at chunk0 i = Some b.
 Proof.
@@ -250,21 +252,29 @@ Global Opaque chunk1.
 (* r2 port: the r-x segment's digit check in 8 pieces of 304 blocks (one vm_compute of 2432 blocks took 4.7 s, its
    Qed 4.9 s); houter_add joins them; the statement is unchanged. *)
 Lemma chunk1_hex_p0 : houter chunk1 304 (0 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:Qp%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g006eg00:IS14g00:gS15Q!s%'g00;LS16Q16!s7+<!si$S17!s|22Q14Q!sb-!s%-!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p1 : houter chunk1 304 (1 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:Wp%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00<1S15O1Q!s3$:gS16Q!s%'g00;LS17Q17!s:'5O1O1S18!t&22Q14Q!s`-!s%-!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p2 : houter chunk1 304 (2 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:\p%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00:gS15g00<1S16O1O1Q14Q15!s%+g00;LS17Q17!s:'!sM$S18!t/22!s`2!s%-!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p3 : houter chunk1 304 (3 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:\p%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00;LS15g00<1S16O1O1Q!s=$:gS17Q!s%,5!s%$!s2%!sM$S18!t/22Q14Q!s[0!s%+!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p4 : houter chunk1 304 (4 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:Tp%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00:gS15Q15g00<!sM$S16O1Q14Q!s=$Q!sC';LS17Q17Q16!t#22!sS2!s%-!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p5 : houter chunk1 304 (5 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:ap%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00;LS15g00:gS16g00<1S17!sW%Q14Q16!s%-5!s%$!s2%!sJ$S18!t422!s[4!s%+!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p6 : houter chunk1 304 (6 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:ap%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00:gS15g00;LS16g00<1S17!sW%Q14Q15!s%-6!s%$!s2%!sJ$S18!t422!s[4!s%+!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex_p7 : houter chunk1 304 (7 * 304 * 512) = true.
-Proof. Transparent chunk1. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "##:ap%1g003\g0046S10g004VS11O2g0056Q!s8$5Pg008Wg002^S12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%|g003=O1!s$~!s$~!s$~!s$~!s$~!s$~!s$_g009lS13Q13g00:IS14g00;LS15Q15g00<1S16!sR%Q!sB$:gS17Q!s%,5!s%$!s2%!sO$S18!t422Q14Q!s[0!s%+!sQ31O2O3Q11O3do").
+Qed.
 Lemma chunk1_hex : chk_all chunk1 2432 = true.
 Proof.
   apply houter_chk.
@@ -280,11 +290,7 @@ Qed.
 Lemma chunk1_nyb : forall j, 0 <= j < 1245184 ->
   (hex_nybble (PrimString.get chunk1 (Uint63Axioms.of_Z j)) <? 16)%N = true.
 Proof.
-  intros j Hj. pose proof (chk_all_ok _ _ chunk1_hex (Z.to_nat (j / 512)) (Z.to_nat (j mod 512))) as H.
-  replace (Z.of_nat (Z.to_nat (j / 512)) * 512 + Z.of_nat (Z.to_nat (j mod 512))) with j in H
-    by (rewrite !Z2Nat.id by (Z.div_mod_to_equations; lia); Z.div_mod_to_equations; lia).
-  apply H; [apply Nat2Z.inj_lt; rewrite Z2Nat.id by (Z.div_mod_to_equations; lia); Z.div_mod_to_equations; lia
-          | apply Nat2Z.inj_lt; rewrite Z2Nat.id by (Z.div_mod_to_equations; lia); Z.div_mod_to_equations; lia].
+  ltac2:(KReplay.run1z (kr_t_RoBytes6a ()) [] "#%Q^p%1p%2p%3p'2g00<VS10g00=4S11g00=OS12g006eS13f0O2S14g00=kS15f0g00:IS16g00:gS17Q!s%Og00;LS18Q18!s7+<1S19O1O1S1:O1!s$3S1;!s;5O1S1<O2O2g00>Gg008WS1=g002^S1>Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Jg003=S1?!#zC$@O1S1A!#z_6!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s${S1B!sKE!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$NS1Cg00?`g00A9S1Dg00AYS1Ef1Q16!$[-9:!s_%F!sn1GO2O1S1HQ!sk$B6S1If1Q!s=%O5g00BVS1JQ1HQ1CO2Q1JQ1DQ1If2!sJ$S1KO1S1LQ1BO2g0056S1Mg0046S1Ng00BnS1Og00CKS1Pg00DMS1QQ1=g00DnS1Rg00E_S1Sg009lS1Tg00F<S1U!t3$Ef3!t3&VO1S1WO!tf%Q!sE&I!sE+X!uA%YO2S1ZO1O2O1g00F\Q1FO1S1[!ti$4VS1\O3pB1000!s+%g00G:S1]Q10Q1E!uI+^!s6$MQ10f3Q1SQ1Tf0!tH&YO2O3i201zpB0120Q!sc&K!sY4Q1V!sZ$f0O2O3!sT%g00GXS1_!t8+`g00H9!s_%Q1GQ13O3S1aO1S1b!su3GQ1VO2Q1X!sv%1000S1cg00HRS1d!v&+eQ15Q1!s4'fQ11Q12!s7$If4!s<&gO2!sL$g!xV%2!st'hg00I9S1i!sP+j!sN$!tg$2S1k!st$!s7%If5!sJ&lO2!t1$l!sL$!st,mg00I`S1n!sP+oQ1a!uc'Ef6!s<&p!um$!s\'qg00JFS1r!sF+s!s\-If7!s<&tf7!s[,uQ1E!s@+v!sP&8!s6&wQ10f5g003\S1xg00Jlg00KR!vD'O2Q1feO1S1y!uV$4Q15!x_&S1zO2S1{g00L3S1|!{e%f2O1!{t$S1}!s8/BO2S1~!ty$NQ1OQ1PQ!{S$Q1R!x3'UQ1Df4O1!{10f3!z~$20!}&$!sq$[O2Q1\O3S21!zo/Q15g00LZS22Q13f2O2S23!~P$;O1S24O2S25Q15Q2!xo&26Q!sh1S27g00M7S28Q!u4+1!u4'29!u4?20!u'/2!u'%:!u'5!tz+Q10Q!tx%0O2i211x!{n$1S2;f2O1S2<Q!u&%=p-0p-0f1f!t{&i221y!sS$2!sY'>!uN$;f!tD$?!uU&@!t~@:!t~/!#5H$!w$6A!~}$MaS2Bg00NFS2C!yX$J!s_$5g00NeS2D!xU'2<g00OGS2E!uU$!sR%0Q1DQ10f0!t|%Q1UQ2;g00OlS2Ff2f2Q1xQ10f2O2O<Q1CQ24!s8%!uw$O<S2GQ28Q29Q2AQ2@!s+$BQ!tW1Q!tR%1O1Q2?Q!tMEQ2Ff1f1!tH&1!tH%B!}s$!tH$!{b$<S2Hg00PYS2IQ2AO1O6O6f8O4S2JQ!yB$Q7S2K!z++Lg00QYS2M!~i'!s>$!}U&23f2O3O2!#3{$f2!~o$!sB+!~E$O!sl$N!y,&3O2S2O!sE$!t1$5O2S2PQ!t+/5!sh,2!sI+Qf5!t6-5!t60Q!t6-R!s[&6O2S2S!vI'0Q10g00R3S2Tg00RSS2Ug00S?S2Vg00SkS2W!sI%TTS2X!s1%U=!s-&^Q19O1O2S2Yg00V<S2Z!sy$>Q1?!s>%[O3Q!s;&?O2S2\O3g00VeS2]!z%$WQS2^Q2UO1!s?$X1S2_!s5$g00XQ!t5%XoS2`!yH&f1Q!s2%3O2O4S2ag00YMS2bQ10!s[$YkS2cg00ZOS2d!s;'[:S2eg00[YS2fQ2fg00\9S2gQ2cQ!sL&Q2eQ!sB$Q2gg00\Y!s?:]=S2h!sB;aS2i!u&%^LS2j!yp'S2kg00^oS2lQ!s<&!x\$mO4g00_VS2nO7O6S2og00`6S2pQ2fO1Q!t79Q!t2'`XS2q!st$9O2S2rQ2lg00a;S2s!sG%a^S2t!xw$kQ!sP&7!wx+uO3!s;'8!s;+vO3O4Q!t]$8Q!tUGQ!tE$Q!t@$Q!t;&uQ2kO3Q!ss0g00bA!sm,gO2S2wg00bcf0!~p&NQ1\!zy&Ng00cUf!x`$Q1\O3dg00dA!vX%f1O3O4S2xi234__ffpB2123i248__varmap!s8$4i255__wit!s5$5i264__x1!~v$6i274__x!#6Q$7i284__x!#@&$8!|'-ag00d`!#8~&y!#?o%1!#?o'!~h%z!zM$!#8;'!sJ/!#@n%!sG/pB1126!s+$7!s+$8f0f7f8f@f=O4i297__arith!u-$9i2:2z6!s2$:i2;2H!s2%;i2<2z5!s2$<i2=2H!s2%=!s+%i2>2H1!s2$>i2?1r!s1$?i2@1q!s1$@i2A2H4!s2$Ai2B2H3!s2$Bi2C2H2!s2$C!sf'D2H0!s2$DQ1UQ1LO1S2{g00e=S2|Q1KQ1`Q1cQ1eQ1hQ1jQ1mQ1oQ1qQ1sQ1uQ!#?n%w!s+$yQ1{p-!v}$!~Y&Q!~R&!~9&!zH$}Q!~2&!}Z=e[S2~!zY9!zp@mg00f?S30Q2r!z_&S31g00ffS32!s`7f3O6S33O7!{z+31O8Q2wQ2x!v5$!vY%!vk%5!yw'E4__p!z,%E!ug&11Q14f1!#DT%3f1!#DQ&!y&-Ef0Q15!#G>&34f2f1O!t/%9!wV%S3!xY%?!x7%!x1%!x'%!w}/!ww%O2O6!#JE&^O1O1S36Q2|Q1^!w{SQ2JQ27Q2LQ2NQ!#:I%PQ2RQ2SQ10!#@E$!|I,2TQ2Ug00gJQ2W!s7$!#8U$AO2S37!s:1@O2S38Q2[O3O3Q2V!sD'\!s9$Q2]O2O2!yD'O3!yF,a!y<BQ!y7:!xU:5O6S39!yUBvg00h6S3:Q2k!#56&!y/,!tV;!s=:o!#6dIu!#6d3kQ2r!#6d2S3;!tWD!|@XQ30Q2u!t6&!v\;6O6S3<!|32O8!|7C!#7$$!#6x$!|;%i2F4__p!#7B$FS3=!yr311f3Q34O2Q!#79'3Q1SQ2zf4!#Oy,3>!#OY'f3O2S3?f6O2Q3?!#I|-!#7::!}B%!s+$FS3@!}K%@Q1<!}s+7O2S3Af7f@f8f6f=f?O8!}]-:!s+$;!s+$<!s+$=!s+-!}T%!}xN!u\$2!#9o%3!#Ow$Q2{O2O3!#T$&!|[%!#W<$E!#Qn%!#N]%!s='lO1S3BQ1B!#<X&!#JM1f!#L09!s+'0120f1f3f0O6!sz$W!t,0g!#MT%!t&95!t&?f0Q2CQ2C!wy$Jf1f0O!#TH$U!#P`$Uf1O1O2S3C!#Mj,!s;$Q1Uf0O1!tT$f2!#6R+S3DQ3CQ1Jf3f!#T:'Q2D!t&%f0n20010!s#$12!s-%0i2G1m!u]$Gi2H1n!s1$HS3E!tk&3D!y$$G!s+$HS3Ff!#K6$E!#U/&3GO1S3HQ1C!w\&3G!w\$5f0Q1UQ1CO!tn$!#Y#$_!s\+IQ!#X4'6!#X4,pO2Q1I!#UU%!{@/JQ1d!#Ul&3KQ!#X'/t!vW&t!s\&!sZ'LQ1i!#Up&3MQ!#Wi/w!{<&w!#W_03NQ1n!#V<&3O!#WZ/9!#P`%!#WW+3PQ1r!s>&S3Q!#WR/!#Q6$f:!sS,RQ1E!s=&S3!#KW$If;!s6&TQ!#9l'1|Q1}Q!#VK9f?!#Q{33U!ym/Q25Q26Q!s;1S3VQ!#UK$!#U<9f>!#Tw92=Q2>Q!#Sr9f=!t[5WO2Q!#R/'3WQ2@!s+$HQ2IQ3W!#Pr%9O4S3XQ3V!#<KO!#;o+!#<>+X!s+$YQ38O3!s:'[g00h]!#J1$iF!sh$GO2Q2\O3!s$%Q2]!#<Mp!#9DFv!#9D'9!#<,D!#:v[3<!#<GC3:!#NS&<O2!#=g5!#LlA!se+24!se,!#;=W!#;5$!#;24!#9e%2O2S3Yf3O2Q3>Q11f6Q15f3!u,%2!s2%24!#E#,!#:{If0!t/&C!sl%!#3$$f7fC!#:u%B!#:uxQ1UQ3HO1Q2|Q3GQ3IQ3JQ3KQ3LQ3MQ3NQ3OQ3PQ3QQ3RQ!#3#$!~u/!|>@Q3=Q!#=J&C!#=J$3A!uI~!uI&O2O6!#Hy%DQ3EQ3Ff0Q3BQ1B!#=9&lQ!#8[-B!#8[,!uvR!#MX:}!#G8Z3!{PH!#Fp&S3Z!#Co-Z!{TH!#Lt+f1Q1z!z,%!#f|$!zg4Ef0Q3Y!#Lj4!wSM!yv$B!yv%1l!v~N!#MtR!x`'O2i2I1H!s3$I!s9%!s2%i2J2Hj!uy$Ji2K1!s1%Ko").
 Qed.
 Lemma hex_byte_at_chunk1 : forall i, (i < 622592)%N -> exists b, hex_byte_at chunk1 i = Some b.
 Proof.

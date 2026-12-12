@@ -25,11 +25,11 @@
     Every [Admitted] is a dev-bed placeholder; nothing lands admitted. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Bits Huff Inftrees ItGTblRev ItGTblGeom ItGTblSortWin
-  InftreesBridge ItGTblCover ItGSubCover ItGTblLeafPos.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZReproQ6K.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import KeyTie KeyRank KeyBits KeyClass.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin
+  plain_halts.Spec.PngModel.InftreesBridge plain_halts.Spec.PngModel.ItGTblCover ubsan_agrees.Spec.PngModel.ItGSubCover plain_halts.Spec.PngModel.ItGTblLeafPos.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZReproQ6K.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.KeyTie plain_halts.KeyRank plain_halts.KeyBits ubsan_agrees.KeyClass.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

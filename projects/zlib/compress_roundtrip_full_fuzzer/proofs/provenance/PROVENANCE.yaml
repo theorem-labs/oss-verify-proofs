@@ -168,6 +168,11 @@ proofs:
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so; a file that is byte for byte its
     source carries none
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/),
+    varnish/esi_parse_fuzzer (projects/varnish/esi_parse_fuzzer/proofs/) and zlib/checksum_fuzzer
+    (projects/zlib/checksum_fuzzer/proofs/)'
 licence:
   components:
   - component: zlib

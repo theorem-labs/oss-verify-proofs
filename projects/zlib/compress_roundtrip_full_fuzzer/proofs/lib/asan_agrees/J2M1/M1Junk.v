@@ -12,14 +12,14 @@
     configuration given level 0's two pieces. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees StreamPos CresChain CbFold DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwInit SwEv SwStep SwDrain
-  ZRTreeState ZREvSnap DfArm RtSession DhPre DhStep DrFill DrPre RtGzJ RtGzK.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import
-  M1Session M1Start M1End M1Keep3 M1ClsHR M1Kit M1HuffCalls M1RleCalls M1FaceHR
-  M1Quiet M1QuietHR M1QuietCode M1QuietW.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.DfArm plain_halts.RtSession plain_halts.DhPre plain_halts.DhStep plain_halts.DrFill plain_halts.DrPre plain_halts.RtGzJ plain_halts.RtGzK.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M1.M1Session plain_halts.J2M1.M1Start asan_agrees.J2M1.M1End asan_agrees.J2M1.M1Keep3 plain_halts.J2M1.M1ClsHR asan_agrees.J2M1.M1Kit plain_halts.J2M1.M1HuffCalls plain_halts.J2M1.M1RleCalls asan_agrees.J2M1.M1FaceHR
+  asan_agrees.J2M1.M1Quiet asan_agrees.J2M1.M1QuietHR asan_agrees.J2M1.M1QuietCode asan_agrees.J2M1.M1QuietW.
 Import ListNotations.
 Import SymbolIdDeclIface.
 Unset Lia Cache.

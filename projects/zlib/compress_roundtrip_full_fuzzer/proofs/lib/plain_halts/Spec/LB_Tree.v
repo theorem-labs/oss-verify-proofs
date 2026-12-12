@@ -3,8 +3,8 @@
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Specs.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc MallocCtrl KInv KStep MI_Tree MI_Sim LB_Logic LB_Kernel LB_Embed.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Decode.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl plain_halts.Spec.KInv plain_halts.Spec.KStep plain_halts.Spec.MI_Tree plain_halts.Spec.MI_Sim plain_halts.Spec.LB_Logic plain_halts.Spec.LB_Kernel plain_halts.Spec.LB_Embed.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Unforced.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

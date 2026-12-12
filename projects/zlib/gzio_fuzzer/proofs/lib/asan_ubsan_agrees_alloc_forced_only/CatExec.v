@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the launch's validity hypotheses; the process input's new fields; the new initial stack layout; the start-up taken per CONFIG_RSEQ value; write's access_ok range). *)
 (* Modified by Theorem Labs, 2026-11: made from projects/double-conversion/string_to_double_fuzzer/proofs/lib/CatExec.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 1 of its 689 lines of code is new or changed and 2 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -11,6 +12,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require Import ExitSim PropExec CatSim.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_CatExec () := KReplay.lz_vm "##+WK47Corelib4Init5Logic2eq01I!s@+7Numbers7BinNums1Z00K!sD?2!sD=8positive!sKI3I!tn;0C56Stdlib6ZArith6BinInt1Z6of_natC!s`13Nat;of_num_uint!uo26!tQ%4uint01!sC27Decimal!sD%4!sD@2!sD@;!sD@9!sD@3!sD@7!sD@1".
 Open Scope bv_scope.
 
 Section WithFP.
@@ -338,7 +341,8 @@ Proof. intros n m H. lia. Qed.
 Lemma of_nat_131071 : Z.of_nat 131071 = 131071%Z.
 Proof. vm_compute. reflexivity. Qed.
 Lemma of_nat_2097152 : Z.of_nat 2097152 = 2097152%Z.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CatExec ()) [] "##%ap%1g0000g000JS1!s-$hg001FS11Q!s%^g001kO1!s$MS12O2g002PQ!tU$2jg003Jg003ig004FS13g004dg005Bg005`g006>g006\Q!sB$7:!t#7Q12O3do").
+Qed.
 
 (* ================================================================= *)
 (* (D) Cat-argv stack-layout abbreviations                           *)

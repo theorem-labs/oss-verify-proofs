@@ -8,8 +8,8 @@ From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Ceiling Nodes Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl KInv KStep Prog
-  MI_Tree MI_Inv MI_Contracts LB_Tables LB_Inv LB_Sum LB_Kernel LB_QM LB_StmtA LB_Raw LB_Init.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.KInv asan_agrees.Spec.KStep asan_agrees.Spec.Prog
+  asan_agrees.Spec.MI_Tree asan_agrees.Spec.MI_Inv asan_agrees.Spec.MI_Contracts plain_halts.Spec.LB_Tables asan_agrees.Spec.LB_Inv asan_agrees.Spec.LB_Sum asan_agrees.Spec.LB_Kernel asan_agrees.Spec.LB_QM asan_agrees.Spec.LB_StmtA asan_agrees.Spec.LB_Raw asan_agrees.Spec.LB_Init.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Unforced.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.LBC Require Import Unforced2 LB_KCount2 LB_Raw2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

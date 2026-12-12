@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/checksum_fuzzer/proofs/lib/asan_agrees_alloc_forced_only/AS/AsanNodesStartXInit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 12 of its 194 lines of code are new or changed and 10 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -15,6 +16,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import AsanCeil.
 Import ListNotations.
 Import AX2. Import AX2S. Import AP. Import APS.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_AsanNodesStartXInit () := KReplay.lz_vm "##5DC99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit2AS?AsanNodesStartX?x_sound_envscan!t3h8AsanInit5LIMIT!szrargH0C:!szfC!v'2Init;Generic!t9$sp_lo!t9~!t91hi!t9~!t9,:SINV0_vals!t>~!t>4envp!t>~!t>,9!t>%sp0!|@x>!|@'pn!|?$!uI~!uI+=!{Z$_high_s!vd~!vd->!tA%agree_nx!y@~!y@4str0".
 Open Scope Z_scope.
 
 Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -202,22 +205,14 @@ Section GenericInit.
   Theorem init_x_sound_envscan :
     x_stmt segs vsegs A nx0 LIMIT RZ SINV (argH0 sp rdraw argv envp kb efn) FS0 XEnvScan.
   Proof.
-    eapply (x_sound_envscan segs vsegs VSEGS_nx A nx0 LIMIT RZ SINV (argH0 sp rdraw argv envp kb efn) FS0);
-      try first [ exact SINV0_vals | exact SINV0_envp | exact SINV0_str0 | exact SINV0_sp0 | exact argH0_high_sp
-            | exact argH0_agree_nx | exact Hlau | exact Hlaunch | exact sp_lo | exact sp_hi | exact Hva | exact Hve
-            | eassumption ].
-    all: first [ exact Hva | exact Hve ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_AsanNodesStartXInit ()) [] "##&gg0000p,4segsp,5v!s-%8VSEGS_nxp,1Ap,3nx0g001Up,2RZp,4SINVg002ip,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnO6p,3FS0p,7!s~$wxp,<!s0$in_hullp,7HULL_okp,:SINV_framep,3we1!s+$2!s+$3p,4Xenvp,3F!s?$F!s?$Fe3p,2Eep,3D!s=$D!s=$D!s=$php,3INPp,5mbasep,6entryw!u2&4brk0!u9,3Hva!s+$ep,7Hlaunchp,4Hlaug004=g005hg007Sg009Cg00;3OYo").
+Qed.
 
   Theorem init_x_sound_pnscan :
     x_stmt segs vsegs A nx0 LIMIT RZ SINV (argH0 sp rdraw argv envp kb efn) FS0 XPnScan.
   Proof.
-    eapply (x_sound_pnscan segs vsegs VSEGS_nx A nx0 LIMIT RZ SINV (argH0 sp rdraw argv envp kb efn) FS0);
-      try first [ exact SINV0_vals | exact SINV0_envp | exact SINV0_str0 | exact SINV0_sp0 | exact argH0_high_sp
-            | exact argH0_agree_nx | exact Hlau | exact Hlaunch | exact sp_lo | exact sp_hi | exact Hva | exact Hve
-            | eassumption ].
-    all: first [ exact Hva | exact Hve ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_AsanNodesStartXInit ()) [] "##'Dg00<bp,4segsp,5v!s-%8VSEGS_nxp,1Ap,3nx0g001Up,2RZp,4SINVg002ip,2spp,5rdrawp,4argvp,4envpp,2kbp,3efnO6p,3FS0p,7!s~$wxp,<!s0$in_hullp,7HULL_okg00>Fg00@9p,:SINV_frame!s3'agreep,3wp0!s+$1!s+$2!s+$3!s+$4p,3Xpnp,3F!sJ$F!sJ$F!sJ$F!sJ$Fp4p,2Epp,3D!sI$D!sI$D!sI$D!sI$D!sI$php,3INPp,5mbasep,6entryw!ul&4brk0!us,3Hva!s+$ep,4Hlaug004=g005hg007Sg009Cg00Amg00;3Obo").
+Qed.
 
   Theorem init_x_sound_layout :
     x_stmt segs vsegs A nx0 LIMIT RZ SINV (argH0 sp rdraw argv envp kb efn) FS0 XLayout.

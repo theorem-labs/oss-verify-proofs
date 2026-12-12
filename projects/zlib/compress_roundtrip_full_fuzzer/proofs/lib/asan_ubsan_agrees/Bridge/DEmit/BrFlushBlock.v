@@ -15,7 +15,7 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z Require DeflateState Trees DeflateLz DeflateBlk DeflateOverlay TreeModel
   RefDeflSafeFB RefDeflSafeE5 OverlayCoreL RefDeflSafeFBT RefDeflSafeZ.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields BrFlush.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Bridge.DEmit Require Import DEmitDefs BrDFlush BrTrFlush BrFbKit.
 Import ListNotations.
@@ -245,7 +245,7 @@ Theorem br_flush_block : forall s t pre_out pre_in last,
 Proof.
   intros s t pre_out pre_in last Hrel Hem Hlz Hlast.
   destruct (br_flush_block_only s t pre_out pre_in last Hrel Hem Hlz Hlast) as [R E].
-  unfold DB.flush_block, RD.flush_block. try unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14Twin.flush_block14. cbv zeta.   (* [fb14] *)
+  unfold DB.flush_block, RD.flush_block. try unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14Twin.flush_block14. cbv zeta.   (* [fb14] *)
   pose proof R as (_ & _ & _ & _ & _ & M). unfold strm_rel in M. cbv zeta in M.
   destruct M as (_ & _ & _ & _ & _ & _ & _ & Mav & _).
   rewrite Mav.

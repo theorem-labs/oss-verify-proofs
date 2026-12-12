@@ -1,18 +1,18 @@
 (* unit-d            c2fam at 1.4: rt14's Z/InflateCallsC.u2_two_trips (md5                                  of the file) at 0 <= dlen, its proof verbatim: uncompress2 at *destLen = 0 runs the loop at dlen 0 at 1.4 (no buf). NEW file. *)
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Prelim ZApi ZApiC ZHarnessC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface InflateState Inftrees InflateFast InflateArms Inflate ModelRel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InftreesCoverage AdlerModel RefZApi RefInflateRel RefUpdWin1 RefInflate_runA.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefInflateSafeD RefInflateSafeT RefInflateSafeH RefInflateSafeK RefInflateSafeS1 RefInflateSafeS2 RefInflateSafeS3.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefInflateEqD RefInflateEqA2 RefInflateEqF RefInflateEqS RefInflateEqU RefInflateEqB InflateFrameIn InflateCall.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import HarnessSmall ZApiInst ZTaintI InflateStall InflateStallC InflateStallCS HarnessCompress ZApiInstC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Spec.Prelim asan_agrees.Spec.ZApi asan_agrees.Spec.ZApiC asan_agrees.Spec.ZHarnessC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.InflateState asan_agrees.Z.Inftrees asan_agrees.Z.InflateFast asan_agrees.Z.InflateArms asan_agrees.Z.Inflate asan_agrees.Z.ModelRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InftreesCoverage asan_agrees.Z.AdlerModel asan_agrees.Z.RefZApi asan_agrees.Z.RefInflateRel asan_agrees.Z.RefUpdWin1 asan_agrees.Z.RefInflate_runA.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefInflateSafeD asan_agrees.Z.RefInflateSafeT asan_agrees.Z.RefInflateSafeH asan_agrees.Z.RefInflateSafeK asan_agrees.Z.RefInflateSafeS1 asan_agrees.Z.RefInflateSafeS2 asan_agrees.Z.RefInflateSafeS3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefInflateEqD asan_agrees.Z.RefInflateEqA2 asan_agrees.Z.RefInflateEqF asan_agrees.Z.RefInflateEqS asan_agrees.Z.RefInflateEqU asan_agrees.Z.RefInflateEqB asan_agrees.Z.InflateFrameIn asan_agrees.Z.InflateCall.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.HarnessSmall asan_agrees.Z.ZApiInst asan_agrees.Z.ZTaintI asan_agrees.Z.InflateStall asan_agrees.Z.InflateStallC asan_agrees.Z.InflateStallCS asan_agrees.Z.HarnessCompress asan_agrees.Z.ZApiInstC.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
 
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
 
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.InflateCallsC.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.InflateCallsC.
 
 Section SpecLevel0.
   Import Prelim ZApiC ZHarnessC.

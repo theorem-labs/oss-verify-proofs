@@ -1,6 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11: internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-12: renamed a goal to f_arm, with its selector. *)
 (* Theorem Labs, 2026-10: parse_items image B', segment ENTRY + EPILOGUE, rebound to the batch kit
    (PRH_FnParse.v ed236011cf99:360-466, tparse_items_specX d CTX CTX0 CW): no DW, the cursor set CW with its two entry
    premises prh_cw_entry / wild_room (pi_ent's last two conjuncts), the post at fpostWFbm (wbudget CW 0). The journal at
@@ -1084,7 +1085,7 @@ apply (tpiP_Q_of_R (ok := []) (res := None) (tr := []) (okr := []) (D := []) (La
 refine {| tpiP_run := ?[frun]; tpiP_ledger := ?[fled]; tpiP_room := ?[froom]; tpiP_hull := ?[fhull];
   tpiP_live := ?[flive]; tpiP_pos := ?[fpos]; tpiP_outcome := ?[fout]; tpiP_injected := ?[finj];
   tpiP_ledger_move := ?[fmove]; tpiP_blocks_move := ?[fblk]; tpiP_bytes := ?[fbytes]; tpiP_lsum := ?[flsum];
-  tpiP_arm := ?[farm] |}.
+  tpiP_arm := ?[f_arm] |}.
 [frun]: { rewrite Hd; unfold PjGrammar.jr_items, PjGrammar.jr_cont; reflexivity. }
 [fled]: { eapply pie_ledger_kept; [exact HLED | |].
   - intros a Ha. pose proof (pie_img_below a (pst_in_img_B a Ha)) as Hlo. apply KEPT; [unfold kLowMemEnd in Hlo; lia|].
@@ -1117,7 +1118,7 @@ refine {| tpiP_run := ?[frun]; tpiP_ledger := ?[fled]; tpiP_room := ?[froom]; tp
   split; [apply Permutation_refl|]. cbn [hpeakR]. lia. }
 [fbytes]: { unfold prh_held; cbn [PjGrammar.held PjGrammar.calls]; lia. }
 [flsum]: { reflexivity. }
-[farm]: {
+[f_arm]: {
   apply tpiP_ANone_of_R.
   refine {| tpiPn_ret := ?[nret]; tpiPn_freeord := ?[nfo]; tpiPn_in_after := ?[nin]; tpiPn_fd := ?[nfd] |}.
   [nret]: { exact H10''. }

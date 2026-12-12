@@ -5,10 +5,10 @@
     the kit's [keeps] record, the rest are record updates.  For K3's arms ([GzDA.QZ_Arm]). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe FillWinModel FlushBlockModel RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow6 RefDeflSafeF
-  RefDeflSafeL2 RefDeflSafeLF RefDeflSafeI1 RefDeflStored2 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import AI_Gen.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.FillWinModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.RefDeflFastM asan_agrees.Z.RefDeflFast6 asan_agrees.Z.RefDeflSlow2 asan_agrees.Z.RefDeflSlow3 asan_agrees.Z.RefDeflSlow6 asan_agrees.Z.RefDeflSafeF
+  asan_agrees.Z.RefDeflSafeL2 asan_agrees.Z.RefDeflSafeLF asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflStored2 asan_agrees.Z.RefDeflStored4 asan_agrees.Z.RefDeflStored5 asan_agrees.Z.RefDeflStored6 asan_agrees.Z.RefDeflStored7.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.GzDA.AI_Gen.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/F_malloc_entry.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Malloc Require I
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import Malloc_fp.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_F_malloc_entry () := KReplay.lz_vm "##-jC99OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit6Malloc7CeilWinAceil_window_holds!t+o;!t+-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C:!u|e>F_m!s/$_entry<WithCeiling06stc_fn!w3g@!t5-frame4zseqK!uU?1!sD@2!sD=8positive!si?!sK,3".
 Open Scope Z_scope.
 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
@@ -60,7 +63,8 @@ Definition stc_fn (q : Z) : bool :=
   let sc := stc_q q in (0 <=? sc) && (sc <? 48) && (q + 1 <=? size_class sc)
                     && ((q <? 10) || ((3 <=? Z.log2 (q + 1)) && (Z.log2 (q + 1) <=? 12))).
 Lemma stc_check_true : forallb stc_fn (zseq 0 8191) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_malloc_entry ()) [] "##%?p%1p'2g0000p,4CE__O1g001N!s4/2fg003@S10g003`S11O2g004@Q!s8$4Zg0056g005Tg007;g008Ug0093g009QS12Q!s%Cg00:6O1!s$<2O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 
 Lemma size_to_class_q n : 0 <= n -> size_to_class n = stc_q ((n + 3) / 16).
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).

@@ -4,10 +4,10 @@ From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Specs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl KInv KStep
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4
-  MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_WTry MI_WTry2 MI_WGroup MI_Cnt MI_TF2 MI_WCreate2 MI_WSlot MI_WSlot2 MI_WSlot3 MI_WMalloc MI_Bits
-  LB_Tables LB_Inv LB_Sum LB_Kernel LB_Embed LB_Bound LB_WNtf LB_XferF LB_Tree LB_QM LB_WAMeta LB_WTry LB_Cnt LB_AG LB_StmtA LB_WFree LB_WSlot.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.KInv asan_agrees.Spec.KStep
+  asan_agrees.Spec.MI_Tree asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith asan_agrees.Spec.MI_List asan_agrees.Spec.MI_Geom asan_agrees.Spec.MI_Ext asan_agrees.Spec.MI_Ext2 plain_halts.Spec.MI_Shadow asan_agrees.Spec.MI_Pres1 asan_agrees.Spec.MI_Pres2 asan_agrees.Spec.MI_Pres3 asan_agrees.Spec.MI_Pres4
+  asan_agrees.Spec.MI_WFree2 asan_agrees.Spec.MI_Ledger asan_agrees.Spec.MI_WAMeta asan_agrees.Spec.MI_WAMeta2 asan_agrees.Spec.MI_WTry asan_agrees.Spec.MI_WTry2 asan_agrees.Spec.MI_WGroup plain_halts.Spec.MI_Cnt asan_agrees.Spec.MI_TF2 asan_agrees.Spec.MI_WCreate2 asan_agrees.Spec.MI_WSlot asan_agrees.Spec.MI_WSlot2 asan_agrees.Spec.MI_WSlot3 asan_agrees.Spec.MI_WMalloc plain_halts.Spec.MI_Bits
+  plain_halts.Spec.LB_Tables asan_agrees.Spec.LB_Inv asan_agrees.Spec.LB_Sum asan_agrees.Spec.LB_Kernel asan_agrees.Spec.LB_Embed asan_agrees.Spec.LB_Bound asan_agrees.Spec.LB_WNtf asan_agrees.Spec.LB_XferF asan_agrees.Spec.LB_Tree asan_agrees.Spec.LB_QM asan_agrees.Spec.LB_WAMeta asan_agrees.Spec.LB_WTry asan_agrees.Spec.LB_Cnt asan_agrees.Spec.LB_AG asan_agrees.Spec.LB_StmtA asan_agrees.Spec.LB_WFree asan_agrees.Spec.LB_WSlot.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the model's mmap decline; the allocation mode the allocator record carries (a refused munmap leaves a leaked map); munmap's ENOMEM answer; the vvar/vDSO pair in the reserved ledger); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.reac_pw.fuzz_qdisc.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -123,7 +124,7 @@ split; [|split].
          `rewrite` diagnosis is settled and `bv_sub_unsigned_nowrap` can never match again.
          The arithmetic below is G1SharedCore, which NO COMPILER HAS SEEN --
          their scratch root was reclaimed before they could run it -- so this tree's next
-         farm round is its first kernel.  lia knows nothing about page_round_up_Z; Hbal
+         build-cluster round is its first kernel.  lia knows nothing about page_round_up_Z; Hbal
          (bv_unsigned b mod page_size = 0) makes vm_brk's rounding exact and Hreq
          (bv_unsigned r = bv_unsigned b + PGSZ * npages) makes the request's exact, so
          brk_grow_bytes = PGSZ * npages and Hroom/Hbk close it.  Hb0 (0 < bv_unsigned b)

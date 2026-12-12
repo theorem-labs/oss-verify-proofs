@@ -52,6 +52,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Sp Require Import USpTa
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import H_flagP.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import ShadowKitA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DUA.Sp Require Import FpKitA.   (* LAST: the footprint kit (a shared text) *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ASegKitA () := KReplay.lz_vm "##,aK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp8ASegKitA:chk_rangeA!t?,7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3eqb!t`o<mod259_exprA!tD<6moduloK!u&?2!sD=8positive01!sKG!spH3!t{=to_nat!t{@1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -194,9 +196,11 @@ Definition mod259_exprA (x : Z) : Z :=
 (*           r2 speed (    ): the 65536-value check of mod259_exprA_eq in two halves, each with its own Qed (the
    one-piece check took 2.26 s user in its tactic and 2.25 s in its Qed) *)
 Lemma mod259_chk0S : chk_rangeA (fun y => mod259_exprA y =? y mod 259) (Z.to_nat 32768) 0 = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ASegKitA ()) [] "##%Xp%1p'2g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003;g003Yg0046f0O1g005Of0g005oS12g006MS13Q13g0072S14Q!s%1g007WO1!s$,S15!s1&2O2i201ypB0120g008<Q12Q!si4!s%-5!sp/!s$,g008\O3Q11O3do").
+Qed.
 Lemma mod259_chk1S : chk_rangeA (fun y => mod259_exprA y =? y mod 259) (Z.to_nat 32768) 32768 = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ASegKitA ()) [] "##%Yp%1p'2g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003;g003Yg0046f0O1g005Of0g005oS12g006MS13Q13g0072S14Q!s%1g007WO1!s$,S15!s1&2O2i201ypB0120g008<Q12Q!si4!s%-5!sp/!sx,6O1Q16O3Q11O3do").
+Qed.
 Lemma mod259_exprA_eq : forall x, 0 <= x < 65536 -> mod259_exprA x = x mod 259.
 Proof.
   intros x Hx. apply Z.eqb_eq.

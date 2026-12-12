@@ -15,7 +15,7 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require Import Prog ZIface InflateState Inflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.GzI Require Import IRealS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import J1Frame RtLoop RtGlueIface RtGlueJ1 DhRt I3Init I4bRun.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface plain_halts.ZL2.RtGlueJ1 ubsan_halts.ZL2.DhRt ubsan_halts.ZL2.I3Init ubsan_halts.ZL2.I4bRun.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import Z2Inst Z2Glue.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require I3Top I3Raw Z1fZ31 Z1fInit Z1fW0d I3bTopC Z2Slow.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.R2W Require ZS2n Z5Fin Z5Close.

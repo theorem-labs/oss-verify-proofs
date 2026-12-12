@@ -17,14 +17,14 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits BwStream ZBitsIn Huff DeflateSpec
-  InflateFast Inflate Deflate Codec.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro ZReproQ6A ZReproL0C ZReproL0E ZReproL0F ZReproQ6I Q6AsmSupport
-  Q6GzipEntry Q6GzipTail Q6ZlibEntry Q6HuffResidue ZReproQ6W Q6DecSplit ZrGzipAsm
-  GtHuffFixed Composite RtGzEntry.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require W2Stream.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec
+  plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Codec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.ZReproQ6A plain_halts.ZReproL0C plain_halts.ZReproL0E plain_halts.ZReproL0F plain_halts.ZReproQ6I plain_halts.Q6AsmSupport
+  plain_halts.Q6GzipEntry plain_halts.Q6GzipTail plain_halts.Q6ZlibEntry plain_halts.Q6HuffResidue plain_halts.ZReproQ6W plain_halts.Q6DecSplit plain_halts.ZrGzipAsm
+  asan_agrees.GtHuffFixed asan_agrees.Composite plain_halts.RtGzEntry.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.W2Stream.
 Import SymbolIdDeclIface.
 Unset Lia Cache.
 Unset Nia Cache.

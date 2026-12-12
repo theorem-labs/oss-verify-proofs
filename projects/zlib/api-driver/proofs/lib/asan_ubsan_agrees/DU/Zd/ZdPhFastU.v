@@ -26,6 +26,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Requ
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require DeflInvFast.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DU.Zd Require Import ZdPhFwU.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZdPhFastU () := KReplay.lz_vm "##WqI:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!tR[2DU2Zd9ZdPhFastU2SWC56Stdlib6ZArith6BinInt1Z2leK!tT?1C!v$x;ds_strstart!tj<3add!tk@2!sD=8positive03!u8y9MIN_MATCH!tSG2!x;b7!x;$wU2KX!uEy<set!wX,!t1k9!t1&Lz;update_hash!u8y8ds_ins_!t,m6ZIface7arr_get!y^zds_windowC!y^+4Init5Logic8eq_ind_r!tLl=DeflFastM!wh$ins_chainI!tM72eq!#47]!uo@@set_match_length!~f=sub!tRy?ds!tQ0K!uz;1!wc29Datatypes3fs!|>w=inser!}I$ing!xkz@!t30_eq!t6z5istep!#:nk5SW_byI!wX;4prod!ztn!~e&3arr!u9l3swk!#8ai5KX_by!ssj3khk!u[l8ih_range!#3a73and00!#@#=!#6oy<ds_hash_size!ubl<!#6F'_kxK!zY<list02I4!uk&9micromega:ZM!s1';!v$%!t\$00K!sRM2!sR6=Ring!sU+5Psatz06!sOK2!u@<3nat!sEC1!u2N1!vRB1I!sFA!vF76VarMap1t03!sD@2!sD@1I!sD?!tF75Tauto8GFormula08I!w5C7!sQ'0C!su;5eKind!u|=uni!t\?4kind!wX8!t|34K!t|L!su77EnvRing5PExpr!zRF3Op2!wg8!sp2!y8>!ur$!sF=6option!tZ8!t323!#ICF!vdG5!unI5!x^<8B!sq&!sH6!|S-CZ!sT$Checker_sou!y;?bool00K!sFA1!t@A=!t@0C!|'<4f!zn5!#B/%or!#RZ-!#BI/x!#EEz<ds_lookahead!#IA|!#B0$!#Dv9x!zc4!#;Q,1!#:&lSW_!#:,'".
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -188,25 +190,7 @@ Lemma istep_kx : forall s Ins E,
     /\ ds_match_length (istep s) = ds_match_length s - 1
     /\ ds_lookahead (istep s) = ds_lookahead s /\ ds_insert (istep s) = ds_insert s.
 Proof.
-  intros s Ins E W S0 HE HE16 K.
-  set (p := ds_strstart s + 1).
-  set (s1 := set_strstart s p).
-  set (h := update_hash s1 (ds_ins_h s1) (arr_get (ds_window s1) (p + 2))).
-  assert (EI : istep s = set_match_length (ins_chain s1 p h) (ds_match_length s - 1)).
-  { unfold istep. cbv zeta. fold p. fold s1. rewrite (insert_string_eq s1 p h eq_refl). reflexivity. }
-  assert (W1 : SW s1) by (apply (SW_by s); [reflexivity | exact W]).
-  assert (K1 : KX Ins p p E s1) by (apply (KX_by _ _ _ _ s); [exact K | reflexivity]).
-  assert (Hh : 0 <= h < ds_hash_size s1) by (apply ih_range; exact W1).
-  unfold MIN_MATCH in HE.
-  pose proof (ins_chain_kx s1 p h Ins p (p + 1) p (p + 1) E E K1 W1 Hh ltac:(unfold p; lia) ltac:(lia) ltac:(lia)
-                ltac:(lia) ltac:(lia) ltac:(lia) ltac:(unfold MIN_MATCH, p; lia)) as K2.
-  rewrite EI.
-  exists (fun q => Ins q \/ q = p).
-  assert (ES : ds_strstart (set_match_length (ins_chain s1 p h) (ds_match_length s - 1)) = p) by reflexivity.
-  rewrite ES.
-  split; [apply (KX_by _ _ _ _ (ins_chain s1 p h)); [exact K2 | reflexivity]|].
-  split; [apply (SW_by (ins_chain s1 p h)); [reflexivity | apply SW_ins_chain; exact W1]|].
-  split; [reflexivity|]. split; [reflexivity|]. split; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_ZdPhFastU ()) [] "##Xwp%1p%2p'2g0000S10g001VS11p-0pB1000Q11g0024S12f2O1g003@S13g003\S14g004:S15f3O1O2Q!s?$5\S16Q16Q15f4!sY$69S17g006WS18O1O2g007<S19O2f2!s]$f3Q!sH$8\S1:Q!s%Q8O1!s$CS1;!tC$9AS1<f5!tk&6O1Q17!sg%2S1=Q1=f4f6O!sF'7!sF/!v#%:KS1>f8f0O2Q!vL$;nS1?f0g00=MS1@f0!ug$>lS1A!sX%@DS1Bf0O1Q16f!sv%!u&'S1CO2O3O3!sP%AdS1D!s|%BBS1Ef1f2f0O3S1F!s<%CcS1G!s1%D=S1H!tE$EdS1Ig00FAS1Jf;!uI1KO2Q1HQ1Ef2f3f1O3Q1KO2O3i201dpB0120g00GgS1LQ10!sQ$FQ1IQ1Jf:!sp1MO2S1N!vc$HAS1O!sU$1g00H^S1Pf1f2O2O3g00J?!u-%Q1LQ11f0O2O4O6Q!u/$!t/$!sa&Q1PQ1>f:f2!xs%O3Q1MO2Q1NO3e!sU=!wa&!tl2QO2Q1Q!sk1S1ReQ!s&$!vR&KgS1S!s`%!sE$TeQ1Tg00MDS1Uf;f2Q1Lg00NSS1VQ!s%01Q1!zs%O3S1WO2Q1WO2S1X!s=$!s'$S1Yg00PGS1Zf;O1O2f8O4Q!|B+QTS1[f;f4f4f:f<f3f5!v>$Xg00RaS1\f<O1O2O8Q1<!sM+3O5g00Slf4Q!yc$Q1Bf4!y^%5Q!yQ%f1!w:$U>S1]Q13Q14f3!tw$UYS1^f3g00V!};$O2!s=$WXf5f6f4f=f6Q16f6!vc/_f6Q1_f<f<!x0/Q1?f5Q1@f5O1!tV,!s3$!sf$!{%&S1`O2!w1$1f4Q1`O3S1aeS1bQ1a!so'!x$$?!x$1c!s\+7Q1cO3S1deS1eQ1d!w=%g00Xng00YNS1fg00Z:g00ZfS1g!sC%[OS1h!s1%\8S1iQ!s%$g00\WS1j!|t%k!}v%g!sx$h!s+$kO2!s1'j!u7%g00]6!vC$]bS1lQ1fO!v{%^BS1m!s5$g00^b!t:%_@S1nQ1!{]$f!s7$^Q11O1O4S1og00`<S1p!s8$g00`ZS1qg00a>S1r!s;'aiS1sg00bHS1tQ1tg00bhS1ug00cHS1vQ!sQ&Q1sQ!sG$Q!sB%lS1w!tR%dWS1x!u9$:!vm+yg00e:S1zg00eaS1{!sF$;O2S1|O4g00fDS1}O7g00fdS1~Q1tO1Q1q!t<7Q!tS9Q!tN'gFS2!}Q$!s+%!tZ&8O2S21Q!tH&!xW'O3S22!s;+g00gi!#5[&23!}n%zQ1yO4Q1}O7S24Q!tj^!t6'4O2S25Q1zQ21!t$&!s}'g00hN!t#U!st&2!st+!sS@2g00i2S26Q1|!sX&O7O8O8O8g00iY!sb,uO2S27g00j;f0!#47&jmS28g00kMS29!|5%!s6%mf0f2O2Q29O3dg00lY!ue%f1O3O4S2:i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3i244__x1pB0124i254__x2!s4$5!}<%Q13f!y^%Q13!~#$!#:j&!#;b$23!#7k$S2;!#45%2O2Q!#4B&Q16f3!~S-2<O2Q1^Q2<!sy$O2!#?Q$!s+2124!s+$5f0f?Q15fAO1f;f<f=O5i267__arith!u9$6i275heq_!uW%7i28!s5$!sD%8!tX+f6!tH$f6!tG&eQ!#4O%!#3w'!~W%Q!~P&Q!~C%!u'$=Q!~0&!xdB1!y9127Q2:!wO%!wC%!w:%!w2%!vy&0Q16f0!v@/>!v3$124f0f9O!s`%6!uR%!uI%S2?!u2C!u$N26!u$P^f0Q!tqG@Q2?Q2@!twn!~&0!vyHf0!tv-?!tv7!tm4!xu6o!tp,!#4>8!#4`,24O8!tjA!|i2Q16Q2>!|S%!|\$;!{kA<O3!u<73!#=$%9O2f<O2eODQ1<!#7Q$m8S2Af>!#E]$GQ11f0f7O3O2i291q!t]$9Q1_Q1_f<Q1E!#>c$O3O5Q1D!#Bg&Ef6f7f5O3!#DO%!#=_/O2S2B!#BE$mRQ!#J^0!s2-]Q1<!{T$Q15f1!sg/S2CQ2Cf?f1O5!sN$2!sF%]!t~%!sV&f9O3!s:-J!sJ%!t]$A!st1D!sO-g00mlS2E!sT$2EfAO1O3!sA+oOS2F!sA%F!sA%O2!s$'i2:4Ins'!v@$:O2!#GY&10o!u[I!vX&7f8f6O3S2G!t|&@!t|1HO2S2IO1S2J!s=/KQ2Kf>Q2I!v2'Q!sK%L!uz,2Jf8!v21!sJ$Q2HO3S2M!sO-E!s?&Ef@O1O3S2N!s@'F!s@&F!s@'OO2S2PO2S2Q!u~%!uv%!sS$Af?!y]08O3!sF&9!#Ii%7!#CY&Q15Q2BO1f7O3!y_$1f8!s=$]!zW%Q2AfA!ss0:!ss-2>Q2>f?!v`&8f9!sm$2DO2S2R!v/,R!y<-f0f9O3S2S!v-1RO1Q!y#0!v'$R!x{4!v$$R!xw:;1z!tg$;g011IS2T!u:,@!u:$2S!u1'S2UQ16f8!x9/VQ2V!x9-!x1-f8f8O3S2WQ2QO2S2XO2Q1[Q2UQ!s[+GQ2If1!#JP$Q1\Q2G!#JL%2TQ2LQ2XQ1U!sL%!sJ$YQ1Z!sJ&g011d!z=%f4O4O4!sY$WQ2Q!ws&8O2!s9$MQ2P!#Hv%2H!s:&NQ2O!s:'!yL%2!s5'!yA%2O4!s$'Q2Jf0O6i2<2ESpB212<O4Q1Sf?O1f4O6i2=2K!#5[$=i2>2H!#=1$>i2?2K!#5y$?i2@2W!s2%@i2A2EI!s2$Ai2B1!sU%Bi2C2s!sI%Ci2D1!#>-$Di2E1K!wC$Ei2F4HE16!s4$Fi2G2HE!s2$Gi2H2S0!s2$Hi2I1W!s1$Ii2J1!sH%Ji2K3Ins!s3$Ki2L1!s1%Lo").
 Qed.
 
 Lemma fast_insert_kx : forall n s Ins E,

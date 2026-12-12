@@ -12,8 +12,8 @@ Checks 2 properties (listed below); the first, an invariant: Deflate a zero buff
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-- deflate must be greedy (avail_in == 0 after the first call) and Z_FINISH must return Z_STREAM_END; print + return 0 ([lines 48-72](source/example_large_fuzzer.c#L48-L72)): prints only; not confirmed in the binary.
-- Deflate a zero buffer, then already-compressed bytes at level 0, then the zero buffer again; inflate total_out must equal exactly 2*uncomprLen + diff. Length only; failure prints + returns 0 ([lines 108-111](source/example_large_fuzzer.c#L108-L111)): prints only; not confirmed in the binary.
+- deflate must be greedy (avail_in == 0 after the first call) and Z_FINISH must return Z_STREAM_END; print + return 0 ([lines 48-83](source/example_large_fuzzer.c#L48-L83)): prints only; not confirmed in the binary.
+- Deflate a zero buffer, then already-compressed bytes at level 0, then the zero buffer again; inflate total_out must equal exactly 2*uncomprLen + diff. Length only; failure prints + returns 0 ([lines 120-123](source/example_large_fuzzer.c#L120-L123)): prints only; not confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))
 

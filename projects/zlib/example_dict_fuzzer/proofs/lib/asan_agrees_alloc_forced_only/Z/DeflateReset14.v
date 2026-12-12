@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflateInitLib.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 173 of its 209 lines of code are new or changed and 150 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/example_small_fuzzer/proofs/lib/asan_halts_any_exit/Z/DeflateReset14.v, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
 From Stdlib Require Import Bool.
@@ -13,6 +14,8 @@ From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import DeflateLz.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import Deflate.
 From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflateInitLib.
+From OSSVerify.Proofs.zlib.example_dict_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateReset14 () := "I99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState=deflate_state00K47Corelib4Init5Logic2eq01C99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libMasan_agrees_alloc_forced_only1Z>DeflateReset149lm_init_cC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libMasan_agrees_alloc_forced_only1Z9DeflateLzCconfiguration_tableC99OSSVerify6Proofs4zlibCexample_dict_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState8ds_level".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -91,7 +94,8 @@ Definition deflateReset14 (s : deflate_state) : deflate_state * Z :=
 
 
 Lemma lm_init_cfg : forall s, lm_init s = lm_init_c (configuration_table (ds_level s)) s.
-Proof. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1 (kr_t_DeflateReset14 ()) [] "p%1p'2g0000S10g001]Q10g0027g003`g005Nf0O1O1f0O2O2i201spB0120o").
+Qed.
 
 Lemma deflateResetKeep_prefix : forall s, deflateStateCheck s = false ->
   deflateResetKeep s = (tr_init (rk_prefix s), Z_OK).

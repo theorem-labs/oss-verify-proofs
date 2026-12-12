@@ -16,6 +16,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.G
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzP Require GzLibP GzOpenP.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Import Src_zlib_gzio_fuzzer_repro.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_GzOblAll () := KReplay.lz_vm "##{nI;9OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only7PlainE06GzInst8GzOblAll4Open7gm_open00C:!tA|9GzModelsL>gm_obligationsC9!tBm3GzP7GzOpenP?snprintf1_cspecI!t6n!uJ&4GzSt3GSt00C!t+z4gptr!u1v5GzEnv3gcl!xd~!xd/5gm_cs!vE{5gaddrC!vF{4genv!t+|6gframe!{os6GzLib!{n,3!{n%!t5o2Gz;GzContracts>gzclose_w_stmt!uGpLib5Image5psegs!zr~!zr,3GDS!t7~!t7/IS!xmrD9DrvGzDefs5ggop!vP~!vP-;gm_strerror!t?~!t?,:gm_d_init2!t>~!t>,<!t>$deflate!uX~!uX3reset!x1~!x11d_param!yJ~!yJ-8!t?$end!vm~!vm1i!yG~!yG7i_in!yG~!yG6i!yG~!yG38!t>$end!#9P}7!si$pc!#5{qH<GzStackTable=!sk$stack_of!#AL~!#AL/x!|u~!|u-6gm_zrd!t:~!t:3i!#3E~!#3E1tin!t<~!t<,9!t<%ou!|j~!|j4!uS~!uS4i!uS~!uS2:gm_dblocks!#5o~!#5o0!t>&!#KNzwr_ok!#5_}<gzflush!#H/s!t62;gzputc!t5~!t5$@gzset!#?S$!uI~!uI-!t5~!t5%=gzfwrite!#LrtGzH;HarnessDefs9cas!t4x!#JZ/hops!#<e~!#<e%gz!#<h$!#Sl{7gclientK47Corelib7Numbers7BinNums1Z02!sD=8positive01!sKG!spH3K!udxTopFgz_machine!#_S-01!#6h}!#b4$Lib<gm_ob_gzopen!t?~!t?+=!t?'clos!#H4~5!t@$!#cH$_zrd_keep!t>~!t>2i!t>~!t>-!x-+tell!t<~!t<%;!t<'e!#HC~!vi1gzoff!#M7~!t>'@!zX,earerr!uX~!uX2rewi!#S[~!t>3buffer!z[~!z[2seek!t<~!t<%!#3`'!#]i~!#]i%OblRead!uW+getc!#6<~!#6<&;gm_gz_!uX~!uX2=!uX/_!tA~!tA,!zd+direct!tB~!tB6un!x9~!yS:read!zm~!zm9s!yU~!yU6fread".
 Open Scope Z_scope.
 
 Section Open.
@@ -49,17 +51,7 @@ Record gm_open : Prop := {
 (** GzTop's record at the instance, from the open list. *)
 Theorem gm_obligations_of_open : gm_open -> gm_obligations vsnprintf gfuel.
 Proof.
-  intros [S1 S3 CW FL PC SP PS FW C11]. constructor.
-  all: first [ exact FL | exact PC | exact SP | exact PS | exact FW | exact C11
-             | exact gm_ob_zrd_keep | exact gm_ob_zri_keep
-             | eapply gm_ob_gztell | eapply gm_ob_gzeof | eapply gm_ob_gzbuffer | eapply gm_ob_gzerror
-             | eapply gm_ob_gzoffset
-             | eapply gm_ob_gzclearerr | eapply gm_ob_gzrewind | eapply gm_ob_gzseek
-             | eapply gm_ob_gzopen | eapply gm_ob_gzclose
-             | eapply gm_ob_gzread | eapply gm_ob_gzfread | eapply gm_ob_gzgetc | eapply gm_ob_gzgetc_
-             | eapply gm_ob_gzdirect | eapply gm_ob_gzungetc | eapply gm_ob_gzgets ].
-  all: first [ exact S1 | exact S3 | exact CW | eapply gm_gz_error ].
-  all: first [ exact S1 | exact S3 ].
+  ltac2:(KReplay.run1z (kr_t_GzOblAll ()) [] "##?dp%1p'2g0000S10Q10g001cp,4CE__p,4RN__p,9vsnprintfp,5gfuelO4f0g003Wg005?S11g006]S12g008:S13g009YS14g00;DS15g00<b!s~1O2S16g00>@S17O7g00?`Q11Q12Q13Q14Q15Q16Q!sB&AGg00C1S18!sJ%g00DMS19g00F6S1:Q!tB$G_!t2&Q19Q1:g00I?S1;!u9/g00K0S1<!sO&O1g00L`S1=g00NRS1>g00PBS1?g00R3S1@!sO/SaS1A!s7/UQS1B!s7/WCS1Cg00Y3S1D!s?+O>S1E!v['g00ZaS1Fg00\DQ!vB$]oS1GO2S1HQ!vJ$_ZS1Ig00aFS1Jg00c2S1Kg00d`S1Lg00fOS1Mg00h=S1Ng00ilS1Og00k\S1P!vT%g00mLS1QOFg00njQ!vW'!v8%!w%$!t`+Q1FQ!tI$Q1IQ1JQ1KQ1LQ1MQ1NQ1OQ!sy'Q!st%10R!sto29!sto3e!sto5L!sto75!sq5g018[!sv,5g01:;!{d$GO2!s}Ag01;fg01=Gg01=eS1RQ1Rg01>Jg01>oO1!s$&Fg01?T!}31!tQ'!|%0Q!{|-Q1=Q1>Q1?Q!{h-Q!{c-Q!{^-Q1CQ!{T-!uE,4Q1G!u;;g01AF!#3q<f8O4g01C7!#4<Df7f6O6g01Dig01FYg01HI!s]=O3g01J7!sGBKd!sGBMT!sGBO!uT>O3f5f4f3f2f1g01Q6!srBRf!sGBT!t\CVC!vgEg01X5!wY>7O4S1SO5g01Ye!suEQ!sR&[X!sRM]L!sRM_@!sRMa2!sRMbd!sRJf0Oci203C11pB0120i212FW!s2$1i222PS!s2$2i232SP!s2$3i242PC!s2$4i252FL!s2$5i262C!sb%6i272S3!s2$7i282S!t-%8f8f7f6!yQ,f0O9i29<op_!to'1i2:!s6/3i2;<op_gzclose_wi2<:!s6$flushi2=9!s4$putci2>>!s3$setparamsi2?!sE+si2@;!s`%writei2A9op_case11n010!s#$19112912:12;12<12=12>12?12@12Ai2B1H!uB$Bo").
 Qed.
 
 End Open.

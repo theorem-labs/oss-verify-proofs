@@ -13,6 +13,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateArms Inflate GzHeader.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require InflateHead.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZiHdKept () := KReplay.lz_vm "##T2I:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<InflateState8ivariant00I47Corelib7Numbers7BinNums1Z00C!tM[2DU2Zi8ZiHdKept:hk_bind_hn!uHy=i!s3%_state!uM/4Init9Datatypes4unit00!tTl8GzHeader9gz_h!s0$!tL45Logic4True!vq^!tH3;!uv&Head3hgs!ui=bool!tG{AMHC56Stdlib6ZArith6BinInt1Z3eqbC!x]x7is_mode!t+y4HEAD!vMx9harm_!t,p!u005FLAGS!u1x:!u1$!t-q!w<1TIME!w<~!t,p!u002O!w9y7!u-$O!w6z5EXLEN!yB~!t-q!u23TRA!u2~!t-q!{N1NA!{N~m_!t,p!#6t0COMMENT!u3x<!u3$!t0s!#7~1CRC!#7~~!t,{5hlift!t%tArms8dispatch!t+\!#Cq16hn_hgs!suk5hk_at!stk7hk!#<l`!sv28hk!#;Ya!to6!#:G_!v]6OS!ueo!#7|`!sw8!#6i^!v^6!#5W_!#L#5!#4Bb!zB7!#30^!xQ4n_hk!wXmn_!#3t`!z@6ok!#5mybind!t%x:!#5m&_h".
 Open Scope Z_scope.
 
 (** ZtLawsU r2's [buf_kept] / [bufs_kept], word for word *)
@@ -343,11 +345,7 @@ Qed.
 
 Lemma hk_dispatch_h : forall iv flush, hk_ok (InflateHead.dispatch_h iv flush).
 Proof.
-  intros iv flush. unfold InflateHead.dispatch_h. unfold hk_ok.
-  apply hk_bind_hn; [apply hn_hgs| intros s]. cbv zeta.
-  repeat match goal with |- hk_at _ (if ?c then _ else _) => destruct c end;
-    first [apply hk_HEAD | apply hk_FLAGS | apply hk_TIME | apply hk_OS | apply hk_EXLEN | apply hk_EXTRA
-          | apply hk_NAME | apply hk_COMMENT | apply hk_HCRC | apply hn_hk, hn_hlift].
+  ltac2:(KReplay.run1z (kr_t_ZiHdKept ()) [] "##Lyp%1p'2g0000g001Qg001og003BS10g004hS11g005HS12g006fS13pB!sV&7BQ10Q10f0i201spB0120O2S14Q!sd$8[S15g009;S16Q11O1g00:TS17g00;1S18f0!s:$<OO2S19g00=jS1:f2O1Q15Q!s[&Q17Q!sQ+?IS1;O2g00@eS1<!sM;BES1=!sM$C`S1>!sM;E?S1?!sM$FXS1@!sM;H5S1A!sM$IQS1B!sM;K1S1C!sM$LMS1D!sM;MmS1E!sM$OHS1F!sM;PgS1G!sM$RES1H!sM;SgS1I!sM$UBS1Jg00VaS1KQ!w~$X<S1Lf2f1O2O2n010!s#$20000!s4h1!s4MS1M!y7%S1Ng00YZ!yR'!yM'!s6$9!u]$5g00ZiS1OQ11Q12Q!z2'!uz-f0Q1:f4!y?7!yT$;O2Q!y57!sC$=O2S1PQ!y-7!sF$?O2Q!x|7!sC$AO2Q!xr7!sC$CO2Q!xh7!sC$EO2Q!x^7!sC$GO2Q!xT7!sC$IO2Q1JQ!xE$Q1Lf4f3!x@~!x@JO3f0g00\7f3!t|+1!wB+5!s%$!x0B!wg63!wg&!wd83!wd&S1Q!wg83!wg?3!wg?3!wg?3!wg?3!wg75f4!wg~!wg<!wY&]GQ1P!wIJ!w+64O!{j>4!w%&S1R!w+84!w+?4!w+?4!w+?4!w+76f5!w+~!w+-!vv&^XQ1Q!vvJ!vY65O!z\>5!vV&S1S!vY85!vY?5!vY?5!vY77f6!vY{!vK&_hQ1R!vKJ!v-66O!y^>6!v'&S1T!v-86!v-?6!v-78f7!v-m!ux&a6Q1S!uxJ!u[67!x`?7!uX&S1U!u[87!u[79f8!u[_!uM&bGQ1T!uMJ!u068!wb?8!u,&S1V!u00:f9!u0Q!tz&cXQ1U!tzJ!t]69!vd7;f:O2S1WO2S1X!tRFdhQ1V!tRJ!t5-<f;!ui5!sy&f;g00gK!sr4Xg00hY!s=$WO2O4i211bn01121!sh'pB2121!s:D1!s:D1!s:~1!vG7MO3e!#D[%7g00ijS1Y!#Fe$k8Q10!sV$4Q1NO4O2eQ!sB'lSf1f0O2O2ei225flush!sl$2i232iv!s2$3o").
 Qed.
 
 (** the [for (;;) switch]: the fuel loop over dispatch_h keeps the relation *)

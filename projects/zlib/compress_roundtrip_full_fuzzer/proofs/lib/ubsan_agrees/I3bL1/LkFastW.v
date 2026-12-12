@@ -18,16 +18,16 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Bits BwStream ZBitsIn Huff DeflateSpec Inflate InflateFast
-  InflateThy ZBitsBridge DecodeBridge StepReach.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import Inflate14.   (* [14] *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import W1Content W2Stream
-  W3Trip W4Fold W5Bridge.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZReproQ6P ZReproQ6Q.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import FixSelCore W3Sel
-  W4Sel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require ZReproQ6M ZReproQ6R.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateFast
+  plain_halts.Spec.PngModel.InflateThy plain_halts.Spec.PngModel.ZBitsBridge plain_halts.Spec.PngModel.DecodeBridge ubsan_agrees.Spec.PngModel.StepReach.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Inflate14.   (* [14] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.W1Content plain_halts.W2Stream
+  plain_halts.W3Trip plain_halts.W4Fold plain_halts.W5Bridge.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZReproQ6P ubsan_agrees.ZReproQ6Q.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.FixSelCore plain_halts.W3Sel
+  plain_halts.W4Sel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZReproQ6M plain_halts.ZReproQ6R.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require GtDecHsel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import Gap7FixSel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import LkBody.
@@ -35,7 +35,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Requi
    ratified statements' vocabulary); ZBitsBridge's twin is convertible
    ([zr_stream_eq] is [reflexivity]), so the W5Sel-mirror proof's
    [exact]s cross by conversion. *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZReproQ6A.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZReproQ6A.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

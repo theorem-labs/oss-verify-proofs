@@ -14,10 +14,10 @@
     [ov_emit_stat]).  [Risk.RiskIface] re-exports these. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Trees TreesTab DeflateLz.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import SendModel CompressModel TreeModel FlushBlockModel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflateOverlay RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE3 RefDeflSafeE4 RefDeflSafeE5.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefDeflSafeZ OverlayCoreL.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreesTab asan_agrees.Z.DeflateLz.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.SendModel asan_agrees.Z.CompressModel asan_agrees.Z.TreeModel asan_agrees.Z.FlushBlockModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflateOverlay asan_agrees.Z.RefDeflSafeFB asan_agrees.Z.RefDeflSafeE1 asan_agrees.Z.RefDeflSafeE3 asan_agrees.Z.RefDeflSafeE4 asan_agrees.Z.RefDeflSafeE5.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefDeflSafeZ asan_agrees.Z.OverlayCoreL.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.

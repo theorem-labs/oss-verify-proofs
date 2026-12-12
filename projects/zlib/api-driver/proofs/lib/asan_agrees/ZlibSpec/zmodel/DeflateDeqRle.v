@@ -20,6 +20,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Im
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import DeflateDeq DeflateDeqBits DeflateDeqTrees DeflateDeqSend
   DeflateDeqBT DeflateDeqFlush DeflateDeqBTrd DeflateDeqLz DeflateDeqLz2 DeflateDeqLm DeflateDeqFbo DeflateDeqFast
   DeflateDeqHuff.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_DeflateDeqRle () := KReplay.lz_vm "##96I:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z!sD/4Init5Logic2eq00C!tfr@set_match_length!t/s<set_strstart!t's=set_lookaheadC!vT19Datatypes3fstI!sC;4bool!vwh5Trees=tr_tally_distK!xV?2!sD=8positive03C56Stdlib6ZArith6BinInt1Z3sub!vps?ds!x}~te9MIN_MATCH!z#tds!xy-!vR<add!tHs;ds!{H+!x^@1!tHf6ZIface3arr!stf4Prog3blk!|,<6option00!#5hr5cstrm00K!#5B:1K!#7&~e!wTh!t-$RleModel:r!~V%out".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -112,7 +114,8 @@ Lemma rtally_out_sml : forall x v,
   rtally_out (set_match_length x v) =
   set_strstart (set_lookahead (fst (tr_tally_dist (set_match_length x 0) 1 (v - MIN_MATCH))) (ds_lookahead x - v))
                (ds_strstart x + v).
-Proof. intros x v. unfold rtally_out, rtally_core. destruct x; reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateDeqRle ()) [] "##E|p%1p'2g0000S10g001PS11Q!s1%nS12!s1%2HS13g003iS14g005FS15g006dS16!sI%7AS17g007aS18Q13f0f1O2S19g0098S1:g009VS1;O1g00:;S1<g00:XQ19O1S1=g00<8S1>O2O3O3Q!sD$=RS1?!sG$Q1=O2O2g00>oS1@g00?LS1A!sB2@hS1BO2Q14Q15Q!th$Q17Q!t^&Q!sB%:Q1;O1Q1<f1Q!t=-Q1?f0O1f1O2O2Q1@Q1A!s6,O3f1Q11g00AFS1CQ11!s%CC!s+'!sSG!s%;C!s%4!sA2!s2+!sn?g00BTS1Dg00C`S1EQ1DO1Q!s-:g00DB!s[%EZ!v^$!vj6g00F4frfqfpfofnfmflfkfjfifhfgfffefdfcfbfaf`f_f^f]f\f[fZfYfXfWfVfUfTfSfRfQfPfOfNfMfLfKfJfIfHfGfFfEfDfCfBfAf@f?f>f=f<f;f:f9f8f7f6f5f4f3f2f1f0OsS1F!xH3p+027!xK2Q1FO1!s?$!xO,!s:1O2i207ds_slidpB0120i21!s7$trm!s7$1i22Bds_pending_buf_blk!sB$2i23;ds_head!s;+3i24;ds_prev!s;+4i25=ds_window!s=+5i26;ds_sel!s|,6i27=ds_high_water!s=$7i28;ds_bi_va!t}'8i299!s;%buf!s9$9i2:9ds_insert!s9$:i2;:ds_matches!s:$;i2<=!u_$atic_len!s=$<i2=:ds_opt!s:+=i2>:ds_sym_en!tG%>i2?;!s:&nex!t6%?i2@>ds_lit_bufsize!s>$@i2A8ds_depth!s8$Ai2B!vX&p_max!s;$Bi2C!s;+!tK'Ci2D7!s;&!s7$Di2E!u~$l_coun!tH%Ei2F>!s;%max_cod!tH%Fi2G=ds_d!s=1Gi2H=ds_!sT2Hi2I=!sl%tree_dl!s=$Ii2J!s=/fc!s=$Ji2K?ds_dyn_d!sV/Ki2L!s?1!sX&Li2M!s?'l!sX/Mi2N!s?1!sX&Ni2O=ds_nice!x,%!s=$Oi2P=ds_good!s=-Pi2Q!w[$trategy!s;$Qi2R8ds_leve!t<%Ri2SA!x}$x_lazy!sh-Si2TC!sA&chain_leng!w{&Ti2U>!{@'!s>-Ui2V<ds_lookahea!y8%Vi2W>!z3'_sta!zK&Wi2X!ts&!s;,Xi2YB!sS+availabl!w\%Yi2Z=!tE'!ty,Zi2[?!sY+!t]-[i2\!xz%ock!tG-\i2]!|f$ash_shif!s=%]i2^<!s='mas!};%^i2_!s<+bit!|C%_i2`!s<+!{E+`i2a8!}$%_!tQ%ai2b!zs&!v'%bi2c7!u:&!s7$ci2d>!~o,!sr+di2e9!s>+!s9$ei2f!s9$!tl,fi2g!s9%!ti+gi2h!s9%!sr+hi2i!{L$ast_flus!tk%ii2j9ds_metho!tm%ji2k:ds_gzinde!}D%ki2l9!s:$!u<+li2m7ds_wr!}B&mi2n:!#5s+!s:$ni2o>!#6/,ou!w-%oi2pC!#6G1!ty+pi2q>!sC1!s>$qi2r9!#4T%u!u_%r!#9|~!#9|Ni2s1dn0112s0101s112r12q12p12o12n12m12l12k12j12i12h12g12f12e12d12c12b12a12`12_12^12]12\12[12Z12Y12X12W12V12U12T12S12R12Q12P12O12N12M12L12K12J12I12H12G12F12E12D12C12B12A12@12?12>12=12<12;12:129128127126125124123122121120Q!#D3&GTQ13!ud$2O1!#BB81!#BB30!#BB21O!sh%!#BB&!s6+O3ei2t1!{x%ti2u1!z9%uo").
+Qed.
 
 Lemma rtally_flag_sml : forall x v,
   snd (rtally_core (set_match_length x v)) = snd (tr_tally_dist (set_match_length x 0) 1 (v - MIN_MATCH)).

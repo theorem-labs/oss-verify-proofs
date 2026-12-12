@@ -20,20 +20,20 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Requ
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import BoundFw BoundSlow BoundPat.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import DeflPat2.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require RefDeflProgress.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_defl_model.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_defl_model.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_defl_path.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zg_defl_path.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zg_defl_path2.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zg_defl_pathi.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zg_defl_pathi2.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require Import DA_Model Br_cf_s5 Br_cf.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.DA_Model asan_agrees.GzDA.Br_cf_s5 asan_agrees.GzDA.Br_cf.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Hf_safe.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Rl_safe.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Hf_safeG.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Rl_safeG.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D3.Dp4_path.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D3.Dp4_pat.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Dp6_pat.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2D3.Dp4_pat.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2D6.Dp6_pat.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Dp6_path.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.DeflGzTrl.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.DeflGzHdr.
@@ -43,7 +43,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2D6.Dp6_pathiG2.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.DAA_Run4.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.DAA_Stmt4.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.
 Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.A.ZG_dioG.slia_W5AR_A_ZG_dioG. (* slia pin (        applier): winner W5AR/A/ZG_dioG.v *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -77,19 +77,19 @@ Lemma dq_blk : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Proof. idtac "DPG eq blk_cond". Time reflexivity. Qed.
 Lemma dq_tieg : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Zg_defl_path.din_tieg = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zg_defl_path.din_tieg.
 Proof. idtac "DPG eq din_tieg". Time reflexivity. Qed.
-Lemma dq_huff : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDAA.DAA_Model.huff_safe = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA.DA_Model.huff_safe.
+Lemma dq_huff : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDAA.DAA_Model.huff_safe = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA.DA_Model.huff_safe.
 Proof. idtac "DPG eq huff". Time reflexivity. Qed.
-Lemma dq_rle : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDAA.DAA_Model.rle_safe = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA.DA_Model.rle_safe.
+Lemma dq_rle : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDAA.DAA_Model.rle_safe = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA.DA_Model.rle_safe.
 Proof. idtac "DPG eq rle". Time reflexivity. Qed.
 (** pointwise, after unfolding both sides to the same term: as a closed [reflexivity] the unifier reduced the
     match on [ds_lookahead (clear_hash (tr_stored_block X ..))] and ran past 4 min (build d3) *)
 Lemma dq_bd : forall X flush, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateSafe.bdone_st X flush
-  = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA.DA_Model.bd_st X flush.
+  = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA.DA_Model.bd_st X flush.
 Proof.
   idtac "DPG eq bd_st". intros X flush.
   cbv beta zeta delta [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.DeflateSafe.bdone_st
-                       OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA.DA_Model.bd_st
-                       OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA.DA_Model.bd_reset].
+                       OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA.DA_Model.bd_st
+                       OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA.DA_Model.bd_reset].
   Time first [ lazymatch goal with |- ?a = ?a => exact eq_refl end
              | idtac "DPG-BD-MISMATCH"; match goal with |- ?g => idtac g end; fail 1 ].
 Qed.
@@ -198,7 +198,7 @@ Qed.
     The between-call state [x] carries M0J.Dinv6G's [dinvq6G] = (the kit's [DD] /\ [PATG6] /\ the stream in range)
     /\ gzio's [QZ]; the call's stream overrides x's.  [DD] and [PATG6] are its first two conjuncts. *)
 Theorem defl_pathgA4_dinvq6G : forall (x : deflate_state) (zc : ZCall) (flush : Z),
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.dinvq6G x -> dcall_wf zc -> 0 <= flush <= Z_BLOCK ->
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.dinvq6G x -> dcall_wf zc -> 0 <= flush <= Z_BLOCK ->
   zlength (zc_input zc) < 2^31 -> zc_avail_out zc < 2^31 ->
   defl_pathgA4 (zc_input zc) flush (ds_w_size x) (ds_hash_size x) (ds_lit_bufsize x)
     (deflate_core (set_strm x (cstrm_of_call zc)) flush) (set_strm x (cstrm_of_call zc)).

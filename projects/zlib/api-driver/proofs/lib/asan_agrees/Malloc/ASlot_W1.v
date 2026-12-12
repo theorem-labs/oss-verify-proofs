@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Malloc Require Import Mall
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl Monad.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Malloc Require Import ProgDeps.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ASlot_W1 () := KReplay.lz_vm "##&sI47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?2!sD=8positive03!t,>t!sgG!t4H1C:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees6Malloc8ASlot_W17CANSEC1:span_fn_ok".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -139,7 +141,8 @@ Qed.
 
 Lemma span_exit_ok sc cnt : 1 <= sc < 48 -> 2 <= cnt <= 33 ->
   span_exit 300 (16 + size_class sc * 16 * cnt) (size_class sc * 16) = true.
-Proof. intros Hsc Hc. exact (span_fn_ok sc cnt Hsc Hc). Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ASlot_W1 ()) [] "##%gp%1p'2g0000S10Q10g000NS11g000iS12g001ES13g001cS14O1f1O2g002Hf1Q!s>$2dS15Q!s%'g003IS16Q14O1!s$-2O2Q11Q12Q13!sP$!sE$f1O2Q12!sq$Q16Q!so-!sg6g003nf3f2f1f0O4i202HcpB0120i213Hs!s3%1i223cnt!s3$2i232!s?&3o").
+Qed.
 
 
 End CANSEC1.

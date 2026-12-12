@@ -10,8 +10,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import PropExec MState Mem Exec Frame Image.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Common Require Import PropExec.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Common Require SoftFloat.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.S13.Lib Require Exec Mem.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.Common.SoftFloat.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.S13.Lib.Exec plain_halts.S13.Lib.Mem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.S13.Plain Require F_extenddftf2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -21,14 +21,14 @@ Definition extenddftf2_entry := 0x29790%Z.
 
 
 Lemma msteps_13_5 : forall segs a b,
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.S13.Lib.Exec.msteps segs a b -> msteps segs a b.
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.S13.Lib.Exec.msteps segs a b -> msteps segs a b.
 Proof.
   intros segs a b H. induction H as [ms | ms ms1 ms2 Hs _ IH].
   - apply msteps_refl.
   - eapply msteps_cons; [exact Hs | exact IH].
 Qed.
 
-Lemma mem_inv_5_13 : forall segs m, mem_inv segs m -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.S13.Lib.Mem.mem_inv segs m.
+Lemma mem_inv_5_13 : forall segs m, mem_inv segs m -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.S13.Lib.Mem.mem_inv segs m.
 Proof. intros segs m H a b E. exact (mem_inv_ro segs m a b H E). Qed.
 
 Lemma mem_inv_munch_nil : forall segs m m', mem_inv segs m -> munch [] m m' -> mem_inv segs m'.

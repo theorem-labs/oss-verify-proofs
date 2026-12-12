@@ -6,7 +6,7 @@
 
 From Stdlib Require Import ZArith NArith List.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World Require Import Tgt_compress_roundtrip_full_fuzzer_ubsan.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_ubsan.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import SymAddr.
 
 Definition rtu_psegs : list Segment := Tgt_compress_roundtrip_full_fuzzer_ubsan.M.loaded_segments.

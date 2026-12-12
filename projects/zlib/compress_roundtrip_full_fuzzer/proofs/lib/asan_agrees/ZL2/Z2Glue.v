@@ -8,9 +8,9 @@
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState Inflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require Import IRealS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import J1Frame RtLoop RtGlueIface DhRt I3Init I3Top I4bRun Z2Inst.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require DeclIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.DhRt asan_agrees.ZL2.I3Init asan_agrees.ZL2.I3Top asan_agrees.ZL2.I4bRun asan_agrees.ZL2.Z2Inst.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.DeclIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base.
 Import ListNotations.
 Local Open Scope Z_scope.
 
@@ -81,7 +81,7 @@ Proof.
     rewrite E. split; intros X'; discriminate X'.
   - destruct HJ as (b0 & b1 & body & ad & Hfr & Hb0 & Hb1 & Hok' & _).
     hnf in Hfr. destruct Hok' as (Hcm & _).
-    rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Base.u8_id b0 Hb0) in Hcm.
+    rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Base.u8_id b0 Hb0) in Hcm.
     rewrite (iwrap_pos iwb ltac:(lia)). split.
     + intros E. exfalso. pose proof (Z.div_mod iwb 16 ltac:(lia)) as D. pose proof (Z.mod_pos_bound iwb 16 ltac:(lia)).
       lia.

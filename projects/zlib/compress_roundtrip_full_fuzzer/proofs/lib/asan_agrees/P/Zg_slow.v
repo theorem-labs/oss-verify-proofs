@@ -7,12 +7,12 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge Arr.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_fb14.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_model Z_slow_frame Z_slow_kit
-  Z_slow_fbA Z_slow_fbB Z_slow_fbC Z_slow_fill Z_slow_hash Z_slow_dist2 Z_slow_dist Z_slow_lit Z_slow_litT Z_slow_misc.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_fb14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_kit plain_halts.P.Z_dview asan_agrees.P.Z_drep asan_agrees.P.Z_dkit asan_agrees.P.Z_trees_iface asan_agrees.P.Z_defl_iface plain_halts.P.Z_slow_model plain_halts.P.Z_slow_frame asan_agrees.P.Z_slow_kit
+  asan_agrees.P.Z_slow_fbA asan_agrees.P.Z_slow_fbB asan_agrees.P.Z_slow_fbC asan_agrees.P.Z_slow_fill asan_agrees.P.Z_slow_hash asan_agrees.P.Z_slow_dist2 asan_agrees.P.Z_slow_dist asan_agrees.P.Z_slow_lit asan_agrees.P.Z_slow_litT asan_agrees.P.Z_slow_misc.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel
   RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_slow Z_adler32 Zg_adler32_iface Zg_defl_iface Zg_slow_frame Zg_slow_frameW Zg_slow_fill Zg_slow_fbD.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.P.Z_slow asan_agrees.P.Z_adler32 asan_agrees.P.Zg_adler32_iface asan_agrees.P.Zg_defl_iface plain_halts.P.Zg_slow_frame plain_halts.P.Zg_slow_frameW asan_agrees.P.Zg_slow_fill asan_agrees.P.Zg_slow_fbD.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

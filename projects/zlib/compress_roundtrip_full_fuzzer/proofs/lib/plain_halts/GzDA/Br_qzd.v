@@ -5,7 +5,7 @@
     (its Z/DeflateParamsDD), widened from stored <-> slow to all five modes; see [Br_qz]'s header. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState DeflateOverlay RefDeflSafeI1 RefDeflSafeL1.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.DeflateOverlay asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeL1.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import Br_pat.
 Local Open Scope Z_scope.
 

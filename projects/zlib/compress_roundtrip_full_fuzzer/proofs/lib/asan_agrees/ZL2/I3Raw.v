@@ -14,11 +14,11 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState Inflate InflateArms
   HarnessFacts InflateInv InflateInvCall InflateInvApi InflateInvW.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require InflateInvC InflateInvLoop.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsIn Inflate Codec.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require ZRepro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require ZRepro14.   (* [14] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.Codec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro14.   (* [14] *)
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.BridgeM Require Import IRelArr IRelInfl IFuelInfl S5IFields.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.BridgeM Require Import IRelInfl14.   (* [14] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.BridgeM.IRelInfl14.   (* [14] *)
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.BridgeM Require IFuelInflT.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.BridgeW.Infl Require Import IInv ILoop ITopExit.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require Import IRealS.
@@ -173,7 +173,7 @@ Lemma rt_sideR : forall iwb n enc out cons s' z', iwb_raw iwb ->
     /\ RI.q_ret qf = RBa.Z_STREAM_END
     /\ RI.inf_leave (RI.inf_ctx (rt_argsW iwb enc n)) qf = (q', RBa.Z_STREAM_END)
     /\ out = RI.ob_slice (RI.q_ob q') 0 (RI.o_put (RI.q_ob q'))
-    /\ cons = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q').
+    /\ cons = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen enc - RB.br_have (RI.q_br q').
 Proof.
   intros iwb n enc out cons s' z' Hr Hb Hlen Hn Hx.
   pose proof (entry_invR iwb enc n Hr Hb Hlen Hn) as Hinv. pose proof (entry_ctxW iwb enc n) as Hc.
@@ -238,7 +238,7 @@ Proof.
   pose proof Hfin as ((_ & _ & _ & Hnx & Hhv & _ & _ & Hlen & _ & Hput & _ & Hp0 & _ & _ & Harr & _) & _).
   rewrite Hbr in Hcons.
   assert (Hnext : ir_next (w_r wf) = zlength F)
-    by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zlen in Hcons; unfold zlength in Hcons, Hlenin |- *; lia).
+    by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zlen in Hcons; unfold zlength in Hcons, Hlenin |- *; lia).
   assert (Hxs : arr_slice (ic_outbuf (w_c wf)) 0 (ir_put (w_r wf)) = x).
   { rewrite Hout, Hob, (arr_rel_slice _ _ 0 (ir_put (w_r wf)) 0 (ir_put (w_r wf)) Harr) by lia.
     unfold RI.ob_slice. rewrite Hput. reflexivity. }

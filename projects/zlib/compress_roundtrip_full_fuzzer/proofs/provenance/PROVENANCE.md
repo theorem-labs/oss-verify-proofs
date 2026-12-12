@@ -43,3 +43,7 @@ Generated from `PROVENANCE.yaml` beside this file. The build files are in `port/
 ## The proofs' licence
 
 The library files of this entry point that carry Anthropic's licence header are under Apache-2.0 OR MIT, at the recipient's option: the licence texts and the notice are `LICENSES/anthropic-proofs-LICENSE`, `LICENSES/anthropic-proofs-LICENSE-MIT` and `LICENSES/anthropic-proofs-NOTICE` in the repository's top directory; each changed file carries one line under its licence header saying so, and a file that is byte for byte its source carries none. The other files were written for this repository, and they are under the repository's MIT licence (`LICENSE`).
+
+Where the library comes from:
+
+- Files of `lib/` whose licence lines name, as where they or the file they were made from came from, a file of each of these fuzz targets: `cgif/cgif_file_fuzzer` (`projects/cgif/cgif_file_fuzzer/proofs/`), `varnish/esi_parse_fuzzer` (`projects/varnish/esi_parse_fuzzer/proofs/`) and `zlib/checksum_fuzzer` (`projects/zlib/checksum_fuzzer/proofs/`).

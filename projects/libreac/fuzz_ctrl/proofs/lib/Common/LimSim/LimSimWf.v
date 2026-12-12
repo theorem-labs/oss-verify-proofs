@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied into libreac/fuzz_ctrl; LimSim imports renamed *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed brk_model_next_WF, check_munmap_WF, check_mprotect_WF, check_mmap_WF, check_mremap_WF, checked_table_preserves_WF and 1 more). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From Stdlib Require Import ZArith List Bool Lia.
 From stdpp Require Import bitvector.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase Fs State Monad Run Specs RiscvSemantics MemImageType.
@@ -124,7 +125,7 @@ Lemma check_mmap_WF : forall addr len prot flags fd off eff m m' evs,
   WF m -> WF m'.
 Proof.
   intros addr len prot flags fd off [ret ws zs us cs ci] m m' evs H Hwf.
-  (* sibling of Reusable/YQ06.v, whose fix libreac/fuzz_boxreg confirmed in a farm round.
+  (* sibling of Reusable/YQ06.v, whose fix libreac/fuzz_boxreg confirmed in a build-cluster round.
      #105 replaced the overflow test's true-branch ANSWER; no arm was added.  [check_mmap_fixed_overflow]
      is deliberately NOT unfolded, so check_mmap_fixed_overflow_model matches the answer below. *)
   unfold check_mmap in H. cbv zeta in H.

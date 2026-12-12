@@ -25,7 +25,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.MallocP.RF_malloc_spec.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.MallocP.RF_free_spec.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_tr_init.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Rnd.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Drv_kit.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zlib_iface.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zh_kit.
@@ -40,11 +40,11 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinit_tailW2 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW0
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitSDW0 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW2
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitSDW2.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefsG.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Gz Require Import GzRel GzContracts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtMProg DhRt.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gz.GzRel plain_halts.Gz.GzContracts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtMProg asan_agrees.ZL2.DhRt.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require Import RtImage RtEnvLX.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRepW.
@@ -109,35 +109,35 @@ Definition rt_dinit_specU : Prop :=
 Lemma dinit_prog : forall lv wb st, -1 <= lv <= 9 -> (wb = 15 \/ wb = -15 \/ wb = 31) -> 0 <= st <= 4 ->
   zc_dinit z lv wb 8 st
   = mbind (dalloc_s' 15 8)
-      (fun b => mret (0, (Some b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.RDf.deflate_reset (cf_geom_g (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) 15 8 st) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb)))).
+      (fun b => mret (0, (Some b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.RDf.deflate_reset (cf_geom_g (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) 15 8 st) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb)))).
 Proof.
   intros lv wb st Hl Hw Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.rzc_spec. cbn [zc_dinit]. unfold rt_dinit, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.RDf.defl_new.
-  rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_init2 lv wb 8 st Hl ltac:(unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wb_ok; lia) ltac:(lia) Hs).
+  rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_init2 lv wb 8 st Hl ltac:(unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wb_ok; lia) ltac:(lia) Hs).
   destruct Hw as [ -> | [ -> | -> ] ]; reflexivity.
 Qed.
 
 (** W5R's walks at the level's post level (default -1 posts at 6): zlib 15, raw -15, gzip 31 *)
-Lemma dinit_w5r : forall lv st, -1 <= lv <= 9 -> 0 <= st <= 4 -> deflateInit2_stmtRS lv (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) st.
+Lemma dinit_w5r : forall lv st, -1 <= lv <= 9 -> 0 <= st <= 4 -> deflateInit2_stmtRS lv (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) st.
 Proof.
-  intros lv st Hl Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level. destruct (Z.eqb_spec lv (-1)) as [E|E].
+  intros lv st Hl Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level. destruct (Z.eqb_spec lv (-1)) as [E|E].
   - subst lv. exact (deflateInit2_proofRS_dflt rmalloc_spec rfree_spec_proof RHEAP_blocks_nodup_proof
                       RHEAP_block_range_proof RHEAP_blocks_disjoint_proof RHEAP_frame_proof tr_init_spec st Hs).
   - exact (deflateInit2_proofRS rmalloc_spec rfree_spec_proof RHEAP_blocks_nodup_proof
              RHEAP_block_range_proof RHEAP_blocks_disjoint_proof RHEAP_frame_proof tr_init_spec lv st ltac:(lia) Hs).
 Qed.
 
-Lemma dinit_w5r0 : forall lv st, -1 <= lv <= 9 -> 0 <= st <= 4 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW0.deflateInit2_stmtRW0 lv (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) st.
+Lemma dinit_w5r0 : forall lv st, -1 <= lv <= 9 -> 0 <= st <= 4 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW0.deflateInit2_stmtRW0 lv (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) st.
 Proof.
-  intros lv st Hl Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level. destruct (Z.eqb_spec lv (-1)) as [E|E].
+  intros lv st Hl Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level. destruct (Z.eqb_spec lv (-1)) as [E|E].
   - subst lv. exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitSDW0.deflateInit2_proofRW0_dflt rmalloc_spec rfree_spec_proof RHEAP_blocks_nodup_proof
                       RHEAP_block_range_proof RHEAP_blocks_disjoint_proof RHEAP_frame_proof tr_init_spec st Hs).
   - exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW0.deflateInit2_proofRW0 rmalloc_spec rfree_spec_proof RHEAP_blocks_nodup_proof
              RHEAP_block_range_proof RHEAP_blocks_disjoint_proof RHEAP_frame_proof tr_init_spec lv st ltac:(lia) Hs).
 Qed.
 
-Lemma dinit_w5r2 : forall lv st, -1 <= lv <= 9 -> 0 <= st <= 4 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW2.deflateInit2_stmtRW2 lv (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) st.
+Lemma dinit_w5r2 : forall lv st, -1 <= lv <= 9 -> 0 <= st <= 4 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW2.deflateInit2_stmtRW2 lv (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) st.
 Proof.
-  intros lv st Hl Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level. destruct (Z.eqb_spec lv (-1)) as [E|E].
+  intros lv st Hl Hs. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level. destruct (Z.eqb_spec lv (-1)) as [E|E].
   - subst lv. exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitSDW2.deflateInit2_proofRW2_dflt rmalloc_spec rfree_spec_proof RHEAP_blocks_nodup_proof
                       RHEAP_block_range_proof RHEAP_blocks_disjoint_proof RHEAP_frame_proof tr_init_spec st Hs).
   - exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Zr_dinitW2.deflateInit2_proofRW2 rmalloc_spec rfree_spec_proof RHEAP_blocks_nodup_proof
@@ -213,7 +213,7 @@ Proof.
   destruct (zinit_recast m S j52 jdt jrs ZI) as (ti & no & ao & to & p1 & p2 & jmsg & jstate & j24 & ZS).
   (* the wrapper's walk (zlib 15, raw -15, gzip 31), its post in one form *)
   assert (W5 : implM psegs (dalloc_s' 15 8) s
-                 (dinit_postU (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) stg ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s
+                 (dinit_postU (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) stg ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s
                     (map rblk O ++ rc_lb c) S 0 0 no ao p1 p2 lo (rc_b c) (rc_canary c) m)
                  (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 (wz S) (wz lv) (wz 8) (wz wb) (wz 8) (wz stg) (wz 0x103bd) (wz 112)
                           s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6) F (wz Z_DEFLATEINIT2_) fc None m (seg_rom psegs))).
@@ -249,11 +249,11 @@ Proof.
   destruct POST as (G & PENV & EA0 & PUB' & DRQ & DCEIL).
   destruct PENV as ((errv2 & ENV2) & FRM2 & PRES & ESO & EFA).
   set (b := ((ps, As), (pw, Aw), (pp, Ap), (ph, Ah), (pb, Ab)) : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.dblk).
-  set (t := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.RDf.deflate_reset (cf_geom_g (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) 15 8 stg) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb)).
+  set (t := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.RDf.deflate_reset (cf_geom_g (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) 15 8 stg) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb)).
   assert (DSR1 : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.dsr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gptr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gaddr (Some b, t) m' S).
-  { apply (dsr_init_any (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb) G (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv) stg b S As Aw Ap Ah Ab m');
+  { apply (dsr_init_any (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb) G (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv) stg b S As Aw Ap Ah Ab m');
       [destruct EWB as [ -> | [ -> | -> ] ]; [right; left| left| right; right]; reflexivity
-      |unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level; destruct (Z.eqb_spec lv (-1)); lia| exact DS| | exact DRQ| exact DCEIL].
+      |unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level; destruct (Z.eqb_spec lv (-1)); lia| exact DS| | exact DRQ| exact DCEIL].
     unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtM0DRep.dblk_at, b, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gaddr. cbn [snd dl_As dl_Aw dl_Ap dl_Ah dl_Ab].
     repeat split; reflexivity. }
   unfold gz_post.

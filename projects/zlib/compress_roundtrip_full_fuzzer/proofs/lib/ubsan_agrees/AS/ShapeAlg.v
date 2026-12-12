@@ -4,7 +4,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence OmniEquivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run OmniRun.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.AS Require Import SimInv ExitSim CatSim MmapSim AllocSim AllocSim2 WallSim.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.AS.SimInv asan_agrees.AS.ExitSim asan_agrees.AS.CatSim asan_agrees.AS.MmapSim asan_agrees.AS.AllocSim asan_agrees.AS.AllocSim2 asan_agrees.AS.WallSim.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.FO Require Import FOCore FOStep.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.FO Require Import RzCfg.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

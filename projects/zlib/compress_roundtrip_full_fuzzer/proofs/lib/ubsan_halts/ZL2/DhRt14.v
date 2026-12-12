@@ -12,14 +12,14 @@
     reset); DH_INIT / DH_CNT / DH5 are DhRt's; DH_END reads the status only. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import SwWin SwFill SwEv RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwWin plain_halts.SwFill plain_halts.SwEv plain_halts.RtSession.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M1 Require Import M1Session M1ClsHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M2 Require Import M2Inv M2KitHR M2HRWalkH M2HRWalkR M2L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import J1Frame J1FrameE1 J1FrameE2 RtLoop RtGlueIface D4dLoop D4dCall2
-  D4dDrain2 D4dExit D4d14 D4d14Twin D4cMark D4cCall D4bEnd D5Compress2 D5Close DhCls DhClsInst DhRt DhStart.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1ClsHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Inv plain_halts.J2M2.M2KitHR plain_halts.J2M2.M2HRWalkH plain_halts.J2M2.M2HRWalkR plain_halts.J2M2.M2L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.J1FrameE1 plain_halts.ZL2.J1FrameE2 plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface ubsan_halts.ZL2.D4dLoop ubsan_halts.ZL2.D4dCall2
+  ubsan_halts.ZL2.D4dDrain2 ubsan_halts.ZL2.D4dExit ubsan_halts.ZL2.D4d14 ubsan_halts.ZL2.D4d14Twin plain_halts.ZL2.D4cMark plain_halts.ZL2.D4cCall plain_halts.ZL2.D4bEnd ubsan_halts.ZL2.D5Compress2 ubsan_halts.ZL2.D5Close ubsan_halts.ZL2.DhCls ubsan_halts.ZL2.DhClsInst ubsan_halts.ZL2.DhRt ubsan_halts.ZL2.DhStart.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

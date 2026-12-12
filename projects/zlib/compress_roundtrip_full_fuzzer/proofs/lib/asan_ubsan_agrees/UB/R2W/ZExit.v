@@ -37,7 +37,7 @@ Local Open Scope Z_scope.
 
 Local Ltac uwc := unfold uw_core; cbv zeta; repeat (match goal with |- context [if ?b then _ else _] => destruct b end);
   reflexivity.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.

@@ -144,6 +144,8 @@
 # dune's cache off, so every image, statement and proof is compiled afresh every run.
 # A job that read a draft does not save the assets: a pull request can restore a cache saved on
 # main, and the assets hold the binaries' bytes, which would then outlive the draft's one-day artifact.
+# The check job is the one writer: its step "keep the release assets" saves them.  It sets cache-mode write, and its if:
+# runs it on a push and on a run by hand alone, on no merge queue branch.  Every other job reads the cache at most.
 # The artifact widens who can read a draft binary, for one day: a draft release
 # is visible only with write access, an artifact to anyone who can read the
 # repository, which for a public repository is anyone signed in to GitHub.
@@ -165,6 +167,9 @@ on:
 permissions:
   contents: read
   packages: read   # to pull the pinned checker and runner images from ghcr.io
+# Only check, which sets its own cache-mode, writes the Actions cache; every other job may read it at most (rule 9 of
+# the CI rules of OSSV-276).
+cache-mode: read
 concurrency:
   # Each push has a run of its own that nothing cancels, keyed by the branch as well as
   # the commit: a second push to main never cancels the run of the commit a release
@@ -208,12 +213,12 @@ jobs:
       checker: ${{ steps.plan.outputs.checker }}
       # whether this commit touches release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a
       # harness's own model: the lps_pin job runs, and holds it to the models and the checker and runner images they
-      # pin (the lps_pin step); whether it touches theories/, which that job then compiles; whether images.checker,
-      # and whether images.runner, differs from main's before this run (the push's `before`; this commit's parent
-      # where there is none), when that job holds the image to this commit's build definition; model_yaml,
-      # model_projects and checker_projects, as pr.yml's plan job gives them; and the commit whose tools'
-      # requirements.txt that job installs to read release.yaml, `base` (pr.yml's plan job gives its own answers the
-      # same names, and the two jobs are one text)
+      # pin (the lps_pin step); whether it touches theories/, which that job then compiles; whether images.checker
+      # (with its record of a fork build, images.checker_build, and rocq.version), and whether images.runner, differs
+      # from main's before this run (the push's `before`; this commit's parent where there is none), when that job
+      # holds the image to this commit's build definition; model_yaml, model_projects and checker_projects, as pr.yml's
+      # plan job gives them; and the commit whose tools' requirements.txt that job installs to read release.yaml,
+      # `base` (pr.yml's plan job gives its own answers the same names, and the two jobs are one text)
       lps_pin: ${{ steps.lps_pin.outputs.lps_pin }}
       theories: ${{ steps.lps_pin.outputs.theories }}
       checker_repin: ${{ steps.lps_pin.outputs.checker_repin }}
@@ -722,9 +727,10 @@ jobs:
       # the push brings reaches main by this run alone, and a repin in any of them is a repin of the image HEAD
       # names; a push of a repin and a later commit, or a force push, must not compare HEAD with a parent the push
       # itself brought.  Where there is no tip before (a run by hand, a push that made the branch), the commit's
-      # first parent stands for it.  A repin is HEAD's image differing from that commit's, or that commit's
-      # release.yaml not read, or no such commit at all.  A dispatched run of main and the push of the same lone
-      # commit then agree: after a toolchain/ change merged and before its repin, both find the image main pinned
+      # first parent stands for it.  A repin is HEAD's image differing from that commit's (for the checker, its
+      # record of a fork build, images.checker_build, or rocq.version too, as pr.yml's reach step reads it), or that
+      # commit's release.yaml not read, or no such commit at all.  A dispatched run of main and the push of the same
+      # lone commit then agree: after a toolchain/ change merged and before its repin, both find the image main pinned
       # before it and verify its attestation alone, where a dispatch read as a repin would hold that image to a
       # Dockerfile it cannot yet have been built from.  The checkout is one commit deep, so that commit is fetched as
       # the plan step fetches its base, one commit deep, and its release.yaml read from it.
@@ -797,11 +803,17 @@ jobs:
           if [ "$lps_pin" = true ]; then
             checker_repin=true runner_repin=true
             if [ "$held" = true ] && git show "$before:release.yaml" > "$RUNNER_TEMP/before-release.yaml"; then
-              # whether this commit's images.<$1> is that commit's
+              # whether this commit's images.<$1> is that commit's; for the checker, with images.checker_build and
+              # rocq.version (above)
               same_image() {
                 python -c 'import sys, yaml
-          c = [str(yaml.safe_load(open(p, encoding="utf-8"))["images"][sys.argv[1]]) for p in sys.argv[2:]]
-          sys.exit(int(c[0] != c[1]))' "$1" release.yaml "$RUNNER_TEMP/before-release.yaml"
+          def pin(path):
+              y = yaml.safe_load(open(path, encoding="utf-8"))
+              p = [str(y["images"][sys.argv[1]])]
+              if sys.argv[1] == "checker":
+                  p += [y["images"].get("checker_build"), (y.get("rocq") or {}).get("version")]
+              return p
+          sys.exit(int(pin(sys.argv[2]) != pin(sys.argv[3])))' "$1" release.yaml "$RUNNER_TEMP/before-release.yaml"
               }
               if same_image checker; then checker_repin=false; fi
               if same_image runner; then runner_repin=false; fi
@@ -856,8 +868,17 @@ jobs:
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.units != '0'
       && (needs.fetch-drafts.result == 'success' || needs.fetch-drafts.result == 'skipped')
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && !startsWith(github.ref, 'refs/heads/gh-readonly-queue/')
+    # The only job that saves a cache entry: the release assets, under release-check-assets-<sha>, in its last step.
+    # cache-mode takes no expression, so the if: above holds the job to the events that may write, a push and a run by
+    # hand, as this workflow's triggers already do, and to a branch that is no merge queue branch.
+    cache-mode: write
     name: check ${{ matrix.job.index }}
-    # the proof runner and its limit: pr.yml's check job says why
+    # the proof runner: pr.yml's check job says why.  Its limit is kept at 360, the value an answered ask of Dispatch
+    # issue OSSV-276 approved (6a05ab68-9fa8-40d9-bd89-7eda9d5b3767): no run of this job finished over the 7 days
+    # 2026-11-27 to 2026-12-03, and a start of it by hand ran 359.12 min (run 44357589201), its longest finished run
+    # over the 30 days before 2026-12-04 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
     runs-on: ubuntu-24.04-16core
     timeout-minutes: 360
     strategy:
@@ -977,14 +998,6 @@ jobs:
           # a failing build leaves would carry the bytes of any file of this runner -- ~/.docker/config.json, which the
           # ghcr.io login step above writes with this job's token, among them -- to everyone who can read the pull
           # request's artifacts.  Any other call goes to docker as it is.
-          # After such a container exits 0, and before that removal, the wrapper runs CHECK_LOGS.after-run, when it
-          # is a regular file and executable, with two arguments: the unit's view (the host folder mounted at /work)
-          # and CHECK_LOGS/tmp.  It is for another step of the job that reads a unit's view and its container's
-          # temporary folder after a check that passed, before the files there are removed: in a merge group, the
-          # hook of OSSV-464 packs the unit's compiled files.  The file must be outside the folders this
-          # step deletes and makes again (so it is beside CHECK_LOGS and CHECK_LOGS.bin, not in them) and outside
-          # every container's mounts, so that no build can write it.  Its exit status counts for nothing: the wrapper
-          # still removes the files and exits with the container's status.
           # What check-units.sh prints on its standard output and standard error -- its own lines and its containers',
           # so all that a proof's build and its checks print -- goes to CHECK_LOGS/check-units.log, not to this step's
           # log: the runner reads a line of a step's output that starts with :: (after white space) as a workflow
@@ -1012,9 +1025,9 @@ jobs:
           # trap is set only after it exits; its output is in the check-logs-* artifact.  Nothing
           # check-units.sh printed can hold the token, which did not exist yet.  The file is printed whole, so the log
           # keeps each line its readers read: the proves lines that the check-of-record tool under dev/stream/bin/
-          # reads, the proves lines and the `oft check:` count line that the lane's merge-pr.sh reads, the FAIL and
-          # error lines that its watch-fail.sh reads, and what tools/oft/tests/test_check_logs.py reads.  GitHub prints
-          # this run text in the job's log too, so no line of it holds the count text that merge-pr.sh's gate matches.
+          # reads, and what tools/oft/tests/test_check_logs.py reads; no tool reads its `oft check:` count line or its
+          # FAIL and error lines any more.  GitHub prints this run text in the job's log too, so no line of it holds the
+          # count text that oft check prints when no step failed, which a reader of that line would take for its own.
           # Under the base's digest pin the tools the plan job names are the checked change's own, so check-units.sh is
           # then itself that change's code, running on this host: the guard holds its standard streams and its
           # containers', and nothing more (OSSV-832's Design point 8 names that case; OSSV-909, which made this guard,
@@ -1036,9 +1049,6 @@ jobs:
                 shift
                 rc=0
                 "$CHECK_LOGS_DOCKER" run -v "$CHECK_LOGS/tmp:/oft-check-logs" -e TMPDIR=/oft-check-logs "$@" || rc=$?
-                if [ "$rc" -eq 0 ] && [ -f "$CHECK_LOGS.after-run" ] && [ -x "$CHECK_LOGS.after-run" ]; then
-                  "$CHECK_LOGS.after-run" "${a%:/work}" "$CHECK_LOGS/tmp" || true
-                fi
                 find "$CHECK_LOGS/tmp" \( -type l -o -type f ! -name '*.log' \) -delete
                 find "$CHECK_LOGS/tmp" -mindepth 1 -type d -empty -delete
                 exit "$rc"
@@ -1286,6 +1296,20 @@ jobs:
             /tools/oft/unitmodel.py
             /tools/oft/yamlio.py
             /tools/oft/ci/project-models/
+      # the plan's base is a commit id, or the job stops before its checkout below (pr.yml's stream_tools job says why)
+      - name: the plan named a base commit to check out into base/
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
+      # the base's scripts of the checker repin steps below (.github/scripts/pr/; pr.yml's header says why)
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: base
+          ref: ${{ needs.plan.outputs.base }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/pr/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -1296,6 +1320,7 @@ jobs:
         working-directory: head
         run: |
           set -euo pipefail
+          for f in toolchain release.yaml toolchain/checker.Dockerfile toolchain/lps-core.paths; do [ ! -L "$f" ] || { echo "::error::$f is a symbolic link: this step follows no symbolic link"; exit 1; }; done
           read -r repo commit < <(python -c 'import yaml; s = yaml.safe_load(open("release.yaml"))["semantics"]; print(s["repository"], s["commit"])')
           [ "$repo" = https://github.com/theorem-labs/rocq-linux-process-semantics ] ||
             { echo "::error::release.yaml's semantics.repository is '$repo'"; exit 1; }
@@ -1607,67 +1632,46 @@ jobs:
             echo "::error::release.yaml's images.checker moves, and the base's tools have no tools/oft/ci/project-models, whose rollback rule holds that image to this change's toolchain/checker.Dockerfile"
             exit 1; }
           echo "the base's tools have no project-models action, no project.yaml or harness.yaml names a model or a checker image, and no rollback rule applies: nothing for it to hold"
-      # On a repin, the image holds the opam packages this change's toolchain/checker.Dockerfile pins, each at its
-      # version: Rocq, its libraries and dune, as OPAM_PACKAGES lists them.  The image's own opam answers, run as the
-      # image's user, whose switch the build installed into, with no network.  The checker's attestation step and the
-      # rollback rule tie the image to the Dockerfile; this one reads what the image holds, so a list the build
-      # did not install as written, or an argument given to the build in its place, is named here package by package.
-      - name: on a repin, the checker image holds each opam package toolchain/checker.Dockerfile pins, at its version
+      # A base lacks these scripts in the change that brings them, in its merge queue group and in its push, and in the
+      # public repository in the first release that carries them, whose repin the internal repository's job held.
+      - name: the base holds the scripts of the checker repin steps below, or no checker repin needs them (fail closed)
+        id: scripts
+        env:
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: |
+          set -euo pipefail
+          case "$REPIN" in true|false) ;; *)
+            echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
+          missing=
+          for s in lps-pin-manifest lps-pin-labels lps-pin-packages; do
+            [ -f "base/.github/scripts/pr/$s.sh" ] || missing+=" $s.sh"
+          done
+          echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
+          [ -n "$missing" ] || exit 0
+          [ "$REPIN" = false ] || [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ] || {
+            echo "::error::release.yaml's images.checker moves, and the base's .github/scripts/pr/ lacks$missing: nothing this job trusts holds that image's manifest, rocq labels and opam packages"
+            exit 1; }
+          echo "the base's .github/scripts/pr/ lacks$missing, and images.checker does not move or this is the public repository: the three steps after this one are skipped"
+      - name: on a checker repin, the image is pinned by the digest of one image manifest, not of an index or a list
+        if: steps.scripts.outputs.missing == ''
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-manifest.sh"
+      - name: on a checker repin, the image's rocq labels name the release the record names
+        if: steps.scripts.outputs.missing == ''
         working-directory: head
         env:
           IMAGE: ${{ steps.image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.checker_repin }}
-        run: |
-          set -euo pipefail
-          case "$REPIN" in
-            false)
-              echo "images.checker is unchanged by this change, and was held to its build definition when it was pinned: its packages are not read here"
-              exit 0 ;;
-            true) ;;
-            *) echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;;
-          esac
-          # One ARG OPAM_PACKAGES with a value: a second would be the list a stage of the image build installs, and
-          # a check of the first would say nothing of it.
-          declared=$(grep -c '^ARG OPAM_PACKAGES=' toolchain/checker.Dockerfile || true)
-          [ "$declared" = 1 ] || {
-            echo "::error::toolchain/checker.Dockerfile gives ARG OPAM_PACKAGES a value $declared time(s): the checker image pins one list of opam packages"
-            exit 1; }
-          read -r -a pinned <<< "$(sed -n 's/^ARG OPAM_PACKAGES="\([^"]*\)"$/\1/p' toolchain/checker.Dockerfile)"
-          [ "${#pinned[@]}" -gt 0 ] || {
-            echo "::error::toolchain/checker.Dockerfile's ARG OPAM_PACKAGES is not one quoted list of NAME.VERSION"; exit 1; }
-          docker pull --quiet "$IMAGE"
-          installed=$(docker run --rm --network none "$IMAGE" opam list --installed --short --columns=package) || {
-            echo "::error::opam cannot list the packages installed in the checker image $IMAGE"; exit 1; }
-          # `--short` prints no header, and `--columns=package` one NAME.VERSION per line, with no padding: opam pads
-          # every column but the last, and cuts a line only at a terminal's width, which this output is not (ocaml/opam
-          # 2.6.1 and 2.1.0, src/client/opamListCommand.ml's Package column and display, src/core/opamStd.ml's
-          # align_table and terminal_columns).  An opam package's name is letters, digits, '-', '_' and '+' (the opam
-          # manual), so NAME.VERSION splits at its first '.'.
-          declare -A have=()
-          while read -r line; do
-            if [ -n "$line" ]; then have["${line%%.*}"]=${line#*.}; fi
-          done <<< "$installed"
-          refused=0
-          for p in "${pinned[@]}"; do
-            name=${p%%.*} version=${p#*.}
-            if [ "$name" = "$p" ] || [ -z "$name" ] || [ -z "$version" ]; then
-              echo "::error::toolchain/checker.Dockerfile's OPAM_PACKAGES names '$p', not NAME.VERSION"
-              refused=1
-            elif [ -z "${have[$name]+set}" ]; then
-              echo "::error::the checker image $IMAGE holds no opam package $name, and toolchain/checker.Dockerfile pins $p"
-              refused=1
-            elif [ "${have[$name]}" != "$version" ]; then
-              echo "::error::the checker image $IMAGE holds $name.${have[$name]}, and toolchain/checker.Dockerfile pins $p"
-              refused=1
-            else
-              echo "$p: installed"
-            fi
-          done
-          [ "$refused" = 0 ] || {
-            echo "- the checker image's opam packages differ from toolchain/checker.Dockerfile's OPAM_PACKAGES" >> "$GITHUB_STEP_SUMMARY"
-            exit 1; }
-          echo "the checker image holds each of the ${#pinned[@]} opam packages toolchain/checker.Dockerfile pins, at its version" |
-            tee -a "$GITHUB_STEP_SUMMARY"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-labels.sh"
+      - name: on a repin, the checker image holds each opam package toolchain/checker.Dockerfile pins, at its version
+        if: steps.scripts.outputs.missing == ''
+        working-directory: head
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-packages.sh"
       # The image's model, and this change's theories/ compiled in it, when theories/ changes or the image moves.  A
       # change that does neither leaves both as the base had them: the image was held to the model when it was
       # pinned, and theories/ compiled in it then.
@@ -1777,7 +1781,7 @@ jobs:
           VM_COMMENTS="commits/$GITHUB_SHA/comments" VM_TYPE=CommitComment VM_WHAT="commit $GITHUB_SHA"
           VM_MODES='["checklog"]' VM_HEAD="$GITHUB_SHA"
           # vm evidence
-          # The App's VM evidence comment (merge-pr.sh's or the queue check's) for the commit VM_HEAD, among the
+          # The App's VM evidence comment (the queue check's) for the commit VM_HEAD, among the
           # comments at VM_COMMENTS (the REST path of a pull request's comments, issues/<n>/comments, or of a
           # commit's, commits/<sha>/comments): posted by the App (user.type Bot), its first line exactly
           # `<!-- vm-evidence head=<VM_HEAD> mode=<m> -->` for a mode m of the JSON list VM_MODES, and changed
@@ -1792,10 +1796,11 @@ jobs:
           # and a marker with no such line, with more than one, or with another id than this tree's is refused
           # where the keys are read (plan.vm_evidence_checker for a pull request's or a group's, and
           # plan.vm_evidence_units for the commit marker a release check reads).
-          # Of the comments that carry the marker the newest answers, since a later run of either tool posts a
-          # later comment: --slurp hands the whole list to one jq program, so `last` is the newest of every page,
-          # not of each; the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA
-          # exported and VM_MODES as $modes.
+          # Of the comments
+          # that carry the marker the newest answers, since a later run of the queue check posts a later comment:
+          # --slurp hands the whole list to one jq program, so `last` is the newest of every page, not of each;
+          # the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA exported
+          # and VM_MODES as $modes.
           # A marker for another commit, by anyone else, or not on the first line counts for nothing, and so does
           # a comment anyone else changed and a read that fails: `said` is empty then.  What is checked is the
           # comment, not the VM check it reports.
@@ -1957,13 +1962,13 @@ jobs:
               if pulls is None:
                   return (refused + ", and the pull requests whose head it is cannot be read: a pull request into main"
                           " has it checked at its merge group, and one into another base by the build-cluster run its"
-                          " tester submits with dev/stream/bin/ossv-n6-farm, which is the verdict there")
+                          " tester submits with dev/stream/bin/ossv-n6-cluster, which is the verdict there")
               if not pulls:
                   return refused + ", and it is the head of no open pull request, so it has no build-cluster route"
               return refused + ": " + "; ".join(
                   "it is checked at #%d's merge group, which runs it on the build cluster through its marker"
                   " (ossv-queue-check %d)" % (n, n) if base == "main" else
-                  "#%d goes into %s, so the build-cluster run its tester submits with dev/stream/bin/ossv-n6-farm is"
+                  "#%d goes into %s, so the build-cluster run its tester submits with dev/stream/bin/ossv-n6-cluster is"
                   " the verdict there" % (n, base) for n, base in pulls)
 
 

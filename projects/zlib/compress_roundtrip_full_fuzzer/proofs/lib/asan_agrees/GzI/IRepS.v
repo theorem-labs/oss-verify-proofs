@@ -30,8 +30,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image Cells Mem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import ZIface InflateState.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require InflateIeq InflateInvCall InflateInvW InflateCarDef.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require PropExec.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.E1 Require MemRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.PropExec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.E1.MemRel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J6S Require ISLayout.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -40,7 +40,7 @@ Local Notation mem := (word -> option byte).
 Local Notation wz := (Z_to_bv 64).
 
 Section RepS.
-Context {fx : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.PropExec.FPState}.
+Context {fx : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.PropExec.FPState}.
 Variable segs : list Segment.
 Variables (LF DF zc zf : Z).
 (** [placed a n]: an allocation [a, a + n) sits where the image's walks allow (apart from the image) *)

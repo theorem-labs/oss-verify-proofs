@@ -2,10 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/MI_Kit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_MI_Kit () := KReplay.lz_vm "##>lI99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only4Spec6M!s>$6mstate00C!t%t4aptrI47Corelib7Numbers7BinNums1Z00C!sD+4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK!t#?1I!t#<bool00!sF25Logic2eq!s@/!s~4N!vDw6s_tick!v$<3fst!uD=prod00K!sFA1!u+u3wr8!yHwaddC35stdpp6option;from_!s2%!vC<2id!x~>N!uxw5m_mem!s~u<get_meta_rec!{h=add!wFvUNIT!tB=mul!tBu:get_stride!~1@3!sD=8positive02!sKG!spH1!t[@2!wBvwr16!s}u8set_size!xE=sub!tFu2IB!t@=div!#5F<snd!s`=leb!wAx32!tB=opp!sC<4la!t}>6shiftlK!#9c:!#4Eu:enframe_at".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -877,8 +880,8 @@ Section LAYOUT_FIELDS.
   Lemma s_secret_enframe_at st g idx n off : s_secret (fst (enframe_at st g idx n off)) = s_secret st. Proof. lay (strip_enframe_at st g idx n off). Qed.
   Lemma s_reserved_enframe_at st g idx n off : s_reserved (fst (enframe_at st g idx n off)) = s_reserved st. Proof. lay (strip_enframe_at st g idx n off). Qed.
   Lemma s_tick_enframe_at st g idx n off : s_tick (fst (enframe_at st g idx n off)) = s_tick st.
-  Proof. unfold enframe_at. destruct (negb (off =? 0)); cbn -[set_size wr8 wr16 Z.add Z.sub Z.mul Z.div get_stride];
-    unfold set_size; destruct (5 <=? _); destruct (negb _); reflexivity. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_MI_Kit ()) [] "##Pdp%1p%2p'2g0000S10g001KS11g002bS12Q!s%$g003@S13g003^S14f0g004;S15O2O1g004YS16Q16g0059S17g005SS18g0061S19g007JS1:Q10Q!t'$7gS1;!s4%Q!s/'O2S1<Q16Q1<!t/$8GS1=!sX+8gS1>g00:=S1?Q!s%$g00;TS1@!sh$8Q12O2S1AQ1Ag00;oQ1AO1S1BQ1=!sD%g00<KQ15O4S1Cg00<iS1Dg00>AS1Ef6f5O2S1FO1O5g00?`S1Gg00@=S1Hg00ATS1Ig00B1S1JQ1FO1S1Kf4O2O!tD$LQ1IQ1Hf!s5&Mg00CNS1Ng00ClS1OQ1Og00DQS1PO1O1O1S1QO2Q15Q1>!uC$LQ!sS$E6S1RQ!sK%S1SO2g00E[S1TQ!sj$!s%-RQ!sO-U!s{%!t%'Vg00F9S1W!t%+!sY$!sS&XO2f2f6O3O3O3Q1MO4Q!w-'f6Q1LO4n010!s#$20100Q!wL-GPS1Yf0!wF%Q1@Q!w6$Q1BQ1CQ1DQ1Ef8f7O2S1ZO1O5S1[Q1GQ1H!v=$JQ1ZO1S1\f6!vE%]O2S1^g00HkS1_Q1\g00IHS1`!sE%af5f6!v?%f0Q1SO2f6Q!uK$f0Q1X!v;$J]S1bQ1_g00K:S1c!xY%f0O3!tG$!s6&Q1[O3S1dQ1HO2S1eO2!s0$f1!u{$5f0O4i201xi213st1i221pn2001120000121!s%$2O3O1Q19f6O1O3!zc$KWS1fQ1T!wT$!w&,gO1S1hQ1_!s%$!tT+!vT=5f4O2S1i!vT%j!vT1iO1S1kf3!v5%lO2S1m!t#$kQ!vJ'nO3S1o!t91m!zS&!|h$pO2S1qO3S1rO2!zf%!|z$6Q17!sZ$9!}?'2!s+$6!s5+O2S1sf!xu+2!zq'!uC=7f6O2S1t!uC%u!uC1tO1S1vf5!u-%wO2S1x!uC$v!uC+y!zp$!vb$zO2S1{Q15g00L4S1|!tC$yQ1QO2S1}!w$4yO3S1~!u~1x!u~&3O2S20O2S21O3O2!w8$2!u|%0Q13Q14Q22Q!#5'$!u['yg00MKS23Q22O1!}i/21!zQ%5!zQ%!s6$XO2Q!zM$!ui$!z>/uO3S24Q!uf$25Q20O2Q1GQ24!zQ%26!zQ&!t'-!#3#0x!t<$S27Q1V!t@&1x!t@$S28f3f7!~-%O3O3S29O3Q29!}}01S2:!~O%h!~O,2Q2:Q22!~P21!xPE9f8O2S2;O1O5!xM02;O1f7!#5m%2<!w@&!x[$!u7$Q1Gg00MhS2=f7!|F'RQ!#4p&S2>!~5$NFS2!~D$h!so%@f1O3i233st2i248reserved!}[33124!}Y%7!}Y%!xF&!}?6L!s8$K!z3&O3S2A!sG-M!y8$3O!x~'S2B!|=4!vC+^!u]&!yg$CO2S2D!wt&E!xS$=f6Q2>O2S2FQ2?Q1h!uN+G!sl'aQ!{Q$2H!xa$|!s:'QO2S2I!u54aO3S2J!s7,2D!t}$5O2S2K!{7%f0!t%,23Q2K!z|-2E!#6G&Q2D!zt6dQ1]O2S2LQ2CO2Q!#6-'!z['D!z[3^!ue&M!z[-^!z[&Nf4f8!z[/OO3Q2O!z[3P!sG&!x'$8!#6^'Nf!w4%!x>$2S2QQ2Qi251bn01125010!xk$pB2125Q!wk8!wK&!wA$2K!wA&Q!t?$!t;/Q!t&$!s}7!s:-101!t9&!t0,YQ1qQ1nf2f3!v-'q!v-&Rf3!v,'q!v,&S!#3#9jO3S2TQ1lO2S2UQ1p!#3#%T!#3#%V!wJ11q!wJ3m!tB&W!wJ-m!tC&Xf1f5!wF'Y!#;;$!us%5O1O3e!uD-!#C&%!#>3'!uV4!uK'!u@,rQ!tl,!t+'Q1qO4!w$'!t3'fQ!#;Z+!#:J-mO3S2Z!#:5J!#:&3{!|B'!#8]'!#8O-x!#8:+[!#8:0[!#8:2!|7$[!|7/7!#8,$28!ub&25Q!#7Q'!#6q$S2\O3Q2\!{63]!#6k6]Q2[!#6k92<!#5v$!#5A$!#5-P!#4h/L!#4h3^!{{7MQ!#4'$!#3x'!#3m'!#3_-1^!#3_+_!#3_8_!vN/M!#3_$2N!vN'L!#3D+!~d%S2`O3Q2`!vN3a!~^6!}I=Q!uK;!~H,_!~H+a!~Hnm!{p/W!{p&X!ud'U!{p,!|~&!|uP!t'AZ!t'5Q1m!|t3!u9B!#NA+O@f4f3f2f1f0O5!sk'4!sk$i263offpB0126i271n!s1$7i283idx!s3$8i291g!s1$9i2:2st!s2$:o").
+Qed.
 
   Lemma s_ctx_nest_layout st g idx j size cnt : s_ctx (nest_layout st g idx j size cnt) = s_ctx st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.
   Lemma s_regions_nest_layout st g idx j size cnt : s_regions (nest_layout st g idx j size cnt) = s_regions st. Proof. lay (strip_nest_layout st g idx j size cnt). Qed.

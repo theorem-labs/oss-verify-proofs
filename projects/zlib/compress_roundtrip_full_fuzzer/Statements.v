@@ -21,12 +21,12 @@
     WHAT THE HARNESS CHECKS.  A zlib round trip: the input chooses the format,
     level, strategy, window, memory level, piece sizes and flush modes; the
     harness compresses the data and decompresses it again, one-shot and
-    streaming, and aborts unless every zlib call returns a documented success
-    answer and the bytes come back unchanged. In its file mode it reads the file
-    that the input names instead: it opens that name without following a final
-    symbolic link, reads it only if it is a regular file, and refuses proc and
-    sys unless it can tell that the working directory is not /. A failed open or
-    read ends the run with no abort.  The harness checks:
+    streaming. It aborts if an allocation is refused, if a zlib call gives
+    anything but a documented success answer, if the streams fall out of step or
+    stall, or if the bytes do not come back unchanged. File mode reads the
+    regular file the input names, not through a final symlink, and refuses proc
+    and sys unless the working directory is known not to be /; a failed open,
+    fstat, read or close ends with no abort.  The harness checks:
     (a) Each zlib call gives an answer the harness accepts (rt_check, called at
     358, 362, 397, 404, 414, 416, 417, 457, 519); any other aborts. Z_OK from
     compress2, uncompress2, deflateInit2, inflateInit2 and inflateEnd; from
@@ -42,12 +42,12 @@
     [abort(); not confirmed in the binary]
     (d) Memory mode. When the stream ends, inflate has given back the whole
     data, no byte missing. [abort(); not confirmed in the binary]
-    (e) The two streams stay in step. No compressed byte follows the end of the
-    stream; after a partial, sync or full flush, inflate has given back all the
-    data so far; at the end, deflate's total_in, inflate's total_out and the
-    data length agree, inflate's total_in equals deflate's total_out, and no
-    input is left; no call makes no progress more than RT_STALL_MAX times in a
-    row. [abort(); not confirmed in the binary]
+    (e) Streams stay in step. No compressed byte follows the end of the stream
+    (478); inflate does not end it while a flush owes data (493); after a
+    partial, sync or full flush inflate has given back all data so far (502); at
+    the end inflate has answered Z_STREAM_END (538), the totals agree (539) and
+    no input is left (540); no call makes no progress more than RT_STALL_MAX
+    times in a row (485, 500, 530). [abort(); not confirmed in the binary]
     (f) File mode. When the stream ends, every byte of the second read has been
     compared and that read is at the end of the file, so the file holds no byte
     past inflate's output. [abort(); not confirmed in the binary]

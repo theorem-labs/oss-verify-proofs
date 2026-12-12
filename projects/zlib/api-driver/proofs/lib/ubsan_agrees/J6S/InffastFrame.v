@@ -2,6 +2,8 @@
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateFast.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_InffastFrame () := KReplay.lz_vm "##chI47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8ZlibSpec6zmodel;InflateFast3ffx00!s|g<!s|&State=i!s3%_state00!um,7Numbers7BinNums1Z!tMi!uK2s00C!s|V3J6S<InffastFrame5!s+$2FR!stn3FRsC!uir6dodistK!yu@1!u;n6FRs_if!zo<4negbC56Stdlib6ZArith6BinInt1Z3eq!sC=4landC!zQs7code_opK!zI?2!sD=8positive!sKI3!t6@1!~f<4bool!{yu5fstep00!wX=ltb!w:g6ZIface6wrap32!t==sub!{js5f_out!s|udrop!s|s9fset_dis!t~t6f_bits!|Nt9!|N$!t%x8!t%$val!|gG1!xOupull!zh=add!wjv!xizhol!t|t5zmask!s|tx_beg!#96<and!#3$s7x_whave!w?tx_saneK!#7[x2!u}tfset_!#5'h!~#03BAD!#?i;6option!}wi!#9]%QMSG_invalid!|a$ance_too_far_back!wZz!#44s9copy_tail!t$s;!t$$while3!|_wnex!#4xs4f_!#<bzfrom!y's7fromptr!y,u7x_wsiz!#4`s5f_len!t|t!z%$!x$u8!x$$len!x#|!#6bs8!v%$do3!#6cs!#L7$at!t#t;is_distcode!#7JmI!#7J7!t3[!#QE9:FR_!#:t]!s|:8FR_!#Iu[!sz:<!tx'!#D0Z!s~:5FR_if!usspull!usr!#;/_!s~:>!s~'!#;,\!wuCfrom!zor!#6+]!s|:;!t|'!#8'Y!s}>!#4~&!#\Q@2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -138,11 +140,8 @@ Section Frame.
 
   Lemma FR_dodist : forall k x s here f, FR f -> FRs (dodist k x s here f).
   Proof.
-    induction k as [|k IH]; intros x s here f H.
-    - cbn [dodist FRs]. exact H.
-    - cbn [dodist]. cbv zeta. frgo; try exact H.
-      apply IH. frgo. exact H.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_InffastFrame ()) [] "##F@p%1p%2p'2g0000S10g000OQ!s-$10S11g002FS12g003gS13g004ES14g005[S15f0O1g006iS16g0088S17f5f4f3f2f1O5O1pB1000i201fpB1120i214here!s4$1i221s!s1$2i231x!s1$3S18i241kpB0124Q11Q12Q13Q14Q!tB%f0Q16Q17g009O!t=/ei251H!s^$5!s+$0!s+$1!s+$2!s+$3Q10Q18!s|6g009nS19g00;@S1:g00;^S1;g00<;S1<g00<YS1=f2!sR$>2S1>g00>PS1?Q!s%'g00?5S1@O1!s$%S1AO1O2g00?ZS1BO2O1S1Cg00@8S1Dg00@XS1Eg00B0S1Fg00BMS1Gg00C_S1Hg00D<S1Ig00ERS1Jg00FhS1KQ1D!u-$Fg00HBS1LQ1KQ1Jf1g00IYS1Mf2O1O2S1Ng00K4S1O!s7'PO1Q1<Q!u<%Q!u7$LNS1QQ!s%&!u/+O2S1RO2S1S!t;+Q1Lg00M3S1Tf4Q1PO2S1UO1Q!sN%VQ!s=%UO2S1WQ1Un010!s#$2!yu%XQ1P!s:-100S1YQ!uc$NIS1Zg00NfS1[Q1Y!ts&Gg00P=S1\!s9$!w<$QTS1]Q1RO1O2!vk%^O2S1_!tS&`O1S1ag00Rjf4!sJ$1S1bQ1[Q!sA%cO2S1d!uH$Eg00T@!vb%T^f4O1Q1GQ1HQ1cQ1b!s`%eO2Q1:Q!xr$V6!sJ%!x2$O2S1fg00WMS1gg00XeS1hQ1`Q1eO2S1ig00Z=S1jg00[RS1kQ!|K$\4O2O3S1lg00]aS1mg00_9S1nf4g00`Sf4!w2';g00aoS1o!tB+S1p!xd/cGS1qg00d\S1rQ!t?$f6S1sQ!yK$gPS1t!sa%qQ1iO1S1u!uH%vO2S1wO1S1xg00hhS1yQ!s6%zO2S1{Q1rg00j>S1|!tc$kVS1}Q1w!v:'zQ1x!sp%~O2S20O2S21g00loS22!sH$IQ21O1Q1[!s-$!sR$23O2S24Q1w!xn01S25!ys-!ub&uO2S26!s>-qQ1hQ!u[$Q!uV$Q1ZQ!uT'!sZ$O2Q!uU&27O2S28!t{'qQ28!sL-O1S29O2S2:O1S2;Q1yQ!s1%<O2S2=!tY5y!tE$|f4Q1}Q2:!s}&2<Q2;!st%>O2S2?O2S2@!tj$B!y0$2!~Q$S2B!se/1hQ2A!tY+S2C!ts'yQ2C!wo%2C!tt'DO2S2EO2S2FQ!vu,F!vu&F!sM'GO2S2HQ2A!vu3IQ2:!s:3J!vq1!vn/!w@,O1S2KO2S2LO1S2M!tl$!s1$NO2S2O!v-0L!v-'NQ2M!sa%PO2S2QO2S2R!u--R!u-&R!u-'SO2S2TQ2L!tr3U!s73V!s73WO2S2X!sm%Y!sC3ZQ1mQ!|\&nIf4!t}$`!tX'aQ1c!s_%[O2S2\O2S2]!s7%^!sp3_!#3%$Q1;!#6+/!#85&A!#5z&!}Q%2`Q17f6f4f3g00obf3g011;f3O1!zk$O!se%<Q1\Q1NO1Q1]!sz&!#4u%3S2aQ1NO5S2bQ1gQ1NQ1jQ!#3=%1!uf$3S2c!#6P12dQ19Q1dQ2ZQ2^!s2$fQ1lQ2Yg014=S2e!#4@$g015SS2fQ1_Q1Rg016gS2gQ1YQ1^g018?S2hQ1SQ1XQ1PQ2hQ1VQ1WQ1Ug019PS2if4Q1UQ!s-%PQ2!tn%!uK%2ff1Q!#9f$f0O3S2jO3S2kO3S2lO3Q2lO5Q2kO5O3O3S2mO3S2nQ16Q1lO!tg$:dS2of4Q2Xg01<<f4Q2W!tQ$pQ25Q2V!s2${Q24Q1wg01=VS2pQ21Q23g01>nS2qf4Q20g01@DS2rQ1wQ1~Q2p!{D$vQ2nO3S2sO3O3O3Q2sO5Q2hQ26Q2JQ2U!s2$=Q!|=$!s2$BQ!|]$Q2pQ2FQ2GQ!t,%EQ2rQ2CQ2DQ2e!}},!sM$!~W+!sR&?!sR$:Q2>!sR$8Q29!t]&27!t]$O3S2t!t_%S2u!s/%O3Q2uO5Q2t!to&OQ!|-$!t0$RQ2S!t'&Q!t'$LQ2P!sz'K!uY&v!sm'vO5!s$$3O3Q16Q2YO1eO5Q!w'%]g01A[f4Q2\!sg$`Q2[Q2m!sb&16Q2^!sU%19Q2`Q2bQ2c!#CW$Q!z_$Q2jO5Q2j!sQ$c!sQ$O5!x=$!|<%CQ2_Q2d!|\1O1e!#C5&1C2f6O1!#C9/!#C4@i262I!#CX$6!#D>$f0O4!s0%o").
+Qed.
 
   (* [comment removed for export] *)
   Lemma FR_literal : forall f v, FR f -> FR (fset_out (fset_ob f (arr_set (f_ob f) (f_out f) v)) (f_out (fset_ob f (arr_set (f_ob f) (f_out f) v)) + 1)).

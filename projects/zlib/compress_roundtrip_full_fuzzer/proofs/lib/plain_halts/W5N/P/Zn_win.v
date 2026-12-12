@@ -1,7 +1,7 @@
 (* W5N (                  , N4: inflate at every window 8..15): NEW. The two arithmetic facts about the window size
    1 << wbits that the window-generic W5N files share. Z_irep Exports this file. *)
 From Stdlib Require Import ZArith Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
 Open Scope Z_scope.
 
 (* zlib's 1 << wbits (shl32) is 2 ^ wbits below 2^32 *)

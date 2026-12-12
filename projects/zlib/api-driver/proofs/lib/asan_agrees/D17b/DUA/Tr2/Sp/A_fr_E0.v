@@ -43,6 +43,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import Kit
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Seg Require A_S09_E.   (* r2: the row's fixed statement *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Seg Require Import A_SegBase.   (* r2: A_TR_REL / A_TR_SUM, after ArmStmtA as in A_S09_E *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_fr_E0 () := KReplay.lz_vm "##8]I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z00I;9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr28ArmStmtA5atrsA!swpscrA00C9!swT3Lib4Step8rw_cellsC:!td]5DAImg5psegsC!uTk:aflo!tj%K!x115Logic3and01C56Stdlib6ZArith6BinInt1Z3add!yy>Z!yTI1K!yT;4list02I!wBY5Cells4cell00K!sje1C!}#@7Z_to_bv!wcnt_cfg_len!v@B1I!x'<0!t]l7A_V_OFFC<!swa2Sp7ASpKitB>!|#'_takeB!y~<6of_natC!x2_:!t7%sizeC!vL+5Lists7ListDef6first!w3=3nat!{9/!sE71!t';5skipn!v[xskipB".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require RelroLawsA.   (* H35: the RELRO cells' laws *)
 Import ListNotations.
@@ -89,14 +91,8 @@ Section FrE0A.
     rw_cells psegs m (A + 336) [C8 (Z_to_bv 64 (at_cfg_len T))] /\ rw_cells psegs m (A + 392) [C8 (Z_to_bv 64 8208)]
     /\ rw_cells psegs m (A + 496) [C8 (Z_to_bv 64 (FB + A_V_OFF + 176))].
   Proof.
-    intros m A FB T X H. split; [| split].
-    - pose proof (rw_cells_takeB _ _ _ 1 (rw_cells_skipB _ _ _ 42 H)) as H1.
-      unfold aflo_cells in H1. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-    - pose proof (rw_cells_takeB _ _ _ 1 (rw_cells_skipB _ _ _ 49 H)) as H1.
-      unfold aflo_cells in H1. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-    - pose proof (rw_cells_takeB _ _ _ 1 (rw_cells_skipB _ _ _ 62 H)) as H1.
-      unfold aflo_cells in H1. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_A_fr_E0 ()) [] "##7Dp%1p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14!s/'5O1S16O1g002;Q10Q11Q!sD'pB1000g002]S17Q17g003;g004Lg005]S18g006bS19f4f3g007jS1:f2f1f0O3O4g009>S1;Q18Q19f5g009YS1<f4g00:6S1=!tr2:TS1>!s4$!s+%!t~$S1?!t^%!s$+2g00;9S1@g00;YS1Ag00<]S1Bg00=aS1CQ16g00>Gf2O1O2!uT$?[S1DQ1AO1!th&@!te+Q1<f4Q!t[0>!s213!tO2!tS$Q1@Q1AQ1BQ!t?$!sg1!sj/5!sb5O1Q!t\-S1E!tZ>!sq%!s%+!tZI<Q1<!wY$@VO2!sv7!vr12!ta5F!w,$AgS1G!te&g00CAS1Hg00CaS1Ig00DiS1JQ!wG$EHS1KQ!s%~!s%Bg00EgS1L!v=6!s$dS1MQ1:f3f2f1O3S1NO!wL%2S1Og00FFS1P!wF$MQ1NO3S1Q!tb$L!z8$FdS1Rf5f4Q1NQ1Mf0O5O5!x^,OQ!v`$!sW'Q1QO3O4f0i202H1pB2120Q1;Q1EQ1FQ!wS+Q1HQ1I!sb-!s%5M!u;3SQ!u0/TQ!u'&!s=%S1U!tR,!t~,S!t~3T!t~3U!t~%!tx'!toN!s%5SO1!s$;S1V!u50W!u5'!s=%S1X!u57V!u53W!u53X!u5/O4O4i211HpB0121i221X!s1$2i231T!s1$3i242FB!s2$4i251A!s1$5i261m!s1$6o").
+Qed.
 
   (** a block's first shadow byte, as a one-byte read fact *)
   Lemma u8ro_byteA : forall (m : mem) x b, m (Mem.wa x) = Some b -> AddrA.img_hi <= x -> x + 1 <= 2^64 -> u8ro psegs m x [b].

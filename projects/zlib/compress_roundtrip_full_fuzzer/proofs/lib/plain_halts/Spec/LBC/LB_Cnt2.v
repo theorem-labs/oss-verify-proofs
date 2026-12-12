@@ -8,8 +8,8 @@
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc KInv MI_Inv MI_Cnt LB_Tables LB_Inv LB_Cnt LB_WSlot.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc plain_halts.Spec.KInv plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Cnt plain_halts.Spec.LB_Tables plain_halts.Spec.LB_Inv plain_halts.Spec.LB_Cnt plain_halts.Spec.LB_WSlot.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Ceiling.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.LBC Require Import Unforced2 LB_KCount2.
 Import ListNotations.
 Open Scope Z_scope.

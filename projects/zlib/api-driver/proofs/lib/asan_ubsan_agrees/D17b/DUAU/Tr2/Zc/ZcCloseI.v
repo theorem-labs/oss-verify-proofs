@@ -56,6 +56,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DUA.Zi Require A_inf
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Require DeflApiF6a.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Zc Require ZcHookA ZcUwGDBA ZcInfRStmtA ZcInfSStmtA ZcInfWStmtA ZcInfRtopFA
   ZcInfStopFA ZcInfWJFA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZcCloseI () := KReplay.lz_vm "##~:C<9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b4DUAU3Tr23D6A7SmOcc6aDstack_malloc_occ6a_2!t6n9FrameOccAB!t85!t6j5AsanW=AM!t%%iface5AHEAP!t/j2Sp8ASpMachI4AI_IK47Corelib7Numbers7BinNums1Z02!sD=8positive!sKI3!u6m:!u6&FkI8hfake2_II!wEo5ABase7alayout00C9!t'[LibA5ExecF9footprintI!st\Spec8AsanCtrl6astate00I!wD+4Init9Datatypes4list00!v9v6ablock00I45stdpp9bitvector;definitions2bv00!yv>N02!u3<6option!uU45Logic3and00C;!uPh7L!xV$A8amem_rngC!ycx_fake!t%p;AFake!#3'$6FAKESZ!vL82eq!vf/!~F60C56Stdlib6ZArith6BinInt1Z6modulo!#3+?1!~:~3_I!wUv4ablk!uj<3add!uIm<GlobShzItabA;gs_itabTopA!t1m;!t1&TopA<glob_s!s3%!|0kShadowA3shzC:!syd6DAUImg5psegs!#93F1!u>r4shz0!wEuImgA=gs_infimg!xQn5AUB218Ck6aStmt<ck_tabs_!u=y!y\%s_frame!zgq!#?a'8aci_I_eq!~;v9in_ranges!#Bs}3aci!#>V[3Lib3Mem2wa!{@r9s!s-$_ofC!#;~7notC4ELinuxProcessSemantics?!s<2>Riscv!sE+5wviewK!#=FB2C=!yCiZc8ZcCloseI5Cases;inflate_R!#8ak2Zc;ZcInfRStmtA@!t0,stmtZA!uB~!uB&S!uBuS!uB1S!uB~!uB1W!uBuW!uB1W!uB'!t5l9!t5$TopA>!t3'zc_ok!t1n:ZcHkStmtIA!vI+zcAK!t/l7Zc!vE$8zc_libDA!#Bol!v?$C2MainA@compress2_proof!vAk3D6A=AsanCalleeR6aE!sX$memset_run6aR_ok!#6$i:AsanLawsAI?fake_flag_AI_of!#8}o:AInstanceF8AHI_free!u9j!#W/$RelA@!u8$release_AH!}7md=ZdInitTopZcA2Cde!zx$Init2_zcA_ok!#3X{7errci_I!t/|:aci_rseg_I!#Q7;:comparison!#Q{-!sL>1!sLH3!#=/76eq_ind!#N}74True!#Rg95False!to4!s_/1!t?89!s_$_ind!#Lu;2le!wH|6hfkb!#8~n7ZcDEndA>!zg&End_zc!#7mld<ZdDeflW4TopA?!t4&_hkA1_ofI=!t5x2OP7FPS!#[-$!#6mm:DeflInstWA!~7'!#6f$gF_AIw!#6hvrame_geo!#6ho!#>f$DeflStmtA<DEFL_STACK_!#:<n6SmFk6aG!#ft/!vN$PFk_!#<[p!#>i$A6HKA_ZCK!#^;;1!}m>t!x/j5ZRepA6hka_za!#X|<powK!#\e:!#5jH2!u#vf!szp7hka_hdr!|%u>!|%%hb!|$s9ZcU!#C@$Bun!#CBy!#8#$IInitAC!#F[%Init_!#>a&!#DQwF!#DQ6F!t=m!#9E$IEnd!#J4'!#9E&!#^;Z2DU!#4[$U2StuckOk9inf_stuc!#FWa!t$%:ZcU2FactsU>car_!#K/&u2!t+r=ui!t'r8ZcU2TotU>tot!t&r!{j$DtOkU8u2_dt!#Jec!s}%<ZcU2CarInitU;!w6%it2_u!w3r;!w3$!t$$2!#O9v?!~u'!~tt!#4'+A!#4'+!t4&".
 Local Open Scope Z_scope.
 
 Section FXG. Context {fx : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.PropExec.FPState}.
@@ -297,26 +299,6 @@ Section Cases.
 
   Theorem ZCL_I : ZcStmtA.zc_libDA AIz RESV GlobShzTopA.glob_shzTopA.
   Proof.
-    pose proof (SmOcc6a.stack_malloc_occ6a_2 : FrameOccA.stack_malloc_occ6a
-                  (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW.AMalloc_iface.AHEAP AIz) 2) as HSM2.
-    pose proof ASpMachFkI.hfake2_I as HFAKE2. pose proof ASpMachFkI.hfake3_I as HFAKE3.
-    pose proof GlobShzItabA.gs_itabTopA as IMG_TREES.
-    pose proof GlobShzImgA.gs_infimgTopA as IMG_FACTS.
-    pose proof (GlobShzTopA.gs_frameTopA AIz ASpMachI.aci_I_eq) as IMG_FRAME.
-    assert (CR : ZcInfRStmtA.inflate_R_stmtZA AIz RESV) by exact inflate_R_I.
-    assert (CS : ZcInfSStmtA.inflate_S_stmtZA AIz RESV) by exact inflate_S_I.
-    assert (CW : ZcInfWStmtA.inflate_W_stmtZA AIz RESV) by exact inflate_W_I.
-    assert (INF : ZcHkStmtIA.inflate_zcA AIz RESV) by (eapply ZcInfTopA.inflate_zc_okA; eassumption).
-    constructor; [ eapply ZcC2MainA.compress2_proofA | eapply ZcU2MainA.uncompress2_proofA
-                 | eapply ZcC2MainA.compress_proofA | eapply ZcU2MainA.uncompress_proofA ].
-    all: try zclLeaf.
-                                                                                                 
-                                                                                        
-    all: try lazymatch goal with |- DUAU.Tr2.Zc.ZcHkStmtA.deflateInit2_zcA _ _ => eapply ZdInitTopZcA2.deflateInit2_zcA_ok end.
-    all: try lazymatch goal with |- DUAU.Tr2.Zc.ZcHkStmtA.deflateEnd_hkA _ _ _ _ => eapply ZcDEndA.deflateEnd_zcA end.
-    all: try lazymatch goal with |- DUAU.Tr2.Zd.ZdDeflW4A.deflate_hkA1 _ _ => eapply ZdDeflW4TopA.deflate_hkA1_of end.
-    all: try lazymatch goal with |- DUAU.Tr2.Zc.ZcHkStmtIA.inflateInit__zcA _ _ => eapply ZcIInitA.inflateInit__zcA_ok end.
-    all: try lazymatch goal with |- DUAU.Tr2.Zc.ZcHkStmtIA.inflateEnd_hkA _ _ _ _ => eapply ZcIEndA.inflateEnd_zcA end.
-    all: zclLeaf.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ZcCloseI ()) [] "##KBp%1p%2p'2g0000p,2rcO1g001X!s2$g003@S10!s3'4aS11!sL&O2g0069S1!s-$WS13g007<S14O1O1S15O3S16eQ16g007a!t&,9?S17g00:\S18g00;jS19g00=:S1:g00=ZS1;!sP$?6S1<g00?YS1=Q13!s%4!t9&>O1S1?O1!s4%@O1!sd$@7Q1<Q1=Q!sA%S1AO1S1BpB1000S1CQ!uN&Q!uI+f4f3f2f1f0O7S1Dg00@YS1Eg00A4g00BLS1Ff5!t'$CgS1GO2S1Hg00EGS1Ig00EaS1Jg00F?Q!sO%Q12!tL%2g00F_S1KO3S1LO2!tS%i201mpB1120i212LB!s2$1i222st!s2$2i233RNG!s3$3i241L!s1$4g00G=!u,&Q17Q18Q19Q1:Q1;O1Q1CQ1DQ1EQ1H!s+$Lg00H[!ud&!u9'J3S1M!tw+GO2O3O2!ti'!td%!t^%!tX%!tQ%!tL+JPQ1Cg00L3S1Nf0O1Q!vG$MVS1Og00NiS1Pf!uw%!w~3g00P9S1Q!s4$Q!s@-!s8+!x?$RO1S1SO1S1T!x-%U!s,%V!xW%!s$/!t5'Q!s%-4!sG/S1WO4!v%$OQ!tf;!tL+!t/8!sf%g00P^S1X!sk<!sw2!u%&YO1S1Z!s{52Q1@O1S1[O4Q!s{>!uG%!sf6[O4O2!w{3g00R2!xq$!w^'Q!u#A!t,%Y!t,3O!sV8!t~$\!sH'S1]O1!vx&!t2F!s2/T!t>5!tF0\!t#+O!w4H!t&+3Q1S!t&=!yC0R!s:&4g00SVf1O1!vm8U9!#3/1g00V\!#5^&3!w2$!w5$!t+$Jg00X8g00YU!s]2O2f0O2!uJ$IQ1Bf3g00[4S1^g00\8S1_!tP$1S1`O1f4Q1`O1O3g00]QS1a!sZ%g00]jS1bQ1P!sH%3g00^gQ!#53$cO3O1Q!sR'Q!sM+^Q1_f2!ua$3Q!sL%!uY%!#48+51a!uf$5Q1Nf2!sF'!sD'62m'!sE$6!v3+_Ig00`n!uY2p,4RESV!te$bUg00d:!sH>eag00gF!sH>hm!sC9!#7M%6g00jP!sf>l1!sC9Q1Ng00mN!t+:9g00o3S1dg010b!sC$g012DS1e!x:+S1fg013eS1g!s:&g015G!sx9g0173S1hg018T!{17]O1S1i!zN%S1j!s,%kQ1M!{^I!#5S-!s2%4O1!s$E!t'$i!uD%lQ1Ig01:8S1mg01:^S1ng01;DS1oO3S1pf0Q1pg01;jQ1mQ1n!s+$mp-0f0g01<Fg01<bS1qQ1qi271cn0112700030!s#$i281epB0128g01=?Q1of0O6Q1qg01=[Q1qf0O2i291HpB2129i2:3Heq!s3$:i2;1x!sd$;S1rg01>:S1sQ1kQ1kO2dQ1rQ1sQ1lQ1lO2dO4g01>VS1tO6S1ug01@6!xx;hO4S1vg01AW!sI2g01C>S1wg01Dbf0!sD5FL!s:&!y,,g01GnS1x!t_'2Q1jO1Q1xO2dO6i2<3fx0!u>$<Q!t$$IQ!t$&O2i2=2f!u[%=Q!ym/K;S1yg01LVS1zg01M1S1{Q1Kg01MMS1|Q1y!x3%}Q1{Q!s6&g01NaQ15Q1[O2S1~O2S20g01O>Q!xP$OXO2S21Q1}dQ21Q20dO4Q1zQ!t$'P>S22!t$'23Q1{Q!s6&Q!ss%4!s]$3!sd%4!sd$!uj%Kg01QR!sa&dO9S25g01Rg!vK4S26f7O<g01TH!we9f9Q1dQ1f!v,0Uo!sS9g01W!x?$5S27!zT$YE!sP9!xd%!zG$ZfS29g01\;S2:g01]YS2;g01_6S2<g01`RS2=g01aiS2>g01cFS2?Q1Nf5f6f4f7Q1tOGg01da!u8KQ1uQ1vQ25Q!uu+fE!scL27f0Q28Q29Q2:Q2;Q2<Q2=Q2>Q!te5O8i2>3INF!|R$>i2?2CW!s2$?i2@2CS!s2$@i2A2CR!s2$Ai2B9IMG_FRAME!s9$Bi2C!s9%ACT!sX%Ci2D!s9$TREE!s9%Di2E6HFAKE3!s6$Ei2F!s6%2!s6$Fi2G4HSM!s4%Go").
+Qed.
 End Cases.

@@ -178,6 +178,23 @@ proofs:
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so; the 0 files that are byte for byte their
     source carry none
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-json/fuzz_parse (projects/boost-json/fuzz_parse/proofs/),
+    bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/), coturn/FuzzStunClient
+    (projects/coturn/FuzzStunClient/proofs/), jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/),
+    jsoncons/fuzz_msgpack_encoder (projects/jsoncons/fuzz_msgpack_encoder/proofs/), leptonica/bilateral_fuzzer
+    (projects/leptonica/bilateral_fuzzer/proofs/), libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/),
+    openssl/bignum (projects/openssl/bignum/proofs/), openssl/bndiv (projects/openssl/bndiv/proofs/),
+    simdjson/fuzz_atpointer (projects/simdjson/fuzz_atpointer/proofs/), simdjson/fuzz_dump
+    (projects/simdjson/fuzz_dump/proofs/), simdjson/fuzz_dump_raw_tape
+    (projects/simdjson/fuzz_dump_raw_tape/proofs/), simdjson/fuzz_ondemand
+    (projects/simdjson/fuzz_ondemand/proofs/), zlib/checksum_fuzzer (projects/zlib/checksum_fuzzer/proofs/),
+    zlib/compress_fuzzer (projects/zlib/compress_fuzzer/proofs/), zlib/example_flush_fuzzer
+    (projects/zlib/example_flush_fuzzer/proofs/), zlib/example_large_fuzzer
+    (projects/zlib/example_large_fuzzer/proofs/), zlib/example_small_fuzzer
+    (projects/zlib/example_small_fuzzer/proofs/), zlib/gzio_fuzzer (projects/zlib/gzio_fuzzer/proofs/) and
+    zlib/zlib_uncompress_fuzzer (projects/zlib/zlib_uncompress_fuzzer/proofs/)'
 licence:
   components:
   - component: zlib

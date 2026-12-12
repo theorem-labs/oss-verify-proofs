@@ -13,7 +13,7 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Arr Bytes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require Import RtImageA RtKitA RtKitA2 U_rt_u16 U_rt_piece U_run_init U_inflate_call UA_run_end UU_rt_cur UA_rt_u16 UA_run_init.
 
-Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require U_cells_conv.
+Unset Lia Cache. Unset Nia Cache. Unset Nra Cache. From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2W.U_cells_conv.
 Import ListNotations.
 Open Scope Z_scope. Ltac refold := match goal with | H : bytes_at psegs ?mm (shad ?R) (repeat z8 40) |- _ => change (zshR psegs mm R 40) in H end. Ltac nt_br := first [ if_false | (let K := fresh "K" in if_cases K; zify_cond K; [ exfalso; lia | ]) ].
 Notation psegs := RtImageA.rta_psegs.

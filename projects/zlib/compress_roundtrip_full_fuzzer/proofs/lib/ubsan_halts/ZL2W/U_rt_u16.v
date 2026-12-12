@@ -83,7 +83,7 @@ Proof.
 Qed.
 
 (** The value is RtLoop's [rd16] on the input left at the cursor: [bs] is its first min(n, 2) bytes. *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require RtLoop.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtLoop.
 
 Lemma u16_of_rd16 : forall bs rest, (length bs = 2%nat \/ rest = []) -> (length bs <= 2)%nat ->
   RtLoop.rd16 (map (fun b => bv_unsigned b) bs ++ rest) = (u16_of bs, rest).

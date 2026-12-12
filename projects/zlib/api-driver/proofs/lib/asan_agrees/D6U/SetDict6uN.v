@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Im
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import AdlerModel FillWinModel DeflateInvKeep DeflateInv DeflInvFw.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D6U Require Import SetDict6uM.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_SetDict6uN () := KReplay.lz_vm "##;{I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00!tn,7Numbers7BinNums1Z!sD/!tm$5Logic2eq00C9!tfT3D6U:SetDict6uN2kz!ut<3fstC!upe7!up&=setdict_innerK!uK;1C!s@78eq_ind_r!x9<4prod!vK4!sF-bool!xZ>4negbC56Stdlib6ZArith6BinInt1Z3eq!sC>subK!x1?2!sD=8positive03!si@1!xZdM7sd_step!u>=addK!v~A1K!|Y@2!tteB!y=0!u#%!zCvouter!v$=lebC!~Sr9MIN_MATCH!t$s<ds_lookahead!uJ<6to_nat!tKs;ds_strstar!t&g9!t&&Lz;fill_window!u's=set!vQ-!wVsset!v2,!#7Jc8kz!{s%!#5p76!#5p$!t5e>kz_!w9-".
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache.
 
@@ -523,17 +525,12 @@ Proof. intros s. unfold kz. rewrite fwz_fill_window. reflexivity. Qed.
 
 Lemma kz_inner : forall k s str n, kz (fst (setdict_inner k s str n)) = kz s.
 Proof.
-  induction k as [|k IH]; intros s str n; [reflexivity|].
-  rewrite setdict_inner_step. destruct (negb (n - 1 =? 0)); [rewrite IH|]; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_SetDict6uN ()) [] "##0Pp%1p'2g0000S10g000OQ!s-$10S11g002PS12Q12g002nS13Q!s<$3HS14g004MS15Q11!sG%4jS16f3f2f1f0O4O3O1Q14f2O1O3i201npB1120i213str!s3$1i221s!s1$2S17i231kpB0123!s|%!t#%6CS18!s7$!st%2!sI$0!s+$1!s+$2Q10Q17!s[0]S19g007;!s<%O2S1:g007[S1;Q!s1$8;g008Yg0096S1<f0g009SS1=g00:1S1>O1O2S1?g00:VO2O1S1@Q16f4g00;4S1Af2f!sH$Bg00<>S1Cf1Q1=Q!s_'DQ1?O4g00<[S1E!tk'BQ1DO4n010!s#$20000Q1:Q!v{$Q14Q!vq'f0!va'3!va%41p!ud$4Q1@Q1;!s%$!s[3!s;$:f0Q16f6Q1Af4f3O2S1FQ1Cf3!tl/GQ1<f2!s8,O4Q!ts,FQ1G!ts3!t\'4O1O3f0Q19!tJ'Af3f!w#$HO1!s:$3Q11f0!sS+i251d!u1$5Q!x8+3!tU%I!u416f5Q1HQ1C!ti/S1JQ1<!v{1K!yx%f4!sU$JQ1KO3O6Q1Ii261bn01126!u0$100pB2126Q16g00=;f4O1!zc'g00=Zf4!zr+6!yq5i272IH!s2$7!zZ%f0O4!s0%o").
 Qed.
 
 Lemma kz_outer : forall f s, kz (setdict_outer f s) = kz s.
 Proof.
-  induction f as [|f IH]; intros s; [reflexivity|]. cbn [setdict_outer].
-  destruct (MIN_MATCH <=? ds_lookahead s); [| reflexivity]. cbv zeta.
-  pose proof (kz_inner (Z.to_nat (ds_lookahead s - (MIN_MATCH - 1))) s (ds_strstart s) (ds_lookahead s - (MIN_MATCH - 1))) as K.
-  destruct (setdict_inner _ s _ _) as [t str1]. cbn [fst] in K. cbv beta iota.
-  rewrite IH, kz_fill_window. rewrite <- K. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_SetDict6uN ()) [] "##4]p%1p'2g0000S10g000OQ!s-$10S11g002nS12Q!s1$3HS13g00>oS14f1f0O2O1Q13f0O1O3i201spB1120S15i211fpB0121!sc%6CS16Q1!sV+2!sC$0Q10Q15!sI%@Hg00@eS17g00B?S18!sP%g007[S19Q19Q!tZ$Q13!s2$1f0g007;S1:!sh%2PS1;!s1%4jS1<g00C\S1=g0096S1>Q18f!u&$>Q!t3$9Sg00:1O1O2S1?O2S1@O1f2g00D<S1A!sR%@O4S1BQ14f6g00EXS1Cg00G1S1Dg00HOS1E!v'%Q1?O2O1S1FO2i221xi233strn200112200012!s%%3f2n010!s#$20000!vg%2O1O3!uK$IlQ1=!tv$8f1O1!t%$S1GO1S1Hf1Q1A!s<%GO4!v1+g004MS1I!s4$;Q1<Q!sQ3S1JO3!t8%1O1O3Q1BQ!vY$Q1;O2!s1+!w'-!ss&f0!s^'4!s^%!sG+!sY+1f1Q14f9Q1FO2!uh7!sf%5!yA%41K!yA$4f0!tB;g00<[!tM&1f0O4!tQ'7O1O3g006]S1K!s['CQ1DQ1Ef2f1!wO&S1LO1S1MO1S1N!sM$2!yH$Q13f9!tT%51d!zD$5S1OQ!sr,LO1Q1Og00K7!s9%!xv%1!tr-!t:$3f2!xc+f0O3!sr%Q!{M+2O!tZ$3f8!sF$6Q1Ng00KS!t0$O6!so$4f:Q1M!yM%Pf9Q1M!sA%!t8%P!sd&O3e!t'$4i264str1!s4$6i271t!s1$7!z@%i281pi291z!wH&8!wH$1125129f1O1pB2128!s+$4!x58Q1JQ14f5!x6B!yV$e!ub,!|R$i2:1bn0112:01020100!t8$:!t8-4g00=;f!vQ%!#3F-!uX%0i2;2IH!s2$;!#3F$f0O4!s0%o").
 Qed.
 
 Lemma kz_set_strm : forall s c, kz (set_strm s c) = kz s.

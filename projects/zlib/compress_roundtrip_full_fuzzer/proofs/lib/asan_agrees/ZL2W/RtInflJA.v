@@ -20,7 +20,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Ceiling.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtDinitJ.
 (* kitfix4 alias stage: Module SM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Monad expanded *)
 (* kitfix4 alias stage: Module PRG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Prog expanded *)
@@ -54,7 +54,7 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zr_infl_rg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImageA RtInflJG RtInflJS RtIRepAX RtDeflKitA2 RtM2Defs.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtJMcpsP.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Tr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.TrLeave
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.TrCall OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.IStepE
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.IStepK OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.IWb15.
@@ -65,7 +65,7 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Mal
 (* kitfix4 alias stage: Module JG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJG expanded *)
 (* kitfix4 alias stage: Module IJS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS expanded *)
 (* kitfix4 alias stage: Module IRA := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtIRepAX expanded *)
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.
 Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_infl_defs.slia_W5N_P_Z_infl_defs. (* slia pin (        applier): winner W5N/P/Z_infl_defs.v *)
 (* kitfix4 alias stage: Module ZEUb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU expanded *)
 (* kitfix4 alias stage: Module ZEDb := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD expanded *)
@@ -135,7 +135,7 @@ Hypothesis ZFACTS : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asa
 (** the cost: the call's window and e2's cost fit [icost] (the cost table's) *)
 Variable icost : Z -> Z -> Z.
 Hypothesis ICOST_OK : forall (i : GR.istate OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gptr) x s_z inp room fl, IREL2 i x s_z ->
-  mcost (i_wszPA fl inp x room) <= icost (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.rlen inp) room. (* [A6] *)
+  mcost (i_wszPA fl inp x room) <= icost (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inp) room. (* [A6] *)
 (** [A6] the call's charge at AX: e3 AMEND-6's window term, read off the model's own ask *)
 Definition ichgA (i : GR.istate OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gptr) (inp : list Z) (room fl : Z) (_ : Z * GR.istate OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gptr * Z * list Z) : Z :=
   match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.iask i inp room fl with Some n => mcost n | None => 0 end.
@@ -151,19 +151,19 @@ Proof.
   pose proof HR2 as (IRz & ATz & ETR & EZS & SINVi & ZRNG).
   (* the totals at entry (IBrRT2's ETI / ETO / RTI / RTO) *)
   assert (ETI : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS.RMP.zc_itin zA i = i_total_in za x).
-  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itin]. unfold GR.i_tin. rewrite <- EZS. unfold the_zapi.
+  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itin]. unfold GR.i_tin. rewrite <- EZS. unfold the_zapi.
     cbn [i_total_in ZAI.zinst trZS SI.zs_total_in]. reflexivity. }
   assert (ETO : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS.RMP.zc_itout zA i = i_total_out za x).
-  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itout]. unfold GR.i_tout. rewrite <- EZS. unfold the_zapi.
+  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itout]. unfold GR.i_tout. rewrite <- EZS. unfold the_zapi.
     cbn [i_total_out ZAI.zinst trZS SI.zs_total_out]. reflexivity. }
   assert (RTI : 0 <= i_total_in za x < 2 ^ 64).
-  { rewrite <- ETI. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itin]. unfold GR.i_tin. destruct ZRNG as (R1 & _). exact R1. }
+  { rewrite <- ETI. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itin]. unfold GR.i_tin. destruct ZRNG as (R1 & _). exact R1. }
   assert (RTO : 0 <= i_total_out za x < 2 ^ 64).
-  { rewrite <- ETO. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itout]. unfold GR.i_tout. destruct ZRNG as (_ & R2 & _). exact R2. }
+  { rewrite <- ETO. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itout]. unfold GR.i_tout. destruct ZRNG as (_ & R2 & _). exact R2. }
   (* the window's size, in both models (IBrRT2's EWS) *)
   assert (EWS : i_wszA x = 2 ^ SS.is_wbits (GR.ii_x i)).
   { unfold i_wszA. rewrite <- ETR. cbn [trIS SS.is_wbits].
-    pose proof IRz as IR0. unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.IEQ in IR0. cbv zeta in IR0.
+    pose proof IRz as IR0. unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.IEQ in IR0. cbv zeta in IR0.
     destruct IR0 as (((_ & _ & _ & _ & _ & _ & _ & _ & WB0 & _) & _) & _). f_equal. first [exact WB0 | symmetry; exact WB0]. }
   (* the room's present bytes *)
   destruct (RtDeflKitA2.wr_at_bytesA m Q room ltac:(lia) WR) as (obs & LOB & BQ).
@@ -227,7 +227,7 @@ Proof.
     cbv zeta in EZ, IR1.
     unfold i_wszPA. rewrite zi_inflatePA_P, (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zr_infl_rg.zi_inflateP_fl fl inp x room true (proj1 RTI)), EZ. cbn [fst].
     unfold i_wszA. cbn [ZAI.iz_s].
-    unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.IEQ in IR1. cbv zeta in IR1.
+    unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.IEQ in IR1. cbv zeta in IR1.
     destruct IR1 as (((_ & _ & _ & _ & _ & _ & _ & _ & WB1 & _) & _) & _). cbn [ZAI.iz_s] in WB1.
     first [rewrite <- WB1 | rewrite WB1]. rewrite N1. apply mul32_shl_powA. exact WRB. }
   assert (ASK : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.iask i inp room fl
@@ -284,7 +284,7 @@ Proof.
     (* the stream's chunks after the call (IBrRT2's EWS1 / EBLK) *)
     assert (EWS1 : i_wszA x1 = 2 ^ SS.is_wbits (GR.ii_x i1)).
     { pose proof HR21 as (IR21 & _ & ETR1 & _). unfold i_wszA. rewrite <- ETR1. cbn [trIS SS.is_wbits].
-      unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZG.RefInflateEqD.IEQ in IR21. cbv zeta in IR21.
+      unfold ZTI.IREL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqU.ICALL, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZG.RefInflateEqD.IEQ in IR21. cbv zeta in IR21.
       destruct IR21 as (((_ & _ & _ & _ & _ & _ & _ & _ & WB2 & _) & _) & _). f_equal. first [exact WB2 | symmetry; exact WB2]. }
     assert (EBLK : i_chunksN w' (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.gaddr (GR.ii_s i)) (i_wszA x1) = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtIRepAX.chA i1).
     { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtIRepAX.chA, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtIRepAX.iw_optA. rewrite ESS, EWS1, ESW.
@@ -304,11 +304,11 @@ Proof.
     rewrite EIN in EUS. subst outb.
     assert (E1 : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS.RMP.zc_itin zA i1 = i_total_in za x1).
     { pose proof HR21 as (_ & _ & _ & EZS1 & _).
-      unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itin]. unfold GR.i_tin. rewrite <- EZS1. unfold the_zapi.
+      unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itin]. unfold GR.i_tin. rewrite <- EZS1. unfold the_zapi.
       cbn [i_total_in ZAI.zinst trZS SI.zs_total_in]. reflexivity. }
     assert (E2 : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS.RMP.zc_itout zA i1 = i_total_out za x1).
     { pose proof HR21 as (_ & _ & _ & EZS1 & _).
-      unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itout]. unfold GR.i_tout. rewrite <- EZS1. unfold the_zapi.
+      unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itout]. unfold GR.i_tout. rewrite <- EZS1. unfold the_zapi.
       cbn [i_total_out ZAI.zinst trZS SI.zs_total_out]. reflexivity. }
     unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS.inflJ_post. cbv beta iota zeta.
     split.
@@ -344,11 +344,11 @@ Proof.
       destruct (i_wantsPA_fl fl inp x room (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtIRepAX.iw_optA i)); unfold zlength, RtLoop.rlen in *; lia. }
     split; [exact ZRC|]. split; [exact ZUS|]. split; [exact ZOL|].
     split.
-    { intros N1 N2 N3. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itin]. exact (ZTI N1 N2 N3). }
-    { intros N1 N2 N3. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_itout]. exact (ZTO N1 N2 N3). } }
+    { intros N1 N2 N3. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itin]. exact (ZTI N1 N2 N3). }
+    { intros N1 N2 N3. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_itout]. exact (ZTO N1 N2 N3). } }
   assert (EE : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJS.INFL_ENTRY = e_inflate) by (vm_compute; reflexivity).
   rewrite EE.
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_icall]. rewrite ASK.
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA. cbn [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_icall]. rewrite ASK.
   destruct (i_wantsPA_fl fl inp x room (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtIRepAX.iw_optA i)) eqn:EWANT.
   - eapply JM_mono.
     { exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtInflJG.inflate_JgA_ask step nexit silent MR RT AF MR_mat MR_P MALLCch SM0 MALLOCV MCPY ADLER32 LOOPF

@@ -163,6 +163,17 @@ proofs:
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so; the 0 files that are byte for byte their
     source carry none
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/),
+    jsoncons/fuzz_msgpack_encoder (projects/jsoncons/fuzz_msgpack_encoder/proofs/), openssl/bndiv
+    (projects/openssl/bndiv/proofs/), simdjson/fuzz_parser (projects/simdjson/fuzz_parser/proofs/),
+    varnish/esi_parse_fuzzer (projects/varnish/esi_parse_fuzzer/proofs/), zlib/checksum_fuzzer
+    (projects/zlib/checksum_fuzzer/proofs/), zlib/example_large_fuzzer
+    (projects/zlib/example_large_fuzzer/proofs/), zlib/example_small_fuzzer
+    (projects/zlib/example_small_fuzzer/proofs/), zlib/gzio_fuzzer (projects/zlib/gzio_fuzzer/proofs/),
+    zlib/zlib_uncompress3_fuzzer (projects/zlib/zlib_uncompress3_fuzzer/proofs/) and
+    zlib/zlib_uncompress_fuzzer (projects/zlib/zlib_uncompress_fuzzer/proofs/)'
 licence:
   components:
   - component: zlib

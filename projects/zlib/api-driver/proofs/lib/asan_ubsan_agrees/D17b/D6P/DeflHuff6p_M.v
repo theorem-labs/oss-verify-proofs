@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Requ
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.D6P Require Import DeflSlow6_Mp.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.D6P Require Import FillWin6Ap DeflBlkApi6p.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D6U Require Import RbWrap6u.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_DeflHuff6p_M () := KReplay.lz_vm "##CpI:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3eqbC!tox<ds_lookaheadK!tl?1!u2,4Init9Datatypes4bool!uR/!sF$5Logic2eq!s@4!s`-prod00!wBl:!uQ&Blk8loop_out!tM>6option00!vzl9!tO&Lz;fill_windowK!uvA1K!toC1K!v@~t03K!uvvblock!{^&!u6~out02!v_D2!xPl5Trees<tr_tally_lit!}Py@set_match_length!t5l6ZIface7arr_ge!u5z9ds!{d&!t-y;ds_strstartI!z}~ate!~~n!z}-;flush_!t6$!#8&yset!vB+!t1y=set!#96+!#:^<sub!#9S?2!sD=8positive03!t-=add!#3i~t01C!#3i:3snd!sC=fstC;!tgZ4D17b3D6P!w9$Huff6p_M3FXG5h_litK!#<_:1!tAv8!tA$_eq!{rwA!#A]&huff_body!u8v6h!t$$".
 (*         (E16 raw deflate,           ): hstep_ok's fill conjunct asks rb_wrap (wrap 0 or 1), not wrap 1. *)
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
@@ -110,11 +112,7 @@ Qed.
 
 Lemma h_body_eq : forall s flush, deflate_huff_body s flush = h_body s flush.
 Proof.
-  intros s flush. unfold deflate_huff_body, h_body, h_fill, Z_NO_FLUSH.
-  destruct (ds_lookahead s =? 0).
-  - destruct (ds_lookahead (fill_window s) =? 0); [destruct (flush =? 0); reflexivity|].
-    cbn [fst snd]. apply h_lit_eq.
-  - cbn [fst snd]. apply h_lit_eq.
+  ltac2:(KReplay.run1z (kr_t_DeflHuff6p_M ()) [] "##G[p%1p'2g0000S10g001VS11g0024S12g002QS13f1O1g0044S14O2g004RS15Q15g0052S16g005LS17Q!sj$5lS18O2S19Q!s9'7KS1:Q18O1Q19Q15!s?%Q!s:&O2S1;f0!s>$;Q12Q13g007mS1<f3O1O1Q14O2S1=!sH+f2!s9&>g009LS1?!su-Q!s]%g009lS1@Q18g00:NS1Ag00;mS1B!tA%CO4Q!s_7Q!sZ'=NS1DO2S1EO4n010!s#$20000Q!t?:>mS1F!uJ%4S1G!s[?f3Q!sQ-H!sQ-10!sK&Q19f!s\+8f2f0O4!vX'5Q19g00?OS1Ig00@kS1Jf!vG'Kg00BRS1LQ!x;$CjS1MQ1K!tq$EJS1N!s3$O3O2!so%f0!wW+g00FlS1O!wp$g00HMg00Img00KPf1g00M4Q!y$+MQS1Pg00MoS1QO1O2O2S1Rg00NTQ1NQ1RO1Q1PQ!sB,S!to$!uT$O!uT3Q1Af0O1!w[,8!t>$O1S1TO4i201ri212bsn1011!vp$21012100i221xi231sn200112200012012312!t2,Q1SQ!sr%46bflushn01124!w<'S1U!sf01!sf$4i255earlyi261o!tL%5!tL'601S1V!s]65!x2+g00PPS1W!yH05Q!{Y/=!zG>!sJ$8Q1>Q1AQ1BO1Q1D!yo1O2O4Q!z+5H!s71S1XO3!v&+g00PmS1Y!tc51!}>/Q1<f4!}9+!tt54!tt32f3!zC&Z!t~@S1[!st:!{{,\!|N@4!sQ,!t,23f0O4g00QJS1]Q!uZ2XO3O1!x3%2!x3$1!x3$O3f0!ui,2!ui-5!s%$6Q!#4}&Q!#4x1!x5-Z!uI:CO4S1^!sC:EO4S1_!ua3!ur4!yzAQ!yu:[!sp4S1`!xu-Q!xp:!tx35!xV54!v>&!zS@!sn8!w}?Q!wx5`!wx3!},$!sV$!{|$!wgH!tW8!w^$a!sC:!w^$b!wMa!veBf0!|2Bc!wq>!t&36!t&21!t&@!w4<c!w4=g00RcS1d!u_$!uh:^!u$>a!tC<^!tC:2Q!t<A_!t<>b!t<<_!t<;i27!x`$12701020101pB2127g00S=S1eQ!#?x+!z-/5!s2$IQ1J!#7`'4O2S1fQ1LQ11Q1MQ1fO1Q1N!s-$!#<g$!#9b7!u`<G!u`>\!u`<G!x;;e!u\7Q1ef2!uR=!#BS'g!uM-g!uM&g!uMY!#7x/2!#8K-h!ug>H!ug<h!ugR6!#=6$TYf1f0O2g00V?!s1%O3ei285flushpB0128!s+$3o").
 Qed.
 
 Lemma hloop_step : forall f s flush,

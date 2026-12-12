@@ -37,6 +37,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmC
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require BudDef. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require ArmBudAS.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Seg Require A_S04_FL A_S04_FL_walk.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_S04_FL_proof () := KReplay.lz_vm "##T1I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z00I;9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr28ArmStmtA5atrsA!swpscrA00C9!swT3Lib4Step8rw_cellsC:!td]5DAImg5psegsC!uTk:aflo!tj&<!sza2Sp7A_tr_T0>!uf'_takeTC56Stdlib6ZArith6BinInt1Z3add!sC<6of_nat!w>Z5Cells:!tT%sizeC!z>+5Lists7ListDef6firstnI!t5_4cell!|{/!{k23nat!|W/!sE71!to;3mapK!tle1C!#34?7Z_to_bv!ts<4list02C!}_n_j0!suq8!sul6at_j16!#6==Z!#5pH1!tac7ShadowA9s!s-$_of!u[nx_112!svq20!svr8!svq36!svq44!svq5!wVr6!wVr6!wVr7!wVm7A_V_OFF!top24!ugm7at_f256!#;W<sub!t<l:at_repeat!#>nl;at_step_max!s{l8at_terse!x#nt_cfg!vipcfg_len!trppay!trppay!trp7at_seed!w_q03!}Xp42!#7%c!#<S&3SHB!ubprep!#IjU6Common3Dsl8DslBytes9fnv_prime!swobasis!yEpj5!#;Xm!sw%52!#ElA!#Gb;5skipn!#LHwskipT".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -53,10 +55,8 @@ Section Slots.
   Lemma slot504A : forall m A FB T X, rw_cells psegs m A (aflo_cells FB T X) ->
     rw_cells psegs m (A + 504) [C8 (Z_to_bv 64 (FB + 560))].
   Proof.
-    intros m A FB T X H. unfold aflo_cells in H.
-    pose proof (rw_cells_takeT _ _ _ 1 (rw_cells_skipT _ _ _ 63 H)) as H1.
-    cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_A_S04_FL_proof ()) [] "##Oxp%1p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1S14O1S15O1S16O1S17O1S18O1S19O1g002;Q10Q11Q15O1O1O1pB1000g002]S1:Q1:g003;g004Lg005]S1;g006bS1<f4f3g007jf2f1f0O3O4g009>f5g00:XS1=f4g00;5g00;Ug00<]S1>g00=<S1?g00>@S1@Q!s%~!s%~Q1@g00>_S1A!vW%!s$~!s$@S1Bg00?>Q1:Q1?!ww%?Zg00@^Q19f0O2O1i201zpB0120g00ADS1C!sO%Adf2O1Q!s5'C3!s50DB!s5,Q1=!x\$ERS1DQ!z37F0S1EQ!z/%F!th%G!s,%H!tz&2!sq-Q!sl0E!s%$!s2+!zz&IO1S1JO1S1K!uh-!sl,g00FUf3O1!ss-E!s%'!sj&LO1S1M!s2%N!sd,f3!s-1!tb62Q!tE:!sO3J!t+%OO1S1P!sP=!}+$QO1S1R!su@!s%%L!tI-!sTBEQ1I!sT/S1S!sW58!sl,g00Ggf1!xW-I7!s50JG!s50KW!s50L!sb1N!sb1O!sb1P!sb1Q!sb-!w{7!uJ/!s//E!s/-O!v801S1T!s71!s$'!ux+!zy'S7O2S1UQ!v=72Q!x%$!w067!wE=N!t9&!sE4H!s;7Q!x6F!u[%!zy&V!uD/S1W!x--TH!vu0UX!}n0ViS1X!yk7!s%~!s%aRO1S1YO1S1ZO!x;8S1[!s?9!s$eS1\!vJ$E!tg7E!s%C!#3a%]O1S1^O1S1_!t>B!xq,Q1U!tG$6!}Q0WF!#6s-XQ!tl6!t`A2Q1^!tRB!tT-!t/S2Q!uXM!{F5Y!sO/!ui+XZ!z}0Yo!s50[A!s50\Q!s50]e!s50_5!s50`I!s50a!t7-!|-:!#4#-TO!xJ$`!uZ5!x2+!#:g8E!#B,%S1aO!v6HR!t'H!t-/FO!tc3!t,>Z!t,HEQ!#=G$!sv1g00bj!#7\7!s_/!vX2!s+%6!tr4!tU6!{HV!sP%]!t+?!s$&!v25!#9F4!xM$S1bO1S1c!sd/!uv+d:!sm7!sg%cO1S1d!s[3!t?4d!s}6eF!zL8!uZ/b!t^/!x%-Q1UQ!#8_+!yA9!z98!w4/[!sA1!#?o9!#9|/!y'-fV!s1+gg!s1+i8!}#0j!}6-f3g00kZQ1:O1O3!s$~!s$U4S1eO3!uW%S1fg00l!#Gs$BQ1eO3S1gQ1@Q1AO1g00lXf5f4Q1eQ1Bf0O5O5Q1;Q1<f5Q1fQ1>!s_$!sT%Q1gO3O4f0i212H1pB2121i221HpB0122i231X!s1$3i241T!s1$4i252FB!s2$5i261A!s1$6i271m!s1$7o").
+Qed.
 
   (** target_run's frame record as an inlined arm's heap call walks it (11-15 A_fr_FL.trrec_ofA, word for word) *)
   Lemma trrec_ofA : forall F K SPE T sv m, spctx_okA F K SPE -> sprivXA F SPE T sv m -> unw_okA F SPE sv ->

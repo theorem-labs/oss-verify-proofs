@@ -191,8 +191,8 @@ Section C.
         let cfg := if 0 <? config_len then znth content 2 else 0 in
         alloc_init bitmap ;;; main_tail buf cfg_word cfg payload.
 
-  Lemma main_model_eq : main_model io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU alloc_init run alloc_count (argv_Z argv)
-    = (ra <- read_all io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.W5U.UR.StageU.pstageU (map bv_unsigned arg1) ;;
+  Lemma main_model_eq : main_model io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU alloc_init run alloc_count (argv_Z argv)
+    = (ra <- read_all io raw_malloc raw_free OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.StageU.pstageU (map bv_unsigned arg1) ;;
        match ra with RdExit => mret 2 | RdDone buf content => main_rest buf content end).
   Proof. unfold main_model, argv_Z. rewrite EARGV. reflexivity. Qed.
 

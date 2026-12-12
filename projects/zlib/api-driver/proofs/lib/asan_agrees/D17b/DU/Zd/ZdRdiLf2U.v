@@ -28,6 +28,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require De
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require ZdRdiDefU. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU.Zd Require ZdRows14U. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require ZdRdiRkBaseU. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DU.Zd Require ZdRdiDeflLfU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DU.Zd Require Import ZdRdiBlkDefU.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ZdRdiLf2U () := KReplay.lz_vm "##<1I:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel8GzHeader9gz_h!s0$00!s~f<DeflateState=d!s3%_state!t-h6ZIface5ZCall00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z2leK!s`?1C!txU2DU2Zd<ZdRdiBlkDefU5r_lf2!tr,4Init5Logic2eq00C!w6ts_last_flushC!tF19Datatypes3fst!wQm4ZRet!uBh9!uB&Gz:!yO'gm!wn@3!sD=8positive02!sKG3C;!u6T4D17b!xe/DeflLfU=lf_!u7,I!wM;4prod00!tGn3lffC!z+77f_equalK!tZA1!zOs;ds_strstart!t&s>ds_block_!t,x<ds_lookahead!t'sBds_match_available!t1s?!t1+length!wEwprev!t,z9!yP$atus!{788eq_ind_r!#6[73and00!s_86!s_%".
 Local Open Scope Z_scope.
 
 (* ===================================================================== *)
@@ -226,9 +228,7 @@ Qed.
 
 Theorem lf2_deflate_gm : forall gzh ds zc f, 0 <= f -> r_lf2 ds -> r_lf2 (fst (deflate_gm gzh ds zc f)).
 Proof.
-  intros gzh ds zc f F0 LF X. pose proof (ZdRdiDeflLfU.lf_deflate_gm gzh ds zc f F0 X) as E.
-  unfold ZdRdiDeflLfU.lff in E. injection E as Ess Ebs Ela _ _ _ Elf _.
-  rewrite Ess, Ebs, Ela. apply LF. rewrite <- Elf. exact X.
+  ltac2:(KReplay.run1z (kr_t_ZdRdiLf2U ()) [] "##blp%1p'2g0000g001HS10g002hg004:S11g004Xg0054S12f0O2g005RS13f3O1g006^S14Q!sN$78S15g008VS16Q!sn$93S17g00:DS18f5f4f3f2O4O3S19!se$;\g00<:g00<_O1O1S1:O3g00=Df6!sV'f0O6Q14g00>]S1;Q!s%61Q11O2S1<!s-&=!s-&>!s-&?!s-&@!s-&A!s-&Bg00?=S1CQ!u$$Q17Q18!tH'O4O3O1Q1Cf5O1!td$@LS1DQ1B!t?$B!tH$A!tK%f0f0i201pi211zn200112000012!s%%1i221epB0122g00@iS1E!sd'EQ!tg$!s/$?!s/'>!s/'=!s/'<!s/'1!w6%AIS1F!u/07!u1%!w#%G!w#$BeS1HQ1GO1O4g00DDS1I!s5,EaS1J!s5,GDS1K!s5,HdS1L!s5&Q15!s?,JCS1M!s5$S1NO4Q!uAaQ1Ff6O1Q1Hf6!t9%I!s/'J!s/'K!s/'L!s/'5!s/'M!s/%!y<&!sv$N!s<'3Q!wv<!s4$!tz%1f1f0!wz7!s:7!x1%!uie!x#0!x%&!x#%O!v&$Q1O!v'&!s0+J!s0+K!s0+L!s0+5!s0$S1P!v3$!s=+!wad7!wa%7!wa'!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f1!wa,P!sE'!waL!s4$?!s4'!woM!x'~!x'19!x,%!x'%Q!x'&Q!x'+Q!x'+Q!x'+Q!x'+QO1S1R!x-&!s=&M!s0+!x'd8!x'%8!x''!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f2!x',R!sN'!x'Z!s4$>!s4'!x9a!xM~!xM1:!xO%!xM%S!xM&S!xM+S!xM+S!xM+SO1S1T!xP&!s=&5!s0+M!s0+!xMd9!xM%9!xM'!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f3!xM,T!sW'!xMh!s4$=!s4'!x[u!s:01!xo~;!xq%!xo%U!xo&U!xo+U!xo+UO1S1V!xr&!s=&L!s0+5!s0+M!s0+!xod:!xo%:!xo'!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f4!xo,V!s`'!xov!s4$<!s4'!x}~!y9~!y9<<!y;%!y9%W!y9&W!y9+WO1S1X!y<&!s=&K!s0+L!s0+5!s0+M!s0+!y9d;!y9%;!y9'!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f5!y9,X!si'!y9~!y9%!s4$1!s4'!yG51!yG~!yG$!y[~!y[8=!y]%!y[%Y!y[&YO1S1Z!y^&Y!x%&!s0+K!s0+L!s0+5!s0+M!s0+!y[d<!y[%<!y['!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f6!y[,Z!sr'!y[~!y[81!y[~!y[~!y[N>!y]%!y[%[O1S1\!y^$[!x$&!s0+J!s0+K!s0+L!s0+5!s0+M!s0+!y[d=!y[%=!y['!s/&J!s/'K!s/'L!s/'5!s/'M!s/%f7!y[,\!sy&O3!s8'!v$1?!v&%!#Tt&Ff>!sR/H!sR0@!sT%!sR'Hf?!sR/I!sR0A!sT%!sR'If@!sR/J!sR0B!sT%!sR'JfA!sR/K!sR0C!sT%!sR'KfB!sR/L!sR0D!sT%!sR'LfC!sR/5!sR0E!sT%!sR'5fD!sR/M!sR0F!sT%!sR'MfE!#XH%K]S1]!x5&FO1!#W#$L;S1^!so%f0!vq3HfGfFfE!zG%_!vm2_O1Q12O3S1`O2!{n$1Q!t-&H!t-&Q!t%'Q1FfGO1f0O3Q!sU5I!sU:Q1HfG!tD,f0!t>$!sd'fBg00LV!vL6!u'$fD!u,%a!t%&!sh':O3!sf&AQ15fFO1f1O6!xt$Q1aO1!#;o$H!s2%6O6!zQ$aO1f7O6i233_H!tN%3i243Elf!s3$4i253_H!~m%5i263_H0!s3$6i272_H!s2$7i283Ela!s3$8i293Ebs!s3$9i2:3Es!s3%:f0O1i2;1HpB212;f0O1!s0ei2<1E!s1$<i2=1X!t9$=Q13Q19O1ei2>2LF!s;$>i2?2F!u5%?i2@1!uZ%@i2A2zc!s2$Ai2B2d!t}%Bi2C3gzh!s3$Co").
 Qed.
 
 (* ===================================================================== *)

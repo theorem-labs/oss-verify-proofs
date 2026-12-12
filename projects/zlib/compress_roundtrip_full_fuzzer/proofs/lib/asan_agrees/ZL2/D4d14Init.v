@@ -12,17 +12,17 @@
       D4d14's StepOut14; the [_c] forms at D4d14Twin's candidate twin. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  SwWin SwFill SwTally SwChain SwInv SwEv SwStep SwPend DfArm RtSession DhPre DrFill DrPre.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import M2Inv M2Open M2L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1ClsHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import M2HRFill M2HRWalkH M2HRWalkR M2KitHR M2KitHRK M2FaceHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtGlueIface D4dCall2 D4dLoop D4dDrain2 D4dKeep D4dHC
-  D4dSF0 D4dL0 D4dHR D4d14 D4d14Twin D4dInit D4dInitCls.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwPend plain_halts.DfArm plain_halts.RtSession plain_halts.DhPre plain_halts.DrFill plain_halts.DrPre.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtParamsMl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session asan_agrees.J2M1.M1L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2Open asan_agrees.J2M2.M2L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1ClsHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2HRFill plain_halts.J2M2.M2HRWalkH asan_agrees.J2M2.M2HRWalkR asan_agrees.J2M2.M2KitHR asan_agrees.J2M2.M2KitHRK asan_agrees.J2M2.M2FaceHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.D4dCall2 asan_agrees.ZL2.D4dLoop asan_agrees.ZL2.D4dDrain2 asan_agrees.ZL2.D4dKeep asan_agrees.ZL2.D4dHC
+  asan_agrees.ZL2.D4dSF0 asan_agrees.ZL2.D4dL0 asan_agrees.ZL2.D4dHR asan_agrees.ZL2.D4d14 asan_agrees.ZL2.D4d14Twin asan_agrees.ZL2.D4dInit asan_agrees.ZL2.D4dInitCls.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

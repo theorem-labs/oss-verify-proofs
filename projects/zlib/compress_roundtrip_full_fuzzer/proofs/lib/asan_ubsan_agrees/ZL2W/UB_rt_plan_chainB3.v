@@ -7,7 +7,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac Arr Bytes FP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import RtLoop.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require Import RtImageB RtKitA RtKitA2 U_rt_u16 U_rt_u16c U_rt_piece
   U_run_init U_inflate_call U_cells_conv U_deflate_step U_rt_entry_plan U_rt_settings_decode UU_rt_cur UA_rt_u16
   UB_rt_cur UB_rt_alloc UB_rt_piece UB_rt_entry_plan UB_rt_plan_chainB0 UB_rt_plan_chainB1 UB_rt_plan_chainB2.

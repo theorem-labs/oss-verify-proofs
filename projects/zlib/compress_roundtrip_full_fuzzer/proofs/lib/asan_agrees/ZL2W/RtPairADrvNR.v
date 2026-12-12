@@ -24,10 +24,10 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec R
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Driver_rt.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import InflateState Inflate HarnessFacts.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzI Require Import IRealS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop DhRt D4dLoop D5Compress2 I3Init I4bRun RtMProg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop asan_agrees.ZL2.DhRt asan_agrees.ZL2.D4dLoop asan_agrees.ZL2.D5Compress2 asan_agrees.ZL2.I3Init asan_agrees.ZL2.I4bRun plain_halts.ZL2.RtMProg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Z2WbAsk Z2JunkRI.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require D4d14 RtDeflate14.   (* [14] as RtMSpec / RtPairA *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Deflate Chunk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Chunk.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtMSpec RtPairSim RtPairA RtPairSimN RtPairAN.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtPairADrv.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtPlainLawsRt.
@@ -1216,7 +1216,7 @@ Definition dbR (Xd : list tri) (b1 b2 : dblk) : Prop :=
   exists n0 n1 n2 n3 n4, Xd = [tg p4 q4 n4; tg p3 q3 n3; tg p2 q2 n2; tg p1 q1 n1; tg p0 q0 n0]
     /\ 0 <= n0 <= 131072 /\ 0 <= n1 <= 131072 /\ 0 <= n2 <= 131072 /\ 0 <= n3 <= 131072 /\ 0 <= n4 <= 131072.
 
-Definition dsR (Xd : list tri) (d1 d2 : option dblk * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.DSt) : Prop :=
+Definition dsR (Xd : list tri) (d1 d2 : option dblk * OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.DSt) : Prop :=
   snd d1 = snd d2 /\
   match fst d1, fst d2 with
   | Some b1, Some b2 => dbR Xd b1 b2
@@ -1237,16 +1237,16 @@ Definition isR (Xi : list tri) (i1 i2 : istate gptr) : Prop :=
 Lemma dinit_ok_range : forall lv wb ml stg, fst (rt_dinit lv wb ml stg) = RZ_OK -> 1 <= ml <= 9 /\ 9 <= wb9 wb <= 15.
 Proof.
   intros lv wb ml stg H. unfold rt_dinit in H.
-  match type of H with context [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.defl_new ?a ?b ?c ?d ?e] => destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.defl_new a b c d e) as [t|] eqn:E end;
+  match type of H with context [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.defl_new ?a ?b ?c ?d ?e] => destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.defl_new a b c d e) as [t|] eqn:E end;
     [| cbn in H; unfold RZ_OK in H; lia].
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Deflate.defl_new, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.defl_init2 in E. cbv zeta in E.
-  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.defl_wrap wb) as [[wrap w]|] eqn:EW; [| discriminate E].
-  match type of E with context [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.defl_args_ok ?a ?b ?c ?d ?e ?f] => destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.defl_args_ok a b c d e f) eqn:EA end;
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.defl_new, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.defl_init2 in E. cbv zeta in E.
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.defl_wrap wb) as [[wrap w]|] eqn:EW; [| discriminate E].
+  match type of E with context [OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.defl_args_ok ?a ?b ?c ?d ?e ?f] => destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.defl_args_ok a b c d e f) eqn:EA end;
     [| discriminate E].
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.defl_args_ok in EA.
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.defl_args_ok in EA.
   repeat match type of EA with (_ && _)%bool = true => apply andb_prop in EA; destruct EA as [EA ?] end.
   repeat match goal with Hb : (_ <=? _) = true |- _ => apply Z.leb_le in Hb end.
-  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.defl_wrap in EW. unfold wb9. cbv zeta.
+  unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.defl_wrap in EW. unfold wb9. cbv zeta.
   destruct (Z.ltb_spec wb 0) as [Hn|Hn]; cbv iota in EW |- *.
   - destruct (Z.ltb_spec wb (-15)); cbv iota in EW; [discriminate EW|]. injection EW as <- <-.
     destruct (Z.eqb_spec (- wb) 8); cbv iota; lia.
@@ -1788,8 +1788,8 @@ Qed.
 
 Lemma cbound_le : forall n, 0 <= n <= 268435456 -> 0 <= rt_cbound n <= 268517400.
 Proof.
-  intros n Hn. unfold rt_cbound, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZRepro.zr_deflate_bound.
-  change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZRepro.zr_wraplen 15) with 6.
+  intros n Hn. unfold rt_cbound, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.zr_deflate_bound.
+  change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.zr_wraplen 15) with 6.
   rewrite !Z.shiftr_div_pow2 by lia.
   change (2 ^ 12) with 4096. change (2 ^ 14) with 16384. change (2 ^ 25) with 33554432.
   assert (A1 : 0 <= n / 4096 <= 65536) by (split; [apply Z.div_pos; lia| apply Z.div_le_upper_bound; lia]).

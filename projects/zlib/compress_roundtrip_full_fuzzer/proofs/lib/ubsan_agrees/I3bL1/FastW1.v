@@ -13,12 +13,12 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Bits BwStream ZBitsIn Huff DeflateSpec Inflate InflateFast InflateThy ZBitsBridge DecodeBridge.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import W1Content W2Stream W3Trip W4Fold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.InflateThy plain_halts.Spec.PngModel.ZBitsBridge plain_halts.Spec.PngModel.DecodeBridge.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.W1Content plain_halts.W2Stream plain_halts.W3Trip plain_halts.W4Fold.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import LkBody.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require FixSelCore W3Sel W4Sel A1StmtsV3 W3DSel W4DSel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require Import J1Frame I3bRtW.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.FixSelCore plain_halts.W3Sel plain_halts.W4Sel ubsan_agrees.A1StmtsV3 ubsan_agrees.W3DSel ubsan_agrees.W4DSel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame ubsan_agrees.ZL2.I3bRtW.
 Local Open Scope Z_scope.
 
 (** ** 1. The _d cuts read only in, hold and bits *)

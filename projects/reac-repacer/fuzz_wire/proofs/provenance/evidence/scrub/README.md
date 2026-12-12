@@ -2,7 +2,7 @@
 
 ## The run
 
-`scrub-comments` at the scrub head of record, (the units' CI/CD lead named it at 2026-10-31 14:55Z),
+`scrub-comments` at the scrub head of record, (a Theorem agent session named it at 2026-10-31 14:55Z),
 ran ONCE on the pre-scrub bytes of this branch's head, from 16:28Z to 16:45Z, as
 `scrub-comments --commit --formats-dir <comment formats 892a91f0aeb6> --machine-names <the unit's
 names file, sha256 9613a711985e> --lane-names <the unit's lane-names file, sha256 4df44bfec534> ... reac-repacer/fuzz_wire`.
@@ -12,7 +12,7 @@ change (`git diff --numstat` adds as many lines as it deletes in every file, so 
 
 The tool's own check of that commit ended with exit 1 and 2 problems, both `a stoplist word replaced by a lane`, at
 `lib/A/AD3j.v:7` and `lib/B/YD3k.v:5`. Each rewrites a lane's name whose first word is on the scrub's stoplist to `the
-Theorem Labs lane's`. The name is a lane's, so the rewrite is right; the CI/CD lead ruled (16:51Z) that these two lines
+Theorem Labs lane's`. The name is a lane's, so the rewrite is right; a Theorem agent session ruled (16:51Z) that these two lines
 stand and that the successor scrub head fixes the check.
 
 The run's own outputs are internal records, not shipped, because its stderr names host paths and its report's kind
@@ -36,7 +36,7 @@ doubled lane label the scrub writes when it runs over its own output.
 `residual-rows.tsv` holds 33 rows, one comment line each. `apply_residual.py` applies them after the scrub commit: it
 checks every row first (the line's sha256 as the scrub wrote it, or the row's new text already in place) and writes
 nothing unless all pass. A reader who did not write the rows checked all 33 against both commits and the rulings below
-(VERDICT: PASS rows 33). Each class is a ruling of the CI/CD lead (16:51Z) or a class on the units' lead's residual list:
+(VERDICT: PASS rows 33). Each class is a ruling of a Theorem agent session (16:51Z) or a class on the units' lead's residual list:
 
 - A, 25 rows: the scrub deleted the label `rule 24:` from 25 lines and kept the sentence. The scanner of record does not
   flag the label, so it is restored byte-equal, with the next word's own case.

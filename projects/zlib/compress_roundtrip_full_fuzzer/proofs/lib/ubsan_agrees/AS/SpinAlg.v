@@ -4,8 +4,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
   BvBase RiscvSemantics MemImageType StackLayout Fs State Monad Specs Run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.AS Require Import
-  SimInv ExitSim CatSim MmapSim ShapeAlg DivergeSim LazyFrame SymTac.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  asan_agrees.AS.SimInv asan_agrees.AS.ExitSim asan_agrees.AS.CatSim asan_agrees.AS.MmapSim ubsan_agrees.AS.ShapeAlg ubsan_agrees.AS.DivergeSim ubsan_agrees.AS.LazyFrame ubsan_agrees.AS.SymTac.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.FO Require Import FOCore FOStep.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.FO Require Import RzCfg.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

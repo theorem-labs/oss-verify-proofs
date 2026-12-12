@@ -2,13 +2,13 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc MallocCtrl KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Shadow MI_Read MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4
-  MI_WFree MI_WFree2 MI_WKill MI_WNtf MI_WNtf2 LB_Tables LB_Inv LB_Sum.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl plain_halts.Spec.KInv
+  plain_halts.Spec.MI_Tree plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith plain_halts.Spec.MI_List plain_halts.Spec.MI_Geom plain_halts.Spec.MI_Ext plain_halts.Spec.MI_Ext2 plain_halts.Spec.MI_Shadow plain_halts.Spec.MI_Read plain_halts.Spec.MI_Pres1 plain_halts.Spec.MI_Pres2 plain_halts.Spec.MI_Pres3 plain_halts.Spec.MI_Pres4
+  plain_halts.Spec.MI_WFree plain_halts.Spec.MI_WFree2 plain_halts.Spec.MI_WKill plain_halts.Spec.MI_WNtf plain_halts.Spec.MI_WNtf2 plain_halts.Spec.LB_Tables plain_halts.Spec.LB_Inv plain_halts.Spec.LB_Sum.
 Import ListNotations.
 Open Scope Z_scope.
 
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Section WithCeiling. Context {CE__ : Ceiling}.

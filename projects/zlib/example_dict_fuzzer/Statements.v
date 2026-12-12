@@ -25,8 +25,8 @@
     input. A mismatch only prints and returns 0.  The harness checks:
     (a) deflate(Z_FINISH) must report Z_STREAM_END; the dictionary id inflate
     asks for must equal the Adler-32 recorded after deflateSetDictionary; every
-    other call Z_OK (CHECK_ERR). All print + return 0. [prints only; confirmed
-    in the binary]
+    other call Z_OK (CHECK_ERR). All print + return 0. [prints only; not
+    confirmed in the binary]
     (b) deflateInit2 (level/windowBits/memLevel/strategy from data[0]) with a
     preset dictionary = first data[0] bytes of the input, then inflate supplying
     the dictionary on Z_NEED_DICT; output memcmp-compared with the input. A

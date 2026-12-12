@@ -20,6 +20,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require Import
   PropExec CatExec CatSim SeqExec StepTac Hoare WalkTac StoreOk Frame RefMemcpyLib AgentLib SumWalkTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_FuzzLib () := KReplay.lz_vm "##-YI47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?1!s`>t!s`@2!sD=8positive01!sKG!spH3C89OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8AgentLib:zallN_spec!uK>N02!t4W7FuzzLib5am_okK!wl72eq01!x-29Datatypes4bool00K!sFA1I!t$;0!v:`4zall!xu,N!xu+Nat1N6to_nat".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -317,8 +319,7 @@ Definition am_ok (m : Z) : bool := (Z.shiftr (m * AM) 65 =? m / 347)%Z.
 
 Lemma am_ok_all : forall m, (0 <= m < 65537)%Z -> am_ok m = true.
 Proof.
-  intros m Hm. apply (zallN_spec 65537%N am_ok); [|exact Hm].
-  vm_compute. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_FuzzLib ()) [] "##%}p%1p'2g0000g000Ng000ig001ES10f0O2g001cf0g002?g002]g003BS11Q!s%Lg003gO1!s$AS12O1O2!t?$4Lg005TQ12O1S13g0062S14g007!s'$NS15g007nS16!sW$8NQ!s8$8hg009jQ13O1Q14Q10O3Q16O3df1f0O5i202HmpB0120i211!s1%1o").
 Qed.
 
 (** [q = ((n >> 4) * AM) >> 64 >> 1 = n / 5552] *)

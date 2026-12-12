@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/U/Z_ukit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 2 of its 173 lines of code are new or changed and 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -11,6 +12,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.P Require I
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.A Require Import ZG_dview ZG_drep ZG_dkit.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.B Require Import ZA_trkit.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import ZIface.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Z_bkit () := KReplay.lz_vm "##G#I47Corelib7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit3Lib7ZBridge;Z_to_bv_eqmC56Stdlib6ZArith6BinInt1Z3add!sC<6moduloK!u'?2!sD=8positive!sKI3!v;,4Init5Logic2eq00!u5=mul!sC=divC!tG,Classes9MorphismsNtrans_sym_co_inv_impl_m!sF&!sa5?Relation!s6'Equivalence_PER!sXE>eq_e!s[,!u1=pow!u1?@reflexive_proper!sS?:respectfulC4!t?&;setoid_ring>Algebra_syntax8equality!sS86Ncring;eq_not!uR$!y6@1C5!sD+!s<&6PosDef3Pos!z=@7pos_sub!t-@3!vb=sub!sC=opp!v'9!uV%_initial4Zops!v{?I!wP,!wZ0xy!s\?J!sR,eq_dom!sc,!y[E<eq_R!sU=!{G-!sL+_partial_app!{G-!xN=>!u{$plus_com!vIH2Z!zD@?eq!zj&!v=&!xe<div_modK!~m19Datatypes4list01I!tb'9micromega:ZM!s1';!s|%Proof00I!srA0K!sr56VarMap1!t89!sD,!sb75Tauto8GFormula07!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op201K!uOA1!v6<8B!t\&C!y#@CZ!sT$Checker_soun!yy3!#9h+1!w,=bool00K!sFA1!tZA=!tZ0C!yu<4f!x`5!ts%5False!yD89SatDivModCZ_mod_nonneg!s,&!},<2le!ssCdiv!ssJ>pow_pos!tCEt!uU84True!#>6=:pow!t&&!wp<:comparison!sp>7!sL%e!~`@3!sD@2!{kE3!sIE!slF5!#A}F!}IF7!#<@=N02C!wX76eq_ind!sB88!sB%_r!w+=mod_add".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -101,10 +104,7 @@ Proof.
 Qed.
 Lemma wz_add_mod64 : forall a b, Z_to_bv 64 (a + b mod 18446744073709551616) = Z_to_bv 64 (a + b).
 Proof.
-  intros a b. apply Z_to_bv_eqm. rewrite (Z.div_mod b 18446744073709551616) at 2 by lia.
-  replace (a + (18446744073709551616 * (b / 18446744073709551616) + b mod 18446744073709551616))
-     with ((a + b mod 18446744073709551616) + (b / 18446744073709551616) * 2^64) by lia.
-  rewrite Z.mod_add by lia. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Z_bkit ()) [] "##HBp%1p%2p'2g0000S10Q10g000Ng001hS11f1g002ES12f0g002eS13g003CS14Q!s%~!s%~!s%%g003hS15O1!s$,S16!s5/!s$~!s$2S17O2S18O2S19Q11f1f0O2g004MS1:Q10f0Q11g004gS1;Q17g005DS1<f0Q!sa%=O2Q!sf%>O3g005aQ10Q!sb$O1g006\!s617N!s0$O3Q12Q11f2Q12f1!ss&?O2S1@g008?Q13!vN$!vF$S1A!s6$6O1S1BO2S1CO2S1D!sj'f1O2S1EQ1CO2!s~,1Q!u%$Q1<!t/+FO2Q!t4%GO2S1H!sX$g008!tt%0Q10i201bpB1120i211a!s1$1S1Ig009IS1J!sP+!sK%g00:!z|&:]!s-%;ES1K!u#$5O1!sU+Q10f1f!s0,2Q!{8$;c!w;%S1L!v?$<DS1M!s9%i221yi232y'n0112200030010123!s'$!sr/Mf0f1!uC$<eQ1LO1!sY9i241xi252x!sz%4!sG,5!s'$pB0122!s+$4S1NQ1;g00=CS1Og00=`S1P!x<->=S1QO9O2S1RQ!v9,!sF%!s-'O4S1SO4S1Tg00>fQ1IQ!s1$?\S1U!vl2Q1SQ!s;,!t6+@S!sp&O4!yP&EQ1Hg00AB!sg12Q!tW8RO4!{-%B=!s>$!wd-N!y<$OQ!uN,Q1Qg00BhO:f2g00COS1VQ10f2O!zh$Gf0O;Q1C!s%$V!su$CO2O:O7i265lemma!v\$6g00D;!|7$g00D\S1Wg00E<S1X!uJ$EhS1YQ!s3&FHS1Z!ud'FfS1[!s3'GDS1\g00GhS1]!s;'HSS1^g00I2S1_Q1_g00IRS1`g00J2S1aQ!sQ&Q1^Q!sG$Q!sB%VS1b!zb%KAS1c!u3$!|#$dg00KdS1eQ!s<&KO2S1fO4g00LKS1gO7O6g00Lk!t%,`O2S1hg00MMf0!vI$N?S1ig00NYS1jg00O9S1kO2!vw$!s6$Yf!ve$Q1kO3dg00PE!t;%f1O3O4S1li274__ffpB2127i288__varmap!s8$8i295__wit!s5$9!wy%!~C$KO3g00PdS1mpB1000f0i2:7__arith!sU$:!sI$QA!#4k%g00R2S1nQ1Kf0O2Q!s0$!v-&o!s4'2f2!s9&pO2!t#%!s+%g00RN!#3_%!sS%f1O2Q!s`,<f3!sC$!s]4S?Q1AQ!#4v$qg00SgS1r!sY$AO2S1s!sg'BO2Q!s?&C!sk'S1t!s/'u!sN'!s\$vg00TCS1wg00T_!t/%f1O3pB0000i2;2H!zU%;S1xQ1vQ1w!sf'C!tp-!sF$yf1Q!x6$UCg00Ui!t4'O2Q1seO1S1zQ1t!}/+Q1W!{,$Q!{5,VJ!y|%VhS1{!|J-!s2$3O2O4Q!{H&Q!zk9Q!zf'WFS1|!t3$|!s7&iS1}!s7$5O2S1~Q!s4&!#8z%2S20!xU$XLS2!#6{$}!s_%Xo!sH+2g00YT!sC$!{T%A!x|$Z7Q16O1O3S23O3O3Q1e!tE%Q1~!s/&!sy&dQ22O3Q20O3O3O4Q1gO7Q1hQ1l!zw%!zk%!zb%i2<4__x1!wD$<i2=4__x!#6_$=i2>4__x3!s4$>!vp-!{=%1Q11!#7}$Q1;f2!#3o$2!s;$!#:}'!vy%O2O2O3!x/$<!s+$=!s+$>f0Q1<f6!zd&2!s0&f7O3!{x%i2?6__sat1!s6$?i2@!s6%0!s6$@!s<'A!s<%2!s6$Ai2B!s6%!sl%B!t~-9!td$=!ty-1Q1>O2!wZ$ZU!sM'@!sM$F!sM&S24!ul-!s\$3Q1pO!uh%S25Q12f!#6f%3i2C1z!vO$Cg00[!wW%D!sf,25f0!{^$12CQ1i!sE%!#>V$24!#>/&[O!tR$FQ1CQ1qQ1uQ1xQ1yQ!{@&!{71Q!#7A%!zr,\!zr9!{1>Q2!ye%f!yD&O6!yF;!u}'CQ1KO3Q!#4}+!wx%!wX%!wd/O4O6Q1Hf0O6i2D1H!s<$D!x~%0120!s+$1o").
 Qed.
 
 Lemma slti0_false : forall i, 0 <= i < 2^63 -> (Z.lxor i 9223372036854775808 <? 9223372036854775808) = false.

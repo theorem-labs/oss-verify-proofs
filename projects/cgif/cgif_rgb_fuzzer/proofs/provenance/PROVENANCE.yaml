@@ -193,6 +193,9 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name a file of the fuzz target libtasn1/asn1_get_length_der_fuzzer
+    (projects/libtasn1/asn1_get_length_der_fuzzer/proofs/) in some other way than that'
   written_here:
   - asan_agreement_decidable
   - asan_disagrees_at_most

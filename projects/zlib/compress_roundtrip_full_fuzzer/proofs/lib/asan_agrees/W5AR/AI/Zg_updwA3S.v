@@ -15,12 +15,12 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.AS Require Import ShapeAlg AsanAcct.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac ImageA RzCPS NodesA SysStep Bytes Arr.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Str_tac Startup_glue.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_kit.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_drep.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_irep.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_ikit.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_infl_pure2.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Z_infl_pure2.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_updwin_pure.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_updwin.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Zg_updwin_pure.
@@ -254,13 +254,13 @@ Proof.
         + unfold isA. unfold Z_updwin.s_fresh. unfold isA_cells in *. ired. ired_in GA3. exact GA3.
         + destruct GT0 as (pad & GT). exists pad. unfold isT_cells, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As].
           apply (rw_cells_agree asegs m m3 _ _ GT). cbn [cells_size csize Nat.add]. apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold ilens, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gl0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
+        + unfold ilens, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gl0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
           apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold iwork, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gw0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
+        + unfold iwork, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gw0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
           apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold icodes, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u32arr_agree asegs m m3 _ _ Gc0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av32_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av32_length.
+        + unfold icodes, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u32arr_agree asegs m m3 _ _ Gc0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av32_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av32_length.
           apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold iwin, Z_updwin.s_fresh. ired. cbn [Z_irep.il_Aw]. rewrite ?av8_PW. apply (u8arr_agree asegs m2 m3 _ _ WJ). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av8_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av8_length. apply AG23; lia.
+        + unfold iwin, Z_updwin.s_fresh. ired. cbn [Z_irep.il_Aw]. rewrite ?av8_PW. apply (u8arr_agree asegs m2 m3 _ _ WJ). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av8_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av8_length. apply AG23; lia.
         + unfold iarrs, Z_updwin.s_fresh in *. ired. destruct ARR as (R1 & R2 & R3 & _). split; [exact R1|]. split; [exact R2|]. split; [exact R3|].
           intros _. unfold iarr_u8_of. apply arr_len_init.
         + exact LAY'. }
@@ -426,13 +426,13 @@ Proof.
         + unfold isA. unfold Z_updwin.s_fresh. unfold isA_cells in *. ired. ired_in GA3. exact GA3.
         + destruct GT0 as (pad & GT). exists pad. unfold isT_cells, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As].
           apply (rw_cells_agree asegs m m3 _ _ GT). cbn [cells_size csize Nat.add]. apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold ilens, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gl0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
+        + unfold ilens, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gl0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
           apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold iwork, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gw0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
+        + unfold iwork, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u16arr_agree asegs m m3 _ _ Gw0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av16_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av16_length.
           apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold icodes, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u32arr_agree asegs m m3 _ _ Gc0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av32_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av32_length.
+        + unfold icodes, Z_updwin.s_fresh in *. ired. cbn [Z_irep.il_As]. apply (u32arr_agree asegs m m3 _ _ Gc0). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av32_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av32_length.
           apply (agree_iv_trans _ _ m m2 m3); [eapply agree_iv_sub; [exact AGs| lia| lia]| apply AG23; lia].
-        + unfold iwin, Z_updwin.s_fresh. ired. cbn [Z_irep.il_Aw]. rewrite ?av8_PW. apply (u8arr_agree asegs m2 m3 _ _ WJ). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.av8_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av8_length. apply AG23; lia.
+        + unfold iwin, Z_updwin.s_fresh. ired. cbn [Z_irep.il_Aw]. rewrite ?av8_PW. apply (u8arr_agree asegs m2 m3 _ _ WJ). rewrite ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.av8_length, ?OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.av8_length. apply AG23; lia.
         + unfold iarrs, Z_updwin.s_fresh in *. ired. destruct ARR as (R1 & R2 & R3 & _). split; [exact R1|]. split; [exact R2|]. split; [exact R3|].
           intros _. unfold iarr_u8_of. apply arr_len_init.
         + exact LAY'. }

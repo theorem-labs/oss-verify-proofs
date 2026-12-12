@@ -6,8 +6,8 @@
     computed at each of the 35 values. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Import Base Chunk ZBitsIn Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require J1Frame RtGlueIface I3Init I3Top.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.J1Frame plain_halts.ZL2.RtGlueIface asan_ubsan_agrees.ZL2.I3Init asan_ubsan_agrees.ZL2.I3Top.
 Local Open Scope Z_scope.
 
 Lemma iw_class : forall iwb k, 16 * k <= iwb < 16 * k + 16 -> 0 <= k <= 2 ->

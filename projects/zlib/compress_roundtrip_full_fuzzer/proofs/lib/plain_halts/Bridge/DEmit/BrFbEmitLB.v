@@ -13,8 +13,8 @@
     block's final bit position ([EMIT]'s [em_W]), [dyn_ok], [sto_ok]. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Trees TreeModel SendModel FlushBlockModel DeflateOverlayLB RefDeflSafeFBLB RefDeflSafeE1LB RefDeflSafeE3LB RefDeflSafeE5LB RefFlushBlk12 RefFlushBlk13 RefSendTree4 OverlayCoreLLB TreesTab.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel plain_halts.Z.DeflateOverlayLB plain_halts.Z.RefDeflSafeFBLB plain_halts.Z.RefDeflSafeE1LB plain_halts.Z.RefDeflSafeE3LB plain_halts.Z.RefDeflSafeE5LB asan_agrees.Z.RefFlushBlk12 asan_agrees.Z.RefFlushBlk13 asan_agrees.Z.RefSendTree4 plain_halts.Z.OverlayCoreLLB asan_agrees.Z.TreesTab.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrBits.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.Risk Require OvKitLB.
@@ -24,7 +24,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
 Module E3 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.
-Module FB13 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefFlushBlk13.
+Module FB13 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefFlushBlk13.
 
 Section Emit.
 Variables (s : DS.deflate_state) (t : RD.DSt) (pre_out pre_in : list Z) (last : Z).

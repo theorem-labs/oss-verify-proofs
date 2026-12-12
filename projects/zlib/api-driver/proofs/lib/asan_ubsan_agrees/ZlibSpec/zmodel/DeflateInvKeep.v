@@ -1,6 +1,8 @@
 (* [comment removed for export] *)
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import ZIface DeflateState Trees DeflateLz.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_DeflateInvKeep () := KReplay.lz_vm "##IHI47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00!t4y7tree_id00!u|,7Numbers7BinNums1Z!sD/!u{$5Logic2eq!s@4!v=,4prod!sF?list00C!uNk>!uN&InvKeep5kproj!t+l5Trees@build_!vS$loop4K!v6;1K!yl@1C56Stdlib6ZArith6BinInt1Z3lebK!wR?2!sD=8positive!sKI3C!yjx;ds_heap_len!wFr:pqdownheap!t$r8!u$$set!v2y7set_Dad!u+r9depth!u,}8set_Freq!t,y<set!yA%max!t1~!t1$!zLo!vC1SMALLEST!zQxget!#32<sub!}z~!w_'!tM<add!tMy4Freq!#90<bool!#90m!|Z0getC!#7{68eq_ind_r!#:Oz;kp_!#43s!t22?k!t,$!{wu!t62=kp_!#7Qu!uD?!#3H{8set_Code!xg~_!t2~!t2$<kp_!#8z~!#;%&L!yj}:!vE&Len!#B:@2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -324,8 +326,7 @@ Qed.
 Hint Rewrite kp_build_tree_loop3 : kp.
 Lemma kp_build_tree_loop4 : forall f s t node, kproj (build_tree_loop4 f s t node) = kproj s.
 Proof.
-  induction f as [|f IH]; intros s t node; cbn [build_tree_loop4]; [reflexivity|].
-  match goal with |- context [if ?c then _ else _] => destruct c end; rewrite ?IH; kp.
+  ltac2:(KReplay.run1z (kr_t_DeflateInvKeep ()) [] "##Amp%1p%2p'2g0000S10g000OQ!s-$10S11g002VS12g0046S13g004TS14g004nQ!sF$5NQ13O1O2S15g005nS16g007LS17f3f2f1f0O4O1Q16f2O1O3i204nodepB1120i211t!s1$1i221s!s1$2S18i231fpB0123Q11Q12Q!tM$8lS19Q15!su'2Q14!s5%Q17g009F!tA6e!sn$0!s+$1!s+$2Q10Q18!t$/9eS1:g00:BS1;g00:`g00;ES1<O1O1g00;jS1=g00=LS1>g00>fS1?g00@>S1@Q1@g00A\S1Ag00C5S1BQ!sD$DTS1CQ1?Q1CQ!s]$F7S1DQ1?f2g00GZS1Eg00I9S1Ff2Q1=!uL%O3S1Gg00JQS1HQ1=Q1GO1Q1;Q!t\$2O2f1Q1EO3S1IQ1Hg00JnS1JQ1I!sL1S1KQ1JQ1KO1Q!t-%EO2S1LO3S1MQ1H!sC$M!sZ3N!s=$N!sZ$Q1I!s[&OO3S1Pf1f0g00LPS1Qg00LmS1RQ1Pf1Q1LO3Q!s3+OO3O2O4S1Sf0Q!sQ$NHS1TQ13Q!w+$NhS1UQ1SQ1OO2S1VQ!s4&LO2S1WO2Q1WQ1Vn010!s#$2010!tt/3!t2$f0O4!tH$f0O4Q1Ef0!s?%EO!zP$Q1T!s%$!y7+TQ11f0Q17f6Q1>!w[$@!s%$AQ!wu$Q!wp-Q!wk%4Q1EQ1Ff4Q1=f4!wa'XQ!w\&X!w\23!w\&Y!v{'Y!v{3Z!s=$Z!wW%4!vz&[O3S1\!sZ'\!sZ3]!s=$]!wW&Y!s[&^O3S1_f3f2Q1Q!w@$_f3Q1[!wM&!s3$^!wM'`!sL&!wH&!w5$`Q1^O2S1a!s4'[O2S1bO2Q1bQ1a!wC>3Q1^f2O4!t>$f2!wC%!s?&!uv$cf3Q1Qf2!s\-4Q1c!sy1!}X%4O1O3!yk$PAS1d!wr'!weI3!we&3Q1=f!#45%eO3S1f!wh'f!vk/S1gO2S1h!{p%3S1i!w:'i!sM1jO2S1k!s@$kO1S1l!t3&!w?$mO3S1n!s`'n!s`1oO2S1p!s@$pO1S1q!wz$i!sa&rO3S1sf!}u$!wz%sf2Q1m!wz&!s3$rO3O2S1tO4S1u!sO&!w}/uQ1rO2S1v!s4'mO2S1wO2Q1wQ1v!w};S1xO3S1y!t1$f1O4S1z!tJ$!s2%{Q1Ef1O3S1|!v<+}O1S1~!wX$4Q15f0!wv+i241ppB0124S20Q!w},|O1S21Q!s:0{O!s72z!s73yO1S22!s:1u!sK3sO1S23!s:1pO1S24!s:1nO1S25!s:1kO1S26!s:1iO1S27!s:1hO1S28!s:1fO1S29!s:/f3!tj&9!s6,O2Q29g00P_S2:!zV&eO3O6Q28g00RCQ1fQ1gO2O6Q27g00SkS2;Q!zJ+O6Q26g00UQS2<!yG$j!sR%5Q2:Q1kQ1l!y>$O6Q24Q2<Q1nQ1o!sI%3!sI$pQ1q!yT%6Q16g00W9Q!z&'tO4O1g00XX!s906Q22g00Z<Q!z$%x!sc,[aS2=Q!yE-!sf$]?S2>!s<06Q16Q2=Q!yc-O1Q2>!s706Q21!tr$!y|'O6Q1~Q2;Q!z++O6S2?!#=]$f5Q1}f2Q1Qf!z~/2@O4O1f4!sC%2@!v&%?i251bn0112501!{[%pB2125!#>X1^bf4O1!#>\Hi262IH!s2$6!#?j$f0O4!s0%o").
 Qed.
 Hint Rewrite kp_build_tree_loop4 : kp.
 Lemma kp_build_tree : forall s t, kproj (build_tree s t) = kproj s.

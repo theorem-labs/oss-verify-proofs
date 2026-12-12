@@ -11,8 +11,8 @@
       PROVISIONAL: the machine proofs (rows 5, 6) may add conjuncts; any change is posted to pc-deflate. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel
-  FillWinModel RefDeflFast1 RefDeflFast6.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate asan_agrees.Z.SendModel
+  asan_agrees.Z.FillWinModel asan_agrees.Z.RefDeflFast1 asan_agrees.Z.RefDeflFast6.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

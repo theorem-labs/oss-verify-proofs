@@ -9,11 +9,11 @@
     loop broke because all the input (with the window's unsent bytes) was under min_block, it all fits the window. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe FillWinModel FlushBlockModel TrSmallModel SendModel RefDeflateRel RefDeflFastM RefDeflSafeI1 RefDeflSafeI2
-  RefDeflSafeS RefDeflStored2 RefDeflStored4 RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflSafeL0
-  DeflateTaintBits RefDeflProgress.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import AI_Gen.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.FillWinModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.TrSmallModel asan_agrees.Z.SendModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflFastM asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2
+  asan_agrees.Z.RefDeflSafeS asan_agrees.Z.RefDeflStored2 asan_agrees.Z.RefDeflStored4 asan_agrees.Z.RefDeflStored5 asan_agrees.Z.RefDeflStored6 asan_agrees.Z.RefDeflStored7 asan_agrees.Z.RefDeflSafeL0
+  asan_agrees.Z.DeflateTaintBits plain_halts.Z.RefDeflProgress.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.GzDA.AI_Gen.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

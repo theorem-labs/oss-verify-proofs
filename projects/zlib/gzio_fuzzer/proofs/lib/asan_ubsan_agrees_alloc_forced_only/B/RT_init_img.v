@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_ubsan_halts_any_exit/B/RT_init_img.v of this fuzz target, with its module paths changed. *)
                                                   
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/gzio_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.L
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import HandoffImage R_intalloc.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.World Require Import Tgt_gzio_fuzzer_both.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.AS Require Import AsanAcct AsanPlanImagesB.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RT_init_img () := KReplay.lz_vm "##,TK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1B<HandoffImage9seg_rw_ok!t3o3Lib6!t-$A5bsegsC56Stdlib6ZArith6BinInt1Z3add!uUq:R_int!s?$3IAP!w<,7Numbers7BinNums1Z02!sD=8positive!sKI3!sKG1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 
@@ -45,10 +48,12 @@ Qed.
 
 Lemma seg_rw_IAP1 : seg_rw_ok bsegs (IAP + 8) 0x40000 = true.
 Proof.
-vm_compute. reflexivity. Qed.
+ltac2:(KReplay.run1z (kr_t_RT_init_img ()) [] "##%1p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Ig004fg005Cg006`S12g007>S13Q!s%$g007cO1O1O1S14O1O2Q12Q!sD'!s%I4!sf%!s$>3Q11O3do").
+Qed.
 Lemma seg_rw_IAP2 : seg_rw_ok bsegs (IAP + 0x40040) 0xd80 = true.
 Proof.
 vm_compute. reflexivity. Qed.
 Lemma seg_rw_IAP3 : seg_rw_ok bsegs (IAP + 0x40dc0) 0x40248 = true.
 Proof.
-vm_compute. reflexivity. Qed.
+ltac2:(KReplay.run1z (kr_t_RT_init_img ()) [] "##%rp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Ig004fg005Cg006`S12g007>S13Q!s%1g008HS14Q!s%&3!s/-!sO37cO1!s$,S15!s5/!s$22Q12!se-4!s/=!sl?3Q11O3do").
+Qed.

@@ -5,6 +5,7 @@
 (* reloc-zl14g5 9b165a076b4e24336efbf842ae987c74 *)
                                                   
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/gzio_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 (* reloc_lits: moved to the unpatched link (gzio) *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -18,6 +19,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.S
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Malloc Require Import Malloc_fp F_malloc_entry.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.MallocP Require Import RMallocRep RMallocTree.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RF_malloc_entry () := KReplay.lz_vm "##/XC99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only6M!s9$7CeilWinAceil_window_holds!t;~;!t;-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C:!v3m7!v3%P?RF_m!sD%entry<WithCeiling07rclz_fn!wTv@!tE-frame4zseqK!uv?2!sD=8positive01!sKG!spH3".
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
 Local Unset Keyed Unification.
@@ -81,7 +84,8 @@ Definition rclz_v4 (x : Z) : Z :=
 Definition rclz_pow (x : Z) : Z := Z.land (rclz_v4 x + 1) (Z.lxor (rclz_v4 x) 18446744073709551615).
 Definition rclz_fn (x : Z) : bool := (rclz_pow x =? 2 ^ Z.log2 x) && (rclz_v4 x <? 2 ^ 13).
 Lemma rclz_check_true : forallb rclz_fn (zseq 11 8181) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RF_malloc_entry ()) [] "##%\p%1p'2g0000p,4CE__O1g001]!s4/3Dg003^S10g004>S11O2g004^Q!s8$58g005Tg0062g007kg009TS12g00:2S13Q13g00:WS14g00;<S15O1!s$%Q12Q13Q14!s+-!s%8!sX+!s$62O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 Lemma rclz_pow_eq x : 11 <= x < 8192 -> rclz_pow x = 2 ^ Z.log2 x /\ 0 <= rclz_v4 x < 2 ^ 13.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
   intros Hx. pose proof (forallb_zseq rclz_fn 11 8181 x rclz_check_true ltac:(lia) ltac:(lia)) as X. unfold rclz_fn in X.

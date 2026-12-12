@@ -12,7 +12,7 @@
    Proved by rewriting, never by one big conversion: a conversion through inflate_fast unfolds the static code tables,
    and one through a checksum update over literal bytes evaluates icrc32_upd. *)
 From Stdlib Require Import ZArith Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require Import Prog ZIface InflateState InflateFast InflateArms GzHeader InflateHead Inflate HarnessFacts.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_halts.ZlibSpec.zmodel.Prog ubsan_halts.ZlibSpec.zmodel.ZIface ubsan_halts.ZlibSpec.zmodel.InflateState ubsan_halts.ZlibSpec.zmodel.InflateFast ubsan_halts.ZlibSpec.zmodel.InflateArms plain_halts.ZlibSpec.zmodel.GzHeader ubsan_halts.ZlibSpec.zmodel.InflateHead ubsan_halts.ZlibSpec.zmodel.Inflate ubsan_halts.ZlibSpec.zmodel.HarnessFacts.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require InflateIeq InflatePHead InflateInv InflateInvApi InflateInvCall InflateInvC
   InflateInvW InflatePad InfcLoop InfcCall.
 Local Open Scope Z_scope.

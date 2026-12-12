@@ -118,7 +118,8 @@ Section GzipPutc.
       [exact P64|apply Mem.wa_unsigned;lia|exact HBUF|lia|exact WW|exact SUM|apply CharScratchAU.byte_input;exact CELL|
        exact KEPT|exact ASW|exact OFF| |exact PW|exact CW|].
     - intros _. pose proof (proj1 (proj1 (proj1 (proj2 (proj2 (proj2 WW)))))) as WK.
-      destruct WK as (_ & _ & bound & _). unfold ABase.AREQMAX;lia.
+      destruct WK as (_ & _ & bound & _).
+      match goal with |- Z.le ?a ?c => let v:=eval vm_compute in c in change (Z.le a v) end;lia.
     - intros r gf df sf Rf msf (u0 & u1 & u2 & u11 & u12 & u13 & u14 & u15 & u16 & u17 & u3 & u4 & u5 & u6 &
         Ff & fcf & mf & bf & -> & CP & BK & LK & WF) RR sched cfg ticks self oldhist fresh.
       pose proof (CharEffectsAU.compose_at inner resv D T (wz q) tp L R Rc Rf LB bs bc bf fs p g gr gf lo B mm mw mf st sc sf d dc df

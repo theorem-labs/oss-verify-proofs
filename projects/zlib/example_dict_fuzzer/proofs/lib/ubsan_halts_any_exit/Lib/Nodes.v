@@ -300,7 +300,7 @@ Definition at_node (n : node) (ms : machine_state) : Prop :=
       ms_rom ms = seg_rom segs /\
       bytes_at segs (ms_mem ms) (bv_unsigned (areg ms 11)) (path ++ [Z_to_bv 8 0]) /\
       (* lps 727298f3: read_cstr_aux tests access_okb at every byte, so the NUL lies below
-         TASK_SIZE (APPENDED; the simdjson donor 05f10205 Lib/Nodes.v l.489-490) *)
+         TASK_SIZE (APPENDED; the simdjson donor Lib/Nodes.v l.489-490, 2026-11-09) *)
       bv_unsigned (areg ms 11) + Z.of_nat (length path) < 0x800000000000
   | NRead fd buf count =>
       ms_svc_pending ms = Some (Z_to_bv 64 63) /\

@@ -67,7 +67,7 @@ Local Open Scope Z_scope.
    names its start mode) and with the trip's arm_LEN equation, as UB.ZL2.I3bSimW.sim_stepW now supplies; link 2 needs both
    to pair the fast path with RT's. *)
 
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.

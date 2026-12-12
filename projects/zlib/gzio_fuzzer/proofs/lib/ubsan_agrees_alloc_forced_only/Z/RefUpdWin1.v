@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefUpdWin1.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and addresses changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import NArith.
@@ -24,6 +25,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Requ
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import InflateState.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import InflateFast.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import Inflate.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefUpdWin1 () := KReplay.lz_vm "##?2C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z6ZIface3arrI47Corelib7Numbers7BinNums1Z00I!t@k<InflateState=i!s3%_state00C56Stdlib6ZArith6BinInt1Z3eqbC!tQx8is_wsizeK!uv?1!v<,4Init9Datatypes4bool00!sF25Logic2eq00!wrs2SM!t[<6option!vg?le!vgz:iset_whave!t/~_wnext!t/~!x{%!w{s5shl32!yy@!sD>8positive03!{k~bits!uns4sretK!zmC1!uLy;!x>%indow!uOs8arr_bli!zIz9is!u/'!~$<subC!#4D;negb!ujs6wrap32!#3b=t!#7K~!~W}!t,$have!uQ=addK!#81:!z}m:RefUpdWin19updw_body!t+}core".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -75,12 +78,7 @@ Definition updw_body {St} (src : arr) (end_ copy : Z) (s : inflate_state) : SM S
 Lemma updw_body_eq : forall {St} src end_ copy s,
   @updw_body St src end_ copy s = sret (Some (updw_core s src end_ copy)).
 Proof.
-  intros St src end_ copy s. unfold updw_body, updw_core, sA. cbv zeta.
-  destruct (is_wsize s =? 0);
-  match goal with |- (if ?c then _ else _) = _ => destruct c end; try reflexivity;
-  match goal with |- (if ?c then _ else _) = _ => destruct c end; try reflexivity;
-  match goal with |- (if ?c then _ else _) = _ => destruct c end; try reflexivity;
-  match goal with |- (if ?c then _ else _) = _ => destruct c end; try reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefUpdWin1 ()) [] "##]>p%1p%2p'2p200g00!s'$1DS10Q1!s1$bS11g003HS12g003eS13f0O1g005DS14O2S15g005bS16Q16g006BS17g006\S18f6g007oS19Q11O1O2S1:Q16Q18f7Q!s;-;g008QS1<Q13!sF$1f0g008nS1=g00:OS1>g00<0S1?f2g00=QS1@g00>gS1Ag00?ES1B!tf$?jS1Cf2O1O2O2Q14!s'&S1Df2n010!s#$20000S1EO1S1Ff3O2S1Gg00AIS1Hf6!th'g00B^S1IQ11Q1=Q!tQ$C@S1JQ1Eg00DbS1K!vG%F;S1LQ!sv%MQ14f5g00G[S1Nf4Q1FO2Q1FO6O2S1O!ta&3Q1O!ur%PO2O!uk%;g00H8S1QQ!w4$HVS1RQ1Nf!sD%0g00ImS1Sf3Q!s>$Q1Fg00JJS1T!tI&UO2O1S1VO2f3Q1V!ue3W!sE%X!tQ$O1S1YQ!ue/Q!u`-Q1J!s%$EQ!uY$Q1MQ1Uf5Q1Nf4f3O2Q1W!uF%Z!sG'LQ1ZO1!ur$!sL$Q1XO2Q1X!sM%[!s5&3Q1[!um%\!um%!tN66!s+$Sg00KiS1]!s7'2Q1T!th$ZQ1Rg00MHS1^!s:$!tF$!uS$O2S1_O1!t6$_O1O2!sW$_!w:&_!v/-101S1`O1S1a!sT$`!sT%=Q1`!v|$^Q1a!s{+Q1`!sa3bO2O3!s;1!s41!uQ>GQ1P!s2'YQ1\Q1b!sp?O2O3O3f0Q!|,&!wf%?f1Q1@Q1AQ1BO1Q1Cf1!{Z3O1f!s6$6!s%$7Q1;!}2&8!}2/cf0Q1H!}F,!xu4!t>'3!t>23!|r5d!x|-dO1S1eQ14f6Q1Nf5!u2$!s;$fO2Q1f!y/%g!{v,g!t^%h!{v+cQ!{q$!{T%f4!{l%Q1Sf4!{g'f!xn$!s{$i!{9%jO2f4Q1j!{b3k!sE%l!{b+m!ukAJQ!uC,eQ1i!u;&f!u]$nQ1k!u5%o!ug-o!{e%!ud'lO2Q1l!sM%p!s5&3Q1p!u\%qO2O3S1r!tT8!{h&Q!{c6o!z\'T!t?&k!{^'s!{^&s!{^+s!vz&s!z{3tO1S1u!sT$t!{^+t!t$'u!s{+Q1t!sa3v!u-%w!{aC!uJ8f0Q1h!uI'mQ1qQ1v!{`Gg00MeS1xQ1:!#4`@D!wU-D!#4<03!s8$S1yO2Q1y!w]%z!z;,z!{3%O3O2!z403!z4,!#6u'y!wD$D!sX$1S1{!#6m${!z11O2!tN$!s,%!}8+c!}8&9!}8/|!}8%8!zK?!};'4!};24!};5}!u{-}O1!t{$}O1S1~f7Q1Nf6f5O2S20!uP,5!uP'3!sX&~!uP$21O2f5Q21!|[222!v]$23!t7,23!w4%!t/%!vZ&5Q22!so%4O2Q24!s\%5Q2!w;&25!uv$26!#8Y&8!{oM23!{o,!tK$!t9%O2S27!{o%27!{o'27!v=%27!{4228O1S29!sT$8!{o'28!t$&29!s{+Q28!sa3:!#8O4!u9<f0Q26Q2:!#7~:xQ1;Q1rO2!s1'wO2i201bn0112001!sW%pB2120!s:7!#8i$f1!#8@9!#81Af!x7,f!x6&!#7Y'!#84$!s/'!x/$;!|D+2;!w8%<!#7YM!so$Q1T!#95%1S2=O2f4Q2=!y|3>!sE%?!#7Y&2@!#7YA!u>4!t3$f6Q1nQ2>!u3%A!zr-A!ub02?O2Q2?!sM%B!s5%13Q2B!uZ%CO2O3S2D!#7WQ2A!zf-AO1Q!uM%O2S2E!zf&E!zf+E!zf&E!z'3FO1S2G!sT$F!zf+F!zf'G!s{+Q2F!sa3H!u-%I!#6f;0!#7W@2<!uI&2@Q2CQ2H!so?!{90!#7R?f2!wr,!#6$$!#7P+!#I4$!s/'!wV$J!z2,JO!#7PL!sh$Q1T!#J-%1S2KO2f3Q2K!#7SL!#7DDf4!uB,4!t>%4O1f7Q!#6b8!sJ-!tb%L!#6e$L!{g3M!ur%N!zq-NO!#6e7M!so%OO2Q2O!s\%PQ!s5$13Q2P!z-%Q!#6eVN!z}-NO1!t9&O2S2R!z}&R!z}+R!z}&R!zB3SO1S2T!sT$S!z}+S!z}'T!s{+Q2S!sa3U!#6eQQQ2U!#6e?2D!#6e'2IO2!#6`J!#6t87Q18f4!#=b,2V!tY$8f5!s;/WQ!#R8,Q15!#=e+0!#=e10O!#=e1f0!y+3XO1S2Yf!t#$ZQ1H!tN,!zX32X!yP-!s]$[Q14f3Q1Nf2Q2YO!s'$!yD$\!|n,\!u&%]!#7z&2W!|u01!{9,1!{9&2Y!y5$!t0$^!zH%_O2f1Q2_!u33`!sE%a!#7z'b!u8@!u;/2[Q2^!u3&f!yC$`!u2%c!u\-c!|-%!uY'aO!s'$!sM$d!s5%13Q2d!uY%e!{w'4!{wNc!{w-cO1Q!uI%O2S2f!{w&f!{w+f!{w&f!{<3gO1S2h!sT$g!{w+g!{w'h!s{+Q2g!sa3iO!#Q/E!uG92ZQ2!uG'2bQ2eQ2i!sp?!|H%eQ17Q2Vg00N?f4f3f2f1f0O5!t66g00O]f0!sJ%O4!sf&i211spB0121i224copy!s4$2i234end_!s4$3i243src!s3$4i252St!s2$5o").
 Qed.
 
 Lemma updatewindow_unfold : forall {St} (hooks : zhooks St) s src end_ copy,

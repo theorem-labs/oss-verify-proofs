@@ -212,6 +212,14 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of the fuzz target leptonica/bilateral_fuzzer (projects/leptonica/bilateral_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/), jsoncons/fuzz_bson_parser_max
+    (projects/jsoncons/fuzz_bson_parser_max/proofs/), jsoncons/fuzz_json_cursor
+    (projects/jsoncons/fuzz_json_cursor/proofs/) and jsoncons/fuzz_ubjson_parser_max
+    (projects/jsoncons/fuzz_ubjson_parser_max/proofs/)'
   written_here:
   - asan_agreement_decidable
   - asan_disagrees_at_most

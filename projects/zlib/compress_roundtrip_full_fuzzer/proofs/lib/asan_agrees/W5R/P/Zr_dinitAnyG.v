@@ -9,15 +9,15 @@
     walks' posts in one form: DREPqG + dszG + dlay_ceilG at the state's sizes, with the stream's private zstrm
     [zsGwG w] (crc32's adler 0 at the gzip wrap).  The proof dispatches to Zr_dinitSG / SDG / W8G / SDW8G / W0G / SDW0G
     / W2G / SDW2G.  NEW. *)
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.
 (* kitfix4 alias stage: Module D3G := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom expanded *)
 (* kitfix4 alias stage: Module RCk := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk expanded *)
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge SysStep ITree Nodes Decode Arr FP MonadX.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Tac asan_agrees.Lib.Image asan_agrees.Lib.ZBridge asan_agrees.Lib.SysStep asan_agrees.Lib.ITree asan_agrees.Lib.Nodes asan_agrees.Lib.Decode asan_agrees.Lib.Arr asan_agrees.Lib.FP plain_halts.Lib.MonadX.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Malloc Require Import MallocBlocks Malloc_iface.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.MallocP.RMallocRep.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.MallocP.RMallocTree.
@@ -32,11 +32,11 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Driver_iface.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Drv_kit.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zh_kit.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_kit.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Z_dview.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_drep.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dkit.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Printf_pieces.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.P.Printf_pieces.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_zrd.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_trees_iface.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dend.
@@ -72,7 +72,7 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_trees_ifaceG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZProg ZIface DeflateState Deflate RefDeflateInitLib RefDeflSafeI5b HarnessSmall ZApiInst DeflateTaintRel ZTaint BoundPat ZPat FillWinModel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Ceiling.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Rnd.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Rnd.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import StoreFast.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtImage.
 Local Ltac OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib.Step.slia ::= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5R.P.Z_dkitG.slia_W5R_P_Z_dkitG. (* slia pin (        applier): winner W5R/P/Z_dkitG.v *)
@@ -133,27 +133,27 @@ Lemma postW2_UG : forall lv st wb ml ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s
 Proof. intros until ms'. destruct b as [[[[[ps As] [pw Aw]] [pp Ap]] [ph Ah]] [pb Ab]]. intros H. exact H. Qed.
 
 (** D3Geom's wrap / window and Chunk's posted level at each arm *)
-Lemma d3_wrap_z : forall wb, 8 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wb = 1.
-Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap. replace (wb <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
+Lemma d3_wrap_z : forall wb, 8 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wb = 1.
+Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap. replace (wb <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
   replace (15 <? wb) with false by (symmetry; apply Z.ltb_ge; lia). reflexivity. Qed.
-Lemma d3_w_z : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w wb = wb.
-Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w. replace (wb <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
+Lemma d3_w_z : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w wb = wb.
+Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w. replace (wb <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
   replace (15 <? wb) with false by (symmetry; apply Z.ltb_ge; lia). cbv zeta.
   replace (wb =? 8) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. Qed.
-Lemma d3_wrap_r : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap (- wb) = 0.
-Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap. replace (- wb <? 0) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity. Qed.
-Lemma d3_w_r : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w (- wb) = wb.
-Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w. replace (- wb <? 0) with true by (symmetry; apply Z.ltb_lt; lia). cbv zeta.
+Lemma d3_wrap_r : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap (- wb) = 0.
+Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap. replace (- wb <? 0) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity. Qed.
+Lemma d3_w_r : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w (- wb) = wb.
+Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w. replace (- wb <? 0) with true by (symmetry; apply Z.ltb_lt; lia). cbv zeta.
   replace (- - wb) with wb by lia. replace (wb =? 8) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. Qed.
-Lemma d3_wrap_g : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap (wb + 16) = 2.
-Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap. replace (wb + 16 <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
+Lemma d3_wrap_g : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap (wb + 16) = 2.
+Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap. replace (wb + 16 <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
   replace (15 <? wb + 16) with true by (symmetry; apply Z.ltb_lt; lia). reflexivity. Qed.
-Lemma d3_w_g : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w (wb + 16) = wb.
-Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w. replace (wb + 16 <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
+Lemma d3_w_g : forall wb, 9 <= wb <= 15 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w (wb + 16) = wb.
+Proof. intros wb H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w. replace (wb + 16 <? 0) with false by (symmetry; apply Z.ltb_ge; lia).
   replace (15 <? wb + 16) with true by (symmetry; apply Z.ltb_lt; lia). cbv zeta.
   replace (wb + 16 - 16) with wb by lia. replace (wb =? 8) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. Qed.
-Lemma zlevel_id : forall lv, 0 <= lv <= 9 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lv = lv.
-Proof. intros lv H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level. replace (lv =? -1) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. Qed.
+Lemma zlevel_id : forall lv, 0 <= lv <= 9 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lv = lv.
+Proof. intros lv H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level. replace (lv =? -1) with false by (symmetry; apply Z.eqb_neq; lia). reflexivity. Qed.
 
 (** deflateInit2_(strm, lva, 8, wbarg, ml, st, version, 112) at any driver setting, in one post form *)
 Definition deflateInit2_stmtAnyG (lva wbarg ml st : Z) : Prop :=
@@ -168,7 +168,7 @@ Definition deflateInit2_stmtAnyG (lva wbarg ml st : Z) : Prop :=
   frm0 fc ->
   a0 = wz S -> a1 = wint lva -> a2 = wz 8 -> a3 = wz wbarg -> a4 = wz ml -> a5 = wz st -> a6 = wz A_ZVERSION -> a7 = wz ZS_SIZEOF ->
   implM psegs (dalloc_s' wbarg ml) s
-        (dinit_postUG (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap wbarg) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level lva) st (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w wbarg) ml
+        (dinit_postUG (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap wbarg) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level lva) st (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w wbarg) ml
            ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 s LB S ni ai no ao p1 p2 lo B canary m)
         (MS (mkR ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6)
             F (wz Z_DEFLATEINIT2_) fc None m (seg_rom psegs)).
@@ -184,16 +184,16 @@ Section ANY.
   (** apply one walk's statement [W] and convert its post with [CV] *)
   Local Ltac walk W CV := eapply implM_mono; [eapply W; eassumption| intros ?b ?s' ?ms' ?P; apply CV; exact P].
 
-  Theorem deflateInit2_anyG : forall lva wbarg ml st, -1 <= lva <= 9 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wb_ok wbarg -> 1 <= ml <= 9 -> 0 <= st <= 4 ->
+  Theorem deflateInit2_anyG : forall lva wbarg ml st, -1 <= lva <= 9 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wb_ok wbarg -> 1 <= ml <= 9 -> 0 <= st <= 4 ->
     deflateInit2_stmtAnyG lva wbarg ml st.
   Proof using CE__ RN__ MALLOC HND HBR HBD HFRAME HTRI.
     intros lva wbarg ml st Hl Hw Hm Hs. unfold deflateInit2_stmtAnyG. intros.
-    unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wb_ok in Hw.
+    unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wb_ok in Hw.
     destruct (Z.eqb_spec lva (-1)) as [EL|EL].
-    - subst lva. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Chunk.zdefl_level (-1)) with 6.
+    - subst lva. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.zdefl_level (-1)) with 6.
       destruct Hw as [Hz|[Hr|Hg]].
       + destruct (Z.eqb_spec wbarg 8) as [E8|E8].
-        * subst wbarg. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap 8) with 1. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w 8) with 9.
+        * subst wbarg. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap 8) with 1. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w 8) with 9.
           pose proof (deflateInit2_proofRW8G_dflt MALLOC HND HBR HBD HFRAME HTRI st ml Hs Hm) as W.
           unfold deflateInit2_stmtRW8G in W. walk W postS_UG.
         * rewrite (d3_wrap_z wbarg ltac:(lia)), (d3_w_z wbarg ltac:(lia)).
@@ -210,7 +210,7 @@ Section ANY.
     - rewrite (zlevel_id lva ltac:(lia)).
       destruct Hw as [Hz|[Hr|Hg]].
       + destruct (Z.eqb_spec wbarg 8) as [E8|E8].
-        * subst wbarg. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_wrap 8) with 1. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.D3Geom.d3_w 8) with 9.
+        * subst wbarg. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_wrap 8) with 1. change (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D3Geom.d3_w 8) with 9.
           pose proof (deflateInit2_proofRW8G MALLOC HND HBR HBD HFRAME HTRI lva st ml ltac:(lia) Hs Hm) as W.
           unfold deflateInit2_stmtRW8G in W. walk W postS_UG.
         * rewrite (d3_wrap_z wbarg ltac:(lia)), (d3_w_z wbarg ltac:(lia)).

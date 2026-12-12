@@ -24,11 +24,11 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agr
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.RT_ifaceV.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel.InflateState.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtCuSpec RtCuSpecEq RtU2BytesF RtU2Arm RtU2TwinsS.
 (* kitfix4 alias stage: Module U2A := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtU2Arm expanded *)
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.
 (* kitfix4 alias stage: Module RL := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop expanded *)
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zc_iface.
 (* [        r20,           s3] the uncompress2 stream's window bits stay 15 (            's         ) *)
@@ -51,8 +51,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.AS Req
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ImageA RzCPS NodesA SysStep Arr.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Str_tac Startup_glue.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Prelim ZApi ZHarness ZHarnessL ZInst ZApiC ZHarnessC ZInstC.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_kit.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_dview.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_kit.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Z_dview.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Z_drep.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5N.P.Z_irep.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.P.Z_deflate.
@@ -170,7 +170,7 @@ Definition A_loop (src : list Z) (dlen : Z) (ps : OSSVerify.Proofs.zlib.compress
 
 (** the arm is inflateInit_'s grant, then [A_loop] *)
 Lemma u2J_act0 : forall src dlen,
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen
   = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Monad.mbind (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.zcalloc_sA InflateState.SIZEOF_inflate_state)
       (fun s0 => match s0 with None => OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.Monad.mret (-4, [], 0) | Some ps => A_loop src dlen ps None end).
 Proof. intros src dlen. reflexivity. Qed.
@@ -783,7 +783,7 @@ Hypothesis HCU : forall cb n, cu cb n = OSSVerify.Proofs.zlib.compress_roundtrip
 Hypothesis HUW : forall cb n, u2win cb n = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtCuSpec.u2win_spec cb n.
 
 Local Notation JMu := (JM step nexit silent MR RT (St := PState)).
-Local Notation A0 := (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen).
+Local Notation A0 := (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen).
 
 (** the machine state when __asan_stack_malloc_2 has returned (c14 u2_body_cps's) *)
 (* [        ASan 1.4] uncompress2_z's registers then (u2_wB's entry): s3 = PL, s4 = PS, s6 = source, s7 = dest *)
@@ -1513,7 +1513,7 @@ Proof using All.
   rewrite (u2J_win_eq u2win HUW src dlen).
   - reflexivity.
   - clear - BD. lia.
-  - unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.rlen. unfold Prelim.zlength in BS. clear - BS. lia.
+  - unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen. unfold Prelim.zlength in BS. clear - BS. lia.
   - exact G_bytes.
 Qed.
 
@@ -1620,7 +1620,7 @@ Proof using All.
   intros Σ4 sst4 ms4 PS4 (m' & RS & AFT & CPF & CBY' & PLC' & PSC') LV4 FRS4 SP4 CR4.
   destruct (u2J_cu_eq cu HCU src dlen xf err) as (CUE & CUF).
   { clear - BD. lia. }
-  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.rlen. unfold Prelim.zlength in BS. clear - BS. lia. }
+  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen. unfold Prelim.zlength in BS. clear - BS. lia. }
   { exact G_bytes. }
   { exact LOOP. }
   pose proof INV8 as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & XF8 & _). destruct XF8 as (L8 & _ & _ & OL8 & TO64 & _ & AIN8).
@@ -1635,7 +1635,7 @@ Proof using All.
     (* [        ASan 1.4] *destLen holds the bytes out at every code *)
     split. { exists (wz (Prelim.zlength (u2_orev za xf))). split; [exact PLC'|]. intros _.
              rewrite rev_append_rev, app_nil_r. unfold Prelim.zlength. rewrite length_rev. reflexivity. }
-    { replace (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zc_iface.u2_slen_out (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.rlen src) xf) with (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zc_iface.u2_slen_out slen xf) by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtLoop.rlen, Prelim.zlength; reflexivity).
+    { replace (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zc_iface.u2_slen_out (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen src) xf) with (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.P.Zc_iface.u2_slen_out slen xf) by (unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen, Prelim.zlength; reflexivity).
       exact PSC'. }
   - split; [exact LV4|]. split; [exact FRS4|]. split; [exact SP4|]. split; [| rewrite PS4, PS3, PS2; reflexivity].
     unfold mcost in CRED, CR2 |- *. cbn [z_isize the_zapi ZApiInst.zinst] in CRED, CR2 |- *. clear - CRED CR2 CR8 CR4 BD BS.
@@ -1704,7 +1704,7 @@ Definition uncompress2_JMstmt : Prop :=
   zhc_env RT Σ m sp lo ZHC_WRAP_STACK ->
   za_chain m sp s0 [ZHC_RET_FUZZ] ->
   Z.of_nat (length (rt_live RT Σ)) + 3 <= LIVE_MAX -> ZHC_U2_COSTn dlen slen <= rt_credit RT Σ ->
-  JM step nexit silent MR RT (St := PState) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen) s
+  JM step nexit silent MR RT (St := PState) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen) s
     (u2J_post Σ ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo m U dlen PL PS slen uc s) Σ
     (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc
               e_uncompress2 m).
@@ -1729,7 +1729,7 @@ Definition uncompress2_JMstmtG : Prop :=
   zhc_env RT Σ m sp lo ZHC_WRAP_STACK ->
   za_chain m sp s0 [ZHC_RET_FUZZ] ->
   Z.of_nat (length (rt_live RT Σ)) + 3 <= LIVE_MAX -> ZHC_U2_COSTn dlen slen <= rt_credit RT Σ ->
-  JM step nexit silent MR RT (St := PState) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen) s
+  JM step nexit silent MR RT (St := PState) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.zc_uncompress2 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpecA.rzc_specA cu u2win) src dlen) s
     (u2J_post Σ ra sp gp tp s0 s1 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 lo m U dlen PL PS slen uc s) Σ
     (entry_st ra sp gp tp t0 t1 t2 s0 s1 a0 a1 a2 a3 a4 a5 a6 a7 s2 s3 s4 s5 s6 s7 s8 s9 s10 s11 t3 t4 t5 t6 F fc
               e_uncompress2 m).

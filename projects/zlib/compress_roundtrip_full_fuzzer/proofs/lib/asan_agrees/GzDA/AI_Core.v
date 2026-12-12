@@ -14,7 +14,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Requ
   DeflateSafe FillWinModel FlushBlockModel RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI3 RefDeflSafeI4
   RefDeflSafeI6 RefDeflSafeL0 RefDeflSafeL2 RefDeflSafeL3 RefDeflSafeL4 RefDeflSafeL5.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_defl_path.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require Import Br_pat Br_path AI_Gen AI_Lz AI_Hr AI_St.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.Br_pat asan_agrees.GzDA.Br_path asan_agrees.GzDA.AI_Gen asan_agrees.GzDA.AI_Lz asan_agrees.GzDA.AI_Hr asan_agrees.GzDA.AI_St.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

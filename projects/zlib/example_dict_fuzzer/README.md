@@ -12,7 +12,7 @@ Checks 2 properties (listed below); the first, a round trip: deflateInit2 (level
 - A small driver reads the input file, calls the harness one to four times and prints each return value.
 
 ## What the harness checks
-- deflate(Z_FINISH) must report Z_STREAM_END; the dictionary id inflate asks for must equal the Adler-32 recorded after deflateSetDictionary; every other call Z_OK (CHECK_ERR). All print + return 0 ([lines 79-123](source/example_dict_fuzzer.c#L79-L123)): prints only; confirmed in the binary.
+- deflate(Z_FINISH) must report Z_STREAM_END; the dictionary id inflate asks for must equal the Adler-32 recorded after deflateSetDictionary; every other call Z_OK (CHECK_ERR). All print + return 0 ([lines 79-123](source/example_dict_fuzzer.c#L79-L123)): prints only; not confirmed in the binary.
 - deflateInit2 (level/windowBits/memLevel/strategy from data[0]) with a preset dictionary = first data[0] bytes of the input, then inflate supplying the dictionary on Z_NEED_DICT; output memcmp-compared with the input. A mismatch only prints and returns 0 ([lines 129-132](source/example_dict_fuzzer.c#L129-L132)): prints only; not confirmed in the binary.
 
 ## Statements ([Statements.v](Statements.v), [Characterise.v](Characterise.v), [Distribution.v](Distribution.v))

@@ -35,8 +35,8 @@
  *)
 
 From Stdlib Require Import ZArith List Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import
-  Prog ZIface InflateState Inftrees InflateFast InflateArms Inflate Uncompr GzHeader.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  asan_agrees.ZlibSpec.zmodel.Prog asan_agrees.ZlibSpec.zmodel.ZIface asan_agrees.ZlibSpec.zmodel.InflateState asan_agrees.ZlibSpec.zmodel.Inftrees asan_agrees.ZlibSpec.zmodel.InflateFast asan_agrees.ZlibSpec.zmodel.InflateArms asan_agrees.ZlibSpec.zmodel.Inflate asan_agrees.ZlibSpec.zmodel.Uncompr plain_halts.ZlibSpec.zmodel.GzHeader.
 Import ListNotations.
 Local Open Scope Z_scope.
 

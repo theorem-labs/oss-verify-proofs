@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/MallocKit_A.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -11,6 +12,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Malloc Require Import MallocRep F_malloc_free F_malloc_fast F_malloc_enframe MallocTree MallocFacts_A.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_MallocKit_A () := KReplay.lz_vm "##KiC99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit6Malloc7CeilWinAceil_window_holds!t1t;!t1-I47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?1!s`>t!sB<3pow!s}@2!sD=8positive!sKI3C!ul78eq_ind_r!v282eq!vL49Datatypes4list00I45stdpp9bitvector;definitions2bv00!uY>N02C4ELinuxProcessSemantics?!s<26BvBase=Z_to_le_bytesK!tl;3nat!v8/!sE71K!uRA2C!uR@7!tX$bv!xM<6modulo!xm=div!tQB!yn=6shiftr!t'=add!|se3Lib3Mem<!ub&8_modK!yC;!t|=7mod_mod!sG<>pow_pos_nonneg!zN84True!}[>:pow!sf9!vu,:comparison!sp>7!sL%eI4!sG&9micromega:ZM!s1';!s\%!vw$00K!sR56VarMap1t01I!sD?!sb75Tauto8GFormula07!sh6=Ring!t]+7!sQ'0C!su;5eKind!~1=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op2!~-?!uO$1!v6<8B!t\&C!x_@CZ!sT$Checker_sou!vk?bool!#5S-!sF81!t@A=!t@0C!y[<4f!xF5!|C%5False00!#8N+7Classes9MorphismsMtrans_co_eq_inv_impl_m!sE&!s`5?Relation!s6&=eq_Tran!#9b$!t8?@reflexive_proper!sS?:respectful!sM?I!sz,!t+0xy!s\?J!sR,eq_dom!sc,!ugE<eq_R!sU=!t4,?eq!u_&!t`EN!sx+_partial_app!wM,!#4[:?!#8X$_div_pow2!|;I3!},E3!tA<=!tA&!#9z%!#;m?;bv_unsigne!#:/i6MState<!s|'_lit!#6|?2!#4`E8!sJF5!vRE!wDJ!spF7!#3@;6option02!#=vl3le4!#Hak9!s,%Rep2wz!s|wb8".
 Open Scope Z_scope.
 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Lib Require Import Ceiling.
@@ -39,13 +42,7 @@ Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). unfold enframe_at. de
 
 Lemma le4_bytes : forall v, 0 <= v < 2^32 ->
   le4 (wz v) = [b8 (v mod 256); b8 ((v / 256) mod 256); b8 ((v / 65536) mod 256); b8 (v / 16777216)].
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
-  intros v Hv. unfold le4, wz, b8. rewrite unsigned_lit by lia. cbn [Z_to_le_bytes].
-  rewrite !Z.shiftr_shiftr by lia.
-  rewrite !Z.shiftr_div_pow2 by lia. change (2^8) with 256. change (2^(8+8)) with 65536. change (2^(8+8+8)) with 16777216.
-  assert (E : forall x, Z_to_bv 8 x = Z_to_bv 8 (x mod 256)).
-  { intros x. apply Z_to_bv8_mod. change (2^8) with 256. rewrite Z.mod_mod by lia. reflexivity. }
-  rewrite (E v) at 1. rewrite (E (v / 256)) at 1. rewrite (E (v / 65536)) at 1. reflexivity.
+Proof. ltac2:(KReplay.run1z (kr_t_MallocKit_A ()) [] "##ZPp%1p%2p'2g0000p,4CE__O1g001S!s4/30S10g003NS1!s6$iS12g004ES13f0O!s2$cS14f0g005?S15g005\S16g006:S17g006_S18O1O1S19Q16Q17!s%1!sB$O1S1:!s,%;O1S1<O2S1=O2O2S1>g007DS1?Q10f1Q!ta$7bS1@g008<S1Ag008\g009?S1BQ1:O1S1CO1S1DO1S1Eg009]S1Fg00:ZS1GQ!s%'g00;9!tL%O1S1H!uI&;XS1IQ1Dg00<8S1JQ1Cg00<^S1Kf2!u81!tz$L!se%MO1S1N!u%%OQ!sh$Q!sc$Q1Kg00=>S1Pf2Q1NO2S1QQ!sQ'R!sQ2Q!sL%!vF5!s%+M!u%'!u1,SO1S1TO2S1U!t#+V!t#1!s|CS!s|3O1S1WO2!v1$=[S1XQ!vn%YO3!s$%S1ZO3i201zpB0120Q!wh$g00>;S1[f1g00>[S1\!tE$!w[$]Q1]O2S1^O2S1_Q10Q1@Q1E!tw/f!u2$`!u21[f2!s`$O2S1a!sT00O2S1b!sT30!sT&Q!t{,Q1ZO3!tv/Q1[f1Q1\Q1^!td&cO2S1d!td4!tZ+a!tc6^!tc%e!sA'b!tA$S1f!tD<Pf1Q15Q19!tD&gO2!tA=!uP+e!tJ6c!uY+S1h!t>G!w=$i!t>?!yA-g!uP%j!tY-!t3H!td&!t0;j!t96i!sY%!vR70g00?8f0Q1Kf0!|J&k!tD'k!t5'!sE$1!sE&lf0!sf'g00@OS1m!sT%O2!|m$k!sN$g00@i!sy$g00AJS1n!u4$<O2S1oQ14Q13Q19O2S1pQ12!s4$<O2!s?'=O2pB1000S1q!s/'r!sN'!s\$sg00B2S1tg00BNS1u!t,%f1!tj$000i212Ha!tv$1S1vQ1sQ1t!si'!t-+pB1!sF$wf1Q1mg00C2g00CX!t7'O2Q1peS1xO1S1yQ1qQ1Xg00D9S1zO1Q1AQ1zO1g00DeS1{Q10!s3$ECS1|!s3+ag00FES1}!s8'G0S1~g00GOS20Q!ve$GoS21g00HOS22Q!sQ&Q1~Q!sG$Q!sB$I3S23!wy%I^S24!w<$!w1%JAQ!s6&3O2S25O4g00JhS26O7O6g00KH!s{+21O2S27g00Kjf0f2!un%L\S28g00M<S29O2Q1@Q!s6%\f0f2O2Q29O3dg00NH!t6%f1O3O4S2:i224__ffpB2122i238__varmap!s8$3i245__wit!s5$4!yg'NQ13O3g00Ng!wQ%f0i257__arith!sR$5i266__sat1!s6$6i27!s6%0!s6$7!s<%O3O6O3i281x!x]$8!zu'!|d%!{o%kO2O3!x\$8!sB'`Q1O!tP$ODS2;!|[$@Q1EO1S2<g00P>!s3&=!#5h/!w#$>!|t33!|'%2?O2S2@!sD6TO2S2AO2S2B!sD6W!#3q+2CO3S2DO3S2EO3!sR1K!t6&O2S2FQ2EO3S2Gg00PnS2H!sN$EQ1Ei291l!ua$9S2Ii2:1a!s4$:S2Jg00Q[S2KQ1DQ2I!v$%O1S2LQ2K!sd%Q2<Q2<O4S2MO4S2Ng00RBS2OQ2JQ!s4$S8S2P!sf&2MQ2P!s^+g00So!vS$O4O4S2QO3S2!#<n%O1S2SQ2>Q2Ff0Q2EQ2Eg00T^S2T!sc$EO2O:!ud&2F!um2Q2?!un+U!sB4A!sB+VQ!v\%WO3S2XO3S2YQ2YQ!t1&YO2S2ZO9i2;5lemm!~{%;!{F$1!y''!s|%QO2Q1RO3Q!y-%2<Q2=Q2G!tn32UQ!wp%[O3S2\g00UJS2]!v;'L!v>$SQ!wb%2I!#4x%2^Q2NQ2OQ!s/&QO3Q2SO4S2_Q2F!t|$DQ2FO2S2`!vH$[Q2H!wE%Q2R!sw$@Q2Uf0Q2D!s%$!uU%DO2O:O;Q!uj&ZO9!uV'Q1Q!uW3UO2Q1V!uW3\!s`$!u65!tf%`!tX$X!sG:U!u/'UO2!td$W!u+4BQ2Vf0Q2C!s%$!u+%C!u+%!u-:UO1Q1m!yw$ZO2!s$%i2<1E!~X$<Q1dg00VES2af1Q1cQ1oQ1rQ1vQ1wQ!#7U&Q!#7P-Q!#7K%Q!#7F%Q!#6l8Q23Q10Q25g00VnS2bg00WUS2c!s<$!s+%!#6n$]O2S2dQ2dO3S2e!s-$O4Q26O7Q27Q2:!#5l$!#5`$!#5W&!#9z$cO2f!#4v$5!#4v$!#5&2Q1_Q!uO%^!uOuQ2bQ2e!tyJ^!tyE[f1!v'&f!u'&]!u'zd!u'J]!u'?S2g!u-&Q1_!sR$g00X8S2h!w6&]Q2gO4!sH%2f!sH$Q!sC%]!sC/!#Bb$FQ1Hf1O2!#4I0l!s73K!#CO%NO!#Km%2i!sI;T!sI+j!sI3!sF$WO2S2kO!#HP-O3eg00X_Q1BQ1LO1S2lQ1JQ2lf1!#K+%YIf1!w[1!#Bs$6!sV&mO2Q!#Bm'!s4%!#Bm$5Q19!s7$S2n!#Bx'2o!s/%!#B8&u!sK%!#B`+!#BZ$!#BW/!se,!#BW$Q1yQ2of4Q1xO1!y7$0!y:3g00ZcQ10!v~%!#B4'[A!#A\9[eS2p!y\9!ysDg00\I!tR$8O2S2q!z$&S2r!scBqg00\lS2sg00]SS2t!#3$,9O2S2u!w\$;O1!~}+O7g00^6Q2!{^$!u$:!tFDQ2sQ!t<&uQ2l!t+-O8!|/;i2=4__x1!wf$=!tr$>Q11!wi%!w,%4f1!wr$!wt0=f0f8f7O!ss%5i2>!#Bk$!s}%>!|s5i2?!sH%!sX%?!sN%O2!|G'g00^Xg00_ff1O1O1!{N%g00a<S2vQ1l!s9'Q2vQ2i!s40j!s40kO1!{p1i2@2Hv!uX$@i2A1!s1%Ai2B<CEIL_RANGE__!t`$Bo").
 Qed.
 
 Lemma lowbit_facts : forall v, 0 < v < 2^32 -> exists k, 0 <= k < 32 /\ lowbit v = 2 ^ k.

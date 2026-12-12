@@ -20,8 +20,8 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agre
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.ImplJA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMProg.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac ImageA RzCPS.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.Layout.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.RT_iface.
@@ -39,7 +39,7 @@ Open Scope Z_scope.
 Local Notation wz := (Z_to_bv 64).
 Module SM := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.Monad.
 Module RMSA := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
-Module RMP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMProg.
+Module RMP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.
 
 (** the stack the walk needs below sp (c14's wrapper room) and its credit: SM2 / memset (1 + 64), deflateInit2_'s five
     blocks (at most 5 * ZCA_BLK_COST + 16 at 15 / 8), one deflate call over fewer than 2^31 input bytes (RtDeflKitCB.CD_AX),
@@ -86,7 +86,7 @@ Definition compress2_JStmt : Prop :=
   (* the source in a live chunk, or empty anywhere (                the K pre cinpAX's image case) *)
   (in_chunk (rt_live RT Σ) NI n \/ (n = 0 /\ NI < 2 ^ 64)) ->
   (NI + n <= C \/ C + cl <= NI) ->
-  0 <= n <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.RT_INPUT_CAP ->
+  0 <= n <= OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.RT_INPUT_CAP ->
   cl = RMP.zc_bound (RMSA.rzc_specA cu u2win) n -> -1 <= lv <= 9 ->
   zhc_env RT Σ m sp lo ZC2J_STACK -> LIB_A m ->
   Z.of_nat (length (rt_live RT Σ)) + 5 <= LIVE_MAX -> ZC2J_COST <= rt_credit RT Σ ->

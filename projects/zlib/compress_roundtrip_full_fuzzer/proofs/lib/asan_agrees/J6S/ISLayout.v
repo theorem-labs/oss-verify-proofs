@@ -3,9 +3,9 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Sem.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import PropExec CatExec SeqExec StoreOk.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.E1 Require Import SymEx2Expr.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.E1 Require Import MemRel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.PropExec plain_halts.CatExec plain_halts.SeqExec plain_halts.StoreOk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.E1.SymEx2Expr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.E1.MemRel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZlibSpec.zmodel Require Import ZIface InflateState.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -13,7 +13,7 @@ Unset Lia Cache. Unset Nia Cache.
 
 (* [comment removed for export] *)
 (* [comment removed for export] *)
-Section FXG. Context {fx : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.PropExec.FPState}.
+Section FXG. Context {fx : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.PropExec.FPState}.
 Record is_ptrs : Type := ISP { q_strm : Z; q_window : Z }.
 
 Definition isl_SIZE : Z := 7176.

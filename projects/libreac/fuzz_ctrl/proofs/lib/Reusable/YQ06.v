@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YQ06.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed brk_model_next_WF, check_munmap_WF, check_mprotect_WF, check_mmap_WF, check_mremap_WF, checked_table_preserves_WF and 1 more). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.libreac.fuzz_ctrl.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From stdpp Require Import bitvector.
@@ -119,7 +120,7 @@ check_mmap addr len prot flags fd off eff m = CheckOk m' evs ->
 WF m -> WF m'.
 Proof.
 intros addr len prot flags fd off [ret ws zs us cs ci] m m' evs H Hwf.
-(* sibling of libreac/fuzz_boxreg Reusable/YQ06.v:169, fix confirmed by a farm round.
+(* sibling of libreac/fuzz_boxreg Reusable/YQ06.v:169, fix confirmed by a build-cluster round.
    #105 replaced the overflow test's true-branch ANSWER (check_ret_only ENOMEM -> check_mmap_fixed_overflow);
    no arm was added.  [check_mmap_fixed_overflow] is deliberately NOT unfolded here, so that the
    substituted handler below (check_mmap_fixed_overflow_model) still matches the answer. *)

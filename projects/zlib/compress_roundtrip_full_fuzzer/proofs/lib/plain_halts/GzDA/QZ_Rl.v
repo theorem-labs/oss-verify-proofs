@@ -7,9 +7,9 @@
     strstart moves past block_start ([RTREL]). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe DeflateOverlay FillWinModel FlushBlockModel RefDeflateRel RefDeflSafeG RefDeflSafeF RefDeflSafeI1
-  RefDeflSafeI2 RefDeflSafeI4 RefDeflSafeI6 RefDeflSafeFB RefDeflSafeL2 RefDeflSafeL4 RefDeflSafeLF RefDeflFastM.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.DeflateOverlay asan_agrees.Z.FillWinModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeG asan_agrees.Z.RefDeflSafeF asan_agrees.Z.RefDeflSafeI1
+  asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI4 plain_halts.Z.RefDeflSafeI6 asan_agrees.Z.RefDeflSafeFB asan_agrees.Z.RefDeflSafeL2 asan_agrees.Z.RefDeflSafeL4 asan_agrees.Z.RefDeflSafeLF asan_agrees.Z.RefDeflFastM.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import Br_qzd QZ_Hr.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

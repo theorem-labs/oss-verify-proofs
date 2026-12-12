@@ -6,11 +6,11 @@
     1..9 come from their D5LevelFace (RtL<L>ZD5) and D5d's [D5BlocksL L], the one named residual. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import Base Chunk.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import DeclIface ZRepro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import J1Frame RtLoop RtGlueIface D5Compress2 D5Frame.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require
-  RtL0ZD5 RtL1ZD5 RtL2ZD5 RtL3ZD5 RtL4ZD5 RtL5ZD5 RtL6ZD5 RtL7ZD5 RtL8ZD5 RtL9ZD5.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.DeclIface plain_halts.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.D5Compress2 plain_halts.ZL2.D5Frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require
+  plain_halts.RtL0ZD5 asan_agrees.RtL1ZD5 asan_agrees.RtL2ZD5 asan_agrees.RtL3ZD5 asan_agrees.RtL4ZD5 asan_agrees.RtL5ZD5 asan_agrees.RtL6ZD5 asan_agrees.RtL7ZD5 asan_agrees.RtL8ZD5 asan_agrees.RtL9ZD5.
 Import ListNotations.
 Local Open Scope Z_scope.
 

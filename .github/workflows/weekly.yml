@@ -47,6 +47,9 @@ on:
 permissions:
   contents: read
   packages: read   # to pull the pinned checker and runner images from ghcr.io
+# No job reads or writes the Actions cache (rule 9 of the CI rules of OSSV-276; tools/oft/tests/test_cache_mode.py),
+# whatever the calling workflow sets.
+cache-mode: none
 defaults:
   run:
     shell: bash
@@ -71,7 +74,7 @@ jobs:
       # the top, such as release.yaml and approvals.yaml, theories/, notes/, projects/, and the old layout's proofs/,
       # counterexamples/ and patches/, which a tree may still hold; no tree holds the old layout's findings/ now), the
       # key of each part from git's objects (keys.keys), its own tables in tools/oft/ (pack.py), and the corpus check
-      # table where this repository has one (pack.farm_checks).
+      # table where this repository has one (pack.cluster_checks).
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           ref: ${{ inputs.release || github.ref }}
@@ -112,7 +115,7 @@ jobs:
           # --hosted leaves out each unit whose measured check is longer than any hosted job may run
           # (tools/oft/templates/sweep-times.tsv against pack.HOSTED_CAP) and gives the plan a sentence about
           # each, which the summary below carries: a reader sees which units this week did not check and how
-          # old the farm check that still stands for each is.
+          # old the build-cluster check that still stands for each is.
           # 40 shards.  pack.jobs_needed says the units sweep-times.tsv times, less the four --hosted leaves
           # out, need 35 jobs to keep every job holding more than one of them inside pack.CAP, 210 minutes, and
           # the plan gives a job of its own to each proved unit no run ever saw finish as well: 1 of those in
@@ -133,7 +136,7 @@ jobs:
             echo "sample_projects=$(jq -r "$sample.projects // \"\"" "$RUNNER_TEMP/plan.json")"
           } >> "$GITHUB_OUTPUT"
           echo "harnesses: $(jq '.units | length' "$RUNNER_TEMP/plan.json") of $(jq '.units | length' "$RUNNER_TEMP/all.json")" >> "$GITHUB_STEP_SUMMARY"
-          # one line per unit no hosted job can check, with the farm check of record that still stands for it
+          # one line per unit no hosted job can check, with the build-cluster check of record that still stands for it
           jq -r '.skipped[]' "$RUNNER_TEMP/plan.json" | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
 
   sweep:
@@ -148,7 +151,9 @@ jobs:
     # CPUs by its memory and still running at 347 minutes when the limit cancelled the job it had to itself.
     # None can be split here, and the only hosted runners available are this one and ubuntu-24.04-4core, so
     # where those three are checked instead is a decision this file does not make; the run summary names each,
-    # with the farm check of record that still stands for it, rather than this file naming any of them.
+    # with the build-cluster check of record that still stands for it, rather than this file naming any of them.
+    # Kept at 360 by OSSV-276's architect (a comment on Dispatch issue OSSV-1099): the packer's caps of #2477,
+    # pack.CAP and pack.HOSTED_CAP (above), plan a shard longer than that issue's R9 ceiling of 45 minutes.
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -221,7 +226,10 @@ jobs:
   assets:
     if: github.event_name != 'schedule' || github.repository_id == '1430054678'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # no run of this job finished in the 7 days 2026-11-27 to 2026-12-03; its last finished run, 21.70 min (run
+    # 40264852069, weekly.yml's scheduled run of 2026-10-26), is below 45, so 45 (R9 of Dispatch issue OSSV-1099, its
+    # table r9-ceilings-md)
+    timeout-minutes: 45
     steps:
       # The files the steps read, and no proof library (the plan job's comment says why): oft fetch reads the facts of
       # every fuzz target (facts.load, as the plan job's comment says) and its code in tools/.
@@ -264,7 +272,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # no run of this job finished in the 7 days 2026-11-27 to 2026-12-03; its last finished run, 4.65 min (run
+    # 40264852069), is below 45, so 45 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 45
     steps:
       # The files the steps read, and no proof library (the plan job's comment says why): oft.unitmodel reads
       # release.yaml, project.yaml and harness.yaml; tools/oft/ci/model-cut.sh reads tools/oft/model.yaml and

@@ -41,6 +41,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Impo
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2 Require Import PSpFrame.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sp Require Import P_u16_u64 H_hsetP.   (*       's r2 twins (       ) *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DU.Sp Require Import USpTac.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_P_A10_dpush () := KReplay.lz_vm "##-qK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C<9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b2DP3Tr23Seg;P_A10_dpush;allb_belowO!t/x:m16385_chkC!uQ13Nat;of_num_uint!v826Number4uint01!sC27Decimal!sD%:!sD@3!sD@;!sD@4!sD@!td-7!t|%s7BinNums1Z!sDB2!sD=8positive!sKI3!sKG1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -181,14 +183,21 @@ Definition mod16385_mach (z : Z) : Z :=
        18446744073709551615)
     65535.
 Definition m16385_chk (x : Z) : bool := Z.eqb (mod16385_mach x) (x mod 16385).
-Lemma m16385_c0 : allb_belowO m16385_chk 8192 0 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma m16385_c1 : allb_belowO m16385_chk 8192 8192 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma m16385_c2 : allb_belowO m16385_chk 8192 16384 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma m16385_c3 : allb_belowO m16385_chk 8192 24576 = true. Proof. vm_compute. reflexivity. Qed.
+Lemma m16385_c0 : allb_belowO m16385_chk 8192 0 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##$8p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g0087O3Q11O3do").
+Qed.
+Lemma m16385_c1 : allb_belowO m16385_chk 8192 8192 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##%,p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g008Ug0093S12Q!s%Fg009X!sh/!s$43Q11O3do").
+Qed.
+Lemma m16385_c2 : allb_belowO m16385_chk 8192 16384 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##%2p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g008Ug0093S12Q!s%Ig009X!sk/!s$63Q11O3do").
+Qed.
+Lemma m16385_c3 : allb_belowO m16385_chk 8192 24576 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##%4p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g008Ug0093S12Q!s%Fg00:=g009X!sm/!s$63Q11O3do").
+Qed.
 Lemma m16385_c4 : allb_belowO m16385_chk 8192 32768 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma m16385_c5 : allb_belowO m16385_chk 8192 40960 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma m16385_c6 : allb_belowO m16385_chk 8192 49152 = true. Proof. vm_compute. reflexivity. Qed.
-Lemma m16385_c7 : allb_belowO m16385_chk 8192 57344 = true. Proof. vm_compute. reflexivity. Qed.
+Lemma m16385_c5 : allb_belowO m16385_chk 8192 40960 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##%9p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g008Ug0093S12Q!s%Fg00:=!s-%9X!sp/!s$83Q11O3do").
+Qed.
+Lemma m16385_c6 : allb_belowO m16385_chk 8192 49152 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##%9p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g008Ug0093S12Q!s%Ig00:=g009X!sp/!s$83Q11O3do").
+Qed.
+Lemma m16385_c7 : allb_belowO m16385_chk 8192 57344 = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A10_dpush ()) [] "##%<p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003Eg004eg005Dg005ag006?g006]g007;g007YO1!s$,g008Ug0093S12Q!s%Fg00:=S13Q13g009X!ss/!s$83Q11O3do").
+Qed.
 
 Lemma mod16385_mach_ok : forall z, 0 <= z < 65536 -> mod16385_mach z = z mod 16385.
 Proof.

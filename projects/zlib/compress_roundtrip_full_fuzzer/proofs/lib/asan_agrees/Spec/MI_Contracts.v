@@ -2,8 +2,8 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl KInv MI_Tree MI_Inv MI_Kit MI_Geom MI_List MI_Ext
-  MI_Pres2 MI_WFree2 MI_WNtf2 MI_TF2 MI_WSlot MI_WMalloc MI_Sim.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl asan_agrees.Spec.KInv asan_agrees.Spec.MI_Tree asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit asan_agrees.Spec.MI_Geom asan_agrees.Spec.MI_List asan_agrees.Spec.MI_Ext
+  asan_agrees.Spec.MI_Pres2 asan_agrees.Spec.MI_WFree2 asan_agrees.Spec.MI_WNtf2 asan_agrees.Spec.MI_TF2 asan_agrees.Spec.MI_WSlot asan_agrees.Spec.MI_WMalloc asan_agrees.Spec.MI_Sim.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

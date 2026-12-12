@@ -106,6 +106,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Pf Requi
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Pf.ArmI Require ARM00_P ARM25_P ARM27_P ARM05_P ARM06_P ARM07_P ARM11_P ARM12_P ARM13_P ARM03_P ARM08_P ARM09_P ARM10_P ARM01_P ARM02_P ARM04_P ARM18_P ARM20_P ARM24_P ARM14_P ARM15_P ARM16_P ARM17_P ARM19_P ARM21_P ARM22_P ARM23_P.   (* the ArmI leaves (editions 2 and 5) *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Seg Require P_V1_HEAD_proof P_V3_SUB23_proof P_V6_SUB6_proof.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Pf Require P_V2_SUB0_proof P_V4_SUB14_proof P_V5_SUB5_proof.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_P_C_inst1 () := KReplay.lz_vm "##WmK=9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b2DP3Tr22Pf9P_C_inst18ZiStmtDP8zi_libDP01C;!t4b2Zi6ZiRepP8srep_inf!szg8ZiInit2P:init2_P_okC!v0t>RF_malloc_spec<r!s3-!t<u<RF_free!t,$@r!s1+_proof!wPjApiP7prime_P!syg:ZiGetDictP9getdict!t#i7ZiMarkP6mark_PC<!w5i8!w5'@target_run!s6$PC:!t0_7DslSpec:ZArmsModel3ZSD!s{wI!v}fd6Zd!}K,def!{5u6ZtRepP4trep!t+|3tf!t'v5I!t1$AM!#3]x!t,%8ARM00!t/~!t/$1!t/~!t/$2!t/~!t/$3!t/~!t/$4!t/~!t/$5!t/~!t/$6!t/~!t/$7!t/~!t/$8!t/~!t/$9!t/~8ARM1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$1!~$~!~$$2!~$~!~$$2!~$~!~$$2!~$~!~$$2!~$~!~$$2!~$~!~$$2!~$~!~$$2!~$~!~$$2!~$~17HCHK!u7~8HSNAP_ok".
 (* edition 3: the serializer Requires load more libraries (ZiInit2P loads DU Zi texts), and a later-loaded library with the
    same short name takes over a partly qualified name. These aliases pin the short names this file uses to the r2 texts. *)
 Module ZtRepP := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sp.ZtRepP.
@@ -254,10 +256,8 @@ Section Inst1.
   (** the K_INF serializer (edition 3):          's P_serinf at the instance *)
   Lemma ZI_ok : @ZiStmtDP.zi_libDP rc ZiRepP.srep_inf.
   Proof.
-    constructor;
-      first [ eapply ZiInit2P.init2_P_ok | eapply ZiApiP.prime_P | eapply ZiGetDictP.getdict_P | eapply ZiMarkP.mark_P ];
-      first [ exact RF_malloc_spec.rmalloc_spec | exact RF_free_spec.rfree_spec_proof ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_P_C_inst1 ()) [] "##$%g0000p,2rcg001Vg002j!s5'4B!s0$O1g006!sK%O1O3g007`!s@,93!s2,:L!sL'6o").
+Qed.
   Lemma SER_INF_ok : @ser_stmtP rc LRI hpP K_INF (ser_inf_streamf ZSI).
   Proof.
     eapply (P_serinf.ser_inf_P ZdRepP.srep_def ZiRepP.srep_inf ZtRepP.trep ZtRepP.tfp).
@@ -442,8 +442,6 @@ Section Inst1.
   (** THE TOP of stage 1: target_run at the concrete instance; leaves = the open arm rows and ZD_ok / ZD2_ok (edition 3) *)
   Theorem target_run_instP1 : ptarget_run_stmtx (runDP z_stepD_allP zkillD_defP zkillD_infP ZSD ZSI).
   Proof.
-    eapply (P_C_inst.target_run_instP ZSD ZSI ZdRepP.srep_def ZiRepP.srep_inf ZtRepP.trep ZtRepP.tfp).
-    all: first [ exact AMP_ok | exact HCHK_ok | exact HSNAP_ok | exact RF_malloc_spec.rmalloc_spec
-               | exact ARM00_ok | exact ARM25_ok | exact ARM26_ok | exact ARM27_ok | exact ARM05_ok | exact ARM06_ok | exact ARM07_ok | exact ARM11_ok | exact ARM12_ok | exact ARM13_ok | exact ARM03_ok | exact ARM08_ok | exact ARM09_ok | exact ARM10_ok | exact ARM01_ok | exact ARM02_ok | exact ARM04_ok | exact ARM18_ok | exact ARM20_ok | exact ARM24_ok | exact ARM14_ok | exact ARM15_ok | exact ARM16_ok | exact ARM17_ok | exact ARM19_ok | exact ARM21_ok | exact ARM22_ok | exact ARM23_ok | eassumption ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_P_C_inst1 ()) [] "##%Ig00;_p,2rcg00=Ag00>Vg00?kg001Vg00A?g00B]g00D:g00EYg00G:g00H[g00J<g00K]g00M>g00N_g00P@g00Qag00SBg00Tcg00VDg00Weg00YFg00Zgg00\Hg00]ig00_Jg00`kg00bLg00cmg00eNg00fog00hPg00j1g00kRg00m3g00nTg0105g011Ug004B!u9$O1OWo").
+Qed.
 End Inst1.

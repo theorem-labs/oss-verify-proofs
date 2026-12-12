@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflFast6.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and numbers changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -23,6 +24,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Requi
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflFast1.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflFast2.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import RefDeflFast3.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefDeflFast6 () := KReplay.lz_vm "##X@I99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3ltbC!tnw<ds_lookahead!t0x=MIN_LOOKAHEAD!uv,4Init9Datatypes4bool!v>/!sF$5Logic2eq!s@4!s`-prod00!x,k:!u3&Blk8loop_out!tL>6option00C!tn<and!x'l9!tl&Lz;fill_window!yN=eq!tIl6ZIface:Z_NO_FLUSHK!wYA1K!vSC1K!w{~03K!w;ublock!~'&!uV-!~'6!uR~ut02!vzD2!#3S=e!#3Sx9MIN_MATCH!{Uu=insert_string!u5x;ds_strstart!t/x3NIL!t#x?ds_match_length!#4:<neg!~os6wrap3!z,>su!z,zds_w_size!z,vlongest!vu%!u5x@set!w|1!t4j5Trees=tr_tally_dis!{6y>!z5+!|B}=set!#@0~ateA!u=$x_lazy!x^~<set!#3fs!#8k,C!#EA&fast_!#6,$!}K<6to_nat!#:`?2!sD=8positive03!~V=ad!wvy9se!uV$_h!#4xq7arr_get!#4\|!#C4$!#4\s;update_has!zzy8ds!w8q!#4R$<!#4R'litI!v5u!#C4-0!}%v;flush_!t5$!#Cu~01!xDlRefDeflFast67st!yIq!t'/8st!xJ%!t+|!#7Qp!t+/9st_b!xJ$K!#QF:1!yevA!#7h/body!xe|body".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -92,27 +95,7 @@ Definition st_body (s : deflate_state) (flush : Z) : deflate_state * loop_out :=
 
 Lemma deflate_fast_body_eq : forall s flush, deflate_fast_body s flush = st_body s flush.
 Proof.
-  intros s flush. unfold deflate_fast_body, st_body, st_fill.
-  destruct (ds_lookahead s <? MIN_LOOKAHEAD).
-  - destruct (_ && _); [reflexivity|]. destruct (ds_lookahead (fill_window s) =? 0); [reflexivity|].
-    unfold st_hash. destruct (MIN_MATCH <=? _).
-    + destruct (insert_string _ _) as [s2 hh]. unfold st_match, lm_cond. destruct (_ && _).
-      * destruct (longest_match s2 hh) as [s3 ml]. unfold st_tally, st_dist, st_lit, ins_cond, st_ins, st_noins, st_bflush.
-        destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s4 b] | destruct (tr_tally_lit _ _) as [s4 b]]; reflexivity.
-      * unfold st_tally, st_dist, st_lit, ins_cond, st_ins, st_noins, st_bflush.
-        destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s4 b] | destruct (tr_tally_lit _ _) as [s4 b]]; reflexivity.
-    + unfold st_match, lm_cond. cbn [negb Z.eqb NIL andb].
-      unfold st_tally, st_dist, st_lit, ins_cond, st_ins, st_noins, st_bflush.
-      destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s4 b] | destruct (tr_tally_lit _ _) as [s4 b]]; reflexivity.
-  - unfold st_hash. destruct (MIN_MATCH <=? _).
-    + destruct (insert_string _ _) as [s2 hh]. unfold st_match, lm_cond. destruct (_ && _).
-      * destruct (longest_match s2 hh) as [s3 ml]. unfold st_tally, st_dist, st_lit, ins_cond, st_ins, st_noins, st_bflush.
-        destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s4 b] | destruct (tr_tally_lit _ _) as [s4 b]]; reflexivity.
-      * unfold st_tally, st_dist, st_lit, ins_cond, st_ins, st_noins, st_bflush.
-        destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s4 b] | destruct (tr_tally_lit _ _) as [s4 b]]; reflexivity.
-    + unfold st_match, lm_cond. cbn [negb Z.eqb NIL andb].
-      unfold st_tally, st_dist, st_lit, ins_cond, st_ins, st_noins, st_bflush.
-      destruct (MIN_MATCH <=? _); [destruct (tr_tally_dist _ _ _) as [s4 b] | destruct (tr_tally_lit _ _) as [s4 b]]; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefDeflFast6 ()) [] "#$,Tp%1p%2p'2g0000S10g001US11g0023S12g002PS13f1O1g0042S14O2g005US15Q15g0065S16g006OS17Q!sj$6oS18O2S19Q!s9'8MS1:Q18O1Q19Q15!s?%Q!s:&O2S1;f0!s>$;g008oS1<Q12Q13g009MS1=f3O1O1S1>Q!tQ&:kS1?f2g00;HS1@O2!s<$<bS1A!t$-Q!s`%g00=BS1BQ18g00=dS1Cg00?BS1D!tL%EO4!tL%Q1?Q1>g00@bS1FO2S1GQ!sx7Q!ss'A@S1HO2S1IO4Q!tJ:B^S1J!u`%4n010!s#$20000!s41!sf1f3Q!s\7100S1K!sK%Q19f!s\+8f2f0O4S1L!v|'!w32!u`$Mg00C@S1Ng00C]S1OQ!xN%!v]$E<S1Pf1g00F\S1Q!s>%!t-'1!s?$H=S1R!u=3!t0'5!t?15O2S1SQ1NQ1Og00IVS1T!sE$0Q1<g00K;S1UQ1?f0Q1RO2O1Q!te$KYS1Vg00LoS1WQ!tU%f0!sF%Wg00MLS1Xf1O1!xz$O2O2S1Y!uj-0g00NkS1Zf!s]$g00PKS1[!s4%S1\i201xi211si222mln20011!u?$120121122f1!uX1S1]O1S1^O2!ub-Sg00R1S1_Q1]Q1VQ!t|$Q!sP%`g00SMS1a!s6$!u3&Q1^Q1OO2O3!vs'5!v-+!vE$Tg00U1S1bf!sU%!wa$Q1T!wP%O2S1cO1S1dg00VTQ1c!wf%NQ!x5$!s6&!uh$X;S1eg00Y]g00[DQ1TQ1[Q1c!s|$dg00[dS1fg00\BS1g!t''hO!t=$hO2S1ig00\gS1j!uJ$iO1Q1fQ!sQ'g00]DS1kQ1k!s~$e!t%$!sQ%cO1Q1dO2O2Q!|P%lg00^cS1mQ11g00`:S1nQ1lO1!sU$lO1O3O2S1og00aYQ!s-$c7Q1oO1Q!sZ$Q1n!s4&!t/%o!tZ03O3O2!|-01S1p!{p%qi236bflush!xS01!s%$3!x92dUS1r!x9$!tD+]O1Q1`O3!{l,5!uc$!wf2!v7,S1s!tu's!s@3t!tc%u!z-63!u71!|X%f!|f+:g00f0S1vO1Q19g00gPS1wf1!w#$!~i$v!~i3Q1Cf0O1!#4C+8!}u$hoS1xO4S1yi241ri252bsn10112400021012500S1z!tt64Q1yn01123!{},{!uD7S1|i269hash_head!wC66i275earlyi281o!tQ%7!tQ'801S1}!s]67!#900Q19Q!#5c1!#5T/g00jMS1~!wm%!#4S+g00kjS20g00mHS21!~z%O1g00nf!#3/%22i292s7!uW39123S23i2:2s2i2;2hh!sI3:12;!uH40S24i2<2s1!sU3<127O3f!~d%2!~$$=f2O!#58&Q1?f1Q!#;&$!#38&6Q!#<L&Q!#<G1;f0!#9~44O1Q!#;'13!s>&O1S25!y_&!s]8!#:w7!s@$!#:rFS26Q!x8K26Q24!v;;g010ES27!u^$!{9&!#<{'CQ1DO1O!vK$G!vBZ5!uc<5!uc=S28!uUM8!uU>Q!uP5!w&$H!uK%NQ1OQ25O2S29!uV7!uQ+Mf0Q1PQ1=f6O!#6_$!s0$O1S2:!#=b,!sG+!#=b3S2;Q1|!}h7!t:02;Q23!{^7!{/%P!vV+Q!s0&O1S2<O2Q1M!sn-!u93f0!tJFf0!tI@!sL%Y!vD7!#@-'!#?{%Q!#?v&!#6i+1!s+$Zf3f!||$\!#5552f3!vQ3=O1S2>!#>[0Q1_Q2=!#>V+!sK%?Q1a!s1$!#>Q&2>!#>Q'q!up6!#:C/Q1r!sy$!#:>&2=O1Q2?!#:>$!#9NG!#7U7!v=020!s}&2!#5O6!w%%Zf2f1!x:?!w/8!w#,f0!vx:S2@O1S2A!vh6@!vh-!sK$B!vh$@!vh-A!vhR@!vh-@O1Q2B!vht@!vhB!v/%!vA+\O1S2CO2S2D!z~Af0!v?31[!zr%S2E!vH-EO1S2F!vH$E!#E],T!s5$!vMRE!vM-EO1Q2F!vMLS2G!vPH!sL7!vK,!u[$!z8$S2H!u[-HO1S2I!u[$H!u[1H!u[-S!t9-!vs5!ub,f0!v/:S2J!u;HJ!u;@!sM$!#8;%!#Cl1Q!#Cg%Q1wQ1p!#=&%!#Bg9!#8v'pQ1xO4!#Bu,101O2i2=1bpB012=i2>2s4!s2$>!#@i$i2?1pi2@1!#Bw&?01!t#%@12=S2KpB212?!xc$H!xc-HO1Q2I!xc%!vlO!y78S2L!vlHL!vlht!vlJt!vl50O2!vg%!va/!vW9M!vW%!se$=01!wS%!s:$=!#5v;2D!~$4\!#P[,!~p$NQ1a!s1$!#5A'C!}rQ1\!#LC,\O1Q2N!#5Ar!s}%!#5A9e!vZ$2i2A2s3!s2$A!zI'B!wZ+!vk/B!zA'!#5q%f2O!~U$O!t?$!#5mLf4!vj+!#B-$af4!#3%-!s;%!vi$S2P!vlIf4!vk+!se%!t%$O3O2S2Q!vqG0S2R!vtHR!#5e@f3!uS,3!uS%3!uS03!uS-S!z'$!~9,f3!u<,!sN$!sj$!u<%T!sR$!{4XO!wG32!tr,!tg$a!x9%!tr+2!#9~Qf2!u-,!sb$!s~$!{4K0!{4I!t$$!{3<!v0?|Q!{V,;!s+$:!#38;BS2U!{N2!#GS,VO2S2W!{VRQ1=f7O1!#3G,!s6$O1S2XQ1a!s5+!#;k,!s9'!#3XQ!t6&!#3\'!sl'2X!wRLS2Y!wUHY!#>TB!#L:%!uj$2:!u^&6!u^56!u^0!{u0!sk+!uG-!sU%2:!#;8&!{xYW!wi65!t},<!t}&5!t}/2V!wTT5!u32!sv$Q2<!|$r!t%-!|,;!#N2IQ1<Q1UQ1?Q1R!#f~%S2Z!sK$!v8+R!x-+X!tG,!#ft&!t0'!#Nq%!u{+R!#Nw;!sI&!#N|2[O1S2\!#K:5[!#E;,!sK$]Q1a!s1$!wo+\!#GkQ[!#B-,[O1Q2]!#<wbS2^!wj3!t$%!wfB!s]61!vb/!#5XZ!w[+!#W7%Q29!#Uf%!#;s$!s0&O!#mq-!sD+!#mq5!#W2D1~!sz+!#Up;!u%/0!u%'!s:7!#jm'!#?Y&_!u=$!#Yf@f4!#>D&!#p=,4!#YT7`!#YTG`!#YT@f3!#=F&2!w$$!#9=2!sA%S2a!u27!#Ae>5!#=D+!xv$a!}&$!#=D+5O!#=DQ5!#=D+!#[U$!sw$!#8pLb!#4EGb!#8p>2P!#8:/2Q!#7r\a!uU02S!u{G2T!#@#n3!#6xi!#6h-!#Dm&!#6l,!s7%!#6g8f3!#6b>!#^[4cO1S2d!#6]5c!#6],!sK$eQ1a!s1$!#6]'d!#6]Qc!#6],cO1Q2e!#6]df!wJ2!t$&!#6]B!s]51!vX&!#6Xl_Q1Pf2!#G&&!#4&,2!#6I[!#Fy$!#6DE!tm2g010_!#|`&12D!#pa%3ei2C5flushpB012C!s+$1o").
 Qed.
 
 Lemma swap_pb_sn : forall s v a, set_pending_buf (set_sym_next s v) a = set_sym_next (set_pending_buf s a) v.

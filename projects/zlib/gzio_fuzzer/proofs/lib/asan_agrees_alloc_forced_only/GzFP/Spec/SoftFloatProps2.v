@@ -2,9 +2,12 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/jsoncons/fuzz_json_cursor/proofs/lib/CJ/Spec/SoftFloatProps2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 From Stdlib Require Import ZArith Bool Lia.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzFP.Spec Require Import SoftFloat.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzFP.Spec Require Import SoftFloatProps.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_SoftFloatProps2 () := KReplay.lz_vm "##:%I47Corelib7Numbers7BinNums1Z00K!sD+4Init5Logic2eq01I!s@19Datatypes4bool00C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only4GzFP4Spec9SoftFloat8is_neg64!t1}5shl!t-~t5add!t-~t5ltu!t-~t5mul64C56Stdlib6ZArith6BinInt1Z3lor!sC<6shiftrK!z6?2!sD=8positive01!sKG3!sKG2!vH}6zext32C!|<<negb!vg>t!sC>add!sC=sub!xn~mk128!vT~INF_HI!y:@1!tM}:mul_finish!wa>ebI!#5t:!#5T~mul_core!t1s?!t1+Props27mulc_p4!t6~!t6$8!t6$net".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -120,7 +123,8 @@ Definition mulc_p4 (signHi aExp bExp scale : Z) (w : Z * Z * Z * Z) : Z :=
 Lemma mul_core_restage : forall signHi aExp bExp aSigHi aSigLo bSigHi bSigLo scale,
   mul_core signHi aExp bExp aSigHi aSigLo bSigHi bSigLo scale =
   mulc_p4 signHi aExp bExp scale (mulc_net aSigHi aSigLo bSigHi bSigLo).
-Proof. intros. unfold mul_core, mulc_p4, mulc_net. cbv zeta. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_SoftFloatProps2 ()) [] "##;Gp%1p'2g0000S10Q!s%7g000N!s-&hS11!s1%1Hg002kS12g004KS13Q!s%7g005kS14!s1%7KS15g008kS16g009HS17Q12f2g009hS18g00:FS19Q!s%$g00:kS1:O1O1O1S1;O1S1<O2S1=Q!sR$;PS1>Q!s%0!sS&!sW%?O1S1@O2Q18Q!sO3!s%b?!t6,!s$/S1A!s?9!s$-2S1BQ17f3Q1@O2S1CO2S1DQ15Q!v+%1Q!u[%E!sF&FQ16Q17f4Q!uB+A!sm%GO2O2S1HQ1DO2!sg$BQ!s;%Q!w:$Q1HQ!w8$<5S1I!sm&1!sh$9!uB-9!vU0O1O2Q1=O2O1S1JQ1If4O1!t7%KQ1H!t+/K!s+$!s2%5Q1IQ1EO1S1L!s[+S1M!s@$FQ1C!si%NQ1M!sg,N!sD$!t3$3!t3'OQ1NO2!s2%PQ1K!t?%6Q12!t9-J!u^$S1Q!ul'!tt-RQ1QO2!vK&7Q1R!s1$!u-/P!ss$!s>'S1SQ1P!sF/S!vI%!{0-5Q1L!tA&T!uH'!tA-U!tU,!u>+V!tw'!up&W!t`&2!sz'4Q1UQ1T!tE&VQ1U!tR+WQ1V!s3%!u0&S1XQ1S!tr/X!wB-O!t~-!tx%!yj$Y!tx,!td+Z!tT,4Q1ZQ1Y!t40[Q1O!t2,[!sN$W!vF+\Q1[!sP']Q1X!t^/]!s/'\!s/'2Q!t<&S1^!tf'!tX-_Q1^!s0%`Q1\!s0%aQ1]!s0%b!{k$O1Q!#3x&=Vg00>4g00>QS1cQ1cQ13f6f5O2g00>nf0!{>'!s%>;O!}Z$d!}J3S1e!te'f!sm$:!z|%g!sz'e!sL%hO2O1g00?KQ16f7g00@k!tN$BLO2S1ig00BjS1jf7Q1gQ1bQ1aQ1`Q1_O6n010!s#$2000!uM,DOQ1hQ1fO2Q1iQ!s`%f!{U'b!tZ,!xM$a!s6$dO1S1kO!{}-a!sN2`Q!sF1`!sF2_!sF+2!s3$!sC'!tt3!s4-101S1l!ub$DlS1mQ10Q1lQ1lO3eQ!s5$g00EFf7f6f5f4f3f2f1f0O8g00Fi!s=&0g00HQ!sD'O4O5O3ei205scalepB0120i216bSigLo!s6$1i22!s6$Hi!s6$2i236a!sF,3i24!s6$!sF&4i254bExp!s4$5i264a!s4'6i276sign!sR&7o").
+Qed.
 
 Lemma L_mul : forall b a, 0 <= b < 2^32 -> 0 <= a < 2^32 -> mul64 b a = b * a /\ 0 <= b * a < 2^64.
 Proof. intros. assert (0 <= b * a < 2^64) by nia. split; [apply mul64_small; lia| lia]. Qed.

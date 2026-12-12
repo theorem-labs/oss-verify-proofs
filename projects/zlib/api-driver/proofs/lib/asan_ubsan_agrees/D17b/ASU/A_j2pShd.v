@@ -22,6 +22,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import A
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Spec Require AsanEmbed.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pBase A_j2pStk.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pShd () := KReplay.lz_vm "##;[C;9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b3ASU8A_j2pShd2JB;j_lit_cellsK47Corelib7Numbers7BinNums1Z02!sD=8positive!sKI1!sKG3C<!u]_4DUAU3Tr25AsanW5ABase?ARELRO_SH_BYTES!tV,4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C:!x+l<lit_bytes_ok!s~e=MainFactsAsan>!sO$mem_facts!ug=list01I46Stdlib9micromega:ZM!s1';ZArith!te$00I!srA0K!sr56VarMap1t!vy/!zc60I!sb?!t$75Tauto8GFormula04!sh6=Ring!uC+7!sQ'0C!su;5eKind!u^=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!}'?1Z!t:F3Op203K!uIA1!v0<8B!tz&C!y?@CZ!sT$Checker_sound!sXA=!sX0C!xm<4findC5!sE&6!zO%6BinInt1Z2le!wt<:comparison!~W>!sL/2!sLH3C!#3'66eq_!yR5!sB%5False!|O4!sC%4True!to4!sB/1!t?89!s{$_!v<?3ad!sC=6of_natC!ui;6lengthI45stdpp9bitvector;definitions2bv!u1/!z`4N02!tl=pow".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -134,7 +136,6 @@ Section JB.
                                                               
   Lemma j_relro_sh : rw_cells asegs m (addr! (OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Spec.AsanEmbed.ASHOFF + OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.AddrAU.seg2_lo / 8)) [CB 1024 ABase.ARELRO_SH_BYTES].
   Proof using J.
-    change 1024%nat with (length ABase.ARELRO_SH_BYTES).
-    apply j_lit_cells; [vm_compute; reflexivity | lia | vm_compute; intro; discriminate].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_A_j2pShd ()) [] "##0-p%1p'2g0000g001JS1!s-$hS11Q!s%:g002MS12Q!s%,!sC+2Q!s^=!sm532S13O1O1O1S14!s/'5!s/%!s$QS16g003WS17g005:g005TS18g0064S19O2S1:g006TS1;Q!s>%ng008FQ16Q17O3Q19O3dg009eg00:ES1<O1g00;1Q!s0'Qg00;oS1=!s5$<MQ!s0'kg00=OS1>!s8'>:g00>YS1?Q1?g00?9S1@g00?YQ1=g00@DS1A!s1&gS1BO2g00AEQ!s;$Q16O2O4g00AlO7g00BLQ!t%&Q1@!sQ$Bnf0f2Q1:Q!uD'C`f0f2O2!u=+DL!sq$Bf1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00DkS1CQ1B!t\$f0i237__arith!sI$3Q1;g00EGS1Dg00EmS1Eg00FSS1FO3g00G9Q1DQ1E!s+$Dp-0f0g00GUS1Gg00H2Q1Gi241cn0112400030!s#$i251epB0125g00HNQ1Ff0O6Q!s]%jQ1Gf0O2i261H!tW$6i271x!sW$7Q1Cg00IIQ!x|$Ifg00JFg00Jfg00KIQ!y{%Q17O2O1!vg$KgQ10!zO$!zG$!s3$5O1O2O2dO5o").
+Qed.
 End JB.

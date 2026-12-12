@@ -17,11 +17,11 @@
 
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.SliaPin.S_W5R_P_Z_dkit.
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel Require Base Chunk Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees Require RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require RtLoop RtGlueIface D4dLoop D4d14 D4d14Twin DhRt DhRt14 DhRt14b
-  DhStart D3bL0Start.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require D4d14Calls RtDeflate14.   (* r1 *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface ubsan_agrees.ZL2.D4dLoop ubsan_agrees.ZL2.D4d14 ubsan_agrees.ZL2.D4d14Twin ubsan_agrees.ZL2.DhRt ubsan_agrees.ZL2.DhRt14 ubsan_agrees.ZL2.DhRt14b
+  ubsan_agrees.ZL2.DhStart ubsan_agrees.ZL2.D3bL0Start.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.ZL2.D4d14Calls ubsan_agrees.ZL2.RtDeflate14.   (* r1 *)
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTinRTG.   (* r1 *)
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DOutLoop.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DOutClose.
@@ -31,15 +31,15 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
-Module RD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel.Deflate.
-Module RC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Spec.PngModel.Chunk.
+Module RD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.
+Module RC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Chunk.
 Module OCl := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DOutClose.
 Module OL := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DOutLen.
-Module GI := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtGlueIface.
-Module RL := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.
-Module DR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhRt.
-Module D14 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14.
-Module TW := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14Twin.
+Module GI := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtGlueIface.
+Module RL := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.
+Module DR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhRt.
+Module D14 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14.
+Module TW := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14Twin.
 
 (** ** 1. A 1.4 step from obc *)
 
@@ -66,7 +66,7 @@ Proof.
   pose proof Hdm as (w & m & s0 & po & pi & Hg & Hj & Hr & Ht).
   pose proof Hr as (Hrel & Hm & Hbs & Hem & Hst & Hq).
   destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DTinRTG.rkI_GW_of_g w m s0 t po pi Hrel Hm Hem) as (Ri & Rg).
-  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D4d14Calls.call_oi14 fl (RtSession.next_call_rt t din R) c2 t1
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4d14Calls.call_oi14 fl (RtSession.next_call_rt t din R) c2 t1
               Ri Rg ltac:(cbn; lia) Ed2) as ((mo & Hmo) & _ & _).
   change (RD.zs_out (RD.d_strm (RtSession.next_call_rt t din R))) with (RD.zs_out (RD.d_strm t)) in Hmo.
   rewrite <- Em, Hmo. rewrite skipn_app, skipn_all, Nat.sub_diag. reflexivity.
@@ -117,12 +117,12 @@ Variable ic : IS -> list Z -> Z -> Z -> Z * IS * Z * list Z.
 Variable ie iti ito : IS -> Z.
 Variable cu : list Z -> Z -> Z * list Z * Z.
 
-Definition zo14 : RL.zops := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhRt14.zo14RT IS ii ic ie iti ito cu.
+Definition zo14 : RL.zops := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhRt14.zo14RT IS ii ic ie iti ito cu.
 
 Lemma dstep14_eq : forall fuel s p fl R stall,
   GI.dstep_only zo14 fuel s p fl R stall = D14.rt_dstep14 TW.deflate14c fuel s p fl R stall.
 Proof.
-  intros. unfold zo14, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhRt14.zo14RT. apply D14.dstep14_rt.
+  intros. unfold zo14, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhRt14.zo14RT. apply D14.dstep14_rt.
 Qed.
 
 (** the step's room and flush facts, from the harness's step shape *)
@@ -152,9 +152,9 @@ Qed.
 Lemma dh_init_ob14 : GI.DH_INIT zo14 OL.dh_reach_ob.
 Proof.
   intros st Hst.
-  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhRt14b.dh14_init IS ii ic ie iti ito cu
-              (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhStart.dh_start_of
-                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.D3bL0Start.l0_start) st Hst) as (s0 & E0 & R0).
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhRt14b.dh14_init IS ii ic ie iti ito cu
+              (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhStart.dh_start_of
+                 OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D3bL0Start.l0_start) st Hst) as (s0 & E0 & R0).
   exists s0. split; [exact E0|]. split; [exact R0|].
   intros _. change (RL.rlen []) with 0.
   exact (OL.obb_init_all st Hst s0 E0).
@@ -163,7 +163,7 @@ Qed.
 Lemma dh_step_ob14 : GI.DH_STEP zo14 OL.dh_reach_ob.
 Proof.
   intros st s fed out p room fl Hst (R0 & Hob) Hh.
-  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhRt14.dh_step14_rt IS ii ic ie iti ito cu st s fed out p room fl
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhRt14.dh_step14_rt IS ii ic ie iti ito cu st s fed out p room fl
               Hst R0 Hh) as (fuel & x & s' & o & E & Hbrk & Hend).
   exists fuel, x, s', o. split; [exact E|]. split; [|exact Hend].
   intros Hx. destruct (Hbrk Hx) as (R1 & Hfp). split; [|exact Hfp]. split; [exact R1|].
@@ -181,7 +181,7 @@ Qed.
 Lemma dh_cnt_ob14 : GI.DH_CNT zo14 OL.dh_reach_ob.
 Proof.
   intros st s fed out (R0 & _).
-  exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.DhRt14b.dh14_cnt IS ii ic ie iti ito cu st s fed out R0).
+  exact (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.DhRt14b.dh14_cnt IS ii ic ie iti ito cu st s fed out R0).
 Qed.
 
 Theorem dh_len_rt14 : OL.DH_LEN_P zo14 OL.dh_reach_ob.

@@ -3,11 +3,11 @@
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Specs.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc MallocCtrl KInv KStep
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4
-  MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_Cnt
-  LB_Tables LB_Inv LB_Sum LB_Kernel LB_Embed LB_Bound LB_WNtf LB_XferF LB_Tree LB_QM.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Decode.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.MallocCtrl plain_halts.Spec.KInv plain_halts.Spec.KStep
+  plain_halts.Spec.MI_Tree plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith plain_halts.Spec.MI_List plain_halts.Spec.MI_Geom plain_halts.Spec.MI_Ext plain_halts.Spec.MI_Ext2 plain_halts.Spec.MI_Pres1 plain_halts.Spec.MI_Pres2 plain_halts.Spec.MI_Pres3 plain_halts.Spec.MI_Pres4
+  plain_halts.Spec.MI_WFree2 plain_halts.Spec.MI_Ledger plain_halts.Spec.MI_WAMeta plain_halts.Spec.MI_WAMeta2 plain_halts.Spec.MI_Cnt
+  plain_halts.Spec.LB_Tables plain_halts.Spec.LB_Inv plain_halts.Spec.LB_Sum plain_halts.Spec.LB_Kernel plain_halts.Spec.LB_Embed plain_halts.Spec.LB_Bound plain_halts.Spec.LB_WNtf plain_halts.Spec.LB_XferF plain_halts.Spec.LB_Tree plain_halts.Spec.LB_QM.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

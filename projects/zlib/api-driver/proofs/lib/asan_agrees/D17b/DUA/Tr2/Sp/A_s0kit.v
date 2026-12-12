@@ -48,6 +48,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require I
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA Require Import DAImg. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DUA Require Import ModelA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ShadowWrA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import LayoutA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmCells. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import PenvA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_s0kit () := KReplay.lz_vm "##ZJI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z00I99OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees7DslSpec7VmCells3vmc00C!sofVATC:!smT4D17b3DUA5DAImg5psegsK!v615Logic3and01!txV3Lib4Step8rw_cellsC!t-+5Lists7ListDef6firstnI!t2Y5!u~$4cell!yY/!xI23nat!y5/!sE71!wVf9v!ua$_loI!vl<0C56Stdlib6ZArith6BinInt1Z3add!{l>Z!{GI1!u]<4list02K!w0e5C!sj_;!vC%bytes!t[f1C!#3c?7Z_to_bv!xMf8mv_arena!srf7mv_live!wtB!zTg6h!w1$!spf4mv_h!|6nhiC=!#4l\3Tr22Sp7A_s0kit4VKit>!#3u&_takeSC!~Q<app!x4jprog!sqf;!sq&_len!suf5mv_pc!wrgmv_op_off!ssf<mv_frame_end!{Agmv_cf!wEg:!sp%_len!#4Be2!t`jrepeats!#4jiterse!zijstep_max!yxjbudget!u^jsteps!~<jn_ok!vQjn_liberr!vQjn_ski!#4sf=mv_saw!tlm:mv_last_rc!x@jn_chk!vVlfail!ssjfailed!wKjalloc_ba!}[h<mv_out_!#>:j>!sv&writt!#:Ag9mv_diges!~Vg6mv_rng!#H';6of_na!t8W!#8&+:!#?@$size!#L<:5skipn!#@d|skipS!u;V6Common:Stdio_pure?!sz+recast!#Kx72eq!#Rn-!#MN60!#BB;6length!w9Z3Mem3le8!tf84True!tI4!sB%8eq_ind_rI!#H%@!sd33Nat!#NA0!v#21!u@^:!v&%_le8C4!za&!yP%4List!sE'app!sE79app_nil_rK!v+=1!{B`8!xz%wf".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -171,18 +173,8 @@ Section VKit.
     /\ rw_cells psegs m (V + 176) [CB 16 (cells_bytes [C8 (Z_to_bv 64 (mv_arena c)); C8 (Z_to_bv 64 (mv_live c))])]
     /\ rw_cells psegs m (V + 192) (CB 384 (hbytes (mv_h c)) :: vcells_hi c).
   Proof.
-    intros m V c H. unfold VAT, vcells in H.
-    split; [| split].
-    - pose proof (rw_cells_takeS _ _ _ 25 H) as H1. unfold vcells_lo in H1 |- *. cbn [firstn app] in H1 |- *. exact H1.
-    - pose proof (rw_cells_takeS _ _ _ 2 (rw_cells_skipS _ _ _ 25 H)) as H1. unfold vcells_lo in H1.
-      cbn [firstn skipn app cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1.
-      eapply Stdio_pure.rw_cells_recast; [exact H1| | |].
-      + cbn [cells_wf cell_wf cells_bytes cbytes]. split; [rewrite app_nil_r, app_length, !length_le8; reflexivity| exact I].
-      + cbn [cells_bytes cbytes]. rewrite !app_nil_r. reflexivity.
-      + reflexivity.
-    - pose proof (rw_cells_skipS _ _ _ 27 H) as H1. unfold vcells_lo in H1.
-      cbn [firstn skipn app cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_A_s0kit ()) [] "##YCp%1p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14!s/%O1S15O1g002;Q10Q11Q!sA%S16O1pB1000g002]g003;g004Dg005KS17f2f1f0O4g006SS18g006nS19Q17f3f2g0083S1:g008RS1;g009VS1<Q!s%jg00:5!tx%=!uB'!s5%>!s5/!s9%?!s93O1S1@g00:TS1Af1O1O3!u@$;aQ!u8&g00<<S1B!u@$<YS1C!vm2=7S1DQ1D!s7$3!t,5EO!sL$\S1FQ!uu$><S1GQ1?g00?@S1HQ!s?'@IS1Ig00AMS1JQ15g00B3S1K!tf$2O1!sO%Q1IQ!sE'C?S1L!sE'g00DJS1MQ1;!u>$3O1O2Q!s6,4S1N!uL'Q1Bf2Q!uB1!s%'D!u=6O2!tK'G!wjV!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%>@!#5d$O!#3`3!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$_g00Djg00F4f!s8%2g00G<!#?+$S1PO4S1Q!s;$HIS1R!#AC%IhS1SQ1;Q!#?V$Q1PO3S1TQ1@f0O5!#=6&f2Q1:!sL$@Q1TO3S1UO4f0!sE&4f3!sE-!#>S2JEf2!#>o:KP!sB=L_!sB=Mh!sB=O5!sB=P!tZ>QO!sB1g00R]S1V!sG+Sa!sc3!sB,To!t#=V;!sB=WJ!sB=XW!sB=Yc!sB=Zn!sB=\=!u:=]J!sB=^[!sz=_i!sB=a5!sz=bB!sB=cO!sz=d`!sB=f0!sB=gB!sB=h!t>;Q1K!s@%S1W!sC6L!sC'XO1!#FZ,3S1YO3!s$V4e!|b8A!t5$3O4ei202H1pB2120Q18Q1NQ1QQ1R!#Gj%g00iYS1Zg00j9S1[Q1U!~j%S1\g00kAS1]!s{'!}~$^Q1=g00k_S1_!~F%!~Z'!~\,Q1\!tZ'=Q1^!#KZ%m>!tv$Q1Bf3Q1EO2Q1Y!v>'GQ1?Q1HQ1YO1S1`!#In-S1af0Q18g00nSS1bg00nmS1cg00oLS1dQ16Q1SQ16g00olS1eQ1WO1S1f!s<%Q1eQ1XO1S1g!sz$6O1S1hO3S1iO3S1jO2Q1?O3g010kg011GS1!s-$e!sQ&lQ1gQ1lQ1bQ1cQ!t=-!t#$!x`'3!xz%S1mf0O3S1n!s}&i211lpB0121Q1kQ1cg012ES1o!sp'fO2S1p!s4'gO2S1qO2!t9$bQ1cf0!sm&21n!sm$2!sm%Q1>!sJ+Q1of0!sh'!tb+L!tb,rO2!t]&!si>Q1>f0!sM0g012\S1s!sF$?O2Q1qg0136S1t!vp$O6Q1pQ1t!w6$O6!v:1fQ1gO3S1uO2g014<!s;-O6Q1ig014[S1v!um,wO6g0159O4g015UQ1aO1e!ty$lQ1j!wI'lf0!t1'm!s/'rQ1h!{u%!w0-!w~/lQ1nQ1n!sF,s!s:$uO2Q1iQ1wO!u,+j!sq$Q!tf&jO2O6!sh'H!t`$Q1`O3eQ!v4&[!zo$O2O9!|o'!{z,O!#;V-!#Qf%Z!sY$!|$%O!|_$!|{%Q!|s&!s:&4f0!sv%O4O4i231H!u/$3i241c!s1$4i251V!s1$5i261m!s1$6o").
+Qed.
 
   Lemma VAT_join_s0 : forall (m : mem) V c,
     rw_cells psegs m V (firstn 25 (vcells_lo c)) ->

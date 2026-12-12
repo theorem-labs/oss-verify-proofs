@@ -7,6 +7,8 @@ From Stdlib Require Import ZArith Lia.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import ZIface DeflateState DeflateSetters DeflateDeq.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.E1 Require MemRel FillWinMem.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DU.Zd Require ZdDeqU.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZdNormW () := KReplay.lz_vm "##4-I:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00C47Corelib4Init5Logic8eq_ind_rC!tRk6ZIface3ar!sz]2DU2Zd7ZdNormW5amap8C!vCx9ds_windowI!v=72eq00K!s@;1!tby:set!tc&!t/y?set_pending_buf!t4y>ds!t3x>!t3'ettersA!vH%_!vSf!z52normw!u,{K!v9-_!wV{!tB2F!tB3!vN%".
 Local Open Scope Z_scope.
 
 Definition amap8 (a : arr) : arr := arr_init (arr_len a) (fun i => wrap8 (arr_get a i)).
@@ -34,9 +36,11 @@ Proof.
 Qed.
 
 Lemma normw_window : forall s, ds_window (normw s) = amap8 (ds_window s).
-Proof. intros s. unfold normw. autorewrite with dsf. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ZdNormW ()) [] "##%<p%1p'2g0000g001Vg0024S10g003HS11g004US12f0O1O1S13Q!sB$65S14Q10f0Q11Q12f1O1O1O3i201apB012!sL$OQ10Q13O2Q12g006ig008J!s[$g00:0!s|%O2S15!sM$O1g00;UQ!s5'6Q!t4$!sd%=?!sU%Q13O3ei211s!t8$1o").
+Qed.
 Lemma normw_pending_buf : forall s, ds_pending_buf (normw s) = amap8 (ds_pending_buf s).
-Proof. intros s. unfold normw. autorewrite with dsf. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ZdNormW ()) [] "##%jp%1p'2g0000g001VS10g0024S11g00:0S12g008Jf0g003HS13Q12f0O1O1S14O2S15O1S16Q!sV$65S17Q11f0Q!sO%1O1O1O3i201apB0120S18Q10Q11Q14Q18g006O!s4%O2Q16g00>Lf0!s5$O6Q!tL$6iQ15Q13g004U!tJ'9O2O1g00@@!sC$9!sU%7!sq$2g00=?!sP%Q14O3ei211s!tO$1o").
+Qed.
 
 (** the byte-normal twin's whole arrays are bytes *)
 Lemma normw_bytes : forall s,

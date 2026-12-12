@@ -10,8 +10,8 @@
     buffers, any incoming check value. *)
 
 From Stdlib Require Import ZArith List Lia Bool Btauto.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require ZChecksum DeflateLz.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.ZChecksum asan_agrees.Z.DeflateLz.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Checksum ChecksumThy.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import BrAdler.
 Import ListNotations.
@@ -19,7 +19,7 @@ Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
 (* S5's checksum file, by its full path ([ZChecksum] alone can name RT's Common/ZChecksum). *)
-Module ZC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.ZChecksum.
+Module ZC := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.ZChecksum.
 
 (* ------------------------------------------------------------------------- *)
 (* 1.  The shift register                                                    *)

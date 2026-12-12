@@ -44,6 +44,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmC
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require A_tr_closeA.     (* the tail closes: arm_regs8A, arm_endRA, acct_closeA *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Pf Require A_A16_walk.      (* sdA_skip, A16_SKIP: the ONE walk copy *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_tr_skipA () := KReplay.lz_vm "##[OI;9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr28ArmStmtA5actxA00!swntrs!swqscrA00I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes4list00I9!urT3Lib5Cells4cell00!t2<6option00C!w$k7aframeAI4ELinuxProcessSemantics?!s<2<MemImageType7Segment!u$/!wD4Z!uF45Logic3and00C!vMY4Step8rw_cellsC!vN;3appC56Stdlib6ZArith6BinInt1Z3add!sC<6of_natC!x<_:!tk$_size!snV6Common;Startup_kit<!ug'_appC:!xq]5DAImg5psegsC!#3Um_s1!sul:aflo!xN&!tqofrK!}yA2K!}ye!u}phi!u}%!#59=Z!#4lH1C!#6G?7Z_to_bv!u3c7ShadowA3SHB!w3B1C<!t:a2Sp;A_tr_closeA>!|1+takeA!~x,5Lists7ListDef6firstn!tk<3nat!vq/!sE71!t';3map!zqnt_j0!suq8!sul6at_j16!yGk9s!s-$_of!tpnx_112!svq20!svr8!svq36!svq44!svq5!wVr6!wVr6!wVr7!wVm7A_V_OFF!top24!ugm7at_f256!#BV<sub!t<l:at_repeat!#>dl;at_step_max!s{l8at_terse!x#nt_cfg!vipcfg_len!trppay!trppay!trp7at_seed!w_q03!}Xp42!#7%n!|B$!#J_U!#KZ%3Dsl8DslBytes9fnv_prime!swobasis!xQpj5!#:dm!sw%52!#D1:5skipn!#FZ{skipA".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -60,11 +62,8 @@ Section SkipSlot.
   Lemma aframe_skip_slotA : forall F T X hv sn st h2 fsv m, aframeA F T X hv sn st h2 fsv m ->
     rw_cells psegs m (ac_s1 F + 456) [C8 (Z_to_bv 64 SHB)].
   Proof.
-    intros F T X hv sn st h2 fsv m H. unfold aframeA, aframe_cells in H.
-    apply rw_cells_app in H. destruct H as [H _]. unfold aflo_cells in H.
-    pose proof (A_tr_closeA.rw_cells_takeA _ _ _ 1 (A_tr_closeA.rw_cells_skipA _ _ _ 57 H)) as H1.
-    cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_A_tr_skipA ()) [] "##\lp%1p'2g0000g001Ag002Rg003cS10g004FS11g004dS12Q!s%1g005IS13O1O1S14O1S15O1S16O1S17O1S18O1S19O1S1:Q!s%'g005nS1;g006NS1<O1!s;%7RQ10Q11Q15O1O1O1pB1000S1=g0084f8f7f6f5f4f3f2f1f0O9Q!sl$9ES1>O1Q!sO$:DS1?Q1;Q!t#%!s-%g00:bS1@g00;=S1A!sj%g00<BS1BQ1<!su$3O4Q1@Q1A!t3'O4!s3&g00<_S1Cf3g00=<S1Dg00=\S1Ef2!tz$2f1O4O2!u$'F!sn&!ty&!sn%4f3Q1Cf2Q1DQ1Ef1!s_&0O4O2!tC+Q!t]%2f1O3O4S1G!sy%Q1G!sy&!ux&!sy%6f5Q1Cf4!sy&3!sy&2!tZ,g00>d!vQ-5f1n20010!s#$12!s-%0i203cs2pB0120i213cs1!s3$1i221A!s1$2i231m!s1$3i244segs!s4$4!w,$!wH%Q!wC5Q1FpB1120!s+$1!s+$2!s+$3!s+$4f0g00@7S1H!wZ$A?S1If:!w|$BNS1Jg00CbS1Kf:O1f9f8O3S1Lg00E1S1MQ1<g00EQS1Nf7!sZ$FUS1O!vF,O3S1Pf1O6!v_%Q1Hf2Q!t/%Q1L!vf$!s:&C!s=+DQ1EQ1L!vm%Q1P!wi%!se'3Q1If;O1Q1JQ1Kf;O1f:f9O3S1Q!su+3!su&;!su,Q!su'MQ1<Q1Nf8O1Q1O!{<'O4!z?%!se$4!se&!zz%GiS1R!}+/HGS1S!s7'S!s%$!};&T!s,%U!|P%!t@2g00HlS1VQ19g00IRS1WO2!t0$J^S1X!wt$O3O4f0!tU&5Q1If=!u`+=O1f<f;!tv-6!tv&>!u],!sP$>O1f=f<O3!uj3!v-$Of:f9f8f7!uj%g00K>f7!sq&?!sq'g00L\S1Y!xP%M;S1ZQ!s%~!s%og00MZS1[!wL-!s$~!s$/S1\g00N9!}>$<!s+$NQ!x`$f0O2O1i251z!}l$5!w[$?g00NU!x-%!s5&Od!s50Q3!s5,!wi$K!wi%RQ!#8^3!zG$4O1S1]!tZ%^!s,%_!tl&2!slA!{/%!s2+!{8&`O1S1aO1S1b!u_-!sq,g00R!sv'!sx0SQ1TO1S1c!sn%d!s\/!tL&!s36!uW<!tL9!sT8a!t@%eO1S1f!sUB8O1S1gO1S1h!t#EU!tPK!uu%`!u%-1S1i!s\:8!sv,g00SU!~P%!s5&Te!s50V5!s50WE!s50X!sb1Y!sb1[!sb1\!sb1]!sb-!x41!y-/2!y:1!yL/SQ1e!ug/O1S1j!s71!s$'!u}-!v$'g00^eO2S1kQ!vG<2Q!x=$!wD;7!w^Bd!tM&!sJ9_!s@<g!x^K!u~%!|F&l!ug/S1m!xQ-`6!w@0aF!~O0bWS1n!~>:!s%~!s%^hO1S1oO1S1pO!x^8S1q!s?9!s$eS1r!vJ$S!tg7S!s%C!#4J%sO1S1tO1S1u!t>B!xv/k!tG$6!}t0c4!#7T-nQ!tl6!t`A2Q1t!tRB!tT-!t/S2Q!uXM!{F5o!sO/!ui+dH!z}0e]!s50fo!s50h?!s50iS!s50jc!s50l7!s50m!t7-!|-:!#4J-jO!xJ$v!uZ5!x2-!~&6!vK+5!sg%wO!v;Hh!t0M!t3/]O!tm3!t2>p!t2MSQ!#><$!s{1g00nX!#867!s_/!vg2!s+%6!tw4!tZ6!{WV!sP%s!t+?!s$&!v75!#9x4!x\$S1xO1S1y!sd/!sb'W!sk7!se%yO1S1z!sY5!t=2!sH4g00oh!zY8!uX/x!t\/!x+0kQ!#8l+!yI>!zF8!w7/q!sA1!so<2Q!#:;0!y3,118!s1+2I!s1+3Z!}>/14k!uc/!t2&XQ1?O1O3!s$~!s$U4S1{!#Lr&S1|g016<Q1<Q1\Q1{O3S1}Q1ZQ1[O1g016Zf7!#Lo'{Q1\f1O5O5!#N$%7Q1|Q1Y!sd$!sY%Q1}!#Nk$i262H1pB2126i272_HpB0127i281!s1%8f1f0O2!#UP/!s/&!s]$8i292H!s2%9!sX%!#U>&:3fsv!s3$:i2;2h!#Uz$;i2<2st!s2$<i2=2sn!s2$=i2>2h!sV%>i2?1X!s1$?i2@1T!s1$@i2A1F!s1$Ao").
+Qed.
 End SkipSlot.
 
 Section TailSkip.

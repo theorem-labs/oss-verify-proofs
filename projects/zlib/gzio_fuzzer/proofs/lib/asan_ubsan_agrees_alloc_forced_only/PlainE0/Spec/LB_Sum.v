@@ -2,11 +2,14 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/openssl/bignum/proofs/lib/Spec/LB_Sum.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 2 of its 127 lines of code are new or changed and 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc MI_Inv.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.PlainE0.Spec Require Import LB_Inv.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_LB_Sum () := KReplay.lz_vm "##6DI35stdpp4gma!s'%00I47Corelib4Init5Logic2eq!s@49Datatypes6option00C!sv'base6lookupC!t2/;gmap_!s?%K!suC1!su1insert!s:'8fin_maps:map_!sB1!t9$B!t9$partial_alter!sv1delete!sv9!sB&!tp+7Classes9Morphisms@reflexive_proper!v<<4list!v\>4prod00!t;?:respectful!sM-Program6Basics4flip!sD=impl!t1?I!uF,!uP0xy!s\?J!sR,eq_dom!sc,!s]5?Relation!s6&>flip_R!sWNimpl!sW,I46Stdlib7Sorting;Permut!sY$!s2/!zW,!xT+;map_to_lis!yM19!yM$fold!un?N!tS+!yx,pp_m!sF&!t=47MapF!sz8!uZ3<eq!v1?!tQ,?eq!z8&!wm;!t%38symmetry!tTIS!sT%icK!{@A2K!{@A1!v+4@!}e%!|t&_id!wH7ma!#3A0:!s=$empty!sU6o!sU9merge!#405fin!sW-!tg+B!y+-_!#3v9@!#4l$!u3'eq".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -133,7 +136,8 @@ Proof. rewrite <- list_elem_of_In. apply elem_of_map_to_list. Qed.
 Lemma mtl_insert m k v : m !! k = None -> Permutation (map_to_list (<[k := v]> m)) ((k, v) :: map_to_list m).
 Proof. intros Hk. apply map_to_list_insert. exact Hk. Qed.
 Lemma mtl_delete m k v : m !! k = Some v -> Permutation (map_to_list m) ((k, v) :: map_to_list (delete k m)).
-Proof. intros Hk. rewrite <- (insert_delete_id m k v Hk) at 1. apply map_to_list_insert. apply lookup_delete_eq. Qed.
+Proof. ltac2:(KReplay.run1z_chk (kr_t_LB_Sum ()) [] "##7Op%1p'2g0000S10p,1Kp,;EqDecision0p,1Hp,1VO4S11!sE%1Vg000DS1!s]$^!sD$1g001@!sF'Q1!s6$TS13!sx?f1f2O6g001mp,1Vf0O2O3Q12!se%2OS14!sx12c!s613?S15!u&A6O4S17f2f!sV$_S18p,1K!se%43!su-Q!sQ%9f2f3O5S1:O7f3O3g004OS1;g005<g005\!sZ'O2S1<O1S1=Q1=p-0pB1!vc$>!s/'?g006<S1@Q1=Q1>!uO$=O1S1AQ!s:$p-0Q1Ag006cp-0!s%%g007AS1BO4S1CO4S1DO4S1Eg007_S1FQ1?Q!s4$8US1G!s~'DQ!s2$!sv$Cg009L!s1$Bg00:=O3O4O4!u?$:nQ1<!wq$;YS!vA$!vj-<6S1I!vjAJf4O5Q!s_0Q1JQ!wl0Q17f3f2Q!w-+Q19f3f4O5S1KO7S1LO5g00<Mg00=!sp/O3S1M!sV$=!v_'N!vQ$MO1S1O!vQ$1!uh$2Q11O1S1PQ1AO4S1Q!ta1O3S1RQ1;Q1MQ1N!sr'S!sg$MQ1NQ1OQ1QO4S1TQ1FQ1SQ1T!v_$!sC%Q!s2$!t8%Ag00=a!w|$!vc%Q1RO4Q1Jg00>PS1U!s[$JO2f4Q1Lg00?<!sa$Pg00?g!tu$Q1Lf4f0O6O;g00@VQ1<g00A6!u#'f3f2O4!vs6KO5O3S1VQ1VQ1U!t]$VO2O:i205lemmapB0120g00AV!w1%!}t:O3S1Wg00B8!sF=XQ!}`;O3S1Yg00BO!sF=ZQ!}<;O3S1[g00Bg!sF=\g00C>!sF=]Q!zV;O3S1^!s=1g00CV!sT=_!w9'f1f0O@g00Co!v[%WQ1XQ1YQ1ZQ1[Q1\Q1]Q!t'3Q!sf%Q1:!#3V%DS!scT!x^$>O@O2i212Hk!x4$1i221v!s1$2i231!s<%3i241m!s1$4o").
+Qed.
 Lemma mtl_insert_old m k v v0 : m !! k = Some v0 ->
   Permutation (map_to_list (<[k := v]> m)) ((k, v) :: map_to_list (delete k m)).
 Proof. intros Hk. rewrite <- (insert_delete_eq m k v). apply map_to_list_insert. apply lookup_delete_eq. Qed.

@@ -2,9 +2,9 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc KInv
-  MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Pres3 MI_Pres4 MI_WFree2 MI_WAMeta
-  LB_Tables LB_Inv LB_Sum LB_Bound LB_WNtf LB_XferF.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc plain_halts.Spec.KInv
+  plain_halts.Spec.MI_Tree plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith plain_halts.Spec.MI_List plain_halts.Spec.MI_Geom plain_halts.Spec.MI_Ext plain_halts.Spec.MI_Pres3 plain_halts.Spec.MI_Pres4 plain_halts.Spec.MI_WFree2 plain_halts.Spec.MI_WAMeta
+  plain_halts.Spec.LB_Tables plain_halts.Spec.LB_Inv plain_halts.Spec.LB_Sum plain_halts.Spec.LB_Bound plain_halts.Spec.LB_WNtf plain_halts.Spec.LB_XferF.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

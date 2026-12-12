@@ -8,7 +8,7 @@
     ([ESOK]).  ZL2W/RtPlainR1P instantiates [OK] at "every node is one lps always answers". *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtMProg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtMProg.
 Import ListNotations.
 Local Open Scope Z_scope.
 

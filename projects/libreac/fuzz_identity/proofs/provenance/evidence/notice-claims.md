@@ -53,7 +53,7 @@ base), and the 2 added notices of `lib/Reusable/YL06.v:5` and its `lib/U` copy (
 (column `changed_since_base` is `no` for each). This series does not change them: under item 17 of the OSS Verify
 release's comment-pass rulings (2026-11-01), a contributor's notice line changes
 only by the layout rewrite of its donor path. They are routed to the licence tool of record
-(`fix/licence-of-record`), next series, per the CI/CD lead 04:44Z. This table is the record of what each of them
+(`fix/licence-of-record`), next series, per a Theorem agent session 04:44Z. This table is the record of what each of them
 gets wrong.
 
 ## The 102 notices of ours, made true from their rows
@@ -69,12 +69,14 @@ those files ("The cell tfib_D_environ_musl, removed" in `address-cell-labels.md`
 Each version of it was committed alone before the run that used it: the first, and the one at
 this head. After those runs, one line of its header was reworded to drop an internal reference
 the repository lint keeps out of shipped files, so the file here is not byte-equal to the one that ran; the
-change is in the header text only, and every rule, check and output of the four runs is unchanged. A reader
-found that the first version copied the `categories` column into each new body, and that column only repeats what
+change is in the header text only, and every rule, check and output of the four runs is unchanged. Later, the name
+of the role that ruled at 04:44Z was replaced, in its header and in its `ROUTE` text, by `a Theorem agent session`.
+Five runs printed `ROUTED` lines that named that role: the four above, and a fifth, of the file with the reworded header
+line, that `address-cell-labels.md` records ("The nine cells removed by the sixth run"). No other output changes. A
+reader found that the first version copied the `categories` column into each new body, and that column only repeats what
 the old notice declared. So 8 `lib/ReusableB` bodies said "module paths and addresses changed" where no address
 changed, while their `lib/A` twins, with the same changes and counts, said "module paths changed". The rule now
-keeps a category only when the measure needs it: a category is dropped when the measure without it gives the
-row's `matched`.
+keeps a category only when the measure needs it: a category is dropped when the measure without it gives the row's `matched`.
 
 The run of this version started from the state before the first run. The 98 lines were put back to their text,
 and the script read that commit's table (sha256 `9898c06fb310...`). It changed one line for each

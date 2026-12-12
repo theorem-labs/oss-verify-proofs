@@ -173,6 +173,48 @@ proofs:
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so; the 0 files that are byte for byte their
     source carry none
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
+    boost-json/fuzz_parse (projects/boost-json/fuzz_parse/proofs/), bzip2/bzip2_compress_target
+    (projects/bzip2/bzip2_compress_target/proofs/), cjson/cjson_read_fuzzer
+    (projects/cjson/cjson_read_fuzzer/proofs/), coturn/FuzzStunClient
+    (projects/coturn/FuzzStunClient/proofs/), curl/fuzz_bufq (projects/curl/fuzz_bufq/proofs/),
+    double-conversion/string_to_double_fuzzer (projects/double-conversion/string_to_double_fuzzer/proofs/),
+    fast_float/from_chars (projects/fast_float/from_chars/proofs/), jsoncons/fuzz_bigint
+    (projects/jsoncons/fuzz_bigint/proofs/), jsoncons/fuzz_bson_parser_max
+    (projects/jsoncons/fuzz_bson_parser_max/proofs/), jsoncons/fuzz_json_cursor
+    (projects/jsoncons/fuzz_json_cursor/proofs/), jsoncons/fuzz_json_encoder
+    (projects/jsoncons/fuzz_json_encoder/proofs/), jsoncons/fuzz_msgpack_encoder
+    (projects/jsoncons/fuzz_msgpack_encoder/proofs/), jsoncons/fuzz_ubjson_encoder
+    (projects/jsoncons/fuzz_ubjson_encoder/proofs/), leptonica/bilateral_fuzzer
+    (projects/leptonica/bilateral_fuzzer/proofs/), leptonica/colorfill_fuzzer
+    (projects/leptonica/colorfill_fuzzer/proofs/), leptonica/pix_orient_fuzzer
+    (projects/leptonica/pix_orient_fuzzer/proofs/), libpcap/fuzz_pcap (projects/libpcap/fuzz_pcap/proofs/),
+    libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/), libreac/fuzz_ctrl
+    (projects/libreac/fuzz_ctrl/proofs/), libreac/fuzz_pcap (projects/libreac/fuzz_pcap/proofs/),
+    mbedtls/fuzz_pkcs7 (projects/mbedtls/fuzz_pkcs7/proofs/), msgpack-c/unpack_pack_fuzzer
+    (projects/msgpack-c/unpack_pack_fuzzer/proofs/), openssl/bignum (projects/openssl/bignum/proofs/),
+    openssl/bndiv (projects/openssl/bndiv/proofs/), openssl/ct (projects/openssl/ct/proofs/),
+    openssl/hashtable (projects/openssl/hashtable/proofs/), openssl/pem (projects/openssl/pem/proofs/),
+    openssl/punycode (projects/openssl/punycode/proofs/), plugin-hostd/fuzz_reply
+    (projects/plugin-hostd/fuzz_reply/proofs/), pupnp/FuzzHttp (projects/pupnp/FuzzHttp/proofs/),
+    simdjson/fuzz_atpointer (projects/simdjson/fuzz_atpointer/proofs/), simdjson/fuzz_dump
+    (projects/simdjson/fuzz_dump/proofs/), simdjson/fuzz_dump_raw_tape
+    (projects/simdjson/fuzz_dump_raw_tape/proofs/), simdjson/fuzz_element
+    (projects/simdjson/fuzz_element/proofs/), simdjson/fuzz_implementations
+    (projects/simdjson/fuzz_implementations/proofs/), simdjson/fuzz_minifyimpl
+    (projects/simdjson/fuzz_minifyimpl/proofs/), simdjson/fuzz_ondemand
+    (projects/simdjson/fuzz_ondemand/proofs/), varnish/esi_parse_fuzzer
+    (projects/varnish/esi_parse_fuzzer/proofs/), yajl-ruby/json_fuzzer
+    (projects/yajl-ruby/json_fuzzer/proofs/), zlib/example_flush_fuzzer
+    (projects/zlib/example_flush_fuzzer/proofs/), zlib/example_small_fuzzer
+    (projects/zlib/example_small_fuzzer/proofs/) and zlib/zlib_uncompress2_fuzzer
+    (projects/zlib/zlib_uncompress2_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    zlib/checksum_fuzzer (projects/zlib/checksum_fuzzer/proofs/), zlib/compress_fuzzer
+    (projects/zlib/compress_fuzzer/proofs/) and zlib/example_large_fuzzer
+    (projects/zlib/example_large_fuzzer/proofs/)'
 licence:
   components:
   - component: zlib
