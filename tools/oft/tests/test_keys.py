@@ -40,6 +40,9 @@ GIT_ENV = dict({k: v for k, v in os.environ.items() if k != "GITHUB_EVENT_NAME"}
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(keys.__file__)))
 UNIT = "zlib/checksum_fuzzer"
 CX_UNIT = "json/fuzzer-parse_bjdata"
+# The commits of this repository that a test here reads, by full id, one NAME=value a line: the release cut removes
+# dev/stream/ whole and keeps this file, so a released tree names none of them.
+TEST_COMMITS = os.path.join(REPO, "dev", "stream", "data", "test-commits.env")
 # the corpus check table, which the internal repository lists in its tree and theorem-labs/oss-verify-proofs does not
 CORPUS_TABLE = "dev/stream/data/corpus-checks.tsv"
 
@@ -161,7 +164,7 @@ class Prepared:
     for a tree writes the tree made for it, since many trees serve one case alone (a case of its own files); the second
     asks for it again, so it is made once more and kept as made, and that test and every later one write a copy.
     Measured in the pod: tree() and PlanCase.released() take 0.45 s a case, 0.3 s of it in git; a copy of the tree they
-    made with FARM_TREE takes 0.17 s once its objects are in one pack (0.23 s) and its hooks/*.sample (which git never
+    made with CLUSTER_TREE takes 0.17 s once its objects are in one pack (0.23 s) and its hooks/*.sample (which git never
     runs) are gone (ready_for_copies), and 0.45 s with its 170 loose objects and 14 samples: gVisor makes each file a
     copy writes dear."""
 
@@ -1452,7 +1455,7 @@ class Checker(unittest.TestCase):
         trusted commit's (Git.untrusted).  That is sound only while computing a key opens no file of tools/ that
         keys.NOT_THE_CHECKER leaves out of the checker id.  Otherwise two commits that differ only in that file have
         one id, and the untrusted commit's file runs.  So `from oft import keys`, then keys.checker, keys.wanted and
-        keys.keys of every part of a commit, as the tool and lane/tools/check_key_equal.py call them, open no such
+        keys.keys of every part of a commit, as the tool and dev/stream/bin/check_key_equal.py call them, open no such
         file: no module and no data file."""
         with tree() as t:
             first = repo(t)
@@ -1865,13 +1868,13 @@ class PlanCase(PreparedTrees):
     def test_a_hosted_plan_leaves_out_a_unit_no_hosted_job_can_check_and_names_it(self):
         """pack.HOSTED_CAP, through `oft plan --hosted`: a unit the sweep measured above the cap is in no job,
         in no part and not in units, and the plan carries one sentence about it for the run's summary with the
-        farm check of record that still stands for it.  Without --hosted the same tree plans it as usual, and a
+        build-cluster check of record that still stands for it.  Without --hosted the same tree plans it as usual, and a
         unit under the cap is planned either way."""
         over = {UNIT: (400, "finished"), CX_UNIT: (10, "finished")}
         checks = {UNIT: ("farm/20261107t222300z-b2f735", "2026-11-07")}
         with self.repo_copy() as (t, head):
             with mock.patch.object(plan.pack, "sweep", return_value=over), \
-                    mock.patch.object(plan.pack, "farm_checks", return_value=checks):
+                    mock.patch.object(plan.pack, "cluster_checks", return_value=checks):
                 packed = self.plan(t, change=head)
                 self.assertIn(UNIT, packed["units"])
                 self.assertEqual(packed["skipped"], [])
@@ -1883,15 +1886,15 @@ class PlanCase(PreparedTrees):
             self.assertIn(CX_UNIT, skipped["units"])
             self.assertEqual(skipped["skipped"],
                              ["%s: not checked this week -- 400 minutes on a 16-core runner, over the "
-                              "240-minute hosted cap; last passing farm check of record "
+                              "240-minute hosted cap; last passing build-cluster check of record "
                               "farm/20261107t222300z-b2f735 (2026-11-07)." % UNIT])
 
-    def test_a_skipped_unit_with_no_farm_check_says_so_and_a_floor_says_at_least(self):
-        """The sentence's two other shapes: a floor rather than a time, and a unit the farm register has no
+    def test_a_skipped_unit_with_no_cluster_check_says_so_and_a_floor_says_at_least(self):
+        """The sentence's two other shapes: a floor rather than a time, and a unit the build-cluster register has no
         passing check for, which is a different thing from an old one and is never written as one."""
         self.assertEqual(plan.hosted_skips([UNIT], {UNIT: (400, "cut")}, {}),
                          ["%s: not checked this week -- at least 400 minutes on a 16-core runner, over the "
-                          "240-minute hosted cap; no farm check found." % UNIT])
+                          "240-minute hosted cap; no build-cluster check found." % UNIT])
 
     def test_the_plan_names_each_planned_unit_whose_verdict_comes_from_the_build_cluster(self):
         """plan.json's `cluster`: each unit of `units` that pack.cluster_units names among the units with a proof,
@@ -1900,7 +1903,7 @@ class PlanCase(PreparedTrees):
         `units`, leaves it out of `cluster` too."""
         said = {UNIT: "its hosted check took 400 minutes in run 1 (finished), over the 240 a hosted job may take",
                 "not/planned": "no finished hosted reading; its longest build-cluster check, "
-                               "farm/20261107t222300z-b2f735, took 20000 s at 30 CPUs, 37500 s at 16, over 14400"}
+                               "cluster/20261107t222300z-b2f735, took 20000 s at 30 CPUs, 37500 s at 16, over 14400"}
         with self.repo_copy() as (t, head):
             proved = {st.harness.project.name + "/" + st.harness.name
                       for st in facts.load(t.root).statements() if st.proof}
@@ -2335,6 +2338,22 @@ class PlanCase(PreparedTrees):
         os.chmod(os.path.join(d, "bin", "python"), 0o755)
         return origin, clone
 
+    def plan_trees(self, d, base):
+        """d's head/ (workflow's clone) and base/ as pr.yml's plan job gives its plan step them: head/ in the sparse set
+        of the job's checkout of head, and base/ a worktree of head/'s repository at the commit base, as the job's
+        base step adds one, with this tools/ in place of its own (tools_at), as in pr_job.  The base's preparation in
+        the plan step reads both with git (pr_checkout.py plan), and adds the files it selects to head/'s sparse set."""
+        steps = self.workflow_doc("pr.yml")["jobs"]["plan"]["steps"]
+        given = next(s["with"] for s in steps if str(s.get("uses", "")).startswith("actions/checkout@")
+                     and (s.get("with") or {}).get("path") == "head")
+        head, work = os.path.join(d, "head"), os.path.join(d, "base")
+        subprocess.run(GIT + ["-C", head, "worktree", "add", "-q", "--detach", work, base], env=GIT_ENV, check=True)
+        cone = given.get("sparse-checkout-cone-mode", True) not in (False, "false")
+        subprocess.run(GIT + ["-C", head, "sparse-checkout", "set", "--cone" if cone else "--no-cone",
+                              *given["sparse-checkout"].split()], env=GIT_ENV, check=True)
+        shutil.rmtree(os.path.join(work, "tools"))
+        self.tools_at(os.path.join(work, "tools"))
+
     def run_step(self, d, workflow, cwd, **env):
         """The step with id plan of the workflow (the text of the script it calls, helpers.with_scripts), run as GitHub
         runs it in cwd: (its plan.json, or None when it wrote none, its outputs); its output and job summary in
@@ -2381,14 +2400,14 @@ class PlanCase(PreparedTrees):
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_the_pr_plan_step_checks_a_changed_proof_whatever_check_results_holds(self):
-        """pr.yml's plan step over a remote with the base and the change, the base's tools in base/.  Nothing protects
-        a branch check-results yet, so a pass pushed there must not skip the proof."""
+        """pr.yml's plan step over a remote with the base and the change, base/ a worktree of the base with this
+        tools/ (plan_trees).  Nothing protects a branch check-results yet, so a pass pushed there must not skip the
+        proof."""
         with self.repo_copy() as (t, base), tempfile.TemporaryDirectory() as d:
             t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
             head = commit(t)
             remote, _clone = self.workflow(t, d)
-            os.makedirs(os.path.join(d, "base"))
-            self.tools_at(os.path.join(d, "base", "tools"))
+            self.plan_trees(d, base)
             got, output = self.run_step(d, "pr.yml", d, KIND="maintainer", BASE=base, ROUTED="true")
             self.assertEqual((got["units"], "units=1\n" in output), ([UNIT], True), output)
             key = next(r["key"] for r in got["parts"] if r["check"])
@@ -2404,8 +2423,7 @@ class PlanCase(PreparedTrees):
             t.write("proofs/%s/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
             commit(t)
             self.workflow(t, d)
-            os.makedirs(os.path.join(d, "base"))
-            self.tools_at(os.path.join(d, "base", "tools"))
+            self.plan_trees(d, base)
             got, output = self.run_step(d, "pr.yml", d, KIND="maintainer", BASE=base, ROUTED="true",
                                         GITHUB_REPOSITORY="theorem-labs/oss-verify-proofs", GITHUB_EVENT_NAME="push")
             self.assertEqual((got["units"], "units=0\n" in output), ([], True), output)
@@ -2588,36 +2606,36 @@ class PlanCase(PreparedTrees):
             self.assertIsNone(plan_json)
             self.assertIn("cannot be fetched", output)
 
-    # A tree that holds the three files of pr.yml's farm suites table (the farm runner's tests, the N6 driver's and the
-    # Lean build's), and a tool under dev/stream/ that none of them reads.
-    FARM_TREE = {"dev/stream/bin/test_ossv_job_farm.py": "# its tests\n",
-                 "dev/stream/bin/test_ossv_n6.py": "# its tests\n",
-                 "dev/stream/bin/test_ossv_lean_build.py": "# its tests\n",
-                 "dev/stream/bin/ossv-say": "# a tool no farm suite runs\n"}
-    FARM_WORKFLOW = ("# the workflow\njobs:\n  farm_tests:\n    runs-on: ubuntu-24.04\n"
-                     "  stream_tools:\n    runs-on: ubuntu-24.04\n")
+    # A tree that holds the files of pr.yml's cluster suites table, and a tool under dev/stream/ that none of them reads.
+    CLUSTER_TREE = {"dev/stream/bin/test_ossv_job_cluster.py": "# its tests\n",
+                    "dev/stream/bin/test_ossv_job_cluster_logs.py": "# its tests\n",
+                    "dev/stream/bin/test_ossv_n6.py": "# its tests\n",
+                    "dev/stream/bin/test_ossv_lean_build.py": "# its tests\n",
+                    "dev/stream/bin/ossv-say": "# a tool no cluster suite runs\n"}
+    CLUSTER_WORKFLOW = ("# the workflow\njobs:\n  cluster_tests:\n    runs-on: ubuntu-24.04\n"
+                        "  stream_tools:\n    runs-on: ubuntu-24.04\n")
 
-    def farm_legs(self):
-        """{file: legs} of pr.yml's own farm suites table, the one the reach step reads."""
+    def cluster_legs(self):
+        """{file: legs} of pr.yml's own cluster suites table, the one the reach step reads."""
         path = os.path.join(REPO, ".github", "workflows", "pr.yml")
         if not os.path.exists(path):
             self.skipTest("no .github/workflows/pr.yml beside tools/oft")
         with open(path, encoding="utf-8") as stream:
             text = stream.read()
-        table = re.search(r"\n *# farm suites\n(.*?)\n *# end of farm suites\n", text, re.S)
-        self.assertIsNotNone(table, "no farm suites table in pr.yml")
+        table = re.search(r"\n *# cluster suites\n(.*?)\n *# end of cluster suites\n", text, re.S)
+        self.assertIsNotNone(table, "no cluster suites table in pr.yml")
         rows = re.findall(r"^ +'(test_[a-z0-9_]+\.py) ([0-9]+)'$", table.group(1), re.M)
         self.assertTrue(rows, table.group(1))
         return {file: int(legs) for file, legs in rows}
 
-    def farm_answer(self, event, change, tree_files=None):
+    def cluster_answer(self, event, change, tree_files=None):
         """The reach step's answers for a push or merge queue group that writes `change` (path: text, or None to remove
-        the path) over a released tree holding FARM_TREE (or `tree_files`): farm_tests, the legs as {file: count} (each
-        file's legs checked to be indices 0 to count - 1 of that count), stream_tools, and the output.  The text of the
-        stream-changed.txt the step wrote for the stream_tools job, or None when it wrote none, is in
+        the path) over a released tree holding CLUSTER_TREE (or `tree_files`): cluster_tests, the legs as {file: count}
+        (each file's legs checked to be indices 0 to count - 1 of that count), stream_tools, and the output.  The text
+        of the stream-changed.txt the step wrote for the stream_tools job, or None when it wrote none, is in
         self.stream_changed, and the step's stream_fast, the answer of the two fast stream jobs, in self.stream_fast:
         the call removes its runner's temporary directory before it returns."""
-        files = self.FARM_TREE if tree_files is None else tree_files
+        files = self.CLUSTER_TREE if tree_files is None else tree_files
         with self.released_copy(files) as (t, base), tempfile.TemporaryDirectory() as d:
             for rel, text in change.items():
                 if text is None:
@@ -2634,62 +2652,66 @@ class PlanCase(PreparedTrees):
                     self.stream_changed = f.read()
             self.stream_fast = got.get("stream_fast")
             legs = {}
-            for leg in json.loads(got["farm_legs"]):
+            for leg in json.loads(got["cluster_legs"]):
                 legs.setdefault(leg["file"], []).append((leg["index"], leg["count"]))
             for file, got_legs in legs.items():
                 self.assertEqual(got_legs, [(i, len(got_legs)) for i in range(len(got_legs))], output)
-            self.assertEqual(got["farm_tests"], "true" if legs else "false", output)
-            return got["farm_tests"], {file: len(v) for file, v in legs.items()}, got.get("stream_tools"), output
+            self.assertEqual(got["cluster_tests"], "true" if legs else "false", output)
+            return got["cluster_tests"], {file: len(v) for file, v in legs.items()}, got.get("stream_tools"), output
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_every_farm_leg_runs_in_a_push_and_a_merge_queue_group_whatever_the_change(self):
+    def test_every_cluster_leg_runs_in_a_push_and_a_merge_queue_group_whatever_the_change(self):
         """A push that no merge queue run checked and a merge queue group start every slow job whole (the reach
-        step's fast filter; Dispatch issue OSSV-737, R6): every leg of each file of pr.yml's farm suites table,
+        step's fast filter; Dispatch issue OSSV-737, R6): every leg of each file of pr.yml's cluster suites table,
         whatever the change, one that no suite reads among them, and the stream tools' jobs with them.  A step that
         still routed the legs by the files each suite reads runs none for dev/stream/bin/ossv-say or CHANGELOG.md, and
-        fails here."""
-        legs = self.farm_legs()
-        self.assertEqual(sorted(legs), ["test_ossv_job_farm.py", "test_ossv_lean_build.py", "test_ossv_n6.py"])
+        two of the files for dev/stream's copy of the fork pin, which the build-cluster runner's and the N6
+        driver's tests read as data (tools/oft/tests/test_fork_pin.py holds it equal to the record of the fork build):
+        it fails here."""
+        legs = self.cluster_legs()
         for event in ("push", "merge_group"):
-            for rel in ("dev/stream/bin/test_ossv_n6.py", "dev/stream/bin/ossv-say", "CHANGELOG.md"):
+            for rel in ("dev/stream/bin/test_ossv_n6.py", "dev/stream/bin/ossv-say", "CHANGELOG.md",
+                        "dev/stream/bin/testdata/fork-pin-images.yaml"):
                 with self.subTest(event=event, path=rel):
-                    farm, got, stream, output = self.farm_answer(event, {rel: "# changed\n"})
-                    self.assertEqual((farm, got, stream), ("true", legs, "true"), output)
+                    cluster, got, stream, output = self.cluster_answer(event, {rel: "# changed\n"})
+                    self.assertEqual((cluster, got, stream), ("true", legs, "true"), output)
                     for file, count in legs.items():
                         self.assertIn("the tests of bin/%s run in %d leg(s)" % (file, count), output)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_farm_suite_whose_file_the_tree_does_not_hold_runs_nothing(self):
+    def test_a_cluster_suite_whose_file_the_tree_does_not_hold_runs_nothing(self):
         """A tree with one file of the table runs that file's legs alone, and a tree with no dev/stream/ (the public
         repository's) runs no leg and no stream tools' job, in a push as in a merge queue group."""
-        legs = self.farm_legs()
-        only_farm = {"dev/stream/bin/test_ossv_job_farm.py": "# its tests\n"}
+        legs = self.cluster_legs()
+        only_cluster = {"dev/stream/bin/test_ossv_job_cluster.py": "# its tests\n"}
         for event in ("push", "merge_group"):
-            with self.subTest(event=event, tree="the farm runner's tests alone"):
-                farm, got, stream, output = self.farm_answer(event, {"CHANGELOG.md": "# changed\n"},
-                                                             tree_files=only_farm)
-                self.assertEqual((farm, got, stream),
-                                 ("true", {"test_ossv_job_farm.py": legs["test_ossv_job_farm.py"]}, "true"), output)
+            with self.subTest(event=event, tree="the build-cluster runner's tests alone"):
+                cluster, got, stream, output = self.cluster_answer(event, {"CHANGELOG.md": "# changed\n"},
+                                                                   tree_files=only_cluster)
+                self.assertEqual((cluster, got, stream),
+                                 ("true", {"test_ossv_job_cluster.py": legs["test_ossv_job_cluster.py"]}, "true"),
+                                 output)
                 self.assertIn("the head tree holds no dev/stream/bin/test_ossv_n6.py: its tests do not run", output)
             with self.subTest(event=event, tree="no dev/stream/"):
-                farm, got, stream, output = self.farm_answer(event, {"CHANGELOG.md": "# changed\n"}, tree_files={})
-                self.assertEqual((farm, got, stream), ("false", {}, "false"), output)
+                cluster, got, stream, output = self.cluster_answer(event, {"CHANGELOG.md": "# changed\n"},
+                                                                   tree_files={})
+                self.assertEqual((cluster, got, stream), ("false", {}, "false"), output)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
-    def test_a_released_tree_runs_no_farm_leg_for_a_change_to_a_file_of_tools_oft(self):
+    def test_a_released_tree_runs_no_cluster_leg_for_a_change_to_a_file_of_tools_oft(self):
         """A release carries no dev/stream/ (release_tree.INTERNAL), and the reach step's legs loop runs no row
-        whose file the tree has not got, so a released tree answers farm_legs=[] and farm_tests=false for a change
+        whose file the tree has not got, so a released tree answers cluster_legs=[] and cluster_tests=false for a change
         to a file of tools/oft -- although a push starts every slow job whole (the fast filter), and a file of
         tools/oft such as lint.py is kept by the release.  A row that reached a tree with no dev/stream/ would ask
         the public plan for the legs of a suite whose file is not there."""
         self.assertIn("dev/stream/", release_tree.INTERNAL)
         rel = "tools/oft/lint.py"
-        released = {path: text for path, text in dict(self.FARM_TREE, **{rel: "# the lint\n"}).items()
+        released = {path: text for path, text in dict(self.CLUSTER_TREE, **{rel: "# the lint\n"}).items()
                     if not any(path.startswith(cut) for cut in release_tree.INTERNAL)}
         self.assertEqual([path for path in released if path.startswith("dev/stream/")], [], released)
         self.assertIn(rel, released)
-        farm, legs, _stream, output = self.farm_answer("push", {rel: "# changed\n"}, tree_files=released)
-        self.assertEqual((farm, legs), ("false", {}), output)
+        cluster, legs, _stream, output = self.cluster_answer("push", {rel: "# changed\n"}, tree_files=released)
+        self.assertEqual((cluster, legs), ("false", {}), output)
         # and no row was judged at all: the step says of each suite whether it runs only where its file is in the
         # tree, so a released tree writes none of those lines
         self.assertNotIn("the tests of bin/", output)
@@ -2705,14 +2727,14 @@ class PlanCase(PreparedTrees):
         held = {"tools/publish/withheld.yaml": "# changed\n"}
         for event in ("push", "merge_group"):
             with self.subTest(event=event, change="a file of tools/publish/ alone"):
-                _farm, _legs, stream, output = self.farm_answer(event, held)
+                _cluster, _legs, stream, output = self.cluster_answer(event, held)
                 self.assertEqual((stream, self.stream_changed), ("true", ""), output)
             with self.subTest(event=event, change="with a path under dev/stream/"):
-                _farm, _legs, stream, output = self.farm_answer(event,
-                                                                dict(held, **{"dev/stream/bin/ossv-say": "# changed\n"}))
+                _cluster, _legs, stream, output = self.cluster_answer(
+                    event, dict(held, **{"dev/stream/bin/ossv-say": "# changed\n"}))
                 self.assertEqual((stream, self.stream_changed), ("true", "dev/stream/bin/ossv-say\n"), output)
             with self.subTest(event=event, change="a tree with no dev/stream/"):
-                _farm, _legs, stream, output = self.farm_answer(event, held, tree_files={})
+                _cluster, _legs, stream, output = self.cluster_answer(event, held, tree_files={})
                 self.assertEqual((stream, self.stream_changed), ("false", None), output)
 
     # A file of the model gateway's formal model, and a stand-in of dev/gateway-model/ci/inputs.ere, the rows that the
@@ -2752,8 +2774,8 @@ class PlanCase(PreparedTrees):
         """gateway-model-group.yml's route job as GitHub runs it in a merge queue group (or under `event`'s name) whose
         head writes `change` (path: text, or None to delete the path) and, with `repin`, moves release.yaml's
         images.<repin> to another digest, over a released tree, the group's base, that holds GATEWAY_TREE (or
-        `tree_files`), the pins of GATEWAY_PINS and, as its pr.yml, FARM_WORKFLOW, or the texts that `tree_files` gives
-        those two paths (None: the released tree holds no such file).  A base that holds a file under
+        `tree_files`), the pins of GATEWAY_PINS and, as its pr.yml, CLUSTER_WORKFLOW, or the texts that `tree_files`
+        gives those two paths (None: the released tree holds no such file).  A base that holds a file under
         dev/gateway-model/ also holds a route script (GATEWAY_ROUTE): the text `script` gives of this repository's, or
         none when `script` is None.  `step_edit` is a control's (old, new) edit of the one step whose run holds old,
         once.  `lost` is a path of the base whose blob the group's remote has lost, so that git cannot fetch it.
@@ -2778,7 +2800,7 @@ class PlanCase(PreparedTrees):
             edited[0]["run"] = edited[0]["run"].replace(*step_edit)
         with open(route, encoding="utf-8") as f:
             script_text = f.read()
-        files = dict({".github/workflows/pr.yml": self.FARM_WORKFLOW, self.GATEWAY_PINS[0]: self.GATEWAY_PINS[1]},
+        files = dict({".github/workflows/pr.yml": self.CLUSTER_WORKFLOW, self.GATEWAY_PINS[0]: self.GATEWAY_PINS[1]},
                      **(self.GATEWAY_TREE if tree_files is None else tree_files))
         if script is not None and any(rel.startswith("dev/gateway-model/") for rel in files):
             files[self.GATEWAY_ROUTE] = script(script_text)
@@ -2882,7 +2904,7 @@ class PlanCase(PreparedTrees):
         self.assertIn("gateway_model: this pull_request run is no merge queue group", output)
         got, output = self.gateway_answer({"toolchain/allowed-axioms.txt": "x\n"}, tree_files={})
         self.assertEqual(got, "false", output)
-        workflow = self.FARM_WORKFLOW + self.GATEWAY_JOB
+        workflow = self.CLUSTER_WORKFLOW + self.GATEWAY_JOB
         other = workflow.replace("  stream_tools:\n    runs-on: ubuntu-24.04\n",
                                  "  stream_tools:\n    runs-on: ubuntu-22.04\n")
         self.assertNotEqual(workflow, other)
@@ -2963,11 +2985,11 @@ class PlanCase(PreparedTrees):
         A change to another job, to required's need of another job, to a comment outside every job, to a comment
         other than a marker line beside marked blocks, to the job that makes a call alone or to a call of another
         repository's workflow does not."""
-        workflow = self.FARM_WORKFLOW
+        workflow = self.CLUSTER_WORKFLOW
         with_job = workflow + self.GATEWAY_JOB
         stream_changed = workflow.replace("  stream_tools:\n    runs-on: ubuntu-24.04\n",
                                           "  stream_tools:\n    runs-on: ubuntu-22.04\n")
-        with_needs = workflow + "  required:\n    needs: [farm_tests, gateway_model]\n"
+        with_needs = workflow + "  required:\n    needs: [cluster_tests, gateway_model]\n"
         with_call = with_job + "  other:\n    uses: ./.github/workflows/other.yml\n"
         with_remote = with_job + "  remote:\n    uses: acme/flows/.github/workflows/x.yml@v1\n"
         # the gateway_model job in a marked block, as this repository's pr.yml holds it, so that the released pr.yml
@@ -2980,10 +3002,10 @@ class PlanCase(PreparedTrees):
                  ("another job", workflow, stream_changed, "false"),
                  ("required's need of the gateway_model job", with_needs,
                   with_needs.replace(", gateway_model]", "]"), "true"),
-                 ("required's need of another job", with_needs, with_needs.replace("[farm_tests, ", "["), "false"),
+                 ("required's need of another job", with_needs, with_needs.replace("[cluster_tests, ", "["), "false"),
                  ("a comment outside every job", workflow,
                   workflow.replace("# the workflow\n", "# the workflow, again\n"), "false"),
-                 ("a base whose pr.yml git cannot read", None, self.FARM_WORKFLOW, "true"),
+                 ("a base whose pr.yml git cannot read", None, self.CLUSTER_WORKFLOW, "true"),
                  ("a call of a workflow the base did not call", with_job, with_call, "true"),
                  ("another job's call", with_call, with_call.replace("other.yml", "else.yml"), "true"),
                  ("the job that makes a call alone", with_call, with_call.replace("  other:\n", "  renamed:\n"),
@@ -3051,7 +3073,8 @@ class PlanCase(PreparedTrees):
             with self.subTest(job=job):
                 self.assertEqual((runs(job, "true"), runs(job, "false")), (True, False))
         changes = (("a file a row matches", {"toolchain/allowed-axioms.txt": "x\n"}, None),
-                   ("the gateway_model job", {".github/workflows/pr.yml": self.FARM_WORKFLOW + self.GATEWAY_JOB}, None),
+                   ("the gateway_model job",
+                    {".github/workflows/pr.yml": self.CLUSTER_WORKFLOW + self.GATEWAY_JOB}, None),
                    ("the checker image", {}, "checker"))
         for event in ("merge_group", "push", "pull_request"):
             for name, change, repin in changes:
@@ -3233,30 +3256,30 @@ class PlanCase(PreparedTrees):
         check, and they fail on the paths they do not find (base/dev/stream/bin, dev/stream/tests/run_outside_tests.py,
         head/dev/stream).  So the reach step reads the base's tree with git ls-tree, as plan-elsewhere.sh reads its
         table, and that rule decides first, before a whole run and FAST_FILTER do (Dispatch issue OSSV-737).  A push
-        starts every slow job whole where the tree holds dev/stream/: the four stream jobs and every farm leg.  The same
-        change in a tree without dev/stream/ runs none of them: the step writes stream_tools=false and
+        starts every slow job whole where the tree holds dev/stream/: the four stream jobs and every cluster leg.  The
+        same change in a tree without dev/stream/ runs none of them: the step writes stream_tools=false and
         stream_fast=false and no stream-changed.txt, and `required` reads each stream job as skipped.  The file is
         tools/oft/migration-pin.yaml, which the pull request of a release cut empties (Dispatch issue OSSV-838).  A
         change that removes dev/stream/ from a base that lists it runs the stream jobs, as it did before the step read a
         tree: the head's tree alone would skip them, and `required` would pass (the reviewer's second pre-review of
         OSSV-838, N1)."""
         change = {"tools/oft/migration-pin.yaml": "schema: oss-fuzz-theorems/migration-pin/1\ndigest: ''\n"}
-        every = self.farm_legs()
-        farm, legs, stream, output = self.farm_answer("push", change)
-        self.assertEqual((farm, legs, stream, self.stream_fast), ("true", every, "true", "true"), output)
+        every = self.cluster_legs()
+        cluster, legs, stream, output = self.cluster_answer("push", change)
+        self.assertEqual((cluster, legs, stream, self.stream_fast), ("true", every, "true", "true"), output)
         self.assertEqual(self.stream_changed, "", output)
-        # FARM_TREE is all dev/stream/ (#2869's farm rows name no other path), so the tree without it is empty, as
-        # test_a_farm_suite_whose_file_the_tree_does_not_hold_runs_nothing builds the public repository's
-        self.assertEqual([rel for rel in self.FARM_TREE if not rel.startswith("dev/stream/")], [])
+        # CLUSTER_TREE is all dev/stream/ (#2869's cluster rows name no other path), so the tree without it is empty, as
+        # test_a_cluster_suite_whose_file_the_tree_does_not_hold_runs_nothing builds the public repository's
+        self.assertEqual([rel for rel in self.CLUSTER_TREE if not rel.startswith("dev/stream/")], [])
         without = {}
-        farm, legs, stream, output = self.farm_answer("push", change, tree_files=without)
-        self.assertEqual((farm, legs, stream, self.stream_fast), ("false", {}, "false", "false"), output)
+        cluster, legs, stream, output = self.cluster_answer("push", change, tree_files=without)
+        self.assertEqual((cluster, legs, stream, self.stream_fast), ("false", {}, "false", "false"), output)
         self.assertIsNone(self.stream_changed, output)
         self.assertIn("the base's tree lists no dev/stream/ (a release's tree): the stream tools check does not run",
                       output)
-        removed = {rel: None for rel in self.FARM_TREE if rel.startswith("dev/stream/")}
-        farm, legs, stream, output = self.farm_answer("push", removed)
-        self.assertEqual((farm, legs, stream, self.stream_fast), ("false", {}, "true", "true"), output)
+        removed = {rel: None for rel in self.CLUSTER_TREE if rel.startswith("dev/stream/")}
+        cluster, legs, stream, output = self.cluster_answer("push", removed)
+        self.assertEqual((cluster, legs, stream, self.stream_fast), ("false", {}, "true", "true"), output)
         self.assertEqual(sorted(self.stream_changed.splitlines()), sorted(removed), output)
 
     @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
@@ -4172,10 +4195,10 @@ class PlanUnreadLegsWide(PlanCase, unittest.TestCase):
     """The unread-tables legs pr.yml's reach step packs for a change that touches thousands of fuzz targets."""
 
 
-@runs("test_every_farm_leg_runs_in_a_push_and_a_merge_queue_group_whatever_the_change",
-      "test_a_farm_suite_whose_file_the_tree_does_not_hold_runs_nothing")
-class PlanFarm(PlanCase, unittest.TestCase):
-    """The farm suites of pr.yml's reach step: every leg of each file of its table, in a push and a merge queue group
+@runs("test_every_cluster_leg_runs_in_a_push_and_a_merge_queue_group_whatever_the_change",
+      "test_a_cluster_suite_whose_file_the_tree_does_not_hold_runs_nothing")
+class PlanCluster(PlanCase, unittest.TestCase):
+    """The cluster suites of pr.yml's reach step: every leg of each file of its table, in a push and a merge queue group
     whatever the change, and the legs of a tree that holds one file of the table, or none."""
 
 
@@ -4271,8 +4294,8 @@ class PlanDeferred(unittest.TestCase):
     (plan.CORPUS_BEFORE_JOB), is not checked and is in no job; every other part is checked as it would be."""
 
     RUN = "qc-test-r1"
-    # the job of each row of RUN: a build-cluster run, farm/<run>, as the table's writer names one
-    JOB = "farm/20261120t092614z-64cf2f"
+    # the job of each row of RUN: a build-cluster run, cluster/<run>, as the table's writer names one
+    JOB = "cluster/20261120t092614z-64cf2f"
     # the rows the table held when the corpus_rows job came, which that job never recomputed
     BEFORE = (("old/fuzz_old", "d" * 64, "pass"),)
 
@@ -4571,16 +4594,19 @@ class PlanDeferred(unittest.TestCase):
         self.assertOnlyTheCommitDefers(runs, run_commits)
 
     def test_a_pass_row_whose_job_is_no_build_cluster_run_is_checked(self):
-        """A part is deferred only on a `pass` row of a build-cluster run, whose job is `farm/<run>` (pack.FARM_RUN):
-        the check-of-record tool reads a row's check of record from no other, and the table's writer refuses any other.
+        """A part is deferred only on a `pass` row of a build-cluster run, whose job is `cluster/<run>`, or the build
+        cluster's old word and its run in a row recorded before the rename (pack.RUN_ID): the check-of-record tool reads
+        a row's check of record from no other, and the table's writer refuses any other.
         A `pass` row at the part's own key, after the rows from before the corpus_rows job, at the full id of a commit
         of the repository, whose job is `-` (the writer's job of a not-attempted row), an empty cell, a run name that is
-        not one (`farm/latest`), a run with more after it, or a job of another service, leaves the part checked, and
-        oft plan names that job.  A row with no job cell is no row: pack.table_lines refuses the table, which defers
-        nothing.  The control: the build-cluster run defers the part."""
-        jobs = {"`-`": "-", "an empty cell": "", "farm/latest": "farm/latest", "a run with more after it":
-                self.JOB + "/x", "a job of another service": "gha/" + self.JOB[len("farm/"):],
-                "control: the build-cluster run": self.JOB}
+        not one (`cluster/latest`), a run with more after it, or a job of another service (`gha/<run>`, the run's own
+        stamp under another word), leaves the part checked, and oft plan names that job.  A row with no job cell is no
+        row: pack.table_lines refuses the table, which defers nothing.  The controls: the build-cluster run defers the
+        part under either prefix."""
+        jobs = {"`-`": "-", "an empty cell": "", "cluster/latest": "cluster/latest", "a run with more after it":
+                self.JOB + "/x", "a job of another service": "gha/" + self.JOB[len("cluster/"):],
+                "control: the build-cluster run": self.JOB,
+                "control: the run recorded under the old word": pack.OLD_PREFIX + self.JOB[len("cluster"):]}
         with tree() as t, tempfile.TemporaryDirectory() as d:
             head = repo(t)
             key = self.builds(Plan.plan(self, t, change=head))[UNIT]["key"]
@@ -4773,7 +4799,7 @@ class LayoutWorkflows(PreparedTrees, unittest.TestCase):
     # and what those call: the parse of the workflows (workflow_with_scripts), and this tools/ for the steps with its
     # bytecode cache (scratch)
     workflow_doc = PlanCase.workflow_doc
-    tools_at, child_env = PlanCase.tools_at, PlanCase.child_env
+    tools_at, child_env, plan_trees = PlanCase.tools_at, PlanCase.child_env, PlanCase.plan_trees
 
     def work_step(self, t, d, base):
         """pr.yml's check-job step 'statements from the base; proofs, counterexamples and findings from this change',
@@ -4820,8 +4846,7 @@ class LayoutWorkflows(PreparedTrees, unittest.TestCase):
             planned = os.path.join(d, "plan")
             os.mkdir(planned)
             self.workflow(t, planned)
-            os.makedirs(os.path.join(planned, "base"))
-            os.symlink(TOOLS, os.path.join(planned, "base", "tools"))
+            self.plan_trees(planned, base)
             got, output = self.run_step(planned, "pr.yml", planned, KIND="maintainer", BASE=base, ROUTED="true")
             self.assertEqual([(r["unit"], r["part"], r["why"]) for r in got["parts"] if r["check"]],
                              [(UNIT, "build", "changed: proofs")], output)
@@ -5034,7 +5059,7 @@ class VmEvidence(unittest.TestCase):
     def test_a_counterexamples_part_carries_its_own_evidence_line(self):
         """OSSV-373: the eight FFmpeg decoder targets of OSSV-367 are planned [build,
         counterexamples].  Until 2026-11-11 a plan with such a part left the group its checks whatever the
-        marker said, and #2479's queue check was refused after 41,043 s and 2,042 farm jobs.  Each planned part
+        marker said, and #2479's queue check was refused after 41,043 s and 2,042 build-cluster jobs.  Each planned part
         now carries a line of its own, and both must match."""
         a = self.comp(self.UNIT_WITH_COUNTEREXAMPLES)
         cx = self.comp(self.UNIT_WITH_COUNTEREXAMPLES, part="counterexamples")
@@ -5064,7 +5089,7 @@ class VmEvidence(unittest.TestCase):
 
     def test_the_checker_the_marker_names_is_the_one_the_tree_holds(self):
         """A key says nothing about the tools that computed it: on 2026-11-06 a lane posted markers whose keys
-        were computed with main's tools while its farm runs had executed the pull request heads' older tools,
+        were computed with main's tools while its build-cluster runs had executed the pull request heads' older tools,
         from before #2109 moved keys.checker, and the keys matched although no run had used main's checker.  So
         the marker names the checker its run used, and the group compares it with its own tree's (the OSS Verify
         lead, 2026-11-06 18:10Z)."""
@@ -5114,8 +5139,9 @@ class VmEvidence(unittest.TestCase):
                 self.assertIn("is not one unit and one key", why)
 
     def test_ruling_16_lets_the_checker_differ_between_exactly_those_two_ids(self):
-        """Until the VM corpus run N6 passes: a key recorded under main's checker at 87c4b944683b and this group's
-        under its checker at dd31239f2de differ in that component alone, and the group still skips."""
+        """Until the VM corpus run N6 passes: a key recorded under main's checker at pull request 449's merge and this
+        group's under its checker, main's at pull request 549's commit, differ in that component alone, and the group
+        still skips."""
         old, new = plan.ONLY_CHECKER
         a = self.comp("zlib/checksum_fuzzer")
         ok, why = self.keys_of([self.part(a)], [self.line(self.comp(a["unit"], checker=old))])
@@ -5230,14 +5256,26 @@ class VmEvidence(unittest.TestCase):
         self.assertNotEqual(keys.key_of(pre), keys.key_of(a))
 
     def test_the_two_checker_ids_are_the_ones_main_had(self):
-        """keys.checker of main at 87c4b944683b, under which the VM checks of record ran, and at dd31239f2de, the
-        base this change was written on; the pair goes when N6 passes.  Skipped in a clone that has neither commit
-        (the runner image's tools/oft, a shallow checkout)."""
-        for commit, want in zip(("87c4b944683b", "dd31239f2de"), plan.ONLY_CHECKER):
-            with self.subTest(commit=commit):
+        """keys.checker of main at pull request 449's merge (2026-10-31), under which the VM checks of record ran,
+        and at pull request 549's commit (2026-11-01), the base this change was written on: the commits RULING_16_OLD
+        and RULING_16_NEW of TEST_COMMITS.  The pair goes when N6 passes.  Skipped where that file is absent (a
+        released tree, which the cut leaves without dev/stream/; the runner image's tools/oft) and in a clone that has
+        neither commit (a shallow checkout)."""
+        if not os.path.isfile(TEST_COMMITS):
+            self.skipTest("%s is not here, and it alone names the two commits" % TEST_COMMITS)
+        ids = {}
+        with open(TEST_COMMITS, encoding="utf-8") as f:
+            for line in f:
+                name, eq, value = line.strip().partition("=")
+                if eq and not name.startswith("#"):
+                    ids[name] = value
+        for name, want in zip(("RULING_16_OLD", "RULING_16_NEW"), plan.ONLY_CHECKER):
+            with self.subTest(commit=name):
+                self.assertIn(name, ids, "%s names no %s" % (TEST_COMMITS, name))
+                commit = ids[name]
                 if subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet", commit + "^{commit}"],
                                   capture_output=True).returncode != 0:
-                    self.skipTest("%s is not in this clone" % commit)
+                    self.skipTest("%s (%s) is not in this clone" % (name, commit))
                 self.assertEqual(keys.checker(REPO, commit), want)
 
 
@@ -5475,3 +5513,20 @@ class VmEvidenceUnits(unittest.TestCase):
                                             "16's checker pair: %s; 1 by ruling 20's pre-train tree: zlib/api-driver"
                          % UNIT)
         self.assertEqual(ruled(got["parts_line"]), {UNIT, "zlib/api-driver"})
+
+
+class LpsImpactIsNotTheChecker(unittest.TestCase):
+    def test_the_lps_impact_tool_is_not_the_checker(self):
+        """tools/oft/lps_impact.py is run by hand on a clone, and starts a container that runs `python3 -m oft.check`
+        in an image of its own, so no check loads it (keys.NOT_THE_CHECKER): a fix to it leaves keys.checker as it was
+        and re-checks no fuzz target.  A change to a file of the checker still moves the key."""
+        self.assertTrue(keys.not_the_checker("tools/oft/lps_impact.py"))
+        with tree() as t:
+            t.write("tools/oft/lps_impact.py", "impact\n")
+            first = repo(t)
+            t.write("tools/oft/lps_impact.py", "impact, with a fix\n")
+            second = commit(t)
+            self.assertEqual(keys.checker(t.root, first), keys.checker(t.root, second))
+            t.write("tools/oft/check.py", "check, with a fix\n")
+            third = commit(t)
+            self.assertNotEqual(keys.checker(t.root, first), keys.checker(t.root, third))

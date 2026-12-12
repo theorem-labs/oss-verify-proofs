@@ -14,6 +14,13 @@ def parse(*argv):
 
 
 class Timeout(unittest.TestCase):
+    def test_the_default_holds_the_slowest_measured_run_three_times_over(self):
+        """A run past the limit is refused, the record not reproduced, and CI's `oft check` names no --timeout, so the
+        default is the limit every CI run gets. It holds the slowest counterexample run measured, 535 s (ffmpeg SIPR's
+        .asan and .asan-ubsan, public run 42228615142), three times over, or a correct counterexample fails on a slow
+        runner and passes on a fast one. Restored from #3552's deleted test of this name, cut to its floor."""
+        self.assertGreaterEqual(check.RUN_TIMEOUT_SECONDS, 3 * 535)
+
     def test_the_cli_default_is_the_constant(self):
         self.assertEqual(parse().timeout, check.RUN_TIMEOUT_SECONDS)
 

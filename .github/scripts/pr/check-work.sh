@@ -1,3 +1,11 @@
+# The base checks both committed input sets before the overlay can treat an omission as a deletion. It narrows by
+# the interface this script needs, named here: a guard that implements another, or answers anything but true, stops.
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 base/tools/publish/pr_checkout.py route
+fi
 # the commits whose statement files the check compiles, read before any tool runs (statements_committed)
 echo "base_sha=$(git -C base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 echo "head_sha=$(git -C head rev-parse HEAD)" >> "$GITHUB_OUTPUT"

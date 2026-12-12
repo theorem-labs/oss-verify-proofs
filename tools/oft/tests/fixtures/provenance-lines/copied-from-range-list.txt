@@ -1,0 +1,2 @@
+# source: projects/curl/fuzz_bufq/proofs/lib/BudgetWit/AW/AD1x_fp_w.v, line 3 | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E 'from [^ ]+\.v:[0-9]+-[0-9]+,' BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+(* Modified by Theorem Labs, 2026-10: new file holding text copied from A/AD1x.v:19-27, A/AD28.v:28-185 and

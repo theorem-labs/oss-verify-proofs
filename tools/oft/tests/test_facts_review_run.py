@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 from oft import yamlio
-from oft.tests.helpers import REPO, add_git_config, child_environment
+from oft.tests.helpers import REPO, add_git_config, child_environment, gh_value
 from oft.tests.test_facts_review_gate import API, FAKE_GH, GATHER, HAVE_WORKFLOW, NO_WORKFLOW, WORKFLOW
 
 RUN = os.path.join(REPO, "tools", "oft", "ci", "facts-review-run")
@@ -44,12 +44,21 @@ exit "$(cat "$status")"
 """
 MAX_TURNS = {"type": "result", "subtype": "error_max_turns", "is_error": True, "num_turns": 201,
              "duration_ms": 845123}
-MAX_TURNS_WHY = ("the review agent ended with exit status 1, error_max_turns after 201 turns and 845 seconds, "
-                 "and wrote no review (an error result)")
+# The result's kind is the agent's identifier, named as one: error_max_turns is no outcome of its own (OSSV-612 check
+# a9, reader 6, R7).
+MAX_TURNS_WHY = ("the review agent ended with exit status 1 after 201 turns and 845 seconds, with a result of the kind "
+                 "error_max_turns, and wrote no review (an error result)")
+# failure.txt after 3 tries with no review: it counts the tries, and tries.txt, which the comment and the summary show
+# after it, says how each one ended.
+ENDED = "the review agent ended 3 tries without a review"
 # A record of what answered, as facts-review-served writes it, that its check passes, and the line the check prints.
 SERVED_OK = ("asked anthropic/claude-opus-5-5\nendpoint api.anthropic.com\nusage firstParty/claude-opus-5-5\n"
              "firstParty/claude-opus-5-5 3\n")
 ANSWERED_OK = "firstParty/claude-opus-5-5 (3 turns)"
+# The line of failure.txt for a review that is not published: why alone, since the comment says first that there is no
+# review. Active, and 23 words (OSSV-612 check a9, reader 6, R5).
+NOT_PUBLISHED = ("the record of what answered the review does not show that only the provider and model that the "
+                 "review asked for answered it")
 
 
 def write(path, text, mode=None):
@@ -112,7 +121,9 @@ class RunTest(unittest.TestCase):
     def test_a_turn_limit_says_so(self):
         rc, _, err, why = self.run_review(MAX_TURNS, 1)
         self.assertEqual(rc, 1, err)
-        self.assertEqual(why, MAX_TURNS_WHY + ", on try 3 of 3\n")
+        # failure.txt counts the tries, and the list of tries, which the comment and the summary show after it, says
+        # how each one ended (OSSV-612 check a9, reader 5, item 7).
+        self.assertEqual(why, "the review agent ended 3 tries without a review\n")
         for n in (1, 2, 3):
             self.assertIn("facts-review-run: " + MAX_TURNS_WHY + " (try %d)" % n, err)
         self.assertEqual(self.calls, 3)
@@ -135,7 +146,7 @@ class RunTest(unittest.TestCase):
         died = r"try [12] of 3, the review agent ended with exit status 1 after \d+ seconds, and wrote no review"
         self.assertRegex(self.tries()[0], died)
         self.assertRegex(self.tries()[1], died)
-        self.assertEqual(self.tries()[2], "try 3 of 3, a review, success after 103 turns and 592 seconds")
+        self.assertEqual(self.tries()[2], "try 3 of 3, wrote a review after 103 turns and 592 seconds")
         self.run_review(None, 1, (None, 1), (None, 1), (review, 0))
         self.assertEqual(self.calls, 3, "a fourth try")
 
@@ -148,8 +159,8 @@ class RunTest(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.assertIsNone(why)
         self.assertEqual(self.calls, 2)
-        self.assertIn("error_during_execution after 201 turns and 845 seconds, and wrote no review (an error result) "
-                      "(try 1): the stream ended", err)
+        self.assertIn("after 201 turns and 845 seconds, with a result of the kind error_during_execution, and wrote no "
+                      "review (an error result) (try 1): the stream ended", err)
         with open(os.path.join(self.dir, ".review", "comment.md")) as f:
             self.assertEqual(f.read(), "No findings.\n")
         self.assertIn("success after 56 turns and 276 seconds (try 2)", out)
@@ -158,25 +169,29 @@ class RunTest(unittest.TestCase):
         rc, _, err, why = self.run_review(None, 124)
         self.assertEqual(rc, 1, err)
         self.assertEqual(self.calls, 1)
-        self.assertEqual(why, "the review agent ended with exit status 124, stopped at its 45-minute limit, "
-                              "and wrote no review (output that is not one JSON object), on try 1 of 3\n")
+        self.assertEqual(why, "the review agent ended 1 try without a review\n")
+        self.assertEqual(self.tries(), ["try 1 of 3, the review agent ended with exit status 124, stopped at its "
+                                        "45-minute limit, and wrote no review (output that is not one JSON object)"])
 
     def test_a_failed_model_call_puts_its_message_in_the_log_only(self):
         api_error = dict(MAX_TURNS, subtype="success", result="API Error: 529 Overloaded\n::error::not a command")
         rc, _, err, why = self.run_review(api_error, 1)
         self.assertEqual(rc, 1, err)
         self.assertIn("API Error: 529 Overloaded ::error::not a command", err)
-        self.assertEqual(why, "the review agent ended with exit status 1, success after 201 turns and 845 seconds, "
-                              "and wrote no review (an error result), on try 3 of 3\n")
+        self.assertEqual(why, "the review agent ended 3 tries without a review\n")
+        self.assertEqual(self.tries()[-1], "try 3 of 3, the review agent ended with exit status 1 after 201 turns and "
+                                           "845 seconds, with a result of the kind success, and wrote no review (an "
+                                           "error result)")
 
     def test_an_agent_that_wrote_nothing_says_so(self):
         for result in (None, json.dumps({"subtype": "Bad Kind!", "num_turns": "x"})):
             with self.subTest(result=result):
                 rc, _, err, why = self.run_review(result, 1)
                 self.assertEqual(rc, 1, err)
-                self.assertRegex(why, r"^the review agent ended with exit status 1 after \d+ seconds, "
-                                      r"and wrote no review \((output that is not (one )?JSON( object)?|an error "
-                                      r"result)\), on try 3 of 3\n$")
+                self.assertEqual(why, "the review agent ended 3 tries without a review\n")
+                self.assertRegex(self.tries()[-1], r"^try 3 of 3, the review agent ended with exit status 1 after \d+ "
+                                                   r"seconds, and wrote no review \((output that is not (one )?JSON( "
+                                                   r"object)?|an error result)\)$")
                 self.assertIn("bytes in .review/review.json", err)
 
     def test_a_stream_line_that_is_no_event_is_not_published_or_tried_again(self):
@@ -187,12 +202,11 @@ class RunTest(unittest.TestCase):
                 rc, _, err, why = self.run_review(result, 1)
                 self.assertEqual(rc, 4, err)
                 self.assertEqual(self.calls, 1)
-                self.assertEqual(why, "the review is not published, as the provider or model that answered it is not "
-                                      "the one asked for or is not shown\n")
+                self.assertEqual(why, NOT_PUBLISHED + "\n")
                 self.assertIn("facts-review-run: the review is not published: ", err)
                 self.assertIn("of its stream is not", err)
-                self.assertEqual(self.tries()[-1], "try 1 of 3, not published, as the provider or model that answered "
-                                                   "it is not the one asked for or is not shown")
+                # The reason is failure.txt's (why, above), which the comment and the summary show before this line.
+                self.assertEqual(self.tries()[-1], "try 1 of 3, not posted")
 
     def test_another_provider_for_a_try_that_also_failed_is_not_published_or_tried_again(self):
         """The agent failed by itself (exit 1), and its record names another provider: not published, not tried
@@ -203,32 +217,45 @@ class RunTest(unittest.TestCase):
         self.assertEqual(rc, 4, err)
         self.assertEqual(self.calls, 1)
         self.assertIn("but bedrock/claude-opus-5-5 (1 turn) answered", err)
-        self.assertEqual(why, "the review is not published, as the provider or model that answered it is not the one "
-                              "asked for or is not shown\n")
+        self.assertEqual(why, NOT_PUBLISHED + "\n")
 
     def test_an_error_result_fails_whatever_the_exit_status(self):
         rc, _, err, why = self.run_review(dict(MAX_TURNS, subtype="error_during_execution",
                                                errors=["the stream ended"]), 0)
         self.assertEqual(rc, 1, err)
         self.assertIn("the stream ended", err)
-        self.assertIn("exit status 0, error_during_execution after 201 turns", why)
+        self.assertEqual(why, "the review agent ended 3 tries without a review\n")
+        self.assertIn("exit status 0 after 201 turns and 845 seconds, with a result of the kind error_during_execution",
+                      self.tries()[-1])
 
     def test_a_try_that_exits_0_without_a_review_says_why(self):
         """A start that failed exits 0 with a success result (a turn_setup_failed shape), and a result can be
-        blank: the line names the terminal reason and which check refused it, in this script's words."""
+        blank: the line names the terminal reason and which check refused it, in this script's words. The result's
+        kind and the terminal reason are named as what they are, so success is not read as the try's outcome
+        (OSSV-612 check a9, reader 6, R7)."""
         setup = {"type": "result", "subtype": "success", "is_error": False, "terminal_reason": "turn_setup_failed",
                  "num_turns": 1, "duration_ms": 2000, "result": "API Error: no turn ::error::x"}
         rc, _, err, why = self.run_review(setup, 0)
         self.assertEqual(rc, 1, err)
-        self.assertEqual(why, "the review agent ended with exit status 0, success after 1 turns and 2 seconds, "
-                              "terminal reason turn_setup_failed, and wrote no review (a run that did not reach its "
-                              "end), on try 3 of 3\n")
+        self.assertEqual(why, "the review agent ended 3 tries without a review\n")
+        # One turn is counted in the singular (OSSV-612 check a9, reader 3).
+        self.assertEqual(self.tries()[-1], "try 3 of 3, the review agent ended with exit status 0 after 1 turn and 2 "
+                                           "seconds, with a result of the kind success and the terminal reason "
+                                           "turn_setup_failed, and wrote no review (a run that did not reach its end)")
         blank = {"type": "result", "subtype": "success", "is_error": False, "num_turns": 9, "duration_ms": 9000,
                  "result": " 1 2 "}
         rc, _, err, why = self.run_review(blank, 0)
-        self.assertEqual(rc, 1, err)
-        self.assertEqual(why, "the review agent ended with exit status 0, success after 9 turns and 9 seconds, "
-                              "and wrote no review (a result with no words in it), on try 3 of 3\n")
+        self.assertEqual((rc, why), (1, "the review agent ended 3 tries without a review\n"), err)
+        self.assertEqual(self.tries()[-1], "try 3 of 3, the review agent ended with exit status 0 after 9 turns and 9 "
+                                           "seconds, with a result of the kind success, and wrote no review (a result "
+                                           "with no words in it)")
+        # A result that gives a terminal reason and no kind: the time this script measured, and the reason named.
+        unnamed = {"type": "result", "is_error": True, "terminal_reason": "max_turns"}
+        rc, _, err, why = self.run_review(unnamed, 1)
+        self.assertEqual((rc, why), (1, "the review agent ended 3 tries without a review\n"), err)
+        self.assertRegex(self.tries()[-1], r"^try 3 of 3, the review agent ended with exit status 1 after \d+ seconds, "
+                                           r"with the terminal reason max_turns, and wrote no review \(an error "
+                                           r"result\)$")
 
     def test_a_review_writes_the_comment(self):
         rc, out, err, why = self.run_review({"type": "result", "subtype": "success", "is_error": False,
@@ -294,10 +321,10 @@ class FailureStepTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("openssl"), "openssl is not installed")
     def test_the_review_step_shows_the_cause_and_passes_it_on(self):
-        rc, out, output = self.review_step(MAX_TURNS_WHY)
+        rc, out, output = self.review_step(ENDED)
         self.assertEqual(rc, 1, out)
-        self.assertIn("::error::the facts review did not finish: " + MAX_TURNS_WHY + "\n", out)
-        self.assertEqual(output, "failure=" + MAX_TURNS_WHY + "\n")
+        self.assertIn("::error::the facts review did not finish: " + ENDED + "\n", out)
+        self.assertEqual(output, "failure=" + ENDED + "\n")
 
     def session_step(self, script):
         """The review step over a stand-in facts-review-run `script`, with REVIEW_SESSION set."""
@@ -314,17 +341,18 @@ class FailureStepTest(unittest.TestCase):
         session = os.path.join(self.dir, "review-session")
         rc, out, output = self.session_step(f"echo id=x > {session}/session\necho review > .review/comment.md")
         self.assertEqual(rc, 0, out)
-        self.assertTrue(output.startswith("session=kept\ncomment<<review-"), output)
+        self.assertEqual(output, "session=kept\n")
         rc, out, output = self.session_step(f"echo id=x > {session}/session\nexit 2")
         self.assertEqual(rc, 2, out)
-        self.assertEqual(output, "failure=facts-review-run ended with exit status 2\n")
+        self.assertEqual(output, "failure=the review step ended with exit status 2\n")
 
     def test_only_the_keep_job_writes_the_cache(self):
         """A pull_request_target run has read-only cache access unless a job declares a mode that writes. The job that
         reads the pull request must not: only a job with no permissions, no checkout and no script, whose steps are
         the artifact download and the cache save, writes, and only after a review that kept its conversation."""
         self.assertEqual(self.jobs["review"]["cache-mode"], "read")
-        upload = next(s for s in self.jobs["review"]["steps"] if s.get("uses", "").startswith("actions/upload-"))
+        upload = next(s for s in self.jobs["review"]["steps"] if s.get("uses", "").startswith("actions/upload-")
+                      and s["with"]["name"].startswith("review-session-"))
         self.assertEqual(upload["if"], "${{ !cancelled() && steps.review.outputs.session == 'kept' }}")
         self.assertEqual(self.jobs["review"]["outputs"]["session"], "${{ steps.review.outputs.session }}")
         keep = self.jobs["keep"]
@@ -360,7 +388,7 @@ class FailureStepTest(unittest.TestCase):
             with self.subTest(text=text):
                 rc, out, output = self.review_step(text)
                 self.assertEqual(rc, 1, out)
-                self.assertEqual(output, "failure=" + (shown or "facts-review-run ended with exit status 1") + "\n")
+                self.assertEqual(output, "failure=" + (shown or "the review step ended with exit status 1") + "\n")
 
     def plain_words(self, line):
         """The review step's filter for a line it lets through to the comment, over a line another step writes: the
@@ -369,57 +397,92 @@ class FailureStepTest(unittest.TestCase):
         self.assertTrue(failure_line(step["run"]).fullmatch(line), line)
 
     def test_a_step_that_writes_no_cause_still_leaves_one(self):
-        """A failure in the checkout, the dependencies, the agent's tool or the identity token: neither gather nor
-        the review step writes a line, so the last step of the job writes one that sends the reader to the log."""
-        rc, out, output = self.run_step("review", "why", {})
-        self.assertEqual(rc, 0, out)
-        line = output.split("=", 1)[1].rstrip("\n")
-        self.assertEqual(output, "failure=" + line + "\n")
-        self.plain_words(line)
-        # No review ran, so no record: the comment says that nothing shows what answered.
-        self.assertIn(f"against `main`: {line}. What answered it, as the review agent's tool reported it: nothing "
-                      "recorded which provider answered the review: it is not attributable. The maintainers review "
-                      "the facts.", self.comment_body(line, served=""))
-        # A review step that failed and wrote no line was stopped from outside facts-review-run.
-        rc, out, output = self.run_step("review", "why", {"REVIEW_OUTCOME": "failure"})
-        self.assertEqual(rc, 0, out)
-        line = output.split("=", 1)[1].rstrip("\n")
-        self.assertIn("the review step was stopped before it could say why", line)
-        self.plain_words(line)
+        """A failure in the checkout, the dependencies, the agent's tool or an identity token: no step before the
+        trim writes a line, so the last step of the job writes one that says where it was. A review or trim step
+        that failed with no line of its own was stopped from outside its script, such as at its time limit."""
+        lines = []
+        for outcomes in ({}, {"REVIEW_OUTCOME": "failure"}, {"REVIEW_OUTCOME": "success", "TRIM_OUTCOME": "failure"},
+                         {"REVIEW_OUTCOME": "success"}, {"REVIEW_OUTCOME": "success", "TRIM_OUTCOME": "success"}):
+            rc, out, output = self.run_step("review", "why", outcomes)
+            self.assertEqual(rc, 0, out)
+            line = output.split("=", 1)[1].rstrip("\n")
+            self.assertEqual(output, "failure=" + line + "\n")
+            self.plain_words(line)
+            lines.append(line)
+        before, review, trim, after, hand = lines
+        self.assertIn("before the review ran", before)
+        # The review ran when the trim step was stopped: no line says that it did not.
+        self.assertIn("stopped the review step", review)
+        for line in (trim, after, hand):
+            self.assertNotIn("before the review ran", line)
+        self.assertIn("15-minute limit", trim)
+        self.assertIn("comment job", hand)
+        self.assertIn("the sign-in for the step that shortens the review failed, so that step did not run", after)
+        # A step before the review failed, so the review step did not run and the review agent was asked nothing: the
+        # comment names nothing that answered. A review step that ran and left no record says that nothing recorded
+        # which provider answered.
+        body = self.comment_body(before, served="", review_step="skipped")
+        self.assertIn(f"No review of commit aaaaaaaaaaaa against `main` is posted. {before[0].upper()}{before[1:]}. "
+                      "The maintainers review the facts.", body)
+        self.assertNotIn("answered", body)
+        body = self.comment_body(review, served="", review_step="failure")
+        self.assertIn(f"No review of commit aaaaaaaaaaaa against `main` is posted. {review[0].upper()}{review[1:]}. "
+                      "Nothing recorded which provider answered the review: it is not attributable. The maintainers "
+                      "review the facts.", body)
+        self.assertNotIn("reported", body)
 
     def test_the_gather_step_says_it_failed(self):
         write(os.path.join(self.dir, "tools", "oft", "ci", "facts-review-gather"),
               "#!/usr/bin/env bash\nmkdir -p .review\necho M > .review/changed.txt\nexit 2\n", 0o755)
         rc, out, output = self.run_step("review", "gather", {})
         self.assertEqual(rc, 2, out)
-        self.assertEqual(output, "has_facts=true\nfailure=gathering what the review reads ended with exit status 2 "
-                                 "(the log of this job says why)\n")
+        self.assertEqual(output, "has_facts=true\nfailure=the step that gathers what the review reads ended with exit "
+                                 "status 2\n")
         self.plain_words(output.split("failure=", 1)[1].rstrip("\n"))
 
-    def comment_body(self, failure, result="failure", tries="", review="", served=SERVED_OK):
+    def comment_body(self, failure, result="failure", tries="", review="", served=SERVED_OK, no_facts="",
+                     review_step="success"):
         """The comment the comment job's step writes over the comment already there, through a stand-in gh, with the
-        record of what answered that facts-review-served wrote (SERVED_OK: the provider and model asked for)."""
+        record of what answered that facts-review-served wrote (SERVED_OK: the provider and model asked for), and
+        `review`, the trimmed review, where the job's download step puts the review job's file, and the review step's
+        outcome."""
         for name in ("facts-review-comment", "facts-review-served"):
             script = os.path.join(self.dir, "tools", "oft", "ci", name)
             os.makedirs(os.path.dirname(script), exist_ok=True)
             shutil.copy(os.path.join(os.path.dirname(COMMENT), name), script)
+        shortened = os.path.join(self.dir, "shortened", "trimmed.md")
+        if review:
+            write(shortened, review)
+        elif os.path.exists(shortened):
+            os.remove(shortened)
         bin_dir = os.path.join(self.dir, "bin")
         write(os.path.join(bin_dir, "gh"),
               '#!/usr/bin/env bash\ncase " $* " in *" --method PATCH "*) cat > "$FAKE_OUT" ;; *) echo 5 ;; esac\n',
               0o755)
         body = os.path.join(self.dir, "body.json")
         env = {"PATH": bin_dir + os.pathsep + os.environ["PATH"], "FAKE_OUT": body, "REPO": "acme/proofs",
-               "REVIEW": review, "REVIEW_RESULT": result, "NO_FACTS": "", "HAS_FACTS": "true", "HEAD_SHA": "a" * 40,
-               "BASE_REF": "main", "FAILURE": failure, "GH_TOKEN": "x", "TRIES": tries, "SERVED": served}
+               "REVIEW_RESULT": result, "NO_FACTS": no_facts, "HAS_FACTS": "true", "HEAD_SHA": "a" * 40,
+               "BASE_REF": "main", "FAILURE": failure, "GH_TOKEN": "x", "TRIES": tries, "SERVED": served,
+               "REVIEW_STEP": review_step}
         rc, out, _ = self.run_step("comment", None, env, name="post the comment, or update the one already there")
         self.assertEqual(rc, 0, out)
         with open(body) as f:
             return json.load(f)["body"]
 
     def test_the_comment_says_why_there_is_no_review(self):
-        self.assertIn(f"against `main`: {MAX_TURNS_WHY}. What answered it, as the review agent's tool reported it: "
-                      f"{ANSWERED_OK}. The maintainers review the facts.", self.comment_body(MAX_TURNS_WHY))
-        self.assertIn("against `main`: the review job ended with the result failure.", self.comment_body(""))
+        self.assertIn(f"against `main` is posted. {ENDED[0].upper()}{ENDED[1:]}. The review agent's "
+                      f"tool reported that {ANSWERED_OK} answered the review. The maintainers review the facts.",
+                      self.comment_body(ENDED))
+        self.assertIn("against `main` is posted. The review job ended with the result failure.", self.comment_body(""))
+        # A pull request that no longer changes a facts file: the maintainers have no facts to review, and no review
+        # step ran, so nothing answered.
+        body = self.comment_body("", result="success", served="", no_facts="true", review_step="skipped")
+        self.assertIn("is posted. This pull request no longer changes a facts file.", body)
+        self.assertNotIn("maintainers", body)
+        self.assertNotIn("answered", body)
+        # A review job that passed and handed over no review: the comment says so, not that the job failed.
+        body = self.comment_body("", result="success")
+        self.assertIn("is posted. The comment job could not download the shortened review.", body)
 
     def test_the_comment_says_how_each_try_ended(self):
         """A dead try says so on the pull request too, not only in the job summary: with no review, the comment lists
@@ -427,22 +490,22 @@ class FailureStepTest(unittest.TestCase):
         ended. A review on its first try adds nothing, and a line that is not plain words is not shown."""
         died = "the review agent ended with exit status 1 after 498 seconds, and wrote no review"
         tries = ["try %d of 3, %s" % (n, died) for n in (1, 2, 3)]
-        body = self.comment_body(died + ", on try 3 of 3", tries="\n".join(tries + ["::error::not shown"]))
+        body = self.comment_body(ENDED, tries="\n".join(tries + ["::error::not shown"]))
         self.assertTrue(body.endswith("The maintainers review the facts.\n\nHow each try of the review agent ended:\n\n"
                                       + "".join("- %s\n" % t for t in tries)), body)
         self.assertNotIn("::error::", body)
-        posted = "try 2 of 3, a review, success after 103 turns and 592 seconds"
+        posted = "try 2 of 3, wrote a review after 103 turns and 592 seconds"
         body = self.comment_body("", result="success", tries=tries[0] + "\n" + posted, review="No findings.")
-        self.assertIn("<sub>How each try of the review agent ended: %s; %s.</sub>\n\nNo findings.\n" % (tries[0], posted),
+        self.assertIn("<sub>How each try of the review agent ended:</sub>\n\n- %s\n- %s\n\nNo findings.\n" % (tries[0], posted),
                       body)
-        body = self.comment_body("", result="success", tries="try 1 of 3, a review, success after 56 turns and 276 "
+        body = self.comment_body("", result="success", tries="try 1 of 3, wrote a review after 56 turns and 276 "
                                  "seconds", review="No findings.")
         self.assertNotIn("How each try", body)
         # A review that resumed an earlier one says so, and from which commit, even when it came on its first try.
-        resumed = ("try 1 of 3 (resumed from the review of 0123456789ab), a review, success after 9 turns and 80 "
-                   "seconds")
+        resumed = ("try 1 of 3 (looked only at the changes since commit 0123456789ab), wrote a review after 9 turns "
+                   "and 80 seconds")
         body = self.comment_body("", result="success", tries=resumed, review="No findings.")
-        self.assertIn("<sub>How each try of the review agent ended: %s.</sub>\n\nNo findings.\n" % resumed, body)
+        self.assertIn("<sub>How each try of the review agent ended:</sub>\n\n- %s\n\nNo findings.\n" % resumed, body)
 
     def summary(self, failure, status, tries):
         """The job summary the review job's last step writes, given the job's failure line, its status and tries.txt."""
@@ -465,19 +528,19 @@ class FailureStepTest(unittest.TestCase):
         self.assertIn("always()", step["if"])
         died = "the review agent ended with exit status 1 after 498 seconds, and wrote no review"
         tries = ["try %d of 3, %s" % (n, died) for n in (1, 2, 3)]
-        text = self.summary(died + ", on try 3 of 3", "failure", "\n".join(tries + ["::error::not shown"]) + "\n")
-        self.assertEqual(text, "### Facts review\nNo review: %s, on try 3 of 3.\n\n" % died
-                         + "".join("- %s\n" % t for t in tries))
-        posted = "try 1 of 3, a review, success after 103 turns and 592 seconds"
+        text = self.summary(ENDED, "failure", "\n".join(tries + ["::error::not shown"]) + "\n")
+        self.assertEqual(text, "### Facts review\nNo review: %s.\n\n" % ENDED + "".join("- %s\n" % t for t in tries))
+        posted = "try 1 of 3, wrote a review after 103 turns and 592 seconds"
         self.assertEqual(self.summary("", "success", posted + "\n"),
-                         "### Facts review\nA review was written; the comment job posts it on the pull request.\n\n"
+                         "### Facts review\nThe review agent wrote a review. The comment job posts it on the pull "
+                         "request, or says there why it does not.\n\n"
                          "- %s\n" % posted)
         self.assertEqual(self.summary("", "cancelled", ""),
                          "### Facts review\nNo review: the review job ended with the result cancelled.\n")
 
     def test_the_job_summary_step_passes_the_tries_on(self):
         """The same plain lines the summary shows go to the comment job, between a delimiter of the step's own."""
-        posted = "try 2 of 3, a review, success after 103 turns and 592 seconds"
+        posted = "try 2 of 3, wrote a review after 103 turns and 592 seconds"
         died = "try 1 of 3, the review agent ended with exit status 1 after 498 seconds, and wrote no review"
         self.summary("", "success", died + "\n::error::not shown\n" + posted + "\n")
         m = re.fullmatch(r"tries<<(tries-[0-9a-f]{32})\n(.*)\n\1\n", self.last_output, re.S)
@@ -553,6 +616,55 @@ class GatherFetchTest(unittest.TestCase):
                           wanted, "the trace shows the blobs gather fetched")
             self.assertEqual(sorted(p for oid, p in outside.items() if oid in wanted), [],
                              "gather fetched files of the head commit that it does not gather")
+
+
+@unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
+class OutputsReachTheCommentTest(unittest.TestCase):
+    """What a step of the review job writes reaches the comment job's step through the job's outputs, each key
+    evaluated as GitHub evaluates it (helpers.gh_value): the failure cause, whichever of the three steps that can
+    write one wrote it, the number of tries the summary counted, and the record the review step served."""
+
+    def setUp(self):
+        self.jobs = yamlio.load_file(WORKFLOW)["jobs"]
+
+    def comment_env(self, steps, keys=("FAILURE", "TRIES", "SERVED")):
+        """{key: value} of KEYS in the env of the comment job's run steps, when the review job's steps wrote STEPS."""
+        outputs = {k: gh_value(v, {"steps": steps}) for k, v in self.jobs["review"]["outputs"].items()}
+        needs = {"review": {"result": "failure", "outputs": outputs}}
+        env = {}
+        for step in self.jobs["comment"]["steps"]:
+            for k, v in (step.get("env") or {}).items():
+                if k in keys:
+                    env[k] = gh_value(v, {"needs": needs})
+        return env
+
+    def test_a_cause_any_of_the_three_steps_writes_reaches_the_comment(self):
+        for sid in ("review", "gather", "why"):
+            with self.subTest(step=sid):
+                steps = {s: {"outputs": {}} for s in ("review", "gather", "why", "summary")}
+                steps[sid]["outputs"]["failure"] = f"the cause {sid} wrote"
+                self.assertEqual(self.comment_env(steps)["FAILURE"], f"the cause {sid} wrote")
+
+    def test_the_tries_the_summary_counts_reach_the_comment(self):
+        steps = {s: {"outputs": {}} for s in ("review", "gather", "why")}
+        steps["summary"] = {"outputs": {"tries": "3"}}
+        self.assertEqual(self.comment_env(steps)["TRIES"], "3")
+
+    def test_the_record_the_review_step_serves_reaches_the_comment(self):
+        steps = {s: {"outputs": {}} for s in ("gather", "why", "summary")}
+        steps["review"] = {"outputs": {"served": "served-record"}}
+        self.assertEqual(self.comment_env(steps)["SERVED"], "served-record")
+
+    def test_the_why_step_runs_on_a_failure_no_other_step_named_and_reads_the_review_s_outcome(self):
+        why = next(s for s in self.jobs["review"]["steps"] if s.get("id") == "why")
+        cases = [(True, {}, True), (True, {"gather": "no facts file"}, False), (True, {"review": "timed out"}, False),
+                 (False, {}, False)]
+        for failed, causes, runs in cases:
+            with self.subTest(failed=failed, causes=causes):
+                steps = {s: {"outputs": {"failure": causes.get(s, "")}} for s in ("gather", "review")}
+                self.assertEqual(bool(gh_value(why["if"], {"steps": steps}, {"failure": lambda: failed})), runs)
+        steps = {"review": {"outcome": "failure", "outputs": {}}}
+        self.assertEqual(gh_value(why["env"]["REVIEW_OUTCOME"], {"steps": steps}), "failure")
 
 
 if __name__ == "__main__":

@@ -82,7 +82,7 @@ elif [ -n "$read_error" ]; then
 elif [ "$open" = true ]; then
   may_move=true
 else
-  why="it can merge only in an announced re-key window (rule D11); ask the CI/CD lead"
+  why="it can merge only while $window at the base reads open (rule D11)"
 fi
 { echo "from=$from"; echo "to_base=$to_base"; echo "outside=$outside"; echo "may_move=$may_move"
   echo "why=$why"; echo "state=$state"; } >> "$GITHUB_OUTPUT"

@@ -1,11 +1,20 @@
-# The measured proof-check time and memory of each unit with proofs, for `oft plan`'s packing of check jobs: its
-# minutes and its peak memory in GiB (the longest and the largest of its whole-job runs on the release gate, one
-# n2-highmem-32, 32 vCPU, per unit), and `cpus`, the CPUs its check job may give dune on a
-# 16-core 64 GB runner, from outcomes measured there: the column's largest value, 16, is every CPU the runner has
-# (so a larger runner is not held to 16), and fewer only where a check at 16 ran out of memory or swapped. A unit
-# not listed counts as the median of the listed minutes and gets every CPU. The minutes and the peaks are the gate's
-# 32-vCPU numbers; `oft check` prints a `peak memory` line per unit on the runner that ran it, from which the `cpus`
-# column is judged. The table decides only how units are packed into jobs and their CPUs, never what is checked.
+# The measured proof-check time and memory of each unit with proofs, for `oft plan`'s packing of check jobs and for
+# the build cluster's job sizing: `minutes`, `peak_gib` (GiB of 2^30 bytes) and `cpus`. A unit not listed counts as
+# the median of the listed minutes and gets every CPU. The table decides only how units are packed into jobs and
+# their CPUs, never what is checked.
+#   The rows come from two kinds of measurement. Most rows are the release gate's: their minutes and peak are the
+# longest and the largest of the unit's whole-job runs on the release gate, one n2-highmem-32, 32 vCPU, per unit. The
+# later rows are of units with proofs that had no row, and each comes from passing whole-unit runs on the build
+# cluster, as templates/cluster-times.tsv says a run passes. Their `peak_gib` is the largest kernel peak of those runs
+# (the cgroup's own memory.peak, not a peak sampled under gVisor), rounded up to 0.1 GiB. Their `minutes` is the
+# seconds of one of those runs whose check used the job's full width (a CPU peak of 23 or more), divided by 60 and
+# rounded up. The change that added the later rows names each run. The build cluster's job sizing reads the minutes
+# of every row as a 32-vCPU figure (minutes * 60 * 32/n).
+#   `cpus` is the CPUs a check job may give dune on a 16-core 64 GB runner. It is a planning limit, not the width of
+# a measured run. Its largest value, 16, is every CPU the runner has: it sets no limit, so a larger runner is not
+# held to 16. A release gate row has fewer only where a check at 16 ran out of memory or swapped on that runner;
+# `oft check` prints a `peak memory` line per unit on the runner that ran it, from which this is judged. Each later
+# row has 16, so its unit gets every CPU, as a unit with no row does.
 unit	minutes	peak_gib	cpus
 boost-beast/http_request	42	28.9	16
 boost-json/fuzz_parse	26	29.6	16
@@ -36,9 +45,18 @@ leptonica/kernel_fuzzer	39	74.6	16
 leptonica/paintcmap_fuzzer	53	101.5	8
 leptonica/pix1_fuzzer	42	64.2	16
 leptonica/pix_orient_fuzzer	78	30.9	16
+libdiginet/fuzz_codec	83	55.5	16
+libdiginet/fuzz_transport	122	58.0	16
 libpcap/fuzz_pcap	33	28.7	16
+libreac/fuzz_boxreg	91	52.1	16
+libreac/fuzz_ctrl	135	82.2	16
+libreac/fuzz_disco	102	84.2	16
+libreac/fuzz_grant	64	56.3	16
+libreac/fuzz_identity	126	55.7	16
 mbedtls/fuzz_pkcs7	35	31.3	16
 msgpack-c/unpack_pack_fuzzer	90	32.8	16
+omx-clap-core/fuzz_manifest	74	57.5	16
+omx-clap-core/fuzz_preset	161	64.3	16
 openssl/bignum	43	33.0	16
 openssl/bndiv	21	26.1	16
 openssl/ct	34	28.8	16
@@ -46,7 +64,10 @@ openssl/echconfiglist_parser	59	31.3	16
 openssl/hashtable	145	68.1	11
 openssl/pem	31	28.6	16
 openssl/punycode	24	27.2	16
+plugin-hostd/fuzz_command	193	77.9	16
+plugin-hostd/fuzz_reply	88	49.3	16
 pupnp/FuzzHttp	37	40.0	16
+reac-repacer/fuzz_wire	75	39.8	16
 simdjson/fuzz_atpointer	52	28.6	16
 simdjson/fuzz_dump	34	32.0	16
 simdjson/fuzz_dump_raw_tape	41	31.7	16
@@ -63,7 +84,13 @@ spirv-tools/spvtools_binary_parser_fuzzer	34	30.8	16
 tinyobjloader/fuzz_tobj_c	57	31.4	16
 varnish/esi_parse_fuzzer	65	32.2	16
 yajl-ruby/json_fuzzer	33	28.1	16
+zlib/api-driver	141	72.0	16
 zlib/checksum_fuzzer	12	14.1	16
+zlib/compress_fuzzer	99	50.7	16
+zlib/compress_roundtrip_full_fuzzer	250	118.4	16
+zlib/gzio_fuzzer	151	60.3	16
+zlib/sysfail_fuzzer	163	340.7	16
+zlib/zlib_uncompress_fuzzer	92	51.3	16
 zstd/fse_read_ncount	21	27.6	16
 zstd/huf_decompress	34	24.5	16
 zstd/simple_decompress	77	47.8	16

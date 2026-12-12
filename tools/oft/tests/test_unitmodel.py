@@ -198,6 +198,19 @@ class Resolve(unittest.TestCase):
                     OWN_CHECKER.replace("ghcr.io/theorem-labs", "ghcr.io/other")):
             self.assertIsNone(unitmodel.CHECKER_PATTERN.fullmatch(bad), bad)
 
+    def test_the_image_form(self):
+        """IMAGE, the one form of a checker the resolver reads: a name, `@sha256:` and 64 lower-case hex, and nothing
+        else, whatever registry the name is of."""
+        registry = "us-west1-docker.pkg.dev/example-project/checkers/oss-fuzz-theorems-checker@sha256:" + "a" * 64
+        for good in (OWN_CHECKER, DEFAULT_CHECKER, RELEASE["images"]["runner"], registry,
+                     "localhost:5000/c@sha256:" + "b" * 64):
+            self.assertTrue(unitmodel.IMAGE.fullmatch(good), good)
+        for bad in (OWN_CHECKER + "\n", OWN_CHECKER + " ", " " + OWN_CHECKER, OWN_CHECKER + "\r", OWN_CHECKER[:-1],
+                    OWN_CHECKER.upper(), "sha256:" + "5" * 64, "ghcr.io/x:latest", '"%s"' % OWN_CHECKER,
+                    OWN_CHECKER.replace("@", "\n@"), OWN_CHECKER + "\x0c", OWN_CHECKER + "\u2028",
+                    "%s own\naa/h1 %s %s" % (OWN_CHECKER, DEFAULT_COMMIT, OWN_CHECKER)):
+            self.assertIsNone(unitmodel.IMAGE.fullmatch(bad), bad)
+
     def test_a_harness_s_blocks_win_over_its_project_s(self):
         """R1: a harness.yaml that names both blocks gives its unit its own model and checker, whatever its project
         names (pub's own model, none, or no project.yaml at all), and where names that harness.yaml."""
@@ -526,6 +539,28 @@ class Trees(unittest.TestCase):
                 self.assertIs(type(got[path]), unitmodel.GitReadError)
                 self.assertEqual(got[path].where, "%s at %s" % (path, "0" * 40))
 
+    def test_texts_of_a_tree_and_a_path_s_text_in_either_answer(self):
+        """texts_of_tree reads paths of a tree as texts_at reads them at a commit: a file's text, None for a path the
+        tree lacks, and a file that is not UTF-8 refused naming its path.  text_in gives a path's text in either answer,
+        None where it has no file, and raises texts_at's refusal of it."""
+        os.makedirs(os.path.join(self.root, "projects", "cc"))
+        with open(os.path.join(self.root, "projects", "cc", "project.yaml"), "wb") as f:
+            f.write(b"project: cc\xff\n")
+        aa, zz, cc = ("projects/%s/project.yaml" % p for p in ("aa", "zz", "cc"))
+        got = unitmodel.texts_of_tree(self.root, [aa, zz])
+        self.assertEqual(got, {aa: yaml.safe_dump({"project": "aa"}), zz: None})
+        self.assertEqual((unitmodel.text_in(got, aa), unitmodel.text_in(got, zz)), (got[aa], None))
+        with self.assertRaises(unitmodel.UnitModelError) as e:
+            unitmodel.texts_of_tree(self.root, [aa, cc])
+        self.assertEqual(e.exception.where, cc)
+        self.assertTrue(e.exception.why.startswith("cannot be read ('utf-8' codec"), e.exception.why)
+        commit = git_repo(self.root)
+        at = unitmodel.texts_at(self.root, commit, [aa, zz, cc])
+        self.assertEqual((unitmodel.text_in(at, aa), unitmodel.text_in(at, zz)), (got[aa], None))
+        with self.assertRaises(unitmodel.UnitModelError) as e:
+            unitmodel.text_in(at, cc)
+        self.assertIs(e.exception, at[cc])
+
     def test_one_line_per_unit_in_the_order_given(self):
         rc, out, err = self.cli("--root", self.root, "bb/h2", "aa/h1")
         self.assertEqual((rc, err), (0, ""))
@@ -632,6 +667,29 @@ class Trees(unittest.TestCase):
         with self.assertRaises(unitmodel.UnitModelError) as e:
             unitmodel.units_at_commit(self.root, later, ["pub/sib", "pub/own"])
         self.assertEqual(e.exception.where, "%s at %s" % (OWN_YAML, later))
+
+    def test_units_at_a_commit_are_by_default_every_fuzz_target_folder_of_the_commit(self):
+        """units_at_commit with no units gives every fuzz target folder of the commit, sorted, as units_of_tree with no
+        units gives every one of the tree, and as `oft.unitmodel --all` lists them: the answer that
+        tools/publish/plan.py (UNIT_MODELS) reads at a commit.  One more git lists them (an ls-tree -r, _commit_units),
+        before the ls-tree and the cat-file --batch that read them.  The commit's tree is read, never the checkout: a
+        fuzz target folder the checkout adds after the commit is none of them; aa/bin, a project's own folder, is none
+        either.  An empty list of units is no unit, not every one."""
+        write_pub(self.write)
+        commit = git_repo(self.root)
+        want = unitmodel.units_of_tree(self.root)
+        self.assertEqual(list(want), ["aa/h1", "bb/h2", "bb/h3", "dflt/h1", "pub/own", "pub/sib"])
+        self.write("projects/dflt/h2/harness.yaml", "project: dflt\nharness: h2\n")
+        self.assertIn("dflt/h2", unitmodel.units_of_tree(self.root))
+        run = subprocess.run
+        with mock.patch.object(unitmodel.subprocess, "run", side_effect=run) as spy:
+            got = unitmodel.units_at_commit(self.root, commit)
+        self.assertEqual([c.args[0][3:5] for c in spy.call_args_list], [["ls-tree", "-r"], ["ls-tree", "--full-tree"],
+                                                                         ["cat-file", "--batch"]])
+        self.assertEqual(got, want)
+        self.assertEqual(list(got), list(want))
+        self.assertEqual(unitmodel.units_at_commit(self.root, commit, with_release=True), (AT_DEFAULT, want))
+        self.assertEqual(unitmodel.units_at_commit(self.root, commit, []), {})
 
     def test_a_harness_yaml_without_either_word_is_not_parsed(self):
         """D4: a harness.yaml whose bytes hold neither `semantics` nor `images` is never parsed, in a tree or at a
@@ -907,7 +965,7 @@ READERS = tuple(Reader(*row) for row in (
      "tools/enroll/tests/test_ci.py", "ArchiveCheck",
      "test_a_harness_at_its_own_model_beside_its_sibling_at_its_project_s_passes"),
     # the build cluster (D12, D6)
-    ("dev/stream/bin/ossv-n6-farm",
+    ("dev/stream/bin/ossv-n6-cluster",
      "dev/stream/bin/test_ossv_n6.py", "ProjectModelImage", "test_stage_records_each_unit_s_checker_and_its_file"),
     ("dev/stream/bin/ossv-n6-pod",
      "dev/stream/bin/test_ossv_n6.py", "ProjectModelImage",
@@ -918,23 +976,19 @@ READERS = tuple(Reader(*row) for row in (
      "test_a_harness_at_its_own_model_is_checked_in_its_checker_and_its_sibling_in_its_project_s"),
     # the stream tools whose messages name the file --json's "where" names (D2)
     ("dev/stream/bin/ossv-check-of-record",
-     "dev/stream/tests/test_ossv_check_of_record.py", "FarmRequestProjectChecker",
+     "dev/stream/tests/test_ossv_check_of_record.py", "ClusterRequestProjectChecker",
      "test_a_job_of_a_harness_at_its_own_checker_counts_and_a_refusal_names_its_harness_yaml"),
-    ("dev/stream/bin/ossv-vm",
-     "dev/stream/bin/test_ossv_vm_check_stage.py", "CheckOwnModel",
-     "test_a_harness_at_its_own_model_is_refused_naming_its_harness_yaml"),
     ("dev/stream/bin/ossv-cuts",
      "dev/stream/bin/test_ossv_cuts_key.py", "TestCheckerImageOwnModel",
      "test_a_harness_s_own_checker_names_its_harness_yaml"),
     ("dev/stream/bin/ossv-declined-calls",
      "dev/stream/tests/test_ossv_declined_calls.py", None,
      "test_a_harness_whose_harness_yaml_names_its_own_model_needs_lps"),
-    # the lane's build-farm route of ship.sh's check step, the one lane tool that changes (D9): it takes each unit's own
-    # checker from the line of the checked commit's resolver.  The four tools of the retired VM route (ship-vm.sh,
-    # kit/ows.sh, ns.py, merge-pr.sh) still read release.yaml's checker alone, name no unitmodel and change nothing, so
-    # they are no row.
-    ("dev/stream/lane/tools/ship-farm.sh",
-     "dev/stream/lane/tools/test_ship_farm.py", "SubmitLabels",
+    # the paired run's check step (D9), ship-cluster.sh: it takes each unit's own checker from the line of the checked
+    # commit's resolver.  ns.py beside it reads release.yaml's checker alone, names no unitmodel and changes nothing, so
+    # it is no row; the rest of the retired VM route went with the lane folder (OSSV-665).
+    ("dev/evals/paired-run/check/ship-cluster.sh",
+     "dev/evals/paired-run/tests/test_ship_cluster.py", "SubmitLabels",
      "test_a_harness_at_its_own_model_runs_in_its_checker_and_its_sibling_in_release_yaml_s"),
     # R2 (D7, D8), which OSSV-798 keeps in ossv-gate publish alone
     ("dev/stream/bin/ossv-gate",
@@ -962,6 +1016,14 @@ READERS = tuple(Reader(*row) for row in (
     (".github/workflows/publish-gate.yml",
      "tools/publish/tests/test_workflows.py", "Gate",
      "test_a_unit_is_checked_only_in_the_checker_the_plan_names_for_it"),
+    # OSSV-892: the gate's own-model pins (release reachable --own-models) and the plan's g2 and j8-pins subjects
+    # read each unit's model through S's resolver
+    ("tools/publish/release_byhand.py",
+     "tools/publish/tests/test_release.py", "Reachable",
+     "test_a_harness_s_own_model_commit_is_read_with_own_models"),
+    ("tools/publish/release_checks.py",
+     "tools/publish/tests/test_release_checks.py", "Route",
+     "test_a_change_of_one_harness_s_own_model_commit_routes_j8_pins_and_g2_with_that_commit_among_their_subjects"),
 ))
 # The files that name unitmodel.py only in a string's prose and read no unit's model, each with why: the scan counts
 # such a path as a copy's (uses_resolver), and holds each of these to its prose alone (not_named_only), so one that
@@ -973,10 +1035,14 @@ NAMED_ONLY = {
     "dev/stream/bin/ossv-gate-job": (
         "its REVIEWED table's review record of a reviewed oft (pull request 3782) says in prose what that pinned "
         "tools/oft's unitmodel.py does"),
+    "tools/oft/lint-exceptions.yaml": (
+        "its two cluster-word entries name the two lines of unitmodel.py that keep the build cluster's old word until "
+        "the switch pull request of OSSV-276 applies OSSV-665's patch, which drops both entries and this one"),
 }
 # Where a reader may be: the files there, but tests and pages (.md, which run no code), that use the resolver
-# (uses_resolver) are each a row of READERS
-SCANNED = ("tools", ".github/workflows", ".github/scripts", "dev/stream/bin", "dev/stream/lane")
+# (uses_resolver) are each a row of READERS; dev/evals/paired-run/check/ holds the tools that OSSV-665 moved there out
+# of the lane
+SCANNED = ("tools", ".github/workflows", ".github/scripts", "dev/stream/bin", "dev/evals/paired-run/check")
 # A use of the resolver in a file's code: a Python import of it (`from oft import ..., unitmodel`, `from . import (...,
 # unitmodel, ...)`, `from oft.unitmodel import ...`, `from .unitmodel import ...`, `import oft.unitmodel`), a run of
 # its command line (`-m oft.unitmodel`, or `"-m", "oft.unitmodel"` in an argument list), or a path to a copy of it,
@@ -1126,6 +1192,150 @@ class Readers(unittest.TestCase):
                 missing.append("%s (the case of %s): no such test" % (test, r.path))
         if missing:
             self.fail("%d reader(s) have no harness case yet:\n%s" % (len(missing), "\n".join(missing)))
+
+
+# A line break in a checker, as found on main: release.yaml's checker of release 2026.11.3, and the image a
+# forged line names
+DBE = ("ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:"
+       "dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f")
+EVIL = "ghcr.io/evil/anything@sha256:" + "e" * 64
+
+
+class OneValue(unittest.TestCase):
+    """Each field the command line prints is one value.  The repro: zzz's images.checker holds a line break
+    and then a line for coturn/FuzzStun in another image, and `--all` printed that line after coturn/FuzzStun's own, so
+    every reader of the lines (check-units.sh's `read`, the N6 build-cluster driver's awk, the check of record) took
+    it for that unit's checker, while unit_models_at_commit, which keys.py keys the unit with, kept release.yaml's.
+    The resolver refuses a checker that is not one image by digest and a model commit that is not one commit, naming
+    the file, and a unit whose name holds a space or a line break; a plain field reads as before."""
+    FORGED = "%s own\ncoturn/FuzzStun %s %s" % (OWN_CHECKER, OWN_SEMANTICS["commit"], EVIL)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="oft-unitmodel-")
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        self.write("release.yaml", yaml.safe_dump(dict(RELEASE, images=dict(RELEASE["images"], checker=DBE))))
+        self.write("projects/coturn/project.yaml", yaml.safe_dump({"project": "coturn"}))
+        self.write("projects/coturn/FuzzStun/harness.yaml", "{}\n")
+        self.write("projects/zzz/fuzz_zzz_target/harness.yaml", "{}\n")
+
+    write, cli = Trees.write, Trees.cli
+
+    def zzz(self, checker=OWN_CHECKER, **semantics):
+        """projects/zzz/project.yaml naming its own model, OWN_SEMANTICS as SEMANTICS changes it, and CHECKER, written
+        by yaml.safe_dump: a value with a line break is a double-quoted scalar, as in the repro's file."""
+        self.write("projects/zzz/project.yaml", yaml.safe_dump(own("zzz", semantics=dict(OWN_SEMANTICS, **semantics),
+                                                                   images={"checker": checker})))
+
+    def where(self):
+        """The two places a reader reads: the tree, and a commit of it."""
+        return (("--root", self.root), ("--repo", self.root, "--commit", git_repo(self.root)))
+
+    def coturn(self):
+        return "coturn/FuzzStun %s %s default\n" % (DEFAULT_COMMIT, DBE)
+
+    def assert_refused(self, argv, *said):
+        rc, out, err = self.cli(*argv)
+        self.assertEqual((rc, out), (1, ""), err)
+        self.assertEqual(err.count("\n"), 1, "a refusal is one line on stderr: %r" % err)
+        for s in said:
+            self.assertIn(s, err)
+
+    def test_a_line_break_in_a_checker_prints_no_line_for_another_unit(self):
+        """The repro: --all prints nothing and exits 1 naming zzz's project.yaml (before this change: exit 0 and a
+        third line, `coturn/FuzzStun ... ghcr.io/evil/anything@sha256:eeee... own`); coturn/FuzzStun alone reads
+        release.yaml's checker, as unit_models_at_commit, the key's reading, does; zzz has no model and no key."""
+        self.zzz(self.FORGED)
+        shown = "images.checker is not one image by digest (%s): %s" % (unitmodel.IMAGE_FORM, repr(self.FORGED)[:100])
+        places = self.where()
+        for where in places:
+            with self.subTest(where=where[0]):
+                self.assert_refused(where + ("--all",), "projects/zzz/project.yaml", shown)
+                self.assert_refused(where + ("--json", "zzz/fuzz_zzz_target"), "projects/zzz/project.yaml")
+                self.assertEqual(self.cli(*where, "coturn/FuzzStun"), (0, self.coturn(), ""))
+        commit, unit = places[1][-1], "coturn/FuzzStun"
+        self.assertEqual(unitmodel.unit_models_at_commit(self.root, commit, [unit])[1][unit].checker, DBE)
+        with self.assertRaises(unitmodel.UnitModelError) as e:
+            unitmodel.unit_models_at_commit(self.root, commit, [unit, "zzz/fuzz_zzz_target"])
+        self.assertEqual(e.exception.where, "projects/zzz/project.yaml at %s" % commit)
+        self.assertTrue(e.exception.why.startswith(shown), e.exception.why)
+
+    def test_a_line_break_in_a_harness_s_checker_prints_no_line_for_another_unit(self):
+        """The repro in a harness.yaml that names both blocks: --all prints nothing and exits 1 with one line on stderr
+        naming that harness.yaml, at a tree and at a commit."""
+        rel = "projects/zzz/fuzz_zzz_target/harness.yaml"
+        self.write(rel, blocks(OWN_SEMANTICS, self.FORGED))
+        shown = "images.checker is not one image by digest (%s): %s" % (unitmodel.IMAGE_FORM, repr(self.FORGED)[:100])
+        for where in self.where():
+            with self.subTest(where=where[0]):
+                named = rel if where[0] == "--root" else "%s at %s" % (rel, where[-1])
+                self.assert_refused(where + ("--all",), "oft.unitmodel: %s: %s" % (named, shown))
+
+    def test_a_plain_checker_reads_whole(self):
+        """The control: zzz's checker in the plain form prints one line per unit, coturn/FuzzStun's at release.yaml's
+        checker."""
+        self.zzz()
+        want = self.coturn() + "zzz/fuzz_zzz_target %s %s own\n" % (OWN_SEMANTICS["commit"], OWN_CHECKER)
+        for where in self.where():
+            with self.subTest(where=where[0]):
+                self.assertEqual(self.cli(*where, "--all"), (0, want, ""))
+
+    def test_spaces_and_line_ends_are_the_yaml_s_rule(self):
+        """The value is what YAML reads, and it must be one image whole.  Spaces after a plain value and a file whose
+        lines end in CR LF are no part of the value (YAML's rule), which reads whole; a quoted value keeps every
+        character, so one with a trailing space, a CR LF or a form feed in it is refused, naming the file."""
+        plain = yaml.safe_dump(own("zzz"))
+        line = "  checker: %s\n" % OWN_CHECKER
+        self.assertIn(line, plain)
+        for case, text in (("spaces after the plain value", plain.replace(line, line[:-1] + "   \n")),
+                           ("CR LF line ends", plain.replace("\n", "\r\n"))):
+            with self.subTest(case):
+                self.write("projects/zzz/project.yaml", text)
+                self.assertEqual(unitmodel.for_tree(self.root, ["zzz"])["zzz"].checker, OWN_CHECKER)
+                self.assertEqual(self.cli("--root", self.root, "zzz/fuzz_zzz_target")[:2],
+                                 (0, "zzz/fuzz_zzz_target %s %s own\n" % (OWN_SEMANTICS["commit"], OWN_CHECKER)))
+        for case, quoted in (("a trailing space", '"%s "' % OWN_CHECKER), ("a CR LF", '"%s\\r\\n"' % OWN_CHECKER),
+                             ("a form feed", '"%s\\f"' % OWN_CHECKER)):
+            with self.subTest(case):
+                self.write("projects/zzz/project.yaml", plain.replace(line, "  checker: %s\n" % quoted))
+                with self.assertRaises(unitmodel.UnitModelError) as e:
+                    unitmodel.for_tree(self.root, ["zzz"])
+                self.assertEqual(e.exception.where, "projects/zzz/project.yaml")
+                self.assertTrue(e.exception.why.startswith("images.checker is not one image by digest ("),
+                                e.exception.why)
+                self.assert_refused(("--root", self.root, "zzz/fuzz_zzz_target"), "projects/zzz/project.yaml: "
+                                    "images.checker is not one image by digest")
+
+    def test_a_model_commit_that_is_not_one_commit_is_refused(self):
+        """semantics.commit is a field of the line too: one that holds a line break printed a line for coturn/FuzzStun
+        in another image before this change.  Any commit but 40 lower-case hex is refused, in a project.yaml and in
+        release.yaml, naming the file."""
+        c = OWN_SEMANTICS["commit"]
+        forged = "%s\ncoturn/FuzzStun %s %s own\nzzz/fuzz_zzz_target %s" % (c, c, EVIL, c)
+        for commit in (forged, c + " ", c[:8], c.upper()):
+            with self.subTest(commit=commit):
+                self.zzz(commit=commit)
+                self.assert_refused(("--root", self.root, "--all"), "projects/zzz/project.yaml",
+                                    "semantics.commit is not one commit (40 lower-case hex): %.60r" % commit)
+        self.zzz()
+        self.write("release.yaml", yaml.safe_dump(dict(RELEASE, semantics=dict(RELEASE["semantics"],
+                                                                                 commit=DEFAULT_COMMIT + "\n"))))
+        self.assert_refused(("--root", self.root, "coturn/FuzzStun"), "release.yaml: semantics.commit is ")
+
+    def test_a_unit_whose_name_holds_a_space_or_a_line_break_is_no_unit(self):
+        """A unit's name is a field of its line: a project folder named `zzz own\\ncoturn` printed, for its FuzzStun, a
+        second line for coturn/FuzzStun at that project's own checker.  Such a folder is refused, its name shown with
+        its line break escaped, at a tree and at a commit."""
+        self.write("projects/zzz own\ncoturn/project.yaml", yaml.safe_dump(own("zzz", images={"checker": EVIL})))
+        self.write("projects/zzz own\ncoturn/FuzzStun/harness.yaml", "{}\n")
+        self.write("projects/coturn/Fuzz Stun/harness.yaml", "{}\n")
+        for where in self.where():
+            with self.subTest(where=where[0]):
+                self.assert_refused(where + ("--all",), "%r" % "projects/coturn/Fuzz Stun/harness.yaml",
+                                    "holds a space or a line break, so it is no unit")
+                self.assert_refused(where + ("zzz own\ncoturn/FuzzStun",),
+                                    "%r" % "projects/zzz own\ncoturn/FuzzStun/harness.yaml")
+                self.assertEqual(self.cli(*where, "coturn/FuzzStun"), (0, self.coturn(), ""))
 
 
 class Contract798(unittest.TestCase):

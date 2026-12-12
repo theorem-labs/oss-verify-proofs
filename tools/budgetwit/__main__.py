@@ -95,9 +95,9 @@ def arguments():
     p.add_argument("--routes", help="TSV project, harness, image, route for groups not witnessed")
     p.add_argument("--kinds", default=",".join(groups.KINDS),
                    help="statement kinds, comma-separated: halts, agreement or both")
-    p.add_argument("--layer2-jobs", help="layer 2's verdict jobs (farm/<run>, one a line), which the census reads from "
-                                         "the build cluster's bucket: a statement layer 1 counts covered is witnessed "
-                                         "only on a pass of a bound verdict job for one of its pairs")
+    p.add_argument("--layer2-jobs", help="layer 2's verdict jobs (<prefix>/<run>, one a line), which the census reads "
+                                         "from the build cluster's bucket: a statement layer 1 counts covered is "
+                                         "witnessed only on a pass of a bound verdict job for one of its pairs")
     p.add_argument("--layer2-probes", help="an empty directory to write layer 2's probes, its jobs' inputs and their "
                                            "index into: one probe per pair layer 1 counts")
     return parser

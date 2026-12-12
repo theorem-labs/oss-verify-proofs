@@ -4,7 +4,11 @@ agent's command, which answers what a test wrote, and commands that fail when a 
 
 The workflow, CODEOWNERS and the skill are in the internal repository only (`oft release-tree` removes them), so the
 tests that read them skip where they are not."""
+import contextlib
 import hashlib
+import http.client
+import importlib.util
+import io
 import json
 import os
 import re
@@ -14,16 +18,20 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from oft import yamlio
 from oft.tests.helpers import REPO, add_git_config, child_environment
 from oft.tests.test_facts_review_gate import API, FAKE_GH, HAVE_WORKFLOW, NO_WORKFLOW, WORKFLOW
+from oft.tests.test_facts_review_session import PLAIN
 
 CI = os.path.join(REPO, "tools", "oft", "ci")
 GATHER, RUN, COMMENT = (os.path.join(CI, "facts-review-" + name) for name in ("gather", "run", "comment"))
 CODEOWNERS = os.path.join(REPO, ".github", "CODEOWNERS")
 SKILL = os.path.join(REPO, *".claude/skills/review-facts/SKILL.md".split("/"))
 REVIEW_MD = os.path.join(REPO, "review.md")
+# .github/review/trim.py: a copy of tools/oft alone, as the runner image's tools-tests stage runs it, has none
+HAVE_TRIM = os.path.isfile(os.path.join(REPO, ".github", "review", "trim.py"))
 # Stand-ins for credentials, built here so that no file holds one: SECRET is any credential's value, TOKEN has the
 # shape of an Anthropic key, which facts-review-comment refuses to post.
 SECRET = "synthetic-" + "secret-" + "0123456789"
@@ -616,6 +624,45 @@ class RunTest(Scripts):
         self.assertEqual([a for a in argv if a.startswith("--") and "tool" in a.lower()], ["--tools"],
                          "another tool option widens what the agent can do")
 
+    def prompt(self):
+        """The prompt of the agent's last call."""
+        argv = read(os.path.join(self.home, AGENT + ".argv")).split("\0")[:-1]
+        return argv, argv[argv.index("-p") + 1]
+
+    def test_the_prompt_names_the_two_copies_and_asks_for_the_list(self):
+        """OSSV-612 R17 (check a8): the facts review writes to STE 100 and ce-noslop, from their whole
+        copies in this repository, and its last message ends with its list, which the fresh reader keeps (the trim
+        step of facts-review.yml). A resumed review is asked for the same, with the keys of the list: a conversation
+        kept from before the list existed holds no definition of them, and a list with other keys stays in the
+        review."""
+        self.result("No findings.")
+        r = self.run_review()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        prompts = {"fresh": self.prompt()[1]}
+        # A conversation kept from the review of another head against the same base, and gather's diff since then.
+        session, kept = os.path.join(self.dir, "session"), "0123abcd-0000-4000-8000-0123456789ab"
+        os.makedirs(session)
+        with open(os.path.join(session, "session"), "w") as f:
+            f.write(f"id={kept}\nhead={'b' * 40}\ndir=-kept\nasked=anthropic/claude-opus-5-5\nbase=main\n")
+        with open(os.path.join(session, kept + ".jsonl"), "w") as f:
+            f.write("{}\n")
+        with open(os.path.join(self.review, "reviewed.txt"), "w") as f:
+            f.write(f"head={'a' * 40}\nbase_ref=main\n")
+        open(os.path.join(self.review, "since-last-review.diff"), "w").close()
+        r = self.run_review(REVIEW_SESSION=session)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        argv, prompts["resumed"] = self.prompt()
+        self.assertEqual(argv[argv.index("--resume") + 1], kept)
+        for kind, prompt in prompts.items():
+            for path in (".github/review/skills/asd-ste100/SKILL.md", ".github/review/skills/ce-noslop/SKILL.md"):
+                with self.subTest(kind=kind, path=path):
+                    self.assertIn(path, prompt)
+                    self.assertTrue(os.path.isfile(os.path.join(REPO, *path.split("/"))), path)
+            with self.subTest(kind=kind):
+                self.assertIn("Your last message is the comment for the reviewers, in Markdown, then one fenced json "
+                              "block, and nothing else.", prompt)
+                self.assertIn('with the keys kind ("change" or "question"), ref (', prompt)
+
     def test_no_credential_is_an_argument(self):
         """The runner passed each ANTHROPIC_* variable and each of the agent's own to env as NAME=value,
         where any process on the machine can read it. The agent still gets them, and nothing else of the caller's."""
@@ -651,6 +698,331 @@ class RunTest(Scripts):
                     self.assertTrue(comment.startswith(text[:LIMIT] + note), comment[-300:])
                     self.assertNotIn("log", comment[LIMIT:])
 
+    def test_a_cut_keeps_the_list_whole(self):
+        """The last message ends with the comment's list, which the trim step splits off (trim.py split). The limit
+        is the comment's: a list that takes the message past it is kept whole, and a comment over it is cut before the
+        list, which stays whole after the note, so the trim step still reads every item of it."""
+        spec = importlib.util.spec_from_file_location("facts_trim", os.path.join(REPO, ".github", "review", "trim.py"))
+        trim = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(trim)
+        items = [{"kind": "change", "ref": "projects/zlib/project.yaml:3", "text": "Name the commit.",
+                  "optional": False},
+                 {"kind": "question", "ref": None, "text": "A reviewer checks the seed.", "optional": True}]
+        block = "```json\n" + json.dumps(items, indent=2) + "\n```"
+        for length in (LIMIT - 10, LIMIT + 1, 2 * LIMIT):
+            with self.subTest(length=length):
+                text = (("é" * 99 + "\n") * (length // 100) + "é" * (length % 100)).rstrip("\n")
+                self.result(text + "\n\n" + block)
+                r = self.run_review()
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                comment = read(os.path.join(self.review, "comment.md"), "rb").decode()
+                self.assertTrue(comment.endswith("\n\n" + block + "\n"), comment[-300:])
+                kept, listed = trim.split(comment.rstrip("\n"))
+                self.assertEqual(listed, items)
+                if length <= LIMIT:
+                    self.assertEqual(kept, text)
+                else:
+                    self.assertTrue(kept.startswith(text[:LIMIT] + f"\n\n(The review was {len(text)} characters long. "
+                                                                   f"It was cut at {LIMIT}"), kept[-300:])
+                    self.assertTrue(kept.endswith("and the rest was not posted.)"), kept[-300:])
+
+    # The model gateway's answer to a try that it refused, with the name of the workspace left out: a result of the
+    # kind success that is an error, whose text is the gateway's status 429 and ends with the time to wait.
+    SHED = {"type": "result", "subtype": "success", "is_error": True, "terminal_reason": "api_error", "num_turns": 1,
+            "duration_ms": 1100,
+            "result": "API Error: Request rejected (429) \u00b7 rate_limit_error: priority shed: Anthropic refused "
+                      "a high-priority team's claude-opus-5-5 calls in the workspace in two or more minutes in a row, "
+                      "so the bucket (the workspace, claude-opus-5-5) sheds 100% of the sessions of teams that are "
+                      "not high-priority; team oss-verify-ci is not high-priority (class normal) and this session is "
+                      "in the share; retry after 301 s"}
+    REVIEW = {"type": "result", "subtype": "success", "is_error": False, "num_turns": 3, "result": "No findings."}
+    GATEWAY = "https://gateway.example"
+
+    def gateway_tries(self, *calls, took=0, oversleep=0, provider="model-gateway", **env):
+        """run, asking for `provider` (by default the model gateway, as facts-review.yml's review job does), over an
+        agent whose call n answers calls[n - 1], a (result, exit status) pair, and each call after them the last pair.
+        It runs on a clock of its own: bash's SECONDS, unset as bash starts (BASH_ENV), is then a plain number from 0,
+        which only each try (`took` seconds) and each sleep move. That sleep waits for nothing: it moves the clock as
+        far as it is asked, and `oversleep` seconds more, and keeps each wait it is asked for in self.waits.
+        self.calls counts the agent's calls, and <home>/<agent>.argv.<n> holds the arguments of call n."""
+        for n, (answer, status) in enumerate(calls, 1):
+            with open(os.path.join(self.home, f"answer.{n}.json"), "w") as f:
+                f.write(json.dumps(answer))
+            with open(os.path.join(self.home, f"status.{n}"), "w") as f:
+                f.write(f"{status}\n")
+        tool(self.bin, AGENT, "#!/usr/bin/env bash\n"
+             'n=$(( $(cat "$HOME/calls" 2> /dev/null || echo 0) + 1 ))\n'
+             'echo "$n" > "$HOME/calls"\n'
+             f'printf "%s\\0" "$@" > "$HOME/{AGENT}.argv.$n"\n'
+             f'k=$(( n < {len(calls)} ? n : {len(calls)} ))\n'
+             'cp "$HOME/answer.$k.json" "$HOME/answer.json"\n' + STREAM_ANSWER +
+             'exit "$(cat "$HOME/status.$k")"\n')
+        clock = os.path.join(self.dir, "clock")
+        with open(clock, "w") as f:
+            f.write("unset SECONDS\nSECONDS=0\n"
+                    'timeout() { local s=0; command timeout "$@" || s=$?; '
+                    f'SECONDS=$((SECONDS + {took})); return $s; }}\n'
+                    f'sleep() {{ echo "$1" >> "$HOME/waits"; SECONDS=$((SECONDS + $1 + {oversleep})); }}\n')
+        for name in ("calls", "waits"):
+            if os.path.exists(os.path.join(self.home, name)):
+                os.remove(os.path.join(self.home, name))
+        if provider == "model-gateway":
+            # split the fixture value so the public leak check does not mistake it for a credential
+            env = dict(REVIEW_GATEWAY_URL=self.GATEWAY, ANTHROPIC_BASE_URL=self.GATEWAY,
+                       ANTHROPIC_AUTH_TOKEN="id-" + "token", **env)
+        r = self.run_review(BASH_ENV=clock, REVIEW_PROVIDER=provider, **env)
+        self.calls = int(read(os.path.join(self.home, "calls")))
+        waits = os.path.join(self.home, "waits")
+        self.waits = [int(w) for w in read(waits).split()] if os.path.exists(waits) else []
+        return r
+
+    def tries(self):
+        """tries.txt, whose lines the comment and the job summary show: at most 10 of them, each of plain words."""
+        lines = read(os.path.join(self.review, "tries.txt")).splitlines()
+        self.assertLessEqual(len(lines), 10, lines)
+        for line in lines:
+            self.assertRegex(line, PLAIN)
+        return lines
+
+    def assert_says(self, text, *words):
+        """Each of `words` is in text, as whole words: what a line must say, not how it says it."""
+        for each in words:
+            self.assertRegex(text, rf"\b{re.escape(each)}\b")
+
+    def assert_waited(self, line, seconds):
+        """A line of tries.txt for a wait: that the run waited, how long, and why (the gateway's status 429)."""
+        self.assert_says(line, "waited", f"{seconds} seconds", "429")
+
+    def assert_no_wait(self, line, *why):
+        """A line of tries.txt for a status 429 after which the run did not wait: that it did not, and `why`."""
+        self.assert_says(line, "no wait", "429", *why)
+
+    def assert_ended(self, tried, *why):
+        """failure.txt, which the review step and the comment show: one line of plain words, at most the 300 characters
+        that the review step's filter takes, that counts the tries (`tried`, such as "1 try", or "not counted as a try"
+        for a run that ends after a resume that ended at once) and says why no other try started (`why`)."""
+        path = os.path.join(self.review, "failure.txt")
+        self.assertTrue(os.path.exists(path), "no failure.txt")
+        failure = read(path)
+        self.assertTrue(failure.endswith("\n"), failure)
+        self.assertRegex(failure[:-1], PLAIN)
+        self.assertLessEqual(len(failure) - 1, 300, failure)
+        self.assert_says(failure, tried, *why)
+
+    def test_gateway_429_waits_the_time_its_text_gives(self):
+        """The shed's refusal waits its 301 seconds, and the next try writes the review."""
+        r = self.gateway_tries((self.SHED, 1), (self.REVIEW, 0))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([301], 2))
+        self.assertEqual(read(os.path.join(self.review, "comment.md")), "No findings.\n")
+        lines = self.tries()
+        self.assertEqual(len(lines), 3, lines)
+        self.assert_says(lines[0], "try 1 of 3", "exit status 1")
+        self.assert_waited(lines[1], 301)
+        self.assert_says(lines[2], "try 2 of 3", "wrote a review")
+
+    def test_gateway_429_with_no_time_waits_61_seconds(self):
+        """One second more than the 60-second window in which the gateway counts a team's use."""
+        busy = dict(self.SHED, result='API Error: 429 {"type":"error","error":{"type":"rate_limit_error","message":'
+                                      '"Number of request tokens has exceeded your per-minute rate limit"}}')
+        r = self.gateway_tries((busy, 1), (self.REVIEW, 0))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([61], 2))
+        self.assert_waited(self.tries()[1], 61)
+
+    def test_gateway_429_waits_a_short_time_as_given(self):
+        """A time under 61 seconds is waited as the gateway gives it, and a leading 0 does not make it octal."""
+        for given, wait in (("5", 5), ("09", 9), ("0", 0)):
+            with self.subTest(given=given):
+                busy = dict(self.SHED, result=f"API Error: 429 Too Many Requests; retry after {given} s")
+                r = self.gateway_tries((busy, 1), (self.REVIEW, 0))
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual((self.waits, self.calls), ([wait], 2))
+                self.assert_waited(self.tries()[1], wait)
+
+    def test_gateway_429_time_past_the_500_bytes_of_the_log_is_read(self):
+        """The log shows 500 bytes of the result's texts, and the time to wait ends the refusal's text: in the result,
+        or in the errors after it."""
+        cut = dict(self.SHED, result="API Error: Request rejected (429) \u00b7 rate_limit_error: "
+                   + "a long reason " * 50 + "; retry after 301 s")
+        listed = dict(self.SHED, result="the agent's own words " * 30,
+                      errors=["API Error: 429 Too Many Requests; retry after 30 s"])
+        for busy, wait in ((cut, 301), (listed, 30)):
+            with self.subTest(wait=wait):
+                r = self.gateway_tries((busy, 1), (self.REVIEW, 0))
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual((self.waits, self.calls), ([wait], 2))
+                self.assertNotIn(f"retry after {wait} s", r.stdout + r.stderr, "the log shows the whole text")
+
+    def test_gateway_429_waits_the_longest_time_of_its_texts(self):
+        """Each text of the result that starts as the gateway's 429 is read, not only the first: the result can give no
+        time when an error after it gives one. Of two times, the longer one is waited, wherever it stands, and a leading
+        0 does not make a time longer. A time in a text that is no API error is not read."""
+        refused = "API Error: Request rejected (429) rate_limit_error"
+        given = "API Error: 429 Too Many Requests; retry after {} s"
+        other = "the stream ended after 429 events; retry after 900 s"
+        for name, result, errors, wait in (
+                ("the time in an error after the result", refused, [given.format(301)], 301),
+                ("the longer time in the result", given.format(301), [given.format(30)], 301),
+                ("the longer time first in one text", given.format(301) + ", retry after 30 s", [], 301),
+                ("a leading 0", given.format("0301"), [given.format(302)], 302),
+                ("a longer time in no API error", refused, [other, given.format(301)], 301),
+                ("a time in no API error only", refused, [other], 61)):
+            with self.subTest(case=name):
+                r = self.gateway_tries((dict(self.SHED, result=result, errors=errors), 1), (self.REVIEW, 0))
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual((self.waits, self.calls), ([wait], 2))
+                self.assert_waited(self.tries()[1], wait)
+
+    def test_gateway_429_is_the_only_failure_that_waits(self):
+        """Another status of the gateway, a 429 in a text that is no API error, and the same refusal on Anthropic's own
+        API are each tried again at once, as before."""
+        other = {"type": "result", "subtype": "error_during_execution", "is_error": True, "num_turns": 40,
+                 "errors": ["the stream ended after 429 events; retry after 301 s"]}
+        for name, busy, provider in (
+                ("status 529", dict(self.SHED, result="API Error: 529 Overloaded; retry after 301 s"), "model-gateway"),
+                ("status 4290", dict(self.SHED, result="API Error: 4290 Unknown; retry after 301 s"), "model-gateway"),
+                ("429 in other words", other, "model-gateway"),
+                ("Anthropic's own API", self.SHED, "anthropic")):
+            with self.subTest(case=name):
+                r = self.gateway_tries((busy, 1), (self.REVIEW, 0), provider=provider)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual((self.waits, self.calls), ([], 2))
+                self.assertEqual(len(self.tries()), 2)
+
+    def test_gateway_429_in_a_review_waits_for_nothing(self):
+        """A review that quotes the refusal is no refusal: it is posted, or, when the agent's exit status says that the
+        try failed, tried again at once."""
+        quoted = dict(self.REVIEW, result=self.SHED["result"] + "\n\nNo findings.")
+        for calls in (((quoted, 0),), ((quoted, 1), (quoted, 0))):
+            with self.subTest(tries=len(calls)):
+                r = self.gateway_tries(*calls)
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual((self.waits, self.calls), ([], len(calls)))
+                self.assertEqual(read(os.path.join(self.review, "comment.md")), quoted["result"] + "\n")
+
+    def test_gateway_429_wait_too_long_ends_the_tries(self):
+        """A wait longer than the 45 minutes ends the tries at once, without the wait: also one of 2^64 + 301 seconds,
+        which bash's arithmetic wraps to 301, and one too long to be any number, also when an error after it gives a
+        short time."""
+        for given in ("1000000", str(2 ** 64 + 301), "9" * 400):
+            for errors in ([], ["API Error: 429 Too Many Requests; retry after 301 s"]):
+                with self.subTest(given=given[:20], errors=len(errors)):
+                    busy = dict(self.SHED, result=f"API Error: 429 Too Many Requests; retry after {given} s",
+                                errors=errors)
+                    r = self.gateway_tries((busy, 1), (self.REVIEW, 0))
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertEqual((self.waits, self.calls), ([], 1))
+                    self.assert_ended("1 try", "429", "10 minutes")
+                    self.assert_no_wait(self.tries()[-1], "over 999999 seconds", "10 minutes")
+
+    def test_gateway_429_waits_only_while_10_minutes_stay_for_the_next_try(self):
+        """The wait is part of the 45 minutes, 2,700 seconds: after a try that took `took` seconds, a wait that leaves
+        600 seconds for the next try is waited, and with a second less the tries end without the wait. A try after
+        which under 600 seconds are left ends them as before, and says that it did not wait."""
+        budget = "10 minutes"   # the time a fresh try needs
+        # ended: None for a wait, or what failure.txt and the last line of tries.txt say when the tries end.
+        for took, given, ended in ((0, "2100", None), (0, "2101", (("429", budget), ("2101 seconds", budget))),
+                                   (2039, None, None), (2040, None, (("429", budget), ("61 seconds", budget))),
+                                   (2100, "0", None), (2101, "0", ((budget,), (budget,)))):
+            with self.subTest(took=took, given=given):
+                text = "API Error: 429 Too Many Requests" + (f"; retry after {given} s" if given else "")
+                r = self.gateway_tries((dict(self.SHED, result=text), 1), (self.REVIEW, 0), took=took)
+                if ended is None:
+                    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                    self.assertEqual((self.waits, self.calls), ([int(given) if given else 61], 2))
+                else:
+                    self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+                    self.assertEqual((self.waits, self.calls), ([], 1))
+                    failure, last = ended
+                    self.assert_ended("1 try", *failure)
+                    self.assert_no_wait(self.tries()[-1], *last)
+
+    def test_gateway_429_wait_that_took_too_long_starts_no_try(self):
+        """A wait can take longer than asked (a runner that was paused): the time left is counted again after it, and a
+        next try with under 10 minutes of the 45 is not started."""
+        r = self.gateway_tries((self.SHED, 1), (self.REVIEW, 0), oversleep=1799)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([301], 2))
+        r = self.gateway_tries((self.SHED, 1), (self.REVIEW, 0), oversleep=1800)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([301], 1))
+        self.assert_ended("1 try", "10 minutes")
+        lines = self.tries()
+        self.assertEqual(len(lines), 2, lines)
+        self.assert_says(lines[0], "try 1 of 3", "exit status 1")
+        self.assert_says(lines[1], "301 seconds", "429", "2101 seconds", "10 minutes")
+
+    def test_gateway_429_on_the_last_try_waits_for_nothing(self):
+        """Tries 1 and 2 wait; try 3, the last, has no try to wait for, and tries.txt says so."""
+        r = self.gateway_tries((self.SHED, 1))
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([301, 301], 3))
+        self.assert_ended("3 tries")
+        lines = self.tries()
+        self.assertEqual(len(lines), 6, lines)
+        for n in (1, 2, 3):
+            self.assert_says(lines[2 * n - 2], f"try {n} of 3", "exit status 1")
+        for line in lines[1:4:2]:
+            self.assert_waited(line, 301)
+        self.assert_no_wait(lines[5], "3 tries")
+
+    def test_gateway_429_after_a_resume_that_ended_at_once_waits_and_counts_no_try(self):
+        """A resume that the gateway refused at once waits too, and the fresh review after it is try 1 of 3. No resume
+        is tried again, so the 3 counted tries still end the run. When a wait after the resume would leave under 10
+        minutes for a try, the run ends at once, and failure.txt says that the resume is not counted as a try."""
+        session, kept = os.path.join(self.dir, "session"), "0123abcd-0000-4000-8000-0123456789ab"
+        os.makedirs(session)
+        with open(os.path.join(session, "session"), "w") as f:
+            f.write(f"id={kept}\nhead={'b' * 40}\ndir=-kept\nasked=model-gateway/claude-opus-5-5\nbase=main\n")
+        with open(os.path.join(session, kept + ".jsonl"), "w") as f:
+            f.write("{}\n")
+        with open(os.path.join(self.review, "reviewed.txt"), "w") as f:
+            f.write(f"head={'a' * 40}\nbase_ref=main\n")
+        open(os.path.join(self.review, "since-last-review.diff"), "w").close()
+        r = self.gateway_tries((self.SHED, 1), (self.REVIEW, 0), REVIEW_SESSION=session)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([301], 2))
+        resume, fresh = (read(os.path.join(self.home, f"{AGENT}.argv.{n}")).split("\0") for n in (1, 2))
+        self.assertEqual(resume[resume.index("--resume") + 1], kept)
+        self.assertIn("--session-id", fresh)
+        self.assertNotIn("--resume", fresh)
+        lines = self.tries()
+        self.assertEqual(len(lines), 3, lines)
+        self.assert_says(lines[0], "b" * 12, "not counted")
+        self.assert_waited(lines[1], 301)
+        self.assert_says(lines[2], "try 1 of 3", "wrote a review")
+        r = self.gateway_tries((self.SHED, 1), REVIEW_SESSION=session)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([301] * 3, 4))
+        self.assert_ended("3 tries")
+        self.assertEqual(len(self.tries()), 8)
+        busy = dict(self.SHED, result="API Error: 429 Too Many Requests; retry after 2101 s")
+        r = self.gateway_tries((busy, 1), REVIEW_SESSION=session)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual((self.waits, self.calls), ([], 1))
+        self.assert_ended("not counted as a try", "10 minutes")
+        self.assertNotIn("1 try", read(os.path.join(self.review, "failure.txt")))
+
+
+# The tester's input of OSSV-612 (the escape order): a trimmed text with a fence line inside an HTML comment, and one
+# listed item that the trimmed text lacks, which the comment adds.
+FENCE_IN_COMMENT = "Trimmed words.\n\n<!--\n```\n-->\n\nMore words."
+ADDED = {"kind": "change", "ref": "projects/zlib/project.yaml:3", "optional": False, "text": "ADDED-ITEM words."}
+
+
+def assert_shown(test, body):
+    """body, the comment of facts-review-comment on the review "Review words." whose trimmed text is
+    FENCE_IN_COMMENT, opens no HTML comment but its marker. The line over the added items and the added item are in
+    no code block, no <details>, no HTML comment and no <pre>, and the review is in the collapsed <details> and in no
+    code block."""
+    from oft.tests.test_review import SoundnessTest, load_code
+    test.assertEqual(body.count("<!--"), 1, body)   # the marker, <!-- facts-review -->
+    lines, each = SoundnessTest.markup_states(body)
+    for words, want in ((load_code("trim").LEFT_OUT, (False, 0, False, 0)),
+                        (ADDED["text"], (False, 0, False, 0)), ("Review words.", (False, 1, False, 0))):
+        test.assertEqual([each[i] for i, line in enumerate(lines) if words in line], [want], (words, body))
+
 
 @unittest.skipUnless(shutil.which("grep"), "grep is not installed")
 class CommentTest(Scripts):
@@ -666,19 +1038,56 @@ class CommentTest(Scripts):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("No findings.", r.stdout)
 
+    def test_the_fixed_texts_say_what_happened_and_that_the_review_approves_nothing(self):
+        """Rewritten to STE 100 and ce-noslop (OSSV-612 R17): no fixed text says that anyone decides. With
+        no commit known, the first sentence still reads whole, with no stray comma where the commit would be."""
+        r = self.comment("No findings.\n")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("<!-- facts-review -->\n## Facts review\n\n<sub>An AI review agent wrote "
+                                            "this review of commit aaaaaaaaaaaa against `main` by the rules in "
+                                            "`review.md` at the root of this repository. A second model session "
+                                            "read it, to remove what a reader does not need. The "
+                                            "workflow replaces this comment at each push.</sub>\n\n<sub>The review "
+                                            "approves nothing and blocks nothing, and the maintainers review the "
+                                            "facts."),
+                        r.stdout)
+        self.assertNotIn("The block at the end", r.stdout)
+        self.assertNotRegex(read(COMMENT), r"(?i)decides|maintainer will look")
+        path = os.path.join(self.dir, "review.md")
+        r = subprocess.run(["bash", COMMENT, path], env=dict(self.env, SERVED=SERVED_OK), capture_output=True,
+                           text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("<sub>An AI review agent wrote this review by the rules in `review.md`", r.stdout)
+
+    def test_a_comment_with_no_review_and_no_commit_names_the_pull_requests_head(self):
+        """OSSV-612 check a9 (reader 3, F6): a gather step that failed names no commit, and a run of the workflow
+        can come from a reopen, a mark of ready for review, a new base or a run by hand, none of which is a push. The
+        comment then names the pull request's head, never a push."""
+        path = os.path.join(self.dir, "review.md")
+        with open(path, "w") as f:
+            f.write("")
+        why = "the step that gathers what the review reads ended with exit status 1"
+        r = subprocess.run(["bash", COMMENT, path, why], env=dict(self.env, SERVED=SERVED_OK, REVIEW_STEP="skipped"),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("No review of this pull request's head is posted. The step that gathers what the review reads "
+                      "ended with exit status 1.", r.stdout)
+        self.assertNotIn("push is posted", r.stdout)
+
     def test_a_review_that_is_not_published_lists_how_each_try_ended(self):
         """facts-review-run's exit 4: the review job passes no review, a record of another provider, and tries.txt."""
         path = os.path.join(self.dir, "review.md")
         with open(path, "w") as f:
             f.write("")
-        tries = ["try 1 of 3 (resumed from the review of 0123456789ab), not published, as the provider or model that "
-                 "answered it is not the one asked for or is not shown", "try 0 of 3, a second line"]
+        tries = ["try 1 of 3 (looked only at the changes since commit 0123456789ab), not posted",
+                 "try 0 of 3, a second line"]
         other = SERVED_OK.replace("firstParty", "bedrock")
         r = subprocess.run(["bash", COMMENT, path], env=dict(self.env, HEAD_SHA="a" * 40, BASE_REF="main",
                                                              SERVED=other, TRIES="\n".join(tries)),
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("is not published: it asked for anthropic/claude-opus-5-5", r.stdout)
+        self.assertIn("No review of commit aaaaaaaaaaaa against `main` is posted. The review asked for "
+                      "anthropic/claude-opus-5-5", r.stdout)
         self.assertTrue(r.stdout.endswith("\n\nHow each try of the review agent ended:\n\n"
                                           + "".join(f"- {t}\n" for t in tries)), r.stdout)
 
@@ -699,8 +1108,8 @@ class CommentTest(Scripts):
                 self.assertIn("could not search the review for credentials", r.stderr)
 
     def test_it_does_not_cut_the_review_again(self):
-        """facts-review-run is the one place the review is cut; this script once cut it at 40,000 characters
-        and said the rest was in the review job's log, which never held it."""
+        """facts-review-run cuts the comment, and the trim step the collapsed copy of the whole review; this script
+        once cut it at 40,000 characters and said the rest was in the review job's log, which never held it."""
         review = "No findings.\n" + "x" * (LIMIT + 20000) + "\nthe last line\n"
         r = self.comment(review)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -725,6 +1134,90 @@ class CommentTest(Scripts):
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertNotIn(credential, r.stdout)
                 self.assertIn("held what looks like a credential", r.stdout)
+
+    @unittest.skipUnless(HAVE_TRIM, "no .github/review/trim.py beside tools/oft")
+    def test_a_fence_in_an_html_comment_of_the_model_puts_no_added_item_in_a_code_block(self):
+        """OSSV-612 R17 (the tester's input on the escape order): this script once wrote each <!-- of trim.py's
+        comment as &lt;!-- after trim.py had balanced the text. trim.py reads a fence line inside an HTML comment as no
+        fence, so the rewrite made it a live fence, and the added item and the collapsed review were in a code block.
+        Now trim.py writes each <!-- of the model's text as &lt;!-- before it balances the text (--comments-as-text),
+        and this script posts that text as it is."""
+        from oft.tests.test_review import load_code
+        posted = load_code("trim").comment("Review words.", FENCE_IN_COMMENT, [ADDED], questions_for="the maintainers",
+                                           comments_as_text=True)
+        r = self.comment(posted)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.endswith(posted), r.stdout[-300:])
+        assert_shown(self, r.stdout)
+
+    @unittest.skipUnless(HAVE_TRIM, "no .github/review/trim.py beside tools/oft")
+    def test_a_fence_after_reference_definitions_puts_no_added_item_in_a_code_block(self):
+        """The tester's red test of OSSV-612, R17 for facts-review.yml: the comment that facts-review-comment posts holds
+        trim.py's comment as it is. A trimmed text whose fence GitHub opens at the top level after a paragraph of link
+        reference definitions (test_review.py's SoundnessTest has the same case) puts the line over the added items, the
+        added item and the collapsed review in a code block. A control: a plain fence, which balanced closes."""
+        from oft.tests.test_review import SoundnessTest, load_code
+        trim = load_code("trim")
+        for trimmed in ("Trimmed words.\n\n```\ncode", "Trimmed words.\n\n[foo]: /url\n===\n2. x\n   ```\ncode"):
+            with self.subTest(trimmed=trimmed):
+                posted = trim.comment("Review words.", trimmed, [ADDED], questions_for="the maintainers",
+                                      comments_as_text=True)
+                r = self.comment(posted)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                lines, each = SoundnessTest.markup_states(r.stdout)
+                for words in (trim.LEFT_OUT, ADDED["text"]):
+                    self.assertEqual([each[i] for i, line in enumerate(lines) if words in line], [(False, 0, False, 0)],
+                                     (words, r.stdout))
+
+    @unittest.skipUnless(HAVE_TRIM, "no .github/review/trim.py beside tools/oft")
+    def test_a_comment_opener_after_a_fence_in_a_list_item_after_a_table_is_text(self):
+        """Round 5 of OSSV-612 (R17, finding 15, for facts-review.yml): a list item interrupts a table, and a fence in
+        that item ends with it, at the next line less indented. trim.py keeps the bytes of a line inside a fence, so it
+        must not read that line as one: there a raw <!-- would hide the added item and the collapsed review. The
+        comment holds one <!--, its marker. A control: the same lines with no table."""
+        from oft.tests.test_review import load_code
+        trim = load_code("trim")
+        for trimmed in ("Trimmed words.\n\n-\n  ```\n<!-- x", "Trimmed words.\n\n| a |\n| - |\n-\n  ```\n<!-- x"):
+            with self.subTest(trimmed=trimmed):
+                posted = trim.comment("Review words.", trimmed, [ADDED], questions_for="the maintainers",
+                                      comments_as_text=True)
+                r = self.comment(posted)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.count("<!--"), 1, r.stdout)   # the marker, <!-- facts-review -->
+                self.assertIn(ADDED["text"], r.stdout)
+
+
+@unittest.skipUnless(HAVE_TRIM, "no .github/review/trim.py beside tools/oft")
+class TrimRequestTest(unittest.TestCase):
+    """.github/review/trim.py's http(), which the review job's trim step runs, with no network and no wait."""
+
+    def test_an_address_that_python_refuses_is_tried_once_and_its_error_names_the_host_alone(self):
+        """urlopen raises http.client.InvalidURL for an address that it refuses to send (a space or a control character
+        in it, a port that is not a number). InvalidURL is an HTTPException, so http() must catch it before its
+        HTTPException branch. Python refuses the same request again: one try, no wait and nothing on standard error, for
+        the reader's own request and for a sign-in's. Python's text of the error holds the address, so the error names
+        the host alone, with none of the header, the address or the body, and is raised from None."""
+        from oft.tests.test_review import load_code
+        trim = load_code("trim")
+        refused = http.client.InvalidURL("URL can't contain control characters. 'PRIVATE-PATH a b'")
+        for code in (True, False):
+            with self.subTest(code=code), contextlib.ExitStack() as patches:
+                # trim.py's own time binding, not the time module that other tests share: no real wait can happen.
+                clock = patches.enter_context(mock.patch.object(trim, "time"))
+                clock.monotonic.return_value = 10_000.0
+                urlopen = patches.enter_context(mock.patch.object(trim.urllib.request, "urlopen", side_effect=refused))
+                stderr = patches.enter_context(contextlib.redirect_stderr(io.StringIO()))
+                with self.assertRaises(trim.ReaderError) as raised:
+                    trim.http("POST", "https://reader.example/v1/messages?credential=PRIVATE-QUERY",
+                              {"text": "PRIVATE-REQUEST"}, {"Authorization": "Bearer PRIVATE-TOKEN"}, code=code)
+                error = raised.exception
+                self.assertEqual(str(error), "a request to reader.example, or a redirect of it, that Python refused "
+                                             "to send: a header or an address is not valid")
+                self.assertIsNone(error.__cause__)
+                self.assertTrue(error.__suppress_context__)
+                self.assertEqual(urlopen.call_count, 1)
+                clock.sleep.assert_not_called()
+                self.assertEqual(stderr.getvalue(), "")
 
 
 @unittest.skipUnless(shutil.which("jq") and shutil.which("openssl"), "jq or openssl is not installed")
@@ -751,11 +1244,20 @@ class ReviewJobTest(Scripts):
 
     def test_a_review_under_the_limit_is_posted_whole(self):
         """The review step cut the comment at 60,000 bytes, with no note, before the comment script counted
-        characters: a review of 25,000 characters of three bytes each lost its end, coverage table and all."""
+        characters: a review of 25,000 characters of three bytes each lost its end, coverage table and all. Now the
+        review step writes comment.md, the trim step's file is what the comment job posts, and a reader that keeps
+        the whole review posts it whole, with its collapsed copy. That is more than 131,072 bytes, the most one
+        variable of a process holds on Linux, so the comment job takes it as a file, which the review job hands
+        over."""
+        from oft.tests.test_review import ReaderService
+        service = ReaderService()
+        self.addCleanup(service.close)
         checkout = os.path.join(self.dir, "checkout")
         review = os.path.join(checkout, ".review")
         os.makedirs(review)
         os.symlink(os.path.join(REPO, "tools"), os.path.join(checkout, "tools"))
+        os.makedirs(os.path.join(checkout, ".github"))
+        os.symlink(os.path.join(REPO, ".github", "review"), os.path.join(checkout, ".github", "review"))
         with open(os.path.join(review, "changed.txt"), "w") as f:
             f.write("A\tprojects/zlib/project.yaml\n")
         text = "1 finding, in 1 fuzz target.\n" + ("—" * 99 + "\n") * 249 + "4. Not checked: segments.\n"
@@ -766,17 +1268,41 @@ class ReviewJobTest(Scripts):
         output = os.path.join(self.dir, "output")
         r = self.step("review", {"PR": "7", "GITHUB_OUTPUT": output}, cwd=checkout)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        written = read(output, "rb").decode(errors="replace")   # a cut in bytes can split a character
-        delimiter = re.search(r"^comment<<(\S+)$", written, re.M).group(1)
-        posted = written.split(f"comment<<{delimiter}\n", 1)[1].rsplit("\n" + delimiter + "\n", 1)[0]
-        self.assertEqual(posted, text + "\n")
-        with open(os.path.join(self.dir, "review.md"), "w") as f:
-            f.write(posted)
-        r = subprocess.run(["bash", COMMENT, os.path.join(self.dir, "review.md")],
-                           env=dict(self.env, SERVED=read(os.path.join(review, "served"))), capture_output=True,
-                           text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("4. Not checked: segments.", r.stdout)
+        self.assertEqual(read(os.path.join(review, "comment.md")), text + "\n")
+        r = self.step("the fresh reader trims the review", {"READER_URL": service.url, "READER_TOKEN": "gateway-token",
+                                                            "GITHUB_OUTPUT": output}, cwd=checkout)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("comment<<", read(output))
+        posted = read(os.path.join(self.runner, "trimmed.md"))
+        whole = text.rstrip("\n")
+        self.assertEqual(posted, whole + "\n\n<details>\n<summary>The review before it was shortened</summary>"
+                         "\n\n" + whole + "\n\n</details>\n")
+        self.assertGreater(len(posted.encode()), 131072)
+        # The comment job's step reads the file where its download step puts the review job's artifact.
+        jobs = yamlio.load_file(WORKFLOW)["jobs"]
+        hand = next(s for s in self.steps if s.get("id") == "hand")
+        download = next(s for s in jobs["comment"]["steps"]
+                        if s.get("uses", "").startswith("actions/download-artifact@"))
+        self.assertEqual(download["with"]["name"], "${{ needs.review.outputs.comment }}")
+        self.assertIn("steps.hand.outcome", jobs["review"]["outputs"]["comment"])
+        here = download["with"]["path"].replace("${{ runner.temp }}", self.runner)
+        os.makedirs(here)
+        shutil.copy(hand["with"]["path"].replace("${{ runner.temp }}", self.runner), here)
+        post = next(s for s in jobs["comment"]["steps"] if "run" in s)
+        fd, script = tempfile.mkstemp(prefix="step-", suffix=".sh", dir=self.dir)
+        with os.fdopen(fd, "w") as f:
+            f.write(post["run"])
+        tool(self.bin, "gh",
+             '#!/usr/bin/env bash\ncase " $* " in *" --method POST "*) cat > "$HOME/body.json" ;; esac\n')
+        env = dict(self.env, RUNNER_TEMP=self.runner, GH_TOKEN="x", SERVED=read(os.path.join(review, "served")),
+                   REVIEW_RESULT="success", NO_FACTS="", HAS_FACTS="true", HEAD_SHA="a" * 40, BASE_REF="main",
+                   FAILURE="", TRIES="")
+        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], cwd=checkout, env=env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        body = json.loads(read(os.path.join(self.home, "body.json")))["body"]
+        self.assertEqual(body.count("4. Not checked: segments."), 2)
+        self.assertTrue(body.endswith(posted), body[-300:])
 
     def gather_step(self, reviewed):
         """The gather step, with a stand-in gather that writes `reviewed` as reviewed.txt and one changed file."""
@@ -804,6 +1330,141 @@ class ReviewJobTest(Scripts):
         r, _ = self.gather_step(f"head={'a' * 40}\nbase_ref=main\n")
         self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("could not read .review/reviewed.txt (grep status 2)", r.stdout)
+
+    def test_the_fresh_reader_trims_the_review_through_the_model_gateway(self):
+        """OSSV-612 R17 (check a8, case 1): the trim step splits the list off the review's last message
+        and makes a second model call with the job's gateway credential, which holds only the reader's instruction,
+        the list and the review, for claude-opus-5-5 with no tools key. What it writes is what facts-review-comment
+        posts: the trimmed review, each listed item that it lacks, and the whole review, collapsed."""
+        from oft.tests.test_review import ReaderService, load_code, parts
+        service = ReaderService()
+        self.addCleanup(service.close)
+        checkout = os.path.join(self.dir, "checkout")
+        review = os.path.join(checkout, ".review")
+        os.makedirs(review)
+        os.makedirs(os.path.join(checkout, ".github"))
+        os.symlink(os.path.join(REPO, ".github", "review"), os.path.join(checkout, ".github", "review"))
+        items = [{"kind": "change", "ref": "projects/zlib/project.yaml:3", "optional": False,
+                  "text": "Name the commit at projects/zlib/project.yaml:3."},
+                 {"kind": "question", "ref": "projects/zlib/fz/harness.yaml:9", "optional": False,
+                  "text": "A reviewer checks the seed at projects/zlib/fz/harness.yaml:9."}]
+        text = ("2 findings.\n\n1. Name the commit at projects/zlib/project.yaml:3. The tag moves.\n\n"
+                "2. A reviewer checks the seed at projects/zlib/fz/harness.yaml:9.")
+        with open(os.path.join(review, "comment.md"), "w") as f:
+            f.write(text + "\n\n```json\n" + json.dumps(items, indent=2) + "\n```\n")
+        trimmed = "2 findings.\n\n1. Name the commit at projects/zlib/project.yaml:3."
+        service.answer = lambda _body: trimmed
+        output, summary = os.path.join(self.dir, "output"), os.path.join(self.dir, "summary")
+        # An identity token that the step could exchange, so that a trim that ignored READER_TOKEN would still post
+        # and only the two checks after the run catch it.
+        signed_in = {"ACTIONS_ID_TOKEN_REQUEST_URL": f"{service.url}/oidc", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "request",
+                     **{f"ANTHROPIC_{k}_ID": "x" for k in ("FEDERATION_RULE", "ORGANIZATION", "SERVICE_ACCOUNT",
+                                                           "WORKSPACE")}}
+        r = self.step("the fresh reader trims the review", {"READER_URL": service.url, "READER_TOKEN": "gateway-token",
+                                                            "GITHUB_OUTPUT": output, "GITHUB_STEP_SUMMARY": summary,
+                                                            **signed_in}, cwd=checkout)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        calls = service.to("/v1/messages")
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["headers"]["Authorization"], "Bearer gateway-token")
+        self.assertEqual(service.to("/oidc") + service.to("/v1/oauth/token"), [])
+        body = calls[0]["body"]
+        # The call holds nothing else: the model, its limit, the reader's instruction for a review as its system
+        # prompt, one user message of the two parts, and output_config with the effort and no thinking key, as the
+        # call of review.yml's comment step holds (test_review, check a20).
+        self.assertEqual(set(body), {"model", "max_tokens", "system", "messages", "output_config"})
+        self.assertEqual((body["model"], "tools" in body), ("claude-opus-5-5", False))
+        self.assertEqual(body["system"], load_code("trim").REVIEW_INSTRUCTION)
+        self.assertEqual([m["role"] for m in body["messages"]], ["user"])
+        sent = parts(body["messages"][0]["content"])
+        self.assertEqual(set(sent), {"LIST", "COMMENT"})
+        self.assertEqual((json.loads(sent["LIST"]), sent["COMMENT"]), (items, text))
+        posted = read(os.path.join(self.runner, "trimmed.md"))
+        # The trimmed text, then the item that it lacks, the question with its ref and its text, then the whole review.
+        added, whole = posted.split("\n\n<details>\n", 1)
+        self.assertTrue(added.startswith(trimmed + "\n\nThe shortened review above may not include these items:\n\n"),
+                        added)
+        last = added.rsplit("\n\n", 1)[1]
+        # The facts review's question is for the maintainers, whom the comment names as the reviewers of the facts
+        # (OSSV-612 check a9, reader 3, R5); the public review's is for a person at Theorem.
+        self.assertEqual(last, "**Question for the maintainers about `projects/zlib/fz/harness.yaml:9`:** "
+                         + items[1]["text"])
+        self.assertEqual(whole, "<summary>The review before it was shortened</summary>\n\n" + text +
+                         "\n\n</details>\n")
+        # Nothing of the review goes to the job summary: only the comment job checks it for credentials.
+        self.assertFalse(os.path.exists(summary), "the trim step wrote the job summary")
+        with open(os.path.join(self.dir, "review.md"), "w") as f:
+            f.write(posted)
+        r = subprocess.run(["bash", COMMENT, os.path.join(self.dir, "review.md")], env=dict(self.env, SERVED=SERVED_OK),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.startswith("<!-- facts-review -->\n"), r.stdout)
+        self.assertTrue(r.stdout.endswith(posted), r.stdout[-300:])
+        # A reader that fails posts no review and says why.
+        service.status = 400
+        r = self.step("the fresh reader trims the review", {"READER_URL": service.url, "READER_TOKEN": "gateway-token",
+                                                            "GITHUB_OUTPUT": output, "GITHUB_STEP_SUMMARY": summary},
+                      cwd=checkout)
+        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("failure=the step that shortens the review ended with exit status 1\n", read(output))
+
+    def test_the_trim_step_writes_each_html_comment_opener_of_the_model_as_text(self):
+        """OSSV-612 R17 (the escape order): the trim step passes --comments-as-text to trim.py, so that each <!-- of
+        the model's text, in the trimmed text and in the collapsed review, is text before trim.py balances it. The
+        comment job then posts the text that trim.py balanced, and no fence line of an HTML comment of the model puts
+        the added item or the collapsed review in a code block."""
+        from oft.tests.test_review import ReaderService
+        service = ReaderService()
+        self.addCleanup(service.close)
+        checkout = os.path.join(self.dir, "checkout")
+        review = os.path.join(checkout, ".review")
+        os.makedirs(review)
+        os.makedirs(os.path.join(checkout, ".github"))
+        os.symlink(os.path.join(REPO, ".github", "review"), os.path.join(checkout, ".github", "review"))
+        with open(os.path.join(review, "comment.md"), "w") as f:
+            f.write("Review words.\n\n<!-- a note -->\n\n```json\n" + json.dumps([ADDED], indent=2) + "\n```\n")
+        service.answer = lambda _body: FENCE_IN_COMMENT
+        r = self.step("the fresh reader trims the review", {"READER_URL": service.url, "READER_TOKEN": "gateway-token",
+                                                            "GITHUB_OUTPUT": os.path.join(self.dir, "output")},
+                      cwd=checkout)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        posted = read(os.path.join(self.runner, "trimmed.md"))
+        self.assertNotIn("<!--", posted)
+        self.assertIn("&lt;!-- a note -->", posted)
+        with open(os.path.join(self.dir, "review.md"), "w") as f:
+            f.write(posted)
+        r = subprocess.run(["bash", COMMENT, os.path.join(self.dir, "review.md")], env=dict(self.env, SERVED=SERVED_OK),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(r.stdout.endswith(posted), r.stdout[-300:])
+        assert_shown(self, r.stdout)
+
+    def test_a_comment_over_the_limit_says_that_the_rest_of_the_copy_is_not_posted(self):
+        """A reader that keeps a long review whole: the trimmed review and the whole copy pass the comment's
+        60,000 characters, so the copy loses its end. The trim step writes no summary, so the line at the cut says that
+        the rest is not posted, and not that the run's summary holds it."""
+        from oft.tests.test_review import ReaderService, load_code
+        trim = load_code("trim")
+        service = ReaderService()
+        self.addCleanup(service.close)
+        checkout = os.path.join(self.dir, "checkout")
+        review = os.path.join(checkout, ".review")
+        os.makedirs(review)
+        os.makedirs(os.path.join(checkout, ".github"))
+        os.symlink(os.path.join(REPO, ".github", "review"), os.path.join(checkout, ".github", "review"))
+        text = "1 finding.\n\n" + " ".join(["A word of the review."] * 1500)
+        self.assertGreater(2 * len(text), trim.MAX_COMMENT)
+        with open(os.path.join(review, "comment.md"), "w") as f:
+            f.write(text + "\n")
+        output = os.path.join(self.dir, "output")
+        r = self.step("the fresh reader trims the review", {"READER_URL": service.url, "READER_TOKEN": "gateway-token",
+                                                            "GITHUB_OUTPUT": output}, cwd=checkout)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        posted = read(os.path.join(self.runner, "trimmed.md"))
+        self.assertLessEqual(len(posted), trim.MAX_COMMENT)
+        self.assertTrue(posted.startswith(text + "\n\n<details>\n"), posted[:300])
+        self.assertNotIn("summary holds", posted)
+        self.assertTrue(posted.endswith("\n\n" + trim.CUT_LOST + "\n\n</details>\n"), posted[-300:])
 
 
 @unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
@@ -846,18 +1507,41 @@ class WorkflowTest(unittest.TestCase):
         self.assertLess(names.index("get the model gateway's identity token"), names.index("review"))
         self.assertLess(names.index("review"), names.index("leave the tailnet"))
 
+    def test_the_fresh_reader_runs_on_the_tailnet_after_the_review_and_its_text_is_posted(self):
+        """The fresh reader signs in again just before it runs: the review's token lives one hour, and the review can
+        use 50 minutes of it."""
+        steps = {s.get("name"): s for s in self.jobs["review"]["steps"]}
+        names = list(steps)
+        trim, sign_in = "the fresh reader trims the review", "get a model gateway identity token for the fresh reader"
+        self.assertLess(names.index("review"), names.index(sign_in))
+        self.assertEqual(names.index(sign_in) + 1, names.index(trim))
+        self.assertLess(names.index(trim), names.index("leave the tailnet"))
+        gateway = steps["get the model gateway's identity token"]
+        self.assertEqual({k: v for k, v in steps[sign_in].items() if k not in ("name", "id")},
+                         {k: v for k, v in gateway.items() if k not in ("name", "id")})
+        self.assertEqual((steps[trim]["id"], steps[trim]["env"]),
+                         ("trim", {"READER_URL": "${{ env.REVIEW_GATEWAY_URL }}",
+                                   "READER_TOKEN": f"${{{{ steps.{steps[sign_in]['id']}.outputs.id_token }}}}"}))
+        outputs = self.jobs["review"]["outputs"]
+        self.assertIn("steps.trim.outputs.failure", outputs["failure"])
+        checkout = next(s for s in self.jobs["review"]["steps"] if s.get("uses", "").startswith("actions/checkout@"))
+        self.assertIn(".github/review", checkout["with"]["sparse-checkout"].split())
+
 
 # The agent files' patterns: each AGENTS.md, CLAUDE.md and SKILL.md and every file under a skills/ directory, at any
 # depth. Both teams own them. Only CODEOWNERS' owned line follows these four lines.
 AGENT_FILES = ("**/AGENTS.md", "**/CLAUDE.md", "**/SKILL.md", "skills/")
-# Every owned line names engineering and no line names a person (OSSV-688, ask 10c9f8ad-4262-41b3-a768-9c3218b8acc5).
+# Every owned line names engineering first and research last.
 TEAM = "@theorem-labs/engineering"
-# The agent-file lines and CODEOWNERS itself name both teams.
-AGENT_TEAMS = TEAM + " @theorem-labs/research"
+# Every owned line names research too, so a member of either team can approve a change to an owned path (OSSV-286, ask
+# 69bd1597-737b-4647-b8a5-a1ce8816f4da; the ruling: OSSV-1203, comment c9254ff4-ad2b-426d-8969-1d63307d28dd).
+RESEARCH = "@theorem-labs/research"
+# Every owned line, the agent-file lines and CODEOWNERS' own line included, names both teams and no person.
+AGENT_TEAMS = f"{TEAM} {RESEARCH}"
 # agent files at the root and further down, a fuzz target's source copy, folders of lines with no owner and theories/
 AGENT_PATHS = ("AGENTS.md", "CLAUDE.md", f"projects/zlib/fz/source/{INSTRUCTIONS}", "projects/zlib/fz/source/AGENTS.md",
                ".claude/skills/review-facts/SKILL.md", ".claude/skills/porting-released-proofs/references/asan-kit.md",
-               "dev/stream/briefs/example/skill/variant-checklist/SKILL.md", "tools/enroll/AGENTS.md",
+               "dev/stream/agents/example/skill/variant-checklist/SKILL.md", "tools/enroll/AGENTS.md",
                "tools/publish/skills/a/SKILL.md", "theories/AGENTS.md", "theories/skills/a/SKILL.md")
 
 
@@ -865,28 +1549,32 @@ AGENT_PATHS = ("AGENTS.md", "CLAUDE.md", f"projects/zlib/fz/source/{INSTRUCTIONS
                      "no .github/CODEOWNERS or review.md: the internal repository alone has them")
 class CodeOwnersTest(unittest.TestCase):
     def owned_lines(self, text):
-        """Hold the owned lines of CODEOWNERS `text` as the test below says, and return the lines of the CI reviewer's
-        caller workflow and its rules file, the statement templates' lines and the lines of claims.py, shapes.py and
-        render.py. No subTest here: a failure raises, so that the control
-        (test_dropping_an_agent_file_line_fails_the_check) sees it."""
+        """Hold the owned lines of CODEOWNERS `text` as the test below says, and return the statement templates' lines
+        and the lines of claims.py, shapes.py and render.py.
+        No subTest here: a failure raises, so that the
+        controls (test_dropping_an_agent_file_line_fails_the_check and
+        test_an_owned_line_that_names_engineering_alone_fails_the_check) see it."""
         patterns = [line.split("#", 1)[0].split() for line in text.splitlines()]
         patterns = [" ".join(p) for p in patterns if p]
         owned = [p for p in patterns if len(p.split()) > 1]
-        # every owned line names engineering, or engineering and research, and no person
-        self.assertEqual({p.split(None, 1)[1] for p in owned}, {TEAM, AGENT_TEAMS})
-        kept = [f"/theories/ {TEAM}", f"/toolchain/allowed-axioms.txt {TEAM}",
-                f"/toolchain/checker.Dockerfile {TEAM}", f"/toolchain/lps-core.paths {TEAM}",
-                f"/tools/oft/model.yaml {TEAM}"]
-        ci_review = [f"/.github/ci-review.md {TEAM}", f"/.github/workflows/ci-review.yaml {TEAM}"]
+        owners = {p.split(None, 1)[1] for p in owned}
+        # every owned line names engineering and then research, and no one else
+        self.assertEqual(owners, {AGENT_TEAMS})
+        kept = [f"/theories/ {AGENT_TEAMS}", f"/toolchain/allowed-axioms.txt {AGENT_TEAMS}",
+                f"/toolchain/checker.Dockerfile {AGENT_TEAMS}",
+                f"/toolchain/lps-core.paths {AGENT_TEAMS}", f"/tools/oft/model.yaml {AGENT_TEAMS}"]
         agent = [f"{pattern} {AGENT_TEAMS}" for pattern in AGENT_FILES]
-        templates = [f"/tools/oft/templates/{name} {TEAM}" for name in ("*.v.tmpl", "images-dune.tmpl",
-                                                                        "proof-dune.tmpl", "harness-dune.tmpl")]
-        claims = [f"/tools/oft/claims.py {TEAM}", f"/tools/oft/shapes.py {TEAM}", f"/tools/oft/render.py {TEAM}"]
-        last = [f"/review.md {TEAM}", *agent, f"/.github/CODEOWNERS {AGENT_TEAMS}"]
+        templates = [f"/tools/oft/templates/{name} {AGENT_TEAMS}"
+                     for name in ("*.v.tmpl", "images-dune.tmpl", "proof-dune.tmpl", "harness-dune.tmpl")]
+        claims = [f"/tools/oft/claims.py {AGENT_TEAMS}", f"/tools/oft/shapes.py {AGENT_TEAMS}",
+                  f"/tools/oft/render.py {AGENT_TEAMS}"]
+        last = [f"/review.md {AGENT_TEAMS}", f"/docs/review.md {AGENT_TEAMS}",
+                f"/docs/review-answer.md {AGENT_TEAMS}", *agent, f"/.github/CODEOWNERS {AGENT_TEAMS}"]
         # Only CODEOWNERS' own line follows the agent-file lines. The agent-file lines follow /theories/,
         # so they decide the owners of agent files there.
-        self.assertEqual(owned, kept + ci_review + templates + claims + last)
-        # Only review.md and the five lines for the agent files and CODEOWNERS follow the templates and modules.
+        self.assertEqual(owned, kept + templates + claims + last)
+        # Only review.md, docs/review.md, docs/review-answer.md and the five lines for the agent files and CODEOWNERS
+        # follow the templates and modules.
         # None matches a template or module.
         suffix = templates + claims + last
         self.assertEqual(patterns[-len(suffix):], suffix)
@@ -894,14 +1582,16 @@ class CodeOwnersTest(unittest.TestCase):
         self.assertEqual(patterns[-len(owned):], owned)
         for path in AGENT_PATHS:
             self.assertEqual(owners_of(text, path), AGENT_TEAMS.split(), path)
-        return ci_review, templates, claims
+        return templates, claims
 
     def test_theories_the_axioms_review_md_and_codeowners_are_the_owned_paths(self):
-        """review.md says what the facts review checks, and CODEOWNERS says who may approve a change to CODEOWNERS.
-        Only a person may approve a change to either file. Engineering owns review.md. Both engineering and research
-        own CODEOWNERS, whose owned line is last. Main's branch rule requires a code owner's approval.
-        Every owned line names engineering, and no line names a person (OSSV-688, ask
-        10c9f8ad-4262-41b3-a768-9c3218b8acc5). /theories/ and /toolchain/allowed-axioms.txt also name engineering.
+        """review.md says what the facts review checks, docs/review.md and docs/review-answer.md what the public review
+        checks and how it answers, fixes and drafts, and CODEOWNERS says who may approve a change to CODEOWNERS.
+        Only a person may approve a change to any of these files. Engineering and research own review.md,
+        docs/review.md and docs/review-answer.md. Both engineering and research own CODEOWNERS, whose owned line is
+        last. Main's branch rule requires a code owner's approval. Every owned line names engineering and research, so
+        that the approval of a member of either team meets that rule on its paths. No owned line names a person.
+        /theories/ and /toolchain/allowed-axioms.txt also name engineering.
         The OSSV-129 replay found an agent reviewer catches a change to what a statement claims at most 1 time
         in 5, and never under the final rules. The stream owner's answer on that issue
         (OSSV-129/comment/111bc5d4-f81f-48f6-a9a7-48d6e07a8c79) reads "I don't think we should be
@@ -910,16 +1600,16 @@ class CodeOwnersTest(unittest.TestCase):
         they define the image every proof is checked in, with its Rocq and the process model that gives a statement's
         words their meaning. tools/oft/model.yaml is owned too: it
         pins, by the hash of its files, each model a project.yaml or a harness.yaml may name in place of release.yaml's
-        (OSSV-769), as the Dockerfile pins release.yaml's (OSSV-688, ask 58c43963-f2d9-403a-b8f5-beb9e6e5e8d3). The CI
-        reviewer's caller workflow and its rules file (.github/workflows/ci-review.yaml, .github/ci-review.md) are owned
-        too: they decide what the CI reviewer checks and approves, and their lines come before the statement templates',
-        so no later line matches a path of either. The statement templates
-        (tools/oft/templates/*.v.tmpl, tools/oft/templates/images-dune.tmpl) are owned too: a template sets the text
-        of each statement, in every fuzz target, one added later included, so a change to a template waits for a
-        code owner (OSSV-688, comment bbfa8cfc-1426-4491-b972-4eb899c48208); the folder's other templates
-        have no owner. claims.py, shapes.py and render.py, which write the Rocq of a statement file, are owned too
+        (OSSV-769), as the Dockerfile pins release.yaml's (OSSV-688, ask 58c43963-f2d9-403a-b8f5-beb9e6e5e8d3).
+        The statement templates (tools/oft/templates/*.v.tmpl,
+        images-dune.tmpl, proof-dune.tmpl and harness-dune.tmpl) are owned too, by both teams: a
+        template sets the text of each statement, in every fuzz target, one added later included, so a change to a
+        template waits for a code owner (OSSV-688, comment bbfa8cfc-1426-4491-b972-4eb899c48208); the folder's other
+        templates, of the documentation and dune-project.tmpl, have no owner. claims.py, shapes.py and render.py,
+        which write the Rocq of a statement file, are owned too
         (OSSV-688, ask 4b3eecb2-e37d-42a3-8873-ff64d9c4e9fd). After the templates and these modules come only
-        review.md, the agent-file lines and CODEOWNERS. None matches a template or module.
+        review.md, docs/review.md, docs/review-answer.md, the agent-file lines and CODEOWNERS. None matches a
+        template or module.
         Both teams own the agent files. The agent-file lines decide the owners even under theories/ or in a fuzz
         target's source copy. A fuzz target's statement files
         (harness.yaml, Statements.v, Images.v, images/dune, Distribution.v) have no owner.
@@ -927,30 +1617,28 @@ class CodeOwnersTest(unittest.TestCase):
         team, never an App, so naming people there left an agent no way to approve a release but the stream owner's
         admin token, which reaches him as an approval card, while R12 of OSSV-122's spec lets an agent approve a
         release in his name (CODEOWNERS' header)."""
-        ci_review, templates, claims = self.owned_lines(read(CODEOWNERS))
-        # each of these lines names what is there, so that a rename cannot leave the CI reviewer's caller workflow or
-        # its rules file, a template or a module unowned
+        templates, claims = self.owned_lines(read(CODEOWNERS))
+        # each of these lines names what is there, so that a rename cannot leave a template or a module unowned
         folder = os.path.join(REPO, "tools", "oft", "templates")
         self.assertTrue([n for n in os.listdir(folder) if n.endswith(".v.tmpl")], folder)
-        for line in ci_review + templates[1:] + claims:
+        for line in templates[1:] + claims:
             with self.subTest(line=line):
                 self.assertTrue(os.path.exists(os.path.join(REPO, line.split()[0].strip("/"))), line)
         for path in ("theories/X.v", "toolchain/allowed-axioms.txt", "toolchain/checker.Dockerfile",
                      "toolchain/lps-core.paths", "tools/oft/model.yaml",
-                     ".github/ci-review.md", ".github/workflows/ci-review.yaml",
                      "tools/oft/templates/Statements.v.tmpl", "tools/oft/templates/Images.v.tmpl",
                      "tools/oft/templates/New.v.tmpl", "tools/oft/templates/images-dune.tmpl",
                      "tools/oft/templates/proof-dune.tmpl", "tools/oft/templates/harness-dune.tmpl",
-                     "tools/oft/claims.py", "tools/oft/shapes.py", "tools/oft/render.py"):
+                     "tools/oft/claims.py", "tools/oft/shapes.py", "tools/oft/render.py", "review.md",
+                     "docs/review.md", "docs/review-answer.md"):
             with self.subTest(path=path):
-                self.assertEqual(owners_of(read(CODEOWNERS), path), [TEAM])
+                self.assertEqual(owners_of(read(CODEOWNERS), path), AGENT_TEAMS.split())
+        self.assertEqual(owners_of(read(CODEOWNERS), ".github/CODEOWNERS"), AGENT_TEAMS.split())
         # the folder's other files are no statement template, and a .v.tmpl one folder down or in a folder whose name
-        # only begins as the templates' does is none either, and neither is a near miss of the CI reviewer's two
-        # paths (.yml for .yaml, a longer name, the same name one folder down): on no line
+        # only begins as the templates' does is none either: on no line
         for path in ("tools/oft/templates/README.md.tmpl", "tools/oft/templates/harness-README.md.tmpl",
                      "tools/oft/templates/dune-project.tmpl", "tools/oft/templates/sub/x.v.tmpl",
-                     "tools/oft/templatesX/a.v.tmpl",
-                     ".github/workflows/ci-review.yml", ".github/ci-review.md.bak", ".github/x/ci-review.md"):
+                     "tools/oft/templatesX/a.v.tmpl"):
             with self.subTest(path=path):
                 self.assertIsNone(owners_of(read(CODEOWNERS), path))
         # a fuzz target's files request no one's review: its harness.yaml, Distribution.v and source copy are listed
@@ -978,13 +1666,35 @@ class CodeOwnersTest(unittest.TestCase):
                     self.owned_lines("".join(kept))
                 self.assertIn(pattern, str(raised.exception))
 
+    def test_an_owned_line_that_names_engineering_alone_fails_the_check(self):
+        """The control of the check that every owned line names research too: the file as it is passes it, and a copy
+        in which any one owned line names engineering alone fails it, so a change that leaves engineering alone on one
+        owned line turns this class red."""
+        text = read(CODEOWNERS)
+        self.owned_lines(text)
+        lines = text.splitlines(keepends=True)
+        fields = [line.split("#", 1)[0].split() for line in lines]
+        copies = 0
+        for i, line in enumerate(lines):
+            if len(fields[i]) < 2:
+                continue
+            copies += 1
+            with self.subTest(line=line.strip()):
+                copy = lines[:i] + [f"{fields[i][0]} {TEAM}\n"] + lines[i + 1:]
+                with self.assertRaises(AssertionError):
+                    self.owned_lines("".join(copy))
+        # a copy for each owned line: the lines that name engineering, as every owned line does
+        self.assertEqual(copies, sum(TEAM in f for f in fields))
+
     def test_the_review_criteria_are_listed_with_the_facts(self):
         """The docs review.md reads as main's are its criteria, so CODEOWNERS lists them as files that need
-        judgement, with the same owners as the facts (none). GitHub takes the last line whose pattern matches a path,
-        so that line is checked. The review's skill and an instruction file in a fuzz target's source copy are agent
-        files, so the agent-file lines give them both engineering and research."""
+        judgement, with the same owners as the facts (none). So is .github/review/trim.py, which runs with the model
+        credential. GitHub takes the last line whose pattern matches a path, so that line is checked. The review's
+        skill, the copies of the writing skills that the review agent loads (.github/review/skills/) and an
+        instruction file in a fuzz target's source copy are agent files, so the agent-file lines give them both
+        engineering and research."""
         docs = ["docs/facts.md", "docs/statements.md", "docs/building.md", "docs/running.md"]
-        review = [".github/workflows/facts-review.yml", "tools/oft/requirements.txt"]
+        review = [".github/workflows/facts-review.yml", "tools/oft/requirements.txt", ".github/review/trim.py"]
         review += [f"tools/oft/ci/facts-review-{n}" for n in ("gather", "run", "comment", "gate")]
         codeowners = read(CODEOWNERS)
         facts_owners = owners_of(codeowners, "projects/zlib/project.yaml")
@@ -992,7 +1702,9 @@ class CodeOwnersTest(unittest.TestCase):
         for path in docs + review:
             with self.subTest(path=path):
                 self.assertEqual(owners_of(codeowners, path), facts_owners)
-        for path in (".claude/skills/review-facts/SKILL.md", f"projects/zlib/fz/source/{INSTRUCTIONS}"):
+        for path in (".claude/skills/review-facts/SKILL.md", f"projects/zlib/fz/source/{INSTRUCTIONS}",
+                     ".github/review/skills/asd-ste100/SKILL.md", ".github/review/skills/ce-noslop/SKILL.md",
+                     ".github/review/skills/ce-noslop/references/patterns.md"):
             with self.subTest(path=path):
                 self.assertEqual(owners_of(codeowners, path), AGENT_TEAMS.split())
 

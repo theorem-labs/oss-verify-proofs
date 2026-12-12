@@ -34,9 +34,9 @@ PUSH_ONLY = ("queue_run", "cache_in_main")
 # (archive_facts is the plan's P3, beside archive_head)
 NON_PROOF = ("plan", "lint", "tests", "whole_tree_lint", "enroll_publish_tests", "archive_head", "archive_facts",
              "archive_join", "archive-drafts", "archive_check", "archive_check_base", "controls", "lps_pin",
-             "stream_tools", "stream_outside_tests", "stream_alone_tests", "stream_whole_tree_tests", "farm_tests",
-             "made_from", "corpus_rows", "public_rows", "outside_inputs", "gateway_model", "gateway_scripts", "rekey",
-             "release_window", "unread_tables")
+             "stream_tools", "stream_outside_tests", "stream_alone_tests", "stream_whole_tree_tests",
+             "search_rows_rocq", "cluster_tests", "made_from", "corpus_rows", "public_rows", "private_ids",
+             "outside_inputs", "gateway_model", "gateway_scripts", "rekey", "release_window", "unread_tables")
 # the job every other non-proof job waits for, and which waits for none (but queue_run, push-only)
 ROOT = "plan"
 # the non-proof jobs that wait for more than plan, each with its whole needs: the links of a chain whose later jobs
@@ -46,12 +46,12 @@ CHAINS = {"archive_join": ("plan", "archive_head"),
           "archive-drafts": ("plan", "archive_join", "archive_facts"),
           "archive_check": ("plan", "archive_join", "archive-drafts"),
           "archive_check_base": ("plan", "archive_join", "archive-drafts")}
-# the non-proof jobs that waited for lint at #2869's head (at 73a3d387), gateway_model since #2585 among them: each
+# the non-proof jobs that waited for lint at #2869's head, gateway_model since #2585 among them: each
 # now skips a draft by its own `if:`
 WAITED_FOR_LINT = ("tests", "whole_tree_lint", "enroll_publish_tests", "controls", "stream_tools",
-                   "stream_outside_tests", "stream_alone_tests", "stream_whole_tree_tests", "farm_tests", "made_from",
-                   "public_rows", "outside_inputs", "gateway_scripts", "rekey", "unread_tables", "archive-drafts",
-                   "archive_check", "archive_check_base", "gateway_model")
+                   "stream_outside_tests", "stream_alone_tests", "stream_whole_tree_tests", "cluster_tests",
+                   "made_from", "public_rows", "outside_inputs", "gateway_scripts", "rekey", "unread_tables",
+                   "archive-drafts", "archive_check", "archive_check_base", "gateway_model")
 # the non-proof jobs that run on a draft (tools/oft/README.md, "Drafts, the label check and do-not-merge")
 RUN_ON_DRAFTS = ("lps_pin", "corpus_rows", "release_window", "archive_head", "archive_facts", "archive_join")
 HOLD = "needs.plan.outputs.hold"

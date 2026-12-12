@@ -14,8 +14,9 @@ for file in "${files[@]}"; do
   [ -n "$entry" ] || { echo "::error::$file, a draft this group needs, has no artifact id from draft_ids"; exit 1; }
   read -r id attempt <<< "$entry"
   [[ "$id" =~ ^[1-9][0-9]*$ ]] || { echo "::error::$file's artifact id from draft_ids is no id: '$id'"; exit 1; }
-  [ "$attempt" = "$GITHUB_RUN_ATTEMPT" ] || {
-    echo "::error::$file's artifact id is of run attempt $attempt, not of this one ($GITHUB_RUN_ATTEMPT): re-run all jobs: a check takes a draft only from this attempt's leg"; exit 1; }
+  [[ "$attempt" =~ ^[1-9][0-9]*$ ]] && [ "$attempt" -le "$GITHUB_RUN_ATTEMPT" ] || {
+    echo "::error::$file's artifact id is of run attempt '$attempt', not one from 1 to this one ($GITHUB_RUN_ATTEMPT)"; exit 1; }
+  [ "$attempt" -eq "$GITHUB_RUN_ATTEMPT" ] || echo "::notice::$file's artifact is of run attempt $attempt: fetch-drafts keeps it 1 day; if the next step cannot download it, re-run all jobs"
   ids+=("$id")
 done
 echo "ids=$(IFS=,; echo "${ids[*]}")" >> "$GITHUB_OUTPUT"

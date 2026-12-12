@@ -9,14 +9,6 @@ set -euo pipefail
 # a failing build leaves would carry the bytes of any file of this runner -- ~/.docker/config.json, which the
 # ghcr.io login step above writes with this job's token, among them -- to everyone who can read the pull
 # request's artifacts.  Any other call goes to docker as it is.
-# After such a container exits 0, and before that removal, the wrapper runs CHECK_LOGS.after-run, when it
-# is a regular file and executable, with two arguments: the unit's view (the host folder mounted at /work)
-# and CHECK_LOGS/tmp.  It is for another step of the job that reads a unit's view and its container's
-# temporary folder after a check that passed, before the files there are removed: in a merge group, the
-# hook of OSSV-464 packs the unit's compiled files.  The file must be outside the folders this
-# step deletes and makes again (so it is beside CHECK_LOGS and CHECK_LOGS.bin, not in them) and outside
-# every container's mounts, so that no build can write it.  Its exit status counts for nothing: the wrapper
-# still removes the files and exits with the container's status.
 # What check-units.sh prints on its standard output and standard error -- its own lines and its containers',
 # so all that a proof's build and its checks print -- goes to CHECK_LOGS/check-units.log, not to this step's
 # log: the runner reads a line of a step's output that starts with :: (after white space) as a workflow
@@ -44,9 +36,9 @@ set -euo pipefail
 # trap is set only after it exits; its output is in the check-logs-* artifact.  Nothing
 # check-units.sh printed can hold the token, which did not exist yet.  The file is printed whole, so the log
 # keeps each line its readers read: the proves lines that the check-of-record tool under dev/stream/bin/
-# reads, the proves lines and the `oft check:` count line that the lane's merge-pr.sh reads, the FAIL and
-# error lines that its watch-fail.sh reads, and what tools/oft/tests/test_check_logs.py reads.  GitHub prints
-# this run text in the job's log too, so no line of it holds the count text that merge-pr.sh's gate matches.
+# reads, and what tools/oft/tests/test_check_logs.py reads; no tool reads its `oft check:` count line or its
+# FAIL and error lines any more.  GitHub prints this run text in the job's log too, so no line of it holds the
+# count text that oft check prints when no step failed, which a reader of that line would take for its own.
 # Under the base's digest pin the tools the plan job names are the checked change's own, so check-units.sh is
 # then itself that change's code, running on this host: the guard holds its standard streams and its
 # containers', and nothing more (OSSV-832's Design point 8 names that case; OSSV-909, which made this guard,
@@ -68,9 +60,6 @@ if [ "${1:-}" = run ]; then
       shift
       rc=0
       "$CHECK_LOGS_DOCKER" run -v "$CHECK_LOGS/tmp:/oft-check-logs" -e TMPDIR=/oft-check-logs "$@" || rc=$?
-      if [ "$rc" -eq 0 ] && [ -f "$CHECK_LOGS.after-run" ] && [ -x "$CHECK_LOGS.after-run" ]; then
-        "$CHECK_LOGS.after-run" "${a%:/work}" "$CHECK_LOGS/tmp" || true
-      fi
       find "$CHECK_LOGS/tmp" \( -type l -o -type f ! -name '*.log' \) -delete
       find "$CHECK_LOGS/tmp" -mindepth 1 -type d -empty -delete
       exit "$rc"

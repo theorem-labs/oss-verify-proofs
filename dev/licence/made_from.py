@@ -183,8 +183,10 @@ the record of each copy's source and of the words removed from its carried lines
 tab-separated, comment lines starting with `#`, then the header COPY_SOURCES_HEADER, then rows `source` (pr, copy,
 source_path, source_commit, source_sha256, kept, and `-` twice), `removed` (pr, copy, `-` four times, kind, word),
 `replaced` (pr, copy, `-` three times, replacement, kind, word) and `ambiguous` (pr, copy, `-`, the 40 lower-case hex
-digits of a commit, `-`, an account of its candidates, and `-` twice), a copy named by its path from the top of the
-repository, projects/<p>/<h>/proofs/<path>, kind one of WORD_KINDS, and a newline in a word or a replacement written
+digits of a commit or `-` (the squash commit's form), `-`, an account of its candidates, and `-` twice), a copy named
+by its path from the top of the
+repository, projects/<p>/<h>/proofs/<path>, kind one of WORD_KINDS (a `removed` row's also COMMENT_KIND for ordinary
+comment text, or LISTING_KIND for a listing moved to its own code file), and a newline in a word or replacement written
 `\\n` (copy_sources_of; a row of another form is refused with exit 4, naming its line).  A commit id is a word of its 40
 lower-case hex digits, which stands in a line wherever the line prints 7 or more of its first digits with no letter,
 digit or `_` right beside them (PRINTED_ID, word_spans).
@@ -497,41 +499,56 @@ here fails a row because another file matches it better.
 
 Refreshing the record.  A run gives a row only for the files it decides, so OUT alone is not the record: the record
 also holds a row for each file this generator once decided and no run decides now -- what --apply wrote (the file
-carries Anthropic's lines now, or the MIT tag), and what some other change stamped since a refresh, whose row keeps its
-numbers and takes the decision `carries licence lines since (was: ...)`.  It holds no row for a file this generator has
-never decided, which is most of a unit's files, except a row that a person writes by hand as `carries licence lines
-since (was: no row)` for a file they gave Anthropic's lines: no run decides that file, so --record keeps the row and
---check compares none of it.  `--record RECORD` writes the record: this run's rows, and those rows
-of the files this run gives no row for, all in path order.  It is how to bring a record up to date after a change to
-the tree -- editing a row by hand instead is what --check catches, among the rows it compares.  Without --apply it
-writes no .v file.  Keeping those rows is what lets --record see a licence line that goes missing later: without them
-the record would forget that it ever decided the file.  So --record exits, naming the file, when a run decides a file
-the record accounts for that way and left-bare.tsv does not declare (the file has lost the licence lines its row
-records, or that row was written for a bare file); when left-bare.tsv declares a file whose row says --apply wrote it
-(undoing that decision is a person's to do, by hand, in the record's diff); and when a run gives a row of a decision
---apply carries out (`made from ...`, the MIT tag, the tag pass), either without --apply (a row no run gives again,
-which --check would report on every run) or for a file the record keeps a row for (an applied row or a stamped row,
-this refresh's included), since a refresh never replaces a kept row with the row of a decision --apply carries out.  A
-row of left-bare.tsv retires a stamped row, not an applied one: the run's `left bare` row then takes the stamped row's
-place.  The comment above the refusals in decide() says what to do for each.  `--record --apply` does both in one run:
-it writes the .v files it decides (`made from`, the MIT tag and the tag pass) and the record, which keeps every row
---record keeps and takes this run's rows, those of the files it wrote included; with --apply the third refusal counts
-only a file the record keeps a row for.
+carries Anthropic's lines now, or the MIT tag), and what some other change gave licence lines since a refresh (a
+copyright line or an SPDX tag in its first 10 lines: carries_licence_lines), whose row --record stamps: it keeps its
+numbers and takes the decision `carries licence lines since (was: ...)`.  A file this generator once decided that no run
+decides now and that carries no licence lines (one that took a comment of a program's instruction words, say, or a
+`Modified by` comment below another comment in its first 10 lines, which leaves it neither headerless nor of
+`Modified by` lines alone) gets no stamped row: a bare file has no licence lines to lose, so the record needs no such
+row to see a loss later, and a later run that decides the file gives its row again.  So --record drops the row of a
+decision a run gives again for such a file, instead of stamping it, and keeps an applied row of it, which records what
+this repository did to the file.  A stamped row of such a file says what is not so, and --record refuses it, as --check
+exits 1 for it: either the file lost the licence lines its stamped row records and was left in a shape no run decides,
+and takes them back, or the stamp was never true (an earlier --record stamped a file that took none), and the row is
+taken out of the record by hand.  The record holds no row for a file this generator has never decided, which is most of
+a unit's files, except a row that a person writes by hand as `carries licence lines since (was: no row)` for a file they
+gave Anthropic's lines: no run decides that file, so --record keeps the row and --check compares none of it.
+`--record RECORD` writes the record: this run's rows, and those rows of the files this run gives no row for, all in path
+order.  It is how to bring a record up to date after a change to the tree -- editing a row by hand instead is what
+--check catches, among the rows it compares.  Without --apply it writes no .v file.  Keeping those rows is what lets
+--record see a licence line that goes missing later: without them the record would forget that it ever decided the file.
+So --record exits, naming the file, when a run decides a file the record accounts for that way and left-bare.tsv does
+not declare (the file has lost the licence lines its row records, or that row was written for a bare file); when
+left-bare.tsv declares a file whose row says --apply wrote it (undoing that decision is a person's to do, by hand, in
+the record's diff); when a run gives a row of a decision --apply carries out (`made from ...`, the MIT tag, the tag
+pass), either without --apply (a row no run gives again, which --check would report on every run) or for a file the
+record keeps a row for (an applied row or a stamped row, this refresh's included), since a refresh never replaces a kept
+row with the row of a decision --apply carries out; and when the record keeps a stamped row of a file of the unit that
+carries no licence lines and that no run decides (the row says what is not so: either the file lost the licence lines it
+records, and is given them back, or the stamp was never true, and the row is taken out by hand; --record does not drop
+it, so that a loss of licence lines that leaves a file in such a shape is not forgotten).  A row of left-bare.tsv
+retires a stamped row, not an applied one: the run's `left bare` row then takes the stamped row's place.  The comment
+above the refusals in decide() says what to do for each.  `--record --apply` does both in one run: it writes the .v
+files it decides (`made from`, the MIT tag and the tag pass) and the record, which keeps every row --record keeps and
+takes this run's rows, those of the files it wrote included; with --apply the third refusal counts only a file the
+record keeps a row for.
 
 What neither can see.  --check compares the rows that regenerable() names (each row a run gives again, and each row of
 fewer than 7 columns) and no others, so a row of another decision -- what --apply wrote, and the stamped rows -- can be
-changed or taken out by hand and --check still passes.  Those rows are also what --record's refusal reads, so that is
-its reach too.  And a file that already carried Anthropic's lines when the record was written has no row at all, so
-nothing in the record says it ever had them: --check reports a strip of such a file, since the run gives a row the
-record lacks.  When the run finds the file written here and the file keeps no licence tag, that row is one a run gives
-again, so the exit is 3 ("Exit codes"), and a refresh after that takes the row.  When the run finds the file written
-here and the file keeps Anthropic's tag, the row's decision ends `(Apache-2.0 OR MIT tag becomes MIT)`, and when the
-run finds the file made from a source, the decision is `made from ...`, with the tag or without it: neither is a row a
-run gives again, so the exit is 1.  Closing either reach needs something this generator does not have -- the record
-compared against the record of the commit before it, or a row for every .v file of the unit and its licence state.
-Both reaches are keyed on a path, so a file moved to a path the record holds no row for is outside them as well: a file
---apply stamped, renamed, stripped and declared is a strip this generator does not report, and its old row stays in the
-record as the row of a file no longer in the unit.  Only a reader of the record's own diff sees that pair.
+changed or taken out by hand and --check still passes, unless the change leaves a stamped row of a file of the unit that
+no run decides and that carries no licence lines, which --check reads (exit 1: Refreshing the record).  Those rows are
+also what --record's refusal reads, so that is its reach too.  And a file that already carried Anthropic's lines when
+the record was written has no row at all, so nothing in the record says it ever had them: --check reports a strip of
+such a file, since the run gives a row the record lacks.  When the run finds the file written here and the file keeps no
+licence tag, that row is one a run gives again, so the exit is 3 ("Exit codes"), and a refresh after that takes the row.
+When the run finds the file written here and the file keeps Anthropic's tag, the row's decision ends `(Apache-2.0 OR MIT
+tag becomes MIT)`, and when the run finds the file made from a source, the decision is `made from ...`, with the tag or
+without it: neither is a row a run gives again, so the exit is 1.  Closing either reach needs something this generator
+does not have -- the record compared against the record of the commit before it, or a row for every .v file of the unit
+and its licence state.  Both reaches are keyed on a path, so a file moved to a path the record holds no row for is
+outside them as well: a file --apply stamped, renamed, stripped and declared is a strip this generator does not report,
+and its old row stays in the record as the row of a file no longer in the unit.  Only a reader of the record's own diff
+sees that pair.
 
 Files left bare on purpose.  The rule reads what two files share today, and two files of ours can share a block
 with one of Anthropic's without coming from it (#1818: 54 files whose made-from line named a reac-repacer file over
@@ -556,71 +573,81 @@ over: that file, deleted or mistaken, would otherwise be a way to turn the check
 The limit of the record.  After a file loses Anthropic's copyright line, the record reports the change only when
 the file is left with (a) nothing licence-like in its first 10 lines; (b) only `Modified by` comments from line 1,
 each closing on its own line (a `Modified by` comment over more than one line leaves the file undecided, as it left
-100 of 2,027 such files of libreac/fuzz_scene, measured in OSSV-348's comment 5d882363, unless the file is of (e));
-(c) Anthropic's tag without its copyright line; (d) a header that oft lint refuses; or (e) no copyright line, SPDX
-tag or comment of a program's instruction words in its first 10 lines and a path of another fuzz target named in its
-opening comments (Named origins in another fuzz target).  It reports no other change.  For example, a file whose
-Anthropic lines are replaced by our MIT tag is not reported, and that is what --apply writes for a tagged file that
-it decides written here (#2279: none of 2,027 such changes on libreac/fuzz_scene is reported).  The strip check of
-the lint job of .github/workflows/pr.yml (its rules: docs/adding-a-proof.md, requirement 7) fails, in a unit with a
-licence record, a change that takes Anthropic's copyright line off a proof file it pairs with that file at the base,
-and no left-bare.tsv row declares a file that carries our MIT tag (left_bare() takes only a file with no licence
+100 of 2,027 such files of libreac/fuzz_scene, measured in OSSV-348's comment 5d882363, and so unreported unless the
+file is of (e), which a run decides, or of (f), whose stamped row --check reads); (c) Anthropic's tag without its
+copyright line; (d) a header that oft lint refuses; (e) no copyright line, SPDX tag or comment of a program's
+instruction words in its first 10 lines and a path of another fuzz target named in its opening comments (Named origins
+in another fuzz target); or (f) no copyright line and no SPDX tag in its first 10 lines, whatever else is there, when
+the record holds a stamped row of the file: either a run decides the file, and --check reports the row it gives, or no
+run decides it, and --check reads that stamped row (Refreshing the record).  It reports no other change.  For example, a
+file whose Anthropic lines are replaced by our MIT tag is not reported, and that is what --apply writes for a tagged
+file that it decides written here (#2279: none of 2,027 such changes on libreac/fuzz_scene is reported).  The strip
+check of the lint job of .github/workflows/pr.yml (its rules: the comment on that step there) fails, in a unit
+with a licence record, a change that takes Anthropic's copyright line off a proof file it pairs with that file at the
+base, and no left-bare.tsv row declares a file that carries our MIT tag (left_bare() takes only a file with no licence
 lines).  So that change fails the merge checks when one change makes it; a file that one change deletes and a later
-change adds back with our MIT tag, or a stripped file the check pairs with no base, is still seen only by a reader
-of the diffs.  The record itself still reports only (a) to (e).
+change adds back with our MIT tag, or a stripped file the check pairs with no base, is still seen only by a reader of
+the diffs.  The record itself still reports only (a) to (f).
 
 --check checks the record, evidence/licence/made-from.tsv (or RECORD), against this generator's output on the tree
 as it is, writing no file of the tree (its two runs write their rows in a directory of their own, and it takes them
 away).  It runs the unit file twice, each run in a process of its own, with --history TSV when given, or else the
 unit's HISTORY file (the record's own; history.tsv is history.py's output, whose paths are under lib/ and not under
 proofs/), or else no --history, and compares the record's rows that regenerable() names (each row a run on today's tree
-gives again, and each row of fewer than 7 columns), in the record's order, with the rows the runs give, in their order.
-Without --top it checks the checkout the unit file is in.  It takes no --apply, --record or --record-first-added.
-Before the runs it reads each of its inputs whole, with the reader a run reads it with, and loads oft lint's lexer as a
-run loads it (read_inputs): an input that is missing or cannot be read, or a lexer that does not load (an error or an
-exit while it loads, or no callable tokens), is refused with exit 4, naming the file, and so is a proofs folder none of
-whose .v files carries Anthropic's copyright line (the checkout does not hold the unit's proofs, or every file lost
-that line).  The refusal names the input as what to fix, where a run left to fail on it would stop on an uncaught
-exception (a lexer that exits while it loads aside), which --check reports as a defect of this generator (5).  A run
-reads its own inputs first in the same way, and refuses in the same way.
+gives again, and each row of fewer than 7 columns), in the record's order, with the rows the runs give, in their order,
+and reads each stamped row of a file of the unit that carries no licence lines (Refreshing the record).  Without --top
+it checks the checkout the unit file is in.  It takes no --apply, --record or --record-first-added.  Before the runs it
+reads each of its inputs whole, with the reader a run reads it with, and loads oft lint's lexer as a run loads it
+(read_inputs): an input that is missing or cannot be read, or a lexer that does not load (an error or an exit while it
+loads, or no callable tokens), is refused with exit 4, naming the file, and so is a proofs folder none of whose .v files
+carries Anthropic's copyright line (the checkout does not hold the unit's proofs, or every file lost that line).  The
+refusal names the input as what to fix, where a run left to fail on it would stop on an uncaught exception (a lexer that
+exits while it loads aside), which --check reports as a defect of this generator (5).  A run reads its own inputs first
+in the same way, and refuses in the same way.
 
 Exit codes.  0: a run wrote OUT (and with --apply the files), or --check found the record matches, or --unit-file found
 the file is data only.  1: a run refused (the refusals above, a failed git log); or --check found that the record names
-a path twice, or that the record differs and the difference is not drift (3), printing each row that differs (`-` the
-record has it there, `+` the generator gives it there; a row under both is in the record at another place, as a row
-added by hand at the end is), and --check exits 1 for nothing else.  2: --check cannot decide, for a cause outside this
-generator's code: a run cannot start or its OUT cannot be read (an OSError), a run is killed by a signal (the memory
-guard's SIGKILL, say), or a run exits non-zero otherwise (a refusal of its own: 1 or 4); and every refusal of argparse.
-3: --check, when the record names no path twice and differs only in drift: every row that differs is one a run gives
-again (given_again() says which: a row of 7 or more columns whose decision is `written here`, `borderline: written
-here`, `left bare` or `left bare (overrules ...)`), and no such row names a path that the record holds in a row a run
-does not give again.  It prints the rows that differ as for 1, then a line that says `made_from.py --record` brings the
-record up to date.  No other path exits 3.  4: the unit file is refused, or the fixed block cannot load this file, or
-an input is missing or cannot be read, or the lexer does not load, before any run or write: the record (the one --check
-checks, and the RECORD --record refreshes, since a refresh without it would drop every row --apply wrote),
-first-added.tsv (unless --record-first-added writes it), the history TSV (--history, and for --check the unit's HISTORY
-file when no --history is given), the images' dune file, the proofs folder (it holds a .v file outside provenance, and
-each such file is UTF-8), each path ending in .v of another fuzz target that a file a run decides names and each .v
-file there (far_paths: no symbolic link at the path or at a folder of it, no error testing it but that it is not
-there, and the file UTF-8), each other unit's made-from.tsv and each copy and copy's source of it that a run reads
-(copies: projects/ and each projects/<p>/ listed and each name in them tested, each part of the path to a record, a
-copy or a source tested, and each of those files that is there UTF-8, with no error but that a folder or a file is not
-there; a folder that is no unit, a record or a row reached through a symbolic link or too long for the system, and a
-row that can name no file, are none of these: "Copies in other units"), oft lint's lexer tools/oft/rocq.py (it
-must be there, be UTF-8 and load: no error or exit while it loads, and a callable tokens), the record of
---copy-sources, when a run or --check is given one (every row of the form copy_sources_of reads), and the module of
---publication-matcher, for --apply (it must load, with no error raised or exit made while it loads, and define a
-callable refused): "Removed words"; or --apply's matcher raises an error or makes an exit in refused(), in a word it
-gives or in the error's text, or answers with no list of (word, kind) pairs of strings; or --check finds no .v file of
-the unit with Anthropic's copyright line.
+a path twice, or that it holds a stamped row of a file of the unit that carries no licence lines and that a run gives no
+row for (Refreshing the record), printing each such path, or that the record differs and the difference is not drift
+(3), printing each row that differs (`-` the record has it there, `+` the generator gives it there; a row under both is
+in the record at another place, as a row added by hand at the end is), or, before any run, that a file of the unit's
+build record cannot be read (it names the file), and --check exits 1 for nothing else.  2: --check
+cannot decide, for a cause outside this generator's code: a run cannot start or its OUT cannot be read (an OSError), a
+run is killed by a signal (the memory guard's SIGKILL, say), or a run exits non-zero otherwise (a refusal of its own:
+1 or 4); and every refusal of argparse.  3: --check, when the record names no path twice, holds no stamped row that
+1 names, and differs only in drift: every row that differs is one a run gives again (given_again() says which: a row of
+7 or more columns whose decision is `written here`, `borderline: written here`, `left bare` or `left bare (overrules
+...)`), and no such row names a path that the record holds in a row a run does not give again.  It prints the rows that
+differ as for 1, then a line that says `made_from.py --record` brings the record up to date.  No other path exits 3.
+4: the unit file is refused, or the fixed block cannot load this file, or an input is missing or cannot be read, or the
+lexer does not load, before any run or write: the record (the one --check checks, and the RECORD --record refreshes,
+since a refresh without it would drop every row --apply wrote), first-added.tsv (unless --record-first-added writes it),
+the history TSV (--history, and for --check the unit's HISTORY file when no --history is given), the images' dune file,
+the proofs folder (it holds a .v file outside provenance, and each such file is UTF-8), each path ending in .v of
+another fuzz target that a file a run decides names and each .v file there (far_paths: no symbolic link at the path or
+at a folder of it, no error testing it but that it is not there, and the file UTF-8), each other unit's made-from.tsv
+and each copy and copy's source of it that a run reads (copies: projects/ and each projects/<p>/ listed and each name in
+them tested, each part of the path to a record, a copy or a source tested, and each of those files that is there UTF-8,
+with no error but that a folder or a file is not there; a folder that is no unit, a record or a row reached through a
+symbolic link or too long for the system, and a row that can name no file, are none of these: "Copies in other units"),
+oft lint's lexer tools/oft/rocq.py (it must be there, be UTF-8 and load: no error or exit while it loads, and a callable
+tokens), the record of --copy-sources, when a run or --check is given one (every row of the form copy_sources_of reads),
+and the module of --publication-matcher, for --apply (it must load, with no error raised or exit made while it loads,
+and define a callable refused): "Removed words"; or --apply's matcher raises an error or makes an exit in refused(), in
+a word it gives or in the error's text, or answers with no list of (word, kind) pairs of strings; or --check finds no .v
+file of the unit with Anthropic's copyright line.
 5 (DEFECT): a defect of this generator's own code: a run or --check stops on a Fault (which no input should reach),
 printing FAULT and the fault on stderr with no traceback, or on any other uncaught exception, printing its traceback;
 or --check finds that a run exited 5 (printing the run's stderr, which holds the fault or the traceback), that a run
 exited 0 and wrote no OUT, that a run's OUT is not UTF-8, or that its two runs on the one tree differ.  --check reads
 its runs' exit codes and OUT files, never the text of their stderr, which text of the tree can shape.  The made-from
 job of .github/workflows/pr.yml warns on 2, and on 3 for a unit that only a change to its proofs names, and its text
-for 1 says the record differs, so a defect of this code is 5, none of those, which the job fails for every unit.  No
-other code is given.
+for 1 says the record differs, so a defect of this code is 5, none of those, which the job fails for every unit.
+7 (STALE_COUNT): --check, before any run, when the unit's build record (provenance/PROVENANCE.yaml or PROVENANCE.md)
+states a count of its Rocq files that the tree does not hold (build_record_counts), printing each with its file, its
+line, the count it states and the tree's.  It fails every unit whose record it is, a unit that only a change to its
+proofs names too: a change that adds or removes a .v file in such a unit edits the count in the same change.  No other
+code is given.
 """
 import argparse
 import ast
@@ -649,6 +676,8 @@ READS = (LEXER,)
 COPY_SOURCES_HEADER = "row\tpr\tcopy\tsource_path\tsource_commit\tsource_sha256\tkept\tkind\tword"
 WORD_KINDS = (("commit", "internal commit ids"), ("agent", "agent ids"), ("path", "internal paths"),
               ("branch", "branch names"), ("name", "internal names"))
+COMMENT_KIND = "comment"
+LISTING_KIND = "listing"
 SEPARATORS = " \t,;:"
 PREPOSITIONS = ("at", "by", "from", "in", "of", "on", "onto", "via", "commit")
 PREPOSITION_TAILS = tuple(
@@ -807,8 +836,9 @@ def source_licence(text):
 # The three forms of a line that names a file's origin in its unit (origins_named): the two notes derive_y.py writes
 # into a copy, and the first words of a comment that a relocation wrote; and the two forms of a line that names a file
 # of another fuzz target (far_named): that relocation comment, and `copied from <path>`.  Words may be split by any
-# blanks, newlines included.
-DERIVED = re.compile(r"\bderived\s+from\s+(\S+)\s+of\s+this\s+library\s+by\s+derive_y\.py")
+# blanks, newlines included.  The first note may leave out the generator's name: `derived from <path> of this
+# library: ...` names its origin as `... of this library by derive_y.py` does.
+DERIVED = re.compile(r"\bderived\s+from\s+(\S+)\s+of\s+this\s+library(?:\s+by\s+derive_y\.py|(?=:))")
 COPIED = re.compile(r"\bcopied\s+from\s+(proofs/\S+)")
 COPIED_FAR = re.compile(r"\bcopied\s+from\s+((?:proofs|projects)/\S+)")
 BY_DERIVE_Y = re.compile(r"\bby\s+derive_y\.py")
@@ -820,8 +850,9 @@ RELOCATED_FAR = re.compile(r"\bRelocated\s+from\s+((?:proofs|projects)/\S+)")
 # After a path of the unit: ` at <commit>` or ` (at <commit>)`, the path at a commit, not in this tree.
 AT_COMMIT = re.compile(r"\s+(?:at\s+[0-9a-fA-F]{7,40}(?!\w)|\(at\s+[0-9a-fA-F]{7,40}\))")
 NO_PLACE = ("lib", "lib-lean")   # proofs/lib/ and proofs/lib-lean/: no fuzz target's (tools/oft/layout.py NO_PLACE)
-# A copyright line or an SPDX tag, of any holder or licence: a file that names a path of another fuzz target is decided
-# only when its first HEADER_LINES lines hold neither (names_another)
+# A copyright line or an SPDX tag, of any holder or licence: a file carries licence lines when its first HEADER_LINES
+# lines hold one (carries_licence_lines), and a file that names a path of another fuzz target is decided only when they
+# hold neither (names_another)
 COPYRIGHT_OR_TAG = re.compile(r"\(\* (?:Copyright \d{4} |SPDX-License-Identifier:)")
 # The most bytes that a part of a path can hold (NAME_MAX) on the file systems a checkout is on: 255 on ext4, XFS,
 # Btrfs, tmpfs and overlayfs.  A path of another fuzz target with a longer part names no file there, as one with a NUL
@@ -943,7 +974,8 @@ def own_comments(text):
 def paths_named(text, unit):
     """(origins_named, far_named) of a file's text: the paths it names in its opening comments (own_comments, however
     far down they go), under the proofs/ of unit and in the proofs/ folder of another fuzz target, each list in the
-    order of the comments.  Of the unit: `derived from <path> of this library by derive_y.py`; `copied from
+    order of the comments.  Of the unit: `derived from <path> of this library by derive_y.py`, or with `:` right
+    after `library` in place of ` by derive_y.py`; `copied from
     proofs/<p>/<h>/<path>` with `by derive_y.py` later in the same comment; and a comment whose text, after `(*` and
     blanks, starts with `Relocated from <path>` (a `Relocated from` later in a comment, and a `relocated from`, name
     nothing); a path with ` at <commit>` or ` (at <commit>)` after it (7 to 40 hex digits) is one at another commit
@@ -953,7 +985,7 @@ def paths_named(text, unit):
     <commit>`, does not stop it from naming the file there.  The path ends at its first blank or at the `*)` that
     closes its comment (own_comments)."""
     own, far = [], []
-    if "derive_y.py" not in text and "Relocated" not in text and "copied" not in text:
+    if "derive_y.py" not in text and "derived" not in text and "Relocated" not in text and "copied" not in text:
         return own, far   # none of the forms can stand in it
     for comment in own_comments(text):
         relocated = RELOCATED.match(comment)
@@ -1084,12 +1116,12 @@ def modified_only(text):
 def names_another(text, unit):
     """A file of unit of the fourth kind a run decides: its opening comments name a path in another fuzz target's
     proofs/ folder (far_named), whether or not a file is there, and its first HEADER_LINES lines hold no copyright line,
-    no SPDX tag (COPYRIGHT_OR_TAG, Anthropic's copyright line among them) and no comment of a program's instruction
+    no SPDX tag (carries_licence_lines, Anthropic's copyright line among them) and no comment of a program's instruction
     words (PROGRAM), whatever comment comes first in it: a `Relocated from` comment above its `Modified by` lines, or a
     `Modified by` comment over several lines at line 1, which the other three kinds leave undecided.  Whether a file is
     of it does not hang on another fuzz target."""
     head = header_of(text)
-    return (not ANTHROPIC.search(head) and not COPYRIGHT_OR_TAG.search(head) and not PROGRAM.search(head)
+    return (not ANTHROPIC.search(head) and not carries_licence_lines(text) and not PROGRAM.search(head)
             and bool(far_named(text, unit)))
 
 
@@ -1355,9 +1387,8 @@ class Layout:
         self.donors = donors
 
 
-def unit_texts(top, layout):
-    """(path under the unit's proofs, text) of each .v file of the unit outside provenance/, read whole as UTF-8, in
-    path order."""
+def unit_paths(top, layout):
+    """The path under the unit's proofs of each .v file of the unit outside provenance/, in path order."""
     base = os.path.join(top, layout.root_dir)
     for d, dirs, names in os.walk(base):
         dirs.sort()
@@ -1365,7 +1396,15 @@ def unit_texts(top, layout):
             continue
         for n in sorted(names):
             if n.endswith(".v"):
-                yield os.path.relpath(os.path.join(d, n), base), text_of(os.path.join(d, n))
+                yield os.path.relpath(os.path.join(d, n), base)
+
+
+def unit_texts(top, layout):
+    """(path under the unit's proofs, text) of each .v file of the unit outside provenance/ (unit_paths), read whole as
+    UTF-8, in path order."""
+    base = os.path.join(top, layout.root_dir)
+    for p in unit_paths(top, layout):
+        yield p, text_of(os.path.join(base, p))
 
 
 def far_file(top, k):
@@ -1773,10 +1812,34 @@ def first_added(top, layout):
 
 HEADER = "path\theld\theld_distinctive\tlines_of_code\tshare\tbest_source\tdecision\tline"
 LEFT_BARE = "left bare"   # the decision of a file that its unit declares carries no licence lines on purpose
-# a row of a record for a file that this generator decided when the record was written and does not decide now: the
-# file is not one it decides today -- it carries licence lines, or a comment of a program's instruction words -- so
-# no run gives its row again, and the record keeps the fact instead of the row
+# a row of a record for a file that this generator decided when the record was written, does not decide now, and that
+# carries licence lines (carries_licence_lines): no run gives its row again, and the record keeps the fact instead of
+# the row, so that a later run that decides the file again, which has then lost those lines, is refused (decide: back).
+# A file this generator decided then, does not decide now and that carries no licence lines -- it took a comment of a
+# program's instruction words, say, or a `Modified by` comment below another comment -- gets no stamped row: a bare file
+# has no licence lines to lose, so the record needs no such row to see a loss later, and a later run that decides the
+# file gives its row again.  --record drops the row of a decision a run gives again for such a file, and does not stamp
+# it; an applied row of the file stays, since it records what this repository did to it.  A stamped row of such a file
+# says what is not so (unfounded_stamp), and --record refuses it (decide: unfounded), as --check exits 1 for it (check):
+# the file lost the licence lines the row records and was left in a shape no run decides, and takes them back, or the
+# stamp was never true, and the row is taken out of the record by hand
 STAMPED = "carries licence lines since"
+
+
+def carries_licence_lines(text):
+    """Whether a file carries licence lines, as a stamped row (STAMPED) says its file does: a copyright line or an SPDX
+    tag, of any holder or licence (COPYRIGHT_OR_TAG), in its first HEADER_LINES lines, where oft lint reads them
+    (header_of).  `Modified by` comments alone are none: lint reads such a file as written here."""
+    return bool(COPYRIGHT_OR_TAG.search(header_of(text)))
+
+
+def unfounded_stamp(row, files, decided):
+    """Whether row is a stamped row (STAMPED) that says what is not so, which --record refuses and for which --check
+    exits 1: its file is a file of the unit (a path of files, {path: text}) that no run decides (it is not in decided)
+    and that carries no licence lines (carries_licence_lines)."""
+    cols = row.split("\t")
+    return (len(cols) > 6 and cols[6].startswith(STAMPED) and cols[0] in files and cols[0] not in decided
+            and not carries_licence_lines(files[cols[0]]))
 
 
 def left_bare(top, files, layout):
@@ -1853,8 +1916,10 @@ def left_bare(top, files, layout):
 # `... (Apache-2.0 OR MIT tag becomes MIT)` gave it the MIT tag, and `Anthropic-licensed: tag Apache-2.0 becomes
 # Apache-2.0 OR MIT` rewrote its tag, so the file is no longer one this generator decides and its row records the run
 # on the tree before --apply; `carries licence lines since (was: ...)` is a row --record kept of a file this generator
-# decided when the record was written and that has taken licence lines since, or one a person wrote by hand as `(was:
-# no row)` for a file this generator never decided, which a run cannot give again either.
+# decided when the record was written and that carries licence lines now (carries_licence_lines), or one a person
+# wrote by hand as `(was: no row)` for a file this generator never decided, which a run cannot give again either.  A
+# row a run gives again of a file still in the unit that no run decides now and that carries no licence lines is not
+# stamped: --record drops it (the comment above STAMPED says why).
 # --check compares the rows a run gives again and each row of fewer than 7 columns (regenerable), and no row of another
 # decision: comparing any of those would fail a correct record.
 REGENERABLE = ("written here", "borderline: written here")
@@ -1949,8 +2014,9 @@ def text_of(path):
 def copy_sources_row_ok(cols):
     """Whether cols, the columns of a line of the record of --copy-sources, are one of its four rows, each with a copy
     under projects/<p>/<h>/proofs/: nine columns, and `source` (its last two `-`), `removed` (four `-` after its copy,
-    a kind of WORD_KINDS and a word), `replaced` (three `-` after its copy, a replacement, a kind and a word) or
-    `ambiguous` (a `-`, a commit of 40 lower-case hex digits, a `-`, an account of its candidates, and `-` twice)."""
+    a kind of WORD_KINDS, COMMENT_KIND or LISTING_KIND, and a word), `replaced` (three `-`, a replacement, a kind of
+    WORD_KINDS and a word) or `ambiguous` (a `-`, a commit of 40 lower-case hex digits or `-`, a `-`, an account of its
+    candidates, and `-` twice; `-` in place of a commit is the form of a squash commit)."""
     def filled(x):
         return x not in ("", "-")
 
@@ -1960,18 +2026,19 @@ def copy_sources_row_ok(cols):
     if cols[0] == "source":
         return cols[7:] == ["-", "-"]
     if cols[0] == "removed":
-        return cols[3:7] == ["-"] * 4 and cols[7] in kinds and filled(cols[8])
+        return cols[3:7] == ["-"] * 4 and cols[7] in kinds | {COMMENT_KIND, LISTING_KIND} and filled(cols[8])
     if cols[0] == "replaced":
         return cols[3:6] == ["-"] * 3 and filled(cols[6]) and cols[7] in kinds and filled(cols[8])
-    return (cols[0] == "ambiguous" and cols[3] == "-" and FULL_ID.fullmatch(cols[4]) is not None and cols[5] == "-"
-            and filled(cols[6]) and cols[7:] == ["-", "-"])
+    return (cols[0] == "ambiguous" and cols[3] == "-" and (cols[4] == "-" or FULL_ID.fullmatch(cols[4]) is not None)
+            and cols[5] == "-" and filled(cols[6]) and cols[7:] == ["-", "-"])
 
 
 def copy_sources_of(path, root_dir):
     """The record of --copy-sources at path, for the unit whose proofs are under root_dir: {path under the unit's
     proofs: ([(kind, word)], [(kind, word, replacement)])} of the record's `removed` and `replaced` rows for the unit's
     files, each list in the record's order, a `\\n` of a word or a replacement read as a newline (the module docstring,
-    "Removed words")."""
+    "Removed words"). COMMENT_KIND and LISTING_KIND rows are not words this generator removes from licence lines:
+    ordinary comment text and verified listing movement belong to the copy checker, not this generator's own sentence."""
     removed, replaced = collections.defaultdict(list), collections.defaultdict(list)
     header = False
     for n, line in enumerate(text_of(path).split("\n"), 1):
@@ -1986,7 +2053,8 @@ def copy_sources_of(path, root_dir):
         if not copy_sources_row_ok(cols):
             raise ValueError("line %d is not a `source`, `removed`, `replaced` or `ambiguous` row of the record's "
                              "form: %r" % (n, line))
-        if cols[0] in ("removed", "replaced") and cols[2].startswith(root_dir + "/"):
+        if (cols[0] in ("removed", "replaced") and cols[7] not in (COMMENT_KIND, LISTING_KIND)
+                and cols[2].startswith(root_dir + "/")):
             copy, word = cols[2][len(root_dir) + 1:], cols[8].replace("\\n", "\n")
             if cols[0] == "removed":
                 removed[copy].append((cols[7], word))
@@ -2245,7 +2313,9 @@ def read_inputs(layout, top, record, history, record_first_added=False, copy_sou
     rows decided by score each copy and each source of a copy that a run reads (copies), as a run reads them; and the
     record of --copy-sources, copy_sources, unless None, with copy_sources_of, and the module of --publication-matcher,
     matcher, unless None, which it loads (load_matcher).  (the record's rows, or None; the two counts of
-    proof_file_counts; the removed words of copy_sources_of, or None; the matcher's Refusals, or None), or Unreadable
+    proof_file_counts; the removed words of copy_sources_of, or None; the matcher's Refusals, or None; how many of the
+    files proof_file_counts kept hold a comment of a program's instruction words in their first HEADER_LINES lines,
+    PROGRAM), or Unreadable
     naming every input that is missing or cannot be read, and the lexer or the matcher when it does not load (an error
     raised or an exit made while it loads, or no callable tokens or refused), and why.
     Such an input is refused rather than left to fail a run: the refusal (REFUSED) names the input as what to fix; a
@@ -2310,27 +2380,80 @@ def read_inputs(layout, top, record, history, record_first_added=False, copy_sou
         problems.append(str(e))
     if problems:
         raise Unreadable("; ".join(problems))
-    return rows, files, anth, removed, refusals
+    program = sum(1 for t in texts if PROGRAM.search(header_of(t)))
+    return rows, files, anth, removed, refusals, program
+
+
+# The counts the unit's build record (provenance/PROVENANCE.yaml and PROVENANCE.md beside the proofs) may state of its
+# Rocq files, as build_record_counts reads them: `<N> of its <M> Rocq files` and `for the <N> files that carry
+# Anthropic's licence header` (N the files with Anthropic's copyright line, M the .v files outside provenance/), and
+# `except the <K> proof files whose first line says` (or `whose opening comments say`) `that they state or restate
+# instruction words` (K the files whose first HEADER_LINES lines hold a comment of a program's instruction words,
+# PROGRAM).  A record that states none of them is not read.
+RECORD_FILES = ("provenance/PROVENANCE.yaml", "provenance/PROVENANCE.md")
+RECORD_OF_ITS = re.compile(r"(\d+) of its (\d+) Rocq files")
+RECORD_FOR = re.compile(r"for the (\d+) files that carry Anthropic's licence header")
+RECORD_EXCEPT = re.compile(r"except the (\d+) proof files whose (?:first line says|opening comments say) that they "
+                           r"state or restate instruction words")
+
+
+def build_record_counts(layout, top, files, anth, program):
+    """(stale, unread): each count of RECORD_OF_ITS, RECORD_FOR and RECORD_EXCEPT that the build record states and
+    the tree at top does not hold (files, anth, program: read_inputs's counts), as `<file>:<line>: '<words>', the tree
+    holds <n>`, and each record file that is there and cannot be read, as unreadable says; a record file that is not
+    there states none.  A file's line breaks and runs of blanks read as one space."""
+    stale, unread = [], []
+    for rel in RECORD_FILES:
+        try:
+            raw = text_of(os.path.join(top, layout.root_dir, rel))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError) as e:   # UnicodeDecodeError is a ValueError
+            unread.append(unreadable(top, os.path.join(top, layout.root_dir, rel), e))
+            continue
+        text = " ".join(raw.split())
+        for m in RECORD_OF_ITS.finditer(text):
+            if (int(m.group(1)), int(m.group(2))) != (anth, files):
+                stale.append(f"{rel}:{line_of(raw, text, m.start())}: '{m.group(0)}', the tree holds {anth} of {files}")
+        for m in RECORD_FOR.finditer(text):
+            if int(m.group(1)) != anth:
+                stale.append(f"{rel}:{line_of(raw, text, m.start())}: '{m.group(0)}', the tree holds {anth}")
+        for m in RECORD_EXCEPT.finditer(text):
+            if int(m.group(1)) != program:
+                stale.append(f"{rel}:{line_of(raw, text, m.start())}: '{m.group(0)}', the tree holds {program}")
+    return stale, unread
+
+
+def line_of(raw, text, at):
+    """The line of raw on which the word of text at offset at starts (text: raw with each run of blanks one space)."""
+    return [n for n, line in enumerate(raw.split("\n"), 1) for _ in line.split()][text.count(" ", 0, at)]
 
 
 def check(layout, top, record, history, copy_sources=None):
     """--check: 0 when the record's header and the rows of it that --check compares (regenerable) are, in order, the
     rows a run on the tree at top gives; 1 when they are not and the difference is not drift, printing the rows that
-    differ, or when the record names a path twice, and for no other cause; DRIFT (3) when they are not and the
-    difference is drift: every row that differs is one a run gives again (given_again), and none of them names a path
-    that the record holds in a row that is not, printing the rows that differ and then a line that says `--record`
-    brings the record up to date; DEFECT (5) for a defect of this generator's own code: a run exits DEFECT (it stopped
-    on a Fault or another uncaught exception; its stderr, printed, holds the fault or the traceback), a run exits 0 and
-    writes no OUT, a run's OUT is not UTF-8, or the two runs differ; 2 when it cannot decide, for a cause outside this
-    code: a run cannot start or its OUT cannot be read (OSError), a run is killed by a signal, or a run exits non-zero
-    otherwise (a refusal of its own); REFUSED, before any run, when an input is missing or cannot be read, or oft lint's
-    lexer does not load or the record of --copy-sources, copy_sources, is not of its form (read_inputs), or when no .v
-    file of the unit carries Anthropic's copyright line (the checkout does not hold the unit's proofs, or every file
-    lost that line).  Each run is given copy_sources too, when there is one (generate).  It reads the runs' exit codes
-    and OUT files, never the text of their stderr, which text of the tree (a path of left-bare.tsv, say) can shape.  An
-    uncaught exception of the check itself exits DEFECT too (main)."""
+    differ, or when the record names a path twice, or when it holds a stamped row (`carries licence lines since ...`) of
+    a file of the unit that carries no licence lines and that a run gives no row for (unfounded_stamp: the file lost the
+    licence lines the row records, or the stamp was never true; --record refuses such a row as well), printing each such
+    path, or, before any run, when a file of the unit's build record cannot be read (build_record_counts), and for no
+    other cause; STALE_COUNT (7), before any run, when that record states a count of the unit's Rocq files that the
+    tree does not hold, printing each with its file and line; DRIFT (3) when they are not and the difference is drift:
+    every row that differs is one
+    a run gives again (given_again), and none of them names a path that the record holds in a row that is not, printing
+    the rows that differ and then a line that says `--record` brings the record up to date; DEFECT (5) for a defect of
+    this generator's own code: a run exits DEFECT (it stopped on a Fault or another uncaught exception; its stderr,
+    printed, holds the fault or the traceback), a run exits 0 and writes no OUT, a run's OUT is not UTF-8, or the two
+    runs differ; 2 when it cannot decide, for a cause outside this code: a run cannot start or its OUT cannot be read
+    (OSError), a run is killed by a signal, or a run exits non-zero otherwise (a refusal of its own); REFUSED, before
+    any run, when an input is missing or cannot be read, or oft lint's lexer does not load or the record of
+    --copy-sources, copy_sources, is not of its form (read_inputs), or when no .v file of the unit carries Anthropic's
+    copyright line (the checkout does not hold the unit's proofs, or every file lost that line).  Each run is given
+    copy_sources too, when there is one (generate).  It reads the runs' exit codes and OUT files, never the text of
+    their stderr, which text of the tree (a path of left-bare.tsv, say) can shape.  An uncaught exception of the check
+    itself exits DEFECT too (main)."""
     try:
-        rows, files, anth, _removed, _refusals = read_inputs(layout, top, record, history, copy_sources=copy_sources)
+        rows, files, anth, _removed, _refusals, program = read_inputs(layout, top, record, history,
+                                                                      copy_sources=copy_sources)
     except Unreadable as e:
         print("made_from.py --check: refusing the check: %s" % e)
         return REFUSED
@@ -2339,6 +2462,14 @@ def check(layout, top, record, history, copy_sources=None):
               "Anthropic's copyright line: this checkout does not hold the unit's proofs, or every file lost that "
               "line" % (layout.root_dir, files))
         return REFUSED
+    stale, unread = build_record_counts(layout, top, files, anth, program)
+    if unread:
+        print(f"made_from.py --check: the build record of {layout.root_dir} cannot be checked: {'; '.join(unread)}")
+        return 1
+    if stale:
+        print(f"made_from.py --check: the build record states counts of {layout.root_dir} that this tree does not "
+              f"hold: {'; '.join(stale)}")
+        return STALE_COUNT
     try:
         with tempfile.TemporaryDirectory(prefix="made_from-check-") as tmp:
             outs = [os.path.join(tmp, "run%d.tsv" % i) for i in (1, 2)]
@@ -2382,6 +2513,28 @@ def check(layout, top, record, history, copy_sources=None):
         print("made_from.py --check: %s names %s twice: a record says one thing about each file of the unit"
               % (shown, ", ".join(twice)))
         return 1
+    # a stamped row says its file carries licence lines (STAMPED), and --check compares none, so a stamped row that says
+    # what is not so (unfounded_stamp) is read here.  It has one of two causes, as the `back` refusal of --record names
+    # them: its file has lost the licence lines the row records and was left in a shape no run decides (give the file
+    # those lines back), or the stamp was never true, as an earlier --record wrote such rows for files that took no
+    # licence lines (take the row out of the record by hand).  --record refuses such a row too (decide: unfounded).  A
+    # stamped row of a file a run decides is left to the rows below: the run's row for it is for a path the record holds
+    # in a row a run does not give again, which is 1, not drift
+    stamped = [r for r in rows[1:] if not regenerable(r) and r.split("\t")[6].startswith(STAMPED)]
+    if stamped:   # the unit's files are walked, and the stamped ones read, only when a row is stamped
+        paths, base = set(unit_paths(top, layout)), os.path.join(top, layout.root_dir)
+        stamped_texts = {p: text_of(os.path.join(base, p)) for p in (r.split("\t")[0] for r in stamped) if p in paths}
+        decided = {r.split("\t")[0] for r in runs[0][1:]}
+        unfounded = sorted(r.split("\t")[0] for r in stamped if unfounded_stamp(r, stamped_texts, decided))
+        if unfounded:
+            print("made_from.py --check: %s holds stamped rows (`%s ...`) of files of the unit that carry no licence "
+                  "lines (no copyright line and no SPDX tag in their first %d lines) and that a run does not decide: "
+                  "%s.  Either such a file has lost the licence lines its stamped row records and was left in a "
+                  "shape no run decides: give it those licence lines back.  Or its stamp was never true (an earlier "
+                  "--record stamped a file that took no licence lines): take that row out of the record by hand, "
+                  "since a bare file has no licence lines to lose.  `made_from.py --record` refuses such a row too"
+                  % (shown, STAMPED, HEADER_LINES, ", ".join(unfounded)))
+            return 1
     have = rows[:1] + [r for r in rows[1:] if regenerable(r)]   # the header, then the rows --check compares
     diff = differing(have, runs[0])
     if not diff:
@@ -2861,7 +3014,7 @@ def decide(layout, args):
     first)."""
     try:
         # the rows of the record --record refreshes; None without --record
-        record_rows, _files, _anth, removed, refusals = read_inputs(
+        record_rows, _files, _anth, removed, refusals, _program = read_inputs(
             layout, args.top, args.out if args.record else None, args.history, args.record_first_added,
             args.copy_sources, args.publication_matcher)
     except Unreadable as e:
@@ -2936,6 +3089,9 @@ def decide(layout, args):
         # files this run gives no row for, and takes this run's rows, all in path order.  Keeping the stamped rows is
         # what lets a licence line that goes missing later be seen: without them the record would forget that it ever
         # decided the file.
+        # A file of the unit that this run does not decide: the row of a decision a run gives again is stamped when the
+        # file carries licence lines, and goes when it carries none (the comment above STAMPED says why); a stamped row
+        # of a file that carries none is refused below (unfounded).
         # A file deleted from the unit: the row of a decision --apply carried out stays, because it records what the
         # repository did to that file and nothing in the tree can say it again, while the row of a decision a run
         # gives again goes, because the file is not there to decide.  So a file deleted and then written again at
@@ -2947,7 +3103,7 @@ def decide(layout, args):
             p = cols[0]
             if not regenerable(r):
                 kept.append(r)                     # --apply wrote it, or an earlier refresh found it stamped
-            elif len(cols) > 6 and p not in result and p in u.files:
+            elif len(cols) > 6 and p not in result and p in u.files and carries_licence_lines(u.files[p]):
                 cols[6] = "%s (was: %s)" % (STAMPED, cols[6])   # decided then, not decided now: it took lines since
                 kept.append("\t".join(cols))
         held_back = {r.split("\t")[0] for r in kept}
@@ -2958,7 +3114,8 @@ def decide(layout, args):
         # The refusals of --record.  Each exits 1 and writes nothing, and the first that applies is the one a run gives.
         # A kept row (held_back) is an applied row, what --apply wrote (`made from ...`, the MIT tag, the tag pass:
         # applied), or a stamped row (`carries licence lines since ...`), of a file this generator decided that took
-        # licence lines since.  A refresh never replaces a kept row with the row of a decision --apply carries out.  A
+        # licence lines since (a stamped row of a file that took none, as an earlier refresh wrote it, is kept and
+        # refused: unfounded).  A refresh never replaces a kept row with the row of a decision --apply carries out.  A
         # row of left-bare.tsv declares a file only when the file carries no licence lines at all (left_bare()); a
         # declaration retires a stamped row, and never an applied row, which records what this repository did.
         # undone: the run decides a file that left-bare.tsv declares and whose kept row is an applied row.  Give the
@@ -2968,6 +3125,11 @@ def decide(layout, args):
         # lost the licence lines its row records, or that row was written for a bare file.  Give the file those licence
         # lines; or, when its content is this unit's own, take every licence line left off the file and declare it,
         # after taking its row out of the record by hand when that row is an applied row.
+        # unfounded: the record keeps a stamped row for a file of the unit that carries no licence lines and that the
+        # run does not decide (unfounded_stamp), so the row says what is not so.  The file has lost the licence lines
+        # its stamped row records and was left in a shape no run decides: give the file those lines back.  Or the stamp
+        # was never true, as an earlier --record wrote such rows for files that took none: take the row out of the
+        # record by hand, where it stands in the record's diff, and refresh.
         # replacing: the run gives the row of a decision --apply carries out for a file the record keeps a row for, with
         # --apply or without.  Only the tag pass's row comes here: a file the run decides that the record keeps a row
         # for meets undone or back first, or its row is `left bare`.  Give the file by hand what that decision gives it
@@ -2986,6 +3148,7 @@ def decide(layout, args):
         # docstring.
         undone = sorted(p for p in result if p in bare and p in applied)
         back = sorted(p for p in result if p in held_back and p not in bare)
+        unfounded = sorted(r.split("\t")[0] for r in kept if unfounded_stamp(r, u.files, result))
         # this run's rows, the tag pass's among them, each read as given_again reads it
         refused = sorted((r[0], r[6]) for r, text in zip(rows, given)
                          if not given_again(text) and (not args.apply or r[0] in held_back))
@@ -3006,6 +3169,15 @@ def decide(layout, args):
                      "%s with a reason, after taking its row out of the record by hand when that row is an applied row "
                      "(`made from ...`, the MIT tag, the tag pass): a declaration retires only a stamped row"
                      % (" ".join(back), layout.left_bare_tsv, layout.left_bare_tsv))
+        if unfounded:
+            sys.exit("made_from.py: the record keeps a stamped row (`%s ...`), which says its file carries licence "
+                     "lines, for %s, a file of the unit that carries none (no copyright line and no SPDX tag in its "
+                     "first %d lines) and that no run decides.  Either the file has lost the licence lines its stamped "
+                     "row records and was left in a shape no run decides: give the file those licence lines back.  Or "
+                     "the stamp was never true (an earlier --record stamped a file that took none): take that row out "
+                     "of the record by hand, where it stands in the record's diff, and refresh again (the comment "
+                     "above the refusals in decide() says why)"
+                     % (STAMPED, " ".join(unfounded), HEADER_LINES))
         if replacing:
             sys.exit("made_from.py: this run gives the row of a decision --apply carries out for a file the record "
                      "keeps a row for: %s.  A refresh never replaces a kept row with such a row, with --apply or "
@@ -3074,10 +3246,14 @@ CODING = re.compile(r"^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)")   # a coding decl
 # (read_inputs), of a matcher that fails on a line or gives no list of (word, kind) (Refusals.check), and of --check
 # when no .v file of the unit outside provenance carries Anthropic's copyright line (check)
 REFUSED = 4
-# the exit code of --check when the record names no path twice and differs from a run only in drift: every row that
-# differs is one a run gives again (given_again), and none of them names a path that the record holds in a row that is
-# not.  `--record` brings such a record up to date.  check() alone gives it
+# the exit code of --check when the record names no path twice, holds no stamped row of a file of the unit that carries
+# no licence lines and that a run gives no row for, and differs from a run only in drift: every row that differs is one
+# a run gives again (given_again), and none of them names a path that the record holds in a row that is not.  `--record`
+# brings such a record up to date.  check() alone gives it
 DRIFT = 3
+# the exit code of --check when the unit's build record states a count of its Rocq files that the tree does not hold
+# (build_record_counts), before any run: neither 1 (the record differs) nor 3 (drift).  check() alone gives it
+STALE_COUNT = 7
 
 
 class Refused(Exception):
@@ -3284,18 +3460,23 @@ def command_line(layout):
                          "unit), then decide as usual")
     ap.add_argument("--record", action="store_true",
                     help="write OUT as the record: this run's rows, and the rows OUT already has that no run gives "
-                         "again (what --apply wrote, and files that carry licence lines since), in path order; "
-                         "with --apply, the files too")
+                         "again (what --apply wrote, and files that carry licence lines since), in path order, and "
+                         "drop, and do not stamp, the row of a decision a run gives again for a file of the unit that "
+                         "no run decides and that carries no licence lines, and refuse (exit 1, writing nothing) a "
+                         "stamped row of such a file; with --apply, write the files too")
     ap.add_argument("--check", action="store_true",
                     help="check the record against a run on the tree, writing no file of the tree: exit 0 it "
-                         "matches, 1 it differs (the rows printed), 2 cannot decide (a run cannot start or its OUT "
-                         "cannot be read, is killed by a signal, or refuses), 3 it names no path twice and differs "
-                         "only in rows a run gives again, none for a file that the record holds in a row of another "
-                         "kind (the rows printed; --record brings it up to date), 4 an input is missing or cannot be "
-                         "read (a --copy-sources record not of its form among them), oft lint's lexer does not load, "
-                         "or no .v file of the unit outside provenance holds Anthropic's copyright line, 5 a defect of "
-                         "this generator (a run or the check stops on a fault or an uncaught exception, a run exits 0 "
-                         "and writes no OUT or an OUT that is not UTF-8, or the two runs differ)")
+                         "matches, 1 it differs (the rows printed) or it holds a stamped row (`carries licence lines "
+                         "since ...`) of a file of the unit that carries no licence lines and that a run gives no row "
+                         "for (each such path printed; --record refuses it too), 2 cannot decide (a run cannot start "
+                         "or its OUT cannot be read, is killed by a signal, or refuses), 3 it names no path twice, "
+                         "holds no such stamped row, and differs only in rows a run gives again, none for a file that "
+                         "the record holds in a row of another kind (the rows printed; --record brings it up to date), "
+                         "4 an input is missing or cannot be read (a --copy-sources record not of its form among "
+                         "them), oft lint's lexer does not load, or no .v file of the unit outside provenance holds "
+                         "Anthropic's copyright line, 5 a defect of this generator (a run or the check stops on a "
+                         "fault or an uncaught exception, a run exits 0 and writes no OUT or an OUT that is not "
+                         "UTF-8, or the two runs differ)")
     args = ap.parse_args()
     # the top resolved once, with os.path.realpath, for --check and for a run alike (each run of --check, given it as
     # --top, resolves it to the same string): every path of the checkout that a run measures (too_long) and reads is

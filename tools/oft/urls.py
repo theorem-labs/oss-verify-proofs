@@ -12,11 +12,15 @@ cannot judge.
 a bare URL to the end GitHub links it, a www. link, a link destination or reference definition, a <scheme:...>
 autolink and an HTML href, src, srcset, cite or longdesc, with character references and backslash escapes decoded as
 GitHub decodes them, and a URL in a line's text as GitHub shows it (unescape_markdown).
+
+`resolved` gives the path a run of text names once a reader resolves its steps (`.`, `..`, `//`), where that differs
+from the run as written: the private-data rule of lint and the search of disclosure read both.
 """
 import bisect
 import functools
 import html
 import ipaddress
+import posixpath
 import re
 import urllib.parse
 from typing import NamedTuple
@@ -313,6 +317,16 @@ def unescape_markdown(line):
     """A line of Markdown as GitHub shows its text: backslash escapes and the HTML comments that end on the line
     removed, so that `a\\-b` and `a<!-- -->-b` read as `a-b`."""
     return _BACKSLASH_ESCAPE.sub(r"\1", _HTML_COMMENT.sub("", line))
+
+
+# a run a reader follows as a path (no blank, bracket or quote in it) that holds a step: `//`, `/.` or `./`
+_STEPPED = re.compile(r"(?<![^\s()\[\]<>\"'`])[^\s()\[\]<>\"'`]*?(?://|/\.|\./)[^\s()\[\]<>\"'`]*")
+
+
+def resolved(text):
+    """Each run a reader follows as a path that resolves to another one, resolved (`.`, `..`, `//`).  normpath deletes
+    characters and adds none, so each segment of a resolved run is a segment of the run as written."""
+    return [r for r, run in ((posixpath.normpath(m.group()), m.group()) for m in _STEPPED.finditer(text)) if r != run]
 
 
 def links(text, markdown):

@@ -1,0 +1,4 @@
+# source: projects/curl/fuzz_bufq/proofs/lib/R/A/AGc0.v, line 8 (the fixture holds lines 7 to 9: the comment opens before the line and goes on after it) | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E '\.v\.\.[A-Za-z0-9_]+\.v' BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+(* The can_fill = 0 arm of the frame-generic Allocate walk (calloc's call: Allocate's a5 = 0).
+   Ported from proofs/cgif/cgif_file_fuzzer/lib/YFhy.v..YFjg.v (cgif_file's released malloc walk, same image): the
+   same scripts, with the caller's frame made abstract; the cf = 0 arm reuses the cf = 1 tail after 0x322b8.

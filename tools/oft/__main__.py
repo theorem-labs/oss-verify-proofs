@@ -371,7 +371,7 @@ def cmd_plan_drop(a):
 
 
 def cmd_release_tree(a):
-    return release_tree.run(_root(a), kept_public=a.kept_public, archives_with_held=a.publish_archives_with_held)
+    return release_tree.run(_root(a), kept_public=a.kept_public, public_tree=a.public_tree)
 
 
 def cmd_port_layout(a):
@@ -590,8 +590,8 @@ def main(argv=None):
                     help="the corpus check table, dev/stream/data/corpus-checks.tsv, as the base holds it: a build "
                          "part that would be checked is not, when a `pass` row after the rows the table held when "
                          "pr.yml's corpus_rows job came (plan.CORPUS_BEFORE_JOB, whose rows no tool read back) names "
-                         "its unit at its own key, its job is a build-cluster run (farm/<run>), and its run_commit is "
-                         "the full id of a commit of --root's repository (fetched from origin by that id when the "
+                         "its unit at its own key, its job is a build-cluster run (<prefix>/<run>), and its run_commit "
+                         "is the full id of a commit of --root's repository (fetched from origin by that id when the "
                          "clone lacks it). A table that cannot be read, or that does not begin with those rows, defers "
                          "nothing")
     what = pl.add_mutually_exclusive_group()
@@ -623,10 +623,10 @@ def main(argv=None):
                          "nothing there, and the checks of a file where only a directory belongs, of what the release "
                          "discloses and of the generated files do not read that folder, whose only check is that "
                          "byte-equality; repeatable")
-    rt.add_argument(release_tree.ARCHIVES_WITH_HELD, action="append", default=[], metavar="ENTRY",
-                    help="a held fuzz target, <project>/<harness>, whose folder a published -bin archive of its "
-                         "project carries: the cut writes its entry in project.yaml as name, status not-included, its "
-                         "origin when it has one, and reason held, so oft fetch skips that folder.  Repeatable")
+    rt.add_argument("--public-tree", metavar="TREE",
+                    help="public main's head H, a tree-ish that the checkout's git holds (the platform release's cut): "
+                         "the search of what the release discloses reads no file whose blob H holds at the same path, "
+                         "as git diff compares them, and reads every render and write of the cut")
     rt.set_defaults(fn=cmd_release_tree)
 
     po = sub.add_parser("port-layout", help="move an old-layout tree (proofs/, counterexamples/, findings/, patches/) "
@@ -795,14 +795,15 @@ def main(argv=None):
     ct.add_argument("--until", metavar="TIME",
                     help="count only the transcript's entries before TIME (ISO 8601 with a time zone)")
     cc = cgs.add_parser("check", help="record a check run for a step of CHANGE in changes/CHANGE/checks.tsv, by its "
-                                      "GNU time -v log or by its farm run; sum reads its seconds and its verdict")
+                                      "GNU time -v log or by its build-cluster run; sum reads its seconds and its "
+                                      "verdict")
     cc.add_argument("change", metavar="CHANGE")
     cc.add_argument("--step", required=True, help="the step of the change the check belongs to")
     log = cc.add_mutually_exclusive_group(required=True)
     log.add_argument("--time-log", metavar="PATH", help="the check's `time -v` output")
-    log.add_argument("--farm-run", metavar="DIR",
-                     help="the directory `ossv-job fetch farm/RUN DIR` wrote for the check's farm run: its "
-                          "result.json (exit_code, duration_s) and its job.log")
+    log.add_argument("--cluster-run", metavar="DIR",
+                     help="the directory `ossv-job fetch cluster/RUN DIR` wrote for the check's build-cluster run: "
+                          "its result.json (exit_code, duration_s) and its job.log")
     cn = cgs.add_parser("no-work", help="record in changes/CHANGE/no-work.tsv that a step of CHANGE needed no work, "
                                         "so its row reads 0 rather than not measured")
     cn.add_argument("change", metavar="CHANGE")
@@ -834,7 +835,7 @@ def main(argv=None):
                          "vcpu_hours is not measured")
     cs.add_argument("--vm-deletions", action="append", default=[], metavar="FILE",
                     help="a compute inventory that records each VM deletion as gone=MM-DDTHH:MMZ in its labels, such "
-                         "as the one bin/ossv-vm keeps (repeat for each): a deletion less than 45 minutes after a VM "
+                         "as the one bin/ossv-vm kept (repeat for each): a deletion less than 45 minutes after a VM "
                          "life's last sample ends the life there; without one, the time after a life's last sample "
                          "is not measured")
     cg.set_defaults(fn=cmd_change_ledger)

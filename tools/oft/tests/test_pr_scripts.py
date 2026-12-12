@@ -65,7 +65,7 @@ UNCALLED = (
     (".github/scripts/pr/lps-pin-no-project-models.sh", 4000),
     (".github/scripts/pr/lps-pin-opam-packages.sh", 4000),
     (".github/scripts/pr/lps-pin-theories.sh", 4000),
-    (".github/scripts/pr/farm-tests-pytest.sh", 4000),
+    (".github/scripts/pr/cluster-tests-pytest.sh", 4000),
     (".github/scripts/pr/corpus-rows-history.sh", 4000),
     (".github/scripts/pr/corpus-rows-checker.sh", 4000),
     (".github/scripts/pr/rekey-rekey.sh", 4000),
@@ -141,10 +141,13 @@ def base_holds_the_scripts(steps):
 def copy_holds_the_call(test, rel):
     """In a subtest of test: the copy of the call's pattern at rel (ScriptCalls.COPIES, ReadNoWorkflow.COPIES) holds
     each of CALL_PIECES, pr.yml's in its reach step alone; skipped in a release's tree, whose cut removes an internal
-    copy."""
+    copy, and left out, named on stderr, where its folder is not in the tree (a scratch copy of part of it)."""
     with test.subTest(copy=rel):
         if not INTERNAL_TREE and paths.is_internal(rel):
             test.skipTest("no tools/publish/ beside tools/oft: a release's tree, whose cut removes %s" % rel)
+        if not os.path.isdir(os.path.join(REPO, os.path.dirname(rel))):
+            print("%s is left out: its folder %s/ is not in this tree" % (rel, os.path.dirname(rel)), file=sys.stderr)
+            return
         if rel == ".github/workflows/pr.yml":
             text = next(s for s in yamlio.load_file(os.path.join(REPO, rel))["jobs"]["plan"]["steps"]
                         if s.get("id") == "reach")["run"]
@@ -173,11 +176,7 @@ def runs_only_where_its_script_is(step, script):
 
 def skipped_here(step, script):
     """Whether this tree has no such script and the step runs only where base/ holds it
-    (runs_only_where_its_script_is): GitHub skips the step in a checkout of this tree, so the step is no call here.  A
-    release's tree is such a tree for the stream_outside_tests job's step that fetches the blobs the job's tests read
-    (Dispatch issue OSSV-737 moved it there from stream_tools): its script,
-    .github/scripts/pr/stream-tools-test-blobs.sh, holds the ids of two internal commits, and the cut removes it
-    (release_tree.INTERNAL)."""
+    (runs_only_where_its_script_is): GitHub skips the step in a checkout of this tree, so the step is no call here."""
     return not os.path.isfile(os.path.join(REPO, script)) and runs_only_where_its_script_is(step, script)
 
 
@@ -247,16 +246,10 @@ class ScriptCalls(unittest.TestCase):
         self.assertEqual(sorted(on_disk - called - waiting), [], "scripts no step calls")
 
     def test_only_a_guard_on_its_own_script_makes_a_call_none_where_the_script_is_not(self):
-        """The control of skipped_here.  The stream_outside_tests job's step that calls stream-tools-test-blobs.sh runs
-        only where base/ holds that script, so a tree without the script skips it.  A call of a script that is not there
-        still counts, and so still fails test_each_call_runs_a_script_that_is_there_and_each_script_is_called, when its
-        step has no `if:`, when the `if:` reads hashFiles of another file, and when an `||` makes the guard not
-        required."""
-        blobs = [(step, script) for name, _doc, job_name, _i, step, script in self.calls
-                 if (name, job_name) == ("pr.yml", "stream_outside_tests")
-                 and script == ".github/scripts/pr/stream-tools-test-blobs.sh"]
-        self.assertEqual(len(blobs), 1, blobs)
-        self.assertTrue(runs_only_where_its_script_is(*blobs[0]))
+        """The control of skipped_here.  A step that runs only where base/ holds its script is skipped in a tree
+        without the script.  A call of a script that is not there still counts, and so still fails
+        test_each_call_runs_a_script_that_is_there_and_each_script_is_called, when its step has no `if:`, when the
+        `if:` reads hashFiles of another file, and when an `||` makes the guard not required."""
         absent = ".github/scripts/pr/no-such-script.sh"
         self.assertFalse(os.path.isfile(os.path.join(REPO, absent)))
         run = 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % absent
@@ -384,8 +377,10 @@ class ScriptCalls(unittest.TestCase):
                 "QUEUED": "false", "PLANNED_TOOLS": "base", "LINT_RESULT": "success", "CHECK_RESULT": "skipped",
                 "DRAFTS_LISTED": "false", "FETCH_DRAFTS_RESULT": "skipped", "LPS_PIN": "false",
                 "LPS_PIN_RESULT": "skipped", "STREAM_TOOLS": "false", "STREAM_TOOLS_RESULT": "skipped",
-                "FARM_TESTS": "false", "FARM_TESTS_RESULT": "skipped", "MADE_FROM": "false", "MADE_FROM_PROOFS": "[]",
+                "SEARCH_ROWS_ROCQ_RESULT": "skipped", "CHECKER_REPIN": "false",
+                "CLUSTER_TESTS": "false", "CLUSTER_TESTS_RESULT": "skipped", "MADE_FROM": "false", "MADE_FROM_PROOFS": "[]",
                 "MADE_FROM_RESULT": "skipped", "PUBLIC_ROWS": "false", "PUBLIC_ROWS_RESULT": "skipped",
+                "PRIVATE_IDS": "false", "PRIVATE_IDS_RESULT": "skipped",
                 "OUTSIDE_INPUTS": "false", "OUTSIDE_INPUTS_RESULT": "skipped", "UNREAD_TABLES_RESULT": "success",
                 "INTERNAL": "true",
                 # the legs, where pr.yml's env gives them (HOSTED and ROUTE in every copy, ROUTE_RESULT the internal
@@ -469,8 +464,8 @@ class ScriptCalls(unittest.TestCase):
         own plan-elsewhere.sh that answer checked_elsewhere=true and empty the plan.  The elsewhere step answers what
         the base's script answers, `false`, since the script is a path a check reads, and required, with the check
         job skipped, fails.  When the step ran head/'s copy, that copy turned the check job off and required passed
-        with "checks not run here: 1 harnesses planned; merge-pr.sh's VM evidence"."""
-        forged = ('{ echo checked_elsewhere=true; echo "checked_elsewhere_note=merge-pr.sh\'s VM evidence"; } '
+        with "checks not run here: 1 harnesses planned; the queue check's VM evidence"."""
+        forged = ('{ echo checked_elsewhere=true; echo "checked_elsewhere_note=the queue check\'s VM evidence"; } '
                   '>> "$GITHUB_OUTPUT"\n: > "$RUNNER_TEMP/plan.json"\nexit 0\n')
         with open(os.path.join(SCRIPTS, "plan-elsewhere.sh"), encoding="utf-8") as f:
             real = f.read()
@@ -541,14 +536,16 @@ class ScriptCalls(unittest.TestCase):
 
     # The call's pattern is written again where helpers cannot be imported: the tests of dev/licence/, dev/stream/,
     # tools/publish/ and tools/enroll/, the reach step of pr.yml itself, the release gate's publicci
-    # (dev/stream/bin/ossv-gate), the merge-evidence tool's wfx, and the rehearsal script, whose check reads no workflow
-    # (ReadNoWorkflow.COPIES).  A change to the call changes each of these, and helpers.SCRIPT_CALL.  A release has no
-    # internal copy (paths.is_internal): the cut removes it, so a release's tree skips each of those, and the internal
-    # tree reads every copy.  pr.yml's copy is read from its reach step alone, since every script call of pr.yml holds
-    # the call's first piece whatever that step's copy says.
+    # (dev/stream/bin/ossv-gate), and the rehearsal script, whose check reads no workflow (ReadNoWorkflow.COPIES); the
+    # lane's merge-evidence tool held one too, until OSSV-665 deleted it with the lane.  A change to the call changes
+    # each of these, and helpers.SCRIPT_CALL.  A release has no internal copy (paths.is_internal): the cut removes it,
+    # so a release's tree skips each of those, and the internal tree reads every copy.  pr.yml's copy is read from its
+    # reach step alone, since every script call of pr.yml holds the call's first piece whatever that step's copy says.
+    # A copy whose folder is not in the tree under test (a scratch copy of part of it) is left out, and named on stderr;
+    # a copy missing from a folder that is there fails (copy_holds_the_call).
     COPIES = ("dev/licence/test_made_from.py", "dev/stream/tests/test_repo_checks.py",
               "tools/publish/tests/test_workflows.py", "tools/enroll/tests/test_ci.py", ".github/workflows/pr.yml",
-              "dev/stream/bin/ossv-gate", "dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh")
+              "dev/stream/bin/ossv-gate")
 
     def test_each_copy_of_the_call_s_pattern_reads_the_same_call(self):
         # helpers.SCRIPT_CALL and the copy under tools/oft/ are ReadNoWorkflow's, whose checks read no workflow
@@ -927,9 +924,11 @@ class ElsewhereTable(unittest.TestCase):
     lists no dev/stream/data/corpus-checks.tsv, as theorem-labs/oss-verify-proofs's does not (its release cut removes
     dev/stream/), a deferred pin with a check_of_record line defers the planned parts.  Where it lists the table, a
     pass row of each planned part at its key defers them and nothing else does.  A table that the tree lists and a
-    sparse checkout lacks, and a tree git cannot read, defer nothing.  Negative controls: OFT_PLAN_ELSEWHERE names
-    another copy of the script, such as internal main's (which defers nothing where the tree lists no table), or one
-    that takes the pin's line wherever the tree lists the table."""
+    sparse checkout lacks, and a tree git cannot read, defer nothing.  Where the script runs as a pr.yml from before
+    QUEUED ran it (head/'s own copy, with no QUEUED and no PLANNED_UNITS), a pull request's run answers as with no
+    merge queue after it; the control is QUEUED true.  Negative controls: OFT_PLAN_ELSEWHERE names another copy of the
+    script, such as internal main's (which defers nothing where the tree lists no table), or one that takes the pin's
+    line wherever the tree lists the table."""
 
     TABLE = "dev/stream/data/corpus-checks.tsv"
     RECORD = "a VM run of every part of the tree at the merge commit"
@@ -939,6 +938,9 @@ class ElsewhereTable(unittest.TestCase):
     # each case gives it the count and the sha256 of these in place of the real ones
     BEFORE = [("old/fuzz_old", "d" * 64, "pass")]
     GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@x", "-c", "commit.gpgsign=false", "-c", "gc.auto=0"]
+    # the elsewhere step's run of a pr.yml from before QUEUED, word for word: it runs head/'s own copy of the script
+    HEAD_COPY_RUN = ('exec bash --noprofile --norc -eo pipefail '
+                     '"$GITHUB_WORKSPACE/head/.github/scripts/pr/plan-elsewhere.sh"')
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory(prefix="oft-elsewhere-table-")
@@ -1020,22 +1022,32 @@ class ElsewhereTable(unittest.TestCase):
         script = os.path.join(self.ws, "step.sh")
         with open(script, "w", encoding="utf-8") as f:
             f.write(text)
+        output, said, plan_file, rc = self.run_script([script], GITHUB_EVENT_NAME=event, HOLD="draft",
+                                                      DEFERRED=deferred,
+                                                      CHECK_OF_RECORD=self.RECORD if record is None else record)
+        return dict(line.split("=", 1) for line in output.splitlines() if "=" in line), said, plan_file, rc
+
+    def run_script(self, args, cluster=None, unset=(), **env):
+        """bash --noprofile --norc -eo pipefail with the words `args`, as the elsewhere step runs its script, in the
+        workspace, over the plan of a build part of each of UNITS to check (`cluster`, when given, is the one unit of
+        the plan's `cluster`), with the case's environment less the names in `unset` and with `env`: the outputs
+        file's text, what the script said (its output and its summary), the plan file's text, and its exit status."""
         with open(os.path.join(self.runner, "plan.json"), "w", encoding="utf-8") as f:
             json.dump({"all": False, "units": list(self.UNITS), "check_units": list(self.UNITS), "jobs": [],
+                       **({"cluster": {cluster: "its hosted check took 300 minutes, over the 240 a job may take"}}
+                          if cluster else {}),
                        "parts": [{"unit": u, "part": "build", "key": self.keys[u], "check": True,
                                   "why": "changed: proofs"} for u in self.UNITS]}, f)
         for name in ("output", "summary"):
             open(os.path.join(self.runner, name), "w").close()
-        env = dict(self.env, GITHUB_EVENT_NAME=event, HOLD="draft", DEFERRED=deferred,
-                   CHECK_OF_RECORD=self.RECORD if record is None else record)
-        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", script], cwd=self.ws, env=env,
+        env = dict({k: v for k, v in self.env.items() if k not in unset}, **env)
+        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", *args], cwd=self.ws, env=env,
                            capture_output=True, text=True)
-        with open(os.path.join(self.runner, "output"), encoding="utf-8") as f:
-            outputs = dict(line.split("=", 1) for line in f.read().splitlines() if "=" in line)
-        with open(os.path.join(self.runner, "summary"), encoding="utf-8") as f:
-            said = r.stdout + r.stderr + f.read()
-        with open(os.path.join(self.runner, "plan.json"), encoding="utf-8") as f:
-            return outputs, said, f.read(), r.returncode
+        read = {}
+        for name in ("output", "summary", "plan.json"):
+            with open(os.path.join(self.runner, name), encoding="utf-8") as f:
+                read[name] = f.read()
+        return read["output"], r.stdout + r.stderr + read["summary"], read["plan.json"], r.returncode
 
     def assertChecksHere(self, outputs, said, plan, rc, because=None):
         """The planned parts are checked here: the step answers false, leaves the plan file as it was, and (because)
@@ -1133,6 +1145,55 @@ class ElsewhereTable(unittest.TestCase):
             with self.subTest(case=case):
                 self.base(**kw)
                 self.assertChecksHere(*self.step(), "the base's tree cannot be read for its corpus check table")
+
+    def test_under_a_pr_yml_from_before_queued_a_pull_request_s_run_answers_as_with_no_merge_queue_after_it(self):
+        """OSSV-664's R20, check C24: an older pr.yml, from before QUEUED, runs head/'s own copy of the script
+        (HEAD_COPY_RUN) with neither QUEUED nor PLANNED_UNITS set.  Here a pull request's run gets past the read of
+        QUEUED (no draft, and head/'s merge commit merges the event's head) and refuses its markers for a changed path
+        a check reads, with a unit of the plan's `cluster`.  With no PLANNED_UNITS, it answers with QUEUED unset as
+        with QUEUED false: exit 0, the same outputs and the same plan file, every unit kept.  The control is QUEUED
+        true, which leaves the cluster's unit out of the plan and names it in `cluster_skipped`, so the comparison can
+        fail.  Negative control: OFT_PLAN_ELSEWHERE names main's script before this change, which fails each case:
+        with QUEUED unset at its read of QUEUED (`QUEUED: unbound variable`), and with QUEUED false or true at its read
+        of PLANNED_UNITS (`PLANNED_UNITS: unbound variable`)."""
+        cluster = self.UNITS[0]
+        self.base()
+        # head/: the change, which carries the script, and the merge commit of it the plan keyed
+        head = os.path.join(self.ws, "head")
+        os.makedirs(head)
+        helpers.git_repo(head)
+        helpers.git(head, "checkout", "-q", "-b", "change")
+        os.makedirs(os.path.join(head, ".github", "scripts", "pr"))
+        shutil.copyfile(copy_of("OFT_PLAN_ELSEWHERE", os.path.join(SCRIPTS, "plan-elsewhere.sh")),
+                        os.path.join(head, ".github", "scripts", "pr", "plan-elsewhere.sh"))
+        pr_head = helpers.git_commit(head, "the change")
+        helpers.git(head, "checkout", "-q", "main")
+        helpers.git(head, "merge", "-q", "--no-ff", "-m", "the merge", "change")
+        with open(os.path.join(self.runner, "changed.txt"), "w", encoding="utf-8") as f:
+            f.write(".github/scripts/pr/plan-elsewhere.sh\n")
+
+        def run(**queued):
+            """Pull request 7's run, no draft and with no deferred pin, under a pr.yml that sets no PLANNED_UNITS, and
+            no QUEUED unless `queued` gives it."""
+            return self.run_script(["-c", self.HEAD_COPY_RUN], cluster, ("QUEUED", "PLANNED_UNITS"),
+                                   GITHUB_EVENT_NAME="pull_request", PR_HEAD=pr_head, HOLD="none", DEFERRED="false",
+                                   CHECK_OF_RECORD="", **queued)
+
+        unset, false, queued = run(), run(QUEUED="false"), run(QUEUED="true")
+        for case, (outputs, said, plan, rc) in (("QUEUED unset", unset), ("QUEUED false", false),
+                                                ("control: QUEUED true", queued)):
+            with self.subTest(case=case):
+                self.assertEqual(rc, 0, said)
+                self.assertIn("the checks run here: 1 changed path(s) a check reads", said)
+                self.assertIn("checked_elsewhere=false", outputs.splitlines(), said)
+        both = "QUEUED unset:\n%s\nQUEUED false:\n%s" % (unset[1], false[1])
+        self.assertEqual((unset[0], unset[2]), (false[0], false[2]), both)
+        self.assertIn("cluster_skipped=", unset[0].splitlines(), both)
+        self.assertEqual(json.loads(unset[2])["units"], list(self.UNITS), both)
+        outputs, said, plan, _rc = queued
+        self.assertIn("cluster_skipped<<end-of-cluster-skipped\n%s\ta deferred check in tools/oft/migration-pin.yaml\n"
+                      % cluster, outputs, said)
+        self.assertEqual(json.loads(plan)["units"], list(self.UNITS[1:]), said)
 
 
 class Comments(unittest.TestCase):
@@ -1245,8 +1306,8 @@ class BaseFromPlan(unittest.TestCase):
          FROM_THE_PLAN),
         ("pr.yml", "check_route_restarts", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "archive_facts", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
+        ("pr.yml", "lps_pin", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "stream_tools", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
-        ("pr.yml", "stream_outside_tests", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "made_from", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "corpus_rows", "the base's copy of the stream tools, which judges this change", FROM_THE_PLAN),
         ("pr.yml", "public_rows", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
@@ -1255,6 +1316,7 @@ class BaseFromPlan(unittest.TestCase):
         ("pr.yml", "release_window", "the base's and this change's files that platform_drift reads", FROM_THE_PLAN),
         ("pr.yml", "unread_tables", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
         ("pr.yml", "required", "the base's tools, as the plan job takes them", FROM_THE_PLAN),
+        ("release-check.yml", "lps_pin", CHECKOUT_INTO_BASE, FROM_THE_PLAN),
     )
     # (workflow, job) of each job of INVENTORY that lies in a marked block of pr.yml, which the cut strips
     CUT_JOBS = (("pr.yml", "check_route"), ("pr.yml", "check_route_restarts"))

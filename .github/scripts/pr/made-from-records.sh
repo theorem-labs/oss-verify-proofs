@@ -1,4 +1,29 @@
 set -euo pipefail
+# The base's preparation of a narrowed checkout runs first, and it alone has the job's token: this step's environment
+# gives it (GH_TOKEN), pr_checkout.py hands it to its fetch in git's environment, and nothing writes it to
+# head/.git/config (the checkout above keeps no credential).  An unset would not keep it from the change's programs:
+# /proc/<pid>/environ of this bash, and of each subshell it forks, still holds the environment the bash was started
+# with, and any process of the runner's user can read that file.  So, the preparation done, the script starts again in
+# the same process (exec) with no GH_TOKEN in its environment and with --no-token as its first argument, which skips
+# the preparation, whether or not one ran.  Only that exec passes the argument: the step runs the script with none, and
+# nothing in the step's environment chooses the second pass.  From then on neither this bash, nor a subshell of it, nor
+# any program the step runs has the token in its environment.  The interface this script needs of the base's guard is
+# named here: a guard that implements another, or answers anything but true, stops the step.
+if [ "${1:-}" != --no-token ]; then
+  sparse=$(git -C head config --bool core.sparseCheckout || true)
+  guard=base/tools/publish/checkout_inputs.py
+  if [ -e "$guard" ]; then
+    narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+    [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+    if [ "$sparse" = true ]; then
+      python3 base/tools/publish/pr_checkout.py made-from
+    fi
+  elif [ "$sparse" = true ]; then
+    echo "::error::tools/publish/checkout_inputs.py, the guard, is missing from this narrowed checkout's base"; exit 1
+  fi
+  exec env -u GH_TOKEN bash --noprofile --norc -eo pipefail "$0" --no-token "$@"
+fi
+shift
 # First, before any code of the change: actions/checkout writes the job's token into head/.git/config as
 # an http extraheader unless persist-credentials is false (the checkout above).  A header there stops the
 # job.  So does a config that git cannot read.
@@ -182,7 +207,7 @@ for u in "${kept[@]}"; do
   echo "$u: $rel --check exited $src in $(( $(date +%s) - started )) s ($why)"
   case "$src" in
     0) echo "$rel --check: the record matches its generator" ;;
-    1) echo "::error::$rel --check exited 1: the record differs from what its generator gives (the rows + and - above). Either the tree changed and the record was not brought up to date, or a file's licence lines are missing and nothing declares the file, or a row was changed by hand. Do not run made_from.py --apply to clear this; a file a lane has established is its own is declared, with its reason, where the generator reads it, and the unit's owner decides the record (see the unit's provenance docs). What the record reports, and what it does not, is in the module docstring of dev/licence/made_from.py."; rc=1 ;;
+    1) echo "::error::$rel --check exited 1: the record differs from what its generator gives (the rows + and - above), or a build record could not be read (the message above names it). If the record differs, either the tree changed and the record was not brought up to date, or a file's licence lines are missing and nothing declares the file, or a row was changed by hand. Do not run made_from.py --apply to clear this; a file a lane has established is its own is declared, with its reason, where the generator reads it, and the unit's owner decides the record (see the unit's provenance docs). What the record reports, and what it does not, is in the module docstring of dev/licence/made_from.py."; rc=1 ;;
     2) echo "::warning::$rel --check exited 2, so the check could not decide; nothing is failed:%0A$(escape "$out")" ;;
     # Drift: the record names no path twice, and every row that differs is one that a run gives again, for a
     # file that the record holds in no row of another kind.  It fails a strict unit, as exit 1 does.
@@ -200,6 +225,9 @@ for u in "${kept[@]}"; do
     # stopped on a fault or an uncaught exception, a run wrote no OUT or one that is not UTF-8, or its two runs
     # differ.  It fails every unit, strict or proofs only, since the check then says nothing of the record.
     5) echo "::error::$rel --check exited 5: the shared generator dev/licence/made_from.py stopped on a defect of its own code (the output above says which), so nothing is passed. The generator, not the record, is what to fix."; rc=1 ;;
+    # A build record that states a count of the unit's Rocq files that the tree does not hold (STALE_COUNT in
+    # dev/licence/made_from.py), which is neither a record that differs (1) nor drift (3): it fails every unit.
+    7) echo "::error::$rel --check exited 7: the unit's build record (provenance/PROVENANCE.yaml or PROVENANCE.md) states a count of its Rocq files that the tree does not hold (the output above names the file, the line and both counts). This fails every unit whose record states one, strict or proofs only: a change that adds or removes a .v file in the unit edits the count in the same change."; rc=1 ;;
     124) echo "::error::$rel --check did not finish within 1,800 s and was stopped, so nothing is passed"; rc=1 ;;
     *) echo "::error::$rel --check exited $src: the check did not finish, so nothing is passed"; rc=1 ;;
   esac

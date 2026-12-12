@@ -1,25 +1,29 @@
 """tools/oft/ci/facts-review-run's conversation from one push to the next (REVIEW_SESSION), with a stand-in agent.
 
 The stand-in keeps its conversation as the real agent does, in $HOME/.claude/projects/<folder>/<id>.jsonl, and refuses
-to resume one that is not there, or any one when the file fail-resume exists (an exit 1 with no result) or
-fail-resume-json (a result of 1 turn). A resumed conversation keeps its id: the stand-in adds to <id>.jsonl, as the
-real agent does without --fork-session. When the file fail-resume-late exists, it resumes and then fails after 40
+to resume one that is not there, or any one when the file fail-resume exists (an exit 1 with no result),
+fail-resume-json (a result of 1 turn) or fail-resume-setup (an exit 0 with a result of 1 turn whose start failed, the
+turn_setup_failed shape). A resumed conversation keeps its id: the stand-in adds to <id>.jsonl, as the real agent does
+without --fork-session. When the file fail-resume-late exists, it resumes and then fails after 40
 turns; when timeout-resume exists, a resume ends as `timeout` ends it (124); when fail-fresh exists, every fresh review
 fails after 5 turns. A stand-in `timeout` logs the limit each call is given, in seconds, then runs the real one."""
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from oft.tests.helpers import REPO, child_environment
+from oft import yamlio
+from oft.tests.helpers import REPO, child_environment, gh_value
+from oft.tests.test_facts_review_gate import HAVE_WORKFLOW, NO_WORKFLOW, WORKFLOW
 
 RUN = os.path.join(REPO, "tools", "oft", "ci", "facts-review-run")
 COMMENT = os.path.join(REPO, "tools", "oft", "ci", "facts-review-comment")
 # The comment's and the job summary's filter for a line of tries.txt.
-PLAIN = r"\A[A-Za-z0-9 ,._()-]{1,300}\Z"
+PLAIN = r"\A[A-Za-z0-9 ,._()-]{1,400}\Z"
 FOLDER = "-runner-work-proofs-proofs"
 HEAD = "1" * 40
 LAST = "2" * 40
@@ -44,6 +48,10 @@ if [ -n "$resume" ]; then
   if [ -e "$CALLS.fail-resume-json" ]; then
     result '{"type": "result", "subtype": "success", "is_error": true, "result": "No conversation", "num_turns": 1}'
     exit 1
+  fi
+  if [ -e "$CALLS.fail-resume-setup" ]; then
+    result '{"type": "result", "subtype": "success", "is_error": false, "terminal_reason": "turn_setup_failed", "num_turns": 1}'
+    exit 0
   fi
   if [ -e "$CALLS.fail-resume-late" ]; then
     result '{"type": "result", "subtype": "error_during_execution", "is_error": true, "num_turns": 40}'; exit 1
@@ -189,8 +197,7 @@ class Session(unittest.TestCase):
         self.assertIn("turn 1 was answered by other-b-1", r.stderr)
         self.assertIn("the review is not published: ", r.stderr)
         self.assertEqual((self.checkout / "review" / "comment.md").read_text(), "")
-        self.assertEqual(self.tries(), [f"try 1 of 3 (resumed from the review of {LAST[:12]}), not published, as the "
-                                        "provider or model that answered it is not the one asked for or is not shown"])
+        self.assertEqual(self.tries(), [f"try 1 of 3 (looked only at the changes since commit {LAST[:12]}), not posted"])
         self.assertEqual((self.session / "session").read_text(),
                          f"id={OLD}\nhead={LAST}\ndir={FOLDER}\nasked={ASKED}\nbase=main\n")
 
@@ -247,17 +254,48 @@ class Session(unittest.TestCase):
                 r = self.run_review()
                 self.assertEqual(r.returncode, 0, r.stderr)
                 turns = "-" if refusal == "fail-resume" else "1"
-                self.assertIn(f"could not resume the conversation {OLD} (exit 1, {turns} turns): a fresh review "
-                              "instead, which is try 1", r.stdout)
+                self.assertIn(f"the resume of the conversation {OLD} ended at once (exit 1, {turns} turns): a fresh "
+                              "review instead, which is try 1", r.stdout)
                 resumed, fresh = self.calls()
                 self.assertIn("--resume", resumed)
                 self.assertNotIn("--resume", fresh)
                 self.assertEqual(self.kept()[0]["id"], fresh[fresh.index("--session-id") + 1])
                 [refused, review] = self.tries()
-                self.assertTrue(refused.startswith(f"a resume of the review of {LAST[:12]} that the agent could not "
-                                                   "load, not counted as a try, the review agent ended with exit "
-                                                   "status 1"), refused)
-                self.assertEqual(review, "try 1 of 3, a review, success after 3 turns and 0 seconds")
+                # The line says how the try ended, not why: a resume that loaded and then failed at its first turn
+                # ends the same way (OSSV-612 check a9, reader 5, item 4).
+                # Two sentences, the second one how the agent ended (OSSV-612 check a9, reader 6, R6).
+                self.assertTrue(refused.startswith(f"a resume of the review of {LAST[:12]} ended at once (at most 1 "
+                                                   "turn, or no result within a minute) and is not counted as a try. "
+                                                   "The review agent ended with exit status 1"), refused)
+                self.assertEqual(review, "try 1 of 3, wrote a review after 3 turns and 0 seconds")
+
+    def test_a_resume_whose_start_failed_says_how_it_ended_and_the_comment_shows_it(self):
+        """A resume that the agent could not start reports a success of 1 turn whose terminal reason is
+        turn_setup_failed, with exit status 0: the line names each part of how it ended, and is longer than 300
+        characters. The comment and the job summary show it whole (OSSV-612 check a9, reader 6, R6 and R7)."""
+        self.last_review()
+        (self.tmp / "calls.fail-resume-setup").touch()
+        r = self.run_review()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        refused, review = self.tries()
+        self.assertEqual(refused, f"a resume of the review of {LAST[:12]} ended at once (at most 1 turn, or no result "
+                                  "within a minute) and is not counted as a try. The review agent ended with exit "
+                                  "status 0 after 1 turn and 0 seconds, with a result of the kind success and the "
+                                  "terminal reason turn_setup_failed, and wrote no review (a run that did not reach "
+                                  "its end)")
+        self.assertGreater(len(refused), 300)
+        self.assertEqual(review, "try 1 of 3, wrote a review after 3 turns and 0 seconds")
+        (self.tmp / "review.md").write_text("No findings.\n")
+        c = subprocess.run([COMMENT, str(self.tmp / "review.md")], capture_output=True, text=True, check=True,
+                           env=child_environment(str(self.home), TRIES="\n".join(self.tries()),
+                                                 SERVED=(self.checkout / "review" / "served").read_text()))
+        self.assertIn(f"\n- {refused}\n- {review}\n", c.stdout)
+        if HAVE_WORKFLOW:
+            summary = next(s for s in yamlio.load_file(WORKFLOW)["jobs"]["review"]["steps"]
+                           if s.get("id") == "summary")
+            shown = re.search(r"grep -xE '([^']+)' \.review/tries\.txt", summary["run"])
+            self.assertIsNotNone(shown)
+            self.assertTrue(re.fullmatch(shown.group(1), refused), shown.group(1))
 
     def test_a_resume_that_cannot_load_leaves_3_fresh_tries(self):
         self.last_review()
@@ -283,10 +321,9 @@ class Session(unittest.TestCase):
         self.assertLessEqual(first, 45 * 60 - 720)
         self.assertGreater(second, 45 * 60 - 720)
         self.assertEqual(self.tries(), [
-            f"try 1 of 3 (resumed from the review of {LAST[:12]}), the review agent ended with exit status 124, "
-            "stopped at the time limit of the resumed try, which leaves a fresh try time, and wrote no review (output "
-            "that is not one JSON object)",
-            "try 2 of 3, a review, success after 3 turns and 0 seconds"])
+            f"try 1 of 3 (looked only at the changes since commit {LAST[:12]}), the review agent ended with exit status 124, "
+            "stopped at the time limit of the resumed try, and wrote no review (output that is not one JSON object)",
+            "try 2 of 3, wrote a review after 3 turns and 0 seconds"])
 
     def test_a_run_with_no_review_leaves_the_last_conversation(self):
         """The next push resumes the last conversation kept."""
@@ -306,16 +343,17 @@ class Session(unittest.TestCase):
         r = self.run_review()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(f"the resumed review of the conversation {OLD} failed (exit 1): a fresh review instead", r.stdout)
-        self.assertIn("error_during_execution after 40 turns", r.stderr)
+        self.assertIn("after 40 turns and 0 seconds, with a result of the kind error_during_execution", r.stderr)
         resumed, fresh = self.calls()
         self.assertIn("--resume", resumed)
         self.assertNotIn("--resume", fresh)
         self.assertNotEqual(OLD, fresh[fresh.index("--session-id") + 1])
         self.assertEqual(self.kept()[0]["id"], fresh[fresh.index("--session-id") + 1])
         self.assertEqual(self.tries(), [
-            f"try 1 of 3 (resumed from the review of {LAST[:12]}), the review agent ended with exit status 1, "
-            "error_during_execution after 40 turns and 0 seconds, and wrote no review (an error result)",
-            "try 2 of 3, a review, success after 3 turns and 0 seconds"])
+            f"try 1 of 3 (looked only at the changes since commit {LAST[:12]}), the review agent ended with exit status 1 "
+            "after 40 turns and 0 seconds, with a result of the kind error_during_execution, and wrote no review (an "
+            "error result)",
+            "try 2 of 3, wrote a review after 3 turns and 0 seconds"])
         self.assertIn("(try 2)", r.stdout)
 
     def test_a_resumed_review_says_so_in_its_try(self):
@@ -323,8 +361,8 @@ class Session(unittest.TestCase):
         r = self.run_review()
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.tries(),
-                         [f"try 1 of 3 (resumed from the review of {LAST[:12]}), a review, success after 3 turns and "
-                          "0 seconds"])
+                         [f"try 1 of 3 (looked only at the changes since commit {LAST[:12]}), wrote a review after 3 "
+                          "turns and 0 seconds"])
         self.assertIn("(try 1, resumed)", r.stdout)
         # The comment shows that line as the run wrote it, so a reworded line cannot silently drop out of it.
         (self.tmp / "review.md").write_text("No findings.\n")
@@ -333,7 +371,7 @@ class Session(unittest.TestCase):
                                                  SERVED=(self.checkout / "review" / "served").read_text(),
                                                  # as test_facts_review_scripts.Scripts: this interpreter, not a shim
                                                  PATH=os.path.dirname(sys.executable) + os.pathsep + os.environ["PATH"]))
-        self.assertIn(f"ended: {self.tries()[0]}.</sub>", c.stdout)
+        self.assertIn(f"\n- {self.tries()[0]}\n", c.stdout)
 
     def test_a_session_file_that_is_not_whole_gives_a_fresh_review(self):
         (self.session / "session").write_text(f"id={OLD}\nhead={LAST}\ndir=../../elsewhere\n")
@@ -358,6 +396,31 @@ class Session(unittest.TestCase):
         [call] = self.calls()
         self.assertNotIn("--resume", call)
         self.assertEqual((self.session / "session").read_text(), f"id={OLD}\nhead={LAST}\ndir={FOLDER}\nasked={ASKED}\nbase=main\n")
+
+
+@unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
+class RestoreTest(unittest.TestCase):
+    def test_every_review_run_restores_the_last_conversation(self):
+        """The review job's restore step runs on every run that reaches it: a pull request's every event, and a run
+        started by hand whatever the inputs it declares hold, so no run starts a review afresh while the cache holds
+        the last conversation.  Its `if:`, absent or not, is evaluated as GitHub evaluates a step's."""
+        doc = yamlio.load_file(WORKFLOW)
+        on = doc.get("on", doc.get(True))
+        [restore] = [s for s in doc["jobs"]["review"]["steps"]
+                     if s.get("uses", "").startswith("actions/cache/restore@")]
+        text = str(restore.get("if", "success()")).strip()
+        if text.startswith("${{") and text.endswith("}}"):
+            text = text[3:-2]
+        if "success()" not in text and "always()" not in text and "failure()" not in text:
+            text = "success() && (%s)" % text
+        functions = {"success": lambda: True, "always": lambda: True, "failure": lambda: False,
+                     "cancelled": lambda: False}
+        runs = [("pull_request_target", {}, action) for action in on["pull_request_target"]["types"]]
+        runs.append(("workflow_dispatch", {name: "true" for name in on["workflow_dispatch"]["inputs"]}, None))
+        for event, inputs, action in runs:
+            with self.subTest(event=event, action=action, inputs=inputs):
+                scope = {"github": {"event_name": event, "event": {"action": action}}, "inputs": inputs}
+                self.assertTrue(gh_value("${{ %s }}" % text, scope, functions))
 
 
 if __name__ == "__main__":

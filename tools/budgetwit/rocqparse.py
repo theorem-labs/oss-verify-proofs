@@ -19,8 +19,10 @@ The resolver follows Rocq's rule that a short name resolves to the LAST import t
 brings it, so a file that imports a `BudgetWit` twin module after the released module
 gets the twin.  Limits are in README.md.
 """
+import itertools
 import os
 import re
+import unicodedata
 from collections import defaultdict
 
 
@@ -32,12 +34,48 @@ QID_RE = re.compile(QID)
 #: it or just after it (`x` is no token of `x'` or `_x`, `8` none of `0x8` or `x8`).
 TOKEN_BEFORE = r"(?<![A-Za-z0-9_'])"
 TOKEN_AFTER = r"(?![A-Za-z0-9_'])"
-#: A whole Rocq identifier (Rocq's `ident`: a letter, Unicode letters included, or `_`, then letters, digits, `_`
-#: and `'`), and the end of one: a command's first word is read so, and a keyword only where such a word is it
-#: (`Lemmaα` and `Lemma'` are names, not `Lemma`).
-ROCQ_IDENT = r"[^\W\d][\w']*"
+
+
+def _category_classes():
+    """The marks but U+111C9, and the numbers but the digits (Nl, No), of `unicodedata`: each the runs of a regex
+    class, read over the planes that hold any (0, 1 and 14; test_groups checks every plane)."""
+    runs = {"M": [], "N": []}
+    for c in itertools.chain(range(0x20000), range(0xE0000, 0xE1000)):
+        category = unicodedata.category(chr(c))
+        if category[0] == "M" and c != 0x111C9 or category in ("Nl", "No"):
+            found = runs[category[0]]
+            if found and found[-1][1] == c - 1:
+                found[-1][1] = c
+            else:
+                found.append([c, c])
+    return ["".join(chr(a) + "-" + chr(b) for a, b in found) for found in runs.values()]
+
+
+#: A whole Rocq identifier as Rocq 9.2 lexes one (clib/unicode.ml's `classify`, `is_valid_ident_initial` and
+#: `is_valid_ident_trailing`; parsing/cLexer.ml's `ident_tail`): it starts with a letter (Lu, Ll, Lt, Lo, Lm), `_` or a
+#: non-breaking space (U+00A0) and goes on with those, digits and other numbers (Nd, Nl, No) but the superscripts
+#: `¹²³⁰⁴-⁹` (symbols to Rocq: `(3)%nat²` is the key `nat`, then `²`), non-spacing marks (Mn) and `'`; any other character
+#: ends it. ROCQ_IDENT_CONT also takes Mc and Me, Unknown to Rocq 9.2's table (but U+1734, Mc to Python and Mn, a
+#: trailing character, to Rocq), and the letters newer than it (`\w`), after each of which Rocq fails; and it leaves
+#: out U+111C9, a mark to Python and a symbol to Rocq. A command's first word is read so, and a keyword only where no
+#: character of ROCQ_IDENT_CONT follows it (`Lemmaα`, `Lemma'`, `Qed\u0323` and `Qed\u00a0` are names, not `Lemma` or
+#: `Qed`). ROCQ_BLANKS: Rocq's white space (cLexer.ml's `next_token`), spelled here once, which a non-breaking space is
+#: not (`\u00a0Qed` is a name too); ROCQ_BLANK is one of them, ROCQ_BLANK_RUN_RE a run of them (a splitter).
+#: HIDDEN_BLANK_RE: a character Python reads as white space (`\s`, `str.split`) and Rocq does not: a non-breaking space,
+#: a letter to Rocq, and a control or a separator (a vertical tab, U+2003), which Rocq lexes as no blank and fails at
+#: unless a notation starts there.  A text that Python's white space reads (groups.py's `normalize`) differs there from
+#: the text Rocq reads, so where the census compares one with such a text it fails closed.
+_MARKS, _NUMBERS = _category_classes()
+ROCQ_IDENT_START = r"(?:[^\W\d" + _NUMBERS + r"]|\u00a0)"
+ROCQ_IDENT_CONT = r"(?:[^\W\u00b9\u00b2\u00b3\u2070\u2074-\u2079]|['\u00a0" + _MARKS + r"])"
+ROCQ_IDENT = ROCQ_IDENT_START + ROCQ_IDENT_CONT + "*"
 ROCQ_IDENT_RE = re.compile(ROCQ_IDENT)
-ROCQ_IDENT_AFTER = r"(?![\w'])"
+ROCQ_IDENT_CONT_RE = re.compile(ROCQ_IDENT_CONT)
+ROCQ_IDENT_AFTER = r"(?!" + ROCQ_IDENT_CONT + r")"
+ROCQ_BLANKS = " \t\r\n"
+ROCQ_BLANK = "[" + ROCQ_BLANKS + "]"
+ROCQ_BLANK_RUN_RE = re.compile(ROCQ_BLANK + "+")
+HIDDEN_BLANK_RE = re.compile(r"[^\S" + ROCQ_BLANKS + "]")
 
 
 def token_re(name):
@@ -57,23 +95,29 @@ LEAD_WORDS = ("Timeout", "Time", "Instructions", "Profile", "Redirect", "Fail", 
 #: The words a goal selector may be (`all:`, `par:`), and a goal selector (`1:`, `2-3:`, `[g]:`, `!:`, `all:`, `par:`),
 #: with the white space after it.
 SELECTOR_WORDS = ("all", "par")
-SELECTOR = r"(?:\d\w*(?:\s*[-,]\s*\d\w*)*|\[\s*\w+\s*\]|!|" + "|".join(SELECTOR_WORDS) + r")\s*:\s*"
-#: What may stand before a command's first word, as in tools/oft/lint.py's `_COMMAND_LEAD`:
+SELECTOR = (r"(?:\d\w*(?:" + ROCQ_BLANK + r"*[-,]" + ROCQ_BLANK + r"*\d\w*)*|\[" + ROCQ_BLANK + "*[^" + ROCQ_BLANKS
+            + r"\[\]]+" + ROCQ_BLANK + r"*\]|!|" + "|".join(SELECTOR_WORDS) + r")" + ROCQ_BLANK + r"*:" + ROCQ_BLANK + r"*")
+#: `Timeout` and its number as Rocq reads it, lint.py's `_TIMEOUT_NUMBER`: `Timeout 5Lemma` is `Timeout 5 Lemma`.
+TIMEOUT = r"Timeout" + ROCQ_BLANK + r"+(?:0[xX][0-9a-fA-F_]+(?![0-9a-fA-F_])|(?!0[xX])[0-9][0-9_]*(?![0-9_]))"
+#: What may stand before a command's first word, as in tools/oft/lint.py's `_COMMAND_LEAD` but for white space, which
+#: is Rocq's here (ROCQ_BLANK) and Python's `\s` there:
 #: a byte-order mark (at a file's start); white space; proof-mode bullets and braces, which
 #: share a sentence with the command after them (`... lia. }` + newline + `Qed.`), and a goal
-#: selector before a brace (`1:{`, `[g]:{`); the words of LEAD_WORDS, each a whole identifier (ROCQ_IDENT_AFTER;
-#: `Timeout` with its number); and attributes `#[...]`.  Rocq takes the flags, then the
+#: selector before a brace (`1:{`, `[g]:{`); the words of LEAD_WORDS, each with no `'`, word character or
+#: character from U+0080 up after it (the flag piece's own class, not ROCQ_IDENT_AFTER; `Timeout` with its
+#: number, TIMEOUT); and attributes `#[...]`.  Rocq takes the flags, then the
 #: attributes, then the legacy attributes; this takes them in any order, which reads no more
 #: than sentences Rocq rejects.  It is the one rule for where a command starts: where a
 #: declaration starts (`Time Lemma w : T.`), where a proof ends (`} Time Qed.`), and every
 #: other command parse_file reads after `Require`, `Import` and `Export` (before a name,
 #: `Export` is that command: Rocq reads `Export Lemma w` so too, and refuses it).
-COMMAND_LEAD_RE = re.compile(
-    r"\ufeff?(?:\s|[-+*{}]|#\[[^\]]*\]"
-    r"|" + SELECTOR + r"\{"
-    r"|(?:" + "|".join(word + r"\s+\d\w*" if word == "Timeout" else word for word in LEAD_WORDS) + r")"
-    + ROCQ_IDENT_AFTER + r")*")
-ATTRIBUTE_RE = re.compile(r"#\[[^\]]*\]")
+#: The same six piece kinds as lint.py's `_LEAD_PIECES`. Only flag and Timeout pieces feed Lead.words;
+#: selector/attribute contents are data.
+LEAD_PIECES = {"space": ROCQ_BLANK, "proof": r"[-+*{}]", "attribute": r"#\[[^\]]*\]", "timeout": TIMEOUT,
+               "selector": SELECTOR + r"\{", "flag": "(?:" + "|".join(word for word in LEAD_WORDS if word != "Timeout")
+               + r")(?![\w'\x80-\U0010ffff])"}
+COMMAND_LEAD_RE = re.compile(r"\ufeff?(?:%s)*" % "|".join(LEAD_PIECES.values()))
+LEAD_PIECE_RE = re.compile("|".join("(?P<%s>%s)" % piece for piece in LEAD_PIECES.items()))
 #: `Proof <term>.`, which Rocq reads as `Proof. exact <term>. Qed.`; `Proof.`, `Proof using ...`,
 #: `Proof with ...` and `Proof Mode "..."` open a proof.
 PROOF_TERM_RE = re.compile(r"Proof\s*(?!(?:using|with|Mode)" + ROCQ_IDENT_AFTER + r"|\.)\S")
@@ -103,15 +147,21 @@ class Lead(object):
     (`end`), the words before it (control flags and legacy attributes), its attributes, and the
     names of their items (`names`): each `#[...]` split on its commas that nest in no bracket,
     an item's name its identifier before any `=` or `(` (`#[global, warnings="-x"]` has the
-    items `global` and `warnings`, `#[universes(polymorphic, cumulative)]` the one `universes`)."""
+    items `global` and `warnings`, `#[universes(polymorphic, cumulative)]` the one `universes`); `flags`, each
+    word with where it starts (`Timeout` for a Timeout and its number); and `in_proof`, whether a bullet, a brace
+    or a goal selector stands in it, after which Rocq opens no Section or Module (parse_file)."""
 
-    __slots__ = ("end", "words", "attributes", "names")
+    __slots__ = ("end", "words", "flags", "attributes", "names", "in_proof")
 
     def __init__(self, text):
         lead = COMMAND_LEAD_RE.match(text).group()
         self.end = len(lead)
-        self.attributes = ATTRIBUTE_RE.findall(lead)
-        self.words = IDENT_RE.findall(ATTRIBUTE_RE.sub(" ", lead))
+        pieces = list(LEAD_PIECE_RE.finditer(lead))
+        self.attributes = [m.group() for m in pieces if m.lastgroup == "attribute"]
+        self.flags = [("Timeout" if m.lastgroup == "timeout" else m.group(), m.start())
+                      for m in pieces if m.lastgroup in ("timeout", "flag")]
+        self.words = [word for word, _ in self.flags]
+        self.in_proof = any(m.lastgroup in ("proof", "selector") for m in pieces)
         self.names = _NO_NAMES if not self.attributes else frozenset(
             attribute[2:-1][start:end].split("=", 1)[0].split("(", 1)[0].strip()
             for attribute in self.attributes for start, end in _top_level_split(attribute[2:-1], (",",)))
@@ -305,8 +355,8 @@ def header_blocks(text):
 #: (`....`) is a lexer error to Rocq; it ends a sentence here at its last `.`.  The pattern starts with the `.`, so that
 #: the regular expression engine looks for one before it tries the rest.
 _SENTENCE_END = r"\.(?:(?<!\.\.)|(?<=\.\.\.))"
-_SENTENCE_END_RE = re.compile(_SENTENCE_END + r"(?=[ \t\r\n]|\Z)")
-_SPACES_RE = re.compile(r"[ \t\r\n]*")
+_SENTENCE_END_RE = re.compile(_SENTENCE_END + "(?=" + ROCQ_BLANK + r"|\Z)")
+_SPACES_RE = re.compile(ROCQ_BLANK + "*")
 
 
 def split_sentences(blank):
@@ -330,7 +380,7 @@ def split_sentences(blank):
 #: (_SENTENCE_END, before white space or the end), and its first word after the part of COMMAND_LEAD_RE that ASCII
 #: text holds most often: white space, bullets and braces.  groups.py's `library_commands` reads any other lead by
 #: COMMAND_LEAD_RE itself.
-_FAST_LEAD = rb"[ \t\n\r\x0b\x0c\-+*{}]*(" + IDENT.encode() + rb")?"
+_FAST_LEAD = b"[" + ROCQ_BLANKS.encode() + rb"\-+*{}]*(" + IDENT.encode() + rb")?"
 _NEXT_SENTENCE_RE = re.compile(_SENTENCE_END.encode() + rb"(?![^\s])" + _FAST_LEAD)
 _FIRST_SENTENCE_RE = re.compile(_FAST_LEAD)
 #: A sentence end before white space (`command_at`).
@@ -440,20 +490,33 @@ class VFile(object):
 
 
 #: `Require` and `Import`/`Export`, read before the lead: a byte-order mark may stand first.
-REQ_RE = re.compile(r"^\ufeff?\s*(?:From\s+(" + QID + r")\s+)?Require\s+"
-                    r"(Import|Export)?\s*(.*)$", re.S)
-IMPORT_RE = re.compile(r"^\ufeff?\s*(Import|Export)\s+(.*)$", re.S)
-SECTION_RE = re.compile(r"^\s*Section\s+(" + IDENT + r")\s*$")
-MODULE_RE = re.compile(r"^\s*Module\s+(?:Type\s+)?(?:Import\s+|Export\s+)?("
-                       + IDENT + r")\b(.*)$", re.S)
-END_RE = re.compile(r"^\s*End\s+(" + IDENT + r")\s*$")
-BINDER_RE = re.compile(r"^\s*(Variables?|Context|Hypothes[ie]s|Let|Universe|"
-                       r"Implicit\s+Types?)" + ROCQ_IDENT_AFTER, re.S)
-NOTATION_RE = re.compile(r"^\s*(Reserved\s+Notation|Tactic\s+Notation|Notation|"
-                         r"Abbreviation|Infix|Declare\s+Scope)" + ROCQ_IDENT_AFTER, re.S)
-ARGS_RE = re.compile(r"^\s*Arguments\s+(" + QID + r")", re.S)
-HINT_RE = re.compile(r"^\s*(?:Hint|Existing\s+Instance|Existing\s+Class)" + ROCQ_IDENT_AFTER, re.S)
-PROOF_USING_RE = re.compile(r"^\s*Proof\s+using\b([^.]*)\.", re.S)
+REQ_RE = re.compile(r"^\ufeff?" + ROCQ_BLANK + r"*(?:From" + ROCQ_BLANK + r"+(" + QID + r")" + ROCQ_BLANK
+                    + r"+)?Require" + ROCQ_BLANK + r"+(Import|Export)?" + ROCQ_BLANK + r"*(.*)$", re.S)
+IMPORT_RE = re.compile(r"^\ufeff?" + ROCQ_BLANK + r"*(Import|Export)" + ROCQ_BLANK + r"+(.*)$", re.S)
+#: `Module`, then `Type` or the export token and its import category (`Import(notations)`), or neither: a keyword is the
+#: name only after one of them (`Module Import Import`) or where no blank follows it (`Module Import:T.`, Rocq fails).
+MODULE_PREFIX = (rf"Module{ROCQ_BLANK}+(?:Type{ROCQ_BLANK}+|(?:Import|Export)(?:{ROCQ_BLANK}+|{ROCQ_BLANK}*-?"
+                 rf"{ROCQ_BLANK}*\([^()]*\){ROCQ_BLANK}*)|(?!(?:Type|Import|Export){ROCQ_BLANK}))")
+#: A scope's name after `Section`, MODULE_PREFIX or `End`: its ASCII name (IDENT, as the index reads one), then the rest
+#: of the Rocq identifier it starts, so that `End M\u00a0.` closes `Module M\u00a0.` (both `M`).  Only Rocq's blanks, or
+#: a module's binders or type, follow it: `Section S\x0b.` and `Module M².`, where Rocq fails, open no scope.
+_SCOPE_NAME = "(" + IDENT + ")" + ROCQ_IDENT_CONT + "*"
+SECTION_RE = re.compile(r"^Section" + ROCQ_BLANK + "+" + _SCOPE_NAME + ROCQ_BLANK + "*$")
+MODULE_RE = re.compile("^" + MODULE_PREFIX + _SCOPE_NAME + "(?=[" + ROCQ_BLANKS + r"(:<]|$)(.*)$", re.S)
+END_RE = re.compile(r"^End" + ROCQ_BLANK + "+" + _SCOPE_NAME + ROCQ_BLANK + "*$")
+BINDER_RE = re.compile(r"^(Variables?|Context|Hypothes[ie]s|Let|Universe|"
+                       r"Implicit" + ROCQ_BLANK + r"+Types?)" + ROCQ_IDENT_AFTER, re.S)
+NOTATION_RE = re.compile(r"^(Reserved" + ROCQ_BLANK + r"+Notation|Tactic" + ROCQ_BLANK + r"+Notation|Notation|"
+                         r"Abbreviation|Infix|Declare" + ROCQ_BLANK + r"+Scope)" + ROCQ_IDENT_AFTER, re.S)
+ARGS_RE = re.compile(r"^Arguments" + ROCQ_BLANK + r"+(" + QID + r")", re.S)
+HINT_RE = re.compile(r"^(?:Hint|Existing" + ROCQ_BLANK + r"+(?:Instance|Class))" + ROCQ_IDENT_AFTER, re.S)
+LTAC_RE = re.compile(r"^Ltac2?" + ROCQ_IDENT_AFTER)
+DECL_RE = re.compile(r"^(" + "|".join(DECL_KW) + r")" + ROCQ_IDENT_AFTER + r"(.*)$", re.S)
+#: `Proof using ...`, its `using` a whole word after Rocq's blanks (`Proof using\u0323.`, `Proof using\u00a0x.` and
+#: `Proof using'.` are `Proof <term>.`, as Rocq 9.2 reads them); parse_file keeps no list that holds a HIDDEN_BLANK_RE
+#: character, which census.py and gen_v.py would split by Python's white space where Rocq reads one name (`x\u00a0y`).
+PROOF_USING_RE = re.compile(r"^" + ROCQ_BLANK + r"*Proof" + ROCQ_BLANK + r"+using" + ROCQ_IDENT_AFTER + r"([^.]*)\.",
+                            re.S)
 
 
 def _top_level_split(s, seps):
@@ -517,7 +580,7 @@ def parse_binders(text, ident_re=IDENT_RE):
     IDENT_RE, as parse_file and the index read every name, or ROCQ_IDENT_RE for a whole
     Rocq identifier.
     """
-    s = text.strip()
+    s = text.strip(ROCQ_BLANKS)
     out = []
     i = 0
     if not s.startswith(("(", "{", "[", "`")):
@@ -526,7 +589,7 @@ def parse_binders(text, ident_re=IDENT_RE):
             return [([n for n in ident_re.findall(s)], "", "")]
         return [([n for n in ident_re.findall(s[:k])], s[k + 1:].strip(), "")]
     while i < len(s):
-        if s[i] in " \t\r\n":
+        if s[i] in ROCQ_BLANKS:
             i += 1
             continue
         br = ""
@@ -568,9 +631,9 @@ def parse_binders(text, ident_re=IDENT_RE):
 #: notation); and a `where` (groups.py's where_strings and library_commands read it too).
 _NEST_RE = re.compile(r"[()\[\]{}]|" + TOKEN_BEFORE + r"(?:match|end|let|in)" + TOKEN_AFTER)
 _OPENERS = {")": "(", "]": "[", "}": "{", "end": "match", "in": "let"}
-_FIELD_BLOCK_RE = re.compile(r"\s*(?:(" + ROCQ_IDENT + r")\s*)?")
+_FIELD_BLOCK_RE = re.compile(ROCQ_BLANK + r"*(?:(" + ROCQ_IDENT + r")" + ROCQ_BLANK + r"*)?")
 _WITH_RE = re.compile(TOKEN_BEFORE + r"with" + TOKEN_AFTER)
-_ATTRIBUTES_RE = re.compile(r"\s*(?:#\[[^\]]*\]\s*)*")
+_ATTRIBUTES_RE = re.compile(ROCQ_BLANK + r"*(?:#\[[^\]]*\]" + ROCQ_BLANK + r"*)*")
 _FIELD_TYPE_END_RE = re.compile(r":=|\||" + TOKEN_BEFORE + r"where" + TOKEN_AFTER)
 WHERE_RE = re.compile(TOKEN_BEFORE + r"where" + TOKEN_AFTER)
 
@@ -661,7 +724,7 @@ def record_fields(word, text):
         else:
             continue
         for part in parts:
-            if part.strip():
+            if part.strip(ROCQ_BLANKS):
                 name = ROCQ_IDENT_RE.match(part, _ATTRIBUTES_RE.match(part).end())
                 if name is None:
                     return None
@@ -703,7 +766,7 @@ def parse_file(path, module, src=None):
         m = REQ_RE.match(body)
         if m and head.startswith(("From ", "Require")):
             frm, how, rest = m.group(1), m.group(2) or "", m.group(3)
-            mods = [w for w in re.split(r"\s+", rest.strip()) if w]
+            mods = [w for w in ROCQ_BLANK_RUN_RE.split(rest) if w]
             full = [((frm + "." + w) if frm else w) for w in mods]
             kind = {"Import": "import", "Export": "export"}.get(how, "require")
             for f in full:
@@ -715,7 +778,7 @@ def parse_file(path, module, src=None):
         m = IMPORT_RE.match(body)
         if m and head.split(None, 1)[0] in ("Import", "Export"):
             how = m.group(1)
-            mods = [w for w in re.split(r"\s+", m.group(2).strip()) if w]
+            mods = [w for w in ROCQ_BLANK_RUN_RE.split(m.group(2)) if w]
             kind = "import" if how == "Import" else "export"
             for f in mods:
                 vf.requires.append((kind, f))
@@ -732,7 +795,9 @@ def parse_file(path, module, src=None):
         stripped = body[lead.end:]
         is_local = lead.is_local_decl
 
-        m = SECTION_RE.match(stripped)
+        # after a bullet, a brace or a goal selector a proof is open, and Rocq opens no Section or Module there; before
+        # a name, Export is the Export command (`Time Export Section S.` exports the modules Section and S)
+        m = None if lead.in_proof or "Export" in lead.words else SECTION_RE.match(stripped)
         if m:
             vf.items.append(mk("section_open", name=m.group(1)))
             sections.append(m.group(1))
@@ -755,7 +820,7 @@ def parse_file(path, module, src=None):
             i += 1
             continue
 
-        m = MODULE_RE.match(stripped)
+        m = None if lead.in_proof or "Export" in lead.words else MODULE_RE.match(stripped)
         if m:
             nm = m.group(1)
             rest = m.group(2) or ""
@@ -786,8 +851,8 @@ def parse_file(path, module, src=None):
             i += 1
             continue
 
-        if re.match(r"^\s*Ltac2?" + ROCQ_IDENT_AFTER, stripped):
-            mm = re.match(r"^\s*Ltac2?\s+(?:Notation\s+)?(" + QID + r")", stripped)
+        if LTAC_RE.match(stripped):
+            mm = re.match(r"^Ltac2?" + ROCQ_BLANK + r"+(?:Notation" + ROCQ_BLANK + r"+)?(" + QID + r")", stripped)
             nm = mm.group(1) if mm else None
             k = _find_top(stripped, ":=")
             if k < 0:
@@ -828,7 +893,7 @@ def parse_file(path, module, src=None):
             i += 1
             continue
 
-        mkw = re.match(r"^\s*(" + "|".join(DECL_KW) + r")" + ROCQ_IDENT_AFTER + r"(.*)$", stripped, re.S)
+        mkw = DECL_RE.match(stripped)
         if mkw:
             kw = mkw.group(1)
             rest = mkw.group(2)
@@ -859,7 +924,7 @@ def parse_file(path, module, src=None):
                     proof_txt = vf.src[sents[i + 1][0]:sents[j][1]] if j > i else ""
                     pm = PROOF_USING_RE.match(bl[sents[i + 1][0]:sents[i + 1][1]]) \
                         if j > i else None
-                    if pm:
+                    if pm and not HIDDEN_BLANK_RE.search(pm[1]):
                         pusing = pm.group(1).strip()
                 else:
                     end_i = i

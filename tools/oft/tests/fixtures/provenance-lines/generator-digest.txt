@@ -1,0 +1,2 @@
+# source: projects/curl/fuzz_bufq/proofs/lib/BudgetWit/AW/AD1jcf_w.v, line 2 | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E 'generator [0-9a-f]{12}' BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+(* copied from cgif_file lib/A/AD1j.v by rules r1,r2,r3,r6,rC, generator ed5c0821ce98f1d99fcd7466c0aa65f7671a8daf838ab8f2b2da9f5038f22ee4 *)

@@ -26,7 +26,6 @@ from oft.tests import helpers
 from oft.tests.helpers import REPO
 from oft.tests.test_verdicts_workflow import (HEX64, OWNER, POOL, ROUTE, ROUTE_CLASSES, SWITCH, fresh_token,
                                               shell_lines, steps, uses, words)
-from oft.tests.test_workflow_verdicts import GATE_JOB, heredoc
 
 # Bare joins, so that test_release_tree.ReleasedTests sees the class's check that the files of its rows exist: it reads
 # an existence check of a join of literal parts, or of a name bound to one, and not one of WORKFLOW.
@@ -65,23 +64,18 @@ JOBS = {
     "statements": (POOL, {"contents": "read", "id-token": "write"}),
     "report": ("ubuntu-24.04", {"contents": "read", "actions": "read"}),
 }
-# The route at the newest commit of agent-infra's main whose action.yml has start-minutes and the output outcome (read
-# 2026-11-22); every other action is pinned at the commit that these workflows pin it at
-ROUTE_PIN = "7871cee3b59c6d6752e428d71c9d15602fb656aa"
+# The route at the merge commit of agent-infra#7248, whose action.yml takes no cost input (read 2026-11-27); every
+# other action is pinned at the commit that these workflows pin it at
+ROUTE_PIN = "1ee83661b04f6f8bb8814047eadadbeac1861a7d"
 PINNED_BY = ("verdicts.yml", "images.yml")
 # The route's inputs that each call takes from its leg, by the leg's field
 LEG_FIELDS = {"command": "command", "cpu": "cpu", "memory": "memory", "ephemeral-storage": "disk",
-              "deadline-minutes": "deadline", "kind": "kind", "queue-minutes": "queue_minutes", "cost-usd": "cost_usd",
-              "expected-cpu-hours": "cpu_hours", "expected-memory-gib-hours": "memory_gib_hours"}
-# The command line of R1's skip-list block, in the gate's job script and in the scan step
-JOB_COMMAND = "python3 - \"$out/imgverify/members.tsv\" \"$W/img-skip.txt\" <<'PY' \\"
-STEP_COMMAND = "python3 - \"$out/imgverify/members.tsv\" \"$out/skip.txt\" <<'PY' \\"
+              "deadline-minutes": "deadline", "kind": "kind", "queue-minutes": "queue_minutes"}
 # The step of rocq-dev.yml's build and of images.yml's checker legs that runs the scan of the release gate's image job,
 # and each line of rocq-dev.yml's step that differs by design, with the line of images.yml's step in its place (None:
 # images.yml's step takes BASE from its env: and has no such line; rocq-dev.yml's step reads it from the record, and
 # its two lines for it stand in a row, in this order, right before the line SCAN_BEFORE): the scan's folders, the
-# record and the held entries, the base image read from the record, and the comment that names the test file that
-# holds the skip list
+# record and the held entries, and the base image read from the record
 SCAN_STEP = "the scan of the release gate's image job"
 SCAN_LINES = {
     'out="$RUNNER_TEMP/rocq-dev/scan"': 'out="$RUNNER_TEMP/fork-scan"',
@@ -90,8 +84,6 @@ SCAN_LINES = {
     'BASE=$(jq -r .build_args.OPAM_BASE "$record")': None,
     '[[ "$BASE" =~ ^[a-z0-9./_:-]+@sha256:[0-9a-f]{64}$ ]] || '
     '{ echo "::error::the record\'s OPAM_BASE is \'$BASE\'"; exit 1; }': None,
-    "# the gate's job script under dev/stream/bin/, byte for byte (tools/oft/tests/test_rocq_dev_workflow.py":
-        "# the gate's job script under dev/stream/bin/, byte for byte (tools/oft/tests/test_workflow_verdicts.py",
     'held="$RUNNER_TEMP/rocq-dev-held.txt"': 'held="$RUNNER_TEMP/fork-held.txt"',
 }
 # The line of both steps that the lines of SCAN_LINES with the value None stand right before, after the record= line
@@ -520,15 +512,20 @@ class RocqDevWorkflowTest(unittest.TestCase):
         """T-wf-3 (I2, D13): the plan gives each leg the word dev for its image, and every route call takes the
         build job's digest in its place, on build-nosandbox-spot, with the one pinned route, a start bound of 60
         minutes, a retention of 90 days, and its kind (the dev plan's rocq-dev-<class> and rocq-dev-facts), the other
-        fields and the job's timeout from its leg."""
+        fields and the job's timeout from its leg.  Each call gives the route no input but those, name, job-index and
+        inputs, and outputs for the facts call: none that the route at ROUTE_PIN does not take."""
         routes = self.route_steps()
         self.assertEqual(sorted({n for n, _s in routes}), sorted(ROUTE_JOBS))
         self.assertEqual(len(routes), len(ROUTE_JOBS), "one route call in each route job")
+        # The inputs that each route call gives the route at ROUTE_PIN; the facts call gives it outputs too
+        route_inputs = ["class", "command", "cpu", "deadline-minutes", "ephemeral-storage", "image", "inputs",
+                        "job-index", "kind", "memory", "name", "queue-minutes", "retention-days", "start-minutes"]
         pins = set()
         for name, step in routes:
             with self.subTest(job=name):
                 job = self.jobs[name]
                 given = step.get("with") or {}
+                self.assertEqual(sorted(given), sorted(route_inputs + (["outputs"] if name == "facts" else [])))
                 leg = "fromJSON(needs.plan.outputs.facts)" if name == "facts" else "matrix"
                 self.assertEqual(given.get("image"), DEV_IMAGE)
                 self.assertEqual(given.get("class"), "build-nosandbox-spot")
@@ -716,8 +713,9 @@ class RocqDevWorkflowTest(unittest.TestCase):
 
     def test_every_action_is_pinned_and_every_runner_is_named(self):
         """T-wf-7 (rule 7): each action at the full commit that verdicts.yml and images.yml pin it at, as their own
-        `uses:` give it (the route at agent-infra's commit with start-minutes and outcome), and no other action; each
-        job on the runner of the plan's table, named by its OS version or the pool's label, never a `latest`."""
+        `uses:` give it (the route at `ROUTE_PIN`, the merge commit of agent-infra#7248, which `verdicts.yml` pins
+        too), and no other action; each job on the runner of the plan's table, named by its OS version or the pool's
+        label, never a `latest`."""
         pins = {ROUTE: {ROUTE_PIN}}
         for name in PINNED_BY:
             path = os.path.join(REPO, ".github", "workflows", name)
@@ -725,7 +723,7 @@ class RocqDevWorkflowTest(unittest.TestCase):
                 jobs = (yamlio.load(f.read(), where=path) or {}).get("jobs") or {}
             for job in jobs.values():
                 for ref in [uses(s) for s in steps(job) if "uses" in s] + ([str(job["uses"])] if "uses" in job else []):
-                    if "@" in ref and action({"uses": ref}) != ROUTE:
+                    if "@" in ref:
                         pins.setdefault(action({"uses": ref}), set()).add(ref.split("@")[1])
         used = [(n, uses(s)) for n, j in self.jobs.items() for s in steps(j) if "uses" in s]
         used += [(n, str(j["uses"])) for n, j in self.jobs.items() if "uses" in j]
@@ -832,18 +830,12 @@ class RocqDevWorkflowTest(unittest.TestCase):
 
     def test_the_scan_with_the_dev_record_runs_before_the_push(self):
         """T-wf-12 (D10, the waiver's condition 5): the build runs the release gate's image scan on the final image
-        before its push, given the dev build record that the record step wrote; its skip list is R1's block of
-        job_image in the gate's job script, byte for byte, as images.yml's scan step holds it; and the push runs only
-        when the scan passed."""
+        before its push, given the dev build record that the record step wrote; and the push runs only when the scan
+        passed."""
         ss = self.build_steps()
         at, scan = self.one_step(self.job("build"), r"ossv-imgverify[\s\S]*ossv-binscan", "runs the image scan")
         self.assertTrue(scan.get("id"), "the scan step has an id")
         self.assertNotIn("continue-on-error", scan)
-        with open(GATE_JOB, encoding="utf-8") as f:
-            job = heredoc(GATE_JOB, f.read(), JOB_COMMAND)
-        self.assertIn("OSSV-624's R1", job)
-        self.maxDiff = None
-        self.assertEqual(heredoc("rocq-dev.yml's scan step", run_text(scan), STEP_COMMAND), job)
         _, record = self.driver_step(self.job("build"), "record")
         written = option_values(command_words(record, DRIVER, "record")[0], "--out")
         self.assertEqual(len(written), 1)
@@ -897,10 +889,10 @@ class RocqDevWorkflowTest(unittest.TestCase):
     def test_the_scan_step_is_images_yml_scan_step_but_for_its_named_lines(self):
         """D10 and the waiver's condition 5: the scan before the push is images.yml's step of the same name.
         The whole run: text of the build's scan step equals that step's, once each line of SCAN_LINES, which differs
-        by design, is put back as images.yml has it: the scan's folders, the record, the held entries, and the comment
-        that names this test file.  The two lines that read the base image from the record, which images.yml's step
-        lacks, stand in a row right before the line SCAN_BEFORE.  The step holds each of those lines once.  So a change
-        to images.yml's scan fails this row until rocq-dev.yml takes it too."""
+        by design, is put back as images.yml has it: the scan's folders, the record and the held entries.  The two lines
+        that read the base image from the record, which images.yml's step lacks, stand in a row right before the line
+        SCAN_BEFORE.  The step holds each of those lines once.  So a change to images.yml's scan fails this row until
+        rocq-dev.yml takes it too."""
         self.assertEqual(self.images_scan_faults(self.workflow), [])
 
     def test_planted_scan_step_with_another_line_is_not_images_yml_scan_step(self):
@@ -1033,6 +1025,60 @@ class RocqDevWorkflowTest(unittest.TestCase):
                 self.assertEqual(value("PARTS", event), "all-unrecorded")
                 self.assertEqual(value("COMMIT", event), "c" * 40)
                 self.assertEqual(value("REQUEST", event), "rocq-dev-123-2")
+
+
+@unittest.skipUnless(os.path.exists(CHECKOUT_WORKFLOW) and os.path.exists(VERDICTS_WORKFLOW)
+                     and os.path.exists(VERDICTS_TOOL) and os.path.exists(DRIVER_TOOL),
+                     "no .github/workflows/rocq-dev.yml, .github/workflows/verdicts.yml or dev/stream/bin tool of "
+                     "these rows: the internal repository alone has them")
+class RouteInputControlTest(unittest.TestCase):
+    """The control of R1 of Dispatch issue OSSV-499 over rocq-dev.yml: no route call gives the route an input that the
+    route at ROUTE_PIN does not take, the three cost inputs among them.  The rows of RocqDevWorkflowTest, run in a child
+    process through ROCQ_DEV_WORKFLOW on a planted copy of the workflow, fail when one route call gives one such input.
+    dev/stream/tests/test_ossv_verdicts.py's WorkflowTest (R-5 and R-6) holds the same for verdicts.yml."""
+
+    # One input of the route before agent-infra#7248 that the route at ROUTE_PIN does not take; any input the route does
+    # not declare serves, since the rows hold each route call to its exact inputs
+    PLANTED = "oversize-reason: ${{ matrix.kind }}"
+
+    def rows(self, text):
+        """(exit status, output) of RocqDevWorkflowTest's rows, run in a child process on a copy of rocq-dev.yml whose
+        text is `text`, which ROCQ_DEV_WORKFLOW names."""
+        tools = os.path.join(REPO, "tools")
+        with tempfile.TemporaryDirectory(prefix="oft-rocq-dev-control-") as tmp:
+            path = os.path.join(tmp, "rocq-dev.yml")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            env = dict(os.environ, ROCQ_DEV_WORKFLOW=path,
+                       PYTHONPATH=os.pathsep.join(p for p in (tools, os.environ.get("PYTHONPATH")) if p))
+            run = subprocess.run([sys.executable, "-B", "-m", "unittest",
+                                  "oft.tests.test_rocq_dev_workflow.RocqDevWorkflowTest"],
+                                 cwd=tools, env=env, text=True, capture_output=True, timeout=600)
+        return run.returncode, run.stdout + run.stderr
+
+    def test_planted_undeclared_input_on_a_route_call_fails_the_rows(self):
+        """A copy of rocq-dev.yml whose statements route call also gives the route oversize-reason, from the leg's kind,
+        an input the route at ROUTE_PIN does not take, fails the rows of RocqDevWorkflowTest, and their output names the
+        input.  The copy as it is passes the same rows through the same path, so the failure is the planted line's."""
+        with open(CHECKOUT_WORKFLOW, encoding="utf-8") as f:
+            text = f.read()
+        lines = text.split("\n")
+        start = lines.index("  statements:")
+        jobs_after = [i for i in range(start + 1, len(lines)) if re.fullmatch(r"  [A-Za-z0-9_-]+:", lines[i])]
+        end = jobs_after[0] if jobs_after else len(lines)
+        at = [i for i in range(start, end) if re.fullmatch(r" +kind: \$\{\{ matrix\.kind \}\}", lines[i])]
+        self.assertEqual(len(at), 1, "one line kind: ${{ matrix.kind }} in the statements job")
+        indent = lines[at[0]][:len(lines[at[0]]) - len(lines[at[0]].lstrip(" "))]
+        planted = "\n".join(lines[:at[0] + 1] + [indent + self.PLANTED] + lines[at[0] + 1:])
+        jobs = (yamlio.load(planted, where="a planted copy") or {}).get("jobs") or {}
+        given = {n: s.get("with") or {} for n, j in jobs.items() for s in steps(j) if calls_route(s)}
+        self.assertEqual(sorted(n for n, w in given.items() if "oversize-reason" in w), ["statements"])
+        rc, out = self.rows(text)
+        self.assertEqual(rc, 0, "the rows fail on an unplanted copy of rocq-dev.yml:\n" + out)
+        rc, out = self.rows(planted)
+        self.assertNotEqual(rc, 0, "the rows pass on a copy of rocq-dev.yml whose statements route call gives the "
+                                   "route oversize-reason, an input the route at ROUTE_PIN does not take:\n" + out)
+        self.assertIn("oversize-reason", out)
 
 
 if __name__ == "__main__":

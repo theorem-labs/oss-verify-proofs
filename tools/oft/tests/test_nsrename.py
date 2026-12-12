@@ -42,7 +42,7 @@ NEW = "OSSVerify"
 OS = "oss-fuzz-theorems"
 NS = "oss-verify"
 
-# projects/leptonica/pix_orient_fuzzer/proofs/lib/V23/V23Exit.v at main 197065e565af (blob 1de275ed1b47), lines 20-21
+# projects/leptonica/pix_orient_fuzzer/proofs/lib/V23/V23Exit.v at main on 2026-11-01 (blob 1de275ed1b47), lines 20-21
 # and 98-100: a plain KReplay table of a variant this parser does not read, which holds no namespace, and a stream
 LEPT_PATH = "projects/leptonica/pix_orient_fuzzer/proofs/lib/V23/V23Exit.v"
 LEPT_TABLE = ('K47Corelib7Numbers7BinNums8positive02K47Corelib7Numbers7BinNums8positive01K47Corelib7Numbers7BinNums'
@@ -100,8 +100,9 @@ LEPT_FILE = "\n".join([
     'ltac2:(KReplay.run1 (kr_t_V23Exit ()) ["VP3"] "g014bo"). Qed.',
 ]) % LEPT_TABLE + "\n"
 
-# projects/boost-json/fuzz_parse/proofs/lib/Agent/ASlot_M4P.v at main 197065e565af (blob 1eedd10afab3), lines 9-19,
-# 166-167: its Require lines, its LZ table and a plain stream
+# projects/boost-json/fuzz_parse/proofs/lib/Agent/ASlot_M4P.v (blob 1eedd10afab3, which
+# theorem-labs/oss-verify-proofs@8f5f46768858 holds as proofs/boost-json/fuzz_parse/lib/Agent/ASlot_M4P.v, its path
+# before the layout move), lines 9-19 and 166-167: its Require lines, its LZ table and a plain stream
 ASLOT_PATH = "projects/boost-json/fuzz_parse/proofs/lib/Agent/ASlot_M4P.v"
 ASLOT_TABLE = ('#%#gC8?OssFuzzTheorems6Proofs:boost_json:fuzz_parse3lib4Spec6Malloc4aptrI47Corelib4Init5Logic2eq00C!'
                "s@76eq_ind!sB87f_equalI35stdpp9countable9C!s0'00C56Stdlib6PArith6BinPos3Pos4iter!t%88!tE%_r!sd,Z!sd$"
@@ -762,8 +763,8 @@ class Tree(unittest.TestCase):
     def test_the_stream_tools_are_left_alone(self):
         # dev/stream/ is internal (the release cut removes it): a tool there already names the new namespace by design,
         # and a compiled .glob keeps the old one; neither refuses the rename nor is rewritten
-        tool = "dev/stream/lane/tools/test_oft_calls.py"
-        glob = "dev/stream/lane/tools/twin-controls/C.glob"
+        tool = "dev/stream/tests/test_oft_calls.py"
+        glob = "dev/stream/tests/data/C.glob"
         self.t.write(tool, "NEW = %r\nSTEM = 'rocq-%s'\n" % (NEW, NS))
         self.t.write(glob, "F%s.Proofs.zlib.checksum_fuzzer\n" % OLD)
         helpers.git_commit(self.t.root, "the stream's tools name both namespaces")
@@ -1061,12 +1062,12 @@ class ToolFiles(unittest.TestCase):
         finding's message): every other name the tools' code holds comes from release.yaml.
 
         The four files of tools/budgetwit/lean/control/libreac/ are data, not code: the recorded Lean witness control
-        against commit b0aef851, whose tree's root namespace is the old one. They are quoted source ranges, rename
-        tables and a record of what the comparison found, and the comparison holds only while they keep that tree's
-        own text. A rename of this repository's namespace must leave them alone, which `rename-namespace` does
-        anyway, since it rewrites no file under tools/. The Lean emitter itself names no namespace: it reads the
-        root from the tree it is pointed at (lean/emitter.py, lean/units.py), and git grep finds the old name in
-        none of its code."""
+        against lean/libreac at its merge of pull request #2288 (2026-11-08), whose tree's root namespace is the old
+        one. They are quoted source ranges, rename tables and a record of what the comparison found, and the
+        comparison holds only while they keep that tree's own text. A rename of this repository's namespace must
+        leave them alone, which `rename-namespace` does anyway, since it rewrites no file under tools/. The Lean
+        emitter itself names no namespace: it reads the root from the tree it is pointed at (lean/emitter.py,
+        lean/units.py), and git grep finds the old name in none of its code."""
         if not os.path.isdir(os.path.join(helpers.REPO, ".git")) and not os.path.isfile(
                 os.path.join(helpers.REPO, ".git")):
             self.skipTest("no git checkout beside tools/oft")

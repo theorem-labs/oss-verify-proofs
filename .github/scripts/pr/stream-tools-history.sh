@@ -1,4 +1,17 @@
 set -euo pipefail
+# This step runs from head/. Only the base's guard may judge the change's checkout, by the interface this script
+# needs, named here: a guard that implements another, or answers anything but true, stops the step.
+guard="$GITHUB_WORKSPACE/base/tools/publish/checkout_inputs.py"
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 "$guard" --repo . --commit "$(git rev-parse HEAD)" --mode paths \
+    --optional '*' --walk dev/stream --walk .github --walk tools/oft \
+    --optional tools/publish/ --optional tools/enroll/ci/ --optional tools/budgetwit/ --optional dev/licence/
+  python3 "$guard" --repo "$GITHUB_WORKSPACE/base" \
+    --commit "$(git -C "$GITHUB_WORKSPACE/base" rev-parse HEAD)" --mode paths \
+    --walk dev/stream --walk .github/scripts/pr --path tools/publish/checkout_inputs.py
+fi
 git fetch --filter=blob:none --no-tags --unshallow origin "$(git rev-parse HEAD)"
 # A shallow clone here would make every baseline read fail by name rather than be read, so the run must
 # not go on with one: the history of manifest.d/ and of MANIFEST.tsv is what names the commit each row was

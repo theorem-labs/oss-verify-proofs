@@ -3,8 +3,9 @@
 `fuzz_ctrl-asan.json` holds six functions of the asan runtime in the `fuzz_ctrl` asan and asan-ubsan builds of
 FreeREAC/libreac 3425050 and 1842185: `___interceptor_strcmp`, `___interceptor_memcmp`, `___interceptor_bcmp`,
 `___interceptor_wcrtomb`, `__asan::PoisonShadow` and `__unw_step`. 1842185 changed `fuzz/fuzz_ctrl.c` only, so these
-functions differ only where the data they address moved (683 data objects); 40e964d5bd98 classified all six
-`changed` (`changes/masker/README.md`). For each function and build the file holds its address and bytes, the SHA-256
+functions differ only where the data they address moved (683 data objects); the masker of ossv267/tools on
+2026-11-02 classified all six `changed` (`changes/masker/README.md`). For each function and build the file holds its
+address and bytes, the SHA-256
 of its masked bytes, and what `symbols.mask` asked of the build's Image (`symbols.build_image`) while it masked them:
 the addresses it found in `noreturn`, every `constant` and `data` read and its answer, the stored code addresses
 inside the function and the landing ranges over it, and the build's sections. It also holds

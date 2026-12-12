@@ -125,7 +125,6 @@ oft.tests.test_workflow_verdicts.PrStepsUnrunJobsTest	10.3
 oft.tests.test_oss_verify.Linting	10.1
 oft.tests.test_fetch_check.Findings	10.0
 oft.tests.test_prove_workflow.PlanStep	10.0
-oft.tests.test_fetch_check.ReachStepRunOnce	9.9
 oft.tests.test_facts_review_served.Run	9.8
 oft.tests.test_workflow_verdicts.LpsPinCheckerAndRunnerImagesTest	9.8
 oft.tests.test_workflow_verdicts.LpsPinRunnerAttestationAndPushPathTest	9.8
@@ -151,7 +150,7 @@ oft.tests.test_keys.PlanReleaseCheckPinTable	7.8
 oft.tests.test_keys.PlanUnreadLegsWide	7.8
 oft.tests.test_release_tree.HeldFuzzTarget	7.5
 oft.tests.test_held_content.PrivateFind	7.2
-oft.tests.test_keys.PlanFarm	7.1
+oft.tests.test_keys.PlanCluster	7.1
 oft.tests.test_prove.Prove	7.1
 oft.tests.test_workflow_verdicts.StripStepTest	7.0
 oft.tests.test_release_tree.ReleaseTree3	6.9

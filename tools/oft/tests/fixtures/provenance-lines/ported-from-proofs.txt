@@ -1,0 +1,3 @@
+# source: projects/curl/fuzz_bufq/proofs/lib/R/A/CfRBridgePrim.v, line 3 (the fixture holds lines 3 and 4: the comment goes on) | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E 'ported from proofs/' BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+(* Modified by Theorem Labs, 2026-11-02: ported from proofs/plugin-hostd/fuzz_reply/lib/A/CfRBridgePrim.v (origin/main)
+   for curl/fuzz_bufq image A's allocator rules (lib/R/A/BqRulesA.v): module paths changed; ReplyCnt's names are

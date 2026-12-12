@@ -1,10 +1,10 @@
 #!/bin/bash
 # tools/oft/templates/source-archive.sh: the source archive of an OSS Verify platform release, the one recipe of its
 # bytes (spec R14 of Dispatch issue OSSV-838).  The internal platform-release.yml builds the archive with it (through
-# tools/publish/release_attest.py's archive_of) before it puts the archive on the draft v<release>, and public
-# release.yml builds it again with the copy of the tag's tree: its job publish before it publishes the draft, and its
-# job attest before it attests the archive.  Each refuses unless the two archives are byte-equal, so every option that
-# changes a byte is here, once.
+# tools/publish/release_attest.py's archive_of) and keeps the archive's SHA-256 beside the record on the internal
+# release v<release>; it puts the archive on no release.  Public release.yml's job attest builds it again from the tag,
+# with the copy of the tag's tree, and attests it only when its SHA-256 is the one that the internal workflow sends in
+# the event attest-release.  So every option that changes a byte is here, once.
 #
 #   source-archive.sh REPO COMMIT RELEASE OUT
 #
@@ -13,9 +13,10 @@
 # release YYYY.M.N.  A tree's id, a tag object's id and an id that REPO lacks are refused before git archive runs:
 # git archive takes a tree too and gives each of its files the time of the run, so the bytes would depend on the
 # clock, and a tag object's id would give its commit's bytes.  The bytes depend on COMMIT and on the
-# attributes that REPO itself gives (its .git/config and its .git/info/attributes, which git archive reads for
-# export-ignore, export-subst and line ends); both callers run this in a fresh checkout that sets neither, and each
-# refuses unless the two archives are byte-equal.  Git archive gives each file the committer time of COMMIT and writes
+# attributes that REPO itself gives (its config and its info/attributes, which git archive reads for export-ignore,
+# export-subst and line ends).  Both callers run this in a fresh repository that sets neither: the internal workflow in
+# the scratch repository of `release archive`, and public release.yml's job attest in a fresh bare repository that
+# `git init --bare` makes ($RUNNER_TEMP/tag.git).  Git archive gives each file the committer time of COMMIT and writes
 # COMMIT's id in the archive's pax header (`git get-tar-commit-id` reads it); tar.umask is 0022, core.autocrlf false
 # and core.eol lf (git archive writes a text file as a checkout would, so these two could change its line ends), and
 # git reads no system or global configuration.  Git reads no attributes file of the machine either: the global one

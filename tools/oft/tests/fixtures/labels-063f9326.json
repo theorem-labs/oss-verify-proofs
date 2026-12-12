@@ -1,0 +1,6 @@
+{
+  "org.opencontainers.image.licenses": "MIT",
+  "org.opencontainers.image.revision": "0123456789abcdef0123456789abcdef01234567",
+  "org.opencontainers.image.title": "oss-fuzz-theorems checker",
+  "org.opencontainers.image.version": "24.04"
+}

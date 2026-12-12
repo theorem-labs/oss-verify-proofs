@@ -2,7 +2,8 @@
 # Copyright 2026 Theorem Labs, PBC
 # SPDX-License-Identifier: Apache-2.0
 """Name every change this pull request makes to what this repository ASSERTS, and refuse it unless
-a code owner has approved that head.
+a code owner has approved that head (where CODEOWNERS names a team, an approval by any reviewer
+counts: see EXITS).
 
     statement_freeze.py --base SHA --head SHA [--approvals FILE] [--owners FILE]
     statement_freeze.py --self-test
@@ -32,7 +33,9 @@ and still writes down what moved.
 
 EXITS
 
-    0   nothing watched changed, or a code owner approved this head
+    0   nothing watched changed, or a code owner approved this head; where CODEOWNERS names a
+        team, an approval of this head by any reviewer passes, and GitHub's code-owner rule of
+        the branch decides whether that reviewer is in the team
     1   something watched changed and no code owner has approved this head
     2   the check could not finish (a git call failed, a table it cannot parse, a bad argument)
 """
@@ -179,11 +182,15 @@ def watched_changes(base, head, read=blob, changed=None):
 
 
 def owners_of(codeowners):
-    """Every owner named anywhere in CODEOWNERS, lower-cased, without the `@`.
+    """Every owner named anywhere in CODEOWNERS, lower-cased, without the `@`. A team is an owner
+    word written `@org/team` (teams_in), not any word that holds `/`; every other owner is a login,
+    and an e-mail owner is a login that no review matches.
 
     Deliberately not per-pattern: this check does not re-implement CODEOWNERS matching, which
     GitHub already does and already enforces. It asks the weaker, honest question -- did one of
-    the people this repository calls owners approve this head -- and says so in those words."""
+    the people this repository calls owners approve this head, or, where CODEOWNERS names a team,
+    did any reviewer approve it -- and says so in those words. It does not read who is in a team:
+    GitHub's code-owner rule of the branch decides that."""
     out = set()
     for line in (codeowners or "").split("\n"):
         line = line.split("#", 1)[0]
@@ -192,14 +199,30 @@ def owners_of(codeowners):
     return out
 
 
-# The review states that replace an owner's previous verdict. COMMENTED and PENDING do not:
+def teams_in(codeowners):
+    """The teams CODEOWNERS names, sorted, lower-cased, without the `@`. A team is an owner word
+    written `@org/team`. A word that holds `/` and does not start with `@`, such as a second pattern
+    on a line, names no team."""
+    out = set()
+    for line in (codeowners or "").split("\n"):
+        line = line.split("#", 1)[0]
+        for token in line.split()[1:]:
+            if token.startswith("@") and "/" in token:
+                out.add(token[1:].lower())
+    return sorted(out)
+
+
+# The review states that replace a reviewer's previous verdict. COMMENTED and PENDING do not:
 # a comment on an approved pull request withdraws nothing. Anything else this check has not seen
 # is treated as replacing the verdict, so an unknown state can only ever LOSE an approval.
 DECIDING = ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")
 
 
-def approved_by(approvals, head, owners):
-    """The owners whose EFFECTIVE review of exactly this head is APPROVED.
+def approved_by(approvals, head, owners, teams):
+    """The reviewers whose EFFECTIVE review of exactly this head is APPROVED and who count: a login
+    that `owners` names, or, where `teams` (teams_in) names a team, any reviewer. This check does
+    not read team membership: GitHub's code-owner rule of the branch decides whether the reviewer
+    is in the team. A review with no login never counts.
 
     Effective, not "any review ever": an audit submitted APPROVED and then CHANGES_REQUESTED from
     the same owner and this check still said "approved at this head". A gate that honours a
@@ -212,7 +235,7 @@ def approved_by(approvals, head, owners):
     verdict = {}
     for review in approvals or []:
         login = ((review.get("user") or {}).get("login") or "").lower()
-        if login not in owners or review.get("commit_id") != head:
+        if not login or not (teams or login in owners) or review.get("commit_id") != head:
             continue
         state = review.get("state")
         if state in ("COMMENTED", "PENDING"):
@@ -334,15 +357,26 @@ def main(argv):
         print("STATEMENT FREEZE: reporting only; the approval was given on the pull request.")
         return 0
 
-    owners = owners_of(read_file(args.owners))
+    codeowners = read_file(args.owners)
+    owners = owners_of(codeowners)
+    teams = teams_in(codeowners)
     if not owners:
         die("%s names no owner, so this check cannot tell whether an owner approved. A repository "
             "that asserts theorems without a CODEOWNERS file is the thing this check is for."
             % args.owners)
     approvals = json.loads(read_file(args.approvals)) if args.approvals else []
-    who = approved_by(approvals, args.head, owners)
+    approving = approved_by(approvals, args.head, owners, teams)
+    who = [login for login in approving if login in owners]
     if who:
         print("STATEMENT FREEZE: approved at this head by %s, who is a code owner." % ", ".join(who))
+    others = [login for login in approving if login not in owners]
+    if others:
+        print("STATEMENT FREEZE: approved at this head by %s, for the team(s) that %s names (%s): "
+              "GitHub's code-owner rule of this branch decides whether a reviewer is a member of "
+              "the team, and this check does not read team membership."
+              % (", ".join(others), args.owners,
+                 ", ".join("@" + team for team in teams)))
+    if approving:
         return 0
     raise Stop(1, "this change alters what this repository asserts, and no code owner has an "
                   "APPROVED review of this exact head (%s). Owners named in %s: %s. An approval of "

@@ -82,30 +82,26 @@
 # unread_tables is recorded as not-run, and required/collect is judged as if it had passed, an assumption summary.txt
 # names (below).
 #
-# Whether GitHub starts a job is its `if:`, read from the checked-out workflow and evaluated, in needs order, with what
-# the run knows: the results and outputs above, cancelled() false, success() and failure() over every job the job
+# Whether GitHub starts a job is its `if:`, read from the checked-out workflow and evaluated, in needs order, with
+# what the run knows: the results and outputs above, cancelled() false, success() and failure() over every job the job
 # needs, directly or not (as GitHub reads them), and of github.*, only event_name, repository, repository_id, ref,
-# base_ref and, for a
-# pull request, event.pull_request.base.ref (BASE_BRANCH) and event.pull_request.head.repo.full_name (the repository:
-# a branch of it), and for a push, event.commits: each commit from BASE to HEAD, oldest first, with the paths it adds
-# (added), changes (modified) and deletes (removed) against its first parent, as the push event lists them (GitHub's
-# list stops at 2,048 commits and at 3,000 paths of each list; this one does not).  A listed step's own `if:` is
-# evaluated the same way, a step with none as `success()`, and one that calls no status function as
-# `success() && (...)`, as GitHub reads them: success() and failure() over the listed steps before it in its job, as
-# this run ran them (a step this script does not run counts as passed: the checkouts, the installs, the left-out
-# step), cancelled() false and always() true.  So after a failed step, only a step whose `if:` runs it then
-# (`!cancelled() && ...`, failure(), always()) runs, as on GitHub: the four lint steps that judge the change on their
-# own (Dispatch issue OSSV-737, R7) run after a failed lint step, and none of them after a failed base step, since
-# each also reads that step's outcome.  It may read no `needs.<job>.result`; it may read `steps.<id>.outcome` of a
-# step before it in its job: the outcome this run gave a listed step (success, failure, or skipped by its own `if:`),
-# and null for a step this script does not run, as GitHub reads a step that has not run (the lint job's left-out
-# step, which this run's checkout of every file does not need, and whose outcome the steps after it read only as
-# `!= 'failure'`).  An `if:` that reads anything else stops the run before its first step.  The evaluator is
-# `evaluate` of tools/oft/tests/test_facts_review_gate.py in this script's own tree, not the checked-out commit's: the
-# repository's tests already judge pr.yml's job conditions with it (tools/oft/tests/test_lint.py imports it), it
-# refuses a token it cannot read instead of guessing, and taken from this tree it is the one tested with this script,
-# and a pull request cannot change how its own conditions are read (as pr.yml never lets a pull request's tools judge
-# it).  So the run, for pr.yml:
+# base_ref and, for a pull request, event.pull_request.base.ref (BASE_BRANCH) and
+# event.pull_request.head.repo.full_name (the repository: a branch of it).  A listed step's own `if:` is evaluated the
+# same way, a step with none as `success()`, and one that calls no status function as `success() && (...)`, as GitHub
+# reads them: success() and failure() over the listed steps before it in its job, as this run ran them (a step this
+# script does not run counts as passed: the checkouts, the installs, the left-out step), cancelled() false and
+# always() true.  So after a failed step, only a step whose `if:` runs it then (`!cancelled() && ...`, failure(),
+# always()) runs, as on GitHub: the four lint steps that judge the change on their own (Dispatch issue OSSV-737, R7)
+# run after a failed lint step, and none of them after a failed base step, since each also reads that step's outcome.
+# It may read no `needs.<job>.result`; it may read `steps.<id>.outcome` of a step before it in its job: the outcome
+# this run gave a listed step (success, failure, or skipped by its own `if:`), and null for a step this script does
+# not run, as GitHub reads a step that has not run (the lint job's left-out step, which this run's checkout of every
+# file does not need, and whose outcome the steps after it read only as `!= 'failure'`).  An `if:` that reads anything
+# else stops the run before its first step.  The evaluator is `evaluate` of tools/oft/tests/test_facts_review_gate.py
+# in this script's own tree, not the checked-out commit's: the repository's tests already judge pr.yml's job
+# conditions with it (tools/oft/tests/test_lint.py imports it), it refuses a token it cannot read instead of guessing,
+# and taken from this tree it is the one tested with this script, and a pull request cannot change how its own
+# conditions are read (as pr.yml never lets a pull request's tools judge it).  So the run, for pr.yml:
 #   queue_run      never run; GitHub starts it for a push only, where it is recorded as not-run and its outputs are ''
 #                  (a push the merge queue did not check)
 #   plan           its base, plan, elsewhere, units and reach steps (the base step given EVENT_TIME, the event's time:
@@ -121,8 +117,8 @@
 #   tests          never run, a test-suite job: when its `if:` is true, `FAIL(-) tests/not-run (GitHub starts it:
 #                  hold=none, tests=true)`, which names each answer of the plan that its `if:` reads, and the job is
 #                  recorded as not-run
-#   whole_tree_lint, enroll_publish_tests, controls, stream_tools, stream_outside_tests, farm_tests, made_from
-#                  never run, as tests: the slow jobs (Dispatch issue OSSV-737, R6), each a whole suite, or a job
+#   whole_tree_lint, enroll_publish_tests, controls, stream_tools, stream_outside_tests, search_rows_rocq, cluster_tests,
+#   made_from      never run, as tests: the slow jobs (Dispatch issue OSSV-737, R6), each a whole suite, or a job
 #                  that needs what a rehearsal does not make (the checker image, a database service, checkouts of other
 #                  commits and repositories)
 #   stream_alone_tests, stream_whole_tree_tests, outside_inputs, lps_pin, fetch-drafts, draft_ids, check, corpus_rows,
@@ -138,9 +134,14 @@
 #   check_route    never run, as check (the internal repository's route jobs, which check each leg's build parts as
 #                  Jobs of the build cluster; the public repository's pr.yml has no such job): when its `if:` is true,
 #                  `FAIL(-) check_route/not-run (GitHub starts it: units=<N>)`
-#   check_route_restarts  never run, and no `FAIL(-)` of its own: it is no leg, and required/collect reads no result of
-#                  it; recorded success when its `if:` is true (only after check_route ran, whose `FAIL(-)` says so),
-#                  and skipped otherwise
+#   check_route_restarts  never run, and no `FAIL(-)` of its own: it is no leg, and required/collect reads only
+#                  whether it ended cancelled, which it never does here; recorded success when its `if:` is true
+#                  (only after check_route ran, whose `FAIL(-)` says so), and skipped otherwise
+#   private_ids    never run, as tests, but its FAIL(-) line names the change that starts it (`GitHub starts it: a
+#                  merge queue group that touches a file of the private-commit rule, or the job or its route`), not
+#                  the plan's answer: GitHub starts it in a merge queue group alone (the plan's reach step answers false
+#                  on a pull request and a push, and the job's `if:` reads the event too), so a rehearsal of those two
+#                  events skips it as GitHub does
 #   archive-drafts, archive_check, archive_check_base
 #                  never run, as tests: archive_join's stand-in lists no binary archive, so no such `if:` is
 #                  true here (summary.txt notes it); archive-drafts, when started, is then recorded as passed,
@@ -162,20 +163,20 @@
 #                  every run: required/collect is given UNREAD_TABLES_RESULT=success, as if the job had passed, and
 #                  INTERNAL, as pr.yml computes it, and summary.txt and the run's output name that assumption on a line
 #                  of their own: `not rehearsed: unread_tables; required/collect is judged as if it passed`
-#   gateway_model  never run, as farm_tests: GitHub starts it in a merge queue group alone (its `if:` reads the
+#   gateway_model  never run, as cluster_tests: GitHub starts it in a merge queue group alone (its `if:` reads the
 #                  event), so a rehearsal of a pull request or a push skips it as GitHub does; when its `if:` is true,
 #                  `FAIL(-) gateway_model/not-run (GitHub starts it: ...)`; required/collect is given GATEWAY_MODEL, the
 #                  result the event wants (success in a merge queue group, else skipped), as pr.yml computes it, and
 #                  the job's result
 #   required       its step "every job green, and something checked when the plan named anything", with what those
 #                  jobs gave (the results above, the plan's outputs, HOSTED, ROUTE, QUEUED and INTERNAL as pr.yml
-#                  computes them; for merge-pr.sh's evidence comment GH_TOKEN, an empty PR and HEAD_SHA, which the step
-#                  never reads here, since the hold stand-in is none); when GitHub would start a job this script does
-#                  not run (above, but release_window and unread_tables), there is no verdict to rehearse, and the step
-#                  is skipped
+#                  computes them; for the queue check's evidence comment GH_TOKEN, an empty PR and HEAD_SHA,
+#                  which the step never reads here, since the hold stand-in is none); when GitHub would start a job
+#                  this script does not run (above, but release_window and unread_tables), there is no verdict to
+#                  rehearse, and the step is skipped
 #   cache_in_main  never run, since it judges nothing and required does not wait for it, and its `if:` is read only
-#                  with --plan-only, whose line for it says whether GitHub would start it (on a push by the push's
-#                  commits, above; never on a pull request or in a merge queue group)
+#                  with --plan-only, whose line for it says whether GitHub would start it: on each push to main, after
+#                  lint passed or the plan was skipped; never on a pull request or in a merge queue group
 #   main-gate, and required's other steps: not run
 # With --diag, also the plan and lint steps with the change's own tools in place of the base's (base/tools read as
 # head/tools; lint's with the change's venv), which pr.yml runs only for the change the base pins; their results
@@ -249,9 +250,10 @@ STEPS
 # the jobs whose `if:` decides what this script runs or reports, per workflow (with --plan-only, every job of pr.yml's)
 JUDGED_PR="queue_run plan lint tests whole_tree_lint rekey fetch-drafts draft_ids check check_route"
 JUDGED_PR+=" check_route_restarts controls lps_pin stream_tools"
-JUDGED_PR+=" stream_outside_tests stream_alone_tests stream_whole_tree_tests farm_tests made_from corpus_rows"
-JUDGED_PR+=" public_rows archive_head archive_facts archive_join archive-drafts archive_check archive_check_base"
-JUDGED_PR+=" outside_inputs"
+JUDGED_PR+=" stream_outside_tests stream_alone_tests stream_whole_tree_tests cluster_tests made_from corpus_rows"
+JUDGED_PR+=" search_rows_rocq"
+JUDGED_PR+=" public_rows private_ids archive_head archive_facts archive_join archive-drafts archive_check"
+JUDGED_PR+=" archive_check_base outside_inputs"
 JUDGED_PR+=" gateway_scripts release_window unread_tables gateway_model enroll_publish_tests required"
 JUDGED_RC="plan fetch-drafts check"
 
@@ -565,7 +567,7 @@ for f in "$W"/steps/*.sh; do
 done
 
 # judge.py serve: the `if:`s and the job outputs (the header says how they are read).  It reads one command a line of
-# its stdin, the words split at spaces (each is a job, a step, an output name or a commit, and none holds a space), and
+# its stdin, the words split at spaces (each is a job, a step or an output name, and none holds a space), and
 # answers each on its stdout with what the command printed, then a line \x1e<its exit status>; what a command writes to
 # stderr is flushed before its answer.  The lines it reads:
 #   check JOB...      every listed step's `if:` and the named jobs' (those the workflow has) can be read
@@ -574,14 +576,12 @@ done
 #   output JOB NAME   needs.<JOB>.outputs.<NAME>
 #   answers JOB       name=value of each job output JOB's `if:` reads, for its FAIL(-) line
 #   jobs              every job, each after the jobs it needs and else in the workflow's order
-#   commits BASE HEAD a push's commits from BASE to HEAD, which judge.py serve keeps in its process: the commands
-#                     above read them as github.event.commits after this line, and no file holds them
 # The run asks every question of one judge.py serve, the coprocess JUDGE (below): judge.py imports the evaluator, and
 # with it tools/oft/tests/helpers and the tools that imports (oft.lint, oft.generate, oft.facts and more), 0.41 s a
 # process in a 4-CPU pod against 0.045 s for json, os, re and sys alone, and a rehearsal asks 58 questions (24 job
 # `if:`s, 32 job outputs, the check and a step's `if:`), so a process for each would cost a rehearsal about 24 s there.
 cat > "$W/judge.py" <<'PY'
-import json, os, re, subprocess, sys
+import json, os, re, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.environ["PR_STEPS_TOOLS"])
 from oft.tests.test_facts_review_gate import evaluate
@@ -600,8 +600,7 @@ GITHUB = {"event_name": EVENT, "repository": REPOSITORY, "repository_id": os.env
 if EVENT == "pull_request":
     GITHUB["event"] = {"pull_request": {"base": {"ref": BRANCH}, "head": {"repo": {"full_name": REPOSITORY}}}}
 KNOWN = {"github.event_name", "github.repository", "github.repository_id", "github.ref", "github.base_ref",
-         "github.event.pull_request.base.ref", "github.event.pull_request.head.repo.full_name",
-         "github.event.commits"}
+         "github.event.pull_request.base.ref", "github.event.pull_request.head.repo.full_name"}
 
 def results():
     r = {}
@@ -739,24 +738,6 @@ def run(command, args):
                          % ", ".join(job for job in JOBS if job not in order))
             order.append(ready[0])
         print(" ".join(order))
-    elif command == "commits":
-        # a push's commits from BASE to HEAD, oldest first, as github.event.commits lists them (the header says how)
-        base, head = args
-        def git(*a):
-            return subprocess.run(["git", "-C", os.environ["PR_STEPS_REPO"], "-c", "core.quotePath=false", *a],
-                                  check=True, capture_output=True, text=True).stdout
-        statuses = {"A": "added", "M": "modified", "T": "modified", "D": "removed"}
-        commits = []
-        for line in git("rev-list", "--reverse", "--parents", "%s..%s" % (base, head)).splitlines():
-            commit, *parents = line.split()
-            listed = git("diff-tree", "-r", "--no-renames", "--no-commit-id", "--name-status", "-z",
-                         *([parents[0], commit] if parents else ["--root", commit])).split("\0")
-            lists = {"added": [], "modified": [], "removed": []}
-            for status, path in zip(listed[0::2], listed[1::2]):
-                lists[statuses[status[0]]].append(path)
-            commits.append(dict(id=commit, **lists))
-        # judge.py serve keeps the list in its process, where the commands after this one read it: no file holds it
-        GITHUB["event"] = {"commits": commits}
     else:
         sys.exit("judge.py: no command %s" % command)
 
@@ -803,8 +784,7 @@ PY
 # judge.py reads the end of its stdin.
 coproc JUDGE {
   PR_STEPS_W=$W PR_STEPS_TOOLS=$TOOLS PR_STEPS_EVENT=$event PR_STEPS_REPOSITORY=$repository \
-    PR_STEPS_REPOSITORY_ID=$repository_id \
-    PR_STEPS_BRANCH=$BASE_BRANCH PR_STEPS_REF=$ref PR_STEPS_REPO=$REPO \
+    PR_STEPS_REPOSITORY_ID=$repository_id PR_STEPS_BRANCH=$BASE_BRANCH PR_STEPS_REF=$ref \
     exec "$PY" -B "$W/judge.py" serve 2>> "$OUT/setup.log" {worklock}>&-
 }
 # judge COMMAND ARGS...: judge.py's answer, its output on stdout and its exit status; 1 when judge.py serve has ended.
@@ -829,10 +809,6 @@ judge() {
   done
   return 1
 }
-# a push's commits, which a job's `if:` reads as github.event.commits (the header says how)
-if [ "$event" = push ]; then
-  judge commits "$base" "$commit" 2>> "$OUT/setup.log" || setup_fail "the commits from BASE to HEAD (OUT/setup.log)"
-fi
 # with --plan-only, every job of pr.yml's, each of which gets its line (the header says so)
 if [ -n "$plan_only" ]; then
   judged=$(judge jobs 2>> "$OUT/setup.log") || setup_fail "the needs of $wf's jobs (OUT/setup.log)"
@@ -856,6 +832,9 @@ echo "gh stand-in (pr-steps.sh): unexpected call: gh $*" >&2; exit 1
 GH
 } > "$W/bin/gh"
 chmod +x "$W/bin/gh"
+# stand_in_token: the GH_TOKEN of each step that reads one (vars_for, below), a stand-in the stand-in gh never checks;
+# its value says not-a-secret, the form the held-content detectors pass
+stand_in_token=pr-steps-not-a-secret
 
 declare -A rc_of=()
 names_only=''
@@ -894,18 +873,18 @@ vars_for() {
     printf '%s\n' "KIND=$KIND" "EVENT_BASE=$event_base" "EVENT=$event"
     case $1/$2 in
       plan/base)
-        printf '%s\n' "GH_TOKEN=pr-steps-stand-in" "PR=0" "EVENT_TIME=$([ "$event" = pull_request ] && echo "$event_time")" ;;
+        printf '%s\n' "GH_TOKEN=$stand_in_token" "PR=0" "EVENT_TIME=$([ "$event" = pull_request ] && echo "$event_time")" ;;
       plan/plan|plan/plan-head-tools)
         printf '%s\n' "BASE=$(output plan base base)" "ROUTED=$(output plan base routed)" ;;
       plan/reach)
         # GH_TOKEN: the unread-tables legs' reads of the trees API, which the stand-in gh answers
         printf '%s\n' "BASE=$(output plan base base)" "ROUTED=$(output plan base routed)" "FAST_FILTER=$fast_filter" \
-          "GH_TOKEN=pr-steps-stand-in" ;;
+          "GH_TOKEN=$stand_in_token" ;;
       plan/elsewhere)
         # a rehearsal is no merge queue group and names no pull request (PR is empty), so this step answers false,
         # with the plan step's count of units, before it calls gh at all, unless the base pins this tree for a deferred
         # check, which the plan step answered
-        printf '%s\n' "GH_TOKEN=pr-steps-stand-in" "BASE=$(output plan base base)" \
+        printf '%s\n' "GH_TOKEN=$stand_in_token" "BASE=$(output plan base base)" \
           "ROUTED=$(output plan base routed)" "REF_NAME=$BASE_BRANCH" "GROUP_HEAD=$prhead" \
           "VM_EVIDENCE_BY=sjawhar-agent[bot]" "DEFERRED=$(output plan plan deferred)" \
           "CHECK_OF_RECORD=$(output plan plan check_of_record)" "PLANNED_TOOLS=$(output plan plan tools)" \
@@ -948,17 +927,19 @@ vars_for() {
           "DEFERRED_NOTE=$(job_output plan deferred_note)" \
           "PLANNED=$(job_output plan planned)" "CLUSTER_SKIPPED=$(job_output plan cluster_skipped)" \
           "STREAM_TOOLS=$(job_output plan stream_tools)" "STREAM_TOOLS_RESULT=$(job_result stream_tools)" \
-          "FARM_TESTS=$(job_output plan farm_tests)" "FARM_TESTS_RESULT=$(job_result farm_tests)" \
+          "SEARCH_ROWS_ROCQ_RESULT=$(job_result search_rows_rocq)" "CHECKER_REPIN=$(job_output plan checker_repin)" \
+          "CLUSTER_TESTS=$(job_output plan cluster_tests)" "CLUSTER_TESTS_RESULT=$(job_result cluster_tests)" \
           "MADE_FROM=$(job_output plan made_from)" "MADE_FROM_PROOFS=$(job_output plan made_from_proofs)" \
           "MADE_FROM_RESULT=$(job_result made_from)" \
           "PUBLIC_ROWS=$(job_output plan public_rows)" "PUBLIC_ROWS_RESULT=$(job_result public_rows)" \
+          "PRIVATE_IDS=$(job_output plan private_ids)" "PRIVATE_IDS_RESULT=$(job_result private_ids)" \
           "OUTSIDE_INPUTS=$(job_output plan outside_inputs)" "OUTSIDE_INPUTS_RESULT=$(job_result outside_inputs)" \
           "GATEWAY_MODEL=$([ "$event" = merge_group ] && echo success || echo skipped)" \
           "GATEWAY_MODEL_RESULT=$(job_result gateway_model)" \
           "LPS_PIN=$(job_output plan lps_pin)" "LPS_PIN_RESULT=$(job_result lps_pin)" \
           "UNREAD_TABLES_RESULT=$(job_result unread_tables | sed 's/^not-run$/success/')" \
           "INTERNAL=$([ "$repository" != theorem-labs/oss-verify-proofs ] && echo true || echo false)" \
-          "GH_TOKEN=pr-steps-stand-in" "PR=" "HEAD_SHA=$([ "$event" = pull_request ] && echo "$prhead")" ;;
+          "GH_TOKEN=$stand_in_token" "PR=" "HEAD_SHA=$([ "$event" = pull_request ] && echo "$prhead")" ;;
     esac
   else
     printf '%s\n' "EVENT_BASE=$event_base"
@@ -1167,9 +1148,9 @@ fi
 # gateway_scripts is
 units_note
 for job in tests whole_tree_lint enroll_publish_tests fetch-drafts draft_ids check check_route check_route_restarts \
-           controls lps_pin stream_tools stream_outside_tests stream_alone_tests stream_whole_tree_tests farm_tests \
-           made_from corpus_rows public_rows archive_head archive_facts archive_join archive-drafts archive_check \
-           archive_check_base outside_inputs gateway_scripts; do
+           controls lps_pin stream_tools stream_outside_tests stream_alone_tests stream_whole_tree_tests \
+           search_rows_rocq cluster_tests made_from corpus_rows public_rows private_ids archive_head archive_facts \
+           archive_join archive-drafts archive_check archive_check_base outside_inputs gateway_scripts; do
   decide "$job"
   if [ "$job" = archive_join ]; then
     record "$job" "$([ "$verdict" = true ] && echo success || echo skipped)"
@@ -1185,6 +1166,8 @@ for job in tests whole_tree_lint enroll_publish_tests fetch-drafts draft_ids che
     case $job in
       # the internal repository's route jobs (absent from the public repository's pr.yml, and so skipped there)
       check_route) not_run "$job" "units=$(answer plan units)" ;;
+      private_ids)
+        not_run "$job" "a merge queue group that touches a file of the private-commit rule, or the job or its route" ;;
       gateway_scripts) not_run "$job" "a path under projects/model-gateway-binary/, changes/gateway-proofs/, changes/gateway-premise/ or dev/gateway-model/theories/, a .gitattributes, or the job, changed" ;;
       *) not_run "$job" ;;
     esac
@@ -1217,7 +1200,7 @@ if [ "$verdict" = true ]; then
 else
   record unread_tables skipped
 fi
-# the gateway model's job, as farm_tests: GitHub starts it in a merge queue group alone
+# the gateway model's job, as cluster_tests: GitHub starts it in a merge queue group alone
 gateway_why="a merge queue group: the call of gateway-model-group.yml, whose route job decides whether the model is built and checked"
 decide gateway_model
 if [ "$verdict" = true ]; then

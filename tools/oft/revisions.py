@@ -7,17 +7,21 @@ tools would also hide a change to how a statement is rendered (shapes.py, templa
 generated code, written by that release's own tools, is not what these tools render from the same facts is
 re-rendered, and its meaning changed too.  So does a statement's when the model its unit is stated in (its name,
 version, repository or commit: its harness.yaml's own when it names one, else its project.yaml's, else release.yaml's,
-as unitmodel.py reads them), or release.yaml's Rocq package or version, differs (model-changed): the fingerprint
-hashes only the model's version, which reads `unreleased` until the model is released.  So a change of release.yaml's
-model marks the statements of every unit at none of its own, a change of a project's own model marks those of its units
-that take it, and a change of a harness's own model marks that harness's alone (OSSV-292's spec v33, part 7;
-OSSV-775).  Withheld in either tree, a statement has no fingerprint to compare and no expected revision.  A statement
-whose meaning changed has the previous revision plus one; any other keeps its revision; a statement new in this tree
-has revision 1.  A proof whose statement kept its meaning carries forward; one whose statement changed is re-checked;
-one that is gone is retired.  With write_pins, the pin of each proof that carries forward is set to its statement's
-fingerprint here, when it still holds the pin it had in PREVIOUS; with repin_changed, also the pin of each proof that
-holds its statement's fingerprint in PREVIOUS when that fingerprint changed (stale_pins).  With write_revisions, each
-statement whose revision is not the one it must have is given that one in harness.yaml (revised).
+as unitmodel.py reads them), release.yaml's Rocq package or version, or the repository, tag or commit of the Rocq fork
+its checker is built from (the record of that build in the own images block in force, its harness.yaml's or its
+project.yaml's, when that block holds one, else release.yaml's) differs (model-changed): the fingerprint hashes only
+the model's version, which reads `unreleased` until the model is released.  So a change of release.yaml's model marks
+the statements of every unit at none of its own, a change of a project's own model, or of its own record's fork, marks
+those of its units that take it, and a change of a harness's own model, or of its own record's fork, marks that
+harness's alone (OSSV-292's spec v33, part 7; OSSV-775; OSSV-135).  Withheld in either tree, a statement has no
+fingerprint to compare and no expected revision.
+A statement whose meaning changed has the previous revision plus one; any other keeps its revision; a statement new
+in this tree has revision 1.  A proof whose statement kept its meaning carries forward; one whose statement changed
+is re-checked; one that is gone is retired.  With write_pins, the pin of each proof that carries forward is set to its
+statement's fingerprint here, when it still holds the pin it had in PREVIOUS; with repin_changed, also the pin of
+each proof that holds its statement's fingerprint in PREVIOUS when that fingerprint changed (stale_pins).  With
+write_revisions, each statement whose revision is not the one it must have is given that one in harness.yaml
+(revised).
 
 A release leaves out what a finding or `release: private` holds back, so a statement can be missing from PREVIOUS and
 back in this tree.  Its identifier is never reused (docs/versioning.md), so it is compared with the newest of the
@@ -42,17 +46,40 @@ _SENTENCE_END = re.compile(r"\.(?: |$)")
 _DEFINITION = re.compile(r"Definition ([^\s(]+)")
 
 
+def own_record(harness):
+    """The record of the build from Theorem's fork of Rocq of the own checker of harness (a facts.Harness): the
+    images.checker_build of the own images block in force for its unit, its harness.yaml's when that names a model of
+    its own, else its project.yaml's (Harness.own_model), or None when the unit is at no model of its own or that block
+    holds no record.  unitmodel.py gives no record, so it is read from the block's data here."""
+    if harness is None:
+        return None
+    if harness.own_harness_model():
+        data = harness.data
+    elif harness.project.own_model():
+        data = harness.project.data
+    else:
+        return None
+    record = data["images"].get("checker_build")
+    return record if isinstance(record, dict) else None
+
+
 def model(tree, harness=None):
     """What the meaning of a statement of harness, a facts.Harness of tree, rests on beside its fingerprint: the model
     it is stated in (OSSV-292's semantic-environment model, unitmodel.MODEL_FIELDS: its harness.yaml's own when it
-    names one, else its project.yaml's, else release.yaml's, Harness.own_model) and the Rocq package and version of
-    tree's release.yaml, which every unit shares.  With no harness, release.yaml's: what a unit at no model of its own
-    rests on.  The fingerprint hashes only the model's version, which reads `unreleased` until the model is released.
-    UnitModelError for a harness.yaml, a project.yaml or a release.yaml the resolver refuses, which a tree that loads
-    cleanly has not (facts.load)."""
-    rq = (tree.release or {}).get("rocq") or {}
+    names one, else its project.yaml's, else release.yaml's, Harness.own_model), the Rocq package and version of
+    tree's release.yaml, which every unit shares, and the repository, tag and commit of Theorem's fork of Rocq that
+    its checker image is built from (images.checker_build.rocq of its own record, own_record, when the own images block
+    in force holds one, else of release.yaml's; each None for the stock checker, which has no record of a fork build).
+    With no harness, release.yaml's: what a unit at no model of its own rests on.  The fingerprint hashes only the
+    model's version, which reads `unreleased` until the model is released.  UnitModelError for a harness.yaml, a
+    project.yaml or a release.yaml the resolver refuses, which a tree that loads cleanly has not (facts.load)."""
+    r = tree.release or {}
+    rq = r.get("rocq") or {}
+    record = own_record(harness) or (r.get("images") or {}).get("checker_build") or {}
+    fork = record.get("rocq") or {}
     m = (harness and harness.own_model()) or unitmodel.resolve(tree.release)
-    return tuple(m.model().items()) + tuple(("rocq " + k, rq.get(k)) for k in ("package", "version"))
+    return tuple(m.model().items()) + tuple(("rocq " + k, rq.get(k)) for k in ("package", "version")) + tuple(
+        ("rocq fork " + k, fork.get(k)) for k in ("repository", "tag", "commit"))
 
 
 def unit_of(harness):
@@ -324,10 +351,14 @@ def run(root, previous, write_pins=False, earlier=(), out=sys.stdout, write_revi
     for (k, v), (_k, w) in zip(model(prev), model(cur)):
         if v != w:
             print("note: the model changed: %s is %s, was %s, so %s may have changed" % (
-                k, w, v, "every statement's meaning" if k.startswith("rocq ") else
-                "the meaning of every statement of a unit at release.yaml's model"), file=out)
-    # a unit's own model, in either tree (its Rocq is release.yaml's, said above), named as the file that names it is:
-    # a harness's own by its unit, a project's own by the project, once for every unit of it that takes it
+                k, w, v, "the meaning of every statement of a unit whose own images block holds no record of its "
+                "checker's fork build" if k.startswith("rocq fork ") else "every statement's meaning"
+                if k.startswith("rocq ") else "the meaning of every statement of a unit at release.yaml's model"),
+                file=out)
+    # a unit's own model, in either tree, named as the file that names it is: a harness's own by its unit, a project's
+    # own by the project, once for every unit of it that takes it.  Its Rocq package and version are release.yaml's,
+    # and so is its fork unless the own images block in force holds a record of its checker's build (own_record):
+    # those are said above
     notes = []
     for h in prev.harnesses():
         unit = unit_of(h)
@@ -337,10 +368,11 @@ def run(root, previous, write_pins=False, earlier=(), out=sys.stdout, write_revi
         if not (was or now):
             continue
         who = unit if h.own_harness_model() or harnesses[unit].own_harness_model() else h.project.name
+        own_fork = own_record(h) is not None or own_record(harnesses[unit]) is not None
         for (k, v), (_k, w) in zip(model(prev, h), new_models[unit]):
             note = ("note: the model of %s changed: %s is %s, was %s, so the meaning of each of its statements may "
                     "have changed" % (who, k, w, v))
-            if v != w and not k.startswith("rocq ") and note not in notes:
+            if v != w and (not k.startswith("rocq ") or own_fork and k.startswith("rocq fork ")) and note not in notes:
                 notes.append(note)
     for note in notes:
         print(note, file=out)

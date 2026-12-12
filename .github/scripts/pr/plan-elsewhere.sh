@@ -14,6 +14,9 @@ PIN="a deferred check in tools/oft/migration-pin.yaml"
 # units of the plan's `cluster`, one per line, and the pull request this group's branch names: each is read below,
 # and until then a refusal is as it is today, with no unit of the cluster to name and nothing left to a group.
 kind='' cluster='' last=''
+# An older pr.yml runs this copy of the script from the head, so a name its `env:` does not set gets its default
+# here: QUEUED false (no merge queue after this run), and PLANNED_UNITS empty.
+: "${QUEUED:=false}" "${PLANNED_UNITS=}"
 no() {
   echo "the checks run here: $1"
   # The pull request a unit of `cluster` is measured again at: the one the reason names, when it opens with one
@@ -115,12 +118,12 @@ if [ "$DEFERRED" = true ]; then
   #    holds on rows a check verified: each part the plan marks for checking is a unit's build, and the base's table,
   #    rule 8's table, holds a `pass` row for that unit at the key the plan gives the part here, among the rows the
   #    corpus_rows job recomputed before they merged (the key at the row's commit, by that commit's own tools, and
-  #    the farm job's outputs read as the row's result; below).  From #3984 on, the corpus_rows check also reads the
-  #    job's tree-common.tar.gz and the unit's project piece to their last member and holds every file each carries
-  #    to the run_commit's -- rule 8a's own file check; a row merged before #3984 was recomputed by the archives' pax
-  #    header alone, not their files.  A key holds everything that part's check reads, so an equal key says the
-  #    row's pass is a pass of this tree's part.  Anything else defers nothing: the parts go on below as any other
-  #    change's do.
+  #    the build-cluster job's outputs read as the row's result; below).  From #3984 on, the corpus_rows check also
+  #    reads the job's tree-common.tar.gz and the unit's project piece to their last member and holds every file each
+  #    carries to the run_commit's -- rule 8a's own file check; a row merged before #3984 was recomputed by the
+  #    archives' pax header alone, not their files.  A key holds everything that part's check reads, so an equal key
+  #    says the row's pass is a pass of this tree's part.  Anything else defers nothing: the parts go on below as any
+  #    other change's do.
   #  * A table the tree lists and the checkout lacks (a sparse checkout), or a tree git cannot read, defers nothing.
   # Where the deferral holds, this step empties the plan file, so it answers units=0 and leaves no unit of the cluster
   # to a group.
@@ -316,7 +319,7 @@ for VM_PR in $prs; do
   VM_MODES='["pvc","xh","checklog"]'
   # from `# vm evidence` to its end, required's and release-check.yml's text too, word for word (test_lint)
   # vm evidence
-  # The App's VM evidence comment (merge-pr.sh's or the queue check's) for the commit VM_HEAD, among the
+  # The App's VM evidence comment (the queue check's) for the commit VM_HEAD, among the
   # comments at VM_COMMENTS (the REST path of a pull request's comments, issues/<n>/comments, or of a
   # commit's, commits/<sha>/comments): posted by the App (user.type Bot), its first line exactly
   # `<!-- vm-evidence head=<VM_HEAD> mode=<m> -->` for a mode m of the JSON list VM_MODES, and changed
@@ -331,10 +334,11 @@ for VM_PR in $prs; do
   # and a marker with no such line, with more than one, or with another id than this tree's is refused
   # where the keys are read (plan.vm_evidence_checker for a pull request's or a group's, and
   # plan.vm_evidence_units for the commit marker a release check reads).
-  # Of the comments that carry the marker the newest answers, since a later run of either tool posts a
-  # later comment: --slurp hands the whole list to one jq program, so `last` is the newest of every page,
-  # not of each; the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA
-  # exported and VM_MODES as $modes.
+  # Of the comments
+  # that carry the marker the newest answers, since a later run of the queue check posts a later comment:
+  # --slurp hands the whole list to one jq program, so `last` is the newest of every page, not of each;
+  # the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA exported
+  # and VM_MODES as $modes.
   # A marker for another commit, by anyone else, or not on the first line counts for nothing, and so does
   # a comment anyone else changed and a read that fails: `said` is empty then.  What is checked is the
   # comment, not the VM check it reports.
@@ -457,6 +461,6 @@ case "$verdict" in
   no\ *) no "${verdict#no }" ;;
   *) no "the planned parts' keys were not read ($verdict)" ;;
 esac
-elsewhere "merge-pr.sh's VM evidence, each planned part's key equal to its check of record's: $evidence" \
+elsewhere "the queue check's VM evidence, each planned part's key equal to its check of record's: $evidence" \
   "$of was checked on a VM, at a tree with these parts' keys" "The evidence: $evidence" \
   "$of was checked on a VM, at a tree with these parts' keys: no check job runs here; the evidence: $evidence"

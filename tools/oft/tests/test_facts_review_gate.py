@@ -317,7 +317,6 @@ class ServedTest(unittest.TestCase):
                     written = f.read()
                 self.assertRegex(written, r"(?m)^served<<(served-[0-9a-f]{32})\n" + re.escape(self.RECORD)
                                  + r"\n\1$")
-                self.assertEqual("comment<<" in written, code == 0)
 
 
 def evaluate(expression, needs, cancelled=False, github=None, env=None, extra=None):

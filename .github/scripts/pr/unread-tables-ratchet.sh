@@ -1,6 +1,14 @@
 set -euo pipefail
 tool=dev/stream/bin/ossv-unread-tables
 list="$RUNNER_TEMP/unread-tables"
+# the interface this script needs of the base's guard, named here: a guard that implements another, or answers
+# anything but true, stops the step
+guard="$GITHUB_WORKSPACE/base/tools/publish/checkout_inputs.py"
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  python3 "$GITHUB_WORKSPACE/base/tools/publish/pr_checkout.py" unread "$list/units"
+fi
 refused=()
 judged=0
 while IFS= read -r unit; do

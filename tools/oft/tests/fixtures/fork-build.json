@@ -1,0 +1,86 @@
+{
+  "schema": "oss-fuzz-theorems/checker-fork-build/1",
+  "dockerfile": "toolchain/checker.Dockerfile",
+  "rocq": {
+    "repository": "https://github.com/theorem-labs/rocq",
+    "tag": "bet/rocq-9.2-speed-8.0.9",
+    "branch": "release/9.2/2026-11-15-speed-8.0.9",
+    "commit": "07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72",
+    "archive": {
+      "url": "https://github.com/theorem-labs/rocq/archive/07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72.tar.gz",
+      "sha256": "1686db21f520442ef396ad926cc5fe2d3a7f41876e347b6511fb04d92405d66f"
+    },
+    "opam_version": "9.2+bet-rocq-9.2-speed-8.0.9"
+  },
+  "build_args": {
+    "OPAM_PACKAGES": "conf-g++.1.0 dune.3.23.0 rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9 rocq-core.9.2+bet-rocq-9.2-speed-8.0.9 coq-core.9.2+bet-rocq-9.2-speed-8.0.9 rocq-stdlib.9.2.0 rocq-stdpp.1.13.0 rocq-stdpp-bitvector.1.13.0 coq-flocq.4.2.2 rocq-read-file.0.0.2",
+    "OPAMJOBS": "16",
+    "OPAM_BASE": "ocaml/opam:ubuntu-24.04-ocaml-4.14@sha256:6ecfb14609386743ec4356e59e4b24a16a018925de47bc983eba3a4609ac850b",
+    "ROCQ_OPAM_REPO_SHA": "d330865276542eb86269e88d4f3d9d4c974fee2e"
+  },
+  "contexts": {
+    "lps": {
+      "repository": "https://github.com/theorem-labs/rocq-linux-process-semantics",
+      "commit": "c0dd863a0f8f307beca7f2ee5cb4d7686a875779",
+      "paths": [
+        "dune-project",
+        "dune",
+        "rocq-linux-process-semantics-core.opam",
+        "LICENSE",
+        "theories",
+        ":(exclude)theories/Examples",
+        "tools/elf_snapshot.py",
+        "tools/gen_fd_lemmas.py"
+      ],
+      "tree_sha256": "3c00fedfece3a07062c75c74f116ead141858da6779015d2b5633c3fc10a247f"
+    },
+    "rocq-opam-released": {
+      "base": {
+        "repository": "https://github.com/rocq-prover/opam",
+        "commit": "d330865276542eb86269e88d4f3d9d4c974fee2e",
+        "path": "released"
+      },
+      "derived": [
+        {
+          "path": "packages/rocq-runtime/rocq-runtime.9.2+bet-rocq-9.2-speed-8.0.9/opam",
+          "from": {
+            "repository": "https://github.com/ocaml/opam-repository",
+            "commit": "fc08333d1ba03c1ffbc960479a92aa94085c5f78",
+            "path": "packages/rocq-runtime/rocq-runtime.9.2.0/opam"
+          },
+          "url": "https://github.com/theorem-labs/rocq/archive/07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72.tar.gz",
+          "checksum": "sha256=1686db21f520442ef396ad926cc5fe2d3a7f41876e347b6511fb04d92405d66f",
+          "sha256": "f3ff64723276f7930a2404df543f06176635dd98bbf012ed584930356418f512"
+        },
+        {
+          "path": "packages/rocq-core/rocq-core.9.2+bet-rocq-9.2-speed-8.0.9/opam",
+          "from": {
+            "repository": "https://github.com/ocaml/opam-repository",
+            "commit": "fc08333d1ba03c1ffbc960479a92aa94085c5f78",
+            "path": "packages/rocq-core/rocq-core.9.2.0/opam"
+          },
+          "url": "https://github.com/theorem-labs/rocq/archive/07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72.tar.gz",
+          "checksum": "sha256=1686db21f520442ef396ad926cc5fe2d3a7f41876e347b6511fb04d92405d66f",
+          "sha256": "5b1fd053d78ee8f4b0e87ab2f11832108d64a0540e14626fd8ef801045dba2ba"
+        },
+        {
+          "path": "packages/coq-core/coq-core.9.2+bet-rocq-9.2-speed-8.0.9/opam",
+          "from": {
+            "repository": "https://github.com/ocaml/opam-repository",
+            "commit": "fc08333d1ba03c1ffbc960479a92aa94085c5f78",
+            "path": "packages/coq-core/coq-core.9.2.0/opam"
+          },
+          "url": "https://github.com/theorem-labs/rocq/archive/07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72.tar.gz",
+          "checksum": "sha256=1686db21f520442ef396ad926cc5fe2d3a7f41876e347b6511fb04d92405d66f",
+          "sha256": "aecdc11ab9c5550151eaa8c3cf007130154855fa015949c2c744551a102422f7"
+        }
+      ],
+      "tree_sha256": "8c62b7352d60467019b0edce1d30c8f35c9ab1f92241423a995d9f61ec86a370"
+    }
+  },
+  "labels": {
+    "oss-fuzz-theorems.rocq.repository": "https://github.com/theorem-labs/rocq",
+    "oss-fuzz-theorems.rocq.tag": "bet/rocq-9.2-speed-8.0.9",
+    "oss-fuzz-theorems.rocq.commit": "07e45e36f6e9966faa88bcc16fa5a1bd7bc34b72"
+  }
+}

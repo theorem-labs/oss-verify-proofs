@@ -39,10 +39,9 @@ tar --extract --xz --file "$tarball" --directory "$BIN" \
 # $GITHUB_PATH is read by the steps after this one, not by this one, so the version line below names the
 # file itself: a PATH that did not take would otherwise be read here as the runner's shellcheck.
 echo "$BIN" >> "$GITHUB_PATH"
-echo "cache-hit=$hit" >> "$GITHUB_OUTPUT"
 if [ "$hit" = true ]; then
   echo "shellcheck $VERSION out of the cache entry $KEY, sha256 checked"
 else
-  echo "shellcheck $VERSION downloaded from github.com, sha256 checked; kept as $KEY"
+  echo "shellcheck $VERSION downloaded from github.com, sha256 checked"
 fi
 "$BIN/shellcheck" --version

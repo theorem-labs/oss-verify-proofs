@@ -15,6 +15,7 @@ import shutil
 import socket
 import subprocess
 import tempfile
+import textwrap
 import urllib.parse
 
 import yaml
@@ -62,10 +63,12 @@ PYCACHE = "${{ runner.temp }}/pycache"
 COLLECT_STEP = "every job green, and something checked when the plan named anything"
 WHOLE_TREE_LINT_STEP = "the whole-tree lint (test_this_repository_is_clean), at this change, on the whole tree"
 # The files that dev/stream/bin/test_ossv_n6.py's case that installs tools/oft/requirements.txt for each image's
-# Python reads, with the pytest that runs it: a push that changes one starts pr.yml's cache_in_main job, which checks
-# them all out and runs the case
-IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-farm", "dev/stream/bin/test_ossv_n6.py",
-                      "dev/stream/conftest.py", "dev/stream/pyproject.toml", "dev/stream/uv.lock")
+# Python reads, with the pytest that runs it, and the files the module reads when it is imported (the build cluster's
+# job script, for RUNS): pr.yml's cache_in_main job checks out these and no other, and runs the case on each push to
+# main that starts it
+IMAGE_WHEELS_READS = ("tools/oft/requirements.txt", "dev/stream/bin/ossv-n6-cluster", "dev/stream/bin/test_ossv_n6.py",
+                      "dev/stream/conftest.py", "dev/stream/pyproject.toml", "dev/stream/uv.lock",
+                      "dev/stream/bin/ossv-job-cluster")
 # .github/CODEOWNERS is a path of release_tree.INTERNAL that a release's tree holds too: the release puts public
 # main's own file in its tree (`release keep-codeowners`), so the file is no sign of this repository's tree.
 KEPT_BY_A_RELEASE = (".github/CODEOWNERS",)
@@ -82,6 +85,9 @@ def internal_paths():
 
 KEY = "zlib/checksum_fuzzer/stand-in-abort"
 FINDING = "findings/" + KEY      # the fixture finding add_findings lays down
+# a line of a file outside the tree being linted (or a change's checkout a workflow step reads): lint may not read
+# that file, and no finding (or step output) may show this line
+OUTSIDE_LINE = "SECRET_LINE_OUTSIDE"
 # A step of pr.yml whose whole `run:` is SCRIPT_CALL runs .github/scripts/pr/<name>.sh of the base's checkout, which
 # holds that step's text byte for byte (Dispatch issue OSSV-841 moved the long ones there, so that pr.yml stays under
 # GitHub's 500 KB limit; the base's, so that a pull request's own copy decides no verdict).  A test of a step's text
@@ -316,6 +322,41 @@ def bytecode_alias(cache, path, shared):
 # what the fixture's toolchain/checker.Dockerfile pins as the model's files (LPS_TREE_SHA256)
 FIXTURE_LPS_TREE = "7a" * 32
 
+# The record of the fork build of images.yml run 44457670792 (its artifact checker-fork-scan-1), byte for byte.  Run
+# 44799925811, which pushed the fork checker (sha256:58cb12a9...), wrote the same record byte for byte.
+FORK_BUILD = os.path.join(HERE, "fixtures", "fork-build.json")
+# stand-ins of the two tree digests, in the form `theorem check` reads: 64 lower-case hex digits, `/`, the size
+CHECKER_TREE = "5e" * 32 + "/3221225472"
+RUNNER_TREE = "6f" * 32 + "/1073741824"
+# toolchain/checker.Dockerfile's default OPAM_PACKAGES at the commit of run 44457670792, from which images.yml built the
+# stock checker release.yaml pins (063f9326, whose `opam list` and labels are fixtures; each labels fixture's
+# org.opencontainers.image.revision is a stand-in, since verify refuses an internal commit id in a released file),
+# and which its rule turns into the list of
+# the record FORK_BUILD (rocq-runtime and rocq-core at the fork's version, and coq-core added at it right after
+# rocq-core)
+STOCK_OPAM_PACKAGES = ("conf-g++.1.0 dune.3.23.0 rocq-runtime.9.2.0 rocq-core.9.2.0 rocq-stdlib.9.2.0 rocq-stdpp.1.13.0 "
+                       "rocq-stdpp-bitvector.1.13.0 coq-flocq.4.2.2 rocq-read-file.0.0.2")
+
+
+def fork_build():
+    """The record of FORK_BUILD, as data: a copy of its own at each call."""
+    with open(FORK_BUILD, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def with_record(text, record):
+    """text, a release.yaml's text, with record, the record of a fork build of the checker, as its
+    images.checker_build, in the block form release.yaml is written in.  Text, not data: no schema of release.yaml
+    reads it here, as none does in the workflows that read it."""
+    block = textwrap.indent(yamlio.dump({"checker_build": record}), "  ")
+    return text.replace("images:\n", "images:\n" + block, 1)
+
+
+def assert_rocq_bound(test, t, low, high):
+    """The assert of test (a TestCase) that the render of t bounds rocq-core by >= low and < high in dune-project, the
+    one file that bounds it: the release ships no opam files (OSSV-798)."""
+    test.assertIn("(rocq-core (and (>= %s) (< %s)))" % (low, high), t.read("dune-project"))
+
 
 class Public:
     """Stands in for the public repositories `oft lint --release` reads (model.Public).  refs, the branches and tags
@@ -347,11 +388,11 @@ class Public:
         self.read.append(("required_tree", url, commit, None))
         return self.required, self.line
 
-    def required_cut(self, url, commit, root):
+    def required_cut(self, url, commit, root, read=None):
         self.read.append(("required_cut", url, commit, None))
         line = next((l for l in self.lines if l["commit"] == commit), None)
         held = line or model.load()["other"]
-        return line, model.cut_pathspecs(held, root), held["sha256"]
+        return line, model.cut_pathspecs(held, root, read), held["sha256"]
 
     def close(self):
         pass
@@ -1101,15 +1142,18 @@ def _contains(search, item):
     return gh_text(item).lower() in gh_text(search).lower()
 
 
-class _Expression:
-    """One ${{ }} expression over a scope of contexts ({"github": …, "needs": …}); a name the scope does not hold
-    is null, as GitHub's is.  `functions` gives the value of each function the expression calls, beside format(),
-    contains() and toJSON()."""
+class _Reader:
+    """The parse tree of an expression's tokens, by GitHub's precedence: ||, then &&, then == and !=, then !, then a
+    primary (a parenthesised expression, a literal, a function call or a context path).  The nodes: ("or", [parts])
+    and ("and", [parts]), a chain `a && b && c` one node of three parts; ("not", node); ("==" | "!=", left, right),
+    a chain read from the left; ("call", name, [args]); ("name", dotted path); ("literal", value), a '...' string
+    with '' read as ', null, true and false as None, True and False, a number as a float.  A text that ends where a
+    value is due raises IndexError, and any other text it cannot read ValueError."""
 
-    def __init__(self, text, scope, functions):
-        self.tokens, self.scope, self.functions, self.at = _tokens(text), scope, functions, 0
+    def __init__(self, tokens):
+        self.tokens, self.at = tokens, 0
 
-    def value(self):
+    def tree(self):
         got = self._or()
         if self.at != len(self.tokens):
             raise ValueError("left over: %s" % " ".join(self.tokens[self.at:]))
@@ -1121,31 +1165,28 @@ class _Expression:
             return True
         return False
 
+    def _chain(self, kind, token, part):
+        parts = [part()]
+        while self._take(token):
+            parts.append(part())
+        return parts[0] if len(parts) == 1 else (kind, parts)
+
     def _or(self):
-        got = self._and()
-        while self._take("||"):
-            other = self._and()
-            got = got if gh_truthy(got) else other
-        return got
+        return self._chain("or", "||", self._and)
 
     def _and(self):
-        got = self._comparison()
-        while self._take("&&"):
-            other = self._comparison()
-            got = other if gh_truthy(got) else got
-        return got
+        return self._chain("and", "&&", self._comparison)
 
     def _comparison(self):
         got = self._unary()
         while self.at < len(self.tokens) and self.tokens[self.at] in ("==", "!="):
             op, self.at = self.tokens[self.at], self.at + 1
-            other = self._unary()
-            got = _equal(got, other) if op == "==" else not _equal(got, other)
+            got = (op, got, self._unary())
         return got
 
     def _unary(self):
         if self._take("!"):
-            return not gh_truthy(self._unary())
+            return ("not", self._unary())
         return self._primary()
 
     def _primary(self):
@@ -1156,11 +1197,11 @@ class _Expression:
                 raise ValueError("no ) in %s" % " ".join(self.tokens))
             return got
         if token.startswith("'"):
-            return token[1:-1].replace("''", "'")
+            return ("literal", token[1:-1].replace("''", "'"))
         if token in _WORDS:
-            return _WORDS[token]
+            return ("literal", _WORDS[token])
         if re.fullmatch(r"-?\d+(?:\.\d+)?", token):
-            return float(token)
+            return ("literal", float(token))
         if self._take("("):
             args = []
             if not self._take(")"):
@@ -1169,17 +1210,67 @@ class _Expression:
                     args.append(self._or())
                 if not self._take(")"):
                     raise ValueError("no ) after %s(" % token)
-            if token == "format":
+            return ("call", token, args)
+        return ("name", token)
+
+
+def gh_tree(text):
+    """The parse tree of one if: value, with or without the ${{ }} around the whole of it, its white space and folded
+    lines read as gh_value reads them: _Reader's nodes, which _Expression evaluates, so that a test that reads the form
+    of an if: (test_cache_mode) reads it by the grammar that gives its value.  ValueError for a text it cannot read."""
+    if not isinstance(text, str):
+        raise ValueError("%r is no text" % (text,))
+    text = " ".join(text.split())
+    whole = re.fullmatch(r"\$\{\{(.*)\}\}", text, re.S)
+    try:
+        return _Reader(_tokens(whole.group(1) if whole else text)).tree()
+    except IndexError:
+        raise ValueError("%r ends where a value is due" % text) from None
+
+
+class _Expression:
+    """One ${{ }} expression over a scope of contexts ({"github": …, "needs": …}); a name the scope does not hold
+    is null, as GitHub's is.  `functions` gives the value of each function the expression calls, beside format(),
+    contains() and toJSON().  It evaluates _Reader's tree: every operand of || and && and every argument, from the
+    left, so that a function's stand-in is called on either side of them."""
+
+    def __init__(self, text, scope, functions):
+        self.tree, self.scope, self.functions = _Reader(_tokens(text)).tree(), scope, functions
+
+    def value(self):
+        return self._value(self.tree)
+
+    def _value(self, node):
+        kind = node[0]
+        if kind in ("or", "and"):
+            values = [self._value(part) for part in node[1]]
+            got = values[0]
+            for other in values[1:]:
+                if kind == "or":
+                    got = got if gh_truthy(got) else other
+                else:
+                    got = other if gh_truthy(got) else got
+            return got
+        if kind in ("==", "!="):
+            same = _equal(self._value(node[1]), self._value(node[2]))
+            return same if kind == "==" else not same
+        if kind == "not":
+            return not gh_truthy(self._value(node[1]))
+        if kind == "literal":
+            return node[1]
+        if kind == "call":
+            name, args = node[1], [self._value(arg) for arg in node[2]]
+            if name == "format":
                 return _format(args)
-            if token == "contains":
+            if name == "contains":
                 return _contains(*args)
-            if token == "toJSON":
+            if name == "toJSON":
                 return json.dumps(*args, indent=2, ensure_ascii=False)
-            if token not in self.functions:
-                raise ValueError("no stand-in for %s()" % token)
-            return self.functions[token](*args)
+            if name not in self.functions:
+                raise ValueError("no stand-in for %s()" % name)
+            return self.functions[name](*args)
         got, filtered = self.scope, False
-        for part in token.split("."):
+        for part in node[1].split("."):
             if part == "*":
                 got = [element for value in (got if filtered else [got])
                        for element in (value if isinstance(value, list)

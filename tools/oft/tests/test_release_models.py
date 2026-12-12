@@ -1,8 +1,8 @@
 """L1 of OSSV-798 (its plan, "The lists written first"): each surface of a release that states a unit's model or
 checker states the model and the checker of that unit.  The fixture is helpers.mixed_models_tree(): alpha names model M
 in its project.yaml, beta/one names M in its harness.yaml, and beta/two, gamma and the fixture's own projects name
-none.  The test copies this checkout's docs/ into the fixture, cuts it as a release (oft release-tree) and reads the
-cut.
+none.  The test adds delta, which names M in its project.yaml and whose one fuzz target has no proof, copies this
+checkout's docs/ into the fixture, cuts it as a release (oft release-tree) and reads the cut.
 
 SURFACES has one row for each surface.  A row reads one surface for one unit and gives what the surface states for that
 unit: its model commit, its checker and its source (harness, project or release: the file whose blocks are in force,
@@ -28,7 +28,7 @@ import unittest
 
 import yaml
 
-from oft import layout, release_tree, unitmodel
+from oft import facts, layout, release_tree, unitmodel
 from oft.tests import helpers
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tools/oft/tests -> tools
@@ -41,12 +41,16 @@ with open(os.path.join(helpers.FIXTURE, "release.yaml"), encoding="utf-8") as _f
 Claim = collections.namedtuple("Claim", "commit checker source said", defaults=(None,))
 FIELDS = ("commit", "checker", "source")
 DEFAULT = Claim(_RELEASE["semantics"]["commit"], _RELEASE["images"]["checker"], "release")
-MOVED = helpers.MIXED_PROJECT_UNITS + (helpers.MIXED_HARNESS_UNIT,)
+# A project at M with one fuzz target and no proof, which PublishedClaims adds to the fixture: the page of that fuzz
+# target gives a command that checks its statements alone (check_it)
+UNPROVED_PROJECT, UNPROVED_UNIT = "delta", "delta/one"
+MOVED = helpers.MIXED_PROJECT_UNITS + (helpers.MIXED_HARNESS_UNIT, UNPROVED_UNIT)
 
 
 def want(unit):
-    """The unit's resolver answer in the fixture: M from its project.yaml or its harness.yaml, else the default."""
-    if unit in helpers.MIXED_PROJECT_UNITS:
+    """The unit's resolver answer in the fixture: M from its project.yaml (alpha's and delta's) or its harness.yaml,
+    else the default."""
+    if unit in helpers.MIXED_PROJECT_UNITS or unit == UNPROVED_UNIT:
         return Claim(helpers.MIXED_MODEL_COMMIT, helpers.MIXED_MODEL_CHECKER, "project")
     if unit == helpers.MIXED_HARNESS_UNIT:
         return Claim(helpers.MIXED_MODEL_COMMIT, helpers.MIXED_MODEL_CHECKER, "harness")
@@ -150,7 +154,7 @@ class Cut:
     """The cut tree at root, and each line a row read (seen: {(path, line number from 1)})."""
 
     def __init__(self, root):
-        self.root, self.seen, self._lines, self._json = root, set(), {}, None
+        self.root, self.seen, self._lines, self._json, self._facts = root, set(), {}, None, None
 
     def path(self, *rel):
         return os.path.join(self.root, *rel)
@@ -224,6 +228,14 @@ class Cut:
                 return self.file_claim(unit, source, said)
         return self.release_claim(said)
 
+    def proved(self, unit):
+        """Whether unit has a proof in the cut: a statement of it has one (facts.Statement.proof, of the cut's facts,
+        loaded once), as `oft check` reads it (check.run) and the page's command gives it (generate.harness_readme)."""
+        if self._facts is None:
+            self._facts = facts.load(self.root)
+        p, h = unit.split("/")
+        return any(s.proof for s in self._facts.projects[p].harnesses[h].statements.values())
+
     def readme_docker(self):
         """The words of the README's "Check a proof" `docker run` command, the index of its image and the index of the
         unit its `./oft check` names."""
@@ -296,8 +308,11 @@ def check_it(cut, unit):
     commit, as generate._model_commit writes it); the checker is the one checker image it names
     (unitmodel.CHECKER_PATTERN); the source is the first of `harness.yaml` and `project.yaml` that it names (harness or
     project); and the page holds the complete command: the words of the README's "Check a proof" `docker run` command,
-    with that checker in place of the README's image and the unit in place of the README's `./oft check <unit>` (line
-    breaks, backslashes and white space aside), which ends `./oft check <p>/<h> --parts statements,proofs`."""
+    with that checker in place of the README's image, the unit in place of the README's `./oft check <unit>` and the
+    parts that the unit has in place of the README's `--parts` (line breaks, backslashes and white space aside).  So
+    it ends `./oft check <p>/<h> --parts statements,proofs` for a unit with a proof (Cut.proved), and `./oft check
+    <p>/<h> --parts statements` for a unit with none, since `oft check` refuses the part proofs of a unit with no
+    proof."""
     p, h = unit.split("/")
     rel = "projects/%s/%s/README.md" % (p, h)
     lines = cut.section(rel, "Check it")
@@ -318,8 +333,11 @@ def check_it(cut, unit):
     if not files:
         raise Wrong("%s names neither harness.yaml nor project.yaml, the file that names its model" % rel)
     words, image, at = cut.readme_docker()
+    if words[at + 1:at + 2] != ["--parts"] or len(words) < at + 3:
+        raise Wrong("README.md's `./oft check %s` gives no `--parts`" % words[at])
     command = list(words)
     command[image], command[at] = checker, unit
+    command[at + 2] = "statements,proofs" if cut.proved(unit) else "statements"
     if command not in commands(lines):
         raise Wrong("%s has no complete command in its checker: `%s`" % (rel, " ".join(command)))
     return Claim(commit, checker, files[0][1], rel)
@@ -394,8 +412,9 @@ def proofs_md(cut, unit):
     """(f) index/PROOFS.md (generate.proofs_md).  A list item `- `<p>/<h>`: ...` that names the unit first, else one
     `- `<p>`: ...` that names its project first, states that unit's own model: the one model commit in full and the
     one checker image of the item, and as source the file it links (harness.yaml: harness; project.yaml: project).
-    Every other unit has the lead "Every proof uses the LPS version and the checker image that
-    [release.yaml](../release.yaml) names": release.yaml's model, read in the cut."""
+    Every other unit with a proof (Cut.proved) has the lead "Every proof uses the LPS version and the checker image that
+    [release.yaml](../release.yaml) names": release.yaml's model, read in the cut.  The lead speaks of proofs alone, so
+    it states nothing of a unit with no proof (delta/one)."""
     lines = cut.lines("index/PROOFS.md")
     for name in (unit, unit.split("/")[0]):
         line = next((x for x in lines if x.startswith("- ") and NAMED.findall(x)[:1] == [name]), None)
@@ -403,8 +422,8 @@ def proofs_md(cut, unit):
             source = "harness" if "harness.yaml" in line else "project" if "project.yaml" in line else None
             return Claim(one(COMMIT.findall(CHECKER.sub("", line)), "model commits in full"),
                          one(CHECKER.findall(line), "checker images"), source, "index/PROOFS.md `%s`" % name)
-    text = " ".join(" ".join(lines).split())
-    if "Every proof uses the LPS version and the checker image that [release.yaml](../release.yaml) names" in text:
+    lead = "Every proof uses the LPS version and the checker image that [release.yaml](../release.yaml) names"
+    if cut.proved(unit) and lead in " ".join(" ".join(lines).split()):
         return cut.release_claim("index/PROOFS.md's lead")
     return None
 
@@ -595,8 +614,8 @@ def scan(cut):
 
 
 class PublishedClaims(unittest.TestCase):
-    """L1: the cut of helpers.mixed_models_tree() (with this checkout's docs/) states each unit's own model on each
-    surface of SURFACES, and states no model on a line that no row reads."""
+    """L1: the cut of helpers.mixed_models_tree() with delta (UNPROVED_PROJECT) and this checkout's docs/ added states
+    each unit's own model on each surface of SURFACES, and states no model on a line that no row reads."""
 
     @classmethod
     def setUpClass(cls):
@@ -605,6 +624,11 @@ class PublishedClaims(unittest.TestCase):
         cls.addClassCleanup(stack.close)
         try:
             t = stack.enter_context(helpers.mixed_models_tree())
+            # delta names M in its project.yaml, as alpha does, and its one fuzz target has no proof
+            helpers._port_project(t, UNPROVED_PROJECT, [UNPROVED_UNIT.split("/")[1]],
+                                  blocks=helpers.mixed_model_blocks(t.yaml("release.yaml")))
+            helpers.recount(t)
+            assert t.generate() == 0, t.last_output
             if not os.path.isdir(t.path("docs")) and os.path.isdir(DOCS):
                 shutil.copytree(DOCS, t.path("docs"))
             buf = io.StringIO()
@@ -643,6 +667,18 @@ class PublishedClaims(unittest.TestCase):
         wrong = self.wrong()
         if wrong:
             self.fail("%d surface reading(s) wrong; the first: %s\nall:\n%s" % (len(wrong), wrong[0], "\n".join(wrong)))
+
+    def test_a_moved_unit_with_no_proof_is_read_with_the_parts_it_has(self):
+        """delta/one is at M with no proof in the cut, and its page's command checks its statements alone; row (a)
+        reads that page as stating M, so the cut holds the case and the row does not pass it by."""
+        cut = self.the_cut()
+        self.assertIn(UNPROVED_UNIT, cut.units())
+        self.assertFalse(cut.proved(UNPROVED_UNIT))
+        self.assertTrue(cut.proved(helpers.MIXED_PROJECT_UNITS[0]))
+        rel = "projects/%s/README.md" % UNPROVED_UNIT
+        self.assertIn(["./oft", "check", UNPROVED_UNIT, "--parts", "statements"],
+                      [words[-5:] for words in commands(cut.section(rel, "Check it"))])
+        self.assertIsNone(mismatch(next(s for s in SURFACES if s.key == "a"), cut, UNPROVED_UNIT))
 
     def test_every_line_that_states_a_model_is_one_a_row_reads(self):
         """R1: every line of the cut that holds M's commit or digest, or the default's, is one a row of SURFACES reads;

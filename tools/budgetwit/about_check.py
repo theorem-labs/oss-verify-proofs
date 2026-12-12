@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate and compare farm About probes for discharged twin statements.
+"""Generate and compare build-cluster About probes for discharged twin statements.
 
 Use `budgetwit probe --twin FILE --r1-module MODULE --out FILE --map JSON`,
-then build on the farm and use `budgetwit about --map JSON --log LOG`.
+then build on the build cluster and use `budgetwit about --map JSON --log LOG`.
 Only printed types and Arguments are compared, not definition bodies.
 The complete comparison limitations are in README.md.
 """
