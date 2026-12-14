@@ -7,8 +7,8 @@
     builds, which [world_plain_is_images] and [world_asan_is_images] below check by computation. *)
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
 From OSSVerify.zlib.compress_roundtrip_full_fuzzer Require Statements Images.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World Require
-  Src_zlib_compress_roundtrip_full_fuzzer_repro Tgt_compress_roundtrip_full_fuzzer_asan.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require
+  ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro asan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_asan.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W.RtAsanRTRowAsm.
 
 Lemma world_plain_is_images :

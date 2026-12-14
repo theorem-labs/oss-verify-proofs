@@ -12,9 +12,9 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState DeflateLz Deflate DeflateSafe RefDeflSafeI5b.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate Checksum BuildChain.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require ZRepro SwTally ZRTreeFacts ZRTreeState RtGzJ RtGzK.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.BuildChain.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro plain_halts.SwTally plain_halts.ZRTreeFacts plain_halts.ZRTreeState plain_halts.RtGzJ plain_halts.RtGzK.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require BrCrc.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require Import DMatchDefs DMatchDefsG.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch Require MEntry MEntryGz.
@@ -42,7 +42,7 @@ Definition s5_entryg (G : N -> Z -> Z) (wrap w m lv sg : Z) (inp : list Z) (ao :
   DS.set_strm (dinitG G wrap w m lv sg) (s5_callg G wrap w m lv sg inp ao).
 
 Definition rt_t0g (G : N -> Z -> Z) (wrap w m lv sg : Z) : RD.DSt :=
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.setD_junkk (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.jk_of (dinitG G wrap w m lv sg)) (RD.deflate_reset (cf_geom_g wrap lv w m sg) wrap).
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.setD_junkk (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.jk_of (dinitG G wrap w m lv sg)) (RD.deflate_reset (cf_geom_g wrap lv w m sg) wrap).
 
 Definition rt_entryg (G : N -> Z -> Z) (wrap w m lv sg : Z) (inp : list Z) (ao : Z) : RD.DSt :=
   RD.setD_strm (RD.setZ_availout ao (RD.setZ_in inp (RD.d_strm (rt_t0g G wrap w m lv sg)))) (rt_t0g G wrap w m lv sg).
@@ -194,7 +194,7 @@ Proof.
 Qed.
 
 Local Ltac tsx :=
-  cbn [RD.d_ts RD.setD_strm RD.setD_ts RD.setD_ls rt_entryg rt_t0g OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.setD_junkk OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.jk_of OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.jk_ts].
+  cbn [RD.d_ts RD.setD_strm RD.setD_ts RD.setD_ls rt_entryg rt_t0g OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.setD_junkk OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.jk_of OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.jk_ts].
 
 (** The trees: [MEntryGz.gz_tree_rel]'s proof never reads the geometry, so it carries verbatim. *)
 Lemma g_tree_rel : forall G wrap w m lv sg inp ao,
@@ -203,12 +203,12 @@ Proof.
   intros G wrap w m lv sg inp ao. unfold tree_rel. cbv zeta.
   unfold s5_entryg. autorewrite with s5f_strm. tsx.
   set (S := dinitG G wrap w m lv sg).
-  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) RT.TK_L)
+  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) RT.TK_L)
     with (RT.t_setfreq (RT.tree_zero_freq (Z.to_nat RT.L_CODES) 0
             (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.tree_of 573 (DS.ds_dyn_ltree_fc S) (DS.ds_dyn_ltree_dl S))) RT.END_BLOCK 1).
-  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) RT.TK_D)
+  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) RT.TK_D)
     with (RT.tree_zero_freq (Z.to_nat RT.D_CODES) 0 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.tree_of 61 (DS.ds_dyn_dtree_fc S) (DS.ds_dyn_dtree_dl S))).
-  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) RT.TK_BL)
+  change (RT.ts_trees (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) RT.TK_BL)
     with (RT.tree_zero_freq (Z.to_nat RT.BL_CODES) 0 (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.tree_of 39 (DS.ds_bl_tree_fc S) (DS.ds_bl_tree_dl S))).
   split.
   { intros i Hi. unfold DS.HEAP_SIZE in Hi.
@@ -253,7 +253,7 @@ Proof.
     unfold S, dinitG. cbn [DS.ds_bl_tree_dl OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI5b.dFg]. apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeI5b.u16_cells. }
   split.
   { intros i Hi. unfold DS.MAX_BITS in Hi.
-    change (RT.ts_blcount (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) i)
+    change (RT.ts_blcount (RT.tr_init (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.RtGzK.ts_keep (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DMatch.MEntryGz.ts_of S))) i)
       with (if (0 <=? i) && (i <? 16) then arr_get (DS.ds_bl_count S) i else 0).
     replace ((0 <=? i) && (i <? 16)) with true by (symmetry; rewrite andb_true_iff, Z.leb_le, Z.ltb_lt; lia).
     reflexivity. }

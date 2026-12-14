@@ -17,7 +17,7 @@ From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence Must
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W.RtModel14.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W.RtLaunchRA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2W.RtHalts14.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.World Require Import Src_zlib_compress_roundtrip_full_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.
 Import ListNotations.
 Local Open Scope Z_scope.
 

@@ -8,8 +8,8 @@
 
 From Stdlib Require Import ZArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import ITree Nodes Ceiling.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import Monad MSafe.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.ITree asan_agrees.Lib.Nodes asan_agrees.Lib.Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Monad asan_agrees.Spec.MSafe.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Prog.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2 Require Import MSafeFORt.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2 Require Import RtLoop DhRt D5Compress2 RtMProg RtMSpec.

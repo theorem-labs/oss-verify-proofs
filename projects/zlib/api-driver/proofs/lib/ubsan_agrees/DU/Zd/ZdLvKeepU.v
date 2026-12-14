@@ -4,6 +4,8 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateInvKeep DeflateSetters.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.ZlibSpec.zmodel Require Import RefDeflatePost.
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZdLvKeepU () := KReplay.lz_vm "##AcI47Corelib4Init9Datatypes3nat00C!sE;7nat_indI:9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00!to,7Numbers7BinNums1Z!sD/!tn$5Logic2eq!s@4!u0,4prod00C!u/f4Prog3blk!t;<6option!t=Y2DU2Zd9ZdLvKeepU3lvk!u,g9!w6&LzBfill_window_insertK!vp;1!xz<4negbC56Stdlib6ZArith6BinInt1Z3eqbC!y<s9ds!t~4!y661!xt=bool00!u+=lt!uI>add!uIt<ds_lookahea!t+u:set!vP&!t&t8set_!u+x!t$$prev!yWu!v-&_h!|`q;update_hash!v,u!{\%!u&i6ZIface7arr_get!}Yx!#3`$!|V=su!~yvMIN_MATCH!~y@2!sD=8positive03!w/ss!w/v7ds!|2%!w,;4land!xNy_mask!uHx!#3Vj!wD&6wrap16C!#:|68eq_transK!#AC?2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -167,8 +169,7 @@ Lemma lvk_read_buf : forall s dst size, lvk (fst (read_buf s dst size)) = lvk s.
 Proof. intros. cbv beta delta [read_buf]. lvkgoA. Qed.
 Lemma lvk_fill_window_insert : forall f s str, lvk (fill_window_insert f s str) = lvk s.
 Proof.
-  induction f as [|f IH]; intros s str; [reflexivity|]. cbn [fill_window_insert].
-  lvkgoA; apply (eq_trans (IH _ _)); lvkgoA.
+  ltac2:(KReplay.run1z (kr_t_ZdLvKeepU ()) [] "##6jp%1p'2g0000S10g000OQ!s-$10S11g002QS12g002oS13g003IS14Q!s%7g003iS15g0056S16Q15O1O2Q!s0B2!s'4S17g005XS18g006`S19f2f1f0O3O1Q18f1O1O3i203strpB1120i211s!s1$1S1:i221fpB0122Q11Q!u6$8AS1;Q17!sf'2!sF$0!s+$1Q10Q1:!sR,[g0099g009VS1<f1O1g00;1O2!s/%OS1=Q1=Q13!sw%!s2$1f0!s-%g00;oS1>g00<LS1?g00<iS1@g00>GS1Ag00?cS1Bg00A=S1Cg00BWS1Df3g00D2S1E!s0$ELS1Ff3!t@$FfS1G!tj%H9S1Hf!v#$?f2g00ITS1Ig00J1S1Jg00KLS1Kg00KjS1LO1O2S1MO2O3O3S1NO2S1Og00LOS1P!sw%MbS1QQ1O!t7$O;S1R!s}$OYS1S!s=$O2Q!tK'Q4S1T!s;$Q1NO3O4O2S1UQ!sq$Q1TQ1U!s@$g00RMS1Vf2O1!sJ%WQ1IQ1<Q1WO1Q1KQ!th%O2S1XO1!s?$X!t7%JO2Q1XQ19f5!s-$?f2!sV,S1YO3S1Zn010!s#$20101f3!s600!y:%3O1O3f0Q1>Q1?Q1@Q1AQ1BQ1CQ1Df2Q1Ef2Q1Ff2O1!uT%Q1H!s3%?f1Q!vP,[O2S1\!uX'QQ1\O1Q1Rf1Q1S!s3$!v<'!uu$!sC$[!v7']!v7-]!s@$Q1V!z;$!sE$^!v2'^!v23_!v2&_!v2-!z/:!uK-4Q1Ef4Q1Ff4!uK/!s3$?f3!uK-`O2S1a!uK-a!uK%3!uK$a!uK2!sC$`!uK'b!uK-b!s@$Q1V!w4$!sE$c!uK'c!uK3dQ19f6Q1d!t\&!sB+!x,11!x,%4!x,'!}j'3!xo%eg00S_!u|'Z!sS$!yS$!sJ&f4!yM$YO2Q1eO6i231bn0112301020001pB2123!t#,2O1O2!sI-100!sI'!w4+9g00T=!t-$!#452e!#3N-i242IH!s2$4!#4-$f0O!s0&o").
 Qed.
 
 Ltac lvkgoB1 :=

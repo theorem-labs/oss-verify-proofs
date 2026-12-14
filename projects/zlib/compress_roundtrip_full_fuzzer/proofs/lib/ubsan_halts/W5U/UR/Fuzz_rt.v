@@ -32,7 +32,7 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Lib Require Import Ceiling.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.P Require Import Rnd.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W Require RtImageU RtEnvLXU RtM2UDefs RtM2UMemDefs RtM3U.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require RtLoop RtMProg RtMSpec.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.RtLoop plain_halts.ZL2.RtMProg ubsan_halts.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.UR.ZhCells.
 Local Notation psegs := RtImageU.rtu_psegs.
 Import ListNotations.

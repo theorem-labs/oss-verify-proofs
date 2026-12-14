@@ -51,6 +51,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require A_
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmCells. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DslSpec Require Import VmRepA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import SpineStmtA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.LibA Require Import ExecF ITreeAU2.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Import ArmStmtA.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ASpKitR () := KReplay.lz_vm "##`TI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z00I;9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr28ArmStmtA5atrsA!swpscrA00C9!swT3Lib4Step8rw_cellsC:!td]5DAImg5psegsC!uTk:aflo!tj%K!x115Logic3and01C!sA+5Lists7ListDef6firstnI!v9Y5Cells4cell!zg/!yW23nat!zC/!sE71I!u2<0C56Stdlib6ZArith6BinInt1Z3add!|,>Z!{`I1!th<4list02K!v;e1C!~G@7Z_to_bv!y'l6at_rep!uPB!y+<5skipnC<!t\a2Sp7ASpKitB>!|M'_takeB!x@<6of_natC!w8_:!t7%size!u8xskipBI!vxA0I4ELinuxProcessSemantics?!s<2<MemImageType7Segment00C!|;<app!v<V6Common;Startup_kit<!uG+app!z7l7A_V_OFF!}j=sub!#6BU!u7&3Dsl8DslBytes9fnv_prime!swobasi!#7Dl7at_j544!swr52I4!w#&9micromega:ZM!s1';!w<%!t7$00K!sR56VarMap1t0!sp7!sD,!sb75Tauto8GFormula04!sh6=Ring!t]+7!sQ'0C!su;5eKind!|e=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr03!sIE2!sIE!tbE3Op2!#9|>!uq$1!vX<8B!uJ&C!y%@CZ!sT$Checker_sound!#>o72eq!#<}3!t\-boo!#>'>!sF%!#=e82eq!xp8!tt-=!tt0C!zY<4fin!#>:@1C!tQ76eq_ind!#;?:3ma!#5bl5at_j0!suq8!#>aoj16!svc7ShadowA9s!s-$_of!tpnx_112!svq20!svr8!svq36!svq!#9qm!sv$5!wVr6!wVr6!wVr7!wVq248!#>Iof25!tom:!#JT$eat!#A7l;at_step_max!s{l8at_terse!#5docfg!vipcfg_len!trppay!trppay!trp7at_seed!w_q03!};p42!#5kc!#;=&3SHB".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require RelroLawsA.   (* H35: the RELRO cells' laws *)
 Import ListNotations.
@@ -337,26 +339,15 @@ Section KitR.
     rw_cells psegs m A (firstn 60 (aflo_cells FB T X)) /\ rw_cells psegs m (A + 480) [C8 (Z_to_bv 64 (at_rep T))]
     /\ rw_cells psegs m (A + 488) (skipn 61 (aflo_cells FB T X)).
   Proof.
-    intros m A FB T X H. split; [| split].
-    - exact (ASpKitB.rw_cells_takeB _ _ _ 60 H).
-    - pose proof (ASpKitB.rw_cells_takeB _ _ _ 1 (ASpKitB.rw_cells_skipB _ _ _ 60 H)) as H1. unfold aflo_cells in H1.
-      cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-    - pose proof (ASpKitB.rw_cells_skipB _ _ _ 61 H) as H1. unfold aflo_cells in H1 |- *.
-      cbn [firstn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in H1. exact H1.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpKitR ()) [] "##3Rp%1p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1O1S14!s/%O1S15O1g002;Q10Q11Q!sA'pB1000g002]S16Q16g003;g004Lg005]S17g006bS18f4f3g007jS19f2f1f0O3O4g009>S1:Q17Q18f5f!s8$YS1;g00:8S1<g00;<S1=Q!s%~!s%xg00;[S1>!vc'!s$~!s$8S1?Q19f3f2f1O3S1@O3S1A!w9$<!w6+g00<US1B!w>$=2S1C!y&5=PS1DQ!s%&3!t,,E!t<-2g00>5Q!wu$>Ug00?YQ15g00@?f2O1O2!yV$AOQ1<O1O3O4S1F!tR'Q1Bf4Q!tH0DQ!t+/S1G!t/$AoS1HQ1<!v~$?O1S1IQ!uM%JO4S1K!sK$BMS1Lf5f4Q1@Q1?f0O5Q1:Q1FQ1KQ1L!t=&g00CgS1Mg00DGS1NQ1A!u>%S1OQ!t3&?!t'&P!t>$>!u8$EOS1Q!t+1O5!u?,OQ1;!to'>O1Q1PO3O4f0i202H1pB2120Q!sg-I!tm%!u~0MQ1N!sm'!uV%!th%Q1JO4f0!sT&6Q1Bf5Q1GO2!t~'IQ19f4f3f2O3O3O4e!t>%O4O4i211HpB0121i221X!s1$2i231T!s1$3i242FB!s2$4i251A!s1$5i261m!s1$6o").
+Qed.
 
   Lemma aflo_joinA : forall m A FB T X r,
     rw_cells psegs m A (firstn 60 (aflo_cells FB T X)) -> rw_cells psegs m (A + 480) [C8 (Z_to_bv 64 r)] ->
     rw_cells psegs m (A + 488) (skipn 61 (aflo_cells FB T X)) -> rw_cells psegs m A (aflo_cells FB (set_repA T r) X).
   Proof.
-    intros m A FB T X r H1 H2 H3.
-    change (aflo_cells FB (set_repA T r) X)
-      with (firstn 60 (aflo_cells FB T X) ++ [C8 (Z_to_bv 64 r)] ++ skipn 61 (aflo_cells FB T X)).
-    apply OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Startup_kit.rw_cells_app. split; [exact H1|].
-    apply OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common.Startup_kit.rw_cells_app.
-    unfold aflo_cells in *. cbn [firstn skipn map cells_size csize Nat.add Z.of_nat Pos.of_succ_nat Pos.succ] in *.
-    split; [exact H2|]. replace (A + 480 + 8) with (A + 488) by lia. exact H3.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_ASpKitR ()) [] "##~}p%1p%2p'2g0000S10g000SS11g0011S12Q!s%1g001VS13O1O1S14O1S15O1S16O1S17O1S18O1S19O1g002;Q10Q11Q15O1O1O1pB1!t4$:g002]S1;Q1;g003;g004L!s3%5]S1<g006bS1=f5f4g009YS1>g00:8S1?g00;<S1@Q!s%~!s%xg00;[!v#%!s$,S1A!s93!s${S1Bg007jS1Cf3f2f1O3O3O4Q1<Q1=f6g00<US1Df5g00=2S1E!xj5=PS1FQ!s%&!xs&GO1S1HO1S1IO1S1J!s<%K!s,%LO2g00>5S1MQ!x%$>US1Ng00?YS1OQ19f1O2!yC$AOS1PQ1?O1!tc-7Q1Df6Q!tY0FQ1I!uK/Q!t1$AoS1RQ1?!w1$BO1S1SQ1Cf5f4f3!u^%g00FiS1Tg00GIS1UO1Q1:Q1;Q1T!tE$!s-'g00<:S1VQ1<f4f3f2g00HHS1WQ1?f1f0!tm%!sE$!t+$f2!t}$f5f4Q1Df3g00CgS1Xg00DGS1Yf2!tx$2f1O4O2S1Z!{l%Q!t0-f1!si%4f3Q1Df2Q1XQ1Yf!uY%2f0O4O2!t>+Q!tX%!x-%4!|a'[Q1ZQ1<f6!tV%!sI$3f2!sI,g00He!t='f0O5f0n20010!s#$12!s-%0i203cs2pB0120i213cs1!s3$1i221A!s1$2i231m!s1$3i244segs!s4$4S1\!ve$!v{<Q1[pB1120!s+$1!s+$2!s+$3!s+$4S1]f0Q1=f9f8Q1>!x@$BQ1Cf7f6f5O3S1^O3S1_!uY%Q!ym$Q1NQ!yc%4O2O1Q!y^+Q!y%&SQ1^O3O3S1`g009>S1a!yw&!t4$_!z-+9Q1Df8!wE%Q1_!wF%Q1`O!w>$\Q!tk':Q1Df9!sN'!tt-8f7f6O3S1bO!|,$O2S1c!tt35!tt1S1d!tw-bO3S1eQ!tp+!t9-@!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%lSO1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$72S1fQ1d!#@o':Q1DQ1fQ1XQ1A!#@k$!#@&/!#H9,!#I^'!s5+!s+5!s5/!#Ho-!#J9%gO1S1h!s2%i!th1S1j!s,%k!s,%l!sE3mO2O1S1n!to4DQ1Df8g00J8S1oO2S1pQ!#Kr2!ti+!tW&q!t&1rO2S1s!#Bd$!t+3f8!st:5!sb%t!so/uO2S1v!so6g00KIS1w!sr4!s%~!s%j8O1S1xO1S1yO1S1zO1S1{!v^/!uw/|!s?9!s$eS1}!vZ$FQ!t2&2S1~!y%$20!w{H2Q!xd221O2S22!ws:fS23!t,%4!sD5M7S25!sD%6!sD5NHS27f7O1!t%9OYS28!sE:f8!#J%0!s$64f3Q1;Q1Pg00PjS29!#Mc$2!#YY$QVQ1;f1O2g00R4Q1;!s<$RRg00S6S2:!s8'Sag00T@S2;Q2;g00T`S2<g00U@!#Yl$UkS2=!s1%VN!t>$3O2S2>g00W1S2?!s9$QO2O3g00WTQ!sS$!s+'>Q!sG&LO2O3!s3'E!|A$S2@O2!#T,%X;O7g00X[Q!tg&Q2<!u0$Y=f0f!s/$og00ZIS2Ag00ZiS2B!sF$[IS2CQ!s;$[cf0f2O2Q2BO3dg00\O!u,%\n!#Ro$i254__ffpB2125i268__varmap!s8$6i275__wit!s5$7i284__x!#RB$8!uE$C!u5$Df0!uh$!#3w%0!uT$Q!uD%pB1128f0f:O1i297__arith!sx$9!sg,9!sg/9!sg/g00]L!sL&:!sL&;!#7I%<f!{G+!#5S9:Q1oO2Q1rO2!#4r9:Q1u!sC0!|C8:Q21!sL1!{b'!{M4Q27f9!{%8Q28!s@:f:!{CEi2:1z!wB$:f3!uU,!vH'f0O6i2;1H!vy$;!#Yo&!#T1;g00]h!vi$!zB%!tX'0O2O!xQ%:!ts$;g00^Df7!u&&;g00_S!s50`b!s5,!#3g;!#8j$4O1S2D!#3j$E!s,%F!#3|%2!sg<!#9J$hO1S2G!#4U,!sW,g00b2f8O1!s^$J!sB,f8!s-1!tl8!s{:!sO,iO1S2H!sC7y!u-@!s%%!t+/!sTBFQ1g!sT/S2I!sW58!sl,g00cDf6!wQ-dT!s50ed!s50g4!s50h!sb1i!sb1j!sb1l!sb1m!sb-!#A?<!#A#'j!u{0!s$+!uR+Q1pQ!uc72Q!w?$!vV67!s;7K!s;6!yw$!sP4x!s;4r!vt-n!v%1od!{G/wQ!#<^+2!s%4F!s%C!uF$S2JO1S2KO1S2L!v:9!s$+2!vD01EQ16!xq/115!tlD!t`A2Q2K!tRB!tT-!t/S2Q!uXM!{v5z!sO/!ui+2I!#4/-13^!s5050!s506@!s507T!s508d!s50:8!s50;!t7-!~;7!{G+k!uM5!w}+!#4~5!#G@,!ut?y!svH!wF-!#6Z$!s$0!t,>{!t,HFQ!#7Q$!sv1g01<Y!~b8!t0/!s++!s5/6!tr4!tU6!{-V!z'%J!t+?!s$&!v25F!t--lO1S2M!sW/!ui+=i!s`7!tG%MO1S2N!s[3!t23!sH5g00@?!y}/m!s/'s!s/'v!s/'~!s/&2!u8'23!s/'5!s/'7!sr-2!{5-f8Q1PQ1;!#?F9!s$~!s$B4S2O!#lq'2P!#T232P!#@I&dO1O1S2QO2!#lt+!sb$4O2e!#@~/c!#Tx4cQ!s_%e!sT$O6!#A^&!s0'i2<2H3pB012<i2=2H!#r8$=i2>2H!#AH$>i2?1r!s1$?i2@1X!s1$@i2A1T!s1$Ai2B2FB!s2$!s+%!sk%3o").
+Qed.
 
   (** Orig/: the frame predicate with the repeat word rewritten: the contract's frame re-read around the word
       (FORCED r2: at_j16 for the 11-15 at_f248) *)

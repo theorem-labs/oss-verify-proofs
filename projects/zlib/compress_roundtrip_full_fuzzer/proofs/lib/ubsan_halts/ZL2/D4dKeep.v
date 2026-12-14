@@ -11,12 +11,12 @@
     pending in 0..16 off level 0 (a block flush keeps that only for code lengths <= 16, a tree fact the classes carry). *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import SwWin SwFill SwEv.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwWin plain_halts.SwFill plain_halts.SwEv.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require RtParamsFacts.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import D4dRank D4dTrip D4dStored D4dCall D4dCall2 D4dRoom D4dRoom2
-  D4dDrain D4dDrain2 D4dDrain3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.D4dRank plain_halts.ZL2.D4dTrip plain_halts.ZL2.D4dStored ubsan_halts.ZL2.D4dCall ubsan_halts.ZL2.D4dCall2 plain_halts.ZL2.D4dRoom ubsan_halts.ZL2.D4dRoom2
+  plain_halts.ZL2.D4dDrain ubsan_halts.ZL2.D4dDrain2 ubsan_halts.ZL2.D4dDrain3.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

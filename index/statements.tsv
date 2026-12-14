@@ -20346,12 +20346,12 @@ zlib/minigzip_fuzzer/ubsan_bound_good	classifier-bound	plain,ubsan	-	-	open	-	1	
 zlib/minigzip_fuzzer/ubsan_bound_diff	classifier-bound	plain,ubsan	-	-	open	-	1	2ff37367a94ea6bd008d5de8a8384c698e36963f2768b5d84294f943a2d38345	-
 zlib/minigzip_fuzzer/asan_ubsan_bound_good	classifier-bound	plain,asan-ubsan	-	-	open	-	1	3edf973c85b56d0291fdcd75175b21ae722f9d3b84d6aab7dbf8563803efe99e	-
 zlib/minigzip_fuzzer/asan_ubsan_bound_diff	classifier-bound	plain,asan-ubsan	-	-	open	-	1	ce7fdf255a42cd9e73240fbcd8572a1d1f7f080b9476371099fb30f89153578d	-
-zlib/sysfail_fuzzer/plain_halts	halts	plain	budget	0,2,3	open	-	1	d85c354a921aec36dd3c820dd2066d7ef60863365b2ee5ae514faffea47d27f2	-
+zlib/sysfail_fuzzer/plain_halts	halts	plain	budget	0,2,3	proved	-	1	d85c354a921aec36dd3c820dd2066d7ef60863365b2ee5ae514faffea47d27f2	projects/zlib/sysfail_fuzzer/proofs/plain_halts
 zlib/sysfail_fuzzer/ubsan_halts	halts	ubsan	budget	0,2,3	proved	-	1	45bd7e26302ff0c9dc13511230004c44a72012ae389860612f9ebb8b40c8d16a	projects/zlib/sysfail_fuzzer/proofs/ubsan_halts
 zlib/sysfail_fuzzer/asan_halts	halts	asan	budget	0,2,3	proved	-	1	c7d1a851794427a7908670b2e4f38d55e034bbdabaad959d2e1b50de6beb687f	projects/zlib/sysfail_fuzzer/proofs/asan_halts
 zlib/sysfail_fuzzer/asan_ubsan_halts	halts	asan-ubsan	budget	0,2,3	proved	-	1	f5e5039c532bb32f1119d7703396705a179158c7054c70e9304090fb85a276b7	projects/zlib/sysfail_fuzzer/proofs/asan_ubsan_halts
-zlib/sysfail_fuzzer/plain_halts_counting	halts	plain	budget	count	open	-	1	c8856c792c6dadb20d0d7755ac85751f63dedd65d9985411a0fd03399dfc67d7	-
-zlib/sysfail_fuzzer/plain_halts_any_exit	halts	plain	budget	any	open	-	1	6718ea5906e8bf6a49cb1bcc3a1fe2fccf0c661c9a19d1b5893662251742991e	-
+zlib/sysfail_fuzzer/plain_halts_counting	halts	plain	budget	count	proved	-	1	c8856c792c6dadb20d0d7755ac85751f63dedd65d9985411a0fd03399dfc67d7	projects/zlib/sysfail_fuzzer/proofs/plain_halts_counting
+zlib/sysfail_fuzzer/plain_halts_any_exit	halts	plain	budget	any	proved	-	1	6718ea5906e8bf6a49cb1bcc3a1fe2fccf0c661c9a19d1b5893662251742991e	projects/zlib/sysfail_fuzzer/proofs/plain_halts_any_exit
 zlib/sysfail_fuzzer/ubsan_halts_counting	halts	ubsan	budget	count	proved	-	1	5608cc622f8950ab96cc8c4490df0e49e44a03de9601660be116c6200153d280	projects/zlib/sysfail_fuzzer/proofs/ubsan_halts_counting
 zlib/sysfail_fuzzer/ubsan_halts_any_exit	halts	ubsan	budget	any	proved	-	1	e2390e9e943eb5b4ea495c01977686b702451c7644a6f31d5ea59bdb396bd573	projects/zlib/sysfail_fuzzer/proofs/ubsan_halts_any_exit
 zlib/sysfail_fuzzer/asan_halts_counting	halts	asan	budget	count	proved	-	1	b2bd2a60e892b7075e59d5be739221edecb8fa9e33c9760451903f62868b9c44	projects/zlib/sysfail_fuzzer/proofs/asan_halts_counting

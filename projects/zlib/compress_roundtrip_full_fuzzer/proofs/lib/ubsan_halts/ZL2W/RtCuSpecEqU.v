@@ -12,7 +12,7 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec Require Import ZApi ZApiC ZHarnessC ZInstC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import RtLoop.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop.
 (* u2_slen_out / u2_rcm at UBSan live in W5U/U/Zc_ifaceR (the R forms), which RtU2ArmU imports *)
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5U.U.Zc_ifaceR.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W Require RtU2ArmU.

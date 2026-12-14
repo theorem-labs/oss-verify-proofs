@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import
   RefDeflSafeI1.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzDA Require Import Br_pat Br_qzd DA_ParamsBr Br_dpq E_Pot E_Core E_E1.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.GzDP Require Import DP_Model.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_E_Params () := KReplay.lz_vm "##9wI99OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbC!u'n8ds_levelI!t^<bool!uD/!sF$5Logic2eq00!t]`4GzDA5E_Pot4ebud!uRo<set_strategy!ttdP8DP_ModelAdparams_set!v[%!u+b9!u+&LzCconfiguration_table!w`=prod!wFb!vQ2Dset_max_chain_length!t/o>set_nice_matc!t%ugood!t%uB!v5'lazy!t,u9!y_,!xZ<andbK!#3X>1!t`o:ds!u]%es!s}o;!vf%!s~$!uC@2!sD=8positive03!},l:slide_hash!szmclear!sz$K!#6::1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -19,9 +21,7 @@ Local Open Scope Z_scope.
 Lemma ebud_dp_switch : forall X lv strategy,
   ebud (set_strategy (if negb (ds_level X =? lv) then dparams_set_level X lv else X) strategy) = ebud X.
 Proof.
-  intros X lv strategy. destruct (negb (ds_level X =? lv)); [| reflexivity].
-  unfold dparams_set_level. cbv zeta. destruct (configuration_table lv) as [[[g l] n] c].
-  destruct ((ds_level X =? 0) && negb (ds_matches X =? 0)); [destruct (ds_matches X =? 1)|]; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_E_Params ()) [] "##?4p%1p'2g0000S10g001LS11Q11g001jS12g002HS13g002eS14f2O1f1O2O1g004:S15Q15g004ZS16!s^%54S17g006AS18Q15Q10f0g007ZS19f4f3O2f4n010!s#$20000f2O2O1Q17f4O1O3!sU$97S1:f!t7%:TS1;Q!s%&1Q11O2S1<!s-&=!s-$!sA$=!sD$6!s+$7Q18!s;-0f0!s4$<!s4&1!sr+!s4$g00;4S1>g00<US1?g00>0S1@g00?KS1Ag00@jS1B!uF%g00B@S1CQ13Q14f;!ts$B^S1DO2Q12Q!vN$C<S1Ef;O1Q1DO2O1O2g00DSS1F!sk%!sc$E!sc&EkS1Gg00FIS1H!sR&FnS1I!sF&HBS1Jf;O1!vW1!t%$f;!vl2:O2f0O2f1O2f2O2f4O2i202p0i214goodi224lazyn20011!s[$120121122i231pi244nice!sG&3!sG'0124i251xi265chain!sH&5!sH$1123126f3!x='5!x=%!wK$!wC+!wi5!w[:Q1>Q1?Q1@Q1AQ!wB'Q!w=+=!vy&!w8%Q1E!s8+O!y#$!w-1!sB$GQ!v|%Q1I!s7%Jf=!vr9=!vr2<!vr5!v\7!vO7f7!v,'9O1O3i271zpB1127f0!ur$!uj+!v;8!v,'2!v,B?!v,4?!v,>?!v,3!s7$Jf?!v,9?!v,2>!v,-3!v1%!v,7f;!uq'=O1O3!ul%!ur,!ul/!u='@!u=4@!u=05!s%$!vB/!v46f0!uf3B!uf3!s7$JfB!uf9B!uf2A!xa%f5!uf,f@!uR'B!{L'!t8$A!t81!t~DF!u%,IfC!td%C!td:!tP&6!t\&3O2fA!tT'C!#69'IVS1K!t?%!tj$2S1LQ1Li281bn01128!s}'pB2128Q!sT+AO1O2!sI-1!sI'i291cpB0129i2:1n!s1$:i2;1l!s1$;i2<1g!s1$<f1f0!x}+301!xz%7!xh$0123!sF93!sFH2123!#80:Q!#8~$!#3X]9!z:49!|Q>9!yi3!s7$Jf9!x'99!yi28!#3X\!#6s71!xw'3O1O3e!vD19f3!t3$!sK4!xh'3!xh==8strategy!wf$=i2>2lv!s2$>i2?1X!s1$?o").
 Qed.
 
 Section ParamsE.

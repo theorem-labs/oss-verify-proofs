@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Zg_defl_pathi2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and module names changed; 427 of its 695 lines of code are new or changed and 437 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_halts_any_exit/GzDA/Br_path.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe DeflateOverlay RefDeflSlow6 RefDeflSafeS.
@@ -14,6 +15,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.P Requi
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzW Require Import DeflGzTrl DeflTop3.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzW Require DeflGzHdr.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzDA Require Import DA_Model DA_Stmt Hf_safe Rl_safe Br_pat Br_cf_s5 Br_cf.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_Br_path () := KReplay.lz_vm "##+DI99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state00C47Corelib4Init5Logic6eq_indC!tOh3GzW9DeflGzHdr;gzhdr_chainI!tJ72eq00!tHw8!tH%stK!tE;1!tEw>!ug-_st".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -63,7 +66,8 @@ Proof. intros s P C. destruct (PATG4_st s P) as [E|[E|E]]; rewrite E in C; discr
 
 (** the kit's gzip header state ([DeflateSafe.gzhdr_st], a chain of put_byte) is GzW's flat one *)
 Lemma gzhdr_st_eq : forall s, gzhdr_st s = DeflGzHdr.gzhdr_st s.
-Proof. intros s. rewrite <- DeflGzHdr.gzhdr_chain_st. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_Br_path ()) [] "##$Cp%1p'2g0000S10g001UQ!s-$21f0O1!s2%3QQ10f!s0$kS11f1O1O3i201dpB0120g005HQ10Q1!s[$O2!s/&g005b!s8$6i211s!sT$1o").
+Qed.
 
 Lemma fwT_gzhdr : forall s, fwT (gzhdr_st s) = fwT s.
 Proof. intros s. rewrite gzhdr_st_eq. reflexivity. Qed.

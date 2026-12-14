@@ -12,7 +12,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Requ
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import InflateStall InflateStallC InflateStallCS HarnessCompress ZApiInstC ZTaintC InflateCallsC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import DeflStrategy.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZApiOkC.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.Z.ZTwoTrips0.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.Z.ZTwoTrips0.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -299,5 +299,5 @@ Lemma u2_two_R : forall dlen src x1 ok, 0 <= dlen <= RZ_MAX -> Prelim.zlength sr
   ZHarnessC.u2_stepP zinstC true (ZHarnessC.u2_x0 zinstC dlen src) = inl x1 -> exists r, ZHarnessC.u2_stepP zinstC ok x1 = inr r.
 Proof.
   intros dlen src x1 ok Hd Hs Hb. unfold RZ_MAX in *.
-  apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5P.Z.ZTwoTrips0.u2_two_trips0; [unfold ZApiC.ZC_UMAX; lia | unfold ZApiC.ZC_UMAX; lia | exact Hb].
+  apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.W5P.Z.ZTwoTrips0.u2_two_trips0; [unfold ZApiC.ZC_UMAX; lia | unfold ZApiC.ZC_UMAX; lia | exact Hb].
 Qed.

@@ -22,11 +22,11 @@
     [GtLenProv] layers (md5 pins in PORT-PINS-tbl.md5). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  ItGTblRev ItGTblGeom ItGTblSortWin ItGTblCover ItGTblRepl ItGTblLeafPos
-  GtLenProv GtUsedBits.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin plain_halts.Spec.PngModel.ItGTblCover plain_halts.Spec.PngModel.ItGTblRepl plain_halts.Spec.PngModel.ItGTblLeafPos
+  plain_halts.Spec.PngModel.GtLenProv plain_halts.Spec.PngModel.GtUsedBits.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

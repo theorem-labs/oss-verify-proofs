@@ -8,11 +8,11 @@
     preservation, all exits), and the ported width/leafpos machinery. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees Inflate InflateFast InflateThy.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  ItGTblRev ItGTblGeom ItGTblSortWin ItGTblCover ItGTblRepl GtTblWidth
-  GtUsedBits ItGSubCover ItGAmb.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.InflateThy.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblSortWin plain_halts.Spec.PngModel.ItGTblCover plain_halts.Spec.PngModel.ItGTblRepl plain_halts.Spec.PngModel.GtTblWidth
+  plain_halts.Spec.PngModel.GtUsedBits asan_agrees.Spec.PngModel.ItGSubCover asan_agrees.Spec.PngModel.ItGAmb.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
   StepReach.
 Import ListNotations.

@@ -14,30 +14,13 @@
    it holds from the start PC. The boundary facts of K1-K3 are the named Definitions at_create_call, at_store_call,
    put_exit. K1 reads the hash constants at 0x102d8 / 0x102f8 / 0x10388 through as_const (AD3j's premise).
 
-   THE CODE (A image; DP = as_depot B = 0x180418, SS = as_store B = 0x170408; disassembly of the packed base's
-   Asan_seg_001.hex, (internal path))
-     0x70ef0 StackDepotPut: a2 := a1 (n); a1 := DP; a3 := a0 (buf); a0 := DP; a1 := buf; a3 := 0; j Put.
-     0x70f10 Put: frame 0x70 at P = sp - 112: ra, s0-s9 at P + 0x68 .. P + 0x18; s0 := 0; s1 := DP; buf at P + 8, n at
-       P + 16; n = 0 or buf = 0 -> return 0 (not taken: tr <> []).
-     0x70f68-0x71000 the hash loop over the n trace words (constants DH_M / DH_M8 / DH_SEED from 0x102d8 / 0x102f8 /
-       0x10388): s3 := h = tfib_dhash tr; s6 := 0xffff; s7 := 0x7fffffff.
-     0x71004 s2 := DP + 4 * (h mod 2^20); lw tab[b1] = 0; s8 := DP + 0x400010 (map1_); s9 := 0; s4 := DP + 0x400008
-       (mu_ = DP + tlm_mu); beqz -> 0x71088.
-     0x7108c jal lock 0x71684 (frame 48 at P - 48): lr.w / sc.w tab[b1] := 0x80000000; returns the old word 0.
-     0x71090 s5 := 0; beq 0, s9 -> 0x710c0: amoadd.w n_uniq_ids (DP + d_nuniq) 0 -> 1; s1 := 1; s7 := 1; a1 := 1 >> 16 = 0;
-       ld map1_[0] = 0 -> 0x71188: a0 := s4; jal Create 0x71714 (ra 0x71190).                                   [K1]
-     0x71190 j 0x710f8: s1 := x + 16 (x = Create's result, node 1); a2 := P + 8; a0 := s1; a1 := 0; a3 := h;
-       jal StackDepotNode::store 0x70c08 (ra 0x71118): frame 32 at N = P - 32 (ra at N + 0x18, s0 at N + 0x10);
-       s0 := x + 16; node.hash := h (sd at x + 16); pack := 0 at N + 8; a0 := SS; a1 := P + 8; a2 := N + 8;
-       jal Store 0x6e8f4 (ra 0x70c34).                                                                        [K2]
-     0x70c34 ld pack (0); node.store_id := a0 (sw at x + 28); pack = 0 -> restore ra, s0; ret to 0x71118:
-       node.link := s5 = 0 (sw at x + 24); fence; a0 := 1; tab[b1] := 1 (the unlock); s0 = 0 -> restore ra, s0-s9;
-       ret (a0 = 1).                                                                                           [K3]
-   Stack below Put's entry sp: Put 112, the lock 48 more (160); the callees' bands are S7's and S1's.
+   The listing of StackDepotPut's and Put's code (THE CODE) is in lib/A/AD3k_code.v.
 
    The walk uses the symbolic runner of AFem.v (the mapped-case Put) with first-use seeds: AFem's Section s lemmas
    assume layout_ok and AFek's sstates carry DF_fixed (NB, SB >= 4096, n_uniq_ids >= 1), false at the first Put, so
    the seeds, the loop state and the frame invariant are rebuilt here; AFem's hash_loop is ported. *)
+(* Modified by Theorem Labs, 2026-12: the listing of StackDepotPut's and Put's code (THE CODE) that the comment above carried moved to lib/A/AD3k_code.v, which this file requires; a line of that comment says where it is. *)
+From OSSVerify.Proofs.libreac.fuzz_knock.lib.A Require AD3k_code.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.

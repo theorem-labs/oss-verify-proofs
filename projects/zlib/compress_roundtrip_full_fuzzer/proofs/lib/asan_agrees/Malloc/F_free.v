@@ -5,7 +5,7 @@ From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge SysStep SFModel Arr ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Malloc Require Import MallocRep F_malloc_free F_malloc_enframe F_mm_syscalls MallocTree MallocBlocks MallocHINV MallocFacts_B.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Malloc.MallocRep asan_agrees.Malloc.F_malloc_free plain_halts.Malloc.F_malloc_enframe plain_halts.Malloc.F_mm_syscalls asan_agrees.Malloc.MallocTree asan_agrees.Malloc.MallocBlocks asan_agrees.Malloc.MallocHINV asan_agrees.Malloc.MallocFacts_B.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc MallocCtrl Monad Prog.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Malloc Require Import MallocKit_B MallocKit_B2 MallocModel_B MallocKit_B3 MallocFacts_Bpres F_ntf F_free_C.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Malloc Require Import F_free_K.

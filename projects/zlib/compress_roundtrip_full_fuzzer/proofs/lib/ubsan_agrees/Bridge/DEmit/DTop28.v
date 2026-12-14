@@ -29,8 +29,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Z Req
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Z Require DeflateState DeflateLz DeflateBlk Deflate DeflateSafe
   RefDeflateRel RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI6 DeflateTaintTop DeflateTaintCall ZTaintC ZApiOkC
   HarnessSmall HarnessCompress ZApiInst ZApiInstC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require ZRepro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require IProbe C2Bound28.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge.DEmit Require Import DEmitIface BrTopDefs BrBlocks BrDeflate.
@@ -54,7 +54,7 @@ Local Strategy opaque [HC.dsC HC.dzC].
 (* 1.  The calls, unfolded once over abstract states                         *)
 (* ------------------------------------------------------------------------- *)
 
-Module RTD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.
+Module RTD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.
 
 Lemma rt_zr_deflate_eq_rt : forall level data t,
   IProbe.rt_entry level data = Some t -> 0 <= zlength data < 2 ^ 60 ->

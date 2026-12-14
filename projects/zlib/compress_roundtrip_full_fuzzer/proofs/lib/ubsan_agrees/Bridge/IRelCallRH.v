@@ -7,7 +7,7 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require Import IRelArr IRelDefl.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge.DEmit Require Import BrDFlush.
 Import ListNotations.
@@ -15,7 +15,7 @@ Local Open Scope Z_scope.
 
 (* [fb14]                     this file is about RT's own huff / rle loop bodies (RD.dh_body / RD.dr_body are RT's),
    whose FLUSH_BLOCK calls are RT's flush_block 0, not the 1.4 twin's; a NEW alias name, so importers keep RD *)
-Module RDr131 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.
+Module RDr131 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.
 
 Lemma rt_fb0_some : forall t bs t', RDr131.flush_block 0 t = (Some bs, t') -> bs = RD.NeedMore.
 Proof.

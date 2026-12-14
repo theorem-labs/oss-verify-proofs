@@ -7,11 +7,11 @@
     - [st_body_strict]: the non-final blocks then a final one decode, strictly, to their bytes in order. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel
-  Require Import Base Checksum Chunk Bits ZBitsOut BwStream Trees Deflate DeflateSpec StoredRt.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import ZRepro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require ZReproL0 G3Stored Gap7Strict.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session M1L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib
+  Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.StoredRt.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZReproL0 plain_halts.G3Stored plain_halts.Gap7Strict.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session ubsan_agrees.J2M1.M1L0Session.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

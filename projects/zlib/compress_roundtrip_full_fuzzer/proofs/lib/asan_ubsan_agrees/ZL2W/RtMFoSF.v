@@ -25,10 +25,10 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require Import InflateState Inflate HarnessFacts.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzI Require Import IRealS.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import MSafeFORt.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import RtLoop DhRt D4dLoop D5Compress2 I3Init I4bRun RtMProg RtMSpec
-  RtMNodes.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop ubsan_agrees.ZL2.DhRt ubsan_agrees.ZL2.D4dLoop ubsan_agrees.ZL2.D5Compress2 asan_ubsan_agrees.ZL2.I3Init asan_ubsan_agrees.ZL2.I4bRun plain_halts.ZL2.RtMProg asan_ubsan_agrees.ZL2.RtMSpec
+  asan_ubsan_agrees.ZL2.RtMNodes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require Import RtMFoC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require DhRt14 D4d14 D4d14Twin RtDeflate14.   (* [14] *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.ZL2.DhRt14 ubsan_agrees.ZL2.D4d14 ubsan_agrees.ZL2.D4d14Twin ubsan_agrees.ZL2.RtDeflate14.   (* [14] *)
 Import ListNotations.
 Local Open Scope Z_scope.
 

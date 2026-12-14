@@ -20,20 +20,36 @@ name: held-content
 # sha256 in .github/held/private-detectors.sha256, and only the private workflow reads them (WHERE
 # THE PRIVATE ROWS RUN, below).
 #
+# THE LEGS. The scan job runs as N legs, each a job on a runner of its own, so that a large change
+# is read within the time of a job. Leg K, from 0, gives the base's scanner `--leg K/N`: leg 0
+# reads the commit messages, and leg K each path whose number P has P % N == K. Each place keeps
+# the number that a scan of the whole change gives it. N is the length of the scan job's matrix.
+# A leg that finds a match stops no other leg. The job `held-content` is the check: it passes only
+# when every leg passed.
+#
+# A BASE WHOSE SCANNER TAKES NO LEGS. GitHub runs the pull request's copy of this file with the
+# base's copy of the scanner, and a scanner from before the legs refuses `--leg`. So each leg first
+# tests whether the base's scanner takes `--leg`, by the fixed test of the step that asks it. When
+# it does not, leg 0 scans the whole change with no `--leg`, and each other leg reads nothing and
+# says so: the check then follows leg 0. A scanner that cannot answer fails the leg; it is never
+# taken for one that takes no legs.
+#
 # THE SELF-TEST IS WHY YOU MAY BELIEVE A GREEN RUN. A scanner that finds nothing and a scanner that
-# cannot find anything print the same word. Every run of this job, before it reads one line of the
-# change, draws one fresh canary per detector from /dev/urandom and requires each detector to find
-# ITS OWN; and it requires every line of .github/held/must-pass-lines.txt -- text this repository
-# already publishes -- to match none of them. Either failure stops the job with exit 2, naming the
+# cannot find anything print the same word. Every scan, before it reads one line of the change,
+# draws one fresh canary per detector from /dev/urandom and requires each detector to find ITS
+# OWN; and it requires every line of .github/held/must-pass-lines.txt -- text this repository
+# already publishes -- to match none of them. Either failure stops the scan with exit 2, naming the
 # detector. The counts are the scanner's second line of output on every run, green or red.
 #
-# WHY pull_request, WITH NO SECRET. A `pull_request` run of a fork's change gets no secret. So this
-# job scans with the patterns of detectors.tsv alone (`--public-only`), and its first line of output
-# says so. This job checks out the BASE commit, sparse, for .github/held/ alone, FETCHES the pull
-# request's head into the object store, and the scanner reads its blobs with `git cat-file`.
-# Nothing from the change is written into the work tree, and no step of this job runs a file the
-# change supplies. But GitHub runs the pull request's own copy of THIS file, so a pull request that
-# edits this file controls its own run.
+# WHY pull_request, WITH NO SECRET. A `pull_request` run of a fork's change gets no secret. So each
+# scan reads the patterns of detectors.tsv alone (`--public-only`), and its first line of output
+# says so. Each leg of the scan job checks out the BASE commit, sparse, for .github/held/ alone,
+# FETCHES the pull request's head into the object store, and the scanner reads its blobs with
+# `git cat-file`. On a pull request each leg takes the base from the merge commit GitHub built for
+# the run: it checks out that commit and moves at once to its first parent, before any step runs a
+# file. Until that move the work tree holds the merge commit's .github/held/, which a change can
+# alter. No step of this workflow runs a file the change supplies. But GitHub runs the pull
+# request's own copy of THIS file, so a pull request that edits this file controls its own run.
 #
 # WHERE THE PRIVATE ROWS RUN. The private rows run in .github/workflows/held-content-private.yml,
 # a workflow that no release carries, and its output is not public. That workflow holds
@@ -54,10 +70,11 @@ name: held-content
 # HOW TO SEE IT FAIL. A check only ever seen passing is indistinguishable from a check that cannot
 # fail. Two ways, neither of which commits or pushes held content anywhere: run this workflow by
 # hand with `demonstrate_a_refusal`, or put the label `prove-it-can-fail` on any pull request. The
-# job then draws one fresh canary per detector of detectors.tsv inside the runner, commits them to
-# the runner's own clone, and scans that range through the SAME code path a pull request takes. It
-# can only turn a run RED: the demonstration step never reports a pass, so no one can use it to get
-# a change past this check. The private workflow plants a canary of every pattern, the private
+# legs then do not run. One job, demonstrate, draws one fresh canary per detector of detectors.tsv
+# inside the runner and commits them to the runner's own clone, on top of the commit it checked
+# out. The base's scanner then reads that one commit alone, by `--commits`, whole, with no `--leg`.
+# It can only turn a run RED: the demonstration step never reports a pass, so no one can use it to
+# get a change past this check. The private workflow plants a canary of every pattern, the private
 # rows too, only when a person runs it by hand. The label does not start a demonstration there.
 on:
   pull_request:
@@ -67,12 +84,15 @@ on:
     inputs:
       demonstrate_a_refusal:
         description: >-
-          Plant one fresh random canary per detector in a commit made inside the runner, scan it
-          through the same code path a pull request takes, and fail.
+          Plant one fresh random canary per detector in a commit made inside the runner, scan that
+          one commit with the base's scanner, and fail.
         type: boolean
         default: false
 
 permissions: {}
+# No job reads or writes the Actions cache, so that no run of a pull request or of a merge group saves an entry that a
+# later run restores (rule 9 of the CI rules of OSSV-276; tools/oft/tests/test_cache_mode.py).
+cache-mode: none
 
 concurrency:
   # One run per pull request or merge group; a push supersedes the run in progress, which is
@@ -90,49 +110,160 @@ jobs:
     # which makes public main the tree that `oft release-tree` cuts from the internal tree, so a
     # workflow that existed only on public main would be DELETED by the next release. So it lands
     # internally too, and this condition keeps it inert there, as pr.yml's own
-    # `github.repository ==` steps do.
-    if: github.repository == 'theorem-labs/oss-verify-proofs'
+    # `github.repository ==` steps do. Each job of this file holds it.
+    # always(): after a leg that failed or was cancelled too, so that the check is red then.
+    if: always() && github.repository == 'theorem-labs/oss-verify-proofs'
+    needs: [scan, demonstrate]
     # A static name, the same as the workflow's `name:`. No workflow and no rule reads this name
     # now: the public repository requires no status check (read on 2026-11-24). It stays as it was,
     # so that the check keeps its name on pull requests.
     name: held-content
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: every leg of the scan passed, and no demonstration ran
+        env:
+          SCAN: ${{ needs.scan.result }}
+          DEMONSTRATION: ${{ needs.demonstrate.result }}
+        run: |
+          set -euo pipefail
+          echo "The legs of the scan: $SCAN. The demonstration: $DEMONSTRATION."
+          if [ "$DEMONSTRATION" != skipped ]; then
+            echo "::error::this run is the demonstration, which is red on purpose"
+            exit 1
+          fi
+          # a failure, a cancel, or no legs at all: a skipped scan read nothing
+          if [ "$SCAN" != success ]; then
+            echo "::error::the legs of the scan did not all pass ($SCAN), so nothing is passed"
+            exit 1
+          fi
+
+  scan:
+    # The condition of the job held-content, and no demonstration: the demonstrate job's condition
+    # negated, so that exactly one of the two jobs runs.
+    if: >-
+      github.repository == 'theorem-labs/oss-verify-proofs'
+      && !((github.event_name == 'workflow_dispatch' && inputs.demonstrate_a_refusal)
+      || contains(github.event.pull_request.labels.*.name, 'prove-it-can-fail'))
+    name: held-content leg ${{ strategy.job-index }}
+    strategy:
+      # a leg that finds a match cancels no other leg, whose hits the log then shows too
+      fail-fast: false
+      matrix:
+        # The legs. This list's length is N, the one place it is written: leg K is the job of index
+        # K (strategy.job-index) of strategy.job-total.
+        leg: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      # the base branch and the head, and the one blob fetch of the blobless checkout below
+      # The checkout, and the base step's compare of a commit with a branch. The checkout keeps no
+      # credential, so each later fetch reads this public repository with no token. The base step
+      # reads the API with the job's token.
       contents: read
-    env:
-      # Whether this run is the demonstration rather than the check: the dispatch input, or the
-      # `prove-it-can-fail` label on the pull request. One place, so the two steps below cannot
-      # disagree and both run or neither.
-      DEMONSTRATE: >-
-        ${{ (github.event_name == 'workflow_dispatch' && inputs.demonstrate_a_refusal)
-        || contains(github.event.pull_request.labels.*.name, 'prove-it-can-fail') }}
+      # the pull request's base branch as it is now, which the base step reads
+      pull-requests: read
     steps:
       - name: the base's copy of the scanner, and nothing of the change
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
-          # The TRUSTED commit for every event, named rather than left to a default. On a merge
-          # group `github.sha` is the GROUP's commit, which CONTAINS the candidate change, so
-          # leaving it to `github.sha` checked out the candidate's own copy of this scanner and
-          # ran it with HELD_CONTENT_RULES in its environment -- a cross-model audit demonstrated
-          # exactly that. `merge_group.base_sha` is the base the group was built on.
-          ref: >-
-            ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha
-            || github.sha }}
+          # The TRUSTED commit, named rather than left to a default. On a merge group `github.sha`
+          # is the GROUP's commit, which CONTAINS the candidate change, so leaving it to
+          # `github.sha` checked out the candidate's own copy of this scanner and ran it with
+          # HELD_CONTENT_RULES in its environment -- a cross-model audit demonstrated exactly that.
+          # `merge_group.base_sha` is the base the group was built on. On a pull request
+          # `github.sha` is the merge commit GitHub built for this run, which holds the change
+          # too, and the next step moves to its first parent, the base, before any step runs a
+          # file. The base is not read from the event: a pull request reopened right after its
+          # base moved is sent the old base.
+          ref: ${{ github.event.merge_group.base_sha || github.sha }}
           # The whole commit graph with no blob: `git merge-base` needs the history, and the
           # scanner fetches only the blobs of the paths the change touched. This repository is
           # about 4 GB of release assets and proofs; a full clone is minutes, this is seconds.
           fetch-depth: 0
           filter: blob:none
+          # every later fetch reads this public repository, which needs no token
+          persist-credentials: false
           sparse-checkout: .github/held
           sparse-checkout-cone-mode: false
+      - name: the base of a pull request, the first parent of its merge commit
+        # As pr.yml's plan job takes the base of a pull request (its step `base`). This step runs no
+        # file of the checkout, and it moves the checkout to the base before any step does.
+        id: base
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # The merge commit's first parent is the base, and its second parent is the head. A
+          # commit names its parents in a blobless clone too.
+          read -r -a parents <<< "$(git cat-file -p HEAD | sed -n 's/^parent //p' | tr '\n' ' ')"
+          [ "${#parents[@]}" = 2 ] || {
+            echo "::error::HEAD has ${#parents[@]} parent(s): not the merge commit GitHub builds for a pull request"; exit 1; }
+          base="${parents[0]}"
+          # The base's files, and nothing of the change, before any step runs a file.
+          git checkout -q --detach "$base"
+          # The base must be in the history of the base branch the pull request names now, as the
+          # API gives it. After the base branch of a pull request is changed, GitHub can keep for a
+          # while a merge commit built on the old base branch, and a re-run checks the same commit.
+          # For a pull request of a stack, GitHub builds the merge commit on the merge commit of
+          # the pull request below: the base branch merged into the branch below it. The compare
+          # then says the base branch is behind, and that merge's first parent must pass the same
+          # rule against the base branch of the pull request below, and so on down the stack.
+          # Python reads each answer of the API. -I: it imports nothing from the work tree.
+          api() { gh api "repos/$GITHUB_REPOSITORY/$1" | python3 -I -c "import json, sys; a = json.load(sys.stdin); print($2)"; }
+          BASE_REF="$(api "pulls/$PR" 'a["base"]["ref"]')"
+          [ -n "$BASE_REF" ] || { echo "::error::the API named no base branch for pull request $PR"; exit 1; }
+          commit="$base" ref="$BASE_REF"
+          while :; do
+            on="$(api "compare/$commit...$ref" 'a["status"], a["merge_base_commit"]["sha"]')"
+            case "$on" in
+              "identical $commit" | "ahead $commit") break ;;
+              "behind "*)
+                tip="${on#behind }"
+                # the commit whole into a variable first, then its parents from it: sed quits at the end of its
+                # headers, and a git still writing into sed's pipe then (a message past the pipe's 64 KiB) would
+                # fail the step with SIGPIPE (141) under pipefail
+                object="$(git cat-file -p "$commit")"
+                below="$(sed -n '/^$/q; s/^parent //p' <<< "$object" | tr '\n' ' ')"
+                read -r -a below <<< "$below"
+                [ "${#below[@]}" = 2 ] && [ "${below[1]}" = "$tip" ] || {
+                  echo "::error::this run's merge commit was built on $base, whose commit $commit holds $ref's tip $tip but is not the merge commit of the pull request below (its parents: ${below[*]}): GitHub had not rebuilt it for the pull request's base when this run started, and a re-run checks the same commit; push, or close and reopen the pull request"
+                  exit 1; }
+                down="$(api "pulls?head=${GITHUB_REPOSITORY%%/*}:$ref&state=open" 'a[0]["base"]["ref"] if a else ""')"
+                [ -n "$down" ] || {
+                  echo "::error::this run's merge commit was built on $base, which holds $ref's tip $tip as a merge, but no open pull request has $ref as its head: push, or close and reopen the pull request"
+                  exit 1; }
+                commit="${below[0]}" ref="$down" ;;
+              *)
+                echo "::error::this run's merge commit was built on $base, which is not on $ref (at $commit: $on): GitHub had not rebuilt it for the pull request's base when this run started, and a re-run checks the same commit; push, or close and reopen the pull request"
+                exit 1 ;;
+            esac
+          done
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "The base is $base, the first parent of the merge commit GitHub built for this run."
+      - name: whether the base's scanner takes --leg
+        # The test: the base's scanner is imported, and not run, and it takes `--leg K/N` when its
+        # records_for_commits has the parameter `leg`. It reads nothing of the change. A scanner
+        # that cannot be imported, or that has no records_for_commits, ends this step red.
+        id: legs
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import importlib.util, inspect
+          spec = importlib.util.spec_from_file_location("hcs", ".github/held/held_content_scan.py")
+          hcs = importlib.util.module_from_spec(spec); spec.loader.exec_module(hcs)
+          legs = "leg" in inspect.signature(hcs.records_for_commits).parameters
+          print("legs=%s" % ("true" if legs else "false"))
+          PY
       - name: the commits to read
         id: range
         env:
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          # the base step's commit
+          PR_BASE: ${{ steps.base.outputs.base }}
           MG_BASE: ${{ github.event.merge_group.base_sha }}
           MG_HEAD: ${{ github.event.merge_group.head_sha }}
         run: |
@@ -161,20 +292,65 @@ jobs:
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "head=$head" >> "$GITHUB_OUTPUT"
           echo "Reading what $base..$head introduces."
-      - name: plant one fresh canary per detector, and require a refusal
-        # Only on an explicit dispatch or the `prove-it-can-fail` label. The canaries are drawn
-        # from /dev/urandom inside this job, committed to the runner's own clone, and pushed
-        # nowhere. The step then runs the SAME scan the next step runs, over a real commit range,
-        # so what a reader sees fail is the code path a pull request takes and not a special one.
-        # It ends red whatever happens, so it can never let a change through.
-        if: ${{ env.DEMONSTRATE == 'true' }}
+      - name: nothing this change adds is held content
         env:
           BASE: ${{ steps.range.outputs.base }}
+          HEAD: ${{ steps.range.outputs.head }}
+          LEGS: ${{ steps.legs.outputs.legs }}
+          K: ${{ strategy.job-index }}
+          N: ${{ strategy.job-total }}
+        run: |
+          set -euo pipefail
+          if [ "$LEGS" = true ]; then
+            python3 .github/held/held_content_scan.py --public-only --leg "$K/$N" --commits "$BASE" "$HEAD"
+          elif [ "$K" = 0 ]; then
+            echo "The base's scanner takes no --leg, so leg 0 scans the whole change."
+            python3 .github/held/held_content_scan.py --public-only --commits "$BASE" "$HEAD"
+          else
+            echo "The base's scanner takes no --leg, so leg 0 scans the whole change, and leg $K reads nothing."
+          fi
+
+  demonstrate:
+    # The condition of the job held-content, and a demonstration (HOW TO SEE IT FAIL, above): the
+    # dispatch input, or the `prove-it-can-fail` label on the pull request.
+    if: >-
+      github.repository == 'theorem-labs/oss-verify-proofs'
+      && ((github.event_name == 'workflow_dispatch' && inputs.demonstrate_a_refusal)
+      || contains(github.event.pull_request.labels.*.name, 'prove-it-can-fail'))
+    name: held-content demonstration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # the checkout alone: it keeps no credential, and no later step fetches
+      contents: read
+    steps:
+      # the scan job's checkout but for its ref; the plant step names the commit it checked out
+      - name: the base's copy of the scanner, and nothing of the change
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          # The demonstration scans only the commit it plants on top of this checkout, and it can
+          # only end red. It needs the base's scanner and nothing of the change: on a pull request the
+          # tip of the base branch, by name, and on a run by hand github.sha. The event's base commit
+          # is not read.
+          ref: ${{ github.base_ref || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          # the scan reads only the commit planted in this clone, and this job pushes nothing
+          persist-credentials: false
+          sparse-checkout: .github/held
+          sparse-checkout-cone-mode: false
+      - name: plant one fresh canary per detector, and require a refusal
+        # The canaries are drawn from /dev/urandom inside this job, committed to the runner's own
+        # clone on top of the commit it checked out, and pushed nowhere. The step names that
+        # commit before it plants, so the base's scanner reads the one planted commit alone, by
+        # --commits, whole, with no --leg. It ends red whatever happens, so it can never let a
+        # change through.
         run: |
           set -uo pipefail
+          base=$(git rev-parse HEAD)
           git config user.email held-content@invalid
           git config user.name 'held-content demonstration'
-          python3 - <<'PY' > /tmp/planted.txt
+          python3 - <<'PY' > "$RUNNER_TEMP/planted.txt"
           import importlib.util, sys
           spec = importlib.util.spec_from_file_location("hcs", ".github/held/held_content_scan.py")
           hcs = importlib.util.module_from_spec(spec); spec.loader.exec_module(hcs)
@@ -186,19 +362,13 @@ jobs:
               out.write(hcs.draw_canary(d.canary, draw) + b"\n")
           PY
           mkdir -p .github/held/demonstration
-          mv /tmp/planted.txt .github/held/demonstration/planted.txt
+          mv "$RUNNER_TEMP/planted.txt" .github/held/demonstration/planted.txt
           git add -f .github/held/demonstration/planted.txt
           git commit -q -m 'held-content: a planted canary per detector, for this demonstration only'
           head=$(git rev-parse HEAD)
           status=0
-          python3 .github/held/held_content_scan.py --public-only --commits "$BASE" "$head" || status=$?
+          python3 .github/held/held_content_scan.py --public-only --commits "$base" "$head" || status=$?
           echo "The scan of the planted commit exited $status (3 is a refusal)."
           [ "$status" = 3 ] || { echo "::error::the planted canaries were NOT refused"; exit 1; }
           echo "::error::demonstration: the check refused the planted canaries, as it must. This run is red on purpose."
           exit 1
-      - name: nothing this change adds is held content
-        if: ${{ env.DEMONSTRATE != 'true' }}
-        env:
-          BASE: ${{ steps.range.outputs.base }}
-          HEAD: ${{ steps.range.outputs.head }}
-        run: python3 .github/held/held_content_scan.py --public-only --commits "$BASE" "$HEAD"

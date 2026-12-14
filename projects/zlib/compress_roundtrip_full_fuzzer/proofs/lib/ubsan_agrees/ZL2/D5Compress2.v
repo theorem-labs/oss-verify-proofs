@@ -13,17 +13,17 @@
     the harness's settings. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Base Chunk Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require ZRepro.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require Import J1Frame RtLoop RtGlueIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require D4dRank D4dStored D4dCall D4dRoom3.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require M1Start.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZRepro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.J1Frame plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.D4dRank plain_halts.ZL2.D4dStored ubsan_agrees.ZL2.D4dCall ubsan_agrees.ZL2.D4dRoom3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.J2M1.M1Start.
 Import ListNotations.
 Local Open Scope Z_scope.
 
-Module PB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Base.
-Module PD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.
-Module ZR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZRepro.
+Module PB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Base.
+Module PD := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.
+Module ZR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.
 
 Definition rt_compress2 (X : list Z) (bound level : Z) : Z * list Z :=
   match PD.defl_new level 8 15 8 ZR.ZR_STRATEGY with
@@ -72,7 +72,7 @@ Proof.
   | match ?d with Some _ => _ | None => _ end = _ => destruct d as [g|] eqn:Eg; [|discriminate EN]
   end.
   injection EN as <-.
-  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1.M1Start.m1_init2 level 15 ZR.ZR_STRATEGY g (or_introl eq_refl) Eg)
+  destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.J2M1.M1Start.m1_init2 level 15 ZR.ZR_STRATEGY g (or_introl eq_refl) Eg)
     as (-> & _ & _).
   match type of E with
   | context [PD.deflate PB.Z_FINISH ?s] => set (s1 := s) in E
@@ -83,10 +83,10 @@ Proof.
     destruct (Z.eqb_spec code PB.Z_OK) as [_|N2]; [discriminate E|].
     injection E as E1 _. exfalso. apply N2. rewrite E1. reflexivity. }
   subst c.
-  assert (RK : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dRank.rkI s1).
-  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dRank.rkI. subst s1. cbn. lia. }
+  assert (RK : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D4dRank.rkI s1).
+  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D4dRank.rkI. subst s1. cbn. lia. }
   assert (GWs : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dCall.GW s1).
-  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dCall.GW, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dStored.SV.
+  { unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2.D4dCall.GW, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.D4dStored.SV.
     subst s1. cbn. repeat split; vm_compute; intros HH; discriminate HH. }
   assert (A1 : PD.zs_availout (PD.d_strm s1) = b) by (subst s1; reflexivity).
   assert (O1 : PD.zs_out (PD.d_strm s1) = []) by (subst s1; reflexivity).

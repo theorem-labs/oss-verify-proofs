@@ -10,7 +10,7 @@
     refusals.  native_compute is the trusted evaluator (oracle role).
         scaffolding (g6-bound lane,           ). *)
 
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import EnoughDP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP.
 From Stdlib Require Import ZArith.
 Unset Lia Cache.
 Unset Nia Cache.
@@ -23,12 +23,12 @@ Local Open Scope Z_scope.
    NATIVEcast check IS the native evaluation). *)
 
 (* SPLIT by                              the cells live one per file. *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Export
-  EnoughRun_30_6_8.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Export
-  EnoughRun_30_6_15.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Export
-  EnoughRun_286_9_12.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export
+  plain_halts.EnoughRun_30_6_8.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export
+  plain_halts.EnoughRun_30_6_15.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export
+  plain_halts.EnoughRun_286_9_12.
 Require Export
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.UB.EnoughRun_286_9_15.
 Unset Lia Cache.

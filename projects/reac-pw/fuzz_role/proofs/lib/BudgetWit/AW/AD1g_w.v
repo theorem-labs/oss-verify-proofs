@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-10: copied from proofs/libreac/fuzz_identity/lib/A/AD1g.v (donor image sha256 c954b804786c), with its module paths changed and its addresses moved to reac-pw/fuzz_role's ASan build. *)
 (* Modified by Theorem Labs, 2026-11: made from A/AD1g.v for the ASan run at the 16 GiB limit (lib/BudgetWit/AW), with the modules it imports from that set renamed to their twins (suffix _w). *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the start-up hand-off states computed in the build per CONFIG_RSEQ flag; the CONFIG_RSEQ flag and the auxv; the launch's ProcInput (kernel build, exec file name, SIGPIPE disposition) and entry). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* Theorem Labs, 2026-11: cut to the declarations the usage path at 16 GiB uses. *)
 From OSSVerify.Proofs.reac_pw.fuzz_role.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -33,7 +34,7 @@ Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(true).
 Open Scope Z_scope.
 Definition epg (v : nat) : expr := EMd M_MUL (ELit 4096) (EVar v).
 (* 727298f3: the variable numbers below are the run's own, read from this unit's probe of the ASan start-up run
-   (a farm round, ZZRD_* hand-off 0, notes/probe-reac-pw__fuzz_role.md round P3): the 16 GiB twin's
+   (a build-cluster round, ZZRD_* hand-off 0, notes/probe-reac-pw__fuzz_role.md round P3): the 16 GiB twin's
    start-up plan, renumbering, join and hand-offs read the same there (ZZROLE2W_...), and its own hand-off states are
    printed by the probe BudgetWit/AW/ZZ_roledrvW.v in the round that first builds this file. *)
 Definition eP : expr := epg 259.

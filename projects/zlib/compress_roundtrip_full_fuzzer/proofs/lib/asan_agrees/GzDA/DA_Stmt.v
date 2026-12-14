@@ -28,12 +28,12 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_defl_iface Z_slow_kit
-  Z_defl_model Z_defl_kit Z_defl_path Z_defl_arms Zg_defl_iface Zg_defl_iface2 Zg_defl_path Zg_defl_path2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_kit plain_halts.P.Z_dview asan_agrees.P.Z_drep asan_agrees.P.Z_dkit asan_agrees.P.Z_trees_iface asan_agrees.P.Z_defl_iface asan_agrees.P.Z_slow_kit
+  plain_halts.P.Z_defl_model asan_agrees.P.Z_defl_kit asan_agrees.P.Z_defl_path asan_agrees.P.Z_defl_arms asan_agrees.P.Zg_defl_iface asan_agrees.P.Zg_defl_iface2 asan_agrees.P.Zg_defl_path asan_agrees.P.Zg_defl_path2.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate SendModel
   FillWinModel RefDeflFast6 RefDeflSlow6 RefDeflSafeS DeflateSafe.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzW Require Import DeflGzHdr DeflDisp3 DeflGzTrl DeflTop3.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.GzDA Require Import DA_Model.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.DA_Model.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.

@@ -15,10 +15,10 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import Base Chunk ZBitsOut Trees Deflate DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require RtParamsFacts RtParamsBs RtParamsBsD RtParamsIns RtParamsInsD RtParamsPl
-  RtParamsLf SwArmPre.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require D4d14 D4d14Twin RtDeflate14 D4dRank D4dCall D4dTot D4dTot3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtParamsFacts plain_halts.RtParamsBs plain_halts.RtParamsBsD plain_halts.RtParamsIns plain_halts.RtParamsInsD plain_halts.RtParamsPl
+  plain_halts.RtParamsLf plain_halts.SwArmPre.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.ZL2.D4d14 asan_agrees.ZL2.D4d14Twin asan_agrees.ZL2.RtDeflate14 plain_halts.ZL2.D4dRank asan_agrees.ZL2.D4dCall plain_halts.ZL2.D4dTot asan_agrees.ZL2.D4dTot3.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J Require Import DShiftStmt DShiftA DShiftB DShiftC DShiftD.
 Import ListNotations.
 Unset Lia Cache.

@@ -5,14 +5,14 @@
    - dispatch at the class runs deflate_huff / deflate_rle;
    - the calls, from M1HuffCalls / M1RleCalls. *)
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import
-  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwEv SwStep SwDrain
-  ZRTreeState ZREvSnap DfArm RtSession DhPre DhStep DrFill DrPre SwLit.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import
-  M1Session M1Frame M1End M1ClsHR M1Kit M1HuffCalls M1RleCalls.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.DfArm plain_halts.RtSession plain_halts.DhPre plain_halts.DhStep plain_halts.DrFill plain_halts.DrPre plain_halts.SwLit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M1.M1Session ubsan_agrees.J2M1.M1Frame ubsan_agrees.J2M1.M1End plain_halts.J2M1.M1ClsHR ubsan_agrees.J2M1.M1Kit plain_halts.J2M1.M1HuffCalls plain_halts.J2M1.M1RleCalls.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

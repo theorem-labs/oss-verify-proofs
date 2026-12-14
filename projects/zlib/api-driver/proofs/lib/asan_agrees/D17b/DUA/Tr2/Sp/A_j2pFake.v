@@ -5,6 +5,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import MState 
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import AsanCtrl AsanEmbed.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.AsanW Require AImg ABase ALayout FsKit AFake_iface.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import A_j2pBase A_j2pStk A_j2pImg A_j2pKb A_j2pSym A_j2pRep2 A_j2pLay.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pFake () := KReplay.lz_vm "##3|K47Corelib4Init5Logic2eq01I!s@+7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3mulK!sa?2!sD=8positive!sKI3!u329Datatypes3nat!sj/!sE7!uW-!uq20I!s_;4bool!us-5!ur$8PeanoNat3Nat3eqb!v;=divC45stdpp9bitvector;definitions;bv_unsigned!ve>N02C4ELinuxProcessSemantics?!s<23Run5en_sp!te<6moduloC<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp9A_j2pBase:jV_top_idx!s~p2jV!svc5AsanW5ABase4al_VK!swn7alayout01K!y\A1C!tDq_fake!w1rL!tri7AL!v2$7al_dtls".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -36,9 +38,11 @@ Section JFAKE.
   Ltac jconj := repeat (match goal with |- _ /\ _ => split end).
 
   Lemma j_fake_eq : ABase.al_fake LL = 4096 * V 377%nat.
-  Proof. unfold ABase.al_fake, jL. cbn [ABase.al_V]. unfold jV. cbn [Nat.eqb]. reflexivity. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_A_j2pFake ()) [] "##Tup%1g0000g000JS1!s-$hS11g001ES12g001cS13Q!s%Cg002HO1!s$%S14!s,%5!s8'!s5%6O1S17p,1Vg002mS18Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Fg003LS19!#4>0:!s5/!s$~!s$LS1;!sC?<!sC=!s$~!s$~!s$;S1=O1S1>O1S1?!sI;@O1S1AO1S1B!s;,CO1S1DO1S1E!s^;FO1S1GO1S1!#:O,I!sT9!sC%J!sC=!s$qS1K!sC?L!sC=!s$uS1MO1S1NO2S1OO2g003kS1PQ10Q11Q17g004ES1QQ10g004eS1R!}OV!s%IM!t}E!s$;S1SQ19!u6$5ES1Tg005bg006LQ15O1g006jp,2enO1O2S1UQ12!#@f,6!sm,VO2Q!ud$Q1RQ1SQ1:O2Q!sv$7\Q1UQ!sG%2Q14O1!sQ3<O2p,1VQ1;O1!s@1@!s@'=!s@3A!s@'>!s@3B!s@'?!s@3F!s@'C!s@3G!s@'D!s@3H!s@'E!s@3J!s@'I!s@3L!s@'K!s@3SO2Q1N!s:18!s%~!s%~!s%YSO1!s$~1S1WO1S1X!sPGY!sEAZ!x3'W!x338Q1ZO1S1[!sH'X!sH6!s%S[!t\?!tb'\!t@'Y!t@f!s%~!s%~!s%,\!vPE!s$~!s$I2!#O4%8<O1!x$%SO1n010!s#$2000!s4/1!s4~!s4~!s40001O2Q1OO3eQ!#;U09TS1]Q1U!u~'3!sN::dg00<5Q!sS+O2g00=Kp,1UO3Q1SO2!s`1g00=kg00??!sW&!sP%O1!sK%o").
+Qed.
   Lemma j_dtls_eq : ALayout.al_dtls LL = 4096 * V 310%nat.
-  Proof. unfold ALayout.al_dtls, jL. cbn [ABase.al_V]. unfold jV. cbn [Nat.eqb]. reflexivity. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_A_j2pFake ()) [] "##Tup%1g0000g000JS1!s-$hS11g001ES12g001cS13Q!s%Cg002HO1!s$%S14!s,%5!s8'!s5%6O1S17p,1Vg002mS18Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%3g003LS19!}}1:!s5/!s$~!s$LS1;!sC?<!sC=!s$~!s$~!s$;S1=O1S1>O1S1?!sI;@O1S1AO1S1B!s;,CO1S1DO1S1E!s^;FO1S1GO1S1!#86,I!sT9!sC%J!sC=!s$qS1KO1S1LO2S1MO2g003kS1NQ10Q11Q17g004ES1OQ10g004eS1P!{jLK!tE?QQ19!t>$5ES1Rg005bg006LQ15O1g006jp,2enO1O2S1SQ12!#;y,6!sm,TO2Q!tl$Q1PQ1QQ1:O2Q!sv$7\Q1SQ!sG%2Q14O1!sQ3<O2p,1VQ1;O1!s@1@!s@'=!s@3A!s@'>!s@3B!s@'?!s@3F!s@'C!s@3G!s@'D!s@3H!s@'E!s@3J!s@'I!s@3QO2Q1L!s:18!s%~!s%~!s%eQ!z;=!s$uS1U!sKE!s$;S1V!xA'U!xA38!s%~!s%~!s%YV!vJE!s$_S1WO1S1X!sPGY!sEAZ!ww'W!ww6ZO1S1[!sH'X!xAf[!t\?!tb'\!t@'Y!y[~!y[~!y[j!s%%\!vPE!s$~!s$I2!#O4%8<O1!x$%QO1n010!s#$2000!s4/1!s4~!s4~!s40001O2Q1MO3eQ!#?J09TS1]Q1S!u~'3!sN::dg00<5Q!sS+O2g00=Kp,1UO3Q1QO2!s`1g00@Og00??!sW&!sP%O1!sK%o").
+Qed.
   Lemma j_t_eq : ABase.al_t LL = 4096 * V 227%nat.
   Proof. unfold ABase.al_t, jL. cbn [ABase.al_V]. unfold jV. cbn [Nat.eqb]. reflexivity. Qed.
 

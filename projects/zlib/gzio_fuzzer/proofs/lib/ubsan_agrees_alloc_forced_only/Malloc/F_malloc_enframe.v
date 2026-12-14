@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/F_malloc_enframe.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -11,6 +12,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Re
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Malloc Require Import MallocRep F_malloc_free F_malloc_fast.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_F_malloc_enframe () := KReplay.lz_vm "##/JC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only6M!s9$7CeilWinAceil_window_holds!t6y;!t6-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C:!v-o@F_m!sB%enframe<WithCeiling07fold_fn!tB~!tB44zseqK!uy?1!sD@2!sD=8positive!sKI3".
 Open Scope bv_scope.
 Open Scope Z_scope.
 
@@ -61,7 +64,8 @@ Definition fold_fn1 (s off : Z) : bool :=
 Definition fold_fn (s : Z) : bool := forallb (fold_fn1 s) (zseq 0 256).
 
 Lemma fold_check_true : forallb fold_fn (zseq 0 128) = true.
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__). vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_malloc_enframe ()) [] "##$~p%1p'2g0000p,4CE__O1g001X!s4/3:g003TS10g0044S11O2g004TQ!s8%ng005Jg005hg007\g009Mg009kg00:IS12Q!s%4g00:nO1!s$22O3Q11O3di20<CEIL_RANGE__pB2120o").
+Qed.
 
 Lemma forallb_zseq (f : Z -> bool) a n x : forallb f (zseq a n) = true -> 0 <= a -> a <= x < a + n -> f x = true.
 Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).

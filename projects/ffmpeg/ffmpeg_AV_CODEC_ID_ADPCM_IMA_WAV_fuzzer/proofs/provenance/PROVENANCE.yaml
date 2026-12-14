@@ -155,6 +155,12 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of the fuzz target zlib/checksum_fuzzer (projects/zlib/checksum_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/) and cgif/cgif_rgb_fuzzer
+    (projects/cgif/cgif_rgb_fuzzer/proofs/)'
 licence:
   components:
   - component: FFmpeg (libavcodec, libavutil, libswresample, and the harness tools/target_enc_fuzzer.c)

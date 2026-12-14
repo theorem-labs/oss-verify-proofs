@@ -9,7 +9,7 @@
     handle is the list of its deflate calls; minigzip's file is that session's output (Mg3.MgWSess). NEW. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Deflate DeflateSafe.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzW Require Import DInstance.
 Import ListNotations.
 Open Scope Z_scope.

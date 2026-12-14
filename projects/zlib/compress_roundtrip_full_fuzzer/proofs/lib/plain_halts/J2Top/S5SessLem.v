@@ -10,9 +10,9 @@
     TRUST BOUNDARY: pure Gallina, image-INDEPENDENT. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Deflate DeflateSafe RefDeflSafeI1
-  RefDeflSafeI2 RefDeflSafeI3 RefDeflSafeI4 RefDeflSafeI6 RefDeflSafeL0 RefDeflSafeL2 RefDeflSafeL3 RefDeflSafeL4
-  RefDeflSafeL5.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe asan_agrees.Z.RefDeflSafeI1
+  asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI3 asan_agrees.Z.RefDeflSafeI4 plain_halts.Z.RefDeflSafeI6 asan_agrees.Z.RefDeflSafeL0 asan_agrees.Z.RefDeflSafeL2 asan_agrees.Z.RefDeflSafeL3 asan_agrees.Z.RefDeflSafeL4
+  asan_agrees.Z.RefDeflSafeL5.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzW Require Import DInstance.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Mg3 Require Import MgS5Sess.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Chunk.

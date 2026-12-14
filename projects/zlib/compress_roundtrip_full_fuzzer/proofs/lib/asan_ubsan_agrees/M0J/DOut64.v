@@ -14,7 +14,7 @@
     DH_LEN_P is RtGlueIface r9's DH_LEN word for word, so the last conjunct is the same proposition. *)
 
 From Stdlib Require Import ZArith List.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2 Require Import RtLoop RtGlueIface DhRt DhRt14 DhTop.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface ubsan_agrees.ZL2.DhRt ubsan_agrees.ZL2.DhRt14 ubsan_agrees.ZL2.DhTop.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.DOutLen14.
 Local Open Scope Z_scope.
 

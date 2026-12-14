@@ -44,6 +44,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2 Require Impor
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.DU.Sp Require Import USpTac.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2 Require Import ArmStmtP.   (* pws *)
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.DP.Tr2.Sp Require Import P_u16_u64.   (* obyte, u16_fun (     ,       ) *)
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_P_A04_head () := KReplay.lz_vm "##/$K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C<9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees4D17b2DP3Tr22Pf:P_A04_head:checkFrom4C!tA13Nat;of_num_uint!u$26Number4uint01!sC27Decimal!sD%3!sD@8!sD@5!sD@:!sD@6!sD@!u&-7!uB%s7BinNums1Z01!w,rf16385_chk!tE@2!sD=8positive!sKI3!sKG1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -154,10 +156,14 @@ Definition f16385 (z : Z) : Z :=
        18446744073709551615)
     65535.
 Definition f16385_chk (x : Z) : bool := Z.eqb (f16385 x) (x mod 16385).
-Lemma f16385_c0 : checkFrom4 16384 0 f16385_chk = true. Proof. vm_compute. reflexivity. Qed.
-Lemma f16385_c1 : checkFrom4 16384 16384 f16385_chk = true. Proof. vm_compute. reflexivity. Qed.
-Lemma f16385_c2 : checkFrom4 16384 32768 f16385_chk = true. Proof. vm_compute. reflexivity. Qed.
-Lemma f16385_c3 : checkFrom4 16384 49152 f16385_chk = true. Proof. vm_compute. reflexivity. Qed.
+Lemma f16385_c0 : checkFrom4 16384 0 f16385_chk = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A04_head ()) [] "##$?p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003=g003\g0049g004Wg0055g005Sg0061g006OO1!s$/g006mg007KO3Q11O3do").
+Qed.
+Lemma f16385_c1 : checkFrom4 16384 16384 f16385_chk = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A04_head ()) [] "##%9p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003=g003\g0049g004Wg0055g005Sg0061g006OO1!s$/g008dg009BS12Q!s%Ig009g!sm1!s$3g007KO3Q11O3do").
+Qed.
+Lemma f16385_c2 : checkFrom4 16384 32768 f16385_chk = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A04_head ()) [] "##%>p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003=g003\g0049g004Wg0055g005Sg0061g006OO1!s$/g008dg009BS12Q!s%Lg009g!sp1!s$5g007KO3Q11O3do").
+Qed.
+Lemma f16385_c3 : checkFrom4 16384 49152 f16385_chk = true. Proof. ltac2:(KReplay.run1z (kr_t_P_A04_head ()) [] "##%@p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003=g003\g0049g004Wg0055g005Sg0061g006OO1!s$/g008dg009BS12Q!s%Ig00:Lg009g!sr1!s$5g007KO3Q11O3do").
+Qed.
 Lemma f16385_ok : forall u, 0 <= u < 65536 -> f16385 u = u mod 16385.
 Proof.
   intros u U. apply Z.eqb_eq. change (f16385_chk u = true).

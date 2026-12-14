@@ -176,3 +176,14 @@ proofs:
     target from libreac/fuzz_boxreg''s lib/A/AB01r.v, and lib/AU/YB01r.v from its lib/B/AB01r.v. lib/A/AB01rb.v, AB01r0.v and AB01r1.v hold the definitions and the computations of lib/A/AB01r.v.
     lib/AU/YB01rb.v, YB01r0.v and YB01r1.v hold those of lib/AU/YB01r.v. lib/BudgetWit/AW/AB01rb_w.v, AB01r0_w.v and
     AB01r1_w.v hold those of lib/BudgetWit/AW/AB01r_w.v.'
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
+    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), libreac/fuzz_boxreg
+    (projects/libreac/fuzz_boxreg/proofs/), libreac/fuzz_ctrl (projects/libreac/fuzz_ctrl/proofs/),
+    libreac/fuzz_decode (projects/libreac/fuzz_decode/proofs/), openssl/ct (projects/openssl/ct/proofs/) and
+    varnish/esi_parse_fuzzer (projects/varnish/esi_parse_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/), cgif/cgif_rgb_fuzzer
+    (projects/cgif/cgif_rgb_fuzzer/proofs/), jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/) and
+    libreac/fuzz_grant (projects/libreac/fuzz_grant/proofs/)'

@@ -20,6 +20,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Impor
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Gz Require Import GzDefs GzOps GzRead GzRel GzFrame GzContracts.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzR Require Import GzReadContracts.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_UngModel () := KReplay.lz_vm "##HlI47Corelib7Numbers7BinNums1Z00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libCasan_halts_any_exit2Gz6GzDefs4gzst00C!t9+4Init5Logic3notI!s?72eq00C!tNh6x_have!ssi3g_xK!vS?1C56Stdlib6ZArith6BinInt1Z3mul!uHjg_size!tV@2!sD=8positive!sKI3!wMlnext!xu86eq_sym!xx29Datatypes4bool00!vy=eqbK!scA2!y}83and!s~>7eqb_neq!u'<ind!u'=prod00!sF<6option!{Md5GzOps4gretK!tZA1K!tZC1!xZi8set_past!sui7!su$os!xn=sub!t9i5x!t7$!u|mout!tiklset!wgj6b_data!tgjg_out!wc<4land!#3oF!uRj9set_xnext!x5n!#98e!}^%5gbindC!}?;3or!yEkg_err!sri4Z_OK!sqi;Z_BUF_ERROR!voh8gz_erro!uaj<Z_DATA!to%!#8&<list!#@/j;msg_no_room!#=j?!#<xi4lpu!|&j4lsub!#7=<addC:!t6]4GzRU8UngModel5!s+$4ug_i!s{s5ug_sl!#=|78!#=|$_rK!sD72eq01!t\s7un_push".
 Local Open Scope Z_scope.
 
 (* ------------------------------------------------------------------------- *)
@@ -159,10 +161,7 @@ Definition ug_sl (g : G) : G :=
 Lemma un_push_s : forall c g, x_have (g_x g) <> 0 -> x_have (g_x g) <> g_size g * 2 -> x_next (g_x g) = 0 ->
   un_push c g = ret (Some (ug_i c (ug_sl g)), c).
 Proof.
-  intros c g H1 H2 H3. unfold un_push. cbv zeta.
-  replace (x_have (g_x g) =? 0) with false by (symmetry; apply Z.eqb_neq; exact H1).
-  replace (x_have (g_x g) =? g_size g * 2) with false by (symmetry; apply Z.eqb_neq; exact H2).
-  rewrite H3. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_UngModel ()) [] "##Z,p%1p%2p'2g0000S10g000Np,3ptrp,2DSp,2ISO3S11g001[S12g0024S13Q!sS$2NS14g003[S15!s^3f0O4O1g004eS16O3O1Q12Q!sa$Q14Q!sW61!sW&5CS17g005`S18!sL7g006mS19g007Kg0080S1:O1O1S1;O2!t9%!tq&8US1<!t;72O4O1Q16O3g009bS1=g00:>S1>g00:^S1?!tt:3O4S1@O1S1AQ16O2S1Bg00;;S1C!uQ$0g00;[!tO$>Q1?f1f0O2Q1CO3!uv+f2f1O3O1S1DpB1000!s@,1f0!u6+!se$2f1!se&!sQ%S1EQ1D!sF,3f2!sF0g00<6!tC%f0n20010!s#$12!s-%0i201ypB0120i211x!s1$1S1F!u4%Q1EpB1120!s+$1S1Gf!wv;4O4O1S1HQ16f3O3i221HpB2122O4!to'CQ1B!w%$<WS1I!s9'>Q13p,1Mg00=3g00=SQ1!x,$JQ10O2S1KO1S1L!sO$Lf0g00>5S1Mp,1M!tT3p,3opsQ1Kg00??S1NQ!sk$g00?_S1OQ!zz$@AS1P!s`3Q16g00APS1Q!sA3g00B^S1Rg00C;S1S!ut75O4S1TO1Q19Q!z<$2g00DGS1U!st6EVS1Vg00FbS1W!sF%g00GoS1X!t#7O2S1YQ1RQ17Q!{i65O4Q1;O2S1Z!tL,S1[g00I;S1\f6Q!|'$IYS1]Q!s%6!|;$!s$/S1^O2S1_!wq$J>S1`!vL5[g00KNS1a!sA5!tR%f5O!s$,2f6O4O7!x1%Q!|\&TO1S1bQ1ZO2S1cg00L]S1d!xE?1Q1KQ1>p,1M!y9&eg00MhS1fQ1?g00NES1g!wc9hg00OQS1iO2!tO$hg00P\S1jO2!ws$QnS1k!tK=f5g00S<S1lQ1Og00TOQ10O1g00ToO2S1mO8Q!zRA1f5O7n!}8'!}7$!uH$!{/AQ!{&'Q!z}$f0!t{$VA!w}%4O7i232g'!}n$3S1nO9!sxRQ!{r8Q!{m5!z@$!{c7!xD$1!vs$<!xD&oQ16O2Q!yO7RQ1ZQ1bO2S1pQ!|,8V_S1qQ1YQ1pg00WjS1r!s4$6Q1bO3O3!yp%f5!vj-100S1sO4S1t!}:/!t-6Q1VQ!}''Q!|~5Q1sO4O2!tu$<Q!st1S1uQ1_O3!uM8uQ!{q5g00Y5S1vQ1b!tb/s!|#5!uA01!s41!x>Rg00YRS1wf6g00ZgS1xf5O1O2!t9'S1yO3i241b!yJ$4Q1=!#93$Q1H!#3h94!#3h%O2S1zQ1CQ1FQ!#8X$bQ1Zf3O3!#875zO3Q!#820Q!#7j+Q!~FHQ1eQ!~8$Q!~366O4S1{Q!~-+{Q!~%%Q!}|@6Q1lQ!}cH6!}c5!|k~!|kJ5!u}9|!#@K$!}#<!xD86!xD&Q14Q1|O1S1}O2S1~!|C8q!|C?!yo$2S20Q1~Q1rQ20!u[$}!}c$6O5O5S21f6!}f222O4S23!}fb22!}f-!st1S24Q1\f7Q1^O2S25!}p924!}p6Q1vQ1}!sq/6Q22!}n07!}n5!y3Twf7Q1xf6!}V&!sy$S27O3!}Q%g00\=!sU$6!s+$!|P%!z?~!z?@f0!yz%!x978O4S29!x9c8!x9/!st0S2:Q!x/<:!x/726Q28!ww5Q27O3i251z!w%$5g00\[!vu$yO2Q1of2O6Q1cf0O6!#5&$!#5o&6O2!s;/!#4{+Q1B!wZ~!wZ$@!vwaf3!}U%;!~j=3!#Dr&2<!w;/=Q1\f4!|N&>!wE:=Q!#D3=3!wI04!#D31AQ2<O2!#8[e3O4S2?!#8['2?!#8[G3!#8[K3!#8[~!#8[Z@!#8D@2<Q1AO2S2@!#7x92;Q2@Q1rQ2;!tV$AO3O3!wx%f3!~@3AO4S2B!~@cA!~@/!st0S2CQ!yy<C!#7I:A!t]-2A!z&5!#B6mQ1wf4Q1xf3!#7T%!t/$S2DO3e!~n%g00]5f4f3O2Q!s=$i262H!#7r$6i272H2!s2$7i282H1!s2$8i291g!s1$9i2:1c!s1$:o").
 Qed.
 
 End Model.

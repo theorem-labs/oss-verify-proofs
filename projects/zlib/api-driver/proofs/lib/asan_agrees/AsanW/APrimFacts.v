@@ -8,6 +8,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import ZBridge
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.AsanW Require Import AModelFacts.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_APrimFacts () := KReplay.lz_vm "##+TK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees5AsanW:APrimFacts7CANSEC1=forallb_range!t$o8class_ok!u_,7Numbers7BinNums1Z02!sD=8positive03C56Stdlib6ZArith6BinInt1Z6to_nat!sF<3add!sC=sub!tMG2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.
@@ -96,7 +98,8 @@ Definition class_ok (s : Z) : bool :=
   && (implb (s <=? 512) (c =? Z.shiftr (s + 31) 5)) && (implb (512 <? s) (17 <=? c)).
 
 Lemma class_ok_all : forallb_range class_ok 1 (Z.to_nat (65536 - 1 + 1)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_APrimFacts ()) [] "##%@p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003>g004SS12g0051S13O1g005Vg0066g006SQ!sB$70S14Q!s%Q3O1!s$CQ12!sN%2!s0,O1O3Q11O3do").
+Qed.
 
 Lemma class_facts : forall s, 1 <= s <= 65536 ->
   let c := class_id s in let S := size_of_class c in

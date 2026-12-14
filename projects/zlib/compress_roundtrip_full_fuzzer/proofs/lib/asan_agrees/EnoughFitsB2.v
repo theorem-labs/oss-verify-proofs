@@ -12,10 +12,10 @@
     stated ABOUT open_curr/it_subsz, consumed by name. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees ItGTblGeom ItGTblCover ItGSubCover.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughDP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughFitsDesign EnoughFitsA12 EnoughFitsB1.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblCover asan_agrees.Spec.PngModel.ItGSubCover.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughFitsDesign plain_halts.EnoughFitsA12 plain_halts.EnoughFitsB1.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

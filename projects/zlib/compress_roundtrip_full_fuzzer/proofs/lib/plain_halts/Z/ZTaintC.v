@@ -1,11 +1,11 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefDeflateInitLib RefDeflateRel RefDeflSafeI1 RefDeflSafeI5b RefDeflSafeI6.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflateTaintRel DeflateTaintCall DeflateTaintCore DeflateTaintInit.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import InflateState Inflate HarnessSmall ZApiInst ZTaint HarnessCompress ZApiInstC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import DeflPat2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefDeflateInitLib asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI5b plain_halts.Z.RefDeflSafeI6.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflateTaintRel asan_agrees.Z.DeflateTaintCall plain_halts.Z.DeflateTaintCore asan_agrees.Z.DeflateTaintInit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.InflateState asan_agrees.Z.Inflate asan_agrees.Z.HarnessSmall asan_agrees.Z.ZApiInst plain_halts.Z.ZTaint asan_agrees.Z.HarnessCompress asan_agrees.Z.ZApiInstC.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.DeflPat2.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

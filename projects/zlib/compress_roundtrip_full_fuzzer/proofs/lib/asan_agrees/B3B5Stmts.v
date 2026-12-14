@@ -15,11 +15,11 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Bits Huff DeflateSpec Inftrees Inflate InflateThy StepReach
-  ItGTblCover ItGSubCover DynTblOkHolds.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import Q6TblChain ZReproQ6K ZReproQ6P.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import ItGWidth.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateThy asan_agrees.Spec.PngModel.StepReach
+  plain_halts.Spec.PngModel.ItGTblCover asan_agrees.Spec.PngModel.ItGSubCover asan_agrees.Spec.PngModel.DynTblOkHolds.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Q6TblChain plain_halts.ZReproQ6K plain_halts.ZReproQ6P.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.ItGWidth.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

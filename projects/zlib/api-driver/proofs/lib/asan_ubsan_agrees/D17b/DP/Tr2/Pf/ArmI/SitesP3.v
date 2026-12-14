@@ -43,6 +43,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites Re
   LibRepWin_r2_proof note_siteG_r2_proof zalloc_siteA_r2_proof zinl_close2O_r2_proof.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Pf.ArmI Require InstP SitesP.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2 Require Import LibRepP.   (* LAST *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_SitesP3 () := KReplay.lz_vm "##FlC<9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b2DP3Tr25SitesKinflateInit2_siteF_r2_proof!sB?C;!tQb2Zd6ZdRepP8srep_de!szgi6Zi!sz,inf!vIh2Sp6ZtRepP4trep!szr3tfpC=!sygPf4ArmI5InstPDinstP_!v{'_frame!t6~!w7&!t6|B!uF2map!t4~!uD'!t4y@!t4%trep!vN|=!t2/!u;~!u;$arena!{~k7ZdKillP=kill!xZ$P_okC:!t+b<RF_free_spec@r!s1+!#5#%!u3li!u3-in!u3&!#7XlLwant!t#$site_stmtO!#7='!sC@!v`d>RF_malloc!vW$<r!s3-!#7cdPf:F_vfprintf=towrite!u0&>!z|n7!ve$P3!s-':sP3_witail!wmnEz!v:&iteA!wI+!s<9!vZd3Tr27LibRepP7librepP!x\a7DslSpec!s|'3hpP!v<pinl_close2!z_,!s<9!#@|nkeep_cur_infO!|,$!#@|+!sB>!#@|f7ZdLawsP?!#:`'cur_ok!#A+f7Zi!t&-in!t&n!u-+E!u-0frame!u4rE!u40!t0'".
 Open Scope Z_scope.
 
 #[local] Abbreviation SIP := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Zi.ZiRepP.srep_inf.
@@ -102,9 +104,8 @@ Section SitesP3.
 
   Lemma sP3_iinit2 : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.inflateInit2_siteF_r2.inflateInit2_siteF_r2_stmt LIBP hpP.
   Proof.
-    eapply OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.inflateInit2_siteF_r2_proof.inflateInit2_siteF_r2_proof.
-    all: first [ exact ZI_INIT2_P | pool ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_SitesP3 ()) [] "##%Dp%1g0000p,2rcg0023S10g003GS11g004[S12g005oS13g007BS14g008jS15g00:RS16g00<8S17g00=^S18g00?BS19g00@cp,:ZI_INIT2_Pg00BG!t:$Q11Q12Q13Q15Q17Q18Q!sW$CeS1:!sH$O1O9g00ED!sV&0!sV'4Q16!sV%Q!sQ-O?o").
+Qed.
 
   Lemma sP3_witail : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.want_inf_tail_stmtO_r2.want_inf_tail_stmtO_r2_stmt LIBP hpP.
   Proof.
@@ -114,9 +115,8 @@ Section SitesP3.
 
   Lemma sP3_wisite : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.want_inf_site_stmtO_r2.want_inf_site_stmtO_r2_stmt LIBP hpP.
   Proof.
-    eapply OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.want_inf_site_stmtO_r2_proof.want_inf_site_stmtO_r2_proof.
-    all: first [ exact sP3_witail | pool | lpool ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_SitesP3 ()) [] "##$^p%1g00Fbp,2rcg0023S10g003GS11g004[S12g005oS13g007Bg008jg00=^g00?Bg00Hg!sd$O1g00JDg00Kag00MI!sz'O@Q10Q11Q12Q13O4g00PUO3g00Q!s`-@cO?o").
+Qed.
 
   Lemma sP3_infhdr : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.infhdr_siteO_r2.infhdr_siteO_r2_stmt LIBP hpP.
   Proof.
@@ -156,9 +156,8 @@ Section SitesP3.
 
   Lemma sP3_keepci : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.keep_cur_infO_stmt_r2.keep_cur_infO_stmt_r2_stmt LIBP hpP.
   Proof.
-    eapply OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.keep_cur_infO_stmt_r2_proof.keep_cur_infO_stmt_r2_proof.
-    all: pool.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_SitesP3 ()) [] "##%Wp%1g00S^p,2rcg0023S10g003GS11g004[S12g005oS13g007BS14g008jS15g00:RS16g00<8S17g00=^S18g00?BS19g00@cg00Uag00W=g00XYg00Z;g00Hg!tA$O1g00BG!s2$Q11Q12Q13Q15Q17Q18Q!sj$CeS1:!sT&O9g00ED!sV&0!sV'4Q16!sV%Q!sQ-OCo").
+Qed.
 
   Lemma sP3_infmsg : OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP.Tr2.Sites.LibRepMsg_r2.LR_INF_MSG_stmt LIBP.
   Proof.

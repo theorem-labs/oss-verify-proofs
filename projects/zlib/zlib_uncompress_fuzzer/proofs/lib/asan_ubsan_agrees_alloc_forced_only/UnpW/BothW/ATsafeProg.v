@@ -16,6 +16,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_fo
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require HarnessC AdapterC DriverC.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.UnpW.BothW Require Import CLogicA.   (* [comment removed for export] *)
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_ATsafeProg () := KReplay.lz_vm "##AiI47Corelib4Init9Datatypes4list00!sF=prod!sF/7Numbers7BinNums1Z00I99OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libSasan_ubsan_agrees_alloc_forced_only4Spec6Driver8diag_msg00C<!t<yUnpW5BothW:ATsafeProg7CANSEC14Prog3TSJ!vH=unit00C!v&~!v&&6s_diagC=!u~~!u~@5StdioAstderr_fprintf_ok!ur~c!tB%<pieces_usageK!z5~!z541!uS~!uS&B!uS&cannot_open!uY~!uY52!uY~!uY&A!uY&read_error!uX~!uX53!|B~!|BH@!|B'write_okC46Stdlib5Lists4List6concat!wT~!wT&:!wT&oom!wM~!wM54!uQ~!uQ&>!uQ&too_big!uU~!uU55!uU~!uU&@!uU&short_hd!|U~!|U66!#5b~!#5b1fg_overru!#5b~!#5b47".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -200,7 +202,8 @@ Proof. intros. unfold stderr_fwrite. apply TSJ_if; [apply stdio_write_ok| apply 
 
 (* [comment removed for export] *)
 Lemma s_diag_ok : forall Y v d, TSJ Y v (s_diag d).
-Proof. intros Y v d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_ok | apply stderr_fwrite_ok]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_ATsafeProg ()) [] "##,`p%1p'2g0000S10g000Pp,1Pg0010S11O2O1Q11g001NS12Q12g003<S13g005:S14f3f2g005ZS15p,2Stf0O2O4f0Q10Q11O1g007DS16f4f3g009Vf0O1O3Q13Q14f4f3Q!s_&g00;E!sC$2O4ei205argv0pB0120f0O1!sx'Q!ss+=3!ss>>h!ss-14path!sr$1!sr9@!tg?BJ!sr+!sj,g00D8S17f2f1g00FIS18!vK%FdO2!sp+2f1!sp-HQ!sl$Q16!s]&J?!sP:L0!sP&!t/$Q!t&'M^!t&<OQ!sX8Q?!sX<S4!v>&21dn0112200071012010121!s'$0!s#&!up$2i231v!s1$3i241Y!s1$4o").
+Qed.
 
 Lemma s_emit_ok : forall Y v z, TSJ Y v (s_emit get set z).
 Proof. intros. unfold s_emit. apply stdout_vprintf_ok. Qed.

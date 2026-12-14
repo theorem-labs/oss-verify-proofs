@@ -3,12 +3,15 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/LB_PDriver.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 11 of its 164 lines of code are new or changed and 158 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: copied from lib/ubsan_agrees_alloc_forced_only/PlainE0/Spec/LB_PDriver.v of this fuzz target, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool Permutation String.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Lib Require Import ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad MSafe Stdio Driver Prog KStep.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.PlainE0.Spec Require Import LB_Logic.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_LB_PDriver () := KReplay.lz_vm "##=FI99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only4Spec6Driver8diag_msg00C:!t'g7PlainE0!t3$8LB_Logic6mspecLI47Corelib4Init9Datatypes4unit00C!uVt6s_diag!tG=list00!sF,7Numbers7BinNums1Z00C;!v8t:LB_P!tq&StdioL@stderr_fprintf_L!v'n5!t1$<pieces_usageK!ya~1!u1tB!u1&cannot_open!u7~02!u7tA!u7&read_error!u6~03!zp~!zp,?!zp'write_LC46Stdlib5Lists4List6concat!vnt:!vn&oom!vg~04!u/t>!u/&too_big!u3~05!u3t@!u3&short_hd!{'~g06!#3L|fg_overru!#3L~07".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -192,7 +195,8 @@ Lemma stderr_fwrite_L : forall s, mspecL B I (stderr_fwrite (St:=St) s) (fun _ =
 Proof. intros s. unfold stderr_fwrite. apply mspecL_if; intros _; [apply stdio_writev_L| apply mspecL_ret; auto]. Qed.
 
 Lemma s_diag_L : forall d, mspecL B I (s_diag d) (fun _ => I).
-Proof. intros d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_L | apply stderr_fwrite_L]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_LB_PDriver ()) [] "##-pp%1p'2g0000S10Q10g001MS11p,2Stp,1Bg0030S12p,1Ig003PS13!sC$f0O2Q!s>%pB0000O6f0g004iS14g005IS15O1g005gS16g007]f0O1O1Q!t,-!sh&Q!s{&g009;!sL$!t&3ei205argv0pB0120f0O1Q14Q15O1Q!t,$:X!t,G<<!t,;14path!t+$1!t+5=Y!t+G?!t+:!s|,g00@YS17g00BNS18Q15g00BiO2!t&CDE!s~5!tj%Eb!sbCGB!sb77Q!tN'H_!tNEJA!sjAK^!sjEM!tV6i221dn0112200071012010121!s'$0!s#&!v`$2o").
+Qed.
 End StdioL.
 
 Section StartupL.

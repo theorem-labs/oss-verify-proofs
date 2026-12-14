@@ -2,7 +2,7 @@
 (* [comment removed for export] *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState DeflateOverlayLB OverlayBlock OverlayFacts OverlayLarge OverlayGlueLB OverlayHoldCert OverlayHoldCert2 OverlayHoldCert3.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState plain_halts.Z.DeflateOverlayLB asan_agrees.Z.OverlayBlock asan_agrees.Z.OverlayFacts asan_agrees.Z.OverlayLarge plain_halts.Z.OverlayGlueLB asan_agrees.Z.OverlayHoldCert asan_agrees.Z.OverlayHoldCert2 asan_agrees.Z.OverlayHoldCert3.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 

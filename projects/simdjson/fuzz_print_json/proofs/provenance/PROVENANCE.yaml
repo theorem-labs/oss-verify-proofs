@@ -216,6 +216,11 @@ proofs:
   - LICENSES/anthropic-proofs-NOTICE
   texts_location: the repository's top directory
   modified: each changed file carries one line under its licence header saying so
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: simdjson/fuzz_dump (projects/simdjson/fuzz_dump/proofs/),
+    simdjson/fuzz_ondemand (projects/simdjson/fuzz_ondemand/proofs/) and simdjson/fuzz_utf8
+    (projects/simdjson/fuzz_utf8/proofs/)'
   written_here:
   - ubsan_agrees
 flags:

@@ -20,13 +20,13 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW R
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2W Require RtImage.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2C Require Import Crc32Null Crc32Iface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1 Require PropExec CatSim Hoare SeqExec RefMemcpyLib Frame StoreOk FuzzMem.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2C.S1 Require S0FuzzBase S0FuzzIface S0Fuzz_crc S0Fuzz_crc2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.ZL2C.S1.S0FuzzBase ubsan_agrees.ZL2C.S1.S0FuzzIface ubsan_agrees.ZL2C.S1.S0Fuzz_crc plain_halts.ZL2C.S1.S0Fuzz_crc2.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.GzW.S1.cks Require CkXt CkModel CkMathCrc.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
 
-Module S1Z2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2C.S1.S0Fuzz_crc2.
+Module S1Z2 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2C.S1.S0Fuzz_crc2.
 
 Local Notation wz := (Z_to_bv 64).
 

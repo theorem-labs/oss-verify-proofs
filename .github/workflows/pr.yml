@@ -19,6 +19,10 @@ on:
 permissions:
   contents: read
   packages: read   # to pull the pinned checker and runner images from ghcr.io
+# Only cache_in_main, which sets its own cache-mode, writes the Actions cache; every other job may read it at most, so
+# that no run of a pull request or of a merge queue group saves an entry that a later run restores (rule 9 of the CI
+# rules of OSSV-276; tools/oft/tests/test_cache_mode.py).
+cache-mode: read
 concurrency:
   # A pull request's runs share one group: a push cancels the run in progress, and a reopen or a mark of ready for
   # review waits for it; a push to main and a merge queue group each have a group of their own.  The runs of a group
@@ -57,17 +61,7 @@ env:
   # The two stream tools' tests that read the whole tree, which the stream_whole_tree_tests job runs and stream_tools'
   # tests step leaves out (tools/oft/README.md, "stream_whole_tree_tests").
   STREAM_WHOLE_TREE_TESTS: dev/stream/tests/test_ossv_rust_census.py dev/stream/tests/test_ossv_unread_tables.py
-  # uv's pin: the requirement and its hash, on one line (tools/oft/ci/pr-steps.sh, which rehearses this file, takes no
-  # env value of more than one line).  Each stream job's key step (and cache_in_main's copy of it) writes it to
-  # $RUNNER_TEMP/uv-requirement.txt as two lines, the hash on a line of its own after a backslash.  Every writer of that
-  # file writes the same bytes, since each cache key holds the hash of that file.  The write splits the value at its
-  # first and last space, so the value must stay two words, the pin and one --hash
-  # (tools/oft/tests/test_shellcheck_cache.py holds that shape and the bytes).  uv itself is the one pin
-  # this file writes, because uv is what reads the lock and so cannot come out of it: it resolves this repository's
-  # dependencies rather than being one of them.  It is installed for its own sake too -- uv builds the environment a
-  # box runs from (src/ossv/tools.py, install_package), and without it a deploy falls back to `python3 -m venv` and pip
-  # and resolves afresh; tests/test_ossv_tools.py takes the same branch, so a job without uv proves only the fallback.
-  # The hash is the manylinux x86_64 wheel, which is what a GitHub runner takes.
+  # why: docs/checking.md#pryml-uvs-pin
   UV_REQUIREMENT: uv==0.13.6 --hash=sha256:22759b8895e1103578de6fb4cd27e94b4399d021023378d29f01333717751fba
 
 jobs:
@@ -199,33 +193,23 @@ jobs:
           { echo "checked=$checked"; echo "runs=$([ "$checked" = true ] && echo "${runs[*]}" || true)"; } >> "$GITHUB_OUTPUT"
           # end of queue chain
 
-  # The cache entries a merge queue group reads, saved in main's scope on a push to main whose commits add or modify a
-  # file a key is made of or the case reads, by the keys, downloads and saves of the jobs that restore them
-  # (tools/oft/tests/test_shellcheck_cache.py, WheelsJob, holds the copies equal), and the case.  On a push alone: on a
-  # pull request and in a merge queue group the case runs only where required judges it, in farm_tests' leg of
-  # bin/test_ossv_n6.py, which every merge queue group runs and a pull request does not (that job's checkout says why).
-  # On a push, only after lint accepted it, or when the plan did not run because queue_run found that the merge queue
-  # checked it: the case is the change's own code (Dispatch issue OSSV-737, R3).  It judges nothing
-  # (tools/oft/README.md, "cache_in_main").
+  # The cache entries that the runs of pull requests and merge queue groups read, saved in main's scope on each push to
+  # main under the keys and paths of the jobs that restore them, by their downloads
+  # (tools/oft/tests/test_shellcheck_cache.py, WheelsJob, holds the copies equal), and the case.  This is the one job
+  # of the file that saves a cache entry, so that no run of a pull request or of a merge queue group saves one that a
+  # later run restores: it sets cache-mode write, and its if: runs it on a push to main alone.  It saves on each push
+  # that reaches it, so that an entry GitHub evicted is saved again.  The case runs on a push alone: on a pull request
+  # and in a merge queue group it runs only where required judges it, in cluster_tests' leg of bin/test_ossv_n6.py, which
+  # every merge queue group runs and a pull request does not (that job's checkout says why).  On a push, only after
+  # lint accepted it, or when the plan did not run because queue_run found that the merge queue checked it: the case
+  # is the change's own code (Dispatch issue OSSV-737, R3).  It judges nothing (tools/oft/README.md, "cache_in_main").
   cache_in_main:
     needs: [plan, lint]
     if: >-
-      ${{ !cancelled() && github.event_name == 'push'
-      && (needs.lint.result == 'success' || needs.plan.result == 'skipped')
-      && (contains(toJSON(github.event.commits.*.added), '"tools/oft/requirements.txt"')
-      || contains(toJSON(github.event.commits.*.modified), '"tools/oft/requirements.txt"')
-      || contains(toJSON(github.event.commits.*.added), '"dev/stream/uv.lock"')
-      || contains(toJSON(github.event.commits.*.modified), '"dev/stream/uv.lock"')
-      || contains(toJSON(github.event.commits.*.added), '"dev/stream/pyproject.toml"')
-      || contains(toJSON(github.event.commits.*.modified), '"dev/stream/pyproject.toml"')
-      || contains(toJSON(github.event.commits.*.added), '".github/workflows/pr.yml"')
-      || contains(toJSON(github.event.commits.*.modified), '".github/workflows/pr.yml"')
-      || contains(toJSON(github.event.commits.*.added), '"dev/stream/bin/ossv-n6-farm"')
-      || contains(toJSON(github.event.commits.*.modified), '"dev/stream/bin/ossv-n6-farm"')
-      || contains(toJSON(github.event.commits.*.added), '"dev/stream/bin/test_ossv_n6.py"')
-      || contains(toJSON(github.event.commits.*.modified), '"dev/stream/bin/test_ossv_n6.py"')
-      || contains(toJSON(github.event.commits.*.added), '"dev/stream/conftest.py"')
-      || contains(toJSON(github.event.commits.*.modified), '"dev/stream/conftest.py"')) }}
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && (needs.lint.result == 'success' || needs.plan.result == 'skipped') }}
+    # cache-mode takes no expression: the if: above holds this job to a push to main (test_cache_mode.py)
+    cache-mode: write
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
@@ -235,7 +219,7 @@ jobs:
         with:
           path: head
           persist-credentials: false
-          # the three files the wheels' keys are made of and the three more the case reads, and the blobs of no other
+          # the three files the wheels' keys are made of and the four more the case reads, and the blobs of no other
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -243,8 +227,9 @@ jobs:
             /dev/stream/uv.lock
             /dev/stream/pyproject.toml
             /dev/stream/conftest.py
-            /dev/stream/bin/ossv-n6-farm
+            /dev/stream/bin/ossv-n6-cluster
             /dev/stream/bin/test_ossv_n6.py
+            /dev/stream/bin/ossv-job-cluster
       # in every run: the case runs in every run, under this Python, as do the downloads of a miss
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
@@ -288,7 +273,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/pip-wheels
           key: ${{ steps.pip_wheels_key.outputs.key }}
-      - name: an empty directory for the wheels of uv and of the `ci` group, as each job that saves them starts with
+      - name: an empty directory for the wheels of uv and of the `ci` group, as each job that downloads them starts with
         if: steps.pip_wheels_key.outputs.key != '' && steps.stream_wheels.outputs.cache-hit != 'true'
         run: rm -rf "$RUNNER_TEMP/pip-wheels"
       - name: the wheels of uv and of the `ci` group, from PyPI, where no run kept them
@@ -384,11 +369,10 @@ jobs:
           # $GITHUB_PATH is read by the steps after this one, not by this one, so the version line below names the
           # file itself: a PATH that did not take would otherwise be read here as the runner's shellcheck.
           echo "$BIN" >> "$GITHUB_PATH"
-          echo "cache-hit=$hit" >> "$GITHUB_OUTPUT"
           if [ "$hit" = true ]; then
             echo "shellcheck $VERSION out of the cache entry $KEY, sha256 checked"
           else
-            echo "shellcheck $VERSION downloaded from github.com, sha256 checked; kept as $KEY"
+            echo "shellcheck $VERSION downloaded from github.com, sha256 checked"
           fi
           "$BIN/shellcheck" --version
       - name: keep the pinned shellcheck tarball in main's scope
@@ -413,9 +397,9 @@ jobs:
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
             --only-binary=:all: -r "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pytest --version
-      # From dev/stream, as farm_tests runs the file, so that conftest.py points every live-path default at
+      # From dev/stream, as cluster_tests runs the file, so that conftest.py points every live-path default at
       # /nonexistent/.  The step writes a pytest plugin, no_skip, to a directory of its own and loads it (that directory
-      # on PYTHONPATH, then -p), as farm_tests loads leg_share: it fails the run when the case or any subtest of it
+      # on PYTHONPATH, then -p), as cluster_tests loads leg_share: it fails the run when the case or any subtest of it
       # skipped, which the lock's pytest 9.1.1 reports as SUBSKIPPED and counts as a pass (measured in the pod).  A node
       # id that names no case (the case renamed or removed) exits 4, which fails the step too.
       - name: the wheels tools/oft/requirements.txt pins install for every image's Python, from PyPI
@@ -504,6 +488,10 @@ jobs:
       lint_changed_only: ${{ steps.lint_gate.outputs.lint_changed_only }}
       # whether the lint job checks out the tree without the proof libraries (the lint_gate step says when)
       lint_files_left_out: ${{ steps.lint_gate.outputs.lint_files_left_out }}
+      checkout_filter: ${{ steps.lint_gate.outputs.checkout_filter }}
+      checkout_check: ${{ steps.lint_gate.outputs.checkout_check }}
+      checkout_controls: ${{ steps.lint_gate.outputs.checkout_controls }}
+      checkout_made_from: ${{ steps.lint_gate.outputs.checkout_made_from }}
       # The slow jobs' answers (the reach step's fast filter): `false` on a pull request of the internal repository,
       # and `true` in every other run, where the head tree holds the job's suite.  whole_tree_lint starts on
       # repository_lint, the tests job on tests and enroll_publish_tests on its own answer, so where the slow jobs run
@@ -517,8 +505,9 @@ jobs:
       lps_pin: ${{ steps.reach.outputs.lps_pin }}
       # whether it touches theories/, the statement core every proof requires: the lps_pin job compiles it
       theories: ${{ steps.reach.outputs.theories }}
-      # whether release.yaml's images.checker, and whether its images.runner, each differs from the base's, or there is
-      # no base: the lps_pin job holds that image to this change's build definition (the reach step's repin)
+      # whether release.yaml's images.checker (or images.checker_build, or rocq.version), and whether its
+      # images.runner, each differs from the base's, or there is no base: the lps_pin job holds that image to this
+      # change's build definition (the reach step's repin)
       checker_repin: ${{ steps.reach.outputs.checker_repin }}
       runner_repin: ${{ steps.reach.outputs.runner_repin }}
       # whether tools/oft/model.yaml changed; the JSON lists of the projects and harnesses whose own model moved, and of
@@ -535,10 +524,10 @@ jobs:
       # of the internal repository by stream_tools' rule at main, and in every other run where the head tree holds
       # dev/stream/
       stream_fast: ${{ steps.reach.outputs.stream_fast }}
-      # whether the farm_tests job runs (`true` or `false`), a slow job, and the legs it then runs, a JSON list of
-      # {file, index, count}: every leg of the reach step's farm suites table whose file the head tree holds
-      farm_tests: ${{ steps.reach.outputs.farm_tests }}
-      farm_legs: ${{ steps.reach.outputs.farm_legs }}
+      # whether the cluster_tests job runs (`true` or `false`), a slow job, and the legs it then runs, a JSON list of
+      # {file, index, count}: every leg of the reach step's cluster suites table whose file the head tree holds
+      cluster_tests: ${{ steps.reach.outputs.cluster_tests }}
+      cluster_legs: ${{ steps.reach.outputs.cluster_legs }}
       # The made_from job's units (the reach step's block says which), each a JSON list of projects/<p>/<h>, both [] on
       # a pull request of the internal repository (a slow job), and whether the first names a unit (made_from, `true` or
       # `false`): made_from_units, checked strictly (exit 3 fails), and made_from_proofs, each other unit with a
@@ -553,6 +542,8 @@ jobs:
       # whether the change touches tools/publish/public-before-hold.tsv and the head tree holds it (`true` or
       # `false`): the public_rows job then checks each row of that record
       public_rows: ${{ steps.reach.outputs.public_rows }}
+      # whether the private_ids job runs (tools/publish/README.md)
+      private_ids: ${{ steps.reach.outputs.private_ids }}
       # whether the head tree holds tools/publish/ and the change touches an input outside tools/ of the checks that
       # the outside_inputs job runs (a projects/<p>/project.yaml or a file of analyses/failure-handlers/),
       # tools/enroll/ci/ledger-pins, tools/publish/withheld.yaml or tools/publish/tests/test_withheld_list.py, or runs
@@ -807,8 +798,8 @@ jobs:
         with:
           python-version: "3.12"
       # Every `pip install` of a job required reads (but those of the jobs the README names) takes its wheels out of
-      # the Actions cache, by these four steps: the restore; on a miss the download, and the save (not for a fork)
-      # before any code of the change runs; the install, `--no-index --find-links` with --require-hashes
+      # the Actions cache, by these three steps: the restore; on a miss the download; the install, `--no-index
+      # --find-links` with --require-hashes.  None of these jobs saves the entry: cache_in_main does, on a push to main
       # (tools/oft/README.md, "The wheels in the Actions cache").
       - name: the wheels tools/oft/requirements.txt pins, where a run before this one kept them
         id: pip_wheels
@@ -821,12 +812,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r base/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, from the base
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
@@ -887,7 +872,7 @@ jobs:
       #     same statements with the same checker a second time, for the same answer (the OSS Verify lead,
       #     2026-11-01: those re-checks are forbidden re-checks of unchanged proofs).  A pull request's run reads its
       #     own comments, for the head its merge commit merges, and its keys are the plan's over that merge commit:
-      #     #1478 was proved on the farm and re-checked here for two hours otherwise.
+      #     #1478 was proved on the build cluster and re-checked here for two hours otherwise.
       #
       # For a group, six conditions must hold, and any read that fails leaves it false (a pull request's run: the
       # same six, with the pull request as the group's one entry, and a key that differs leaves it its checks rather
@@ -901,7 +886,7 @@ jobs:
       #     a finding and a projects/<p>/unpatched.yaml all leave the group its checks;
       #   * keys.checker of the tree this run checks is its base's, both by the base's tools: a change is not judged by
       #     its own checker, the one its markers name, so its route is the migration pin;
-      #   * every pull request of the group carries merge-pr.sh's VM evidence comment for its head now.  The queue
+      #   * every pull request of the group carries the queue check's VM evidence comment for its head now.  The queue
       #     branch names the last entry (gh-readonly-queue/main/pr-<n>-<base>, as queue_run reads it), and each
       #     commit from the base to this one names its own, `(#n)` at the end of its first line; the commits must
       #     name as many pull requests as the group has commits, and the last commit must name the branch's (two
@@ -923,7 +908,7 @@ jobs:
       #     `<!-- vm-evidence-checker id=<64 hex> -->` line, and that id is keys.checker of the tree this run
       #     checks, read here with the base's tools from the checkout the plan keyed (plan.vm_evidence_checker).
       #     A key says nothing about the tools that computed it: on 2026-11-06 a lane posted markers whose keys
-      #     were computed with main's tools while its farm runs had executed the pull request heads' older tools,
+      #     were computed with main's tools while its build-cluster runs had executed the pull request heads' older tools,
       #     from before #2109 moved keys.checker, and the keys matched although no run had used main's checker.
       #     A marker with no checker line, with more than one, or with another id leaves the group its checks
       #     (the OSS Verify lead, 2026-11-06 18:10Z).
@@ -1091,7 +1076,7 @@ jobs:
           # run starts each slow job whole, where the head tree holds its suite: a merge queue group, a push to main
           # that no merge queue run checked (queue_run skips this job on a push that one checked), and a pull request
           # of theorem-labs/oss-verify-proofs, whose main has no merge queue.  The slow jobs, each over 5 billed minutes
-          # at p90 on pull requests: whole_tree_lint, tests, made_from, stream_tools, enroll_publish_tests, farm_tests,
+          # at p90 on pull requests: whole_tree_lint, tests, made_from, stream_tools, enroll_publish_tests, cluster_tests,
           # controls and stream_outside_tests.  No answer of a slow job reads the change's paths, and no job is started
           # by a measured set of the files its tests open: each fast job starts by the written rule it has at main,
           # such as stream_fast's path rule.
@@ -1171,18 +1156,25 @@ jobs:
             lps_pin=false
             echo "no release.yaml, toolchain/, theories/ or tools/oft/model.yaml file changed, nor a project's or harness's own model: the LPS pin check does not run"
           fi
-          # A repin: images.checker or images.runner is not the base's (no base, or a release.yaml that cannot be read
-          # for the key, counts as one; tools/oft/README.md, "The reach step: the controls and lps_pin").
+          # A repin: images.checker (or its fork build record images.checker_build, or rocq.version) or images.runner
+          # is not the base's (no base, or a release.yaml that cannot be read for the key, counts as one;
+          # tools/oft/README.md, "The reach step: the controls and lps_pin").  No lps_pin step reads rocq.version:
+          # lint's rule `release` holds it to the record's rocq.opam_version, and with none refuses fork versions.
           checker_repin=true runner_repin=true
           if [ "$ROUTED" = true ]; then
             if ! grep -qxF release.yaml "$changed"; then
               checker_repin=false runner_repin=false
             else
-              # whether release.yaml's images.<$1> is the base's
+              # whether images.<$1> is the base's, as above
               same_image() {
                 python -c 'import sys, yaml
-          c = [str(yaml.safe_load(open(p, encoding="utf-8"))["images"][sys.argv[1]]) for p in sys.argv[2:]]
-          sys.exit(int(c[0] != c[1]))' "$1" head/release.yaml base/release.yaml
+          def pin(path):
+              y = yaml.safe_load(open(path, encoding="utf-8"))
+              p = [str(y["images"][sys.argv[1]])]
+              if sys.argv[1] == "checker":
+                  p += [y["images"].get("checker_build"), (y.get("rocq") or {}).get("version")]
+              return p
+          sys.exit(int(pin(sys.argv[2]) != pin(sys.argv[3])))' "$1" head/release.yaml base/release.yaml
               }
               if same_image checker; then checker_repin=false; fi
               if same_image runner; then runner_repin=false; fi
@@ -1256,32 +1248,32 @@ jobs:
             echo "corpus_rows=false" >> "$GITHUB_OUTPUT"
             echo "$corpus_table did not change: the rows check does not run"
           fi
-          # The test files of dev/stream/bin/ the farm_tests job runs in legs, each row the file and its legs; a slow
-          # job, by the fast filter: where it runs, every leg of each file the head tree holds (tools/oft/README.md,
-          # "The reach step: the farm suites").
-          # farm suites
-          farm_suites=(
-            'test_ossv_job_farm.py 7'
+          # Each row: a test file of dev/stream/bin/ and its cluster_tests legs; a slow job, so it runs only where the
+          # fast filter runs slow jobs (tools/oft/README.md, "The reach step: the cluster suites").
+          # cluster suites
+          cluster_suites=(
+            'test_ossv_job_cluster.py 7'
+            'test_ossv_job_cluster_logs.py 1'
             'test_ossv_n6.py 3'
-            'test_ossv_lean_build.py 4'
+            'test_ossv_lean_build.py 8'
           )
-          # end of farm suites
-          # one matrix leg per {file, index, count}: the farm_tests job runs case i of the file when i % count == index
-          farm_legs='[]'
-          for suite in "${farm_suites[@]}"; do
+          # end of cluster suites
+          # one matrix leg per {file, index, count}: the cluster_tests job runs case i of the file when i % count == index
+          cluster_legs='[]'
+          for suite in "${cluster_suites[@]}"; do
             read -r file count <<< "$suite"
             if [ "$whole" != true ]; then
               echo "the tests of bin/$file do not run here: the merge queue group runs them"
             elif [ ! -f "head/dev/stream/bin/$file" ]; then
               echo "the head tree holds no dev/stream/bin/$file: its tests do not run"
             else
-              farm_legs=$(jq -c --arg file "$file" --argjson count "$count" \
-                '. + [range($count) as $i | {file: $file, index: $i, count: $count}]' <<< "$farm_legs")
+              cluster_legs=$(jq -c --arg file "$file" --argjson count "$count" \
+                '. + [range($count) as $i | {file: $file, index: $i, count: $count}]' <<< "$cluster_legs")
               echo "the tests of bin/$file run in $count leg(s)"
             fi
           done
-          echo "farm_legs=$farm_legs" >> "$GITHUB_OUTPUT"
-          echo "farm_tests=$([ "$farm_legs" != '[]' ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "cluster_legs=$cluster_legs" >> "$GITHUB_OUTPUT"
+          echo "cluster_tests=$([ "$cluster_legs" != '[]' ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           # The made_from job's units, in two lists; a slow job, by the fast filter.  On a pull request of the internal
           # repository both lists are [] and the job does not start.  In every other run each unit with a made-from.tsv
           # under its proofs/provenance/ is in one list (Dispatch issue OSSV-737):
@@ -1388,6 +1380,36 @@ jobs:
             echo "public_rows: tools/publish/public-before-hold.tsv did not change, or is not in the head tree: the public_rows job does not run"
           fi
           # end of public-before-hold rows
+          # The private-commit rule's check on the real refs (tools/publish/README.md).
+          # private-commit rule
+          private_ids=false why="a file of the private-commit rule changed"
+          for path in tools/publish/verify tools/publish/fetch-refs tools/publish/private-ids \
+                      tools/publish/public-repositories.txt tools/publish/private-id-data.tsv \
+                      tools/publish/private-commits.txt dev/stream/bin/ossv-binscan; do
+            if grep -qxF "$path" "$changed"; then private_ids=true; fi
+          done
+          if [ "$private_ids" = false ] && [ -f head/tools/publish/fetch-refs ] &&
+             grep -qxF .github/workflows/pr.yml "$changed"; then
+            why="the private_ids job or its route in pr.yml changed, or the base's pr.yml cannot be read"
+            git -C head show "$BASE:.github/workflows/pr.yml" | python -c 'import re, sys, yaml
+          def route(text):
+              block = re.search(r"\n *(# The private-commit rule.s check on the real refs.*?\n *# end of private-commit rule)\n",
+                                text, re.S)
+              return (yaml.safe_load(text) or {}).get("jobs", {}).get("private_ids"), block and block.group(1)
+          base, head = route(sys.stdin.read()), route(open(sys.argv[1], encoding="utf-8").read())
+          sys.exit(int(None in base or base != head))' head/.github/workflows/pr.yml || private_ids=true
+          fi
+          [ -f head/tools/publish/fetch-refs ] || private_ids=false
+          if [ "$private_ids" = false ]; then
+            echo "private_ids: no file of the private-commit rule changed, nor the private_ids job or its route in pr.yml, or the head tree holds no tools/publish/fetch-refs: the private_ids job does not run"
+          elif [ "$GITHUB_EVENT_NAME" != merge_group ]; then
+            private_ids=false
+            echo "private_ids: $why: the merge queue group runs the private_ids job, which checks the rule on the real refs; this $GITHUB_EVENT_NAME run does not"
+          else
+            echo "private_ids: $why: the private_ids job checks the rule on the real refs"
+          fi
+          echo "private_ids=$private_ids" >> "$GITHUB_OUTPUT"
+          # end of private-commit rule
           # The outside_inputs job's checks (tools/enroll/README.md, "pr.yml's outside_inputs job"), when a changed path
           # is a projects/<p>/project.yaml, a file of analyses/failure-handlers/, tools/enroll/ci/ledger-pins,
           # tools/publish/withheld.yaml or its test, or the change runs in full, and the head tree holds tools/publish/
@@ -1472,7 +1494,7 @@ jobs:
           cat "$RUNNER_TEMP/unread-bytes.tsv"
           # end of unread-tables legs
           { echo "### beyond the harnesses (every slow job whole: $whole)"
-            grep -E '^(repository_lint|tests|enroll_publish_tests|controls|lps_pin|theories|checker_repin|model_projects|stream_tools|stream_fast|farm_tests|farm_legs|made_from|made_from_units|made_from_proofs|corpus_rows|public_rows|outside_inputs|gateway_scripts)=' "$GITHUB_OUTPUT" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+            grep -E '^(repository_lint|tests|enroll_publish_tests|controls|lps_pin|theories|checker_repin|model_projects|stream_tools|stream_fast|cluster_tests|cluster_legs|made_from|made_from_units|made_from_proofs|corpus_rows|public_rows|private_ids|outside_inputs|gateway_scripts)=' "$GITHUB_OUTPUT" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
           # The image the controls run in, read here with the base's PyYAML; anything but a checker digest is left out,
           # and the controls job refuses an empty one.
           checker=$(python -c 'import yaml; print(yaml.safe_load(open("head/release.yaml"))["images"]["checker"])') || true
@@ -1539,7 +1561,9 @@ jobs:
     runs-on: >-
       ${{ needs.plan.outputs.lint_files_left_out == 'true' && 'ubuntu-24.04'
       || needs.plan.outputs.lint_changed_only == 'true' && 'ubuntu-24.04-4core' || 'ubuntu-24.04-16core' }}
-    timeout-minutes: 90
+    # the larger of 45 and this job's longest finished run over the 7 days 2026-11-27 to 2026-12-03, 20.52 min (run
+    # 46383092024), rounded up to the next 5 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 45
     permissions:
       contents: read   # the checkouts and the history the lint steps read; no step pulls an image
     env:
@@ -1550,13 +1574,16 @@ jobs:
       # before the checkout below so that it downloads a delta and not the tree.  No entry has this key:
       # restore-keys takes the newest store there is, and a run that finds none checks out as it always did (that
       # job's comment says what the store is, what it does not decide, and what it was measured to cost).
-      # Where it restores: a restore searches its run's own cache scope before main's, and a pull request's own runs
-      # can save a git-objects-v1- entry in that pull request's scope from the change's code, which a restore there
-      # would take first.  In the public repository lint and made_from judge a change by the base's rules before its
-      # code runs, so there they restore only on a push to main, which reads main's scope alone, and on the release
-      # pull request that theorem-publisher[bot] opens from a release/ branch of the public repository, whose code is
-      # internal main's merged tree.  In the internal repository every run restores, as before, which is OSSV-944's
-      # to change.
+      # Where it restores: a restore searches its run's own cache scope before main's, and no run of a pull request or
+      # of a merge queue group saves a git-objects-v1- entry, so a restore there takes main's.  Every workflow file
+      # sets cache-mode read or none at its top; facts-review.yml's keep saves its
+      # own facts-review/ entries on pull_request_target, but no such key; and images.yml's git_objects alone saves
+      # the store (tools/oft/tests/test_cache_mode.py and test_check_job_isolation.py's GitObjectsStoreTest hold
+      # that).  In the public repository lint and made_from judge a change by the base's rules before its code runs,
+      # so there they restore only on a push to main, which reads main's scope alone, and on the release pull request
+      # that theorem-publisher[bot] opens from a release/ branch of the public repository, whose code is internal
+      # main's merged tree; the check job restores on the same terms.  In the internal repository every run restores,
+      # since no run of a pull request or of a merge queue group saves such an entry.
       - if: >-
           needs.plan.outputs.lint_files_left_out != 'true'
           && (github.repository_id != '1430054678' || github.event_name == 'push'
@@ -1681,12 +1708,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r base/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, from the base
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
@@ -1716,7 +1737,7 @@ jobs:
       # per blob.  Measured on #2815's merge commit in a clone made as this job makes it (git 2.49, on a box
       # at load average 400-650 on 8 cores, 2026-11-17): 500 of its left-out files took the old step 372 s in 500
       # fetches and this one 13.9 s in one; all 15,549 took this step 121 s (the fetch 48 s, the checkout 66 s).
-      # timeout-minutes: 30, so a fetch that does not end fails the step and does not hold the job to its 90 minutes.
+      # timeout-minutes: 30, so a fetch that does not end fails the step and does not hold the job to its 45 minutes.
       # It runs after a failed ledger step too, and its failure skips the three steps after it ("lint: each check's own
       # result").
       - name: the left-out files lint reads
@@ -1777,10 +1798,11 @@ jobs:
       # whose base path is no proof file or whose bytes did not change.  A left-bare.tsv that the step reads and that
       # is not local is one request more.  A fetch that fails is tried 3 times, 30 s then 90 s apart.  A blob that is
       # still missing fails the step.
-      # The step reads the base blob of a pair only when its head blob lacks the line: on c06521233121 (241,974 changed
-      # proof files) that is 50,873 base blobs.  It reads the deleted files before the heads, so it computes the texts
-      # of a head only when a deleted file carries the line.  It holds one blob in memory at a time.
-      # timeout-minutes: 30, so a fetch that does not end fails the step and does not hold the job to its 90 minutes.
+      # The step reads the base blob of a pair only when its head blob lacks the line: on part 2 of the namespace
+      # rename (pull request 617, 2026-11-03; 241,974 changed proof files) that is 50,873 base blobs.  It reads the
+      # deleted files before the heads, so it computes the texts of a head only when a deleted file carries the line.
+      # It holds one blob in memory at a time.
+      # timeout-minutes: 30, so a fetch that does not end fails the step and does not hold the job to its 45 minutes.
       #
       # What it prints.  One line of counts, the ::notice:: lines, and one ::error:: line for all files that fail.
       # A file name is only in the data of those ::notice:: and ::error:: lines, escaped as escape() of the made_from
@@ -1937,12 +1959,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r head/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, at this change
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
@@ -1966,7 +1982,9 @@ jobs:
       ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'
       && needs.plan.outputs.repository_lint == 'true' }}
     runs-on: ubuntu-24.04-16core
-    timeout-minutes: 60
+    # the larger of 45 and this job's longest finished run over the 7 days 2026-11-27 to 2026-12-03, 15.10 min (run
+    # 47190870843), rounded up to the next 5 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 45
     permissions:
       contents: read   # the checkout; no step pulls an image
     steps:
@@ -1988,6 +2006,10 @@ jobs:
         with:
           path: head
           persist-credentials: false   # the change's code runs here, and this job fetches nothing more
+      - if: needs.plan.outputs.checkout_filter != ''
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: {path: guard, ref: '${{ needs.plan.outputs.base }}', filter: 'blob:none', persist-credentials: false,
+               sparse-checkout-cone-mode: false, sparse-checkout: /tools/publish/checkout_inputs.py}
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -2004,14 +2026,14 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r head/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, at this change
         run: |
+          guard=guard/tools/publish/checkout_inputs.py
+          if [ -e "$guard" ]; then
+            python3 "$guard" --repo head --commit "$(git -C head rev-parse HEAD)" --mode whole
+          else
+            echo "no base guard: full checkout, completeness unobserved"
+          fi
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
             -r head/tools/oft/requirements.txt
       # test_lint.Clean's test of this whole repository, and no other test: it lints every file of the tree with this
@@ -2026,8 +2048,8 @@ jobs:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: python oft/tests/outcome_record.py oft.tests.test_lint.Clean.test_this_repository_is_clean
 
-  # The enrolment and the publishing tools' tests, beside the tests job, in two legs that share out the test classes by
-  # their measured seconds (tools/oft/README.md, "enroll_publish_tests").
+  # The enrolment and the publishing tools' tests, beside the tests job, in three legs that share out the test classes
+  # by their measured seconds (tools/oft/README.md, "enroll_publish_tests").
   enroll_publish_tests:
     # the change's own code: after plan's paths step accepted its paths (tools/oft/README.md, "The order of the jobs")
     needs: [plan]
@@ -2036,10 +2058,10 @@ jobs:
       ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'
       && needs.plan.outputs.enroll_publish_tests == 'true' }}
     strategy:
-      # a failure in one leg must not cancel the other: each leg runs other classes
+      # a failure in one leg must not cancel the others: each leg runs other classes
       fail-fast: false
       matrix:
-        leg: [0, 1]
+        leg: [0, 1, 2]
     # 4 cores a leg: before the legs, the one pool took 8.8-13.8 minutes and 18-28 billed minutes on 4 cores, against
     # 21-24 minutes on the 2-core runner (tools/oft/README.md, "enroll_publish_tests")
     runs-on: ubuntu-24.04-4core
@@ -2095,20 +2117,15 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r head/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, at this change
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
             -r head/tools/oft/requirements.txt
       # tools/publish/ is the internal repository's alone (tools/oft/paths.py): its tests run where it exists.  One case
       # hashes each oft that gate-job's proof split was reviewed against, each a row of reviewed-ofts.tsv in its tests
-      # (not here: this file ships, and may name no internal commit), and the pull request head's oft (plan's pr_head),
-      # to which ReviewedRow holds each gate, not to this merge tree's (OSSV-647, R10).  It runs no code of the change.
+      # (not here: this file ships, and may name no internal commit), and the pull request head's oft (plan's pr_head).
+      # ReviewedRow holds each gate to that oft and to this tree's own oft, a merge group's tree, each with the records
+      # of this tree's dev/stream/reviewed-oft/ (OSSV-1119).  It runs no code of the change.
       - name: the ofts the proof split was reviewed against, from tools/publish/tests/reviewed-ofts.tsv
         id: reviewed
         if: hashFiles('head/tools/publish/tests/*.py') != ''
@@ -2159,7 +2176,9 @@ jobs:
           done
           oft_at "$GITHUB_WORKSPACE/reviewed-head" "$GITHUB_REPOSITORY" "$PR_HEAD"
           { echo "ofts=$ofts"; echo "head_oft=$GITHUB_WORKSPACE/reviewed-head/tools"; } >> "$GITHUB_OUTPUT"
-      # test_dry_run's scan baseline, and test_public_defects' base rows
+      # test_dry_run's scan baseline, test_public_defects' base rows, and ReviewedRow, which refuses a changed oft that
+      # only a REVIEWED row admits and prints the record to add from this base; it reads the base's two gates' REVIEWED
+      # from here, and refuses no row they hold
       - name: the base's tools/oft and record, for the publishing tools' tests
         if: hashFiles('head/tools/publish/tests/*.py') != ''
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
@@ -2170,6 +2189,8 @@ jobs:
           sparse-checkout: |
             /tools/oft/
             /tools/publish/public-defects.tsv
+            /dev/stream/bin/*-gate-job
+            /tools/publish/gate-job
           persist-credentials: false
       # This leg's share of one pool from the repository root (it runs each folder from its own directory; parallel.py
       # deals the classes to the legs by tools/publish/tests/class-times.tsv, a class over its cap in parts and the
@@ -2194,7 +2215,7 @@ jobs:
           if [ -d tools/publish/tests ]; then folders+=(publish/tests); fi
           [ "${#folders[@]}" -gt 0 ] || {
             echo "::error::this tree has neither tools/enroll/tests nor tools/publish/tests: the plan started this job with no test to run"; exit 1; }
-          python -m oft.tests.parallel --leg "$LEG/2" --weights tools/publish/tests/class-times.tsv "${folders[@]}"
+          python -m oft.tests.parallel --leg "$LEG/3" --weights tools/publish/tests/class-times.tsv "${folders[@]}"
 
   # Each leg a call of fetch-drafts.yml, after lint, with contents: write alone (tools/oft/README.md, "The trust
   # boundary").
@@ -2223,10 +2244,10 @@ jobs:
   # file it uploaded (.github/workflows/fetch-drafts.yml), and no other job writes the leg's log.  Code of the change
   # runs in lint, tests and controls with the run's artifact token, so it can upload an artifact under a draft's name,
   # even after deleting the leg's (upload-artifact's `overwrite`); but that upload gets another id, and this job
-  # fails.  A check job takes a draft only from the artifact its leg uploaded in the check job's own run attempt
-  # (Dispatch issue OSSV-909, R1), and both ends refuse another attempt's: a re-run of failed jobs does not run again
-  # a leg that succeeded in attempt 1, and a check job of attempt 2 could read the ids this job wrote in attempt 1.
-  # So this job takes only this attempt's legs and lines, and writes the attempt with each id.  It runs whenever a
+  # fails.  A check job takes a draft only from the artifact that the leg's job of this attempt logged (Dispatch issue
+  # OSSV-909, R1).  After a re-run of failed jobs GitHub lists a leg that succeeded earlier as a job of the
+  # new attempt, with the log of the attempt it ran in.  This job reads the attempt from the artifact's name in that
+  # log line, 1 to this attempt, and writes it with each id.  It runs whenever a
   # leg ran, and fails, naming it, unless fetch-drafts succeeded.  No checkout: it runs no code of the change.
   draft_ids:
     needs: [plan, fetch-drafts]
@@ -2236,10 +2257,10 @@ jobs:
     permissions:
       actions: read   # this run's jobs, a leg's log and this run's artifacts
     outputs:
-      # {"<file>": {"id": <artifact id>, "attempt": <run attempt>}}, an entry for each draft file of every leg
+      # {"<file>": {"id": <artifact id>, "attempt": <attempt in artifact name, 1 to this run attempt>}}, every draft file
       ids: ${{ steps.ids.outputs.ids }}
     steps:
-      - name: each draft file's artifact id, from the log of the fetch-drafts leg that uploaded it in this attempt
+      - name: each draft file's artifact id and attempt, from the log of this attempt's job of its fetch-drafts leg
         id: ids
         env:
           GH_TOKEN: ${{ github.token }}
@@ -2268,15 +2289,19 @@ jobs:
           done < "$RUNNER_TEMP/leg-files.txt"
           twice="$(cut -d ' ' -f 2 "$RUNNER_TEMP/leg-files.txt" | sort | uniq -d | paste -s -d ' ')"
           [ -z "$twice" ] || { echo "::error::pinned in two legs: $twice"; exit 1; }
-          # every attempt's jobs of this run, a JSON object a line
-          gh api --paginate "$api/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" --jq '.jobs[] | tojson' \
-            > "$RUNNER_TEMP/jobs.jsonl" || { echo "::error::the jobs of run $GITHUB_RUN_ID could not be read"; exit 1; }
           # a line of a job's log: GitHub's time prefix, then the text; a line without one (the rest of a value of more
           # than one line, as in a step's env:) is not read
           stamped='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z (.*)$'
-          id_and_digest='^([1-9][0-9]*) digest=([0-9a-f]{64})$'
+          attempt_id_and_digest='^([1-9][0-9]*) id=([1-9][0-9]*) digest=([0-9a-f]{64})$'
           # each leg and its job of this attempt, `<leg> <job id>` a line, all found before any log is read
           cut -d ' ' -f 1 "$RUNNER_TEMP/leg-files.txt" | sort -n -u > "$RUNNER_TEMP/legs.txt"
+          # every attempt's jobs, a JSON object a line; GitHub can list a success late, so up to 7 reads, 10 s apart
+          for retry in 1 2 3 4 5 6 7; do
+            [ "$retry" -eq 1 ] || sleep 10
+            gh api --paginate "$api/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" --jq '.jobs[] | tojson' \
+              > "$RUNNER_TEMP/jobs.jsonl" || { echo "::error::the jobs of run $GITHUB_RUN_ID could not be read"; exit 1; }
+            jq -e -s --argjson attempt "$GITHUB_RUN_ATTEMPT" --rawfile legs "$RUNNER_TEMP/legs.txt" '. as $jobs | all($legs | split("\n")[] | select(. != ""); . as $i | [$jobs[] | select(.name == ("fetch-drafts " + $i + " / fetch") and .run_attempt == $attempt and .conclusion == "success")] | length == 1)' "$RUNNER_TEMP/jobs.jsonl" > /dev/null && break
+          done
           : > "$RUNNER_TEMP/leg-jobs.txt"
           while read -r i; do
             job="fetch-drafts $i / fetch"
@@ -2291,7 +2316,7 @@ jobs:
               if [ -s "$RUNNER_TEMP/leg-job.txt" ] || [ -z "$earlier" ]; then
                 echo "::error::leg $i: $(wc -l < "$RUNNER_TEMP/leg-job.txt") jobs '$job' of attempt $GITHUB_RUN_ATTEMPT succeeded, not one"
               else
-                echo "::error::leg $i ('$job') succeeded in attempt $earlier, not in this one ($GITHUB_RUN_ATTEMPT), which a re-run of failed jobs does not run again: re-run all jobs: a check takes a draft only from this attempt's leg"
+                echo "::error::leg $i ('$job') succeeded in attempt $earlier, and this attempt's jobs list holds no job of it: a check takes a draft only from the leg's job of this attempt"
               fi
               exit 1
             fi
@@ -2337,36 +2362,38 @@ jobs:
             while IFS= read -r line || [ -n "$line" ]; do
               if [[ "$line" =~ $stamped ]]; then printf '%s\n' "${BASH_REMATCH[2]}" >> "$RUNNER_TEMP/leg-lines.txt"; fi
             done < "$RUNNER_TEMP/leg-$job_id.log"
-            # each file of the leg: the one line whose text begins with its artifact's name of this attempt and `id=`.
-            # The step's ##[group]Run header and its env: lines, which may hold the same text, begin otherwise.
+            # each file of the leg: one line beginning with its run and file's artifact prefix, then attempt, id and
+            # digest.  The attempt, 1 to this one, is logged.txt's fifth field; Run headers and env: lines begin otherwise.
             while read -r leg file; do
               [ "$leg" = "$i" ] || continue
-              name="drafts-$GITHUB_RUN_ID-$file-$GITHUB_RUN_ATTEMPT"
-              want="fetch-drafts artifact name=$name id="
+              want="fetch-drafts artifact name=drafts-$GITHUB_RUN_ID-$file-"
               found=()
               while IFS= read -r text; do
                 if [[ "$text" == "$want"* ]]; then found+=("${text#"$want"}"); fi
               done < "$RUNNER_TEMP/leg-lines.txt"
               [ "${#found[@]}" -eq 1 ] || {
                 echo "::error::$file: the log of leg $i (job $job_id) has ${#found[@]} lines '${want}...', not one"; exit 1; }
-              [[ "${found[0]}" =~ $id_and_digest ]] || {
-                echo "::error::$file: the line of leg $i (job $job_id) gives no id and digest: '$want${found[0]}'"; exit 1; }
-              echo "$file $name ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}" >> "$RUNNER_TEMP/logged.txt"
+              [[ "${found[0]}" =~ $attempt_id_and_digest ]] || {
+                echo "::error::$file: the line of leg $i (job $job_id) gives no attempt, id and digest: '$want${found[0]}'"; exit 1; }
+              a="${BASH_REMATCH[1]}"
+              [ "$a" -le "$GITHUB_RUN_ATTEMPT" ] || {
+                echo "::error::$file: the line of leg $i (job $job_id) names attempt $a, after this one ($GITHUB_RUN_ATTEMPT)"; exit 1; }
+              echo "$file drafts-$GITHUB_RUN_ID-$file-$a ${BASH_REMATCH[2]} ${BASH_REMATCH[3]} $a" >> "$RUNNER_TEMP/logged.txt"
             done < "$RUNNER_TEMP/leg-files.txt"
           done < "$RUNNER_TEMP/leg-jobs.txt"
           # every artifact of this run, a JSON object a line, read once every leg's log was read: each logged id must be
           # an artifact of that name and digest that has not expired
           gh api --paginate "$api/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[] | tojson' \
             > "$RUNNER_TEMP/artifacts.jsonl" || { echo "::error::the artifacts of run $GITHUB_RUN_ID could not be read"; exit 1; }
-          while read -r file name id hex; do
+          while read -r file name id hex a; do
             jq -e -s --argjson id "$id" --arg name "$name" --arg digest "sha256:$hex" \
               'map(select(.id == $id)) | length == 1 and .[0].name == $name and .[0].digest == $digest
                and .[0].expired == false' "$RUNNER_TEMP/artifacts.jsonl" > /dev/null || {
               echo "::error::$file: this run has no artifact $id named $name with digest sha256:$hex that has not expired, the one its leg's log names"; exit 1; }
             echo "$file: artifact $id ($name, sha256:$hex)"
           done < "$RUNNER_TEMP/logged.txt"
-          jq -R -n -c --argjson attempt "$GITHUB_RUN_ATTEMPT" \
-            '[inputs | split(" ") | {key: .[0], value: {id: (.[2] | tonumber), attempt: $attempt}}] | from_entries' \
+          jq -R -n -c \
+            '[inputs | split(" ") | {key: .[0], value: {id: (.[2] | tonumber), attempt: (.[4] | tonumber)}}] | from_entries' \
             < "$RUNNER_TEMP/logged.txt" > "$RUNNER_TEMP/ids.json"
           echo "ids=$(cat "$RUNNER_TEMP/ids.json")" >> "$GITHUB_OUTPUT"
 
@@ -2374,24 +2401,24 @@ jobs:
     # What it checks is the plan job's `plan` (the legs step says which legs): in theorem-labs/oss-verify-proofs every
     # part the plan names; in the internal repository the counterexamples and findings alone, since there each build
     # part is checked as a Job of the build cluster.  There this job is named runner <n>, so that only the jobs that
-    # make those Jobs carry the name check <n>, which the check-of-record tool and the lane's readers read.
+    # make those Jobs carry the name check <n>, which the check-of-record tool reads.
     # The change's proofs are compiled here: only after lint has accepted the paths and the proof text it changes.
     # A change that is not a release is checked on a worktree of the base with only this change's proofs,
     # counterexamples and findings in it (the step below), so its plan names only the harnesses whose files there it
     # changes: for every other harness this job would compile the base's bytes again.  A release pull request, a push
     # to main and a merge queue group bring their own facts: plan reads them by the release rules (every harness the
     # change reaches) and this job checks them on the change's own tree.  The change's code runs here, so (Dispatch
-    # issue OSSV-909): the job's token holds contents: read and packages: read alone; no step restores an Actions
-    # cache; what check-units.sh and its containers print reaches the step log only inside a stop-commands guard (the
-    # check step says what that guard holds under the base's digest pin); and each draft binary comes from the
-    # artifact its own fetch-drafts leg uploaded in this run attempt, found by its id.  It runs when draft_ids passed
-    # or had nothing to do (skipped with fetch-drafts when no group has a draft), never when it failed, was cancelled
-    # or was skipped because lint failed.  As the tests job: !cancelled() and plan's own result (a failed plan sets no
-    # units, and '' != '0' would start this job with no matrix), and lint's, so that a proof is compiled only for facts
-    # lint accepted; never with no leg of its own (`plan` [], in the internal repository when no group has
-    # counterexamples or findings).  It checks the units the plan job left it (`units`), and none where a check of
-    # record outside this run stands for them (`checked_elsewhere`, the plan job's elsewhere step), whatever `units`
-    # says.
+    # issue OSSV-909): the job's token holds contents: read and packages: read alone; the one Actions cache it restores
+    # is main's object store, before its checkout; what check-units.sh and its containers print reaches the step log
+    # only inside a stop-commands guard (the check step says what that guard holds under the base's digest pin); and
+    # each draft binary comes from the artifact its own fetch-drafts leg uploaded in this run, found by its
+    # id.  It runs when draft_ids passed or had nothing to do (skipped with fetch-drafts when no group has a draft),
+    # never when it failed, was cancelled or was skipped because lint failed.  As the tests job: !cancelled() and
+    # plan's own result (a failed plan sets no units, and '' != '0' would start this job with no matrix), and lint's,
+    # so that a proof is compiled only for facts lint accepted; never with no leg of its own (`plan` [], in the
+    # internal repository when no group has counterexamples or findings).  It checks the units the plan job left it
+    # (`units`), and none where a check of record outside this run stands for them (`checked_elsewhere`, the plan
+    # job's elsewhere step), whatever `units` says.
     needs: [plan, lint, draft_ids]
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success' && needs.lint.result == 'success'
@@ -2402,12 +2429,16 @@ jobs:
     name: >-
       ${{ github.repository == 'theorem-labs/oss-verify-proofs' && format('check {0}', matrix.job.index)
       || format('runner {0}', matrix.job.index) }}
-    # a proof check peaks at 14.5-19.4 GiB on 16 cores: the 16-core/64 GB GitHub-hosted larger runner.  360 minutes
-    # is the ceiling a GitHub-hosted job runs to, and it is also the merge queue's window: a group is checked like a
-    # push to main and must report within 360 minutes of the group's creation, runner waits included, so a group
-    # whose checks run longer leaves the queue unmerged.
+    # a proof check peaks at 14.5-19.4 GiB on 16 cores: the 16-core/64 GB GitHub-hosted larger runner.  345 minutes,
+    # the value an answered ask of Dispatch issue OSSV-276 approved (b2d75625-e070-47d7-9e71-06b61668320a): this
+    # job's longest finished run over the 30 days before 2026-12-04, 341.52 min (run 41880069918), rounded up to the
+    # next 5, over its 7-day value of 340 (337.27 min, run 46175588909; R9 of Dispatch issue OSSV-1099, its table
+    # r9-ceilings-md).  It is under 360, the most a GitHub-hosted job runs.  The merge queue's window is 325 minutes
+    # (ruleset 25808716, agent-infra#9664): a group is checked like a push to main and must report within 325 minutes
+    # of the group's creation, runner waits included, so a group whose check runs past 325 minutes from the group's
+    # creation leaves the queue unmerged, before the check's own limit.
     runs-on: ubuntu-24.04-16core
-    timeout-minutes: 360
+    timeout-minutes: 345
     permissions:
       contents: read
       packages: read   # the pinned checker and runner images from ghcr.io (the workflow's own, which this replaces)
@@ -2420,14 +2451,31 @@ jobs:
     env:
       # no bytecode in a checkout: it runs the base's tools on the trees it checks and mounts into the checker
       PYTHONDONTWRITEBYTECODE: "1"
+      CHECKOUT_UNITS: ${{ matrix.job.check_units }}
     steps:
-      # No Actions cache here: a job saves a cache entry whatever its permissions, so a job that runs a change's code
-      # can write a git-objects-v1- entry, and a restore would put its bytes in head/.git (OSSV-909).  So, unlike the
-      # other jobs, the checkout below and the work step's fetch of the base download from GitHub, about 7 minutes
-      # more (images.yml measures a restore at 21-30 s and the checkout after it at 70-86 s, against 524-532 s cold).
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      # The object store of main (.github/workflows/images.yml, git_objects), restored before the checkout below, so
+      # that the checkout and the work step's fetch of the base ask only for what the store lacks, not for the whole
+      # tree (images.yml measures a restore at 21-30 s and the checkout after it at 70-86 s, against 524-532 s cold).
+      # The store is safe here: no run of a pull request or of a merge queue group saves a git-objects-v1- entry.
+      # Every workflow file sets cache-mode read or none at its top,
+      # facts-review.yml's keep saves no such key, and images.yml's git_objects alone saves the store
+      # (tools/oft/tests/test_cache_mode.py and test_check_job_isolation.py's GitObjectsStoreTest hold that).  In the
+      # public repository the restore takes the guard of lint's and made_from's (the lint job's restore says why).  Its
+      # log line "Cache restored from key" names the entry.
+      - if: >-
+          github.repository_id != '1430054678' || github.event_name == 'push'
+          || (github.event.pull_request.head.repo.full_name == github.repository
+              && startsWith(github.head_ref, 'release/')
+              && github.event.pull_request.user.login == 'theorem-publisher[bot]')
+        id: git_objects
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
         with:
-          path: head
+          path: head/.git
+          key: git-objects-v1-
+          restore-keys: git-objects-v1-
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: {path: head, filter: '${{ needs.plan.outputs.checkout_filter }}', sparse-checkout-cone-mode: false,
+               sparse-checkout: '${{ needs.plan.outputs.checkout_check }}'}
       - name: statements from the base; proofs, counterexamples and findings from this change
         id: work
         env:
@@ -2439,6 +2487,9 @@ jobs:
           base="$BASE"
           git -C head fetch --no-tags --depth=1 origin "$base"
           git -C head worktree add --detach "$GITHUB_WORKSPACE/base" "$base"
+          if [ "$(git -C head config --bool core.sparseCheckout || true)" = true ]; then
+            python3 base/tools/publish/pr_checkout.py check
+          fi
           # the commits whose statement files the check compiles, read before any tool runs (statements_committed)
           echo "base_sha=$(git -C base rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "head_sha=$(git -C head rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -2484,8 +2535,8 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      # From PyPI, not out of the Actions cache: this job restores no cache (the job's comment; tools/oft/README.md,
-      # "The wheels in the Actions cache").
+      # From PyPI, not out of the Actions cache: this job restores only the object store, before its checkout
+      # (tools/oft/README.md, "The wheels in the Actions cache").
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, for this runner and for the containers
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/check-dependencies.sh"
       # the host and the check's containers run these tools, from outside the tree they check
@@ -2552,11 +2603,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       # Only the archives this group's projects pin in a draft, from this group's plan entry, each from the artifact
-      # its own fetch-drafts leg uploaded in this run attempt, by the id draft_ids read from the leg's log (that job
+      # its own fetch-drafts leg uploaded in this run, by the id draft_ids read from the leg's log (that job
       # says why the id and not the name), into ASSETS.  The job downloads them itself: the place-drafts action, which
-      # downloads by name, stays as it is for release-check.yml and publish-gate.yml.  An id of another attempt fails
-      # before the download, with the remedy (draft_ids says why).
-      - name: the artifact id of each draft binary this group needs, of this run attempt, from draft_ids
+      # downloads by name, stays as it is for release-check.yml and publish-gate.yml.  An attempt outside 1 to this one
+      # fails before the download; an earlier one gets a notice, since fetch-drafts keeps an artifact 1 day.
+      - name: the artifact id of each draft binary this group needs, of an attempt from 1 to this one, from draft_ids
         id: draft_files
         if: join(matrix.job.drafts, ',') != ''
         env:
@@ -3184,7 +3235,9 @@ jobs:
     # ('no space left on device' while registering its layers); on the public repository the same job fits.  The
     # 4-core larger runner has 150 GB (this job took a median 7.2 minutes on 16 cores over 24-28 October).
     runs-on: ubuntu-24.04-4core
-    timeout-minutes: 120
+    # the larger of 45 and this job's longest finished run over the 7 days 2026-11-27 to 2026-12-03, 8.53 min (run
+    # 47151783821), rounded up to the next 5 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 45
     permissions:
       contents: read
       packages: read   # the pinned checker image from ghcr.io (the workflow's own, which a job's permissions replace)
@@ -3203,9 +3256,13 @@ jobs:
           STORE: ${{ steps.git_objects.outputs.cache-matched-key }}
         run: echo "$STORE, $(du -sh head/.git | cut -f1), main at $(git -C head rev-parse refs/ossv-git-cache/base)"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-        with:
-          path: head
-          persist-credentials: false   # the change's code runs here, and this job fetches nothing more
+        with: {path: head, filter: '${{ needs.plan.outputs.checkout_filter }}', persist-credentials: false,
+               sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.checkout_controls }}'}
+      - if: needs.plan.outputs.checkout_filter != ''
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with: {path: guard, ref: '${{ needs.plan.outputs.base }}', filter: 'blob:none', persist-credentials: false,
+               sparse-checkout-cone-mode: false,
+               sparse-checkout: "/tools/publish/checkout_inputs.py\n/tools/publish/pr_checkout.py"}
       - name: the checker image release.yaml pins, by digest (fail closed)
         id: image
         env:
@@ -3215,10 +3272,15 @@ jobs:
           [[ "$IMG" =~ ^ghcr\.io/theorem-labs/oss-fuzz-theorems-checker@sha256:[0-9a-f]{64}$ ]] || {
             echo "::error::release.yaml must name the checker image by digest in images.checker, got '$IMG'"; exit 1; }
           echo "image=$IMG" >> "$GITHUB_OUTPUT"
-      - name: sign in to ghcr.io, where the pinned images are
+      # The base's preparation of head/ before any read of it.  Its fetch takes this step's token in git's environment
+      # (pr_checkout.py), and nothing writes it into head/.git/config; docker login takes it too.  No code of the
+      # change runs in this step.
+      - name: the base's preparation of head/, and the sign-in to ghcr.io, where the pinned images are
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+        run: |
+          if [ -e guard/tools/publish/checkout_inputs.py ]; then python3 guard/tools/publish/pr_checkout.py controls head; fi
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       # tests/check.sh checks its instance controls with `python3 -m oft.check --instance-control` (tests/README.md),
       # and oft check imports PyYAML, which the checker image lacks: the change's own requirements, hash-pinned for the
       # image's CPython 3.12, go into a folder the container reads on PYTHONPATH, as in the check job; the container
@@ -3242,12 +3304,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r head/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, for the container
         run: |
           set -euo pipefail
@@ -3276,46 +3332,7 @@ jobs:
             bash tests/scripted/check.sh
 
   lps_pin:
-    # A change to release.yaml, toolchain/, theories/, tools/oft/model.yaml or a project's or a harness's own model
-    # against the
-    # models and the checker and runner images this repository pins, and nothing else.  Every proof is checked in the
-    # image release.yaml's images.checker names, or in its project's or harness's own (docs/checking.md, "A project or a
-    # harness at its own
-    # model"), and toolchain/checker.Dockerfile is that image's build definition: it pins the base image by digest,
-    # Rocq and every opam package by version (OPAM_PACKAGES), and the Linux process semantics by LPS_TREE_SHA256, the
-    # hash of the model's files which the image build refuses to differ from (for release.yaml's, cut by
-    # toolchain/lps-core.paths from its semantics.commit).  images.yml builds the image from these files on main
-    # alone, and attests each build.  theories/ is the statement core (OSSVerify.Core) every harness and every proof
-    # requires, written against that model.  This job holds:
-    #   - the two pins of the model, semantics.commit and LPS_TREE_SHA256, to one hash, on this change's files;
-    #   - the image release.yaml names to images.yml's build attestation, made on main;
-    #   - on a repin (the plan's checker_repin: images.checker is not the base's; in release-check.yml, not the one
-    #     main pinned before the push, or the parent's on a run by hand), the image to this change's build
-    #     definition by the rollback rule, and the image holds each opam package OPAM_PACKAGES pins, at its
-    #     version.  Comparing with this change, and not only with the commit the attestation names, refuses a
-    #     rollback to an image of an older reviewed definition: an image of stock Rocq 9.2.0 accepts public proofs
-    #     of False (Dispatch issue OSSV-644);
-    #   - when theories/ changes or the image moves, the image's own model files to LPS_TREE_SHA256, and this
-    #     change's theories/ to compile in that image;
-    #   - each model and checker image a project or a harness names, as release.yaml's are (the base's project-models
-    #     action);
-    #   - the runner image images.runner names, which every counterexample and finding runs in, as the checker image
-    #     (its step says how): a passing counterexample counts as a proof does (tools/oft/ci/check-units.sh takes the
-    #     container's exit status as the verdict), so without this a change could repin images.runner to an image in
-    #     which a fake counterexample passes, and only images.yml's daily verify-pins, after the merge, would refuse
-    #     it.  A change that moves images.runner changes release.yaml, so this job runs on every one.
-    # An image whose pin is unchanged is not compared with this change's definition: it was compared when pinned, and
-    # toolchain/ lands on main before an image built from it can be pinned (images.yml builds on main alone), so that
-    # comparison would fail every change, and every push to main (release-check.yml runs this job too), until the
-    # repin lands.  A theories/ change after a change of the model fails until its repin lands: the image's model
-    # files must hash to this change's LPS_TREE_SHA256.
-    #
-    # It waits for the plan alone and reads no hold, where the controls, the one other job that compiles theories/,
-    # skip a draft; and a theories/-only change plans no unit: #2360, a draft whose one
-    # change was theories/Premises.v written against LPS 727298f3, planned 0 units, skipped every build job, and
-    # passed required and main-gate with nothing having compiled it (run 42509915684, 2026-11-08; the red team's
-    # finding, Dispatch issue OSSV-440).  So this job runs on a draft too, and `required` fails when the plan says
-    # it runs and it did not pass.
+    # why: docs/checking.md#pryml-lps_pin
     needs: [plan]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.lps_pin == 'true' }}
     # Disk: the controls job's 4-core runner, for the same checker image (that job says why), though this checkout
@@ -3387,6 +3404,19 @@ jobs:
             /tools/oft/unitmodel.py
             /tools/oft/yamlio.py
             /tools/oft/ci/project-models/
+      # the plan's base is a commit id, or the job stops before its checkout below (the stream_tools job says why)
+      - name: the plan named a base commit to check out into base/
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: |
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: base
+          ref: ${{ needs.plan.outputs.base }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/pr/
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -3397,6 +3427,7 @@ jobs:
         working-directory: head
         run: |
           set -euo pipefail
+          for f in toolchain release.yaml toolchain/checker.Dockerfile toolchain/lps-core.paths; do [ ! -L "$f" ] || { echo "::error::$f is a symbolic link: this step follows no symbolic link"; exit 1; }; done
           read -r repo commit < <(python -c 'import yaml; s = yaml.safe_load(open("release.yaml"))["semantics"]; print(s["repository"], s["commit"])')
           [ "$repo" = https://github.com/theorem-labs/rocq-linux-process-semantics ] ||
             { echo "::error::release.yaml's semantics.repository is '$repo'"; exit 1; }
@@ -3708,67 +3739,45 @@ jobs:
             echo "::error::release.yaml's images.checker moves, and the base's tools have no tools/oft/ci/project-models, whose rollback rule holds that image to this change's toolchain/checker.Dockerfile"
             exit 1; }
           echo "the base's tools have no project-models action, no project.yaml or harness.yaml names a model or a checker image, and no rollback rule applies: nothing for it to hold"
-      # On a repin, the image holds the opam packages this change's toolchain/checker.Dockerfile pins, each at its
-      # version: Rocq, its libraries and dune, as OPAM_PACKAGES lists them.  The image's own opam answers, run as the
-      # image's user, whose switch the build installed into, with no network.  The checker's attestation step and the
-      # rollback rule tie the image to the Dockerfile; this one reads what the image holds, so a list the build
-      # did not install as written, or an argument given to the build in its place, is named here package by package.
-      - name: on a repin, the checker image holds each opam package toolchain/checker.Dockerfile pins, at its version
+      # A base lacks these scripts until they land; in the public repository, the internal one held the repin first.
+      - name: the base holds the scripts of the checker repin steps below, or no checker repin needs them (fail closed)
+        id: scripts
+        env:
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: |
+          set -euo pipefail
+          case "$REPIN" in true|false) ;; *)
+            echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;; esac
+          missing=
+          for s in lps-pin-manifest lps-pin-labels lps-pin-packages; do
+            [ -f "base/.github/scripts/pr/$s.sh" ] || missing+=" $s.sh"
+          done
+          echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
+          [ -n "$missing" ] || exit 0
+          [ "$REPIN" = false ] || [ "$GITHUB_REPOSITORY" = theorem-labs/oss-verify-proofs ] || {
+            echo "::error::release.yaml's images.checker moves, and the base's .github/scripts/pr/ lacks$missing: nothing this job trusts holds that image's manifest, rocq labels and opam packages"
+            exit 1; }
+          echo "the base's .github/scripts/pr/ lacks$missing, and images.checker does not move or this is the public repository: the three steps after this one are skipped"
+      - name: on a checker repin, the image is pinned by the digest of one image manifest, not of an index or a list
+        if: steps.scripts.outputs.missing == ''
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-manifest.sh"
+      - name: on a checker repin, the image's rocq labels name the release the record names
+        if: steps.scripts.outputs.missing == ''
         working-directory: head
         env:
           IMAGE: ${{ steps.image.outputs.image }}
           REPIN: ${{ needs.plan.outputs.checker_repin }}
-        run: |
-          set -euo pipefail
-          case "$REPIN" in
-            false)
-              echo "images.checker is unchanged by this change, and was held to its build definition when it was pinned: its packages are not read here"
-              exit 0 ;;
-            true) ;;
-            *) echo "::error::the plan answered checker_repin '$REPIN', neither true nor false"; exit 1 ;;
-          esac
-          # One ARG OPAM_PACKAGES with a value: a second would be the list a stage of the image build installs, and
-          # a check of the first would say nothing of it.
-          declared=$(grep -c '^ARG OPAM_PACKAGES=' toolchain/checker.Dockerfile || true)
-          [ "$declared" = 1 ] || {
-            echo "::error::toolchain/checker.Dockerfile gives ARG OPAM_PACKAGES a value $declared time(s): the checker image pins one list of opam packages"
-            exit 1; }
-          read -r -a pinned <<< "$(sed -n 's/^ARG OPAM_PACKAGES="\([^"]*\)"$/\1/p' toolchain/checker.Dockerfile)"
-          [ "${#pinned[@]}" -gt 0 ] || {
-            echo "::error::toolchain/checker.Dockerfile's ARG OPAM_PACKAGES is not one quoted list of NAME.VERSION"; exit 1; }
-          docker pull --quiet "$IMAGE"
-          installed=$(docker run --rm --network none "$IMAGE" opam list --installed --short --columns=package) || {
-            echo "::error::opam cannot list the packages installed in the checker image $IMAGE"; exit 1; }
-          # `--short` prints no header, and `--columns=package` one NAME.VERSION per line, with no padding: opam pads
-          # every column but the last, and cuts a line only at a terminal's width, which this output is not (ocaml/opam
-          # 2.6.1 and 2.1.0, src/client/opamListCommand.ml's Package column and display, src/core/opamStd.ml's
-          # align_table and terminal_columns).  An opam package's name is letters, digits, '-', '_' and '+' (the opam
-          # manual), so NAME.VERSION splits at its first '.'.
-          declare -A have=()
-          while read -r line; do
-            if [ -n "$line" ]; then have["${line%%.*}"]=${line#*.}; fi
-          done <<< "$installed"
-          refused=0
-          for p in "${pinned[@]}"; do
-            name=${p%%.*} version=${p#*.}
-            if [ "$name" = "$p" ] || [ -z "$name" ] || [ -z "$version" ]; then
-              echo "::error::toolchain/checker.Dockerfile's OPAM_PACKAGES names '$p', not NAME.VERSION"
-              refused=1
-            elif [ -z "${have[$name]+set}" ]; then
-              echo "::error::the checker image $IMAGE holds no opam package $name, and toolchain/checker.Dockerfile pins $p"
-              refused=1
-            elif [ "${have[$name]}" != "$version" ]; then
-              echo "::error::the checker image $IMAGE holds $name.${have[$name]}, and toolchain/checker.Dockerfile pins $p"
-              refused=1
-            else
-              echo "$p: installed"
-            fi
-          done
-          [ "$refused" = 0 ] || {
-            echo "- the checker image's opam packages differ from toolchain/checker.Dockerfile's OPAM_PACKAGES" >> "$GITHUB_STEP_SUMMARY"
-            exit 1; }
-          echo "the checker image holds each of the ${#pinned[@]} opam packages toolchain/checker.Dockerfile pins, at its version" |
-            tee -a "$GITHUB_STEP_SUMMARY"
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-labels.sh"
+      - name: on a repin, the checker image holds each opam package toolchain/checker.Dockerfile pins, at its version
+        if: steps.scripts.outputs.missing == ''
+        working-directory: head
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          REPIN: ${{ needs.plan.outputs.checker_repin }}
+        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/lps-pin-packages.sh"
       # The image's model, and this change's theories/ compiled in it, when theories/ changes or the image moves.  A
       # change that does neither leaves both as the base had them: the image was held to the model when it was
       # pinned, and theories/ compiled in it then.
@@ -3824,8 +3833,8 @@ jobs:
 
   stream_tools:
     # The stream's operational tools (dev/stream/README.md): their own check and the tests of dev/stream/tests, but
-    # the two that read the whole tree, which run in stream_whole_tree_tests; those of bin/, lane/ and cloudbuild/ run
-    # in stream_outside_tests and stream_alone_tests.  It deploys nothing.
+    # the two that read the whole tree, which run in stream_whole_tree_tests; those of bin/, budgetwit-layer2/ and
+    # cloudbuild/ run in stream_outside_tests and stream_alone_tests.  It deploys nothing.
     # the change's own code: after plan's paths step accepted its paths (tools/oft/README.md, "The order of the jobs")
     needs: [plan]
     # as the tests job: !cancelled(), plan's own result and its hold (that job says why)
@@ -3870,7 +3879,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 30
     steps:
-      # One commit of six directories, a promisor clone that keeps the token, then this commit deepened by name: the
+      # One commit, a promisor clone that keeps the token, then this commit deepened by name: the
       # checker reads the history of manifest.d/ (tools/oft/README.md, "stream_tools: the checkout").
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
@@ -3888,6 +3897,7 @@ jobs:
             tools/publish
             tools/enroll/ci
             tools/budgetwit
+            dev/licence
       # The plan's base is a commit id, or the job stops here, before the checkout of it below: actions/checkout given
       # an empty ref checks out this run's own commit, whose scripts and checker would then judge the change in the
       # base's place (Dispatch issue OSSV-299, R10).  Each job whose base/ is such a checkout runs this step before it.
@@ -3905,18 +3915,29 @@ jobs:
           path: base
           ref: ${{ needs.plan.outputs.base }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github/scripts/pr
-            dev/stream
+            /*
+            !/*/
+            /.github/
+            !/.github/*/
+            /.github/scripts/
+            !/.github/scripts/*/
+            /.github/scripts/pr/
+            /dev/
+            !/dev/*/
+            /dev/stream/
+            /tools/publish/checkout_inputs.py
       - name: this commit's whole history, and no other branch's
         working-directory: head
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-history.sh"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      # shellcheck, the boxes' version, pinned by version and sha256 and kept in the Actions cache by these four steps,
-      # before any code of the change runs; cache_in_main keeps copies of the key step and of the step after the
-      # restore.  Raise the pin by its two lines below (tools/oft/README.md, "The shellcheck tarball in the Actions
+      # shellcheck, the boxes' version, pinned by version and sha256 and restored from the Actions cache by these three
+      # steps, before any code of the change runs; a miss downloads it.  cache_in_main keeps copies of the key step and
+      # of the step after the restore, and saves the entry; no job of a pull request's run or of a merge queue group
+      # does.  Raise the pin by its two lines below (tools/oft/README.md, "The shellcheck tarball in the Actions
       # cache").
       - name: the key of the pinned shellcheck tarball
         id: shellcheck_key
@@ -3944,17 +3965,9 @@ jobs:
           KEY: ${{ steps.shellcheck_key.outputs.key }}
           RESTORED: ${{ steps.shellcheck_restore.outputs.cache-hit }}
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-shellcheck.sh"
-      # Only a run on main saves into main's scope, and a fork's pull request not at all (tools/oft/README.md, "The
-      # shellcheck tarball in the Actions cache").
-      - name: keep the pinned shellcheck tarball for the runs after this one
-        if: ${{ steps.shellcheck.outputs.cache-hit == 'false' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/shellcheck-cache
-          key: ${{ steps.shellcheck_key.outputs.key }}
       # The install's wheels, out of the Actions cache: uv by the pin the next step writes, and the `ci` group of the
       # base's lock (the pins step below says why); stream_outside_tests, stream_alone_tests, stream_whole_tree_tests
-      # and farm_tests share the entry, each by the lock it reads (tools/oft/README.md, "The wheels in the Actions
+      # and cluster_tests share the entry, each by the lock it reads (tools/oft/README.md, "The wheels in the Actions
       # cache").
       - name: uv's pin, and the key of the wheels of uv and of the `ci` group
         id: pip_wheels_key
@@ -3985,12 +3998,6 @@ jobs:
             --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r "$RUNNER_TEMP/stream-tools-requirements.txt"
-      - name: keep the wheels of uv and of the `ci` group for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: ruff, pytest and uv, which the check and the tests need, pinned and hashed
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-pins.sh"
       # The paths under dev/stream/ this change touches, as the plan job's reach step found them, a
@@ -4076,7 +4083,7 @@ jobs:
         env:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-entry-points.sh"
-  # The test files of dev/stream/bin/, dev/stream/lane/ and dev/stream/cloudbuild/ that need no lane VM
+  # The test files of dev/stream/bin/, dev/stream/budgetwit-layer2/ and dev/stream/cloudbuild/
   # (dev/stream/tests/outside_tests.tsv, but its `alone` rows), in a job of their own beside stream_tools
   # (tools/oft/README.md, "stream_outside_tests").
   stream_outside_tests:
@@ -4117,20 +4124,6 @@ jobs:
             tools/oft
             tools/publish
             tools/budgetwit
-      # the plan's base is a commit id, or the job stops before its checkout below (the stream_tools job says why)
-      - name: the plan named a base commit to check out into base/
-        env:
-          BASE: ${{ needs.plan.outputs.base }}
-        run: |
-          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the plan named no base commit ('$BASE')"; exit 1; }
-      # The base's .github/scripts/pr/, whose copy of stream-tools-test-blobs.sh the blobs step below runs, as every
-      # step of this workflow that calls a script runs the base's copy (tools/oft/README.md, "The order of the jobs")
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-        with:
-          path: base
-          ref: ${{ needs.plan.outputs.base }}
-          persist-credentials: false
-          sparse-checkout: .github/scripts/pr
       # public_rows' step of this name: bin/test_ossv_gate_withheld.py's SixHolds reads what withheld.yaml listed
       # before each of six hold commits, on this checkout's first-parent history, and skips in a shallow clone
       # (tools/oft/README.md, "stream_outside_tests"; "stream_tools: the checkout" says why the history is this
@@ -4147,10 +4140,10 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      # stream_tools' four wheel steps and an install of the same group (dev/stream/ci/install-ci-group.sh), so the
+      # stream_tools' three wheel steps and an install of the same group (dev/stream/ci/install-ci-group.sh), so the
       # jobs run one set of versions out of the lock, out of one cache entry; the comments on the key step are
       # stream_tools'.  The lock is the change's own: no step here runs the base's Python, as stream_tools' checker
-      # does (the base's code here is the blobs step's script, which runs git alone).
+      # does.
       - name: uv's pin, and the key of the wheels of uv and of the `ci` group
         id: pip_wheels_key
         env:
@@ -4180,53 +4173,23 @@ jobs:
             --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r "$RUNNER_TEMP/stream-tools-requirements.txt"
-      - name: keep the wheels of uv and of the `ci` group for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: pytest, uv and the rest of the `ci` group, which the tests need, pinned and hashed
         run: |
           bash head/dev/stream/ci/install-ci-group.sh
           ruff --version && uv --version && python -m pytest --version
-      # the proofs clone of the four commits the lane/tools tests read (NS_TEST_REPO), trees only, then their blobs
-      - name: the commits the lane/tools tests read
-        working-directory: head
-        run: |
-          set -euo pipefail
-          ids=dev/stream/data/test-commits.env
-          if [ ! -f "$ids" ]; then
-            echo "no $ids in this tree: the proofs clone does not run, and the cases that read it skip"
-            exit 0
-          fi
-          # four full ids or none: anything else fails here, naming it
-          lines=()
-          for name in NS_TEST_OLD NS_TEST_T1 NS_TEST_HUB NS_TEST_OFT; do
-            line=$(grep "^$name=" "$ids" || true)
-            [[ "$line" =~ ^$name=[0-9a-f]{40}$ ]] || {
-              echo "::error::$ids must give $name one line $name=<a 40-digit commit id>, and gives '$line'"; exit 1; }
-            lines+=("$line")
-          done
-          printf '%s\n' "${lines[@]}" | tee -a "$GITHUB_ENV"
-      - name: a proofs clone of the four commits the lane/tools tests read
-        if: ${{ env.NS_TEST_OLD != '' }}
+      # a proofs clone for the REVIEWED case of bin/test_ossv_gate_proof_split.py: the event's own commit at depth 1
+      # with no blobs, into which the step below fetches the commits whose tools/oft that case hashes
+      - name: a proofs clone for the REVIEWED case of bin/test_ossv_gate_proof_split.py
+        if: ${{ hashFiles('head/dev/stream/bin/test_ossv_gate_proof_split.py') != '' }}
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
           path: proofs
-          ref: ${{ env.NS_TEST_OLD }}
           persist-credentials: true
           fetch-depth: 1
           filter: blob:none
-          # one file in the working tree, the root's: the tests read commits, not files
+          # one file in the working tree, the root's: the case reads commits, not files
           sparse-checkout: /release.yaml
           sparse-checkout-cone-mode: false
-      # the base's copy of its script, from the checkout of base/ above; a base without it skips the step (a release's
-      # cut removes the script, release_tree.INTERNAL)
-      - name: the other three commits, and the blobs the tests read
-        if: ${{ env.NS_TEST_OLD != '' && hashFiles('base/.github/scripts/pr/stream-tools-test-blobs.sh') != '' }}
-        working-directory: proofs
-        run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/stream-tools-test-blobs.sh"
       # The commits whose tools/oft dev/stream/bin/test_ossv_gate_proof_split.py hashes (its REVIEWED_OFTS), into the
       # proofs clone above: every commit at depth 1 with no blobs, then in one fetch the blobs of their tools/oft.  The
       # step below names this clone in OSSV_GATE_REVIEWED_CLONE, and there the case
@@ -4235,11 +4198,11 @@ jobs:
       # clone cases of seven files (D1 of OSSV-964's plan names them).  This step names no commit, because this file
       # ships in the public release: it reads the list from the change's test file with Python's ast (no import of the
       # file), and each entry must be a commit id.  Measured in a pod on 2026-12-02, when that list named 50 commits:
-      # at depth 1, no blobs: 5 s, 26 MB; their 1,095 tools/oft blobs: 6 s, 33 MB in all.  It is inline, not a part of
-      # stream-tools-test-blobs.sh: that script runs from base/, so the pull request that adds this fetch, and its merge
-      # group, would run main's copy of it, without the fetch.
+      # at depth 1, no blobs: 5 s, 26 MB; their 1,095 tools/oft blobs: 6 s, 33 MB in all.  It is inline, not a script
+      # run from base/: such a script is main's copy, so the pull request that adds this fetch, and its merge group,
+      # would run it without the fetch.
       - name: the commits of the reviewed ofts, and the blobs of their tools/oft
-        if: ${{ env.NS_TEST_OLD != '' }}
+        if: ${{ hashFiles('head/dev/stream/bin/test_ossv_gate_proof_split.py') != '' }}
         working-directory: proofs
         run: |
           set -euo pipefail
@@ -4273,11 +4236,12 @@ jobs:
             < "$RUNNER_TEMP/reviewed-oft-blobs.txt"
           du -sh .git
       # the files dev/stream/tests/outside_tests.tsv lists but its `alone` rows, one process each, six at once
-      - name: the bin/, lane/ and cloudbuild/ tests that need no lane VM
+      - name: the bin/, budgetwit-layer2/ and cloudbuild/ tests
         working-directory: head
         env:
-          NS_TEST_REPO: ${{ env.NS_TEST_OLD != '' && format('{0}/proofs', github.workspace) || '' }}
-          OSSV_GATE_REVIEWED_CLONE: ${{ env.NS_TEST_OLD != '' && format('{0}/proofs', github.workspace) || '' }}
+          OSSV_GATE_REVIEWED_CLONE: >-
+            ${{ hashFiles('head/dev/stream/bin/test_ossv_gate_proof_split.py') != ''
+            && format('{0}/proofs', github.workspace) || '' }}
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
         run: python dev/stream/tests/run_outside_tests.py --jobs 6
   # The `alone` rows of dev/stream/tests/outside_tests.tsv, one at a time (tools/oft/README.md, "stream_alone_tests").
@@ -4314,7 +4278,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      # stream_tools' four wheel steps and an install of the same group, as stream_outside_tests has them: one set of
+      # stream_tools' three wheel steps and an install of the same group, as stream_outside_tests has them: one set of
       # versions, out of one cache entry.
       - name: uv's pin, and the key of the wheels of uv and of the `ci` group
         id: pip_wheels_key
@@ -4345,19 +4309,13 @@ jobs:
             --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r "$RUNNER_TEMP/stream-tools-requirements.txt"
-      - name: keep the wheels of uv and of the `ci` group for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: pytest, uv and the rest of the `ci` group, which the tests need, pinned and hashed
         run: |
           bash head/dev/stream/ci/install-ci-group.sh
           ruff --version && uv --version && python -m pytest --version
       # The rows of dev/stream/tests/outside_tests.tsv marked `alone`, each as a `pytest` row runs, one at a time
       # whatever --jobs says (tools/oft/README.md, "stream_alone_tests").
-      - name: the bin/, lane/ and cloudbuild/ tests that run with no other test file beside them
+      - name: the bin/, budgetwit-layer2/ and cloudbuild/ tests that run with no other test file beside them
         working-directory: head
         env:
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
@@ -4384,7 +4342,7 @@ jobs:
       # a fetch with no usable credential fails, not waits (stream_tools' env says why)
       GIT_TERMINAL_PROMPT: "0"
     steps:
-      # stream_tools' six directories, so that these tests read what they read there; one commit, no history, and no
+      # stream_tools' directories, so that these tests read what they read there; one commit, no history, and no
       # token kept: nothing fetches into this clone
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
         with:
@@ -4399,10 +4357,11 @@ jobs:
             tools/publish
             tools/enroll/ci
             tools/budgetwit
+            dev/licence
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      # stream_tools' four wheel steps and an install of the same group, as stream_outside_tests has them: one set of
+      # stream_tools' three wheel steps and an install of the same group, as stream_outside_tests has them: one set of
       # versions, out of one cache entry.
       - name: uv's pin, and the key of the wheels of uv and of the `ci` group
         id: pip_wheels_key
@@ -4433,12 +4392,6 @@ jobs:
             --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r "$RUNNER_TEMP/stream-tools-requirements.txt"
-      - name: keep the wheels of uv and of the `ci` group for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: pytest, uv and the rest of the `ci` group, which the tests need, pinned and hashed
         run: |
           bash head/dev/stream/ci/install-ci-group.sh
@@ -4453,29 +4406,44 @@ jobs:
           set -euo pipefail
           read -ra whole_tree <<< "$STREAM_WHOLE_TREE_TESTS"
           python -m pytest "${whole_tree[@]}" -rA --no-fold-skipped
-  farm_tests:
-    # The farm runner's, the Lean build's and the N6 driver's test files, in the legs the reach step's farm suites table
-    # names; the legs of a file run each of its cases once (tools/oft/README.md, "farm_tests").
-    name: farm_tests (${{ matrix.leg.file }}, ${{ matrix.leg.index }})
+
+  search_rows_rocq:
+    # why: docs/checking.md#search_rows_rocq
+    needs: [plan]
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'
+      && (needs.plan.outputs.stream_tools == 'true'
+      || (needs.plan.outputs.checker_repin == 'true' && github.repository != 'theorem-labs/oss-verify-proofs')) }}
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/search-rows-rocq.yml
+    with:
+      checker: ${{ needs.plan.outputs.checker }}
+
+  cluster_tests:
+    # The build-cluster runner's, the Lean build's and the N6 driver's test files, in the legs the reach step's cluster
+    # suites table names; the legs of a file run each of its cases once (tools/oft/README.md, "cluster_tests").
+    name: cluster_tests (${{ matrix.leg.file }}, ${{ matrix.leg.index }})
     needs: [plan]
     # as the tests job: !cancelled(), plan's own result and its hold (that job says why)
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'
-      && needs.plan.outputs.farm_tests == 'true' }}
+      && needs.plan.outputs.cluster_tests == 'true' }}
     strategy:
       # a failure in one leg must not cancel the others: each leg's answer is about other cases
       fail-fast: false
       matrix:
-        leg: ${{ fromJSON(needs.plan.outputs.farm_legs) }}
+        leg: ${{ fromJSON(needs.plan.outputs.cluster_legs) }}
     # 4 cores, with the leg's cases over 4 processes (its step's PROCESSES): 66-70 billed minutes for the seven legs
-    # then (now ten), against 101-103 in one process on the 2-core runner (tools/oft/README.md, "farm_tests")
+    # then (now ten), against 101-103 in one process on the 2-core runner (tools/oft/README.md, "cluster_tests")
     runs-on: ubuntu-24.04-4core
     # 20: three times the slowest of those legs (6.5 minutes)
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      # dev/stream/ and tools/oft/, one commit: bin/test_ossv_n6.py copies files of tools/oft/ (the farm suites table),
+      # dev/stream/ and tools/oft/, one commit: bin/test_ossv_n6.py copies files of tools/oft/ (the cluster suites table),
       # and its case of the pins for each image's Python installs tools/oft/requirements.txt from PyPI, by hash, here,
       # in every merge queue group, where required judges it (tools/oft/README.md, "cache_in_main", THE CASE, says what
       # a PyPI failure does to it)
@@ -4490,7 +4458,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
-      # stream_tools' four wheel steps and their cache entry, with paths from the workspace's root (no head/)
+      # stream_tools' three wheel steps and their cache entry, with paths from the workspace's root (no head/)
       - name: uv's pin, and the key of the wheels of uv and of the `ci` group
         id: pip_wheels_key
         env:
@@ -4520,12 +4488,6 @@ jobs:
             --output-file "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r "$RUNNER_TEMP/stream-tools-requirements.txt"
-      - name: keep the wheels of uv and of the `ci` group for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: pytest, pinned and hashed, as the stream_tools job installs it
         run: |
           set -euo pipefail
@@ -4539,21 +4501,21 @@ jobs:
             --only-binary=:all: -r "$RUNNER_TEMP/stream-tools-requirements.txt"
           python -m pytest --version
       # The leg's share of the file's cases, from dev/stream, with GitHub Actions' bot's git identity: dev/stream/ci/
-      # farm-leg.sh says how (tools/oft/README.md, "farm_tests").
+      # cluster-leg.sh says how (tools/oft/README.md, "cluster_tests").
       - name: this leg's share of its file's tests
         working-directory: dev/stream
         env:
           FILE: ${{ matrix.leg.file }}
           LEG: ${{ matrix.leg.index }}
           LEGS: ${{ matrix.leg.count }}
-          # how many processes run the leg's cases (farm-leg.sh says what 1 and more do; README "farm_tests" why 4)
+          # how many processes run the leg's cases (cluster-leg.sh says what 1 and more do; README "cluster_tests" why 4)
           PROCESSES: "4"
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: bash ci/farm-leg.sh
+        run: bash ci/cluster-leg.sh
 
   # The made-from records.  A unit's made-from record, projects/<p>/<h>/proofs/provenance/evidence/licence/
   # made-from.tsv, has a generator beside it, made_from.py, whose --check runs it again on this checkout and compares
@@ -4584,13 +4546,13 @@ jobs:
   # tests of dev/licence/.  It waits for plan's paths step and skips a draft, as the tests job does, and a push that
   # the merge queue checked skips it with plan.
   #
-  # Time: each --check gets 1,800 s and the job 120 minutes.  Each --unit-file gets 60 s: it reads one small file, so
+  # Time: each --check gets 1,800 s and the job 45 minutes.  Each --unit-file gets 60 s: it reads one small file, so
   # a hung call stops after 60 s.  The tests of dev/licence/ get 900 s: Dispatch issue OSSV-400's plan keeps them
   # under 10 minutes on 2 CPUs.  A call past its time fails the job.  The slowest whole-tree checkout of the tests job
-  # took 813 s (job 126172236153).  Four units hold a record (three of curl, one of libreac).  Without
-  # dev/licence/made_from.py (no --unit-file, no tests), 813 s and four runs of 1,800 s make 133.6 minutes; with it,
-  # 900 s more make 148.6, and the four --unit-file calls can add 4: 152.6.  So the job's own 120-minute limit can
-  # stop the last call, failing the job and so required; the four --checks took 46 s in all in job 137365291329.
+  # took 813 s (job 126172236153).  Four units hold a record (three of curl, one of libreac).  813 s of checkout and
+  # the first --check's 1,800 s make 43.55 minutes, so the job's own 45-minute limit can stop the second --check,
+  # failing the job and so required.  The job's longest finished run over 2026-11-27 to 2026-12-03 took 11.23 min
+  # (run 47108859201), and the four --checks took 46 s in all in job 137365291329.
   #
   # What the job holds while the change's code runs:
   #   * No git credential: persist-credentials: false, and the records and tests steps fail, before they run any code
@@ -4629,12 +4591,9 @@ jobs:
   # the checkout, with the path from that top; the log names each unit, its file, the exit of --check, its seconds and
   # its reason.
   #
-  # The exits of --check: 0 the record matches, 1 it does not (its output lists the rows + and -), 2 the check could not
-  # decide (an argparse error is 2 too), which warns and passes, 3 the record names no path twice, and every row that
-  # differs is one a run gives again, for a file that the record holds in no row of another kind (the module docstring
-  # of dev/licence/made_from.py says which rows), 4 the generator refused the unit, 124 the time-out.  Any other exit
-  # fails.  Exit 3 fails a strict unit, as exit 1 does; for a proofs-only unit it warns once, naming the unit, the
-  # number of rows that differ (output lines that start with "- " or "+ ") and the first 20 of them, and passes.
+  # The exits of --check, and which of them warn and which fail, are the case list of
+  # .github/scripts/pr/made-from-records.sh; "Exit codes" in the module docstring of dev/licence/made_from.py says
+  # what each exit means.
   #
   # What the failure says, and must not say: a record that differs from its generator is a question for the unit's
   # owner, not a file to make again.  A generator reads what two files hold in common: evidence of a copy, not proof.
@@ -4657,13 +4616,13 @@ jobs:
       && (needs.plan.outputs.made_from == 'true'
       || (needs.plan.outputs.made_from_proofs != '[]' && needs.plan.outputs.hold == 'none')) }}
     runs-on: ubuntu-24.04-4core
-    timeout-minutes: 120
+    # the larger of 45 and this job's longest finished run over the 7 days 2026-11-27 to 2026-12-03, 11.23 min (run
+    # 47108859201), rounded up to the next 5 (R9 of Dispatch issue OSSV-1099, its table r9-ceilings-md)
+    timeout-minutes: 45
     permissions:
-      contents: read   # the two checkouts; no step pulls an image
+      contents: read   # the two checkouts and the base's preparation's fetch; no step pulls an image
     steps:
-      # main's object store (images.yml's git_objects; the lint job says more) for the whole-tree checkout below
-      # in the public repository only on a push to main and on the release App's release pull request, in the internal
-      # repository on every run (the lint job's restore says why)
+      # Same object-store trust scopes as lint.
       - if: >-
           github.repository_id != '1430054678' || github.event_name == 'push'
           || (github.event.pull_request.head.repo.full_name == github.repository
@@ -4680,12 +4639,10 @@ jobs:
         env:
           STORE: ${{ steps.git_objects.outputs.cache-matched-key }}
         run: echo "$STORE, $(du -sh head/.git | cut -f1), main at $(git -C head rev-parse refs/ossv-git-cache/base)"
-      # The whole tree, with no sparse set and no filter: a record is made from its unit's proofs (proofs/lib/), and
-      # the change's dev/licence/ tests read the head's generator and lexer, which the records step puts back.
+      # Base preparation: pr_checkout.py.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
-        with:
-          path: head
-          persist-credentials: false   # the change's code runs here, and this job fetches nothing more
+        with: {path: head, filter: '${{ needs.plan.outputs.checkout_filter }}', persist-credentials: false,
+               sparse-checkout-cone-mode: false, sparse-checkout: '${{ needs.plan.outputs.checkout_made_from }}'}
       # the plan's base is a commit id, or the job stops before its checkout below (the stream_tools job says why)
       - name: the plan named a base commit to check out into base/
         env:
@@ -4705,6 +4662,8 @@ jobs:
             /.github/scripts/pr/
             /dev/licence/made_from.py
             /tools/oft/rocq.py
+            /tools/publish/checkout_inputs.py
+            /tools/publish/pr_checkout.py
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.12"
@@ -4716,6 +4675,8 @@ jobs:
           PROOFS: ${{ needs.plan.outputs.made_from_proofs }}
           HOLD: ${{ needs.plan.outputs.hold }}
           PYTHONPYCACHEPREFIX: ${{ runner.temp }}/pycache   # the workflow's env says why
+          # the fetch of the base's preparation of a narrowed head/ alone; the script then runs again without it
+          GH_TOKEN: ${{ needs.plan.outputs.checkout_filter != '' && github.token || '' }}
         run: exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/.github/scripts/pr/made-from-records.sh"
       # The tests of dev/licence/, the shared generator's, wherever this job runs: there each unit with a record is in
       # one of the plan's two lists.  A step of its own, which runs whatever the records step concluded, so that a red
@@ -4735,7 +4696,7 @@ jobs:
   # review on that path.  So this job stands between the rows a run wrote and the table every statement's check of
   # record is read from: THE BASE'S COPY of the stream's rows check takes the rows the head's table adds, recomputes
   # each row's key at its commit with that commit's own tools (if it trusts the commit: the head's checkout below),
-  # reads each `pass` and `fail` row's farm job, whose outputs must read as the row's result,
+  # reads each `pass` and `fail` row's build-cluster job, whose outputs must read as the row's result,
   # with that job's own request naming the unit it checked and the run that staged its tree, and refuses a row the
   # base already has if it was changed, reordered or removed.
   #
@@ -4756,19 +4717,19 @@ jobs:
   # repository has no dev/stream/, so its plan answers corpus_rows=false, and required passes the skipped job there.
   #
   # Cost: the table changes when a rows pull request has rows to write, and the job is one standard runner.  A key is
-  # a `git archive` of tools/ and one run of check_key_equal.py per commit.  A `pass` or `fail` row reads its job's
-  # `exit_code` and `job.log`, and `in/ossv/<run>/job.json`; and each run's `pass` rows hold their run's tree, and its
-  # `pass` rows each distinct project piece of it, to rule 8a's own file check (`_tree_problem`).  The job's account
-  # must be able to list the objects of the bucket theorem-ossv-runs, not only read them.  Measured on 2026-11-13 in a
-  # Legion pod, in a blobless single-branch clone, where gcloud and git run slower than on a GitHub runner (before the
-  # whole-archive read, which reads the tree whole and each distinct project piece whole instead of a 64 KiB header;
-  # that read's own cost is at timeout-minutes below): 2183 `not-attempted` rows, which read no object, took 10 min
-  # 6 s; the 91 `pass` rows of the corpus run of 2026-11-07 17:42Z, added to a table that held none of them and read
-  # against the real build bucket, took 12 min 41 s and were all accepted (the export of tools/ at that run's commit,
-  # the keys of the 91 units, and three objects per row) when each object was a gcloud process of its own; read in
-  # batches, the same 91 rows took 3 min 15 s with 2 gcloud processes (measured the same day in a Legion pod, in a
-  # full clone, against the same bucket), before the tie; that run's jobs record no input_digests, so its rows would
-  # now be refused as naming no run.
+  # a `git archive` of tools/ and one run of dev/stream/bin/check_key_equal.py per commit.  A `pass` or `fail` row reads
+  # its job's `exit_code` and `job.log`, and `in/ossv/<run>/job.json`; and each run's `pass` rows hold their run's tree,
+  # and its `pass` rows each distinct project piece of it, to rule 8a's own file check (`_tree_problem`).  The job's
+  # account must be able to list the objects of the bucket theorem-ossv-runs, not only read them.  Measured on
+  # 2026-11-13 in a Legion pod, in a blobless single-branch clone, where gcloud and git run slower than on a GitHub
+  # runner (before the whole-archive read, which reads the tree whole and each distinct project piece whole instead of a
+  # 64 KiB header; that read's own cost is at timeout-minutes below): 2183 `not-attempted` rows, which read no object,
+  # took 10 min 6 s; the 91 `pass` rows of the corpus run of 2026-11-07 17:42Z, added to a table that held none of them
+  # and read against the real build bucket, took 12 min 41 s and were all accepted (the export of tools/ at that run's
+  # commit, the keys of the 91 units, and three objects per row) when each object was a gcloud process of its own; read
+  # in batches, the same 91 rows took 3 min 15 s with 2 gcloud processes (measured the same day in a Legion pod, in a
+  # full clone, against the same bucket), before the tie; that run's jobs record no input_digests, so its rows would now
+  # be refused as naming no run.
   corpus_rows:
     needs: [plan]
     if: >-
@@ -4776,7 +4737,7 @@ jobs:
       && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
       && github.repository_id == '1425069221' }}
     # A standard runner, not ubuntu-slim, which GitHub ends at 15 minutes: the runs measured above took minutes, and
-    # this job may take up to 120 (below).
+    # this job may take up to 60 (below).
     runs-on: ubuntu-24.04
     # A rows pull request of a corpus-size run can hold about 2,000 `pass` rows.  Read in batches, their jobs
     # are listings of the runs buckets, about a minute and a half each as measured above, plus
@@ -4784,10 +4745,12 @@ jobs:
     # the rows check now does).  OSSV-276's architect measured that read's rate on 2026-11-27 from a pod near
     # the bucket, and the inputs of every run's `pass`-row jobs (pull request 3984 gives the figures and where
     # they are recorded): at the 40 to 47 MB/s measured, plus 1 to 2 s an archive, the largest run's 520 archives,
-    # 56.5 GB, read whole in about 30 to 40 minutes, inside these 120.  That bounds this job's read from above:
+    # 56.5 GB, read whole in about 30 to 40 minutes, inside these 60.  That bounds this job's read from above:
     # 52.6 GB of those are bins archives, which this check does not read.  A GitHub-hosted runner reads the
-    # bucket over the internet, so its rate may differ.
-    timeout-minutes: 120
+    # bucket over the internet, so its rate may differ.  60: the larger of 45 and this job's longest finished run
+    # over the 7 days 2026-11-27 to 2026-12-03, 58.57 min (run 46957679375), rounded up to the next 5 (R9 of
+    # Dispatch issue OSSV-1099, its table r9-ceilings-md).
+    timeout-minutes: 60
     permissions:
       # the token the checkout persists, for the history step's fetch and the blobs git fetches as it reads them
       contents: read
@@ -4878,12 +4841,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r base/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, from the base
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
@@ -5018,12 +4975,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r base/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, from the base
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
@@ -5035,6 +4986,79 @@ jobs:
           OFT_CHANGE_PULL_REQUEST: ${{ github.event.pull_request.number }}
           OFT_PUBLIC_ROWS_ROOT: ${{ github.workspace }}/head
         run: python -B -m unittest -v oft.tests.public_before_hold_rows
+
+  # See tools/publish/README.md, "The private_ids job".
+  private_ids:
+    needs: [plan]
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.hold != 'draft'
+      && needs.plan.outputs.private_ids == 'true' && github.event_name == 'merge_group' }}
+    runs-on: ubuntu-24.04-16core   # the checkout and its cut need the disk, as publish.yml's cut job says
+    timeout-minutes: 40
+    permissions:
+      contents: read   # every ref of this repository (fetch-refs), and the plan's base
+    env:
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - id: git_objects
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
+        with:
+          path: head/.git
+          key: git-objects-v1-
+          restore-keys: git-objects-v1-
+      - name: the object store this checkout starts from
+        env:
+          STORE: ${{ steps.git_objects.outputs.cache-matched-key }}
+        run: |
+          set -euo pipefail
+          if [ -z "$STORE" ]; then
+            echo "no object store in the cache: this checkout downloads the whole tree"
+          else
+            echo "$STORE, $(du -sh head/.git | cut -f1), main at $(git -C head rev-parse refs/ossv-git-cache/base)"
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          path: head
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: the tools' dependencies (PyYAML, idna), hash-pinned, at this change
+        run: python -m pip install --quiet --require-hashes -r head/tools/oft/requirements.txt
+      - name: the plan's base, when the checkout lacks it (a push can bring several commits)
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! git -C head cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # the checkout keeps no credential: the token reaches git in a header in its environment, never in an
+            # argument or a URL
+            export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            export GIT_CONFIG_VALUE_0
+            git -C head fetch --no-tags --depth=1 origin "$BASE"
+          fi
+          echo "base: $BASE"
+      - name: the ref repository, of every ref of this repository and of main and the tags of each public repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python head/tools/publish/fetch-refs "$RUNNER_TEMP/refs.git"
+      - name: both tools over the release cut and over the lines the change takes out
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+        run: >-
+          python head/tools/publish/private-ids --repo head --base "$BASE" --internal-git "$RUNNER_TEMP/refs.git"
+          --out "$RUNNER_TEMP/private-ids"
+      - name: the runs, their outcomes, the counts and the times
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: private-ids
+          path: ${{ runner.temp }}/private-ids
+          if-no-files-found: warn
+          retention-days: 30
 
   # The checks of inputs outside tools/ that do not start the tools' tests (projects/<p>/project.yaml files and
   # analyses/failure-handlers/), one step each, and the base's tools/enroll/ci/ledger-pins over them: what each
@@ -5299,12 +5323,6 @@ jobs:
         run: |
           python -m pip download --require-hashes --only-binary=:all: -d "$RUNNER_TEMP/pip-wheels" \
             -r base/tools/oft/requirements.txt
-      - name: keep the wheels tools/oft/requirements.txt pins for the runs after this one
-        if: ${{ steps.pip_wheels.outputs.cache-hit != 'true' && github.event.pull_request.head.repo.fork != true }}
-        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684  # v4.2.3
-        with:
-          path: ${{ runner.temp }}/pip-wheels
-          key: ${{ steps.pip_wheels.outputs.cache-primary-key }}
       - name: the tools' dependencies (PyYAML, idna), hash-pinned, from the base
         run: |
           python -m pip install --quiet --no-index --find-links "$RUNNER_TEMP/pip-wheels" --require-hashes \
@@ -5404,7 +5422,7 @@ jobs:
           elif [ "$open" = true ]; then
             may_move=true
           else
-            why="it can merge only in an announced re-key window (rule D11); ask the CI/CD lead"
+            why="it can merge only while $window at the base reads open (rule D11)"
           fi
           { echo "from=$from"; echo "to_base=$to_base"; echo "outside=$outside"; echo "may_move=$may_move"
             echo "why=$why"; echo "state=$state"; } >> "$GITHUB_OUTPUT"
@@ -5739,6 +5757,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/scripts/pr/
+            /tools/publish/checkout_inputs.py
+            /tools/publish/pr_checkout.py
       # why: docs/checking.md#unread_tables-the-step-touched
       - name: the fuzz targets this change touches
         id: touched
@@ -5798,10 +5818,11 @@ jobs:
       - stream_whole_tree_tests
       - rekey
       - release_window
-      - farm_tests
+      - cluster_tests
       - made_from
       - corpus_rows
       - public_rows
+      - private_ids
       - archive_head
       - archive_facts
       - archive_join
@@ -5811,6 +5832,7 @@ jobs:
       - outside_inputs
       - gateway_scripts
       - unread_tables
+      - search_rows_rocq
     # always: on a push whose jobs queue_run skipped, it collects queue_run's finding, the merge queue runs that passed
     # main-gate on the commits of this push, and names those runs (its step below)
     if: always()
@@ -5819,8 +5841,8 @@ jobs:
     # and fetch two trees of the base branch, which on this tree is about a minute
     timeout-minutes: 10
     permissions:
-      # a check held for the label: the pull request's comments, for merge-pr.sh's evidence comment (GitHub's "List
-      # issue comments" accepts this scope)
+      # a check held for the label: the pull request's comments, for the queue check's evidence comment (GitHub's
+      # "List issue comments" accepts this scope)
       pull-requests: read
       # the base branch's tip and the two trees the stale base step compares, and its checkout of this change
       contents: read
@@ -5884,9 +5906,13 @@ jobs:
           PYTHONPATH="$GITHUB_WORKSPACE/base/tools" python3 -m oft.tests.stale_base \
             --root head --repo "$GITHUB_REPOSITORY" --base-ref "$BASE_REF" "${whole[@]}"
       # A push whose jobs queue_run skipped: its commits' verdicts are the merge queue runs that checked each of them
-      # against its own parent, and this step says which runs those are.  Nothing else ran here to collect.
+      # against its own parent, and this step says which runs those are.  Nothing else ran here to collect.  It also
+      # runs, and fails, on a push whose queue_run did not pass (cancelled at its limit, or failed): the collecting
+      # step below runs on such a push as on one that no merge queue run checked, and reads no result of queue_run, so
+      # without this step such a push could pass (R9 of Dispatch issue OSSV-1099: a required check fails when a job it
+      # waits on ends cancelled).
       - name: a push the merge queue checked, by the merge queue runs of its commits
-        if: needs.queue_run.outputs.checked == 'true'
+        if: needs.queue_run.outputs.checked == 'true' || (github.event_name == 'push' && needs.queue_run.result != 'success')
         env:
           QUEUE_RESULT: ${{ needs.queue_run.result }}
           QUEUE_RUNS: ${{ needs.queue_run.outputs.runs }}
@@ -5939,9 +5965,11 @@ jobs:
           CHECK_RESULT: ${{ needs.check.result }}
           STREAM_TOOLS: ${{ needs.plan.outputs.stream_tools }}
           STREAM_TOOLS_RESULT: ${{ needs.stream_tools.result }}
+          SEARCH_ROWS_ROCQ_RESULT: ${{ needs.search_rows_rocq.result }}
+          CHECKER_REPIN: ${{ needs.plan.outputs.checker_repin }}
           # of a matrix, the result of every leg together: success only when each leg succeeded
-          FARM_TESTS: ${{ needs.plan.outputs.farm_tests }}
-          FARM_TESTS_RESULT: ${{ needs.farm_tests.result }}
+          CLUSTER_TESTS: ${{ needs.plan.outputs.cluster_tests }}
+          CLUSTER_TESTS_RESULT: ${{ needs.cluster_tests.result }}
           # whether the plan named a strict unit for the made_from job, its proofs-only units, and how that job ended.
           # The plan names no unit on a pull request of the internal repository (its fast filter), and in every other
           # run it puts each unit with a record in one of its two lists (the reach step's block).  MADE_FROM_PROOFS
@@ -5954,13 +5982,17 @@ jobs:
           # checks each row of it ended
           PUBLIC_ROWS: ${{ needs.plan.outputs.public_rows }}
           PUBLIC_ROWS_RESULT: ${{ needs.public_rows.result }}
+          # the private_ids job's route and result (tools/publish/README.md)
+          PRIVATE_IDS: ${{ needs.plan.outputs.private_ids }}
+          PRIVATE_IDS_RESULT: ${{ needs.private_ids.result }}
           # whether the change touches an input outside tools/ of the checks that the outside_inputs job runs (a
           # projects/<p>/project.yaml or a file of analyses/failure-handlers/), tools/enroll/ci/ledger-pins,
           # tools/publish/withheld.yaml or its test, or runs in full, or every slow job runs whole here, in a tree that
           # holds tools/publish/, and how that job ended
           OUTSIDE_INPUTS: ${{ needs.plan.outputs.outside_inputs }}
           OUTSIDE_INPUTS_RESULT: ${{ needs.outside_inputs.result }}
-          # a check held for the label: merge-pr.sh's evidence comment on this pull request, for this head (below)
+          # a check held for the label: the queue check's evidence comment on this pull request, for this head
+          # (below)
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -5991,9 +6023,10 @@ jobs:
           # The router's answers, each one it must give: an empty or other answer would read as "not needed" below and
           # pass a job that did not run, so it fails here.
           for answer in "tests=$TESTS" "controls=$CONTROLS" "repository_lint=$REPOSITORY_LINT" \
-                        "lps_pin=$LPS_PIN" \
-                        "checked_elsewhere=$CHECKED_ELSEWHERE" "stream_tools=$STREAM_TOOLS" "farm_tests=$FARM_TESTS" \
-                        "made_from=$MADE_FROM" "public_rows=$PUBLIC_ROWS" "outside_inputs=$OUTSIDE_INPUTS"; do
+                        "lps_pin=$LPS_PIN" "checker_repin=$CHECKER_REPIN" \
+                        "checked_elsewhere=$CHECKED_ELSEWHERE" "stream_tools=$STREAM_TOOLS" "cluster_tests=$CLUSTER_TESTS" \
+                        "made_from=$MADE_FROM" "public_rows=$PUBLIC_ROWS" "private_ids=$PRIVATE_IDS" \
+                        "outside_inputs=$OUTSIDE_INPUTS"; do
             case "${answer#*=}" in true|false) ;; *)
               echo "::error::the plan answered ${answer%%=*} '${answer#*=}', neither true nor false"; exit 1 ;;
             esac
@@ -6037,8 +6070,9 @@ jobs:
           # full.
           if [ "$HOLD" = draft ]; then
             for job in "lint=$LINT_RESULT" "tests=$TESTS_RESULT" "controls=$CONTROLS_RESULT" \
-                       "stream_tools=$STREAM_TOOLS_RESULT" "farm_tests=$FARM_TESTS_RESULT" \
-                       "made_from=$MADE_FROM_RESULT" "public_rows=$PUBLIC_ROWS_RESULT" \
+                       "stream_tools=$STREAM_TOOLS_RESULT" "search_rows_rocq=$SEARCH_ROWS_ROCQ_RESULT" \
+                       "cluster_tests=$CLUSTER_TESTS_RESULT" "made_from=$MADE_FROM_RESULT" \
+                       "public_rows=$PUBLIC_ROWS_RESULT" "private_ids=$PRIVATE_IDS_RESULT" \
                        "outside_inputs=$OUTSIDE_INPUTS_RESULT" \
                        "unread_tables=$UNREAD_TABLES_RESULT" \
                        "fetch-drafts=$FETCH_DRAFTS_RESULT" "check=$CHECK_RESULT" "the route jobs=$ROUTE_RESULT"; do
@@ -6086,12 +6120,20 @@ jobs:
               echo "::error::the plan answered stream_tools false (a pull request of the internal repository, or a" \
                    "tree with no dev/stream/), yet the stream tools' check ran"; exit 1; }
           fi
-          if [ "$FARM_TESTS" = true ]; then
-            [ "$FARM_TESTS_RESULT" = success ] || {
-              echo "::error::the farm_tests job's tests failed or did not run"; exit 1; }
+          if [ "$STREAM_TOOLS" = true ] || { [ "$CHECKER_REPIN" = true ] && [ "$INTERNAL" != false ]; }; then
+            [ "$SEARCH_ROWS_ROCQ_RESULT" = success ] || {
+              echo "::error::the compiled rows' test failed or did not run"; exit 1; }
           else
-            [ "$FARM_TESTS_RESULT" = skipped ] || {
-              echo "::error::the plan answered farm_tests false, yet the farm_tests job's tests ran"; exit 1; }
+            [ "$SEARCH_ROWS_ROCQ_RESULT" = skipped ] || {
+              echo "::error::the plan's stream_tools is false and no checker repin of the internal repository," \
+                   "yet the compiled rows' test ran"; exit 1; }
+          fi
+          if [ "$CLUSTER_TESTS" = true ]; then
+            [ "$CLUSTER_TESTS_RESULT" = success ] || {
+              echo "::error::the cluster_tests job's tests failed or did not run"; exit 1; }
+          else
+            [ "$CLUSTER_TESTS_RESULT" = skipped ] || {
+              echo "::error::the plan answered cluster_tests false, yet the cluster_tests job's tests ran"; exit 1; }
           fi
           # the made_from job's own if: a strict unit, or a proofs-only unit when nothing is held
           if [ "$MADE_FROM" = true ] || { [ "$MADE_FROM_PROOFS" != '[]' ] && [ "$HOLD" = none ]; }; then
@@ -6112,6 +6154,14 @@ jobs:
           else
             [ "$PUBLIC_ROWS_RESULT" = skipped ] || {
               echo "::error::tools/publish/public-before-hold.tsv did not change, yet the public_rows job ran"; exit 1; }
+          fi
+          # the private_ids job's result (tools/publish/README.md)
+          if [ "$PRIVATE_IDS" = true ]; then
+            [ "$PRIVATE_IDS_RESULT" = success ] || {
+              echo "::error::the private-commit rule's check on the real refs failed or did not run"; exit 1; }
+          else
+            [ "$PRIVATE_IDS_RESULT" = skipped ] || {
+              echo "::error::the plan did not route the private-commit rule's check (no file of the rule changed, or this run is no merge queue group), yet the private_ids job ran"; exit 1; }
           fi
           if [ "$OUTSIDE_INPUTS" = true ]; then
             [ "$OUTSIDE_INPUTS_RESULT" = success ] || {
@@ -6176,13 +6226,13 @@ jobs:
             why="$([ "$HOLD" = draft ] && echo "a draft" || echo "no label \`check\`")"
             if [ "$QUEUED" != true ]; then
               # no merge queue checks it after this run: it must not look green without its checks.  Held for the label
-              # only (never a draft): merge-pr.sh's evidence comment for this head is accepted instead (the block below
+              # only (never a draft): the queue check's evidence comment for this head is accepted instead (the block below
               # says which comment counts); anything else leaves the failure below.
               if [ "$HOLD" = label ]; then
                 VM_COMMENTS="issues/$PR/comments" VM_TYPE=IssueComment VM_WHAT="pull request #$PR"
                 VM_MODES='["pvc","xh","checklog"]' VM_HEAD="$HEAD_SHA"
                 # vm evidence
-                # The App's VM evidence comment (merge-pr.sh's or the queue check's) for the commit VM_HEAD, among the
+                # The App's VM evidence comment (the queue check's) for the commit VM_HEAD, among the
                 # comments at VM_COMMENTS (the REST path of a pull request's comments, issues/<n>/comments, or of a
                 # commit's, commits/<sha>/comments): posted by the App (user.type Bot), its first line exactly
                 # `<!-- vm-evidence head=<VM_HEAD> mode=<m> -->` for a mode m of the JSON list VM_MODES, and changed
@@ -6197,10 +6247,11 @@ jobs:
                 # and a marker with no such line, with more than one, or with another id than this tree's is refused
                 # where the keys are read (plan.vm_evidence_checker for a pull request's or a group's, and
                 # plan.vm_evidence_units for the commit marker a release check reads).
-                # Of the comments that carry the marker the newest answers, since a later run of either tool posts a
-                # later comment: --slurp hands the whole list to one jq program, so `last` is the newest of every page,
-                # not of each; the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA
-                # exported and VM_MODES as $modes.
+                # Of the comments
+                # that carry the marker the newest answers, since a later run of the queue check posts a later comment:
+                # --slurp hands the whole list to one jq program, so `last` is the newest of every page, not of each;
+                # the CLI refuses --slurp with its own --jq, so the pages go through jq here, with HEAD_SHA exported
+                # and VM_MODES as $modes.
                 # A marker for another commit, by anyone else, or not on the first line counts for nothing, and so does
                 # a comment anyone else changed and a read that fails: `said` is empty then.  What is checked is the
                 # comment, not the VM check it reports.
@@ -6248,7 +6299,7 @@ jobs:
                 # end of vm evidence
                 evidence="${said%%$'\n'*}"
                 if [ -n "$evidence" ]; then
-                  echo "held check accepted on merge-pr.sh's VM evidence comment $evidence" | tee -a "$GITHUB_STEP_SUMMARY"
+                  echo "held check accepted on the queue check's VM evidence comment $evidence" | tee -a "$GITHUB_STEP_SUMMARY"
                   exit 0
                 fi
               fi
@@ -6432,7 +6483,7 @@ jobs:
           STREAM_TOOLS: ${{ needs.plan.outputs.stream_tools }}
           STREAM_FAST: ${{ needs.plan.outputs.stream_fast }}
           WHOLE_TREE_LINT_RESULT: ${{ needs.whole_tree_lint.result }}
-          # of its two legs, one result: success only when each leg passed
+          # of its three legs, one result: success only when each leg passed
           ENROLL_PUBLISH_TESTS_RESULT: ${{ needs.enroll_publish_tests.result }}
           STREAM_OUTSIDE_TESTS_RESULT: ${{ needs.stream_outside_tests.result }}
           STREAM_ALONE_TESTS_RESULT: ${{ needs.stream_alone_tests.result }}

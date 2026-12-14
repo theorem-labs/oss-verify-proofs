@@ -51,12 +51,12 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Chunk Bits BwStream ZBitsIn Huff DeflateSpec Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  ZReproQ6A ZReproQ6I ZReproQ6N ZReproQ6P ZReproQ6Q.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require ZReproQ6M.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require W2Stream.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZReproQ6A plain_halts.ZReproQ6I plain_halts.ZReproQ6N plain_halts.ZReproQ6P asan_agrees.ZReproQ6Q.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZReproQ6M.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.W2Stream.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require GtDecHsel.
 (* FINAL-TRAIN RE-POINT (freeze v41): the ownership vocabulary landed in
    ItGWidth (zr_no_short_code / zr_no_long_code_at / zr_width_covers /
@@ -66,8 +66,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Requir
    consumers (A1core..W5D, Composite) keep their unqualified spellings.
    zr_no_child_code stays local (retention of the withdrawn child-marker
    piece; not landed elsewhere). *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Export
-  ItGWidth ItGClassHead.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Export
+  plain_halts.Spec.PngModel.ItGWidth plain_halts.Spec.PngModel.ItGClassHead.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

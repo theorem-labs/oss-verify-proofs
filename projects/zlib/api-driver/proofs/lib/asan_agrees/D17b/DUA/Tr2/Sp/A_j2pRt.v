@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Impor
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.D6A Require RtCellsA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require A_mainStmt.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Import A_j2pBase A_j2pStk A_j2pImg A_j2pKb A_j2pExit.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pRt () := KReplay.lz_vm "##-SK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp7A_j2pKb9kbytes_okC56Stdlib6ZArith6BinInt1Z3addC:!t@]5DAImg8PAEF_EXT!t6<6of_natC!um13Nat3mul!vL<3nat02!sEA1!s{,5Lists7ListDef6repeatI45stdpp9bitvector;definitions2bv!wt/7Numbers7BinNums1N!tM/!sD38positive!sKI3C!tY@7Z_to_bv!t\>Z01".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -43,11 +45,14 @@ Proof.
     + exact (H n ltac:(lia)).
 Qed.
 Lemma aef_k0 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 0)) (repeat (Z_to_bv 8 0) 256) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pRt ()) [] "##7Gp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg0039g003Vg004ag005Ag005XS12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Gg0067S13O1!s$~!s$~!s$~!s$~!s$~!s$ZS14Q13O2O!#68$6Vg0075g007Xg0086S15Q!s%$g008[!s\,6O1g009@Q16g009fO2Q14O3O2Q11O3do").
+Qed.
 Lemma aef_k1 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 1)) (repeat (Z_to_bv 8 0) 256) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pRt ()) [] "##7Lp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg0039g003Vg004ag005Ag005XS12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Gg0067S13O1!s$~!s$~!s$~!s$~!s$~!s$ZS14!y#$3O1O2O!#6=$6Vg0075g007Xg0086S15Q!s%$g008[!sa,6O1g009@Q16g009fO2Q14O3O2Q11O3do").
+Qed.
 Lemma aef_k2 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 2)) (repeat (Z_to_bv 8 0) 256) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pRt ()) [] "##7Gp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg0039g003Vg004ag005Ag005XS12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Gg0067O1O1S13O1!s$~!s$~!s$~!s$~!s$~!s$VS14Q13O2O!#68$6Vg0075g007Xg0086S15Q!s%$g008[!s\,6O1g009@Q16g009fO2Q14O3O2Q11O3do").
+Qed.
 Lemma aef_k3 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 3)) (repeat (Z_to_bv 8 0) 256) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k4 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 4)) (repeat (Z_to_bv 8 0) 256) = true.
@@ -55,7 +60,8 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k5 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 5)) (repeat (Z_to_bv 8 0) 256) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k6 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 6)) (repeat (Z_to_bv 8 0) 256) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pRt ()) [] "##7Gp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg0039g003Vg004ag005Ag005XS12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Gg0067O1!s$,S13!s5/!s$~!s$~!s$~!s$~!s$~!s$DS14Q13O2O!#68$6Vg0075g007Xg0086S15Q!s%$g008[!s\,6O1g009@Q16g009fO2Q14O3O2Q11O3do").
+Qed.
 Lemma aef_k7 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 7)) (repeat (Z_to_bv 8 0) 256) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k8 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 8)) (repeat (Z_to_bv 8 0) 256) = true.
@@ -63,7 +69,8 @@ Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k9 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 9)) (repeat (Z_to_bv 8 0) 256) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k10 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 10)) (repeat (Z_to_bv 8 0) 256) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pRt ()) [] "##7Gp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg0039g003Vg004ag005Ag005XS12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%Gg0067O1!s$5S13!s=7!s$~!s$~!s$~!s$~!s$~!s$4S14Q13O2O!#68$6Vg0075g007Xg0086S15Q!s%$g008[!s\,6O1g009@Q16g009fO2Q14O3O2Q11O3do").
+Qed.
 Lemma aef_k11 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 11)) (repeat (Z_to_bv 8 0) 256) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma aef_k12 : kbytes_ok (PAEF_EXT + Z.of_nat (256 * 12)) (repeat (Z_to_bv 8 0) 256) = true.

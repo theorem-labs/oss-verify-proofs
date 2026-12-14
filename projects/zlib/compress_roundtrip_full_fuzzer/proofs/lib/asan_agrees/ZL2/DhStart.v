@@ -13,15 +13,15 @@
     - [dh_start_of]: DhRt's DhStart from level 0's start [L0Start]. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel
-  Require Import Base Checksum Chunk ZBitsOut Trees Deflate DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import ZRepro DeclIface SwWin SwTally SwInv SwInit SwEv SwStep RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import ZRTreeState DfArm.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import SwPend.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1ClsHR M1Start M1Hdr M1L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import M2KitHR M2HRWalkH M2HRWalkR M2L0View M2L0Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtGlueIface D4dDrain2 DhCls DhRt.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib
+  Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZRepro plain_halts.DeclIface plain_halts.SwWin plain_halts.SwTally plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZRTreeState plain_halts.DfArm.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtParamsMl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwPend.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1ClsHR plain_halts.J2M1.M1Start asan_agrees.J2M1.M1Hdr asan_agrees.J2M1.M1L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.J2M2.M2KitHR plain_halts.J2M2.M2HRWalkH asan_agrees.J2M2.M2HRWalkR asan_agrees.J2M2.M2L0View asan_agrees.J2M2.M2L0Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.D4dDrain2 asan_agrees.ZL2.DhCls asan_agrees.ZL2.DhRt.
 Import ListNotations.
 Import SymbolIdDeclIface.
 Unset Lia Cache.

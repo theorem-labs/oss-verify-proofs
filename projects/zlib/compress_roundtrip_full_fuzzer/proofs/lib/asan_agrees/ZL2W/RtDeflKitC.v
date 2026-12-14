@@ -10,10 +10,10 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import RefDeflateRel RefDeflSafeI1 GeoZ.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeI1 plain_halts.Z.GeoZ.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_slowA_ledger.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -47,7 +47,7 @@ Lemma costG_le : forall (x : deflate_state) (c : cstrm) (fl : Z),
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.ZA_DEFL_COSTG (set_strm x c) fl <= CD_AX.
 Proof.
   intros x c fl (DW & DXx) AI.
-  pose proof (geoZ_ranges x (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.dwf_geoZ x DW)) as (_ & _ & LBR).
+  pose proof (geoZ_ranges x (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.dwf_geoZ x DW)) as (_ & _ & LBR).
   pose proof (defl_forced_range (set_strm x c) fl) as FO.
   set (fo := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.defl_forced_core (set_strm x c) fl) in *.
   pose proof (df_look x DW) as LK0. pose proof (df_sl x DW) as SL. pose proof (df_strstart x DW) as SS.
@@ -82,7 +82,7 @@ Lemma wpostG_le : forall (x : deflate_state) (c : cstrm) (fl : Z) (x' : deflate_
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.za_wpost (set_strm x c) x' (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.defl_forced_core (set_strm x c) fl) <= CD_AX.
 Proof.
   intros x c fl x' (DW & DXx) AI W0.
-  pose proof (geoZ_ranges x (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.M0J.Dinv6G.dwf_geoZ x DW)) as (_ & _ & LBR).
+  pose proof (geoZ_ranges x (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.M0J.Dinv6G.dwf_geoZ x DW)) as (_ & _ & LBR).
   pose proof (defl_forced_range (set_strm x c) fl) as FO.
   set (fo := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5AR.G.Zg_defl_ifaceA.defl_forced_core (set_strm x c) fl) in *.
   pose proof (df_look x DW) as LK0. pose proof (df_sl x DW) as SL. pose proof (df_strstart x DW) as SS.

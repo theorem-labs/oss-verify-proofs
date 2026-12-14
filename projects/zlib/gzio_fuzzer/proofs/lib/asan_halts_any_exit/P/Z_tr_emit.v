@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/P/Z_tr_emit.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -9,6 +10,8 @@ From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import Tac Image ZBridge Arr.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_tr_kit Z_tr_rod.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import ZIface DeflateState Trees FillWinModel SendModel BitsModel BitsModel2 TrSmallModel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_Z_tr_emit () := KReplay.lz_vm "##GGI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!t6=Z00!sD,4Init5Logic2eq00C56Stdlib6ZArith6BinInt1Z6moduloC!uY@;bv_unsigned!sp<3pow!u}>Z02C!tm78eq_ind_r!tQA7bv_wrap!u?=shiftrK!uy;1!t-BZ_to_bv!sLA@!sL&!v+,99OSSVerify6Proofs4zlib;gzio_fuzzer3libCasan_halts_any_exit1Z6ZIface5wrap8!sqh6wrap16!w086!w0%!x/=div!sC=ad!s`>mulC4!sC&9micromega9SatDivModCZ_div_nonneg!s,&!st<2le!y^@1!s`<>pow_pos!t0Et!|984True!|;>:pow!t&'!ueBmod!ue1!t?29Datatypes:comparison!tI>7!sL%eK!sm;4list01I!tf5:ZM!s1';!s|%!yt$!#353!sr30K!sr56VarMap1t03!sD@2!sD@!tt7!sD,!tF75Tauto8GFormula04!sh6=Ring!ua+7!sQ'0C!su;5eKind!u|=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!vt8!sI25!sIE2!sIE7!sIE!uPE3Op201K!v_A1!wF<8B!v8&!sH6!zs-CZ!sT$Checker_sou!w{?bool!#<~-!sF81!t@A=!t@0C!zk<4f!#6N>7mod_mod!{5F7!#4=75Fals!#4>>7add_0_r!sG<9div_small!sI<=mod_pos_bound!xaI5!t?Aadd_!t?=9rem_mul!u,>?!#=b$_div_pow2!tdI3!#<0g:!#<0$_mo!#=sh9wrap8!suc3Lib6MState<!#?b&_li!#:e83and!#6DG8!sJF5!|Y<6option02".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -130,15 +133,7 @@ Qed.
 Lemma hi8_lo16 : forall (w : word) y, bv_unsigned w mod 2^16 = y mod 2^16 ->
   bv_unsigned (wz (bv_unsigned (Z_to_bv 8 (Z.shiftr (bv_unsigned w) 8)))) mod 2^8 = wrap8 (Z.shiftr (wrap16 y) 8) mod 2^8.
 Proof.
-  intros w y H.
-  assert (E : bv_unsigned (Z_to_bv 8 (Z.shiftr (bv_unsigned w) 8)) = (Z.shiftr (bv_unsigned w) 8) mod 2^8) by (rewrite Z_to_bv_unsigned; reflexivity).
-  rewrite E. rewrite unsigned_lit by (pose proof (Z.mod_pos_bound (Z.shiftr (bv_unsigned w) 8) (2^8) ltac:(lia)); lia).
-  rewrite Z.mod_mod by lia. rewrite wrap8_mod, wrap16_mod, Z.mod_mod by lia. rewrite <- H.
-  rewrite !Z.shiftr_div_pow2 by lia.
-  set (X := bv_unsigned w). change (2^16) with (2^8 * 2^8). rewrite Z.rem_mul_r by lia.
-  replace (X mod 2^8 + 2^8 * ((X / 2^8) mod 2^8)) with ((X / 2^8) mod 2^8 * 2^8 + X mod 2^8) by lia.
-  rewrite Z.div_add_l by lia. rewrite (Z.div_small (X mod 2^8)) by (apply Z.mod_pos_bound; lia).
-  rewrite Z.add_0_r, Z.mod_mod by lia. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_Z_tr_emit ()) [] "##gup%1p%2p'2g0000g000SS10g0011S11Q!s%1g001VS12O1O1O1S13O1S14!s2%5O1S16O1g002;S17g002YS18Q!s1$33S19g003SS1:Q16f1O2g004=S1;g004ZS1<!t2$!t&$S1=Q1<Q14O1S1>O2S1?O2Q19f0Q1?O2O3g0058S1@!t'%5VQ10Q!t\%Ag006<S1BQ!t6%2O2!sq$!sC$CO2S1DO2Q17Q!th$f0Q19Q!sS+3O2S1EQ!sN%FQ1;Q1=!s4&GO2S1HO3i201zpB0120g006\S1I!st$9Q1DQ!sL%JO2!sv$Ag0076S1KQ1AQ1DO2O2S1Lg007\!s8+6!tV%Q1LQ1JO3Q!uI$Q1H!tp+!t$$:Q16Q1KQ16f0O!uH$G!v-$g008KS1MQ1Bg009VS1Nf3O1!u%$O1!t]&OO3!t~%!t'8f0!sM&PQ!sP?f0!sE6!vX%Nf2!tA&S1Q!th&!u3/!v{'4O2S1R!sO$!tA&SQ1P!sz4f2!xR$S1T!sm-S!sp$9Q1Bf0!sh/U!s-$!tf9T!tb&V!sR&W!sv/f0!s['g00:bS1X!s`'E!tM&Y!tM1U!t31g00;>S1Z!sV$!ui1P!tO'9Q1R!ss$!u$,!tx3ZQ1Y!vQ6Z!s`$G!xW+!vD-E!sJ$!tQ'[S1[Q1Pg00<8S1\Q1G!sf%!xD&!up&]!z9%^!t32f!y8'_!s-&`Q1]!t8,!{>%RO2!xp,RO3S1aeS1bQ1ag00<U!sj&g00=FS1cg00=bS1df1O2S1eQ1cQ1d!t+&f!s4'Zf3!v'%2pB1000!s+%g00>@S1g!}%,hg00>hS1i!s\$=O2S1j!sj'!sG$kQ!sB&!t-$l!sn%S1m!s/'n!sT'!sb$og00?DS1pg00?`S1q!t8%f1!ui$000i212Ha!uu$1S1rQ1oQ1pQ1f!tt+!s>$sg00@DS1t!{=&8O2S1u!yK&v!t@'uO2!s1'!s?$w!s4'!~+&f:O!{N%!u{1S1xQ!uy&>O2S1yQ!ui,>O2!uf'?!s\'S1z!s/'{!t~'!uN%>!uN,!uH'|!sH'w!uH1}Q1tf:!tw&~!t=%!tn%!u+,f<!t|720Q1t!~@,<!{Q&S2!yp&2!u{'21O2Q!xp,!~t->!|,0!t,23Q1tf9!{1&!te$9O2S24!sq/f;!sa6!te$Zf:!tU&5!si-Q25!tZ3Zf<!|=,!so1f5Q1Ig00A5g00A[!yd'O2Q1jeS26O1Q1zf9Q!s0%m!|A$7g00B<S2!s-$\S28O1g00CHS29Q!s3'h!sM%DFS2:Q17f2O2f1g00DdS2;Q17O1O4g00EBS2<!s5$g00E`S2=g00FDS2>!s;'FoS2?g00GNS2@Q2@g00GnS2Ag00HNS2B!t6%I9S2C!s1&\S2D!s1%J?S2!#3V$2O2S2Fg00JbS2G!sD%KES2!#8O$=O2S2IQ1AO3S2JO3Q!s\&!#=E%2S2KO3g00KhS2LQ!t7$Q2KQ!t5$Q2JQ2FO3O3!uG$LOS2MO7g00LoQ!u<&Q2AO2S2Ng00MQf0f2!w9%NCS2Og00NcS2P!#44$!s6$OCf0f2O2Q2PO3dg00Oo!t\$df1O3O4S2Qi224__ffpB2122i238__varmap!s8$3i245__wit!s5$4i254__x1!|6$5i264__x2!s4$6!x?%!#64&[Q1\!#6Y%f!{8$[f1Q1\Q1G!#=-$O3!|b$5!s+$6f0Q19f>!yq&!y~$>!y~/i277__arith!tW$7i286__sat8!s6$8i29!s6%5!s6$9i2:!s6%0!s6$:i2;!s6%1!s6$;i2<!s6%2!s6$<i2=!s6%3!s6$=i2>!s6%4!s6$>!s|'?!s<%6!s6$?i2@!s6%7!s6$@!tZ'A!s<%9!s6$Ai2B5heq_X!s5$B!v@/Q1]!u]&!w}$^O3Q!#<M%!sD%`!v0'!#9w&2RO2S2S!#:=22!vK,S2T!#::/@!su'`Q1ZQ2!#;s$S2UO!#<7,2T!#<#,S2V!s\'d!sI19Q1[Q2Tf0O!#=98`Q!sa,`!sa/!#?%+!#;r&`!xV&!uW%g00PNS2WQ1_Q1G!sJ':Q16f5O2S2XO!#<H&1Q2XO3S2YeS2ZQ2YQ1hQ1nQ1rQ1sQ1vQ1xQ1yQ1{Q1|Q1}Q1~Q20Q22Q23f3Q26O1S2[Q1zf7!s3&\Q1mQ27Q28O1Q!#3{%Q!#3]%Q!#3V+P!}8-?Q2@!s%$AQ2=!s=9BQ!~+&LQ!~v&dO2S2]O4Q2MO7O6Q2NQ2Q!x~$!z?%!z5%4!xC'GQ1dO3g00QS!#6[%!{-%!y~%?!zb%S2^!s/$:!s+$;!s+$<!sA%!s+$!zs&!sY-BS2_O3O6!x~'d!wA$R0Q1`O1O6Q2Ug00RQ!y<%g00S4S2`!z9$Q!w4RQ!w,$Q!v~H!veB]g00S[S2aQ2J!v_&!v]=l!vG9b!vGSO3!vF%ZQ2S!za'TB!zn%Q2RQ2_O4!vf%2R!#5,$!{:$O2f0O6i2C2H!tV%C!#JV%!sH%GO2!sp%ef0!s7%Q1bQ1a!vv1!#Ae&7O2S2c!#?S$2d!#=%&cO!#?T/!sR&9O2S2e!#?_7f!wj1tf9!sy&gQ24!#@G/;!sf8h!#@G/;O!#@G&i!#3P%!#BT&2iO!#@G9=O!#@G=kQ!{,U!vT62dQ!u`22gQ2hQ2jQ2kQ!xoV5O6i2D1!#7[$D!uC$Y!u<$g00UHS2l!s6%!x%32X!v|&m!v5'X!ww2!xA&!u~3n!wm37!so&o!#CV%7!sn1!x5&!sm3p!wt&2e!wm&q!wm&r!t^'q!wm2!x7&!so3s!}yrV1S2t!#5e&CO2!~%Dk!~%7!x5MS2u!}y%FQ2lQ1EQ1CQ!s9'Tf1O6!za$W!#<#$2WQ1V!}E$!yi/mQ!w\22oQ2pQ2rQ2s!ztPS2v!tG%Nf2O1g00VXf2O!tR$MQ1Q!s9$Wh!s0$!tf&H!tf,FQ1GQ!sg'!#X,+Q1H!#3T%Y7Q1HQ2`!sQ&!u9N!{|NO3g00ZKS2!z@+HO!#M{$!ty%O2!#4s86O2S2x!#U2%!z?%x!#4p2u!{06!#OB&<Q15O1S2yO2!#OG+!s4%!#OG$;Q1=!s7$S2z!#OR'2{!sl'!#OO,2y!#OO2!sE'!s{%z!tP-!sC$!#:y>f6!#L7$2{f:!#LA-!|74:Q17f1O2!#?4,Zf!|;7g00[JS2|!#?PU]Q2tQ2F!|a&S2}!sVBFQ!#<<-O7g00[nQ2@O1Q!tN;!syIG!s2$IQ16O3!t++O8!~C;!#Je$!sZ$!x~&!#E2$i!#JX%O2!s?$eQ1if1!wg$!wi05!#br1A!#9^-f=O!t:%!#3F$A!{,%!{?-!#8UF!#IH%!sh-C!#bh$:Q1AQ!#c5%F!#>6+E1E!sL$Ei2F1H!uU$Fi2G1y!s1$Gi2H1w!s1$Ho").
 Qed.
 
 Lemma srlw_val : forall V k, 0 <= k < 32 ->

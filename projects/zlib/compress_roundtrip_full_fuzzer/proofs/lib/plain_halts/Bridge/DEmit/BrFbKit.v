@@ -16,9 +16,9 @@
       ([br_bi_windup_fin]). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Trees TreeModel SendModel FlushBlockModel DeflateOverlay
-  RefDeflSafeFB RefDeflSafeE1 RefDeflSafeE4 RefDeflSafeE5 RefFlushBlk12 CompressModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.DeflateOverlay
+  asan_agrees.Z.RefDeflSafeFB asan_agrees.Z.RefDeflSafeE1 asan_agrees.Z.RefDeflSafeE4 asan_agrees.Z.RefDeflSafeE5 asan_agrees.Z.RefFlushBlk12 asan_agrees.Z.CompressModel.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrBits.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.Risk Require OvKit.
@@ -28,11 +28,11 @@ Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
-Module FB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeFB.
-Module E1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE1.
-Module E4 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE4.
-Module E5 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE5.
-Module FB12 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefFlushBlk12.
+Module FB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeFB.
+Module E1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE1.
+Module E4 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE4.
+Module E5 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE5.
+Module FB12 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefFlushBlk12.
 
 (* ------------------------------------------------------------------------- *)
 (* 1.  S5's flush-entry record from the bridge's side conditions             *)

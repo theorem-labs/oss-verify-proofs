@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/FlushBlockModel.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -17,6 +18,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import SendModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import BitsModel2.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Z Require Import CompressModel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_FlushBlockModel () := KReplay.lz_vm "##UyI47Corelib4Init9Datatypes3nat00C!sE;7nat_indI99OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit1Z<DeflateState=d!s3%_state00!t&o7tree_id00!uh,7Numbers7BinNums1Z!sD/!ug$5Logic2eq00C!t\a5Trees@build_!t[$loop4K!t>;1K!w`@1C56Stdlib6ZArith6BinInt1Z3lebK!uZ?2!sD=8positive!sKI3C!whn;ds_heap_len!w2h:pqdownheap!svh8!tl$set!ulo7set_Dad!tph9depth!tqs8set_Freq!s{o<set!x]%max!t#y!y^e!u}1SMALLEST!ycnget!}~=sub!|nxmax!tC=add!tCo4Freq!#9Z;4bool!#6Xi!{b&getC!#6Q68eq_ind_rC:!t;`?FlushBlockModel4Keep:k_!~z+!t,~len!t,w<k_!#6$,!u6~max!t,z!#4P'!t,v;k_!#6U+!t-v9!u5%Dad!#>0@2!#?gw!#?-<6to_na!#9@qd_elems!#@-?1!tAo9HEAP_SIZE!tB@3!#4R<prod!#D+y!xAi9gen_codes!suh:gen_bit!#Bej!uk33!#9s<div!#>Ismax!v;$K!xOA1!~9w7k!xU&!~7<fs!#:M86!#:M$!tc~1!#71y!w6'!u1~3!t&~4!#<Py!|c-!#:Bx!~cr!}k,".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -110,10 +113,7 @@ Proof.
 Qed.
 Lemma k_loop4 : forall f s t node, g (build_tree_loop4 f s t node) = g s.
 Proof.
-  induction f as [|f IH]; intros; cbn [build_tree_loop4]; [reflexivity|].
-  match goal with |- g (if ?c then ?a else ?b) = _ => destruct c end;
-  rewrite ?IH, k_pqdownheap, k_heap_set, !k_set_Dad, k_depth_set, k_set_Freq, !k_heap_set, !(k_heap_max K), k_heap_set,
-    (k_heap_max K), k_pqdownheap, (k_heap_len K), k_heap_set; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_FlushBlockModel ()) [] "##A_p%1p%2p'2g0000S10g000OQ!s-$10S11g002LS12g003bS13g004@S14p,1Ap,1gg004ZS15f3f2f1f0O4O1p,1gf2O1O3i204nodepB1120i211t!s1$1i221s!s1$2S16i231fpB0123Q11Q12Q!t7$60S17!t7'!sw$2Q!tH,Q15g006J!tF7e!ss$0!s+$1!s+$2Q10Q16!t,0iS18g007FS19g007dg008IS1:O1O1g008nS1;g00:FS1<g00;VS1=g00<dS1>Q1>g00>8S1?g00?GS1@Q!sD$@\S1AQ1=Q1AQ!s]$B5S1BQ1=f2g00CNS1Cg00DcS1Df2Q1;!uO%O3S1Eg00F1S1FQ1;Q1EO1Q19Q!t\$2O2f1Q1CO3S1GQ1Fg00FNS1HQ1G!sL1S1IQ1HQ1IO1Q!t-%CO2S1JO3S1KQ1F!sC$K!sZ3L!s=$L!sZ$Q1G!s[&MO3S1Nf1f0g00GfS1Og00HCS1PQ1Nf1Q1JO3Q!s3+MO3O2O4S1Qf0Q!sQ$ITS1RQ13Q!w+$J4S1SQ1QQ1MO2S1TQ!s4&JO2S1UO2Q1UQ1Tn010!s#$2010!tt/3!t2$f0O4!tH$f0O4Q1Cf0!s?%CO3!y4%R!s%$!y:-RQ11f0Q15f6Q1<!w]$>!s%$?Q!ww$Q!wr-Q!wm%4Q1CQ1Df4Q1;f4!wc'VQ!w^&V!w^23!w^&W!v}'W!v}3X!s=$X!wY%4!v|&YO3S1Z!sZ'Z!sZ3[!s=$[!wY&W!s[&\O3S1]f3f2Q1O!wB$]f3Q1Y!wO&!s3$\!wO'^!sL&!wJ&!w7$^Q1\O2S1_!s4'YO2S1`O2Q1`Q1_!wE>3Q1\f2O4!t>$f2!wE%!s?&!uv$af3Q1Of2!s\-4Q1a!sy1!}[&4O1O3!yn$KCS1b!wu,!whI3!wh&3Q1;f!xh$S1cO3S1d!wk'd!vn/S1eO2S1f!{u%3S1g!w='g!sM1hO2S1i!s@$iO1S1j!t3&!wB$kO3S1l!s`'l!s`1mO2S1n!s@$nO1S1o!w}$g!sa&pO3S1qf!}z$!w}%qf2Q1k!w}&!s3$pO3O2S1rO4S1s!sO&!x$/sQ1pO2S1t!s4'kO2S1uO2Q1uQ1t!x$;S1vO3S1w!t1$f1O4S1x!tJ$!s2%yQ1Cf1O3S1z!v<+{O1S1|p,1A!|X&f0!w{,i241apB0124S1}Q!x&/zO1S1~Q!s<2yO1S20!s<3xO1S21!s<3wO1S22!s<3sO1S23!s<3qO1S24!s<3nO1S25!s<3lO1S26!s<3iO1S27!s<3gO1S28!s<3fO1S29!s<3dO1S2:!s<1f3O!uN%7!s8/O2Q2:g00KaS2;!z~&cO3O6Q29g00M@p,1KQ1dQ1e!s<%8g00N_S2<Q!zv+O6Q27g00P@S2=!sV%gQ1h!s?%6Q2;Q1iQ1j!yn$O6Q25Q!sM'lQ1m!s:%4!sM$nQ1o!z0%6Q23g00Q_Q!z^'rO4O6Q22g00S>Q!zI%v!sP%1g00T^S2>Q!yf-O6Q20Q2>Q!yn-O6Q1~!t8$!yv'O6Q1|Q2<Q!y~+O6S2?!ve%5f5Q1{f2Q1Of!zy/2@O4O1f4!sC%2@!tT%?i251bn0112501!{V%pB2125!#>[3V<f4O1!#>_Ii262IH!s2$6!#?r$f0O4!s0%o").
 Qed.
 Lemma k_gb1 : forall f s t mc b ml h ov, g (fst (gen_bitlen_loop1 f s t mc b ml h ov)) = g s.
 Proof.
@@ -164,13 +164,7 @@ Proof. intros. unfold gen_codes. apply k_gc2. Qed.
 
 Lemma k_build_tree : forall s t, g (build_tree s t) = g s.
 Proof.
-  intros. unfold build_tree.
-  destruct (build_tree_loop1 _ _ t _ 0 (-1)) as [s1 mc1] eqn:E1.
-  destruct (build_tree_loop2 2 s1 t mc1) as [s2 mc] eqn:E2.
-  rewrite k_gen_codes, k_gen_bitlen, k_heap_set, (k_heap_max K), k_loop4, k_loop3, (k_max_code K).
-  pose proof (k_loop2 2 s1 t mc1) as H2. rewrite E2 in H2. cbn [fst] in H2. rewrite H2.
-  match type of E1 with build_tree_loop1 ?f ?s0 _ ?e _ _ = _ => pose proof (k_loop1 f s0 t e 0 (-1)) as H1 end.
-  rewrite E1 in H1. cbn [fst] in H1. rewrite H1. rewrite (k_heap_max K), (k_heap_len K). reflexivity.
+  ltac2:(KReplay.run1z (kr_t_FlushBlockModel ()) [] "##d]p%1p'2g0010S10g002Lg00V[S11g00X1S12g00XQS13f0O1O1g00@\S14g00B5S15f1g00YfS16O2g00ZDS17O2f0Q!sW%Q16g00[ZS18g008IS19O1O6g00\8S1:Q!tB$3bS1;O2S1<g0060S1=Q1<f0O2S1>g004@S1?Q1<Q11Q12Q13f1O1O1Q14Q15f2Q16O2Q!tD$1!sC&Q16Q18Q!t:%f0O3Q!t9$Q1;Q!sp23!sp-4!sp-3!sC&!sp6?p,1Ap,1g!s{-0f1!s4/g00\XS1@g00V<S1AQ1Ag006JO1O1S1Bf1f6f0O4g00]nS1Cg00_=S1Dg00;VS1EQ!v}$4ZS1FQ!sc$!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%jBO1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$SS1Gg00`MS1HQ12g00acS1Ig008nS1Jg00b@S1Kf1f8f0O3S1LO1g007FS1Mg007d!#IZ$1S1NO2S1OO1Q1Lf8Q1OO4f8Q13f8O1O4S1Pg00F1S1Qg00FNS1RQ1PO1Q1M!sg%2O2S1SQ1RQ1S!t0$DcS1TQ1Sg00CNS1UO2O3f8O2!tV%i201xi211si228max_coden2001120000121!s%$2!s:7O1p,1gf5O1O3i232E1pB1123f1!#L\86O!#L\+7!#L\,6!sC&!#L\/g00cYS1V!sq%f1f0O4S1WO3Q1@Q1Bf2f7f1O4!t/$>!t8'!s@$3f8f2O4!#N77!sG$5f:f4!sG'!#Mf;CQ1DQ1E!t~$FQ1GQ!xH$Q1IQ1JQ!x9$=!x9%XO1Q!w}%YO1Q1Xf=Q1YO4f=Q13f=!w}%ZQ1Q!w\$Z!ws3[!s=$[O1Q1TQ1[Q!wi&=O2!t-%!w?><!w?%42E2!w?$4!w?3!ud$8f=f7O4Q1WO3g00KCS1\!uj,!uY@2f>f1O3S1]!uY+^O1S1_Q1]f>Q1^O4S1`f>Q13f>!u_%a!u_'a!u_/S1bO2S1c!s@$cO1S1d!ue$c!ue$S1eO3S1ff>O2S1gO1S1hp,1A!wc&f0!ud$@!ud%51apB0125S1iQ!u@/fO1S1jQ!s<2!t;$k!s<3aO1S1l!s<3`O1S1m!s<3]O1S1n!s<1f2O1Q1ig00d9Q1Bf9f>f8O4!yd-g00eUS1o!wW'@!sM-O3!x/&9O1!wZ$f2S1p!wx,:f?f9!{A&!z]-!sr&f0O3O1S1q!si$;!v4%61p!v4$6f0Q!|B+3f2O4S1rf1O6!sp7Q1r!tY+:O1O3!uX/;!s?$!wJ2BO1O3!wE%g00fN!~7&@!#4i$s!~:&A!~:,S1tf@!sI&!~=0!t^91Q1sQ!sY;!tz'Q1t!t{%p!#3d/A!#3d,B!tP/ufA!sF&!tP2!v}'Q!vj%!sb&C!sb$S1v!se$O1S1w!uj&!v{0<f;O4S1xf:!uC;x!u#,u!v|-Q1w!vw5D!vw,S1y!z>0vO1S1zQ!s<0fCO1!s8$=!s8/O2Q1zg00M@p,1K!u?%3O6Q1wg00P@S1{p,1KQ!uP%3O6!s^$=O1f0O6i272H1pB2127!s+&,1gf4!sD'82H2!s>$8!s+%Q1ng00gj!t8$!#3-$4O6Q1mg00iIQ!#3%-O6Q1lg00jeQ1GQ!#36/O6Q1kQ!tf'aQ1b!u#%jg00Ka!~~$dQ1e!s;%hg00lAQ!#3-$!u4%Q1CQ1g!#4T$O1g00mb!s6,6!vn$4i292mc!s2$9i2:2s2!s2$:f1f0O2i2;1di2<1z!#6g%601!#6g$;12<f0O!v2%4!s+$!sx%3i2=3mc1!s3$=i2>2s!s2%>!sy%!so@3!so%!#300oB!s`%!}B&1O1O3ei2?1t!s~$?!s+$1o").
 Qed.
 
 Lemma k_scan_loop : forall f s t mc n p q c mx mn, g (scan_tree_loop f s t mc n p q c mx mn) = g s.

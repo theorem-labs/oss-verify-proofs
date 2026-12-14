@@ -18,22 +18,22 @@
       J1FlushPoint1 (erratum 1), and at sync / full on the frozen J1FlushPoint. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwInit SwEv SwStep SwDrain SwPend
-  ZRTreeState ZREvSnap DfArm RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import
-  M1Session M1Fold M1Frame M1Trail M1Close M1Status M1Run M1Init M1Hdr M1Keep M1Tail.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require M1Entry M1L0Run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import
-  M2Ledger M2Bits M2Side M2Inv M2Frame M2L0Session M2L0View M2L0Loop M2L0Mark M2L0Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain plain_halts.SwPend
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.DfArm plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Fold asan_agrees.J2M1.M1Frame asan_agrees.J2M1.M1Trail asan_agrees.J2M1.M1Close plain_halts.J2M1.M1Status asan_agrees.J2M1.M1Run asan_agrees.J2M1.M1Init asan_agrees.J2M1.M1Hdr asan_agrees.J2M1.M1Keep asan_agrees.J2M1.M1Tail.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.J2M1.M1Entry asan_agrees.J2M1.M1L0Run.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M2.M2Ledger plain_halts.J2M2.M2Bits plain_halts.J2M2.M2Side plain_halts.J2M2.M2Inv asan_agrees.J2M2.M2Frame asan_agrees.J2M2.M2L0Session asan_agrees.J2M2.M2L0View asan_agrees.J2M2.M2L0Loop asan_agrees.J2M2.M2L0Mark asan_agrees.J2M2.M2L0Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require M2L0Frame M2L0Keep.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import D4cFold D4cMark D4cCall D4cJ1 D4cChain D4cL0Fill.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require J1Frame J1FrameE1.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.J1Frame plain_halts.ZL2.J1FrameE1.
 (* J1FrameE2 (pc-inflate         ;           s4): the break's flush point is J1FlushPoint2 *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require J1FrameE2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.J1FrameE2.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

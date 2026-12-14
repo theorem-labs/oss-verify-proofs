@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/example_large_fuzzer/proofs/lib/ubsan_halts_any_exit/Spec/ProgDetNodes.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 146 of its 256 lines of code are new or changed and 199 lines of the source are left out. *)
 (* Modified by Theorem Labs, 2026-11: made from lib/ubsan_agrees_alloc_forced_only/PlainE0/GzEq/PDNodes.v of this fuzz target, with its module paths changed; 5 of its 255 lines of code are new or changed and 6 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
@@ -12,6 +13,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.Spec Require Import Prelim Monad Stdio Prog.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require Import GzH.GzioNodesFO PlainE0.GzH.GzioNodesMF.  (* E0's, as PDW's wrest *)
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require Import PlainE0.GzEq.GzCanon PlainE0.GzEq.PDW.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_PDNodes () := KReplay.lz_vm "##D:I99OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only3Lib5Nodes4node00I4ELinuxProcessSemantics?!s<25State5Model00C!t[mITree4respI47Corelib4Init9Datatypes4list!tyTevent00C:!tyg7PlainE04GzEq7PD!va$:no_enomemGC!wdr5nstep!u2~6ans_ok!w:,7Numbers7BinNums1Z00I45stdpp9bitvector;definitions2bv00K!sg=N02!sD=8positive!sKI3K!{ex1K!z215Logic4True01!tAy2!s}y!v?z4!s}y5!s}y6!s}y7!s}y8!s}y9I!{:72eq00C56Stdlib6ZArith6BinInt1Z4land!#4rh4Spec4Prog;MAP_FIXED_Z!#3,=Z!|x{:!s}y;!s}y<!s}y=!s}y>!s}y?!#>B<bool00!tEy@!s}yA!s}yB".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Import ITree.Exc.
@@ -38,9 +41,7 @@ Definition ans_ok (n : node) (rsp : resp) : Prop :=
 
 Lemma ans_ok_of_no_enomem : forall n mo rsp mo' evs, no_enomemG n mo -> nstep n mo rsp mo' evs -> ans_ok n rsp.
 Proof.
-  intros n mo rsp mo' evs Hn Hst. destruct n; cbn in *; try exact I.
-  - intros Hf. exact (Hn Hf _ _ _ Hst).
-  - exact (Hn _ _ _ Hst).
+  ltac2:(KReplay.run1z (kr_t_PDNodes ()) [] "##A@p%1p'2g0000S10g001GS11g002=Q!s-$3RS12g0042O1g004hS13f4f3O2g006NS14f5f4f3f2f1O5Q10Q13f0f6O2Q14f1f7f6f5f4O5g007dS15f2f7O2i203HstpB1120i212Hn!s2$1f6g009FS16Q12Q!tI$9dg00:Gg00:eS17Q!s%$g00;JO1!s$,S18O1Q13g00;oS19f1f0O2f9!tW$Q19!to$2f:f9f8f7!t^$=FS1:Q15Q19f3f2O2f:O2epB0120!s+$1i224bufs!s4$2i232fd!s2$3!t,%Q18!tA%=bS1;f0O1f7!t?&;f1O1f8!uw%O5Q!t8&;f2O1f8!t6444path!s4$4f0O1Q16!s%'3g00?9S1<f2!tD$3f;!t2&<!w>&3f<f;f:f9!t6,<!w[%O3f<!t:455count!s5$5i263buf!s3$6!uR&!t6&!tL+@PS1=!uT0=!uT9=!uT8!s|&!uL-3g00AgS1>!wl2>!wl3!t#'>!wg<73req!s3$7!w`13g00C>S1?f5!t+&?!zJ%f3!s~,?f6!sx2!tn+DUS1@!uk0@!uk9@!xA:84cod!s:%8!us+3g00ElS1A!t$0A!t$9A!vm=7!y;2!t%&GCS1Bf!x0'4f=!t/&B!}Z+4f>f=f<f;!{i$HZQ16g00I4f2g00IR!~6$JnO3f2f0f?!sS$1O5i292H!y;%9!ti$B!~U'O4f>!uq4:5flag!|E%:i2;4pro!z-%;i2<3len!s3$<i2=4addr!s4$=!u-,!uI/KLS1C!y>2C!y>;C!y>:!t=%!t5&!y7&!vW0LcS1D!|o4D!|o5f1!s2&!tu$5Q1D!|x<!ug%!tI0!|h+8!tH+N:S1E!uV2E!uV;E!{n<>2fl!s2$>!s+$4!u\-!#4R%OQS1F!t72F!t7;F!t7<?2b!xG%?!s+$3!vm8PhS1G!vm4G!#4^<G!#4^=@6whenc!s<%@i2A3of!zJ%A!tQ&!#4_2R?S1H!|p0H!|p9H!#4_C8g00SV!s}%T6S1I!v`2I!v`;I!v`<B5rmdi!{[%B!wt13g00UMS1J!#4c'J!#4c4J!#4c8!ur&VdS1K!ts2K!ts;K!ts<C1!}Z%C!v'&!sw$n0112C000B20123122101243!s3%612510123!sC&70010128101274012=12<12;12:2!s4&3!s<,2012412>!sc&?!s{&A12@!s{+412B00!sH&!~s&!u,1D3ev!z]%Di2E3mo'!s3$Ei2F3rsp!s3$Fi2G2mo!s2$G!u[%o").
 Qed.
 
 Lemma stepG_ans_ok : forall n mo w rsp mo' evs, stepG n mo w rsp mo' evs -> ans_ok n rsp.

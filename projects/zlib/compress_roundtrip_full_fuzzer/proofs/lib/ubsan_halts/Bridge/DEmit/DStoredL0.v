@@ -17,7 +17,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Requir
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Z Require DeflateState Trees DeflateLz DeflateBlk
   RefDeflStored5 RefDeflStored6.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrBits BrFlush.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge Require Import IRelCallL0.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Bridge.DEmit Require Import DEmitDefs BrDFlush DTrStored DZHeader
@@ -130,8 +130,8 @@ Qed.
 (** RT's tail at any flush: the block_done exit, else the slide / refill / last block (RT's own flush constants,
     so that the test matches [RD.dst_tail]'s text). *)
 Definition rt_bd_cond (flush : Z) (t : RD.DSt) : bool :=
-  negb (Z.eqb flush OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Base.Z_NO_FLUSH)
-  && negb (Z.eqb flush OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel.Base.Z_FINISH)
+  negb (Z.eqb flush OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Base.Z_NO_FLUSH)
+  && negb (Z.eqb flush OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Base.Z_FINISH)
   && (Z.eqb (RC.zlen (RD.zs_in (RD.d_strm t))) 0)
   && (Z.eqb (RD.ls_strstart (RD.d_ls t)) (RD.ls_blockstart (RD.d_ls t))).
 

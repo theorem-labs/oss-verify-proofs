@@ -4,7 +4,7 @@ From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import STree Malloc KInv MI_Inv MI_Kit MI_Geom MI_Cnt MI_Pres1 MI_WKill MI_WFree2 KStep LB_Tables LB_Inv LB_Sum LB_Kernel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.KInv asan_agrees.Spec.MI_Inv plain_halts.Spec.MI_Kit asan_agrees.Spec.MI_Geom plain_halts.Spec.MI_Cnt asan_agrees.Spec.MI_Pres1 asan_agrees.Spec.MI_WKill asan_agrees.Spec.MI_WFree2 asan_agrees.Spec.KStep plain_halts.Spec.LB_Tables asan_agrees.Spec.LB_Inv asan_agrees.Spec.LB_Sum asan_agrees.Spec.LB_Kernel.
 Import ListNotations.
 Open Scope Z_scope.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Ceiling.

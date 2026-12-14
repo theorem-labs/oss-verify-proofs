@@ -18,20 +18,20 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState Trees TreeModel SendModel FlushBlockModel DeflateOverlayLB RefDeflSafeFBLB RefDeflSafeE1LB RefDeflSafeE4LB RefDeflSafeE5LB RefFlushBlk12 CompressModel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields BrBits.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.Risk Require OvKitLB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel plain_halts.Z.DeflateOverlayLB plain_halts.Z.RefDeflSafeFBLB plain_halts.Z.RefDeflSafeE1LB plain_halts.Z.RefDeflSafeE4LB plain_halts.Z.RefDeflSafeE5LB asan_agrees.Z.RefFlushBlk12 asan_agrees.Z.CompressModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields asan_agrees.Bridge.BrBits.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Bridge.Risk.OvKitLB.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefsLB DTreeDefsLB BrSendAllLB BrStoredLB.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require BrBuildTreeLB BrBlTreeLB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
-Module FB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeFBLB.
-Module E1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE1LB.
+Module FB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeFBLB.
+Module E1 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE1LB.
 (* kitfix4 alias stage: Module E4 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE4LB expanded *)
-Module E5 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE5LB.
+Module E5 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE5LB.
 Module FB12 := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefFlushBlk12.
 
 (* ------------------------------------------------------------------------- *)
@@ -220,7 +220,7 @@ Lemma cb_from_lens : forall s0 lfc ldl dfc ddl n j,
 Proof.
   induction n as [|n IH]; intros j HL HD; cbn [OvKitLB.cb_calls_from]; [constructor|].
   apply Forall_app. split.
-  - apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE4LB.sym_calls_lens; [apply HL; lia | intros; apply HD; [lia | assumption]].
+  - apply OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE4LB.sym_calls_lens; [apply HL; lia | intros; apply HD; [lia | assumption]].
   - apply IH; intros k Hk; [apply HL; lia | intros; apply HD; [lia | assumption]].
 Qed.
 

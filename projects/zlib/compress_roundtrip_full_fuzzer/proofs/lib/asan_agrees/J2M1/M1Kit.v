@@ -6,16 +6,16 @@
    M1Start) at one function and the fast walk's side facts. The FINISH_STATE states' keeps are M1Tail's, stated once
    over any init / open / closing predicates (here closing is M1Session's [m1_closing]). *)
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees
-  StreamPos CresChain CbFold DeflateParams.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwFill SwTally SwChain SwLm SwInv SwInit SwEv SwStep SwDrain
-  G3DynA G3DynB G3Event G5Body ZREmitShell ZREmitBody ZREmitBytes Gap7Strict ZRStrictSupply
-  ZRTreeState ZREvSnap DfArm RtSession SwLit.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import
-  M1Session M1Fold M1Frame M1Trail M1Close M1After M1Status M1Run M1Entry M1Init M1Hdr M1Keep M1Keep3 M1Start
-  M1ClsHR M1Tail.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees
+  plain_halts.Spec.PngModel.StreamPos plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold plain_halts.Spec.PngModel.DeflateParams.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwFill plain_halts.SwTally plain_halts.SwChain plain_halts.SwLm plain_halts.SwInv plain_halts.SwInit plain_halts.SwEv plain_halts.SwStep plain_halts.SwDrain
+  plain_halts.G3DynA plain_halts.G3DynB plain_halts.G3Event plain_halts.G5Body plain_halts.ZREmitShell plain_halts.ZREmitBody plain_halts.ZREmitBytes plain_halts.Gap7Strict plain_halts.ZRStrictSupply
+  plain_halts.ZRTreeState plain_halts.ZREvSnap plain_halts.DfArm plain_halts.RtSession plain_halts.SwLit.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Fold asan_agrees.J2M1.M1Frame asan_agrees.J2M1.M1Trail asan_agrees.J2M1.M1Close asan_agrees.J2M1.M1After plain_halts.J2M1.M1Status asan_agrees.J2M1.M1Run plain_halts.J2M1.M1Entry asan_agrees.J2M1.M1Init asan_agrees.J2M1.M1Hdr asan_agrees.J2M1.M1Keep asan_agrees.J2M1.M1Keep3 plain_halts.J2M1.M1Start
+  plain_halts.J2M1.M1ClsHR asan_agrees.J2M1.M1Tail.
 Import ListNotations.
 Import SymbolIdDeclIface.
 Unset Lia Cache.

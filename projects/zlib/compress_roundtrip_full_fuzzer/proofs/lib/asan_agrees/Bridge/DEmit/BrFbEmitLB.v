@@ -14,10 +14,10 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require DeflateState Trees TreeModel SendModel FlushBlockModel DeflateOverlayLB RefDeflSafeFBLB RefDeflSafeE1LB RefDeflSafeE3LB RefDeflSafeE5LB RefFlushBlk12 RefFlushBlk13 RefSendTree4 OverlayCoreLLB TreesTab.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr IRelDefl S5Fields BrBits.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.Risk Require OvKitLB.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.TreeModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel plain_halts.Z.DeflateOverlayLB plain_halts.Z.RefDeflSafeFBLB plain_halts.Z.RefDeflSafeE1LB plain_halts.Z.RefDeflSafeE3LB plain_halts.Z.RefDeflSafeE5LB asan_agrees.Z.RefFlushBlk12 asan_agrees.Z.RefFlushBlk13 asan_agrees.Z.RefSendTree4 plain_halts.Z.OverlayCoreLLB asan_agrees.Z.TreesTab.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr asan_agrees.Bridge.IRelDefl plain_halts.Bridge.S5Fields asan_agrees.Bridge.BrBits.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Bridge.Risk.OvKitLB.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge.DEmit Require Import DEmitDefsLB DTreeDefsLB BrSbs BrSendAllLB BrStoredLB BrCompressLB BrFbKitLB BrFbPreLB.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
@@ -116,10 +116,10 @@ Lemma br_emit_dyn : forall rbuf sl,
 Proof using s t pre_out pre_in last Hrel Hem Hlz Hlast.
   intros rbuf sl Hd.
   pose proof fe_sec as FE.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tree_phase s (E5.OP s last FE)) as TP.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tree_phase s (E5.OP s last FE)) as TP.
   destruct em_facts as (T6 & L6 & B6 & HS & SN & O6 & P6 & PL6 & V6).
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_mb _ TP) as Hmb. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_lmax _ TP) as Hlm. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_dmax _ TP) as Hdm.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_LD _ TP) as HLD. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_DD _ TP) as HDD. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_BD _ TP) as HBD.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_mb _ TP) as Hmb. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_lmax _ TP) as Hlm. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_dmax _ TP) as Hdm.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_LD _ TP) as HLD. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_DD _ TP) as HDD. pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_BD _ TP) as HBD.
   unfold DS.L_CODES in Hlm. unfold DS.D_CODES in Hdm.
   pose proof (ec_lbs _ Hem) as Hlbs. pose proof (ec_nsym _ Hem) as RN.
   pose proof (E5.emit_facts s last FE OverlayCoreLLB.overlay_core_proof) as EF. cbv zeta in EF.
@@ -190,9 +190,9 @@ Proof using s t pre_out pre_in last Hrel Hem Hlz Hlast.
                  (OvKitLB.cb_all s (DS.ds_dyn_ltree_fc X6) (DS.ds_dyn_ltree_dl X6)
                     (DS.ds_dyn_dtree_fc X6) (DS.ds_dyn_dtree_dl X6) N)).
   { apply cb_all_ok; [lia | exact BV13 | | | |].
-    - intros j Hj. pose proof (E5.used_L s last FE j Hj) as X. rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.Len_eq, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tree_dl_TL in X. lia.
-    - intros j Hj Hd'. pose proof (E5.used_D s last FE j Hj Hd') as X. rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.Len_eq, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tree_dl_TD in X. lia.
-    - pose proof (E5.used_E s last FE) as X. rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.Len_eq, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tree_dl_TL in X. lia.
+    - intros j Hj. pose proof (E5.used_L s last FE j Hj) as X. rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.Len_eq, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tree_dl_TL in X. lia.
+    - intros j Hj Hd'. pose proof (E5.used_D s last FE j Hj Hd') as X. rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.Len_eq, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tree_dl_TD in X. lia.
+    - pose proof (E5.used_E s last FE) as X. rewrite OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.Len_eq, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tree_dl_TL in X. lia.
     - rewrite PL13. lia. }
   destruct (br_cb_body _ _ s _ _ _ _ (RT.ts_trees s2 RT.TK_L) (RT.ts_trees s2 RT.TK_D) (RT.ts_symbuf s2) N
               R13 O13 ltac:(lia) HS (ec_syms _ Hem)
@@ -222,7 +222,7 @@ Lemma br_emit_sto : forall mbi,
 Proof using s t pre_out pre_in last Hrel Hem Hlz Hlast.
   intros mbi Hd.
   pose proof fe_sec as FE.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tree_phase s (E5.OP s last FE)) as TP.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tree_phase s (E5.OP s last FE)) as TP.
   destruct em_facts as (T6 & L6 & B6 & HS & SN & O6 & P6 & PL6 & V6).
   pose proof (E5.emit_facts s last FE OverlayCoreLLB.overlay_core_proof) as EF. cbv zeta in EF.
   rewrite Hd in EF. destruct EF as [_ SO].
@@ -233,7 +233,7 @@ Proof using s t pre_out pre_in last Hrel Hem Hlz Hlast.
   pose proof (E5.X6n s last FE) as (_ & _ & _ & _ & _ & _ & _ & _ & _ & _ & _ & Pw & _).
   assert (Elen : DO.fb_len s = RD.ls_strstart (RD.d_ls t) - RD.ls_blockstart (RD.d_ls t)).
   { unfold DO.fb_len. rewrite Lss, Lbs. apply wrap64_id. lia. }
-  pose proof (E5.branch2_le X6 (DO.fb_buf s) (DO.fb_len s) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_opt _ TP) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflSafeE3LB.tp_stat_range _ TP)
+  pose proof (E5.branch2_le X6 (DO.fb_buf s) (DO.fb_len s) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_opt _ TP) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflSafeE3LB.tp_stat_range _ TP)
                 ltac:(rewrite Elen; lia) Hd) as [_ NB].
   assert (Hbs : 0 <= RD.ls_blockstart (RD.d_ls t)).
   { unfold DO.fb_buf in NB. rewrite Lbs in NB.

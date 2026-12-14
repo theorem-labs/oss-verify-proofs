@@ -24,6 +24,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Requ
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzDA Require Import DA_Model DA_Stmt Br_path Br_reset.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzDA Require Export Br_pat.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.GzDA Require AI_Core.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DA_PathBr () := KReplay.lz_vm "##2LC47Corelib4Init5Logic5proj1I!sA72eq00!s@,7Numbers7BinNums1Z00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z<DeflateState<ds_hash_sizeK!tO?2!sD=8positive!sKI3!uy83and!u\{>ds_lit_bufsize!t3l;!t3'afe9zstrm_okP!u:y;!t-&f_cs!t0y7ds_strm!z{=2!tGy9ds_w!z@$I!t-i4GzDA6Br_pat5PATG4!ypn=RefDeflSafeI12DD".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -49,7 +51,8 @@ Section Call.
   Lemma br_D0 : dwf d0. Proof. exact (proj1 (proj1 br_DC0)). Qed.
   Lemma br_HIB : Forall (fun b => 0 <= b < 256) (zc_input zc). Proof. exact (proj2 (proj2 (proj2 HZC))). Qed.
   Lemma br_HWS : ds_w_size d0 = 32768. Proof. exact (proj1 (proj2 (proj2 HINV))). Qed.
-  Lemma br_HHS : ds_hash_size d0 = 32768. Proof. exact (proj1 (proj2 (proj2 (proj2 HINV)))). Qed.
+  Lemma br_HHS : ds_hash_size d0 = 32768. Proof. ltac2:(KReplay.run1z (kr_t_DA_PathBr ()) [] "##&qp%1g0000g000KS1!s-$eS11g001Cp,2dsO1g002fS12g003DS13Q!s%Lg003iO1!s$=S14!s,%5O3S16g004NS17Q10Q!tR$4i!tR&Q12Q!sR$3g006Ng007mg009O!sF&!s$$2S18g00:mS19!si+;H!si+!t3$:Q17Q16Q18O2S1;Q19g00<hS1<!sN+7Q1:Q1;O2S1=!sF%>C!sC/!sP,=O2p,4HINVO3!s$%o").
+Qed.
   Lemma br_HLBS : ds_lit_bufsize d0 = 16384. Proof. exact (proj1 (proj2 (proj2 (proj2 (proj2 HINV))))). Qed.
   Lemma br_P2g : P2g4 c0 d0 d0.
   Proof. split; [split; [exact br_DC0 | reflexivity] | apply PATG4_set_strm; exact (proj1 (proj2 HINV))]. Qed.

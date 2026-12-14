@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require MM15. Import MM15. Import MM15.ProgDeps.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.UnpW.Malloc Require Import Malloc_fp.
 From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only.Common Require Import RunDraw.
+From OSSVerify.Proofs.zlib.zlib_uncompress_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_F_malloc_entry () := KReplay.lz_vm "##/1K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!s\,7Numbers7BinNums1Z00C;9OSSVerify6Proofs4zlibFzlib_uncompress_fuzzer3libNubsan_agrees_alloc_forced_only4UnpW6M!s>$>F_m!sG%entry7CANSEC16clz_fn!tJ~loc4MM11@!tO-frame4zseqK!v1?2!sD=8positive01!sKG!spH3!wH~!wH>stc_fn!v#@1".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -63,7 +65,8 @@ Definition clz_notv (x : Z) : Z :=
   Z.lxor v4 18446744073709551615.
 Definition clz_fn (x : Z) : bool := (clz_pow x =? 2 ^ Z.log2 x) && (0 <=? clz_notv x) && (clz_notv x <? 2^64).
 Lemma clz_check_true : forallb clz_fn (zseq 11 8181) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_malloc_entry ()) [] "##%#p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002^g004Zg006SS12g0071S13Q13g007VS14g008;S15O1!s$%Q12Q13Q14!s+-!s%8!sX+!s$62O3Q11O3do").
+Qed.
 Lemma clz_pow_eq x : 11 <= x < 8192 -> clz_pow x = 2 ^ Z.log2 x /\ 0 <= clz_notv x < 2^64.
 Proof.
   intros Hx. pose proof (forallb_zseq clz_fn 11 8181 x clz_check_true ltac:(lia) ltac:(lia)) as X. unfold clz_fn in X.
@@ -82,7 +85,8 @@ Definition stc_fn (q : Z) : bool :=
   let sc := stc_q q in (0 <=? sc) && (sc <? 48) && (q + 1 <=? size_class sc)
                     && ((q <? 10) || ((3 <=? Z.log2 (q + 1)) && (Z.log2 (q + 1) <=? 12))).
 Lemma stc_check_true : forallb stc_fn (zseq 0 8191) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_F_malloc_entry ()) [] "##$bp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g008`g004Zg00:\g006Sg0071S12Q!s%Cg008;O1!s$<2O3Q11O3do").
+Qed.
 
 Lemma size_to_class_q n : 0 <= n -> size_to_class n = stc_q ((n + 3) / 16).
 Proof.

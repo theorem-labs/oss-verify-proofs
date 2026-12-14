@@ -27,6 +27,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.GzI Req
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.zspec.zmodel Require Inflate.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only.A Require Import Z_dimgA.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_GzZriA () := KReplay.lz_vm "##[xI47Corelib4Init9Datatypes4list00!sF,7Numbers7BinNums1Z00C!sd15Logic8eq_ind_r!t&=bool00K!sFA2I!t+72eq00C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libMasan_agrees_alloc_forced_only7GzAInst6GzZriA3ZMIAinflateStateCheckC!ts;3fstI!tVh5zspec6zmodel<I!tP-=!t]&_state00!t>v6ZIface5zstrm!x^/!wZ3prod!wz?!sF$1C9!tpg3GzI6IRealS:init31_pre!t&t3iz!yaj!vq7>Z_STREAM_ERROR!t7v7!yB&@!y=&ResetKeepC!zV~tate8ivar_ref!t7~!t7$:iset_wnext!t9~!t9/have!t9~!t9/sizeK!#6^>1!#6^76eq_sym!{tt@!|x,_c!#5Q5!tL,ind!{4~4aux!{$~!{$%9!wI$back!wH@3!sD=8positive03!t{~!t{-san!yEA2!tV~!tV-!}C~!}C+=!t8$distcod!}F~!}F%<!t<$len!t;~!t;+!z8&its!t8~!t8-hold!t8~!t8/ea!t8~!t8/dmax!}PG2!#7p~!#7p+flags!{y~!{y-havedict!w-~!w--las!t8~!t8/m!}0~!}0'!ws%total!t9~!t9$4HEADK!t3~tate7codeptr!#>f3!#Hd,negbC56Stdlib6ZArith6BinInt1Z3eqb!v$~!v$$7is_wra!#=gv!#H6%<zs_set_adler!ub<4la!#@Dw!tS&:!tS&msg!t3}8MSG_NULL!t1}?!u>&!|4$_in!t8}@!t80out!t9}4Z_OKK!#VL:1!tGv!#FJ&!#VN5!t;}<!#Om-!#J=s6!#J=$".
 Local Open Scope Z_scope.
 
 Local Notation mem := (word -> option byte).
@@ -78,11 +80,7 @@ Qed.
     file stays off GzModels' cone). *)
 Lemma zriA_init31_check : forall j, ZMI.inflateStateCheck (fst (IRealS.init31 j)) = false.
 Proof.
-  intros j. unfold IRealS.init31. unfold ZMI.inflateReset. rewrite (IRealS.init31_pre_check j).
-  unfold ZMI.inflateResetKeep.
-  match goal with |- context [if ZMI.inflateStateCheck ?y then _ else _] =>
-    replace (ZMI.inflateStateCheck y) with false by (symmetry; exact (IRealS.init31_pre_check j)) end.
-  reflexivity.
+  ltac2:(KReplay.run1z (kr_t_GzZriA ()) [] "##4|p%1p'2g0000g000PS10O1g000ng001LS11g001lS12Q!s1$2LS13!s1&fS14g004QS15g004nS16g006^S17Q!s9$8@S18Q16Q17O2S19Q10Q11Q18Q!s2$O2S1:f0g008`S1;!s;%Q1;!sX%g009@S1<f1!t`$:\S1=O4g00<1S1>!s0$=ZS1?g00?FS1@g00@oS1Ag00BZS1Bg00DES1CQ!si+F0S1DO2Q!s'+S1EQ1=O3n010!s#$20000O3O3O1Q12O3i201bpB0120g00FN!u4$4Q1AQ1BQ!t%%0O1Q!s|3FO1S1GQ12g00FjS1Hf0O1O4Q!vY$Q12Q1GO3g00HL!s6'1!sB'4Q15!uv%!s/$!vQ+:f!v8%!vA0!tW02!tW6IQ1=O4Q1>O4Q!w#7HhS1JQ1@Q!x$$JH!wS$L2S1Kg00LPS1LO1O2i211s!u|$1Q!sU-M5!sU$N_S1MQ!sP%!sK%g00O=g00Pgg00RUg00TBg00Ulg00WV!si/Y@f0Q1Mg00ZjS1NQ!s%NLO1!s$B!t\,[Og00]:g00^hg00`Rg00b<Q1I!vE&Og00cg!vY/Q1K!uI&O3!vt2g00eLS1PQ1DO1O2Q!s0-DO2O3O!x7%7g00g6g00gTg00h1Q1OO1S1Q!sL%1g00iYg00k@Q1QQ!v_+g00k^g00mCg00nfQ1Dg010PQ1DQ1=O2O2O2S1RO2Q1R!zs24g012;O4!s=01!{2-!{,'13Z!z4%O2!z,$EO1f0O6i221HpB2122!zJ@?!x'$F!|F$!t+-eg0144!{w&O1Q!{Z&6!sr>g015a!st$!|T&!sx2!sa5g017I!s~$!sK+i231j!uQ$3o").
 Qed.
 
 (** inflateInit2's handle ([IRealS.gi_init2_of]'s result at block [p]) is related once memory holds the cells. *)

@@ -25,8 +25,8 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec R
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZlibSpec.zmodel Require Import InflateState Inflate HarnessFacts.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.GzI Require Import IRealS.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import MSafeFORt.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import RtLoop DhRt D4dLoop D5Compress2 I3Init I4bRun RtMProg RtMSpec
-  RtMNodes.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop ubsan_halts.ZL2.DhRt ubsan_halts.ZL2.D4dLoop ubsan_halts.ZL2.D5Compress2 ubsan_halts.ZL2.I3Init ubsan_halts.ZL2.I4bRun plain_halts.ZL2.RtMProg ubsan_halts.ZL2.RtMSpec
+  ubsan_halts.ZL2.RtMNodes.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W Require Import RtMFoC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require DhRt14 D4d14 D4d14Twin RtDeflate14.   (* [14] *)
 Import ListNotations.

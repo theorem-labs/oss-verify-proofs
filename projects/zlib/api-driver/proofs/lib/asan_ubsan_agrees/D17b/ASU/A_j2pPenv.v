@@ -9,6 +9,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.D6A Re
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require Import DAUImg. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ShadowA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ShadowWrA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import LayoutA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common Require F_fmt_fp_lib.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require PenvA.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pPenv () := KReplay.lz_vm "##,-K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C46Stdlib5Lists4List7forallb!tD=prod00!sF,7Numbers7BinNums1Z!sD/!sd3list00C:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b3ASU9A_j2pPenv7str_okfC!tB+!uE%7ListDef6firstn!vE<3nat02!sEA1C;!u#_4DUAU3Tr25PenvA<A_SPINE_STRS!u,;5skipn".
 Local Notation zb := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Common.F_fmt_fp_lib.zb.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pBase. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pStk. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pShd. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pImg. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pKb. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pExit.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require AddrAU.
@@ -69,9 +71,11 @@ Definition str_okf (p : Z * list Z) : bool :=
 
 (** the spine's strings in two closed checks (each its own Qed) *)
 Lemma penv_strs1 : forallb str_okf (firstn 45 PenvA.A_SPINE_STRS) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##&jp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g0052Q!s3$5QS14Q!s%~!s%Kg0060O1!s${g006OO3O3Q11O3do").
+Qed.
 Lemma penv_strs2 : forallb str_okf (skipn 45 PenvA.A_SPINE_STRS) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pPenv ()) [] "##&jp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002@g002`S12g003>Q12O1O2S13g003^g007iQ!s3$5QS14Q!s%~!s%Kg0060O1!s${g006OO3O3Q11O3do").
+Qed.
 
 Section JPENV.
   Variables (en : ExecEntry) (inp : ProcInput) (w : bool) (V : nat -> Z) (m : mem) (mo : Model).

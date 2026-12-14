@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.2 (2026-12-13)
+
+- zlib `sysfail_fuzzer`: new proofs of `plain_halts`, `plain_halts_any_exit` and `plain_halts_counting`. Each zlib fuzz target with proofs now has a proved halting statement for each of its four builds.
+- zlib: in nine fuzz targets (`api-driver`, `compress_fuzzer`, `example_dict_fuzzer`, `example_flush_fuzzer`, `example_large_fuzzer`, `example_small_fuzzer`, `gzio_fuzzer`, `zlib_uncompress_fuzzer`, `zlib_uncompress3_fuzzer`), slow tactic proofs are replaced by replays of recorded proof steps. No statement changes.
+- zlib `compress_roundtrip_full_fuzzer`: the statement libraries share one copy of each proof file.
+- zlib: symbol facts for 40 builds of 10 fuzz targets, and corrected build records for four fuzz targets.
+- openssl `client` and libreac: copied source files keep their sources' licence lines.
+- `oft lint` refuses module-type `Include`s that declare axioms.
+
 ## 2026.12.1 (2026-12-05)
 
 - No statement or proof changes. The binary pins stay the same.

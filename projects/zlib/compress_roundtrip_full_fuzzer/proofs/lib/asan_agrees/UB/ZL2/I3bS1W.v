@@ -39,7 +39,7 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.
 Local Open Scope Z_scope.
 
 (** The fast state a fast trip ends with. *)
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Local Ltac sp_c1 :=
   repeat match goal with
          | H : _ \/ _ |- _ => clear H

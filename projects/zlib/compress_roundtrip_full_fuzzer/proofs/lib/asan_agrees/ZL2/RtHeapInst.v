@@ -14,8 +14,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType StackLayout Fs State Specs Run.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import PropExec MState ITree Nodes Decode Ceiling.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec Require Import Prelim Monad MSafe STree Malloc Prog KInv KStep KStepC Unforced
-  MI_Cnt LB_Logic LB_Tables LB_Inv LB_Sum LB_Kernel LB_StmtA LB_Raw LB_Init LB_Alloc.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.Prelim asan_agrees.Spec.Monad asan_agrees.Spec.MSafe asan_agrees.Spec.STree asan_agrees.Spec.Malloc asan_agrees.Spec.Prog asan_agrees.Spec.KInv asan_agrees.Spec.KStep asan_agrees.Spec.KStepC asan_agrees.Spec.Unforced
+  plain_halts.Spec.MI_Cnt asan_agrees.Spec.LB_Logic plain_halts.Spec.LB_Tables asan_agrees.Spec.LB_Inv asan_agrees.Spec.LB_Sum asan_agrees.Spec.LB_Kernel asan_agrees.Spec.LB_StmtA asan_agrees.Spec.LB_Raw asan_agrees.Spec.LB_Init asan_agrees.Spec.LB_Alloc.
 (*           (#2049): PDMalloc's allocator facts without its gzio imports (ZL2/RtPDM) *)
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtPDM.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtHeapKit.

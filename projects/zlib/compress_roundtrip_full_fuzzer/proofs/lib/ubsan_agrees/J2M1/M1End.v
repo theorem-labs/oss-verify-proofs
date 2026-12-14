@@ -40,17 +40,17 @@ Ltac m1end_shed :=
   repeat match goal with H : _ |- _ => clear H end.
 Local Ltac Zify.zify_pre_hook ::= m1end_shed.
 
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsIn Inflate DeflateSpec StepReach
-  DynTblOkHolds.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import
-  DeclIface ZRepro ZReproL0E ZReproL0C ZReproQ6A ZReproQ6I ZReproQ6W
-  W2Stream Q6AsmSupport Q6RawTail Q6ZlibEntry Q6GzipEntry GtInfTotal
-  GtAdlerChunk GtCrcChunk GtDecPump ZRRawShell ZrRawAsm ZREmitClose
-  Gap7Strict Gap7WrappersD RtGzEntry.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Decapp DecappStrict
-  Q6TailPos ZREmitDecode ZReproG6RawLen GtBodySelect BsAsm Q6FaceFinal Composite RtGzFace.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.DeflateSpec ubsan_agrees.Spec.PngModel.StepReach
+  ubsan_agrees.Spec.PngModel.DynTblOkHolds.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.ZReproL0E plain_halts.ZReproL0C plain_halts.ZReproQ6A plain_halts.ZReproQ6I plain_halts.ZReproQ6W
+  plain_halts.W2Stream plain_halts.Q6AsmSupport plain_halts.Q6RawTail plain_halts.Q6ZlibEntry plain_halts.Q6GzipEntry ubsan_agrees.GtInfTotal
+  plain_halts.GtAdlerChunk plain_halts.GtCrcChunk ubsan_agrees.GtDecPump plain_halts.ZRRawShell plain_halts.ZrRawAsm plain_halts.ZREmitClose
+  plain_halts.Gap7Strict ubsan_agrees.Gap7WrappersD plain_halts.RtGzEntry.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Decapp plain_halts.DecappStrict
+  plain_halts.Q6TailPos ubsan_agrees.ZREmitDecode plain_halts.ZReproG6RawLen plain_halts.GtBodySelect ubsan_agrees.BsAsm ubsan_agrees.Q6FaceFinal ubsan_agrees.Composite ubsan_agrees.RtGzFace.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session.
 Import SymbolIdDeclIface.
 Local Open Scope Z_scope.
 

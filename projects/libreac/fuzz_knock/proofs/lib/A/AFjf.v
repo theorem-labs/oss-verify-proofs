@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFjf.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; for knock's depot kernel (no stack trace before main), XC_where, Z_high and Z_out state the NB / SB facts with KnBlockExt.nb_ext / sb_ext. *)
-(* Modified by Theorem Labs, 2026-10 (knock rev6 lane): AR_final proves AFjb's finish-text T4 AR_final_stmt on both depot arms (a later Put: put_effect's no-growth arm and AR_transport; the first Put: ABD0 = AD3j.AR_but_depot at the entry layout, then AD3j.AR_but_depot_grow and AD3j.first_malloc_AR); Section b0 reads its frame as DZONE plus the first Put's two blocks (zn ln zs ls, FZ, FZD; FZ widening approved a Theorem Labs lane, FZD text); HDPOST is over the five-argument DPOST of A/AFj6.v. *)
+(* Modified by Theorem Labs, 2026-10 (knock): AR_final proves AFjb's finish-text AR_final_stmt on both depot arms (a later Put: put_effect's no-growth arm and AR_transport; the first Put: ABD0 = AD3j.AR_but_depot at the entry layout, then AD3j.AR_but_depot_grow and AD3j.first_malloc_AR); Section b0 reads its frame as DZONE plus the first Put's two blocks (zn ln zs ls, FZ, FZD; FZ widening approved a Theorem Labs lane, FZD text); HDPOST is over the five-argument DPOST of A/AFj6.v. *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -1433,7 +1433,7 @@ by (intros x N1 N2 _ N4 N5; exact (MEQF' x N1 N2 N4 N5)).
 eapply AR_transport with (zn := 0) (ln := 0) (zs := 0) (ls := 0); eassumption. }
 (* The first Put (st_depot S = []): its two blocks nb / sb, ly' = set_ly_SB (set_ly_NB ly nb) sb. The walk's facts over W'
    read W's hidden map off the blocks; AD3j.AR_but_depot at ly / W (ABD0 with FZ := the blocks), then
-   AD3j.AR_but_depot_grow and AD3j.first_malloc_AR at the Put's call (T1's put_effect / depot_first_put_post). *)
+   AD3j.AR_but_depot_grow and AD3j.first_malloc_AR at the Put's call (AD3j's put_effect / depot_first_put_post). *)
 destruct (FP E0) as (Ez1 & regsP & memP & mdP & regsP2 & PEc & FPP). subst z.
 destruct (proj1 (depot_ok_pre B ly rd0 S E0) (am_depot B ly S rd0 HARm)) as (_ & _ & IFF & _).
 destruct (proj1 IFF E0) as [HN0 HS0].

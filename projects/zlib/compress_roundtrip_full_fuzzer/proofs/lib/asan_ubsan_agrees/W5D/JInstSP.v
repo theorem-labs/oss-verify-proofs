@@ -21,9 +21,9 @@ From Stdlib Require Import ZArith List Lia Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 Require LinuxProcessSemantics.LinuxProcessSem.Checks.Placement.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.AS Require Import AsanAcct.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.ZmapsA.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.ZmapsA.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.JInstS.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.PlaceCongr.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.PlaceCongr.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -208,7 +208,7 @@ Proof.
   intros mm mo hint nZ r (H & K & M) NZo Hn Ha.
   destruct H as (_ & _ & _ & _ & _ & _ & _ & _ & ER & _ & _ & _ & EB & ES & INC & _ & _ & _ & _ & HZ).
   rewrite K. unfold pos_in in M.
-  apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5D.PlaceCongr.place_mo_to_mm (m_vmmaps mm) (m_vmmaps mo)
+  apply (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.PlaceCongr.place_mo_to_mm (m_vmmaps mm) (m_vmmaps mo)
            (kb_thp (m_kernel mo)) hint nZ r ER EB ES INC HZ M); [| exact Hn| exact Ha].
   intros [a n] He Hz. pose proof (NZo a n He) as P. cbn [snd] in Hz. exfalso. lia.
 Qed.

@@ -23,7 +23,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require Import RtImageA RtKitA RtKitA2 U_rt_u16 U_rt_u16c U_rt_piece U_run_init U_inflate_call U_cells_conv U_deflate_step U_rt_entry_plan U_rt_entry_mem UU_rt_cur UA_rt_u16 UA_run_end UA_run_init UA_inflate_call UA_deflate_step UA_stream_done UA_rt_alloc.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.ZL2W.RtImageA asan_agrees.ZL2W.RtKitA asan_agrees.ZL2W.RtKitA2 asan_agrees.ZL2W.U_rt_u16 asan_agrees.ZL2W.U_rt_u16c asan_agrees.ZL2W.U_rt_piece asan_agrees.ZL2W.U_run_init asan_agrees.ZL2W.U_inflate_call plain_halts.ZL2W.U_cells_conv asan_agrees.ZL2W.U_deflate_step asan_agrees.ZL2W.U_rt_entry_plan asan_agrees.ZL2W.U_rt_entry_mem asan_agrees.ZL2W.UU_rt_cur asan_agrees.ZL2W.UA_rt_u16 asan_agrees.ZL2W.UA_run_end asan_agrees.ZL2W.UA_run_init asan_agrees.ZL2W.UA_inflate_call asan_agrees.ZL2W.UA_deflate_step asan_agrees.ZL2W.UA_stream_done asan_agrees.ZL2W.UA_rt_alloc.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2W Require RtSymsA.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

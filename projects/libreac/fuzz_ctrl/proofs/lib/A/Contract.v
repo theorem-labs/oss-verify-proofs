@@ -247,7 +247,7 @@ Definition ALIVE_MAX : Z := 12 * 2 ^ 30.
    the model chooses freely among the free gaps of the band [A_PLACE_LO, A_PLACE_HI) above the shadow; with the live
    secondary blocks spaced adversarially a hole of that size remains only when (their mapped bytes) + (their count + 1)
    * (the hole + a page) fits the band (pigeonhole, W6 AHRoomBudget.v gap_count). MODEL-FIDELITY PREMISE: Linux places
-   such maps top-down below mmap_base and has no such limit; the CI/CD lead (lps owner, 2026-10-27T02:15Z) plans
+   such maps top-down below mmap_base and has no such limit; a Theorem agent session (lps owner, 2026-10-27T02:15Z) plans
    top-down placement in lps216, after which this premise is dropped. It stays in the allocator contracts only: never
    in a published statement or a top-level hypothesis. *)
 Definition A_PRIMARY_MAX : Z := 64512.

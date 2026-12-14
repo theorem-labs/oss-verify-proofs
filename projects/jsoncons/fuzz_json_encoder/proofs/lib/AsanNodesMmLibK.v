@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise, the channel-reader fact, the reserved-interval ledger, the vDSO, the rseq-dependent auxv, recorded proofs replayed by this unit's copy of the replay library): changed A_bytes_app', A_bytes_flat_map_split, CEIL_eq and 256 more; added filter_In_red, grant_ok_na_pin_of_grant_ok_na, linux_place_is_of_grant_ok_na and 4 more; taken in part from projects/jsoncons/fuzz_json_cursor/proofs/lib/AsanNodesMmLibK.v, 1413 lines within its lines 13-3249. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name, and their line numbers name the lines they cite. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.EquivalenceDefinition Require Import Equivalence.
@@ -731,7 +732,7 @@ Proof.
   (* KEYED ON grant_ok_na, NOT grant_ok_na_pin.  The donor script was written against the
      donor's OLD mmap_rw_check, whose modelled gate is grant_ok_na_pin; MY mmap_rw_check is
      restated to the revision's gate, Placement.linux_place_is, so the old subterm is no
-     longer in the goal -- which is what the farm reported at :676, "Found no subterm
+     longer in the goal -- which is what the build cluster reported at :676, "Found no subterm
      matching grant_ok_na_pin model a nZ".  The index set carries the STRONGER predicate,
      matching this lemma's strengthened existential, and each half is projected where the
      script needs it. *)
@@ -746,7 +747,7 @@ Proof.
     pose proof (linux_place_is_of_grant_ok_na _ _ _ _ Hna) as Hpl.
     (* [Hpl]'s hint is [getr regs 10]; the goal's, coming from my restated [mmap_rw_check],
        is [ms_gpr ms 0].  Convertible but not syntactically equal, and [rewrite] needs the
-       latter -- which is exactly what the farm reported: "Found no subterm matching
+       latter -- which is exactly what the build cluster reported: "Found no subterm matching
        Placement.linux_place_is … (getr regs 10) nZ a". *)
     rewrite Hchk, Hm0. rewrite (grant_na_pin_not_errno model a nZ Hn0 Ha), Hpl. cbn [andb].
     rewrite (proj2 (listNN_eqb_eq _ _) eq_refl). reflexivity. }
@@ -805,7 +806,7 @@ Lemma mmap_none_check : forall ms x8 model eff flags,
         then match us with [] => CheckOk model [] | _ => CheckReject end
         (* STATEMENT CHANGED, as at [mmap_rw_check] and for the same reason: check_mmap's
            modelled branch gates on the PLACEMENT test at 75d69e00, so the old pin-only
-           equation claimed CheckOk for returns the revision rejects.  The farm printed the
+           equation claimed CheckOk for returns the revision rejects.  The build cluster printed the
            revision's own reduct at this lemma's [reflexivity]
            (a build round, :802): the gate is
            [Placement.linux_place_is (m_vmmaps model) (kb_thp (m_kernel model)) (ms_gpr ms 0) nZ r],
@@ -920,7 +921,7 @@ Proof.
   (* KEYED ON grant_ok_na, NOT grant_ok_na_pin.  The donor script was written against the
      donor's OLD mmap_rw_check, whose modelled gate is grant_ok_na_pin; MY mmap_rw_check is
      restated to the revision's gate, Placement.linux_place_is, so the old subterm is no
-     longer in the goal -- which is what the farm reported at :676, "Found no subterm
+     longer in the goal -- which is what the build cluster reported at :676, "Found no subterm
      matching grant_ok_na_pin model a nZ".  The index set carries the STRONGER predicate,
      matching this lemma's strengthened existential, and each half is projected where the
      script needs it. *)
@@ -935,7 +936,7 @@ Proof.
     pose proof (linux_place_is_of_grant_ok_na _ _ _ _ Hna) as Hpl.
     (* [Hpl]'s hint is [getr regs 10]; the goal's, coming from my restated [mmap_rw_check],
        is [ms_gpr ms 0].  Convertible but not syntactically equal, and [rewrite] needs the
-       latter -- which is exactly what the farm reported: "Found no subterm matching
+       latter -- which is exactly what the build cluster reported: "Found no subterm matching
        Placement.linux_place_is … (getr regs 10) nZ a". *)
     rewrite Hchk, Hm0. rewrite (grant_na_pin_not_errno model a nZ Hn0 Ha), Hpl. cbn [andb].
     rewrite (proj2 (listNN_eqb_eq _ _) eq_refl). reflexivity. }
@@ -1732,7 +1733,7 @@ Qed.
    geometry; donor proof shape openssl/pem Common/AsanNodesMmLib.v:1792-1821.
    Consumers re-checked: [region_free_of_apart] (below, restated with the same
    premise), [AsanNodesMmBK]'s own copy of [reserved_free_above], and the two
-   [reserved_free_hull_apart] call sites at :2777 and :3717 of this file. *)
+   [reserved_free_hull_apart] call sites at :2646 and :3717 of this file. *)
 Lemma reserved_free_above : forall model (lo n : word),
   (exists rx : list (word * word),
      vm_reserved (m_vmmaps model) = segments_reserved SEGS ++ rx
@@ -2331,7 +2332,7 @@ Lemma null_kfacts_ok : forall E cs R FULL model ne nlo nhi (a n : word) nZ M',
    three-way [Forall_app] split below still matches.  That is a PREDICTION, registered
    before any compiler has seen it.
    LABEL: NOT LOCALLY CHECKED -- local Rocq compiles are forbidden (COMMON-OWNER.md:23);
-   this goes to the farm as a batched rocq-kit single-target job. *)
+   this goes to the build cluster as a batched rocq-kit single-target job. *)
   intros E cs R FULL model ne nlo nhi a n nZ M' HC HML Hv Hne Un Hnlo HnZ HnZal Hg. pose proof HULL_lt as HL. unfold hull_lt in HL.
   destruct (null_grant_facts E cs R FULL model a nZ HC Hg HnZ HnZal) as (Hal & H4096 & Htop & HT & Un' & Hrf & Hhull & Hap).
   pose proof (u64_range a) as Ra. pose proof (u64_range n) as Rn.

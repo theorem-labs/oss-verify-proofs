@@ -137,7 +137,7 @@ checks:
 - kind: invariant
   strength: partial
   stops_with: print-only
-  live: true
+  live: unknown
   where: source/odp_target.c:73-77
   what: after string -> ODP key -> flow -> ODP key, the regenerated key must fit ODPUTIL_FLOW_KEY_BYTES;
     violation only printf's and sets exit_code=1, and LLVMFuzzerTestOneInput discards parse_keys()'s return

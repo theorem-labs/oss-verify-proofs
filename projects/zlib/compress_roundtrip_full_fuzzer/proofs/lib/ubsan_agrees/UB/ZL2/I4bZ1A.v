@@ -70,7 +70,7 @@ Local Open Scope Z_scope.
 Notation NF := Z_NO_FLUSH.
 
 (** UB.R2W.ZS2m.SIz_leave with the last trip and the exit at [fl]. *)
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.

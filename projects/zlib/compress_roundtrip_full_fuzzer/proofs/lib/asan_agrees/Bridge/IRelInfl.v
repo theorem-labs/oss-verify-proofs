@@ -26,14 +26,14 @@
 From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require InflateState.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Base ZBitsIn Inflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Bridge Require Import IRelArr.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Inflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Bridge.IRelArr.
 Import ListNotations.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Open Scope Z_scope.
 
 Module IS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.InflateState.
-Module RI := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.Inflate.
+Module RI := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Inflate.
 (* kitfix4 alias stage: Module RB := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.ZBitsIn expanded *)
 
 (** [inftrees.h] ENOUGH (= ENOUGH_LENS + ENOUGH_DISTS = 852 + 592), the
@@ -115,11 +115,11 @@ Definition iw_rel (w : IS.iw) (q : RI.InfSt) : Prop :=
   let s := IS.w_s w in let c := IS.w_c w in let r := IS.w_r w in
   let b := RI.q_br q in let o := RI.q_ob q in
   ist_core_rel s (RI.q_st q)
-  /\ IS.ir_hold r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.ZBitsIn.br_hold b /\ IS.ir_bits r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.ZBitsIn.br_bits b
-  /\ IS.ir_next r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.ZBitsIn.br_next b /\ IS.ir_have r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.ZBitsIn.br_have b
+  /\ IS.ir_hold r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.ZBitsIn.br_hold b /\ IS.ir_bits r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.ZBitsIn.br_bits b
+  /\ IS.ir_next r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.ZBitsIn.br_next b /\ IS.ir_have r = OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.ZBitsIn.br_have b
   /\ 0 <= IS.ir_next r /\ 0 <= IS.ir_have r
   /\ arr_len (IS.ic_input c) = IS.ir_next r + IS.ir_have r
-  /\ arr_rel (IS.ic_input c) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel.ZBitsIn.br_in b) 0 (arr_len (IS.ic_input c))
+  /\ arr_rel (IS.ic_input c) (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.ZBitsIn.br_in b) 0 (arr_len (IS.ic_input c))
   /\ IS.ir_put r = RI.o_put o /\ IS.ir_left r = RI.o_left o
   /\ 0 <= IS.ir_put r /\ 0 <= IS.ir_left r
   /\ arr_len (IS.ic_outbuf c) = IS.ir_put r + IS.ir_left r

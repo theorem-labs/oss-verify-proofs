@@ -24,10 +24,10 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees ItGTblGeom ItGTblCover ItGSubCover ItGTblRev ItGTblLeafPos
-  ItGAmb.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import ZReproQ6K.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblGeom plain_halts.Spec.PngModel.ItGTblCover asan_agrees.Spec.PngModel.ItGSubCover plain_halts.Spec.PngModel.ItGTblRev plain_halts.Spec.PngModel.ItGTblLeafPos
+  asan_agrees.Spec.PngModel.ItGAmb.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZReproQ6K.
 Unset Lia Cache.
 Unset Nia Cache.
 Unset Nra Cache.

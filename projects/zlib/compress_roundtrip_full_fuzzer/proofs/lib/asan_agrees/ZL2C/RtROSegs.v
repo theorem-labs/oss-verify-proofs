@@ -9,7 +9,7 @@
 From Stdlib Require Import ZArith NArith List String.
 From Corelib Require PrimString.
 From LinuxProcessSemantics.LinuxProcessSem Require Import MemImageType.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World Require SrcO_zlib_compress_roundtrip_full_fuzzer_repro.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_agrees.World.SrcO_zlib_compress_roundtrip_full_fuzzer_repro.
 Import ListNotations.
 Import PrimString.PStringNotations.
 

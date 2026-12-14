@@ -9,13 +9,13 @@
     EnoughFits_STMT at the landed Gap7Strict text. *)
 
 From Stdlib Require Import ZArith List Lia Bool FMapPositive.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Inftrees ItGTblSortWin.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import Gap7Strict.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughDP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import EnoughFitsDesign EnoughFitsA12 EnoughFitsB1
-  EnoughFitsB2 EnoughFitsB4 EnoughFitsB8 EnoughFitsB9 EnoughFitsB10
-  EnoughFitsB11 EnoughFitsB12 EnoughFitsB13.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.ItGTblSortWin.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7Strict.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughFitsDesign plain_halts.EnoughFitsA12 plain_halts.EnoughFitsB1
+  asan_agrees.EnoughFitsB2 asan_agrees.EnoughFitsB4 asan_agrees.EnoughFitsB8 asan_agrees.EnoughFitsB9 asan_agrees.EnoughFitsB10
+  asan_agrees.EnoughFitsB11 asan_agrees.EnoughFitsB12 asan_agrees.EnoughFitsB13.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

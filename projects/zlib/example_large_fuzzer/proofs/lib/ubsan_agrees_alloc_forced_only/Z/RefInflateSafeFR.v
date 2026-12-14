@@ -10,6 +10,8 @@ From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_on
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import InflateState.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import InflateFast.
 From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import RefInflateCalleeSpec2.
+From OSSVerify.Proofs.zlib.example_large_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_RefInflateSafeFR () := KReplay.lz_vm "##o+I47Corelib4Init9Datatypes3nat00C!sE;7nat_indI99OSSVerify6Proofs4zlibDexample_large_fuzzer3libNubsan_agrees_alloc_forced_only1Z;InflateFast3ffx00!t2u<!t2&State=i!s3%_state00!v1,7Numbers7BinNums1Z!t[w!ug2s00C:!t2s@Ref!uj'afeFR5Frame2FR!t:~!t:13FRsC!v[~st6dodistK!{9@1!ug~!ug16FRs_if!|Q<4negbC56Stdlib6ZArith6BinInt1Z3eq!sC=4landC!{}~ate7code_opK!{u?2!sD=8positive!sKI3!t6@1!#4V;4bool!}M~!}M$5fstep00!wt=ltb!wVu6ZIface6wrap32!tK=sub!|h~!uv$_out!t2~!t2$drop!t2~ast9fset_dis!uB~Fast6f_bits!}X~tate9!}X$!t7~!t7'8!t7$val!~#G1!y=~!y=$pull!{r=add!xJ~!xJ%!yW~!yW,hol!u@~!vi$zmask!t2~ast5x_beg!#;J<and!#4j~ast7x_whave!ww~ast6x_saneK!#9}~!#9}&2!vO~ast7fset_!#71v!#3[/3BAD!#C1;6option!#3S~FastTMSG_ff_invalid!~7$ance_too_far_back!xB~!xB,!u_~Fast9copy_tail!t6~ast;!t6$while3!~5~!~5&nex!#7-~ast4f_!#?z~!#?z+from!z#~!~5$romptr!z%~!z%$7x_wsiz!#6n~!#Eh$len!u@~ast7!{3$!xn~!xn$8!xn$len!xm~!xm/!#94~ast8!vS$do3!#95~!#QU'at!t5~tate;is_distcod!{8~FastL!#:&:!tI$!#W[~!#W[-:FR_!#>>&!tB~!tB08FR_!#Oc$!t@~!t@0<!u\'dist!tD~!tD15FR_if!vu~!vu6pull!vu~!vu5!#?O+!tD~!tD0>!tD'!#?]%!y[~!y[9from!}W~!}W5!#:6&!tB~!tB0;!u`'len!tC~!tC5!#9B&!#fQ@2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -145,11 +147,8 @@ Variable ob0 : arr.
 
   Lemma FR_dodist : forall k x s here f, FR f -> FRs (dodist k x s here f).
   Proof.
-    induction k as [|k IH]; intros x s here f H.
-    - cbn [dodist FRs]. exact H.
-    - cbn [dodist]. cbv zeta. frgo; try exact H.
-      apply IH. frgo. exact H.
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_RefInflateSafeFR ()) [] "##F@p%1p%2p'2g0000S10g000OQ!s-$10S11g002TS12g004CS13g004aS14g006ES15f0O1g0081S16g009^S17f5f4f3f2f1O5O1pB1000i201fpB1120i214here!s4$1i221s!s1$2i231x!s1$3S18i241kpB0124Q11Q12Q13Q14Q!tB%f0Q16Q17g00;C!t=/ei251H!s^$5!s+$0!s+$1!s+$2!s+$3Q10Q18!s|6g00;bS19g00=RS1:g00>0S1;g00>MS1<g00>kS1=f2!sR$@RS1>g00A0S1?Q!s%'g00AUS1@O1!s$%S1AO1O2g00B:S1BO2O1S1Cg00BXS1Dg00C8S1Eg00D^S1Fg00E;S1Gg00F[S1Hg00G8S1Ig00H\S1Jg00J@S1KQ1D!u-$Fg00KhS1LQ1KQ1Jf1g00MMS1Mf2O1O2S1Ng00O6S1O!s7'PO1Q1<Q!u<%Q!u7$P^S1QQ!s%&!u/+O2S1RO2S1S!t;+Q1Lg00QCS1Tf4Q1PO2S1UO1Q!sN%VQ!s=%UO2S1WQ1Un010!s#$2!yu%XQ1P!s:-100S1YQ!uc$RgS1Zg00SDS1[Q1Y!ts&Gg00TiS1\!s9$!w<$VNS1]Q1RO1O2!vk%^O2S1_!tS&`O1S1ag00X2f4!sJ$1S1bQ1[Q!sA%cO2S1d!uH$Eg00YV!vb%Z4f4O1Q1GQ1HQ1cQ1b!s`%eO2Q1:Q!xr$[Z!sJ%!x2$O2S1fg00]?S1gg00^eS1hQ1`Q1eO2S1ig00`KS1jg00anS1kQ!|K$bPO2O3S1lg00dSS1mg00f9S1nf4g00gaf4!w2';g00iKS1o!tB+S1p!xd/k1S1qg00lTS1rQ!t?$n<S1sQ!yK$odS1t!sa%qQ1iO1S1u!uH%vO2S1wO1S1xg011JS1yQ!s6%zO2S1{Q1rg012nS1|f4g014TS1}Q1w!v:'zQ1x!sp%~O2S20O2S21g016;S22!sH$IQ21O1Q1[!s-$!sR$23O2S24Q1w!xn01S25!ys-!ub&uO2S26!s>-qQ1hQ!u[$Q!uV$Q1ZQ!uT'!sZ$O2Q!uU&27O2S28!t{'qQ28!sL-O1S29O2S2:O1S2;Q1yQ!s1%<O2S2=!tY5y!tE$|f4Q1}Q2:!s}&2<Q2;!st%>O2S2?O2S2@!tj$B!y0$2!~Q$S2B!se/1hQ2A!tY+S2C!ts'yQ2C!wo%2C!tt'DO2S2EO2S2FQ!vu,F!vu&F!sM'GO2S2HQ2A!vu3IQ2:!s:3J!vq1!vn/!w@,O1S2KO2S2LO1S2M!tl$!s1$NO2S2O!v-0L!v-'NQ2M!sa%PO2S2QO2S2R!u--R!u-&R!u-'SO2S2TQ2L!tr3U!s73V!s73WO2S2X!sm%Y!sC3ZQ1mQ!|\%17cf4!t}$`!tX'aQ1c!s_%[O2S2\O2S2]!s7%^!sp3_!#3%$Q1;!#6+/!#85&A!#5z&!}Q%2`Q17f6f4f3g019J!s,$;1f3O1!zk$O!se%<Q1\Q1NO1Q1]!sz&!#4u%3S2aQ1NO5S2bQ1gQ1NQ1jQ!#3=%1<\!sI%c!#6P12dQ19Q1dQ2ZQ2^!s2$fQ1lQ2Yg01>WS2e!#4@$g01@KS2fQ1_Q1Rg01B=S2gQ1YQ1^g01D3S2hQ1SQ1XQ1PQ2hQ1VQ1WQ1Ug01EbS2if4Q1UQ!s-%PQ2!tn%!uK%2ff1Q!#9f$f0O3S2jO3S2kO3S2lO3Q2lO5Q2kO5O3O3S2mO3S2nQ16Q1lO!tg$GTS2of4Q2Xg01IJf4Q2W!tQ$pQ25Q2V!s2${Q24Q1wg01KBS2pQ21Q23g01M8S2qf4Q20g01NlS2rQ1wQ1~Q2p!{D$vQ2nO3S2sO3O3O3Q2sO5Q2hQ26Q2JQ2U!s2$=Q!|=$!s2$BQ!|]$Q2pQ2FQ2GQ!t,%EQ2rQ2CQ2DQ2e!}},!sM$!~W+!sR&?!sR$:Q2>!sR$8Q29!t]&27!t]$O3S2t!t_%S2u!s/%O3Q2uO5Q2t!to&OQ!|-$!t0$RQ2S!t'&Q!t'$LQ2P!sz'K!uY&v!sm'vO5!s$$3O3Q16Q2YO1eO5Q!w'%]g01Paf4Q2\!sg$`Q2[Q2m!sb&16Q2^!sU%19Q2`Q2bQ2c!#CW$Q!z_$Q2jO5Q2j!sQ$c!sQ$O5!x=$!|<%CQ2_Q2d!|\1O1e!#C5&1RVf6O1!#C9/!#C4@i262I!#CX$6!#D>$f0O4!s0%o").
+Qed.
 
   (* [comment removed for export] *)
   Lemma FR_literal : forall f v, FR f -> FR (fset_out (fset_ob f (arr_set (f_ob f) (f_out f) v)) (f_out (fset_ob f (arr_set (f_ob f) (f_out f) v)) + 1)).

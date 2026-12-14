@@ -21,9 +21,9 @@ Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubs
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5B.A.Zg_infl_iface_flA.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5E.ImplJA.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5N.P.Zr_infl_rg.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.I4bRun.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.I4bRun.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpec OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMProg.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.Tr OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.TrLeave
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.TrCall OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.IStepE
   OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.IStepK OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.IWb15.
@@ -40,7 +40,7 @@ Open Scope Z_scope.
 
 Module RMSp := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpec.
 Module RMSA := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMSpecA.
-Module RMP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtMProg.
+Module RMP := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtMProg.
 Module IJS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W.RtInflJSB.
 Module PIS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.M0J.IStepE.
 Module PGR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.GzI.IRealS.
@@ -122,13 +122,13 @@ Qed.
 Theorem ichg_winB : forall (C : Z), 0 <= C ->
   (forall (i : PGR.istate RMSp.gptr) (x : PZA.istream) (s_z : PZS.inflate_state) (inb : list Z) (ao fl n : Z),
      irepB i x s_z ->
-     0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen inb < 2 ^ 31 ->
+     0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inb < 2 ^ 31 ->
      Forall (fun v => 0 <= v < 256) inb ->
      RMSp.iask i inb ao fl = Some n -> mcost n <= C) ->
   forall (i : PGR.istate RMSp.gptr) (x : PZA.istream) (s_z : PZS.inflate_state) (inb : list Z) (ao fl : Z)
          (a : option (RMSp.gptr * list Z)) (rc : Z) (i1 : PGR.istate RMSp.gptr) (used : Z) (outb : list Z),
   irepB i x s_z -> iHAB i inb ao a fl ->
-  0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen inb < 2 ^ 31 ->
+  0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inb < 2 ^ 31 ->
   Forall (fun v => 0 <= v < 256) inb ->
   RMSp.ic_at i inb ao a fl = (rc, i1, used, outb) ->
   ichgAB i inb ao fl (rc, i1, used, outb) + ipot_win C i1 <= ipot_win C i.
@@ -175,7 +175,7 @@ Qed.
 Theorem askc_MB : forall (i : GR.istate RMSp.gptr) (x : ZAI.istream)
     (s_z : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Z.InflateState.inflate_state) (inp : list Z) (room fl n : Z),
   irepB i x s_z ->
-  0 <= fl <= 6 -> 0 <= room < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen inp < 2 ^ 31 ->
+  0 <= fl <= 6 -> 0 <= room < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inp < 2 ^ 31 ->
   Forall (fun v => 0 <= v < 256) inp ->
   RMSp.iask i inp room fl = Some n -> mcost n <= M_win.
 Proof.
@@ -187,7 +187,7 @@ Proof.
   assert (RTI : 0 <= i_total_in the_zapi x < 2 ^ 64).
   { rewrite <- ETI. unfold GR.i_tin. destruct ZRNG as (R1 & _). exact R1. }
   assert (HOK : GR.izc_ok inp room = true).
-  { unfold GR.izc_ok. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen in RIN.
+  { unfold GR.izc_ok. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen in RIN.
     apply andb_true_iff. split; [apply andb_true_iff; split|].
     - apply Z.ltb_lt. lia.
     - apply Z.leb_le. lia.
@@ -201,7 +201,7 @@ Proof.
   assert (HZC : ZES.ZC (ZAI.zi_zcall (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5N.P.Zr_infl_rg.pad_in x inp) x (ZI.zlength inp) room)).
   { rewrite (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5N.P.Zr_infl_rg.zcallP_fl inp x room (proj1 RTI)).
     unfold ZES.ZC, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.W5N.P.Zr_infl_rg.zi_zcallP. cbn [ZI.zc_input ZI.zc_avail_out].
-    unfold ZI.zlength, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen in *. split; [lia|]. split; [lia| exact BYTF]. }
+    unfold ZI.zlength, OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen in *. split; [lia|]. split; [lia| exact BYTF]. }
   unfold RMSp.iask in ASK0.
   rewrite HOK in ASK0. cbv beta iota delta [negb] in ASK0.
   case_eq (GR.ii_w i); [intros pw EW | intros EW]; rewrite EW in ASK0; cbv beta iota in ASK0;
@@ -234,7 +234,7 @@ Qed.
 Theorem ichg_winMB : forall (i : PGR.istate RMSp.gptr) (x : PZA.istream) (s_z : PZS.inflate_state) (inb : list Z) (ao fl : Z)
     (a : option (RMSp.gptr * list Z)) (rc : Z) (i1 : PGR.istate RMSp.gptr) (used : Z) (outb : list Z),
   irepB i x s_z -> iHAB i inb ao a fl ->
-  0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen inb < 2 ^ 31 ->
+  0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inb < 2 ^ 31 ->
   Forall (fun v => 0 <= v < 256) inb ->
   RMSp.ic_at i inb ao a fl = (rc, i1, used, outb) ->
   ichgAB i inb ao fl (rc, i1, used, outb) + ipot_win M_win i1 <= ipot_win M_win i.
@@ -251,7 +251,7 @@ Lemma ichgMB_le_A : forall i inp room fl r, ichgMB i inp room fl r <= ichgAB i i
 Proof. intros. unfold ichgMB. apply Z.le_min_l. Qed.
 
 Lemma ichgMB_eq : forall (i : PGR.istate RMSp.gptr) (x : PZA.istream) (s_z : PZS.inflate_state) inp room fl r,
-  irepB i x s_z -> 0 <= fl <= 6 -> 0 <= room < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen inp < 2 ^ 31 ->
+  irepB i x s_z -> 0 <= fl <= 6 -> 0 <= room < 2 ^ 31 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inp < 2 ^ 31 ->
   Forall (fun v => 0 <= v < 256) inp ->
   ichgMB i inp room fl r = ichgAB i inp room fl r.
 Proof.
@@ -265,7 +265,7 @@ Qed.
 Lemma ichg_capMB : forall (i : PGR.istate RMSp.gptr) (x : PZA.istream) (s_z : PZS.inflate_state) (inb : list Z) (ao fl : Z)
     (a : option (RMSp.gptr * list Z)) (rc : Z) (i1 : PGR.istate RMSp.gptr) (used : Z) (outb : list Z),
   irepB i x s_z -> iHAB i inb ao a fl -> 0 <= fl <= 6 -> 0 <= ao < 2 ^ 31 ->
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2.RtLoop.rlen inb < 2 ^ 31 -> Forall (fun v => 0 <= v < 256) inb ->
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.rlen inb < 2 ^ 31 -> Forall (fun v => 0 <= v < 256) inb ->
   RMSp.ic_at i inb ao a fl = (rc, i1, used, outb) ->
   ichgMB i inb ao fl (rc, i1, used, outb) + ipot_win M_win i1 <= ipot_win M_win i.
 Proof.

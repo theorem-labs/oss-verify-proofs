@@ -1,14 +1,14 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
-(* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane, the S7 prover, for another Theorem Labs lane: the
+(* Modified by Theorem Labs, 2026-10: new file, written by a Theorem Labs lane for another Theorem Labs lane: the
    statement of __sanitizer::TwoLevelMap<StackDepotNode,32768,65536,LocalAddressSpaceView>::Create (0x71714-0x71814,
    64 insns, AB1w.v tfib_A_TwoLevelMap_Create_71714, fuzz_knock.asan sha256 61768cf4739b...) on knock's first-use path,
-   map 0 (the nodes block not yet mapped), in the cell-level shape a Theorem Labs lane froze: P1-P5 of a Theorem Labs lane's
-   ruling depot-NB-SB-ownership.md with X = (x, kNodesBlockSize) and cellX = ADepot d_map1, P6 as a Theorem Labs lane's set_ly_NB plus
+   map 0 (the nodes block not yet mapped), in the cell-level shape a Theorem Labs lane froze: P1-P5 of the depot's NB / SB
+   ownership shape with X = (x, kNodesBlockSize) and cellX = ADepot d_map1, P6 as a Theorem Labs lane's set_ly_NB plus
    the knock-branch layout_le (layout_le_kd), the exact cells Create writes, and no kernel ARm: Put takes the bucket lock
    (jal 0x71684 at 0x7108c: tab[b] |= 0x80000000) and bumps n_uniq_ids (amoadd.w at 0x710cc) BEFORE it calls Create
    (jal at 0x7118c, ra 0x71190), so ARm holds neither at Create's entry nor at its exit; it returns after Put's insertion.
-   The callee MmapOrDie (0x64278, a Theorem Labs lane's S8) is consumed by name: mod_contract and its proof mod_holds from
+   The callee MmapOrDie (0x64278) is consumed by name: mod_contract and its proof mod_holds from
    lib/A/AD3h.v. rule 24: proves function
    TwoLevelMap<StackDepotNode,32768,65536,LocalAddressSpaceView>::Create (reuse search: see
    (internal path)). *)
@@ -55,7 +55,7 @@
      m_vmmaps reads only m_vmmaps, YK0v.v:100-108). ARm over ly' at Put's post needs ALedger's al_perm (YG0n.v:623)
      for (x, kNodesBlockSize), i.e. that exact vm_maps entry, which md_takes does not give.
   Amendment 11 to a Theorem Labs lane's approval: the post's last conjunct P7 states X disjoint from
-  every vm_maps entry of the entry model md (B2's first Put states both new blocks fresh against every map of its entry
+  every vm_maps entry of the entry model md (the first-Put block's Put states both new blocks fresh against every map of its entry
   model, not only against the placement list). From AD3h's P3 (its vm_maps half): the call's model is
   with_vm_backing of md, which keeps m_vmmaps (wvb_vmmaps).
 

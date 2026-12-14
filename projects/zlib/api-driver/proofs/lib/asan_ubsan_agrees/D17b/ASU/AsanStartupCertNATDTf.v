@@ -13,6 +13,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Imp
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require AsanStartup.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.AS Require StartupHSMach StartupHSRunCut AsanStartupCertNCm AsanStartupCertN2k AsanStartupCertNAk.
 Import ListNotations. Import AX2. Import AP. Import AHS.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_AsanStartupCertNATDTf () := KReplay.lz_vm "##BbC:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b3ASUEAsanStartupCertNATDTf6napc12I47Corelib4Init5Logic2eq00I;!tG_2AS8AsanPlan2AP4cres00!uC~r_12K!u%u2K!v?+7Numbers7BinNums1Z!sD?8positive!sKI3!u2qplan0KC!szc=!w0&HSMach3HSM2HZ!x3{7nast_12!u+v8cut_step!u2e>!w,'Images5ASEGS!u%a!s}+HoleStates3AHS4ITDnC!y,pBOTHK!~P19Datatypes3nat!zk/!sE71!v_a2AS:AsanLimitT7LIMIT_T!szd!v[$NodesWJoin3XNS!xWe;!zc-3XE0!sxsB0!yLe<!yL$SChains3AHC3HSD!x0<4bool0!|nw5BFUEL!tG<6option02!#9Jo7loopctx!#9M|!#4@%1!#:U}q!t,~4nahz!u2~ln1!#352!#>~+1I!#3O?0!#5/o5check!{?v4rest".
 Open Scope Z_scope.
 
 Local Notation HZ := StartupHSMach.HSM.HZ.
@@ -331,7 +333,8 @@ Proof. vm_cast_no_check (@eq_refl cres (CErr 4 (PHandoff HZ) nast_12)). Qed.
 Lemma naln12 : StartupHSMach.HSM.lin 1 naq_11 = true.
 Proof. vm_cast_no_check (@eq_refl bool true). Qed.
 Lemma nae12 : CK 2987 nast_11 naq_11 = CK 2986 nast_12 naq_12.
-Proof. pose proof napc12 as H0. unfold nar_12 in H0. pose proof (StartupHSMach.HSM.cut_step ASEGS ITv BOTH 394 LIMIT_T (XNS ASEGS BOTH 394 LIMIT_T) AsanStartup.XE0 AsanStartup.XB0 HSr 0 BF HZ 1 2986 2987 None nast_11 naq_11 nast_12 nahz naln12 eq_refl H0) as H. change (StartupHSMach.HSM.rest 1 naq_11) with naq_12 in H. exact H. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_AsanStartupCertNATDTf ()) [] "#$~0p%1p'2g0000g001OS1!s-$iS11g003=g004\g0060g006NS12Q12g0073O1O1O1g007Xg008lS13!s5$:BS14O3O3g00;bg00=>S15g00>US16g00?oS17g00AAS18Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%yg00A`S19!#5?$!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$YS1:g00B?S1;g00CSQ15Q17Q1:Q1;O4S1<g00DgS1=g00F9S1>g00GKS1?g00HbS1@O1Q19g00IBS1AQ13!}%$9O1!}[S!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%9:!$$lD!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$9S1BQ18Q1BO1S1Cg00J[S1Dg00K=S1EO1g00LTS1Fg00N4S1GQ14g00OSg00Q0g00ROg00RiQ1CO2f0OGQ10Q11g00SHS1HQ15Q16!$d;'Q1<Q1=Q1>Q1?Q!$c}%Q1AQ1CQ1DQ1EO1Q1FQ1GO?Q!sbMB!sb,4g00T[!uF$9O1Q1GO2O?O3f0i201HpB2120i212H0!s2$1o").
+Qed.
 Definition nar_13 : cres := CK 2986 nast_12 (StartupHSMach.HSM.cutl HZ 1 naq_12).
 Local Strategy expand [nar_13].
 Definition nast_13 : acs := StartupHSMach.HSM.hole_st nar_13 nast_12.

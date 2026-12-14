@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/RefDeflSafeE2.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -22,6 +23,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import RefDeflSafeZ.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import DeflateOverlay.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Z Require Import RefDeflSafeE1.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RefDeflSafeE2 () := KReplay.lz_vm "##@OI47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z2leK!s`?1C99OSSVerify6Proofs4zlib;gzio_fuzzer3libCasan_halts_any_exit1Z<RefDeflSafeZ8zind_le1!t\<3eqb!u?,4Init5Logic3and00!tZn4zind!up@2!sD=8positive03!tabDeflateState7REP_3_6!syn9REPZ_3_10!s{n;!s{$11_138!x8=lt!x839Datatypes4bool00C!sF<negb!t%=add!tF>eb!x#G!xLH1K!u8A!sF>list01I4!tu&9micromega:ZM!s1';!u2%!wT$00I!srA0K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op203!spE2K!urA!yH=6option02!v{<8B!uI&C!yl@CZ!sT$Checker_sou!#5?-!#6R,2eq01I!s@;0!t4A=!t40C!z<<4fi!tM4!|U32!{A@!|sC!sd7!|s;2!xWD5Psatz06!sOK!x_=3nat!sEC1!u2N1!vD@3!|CF5!sJF!{JF!#;:a=!#<u,E28trip_cnt".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -42,9 +45,7 @@ Definition trip_cost (BD : Z -> Z) (mn q p k : Z) : Z :=
 
 Lemma trip_cnt_nonneg : forall mn q p k x, 0 <= k -> 0 <= trip_cnt mn q p k x.
 Proof.
-  intros. unfold trip_cnt. pose proof (zind_le1 (x =? q)). pose proof (zind_le1 (x =? REP_3_6)).
-  pose proof (zind_le1 (x =? REPZ_3_10)). pose proof (zind_le1 (x =? REPZ_11_138)).
-  destruct (k <? mn); [destruct (x =? q); lia|]. destruct (negb (q =? 0)); [destruct (negb (q =? p)); lia|]. destruct (k <=? 10); lia.
+  ltac2:(KReplay.run1z (kr_t_RefDeflSafeE2 ()) [] "##K%p%1p'2g0000S10Q!s%-g000NS11g000jS12f1O2S13g001HS14g002\S15f1f4O2S16O1g0039S17Q11Q12g003TS18Q16O1S19O2!s>$9g004dS1:g005BS1;O1O2O2Q14Q15f2g005gS1<O2S1=O1Q!st'Q18Q1=O1S1>!so&>Q1:Q!se23g007:S1?O2S1@!se3@O1S1A!se&A!se64g008OS1BO2S1C!se3CO1S1D!se&D!se/g009ff6f9!s1$:CS1EQ1E!sa'EQ10f0!s-%Q15f7f:O2S1Ff8Q12n010!s#$2000!sK&g00:cS1GQ15f:Q12O2!vz$;AS1H!sm'!sC%f9O2O1S1I!to$FO1!sx68!tB$Q1<O2O1O2!t1+;^S1Jf8Q!wP$<;S1Kg00<`Q1K!uN%!s$$S1LO2S1M!sm,?O2O1!s5,BO2O1!tA1!s4?O2f!uz$!vJ$Q!vE&!w',f0!tq%1!s2&!wj1!vm-1!v7$!t&3i202H0pB112!w8$!t#,g00=ES1N!t,,Q1N!t-30g00=eS1Og00>ES1P!w=$?1S1QQ!s3'QS1R!tO$O2S1Sg00?oS1TQ10!sE$@MS1Ug00A1S1V!s;'A\S1Wg00B;S1XQ1Xg00B[S1Yg00C;S1ZQ!sQ&Q1WQ!sG$Q!sB%_S1[!tc%DJ!xb$2O2S1\g00DmS1]g00ETS1^!sA$;O2S1_O4g00F7S1`O7S1ag00FWS1bQ1XO1Q1aO8g00G9!t>,YO2S1cg00G[f0!}2$HM!w#$N!{/$HgQ1Eg00IAf0f!v@$NO3dg00Im!t^%f1O3O4S1di214__ffpB2121i228__varmap!s8$2i235__wit!s5$3i244__x1pB0124!sr$1Q12f0O2S1eQ13pB100!x7%4f0f:f8O2i257__arith!sl$5!sd$!xT3JLS1f!xT/f!xT3O!x:$Q!xB,JlS1g!v0&!x8%Q!w[9Q!wV$Q1\Q1]Q1\O4Q1`O7Q1cQ1d!up%!ud%!u[%!td'2O2f0!u$/i261bn01126!zy$101f5O!sb%6!~8&9!~U&Q!#3P7!~d1;f:!}J-8f;!s4%!~g98!~g2Q1Jf9Q1LO2!sG,!~A/8!~AF!~3%I!tz1H!t},!so$9f!tF$S1h!ti;9!ti&S1iO!vS%-0p-!#:++KJQ1Pg00Kjg00LVS1j!s>%M?S1k!s1&hS1lQ1lg00NGS1mO1!u`%j!sk$k!s+$lQ!s>$2!s6'mO2O3O3g00Nf!y6,O3!y8-OR!sP$!~W$2O2f1Q!yG&O4!yI,U!}~:P0S1n!ye9!y|F!~=%!#79%2S1o!z4&g00PTS1p!sh7f4O6O7Q!~W+!th8Q!tc;aQ!s|:5!s|1!u3Dg00Q8S1q!s7$_Q1oO3!u3&O8O8!|E;!~r%i274__x2!s4$7i284__p!#36$8i294__p!sB%9!y;/!~j$3!#4Y$!s0$4!#9,+Hf2f3O2O2!#3b'!#3h'!s+$7!s+$8!s+$9f!#4@$h!#3@+!s6$i!s6,S1r!s6$hf6f7O6!~>&!tW&!#3i0Q1S!y<B!wRU3O6O7S1s!wUNQ!wP&\Q1_!wP-!wNA!w8%!uN'7Q1e!#;@$t!~E-2f1!vv0!vp'8f0Q!vD$f6O3!v?%!#5L0!#5H&M!#5<8!~s'?!~s%u!s8,B!s8%v!#454!wH]!vi-a!v4IS1w!t='t!#:R1!uv%S1x!y_&u!y_/uf5!v-'Q1wQ!sK+v!sK/vf4!vS?!s:>1!s:/i2:2H!sn%:i2;2H!u>%;i2<2H!sJ%<!s+$!#<q%g00Q[f5f4f3f2f1O5O2epB0000i2=1x!uo$=i2>1k!s1$>i2?1p!s1$?i2@1q!s1$@i2A2mn!s2$Ao").
 Qed.
 
 Lemma trip_cnt_out : forall mn q p k x, x <> q -> x <> REP_3_6 -> x <> REPZ_3_10 -> x <> REPZ_11_138 -> trip_cnt mn q p k x = 0.

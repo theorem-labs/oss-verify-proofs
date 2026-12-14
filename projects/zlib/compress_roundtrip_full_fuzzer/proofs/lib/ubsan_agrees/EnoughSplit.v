@@ -26,9 +26,9 @@
       count phase ([cntR]) followed by enough_phase. *)
 
 From Stdlib Require Import ZArith List Lia Bool FMapPositive.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import EnoughDP.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import EnoughFitsDesign EnoughFitsB1 EnoughFitsB9
-  EnoughFitsB11 EnoughFitsB12.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughDP.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.EnoughFitsDesign plain_halts.EnoughFitsB1 ubsan_agrees.EnoughFitsB9
+  ubsan_agrees.EnoughFitsB11 ubsan_agrees.EnoughFitsB12.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

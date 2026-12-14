@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.A Require Import 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzWA Require Import WA_GzHdr.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.GzDAA Require Import DAA_Model DAA_HfModel DAA_RlModel DAA_BdAlign DAA_Run4 DAA_Stmt4 DAA_Top4.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit.Lib Require Import Fcsr0.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_halts_any_exit Require KReplay.
+Ltac2 kr_t_DAA_Q2 () := KReplay.lz_vm "##@qI99OSSVerify6Proofs4zlib;gzio_fuzzer3libCasan_halts_any_exit1Z<DeflateState=d!s3%_state00C47Corelib4Init9Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbC!tdm;ds_strstart!s}a9!s}&Lz;putShortMSB!u>=addI!uy<bool00!sF,7Numbers7BinNums1Z00K!sD?1!tG=lor!sC<6shiftl!v$a6ZIface:Z_DEFLATED!t[=su!x<o9ds_w_bits!v;@2!sD=8positive!sKI3!{+<3or!{'>leb!w&h>Z_HUFFMAN_ONLY!|#uategy!u>>t!x,o8ds_level!wAG1!ucoPRESET_DICT!|&=modulo!}k25Logic2eq!}e/!~,3prod00!u#_5GzDAA6DAA_Q23LSF!utn:set_status!x;o!s|%rm!{Oh6wrap32!#4gAr!u6ocs_adle!szo7!|c%m!u=<4land!xIocset!u=g!#:|+<!st$32_init!tyoBUSY_STATEK!|q;!~Rb;!t>'afe7zhdr_st".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -97,8 +99,7 @@ Qed.
 
 Lemma LSF_zhdr : forall X, LSF (zhdr_st X) = LSF X.
 Proof.
-  intros X. unfold zhdr_st. cbv zeta.
-  repeat match goal with |- context [if ?c then _ else _] => destruct c end; reflexivity.
+  ltac2:(KReplay.run1z (kr_t_DAA_Q2 ()) [] "##R^p%1p%2p'2g0000S10g001KS11g001iS12g002FS13g003]S14f0g0051S15g005NS16g005nS17Q11Q12Q13f0O1g006LS18O2!s2%jS19Q19g007GS1:Q!se$7gS1;Q1:g0097S1<g009TS1=!sg&:iS1>g00;GS1?Q!s%$g00;lS1@O1O1S1AO1S1BO1S1CO2Q1>Q!s8%DO2O2Q!s:%:Q16Q17g00<QS1Eg00<nS1Fg00=KS1Gg00>_S1Hf0O1O2g00@6S1Ig00@SS1Jf0O1!s}$?Q!tA'K!t&%8!s}%Q1IQ!sM/g00AgS1L!sU&O1S1M!th&@O1!sZ'2!sZ+!sC$K!sF$!sZ'S1Nn010!s#$20000!s4?!sh$O2S1Og00BLS1PO2Q1O!sK-101S1QQ1<!t3'!s%+!tp&O1S1RO1S1Sg00CcS1TQ1QQ1SO2!s$%S1UO1Q!x7%S1V!u:$6g00DCS1Wg00D]!uJ$7O2S1Xg00E=S1Yg00FJS1Zg00G`S1[!s\$0f0Q14!s%%f2Q15!v-'!yM'2!t7+Q!yC$!x+$5Q!y9$!u8$=!sI%!xG$!xS6Q1EQ1FQ1GQ1Hf2O1O2!wf&!s\$!x$$S1\!x'32!wO+!wl62!wl/!w_W]Q!wZ%]!wZ3^!uH$SQ1TQ1^!w60_g00I4S1`g00J@S1ag00J`S1bg00L4S1cQ1_!w~%d!z['B!s6%eO2!{,&MGS1fQ!sG&L!s%CR!xy'!s$3S1g!w,%_!u53hg00MeS1iQ1cQ1h!}f$O;S1jO2!tO$PPS1k!x9%Y!wR$3f0!xX,1!yi-l!yi%Q1WQ1XQ1YQ1ZQ1[!y@,3!y@+f0!y-<3!y-L3!y--3!y-+!y'33!xf&S1m!y-83!y-cn!y-&n!vw3o!y--o!y-0pQ1`Q1aQ1b!w:$pO1S1qO1S1rQ!xh'Q1fQ1rQ!w|%S1sQ!wf&sO1Q!wa%Q!w\,3!w\'\!wHB4!w4$!w@:4!w@?f0!vw34!||?!sC'S1t!vw\u!vw$S1v!vf-v!vf0w!vf1wO1S1xO1S1y!vf1y!vf+z!vf'z!vf74!vf%g00QfS1{!vb%!y~%S1|Q1m!v}B5!v}?5!v}C!ve65!z[L!vT+}!vT&~!vT-~!vT/20!vT020O1S21O1S22!vT022!vT'23!vT&23!vT75!z<'!vO'4!vO$24Q1t!vOB6!vO?6!vOC!v25!u|'25!u|%26!u|,26!u|07!u|17O1S28O1S29!u|19!u|+:!u|':!u|76!u|35!u|%;Q2;i201bn0112001!tx%pB2120!s:01!s:=!~8Ku!xc-u!ue0<!ue1<O1S2=O1S2>!ue1>!ue+?!ue'?!|9>Q!{}M}!tj-}!tj0@!tj1@O1S2AO1S2B!tj1B!tj+C!tj'C!zO?!z@L25!y=-5!tj0D!tj1DO1S2EO1S2F!tj1F!tj+G!tj'G!y=?!y-$!y%_!s:-1!y=,!#<q:p!tc$q!#91Uw!s`$x!xpX20Q1iQ2!wiY27!sc$8!vb~!ul<2<!tJ$=!ulY@!sc$A!ulYD!sc$E!yP~!yP7!yd9!xy26Q10Q1V!|K'U!#<l0UO1O1S2H!{~1H!{~&Q1U!#AV12I!|7'I!|770O1O3e!tR+g00R@!s;$!sD-i211XpB0121o").
 Qed.
 
 Lemma LSF_gzhdr : forall X, LSF (gzhdr_st X) = LSF X.

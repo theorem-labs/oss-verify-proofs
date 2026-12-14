@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Rares Buhai, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YN02.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the revision's mmap; the revision's munmap (errno arm, cut, allocation mark); the allocation mode (the ledger's counting fields in the forced mode only; munmap's errno arm a real outcome in the may-fail mode); the vDSO pair and its reserved region; the page-rounded brk; mprotect's vDSO gate). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.U.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia Classical_Prop.
 From LinuxProcessSemantics.LinuxProcessSem Require Import
@@ -148,7 +149,7 @@ split; [|split; [|split]].
          so brk_grow_bytes is PGSZ * npages. `page_round_up_Z_aligned` is a four-way homonym;
          YN02_cf imports YK02 and neither YK10 nor Checks.Placement, so it resolves to
          YK02.v:387's equation. The two-premise `apply ...; [lia|...]` shape is YP0n.v:1469-1472's.
-         KERNEL-VERIFIED in reac-pw/fuzz_qdisc by a build-farm run (exit 0). *)
+         KERNEL-VERIFIED in reac-pw/fuzz_qdisc by a build-cluster run (exit 0). *)
       assert (Hrb : page_round_up_Z (bv_unsigned (vm_brk (m_vmmaps model)))
                     = bv_unsigned (vm_brk (m_vmmaps model)))
         by (apply page_round_up_Z_aligned; [lia | exact Hbal]).

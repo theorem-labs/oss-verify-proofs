@@ -7,6 +7,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.L
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc KInv KStep.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzMW Require Import MWarm.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_MWarmE () := KReplay.lz_vm "##3iK47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0!t$<6option00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only4GzMW6MWarmE3wst00C!t+z6warmup!v7<3nat02!sEA1!tk{8wclasses!t/{2w!vwu5!t%$6WARM_LC!z/<andb!vV}arm_chk!t/{4w_c!w[|6kl!u2~E3w_L!~fB2".
 Local Open Scope Z_scope.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
@@ -497,7 +499,8 @@ End KLB.
     no later conversion can unfold the run in the kernel. *)
 Lemma wu_chk_true :
   match warmup 600 wclasses w0 WARM_L with Some w => warm_chk (w_cs w) && kl_chk (w_L w) | None => false end = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MWarmE ()) [] "##Jxp%1p'2g0000g000JS1!s-$jS11O2g001JQ!s8$1dg002F!s3%3dg005CS12Q!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%fg005bO1!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$2g006Ag007bg009=O4g00:[g00;9g00<Zf0!sL&>7g00?V!s6%O2g00A2i201xi211wn10112000021012100Q11O3do").
+Qed.
 
 Theorem warm_exists : exists cs L, warm [] cs /\ creach cs L /\
   forall (CE : Ceiling) pbrk mo, minv mo -> m_halted mo = None ->

@@ -11,7 +11,7 @@ From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridg
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require Import IRelCallC.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require Import IRelCallCF IRelCallE IRelCallCH IRelCallCS IRelCallH IRelCallF.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge Require Import IRelArr IRelDefl IRelCall IRelCallB IRelCallD IRelCallRH.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge.DEmit Require Import DEmitDefs BrDispatch BrDFlush.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Bridge.DMatch Require Import DMatchDefs DMatchIface.
@@ -56,10 +56,10 @@ Qed.
 
 (* [fb14] RT's own FLUSH_BLOCK (RT's loop bodies call it); false at the 1.4 twin's last block (its new arm) *)
 Lemma rt_flush_block_none_avail : forall last t t',
-  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.flush_block last t = (None, t') ->
+  OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block last t = (None, t') ->
   RD.zs_availout (RD.d_strm t') <> 0.
 Proof.
-  intros last t t' H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.flush_block in H. cbv zeta in H.
+  intros last t t' H. unfold OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block in H. cbv zeta in H.
   revert H. destruct (Z.eqb_spec (RD.zs_availout (RD.d_strm (RD.flush_block_only last t))) 0) as [E|E]; intros H;
     [discriminate H|]. injection H as <-. exact E.
 Qed.
@@ -79,15 +79,15 @@ Proof. intros B0 t [H|H]; [left; rewrite rt_fill_avail; exact H | right; rewrite
 (** Every case of a body, with the [if]s' equations kept. *)
 Ltac rt_body_cases_eq H :=
   repeat match type of H with
-  | context [match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.flush_block 0 ?x with _ => _ end] =>   (* [fb14] RT's *)
-      let E := fresh "E" in destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.flush_block 0 x) as [[?b|] ?s4] eqn:E
+  | context [match OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block 0 ?x with _ => _ end] =>   (* [fb14] RT's *)
+      let E := fresh "E" in destruct (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block 0 x) as [[?b|] ?s4] eqn:E
   | context [if ?c then _ else _] => let C := fresh "C" in destruct c eqn:C
   end.
 
 (* No cbn over the state term: unfolding every nested setD_* record update blows the term up.  Each case is closed by
    [exact] up to (lazy, head-only) conversion. *)
 Ltac rt_cont_close Hp :=
-  first [ match goal with E : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel.Deflate.flush_block 0 _ = (None, _) |- _ => left; exact (rt_flush_block_none_avail _ _ _ E) end
+  first [ match goal with E : OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel.Deflate.flush_block 0 _ = (None, _) |- _ => left; exact (rt_flush_block_none_avail _ _ _ E) end
         | match goal with C : (Z.eqb (RD.zs_availout _) 0) = false |- _ => left; exact (proj1 (Z.eqb_neq _ _) C) end
         | destruct Hp as [Hx|Hx]; [left | right]; exact Hx ].
 

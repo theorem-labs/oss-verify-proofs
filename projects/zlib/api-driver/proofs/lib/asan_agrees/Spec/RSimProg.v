@@ -8,6 +8,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import PropExe
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require Import Prelim Monad MSafe MPaths STree Stdio Adapter Driver StepB EquivShared EquivProg RSim MI_Inv LB_Inv LB_Sum SizeHist FreshIface HarnessC.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec Require TargetSafeC.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require Import ExFlushIface.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_RSimProg () := KReplay.lz_vm "##92I99OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4Spec6D!sB$8diag_msg00C:!spY8RSimProg4Prog6rsimeqI47Corelib4Init9Datatypes4unit00C!u,a6s_diag!t4=list00!sF,7Numbers7BinNums1Z00C;!ugg5StdioBstderr_fprintf_sim!uY[!sw%<pieces_usageK!xSk1!tcaB!tc&cannot_open!til2!tiaA!ti&read_error!thl3!y?oA!y?'write!y>$46Stdlib5Lists4List6concat!v1a:!v1&oom!v&l4!taa>!ta&too_big!tel5!tea@!te&short_hd!yRm6!}#jfg_overru!}#m7".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Common Require Import Keeps.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Lib Require Import CTree.
@@ -326,7 +328,8 @@ Proof. intros s. unfold stderr_fwrite. apply rsimeq_if; intros _; [apply stdio_w
 
 (* [comment removed for export] *)
 Lemma s_diag_sim : forall d, rsimeq R (s_diag d) (s_diag d) (fun _ => R).
-Proof. intros d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_sim | apply stderr_fwrite_sim]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_RSimProg ()) [] "##/Xp%1p'2g0000S10Q10g001:S11g002GS12p,1Rg002gS13p,2S1f0O2Q!s2%2!s2%!sJ$pB0000O5f0g003mS14g004MS15O1g004kS16g006Jf0O1O1Q11!s_&!sr&1g007US17!sF$!t0+Q!s7,!t50ei205argv0pB0120f0O1Q14Q15O1Q!t8$8_!t8>:0S18!t838!t8;14path!t7$1!t75;:!t7><JS19!t739!t79!t/,g00=TS1:g00?2S1;Q15g00?MO2!t5:@VS1<!t1/<!t,5!t|%A`!si:BmS1=!si/=!si7:Q!t\'D7!t\<EFS1>!sq/>!sqAFP!sq<GaS1?!sq/?!wg721dn0112200071012010121!s'$0!s#&!v|$2o").
+Qed.
 
 Lemma s_emit_sim : forall v, rsimeq R (s_emit get1 set1 v) (s_emit get2 set2 v) (fun _ => R).
 Proof. intros v. unfold s_emit. apply stdout_vprintf_sim. Qed.

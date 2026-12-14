@@ -14,6 +14,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Requ
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.ZlibSpec.zmodel Require InflatePad InflateIeqApi.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DU.Zc Require ZcU2DtU.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_ZcU2DtBlindU () := KReplay.lz_vm "##/PC:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees2DU2Zc<ZcU2DtBlindU:dc_amodifyI!s}[8ZlibSpec6zmodel<InflateState2iw00C!t%x4LOAD!t%l;!t%&Fast<i!s2%_fast!u3y7RESTOREI47Corelib7Numbers7BinNums1Z00C!sD+4Init5Logic8eq_ind_r!xwo3dtwI!t<72eq00K!s@;1!tRo?!w=/_dt".
 Local Open Scope Z_scope.
 
 (** ** The data_type change on a work record, and arms that commute with it *)
@@ -120,7 +122,7 @@ Proof.
 Qed.
 Lemma dc_fastmod : dcom (amodify (fun w => LOAD (inflate_fast (RESTORE w)))).
 Proof.
-  apply dc_amodify. intros w d. change (RESTORE (dtw w d)) with (dtw (RESTORE w) d). rewrite inflate_fast_dt. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_ZcU2DtBlindU ()) [] "##%ip%1p'2g0000g001GS10g002bS11g004=S12g005_S13f0O1O1O1i201wpB0120Q!sT$7=g007[!s3%89S14Q12Q13f!sU$S15f0O2!sD%9IQ10Q11f0O1Q14Q11!sQ&2!t&%f1O2O3i211i!t0$1g009c!sZ$!sS%5O1f0O2O2!s^$4!t4&!s9$1g00:=!s8/6i221d!so$2!u#%O2o").
 Qed.
 
 Section ArmsDc.

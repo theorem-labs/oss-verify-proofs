@@ -3,11 +3,11 @@
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Specs Run.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import ITree Nodes Decode.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc KInv MI_Inv MI_Kit MI_Geom MI_Cnt MI_Pres1 MI_WKill MI_WFree2 KStep LB_Tables LB_Inv LB_Sum LB_Kernel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.ITree asan_agrees.Lib.Nodes asan_agrees.Lib.Decode.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc plain_halts.Spec.KInv plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Geom plain_halts.Spec.MI_Cnt plain_halts.Spec.MI_Pres1 plain_halts.Spec.MI_WKill plain_halts.Spec.MI_WFree2 plain_halts.Spec.KStep plain_halts.Spec.LB_Tables plain_halts.Spec.LB_Inv plain_halts.Spec.LB_Sum plain_halts.Spec.LB_Kernel.
 Import ListNotations.
 Open Scope Z_scope.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Lib Require Import Ceiling.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Lib.Ceiling.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 
 Section WithCeiling. Context {CE__ : Ceiling}.

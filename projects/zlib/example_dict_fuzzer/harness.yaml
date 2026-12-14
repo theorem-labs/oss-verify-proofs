@@ -134,7 +134,7 @@ checks:
 - kind: api-contract
   strength: partial
   stops_with: print-only
-  live: true
+  live: unknown
   where: source/example_dict_fuzzer.c:79-123
   what: deflate(Z_FINISH) must report Z_STREAM_END; the dictionary id inflate asks for must equal the
     Adler-32 recorded after deflateSetDictionary; every other call Z_OK (CHECK_ERR). All print + return

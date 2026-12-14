@@ -85,7 +85,7 @@ Proof.
       fr' & fc' & -> & frm' & grow' & slotx & keep & frame & di').
     apply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.D6A.ImplAKit.implMDA_ret. fold (hput_ret fd). rewrite lands. unfold hput_ret,arm_regsSAU.
     assert (full:presFA AI (arm_ctxA F fb) (winArmSAU F fb) m0 mx).
-    { eapply ASpPresSAU.presFA_trans;[exact before|]. eapply ArmFrameKitSA.presFA_weakenSA;[|exact keep];intros x window;now right. }
+    { eapply ASpPresSAU.presFA_trans;[exact before|]. eapply OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.Sp.ArmFrameKitSA.presFA_weakenSA;[|exact keep];intros x window;now right. }
     pose proof (OSSVerify.Proofs.zlib.sysfail_fuzzer.lib.Driver.AU.AsanW.AFpZone.fpk_trans _ _ _ _ grown grow') as ranges.
     pose proof (mf_transA ticks 15 d0 d dx model frame ltac:(lia) ltac:(lia)) as budget.
     destruct fd;[eapply GzipOpenReportWalkAU.descriptor_inserted|eapply GzipOpenReportWalkAU.pathname_inserted].

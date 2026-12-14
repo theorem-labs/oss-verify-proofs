@@ -2,10 +2,13 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/MI_Pres1.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_MI_Pres1 () := KReplay.lz_vm "##@rC99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only4Spec6M!s>$4aptrC47Corelib4Init5Logic8eq_ind_rI!sD19Datatypes6option00I!tfvmeta00!tJ<4bool00!v0v8aptr_eqbK!unC1!tLv<get_meta_recC35stdpp4base6lookupI!s:'gma!s'%00!sN'9decidable;prod_eq_dec!vb,7Numbers7BinNums1N00C4!sb%7n!sB%1N6!s]DZ!s]6Z!s]&!tZ+countable>!tZ$!s5+!sG5;N!sD@Z!sD5!un$;gmap_!v4%!wPv7s!wN$s!|'83iff!s?9notI!s?72eq00!yiD2!sb9or!{QsI_Kit=!{Q'_sp!x_/!tk27reflect!u64!ui&and01K!u/;2K!v,;1!v`86!#3~$!v#84True!~t4!sB%5False!tr:!s_%!t?99!s_$_ind!sE87and!sC$56Stdlib6ZArith6BinInt1Z2leK!|:?1I!vT<!xCtInv4tbit!z#<!#66$!#4hv:m_last_idx!uLv2MR!wG>t!y`9or!x#$!t\u6x_pe!zb:2ex!#:6w;slot_start'!|{<!xGw8upd_meta!#40u@!#7e$!#6h$_upd".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -95,8 +98,7 @@ Lemma hosts' bb m : hosts st' bb m <-> hosts st bb m. Proof. apply hosts_ext. re
 Lemma live' m : live_group st' m <-> live_group st m. Proof. apply live_group_ext. reflexivity. Qed.
 Lemma keys' x : s_metas st' !! x <> None <-> s_metas st !! x <> None \/ x = g.
 Proof.
-  unfold st'. rewrite lookup_metas_upd. destruct (aptr_eqb_spec x g) as [->|NE]; [| tauto].
-  split; [auto| intros _; discriminate].
+  ltac2:(KReplay.run1z (kr_t_MI_Pres1 ()) [] "##M@p%1p%2p'2g0000S10g001HS11g001fS12g002HS13O1g003bS14Q12Q!s6&4BS15f0p,1gO2S16g005^S17Q13p,1fg006@p,2st!sH%O1O2S18g007`S19Q10Q13g0084Q!tG$8Hg008fS1:g009DS1;g009]S1<g00:;S1=O4S1>g00:TQ1:Q!sF$;5Q1<Q1=g00;SO6S1?Q13O4S1@g00<1!t3$>Q!s<+Af0g00<JS1B!th$O1O6S1Cn010!s#$20000!uY-=eS1Dg00>>S1Eg00>WS1F!sF'!sr$?1S1G!s5$O!sY%?SS1HQ1EQ!sO,Q!ud'Q1@Q1Af1Q!tM-Q!se-!sZ$0f1!vO$3O2O2i201opB012!t;$m!w5'g00ANS1I!sX&!s<%3S1JQ16O2Q15!sk&2Q14Q!sM+2!sM%Q1D!to3!xF+f1Q18!u#34!u#/S1K!vN3!u8/!ur4K!sF/S1L!tZ&4!u['S1MO2f!ur'3!u@'NQ11Q1!uO$!tZ$!u%48!s~,S1OO1S1P!tL6C!tl1JO2S1QO2i211x!vv$1g00B1S1RQ!sf8!v#0!t[%!x&9S1S!u9%p,1g!u;'TO2S1UpB1!vE$UQ1P!s2'Pg00BLQ1SQ1Tg00Bf!s`&O2O3i221H!tk$2!s[$Og00C@!up0!s1'2Q13p-0!zI$C\g00D8S1Vn1011!wb$2!wo&i231e!sy$3g00DU!u0'f0O6Q1Vg00E1Q1Vf0O2S1Wi242H0pB2124!tV'Pei252_!tf%5O4f4f0O6!sy%f0O1!vW$N!{i$EPS1Xg00EmS1Yg00FIS1Zp,2A'O2S1[g00FgS1\Q1YQ!s>$F!s>$]Q1\!~'$YQ1Z!tW%^!vp$4g00GBS1_!si$f1!{d$HZS1`O3S1aQ1Yf2p,2aiO2!v|%!s+%i261ipB1126S1b!t''!sy&Q!st$F!st$Q!so%c!so$g00I:g00JX!#4i,S1dO1S1e!t/1!t&'f!t&-a!t,22!t,&Q1V!sa2!sg-g!sd$\g00Kn!u?$f0O2Q1Yf0Q1eO2S1hO2Q1c!s[1iO2S1jO2S1kO2S1lO2S1m!|5$LQ1MO2Q1[Q1mQ1XQ1]Q1l!|O6!~B16!{?=n!{~$n!}X&6!#4L+!t%'XQ1bQ1k!t2D8!t2=o!t2$o!t2&8!t2/!t%%XQ1fQ1j!t2D:!t2=p!t2$p!t2&:!t2/!t%%XQ1gQ1i!t2D<!t2=q!t2$q!t2&<!t2/gQ1ig00LJS1r!t''0O1p,5pend'g00LfS1sp,1X!#5'$t!yo$0!sR-Q!sE'Q17Q10!|4%uO3g00N@!y\$<!sZ$\!zK$!yM$!#8G$g00NZQ1df0O2O3O2!}n$6O2S1v!|<'71s!yr$7S1w!tD1!tp'Q1uO3Q!sX'!sS'xO2S1y!vRD>!vR=z!vR$z!tz&>!vR/tQ1R!s~A?!s~={!#7vBf@!sc9S1|O1S1}!t`&@!#7u&~!~_'!t#${!sE&?!#:h'20Q1}!sH'{g00P9S21Q1}Q1~Q1|f1!#6#$VQ1Wi282H8pB2128i292H7!wY$9Q1}eO3i2:2H!#6[$:Q20Q1|Q1r!uAAA!u~<2!xt'A!u>&23Q1VQ22f0f1!t^'!tX$:!t@$8Q23f>!ty,!sA/f1!#8B%!tw$!to%O4i2;2H!#8x$;Q1y!|W$wQ1x!y'${Q20O2!s7'RQ22!w]DB!w]:24O1S25!uE&B!uE'6!w]/22Q2!wR$7Q25!s=&22Q21Q25Q26Q24!wM1<2H9!uX$<!us'5eO3!uB&27Q24!wADC!wA=8!tz&C!tz'9!wA$8!wA4;!t@$<Q29f@!wA2!sA&!wA+!tq$!to%O!w;%9!wO%f0O5!s>%p,6C_pendO6i2=2H!s=%=i2>2H!uR%>!sS,i2?2H!~p%?!s<+>!s+$4!s6+?i2@2H1!s2$@!s<+!#>\%p,7C_masksO5i2A2NE!s>$Af0O1i2B1bi2C1ri2D1nn10212B12C0102111231112Di2E2b!#?Y$E!s+$C!w+30Q1Bg00PS!#B?%f!w9%3O1O6g00Qo!#=G'p,1ff0O4O6!#4DC0!x%$3st'!#HZ4QO2!w,%1o").
 Qed.
 
 Lemma g_hosts : hosts st b g. Proof. exists ai. exact Hg. Qed.

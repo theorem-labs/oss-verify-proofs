@@ -8,10 +8,10 @@
     counters and compress2, which 1.4's record shares with 1.3.1's (DhRt, DhStart, D5Close). *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import Base Chunk Deflate.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2 Require Import RtLoop RtGlueIface D4dDrain2 D5Compress2 D5Close DhCls DhRt
-  DhStart DhRt14.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Deflate.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.RtParamsMl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface asan_agrees.ZL2.D4dDrain2 asan_agrees.ZL2.D5Compress2 asan_agrees.ZL2.D5Close asan_agrees.ZL2.DhCls asan_agrees.ZL2.DhRt
+  asan_agrees.ZL2.DhStart asan_agrees.ZL2.DhRt14.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

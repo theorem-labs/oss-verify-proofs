@@ -4,7 +4,7 @@
    StackDepot map-on-first-use chain: the contract of __sanitizer::MmapOrDie(unsigned long, char const*, bool)
    (0x64278-0x64384, 67 insns, AB1w.v tfib_A_MmapOrDie, fuzz_knock.asan sha256 fff563b3...) and its proof.
    rule 24: proves function MmapOrDie (kind: runtime callee contract + its walk). Released-proof lookup
-   (internal path), second-agent check by a Theorem Labs lane CONFIRM: no released proof, no proof in the delivered package and no
+   (a second check confirmed it): no released or
    in-flight proof of MmapOrDie for knock; msgpack-c lib/W2/F_mmapordie.v (another framework) was read as the template. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (changed mod_contract, mod_grant_split, mod_takes_apart, mod_holds). *)
 (* The consumer a Theorem Labs lane (S7, lib/A/AD3g.v, TwoLevelMap::Create) binds mod_contract by name.

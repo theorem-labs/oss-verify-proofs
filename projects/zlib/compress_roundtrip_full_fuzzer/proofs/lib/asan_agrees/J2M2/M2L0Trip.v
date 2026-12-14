@@ -6,14 +6,14 @@
     [tr_stored_block] of the block ([st_patch_bridge]), so a non-final trip appends [SStoredD dat]. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Checksum Chunk Bits ZBitsOut BwStream DeflateSpec Deflate Trees.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  DeclIface ZRepro SwWin SwTally SwInv SwEv SwStep RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require ZReproL0 G3Stored.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M1 Require Import M1Session M1Frame M1Trail M1Init M1L0Session
-  M1L0Dec M1L0Frame M1L0Step M1L0Trip.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.J2M2 Require Import M2Ledger M2L0Session M2L0View M2L0Step.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Checksum plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.DeclIface plain_halts.ZRepro plain_halts.SwWin plain_halts.SwTally plain_halts.SwInv plain_halts.SwEv plain_halts.SwStep plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZReproL0 plain_halts.G3Stored.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session asan_agrees.J2M1.M1Frame asan_agrees.J2M1.M1Trail asan_agrees.J2M1.M1Init asan_agrees.J2M1.M1L0Session
+  asan_agrees.J2M1.M1L0Dec asan_agrees.J2M1.M1L0Frame asan_agrees.J2M1.M1L0Step asan_agrees.J2M1.M1L0Trip.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Ledger asan_agrees.J2M2.M2L0Session asan_agrees.J2M2.M2L0View asan_agrees.J2M2.M2L0Step.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

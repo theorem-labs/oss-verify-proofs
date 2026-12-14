@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateTaintLz.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths and numbers changed; 2 of its 766 lines of code are new or changed and 1 line of the source is left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -16,6 +17,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require I
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import Deflate.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import FillWinModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Z Require Import DeflateTaintRel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_DeflateTaintLz () := KReplay.lz_vm "##DKI99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit1Z<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00!tMg?!tM&TaintRel3INV00C!tF+4Init5Logic8eq_ind_rK!td?2!sD=8positive!sKI3I!tT72eq00C!upf6ZIface7arr_get!syg9!vk&Lz?slide_hash_loopC56Stdlib6ZArith6BinInt1Z6to_na!tLh!y`07ds_prev!vb29Datatypes4bool!xX4!sF-andb!u,<3leb!xu@1!sa>tb!uehFillWinModel3shm!s{tC!x32_getK!zR;!ug=6of!xQ$!sF;2leK!wL<list01I4!sb&9micromega:ZM!s1';!sw%!ui$!#3:-!sr80K!sr56VarMap1!t89!sD,!sb75Tauto8GFormula04!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!stF3Op203K!u'A1!uj<8B!t\&C!x[@CZ!sT$Checker_soundK!~CA1!sxA=!sx0C!xo<4find!#6xrlenC!#:eu5iv_pl!#6Ts9ds_w_size!u'w8iv_w!t'k!u-08set_prev!t$yhead!t$t<ds!#6y$!v0x7ds!u,l!#>5+:!#9$+".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -149,7 +152,8 @@ Lemma slide_hash_get_head s i : INV s ->
 Proof. intros I. unfold slide_hash. dsr. rewrite (iv_wsize s I), (iv_hsize s I). apply slide_hash_loop_get; [reflexivity|rewrite (iv_hl s I); lia]. Qed.
 Lemma slide_hash_get_prev s i : INV s ->
   arr_get (ds_prev (slide_hash s)) i = if (0 <=? i) && (i <? 32768) then shm 32768 (arr_get (ds_prev s) i) else arr_get (ds_prev s) i.
-Proof. intros I. unfold slide_hash. dsr. rewrite (iv_wsize s I). apply slide_hash_loop_get; [reflexivity|rewrite (iv_pl s I); lia]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_DeflateTaintLz ()) [] "##2jp%1p'2g0000g001QS1!s-$of1O1g003IS11Q!s:$3gg004ES12Q!s%Lg004jO1!s$AS13!t0%5OS14!s1&iS15!s1%7<S16g008ZS17f0!te$9:S18f3O1f0f0O4f2O3g00:SS19!s[%;3S1:g00;QS1;g00;nS1<f2O2g00<LS1=f2Q13O!s7&iS1>Q13Q!tA$Q!t$&2O3S1?O2Q1?n010!s#$20000O3i201zpB0120g00>>Q17Q13O1S1@Q18f2O1Q13f1Q13g00?cS1A!td%@=Q1@O1O2Q!vs$Q!uo'@]S1BQ13f0O2!s}+A9g00AYS1C!ui$BEQ!s0'eQ1!u}%CC!s0+ag00DES1D!s8'E0g00EOS1EQ1Eg00EoS1Fg00FO!tB%G:!tP%O2S1Gg00G]Q1GO4g00HDO7g00HdQ!st&Q1F!vF$IFf0f2Q1AQ19g00J8S1HO2Q14!s6&Xf0f2O2Q1HO3dg00KD!t1$<f1O3O4i214__ffpB2121i228__varmap!s8$2i235__wit!s5$3Q!v0$!to$f0i247__arith!sD$4g00Kc!ws&2O1!tm$M6f2f0O2O6!u6$NPS1If2!v'$Ok!sA'!t|$0!xX+g00QHg00Rbf2Q16Q17g00T<S1J!s}$1g00UZ!x?%!s8$Q!sy%O4O2S1K!sX%!s:'1Q18Q1K!sK+!sR-O1f1O3Q!z\$Q1:Q1;!v5%2Q1=!y>$O!vV$!zC1!s\&S1LO2Q1L!zC1S1MO3S1NeQ!s&$!uK3W3!ta%!tE%MO3ei251I!ys$5i261i!s1$6i271s!s1$7o").
+Qed.
 
 Lemma INV_slide_hash s : INV s -> INV (slide_hash s).
 Proof.

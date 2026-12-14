@@ -28,6 +28,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_trkit.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require ZA_trrod.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzW.S1.cks Require CkTables CkXt CkModel CkMathCrc.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_CrcB_kit () := KReplay.lz_vm "##FUI47Corelib4Init9Datatypes4list00!sF,7Numbers7BinNums1Z00C!sd;8list_ind!t-25Logic2eq00C:9OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only6GzCrcB8CrcB_kit2CX8crc_foldC9!t6m1Z9ZChecksum!t/+K!uY;1K!v{A1C!s`78eq_ind_rC46Stdlib5Lists4List9fold_left!uM~c_step!wf~!wf+step!vCB2I45stdpp9bitvector;definitions2bv00K!zc=N02!sD=8positive!sKI3!|;<6option00!w\o3Lib3Mem7mem_inv!t&s6ImageA5bsegs!u/w;ro_bytes_a!zmp!yd39CRCA_BTAB!u<tArr4u32s!u5~t7btab_wsI!~N'9micromega:ZM!s1';ZArith!tJ$00K!sR56VarMap1t01I!sD?!sb75Tauto8GFormula04!sh6=Ring!t]+7!sQ'0C!su;5eK!#8O4!~=-uni!t\?4kind01K!tXL!sQ77EnvRing5PExpr!#78-!#:m5!t:E3Op203!sk@!#3PG!#8h=!v4$1!vs<8B!ue&C!yD@CZ!sT$Checker_sou!wP?bool!#6D-!sF81!t@A=!t@0C!z@<4findC5!sE&6!{<%6BinInt1Z2le!tu<:comparison!t{>!sL/2!sLH3!#<u76!#<u$!#@N75False!#AS-!sC-4True!to4!sB/!#>689!s{$_!v<?3ad!sC=6of_nat!#Bq;6length!t'=pow!#6>r5Image@!#8V'b!zH%!t5y:!t5,".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -51,8 +53,7 @@ Proof. induction n as [|n IH]; intros c; [reflexivity|]. cbn [CX.xtn ZChecksum.x
 
 Lemma crc_fold_same : forall bs c, CX.crc_fold c bs = ZChecksum.crc_fold c bs.
 Proof.
-  induction bs as [|b bs IH]; intros c; [reflexivity|].
-  unfold CX.crc_fold, ZChecksum.crc_fold in *. cbn [fold_left]. rewrite IH. f_equal.
+  ltac2:(KReplay.run1z (kr_t_CrcB_kit ()) [] "##+>p%1p'2g0000S10g000PS11O1g000nQ11Q10Q11O1Q11g001PS12!s1&jS13f0f1O2g003RS14!s4%O3i201cpB1120S15i212bspB012!sl&53S16!t&$4f0g005M!t1$O2O2!sM$0!tF05!s[&m!s-%6KS17!sG$!s4$iS18f2g008JS19f0f3O2S1:O5!sI$2Q11f0Q!sW'Q18f3Q18f1f4O2O5O3i221z!tC$2Q!tb&!sR-2Q18!sy%O5O2!sA-9f2Q1:O5f1Q1:O1O6!t9%!sH/g00:!tM$3f2O3S1;f0O5!t+/Q!s9%O3e!sc'3f0Q1;O2!v6$!s0$O3e!v0%i232IH!s2$3!vi%i241b!s1$4f0O5!s;%o").
 Qed.
 
 Lemma crc_pre_same : forall c, CM.crc_pre c = Z.lxor (wrap32 c) MASK32.
@@ -78,7 +79,8 @@ Ltac crc_rod_tac := intros m MI; apply ro_bytes_at; [exact MI| unfold CRCA_CTAB,
 Lemma rod_ctab : forall m, mem_inv bsegs m -> bytes_at bsegs m CRCA_CTAB (u32s ctab_ws).
 Proof. crc_rod_tac. Qed.
 Lemma rod_btab : forall m, mem_inv bsegs m -> bytes_at bsegs m CRCA_BTAB (u32s btab_ws).
-Proof. crc_rod_tac. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_CrcB_kit ()) [] "##1&p%1p'2g00:RS10g00;5S11g00;SS12Q!s%1g00<8S13O1O1O1S14O1S15!s2%6O1O1g00<]Q10Q11Q14!s?%7O1pB1000g00=?g00>[S18f0O2g00@8Q18f1g00AXS19g00C>S1:g00DWS1;O1f0g005Mg00F;S1<!t1$00Q!s0&Fgg000PS1=!s5$GEQ!s0'cg00HGS1>!s8'I2g00IQS1?Q1?g00J1S1@g00JQQ1=g00K<S1A!s1&_S1B!tm$L=Q!s;'LdS1C!v-5MBS1DQ!s%32!s+$!v8$!s$;S1EO2O4g00MgO7g00NGQ!t|&Q1@!tL$Nif0f2g0053g00O[S1Fg00P;S1GO2S1Hg001PS1IQ!s>%[f0f2O2Q1GO3dg00QGQ1=Q1Bf1O3O4i204__ffpB2120i218__varmap!s8$1i225__wit!s5$2g00QfS1JQ1BQ1EO2f0i237__arith!sI$3Q!sD&9O2eQ1Ig00RBS1Kg00RhS1Lg00SNS1MO3g00T4Q1KQ1L!s+$Kp-0!xF$TPS1Ng00TmQ1Ni241cn0112400030!s#$i251epB0125g00UIQ1Mf0O6Q!s]$UeQ1Nf0O2i261H!tc$6i271x!sW$7Q1Jg00VDQ!yn$Vag00WAQ17Q1:Q1;O1O2O1!w-$WaQ!xI&!{@$!s3$6!sF$2dg00X>Q18!s['Q19Q1HQ!w;'Ye!sB$9!sz+3!wE%O4O8i282MI!tZ$8i291m!s1$9o").
+Qed.
 
 Lemma ctab_len : length CT.crc_table = 256%nat.
 Proof. vm_compute. reflexivity. Qed.

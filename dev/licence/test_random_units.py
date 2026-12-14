@@ -135,7 +135,7 @@ class RandomUnits(t.Cases):
     def note(rnd, path):
         """A note that names path: a Relocated from comment, or a Modified by line that holds copied from, with by
         derive_y.py after it or without; with or without a commit after the path."""
-        after = rnd.choice(("", "", " at 5ca1ab1", " at 5ca1ab1e5ca1", " (at 5ca1ab1e5ca1)", " at commit 0ddba11c0de"))
+        after = rnd.choice(("", "", " at c0ffee1", " at c0ffee123456", " (at c0ffee123456)", " at commit deadbeef012"))
         return rnd.choice(("(* Relocated from %s%s by port_core onto demo/fuzz_demo (asan). *)",
                            "(* Modified by Theorem Labs, 2026-10: copied from %s%s by hand. *)",
                            "(* Modified by Theorem Labs, 2026-11: copied from %s%s, its module names changed by "

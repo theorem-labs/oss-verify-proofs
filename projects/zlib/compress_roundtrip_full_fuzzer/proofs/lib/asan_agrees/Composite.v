@@ -31,17 +31,17 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Bits BwStream ZBitsIn Huff DeflateSpec Inftrees Inflate
-  InflateThy StepReach DynTblOkHolds.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  ZReproQ6A ZReproQ6I ZReproQ6N ZReproQ6P ZReproQ6Q.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  Q6TblChain Q6HuffResidue GtBrAlign.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.DeflateSpec plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.Inflate
+  plain_halts.Spec.PngModel.InflateThy asan_agrees.Spec.PngModel.StepReach asan_agrees.Spec.PngModel.DynTblOkHolds.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZReproQ6A plain_halts.ZReproQ6I plain_halts.ZReproQ6N plain_halts.ZReproQ6P asan_agrees.ZReproQ6Q.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  asan_agrees.Q6TblChain plain_halts.Q6HuffResidue plain_halts.GtBrAlign.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
   A1StmtsV3 A1core A1trip A1loop W5D.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require GtDecHsel.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require W2Stream.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.W2Stream.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require B3Asm B3B5Stmts GtCodesRes.
 Unset Lia Cache.
 Unset Nia Cache.

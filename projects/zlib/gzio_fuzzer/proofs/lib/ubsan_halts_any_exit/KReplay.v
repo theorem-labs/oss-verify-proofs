@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/boost-json/fuzz_parse/proofs/lib/KReplay.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67; 144 of its 691 lines of code are new or changed and 112 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: LZ.step reads the pair "!!" as one literal '!', so a compressed blob can hold '!' (every older blob decodes as before), and LZ.escape_check checks it. *)
 From Corelib Require PrimInt63 PrimString.
 From Ltac2 Require Import Ltac2 Constr.
 From Ltac2 Require Pstring.
@@ -684,6 +685,7 @@ Fixpoint scan (fuel : nat) (z : string) (k : int) : int :=
 Definition step (fuel : nat) (z : string) (i : int) (s : st) : int * st :=
   let c := get z i in
   if PrimInt63.eqb c 33 then
+    if PrimInt63.eqb (get z (add i 1)) 33 then (add i 2, append s "!"%pstring) else (
     let d1 := dval (get z (add i 1)) in
     let d2 := dval (get z (add i 2)) in
     if ltb d1 76 then
@@ -698,7 +700,7 @@ Definition step (fuel : nat) (z : string) (i : int) (s : st) : int * st :=
       let dist := add (add (mul (PrimInt63.sub d1 76) 88) d2) 1 in
       let avail := if ltb dist len then dist else len in
       let p := expand 8 (getrange s (PrimInt63.sub (total s) dist) avail) len in
-      (add i 4, append s p)
+      (add i 4, append s p))
   else
     let k := scan fuel z (add i 1) in
     (k, append s (PrimString.sub z i (PrimInt63.sub k i))).
@@ -717,6 +719,9 @@ Definition n4096 : nat := unary 32 (unary 32 (unary 32 (unary 32 (unary 32 (unar
 Definition lz_inflate (z : string) : string :=
   let s := outer n4096 n4096 z 4 (St ""%pstring ""%pstring ""%pstring) in
   cat (cat (sF s) (sM s)) (sC s).
+(* The "!!" escape, checked: this blob holds back-references and literal '!'s written "!!"; without the escape it does not give the text back. *)
+Example escape_check : lz_inflate "##$SLZ check: a!!b!!!!c!!!!!!d!! !s<~!s<6"%pstring = "LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! LZ check: a!b!!c!!!d! "%pstring.
+Proof. vm_compute. reflexivity. Qed.
 End LZ.
 
 Ltac2 lz_vm (s : string) : string :=

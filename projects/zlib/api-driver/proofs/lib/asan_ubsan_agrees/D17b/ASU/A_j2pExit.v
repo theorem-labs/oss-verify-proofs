@@ -8,6 +8,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU Require Im
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sp Require ExitA. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Sp Require UnregA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pBase. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pStk. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pShd. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pImg. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pImg2. From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require Import A_j2pKb.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.ASU Require A_j2pShz.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_A_j2pExit () := KReplay.lz_vm "##//K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b3ASU9A_j2pExit=udescs_img_ok!tb,7Numbers7BinNums1Z02!sD=8positive!sKI1!sKG3C!sK+5Lists7ListDef6firstn!v~=prod00I!uB?!wD=3nat!u</!sE71C<!wH_4DUAU3Tr22Sp6UnregA8UDESCS_AC56Stdlib6ZArith6BinInt1Z3add!sC=mul!sC<6of_nat!vm;5skipn".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -77,12 +79,14 @@ Qed.
 
 (** the 171 descriptors in four closed checks (each its own Qed) *)
 Lemma udescs_c0 : udescs_img_ok AddrAU.sec_asan_globals_lo (firstn 43 UnregA.UDESCS_A) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pExit ()) [] "##'~p%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg003>g003\S12Q!s%'g004AS13!s7'3Q!s20!s//!s+&g004fO1!s$Ig005Kg005jS14Q!s%$g006JS15Q15O2!s',g006hS16Q!s%~!s%Eg007G!uME!s$Wg007fO3O2Q11O3do").
+Qed.
 Lemma udescs_c1 : udescs_img_ok (AddrAU.sec_asan_globals_lo + 64 * Z.of_nat 43) (firstn 43 (skipn 43 UnregA.UDESCS_A)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma udescs_c2 : udescs_img_ok (AddrAU.sec_asan_globals_lo + 64 * Z.of_nat 43 + 64 * Z.of_nat 43)
                     (firstn 43 (skipn 43 (skipn 43 UnregA.UDESCS_A))) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_A_j2pExit ()) [] "##,Ap%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg009@S12Q12g003>S13g003\S14Q!s%'g004AS15!s7'5Q!s20!s//!s+&g004fS16O1!s$Ig009]Q13Q!tD-!s%'6!sQ4::g006hS17Q!s%~!s%Eg007GO1!s$wS18O1O2S19O2Q19!w{$5Kg005jS1:Q!s%$g006JS1;Q1;O2!s',S1<Q18g00:ZS1=Q!s4$Q!s/'g007fO3!s$$2Q11O3do").
+Qed.
 Lemma udescs_c3 : udescs_img_ok (AddrAU.sec_asan_globals_lo + 64 * Z.of_nat 43 + 64 * Z.of_nat 43 + 64 * Z.of_nat 43)
                     (skipn 43 (skipn 43 (skipn 43 UnregA.UDESCS_A))) = true.
 Proof. vm_compute. reflexivity. Qed.

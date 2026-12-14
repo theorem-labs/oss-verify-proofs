@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: the 50 hand-off states (and the pass-1 join state) are fuzz_qdisc.asan-ubsan's own, collected by port-reply's start-up collector (tools/startup, set startup-set-2026-10-29) running the donor checker on this image with the plan probed for it (tail XMemset*2); header and Requires from proofs/libreac/fuzz_knock/lib/AU (h-small-q1) *)
 (* Modified by Theorem Labs, 2026-11: made for LPS 727298f3 in place of the recorded hand-off states of YB01.v and the recorded join state of YB03.v: both computed in the build from the start-up run by check, per CONFIG_RSEQ flag, with Reusable/PlanRegen.v (the shape of libreac/fuzz_boxreg's B/AB01r.v), the plan's variables renumbered by values read from probes of fuzz_qdisc.asan-ubsan's run; split per CONFIG_RSEQ flag as plugin-hostd/fuzz_command's A/AB01rb.v, AB01r0.v and AB01r1.v (the hand-off states collected arm by arm of the continuation's first case split), from reac-pw/fuzz_role's copy; the hand-off states collected in one run of the check (reac-pw/fuzz_headamp's Reusable/PlanRegen.v and YA0c.v); internal commit ids in comments replaced by public commits or removed. *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 (* The start-up run's hand-off states and its band join state, per value [r] of the run's
    CONFIG_RSEQ flag (0 or 1), computed from the run rather than recorded.  The recorded
    plan [YB05.startup_plan_tfib] is checked with its fresh variables renumbered ([vsh]) and
@@ -36,12 +37,12 @@ chk_from r HS None (init_acs_of_g r TFIB) p.
 (* 0. The plan's variables, renumbered to the new run.  The launch has two more plan
    variables ([V_G] at 9, [V_GID] at 11, so the released [V_HW] 9 is 10 now, NX0G 10 -> 12:
    Reusable/YA01.v), and the run reads auxv values no variable denotes, so its fresh variables
-   are four higher: a farm round (probe markers ZZQDU_A0/A1, build.log 168456 and 168476) stops the
+   are four higher: a build-cluster round (probe markers ZZQDU_A0/A1, build.log 168456 and 168476) stops the
    recorded run at pc 334292, counter 280, at the plan's
    [PCaseDisj (ELit 2147446784) (EMd M_MUL (ELit 4096) (EVar 275))] with register 10 holding
    [EMd M_MUL (ELit 4096) (EVar 279)], at both flags (ZZQDU_U0/U1, 168496 and 168528: the same stop at
    the plan's [PVia]).  279 - 275 = 4.  Two more fresh variables come between the band join and
-   the plan's [PBump 391]: with the four-shift alone, a farm round (probe markers ZZQD2U_C0/C1, build.log 183580 and 183645)
+   the plan's [PBump 391]: with the four-shift alone, a build-cluster round (probe markers ZZQD2U_C0/C1, build.log 183580 and 183645)
    stops the run from the computed join state at [PBump 395] (pc 402304) with the counter at 397, at both
    flags; 397 - 391 = 6.  Read, not chosen. *)
 Definition vsh (v : nat) : nat :=

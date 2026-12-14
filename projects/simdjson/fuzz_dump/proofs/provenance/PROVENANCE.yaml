@@ -218,6 +218,11 @@ proofs:
     licence lines of the Anthropic-licensed file each was made from, in this fuzz target or another (docs/adding-a-proof.md,
     requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file and says how the file was changed
     from it
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: simdjson/fuzz_atpointer (projects/simdjson/fuzz_atpointer/proofs/),
+    simdjson/fuzz_ondemand (projects/simdjson/fuzz_ondemand/proofs/) and simdjson/fuzz_utf8
+    (projects/simdjson/fuzz_utf8/proofs/)'
   written_here:
   - asan_ubsan_agrees
 flags:

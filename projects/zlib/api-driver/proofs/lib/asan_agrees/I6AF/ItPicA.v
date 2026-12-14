@@ -7,6 +7,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import
   ZIface InflateState Inftrees ModelRel InftreesCoverage ItableModel ItCovIface ItCovMain.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.ZlibSpec.zmodel Require Import ItCovBits ItCovPre ItCovMath ItCovStep ItCovLoop ItCovMain.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ItPicA () := KReplay.lz_vm "##MtI47Corelib4Init5Logic2eq00!s@29Datatypes4bool00C:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel8Inftrees=it_not_enough!t$f;ItableM!t4$itm_used!s~wroot!s~r7itm_max!s}r9itm_coun!t~yinK!yGA2I!tEe<InflateState8codetype00K!t%|1!{MhtCovPre7N_range!}'83and00C56Stdlib6ZArith6BinInt1Z2le!w#,7Numbers7BinNums1Z!twq1N!stf9!st$Main6HtyC19!u6@2!sD=8positive01!sKG!spH3!uWlLoop2CNK!#6G8x01I!um?!x_?t!trqIS!~Wwst0!#6Vvwork!s~woffsK!}5<!|Sg6ZIface7arr_get!xN<3add!#61<list01I4!sc&9micromega:ZM!s1';!sx%!tu$!#=F>!sr$0K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'0C!su;5eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr!sI8!st13Op203!spE2K!urA1!sF<6option02!utF5!t~I5!wn<8B!sq&C!z_@CZ!sT$Checker_sound!#5~9q!uQ>!#>~$1!t:A=!t:0C!{5<4find!#:|o7used_eq!s{V4I6AF6ItPicA2PI4Hmx'!#37<powC!v\76eq_!uKs4IS0'!t<88!t<%_r!tw<>pow_pos_nonneg!#@|74True!#;D=:pow!sf&!{7F3!#7^qlenC9!x<`4PIcA".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Open Scope Z_scope.
 
@@ -47,14 +49,7 @@ Qed.
 Lemma pica_init : it_not_enough ty (itm_used ROOT) = false ->
   PIcA ty lens lo codes nx bits (itm_st0 MN nx ROOT CNT tbl0 (itm_work lens lo codes (itm_offs CNT) wk0)).
 Proof using All.
-  intros Hne Ety. pose proof (N_range lens lo codes Hc Hl) as NR.
-  pose proof (HtyC19 ty lens lo codes bits HtyC' Ety) as C19.
-  pose proof (CN lens lo codes Hc Hl Hmx) as N1.
-  exists 0. split; [lia|].
-  assert (HU : itm_used ROOT = 2 ^ ROOT).
-  { exact (used_eq lens lo codes bits Hc Hl Hb Hmx'). }
-  rewrite HU in Hne.
-  exact (IS0' ty lens lo codes tbl0 nx bits wk0 Hc Hl Hb ltac:(rewrite Hwl; lia) Hmx' Hne).
+  ltac2:(KReplay.run1z (kr_t_ItPicA ()) [] "##Bap%1p'2g0000S10g000JS11g000jS12p,2tyg002Dg003\p,4bitsg0054g006Kp,4lensp,2lop,5codesO3S13O1S14g007dQ13Q14O2S15O3S16O1S17O2g009;S18O3Q!tE$9[!t:';6O3g00<Q!t'7p,2Hcp,2HlO5g00=eS19g00>@S1:g00>\S1;g00?:!th;<O2Q1:Q1<!s;+2!t[$@H!tN$!tB9!ul$p,5HtyC'f1O7Q1:!sD'g00A\S1=g00B:S1>Q1>g00B_S1?Q1?g00CDS1@O1O1O1S1A!s/$2S1Bg00Ci!uYAp,3HmxO6!u#$=Q1@O1Q1<!t}$E9g00ESS1CQ1CQ19!s%$:Q1;f0O2S1Dg00F1S1Ef0!sX$!sZ$FMS1F!u\<Q16p,2nxf0g00G]Q15!s5$Q16Q13p,4tbl0g00I4!sc7g00JLQ13O1p,3wk0O5O6S1GO8O2i201jpB0120Q!wb$Kd!t{+Q1;O2S1HQ1E!s4$!tx$Q!tsF!sT$GO8!wZ+3O1!s|$B!s+$0Q1C!w|&!vW$>!s%$!wK+IO3!vT'DQ1Ef0!xz/Q!y_$L?!si%lensg00MQ!tU$f1O2O3Q1IO2pB1000i211spB1121O2O2S1JQ1Cg00MnS1Kg00NNS1LO1g00O:S1MQ!s3'ZQ1Cf!xv$Ng00P8S1OQ1C!sB$PVS1Pg00Q:S1Q!s;'QeS1Rg00RDS1SQ1Sg00RdS1Tg00SDS1UQ!sQ&Q1RQ!sG$Q!sB%hS1V!t`%TSS1W!ul$!y_%!y$$U6S1Xg00U]!s@$@O2S1YO4g00V@S1ZO7g00V`S1[Q1S!tV$WBS1\!t;7Q!tR9Q!tM$Q!tH&!x[$]Q1XQ1]O4Q1ZO7!s^B]g00WfQ1Y!sU&O7O8g00XM!s[,TO2S1^g00Xof0f2g00YaQ11g00Z;S1_O2!x}$!s6$[f0f!xP$_O3dg00[G!te%f1O3O4S1`i224__ffpB2122i238__varmap!s8$3i245__wit!s5$4i254__x1!{D$5!sr$!}_+f0O2!yx$!{C&!yQ$!yL&!yG$5!}Q$f2O2i267__arith!s~$6i27!{=%!s5$7g00[f!#4G?!#37+2Hbg00];S1aO8!{o%Q17g00^B!th$?!{m&S1bQ16O2S1cO3g00^_!sP%!s+$0Q11Q!#8K%!u>%8O3i281z!u`$8f5Q1cf0O6!sQ1Q1c!sR&g00_;!#6N>tbl0!~#$!u9+3wk0!u?5`M!zq'?!s%1!#6F$!s$&S1d!wC%!t0'f0O2!ty%g00`kQ!uc&!#3m&b!#8R%;!s<0c!we-000!sH'bO2S1eg00aSS1fg00ao!sv%f1O3pB0!~d$92Ha!t?$9Q1eQ1f!sc'!sz/129!#4]'7O1Q1Jp-!wf%K!~v$Q!~~&Q1NQ!~m&Q1P!|+9\!~O:bS!s?7f3O6!|wBY!}L$!}]%dO2!|}&S1gO7Q!~]&Q1gO8Q1^Q1`!|-%!{z%!{q%!{i%i2:4__p!{w%:!uU'9f1Q1:f0!t$%2Q1:f1!s2$!{t/!s+$!sK$:Q1;!#77+!#;\/O!t<%6!{~%i2;7__sat20!s7$;i2<!s7&1!s7$<g00c7Q1C!#:3%2p,3HwlO6Q1af0O>i2=3Hne!sR$=i2>2HU!s2$>O4O4i2?2N!sn%?i2@3C19!s3$@i2A2NR!s2$Ai2B3Ety!uf$Bg00dI!{\>!{U,Q1GO7e!s\$=o").
 Qed.
 
 Lemma pica_step : forall st st', PIcA ty lens lo codes nx bits st ->

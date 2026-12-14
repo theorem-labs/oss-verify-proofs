@@ -1,7 +1,7 @@
 (* Copyright 2026 Anthropic PBC *)
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
-(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfy.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the image bounds cite YImgTop.IMG_LO and YImgTop.IMG_TOP, whose shadow divisions the zdiv tactic computes after unfolding; the mcheck / spin / FCheck / ISpin arguments are opaque labels, the tags 1..14 of the allocator model (until 2026-10-30 they kept cgif's values, by a Theorem Labs lane ruling of 2026-10-29). *)
+(* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFfy.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the image bounds cite YImgTop.IMG_LO and YImgTop.IMG_TOP, whose shadow divisions the zdiv tactic computes after unfolding; the mcheck / spin / FCheck / ISpin arguments are opaque labels, the tags 1..14 of the allocator model (until 2026-10-30 they kept cgif's values, by a Theorem Labs lane of 2026-10-29). *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.

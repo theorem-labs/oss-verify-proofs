@@ -2,9 +2,9 @@
 
 From Stdlib Require Import ZArith NArith List Bool Lia.
 From stdpp Require Import gmap.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec Require Import STree Malloc KInv MI_Tree MI_Inv MI_Kit MI_Arith MI_Geom MI_List MI_Ext MI_Shadow
-  MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4 MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_WTry MI_WTry2 MI_WGroup MI_Cnt MI_TF2 MI_WCreate2
-  MI_WSlot MI_WSlot2 MI_WSlot3 MI_WEnframe MI_WEnframe2 MI_Bits.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Spec.STree asan_agrees.Spec.Malloc plain_halts.Spec.KInv plain_halts.Spec.MI_Tree plain_halts.Spec.MI_Inv plain_halts.Spec.MI_Kit plain_halts.Spec.MI_Arith plain_halts.Spec.MI_Geom plain_halts.Spec.MI_List plain_halts.Spec.MI_Ext plain_halts.Spec.MI_Shadow
+  plain_halts.Spec.MI_Pres1 plain_halts.Spec.MI_Pres2 plain_halts.Spec.MI_Pres3 plain_halts.Spec.MI_Pres4 plain_halts.Spec.MI_WFree2 plain_halts.Spec.MI_Ledger plain_halts.Spec.MI_WAMeta plain_halts.Spec.MI_WAMeta2 plain_halts.Spec.MI_WTry plain_halts.Spec.MI_WTry2 plain_halts.Spec.MI_WGroup plain_halts.Spec.MI_Cnt plain_halts.Spec.MI_TF2 plain_halts.Spec.MI_WCreate2
+  plain_halts.Spec.MI_WSlot plain_halts.Spec.MI_WSlot2 plain_halts.Spec.MI_WSlot3 plain_halts.Spec.MI_WEnframe plain_halts.Spec.MI_WEnframe2 plain_halts.Spec.MI_Bits.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

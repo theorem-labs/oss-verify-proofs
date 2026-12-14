@@ -15,6 +15,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.D6P Require Import D
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D17b.D6P Require Import FillWin6Ap DeflBlkApi6p DeflHuff6p_M.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees.D6U Require Import RbWrap6u.
 From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require LiaFastL.   (*                     step 3: LAST import, text-local *)
+From OSSVerify.Proofs.zlib.api_driver.lib.ubsan_agrees Require KReplay.
+Ltac2 kr_t_DeflRle6p_M () := KReplay.lz_vm "##JVI:9OSSVerify6Proofs4zlib:api_driver3lib<ubsan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C56Stdlib6ZArith6BinInt1Z3lebC!tjs<ds_lookahead!t+t9MAX_MATCH!uj,4Init9Datatypes4bool!v2/!sF$5Logic2eq!s@4!s`-prod00!wug:!u'&Blk8loop_out!tH>6option00C!tj<and!wsh9!th&Lz;fill_window!y:=eqbK!yu?1K!vmA!sF=!uk'1K!w7{3K!vOqblock!}'&!u+}2!vPD2!|fvIN!|f%!t%t?ds_match_length!t/t@set!t01!#5G<t!#5Gt;ds_strstartC!y&rrle_cmpk!y$<3na!yG?!sE$1!yDuds!#3>&!t%f6ZIface7arr_get!x+=su!#49@2!sD=8positive03!t-=add!x/r<!x/&_loop!t&g5Trees=tr_tally_dist!#=Ytset!{9p!#@K0set!#>`p!v3%<!v3+litI!#8G|0!y:r;flush_!t1$!#9J{1!#??;3snd!sC=fstC;!tbU4D17b3D6P;DeflRle6p_M3FXG6r_restK!#B{:1!t<p9!t<%_eq!wzr@!#HO&rle_body!vCsbody".
 #[local] Ltac Stdlib.micromega.Lia.lia ::= LiaFastL.lia_fast.   (*                     step 3 *)
 Local Ltac Z.euclidean_division_equations_cleanup ::= idtac.   (*                     step 1 *)
 (*         (E16 raw deflate,           ): the step's fill conjunct asks rb_wrap (wrap 0 or 1), not wrap 1. *)
@@ -286,12 +288,7 @@ Qed.
 
 Lemma r_body_eq : forall s flush, deflate_rle_body s flush = r_body s flush.
 Proof using .
-  intros s flush. unfold deflate_rle_body, r_body, r_fill, Z_NO_FLUSH.
-  destruct (ds_lookahead s <=? MAX_MATCH).
-  - destruct ((ds_lookahead (fill_window s) <=? MAX_MATCH) && (flush =? 0)); [reflexivity|].
-    destruct (ds_lookahead (fill_window s) =? 0); [reflexivity|].
-    cbn [fst snd]. apply r_rest_eq.
-  - cbn [fst snd]. apply r_rest_eq.
+  ltac2:(KReplay.run1z (kr_t_DeflRle6p_M ()) [] "##Xtp%1p%2p'2g0000S10g001QS11g001oS12g002LS13f1O1g003jS14O2g005ES15Q15g005eS16g006?S17Q!sj$6_S18O2S19Q!s9'89S1:Q18O1Q19Q15!s?%Q!s:&O2S1;f0!s>$;g008[S1<Q12Q13g0099S1=f3O1O1S1>Q!tQ&:SS1?f2g00;0S1@O2!s<$;NS1A!t$-Q!s`%g00;nS1BQ18g00<PS1Cg00=j!tI%DO4S1E!tL%Q1?Q1>Q1@O2S1FQ!ss7Q!sn'?FO2S1GO4Q!tB:@`S1H!uX%4n010!s#$20000!s41!sf1f3Q!s\+S1I!sQ-100S1J!sN%Q19f!s_+8f2f0O4!vt'5!w'15O2S1KQ!x>$ABS1Lg00B]S1M!sJ$0Q!w2&L!w5%D>S1Nf1!uy&OO1!vw$E`S1PQ1@g00F=S1QQ1OO1S1RO2O2!t6$1!ss%g00GZS1Sg00I2S1TQ!s%$g00IQO1!x1%Ug00J0S1V!sj&Wg00KKS1X!sk$Wg00L^S1YQ1Rg00M;S1Zg00MYS1[!wu%\O3Q1\O4!t?%!yM&0Q1PQ13Q1NQ1Nf3!u4&]Q1YQ14Q1Yg00N>S1^Q1QQ1]O1S1_!y`$S1`g00N[S1aQ!t|'!s%vU!us%!s$YS1bQ1V!u,&cQ!vG&c!uR$_Q1ZQ!v8%O3f1Q1`O5O2O2O2S1dO1S1eQ1MQ1dO1O2!v;$dQ1eO2Q1d!yn01Q1]i202okn0112!z,+i211xi224scann2001121000121122120Q1O!z_3fO1S1g!y,&!wd%Kg00P7S1hQ1f!u#'!u5$gQ1LO2O3!{/'5Q1Ng00QOS1ig00RmS1jf!sQ%3f1O1Q1Mf1!uc$2S1kQ!x>&k!s?$!s-$!zN%@O!{v$S1li231si246bflush!u900123124!tv2TLS1m!tv$!w-%VQ1fO1!t6$fO1O3O2!t{-iQ!tn3!wT+2S1n!to'n!s@1!tj%o!t[7!w\35!~F&!#6,%g00UcS1pO1Q19g00W?!}`&!~s$p!~s3Q1Cf0O1!#4P+8f1g00XZO4S1qi251ri262bsn10112500021012600!tk65Q1q!y5$4!#4g&S1r!u;7i275earlyi281o!t&%7!t&'801S1s!yb33127!#5/'g00Z4S1t!#6S/J!y<,8g00ZQS1u!sG05Q1;f!s-&!#5&&3Q1=f4!|S%v!~O$Q1?!~}&!x7,!#7^+4O1Q!#8^$w!#8^,v!w%&!sT8GO4S1x!sC:!#7n+y!#8A0S1z!#8R?4Q!#906100O3f0O4g00ZnS1{Q!uz2JO3O1!w7%1!w7$1!w7$O3f0!v102O!zk$!v-&1!v-+5!s%$6Q!#=Q&Q!#=L1;f0Q1wQ!u33S1|Q!xBBQ!x=2|!x=-Q!x8:!vq35!wd&!wa-3!s>&O1!wj:5!wj+}!sC:!wj,~!#=;>!w?%Q!w:5|!w:=g00\BS20!uv$!v#:E!v#>w!tC<E!tC3!|h$0O2Q1F!x5J}Q!ug3S21!x5R21!x5V6!wY&!s@:!#Ah8!v$;21!v$:3f0Q!w@Ax!u2>}!w@<x!w@;g00\\S22!#3y'!wH1!#Bs'K!#BL&!#B^5Q1N!#3B'@O2S23!#=O$PQ1@Q1QQ23O1S24!#BT2Q1SQ1UQ1V!sG&5!#:[%25Q1YQ24!#9s+S26O3Q26!#Au>!wP+!tP$7!#Az'!#:l%27O1S28!#Au$29Q1aQ!#@/$!s?%:!tJ':!tJ$8!#@/129!#@/'2;O1S2<Q1MQ2;!#@/&2;Q2<O2Q2;!#;Q127!#@%0!#?t723!#?t12=O1S2>!#?t0Q1hQ2=!#?o-2>!#?o'l!#>bBQ1m!sd$!#>]&2=O1!v6$=!#>]&!#=pG!#<$7!zj<y!zj>~!zj<y!|&;ei291b!vo$901!ta%pB2129!s:7Q22f2!{6[f!#Bn$S2?!{12?O1S2@!{1>!sG$A!ye'A!wn$@!{1/BO3Q2B!#J$?4!tK&C!{+4CO1S2D!{+&E!{+-!s?$F!tE'F!tE$D!{+3E!{+,GO1S2H!{+$G!{++GQ2HO2Q2G!{+3C!{+G?!{+3IO1S2J!{+6I!{+0J!{+RI!{+-I!{+&I!{+~!#@q/2!#<i,2K!{F>I!#8J;K!{F<!{,8!z~$g00^3f1f!#7X$_S!s1%!{y$:5flushpB012:!s+$3o").
 Qed.
 
 Lemma rloop_step : forall f s flush,

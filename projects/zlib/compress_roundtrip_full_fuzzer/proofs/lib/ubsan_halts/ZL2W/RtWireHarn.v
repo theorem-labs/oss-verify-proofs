@@ -13,13 +13,13 @@
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Fs Specs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec Require Import Prelim.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import RtLoop RtGlueIface Z2Inst D5Compress2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop plain_halts.ZL2.RtGlueIface ubsan_halts.ZL2.Z2Inst ubsan_halts.ZL2.D5Compress2.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.GzI Require Import IRealS.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.DhRt14.   (* [14] *)
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZRepro.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtMFoSF.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.RtGlueFuel.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtGlueFuel.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtCuSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.P.Driver_rt.
 Import ListNotations.
@@ -30,7 +30,7 @@ Module FO := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halt
 Module RMS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.RtMSpec.
 Module CS := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2W.RtCuSpec.
 Module DR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.W5P.P.Driver_rt.
-Module ZR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZRepro.
+Module ZR := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZRepro.
 
 (* ------------------------------------------------------------------------- *)
 (** * 1. The covered payloads, and HRT from RT_MODEL's text *)
@@ -74,7 +74,7 @@ Proof.
   intros HRT F d Hb Hl.
   assert (Hlen : rlen d < 2 ^ 32) by (unfold rlen; unfold zlength, DR.MAX_INPUT in Hl; lia).
   set (orc := fun dat : list byte =>
-                OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2.RtLoop.mkFs (RFReg (map bv_unsigned dat)) (fun _ => false)).
+                OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.ZL2.RtLoop.mkFs (RFReg (map bv_unsigned dat)) (fun _ => false)).
   assert (ONE : forall dat : list byte, exists fuel tr, rtl_entry (FO.zoU p0r CS.cu_spec) (orc dat) fuel d = ROk tr).
   { intros dat. rewrite zoU_zo14. exact (HRT p0r [] (p0r, []) (orc dat) (map_bv_bytes dat) d Hb Hlen). }
   assert (MANY : forall L : list (list byte), exists fuel, forall dat, In dat L ->

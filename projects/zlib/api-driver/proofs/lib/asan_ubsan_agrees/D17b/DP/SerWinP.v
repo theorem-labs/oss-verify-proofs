@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import P
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require Import DPImg.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DP Require AddrP.
 From Stdlib Require Import ZArith NArith List Lia.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_SerWinP () := KReplay.lz_vm "##,5K47Corelib4Init5Logic2eq01I!s@19Datatypes4bool00K!sFA!sf3!t$,0C:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4D17b2DP7SerWinP9all_bytesC4ELinuxProcessSemantics?!s<2<MemImageType9seg!se&6!t`,!tY36images5PlainA!s+$_segment_003!uCl;ser_win_offC56Stdlib6ZArith6BinInt1Z6to_nat!wB,7Numbers7BinNums1Z02!sD=8positive!sKI3".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -39,7 +41,8 @@ Qed.
 (** ser_win's offset in segment 3, and the          check over its 32768 bytes (by computation) *)
 Definition ser_win_off : N := Z.to_N (AddrP.d_ser_win - AddrP.seg3_lo).
 Lemma ser_win_bytes_ok : all_bytes (seg_bytes seg3) ser_win_off (Z.to_nat 32768) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_SerWinP ()) [] "##$sp%1g0000g000JS1!s-$jS11O2g001JQ!s8$1dg0037g0046O1g0051g006Fg006fg007DS12Q!s%Lg007iO1!s$D3Q11O3do").
+Qed.
 Lemma seg3_rw : seg_writable seg3 = true /\ seg_readable seg3 = true /\ Z.of_N (seg_base seg3) = AddrP.seg3_lo.
 Proof. vm_compute. auto. Qed.
 

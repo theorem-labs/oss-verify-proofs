@@ -6,7 +6,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.Lib Require Import Tac Arr Bytes.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require Import RtImageU U_rt_u16 U_rt_piece U_run_init U_inflate_call UU_rt_cur UU_run_init.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.ZL2W.RtImageU asan_ubsan_agrees.ZL2W.U_rt_u16 asan_ubsan_agrees.ZL2W.U_rt_piece asan_ubsan_agrees.ZL2W.U_run_init asan_ubsan_agrees.ZL2W.U_inflate_call asan_ubsan_agrees.ZL2W.UU_rt_cur asan_ubsan_agrees.ZL2W.UU_run_init.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_ubsan_agrees.ZL2W Require U_cells_conv.
 
 

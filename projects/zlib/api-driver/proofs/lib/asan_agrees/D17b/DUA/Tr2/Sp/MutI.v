@@ -57,6 +57,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require Impor
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2 Require ArmStmtAS ArmBudAS BudConcA BlkConcA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Seg Require A_A27.   (* the fixed statement, edition 2 *)
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_MutI () := KReplay.lz_vm "##WZI47Corelib7Numbers7BinNums1Z00!sD,4Init9Datatypes6option00C<9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees4D17b3DUA3Tr22Sp8A27_mutA:mutate27_AC9!s}T7DslSpec8ZArmsGen;z_stepD_allI!svU3DUA6ModelA7PStateA00!tfV4!tc$AsanCtrl4aptrC!t\`8amallocD!sma6afree!skcpsa_so!ska:set_so_psa!xf^6!xf$D:zkillD_def!ssminf!{Of7LibRepA8librepAH!szdZd6ZdRepA9srep_defA!szei6Zi!sz,infAC;!sza6ZtRepA5trep!ssk4tfpA!w[n3h!suh8ASpMachI4AI_I!swf;GlobShzTopA<glob_s!s3%!urn9ll_frame!wcd;!sx%FullA<!{M%!s2$H!t#o?lib_lawsAH_full!v$n6ll_vm!vzd5Sites<AsanLawsA_r2;al_gs!w,%!v'c:!t#+I?!sJ$l!t3&!z0e!u0:aci_file!t,v:!t,&buf!u3~dslc!t,v<!t,&errno!t-v=!t-&gotstd!v>~stdc!t,~auxv!t,c3D6A=AsanCalleeF6aE!sQ$memset_run6aF_okC=!~md4MutI!s'$6HGET_H!#6kqarenaA!|[~ssp!x<~bufh!t,~rseg!yC~cpy!yC-!#71l>frame_hb_AI_o!#4{dAsanW:AInstanceF8AHI_free!{GqNOTE_H!szp8REPORT!s|r6HPU!}Auzstrm!#B'rkinds!s{sbyte!s{h8A_inlrdA:flag_close!s}o8u8!s{u9u16!s|%".
 Open Scope Z_scope.
 
 Local Notation aptrA := OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.Spec.AsanCtrl.aptr.
@@ -177,13 +179,8 @@ Section MutI.
   Theorem MUT27_TS_H : forall HA,
     ArmStmtAS.arm_stmtAxTS RESV ZSA ZKDA ZKIA zsd zsi (LIBH HA) LibRepA.hpA AI GSZ ek 27%N.
   Proof.
-    intros HA.
-    eapply (@A27_mutA.mutate27_A rc RESV ZSA ZKDA ZKIA zsd zsi (LIBH HA) LibRepA.hpA AI GSZ ek).
-    all: first [ exact (HGET_H HA) | exact (NOTE_H HA) | exact (REPORT_H HA) | exact (HPUT_H HA) | inst HA
-               | (eapply A_inlrdA.flag_close; inst HA)
-               | (eapply A_inlrdA.u8_close; inst HA)
-               | (eapply A_inlrdA.u16_close; inst HA) ].
-  Qed.
+    ltac2:(KReplay.run1z (kr_t_MutI ()) [] "##2fp%1p'2g0000S10g000NQ10O1pB1000g0010p,2rcp,4RESVg002Gg003WS11g004_S12g005e!sL/O2S13g006lS14!s?$O1g0081g0096O6g00:?Q11Q12Q13Q!sJ+O4g00;L!s@8p,3zsd!s+$ig00<Yg00=mg00?Ag00@Ug00Abf0O5S15g00BnS16g00D=S17!tQ,ENS18p,2ekg00Fjg00H?S19f0O1Q!sV$IXS1:f0O1O3S1;g00K4Q!sF+Q!sA,<g00LF!t#$Q!t/+Q18g00MeS1=!u-+S1>g00O@!sQ5Q!sL0?g00P_!sLC@g00R=!sLAg00S\!sIDU<!sIDV]!sIDX!slEY[g00[Cf0!wG$\W!vm6g00]l!soD_J!sID`i!sIDbHg00d!{;%g00eJ!sC'2g00fd!tu&h8!s/&iN!s/&jb!u/9l7!s>9mL!s>9na!tq&5!s?$!tw0;Q1<Q1>Q1?Q1@O:g0108!sTO1M!sTLOWi202HApB0120o").
+Qed.
 
   (** arm 27 at librepA, the contract's TS form *)
   Theorem MUT27_TS : ArmStmtAS.arm_stmtAxTS RESV ZSA ZKDA ZKIA zsd zsi LIB LibRepA.hpA AI GSZ ek 27%N.

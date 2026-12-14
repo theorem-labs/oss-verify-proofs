@@ -9,9 +9,9 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics 
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.AS Require Import ShapeAlg.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac ImageA ZBridge Arr RzCPS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep Z_slow_frame Zg_slow_frame.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Z_defl_iface Z_slow_kit Z_slow_model Z_slow.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Zg_fast_model.  (* [14] for SF_st_hash in wrapS_sbody (used qualified) *)
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_kit plain_halts.P.Z_dview asan_agrees.P.Z_drep plain_halts.P.Z_slow_frame plain_halts.P.Zg_slow_frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.P.Z_defl_iface asan_agrees.P.Z_slow_kit plain_halts.P.Z_slow_model asan_agrees.P.Z_slow.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.P.Zg_fast_model.  (* [14] for SF_st_hash in wrapS_sbody (used qualified) *)
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk FillWinModel RefDeflSafeW RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5A.A.Layout.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.A.Shadow.
@@ -110,7 +110,7 @@ Lemma wrapS_sbody : forall X flush, ds_wrap (fst (st_sbody X flush)) = ds_wrap X
 Proof.
   intros X flush. unfold st_sbody. rewrite <- (wrapS_fillst X flush).
   destruct (snd (st_fill X flush)); cbn [fst]; [reflexivity|].
-  unfold st_srest. rewrite wrapS_decide, (wrapS_SF _ _ (SF_st_lm _ _)), (wrapS_SF _ _ (SF_prev_st _)), (wrapS_SF _ _ (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P.Zg_fast_model.SF_st_hash _)).
+  unfold st_srest. rewrite wrapS_decide, (wrapS_SF _ _ (SF_st_lm _ _)), (wrapS_SF _ _ (SF_prev_st _)), (wrapS_SF _ _ (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.P.Zg_fast_model.SF_st_hash _)).
   reflexivity.
 Qed.
 

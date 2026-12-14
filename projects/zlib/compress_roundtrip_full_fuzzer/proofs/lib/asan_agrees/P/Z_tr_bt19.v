@@ -6,8 +6,8 @@ From Stdlib Require Import ZArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Fpu Sem.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Lib Require Import Tac Image ZBridge Arr.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_kit Z_dview Z_drep Z_dkit Z_trees_iface Z_tr_bt_iface Z_tr_kit Z_tr_rod Z_tr_emit Z_tr_scan1 Z_tr_cb3
-     Z_tr_bt1 Z_tr_bt2 Z_tr_bt3 Z_tr_bt6 Z_tr_bt7 Z_tr_bt10 Z_tr_bt11 Z_tr_bt13 Z_tr_bt16 Z_tr_bt17 Z_tr_bt18.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_kit plain_halts.P.Z_dview asan_agrees.P.Z_drep asan_agrees.P.Z_dkit asan_agrees.P.Z_trees_iface asan_agrees.P.Z_tr_bt_iface asan_agrees.P.Z_tr_kit asan_agrees.P.Z_tr_rod asan_agrees.P.Z_tr_emit asan_agrees.P.Z_tr_scan1 asan_agrees.P.Z_tr_cb3
+     asan_agrees.P.Z_tr_bt1 asan_agrees.P.Z_tr_bt2 asan_agrees.P.Z_tr_bt3 asan_agrees.P.Z_tr_bt6 asan_agrees.P.Z_tr_bt7 asan_agrees.P.Z_tr_bt10 asan_agrees.P.Z_tr_bt11 asan_agrees.P.Z_tr_bt13 asan_agrees.P.Z_tr_bt16 asan_agrees.P.Z_tr_bt17 asan_agrees.P.Z_tr_bt18.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees SendModel TreeModel BuildTreeModel GenBitlenModel GenCodesModel RefBuildTree1.
 
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_tr_bt19p.

@@ -41,6 +41,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.Zi Req
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.DslSpec Require Import VmRepA ZHooksD ArmSpecA.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2 Require Import ArmStmtA.   (* LAST *)
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_A_i2wKitA () := KReplay.lz_vm "##>\I45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z!sD/!sf24list!sF45Logic2eq!s`>3nat00C!tg<length!sF23Nat;of_num_uintK!sE16!u1%4uint01!sC27Decimal!sD%9!sD@3!sD@8!sD@1C99OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees3Lib4Step8rw_cellsC:!sqZ4D17b4DUAU6DAUImg5psegsK!x6A2I!u1_5Cells4cell00K!spk5!u&B1C!z:78eq_ind_r!zx=bool00C56Stdlib5Arith8PeanoNa!z$$3leb!z?63addK!{=@2!sEA1K!tcA1C<!xed3Tr22Zi9A_i2wKitA9cb4!yk$A!ui+6Z!uj$6BinInt1Z3add!sC<6of_nat!tim;ZiInitCellA2sl!ujxpiece_cbA!#4O2!xU$2le!#4i93and!y2A6leb_le!{Ml2C!#8|?7Z_to_bv!vDw3bv4!z0z8!z0%!vDl1!uvz!#7x2!xt-!#9=@2!sD@6!s}82eq01".
 Open Scope Z_scope.
 
 Local Notation aptrA := OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Spec.AsanCtrl.aptr.
@@ -321,16 +323,7 @@ Lemma body_cellsA : forall (m : word -> option byte) S (body : list byte), lengt
   /\ rw_cells psegs m (S + 7160) [C4 (Z_to_bv 64 (bv4 body 7160))]
   /\ rw_cells psegs m (S + 7164) [C4 (Z_to_bv 64 (bv4 body 7164))].
 Proof.
-  intros m S body LBD H.
-  assert (H' : rw_cells psegs m S [CB (length body) body]) by (rewrite LBD; exact H).
-  assert (P4 : forall o : nat, Nat.leb (o + 4) 7176 = true -> rw_cells psegs m (S + Z.of_nat o) [C4 (Z_to_bv 64 (bv4 body o))]).
-  { intros o Ho. apply cb4_cellA. apply piece_cbA; [exact H'| rewrite LBD; apply Nat.leb_le; exact Ho]. }
-  assert (P8 : forall o : nat, Nat.leb (o + 8) 7176 = true -> rw_cells psegs m (S + Z.of_nat o) [C8 (Z_to_bv 64 (bv8 body o))]).
-  { intros o Ho. apply cb8_cellA. apply piece_cbA; [exact H'| rewrite LBD; apply Nat.leb_le; exact Ho]. }
-  exact (conj (P4 12%nat eq_refl) (conj (P4 24%nat eq_refl) (conj (P4 28%nat eq_refl) (conj (P4 32%nat eq_refl)
-           (conj (P8 48%nat eq_refl) (conj (P8 56%nat eq_refl) (conj (P4 72%nat eq_refl) (conj (P4 76%nat eq_refl)
-           (conj (P4 80%nat eq_refl) (conj (P8 96%nat eq_refl) (conj (P4 104%nat eq_refl) (conj (P8 120%nat eq_refl)
-           (conj (P8 128%nat eq_refl) (conj (P8 160%nat eq_refl) (conj (P4 7160%nat eq_refl) (P4 7164%nat eq_refl)))))))))))))))).
+  ltac2:(KReplay.run1z (kr_t_A_i2wKitA ()) [] "##UEp%1p%2p'2g0000S10g000SS11g0011S12Q!s%1g001VO1O1O1S13!s/%O1S14O1g002;Q10Q11Q!sA%S15O1pB1000g002]g003;Q15!sR$3[S16g0045S17g004TS18Q15f0O2g0054S19g005SS1:g0060S1;g006NS1<Q!s1%lS1=g007JS1>!tY'!tF%?O3g007hS1@g0093S1Af3f2g00:CS1Bg00:cS1Cg00;mS1DQ1?f1!tE$=7S1EQ1CO1O3O4g00=WS1FQ17Q1?!s+$@Q1Af5f4Q1BQ1CQ1Df0f3O2Q!s\-i201npB0120f0Q!uK%2O2S1Gf1O6!si&4f3!si+Q1Gf2!sj1!t:$6g00>5S1Hg00>US1Ig00?5S1Jf0g00?LS1KQ!s%'g00?k!uw,LO2Q1?!uI$@JS1MO3S1Ng00@jf7g00BHS1Of6g00BeS1Pf1O1O2S1Qg00CES1Rf5f1Q1L!vd$D^S1Sf7f6!s;&f2Q!v0-g00F<S1TQ1Jf2Q1LO2S1Uf0O2!uw%!sN$!sK$VS1VQ16Q1HQ1If1f0O2Q1MO3Q1Tf2f1O2!y?%S1WQ1T!sF'!sU'!sG$!sU$S1X!sO%Q1XQ1Tf3f2!sa'g00G1!s`%f1n20010!s#$12!s-%0i211m!tf$1!tl%S1Y!to%Q1WpB1!s>$1!s>$Zf0Q1U!y-%3i222H0pB2122!x>&5O2f4O6O7O4i232Ho!sw$3i241!s1%!x0%N!x\&7Q1Q!x]%g00GTS1[g00H^S1\Q14g00IDS1]f5f1O2O2O1!xx/!uR%!tf$!y+&!v2%Q1Jf0Q!xp-Q1L!xn,^!xn&!vR&_g00J\f8Q1Of7Q!x_,`Q1Rf6f1Q1^O3Q1Sf8!xW$1Q1^f3!xU/Q!xP+^O2S1a!xP/YQ!vM%a!vM&!vG06O2f5!vG%!vA%!v<-_!v<&8Q1`!v<+L:S1bQ!v7'MDS1cf6!v7Cg00N\S1d!w5,Of6Q1P!v>1^!v>,eO!yg$!}7%[!t=%Q1]f5Q1e!t95Q1V!t$A!s%;e!#4E-!s$/S1f!tP=f!tP5S1g!tSDf!t',h!t'=h!t'7i!t'Dh!t',j!t'=j!t'7k!v]\!s%/j!vg9!s$,S1l!tg/!yZ&Q1cf5Q1l!tg7m!tgPl!t?5n!t?=n!t?7o!v$hnO1!s$AS1p!wi=p!tg7q!tgDp!t',r!t'=r!t'7s!t'Dr!t',t!t'=t!t'7u!vqhtO1!s$AS1v!xZ=v!tg7w!tgPv!t?5x!v$=x!t?7y!v$hxO1!s$AS1z!v$=z!tg7{!tgPz!t?5|!t?=|!t?7}!v$h!s%S|O1!s$aS1~!u_=~!u_620!u_89Q1:Q1;Q1<Q1=g00O7Q!#GF121!yr<2!#<X5S22!t4FU!t443!t4=3!t474O2S25O2S26O2S27O2S28O2S29O2S2:O2S2;O2S2<O2S2=O2S2>O2S2?O2S2@O2S2AO2f1Q1eg00P3S2B!#A`'Q1eQ!#G:'O2O2Q1dQ1gQ2Af1Q1fQ!sQ0f!sQ6iQ2@f1Q1h!sQ1h!sQ6kQ2?f1Q1j!sQ1j!sQ6mQ2>f0Q1l!sQ1lQ!#CF'!sQ+oQ2=f0Q1n!sQ1n!sQ6qQ2<f1Q1p!sQ1p!tO6sQ2;f1Q1r!sQ1r!sQ6uQ2:f1Q1t!sQ1t!sQ6wQ29f0Q1v!sQ1v!tz6yQ28f1Q1x!sQ1x!s|6{Q27f0Q1z!sQ1z!s|6}Q26f0Q1|!sQ1|!sQ520Q25f0Q1~!sQ1~!sQ62Q24f1Q21!sQ021!tz1f1Q23!sH13!sH1O4!s$?i252P8pB2125i262P4!s2$6i272H'!s2$7i281HpB0128i293LBD!s3$9i2:4body!s4$:i2;1S!s1$;!#Lc$o").
 Qed.
 
 (** the fresh z_stream's zero pieces, field by field *)

@@ -3,7 +3,7 @@
       W5G/P/Zg_slow_frameG.v, imports moved to c13's P texts and W5AR/A/ZAr_modelG; statements and proofs
       unchanged).  NEW. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.P Require Import Z_slow_model Z_slow_frame Zg_slow_frame.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.P.Z_slow_model plain_halts.P.Z_slow_frame plain_halts.P.Zg_slow_frame.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk DeflateOverlay FlushBlockModel FillWinModel
   SendModel RefFlushBlk13 RefDeflFast1 RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3 RefDeflSlow5 RefDeflSlow6
   RefDeflSafeW RefDeflSafeLW RefDeflSafeLF RefDeflSafeI2 RefDeflateDictM BoundFw BoundSlow.

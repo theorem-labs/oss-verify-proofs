@@ -4,6 +4,8 @@ From Stdlib Require Import ZArith NArith List Lia Bool Permutation.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Specs Run.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import PropExec MState ITree Nodes Decode.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Spec Require Import Prelim Monad MSafe Sim MPaths STree Malloc Stdio Harness Adapter Driver StepB.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_EquivShared () := KReplay.lz_vm "##:LI99OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees4Spec6D!sH$8diag_msg00C!sv`;EquivShared6fsimeqI47Corelib4Init9Datatypes4unit!t?c!u7&6s_diag!t:=list00!sF,7Numbers7BinNums1Z00C:!uqk8StdioSimBstderr_fprintf_sim!ufa5!t$$<pieces_usageK!xpq1!togB!to&cannot_open!tur2!tugA!tu&read_error!ttr3!yjvA!yj'write!yi$46Stdlib5Lists4List6concat!vDg:!vD&oom!v=r4!tmg>!tm&too_big!tqr5!tqg@!tq&short_hd!y}s6!}jpfg_overru!}js7".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.   (* [comment removed for export] *)
 Import ListNotations.
 Import ITree.Exc.
@@ -435,7 +437,8 @@ Proof. intros s. unfold stderr_fwrite. apply fsimeq_if; intros _; [apply stdio_w
 
 (* [comment removed for export] *)
 Lemma s_diag_sim : forall d, fsimeq R (s_diag d) (s_diag d) (fun _ => R).
-Proof. intros d. destruct d; cbn [s_diag]; first [apply stderr_fprintf_sim | apply stderr_fwrite_sim]. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_EquivShared ()) [] "##10p%1p'2g0000S10Q10g001@S11p,2St!s''d0!s'&5stepGg002QS12p,1Rg0031S13!sQ$f0O2S14Q14Q!sD%pB0000O:f0g004=S15g004]S16O1g005;S17g006af0O1O1Q!tFA!s{&Q!t<&g0082!s_$2S18Q18!tC2ei205argv0pB0120f0O1Q15Q16O1Q!tF$9B!tFZ:Y!tF'9Q19!tF514path!tE$1!tE5;i!tEZ=?!tE':Q1:!tE3!t=,g00>OS1;g00@4S1<Q16g00@OO2!tCVA^O2S1=Q1=!t?3!uD%Bn!s{VDAO2S1>Q1>!s{5;Q!u$'EQ!u$XFfO2S1?Q1?!t'?H6!t'XIMO2S1@Q1@!xe521dn0112200071012010121!s'$0!s#&!wl$2o").
+Qed.
 
 Lemma s_emit_sim : forall v, fsimeq R (s_emit get_so set_so v) (s_emit get_so set_so v) (fun _ => R).
 Proof. intros v. unfold s_emit. apply stdout_vprintf_sim. Qed.

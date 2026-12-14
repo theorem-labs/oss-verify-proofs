@@ -37,7 +37,7 @@ Ltac enum_cases x lo hi :=
   let rec go k := (tryif (assert (x = k) by lia) then subst x else (assert (k + 1 <= x) by lia; go (k + 1))) in
   go lo.
 
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.

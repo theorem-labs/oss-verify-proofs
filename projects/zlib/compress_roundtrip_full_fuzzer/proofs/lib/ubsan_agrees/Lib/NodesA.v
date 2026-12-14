@@ -4,7 +4,7 @@ From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType Fs State Monad Specs Run.
 From LinuxProcessSemantics.LinuxProcessSem.Sys Require Import Uapi.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.AS Require Import CatSim ExitSim ShapeAlg AsanAcct AsanAcctShape.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.AS.CatSim asan_agrees.AS.ExitSim ubsan_agrees.AS.ShapeAlg ubsan_agrees.AS.AsanAcct ubsan_agrees.AS.AsanAcctShape.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Lib Require Import PropExec MState Mem Exec ITree Nodes Decode RzCPS.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.FO Require Import FOCore FOStep.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.

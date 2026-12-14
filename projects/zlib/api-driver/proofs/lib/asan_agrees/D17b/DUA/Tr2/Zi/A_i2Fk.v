@@ -18,6 +18,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Sp Require Im
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zd Require A_dkitF.   (* amsR, shz0_transport, win_nshzG, .. (qualified) *)
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DUA.Tr2.Zi Require Import A_updwinF A_iendF A_iinitF A_rkKitA A_iinitStmt A_irStmt A_ir2Stmt A_ir2F A_i2Stmt.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.DUA.Sp Require Import FpKitA.   (* LAST: the footprint kit *)
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_A_i2Fk () := KReplay.lz_vm "##<gI45stdpp9bitvector;definitions2bv00K47Corelib7Numbers7BinNums1N02!sD=8positive!sKI3I!sK+4Init9Datatypes6option00I!tX=Z!sD/!sf24list!sF45Logic2eq!s`>3nat00C!tg<lengthK!se@2!sEA1C99OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees3Lib4Step8rw_cellsC:!skT4D17b3DUA5DAImg5psegsK!vbA2I!t{Y5Cells4cell00K!sje5!tvB1C56Stdlib6ZArith6BinInt1Z3add!{7>Z02!x\23Nat;of_num_uint!tH26!sh%4uint01!sC27Decimal!sD%9!sD@3!sD@8!sD@:!sD@1!uH,5Lists7ListDef6repeatC!~a@7Z_to_bv!vS@1I4ELinuxProcessSemantics?!s<2<MemImageType7Segmen!}Q;3and!}3>3app!xU<6of_natC!z%_:!|h$_size!snV6Common;Startup_kit<!}d'_appK!ui<!~p[7InitMem?!t5+recastC<!~z]3Tr22Zi6A_i2Fk;ai2_pieces!wy94True00C4!w]&!z-%4List=!z'%_!#617!sd/1!w{`8!up%wfC!t078eq_ind_r!tN82eq01!u279app_nil_r!tj`;!tj%bytes".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -66,14 +68,7 @@ Lemma i2_zpieces : forall (m : mem) S (b8 : list byte), length b8 = 8%nat ->
   rw_cells psegs m S [CB 8 b8] -> rw_cells psegs m (S + 8) [CB 7168 (repeat (Z_to_bv 8 0) 7168)] ->
   rw_cells psegs m S (ai2_pieces0 b8).
 Proof.
-  intros m S b8 L H0 H1.
-  assert (J : rw_cells psegs m S ([CB 8 b8] ++ [CB 7168 (repeat (Z_to_bv 8 0) 7168)])).
-  { apply Startup_kit.rw_cells_app. split; [exact H0| exact H1]. }
-  eapply InitMem.rw_cells_recast; [exact J| | |].
-  - unfold ai2_pieces0, ai2_z. cbn [cells_wf cell_wf].
-    repeat (split; [first [exact L | apply repeat_length]|]). exact I.
-  - unfold ai2_pieces0, ai2_z. cbn [cells_bytes cbytes app]. rewrite !app_nil_r. f_equal.
-  - reflexivity.
+  ltac2:(KReplay.run1z (kr_t_A_i2Fk ()) [] "#%8jp%1p%2p'2g0000S10g000SS11g0011S12Q!s%1g001VO1O1O1S13!s/%O1O1g002;Q10Q11Q13O1S14O1S15O1pB1!t$$6g002]S17g003;S18Q15O1S19g003[S1:g0045S1;g004TS1<Q15f0O2g0054S1=Q!s%7g005S!tR'S1>!s1,?O3g0062S1@g0077S1Af3f2g008?S1Bg008_S1Cg009cS1DQ1?f1!t;$:gS1EQ1CO1O3O4Q1@Q1Af4g00;GS1Ff3g00;d!uZ$O2Q1BQ1CQ1Dg00<Bg00<ag00=>g00=\g00>:g00>Xg00?6!vJ,O1S1Gg00?TS1HQ15g00@3Q14g00@YO2S1IQ1GO3S1JO2Q!tZ+S1KO4Q18g00A7S1LO1Q16Q17Q18!sH$!s-'g00B6S1MQ1@f4!ui&BQS1NQ1Cf1f0!uL%!sE$5!sG%!u\$f5f4Q!uV&BnS1Og00CNS1Pf2!u&$2f1O4O2S1Q!x?%Q!t0-f1!si%4f3Q1Ff2Q1OQ1Pf!uc%2f0O4O2!t>+Q!tX%2f!v~$!y4'RQ1QQ1@f6!tV%!sI$3f2!sI,g00DV!t='f0O5f0n20010!s#$12!s-%0i203cs2pB0120i213cs1!s3$1i221A!s1$2i231m!s1$3i244segs!s4$4!vb$!vx<Q1RpB1120!s+$1!s+$2!s+$3!s+$4f0Q1Af6f5!y-+Q1?f!vT$S!x7/TQ1Kg00EiS1U!yw&!s[$T!z-+6Q1Ff5!vf%Q1T!vg%Q1KO4!w4%O6i251HpB2125!sZ&!vW+!tL03!yZ/Q1KO3O4g00FD!tD+!sY%T!sB$S1Vg00GSS1Wf4O1f0Q1UQ1:Q1;Q!}G%!x8$?O3!xm$!s>,Q!{/$Q1IQ1>O3S1XO2!s0&Y!sP$!s+5!sb8=!s%~1=Q1?!};/!}?%Z!s93!s$CS1[O3S1\O2Q!s0%]!uR~!uRN!s%k[!uyE!s$qS1^O3S1_O2Q!s0%`!vc~!vc~!vc/!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%'^!#:MD!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$3S1a!sKE!s$~!tQ$bO3S1cO2Q!s0%d!#FN<aO3S1eO2!s0&f!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!#Fx~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%pb!#u#D!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$aS1gO3S1hO2Q!s0%iQ1MQ!s+&!$OA7ZO3S1jO2!s0&kg00HiS1lO2S1mO2S1nO2S1oO2S1pO2S1qO2S1rO2S1sO2S1tO2S1uO2S1vO2S1wO2S1xO2f3Q1UQ1YQ1xg00IES1y!$wI/z!sE'wQ!s2,v!s2-u!s2']Q1tQ!sd,[O!t$+s!sU-r!s2'`Q1q!sU-^!sU&dQ1p!s=-b!s=&fQ1o!s=-a!s=&iQ1n!s=-!vg${!s@'mQ!s2&kQ1l!sL-ZO3g00IgO4!s$=g00JCS1|!${k&S!${t,>Q1XO2S1}!s:'!s/>DQ1[Q!$xT$!sI>^Q!$u-$!s7+bQ!$Uo$!s7+aQ!$UV$!s7+gQ1hO2S1~!s:'~!sC-ZQ!y?%!%,w'!s$<S20O1eQ1|Q!$}a$O1eg00KIS21Q19Q1j!s+$:!s+$NQ15!$~H%5Q1X!s/F\!sA=_!s/'c!s/'e!s/'h!s/+f0!u0=!t^3J!ue$5O1S22O3S2!sK$i261lpB0126Q!uH&J!uH~!uHEQ1j!uIE!um%!u,%g00KgS24!t~,4Q1JO3O2Q23g00LAS25!uw%O2O6!t7'jQ22O3Q!sA&j!sA%:Q19g00L_S26Q20O1Q26Q1VO1S27O3e!v4&26!xz+Q!s>%24Q1;Q1P!sR$O2O9i271JpB2127i282H!%/b$8i292H0!s2$9i2:1L!s1$:i2;2b8!s2$;i2<1S!s1$<!%0$$o").
 Qed.
 
 (**                   (round m50: this text ran into the box's 1200 s limit; 650 s in the twin): the state's cells as

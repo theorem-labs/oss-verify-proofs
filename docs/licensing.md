@@ -110,11 +110,10 @@ every component compiled into its binaries, copied verbatim, as
 `projects/<project>/bin/LICENSES/`. Each proof's build record also lists these
 components with their licence texts. No `harness.yaml` records the combined
 licence of its binaries yet (`licence: NOASSERTION`).
-The licence texts of the build image's libraries whose source is not in the
-release's `sysroot-src.tar.zst` are in
-[tools/enroll/image-library-texts/](../tools/enroll/image-library-texts/): copies,
-byte for byte, of the upstream licence files, each under its own licence;
-its `PROVENANCE.tsv` names the source and the SHA-256 of each file.
+The upstream licence file of each library of the build image whose source is
+not in the release's `sysroot-src.tar.zst` is copied, byte for byte, into the
+build record of each fuzz target that needs it, from the upstream source that
+the record names. Each copy is under its own licence.
 
 The same holds for the classifiers and the originals a harness publishes
 (harness.yaml `classifiers`, `originals`; [facts.md](facts.md#classifiers)).
@@ -174,6 +173,18 @@ lists as `included` and that are not held (`pack_bin`). Each component has its
 own folder, as in Buildroot (`legal-info/licenses/<package>/`) and in Yocto
 (`deploy/licenses/<recipe>/`). As in both, each component is declared, here in
 the build record of each harness, and is not read from the link.
+
+## Source captured as test data
+
+The tests of the OSS Verify stream's tools keep some files of other
+repositories as test data under `dev/stream/`: for example, libreac's source
+files and its `LICENSE` that the test of the join of source lines reads, in
+`dev/stream/tests/data/captured/join/`. Each such file keeps its upstream
+licence and its bytes. A `-cmd.txt` file beside it names the repository it
+came from, the commit, its path there, its git blob id and its licence. No
+release carries these files: `oft release-tree` removes `dev/stream/` whole
+before a release is cut (`INTERNAL` in
+[tools/oft/release_tree.py](../tools/oft/release_tree.py)).
 
 ## Copyleft binaries
 

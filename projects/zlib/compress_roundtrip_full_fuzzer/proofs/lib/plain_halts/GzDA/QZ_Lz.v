@@ -9,11 +9,11 @@
     match, which the kit's DX ([dx_slow]) bounds by the lookahead plus one. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe FillWinModel FlushBlockModel RefDeflateRel RefDeflFastM RefDeflFast6 RefDeflSlow2 RefDeflSlow3
-  RefDeflSlow6 RefDeflSafeF RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4 RefDeflSafeI6 RefDeflSafeL1 RefDeflSafeL2
-  RefDeflSafeL5 RefDeflSafeLF.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import Br_qzd QZ_Arm AI_Gen AI_Lf AI_Lv AI_Sg.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.FillWinModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflFastM asan_agrees.Z.RefDeflFast6 asan_agrees.Z.RefDeflSlow2 asan_agrees.Z.RefDeflSlow3
+  asan_agrees.Z.RefDeflSlow6 asan_agrees.Z.RefDeflSafeF asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI4 plain_halts.Z.RefDeflSafeI6 asan_agrees.Z.RefDeflSafeL1 asan_agrees.Z.RefDeflSafeL2
+  asan_agrees.Z.RefDeflSafeL5 asan_agrees.Z.RefDeflSafeLF.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.GzDA.Br_qzd plain_halts.GzDA.QZ_Arm asan_agrees.GzDA.AI_Gen plain_halts.GzDA.AI_Lf plain_halts.GzDA.AI_Lv asan_agrees.GzDA.AI_Sg.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

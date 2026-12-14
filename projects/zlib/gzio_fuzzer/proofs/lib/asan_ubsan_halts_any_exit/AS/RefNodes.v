@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3: the mmap grant guard is Linux's placement (linux_place_is), munmap uses the model's mmap_fixed_destroyed_next, brk grants are page ranges, and the mmap and mprotect lemmas take the placement-decline and vDSO-range premises; taken in part from projects/simdjson/fuzz_ondemand/proofs/lib/AS/RefNodes.v, 72 lines within its lines 10-687. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/simdjson/fuzz_dump/proofs/lib/AS/RefNodes.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 19 of its 381 lines of code are new or changed and 591 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 2 tactic proofs replaced by replay proofs (KReplay) that rebuild the same proof terms; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From Stdlib Require Import FunctionalExtensionality.
@@ -19,6 +20,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require 
   ShapeAlg Nodes StoreOk AgentLib AgentNodes SpecConsts.
 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.AS Require Import LiaFastAS.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_RefNodes () := KReplay.lz_vm "##V6C4ELinuxProcessSemantics5Riscv7Prelude5bvmapK47Corelib7Numbers7BinNums1N02!sD=8positive01!sKG!spH3I45stdpp9bitvector;definitions2bv00I!sn+4Init9Datatypes6option00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit2AS8AllocSim?apply_zeros_one!tN25Logic2eq00!w<;?!s<23Run;!s|-K!uH;4list02!uh<4prod00K!sFA1!t-B1!vNh7MmapSim5zfill!v%O<!v%%unmapsC!v|78eq_ind_r!v$=bool!v$?!sF$2I!teJ>!|6$!sE+=machine_state00K!smh1C!smY7ms_regs!{MiPropExec7fp!s|m:AgentNodes>asanreflect_fxK!}tC1!sHD2!uoq6fp_csr!#61H9bvmap_setK!#4XC!#5m=1Z!#5f-!{P-4Tru!y0N5State7eff_retK!s\P=SyscallEffect01I!#3+@0I!tbQMemCopy!#7V=3nat!#63L!{k28ms_f!zn$!sfY9ms_pc_val!sgZ>ms_svc_pending!~&`sv!se^f!z{>!seB6ms_mem!sd^rom!#89Uwrites!s_Vcopi!s_M!zH%:eff!#9S'!s_O9eff!#=7$!t?V!tx\!v:'!#3d>6bv_add!sKA7Z_to_bv!#6+p4mkst!syiRef!#8p6!#8+qregupd!s{r!wE$iK!#D8:1!t=rb_npc4!#:@H6bv_eqb!#9r?!tnr:!tA%_neqI!tE=N!#8Y3!vO%3and!sA/!t~60!{PA;bv_unsigne!{zB5!tx$!#E:76!#E:$!tq85False!u6:!#=I$0!s{89!s_$_ind!sE83not!#5\N@advance_past_svc!#6AUeffect!#Clr5epen!wCB4BvWfC46Stdlib!ux%HFunctionalExtens!s1$ityIf!s?+_e!s@0!#Kto6un!#Ku$!#A2:andbC5!u&&6ZArith6BinInt1Z3le!sC?t!sC>add!tC<3orb!vF+4Bool!s'$;orb_f!yg$r!ve-ists4List7existsb!s~=fst!sC=snd".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Local Ltac Z.euclidean_division_equations_cleanup ::= zify_cheap_cleanup.
 Local Ltac Zify.zify_internal_to_euclidean_division_equations ::= zify_fast_euclid.
@@ -72,33 +75,14 @@ Lemma adv_zeros1_epend : forall regs pc mem rom x8 r a n,
   advance_past_svc (apply_effect (epend regs pc mem rom x8) (mkEffectU r [] [(a, n)] [] [] []))
   = mkst (regupd regs 10 r) (v_addi pc 4) (zfill a n mem) rom.
 Proof.
-  intros. unfold epend.
-  assert (Hm : apply_zeros (apply_unmaps mem []) [(a, n)] = zfill a n mem).
-  { cbn [apply_unmaps]. unfold zfill. exact (apply_zeros_one mem a n). }
-  unfold apply_effect, advance_past_svc, RiscvSemantics.set_reg, ms_pc.
-  rewrite bv_eqb_neq by (intro Hc; apply bv_eq in Hc; cbv in Hc; discriminate).
-  cbv beta iota zeta.
-  cbn [ms_regs ms_pc_val ms_svc_pending ms_resv ms_mem ms_rom
-       eff_ret eff_writes eff_zeros eff_unmaps eff_copies apply_writes apply_copies].
-  unfold mkst, regupd. rewrite b_npc4, Hm. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefNodes ()) [] "##H4p%1p%2p'2g0000g000\S10g001:g001_S11g002DS12O1O1S13O1S14g002iS15Q10Q11!s%4!sR&6O1S17O1!s$%S18O1S19O2Q19Q19g003LQ!sj&!sL$S1:O1pB1000S1;Q1;!sO%!sU,nf5f1f0O3g005LS1<Q1;g005fS1=f5g006^S1>g007>S1?!s^%O2S1@g007^S1A!s9%!sj$4g008>S1BQ1@O1S1CO3S1DO2g008^S1Ef1f0f5O3S1FO3eQ!t:$Q1=g00:1S1Gf5Q1CO2Q1DO2Q1FO3S1HeQ1Hg00:jS1Ig00;HS1Jg00;hQ1JQ1<g00<HS1Kg00=OS1Lg00>VS1MQ1LQ1M!sJ$Kf0Q1Lf9g00?US1Ng00@kS1OO1f8g00BJS1PQ19f5O2S1Qg00BlQ19O1S1Rg00CNS1SQ!sT$7f6O8S1TQ!t5$DcS1UQ14!ve%ESS1VQ!x3$F6S1W!wy$3!wG%Xg00FTS1YO3S1Zg00G0S1[g00GfS1\f4Q1BQ!vx$g00HdQ1:O1O2O1S1]Q1>Q1@Q!w&+3f2O4Q!vu%^Q1CQ1Bg00IDS1_O1!sm/J<!sh%`O6S1aO1!v&$TO1O5g00J[S1b!s5$S1cg00K[S1d!s6$g00L\S1e!s3'MbS1f!s3'NaS1g!s]&hg00O`S1i!sC'P^S1j!t1%8n010!s#$20001S1kO1Q1bQ!s-%d!s-&e!s-&f!s-&g!s-$g00Q\S1lg00RUS1mQ1i!s>$S1nQ1=Q1GQ1ng00SNS1oQ1aO1!yr$TGS1p!s5,U?S1q!s5%3g00V8S1r!sD&Q1j!sv$O8S1s!te&s!tE$W1S1tQ18!tp$!s9&V!s6$WQ!}'%uO2S1vO3Q1R!s%$g!sN$!tp$!s-$j!s-$O8g00X<S1wg00YOS1xg00ZlS1yf9Q1Zf4!tb$\AS1zf8Q!s{%{Q1Ef3f2f7O3S1|f6O5O3i201bpB0120Q1I!xo$zf7!sX&}!s6$<Q1K!{O$!zF&!t-$f9O5S1~!uQ$LQ!s/0cf8Q1Q!u3$h!{4&20O1S21!s?,gQ!s9%2!w6%f7!}I&^O2S23!sZ%4O1f0!u},24O1Q!sB%!t8'NQ1xO1Q1{!sL'S!s7&|!sh%5O3!uQ-;Q1Ef2f1f6O3S26!s7$!uR+!u7-!tv-22f0!sq%7!t60gQ27O1!sB%Q2!ve$11o!t:$1g00]V!vQ63f8O5S28!u,,}!u,226f5O8O!v2'6!v2&!}S12f1!}S'29O2S2:f0O6Q!yl$f7Q1vO3S2;g00^0f7O1O6!u[,28!u[&!s/4f!td%OO1f7Q!#4V$4O2S2<!tm'OO1f!tl$S2=O1S2>f7Q!sD&gQ!s9%?!sG'@!sl$!sD,@O1Q2:!sB%AO1Q2;!ve-A!sC+Q1wQ1xQ1yf8!vM$O3Q1}!v2%5S2B!#7p&K!#6r&!s++!w&,Q1[Q1\f3Q1]Q29!#4h$Q!#4c$`O6S2C!#4Q$2=O1O5Q2>Q1d!s3$Q1e!s-&f!s-%2?Q1i!s9&j!sV%8S2D!~%%!s-%d!s-&e!s-&f!s-&g!s-&lQ!#3^$2DO1S2E!#3^%2EQ1oQ2C!#3+$p!s0+q!s0%3Q1r!s:+j!sb$O8S2F!tG&!s-$!#3E&!s4%!#30/!s9%i!s-&j!s-$O8Q2BO3S2GeQ2Geg00_E!vO$ZQ!#9A&`2S2HQ1YO3S2IO3g00`P!sI&2I!w;$5Q14O1!s7%O3S2Jg00aiS2KQ15f0O1Q15f1O1g00bG!sW%f2O1!#>/$!#<,$bbS2Lg00c@S2Mf3f2O2Q!s/$1O2O3!#>x%2NQ1<Q2LQ2M!{N$!sI$2f0O2!sm$Q15f3O1!sA$3S2O!s\%Q2O!s\,4f3!s\%4f2!t#,g00cj!~Y$0O3f1n20!#92&12!s-%0i222b2!}x$2i232b1!s2$3i241n!s1$4Q!ue3Q2NpB1122!s+$3!s+$4f0!vY+!}`%!ti&!s<%!tk$Q14Q2IO2!w1$dNQ2LQ1X!sL$Lp-0f0g00djS2Pg00eGQ2Pi251zn011250003!u3&!s'$i261e!tm$6Q1YQ2H!~k$!sa%cQ2Pf0O2i271HpB2127i282Hc!s2$8!s8%!sb$8g00fBQ2JO1eO4!#39&g00f[S2Qg00gXS2RQ2=Q2CO2O1!yh$ei292Hm!sm$!#8t&2QQ2Rg00hQf7f6f5!wV$5Q1\f2Q1]Q1D!}J3!st$!~W+7!zQ%Q1XQ1Yg00ig!s4%O2dO3f!xs$zf6Q1uO2Q1Ff4O5O3!ut%4i2:1a!s1$:i2;1r!s1$;i2<2x8!s2$<i2=3rom!s3$=i2>3me!s3%>i2?2pc!s2$?i2@4regs!s4$@o").
 Qed.
 
 Lemma adv_unmaps1_epend : forall regs pc mem rom x8 r a n,
   advance_past_svc (apply_effect (epend regs pc mem rom x8) (mkEffectU r [] [] [(a, n)] [] []))
   = mkst (regupd regs 10 r) (v_addi pc 4) (unfill a n mem) rom.
 Proof.
-  intros. unfold epend.
-  assert (Hm : apply_writes (apply_zeros (apply_unmaps mem [(a, n)]) []) [] = unfill a n mem).
-  { cbn [apply_writes apply_zeros].
-    apply functional_extensionality. intro x.
-    unfold apply_unmaps, zeros_cover, unfill. cbn [existsb fst snd].
-    rewrite orb_false_r. reflexivity. }
-  unfold apply_effect, advance_past_svc, RiscvSemantics.set_reg, ms_pc.
-  rewrite bv_eqb_neq by (intro Hc; apply bv_eq in Hc; cbv in Hc; discriminate).
-  cbv beta iota zeta.
-  cbn [ms_regs ms_pc_val ms_svc_pending ms_resv ms_mem ms_rom
-       eff_ret eff_writes eff_zeros eff_unmaps eff_copies apply_copies].
-  unfold mkst, regupd. rewrite b_npc4, Hm. reflexivity.
+  ltac2:(KReplay.run1z (kr_t_RefNodes ()) [] "##Mtp%1p%2p'2g0000g000\S10g001:g001_S11g002DS12O1O1S13O1S14g002iS15Q10Q11!s%4!sR&6O1S17O1!s$%S18O1S19O2Q19Q19g003LQ!sj&!sL$S1:O1S1;pB1000S1<Q1<!sR%!sX+jJ!s1$;g00:1S1=f5g006^S1>g007>S1?!sQ%O2S1@g007^S1A!s9%f1f0O4g008>S1BQ1@O1S1CO3S1DO2S1Eg00kLS1Ff1f0f5O3S1G!tB%:jS1Hg00;HS1Ig00l`S1Jg00m>S1Kg00c@S1LQ18f2O2S1MQ!s3%0O2S1NO2g00m[S1OQ1Ng00n8S1PQ!sK+1O2S1QO2O!sa$RQ!t-$5LS1SQ1;Q1IQ1;f0g00BlS1TQ!v=%Uf7f1O1n010!s#$20000!sR%Q1JQ1K!t&&3O2S1VQ1QO2Q1OQ1QQ1PQ1VQ1M!t>%Q!sp9O3i201bpB0120g00]VS1W!t\+Q1RQ1Uf6f0!s^3S1X!uc$nUQ1Rg00;hS1Y!s8$o2Q1RO1O6Q!uM-g00oQQ1@!s%$!u+,g00om!wv&0O!u9$Z!u93Z!sQ'10J!sQ/!s$%i211z!u4$1Q1>!t,$!xo'2f1O4Q!xb%[O3!u?:Q1XO3e!tz'=f6Q1[f0O3Q1Ff2f1!sY$4O3ei221x!t7$2O5!sU$<g00Q\S1\g005fS1]Q1EQ1CO2Q1BQ!zX$g00Hd!x6$O2O1S1^O2Q1GO3S1_eQ1_Q1H!v<$Y!s+$Sg00<HS1`g00=OS1ag00>VS1bQ1aQ1b!sJ$`f0Q1af9g00?US1cg00@kS1dO1f8g00BJS1eQ19f5O2S1fQ1TQ19O1S1gg00CNS1hQ!sR$7f6O8S1iQ!t3$DcS1jQ14!u#%ESS1kQ!~R$F6S1l!~@$3!}f%mg00FTS1nO3S1og00G0S1pg00GfS1qf4Q1^Q1C!wN33f2!wN+rQ1Bg00IDS1sO1!vG/J<!vB%tO6S1uO1!ui$iO1O5g00J[S1v!s5$S1wg00K[S1x!s6$g00L\S1y!s3'MbS1z!s3'NaS1{!s]&|g00O`S1}!sC'P^S1~!t1%8!y%01S20O1Q1vQ!s-%x!s-&y!s-&z!s-&{!s-&\g00RUS21Q1}!s9$S22Q1]Q1=Q22g00SNS23Q1uO1!|-$TGS24!s5,U?S25!s5%3g00V8S26!sD&Q1~!sv$O8S27!t`&7!u2$W1S28Q18!tk$!s9&V!s6$lQ16O1S29O2S2:O3Q1g!s%${!sN$!tp$!s-$~!s-$O8g00X<S2;g00YOS2<g00ZlS2=f9Q1of4!tb$\AS2>f8Q!s{%?Q1Ff3f2f7O3S2@f6O5O3!#3F$!{7$9Q2>f7!sS&!xr%SQ1`!{+$!y}&!t%$f9O5S2BQ1vQ1aQ!s/0wf8Q1f!u-$|!zk&2CO1S2D!s?,{Q!s9%EQ1\!w4%f7Q1rO2!}9&^O2S2F!sb%GO1f0!v$-GO1Q!sB%!t@'cQ2<O1Q2?!sL'h!s7&@!sh%H!uY0<!~{+O3S2I!s7$!uZ'!u?/!t~-2Ef0!sq%J!t60{Q2JO1!sB%Q2HO3i231o!t:$3Q1W!vW63f8O5S2K!u',A!u'3If5O8O2!v8,6Q1[!v81Lf0O6Q!y[$f7Q2:O3S2Mg00^0f7!#7c'!uG%K!uG'!s/3f8Q1c!#3X%Q!#4#$4O2S2N!t[&!s@$6f5O8S2OO1S2Pf7Q!sD&{Q!s9%Q!sG'R!sl$!sD,RO1Q2L!sB%SO1Q2M!vQ-S!sC+Q2;Q2<Q2=f8!v;$O3Q2A!ux%5S2T!#8%&`!#6C&!s++!vp,Q1pQ1qf3!#4l&[Q1BQ!#4M$tO6S2U!#4;$2OO1O5Q2P!}'$O!~p&O!~p&OO1Q2Q!|n$O!|n&O!}p%V!}p&V!#3R%V!s`&V!s`&V!#3R%!s-$\Q!#3M%VO1S2W!#3M&WQ23Q2U!~s$24!s0+5!s0%3Q26!s:'1~!sb$O8S2X!tG&XO1Q!#34+!s4$!~w1X!~w&X!u/&XO1O8Q2TO3S2YeQ2Yeg00_E!vO$oQ!#8l&`2S2ZQ1nO3S2[O3g00`P!sI&2[!w;$5Q14O1!s7%O3S2\g00aiS2]Q15f0O1Q15f1O1g00bG!sW%f2O1f1!#<m$Sg00bbS2^Q1Lf3f2O2!s/%1O2O3!#Db%2_Q1SQ!sI%2f!uv$Lf2f0O2!sh$Q15f3O1!sA$3S2`!s\%Q2`!s\,4f3!s\%4f2!t#,g00cj!~@$0O3f1n20!#8o&12!s-%0i242b2!}_$4i252b1!s2$5i261n!s1$6Q!u`3Q2_pB1124!s+$5!s+$6f0!vT+!#@?$!ti&!s<%!tk$Q14Q2[O2!w+$dN!sF$mQ2^Q2^p-0f0g00djS2ag00eGQ2an011210003!u-&!s'$i271e!th$7Q1nQ2Z!~a%!s\$cQ2af0O2i281HpB2128i292Hc!s2$9!s8%!sb$9g00fBQ2\O1eO4!#3/&g00f[S2bg00gXS2cQ2OQ2UO2O1!y^$ei2:2Hm!sm$:!}G&2bQ2cg00hQf7f6f5!wQ$5Q1qf2!}@'D!}@0!st%!~M'7!zG%Q1mQ1ng00ig!s4%O2dO3f2O3Q2>f6Q29O2Q1Gf4O5O3!ut%6i2;1a!s1$;i2<1r!s1$<i2=2x!uZ%=i2>3rom!s3$>i2?3me!s3%?i2@2pc!s2$@i2A4regs!s4$Ao").
 Qed.
 
 Lemma brk_r_ok_grow_cases : forall m req r,

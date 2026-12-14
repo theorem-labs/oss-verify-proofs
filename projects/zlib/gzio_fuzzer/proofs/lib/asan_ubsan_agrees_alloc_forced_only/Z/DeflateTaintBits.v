@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateTaintBits.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -16,6 +17,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import Deflate.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import FlushBlockModel.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintRel.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateTaintBits () := KReplay.lz_vm "##GJI47Corelib7Numbers7BinNums1Z00!sD,4Init9Datatypes4bool00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state!t9s?!t9&TaintRel3REL00C!t2p@!t2/Bits<rel_bi_valid!vy25Logic2eq!tTs!vs0;ds!tO+!uc~Bits:!uc&buf!uG~9!uG%bufC!vn78eq_ind_rC56Stdlib6ZArith6BinInt1Z3eqbK!{j?2!sD=8positive!sKI3!tS=add!vC~:ds_pending!tQ=leb!y$~Bits2Bx!t0q5Trees8bi_flush!v`~<set!|Gz!wp1!t6&!|Ct!vI%9put_short!{Y@1!uX~8put_byte!zH<6shift!}h>su!zhr!#8[2@rel_!x`}!t=3>!t=-!xgt!}<4=!xr+_rel!#6476!#64$!tW~BitsA!tW,!#4K&!#<m~ts<!z9'!uo$!t:~its@!t:+!uR~!uR-?!yR%_!|l+!x&~itsA!|$'!t?~!t?0;rel_Bx_sam!t9~!t9$@!#9F&!x%'".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.
@@ -137,12 +140,7 @@ Lemma bi_flush_rel W C B bnd ms pm s1 s2 :
   REL W C B bnd ms pm s1 s2 ->
   REL W C (Bx B (ds_pending s1) (ds_pending (bi_flush s1))) bnd ms pm (bi_flush s1) (bi_flush s2).
 Proof.
-  intros R. pose proof (rel_bi_valid _ _ _ _ _ _ _ _ R) as Ev. pose proof (rel_bi_buf _ _ _ _ _ _ _ _ R) as Eb.
-  rewrite bi_flush_pending. unfold bi_flush. rewrite Ev, Eb.
-  destruct (Z.eqb (ds_bi_valid s1) 16); [|destruct (Z.leb 8 (ds_bi_valid s1))]; bnorm; rewrite ?Ev, ?Eb.
-  - apply rel_set_bi_valid. apply rel_set_bi_buf. pose proof (put_short_rel _ _ _ _ _ _ _ _ (ds_bi_buf s1) R) as R1. rewrite put_short_pending in R1. exact R1.
-  - apply rel_set_bi_valid. apply rel_set_bi_buf. pose proof (put_byte_rel _ _ _ _ _ _ _ _ (ds_bi_buf s1) R) as R1. rewrite put_byte_pending in R1. exact R1.
-  - apply rel_Bx_same. exact R.
+  ltac2:(KReplay.run1z (kr_t_DeflateTaintBits ()) [] "##Prp%1p%2p'2g0000S10p-0pB1000Q!s2=g000NS11Q11g000nS12Q12g002YS13f7f6f5f4f3f2f1f0O8g004=f8!s?49g005iS14!sz%6CS15f1O1Q15f2O1O3g007jf9!sa3O9Q!sZ'9TS16f2O1Q16f3!sZ&;9S17Q10Q11!sL%;WS18Q15f4O1g00<4S19g00<RS1:Q!s%'g00=7S1;O1O1O1S1<!s,%=O2S1>g00=\S1?g00>9S1@f4O1Q19!s`$!sX$S1AO2!t?+?_S1B!sF$<O1S1C!tJ&O2Q1?Q!sd-;!s:%!s7$n010!s#$20000!s41S1D!uF$3f;f:g00@<S1Ef9Q1@f5O1f0O3!vB%g00A^S1Ff5O1Q1F!tB$8i201zpB0120Q!v6&!t\$!sx,Q!ss-!u:%Q!vN%!s6$!ux$G!u0&!s8$AO2S1H!sP'BQ!uW%5O1O2S1I!sP/!uZ/5!uZAO3S1J!u=%!t$$2Q1Gg00C;S1Kg00DcS1Lg00FIS1Mf5Q16!t?'Ng00GgS1OO2S1PQ!s-%Q!sj'IQ1KQ!s`$HES1R!s`0Sg00IiS1TQ16Q1SO1Q1CO2O2S1Ug00JIS1VQ15Q1U!s@+f5!u'-1!u921S1W!tE'8f0!vX$!tL%Q1Mf4Q16!xs'O!s'+!sT%BQ1Cf0!sT,R!sT-S1XQ!tp&X!tp-YQ!tk&Y!tk,4!tk?O8!xr16!xr3!wC+!u;+G!u4-!tm%!u/3I!u$-f0O2S1Z!t{'Z!t{-[!t{'[!t{90!t{=>!t9$1Q13f<f;Q1Ef:Q1@f6!zh'f0!z-&6!zX+\!zX36!vf%]!sP/!zX'S1^!s:&!z[A!#45$!un%f0!v7,6Q16!t/'_!v?5]!v?,!sP/`!vD'`O1S1a!vG+b!vG'b!v\-cf6!xG?!tb55!t8-d!tb@!sP/e!tb'eO1S1f!tM+g!tb'g!tb-h!{pAO8f0g00JfS1i!#3h4HO3S1j!z,'P!|//!}P&k!}}&lQ1Og00LUS1m!sn%!s]+NQ!sL$g00NBf;f:!#8v-!sp&f3O:!#597@Q1NO1!#64&!sr%O8g00OoS1n!yR$@Q1_!|-+=f<Q1Ef;Q1@f7!#6o%!t?$Q1Mf7Q16f7!~7%!x~&!s4$!{&'f0Q1\g00PK!xq-O6!{88\!z#,_Q1dO8f0i212R1pB212!s+&O:!uM-!v-+Q!xD$l!vW$O8S1oeQ!s&0I!|W,!uE2!|W27!|,1p!s:&!{w4!uw&!z;1R!v,-S1q!yi'q!yQ-r!yf'r!~k,7!yc1!s|5!vu,S1s!s|'s!s|-t!s|'t!s|,!|E2O8f!#;H,6!xL;Q1pO3S1u!uW'KQ!u%$f0!s}$S1v!#7N%!t@+!tU,!#6b2!#<0%!t4,!s{3Q15!tA%!t$$w!t$,v!ss56!u%3!ss/LQ!w3$!ts+xO2Q!sv/V!ui+!sE$y!t,75!t,D!wK&!ud&!t/$S1z!sH'sQ1xO2S1{Q!t-75!u5<!sg/T!u^+!tv$|O2!v&R!ss%{!tj$!s\,i!|y5^O3S1}!||'LQ1`Q1|O2S1~!s4$e!s4$Q1yQ1m!sc%!sR+`!sD%g00R<f<!#4&0!ti&f4!}Y%!tD4@Q1`O1!~D,`Q1eO8Q!#3{+q!uN+>f=Q1Ef<Q1@f8!#3{%!t:$Q1Rf8Q16f8!#3{$!}&&8!#3{2pg00Sh!}G-!#3{$!vN1qQ1sO8f0!#3g4!#6A$!s[$5!#6L%!#4c+!v'+KQ1~!x^$!x3'!#9=%!yd%!y>&V!{q+!|5&S20eQ20eQ1fg00UXS21!#:&,O6Q1aQ21!#6-15Q1eO1g00WGS22!sV25!vw$Q22!#6c8!t~+cQ1hO8S23eQ23eg00Y8!x25@!x2A!t+$3!sW,O8S24eQ!s&-i221bn011220102010!vy%2!s:7Q!#L&$f0!w1%3O1f1!u1%!x[$Ef8Q!#JR&DO!#Mv%!#IT%Q1Ff3O1O8e!yS$!#Ih$1g00Zc!s1$6i232Eb!t6$3i242Ev!s2$4i251R!yA$5i262s2!s2$6i272s1!s2$7i282pm!s2$8i292ms!s2$9i2:3bnd!s3$:i2;1B!s1$;i2<1C!s1$<i2=1W!s1$=o").
 Qed.
 
 Lemma bi_windup_pending s :

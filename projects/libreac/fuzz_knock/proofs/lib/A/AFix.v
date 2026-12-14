@@ -2,7 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to rc.2's binaries and LPS 2afba80c; the theorem statements are restated in the form rc.2 states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/A/AFix.v, with its module paths changed and its addresses moved to libreac/fuzz_knock's ASan build; AB1v's tfibsegs is A/AWalkFw0.v's; the image start and image top of CZONE and abs_cell_ok are now cited from lib/Reusable/YImgTop.v instead of written as numbers. *)
-(* Modified by Theorem Labs, 2026-10: kernel rev5 (knock maps the StackDepot blocks at the first Put): CZONE_untouched states the NB / SB conjuncts with KnBlockExt.nb_ext / sb_ext, depot_mem_ok_agree / depot_at0 take st_depot S <> [], WR_owned owns the NB / SB extents through core_extents, and D1W_ok / DPOST3 are the approved DPOST text v4.1 over a Theorem Labs lane's AD3j.tfib_depot_put_any_spec (put_effect; as_const_g2 INTERIM). *)
+(* Modified by Theorem Labs, 2026-10: kernel (knock maps the StackDepot blocks at the first Put): CZONE_untouched states the NB / SB conjuncts with KnBlockExt.nb_ext / sb_ext, depot_mem_ok_agree / depot_at0 take st_depot S <> [], WR_owned owns the NB / SB extents through core_extents, and D1W_ok / DPOST3 are the approved DPOST text v4.1 over a Theorem Labs lane's AD3j.tfib_depot_put_any_spec (put_effect; as_const_g2 INTERIM). *)
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YZ00.
 From OSSVerify.Proofs.libreac.fuzz_knock.lib.Reusable Require YImgTop.
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -404,7 +404,7 @@ destruct Hr as [<-|[<-|[<-|[<-|[<-|[]]]]]].
 1-3: apply (proj1 (Forall_forall _ _) (am_junk B ly S rd0 HARm)); unfold ajunk; right; right; do 6 (apply in_or_app; right); apply in_or_app; left; cbn; tauto.
 all: apply (proj1 (Forall_forall _ _) AR0); do 3 (apply in_or_app; right); cbn; tauto.
 Qed.
-(* INTERIM (porter ruling 2026-10-29; a Theorem Labs lane's AD3j names): as_const without its allocated_ row (as_store B +
+(* INTERIM (since 2026-10-29; in AD3j's names): as_const without its allocated_ row (as_store B +
    ss_alloc), which the first Put makes kStoreBlockSize. The row has width 0 already (AF0m.v:127); not swapped to as_const by name. Satisfiable: the
    filter of as_const B ly by c_at c <> that address. *)
 Variable as_const_g2 : asyms -> alayout -> list acell.
@@ -433,7 +433,7 @@ bv_unsigned (getr regs 2) = sp0 - 2272 ->
 (forall i, (i < length tr)%nat -> val_mem tfibsegs (mrestrict (w_H W) mem) (sp0 - IFRAME + 16 + 8 * Z.of_nat i) 8 (nth i tr 0)) ->
 (forall a, sp0 - ASTACK <= a < sp0 -> apresent (w_H W) mem a) ->
 (forall x : word, ~ WIN false (bv_unsigned x) -> mem x = mem0 x) ->
-(* INTERIM (ruling): discharged from AR by first_put_pre_of_AR (AFix.v:756), as AFj2 does; it does not
+(* INTERIM: discharged from AR by first_put_pre_of_AR (AFix.v:756), as AFj2 does; it does not
    reach AF0w's final statement. Amendment 9 changes depot_first_put_pre's body only, not this text. *)
 (st_depot S = [] -> depot_first_put_pre depot_ok B W ly S mem md tr) ->
 SRr tfibsegs W (mkCfg (mkst regs (Z_to_bv 64 A_StackDepotPut) mem (seg_rom tfibsegs)) md)

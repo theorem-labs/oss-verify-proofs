@@ -13,9 +13,9 @@ From Stdlib Require Import ZArith List Lia Bool.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DMatch Require Import DMatchDefsG MChainW MFill1 MFill2 MFill3 MFill4 MLm2 MLm3 MFast1 MFast2 MFast3 MFast4 MFast5 MFast6 MFast7 MLazy1 MLazy2 MLazy3 MLazy4 MLazy5 MLazy6 MHuff MRle DMatchIface.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DEmit Require Import DEmitDefsG DEmitDefsG2 DEmitIfaceG BrTopDefs.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelCallC.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Trees DeflateLz DeflateBlk DeflateOverlay
-  RefDeflStored5 RefDeflStored6.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.DeflateOverlay
+  asan_agrees.Z.RefDeflStored5 asan_agrees.Z.RefDeflStored6.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrFlush IRelCall IRelCallE
   IRelCallL0.
@@ -158,7 +158,7 @@ Qed.
 (** After the last block: the queue inside the buffer, no bits, the output counts kept. *)
 (** After the last block: the queue inside the buffer, no bits, the output counts kept. *)
 Theorem post5_final_w : forall w m s t pre_out pre_in flush, (sti_g w m) s t pre_out pre_in ->
-  let s' := fst (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflStored6.st_final s flush) in
+  let s' := fst (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflStored6.st_final s flush) in
   0 <= DS.ds_bi_valid s' <= 7
   /\ 0 <= DS.ds_pending_out s' /\ 0 <= DS.ds_pending s'
   /\ DS.ds_pending_out s' + DS.ds_pending s' <= arr_len (DS.ds_pending_buf s')
@@ -228,7 +228,7 @@ Proof.
   rewrite flush_sym_next. exact Q4.
 Qed.
 Theorem post5_final : forall s t pre_out pre_in flush, sti s t pre_out pre_in ->
-  let s' := fst (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.RefDeflStored6.st_final s flush) in
+  let s' := fst (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.RefDeflStored6.st_final s flush) in
   0 <= DS.ds_bi_valid s' <= 7
   /\ 0 <= DS.ds_pending_out s' /\ 0 <= DS.ds_pending s'
   /\ DS.ds_pending_out s' + DS.ds_pending s' <= arr_len (DS.ds_pending_buf s')

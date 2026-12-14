@@ -5,10 +5,10 @@
     lookahead 0, rle at MAX_MATCH or less), so a fill exit has the input used up. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe FillWinModel RefDeflateRel RefDeflSafeF RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeL2 RefDeflSafeL3
-  RefDeflSafeL4 RefDeflSafeI6.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import AI_Gen.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.FillWinModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeF asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeL2 asan_agrees.Z.RefDeflSafeL3
+  asan_agrees.Z.RefDeflSafeL4 plain_halts.Z.RefDeflSafeI6.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.GzDA.AI_Gen.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Local Open Scope Z_scope.

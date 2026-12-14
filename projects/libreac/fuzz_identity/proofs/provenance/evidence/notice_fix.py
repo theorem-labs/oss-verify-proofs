@@ -42,7 +42,7 @@ THE RULE
    Where a clause is written again, "lines" becomes "line" after the number 1, and "are" becomes "is" when its
    subject is 1.
  - <name> is "Rares Buhai" (an outside contributor's notice): the script does not change the line. It counts the
-   row as routed to the licence tool of record (fix/licence-of-record), next series, per the CI/CD lead 04:44Z.
+   row as routed to the licence tool of record (fix/licence-of-record), next series, per a Theorem agent session 04:44Z.
  - Any other <name>: the row is refused.
 
 So each new line is made from its row's columns, the measure of its categories in (i), the templates above, and the
@@ -109,7 +109,7 @@ WRONG = {"counts differ", "donor holds under half", "omits changes"}
 OURS = "Theorem Labs"
 CONTRIBUTOR = "Rares Buhai"
 CONTRIB_MARK = "Modified by " + CONTRIBUTOR
-ROUTE = "licence tool of record (fix/licence-of-record), next series, per the CI/CD lead 04:44Z"
+ROUTE = "licence tool of record (fix/licence-of-record), next series, per a Theorem agent session 04:44Z"
 NOTICE_LINE = re.compile(r"^\(\* Modified by (?P<who>[^,]+), (?P<date>[0-9-]+): (?P<body>.*) \*\)$")
 KNOWN_CATS = ("module paths", "addresses", "numbers")
 MEASURED = ("form", "donor", "read_at", "categories", "claimed_counts", "loc", "donor_loc", "matched",

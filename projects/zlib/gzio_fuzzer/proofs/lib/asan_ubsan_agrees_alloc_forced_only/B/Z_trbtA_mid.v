@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: copied from lib/asan_ubsan_halts_any_exit/B/Z_trbtA_mid.v of this fuzz target, with its module paths changed. *)
                                                   
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/gzio_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 (* reloc_lits: moved to the unpatched link (both) *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
@@ -20,6 +21,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_dview.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.B Require Import ZA_kit Z_dimgA ZA_trkit ZA_trrod ZA_tremit Z_trbtA_iface Z_trbtA13 Z_trbtA1 Z_trbtA3 Z_trbtA5 Z_trbtA2 Z_trbtA4 Z_trbtA7 Z_trbtA8 Z_trbtA9 Z_trbtA10 Z_trbtA11.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.A Require Import ZG_drep ZG_dkit.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_Z_trbtA_mid () := KReplay.lz_vm "##;oI47Corelib7Numbers7BinNums1Z00!sD,4Init5Logic3and00C56Stdlib6ZArith6BinInt1Z2leK!s{?1!s`>t!s`@2!sD=8positive!sKI1!sKG3C99OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only1B8ZA_trrod:zforall_ltC!v~19Datatypes4andb!vG<3leb!tkpZ6ZIface7arr_get!t'q<DeflateState?static_ltree_dl!u[>tbK!z>72eq01I!vX<bool00K!sFA1I!t$;0C4!t_&5Lists4List7!wx%!w;qP7Z_dview4zseq!tE+4Bool!s'$=andb_true_iff!vG<6leb_le!sF>tb_!|i/!v03list01I!tO'9micromega:ZM!s1';!s{%!uj$!~v4!sr30K!sr56VarMap1t02I!sD?!sb75Tauto8GFormula08!sh6=Ring!t}+7!sQ'!x=,!su35eKind!u@=uni!t\?4kind01!t|F4K!t|L!su77EnvRing5PExpr02!stD3Op205!spE1K!urA!sF=6option!tZK3!vCF5!wn<8B!sJ&C!z_@CZ!sT$Checker_sound!sXA=!sX0C!zS<4find".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -62,7 +65,8 @@ Proof.
 Qed.
 
 Lemma static_ltree_dl_range : forall n, 0 <= n < 288 -> 0 <= arr_get static_ltree_dl n < 16.
-Proof. intros n H. ztab_tac 288 (fun i => (0 <=? arr_get static_ltree_dl i) && (arr_get static_ltree_dl i <? 16)) H. lia. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_Z_trbtA_mid ()) [] "##<\p%1p'2g0000S10g000NS11g000iS12g001ES13f0O!s2$cS14f0g002?S15g002]S16Q!s%-g003B!s1,gS17O1O1S18O1!s$/S19O2!s{$4LQ!tG$5nS1:g006LS1;Q13g006iS1<!sD%8FS1=f0O3S1>!s]$:1S1?Q1>Q15!tK'!t1&S1@O2O2i201ipB0120S1AQ19g00:Ng00:hS1Bg00;HS1CO2S1Dg00;hS1EQ!s>$<BQ10Q1Ag00<^Q19O1O3Q1CO3df1f0O5Q!sO$Q1Af1O1!s?$!s5$BQ11!sA':!sP$2!sC&!s=&f!s6%S1F!s6&!sc%S1GO2pB1!wH$H!sT$G!sG&0!sG$O2!s},2f1!s}&S1I!s[%Q1I!t1,!tw%Q1F!sy'g00>9!t\%f1n20010!s#$12!s-%0i212b2!vF$1i222b1!s2$2!uJ'HpB1121!s+$2f0Q!wb$Q!w]$Q1=f3O3S1JO2S1KQ1?Q1JQ1@O2S1Lf1!uq-Q1K!tg&!s4%L!uO+!sG+!s}14O3S1M!v`+!sI%?Q1M!t,$!vv,2!s\05O3S1NO2Q14Q1N!sQ$O!u&$!t176!tO%!t-1!sC'7O3!t8/0!s%$!tz,!xM02!w\%!x1'OQ12!sF'!sU'!w}/P!w}'PQ12f3f2!wq/Z!wqA31m!wd$3i241n!s1$4!tl'O!wi$3!s+$4f0!ub09O3S1Qf2!t}$!s@$QO2!uM4?!uM04!uM1RQ14!uM1?!uM0S!uM'SQ14!uM2?:!uM?!uH%!uC1R!uC3!u@';O3S1TQ1@f3!ts$Q!s3$!uC$g00?Zg00@:S1UO1g00@fQ!s0&AFQ10f1O2g00AdQ10!s<$BBS1Vg00BfS1W!s;'CQS1Xg00D0S1YQ1Yg00DPS1Zg00E0S1[Q!sQ&Q1XQ!sG$Q!sB%TS1\!tT%F?!t{$7O2S1]g00Fbg00GIS1^!s>$@O2O4g00GlS1_O7S1`g00HLS1aQ1YO1Q1V!t17Q!tH9Q!tC$Q!t%&3!uW$HnQ1]O4Q!t+%bQ!t#&g00IU!sj9bQ1`O7O8O8g00J9!sK,Z!sw$J[f0f2Q1D!xi%g00KMf0f2!xk&dg00L9!tO%f1O3O4i254__ffpB2125i268__varmap!s8$6i275__wit!s5$7i284__x!#4$$8!so$!xc$!xF$2!s|%2!~N+!tF%4f2!~?&!y}%!s++128!yG/=O3f1f3O3i297__arith!tD$9i2:1Y!s1$:i2;2H0!s2$;i2<1X!s1$<!s7%!td$:!s+$<!{-%!{+0!s/&!sX1212<i2=1H!s]$=!{C%o").
+Qed.
 Lemma static_dtree_dl_range : forall n, 0 <= n < 30 -> 0 <= arr_get static_dtree_dl n < 16.
 Proof. intros n H. ztab_tac 30 (fun i => (0 <=? arr_get static_dtree_dl i) && (arr_get static_dtree_dl i <? 16)) H. lia. Qed.
 Lemma extra_blbits_range : forall c, 0 <= c < 19 -> 0 <= arr_get extra_blbits_a c < 16.

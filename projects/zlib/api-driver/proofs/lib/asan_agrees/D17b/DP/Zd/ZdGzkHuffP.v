@@ -11,6 +11,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.D6P Require Import De
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D6U Require Import RbWrap6u.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees.D17b.DP.Zd Require ZdGzkSlowP.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_agrees Require KReplay.
+Ltac2 kr_t_ZdGzkHuffP () := KReplay.lz_vm "##8\I:9OSSVerify6Proofs4zlib:api_driver3lib;asan_agrees8ZlibSpec6zmodel<DeflateState=d!s3%_state00I47Corelib7Numbers7BinNums1Z00C!sD+4Init5Logic8eq_ind_rC!tjr<ds_lookaheadI!tI72eq!u%/!s@$9Datatypes4bool00C56Stdlib6ZArith6BinInt1Z3eqbK!uf?1K!tC;1!ubs:set_gzhead!t%nGzSw0Agzsw_!vj>!vP-prod!vp>6option00!zEf:!tr&Blk8loop_out00!usf9!t#&Lz;fill_windowK!ujA1K!ujC1K!ujz3K!ujpblock!~,&!u&|2!vMD2!{,s3gzP!szs@!|%$!y<-!t/s=!t/$gzP_pai!#5wV4D17b3D6P!s}$Huff6p_M6h!u'$".
 Local Open Scope Z_scope.
 
 Section Gz.
@@ -31,7 +33,8 @@ Section Gz.
   Proof. intros X. destruct X; reflexivity. Qed.
   #[local] Hint Rewrite gz_hlit_st : gzsw.
   Lemma gz_h_fill : forall s flush, h_fill (set_gzhead s g) flush = gzP g (h_fill s flush).
-  Proof. intros s flush. unfold h_fill. gzsolve3 g. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_ZdGzkHuffP ()) [] "##E~p%1p'2g0000S10g001PS11g001nS12Q!s1$2LS13f1O1!s5%3iS14g004CS15g004cS16f0g005@S17O2S18Q16Q13f2O1Q!s8%9O3i201zpB012!sR$^S1:Q15!sP&1!sP+;O2Q14!s@$;Q1;O3eQ13g0068S1<f1p,1gO2S1=O1S1>g007SS1?!s>'O6!sb'6Q1>!sx$!sj$Q12!s<$9!s+$4g0095Q!uf$9US1@g00:7S1AO1O2S1B!sK$Bf0!s-%!tp%g00;PS1CQ1<f3!tS'DO1S1E!u1+Fg00<iS1GQ10Q1@Q1AO1Q1Eg00=IS1HQ1A!sx$AQ16f2!sZ$g00=kS1Ig00?DS1JO1g00@_S1Kn010!s#$20000O2S1LO4Q!t%6B8S1M!s6$O4!s[1S1N!sW3DQ!sR+S1O!sU1g00BZS1P!sT'p,1g!ux/f3!u_&!s;/Q1Cf3O1O1S1Q!u|&R!tC3!sH$Q!u67!s@&!u5;S!sV1f3!u4/T!v@23O3i211b!yx$1!xY'5!x~$!x@8Q!x;%4!x;'UO1S1V!x;+W!t{3VQ!x123!v+&IQ1JO1Q!wz7X!uj5V!uf;!sO3U!ud/Y!sR3!wm6!uU4f4O!|f,Z!wC54O1Q!tq7!s@&!tuGf4!sN;O3O3f0!}/$0Q1<!x[&!w3'[!s<$!}a+3f0!ys+ZO3i221d!x7$2!sg$1Q1Q!s+$!sW%8!sK$!#3Q$Q!#3L%R!#3=+RQ1R!#3=$Q1[O1Q1?!tK0O6!|G%CnS1\!~&'!#3?+F!sd$!#37&Z!yY6!vK2Q1<f5!sl&1S1]!y=34!y=E^O4S1_!t$3]!xo/`!xoF!xg,5!xg+!xJ55O1Q!t@%a!sC:!tD,b!xB5!|n'!v8%!v;G6!v;,c!v;35!v;Ed!z_5c!z[=!{~:!u^36O1Q1dO4S1e!sC:!u{,f!{?D5!{?,g!{?'B!|720!t>$!to4e!vr+!{Q%!s]2Q1g!ws&h!sB$!t#5!tQ&6!tQ,i!t8$f0O3i231p!t'$3!|6$BQ1h!|6&BQ1hQ1h!|6$!ta2aO3S1jg00EOS1k!sB1!yU,O6!z`$\!{b'S1l!|S&BQ1_Q1j!t%$!vC%!v3?!w-'!tU4f!v8F!wk,m!v=<i!sM,f0!sx&!v,+m!v,,mQ1m!v,7bO3S1nQ!v$:!t%'!v,&!uz-`Q1nO3en0112101020101pB2!|L$Wf0O6i241E!s8$4!s['N!tM4SO3!vh'BQ1O!u]-Y!uE5O!uE,OQ1O!uE7TO3S1o!uE2!#<I-!u8,OQ1o!u8<!#3q$<f2!~<'!~$$f0O6!uH/g00FmS1pQ1=f0O2!t\4pf1f0O2!uZ$i255flush!uJ$5i261s!s1$6o").
+Qed.
   Lemma gz_h_lit : forall s, h_lit (set_gzhead s g) = gzP g (h_lit s).
   Proof.
     intros s. unfold h_lit. rewrite gzsw_ds_sym_next, gzsw_ds_sym_end.

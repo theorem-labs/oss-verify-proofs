@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Malloc/ASlot_M0.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From stdpp Require Import gmap.
@@ -14,6 +15,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Spec Require Imp
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import Malloc_fp MallocKit_A2 AllocSlot_iface Malloc_iface.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Malloc Require Import MallocNat MallocFacts_AS MallocKit_A3 ASlot_W0 ASlot_W9 ASlot_W18 ASlot_I.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_ASlot_M0 () := KReplay.lz_vm "##FkI99OSSVerify6Proofs4zlib;gzio_fuzzer3libDubsan_halts_any_exit4Spec6Malloc5lhead00C!swk4aptr!tml6mstate!tnb!ss&7CeilWinAceil_window_holds!t+o;!t+-C47Corelib4Init9Datatypes4negb!w:l8optr_eq!sxm6m_next!svl<get_meta_recK!v4;6option01I!vV<bool!x|i8ASlot_M02LO!wPmupd!u^$!{hl4meta!}Vn:m_set_prev!wND2!tDs!yjp8get_headI!u>C0!{~oprev!u:ms!u:&!#6~loptr!|-p8LO_trans!s|p7LO_refl!s{p<LO_upd_links!{E25Logic3and!#3f3!sA%2eq!y@n5m_memI!tR<0!sA,7Numbers7BinNums1Z!tVn7m_avail!swofreed!~zolast_idx!szofreeable!szl;m_sizeclass!~_mm_maplenK!zQ;1!},tsame!},qrec_!#4xs7dequeue".
 Open Scope Z_scope.
 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_halts_any_exit.Lib Require Import Ceiling.
@@ -81,11 +84,7 @@ Ltac lo_peel :=
 
 Section WithCeiling1. Context {CE__ : Ceiling}.
 Lemma LO_dequeue h m st : LO st (dequeue h m st).
-Proof. try (pose proof ceil_window_holds as CEIL_RANGE__).
-  unfold dequeue. cbv zeta.
-  destruct (negb (optr_eqb (m_next (get_meta_rec st m)) (Some m)));
-  destruct (m_prev (get_meta_rec st m)) as [pv|]; destruct (m_next (get_meta_rec st m)) as [nx|];
-  try destruct (optr_eqb _ (Some m)); lo_peel.
+Proof. ltac2:(KReplay.run1z (kr_t_ASlot_M0 ()) [] "##gjp%1p%2p'2g0000g001AS10g002OS11g003ap,4CE__O1g005?!s4/6Wg0075S12g008GS13g009WS14f1f2O2S15O1S16g00:mS17Q10!s=%8O2O1S19g00;OS1:Q1:g00;oS1;f3g00=?S1<f4g00>QS1=g00?aS1>g00A5S1?Q10!tN$AWS1@Q!s6&f0O2S1AO2S1Bi201rpB0120S1CQ1:Q11f0!s-%Q!t|$BkS1Dg00D=S1EQ10!s?$3Q14f3f4O2S1FO1S1GQ1<f0Q!tH$D_S1HQ14f4f5O2S1IO1S1JO1Q!sf,J!sU&@!sq&5f6!u_%KO1f5O3S1Lf4i211xi222pvn10112100021012200O3!su-HQ1FO1!sz0!tC$MO1f4O3f3!sf5i232nx!s>2300S1Nf5O2Q!wJ%!uW$OO2g00EoS1Pf5Q1GQ1NO3Q1Nn010!s#$20101Q!sD%!w%&3O3!sE00O3O2f0!ty$4f2f3O2S1QO1S1Rg00GAS1S!uF';f4Q1<f5Q!wV'Q12Q1D!ue-M!w3'f1!vt-f!uw14f6f7O2O1O1f6O3f5!vb@f0Q1Lf4!sJ5!v@7Tf6!v@+!xP$UO2Q1Pf6!ti$TO3Q1T!ut-0!ut,0Q1KQ!ua/7Q1<f8!ua;f0!u`'!t<&3!y<%VQ1<f3Q1@f1O1f8O3O3Q1<f2Q1@f0O1f7O3!u-7Wf9!u-+8O2!u'%9f0Q1WO3Q1W!u&<!tc%!tX$!tI+!sn&0O2!tQ'f:!t++9!t+%:!s%$;f:Q1<f;Q!|o/Pf<Q18!u+&>Q1U!z~%5!t$$8O1f:O3O3S1XO3Q1X!th7g00HOS1Y!#3n%f9Q1Pf;!tO&1O2S1ZQ1<f1!t,$OO1S1[Q1<f4!t0$ZO1S1\f9O3S1]O3S1^O3S1_Q1<f:!tv$_O3Q!t&0^Q1_!s81]!s;$!s8,!s:$g00IeS1`!s<+!|K$K:S1a!sO,4Q1\Q1=g00LTS1bg00LoS1cQ1Sg00MIS1d!u}%!#4X$eO1Q1df0O1O3g00NXS1fQ1cg00O3S1gg00OQS1hQ!sO%h!sO%S1iQ!sM$Q!sH$PbS1j!sH&j!sH'k!sH/R3S1l!sH&l!sH'm!sH/SGS1n!sH&n!sH'o!sH/T[S1p!sH&p!sH'q!sE+V0S1r!sE&r!sE'sO2S1tO2S1uO2S1vO2S1w!vS$WBS1x!|<$!us%2S1yQ1bQ1iQ1wQ1xQ1g!ue'2S1z!sA$kQ1v!sA'j!sA'{!sA$mQ1u!sA'l!sA'|!sA$oQ1t!sA'n!sA'}!sA$qQ1s!sA'p!sA'~!s8'!u<%2S20O4!s$,!#9F$O5O6Q!xd+Q1]f1Q1[Q1=!s~$c!uO%!{b%!xV$21!xV-!vt+Q1hQ!s@%!xG'22!sC-j!sC&!xB'2!s`/l!sC&!x='24!sC-n!sC&!x8'25!sC-p!sC&!x3'26!s@'r!s@&!x-'27O2S28O2S29O2S2:O2S2;O2Q!wr%22Q2;Q!wc%23Q2:Q!wT%24Q29Q!wE%25Q28Q!w6%26Q27Q1~Q!vp;S2<g00W\S2=!vx+!}Q%0g00Y1S2>!|v'!#3g$Xf0O5i241q!sk$4O4!w]1_!~O&!w]2B!wS;!s@%!wS+?!wS0!sC%!wS+@!wS0!sC%!wS+A!wS0!sC%!wS+B!wS0!sC%!wS+C!wS,!s@%!wS+DO2S2EO2S2FO2S2GO2S2H!wS,?Q2H!wS'@Q2G!wS'AQ2F!wS'BQ2E!wS'CQ2D!wS;S2I!{H%!#5{1!#6?&^O3Q2<!w0/^!s@%!s^%i251bn0112501!#?$$pB2125!t+$3f0O!#;S'<f1Q!#CD+O1S2Jf6O3f8!#9e'!zB$K!#9h-8Q1<f9!#9h1:!sj'!#:b$2Jf8O3S2LO3Q2L!#;C8!uS+7Q1Pf9!sg/2Q2Jf7O3S2MO3S2NQ!#=`&2N!#92/7Q2MQ2N!s8/!s:%!#8s+!u6$O!vJ,f7!t+$!zS4A!zS<A!zS0P!zS1A!zS0Q!zS1A!zS0R!zS1A!zS0S!zS1A!zS0T!zS-A!zS0UO2S2VO2S2WO2S2XO2S2Y!zS,PQ2Y!zS'QQ2X!zS'RQ2W!zS'SQ2V!zS'TQ2U!#3$@ZQ!~{,!wB&0Q!~v,!xu,2Lf0O5!~v82N!x;&!{L3!x%%!xY'MO3Q2Z!s^/M!s^/!{G&0!{G/i261oi271a!#C&$6010211127!sH&6!t_$2!{i%G!#D]/5Q1<f6!#D]F!|;,[f6O3S2\!#G$3300S2]f7!|U+6!#DB&7f0Q2]O3Q2]!#DB@2\!}<$!}2I!#Ct%2[!},%^O3Q2^!},J!#CQ%2[!}$%_O3S2`!wM,`!}$3_Q2`!}$3_Q!|r21Q2!#<~7!#P5,2a!}%;!s@%!}%+b!#='0a!}%0c!#='0a!}%0d!#='0a!}%0e!#='0a!}%0!s@+r!s@&!}%+gO2S2hO2S2iO2S2jO2S2k!}%,bQ2k!}%'cQ2j!}%'dQ2i!}%'eQ2h!}%'fQ2g!}%Al!}%/!wC%!}%28Q2^!||=`!||=_!xU,_O3Q2l!s^/_!||C!#9E2f4!#N{$U!zp/6Q1<f7!zp28!xw+!|N$mf6!zjB5!|I$!s\+5O3S2n!}g+2nO3S2o!sV/f5Q2n!#8U,5O2S2p!vh,!sF&!vg/!tc-!vk=n!t@&!vk35!#3F+f5O3Q2p!{u-5!s[/!vh7!#4\:!s>;Q1R!#4H$O1!#U17Pf6!uC+4O3S2qO3S2r!#S/-!sd3!#S4,!#<{,f7O3!#4G,Y!vJ-!#>2,!#3{$s!#4J'2s!#3:/8f8Q2s!wS-8O2!wP-!sC%!wP/;!t#+9!wP=s!t:&!vs$!zI/!tF+6Q2m!z<+2m!tb06!sD&!tb+6!tb0!sC%!tb/!v1-!tb=m!t:&!tb$S2t!x-'0!#9|@!wR35Q2o!w:'2t!uR84Q2qQ2r!s8/!s:%!uH,4!uH0!sC%!uH/!|]-!uH=q!yh%!zy&!uE:!s><!#EZ5Q1;!#\<$2!~r+Q19!#\|96!#<c+RO!#`s-RQ!#\~'G!#^Q$f2!#`WD5O!#]^0QO1O1f2O3f1!#]4G2uf3O2Q18!#=a$3Q16Q2uO3Q2u!#`?43!v}+1!#`?6e!v#$g00ZKf3f2f1!s;$i28<CEIL_RANGE__!vR$8i292s!xv%9i2:1m!s1$:i2;1h!s1$;o").
 Qed.
 
 Section AML.

@@ -202,6 +202,10 @@ proofs:
     licence lines of the Anthropic-licensed file each was made from, in this fuzz target or another (docs/adding-a-proof.md,
     requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file and says how the file was changed
     from it
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: omx-clap-core/fuzz_state (projects/omx-clap-core/fuzz_state/proofs/) and
+    openssl/pem (projects/openssl/pem/proofs/)'
   written_here:
   - asan_agreement_decidable
   - asan_disagrees_at_most

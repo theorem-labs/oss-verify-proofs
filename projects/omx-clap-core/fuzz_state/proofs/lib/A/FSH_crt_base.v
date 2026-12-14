@@ -1277,7 +1277,7 @@ assert (HSTK : 208 <= STK_check_round_trip) by (unfold STK_check_round_trip; vm_
 unfold crt_ss_ret, fss_ret_s0_args, fss_ret_s0_regs, crt_ret_regions, crt_s0_region, fs_ret_s0_region,
   crt_slot_region, crt_frame_region, crt_shadow_region.
 cbn [ss_mem].
-assert (HFarm : forall a, crt_F cx <= a < crt_F cx + 512 ->
+assert (HF_arm : forall a, crt_F cx <= a < crt_F cx + 512 ->
   awr_byte tfibsegs B STK_check_round_trip (spZ (c_regs cx)) FS_PSTAT_FP (ablocks B (c_ly cx) (c_S cx))
     (ablocks B ly3 S3) ly3 [(3, c_pos cx)] (frames (c_S cx)) a).
 { intros a Ha. left. right. right. right. exists 3, (c_pos cx). split; [left; reflexivity|]. left.
@@ -1294,7 +1294,7 @@ apply awr_ok_cons_stack_off with (n := 9%nat) (d := crt_sp1 cx - spZ (c_regs cx)
   [reflexivity | cbn; rewrite E9; lia | cbn; lia | cbn; lia|].
 (* the frame itself: the own-frame arm *)
 apply awr_ok_cons_gen with (k := 47%nat) (b := crt_F cx); [reflexivity | exact E47 | | ].
-{ cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HFarm. rewrite crt_frame3 in Ha. lia. }
+{ cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HF_arm. rewrite crt_frame3 in Ha. lia. }
 (* the frame's shadow granules: the same arm, through in_frames' shadow disjunct *)
 apply awr_ok_cons_gen with (k := 19%nat) (b := crt_SF cx); [reflexivity | exact E19 | | ].
 { cbn [YP09.r_wlo YP09.r_whi]. intros a Ha. apply HSarm. rewrite crt_frame3 in Ha. cbn in Ha. lia. }

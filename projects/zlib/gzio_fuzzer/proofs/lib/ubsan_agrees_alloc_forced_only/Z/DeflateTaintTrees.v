@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: copied from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Z/DeflateTaintTrees.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith.
 From Stdlib Require Import List.
@@ -41,6 +42,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Requ
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintBT.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Z Require Import DeflateTaintBT2.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_DeflateTaintTrees () := KReplay.lz_vm "##<NI47Corelib7Numbers7BinNums1Z00I99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only1Z<DeflateState=d!s3%_state!t4n?!t4&TaintRel3REL00C!t,kA!t,/Trees>init_block_rel!t8l5!t+$:!t+,C:!u:|5FlushB!u@-pending!y1,4Init5Logic2eq!vpn!y,0:ds!tI'C!tI19Datatypes4negbC56Stdlib6ZArith6BinInt1Z3eqbK!{7?1I!t#<bool!uPn@!w-/Bits2Bx!y5r9bi_windupC!wp76eq_ind!uH}=!tN+!{b$!w>,Classes9MorphismsNReflexive_partial_app_m!sF&!sa?:respectfu!t0/Program6Basics4flip!sD=imp!tl@@r!tl,roper!sS?I!sS,!s]0xy!s\?J!sR,eq_dom!sc,!s]5?Relation!s6&>flip_R!sWNimpl!sW?!tg,?eq!uk&!u;;!t'3<eq!tZO8symmetr!t$JS!sT%ic!zu};rel_Bx_same!t4l?!#6C$lockModel7tfb_fin".
 Local Open Scope Z_scope.
 
 Local Ltac Zify.zify_convert_to_euclidean_division_equations_flag ::= constr:(false).
@@ -839,12 +842,7 @@ Proof. exact (k_init_block ds_pending false true keeps_pending eq_refl e). Qed.
 Lemma fin_rel : forall Bq e1 e2, REL W C Bq bnd ms pm e1 e2 ->
   REL W C (Bx Bq (ds_pending e1) (ds_pending (tfb_fin last e1))) bnd ms pm (tfb_fin last e1) (tfb_fin last e2).
 Proof.
-  intros Bq e1 e2 Re. unfold tfb_fin. cbv zeta.
-  pose proof (init_block_rel W C bnd ms pm Bq e1 e2 Re) as Ri.
-  pose proof (init_block_pending e1) as Ep.
-  destruct (negb (last =? 0)).
-  - rewrite <- Ep. apply bi_windup_rel. exact Ri.
-  - rewrite <- Ep at 1. apply rel_Bx_same. exact Ri.
+  ltac2:(KReplay.run1z (kr_t_DeflateTaintTrees ()) [] "##@Hp%1p'2g0000S10p-0pB1000g000NS11Q11g0024S12p,1Wp,1Cf2p,3bndp,2msp,2pmf1f0O8g003S!sK'!sI43f2!sM$9Q!sp-3!sM3g005=S13f2O1Q13f1O1!t#$6Wf3O1g008KS14Q10g008eS15Q13f3O1O1Q15!s/$3g00:Fg00:dp,4lastg00;AO2O1S16g00;_S17Q17!tV-g00<?S18f7Q15f6!ss$!sH$1f0g00=\S19Q13f6O1O1S1:!s2&n010!s#$2!v\%;O1O!uH4Q1;!sq'Q!sl%5!sl%<!s2&!sl1O8!tA$?5Q10!tT$!sV+=!s8$!u&+Q18f7f!sJ%:!tG9:Q1<O8i201zpB012!t#$Q!wC+6!sX5!t;$Q13f4O1f2O9Q15f5O1f1O6Q!w=$Q1=!s:&!w/$A9S1>Q!yM-!s22Q!w0&1Q11p-0i212s2pB1121i222s1!s2$2S1?i232pm!s5$3S1@i242ms!s5$4S1Ai25!ty$B1125S1Bi261B!s4$6S1C!ti%!tF+O1S1Dg00B4S1E!t_1BQ1DQ!s;$Q1A!s]%O1!s7$7Q1@!s7$7!s7,?!s70!u:&!u4%!s@$1!s@'p-0!s7'g00B[p-!tC$-0g00C9S1FO4S1GO4S1HO4S1IO4S1JO4S1KO4S1LO4S1M!xI&O1Q!vp?C!s/%S1N!u@+!sD/!s;$MO4S1OQ12g00CWS1P!sK1N!si'Q!sf4!s{%OO4S1Rg00DDS1SQ1QQ!s4$E:S1T!sV4OQ!s;3CQ1M!s;4BQ1L!s;%!w?$K!s2$!w:%J!s2'?Q1I!s2$!w02H!s;%!w'$Gg00F!s1%Fg00FbO3O4!s$23Q12O4p,1Wg00GSS1U!tZ/!w'$2O8!|R%!sA3CO2Q!~f3!~V+VO3!sC&VQ!s3%!wp3!s%%!s8+i272hi!u>$7S1Wi282lo!s5$8S1X!zJ-W!zJ0!xb2!s@'DO4S1YO4S1ZQ18Q!xF3X!xF'[!xF4!t9%ZO4S1\Q1SQ1[Q1\!wj4XQ1Z!wj'WQ1Y!s2'!sJ/Dg00H?!s:/O1!w=,8O4f7!vs2f7O2!vl+Vg00Hn!s|$!uL%g00IY!uV&V!sM&f0O6!w%%!sq%Q1VO2O>!#4\&3bnd!t2&!s2$O2!#4p&ms!s>$7!s1$!s=$pm!#5/%!s=&pmO2!x?&!s,+U!z/$!xS%2!#5Y,5!sC/5O1O2OJi295lemmapB0129f1g00JH!#6PJQ1=f2O:O2i2:1bn0112:!#8F%1pB212:i2;2Ep!s2$;i2<2Ri!s2$<!#8F13Q15!#;h$!#:E%Q16!#9S%2!#;R$!s/$!#:>2]!#8u8]!sj31!sj'1!#:<4e!tY=g00KnS1^!#<e%f2O2S1_!tB9_Q!sN,1O2O8ei2=2Re!vv$=i2>2e2!s2$>i2?2e1!s2$?i2@2Bq!s2$@o").
 Qed.
 
 Lemma fin_pending_mono e : ds_pending e <= ds_pending (tfb_fin last e) <= ds_pending e + 2.

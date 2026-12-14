@@ -3,6 +3,7 @@
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-10: copied from proofs/cgif/cgif_file_fuzzer/lib/YQ06.v, with its module paths changed. *)
 (* Modified by Theorem Labs, 2026-11: ported to LPS 727298f3 (the place_declined_b premise of the revision's mmap; grant_ok's Linux placement test; the revision's munmap (errno arm, cut, allocation mark); the vDSO pair and its reserved region; the page-rounded brk; mremap's new answers; mprotect's vDSO gate; the node obligation sys_rob and the new system calls). *)
+(* Modified by Theorem Labs, 2026-11: its comments call the build cluster by its name. *)
 From OSSVerify.Proofs.plugin_hostd.fuzz_reply.lib.Reusable Require YZ00.
 From Stdlib Require Import ZArith List Bool Lia.
 From stdpp Require Import bitvector.
@@ -121,7 +122,7 @@ check_mmap addr len prot flags fd off eff m = CheckOk m' evs ->
 WF m -> WF m'.
 Proof.
 intros addr len prot flags fd off [ret ws zs us cs ci] m m' evs H Hwf.
-(* sibling of libreac/fuzz_boxreg Reusable/YQ06.v:169, fix confirmed by a farm run.
+(* sibling of libreac/fuzz_boxreg Reusable/YQ06.v:169, fix confirmed by a build-cluster run.
    [check_mmap_fixed_overflow] is deliberately NOT unfolded here, so that the substituted handler below
    can see the constant the revision's MAP_FIXED arms now answer with. *)
 unfold check_mmap in H. cbv zeta in H.

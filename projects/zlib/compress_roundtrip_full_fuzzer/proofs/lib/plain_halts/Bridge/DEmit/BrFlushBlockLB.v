@@ -13,8 +13,8 @@
       again (the queue has drained and the next block starts empty). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require DeflateState Trees DeflateLz DeflateBlk DeflateOverlayLB TreeModel RefDeflSafeFBLB RefDeflSafeE5LB OverlayCoreLLB RefDeflSafeFBTLB RefDeflSafeZ.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk plain_halts.Z.DeflateOverlayLB asan_agrees.Z.TreeModel plain_halts.Z.RefDeflSafeFBLB plain_halts.Z.RefDeflSafeE5LB plain_halts.Z.OverlayCoreLLB plain_halts.Z.RefDeflSafeFBTLB asan_agrees.Z.RefDeflSafeZ.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Spec.PngModel Require Base Chunk ZBitsOut Trees Deflate.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge Require Import IRelArr IRelDefl S5Fields BrFlush.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Bridge.DEmit Require Import DEmitDefsLB BrDFlush BrTrFlushLB BrFbKitLB.

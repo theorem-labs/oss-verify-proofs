@@ -155,3 +155,26 @@ proofs:
     2026-11, 731 more of its files took the licence lines of the Anthropic-licensed file each was made from, in this fuzz target
     or another (docs/adding-a-proof.md, requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names that file
     and says how the file was changed from it'
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
+    bzip2/bzip2_compress_target (projects/bzip2/bzip2_compress_target/proofs/), cjson/cjson_read_fuzzer
+    (projects/cjson/cjson_read_fuzzer/proofs/), glaze/binary_reflection
+    (projects/glaze/binary_reflection/proofs/), jsoncons/fuzz_bigint (projects/jsoncons/fuzz_bigint/proofs/),
+    jsoncons/fuzz_json_cursor (projects/jsoncons/fuzz_json_cursor/proofs/), jsoncons/fuzz_ubjson_encoder
+    (projects/jsoncons/fuzz_ubjson_encoder/proofs/), leptonica/colorfill_fuzzer
+    (projects/leptonica/colorfill_fuzzer/proofs/), libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/),
+    libreac/fuzz_ctrl (projects/libreac/fuzz_ctrl/proofs/), libreac/fuzz_disco
+    (projects/libreac/fuzz_disco/proofs/), libreac/fuzz_identity (projects/libreac/fuzz_identity/proofs/),
+    libreac/fuzz_pcap (projects/libreac/fuzz_pcap/proofs/), libreac/fuzz_scene
+    (projects/libreac/fuzz_scene/proofs/), openssl/bignum (projects/openssl/bignum/proofs/), openssl/bndiv
+    (projects/openssl/bndiv/proofs/), openssl/ct (projects/openssl/ct/proofs/), openssl/pem
+    (projects/openssl/pem/proofs/), simdjson/fuzz_element (projects/simdjson/fuzz_element/proofs/) and
+    varnish/esi_parse_fuzzer (projects/varnish/esi_parse_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/), cgif/cgif_rgb_fuzzer
+    (projects/cgif/cgif_rgb_fuzzer/proofs/), libreac/fuzz_decode (projects/libreac/fuzz_decode/proofs/),
+    libreac/fuzz_grant (projects/libreac/fuzz_grant/proofs/), msgpack-c/unpack_pack_fuzzer
+    (projects/msgpack-c/unpack_pack_fuzzer/proofs/), omx-clap-core/fuzz_manifest
+    (projects/omx-clap-core/fuzz_manifest/proofs/) and omx-clap-core/fuzz_preset
+    (projects/omx-clap-core/fuzz_preset/proofs/)'

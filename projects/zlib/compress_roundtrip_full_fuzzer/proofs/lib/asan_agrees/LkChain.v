@@ -13,15 +13,15 @@
 
 From Stdlib Require Import ZArith List Lia Bool.
 Import ListNotations.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Spec.PngModel Require Import
-  Base Chunk Bits BwStream ZBitsIn Huff Inftrees DeflateSpec
-  InflateFast Inflate InflateThy StepReach ItGTblCover InftreesBridge
-  ItGModelExt DynTblOkHolds.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import
-  ZReproL0E ZReproQ6A ZReproQ6K Q6HuffResidue ItGTblSortWin
-  Q6TblChainCore Q6TblChain GtCodesRes W2Stream GtBrAlign.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import Gap7Strict.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import StrictExtract ClNoBad.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.Bits plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.ZBitsIn plain_halts.Spec.PngModel.Huff plain_halts.Spec.PngModel.Inftrees plain_halts.Spec.PngModel.DeflateSpec
+  plain_halts.Spec.PngModel.InflateFast plain_halts.Spec.PngModel.Inflate plain_halts.Spec.PngModel.InflateThy asan_agrees.Spec.PngModel.StepReach plain_halts.Spec.PngModel.ItGTblCover plain_halts.Spec.PngModel.InftreesBridge
+  plain_halts.Spec.PngModel.ItGModelExt asan_agrees.Spec.PngModel.DynTblOkHolds.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.ZReproL0E plain_halts.ZReproQ6A plain_halts.ZReproQ6K plain_halts.Q6HuffResidue plain_halts.ItGTblSortWin
+  asan_agrees.Q6TblChainCore asan_agrees.Q6TblChain asan_agrees.GtCodesRes plain_halts.W2Stream plain_halts.GtBrAlign.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.Gap7Strict.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.StrictExtract asan_agrees.ClNoBad.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees Require Import LkHdr.
 Unset Lia Cache.
 Unset Nia Cache.

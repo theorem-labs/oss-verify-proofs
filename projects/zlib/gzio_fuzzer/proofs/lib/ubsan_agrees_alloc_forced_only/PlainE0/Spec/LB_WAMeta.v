@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-11. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/zlib/compress_fuzzer/proofs/lib/plain_halts_any_exit/Spec/LB_WAMeta.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths changed; 2 of its 325 lines of code are new or changed and 4 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 
 From Stdlib Require Import ZArith NArith List Bool Lia Permutation.
 From stdpp Require Import gmap.
@@ -9,6 +10,8 @@ From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase State Specs.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Lib Require Import Decode.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.Spec Require Import STree Malloc MallocCtrl KInv KStep MI_Tree MI_Inv MI_Kit MI_Arith MI_List MI_Geom MI_Ext MI_Ext2 MI_Pres1 MI_Pres2 MI_Pres3 MI_Pres4 MI_WFree2 MI_Ledger MI_WAMeta MI_WAMeta2 MI_Cnt.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only.PlainE0.Spec Require Import LB_Tables LB_Inv LB_Sum LB_Kernel LB_Embed LB_Bound LB_WNtf LB_XferF LB_Tree LB_QM.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_LB_WAMeta () := KReplay.lz_vm "##YXI99OSSVerify6Proofs4zlib;gzio_fuzzer3libNubsan_agrees_alloc_forced_only4Spec6MI_Inv6extras00!t&q!s>$6mstate00I47Corelib7Numbers7BinNums1Z00C;!tHh7PlainE0!tP$9LB_WAMeta3AMQ2QT!tQ,4Init5Logic3and00I:!tNu5LB_QM2QM!us/!tH-2eq00C!tGv6LB_Inv7ncarved!t1~;group_bytesC!ySu4aptr!vZ:x00C!{qu5hosts!tA29Datatypes4prod!x=4!sF,6option!xEy7LB_WNtf4geom!urv2MR!s|o:MI!}5&27am_initC56Stdlib6ZArith6BinInt1Z3eqb!yVv;c!tE$_done!t,v3ctxK!#5,>1!y_=bool!{$s!s>$7upd_ctx!#7ru4mctx!u'x=set!wq,!vr@2!sD=8positive03!trv:set_secret!t+v8s!t&&K!#:C;1!xAxeta00C35stdpp4base6lookupI!s:'gma!s'%!sN,9decidable;prod_eq_dec!#=y=N00C4!sb%7n!sB%1N6!s]%!s?4Z!s?'!t<'countable>!t<$!s5+!sG5;N!sD@Z!sD5!uP$;gmap_!un%!}Jws_metasK!#9-B1!#<3voptr!s~v5m_mem!uID2!#=V8or00C!{Q8no!|nw6m_nextC4!#9x%5Lists4List2In!#<<u6x_idle!#;9;2!sB>3mul!#5=F1!sKG2!#D-}6apages!u?=add!x;vBc_avail!|d$!~1%!{Gws!#<6y6reg!#DT$!t&u9s_!t+%s!u/v5rkind!u-x6r_kindK!u'|1!zc=sub!sC=div!yrwr_len!#8<vPGSZ!vd}2!~+y!}~$!sK%shif!#JG=powK!#TZ~01".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope Z_scope.
@@ -198,10 +201,7 @@ Qed.
 
 Lemma QT_am_init Y st d : QT Y st d -> QT Y (am_init st) d.
 Proof.
-  intros (Q & NC & GB & GEO). unfold am_init. destruct (c_init_done (ctx st) =? 0); [| split; auto].
-  split; [| split; [exact NC| split; [exact GB| exact GEO]]].
-  destruct Q as [Q1 Q2 Q3 Q4 Q5 Q6]; constructor; cbn -[apages ncarved]; auto.
-  all: replace (apages (upd_ctx (fun c => set_init_done 1 (set_secret (s_secret st) c)) st)) with (apages st) by (apply apages_ext; reflexivity); exact Q2.
+  ltac2:(KReplay.run1z (kr_t_LB_WAMeta ()) [] "##Srp%1p%2p'2g0000g001LS10g002hS11g003FS12f2f1f0O3g004kS13g005FS14f3f2f1O3Q!s9$6eS15Q!s\$7?S16f2O1Q16p,3st0O!sM%Q!sH'8bS17!sH%7!sH,g00:IS18g00;aS19Q18Q!s4$<;!sK%f0f1O3i201bpB0120O2S1:Q15g00=TS1;Q!s%$g00>4S1<Q18O1Q11O2!s',S1=g00>VS1>g00@7S1?f4f1O!tZ$>Q1?!t8&!s8$S1@O3pB1000i211mpB1121O2O2Q12f4g00AMS1Af3O1f2O3f0Q14f5f4f3!ue-Q16f5!v&;Q17!sC%!u}-!um$:!sF$=!tb%f7!tp'!t^+!tY/!t7-6!t7?6!t7E8!t7<Q12f8Q1Af7O1f6!uc%!tD'8!tD?9!tDE;!tD>!sp-:!spE<!sp:Q12f<Q1Af;O1f:!u4/7f<!s}E?!s}:g00Blg00CIg00Dhf>O1O1g00F?O2g00F]S1BQ1BQ12fA!s-$0f0g00G=S1Cg00HXS1Dg00J2S1Eg00KSS1Fg00L1S1G!so$LVS1Hg00N4S1IfAO1f0O2O2i221c!{i$2f@O2S1Jf@n010!s#$20000f?O3!t:$OPS1KQ14f@Q1CQ1DQ1EQ1FQ1GO1Q1HQ1If@!s|'!sw&?O2S1Lf>!{&1Q1L!xT2S1M!we/!sG&!vg-S1N!vj5!tT;B!tT2AO2!w;:S1OO2S1PO2!uM$f?f>Q14fAQ1J!ul$:!#3;$OkS1Q!tH$<Q1Q!vl$QES1R!ta$Qg00QYS1S!sR%Qmg00RKS1Tg00RiS1U!#4V$SBS1VO4S1Wg00S[Q1TQ1Ug00T<S1X!um$Vg00TZO6S1YQ1QO4S1Zg00U8S1[!t7$WQ!s?+\f1g00UQS1]fGO1O6g00VlS1^Q1Qf0O2S1_O3!#4{$WNS1`g00Xff!yg%Z?S1aQ18!vu%bg00ZaS1cg00[;S1d!u]$`g00[T!#6T$!sR'O1S1eg00\nS1fQ18f3g00]ES1gfJ!sF$2!vx+000i232mr!w+$3!{G+^_S1hg00_;S1iQ!z^$_XS1jg00`=S1kQ1jQ1kQ!s/&GO1!s$/S1lg00`bS1mfFO1!{|$bDS1nQ1nQ16fF!uT$baS1og00dGS1p!sN$1O2fE!#54$Tg00e`S1q!x:'qO1Q1R!wR$qQ1S!w[%Q1XQ1qO4S1rQ1[!s:3s!wA$g<S1tfIO1O6Q1^Q1q!w<%u!w<'hYS1vg00j4S1w!w?&kNO3S1xQ1hQ1iQ!uD$liS1yg00mFg00mcS1zf2!sR$o<S1{O2!{?$k!v%&S1|O2O2S1}Q16fKO1!w8341!w7%4i253rid!s3$5!uT'!uh7rQ1sf1Q1t!x1$6Q!u7&Q1vQ!u,'10TS1~O3S20Q19!zg$1!}b$3!u?$!}/%!ut$21Q1hf0g011oS22Q1pfM!wF%O2!~9'zf3O1Q1ig013US23Q1|f0O2Q1{O2O3S24O2i261j!}p$6!uW1!uR%!uK-!u:%!uQ?3Q1t!tS$!wl'1O2S25!u[&!sZ>N!sZ$!sP+!v,$!u0$!v$$6Q26Q!|9&Tf7f6O!sB$d!u\,6O!s,$5!|G%!u<2000S27!x&172r2!uQ$7i282r1!s2$8i294rid!s@%9i2:4rid!sB%:!wE-Q!w4%J!w4%!yw+Q1yQ!w%$!sF&K!sF'!s\%!w^%n!sR$|!yi+Q1l!#69$1000g0142fL!#6g:L!#6g1KO2S28fJf5!#5p$!#61,Q!#6+&Q1ZQ1\f1Q1]!s};N!s}2MO2S29!x4%_O3Q1bQ1cQ1eQ!#46%Q1gfP!#414!#4'-ef4!v5-mQ28!ub%!#3C%!s6$Q1oQ1p!s1$S2:O1O2fJO2O2ef3!|RHQ!tr'uO3S2;Q!~I&}Q16!u`;P!u`2OO2S2<!~83!{_/ef2!tG&2;Q!}I5!}:&!x_%!tD;Q!tD2PO2S2=!}a+24!s@&!}6>ef1!}9NQ!uJ$!|^-!sQ?=!sQ,!|31!|,%!|#%!{w%!{o%ef0!{r2!x+%!{n;!v5;M!v52LO2S2>!|BAQ!sG$!|C1eO9i2;2Q6!sn$;i2<2Q5!s2$<i2=2Q4!s2$=i2>2Q3!s2$>i2?2Q!tF%?i2@2Q1!s2$@!#Ix$!#ML%6i2A8qmm_leaki2B9qmm_pagesi2C7qmm_brki2D!s1$leni2E!sU$disti2F!sU$shiftn300!#Ch&16112A12B12C12D12E12FQ1KQ1MQ1Pf6!s1$NQ1Of2f1O4O4O4Q!#D3%f?!#C_2f?O!#C^12?!#HE/!sF$!#C]-2@!#GI5A!#C4:2AO2S2BO2f:Q1KQ2?Q2B!tq%2@Q2A!tq,n0112!#F?$101pB2120Q12f?Q1Af>O1f=O3ei2G3GEO!w0$Gi2H2GB!s2$H!w4$2n2!vC,2!s/&i2I1H!sK$Ii2J2NC!s2$J!sW=!sR'K1Q!s1$K!sQEL1d!s1$Li2M2st!s2$Mi2N1Y!s1$No").
 Qed.
 
 Lemma QT_brk_dead Y st d : QT Y st d -> QT Y (upd_ctx (set_brk BrkDead) st) d.

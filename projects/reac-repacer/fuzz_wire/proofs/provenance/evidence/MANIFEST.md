@@ -356,7 +356,7 @@ Directories with neither MANIFEST.md nor MANIFEST (their files are in no slice):
 | `memmove-reloc/asan-resolve-B.txt` | `33abdf0ec6748dd6fd7389f41281126933d7ab6297ee3252c9197cf120f082d4` |
 | `memmove-reloc/asan-resolve-B.why.txt` | `ef0a1eb0390ae4464a24629356ef9609cfa57a4994bd3001559bdebfe162e967` |
 | `memmove-reloc/run.sh` | `f3dc83e3cdc0c50e274dcbbe1ef111be49da12fc0d50816d378619298eff4cd0` |
-| `scrub/README.md` | `ecccb0627ac37712120da0a14dfaf80aec115566e0a01003fee28bffe0daa8ac` |
+| `scrub/README.md` | `6a3a80af473d323ac189be44b7a708738e82f6a2abcd3d08e812fcdc6d5cb5c9` |
 | `scrub/apply_residual.py` | `5d7600bfbde10f8df93f64c6252a1469bdc7541c1724c107487e84c12213624b` |
 | `scrub/branch-rows.tsv` | `a932534628f5cf6cff91887bdafe14a7c4a05feca44918afac9efbd74fb214e9` |
 | `scrub/delta-rows.tsv` | `cca9a998c9dc9d0dab5546185532811fc70f35d8658c4861df18a2e16c5c2b48` |

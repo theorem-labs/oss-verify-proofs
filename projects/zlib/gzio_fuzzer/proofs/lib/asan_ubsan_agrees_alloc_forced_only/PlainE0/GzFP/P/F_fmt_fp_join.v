@@ -5,6 +5,7 @@
 (* Modified by Theorem Labs, 2026-11: made from lib/asan_halts_any_exit/GzFP/P/F_fmt_fp_join.v of this fuzz target, with its module paths changed; 6 of its 888 lines of code are new or changed and 4 lines of the source are left out. *)
                                                   
 (* Modified by Theorem Labs, 2026-11: ported to the binaries of zlib/gzio_fuzzer. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 (* reloc_lits: moved to the unpatched link (gzio5) *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
@@ -16,6 +17,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.P
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.GzFP.P Require Import FmtFp_split FmtFp_splitR FmtFp_splitH.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.PlainE0.GzFP.P Require Import FmtFp_facts FmtFp_facts2 F_fmt_fp_lib F_fmt_fp_calls F_fmt_fp_pre F_fmt_fp_pre2 F_fmt_fp_pre3 F_fmt_fp_pre4.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only.PlainE0.GzFP.P Require F_fmt_fp_t100 F_fmt_fp_te1 F_fmt_fp_te3 F_fmt_fp_te4 F_fmt_fp_tf1 F_fmt_fp_tf3 F_fmt_fp_tf5 F_fmt_fp_tbc4 F_fmt_fp_tbb4 F_fmt_fp_taec F_fmt_fp_ta98 F_fmt_fp_t9a8 F_fmt_fp_t988 F_fmt_fp_r3 F_fmt_fp_r2 F_fmt_fp_r1 F_fmt_fp_rd F_fmt_fp_rnd F_fmt_fp_dn F_fmt_fp_up F_fmt_fp_dig F_fmt_fp_c58 F_fmt_fp_nf F_fmt_fp_c00 F_fmt_fp_entry.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_agrees_alloc_forced_only Require KReplay.
+Ltac2 kr_t_F_fmt_fp_join () := KReplay.lz_vm "##&xC;9OSSVerify6Proofs4zlib;gzio_fuzzer3libSasan_ubsan_agrees_alloc_forced_only7PlainE04GzFP1P=F_fmt_fp_tbc45L_bc4C<!t=~!t='join5FmtFp5L_d30!tC~!tC:e24".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -571,7 +574,8 @@ Section FmtFp.
                (Z_to_bv 64 (bv_unsigned sp + -1056 + 4 * z)) (Z_to_bv 64 (Z.land t2 18446744073709551583)) (Z_to_bv 64 (Z.lor p2 a8)) x26 (Z_to_bv 64 p2)
                (Z_to_bv 64 fl) (Z_to_bv 64 t2) (Z_to_bv 64 a8) x31)
           (K_Ft K) (Z_to_bv 64 0x29088) fc None m (seg_rom psegs)).
-  Proof. eapply F_fmt_fp_tbc4.L_bc4. all: first [ exact L_d30 | exact L_e24 | eassumption ]. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_F_fmt_fp_join ()) [] "##%ug0000p,2rap,2spp,2gpp,2tpp,3s0ep,3s1!s+$2!s+$3!s+$4!s+$5!s+$6!s+$7!s+$8!s+$9ep,4s10!s,%1ep,2fwp,1Fp,2m0p,3fl0p,2j1p,2j2p,4lb!sF$Bp,5junk0p,6canaryp,1wp,2flp,1tp,2o0p,2o1p,3retp,4SPLO!s,$HIp,3GLOp,2AFp,2ABp,2Hwp,3Hflp,4ROOMp,4J256g001_g003TO[o").
+Qed.
 
   Lemma L_bb4 : forall m (x1 x5 x6 x7 x10 x14 x15 x16 x19 x26 x31 : word) fc K
       (ws : list word) (big : list Z) (lo a r rp z zm e p2 t2 a8 palt l1 l2 estr estrp : Z) (ebuf0 : list Z),

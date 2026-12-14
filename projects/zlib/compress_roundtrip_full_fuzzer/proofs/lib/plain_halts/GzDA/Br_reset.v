@@ -8,8 +8,8 @@
     [RefDeflSafeI5b.dFg_BQ]), the cleared head gives the hash chains ([CHAIN_heads0], [cleared_get]). *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZIface DeflateState Trees DeflateLz DeflateBlk Deflate DeflateSafe
-  DeflateOverlay TreeModel RefDeflateRel RefDeflSafeI1 RefDeflSafeL1 RefDeflSafeFBT RefDeflateInitLib RefDeflSafeI5b.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe
+  asan_agrees.Z.DeflateOverlay asan_agrees.Z.TreeModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeL1 asan_agrees.Z.RefDeflSafeFBT asan_agrees.Z.RefDeflateInitLib asan_agrees.Z.RefDeflSafeI5b.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import Br_pat.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

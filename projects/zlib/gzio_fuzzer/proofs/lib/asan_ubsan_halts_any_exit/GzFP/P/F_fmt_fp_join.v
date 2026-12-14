@@ -2,6 +2,7 @@
 (* SPDX-License-Identifier: Apache-2.0 OR MIT *)
 (* Modified by Theorem Labs, 2026-10: ported to the binaries of release 2026.10.0 and LPS 2afba80c; the theorem statements are restated in the form this release states them. *)
 (* Modified by Theorem Labs, 2026-11: made from projects/simdjson/fuzz_dump/proofs/lib/P/F_fmt_fp_join.v at theorem-labs/oss-verify-proofs@07c9dc0b0c67, with its module paths, module names, addresses and numbers changed; 23 of its 886 lines of code are new or changed and 8 lines of the source are left out. *)
+(* Modified by Theorem Labs, 2026-12: 1 tactic proof replaced by a replay proof (KReplay) that rebuilds the same proof term; no statement changed. *)
 From Stdlib Require Import ZArith NArith List Lia Bool.
 From LinuxProcessSemantics.LinuxProcessSem Require Import BvBase RiscvSemantics MemImageType State Run.
 From LinuxProcessSemantics.Riscv Require Import Prelude Instr Decode DecodeC Sem Fpu.
@@ -10,6 +11,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzFP.Spec R
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzFP.SF Require Import SFW1_lemmas.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzFP.P Require Import F_memset F_memcpy F_fwritex F_pad F_frexpl F_divtf3_main FmtFp_split FmtFp_splitR FmtFp_splitH FmtFp_facts FmtFp_facts2 F_fmt_fp_lib F_fmt_fp_calls F_fmt_fp_pre F_fmt_fp_pre2 F_fmt_fp_pre3 F_fmt_fp_pre4.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzFP.P Require F_fmt_fp_t100 F_fmt_fp_te1 F_fmt_fp_te3 F_fmt_fp_te4 F_fmt_fp_tf1 F_fmt_fp_tf3 F_fmt_fp_tf5 F_fmt_fp_tbc4 F_fmt_fp_tbb4 F_fmt_fp_taec F_fmt_fp_ta98 F_fmt_fp_t9a8 F_fmt_fp_t988 F_fmt_fp_r3 F_fmt_fp_r2 F_fmt_fp_r1 F_fmt_fp_rd F_fmt_fp_rnd F_fmt_fp_dn F_fmt_fp_up F_fmt_fp_dig F_fmt_fp_c58 F_fmt_fp_nf F_fmt_fp_c00 F_fmt_fp_entry.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_F_fmt_fp_join () := KReplay.lz_vm "##&BC:9OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit4GzFP1P=F_fmt_fp_tbc45L_bc4C;!t'tjoin5FmtFp5L_d30!t1~!t1$e24".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
 Open Scope bv_scope.
@@ -542,7 +545,8 @@ Section FmtFp.
                (Z_to_bv 64 (bv_unsigned sp + -1056 + 4 * z)) (Z_to_bv 64 (Z.land t2 18446744073709551583)) (Z_to_bv 64 (Z.lor p2 a8)) x26 (Z_to_bv 64 p2)
                (Z_to_bv 64 fl) (Z_to_bv 64 t2) (Z_to_bv 64 a8) x31)
           (K_Ft K) (Z_to_bv 64 0x29088) fc None m (seg_rom psegs)).
-  Proof. eapply F_fmt_fp_tbc4.L_bc4. all: first [ exact L_d30 | exact L_e24 | eassumption ]. Qed.
+  Proof. ltac2:(KReplay.run1z (kr_t_F_fmt_fp_join ()) [] "##%ug0000p,2rap,2spp,2gpp,2tpp,3s0ep,3s1!s+$2!s+$3!s+$4!s+$5!s+$6!s+$7!s+$8!s+$9ep,4s10!s,%1ep,2fwp,1Fp,2m0p,3fl0p,2j1p,2j2p,4lb!sF$Bp,5junk0p,6canaryp,1wp,2flp,1tp,2o0p,2o1p,3retp,4SPLO!s,$HIp,3GLOp,2AFp,2ABp,2Hwp,3Hflp,4ROOMp,4J256g001Mg0030O[o").
+Qed.
 
   Lemma L_bb4 : forall m (x1 x5 x6 x7 x10 x14 x15 x16 x19 x26 x31 : word) fc K
       (ws : list word) (big : list Z) (lo a r rp z zm e p2 t2 a8 palt l1 l2 estr estrp : Z) (ebuf0 : list Z),

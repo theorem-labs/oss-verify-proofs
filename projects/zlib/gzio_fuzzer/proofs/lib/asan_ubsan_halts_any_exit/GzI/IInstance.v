@@ -23,6 +23,8 @@ From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.Gz Require 
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzP Require Import GzCall.
 From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit.GzI Require Import GiKit GiReset2 GiEnd.
 Import ListNotations.
+From OSSVerify.Proofs.zlib.gzio_fuzzer.lib.asan_ubsan_halts_any_exit Require KReplay.
+Ltac2 kr_t_IInstance () := KReplay.lz_vm "##<6I47Corelib4Init9Datatypes4list00C99OSSVerify6Proofs4zlib;gzio_fuzzer3libIasan_ubsan_halts_any_exit3Lib5Frame3ivlC!t>;8list_ind!t`,7Numbers7BinNums1Z!t^q=disjoint_fromC56Stdlib6ZArith6BinInt1Z2le!sB<3addK!u#?1!w#25Logic4True00K!sB=1K!w_A1!x#=prod!t&4!sf32!tf83and00!sA82or!u#:!s[$1I4!vA&9micromega:ZM!s1';!vV%!ww$00K!sRM2!sR6=Ring!sU+5Psatz06!sOK2!v8<3nat!sEC1!u2N!sR76VarMap1t03!sD@2!sD@!w47!sD,!v~75Tauto8GFormula08I!vMC7!sQ'0C!su;5eK!}g0!z$3uni!t\?4kind!vD8!t|34K!t|L!su77EnvRing5PExpr!w@8!sI22!~3=8positive03!sKG!{#E3Op2!srI!~s>!w1$!sF=6option!t\8!w336!x^<8B!sJ&C!{k@CZ!sT$Checker_sound!#3@72eq!#4w>bool!#4w>!sF$!#6_82eq!zv8!tt-=!tt0C!|_<4fi!u54!#6l21".
 Local Open Scope Z_scope.
 
 Local Notation mem := (word -> option byte).
@@ -33,8 +35,7 @@ Definition GI_STATE_SIZE : Z := 7176.
 Lemma ii_disj_sub : forall W a n a' n', disjoint_from W a n -> a <= a' -> a' + n' <= a + n -> 0 <= n' ->
   disjoint_from W a' n'.
 Proof.
-  induction W as [|[lo hi] W IH]; cbn; intros a n a' n' H H1 H2 H3; [exact I|].
-  destruct H as [H4 H5]. split; [lia| eapply IH; eassumption].
+  ltac2:(KReplay.run1z (kr_t_IInstance ()) [] "##DRp%1p'2g0000S10g000PS11O1g001`Q11Q10Q!s6&2BS12Q!s%'g002`S13f4f3f2O3g004:S14f4f2O2S15Q14g004VS16!sH$2S17Q16f5f4O!s4$8!sH%53S19f3O2S1:Q13f8!sH$3pB1000!s+5i202n'pB1120i212a!s2%1i221n!s1$2i231a!s1$3S1;i241WpB0124Q!u615QQ15Q18Q1:g005mi252H3!sQ$5i262H2!s2$6i272H1!s2$7i281H!s1$8!s+$0!s+$!sC%!sU%3!t4/Q13g006IS1<!ve$!vJ%!tE+Q13Q!s@'!ul@!uf%!u`%!u[%!uV%eQ11g006i!t='!wt%Q1;!tT57IS1=Q11f6f5O3!tX7!sD$:f9O3!t\Y!wh'91l!s7$9f0!tf@g007iS1>g008DS1?Q14Q17f7O2Q14f6!y'%@O2Q13f5!u#%O2!u%->Q!sZ&6f7f6O2f;!s`%:f7O2!s]%9!s@$3!sR06f5O2f<!sR%;f6!sR':!v8%O2f3!sS,9f8O2S1Af=!sV%<f9!sV'<!vJ%g008^!sW'Af?!sN%>!sN,=!sk$!y-2!s%%=g0099S1Bg009eS1Cg00:QS1D!v<%;:S1E!s1&cS1FQ!s%$g00<BS1GO1O1S1HO1S1IO2Q!s[$Q!sV$Q1HO2S1J!s4'GO2O3!tx$<aS1KO2!xZ$BQ1C!s\1FQ1IO1!sr,J!s?-GO1!sl%Q!sg%<Q1BO1!s7%0!s2$g00=MS1L!sX$L!u,%=kS1MQ12f4O2f2Q!s2%6O2O4f1!sK%!s:&5O2f3g00>IQ12O1O4O4g00>g!s4$g00?ES1Ng00?iS1O!s;'@TS1Pg00A3S1QQ1Qg00ASS1Rg00B3S1SQ!sQ&Q1PQ!sG$Q!sB%WS1T!tn%CBS1U!s1&eS1V!s1%DHS1WO2S1XQ!s9+mS1YQ1W!u|%S1Zg00ERS1[Q!sf$!sN+F9S1\Q!sQ'1O2S1]!sC%!s;$\!s>+O3S1^!u[$F^S1_O7g00G>S1`Q1QO1Q1N!u37Q!uJ9Q!uE$Q1]Q1[Q1XO4Q1_O7Q!srAg00G`S1a!t6V^!t6$!uK%!uH&2S1b!tF+!sc@!v&+!vB/c!sx$]!sh&!u2/!tnWZ!st$!t^Jc!vS0O7O8O8O8g00HD!s],RO2g00Hff0f2g00IXg00J2S1dg00JRS1e!sF$K2Q!s8$KLf0f!~\$eO3dg00L8!t9$9f1O3O4i2:4__ffpB212:i2;8__varmap!s8$;i2<5__wit!s5$<i2=4__x!#9[$=i2>4__x!#9c$>i2?4__x!#:T$?i2@4__x4!s4$@i2A4__x5!s4$Ai2B4__x6!s4$B!t]$!s%24Q16f0f!~^$6f4f5!#4o$4f5!s:%!#6>+7O!~/$!sB%!#6>%!sD'3!~I$5O2Q1@O2!#939=!s+$>!s+$?!s+$@!s+$A!s+$Bf0f;f<f?f@f9f:f6f7f2O9i2C7__arith!v7$Cf<f;f:f9f8f0f!#?@$8O4i2D2H!uk%Di2E2H!v,%Ef1f0O2n20010!s#$12!s/&!#>1$!#>'$!#=}$!#=xO!#<#$g00LWS1f!s=%f7f6O4!#<W>Q!sQ+;f:O4!#<d\ei2F2I!#?{$F!s+$4i2G2hi!s2$Gi2H2lo!s2$H!uy%i2I1pi2J1z!v'$12I01012112J12J!uY%f0O!v/%4o").
 Qed.
 
 (** Cells inside an interval a callee keeps. *)

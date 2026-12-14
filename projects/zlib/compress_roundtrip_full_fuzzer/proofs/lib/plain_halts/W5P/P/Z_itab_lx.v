@@ -3,10 +3,10 @@
    it_lx: every trip of a LENS table reads a work entry below 286. it_lx_intro proves it from the model's own
    sorted-work facts (RefInflateSafeH.ItSim2.trip_spec / wsym_facts) when codes <= 286. *)
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface InflateState Inftrees ModelRel ItDefs ItGen.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.InflateState asan_agrees.Z.Inftrees asan_agrees.Z.ModelRel asan_agrees.Z.ItDefs asan_agrees.Z.ItGen.
 (*               in this tree RefInflateSafeH's modules are their own files *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ItMath ItSort ItSimPre ItSim1 ItSim2.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ItableModel.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ItMath asan_agrees.Z.ItSort asan_agrees.Z.ItSimPre asan_agrees.Z.ItSim1 asan_agrees.Z.ItSim2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ItableModel.
 Local Open Scope Z_scope.
 
 Fixpoint it_lx (n : nat) (x : ItCtx) (st : ItSt) : Prop :=
@@ -66,7 +66,7 @@ Proof.
   remember (wl_of ll) as wl eqn:Ewl.
   pose proof (HW lens lens_ofs codes ll wl Hcodes Hlens Ell Ewl) as HW0.
   pose proof (HL lens lens_ofs codes ll wl Hcodes Hlens Ell Ewl) as HL0.
-  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z.ItSimPre.Hll lens lens_ofs codes ll wl Hcodes Hlens Ell Ewl) as Hll'.
+  pose proof (OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.Z.ItSimPre.Hll lens lens_ofs codes ll wl Hcodes Hlens Ell Ewl) as Hll'.
   pose proof (count_spec lens lens_ofs codes ll wl Hcodes Hlens Ell Ewl) as [CL CC].
   unfold itm_count in Ecnt.
   change (it_count lens lens_ofs codes (it_zero_count (arr_make 16 0))) with (CNT lens lens_ofs codes) in Ecnt.

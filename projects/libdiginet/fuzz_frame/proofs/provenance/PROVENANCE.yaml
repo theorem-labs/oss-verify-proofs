@@ -154,3 +154,21 @@ proofs:
   modified: In 2026-11, 229 more of its files took the licence lines of the Anthropic-licensed file each was made from, in this
     fuzz target or another (docs/adding-a-proof.md, requirement 7), and one line `Modified by Theorem Labs, 2026-11` that names
     that file and says how the file was changed from it
+  sources:
+  - 'files of lib/ whose licence lines name, as where they or the file they were made from came from, a file
+    of each of these fuzz targets: boost-beast/http_request (projects/boost-beast/http_request/proofs/),
+    jsoncons/fuzz_ubjson_encoder (projects/jsoncons/fuzz_ubjson_encoder/proofs/), libdiginet/fuzz_decode
+    (projects/libdiginet/fuzz_decode/proofs/), libreac/fuzz_boxreg (projects/libreac/fuzz_boxreg/proofs/),
+    libreac/fuzz_decode (projects/libreac/fuzz_decode/proofs/), libreac/fuzz_disco
+    (projects/libreac/fuzz_disco/proofs/), libreac/fuzz_grant (projects/libreac/fuzz_grant/proofs/),
+    libreac/fuzz_scene (projects/libreac/fuzz_scene/proofs/), mbedtls/fuzz_pkcs7
+    (projects/mbedtls/fuzz_pkcs7/proofs/), omx-clap-core/fuzz_manifest
+    (projects/omx-clap-core/fuzz_manifest/proofs/), plugin-hostd/fuzz_reply
+    (projects/plugin-hostd/fuzz_reply/proofs/), reac-repacer/fuzz_egress
+    (projects/reac-repacer/fuzz_egress/proofs/), reac-repacer/fuzz_lock
+    (projects/reac-repacer/fuzz_lock/proofs/), reac-repacer/fuzz_uci (projects/reac-repacer/fuzz_uci/proofs/),
+    reac-repacer/fuzz_wire (projects/reac-repacer/fuzz_wire/proofs/) and varnish/esi_parse_fuzzer
+    (projects/varnish/esi_parse_fuzzer/proofs/)'
+  - 'files of lib/ whose licence lines name a file of each of these fuzz targets in some other way than that:
+    cgif/cgif_file_fuzzer (projects/cgif/cgif_file_fuzzer/proofs/) and cgif/cgif_rgb_fuzzer
+    (projects/cgif/cgif_rgb_fuzzer/proofs/)'

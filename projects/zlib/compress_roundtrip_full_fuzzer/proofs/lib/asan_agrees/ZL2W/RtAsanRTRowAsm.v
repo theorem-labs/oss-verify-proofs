@@ -7,7 +7,7 @@
    tgt_img (mkImage of the same three fields of the same modules): each by delta. *)
 From Stdlib Require Import NArith List QArith.
 Require LinuxProcessSemantics.EquivalenceDefinition.Equivalence.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_asan.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.ZL2.RtMSpec.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.Row1EndPA.
@@ -22,7 +22,7 @@ Theorem strong_universal_error_free_compress_roundtrip_full_fuzzer_asan :
     SpuriousCfgM.cfg
     LinuxProcessSemantics.EquivalenceDefinition.Equivalence.SanitizerBudgets.lim_source
     LinuxProcessSemantics.EquivalenceDefinition.Equivalence.SanitizerBudgets.lim_target
-    (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.loaded_segments OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.init_pc OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.phdrs)
+    (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.loaded_segments OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.init_pc OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.World.Src_zlib_compress_roundtrip_full_fuzzer_repro.M.phdrs)
     (LinuxProcessSemantics.LinuxProcessSem.MemImageType.mkImage OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_asan.M.loaded_segments OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_asan.M.init_pc OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.World.Tgt_compress_roundtrip_full_fuzzer_asan.M.phdrs).
 Proof.
   exact (@OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.W5D.Row1EndPA.row1_end_p

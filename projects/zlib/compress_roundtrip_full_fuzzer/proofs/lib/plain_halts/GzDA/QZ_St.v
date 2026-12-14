@@ -9,14 +9,14 @@
     symbol and no match available. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import ZProg ZIface DeflateState Trees DeflateLz DeflateBlk Deflate
-  DeflateSafe DeflateOverlay.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import FillWinModel FlushBlockModel RefDeflateRel RefDeflSafeL1
-  RefDeflSafeZ RefDeflSafeG RefDeflFastM RefDeflFast1.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefDeflStored1 RefDeflStored2 RefDeflStored3 RefDeflStored4
-  RefDeflStored5 RefDeflStored6 RefDeflStored7 RefDeflSafeS.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI3 RefDeflSafeI4
-  RefDeflSafeL0.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.ZProg asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate
+  asan_agrees.Z.DeflateSafe asan_agrees.Z.DeflateOverlay.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.FillWinModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeL1
+  asan_agrees.Z.RefDeflSafeZ asan_agrees.Z.RefDeflSafeG asan_agrees.Z.RefDeflFastM asan_agrees.Z.RefDeflFast1.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefDeflStored1 asan_agrees.Z.RefDeflStored2 asan_agrees.Z.RefDeflStored3 asan_agrees.Z.RefDeflStored4
+  asan_agrees.Z.RefDeflStored5 asan_agrees.Z.RefDeflStored6 asan_agrees.Z.RefDeflStored7 asan_agrees.Z.RefDeflSafeS.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI3 asan_agrees.Z.RefDeflSafeI4
+  asan_agrees.Z.RefDeflSafeL0.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import Br_qzd.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.

@@ -40,10 +40,10 @@ Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Init.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Top.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3Raw.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1Frame.
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.J1FrameE2.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1Frame.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.J1FrameE2.
 Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I4bRun.
-Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.
+Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.I3bTop31.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.Z1fS2n31.
 Require OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.Z1fZ31.
@@ -60,7 +60,7 @@ Local Open Scope Z_scope.
 (* kitfix4 alias stage: Module WN := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.R2W.ZS2n expanded *)
 (* kitfix4 alias stage: Module UG := OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface expanded *)
 
-Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.RtBud.
+Require Import OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.RtBud.
 Section RtBudS.
 Context `{rtbud_inst__ : RtBud}.
 Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.
@@ -70,9 +70,9 @@ Let rtbud_ge__ := @rt_bud_ge rtbud_inst__.
 Lemma dec_u : forall (ptr : Type) (p : ptr) (f : j1_fmt) w enc X,
   zlength enc <= rt_bud - 6 -> zlength X + 65536 < 2 ^ 64 ->
   J1Frame f w enc X -> Forall (fun b => 0 <= b < 256) enc ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
-  forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.R2W.ZS2n.zdecH (iW [] p iwb') enc X.
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
+  forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.R2W.ZS2n.zdecH (iW [] p iwb') enc X.
 Proof.
   intros ptr p f w enc X Hen HX HJ Hb HOK HHD iwb' Hrt'.
   assert (RT : UB.ZL2.I3bTop31.RT_DIST_STMT64) by exact UB.I3bL1.RtTop.rt_dist_stmt3.
@@ -89,11 +89,11 @@ Qed.
 Lemma base_u : forall (ptr : Type) (p : ptr) (f : j1_fmt) w enc X,
   zlength enc <= rt_bud - 6 -> zlength X + 65536 < 2 ^ 64 ->
   J1Frame f w enc X -> Forall (fun b => 0 <= b < 256) enc ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 ->
      0 <= j1_weff w <= iwbits iwb' /\ 0 < iwbits iwb' <= 15) ->
-  forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.R2W.ZS2n.BaseD (2 ^ iwbits iwb') (iW [] p iwb') enc X.
+  forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.R2W.ZS2n.BaseD (2 ^ iwbits iwb') (iW [] p iwb') enc X.
 Proof.
   intros ptr p f w enc X Hen HX HJ Hb HOK HHD HWE iwb' Hrt' Hnz.
   assert (RT : UB.ZL2.I3bTop31.RT_DIST_STMT64) by exact UB.I3bL1.RtTop.rt_dist_stmt3.
@@ -112,7 +112,7 @@ Proof.
 Qed.
 
 Lemma anchor_u : forall (ptr : Type) (p : ptr) (f : j1_fmt) w enc X iwb t n,
-  zlength enc <= rt_bud - 6 -> J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb -> iwbits iwb <> 0 ->
+  zlength enc <= rt_bud - 6 -> J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb -> iwbits iwb <> 0 ->
   J1FlushPoint2 f enc n (firstn t X) -> (t <= length X)%nat ->
   UB.ZL2.Z2IH3iii.zsdecS (iW [] p iwb) (firstn n enc) (firstn t X)
   /\ OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.R2W.ZS2n.BaseD (2 ^ iwbits iwb) (iW [] p iwb) (firstn n enc) (firstn t X).
@@ -141,11 +141,11 @@ Qed.
 Theorem ii_zero_u : forall (ptr : Type) (p : ptr) (f : j1_fmt) w enc X iwb (ops more : list (@ziopF ptr))
     i0 c0 o0 i2 u2 c2 o2,
   zlength enc <= rt_bud - 6 -> zlength X + 65536 < 2 ^ 64 ->
-  J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb ->
+  J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb ->
   Forall (fun b => 0 <= b < 256) enc ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 ->
      0 <= j1_weff w <= iwbits iwb' /\ 0 < iwbits iwb' <= 15) ->
   zfed ops = enc -> Forall (fun o => zf_extra o = []) more ->
   Forall (fun o => 0 < zf_ao o <= 65536) (ops ++ more) ->
@@ -206,11 +206,11 @@ Qed.
 Theorem iii_zero_u : forall (ptr : Type) (p : ptr) (f : j1_fmt) w enc X iwb t n (ops more : list (@ziopF ptr))
     i0 c0 o0 i2 u2 c2 o2,
   zlength enc <= rt_bud - 6 -> zlength X + 65536 < 2 ^ 64 ->
-  J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb ->
+  J1Frame f w enc X -> OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb ->
   Forall (fun b => 0 <= b < 256) enc ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
-  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.asan_agrees.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwb_ok iwb') ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> hdr_ok iwb' enc) ->
+  (forall iwb', OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.UB.ZL2.RtGlueIface.rt_iwb_ok f w iwb' -> iwbits iwb' <> 0 ->
      0 <= j1_weff w <= iwbits iwb' /\ 0 < iwbits iwb' <= 15) ->
   J1FlushPoint2 f enc n (firstn t X) -> (t <= length X)%nat ->
   zfed ops = firstn n enc -> Forall (fun o => zf_extra o = []) more ->

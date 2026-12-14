@@ -12,14 +12,14 @@
     J1's flush point; Z_STREAM_END lands in J2's ended state. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts Require Import RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.J2M1 Require Import M1Session.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require Import RtLoop D4dLoop D4dHC D4dInitLoop D4dInit D4dKeep D4dCall2
-  D4dExit D4cMark D4cCall D4cJ1 D4d14 D4d14Init DhTrace.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop ubsan_halts.ZL2.D4dLoop ubsan_halts.ZL2.D4dHC ubsan_halts.ZL2.D4dInitLoop ubsan_halts.ZL2.D4dInit ubsan_halts.ZL2.D4dKeep ubsan_halts.ZL2.D4dCall2
+  ubsan_halts.ZL2.D4dExit plain_halts.ZL2.D4cMark plain_halts.ZL2.D4cCall plain_halts.ZL2.D4cJ1 ubsan_halts.ZL2.D4d14 ubsan_halts.ZL2.D4d14Init ubsan_halts.ZL2.DhTrace.
 (* J1FrameE2 (pc-inflate         ;           s4): J1's erratum 2, read by glue r7's DH_STEP *)
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_halts.ZL2 Require J1FrameE2.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require plain_halts.ZL2.J1FrameE2.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

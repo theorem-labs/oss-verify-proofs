@@ -25,6 +25,8 @@ From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.Lib Require Import P
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.LibA Require Import AcctCore TopLevelGenU2.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees.D17b.DUAU.Tr2.AsanW Require Import AImg.
 From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require Import TopLevel.
+From OSSVerify.Proofs.zlib.api_driver.lib.asan_ubsan_agrees Require KReplay.
+Ltac2 kr_t_MainEntry () := KReplay.lz_vm "##7DI47Corelib4Init9Datatypes4bool00!sF<3nat!sE45Logic2or!s@;eq00K!sy@2!sEA1!u#=list00I:9OSSVerify6Proofs4zlib:api_driver3libAasan_ubsan_agrees2AS:AxSymExec33AX24expr00C!sxm6s_regsC;!sxZ4D17b2AS8AsanPlan2AP4a_ss!tr\!sx$3ASU=MainFactsAsan8!sO$hs2!t#e>StartupHS2Asan:HS_asan2_1K!z:A1C!yY78eq_ind_rK!yw;!s~>!y9$2K!y9s!t@-7Numbers7BinNums1Z!sDB2!sD=8positive!sKI1!sKG3!ust3K4ELinuxProcessSemantics5Riscv5Instr5aluop01!tLt5!tLHmul!tLx2!xI@3!zGB!{gC2".
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations. Import AX2. Import AX2S. Import AP. Import APS.
 Open Scope Z_scope.
@@ -340,7 +342,8 @@ Proof.
   split; [cbn in Hin; destruct Hin as [<-|[<-|[]]]; [left|right]; reflexivity | reflexivity].
 Qed.
 Lemma hs2_regs : forall r h, (h = 1 \/ h = 2)%nat -> s_regs (a_ss (asan_hs2 r h)) = s_regs (a_ss HS_asan2_1).
-Proof. intros [|] h [-> | ->]; vm_compute; reflexivity. Qed.
+Proof. ltac2:(KReplay.run1z (kr_t_MainEntry ()) [] "#%L3p%1p'2g0000S10Q10g000PS11g000oS12g001IS13Q11f0g001cS14g002BS15O1O3Q!sB&Q14!s%$5O1O1S16O3O2S17Q13g002aS18g003AS19O1g004SS1:g005eS1;g0077S1<f2f1O2O1O1Q1:Q!s>$8P!sv%=O3pB1000i201hpB1120f0Q11Q17Q12!tT&1!tQ+3S1>!s;,6O3S1?!s6$8Q19!t-'Q1<g009lS1@f2!tG'=O3f0!sa&2!sv/Ag00:LS1B!tD$!s>%!s1$!s|5Q1@f0!sw-pB0120S1Cg00:j!sU'g00;DS1DQ19g00;dS1Eg00=6S1FO1Q!s>$Q!s9%TS1Gg00>2S1HQ!s%4g00>WS1I!s4$I!s='I!s%4Hg00?<S1JO1!s$KQ!tl'?aS1Kg00A3S1LQ1KQ1Lg00A_S1Mg00C1S1NQ1EQ1GQ!tp7!s%=!tZ&S1OO1S1P!tN3S1Q!s3,g00C]S1R!wX+S!tW%Q1MQ!tM,!yG&TQ1R!zR'!s%%6!s{,U!zx%!s]/!t6$!sZ4U!sZ,VO1O3O3S1WO3S1X!w`%Do!uE1IQ!v|/S1Y!s/$3!x;+!v?II!u<$S1ZO1!s$;!sx=I!su7I!s54Y!t&=!s$/!t6'!v62!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%C!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%~!s%qV!$>9D!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$~!s$C!s$~!s$~!s$~!s$~!s$~!s$~!s$=S1[!%/b2[O1S1\!s<3\O1S1]!s<,!%4>$X!%1O&O!ss%^O3S1_!s`1!%;o%`!s<'!s/+_!sr1!s+%!%5A1^Q1`O3Q1WO3O3Q1TO3S1a!%3lQ!s%~!s%R!%4:I!s$s!wV1]O1S1b!s<3bO1S1c!s<3cO1S1d!s<3dO1S1e!%7BD!%=#+!s81Z!u#K!xX/!%>i-!s4~!s4%!u^%eO1S1f!s<3fO1S1g!s<3gO1S1h!s<3hO!%=e$EMQ19!%<F$!s$`2S1i!%Bf9!|z+!%Bl+df3f0O6i211HpB0121f0O1!%Cy+6O3S1jQ!%Co%6Q1CQ!t,>6!t$5!s{,n20010!s#$211000!s'$!sF%!%DC$!%FA,>Q!%Ez;EmS1k!%Ez3AQ!%EcHk!%Ec7l!uL<k!vS=!vN/!vA/!ss@!vAbi221bn0112200020101i231r!sD$3o").
+Qed.
 Lemma hs2_pc : forall r h, (h = 1 \/ h = 2)%nat -> pc (asan_hs2 r h) = AMAIN.
 Proof. intros [|] h [-> | ->]; vm_compute; reflexivity. Qed.
 Lemma hs2_fd : forall r h, (h = 1 \/ h = 2)%nat -> a_fd (asan_hs2 r h) = FdStd.

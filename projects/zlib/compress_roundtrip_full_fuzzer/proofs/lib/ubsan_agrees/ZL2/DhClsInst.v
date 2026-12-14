@@ -11,17 +11,17 @@
     - L0 (level 0): [m2_init0] / [m2_open0] / [m2_inv0], D4dL0, D4cL0, DhInit0. *)
 
 From Stdlib Require Import ZArith List Lia Bool Arith.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.Spec.PngModel Require Import
-  Base Chunk ZBitsOut BwStream Deflate Trees CresChain CbFold.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require Import SwWin SwFill SwEv SwInv SwPend DfArm RtSession.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees Require RtParamsMl.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M1 Require Import M1Session M1ClsHR.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M2 Require Import M2Inv M2Open M2Done M2KitHR M2KitHRK M2HRWalkH M2HRWalkR
-  M2FaceHR M2L0Session M2L0Keep M2L0Mark.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import
+  plain_halts.Spec.PngModel.Base plain_halts.Spec.PngModel.Chunk plain_halts.Spec.PngModel.ZBitsOut plain_halts.Spec.PngModel.BwStream plain_halts.Spec.PngModel.Deflate plain_halts.Spec.PngModel.Trees plain_halts.Spec.PngModel.CresChain plain_halts.Spec.PngModel.CbFold.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.SwWin plain_halts.SwFill plain_halts.SwEv plain_halts.SwInv plain_halts.SwPend plain_halts.DfArm plain_halts.RtSession.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require ubsan_halts.RtParamsMl.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M1.M1Session plain_halts.J2M1.M1ClsHR.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.J2M2.M2Inv ubsan_agrees.J2M2.M2Open ubsan_agrees.J2M2.M2Done ubsan_agrees.J2M2.M2KitHR ubsan_agrees.J2M2.M2KitHRK plain_halts.J2M2.M2HRWalkH ubsan_agrees.J2M2.M2HRWalkR
+  ubsan_agrees.J2M2.M2FaceHR ubsan_agrees.J2M2.M2L0Session ubsan_agrees.J2M2.M2L0Keep ubsan_agrees.J2M2.M2L0Mark.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.J2M2 Require M2HRCallH.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.ubsan_agrees.ZL2 Require Import RtLoop D4dLoop D4dHC D4dInitLoop D4dInit D4dKeep D4dCall2
-  D4dDrain2 D4dExit D4dSF0 D4dHR D4dL0 D4dInitCls D4cMark D4cCall D4cJ1 D4cHR D4cL0 DhTrace DhCls DhInitS DhInitX
-  DhInit0.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import plain_halts.ZL2.RtLoop ubsan_agrees.ZL2.D4dLoop ubsan_agrees.ZL2.D4dHC ubsan_agrees.ZL2.D4dInitLoop ubsan_agrees.ZL2.D4dInit ubsan_agrees.ZL2.D4dKeep ubsan_agrees.ZL2.D4dCall2
+  ubsan_agrees.ZL2.D4dDrain2 ubsan_agrees.ZL2.D4dExit ubsan_agrees.ZL2.D4dSF0 ubsan_agrees.ZL2.D4dHR ubsan_agrees.ZL2.D4dL0 ubsan_agrees.ZL2.D4dInitCls ubsan_agrees.ZL2.D4cMark ubsan_agrees.ZL2.D4cCall ubsan_agrees.ZL2.D4cJ1 ubsan_agrees.ZL2.D4cHR ubsan_agrees.ZL2.D4cL0 ubsan_agrees.ZL2.DhTrace ubsan_agrees.ZL2.DhCls ubsan_agrees.ZL2.DhInitS ubsan_agrees.ZL2.DhInitX
+  ubsan_agrees.ZL2.DhInit0.
 Import ListNotations.
 Unset Lia Cache.
 Unset Nia Cache.

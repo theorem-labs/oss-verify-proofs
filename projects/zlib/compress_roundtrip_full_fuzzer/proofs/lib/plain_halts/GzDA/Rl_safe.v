@@ -9,9 +9,9 @@
     [rltally_eq]), and every lia runs on a cleared context, as in [Hf_safe]. *)
 
 From Stdlib Require Import ZArith List Lia Bool.
-From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.Z Require Import FillWinModel SendModel FlushBlockModel ZIface DeflateState Trees
-  DeflateLz DeflateBlk Deflate DeflateSafe RefDeflateRel RefDeflSafeG RefDeflSafeF RefDeflSafeI1 RefDeflSafeI2 RefDeflSafeI4
-  RefDeflSafeI6 RefDeflSafeFB RefFlushBlk13 RefDeflFast1 RefDeflFast6 RefDeflSafeL2 RefDeflSafeL3 RefDeflSafeL4.
+From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib Require Import asan_agrees.Z.FillWinModel asan_agrees.Z.SendModel asan_agrees.Z.FlushBlockModel asan_agrees.Z.ZIface asan_agrees.Z.DeflateState asan_agrees.Z.Trees
+  asan_agrees.Z.DeflateLz asan_agrees.Z.DeflateBlk asan_agrees.Z.Deflate asan_agrees.Z.DeflateSafe asan_agrees.Z.RefDeflateRel asan_agrees.Z.RefDeflSafeG asan_agrees.Z.RefDeflSafeF asan_agrees.Z.RefDeflSafeI1 asan_agrees.Z.RefDeflSafeI2 asan_agrees.Z.RefDeflSafeI4
+  plain_halts.Z.RefDeflSafeI6 asan_agrees.Z.RefDeflSafeFB asan_agrees.Z.RefFlushBlk13 asan_agrees.Z.RefDeflFast1 asan_agrees.Z.RefDeflFast6 asan_agrees.Z.RefDeflSafeL2 asan_agrees.Z.RefDeflSafeL3 asan_agrees.Z.RefDeflSafeL4.
 From OSSVerify.Proofs.zlib.compress_roundtrip_full_fuzzer.lib.plain_halts.GzDA Require Import DA_Model Hf_safe Rl_model.
 Unset Lia Cache. Unset Nia Cache. Unset Nra Cache.
 Import ListNotations.
