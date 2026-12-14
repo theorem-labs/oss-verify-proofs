@@ -17,8 +17,8 @@ esac
 git cat-file -e "$base^{commit}" 2>/dev/null ||
   git fetch --filter=blob:none --no-tags --depth=1 origin "$base"
 git worktree add --no-checkout --detach "$RUNNER_TEMP/base" "$base"
-git -C "$RUNNER_TEMP/base" sparse-checkout set --cone dev/stream .github tools/oft tools/publish
+git -C "$RUNNER_TEMP/base" sparse-checkout set --cone dev/stream .github tools/oft tools/publish dev/licence
 git -C "$RUNNER_TEMP/base" checkout --detach "$base"
-echo "the base $base: $(git -C "$RUNNER_TEMP/base" ls-files -- dev/stream .github tools/oft tools/publish |
+echo "the base $base: $(git -C "$RUNNER_TEMP/base" ls-files -- dev/stream .github tools/oft tools/publish dev/licence |
   wc -l) file(s) of the paths this job holds"
 echo "tree=$RUNNER_TEMP/base/dev/stream" >> "$GITHUB_OUTPUT"

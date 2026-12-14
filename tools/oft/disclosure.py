@@ -103,7 +103,6 @@ import collections
 import hashlib
 import html.entities
 import os
-import posixpath
 import re
 import stat
 import unicodedata
@@ -224,7 +223,6 @@ _STRING_GLUE = re.compile(r"[\"'][ \t]*\r?\n\s*[bBuUlLrR]?[\"']")
 _WRAP_SLASH = re.compile(r"(?<!\s)\s+(?=/)|(?<=/)\s+")
 _WORD = re.compile(r"[^\W_]+")
 _HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
-_STEPPED = re.compile(r"(?<![^\s()\[\]<>\"'`])[^\s()\[\]<>\"'`]*?(?://|/\.|\./)[^\s()\[\]<>\"'`]*")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -513,11 +511,6 @@ def _named(text, needle, relative):
     return False
 
 
-def _resolved(text):
-    """Each run a reader follows as a path that resolves to another one, resolved (`.`, `..`, `//`)."""
-    return [r for r, run in ((posixpath.normpath(m.group()), m.group()) for m in _STEPPED.finditer(text)) if r != run]
-
-
 def _window_hits(text, windows, grams):
     """The labels of every window of windows (indexed by grams) that text, a str or bytes, holds.  The index is looked
     up every _STRIDE positions: any WINDOW-long run of text that is a window holds a _GRAM-long run at one of those
@@ -568,7 +561,7 @@ def found(rel, data, needles):
     text = "\0".join(named + unwrapped)
     # resolving paths only matters where a held path's last segment is: normpath deletes characters, it adds none
     if any(n.text.rsplit("/", 1)[-1] in text for n in needles.names if "/" in n.text):
-        text = "\0".join([text] + [r for t in unwrapped for r in _resolved(t)])
+        text = "\0".join([text] + [r for t in unwrapped for r in urls.resolved(t)])
     scoped = {}
     for n in needles.names:
         if n.scope is not None:

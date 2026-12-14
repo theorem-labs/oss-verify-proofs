@@ -700,10 +700,9 @@ class PlanStore(unittest.TestCase):
         self.assertEqual(rows[(UNIT, "build")]["check"], True)
 
     def test_the_help_names_the_store_and_its_token(self):
-        """Tools outside oft read `oft plan --help` for the options it names: `gate_has_store` in
-        dev/stream/lane/tools/pr-vm-check-*.sh greps it for --store, and dev/stream/bin/ossv-gate reads its options to
-        choose a form of the plan.  The help also says the form of the store and the variable of the token.  COLUMNS
-        is 80, the width argparse takes when its output goes to a pipe."""
+        """Tools outside oft read `oft plan --help` for the options it names: dev/stream/bin/ossv-gate reads its
+        options to choose a form of the plan.  The help also says the form of the store and the variable of the token.
+        COLUMNS is 80, the width argparse takes when its output goes to a pipe."""
         done = oft("plan", "--help", env={"COLUMNS": "80"})
         self.assertEqual(done.returncode, 0, done.stderr)
         for text in ("--store", "gs://<bucket>/verdicts/oft-check", "OFT_STORE_TOKEN"):

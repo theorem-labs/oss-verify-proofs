@@ -16,8 +16,8 @@ from oft import (check, claims, facts, fetch, generate, layout, names, paths, po
                  symbols, unitmodel, yamlio)
 from oft.tests import test_classifier_images as ci
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, HERE, NEW_NAMESPACE, OWN, OWN_YAML,
-                               PUB_YAML, REPO, SIB, git, git_repo, name_harness_model, name_project_model,
-                               pub_fixture, recipe_built_zlib, rename_namespace, tree)
+                               PUB_YAML, REPO, SIB, assert_rocq_bound, edit, git, git_repo, name_harness_model,
+                               name_project_model, pub_fixture, recipe_built_zlib, rename_namespace, tree)
 from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, OWN_COMMIT, Tools, make_release, name_own_model,
                                         run as run_oft)
 from oft.tests.test_layout import old_layout_tree
@@ -1332,6 +1332,38 @@ class OwnModel(unittest.TestCase):
                 t.write("projects/%s/project.yaml" % p, text)
             self.assertEqual(generate.render_all(facts.load(t.root)), before)
 
+    def test_a_fuzz_target_or_a_project_that_names_release_yaml_s_blocks_is_named_at_release_yaml_s_model(self):
+        """A harness.yaml, or a project.yaml, that names release.yaml's model and checker puts its units at a model of
+        their own (facts.Harness.own_model) that is no other model (facts.Harness.at_another_model): release.yaml's.  So
+        the public text names them at release.yaml's model: the README's Versions table names no model of theirs and
+        no sentence after "Check a proof" points to a page's command (check_own_model), PROOFS.md has release.yaml's
+        lead alone, and the model-gap line of each page says "this release's model".  Every page is what it is while
+        their files name no model, byte for byte.  Each case is laid over a fresh tree: zlib/checksum_fuzzer's
+        harness.yaml (its proof is a row of PROOFS.md, and a statement of it is blocked by the model), and zlib's
+        project.yaml (zlib/api-driver is blocked by the model too)."""
+        for name in ("harness", "project"):
+            with self.subTest(name=name), tree() as t:
+                self.fixture(t)
+                before = generate.render_all(facts.load(t.root))
+                release = t.yaml("release.yaml")
+                (name_harness_model if name == "harness" else name_project_model)(
+                    t, commit=release["semantics"]["commit"], checker=release["images"]["checker"])
+                self.assertEqual(t.generate(), 0, t.last_output)
+                loaded = facts.load(t.root)
+                unit = loaded.projects["zlib"].harnesses["checksum_fuzzer"]
+                self.assertIsNotNone(unit.own_model())
+                self.assertFalse(unit.at_another_model())
+                after = generate.render_all(loaded)
+                readme = after["README.md"]
+                for text in self.RELEASE_README:
+                    self.assertIn(text, readme)
+                self.assertNotIn("| LPS of `zlib", readme)
+                self.assertNotIn(CHECK_OWN_README, readme)
+                self.assertIn(self.RELEASE_PROOFS, after["index/PROOFS.md"])
+                self.assertIn("which this release's model does not decode", after[CHECKSUM + "README.md"])
+                self.assertIn("which this release's model treats as an error", after[API_DRIVER + "README.md"])
+                self.assertEqual(after, before)
+
 
 def docker_command(checker, unit, parts="statements,proofs"):
     """The `docker run` command of the README's "Check a proof" (README.md.tmpl docker_check) in checker for unit,
@@ -1366,10 +1398,17 @@ class MovedUnitCommand(unittest.TestCase):
         page = t.read(rel + "README.md")
         return page[page.index("\n## Check it\n"):]
 
-    def assert_release_check(self, t, rel, unit):
-        """The page of unit, at rel, keeps today's section "Check it", byte for byte."""
-        self.assertEqual(self.check_it(t, rel), "\n## Check it\n    ./oft fetch %s && ./oft check %s%s"
+    @staticmethod
+    def assert_release_page(test, page, unit):
+        """The assert of test (a TestCase) that page, the page of the fuzz target unit, keeps release.yaml's section
+        "Check it", from its heading to the end of the page, byte for byte: the one home of this check, which
+        assert_release_check and MovedUnitPages call."""
+        test.assertEqual(page[page.index("\n## Check it\n"):], "\n## Check it\n    ./oft fetch %s && ./oft check %s%s"
                          % (unit.split("/")[0], unit, OwnModel.RELEASE_CHECK))
+
+    def assert_release_check(self, t, rel, unit):
+        """The page of unit, at rel, keeps release.yaml's section "Check it", byte for byte (assert_release_page)."""
+        self.assert_release_page(self, t.read(rel + "README.md"), unit)
 
     def test_a_harness_at_its_own_model_gives_its_command_in_its_checker(self):
         with tree() as t:
@@ -1407,6 +1446,27 @@ class MovedUnitCommand(unittest.TestCase):
                     self.assertTrue(text.endswith(docker_command(A_CHECKER, unit, parts)), text)
                     self.assertNotIn("harness.yaml", text)
             self.assert_release_check(t, DFLT_PAGE, DFLT)
+
+    def test_a_fuzz_target_whose_file_names_release_yaml_s_model_and_checker_gets_release_yaml_s_text(self):
+        """A harness.yaml, or a project.yaml, may name the blocks of release.yaml's model and checker.  Its unit is then
+        at a model of its own (facts.Harness.own_model) and not at another model (facts.Harness.at_another_model): it is
+        checked in release.yaml's checker.  So its page says what the page of a fuzz target at release.yaml's model says
+        (needs_release), and gives no checker of its own, no file that names one and no command (finding 5 of review
+        6095967685 of #3257).  Each case is laid over a fresh tree."""
+        for name, named in (("harness", (OWN,)), ("project", (OWN, SIB))):
+            with self.subTest(name=name), tree() as t:
+                OwnModel.fixture(t)
+                release = t.yaml("release.yaml")
+                (name_harness_model if name == "harness" else name_project_model)(
+                    t, commit=release["semantics"]["commit"], checker=release["images"]["checker"])
+                self.assertEqual(t.generate(), 0, t.last_output)
+                loaded = facts.load(t.root)
+                for unit in named:
+                    p, n = unit.split("/")
+                    self.assertIsNotNone(loaded.projects[p].harnesses[n].own_model(), unit)
+                    self.assertFalse(loaded.projects[p].harnesses[n].at_another_model(), unit)
+                for rel, unit in ((CHECKSUM, OWN), (API_DRIVER, SIB), (DFLT_PAGE, DFLT)):
+                    self.assert_release_check(t, rel, unit)
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_moved_fuzz_target_with_no_proof_is_told_the_command_that_checks_it(self):
@@ -1499,13 +1559,16 @@ class MovedUnitCommand(unittest.TestCase):
 
 
 class MovedUnitPages(unittest.TestCase):
-    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "release.yaml"))
-                         and os.path.isdir(os.path.join(REPO, "projects")),
-                         "no release.yaml or projects/ around tools/oft: the runner image holds tools/oft alone")
-    def test_every_published_moved_unit_names_the_parts_available_to_check(self):
-        loaded = facts.load(REPO)
-        models = unitmodel.units_of_tree(REPO)
-        self.assertGreater(len(models), 1000, "a wrong tree cannot pass empty")
+    def assert_moved_pages(self, root):
+        """Each published fuzz target of the tree at root that is at a model of its own (unitmodel's own): at another
+        model than release.yaml's (facts.Harness.at_another_model), its page gives the README's command in its own
+        checker with the parts it has; at release.yaml's model by its own file's blocks, its page keeps release.yaml's
+        section "Check it", byte for byte, the section of the page of a fuzz target at release.yaml's model
+        (generate.harness_readme, needs_release; MovedUnitCommand.assert_release_page).  Returns the units of the tree
+        and the units of each kind: (at another model, at release.yaml's)."""
+        loaded = facts.load(root)
+        models = unitmodel.units_of_tree(root)
+        kinds = ([], [])
         for unit, model in models.items():
             if not model.own:
                 continue
@@ -1513,9 +1576,42 @@ class MovedUnitPages(unittest.TestCase):
             h = loaded.projects[project].harnesses[harness]
             if not h.builds():
                 continue
-            parts = "statements,proofs" if any(st.proof for st in h.statements.values()) else "statements"
             with self.subTest(unit=unit), open(loaded.path(h.dir, "README.md"), encoding="utf-8") as f:
-                self.assertIn(docker_command(model.checker, unit, parts), f.read())
+                page = f.read()
+                if h.at_another_model():
+                    parts = "statements,proofs" if any(st.proof for st in h.statements.values()) else "statements"
+                    self.assertIn(docker_command(model.checker, unit, parts), page)
+                    kinds[0].append(unit)
+                else:
+                    MovedUnitCommand.assert_release_page(self, page, unit)
+                    kinds[1].append(unit)
+        return models, kinds
+
+    @unittest.skipUnless(os.path.isfile(os.path.join(REPO, "release.yaml"))
+                         and os.path.isdir(os.path.join(REPO, "projects")),
+                         "no release.yaml or projects/ around tools/oft: the runner image holds tools/oft alone")
+    def test_every_published_moved_unit_names_the_parts_available_to_check(self):
+        models, _ = self.assert_moved_pages(REPO)
+        self.assertGreater(len(models), 1000, "a wrong tree cannot pass empty")
+
+    def test_a_unit_whose_own_file_names_release_yaml_s_blocks_keeps_release_yaml_s_section_check_it(self):
+        """Of the fixture's fuzz targets with a published build, zlib/checksum_fuzzer names model B in its harness.yaml
+        and json/fuzzer-parse_bjdata names release.yaml's model and checker in its project.yaml: the first is at
+        another model and its page gives the command; the second is at a model of its own but not at another model, so
+        its page keeps release.yaml's section "Check it", byte for byte.  No unit of the repository is at release.yaml's
+        model by its own file today: each fuzz target whose own file names a model (openssl/client and four of zlib's,
+        each by its harness.yaml) is at another model.  So the walk over the repository above holds the first kind
+        alone; this case holds the second (OSSV-135's architect, 2026-12-01 20:57Z), and so does MovedUnitCommand's
+        test_a_fuzz_target_whose_file_names_release_yaml_s_model_and_checker_gets_release_yaml_s_text."""
+        with tree() as t:
+            OwnModel.fixture(t)
+            release = t.yaml("release.yaml")
+            name_harness_model(t)
+            name_project_model(t, "json", commit=release["semantics"]["commit"], checker=release["images"]["checker"])
+            self.assertEqual(t.generate(), 0, t.last_output)
+            _, (another, release_model) = self.assert_moved_pages(t.root)
+            self.assertIn(OWN, another)
+            self.assertIn(DFLT, release_model)
 
 
 CHECKSUM = "projects/zlib/checksum_fuzzer/"
@@ -1792,11 +1888,12 @@ GUARD_SKIPS = (r"^(%s)/" % "|".join(FACTS_TREES), r"\.md$", r"(^|/)(tests|testda
 # Python list or call, or a write of git's sparse-checkout file itself.
 SPARSE_COMMAND = r"sparse-checkout[^A-Za-z0-9_-]+(set|add)([^A-Za-z0-9_-]|$)|info/sparse-checkout"
 EXPRESSION = re.compile(r"\$\{\{.*?\}\}")   # a GitHub Actions expression
+# a step's sparse-checkout that is the plan's output checkout_<job> alone: pr.yml's check, controls and made_from, which
+# check out the set the plan's lint_gate step (.github/scripts/pr/plan-lint-gate.sh) writes there (planned_patterns)
+PLANNED = re.compile(r"\$\{\{\s*needs\.plan\.outputs\.checkout_(\w+)\s*\}\}")
 _WHOLE = "whole directories in cone mode, so each proof library is in the checkout whole or not at all"
 _FOLDERS = ("whole folders in or out, none inside a proof library, so each proof library is in the checkout whole or "
             "not at all")
-_CB = ("sp: '/*' with the projects and proofs folders out and, back in, proofs/lib and the unit's project and each "
-       "donor, as /proofs/<x>/ and /projects/<x>/: " + _FOLDERS)
 # Each line that partial_checkouts finds and cannot read, by (file, the line with its indent removed): a partial
 # checkout whose patterns it cannot read, or a line that names one in another way; and why it makes no tree that keeps
 # a proof library's lib/dune without its other sources.  A new such line, or a changed one, fails InstanceList until a
@@ -1812,12 +1909,38 @@ UNREAD = {
         "the release_window job's DRIFT_PATHS (/tools/ /theories/ /toolchain/ /tests/ /dune-project /release.yaml "
         ".gitattributes), which platform_drift reads: no file of a proof library",
     (".github/workflows/publish-gate.yml", "${{ inputs.platform && '/tools/publish/' || '' }}"):
-        "the gate jobs' checkout of work/ (OSSV-1072): on the platform route /tools/publish/ alone in non-cone mode, "
-        "and the step right after it, s-copy whole, fetches every other blob of B and checks the whole tree out; on "
-        "publish.yml's route no sparse checkout: no library, or each one whole",
-    (".github/workflows/publish-gate.yml", "${{ inputs.platform && !inputs.image-only && '/tools/publish/' || '' }}"):
-        "the image job's checkout of work/ (OSSV-1072): as the gate jobs' checkout of work/ above, and in image-only "
-        "mode no sparse checkout of B with its parent: no library, or each one whole",
+        "lint-base's and lint-own's checkout of work/ (OSSV-1072), which keep the whole cut: on the platform route "
+        "/tools/publish/ alone in non-cone mode, and the step right after it, s-copy whole, fetches every other blob "
+        "of B and checks the whole tree out; on publish.yml's route no sparse checkout: no library, or each one whole",
+    (".github/workflows/publish-gate.yml",
+     "${{ (inputs.platform || steps.narrow.outputs.narrow == 'true') && '/tools/publish/' || '' }}"):
+        "the other gate jobs' checkout of work/ (OSSV-1072, OSSV-1091): /tools/publish/ alone in non-cone mode on the "
+        "platform route or where B's guard answers true (the step narrow), else no sparse checkout; the step right "
+        "after it, s-copy whole with an older B, fetches every other blob of B and checks the whole tree out, and "
+        "with the narrowing s-copy objects writes no file and job-setup's job-copy gives work/ its own set (job-copy's "
+        "entry below): no library, or each one whole",
+    (".github/workflows/publish-gate.yml", "${{ !inputs.image-only && (inputs.platform || "
+                                           "steps.narrow.outputs.narrow == 'true') && '/tools/publish/' || '' }}"):
+        "the image job's checkout of work/ (OSSV-1072, OSSV-1091): as the other gate jobs' checkout of work/ above, "
+        "and in image-only mode no sparse checkout of B with its parent: no library, or each one whole",
+    ("tools/publish/job-copy",
+     'git -C "$repo" sparse-checkout set --no-cone -- "${patterns[@]}"      '
+     '|| fail "$repo: git sparse-checkout set of ${patterns[*]} failed"'):
+        "a release job's narrowed checkout (OSSV-1091: job-copy select, copy and worktree, for publish-gate.yml's "
+        "job-setup and gate-job and for platform-release.yml): with --metadata or --unit, first the metadata "
+        "projection, the lines of `pr_checkout.py patterns check`, which this test reads as pr.yml's check job's set "
+        "and compares, then each --unit's library whole; the guard's literal entries its callers give (toolchain/, "
+        "tools/oft/, a model line's cut, recipe overlays and harness patches, place-drafts, a sweep leg's unit "
+        "folders whole), and in copy before them the job's own actions/checkout set, which this test reads; with "
+        "--objects '!/*': each library whole, as the lint set keeps it, or not at all",
+    ("tools/publish/pr_checkout.py",
+     'git(repo, "sparse-checkout", "add", "--stdin", data="".join(p + "\\n" for p in patterns).encode())'):
+        "materialize, the base's preparation of a narrowed checkout of pr.yml (OSSV-1091): it adds to the checkout, "
+        "by literal path or whole folder, files its caller found in the commit: the libraries of check's selected "
+        "units and the proofs/ folders of made_from's units, whole; the lib/dune and lib/Instances/ alone of every "
+        "other library (the plan job, check_route), as the lint set this test compares keeps them; Dune includes "
+        "(controls, whose set holds no release.yaml, so oft generate refuses it); the .v files a made_from proof "
+        "names, with no lib/dune, so no library",
     (".github/workflows/publish.yml", "${{ needs.cut.result != 'success' && 'tools/publish' || '' }}"):
         "tools/publish in cone mode, or no sparse checkout: no library, or each one whole",
     (".github/workflows/review.yml", 'git sparse-checkout add --stdin < "$RUNNER_TEMP/dirs"'):
@@ -1868,96 +1991,6 @@ UNREAD = {
     ("dev/stream/bin/ossv-find-mirror", 'git(["sparse-checkout", "set", "--no-cone"] + sparse_patterns(row), path)'):
         "a mirror of another repository's published proof corpus, at its pinned commit: not a tree of this "
         "repository, and no oft generate or lint runs over it",
-    ("dev/stream/lane/tools/asan-unit-base.sh",
-     'git -C "$WT" sparse-checkout set --no-cone "${cone[@]}" > /dev/null'):
-        "asan_cone (lines 87-92): '/*' with the projects and proofs folders out and, back in, proofs/lib, the unit's "
-        "project without its proofs folders, the unit's proofs folder and each donor: " + _FOLDERS,
-    ("dev/stream/lane/tools/cb-01d729faac6c", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-1edd6bbbf529", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-28528e1b4dbc", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-4770bf02b744", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-5a64e42d3e50", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-81ef408cda51", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-8b16df1d4b9f", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/cb-d02a58a345b9", 'git -C "$d" sparse-checkout set --no-cone "${sp[@]}" > /dev/null &&'):
-        _CB,
-    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh",
-     'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
-        "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
-        "to them: it makes no checkout",
-    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh",
-     'git -C "$P/head" sparse-checkout set --no-cone "${sparse[@]}"'):
-        "nolib_patterns (lines 288-291): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh",
-     'else git -C "$P/base" sparse-checkout set --no-cone "${sparse[@]}"; fi'):
-        "nolib_patterns (lines 288-291): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-0cf96e6bc908.sh", 'git -C "$L/base" sparse-checkout set "${sparse[@]}"'):
-        "lint_base_sparse_args (lines 294-300): --cone tools findings, or --no-cone '/*' '!/*/' with /tools/, "
-        "/findings/ and the projects' unpatched.yaml and findings folders back in: no file of a proof library",
-    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh",
-     'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
-        "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
-        "to them: it makes no checkout",
-    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh",
-     'git -C "$P/head" sparse-checkout set --no-cone "${sparse[@]}"'):
-        "nolib_patterns (lines 272-275): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh",
-     'else git -C "$P/base" sparse-checkout set --no-cone "${sparse[@]}"; fi'):
-        "nolib_patterns (lines 272-275): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-4b11a5865208.sh", 'git -C "$L/base" sparse-checkout set "${sparse[@]}"'):
-        "lint_base_sparse_args (lines 278-284): --cone tools findings, or --no-cone '/*' '!/*/' with /tools/, "
-        "/findings/ and the projects' unpatched.yaml and findings folders back in: no file of a proof library",
-    ("dev/stream/lane/tools/pr-vm-check-0f9b9814dfc0.sh",
-     'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
-        "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
-        "to them: it makes no checkout",
-    ("dev/stream/lane/tools/pr-vm-check-0f9b9814dfc0.sh",
-     'git -C "$P/head" sparse-checkout set --no-cone "${sparse[@]}"'):
-        "nolib_patterns (lines 273-276): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-0f9b9814dfc0.sh",
-     'else git -C "$P/base" sparse-checkout set --no-cone "${sparse[@]}"; fi'):
-        "nolib_patterns (lines 273-276): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-0f9b9814dfc0.sh", 'git -C "$L/base" sparse-checkout set "${sparse[@]}"'):
-        "lint_base_sparse_args (lines 279-285): --cone tools findings, or --no-cone '/*' '!/*/' with /tools/, "
-        "/findings/ and the projects' unpatched.yaml and findings folders back in: no file of a proof library",
-    ("dev/stream/lane/tools/pr-vm-check-8984a0871231.sh",
-     'm = re.findall(r"^\\s*git -C base sparse-checkout set (.*)$", s["run"], re.M)'):
-        "Python that finds the patterns of the base step of the lint job of a pr.yml, to hold lint_base_sparse_args "
-        "to them: it makes no checkout",
-    ("dev/stream/lane/tools/pr-vm-check-8984a0871231.sh",
-     'git -C "$P/head" sparse-checkout set --no-cone "${sparse[@]}"'):
-        "nolib_patterns (lines 261-264): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-8984a0871231.sh",
-     'else git -C "$P/base" sparse-checkout set --no-cone "${sparse[@]}"; fi'):
-        "nolib_patterns (lines 261-264): '/*' without the old layout's libraries, and without the per-project "
-        "layout's too when L1_LAYOUT is true: no library, dune included, or each one whole",
-    ("dev/stream/lane/tools/pr-vm-check-8984a0871231.sh", 'git -C "$L/base" sparse-checkout set "${sparse[@]}"'):
-        "lint_base_sparse_args (lines 267-273): --cone tools findings, or --no-cone '/*' '!/*/' with /tools/, "
-        "/findings/ and the projects' unpatched.yaml and findings folders back in: no file of a proof library",
-    ("dev/stream/lane/tools/ship.sh", 'git -C "$WT" sparse-checkout set --no-cone "${want[@]}"'):
-        "ship_cone (lines 314-335): '/*' with the projects and proofs folders out and, back in, proofs/lib, each "
-        "unit's project without its proofs folders, each donor and each unit's proofs folder: " + _FOLDERS,
-    # the line and the next, which its backslash joins to it
-    ("dev/stream/lane/tools/ship.sh", '[ "$sparse" = "$(printf \'%s\\n\' "${want[@]}")" ]      '
-     '|| git -C "$WT" sparse-checkout set --no-cone "${want[@]}"'):
-        "ship_cone's set again, as at line 374, when the worktree's set is not that one: " + _FOLDERS,
-    ("dev/stream/lane/tools/zdraftbase.py", "git('sparse-checkout', 'set', '--no-cone', *pats, cwd=wt)"):
-        "sparse_patterns (lines 79-86): the unit's proofs folder, /projects/ (without its proofs folders in the "
-        "per-project layout) and /theories/: " + _FOLDERS,
     ("dev/stream/bin/ossv-verdicts",
      'repo, "sparse-checkout", "set", "--no-cone", "--stdin", stdin="".join(f"{p}\\n" for p in patterns).encode()'):
         "check_out (the inputs of a check job of verdicts.yml): '/*' with the projects and dev folders out and, back "
@@ -2094,6 +2127,19 @@ def _language(root, rel):
     return "python" if "python" in first else "shell" if re.search(r"\b(ba|da|z)?sh\b", first) else None
 
 
+def planned_patterns(root, job):
+    """The sparse set that pr.yml's plan gives the checkout of job where the tree at root is the base: the lines that
+    root's tools/publish/pr_checkout.py prints for `patterns job`, as the plan's lint_gate step writes them where the
+    base's guard answers true; or "", no sparse checkout, where root has no such file (a release has no tools/publish/),
+    as that step writes on a base with no guard."""
+    script = os.path.join(root, "tools", "publish", "pr_checkout.py")
+    if not os.path.isfile(script):
+        return ""
+    r = subprocess.run([sys.executable, "-B", script, "patterns", job], capture_output=True, text=True)
+    assert r.returncode == 0, "%s patterns %s: %s" % (script, job, r.stderr)
+    return r.stdout.strip()
+
+
 # What partial_checkouts does not see:
 # - A file is searched only when git grep finds a line of it that matches SPARSE_COMMAND, such as `sparse-checkout`
 #   and `set` on one line.  So a command split over two lines is never found in a file with no other such line: the
@@ -2114,12 +2160,12 @@ def _language(root, rel):
 def partial_checkouts(root=REPO):
     """The partial checkouts of the repository at root: ([(where, cone, [pattern])], [(where, file, line)]).  The
     first list holds each one whose patterns this reads: the `sparse-checkout` of each step of a workflow or an
-    action, and each `git sparse-checkout set` that git grep finds in a shell or Python file outside FACTS_TREES.  The
-    second holds each one that _sparse_set cannot read (each `add` among them, and each set with a pattern of values
-    alone), each line of a folded block of a YAML file (`run: >-`, _folded_lines), whose text this does not unfold,
-    and each line that names one in another way: a string, a write of git's sparse-checkout file, a file in another
-    language.  Markdown files and tests are left out (GUARD_SKIPS): a document makes no checkout, and a test checks
-    out trees of its own."""
+    action (where it is the plan's output checkout_<job> alone, the set planned_patterns gives), and each `git
+    sparse-checkout set` that git grep finds in a shell or Python file outside FACTS_TREES.  The second holds each one
+    that _sparse_set cannot read (each `add` among them, and each set with a pattern of values alone), each line of a
+    folded block of a YAML file (`run: >-`, _folded_lines), whose text this does not unfold, and each line that names
+    one in another way: a string, a write of git's sparse-checkout file, a file in another language.  Markdown files
+    and tests are left out (GUARD_SKIPS): a document makes no checkout, and a test checks out trees of its own."""
     read, unread = [], []
 
     def take(where, rel, text, verb, words):
@@ -2139,6 +2185,9 @@ def partial_checkouts(root=REPO):
     for where, step in steps:
         given = (step.get("with") or {}) if isinstance(step, dict) else {}
         text = str(given.get("sparse-checkout") or "").strip()
+        planned = PLANNED.fullmatch(text)
+        if planned:
+            text = planned_patterns(root, planned.group(1))
         if text:
             cone = given.get("sparse-checkout-cone-mode", True) not in (False, "false")
             take(where, where.split(":")[0], text, "set",
@@ -2303,9 +2352,11 @@ class InstanceList(unittest.TestCase):
         and a set that keeps lib/dune and lib/Helper.v but not lib/Instances/ is rendered and compared, and its README
         differs, so its comparison fails.
 
-        What the test reads: the `sparse-checkout` of each step of a workflow or an action, and each `git
-        sparse-checkout set` with --cone or --no-cone and patterns of text, in a shell or Python file (a value that is
-        a whole part of a non-cone pattern's path, in a pattern with a part that is text, reads as `*`).  What it
+        What the test reads: the `sparse-checkout` of each step of a workflow or an action (one that is the plan's
+        output checkout_<job> alone, as pr.yml's check, controls and made_from have it, as the set this tree's
+        `tools/publish/pr_checkout.py patterns <job>` prints: planned_patterns), and each `git sparse-checkout set`
+        with --cone or --no-cone and patterns of text, in a shell or Python file (a value that is a whole part of a
+        non-cone pattern's path, in a pattern with a part that is text, reads as `*`).  What it
         refuses: a pattern of values alone ("$PATTERNS", ${{ inputs.x }}), a line of a folded YAML block (`run: >-`),
         an `add`, and each other line that it finds and cannot read; each one fails the test, naming the file and the
         line, until UNREAD says why it is no such tree.  What it leaves out: the facts trees (FACTS_TREES), Markdown
@@ -2429,6 +2480,26 @@ class PartialCheckouts(unittest.TestCase):
         "            '!/proofs/*/*/lib/*/'",
         ""])
 
+    PLANNED = "\n".join([
+        "on: pull_request",
+        "jobs:",
+        "  check:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - uses: actions/checkout@v4",
+        "        with:",
+        "          filter: ${{ needs.plan.outputs.checkout_filter }}",
+        "          sparse-checkout-cone-mode: false",
+        "          sparse-checkout: '${{ needs.plan.outputs.checkout_check }}'",
+        ""])
+    # a base's tools/publish/pr_checkout.py as the plan's lint_gate step runs it: `patterns NAME` prints NAME's set
+    PR_CHECKOUT = "\n".join([
+        "import sys",
+        "sets = {'check': ['/*', '!/proofs/*/*/lib/*/', '/proofs/*/*/lib/dune']}",
+        "assert sys.argv[1] == 'patterns', sys.argv",
+        "print('\\n'.join(sets[sys.argv[2]]))",
+        ""])
+
     def test_what_it_reads_refuses_and_leaves_out(self):
         """It reads a script's literal patterns and a `run: |` block; it refuses a pattern of values alone and a line
         of a `run: >-` block, naming the file and the line; it reads no file of a facts tree and no Markdown file."""
@@ -2453,6 +2524,23 @@ class PartialCheckouts(unittest.TestCase):
             ("dev/lane/x.sh:2", "dev/lane/x.sh", self.VALUE_ALONE)])
         self.assertEqual(read, [(".github/workflows/w.yml:14", False, ["/*", "!/proofs/*/*/lib/*/"]),
                                 ("dev/lane/y.sh:2", False, ["/*", "!/proofs/*/*/lib/*/", "/projects/*/"])])
+
+    def test_a_checkout_the_plan_narrows_reads_as_the_set_the_tree_s_pr_checkout_prints(self):
+        """A step whose sparse-checkout is the plan's output checkout_<job> alone reads as the set that the tree's
+        tools/publish/pr_checkout.py prints for `patterns <job>`, in the step's mode; in a tree without that file, as
+        a release is, it is no partial checkout, neither read nor refused: the plan writes no set there."""
+        with tempfile.TemporaryDirectory(prefix="oft-test-") as root:
+            os.makedirs(os.path.join(root, ".github", "workflows"))
+            with open(os.path.join(root, ".github", "workflows", "w.yml"), "w", encoding="utf-8") as f:
+                f.write(self.PLANNED)
+            git_repo(root)
+            self.assertEqual(partial_checkouts(root), ([], []))
+            os.makedirs(os.path.join(root, "tools", "publish"))
+            with open(os.path.join(root, "tools", "publish", "pr_checkout.py"), "w", encoding="utf-8") as f:
+                f.write(self.PR_CHECKOUT)
+            got = partial_checkouts(root)
+        self.assertEqual(got, ([(".github/workflows/w.yml: check", False,
+                                 ["/*", "!/proofs/*/*/lib/*/", "/proofs/*/*/lib/dune"])], []))
 
 
 ZLIB_UBSAN_AGREES = ("projects/zlib/checksum_fuzzer/harness.yaml", "projects/zlib/api-driver/harness.yaml")
@@ -3227,6 +3315,16 @@ class DuneProject(unittest.TestCase):
                     "Theorem plain_halts_holds : True. Proof. exact I. Qed.\n")
             self.assertEqual(t.generate(), 0, t.last_output)
             self.assertEqual(t.read("dune-project"), before)
+
+    def test_the_rocq_core_bound_is_the_minor_release_of_the_version(self):
+        # every 9.2 build of rocq-core, and no 9.3 one: >= 9.2 and < 9.3, from the major and minor numbers of
+        # release.yaml's rocq.version, in dune-project, the one file that bounds it (the release ships no opam files,
+        # OSSV-798)
+        for version, low, high in (("9.2.0", "9.2", "9.3"), ("9.10.1", "9.10", "9.11"), ("10.0", "10.0", "10.1")):
+            with self.subTest(version=version), tree() as t:
+                edit(t, "release.yaml", lambda y: y["rocq"].update(version=version))
+                self.assertEqual(t.generate(), 0, t.last_output)
+                assert_rocq_bound(self, t, low, high)
 # The barrier: generated in each per-project proofs and counterexamples folder, byte for byte the text
 # measured in the checker image (dune 3.23, Rocq 9.2) on the ported ossv/recipes tree.
 BARRIER = ("; generated by oft generate; do not edit.\n"

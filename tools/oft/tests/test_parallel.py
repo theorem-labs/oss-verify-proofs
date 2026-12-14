@@ -1244,7 +1244,7 @@ def ids_of(units):
     return [(u.suite, "%s.%s" % (u.name, t)) for u in units for t in u.names]
 
 
-# the weights pr.yml's enroll_publish_tests job deals its two legs by (that job's pool step passes it)
+# the weights pr.yml's enroll_publish_tests job deals its three legs by (that job's pool step passes it)
 WEIGHTS = os.path.join(parallel.PUBLISH_TESTS, "class-times.tsv")
 # the weights pr.yml's tests job runs its pool by (that job's pool step passes it)
 TOOLS_WEIGHTS = os.path.join(parallel.HERE, "class-times.tsv")
@@ -1288,13 +1288,13 @@ class EnrollPublishLegs(TreePool, unittest.TestCase):
 
     def test_each_module_s_classes_run_in_groups_and_every_test_on_one_leg_once(self):
         """By the file's rows the classes of each module run in groups of the cap or less (assertGroups), dealt to the
-        two legs with the other units: every test the job's pool discovers on exactly one leg, once; and neither leg
-        over 60% of the weight."""
+        three legs with the other units: every test the job's pool discovers on exactly one leg, once; and no leg over
+        40% of the weight."""
         self.assertGroups(self.split, self.pool, self.weights)
-        legs, loads = parallel.deal(self.pool, 2, self.weights.seconds)
+        legs, loads = parallel.deal(self.pool, 3, self.weights.seconds)
         self.assertDealtOnce(legs, self.pool)
         self.assertRanOnce(ids_of(self.units), [ids_of(leg) for leg in legs])
-        self.assertLessEqual(max(loads), 0.6 * sum(loads), loads)
+        self.assertLessEqual(max(loads), 0.4 * sum(loads), loads)
 
 
 class ToolsTestsPool(TreePool, unittest.TestCase):
@@ -1541,7 +1541,8 @@ class PublishingStep(unittest.TestCase):
             tests = os.path.join(head, "tools", "publish", "tests")
             os.makedirs(tests)
             os.symlink(os.path.dirname(parallel.HERE), os.path.join(head, "tools", "oft"))
-            for name, source in (("test_probe.py", SKIPS), ("test_passes.py", PASSING)):
+            for name, source in (("test_probe.py", SKIPS), ("test_passes.py", PASSING),
+                                 ("test_also.py", PASSING.replace("class Passes(", "class AlsoPasses("))):
                 with open(os.path.join(tests, name), "w", encoding="utf-8") as f:
                     f.write(source)
             # `python` is setup-python's on the runner; here the interpreter running these tests
@@ -1555,14 +1556,15 @@ class PublishingStep(unittest.TestCase):
                                    env=dict(env, LEG=str(leg)), capture_output=True, text=True) for leg in legs]
 
     def test_each_leg_records_a_skipped_case_as_not_run_and_each_other_case_with_its_seconds(self):
-        """The step's command, in both of its legs, over a module with a case a skip decorator skips and one it runs,
-        and a module of another class: the legs deal the two classes one each, and parallel.py runs each class with
-        outcome_record.Runner, so the skipped case is listed with its outcome and "not run", and each other case with
-        its seconds, which unittest alone does not give, whichever leg runs it."""
-        [step] = [s for s in helpers.with_scripts(yamlio.load_file(PR_YML))["jobs"]["enroll_publish_tests"]["steps"]
-                  if s.get("name") == self.NAME]
+        """The step's command, in each of the job's three legs, over a module with a case a skip decorator skips and
+        one it runs, and two other modules of one class each: the legs deal the three classes one each, and parallel.py
+        runs each class with outcome_record.Runner, so the skipped case is listed with its outcome and "not run", and
+        each other case with its seconds, which unittest alone does not give, whichever leg runs it."""
+        job = helpers.with_scripts(yamlio.load_file(PR_YML))["jobs"]["enroll_publish_tests"]
+        [step] = [s for s in job["steps"] if s.get("name") == self.NAME]
         self.assertEqual(step["working-directory"], "head")
-        legs = self.run_in_head(step["run"], (0, 1))
+        self.assertEqual(job["strategy"]["matrix"]["leg"], [0, 1, 2], "pr.yml's enroll_publish_tests job: its legs")
+        legs = self.run_in_head(step["run"], job["strategy"]["matrix"]["leg"])
         for leg in legs:
             self.assertEqual(leg.returncode, 0, leg.stdout + leg.stderr)
         out = "".join(leg.stdout for leg in legs)
@@ -1570,6 +1572,7 @@ class PublishingStep(unittest.TestCase):
         assert_recorded(self, out, "test_probe.Skips.test_run")
         for name in ("test_one", "test_two"):
             assert_recorded(self, out, "test_passes.Passes." + name)
+            assert_recorded(self, out, "test_also.AlsoPasses." + name)
 
 
 if __name__ == "__main__":

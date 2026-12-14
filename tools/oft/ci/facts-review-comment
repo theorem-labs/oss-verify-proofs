@@ -1,23 +1,33 @@
 #!/usr/bin/env bash
 # Writes the comment facts-review.yml posts on a facts pull request, to standard output:
 #
-#   [HEAD_SHA=<commit>] [BASE_REF=<branch>] [TRIES=<lines>] [SERVED=<record>] \
-#     tools/oft/ci/facts-review-comment <review.md> [<why there is no review>]
+#   [HEAD_SHA=<commit>] [BASE_REF=<branch>] [TRIES=<lines>] [SERVED=<record>] [RUN=<the run's URL>] [NO_FACTS=true] \
+#     [REVIEW_STEP=<its outcome>] tools/oft/ci/facts-review-comment <review.md> [<why there is no review>]
 #
 # The comment starts with the marker the workflow finds it by, so each run replaces it. Everything this script writes
-# comes before the review's text: what was reviewed, what answered it, that the review decides nothing, and, when a
-# try of the review ended without one or the review resumed an earlier one, how each try ended (TRIES,
-# facts-review-run's tries.txt, one line a try: only lines of plain words are shown). The review's text comes from a
-# model that read the pull request, so it is refused if it holds what looks like a credential, and it cannot open an
-# HTML comment (which could hide what follows it). It is not cut here: facts-review-run cut it to review.md's 30,000
-# characters, with a line that says so, well inside the 65,536 characters GitHub takes.
+# comes before the review's text: what was reviewed, that a second model session read it to remove what a reader does
+# not need (the collapsed block at the end of the review's text names itself as the review before it was shortened),
+# what answered it, that the review approves and blocks nothing, and, when a try of the review ended without one or
+# the review resumed an earlier one, how each try ended (TRIES, facts-review-run's tries.txt: a line for each try, and
+# a line for each wait after a try that the model gateway refused with status 429, or why there was none; only lines of
+# plain words are shown). The review's text comes from a model that read the pull request, so it is refused
+# if it holds what looks like a credential. It opens no HTML comment, which could hide what it holds: the trim step
+# (.github/review/trim.py --comments-as-text) wrote each <!-- of the model's text as &lt;!-- before it closed what the
+# text leaves open. This script changes nothing of that text, since a change after that step can open again what the
+# step closed. It is not cut here: facts-review-run cut the comment to review.md's 30,000 characters, with a line that
+# says so, and the fresh reader's step (.github/review/trim.py) keeps the trimmed review and the copy of the whole one
+# under 60,000 characters, inside the 65,536 characters GitHub takes, by cutting the copy, with a line that says so.
 # SERVED is the record of what answered the review, which facts-review-served wrote beside it as the review agent's
 # tool reported it. The review is posted only when the record shows that the provider asked for answered every turn,
 # and the comment names each provider and model that answered, with its turns. Otherwise none of its text is posted,
-# only one line that it is not published and why, with the counts: when another provider, model or endpoint answered,
-# and when what answered is not attributable (no record, no turn, or a turn that names no provider or model). With no
-# review and a record that names no other provider or model, the comment gives the reason there is no review and what
-# answered, as the record shows it: the counts, or why they show nothing.
+# only that it is not published and why, with the counts: when another provider, model or endpoint answered, and when
+# what answered is not attributable (no record, no turn, or a turn that names no provider or model). With no review,
+# the comment says why there is no review, links the log of the run that RUN names, and says what answered as the
+# record shows it: the counts, or why they show nothing. It says nothing of what answered when no review step ran
+# (REVIEW_STEP=skipped, the review step's outcome), since then the review agent was asked nothing. With NO_FACTS=true,
+# the pull request no longer changes a facts file, so no review step ran, the comment does not say that the
+# maintainers review the facts, and it links no log.
+# Each reason (<why>, and the record check's) is a sentence of its own, with its first letter in upper case.
 set -euo pipefail
 
 review_file=${1:?usage: facts-review-comment <review.md> [<why>]}
@@ -32,7 +42,7 @@ served_status=0
 served=$(printf '%s\n' "${SERVED:-}" | "$(dirname "$0")/facts-review-served" check) || served_status=$?
 if [ -z "$served" ]; then
   # The check could not run (its script missing, for one): nothing shows what answered.
-  served_status=3 served="facts-review-served could not check the record of what answered: it is not attributable"
+  served_status=3 served="nothing checked the record of what answered the review"
 fi
 withheld=""
 if [ "$served_status" = 1 ] || { [ "$served_status" != 0 ] && [ -n "${review//[[:space:]]/}" ]; }; then
@@ -43,25 +53,41 @@ fi
 status=0
 grep -qE -- "$credential" <<< "$review" || status=$?
 if [ "$status" = 0 ]; then
-  review="" why="its text held what looks like a credential, so it was not posted"
+  review="" withheld="the review's text held what looks like a credential. The review agent's tool reported that $served answered the review"
 elif [ "$status" -gt 1 ]; then
   echo "facts-review-comment: could not search the review for credentials (grep status $status)" >&2; exit 1
 fi
-review=${review//"<!--"/"&lt;!--"}
+
+# A reason as a sentence: its first letter in upper case (tr: macOS's bash 3.2 has no ${text^}), and the check's "it",
+# the review, named, since the reason now stands after a sentence of its own.
+sentence() {
+  local text=${1/#it asked for /the review asked for }
+  printf '%s%s' "$(printf '%s' "${text:0:1}" | tr '[:lower:]' '[:upper:]')" "${text:1}"
+}
+# run_url <url>: whether <url> is a run of a workflow on GitHub, https://github.com/<owner>/<repo>/actions/runs/<id>.
+run_url() {
+  [[ $1 == "https://github.com/"* && ${1#"https://github.com/"} =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/actions/runs/[0-9]+$ ]]
+}
 
 of=""
 [[ ${HEAD_SHA:-} =~ ^[0-9a-f]{40}$ ]] && of=" of commit ${HEAD_SHA:0:12}"
 [[ ${BASE_REF:-} =~ ^[A-Za-z0-9._/+-]+$ ]] && of="$of against \`$BASE_REF\`"
+# What a comment with no review names: the commit, or this pull request's head when the commit is not known (the
+# gather step failed before it named one, or no step of the review job ran it).
+pushed="this pull request's head$of"
+[[ $of == " of "* ]] && pushed=${of# of }
 
 # How each try ended, when one ended without a review (a review that came on a later try, or none), or when the review
 # resumed the conversation of an earlier review, which the line names, so a reader knows this review looked only at
 # the diff since that one. One fresh try that wrote the review says nothing worth a line.
-plain='^[A-Za-z0-9 ,._()-]{1,300}$'
+# A line of plain words is at most 400 characters, as the job summary takes it (facts-review.yml): more than the
+# longest line that facts-review-run can write, with each of its parts at its longest.
+plain='^[A-Za-z0-9 ,._()-]{1,400}$'
 tries=()
 while IFS= read -r line; do
   if [[ $line =~ $plain ]] && [ "${#tries[@]}" -lt 10 ]; then tries+=("$line"); fi
 done <<< "${TRIES:-}"
-if [ "${#tries[@]}" -le 1 ] && [ -n "${review//[[:space:]]/}" ] && [[ ${tries[0]:-} != *"(resumed from "* ]]; then
+if [ "${#tries[@]}" -le 1 ] && [ -n "${review//[[:space:]]/}" ] && [[ ${tries[0]:-} != *"(looked only at the changes since "* ]]; then
   tries=()
 fi
 
@@ -69,18 +95,28 @@ printf '%s\n## Facts review\n\n' "$marker"
 if [ -n "${review//[[:space:]]/}" ]; then
   # The backticks are Markdown, not a command substitution.
   # shellcheck disable=SC2016
-  printf '<sub>An AI review agent wrote this review%s, following `review.md`. It can be wrong. It is replaced on each push, and it decides nothing: the maintainers judge the facts. Answered by %s, as the review agent'"'"'s tool reported it.</sub>\n\n' "$of" "$served"
+  printf '<sub>An AI review agent wrote this review%s by the rules in `review.md` at the root of this repository. A second model session read it, to remove what a reader does not need. The workflow replaces this comment at each push.</sub>\n\n<sub>The review approves nothing and blocks nothing, and the maintainers review the facts. The review agent'"'"'s tool reported that %s answered the review.</sub>\n\n' "$of" "$served"
   if [ "${#tries[@]}" != 0 ]; then
-    printf '<sub>How each try of the review agent ended: %s' "${tries[0]}"
-    # printf repeats its format for each argument, and once with none: no "; " for a single line.
-    [ "${#tries[@]}" = 1 ] || printf '; %s' "${tries[@]:1}"
-    printf '.</sub>\n\n'
+    printf '<sub>How each try of the review agent ended:</sub>\n\n'
+    printf -- '- %s\n' "${tries[@]}"
+    printf '\n'
   fi
   printf '%s\n' "$review"
 elif [ -n "$withheld" ]; then
-  printf 'The AI review agent'"'"'s review of this push%s is not published: %s. The maintainers review the facts.\n' "$of" "$withheld"
+  printf 'No review of %s is posted. %s. The maintainers review the facts.\n' "$pushed" "$(sentence "$withheld")"
 else
-  printf 'The AI review agent did not review this push%s: %s. What answered it, as the review agent'"'"'s tool reported it: %s. The maintainers review the facts.\n' "$of" "${why:-the review job failed}" "$served"
+  text="No review of $pushed is posted. $(sentence "${why:-the review job failed}")."
+  if [ "${NO_FACTS:-}" != true ] && run_url "${RUN:-}"; then text="$text The log of [the run]($RUN) says more."; fi
+  if [ "${NO_FACTS:-}" = true ] || [ "${REVIEW_STEP:-}" = skipped ]; then
+    # No review step ran: the review agent was asked nothing, so nothing answered.
+    :
+  elif [ "$served_status" = 0 ]; then
+    text="$text The review agent's tool reported that $served answered the review."
+  else
+    text="$text $(sentence "$served")."
+  fi
+  [ "${NO_FACTS:-}" = true ] || text="$text The maintainers review the facts."
+  printf '%s\n' "$text"
 fi
 # With no review, how each try ended, whether the review was not published or did not finish.
 if [ -z "${review//[[:space:]]/}" ] && [ "${#tries[@]}" != 0 ]; then

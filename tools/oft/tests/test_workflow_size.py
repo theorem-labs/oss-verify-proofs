@@ -371,5 +371,26 @@ class SetGuardScript(EachForm, unittest.TestCase):
 
 
 
+class PlanJobGuardRunsFirst(unittest.TestCase):
+    def test_the_guard_measures_the_head_checkout_before_the_base_or_any_tool_runs(self):
+        """pr.yml's plan job, run step by step as far as the guard: the checkout of the head into head/ has run, and the
+        base step, and every step that runs a tool of the base or of the change, has not, so the guard's verdict is the
+        first and reads the change's own files alone (an oversized one fails it there)."""
+        steps = workflow(self, PR_YML)["jobs"]["plan"]["steps"]
+        guard = guard_of(self, steps, "pr.yml's plan job")
+        ran, tree = [], None
+        for s in steps[:guard]:
+            w = s.get("with") or {}
+            if s.get("uses", "").split("@")[0] == CHECKOUT:
+                tree = w.get("path") if "ref" not in w else tree
+            ran.append(s.get("id") or s.get("name") or s.get("uses"))
+        self.assertEqual(tree, "head", "the guard runs before the head's checkout into head/")
+        self.assertNotIn("base", ran)
+        self.assertNotIn("plan", ran)
+        status, out = run_guard(steps[guard], {"pr.yml": LIMIT + 1})
+        self.assertNotEqual(status, 0, out)
+        self.assertIn("pr.yml", out)
+
+
 if __name__ == "__main__":
     unittest.main()

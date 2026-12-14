@@ -308,8 +308,13 @@ class Records(unittest.TestCase):
                                           % RECORD])
 
     def test_a_patch_that_is_not_build_glue(self):
+        """c-gate-plants W4 (verification v126): the plant, a patch that is not build glue.  The same record with its
+        patch's class as add_build_record writes it gives no records finding; with the planted class, the rule records
+        names the record, the patch and its class."""
+        self.assertEqual(self.records(), [])
         self.edit(**{"recipe.patches.0.class": "Security fix."})
-        self.assertFound("recipe.patches are not all build glue: 0001-build.patch (Security fix.)")
+        self.assertEqual(self.records(), ["records %s: recipe.patches are not all build glue: 0001-build.patch "
+                                          "(Security fix.)" % RECORD])
 
     def test_overlay_files_are_the_manifests(self):
         recipe = "proofs/zlib/checksum_fuzzer/provenance/recipe/"
@@ -733,9 +738,18 @@ class RecordPinsEveryLint(unittest.TestCase):
             edit(self.t, self.records[1], lambda r: r["port"].update(commit="c" * 40))
             self.assertFailsEveryLint(self.records[0])
 
+    def assertPortIsNotTheProjects(self, found):
+        """FOUND is the records finding of each record, which says that its port is not PROJECT's build.oss_verify."""
+        self.assertEqual(sorted(found), sorted("records %s: port is not %s's build.oss_verify" % (r, self.PROJECT)
+                                               for r in self.records))
+
     def test_a_project_oss_verify_commit_that_moves_alone_fails_its_records(self):
+        """c-gate-plants G4 (verification v126): the plant, a project.yaml pin moved with its build records left as they
+        are.  Without it the same tree gives no records finding, on a lint and on a release; with it every lint fails
+        each record by the rule records, whose finding says that its port is not project.yaml's build.oss_verify."""
+        self.assertEqual((self.found(), self.found(release=True)), ([], []))
         edit(self.t, self.PROJECT, lambda y: y["build"]["oss_verify"].update(commit="e" * 40))
-        self.assertFailsEveryLint(*self.records)
+        self.assertPortIsNotTheProjects(self.assertFailsEveryLint(*self.records))
 
     def test_an_archive_that_disagrees_fails(self):
         rel = self.records[0]
@@ -764,12 +778,20 @@ class RecordPinsEveryLint(unittest.TestCase):
 
     def test_a_change_of_project_yaml_alone_fails_the_record_it_did_not_touch(self):
         """As pr.yml's lint runs on a release pull request: a committed tree, --changed-only from the commit before,
-        and the change, which moves the port commit of project.yaml and touches no record."""
+        and the change, which moves the port commit of project.yaml and touches no record (c-gate-plants G4,
+        verification v126).  The same change of project.yaml without the plant (a comment line, the pin as it is)
+        gives no records finding."""
         base = git_repo(self.t.root)
+        with open(self.t.path(self.PROJECT), "a", encoding="utf-8") as f:
+            f.write("# the release pull request's change\n")
+        self.assertEqual(lint.changed_since(self.t.root, base), {self.PROJECT})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.found(changed=[self.PROJECT], pr_kind="release", changed_only=base), [])
         edit(self.t, self.PROJECT, lambda y: y["build"]["oss_verify"].update(commit="e" * 40))
         self.assertEqual(lint.changed_since(self.t.root, base), {self.PROJECT})
         with contextlib.redirect_stderr(io.StringIO()):
-            self.assertFailsEveryLint(*self.records, changed=[self.PROJECT], pr_kind="release", changed_only=base)
+            self.assertPortIsNotTheProjects(self.assertFailsEveryLint(
+                *self.records, changed=[self.PROJECT], pr_kind="release", changed_only=base))
 
     def test_records_that_agree_give_no_records_finding(self):
         """Port records, and json's recipe record."""

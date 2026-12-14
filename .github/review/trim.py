@@ -144,19 +144,22 @@ item).
 The script prints no token. Of a server's text it prints two things in the log: the error of the reader's own request,
 and a stop reason that is one of STOP_REASONS. The run's log is public, and a token from the exchange is no secret of
 GitHub's, so GitHub does not hide it there. A sign-in that fails (the identity token, or its exchange) prints its HTTP
-status and its host alone. For an answer to the reader's own request that is not 2xx and ends the script, the error
-line holds these parts:
+status and host, plus the reader's reason for stopping when the failure was retryable. For an answer to the reader's
+own request that is not 2xx and ends the script, the error line holds these parts:
 - its HTTP status and its host
 - the error code of the answer (error_code)
 - for a refused request, the message of the error (error_message). Each character of CONTROLS in it becomes a space
   and each `##[` becomes `## [`. Then the message is cut to MAX_MESSAGE characters.
 A refused request is one whose answer has a 4xx status that is not 429. The reader does not send a refused request
-again. The reader sends its own request again after a 429 and after a 5xx, up to ATTEMPTS tries. After the last try of a
-429 or a 5xx, the script prints the status, the host and the error code alone. So the log says why the server of
-READER_URL refused the request. That server is Anthropic, or the model gateway that facts-review.yml names. No part of
-the message acts as a command of the runner. A request that Python does not send, a header with a token that holds a
-line break say, prints its host alone, and none of the header. An answer that stopped for a reason other than end_turn
-names that reason only when it is one of STOP_REASONS. It uses the standard library of Python 3 alone.
+again. The reader retries a 429, a 5xx or a failed connection, up to ATTEMPTS tries within one invocation deadline.
+A whole nonnegative Retry-After on a 429 sets the wait, even for a shed answer. Otherwise the waits are 2, 4 and
+8 seconds. Each wait is logged with its source. A retryable failure ends with the reader's reason for stopping:
+retry time past time left, deadline reached, or tries spent. A 429 or a 5xx names the status, host and error code,
+never the server's message. The server of READER_URL is Anthropic, or the model gateway that facts-review.yml names.
+No part of the message acts as a command of the runner. A request that Python does not send, a header with a token
+that holds a line break that no space or tab follows, say, prints its host alone, and none of the header. An answer that
+stopped for a reason other than end_turn names that reason only when it is one of STOP_REASONS. It uses the standard
+library of Python 3 alone.
 """
 
 import argparse
@@ -171,7 +174,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.client import HTTPException
+from http.client import HTTPException, InvalidURL
 
 MODEL = "claude-opus-5-5"
 ANTHROPIC_VERSION = "2023-06-01"
@@ -185,6 +188,15 @@ MAX_TOKENS = 64_000
 EFFORT = "low"
 TIMEOUT = 600
 ATTEMPTS = 4
+# Every trim step allows 15 minutes. Reserve a minute for local formatting, output and error reporting, not the
+# later workflow steps (such as tailnet logout), which have their own timeouts.
+STEP_TIMEOUT = 900
+OUTPUT_MARGIN = 60
+# The longest of six measured successful facts-review trim steps took 9 s. This budget, 60 s, is over six times that.
+MIN_REQUEST_BUDGET = 60
+# main sets this only while one invocation runs. Importing the module starts no clock; a standalone http call has
+# its own budget, so a cached module never inherits an expired invocation's deadline.
+_deadline = None
 # GitHub takes a comment of at most 65,536 characters; facts-review-comment adds its own lines before this script's.
 MAX_COMMENT = 60_000
 # Linux starts no process with one environment string over 131,072 bytes (MAX_ARG_STRLEN). The post job of review.yml
@@ -372,27 +384,33 @@ def error_message(body):
 def http(method, url, body=None, headers=None, code=False):
     """The JSON answer of one request. A 429, a 5xx and a connection that fails are tried again, up to ATTEMPTS tries in
     all. Any other answer that is not 2xx, an answer that is not HTTP, an answer that is not JSON, and a request that
-    Python refuses to send, is a ReaderError. A token with a line break in it makes a header that Python refuses, and a
-    redirect to an address that is not valid makes Python refuse the next request. The error holds the HTTP status or
-    the kind of the failure, and the host, and never a part of a header. Without code, the error holds no text of the
+    Python refuses to send, is a ReaderError. Python refuses a header with a line break that no space or tab follows,
+    and a redirect to an address that is not valid makes Python refuse the next request. The error holds the HTTP status
+    or the kind of the failure, and the host, and never a part of a header. Without code, the error holds no text of the
     server's. The run's log is public, and a token from the exchange is no secret of GitHub's, so GitHub does not hide
     it in the log. With code (the reader's own request, to the Messages API), the error of an answer that is not 2xx
     also holds its error code (error_code). For a refused request, a 4xx answer that is not 429, it also holds the
     message of that server's error. The message is on one line and cut (error_message). So the log says why that server
-    refused the request."""
+    refused the request. All requests of main share its monotonic deadline, including sign-in and each part of a fix.
+    A standalone call has the same time budget. A whole nonnegative Retry-After on a 429 sets the wait, in place of the
+    default wait. If less than MIN_REQUEST_BUDGET would be left after it, the call stops at once, with no wait and no
+    other try, rather than take the default wait. x-should-retry: false does not override that Retry-After wait."""
+    deadline = _deadline if _deadline is not None else time.monotonic() + STEP_TIMEOUT - OUTPUT_MARGIN
     data = None
     headers = dict(headers or {})
     if body is not None:
         data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
     host = urllib.parse.urlsplit(url).netloc
-    last = "no attempt"
+    last = f"a request to {host}"
     for attempt in range(ATTEMPTS):
-        if attempt:
-            time.sleep(min(2 ** attempt, 20))
+        wait, source, minimum = min(2 ** (attempt + 1), 20), "default backoff", 0
         request = urllib.request.Request(url, data=data, method=method, headers=headers)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ReaderError(f"{last}; deadline reached") from None
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as r:
+            with urllib.request.urlopen(request, timeout=min(TIMEOUT, remaining)) as r:
                 raw = r.read()
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code} from {host}"
@@ -404,25 +422,39 @@ def http(method, url, body=None, headers=None, code=False):
                 last += f", {error_code(answer)}"
                 if 400 <= e.code < 500 and e.code != 429:
                     last += f", {error_message(answer)}"
-            if e.code == 429 or e.code >= 500:
-                continue
-            raise ReaderError(last) from None
+            if e.code != 429 and e.code < 500:
+                raise ReaderError(last) from None
+            retry_after = e.headers.get("Retry-After", "").strip() if e.headers is not None else ""
+            if e.code == 429 and re.fullmatch(r"[0-9]+", retry_after):
+                seconds = retry_after.lstrip("0") or "0"
+                # A whole number longer than STEP_TIMEOUT cannot fit. Bound it before int's digit limit applies.
+                wait = int(seconds) if len(seconds) <= len(str(STEP_TIMEOUT)) else STEP_TIMEOUT
+                source, minimum = "Retry-After header", MIN_REQUEST_BUDGET
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             # The name of the failure alone: a proxy's refusal, for one, holds the proxy's text.
             reason = getattr(e, "reason", None)
             last = f"{type(reason if isinstance(reason, Exception) else e).__name__} reaching {host}"
-            continue
-        except HTTPException:
-            raise ReaderError(f"an answer from {host} that is not HTTP") from None
-        except ValueError:
-            # Its text holds the header, with the token in it.
+        except (ValueError, InvalidURL):
+            # Its text holds the header or address. InvalidURL is an HTTPException, so catch it first.
             raise ReaderError(f"a request to {host}, or a redirect of it, that Python refused to send: a header or an "
                               "address is not valid") from None
-        try:
-            return json.loads(raw)
-        except ValueError:
-            raise ReaderError(f"an answer from {host} that is not JSON") from None
-    raise ReaderError(last)
+        except HTTPException:
+            raise ReaderError(f"an answer from {host} that is not HTTP") from None
+        else:
+            try:
+                return json.loads(raw)
+            except ValueError:
+                raise ReaderError(f"an answer from {host} that is not JSON") from None
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise ReaderError(f"{last}; deadline reached") from None
+        if attempt + 1 == ATTEMPTS:
+            break
+        if wait >= remaining or remaining - wait < minimum:
+            raise ReaderError(f"{last}; retry time past time left") from None
+        print(f"trim.py: waiting {wait} seconds before retry ({source})", file=sys.stderr)
+        time.sleep(wait)
+    raise ReaderError(f"{last}; tries spent") from None
 
 
 @functools.cache
@@ -1733,6 +1765,17 @@ def text_of(path):
 
 
 def main(argv):
+    """Run one command with a shared request deadline, without leaving it in an imported, cached module."""
+    global _deadline
+    previous = _deadline
+    _deadline = time.monotonic() + STEP_TIMEOUT - OUTPUT_MARGIN
+    try:
+        return command(argv)
+    finally:
+        _deadline = previous
+
+
+def command(argv):
     parser = argparse.ArgumentParser(description="The fresh reader of the review workflows.")
     kinds = parser.add_subparsers(dest="kind", required=True)
     review = kinds.add_parser("review")

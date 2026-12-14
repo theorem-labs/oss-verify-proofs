@@ -77,15 +77,22 @@ defs:
       # the reader of the two that resolves a unit's model, and tools/oft/ci/model-projects.py, which lists the files
       # whose blocks moved, and ossv-gate publish read them on their own).  Both or neither, as the file's last two
       # top-level entries (lint, model-field), in project.yaml's form: semantics has release.yaml's form, and its name
-      # is release.yaml's (the same package at another commit); images holds the checker alone, since the runner stays
-      # release.yaml's.  A release keeps the two blocks of each harness.yaml it publishes while their model commit is
-      # public (OSSV-798); docs/checking.md, "A project or a harness at its own model", gives the form and its place
+      # is release.yaml's (the same package at another commit); images holds the checker and no runner, since the runner
+      # stays release.yaml's, and the record of the checker's build when the checker is a build from Theorem's fork of
+      # Rocq.  A release keeps the two blocks of each harness.yaml it publishes while their model commit is public
+      # (OSSV-798); docs/checking.md, "A project or a harness at its own model", gives the form and its place
       semantics: {type: ref, name: semantics, optional: true}
       images:
         type: object
         optional: true
         fields:
           checker: {type: image}      # Rocq and the model at semantics.commit (toolchain/checker.Dockerfile)
+          # the record of the checker's build from Theorem's fork of Rocq, as a project.yaml's images holds it: in
+          # release.yaml's form, as the run of images.yml that built the checker prints it, whose contexts.lps.commit is
+          # semantics.commit (OSSV-135).  A harness's own checker holds one exactly when release.yaml's holds one: from
+          # the switch to the fork's Rocq (OSSV-276's switch merge) on, and not before it (lint, model-field).
+          # unitmodel.py reads none of it: its readers, lint's rule model-field among them, read it from this block
+          checker_build: {type: ref, name: checker_build, optional: true}
 
   # release.yaml's semantics (schemas/release.yaml, release.semantics), copied, since a schema names no definition of
   # another file (schema.py); test_unitmodel holds each copy equal to it
@@ -100,6 +107,81 @@ defs:
       # the model is public at that commit, even while its version is still "unreleased"; not part of any
       # fingerprint (only version is), so publishing the model leaves every statement and proof as it is
       published: {type: bool, optional: true}
+
+  # release.yaml's rocq_version, rocq_ref and checker_build (schemas/release.yaml), copied, since a schema names no
+  # definition of another file (schema.py); test_fork_pin.ForkPinSchema holds the copies equal
+  rocq_version: {type: str, pattern: '^[0-9]+\.[0-9]+(\.[0-9]+)?(\+[0-9A-Za-z][0-9A-Za-z.-]*)?$'}
+  rocq_ref: {type: str, pattern: '^[A-Za-z0-9_+-][A-Za-z0-9_.+-]*(/[A-Za-z0-9_+-][A-Za-z0-9_.+-]*)*$'}
+  checker_build:
+    type: object
+    fields:
+      schema: {type: const, value: oss-fuzz-theorems/checker-fork-build/1}
+      dockerfile: {type: const, value: toolchain/checker.Dockerfile}
+      rocq:
+        type: object
+        fields:
+          repository: {type: const, value: https://github.com/theorem-labs/rocq}
+          tag: {type: ref, name: rocq_ref}
+          branch: {type: ref, name: rocq_ref}
+          commit: {type: commit}
+          archive:
+            type: object
+            fields:
+              url: {type: url}
+              sha256: {type: sha256}
+          opam_version: {type: ref, name: rocq_version}
+      build_args:
+        type: object
+        fields:
+          OPAM_PACKAGES:
+            type: str
+            max: 1000
+            pattern: '^[A-Za-z0-9][A-Za-z0-9_+-]*\.[A-Za-z0-9_+.~-]+( [A-Za-z0-9][A-Za-z0-9_+-]*\.[A-Za-z0-9_+.~-]+)*$'
+          OPAMJOBS: {type: str, pattern: '^[0-9]+$'}
+          OPAM_BASE: {type: str, pattern: '^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_][A-Za-z0-9_.-]*)?@sha256:[0-9a-f]{64}$'}
+          ROCQ_OPAM_REPO_SHA: {type: commit}
+      contexts:
+        type: object
+        fields:
+          lps:
+            type: object
+            fields:
+              repository: {type: const, value: https://github.com/theorem-labs/rocq-linux-process-semantics}
+              commit: {type: commit}
+              paths: {type: list, items: {type: str}, min: 1}
+              tree_sha256: {type: sha256}
+          rocq-opam-released:
+            type: object
+            fields:
+              base:
+                type: object
+                fields:
+                  repository: {type: const, value: https://github.com/rocq-prover/opam}
+                  commit: {type: commit}
+                  path: {type: const, value: released}
+              derived:
+                type: list
+                min: 1
+                items:
+                  type: object
+                  fields:
+                    path: {type: str}
+                    from:
+                      type: object
+                      fields:
+                        repository: {type: const, value: https://github.com/ocaml/opam-repository}
+                        commit: {type: commit}
+                        path: {type: str}
+                    url: {type: url}
+                    checksum: {type: str, pattern: '^sha256=[0-9a-f]{64}$'}
+                    sha256: {type: sha256}
+              tree_sha256: {type: sha256}
+      labels:
+        type: object
+        fields:
+          oss-fuzz-theorems.rocq.repository: {type: const, value: https://github.com/theorem-labs/rocq}
+          oss-fuzz-theorems.rocq.tag: {type: ref, name: rocq_ref}
+          oss-fuzz-theorems.rocq.commit: {type: commit}
 
   origin_ref:
     type: object

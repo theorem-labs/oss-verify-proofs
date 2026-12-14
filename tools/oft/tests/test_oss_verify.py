@@ -1902,12 +1902,18 @@ class Linting(unittest.TestCase):
                       "`cp .env.example .env{d}local`",
                       "`import com.google.common{d}internal;`",
                       "https:{s}github.com/orgs/{o}/packages"))
+        # self's attribute local is a code name in a Python file alone, and only where self is a whole word
         self.assertRefused("private-data", {
             "docs/x.md": (f(("on dev{d}internal", "call buildbox{d}internal()",
                                "import buildbox{d}internal;", "Require Import buildbox{d}internal.",
-                               "Lemma x : box{d}tail12ec1c{d}ts{d}net.")), controls),
+                               "Lemma x : box{d}tail12ec1c{d}ts{d}net.", "Python's `self{d}local` holds it.")),
+                          controls),
             "proofs/zlib/checksum_fuzzer/lib/RocqNames.v":
                 ([], f(("Lemma ok : Spec{d}internal.", "Require Import Parser{d}Internal."))),
+            "tools/oft/notes.py": (f(("HOST = 'build{d}local'", "x = myself{d}local", "y = x{d}self{d}local",
+                                      "z = f(){d}self{d}local", "w = SELF{d}local")),
+                                   f(("        self{d}local = threading{d}local()", "print(self{d}local)",
+                                      "self{d}local holds it."))),
         })
 
     # Links that GitHub renders, each to a private theorem-labs repository or a machine on a private network as a

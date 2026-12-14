@@ -3,7 +3,7 @@
 Standard-library-only Python 3 tools for reading a released Rocq library as text,
 selecting the startup and wrong-argument-count usage path for an image, and
 emitting proof twins over a carrier that records that the budget grants each step.
-These tools run no Rocq. The farm, not this parser, judges the generated proofs, and
+These tools run no Rocq. The build cluster, not this parser, judges the generated proofs, and
 Rocq on the build cluster, not the group census's text rules, decides each budget-premise
 witness the census counts (layer 2: "The group census", step 4).
 
@@ -37,7 +37,7 @@ Python 3.10 or newer is required; no dependencies beyond the standard library.
 ./tools/budgetwit/budgetwit probe --unit libreac/fuzz_knock \
   --twin /tmp/bw/YN3eB.v --r1-module Reusable.YN3e \
   --out /tmp/Probe.v --map /tmp/probe.json
-# Build the twin and probe on the farm, then:
+# Build the twin and probe on the build cluster, then:
 ./tools/budgetwit/budgetwit about --map /tmp/probe.json --log outputs/dune.out
 ```
 
@@ -71,10 +71,10 @@ Use the manifest or `--tsv` when writing probes. Probes refuse an unpairable twi
 name rather than asking About for a nonexistent original. A fully-qualified
 `--r1-module` lets `probe` find its unit without `--unit`.
 
-`--admit` is only for statement-check farm builds. Generated admissions must not
+`--admit` is only for statement-check build-cluster builds. Generated admissions must not
 be committed. `genall` is not a finished witness: discharge every HAND obligation,
 write the usage-to-budget soundness application and concrete input witness, and
-check the discharged statements and assumptions on the farm.
+check the discharged statements and assumptions on the build cluster.
 
 ## Carrier families
 
@@ -133,7 +133,7 @@ fixed), and those with LPS 727298f3's third conjunct `sys_rob segs c`
 has no template: `gen`, `genall` and `census` refuse it rather than render one
 written for another `node_ok`.
 `carriers/YK15FixedRob.v.in` is ffmpeg/ffmpeg_AV_CODEC_ID_ADPCM_IMA_WAV_fuzzer's
-farm-checked `BudgetWit/Rzb.v` at LPS 727298f3 with its unit-specific parts as
+build-cluster-checked `BudgetWit/Rzb.v` at LPS 727298f3 with its unit-specific parts as
 substitution points. Its header is the carrier file's own leading lines (its
 licence and Modified lines) and then one Modified line saying what the file is
 made from. Its node obligation is `budget_ok c`: a pending syscall is none of
@@ -146,12 +146,12 @@ that the carrier's directory holds `RomBase.v` and `RomStable.v`.
 `carriers/YK15.v.in` is the AllocMode-parametric reference from the shipped
 `libreac/fuzz_knock` BudgetWit library. Its non-refusal theorem is specialized
 at `MayFail`, not every AllocMode. `carriers/YK15Fixed.v.in` is the fixed-ACFG
-instance generalized from the farm-checked zlib witness. Its node obligation
+instance generalized from the build-cluster-checked zlib witness. Its node obligation
 is `budget_ok`: the grant check **and** `cfg_transparent segs c`. It supplies
 `budget_ok_instr`, `budget_ok_no`, and `budget_ok_exit`; rendering checks that
 the target's `cfg_transparent` covers the configuration used by `node_ok`.
 Both templates have package/module substitution points.
-The farm-checked identity witness also demonstrates a grant-only fixed-ACFG
+The build-cluster-checked identity witness also demonstrates a grant-only fixed-ACFG
 proof that derives filtered-step completeness from `Cfg.acfg_nonspurious`.
 The generator currently retains the zlib joint-predicate template and its
 shared segment-indexed introduction-lemma API; it does not silently normalize
@@ -481,7 +481,7 @@ A clean Git merge does not override the declared-change gate: unaccounted
 released-source differences still require named manual patches, and a clean
 candidate must equal the result allowed by the shared relocation checker.
 No candidate becomes a witness `.v` when either check refuses it. Resolve and
-review manual proof work outside this mechanism, then run the farm and About
+review manual proof work outside this mechanism, then run the build cluster and About
 checks; the tool never silently applies it.
 
 ```bash
@@ -492,7 +492,7 @@ checks; the tool never silently applies it.
 
 Select walk twins with `--files`; write the target top and render its carrier
 from the target profile, rather than blindly copying these proof assets.
-After a text port, run the target farm build and About check. No sibling-mode
+After a text port, run the target build-cluster build and About check. No sibling-mode
 text result by itself claims a completed witness.
 
 ## The About check
@@ -510,13 +510,13 @@ names, preserving qualifiers for names not renamed. Verdicts are `SAME`, `DIFF`
 particular difference), or `NOREAD`. A renamed section binder is allowed in the
 Arguments line. An empty map is refused. NOREAD/DIFF exit nonzero.
 
-Build a generated `--admit` statement-check twin on the farm before spending
+Build a generated `--admit` statement-check twin on the build cluster before spending
 proof work on it. That is a probe input, never a proof to ship. The port itself
-runs no `coqc`, `lean`, `lake`, or `dune` and starts no farm job.
+runs no `coqc`, `lean`, `lake`, or `dune` and starts no build-cluster job.
 
 ## Shipped-witness source control
 
-Compare a generated walk with a shipped witness before sending it to the farm:
+Compare a generated walk with a shipped witness before sending it to the build cluster:
 
 ```bash
 ./tools/budgetwit/budgetwit genall --unit libreac/fuzz_knock \
@@ -547,7 +547,7 @@ declaration must still pair with a released one.
 
 This is a source dependency comparison, not Rocq elaboration, a grant proof,
 or a semantic reachability check. It cannot establish that either witness is
-complete. Keep the farm build and About check.
+complete. Keep the build-cluster build and About check.
 
 ## The group census
 
@@ -597,17 +597,55 @@ repository:
    files' declarations, like the proof library's, are found after each command's
    lead (step 3): one under `Fail` or `Succeed` declares nothing.
 3. **Coverage.** A command starts after its lead (`COMMAND_LEAD_RE` in
-   `rocqparse.py`, as in `tools/oft/lint.py`): a byte-order mark at a file's
+   `rocqparse.py`, as in `tools/oft/lint.py` but for white space, which is Rocq's
+   here (`ROCQ_BLANK`) and Python's `\s` there): a byte-order mark at a file's
    start, bullets and braces, the control
    flags `Time`, `Instructions`, `Profile`, `Redirect "<file>"`, `Timeout <n>`,
    `Fail` and `Succeed`, attributes `#[...]`, and the legacy attributes `Local`,
    `Global`, `Export`, `Polymorphic`, `Monomorphic`, `Cumulative`,
    `NonCumulative`, `Private` and `Program`, in any order (`Export` before a name
    is the `Export` command, as Rocq reads it too). Its first word is a whole Rocq
-   identifier (Unicode letters, digits, `_` and `'`): `Lemmaα`, `Lemma'` and
+   identifier: a letter (Lu, Ll, Lt, Lm, Lo), `_` or the non-breaking space
+   U+00A0, then also `'`, numbers (Nd, Nl, No) except the superscript digits
+   (`¹²³⁰⁴-⁹`), and marks (Mn, Mc, Me) except U+111C9.
+   Only space, tab, CR and LF are blanks in the lead. `Qed\u0323` and `Qed\u00a0`
+   are names, never `Qed`, as `Lemmaα`, `Lemma'` and
    `Abortα` are names, never `Lemma` or `Abort`. The census reads each name it
    reports so too, a candidate's and a declared one (`Definition Falseα := True.`
-   declares no `False`, a `Lemma wα` candidate is named `wα`). This one rule says
+   declares no `False`, a `Lemma wα` candidate is named `wα`), after space, tab,
+   CR and LF only (`Definition \u00a0False` declares `\u00a0False`, and a
+   `Theorem w\u00a0x` candidate is named `w\u00a0x`). Where the census compares
+   such a name with text that Python's white space or the ASCII tokenizer reads
+   (a statement, `DECLARED`, a module, an `Arguments` path, a coercion's class, an
+   `Implicit Types` name, a scope key), a name with a mark or a non-breaking
+   space may be each run of it that holds neither, which is what `normalize`
+   and the tokenizer show of it (`groups._words`: `False\u00a0`, `\u00a0False`
+   and `False\u0323` may be `False`); a name without one is itself (`α`). A
+   Definition's marked name, a marked field (a definitional class's too) and a
+   marked scope key are their own, as Rocq 9.2 reads them (`Definition
+   False\u0323` and `Class C := False\u0323 : Prop.` declare no `False`). The
+   census accepts, read as above, text that `coqc` 9.2 rejects: a letter newer
+   than Rocq 9.2's table in a name; a mark that Rocq 9.2 calls Unknown (Mc, Me
+   and some Mn: U+0903, U+20DD, ...) in a Definition's, a field's or a scope
+   key's name, as in `Definition False\u0903 := True.` (exit 1: `Not
+   considering unicode character "ः" of unknown lexical status as part of
+   identifier "False"`, then `Syntax Error: Lexer: Undefined token`); a
+   superscript digit, or another character that is neither an identifier
+   character nor a Rocq blank, right after a command word, which ends the word,
+   as in `Definition\u00b2False := True.` and `Qed\u00b2.` (exit 1: `Syntax
+   Error: Lexer: Undefined token`); and a non-breaking space between words where
+   Rocq reads no identifier, as `with\u00a0False` in a Fixpoint (exit 1: `Syntax
+   error: '.' expected after [gallina]`). This is safe: the gate compiles each
+   file budgetwit reads, so a reading of a file that `coqc` rejects counts for
+   nothing. A
+   candidate whose statement holds a non-breaking space, or other white space
+   that Rocq does not read, is unread, since `normalize` reads `False\u00a0` as
+   `False`; a command of a rule of layer 1 that holds a vertical tab, a form
+   feed or U+2003, where Rocq fails, is refused, and any command that holds one
+   may declare each identifier in it. `Require M\u00a0N.` is a Require that the
+   census cannot read and refuses (`required_names`); `Proof using\u0323.` is
+   `Proof <term>.`, with no `Proof using` list. These refusals may leave a whole
+   file or unit unread. The rule of a command's lead and first word says
    where a declaration starts (`Time Lemma w : ...`) and where its proof ends: at
    the first sentence that is, after its lead, `Qed`, `Defined`, `Admitted`,
    `Abort` or `Save`, or `Proof <term>.` (Rocq's `Proof. exact <term>. Qed.`).
@@ -907,9 +945,9 @@ repository:
    `...` (`split...`, which `Proof with` completes, ends a sentence, and a
    command after it in the proof is read as one: `w6-evidence/probes/sentences`),
    never the second of `..` (`x .. y`). A sentence's command is its first word
-   after its lead, a whole
-   word wherever no letter, digit, `_` or `'` stands next to it, read over any
-   white space, a byte-order mark or a non-breaking space; a sentence under
+   after its lead, a whole word wherever no identifier character stands next to
+   it (including a mark or U+00A0). The lead skips space, tab, CR, LF and a
+   byte-order mark, never a non-breaking space; a sentence under
    `Fail` or `Succeed` is undone, and admitted. The words a command of Rocq 9.2
    may start with are `COMMAND_WORDS`: the first token of each rule of its
    command grammar with every plugin of `rocq-runtime` loaded, as `Print
@@ -936,7 +974,9 @@ repository:
    `#[refine]`) to the sentence that ends it (`Qed`, `Defined`, `Admitted`,
    `Abort`, `Save`, or `Proof <term>`), and a declaration in a proof opens one
    in it. `parse_file`, which finds where a candidate's proof ends, reads a
-   `:=` by brackets only and no `#[refine]`; layer 1 does not use it. A tactic
+   `:=` by brackets only and no `#[refine]`; layer 1 reads a proof by its own
+   rule, and uses `parse_file` only for `_misread`'s question about a `Module
+   Type` that a head names (below). A tactic
    is admitted in a proof and refused out of one. A command is admitted, in a
    proof and out of one
    (Rocq 9.2 takes a `Notation`, a `Coercion`, a `Definition`, an `Arguments`,
@@ -1060,9 +1100,11 @@ repository:
      is a constant under its short name, so a field `lim_source` counts although
      the census reads `Budgets.Standard.lim_source`); a field with a `where`
      notation; and a field it cannot read (`record_fields`, `refused_field`);
-   - a `Module`, `Module Type`, `Declare Module` or functor named by a head
-     (`MODULE_HEADS`), or whose text holds a path with a head in it (an
-     alias's body, a binder, its type); an `Include`, `Include Type`, `Import`
+   - a `Module`, `Declare Module` or `Module` functor named by a head
+     (`MODULE_HEADS`), or one whose text holds a path with a head in it (an
+     alias's body, a binder, its type), and a `Module Type` whose text holds
+     one, or that a head names where the census does not know its scope
+     (below); an `Include`, `Include Type`, `Import`
      or `Export` of such a path; a file whose stem is a head (`Run.v`,
      `Logic.v`: a file is a module; but the harness's `Images.v`, whose
      `Images` is the census's, above); and a file under a directory that is a
@@ -1094,7 +1136,35 @@ repository:
      modelled library's root names the module the census reads
      (`path_refused`): `From LinuxProcessSemantics.LinuxProcessSem Require
      Import Run.` and `Import LinuxProcessSemantics.LinuxProcessSem.Run.` are
-     not refused, `Import Run.` is;
+     not refused, `Import Run.` is. A module type's own name is none of
+     these: Rocq gives a name declared in a module type no meaning outside it
+     (after `Module Type Logic. Parameter False : Prop. End Logic.`, Rocq 9.2
+     reads `Logic.False` as Corelib's `False`), so `Module Type Logic.` and
+     `Module Type Logic := T.` are read outside the type (a candidate declared
+     inside it is unread, below), while `Module Type Budgets := Run.` is
+     refused for its path `Run`, a head, as any module command whose text
+     holds one is. This holds only where the census knows the type's scope:
+     in a file whose scopes and proof extents the parser reads as Rocq 9.2
+     does (`_misread`); in another, the type is read by its name, as any
+     module command. The parser may take a command into a proof extent at a
+     declaration whose keyword is no theorem's, with no `:=` outside brackets
+     (parse_file's `_find_top`), which it reads as one that opens a proof up
+     to the next terminator while Rocq 9.2 may open none (`Inductive E :
+     Prop.`, a Definition whose `:=` a notation nests), and at a proof extent
+     that holds a command other than its `Proof` and its end (Rocq 9.2 takes
+     an `Include`, a `Definition` or a `Notation` there, whose effect stays
+     after the proof). Of the sentences that start with `Section`, `Module`
+     or `End`, it reads only these as Rocq does: with no lead, one that opens
+     a scope to it under its whole name, with no `<` but in `<:` (Rocq 9.2
+     refuses `Module M <<: U.`), and an `End` whose whole name is the
+     name it stored for the scope open innermost, of the same kind; and a
+     module alias, with one `:=` that nests in nothing and no `with`. A `:=`
+     may be a constraint's, which it reads as an alias's while Rocq 9.2 opens
+     a scope (`Module M (X : T with Definition t := nat).`); it opens no scope
+     at `Module éM.`; it stores a name's ASCII prefix (`Logic` at `Module
+     Logicé.`); and a file may end with a scope open to it. What a module
+     type declares is read as
+     any declaration is, since an `Include` of it declares it again;
    - a `Notation`, `Infix`, `Reserved Notation` or `Reserved Infix`, or a
      `where` clause of a type or a fixpoint (`Let Fixpoint` and `Let
      CoFixpoint` too), whose string
@@ -1204,7 +1274,8 @@ repository:
    parse_file reads a record by too: after any attributes, a definitional class's
    one field, a field of an `Inductive` with a record's syntax, and not a field's
    body), a module named by a head (`MODULE_HEADS`;
-   `Module`, `Module Type`, a functor, an alias, `Declare Module`), which a
+   `Module`, a functor, an alias, `Declare Module`; a `Module Type` is none where
+   the census knows its scope, above), which a
    rebinding of a name the census reads must pass through (above), and the only
    module the byte prefilter parses a file for, or a notation (`Notation`, `Infix`,
    `Reserved Notation` or `Reserved Infix`; a `where` clause of a type, a fixpoint,
@@ -1287,8 +1358,13 @@ repository:
    does not read; a candidate whose proof extent holds a sentence that starts a
    declaration, a `Section`, a `Module` or an `End` (a nested proof, or an end the
    rule does not read), or whose proof no sentence ends ("proof extent
-   unreadable"); and a candidate statement inside another declaration's proof
-   extent, at its own line. A candidate covers a statement when it is `exists E I
+   unreadable"); a candidate statement inside another declaration's proof
+   extent, at its own line; and a candidate declared inside a `Module Type`
+   named by a head, at any depth, in a file whose scopes and proof extents
+   the parser reads as Rocq 9.2 does (above): inside it Rocq reads a name
+   through the type's own name, one an `Include` gives it too (in `Module
+   Type Logic. Include T.`, `Logic.False` is `T`'s `False`). A candidate
+   covers a statement when it is `exists E I
    ..., valid_entry IMG E I /\ PRED I /\ ~ REFUSAL [CFG] IMG LIM E I /\ ...` over
    the entry and input it binds, or `forall E I, valid_entry IMG E I -> PRED I ->
    forall cfg lim, ~ REFUSAL ...` with no other hypothesis, at the statement's
@@ -1296,6 +1372,22 @@ repository:
    configuration or limit matches any). A candidate the rule cannot read (another
    hypothesis, a side condition on the limit, a concrete input, section binders, a
    bare image name, `let`/`match`, ...) is listed as `unread` with its reason.
+   Every candidate of a file that holds a hidden binder is unread too
+   (`hidden_binder`): a sentence of the file, a proof's too, whose first word
+   after its lead is `Variable`, `Variables`, `Hypothesis`, `Hypotheses` or
+   `Context`, under no `Fail` or `Succeed`, that `parse_file` reads as no
+   `Variable`, `Context` or `Hypothesis` item: a sentence in a proof extent (it
+   reads it as the proof's), or a binder that it reads as another command
+   (`Context(H : False).`). Rocq 9.2 binds its name in both. A file whose
+   declaration extent holds a `Section`, `Module` or `End` sentence under no
+   `Fail` or `Succeed` is unread too: `parse_file` reads no scope there (a
+   declaration with no `:=`, as `Inductive E : Prop.`, opens a proof extent),
+   and the `End` of a hidden `Section` pops the frame of a visible binder. The
+   reason names the line of the binder or of the scope sentence; it follows the
+   reason the candidate's own sentence gives (a proof extent, `Save`,
+   `Program`), if any, and comes before layer 1's reason and a redefinition's.
+   The candidate is then not read, so in such a file a binder `parse_file`
+   reads gives it no reason of its own.
 4. **Layer 2.** A statement layer 1 counts covered (a candidate covers it, or a
    verdict says one does) is covered only when layer 2, Rocq on the build cluster,
    passes one of its pairs; layer 2 runs only in the internal repository
@@ -1410,7 +1502,7 @@ make this a Rocq parser or an elaborator.
 
 ### rocqparse.py
 
-1. Text, not Rocq: the farm is the judge.
+1. Text, not Rocq: the build cluster is the judge.
 2. Resolution uses module/import/export order and the require graph, but local
    binders are not tracked by the index. A shadowing identifier can add a
    spurious reference or make a Definition R-typed through a let in its body;
@@ -1428,12 +1520,14 @@ make this a Rocq parser or an elaborator.
    Qed/Defined/Admitted/Abort/Save or `Proof <term>.`, or the end of a `:=`
    sentence; a sentence under `Fail` or `Succeed` ends nothing and declares
    nothing. A command's first word is a whole Rocq identifier (Unicode letters
-   too), so `Lemmaα` or `Qed'` is no keyword. A preceding doc comment is not part
+   and marks, as in `Qed\u0323`, U+00A0 and `'` too), so `Lemmaα` or `Qed'` is
+   no keyword. Superscript digits are symbols: `(3)%nat²` spells the scope key
+   `nat`, then `²`. A preceding doc comment is not part
    of a declaration.
 6. parse_file and the index read an identifier with a non-ASCII letter by its
    ASCII prefix (`Lemma wα` is named `w`, `Variable Σ` binds no name), names and
    references alike, so they agree; the group census reads the names it reports
-   whole (`groups.py`'s `declared_name`, `HEADER_RE`).
+   whole (`groups.py`'s `declared_name`, `_NAME_RE`).
 
 ### census.py
 
@@ -1489,7 +1583,7 @@ make this a Rocq parser or an elaborator.
    but reusing it in another can hide a difference. Split the file or check
    with a manual --rename mapping.
 5. About prints only a Definition/Inductive's **type**, not its body. SAME does
-   not validate bodies; inspect them or use Print on the farm. The scratch
+   not validate bodies; inspect them or use Print on the build cluster. The scratch
    census had 76 such twins among 410 at its recorded revision.
 6. ALLOWED examines only the **first** difference. A later difference can be
    hidden. Manually diff the complete types of every ALLOWED row.

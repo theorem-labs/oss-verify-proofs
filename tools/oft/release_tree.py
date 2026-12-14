@@ -56,10 +56,14 @@ removed whole, and never read for what is held back); it rewrites
 tools/oft/lint-exceptions.yaml without each entry whose path, in either layout's form, is at or
 under a path the cut removes (an entry left for it would be unused, and a lint finding in the
 release), and without every licence-pending entry, so a release carries none (the lines above its
-`exceptions` key stay as written); it writes .gitignore without the block of the shared
-generated files (GITIGNORE_MARKER and the line of each pattern of paths.SHARED under it, which
-keep them out of this repository's commits: cut_gitignore), so a release commits what its last
-render writes, and a .gitignore with no such block stays as it is; and it renders
+`exceptions` key stay as written), and with the key removed_by_cut (lint.REMOVED_KEY): the sorted
+fuzz targets whose whole proofs folder the cut removes, but the held entries and each name that
+the cut's disclosure needles hold (removed_by_cut; the key is absent when no such fuzz target is
+left, and the lint of a cut tree does not refuse a path in a fuzz target that it names); it
+writes .gitignore without the block of the shared generated files (GITIGNORE_MARKER and the line
+of each pattern of paths.SHARED under it, which keep them out of this repository's commits:
+cut_gitignore), so a release commits what its last render writes, and a .gitignore with no such
+block stays as it is; and it renders
 the generated files again, so the statuses in the pages and the index say what the release
 holds.  It names what it holds back (each project a finding holds back whole, each statement an
 open finding holds back, each fuzz target of private_harnesses, and each refuting proof of a
@@ -77,12 +81,13 @@ writes again for its held statements keeps its keys in their order, so its block
 entries.  A project held whole carries its held form, which names no model (facts.held_form),
 and a fuzz target that private_harnesses holds goes whole.
 
-With --publish-archives-with-held <project>/<harness> (ARCHIVES_WITH_HELD, repeatable), a held fuzz
-target whose folder a published -bin archive of its project carries keeps an entry in project.yaml:
-archives_with_held_entry, where its entry stood, so oft fetch skips that folder of the archive.  The
-cut's facts have the same entry.  The disclosure search reads project.yaml and the render without
-these entries.  The cut refuses a value that is no held fuzz target of a project that publishes, or
-whose entry is not in its project's harnesses (archives_with_held_problems).
+With --public-tree TREE (a tree-ish that the checkout's git holds: the platform release's cut gives
+public main's head H), the disclosure search reads no file whose blob TREE holds at the same path
+(public_same, as git compares them): those bytes are public already, so a search of them finds nothing
+that the release makes public (the rule of OSSV-1079's R1).  Each file that git does not track,
+each tracked file whose blob differs from TREE's, and each render and write of the cut are searched as
+without it.  A checkout that is no git work tree, or a TREE that git cannot read, stops the cut before
+any change.
 
 It refuses, and changes nothing, when the facts have an error; the checkout holds a symbolic
 link outside an ignored path (proofs/, .github/, .claude/ and tools/ themselves among them, as
@@ -201,7 +206,7 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # that run this repository's evals, which no release carries (OSSV-643), .github/workflows/paired-run.yml, which
 # runs the paired run's tests, repo-pairs/, the nine workflows of the repository pair and .public/ (Dispatch issue
 # OSSV-602), .github/workflows/rocq-release.yml, the shared Rocq build service's release test, the one workflow whose
-# token its release-test account accepts (OSSV-299, INFRA-4207), the two files of the CI reviewer, the release workflow
+# token its release-test account accepts (OSSV-299, INFRA-4207), the release workflow
 # of this repository,
 # .github/workflows/held-refscan.yml, the daily scan of the public refs for held fuzz targets, which the pull request of
 # Dispatch issue OSSV-377 adds, .github/workflows/held-content-private.yml, the scan of the public repository's pull
@@ -209,17 +214,13 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # .github/workflows/verdicts.yml, the one writer of the store of build-cluster results
 # (Dispatch issue OSSV-832), which no check opens and no release carries, .github/README.md, the page GitHub shows on
 # this repository's front page in place of the root README.md, which OSSV-668 stops committing (no release carries the
-# page, since a release keeps its own rendered README.md), .github/workflows/candidate.yml, the workflow that makes a
-# release candidate at each push to this repository's main (Dispatch issue OSSV-892), which no check opens and no
-# release carries, .github/actions/check-route/action.yml, the internal local action that the pull request of
+# page, since a release keeps its own rendered README.md), .github/workflows/candidate.yml, the workflow that runs the
+# release checks of a pull request into this repository's main (Dispatch issue OSSV-892), which no check opens and no
+# release carries, and
+# .github/actions/check-route/action.yml, the internal local action that the pull request of
 # Dispatch issue OSSV-1011 adds, which holds the route of the proof checks of a pull request and calls agent-infra's
 # action: it is here first, since pr.yml lints a change by its base's rules, it is named by its exact path, so a
-# neighbour gets no class, and no release carries it, and last .github/scripts/pr/stream-tools-test-blobs.sh (below).
-# The two files of the CI reviewer, which the pull request of
-# Dispatch issue OSSV-774 adds, are .github/workflows/ci-review.yaml, the caller that runs agent-infra's CI reviewer on
-# each pull request that Legion does not run, and .github/ci-review.md, the rules file that holds this repository's own
-# check for that reviewer.  The public repository can use neither: the caller calls a workflow of agent-infra, and the
-# rules file holds this repository's own check.  So no release carries them.  The release workflow of this repository,
+# neighbour gets no class, and no release carries it.  The release workflow of this repository,
 # .github/workflows/platform-release.yml, which the pull request of Dispatch issue OSSV-838 adds, makes each platform
 # release from this repository's main.  It never ships: only this repository makes a release, as with publish.yml and
 # publish-gate.yml below.
@@ -234,12 +235,14 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # enroll/<p> branch, or to a build-only/<p>/input-row-<...> branch, it starts that project's image build
 # (enroll-build.yml).  It runs in this repository alone, so no release carries it.  It comes after dequeued.yml and
 # before .github/README.md.
-# .github/scripts/pr/stream-tools-test-blobs.sh, the script of the step of pr.yml's stream_tools job that fetches the
-# blobs the job's tests read.  It holds the full ids of two internal commits, so the release gate's check of commits
-# refuses a release that carries it.  Only the internal stream_tools job uses it.  pr.yml runs that step only where the
-# base holds the script (the step's `if:` ends in hashFiles of that path), so on public main the step is skipped.  So
-# no release carries it.  It is the last entry of lint.LINT_ONLY_INTERNAL: it comes after
-# .github/actions/check-route/action.yml and before approvals.yaml, the first entry of the INTERNAL of paths.py.
+# .github/actions/arc-check/action.yml and .github/actions/arc-check/arc-check.sh, the two files of the internal local
+# action: it runs a proof check of verdicts.yml and rocq-dev.yml on agent-infra's ARC runner scale set
+# linux-14cpu-ephemeral under runc, since the checker needs a 2 GiB stack, which gVisor does not give; they are here
+# first, since pr.yml lints a change by its base's rules; each is named by its exact path, so a neighbour gets no
+# class; no release carries them, so the cut removes them too.
+# .github/workflows/branch-references.yml, the last entry of lint.LINT_ONLY_INTERNAL, scans every branch and
+# cross-repository pull request head for OSSV branch cleanup: no release carries it, and it
+# comes before approvals.yaml, the first entry of the INTERNAL of paths.py.
 INTERNAL = (
     # first, as in lint.LINT_ONLY_INTERNAL: .github/workflows/search-rows.yml, which publishes the search rows of
     # main's commits with this repository's own account (OSSV-464)
@@ -263,8 +266,6 @@ INTERNAL = (
     ".github/workflows/release-pull-request.yml",
     ".public/",
     ".github/workflows/rocq-release.yml",
-    ".github/workflows/ci-review.yaml",
-    ".github/ci-review.md",
     ".github/workflows/platform-release.yml",
     ".github/workflows/held-refscan.yml",
     ".github/workflows/held-content-private.yml",
@@ -273,9 +274,11 @@ INTERNAL = (
     ".github/workflows/dequeued.yml",
     ".github/workflows/enroll-push.yml",
     ".github/README.md",
+    ".github/actions/arc-check/action.yml",
+    ".github/actions/arc-check/arc-check.sh",
     ".github/workflows/candidate.yml",
     ".github/actions/check-route/action.yml",
-    ".github/scripts/pr/stream-tools-test-blobs.sh",
+    ".github/workflows/branch-references.yml",
     "approvals.yaml",
     ".github/CODEOWNERS",
     ".github/workflows/facts-review.yml",
@@ -333,69 +336,24 @@ def _statement_file(f):
 PARTIAL = "kept the lib/ of %s, while removing some of its statement directories: that lib/ may hold their proofs"
 
 
-def _inside_a_cut(rel):
-    """Whether `rel` is inside an INTERNAL entry this cut removes whole, rather than being that entry itself.
-
-    The gate below exists so that no facts path the cut reads can point out of the checkout; it runs before
-    `facts.load`, which is why it cannot wait for the cut.  A file inside `tools/enroll/`, or inside `dev/stream/` but
-    `dev/stream/data/corpus-checks.tsv` (below), is read by nothing here and is deleted whole by `shutil.rmtree`,
-    which unlinks a child link rather than following it, so a link there can take the cut nowhere.  Gating it instead
-    refuses the whole cut: with `dev/stream/lane/`'s three mirrored links in the tree, `oft release-tree` exited 1 and
-    changed nothing, so the first release cut from a main carrying them would have failed (the review of pull request
-    669, B1).  The entry itself is still gated: a link AT `dev/stream` is what rmtree would follow.
-
-    The directories of INTERNAL meet that test, and all are meant: `dev/stream/`, `tools/enroll/`, `dev/enroll/`,
-    `dev/gateway-model/`, `dev/evals/`, `repo-pairs/`, `.public/`, `tools/publish/`, `changes/`, `docs/reference/` and
-    the two skill directories of SKILLS.  None is read by `facts.load` or `rules.check`, and no later step of the cut
-    reads a file in one but `dev/stream/data/corpus-checks.tsv` and two files of `tools/publish/` (below) --
-    `tools/enroll/` and `dev/enroll/` are the enrollment scripts that enroll.yml runs (they move from the first to the
-    second, OSSV-276), `dev/gateway-model/` the model gateway's formal model (OSSV-498), `dev/evals/` the tools that
-    run this repository's evals (OSSV-643), `repo-pairs/` the parts of the repository pair and `.public/` the public
-    text of files that the export publishes at other paths (Dispatch issue OSSV-602), `tools/publish/`
-    the publication's own tools, `changes/` the change ledgers, `docs/reference/` the reference book and the skill
-    directories agents' instructions -- and each is removed by one `shutil.rmtree`.  Under INTERNAL the cut reads five
-    things: `approvals.yaml`, a fact file, which `facts.load` reads and `rules.check` checks while it exists, and which
-    no step of the cut reads for the proofs the cut keeps; `dev/stream/data/corpus-checks.tsv`, which `cut_pack_data`
-    reads when `tools/oft/pack.py` is a file, to write the release's `tools/oft/templates/farm-checks.tsv`; each
-    regular file under `.github/` but pr.yml, the INTERNAL files there among them, whose marker lines
-    `github_marker_lines` reads; `tools/publish/private-harnesses.txt` (generate.PRIVATE_HARNESSES), which
-    `private_harnesses_problem` holds to the private_harnesses fields before the cut removes it, and which
-    `check_generated` then compares with its render; and `tools/publish/public-before-hold.tsv`
-    (disclosure.PUBLIC_BEFORE_HOLD), which `disclosure.needles` reads when a project is held whole.
-    `private_harnesses_problem` and `disclosure.needles` read their file with `facts.read_bounded`, which never follows
-    a symbolic link (`facts.open_bounded` opens with O_NOFOLLOW): a link at the first file stops the cut, before
-    `check_generated` runs, as a file that cannot be read, and a link at the second reads as no record
-    (disclosure.public_before_hold), so that no needle relaxes.  So a link there takes the cut nowhere either.  The
-    name scan's step in pr.yml plans the cut with `facts.load`, `facts.hold`, `plan` (whole=False) and
-    `lint._cut_texts` alone, and these read neither file.  The rest, `review.md` among them,
-    are only listed and deleted.  The other entries are files, not directories, so no path is ever "inside" them and the
-    gate still covers every one of them; that is why this skip is of a path inside a cut entry rather than of
-    INTERNAL itself, and why the cut cannot simply run before the gate.  A link under `tools/enroll/` is still
-    refused by `oft lint`, whose LINKS_ALLOWED is `dev/stream/lane/` alone, so it cannot reach main in the first
-    place: the two rules answer different questions and both are kept.  A link at `dev/stream/data/corpus-checks.tsv`
-    is inside `dev/stream/` too, so the gate skips it, and `cut_pack_data` would open the file through it.  Such a
-    link still cannot reach the cut: `oft lint` refuses every link outside LINKS_ALLOWED (`dev/stream/lane/`, in
-    tools/oft/lint.py), so it cannot reach main.  The name scan's step in pr.yml plans the change's head with the call
-    that lint's own rule `held` makes in the lint step: `release_tree.plan(tree, hold, whole=False)`, after
-    `facts.load` (`release_search`, in tools/oft/lint.py).  So the step's plan reads no file that lint's plan of the
-    same head does not read.  A directory entry of INTERNAL ends in `/` (as INTERNAL in paths.py writes it), and an
-    entry is compared without it, so `dev/stream` and `dev/stream/` read alike.
-    """
-    return any(rel.startswith(entry.rstrip("/") + "/") for entry in INTERNAL)
-
-
 def checkout_links(root):
-    """Every symbolic link in root outside an ignored path (paths.ignored) and outside what the cut removes whole
-    (_inside_a_cut), before facts.load can read through one."""
+    """Every symbolic link in root outside an ignored path (paths.ignored) and outside a directory the cut removes
+    whole (an entry of INTERNAL that ends in /), before facts.load can read through one.  Such a directory is not
+    walked: shutil.rmtree unlinks a link inside it rather than follow it, and `oft lint` refuses a tracked one, so an
+    untracked one, as in the dev/stream/.venv that `uv run --project dev/stream` makes, does not refuse the cut.  Of
+    the files inside one the cut reads three: tools/publish/'s two through facts.read_bounded, which never follows a
+    link, and CORPUS_CHECKS (cut_pack_data), a tracked file, on whose path `oft lint` refuses a link.  A link AT such a
+    directory is still one: rmtree would follow a link AT dev/stream."""
+    removed_whole = tuple(entry for entry in INTERNAL if entry.endswith("/"))
     found = []
     for d, dirs, files in os.walk(root):
         rd = os.path.relpath(d, root)
         rd = "" if rd == "." else rd + os.sep
         found += [rd + n for n in dirs + files
                   if os.path.islink(os.path.join(d, n))
-                  and not paths.ignored((rd + n).replace(os.sep, "/"))
-                  and not _inside_a_cut((rd + n).replace(os.sep, "/"))]
-        dirs[:] = [x for x in dirs if not paths.ignored((rd + x).replace(os.sep, "/"))]
+                  and not paths.ignored((rd + n).replace(os.sep, "/"))]
+        dirs[:] = [x for x in dirs if not paths.ignored((rd + x).replace(os.sep, "/"))
+                   and not (rd + x + "/").replace(os.sep, "/").startswith(removed_whole)]
     return sorted(found)
 
 
@@ -408,6 +366,26 @@ def tracked_ignored(tree):
     if r.returncode:
         return ["git ls-files failed: %s" % r.stderr.decode("utf-8", "replace").strip()]
     return sorted(rel for rel in r.stdout.decode("utf-8", "surrogateescape").split("\0") if rel and paths.ignored(rel))
+
+
+def public_same(root, tree):
+    """The files of the checkout at root whose blob the tree-ish tree (public main's head H) holds at the same path:
+    each regular file that git tracks there and that `git diff tree` does not name.  git diff compares tree with the
+    files on disk, so a tracked file that differs on disk from its blob in tree, a mode change included, is named.  A
+    file that git does not track is in no answer.  A ValueError when root is no git work tree, or git fails."""
+    if not os.path.exists(os.path.join(root, ".git")):
+        raise ValueError("%s is no git work tree" % root)
+    answers = []
+    diff = ("diff", "--name-only", "--no-renames", "-z", "--end-of-options", tree, "--")
+    for args in (("ls-files", "-s", "-z"), diff):
+        r = subprocess.run(["git", "-C", root, *args], capture_output=True)
+        if r.returncode:
+            raise ValueError("git %s failed: %s" % (args[0], r.stderr.decode("utf-8", "replace").strip()))
+        answers.append([rec for rec in r.stdout.decode("utf-8", "surrogateescape").split("\0") if rec])
+    tracked, changed = answers
+    # `git ls-files -s`: <mode> <blob> <stage>\t<path>; a regular file's mode is 100644 or 100755
+    files = {rec.split("\t", 1)[1] for rec in tracked if rec.split(" ", 1)[0] in ("100644", "100755")}
+    return files - set(changed)
 
 
 def tools_problems(tree, checkout=None):
@@ -443,8 +421,8 @@ LINT_EXCEPTIONS = os.path.join("tools", "oft", "lint-exceptions.yaml")
 # sizing table, proof-times.tsv (pack.TABLE).  A row for a held project's fuzz target would say in the release that the
 # target exists, which is the one thing a hold withholds, and a row for a unit the release does not carry weighs
 # nothing there anyway.  So the cut writes them for the units it keeps: SWEEP_TIMES and PROOF_TIMES without the rows of
-# the others, and FARM_CHECKS, which this repository does not have, from the corpus check table (CORPUS_CHECKS, under
-# dev/stream/, which the cut removes), since pack.farm_checks reads the table here and the public repository has no
+# the others, and CLUSTER_CHECKS, which this repository does not have, from the corpus check table (CORPUS_CHECKS, under
+# dev/stream/, which the cut removes), since pack.cluster_checks reads the table here and the public repository has no
 # table.  A tree with the packer and no table refuses, as a release whose sweep summary could name no standing check
 # for any unit it leaves out.  No gate hashes any of the three, and keys.NOT_THE_CHECKER leaves each out of
 # keys.checker, so the release's tools/oft hashes as this repository's does, no unit's key moves, and pack.py itself
@@ -452,8 +430,22 @@ LINT_EXCEPTIONS = os.path.join("tools", "oft", "lint-exceptions.yaml")
 PACK = os.path.join("tools", "oft", "pack.py")
 SWEEP_TIMES = os.path.join("tools", "oft", "templates", "sweep-times.tsv")
 PROOF_TIMES = os.path.join("tools", "oft", "proof-times.tsv")
-FARM_CHECKS = os.path.join("tools", "oft", "templates", "farm-checks.tsv")
-CORPUS_CHECKS = os.path.join("dev", "stream", "data", "corpus-checks.tsv")
+CLUSTER_CHECKS = os.path.join("tools", "oft", "templates", "cluster-checks.tsv")
+# The paths at or under an entry of INTERNAL that the cut reads to write a file of K, the release: CORPUS_CHECKS, from
+# which cut_pack_data writes CLUSTER_CHECKS, and tools/publish/public-before-hold.tsv (disclosure.PUBLIC_BEFORE_HOLD),
+# whose unit rows name the fuzz targets of a project held whole that a public release carried before the hold.  When a
+# project is held whole, disclosure.needles reads that record and makes no needle of a fuzz target that a unit row names
+# (one with facts that private_harnesses does not hold), so the key removed_by_cut of K's tools/oft/lint-exceptions.yaml
+# lists such a fuzz target when the cut removes its whole proofs folder; with no row, the needles hold its name and the
+# key leaves it out (removed_by_cut; overlay_oft's removed_names reads the same rows for a platform tree's value of the
+# key).  The cut removes each of them, and yet a change of one alone can change K, so the release checks' plan compares
+# the two checks cuts for it (tools/publish/release_checks.py reaches_k).  The plan reads this list from this file's
+# syntax tree, as text, never importing it, as the one assignment of a literal tuple of strings, as it reads INTERNAL.
+# A path there that the cut reads only to decide whether it stops (approvals.yaml among them) writes no file of K and is
+# not listed; pr.yml's name scan step lists every path there that the cut reads, in a CUT_INPUTS of its own
+# (.github/scripts/pr/lint-binscan.sh).  CORPUS_CHECKS is read from this list, so the two cannot drift apart.
+CUT_INPUTS = ("dev/stream/data/corpus-checks.tsv", "tools/publish/public-before-hold.tsv")
+CORPUS_CHECKS = os.path.join(*CUT_INPUTS[0].split("/"))
 
 
 def _rows_kept(tree, rel, columns, keep, gone):
@@ -473,8 +465,8 @@ def _rows_kept(tree, rel, columns, keep, gone):
 
 def cut_pack_data(tree, keep):
     """({path: text}, the units dropped): the packer's data files as the release has them, for `keep`, the units the cut
-    carries.  FARM_CHECKS always: one row for each unit of `keep` with a `pass` row in the tree's corpus check table
-    (pack.corpus_farm_checks: the last one), sorted by unit.  SWEEP_TIMES and PROOF_TIMES each when it changes: every
+    carries.  CLUSTER_CHECKS always: one row for each unit of `keep` with a `pass` row in the tree's corpus check table
+    (pack.corpus_cluster_checks: the last one), sorted by unit.  SWEEP_TIMES and PROOF_TIMES each when it changes: every
     line as written but the rows of the units not in `keep`.  The units dropped are those not in `keep` that have a
     reading, a size or a `pass` row.  The cut stops here rather than ship rows nobody filtered on a tree with no corpus
     check table, a table the packer cannot read, and a sweep-times file or a sizing table that is not there or that the
@@ -484,14 +476,14 @@ def cut_pack_data(tree, keep):
         return None
     if not os.path.isfile(tree.path(CORPUS_CHECKS)):
         raise ValueError("%s: no corpus check table, which the release's %s is written from"
-                         % (CORPUS_CHECKS, FARM_CHECKS))
-    farm, gone = [], set()
-    for row in pack.corpus_farm_checks(tree.path(CORPUS_CHECKS)):
+                         % (CORPUS_CHECKS, CLUSTER_CHECKS))
+    kept, gone = [], set()
+    for row in pack.corpus_cluster_checks(tree.path(CORPUS_CHECKS)):
         if row[0] in keep:
-            farm.append(row)
+            kept.append(row)
         else:
             gone.add(row[0])
-    writes = {FARM_CHECKS: pack.farm_checks_text(farm)}
+    writes = {CLUSTER_CHECKS: pack.cluster_checks_text(kept)}
     pack.sweep(pack.read_sweep_times(tree.path(SWEEP_TIMES)))
     readings = _rows_kept(tree, SWEEP_TIMES, pack.SWEEP_TIMES_COLUMNS, keep, gone)
     sizes = _rows_kept(tree, PROOF_TIMES, pack.TABLE_COLUMNS, keep, gone)
@@ -686,8 +678,8 @@ def github_marker_lines(tree):
     that strip_internal_blocks reads as a marker and that is a comment and nothing else.  Every regular file is read,
     whether the release keeps it or removes it (INTERNAL): the rule is where the file is.  A file is read as bytes,
     decoded as UTF-8 with surrogateescape, as cut_marked_blocks reads, and split at every line break that
-    str.splitlines knows.  A symbolic link is not read (checkout_links has refused each outside what the cut removes
-    whole)."""
+    str.splitlines knows.  A symbolic link is not read (checkout_links has refused each link under GITHUB, where the
+    cut removes no directory whole)."""
     top = tree.path(GITHUB)
     if not os.path.isdir(top) or os.path.islink(top):
         return []
@@ -813,14 +805,28 @@ def _cut_entry(e, goes):
     return None
 
 
-def cut_lint_exceptions(tree, cut):
-    """(text, dropped entries): tools/oft/lint-exceptions.yaml without each entry for a file the cut removes
-    (_cut_entry), in either layout (lint matches an entry through layout.canonical), which the
-    release does not carry (an entry left for it would be unused, and a finding in the public tree), and which may
-    name what is held back, and without every licence-pending entry.  Every line above the `exceptions` key (the
-    leading comment, the schema) is kept as
-    written; the list, and anything after it, is written again in the canonical form, so a comment among the entries
-    is not kept (an entry's why belongs in its reason).  None when no entry is dropped."""
+def removed_by_cut(units, held, needles):
+    """The value of the key lint.REMOVED_KEY that the cut writes into lint-exceptions.yaml: each fuzz target of units
+    (`<project>/<harness>`, each one whose whole proofs folder the cut removes), sorted, but a held entry (held.entries)
+    and a name that the cut's disclosure needles hold (disclosure.found, as the search reads the file).
+    disclosure.needles already holds every held entry (needles.held), so the clause on held.entries is a second guard
+    that changes no list today.  A line of the file that named such a fuzz target would stop the cut, and
+    tools/publish/verify refuses a line that names a held entry.  The lint of a cut tree does not refuse a path in a
+    fuzz target that the key names (lint.read_removed)."""
+    return sorted(u for u in units
+                  if u not in held.entries and not disclosure.found(LINT_EXCEPTIONS, u.encode("utf-8"), needles))
+
+
+def cut_lint_exceptions(tree, cut, removed):
+    """(text, dropped entries, removed) of tools/oft/lint-exceptions.yaml as the release has it.  The release does not
+    carry an entry for a file the cut removes (_cut_entry), in either layout (lint matches an entry through
+    layout.canonical): an entry left for it would be unused, and a finding in the public tree, and it may name what is
+    held back.  It carries no licence-pending entry.  The key lint.REMOVED_KEY holds removed, the fuzz targets whose
+    proofs folder the cut removes (removed_by_cut), and the key is absent when removed is empty.  Every line above the
+    `exceptions` key (the leading comment, the schema) is kept as written.  The list, and anything after it, is written
+    again in the canonical form, the key REMOVED_KEY last.  So a comment among the entries is not kept (an entry's why
+    belongs in its reason).  None when the tree has no such file, or when no entry is dropped and the key does not
+    change."""
     p = tree.path(LINT_EXCEPTIONS)
     if not os.path.isfile(p):
         return None
@@ -834,13 +840,17 @@ def cut_lint_exceptions(tree, cut):
         return _under(path, cut) or _under(layout.canonical(path), moved)
 
     gone = [g for g in (_cut_entry(e, goes) for e in entries) if g is not None]
-    if not gone:
+    absent = object()
+    if not gone and data.get(lint.REMOVED_KEY, absent) == (removed or absent):
         return None
     keys = yaml.compose(text, Loader=yamlio.StrictLoader).value
-    line = next(k.start_mark.line for k, _ in keys if k.value == "exceptions")
+    line = next((k.start_mark.line for k, _ in keys if k.value == "exceptions"), len(text.splitlines()))
     rest = {k.value: data[k.value] for k, _ in keys if k.start_mark.line >= line}
     rest["exceptions"] = [e for e in entries if _cut_entry(e, goes) is None]
-    return "".join(text.splitlines(True)[:line]) + yamlio.dump(rest), gone
+    rest.pop(lint.REMOVED_KEY, None)
+    if removed:
+        rest[lint.REMOVED_KEY] = removed
+    return "".join(text.splitlines(True)[:line]) + yamlio.dump(rest), gone, removed
 
 
 def _public_release(tree, public):
@@ -978,91 +988,17 @@ def _cut_flow_pairs(lines, node, keys):
         lines[n] = lines[n][:a] + lines[n][b:]
 
 
-# --publish-archives-with-held ENTRY, repeatable: ENTRY is a held fuzz target <project>/<harness> whose folder a
-# published -bin archive of its project carries.  oft fetch refuses a member of an archive that no entry of project.yaml
-# names.  So the cut writes archives_with_held_entry in place of the entry of each such fuzz target.  The option is
-# temporary: Dispatch issue OSSV-858 removes it when the hold ends.  Each part of it has archives_with_held in its name.
-ARCHIVES_WITH_HELD = "--publish-archives-with-held"
-
-
-def archives_with_held_problems(tree, hold, values):
-    """Why the cut cannot write archives_with_held_entry for each of values (ARCHIVES_WITH_HELD), [] when it can.  A
-    value must be a held fuzz target (hold.entries) of a project that is not held whole, because the page of such a
-    project lists no fuzz target.  Its project's harnesses must have its entry, because the cut replaces that entry."""
-    out = []
-    for value in sorted(set(values)):
-        project, _, harness = value.partition("/")
-        if value not in hold.entries:
-            why = "no held fuzz target of its project (a name of its private_harnesses)"
-        elif project in hold.whole:
-            why = "its project is held whole, so the release lists no fuzz target of it"
-        elif not any(isinstance(e, dict) and e.get("name") == harness for e in tree.projects[project].entries()):
-            why = ("projects/%s/project.yaml has no entry of it in harnesses, so the cut has no entry to replace"
-                   % project)
-        else:
-            continue
-        out.append("%s %s: %s" % (ARCHIVES_WITH_HELD, value, why))
-    return out
-
-
-def archives_with_held_entry(entry):
-    """The entry that the cut writes in place of entry, the harnesses entry of a fuzz target that ARCHIVES_WITH_HELD
-    names: its name, status not-included, its origin when it has one, and reason held, in this order, as public zlib's
-    api-driver entry has them.  The origin stays because the rules read an entry with no origin as one of OSS-Fuzz."""
-    out = {"name": entry["name"], "status": "not-included"}
-    if "origin" in entry:
-        out["origin"] = entry["origin"]
-    out["reason"] = "held"
-    return out
-
-
-def archives_with_held_entries(entries, names, archives_with_held):
-    """entries, the harnesses of a project.yaml, as the cut's facts have them: without the entry of each held fuzz
-    target of names, as facts.cut removes it, but with archives_with_held_entry of each fuzz target of
-    archives_with_held (ARCHIVES_WITH_HELD) where its entry stood."""
-    out = []
-    for e in entries:
-        if not (isinstance(e, dict) and e.get("name") in names):
-            out.append(e)
-        elif e["name"] in archives_with_held:
-            out.append(archives_with_held_entry(e))
-    return out
-
-
-def archives_with_held_lines(lines, item):
-    """The lines of archives_with_held_entry that the cut writes in place of item, an entry of a block list harnesses
-    (ARCHIVES_WITH_HELD).  The first line has the dash and the blanks of item, and each other line has as many blanks.
-    Each line has the line end of the first line of item.  The name and the origin keep their text as written.
-    ValueError when item does not start on the line of its dash, or its name or origin is not one scalar on one line."""
-    line = lines[item.start_mark.line]
-    lead = line[:item.start_mark.column]
-    if not re.fullmatch(r" *- +", lead):
-        raise ValueError("an entry of harnesses that the cut keeps as held does not start on the line of its dash")
-    end = line[len(line.rstrip("\r\n")):] or "\n"
-    written = {}
-    for key in ("name", "origin"):
-        node = yamlio.mapping_value(item, key)
-        if node is None:
-            continue
-        if not isinstance(node, yaml.ScalarNode) or node.start_mark.line != node.end_mark.line:
-            raise ValueError("the %s of a held entry is not one scalar on one line" % key)
-        written[key] = lines[node.start_mark.line][node.start_mark.column:node.end_mark.column]
-    return "".join("%s%s: %s%s" % (lead if i == 0 else " " * len(lead), k, v, end)
-                   for i, (k, v) in enumerate(archives_with_held_entry(written).items()))
-
-
-def cut_project_yaml(text, names, port_none, flags, archives_with_held=()):
+def cut_project_yaml(text, names, port_none, flags):
     """The text of a projects/<p>/project.yaml that the release keeps, as the cut edits it line by line (through the
     line marks of yamlio.compose): without the entry of each held fuzz target of names in `harnesses`, with the comment
-    lines directly above it, and archives_with_held_lines where the entry of each of archives_with_held stood
-    (ARCHIVES_WITH_HELD); without the field private_harnesses, with the comment lines directly above it, the comment
-    lines indented under it and the comments on its lines; without each flag of `withheld` in flags (cut_withheld), with
-    the comment lines directly above it, and without the whole key, as the field goes, when every flag of it goes (in a
-    flow mapping on one line, a flag goes with a comma beside it); and, with port_none, with build.oss_verify.repository
-    `none` (schema.NO_PORT_REPOSITORY).  Every other byte stays, the semantics and images blocks of a project that names
-    its own model among them (OSSV-798).  ValueError when the text is not one YAML mapping, its `withheld` is not a
-    mapping or is a flow mapping over more than one line that keeps a flag, the port repository is not one scalar on one
-    line, or archives_with_held_lines cannot write an entry.  The caller compares the result with the cut's facts."""
+    lines directly above it; without the field private_harnesses, with the comment lines directly above it, the
+    comment lines indented under it and the comments on its lines; without each flag of `withheld` in flags
+    (cut_withheld), with the comment lines directly above it, and without the whole key, as the field goes, when every
+    flag of it goes (in a flow mapping on one line, a flag goes with a comma beside it); and, with port_none, with
+    build.oss_verify.repository `none` (schema.NO_PORT_REPOSITORY).  Every other byte stays, the semantics and images
+    blocks of a project that names its own model among them (OSSV-798).  ValueError when the text is not one YAML
+    mapping, its `withheld` is not a mapping or is a flow mapping over more than one line that keeps a flag, or the
+    port repository is not one scalar on one line.  The caller compares the result with the cut's facts."""
     root = yamlio.compose(text)
     if not isinstance(root, yaml.MappingNode):
         raise ValueError("it is not one YAML mapping")
@@ -1078,9 +1014,6 @@ def cut_project_yaml(text, names, port_none, flags, archives_with_held=()):
                 if isinstance(name, yaml.ScalarNode) and name.value in names:
                     floor = _last_line(v.value[j - 1]) + 1 if j else k.start_mark.line + 1
                     gone.update(range(_comments_above(lines, item.start_mark.line, floor), _last_line(item) + 1))
-                    if name.value in archives_with_held:   # ARCHIVES_WITH_HELD: its entry stays, as held
-                        lines[item.start_mark.line] = archives_with_held_lines(lines, item)
-                        gone.discard(item.start_mark.line)
         elif k.value == "withheld" and flags:
             if not isinstance(v, yaml.MappingNode):
                 raise ValueError("withheld is not a mapping")
@@ -1370,17 +1303,15 @@ PATHS_STOP = "oft release-tree: %d path(s) that are not plain directories or exp
 
 
 class Plan(collections.namedtuple("Plan", "kept removed partial refuting dropped files findings writes exceptions "
-                                          "archives_with_held_texts archives_with_held_unlisted public public_folders "
-                                          "stop",
-                                  defaults=(None,) * 14)):
+                                          "public public_folders stop",
+                                  defaults=(None,) * 12)):
     """What the cut does to a checkout (plan).  kept, removed and partial as _plan gives them, and refuting, each proof
     that its refutation alone leaves out; dropped, what the release leaves out of each project; files, the entries of
     INTERNAL the checkout has; findings, every finding's place (_findings); writes, {path: text} of each file the cut
-    writes; exceptions, cut_lint_exceptions's answer; archives_with_held_texts and archives_with_held_unlisted,
-    ARCHIVES_WITH_HELD's (run reads them); public, the facts as the release has them; public_folders, the folder
-    projects/<p>/<h> of each fuzz target <p>/<h> of --kept-public (plan's kept_public), which holds public main's bytes.
-    stop is None, or where the cut stops before its search, as (the lines run prints after `error: `, the line it
-    prints last): then the plan stopped there too, and holds nothing else."""
+    writes; exceptions, cut_lint_exceptions's answer; public, the facts as the release has them; public_folders, the
+    folder projects/<p>/<h> of each fuzz target <p>/<h> of --kept-public (plan's kept_public), which holds public
+    main's bytes.  stop is None, or where the cut stops before its search, as (the lines run prints after `error: `,
+    the line it prints last): then the plan stopped there too, and holds nothing else."""
 
     @property
     def skip(self):
@@ -1390,20 +1321,22 @@ class Plan(collections.namedtuple("Plan", "kept removed partial refuting dropped
         return self.removed + self.dropped + self.files + list(self.writes) + self.findings + self.public_folders
 
 
-def plan(tree, held, archives_with_held=(), whole=True, kept_public=()):
+def plan(tree, held, whole=True, kept_public=(), needles=None):
     """The Plan of the cut of tree, whose facts are loaded and checked with no error, for held (facts.hold of tree).
     Once the paths of the checkout are plain (stray, tracked_ignored), it loads the facts a second time, as public, and
-    turns them into the facts the release has (facts.cut, release.yaml's counts, and the entry archives_with_held_entry
-    of each value of archives_with_held, ARCHIVES_WITH_HELD), and checks them, as the cut does.  It changes no file and
-    says nothing, and it stops where the cut stops, before any later step: run says why (Plan.stop), and else cuts by
-    the plan.  lint's rule `held` reads each file a change touches as the search reads it, by the plan too
-    (lint.check_held), so the two read the same files, with the same texts.  Unless whole, it skips two checks that
-    decide neither which files the release keeps nor what it reads in them: the files git tracks at an ignored path
-    (tracked_ignored, which asks git) and the rules over the release's facts (rules.check of public); lint's rule
-    passes whole=False.  It refuses no model that a published project.yaml or harness.yaml names: each published unit
-    names its own (OSSV-798).  kept_public: the fuzz targets <project>/<harness> of --kept-public, which run has
-    checked: _plan leaves the folder of each whole, and the search reads nothing there (Plan.public_folders); lint's
-    rule passes none."""
+    turns them into the facts the release has (facts.cut and release.yaml's counts), and checks them, as the cut does.
+    It changes no file and says nothing, and it stops where the cut stops, before any later step: run says why
+    (Plan.stop), and else cuts by the plan.  lint's rule `held` reads each file a change touches as the search reads
+    it, by the plan too (lint.check_held), so the two read the same files, with the same texts.  Unless whole, it
+    skips two checks that decide neither which files the release keeps nor what it reads in them: the files git
+    tracks at an ignored path (tracked_ignored, which asks git) and the rules over the release's facts (rules.check of
+    public); lint's rule passes whole=False.  It refuses no model that a published project.yaml or harness.yaml
+    names: each published unit names its own (OSSV-798).  kept_public: the fuzz targets <project>/<harness> of
+    --kept-public, which run has checked: _plan leaves the folder of each whole, and the search reads nothing there
+    (Plan.public_folders); lint's rule passes none.  needles: the cut's disclosure needles (disclosure.needles of tree
+    and held), which removed_by_cut reads.  With None, as .github/scripts/pr/lint-binscan.sh calls it, the plan makes
+    them itself when a fuzz target loses its whole proofs folder.  Where a holding finding's evidence cannot be read
+    within its cap, the plan then stops, in the words of run."""
     held_ids, held_units = held.ids, held.entries
     # a proof ships when nothing holds it back (its fuzz target is not one of private_harnesses, its project is not held
     # whole, its statement is not held back) and it does not refute: a release carries no Refutation.v
@@ -1437,17 +1370,6 @@ def plan(tree, held, archives_with_held=(), whole=True, kept_public=()):
     # the build records the release keeps: each of the cut's facts, and each that _plan keeps for a fuzz target with no
     # proof, which facts.cut leaves out; each gets the edits for the held fuzz targets below
     records = {k: r for k, r in tree.records_at.items() if not _under(r, removed)}
-    # ARCHIVES_WITH_HELD: project -> the names of its held fuzz targets that the option gives.  The cut's facts have
-    # archives_with_held_entry of each, where the line edit below writes it, so the rules check the entry.
-    # archives_with_held_unlisted keeps the harnesses of facts.cut, without these entries, for the search.
-    archives_with_held_names, archives_with_held_unlisted = {}, {}
-    for value in archives_with_held:
-        p, h = value.split("/")
-        archives_with_held_names.setdefault(p, set()).add(h)
-        archives_with_held_unlisted[p] = public.projects[p].data["harnesses"]
-    for p, hs in archives_with_held_names.items():
-        public.projects[p].data["harnesses"] = archives_with_held_entries(tree.projects[p].entries(),
-                                                                          held.harnesses[p], hs)
     # the one removal path: what a release leaves out of each project
     dropped = [os.path.join("projects", p) for p in hidden if p not in held_page]
     dropped += [os.path.join("projects", p, x) for p in held_page
@@ -1500,7 +1422,6 @@ def plan(tree, held, archives_with_held=(), whole=True, kept_public=()):
                    for unit in {sid.rsplit("/", 1)[0] for sid in held_ids} for p, h in [unit.split("/")]})
     if release_yaml is not None:
         writes["release.yaml"] = yamlio.dump(release_yaml)
-    archives_with_held_texts = {}   # ARCHIVES_WITH_HELD: project.yaml without archives_with_held_entry, for the search
     # the files a held fuzz target, the field private_harnesses or a withheld flag the cut drops changes, edited line by
     # line so that every other byte stays: the project.yaml of each project that publishes; where the project's port is
     # the port's internal copy, the build record of each of its fuzz targets that the release keeps (port.repository
@@ -1515,9 +1436,6 @@ def plan(tree, held, archives_with_held=(), whole=True, kept_public=()):
         try:
             raw, flags = facts.read_raw(tree.path(rel)), withheld_flags.get(n, ())
             text = cut_project_yaml(raw, names, internal, flags)
-            if n in archives_with_held_names:   # ARCHIVES_WITH_HELD: the search reads the text without the entries
-                archives_with_held_texts[rel] = text
-                text = cut_project_yaml(raw, names, internal, flags, archives_with_held_names[n])
             if yamlio.load(text, rel) != public.projects[n].data:
                 raise ValueError("the edit gives other facts than the cut of the facts")
             writes[rel] = text
@@ -1535,12 +1453,24 @@ def plan(tree, held, archives_with_held=(), whole=True, kept_public=()):
     if cut_problems:
         return Plan(stop=(cut_problems, "oft release-tree: %d file(s) that the cut cannot edit line by line for a held "
                                         "fuzz target or a withheld flag; nothing changed" % len(cut_problems)))
-    # the rewritten lint-exceptions.yaml ships, so the search reads its text as the release will have it
-    exceptions = cut_lint_exceptions(tree, removed + dropped + files + findings)
+    # the rewritten lint-exceptions.yaml ships, so the search reads its text as the release will have it.  Its key
+    # removed_by_cut lists each fuzz target whose whole proofs folder the cut removes (_plan puts that folder in
+    # removed), but a held entry and a name of the needles (removed_by_cut)
+    whole_folders = set(removed)
+    gone_units = [u for u, kinds in sorted(tree.unit_kinds.items()) if "proofs" in kinds
+                  and layout.proofs_dir(*u.split("/"), tree.unit_layout(u)) in whole_folders]
+    if gone_units and needles is None:
+        try:
+            needles = disclosure.needles(tree, held)
+        except facts.BoundedFileError as e:
+            return Plan(stop=(["a holding finding's evidence cannot be read within its cap: %s" % e],
+                              "oft release-tree: the evidence to search for is unreadable; nothing changed"))
+    exceptions = cut_lint_exceptions(tree, removed + dropped + files + findings,
+                                     removed_by_cut(gone_units, held, needles))
     if exceptions is not None:
         writes[LINT_EXCEPTIONS] = exceptions[0]
     # the packer's data files, the build cluster's readings and failure_handlers.tsv name one unit a row, so the cut
-    # writes them for the units it carries, the farm checks from the corpus check table, before the search reads
+    # writes them for the units it carries, the build-cluster checks from the corpus check table, before the search reads
     # them: a row for a held project's fuzz target names what the hold withholds
     carried = {"%s/%s" % (h.project.name, h.name) for h in public.harnesses()}
     withheld = {"%s/%s" % (h.project.name, h.name) for h in tree.harnesses()} - carried
@@ -1584,17 +1514,18 @@ def plan(tree, held, archives_with_held=(), whole=True, kept_public=()):
                                     "the cut removes; nothing changed"))
     if gitignore is not None:
         writes[GITIGNORE] = gitignore
-    return Plan(kept, removed, partial, refuting, dropped, files, findings, writes, exceptions,
-                archives_with_held_texts, archives_with_held_unlisted, public, public_folders)
+    return Plan(kept, removed, partial, refuting, dropped, files, findings, writes, exceptions, public,
+                public_folders)
 
 
-def run(root, out=sys.stdout, kept_public=(), archives_with_held=()):
+def run(root, out=sys.stdout, kept_public=(), public_tree=None):
     """The cut of the checkout at ROOT, in place.  KEPT_PUBLIC: the fuzz targets <project>/<harness> of --kept-public,
     whose folder projects/<project>/<harness> holds public main's bytes: the plan of the proofs folders (_plan) leaves
     it whole, and the disclosure search and the check of the generated files (check_generated) do not read it.  A value
     of another shape, or that names a project's own folder (layout.NOT_A_HARNESS), is refused before the checkout is
     read, and one that names no fuzz target of the checkout's facts (no projects/<project>/<harness>/harness.yaml) once
-    they are loaded, before any change."""
+    they are loaded, before any change.  PUBLIC_TREE: --public-tree (public main's head H), or None.  When it is given,
+    the disclosure search reads no file whose blob H holds at the same path (public_same)."""
     odd = [u for u in kept_public if not (u.count("/") == 1 and PROJECT_NAME.fullmatch(u.split("/")[0])
                                           and HARNESS_NAME.fullmatch(u.split("/")[1])
                                           and u.split("/")[1] not in layout.NOT_A_HARNESS)]
@@ -1638,17 +1569,18 @@ def run(root, out=sys.stdout, kept_public=(), archives_with_held=()):
         print("oft release-tree: the held fuzz targets of %s are not those of the private_harnesses fields; nothing "
               "changed" % generate.PRIVATE_HARNESSES, file=out)
         return 1
-    archives_with_held_refused = archives_with_held_problems(tree, held, archives_with_held)
-    if archives_with_held_refused:
-        for p in archives_with_held_refused:
-            print("error: " + p, file=out)
-        print("oft release-tree: %d value(s) of %s name no fuzz target that the cut can list as held; nothing changed"
-              % (len(archives_with_held_refused), ARCHIVES_WITH_HELD), file=out)
-        return 1
     held_ids, held_units = held.ids, held.entries
+    # the needles of the search, before the plan: the plan's lint-exceptions.yaml lists no fuzz target whose name is
+    # one of them (removed_by_cut)
+    try:
+        needles = disclosure.needles(tree, held)
+    except facts.BoundedFileError as e:
+        print("error: a holding finding's evidence cannot be read within its cap: %s" % e, file=out)
+        print("oft release-tree: the evidence to search for is unreadable; nothing changed", file=out)
+        return 1
     # what the release keeps and writes, and the facts as it will have them, checked before the first change: plan
     # stops where the cut stops
-    cut = plan(tree, held, archives_with_held, kept_public=kept_public)
+    cut = plan(tree, held, kept_public=kept_public, needles=needles)
     if cut.stop is not None:
         errors, last = cut.stop
         for e in errors:
@@ -1658,24 +1590,23 @@ def run(root, out=sys.stdout, kept_public=(), archives_with_held=()):
     kept, removed, partial, refuting = cut.kept, cut.removed, cut.partial, cut.refuting
     dropped, files, findings, writes, exceptions = cut.dropped, cut.files, cut.findings, cut.writes, cut.exceptions
     public = cut.public
-    # ARCHIVES_WITH_HELD: from here on, the facts are those of facts.cut, without archives_with_held_entry, which names
-    # its held fuzz target on purpose.  So the search reads the render of each other fact.  The render gives the same
-    # paths, and the final render reads project.yaml as the cut writes it.
-    for p, unlisted in cut.archives_with_held_unlisted.items():
-        public.projects[p].data["harnesses"] = unlisted
     # an internal path the render gives (tools/publish/private-harnesses.txt, which names each held fuzz target) is no
     # file of the release: the cut removes tools/publish/ whole, so it neither searches nor keeps one
     rendered = {rel: text for rel, text in generate.render_all(public).items() if not paths.is_internal(rel)}
-    try:
-        needles = disclosure.needles(tree, held)
-    except facts.BoundedFileError as e:
-        print("error: a holding finding's evidence cannot be read within its cap: %s" % e, file=out)
-        print("oft release-tree: the evidence to search for is unreadable; nothing changed", file=out)
-        return 1
     # a folder of KEPT_PUBLIC is not searched, neither its files on disk (cut.skip) nor what the cut renders or writes
-    # there: it holds public main's bytes, which the platform release's cut puts back after its last render
-    named = disclosure.search(root, needles, cut.skip,
-                              {rel: text for rel, text in {**rendered, **writes, **cut.archives_with_held_texts}.items()
+    # there: it holds public main's bytes, which the platform release's cut puts back after its last render.  With
+    # PUBLIC_TREE, no file on disk whose blob H holds at the same path is searched either: its bytes are public already
+    # (OSSV-1079's rule R1).  Each render and write is searched as without it
+    skip = cut.skip
+    if public_tree is not None:
+        try:
+            skip = skip + sorted(public_same(root, public_tree))
+        except ValueError as e:
+            print("error: --public-tree %s: %s" % (public_tree, e), file=out)
+            print("oft release-tree: the files that public main's head holds are not known; nothing changed", file=out)
+            return 1
+    named = disclosure.search(root, needles, skip,
+                              {rel: text for rel, text in {**rendered, **writes}.items()
                                if not _under(rel, cut.public_folders)})
     if named:
         for rel, label in named:
@@ -1700,8 +1631,15 @@ def run(root, out=sys.stdout, kept_public=(), archives_with_held=()):
         with open(tree.path(rel), "w", encoding="utf-8") as f:
             f.write(text)
         if rel == LINT_EXCEPTIONS:
-            print("rewrote %s without the exception(s) for %s, which the release does not carry"
-                  % (LINT_EXCEPTIONS, ", ".join(exceptions[1])), file=out)
+            if exceptions[1]:
+                print("rewrote %s without the exception(s) for %s, which the release does not carry"
+                      % (LINT_EXCEPTIONS, ", ".join(exceptions[1])), file=out)
+            if exceptions[2]:
+                print("listed in %s, under %s, the fuzz target(s) whose proofs folder the cut removes: %s"
+                      % (LINT_EXCEPTIONS, lint.REMOVED_KEY, ", ".join(exceptions[2])), file=out)
+            elif not exceptions[1]:
+                print("rewrote %s without its key %s: the cut removes no fuzz target that the key may name"
+                      % (LINT_EXCEPTIONS, lint.REMOVED_KEY), file=out)
         elif rel == GITIGNORE:
             print("rewrote %s without the block of the shared generated files (%d lines), which the release commits"
                   % (GITIGNORE, 1 + len(SHARED_IGNORES)), file=out)
@@ -1737,9 +1675,6 @@ def run(root, out=sys.stdout, kept_public=(), archives_with_held=()):
         print("held back by an open finding: %s" % sid, file=out)
     for unit in sorted(held_units):
         print("held back by private_harnesses: %s" % unit, file=out)
-    for value in sorted(set(archives_with_held)):
-        print("listed as held in its project.yaml, as a published archive of its project carries its folder (%s): %s"
-              % (ARCHIVES_WITH_HELD, value), file=out)
     for sid in refuting:
         print("held back as a refutation: %s" % sid, file=out)
     for unit in partial:

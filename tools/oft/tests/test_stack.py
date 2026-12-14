@@ -1,4 +1,4 @@
-"""oft check's stack (OSSV-162 T4).  The rule is the CI/CD lead's (2026-11-01 06:57Z, and its answer of 08:36Z to the
+"""oft check's stack (OSSV-162 T4).  The rule is of 2026-11-01 06:57Z (with the answer of 08:36Z to the
 plan's item (h)) and the stream lead's (07:16Z): the soft limit becomes min(hard, STACK_NEEDED), an unlimited hard limit
 counted as infinite; no hard limit is refused; the stack a process gets is measured and printed, with the runtime the
 gate's test names; and a step that runs out of stack fails as "stack exhausted", apart from a proof that does not

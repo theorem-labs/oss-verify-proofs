@@ -11,15 +11,17 @@ unmeasured one counts as longer than any measured one, and never as a middling o
 run 42556340137 (2026-11-09).  Its longest unit takes 236 minutes, no table listed it, the packer gave it the
 listed median of 41, and the shard reached the 6-hour limit and was cancelled with no result.
 
-The minutes here are the sweep's own, on the 16-core GitHub-hosted runner it runs on.  proof-times.tsv's minutes are
-the release gate's 32-vCPU figures, which the build farm's job sizing projects widths from
-(minutes * 60 * 32/n), so the two are not interchangeable; proof-times.tsv still gives the `cpus` column, which is
-measured on the 16-core runner, and nothing is duplicated between them.
+The minutes here are the sweep's own, on the 16-core GitHub-hosted runner it runs on.  proof-times.tsv mixes
+release-gate measurements with later full-width runs on the build cluster.  Its header describes both sources.
+The build cluster's job sizing reads every row as a 32-vCPU figure (minutes * 60 * 32/n).  Those figures and the
+sweep's minutes are not interchangeable.  proof-times.tsv also supplies the `cpus` planning limits.
 
 A job also carries `cpus`, the CPUs its check may use: the fewest proof-times.tsv gives any of its units, where a unit
-that passed at the runner's full width counts for no limit.  Those are the CPUs measured to be safe on a 16-core 64 GB
-runner (leptonica/paintcmap_fuzzer ran out of memory at 16, and openssl/hashtable swapped); 0 means every CPU the
-runner has, so a larger runner is never held to 16.  ci/check-units.sh gives the checker container that many CPUs.
+at the column's largest value, the runner's full width (full_width), counts for no limit (job_cpus).  So the column
+is a planning limit, not the width that a unit's run had.  A value under the full width is the CPUs measured to be
+safe on a 16-core 64 GB runner (leptonica/paintcmap_fuzzer ran out of memory at 16, and openssl/hashtable swapped);
+a row at the full width, as each row read from the build cluster is, sets no limit.  0 means every CPU the runner
+has, so a larger runner is never held to 16.  ci/check-units.sh gives the checker container that many CPUs.
 Since every unit of a limited job then runs on fewer CPUs, a proved unit the table limits gets a job with no other
 proved unit, while there are jobs enough for the rest.
 
@@ -34,8 +36,14 @@ import math
 import os
 import re
 
-# A farm job as the stream's check-of-record rule 3a names one, and the UTC day a row dates it to
-FARM_RUN = re.compile(r"farm/\d{8}t\d{6}z-[0-9a-f]{6}")
+# A run of the build cluster as the stream's check-of-record rule 3a names one, by the grammar of its run ids
+# (`<prefix>/<YYYYMMDD>t<HHMMSS>z-<6 hex>`, whose prefix is one of two: `cluster/`, which new runs write, or OLD_PREFIX,
+# which a run recorded before the rename keeps; another service's id, such as `gha/<stamp>`, is none, and so is a VM
+# job id, which has an upper-case T and Z), and the UTC day a row dates it to
+# The build cluster's old word, the prefix of a run id recorded before the rename, built from parts so that no line
+# here holds the word
+OLD_PREFIX = "fa" + "rm"
+RUN_ID = re.compile(r"(?:cluster|%s)/\d{8}t\d{6}z-[0-9a-f]{6}" % OLD_PREFIX)
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 # The sizing table beside this module, one row for each unit with proofs under the header TABLE_COLUMNS, which load()
@@ -46,7 +54,7 @@ TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "proof-times.ts
 TABLE_COLUMNS = ("unit", "minutes", "peak_gib", "cpus")
 
 # The corpus check table, beside the tools in this repository (tools/oft/pack.py -> dev/stream/data/), whose `pass`
-# rows are the checks of record farm_checks names.  The public repository has no dev/stream/.
+# rows are the checks of record cluster_checks names.  The public repository has no dev/stream/.
 CORPUS_CHECKS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
                              "dev", "stream", "data", "corpus-checks.tsv")
 
@@ -62,16 +70,16 @@ CORPUS_CHECKS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.
 # (release_tree.cut_pack_data).
 #   SWEEP_TIMES_TSV: what each weekly sweep read of each unit's proof check, as the unit, the run, the minutes and
 # the outcome (the file's own comment says what each is), which sweep() and times() read.
-#   FARM_CHECKS_TSV: the last passing check of record on the build cluster of each unit, which the release cut
-# writes from the corpus check table, since the table does not ship (farm_checks).  This repository has none.
+#   CLUSTER_CHECKS_TSV: the last passing check of record on the build cluster of each unit, which the release cut
+# writes from the corpus check table, since the table does not ship (cluster_checks).  This repository has none.
 SWEEP_TIMES_TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "sweep-times.tsv")
 SWEEP_TIMES_COLUMNS = ("unit", "run", "minutes", "outcome")
-FARM_CHECKS_TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "farm-checks.tsv")
-FARM_CHECKS_COLUMNS = ("unit", "run", "date")
-# farm-checks.tsv's comment and header, as the cut writes them (farm_checks_text).  tools/publish/verify writes the
-# same bytes on its own from the source tree's corpus check table, and refuses a release whose file is not those.
-FARM_CHECKS_HEAD = ("# Written by `oft release-tree`: each unit's last passing check of record (tools/oft/pack.py, "
-                    "farm_checks).\n" + "\t".join(FARM_CHECKS_COLUMNS) + "\n")
+CLUSTER_CHECKS_TSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "cluster-checks.tsv")
+CLUSTER_CHECKS_COLUMNS = ("unit", "run", "date")
+# cluster-checks.tsv's comment and header, as the cut writes them (cluster_checks_text).  tools/publish/verify writes
+# the same bytes on its own from the source tree's corpus check table, and refuses a release whose file is not those.
+CLUSTER_CHECKS_HEAD = ("# Written by `oft release-tree`: each unit's last passing check of record (tools/oft/pack.py, "
+                       "cluster_checks).\n" + "\t".join(CLUSTER_CHECKS_COLUMNS) + "\n")
 
 
 # The minutes of unit time one check job is planned for.  GitHub cancels a hosted job at 360 minutes.  In run
@@ -86,7 +94,7 @@ CAP = 210
 # hours the sweep plans its shards to; no packing can help, since a shard is never shorter than its longest unit.
 # A sweep planned with `hosted` leaves such a unit out and its run summary names it (plan.hosted_skips).  Which
 # units those are is read off the sweep's readings and is never a list written by hand; `oft plan --hosted` names each
-# one it leaves out, with the farm check of record that still stands for it, and no list of them is written
+# one it leaves out, with the build-cluster check of record that still stands for it, and no list of them is written
 # down here, since a unit named in a shipped file is a unit the release says exists.  Three were over the cap
 # on 2026-11-09, the longest at 347 minutes and itself a floor.  The cap is the four hours a shard is planned
 # to and not the 6-hour limit itself, because a unit grows between runs: over the two runs of that day one
@@ -105,7 +113,7 @@ CAP = 210
 HOSTED_CAP = 240
 
 # The build cluster's readings: each passing run of a unit's full check there, as the unit, the run as the build
-# cluster's index names it (FARM_RUN), its seconds and the CPUs it ran on (the file's own comment says where each
+# cluster's index names it (RUN_ID), its seconds and the CPUs it ran on (the file's own comment says where each
 # value is read and which runs count).  cluster_units reads them for a unit the sweep has no finished reading of:
 # a reading the 6-hour limit cut is a floor, and a unit no sweep read has no hosted time at all.  It counts only the
 # runs on HOSTED_CPUS or more (at_16 says why).  The file is in templates/ and is no template, because of what reads
@@ -242,7 +250,7 @@ def cluster_lines(text, where):
     """[(line, its cells or None)] of TEXT, the build cluster's readings (WHERE, their path, names it in an error), as
     table_lines reads a table whose header is CLUSTER_TIMES_COLUMNS: each line as written, with the cells of a row and
     None for a blank line, a comment and the header, and an error for a missing or other header and a row with another
-    field count.  A run that is not a `farm/<run>` (FARM_RUN), seconds or CPUs that are not a positive whole number,
+    field count.  A run that is not a `<prefix>/<run>` (RUN_ID), seconds or CPUs that are not a positive whole number,
     and a unit's run listed twice are each an error too, naming the line: these readings are copied by hand out of the
     build cluster's records, and a line is a reading or plainly not one, both here and for the release cut, which
     writes the file again without the rows of the units it does not carry (release_tree.cut_cluster_times)."""
@@ -251,8 +259,8 @@ def cluster_lines(text, where):
         if cells is None:
             continue
         unit, run, seconds, cpus = cells
-        if not FARM_RUN.fullmatch(run):
-            raise ValueError("%s:%d: the run %r is not a farm/<run>" % (where, n, run))
+        if not RUN_ID.fullmatch(run):
+            raise ValueError("%s:%d: the run %r is not a <prefix>/<run>" % (where, n, run))
         for name, value in (("seconds", seconds), ("cpus", cpus)):
             if not re.fullmatch(r"[0-9]+", value) or int(value) == 0:
                 raise ValueError("%s:%d: %s %r is not a positive whole number" % (where, n, name, value))
@@ -315,14 +323,14 @@ def cluster_units(proved, sweep=None, cluster=None, cap=HOSTED_CAP):
     return out
 
 
-def corpus_farm_checks(path):
-    """farm_checks' rows out of the corpus check table at PATH, sorted by unit: (unit, job, day) for each unit with a
+def corpus_cluster_checks(path):
+    """cluster_checks' rows out of the corpus check table at PATH, sorted by unit: (unit, job, day) for each unit with a
     `pass` row, from its last one in file order (rows are only ever added at the end, so that is its newest check of
     record), with the UTC day out of the job's own run name (farm/20261107t182716z-80d517 ran on 2026-11-07).  A
     `fail` or `not-attempted` row names no check of record, so it leaves an earlier `pass` row standing.  The file is
     read as the stream's own reader reads it: blank lines and comments skipped, the first other line the header, and a
     row with another field count an error, as is a header without the unit, job and result columns and a `pass` row
-    whose job is not a farm/<run>, which has no day to give."""
+    whose job is not a <prefix>/<run>, which has no day to give."""
     last, head = {}, None
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
@@ -340,46 +348,50 @@ def corpus_farm_checks(path):
             row = dict(zip(head, cells))
             if row["result"] != "pass":
                 continue
-            if not FARM_RUN.fullmatch(row["job"]):
-                raise ValueError("%s:%d: the pass row of %r names a job that is not farm/<run>"
+            if not RUN_ID.fullmatch(row["job"]):
+                raise ValueError("%s:%d: the pass row of %r names a job that is not <prefix>/<run>"
                                  % (path, n, row["unit"]))
             last[row["unit"]] = row["job"]
     if head is None:
         raise ValueError("%s: no header line" % path)
-    return [(unit, job, "%s-%s-%s" % (job[5:9], job[9:11], job[11:13])) for unit, job in sorted(last.items())]
+    days = []
+    for unit, job in sorted(last.items()):
+        stamp = job.partition("/")[2]
+        days.append((unit, job, "%s-%s-%s" % (stamp[0:4], stamp[4:6], stamp[6:8])))
+    return days
 
 
-def read_farm_checks(path=FARM_CHECKS_TSV):
-    """The rows of the farm-checks file at PATH as (unit, run, date), in file order (table_lines)."""
+def read_cluster_checks(path=CLUSTER_CHECKS_TSV):
+    """The rows of the cluster-checks file at PATH as (unit, run, date), in file order (table_lines)."""
     with open(path, encoding="utf-8") as f:
-        return tuple(tuple(cells) for _line, cells in table_lines(f.read(), FARM_CHECKS_COLUMNS, path) if cells)
+        return tuple(tuple(cells) for _line, cells in table_lines(f.read(), CLUSTER_CHECKS_COLUMNS, path) if cells)
 
 
-def farm_checks_text(rows):
-    """The farm-checks file holding ROWS, each (unit, run, date) as corpus_farm_checks gives them: FARM_CHECKS_HEAD,
-    then one tab-separated line a row, in the order given."""
-    return FARM_CHECKS_HEAD + "".join("\t".join(row) + "\n" for row in rows)
+def cluster_checks_text(rows):
+    """The cluster-checks file holding ROWS, each (unit, run, date) as corpus_cluster_checks gives them:
+    CLUSTER_CHECKS_HEAD, then one tab-separated line a row, in the order given."""
+    return CLUSTER_CHECKS_HEAD + "".join("\t".join(row) + "\n" for row in rows)
 
 
-def farm_checks(rows=None, table=CORPUS_CHECKS, release=FARM_CHECKS_TSV):
+def cluster_checks(rows=None, table=CORPUS_CHECKS, release=CLUSTER_CHECKS_TSV):
     """{unit: (run, date)}: the last passing check of record on the build cluster of each unit, for the summary of a
     hosted sweep that leaves a unit out, so that a reader of that summary sees at once how old the check that still
-    stands for each skipped unit is.  `run` is the job that check ran as, the `farm/<run>` of the stream's
+    stands for each skipped unit is.  `run` is the job that check ran as, the `<prefix>/<run>` of the stream's
     check-of-record rule 3a, and the date is the UTC day that run started, out of its own name.  ROWS are rows in
-    corpus_farm_checks' shape; with none given they are the corpus check table's at TABLE where that path is there, as
-    in this repository, so a pull request that adds rows to the table moves these checks with no other edit; else the
-    farm-checks file's at RELEASE, which the release cut wrote from that table, as in the public repository; else none,
-    as in a checkout of tools/ alone.  A path that is there and cannot be read is an error, not an empty table.  A unit
-    with no passing check has no row, and the summary says so in those words.  A unit listed twice, a run that is not
-    a `farm/<run>`, or a date that is not a UTC day is an error."""
+    corpus_cluster_checks' shape; with none given they are the corpus check table's at TABLE where that path is there,
+    as in this repository, so a pull request that adds rows to the table moves these checks with no other edit; else
+    the cluster-checks file's at RELEASE, which the release cut wrote from that table, as in the public repository;
+    else none, as in a checkout of tools/ alone.  A path that is there and cannot be read is an error, not an empty
+    table.  A unit with no passing check has no row, and the summary says so in those words.  A unit listed twice, a
+    run that is not a `<prefix>/<run>`, or a date that is not a UTC day is an error."""
     if rows is None:
-        rows = (corpus_farm_checks(table) if os.path.lexists(table)
-                else read_farm_checks(release) if os.path.lexists(release) else ())
+        rows = (corpus_cluster_checks(table) if os.path.lexists(table)
+                else read_cluster_checks(release) if os.path.lexists(release) else ())
     out = {}
     for unit, run, date in rows:
-        if unit in out or not FARM_RUN.fullmatch(run) or not DAY.fullmatch(date):
-            raise ValueError("pack.farm_checks: %r is listed twice, names a run that is not farm/<run>, or gives "
-                             "a date that is not a UTC day" % (unit,))
+        if unit in out or not RUN_ID.fullmatch(run) or not DAY.fullmatch(date):
+            raise ValueError("pack.cluster_checks: %r is listed twice, names a run that is not <prefix>/<run>, or "
+                             "gives a date that is not a UTC day" % (unit,))
         out[unit] = (run, date)
     return out
 

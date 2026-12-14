@@ -1,0 +1,2 @@
+# source: projects/libdiginet/fuzz_transport/proofs/lib/A/TransportAFacts.v, line 3 (the comment goes on after this line) | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E 'made from [a-z0-9_.-]+/[A-Za-z0-9_.+-]+ lib/[^ ]+ \(file sha256' BASE -- 'projects/*/*/proofs/*.v' (first hit with a line number of 10 or less)
+(* Modified by Theorem Labs, 2026-10: made from libdiginet/fuzz_frame lib/A/FrameAFacts.v (file sha256 4bd2511c3bc0;

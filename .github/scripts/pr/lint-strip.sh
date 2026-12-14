@@ -1,3 +1,4 @@
+# The strip check of the lint job: see the comment at its step in .github/workflows/pr.yml.
 set -euo pipefail
 python3 - <<'EOF'
 import collections, functools, hashlib, os, re, subprocess, sys, threading, time

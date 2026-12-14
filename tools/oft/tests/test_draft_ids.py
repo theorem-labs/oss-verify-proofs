@@ -1,9 +1,9 @@
 """pr.yml's check job takes each draft binary only from the artifact that its own fetch-drafts leg uploaded in the same
-run attempt, found by that artifact's id (Dispatch issue OSSV-909, R1).  Each leg prints, for each file it uploaded, a
+run, found by that artifact's id (Dispatch issue OSSV-909, R1).  Each leg prints, for each file it uploaded, a
 line `fetch-drafts artifact name=<name> id=<id> digest=<hex>` (fetch-drafts.yml's last step); pr.yml's draft_ids job
 reads that line from the log of each leg of its own attempt, holds the id to the run's artifacts (that name, that
-digest, not expired) and writes each id with the attempt; and the check job's step draft_files refuses an id of another
-attempt, its download step takes the ids alone, and the step after it moves the one regular file of each name into
+digest, not expired) and writes each id with its logged attempt; and the check job's step draft_files accepts an attempt
+from 1 to this one, its download step takes the ids alone, and the next step moves the one regular file of each name into
 ASSETS.  An artifact that another job of the run uploads under a draft's name gets another id, so it is never taken.
 release-check.yml and publish-gate.yml still call the place-drafts action by name, and that action is main's.
 
@@ -63,7 +63,7 @@ OTHER_ID, OTHER_DIGEST = 14700000001, "e1" * 32
 REAL = os.path.join(DATA, "run-45101738129")
 REAL_RUN_ID, REAL_LEG_JOB, REAL_ARTIFACT = "45101738129", 137454506496, 14785768210
 DRAFT_IDS = "draft_ids"
-DRAFT_IDS_STEP = "each draft file's artifact id, from the log of the fetch-drafts leg that uploaded it in this attempt"
+DRAFT_IDS_STEP = "each draft file's artifact id and attempt, from the log of this attempt's job of its fetch-drafts leg"
 ID_LINES_STEP = "each uploaded file's artifact name, id and digest, for the check job"
 DRAFT_FILES = "draft_files"
 DOWNLOAD = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
@@ -79,6 +79,7 @@ LOG_READ = "gh api --allow-escape-sequences repos/%s/actions/jobs/%d/logs"
 
 # A gh that logs each call, "gh <its arguments>", in FAKE/calls, and answers the three reads of the draft_ids step:
 #   gh api --paginate repos/<repository>/actions/runs/<run>/jobs?filter=all&per_page=100 --jq <filter>: FAKE/jobs.json
+#     (while FAKE/jobs-next.json is there, a read answers FAKE/jobs.json and then makes FAKE/jobs-next.json the list)
 #   gh api --paginate repos/<repository>/actions/runs/<run>/artifacts?per_page=100 --jq <filter>: FAKE/artifacts.json
 #     (each through the call's own filter, as gh applies --jq to each page)
 #   gh api --allow-escape-sequences repos/<repository>/actions/jobs/<id>/logs: FAKE/log-<id>.log as it is (none:
@@ -134,6 +135,9 @@ case $what in
   *)
     [ -n "$paginate" ] && [ -n "$filter" ] || {
       echo "gh (stand-in): a list is read with --paginate and --jq" >&2; exit 64; }
+    if [ "$what" = jobs ] && [ -e "$FAKE/jobs-next.json" ]; then
+      jq -r "$filter" "$FAKE/jobs.json" || exit $?; exec mv "$FAKE/jobs-next.json" "$FAKE/jobs.json"
+    fi
     exec jq -r "$filter" "$FAKE/$what.json" ;;
 esac
 """
@@ -358,6 +362,9 @@ class DraftIdsTest(unittest.TestCase):
     def log_reads(self):
         return [c for c in self.calls() if c.startswith("gh api ") and c.endswith("/logs")]
 
+    def waits(self):
+        return sum("/jobs?" in c for c in self.calls()), self.calls().count("sleep 10")
+
     def test_the_job_reads_fetch_drafts_result_alone_with_actions_read_and_no_checkout(self):
         """It runs whenever a leg ran, whatever the condition of fetch-drafts, holds actions: read alone (the jobs,
         a log, the artifacts) and runs no code of the change: one step, no `uses:`."""
@@ -387,6 +394,28 @@ class DraftIdsTest(unittest.TestCase):
         self.assertEqual(sorted(self.log_reads()), sorted(LOG_READ % (REPOSITORY, job) for job in logs))
         self.assertEqual([c for c in self.calls() if c.startswith("sleep")], [])
         self.assertIn("%s: artifact %d (%s, sha256:%s)" % (FILE, ARTIFACT, self.name(FILE), DIGEST), out)
+
+    def test_jobs_list_late_success(self):
+        """GitHub lists the leg's success only at the second read (the captured list with the leg's job taken out,
+        then the list as captured): the step waits 10 s once and gives the leg's id."""
+        self.data()
+        self.answer(jobs={"jobs": [j for j in self.captured_jobs["jobs"] if j["id"] != LEG_JOB]})
+        with open(os.path.join(self.fake, "jobs-next.json"), "w") as f:
+            json.dump(self.captured_jobs, f)
+        rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
+        self.assertEqual((rc, ids and json.loads(ids), self.waits()),
+                         (0, {FILE: {"id": ARTIFACT, "attempt": int(ATTEMPT)}}, (2, 1)), out)
+
+    def test_jobs_list_stays_incomplete(self):
+        """Leg 3's job in the captured list never succeeds (conclusion None), beside two legs that do: 7 reads and 6
+        waits in all, not 6 for each leg, then today's count diagnostic for leg 3, no ids and no log read."""
+        self.data()
+        jobs = copy.deepcopy(self.captured_jobs)
+        self.leg_job(jobs, LEG)["conclusion"] = None
+        self.answer(jobs=jobs)
+        rc, out, ids = self.run_step(self.legs((LEG, [FILE]), (0, ["cgif-bin.tar.zst"]), (5, ["curl-bin.tar.zst"])))
+        self.assertEqual((rc, ids, self.waits(), self.log_reads()), (1, None, (7, 6), []), out)
+        self.assertIn("::error::leg %d: 0 jobs 'fetch-drafts %d / fetch' of attempt 2 succeeded, not one" % (LEG, LEG), out)
 
     def test_the_step_reads_a_real_leg_s_log(self):
         """GitHub's answers for run 45101738129 as captured (drafts/run-45101738129/README.md): a release-check.yml run
@@ -473,25 +502,30 @@ class DraftIdsTest(unittest.TestCase):
         self.assertIn("has 0 lines", out)
 
     def test_an_artifact_named_for_a_later_attempt_is_not_taken(self):
-        """A planted drafts-<run>-<file>-99, in the run's artifacts and as a line in the leg's log: the step reads only
-        this attempt's name, so next to the leg's own line it takes the leg's id, and alone it fails."""
+        """A future attempt's line alone fails; beside the leg's own line it makes the candidate count ambiguous."""
         self.data()
         doc = copy.deepcopy(self.captured_artifacts)
         self.artifact(doc, OTHER_ID, self.name(FILE, 99), OTHER_DIGEST)
         planted = self.line(FILE, OTHER_ID, OTHER_DIGEST, attempt=99)
         self.answer(artifacts=doc, logs={LEG_JOB: self.log(planted, self.line(FILE, ARTIFACT, DIGEST))})
         rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
-        self.assertEqual(rc, 0, out)
-        self.assertEqual(json.loads(ids), {FILE: {"id": ARTIFACT, "attempt": int(ATTEMPT)}})
+        self.assertEqual((rc, ids), (1, None), out)
+        self.assertIn("has 2 lines", out)
         self.answer(artifacts=doc, logs={LEG_JOB: self.log(planted)})
         rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
         self.assertEqual((rc, ids), (1, None), out)
-        self.assertIn("has 0 lines", out)
+        self.assertIn("names attempt 99, after this one (2)", out)
+        for attempt in ("0", "01", "x"):
+            with self.subTest(attempt=attempt):
+                self.answer(logs={LEG_JOB: self.log(self.line(FILE, ARTIFACT, DIGEST, attempt=attempt))})
+                rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
+                self.assertEqual((rc, ids), (1, None), out)
+                self.assertIn("gives no attempt, id and digest", out)
 
     def test_a_leg_whose_success_is_of_an_earlier_attempt_fails_the_job(self):
-        """A re-run of failed jobs: this is attempt 2, and the leg succeeded in attempt 1 alone, whose job, line and
-        artifact are all there and agree.  A draft is taken only from this attempt's leg, so the job fails, naming the
-        leg and the remedy, before it reads the leg's log."""
+        """This is attempt 2, and this attempt's jobs list holds only attempt 1's success for the leg, whose job, line
+        and artifact are all there and agree.  A draft is taken only from the leg's job of this attempt, so the job
+        fails, naming the leg before it reads the leg's log, with no whole-rerun remedy."""
         self.data()
         jobs = copy.deepcopy(self.captured_jobs)
         self.leg_job(jobs, LEG)["run_attempt"] = 1
@@ -501,10 +535,40 @@ class DraftIdsTest(unittest.TestCase):
                     logs={LEG_JOB: self.log(self.line(FILE, OTHER_ID, OTHER_DIGEST, attempt=1))})
         rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
         self.assertEqual((rc, ids), (1, None), out)
-        self.assertIn("::error::leg %d ('fetch-drafts %d / fetch') succeeded in attempt 1, not in this one (2)"
-                      % (LEG, LEG), out)
-        self.assertIn("re-run all jobs: a check takes a draft only from this attempt's leg", out)
+        self.assertIn("::error::leg %d ('fetch-drafts %d / fetch') succeeded in attempt 1, and this attempt's jobs list "
+                      "holds no job of it: a check takes a draft only from the leg's job of this attempt" % (LEG, LEG), out)
+        self.assertNotIn("re-run all jobs", out)
         self.assertEqual(self.log_reads(), [])
+        self.assertEqual(self.waits(), (7, 6))
+
+    def test_retained_leg_attempt(self):
+        """This attempt's leg job logs the attempt-1 artifact, and the check job gets its bytes.  The answers are the
+        captures of run 45052386162 (RUN_ID), changed."""
+        self.data()
+        artifacts = copy.deepcopy(self.captured_artifacts)
+        [a for a in artifacts["artifacts"] if a["id"] == ARTIFACT][0]["name"] = self.name(FILE, 1)
+        self.answer(artifacts=artifacts, logs={LEG_JOB: self.log(self.line(FILE, ARTIFACT, DIGEST, attempt=1))})
+        rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
+        self.assertEqual((rc, ids and json.loads(ids)), (0, {FILE: {"id": ARTIFACT, "attempt": 1}}), out)
+        c = CheckDraftsTest("run_steps"); c.setUp(); self.addCleanup(c.tearDown)
+
+        def lay_out(stage, what):
+            with open(os.path.join(stage, FILE), "w") as f:
+                f.write("artifact %d\n" % what[0][0])
+        (rc, out), _, downloaded, third, assets = c.run_steps([FILE], ids, attempt="2", lay_out=lay_out)
+        self.assertEqual((rc, downloaded, third and third[0], assets),
+                         (0, [ARTIFACT], 0, {FILE: "artifact %d\n" % ARTIFACT}), out)
+
+    def test_foreign_run_artifact(self):
+        """A line naming another run's artifact, even one this run lists, is no line of this run: 0 lines."""
+        self.data()
+        artifacts = copy.deepcopy(self.captured_artifacts)
+        self.artifact(artifacts, OTHER_ID, self.name(FILE).replace(RUN_ID, "1"), OTHER_DIGEST)
+        self.answer(artifacts=artifacts,
+                    logs={LEG_JOB: self.log(self.line(FILE, OTHER_ID, OTHER_DIGEST).replace(RUN_ID, "1"))})
+        rc, out, ids = self.run_step(self.legs((LEG, [FILE])))
+        self.assertEqual((rc, ids), (1, None), out)
+        self.assertIn("has 0 lines", out)
 
     def test_an_artifact_of_an_earlier_attempt_is_not_taken_when_the_leg_ran_again(self):
         """The leg succeeded in attempt 1 and in attempt 2, each with its own job, line and artifact: attempt 2's job
@@ -576,7 +640,7 @@ class DraftIdsTest(unittest.TestCase):
                 self.assertEqual([c for c in self.calls() if c == read or c.startswith("sleep")], reads)
 
     def test_each_entry_names_this_attempt(self):
-        """Each entry's attempt is the run attempt the job ran in, as a number: 2 for the captured run, and 3 for the
+        """Each entry's attempt is the attempt its leg's line names, as a number: 2 for the captured run, and 3 for the
         same run made attempt 3's (its legs' jobs, their lines and the artifacts' names)."""
         self.data()
         legs = self.legs((LEG, [FILE]), (0, ["cgif-bin.tar.zst"]))
@@ -751,6 +815,7 @@ class CheckDraftsTest(unittest.TestCase):
         os.mkdir(temp)
         ids_text = ids if isinstance(ids, str) else json.dumps(ids)
         values = {"toJSON(matrix.job.drafts)": json.dumps(drafts), "needs.draft_ids.outputs.ids": ids_text,
+                  "toJSON(matrix.route.drafts)": json.dumps(drafts),
                   "runner.temp": temp}
 
         def run(step, output, **more):
@@ -809,14 +874,22 @@ class CheckDraftsTest(unittest.TestCase):
                 self.assertEqual((rc, given, downloaded, assets), (1, None, None, {}), out)
                 self.assertIn("::error::" + said, out)
 
-    def test_ids_of_an_earlier_attempt_give_no_binary(self):
-        """A re-run of failed jobs: the check job of attempt 2 reads the ids that draft_ids wrote in attempt 1, when
-        it is not run again.  The first step fails, with the remedy, before the download."""
-        (rc, out), given, downloaded, _, assets = self.run_steps(["a-bin.tar.zst"], self.ids(["a-bin.tar.zst"]),
-                                                                 attempt="2")
-        self.assertEqual((rc, given, downloaded, assets), (1, None, None, {}), out)
-        self.assertIn("::error::a-bin.tar.zst's artifact id is of run attempt 1, not of this one (2): re-run all jobs",
-                      out)
+    def test_only_attempts_from_one_to_this_one_give_an_id(self):
+        """Both check jobs accept retained or current attempts, a retained one with a notice, and refuse any other.
+        check_route is internal (a marked block of pr.yml that the release strips), so the test covers each of the two
+        that the tree's pr.yml holds."""
+        for name in [n for n in ("check", "check_route") if n in self.doc["jobs"]]:
+            self.files_step = step_of(self, self.doc["jobs"][name]["steps"], DRAFT_FILES)
+            for attempt in (1, 2, 3, 0, "x", None, 1.5):
+                with self.subTest(job=name, attempt=attempt):
+                    (rc, out), given, _, _, _ = self.run_steps([FILE], self.ids([FILE], attempt=attempt), attempt="2")
+                    self.assertEqual((rc, given), (0, "500") if attempt in (1, 2) else (1, None), out)
+                    if attempt == 3:
+                        self.assertIn("::error::%s's artifact id is of run attempt '3', not one from 1 to this one (2)"
+                                      % FILE, out)
+                    if attempt in (1, 2):
+                        notice = "::notice::%s's artifact is of run attempt 1: fetch-drafts keeps it 1 day" % FILE
+                        self.assertEqual((notice in out, out.count("::notice::")), (attempt == 1, attempt == 1), out)
 
     def test_one_id_and_many_ids_both_put_each_file_into_assets(self):
         """v8.0.2 extracts one id into the folder itself and two or more each into a folder of its artifact's name:

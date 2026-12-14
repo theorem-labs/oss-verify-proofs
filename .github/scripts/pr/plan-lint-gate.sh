@@ -1,4 +1,20 @@
 set -euo pipefail
+# Only the base decides whether the new checkouts can be used, by the interface this script needs of its guard, named
+# here. A release keeps these scripts but has no internal publish tools; it keeps today's inputs too. A present guard
+# that fails, implements another interface or answers anything but true is never a successful full fallback.
+guard=base/tools/publish/checkout_inputs.py
+if [ -e "$guard" ]; then
+  narrow=$(python3 "$guard" --narrowing checkout-inputs/1)
+  [ "$narrow" = true ] || { echo "::error::$guard --narrowing checkout-inputs/1 answered '$narrow', not true"; exit 1; }
+  echo "checkout_filter=blob:none" >> "$GITHUB_OUTPUT"
+  for job in check controls made_from; do
+    { echo "checkout_${job}<<CHECKOUT_INPUTS"
+      python3 base/tools/publish/pr_checkout.py patterns "$job"
+      echo CHECKOUT_INPUTS; } >> "$GITHUB_OUTPUT"
+  done
+else
+  echo "checkout_filter=" >> "$GITHUB_OUTPUT"
+fi
 answer=false
 # whether the lint step takes --changed-only, against the base, and whether a path that differs from the base
 # (the base step's changed.txt) has lint read every file

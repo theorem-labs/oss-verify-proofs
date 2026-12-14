@@ -15,7 +15,7 @@
 #
 # Three more keys, written only by the pull request that sets the pin and empty or absent otherwise, defer one
 # tree's proof check to a check outside pr.yml, when a check of every part of that tree does not fit in a merge
-# queue group's 360 minutes (a release line's join; a change that re-keys every part of the corpus): `check:
+# queue group's 325 minutes (a release line's join; a change that re-keys every part of the corpus): `check:
 # deferred`; `tree`, the SHA-256 of `git ls-tree -r <commit>` with the line of this file left out, so the whole
 # tree, not only tools/ and theories/; and `check_of_record`, one line naming the check that checks every part of
 # that tree instead.  What that line defers depends on the tree whose pin is read, the base's.  Where the tree lists no
@@ -44,7 +44,7 @@
 # It is one-shot: the pull request after the approved one empties it again.
 schema: oss-fuzz-theorems/migration-pin/1
 digest: ''
-tree: ''
-check: ''
-check_of_record: ''
-pull_request: ''
+tree: '24dc939aef5ba7f909e1599662a14580a69df05d2d79588f29537639da864f23'
+check: deferred
+check_of_record: 'the CI/CD lane''s check of record of release 2026.12.2, read by platform-release run 49174048735'
+pull_request: 'release 2026.12.2, branch release/v2026.12.2-49174048735'

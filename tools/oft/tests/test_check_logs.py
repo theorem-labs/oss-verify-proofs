@@ -85,15 +85,6 @@ CHECK_UNITS = textwrap.dedent(r"""    #!/bin/bash
     exit "$status"
 """)
 
-# Stands in for CHECK_LOGS.after-run, the hook another step of the job writes.  It writes to $FAKE_AFTER_RUN_LOG a line
-# with its arguments, then a line for each file in its second argument, the container's temporary folder, as that folder
-# is when the hook runs.  Then it fails.
-AFTER_RUN = textwrap.dedent(r"""    #!/bin/bash
-    echo "after-run $*" >> "$FAKE_AFTER_RUN_LOG"
-    (cd -- "$2" && find . -type f | LC_ALL=C sort | sed 's|^\./|holds: |') >> "$FAKE_AFTER_RUN_LOG"
-    exit 1
-""")
-
 # Stands in for docker in the step that sweeps before the upload, so that no test reaches the real daemon.  `ps -q`
 # names the container $FAKE_CONTAINER, as a build that outlived the runner's cancellation leaves running, and `kill`
 # writes down the links that were still there when it was called: the step must kill before it sweeps, or that line
@@ -152,12 +143,10 @@ PROVES = ["projects/zlib/checksum_fuzzer/proofs/%s: proves zlib/checksum_fuzzer/
           % (s, s) for s in ("s1", "s2")]
 PASSED = "oft check: 2 step(s) passed, 0 failed; work files in /tmp/oft-check-abc123"
 FAILED = "FAIL projects/zlib/checksum_fuzzer/proofs/s3: does not compile (see /oft-check-logs/oft-check-abc123/s3.log)"
-# what check-units.sh prints of a part whose two proofs pass, among other lines; and of one whose third proof fails
+# what check-units.sh prints of a part whose two proofs pass, among other lines
 PASSING = "".join(line + "\n" for line in ["zlib/checksum_fuzzer: statements, in the facts container", PROVES[0],
                                            'Warning: There is no flag or option with this name: "Lia Cache".',
                                            PROVES[1], PASSED])
-FAILING = "".join(line + "\n" for line in [PROVES[0], PROVES[1], FAILED, "oft check: 2 step(s) passed, 1 failed; "
-                                           "work files in /tmp/oft-check-abc123"])
 
 # Stands in for check-units.sh in CheckOutputGuard's row on a block written to a file: a failing part's FAIL line and
 # oft check's count line, as check-units.sh prints them, and then it takes away the build's log folder (CHECK_LOGS/tmp),
@@ -180,9 +169,6 @@ NO_STREAM = ("no dev/stream/bin beside tools/: the internal repository alone has
              "fixture")
 # a line's time stamp in a job log as GitHub serves it, as guarded-block.log has it
 STAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{7}Z ")
-# the sed with which dev/stream/lane/tools/merge-pr.sh (:1015) and watch-fail.sh (:21) take the colours and the time
-# stamps off a job log
-LANE_SED = r"s/\x1b\[[0-9;]*m//g; s/^[^ ]* //"
 # the step that takes the build's symbolic links out of the logs before the upload
 SWEEP = "the build's symbolic links, out of the logs this job uploads"
 # The sweep's condition in each workflow: the upload's, and in pr.yml, whose sweep runs the base's copy of its script
@@ -290,28 +276,17 @@ def as_the_job_log_holds_it(out, token):
                    for i, line in enumerate(lines))
 
 
-def as_the_lane_reads_it(log):
-    """LOG, a job log as GitHub serves it, after the sed of the lane's merge-pr.sh and watch-fail.sh."""
-    return subprocess.run(["sed", LANE_SED], input=log, capture_output=True, text=True, check=True).stdout
-
-
-def grep(text, *args):
-    """The lines of TEXT that `grep ARGS` prints."""
-    return subprocess.run(["grep", *args], input=text, capture_output=True, text=True).stdout.splitlines()
-
-
 class CheckStep(unittest.TestCase):
     """Runs the check step; the classes under it hold the tests."""
 
     def run_check(self, workflow="pr.yml", error=WARNINGS + ERROR, rc=1, link="", outside="", check_units=CHECK_UNITS,
-                  stand_ins=None, more_env=None, hook=None):
+                  stand_ins=None, more_env=None):
         """The check step of the workflow's check job, run as GitHub runs it (run_step): (exit status, its output,
         CHECK_LOGS, the docker calls).  LINK, where given, is the file the build leaves symbolic links to in its log
         folder; OUTSIDE, where given, is the runner's file the build names in a folder name that holds a line break.
         CHECK_UNITS is the stand-in check-units.sh; STAND_INS, {name: script}, more stand-ins on PATH beside docker;
-        MORE_ENV, more of the step's environment; HOOK, where given, the text of the file that an earlier step of the
-        job writes at CHECK_LOGS.after-run, executable, before this step runs.  The output is what the runner reads:
-        the step's standard output and standard error, in the order it wrote them."""
+        MORE_ENV, more of the step's environment.  The output is what the runner reads: the step's standard output and
+        standard error, in the order it wrote them."""
         d = tempfile.mkdtemp()
         self.addCleanup(self.remove, d)
         os.makedirs(os.path.join(d, "tools", "oft", "ci"))
@@ -326,10 +301,6 @@ class CheckStep(unittest.TestCase):
         with open(os.path.join(d, "error.txt"), "w") as f:
             f.write(error)
         logs = os.path.join(d, "runner", "check-logs")
-        if hook is not None:
-            with open(logs + ".after-run", "w") as f:
-                f.write(hook)
-            os.chmod(logs + ".after-run", 0o755)
         calls = os.path.join(d, "docker.log")
         open(calls, "w").close()
         env = dict(os.environ, PATH=os.path.join(d, "bin") + os.pathsep + os.environ["PATH"], WORK=d,
@@ -579,57 +550,13 @@ class CheckLogs(CheckStep):
         self.assertNotIn("the first errors", out)
         self.assertNotIn("Error: The reference foo", out)
 
-    def test_with_no_after_run_hook_a_passing_check_keeps_only_its_log(self):
-        """With no CHECK_LOGS.after-run, a passing check is what it was before the hook: the step passes, and the
-        container's temporary folder keeps the build's log and no other file."""
+    def test_a_passing_check_keeps_only_its_log(self):
+        """A passing check: the step passes, and the container's temporary folder keeps the build's log and no other
+        file."""
         for workflow in ("pr.yml", "release-check.yml"):
             with self.subTest(workflow=workflow):
                 rc, out, logs, _ = self.run_check(workflow, rc=0)
                 self.assertEqual(rc, 0, out)
-                self.assertEqual(files_under(os.path.join(logs, "tmp")), [LOG])
-
-    def after_run_record(self):
-        """An empty file, for the lines of the stand-in hook (AFTER_RUN)."""
-        d = tempfile.mkdtemp()
-        self.addCleanup(self.remove, d)
-        record = os.path.join(d, "after-run.log")
-        open(record, "w").close()
-        return record
-
-    def test_a_failing_after_run_hook_runs_once_after_a_passing_container_and_changes_nothing(self):
-        """Another step of the job may read a unit's view and its container's temporary folder after a check that
-        passed, before the wrapper deletes the files there: in a merge group, the hook of Dispatch issue OSSV-464
-        packs the unit's compiled files.  That step writes CHECK_LOGS.after-run.  The wrapper runs it after the
-        container with a writable /work exits 0, before the cleanup, with the view and CHECK_LOGS/tmp; the facts
-        container runs no hook.  A hook that fails changes nothing: the step passes, and the cleanup still runs."""
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                record = self.after_run_record()
-                rc, out, logs, _ = self.run_check(workflow, rc=0, hook=AFTER_RUN,
-                                                  more_env={"FAKE_AFTER_RUN_LOG": record})
-                self.assertEqual(rc, 0, out)
-                # run_check's WORK, the folder that holds runner/check-logs
-                work = os.path.dirname(os.path.dirname(logs))
-                tmp = os.path.join(logs, "tmp")
-                with open(record) as f:
-                    # one call, for the view; the compiled file was still in the folder when the hook ran
-                    self.assertEqual(f.read().splitlines(), ["after-run %s %s" % (os.path.join(work, "view"), tmp),
-                                                             "holds: oft-check-abc123/proof-1/Proof.vo",
-                                                             "holds: " + LOG], out)
-                self.assertEqual(files_under(tmp), [LOG])
-
-    def test_a_failing_container_runs_no_after_run_hook(self):
-        """The hook runs only after a check that passed: when the container fails, the step fails as it did before
-        the hook, and the hook does not run."""
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                record = self.after_run_record()
-                rc, out, logs, _ = self.run_check(workflow, rc=1, hook=AFTER_RUN,
-                                                  more_env={"FAKE_AFTER_RUN_LOG": record})
-                self.assertEqual(rc, 1, out)
-                self.assertIn("== the first errors of %s (51602 lines):" % LOG, out)
-                with open(record) as f:
-                    self.assertEqual(f.read(), "", out)
                 self.assertEqual(files_under(os.path.join(logs, "tmp")), [LOG])
 
     def test_both_workflows_run_the_same_step_and_upload_the_logs_when_it_fails(self):
@@ -783,7 +710,7 @@ class CheckOutputGuard(CheckStep):
         """The step makes its notes in a block whose output goes to notes.txt, and its excerpt in a loop whose output
         goes to errors.txt.  When a command fails inside one of them under `set -e`, bash runs the EXIT trap with that
         redirection still in force.  The guard then wrote its whole block into that file, and the step's log was empty
-        (Dispatch issue OSSV-909, the review of #3575).  Here the stand-in check-units.sh takes away the build's log
+        (the review of #3575, Dispatch issue OSSV-909).  Here the stand-in check-units.sh takes away the build's log
         folder, so the step's `realpath -e` of it fails inside the notes block.  The guard writes to the descriptor of
         the log that the step saved before it moved its standard error: the block is in the log, with the FAIL line
         and realpath's error, and notes.txt holds no line of the guard.  run_check runs the step from a file, as GitHub
@@ -804,11 +731,9 @@ class CheckOutputGuard(CheckStep):
 
     @unittest.skipUnless(os.path.isdir(STREAM_BIN), NO_STREAM)
     def test_ossv_check_of_record_reads_the_proves_lines_of_a_guarded_log(self):
-        """The whole of check-units.log prints inside the block, so the job log's readers read what they read before:
+        """The whole of check-units.log prints inside the block, so the job log's reader reads what it read before:
         the check-of-record tool's parse_check reads both proves lines of a passing part in the log as GitHub serves
-        it; merge-pr.sh's reading finds its `0 failed` line and both proves lines; watch-fail.sh's finds a failing
-        part's FAIL line and its proves lines.  The guard lines, as guarded-block.log shows GitHub writes them, are no
-        proves line."""
+        it.  The guard lines, as guarded-block.log shows GitHub writes them, are no proves line."""
         parse_check = check_of_record().parse_check
         with open(GUARDED_BLOCK) as f:
             captured = f.read()
@@ -826,34 +751,6 @@ class CheckOutputGuard(CheckStep):
                 self.assertEqual((bare[0], bare[-1]), ("::stop-commands::***", "::***::"), served)
                 self.assertEqual(parse_check(served)["proves"],
                                  {"zlib/checksum_fuzzer/s1": PROVES[0], "zlib/checksum_fuzzer/s2": PROVES[1]}, served)
-                lane = as_the_lane_reads_it(served)
-                self.assertEqual(grep(lane, " 0 failed"), [PASSED], served)
-                self.assertEqual(grep(lane, "-E", ": proves "), PROVES, served)
-                rc, out, _, _ = self.run_guarded(workflow, FAILING, rc=1)
-                self.assertEqual(rc, 1, out)
-                served = as_the_job_log_holds_it(out, self.guarded(out)[0])
-                found = grep(as_the_lane_reads_it(served), "-E", "UNITS|proves|FAIL|[Ee]rror|failed")
-                for line in [FAILED] + PROVES:
-                    self.assertIn(line, found, served)
-
-    def test_merge_pr_finds_0_failed_only_in_what_oft_check_printed(self):
-        """dev/stream/lane/tools/merge-pr.sh (:1017) keeps a check job that concluded success only when its log has a
-        ` 0 failed` line, the line oft check prints when no step failed, and only then collects its proves lines.
-        GitHub's job log holds the step's own run text too, each line of it under the step's `##[group]Run` header
-        (release-check.yml run 45109883036 of this branch, job 137480001694: line 560 of its log is a comment of the
-        step's text that holds ` 0 failed`).  So the step's text must hold no such line: else every check job's log
-        has one, and the reading keeps a job whose oft check printed none (Dispatch issue OSSV-909, the tester)."""
-        no_count = "".join(line + "\n" for line in ["zlib/checksum_fuzzer: statements, in the facts container",
-                                                    PROVES[0], PROVES[1]])
-        for workflow in ("pr.yml", "release-check.yml"):
-            with self.subTest(workflow=workflow):
-                rc, out, _, _ = self.run_guarded(workflow, no_count)
-                self.assertEqual(rc, 0, out)
-                token, _ = self.guarded(out)
-                text = step(check_job(workflow), "check")["run"].rstrip("\n").split("\n")
-                header = ["##[group]Run " + text[0]] + text + ["##[endgroup]"]
-                served = as_the_job_log_holds_it("\n".join(header) + "\n" + out, token)
-                self.assertEqual(grep(as_the_lane_reads_it(served), " 0 failed"), [], served)
 
 
 if __name__ == "__main__":

@@ -6,13 +6,15 @@ for every project.yaml and every fuzz target folder's harness.yaml of ROOT).  Fo
 and each listed projects/<p>/<h>/harness.yaml whose <h> is none of layout.NOT_A_HARNESS, it compares the `semantics`
 and `images` blocks with BEFORE's, read from git (a file BEFORE lacks is compared with nothing), and prints two JSON
 lists, one a line, sorted: model_projects, each file whose blocks differ, a project.yaml by its project's name and a
-harness.yaml by its unit's, <p>/<h>; and checker_projects, those of them whose images.checker differs.  A harness.yaml
-whose text holds neither `semantics` nor `images` names neither block and is not parsed, as tools/oft/unitmodel.py
-reads it (lint's model-field passes no other spelling of either key).  A file either side that is no YAML mapping or
-cannot be read, or a path git quotes, counts as moved in both.  The resolver of this script's own checkout reads the
-blocks (tools/oft/unitmodel.py's blocks) and BEFORE's files (its texts_at); the script parses nothing itself.  pr.yml's
-reach step runs the base's copy and release-check.yml's lps_pin step the pushed commit's, and the project-models action
-takes both forms of a name (docs/checking.md, "A project or a harness at its own model").
+harness.yaml by its unit's, <p>/<h>; and checker_projects, those of them whose images.checker differs, or whose
+images.checker_build does, the record of the checker's build from Theorem's fork of Rocq (OSSV-135), which names the
+packages and the labels the lps_pin job holds the checker to.  A harness.yaml whose text holds neither `semantics` nor
+`images` names neither block and is not parsed, as tools/oft/unitmodel.py reads it (lint's model-field passes no other
+spelling of either key).  A file either side that is no YAML mapping or cannot be read, or a path git quotes, counts
+as moved in both.  The resolver of this script's own checkout reads the blocks (tools/oft/unitmodel.py's blocks) and
+BEFORE's files (its texts_at); the script parses nothing itself.  pr.yml's reach step runs the base's copy and
+release-check.yml's lps_pin step the pushed commit's, and the project-models action takes both forms of a name
+(docs/checking.md, "A project or a harness at its own model").
 """
 import json
 import os
@@ -41,7 +43,8 @@ def owner(rel):
 
 
 def checker(images):
-    return images.get("checker") if isinstance(images, dict) else images
+    """The checker image of an images block, with the record of its build (images.checker_build)."""
+    return (images.get("checker"), images.get("checker_build")) if isinstance(images, dict) else images
 
 
 def every_file(root):

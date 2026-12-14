@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # Runs the facts review: the review agent checks what review.md, at the root of this checkout, says to check, on the
 # files facts-review-gather wrote (.claude/skills/review-facts/SKILL.md says where they are), and its last message, the
-# comment for the reviewers, is written to <directory>/comment.md. A last message longer than the 30,000 characters
-# review.md allows is cut there, and a line after it says so: this is the one place
-# the review's text is cut. Each try's ending is one line of <directory>/tries.txt, and a run that ends without a review
-# writes why to <directory>/failure.txt: lines of this script's own words, which the job summary and the comment show.
+# comment for the reviewers and then the fenced json block of the comment's list, is written to
+# <directory>/comment.md. A comment longer than the 30,000 characters review.md allows is cut there, a line after it
+# says so, and the list after it is kept whole. The workflow's trim step (.github/review/trim.py) then splits the list
+# off and shortens the comment. Each try's ending is one line of <directory>/tries.txt, and so is each wait after a try
+# that the model gateway refused with status 429 (too many requests), or why there was none. A run that ends without a
+# review writes why to <directory>/failure.txt. Both hold lines of this script's own words, which the job summary and
+# the comment show.
 #
 #   PR=<number> [REVIEW_SESSION=<directory outside this checkout>] \
 #     tools/oft/ci/facts-review-run <directory inside this checkout>
 #
 # Run it from the root of a checkout of main. facts-review.yml's review job runs it in CI. A person can run it on their
-# own machine too, with their own login to the review agent's tool, to see the comment a pull request would get: run
-# facts-review-gather first, then this, and read comment.md. Nothing is posted. facts-review-served refuses to start the
-# agent (exit 4, naming what it found) when the shell, the tool's settings, global config or managed settings, or the
-# Anthropic profile set anything that can send its requests elsewhere or let another model answer: any ANTHROPIC_* or
+# own machine too, with their own login to the review agent's tool, to see the review a pull request would get before
+# the trim step shortens it: run facts-review-gather first, then this, and read comment.md. Nothing is posted.
+# facts-review-served refuses to start the agent (exit 4, naming what it found) when the shell, the tool's settings,
+# global config or managed settings, or the Anthropic profile set anything that can send its requests elsewhere or let
+# another model answer: any ANTHROPIC_* or
 # CLAUDE_CODE_* variable other than a credential (an API key or token, an OAuth token) or one of its
 # harmless knobs, a proxy or TLS trust variable, HOME or XDG_CONFIG_HOME in a file's `env`, advisorModel or a policy
 # helper, or a base_url. Unset those for the run (`env -u <name> tools/oft/ci/facts-review-run …`), or take them out of
@@ -65,12 +69,22 @@ if [ -n "$session_dir" ]; then
 fi
 uuid() { python3 -c 'import uuid; print(uuid.uuid4())'; }
 
+# What both prompts ask of the comment: the two writing skills, and the list at the end of the last message, which the
+# workflow's trim step splits off (.github/review/trim.py). A conversation kept from before the list existed holds no
+# definition of the list's keys, so the resumed review is given them too.
+output="Write the comment to STE 100 and ce-noslop: before you write, read whole their copies, \
+.github/review/skills/asd-ste100/SKILL.md and .github/review/skills/ce-noslop/SKILL.md, and the files that each one \
+names. Your last message is the comment for the reviewers, in Markdown, then one fenced json block, and nothing else. \
+The block holds the list of the comment: a JSON array with one object for each change that the comment asks of the \
+author and each question that it leaves to a reviewer, with the keys kind (\"change\" or \"question\"), ref (the file \
+and line that the item names, as path:line, or null), text (the item, in the words of the comment) and optional (true \
+when the next step can go on without it)."
+
 prompt="You are the facts review agent, in CI, on pull request #$PR of this repository, which adds or changes \
 projects' facts. Read review.md, at the root of this checkout, for what to check and how to write the comment, and \
 .claude/skills/review-facts/SKILL.md for where the inputs are, as its section \"In CI\" says. The workflow gathered \
 the inputs into $in/: the pull request is in $in/pr.md, the facts files it changes in $in/changed.txt, the fuzz \
-targets to review in $in/targets.txt, and the pull request's files in $in/head/. Your last message is the comment for \
-the reviewers, in Markdown, and nothing else."
+targets to review in $in/targets.txt, and the pull request's files in $in/head/. $output"
 
 # The conversation of the last review is resumed only when REVIEW_SESSION holds one that is whole, that a review of the
 # provider and model asked for wrote (`asked=`: one kept before facts-review-served names none), against the same base
@@ -109,16 +123,15 @@ else
   echo "facts-review-run: no conversation of an earlier review of pull request #$PR to resume: a fresh review"
 fi
 again="This is a new push to pull request #$PR. Earlier in this conversation you reviewed its commit $last_head, and \
-your last message was the comment that the workflow posted. This review looks only at the diff since the head you \
-last reviewed: $in/since-last-review.diff holds the changes from $last_head to $head, to the facts files and to each \
-reviewed fuzz target's provenance/ (when the author merged the base branch in or rebased, the base branch's changes \
-too).$changes Review that diff against review.md (read it again: main can have changed it). Do not review again \
-what the diff does not change: a new finding comes only from the diff. For each finding of your last comment, read \
-again the current files it is about: drop the finding when they show that it no longer holds, and keep it otherwise. \
-The workflow gathered the inputs again into $in/ (.claude/skills/review-facts/SKILL.md, \"In CI\", says what each \
-holds). \
-Your new comment replaces the last one, so it must be complete without it. Your last message is the new comment for \
-the reviewers, in Markdown, and nothing else."
+your last message was your comment and its list. The workflow posted a shortened copy of that comment. This review \
+looks only at the diff since the head you last reviewed: $in/since-last-review.diff holds the changes from \
+$last_head to $head, to the facts files and to each reviewed fuzz target's provenance/ (when the author merged the \
+base branch in or rebased, the base branch's changes too).$changes Review that diff against review.md (read it again: \
+main can have changed it). Do not review again what the diff does not change: a new finding comes only from the \
+diff. For each finding of your last comment, read again the current files it is about: drop the finding when they \
+show that it no longer holds, and keep it otherwise. The workflow gathered the inputs again into $in/ \
+(.claude/skills/review-facts/SKILL.md, \"In CI\", says what each holds). Your new comment replaces the last one, so \
+it must be complete without it. $output"
 
 #   review <prompt> <the agent's arguments for the conversation...>
 # The agent, under what is left of the time up to `until` (the 45 minutes below, or less for a resumed try), with an
@@ -143,21 +156,42 @@ os.execve(sys.executable, [sys.executable, *sys.argv[1:]], keep)' \
 # anything else is no review, so no null, number or blank result is posted as one. A start that failed is not a
 # review either: the agent reports it as a success whose result is its error text and whose terminal_reason is
 # "turn_setup_failed", so a terminal_reason other than "completed" is none too (an older agent sets none). jq counts
-# characters, not bytes. When there is no review, `reason` says which of these it was, in this script's words only:
-# jq's error is one of the fixed messages below, and anything else jq says (a parse error that quotes the output) is
-# "output that is not JSON".
+# characters, not bytes. The limit is on the comment alone: the fenced json block that ends the result, the comment's
+# list, is not counted, and a cut keeps it whole after the cut line, so that the trim step still finds the list. The
+# script finds the block with the fence rule of .github/review/trim.py's split:
+# - the last line closes a fence
+# - the nearest line above it that opens a fence with the word json opens the block, when its fence has the same
+#   character and is no longer than the closing fence
+# - what is between them is a JSON array.
+# split also checks each item of that array (checked).
+# list_block takes any JSON array. A result with no such block is the comment alone. When there is no review,
+# `reason` says which of these it was, in this script's words only: jq's error is one of the fixed messages below,
+# and anything else jq says (a parse error that quotes the output) is "output that is not JSON".
 write_comment() {
   local err
   err=$(jq -r --slurp --argjson limit "$limit" '
+    # [the comment, the block] of a result that ends in the fenced json block of a list; null when it does not.
+    def list_block:
+      (sub("\\s+$"; "") | split("\n")) as $lines
+      | ($lines[-1] | sub("^\\s+"; "") | sub("\\s+$"; "")) as $close
+      | if ($lines | length) > 1 and ($close | test("^(`{3,}|~{3,})$")) then
+          ([range(($lines | length) - 2; -1; -1) as $i
+            | $lines[$i] | capture("^ {0,3}(?<fence>`{3,}|~{3,})[ \t]*json[ \t]*$")
+            | select(.fence[:1] == $close[:1] and (.fence | length) <= ($close | length)) | $i] | first) as $open
+          | if $open != null and (try ($lines[$open + 1:-1] | join("\n") | fromjson | type == "array") catch false)
+            then [($lines[:$open] | join("\n") | sub("\\s+$"; "")), ($lines[$open:] | join("\n"))]
+            else null end
+        else null end;
     if length != 1 or (.[0] | type) != "object" then error("output that is not one JSON object") else .[0] end
     | if .type != "result" or .subtype != "success" or .is_error != false then error("an error result")
       elif (.terminal_reason // "completed") != "completed" then error("a run that did not reach its end")
       elif (.result | type) != "string" then error("a result that is not text")
       elif (.result | test("\\p{L}") | not) then error("a result with no words in it")
       else .result end
-    | if length > $limit then
-        .[:$limit] + "\n\n(The review was \(length) characters long. It was cut at \($limit), the limit "
-        + "`review.md` sets, and the rest was not posted.)"
+    | (list_block // [., ""]) as [$comment, $block]
+    | if ($comment | length) > $limit then
+        $comment[:$limit] + "\n\n(The review was \($comment | length) characters long. It was cut at \($limit), the "
+        + "limit `review.md` sets, and the rest was not posted.)" + (if $block == "" then "" else "\n\n" + $block end)
       else . end' "$in/review.json" 2>&1 > "$in/comment.md") && return 0
   case ${err##*: } in
     "output that is not one JSON object" | "an error result" | "a run that did not reach its end" | \
@@ -190,9 +224,24 @@ write_comment() {
 # review that ended later (its turn limit, an API error in the middle). The resumed try stops 12 minutes before the
 # 45 are up (10 for a fresh try, the minute `timeout` waits before it kills, and a minute to spare for the steps
 # between), so a slow resume, whose context grows with each push, still leaves a fresh try its time. A resume that
-# the agent could not load (its result says at most 1 turn, or it wrote no result within a minute: "No conversation
-# found" is an exit 1 in seconds, and the chance deaths measured above came after 182 seconds or more) is a sure
-# failure, not the chance death the 3 tries are sized for: it is not counted as a try.
+# ends at once (its result says at most 1 turn, or it wrote no result within a minute) is most likely one that the
+# agent could not load: "No conversation found" is an exit 1 in seconds, and the chance deaths measured above came
+# after 182 seconds or more. Such a failure is not the chance death that the 3 tries are sized for, so it is not
+# counted as a try.
+#
+# A try that the model gateway refused with status 429 (too many requests) waits before the next try. The gateway ends
+# the message of such a refusal with the time to wait, "retry after <n> s", and the wait is that time, also when it is
+# shorter than a minute; a refusal that gives no time waits 61 seconds, one more than the 60-second window in which the
+# gateway counts a team's use. The header x-should-retry: false that comes with a refusal of the gateway's priority
+# shed does not cancel its time to wait. Only a try that asked for the provider model-gateway and that `timeout` did
+# not stop waits, when its result is an error or did not reach its end and one of the result's texts, read whole and
+# not only the 500 bytes of them that the log shows, starts "API Error: 429" or "API Error: Request rejected (429)": a
+# review that quotes such a text is no refusal. The wait is part of the 45 minutes. When it would leave under 10 minutes
+# for a fresh try, the run ends without it, and after a wait that took longer than asked (a runner that was paused) the
+# time left is checked again before the next try. The last try does not wait. A resume that the gateway refused at once
+# waits too, and is still not counted as a try: only the first try resumes, so no resume is tried again.
+# counted <n> <word>: n and the word, with an s after the word unless n is 1 (1 turn, 2 turns).
+counted() { if [ "$1" = 1 ]; then printf '%s %s' "$1" "$2"; else printf '%s %ss' "$1" "$2"; fi; }
 tries=3
 deadline=$((SECONDS + 45 * 60))
 : > "$in/tries.txt"
@@ -204,7 +253,7 @@ for ((try = 1; try <= tries; try++)); do
   rm -f "$in/served" "$in/review.json"
   started=$SECONDS
   if [ -n "$resume" ]; then
-    id=$resume resumed=" (resumed from the review of ${last_head:0:12})" until=$((deadline - 720))
+    id=$resume resumed=" (looked only at the changes since commit ${last_head:0:12})" until=$((deadline - 720))
     echo "facts-review-run: resuming the conversation $id (the review of $last_head), reviewing only" \
       "$last_head..$head"
     review "$again" --resume "$id" || code=$?
@@ -229,7 +278,7 @@ for ((try = 1; try <= tries; try++)); do
   stopped=no timed_out=no
   if [ "$code" = 124 ] || { [ "$code" = 137 ] && [ "$SECONDS" -ge "$until" ]; }; then stopped=yes; fi
   [ "$stopped" = no ] || [ "$until" != "$deadline" ] || timed_out=yes
-  # A resume that the agent could not load: not counted as a try (above).
+  # A resume that ended at once: not counted as a try (above).
   refused=no
   if [ -n "$resumed" ] && [ "$stopped" = no ] &&
     { [[ $turns =~ ^[01]$ ]] || { [ "$turns" = - ] && [ "$wall" -lt 60 ]; }; }; then
@@ -247,32 +296,44 @@ for ((try = 1; try <= tries; try++)); do
   if [ "$served_status" = 1 ] ||
     { [ "$served_status" != 0 ] && { [ "$code" = 4 ] || { [ "$code" = 0 ] && [ "$ok" = yes ]; }; }; }; then
     : > "$in/comment.md"
-    echo "try $try of $tries$resumed, not published, as the provider or model that answered it is not the one asked" \
-      "for or is not shown" >> "$in/tries.txt"
+    # Why: the comment and the job summary say it before the list of tries.
+    echo "try $try of $tries$resumed, not posted" >> "$in/tries.txt"
     echo "facts-review-run: the review is not published: $answered" >&2
-    # Plain words only, as the review step shows no other line; the comment job names what answered from SERVED.
-    echo "the review is not published, as the provider or model that answered it is not the one asked for or is not" \
-      "shown" > "$in/failure.txt"
+    # Plain words only, as the review step shows no other line; the comment job names what answered from SERVED. The
+    # comment says before it that no review is posted, so the line gives only why.
+    echo "the record of what answered the review does not show that only the provider and model that the review" \
+      "asked for answered it" > "$in/failure.txt"
     exit 4
   fi
   if [ "$code" = 0 ] && [ "$ok" = yes ]; then
-    echo "try $try of $tries$resumed, a review, $subtype after $turns turns and $seconds seconds" >> "$in/tries.txt"
+    echo "try $try of $tries$resumed, wrote a review after $(counted "$turns" turn) and $seconds seconds" \
+      >> "$in/tries.txt"
     break
   fi
   why="the review agent ended with exit status $code"
   if [ "$timed_out" = yes ]; then why="$why, stopped at its 45-minute limit"
   elif [ "$stopped" = yes ]; then
-    why="$why, stopped at the time limit of the resumed try, which leaves a fresh try time"
+    why="$why, stopped at the time limit of the resumed try"
   fi
-  # A process that died wrote no result to say how long it ran: the time this script measured says it instead.
-  if [ "$subtype" != - ]; then why="$why, $subtype after $turns turns and $seconds seconds"
+  # A process that died wrote no result to say how long it ran: the time this script measured says it instead. The
+  # result's kind and its terminal reason are the agent's identifiers, so the line names each one as what it is: a
+  # result of the kind success is not a review.
+  if [ "$subtype" != - ]; then
+    why="$why after $(counted "$turns" turn) and $seconds seconds, with a result of the kind $subtype"
   elif [ "$stopped" = no ]; then why="$why after $wall seconds"
   fi
-  [ "$terminal" = - ] || [ "$terminal" = completed ] || why="$why, terminal reason $terminal"
+  if [ "$terminal" != - ] && [ "$terminal" != completed ]; then
+    if [ "$subtype" != - ]; then why="$why and the terminal reason $terminal"
+    else why="$why, with the terminal reason $terminal"
+    fi
+  fi
   [ "$ok" = yes ] || why="$why, and wrote no review ($reason)"
   if [ "$refused" = yes ]; then
-    echo "a resume of the review of ${last_head:0:12} that the agent could not load, not counted as a try, $why" \
-      >> "$in/tries.txt"
+    # Two sentences: why is the second one, with its first letter in upper case (tr: macOS's bash 3.2 has no
+    # ${why^}).
+    first=$(printf '%s' "${why:0:1}" | tr '[:lower:]' '[:upper:]')
+    echo "a resume of the review of ${last_head:0:12} ended at once (at most 1 turn, or no result within a minute)" \
+      "and is not counted as a try. $first${why:1}" >> "$in/tries.txt"
   else
     echo "try $try of $tries$resumed, $why" >> "$in/tries.txt"
   fi
@@ -283,18 +344,74 @@ for ((try = 1; try <= tries; try++)); do
     | join("; ")' "$in/review.json" 2> /dev/null | tr '[:cntrl:]' ' ' | cut -c1-500) || true
   echo "facts-review-run: $why (try $try): ${detail:-no message} ($(wc -c < "$in/review.json") bytes in" \
     "$in/review.json)" >&2
-  # No further try after the 45 minutes are up, with under 10 of them left, or without a new identity token for it.
+  # The time to wait that the model gateway gave when it refused this try with status 429 (above): the longest time
+  # that a "retry after <n> s" gives in any text of the result that starts as such a refusal (the result, or an error
+  # after it), as digits with no leading zero, compared as digits so that no long one is lost; `none` when no such text
+  # gives a time; empty for any other try. Each text is read whole: the log line above shows 500 bytes of them, and the
+  # time to wait comes at the end.
+  retry=""
+  if [ "${asked%%/*}" = model-gateway ] && [ "$stopped" = no ]; then
+    retry=$(jq -r 'select(.type == "result" and (.is_error == true or (.terminal_reason // "completed") != "completed"))
+      | [.result, (.errors | if type == "array" then .[] else . end)] | map(select(type == "string"))
+      | map(select(test("^API Error: (Request rejected \\(429\\)|429)([^0-9]|$)"))) | select(. != [])
+      | [.[] | match("retry after ([0-9]+) s"; "g") | .captures[0].string | sub("^0+(?=[0-9])"; "")]
+      | if . == [] then "none" else max_by([length, .]) end' "$in/review.json" \
+      2> /dev/null) || retry=""
+    [[ $retry =~ ^(0|[1-9][0-9]*|none)$ ]] || retry=""
+  fi
+  # No further try after the 45 minutes are up or with under 10 of them left, and none after a refusal of the model
+  # gateway whose wait would leave under 10 minutes, or did (above). failure.txt counts the tries: the list of tries,
+  # which the comment and the job summary show after it, says how each one ended, and how long each wait after a
+  # refusal was, or why there was none. When the run ends after a resume that ended at once, failure.txt says that
+  # the resume is not counted as a try, in place of a count.
+  refusal="the status 429 (too many requests) of the model gateway"
   stop=""
-  if [ "$try" = "$tries" ] || [ "$timed_out" = yes ]; then stop=last
-  elif [ $((deadline - SECONDS)) -lt 600 ]; then stop=", no more tries (under 10 minutes left)"
+  if [ "$try" = "$tries" ] || [ "$timed_out" = yes ]; then
+    stop=last
+    [ -z "$retry" ] || echo "no wait after $refusal, as the $tries tries are spent" >> "$in/tries.txt"
+  elif [ $((deadline - SECONDS)) -lt 600 ]; then
+    stop=", and under 10 minutes were left for another try"
+    [ -z "$retry" ] || echo "no wait after $refusal, as under 10 minutes of the 45 were left for another try" \
+      >> "$in/tries.txt"
+  elif [ -n "$retry" ]; then
+    pause=$retry
+    [ "$retry" != none ] || pause=61
+    # A time to wait of 7 digits or more is longer than the 45 minutes, and is never read as a number: bash's arithmetic
+    # wraps one of 20 digits (2^64 + 301 is 301).
+    if [ "${#pause}" -gt 6 ] || [ $((deadline - SECONDS - pause)) -lt 600 ]; then
+      [ "${#pause}" -le 6 ] || pause="over 999999"
+      echo "no wait after $refusal, as the wait of $pause seconds would leave under 10 minutes of the 45 for another" \
+        "try" >> "$in/tries.txt"
+      stop=", and a wait after a status 429 of the model gateway would leave under 10 minutes for another try"
+    else
+      echo "facts-review-run: $refusal: a wait of $pause seconds before the next try"
+      waited=$SECONDS
+      sleep "$pause"
+      waited=$((SECONDS - waited))
+      if [ $((deadline - SECONDS)) -lt 600 ]; then
+        echo "the wait of $pause seconds after $refusal took $waited seconds, and left under 10 minutes of the 45 for" \
+          "another try" >> "$in/tries.txt"
+        stop=", and under 10 minutes were left for another try"
+      elif [ "$retry" = none ]; then
+        echo "waited 61 seconds before the next try, as the model gateway gave no time with its status 429 (too many" \
+          "requests)" >> "$in/tries.txt"
+      else
+        echo "waited $pause seconds before the next try, the time that the model gateway asked for with its status" \
+          "429 (too many requests)" >> "$in/tries.txt"
+      fi
+    fi
   fi
   if [ -n "$stop" ]; then
     [ "$stop" != last ] || stop=""
-    printf '%s\n' "$why, on try $try of $tries$stop" > "$in/failure.txt"
+    if [ "$refused" = yes ]; then tried="a resume, which is not counted as a try,"
+    elif [ "$try" = 1 ]; then tried="1 try"
+    else tried="$try tries"
+    fi
+    printf '%s\n' "the review agent ended $tried without a review$stop" > "$in/failure.txt"
     exit 1
   fi
   if [ "$refused" = yes ]; then
-    echo "facts-review-run: the agent could not resume the conversation $last_id (exit $code, $turns turns): a fresh" \
+    echo "facts-review-run: the resume of the conversation $last_id ended at once (exit $code, $turns turns): a fresh" \
       "review instead, which is try $try"
     try=$((try - 1))
   elif [ -n "$resumed" ]; then

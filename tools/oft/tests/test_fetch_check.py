@@ -19,10 +19,11 @@ import unittest
 from unittest import mock
 
 from oft import check, facts, fetch, generate, layout, plan, port, rules, schema, symbols, unitmodel, unitpaths, yamlio
-from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN, OWN_RECIPE,
-                               OWN_YAML, PUB_YAML, PUBLIC, REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, gh_text,
-                               gh_value, git_commit, git_repo, later_release, name_harness_model, older_shape,
-                               own_recipe, pub_fixture, recipe_built_zlib, recipe_only_rebuild, rename_namespace, tree,
+from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN,
+                               OWN_RECIPE, OWN_YAML, PUB_YAML, PUBLIC, REPO, SIB, SIB_YAML, Tree, TreeCopy,
+                               add_findings, fork_build, gh_text, gh_value, git_commit, git_repo, later_release,
+                               name_harness_model, older_shape, own_recipe, pub_fixture, recipe_built_zlib,
+                               recipe_only_rebuild, rename_namespace, tree, with_record,
                                with_scripts)
 
 HAVE_ZSTD = shutil.which("zstd") is not None
@@ -1226,7 +1227,7 @@ class CheckStatements(CheckCase, unittest.TestCase):
         """The check-of-record tool's build-service rule takes the LAST non-blank line of job.log and
         requires it to be the `oft check: ` summary; the pod prints nothing after a pass, so a COMPILED line
         printed after it would leave every passing check of record `unresolved` (the second non-author
-        review of #2109, 2026-11-06).  The farm runner's RUN_SCRIPT and docs/check-of-record.md say the
+        review of #2109, 2026-11-06).  The build-cluster runner's RUN_SCRIPT and docs/check-of-record.md say the
         same.  So the counts go on the line BEFORE it, and that order is the contract."""
         with self.prepared("proof") as t, mock.patch.object(check.os, "sched_getaffinity", return_value={0, 1, 2, 3}):
             self.tools()
@@ -1243,7 +1244,7 @@ class CheckStatements(CheckCase, unittest.TestCase):
         compile_lib and
         check_proof themselves, positionally, from outside this module, and are not changed by this PR.  The
         compilation counter is therefore a KEYWORD parameter with a default on each, and a call that passes
-        none compiles exactly as before, counting into a throwaway (the CI/CD lead, 2026-11-06 17:25Z)."""
+        none compiles exactly as before, counting into a throwaway (2026-11-06 17:25Z)."""
         import inspect
         for fn, before in ((check.check_statements, ["root", "h", "allowed", "work", "out", "rocqchk"]),
                            (check.compile_lib, ["root", "h", "work", "libs", "out"]),
@@ -1265,9 +1266,9 @@ class CheckStatements(CheckCase, unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_split_job_of_a_library_less_unit_fails_on_a_broken_proof(self):
         """The route the sixth review of #2109 found. A unit too long for one job is checked one statement
-        per job, as `--parts proofs --statements S`, which is the farm's split. With no proof library, the
+        per job, as `--parts proofs --statements S`, which is the build cluster's split. With no proof library, the
         proof directory's dune build (build_proof_dirs, option D) is the FIRST thing that touches a .v file;
-        uncounted, a proof that does not compile would leave the round at COMPILED 0 and VOID, and the farm
+        uncounted, a proof that does not compile would leave the round at COMPILED 0 and VOID, and the build cluster
         reruns a void unit for ever, so the broken proof would never be reported.  Its targets are counted."""
         with self.prepared("proof") as t, self.four_cpus():
             # a proof dune cannot build: the case the review found, and the one that was voided
@@ -1286,7 +1287,7 @@ class CheckStatements(CheckCase, unittest.TestCase):
     def test_a_split_job_of_a_library_less_unit_fails_on_a_proof_directory_the_guard_refuses(self):
         """The same route as the test above, when the guard refuses the proof directory (review 1 of OSSV-300, finding
         3): compile_lib has no library to build and build_proof_dirs runs no dune, so nothing is compiled, and the run
-        would end at COMPILED 0 and VOID, which the farm reruns for ever.  The refusal is a verdict on the proof's own
+        would end at COMPILED 0 and VOID, which the build cluster reruns for ever.  The refusal is a verdict on the proof's own
         files, so the run FAILs with it; COMPILED stays 0, the compiles started."""
         pd = "proofs/zlib/checksum_fuzzer/plain_halts"
         for case, (rel, text, why) in self.GUARD_REFUSALS.items():
@@ -1946,7 +1947,7 @@ class CheckLibraries(CheckCase, unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_proofs_run_refuses_a_binary_that_is_not_the_pinned_one(self):
         """OSSV-462.  `--parts proofs` with no statements part compared nothing with harness.yaml, so
-        the farm's split per-proof jobs (`--parts proofs --statements S`) compiled the images of whatever ELF the
+        the build cluster's split per-proof jobs (`--parts proofs --statements S`) compiled the images of whatever ELF the
         staged archive held, and dune, which reads no hash, let that pass."""
         with self.prepared("proof") as t:
             tl = self.tools()
@@ -1994,7 +1995,7 @@ class CheckLibraries(CheckCase, unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_split_proof_process_refuses_it_too_with_the_facts_of_the_unit(self):
-        """The farm's split runs each statement's proof in a process of its own, with --facts-from; the pins come
+        """The build cluster's split runs each statement's proof in a process of its own, with --facts-from; the pins come
         from the harness.yaml the facts were written from, so that process refuses the wrong binary as well."""
         with self.prepared("library") as t:
             self.tools()
@@ -2518,7 +2519,7 @@ class CheckWrapperAndFacts(CheckCase, unittest.TestCase):
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_rocq_runs_with_the_largest_stack_allowed(self):
         # large proof terms overflow the usual 8 MiB stack: rocq runs with soft = min(hard, 2 GiB), an unlimited hard
-        # limit counted as infinite (the CI/CD lead, 2026-11-01), so 2097152 KiB unless the hard limit is lower
+        # limit counted as infinite (2026-11-01), so 2097152 KiB unless the hard limit is lower
         with self.prepared("proof") as t:
             tl = self.tools()
             soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
@@ -2993,7 +2994,7 @@ class LogErrors(unittest.TestCase):
     def test_an_error_with_no_file_header_before_it_opens_a_block_with_its_context(self):
         """dune prints some errors with no location (`Error: Don't know how to build ...`).  Such a line among the
         rules dune ran opens a block of its own, with the 5 lines before it, as the gate's pod script reads it with `grep -C 5`
-        (the CI/CD lead's two probe logs of #918)."""
+        (the two probe logs of #918)."""
         rules = ["        rocq lib/A%d.vo" % n for n in range(1000)]
         got = self.errors(rules + ["Error: Can't find file lib/X.v on loadpath"] + rules)
         self.assertEqual(got.split("\n")[1:8], [
@@ -3009,7 +3010,7 @@ class LogErrors(unittest.TestCase):
         self.assertNotIn("Warning", got, "the warning's block holds no Error: line")
 
     def test_an_error_late_in_a_block_is_quoted_whole(self):
-        """The CI/CD lead's sweeps of 5a85aa408c04: a warning's block, N lines, a headerless Error: line, 5 more lines.
+        """The sweeps of 5a85aa408c04: a warning's block, N lines, a headerless Error: line, 5 more lines.
         With ASCII lines of about 80 bytes and with lines of 3-byte characters (as Rocq prints goals), the Error:
         line is quoted whole for every N: one that would not fit whole in the open block opens its own."""
         err = "Error: Don't know how to build lib/X.vo"
@@ -3023,7 +3024,7 @@ class LogErrors(unittest.TestCase):
                     self.assertIn("the log holds 1 Error: block(s): 1 quoted here;", got)
 
     def test_the_quoted_lines_are_bounded_in_bytes_and_lines_prefixes_included(self):
-        """The CI/CD lead's probes of #918: a header and an error, then 20,000 empty lines; and one line of 20,000
+        """The probes of #918: a header and an error, then 20,000 empty lines; and one line of 20,000
         vertical tabs, which str.splitlines cuts into one piece each."""
         for extra in ([""] * 20000, ["\x0b" * 20000]):
             got = self.errors(['File "lib/A.v", line 1, characters 0-1:', "Error: x"] + extra)
@@ -3066,7 +3067,7 @@ class LogErrors(unittest.TestCase):
 @functools.cache
 def reach_step():
     """pr.yml's reach step, its script in place of its call (with_scripts), its text and its env:, read once a process:
-    pr.yml parsed whole and the script read in took about 0.1 s in the pod for each of the 175 runs of the step below.
+    pr.yml parsed whole and the script read in took about 0.1 s in the pod for each of the 137 runs of the step below.
     No case writes it."""
     return next(s for s in with_scripts(yamlio.load_file(PR_YML))["jobs"]["plan"]["steps"]
                 if s.get("id") == "reach")
@@ -3104,7 +3105,7 @@ def head_checkout(head, head_release, projects):
 class ReachCase:
     """pr.yml's reach step, run as the workflow runs it (pr_reach_step), for ReachStep and the classes beside it, which
     share its cases between them so that each class ends within its time: the step itself, its python, git, grep and
-    jq, takes 0.6 to 1.6 s a run in the pod, and the cases run it 175 times, 217 to 228 s in all."""
+    jq, takes 0.6 to 1.6 s a run in the pod, and the cases run it 137 times."""
 
     # While the class runs: (a folder, {(release.yaml's text, the projects): (head/ in that folder, its BASE)}), each
     # head/ made by head_checkout at the first case that writes those texts and copied for each case that does
@@ -3233,16 +3234,17 @@ class ReachStepControls(ReachCase, unittest.TestCase):
 
 
 class ReachStepRoutes(ReachCase, unittest.TestCase):
-    """The reach step starts the slow jobs by the kind of run alone (the fast filter): 36 runs of the step in one test,
+    """The reach step starts the slow jobs by the kind of run alone (the fast filter): 40 runs of the step in one test,
     in a class of its own."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_starts_the_slow_jobs_by_the_kind_of_run_alone(self):
         """The fast filter (Dispatch issue OSSV-737, R6 and R10).  A pull request of the internal repository starts
         none of the tools' tests, the whole-tree lint and the controls, whatever it changes: a workflow, a
-        .gitattributes, a quoted path, a tool, theories/ and a run with no base among them.  A merge queue group, a
-        push and a pull request of theorem-labs/oss-verify-proofs start all three, whatever they change: CHANGELOG.md
-        alone and a proof among them.  A filter that kept a path rule on either side fails here."""
+        .gitattributes, a quoted path, a tool, theories/, dev/stream's copy of the fork pin and a run with no base
+        among them.  A merge queue group, a push and a pull request of theorem-labs/oss-verify-proofs start all three,
+        whatever they change: CHANGELOG.md alone and a proof among them.  A filter that kept a path rule on either
+        side fails here."""
         with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
             release = f.read()
         cases = [
@@ -3253,6 +3255,9 @@ class ReachStepRoutes(ReachCase, unittest.TestCase):
             ("a .gitattributes", ["proofs/.gitattributes"], "true"),
             ("a quoted path", ['"docs/a\\tb.md"'], "true"),
             ("release.yaml, the same images", ["release.yaml"], "true"),
+            # test_fork_pin.ForkPinStreamCopy holds dev/stream's copy of the fork pin equal to the record of the fork
+            # build, and the tools' tests read it: before the fast filter a change of it alone ran them
+            ("dev/stream's copy of the fork pin", ["dev/stream/bin/testdata/fork-pin-images.yaml"], "true"),
             ("a tool", ["tools/oft/lint.py"], "true"),
             ("theories", ["theories/Shapes.v"], "true"),
             ("not routed", ["CHANGELOG.md"], "false"),
@@ -3266,41 +3271,6 @@ class ReachStepRoutes(ReachCase, unittest.TestCase):
                     self.assertEqual(rc, 0, output)
                     self.assertEqual((got.get("repository_lint"), got.get("tests"), got.get("controls")),
                                      (want, want, want), output)
-
-
-class ReachStepRunOnce(ReachCase, unittest.TestCase):
-    """The stream_outside_tests job's two steps of the proofs clone, which run where the job's env holds NS_TEST_OLD."""
-
-    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
-    def test_the_two_steps_of_the_proofs_clone_run_only_where_the_job_s_env_holds_ns_test_old(self):
-        """The two steps of the proofs clone, which Dispatch issue OSSV-737 moved from stream_tools into the
-        stream_outside_tests job, run in a job whose env holds NS_TEST_OLD, as the step before them sets it from
-        dev/stream/data/test-commits.env.  Without it (a tree without that file, the public one) the two steps of the
-        proofs clone skip everywhere.  The blobs step also runs only where base/ holds the script it calls (its `if:`
-        ends in hashFiles of that path): a base without it (a release's, whose cut removes the script) skips it."""
-        from oft.tests.test_facts_review_gate import evaluate
-        steps = yamlio.load_file(PR_YML)["jobs"]["stream_outside_tests"]["steps"]
-        names = [s.get("name") for s in steps]
-        clone = {"a proofs clone of the four commits the lane/tools tests read",
-                 "the other three commits, and the blobs the tests read"}
-        env = {"NS_TEST_OLD": "0" * 40}
-        # a job whose base/ holds the blobs step's script: hashFiles of it finds it; and one whose base/ does not
-        held = {"hashFiles": lambda *paths: "the hash of the files"}
-        gone = {"hashFiles": lambda *paths: ""}
-        self.assertLessEqual(clone, set(names), names)
-        self.assertLess(names.index("the commits the lane/tools tests read"), min(names.index(n) for n in clone))
-        for event, repository in (("pull_request", INTERNAL), ("merge_group", INTERNAL), ("push", INTERNAL),
-                                  ("pull_request", PUBLIC)):
-            github = {"event_name": event, "repository": repository}
-            for s in steps:
-                if s.get("name") in clone:
-                    with self.subTest(event=event, repository=repository, step=s["name"]):
-                        self.assertTrue(evaluate(s["if"], {}, github=github, env=env, extra=held), s["name"])
-                        self.assertFalse(evaluate(s["if"], {}, github=github, env={"NS_TEST_OLD": ""}, extra=held),
-                                         s["name"])
-                        blobs = s["name"] == "the other three commits, and the blobs the tests read"
-                        self.assertEqual(evaluate(s["if"], {}, github=github, env=env, extra=gone), not blobs,
-                                         s["name"])
 
 
 class LpsPinCases(ReachCase):
@@ -3362,7 +3332,8 @@ class LpsPinCases(ReachCase):
 
 
 class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
-    """The reach step's answer for the lps_pin job on a pull request, and for a run with no base to compare with."""
+    """The reach step's answer for the lps_pin job on a pull request, for a run with no base to compare with, and for a
+    change of release.yaml's record of a fork build or of rocq.version."""
 
     @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
     def test_the_reach_step_names_a_change_to_the_pins_or_theories_for_the_lps_pin_job(self):
@@ -3378,6 +3349,34 @@ class ReachStepLpsPin(LpsPinCases, unittest.TestCase):
         rc, output, got = self.pr_reach_step(base, base, ["theories/Shapes.v"], routed="false", event="push")
         self.assertEqual((rc, got.get("lps_pin"), got.get("theories"), got.get("checker_repin"),
                           got.get("runner_repin")), (0, "true", "true", "true", "true"), output)
+
+    @unittest.skipUnless(HAVE_PR_YML, "no .github/workflows/pr.yml beside tools/oft")
+    def test_a_change_of_the_checker_s_record_or_of_rocq_version_is_a_checker_repin(self):
+        """release.yaml's record of a fork build (images.checker_build) names the packages and the labels the lps_pin
+        job holds the checker image to, and rocq.version the Rocq that image holds: a change that adds, changes or
+        removes the record, or changes rocq.version, with images.checker left as the base's, is a checker repin and
+        no runner repin.  The same record and version are none, whatever else changes.  The record is the one
+        images.yml wrote (fixtures/fork-build.json), put in release.yaml as text, which no schema reads here."""
+        with open(os.path.join(REPO, "tools", "oft", "tests", "fixtures", "tree", "release.yaml")) as f:
+            base = f.read()
+        record, moved = fork_build(), fork_build()
+        moved["rocq"]["commit"] = "08" * 20
+        stock = "rocq:\n  package: rocq-core\n  version: 9.2.0\n"
+        self.assertIn(stock, base)
+        fork = base.replace(stock, stock.replace("9.2.0", record["rocq"]["opam_version"]))
+        for name, head_release, base_release, want in (
+                ("a record added", with_record(fork, record), base, "true"),
+                ("the record's rocq.commit alone", with_record(fork, moved), with_record(fork, record), "true"),
+                ("the record removed", fork, with_record(fork, record), "true"),
+                ("rocq.version alone", fork, base, "true"),
+                ("the same record and version, another date",
+                 with_record(fork, record).replace("date: 2026-11-02", "date: 2026-11-03"), with_record(fork, record),
+                 "false")):
+            with self.subTest(case=name):
+                rc, output, got = self.pr_reach_step(head_release, base_release, ["release.yaml"])
+                self.assertEqual(rc, 0, output)
+                self.assertEqual((got.get("lps_pin"), got.get("checker_repin"), got.get("runner_repin")),
+                                 ("true", want, "false"), output)
 
 
 class ReachStepLpsPinMergeGroup(LpsPinCases, unittest.TestCase):

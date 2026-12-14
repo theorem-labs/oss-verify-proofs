@@ -16,8 +16,8 @@ census") gives the rule.
 """
 from bisect import bisect_right
 from collections import Counter
-from dataclasses import dataclass, field
-from functools import partial
+from dataclasses import dataclass, field, replace
+from functools import cache, partial
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -28,10 +28,11 @@ import sys
 from typing import NamedTuple
 
 from . import pairs
-from .rocqparse import (DECL_KW, IDENT, LEAD_WORDS, PROOF_KW, PROOF_TERM_RE, QID, QID_RE, ROCQ_IDENT, ROCQ_IDENT_AFTER,
-                        ROCQ_IDENT_RE, SELECTOR, SELECTOR_WORDS, TERMINATORS, TOKEN_AFTER, TOKEN_BEFORE, TYPE_KW,
-                        WHERE_RE, assigns, blank_bytes, blank_text, byte_sentences, command_at, command_head,
-                        outer_text, parse_binders, parse_file, record_fields)
+from .rocqparse import (DECL_KW, HIDDEN_BLANK_RE, IDENT, LEAD_WORDS, MODULE_PREFIX, PROOF_KW, PROOF_TERM_RE, QID,
+                        QID_RE, RECORD_KW, ROCQ_BLANK, ROCQ_BLANK_RUN_RE, ROCQ_BLANKS, ROCQ_IDENT, ROCQ_IDENT_AFTER,
+                        ROCQ_IDENT_CONT_RE, ROCQ_IDENT_RE, SCOPE_KW, SELECTOR, SELECTOR_WORDS, TERMINATORS, TOKEN_AFTER,
+                        TOKEN_BEFORE, TYPE_KW, WHERE_RE, _WITH_RE, assigns, blank_bytes, blank_text, byte_sentences,
+                        command_at, command_head, outer_text, parse_binders, parse_file, record_fields, split_sentences)
 from .units import dune_forms, dune_package
 
 
@@ -1201,35 +1202,87 @@ def candidate(file, rel, line, name, modules, unit, header, under_binders, why=N
     return found
 
 
+def _hidden_blank(header, src):
+    """The Header `header` that `read_header` reads in a declaration's raw text after its lead `src`, `normalize`d, with
+    no tokens where the code of `src` holds a character Python reads as white space and Rocq does not (rocqparse's
+    HIDDEN_BLANK_RE), which `normalize` joins as white space: `-> False\\u00a0` is no `False` to Rocq, and would be
+    Logic.False to the parser.  So no rule reads its statement or its tokens, as for a text the tokenizer cannot read
+    (`read_candidate`, `redefinition`, `implicit_holds`, `statement_images`); its text and its name stay."""
+    found = HIDDEN_BLANK_RE.search(blank_text(src, strings=False))
+    return header if found is None else replace(
+        header, tokens=None, unlexed=f"U+{ord(found[0]):04X} in the statement, which Rocq reads as no white space")
+
+
+#: The commands that bind a section's names (`hidden_binder`), each by its first word after its lead.
+SECTION_BINDER_KW = ("Variable", "Variables", "Hypothesis", "Hypotheses", "Context")
+#: The items of parse_file's for a section's binders: `candidate_statements` marks a frame with one, and
+#: `hidden_binder` hides every binder sentence that starts none.
+BINDER_ITEMS = ("variable", "context", "hypothesis")
+
+
+def hidden_binder(vf):
+    """The reason every candidate of the parsed file `vf` is unread for, or None: its first sentence, a proof's too,
+    whose first word after its lead (`command_head`) is one of SECTION_BINDER_KW, under no `Fail` (or `Succeed`,
+    `Lead.undone`), and that starts no binder item of parse_file's: a sentence in a proof extent, which parse_file reads
+    as the proof's, or a binder that it reads as another command (`Context(H : False).`).  Rocq 9.2 binds its name in
+    both."""
+    if not any(word in vf.blank for word in SECTION_BINDER_KW):      # no sentence can start with one
+        return None
+    items = {item.start for item in vf.items if item.kind in BINDER_ITEMS}
+    for start, end in split_sentences(vf.blank):
+        lead, word = command_head(vf.blank[start:end])
+        if word in SECTION_BINDER_KW and not lead.undone and start not in items:
+            return f"its file holds `{word}` at line {vf.lineno(start)}, a binder that the census does not read"
+    return None
+
+
 def candidate_statements(file, rel, src):
     """The statements of one proof-library file's candidates, each (line, name, the modules it is declared in, its
     Header (`read_header`), whether it is under section binders, the reason it is unread for or None): a declaration of
     CANDIDATE_KW whose statement is witness-like (`witness_like`) and whose proof is closed (CLOSED), closed by `Save`,
     or ends where the rule cannot tell; and one inside another declaration's proof extent whose header HEADER_RE
-    reads."""
+    reads.  Each is named as its raw text writes the name (_NAME_RE, with Rocq's blanks: `Theorem w\\u00a0x` is named
+    `w\\u00a0x`), and its Header is `_hidden_blank`'s.  One declared inside a `Module Type` named by a head is unread
+    (`_head_module_type`), in a file whose scopes and proof extents parse_file reads as Rocq does (`_misread`); in
+    another, layer 1 refuses the type by its name.  In a file with a `hidden_binder`, or whose declaration extent
+    holds a Section, Module or End sentence under no Fail or Succeed (parse_file reads no scope), each is unread too."""
     vf = parse_file(file, rel, src=src)
+    misread = cache(partial(_misread, vf))      # read only for a module type named by a head
     frames = [False]      # per open section (the file first): binders seen
+    types = []      # per open module (parse_file's `modules`): the reason for a module type named by a head, or None
     out = []
+    scope = None      # the reason of the first Section, Module or End sentence in a declaration's extent
     for item in vf.items:
         if item.kind == "section_open":
             frames.append(False)
         elif item.kind == "section_close" and len(frames) > 1:
             frames.pop()
-        elif item.kind in ("variable", "context", "hypothesis"):
+        elif item.kind == "module_open":
+            types.append(_head_module_type(vf, item, misread))
+        elif item.kind == "module_close":
+            types.pop()
+        elif item.kind in BINDER_ITEMS:
             frames[-1] = True
         elif item.kind == "decl":
-            inner = item.inner
-            for start, end, lead, _ in inner:
+            inner, typed = item.inner, next(filter(None, types), None)
+            for start, end, lead, word in inner:
+                if scope is None and word in SCOPE_KW:      # a Section, Module or End that this extent hides
+                    scope = (f"its file holds `{word}` at line {vf.lineno(start)} in a declaration's extent, "
+                             "a scope that the census does not read")
                 # a declaration inside another's proof extent is no item of parse_file's: listed, never read
                 header = read_header(normalize(vf.src[start + lead.end:end]))
                 if header.name is not None and witness_like(header):
-                    why = f"proof extent unreadable: inside the proof of {declared_name(vf, item)} (line {item.line})"
-                    out.append((vf.lineno(start), header.name, tuple(item.modules), header, any(frames), why))
+                    outer = declared_name(vf, item) or f"a {item.kw} whose name the census cannot read"
+                    why = f"proof extent unreadable: inside the proof of {outer} (line {item.line})"
+                    name = _NAME_RE.match(vf.blank, start + lead.end + len(word))
+                    out.append((vf.lineno(start), name[1] if name else header.name, tuple(item.modules),
+                                _hidden_blank(header, vf.src[start + lead.end:end]), any(frames), why))
             if item.kw not in CANDIDATE_KW:
                 continue
             header = read_header(normalize(item.stmt[item.lead.end:]))
             if not witness_like(header):
                 continue
+            header = _hidden_blank(header, item.stmt[item.lead.end:])
             if inner:
                 why = (f"proof extent unreadable: it holds `{inner[0][3]}` at line {vf.lineno(inner[0][0])}, "
                        "so where its proof ends is not known")
@@ -1243,7 +1296,11 @@ def candidate_statements(file, rel, src):
                 why = "Program: its obligations can be closed by `Admit Obligations`, which the census does not read"
             else:
                 why = None
-            out.append((item.line, declared_name(vf, item), tuple(item.modules), header, any(frames), why))
+            out.append((item.line, declared_name(vf, item) or header.name, tuple(item.modules), header, any(frames),
+                        "; ".join(filter(None, (why, typed))) or None))
+    hidden = (hidden_binder(vf) or scope) if out else None
+    if hidden:      # a name bound or a scope opened where the census does not read it: no candidate of the file is read
+        out = [(*found, "; ".join(filter(None, (why, hidden)))) for *found, why in out]
     return out
 
 
@@ -1293,9 +1350,10 @@ MUTUAL_KW = WHERE_KW + THEOREM_KW + ("Let",)
 #: field's `;`, after which the byte prefilter reads a name (`may_redefine`), past the attributes a field may carry.
 CONSTRUCTOR_SEPARATORS = (":=", "|")
 TYPE_SEPARATORS = CONSTRUCTOR_SEPARATORS + ("{", ";")
-_AFTER_RE = re.compile(r"(?:" + TOKEN_BEFORE + r"with\s+|(?:" + "|".join(map(re.escape, CONSTRUCTOR_SEPARATORS))
-                       + r")\s*)(" + ROCQ_IDENT + r")")
-_MUTUAL_RE = re.compile(TOKEN_BEFORE + r"with\s+(" + ROCQ_IDENT + r")")
+_AFTER_RE = re.compile(r"(?:" + TOKEN_BEFORE + r"with" + ROCQ_BLANK + r"+|(?:"
+                       + "|".join(map(re.escape, CONSTRUCTOR_SEPARATORS)) + r")" + ROCQ_BLANK + r"*)("
+                       + ROCQ_IDENT + r")")
+_MUTUAL_RE = re.compile(TOKEN_BEFORE + r"with" + ROCQ_BLANK + r"+(" + ROCQ_IDENT + r")")
 #: A notation command's string, after its lead (`Reserved Notation "x /\ y"`); the words a `where` clause's strings
 #: follow (the one after `where` and each after `and`, Rocq's `decl_notations`; rocqparse's WHERE_RE finds a clause),
 #: and a string after one.
@@ -1304,16 +1362,27 @@ _WHERE_WORD_RE = re.compile(TOKEN_BEFORE + r"(?:where|and)" + TOKEN_AFTER)
 _STRING_AFTER_RE = re.compile(r'\s*"((?:[^"]|"")*)"')
 #: The name a command declares, read as a whole Rocq identifier (ROCQ_IDENT) from its text, where parse_file and
 #: the index read an ASCII prefix: after a declaration's keyword, a `Let` (`Let Fixpoint` too), an abbreviation's
-#: `Notation` or `Abbreviation`, and the other commands that declare the name after their keyword.
-_NAME_RE = re.compile(r"\s*(" + ROCQ_IDENT + r")")
-_LET_NAME_RE = re.compile(r"Let\s+(?:(?:Co)?Fixpoint\s+)?(" + ROCQ_IDENT + r")")
-_ABBREVIATION_RE = re.compile(r"(?:Notation|Abbreviation)\s+(" + ROCQ_IDENT + r")")
-_NAMED_RE = re.compile(r"(?:Canonical(?:\s+Structure)?|Coercion|(?:Combined\s+)?Scheme|Primitive)\s+("
-                       + ROCQ_IDENT + r")")
-_MODULE_NAME_RE = re.compile(r"(?:Declare\s+)?Module\s+(?:Type\s+)?(?:(?:Import|Export)\s+)?(" + ROCQ_IDENT + r")")
+#: `Notation` or `Abbreviation`, and the other commands that declare the name after their keyword, each after Rocq's
+#: blanks (ROCQ_BLANK): `Definition \u00a0False` declares `\u00a0False`, which `_words` compares.
+_NAME_RE = re.compile(ROCQ_BLANK + r"*(" + ROCQ_IDENT + r")")
+_LET_NAME_RE = re.compile(r"Let" + ROCQ_BLANK + r"+(?:(?:Co)?Fixpoint" + ROCQ_BLANK + r"+)?(" + ROCQ_IDENT + r")")
+_ABBREVIATION_RE = re.compile(r"(?:Notation|Abbreviation)" + ROCQ_BLANK + r"+(" + ROCQ_IDENT + r")")
+_NAMED_RE = re.compile(r"(?:Canonical(?:" + ROCQ_BLANK + r"+Structure)?|Coercion|(?:Combined" + ROCQ_BLANK
+                       + r"+)?Scheme|Primitive)" + ROCQ_BLANK + r"+(" + ROCQ_IDENT + r")")
+_MODULE_NAME_RE = re.compile(r"(?:Declare" + ROCQ_BLANK + r"+)?" + MODULE_PREFIX + "(" + ROCQ_IDENT + ")")
+#: The whole name (ROCQ_IDENT) of the scope a `Section`, a module command or an `End` opens or closes (`_misread`).
+_SCOPE_NAME_RE = re.compile(r"(?:(?:Section|End)" + ROCQ_BLANK + "+|" + MODULE_PREFIX + ")(" + ROCQ_IDENT + ")")
+#: A `Module Type` command's start, as MODULE_PREFIX reads its `Type`: after Rocq's blanks, and before one
+#: (`Module Type\u00a0X` is the module `Type\u00a0X`).  Rocq gives a name declared in a module type no meaning outside
+#: it (Rocq 9.2: after `Module Type Logic. Parameter False : Prop. End Logic.`, `Logic.False` is Corelib's False), so
+#: its own name is no module that a rebinding of a name the census reads passes through outside it, where the census
+#: knows its scope (in a file not `_misread`; a candidate inside it is unread, `_head_module_type`); the names it
+#: declares count all the same, since an `Include` of it declares them again.
+_MODULE_TYPE_RE = re.compile(r"Module" + ROCQ_BLANK + r"+Type" + ROCQ_BLANK)
 #: The name a proof's last sentence declares it under, `Save <name>` or `Defined <name>`, at the end of a parsed
 #: declaration's text; and what `_proof_extents` blanks.
-_RENAMED_RE = re.compile(TOKEN_BEFORE + r"(?:Save|Defined)\s+(" + ROCQ_IDENT + r")\s*\.\Z")
+_RENAMED_RE = re.compile(TOKEN_BEFORE + r"(?:Save|Defined)" + ROCQ_BLANK + r"+(" + ROCQ_IDENT + r")" + ROCQ_BLANK
+                         + r"*\.\Z")
 _NOT_NEWLINE_RE = re.compile(r"[^\n]")
 #: A word a command `redefinitions` reads starts with (a declaration, Let, Goal, a notation, a binder list, the other
 #: naming commands, a module): a proof extent that holds none declares nothing it reads, and is not parsed.  `Save` and
@@ -1331,6 +1400,102 @@ def declared_name(vf, item):
     None.  parse_file's `item.name` is the name's ASCII prefix, as the index reads every name."""
     m = _NAME_RE.match(vf.blank, item.start + item.lead.end + len(item.kw))
     return m[1] if m else None
+
+
+def _misread(vf):
+    """Whether parse_file may read a scope of the parsed file `vf` otherwise than Rocq 9.2, or take a command of it into
+    a proof extent, where it is no item of the file, so that the census knows neither a module type's scope nor what
+    it declares (README.md, "The group census", gives Rocq 9.2's reading of each case): a declaration whose keyword is
+    no theorem's (PROOF_KW) with no `:=` outside brackets (parse_file's `_find_top`), which parse_file reads as one
+    that opens a proof up to the next terminator (Rocq 9.2 opens none at `Inductive E : Prop.`); a proof extent that
+    holds a command (COMMAND_WORDS, after its lead) other than `Proof` and its end; a sentence that starts with a word
+    of SCOPE_KW, other than, with no lead, one that opens a scope to parse_file under its whole name (_SCOPE_NAME_RE),
+    with no `<` but in `<:` (Rocq 9.2 refuses `Module M <<: U.`), and an End whose whole name is the name parse_file
+    stored for the scope open innermost, of its kind (it stores an ASCII prefix: `Logic` at `Module Logicé.`, and
+    closes it at `End Logicé.`), and a module alias, one `:=` that nests in nothing (`assigns`) and no `with` (Rocq 9.2
+    opens a scope at `Module M (X : T with Definition t := nat).` and at `Module éM.`, where parse_file opens none);
+    and a scope open at the end of the file."""
+    for item in vf.decls():
+        extent = vf.blank[item.start + len(item.stmt):item.end]
+        if item.kw not in PROOF_KW and item.terminator != ":=" or any(
+                command_head(extent[start:end])[1] in _HIDDEN_WORDS for start, end in split_sentences(extent)):
+            return True
+    scopes = []     # (section or module, the name parse_file stored) of each scope it has open, the innermost last
+    for item in vf.items:
+        text = "" if item.kind == "decl" else vf.blank[item.start:item.end]     # a declaration starts with its keyword
+        lead, word = command_head(text)
+        if word in SCOPE_KW:
+            kind, _, how = item.kind.partition("_")
+            name = not (lead.words or lead.attributes or lead.in_proof) and _SCOPE_NAME_RE.match(text, lead.end)
+            if name and how == "open" and name[1] == item.name and "<" not in text.replace("<:", ""):
+                scopes.append((kind, item.name))
+            elif name and how == "close" and scopes[-1:] == [(kind, name[1])]:
+                scopes.pop()
+            elif not (word == "Module" and item.kind == "other" and text.count(":=") == 1 and assigns(text)
+                      and not _WITH_RE.search(text)):
+                return True
+    return bool(scopes)
+
+
+def _module_name(blank, at, misread):
+    """The module that the module command at `at` of a blanked text declares, as _MODULE_NAME_RE reads its name; None
+    for a `Module Type` named by a head (_MODULE_TYPE_RE) in a file that is not `misread` (`_misread`), where the
+    census knows its scope, which declares none."""
+    name = _MODULE_NAME_RE.match(blank, at)
+    if name and not MODULE_HEADS.isdisjoint(_words(name[1])) and _MODULE_TYPE_RE.match(blank, at) and not misread():
+        return None
+    return name
+
+
+def _module_word_at(blank, item):
+    """Where the first word, `Module`, of the command of a module_open `item` of the blanked text `blank` starts: after
+    its lead (`command_head`), where _MODULE_TYPE_RE and _MODULE_NAME_RE read it."""
+    return item.start + command_head(blank[item.start:item.end])[0].end
+
+
+def _head_module_type(vf, item, misread):
+    """The reason a candidate declared inside the scope that the module_open `item` of a parsed file opens is unread
+    for, where it is a `Module Type` named by a head (_MODULE_TYPE_RE, MODULE_HEADS) in a file that is not `misread`
+    (`_misread`, where layer 1 refuses the type by its name), or None.  Inside it, Rocq reads a name through the type's
+    own name, one an `Include` gives it too (Rocq 9.2: in `Module Type Logic. Include T.`, `Logic.False` is T's
+    `False`), which the census does not follow."""
+    at = _module_word_at(vf.blank, item)
+    named = _MODULE_TYPE_RE.match(vf.blank, at) and _MODULE_NAME_RE.match(vf.blank, at)
+    if named is None or MODULE_HEADS.isdisjoint(_words(named[1])) or misread():
+        return None
+    return f"declared in a module type the census reads a name by, `Module Type {named[1]}` (line {item.line})"
+
+
+#: A run of a name that holds no mark, no non-breaking space and no other white space (`\w`, `'` and a path's `.`):
+#: what `normalize`, the ASCII tokenizer and a name read by its spelling show of it.
+_WORD_RUN_RE = re.compile(r"[\w'.]+")
+
+
+def _words(name, marks=True):
+    """The words a name the census reads whole (ROCQ_IDENT, or a path of them) may be where it is compared with what
+    `normalize` or the ASCII tokenizer reads (a statement's text and tokens), or with a name the census reads by its
+    spelling (DECLARED, MODULE_HEADS, READ_SHORT_NAMES, a coercion's class): none for None; the name itself where it
+    holds no mark, no non-breaking space and no other white space; else each of its runs (_WORD_RUN_RE: `False\\u00a0`,
+    `\\u00a0False` and `False\\u0323` may be `False`).  With `marks` False (a Definition's name, a field and a scope
+    key), a mark is a character of the name and only white space splits it: Rocq 9.2 reads such a name as its own
+    where it lexes the mark as one of an identifier (U+0323: test_groups_layer2's
+    test_the_census_reads_each_name_it_reports_as_a_whole_identifier and
+    test_a_marked_scope_key_and_marked_tactics_read_as_rocq_9_2_reads_them), and fails at a mark it calls Unknown
+    (U+0903), where the gate's compile rejects the file (README.md, the group census's step 3)."""
+    if not name:
+        return []
+    return _WORD_RUN_RE.findall(name) if marks else name.split()
+
+
+#: A character Rocq 9.2 lexes as neither a blank nor one of an identifier, and fails at unless a notation starts
+#: there: one of HIDDEN_BLANK_RE but the non-breaking space, which is a letter to Rocq (a vertical tab, U+2003).
+_STRAY_BLANK_RE = re.compile(r"[^\S\u00a0" + ROCQ_BLANKS + "]")
+#: A character `_words` may split a name at, a mark or a non-breaking space (one of ROCQ_IDENT_CONT that _WORD_RUN_RE
+#: is not), or one of HIDDEN_BLANK_RE: `may_redefine` parses a file that holds one.
+_SPLIT_RE = re.compile(r"(?![\w'])" + ROCQ_IDENT_CONT_RE.pattern + "|" + HIDDEN_BLANK_RE.pattern)
+#: A run of non-ASCII characters: `may_redefine` reads _SPLIT_RE in these alone, and HIDDEN_BLANK_RE in a whole text,
+#: so that it tests no ASCII character against _SPLIT_RE's marks.
+_NON_ASCII_RE = re.compile(r"[^\x00-\x7f]+")
 
 
 def lexed(token):
@@ -1386,9 +1551,10 @@ def redefinitions(vf, prefix):
     `outer_text`; a
     field of a type, as layer 1's refusal of a field reads it, rocqparse's `record_fields`: after any attributes, a
     definitional class's one field, a field of an `Inductive` with a record's syntax; none of a type whose fields it
-    cannot read, which layer 1 refuses in the import closure), a module named by a head (MODULE_HEADS: `Module`,
-    `Module Type`, a functor, an alias, `Declare Module`), the modules a rebinding of a name the census reads must pass
-    through and the only ones `may_redefine` parses a file for, and a notation (NOTATION_KW, or a `where` clause of
+    cannot read, which layer 1 refuses in the import closure), a module named by a head (MODULE_HEADS: `Module`, a
+    functor, an alias, `Declare Module`; a `Module Type` is none in a file that is not `_misread`, where the census
+    knows its scope), the modules a rebinding of a name the census reads must
+    pass through and the only ones `may_redefine` parses a file for, and a notation (NOTATION_KW, or a `where` clause of
     WHERE_KW, a `Let Fixpoint` or a `Let CoFixpoint`) whose string `notation_redefines` finds one in: the string after
     `Notation` or `Infix` (`Reserved Notation`, `Reserved Infix`) after the command's lead, which may hold a string of
     its own (`Redirect "file"`), or each string of a `where` clause (after `where` and after each `and` of the
@@ -1397,7 +1563,12 @@ def redefinitions(vf, prefix):
     (the unit's proofs/lib's, or the harness's theory's, `Library.module`), the file's path under the library's
     directory (`vf.module`), its modules and its name.  Each name is read from the command's text as a whole Rocq
     identifier (`declared_name`, _NAME_RE, ...), where parse_file reads its ASCII prefix: `Definition Falseα := True.`
-    declares no `False`.  Variable, Context and
+    declares no `False`.  Each is compared by its words (`_words`), each word once: `Definition False\\u00a0 := True.`
+    and `Lemma False\\u0323 : True.` may declare `False`, the run of it `normalize` and the tokenizer show; a
+    Definition's marked name and a marked field, a definitional class's too (`Class C := f\\u0323 : T.`, which only
+    `record_fields` reads), are their own, as Rocq 9.2 reads them where it lexes the mark (`_words`' `marks`); and a
+    command that holds a character of _STRAY_BLANK_RE, where Rocq fails, may declare each identifier its text holds.
+    Variable, Context and
     Hypothesis bind a section's names, and a candidate under them is unread already.  A proof ended by `Save <name>`
     or `Defined <name>` declares that name (Rocq 9.2: after `Lemma x : Prop. Proof. exact True. Defined False.`, a
     file that requires the file proves `1 = 0 -> False` by `intros _; exact I`).  Each command inside a declaration's
@@ -1406,23 +1577,26 @@ def redefinitions(vf, prefix):
     as `normalize` joins a statement (comments removed, its white space joined as `str.split` splits it), in UTF-8:
     what a verdict on a candidate it leaves unread is read from."""
     file = prefix + tuple(vf.module.removesuffix(".v").split("/"))
+    misread = cache(partial(_misread, vf))      # read only for a module type named by a head
     out = []
     level, items = vf, [(item, tuple(item.modules)) for item in vf.items]
     while items:
         extents = []
         for item, scope in items:
-            names, modules, strings = [], [], []
+            names, exact, modules, strings = [], [], [], []
             if item.kind == "decl":
                 if item.kw != "Goal":
                     text = level.blank[item.start:item.start + len(item.stmt)]
                     stmt = outer_text(text)
-                    names = [declared_name(level, item)]
+                    (exact if item.kw == "Definition" else names).append(declared_name(level, item))
                     if item.kw in TYPE_KW:
-                        names += _AFTER_RE.findall(stmt)
                         # its fields, from its keyword; a definitional class's one field is the name after its `:=`
                         # too (`Class C := f : T.`)
                         record = record_fields(item.kw, text[item.lead.end:])
-                        names += [name for name, _, _ in (record[1] if record else ()) if name not in names]
+                        exact += [name for name, _, _ in (record[1] if record else ())]
+                        # its constructors and `with` types; a record's by `record_fields`, so no field is one of them
+                        names += (record[0] + _MUTUAL_RE.findall(stmt) if record and item.kw in RECORD_KW
+                                  else _AFTER_RE.findall(stmt))
                     elif item.kw in MUTUAL_KW:
                         names += _MUTUAL_RE.findall(stmt)
                     if item.kw in WHERE_KW:
@@ -1439,8 +1613,8 @@ def redefinitions(vf, prefix):
                 names = [name and name[1]] + _MUTUAL_RE.findall(outer_text(level.blank[item.start:item.end]))
                 strings = where_strings(blank_text(item.text, strings=False))
             elif item.kind == "module_open":
-                modules = [_MODULE_NAME_RE.match(level.blank,
-                                                 item.start + command_head(level.blank[item.start:item.end])[0].end)]
+                at = _module_word_at(level.blank, item)
+                modules = [_module_name(level.blank, at, misread)]
             elif item.kind in ("notation", "other") and not item.lead.undone:   # `Reserved Infix` is other to parse_file
                 lead = item.lead
                 first = ROCQ_IDENT_RE.match(level.blank, item.start + lead.end)
@@ -1450,18 +1624,26 @@ def redefinitions(vf, prefix):
                     found = _NOTATION_STRING_RE.match(blank_text(item.text, strings=False), lead.end)
                     names, strings = [name and name[1]], [found[1]] if found else []
                 elif word in BINDER_DECL_KW + OTHER_DECL_KW:
-                    rest = level.blank[item.start + lead.end:item.end].rstrip().rstrip(".")
+                    rest = level.blank[item.start + lead.end:item.end].rstrip(ROCQ_BLANKS).rstrip(".")
                     if word in BINDER_DECL_KW:
                         names = [name for group in parse_binders(rest[len(word):], ROCQ_IDENT_RE) for name in group[0]]
                     else:
                         found = _NAMED_RE.match(rest)
                         names = [found[1]] if found else []
                 elif word in ("Module", "Declare"):      # a module alias (`Module X := M.`) or `Declare Module X : T.`
-                    modules = [_MODULE_NAME_RE.match(level.blank, item.start + lead.end)]
+                    modules = [_module_name(level.blank, item.start + lead.end, misread)]
             scope = file + scope
-            found = ([(f"`{name}`", frozenset((Declared(scope + (name,)),))) for name in names if name in DECLARED]
-                     + [(f"`Module {named[1]}`", frozenset((Declared(scope + (named[1],), module=True),)))
-                        for named in modules if named and named[1] in MODULE_HEADS]
+            declared = dict.fromkeys([word for name in names for word in _words(name)]
+                                     + [word for name in exact for word in _words(name, marks=False)])
+            heads = dict.fromkeys(word for named in modules for word in _words(named and named[1]))
+            # where Rocq fails (_STRAY_BLANK_RE) any identifier may be a name
+            if _STRAY_BLANK_RE.search(level.blank, item.start, item.end):
+                unknown = {word for name in ROCQ_IDENT_RE.findall(normalize(item.text)) for word in _words(name)}
+                declared |= dict.fromkeys(sorted(unknown & DECLARED))
+                heads |= dict.fromkeys(sorted(unknown & MODULE_HEADS))
+            found = ([(f"`{word}`", frozenset((Declared(scope + (word,)),))) for word in declared if word in DECLARED]
+                     + [(f"`Module {word}`", frozenset((Declared(scope + (word,), module=True),)))
+                        for word in heads if word in MODULE_HEADS]
                      + [(f'the notation `"{string}"`', spellings) for string in strings
                         for spellings in (notation_redefines(string),) if spellings])
             if found:
@@ -1516,9 +1698,8 @@ def _stem_at(data, stem, i):
 
 
 #: A module command's name where `Module` stands (`Module Type`, `Module Import` too): a file is parsed for one of
-#: MODULE_HEADS, or one this cannot read (`Module (* c *) X`, a non-ASCII letter after it).
-_MODULE_BYTES_RE = re.compile(rb"Module\s+(?:Type\s+)?(?:(?:Import|Export)\s+)?(" + IDENT.encode() + rb")"
-                              rb"(?![A-Za-z0-9_'\x80-\xff])")
+#: MODULE_HEADS, or one this cannot read (a non-ASCII letter after it), after MODULE_PREFIX in the blanked bytes.
+_MODULE_BYTES_RE = re.compile(MODULE_PREFIX.encode() + b"(" + IDENT.encode() + rb")(?![A-Za-z0-9_'\x80-\xff])")
 _READ_MODULE_BYTES = frozenset(name.encode() for name in MODULE_HEADS)
 #: A file holds a keyword of BINDER_DECL_KW only where it holds one of these.
 _BINDER_STEMS = _stems(BINDER_DECL_KW)
@@ -1529,7 +1710,8 @@ _TAILS = tuple(kw.encode() for kw in NAMING_KW + ("*)",) + TYPE_SEPARATORS + ("w
 #: The keywords a notation string follows: `Notation` and `Infix` (after `Reserved` too), and a `where` clause's
 #: `where` and `and`.
 _STRING_KW = (b"Notation", b"Infix", b"where", b"and")
-_SPACE_BYTES = frozenset(b" \t\n\r\x0b\x0c")
+#: Rocq's white space (rocqparse's ROCQ_BLANKS): a non-breaking space is a character of a word.
+_SPACE_BYTES = frozenset(ROCQ_BLANKS.encode())
 
 
 def _before_attributes(text):
@@ -1544,18 +1726,18 @@ def _before_attributes(text):
 
 
 def _char_before(data, at):
-    """(the character of a file's bytes that ends at byte offset `at`, not 0, and where it starts): U+FFFD for bytes
+    """The character of a file's bytes that ends at byte offset `at`, not 0: U+FFFD for bytes
     that are no UTF-8 character."""
     start = at - 1
     while start > max(at - 4, 0) and 0x80 <= data[start] < 0xc0:       # back to the character's first byte
         start -= 1
-    return data[start:at].decode("utf8", errors="replace")[-1], start
+    return data[start:at].decode("utf8", errors="replace")[-1]
 
 
 def _word_char(data, at, after):
     """Whether the character of a file's bytes just after its byte offset `at` (`after`), or just before it, is one of
-    a word, as ROCQ_IDENT reads one (`[\\w']`): a letter, a digit, `_` or `'`, a non-ASCII letter's or digit's bytes
-    included, and not a byte-order mark's, a non-breaking space's or a symbol's; none past the file's ends."""
+    a word, as ROCQ_IDENT reads one (ROCQ_IDENT_CONT): a letter, a digit, `_`, `'`, a non-breaking space or a mark, a
+    non-ASCII one's bytes included, and not a byte-order mark's or a symbol's; none past the file's ends."""
     if after:
         if at >= len(data):
             return False
@@ -1567,30 +1749,21 @@ def _word_char(data, at, after):
             return False
         if data[at - 1] < 0x80:
             return data[at - 1] in _WORD_BYTES
-        char = _char_before(data, at)[0]
-    return char.isalnum()
+        char = _char_before(data, at)
+    return ROCQ_IDENT_CONT_RE.match(char) is not None
 
 
 def _space_start(data, at):
-    """Where the white space that ends at a file's byte offset `at` starts: ASCII white space, and each non-ASCII
-    character Python reads as white space (a non-breaking space), which Rocq separates words by too."""
-    while at:
-        if data[at - 1] in _SPACE_BYTES:
-            at -= 1
-            continue
-        if data[at - 1] < 0x80:
-            break
-        char, start = _char_before(data, at)
-        if not char.isspace():
-            break
-        at = start
+    """Where the white space (_SPACE_BYTES) that ends at a file's byte offset `at` starts."""
+    while at and data[at - 1] in _SPACE_BYTES:
+        at -= 1
     return at
 
 
 def whole_word(data, at, size):
     """Whether the `size` bytes at a file's byte offset `at` are a whole word: no character of a word (`_word_char`)
-    and no qualifying `.` just before them, and no character of a word just after (`\\ufeffModule`, `Require\\u00a0X`
-    and `\\u00a0Coercion` hold one, `αModule` none)."""
+    and no qualifying `.` just before them, and no character of a word just after (`\\ufeffModule` holds one;
+    `Require\\u00a0X`, `\\u00a0Coercion`, `Module\\u0323` and `αModule` none)."""
     return not (_word_char(data, at, False) or data[at - 1:at] == b"." or _word_char(data, at + size, True))
 
 
@@ -1602,14 +1775,20 @@ def may_redefine(data, blank):
     command; for a `Module` or `Declare Module` command of a module of MODULE_HEADS, or one whose name it cannot read
     so (`_MODULE_BYTES_RE`); or a string after a keyword of _STRING_KW whose `notation_redefines` holds a name or a
     token other than one Rocq lexes whole, in a notation, a type, a fixpoint or a `Let Fixpoint` (NOTATION_COMMANDS).
-    What stands before a word is read over any white space (`Definition` and lines, then `False`).  A word in a
-    comment or a string counts nowhere (`blank`, the file's bytes as `blank_bytes` gives them).
+    What stands before a word is read over Rocq's blanks (`Definition` and lines, then `False`); a file that holds a
+    character of _SPLIT_RE (HIDDEN_BLANK_RE's anywhere, the others in a run of _NON_ASCII_RE) is parsed, since a name
+    may hold one, and `_words` split it there (`Definition \\u00a0False` and `Lemma a\\u0323False` may declare
+    `False`), where this byte reading reads no blank (`_space_start`) and no word's start.  A word in a comment or a
+    string counts nowhere (`blank`, the file's bytes as `blank_bytes` gives them).
     A string after a comment counts when it is in such a command (`Notation (* c *) "..."`), and so does a word or a
     string whose command `command_at` cannot find.  Else the tokens Rocq lexes whole (`lexed`) that such strings hold
     (empty: none): they change only a statement whose text holds one, so the census parses the file only when a
     candidate's statement holds one.  It finds the strings by their quotes, in pairs as Rocq lexes them, not by the
     keywords or the tokens, which a file holds far more often (`where` in prose, `->` in code) and which would each
     take one more search of the whole file."""
+    text = blank.decode("utf8", errors="replace")
+    if HIDDEN_BLANK_RE.search(text) or not blank.isascii() and any(map(_SPLIT_RE.search, _NON_ASCII_RE.findall(text))):
+        return True
     binder_file = None
     for stem in _STEMS:
         i = _stem_at(data, stem, 0)
@@ -1643,7 +1822,7 @@ def may_redefine(data, blank):
     i = data.find(b"Module")
     while i >= 0:
         at, i = i, data.find(b"Module", i + 6)
-        named = _MODULE_BYTES_RE.match(data, at)
+        named = _MODULE_BYTES_RE.match(blank, at)
         if whole_word(data, at, 6) and (named is None or named[1] in _READ_MODULE_BYTES):
             if blank[at:at + 6] != b"Module":
                 continue
@@ -1779,6 +1958,9 @@ COMMAND_WORDS = frozenset((
     "Eval", "Compute", "Check", "About", "SearchPattern", "SearchRewrite", "Search",
     "ReadFileBytes", "ReadFileInt63", "ReadFileString"))
 _COMMAND_BYTES = frozenset(word.encode() for word in COMMAND_WORDS)
+#: The words of COMMAND_WORDS but `Proof` and a proof's end (TERMINATORS): a sentence of a proof extent that starts
+#: with one is a command that parse_file takes into the extent (`_misread`).
+_HIDDEN_WORDS = COMMAND_WORDS - {"Proof", *TERMINATORS}
 #: Layer 1's kinds of command (`library_commands`): admitted; refused; or read by a rule of its own, which refuses some
 #: of the commands it reads.  README.md's table ("The group census", step 3) gives each kind's rule and the reason.
 ADMIT, REFUSE = "admitted", "refused"
@@ -1827,9 +2009,9 @@ def _rules(*groups):
 #: counts.
 COMMAND_RULES = _rules(
     (ADMIT, None, TERMINATORS + ("Proof", "Unshelve")),
-    (ADMIT, None, PROOF_KW + BINDER_DECL_KW + ("Definition", "Example", "Instance", "Scheme", "Combined", "Existing",
-                                               "Canonical", "Section", "End", "Context", "Variable", "Variables",
-                                               "Hypothesis", "Hypotheses")),
+    (ADMIT, None, PROOF_KW + BINDER_DECL_KW + SECTION_BINDER_KW + ("Definition", "Example", "Instance", "Scheme",
+                                                                    "Combined", "Existing", "Canonical", "Section",
+                                                                    "End")),
     (ADMIT, None, ("Ltac", "Ltac2", "Tactic Notation", "Hint", "Create HintDb", "Create Rewrite HintDb", "Remove Hints",
                    "Add Zify", "Opaque", "Transparent", "Strategy", "Collection", "Optimize Proof", "Optimize Heap")),
     (ADMIT, None, ("Open Scope", "Close Scope", "Declare Scope", "Disable Notation")),
@@ -1864,13 +2046,12 @@ ADMITTED_FLAGS = frozenset((("Warnings",), ("Default", "Proof", "Using"), ("Defa
                             ("Nra", "Cache")))
 #: `library_commands` reads a sentence's lead past the fast one of rocqparse's `byte_sentences` (white space, bullets
 #: and braces) by COMMAND_LEAD_RE itself: one with a word of _LEAD_WORDS, an attribute, a goal selector, or a byte
-#: that is no ASCII one (a byte-order mark, a non-breaking space, a letter of a word).
+#: that is no ASCII one (a byte-order mark, or a character of a word: a letter, a mark or a non-breaking space).
 #: The words of COMMAND_LEAD_RE (rocqparse's LEAD_WORDS: its control flags and legacy attributes) and of a goal
 #: selector (SELECTOR_WORDS, `all` and `par`).
 _LEAD_WORDS = frozenset(word.encode() for word in LEAD_WORDS + SELECTOR_WORDS)
-#: The bytes a lead may go on with past the fast one: an attribute's `#`, a goal selector's digit, `[` or `!`, and the
-#: ASCII control characters Python reads as white space and bytes.isspace does not.
-_LEAD_BYTES = frozenset(b"#0123456789[!\x1c\x1d\x1e\x1f")
+#: The bytes a lead may go on with past the fast one: an attribute's `#`, a goal selector's digit, `[` or `!`.
+_LEAD_BYTES = frozenset(b"#0123456789[!")
 #: A goal selector before a tactic (rocqparse's SELECTOR: `1:`, `2-3:`, `[g]:`, `!:`, `all:`, `par:`).
 _SELECTOR_RE = re.compile(SELECTOR)
 #: A tactic that declares a constant under a name its text gives: `abstract` and `transparent_abstract ... using
@@ -1881,12 +2062,14 @@ _SELECTOR_RE = re.compile(SELECTOR)
 _ABSTRACT_RE = re.compile(rb"(?<![\w'.])(?:transparent_)?abstract(?![\w']).*?(?<![\w'.])using(?![\w'])"
                           rb"|(?<![\w'])Control\s*\.\s*abstract(?![\w'])(?!\s*\(*\s*None(?![\w']))"
                           rb"|(?<![\w'.])abstract\s*\(*\s*Some(?![\w'])", re.S)
-_FROM_REQUIRE_RE = re.compile(r"From\s+(" + QID + r")\s+(Require(?![\w']).*)", re.S)
-_DELIMIT_RE = re.compile(r"Delimit\s+Scope\s+\S+\s+with\s+(" + ROCQ_IDENT + r")" + ROCQ_IDENT_AFTER)
-_REQUIRE_RE = re.compile(r"Require(?:\s+(?:Import|Export))?\s+(.*)", re.S)
+_FROM_REQUIRE_RE = re.compile(r"From" + ROCQ_BLANK + r"+(" + QID + r")" + ROCQ_BLANK + r"+(Require" + ROCQ_IDENT_AFTER
+                              + r".*)", re.S)
+_DELIMIT_RE = re.compile(r"Delimit" + ROCQ_BLANK + r"+Scope" + ROCQ_BLANK + "+[^" + ROCQ_BLANKS + "]+" + ROCQ_BLANK
+                         + r"+with" + ROCQ_BLANK + r"+(" + ROCQ_IDENT + r")" + ROCQ_IDENT_AFTER)
+_REQUIRE_RE = re.compile(r"Require(?:" + ROCQ_BLANK + r"+(?:Import|Export))?" + ROCQ_BLANK + r"+(.*)", re.S)
 #: A name of a Require's list, as Rocq 9.2 reads one (its `filtered_import`): a qualified name, then an import filter
-#: in brackets, if any (`M(f, g)`, `M(T(..))`).
-_REQUIRED_RE = re.compile(r"\s*(" + QID + r")(?=[\s(]|\Z)(\s*\()?")
+#: in brackets, if any (`M(f, g)`, `M(T(..))`); each after Rocq's blanks only.
+_REQUIRED_RE = re.compile(ROCQ_BLANK + r"*(" + QID + ")(?=[" + ROCQ_BLANKS + r"(]|\Z)(" + ROCQ_BLANK + r"*\()?")
 _PATH_RE = re.compile(ROCQ_IDENT + r"(?:\." + ROCQ_IDENT + r")*")
 #: A numeral a notation string may give another value (`notation_refused`): Rocq's number (NUMERAL_RE), after an
 #: optional `-`, which a notation string holds whole too: after `Notation "-0x400000000" := 2%Z : Z_scope.` Rocq 9.2
@@ -1894,10 +2077,13 @@ _PATH_RE = re.compile(ROCQ_IDENT + r"(?:\." + ROCQ_IDENT + r")*")
 _NUMERAL_TOKEN_RE = re.compile(r"-?(?:" + NUMERAL_RE.pattern + r")")
 #: The constant an `Arguments` command names: its name, bare, qualified or after `@`, or a notation's string (group 1
 #: None), which may denote any constant: `Arguments "~" _%_fk_scope.` gives Rocq 9.2's `not` the scope.
-_ARGUMENTS_RE = re.compile(r'Arguments\s*(?:"|@?\s*(' + _PATH_RE.pattern + r")(?![\w'.]))")
+_ARGUMENTS_RE = re.compile(r'Arguments' + ROCQ_BLANK + r'*(?:"|@?' + ROCQ_BLANK + r"*(" + _PATH_RE.pattern
+                           + r")(?![\w'.]))")
 #: The body of an abbreviation that is a constant's other name, which an `Arguments` command may name it by: the name,
 #: with `@`, parentheses, scope keys (`%type`) and `(only parsing)` around it.
-_ALIAS_RE = re.compile(r"[\s(@]*(" + _PATH_RE.pattern + r")(?:[\s)]|%\s*[\w']+)*(?:\(\s*only\s+parsing\s*\)\s*)?")
+_ALIAS_RE = re.compile("[" + ROCQ_BLANKS + "(@]*(" + _PATH_RE.pattern + ")(?:[" + ROCQ_BLANKS + ")]|%" + ROCQ_BLANK
+                       + r"*[\w']+)*(?:\(" + ROCQ_BLANK + r"*only" + ROCQ_BLANK + r"+parsing" + ROCQ_BLANK + r"*\)"
+                       + ROCQ_BLANK + r"*)?")
 
 
 def _previous_word(data, at):
@@ -1915,8 +2101,8 @@ def _previous_word(data, at):
 
 #: A coercion's class as the census reads it: a type's head applied to identifiers, numerals or terms in one pair of
 #: parentheses.
-_TARGET_RE = re.compile(r"(" + QID + r")(?:\s+(?:" + QID + r"|[0-9]+|\([^()]*\)))*")
-_FORALL_RE = re.compile(r"\s*forall" + TOKEN_AFTER)
+_TARGET_RE = re.compile(r"(" + QID + r")(?:" + ROCQ_BLANK + r"+(?:" + QID + r"|[0-9]+|\([^()]*\)))*")
+_FORALL_RE = re.compile(ROCQ_BLANK + r"*forall" + TOKEN_AFTER)
 
 
 def coercion_class(text):
@@ -1928,7 +2114,7 @@ def coercion_class(text):
         return None
     if _FORALL_RE.match(text) or "->" in outer_text(text):
         return "Funclass"
-    m = _TARGET_RE.fullmatch(text.strip())
+    m = _TARGET_RE.fullmatch(text.strip(ROCQ_BLANKS))
     return m[1].rsplit(".", 1)[-1] if m else None
 
 
@@ -1936,13 +2122,15 @@ def refused_field(fields):
     """The field of a type's fields (rocqparse's `record_fields`) that layer 1 refuses for itself, as its reason names
     it, or None: one whose name is one of DECLARED, the short names the census reads (a Rocq field is a constant under
     its short name, so a field `lim_source` is refused although the census reads `Budgets.Standard.lim_source`), one
-    that carries a `where` notation, and a field the census cannot read.  A coercion field (`:>`) is a coercion
-    (`library_commands`)."""
+    that carries a `where` notation, and a field the census cannot read; each name by its words (`_words`, in which a
+    mark is the field's own character, as Rocq 9.2 reads `Record r := { False\\u0323 : Prop }.`).  A coercion field
+    (`:>`) is a coercion (`library_commands`)."""
     if fields is None:
         return "a field the census cannot read"
     for name, notation, _ in fields:
-        if name in DECLARED:
-            return f"the field `{name}`"
+        for word in _words(name, marks=False):
+            if word in DECLARED:
+                return f"the field `{word}`"
         if notation:
             return f"the field `{name}` with a `where` notation"
     return None
@@ -2021,8 +2209,10 @@ def _where_refused(text, data, at, end):
 
 def _head_paths(text, start):
     """The module paths of a module command's blanked `text` from offset `start` that hold a component of MODULE_HEADS,
-    the only paths `Library.path_refused` may refuse."""
-    return [path for path in _PATH_RE.findall(text, start) if not MODULE_HEADS.isdisjoint(path.split("."))]
+    the only paths `Library.path_refused` may refuse; each path by its words (`_words`: `Images\\u00a0` and
+    `Images\\u0323` may be `Images`)."""
+    return [word for path in _PATH_RE.findall(text, start) for word in _words(path)
+            if not MODULE_HEADS.isdisjoint(word.split("."))]
 
 
 def command_rule(word, blank, at, end):
@@ -2052,9 +2242,10 @@ def required_names(text):
     """The names of the files a Require's list `text` (after `Require`, `Import` or `Export`) loads, or None for a list
     the census cannot read (an import category, `-(notations) M`): each a qualified name (_REQUIRED_RE), its import
     filter skipped to its closing bracket (`M(f, g)`, `M(T(..))`), since a filter narrows what the Require imports of M
-    and not what it loads, the whole of M.  The names are separated by white space."""
+    and not what it loads, the whole of M.  The names are separated by Rocq's blanks (space, tab, CR and LF) alone: a
+    list that holds other white space (`M\\u00a0N`, one name to Rocq, or `\\u00a0M`) is one the census cannot read."""
     names, at = [], 0
-    while text[at:].strip():
+    while text[at:].strip(ROCQ_BLANKS):
         m = _REQUIRED_RE.match(text, at)
         if m is None:
             return None
@@ -2065,7 +2256,7 @@ def required_names(text):
                 return None
             depth += {"(": 1, ")": -1}.get(text[at], 0)
             at += 1
-        if at < len(text) and not text[at].isspace():
+        if at < len(text) and text[at] not in ROCQ_BLANKS:
             return None
     return names or None
 
@@ -2091,8 +2282,9 @@ def library_commands(data, blank):
     Fixpoint` too) whose `where` clause holds no string `notation_refused` refuses (`_where_refused`), a module command,
     a Require, a notation, an Arguments, an Implicit Types, a coercion, a scope key, and a flag of ADMITTED_FLAGS, each
     as below.  A sentence that holds a tactic that declares a constant (_ABSTRACT_RE), a command under `Program`, and a
-    text after the last sentence are refused; a command under an attribute `bypass_check` is read as the command it
-    carries, since layer 2 refuses what it turns off wherever it is (Print Assumptions).  Where a proof
+    text after the last sentence are refused, and so is a command that a rule of its own reads (none admitted) whose
+    code holds a character of _STRAY_BLANK_RE, where Rocq fails; a command under an attribute `bypass_check` is read as
+    the command it carries, since layer 2 refuses what it turns off wherever it is (Print Assumptions).  Where a proof
     is: from a declaration that opens one (a theorem's keyword, Goal, or a declaration of DECL_KW with no `:=` that
     nests in nothing, in rocqparse's `outer_text` of its text (`assigns`), or with `#[refine]`, `Lead.refine`) to a
     sentence that ends one (rocqparse's TERMINATORS, `Proof <term>`), a declaration in a proof opening one in it (a
@@ -2105,8 +2297,10 @@ def library_commands(data, blank):
     refused: (line, what, local, sentence) of each sentence refused (`_refusal`); `Library.refusal` reads one whose
     refusal stays in its file (`local`) only for a candidate of the file, after it.
     heads: (line, what, paths, sentence) of each `Module`, `Module Type`, `Declare Module` or functor not named by a
-    head, and each `Include`, `Import` or `Export`, that names paths with a component of MODULE_HEADS (`_head_paths`),
-    which `Library.read` refuses by `Library.path_refused` (only such a path is one it refuses).
+    head, each `Module Type` that a head names in a file that is not `_misread`, where the census knows its scope (its
+    own name is no head's), and each `Include`, `Import` or `Export`, that names paths with a
+    component of MODULE_HEADS (`_head_paths`), which `Library.read` refuses by `Library.path_refused` (only such a path
+    is one it refuses).
     coercions: (line, source class, target class, what, local, sentence) of each `Coercion`, `Identity Coercion`,
     `SubClass` and coercion field (`coercion_class`), which `Library.refusal` refuses by the classes a coercion may
     reach.
@@ -2118,6 +2312,8 @@ def library_commands(data, blank):
     name it gives a type (`implicit_holds`)."""
     requires, refused, heads, coercions, delimits, implicits = [], [], [], [], [], []
     line, counted, proofs = 1, 0, 0
+    # whether parse_file may misread the file's scopes or proof extents (`_misread`), for a module type a head names
+    misread = cache(lambda: _misread(parse_file(None, None, src=data.decode("utf8", errors="replace"))))
     abstracts = b"abstract" in blank
     for start, end, found in byte_sentences(blank):
         first, after = found[1], found.end()
@@ -2139,7 +2335,7 @@ def library_commands(data, blank):
                 continue
             k = lead.end
             if "Export" in lead.words:      # before a name, `Export` is the Export command (`Export M.`, `Export Set`)
-                k, word = sentence.rindex("Export", 0, lead.end), "Export"
+                k, word = next(at for word, at in reversed(lead.flags) if word == "Export"), "Export"
             elif word not in COMMAND_WORDS:
                 selector = _SELECTOR_RE.match(sentence, k)
                 if selector:
@@ -2181,6 +2377,9 @@ def library_commands(data, blank):
             continue
         text = blank[at:end].decode("utf8", errors="replace")
         local = _local(locality, lead)
+        if _STRAY_BLANK_RE.search(text):        # Rocq fails there, and each rule below reads by Rocq's blanks only
+            refused.append(_refusal(data, line, "a command the census does not read", where, local))
+            continue
         if kind == TYPE:
             record = record_fields(word, text)
             fields = record and record[1]
@@ -2201,7 +2400,8 @@ def library_commands(data, blank):
         elif kind == MODULE:
             name = _MODULE_NAME_RE.match(text)
             what = "a module the census reads a name by"
-            if name is None or name[1] in MODULE_HEADS:
+            if name is None or (not MODULE_HEADS.isdisjoint(_words(name[1]))
+                                and (not _MODULE_TYPE_RE.match(text) or misread())):
                 refused.append(_refusal(data, line, what, where, local))
             else:
                 paths = _head_paths(text, name.end())
@@ -2225,21 +2425,23 @@ def library_commands(data, blank):
             requires.append((line, prefix, names and required_names(names[1]), where))
         elif kind == NOTATION:
             # a notation's string; or an abbreviation's name and parameters, each a whole identifier (`False'` is no
-            # `False`), and its body
+            # `False`), and its body, which may be an alias where it holds a character of HIDDEN_BLANK_RE
             string = _NOTATION_STRING_RE.match(_source(data, at, end))
             header, _, body = text[len(word):].partition(":=")
             alias = None if string else _ALIAS_RE.fullmatch(body)
             if (notation_refused(string[1]) if string else not DECLARED.isdisjoint(header.split())):
                 refused.append(_refusal(data, line, NOTATION_REFUSED, where, local))
-            elif alias and alias[1].rsplit(".", 1)[-1] in READ_SHORT_NAMES:
+            elif (alias and not READ_SHORT_NAMES.isdisjoint(_words(alias[1].rsplit(".", 1)[-1]))
+                  or not string and HIDDEN_BLANK_RE.search(body)):
                 refused.append(_refusal(data, line, "an abbreviation of a constant the census reads", where, local))
         elif kind == ARGUMENTS:
             constant = _ARGUMENTS_RE.match(_source(data, at, end))
-            if constant is None or constant[1] is None or constant[1].rsplit(".", 1)[-1] in READ_SHORT_NAMES:
+            if (constant is None or constant[1] is None
+                    or not READ_SHORT_NAMES.isdisjoint(_words(constant[1].rsplit(".", 1)[-1]))):
                 refused.append(_refusal(data, line, "an Arguments that may name a constant the census reads", where,
                                         local))
         elif kind == IMPLICIT:
-            parts = text.split(None, 2)
+            parts = ROCQ_BLANK_RUN_RE.split(text, maxsplit=2)
             names = [name for group in parse_binders(parts[2] if len(parts) > 2 else "", ROCQ_IDENT_RE)
                      for name in group[0]]
             implicits.append((line, names or None,
@@ -2258,7 +2460,7 @@ def library_commands(data, blank):
             delimited = _DELIMIT_RE.match(text) if word == "Delimit" else None
             said, sentence = _said(data, f"{'an' if word == 'Undelimit' else 'a'} {word} Scope", where)
             delimits.append((line, delimited and delimited[1], said, local, sentence))
-        elif kind == FLAG and _flag_admitted(text.split()[len(key):]):
+        elif kind == FLAG and _flag_admitted(ROCQ_BLANK_RUN_RE.split(text)[len(key):]):
             continue
         else:       # refused: a command of REFUSE, one no key starts, and a flag ADMITTED_FLAGS does not name
             refused.append(_refusal(data, line, "a command the census does not read", where, local))
@@ -2269,13 +2471,16 @@ def implicit_holds(names, header):
     """Whether the candidate statement `header` (its Header) holds, as an unqualified identifier (a binder among them),
     a name an `Implicit Types` gives a type (`names`; None for one the census cannot read, which counts for any
     statement), as Rocq 9.2 reads one: the name, then digits, primes and `_` (after `Implicit Types e : bool.`, the
-    binders `e`, `e1`, `e'` and `e_1` are bool, and `en` and `e1a` are not; probes/rocq/implicit_types_names.v).  A
-    statement the census cannot read into tokens holds them all."""
+    binders `e`, `e1`, `e'` and `e_1` are bool, and `en` and `e1a` are not; probes/rocq/implicit_types_names.v), by
+    each of its words (`_words`): a name with a mark or a non-breaking space (`lim\\u00a0`, `lim\\u0323`) may be `lim`
+    to the tokens `normalize` gives, and any other name (`α`) is itself.  A statement the census cannot read into
+    tokens holds them all."""
     toks = header.tokens
     if names is None or toks is None:
         return True
     words = {word for kind, word in toks if kind == "id" and "." not in word}
-    return any(re.fullmatch(re.escape(name) + r"[0-9_']*", word) for name in names for word in words)
+    return any(re.fullmatch(re.escape(part) + r"[0-9_']*", word) for name in names for part in _words(name)
+               for word in words)
 
 
 def _flag_admitted(words):
@@ -2809,9 +3014,12 @@ class Library(object):
         its own file only before it (at `line` or above), where its effect, file-local or not, reaches it: a sentence
         `library_commands` refuses, a file `file_refused` refuses; a coercion into a class that may reach a position the
         census reads, COERCION_TARGETS or a class from which a coercion of the closure reaches one (its own `A >-> B`
-        and `B >-> Z` make A one); a `Delimit Scope` of a key the statement spells (`%Z`, `% Z`, `%_Z`), or an
-        `Undelimit Scope` and any key; and in its own file an Implicit Types over a name the statement holds
-        (`implicit_holds`).  It names each such one, and is read from each one's sentence (`_another_meaning`)."""
+        and `B >-> Z` make A one, a source by its words, `_words`); a `Delimit Scope` of a key the statement spells
+        (`%Z`, `% Z`, `%_Z`) by a word of the key (`_words`, in which a mark is the key's own character, as Rocq 9.2
+        reads `Delimit Scope s with Z\\u0323.` and a plain `%Z` after it, and `Z\\u00a0` is the `Z` of the `%Z` that
+        `normalize` makes of `%Z\\u00a0`), or an `Undelimit Scope` and any key; and in its own file an Implicit Types
+        over a name the statement holds (`implicit_holds`).  It names each such one, and is read from each one's
+        sentence (`_another_meaning`)."""
         n = self.index[path]
         files = self.closure(n)
         if n not in self._found:
@@ -2831,13 +3039,13 @@ class Library(object):
                                for at, key, what, _, sentence in self.delimits.get(n, ()) if at <= line]
         reach, grown = set(COERCION_TARGETS), True
         while grown:
-            grown = {source for _, _, source, target, _, _ in edges if target in reach and source is not None} - reach
+            grown = {word for _, _, source, target, _, _ in edges if target in reach for word in _words(source)} - reach
             reach |= grown
         found = sorted(found + [(file, at, what, sentence) for file, at, _, target, what, sentence in edges
                                 if target is None or target in reach]
                        + [(file, at, what, sentence) for file, at, key, what, sentence in delimits
-                          if re.search(r"%\s*_?" + (re.escape(key) + ROCQ_IDENT_AFTER if key else ROCQ_IDENT),
-                                       header.text)]
+                          if any(re.search(r"%\s*_?" + (re.escape(word) + ROCQ_IDENT_AFTER if word else ROCQ_IDENT),
+                                           header.text) for word in _words(key, marks=False) or [None])]
                        + [(own, at, what, sentence) for at, names, what, sentence in self.implicits.get(n, ())
                           if at <= line and implicit_holds(names, header)])
         return _another_meaning("its import closure holds", found) if found else None

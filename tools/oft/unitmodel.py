@@ -44,6 +44,15 @@ neither block and is never parsed (main's 2197 harness.yaml files parse in nine 
 every unit's).  lint's model-field refuses a file whose parsed keys hold either block unless its text holds that key as
 a plain line at column 0, so this misses no block that lint passes.
 
+A project.yaml's own images block, and a harness.yaml's alike, may also hold images.checker_build, the record of the
+checker's build from Theorem's fork of Rocq, in release.yaml's form (OSSV-135), when the checker is such a build.  This
+module gives no record: a unit's checker is its digest alone, which keys it.  The record's readers read it from the
+block's data themselves, as the readers of release.yaml's record read that file's, and read a harness.yaml's as a
+project.yaml's: lint's rule model-field holds it to the file's own model and holds the file to release.yaml's record
+(a record exactly when release.yaml holds one, and one record for one checker image), oft revisions rests the unit's
+statements on its fork (revisions.own_record), tools/oft/ci/model-projects.py counts a change of it as a move of the
+checker, and the lps_pin job's project-models action holds a moved checker to its packages and its rocq labels.
+
 It is a file of the checker (keys.checker digests it), not a part of model.py: keys.py, unitpaths.py and check.py
 import it, and a check never opens a file keys.NOT_THE_CHECKER names (test_keys.Checker), which model.py is, since only
 lint's release rules `model` and `pins`, tools/publish's plan.py and overlay.py, and the workflows read it
@@ -60,6 +69,13 @@ is never checked at another one without a word; and a project.yaml it refuses is
 project, whatever the harness names.  own answers from the one file alone and never reads release.yaml, so its refusal
 is always that file's own.
 
+Each field the command line prints is one value, read whole: a checker is one image by digest (IMAGE) and a model
+commit is 40 lower-case hex (COMMIT), in release.yaml and in a project.yaml alike, and anything else is a
+UnitModelError naming the file, never a value read in part.  A unit whose name holds a space or a line break is
+refused too.  Its readers split each line at spaces and line breaks, so a field holding a line break printed a second
+line, for another unit: a project's images.checker of `<image> own\\n<another unit> <commit> <image>` gave that unit a
+checker no key holds.
+
 A unit's model (R6) is model(): exactly OSSV-292's semantic-environment `model`, {name, version, repository,
 commit}.  `published` stays in .semantics, where it is given.  The checker is apart from the model: it is check data,
 which the key holds (keys.py), not what a statement means.
@@ -73,8 +89,9 @@ project names the model); with --json, one JSON object per line instead, {"unit"
 projects/<p>/<h>/harness.yaml, and from that file as a word, release, project or harness (UnitModel.source, OSSV-798).
 A reader of an older resolver's --json, which has no "from", reads it from "where"; with no "where" either, it reads
 projects/<p>/project.yaml for an own line.  It exits 1 with a message on stderr that names the file for a harness.yaml,
-a project.yaml or a release.yaml it cannot answer for, or for a unit that is no fuzz target folder; 3 when git cannot
-read the repository at the commit (a reading that failed, never the tree's answer); and 2 on a usage error."""
+a project.yaml or a release.yaml it cannot answer for, or for a unit that is no fuzz target folder or whose name holds a
+space or a line break; 3 when git cannot read the repository at the commit (a reading that failed, never the tree's
+answer); and 2 on a usage error."""
 import argparse
 import collections
 import json
@@ -103,9 +120,20 @@ MODEL_FIELDS = ("name", "version", "repository", "commit")
 # The checker images.yml builds and pushes, by digest: the only checker a project or a harness may name (lint rule
 # model-field)
 CHECKER_PATTERN = re.compile(r"ghcr\.io/theorem-labs/oss-fuzz-theorems-checker@sha256:[0-9a-f]{64}")
+# A checker image, release.yaml's or a project's, as a build part's key holds it (keys.keys, its `image` component): an
+# image name of letters, digits and `._/:-`, `@sha256:` and 64 lower-case hex, with no other character, space or line
+# break.  _blocks refuses a checker of any other form; the stream's check of record holds a job's image to the digest
+# of one of this form (its IMAGE_PIN).
+IMAGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/:-]*@sha256:[0-9a-f]{64}")
+IMAGE_FORM = "<name>@sha256:<64 lower-case hex>, with no space or line break"
+# A model commit, as the schemas' `commit` is: 40 lower-case hex
+COMMIT = re.compile(r"[0-9a-f]{40}")
 # How a project or a harness names its own model, as each refusal of a project.yaml or a harness.yaml says it
 FORM = ("`semantics` (%s, and published if it is, in release.yaml's form) and `images: {checker: "
-        "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>}`, both or neither" % ", ".join(MODEL_FIELDS))
+        "ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:<64 hex>}`, both or neither; when the checker is a "
+        "build of Theorem's fork of Rocq, images holds `checker_build` too, the record of that build, in a "
+        "project.yaml or a harness.yaml alike"
+        % ", ".join(MODEL_FIELDS))
 # The two blocks by which a project or a harness names its own model and checker, in the order a harness.yaml holds
 # them as its last entries
 BLOCKS = ("semantics", "images")
@@ -156,8 +184,9 @@ class UnitModel(collections.namedtuple("UnitModel", "semantics checker own where
 def _blocks(data, where, owner=None):
     """(semantics, checker) that data, a release.yaml's mapping or the project.yaml's or harness.yaml's of owner
     ("project" or "harness"), names: a copy of its semantics block with MODEL_FIELDS and published, and its
-    images.checker.  UnitModelError naming where when a block is not a mapping, or a field of MODEL_FIELDS or the
-    checker is not text."""
+    images.checker.  UnitModelError naming where when a block is not a mapping, a field of MODEL_FIELDS or the
+    checker is not text, semantics.commit is not one commit (COMMIT) or the checker is not one image by digest
+    (IMAGE): each value is read whole, never in part."""
     def refuse(why):
         raise UnitModelError(where, why + (": a %s names its own model with %s" % (owner, FORM) if owner else ""))
 
@@ -168,8 +197,12 @@ def _blocks(data, where, owner=None):
     for key in MODEL_FIELDS:
         if not isinstance(sem.get(key), str) or not sem[key]:
             refuse("semantics names no %s" % key)
+    if not COMMIT.fullmatch(sem["commit"]):
+        refuse("semantics.commit is not one commit (40 lower-case hex): %.60r" % sem["commit"])
     if not isinstance(images.get("checker"), str) or not images["checker"]:
         refuse("images names no checker")
+    if not IMAGE.fullmatch(images["checker"]):
+        refuse("images.checker is not one image by digest (%s): %.200r" % (IMAGE_FORM, images["checker"]))
     return {k: sem[k] for k in MODEL_FIELDS + ("published",) if k in sem}, images["checker"]
 
 
@@ -417,6 +450,12 @@ def _read(root, rel):
         raise UnitModelError(rel, "cannot be read (%s)" % e) from None
 
 
+def texts_of_tree(root, paths):
+    """{path: its text in the tree at root, or None where the tree has no file there} of each of paths, as texts_at
+    reads them at a commit; UnitModelError naming the path of a file that cannot be read or is not UTF-8."""
+    return {p: _read(root, p) for p in paths}
+
+
 def _tree_release(root):
     """(release.yaml's parsed data of the tree at root, its own UnitModel); UnitModelError naming it when it is missing
     or names no model and checker."""
@@ -550,9 +589,9 @@ def texts_at(repo, commit, paths):
     return out
 
 
-def _at(texts, path):
-    """path's text in texts, a texts_at answer, or None where the commit has no such file; texts_at's refusal of it
-    raised."""
+def text_in(texts, path):
+    """path's text in texts, a texts_at or texts_of_tree answer, or None where the tree has no such file; texts_at's
+    refusal of it raised."""
     if isinstance(texts[path], UnitModelError):
         raise texts[path]
     return texts[path]
@@ -562,7 +601,7 @@ def _commit_release(texts, commit):
     """(release.yaml's parsed data in texts, texts_at's answer at commit, its own UnitModel); UnitModelError naming it
     "release.yaml at <commit>" when it is missing or names no model and checker."""
     where = "release.yaml at %s" % commit
-    text = _at(texts, "release.yaml")
+    text = text_in(texts, "release.yaml")
     if text is None:
         raise UnitModelError(where, "missing: no such file, or no such commit")
     release = _parse(text, where)
@@ -582,18 +621,20 @@ def at_commit(repo, commit, projects, *, with_release=False):
     out = {}
     for p in projects:
         rel = _project_yaml(p)
-        out[p] = _resolve_at(commit, release, blocks(_at(texts, rel), "%s at %s" % (rel, commit)), None, rel)
+        out[p] = _resolve_at(commit, release, blocks(text_in(texts, rel), "%s at %s" % (rel, commit)), None, rel)
     return (mine, out) if with_release else out
 
 
-def units_at_commit(repo, commit, units, *, with_release=False):
-    """{unit: UnitModel} of each of units at commit of the git repository repo, as units_of_tree gives them for the
-    commit's checkout: release.yaml, the units' projects' project.yaml and the units' harness.yaml, all read by
-    texts_at in two gits, whatever their number; a harness.yaml is parsed only when its text holds `semantics` or
-    `images`; with with_release, (release.yaml's own UnitModel, that answer).  UnitModelError for a unit that is no
-    fuzz target folder at commit, and as units_of_tree says, each file named "<path> at <commit>"; GitReadError for
-    what git cannot read: the commit, or a file its tree lists, a harness.yaml as much as a project.yaml."""
-    units = list(dict.fromkeys(units))
+def units_at_commit(repo, commit, units=None, *, with_release=False):
+    """{unit: UnitModel} of each of units ("<project>/<harness>"; default every fuzz target folder of the commit,
+    sorted, as _commit_units lists them under projects/ in one more git) at commit of the git repository repo, as
+    units_of_tree gives them for the commit's checkout: release.yaml, the units' projects' project.yaml and the units'
+    harness.yaml, all read by texts_at in two gits, whatever their number; a harness.yaml is parsed only when its text
+    holds `semantics` or `images`; with with_release, (release.yaml's own UnitModel, that answer).  UnitModelError for a
+    unit that is no fuzz target folder at commit, and as units_of_tree says, each file named "<path> at <commit>";
+    GitReadError for what git cannot read: the commit, or a file its tree lists, a harness.yaml as much as a
+    project.yaml."""
+    units = _commit_units(repo, commit, ["projects/"]) if units is None else list(dict.fromkeys(units))
     for unit in units:
         if _harness_unit(_harness_yaml(unit)) is None:
             raise UnitModelError("%s at %s" % (_harness_yaml(unit), commit), _NO_UNIT % unit)
@@ -601,10 +642,10 @@ def units_at_commit(repo, commit, units, *, with_release=False):
     texts = texts_at(repo, commit, ["release.yaml"] + [_project_yaml(p) for p in projects]
                      + [_harness_yaml(u) for u in units])
     for unit in units:
-        if _at(texts, _harness_yaml(unit)) is None:
+        if text_in(texts, _harness_yaml(unit)) is None:
             raise UnitModelError("%s at %s" % (_harness_yaml(unit), commit), _NO_UNIT % unit)
     release, mine = _commit_release(texts, commit)
-    data = {p: blocks(_at(texts, _project_yaml(p)), "%s at %s" % (_project_yaml(p), commit)) for p in projects}
+    data = {p: blocks(text_in(texts, _project_yaml(p)), "%s at %s" % (_project_yaml(p), commit)) for p in projects}
     out = {}
     for unit in units:
         p, rel = layout.split_unit(unit)[0], _harness_yaml(unit)
@@ -668,9 +709,17 @@ def main(argv=None):
     try:
         if args.commit is None:
             units = _tree_units(root) if args.all else args.units
-            models = units_of_tree(root, units)
         else:
             units = _commit_units(args.repo, args.commit, ["projects/"]) if args.all else args.units
+        # a unit's name is one field of its line: a name with a space or a line break in it would print another line
+        spaced = [u for u in units if re.search(r"\s", u)]
+        if spaced:
+            print("oft.unitmodel: %r%s: the fuzz target folder's name holds a space or a line break, so it is no unit"
+                  % (_harness_yaml(spaced[0]), "" if args.commit is None else " at %s" % args.commit), file=sys.stderr)
+            return 1
+        if args.commit is None:
+            models = units_of_tree(root, units)
+        else:
             models = units_at_commit(args.repo, args.commit, units)
     except GitReadError as e:
         print("oft.unitmodel: git cannot read %s at %s: %s" % (args.repo or root, args.commit, e), file=sys.stderr)

@@ -8,14 +8,15 @@
 #          project or a harness names, or images.yml's model input.  COMMIT must be the commit of a line whose cut is
 #          pathspecs (`paths:`, or a file `cut:` names), not package/, which no checker image is built from.
 #   paths  the cut toolchain/lps-core.paths names (model.cut_pathspecs), held to toolchain/checker.Dockerfile's one
-#          LPS_TREE_SHA256 (model.pins): release.yaml's model.
+#          LPS_TREE_SHA256 (model.pin): release.yaml's model.
 #
 # The hash is toolchain/checker.Dockerfile's own: sha256sum of each regular file of the cut, by its path in C order,
 # then the sha256 of those lines.  Only a cut that hashes to what is wanted is moved to DIR, and that sha256 written
 # to DIR.sha256; any other answer fails with an ::error:: line and leaves no DIR.  DIR must not be there yet; the
 # fetch (DIR.git), the wanted sha256 and pathspecs (DIR.cut) and the cut before its check (DIR.new) are made beside
 # it.  Run it from the root of a checkout, whose tools/oft (PYTHONPATH=tools), tools/oft/model.yaml and toolchain/
-# it reads.
+# it reads.  images.yml's step "the record of the fork build" reads DIR.cut on a line's leg (its first line the sha256,
+# then one pathspec a line), so that file's form is part of what this script gives its callers.
 set -euo pipefail
 
 [ $# = 3 ] || { echo "::error::usage: tools/oft/ci/model-cut.sh line|paths COMMIT DIR"; exit 2; }
@@ -50,11 +51,11 @@ if by == "line":
     print("the line of tools/oft/model.yaml for %s: %s, sha256 %s" % (commit, model.cut_name(line), sha256))
 else:
     with open("toolchain/checker.Dockerfile", encoding="utf-8") as f:
-        pins = model.pins(f.read())
-    if len(pins) != 1 or not re.fullmatch(r"[0-9a-f]{64}", pins[0]):
+        sha256 = model.pin(f.read())
+    if sha256 is None or not re.fullmatch(r"[0-9a-f]{64}", sha256):
         print("::error::toolchain/checker.Dockerfile does not pin one LPS_TREE_SHA256 of 64 hexadecimal characters")
         sys.exit(1)
-    paths, sha256 = model.cut_pathspecs({"cut": "toolchain/lps-core.paths"}, "."), pins[0]
+    paths = model.cut_pathspecs({"cut": "toolchain/lps-core.paths"}, ".")
     print("toolchain/lps-core.paths, held to toolchain/checker.Dockerfile's LPS_TREE_SHA256 %s" % sha256)
 # the sha256 the cut must hash to, then its pathspecs, a line each
 with open(out, "w", encoding="utf-8") as f:

@@ -913,8 +913,8 @@ class Machines(unittest.TestCase):
         """Each part of a session's span in which a machine may have run with no measurement is named in gaps.tsv,
         and the measured subtotal stays: a gap of 45 minutes or more between samples, the time after a life's last
         sample, an interval whose machine type names no vCPU count.  A deletion that the compute inventory records
-        (gone=, from bin/ossv-vm) ends a life: less than 45 minutes after its last sample, the tail up to it counts;
-        later, the tail up to it is not measured, and after it the VM is gone."""
+        (gone=, which bin/ossv-ledger writes) ends a life: less than 45 minutes after its last sample, the tail up to it
+        counts; later, the tail up to it is not measured, and after it the VM is gone."""
         def vm_gaps(d):
             return [g["what"] for g in rows(d, "c", "gaps.tsv") if g["column"] == "vcpu_hours" and g["step"] == "total"]
         with scratch() as d:
@@ -1141,8 +1141,8 @@ class Checks(unittest.TestCase):
               "  | projects/z/h/proofs/b_halts: proves z/h/b_halts; assumptions: 15 axioms, all allowed\n"
               "projects/z/h/proofs/b_halts: proves z/h/b_halts; assumptions: 15 axioms, all allowed\n")
 
-    def farm_run(self, d, name, log, exit_code=0, seconds=9067):
-        """A farm run's directory as `ossv-job fetch` writes it."""
+    def cluster_run(self, d, name, log, exit_code=0, seconds=9067):
+        """A build-cluster run's directory as `ossv-job fetch` writes it."""
         run_dir = os.path.join(d, name)
         os.makedirs(run_dir)
         with open(os.path.join(run_dir, "result.json"), "w") as f:
@@ -1151,8 +1151,8 @@ class Checks(unittest.TestCase):
             f.write(log)
         return run_dir
 
-    def test_a_farm_run_is_recorded_with_its_seconds_and_its_verdict(self):
-        """A check of record runs on the farm, which writes no time -v log: it is recorded by the directory `ossv-job
+    def test_a_cluster_run_is_recorded_with_its_seconds_and_its_verdict(self):
+        """A check of record runs on the build cluster, which writes no time -v log: it is recorded by the directory `ossv-job
         fetch` wrote.  Its seconds are its record's duration_s, and check-results.tsv says what it found, read from
         its own output, so a passing exit status alone never reads as a pass."""
         with scratch() as d:
@@ -1183,7 +1183,7 @@ class Checks(unittest.TestCase):
             }
             for step, (log, code, _want) in cases.items():
                 rc, out = run("--root", d, "change-ledger", "check", "c", "--step", step,
-                              "--farm-run", self.farm_run(d, step, log, code))
+                              "--cluster-run", self.cluster_run(d, step, log, code))
                 self.assertEqual(rc, 0, out)
             change_ledger.summarize(d, "c")
             got = {r["step"]: (r["seconds"], r["result"]) for r in rows(d, "c", "check-results.tsv")}
@@ -1194,8 +1194,8 @@ class Checks(unittest.TestCase):
         """check-results.tsv says what the recorded checks found: when none is recorded any more, the sum removes
         the file an earlier sum wrote, rather than leave its verdicts standing."""
         with scratch() as d:
-            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--farm-run",
-                          self.farm_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n"))
+            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run",
+                          self.cluster_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n"))
             self.assertEqual(rc, 0, out)
             change_ledger.summarize(d, "c")
             results = os.path.join(d, "changes", "c", "check-results.tsv")
@@ -1206,19 +1206,19 @@ class Checks(unittest.TestCase):
             self.assertFalse(os.path.exists(results))
 
     def test_each_source_is_refused_as_the_other(self):
-        """--farm-run takes only a farm run's directory and --time-log only a file, so a time log named as a farm run
+        """--cluster-run takes only a build-cluster run's directory and --time-log only a file, so a time log named as a build-cluster run
         (or the reverse) is refused and nothing is recorded, never read as the kind it is not."""
         with scratch() as d:
             log = os.path.join(d, "a.time")
             with open(log, "w") as f:
                 f.write(self.PROVED + "oft check: 3 step(s) passed, 0 failed\n" + ELAPSED % "1:00"
                         + "\tExit status: 0\n")
-            farm = self.farm_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n")
-            for option, path in (("--farm-run", log), ("--time-log", farm)):
+            run_dir = self.cluster_run(d, "run", self.PROVED + "oft check: 3 step(s) passed, 0 failed\n")
+            for option, path in (("--cluster-run", log), ("--time-log", run_dir)):
                 rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", option, path)
                 self.assertEqual(rc, 1, (option, out))
                 self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")), option)
-            for option, path in (("--time-log", log), ("--farm-run", farm)):
+            for option, path in (("--time-log", log), ("--cluster-run", run_dir)):
                 rc, out = run("--root", d, "change-ledger", "check", "c", "--step", option.strip("-"), option, path)
                 self.assertEqual(rc, 0, (option, out))
 
@@ -1235,12 +1235,12 @@ class Checks(unittest.TestCase):
             self.assertEqual([(r["seconds"], r["result"]) for r in rows(d, "c", "check-results.tsv")],
                              [("60.00", "passed: 2 statement(s) proved, 3 step(s) passed, 0 failed, exit 0")])
 
-    def test_a_farm_run_without_its_record_is_refused(self):
-        """A directory with no result.json is not a farm run: it is refused when recorded, so no step reads 0 from
+    def test_a_cluster_run_without_its_record_is_refused(self):
+        """A directory with no result.json is not a build-cluster run: it is refused when recorded, so no step reads 0 from
         it."""
         with scratch() as d:
             os.makedirs(os.path.join(d, "empty"))
-            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--farm-run",
+            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run",
                           os.path.join(d, "empty"))
             self.assertEqual(rc, 1, out)
             self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")))

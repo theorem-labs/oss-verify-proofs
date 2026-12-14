@@ -15,7 +15,7 @@ def main():
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--unit", required=True, help="project/harness")
     parser.add_argument("--out", type=Path, required=True, help="unit namespace directory")
-    parser.add_argument("--about", type=Path, help="emit the farm-run discharged-type probe")
+    parser.add_argument("--about", type=Path, help="emit the build-cluster-run discharged-type probe")
     args = parser.parse_args()
     try:
         unit = load(args.unit, args.repo)

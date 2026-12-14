@@ -91,8 +91,8 @@ class QueueRunWait(unittest.TestCase):
     STEPS = {"pr.yml": ("queue_run", QUEUE_STEP), "release-check.yml": ("plan", RELEASE_CHECK_QUEUE_STEP)}
     TIMEOUT = 30   # seconds a run of the step may take here: a step that has not ended by then fails its test
     # The jobs of a push whose every commit a merge queue run passed: queue_run, required and main-gate, and
-    # cache_in_main, which judges nothing and starts on a push whose commits change a file a cache key is made of, as
-    # the push of QueueCheckedPush.github does (test_lint.QueueCheckedPush, the test of a push the queue checked).
+    # cache_in_main, which judges nothing and starts on each push to main after lint or a skipped plan, as the push of
+    # QueueCheckedPush.github is (test_lint.QueueCheckedPush, the test of a push the queue checked).
     CHECKED_PUSH_JOBS = {"queue_run", "required", "main-gate", "cache_in_main"}
 
     def step(self, workflow):
@@ -186,10 +186,11 @@ class QueueRunWait(unittest.TestCase):
 
     def every_push_job(self):
         """Every job of pr.yml but the ones a push never runs: CHANGE_ONLY, the jobs that run on a pull request and a
-        merge queue group alone (rekey, release_window, corpus_rows, and unread_tables of the internal repository), and
-        the gateway model's job (test_lint.GATEWAY_MODEL_JOB), which runs in a merge queue group alone."""
+        merge queue group alone (rekey, release_window, corpus_rows, and unread_tables of the internal repository); and
+        the gateway model's job (test_lint.GATEWAY_MODEL_JOB) and private_ids (tools/publish/README.md, "The
+        private_ids job"), which run in a merge queue group alone."""
         return {n for n in load(self, "pr.yml")["jobs"]
-                if n not in self.CHANGE_ONLY and n != lint_tests.GATEWAY_MODEL_JOB}
+                if n not in self.CHANGE_ONLY and n not in (lint_tests.GATEWAY_MODEL_JOB, "private_ids")}
 
     def captured(self, name):
         """GitHub's answer as captured (DATA/NAME); the subtest skips where dev/stream/ is not beside tools/."""

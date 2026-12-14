@@ -10,9 +10,10 @@ without its rendering all fail it.
 import collections
 import os
 import posixpath
+import re
 import sys
 
-from . import claims, facts, layout, names, paths, render, rules, schema, shapes
+from . import claims, facts, layout, names, paths, render, rules, schema, shapes, unitmodel
 from .facts import PHRASEBOOK as PB
 
 REPO_URL = "https://github.com/theorem-labs/oss-verify-proofs"
@@ -46,16 +47,24 @@ def _t(template, block, **v):
     return render.fill(template, block, **v)
 
 
+def _at_another_model(tree, m):
+    """Whether m, the unitmodel.UnitModel that a project's project.yaml or a harness's harness.yaml names (None for a
+    file that names none), is another model than release.yaml's (unitmodel.at_another_model), as
+    facts.Harness.at_another_model says of a unit: blocks that are release.yaml's model and checker put their units at
+    release.yaml's model, and the pages name them there."""
+    return m is not None and unitmodel.at_another_model(m, unitmodel.resolve(tree.release))
+
+
 def _own_models(tree, projects=None):
     """[(project, its unitmodel.UnitModel)] of each project of tree, or of each name in projects, whose project.yaml
-    names its own model and checker (facts.Project.own_model), by name: the projects whose units are checked at a
-    model that is not release.yaml's (OSSV-769), but a unit whose own harness.yaml names one (_own_harness_models),
-    which the pages name apart.  While both lists are empty (no project and no harness names one), every page reads as
-    it did before: the same text, byte for byte."""
+    names its own model and checker (facts.Project.own_model) and they are not release.yaml's (_at_another_model), by
+    name: the projects whose units are checked at a model that is not release.yaml's (OSSV-769), but a unit whose own
+    harness.yaml names one (_own_harness_models), which the pages name apart.  While both lists are empty (no project
+    and no harness names another model), every page reads as it did before: the same text, byte for byte."""
     out = []
     for name in sorted(tree.projects if projects is None else projects):
         m = tree.projects[name].own_model()
-        if m is not None:
+        if _at_another_model(tree, m):
             out.append((name, m))
     return out
 
@@ -64,12 +73,15 @@ def _own_harness_models(tree, harnesses=None):
     """[("<project>/<harness>", its unitmodel.UnitModel)] of each harness of tree, or of harnesses, whose own
     harness.yaml names its own model and checker (facts.Harness.own_harness_model), in project and harness order: the
     units checked at a model their own file names over their project's (OSSV-775), which the pages name apart, each
-    with its harness.yaml.  While both lists are empty (no harness and no project names one, as _own_models gives the
+    with its harness.yaml.  A harness.yaml that names release.yaml's model and checker is one of them only in a project
+    at another model (_own_models), where its unit is at release.yaml's model and not at its project's: in a project at
+    release.yaml's model its unit is at release.yaml's model as its project's other units are, and no page names it
+    apart.  While both lists are empty (no harness and no project names another model, as _own_models gives the
     projects), every page reads as it did before."""
     out = []
     for h in tree.harnesses() if harnesses is None else harnesses:
         m = h.own_harness_model()
-        if m is not None:
+        if m is not None and (_at_another_model(tree, m) or _at_another_model(tree, h.project.own_model())):
             out.append(("%s/%s" % (h.project.name, h.name), m))
     return out
 
@@ -583,10 +595,16 @@ def dune_project(tree):
                      opam_stem=tree.opam_stem,
                      synopsis="Proofs of statements about %s's %s" % (p, _project_subject(tree.projects[p]))))
     r = tree.release
-    rv = r["rocq"]["version"].split(".")
-    return _t(T, "file", packages=("\n" + "\n\n".join(pk)) if pk else "", rocq_min="%s.%s" % (rv[0], rv[1]),
-              rocq_next="%s.%d" % (rv[0], int(rv[1]) + 1), lps_name=r["semantics"]["name"],
-              opam_stem=tree.opam_stem) + "\n"
+    return _t(T, "file", packages=("\n" + "\n\n".join(pk)) if pk else "", **_rocq_bound(r),
+              lps_name=r["semantics"]["name"], opam_stem=tree.opam_stem) + "\n"
+
+
+def _rocq_bound(release):
+    """The bound of rocq-core in dune-project, from the major and minor numbers of
+    release.yaml's rocq.version: `>= 9.2` and `< 9.3` for 9.2.0 and for the fork's 9.2+bet-rocq-9.2-speed-8.0.9 alike.
+    Never the version itself: opam orders 9.2+bet-... below 9.2.0, so `>= 9.2.0` would refuse the fork's rocq-core."""
+    major, minor = re.match(r"([0-9]+)\.([0-9]+)", release["rocq"]["version"]).groups()
+    return {"rocq_min": "%s.%s" % (major, minor), "rocq_next": "%s.%d" % (major, int(minor) + 1)}
 
 
 # --------------------------------------------------------------- READMEs
@@ -798,10 +816,13 @@ def harness_readme(tree, h):
     if "distribution" in h.data:
         files.append("[Distribution.v](Distribution.v)")
     # the model and the checker the page names: its unit's own (facts.Harness.own_model), its harness.yaml's (OSSV-775)
-    # or its project's (OSSV-769), each by the file that names it, or release.yaml's
+    # or its project's (OSSV-769), each by the file that names it, while it is another model than release.yaml's
+    # (facts.Harness.at_another_model), else release.yaml's: a file whose blocks are release.yaml's model and checker
+    # puts its unit at release.yaml's model, and the page names it there, as the README and PROOFS.md do (_own_models)
     own_model = h.own_model()
+    another = h.at_another_model()
     mine = h.own_harness_model() is not None
-    whose = _t(T, ("whose_own_harness" if mine else "whose_own") if own_model else "whose_release")
+    whose = _t(T, ("whose_own_harness" if mine else "whose_own") if another else "whose_release")
     gap = ""
     if h.data.get("model_gap"):
         gap = "\n" + _t(T, "model_gap", features=facts.feature_words(h.data["model_gap"]), whose=whose) + "\n"
@@ -818,7 +839,9 @@ def harness_readme(tree, h):
         else:
             brows.append(_t(T, "build_row", build=b, file=rec["file"], bytes=render.thousands(rec["bytes"]),
                             sha=rec["sha256"]))
-    if own_model:
+    # a unit whose own file names release.yaml's model and checker is checked in release.yaml's checker, so its page
+    # says what the page of a unit at release.yaml's model says (needs_release)
+    if another:
         proved = any(st.proof for st in h.statements.values())
         command = _docker_check(own_model.checker, "%s/%s" % (h.project.name, h.name),
                                 "statements,proofs" if proved else "statements")
@@ -1359,8 +1382,17 @@ def readme(tree):
     not_in_oss_fuzz = tree.not_in_oss_fuzz()
     projects = render.join_words("[`%s`](projects/%s/)" % (n, n) for n in not_in_oss_fuzz)
     any_port = any(facts.port(p) for p in tree.projects.values())
-    # the projects and the harnesses at a model of their own (OSSV-769, OSSV-775), which the README names apart from
-    # release.yaml's model, each by the file that names it; while none names one the text is what it always was
+    # the Rocq that checks the proofs: the official release, or, when release.yaml holds the record of the checker's
+    # build from Theorem's fork of Rocq, that fork's release and commit
+    rocq, build = {"rocq_version": r["rocq"]["version"]}, r["images"].get("checker_build")
+    if build:
+        f = build["rocq"]
+        rocq.update(rocq_repository=f["repository"], rocq_name=f["repository"].removeprefix("https://github.com/"),
+                    rocq_tag=f["tag"], rocq_commit=f["commit"], rocq_commit12=f["commit"][:12])
+    rocq_form = "fork" if build else "official"
+    # the projects and the harnesses at a model of their own that is not release.yaml's (OSSV-769, OSSV-775), which the
+    # README names apart from release.yaml's model, each by the file that names it; while none names one the text is
+    # what it always was
     own, own_harnesses = _own_models(tree), _own_harness_models(tree)
     own_names = render.join_words("`%s`" % n for n, _m in own)
     harness_names = render.join_words("`%s`" % u for u, _m in own_harnesses)
@@ -1407,7 +1439,8 @@ def readme(tree):
               oss_fuzz_commit=r["oss_fuzz"]["commit"],
               not_checkable="" if published else _t(T, "not_checkable"),
               lps_name=sem["name"], lps_version=lps_version, lps_plain=lps_plain, lps_commit8=sem["commit"][:8],
-              rocq_version=r["rocq"]["version"], four_builds=four_builds, checker_image=r["images"]["checker"],
+              four_builds=four_builds, checker_image=r["images"]["checker"],
+              rocq_lead=_t(T, "rocq_lead_" + rocq_form, **rocq), rocq_row=_t(T, "rocq_row_" + rocq_form, **rocq),
               one_model=_t(T, {"both": "one_model_but_both", "harnesses": "one_model_but_harnesses",
                                "projects": "one_model_but", None: "one_model"}[which],
                            projects=own_names, harnesses=harness_names,
@@ -1574,10 +1607,10 @@ def proved_rows(tree):
 
 
 def proofs_md(tree, rows):
-    # the proofs at a model of their own are listed with that model and its checker, by the file that names it: a
-    # harness's own by its fuzz target and its harness.yaml (OSSV-775), a project's own by the project and its
-    # project.yaml (OSSV-769), for the proved fuzz targets of it that take it; while no proof is at one, the text is
-    # what it always was
+    # the proofs at a model of their own that is not release.yaml's are listed with that model and its checker, by the
+    # file that names it: a harness's own by its fuzz target and its harness.yaml (OSSV-775), a project's own by the
+    # project and its project.yaml (OSSV-769), for the proved fuzz targets of it that take it; while no proof is at
+    # one, the text is what it always was
     proved = [tree.projects[r["library"]].harnesses[r["entry"]] for r in rows]
     harnesses = _own_harness_models(tree, proved)
     mine = {u for u, _m in harnesses}

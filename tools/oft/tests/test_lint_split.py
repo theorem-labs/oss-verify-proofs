@@ -26,6 +26,7 @@ from oft import __main__ as cli
 from oft import facts, layout, lint, names, port, urls
 from oft.tests import helpers, test_lint, test_release_tree
 from oft.tests.helpers import Public, Tree, add_build_record, edit, git, git_commit, git_repo, port_built
+from oft.tests.test_fork_pin import fork_record
 from oft.tests.test_lint import CONTRACT, CONTRACT_HEAD, deviation_record, put_contract_fact
 from oft.tests.test_records import COPY, port_record
 
@@ -43,7 +44,7 @@ ROOT = "<root>"          # a finding that names the tree's root names it so here
 # but today's: only the cross-project mode reads the date (R3, lint._settle_late), and write_inputs takes none
 PROJECT_FLAGS = ("release", "jobs")
 INPUT_FLAGS = ("changed", "pr_kind", "changed_only", "pending_base")
-INPUT_FORMAT = "oft lint project input v1"
+INPUT_FORMAT = "oft lint project input v2"
 REPORT_FORMAT = "oft lint report v1"
 # the values of release.yaml that a per-project step may read, the input file's `release` (images: builder alone)
 RELEASE_KEYS = {"namespace", "recipe", "recipes", "sources", "images"}
@@ -53,6 +54,7 @@ MAIL = "someone" + "@" + "example.com"
 TOKEN = "gh" + "p_" + "a" * 36
 OTHER_CUT = "0b" * 32    # a cut of the model that toolchain/checker.Dockerfile does not pin (helpers.FIXTURE_LPS_TREE)
 TWIN = "9b" * 32         # a stand-in for an unstripped twin's sha256, which harness.yaml never pins
+WORD = "fa" "rm"         # the old name of the build cluster, which cluster-word refuses in every file and name
 
 CF_RECORD = "proofs/zlib/checksum_fuzzer/provenance/PROVENANCE.yaml"
 AD_RECORD = "proofs/zlib/api-driver/provenance/PROVENANCE.yaml"
@@ -62,7 +64,9 @@ ZLIB_LIB, AD_LIB, JSON_LIB = ("proofs/%s/lib/" % u for u in ("zlib/checksum_fuzz
                                                              "json/fuzzer-parse_bjdata"))
 PORT_FIX = b"--- a/zutil.c\n+++ b/zutil.c\n@@ -1 +1 @@\n-a stand-in line\n+a stand-in fix of it\n"
 PORT_FIX_NAME = "zlib-checksum_fuzzer.0001-port-fix.patch"
+CLUSTER_NOTE = "projects/zlib/checksum_fuzzer/README.md"   # cluster-word's plant: a text file of zlib under projects/
 GPL = "(* SPDX-License-Identifier: GPL-2.0-only *)\nDefinition x := 0.\n"
+ANTHROPIC = "(* Copyright 2026 Anthropic PBC *)\n(* SPDX-License-Identifier: Apache-2.0 OR MIT *)\n"
 
 
 def pending_entry(unit, due="2099-10-31"):
@@ -95,8 +99,15 @@ def plant_main(t):
     t.write(ZLIB_LIB + "Cheat.v", "Lemma cheat : True.\nProof. Admitted.\n")
     t.write(ZLIB_LIB + "Link.v", "(* see https://example.org/page *)\nDefinition x := 0.\n")
     t.write(AD_LIB + "Gpl.v", GPL)
+    # check_sources: a file of zlib/api-driver under Anthropic's lines names a file of json/fuzzer-parse_bjdata, which
+    # the build record of zlib/api-driver (below: it has a `proofs:` block) does not name in proofs.sources
+    t.write(AD_LIB + "Names.v", ANTHROPIC + "(* Modified by Theorem Labs, 2026-11: made from "
+                                            "proofs/json/fuzzer-parse_bjdata/lib/Source.v, with its module paths "
+                                            "changed. *)\nDefinition x := 0.\n")
     t.write(JSON_LIB + "Gpl.v", GPL)
     t.write(JSON_LIB + "Mail.v", "(* write to %s *)\nDefinition x := 0.\n" % MAIL)
+    # cluster-word: a line of a text file of zlib under projects/, in a tree with tools/publish/ (below)
+    t.write(CLUSTER_NOTE, t.read(CLUSTER_NOTE) + "\nIts proofs were checked on the build %s.\n" % WORD)
     put_contract_fact(t)
     t.write(CONTRACT, CONTRACT_HEAD + "Definition PCAP_SOURCE_NEXT : Z := 0x132a0.\n")
     pin = t.yaml("projects/zlib/checksum_fuzzer/harness.yaml")["builds"]["asan"]["sha256"]
@@ -115,6 +126,8 @@ def plant_main(t):
     edit(t, CF_RECORD, lambda r: r["port"].update(patches=[
         {"file": PORT_FIX_NAME, "sha256": hashlib.sha256(PORT_FIX).hexdigest(), "harness": "checksum_fuzzer"}]))
     edit(t, AD_RECORD, lambda r: r["binary_asset"].update(sha256="8" * 64))
+    edit(t, AD_RECORD, lambda r: r.update(proofs={"origin": "a stand-in for these tests",
+                                                  "sources": ["lib/ files made from a fuzz target of json"]}))
     # check_enrolled: `enrolled: true`, and the maintainers' project.yaml in each record names no person
     for rec in (CF_RECORD, AD_RECORD):
         t.put_yaml(os.path.join(os.path.dirname(rec), "port", "projects", "zlib", "project.yaml"),
@@ -149,6 +162,10 @@ def plant_main(t):
         semantics=dict(OWN_SEMANTICS, name="rocq-linux-process-semantics-core"), images={"checker": OWN_CHECKER}))
     t.write("theories/Premises.v", "(* a stand-in for the premise witnesses *)\nDefinition p := 0.\n")
     t.write(JSON_LIB + "Witness.v", "From %s.Core Require Premises.\n" % names.NAMESPACE_DEFAULT)
+    # check_provenance_paths: a proof file whose licence line says it was copied from a file that no file holds
+    t.write(JSON_LIB + "Copied.v",
+            "(* Modified by Theorem Labs, 2026-11: copied from proofs/zlib/checksum_fuzzer/lib/NoSuch.v "
+            "with its module paths changed. *)\nDefinition x := 0.\n")
     # check_private_harnesses: json holds a name that is a harness of zlib; check_port_none: json names the port
     # repository `none` in a tree with tools/publish/
     edit(t, "projects/json/project.yaml", lambda y: y.update(private_harnesses=["checksum_fuzzer"]))
@@ -240,6 +257,15 @@ def late_tree(t):
     return dict(today=LATER)
 
 
+def fork_build_tree(t):
+    """release.yaml holds the record of the real fork build of the checker as images.checker_build, its copies of the
+    model's values made the tree's (test_fork_pin.fork_record), whose rocq.opam_version is not the fixture's
+    rocq.version, the stock Rocq's 9.2.0.  A tree of its own: in plant_main's tree, json's own checker, which has no
+    record, would give a model-field finding beside release.yaml's record."""
+    edit(t, "release.yaml", lambda r: r["images"].update(checker_build=fork_record(t.root)))
+    return dict(today=TODAY)
+
+
 # a workflow the release keeps, in which held_tree names a fuzz target of a project held whole
 HELD_WORKFLOW = ".github/workflows/kept.yml"
 
@@ -255,7 +281,7 @@ def held_tree(t):
 
 # the trees of INVENTORY: each a function that plants a fresh fixture tree and gives the flags it is linted with
 TREES = {"main": main_tree, "changed": changed_tree, "sparse": sparse_tree, "old-layout": old_layout_tree,
-         "canary": canary_tree, "late": late_tree, "held": held_tree}
+         "canary": canary_tree, "late": late_tree, "held": held_tree, "fork-build": fork_build_tree}
 
 Row = collections.namedtuple("Row", "step mode tree rule where phrase side")
 
@@ -292,6 +318,8 @@ INVENTORY = [
         "private_harnesses names 'checksum_fuzzer', which is also a harness of zlib"),
     row("check_port_none", CROSS, "schema", "projects/json/project.yaml", "build.oss_verify.repository is none"),
     row("check_free_text", "imagemagick", "free-text", "projects/imagemagick", "reason_args.text is not used"),
+    row("check_fork_build", CROSS, "release", "release.yaml", "and rocq.version is 9.2.0: one is a copy of the other",
+        tree="fork-build"),
     row("load_third_party", CROSS, "licence", lint.THIRD_PARTY, "missing key 'spdx'"),
     row("check_notice", CROSS, "licence", lint.NOTICE, "publishes a classifier or an original"),
     row("check_placeholders, release.yaml", CROSS, "schema", "release.yaml", "checker is a placeholder digest"),
@@ -312,6 +340,8 @@ INVENTORY = [
     row("check_held", CROSS, "held", HELD_WORKFLOW, "names json/fuzzer-parse_bjdata, a fuzz target of held project "
         "json", tree="held"),
     row("check_model_import", CROSS, "model-import", JSON_LIB + "Witness.v", "requires theories/Premises.v"),
+    row("check_sources", CROSS, "sources", AD_RECORD, "json/fuzzer-parse_bjdata"),
+    row("check_provenance_paths", CROSS, "provenance-path", JSON_LIB + "Copied.v", "NoSuch.v"),
     row("per-file text rules of a project's file: private-data", "json", "private-data", JSON_LIB + "Mail.v",
         "an e-mail address"),
     row("per-file text rules of a project's file: links", "zlib", "links", ZLIB_LIB + "Link.v",
@@ -324,6 +354,7 @@ INVENTORY = [
         "is inside .text of plain"),
     row("per-file text rules of a project's file: read-from", "zlib", "read-from", ZLIB_LIB + "A/Bogus.v",
         "which is no build of zlib/checksum_fuzzer"),
+    row("scan_file: cluster-word", "zlib", "cluster-word", CLUSTER_NOTE, "the old name of the build cluster"),
     row("per-file text rules of a file outside projects/", CROSS, "private-data", "docs/x.md", "an e-mail address"),
     row("per-file text rules of the stream's tools (internal_only)", CROSS, "private-data", "dev/stream/x.md",
         "an access token"),
@@ -716,7 +747,7 @@ class ModesEqualTheWholeRun(unittest.TestCase):
 
     # A project folder that walk does not list, so that its project is no subject, and from which facts.load loads a
     # project or a build record, which the per-project steps of the whole run judge: those steps' findings of it are
-    # the cross part's, in the whole run and in the cross-project mode (the review of #3294: they raised
+    # the cross part's, in the whole run and in the cross-project mode (the review of pull request 3294: they raised
     # RuntimeError, "no part of this run")
 
     def assert_the_cross_part_holds(self, t, starts):
@@ -738,12 +769,15 @@ class ModesEqualTheWholeRun(unittest.TestCase):
 
     def test_a_project_folder_that_is_a_symbolic_link(self):
         """projects/foo, a symbolic link to a copy of zlib's folder elsewhere in the tree: walk lists the link, a path
-        of no project, which check_paths names."""
+        of no project, which check_paths names.  facts.load reads no project.yaml through the link, since it reads a
+        project.yaml as a file of the tree, with no symbolic link on its path (facts.read_tree_file): it loads no
+        project foo, so check_enrolled has no field of it to refuse, and the schema rule names the refusal."""
         t = Tree()
         self.addCleanup(t.close)
         stray_project(t, "elsewhere/foo")
         os.symlink("../elsewhere/foo", t.path("projects/foo"))
-        self.assert_the_cross_part_holds(t, ["paths projects/foo: ", STRAY_ENROLLED])
+        self.assert_the_cross_part_holds(t, ["paths projects/foo: ",
+                                             "schema projects/foo/project.yaml: a symbolic link on its path"])
 
     def test_a_project_folder_that_git_leaves_out(self):
         """projects/foo, a copy of zlib's folder that a git checkout does not track and that its .git/info/exclude
@@ -922,6 +956,32 @@ class ProjectInputs(unittest.TestCase):
                 self.assertLessEqual(set(data["release"]), RELEASE_KEYS)
                 self.assertEqual(set(data["release"]["images"]), {"builder"})
                 self.assertEqual((data["changed"], data["changed_only"]), (None, None))
+
+    def test_write_inputs_carries_the_internal_tree(self):
+        """A per-project run reads a copy of its project's files, which holds no tools/publish/, so whether the tree it
+        judges is the internal one (it has lint.PUBLISH_DIR, where cluster-word reads) is in each input file,
+        internal_tree: false for the fixture, true once it has tools/publish/, and a run on the copy reads it from
+        there.  An input file without the key, as a lint before it wrote one, is refused."""
+        self.t.write(CLUSTER_NOTE, self.t.read(CLUSTER_NOTE) + "\nIts proofs were checked on the build %s.\n" % WORD)
+        copy = copy_files(self.t.root, lint.mode_files(lint.walk(self.t.root), "zlib"), scratch(self))
+        ran = {}
+        for internal in (False, True):
+            if internal:
+                os.makedirs(self.t.path(lint.PUBLISH_DIR))
+            d = ran[internal] = scratch(self)
+            write_inputs(self.t.root, d)
+            with self.subTest(internal_tree=internal):
+                self.assertEqual({json.loads(raw)["internal_tree"] for raw in file_bytes(d).values()}, {internal})
+                run, _ = project_run(copy, ["zlib"], d)
+                self.assertEqual([f.where for f in run["findings"] if f.rule == "cluster-word"],
+                                 ["%s:%d" % (CLUSTER_NOTE, self.t.read(CLUSTER_NOTE).count("\n"))] * internal)
+        self.assertFalse(os.path.exists(os.path.join(copy, lint.PUBLISH_DIR)))
+        zlib = load_json(os.path.join(ran[True], "zlib.json"))
+        del zlib["internal_tree"]
+        put_json(os.path.join(ran[True], "zlib.json"), zlib)
+        with self.assertRaises(lint.Refused) as refused:
+            project_run(copy, ["zlib"], ran[True])
+        self.assertIn("internal_tree", str(refused.exception))
 
     def test_a_project_named_alone_gets_the_bytes_of_the_whole_write(self):
         """A write may name some projects alone (`oft lint-inputs --project`, so that OSSV-892 can write the input
@@ -1323,6 +1383,7 @@ class Cli(unittest.TestCase):
                  "not JSON": {"zlib": "not json\n", "json": json_file},
                  "another release": {"zlib": zlib, "json": dict(json_file, release=None)},
                  "another layout": {"zlib": zlib, "json": dict(json_file, layout="new")},
+                 "another internal_tree": {"zlib": zlib, "json": dict(json_file, internal_tree=True)},
                  "anthropic_targets null in one": {"zlib": zlib, "json": dict(json_file, anthropic_targets=None)}}
         for case, files in cases.items():
             with self.subTest(case=case):
@@ -1544,9 +1605,9 @@ class EdgeRuns(unittest.TestCase):
                     self.assertIn("git could not list this checkout's files", run["findings"][0].msg)
 
     def test_the_canary_is_the_cross_parts(self):
-        """In a tree whose only text file is a project's, the cross-project part reads no text file: the canary fires
-        there, in the whole run and in the cross-project mode, and not in the project's part.  A text file outside
-        projects/ silences it."""
+        """In a tree whose only text file is a project's, the cross-project part reads no text file: the canary of each
+        rule that has one (private-data, sources and provenance-path) fires there, in the whole run and in the
+        cross-project mode, and not in the project's part.  A text file outside projects/ silences all of them."""
         canary = "no text files: nothing examined"
         with helpers.tree() as t:
             canary_tree(t)
@@ -1554,8 +1615,9 @@ class EdgeRuns(unittest.TestCase):
             assert_modes_equal_the_whole_run(self, ran, t.root)
             for mode in ("whole", CROSS):
                 parts = ran[mode][1]
-                self.assertEqual([str(f) for f in parts[None]["findings"] if canary in f.msg],
-                                 ["private-data %s: %s" % (t.root, canary)], mode)
+                self.assertEqual(sorted(str(f) for f in parts[None]["findings"] if canary in f.msg),
+                                 sorted("%s %s: %s" % (rule, t.root, canary)
+                                        for rule in ("private-data", "provenance-path", "sources")), mode)
             self.assertFalse([f for f in ran["zlib"][0]["findings"] if canary in f.msg])
             t.write("docs/x.md", "a text file outside projects/\n")
             ran = run_modes(self, t.root, today=TODAY)

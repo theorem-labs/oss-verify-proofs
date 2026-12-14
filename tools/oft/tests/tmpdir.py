@@ -1,8 +1,8 @@
 """A TMPDIR of each test process's own, removed when that process ends (INFRA-1547).
 
 `oft check` makes its work directory with `tempfile.mkdtemp(prefix="oft-check-")` and keeps it on purpose, printing
-`work files in ...`, so that a farm job can copy a failure's logs out of a container that is about to be removed.  On
-a farm pod that directory dies with the pod.  On a box it does not, and nothing reads it after the run that made it:
+`work files in ...`, so that a build-cluster job can copy a failure's logs out of a container that is about to be removed.  On
+a build-cluster pod that directory dies with the pod.  On a box it does not, and nothing reads it after the run that made it:
 2,828 `oft-check-*` directories had piled up in one shared box's temporary directory by 2026-11-07, and 1,049 of them
 are traceable to the trees these tests make -- 856 to `helpers.Tree`, 132 to the stand-in docker of
 test_fetch_check.py, 61 to plain `mkdtemp()` end-to-end cases.  A lane session runs these tests in its own clone on

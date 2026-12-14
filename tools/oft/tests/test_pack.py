@@ -67,8 +67,8 @@ def a_reading_lost(test, lost):
             yield
 
 
-RUN = "farm/20261107t222300z-b2f735"
-LATER = "farm/20261108t181007z-ad5fe9"
+RUN = "cluster/20261107t222300z-b2f735"
+LATER = "cluster/20261108t181007z-ad5fe9"
 HEAD = "unit\trun\tseconds\tcpus\n"
 
 
@@ -387,81 +387,123 @@ class SweepTimes(unittest.TestCase):
         self.assertEqual(len(over), 4)
         self.assertTrue(all(swept[u][0] > pack.HOSTED_CAP for u in over), over)
 
-    def test_the_farm_checks_are_farm_runs_with_a_day(self):
-        """Each check farm_checks() names, from the table where this checkout has it and from the farm-checks file
-        where it does not, is a `farm/<run>` dated to the UTC day in its own name: a fixed row's job of
-        farm/20261107t222300z-b2f735 ran on 2026-11-07.  Given rows, a unit listed twice, a run that is no
-        `farm/<run>` and a date that is no UTC day are each an error."""
-        for unit, (run, _date) in pack.farm_checks().items():
+    def test_the_cluster_checks_are_cluster_runs_with_a_day(self):
+        """Each check cluster_checks() names, from the table where this checkout has it and from the cluster-checks
+        file where it does not, is a `<prefix>/<run>` dated to the UTC day in its own name, under either prefix of a
+        run id (test_a_run_id_has_one_of_two_prefixes): a fixed row's job of cluster/20261107t222300z-b2f735 ran on
+        2026-11-07, and so did the job of a row recorded before the rename, which keeps its old prefix.  Given rows, a
+        unit listed twice, a run that is no `<prefix>/<run>` (no prefix, a VM job id with its upper-case T and Z) and a
+        date that is no UTC day are each an error."""
+        for unit, (run, _date) in pack.cluster_checks().items():
             with self.subTest(unit=unit):
-                self.assertTrue(pack.FARM_RUN.fullmatch(run), run)
-        table = corpus_table(self, (("a/b", "farm/20261107t222300z-b2f735", "pass"),))
-        self.assertEqual(pack.farm_checks(table=table), {"a/b": ("farm/20261107t222300z-b2f735", "2026-11-07")})
-        for rows in ((("a/b", "farm/20261107t222300z-b2f735", "2026-11-07"),
-                      ("a/b", "farm/20261107t222300z-b2f735", "2026-11-07")),
+                self.assertTrue(pack.RUN_ID.fullmatch(run), run)
+        for run in ("cluster/20261107t222300z-b2f735", "farm/20261107t222300z-b2f735"):
+            with self.subTest(run=run):
+                table = corpus_table(self, (("a/b", run, "pass"),))
+                self.assertEqual(pack.cluster_checks(table=table), {"a/b": (run, "2026-11-07")})
+        for rows in ((("a/b", "cluster/20261107t222300z-b2f735", "2026-11-07"),
+                      ("a/b", "cluster/20261107t222300z-b2f735", "2026-11-07")),
                      (("a/b", "20261107t222300z-b2f735", "2026-11-07"),),
-                     (("a/b", "farm/nope", "2026-11-07"),),
-                     (("a/b", "farm/20261107t222300z-b2f735", "7 Nov 2026"),)):
+                     (("a/b", "cluster/nope", "2026-11-07"),),
+                     (("a/b", "cluster/20261107T222300Z-b2f735", "2026-11-07"),),
+                     (("a/b", "cluster/20261107t222300z-b2f735", "7 Nov 2026"),)):
             with self.subTest(rows=rows):
                 with self.assertRaises(ValueError):
-                    pack.farm_checks(rows)
+                    pack.cluster_checks(rows)
 
-    def test_every_unit_no_hosted_job_can_check_has_a_farm_check_to_name(self):
+    def test_a_run_id_has_one_of_two_prefixes(self):
+        """pack.RUN_ID takes a run's stamp after `cluster/`, or after the build cluster's old word (pack.OLD_PREFIX) in
+        a run recorded before the rename, and after no other word: another service's id with a stamp of the same
+        shape, such as `gha/<stamp>`, is no build-cluster run, so cluster_checks refuses it in a given row and in a
+        `pass` row of the table alike."""
+        stamp = "20261107t222300z-b2f735"
+        for prefix in ("cluster", pack.OLD_PREFIX):
+            with self.subTest(prefix=prefix):
+                self.assertTrue(pack.RUN_ID.fullmatch("%s/%s" % (prefix, stamp)))
+        for prefix in ("gha", "lane", "clusters", pack.OLD_PREFIX + "s"):
+            run = "%s/%s" % (prefix, stamp)
+            with self.subTest(run=run):
+                self.assertIsNone(pack.RUN_ID.fullmatch(run))
+                with self.assertRaises(ValueError):
+                    pack.cluster_checks((("a/b", run, "2026-11-07"),))
+                with self.assertRaises(ValueError):
+                    pack.cluster_checks(table=corpus_table(self, (("a/b", run, "pass"),)))
+
+    def test_every_unit_no_hosted_job_can_check_has_a_cluster_check_to_name(self):
         """The summary of a skipped unit is only useful when there is a standing check to date; a unit with none
         is reported in those words, and today none of the four is in that case."""
-        checks = pack.farm_checks()
+        checks = pack.cluster_checks()
         for unit in pack.too_long_for_hosted(pack.sweep()):
             self.assertIn(unit, checks, unit)
 
-    def test_the_farm_checks_are_the_last_pass_row_of_each_unit_of_the_table(self):
-        """farm_checks() reads the corpus check table: a unit with a `pass` row names the job of its last one in the
+    def test_the_cluster_checks_are_the_last_pass_row_of_each_unit_of_the_table(self):
+        """cluster_checks() reads the corpus check table: a unit with a `pass` row names the job of its last one in the
         file, dated to the UTC day of that job's run name; a `fail` row after it leaves it standing, and a unit with
-        no `pass` row has no check.  A `pass` row whose job is no `farm/<run>` is an error, as such a run in
-        the farm-checks file is."""
+        no `pass` row has no check.  A `pass` row whose job is no `<prefix>/<run>` is an error, as such a run in
+        the cluster-checks file is.  A run recorded before the rename (an old prefix) and a `cluster/` run stand side
+        by side."""
         table = corpus_table(self, (("a/twice", "farm/20261107t181007z-ad5fe9", "pass"),
                                     ("a/failed-after", "farm/20261108t235959z-0c1d2e", "pass"),
-                                    ("a/twice", "farm/20261110t000105z-3f4a5b", "pass"),
-                                    ("a/failed-after", "farm/20261111t010203z-6c7d8e", "fail"),
-                                    ("a/never", "farm/20261111t020304z-9fa0b1", "fail"),
+                                    ("a/twice", "cluster/20261110t000105z-3f4a5b", "pass"),
+                                    ("a/failed-after", "cluster/20261111t010203z-6c7d8e", "fail"),
+                                    ("a/never", "cluster/20261111t020304z-9fa0b1", "fail"),
                                     ("a/never", "-", "not-attempted")))
-        self.assertEqual(pack.farm_checks(table=table),
-                         {"a/twice": ("farm/20261110t000105z-3f4a5b", "2026-11-10"),
+        self.assertEqual(pack.cluster_checks(table=table),
+                         {"a/twice": ("cluster/20261110t000105z-3f4a5b", "2026-11-10"),
                           "a/failed-after": ("farm/20261108t235959z-0c1d2e", "2026-11-08")})
-        for job in ("20261107t181007z-ad5fe9", "farm/nope", "gha/42556340137", "-"):
+        for job in ("20261107t181007z-ad5fe9", "cluster/nope", "cluster/20261107T181007Z-ad5fe9", "gha/42556340137",
+                    "-"):
             with self.subTest(job=job):
-                bad = corpus_table(self, (("a/twice", "farm/20261107t181007z-ad5fe9", "pass"), ("a/b", job, "pass")))
+                bad = corpus_table(self, (("a/twice", "cluster/20261107t181007z-ad5fe9", "pass"), ("a/b", job, "pass")))
                 with self.assertRaises(ValueError):
-                    pack.farm_checks(table=bad)
+                    pack.cluster_checks(table=bad)
 
-    def test_with_no_table_the_farm_checks_file_is_read(self):
+    def test_with_no_table_the_cluster_checks_file_is_read(self):
         """Where there is no corpus check table (the public repository, which the release cut leaves without
-        dev/stream/), farm_checks() reads the farm-checks file, the rows the cut wrote from the table
-        (farm_checks_text); where there is one, that file is not read; where there is neither (a checkout of tools/
+        dev/stream/), cluster_checks() reads the cluster-checks file, the rows the cut wrote from the table
+        (cluster_checks_text); where there is one, that file is not read; where there is neither (a checkout of tools/
         alone), there is no check to name.  With nothing given, it reads dev/stream/data/corpus-checks.tsv beside the
-        tools, then templates/farm-checks.tsv beside pack.py."""
-        table = corpus_table(self, (("a/tabled", "farm/20261108t030733z-e9324c", "pass"),))
+        tools, then templates/cluster-checks.tsv beside pack.py.  The file holds a `cluster/` run and a run
+        recorded before the rename alike."""
+        table = corpus_table(self, (("a/tabled", "cluster/20261108t030733z-e9324c", "pass"),))
         here = os.path.dirname(table)
-        copy = os.path.join(here, "farm-checks.tsv")
+        copy = os.path.join(here, "cluster-checks.tsv")
+        rows = [("a/copied", "cluster/20261107t222300z-b2f735", "2026-11-07"),
+                ("a/recorded", "farm/20261107t181007z-ad5fe9", "2026-11-07")]
         with open(copy, "w", encoding="utf-8") as f:
-            f.write(pack.farm_checks_text([("a/copied", "farm/20261107t222300z-b2f735", "2026-11-07")]))
+            f.write(pack.cluster_checks_text(rows))
         none = os.path.join(here, "none.tsv")
-        self.assertEqual(pack.farm_checks(table=none, release=copy),
-                         {"a/copied": ("farm/20261107t222300z-b2f735", "2026-11-07")})
-        self.assertEqual(pack.farm_checks(table=table, release=copy),
-                         {"a/tabled": ("farm/20261108t030733z-e9324c", "2026-11-08")})
-        self.assertEqual(pack.farm_checks(table=none, release=none), {})
-        # the file is what read_farm_checks reads, a header of its own and nothing but rows after it
-        self.assertEqual(pack.read_farm_checks(copy), (("a/copied", "farm/20261107t222300z-b2f735", "2026-11-07"),))
+        self.assertEqual(pack.cluster_checks(table=none, release=copy),
+                         {"a/copied": ("cluster/20261107t222300z-b2f735", "2026-11-07"),
+                          "a/recorded": ("farm/20261107t181007z-ad5fe9", "2026-11-07")})
+        self.assertEqual(pack.cluster_checks(table=table, release=copy),
+                         {"a/tabled": ("cluster/20261108t030733z-e9324c", "2026-11-08")})
+        self.assertEqual(pack.cluster_checks(table=none, release=none), {})
+        # the file is what read_cluster_checks reads, a header of its own and nothing but rows after it
+        self.assertEqual(pack.read_cluster_checks(copy), tuple(rows))
         with open(copy, "a", encoding="utf-8") as f:
-            f.write("a/short\tfarm/20261107t222300z-b2f735\n")
+            f.write("a/short\tcluster/20261107t222300z-b2f735\n")
         with self.assertRaises(ValueError):
-            pack.farm_checks(table=none, release=copy)
+            pack.cluster_checks(table=none, release=copy)
         # the table is under dev/stream/, which a release does not carry (release_tree.INTERNAL): checked where it is
         if os.path.isdir(os.path.join(REPO, "dev", "stream")):
             self.assertEqual(os.path.realpath(pack.CORPUS_CHECKS),
                              os.path.realpath(os.path.join(REPO, "dev", "stream", "data", "corpus-checks.tsv")))
-        self.assertEqual(os.path.realpath(pack.FARM_CHECKS_TSV),
-                         os.path.realpath(os.path.join(REPO, "tools", "oft", "templates", "farm-checks.tsv")))
+        self.assertEqual(os.path.realpath(pack.CLUSTER_CHECKS_TSV),
+                         os.path.realpath(os.path.join(REPO, "tools", "oft", "templates", "cluster-checks.tsv")))
+
+
+def counts(run, steps_line):
+    """Whether RUN, a run of dev/stream/data/cluster-times-records.json, is a row of tools/oft/templates/
+    cluster-times.tsv, by the rule the table's comment gives: the run passed a full check, so its job.json carries the
+    label ossv-shape=proofs and no build store (`store` null), its result's `exit_code` is 0, and the last line of its
+    job.log is one that STEPS_LINE, the stream's check-of-record reader's, accepts; and its job.json neither sets
+    N6_LPS_CORE in its command (`n6_lps_core` null) nor holds an lps-core- archive among its inputs (`lps_core_inputs`
+    empty), for such a run checked the tree against an LPS core of its own, not the release checker's (OSSV-1087).
+    Which list of the index named the run, `last` or `recent`, decides nothing."""
+    return (run["ossv_shape"] == "proofs" and run["store"] is None and run["exit_code"] == 0
+            and run["last_line"] is not None and steps_line.match(run["last_line"]) is not None
+            and not run["n6_lps_core"] and not run["lps_core_inputs"])
 
 
 class ClusterTimes(unittest.TestCase):
@@ -590,11 +632,29 @@ class ClusterTimes(unittest.TestCase):
         for unit in readings:
             self.assertEqual(unit.count("/"), 1, unit)
 
+    def test_a_run_whose_job_replaced_the_lps_core_counts_not_whichever_list_named_it(self):
+        """OSSV-1087 R4: a run whose job.json sets N6_LPS_CORE in its command, or holds an lps-core- archive among its
+        inputs, checked the tree against an LPS core of its own, so the row rule (counts) takes it for no reading of
+        the unit though it passes every other condition, whether the index's `last` or its `recent` named it.  The
+        runs are made up, in the shape of the runs of dev/stream/data/cluster-times-records.json, without the object
+        names the copy gives (this file ships, and lint's links rule refuses a bucket's address in it)."""
+        [steps_line] = helpers.check_of_record_readers(self, "STEPS_LINE")
+        archive = "lps-core-8f8b18fe.installed.tgz"
+        for listed in ("last", "recent"):
+            passing = {"unit": "a/b", "run": RUN, "named_by": [{"list": listed}], "duration_s": 9000,
+                       "exit_code": 0, "cpu": 30, "ossv_shape": "proofs", "store": None, "n6_lps_core": None,
+                       "lps_core_inputs": [],
+                       "last_line": "oft check: 5 step(s) passed, 0 failed; work files in /tmp/oft-check-_uawygd_"}
+            with self.subTest(listed=listed):
+                self.assertIs(counts(passing, steps_line), True)
+                self.assertIs(counts({**passing, "n6_lps_core": archive}, steps_line), False)
+                self.assertIs(counts({**passing, "lps_core_inputs": [archive]}, steps_line), False)
+
     def test_the_table_holds_each_run_of_its_copy_that_counts_and_no_other(self):
         """cluster-times.tsv's rows are read from the build cluster's records, which dev/stream/data/
         cluster-times-records.json copies, every run the index named whether it counts or not.  Where the copy is
-        present the table's rows are exactly the copy's runs that count (the file's comment says which), so a
-        passing run of the copy with no row, or a row with no passing run behind it, fails here; a clone without
+        present the table's rows are exactly the copy's runs that count (counts, the rule the file's comment gives),
+        so a passing run of the copy with no row, or a row with no passing run behind it, fails here; a clone without
         the copy, as the public repository is, skips."""
         copy = os.path.join(REPO, "dev", "stream", "data", "cluster-times-records.json")
         if not os.path.isfile(copy):
@@ -603,14 +663,12 @@ class ClusterTimes(unittest.TestCase):
         [steps_line] = helpers.check_of_record_readers(self, "STEPS_LINE")
         with open(copy, encoding="utf-8") as f:
             runs = json.load(f)["runs"]
-        want = {(r["unit"], r["run"], r["duration_s"], r["cpu"]) for r in runs
-                if r["ossv_shape"] == "proofs" and r["store"] is None and r["exit_code"] == 0
-                and r["last_line"] is not None and steps_line.match(r["last_line"])}
+        want = {(r["unit"], r["run"], r["duration_s"], r["cpu"]) for r in runs if counts(r, steps_line)}
         got = {(unit, run, seconds, cpus) for unit, rows in pack.cluster_times().items() for seconds, run, cpus in rows}
         self.assertEqual(got, want)
         # and the copy names every run once, as the index named it
         self.assertEqual(len({(r["unit"], r["run"]) for r in runs}), len(runs))
-        self.assertTrue(all(pack.FARM_RUN.fullmatch(r["run"]) for r in runs))
+        self.assertTrue(all(pack.RUN_ID.fullmatch(r["run"]) for r in runs))
 
 
 class ClusterLines(unittest.TestCase):
@@ -628,6 +686,19 @@ class ClusterLines(unittest.TestCase):
                          [("# the readings\n", None), (self.HEAD, None), ("\n", None),
                           (self.ROW, ["a/b", self.RUN, "9000", "30"])])
 
+    def test_a_run_of_the_build_cluster_is_a_reading_under_either_of_its_two_prefixes(self):
+        """RUN is a run recorded before the rename (its old prefix); a `cluster/` run is a reading just as it is, and
+        a run under another word (another service's `gha/<stamp>`, or `lane/<stamp>`) is none."""
+        for run in (self.RUN, "cluster/20261107t181007z-ad5fe9"):
+            with self.subTest(run=run):
+                row = "a/b\t%s\t9000\t30\n" % run
+                self.assertEqual(pack.cluster_lines(self.HEAD + row, "t.tsv")[-1], (row, ["a/b", run, "9000", "30"]))
+        for run in ("gha/20261107t181007z-ad5fe9", "lane/20261107t181007z-ad5fe9"):
+            with self.subTest(run=run):
+                with self.assertRaises(ValueError) as e:
+                    pack.cluster_lines(self.HEAD + "a/b\t%s\t9000\t30\n" % run, "t.tsv")
+                self.assertIn("t.tsv:2: the run %r" % run, str(e.exception))
+
     def test_a_line_that_is_no_reading_is_refused_naming_the_file_and_its_line(self):
         head, row = self.HEAD, self.ROW
         cases = {"no header": ("# a comment alone\n", ": no header line"),
@@ -635,7 +706,9 @@ class ClusterLines(unittest.TestCase):
                  "a header ended CR LF": (head.replace("\n", "\r\n") + row, ":1: the header is not"),
                  "a row ended CR LF": (head + row.replace("\n", "\r\n"), ":2: cpus %r is not a positive" % "30\r"),
                  "a field short": (head + "a/b\t%s\t9000\n" % self.RUN, ":2: 3 tab-separated field(s)"),
-                 "a run that is no farm run": (head + row.replace("farm/", ""), ":2: the run"),
+                 "a run with no prefix": (head + row.replace(self.RUN, "20261107t181007z-ad5fe9"), ":2: the run"),
+                 "a run with no stamp": (head + row.replace(self.RUN, "cluster/nope"), ":2: the run"),
+                 "a VM job id": (head + row.replace(self.RUN, "cluster/20261107T181007Z-ad5fe9"), ":2: the run"),
                  "no seconds": (head + row.replace("\t9000\t", "\t0\t"), ":2: seconds '0' is not a positive"),
                  "seconds not whole": (head + row.replace("\t9000\t", "\t9000.5\t"), ":2: seconds '9000.5'"),
                  "seconds below zero": (head + row.replace("\t9000\t", "\t-9000\t"), ":2: seconds '-9000'"),

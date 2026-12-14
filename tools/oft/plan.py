@@ -54,7 +54,7 @@ BUILD_SERVICE_WORKFLOW = ".github/workflows/rocq-release.yml"
 # (keys.checker lists tools/ alone), so paths_a_check_reads names it here.
 LICENCE_GENERATOR = "dev/licence/"
 # The OSS Verify stream's operational tools (dev/stream/README.md), which the stream's boxes run and pr.yml's
-# stream_tools and farm_tests jobs check.  No check of a proof opens them, and outside tools/ no key holds them
+# stream_tools and cluster_tests jobs check.  No check of a proof opens them, and outside tools/ no key holds them
 # (keys.checker lists tools/ alone), so paths_a_check_reads names them here.
 STREAM_TOOLS = "dev/stream/"
 
@@ -129,16 +129,17 @@ def rows(root, wanted, change="HEAD", base=None, kind="release", tools=None, sto
 
 def hosted_skips(skipped, rows, checks, cap=pack.HOSTED_CAP):
     """One sentence per unit of `skipped`, in name order, for the run summary of a hosted sweep: what the sweep
-    measured for it, that no hosted job can check it, the words `not checked this week`, and the last passing farm
-    check of record `checks` holds for it with the day it ran, so a standing check that has gone stale shows as
-    stale.  A unit `checks` has none for says `no farm check found`, which is a different thing from an old one
-    and never written as one."""
+    measured for it, that no hosted job can check it, the words `not checked this week`, and the last passing
+    build-cluster check of record `checks` holds for it with the day it ran, so a standing check that has gone stale
+    shows as stale.  A unit `checks` has none for says `no build-cluster check found`, which is a different thing from
+    an old one and never written as one."""
     out = []
     for unit in skipped:
         minutes, outcome = rows[unit]
         took = "%d minutes" % minutes if outcome == "finished" else "at least %d minutes" % minutes
         run, date = checks.get(unit, ("", ""))
-        had = "last passing farm check of record %s (%s)" % (run, date) if run else "no farm check found"
+        had = ("last passing build-cluster check of record %s (%s)" % (run, date) if run
+               else "no build-cluster check found")
         out.append("%s: not checked this week -- %s on a 16-core runner, over the %d-minute hosted cap; %s."
                    % (unit, took, cap, had))
     return out
@@ -186,7 +187,7 @@ def plan(root, change="HEAD", base=None, kind="release", tools=None, store=None,
         chosen = [u for u in chosen if u not in skipped]
         parts = [r for r in parts if r["unit"] not in skipped]
         of = {u: p for u, p in of.items() if u not in skipped}
-    said = hosted_skips(skipped, rows_, pack.farm_checks())
+    said = hosted_skips(skipped, rows_, pack.cluster_checks())
     for line in said:
         print("plan: " + line, file=sys.stderr)
     n = max(1, min(max_jobs, len(chosen)))
@@ -732,7 +733,7 @@ class Store:
         return CREATED if lost else PRESENT_OWN
 
 
-# pr.yml's checked-elsewhere step: a merge queue group whose every pull request carries merge-pr.sh's VM evidence
+# pr.yml's checked-elsewhere step: a merge queue group whose every pull request carries the queue check's VM evidence
 # comment runs no check job when nothing a planned part's check reads moved between the tree its check of record ran
 # on and the group head.  These answer that, with the base's tools, and they are here and not in check.py or keys.py
 # because keys.NOT_THE_CHECKER leaves plan.py out of every key, so a change to them re-checks no fuzz target.
@@ -742,19 +743,19 @@ KEY_LINE = re.compile(r"(?P<unit>[^/\s]+/[^/\s]+) (?P<key>[0-9a-f]{64})")
 # The parts of a unit an evidence line can record, and so the parts a pull request may have checked elsewhere.
 # This tuple is the ONE place that set is written: vm_evidence_keys below refuses a plan that marks any other part
 # to check, and the queue check that measures a pull request before it is enqueued asks the base's tools for it
-# (its evidence_names) before it sends the first farm job, so the set that queue check spends farm time under and
-# the set the gate accepts are one.
+# (its evidence_names) before it sends the first build-cluster job, so the set that queue check spends build-cluster
+# time under and the set the gate accepts are one.
 #   `findings` is not in it.  No plan has carried a findings part to this route, and a part whose key no evidence
 # line records can only end in the refusal below; naming it costs a word here when one appears.  Until 2026-11-11
 # `counterexamples` was not in it either, and #2479's plan -- 2,175 units with the parts [build] and the eight
-# FFmpeg decoder targets of OSSV-367 with [build, counterexamples] -- was refused after 41,043 s and 2,042 farm
-# jobs, with nothing enqueued (the report on OSSV-373, 2026-11-11 06:33Z).
+# FFmpeg decoder targets of OSSV-367 with [build, counterexamples] -- was refused after 41,043 s and 2,042
+# build-cluster jobs, with nothing enqueued (the report on OSSV-373, 2026-11-11 06:33Z).
 HANDLED_PARTS = ("build", "counterexamples")
 # The id of a checker, as keys.checker gives it and as a marker's `<!-- vm-evidence-checker id=<64 hex> -->` line
 # carries it (vm_evidence_checker).
 CHECKER_ID = re.compile(r"[0-9a-f]{64}")
-# Ruling 16 (OSS Verify, 2026-11-01): main's checker at 87c4b944683b, under which the VM checks of record ran, and
-# at dd31239f2de (keys.checker of each).
+# Ruling 16 (OSS Verify, 2026-11-01): main's checker at pull request 449's merge (2026-10-31), under which the VM
+# checks of record ran, and at pull request 549's commit (2026-11-01) (keys.checker of each).
 ONLY_CHECKER = ("6d15b1f1a2bd82ec4dc93752b90672434f1e5658f5fbdac8184de52595a5334b",
                 "416c41fb27ae28c1701639ba9ca83898fdecb78b26faa0dd744ba0b8575ef544")
 # Ruling 20 (OSS Verify, 2026-11-01, amended the same day and on 2026-11-02, when the train dropped the reading
@@ -796,7 +797,8 @@ def ruling_16_allows(comp, recorded):
     other difference survives.
 
     The exception ends with the event it was granted for: it is removed, with this function and its callers' lines,
-    by the pull request that follows the VM corpus run N6 passing on post-train main (the CI/CD lead tracks it).
+    by the pull request that follows the VM corpus run N6 passing on post-train main (OSS Verify's Legion controller
+    tracks it).
     Its callers are rulings_allow below, which vm_evidence_keys and the plan job's elsewhere step in
     .github/workflows/pr.yml call over the same parts to find the key that takes a queue entry out, and which
     vm_evidence_units calls to judge the markers a release check reads.
@@ -823,10 +825,10 @@ def ruling_20_allows(comp, recorded):
     the train is not built with the proofs a pre-train marker covers, since that marker's check of record ran
     before it; check_hand_dune bounds such a file to one that can only fail a build, and N6 is the backstop.
 
-    What stands behind it is N6: the farm corpus run of record on post-train main re-checks every unit merged
+    What stands behind it is N6: the build-cluster corpus run of record on post-train main re-checks every unit merged
     under this ruling, so a key this accepts is a check deferred to N6, never a check dropped.  It ends as ruling
-    16 does, and with it: the pull request that follows N6 passing (the CI/CD lead tracks it) removes both, these
-    functions, the table below and its callers' lines.  Nothing of either is in keys.py."""
+    16 does, and with it: the pull request that follows N6 passing (OSS Verify's Legion controller tracks it) removes
+    both, these functions, the table below and its callers' lines.  Nothing of either is in keys.py."""
     pre = _before_the_train(comp)
     return pre is not None and (keys.key_of(pre) == recorded or ruling_16_allows(pre, recorded))
 
@@ -869,7 +871,7 @@ def paths_a_check_reads(changed):
     (keys.not_the_checker); a file of dev/enroll/, the enrollment scripts (ENROLLMENT_SCRIPTS), which enroll.yml and
     enroll-build.yml run and no check opens; a file of dev/licence/, the shared licence-record generator
     (LICENCE_GENERATOR), which no check opens; a file of dev/stream/, the stream's operational tools (STREAM_TOOLS),
-    which the stream's boxes run, pr.yml's stream_tools and farm_tests jobs check, and no check of a proof opens; a
+    which the stream's boxes run, pr.yml's stream_tools and cluster_tests jobs check, and no check of a proof opens; a
     file of dev/gateway-model/, the gateway's formal model (GATEWAY_MODEL), or its workflow (GATEWAY_MODEL_WORKFLOW),
     which no check opens; a file of dev/evals/, the tools
     that run the evals (EVALS), or the paired run's workflow (EVALS_WORKFLOW), which no check opens; the build
@@ -902,8 +904,8 @@ def vm_evidence_checker(checker, lines):
     request's marker gave on its `<!-- vm-evidence-checker id=<64 hex> -->` lines, in the marker's own order.
 
     A key says nothing about the tools that computed it.  On 2026-11-06 a lane posted markers whose keys were
-    computed with main's tools while its farm runs had executed the pull request heads' older tools, from before
-    #2109 moved keys.checker (main's was 7e50363e1a34, the runs' were 924ec654, ec73f922 and 746226f8): the keys
+    computed with main's tools while its build-cluster runs had executed the pull request heads' older tools, from
+    before #2109 moved keys.checker (main's was 7e50363e1a34, the runs' were 924ec654, ec73f922 and 746226f8): the keys
     matched although no run had used main's checker.  So a marker names the checker its run actually used, and a
     marker with no such line, with more than one, or with another id leaves the group its checks (the OSS Verify
     lead, 2026-11-06 18:10Z).  Reading no pull request at all refuses too, so that a group whose markers were
@@ -1012,9 +1014,9 @@ def _read_for(marker):
 def _other_checker(marker, checker):
     """Why MARKER stands for no run under CHECKER, or "" when its checker lines name exactly that id: a marker with
     no checker line, with two or more, or with another id.  A key says nothing about the tools that computed it: on
-    2026-11-06 a lane posted markers whose keys were computed with main's tools while its farm runs had executed the
-    pull request heads' older tools, and the keys matched although no run had used main's checker.  So a marker
-    names the checker its run used, and only that one stands (the OSS Verify lead, 2026-11-06 18:10Z)."""
+    2026-11-06 a lane posted markers whose keys were computed with main's tools while its build-cluster runs had
+    executed the pull request heads' older tools, and the keys matched although no run had used main's checker.  So a
+    marker names the checker its run used, and only that one stands (the OSS Verify lead, 2026-11-06 18:10Z)."""
     ids = list(marker.get("checkers") or ())
     if len(ids) != 1:
         return "%s's marker names %d checker ids%s" % (_read_for(marker), len(ids),
@@ -1162,8 +1164,9 @@ DEFERRED_WHY = "deferred: %s records a pass of this key in run(s) " % CORPUS_TAB
 COMMIT_ID = re.compile(schema.SCALARS["commit"])
 # what is said of a pass row whose run_commit is no commit of the clone (held_commits), then those run_commits
 UNHELD_WHY = "a run_commit that is not the full id of a commit this clone holds or could fetch from origin"
-# what is said of a pass row whose job is not a build-cluster run, `farm/<run>` (pack.FARM_RUN), then those jobs
-NO_RUN_WHY = "a job that is not a build-cluster run, farm/<run>"
+# what is said of a pass row whose job is not a build-cluster run, `<prefix>/<run>` with the prefix `cluster/` or the
+# build cluster's old word (pack.RUN_ID), then those jobs
+NO_RUN_WHY = "a job that is not a build-cluster run, cluster/<run> or a run recorded under the old word"
 # the seconds the fetches of held_commits may take, together
 FETCH_SECONDS = 120
 
@@ -1230,8 +1233,9 @@ def corpus_passes(table, before, where, repo):
     {(unit, key): {run_commit, ...}} of the other `pass` rows after them of a
     build-cluster run, whose run_commit names no such commit; {(unit, key): {job, ...}} of the `pass` rows after them
     whose job is not a build-cluster run).  A run_commit is the commit the row's run checked, so a row at no commit
-    REPO holds or can fetch says nothing of a tree.  A job is a build-cluster run when it is `farm/<run>`
-    (pack.FARM_RUN), the only job the check-of-record tool reads a row's check of record from.  The table's writer
+    REPO holds or can fetch says nothing of a tree.  A job is a build-cluster run when it is `<prefix>/<run>` with the
+    prefix `cluster/`, or the build cluster's old word in a row recorded before the rename (pack.RUN_ID), the only job
+    the check-of-record tool reads a row's check of record from.  The table's writer
     refuses both kinds of row, but the table is a file a change can edit, so it is held to them here too.  TABLE is
     read by pack.table_lines, so a line that is no row, no comment and no blank (a row with no job cell among them) is a
     ValueError that names WHERE; a TABLE whose first rows are fewer than BEFORE's count, or hash to another sha256, is
@@ -1248,7 +1252,7 @@ def corpus_passes(table, before, where, repo):
         _run, _commit, unit, key, job, result = cells
         if result != "pass":
             continue
-        if pack.FARM_RUN.fullmatch(job):
+        if pack.RUN_ID.fullmatch(job):
             later.append(cells)
         else:
             no_run.setdefault((unit, key), set()).add(job)

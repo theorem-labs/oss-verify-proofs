@@ -1,0 +1,4 @@
+# source: projects/libreac/fuzz_decode/proofs/lib/Reusable/YGCallocModel.v, line 5 (the fixture holds lines 4 to 6: the comment opens before the line and closes after it) | base commit: the base of OSSV-289's plan (internal main of 2026-11-24), named BASE below | command: git grep -n -E '(copied|made|ported|relocated) from (proofs|projects|lib)/[^ ]+\.v:[0-9]+-[0-9]+[,.)]' BASE -- 'projects/curl/*/proofs/lib/*.v' 'projects/libreac/*/proofs/lib/*.v' (the hit of the second project, which has a path in front of the line range)
+(* Modified by Theorem Labs, 2026-10: [malloc_gen_ns] and [malloc_ok_ns] (with the tactics [splits] and
+   [ff04_leaf]) copied from proofs/cgif/cgif_file_fuzzer/lib/YG0u.v:13-205, with its module paths changed; that file
+   is not relocated to this unit's lib/Reusable.  Everything after them is new. *)
