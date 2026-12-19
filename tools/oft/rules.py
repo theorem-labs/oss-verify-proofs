@@ -568,15 +568,22 @@ def _harness(tree, h):
     sites = [("checks[%d]" % i, c) for i, c in enumerate(d["checks"])]
     sites += [("rejects[%d]" % i, r) for i, r in enumerate(d.get("rejects") or [])]
     for label, c in sites:
-        f, _, rng = c["where"].rpartition(":")
+        try:
+            f, _, last = facts.where_range(c["where"])
+        except facts.NoLine as e:
+            tree.err(where, "%s.where's range %s starts at line 0 or after its last line, so it names no line"
+                     % (label, e.range))
+            continue
         if f not in lines and f not in src["files"]:
             tree.err(where, "%s.where names %s, which is not a source file" % (label, f))
-        elif f in lines and int(rng.split("-")[-1]) > lines[f]:
+        elif f in lines and last > lines[f]:
             tree.err(where, "%s.where runs past the end of %s" % (label, f))
     for i, c in enumerate(d["checks"]):
         for k in ("exit_status", "exit_reaches_guard"):
             if (c["stops_with"] == "exit") != (k in c):
                 tree.err(where, "checks[%d]: %s goes with stops_with: exit, and only there" % (i, k))
+        if c["live"] == "code" and c["stops_with"] != "trap":
+            tree.err(where, "checks[%d]: live: code goes with stops_with: trap, and only there" % i)
     for name, s in d["statements"].items():
         ex = s.get("exits", "any")
         # count is a counting-mode allocation count, which can be 78 with no harness that rejects

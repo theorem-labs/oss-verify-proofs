@@ -3,7 +3,7 @@ set -euo pipefail
 # the one this run cannot check that way: no hosted job can check it in the time it may run (pack.cluster_units),
 # so when the markers do not stand, a merge queue group whose plan holds one fails here, before any check job
 # starts, and a queued pull request's run leaves each to that group, which needs a marker for it before it merges.
-LANE="A merger runs it from its issue pod, under the merger's rules in legion/instructions/ossv.md."
+LANE="A merger runs it from its issue pod, under the merger's rules in .legion/roles/merger.md."
 # Where such a unit's verdict comes from, in `cluster_skipped` and in its line: the marker the queue check posts,
 # or, for a change no marker can cover -- one that changes a path a check reads, or that moves keys.checker -- the
 # deferred check of the migration pin, the one route such a change has through the merge queue.  That route holds

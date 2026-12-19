@@ -65,8 +65,8 @@ defs:
       deviation: {type: ref, name: deviation, optional: true}
       # scenarios of the upstream fuzz target that these binaries do not run
       excluded_scenarios: {type: list, items: {type: ref, name: excluded_scenario}, min: 1, optional: true}
-      # functions the harness calls that only the debug configuration exports; only with deviation.enable_debug or
-      # deviation.unittests true
+      # functions the harness calls that this build makes callable from outside their file; only with
+      # deviation.enable_debug or deviation.unittests true
       debug_additions: {type: list, items: {type: ref, name: debug_addition}, min: 1, optional: true}
       statements:
         type: map
@@ -302,7 +302,10 @@ defs:
       # with stops_with: exit. true when the call runs during a call of the fuzz target on the driver's thread,
       # where the guard gives 77 unless a handler registered after it ends the process first
       exit_reaches_guard: {type: enum, values: [true, false, unknown], optional: true}
-      live: {type: enum, values: [true, false, unknown]}              # true only from a binary-level observation
+      # true and code come only from a binary-level observation (docs/facts.md, "A check"): true when the check's
+      # assertion text or message was found in the binary's bytes, code for a trap check that prints no text, found
+      # in the binary's code (with stops_with: trap only, rules.py)
+      live: {type: enum, values: [true, false, code, unknown]}
       where: {type: str, pattern: '^source/[A-Za-z0-9._+/-]+:[0-9]+(-[0-9]+)?$'}
       what: {type: text, max: 400}
 

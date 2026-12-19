@@ -100,11 +100,11 @@ FEEDS_THE_CHECKS = (
     # after them: THE_FACTS)
 )
 
-# The facts of one fuzz target -- its Statements.v, Characterise.v, Distribution.v, Images.v, Symbols.v, source/ and
-# symbols/ -- and the files of one project -- project.yaml, every fuzz target's harness.yaml, unpatched.yaml and
-# patches/.  These are not read by every run: the check of fuzz target X reads X's own facts and its project's files,
-# and nothing of fuzz target Y but Y's harness.yaml, which keys._project digests with the project (PROJECT_LEVEL).  So
-# a move of the base that brings them is read only when
+# The facts of one fuzz target -- its Statements.v, Characterise.v, Distribution.v, Images.v, Symbols.v, source/,
+# symbols/ and lines/ -- and the files of one project -- project.yaml, every fuzz target's harness.yaml, unpatched.yaml
+# and patches/.  These are not read by every run: the check of fuzz target X reads X's own facts and its project's
+# files, and nothing of fuzz target Y but Y's harness.yaml, which keys._project digests with the project
+# (PROJECT_LEVEL).  So a move of the base that brings them is read only when
 #
 #   they belong to a fuzz target or a project this change itself touches (owned_by_this_change), where the merged
 #   tree would carry a key neither run checked; or

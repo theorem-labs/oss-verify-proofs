@@ -3,10 +3,10 @@ OSSV-909, R1).  The check job compiles the change's own proofs, so the change's 
 the job holds contents: read and packages: read alone (a); no job of pr.yml can cancel a run, lint, check and made_from
 among them (b); the check job's one Actions cache step restores main's object store before its checkout, and no step of
 it saves an entry (c); and it downloads each draft binary itself, by the id of the artifact its own fetch-drafts leg
-uploaded, never by a name that another job of the run can upload under (e).  No job of pr.yml, of release-check.yml or
-of a workflow they call holds id-token: write unless ID_TOKEN_ALLOWED names it with the reason it runs no file of the
-change (d); pr.yml's corpus_rows job, the one such job, compares keys.checker of the base and of the head before it
-signs in (f).
+uploaded, never by a name that another job of the run can upload under (e).  No job of pr.yml, of release-check.yml,
+of job-route-admission.yml in this repository's checkout, or of a workflow they call holds id-token: write unless
+ID_TOKEN_ALLOWED names it with the reason it runs no file of the change (d); pr.yml's corpus_rows job, the one such job,
+compares keys.checker of the base and of the head before it signs in (f).
 
 In this repository pr.yml's job check_route checks each leg's build parts as a Job of the build cluster, through its
 internal local action, which calls agent-infra's CI route (Dispatch issue OSSV-1011, R3).  The route job holds
@@ -38,8 +38,6 @@ from oft.tests.test_facts_review_gate import evaluate
 # .github/scripts/pr/ from
 WORKFLOWS = os.path.join(REPO, ".github", "workflows")
 NO_WORKFLOWS = "no .github/workflows: tools/oft without the checkout around it"
-# the workflows an event starts whose jobs (d) reads, each with every workflow it calls
-STARTED = ("pr.yml", "release-check.yml")
 # {"<workflow file>/<job>": "<why it runs no file of the change>"}: the jobs that may hold id-token: write.  A job that
 # needs it is added here with its reason; the reading below stays as it is.
 ID_TOKEN_ALLOWED = {
@@ -52,6 +50,12 @@ ID_TOKEN_ALLOWED = {
                           "the base's code and the tools that the plan named, the base's or the change's own only "
                           "where the base's migration pin names them by digest, and the change's proofs reach the Job "
                           "as data",
+    "job-route-admission.yml/job-route-admission": (
+        "it signs in through projects/805240912354/locations/global/workloadIdentityPools/rocq-callers/providers/"
+        "github-merge-group as " + "@".join(("rocq-merge-queue", "theorem-agent-infra.iam.gserviceaccount.com"))
+        + " for the cases of agent-infra's Job route (LINUX-2713), in a merge queue group whose head commit names "
+        "job-route-admission, and runs only the base's copy of tools/publish/job-route-admission/, which it checks "
+        "out at merge_group.base_sha and holds to that commit before the sign-in"),
 }
 
 # The route job (OSSV-1011), and the local action it calls from the base's checkout.  The cut strips the job from
@@ -64,6 +68,13 @@ ROUTE_RESTARTS = "check_route_restarts"
 ROUTE_ACTION = ".github/actions/check-route"
 ROUTE_HERE = os.path.isdir(os.path.join(REPO, "dev", "stream"))
 NO_ROUTE = "no dev/stream/: the public repository, whose pr.yml the cut made without the route jobs"
+# the workflows an event starts whose jobs (d) reads, each with every workflow it calls.  job-route-admission.yml, the
+# merge queue's check of agent-infra's Job route, is internal: the cut removes it (release_tree.INTERNAL) but keeps
+# this module, whose names other released tests import.  So (d) reads it where it exists, and always in a checkout of
+# this repository (ROUTE_HERE), which fails without it; the public repository's checkout has neither
+ADMISSION = os.path.join(WORKFLOWS, "job-route-admission.yml")
+STARTED = ("pr.yml", "release-check.yml") + (
+    (os.path.basename(ADMISSION),) if ROUTE_HERE or os.path.exists(ADMISSION) else ())
 # a step's call of a local action, from this checkout or from the base's (the job's base/ worktree)
 LOCAL_ACTION = re.compile(r"\./(?:base/)?(\.github/actions/[A-Za-z0-9_.-]+)")
 # the step of the route job that packs the Job's inputs and writes its command (OSSV-1011, I2)
@@ -332,10 +343,11 @@ class PrCheckIsolationWorkflowTest(unittest.TestCase):
 
     def test_no_job_holds_id_token_but_the_allowed(self):
         """(d) id-token: write lets a job ask GitHub for an identity token that a cloud trades for its credentials.
-        No job of pr.yml, release-check.yml or a workflow they call holds it, but a job ID_TOKEN_ALLOWED names with its
-        reason.  Each job's grant is read as GitHub gives it: its own permissions, else its workflow's; write-all
-        writes every scope; a called workflow's job never holds more than the job that calls it, and with no block
-        of its own or of its workflow inherits that job's grant.
+        No job of pr.yml, release-check.yml, job-route-admission.yml in this repository's checkout (STARTED) or a
+        workflow they call holds it, but a job ID_TOKEN_ALLOWED names with its reason.  Each job's grant is read as
+        GitHub gives it: its own permissions, else its workflow's; write-all writes every scope; a called workflow's
+        job never holds more than the job that calls it, and with no block of its own or of its workflow inherits that
+        job's grant.
         https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations"""
         self.assertEqual([key for key, why in ID_TOKEN_ALLOWED.items() if not str(why).strip()], [],
                          "entries of ID_TOKEN_ALLOWED with no reason")

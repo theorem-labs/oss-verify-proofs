@@ -141,7 +141,13 @@ def plant_main(t):
         checker=r["images"]["checker"].split("@")[0] + "@sha256:" + "0" * 64))
     edit(t, "projects/zlib/project.yaml", lambda y: y["oss_fuzz"].update(commit="0" * 40))
     os.remove(t.path("projects/json/README.md"))   # check_project_pages
-    t.write("projects/zlib/checksum_fuzzer/symbols/asan.tsv", "not a symbol fact\n")   # check_symbols
+    t.write("projects/zlib/checksum_fuzzer/symbols/asan.tsv",
+            "not a symbol fact\n")   # check_binary_facts, a symbol fact
+    t.write("projects/zlib/checksum_fuzzer/lines/plain.tsv", "not a line fact\n")   # check_binary_facts, a line fact
+    # check_trap_checks: zlib/checksum_fuzzer's first check, a trap recorded live: code, whose range (line 17 of its
+    # source copy, a .c file of plain C) calls assert and no macro that the file defines
+    edit(t, "projects/zlib/checksum_fuzzer/harness.yaml",
+         lambda y: y["checks"][0].update(stops_with="trap", live="code"))
     # json's harness: a deviation with no recipe to read, an instance whose file is not there, a withheld build that
     # shows its pins, and an original it publishes while NOTICE lacks the sentence on them
     edit(t, JSON_HARNESS, lambda y: y.update(deviation=deviation_record(library_commit="9f" * 20)))
@@ -305,8 +311,13 @@ INVENTORY = [
         "an old-layout path in a per-project tree", tree="old-layout"),
     row("check_paths, the notes rule", CROSS, "paths", "notes/absent.md",
         "notes for a project this release does not list"),
-    row("check_symbols", "zlib", "schema", "projects/zlib/checksum_fuzzer/symbols/asan.tsv",
+    row("check_binary_facts, a symbol fact", "zlib", "schema", "projects/zlib/checksum_fuzzer/symbols/asan.tsv",
         "not '# oss-fuzz-theorems/symbols/"),
+    row("check_binary_facts, a line fact", "zlib", "schema", "projects/zlib/checksum_fuzzer/lines/plain.tsv",
+        "line 1: not '# oss-fuzz-theorems/lines/1 sha256=<sha256>'"),
+    row("check_trap_checks", "zlib", "schema", "projects/zlib/checksum_fuzzer/harness.yaml",
+        'checks[0]: live: code needs a trap macro in its source copy (docs/facts.md, "A check"): the range calls no '
+        "macro defined once as do { if (!(c)) __builtin_trap(); } while (0)"),
     row("check_deviation", "json", "schema", JSON_HARNESS, "deviation: the build record cannot be read"),
     row("check_instances", "json", "schema", JSON_HARNESS, "statements.plain_halts.instance.file: "),
     row("check_disclosure", "json", "withheld", JSON_HARNESS, "builds.asan is withheld but shows"),

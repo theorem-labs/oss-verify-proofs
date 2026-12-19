@@ -13,7 +13,10 @@ its harness.yaml names a deviation, the TLS scans of evidence/deviation/ that li
 record, the provenance/recipe/ of one whose provenance/recipe/targets/ holds a folder of a
 recipe target (one that holds a file), whose pin and harness patches the release gates rebuild
 its published binaries from; that part stays, and everything else of the proofs folder goes; a
-fuzz target held whole keeps none).  Nothing reads
+fuzz target held whole keeps none).  From each proofs folder that it keeps whole or in part, it also removes the
+process records under provenance/ that PROVENANCE_INTERNAL names (an assignment of the work, its readings, rulings and
+moves, which are no part of the build record), but for that list's exceptions (an entry that begins with !), which
+stay.  Nothing reads
 approvals.yaml for which proofs ship: it is a fact file, so facts.load reads it and rules.check
 checks it while it exists (an invalid one stops the cut, as any error in the facts does), and
 the cut removes it with what only this repository has (INTERNAL).  A fuzz target's
@@ -216,7 +219,9 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # this repository's front page in place of the root README.md, which OSSV-668 stops committing (no release carries the
 # page, since a release keeps its own rendered README.md), .github/workflows/candidate.yml, the workflow that runs the
 # release checks of a pull request into this repository's main (Dispatch issue OSSV-892), which no check opens and no
-# release carries, and
+# release carries, .github/facts-review/, the facts review's fresh reader (trim.py, which runs in the review job of
+# facts-review.yml with the model credential) and the fixtures of its tests, which the cut removes whole, since the
+# facts review is internal, and
 # .github/actions/check-route/action.yml, the internal local action that the pull request of
 # Dispatch issue OSSV-1011 adds, which holds the route of the proof checks of a pull request and calls agent-infra's
 # action: it is here first, since pr.yml lints a change by its base's rules, it is named by its exact path, so a
@@ -240,9 +245,17 @@ HARNESS_NAME = re.compile(schema.SCALARS["harness-name"])
 # linux-14cpu-ephemeral under runc, since the checker needs a 2 GiB stack, which gVisor does not give; they are here
 # first, since pr.yml lints a change by its base's rules; each is named by its exact path, so a neighbour gets no
 # class; no release carries them, so the cut removes them too.
-# .github/workflows/branch-references.yml, the last entry of lint.LINT_ONLY_INTERNAL, scans every branch and
-# cross-repository pull request head for OSSV branch cleanup: no release carries it, and it
-# comes before approvals.yaml, the first entry of the INTERNAL of paths.py.
+# .github/workflows/job-route-admission.yml, the internal workflow that a pull request of Dispatch issue LINUX-2713
+# adds: in a merge queue group whose head commit's message holds its marker, it signs in as the merge queue's own
+# account and runs the base's copy of agent-infra's admission check of the build cluster's Job route for that account
+# (tools/publish/job-route-admission/); it is here first, since pr.yml lints a change by its base's rules; it is named
+# by its exact path, so a neighbour gets no class; no release carries it, so the cut removes it too.  It comes after
+# .github/actions/check-route/action.yml and before .github/workflows/branch-references.yml.
+# .github/workflows/branch-references.yml, of lint.LINT_ONLY_INTERNAL, scans every branch and cross-repository pull
+# request head for OSSV branch cleanup: no release carries it.
+# .legion/, the last entry of lint.LINT_ONLY_INTERNAL, holds Legion's role files for this repository's work: no release
+# carries them, so the cut removes the directory whole, and it comes before approvals.yaml, the first entry of the
+# INTERNAL of paths.py.
 INTERNAL = (
     # first, as in lint.LINT_ONLY_INTERNAL: .github/workflows/search-rows.yml, which publishes the search rows of
     # main's commits with this repository's own account (OSSV-464)
@@ -277,8 +290,11 @@ INTERNAL = (
     ".github/actions/arc-check/action.yml",
     ".github/actions/arc-check/arc-check.sh",
     ".github/workflows/candidate.yml",
+    ".github/facts-review/",
     ".github/actions/check-route/action.yml",
+    ".github/workflows/job-route-admission.yml",
     ".github/workflows/branch-references.yml",
+    ".legion/",
     "approvals.yaml",
     ".github/CODEOWNERS",
     ".github/workflows/facts-review.yml",
@@ -318,6 +334,281 @@ INTERNAL = (
 # reads only INTERNAL above, so these are written there too
 SKILLS = (".claude/skills/porting-released-proofs/", ".claude/skills/clean-room-restatement/")
 
+# The process records under a fuzz target's build-record folder provenance/ (layout.provenance_dir(p, h, lay), in either
+# layout), which the cut removes from every proofs folder that it keeps whole or in part (_plan, _provenance_records):
+# the assignment of the work, its readings, its rulings and its moves, which are no part of the build record.  Each
+# entry is a path pattern relative to provenance/: an entry that ends in / is a folder, removed whole; an entry with no
+# trailing / is one file; an entry that begins with ! is an exception, a path that an entry above it would remove and
+# that the cut keeps (provenance_internal reads them so).  tools/publish/verify and dev/stream/bin/ossv-gate's R17 read
+# this tuple from this file's syntax tree, as they read INTERNAL, so it must stay a literal tuple of strings written
+# out here, with no import and no computed value (test_the_release_gate_reads_every_internal_path_from_release_tree_py
+# replays their reading).  A later tree that writes process records under provenance/ names their folder here, with
+# its reason (docs/adding-a-proof.md, requirement 6).  The comment line above each entry gives its reason.
+PROVENANCE_INTERNAL = (
+    # the TLS plan graph and its assignment of each function to an owning issue, with its cuts, waits, reviews and
+    # rulings: issue keys as data
+    "recipe/tls-assignment/",
+    # kept: recipe/tls-tables/gen_tables.py imports it, and lib/Shello/Tab/ImgTables.v, which that renders,
+    # holds its sha256
+    "!recipe/tls-assignment/pgraph.py",
+    # the never cuts that were ruled for the TLS assignment, each with its owning issue, and the check that grounds them
+    "recipe/never-cuts/",
+    # writes the contracts that the callers' owners agreed, from the assignment
+    "recipe/world/agreed.py",
+    # the contracts that the callers' owners agreed, by issue
+    "recipe/world/agreed.tsv",
+    # the test of agreed.py, which goes with it
+    "recipe/world/test_agreed.py",
+    # the caller owners' confirmations of the agreed contracts, with the links of their answers
+    "recipe/world/confirmations.tsv",
+    # the agreed contracts first found false, with their repairs and each owning issue
+    "recipe/world/false-rows.tsv",
+    # the record of the move of openssl/client to builds without the fuzzing mode,
+    # and of its proof files and assignment tables
+    "evidence/nofuzz/",
+    # the record of the configuration check's rebuild, the address map and the move of the proof files
+    "evidence/config-check/",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/addr-scan/at-names-findings.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/addr-scan/c20-role-rows.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/addr-scan/records.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/conn-layout/dwarf-cipher.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/conn-layout/ossv534-fields-v1.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/allow-OSSV-534.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/handshake-ext/claims/excluded-by-others.tsv",
+    # a table that own_claims.py writes of the claims of the work between issues, which only that check, not run by the
+    # release, reads (OSSV-286's ruling, OSSV-1143 list v5)
+    "recipe/handshake-ext/claims/own-claims.tsv",
+    # a table that own_claims.py writes of the claims of the work between issues, which only that check, not run by the
+    # release, reads (OSSV-286's ruling, OSSV-1143 list v5)
+    "recipe/handshake-ext/claims/own-facts-s4.tsv",
+    # a table that own_claims.py writes of the claims of the work between issues, which only that check, not run by the
+    # release, reads (OSSV-286's ruling, OSSV-1143 list v5)
+    "recipe/handshake-ext/claims/own-facts-s4m.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/handshake-ext/claims/relocate-files.txt",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/handshake-ext/claims/rulings.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/closure.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/crlscan.out",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/crlscan_lu.out",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/decode-crosscheck.txt",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/derivation-hand-reads.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/port-allow-buildA.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/port-allow-copies-buildA.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/records.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a10.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a11.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a12.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a13.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a16.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a17.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a18.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a2.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a3.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a4.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a5.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a6.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a8.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/relocate-allow-a9.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-buildA.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-523.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-526.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-531.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-533.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-523.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-526.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-531.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-533.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/handshake-ext/relocate-allow.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/rename-map-e1.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/rename-map-r3.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/rename-map-r4.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/rename-map-r6.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/handshake-ext/renamed-files.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/handshake-ext/shapes.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/handshake-ext/stand-in-copies.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/level0/trial-theorems.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/record-keys/relocate-ours/",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/cipher-tables-scan-tight.txt",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/corpus-search.txt",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/decode-crosscheck.txt",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/records.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/run-once-size.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/sizes-after-runonce.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/C18-controls.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/SHA256SUMS",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/ccs11-before-v5.out",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/ccs12-before-v5.out",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/claims.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/config-ossv534-sm-hm.json",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/config-ossv534.json",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/fetch-cycle-report.txt",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/fixtures/ossl_algorithm_do_all.decode",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/bcc9.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/ccs11.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/comp-expand-cuts.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/comp_paths2.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/confargs.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/count_cycle.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/counting-carriers.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/inputs/differing-exceptions.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/dis.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/dup_calls.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/extra-syms.txt",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/final11.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/final12.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/joint-test.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/never-cuts-copyhold.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/never-cuts-nojoint.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/never-cuts-withcut.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/rec10g5.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/rec11.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/rec12.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/selftest.sh",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/tally.py",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/inputs/test_seed_stable.py",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/comp-expand-paths.txt",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/cycle-pass-rows.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/doall-calls.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/dup-calls.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/lists/duplicate-depth-names.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/empty-set-groups.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/lists/name-marks.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/lists/no-owner-definition.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/own-no-row-words.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/lists/short-names-twice.tsv",
+    # a record of the work that no program the release runs reads (OSSV-534's classed files, OSSV-1143 list v6)
+    "recipe/state-machine/stubscan/lists/stale-standins.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/target-unknown-read.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/lists/writable-sites.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/owner-tables/OSSV-526/",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/owner-tables/OSSV-531/",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/owner-tables/OSSV-534/depth-defs-tsv-v1",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/owner-tables/OSSV-534/depth-stubs-tsv-v2",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/rule1-dp1.tsv",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/st11-before-v5scanner.out",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/st12-before-v5scanner.out",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/st9-before-v5scanner.out",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/stubscan-v3-NOTES.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/stubscan-v4-NOTES.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/state-machine/stubscan/stubscan-v5-NOTES.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/state-machine/stubscan/stubscan-v6-NOTES.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's request, OSSV-1143 list v9)
+    "recipe/state-machine/stubscan/stubscan-v7-NOTES.md",
+    # a record of the work that no kept program, proof or check reads (OSSV-534's classed files, OSSV-1143 list v4)
+    "recipe/top/",
+)
+
 # the files a kept statement directory may hold: its proof, its record, and the generated dune (paths.py), and the
 # witness record beside them, `<statement>.witness.json` (OSSV-360).  The record is kept, never removed:
 # it is worth something only inside the tree digest the audit computes, and a release that cut it would leave that
@@ -341,9 +632,11 @@ def checkout_links(root):
     whole (an entry of INTERNAL that ends in /), before facts.load can read through one.  Such a directory is not
     walked: shutil.rmtree unlinks a link inside it rather than follow it, and `oft lint` refuses a tracked one, so an
     untracked one, as in the dev/stream/.venv that `uv run --project dev/stream` makes, does not refuse the cut.  Of
-    the files inside one the cut reads three: tools/publish/'s two through facts.read_bounded, which never follows a
-    link, and CORPUS_CHECKS (cut_pack_data), a tracked file, on whose path `oft lint` refuses a link.  A link AT such a
-    directory is still one: rmtree would follow a link AT dev/stream."""
+    the files inside one the cut reads three by name: tools/publish/'s two through facts.read_bounded, which never
+    follows a link, and CORPUS_CHECKS (cut_pack_data), a tracked file, on whose path `oft lint` refuses a link.  It
+    also reads each regular file under .github/ (github_marker_lines, which plan calls), even inside a directory
+    removed whole, and skips a link there.  A link AT such a directory is still one: rmtree would follow a link AT
+    dev/stream."""
     removed_whole = tuple(entry for entry in INTERNAL if entry.endswith("/"))
     found = []
     for d, dirs, files in os.walk(root):
@@ -678,8 +971,9 @@ def github_marker_lines(tree):
     that strip_internal_blocks reads as a marker and that is a comment and nothing else.  Every regular file is read,
     whether the release keeps it or removes it (INTERNAL): the rule is where the file is.  A file is read as bytes,
     decoded as UTF-8 with surrogateescape, as cut_marked_blocks reads, and split at every line break that
-    str.splitlines knows.  A symbolic link is not read (checkout_links has refused each link under GITHUB, where the
-    cut removes no directory whole)."""
+    str.splitlines knows.  A symbolic link is not read: a link to a file is skipped, and os.walk descends into no link
+    to a directory.  That holds inside every directory under .github/ that the cut removes whole, where
+    checkout_links refuses no link."""
     top = tree.path(GITHUB)
     if not os.path.isdir(top) or os.path.islink(top):
         return []
@@ -1154,8 +1448,9 @@ def _has_recipe_target(tree, recipe):
 
 # the entries of a proofs folder's provenance/ that the cut keeps for a fuzz target with a build record whose proofs
 # folder holds nothing else (_plan): the record, its notes, its copy of the port, its licence texts and its recipe, each
-# when present; any other entry (evidence/ among them, which can name internal work) goes with the rest of the folder,
-# but for the TLS scans that lint's deviation rule reads when harness.yaml names a deviation (_deviation_scans)
+# when present, less the process records that PROVENANCE_INTERNAL names, which go too (_provenance_records); any other
+# entry (evidence/ among them, which can name internal work) goes with the rest of the folder, but for the TLS scans
+# that lint's deviation rule reads when harness.yaml names a deviation (_deviation_scans)
 RECORD_KEEP = ("PROVENANCE.yaml", "PROVENANCE.md", "port", "LICENSES", "recipe")
 
 
@@ -1186,6 +1481,52 @@ def _all_but(tree, rel, keep):
     return out
 
 
+def provenance_internal(rest):
+    """Whether rest, the path of a file under a fuzz target's provenance/ ('/'-separated, relative to it), is a process
+    record that the cut removes (PROVENANCE_INTERNAL): the file of an entry, or a file under the folder of an entry,
+    that is no exception (the file of a ! entry, or a file under the folder of one), since an exception wins over every
+    removal.  A folder entry names the paths under it alone: recipe/tls-assignmentX/a is not under
+    recipe/tls-assignment/."""
+    def named(entry):
+        return rest.startswith(entry) if entry.endswith("/") else rest == entry
+    return (any(named(e) for e in PROVENANCE_INTERNAL if not e.startswith("!"))
+            and not any(named(e[1:]) for e in PROVENANCE_INTERNAL if e.startswith("!")))
+
+
+def _provenance_records(tree, provenance, removed):
+    """The paths under provenance, the provenance/ of a proofs folder that the cut keeps whole or in part, that
+    PROVENANCE_INTERNAL removes, sorted, none at or under a path of removed (what the plan removes already) or another
+    of them: the folder of an entry, whole, when it holds no exception, and else its other paths as _all_but gives
+    them (each that holds no exception, whole, and the paths of each folder that holds one, in turn); and the file of
+    an entry.  An entry that is not there, that is not the folder or the file it says, or that lies at or under an
+    exception adds nothing.  So no file that provenance_internal keeps goes, and each file that it removes does."""
+    if not os.path.isdir(tree.path(provenance)):
+        return []
+    folders = {}   # each folder that an entry lies in -> whether it is there, looked at once for all its entries
+
+    def folder(rel):
+        if rel not in folders:
+            folders[rel] = os.path.isdir(tree.path(rel))
+        return folders[rel]
+    excepted = [os.path.join(provenance, e[1:].rstrip("/")) for e in PROVENANCE_INTERNAL if e.startswith("!")]
+    excepted = [rel for rel in excepted if os.path.lexists(tree.path(rel))]
+    found = []
+    for e in PROVENANCE_INTERNAL:
+        rel = os.path.join(provenance, e.rstrip("/"))
+        if e.startswith("!") or _under(rel, excepted) or not folder(os.path.dirname(rel)):
+            continue
+        if e.endswith("/") and os.path.isdir(tree.path(rel)):
+            inside = [k for k in excepted if _under(k, [rel])]
+            found += _all_but(tree, rel, inside) if inside else [rel]
+        elif not e.endswith("/") and os.path.isfile(tree.path(rel)):
+            found.append(rel)
+    out = []
+    for rel in sorted(found):   # a folder sorts before each path under it
+        if not _under(rel, removed + out):
+            out.append(rel)
+    return out
+
+
 def _plan(tree, keep, held=(), unjudged=()):
     """(kept, removed, partial, stray) for a checkout with no symbolic link (checkout_links).  keep is the set of the
     ids of the proofs that ship (run: each proof that nothing holds back and that does not refute); held, the fuzz
@@ -1202,9 +1543,12 @@ def _plan(tree, keep, held=(), unjudged=()):
     folder (_has_recipe_target), it keeps that provenance/recipe/ alone, since the release gates rebuild the fuzz
     target's published binaries from that target's pin and harness patches.  removed then lists each other entry of
     the folder (its generated dune file among them), of its provenance/ (evidence/ among them), and of its evidence/
-    when it keeps scans.  The cut's facts (facts.cut) still leave such a kept record out, and the cut's own lint reads
-    it and its scans from the files; run gives it the edits for the held fuzz targets that the records of the cut's
-    facts get.
+    when it keeps scans.  From each proofs folder that it keeps whole or in part (the folder of a fuzz target with a
+    proof that ships, less its statement folders that do not ship, or such a part of provenance/), removed also lists
+    each path under its provenance/ that PROVENANCE_INTERNAL names, the process records of the work, which are no part
+    of the build record (_provenance_records), and none at or under a path that it lists already.  The cut's facts
+    (facts.cut) still leave such a kept record out, and the cut's own lint reads it and its scans from the files; run
+    gives it the edits for the held fuzz targets that the records of the cut's facts get.
     partial lists each fuzz target whose lib/ is kept while some of its statement directories are removed.  stray lists
     every file where only a directory belongs: beside the statement directories (a generated file aside), and anywhere
     under the old layout's proofs/ outside a fuzz target's proofs folder (proofs/lib/ among it, which no row admits);
@@ -1251,6 +1595,8 @@ def _plan(tree, keep, held=(), unjudged=()):
                         if e not in part and not (scans and e == "evidence")]
             if scans:
                 removed += _all_but(tree, os.path.join(provenance, "evidence"), scans)
+            # and, from what it keeps of provenance/, the process records
+            removed += _provenance_records(tree, provenance, removed)
             continue
         for sid in shipped:
             sd = tree.proofs[sid].path
@@ -1261,6 +1607,8 @@ def _plan(tree, keep, held=(), unjudged=()):
         removed += cut
         if cut and unit in tree.proof_libs:
             partial.append(unit)
+        # and the process records under its provenance/
+        removed += _provenance_records(tree, os.path.join(d, "provenance"), removed)
     # the old layout's proofs/ holds only fuzz targets' proofs folders, proofs/<project>/<harness>/
     base = tree.path("proofs")
     for p in sorted(os.listdir(base)) if os.path.isdir(base) else []:

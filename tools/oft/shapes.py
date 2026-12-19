@@ -503,6 +503,9 @@ PYTHON_UNCAUGHT_STATUS = 79
 GO_FAIL_STATUS = 79
 STOP_STATUS = {"exit": HARNESS_EXIT_STATUS, "panic": PANIC_STATUS, "raise": PYTHON_UNCAUGHT_STATUS,
                "fail": GO_FAIL_STATUS}
+# The values of a check's live that count as confirmed in the binary: true, its assertion text or message found in the
+# binary's bytes, and code, a trap check that prints no text, found in the binary's code (docs/facts.md, "A check").
+CONFIRMED = (True, "code")
 
 
 def binds(check, st, harness):
@@ -516,13 +519,14 @@ def binds(check, st, harness):
     status; one that stops by exit()
     the same way with status 77, and only when its exit_reaches_guard is true;
     a print-only or return-only check contradicts nothing.  Only checks
-    observed live in the binaries count, and only when the harness's
+    confirmed in the binaries count, live: true (text found) or live: code
+    (a trap check found by its code), and only when the harness's
     failure_handlers is none: a handler that linked code installs (a signal
     handler, an exit handler registered after the driver's guard,
     std::set_terminate, a panic hook) can end a failed check with a status the
     statement allows, so with one present, or not read, the status is not
     established."""
-    if st["kind"] != "halts" or check["live"] is not True or harness.get("failure_handlers") != "none":
+    if st["kind"] != "halts" or check["live"] not in CONFIRMED or harness.get("failure_handlers") != "none":
         return False
     stop = check["stops_with"]
     if stop in ("abort", "assert", "trap", "throw"):

@@ -3,10 +3,10 @@
 # files facts-review-gather wrote (.claude/skills/review-facts/SKILL.md says where they are), and its last message, the
 # comment for the reviewers and then the fenced json block of the comment's list, is written to
 # <directory>/comment.md. A comment longer than the 30,000 characters review.md allows is cut there, a line after it
-# says so, and the list after it is kept whole. The workflow's trim step (.github/review/trim.py) then splits the list
-# off and shortens the comment. Each try's ending is one line of <directory>/tries.txt, and so is each wait after a try
-# that the model gateway refused with status 429 (too many requests), or why there was none. A run that ends without a
-# review writes why to <directory>/failure.txt. Both hold lines of this script's own words, which the job summary and
+# says so, and the list after it is kept whole. The workflow's trim step (.github/facts-review/trim.py) then splits the
+# list off and shortens the comment. Each try's ending is one line of <directory>/tries.txt, and so is each wait after a
+# try that the model gateway refused with status 429 (too many requests), or why there was none. A run that ends without
+# a review writes why to <directory>/failure.txt. Both hold lines of this script's own words, which the job summary and
 # the comment show.
 #
 #   PR=<number> [REVIEW_SESSION=<directory outside this checkout>] \
@@ -70,8 +70,8 @@ fi
 uuid() { python3 -c 'import uuid; print(uuid.uuid4())'; }
 
 # What both prompts ask of the comment: the two writing skills, and the list at the end of the last message, which the
-# workflow's trim step splits off (.github/review/trim.py). A conversation kept from before the list existed holds no
-# definition of the list's keys, so the resumed review is given them too.
+# workflow's trim step splits off (.github/facts-review/trim.py). A conversation kept from before the list existed holds
+# no definition of the list's keys, so the resumed review is given them too.
 output="Write the comment to STE 100 and ce-noslop: before you write, read whole their copies, \
 .github/review/skills/asd-ste100/SKILL.md and .github/review/skills/ce-noslop/SKILL.md, and the files that each one \
 names. Your last message is the comment for the reviewers, in Markdown, then one fenced json block, and nothing else. \
@@ -158,7 +158,7 @@ os.execve(sys.executable, [sys.executable, *sys.argv[1:]], keep)' \
 # "turn_setup_failed", so a terminal_reason other than "completed" is none too (an older agent sets none). jq counts
 # characters, not bytes. The limit is on the comment alone: the fenced json block that ends the result, the comment's
 # list, is not counted, and a cut keeps it whole after the cut line, so that the trim step still finds the list. The
-# script finds the block with the fence rule of .github/review/trim.py's split:
+# script finds the block with the fence rule of .github/facts-review/trim.py's split:
 # - the last line closes a fence
 # - the nearest line above it that opens a fence with the word json opens the block, when its fence has the same
 #   character and is no longer than the closing fence

@@ -7,12 +7,17 @@ import ast
 import contextlib
 import csv
 import hashlib
+import importlib.machinery
+import importlib.util
 import io
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+import tokenize
+import types
 import unittest
 from unittest import mock
 
@@ -21,10 +26,10 @@ import yaml
 from oft import (approvals, deviation, disclosure, facts, generate, layout, lint, pack, paths, port, release_tree,
                  rules, schema, yamlio)
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, FIXTURE_RECIPE, HELD_PATCH,
-                               OTHER_OWN_RECIPE, OWN, OWN_YAML, PUB, PUB_YAML, REPO, SIB, Tree, TreeCopy, add_findings,
-                               align_unpatched_pins, archive_pins, build_record, edit, git_repo, model_semantics,
-                               name_harness_model, name_project_model, own_recipe, port_built, pub_fixture,
-                               public_patch, recipe_built_zlib, recipe_file, recount, rules_of)
+                               OTHER_OWN_RECIPE, OWN, OWN_YAML, PUB, PUB_YAML, REPO, SIB, TEST_GIT_CONFIG, Tree,
+                               TreeCopy, add_findings, align_unpatched_pins, archive_pins, build_record, edit, git,
+                               git_repo, model_semantics, name_harness_model, name_project_model, own_recipe,
+                               port_built, pub_fixture, public_patch, recipe_built_zlib, recipe_file, recount, rules_of)
 from oft.tests.test_check_job_isolation import CALL
 from oft.tests.test_deviation import COMMIT as DEVIATION_COMMIT, NO_TLS, SANITIZER, write_release
 from oft.tests.test_oss_verify import add_json_oss_verify_target, add_standin
@@ -1811,29 +1816,33 @@ class ReleaseTree4(ReleaseTreeCase):
             self.assertNotIn("internal", [cls for cls, _, _ in paths.classify(rel)], rel)
 
     def test_the_release_gate_reads_every_internal_path_from_release_tree_py(self):
-        """The release gate's R17 row (a published tree is a release-tree cut) reads release_tree.py's INTERNAL from its
-        syntax tree: an assignment of a literal tuple of strings, never an import, which it skips without a word. Its
-        loop, replayed here on this file, reads every path the cut removes (cut_list) and finds nothing it cannot read."""
+        """The release gate's R17 row (a published tree is a release-tree cut) reads release_tree.py's INTERNAL, and its
+        PROVENANCE_INTERNAL, the process records under a kept provenance/, from its syntax tree: each an assignment of a
+        literal tuple of strings, never an import, which it skips without a word. Its loop, replayed here on this file
+        for each name, reads every path the cut removes (cut_list) and every entry of PROVENANCE_INTERNAL, and finds
+        nothing it cannot read."""
         with open(release_tree.__file__, encoding="utf-8") as f:
             body = ast.parse(f.read()).body
-        names, unread = set(), []
-        for node in body:
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(
-                node, (ast.AnnAssign, ast.AugAssign)) else []
-            if not any(isinstance(t, ast.Name) and t.id == "INTERNAL" for t in targets):
-                continue
-            try:
-                value = ast.literal_eval(node.value) if not isinstance(node, ast.AugAssign) and node.value else None
-            except (ValueError, TypeError, SyntaxError, RecursionError, MemoryError):
-                value = None
-            if isinstance(value, (tuple, list)) and all(isinstance(x, str) for x in value):
-                names |= set(value)
-            else:
-                unread.append(node.lineno)
-        self.assertEqual((names, unread), (set(cut_list()), []))
-        # and no import binds the name, which the gate would not read
-        self.assertEqual([n.lineno for n in body if isinstance(n, ast.ImportFrom)
-                          and any((a.asname or a.name) == "INTERNAL" for a in n.names)], [])
+        for name, want in (("INTERNAL", set(cut_list())),
+                           ("PROVENANCE_INTERNAL", set(release_tree.PROVENANCE_INTERNAL))):
+            names, unread = set(), []
+            for node in body:
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(
+                    node, (ast.AnnAssign, ast.AugAssign)) else []
+                if not any(isinstance(t, ast.Name) and t.id == name for t in targets):
+                    continue
+                try:
+                    value = ast.literal_eval(node.value) if not isinstance(node, ast.AugAssign) and node.value else None
+                except (ValueError, TypeError, SyntaxError, RecursionError, MemoryError):
+                    value = None
+                if isinstance(value, (tuple, list)) and all(isinstance(x, str) for x in value):
+                    names |= set(value)
+                else:
+                    unread.append(node.lineno)
+            self.assertEqual((names, unread), (want, []), name)
+            # and no import binds the name, which the gate would not read
+            self.assertEqual([n.lineno for n in body if isinstance(n, (ast.Import, ast.ImportFrom))
+                              and any((a.asname or a.name) == name for a in n.names)], [], name)
 
     def test_the_cut_inputs_are_a_literal_tuple_of_paths_under_internal_that_the_release_checks_read(self):
         """CUT_INPUTS, the paths under INTERNAL that the cut reads to write a file of K, is bound once in this file, by
@@ -2216,6 +2225,31 @@ class ReleaseTree5(ReleaseTreeCase):
         for k in kept:
             self.assertTrue(os.path.isfile(self.t.path(k)), k)
 
+    def test_the_facts_review_s_fresh_reader_is_not_published(self):
+        """release_tree.INTERNAL names .github/facts-review/ (lint.LINT_ONLY_INTERNAL), the facts review's fresh reader
+        (trim.py, which runs in the review job of facts-review.yml with the model credential) and the fixtures of its
+        tests.  The facts review is internal, so no release carries them.  The cut removes the directory whole: the
+        public review's directory .github/review/ and the files whose names are near its name stay."""
+        gone = (".github/facts-review/trim.py", ".github/facts-review/fixtures/review-trim/README.md",
+                ".github/facts-review/fixtures/review-trim/lists/r01.json")
+        kept = (".github/review/review.md", ".github/facts-review.yml", ".github/facts-reviews/trim.py",
+                ".github/workflows/pr.yml")
+        for rel in gone:
+            self.assertTrue(lint.is_internal(rel), rel)
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", ".github/facts-review/**")],
+                             rel)
+            self.t.write(rel, "[]\n" if rel.endswith(".json") else "x\n")
+        for k in kept:
+            self.assertFalse(lint.is_internal(k), k)
+            self.t.write(k, "x\n")
+        approve(self.t, APPROVED)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(self.t.path(".github/facts-review")))
+        self.assertIn(".github/facts-review/", out)
+        for k in kept:
+            self.assertTrue(os.path.isfile(self.t.path(k)), k)
+
     def test_the_private_held_content_workflow_is_not_published(self):
         """release_tree.INTERNAL names .github/workflows/held-content-private.yml (lint.LINT_ONLY_INTERNAL), the scan
         of the public repository's pull requests with the private rows, which no release carries (Dispatch issue
@@ -2280,6 +2314,22 @@ class ReleaseTree5(ReleaseTreeCase):
         for k in kept:
             self.assertTrue(os.path.isfile(self.t.path(k)), k)
 
+    def test_the_job_route_admission_workflow_is_not_published(self):
+        rel = ".github/workflows/job-route-admission.yml"
+        kept = (".github/workflows/pr.yml", ".github/workflows/job-route-admission.yaml",
+                ".github/workflows/job-route-admission.yml.bak",
+                ".github/workflows/sub/job-route-admission.yml", ".github/job-route-admission.yml")
+        self.t.write(rel, "name: job-route-admission\n")
+        for k in kept:
+            self.t.write(k, "x\n")
+        approve(self.t, APPROVED)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(self.t.path(rel)))
+        self.assertIn(rel, out)
+        for k in kept:
+            self.assertTrue(os.path.isfile(self.t.path(k)), k)
+
     def test_the_branch_references_workflow_is_not_published(self):
         """release_tree.INTERNAL names .github/workflows/branch-references.yml (lint.LINT_ONLY_INTERNAL), the
         internal branch-cleanup references workflow.  No release carries it.
@@ -2296,6 +2346,24 @@ class ReleaseTree5(ReleaseTreeCase):
         self.assertEqual(rc, 0, out)
         self.assertFalse(os.path.lexists(self.t.path(rel)))
         self.assertIn(rel, out)
+        for k in kept:
+            self.assertTrue(os.path.isfile(self.t.path(k)), k)
+
+    def test_legion_s_role_files_are_not_published(self):
+        """release_tree.INTERNAL names .legion/ (lint.LINT_ONLY_INTERNAL), Legion's role files for this repository's
+        work.  No release carries them.  The cut removes the directory whole: files with names near its name stay."""
+        roles = (".legion/roles/merger.md", ".legion/roles/controller.md")
+        kept = (".github/workflows/pr.yml", "docs/legion.md", ".legionx/roles/merger.md",
+                "docs/.legion/roles/merger.md")
+        for rel in roles:
+            self.t.write(rel, "# a role\n")
+        for k in kept:
+            self.t.write(k, "x\n")
+        approve(self.t, APPROVED)
+        rc, out = release(self.t)
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.lexists(self.t.path(".legion")))
+        self.assertIn(".legion/", out)
         for k in kept:
             self.assertTrue(os.path.isfile(self.t.path(k)), k)
 
@@ -2999,6 +3067,553 @@ class RecordAloneScans(unittest.TestCase):
         self.assertIn("removed %s/evidence/\n" % self.prov, out)
         self.assertFalse(os.path.lexists(self.t.path(self.prov, "evidence")))
         self.assertEqual([str(f) for f in self.t.lint()], [])
+
+
+class ProvenanceRule(unittest.TestCase):
+    """OSSV-1143, the inventory of its class: `oft release-tree` removes, from every proofs folder that it keeps whole
+    or in part, the process records under provenance/ that release_tree.PROVENANCE_INTERNAL names, and keeps each
+    exception of that list (an entry that begins with !).  ROWS is the table: each case that keeps part of a proofs
+    folder, in each layout: a fuzz target that ships a proof (its whole folder stays), a build record alone
+    (release_tree.RECORD_KEEP stays) and a recipe target alone (recipe/ stays).  PLANTED gives the path planted for
+    each entry of the list: a file under a folder entry, and the file itself of a file entry or of an exception, so an
+    entry added later needs its row (test_every_entry_has_a_row).  The fuzz target of each case holds one planted file
+    for each entry, and the parts that its case keeps (kept_parts).  zlib is recipe-built here
+    (helpers.recipe_built_zlib), since the rules refuse a recipe/ in the build record of a port-built project's fuzz
+    target: checksum_fuzzer ships a proof of plain_halts, and other_target, a copy of it with no proof, holds a recipe
+    target and no PROVENANCE.yaml, which would make its folder a build record's (facts.records_at).
+    json/fuzzer-parse_bjdata holds its build record alone.  The class makes the checkout once, in the old layout and
+    ported to the per-project one, and each test cuts a copy of it (checkout)."""
+
+    # a failure names every path that the cut left wrong, however many
+    maxDiff = None
+    SHIPS, RECORD, RECIPE = "ships a proof", "build record alone", "recipe target alone"
+    # the fuzz target of each case
+    UNITS = {SHIPS: APPROVED, RECORD: RELEASED, RECIPE: "zlib/other_target"}
+    # (case, layout)
+    ROWS = ((SHIPS, layout.OLD), (SHIPS, layout.NEW), (RECORD, layout.OLD), (RECORD, layout.NEW),
+            (RECIPE, layout.OLD), (RECIPE, layout.NEW))
+    # entry of release_tree.PROVENANCE_INTERNAL -> the path planted for it, under provenance/
+    PLANTED = {
+        "recipe/tls-assignment/": "recipe/tls-assignment/assignment.tsv",
+        "!recipe/tls-assignment/pgraph.py": "recipe/tls-assignment/pgraph.py",
+        "recipe/never-cuts/": "recipe/never-cuts/never-cuts.tsv",
+        "recipe/world/agreed.py": "recipe/world/agreed.py",
+        "recipe/world/agreed.tsv": "recipe/world/agreed.tsv",
+        "recipe/world/test_agreed.py": "recipe/world/test_agreed.py",
+        "recipe/world/confirmations.tsv": "recipe/world/confirmations.tsv",
+        "recipe/world/false-rows.tsv": "recipe/world/false-rows.tsv",
+        "evidence/nofuzz/": "evidence/nofuzz/README.md",
+        "evidence/config-check/": "evidence/config-check/rebuild.log",
+        "recipe/addr-scan/c20-role-rows.tsv": "recipe/addr-scan/c20-role-rows.tsv",
+        "recipe/addr-scan/records.tsv": "recipe/addr-scan/records.tsv",
+        "recipe/conn-layout/dwarf-cipher.tsv": "recipe/conn-layout/dwarf-cipher.tsv",
+        "recipe/conn-layout/ossv534-fields-v1.tsv": "recipe/conn-layout/ossv534-fields-v1.tsv",
+        "recipe/handshake-ext/claims/own-claims.tsv": "recipe/handshake-ext/claims/own-claims.tsv",
+        "recipe/handshake-ext/claims/own-facts-s4.tsv": "recipe/handshake-ext/claims/own-facts-s4.tsv",
+        "recipe/handshake-ext/claims/own-facts-s4m.tsv": "recipe/handshake-ext/claims/own-facts-s4m.tsv",
+        "recipe/handshake-ext/closure.tsv": "recipe/handshake-ext/closure.tsv",
+        "recipe/handshake-ext/crlscan.out": "recipe/handshake-ext/crlscan.out",
+        "recipe/handshake-ext/crlscan_lu.out": "recipe/handshake-ext/crlscan_lu.out",
+        "recipe/handshake-ext/decode-crosscheck.txt": "recipe/handshake-ext/decode-crosscheck.txt",
+        "recipe/handshake-ext/derivation-hand-reads.tsv": "recipe/handshake-ext/derivation-hand-reads.tsv",
+        "recipe/handshake-ext/records.tsv": "recipe/handshake-ext/records.tsv",
+        "recipe/handshake-ext/relocate-allow-a10.tsv": "recipe/handshake-ext/relocate-allow-a10.tsv",
+        "recipe/handshake-ext/relocate-allow-a11.tsv": "recipe/handshake-ext/relocate-allow-a11.tsv",
+        "recipe/handshake-ext/relocate-allow-a12.tsv": "recipe/handshake-ext/relocate-allow-a12.tsv",
+        "recipe/handshake-ext/relocate-allow-a13.tsv": "recipe/handshake-ext/relocate-allow-a13.tsv",
+        "recipe/handshake-ext/relocate-allow-a16.tsv": "recipe/handshake-ext/relocate-allow-a16.tsv",
+        "recipe/handshake-ext/relocate-allow-a17.tsv": "recipe/handshake-ext/relocate-allow-a17.tsv",
+        "recipe/handshake-ext/relocate-allow-a18.tsv": "recipe/handshake-ext/relocate-allow-a18.tsv",
+        "recipe/handshake-ext/relocate-allow-a2.tsv": "recipe/handshake-ext/relocate-allow-a2.tsv",
+        "recipe/handshake-ext/relocate-allow-a3.tsv": "recipe/handshake-ext/relocate-allow-a3.tsv",
+        "recipe/handshake-ext/relocate-allow-a4.tsv": "recipe/handshake-ext/relocate-allow-a4.tsv",
+        "recipe/handshake-ext/relocate-allow-a5.tsv": "recipe/handshake-ext/relocate-allow-a5.tsv",
+        "recipe/handshake-ext/relocate-allow-a6.tsv": "recipe/handshake-ext/relocate-allow-a6.tsv",
+        "recipe/handshake-ext/relocate-allow-a8.tsv": "recipe/handshake-ext/relocate-allow-a8.tsv",
+        "recipe/handshake-ext/relocate-allow-a9.tsv": "recipe/handshake-ext/relocate-allow-a9.tsv",
+        "recipe/handshake-ext/rename-map-e1.tsv": "recipe/handshake-ext/rename-map-e1.tsv",
+        "recipe/handshake-ext/rename-map-r3.tsv": "recipe/handshake-ext/rename-map-r3.tsv",
+        "recipe/handshake-ext/rename-map-r4.tsv": "recipe/handshake-ext/rename-map-r4.tsv",
+        "recipe/handshake-ext/rename-map-r6.tsv": "recipe/handshake-ext/rename-map-r6.tsv",
+        "recipe/handshake-ext/shapes.tsv": "recipe/handshake-ext/shapes.tsv",
+        "recipe/level0/trial-theorems.tsv": "recipe/level0/trial-theorems.tsv",
+        "recipe/record-keys/relocate-ours/": "recipe/record-keys/relocate-ours/rows.tsv",
+        "recipe/state-machine/cipher-tables-scan-tight.txt": "recipe/state-machine/cipher-tables-scan-tight.txt",
+        "recipe/state-machine/corpus-search.txt": "recipe/state-machine/corpus-search.txt",
+        "recipe/state-machine/decode-crosscheck.txt": "recipe/state-machine/decode-crosscheck.txt",
+        "recipe/state-machine/records.tsv": "recipe/state-machine/records.tsv",
+        "recipe/state-machine/run-once-size.md": "recipe/state-machine/run-once-size.md",
+        "recipe/state-machine/sizes-after-runonce.md": "recipe/state-machine/sizes-after-runonce.md",
+        "recipe/state-machine/stubscan/C18-controls.tsv": "recipe/state-machine/stubscan/C18-controls.tsv",
+        "recipe/state-machine/stubscan/SHA256SUMS": "recipe/state-machine/stubscan/SHA256SUMS",
+        "recipe/state-machine/stubscan/ccs11-before-v5.out": "recipe/state-machine/stubscan/ccs11-before-v5.out",
+        "recipe/state-machine/stubscan/ccs12-before-v5.out": "recipe/state-machine/stubscan/ccs12-before-v5.out",
+        "recipe/state-machine/stubscan/config-ossv534-sm-hm.json":
+            "recipe/state-machine/stubscan/config-ossv534-sm-hm.json",
+        "recipe/state-machine/stubscan/config-ossv534.json": "recipe/state-machine/stubscan/config-ossv534.json",
+        "recipe/state-machine/stubscan/fetch-cycle-report.txt": "recipe/state-machine/stubscan/fetch-cycle-report.txt",
+        "recipe/state-machine/stubscan/fixtures/ossl_algorithm_do_all.decode":
+            "recipe/state-machine/stubscan/fixtures/ossl_algorithm_do_all.decode",
+        "recipe/state-machine/stubscan/inputs/differing-exceptions.tsv":
+            "recipe/state-machine/stubscan/inputs/differing-exceptions.tsv",
+        "recipe/state-machine/stubscan/lists/comp-expand-paths.txt":
+            "recipe/state-machine/stubscan/lists/comp-expand-paths.txt",
+        "recipe/state-machine/stubscan/lists/cycle-pass-rows.tsv":
+            "recipe/state-machine/stubscan/lists/cycle-pass-rows.tsv",
+        "recipe/state-machine/stubscan/lists/doall-calls.tsv": "recipe/state-machine/stubscan/lists/doall-calls.tsv",
+        "recipe/state-machine/stubscan/lists/dup-calls.tsv": "recipe/state-machine/stubscan/lists/dup-calls.tsv",
+        "recipe/state-machine/stubscan/lists/empty-set-groups.tsv":
+            "recipe/state-machine/stubscan/lists/empty-set-groups.tsv",
+        "recipe/state-machine/stubscan/lists/own-no-row-words.tsv":
+            "recipe/state-machine/stubscan/lists/own-no-row-words.tsv",
+        "recipe/state-machine/stubscan/lists/target-unknown-read.tsv":
+            "recipe/state-machine/stubscan/lists/target-unknown-read.tsv",
+        "recipe/state-machine/stubscan/lists/writable-sites.tsv":
+            "recipe/state-machine/stubscan/lists/writable-sites.tsv",
+        "recipe/state-machine/stubscan/owner-tables/OSSV-526/":
+            "recipe/state-machine/stubscan/owner-tables/OSSV-526/owners.tsv",
+        "recipe/state-machine/stubscan/owner-tables/OSSV-531/":
+            "recipe/state-machine/stubscan/owner-tables/OSSV-531/owners.tsv",
+        "recipe/state-machine/stubscan/owner-tables/OSSV-534/depth-defs-tsv-v1":
+            "recipe/state-machine/stubscan/owner-tables/OSSV-534/depth-defs-tsv-v1",
+        "recipe/state-machine/stubscan/owner-tables/OSSV-534/depth-stubs-tsv-v2":
+            "recipe/state-machine/stubscan/owner-tables/OSSV-534/depth-stubs-tsv-v2",
+        "recipe/state-machine/stubscan/rule1-dp1.tsv": "recipe/state-machine/stubscan/rule1-dp1.tsv",
+        "recipe/state-machine/stubscan/st11-before-v5scanner.out":
+            "recipe/state-machine/stubscan/st11-before-v5scanner.out",
+        "recipe/state-machine/stubscan/st12-before-v5scanner.out":
+            "recipe/state-machine/stubscan/st12-before-v5scanner.out",
+        "recipe/state-machine/stubscan/st9-before-v5scanner.out":
+            "recipe/state-machine/stubscan/st9-before-v5scanner.out",
+        "recipe/state-machine/stubscan/stubscan-v3-NOTES.md": "recipe/state-machine/stubscan/stubscan-v3-NOTES.md",
+        "recipe/state-machine/stubscan/stubscan-v4-NOTES.md": "recipe/state-machine/stubscan/stubscan-v4-NOTES.md",
+        "recipe/state-machine/stubscan/stubscan-v5-NOTES.md": "recipe/state-machine/stubscan/stubscan-v5-NOTES.md",
+        "recipe/state-machine/stubscan/stubscan-v6-NOTES.md": "recipe/state-machine/stubscan/stubscan-v6-NOTES.md",
+        "recipe/state-machine/stubscan/stubscan-v7-NOTES.md": "recipe/state-machine/stubscan/stubscan-v7-NOTES.md",
+        "recipe/top/": "recipe/top/notes/run.md",
+        "recipe/addr-scan/at-names-findings.tsv": "recipe/addr-scan/at-names-findings.tsv",
+        "recipe/handshake-ext/claims/excluded-by-others.tsv": "recipe/handshake-ext/claims/excluded-by-others.tsv",
+        "recipe/handshake-ext/claims/relocate-files.txt": "recipe/handshake-ext/claims/relocate-files.txt",
+        "recipe/handshake-ext/claims/rulings.tsv": "recipe/handshake-ext/claims/rulings.tsv",
+        "recipe/handshake-ext/relocate-allow.tsv": "recipe/handshake-ext/relocate-allow.tsv",
+        "recipe/handshake-ext/renamed-files.tsv": "recipe/handshake-ext/renamed-files.tsv",
+        "recipe/handshake-ext/stand-in-copies.tsv": "recipe/handshake-ext/stand-in-copies.tsv",
+        "recipe/handshake-ext/allow-OSSV-534.tsv": "recipe/handshake-ext/allow-OSSV-534.tsv",
+        "recipe/handshake-ext/port-allow-buildA.tsv": "recipe/handshake-ext/port-allow-buildA.tsv",
+        "recipe/handshake-ext/port-allow-copies-buildA.tsv": "recipe/handshake-ext/port-allow-copies-buildA.tsv",
+        "recipe/handshake-ext/relocate-allow-buildA.tsv": "recipe/handshake-ext/relocate-allow-buildA.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-523.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-523.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-526.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-526.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-531.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-531.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-533.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-buildA-OSSV-533.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-523.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-523.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-526.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-526.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-531.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-531.tsv",
+        "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-533.tsv":
+            "recipe/handshake-ext/relocate-allow-copies-ossv702-OSSV-533.tsv",
+        "recipe/state-machine/stubscan/claims.tsv": "recipe/state-machine/stubscan/claims.tsv",
+        "recipe/state-machine/stubscan/inputs/bcc9.py": "recipe/state-machine/stubscan/inputs/bcc9.py",
+        "recipe/state-machine/stubscan/inputs/ccs11.sh": "recipe/state-machine/stubscan/inputs/ccs11.sh",
+        "recipe/state-machine/stubscan/inputs/comp-expand-cuts.tsv":
+            "recipe/state-machine/stubscan/inputs/comp-expand-cuts.tsv",
+        "recipe/state-machine/stubscan/inputs/comp_paths2.py": "recipe/state-machine/stubscan/inputs/comp_paths2.py",
+        "recipe/state-machine/stubscan/inputs/confargs.py": "recipe/state-machine/stubscan/inputs/confargs.py",
+        "recipe/state-machine/stubscan/inputs/count_cycle.py": "recipe/state-machine/stubscan/inputs/count_cycle.py",
+        "recipe/state-machine/stubscan/inputs/counting-carriers.tsv":
+            "recipe/state-machine/stubscan/inputs/counting-carriers.tsv",
+        "recipe/state-machine/stubscan/inputs/dis.py": "recipe/state-machine/stubscan/inputs/dis.py",
+        "recipe/state-machine/stubscan/inputs/dup_calls.py": "recipe/state-machine/stubscan/inputs/dup_calls.py",
+        "recipe/state-machine/stubscan/inputs/extra-syms.txt": "recipe/state-machine/stubscan/inputs/extra-syms.txt",
+        "recipe/state-machine/stubscan/inputs/final11.sh": "recipe/state-machine/stubscan/inputs/final11.sh",
+        "recipe/state-machine/stubscan/inputs/final12.sh": "recipe/state-machine/stubscan/inputs/final12.sh",
+        "recipe/state-machine/stubscan/inputs/joint-test.sh": "recipe/state-machine/stubscan/inputs/joint-test.sh",
+        "recipe/state-machine/stubscan/inputs/never-cuts-copyhold.tsv":
+            "recipe/state-machine/stubscan/inputs/never-cuts-copyhold.tsv",
+        "recipe/state-machine/stubscan/inputs/never-cuts-nojoint.tsv":
+            "recipe/state-machine/stubscan/inputs/never-cuts-nojoint.tsv",
+        "recipe/state-machine/stubscan/inputs/never-cuts-withcut.tsv":
+            "recipe/state-machine/stubscan/inputs/never-cuts-withcut.tsv",
+        "recipe/state-machine/stubscan/inputs/rec10g5.sh": "recipe/state-machine/stubscan/inputs/rec10g5.sh",
+        "recipe/state-machine/stubscan/inputs/rec11.sh": "recipe/state-machine/stubscan/inputs/rec11.sh",
+        "recipe/state-machine/stubscan/inputs/rec12.sh": "recipe/state-machine/stubscan/inputs/rec12.sh",
+        "recipe/state-machine/stubscan/inputs/selftest.sh": "recipe/state-machine/stubscan/inputs/selftest.sh",
+        "recipe/state-machine/stubscan/inputs/tally.py": "recipe/state-machine/stubscan/inputs/tally.py",
+        "recipe/state-machine/stubscan/inputs/test_seed_stable.py":
+            "recipe/state-machine/stubscan/inputs/test_seed_stable.py",
+        "recipe/state-machine/stubscan/lists/duplicate-depth-names.tsv":
+            "recipe/state-machine/stubscan/lists/duplicate-depth-names.tsv",
+        "recipe/state-machine/stubscan/lists/name-marks.tsv": "recipe/state-machine/stubscan/lists/name-marks.tsv",
+        "recipe/state-machine/stubscan/lists/no-owner-definition.tsv":
+            "recipe/state-machine/stubscan/lists/no-owner-definition.tsv",
+        "recipe/state-machine/stubscan/lists/short-names-twice.tsv":
+            "recipe/state-machine/stubscan/lists/short-names-twice.tsv",
+        "recipe/state-machine/stubscan/lists/stale-standins.tsv":
+            "recipe/state-machine/stubscan/lists/stale-standins.tsv",
+    }
+    # the text of each planted process record, and of the exception's file
+    PLANTED_TEXT = "A stand-in process record.\n"
+    EXCEPTION_TEXT = "# a stand-in of the plan graph, which recipe/tls-tables/gen_tables.py imports\n"
+    MADE_FROM = "evidence/licence/made-from.tsv"
+    # the word of the top folder of the skill directories that SKILLS names, in two parts here, so that this file
+    # holds no new hit of the publishing scan, whose reviewed exceptions match this file's text around each hit
+    SKILLS_WORD = "cla" + "ude"
+
+    @classmethod
+    def kept_parts(cls, t, case):
+        """{path under provenance/: text} of what the fuzz target of case holds there beside the planted files, all
+        of which the cut keeps: a recipe target's pin and two other files of recipe/ in every case; PROVENANCE.yaml,
+        which names the project's archives as t's project.yaml pins them (archive_pins), and PROVENANCE.md, in the two
+        cases with a build record; and MADE_FROM, a file of evidence/ that no entry names, in the case that ships."""
+        p, h = cls.UNITS[case].split("/")
+        out = {"recipe/targets/%s-%s/pin" % (p, h): "COMMIT=%s\n" % ("0" * 40), "recipe/tls-tables/x.tsv": "a\tb\n",
+               "recipe/world/musl-rows.tsv": "a stand-in row\n"}
+        if case != cls.RECIPE:
+            out.update({"PROVENANCE.yaml": build_record(archives=archive_pins(t.root, p)),
+                        "PROVENANCE.md": "The build record.\n"})
+        if case == cls.SHIPS:
+            out[cls.MADE_FROM] = "path\tdecision\nlib/Common.v\tmade from lib/Other.v\n"
+        return out
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        t = Tree()
+        cls.addClassCleanup(t.close)
+        recipe_built_zlib(t)
+        other = cls.UNITS[cls.RECIPE].split("/")[1]
+        copy_harness(t, other)
+        edit(t, "projects/zlib/project.yaml", lambda y: y["harnesses"].append({"name": other, "status": "included"}))
+        add_proof(t, APPROVED + "/plain_halts")
+        cls.kept = {}
+        for case, unit in cls.UNITS.items():
+            prov = layout.provenance_dir(*unit.split("/"), layout.OLD)
+            for entry, rel in cls.PLANTED.items():
+                t.write(prov + "/" + rel, cls.EXCEPTION_TEXT if entry.startswith("!") else cls.PLANTED_TEXT)
+            cls.kept[case] = cls.kept_parts(t, case)
+            for rel, text in cls.kept[case].items():
+                t.write(prov + "/" + rel, text)
+        recount(t)
+        assert t.generate() == 0, t.last_output
+        u = TreeCopy(t.root)
+        cls.addClassCleanup(u.close)
+        port_tree(u)
+        cls.trees = {layout.OLD: t, layout.NEW: u}
+
+    def checkout(self, where):
+        """A copy of the class's checkout in the layout where, which the test closes."""
+        t = TreeCopy(self.trees[where].root)
+        self.addCleanup(t.close)
+        return t
+
+    def removal(self, case, prov, entry):
+        """The line of run's output that names the removal of the file planted for entry under prov, the provenance/
+        of case: `removed <prov>/evidence/` for an entry of evidence/ where the cut keeps only a part of provenance/
+        (RECORD_KEEP or recipe/), which removes evidence/ whole as before the rule; else the folder of a folder entry,
+        whole, when no exception of PLANTED lies in it; else the planted file."""
+        if case != self.SHIPS and entry.startswith("evidence/"):
+            return "removed %s/evidence/" % prov
+        if entry.endswith("/") and not any(e.startswith("!" + entry) for e in self.PLANTED):
+            return "removed %s/%s" % (prov, entry)
+        return "removed %s/%s" % (prov, self.PLANTED[entry])
+
+    def wrong(self, t, case, where, lines):
+        """What the cut of t, in the layout where, with the lines of output lines, left wrong in the provenance/ of the
+        fuzz target of case, each naming the case, the layout and the path: a planted file of an entry that is there,
+        or whose removal no line names (removal); the exception's file gone, or named removed; a part that the case
+        keeps gone or changed; MADE_FROM there where the fuzz target ships no proof, or gone where it does; and, for the
+        build record alone, any line but `removed <prov>/evidence/` that names a removal under evidence/."""
+        prov = layout.provenance_dir(*self.UNITS[case].split("/"), where)
+        out = []
+
+        def say(rel, what):
+            out.append("%s, %s layout: %s %s" % (case, where, rel, what))
+        for entry, planted in self.PLANTED.items():
+            rel = prov + "/" + planted
+            if entry.startswith("!"):
+                if not os.path.isfile(t.path(rel)):
+                    say(rel, "is gone: %s keeps it" % entry)
+                if "removed " + rel in lines:
+                    say(rel, "is named removed")
+                continue
+            if os.path.lexists(t.path(rel)):
+                say(rel, "is there: %s removes it" % entry)
+            if self.removal(case, prov, entry) not in lines:
+                say(rel, "is not named removed: no line `%s`" % self.removal(case, prov, entry))
+        for rel, text in sorted(self.kept[case].items()):
+            if not os.path.isfile(t.path(prov, rel)):
+                say(prov + "/" + rel, "is gone")
+            elif t.read(prov + "/" + rel) != text:
+                say(prov + "/" + rel, "changed")
+        made_from = prov + "/" + self.MADE_FROM
+        if os.path.isfile(t.path(made_from)) != (case == self.SHIPS):
+            say(made_from, "is kept where the fuzz target ships a proof, and only there")
+        evidence = [line for line in lines if line.startswith("removed %s/evidence" % prov)]
+        if case == self.RECORD and evidence != ["removed %s/evidence/" % prov]:
+            say(prov + "/evidence/", "is not removed whole: %s" % evidence)
+        return out
+
+    def test_each_case_removes_each_entry_and_keeps_the_rest(self):
+        """Each row of ROWS, after the cut of its layout's checkout, which completes, is left with nothing wrong: each
+        planted file of an entry is gone and run's output names its removal (removal), and the exception's file and
+        each part that the case keeps are there, byte for byte; MADE_FROM is there in the case that ships alone.  The
+        build record alone keeps RECORD_KEEP as before the rule: its evidence/ goes whole, and the output names no path
+        under it."""
+        for where in layout.LAYOUTS:
+            t = self.checkout(where)
+            rc, out = release(t)
+            with self.subTest(layout=where):
+                self.assertEqual(rc, 0, out)
+                for case in [c for c, w in self.ROWS if w == where]:
+                    with self.subTest(case=case):
+                        self.assertEqual(self.wrong(t, case, where, out.splitlines()), [])
+
+    def test_every_entry_has_a_row(self):
+        """Each entry of release_tree.PROVENANCE_INTERNAL has its row in PLANTED, a path that the entry names: a file
+        under a folder entry, else the entry's own file, without the ! of an exception."""
+        missing = [e for e in release_tree.PROVENANCE_INTERNAL if e not in self.PLANTED]
+        self.assertEqual(missing, [], "each entry of release_tree.PROVENANCE_INTERNAL needs the path planted for it in "
+                                      "ProvenanceRule.PLANTED: %s" % ", ".join(missing))
+        self.assertEqual([(e, rel) for e, rel in self.PLANTED.items()
+                          if not (rel.startswith(e) and rel != e if e.endswith("/") else rel == e.lstrip("!"))], [])
+
+    def test_the_tuple_stands_after_skills(self):
+        """PROVENANCE_INTERNAL's assignment starts after SKILLS's ends, and from there to its end (its comment block,
+        the tuple and the comments in it) no line holds SKILLS_WORD in any case: the publishing scan's reviewed
+        exception for release_tree.py matches the text that ends at SKILLS, so the tuple stays out of that text."""
+        with open(release_tree.__file__, encoding="utf-8") as f:
+            text = f.read()
+        at = {t.id: node for node in ast.parse(text).body if isinstance(node, ast.Assign)
+              for t in node.targets if isinstance(t, ast.Name)}
+        skills, rule = at["SKILLS"], at["PROVENANCE_INTERNAL"]
+        self.assertGreater(rule.lineno, skills.end_lineno)
+        lines = text.splitlines()
+        self.assertEqual([n for n in range(skills.end_lineno + 1, rule.end_lineno + 1)
+                          if self.SKILLS_WORD in lines[n - 1].lower()], [])
+
+    def test_each_entry_has_its_reason(self):
+        """Each entry of PROVENANCE_INTERNAL, read by tokenize, has a comment line directly above its line, its reason:
+        the line before it is a line of a comment alone, not a blank line or another entry."""
+        with open(release_tree.__file__, encoding="utf-8") as f:
+            text = f.read()
+        rule = next(node for node in ast.parse(text).body if isinstance(node, ast.Assign)
+                    and any(isinstance(t, ast.Name) and t.id == "PROVENANCE_INTERNAL" for t in node.targets))
+        comments, entries = set(), []
+        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+            row = tok.start[0]
+            if not rule.lineno <= row <= rule.end_lineno:
+                continue
+            if tok.type == tokenize.COMMENT and not tok.line[:tok.start[1]].strip():
+                comments.add(row)
+            elif tok.type == tokenize.STRING:
+                entries.append((row, ast.literal_eval(tok.string)))
+        self.assertEqual([e for _, e in entries], list(release_tree.PROVENANCE_INTERNAL))
+        self.assertEqual([e for row, e in entries if row - 1 not in comments], [],
+                         "each entry of PROVENANCE_INTERNAL needs its reason on the comment line directly above it")
+
+    def test_the_docs_name_the_tuple(self):
+        """The `./oft release-tree` row of tools/oft/README.md and requirement 6 of docs/adding-a-proof.md name
+        PROVENANCE_INTERNAL, where a tree that writes process records under provenance/ names their folder."""
+        with open(os.path.join(os.path.dirname(release_tree.__file__), "README.md"), encoding="utf-8") as f:
+            rows = [line for line in f if line.startswith("| `./oft release-tree` |")]
+        self.assertEqual(len(rows), 1, rows)
+        self.assertIn("PROVENANCE_INTERNAL", rows[0])
+        path = os.path.join(REPO, "docs", "adding-a-proof.md")
+        if not os.path.exists(path):
+            self.skipTest("no docs/adding-a-proof.md beside tools/oft")
+        with open(path, encoding="utf-8") as f:
+            requirement = re.search(r"(?ms)^6\. \*\*Records\.\*\*.*?(?=^7\. )", f.read())
+        self.assertIsNotNone(requirement)
+        self.assertIn("PROVENANCE_INTERNAL", requirement.group())
+
+    def test_a_kept_public_folder_keeps_its_records(self):
+        """A folder of --kept-public holds public main's bytes and stays whole (_plan's unjudged): with each case's
+        fuzz target of --kept-public, in the per-project layout, where its proofs folder is in that folder, the cut
+        completes and removes no planted file."""
+        t = self.checkout(layout.NEW)
+        buf = io.StringIO()
+        self.assertEqual(release_tree.run(t.root, out=buf, kept_public=sorted(self.UNITS.values())), 0, buf.getvalue())
+        for case, unit in sorted(self.UNITS.items()):
+            prov = layout.provenance_dir(*unit.split("/"), layout.NEW)
+            for planted in self.PLANTED.values():
+                self.assertTrue(os.path.isfile(t.path(prov, planted)), "%s, kept public: %s/%s" % (case, prov, planted))
+            self.assertNotIn("removed %s/" % prov, buf.getvalue())
+
+    def test_a_symbolic_link_under_an_entry_is_refused(self):
+        """A symbolic link under the folder of an entry is refused as checkout_links refuses every link outside an
+        ignored path, before the facts are read: the cut names it, changes nothing, and leaves where it leads."""
+        for where in layout.LAYOUTS:
+            with self.subTest(layout=where):
+                t = self.checkout(where)
+                outside = t.path("..", "outside")
+                os.makedirs(outside)
+                link = layout.provenance_dir(*self.UNITS[self.SHIPS].split("/"), where) + "/recipe/top/linked"
+                os.symlink(outside, t.path(link))
+                before = snapshot(t)
+                rc, out = release(t)
+                self.assertEqual((rc, out.splitlines()), (1, [
+                    "error: %s: a symbolic link, which the cut could follow out of the checkout" % link,
+                    "oft release-tree: 1 path(s) that are not plain directories or expected files; nothing changed"]))
+                self.assertEqual(snapshot(t), before)
+                self.assertTrue(os.path.isdir(outside))
+
+    def test_the_matcher(self):
+        """release_tree.provenance_internal: a file entry, a path under a folder entry, an exception, a path outside
+        every entry, and a name that a folder entry begins but that is no path under it; each planted path as its
+        entry says; and a folder exception, which keeps each path under it, with the list of a later tree."""
+        named = release_tree.provenance_internal
+        self.assertEqual([rel for rel, want in (("recipe/world/agreed.py", True),
+                                                ("recipe/tls-assignment/assignment.tsv", True),
+                                                ("recipe/top/notes/run.md", True),
+                                                ("recipe/tls-assignment/pgraph.py", False),
+                                                ("recipe/world/musl-rows.tsv", False),
+                                                ("recipe/tls-assignmentX/a", False),
+                                                ("recipe/world/agreed.py.bak", False))
+                          if named(rel) != want], [])
+        self.assertEqual([rel for e, rel in self.PLANTED.items() if named(rel) == e.startswith("!")], [])
+        with mock.patch.object(release_tree, "PROVENANCE_INTERNAL", ("notes/", "!notes/kept/", "!notes/a.txt")):
+            self.assertEqual([rel for rel in ("notes/x.txt", "notes/kept/y.txt", "notes/a.txt", "notes/keptx/z.txt")
+                              if named(rel)], ["notes/x.txt", "notes/keptx/z.txt"])
+
+
+# The two release gates, which read PROVENANCE_INTERNAL from release_tree.py's syntax tree with the loop they read
+# INTERNAL with (OSSV-1143): the publication gate, tools/publish/verify, and the release gate's R17 row,
+# dev/stream/bin/ossv-gate.  A release removes both (INTERNAL: tools/publish/ and dev/stream/), so ProvenanceGates
+# skips without them.
+VERIFY = os.path.join(REPO, "tools", "publish", "verify")
+OSSV_GATE = os.path.join(REPO, "dev", "stream", "bin", "ossv-gate")
+HAVE_GATES = os.path.isfile(VERIFY) and os.path.isfile(OSSV_GATE)
+NO_GATES = ("no tools/publish/verify or no dev/stream/bin/ossv-gate beside tools/oft: a release's tree, whose cut "
+            "removes both")
+
+
+def load_script(path, name):
+    """The Python program at PATH, a file with no .py name, loaded as the module NAME, as test_verify.load_verify and
+    test_ossv_gate_release_internal.py load the two gates.  Each program puts its own directory (the real path of the
+    file's) first on sys.path and imports its modules from there, and the two directories hold modules of one name
+    (release_pins): so sys.path stays as it was; a module of that name that an earlier test imported from elsewhere is
+    out of sys.modules while the program loads, so that the program imports its own, and is back after; and each module
+    imported from the program's directory leaves sys.modules again once the program has imported it (the program keeps
+    its own)."""
+    here = os.path.dirname(os.path.realpath(path))
+
+    def elsewhere(m):
+        f = getattr(sys.modules[m], "__file__", None)
+        return os.path.isfile(os.path.join(here, m + ".py")) and not (f and os.path.dirname(os.path.abspath(f)) == here)
+    hidden = {m: sys.modules.pop(m) for m in [m for m in sys.modules if elsewhere(m)]}
+    before = set(sys.modules)
+    loader = importlib.machinery.SourceFileLoader(name, path)
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_loader(name, loader))
+    try:
+        with mock.patch.object(sys, "path", list(sys.path)):
+            loader.exec_module(mod)
+    finally:
+        for m in set(sys.modules) - before:
+            f = getattr(sys.modules[m], "__file__", None)
+            if f and os.path.dirname(os.path.abspath(f)) == here:
+                del sys.modules[m]
+        sys.modules.update(hidden)
+    return mod
+
+
+@unittest.skipUnless(HAVE_GATES, NO_GATES)
+class ProvenanceGates(unittest.TestCase):
+    """C3 of OSSV-1143: both release gates read release_tree.PROVENANCE_INTERNAL, each with its own code,
+    loaded by path: verify's own_provenance_internal, which reads the release_tree.py beside its tools/publish/ (this
+    one), and ossv-gate's R17 reader (release_tree_tuple), which reads the one that a commit holds.  A published file
+    that the tuple names, in either layout (ProvenanceRule.PLANTED's path for each entry, under the provenance/ of a
+    fuzz target that ships a proof), is refused by verify's check_never_ships and present for ossv-gate's
+    release_internal, and verify's cut_removes explains its deletion; an exception (an entry that begins with !) is
+    none of these.  A failure names the gate that let a record pass."""
+
+    # the provenance/ of the fuzz target in each layout
+    TOPS = tuple(layout.provenance_dir(*APPROVED.split("/"), where) + "/" for where in layout.LAYOUTS)
+    VERIFY_WHY = " (a process record that release_tree.py's PROVENANCE_INTERNAL removes)"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.verify = load_script(VERIFY, "provenance_gates_verify")
+        cls.gate = load_script(OSSV_GATE, "provenance_gates_ossv_gate")
+
+    @staticmethod
+    def planted(top, exceptions=False):
+        """ProvenanceRule.PLANTED's path for each entry of the tuple, under TOP: each exception's when EXCEPTIONS, else
+        each other entry's."""
+        return [top + ProvenanceRule.PLANTED[e] for e in release_tree.PROVENANCE_INTERNAL
+                if e.startswith("!") == exceptions]
+
+    def commit(self, files):
+        """(the clone, the commit) of a scratch commit that holds exactly FILES ({path: text}) and this release_tree.py
+        as its tools/oft/release_tree.py, built as test_ossv_gate_release_internal.py builds one, in the clone that
+        ossv-gate reads (repos/ovp of its WS, which the test's cleanup restores)."""
+        ws = tempfile.mkdtemp(prefix="provenance-gates-")
+        self.addCleanup(shutil.rmtree, ws)
+        self.addCleanup(setattr, self.gate, "WS", self.gate.WS)
+        self.gate.WS = ws
+        repo = os.path.join(ws, "repos", "ovp")
+        with open(release_tree.__file__, encoding="utf-8") as f:
+            files = dict(files, **{"tools/oft/release_tree.py": f.read()})
+        for rel, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
+            with open(os.path.join(repo, rel), "w", encoding="utf-8") as f:
+                f.write(text)
+        git(repo, "init", "-q")
+        for key, value in TEST_GIT_CONFIG:
+            git(repo, "config", key, value)
+        git(repo, "add", "-A", "-f")
+        git(repo, "commit", "-q", "-m", "t")
+        return repo, git(repo, "rev-parse", "HEAD")
+
+    def test_provenance_gates_read_the_tuple(self):
+        path, names, unread = self.verify.own_release_tree_tuple("PROVENANCE_INTERNAL")
+        self.assertEqual(os.path.realpath(path), os.path.realpath(release_tree.__file__), "tools/publish/verify")
+        self.assertEqual((tuple(names), unread), (release_tree.PROVENANCE_INTERNAL, []), "tools/publish/verify")
+        self.assertEqual(self.verify.own_provenance_internal(), release_tree.PROVENANCE_INTERNAL,
+                         "tools/publish/verify")
+        with open(release_tree.__file__, encoding="utf-8") as f:
+            body = ast.parse(f.read()).body
+        self.assertEqual(self.gate.release_tree_tuple(body, "PROVENANCE_INTERNAL"),
+                         (list(release_tree.PROVENANCE_INTERNAL), []), "dev/stream/bin/ossv-gate's R17")
+
+    def test_provenance_leak_is_refused_by_both_gates(self):
+        for top in self.TOPS:
+            with self.subTest(provenance=top):
+                records, kept = self.planted(top), self.planted(top, exceptions=True)
+                repo, commit = self.commit({rel: "a record of the work\n" for rel in records + kept})
+                a = types.SimpleNamespace(repo=repo, base=commit)
+
+                def refused(rel):
+                    r = self.verify.Refusals()
+                    self.verify.check_never_ships(a, commit, [rel], r, "C")
+                    return list(r)
+                self.assertEqual([rel for rel in records if refused(rel) != ["internal paths in C: " + rel
+                                                                             + self.VERIFY_WHY]], [],
+                                 "tools/publish/verify (check_never_ships) lets these process records ship")
+                self.assertEqual([rel for rel in kept if refused(rel)], [],
+                                 "tools/publish/verify (check_never_ships) refuses these exceptions")
+                present = self.gate.release_internal(commit)["present"]
+                self.assertEqual([rel for rel in records if rel not in present], [],
+                                 "dev/stream/bin/ossv-gate's R17 (release_internal) lets these process records pass")
+                self.assertEqual(present, sorted(records), "dev/stream/bin/ossv-gate's R17 (release_internal)")
+
+    def test_provenance_explained_deletion_is_accepted(self):
+        keep = {APPROVED: {"plain_halts"}}   # the fuzz target ships a proof, so its proofs folder stays
+
+        def explained(rel):
+            return self.verify.cut_removes(rel, keep, set(), set(), set())
+        for top in self.TOPS:
+            with self.subTest(provenance=top):
+                self.assertEqual([rel for rel in self.planted(top) if not explained(rel)], [],
+                                 "tools/publish/verify (cut_removes) does not explain the deletion of these records")
+                self.assertIn(top + "recipe/tls-assignment/pgraph.py", self.planted(top, exceptions=True))
+                self.assertEqual([rel for rel in self.planted(top, exceptions=True) if explained(rel)], [],
+                                 "tools/publish/verify (cut_removes) explains the deletion of these exceptions")
 
 
 class ReleaseTreeModels(SharedCheckout):

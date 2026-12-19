@@ -15,7 +15,7 @@ import tempfile
 import unittest
 
 from oft import __main__ as cli
-from oft import elf, facts, keys, symbols
+from oft import binary_code, elf, facts, keys, symbols
 from oft.tests.helpers import HERE, tree
 
 ELF = os.path.join(HERE, "fixtures", "elf")
@@ -1398,6 +1398,221 @@ class SymbolFacts(unittest.TestCase):
             self.assertEqual([str(f) for f in t.lint() if FACT in str(f)],
                              ["paths %s: %d bytes, over the %d-byte cap" % (FACT, size, cap)])
             self.assertRaises(facts.BoundedFileError, symbols.load, t.path(FACT))
+
+
+LINE_FACT = "projects/zlib/checksum_fuzzer/lines/plain.tsv"
+
+
+class LineFacts(unittest.TestCase):
+    """`oft lines` writes the line fact of a build without UBSan (symbols.run_lines) from the unstripped twin, its
+    line table and the pinned stripped binary, for binary_code.py's tool check: the fixture two.* is a real
+    toolchain's link, so the fact it writes passes that check's structure against two.stripped's .eh_frame."""
+
+    def oft_lines(self, t, build="plain", unstripped=UNSTRIPPED, lines=None, copy=True, change=None):
+        """`oft lines` for the fixture as zlib/checksum_fuzzer's build, pinned to two.stripped, then change applied to
+        harness.yaml's builds, with source/two.c a copy of two.c (copy) and lines the text of its line table
+        (default: two.lines.txt): (exit status, what it printed)."""
+        y = t.yaml("projects/zlib/checksum_fuzzer/harness.yaml")
+        if build in y["builds"]:
+            y["builds"][build]["sha256"] = STRIPPED_SHA
+        if change is not None:
+            change(y["builds"])
+        t.put_yaml("projects/zlib/checksum_fuzzer/harness.yaml", y)
+        if copy:
+            shutil.copyfile(os.path.join(ELF, "two.c"), t.path("projects/zlib/checksum_fuzzer/source/two.c"))
+        path = LINES
+        if lines is not None:
+            path = t.path("two.lines.txt")
+            t.write("two.lines.txt", lines)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            rc = cli.main(["--root", t.root, "lines", "--unstripped", unstripped, "--stripped", STRIPPED,
+                           "--lines", path, "--harness", UNIT, "--build", build])
+        return rc, out.getvalue()
+
+    @staticmethod
+    def table():
+        with open(LINES) as f:
+            return f.read()
+
+    @staticmethod
+    def asan_twin():
+        """The bytes of two.unstripped with h, an alias of g at 0x11314, named __asan_handle_no_return: its string
+        table is copied to the end of the file with that name after it, the table's section header names the copy,
+        and h's entry of .symtab names the new name.  .text and every allocated section are as they were, so it is
+        still the twin of two.stripped."""
+        with open(UNSTRIPPED, "rb") as f:
+            data = bytearray(f.read())
+        shoff, = struct.unpack_from("<Q", data, 0x28)
+        shentsize, shnum = struct.unpack_from("<HH", data, 0x3a)
+        headers = [shoff + i * shentsize for i in range(shnum)]
+        symtab = next(h for h in headers if struct.unpack_from("<I", data, h + 4)[0] == 2)   # SHT_SYMTAB
+        strtab = headers[struct.unpack_from("<I", data, symtab + 0x28)[0]]                 # its sh_link
+        offset, size = struct.unpack_from("<QQ", data, strtab + 0x18)
+        names = bytes(data[offset:offset + size])
+        start, length = struct.unpack_from("<QQ", data, symtab + 0x18)
+        h = next(e for e in range(start, start + length, 24)
+                 if names[struct.unpack_from("<I", data, e)[0]:].startswith(b"h\0"))
+        struct.pack_into("<I", data, h, size)
+        struct.pack_into("<QQ", data, strtab + 0x18, len(data), size + len(binary_code.ASAN) + 1)
+        return bytes(data + names + binary_code.ASAN.encode() + b"\0")
+
+    def test_oft_lines_writes_the_fact_of_a_build(self):
+        """Its rows name source/two.c, whose md5 is the table's; its two sequences are two.stripped's two frame
+        records, and the tool check's structure accepts it."""
+        with tree(render=False) as t:
+            rc, said = self.oft_lines(t)
+            self.assertEqual(rc, 0, said)
+            self.assertIn("%s: 2 sequences, 21 rows; 0 sequence(s)" % LINE_FACT, said)   # 19 rows and 2 ends
+            fact = binary_code.parse(t.read(LINE_FACT))
+            self.assertEqual(fact.sha256, STRIPPED_SHA)
+            self.assertEqual({r.file for s in fact.sequences for r in s.rows}, {"source/two.c"})
+            with open(STRIPPED, "rb") as f:
+                text, frame = binary_code.read_elf(f.read())
+            records = binary_code.frame_records(frame.data, frame.address)
+            self.assertEqual([(s.rows[0].address, s.end) for s in fact.sequences], sorted(records))
+            binary_code.structure(fact, text, records, "plain")
+
+    def test_an_asan_fact_gives_the_address_of_asan_handle_no_return(self):
+        """An asan twin whose .symtab has __asan_handle_no_return (asan_twin: at 0x11314): line 2 of the fact it writes
+        gives that address, the rows are the plain fact's, and the tool check's structure accepts it as an asan fact."""
+        with tree(render=False) as t:
+            self.assertEqual(self.oft_lines(t)[0], 0)
+            plain = t.read(LINE_FACT).splitlines()
+            t.write("asan.unstripped", self.asan_twin(), "wb")
+            rc, said = self.oft_lines(t, build="asan", unstripped=t.path("asan.unstripped"))
+            self.assertEqual(rc, 0, said)
+            asan = LINE_FACT.replace("plain", "asan")
+            self.assertIn("%s: 2 sequences, 21 rows; 0 sequence(s)" % asan, said)
+            lines = t.read(asan).splitlines()
+            self.assertEqual(lines[1], "__asan_handle_no_return\t0x11314")
+            self.assertEqual([lines[0]] + lines[2:], plain)
+            fact = binary_code.parse(t.read(asan))
+            self.assertEqual(fact.asan, 0x11314)
+            with open(STRIPPED, "rb") as f:
+                text, frame = binary_code.read_elf(f.read())
+            binary_code.structure(fact, text, binary_code.frame_records(frame.data, frame.address), "asan")
+
+    def test_a_line_0_row_and_a_row_without_is_stmt_are_kept(self):
+        """Every row of a kept sequence is written: 0x112c0 is a row of two.c's line 0 with no is_stmt flag."""
+        with tree(render=False) as t:
+            self.assertEqual(self.oft_lines(t)[0], 0)
+            self.assertIn("0x112c0\tsource/two.c\t0\n", t.read(LINE_FACT))
+            self.assertIn("0x112e4\tsource/two.c\t16\n", t.read(LINE_FACT))   # no is_stmt
+
+    def test_a_row_of_another_file_inside_a_kept_sequence_is_kept_without_its_file(self):
+        """A row of an inlined header (file 1, whose md5 is no copy's) is written as - -, so the tool check sees where
+        the code of the fuzz target's own file stops."""
+        lines = self.table().replace(
+            "0x00000000000112c0      0      5      0   0", "0x00000000000112c0      7      5      1   0").replace(
+            "\nAddress", 'file_names[  1]:\n           name: "h.h"\n      dir_index: 0\n'
+                         "   md5_checksum: 0123456789abcdef0123456789abcdef\n\nAddress", 1)
+        with tree(render=False) as t:
+            rc, said = self.oft_lines(t, lines=lines)
+            self.assertEqual(rc, 0, said)
+            self.assertIn("0x112bc\tsource/two.c\t14\n0x112c0\t-\t-\n0x112cc\tsource/two.c\t15\n", t.read(LINE_FACT))
+
+    def test_own_files_are_matched_by_md5_not_by_name(self):
+        """An entry of another name with the copy's md5 is the fuzz target's own file; one of the copy's name with
+        another md5 is not, and a table with no own file is refused."""
+        renamed = self.table().replace('name: "two.c"', 'name: "other.c"')
+        other = self.table().replace("93e0f8a787e4b6055f838049ac829b39", "0123456789abcdef0123456789abcdef")
+        with tree(render=False) as t:
+            self.assertEqual(self.oft_lines(t, lines=renamed)[0], 0)
+            self.assertIn("\tsource/two.c\t", t.read(LINE_FACT))
+        with tree(render=False) as t:
+            rc, said = self.oft_lines(t, lines=other)
+            self.assertEqual(rc, 1)
+            self.assertIn("FAIL oft lines: the line table has no row of a file whose md5 is that of a copy", said)
+            self.assertFalse(os.path.exists(t.path(LINE_FACT)))
+
+    def test_a_twin_whose_text_differs_is_refused(self):
+        """The unstripped binary of another link (here two.unstripped with one byte of .text changed) is not the
+        stripped one's twin, so its line table is not the published binary's."""
+        with open(UNSTRIPPED, "rb") as f:
+            data = bytearray(f.read())
+        at = data.index(elf.Elf(UNSTRIPPED).text)
+        data[at] ^= 1
+        with tree(render=False) as t:
+            t.write("other.unstripped", bytes(data), "wb")
+            rc, said = self.oft_lines(t, unstripped=t.path("other.unstripped"))
+            self.assertEqual(rc, 1)
+            self.assertIn("is not the stripped twin of", said)
+            self.assertIn("their .text differs", said)
+            self.assertFalse(os.path.exists(t.path(LINE_FACT)))
+
+    def test_a_sequence_whose_code_the_linker_removed_is_left_out(self):
+        """A kept sequence whose every row is outside .text (at address 0, as for a function the linker dropped) is
+        left out and counted; one with a row outside .text and the others inside is kept, so the tool check's
+        structure refuses it and nothing is written."""
+        removed = ("0x0000000000000000     30      5      0   0             0       0  is_stmt\n"
+                   "0x0000000000000008     30      5      0   0             0       0  end_sequence\n")
+        lines = self.table().replace("0x00000000000112a8     12", removed + "0x00000000000112a8     12", 1)
+        with tree(render=False) as t:
+            rc, said = self.oft_lines(t, lines=lines)
+            self.assertEqual(rc, 0, said)
+            self.assertIn("2 sequences, 21 rows; 1 sequence(s) whose code is not in the binary left out", said)
+            self.assertNotIn("\n0x0\t", t.read(LINE_FACT))
+        partly = self.table().replace("0x00000000000112a8     12", "0x0000000000000000     11      5      0   0       "
+                                      "      0       0  is_stmt\n0x00000000000112a8     12", 1)
+        with tree(render=False) as t:
+            rc, said = self.oft_lines(t, lines=partly)
+            self.assertEqual(rc, 1)
+            self.assertIn("would not pass the tool check: a row at 0x0 is outside .text", said)
+
+    def test_what_it_refuses_writes_nothing(self):
+        """A build with UBSan, an asan twin with no __asan_handle_no_return, two copies of one md5, a build that
+        harness.yaml withholds or does not pin, and a stripped binary it does not pin are each refused, and the fact
+        of the build that was there (a stand-in) stays as it is."""
+        def withhold(builds):
+            builds["plain"]["withheld"] = "not-yet-published"
+
+        def unpin(builds):
+            del builds["plain"]["sha256"]
+
+        def other_pin(builds):
+            builds["plain"]["sha256"] = PLAIN_PIN
+
+        for build, twice, change, why in (("ubsan", False, None, "ubsan is a build with UBSan"),
+                                          ("asan", False, None, "has no __asan_handle_no_return in its .symtab"),
+                                          ("plain", True, None, "have one md5"),
+                                          ("plain", False, withhold, "publishes no build plain with a sha256"),
+                                          ("plain", False, unpin, "publishes no build plain with a sha256"),
+                                          ("plain", False, other_pin, "it is not the published binary")):
+            with self.subTest(build=build, why=why, change=change and change.__name__), tree(render=False) as t:
+                fact = LINE_FACT.replace("plain", build)
+                t.write(fact, "stand-in\n")
+                if twice:
+                    shutil.copyfile(os.path.join(ELF, "two.c"), t.path("projects/zlib/checksum_fuzzer/source/x.c"))
+                rc, said = self.oft_lines(t, build=build, change=change)
+                self.assertEqual(rc, 1, said)
+                self.assertIn(why, said)
+                self.assertEqual(t.read(fact), "stand-in\n")
+                self.assertFalse(os.path.exists(t.path(fact + ".new")))
+
+    def test_a_build_whose_deviation_says_ubsan_is_refused(self):
+        """oft lines writes a fact only for a build of facts.builds_without_ubsan: a plain build whose
+        deviation.sanitizer holds undefined has UBSan (the recipe gives -fsanitize-trap=all only with
+        -fsanitize=undefined), so it is refused, writes nothing, and leaves the fact that was there as it is; with
+        none there, the same build is written."""
+        for sanitizer, written in (("undefined", False), ("address+undefined", False), ("none", True)):
+            with self.subTest(sanitizer=sanitizer), tree(render=False) as t:
+                y = t.yaml("projects/zlib/checksum_fuzzer/harness.yaml")
+                y["deviation"] = {"sanitizer": dict.fromkeys(y["builds"], "none")}
+                y["deviation"]["sanitizer"]["plain"] = sanitizer
+                t.put_yaml("projects/zlib/checksum_fuzzer/harness.yaml", y)
+                t.write(LINE_FACT, "stand-in\n")
+                rc, said = self.oft_lines(t)
+                if written:
+                    self.assertEqual(rc, 0, said)
+                    self.assertNotEqual(t.read(LINE_FACT), "stand-in\n")
+                    continue
+                self.assertEqual(rc, 1, said)
+                self.assertIn("FAIL oft lines: projects/zlib/checksum_fuzzer/harness.yaml's deviation.sanitizer gives "
+                              "plain %s, so it is a build with UBSan, whose own checks branch to the same trap "
+                              "instructions: it has no line fact" % sanitizer, said)
+                self.assertEqual(t.read(LINE_FACT), "stand-in\n")
+                self.assertFalse(os.path.exists(t.path(LINE_FACT + ".new")))
 
 
 if __name__ == "__main__":

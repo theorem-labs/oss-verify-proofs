@@ -161,6 +161,10 @@ TABLE = [
     # a build's symbol fact, which `oft symbols` reads from its unstripped twin: symbols/<build>.tsv, for a build
     # harness.yaml publishes (lint, paths), of the binary it pins (lint, schema)
     ("facts", "projects/{project}/{harness}/symbols/*.tsv"),
+    # a build's line fact, which `oft lines` writes from its unstripped twin and line table, in a release pull request:
+    # lines/<build>.tsv, for a build without UBSan harness.yaml publishes (lint, paths), of the binary it pins (lint,
+    # schema); the statements part of `oft check` reads it, in the tool check of live: code (binary_code)
+    ("facts", "projects/{project}/{harness}/lines/*.tsv"),
     # a project's public patch text, which its patches entries name (facts.Project.patch_path), in each layout
     ("facts", "patches/{project}/*.patch"),
     ("facts", "projects/{project}/patches/*.patch"),

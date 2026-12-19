@@ -62,7 +62,7 @@ ELF = bytes([0x7F]) + b"ELF" + bytes([2, 1, 1])
 # modules, facts, layout, names, paths, rocq, unitmodel and urls, and the contracts that check_model_import imports, as
 # oft's own), and each line that the prefix makes longer, or whose call it moves, is wrapped or aligned again.  A copy
 # calls the copies of the other rewritten functions, with these departures, some of which change what a copy computes:
-# scan_shapes calls lint._shapes_in; scan_proof calls lint._sealed_parameters; scan_proof,
+# scan_shapes calls lint._shapes_in and lint._gh_aw_docker_host; scan_proof calls lint._sealed_parameters; scan_proof,
 # _file_commands and _lexer_doubts search lint._apart's text; _assumptions_outside_sections, _file_commands and
 # timeout_violations read lint's typed, bounded lead (lint._Lead), so the copy of _assumptions_outside_sections opens
 # no Section or Module after an attribute, a bullet, a brace, a goal selector or Export, where the base opened one;
@@ -133,7 +133,8 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
                                     no in internal_port_lines and lint._repository_value(variant, m)))):
                             continue
                     if r is lint.PRIVATE_HOST_NAME and (lint._ordinary_code_name(where, variant, m) or (
-                            variant is line and no in table_lines and lint._symbol_table_key(variant, m))):
+                            variant is line and (lint._gh_aw_docker_host(where, line, m)
+                                                 or no in table_lines and lint._symbol_table_key(variant, m)))):
                         continue
                     if m.group().lower() not in seen:
                         seen.add(m.group().lower())

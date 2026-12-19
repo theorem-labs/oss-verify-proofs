@@ -14,7 +14,10 @@
                    prints its assumptions: a unit with no such statement, a
                    Statements.v that lacks one, one that is an axiom (Axiom,
                    Parameter, Admitted), or an assumption outside
-                   toolchain/allowed-axioms.txt fails
+                   toolchain/allowed-axioms.txt fails; and, after the build,
+                   the tool check of each live: code check (binary_code.py):
+                   a check whose branch to a trap its line fact and the
+                   published binary of a build without UBSan do not show fails
   proofs           build the harness's proof library, lib/ in its proofs
                    folder (proofs/<p>/<h>/, or projects/<p>/<h>/proofs/ in
                    the per-project layout; layout.py), if it has one, with dune
@@ -123,7 +126,7 @@ import time
 
 import yaml
 
-from . import facts, fetch, layout, names, render, rules, schema, shapes, unitmodel, yamlio
+from . import binary_code, facts, fetch, layout, names, render, rules, schema, shapes, unitmodel, yamlio
 
 # VOID is not a verdict. Elsewhere 0, 1, 2, 124, 134, 137, 139, 141, 143 and 255 are in use;
 # 3 and 4 are the n6 pod's own "nothing was checked" codes, which it writes today.  The n6 pod and
@@ -688,6 +691,8 @@ def check_statements(root, h, allowed, work, out, rocqchk=False, compilation=Non
     rules_run = _log_rules(log, start)
     counted = "; %d rules run, %d under theories/" % (
         len(rules_run), sum(1 for r in rules_run if any(t.startswith("theories/") for t in r)))
+    # After the build, never before it: a refusal before anything compiled would make run() say NOT A VERDICT.
+    check_live_code(root, h, out)
     build = os.path.join(root, "_build", "default")
     check_defined(root, h, listed, build, work, allowed, compilation=compilation)
     if not rocqchk:
@@ -805,6 +810,22 @@ def own_dune_cache(work):
         yield {**os.environ, "DUNE_CACHE_ROOT": root}
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+def check_live_code(root, h, out):
+    """The tool check of each live: code check of h (binary_code.check_harness, which turns each build's Refused
+    into that build's verdicts): print its verdict for each build without UBSan, and fail when it refuses any, naming
+    each refused check and build with the refusal's own sentence.  A harness with no live: code check prints
+    nothing."""
+    verdicts = binary_code.check_harness(root, h.dir, h.data)
+    refused = []
+    for v in verdicts:
+        line = binary_code.verdict_line(h.data, v)
+        print("%s: live: code %s" % (h.dir, line), file=out)
+        if not v.accepted:
+            refused.append(line)
+    if refused:
+        raise CheckError("the tool check of live: code (binary_code.py) refuses %s" % "; ".join(refused))
 
 
 def check_defined(root, h, listed, build, work, allowed, compilation=None):

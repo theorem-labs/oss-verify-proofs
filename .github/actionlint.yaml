@@ -19,12 +19,16 @@ self-hosted-runner:
 # max so that no waiting run of their groups, and no waiting live release, cancels another, the export, import and
 # scan pair workflows set to max so that a run waits for the one before it and cancels none, enroll-push.yml sets
 # to max so that one branch's runs run one at a time, in the order they began to wait, and no newer run cancels a
-# waiting one, whose push's decision would be lost, and review.yml sets to max in the write group of an item.
+# waiting one, whose push's decision would be lost, and review.lock.yml, which gh-aw compiles from review.md, sets to
+# max in the group of a head or an item and in the group of its conclusion job.
 # And cache-mode, at the top of a workflow and in a job (GitHub changelog, 2026-09-10, "Control GitHub Actions cache
-# access with cache-mode"), which several workflows set to keep a job from reading or writing the cache. Both are
-# ignored in every workflow file, .yml and .yaml, so that a workflow that sets one of them next needs no entry here.
+# access with cache-mode"), which several workflows set to keep a job from reading or writing the cache. And the job
+# context's workflow_ref and workflow_sha (docs.github.com, "Contexts reference", job context), which review.lock.yml
+# reads as gh-aw v1.4.8 compiles it. Each is ignored in every workflow file, .yml and .yaml, so that a workflow that
+# uses one of them next needs no entry here.
 paths:
   .github/workflows/*.{yml,yaml}:
     ignore:
       - 'unexpected key "cache-mode" for "(workflow|job)" section'
       - 'unexpected key "queue" for "concurrency" section'
+      - 'property "workflow_(ref|sha)" is not defined in object type \{check_run_id: number;'

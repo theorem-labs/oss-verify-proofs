@@ -64,9 +64,9 @@ JOBS = {
     "statements": (POOL, {"contents": "read", "id-token": "write"}),
     "report": ("ubuntu-24.04", {"contents": "read", "actions": "read"}),
 }
-# The route at the merge commit of agent-infra#7248, whose action.yml takes no cost input (read 2026-11-27); every
-# other action is pinned at the commit that these workflows pin it at
-ROUTE_PIN = "1ee83661b04f6f8bb8814047eadadbeac1861a7d"
+# The route at a commit of agent-infra's main whose action.yml takes no cost input; every other action is pinned at
+# the commit that these workflows pin it at
+ROUTE_PIN = "8dd8ead28bbe3b5ac6be4830719c3d90bc8459ca"
 PINNED_BY = ("verdicts.yml", "images.yml")
 # The route's inputs that each call takes from its leg, by the leg's field
 LEG_FIELDS = {"command": "command", "cpu": "cpu", "memory": "memory", "ephemeral-storage": "disk",
@@ -365,16 +365,20 @@ class RocqDevWorkflowTest(unittest.TestCase):
     # ------------------------------------------------------------------------------ T-wf-1, T-wf-10, T-wf-11: when
 
     def test_triggers_are_one_weekly_schedule_dispatch_and_the_rehearsal(self):
-        """T-wf-1 (D19): one schedule, a run by hand with no inputs, and a pull request that changes the workflow or
-        the dev driver, on the four actions that bring a head; no push and no pull_request_target, so no merge and
-        no fork's pull request starts it."""
+        """T-wf-1 (D19): one schedule, a run by hand whose one input is request_id (an optional string, empty unless
+        given, which only titles the run), and a pull request that changes the workflow or the dev driver, on the four
+        actions that bring a head; no push and no pull_request_target, so no merge and no fork's pull request starts
+        it."""
         triggers = self.triggers()
         self.assertEqual(sorted(triggers), ["pull_request", "schedule", "workflow_dispatch"])
         self.assertNotIn("push", triggers)
         self.assertNotIn("pull_request_target", triggers)
         self.assertEqual(triggers["schedule"], [{"cron": CRON}])
-        self.assertEqual(((triggers["workflow_dispatch"] or {}).get("inputs") or {}), {})
-        self.assertEqual(sorted(triggers["workflow_dispatch"] or {}), [])
+        by_hand = triggers["workflow_dispatch"] or {}
+        self.assertEqual(sorted(by_hand), ["inputs"])
+        inputs = by_hand["inputs"] or {}
+        self.assertEqual(sorted(inputs), ["request_id"])
+        self.assertEqual([inputs["request_id"].get(k) for k in ("type", "required", "default")], ["string", False, ""])
         rehearsal = triggers["pull_request"] or {}
         self.assertEqual(sorted(rehearsal), ["paths", "types"])
         self.assertEqual(sorted(rehearsal["types"]), sorted(TYPES))
@@ -713,7 +717,7 @@ class RocqDevWorkflowTest(unittest.TestCase):
 
     def test_every_action_is_pinned_and_every_runner_is_named(self):
         """T-wf-7 (rule 7): each action at the full commit that verdicts.yml and images.yml pin it at, as their own
-        `uses:` give it (the route at `ROUTE_PIN`, the merge commit of agent-infra#7248, which `verdicts.yml` pins
+        `uses:` give it (the route at `ROUTE_PIN`, a commit of agent-infra's main that `verdicts.yml` pins
         too), and no other action; each job on the runner of the plan's table, named by its OS version or the pool's
         label, never a `latest`."""
         pins = {ROUTE: {ROUTE_PIN}}

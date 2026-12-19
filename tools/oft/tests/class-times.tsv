@@ -30,10 +30,11 @@
 # 807.9 s row no longer holds since #4256 moved every rehearsal out of it, 3.5 s; and the two classes that
 # merge adds for #2869's rehearsals, which no runner's log times, PrStepsPlanOnlyTest 24.2 s and
 # PrStepsOldLayoutTest 18.4 s.
+# The rows of the classes of the old review's two test modules, which Dispatch issue OSSV-612 deletes with the public
+# repository's old review workflow, are dropped (2026-12-10).
 oft.tests.test_keys.Plan	151.1
 oft.tests.test_fetch_check.Check	125.3
 oft.tests.test_workflow_verdicts.ReleaseWindowTest	63.6
-oft.tests.test_screen.ScreenTest	62.3
 oft.tests.test_workflow_verdicts.QueueVmEvidenceTest	53.3
 oft.tests.test_held_content.PrivateErrors	57.7
 oft.tests.test_workflow_verdicts.RekeyGuardTest	49.2
@@ -217,11 +218,9 @@ oft.tests.test_lint.InstanceFile	2.8
 oft.tests.test_lint.StatementInstance	2.8
 oft.tests.test_parallel.Legs	2.8
 oft.tests.test_release_tree.WrittenHere	2.8
-oft.tests.test_review.RescreenJobTest	2.8
 oft.tests.test_workflow_verdicts.ImagesProofsOfFalseTest	2.8
 oft.tests.test_lint.ReadFromRelocated	2.7
 oft.tests.test_held_content.HeldContentFetches	2.6
-oft.tests.test_review.CommentStepTest	2.6
 oft.tests.test_lint.SharedFiles	2.5
 oft.tests.test_oss_verify.GoTargets	2.5
 oft.tests.test_oss_verify.ProjectsOwnTargets	2.5
@@ -231,7 +230,6 @@ oft.tests.test_workflow_verdicts.StatementsCommittedTest	2.5
 oft.tests.test_generate.HeldAndExitWitness	2.4
 oft.tests.test_lint.LintOnlyHand	2.4
 oft.tests.test_release_tree.EnrollmentEntry	2.4
-oft.tests.test_review.RescreenTrustTest	2.4
 oft.tests.test_findings.PatchEntries	2.3
 oft.tests.test_parallel.EnrollPublishLegs	2.3
 oft.tests.test_fetch_check.Listing	2.2
@@ -261,14 +259,12 @@ oft.tests.test_generate.ExcludedScenariosAndDebugBuild	1.8
 oft.tests.test_lint.Memory	1.8
 oft.tests.test_lint.Uninstrumented	1.8
 oft.tests.test_records.PortRecords	1.8
-oft.tests.test_review.HoldTest	1.8
 oft.tests.test_facts_review_gate.GateTest	1.7
 oft.tests.test_held_content.PrivateDemonstration	1.7
 oft.tests.test_ledger.Anchors	1.7
 oft.tests.test_prove_workflow.PostsStep	1.7
 oft.tests.test_prove_workflow.Shape	1.7
 oft.tests.test_public_guards.StatementFreeze	1.7
-oft.tests.test_review.CapTest	1.7
 oft.tests.test_workflow_verdicts.PlanRunsNoChangeCodeTest	1.7
 oft.tests.test_workflow_verdicts.PublicRowsJobTest	1.7
 oft.tests.test_check_logs.CheckLogs	1.6
@@ -313,7 +309,6 @@ oft.tests.test_generate.SharedFiles	1.3
 oft.tests.test_generate.SymbolsModule	1.3
 oft.tests.test_lint.ScheduledProofCheck	1.3
 oft.tests.test_oss_verify.PortBuiltRecipe	1.3
-oft.tests.test_review.LimitTest	1.3
 oft.tests.test_workflow_verdicts.FetchDraftsTagTest	1.3
 oft.tests.test_workflow_verdicts.ImagesCompareTest	1.3
 oft.tests.test_workflow_verdicts.PublicPushTest	1.3
@@ -354,7 +349,6 @@ oft.tests.test_lint.FactsPool	1.1
 oft.tests.test_lint.FreeText	1.1
 oft.tests.test_lint.TestsJobCheckout	1.1
 oft.tests.test_release_tree.ToolsProblems	1.1
-oft.tests.test_review.TrustTest	1.1
 oft.tests.test_shellcheck_cache.Rehearsal	1.1
 oft.tests.test_stale_base.CannotTell	1.1
 oft.tests.test_symbols.RealLoadedTailCalls	1.1
@@ -383,7 +377,6 @@ oft.tests.test_lint.ThirdPartyTable	1.0
 oft.tests.test_nsrename.ToolFiles	1.0
 oft.tests.test_parallel.Runner	1.0
 oft.tests.test_prove.WithSymbolFacts	1.0
-oft.tests.test_review.TakeTest	1.0
 oft.tests.test_stale_base.BaseMovingWhileTheStepRuns	1.0
 oft.tests.test_symbols.Symbols	1.0
 oft.tests.test_check_store.OneCacheModePerTree	0.9
@@ -416,8 +409,6 @@ oft.tests.test_held_content.GuardSelfTests	0.8
 oft.tests.test_hold.Hold	0.8
 oft.tests.test_lps_impact.Flags	0.8
 oft.tests.test_proof_index.ProofIndexLayouts	0.8
-oft.tests.test_review.BunTest	0.8
-oft.tests.test_review.ImportsWithoutTheWorkflow	0.8
 oft.tests.test_shellcheck_cache.PipWheels	0.8
 oft.tests.test_stale_base.TheRule	0.8
 oft.tests.test_symbols.LoadedTailCalls	0.8
@@ -432,8 +423,6 @@ oft.tests.test_layout.Rows	0.7
 oft.tests.test_nsrename.LZ	0.7
 oft.tests.test_nsrename.Text	0.7
 oft.tests.test_proof_index.ProofIndex	0.7
-oft.tests.test_review.CommentsTest	0.7
-oft.tests.test_review.DirsTest	0.7
 oft.tests.test_stale_base.BaseHasNotMoved	0.7
 oft.tests.test_statement_twins.Rendering	0.7
 oft.tests.test_symbols.JumpTableWords	0.7
@@ -463,8 +452,6 @@ oft.tests.test_pack.SweepTimes	0.6
 oft.tests.test_release_tree.CutHandlerRows	0.6
 oft.tests.test_release_tree.CutLineEdits	0.6
 oft.tests.test_release_tree.StripInternalBlocks	0.6
-oft.tests.test_review.ReachTest	0.6
-oft.tests.test_review.RouteTest	0.6
 oft.tests.test_statement_twins.Fingerprints	0.6
 oft.tests.test_symbols.SymbolsModule	0.6
 oft.tests.test_classifier_images.Names	0.5
@@ -478,8 +465,6 @@ oft.tests.test_lps_impact.Rows	0.5
 oft.tests.test_pack.Cpus	0.5
 oft.tests.test_pack.Shards	0.5
 oft.tests.test_pack.Table	0.5
-oft.tests.test_review.HoldingsTest	0.5
-oft.tests.test_review.PostLabelTest	0.5
 oft.tests.test_statement_twins.Names	0.5
 oft.tests.test_check_jobs.Jobs	0.4
 oft.tests.test_deviation.Scans	0.4

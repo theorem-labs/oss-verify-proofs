@@ -16,18 +16,19 @@ import tempfile
 import time
 import types
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 from oft import (check, facts, generate, keys, layout, names, pack, paths, plan, port, release_tree, rules,
-                 unitmodel, unitpaths, yamlio)
+                 rocq, unitmodel, unitpaths, yamlio)
 from oft.tests.helpers import (A_CHECKER, B_CHECKER, B_COMMIT, DFLT, NEW_NAMESPACE, NEW_OPAM_STEM, OWN, OWN_YAML,
                                PUB_YAML, REPO, SIB, SIB_YAML, Tree, TreeCopy, add_findings, build_record,
                                bytecode_alias, bytecode_env, check_of_record_readers, gh_text, gh_truthy, gh_value,
                                name_harness_model, pub_fixture, ready_for_copies, rename_namespace, silent_git_origin,
                                tree, with_scripts)
 from oft.tests.test_facts_review_gate import evaluate
-from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, make_release, name_own_model, withdraw_every_statement,
-                                        withhold_checksum_fuzzer)
+from oft.tests.test_fetch_check import (HAVE_ZSTD, OWN_CHECKER, Tools, live_code_unit, make_release, name_own_model,
+                                        withdraw_every_statement, withhold_checksum_fuzzer)
 from oft.tests.test_layout import old_layout_tree
 
 GIT = ["git", "-c", "user.name=oft-tests", "-c", "user.email=oft-tests" + "@" + "example.invalid",
@@ -391,10 +392,12 @@ class Keys(PreparedTrees, unittest.TestCase):
         equals one of this one: 2 for the first step of the layout move (a component is the entries of a folder and
         the attributes of its files by their paths in it), 3 for the dune files of the build path (the lead's ruling
         of 2026-10-30), 4 for the licence evidence a proofs component leaves out (the lead's ruling of
-        2026-11-05, unitpaths.PROOFS_DROP)."""
+        2026-11-05, unitpaths.PROOFS_DROP), 5 for the index of the record's evidence directory, which no check opens,
+        which a licence-only change rewrites where a script writes it, and which that drop now names too, 6 for a
+        Statements.v keyed by its Rocq code (OSSV-537, R10)."""
         with self.repo_copy() as (t, head):
             got = keys.keys(t.root, keys.wanted(facts.load(t.root)), head, head, head)
-            self.assertEqual({c["version"] for _k, c in got.values()}, {"4"})
+            self.assertEqual({c["version"] for _k, c in got.values()}, {"6"})
 
     def test_a_component_reads_only_a_path_its_commit_s_listing_covers(self):
         """Attributes lists some paths of a commit once and serves every component from that listing: a path
@@ -917,12 +920,239 @@ class KeysHandWrittenDune(PreparedTrees, unittest.TestCase):
                         all_keys(t, commit(t))
 
 
+class StatementCode(PreparedTrees, unittest.TestCase):
+    @staticmethod
+    def byte_cases():
+        clean = b"Definition x := 0.\n"
+        return [
+            ("quotation", clean + b":{{ x }}\n", clean),
+            ("comment open at the end", clean + b"(* unfinished", clean),
+            ("string open at the end", clean + b'"unfinished', clean),
+            ("NUL", clean + b"(* \0 *)\n", clean),
+            ("carriage return", clean + b"(* \r *)\n", clean),
+            ("not UTF-8", clean + b"\xff\n", clean),
+            ("over facts.MAX_BYTES", b"(*" + b"x" * (facts.MAX_BYTES - 4) + b"*)\n",
+             b"(*" + b"x" * (facts.MAX_BYTES - 5) + b"*)\n"),
+            ("imeout outside comments", clean + b"Timeout 5 exact I.\n", clean),
+            ("imeout outside comments", clean + b"Set Default Timeout 5.\n", clean),
+            ("imeout outside comments", clean + b"Control.timeout 5.\n", clean),
+            ("imeout outside comments", clean + b"timeoutf 5.\n", clean),
+            ("imeout outside comments", clean + b'Definition s := "Timeout 5".\n', clean),
+        ]
+
+    def compare(self, before, after, moves, rel=None):
+        with self.repo_copy() as (t, _first):
+            rel = rel or "projects/%s/Statements.v" % UNIT
+            wanted = keys.wanted(facts.load(t.root))
+            t.write(".gitattributes", "* -text\n")
+            t.write(rel, before, "wb")
+            first = commit(t)
+            a = keys.keys(t.root, wanted, first, first, first)
+            t.write(rel, after, "wb")
+            second = commit(t)
+            b = keys.keys(t.root, wanted, second, second, first)
+            self.assertEqual(changed(a, b), [(UNIT, "build"), (UNIT, "findings")] if moves else [])
+            return a, b
+
+    def test_a_comment_only_change_moves_no_key(self):
+        self.compare(b"Definition x := 0. (* one *)\n", b"Definition x := 0. (* two *)\n", False)
+
+    def test_a_layout_only_change_moves_no_key(self):
+        self.compare(b"Definition x := 0.\n", b"\n\n  Definition  x :=\n  0.\n", False)
+
+    def test_a_code_change_moves_every_part_of_its_unit_alone(self):
+        self.compare(b"Definition x := 0.\n", b"Definition x := 0.\nDefinition y := 1.\n", True)
+
+    def test_a_comment_glued_to_a_token_stays_code(self):
+        self.compare(b"a(*b*)\n", b"a(*c*)\n", True)
+
+    def test_a_comment_marker_in_a_string_literal_stays_code(self):
+        self.compare(b'Definition s := "(* x *)".\n', b'Definition s := "(* y *)".\n', True)
+
+    def test_each_byte_read_shape_keeps_the_bytes(self):
+        for i, (shape, data, clean) in enumerate(self.byte_cases()):
+            with self.subTest(shape=shape, row=i):
+                self.assertEqual(keys.byte_read_shape(data), shape)
+                self.assertIsNone(keys.byte_read_shape(clean))
+                self.compare(b"(* one *)\n" + data, b"(* two *)\n" + data, True)
+
+    def test_the_byte_read_shapes_have_exactly_the_cases_of_the_rule(self):
+        self.assertEqual({name for name, _test in keys.BYTE_READ_SHAPES},
+                         {name for name, _data, _clean in self.byte_cases()})
+
+    def test_imeout_inside_a_comment_alone_keeps_the_code_read(self):
+        self.compare(b"Definition x := 0. (* Timeout 5 *)\n",
+                     b"Definition x := 0. (* Timeout 10 *)\n", False)
+
+    def test_the_rule_reads_only_the_unit_s_own_statements_v(self):
+        for rel in ("projects/%s/Distribution.v" % UNIT, "projects/%s/sub/Statements.v" % UNIT):
+            with self.subTest(rel=rel):
+                self.compare(b"Definition x := 0. (* one *)\n", b"Definition x := 0. (* two *)\n", True, rel)
+
+    def test_a_real_statement_s_re_render_moves_no_key(self):
+        folder = os.path.join(os.path.dirname(__file__), "fixtures", "statement-code")
+        for name in ("zlib-checksum_fuzzer", "rust-example"):
+            with self.subTest(unit=name):
+                data = []
+                for cut in ("before", "after"):
+                    with open(os.path.join(folder, "%s-%s.v" % (name, cut)), "rb") as f:
+                        data.append(f.read())
+                self.assertNotEqual(keys.blob_id(data[0], "0" * 40), keys.blob_id(data[1], "0" * 40))
+                self.assertEqual(rocq.code(data[0].decode()), rocq.code(data[1].decode()))
+                a, b = self.compare(*data, False)
+                self.assertEqual(a[(UNIT, "build")][1]["harness"], b[(UNIT, "build")][1]["harness"])
+
+    def test_only_regular_statement_entries_are_read_as_code_and_git_ids_stay_in_the_listing(self):
+        with self.repo_copy() as (t, _base):
+            rel = "projects/%s/Statements.v" % UNIT
+            wanted = keys.wanted(facts.load(t.root))
+            t.write(rel, "Definition x := 0. (* one *)\n")
+            os.chmod(t.path(rel), 0o755)
+            first = commit(t)
+            attrs = keys.Attributes(t.root, first, ("projects",))
+            self.assertEqual(attrs.repo, t.root)
+            entry = attrs.entry[rel]
+            self.assertEqual(entry, "100755 blob " + git(t, "rev-parse", "%s:%s" % (first, rel)))
+            self.assertEqual(keys.statement_ids(attrs, ("projects/%s" % UNIT,)),
+                             {rel: "code:" + hashlib.sha256(b"Definition x := 0.").hexdigest()})
+            self.assertEqual(attrs.entry[rel], entry)
+            before = keys.keys(t.root, wanted, first, first, first)
+            t.write(rel, "Definition x := 0. (* two *)\n")
+            second = commit(t)
+            self.assertEqual(keys.keys(t.root, wanted, second, second, first), before)
+            os.chmod(t.path(rel), 0o644)
+            third = commit(t)
+            self.assertEqual(changed(before, keys.keys(t.root, wanted, third, third, first)),
+                             [(UNIT, "build"), (UNIT, "findings")])
+            os.remove(t.path(rel))
+            os.symlink("(* one *)", t.path(rel))
+            first = commit(t)
+            before = keys.keys(t.root, wanted, first, first, first)
+            os.remove(t.path(rel))
+            os.symlink("(* two *)", t.path(rel))
+            second = commit(t)
+            self.assertEqual(changed(before, keys.keys(t.root, wanted, second, second, first)),
+                             [(UNIT, "build"), (UNIT, "findings")])
+
+    def test_imeout_covers_every_wall_clock_form(self):
+        from oft import lint
+        samples = [data.decode() for name, data, _clean in self.byte_cases() if name == "imeout outside comments"]
+        patterns = (*lint.WALL_CLOCK, lint.TIMEOUT_COMMAND)
+        for pattern in patterns:
+            matched = [text for text in samples if pattern.search(text)]
+            self.assertTrue(matched, pattern.pattern)
+            for text in matched:
+                self.assertIn("imeout", pattern.search(text).group(), pattern.pattern)
+
+    @contextlib.contextmanager
+    def partial(self, origin="origin"):
+        with self.repo_copy() as (source, base), tempfile.TemporaryDirectory() as d:
+            wanted = keys.wanted(facts.load(source.root))
+            expected = keys.keys(source.root, wanted, base, base, base)
+            oids = []
+            for unit in sorted({u for u, _p in wanted}):
+                rel = "projects/%s/Statements.v" % unit
+                oids.append(git(source, "rev-parse", "%s:%s" % (base, rel)))
+                source.write(rel, source.read(rel) + "(* head of %s *)\n" % unit)
+            head = commit(source)
+            git(source, "config", "uploadpack.allowFilter", "true")
+            git(source, "config", "uploadpack.allowAnySHA1InWant", "true")
+            clone = SimpleNamespace(root=os.path.join(d, "clone"))
+            done = subprocess.run(GIT + ["clone", "-q", "--depth=1", "--filter=blob:none", "--origin", origin,
+                                         "file://" + source.root, clone.root], env=GIT_ENV, capture_output=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            git(clone, "fetch", "-q", "--no-tags", "--depth=1", origin, base)
+            inventory = git(clone, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)").splitlines()
+            self.assertEqual(set(oids) & set(inventory), set())
+            self.assertEqual(len(set(oids)), 3)
+            trace = os.path.join(d, "trace")
+            yield clone, base, head, wanted, expected, sorted(oids), trace
+
+    def traced(self, clone, base, wanted, trace):
+        with mock.patch.dict(os.environ, GIT_TRACE=trace):
+            return keys.keys(clone.root, wanted, base, base, base)
+
+    def trace_counts(self, trace):
+        with open(trace) as f:
+            text = f.read()
+        return (text.count("built-in: git cat-file --batch-all-objects"),
+                len(re.findall(r"built-in: git fetch ", text)))
+
+    def test_a_blobless_clone_fetches_the_missing_statements_in_batches(self):
+        for batch, fetches in ((1000, 1), (2, 2)):
+            with self.subTest(batch=batch), self.partial() as (clone, base, _head, wanted, expected, _oids, trace):
+                with mock.patch.object(keys, "FETCH_BATCH", batch):
+                    self.assertEqual(self.traced(clone, base, wanted, trace), expected)
+                self.assertEqual(self.trace_counts(trace), (2, fetches))
+                os.remove(trace)
+                self.assertEqual(self.traced(clone, base, wanted, trace), expected)
+                self.assertEqual(self.trace_counts(trace), (1, 0))
+
+    def test_a_full_clone_lists_no_inventory_and_fetches_nothing(self):
+        with self.repo_copy() as (t, base), tempfile.TemporaryDirectory() as d:
+            wanted = keys.wanted(facts.load(t.root))
+            expected = keys.keys(t.root, wanted, base, base, base)
+            trace = os.path.join(d, "trace")
+            self.assertEqual(self.traced(t, base, wanted, trace), expected)
+            self.assertEqual(self.trace_counts(trace), (0, 0))
+
+    def test_a_missing_blob_comes_from_the_inventory_not_from_a_failed_read(self):
+        with self.partial() as (clone, base, _head, wanted, expected, _oids, trace):
+            folder = os.path.dirname(trace)
+            stand_in = os.path.join(folder, "git")
+            real = shutil.which("git")
+            with open(stand_in, "w") as f:
+                f.write("#!%s\n" % sys.executable +
+                        "import os, subprocess, sys\n"
+                        "args = sys.argv[1:]\n"
+                        "if 'cat-file' in args and '--batch-all-objects' not in args and "
+                        "any(a.startswith('--batch-check') for a in args):\n"
+                        "    done = subprocess.run([%r, *args], input=sys.stdin.buffer.read(),\n" % real +
+                        "                          capture_output=True, env=dict(os.environ, GIT_NO_LAZY_FETCH='1'))\n"
+                        "    missing = [l for l in done.stdout.splitlines() if l.endswith(b' missing')]\n"
+                        "    if missing:\n"
+                        "        print('fatal: could not fetch ' + missing[0].decode() + "
+                        "' from promisor remote', file=sys.stderr)\n"
+                        "        sys.exit(128)\n"
+                        "    sys.stdout.buffer.write(done.stdout)\n"
+                        "    sys.stderr.buffer.write(done.stderr)\n"
+                        "    sys.exit(done.returncode)\n"
+                        "os.execv(%r, [%r, *args])\n" % (real, real))
+            os.chmod(stand_in, 0o755)
+            with mock.patch.dict(os.environ, PATH=folder + os.pathsep + os.environ["PATH"]):
+                self.assertEqual(self.traced(clone, base, wanted, trace), expected)
+            self.assertEqual(self.trace_counts(trace), (2, 1))
+
+    def test_an_unreachable_promisor_raises_no_key_naming_the_blobs(self):
+        with self.partial() as (clone, base, _head, wanted, _expected, oids, trace):
+            git(clone, "remote", "set-url", "origin", "file://" + os.path.join(os.path.dirname(trace), "removed"))
+            with self.assertRaisesRegex(keys.NoKey, r"^3 Statements.v blobs still missing after fetch from origin: %s"
+                                        % oids[0]):
+                self.traced(clone, base, wanted, trace)
+            self.assertEqual(self.trace_counts(trace), (2, 1))
+
+    def test_the_promisor_remote_is_found_as_the_fetch_step_finds_it(self):
+        with self.partial("upstream") as (clone, base, _head, wanted, expected, _oids, trace):
+            self.assertEqual(self.traced(clone, base, wanted, trace), expected)
+            self.assertEqual(self.trace_counts(trace), (2, 1))
+            with open(trace) as f:
+                self.assertRegex(f.read(), r"built-in: git fetch [^\n]*--stdin upstream")
+            self.assertEqual(keys.promisor_remote(clone.root), "upstream")
+            git(clone, "config", "remote.origin.promisor", "true")
+            self.assertEqual(keys.promisor_remote(clone.root), "origin")
+            git(clone, "config", "--unset", "remote.origin.promisor")
+            git(clone, "config", "remote.upstream.promisor", "false")
+            git(clone, "config", "extensions.partialClone", "upstream")
+            self.assertEqual(keys.promisor_remote(clone.root), "upstream")
+
+
 class View(unittest.TestCase):
     """check-units.sh checks each part in a view of the paths that unitpaths.view gives: a change to a file of the view
-    changes the part's key, and a change to any other file of the tree does not, so the view holds what the key holds,
-    and one file more: the barrier dune of a per-project proofs or counterexamples folder, which the folder's own
-    component leaves out (lint holds it to its rendering by the checker, whose id is in every key) and the unit's
-    build key holds as a file of its build path (keys._dune_path), since a build reads it."""
+    changes the part's key, except for Statements.v's comments and layout outside its byte-read shapes (R10), and a
+    change to any other file of the tree does not.  The view also holds the barrier dune of a per-project proofs or
+    counterexamples folder, which the folder's own component leaves out (lint holds it to its rendering by the checker,
+    whose id is in every key) and the unit's build key holds as a file of its build path (keys._dune_path), since a
+    build reads it."""
 
     def test_a_file_changes_the_key_of_each_part_whose_view_holds_it_and_of_no_other(self):
         """Each file of the tree, with a sibling at its own model (OSSV-775): zlib/api-driver's harness.yaml names
@@ -947,14 +1177,22 @@ class View(unittest.TestCase):
                             | {fs[0] for fs in under.values() if fs})
             self.assertGreater(len(sample), 20)
             self.assertIn(SIB_YAML, sample)
+            self.assertTrue({"projects/%s/Statements.v" % u for u, _p in views} <= set(sample))
             for f in sample:
                 with self.subTest(file=f):
                     with open(t.path(f), "ab") as fh:
                         fh.write(b"\n")
                     after = all_keys(t, commit(t))
                     holds = sorted(up for up, v in views.items() if any(f == p or f.startswith(p + "/") for p in v))
-                    self.assertEqual(changed(before, after), holds)
+                    statement = any(f == "projects/%s/Statements.v" % u for u, _p in views)
+                    self.assertEqual(changed(before, after), [] if statement else holds)
                     before = after
+                    if statement:
+                        with open(t.path(f), "a") as fh:
+                            fh.write("Definition key_probe := 0.\n")
+                        after = all_keys(t, commit(t))
+                        self.assertEqual(changed(before, after), holds)
+                        before = after
             zlib = [up for up in views if up[0].startswith("zlib/")]
             self.assertTrue(all(SIB_YAML in views[up] for up in zlib))
             copies = {up: unitpaths.siblings(t.root, up[0]) for up in zlib}
@@ -1225,12 +1463,17 @@ class AnotherModel(unittest.TestCase):
 
 
 class ProofsDrop(unittest.TestCase):
-    """Two parts of a unit's build record are in no key and in no view, in either layout
-    (unitpaths.PROOFS_DROP): its prose, provenance/PROVENANCE.md, and its licence evidence,
-    provenance/evidence/licence/.  The OSS Verify lead ruled on 2026-11-05, widened the same day, that a change to
-    either -- which no rule a check runs and no build opens -- does not take a unit's check of record away.
+    """Three parts of a unit's build record are in no key and in no view, in either layout
+    (unitpaths.PROOFS_DROP): its prose, provenance/PROVENANCE.md; its licence evidence,
+    provenance/evidence/licence/; and the index of its evidence directory,
+    provenance/evidence/MANIFEST and MANIFEST.md.  The OSS Verify lead ruled on 2026-11-05, widened the same day,
+    that a change to the prose or the licence evidence -- which no rule a check runs and no build opens -- does not
+    take a unit's check of record away.  No rule a check runs and no build opens the index either, and it goes with
+    the licence evidence it indexes: where mk_top_manifest.py writes it, from every file of evidence/ and the sha256
+    of each, a licence-only change rewrites it, so keeping it keyed would move the build key anyway and defeat the
+    drop.  An index a person wrote is left out by its path all the same.
     Everything else under provenance/ is still keyed: the record itself, PROVENANCE.yaml, which the rules read, and
-    its recipe/, port/, LICENSES/ and the rest of its evidence/."""
+    its recipe/, port/, LICENSES/ and every other evidence slice, each by its own files."""
 
     LICENCE = {"made-from.tsv": "path\tdecision\nlib/Common.v\tmade from lib/Other.v\n",
                "made_from.py": "# the script of record\n",
@@ -1300,12 +1543,14 @@ class ProofsDrop(unittest.TestCase):
 
     def test_the_rest_of_the_provenance_still_changes_the_build_key(self):
         """What the ruling leaves in the key: the build record the rules read (PROVENANCE.yaml), the build recipe
-        the rules reach (recipe/), the licence texts (LICENSES/) and every other kind of evidence (evidence/mutants/,
-        and a file of evidence/ that is not under its licence/)."""
+        the rules reach (recipe/), the licence texts (LICENSES/), every other kind of evidence (evidence/mutants/,
+        and a file of evidence/ that is not under its licence/), and a file named like the evidence index elsewhere
+        in the record (provenance/MANIFEST): the drop takes the index by its path, not by its name."""
         folder = "proofs/" + UNIT
         record = "%s/provenance/PROVENANCE.yaml" % folder
         for rel in ("provenance/PROVENANCE.yaml", "provenance/recipe/build.sh", "provenance/LICENSES/MIT.txt",
-                    "provenance/evidence/mutants/1/notes.md", "provenance/evidence/licence-of-record.md"):
+                    "provenance/evidence/mutants/1/notes.md", "provenance/evidence/licence-of-record.md",
+                    "provenance/MANIFEST"):
             with self.subTest(file=rel), tree() as t:
                 self.proofs(t)
                 self.licence(t, folder)
@@ -1317,7 +1562,7 @@ class ProofsDrop(unittest.TestCase):
                 t.write(at, (t.read(at) + "# a comment\n") if at == record else "after\n")
                 self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
 
-    def test_the_proofs_component_leaves_both_parts_out_in_either_layout(self):
+    def test_the_proofs_component_leaves_the_dropped_parts_out_in_either_layout(self):
         for lay in layout.LAYOUTS:
             for rel in ("provenance/PROVENANCE.md", "provenance/evidence/licence"):
                 self.assertIn(rel, unitpaths.drop("proofs", lay))
@@ -1325,12 +1570,124 @@ class ProofsDrop(unittest.TestCase):
         self.assertEqual(unitpaths.drop("proofs", layout.OLD), unitpaths.PROOFS_DROP)
         self.assertNotIn("provenance/PROVENANCE.yaml", unitpaths.PROOFS_DROP)
 
-    def test_the_view_of_a_build_leaves_both_parts_out(self):
-        """The view check-units.sh mounts holds the proofs folder's entries down to each dropped path, and neither
-        dropped path itself; a proofs folder with neither is mounted whole, as before."""
+    INDEX = ("MANIFEST", "MANIFEST.md")
+
+    def index(self, t, folder, n):
+        """Write the index of the evidence directory under folder, as mk_top_manifest.py writes it after
+        the nth change under evidence/: both files name every file of the directory with its sha256, so any change
+        under it, a licence-only one among them, rewrites both."""
+        for name in self.INDEX:
+            t.write("%s/provenance/evidence/%s" % (folder, name),
+                    "# generated by mk_top_manifest.py from every slice of this directory; do not edit\n"
+                    "licence/made-from.tsv file %064x\n" % n)
+
+    def index_only(self, t, folder, first, before, n):
+        """That regenerating the index alone, the nth time, moves no key."""
+        self.index(t, folder, n)
+        self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
+
+    def test_a_licence_change_that_regenerates_the_evidence_index_moves_no_key(self):
+        """Pull request 2279's case, in either layout: a change to the licence evidence alone also rewrites
+        provenance/evidence/MANIFEST and MANIFEST.md, the generated index of the directory it sits in, and the
+        unit's build key stays as it was.  Before the index was dropped, #2279 moved libreac/fuzz_scene's build key
+        from a11a2c3154a7 to 9253403c81ff -- in its proofs component alone -- and its merge group ran a 2-hour
+        hosted check of record."""
         for ported in (False, True):
             with self.subTest(ported=ported), tree() as t:
-                # only the record's YAML at first: a proofs folder with neither dropped path is mounted whole
+                self.proofs(t)
+                first = repo(t)
+                if ported:
+                    first = port_layout(t)
+                folder = "projects/%s/proofs" % UNIT if ported else "proofs/" + UNIT
+                self.licence(t, folder)
+                self.index(t, folder, 1)
+                before = all_keys(t, commit(t), tools=first)
+                for name in sorted(self.LICENCE):
+                    with self.subTest(file=name):
+                        self.licence(t, folder, **{name: self.LICENCE[name] + "# another line\n"})
+                        self.index(t, folder, 2)
+                        self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [])
+                self.index_only(t, folder, first, before, 3)
+
+    def test_a_proof_file_still_moves_the_key_though_a_regenerated_index_does_not(self):
+        """The control the drop must keep: a change to a .v file of the unit's proofs still moves its build key,
+        while regenerating the evidence index alone moves none."""
+        folder = "proofs/" + UNIT
+        with tree() as t:
+            self.proofs(t)
+            self.licence(t, folder)
+            self.index(t, folder, 1)
+            t.write("%s/lib/L.v" % folder, "(* stand-in *)\n")
+            first = repo(t)
+            before = all_keys(t, first)
+            self.index_only(t, folder, first, before, 2)
+            t.write("%s/lib/L.v" % folder, "(* stand-in, changed *)\n")
+            self.index(t, folder, 3)
+            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
+
+    def test_another_evidence_slice_still_moves_the_key_though_a_regenerated_index_does_not(self):
+        """Every evidence slice but the licence one is keyed by its own files, its own index among them: a change to
+        evidence/mutants/MANIFEST, the index of that slice, still moves the unit's build key, since the drop takes the
+        evidence directory's index by its path and not every file of that name; and the evidence directory's index
+        that the change regenerates is not what moves it, since regenerating that index alone moves no key."""
+        folder = "proofs/" + UNIT
+        slice_file = "%s/provenance/evidence/mutants/MANIFEST" % folder
+        with tree() as t:
+            self.proofs(t)
+            self.licence(t, folder)
+            self.index(t, folder, 1)
+            t.write(slice_file, "before\n")
+            first = repo(t)
+            before = all_keys(t, first)
+            self.index_only(t, folder, first, before, 2)
+            t.write(slice_file, "after\n")
+            self.index(t, folder, 3)
+            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
+
+    def test_the_record_itself_still_moves_the_key_though_a_regenerated_index_does_not(self):
+        """The record the rules read, provenance/PROVENANCE.yaml, stays keyed: a change to it still moves the
+        unit's build key, while regenerating the evidence index alone moves none."""
+        folder = "proofs/" + UNIT
+        record = "%s/provenance/PROVENANCE.yaml" % folder
+        with tree() as t:
+            self.proofs(t)
+            self.licence(t, folder)
+            self.index(t, folder, 1)
+            first = repo(t)
+            before = all_keys(t, first)
+            self.index_only(t, folder, first, before, 2)
+            # the record stays a record the facts can read: what moves its id is one more comment line
+            t.write(record, t.read(record) + "# a comment\n")
+            self.index(t, folder, 3)
+            self.assertEqual(changed(before, all_keys(t, commit(t), tools=first)), [(UNIT, "build")])
+
+    def test_the_proofs_component_and_the_view_leave_the_evidence_index_out(self):
+        for lay in layout.LAYOUTS:
+            for rel in ("provenance/evidence/MANIFEST", "provenance/evidence/MANIFEST.md"):
+                self.assertIn(rel, unitpaths.drop("proofs", lay))
+        folder = "proofs/" + UNIT
+        with tree() as t:
+            self.proofs(t)
+            self.licence(t, folder)
+            self.index(t, folder, 1)
+            t.write("%s/provenance/evidence/mutants/1/input.bin" % folder, "x")
+            repo(t)
+            got = unitpaths.view(t.root, UNIT, "build")
+            for name in self.INDEX:
+                rel = "%s/provenance/evidence/%s" % (folder, name)
+                self.assertFalse(any(rel == p or rel.startswith(p + "/") for p in got), rel)
+            self.assertIn("%s/provenance/evidence/mutants" % folder, got)
+            self.assertIn("%s/provenance/PROVENANCE.yaml" % folder, got)
+
+    def test_the_view_of_a_build_leaves_the_dropped_parts_out(self):
+        """The view check-units.sh mounts holds the proofs folder's entries down to each dropped path, and no
+        dropped path itself, in either layout; a proofs folder with none of them is mounted whole, as before.  A file
+        beside the index whose name only starts like it, MANIFEST.tsv, is still mounted, and so is a file named like
+        the index elsewhere in the record: provenance/MANIFEST, and provenance/evidence/mutants/MANIFEST, an evidence
+        slice's own index, since the drop takes the index by its path, not by its name."""
+        for ported in (False, True):
+            with self.subTest(ported=ported), tree() as t:
+                # only the record's YAML at first: a proofs folder with no dropped path is mounted whole
                 t.write("proofs/%s/provenance/PROVENANCE.yaml" % UNIT, build_record(None))
                 repo(t)
                 if ported:
@@ -1339,22 +1696,33 @@ class ProofsDrop(unittest.TestCase):
                 self.assertIn(folder, unitpaths.view(t.root, UNIT, "build"))
                 t.write("%s/provenance/PROVENANCE.md" % folder, self.PROSE)
                 self.licence(t, folder)
+                self.index(t, folder, 1)
+                t.write("%s/provenance/evidence/MANIFEST.tsv" % folder, "a table of record\n")
                 t.write("%s/provenance/evidence/mutants/1/input.bin" % folder, "x")
+                t.write("%s/provenance/MANIFEST" % folder, "the record's own list\n")
+                t.write("%s/provenance/evidence/mutants/MANIFEST" % folder, "the index of the mutants slice\n")
                 got = unitpaths.view(t.root, UNIT, "build")
                 self.assertNotIn(folder, got)
                 self.assertEqual([r for r in got if r.startswith("%s/provenance/evidence/licence" % folder)], [])
                 self.assertNotIn("%s/provenance/PROVENANCE.md" % folder, got)
+                for name in self.INDEX:
+                    self.assertNotIn("%s/provenance/evidence/%s" % (folder, name), got)
+                self.assertIn("%s/provenance/evidence/MANIFEST.tsv" % folder, got)
+                for rel in ("provenance/MANIFEST", "provenance/evidence/mutants/MANIFEST"):
+                    at = "%s/%s" % (folder, rel)
+                    self.assertTrue(any(at == p or at.startswith(p + "/") for p in got), at)
                 self.assertIn("%s/provenance/evidence/mutants" % folder, got)
                 self.assertIn("%s/provenance/PROVENANCE.yaml" % folder, got)
                 # the barrier dune of a per-project proofs folder is still mounted: a build reads it
                 self.assertEqual(ported, "%s/dune" % folder in got)
-                # every file of the folder but the two dropped paths is under some path of the view
+                # every file of the folder but the dropped paths is under some path of the view
                 for dp, _dn, fn in os.walk(t.path(folder)):
                     for name in fn:
                         rel = os.path.relpath(os.path.join(dp, name), t.root)
                         under = any(rel == p or rel.startswith(p + "/") for p in got)
                         dropped = ("/provenance/evidence/licence/" in "/" + rel
-                                   or rel.endswith("/provenance/PROVENANCE.md"))
+                                   or rel.endswith("/provenance/PROVENANCE.md")
+                                   or any(rel.endswith("/provenance/evidence/" + n) for n in self.INDEX))
                         self.assertEqual(under, not dropped, rel)
 
 
@@ -1527,7 +1895,7 @@ class Checker(unittest.TestCase):
         self.assertFalse(keys.not_the_checker("tools/oft/deviation.pyc"))
         done = subprocess.run([sys.executable, "-c", "import sys, oft.check, oft.rules, oft.facts, oft.fetch; "
                                "print('oft.deviation' in sys.modules)"],
-                              capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=TOOLS))
+                              capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=self.pythonpath()))
         self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "False\n", ""))
         with tree() as t:
             t.write("tools/oft/deviation.py", "deviation\n")
@@ -1538,6 +1906,50 @@ class Checker(unittest.TestCase):
             t.write("tools/oft/check.py", "check, with a fix\n")
             third = commit(t)
             self.assertNotEqual(keys.checker(t.root, first), keys.checker(t.root, third))
+
+    def test_the_tool_check_reads_no_module_outside_the_checker(self):
+        """The statements part runs binary_code.py's tool check, which has its own ELF and .eh_frame reader: importing
+        oft.check loads binary_code and neither symbols.py nor elf.py, which the checker leaves out
+        (keys.NOT_THE_CHECKER), so the tool check reads no module whose change re-keys no unit."""
+        done = subprocess.run([sys.executable, "-c", "import sys, oft.check; print(sorted(m for m in ('oft.binary_code', "
+                               "'oft.symbols', 'oft.elf') if m in sys.modules))"],
+                              capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=self.pythonpath()))
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "['oft.binary_code']\n", ""))
+
+    @staticmethod
+    def pythonpath():
+        """tools/, then the PYTHONPATH of this run: a run whose packages are on its PYTHONPATH (the checker image's)
+        gives a child the same imports, as opened does."""
+        return TOOLS + os.pathsep + os.environ.get("PYTHONPATH", "")
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_unit_s_statements_open_no_file_outside_the_checker(self):
+        """The statements part of a unit with a live: code check, run as check-units.sh runs it, in the view
+        `oft.unitpaths --part build` gives (the facts written beforehand with --facts-to), runs the tool check, prints
+        its verdicts and opens no file of tools/ that keys leaves out of every key (R5 case 9)."""
+        with tree() as t, tempfile.TemporaryDirectory() as d:
+            c = live_code_unit(t, tempfile.mkdtemp(dir=d))
+            facts_dir = os.path.join(d, "facts")
+            self.assertEqual(check.run(t.root, [UNIT], facts_to=facts_dir, out=io.StringIO()), 0)
+            view = os.path.join(d, "view")
+            for rel in unitpaths.view(t.root, UNIT, "build"):
+                src, dst = t.path(rel), os.path.join(view, rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, dst)
+            done = subprocess.run([sys.executable, "-m", "oft.unitpaths", "--root", t.root, "--part", "build",
+                                   "--dune-project-to", os.path.join(view, "dune-project"), UNIT],
+                                  capture_output=True, text=True,
+                                  env=dict(os.environ, PYTHONPATH=TOOLS, PYTHONDONTWRITEBYTECODE="1"))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            stand_in = Tools(os.path.join(d, "tools"))
+            with mock.patch.dict(os.environ, {"PATH": stand_in.bin + os.pathsep + os.environ["PATH"]}):
+                opened, _read, said = self.opened(SimpleNamespace(root=view), "oft.check", "--facts-from", facts_dir,
+                                                  "--parts", "statements", UNIT)
+            self.assertIn("oft/binary_code.py", opened)
+            self.assertEqual(sorted(p for p in opened if keys.not_the_checker("tools/" + p)), [])
+            for b in ("plain", "asan"):
+                self.assertIn("live: code checks[0] %s %s: accepted" % (c["where"], b), said)
+            self.assertIn("statements compiled", said)
 
 
 class Layout(unittest.TestCase):
@@ -1679,7 +2091,8 @@ class Layout(unittest.TestCase):
             old_layout_repo(t)
             f = port_layout(t)
             want = [(UNIT, "build")]
-            t.write("projects/%s/Statements.v" % UNIT, t.read("projects/%s/Statements.v" % UNIT) + "(* changed *)\n")
+            t.write("projects/%s/Statements.v" % UNIT,
+                    t.read("projects/%s/Statements.v" % UNIT) + "Definition key_probe := 0.\n")
             t.write("projects/%s/proofs/plain_halts/Proof.v" % UNIT, "Theorem x : True. Proof. exact I. Qed.\n")
             c = commit(t)
             base, mixed, own = (keys.keys(t.root, want, x, y, f)[want[0]][1] for x, y in ((f, f), (f, c), (c, c)))
@@ -1946,6 +2359,18 @@ class PlanCase(PreparedTrees):
                 head = commit(t)
                 with self.assertRaisesRegex(keys.NoKey, "^tests/x/dune: a hand-written dune file with a env stanza"):
                     self.plan(t, change=head, base=base, kind=kind)
+
+    def test_a_comment_only_statement_change_plans_nothing(self):
+        with self.repo_copy() as (t, base):
+            rel = "projects/%s/Statements.v" % UNIT
+            text = t.read(rel)
+            t.write(rel, text + "\n\n(* a note *)\n")
+            head = commit(t)
+            self.assertEqual(self.checked(self.plan(t, change=head, base=base, kind="release")), [])
+            t.write(rel, text + "Definition key_probe := 0.\n")
+            head = commit(t)
+            self.assertEqual(self.checked(self.plan(t, change=head, base=base, kind="release")),
+                             [(UNIT, "build"), (UNIT, "findings")])
 
     def test_a_change_that_is_not_a_release_is_checked_on_the_bases_statements(self):
         with self.repo_copy() as (t, base):
@@ -4068,7 +4493,7 @@ class PlanCase(PreparedTrees):
                 "comment of the App's for it, or its comments cannot be read) (%s: no VM evidence comment of the "
                 "App's for it, or its comments cannot be read). Run ossv-queue-check --commit %s, then gh run rerun "
                 "1 --failed. A merger runs it from its issue pod, under the merger's rules in "
-                "legion/instructions/ossv.md." % (("c" * 40,) * 3))
+                ".legion/roles/merger.md." % (("c" * 40,) * 3))
         covered = dict(CLUSTER=cluster, COVERED=json.dumps([long]), UNCOVERED="{}")
         uncovered = dict(CLUSTER=cluster, COVERED="[]", UNCOVERED=json.dumps({long: line}))
         for name, env in (("nothing planned", {}), ("planned and checked", dict(UNITS="3", CHECK_RESULT="success")),

@@ -7,7 +7,9 @@ lint compares the findings ledger with; the patterns of every sparse checkout, i
 tools/oft/ci/pr-steps.sh, which rehearses a pull request's pr.yml run on a full clone.  And what the public
 repository's workflows publish and check: the evidence release.yml accepts for a tag (a check run on the tagged commit,
 theorem-publisher's push of the tag, or a code owner's approval of the tagged commit in a pull request merged into
-main), the units its sweep hands weekly.yml, and pr.yml's plan of a push to the public main."""
+main), the units its sweep hands weekly.yml, and pr.yml's plan of a push to the public main.  And what starts the
+public workflows (TriggerTest): none on pull_request_target, none that gives a fork's pull_request run a right, and the
+review workflow on its own events alone, with no checkout of the pull request's code."""
 import ast
 import collections
 import contextlib
@@ -315,7 +317,7 @@ class StandIn(unittest.TestCase):
     # required's cases read too
     LONG = "acme/long_fuzzer"
     LONG_WHY = "its hosted check took 300 minutes in run 1 (finished), over the 240 a hosted job may take"
-    LANE = "A merger runs it from its issue pod, under the merger's rules in legion/instructions/ossv.md."
+    LANE = "A merger runs it from its issue pod, under the merger's rules in .legion/roles/merger.md."
     PIN_ROUTE = "a deferred check in tools/oft/migration-pin.yaml"
 
     def setUp(self):
@@ -553,6 +555,198 @@ class PrTriggerTest(unittest.TestCase):
             r = subprocess.run(["bash", "-c", base["run"]], env=dict(os.environ, BASE=name), capture_output=True,
                                text=True)
             self.assertEqual((r.returncode, out in r.stdout), (code, True), name)
+
+
+@unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
+class TriggerTest(unittest.TestCase):
+    """What starts the public workflows, and what a run of a fork's pull request holds (OSSV-612's spec, R35).  No
+    public workflow runs on pull_request_target, and none gives a pull_request run a right: a fork's pull_request run
+    has a read-only token and no secret whatever its file declares, so each write that pr.yml declares must be one that
+    GitHub drops for it.  The rule holds for the runs of the public repository: a job whose if has the conjunct
+    INTERNAL_ONLY at its top level never runs there, so the rule skips it.  And the review workflow, review.md, which
+    gh-aw compiles to review.lock.yml, starts only on the pr workflow's completed run, an issue, a comment and a run by
+    hand, on no schedule, and checks out no code of the pull request."""
+
+    # The writes that pr.yml declares for Theorem's own runs: the merge queue group's watch (actions) and fetch-drafts
+    # (contents). GitHub gives a run of a fork's pull request a read-only token instead.
+    DROPPED = {("actions", "write"), ("contents", "write")}
+
+    # The one conjunct that keeps a job off the public repository, as helpers.gh_tree reads it: 1425069221 is the id of
+    # the internal repository (images.yml names it the same way). It counts only at the top level of the job's if, an
+    # operand of the && that joins the whole expression: inside an || or after a !, it does not keep the job off.
+    INTERNAL_ONLY = ("==", ("name", "github.repository_id"), ("literal", "1425069221"))
+
+    # The review workflow: its source, whose frontmatter gh-aw reads, and the workflow that gh-aw compiles from it.
+    REVIEW_MD = ".github/workflows/review.md"
+    REVIEW_LOCK = ".github/workflows/review.lock.yml"
+    # The events that start it, and the keys of its source's `on` that are settings of gh-aw and no event: who may
+    # start a run (roles), and the permissions and the steps of the pre_activation job, which reads the item.
+    REVIEW_EVENTS = {"workflow_run", "issues", "issue_comment", "workflow_dispatch"}
+    GH_AW_ON = {"roles", "permissions", "steps"}
+    # What a step that checks out or fetches code of a pull request names: the pull request's head in the event, a ref
+    # under refs/pull/, its head branch, gh-aw's script that checks out a pull request's branch, or `gh pr checkout`.
+    PULL_CODE = re.compile(r"pull_request\.head|refs/pull/|\bhead_ref\b|checkout_pr_branch|\bgh\s+pr\s+checkout\b")
+    # A git command that brings code into a checkout, in a step's run text.
+    FETCH = re.compile(r"\bgit\s+(?:fetch|checkout|switch|clone|pull|worktree)\b")
+
+    @classmethod
+    def internal_only(cls, job):
+        """Whether INTERNAL_ONLY is the job's if, or a conjunct of its top-level and, as helpers.gh_tree parses it: an
+        and inside that and (an operand in parentheses) counts as part of it, and an || or a ! does not. No if, and an
+        if that gh_tree cannot read (text outside the one ${{ }}), have no such conjunct."""
+        try:
+            nodes = [helpers.gh_tree(job.get("if"))]
+        except ValueError:
+            return False
+        while nodes:
+            node = nodes.pop()
+            if node == cls.INTERNAL_ONLY:
+                return True
+            if node[0] == "and":
+                nodes += node[1]
+        return False
+
+    @classmethod
+    def faults(cls, path, wf):
+        """What breaks the rule in the workflow wf, read from path, as (scope, what) pairs: a run on
+        pull_request_target, in any file; and in a file that runs on pull_request, a right that GitHub gives such a
+        run: write-all, id-token: write, a write that GitHub does not drop for a fork's run, or a secret. A workflow
+        that a pull_request job calls runs in that job's event, so its jobs count as that job's. A job that the rule
+        skips (internal_only), and each job that it calls, gets none."""
+        events = cls.events(wf)
+        out = []
+        if "pull_request_target" in events:
+            out.append(("the workflow", "pull_request_target"))
+        if "pull_request" not in events:
+            return out
+        jobs = [(name, job) for name, job in wf["jobs"].items() if not cls.internal_only(job)]
+        for name, job in list(jobs):
+            if job.get("uses", "").startswith("./.github/workflows/"):
+                if "secrets" in job:
+                    out.append((name, "secrets"))
+                jobs += [(f"{name} > {n}", j) for n, j in cls.public_copy(job["uses"][2:])["jobs"].items()
+                         if not cls.internal_only(j)]
+        for scope, perms in [("the workflow", wf.get("permissions"))] + [(n, j.get("permissions")) for n, j in jobs]:
+            if perms == "write-all":
+                out.append((scope, "write-all"))
+            for key, value in (perms if isinstance(perms, dict) else {}).items():
+                if (key, value) == ("id-token", "write"):
+                    out.append((scope, "id-token: write"))
+                elif value == "write" and (key, value) not in cls.DROPPED:
+                    out.append((scope, f"{key}: write"))
+        if re.search(r"\bsecrets\.", json.dumps([wf.get("env", {})] + [j for _n, j in jobs])):
+            out.append(("the workflow", "secrets."))
+        return out
+
+    @staticmethod
+    def public_copy(path):
+        """The workflow at path as the public repository holds it. For pr.yml that is its text with no marked block
+        (BEGIN-INTERNAL to END-INTERNAL): the release cut takes those out (release_tree.strip_internal_blocks), and
+        only this repository runs them."""
+        with open(os.path.join(REPO, path), encoding="utf-8") as f:
+            text = f.read()
+        if path == release_tree.PR_YML:
+            text = release_tree.strip_internal_blocks(text)
+        return yamlio.load(text, where=path)
+
+    @staticmethod
+    def events(wf):
+        on = wf["on"]
+        return {on} if isinstance(on, str) else set(on)
+
+    @staticmethod
+    def public():
+        """The public workflows: the .github/workflows/*.yml and *.yaml files here that lint does not class as internal
+        (GitHub runs the files of both extensions). On the public repository that is every one of them, since no
+        internal file is there."""
+        from oft import lint
+        names = sorted(n for n in os.listdir(WORKFLOWS) if n.endswith((".yml", ".yaml")))
+        return [p for p in (".github/workflows/" + n for n in names) if not lint.is_internal(p)]
+
+    def test_the_review_workflow_starts_on_the_pr_workflow_s_completed_run_its_item_s_events_and_by_hand_alone(self):
+        """In its source and in the file that gh-aw compiles from it: on the completed run of pr (pr.yml's name), an
+        opened issue, a new comment and a run by hand, and on no other event. So on no schedule: it acts on an event of
+        its item alone. And on no pull_request or pull_request_target."""
+        source, lock = helpers.workflow_frontmatter(self.REVIEW_MD)["on"], self.public_copy(self.REVIEW_LOCK)["on"]
+        self.assertEqual(set(source) - self.GH_AW_ON, self.REVIEW_EVENTS)
+        self.assertEqual(set(lock), self.REVIEW_EVENTS)
+        self.assertEqual(self.public_copy(release_tree.PR_YML)["name"], "pr")
+        for on in (source, lock):
+            self.assertNotIn("schedule", on)
+            self.assertEqual((on["workflow_run"]["workflows"], on["workflow_run"]["types"]), (["pr"], ["completed"]))
+            self.assertEqual(on["issue_comment"]["types"], ["created"])
+            self.assertEqual(on["issues"]["types"], ["opened"])
+
+    def test_the_review_workflow_checks_out_no_code_of_the_pull_request(self):
+        """Its source tells gh-aw to check out no pull request (checkout: pull-request: false) and sets nothing else of
+        the checkout, such as a fetch of more refs. In the compiled file no job calls another workflow, each checkout
+        is of this repository at the run's own commit (actions/checkout with no ref and no repository), no step's run
+        text fetches or checks out with git, and no step names the pull request's head, a ref under refs/pull/, its
+        head branch, gh-aw's checkout of a pull request's branch or gh's."""
+        self.assertEqual(helpers.workflow_frontmatter(self.REVIEW_MD)["checkout"], {"pull-request": False})
+        jobs = self.public_copy(self.REVIEW_LOCK)["jobs"]
+        self.assertEqual([name for name, job in jobs.items() if "uses" in job], [])
+        steps = [(name, s) for name, job in jobs.items() for s in job.get("steps", [])]
+        checkouts = [(name, s) for name, s in steps if str(s.get("uses", "")).startswith("actions/checkout@")]
+        self.assertTrue(checkouts)
+        for name, s in checkouts:
+            with self.subTest(job=name, step=s.get("name")):
+                self.assertEqual({"ref", "repository"} & set(s.get("with") or {}), set())
+        for name, s in steps:
+            with self.subTest(job=name, step=s.get("name") or s.get("uses")):
+                self.assertNotRegex(str(s.get("run", "")), self.FETCH)
+                self.assertNotRegex(json.dumps(s), self.PULL_CODE)
+
+    def test_no_public_workflow_runs_on_pull_request_target_or_gives_a_pull_request_run_a_right(self):
+        """The public workflows (public()) hold pr.yml, the review workflow and issue-reply.yml wherever they run, and
+        none of them runs on pull_request_target. A workflow that a pull_request job calls runs in that job's event,
+        so its jobs count as that job's (faults)."""
+        public = self.public()
+        self.assertLessEqual({release_tree.PR_YML, self.REVIEW_LOCK, ".github/workflows/issue-reply.yml"}, set(public))
+        for path in public:
+            with self.subTest(path=path):
+                self.assertEqual(self.faults(path, self.public_copy(path)), [])
+
+    def test_a_run_on_pull_request_target_is_a_fault_in_any_file(self):
+        """The rule lets no file off: a stand-in workflow on pull_request_target, written as a mapping, a list or one
+        name, is a fault at pr.yml's path, at the review workflow's and at any other."""
+        for path in (release_tree.PR_YML, self.REVIEW_LOCK, ".github/workflows/x.yml"):
+            for on in ({"pull_request_target": None}, ["push", "pull_request_target"], "pull_request_target"):
+                with self.subTest(path=path, on=on):
+                    wf = {"on": on, "jobs": {"a": {"runs-on": "ubuntu-24.04", "steps": [{"run": "true"}]}}}
+                    self.assertEqual(self.faults(path, wf), [("the workflow", "pull_request_target")])
+
+    def test_a_job_with_an_identity_token_passes_only_with_the_internal_repository_conjunct_at_the_top_level(self):
+        """The rule's own cases, on a stand-in pr.yml whose one job (rows) runs on pull_request with id-token: write.
+        It passes when its if has the conjunct github.repository_id == '1425069221' at the top level, also in
+        parentheses. It fails with no if, with that conjunct inside an ||, with it negated, with the id of another
+        repository, and with that text outside the one ${{ }} of the if. The real pr.yml passes, and each job of it that
+        the rule skips has id-token: write (corpus_rows here; the pr.yml of public main has no such job yet)."""
+        base = "!cancelled() && needs.plan.result == 'success'"
+        here = "github.repository_id == '1425069221'"
+        held = [("rows", "id-token: write")]
+        for case, condition, want in (
+                ("at the top level", "${{ " + f"{base}\n  && {here}" + " }}", []),
+                ("first, in parentheses", f"({here}) && ({base})", []),
+                ("no if", None, held),
+                ("inside an ||", "${{ " + f"{base} && ({here} || github.event_name == 'merge_group')" + " }}", held),
+                ("negated", "${{ " + f"{base} && !({here})" + " }}", held),
+                ("another repository", f"{base} && github.repository_id == '1430054678'", held),
+                ("outside the expression", f"{here} " + "${{ " + base + " }}", held)):
+            with self.subTest(case=case):
+                job = {"runs-on": "ubuntu-24.04", "permissions": {"contents": "read", "id-token": "write"},
+                       "steps": [{"run": "true"}]}
+                if condition is not None:
+                    job["if"] = condition
+                wf = {"on": {"pull_request": None, "merge_group": None}, "jobs": {"rows": job}}
+                self.assertEqual(self.faults(release_tree.PR_YML, wf), want)
+        pr = self.public_copy(release_tree.PR_YML)
+        self.assertEqual(self.faults(release_tree.PR_YML, pr), [])
+        for name, job in pr["jobs"].items():
+            if self.internal_only(job):
+                with self.subTest(job=name):
+                    perms = job.get("permissions")
+                    self.assertEqual(perms.get("id-token") if isinstance(perms, dict) else perms, "write")
 
 
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
@@ -1361,6 +1555,15 @@ FACTS_REVIEW = os.path.join(WORKFLOWS, "facts-review.yml")
 # the internal repository alone has it (release_tree.INTERNAL): a release's tests do not find it
 ENROLL = os.path.join(WORKFLOWS, "enroll.yml")
 ENROLL_YML = {"enroll.yml"} if os.path.exists(ENROLL) else set()
+# tools/publish/withheld.yaml, which the cut removes with tools/publish/ (release_tree.INTERNAL): only the internal tree
+# has it, and only the internal pr.yml has the gateway_scripts job, so the job's tests skip where the file is absent
+WITHHELD = os.path.join(REPO, "tools", "publish", "withheld.yaml")
+NO_WITHHELD = "no tools/publish/withheld.yaml: the internal repository alone has it, and the gateway_scripts job"
+# The project of the gateway's own binary is private, so no file a release carries names it: the tests read it from
+# WITHHELD, as each withheld project that is the gateway's harness and a suffix
+GATEWAY_HARNESS = "model-gateway"
+GATEWAY_PROJECTS = ([p for p in yamlio.load_file(WITHHELD)["withheld"] if p.startswith(GATEWAY_HARNESS + "-")]
+                    if os.path.isfile(WITHHELD) else [])
 
 
 @unittest.skipUnless(os.path.exists(FACTS_REVIEW), "no .github/workflows/facts-review.yml: the internal repository "
@@ -1530,7 +1733,7 @@ class CollectTest(StandIn):
         if internal_paths():
             # a change of sweep-times.tsv (or of proof-times.tsv, whose cpus give a unit a job of its own) changes
             # this number in the same pull request
-            self.assertEqual(floor, 35)
+            self.assertEqual(floor, 37)
         else:
             # the floor of this tree's units alone, from their readings and their sizes, as the cut keeps them
             units, kept = tree_units(), carried_readings()
@@ -2486,7 +2689,7 @@ class CorpusRowsJobTest(StandIn):
         which skips lint, runs it); test_the_plan_routes_the_table_alone_to_the_job runs the step that answers
         that output.  It runs on a pull request and a merge queue group alone, the events whose tokens its
         provider admits, and on this internal repository alone (its id 1425069221): pr.yml goes to the public
-        repository as it is, where no run of a pull request may hold an identity token (OSSV-612's R4).  Its
+        repository as it is, where no run of a pull request may hold an identity token (OSSV-612's R35).  Its
         sign-in is the read-only account of its own pool, with every action pinned by commit sha."""
         job = self.jobs["corpus_rows"]
         self.assertEqual(job["needs"], ["plan"])
@@ -9862,7 +10065,7 @@ class PublicPushTest(unittest.TestCase):
         or an argument after the image, does not count."""
         controls = ("pr.yml", "positive controls pass, negative controls are refused (tests/check.sh)")
         found = []
-        for name in sorted(os.listdir(WORKFLOWS)):
+        for name in sorted(n for n in os.listdir(WORKFLOWS) if n.endswith((".yml", ".yaml"))):
             for job, body in load(name)["jobs"].items():
                 for s in body.get("steps", []):
                     run = str(s.get("run", ""))
@@ -10677,24 +10880,32 @@ class PrStepsStepInputsTest(PrStepsRehearsal):
         it from base/: the rehearsal reads the script's text from BASE, never from the merge commit.  Here the fixture's
         elsewhere step is such a call, and the base's script answers what the fixture's own step does.  A head that
         changes the script to answer checked_elsewhere=true still gets the base's answer, false, as a head that leaves
-        the script alone does (the control)."""
+        the script alone does (the control).  Full-mode lint needs both layouts' libraries even when that trusted
+        step adds selected sparse inputs."""
         inline = "run: 'echo \"checked_elsewhere=${DEFERRED:-false}\" >> \"$GITHUB_OUTPUT\"'"
         self.assertIn(inline, FIXTURE_PR_YML)
         workflow = FIXTURE_PR_YML.replace(inline, 'run: exec bash --noprofile --norc -eo pipefail '
                                                   '"$GITHUB_WORKSPACE/base/.github/scripts/pr/plan-elsewhere.sh"')
         script = ".github/scripts/pr/plan-elsewhere.sh"
+        trusted = ('printf "/projects/p/h/proofs/lib/dune\\n" | git -C head sparse-checkout add --stdin\n'
+                   '[ "$(cat head/projects/p/h/proofs/lib/dune)" = selected ]\n'
+                   '[ "$(cat head/proofs/p/h/lib/Lib.v)" = lib ]\n'
+                   '[ "$(cat head/projects/p/h/proofs/lib/Lib.v)" = lib ]\n'
+                   'echo "checked_elsewhere=${DEFERRED:-false}" >> "$GITHUB_OUTPUT"\n')
         forged = {script: 'echo checked_elsewhere=true >> "$GITHUB_OUTPUT"\n'}
         for case, change in (("control: the head leaves the script alone", {}),
                              ("the head's script answers true", forged)):
             with self.subTest(case=case), tempfile.TemporaryDirectory(prefix="oft-pr-steps-") as d:
                 repo, base = self.fixture(d, workflow)
-                base = self.commit(repo, {script: 'echo "checked_elsewhere=${DEFERRED:-false}" >> "$GITHUB_OUTPUT"\n'},
-                                   "the base's script")
+                base = self.commit(repo, {script: trusted, "projects/p/h/proofs/lib/dune": "selected\n",
+                                          "proofs/p/h/lib/Lib.v": "lib\n",
+                                          "projects/p/h/proofs/lib/Lib.v": "lib\n"}, "the base's script and inputs")
                 head = self.commit(repo, dict(change, **{"change.txt": "c\n"}), "the change")
                 rc, summary, out = self.rehearse(d, repo, head, base)
                 self.assertEqual(rc, 0, summary + out)
                 lines = [re.sub(r" \(\d+ s\)$", "", line) for line in summary.splitlines()]
                 self.assertIn("PASS plan/elsewhere", lines)
+                self.assertIn("PASS lint/lint", lines)
                 self.assertIn("plan: tools=base checked_elsewhere=false units=0", lines)
 
     @unittest.skipUnless(shutil.which("git") and shutil.which("flock"), "git or flock is not installed")
@@ -10928,6 +11139,7 @@ class PrStepsUnrunRecordJobsTest(PrStepsRehearsal):
                           "verdict to rehearse)", lines)
 
     @unittest.skipUnless(shutil.which("git") and shutil.which("flock"), "git or flock is not installed")
+    @unittest.skipUnless(os.path.isfile(WITHHELD), NO_WITHHELD)
     def test_a_gateway_scripts_job_github_would_start_fails_the_rehearsal(self):
         self.assertEqual(yamlio.load(FIXTURE_PR_YML)["jobs"]["gateway_scripts"]["if"],
                          load("pr.yml")["jobs"]["gateway_scripts"]["if"])
@@ -10937,9 +11149,8 @@ class PrStepsUnrunRecordJobsTest(PrStepsRehearsal):
             rc, summary, out = self.rehearse(d, repo, head, base)
             self.assertEqual(rc, 1, summary + out)
             lines = [re.sub(r" \(\d+ s\)$", "", line) for line in summary.splitlines()]
-            self.assertIn("FAIL(-) gateway_scripts/not-run (GitHub starts it: a path under "
-                          "projects/model-gateway-binary/, changes/gateway-proofs/, changes/gateway-premise/ or "
-                          "dev/gateway-model/theories/, a .gitattributes, or the job, changed)", lines)
+            self.assertIn("FAIL(-) gateway_scripts/not-run (GitHub starts it: a path that pr.yml's reach step lists "
+                          "for it, a .gitattributes, or the job, changed)", lines)
             self.assertIn("SKIP required/collect (GitHub starts a job this script does not run (above): no "
                           "verdict to rehearse)", lines)
 
@@ -11791,9 +12002,9 @@ class RekeyGuard(StandIn):
     classes after it: each run clones the origin and runs the job's three steps, which start three Pythons, and the 18
     tests take 129 s to 215 s in the pod together."""
 
-    # what `from oft import keys` loads
-    MODULES = ("__init__.py", "keys.py", "layout.py", "names.py", "paths.py", "shapes.py", "unitmodel.py",
-               "unitpaths.py")
+    # what `from oft import keys` loads, and the phrasebook facts.py reads as it loads
+    MODULES = ("__init__.py", "claims.py", "facts.py", "keys.py", "layout.py", "names.py", "paths.py", "phrasebook.yaml",
+               "render.py", "rocq.py", "schema.py", "shapes.py", "unitmodel.py", "unitpaths.py", "yamlio.py")
     # the merges rule D11 holds: a pull request into main, and a merge queue group, which is main's
     EVENTS = (("pull_request", "main"), ("merge_group", ""))
     # a head that leaves the window file as its base has it; a base whose window is a directory (holding one file)
@@ -14936,7 +15147,7 @@ def assert_history_before(test, job, tests):
 @unittest.skipUnless(HAVE_WORKFLOWS, NO_WORKFLOWS)
 class EnrollPublishTestsJobTest(unittest.TestCase):
     """pr.yml's enroll_publish_tests job, which runs the enrolment and the publishing tools' tests in one pool
-    (tools/oft/tests/parallel.py) dealt to three legs, and the reach step's block that answers whether it runs: in a run
+    (tools/oft/tests/parallel.py) dealt to four legs, and the reach step's block that answers whether it runs: in a run
     that starts every slow job (the step's fast filter), where the head tree holds tools/enroll/tests or
     tools/publish/tests, and only then; so never on a pull request of the internal repository, and never in
     theorem-labs/oss-verify-proofs, whose tree has neither.  Where the whole_tree_lint job starts, this job starts
@@ -15016,15 +15227,15 @@ class EnrollPublishTestsJobTest(unittest.TestCase):
             with open(said) as f:
                 return r, f.read()
 
-    def test_the_job_is_three_legs_each_running_its_share_of_one_pool(self):
-        """A matrix of legs 0, 1 and 2, none cancelled by another's failure (Dispatch issue OSSV-892: a third leg, as
-        its spec's Design 13 gives a change whose tests two legs cannot keep within main's time); each leg's pool step
-        passes its own leg of that many (parallel.py --leg) and the weights file, which the tree holds where it holds
-        tools/publish/tests.  required reads the matrix's one result (RequiredNamesEachFailureTest).  A pr.yml whose
-        job keeps two legs (legs 0 and 1, `--leg "$LEG/2"`) fails here, naming the job."""
+    def test_the_job_is_four_legs_each_running_its_share_of_one_pool(self):
+        """A matrix of legs 0, 1, 2 and 3, none cancelled by another's failure (four, since three legs do not keep the
+        tests within main's time); each leg's pool step passes its own leg of that many (parallel.py --leg) and the
+        weights file, which the tree holds where it holds tools/publish/tests.  required reads the matrix's one result
+        (RequiredNamesEachFailureTest).  A pr.yml whose job keeps three legs (legs 0, 1 and 2, `--leg "$LEG/3"`) fails
+        here, naming the job."""
         job = self.job()
-        self.assertEqual(job["strategy"], {"fail-fast": False, "matrix": {"leg": [0, 1, 2]}},
-                         "pr.yml's enroll_publish_tests job: its strategy must be three legs, 0, 1 and 2")
+        self.assertEqual(job["strategy"], {"fail-fast": False, "matrix": {"leg": [0, 1, 2, 3]}},
+                         "pr.yml's enroll_publish_tests job: its strategy must be four legs, 0, 1, 2 and 3")
         s = step(job, self.STEP)
         self.assertEqual(s["env"]["LEG"], "${{ matrix.leg }}")
         # Python's bytecode under the runner's temp folder, and no -B (tools/oft/README.md, "Python's bytecode")
@@ -15048,7 +15259,7 @@ class EnrollPublishTestsJobTest(unittest.TestCase):
         self.assertEqual(s["working-directory"], "head")
         self.assertEqual(s["env"]["PYTHONPATH"], "${{ github.workspace }}/head/tools")
         both = ["tools/enroll/tests", "tools/publish/tests"]
-        leg = "-m oft.tests.parallel --leg 1/3 --weights %s " % self.WEIGHTS
+        leg = "-m oft.tests.parallel --leg 1/4 --weights %s " % self.WEIGHTS
         for folders, want in ((both, leg + "enroll/tests publish/tests\n"), (both[:1], leg + "enroll/tests\n"),
                               (both[1:], leg + "publish/tests\n"), ([], None)):
             with self.subTest(folders=folders):
@@ -15127,9 +15338,9 @@ class StreamTestsJobTest(unittest.TestCase):
     WHOLE_STEP = "the stream tools' tests that read the whole tree"
     # the step of each stream job that runs its tests
     TESTS_STEP = {"stream_tools": "the stream tools' tests",
-                  "stream_outside_tests": "the bin/, budgetwit-layer2/ and cloudbuild/ tests",
-                  "stream_alone_tests": "the bin/, budgetwit-layer2/ and cloudbuild/ tests that run with no other test "
-                                        "file beside them",
+                  "stream_outside_tests": "the bin/, branch-refs/, budgetwit-layer2/ and cloudbuild/ tests",
+                  "stream_alone_tests": "the bin/, branch-refs/, budgetwit-layer2/ and cloudbuild/ tests that run "
+                                        "with no other test file beside them",
                   WHOLE: WHOLE_STEP}
     # the job that runs a row of dev/stream/tests/outside_tests.tsv, by its kind (an `exclude` row runs in none)
     ROW_JOB = {"pytest": "stream_outside_tests", "xdist": "stream_outside_tests", "script": "stream_outside_tests",
@@ -15216,7 +15427,7 @@ class StreamTestsJobTest(unittest.TestCase):
         fetch and the blob fetches use (assert_history_before).  stream_alone_tests, whose rows run no git in its
         checkout, has no such step and keeps no token."""
         assert_history_before(self, self.jobs["stream_outside_tests"],
-                              "the bin/, budgetwit-layer2/ and cloudbuild/ tests")
+                              "the bin/, branch-refs/, budgetwit-layer2/ and cloudbuild/ tests")
         alone = self.jobs["stream_alone_tests"]
         self.assertNotIn(HISTORY_STEP, [s.get("name") for s in alone["steps"]])
         self.assertIs(alone["steps"][0]["with"]["persist-credentials"], False)
@@ -15482,9 +15693,10 @@ class OutsideInputsJobTest(unittest.TestCase):
             self.assertIn(case, names)
 
 
-GATEWAY_READS = ("projects/model-gateway-binary/", "changes/gateway-proofs/", "changes/gateway-premise/",
-                 "dev/gateway-model/theories/")
-GATEWAY_UNIT = "projects/model-gateway-binary/model-gateway"
+# the gateway binary's project folder (GatewayScriptsTest.setUpClass fails unless WITHHELD names exactly one)
+GATEWAY_DIR = "projects/%s/" % (GATEWAY_PROJECTS[0] if GATEWAY_PROJECTS else None)
+GATEWAY_READS = (GATEWAY_DIR, "changes/gateway-proofs/", "changes/gateway-premise/", "dev/gateway-model/theories/")
+GATEWAY_UNIT = GATEWAY_DIR + GATEWAY_HARNESS
 GATEWAY_CHECK_INPUTS = ("changes/gateway-proofs/hand_copies.py", "changes/gateway-proofs/hand-copies.json",
                         GATEWAY_UNIT + "/source/model-gateway/src", GATEWAY_UNIT + "/shape/Events.v",
                         "dev/gateway-model/theories", GATEWAY_UNIT + "/proofs/lib/Counterexamples.v")
@@ -15501,7 +15713,16 @@ GATEWAY_REQUIRED_STEP = "the gateway's scripts passed when the change touches wh
 FAKE_PYTHON = '#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$PYTHON_LOG"\nexit "${PYTHON_RC:-0}"\n'
 
 
+@unittest.skipUnless(os.path.isfile(WITHHELD), NO_WITHHELD)
 class GatewayScriptsTest(MadeFromRepo):
+    @classmethod
+    def setUpClass(cls):
+        if len(GATEWAY_PROJECTS) != 1:
+            raise AssertionError("tools/publish/withheld.yaml names %d projects that are the gateway's harness and a "
+                                 "suffix (%s), and the tests below read one" % (len(GATEWAY_PROJECTS),
+                                                                                 ", ".join(GATEWAY_PROJECTS)))
+        super().setUpClass()
+
     def setUp(self):
         super().setUp()
         self.write({WORKFLOW_PATH: self.workflow()})
@@ -15572,7 +15793,7 @@ class GatewayScriptsTest(MadeFromRepo):
                 ("another project", {"projects/curl/project.yaml": "project: curl\n"}, "false"),
                 ("another change's folder", {"changes/gateway-binary/a.txt": "x\n"}, "false"),
                 ("paths that only begin like those it reads",
-                 {"projects/model-gateway-binary-old/a.txt": "x\n", "changes/gateway-proofs-old/a.txt": "x\n",
+                 {GATEWAY_DIR[:-1] + "-old/a.txt": "x\n", "changes/gateway-proofs-old/a.txt": "x\n",
                   "dev/gateway-model/theoriesx/a.v": "x\n", "a.gitattributes": "x\n"}, "false")]):
             with self.subTest(case=name):
                 self.assertEqual(self.answer(files), want, self.line)
@@ -22174,7 +22395,8 @@ class PrRequiredRouteTest(StandIn):
         (whether it ended cancelled: RequiredCancelledNeedTest).  The cut's required has
         neither need, and of the three lines HOSTED's and ROUTE's alone, and its step's text is the same but for the
         lines that read the gateway model's job, gateway_model, which the cut takes out with that job and required's
-        need of it, each from a marked block of its own (OSSV-1046)."""
+        need of it, each from a marked block of its own (OSSV-1046).  The cut also takes required's need of
+        gateway_scripts out, from a marked block of its own, wherever WITHHELD marks the internal tree (OSSV-975)."""
         from oft import release_tree
         job = load("pr.yml")["jobs"]["required"]
         self.assertLessEqual({ROUTE_JOB, ROUTE_RESTARTS}, set(job["needs"]))
@@ -22192,7 +22414,8 @@ class PrRequiredRouteTest(StandIn):
                 found[0] + 1, text, "outside" if held else "inside"))
         cut = self.cut()["jobs"]["required"]
         self.assertEqual(sorted(set(job["needs"]) - set(cut["needs"])),
-                         sorted({ROUTE_JOB, ROUTE_RESTARTS} | ({"gateway_model"} & set(job["needs"]))))
+                         sorted({ROUTE_JOB, ROUTE_RESTARTS} | ({"gateway_model"} & set(job["needs"]))
+                                | ({"gateway_scripts"} if os.path.isfile(WITHHELD) else set())))
         cut_step = step(cut, self.COLLECT)
         self.assertEqual({k: words(cut_step["env"][k]) for k in self.ENV if k in cut_step["env"]},
                          {k: self.ENV[k] for k in self.SHIPPED})

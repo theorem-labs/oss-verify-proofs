@@ -5,7 +5,9 @@ is one call, helpers.SCRIPT_CALL, which runs the file as `shell: bash` runs a st
 a GitHub App can change .github/scripts/ with the Contents permission alone, and pr.yml only with the Workflows
 permission as well, so a pull request's own copy of a script would decide its own verdict (pr.yml's header).  This
 holds each call to that, each job to putting the base's scripts in base/ before the step, and the rest of the shape
-that keeps a script the step's text (no ${{ }} in it, which GitHub would not fill in; no other shell)."""
+that keeps a script the step's text (no ${{ }} in it, which GitHub would not fill in; no other shell).  The one other
+call is lint's RENDER_STEP, helpers.RENDER_CALL: it runs the base's copy of lint-render.sh where that copy holds the
+pins of the compile of review.md, and the head's copy only where it does not (OSSV-612's R37; ReviewLock)."""
 import contextlib
 import fnmatch
 import hashlib
@@ -36,6 +38,8 @@ INTERNAL_TREE = os.path.isdir(os.path.join(REPO, "tools", "publish"))
 # A script of .github/scripts/pr/, which a step's run names only in the one call: a base checkout names the directory
 # in its sparse patterns, and that is no call
 SCRIPT_FILE = re.compile(r"\.github/scripts/pr/[a-z0-9-]+\.sh")
+# the name of lint's step that checks the generated files, whose script is .github/scripts/pr/lint-render.sh
+RENDER_STEP = "generated files equal their rendering"
 # The call's two pieces, which helpers.SCRIPT_CALL and each copy of its pattern (ScriptCalls.COPIES and
 # ReadNoWorkflow.COPIES) hold
 CALL_PIECES = ("exec bash --noprofile --norc -eo pipefail ",
@@ -180,10 +184,18 @@ def skipped_here(step, script):
     return not os.path.isfile(os.path.join(REPO, script)) and runs_only_where_its_script_is(step, script)
 
 
+def render_call(workflow, job, step):
+    """The match of helpers.RENDER_CALL for lint's RENDER_STEP of pr.yml, the one step whose call may run the head's
+    copy of its script; None for any other step, and for that step when its run is not RENDER_CALL."""
+    if (workflow, job, step.get("name")) != ("pr.yml", "lint", RENDER_STEP) or not isinstance(step.get("run"), str):
+        return None
+    return helpers.RENDER_CALL.fullmatch(step["run"])
+
+
 def script_calls(texts):
-    """[(workflow, job, step, script)] of each call (helpers.SCRIPT_CALL) in the workflows of TEXTS ({file name: its
-    text}); a step is named by its name, else its id, else #<its index>.  No step but a call names a script
-    (ScriptCalls' setUp holds it): the reach step reads no script since Dispatch issue OSSV-737's fast filter."""
+    """[(workflow, job, step, script)] of each helpers.SCRIPT_CALL in TEXTS ({file name: its text}); a step is named
+    by its name, else its id, else #<its index>. ScriptCalls.setUp also permits lint's separate RENDER_CALL form,
+    which this inventory leaves out."""
     found = []
     for name, text in sorted(texts.items()):
         doc = yamlio.load(text, where=name) or {}
@@ -228,10 +240,10 @@ class ScriptCalls(unittest.TestCase):
                 for i, step in enumerate(job.get("steps") or []):
                     run = step.get("run")
                     if isinstance(run, str) and SCRIPT_FILE.search(run):
-                        m = helpers.SCRIPT_CALL.fullmatch(run)
+                        m = helpers.SCRIPT_CALL.fullmatch(run) or render_call(name, job_name, step)
                         self.assertIsNotNone(m, "%s %s step %d: a run that names a script of .github/scripts/pr/ is "
-                                                "the one call helpers.SCRIPT_CALL, and nothing else: %r"
-                                             % (name, job_name, i, run))
+                                                "the one call helpers.SCRIPT_CALL (lint's RENDER_STEP: "
+                                                "helpers.RENDER_CALL), and nothing else: %r" % (name, job_name, i, run))
                         self.calls.append((name, doc, job_name, i, step, m.group(1)))
 
     def test_each_call_runs_a_script_that_is_there_and_each_script_is_called(self):
@@ -338,26 +350,27 @@ class ScriptCalls(unittest.TestCase):
                 self.assertEqual(block_call_problems(texts), want)
 
     def test_each_script_is_read_from_the_base_s_checkout(self):
-        """The call reads base/, and the job puts the base's .github/scripts/pr/ there before the step: a checkout of
-        the plan's base into base/, or the base worktree a step of the job adds, each sparse set of which takes the
-        scripts.  A script is never read from head/, the event's commit, which the pull request writes."""
-        for name, doc, job_name, i, step, script in self.calls:
+        """The job puts the base's .github/scripts/pr/ in base/ before each step that calls a script: a checkout of the
+        plan's base into base/, or the base worktree a step of the job adds, each sparse set of which takes the scripts.
+        test_each_copy_of_the_call_s_pattern_reads_the_same_call holds that the call reads base/."""
+        for name, doc, job_name, i, step, _script in self.calls:
             with self.subTest(workflow=name, job=job_name, step=step.get("name") or step.get("id")):
-                self.assertEqual(step["run"],
-                                 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script)
                 self.assertTrue(base_holds_the_scripts(doc["jobs"][job_name]["steps"][:i]),
                                 "no base/ holding the base's .github/scripts/pr/ before the step")
 
     def test_a_pull_request_s_own_copy_of_a_script_runs_in_no_step(self):
         """Each call, run as its step runs it, in a workspace whose head/ holds a pull request's own copy of every
-        script and whose base/ holds the base's: the base's copy runs, in every step."""
+        script and whose base/ holds the base's: the base's copy runs, in every step.  Each copy of lint-render.sh
+        holds the pin of actions-lock.json, as every copy since the compile of review.md does; ReviewLock holds the
+        head's copy that runs where the base's copy holds none."""
         with tempfile.TemporaryDirectory(prefix="oft-scripts-") as ws:
             for side in ("head", "base"):
                 d = os.path.join(ws, side, ".github", "scripts", "pr")
                 os.makedirs(d)
                 for n in os.listdir(SCRIPTS):
                     with open(os.path.join(d, n), "w", encoding="utf-8") as f:
-                        f.write("echo %s\n" % side)
+                        f.write("echo %s\n" % side + ("actions_sha256=%s\n" % ReviewLock.ACTIONS_PIN
+                                                      if n == "lint-render.sh" else ""))
             for name, _doc, job_name, _i, step, script in self.calls:
                 with self.subTest(workflow=name, job=job_name, script=script):
                     if skipped_here(step, script):
@@ -551,8 +564,10 @@ class ScriptCalls(unittest.TestCase):
         # helpers.SCRIPT_CALL and the copy under tools/oft/ are ReadNoWorkflow's, whose checks read no workflow
         for rel in self.COPIES:
             copy_holds_the_call(self, rel)
-        for name, _doc, _job, _i, step, script in self.calls:
-            self.assertEqual(step["run"], 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script)
+        for name, _doc, job, _i, step, script in self.calls:
+            if render_call(name, job, step) is None:
+                self.assertEqual(step["run"],
+                                 'exec bash --noprofile --norc -eo pipefail "$GITHUB_WORKSPACE/base/%s"' % script)
 
     def test_inline_scripts_gives_the_workflow_its_steps_texts(self):
         """helpers.inline_scripts, for a test of a workflow's whole text: the text it gives parses to the jobs that
@@ -865,6 +880,435 @@ class BaseDecides(unittest.TestCase):
         self.assertNotIn("head/", "\n".join(calls))
 
 
+@unittest.skipUnless(shutil.which("git") and shutil.which("sha256sum"), "git or sha256sum is not installed")
+class ReviewLock(unittest.TestCase):
+    """lint's step RENDER_STEP and the review workflow: the step fails unless .github/aw/actions-lock.json holds the
+    bytes the script pins, and then the pinned gh-aw v1.4.8 compiles a copy of the change's .github/ and
+    .gitattributes, in a git repository of its own, and the step fails unless review.lock.yml and
+    .github/aw/actions-lock.json are what it writes, whole, and it writes no other file.  The step runs as the
+    workflow runs it, with the script under test in base/ (copy_of OFT_LINT_RENDER) and the tree under test in head/,
+    each a git repository, as base/ is the base's worktree and head/ the checkout.  It runs the base's copy of the
+    script where that copy holds the pin of actions-lock.json, and the head's copy where it does not, as main's copy
+    before the compile of review.md (OLD_RENDER) holds none; the first line of its log names the copy that ran.
+    Stand-ins on PATH: a gh-aw that logs its call and writes the files a case gives it, a sha256sum that takes every
+    file but actions-lock.json for the pinned one
+    (test_the_download_is_pinned_and_a_binary_that_is_not_gh_aw_v1_4_8_stops_the_step runs the real one), a curl that
+    logs its call and serves that gh-aw, and a python in place of the generator."""
+
+    PIN = "706ecc3eb412d19e0fa4059c87bf8e18c945e61d1e599792697e76886a567826"
+    # the sha256 of .github/aw/actions-lock.json that the script pins
+    ACTIONS_PIN = "e86252da2deba75ac0661aee6c2e64f075185b4929fe9db5dd353779c0b48e6d"
+    URL = "https://github.com/github/gh-aw/releases/download/v1.4.8/linux-amd64"
+    REVIEW = ".github/workflows/review.md"
+    LOCK = ".github/workflows/review.lock.yml"
+    ACTIONS = ".github/aw/actions-lock.json"
+    OTHER = ".github/workflows/x.yml"
+    # the tree under test: the review workflow's three files, .gitattributes and another workflow
+    TREE = {REVIEW: "---\non: issues\n---\nReview the pull request.\n",
+            LOCK: '# gh-aw-metadata: {"frontmatter_hash":"f"}\njobs:\n  a:\n    steps:\n      - run: echo a\n',
+            # the bytes of .github/aw/actions-lock.json whose sha256 is the script's pin, ACTIONS_PIN
+            ACTIONS: ('{\n  "entries": {\n    "github/gh-aw-actions/setup@v1.4.8": {\n'
+                      '      "repo": "github/gh-aw-actions/setup",\n      "version": "v1.4.8",\n'
+                      '      "sha": "77d9990c6365a3aec005be071518ac236abafce5"\n    }\n  }\n}\n'),
+            ".gitattributes": ".github/workflows/*.lock.yml linguist-generated=true\n",
+            OTHER: "on: push\n"}
+    PASSED = ("gh-aw v1.4.8, its sha256 %s checked, compiled .github/workflows/review.md with --strict and "
+              ".github/aw/actions-lock.json, its sha256 %s checked: .github/workflows/review.lock.yml and "
+              ".github/aw/actions-lock.json equal what it wrote, and it wrote no other file" % (PIN, ACTIONS_PIN))
+    # the line for an actions-lock.json that is not the pinned file, where %s says what the head holds
+    PINNED = ("::error file=.github/aw/actions-lock.json::lint-render.sh pins .github/aw/actions-lock.json to the "
+              "sha256 " + ACTIONS_PIN + ", and %s: a change of an action's SHA, or a move to another gh-aw version, "
+              "changes the pins in lint-render.sh in one pull request and the compiled files in the next")
+    NOTHING = ("no .github/workflows/review.md, .github/workflows/review.lock.yml or .github/aw/actions-lock.json in "
+               "this tree: gh-aw compiles nothing")
+    DIFFERS = ("::error file=%s::%s is not what gh-aw v1.4.8 writes from .github/workflows/review.md: run "
+               "`gh aw compile --strict review` with gh-aw v1.4.8 and commit what it writes")
+    ANOTHER = ("::error file=%s::gh-aw v1.4.8's compile of .github/workflows/review.md %s %s, another file, which it "
+               "must leave as the tree holds it")
+    FAILED = ("::error file=.github/workflows/review.md::gh-aw v1.4.8's compile --strict of .github/workflows/review.md "
+              "failed")
+    GENERATED = "python -m oft --root head generate --check --skip-shared"
+    # A stand-in gh-aw: it logs where it runs, its arguments, the top of its git repository and the review.md it
+    # reads; it writes .gitattributes where the copy has none, as gh-aw v1.4.8 does; with no review.md it fails, as gh-aw
+    # v1.4.8 does ("workflow 'review' not found in local .github/workflows", exit 1); then it copies the files of
+    # $AW_WRITES over its directory, removes $AW_REMOVES and exits $AW_EXIT.
+    GH_AW = ('#!/usr/bin/env bash\n'
+             '{ pwd; echo "$*"; git rev-parse --show-toplevel; cat .github/workflows/review.md; } > "$AW_LOG"\n'
+             '[ -e .gitattributes ] || printf %s ".github/workflows/*.lock.yml linguist-generated=true"'
+             ' > .gitattributes\n'
+             '[ -f .github/workflows/review.md ] || '
+             '{ echo "workflow \'review\' not found in local .github/workflows" >&2; exit 1; }\n'
+             '[ -z "${AW_WRITES:-}" ] || cp -R "$AW_WRITES/." .\n'
+             '[ -z "${AW_REMOVES:-}" ] || rm -- "$AW_REMOVES"\n'
+             'exit "${AW_EXIT:-0}"\n')
+    # A stand-in sha256sum: it hands each sum it prints, and a check of a line that names actions-lock.json, to the
+    # real sha256sum ($SHA256SUM_REAL), and takes every other file it checks for the pinned one.
+    SHA256SUM = ('#!/bin/sh\n[ "$1" = --check ] || exec "$SHA256SUM_REAL" "$@"\nline=$(cat)\n'
+                 'case $line in *actions-lock.json) echo "$line" | "$SHA256SUM_REAL" "$@" ;; esac\n')
+    # A stand-in curl: it logs its arguments, one a line, and copies $CURL_SERVES to its --output path.
+    CURL = ('#!/usr/bin/env bash\nprintf \'%s\\n\' "$@" > "$CURL_LOG"\nout=; prev=\n'
+            'for a in "$@"; do [ "$prev" = --output ] && out=$a; prev=$a; done\ncp -- "$CURL_SERVES" "$out"\n')
+    # A stand-in python, in place of the generator: it says how it was called, and exits $GENERATE_EXIT.
+    PYTHON = '#!/bin/sh\necho "python $*"\nexit "${GENERATE_EXIT:-0}"\n'
+    RENDER = ".github/scripts/pr/lint-render.sh"
+    # The pre-compile renderer is the baseline for commits below P: they must still render the other generated files
+    # without review.md or an action pin.
+    OLD_RENDER = ('set -euo pipefail\n'
+                  '[ -e head/release.yaml ] || { echo "no facts yet: nothing is rendered"; exit 0; }\n'
+                  'tools=base/tools\n'
+                  'if [ "$KIND" != contributor ] && grep -q \'^tools/oft/\' "$RUNNER_TEMP/changed.txt"; then\n'
+                  '  tools=head/tools\n'
+                  'fi\n'
+                  'skip=()\n'
+                  'if grep -q -- \'"--skip-shared"\' "$tools/oft/__main__.py"; then skip=(--skip-shared); fi\n'
+                  'PYTHONPATH="$tools" python -m oft --root head generate --check "${skip[@]}"\n')
+    # the first line of the step's log, where the base's copy runs (from the base's commit), and where the head's
+    # copy runs (from the head's commit and the base's)
+    BASE_RAN = "The base's copy of .github/scripts/pr/lint-render.sh runs, from %s."
+    HEAD_RAN = ("The head's copy of .github/scripts/pr/lint-render.sh runs, from %s: the base's copy, from %s, holds no "
+                "pin of .github/aw/actions-lock.json, so it does not compile .github/workflows/review.md.")
+
+    def setUp(self):
+        if not os.path.isdir(WORKFLOWS):
+            self.skipTest("no .github/workflows/ beside tools/oft")
+        doc = yamlio.load_file(os.path.join(WORKFLOWS, "pr.yml"))
+        self.run_text = next(s for s in doc["jobs"]["lint"]["steps"] if s.get("name") == RENDER_STEP)["run"]
+        tmp = tempfile.TemporaryDirectory(prefix="oft-review-lock-")
+        self.addCleanup(tmp.cleanup)
+        self.ws = tmp.name
+        self.write({"base/" + self.RENDER: self.script(),
+                    "base/tools/oft/__main__.py": 'p.add_argument("--skip-shared")\n',
+                    "bin/curl": self.CURL, "bin/sha256sum": self.SHA256SUM, "bin/python": self.PYTHON,
+                    "bin/gh-aw": self.GH_AW})
+        helpers.git_repo(os.path.join(self.ws, "base"))
+        self.log = os.path.join(self.ws, "aw.log")
+        self.curl_log = os.path.join(self.ws, "curl.log")
+        self.binary = os.path.join(self.ws, "tmp", "gh-aw-v1.4.8")
+
+    def write(self, files):
+        for rel, text in files.items():
+            path = os.path.join(self.ws, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            if rel.startswith("bin/"):
+                os.chmod(path, 0o755)
+
+    def tree(self, files=None, facts=True):
+        """head/ afresh, a git repository with FILES (TREE when None) and, with FACTS, a release.yaml in its one commit;
+        and no log, RUNNER_TEMP or written files of a run before."""
+        for d in ("head", "tmp", "writes"):
+            shutil.rmtree(os.path.join(self.ws, d), ignore_errors=True)
+        for log in (self.log, self.curl_log):
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(log)
+        files = dict(self.TREE if files is None else files)
+        if facts:
+            files["release.yaml"] = "release: x\n"
+        self.write({"head/" + rel: text for rel, text in files.items()})
+        helpers.git_repo(os.path.join(self.ws, "head"))
+        os.makedirs(os.path.join(self.ws, "tmp"))
+
+    def run_step(self, writes=None, placed=True, run=None, **env):
+        """The step, run as GitHub runs it, the stand-in gh-aw writing the files of WRITES ({path: text}): (its exit,
+        its lines).  With PLACED, the stand-in is where the script keeps its binary, in RUNNER_TEMP; else curl serves
+        it.  RUN, when given, is the step's text in place of pr.yml's."""
+        standin = os.path.join(self.ws, "bin", "gh-aw")
+        if placed:
+            shutil.copy(standin, self.binary)
+        full = dict(os.environ, PATH=os.path.join(self.ws, "bin") + os.pathsep + os.environ["PATH"],
+                    GITHUB_WORKSPACE=self.ws, RUNNER_TEMP=os.path.join(self.ws, "tmp"), KIND="contributor",
+                    AW_LOG=self.log, CURL_LOG=self.curl_log, CURL_SERVES=standin,
+                    SHA256SUM_REAL=shutil.which("sha256sum"), **env)
+        full.pop("PYTHONPATH", None)
+        full.pop("AW_WRITES", None)
+        if writes:
+            self.write({"writes/" + rel: text for rel, text in writes.items()})
+            full["AW_WRITES"] = os.path.join(self.ws, "writes")
+        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run or self.run_text],
+                           cwd=self.ws, env=full, capture_output=True, text=True)
+        return r.returncode, (r.stdout + r.stderr).splitlines()
+
+    @staticmethod
+    def errors(lines):
+        return sorted(line for line in lines if line.startswith("::error"))
+
+    def test_the_step_fails_unless_the_compile_leaves_each_file_as_the_tree_holds_it(self):
+        """The stand-in gh-aw writes, in turn: the tree's own two files (the control, which passes); review.lock.yml
+        with one step's run text changed and its metadata line kept; actions-lock.json changed; review.lock.yml where
+        the tree has none; .gitattributes and a file in a folder the tree lacks, two other files; the tree's two files,
+        removing another one; and the tree's two files, with a failed compile.  Each case but the control fails the
+        step with an ::error:: line for each file, or for the compile, and the generator runs in each."""
+        lock, actions, other, new = self.LOCK, self.ACTIONS, self.OTHER, ".github/new/y.lock.yml"
+        same = {lock: self.TREE[lock], actions: self.TREE[actions]}
+        for case, writes, tree, env, errors in (
+                ("control: the tree's own bytes", same, None, {}, []),
+                ("one step's run text", {lock: self.TREE[lock].replace("echo a", "echo b")}, None, {},
+                 [self.DIFFERS % (lock, lock)]),
+                ("actions-lock.json", {actions: '{\n  "entries": {"a": {}}\n}\n'}, None, {},
+                 [self.DIFFERS % (actions, actions)]),
+                ("no review.lock.yml in the tree", same, {k: v for k, v in self.TREE.items() if k != lock}, {},
+                 [self.DIFFERS % (lock, lock)]),
+                ("two other files", {".gitattributes": "* text=auto\n", new: "y\n"}, None, {},
+                 [self.ANOTHER % (".gitattributes", "writes", ".gitattributes"), self.ANOTHER % (new, "writes", new)]),
+                ("a file it removes", same, None, {"AW_REMOVES": other}, [self.ANOTHER % (other, "removes", other)]),
+                ("the compile fails", same, None, {"AW_EXIT": "1"}, [self.FAILED])):
+            with self.subTest(case=case):
+                self.tree(tree)
+                rc, lines = self.run_step(writes, **env)
+                self.assertEqual(rc, 1 if errors else 0, lines)
+                self.assertEqual(self.errors(lines), sorted(errors), lines)
+                self.assertEqual(self.PASSED in lines, not errors, lines)
+                self.assertIn(self.GENERATED, lines)
+
+    def test_gh_aw_compiles_a_copy_of_the_change_s_review_md_in_a_repository_of_its_own(self):
+        """It runs `compile --strict --no-check-update review` in a directory under RUNNER_TEMP that is the top of a
+        git repository, as in an author's checkout, and reads head/'s review.md there, not base/'s.  A compile that
+        writes other bytes leaves head/'s files as they were.  The control: another review.md in head/ is the one it
+        reads."""
+        self.write({"base/" + self.REVIEW: "the base's review\n"})
+        for text in (self.TREE[self.REVIEW], "---\non: issues\n---\nAnother review.\n"):
+            with self.subTest(review=text):
+                self.tree(dict(self.TREE, **{self.REVIEW: text}))
+                rc, lines = self.run_step({self.LOCK: "changed\n"})
+                self.assertEqual((rc, self.errors(lines)), (1, [self.DIFFERS % (self.LOCK, self.LOCK)]), lines)
+                with open(self.log, encoding="utf-8") as f:
+                    where, args, top, review = f.read().split("\n", 3)
+                self.assertEqual(args, "compile --strict --no-check-update review")
+                self.assertEqual(os.path.realpath(where), os.path.realpath(top))
+                self.assertTrue(os.path.realpath(where).startswith(os.path.realpath(os.path.join(self.ws, "tmp"))
+                                                                   + os.sep), where)
+                self.assertEqual(review, text)
+                for rel in self.TREE:
+                    with open(os.path.join(self.ws, "head", rel), encoding="utf-8") as f:
+                        self.assertEqual(f.read(), self.TREE[rel] if rel != self.REVIEW else text, rel)
+
+    def test_a_tree_without_the_review_workflow_s_files_fetches_and_runs_no_gh_aw(self):
+        """No review.md, review.lock.yml or actions-lock.json: the step says that gh-aw compiles nothing, downloads
+        nothing and passes.  The control: review.md and the pinned actions-lock.json, which the downloaded gh-aw
+        compiles; the review.lock.yml it writes, which the tree lacks, fails the step."""
+        none = {k: v for k, v in self.TREE.items() if k not in (self.REVIEW, self.LOCK, self.ACTIONS)}
+        writes = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
+        control = dict(none, **{self.REVIEW: self.TREE[self.REVIEW], self.ACTIONS: self.TREE[self.ACTIONS]})
+        for case, tree, rc in (("none of the three", none, 0),
+                               ("control: review.md and actions-lock.json", control, 1)):
+            with self.subTest(case=case):
+                self.tree(tree)
+                code, lines = self.run_step(writes, placed=False)
+                self.assertEqual(code, rc, lines)
+                self.assertEqual((os.path.exists(self.curl_log), os.path.exists(self.log)), (bool(rc), bool(rc)))
+                self.assertEqual(self.NOTHING in lines, not rc, lines)
+                self.assertEqual(self.errors(lines), [self.DIFFERS % (self.LOCK, self.LOCK)] if rc else [], lines)
+                self.assertIn(self.GENERATED, lines)
+
+    def test_an_actions_lock_json_without_the_pinned_bytes_stops_the_step_before_gh_aw(self):
+        """gh-aw writes the SHAs of actions-lock.json into review.lock.yml and writes the file back unchanged, so its
+        compile passes a head whose actions-lock.json and review.lock.yml both name another commit for the setup
+        action.  With the real sha256sum for actions-lock.json (the stand-in hands it that check), such a head fails
+        the step with one ::error:: line that gives the file's sha256 and the pin, and a head with review.md and no
+        actions-lock.json fails it with one that says so: each downloads and runs no gh-aw, and the generator runs.
+        The control: the pinned bytes, with a review.lock.yml that names their commit, pass."""
+        setup = "77d9990c6365a3aec005be071518ac236abafce5"
+        self.assertIn('"sha": "%s"' % setup, self.TREE[self.ACTIONS])
+        self.assertEqual(hashlib.sha256(self.TREE[self.ACTIONS].encode()).hexdigest(), self.ACTIONS_PIN)
+        another = self.TREE[self.ACTIONS].replace(setup, "1" * 40)
+        step = "      - uses: github/gh-aw-actions/setup@%s # v1.4.8\n"
+        for case, actions, sha, error in (
+                ("another commit for the setup action", another, "1" * 40,
+                 self.PINNED % ("its sha256 is " + hashlib.sha256(another.encode()).hexdigest())),
+                ("no actions-lock.json", None, setup, self.PINNED % "there is no such file"),
+                ("control: the pinned bytes", self.TREE[self.ACTIONS], setup, None)):
+            with self.subTest(case=case):
+                tree = dict(self.TREE, **{self.LOCK: self.TREE[self.LOCK] + step % sha})
+                tree.pop(self.ACTIONS)
+                if actions is not None:
+                    tree[self.ACTIONS] = actions
+                self.tree(tree)
+                # the stand-in gh-aw writes the head's own files, as gh-aw does from the head's actions-lock.json
+                code, lines = self.run_step({p: tree[p] for p in (self.LOCK, self.ACTIONS) if p in tree}, placed=False)
+                self.assertEqual(code, 1 if error else 0, lines)
+                self.assertEqual(self.errors(lines), [error] if error else [], lines)
+                self.assertEqual(self.PASSED in lines, not error, lines)
+                self.assertEqual((os.path.exists(self.curl_log), os.path.exists(self.log)), (not error, not error))
+                self.assertIn(self.GENERATED, lines)
+
+    def test_the_download_is_pinned_and_a_binary_that_is_not_gh_aw_v1_4_8_stops_the_step(self):
+        """With the real sha256sum, the stand-in gh-aw fails the step before it runs and before the generator, with an
+        ::error:: that gives its sha256 and the pin: as curl downloads it, from gh-aw's v1.4.8 release and retried in a
+        bounded time, and as a file already in RUNNER_TEMP, which no download replaces.  The control: the stand-in
+        sha256sum takes the same download for the pinned file, and the step passes."""
+        with open(os.path.join(self.ws, "bin", "gh-aw"), "rb") as f:
+            got = hashlib.sha256(f.read()).hexdigest()
+        refused = ["::error::%s is not the pinned gh-aw v1.4.8: its sha256 is %s, not %s" % (self.binary, got, self.PIN)]
+        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
+        for case, placed, real, rc in (("downloaded", False, True, 1), ("already in RUNNER_TEMP", True, True, 1),
+                                       ("control: downloaded, and the stand-in sha256sum", False, False, 0)):
+            with self.subTest(case=case):
+                self.tree()
+                if real:
+                    with contextlib.suppress(FileNotFoundError):
+                        os.remove(os.path.join(self.ws, "bin", "sha256sum"))
+                else:
+                    self.write({"bin/sha256sum": self.SHA256SUM})
+                code, lines = self.run_step(same, placed=placed)
+                self.assertEqual(code, rc, lines)
+                self.assertEqual(self.errors(lines), refused if rc else [], lines)
+                self.assertEqual((os.path.exists(self.log), self.GENERATED in lines), (not rc, not rc), lines)
+                self.assertEqual(os.path.exists(self.curl_log), not placed)
+                if placed:
+                    continue
+                with open(self.curl_log, encoding="utf-8") as f:
+                    args = f.read().splitlines()
+                self.assertEqual(args[-1], self.URL)
+                self.assertLessEqual({"--fail", "--location", "--retry-all-errors"}, set(args))
+                for option, value in (("--output", self.binary), ("--retry", "5"), ("--retry-max-time", "120"),
+                                      ("--connect-timeout", "20"), ("--max-time", "300")):
+                    self.assertEqual(args[args.index(option) + 1], value, option)
+
+    def test_a_symbolic_link_for_a_file_of_the_review_workflow_fails_the_step(self):
+        """review.lock.yml as a link to a file of the same bytes, through which gh-aw would write: the step fails,
+        naming it, and runs no gh-aw.  The control: the same bytes as a file."""
+        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
+        for case, link, rc in (("a link", True, 1), ("control: a file", False, 0)):
+            with self.subTest(case=case):
+                self.tree()
+                if link:
+                    path = os.path.join(self.ws, "head", self.LOCK)
+                    os.rename(path, os.path.join(self.ws, "head", "lock.txt"))
+                    os.symlink(os.path.join(self.ws, "head", "lock.txt"), path)
+                code, lines = self.run_step(same)
+                self.assertEqual(code, rc, lines)
+                self.assertEqual(self.errors(lines), ["::error file=%s::%s is a symbolic link: gh-aw reads and writes it "
+                                                      "as a file" % (self.LOCK, self.LOCK)] if link else [], lines)
+                self.assertEqual(os.path.exists(self.log), not link)
+
+    def test_the_generator_runs_whatever_gh_aw_found_and_either_failure_fails_the_step(self):
+        """A failed check with a passing generator exits 1; a failing generator exits with its own code, whatever the
+        check found; a tree with no facts yet runs no generator and exits with the check's answer.  The control: both
+        pass."""
+        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
+        differs = {self.LOCK: "changed\n"}
+        for case, writes, generate, facts, rc in (("control: both pass", same, "0", True, 0),
+                                                  ("the check fails", differs, "0", True, 1),
+                                                  ("the generator fails", same, "3", True, 3),
+                                                  ("both fail", differs, "3", True, 3),
+                                                  ("no facts, the check fails", differs, "0", False, 1),
+                                                  ("no facts, the check passes", same, "0", False, 0)):
+            with self.subTest(case=case):
+                self.tree(facts=facts)
+                code, lines = self.run_step(writes, GENERATE_EXIT=generate)
+                self.assertEqual(code, rc, lines)
+                self.assertEqual(self.PASSED in lines, writes is same, lines)
+                self.assertEqual((self.GENERATED in lines, "no facts yet: nothing is rendered" in lines),
+                                 (facts, not facts), lines)
+
+    def script(self):
+        """The script under test."""
+        with open(copy_of("OFT_LINT_RENDER", os.path.join(SCRIPTS, "lint-render.sh")), encoding="utf-8") as f:
+            return f.read()
+
+    def base_copy(self, text):
+        """base/ with TEXT as its copy of the script, in a commit of its own."""
+        self.write({"base/" + self.RENDER: text})
+        helpers.git_commit(os.path.join(self.ws, "base"))
+
+    def commit(self, side):
+        return helpers.git(os.path.join(self.ws, side), "rev-parse", "HEAD")
+
+    def test_the_step_runs_the_base_s_copy_where_it_holds_the_pins_and_says_so(self):
+        """base/ holds the script under test, with its pins, and head/ a copy that says it ran and fails: the base's
+        copy runs, and the first line names it and the base's commit.  The control is the next case, whose base/
+        holds main's copy before the compile."""
+        self.tree(dict(self.TREE, **{self.RENDER: "echo the head's copy ran\nexit 7\n"}))
+        rc, lines = self.run_step({self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]})
+        self.assertEqual((rc, lines[:1]), (0, [self.BASE_RAN % self.commit("base")]), lines)
+        self.assertNotIn("the head's copy ran", lines)
+        self.assertIn(self.PASSED, lines)
+
+    def test_the_step_runs_the_head_s_copy_where_the_base_s_holds_no_pin_and_says_why(self):
+        """base/ holds main's copy before the compile (OLD_RENDER), and head/ the script under test: the head's copy
+        runs, the first line names it, the head's commit and the base's, and why; it compiles review.md and compares
+        both files.  The control: base/'s copy, run as a step that always ran it would, compiles nothing."""
+        self.base_copy(self.OLD_RENDER)
+        self.tree(dict(self.TREE, **{self.RENDER: self.script()}))
+        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
+        rc, lines = self.run_step(same)
+        self.assertEqual((rc, lines[:1]), (0, [self.HEAD_RAN % (self.commit("head"), self.commit("base"))]), lines)
+        self.assertIn(self.PASSED, lines)
+        with open(self.log, encoding="utf-8") as f:
+            self.assertEqual(f.read().split("\n")[1], "compile --strict --no-check-update review")
+        os.remove(self.log)
+        rc, lines = self.run_step(same, run="exec bash --noprofile --norc -eo pipefail base/" + self.RENDER)
+        self.assertEqual((rc, os.path.exists(self.log), self.PASSED in lines), (0, False, False), lines)
+
+    def test_a_head_that_moves_the_pin_with_actions_lock_json_fails_where_the_base_s_copy_holds_the_pin(self):
+        """g13's fourth branch: a head that changes the setup action's SHA in actions-lock.json, review.lock.yml as a
+        compile of it writes it, and its own copy's pin to the new file's SHA-256, with the real sha256sum for
+        actions-lock.json: the step runs the base's copy, whose pin refuses the file.  The control: the head's copy,
+        run as a step that always ran it would, passes the same tree."""
+        setup = "77d9990c6365a3aec005be071518ac236abafce5"
+        moved = self.TREE[self.ACTIONS].replace(setup, "1" * 40)
+        pin = hashlib.sha256(moved.encode()).hexdigest()
+        self.assertEqual(self.script().count(self.ACTIONS_PIN), 1)
+        lock = self.TREE[self.LOCK] + "      - uses: github/gh-aw-actions/setup@%s # v1.4.8\n" % ("1" * 40)
+        self.tree(dict(self.TREE, **{self.ACTIONS: moved, self.LOCK: lock,
+                                     self.RENDER: self.script().replace(self.ACTIONS_PIN, pin)}))
+        writes = {self.LOCK: lock, self.ACTIONS: moved}
+        rc, lines = self.run_step(writes)
+        self.assertEqual((rc, lines[:1]), (1, [self.BASE_RAN % self.commit("base")]), lines)
+        self.assertEqual(self.errors(lines), [self.PINNED % ("its sha256 is " + pin)], lines)
+        rc, lines = self.run_step(writes, run="exec bash --noprofile --norc -eo pipefail head/" + self.RENDER)
+        self.assertEqual((rc, self.errors(lines)), (0, []), lines)
+        self.assertIn(self.PASSED.replace(self.ACTIONS_PIN, pin), lines)
+
+    def test_a_hand_edit_of_the_lock_fails_where_the_base_s_copy_holds_no_pin(self):
+        """A head whose review.lock.yml has one step's run text changed by hand, over a base whose copy is main's
+        before the compile: the step runs the head's copy, which compiles review.md and fails on the lock.  The
+        control: the base's copy, run as a step that always ran it would, passes the same tree."""
+        self.base_copy(self.OLD_RENDER)
+        self.tree(dict(self.TREE, **{self.LOCK: self.TREE[self.LOCK].replace("echo a", "echo b"),
+                                     self.RENDER: self.script()}))
+        same = {self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]}
+        rc, lines = self.run_step(same)
+        self.assertEqual((rc, lines[:1]), (1, [self.HEAD_RAN % (self.commit("head"), self.commit("base"))]), lines)
+        self.assertEqual(self.errors(lines), [self.DIFFERS % (self.LOCK, self.LOCK)], lines)
+        rc, lines = self.run_step(same, run="exec bash --noprofile --norc -eo pipefail base/" + self.RENDER)
+        self.assertEqual((rc, self.errors(lines)), (0, []), lines)
+
+    def test_a_head_below_p_compiles_nothing_and_renders_as_the_old_copy_but_actions_lock_json_alone_fails(self):
+        """The commits below a release's P keep public main's .github/workflows/ and .github/aw/, which holds no
+        actions-lock.json, and carry this script, so a
+        pull request based on one of them holds none of review.md, review.lock.yml and actions-lock.json, and the
+        base's copy, this script, runs on it.  It compiles and fetches nothing, and then renders as main's copy before
+        the compile (OLD_RENDER) does, with that copy's exit, for a generator that passes and for one that fails.
+        Without the hold of .github/aw/, such a head would hold actions-lock.json alone: then gh-aw, the binary already
+        in RUNNER_TEMP, with no download, fails on the missing review.md, as gh-aw v1.4.8 does, and the step fails.
+        The control: the same tree with review.md and review.lock.yml passes, so the missing review.md is the cause."""
+        none = {k: v for k, v in self.TREE.items() if k not in (self.REVIEW, self.LOCK, self.ACTIONS)}
+        self.write({"old/" + self.RENDER: self.OLD_RENDER})
+        for generate in ("0", "1"):
+            with self.subTest(generator_exit=generate):
+                self.tree(none)
+                rc, lines = self.run_step(placed=False, GENERATE_EXIT=generate)
+                self.assertEqual(lines[:2], [self.BASE_RAN % self.commit("base"), self.NOTHING], lines)
+                self.assertEqual((os.path.exists(self.curl_log), os.path.exists(self.log)), (False, False))
+                old_rc, old_lines = self.run_step(
+                    placed=False, run="exec bash --noprofile --norc -eo pipefail old/" + self.RENDER,
+                    GENERATE_EXIT=generate)
+                self.assertEqual((rc, lines[2:]), (old_rc, old_lines), (lines, old_lines))
+                self.assertEqual((rc, lines[2:]), (int(generate), [self.GENERATED]), lines)
+        alone = dict(none, **{self.ACTIONS: self.TREE[self.ACTIONS]})
+        for case, tree, errors in (("actions-lock.json alone", alone, [self.FAILED]),
+                                   ("control: with review.md and review.lock.yml", self.TREE, [])):
+            with self.subTest(case=case):
+                self.tree(tree)
+                rc, lines = self.run_step({self.LOCK: self.TREE[self.LOCK], self.ACTIONS: self.TREE[self.ACTIONS]})
+                self.assertEqual((rc, self.errors(lines)), (1 if errors else 0, errors), lines)
+                self.assertEqual("workflow 'review' not found in local .github/workflows" in lines, bool(errors), lines)
+                self.assertFalse(os.path.exists(self.curl_log), lines)
+                with open(self.log, encoding="utf-8") as f:
+                    self.assertEqual(f.read().split("\n")[1], "compile --strict --no-check-update review")
+
 
 class SparsePatterns(unittest.TestCase):
     """takes_the_scripts, on the patterns each base checkout of pr.yml writes, and on ones that leave the scripts
@@ -910,7 +1354,7 @@ class ReleaseBase(unittest.TestCase):
 
 
 def copy_of(variable, default):
-    """The file a negative control names in the environment variable VARIABLE, else DEFAULT: the cases of
+    """The file a negative control names in the environment variable VARIABLE, else DEFAULT: the cases of ReviewLock,
     ElsewhereTable and Comments run against another copy of a file this checkout holds."""
     return os.environ.get(variable) or default
 

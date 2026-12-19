@@ -250,14 +250,16 @@ class ContractKeys(unittest.TestCase):
             self.assertEqual(self.whys(t, commit(t), base), unchanged(CRC, ENTRY, STATE, TABLE))
 
     def test_what_no_contract_reads_of_the_statement_folder_is_in_no_key(self):
-        """The fuzz target's source (source/, which no Rocq file reads), a field of harness.yaml with no pin in it,
-        and the statement library's files (Statements.v, Images.v, Characterise.v, Distribution.v), which no contract
-        here requires: a change to them all keeps every key, as a pull request that rebuilds the harness changes them
-        (the proof repair of libreac's pull request 35)."""
+        """The fuzz target's source (source/, which no Rocq file reads), lines/ (each build's line fact, which no Rocq
+        file reads), a field of harness.yaml with no pin in it, and the statement library's files
+        (Statements.v, Images.v, Characterise.v, Distribution.v), which no contract here requires: a change to them all
+        keeps every key, as a pull request that rebuilds the harness changes them (the proof repair of libreac's pull
+        request 35)."""
         with tree() as t:
             base = contract_repo(t)
             folder = "projects/zlib/checksum_fuzzer/"
             t.write(folder + "source/checksum_fuzzer.c", t.read(folder + "source/checksum_fuzzer.c") + "/* x */\n")
+            t.write(folder + "lines/plain.tsv", "# a line fact\n")
             y = t.yaml(folder + "harness.yaml")
             y["checks"][0]["what"] += " Again."
             t.put_yaml(folder + "harness.yaml", y)

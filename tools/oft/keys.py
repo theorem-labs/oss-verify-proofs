@@ -6,13 +6,19 @@ that part's check reads, so a part whose key has a recorded pass is not checked 
 
     every part      the statement folder projects/<p>/<h>/, but its README.md (generated, and no check reads it) and
                     the proofs, counterexamples and findings the per-project layout puts in it;
+                    its own regular Statements.v is read by its Rocq code (rocq.code), except by bytes for a :{{
+                    quotation, a comment or string literal open at the end, a NUL byte, a carriage return, bytes
+                    that are not valid UTF-8, a file over facts.MAX_BYTES, or imeout outside comments;
                     projects/<p>/project.yaml and every projects/<p>/*/harness.yaml (`oft fetch` unpacks a project's
                     archive only when every harness's builds are in it), each harness.yaml that may name a model by
                     its text less its two blocks (_project; OSSV-775 plan, D6); the checker (NOT_THE_CHECKER says
                     what is not)
-    build           the unit's proofs folder, but two parts of its build record that no check reads: its prose
-                    (provenance/PROVENANCE.md) and its licence evidence with the tooling that makes it
-                    (provenance/evidence/licence/); unitpaths.PROOFS_DROP names both, and the record itself,
+    build           the unit's proofs folder, but three parts of its build record that no check reads: its prose
+                    (provenance/PROVENANCE.md), its licence evidence with the tooling that makes it
+                    (provenance/evidence/licence/), and the index of its evidence directory
+                    (provenance/evidence/MANIFEST and MANIFEST.md; where a script writes them, a licence-only change
+                    rewrites them);
+                    unitpaths.PROOFS_DROP names all three, and the record itself,
                     provenance/PROVENANCE.yaml, which the rules read, stays keyed.  theories/, or for a unit at
                     another model (unitmodel.at_another_model) only its files that compile at every model and
                     theories/dune (unitpaths.theories_drop), so a change to theories/Premises.v re-keys no such unit;
@@ -29,7 +35,9 @@ unitpaths.py defines the paths of this table, and what each leaves out (unitpath
 unitpaths.theories_drop).  CI checks each part in a view that holds those paths and the unit's fetched binaries, and
 no other file of the tree (tools/oft/ci/check-units.sh), so a check cannot read a file that its key does not hold: a
 sibling's harness.yaml that may name a model is in the view as the same filtered text the key digests
-(unitpaths.filtered, `python3 -m oft.unitpaths --siblings-to`).
+(unitpaths.filtered, `python3 -m oft.unitpaths --siblings-to`).  The exception is Statements.v: its comments and
+layout remain in the view but not in the key outside the byte-read shapes above, because no keyed check's verdict
+depends on them (OSSV-537, R10, the exception to OSSV-276's R46).
 
 A unit's model is in its key by its own files alone (R3 of OSSV-775): its harness's blocks by its statement folder,
 which holds its harness.yaml whole, its project's by project.yaml, and the model and checker it is checked at by its
@@ -37,8 +45,8 @@ image component and, at another model, by what its theories component leaves out
 it: _project digests each harness.yaml whose bytes hold `semantics` or `images` (unitmodel.may_name) as the git blob
 id of unitmodel.strip_model of its text, the text less its two blocks and the comment and blank lines directly above
 the first of them.  A harness.yaml that holds neither word is there by its object id, as project.yaml is: on a tree
-where no harness.yaml holds either word every component is the bytes it is with no filter, so the filter needs no
-VERSION of its own (VERSION is 4), and keys.checker, which digests these tools, moves with them.
+where no harness.yaml holds either word, this filter changes no component, so it needs no VERSION of its own.
+VERSION is 6 for Statements.v's code id, and keys.checker, which digests these tools, moves with them.
 
 The proofs, counterexamples and findings are in either layout (layout.py): the proofs folder is proofs/<p>/<h>/ or
 projects/<p>/<h>/proofs/, and so on; a unit with one of them in both layouts has no key.  A part's components come
@@ -47,9 +55,12 @@ counterexamples and findings are checked (layout.is_change says which files thos
 release; for any other change, pr.yml checks the base's statements with the change's proofs, counterexamples and
 findings.
 
-Each path's id is a digest of its entries (the mode, type, git object id and name of each, as git ls-tree gives them;
-a file's own entry) and a digest of the checkout attributes of its files (CHECKOUT_ATTRIBUTES), since a .gitattributes
-change alters the bytes a check reads without changing a blob.  Each file is named by its path inside the path, so a
+Each path's id is a digest of its entries (the mode, type, id and name of each, as git ls-tree gives them; a file's
+own entry) and a digest of the checkout attributes of its files (CHECKOUT_ATTRIBUTES), since a .gitattributes
+change alters the bytes a check reads without changing a blob.  An entry's id is its git object id, except the
+harness's regular Statements.v outside the byte-read shapes: code: plus the SHA-256 of rocq.code of its strict
+UTF-8 text.  contracts.py decodes with surrogateescape for its work keys; R10 keeps invalid UTF-8 by bytes because
+these keys reuse check verdicts.  Each file is named by its path inside the path, so a
 folder that moves keeps its id, as every proofs, counterexamples and findings folder does when `oft port-layout`
 moves it into the per-project layout; the dune file oft generate then writes in a per-project proofs or
 counterexamples folder (the barrier, paths.is_gen) is left out of its id, and the unit's build key holds it as a
@@ -88,12 +99,14 @@ A plan reads the passes recorded on the branch check-results (oft plan --store),
 units/<p>/<h>/<part>/<key>.json.  No workflow of this repository writes or reads that branch."""
 import bisect
 import hashlib
+import os
 import re
 import subprocess
+import tempfile
 
 import yaml
 
-from . import layout, names, paths, unitmodel, unitpaths
+from . import facts, layout, names, paths, rocq, unitmodel, unitpaths
 
 # What each part's key holds by path is in unitpaths.py, which the views that CI checks each part in hold, too.
 PARTS = unitpaths.PARTS
@@ -102,7 +115,11 @@ PARTS = unitpaths.PARTS
 # tree id.  3: a build key holds every dune file of the unit's build path, the generated barriers among them
 # (_dune_path).  4: the proofs component leaves out the build record's prose and its licence evidence
 # (unitpaths.PROOFS_DROP), and a component's drop may name a path under its root, not only an entry of it.
-VERSION = "4"
+# 5: that drop also leaves out the index of the record's evidence directory (provenance/evidence/MANIFEST and
+# MANIFEST.md), which no check opens and which a licence-only change rewrites where a script writes it.  6: the
+# harness component holds a regular Statements.v with no byte-read shape by the SHA-256 of its Rocq code
+# (statement_ids), and any other by its object id.
+VERSION = "6"
 # The files of tools/, by their paths inside tools/, that a check never opens.  Every other file of tools/ is the
 # checker, whose ids are in every key: `python3 -m oft.check` and `python3 -m oft.fetch`, as check-units.sh runs them,
 # open no file this matches (test_keys.Checker says so).  oft/generate.py, oft/paths.py,
@@ -190,15 +207,15 @@ def object_ids(repo, specs):
     return {s: ("-" if l.endswith(" missing") else l) for s, l in zip(specs, lines)}
 
 
-def blob_bytes(repo, specs):
+def blob_bytes(repo, specs, env=None):
     """{spec: (object id, the object's bytes), or None for a path that does not exist} for each "<commit>:<path>" in
     specs, from one `git cat-file --batch`, read as bytes: no line end is translated, as git's text mode (git) would
-    translate one, so a blob id computed from them (blob_id) is git's own."""
+    translate one, so a blob id computed from them (blob_id) is git's own.  env, when given, is git's environment."""
     specs = list(dict.fromkeys(specs))
     if not specs:
         return {}
     done = subprocess.run(["git", "-C", repo, "cat-file", "--batch"], input="".join(s + "\n" for s in specs).encode(),
-                          capture_output=True)
+                          capture_output=True, env=env)
     if done.returncode != 0:
         raise NoKey("git cat-file --batch: %s" % done.stderr.decode("utf-8", "replace").strip())
     out, at, got = done.stdout, 0, {}
@@ -222,6 +239,124 @@ def blob_id(data, like):
     """The git object id of a blob of the bytes data, what `git hash-object` gives, in the object format of the object
     id like: SHA-1 for one of 40 hex digits, SHA-256 for one of 64."""
     return (hashlib.sha1 if len(like) == 40 else hashlib.sha256)(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+# Adapted from dev/stream/src/ossv/tools_check.py's promisor_remote, object_inventory, FETCH_BATCH and fetch_step: an
+# inventory, not a failed read, finds missing blobs on git's May 2024 security builds too (dev/stream/docs/import.md).
+def promisor_remote(repo):
+    """The clone's promisor remote: origin first among remote.*.promisor=true, else extensions.partialClone; None
+    in a full clone."""
+    def config(*args):
+        done = subprocess.run(["git", "-C", repo, "config", *args], capture_output=True, text=True)
+        if done.returncode not in (0, 1):
+            raise NoKey("git config: %s" % done.stderr.strip())
+        return done.stdout.strip()
+
+    listed = config("--type=bool", "--get-regexp", r"^remote\..+\.promisor$")
+    remotes = [key[len("remote."):-len(".promisor")] for key, value in
+               (line.split(" ", 1) for line in listed.splitlines()) if value == "true"]
+    return ("origin" if "origin" in remotes else remotes[0]) if remotes else (
+        config("--get", "extensions.partialClone") or None)
+
+
+def object_inventory(repo, oids, env):
+    """The ids in oids that this store holds, from one streamed listing, without a network read."""
+    held = set()
+    with tempfile.TemporaryFile() as errors:
+        with subprocess.Popen(["git", "-C", repo, "cat-file", "--batch-all-objects", "--batch-check=%(objectname)"],
+                              stdout=subprocess.PIPE, stderr=errors, text=True, env=env) as proc:
+            for line in proc.stdout:
+                oid = line.rstrip("\n")
+                if oid in oids:
+                    held.add(oid)
+            if proc.wait() != 0:
+                errors.seek(0)
+                raise NoKey("git cat-file --batch-all-objects: %s" % errors.read().decode("utf-8", "replace").strip())
+    return held
+
+
+FETCH_BATCH = 1000
+
+
+def statement_blobs(repo, oids):
+    """{oid: bytes} for the Statements.v blobs oids; NoKey naming the count and first ids still missing after a
+    batched fetch from a partial clone's promisor.  A full clone needs neither an inventory nor a fetch."""
+    oids = set(oids)
+    if not oids:
+        return {}
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    remote = promisor_remote(repo)
+    if remote:
+        missing = sorted(oids - object_inventory(repo, oids, env))
+        if missing:
+            for start in range(0, len(missing), FETCH_BATCH):
+                subprocess.run(["git", "-C", repo, "-c", "fetch.negotiationAlgorithm=noop", "fetch", "--no-tags",
+                                "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin",
+                                remote], input="".join(oid + "\n" for oid in missing[start:start + FETCH_BATCH]),
+                               capture_output=True, text=True, env=env)
+            missing = sorted(oids - object_inventory(repo, oids, env))
+            if missing:
+                raise NoKey("%d Statements.v blobs still missing after fetch from %s: %s"
+                            % (len(missing), remote, ", ".join(missing[:5])))
+    got = blob_bytes(repo, sorted(oids), env=env)
+    absent = [oid for oid, blob in got.items() if blob is None]
+    if absent:
+        raise NoKey("%d unreadable Statements.v blobs: %s" % (len(absent), ", ".join(absent[:5])))
+    return {oid: blob[1] for oid, blob in got.items()}
+
+
+def not_utf8(data):
+    """Whether strict UTF-8 decoding refuses data."""
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
+def open_at_end(text):
+    """The comment depth and whether a string is still open at the end, as rocq.tokens leaves them."""
+    depth, string = 0, False
+    for kind, piece, _inside in rocq.tokens(text):
+        if kind == "open":
+            depth += 1
+        elif kind == "close":
+            depth -= 1
+        elif kind == "string":
+            string = piece.count('"') % 2 != 0
+    return depth, string
+
+
+BYTE_READ_SHAPES = (
+    ("over facts.MAX_BYTES", lambda data: len(data) > facts.MAX_BYTES),
+    ("NUL", lambda data: b"\0" in data),
+    ("carriage return", lambda data: b"\r" in data),
+    ("not UTF-8", not_utf8),
+    ("quotation", lambda data: ":{{" in data.decode("utf-8")),
+    ("comment open at the end", lambda data: open_at_end(data.decode("utf-8"))[0] > 0),
+    ("string open at the end", lambda data: open_at_end(data.decode("utf-8"))[1]),
+    ("imeout outside comments", lambda data: "imeout" in rocq.strip(data.decode("utf-8"), strings=False)),
+)
+
+
+def byte_read_shape(data):
+    """The name of the first byte-read shape of data in BYTE_READ_SHAPES, or None."""
+    return next((name for name, test in BYTE_READ_SHAPES if test(data)), None)
+
+
+def statement_ids(attrs, roots):
+    """{path: code id} of the regular Statements.v directly in each harness root at attrs.commit.  R10 keeps
+    invalid UTF-8 by bytes, unlike contracts.py's surrogateescape decode: these keys reuse verdicts."""
+    files = {}
+    for root in roots:
+        path = root + "/Statements.v"
+        entry = attrs.entry.get(path, "").split()
+        if len(entry) == 3 and entry[0] in ("100644", "100755") and entry[1] == "blob":
+            files[path] = entry[2]
+    blobs = statement_blobs(attrs.repo, files.values())
+    code_ids = {oid: "code:" + hashlib.sha256(rocq.code(data.decode("utf-8")).encode("utf-8")).hexdigest()
+                for oid, data in blobs.items() if byte_read_shape(data) is None}
+    return {path: code_ids[oid] for path, oid in files.items() if oid in code_ids}
 
 
 def ls_tree(repo, *args):
@@ -310,6 +445,7 @@ class Attributes:
     component's entries, so a plan starts no git per fuzz target."""
 
     def __init__(self, repo, commit, paths):
+        self.repo = repo
         self.commit = commit
         self.listed = tuple(dict.fromkeys(paths))   # the prefixes this listing covers; id() refuses any other path
         rows = ls_tree(repo, "-r", "-t", commit, "--", *self.listed)
@@ -347,7 +483,7 @@ class Attributes:
             out += ["%s:%s" % (rel, a) for a in self.lines[p]]
         return digest(out)
 
-    def entries(self, root, drop=()):
+    def entries(self, root, drop=(), code_ids=None):
         """sha256 over the sorted lines "<mode> <type> <object id>\\t<name>" of root's entries, as `git ls-tree -z
         <commit>:<root>` gives them, less what drop leaves out (root a file: its own entry, under its file name);
         "-" when root does not exist.  It plays the role root's tree id would, and writes nothing into the
@@ -356,38 +492,39 @@ class Attributes:
             return "-"
         if self.entry[root].split()[1] != "tree":
             return digest(["%s\t%s" % (self.entry[root], root.rsplit("/", 1)[-1])])
-        return digest(self._entry_lines(root, drop))
+        return digest(self._entry_lines(root, drop, code_ids))
 
-    def _entry_lines(self, root, drop):
+    def _entry_lines(self, root, drop, code_ids=None):
         """The lines of the folder root's entries that entries() digests, what drop leaves out left out; [] for a
         folder that drop empties.  A drop name with no "/" is an entry of root, left out whole.  One with a "/" is a
         path under root, and the folder it leads through is read again by this rule rather than by its object id, so
         that what is under that folder and is not dropped is still in the digest and what is dropped is in no digest
         at all; the folder's line carries that digest in place of its tree id (64 hex digits, never an object id's
         40).  A folder that drop empties is left out whole, so adding the dropped path to a unit that had none does
-        not change the id either."""
+        not change the id either.  code_ids maps paths to ids in place of their git object ids."""
         out = []
         for name, path in self.children.get(root, ()):
             if name in drop:
                 continue
-            mode, kind, _oid = self.entry[path].split()
+            mode, kind, oid = self.entry[path].split()
             under = tuple(d[len(name) + 1:] for d in drop if d.startswith(name + "/"))
             if not under or kind != "tree":
-                out.append("%s\t%s" % (self.entry[path], name))
+                out.append("%s %s %s\t%s" % (mode, kind, (code_ids or {}).get(path, oid), name))
                 continue
-            lines = self._entry_lines(path, under)
+            lines = self._entry_lines(path, under, code_ids)
             if lines:
                 out.append("%s %s %s\t%s" % (mode, kind, digest(lines), name))
         return out
 
-    def id(self, root, drop=()):
+    def id(self, root, drop=(), code_ids=None):
         """root's id: "<entries digest> <attributes digest>", drop left out of both; "-" when root does not exist.
         A root outside the paths this listing was built over is a mistake of the caller, not an absent file, and
-        raises: it would read as "-" and give a tree that has the file the key of one that has not."""
+        raises: it would read as "-" and give a tree that has the file the key of one that has not.  code_ids maps
+        paths to ids for the entry digest only; entry keeps git's object ids for contracts.py."""
         if not any(root == p or root.startswith(p + "/") for p in self.listed):
             raise ValueError("%s: no path of the listing of %s covers it (keys.FACTS_PATHS, layout.OLD_TOPS); a "
                              "component may read only what keys() lists" % (root, self.commit))
-        entries = self.entries(root, drop)
+        entries = self.entries(root, drop, code_ids)
         return entries if entries == "-" else "%s %s" % (entries, self.of(root, drop))
 
     def either(self, unit, new, old, new_drop=(), old_drop=()):
@@ -479,8 +616,8 @@ def dune_path_files(project, harness):
     file of theirs; the key reads them there, as it reads a dune-workspace below the root, which is the safe
     direction.  A dune file deeper than those folders is not here, nor is another unit's: a proofs folder's own id
     holds every file under it that is not its barrier and that unitpaths.PROOFS_DROP does not drop (the build
-    record's prose and its licence evidence, which hold no dune file a build reads), a counterexamples or findings
-    folder's id holds the rest of
+    record's prose, its licence evidence and its evidence index, which hold no dune file a build reads),
+    a counterexamples or findings folder's id holds the rest of
     what is under it for its own part, and what a hand-written one of them may hold is bounded by refusal, not by
     a key (check_hand_dune).  Each unit reads only its own path.  The root dune-project is not here either:
     dune_project keys every byte of it a build reads, and its absence, and keying the file whole would re-check
@@ -664,6 +801,7 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
     if any(part == "build" for _u, part in wanted):
         check_hand_dune(repo, facts, change)
     at = attrs[change]
+    code_ids = statement_ids(attrs[facts], {unitpaths.own(u, "build", layout.NEW)["harness"] for u in models})
     out = {}
     for unit, part in wanted:
         p, h = unit_name(unit)
@@ -689,7 +827,7 @@ def keys(repo, wanted, facts, change, tools, rocqchk=False):
         comp = {"version": VERSION, "unit": unit, "part": part, "checker": checker_id,
                 "project": project[p], "image": models[unit].checker if part == "build" else runner}
         for name, (commit, root, drop) in own.items():
-            comp[name] = attrs[commit].id(root, drop)
+            comp[name] = attrs[commit].id(root, drop, code_ids if name == "harness" else None)
         if part == "build":
             comp["dune-path"] = _dune_path(p, h, facts, change, attrs)
             comp["dune-project"] = dune_ids[p]

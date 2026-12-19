@@ -865,8 +865,9 @@ def paths_a_check_reads(changed):
     a file of a unit's own proofs folder in either layout (layout.is_change and layout.canonical), which only that
     unit's build reads -- a check reads no file of another unit, so every proof library a unit's check may read is in
     that folder (tools/oft/unitpaths.py) -- and whose id that unit's build key holds, so vm_evidence_keys catches any
-    change to it, but for what unitpaths.PROOFS_DROP leaves out of that key (the build record's prose and its licence
-    evidence), which no rule a check runs and no build opens, so a change there can move no verdict either;
+    change to it, but for what unitpaths.PROOFS_DROP leaves out of that key (the build record's prose, its licence
+    evidence and its evidence index), which no rule a check runs and no build opens, so a change there can
+    move no verdict either;
     CHANGELOG.md, which no check opens; a file of tools/ that no check opens
     (keys.not_the_checker); a file of dev/enroll/, the enrollment scripts (ENROLLMENT_SCRIPTS), which enroll.yml and
     enroll-build.yml run and no check opens; a file of dev/licence/, the shared licence-record generator

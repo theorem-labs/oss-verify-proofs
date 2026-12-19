@@ -2326,13 +2326,15 @@ class PrivateWorkflowShape(unittest.TestCase):
         self.assertEqual(list(on), ["schedule", "workflow_dispatch"])
         self.assertEqual(on["schedule"], [{"cron": "7,17,27,37,47,57 * * * *"}])
         inputs = on["workflow_dispatch"]["inputs"]
-        self.assertEqual(list(inputs), ["demonstrate_pull_request", "demonstrate_a_refusal"])
+        self.assertEqual(list(inputs), ["demonstrate_pull_request", "demonstrate_a_refusal", "request_id"])
         self.assertEqual({name: (given["type"], given["default"]) for name, given in inputs.items()},
-                         {"demonstrate_pull_request": ("string", ""), "demonstrate_a_refusal": ("boolean", False)})
-        # the description of each input says that demonstrate_a_refusal wins when both are set
-        for name, given in inputs.items():
+                         {"demonstrate_pull_request": ("string", ""), "demonstrate_a_refusal": ("boolean", False),
+                          "request_id": ("string", "")})
+        self.assertIs(inputs["request_id"].get("required", False), False)
+        # the description of each demonstrate input says that demonstrate_a_refusal wins when both are set
+        for name in ("demonstrate_pull_request", "demonstrate_a_refusal"):
             self.assertIn("demonstrate_a_refusal" if name == "demonstrate_pull_request" else "demonstrate_pull_request",
-                          given["description"])
+                          inputs[name]["description"])
         both = {"demonstrate_pull_request": "7", "demonstrate_a_refusal": True}
         one = dict(both, demonstrate_a_refusal=False)
         self.assertEqual([name for name in self.JOBS if self.runs(name, "workflow_dispatch", both)], ["demonstrate"])

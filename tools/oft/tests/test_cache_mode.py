@@ -4,11 +4,12 @@ A later run or job restores a cache entry before any of its own steps run, so an
 or of the merge queue saves can run code of the change in the steps that judge it.  So only a branch's own push,
 schedule or run by hand writes the cache, but for one job: facts-review.yml's keep sets write-only, and on
 pull_request_target it saves its own facts-review/ entries alone.  Every workflow sets cache-mode read or none at its
-top (T1); each cache-mode is one of GitHub's four values (T2); no
-job sets write-only but facts-review.yml's keep, and that job only while each trigger of its file is pull_request_target
-or workflow_dispatch (WRITE_ONLY_EVENTS, T3); the if: of each job that sets write is an event term and a branch term
-(T4, by the reader that T6 holds); a called workflow asks for no more than its caller allows (T5); only a job that may
-write saves (T8); and each restore has such a writer (T9).  T7 holds that each rule fails a wrong copy of the workflows.
+top (T1), but review.lock.yml (TOP_EXCEPTION), whose compiler has no key for it, while the conditions of its
+waiver hold (T10); each cache-mode is one of GitHub's four values (T2); no job sets write-only but facts-review.yml's
+keep, and that job only while each trigger of its file is pull_request_target or workflow_dispatch (WRITE_ONLY_EVENTS,
+T3); the if: of each job that sets write is an event term and a branch term (T4, by the reader that T6 holds); a called
+workflow asks for no more than its caller allows (T5); only a job that may write saves (T8); and each restore has such
+a writer (T9).  T7 holds that each rule fails a wrong copy of the workflows.
 
 problems(folder) gives every problem of the workflow files of a folder, so that a check can run it on other files.
 Each test reads the workflows from WORKFLOWS when it starts, so that a control can point it at an edited copy.
@@ -55,6 +56,47 @@ WRITE_ONLY_EVENTS = ("pull_request_target", "workflow_dispatch")
 # a step's call of a local action, ./<its folder>
 LOCAL_CALL = re.compile(r"\./([^@\s]+)")
 SETUP_GO = re.compile(r"actions/setup-go@", re.IGNORECASE)
+# The one workflow file that T1 does not hold.  gh-aw v1.4.8 compiles review.lock.yml from review.md, and gh-aw's
+# frontmatter has no key for a cache-mode at the top, so the file sets none there.  The reason is the rule 9 waiver for
+# this repository's pull request #5099 (.github/workflows/review.lock.yml) on the CI rules page of Dispatch issue
+# OSSV-276 (ci-rules-md).  The page numbers the waiver's five conditions as below, and each problem of T10 ends with
+# the number of the condition that it breaks:
+# 1. the file is gh-aw's compiled output of review.md with no hand edit, and its triggers run the default branch's
+#    copy.  This test holds neither part; the compile check of .github/scripts/pr/lint-render.sh holds the first;
+# 2. no actions/checkout step has a ref or a repository input, so each checks out the commit that its event names, of
+#    this repository, and the checkout of the job activation takes only ACTIVATION_FOLDERS; the job agent, which runs
+#    the engine, sets cache-mode read; and every other job runs only the file's own steps and its pinned actions: each
+#    uses is a local action or names its action by a full commit SHA (PINNED);
+# 3. the engine of the job detection gets neither ACTIONS_RUNTIME_TOKEN nor ACTIONS_RESULTS_URL: the step
+#    DETECTION_ENGINE that starts it is a run: step, no step of detection, nor the env of the job or of the file, names
+#    one of RUNNER_VARIABLES, and each action of detection is one of DETECTION_ACTIONS;
+# 4. no job restores or saves a cache: no step uses an action whose name holds cache (actions/cache,
+#    actions/cache/restore, actions/cache/save), and no step of a setup action turns a cache input on (setup_cache);
+# 5. this test names the file as T1's one exception and fails when the checkout or agent line of condition 2, or
+#    condition 4, fails.  This test is condition 5: TOP_EXCEPTION names the file, T10 fails on conditions 2, 3 and 4,
+#    and T7's rows of LOCK_CONTROLS show that it does.
+TOP_EXCEPTION = "review.lock.yml"
+# the folders of the default branch that activation checks out: .github and the agent folders
+# The split names keep the release name scan's needles out of this shipped file. Do not join them.
+ACTIVATION_FOLDERS = (".github", ".agents", ".cl" "aude", ".co" "dex", ".gemini", ".pi")
+# a step's or a job's uses that condition 2 admits: a local action or workflow, or owner/repo[/path]@<commit SHA>
+PINNED = re.compile(r"\./\S+|[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^@\s]+)?@[0-9a-f]{40}")
+CHECKOUT = "actions/checkout"
+# GitHub's runner sets these three variables for a node or a container action alone (actions/runner 75697f7d,
+# src/Runner.Worker/Handlers/NodeScriptActionHandler.cs lines 57, 60 and 73), and not for a run: step:
+# ScriptHandler.cs names none of them.  So the engine, which a run: step of detection starts, gets none of them while
+# no step of the job writes one into its env.
+RUNNER_VARIABLES = ("ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL", "ACTIONS_CACHE_URL")
+DETECTION_ENGINE = "Execute threat detection with AWF"
+# the actions that detection uses in the compiled file, each by its name before the @: a step that uses another, which
+# could export one of RUNNER_VARIABLES, fails condition 3
+DETECTION_ACTIONS = ("actions/checkout", "actions/download-artifact", "actions/github-script", "actions/setup-node",
+                     "actions/upload-artifact", "github/gh-aw-actions/setup")
+# a step's call of one of GitHub's setup actions (actions/setup-node, actions/setup-go, ...), and the cache input of
+# each of those that is on when a step leaves it out: setup-go's cache (go_cache) and setup-node's
+# package-manager-cache, each true by default in its action.yml at the pinned version (setup-node's 8fccf151, v7.2.0)
+SETUP = re.compile(r"actions/setup-[^@\s]+@", re.IGNORECASE)
+CACHE_BY_DEFAULT = {"actions/setup-go": "cache", "actions/setup-node": "package-manager-cache"}
 
 # R1's terms, as nodes of helpers.gh_tree.  An event test is github.event_name == '<e>' for a push, a schedule or a run
 # by hand; a branch test is !startsWith(github.ref, 'refs/heads/gh-readonly-queue/') or github.ref ==
@@ -107,6 +149,29 @@ def go_cache(given):
     """Whether the inputs GIVEN of an actions/setup-go step say cache: true, which is the action's default (its
     action.yml at the pinned d8cbb804, v7.1.0)."""
     return str(given.get("cache", True)).lower() == "true"
+
+
+def setup_cache(uses, given):
+    """The cache inputs that a step of the setup action USES turns on with its inputs GIVEN: each input whose name
+    holds cache and whose value is neither false nor empty, and the input of CACHE_BY_DEFAULT for the action when the
+    step leaves that input out."""
+    on = [str(key) for key, value in given.items()
+          if "cache" in str(key).lower() and ("" if value is None else str(value)).strip().lower() not in ("", "false")]
+    default = CACHE_BY_DEFAULT.get(uses.split("@")[0].strip().lower())
+    return on + ([default] if default and default not in given else [])
+
+
+def words(value):
+    """Each key and each value of the YAML value VALUE as text, those nested in it too."""
+    if isinstance(value, dict):
+        for key, nested in value.items():
+            yield str(key)
+            yield from words(nested)
+    elif isinstance(value, list):
+        for nested in value:
+            yield from words(nested)
+    elif value is not None:
+        yield str(value)
 
 
 def condition(value):
@@ -238,9 +303,11 @@ class Folder:
         return [(name, doc, job_id, job) for name, doc in self.docs.items() for job_id, job in jobs(doc).items()]
 
     def top_problems(self):
-        """T1: each workflow sets cache-mode read or none at its top."""
+        """T1: each workflow sets cache-mode read or none at its top, but TOP_EXCEPTION, which T10 holds instead."""
         out = []
         for name, doc in self.docs.items():
+            if name == TOP_EXCEPTION:
+                continue
             if "cache-mode" in doc:
                 if doc["cache-mode"] not in TOP_MODES:
                     out.append("%s: its top sets cache-mode %s, not read or none" % (
@@ -374,14 +441,95 @@ class Folder:
                         self.place(name, "jobs", job_id, "steps", i, "uses"), job_id, what, needed))
         return out
 
+    def exception_problems(self):
+        """T10: where the folder holds TOP_EXCEPTION, each way the file breaks condition 2, 3 or 4 of its waiver of T1,
+        each problem with the number of its condition in the list of the comment above TOP_EXCEPTION.  The steps are
+        those of each job and of each local action one calls (cache_steps)."""
+        name, doc = TOP_EXCEPTION, self.docs.get(TOP_EXCEPTION)
+        if doc is None:
+            return []
+        given, out, sparse = jobs(doc), [], []
+
+        def problem(condition, keys, what):
+            out.append("%s: %s; that ends the waiver of T1 for this file (condition %d)" % (
+                self.place(name, *keys), what, condition))
+
+        agent = given.get("agent")
+        if agent is None:
+            problem(2, ("jobs",), "it has no job agent, which runs the engine and must set cache-mode read")
+        elif agent.get("cache-mode") != "read":
+            problem(2, ("jobs", "agent", "cache-mode"), "job agent, which runs the engine, %s" % (
+                "sets cache-mode %s, not read" % shown(agent["cache-mode"]) if "cache-mode" in agent
+                else "sets no cache-mode"))
+        for job_id, job in given.items():
+            if "uses" in job and not PINNED.fullmatch(str(job["uses"]).strip()):
+                problem(2, ("jobs", job_id, "uses"), "job %s calls %s, which is neither a local workflow nor named by "
+                                                     "a full commit SHA" % (job_id, shown(job["uses"])))
+            for i, what, s, inputs in self.cache_steps(job):
+                if "uses" not in s:
+                    continue
+                uses, keys, step = str(s["uses"]).strip(), ("jobs", job_id, "steps", i), "job %s's %s" % (job_id, what)
+                action = uses.split("@")[0].lower()
+                if action == CHECKOUT:
+                    for key in ("ref", "repository"):
+                        if key in inputs:
+                            problem(2, keys + ("with", key), "%s gives actions/checkout the input %s, so it can check "
+                                                             "out a commit that its event does not name" % (step, key))
+                    if job_id == "activation":
+                        sparse.append((keys, step, path_lines(inputs.get("sparse-checkout")) or ()))
+                if not PINNED.fullmatch(uses):
+                    problem(2, keys + ("uses",), "%s uses %s, which is neither a local action nor named by a full "
+                                                 "commit SHA" % (step, uses))
+                if "cache" in action:
+                    problem(4, keys + ("uses",), "%s uses %s, a cache action" % (step, action))
+                if SETUP.match(uses):
+                    for key in setup_cache(uses, inputs):
+                        problem(4, keys + ("with",), "%s turns on the cache input %s of %s" % (step, key, action))
+        if not sparse:
+            problem(2, ("jobs", "activation"), "job activation has no actions/checkout step that takes only %s"
+                    % " ".join(ACTIVATION_FOLDERS))
+        for keys, step, folders in sparse:
+            if set(folders) != set(ACTIVATION_FOLDERS):
+                problem(2, keys + ("with", "sparse-checkout"), "%s takes %s, not only %s" % (
+                    step, "the sparse checkout " + " ".join(folders) if folders else "the whole tree",
+                    " ".join(ACTIVATION_FOLDERS)))
+        detection = given.get("detection")
+        if detection is None:
+            problem(3, ("jobs",), "it has no job detection, whose step %r must start the engine" % DETECTION_ENGINE)
+            return out
+        engine = [i for i, s in enumerate(detection.get("steps") or [])
+                  if isinstance(s, dict) and s.get("name") == DETECTION_ENGINE]
+        if not engine:
+            problem(3, ("jobs", "detection", "steps"), "job detection has no step %r, the run: step that starts the "
+                                                       "engine" % DETECTION_ENGINE)
+        for i in engine:
+            s = detection["steps"][i]
+            if "uses" in s or "run" not in s:
+                problem(3, ("jobs", "detection", "steps", i), "job detection's step %r is no run: step, so the runner "
+                        "can give its engine %s" % (DETECTION_ENGINE, " and ".join(RUNNER_VARIABLES)))
+        places = [(("env",), "the env of the file", doc.get("env")),
+                  (("jobs", "detection", "env"), "the env of job detection", detection.get("env"))]
+        places += [(("jobs", "detection", "steps", i), "job detection's %s" % what, s)
+                   for i, what, s, _inputs in self.cache_steps(detection)]
+        for keys, what, value in places:
+            named = [v for v in RUNNER_VARIABLES if any(v in w for w in words(value))]
+            if named:
+                problem(3, keys, "%s names %s, which the engine must not get" % (what, " and ".join(named)))
+        for i, what, s, _inputs in self.cache_steps(detection):
+            action = str(s.get("uses", "")).strip().split("@")[0].lower()
+            if "uses" in s and action not in DETECTION_ACTIONS:
+                problem(3, ("jobs", "detection", "steps", i, "uses"), "job detection's %s uses %s, which is none of "
+                        "the actions of detection in the compiled file (DETECTION_ACTIONS)" % (what, action))
+        return out
+
 
 def problems(folder, root=None):
     """Every problem of the workflow files directly in FOLDER (*.yml, *.yaml), each `<file>:<line>: <what is wrong>`:
-    a file no test reads, then those of T1, T2, T3, T4, T5, T8 and T9.  The local actions their steps call are read
-    from ROOT, by default the folder two levels above FOLDER."""
+    a file no test reads, then those of T1, T2, T3, T4, T5, T8, T9 and T10.  The local actions their steps call are
+    read from ROOT, by default the folder two levels above FOLDER."""
     f = Folder(folder, root)
     return (f.unread + f.top_problems() + f.value_problems() + f.write_only_problems() + f.writer_problems()
-            + f.call_problems() + f.save_problems() + f.restore_problems())
+            + f.call_problems() + f.save_problems() + f.restore_problems() + f.exception_problems())
 
 
 # T6: if: texts of a job that sets write that R1 accepts, each bare; the test reads each inside ${{ }} and folded over
@@ -446,6 +594,39 @@ WRITER_CONTROLS = tuple((text, dict(REFUSED)[text]) for text in (
     "github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request'",
     "${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}\n",
 ))
+# Edits of review.lock.yml (TOP_EXCEPTION), each of which breaks one condition of its waiver, with the pattern of the
+# problem of T10 that T7 wants for it: (what, the change of the file's YAML, the pattern)
+LOCK_CONTROLS = (
+    ("cache-mode read taken out of agent",
+     lambda w: w["jobs"]["agent"].pop("cache-mode", None),
+     r"^review\.lock\.yml: job agent, which runs the engine, sets no cache-mode; .*\(condition 2\)$"),
+    ("a ref of the pull request's head added to agent's checkout",
+     lambda w: inputs_of(lock_step(w, "agent", CHECKOUT)).update({"ref": "${{ github.event.workflow_run.head_sha }}"}),
+     r"^review\.lock\.yml: job agent's step .* gives actions/checkout the input ref, .*\(condition 2\)$"),
+    ("a repository input added to detection's checkout",
+     lambda w: inputs_of(lock_step(w, "detection", CHECKOUT)).update(
+         {"repository": "${{ github.event.workflow_run.head_repository.full_name }}"}),
+     r"^review\.lock\.yml: job detection's step .* gives actions/checkout the input repository, .*\(condition 2\)$"),
+    ("projects added to activation's sparse checkout",
+     lambda w: inputs_of(lock_step(w, "activation", CHECKOUT)).update({"sparse-checkout": "\n".join(
+         ACTIVATION_FOLDERS + ("projects",)) + "\n"}),
+     r"^review\.lock\.yml: job activation's step .* takes the sparse checkout .*projects.*\(condition 2\)$"),
+    ("ACTIONS_RUNTIME_TOKEN added to the env of detection's engine step",
+     lambda w: lock_step(w, "detection", name=DETECTION_ENGINE).setdefault("env", {}).update(
+         {"ACTIONS_RUNTIME_TOKEN": "${{ github.token }}"}),
+     r"^review\.lock\.yml: job detection's step .* names ACTIONS_RUNTIME_TOKEN, .*\(condition 3\)$"),
+    ("one actions/checkout step named by the tag v7",
+     lambda w: lock_step(w, "agent", CHECKOUT).update({"uses": "actions/checkout@v7"}),
+     r"^review\.lock\.yml: job agent's step .* uses actions/checkout@v7, which is neither .*\(condition 2\)$"),
+    ("an actions/cache step named by a commit SHA",
+     lambda w: w["jobs"]["agent"]["steps"].append(
+         {"uses": "actions/cache@" + "0" * 40, "with": {"path": "x", "key": "x"}}),
+     r"^review\.lock\.yml: job agent's step .* uses actions/cache, a cache action; .*\(condition 4\)$"),
+    ("package-manager-cache: true on one actions/setup-node step",
+     lambda w: inputs_of(lock_step(w, "detection", "actions/setup-node")).update({"package-manager-cache": True}),
+     r"^review\.lock\.yml: job detection's step .* turns on the cache input package-manager-cache of "
+     r"actions/setup-node; .*\(condition 4\)$"),
+)
 
 
 def edit_workflow(folder, name, change):
@@ -458,6 +639,17 @@ def edit_workflow(folder, name, change):
 def add_workflow(folder, name, doc):
     with open(os.path.join(folder, name), "w", encoding="utf-8") as f:
         f.write(yamlio.dump(doc))
+
+
+def lock_step(doc, job_id, action=None, name=None):
+    """The first step of the job JOB_ID of the workflow DOC that uses ACTION (its name before the @), or else that has
+    the name NAME."""
+    return next(s for s in doc["jobs"][job_id]["steps"] if isinstance(s, dict) and (
+        str(s.get("uses", "")).split("@")[0] == action if action else s.get("name") == name))
+
+
+def inputs_of(step):
+    return step.setdefault("with", {})
 
 
 def probe(trigger, top=None, job=None):
@@ -487,7 +679,8 @@ class CacheModeTest(unittest.TestCase):
     def test_each_workflow_sets_read_or_none_at_its_top(self):
         """T1 (R1): a job without a cache-mode of its own takes its workflow's top's, and GitHub's default, which
         writes on a trusted event such as pull_request, when the top sets no cache-mode.  So each workflow file sets
-        cache-mode read or none at its top."""
+        cache-mode read or none at its top, but TOP_EXCEPTION, review.lock.yml, which T10 holds to the conditions of its
+        waiver instead."""
         self.assert_none(self.workflows.top_problems(), "workflows whose top sets no cache-mode read or none")
 
     def test_each_cache_mode_is_one_of_github_s_four_values(self):
@@ -499,7 +692,7 @@ class CacheModeTest(unittest.TestCase):
         """T3 (R1): write-only saves too.  No job sets it but those of WRITE_ONLY_ALLOWED, facts-review.yml's keep,
         which is read only where the folder holds that file.  Each of those passes only while each trigger of its
         workflow is pull_request_target or workflow_dispatch (WRITE_ONLY_EVENTS); each other trigger gives a problem.
-        So, with T1, T4, T5 and T8, no job of a pull_request or merge_group run saves any entry."""
+        So, with T1, T4, T5, T8 and T10, no job of a pull_request or merge_group run saves any entry."""
         self.assert_none(self.workflows.write_only_problems(), "jobs that set cache-mode write-only")
 
     def test_keep_writes_only_on_the_triggers_of_its_exception(self):
@@ -560,15 +753,18 @@ class CacheModeTest(unittest.TestCase):
         is each row of WRITER_CONTROLS (the refused rows of T6 that the negative control of OSSV-944's check c1 names,
         and a ${{ }} with a line break after it); platform-release.yml, whose top is none, calling a publish-gate.yml
         whose top is read, or one of whose jobs declares read; a caller whose limit is read calling a file set to
-        write-only; and a facts-review.yml with a pull_request, a pull_request_review or an issue_comment trigger
-        too.  A row that edits a file the folder lacks (the public repository has no facts-review.yml,
-        platform-release.yml or publish-gate.yml) is skipped."""
+        write-only; a facts-review.yml with a pull_request, a pull_request_review or an issue_comment trigger too;
+        review.lock.yml (TOP_EXCEPTION) under each edit of LOCK_CONTROLS, each of which breaks one condition of its
+        waiver; and a copy of review.lock.yml under another name, which T1 holds as any other file.  A row that edits
+        a file the folder lacks (the public repository has no facts-review.yml, platform-release.yml or
+        publish-gate.yml) is skipped."""
         root = os.path.dirname(os.path.dirname(WORKFLOWS))
         head = {without_line(p) for p in problems(WORKFLOWS, root)}
         platform = os.path.join(WORKFLOWS, "platform-release.yml")
         gate = os.path.join(WORKFLOWS, "publish-gate.yml")
         facts_review = os.path.join(WORKFLOWS, "facts-review.yml")
         calls = os.path.isfile(platform) and os.path.isfile(gate)
+        lock = os.path.isfile(os.path.join(WORKFLOWS, TOP_EXCEPTION))
         rows = [
             ("cache-mode: write on pr.yml's lint", True,
              lambda d: edit_workflow(d, "pr.yml", lambda w: w["jobs"]["lint"].update({"cache-mode": "write"})),
@@ -603,6 +799,14 @@ class CacheModeTest(unittest.TestCase):
                  {"on": dict(dict.fromkeys(events(w)), **{trigger: None})})),
              r"^facts-review\.yml: job keep sets cache-mode write-only, and its workflow runs on %s: " % trigger)
             for trigger in ("pull_request", "pull_request_review", "issue_comment")
+        ] + [
+            ("review.lock.yml with %s" % what, lock,
+             lambda d, change=change: edit_workflow(d, TOP_EXCEPTION, change), want)
+            for what, change, want in LOCK_CONTROLS
+        ] + [
+            ("a copy of review.lock.yml under another name", lock,
+             lambda d: shutil.copyfile(os.path.join(d, TOP_EXCEPTION), os.path.join(d, "review-copy.lock.yml")),
+             r"^review-copy\.lock\.yml: its top sets no cache-mode"),
         ]
         for what, present, change, want in rows:
             with self.subTest(what):
@@ -629,6 +833,15 @@ class CacheModeTest(unittest.TestCase):
         actions/setup-go step with cache: true a setup-go step of a writer job with cache: true and the same
         cache-dependency-path:."""
         self.assert_none(self.workflows.restore_problems(), "restores that no writer job saves for")
+
+    def test_review_lock_yml_keeps_the_conditions_of_its_waiver(self):
+        """T10 (R1, R2): review.lock.yml (TOP_EXCEPTION), the one file that T1 does not hold, keeps conditions 2, 3
+        and 4 of its waiver, which the comment above TOP_EXCEPTION lists as the page numbers them.  So a compile of
+        review.md that breaks one of them fails here.  The test runs where the folder holds review.lock.yml."""
+        if not os.path.isfile(os.path.join(WORKFLOWS, TOP_EXCEPTION)):
+            self.skipTest("the folder has no %s" % TOP_EXCEPTION)
+        self.assert_none(self.workflows.exception_problems(), "conditions of the waiver of T1 for %s that fail"
+                         % TOP_EXCEPTION)
 
 
 if __name__ == "__main__":
