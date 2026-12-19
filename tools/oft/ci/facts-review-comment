@@ -12,11 +12,11 @@
 # a line for each wait after a try that the model gateway refused with status 429, or why there was none; only lines of
 # plain words are shown). The review's text comes from a model that read the pull request, so it is refused
 # if it holds what looks like a credential. It opens no HTML comment, which could hide what it holds: the trim step
-# (.github/review/trim.py --comments-as-text) wrote each <!-- of the model's text as &lt;!-- before it closed what the
-# text leaves open. This script changes nothing of that text, since a change after that step can open again what the
+# (.github/facts-review/trim.py --comments-as-text) wrote each <!-- of the model's text as &lt;!-- before it closed what
+# the text leaves open. This script changes nothing of that text, since a change after that step can open again what the
 # step closed. It is not cut here: facts-review-run cut the comment to review.md's 30,000 characters, with a line that
-# says so, and the fresh reader's step (.github/review/trim.py) keeps the trimmed review and the copy of the whole one
-# under 60,000 characters, inside the 65,536 characters GitHub takes, by cutting the copy, with a line that says so.
+# says so, and the fresh reader's step (.github/facts-review/trim.py) keeps the trimmed review and the copy of the whole
+# one under 60,000 characters, inside the 65,536 characters GitHub takes, by cutting the copy, with a line that says so.
 # SERVED is the record of what answered the review, which facts-review-served wrote beside it as the review agent's
 # tool reported it. The review is posted only when the record shows that the provider asked for answered every turn,
 # and the comment names each provider and model that answered, with its turns. Otherwise none of its text is posted,

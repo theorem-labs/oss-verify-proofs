@@ -1,5 +1,5 @@
-# What each weekly sweep read of each unit's proof check, and what one merge queue group's check job read (below),
-# which `oft plan` deals units into check jobs by (tools/oft/pack.py): one row per unit per run, as the unit, the
+# What the weekly sweeps, a pull request's check jobs and one merge queue group's check job read (below), which
+# `oft plan` deals units into check jobs by (tools/oft/pack.py): one row per unit per run, as the unit, the
 # run, the minutes and whether that run's check finished.  These are the readings, not the rows the packer uses:
 # pack.sweep derives a unit's row from all of its readings through pack.best_reading, so the rule that a finished
 # reading beats a cut one lives in code and a reading added here cannot quietly set a unit's weight from a cancelled
@@ -20,6 +20,10 @@
 # checked one unit alone and was cancelled by GitHub when the queue removed the group, so its one reading is a floor.
 # That job's log has no `view of` line, so its minutes start at the start of the job's `check` step, and they take
 # in the pull of the checker image and the making of the views, which that step does before the unit's check.
+#   Run 46188931137, attempt 2, of 2026-11-28 in the internal repository, is a pull request's run, not a sweep.
+# Its four check jobs each checked one unit and succeeded.  Their minutes are each successful `check` step's
+# duration in seconds divided by 60 and rounded up, not the whole job's duration.  The logs emit the `view of`,
+# `peak memory` and success lines together at the end, so their timestamp gaps do not measure the unit.
 #   This is a data file and no template: pack.py says why it is in templates/.  A release carries the rows of the
 # units it carries alone (oft release-tree), since a row names a fuzz target.
 unit	run	minutes	outcome
@@ -128,10 +132,6 @@ openssl/pem	42556340137	64	finished
 openssl/pem	42597756616	67	finished
 openssl/punycode	42556340137	33	finished
 openssl/punycode	42597756616	36	finished
-plugin-hostd/fuzz_command	42556340137	209	finished
-plugin-hostd/fuzz_command	42597756616	219	finished
-plugin-hostd/fuzz_reply	42556340137	157	finished
-plugin-hostd/fuzz_reply	42597756616	201	finished
 pupnp/FuzzHttp	42556340137	57	finished
 pupnp/FuzzHttp	42597756616	60	finished
 reac-pw/fuzz_headamp	42556340137	112	finished

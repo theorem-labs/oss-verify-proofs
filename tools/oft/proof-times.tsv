@@ -64,8 +64,6 @@ openssl/echconfiglist_parser	59	31.3	16
 openssl/hashtable	145	68.1	11
 openssl/pem	31	28.6	16
 openssl/punycode	24	27.2	16
-plugin-hostd/fuzz_command	193	77.9	16
-plugin-hostd/fuzz_reply	88	49.3	16
 pupnp/FuzzHttp	37	40.0	16
 reac-repacer/fuzz_wire	75	39.8	16
 simdjson/fuzz_atpointer	52	28.6	16

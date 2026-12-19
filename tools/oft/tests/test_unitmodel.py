@@ -1024,6 +1024,11 @@ READERS = tuple(Reader(*row) for row in (
     ("tools/publish/release_checks.py",
      "tools/publish/tests/test_release_checks.py", "Route",
      "test_a_change_of_one_harness_s_own_model_commit_routes_j8_pins_and_g2_with_that_commit_among_their_subjects"),
+    # outside.py's j1 image readers, with no --checker, read the attestation of each unit's own checker through B's
+    # resolver (own_checkers)
+    ("tools/publish/outside.py",
+     "tools/publish/tests/test_candidate_answers.py", "OutsideRows",
+     "test_image_attestations_answers_each_checker_of_the_plan"),
 ))
 # The files that name unitmodel.py only in a string's prose and read no unit's model, each with why: the scan counts
 # such a path as a copy's (uses_resolver), and holds each of these to its prose alone (not_named_only), so one that

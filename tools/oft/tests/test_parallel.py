@@ -1244,7 +1244,7 @@ def ids_of(units):
     return [(u.suite, "%s.%s" % (u.name, t)) for u in units for t in u.names]
 
 
-# the weights pr.yml's enroll_publish_tests job deals its three legs by (that job's pool step passes it)
+# the weights pr.yml's enroll_publish_tests job deals its four legs by (that job's pool step passes it)
 WEIGHTS = os.path.join(parallel.PUBLISH_TESTS, "class-times.tsv")
 # the weights pr.yml's tests job runs its pool by (that job's pool step passes it)
 TOOLS_WEIGHTS = os.path.join(parallel.HERE, "class-times.tsv")
@@ -1279,22 +1279,16 @@ class EnrollPublishLegs(TreePool, unittest.TestCase):
     SUITES = [s for s in (parallel.SUITES["enroll/tests"], parallel.SUITES["publish/tests"]) if os.path.isdir(s.start)]
     WEIGHTS_FILE = WEIGHTS
 
-    def test_no_class_runs_in_parts(self):
-        """Since #4397 split the longest classes (test_verify.Platform and test_verify.Project among them) into classes
-        that each end within 60 s alone, no row weighs more than parallel.CAP: a leg runs no class in parts and keeps
-        none whole."""
-        self.assertLessEqual(max(self.weights.seconds.values()), parallel.CAP)
-        self.assertEqual((self.parted, self.kept), ([], []))
-
     def test_each_module_s_classes_run_in_groups_and_every_test_on_one_leg_once(self):
-        """By the file's rows the classes of each module run in groups of the cap or less (assertGroups), dealt to the
-        three legs with the other units: every test the job's pool discovers on exactly one leg, once; and no leg over
-        40% of the weight."""
+        """Keep every case when a large class needs parts: every scheduled unit fits CAP, every discovered test runs
+        on exactly one of the four legs once, and grouping and the 30% leg-balance bound still hold."""
+        self.assertEqual(self.kept, [])
+        self.assertLessEqual(max(parallel.weighed(self.pool, self.weights.seconds)), parallel.CAP)
         self.assertGroups(self.split, self.pool, self.weights)
-        legs, loads = parallel.deal(self.pool, 3, self.weights.seconds)
+        legs, loads = parallel.deal(self.pool, 4, self.weights.seconds)
         self.assertDealtOnce(legs, self.pool)
         self.assertRanOnce(ids_of(self.units), [ids_of(leg) for leg in legs])
-        self.assertLessEqual(max(loads), 0.4 * sum(loads), loads)
+        self.assertLessEqual(max(loads), 0.3 * sum(loads), loads)
 
 
 class ToolsTestsPool(TreePool, unittest.TestCase):
@@ -1542,7 +1536,8 @@ class PublishingStep(unittest.TestCase):
             os.makedirs(tests)
             os.symlink(os.path.dirname(parallel.HERE), os.path.join(head, "tools", "oft"))
             for name, source in (("test_probe.py", SKIPS), ("test_passes.py", PASSING),
-                                 ("test_also.py", PASSING.replace("class Passes(", "class AlsoPasses("))):
+                                 ("test_also.py", PASSING.replace("class Passes(", "class AlsoPasses(")),
+                                 ("test_more.py", PASSING.replace("class Passes(", "class MorePasses("))):
                 with open(os.path.join(tests, name), "w", encoding="utf-8") as f:
                     f.write(source)
             # `python` is setup-python's on the runner; here the interpreter running these tests
@@ -1556,14 +1551,14 @@ class PublishingStep(unittest.TestCase):
                                    env=dict(env, LEG=str(leg)), capture_output=True, text=True) for leg in legs]
 
     def test_each_leg_records_a_skipped_case_as_not_run_and_each_other_case_with_its_seconds(self):
-        """The step's command, in each of the job's three legs, over a module with a case a skip decorator skips and
-        one it runs, and two other modules of one class each: the legs deal the three classes one each, and parallel.py
+        """The step's command, in each of the job's four legs, over a module with a case a skip decorator skips and
+        one it runs, and three other modules of one class each: the legs deal the four classes one each, and parallel.py
         runs each class with outcome_record.Runner, so the skipped case is listed with its outcome and "not run", and
         each other case with its seconds, which unittest alone does not give, whichever leg runs it."""
         job = helpers.with_scripts(yamlio.load_file(PR_YML))["jobs"]["enroll_publish_tests"]
         [step] = [s for s in job["steps"] if s.get("name") == self.NAME]
         self.assertEqual(step["working-directory"], "head")
-        self.assertEqual(job["strategy"]["matrix"]["leg"], [0, 1, 2], "pr.yml's enroll_publish_tests job: its legs")
+        self.assertEqual(job["strategy"]["matrix"]["leg"], [0, 1, 2, 3], "pr.yml's enroll_publish_tests job: its legs")
         legs = self.run_in_head(step["run"], job["strategy"]["matrix"]["leg"])
         for leg in legs:
             self.assertEqual(leg.returncode, 0, leg.stdout + leg.stderr)
@@ -1573,6 +1568,7 @@ class PublishingStep(unittest.TestCase):
         for name in ("test_one", "test_two"):
             assert_recorded(self, out, "test_passes.Passes." + name)
             assert_recorded(self, out, "test_also.AlsoPasses." + name)
+            assert_recorded(self, out, "test_more.MorePasses." + name)
 
 
 if __name__ == "__main__":

@@ -56,7 +56,7 @@ least so far (the lower leg on a tie), and those of one weight go by name, so
 that every leg deals the same and the legs together run each class exactly
 once.  A leg says what it holds on its first line.  A leg that holds no class
 fails, as a folder with none does.  pr.yml's enroll_publish_tests job runs its
-pool in three legs (tools/oft/README.md, "enroll_publish_tests").
+pool in four legs (tools/oft/README.md, "enroll_publish_tests").
 
 A run cannot end before its longest process, so a run with weights, a leg or a
 whole pool, runs a class that weighs more than CAP (300 s) in parts:

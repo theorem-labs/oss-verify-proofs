@@ -42,6 +42,76 @@ FINGERPRINT_NAMESPACE = "OssFuzzTheorems"
 # targets it builds; in a project OSS-Fuzz does not have (no oss_fuzz), an upstream target is the project's own, which
 # OSS-Fuzz does not run
 OSS_FUZZ_ORIGINS = ("oss-fuzz", "upstream")
+# the builds without UBSan: a fuzz target with a live: code check commits the line fact of each one it publishes
+# (layout.line_fact), which the tool check of the check's binary evidence reads (binary_code.py).  A build with UBSan
+# is left out, since UBSan's own checks branch to the same trap instructions.  The builds of other names (ubsan,
+# asan-ubsan) have UBSan, and so does a build of these names when harness.yaml's deviation.sanitizer says so
+# (_WITH_UBSAN): the recipe gives -fsanitize-trap=all only with -fsanitize=undefined (docs/building.md, "The
+# builds"), so such a build traps for UBSan too.
+WITHOUT_UBSAN = ("plain", "asan")
+# The values of deviation.sanitizer that give a build UBSan (schemas/harness.yaml fixes the values: none, address,
+# undefined, address+undefined)
+_WITH_UBSAN = ("undefined", "address+undefined")
+
+
+def builds_without_ubsan(data):
+    """[(build, its record)] of each build without UBSan (WITHOUT_UBSAN) that a harness.yaml's data publishes (a
+    build that is not withheld), plain first, but a build whose value in deviation.sanitizer gives it UBSan: the
+    builds a live: code check has a line fact of.  Each reader of that set (binary_code.check_harness, lint's paths
+    rule, Harness.line_facts, symbols.run_lines, and tools/enroll/facts.py for the line facts of a carried fuzz
+    target) takes it from here."""
+    b = data.get("builds") or {}
+    deviation = data.get("deviation")
+    sanitizer = deviation.get("sanitizer") if isinstance(deviation, dict) else None
+    if not isinstance(sanitizer, dict):
+        sanitizer = {}
+    return [(k, b[k]) for k in WITHOUT_UBSAN
+            if k in b and not b[k].get("withheld") and sanitizer.get(k) not in _WITH_UBSAN]
+
+
+def live_code_checks(data):
+    """[(index, check)] of each live: code check of a harness.yaml's data that stops with a trap (stops_with: trap),
+    in the order of its checks: the checks whose binary evidence the tool check reads (binary_code.check_harness),
+    and whose line facts a carried fuzz target keeps (tools/enroll/facts.py).  A live: code check that stops
+    otherwise is rules.py's finding."""
+    return [(i, c) for i, c in enumerate(data.get("checks") or [])
+            if isinstance(c, dict) and c.get("live") == "code" and c.get("stops_with") == "trap"]
+
+
+# A check's or reject's where as where_range reads it: the file, the text before the last colon that a range follows,
+# then the range's first line and its last
+_WHERE = re.compile(r"(.+):([0-9]+)(?:-([0-9]+))?")
+
+
+class NoLine(ValueError):
+    """where_range's refusal of a where whose range starts at line 0 or after its last line, so it names no line;
+    range is the range as the where writes it, the text after its last colon (rules.py's finding names it)."""
+
+    def __init__(self, where, rng):
+        super().__init__("the where %r names no line range: it starts at line 0 or after its last line" % where)
+        self.range = rng
+
+
+def where_range(where):
+    """(file, first, last) of a check's or reject's where, <file>:<first> or <file>:<first>-<last>, with last first
+    in the first form; tools/oft/schemas/harness.yaml holds a where to source/<file name>:<first>[-<last>].  A where
+    of another form, or one with a line number int() cannot read (one of more digits than
+    sys.get_int_max_str_digits(), 4,300), is a ValueError, in one sentence, and a range that starts at line 0 or after
+    its last line, which names no line, is NoLine, a ValueError too.  Every reader that judges a where parses it here:
+    rules.py, which reports each NoLine, binary_code.py and lint.py (generate.py only writes out the text of a where
+    rules.py took).  tools/enroll/ci/judge_out.py refuses the same wheres of a check with a copy of the rule
+    (where_fault), since the job that runs it checks out no module of tools/oft."""
+    m = _WHERE.fullmatch(where) if isinstance(where, str) else None
+    if m is not None:
+        try:
+            first, last = int(m[2]), int(m[3] or m[2])
+        except ValueError:  # more digits than int() reads: no line range either, not int()'s own sentence
+            m = None
+    if m is None:
+        raise ValueError("the where %r names no line range" % (where,))
+    if not 1 <= first <= last:
+        raise NoLine(where, where[m.start(2):])
+    return m[1], first, last
 
 
 class Tree:
@@ -255,12 +325,24 @@ class Harness:
         rec = self.tree.unpatched[self.project.name]["harnesses"][self.name][build]
         return os.path.join(layout.unpatched_bin_dir(self.project.name), self.name, rec["file"])
 
+    def _facts(self, fact, builds):
+        """[(build, its harness.yaml record, path)] of each of builds ([(build, record)]) that has the fact of path
+        fact(project, harness, build) beside harness.yaml; a symbolic link counts."""
+        rels = ((b, rec, fact(self.project.name, self.name, b)) for b, rec in builds)
+        return [(b, rec, rel) for b, rec, rel in rels if os.path.lexists(self.tree.path(rel))]
+
     def symbol_facts(self):
         """[(build, its harness.yaml record, path)] of each build harness.yaml publishes that has a symbol fact beside
         harness.yaml (layout.symbol_fact; a symbolic link counts, which symbols.load refuses): the facts that
         symbols(), rules.symbol_facts and lint's contract-literals and schema rules read, each with its own refusals."""
-        rels = ((b, rec, layout.symbol_fact(self.project.name, self.name, b)) for b, rec in self.builds())
-        return [(b, rec, rel) for b, rec, rel in rels if os.path.lexists(self.tree.path(rel))]
+        return self._facts(layout.symbol_fact, self.builds())
+
+    def line_facts(self):
+        """[(build, its harness.yaml record, path)] of each build without UBSan that harness.yaml publishes
+        (builds_without_ubsan) and that has a line fact beside harness.yaml (layout.line_fact; a symbolic link counts,
+        which lint refuses): the facts lint's schema rule (check_binary_facts) reads, with its own refusals.  It reads
+        none of them."""
+        return self._facts(layout.line_fact, builds_without_ubsan(self.data))
 
     def symbols(self):
         """{build: (stripped sha256, [symbols.Sym])} of each of symbol_facts; symbols.load raises ValueError for a fact

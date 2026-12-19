@@ -1,7 +1,8 @@
 """Shared pieces of the tests: a fresh copy of the fixture tree, rendered, the edits several modules make to it, the
 forms a held finding's text takes, test git repositories, the environment of a script a test runs, the readers of the
-stream's check-of-record tool, and what the tests of the workflows share: where the workflows are, and the events, the
-cache path and the files of a case the tests of pr.yml read."""
+stream's check-of-record tool, what the tests of the workflows share: where the workflows are, and the events, the
+cache path and the files of a case the tests of pr.yml read, and whether an OSS Verify issue pod refuses a Rocq
+program."""
 import ast
 import contextlib
 import glob
@@ -83,6 +84,15 @@ def internal_paths():
                  and os.path.exists(os.path.join(REPO, rel)))
 
 
+def workflow_frontmatter(path):
+    """The frontmatter of a gh-aw workflow source at PATH, relative to the repository: the YAML between its first two
+    lines `---`."""
+    with open(os.path.join(REPO, path), encoding="utf-8") as f:
+        found = re.match(r"---\n(.*?)\n---\n", f.read(), re.S)
+    assert found, path
+    return yamlio.load(found.group(1), where=path)
+
+
 KEY = "zlib/checksum_fuzzer/stand-in-abort"
 FINDING = "findings/" + KEY      # the fixture finding add_findings lays down
 # a line of a file outside the tree being linted (or a change's checkout a workflow step reads): lint may not read
@@ -94,14 +104,22 @@ OUTSIDE_LINE = "SECRET_LINE_OUTSIDE"
 # reads the script through with_scripts, so it tests the text the step runs.
 SCRIPT_CALL = re.compile(
     r'exec bash --noprofile --norc -eo pipefail "\$GITHUB_WORKSPACE/base/(\.github/scripts/pr/[a-z0-9-]+\.sh)"')
+# pr.yml's lint step "generated files equal their rendering" calls lint-render.sh so instead (OSSV-612's R37): the
+# base's copy where it holds the pin of actions-lock.json, as each copy that compiles review.md does, and the head's
+# copy where it holds none, as main's copy before that compile.  A tree's own copy holds the pin, so the step runs it
+# as the base's copy of a change into that tree: with_scripts and inline_scripts give the step that script's text.
+RENDER_CALL = re.compile(
+    r"""s=(\.github/scripts/pr/lint-render\.sh) c=head; grep -q '\^actions_sha256=' "base/\$s" && c=base; """
+    r'''exec bash --noprofile --norc -eo pipefail "\$c/\$s"''')
 
 
 def with_scripts(doc, root=REPO):
-    """DOC, a loaded workflow, with the `run` of each step that is SCRIPT_CALL replaced by its script's text (the
-    script under ROOT); a step whose script is not there keeps its call, so a test of its text fails on it."""
+    """DOC, a loaded workflow, with the `run` of each step that is SCRIPT_CALL or RENDER_CALL replaced by its script's
+    text (the script under ROOT); a step whose script is not there keeps its call, so a test of its text fails on it."""
     for job in ((doc or {}).get("jobs") or {}).values():
         for step in (job or {}).get("steps") or []:
-            m = SCRIPT_CALL.fullmatch(step.get("run")) if isinstance(step.get("run"), str) else None
+            run = step.get("run")
+            m = (SCRIPT_CALL.fullmatch(run) or RENDER_CALL.fullmatch(run)) if isinstance(run, str) else None
             if m and os.path.isfile(os.path.join(root, m.group(1))):
                 with open(os.path.join(root, m.group(1)), encoding="utf-8") as f:
                     step["run"] = f.read()
@@ -109,18 +127,18 @@ def with_scripts(doc, root=REPO):
 
 
 def inline_scripts(text, root=REPO):
-    """TEXT, a workflow file's text, with each step's `run:` line that is SCRIPT_CALL written back as the `run: |` block
-    of its script's text (the script under ROOT), as the step held it before the move: a test of a workflow's whole
-    text reads the text its steps run.  A call whose script is not there stays as it is."""
+    """TEXT, a workflow file's text, with each step's `run:` line that is SCRIPT_CALL or RENDER_CALL written back as
+    the `run: |` block of its script's text (the script under ROOT), as the step held it before the move: a test of a
+    workflow's whole text reads the text its steps run.  A call whose script is not there stays as it is."""
     def block(m):
-        path = os.path.join(root, m.group(2))
+        path = os.path.join(root, m.group(2) or m.group(3))
         if not os.path.isfile(path):
             return m.group(0)
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines(keepends=True)
         return m.group(1) + "run: |\n" + "".join(m.group(1) + "  " + line if line.strip() else line
                                                  for line in lines).removesuffix("\n")
-    return re.sub(r"(?m)^( *)run: %s$" % SCRIPT_CALL.pattern, block, text)
+    return re.sub(r"(?m)^( *)run: (?:%s|%s)$" % (SCRIPT_CALL.pattern, RENDER_CALL.pattern), block, text)
 
 
 # The script of pr.yml's name scan step (the lint job's run of the base's ossv-binscan), whose two lists tests read as
@@ -356,6 +374,31 @@ def assert_rocq_bound(test, t, low, high):
     """The assert of test (a TestCase) that the render of t bounds rocq-core by >= low and < high in dune-project, the
     one file that bounds it: the release ships no opam files (OSSV-798)."""
     test.assertIn("(rocq-core (and (>= %s) (< %s)))" % (low, high), t.read("dune-project"))
+
+
+# The line that each Rocq wrapper of an OSS Verify issue pod holds in its first 4 KiB: the pod refuses that program's
+# compiles.  dev/stream/src/ossv/rocq_refusal.py holds the reader of dev/stream, and tools/oft does not import
+# dev/stream, so rocq_refused is a copy of it.  The line is written in two parts: the release's name scan reads OSSV
+# and two more words joined by hyphens as the name of a machine.
+ROCQ_REFUSAL_MARKER = b"# OSSV" b"-ROCQ-REFUSE: this Rocq program is refused in an OSS Verify issue pod"
+
+
+def rocq_refused(program):
+    """Why this pod refuses program, or None: None for a program that PATH does not find, and for one whose file
+    does not hold ROCQ_REFUSAL_MARKER in its first 4 KiB."""
+    found = shutil.which(program)
+    if found is None:
+        return None
+    path = os.path.realpath(found)
+    try:
+        with open(path, "rb") as f:
+            head = f.read(4096)
+    except OSError:     # a wrapper is a script that its shell reads, so a file this process cannot read is no wrapper
+        return None
+    if ROCQ_REFUSAL_MARKER not in head:
+        return None
+    return ("%s is refused in this OSS Verify issue pod (%s is the pod's refusal wrapper): check a Rocq file with "
+            "`build-remote check`, which compiles it off the pod" % (program, path))
 
 
 class Public:

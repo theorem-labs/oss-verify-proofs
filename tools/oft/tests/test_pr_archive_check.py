@@ -383,6 +383,12 @@ class JobRun:
                 git(path, "remote", "add", "origin", self.origin, env=self.env)
             else:
                 git(path, "remote", "set-url", "origin", self.origin, env=self.env)
+            # actions/checkout sets gc.auto 0 in the clone. maintenance.auto false stops older git starting maintenance
+            # anyway. Maintenance that a step's fetch starts can prune the folder that the step's next `git worktree add`
+            # has made and not yet locked. The clone's own config holds them, since this run's environment does not
+            # carry helpers.NO_BACKGROUND_GIT, and a step that exports GIT_CONFIG_COUNT replaces its pairs.
+            for key, value in helpers.NO_BACKGROUND_GIT:
+                git(path, "config", "--local", key, value, env=self.env)
             # ORIGIN allows a filter (uploadpack.allowFilter): a blobless fetch brings commits and trees, and the
             # checkout below fetches the blobs of the paths its sparse patterns name, and no other
             git(path, "fetch", "-q", *(["--filter=blob:none"] if blobless else []), "origin",
@@ -699,10 +705,13 @@ class Jobs(unittest.TestCase):
         # P6 of Dispatch issue OSSV-1029: the collecting step ends at a failed lint, and the verdict steps after it
         # still run, as the runner runs them (JobRun, each step's if: as GitHub reads it), each naming its own job's
         # failure: the archive step archive_facts', and rule D11's, corpus_rows', release_window's and gateway_scripts'
+        # (on the internal tree, marked by tools/publish/withheld.yaml: the public repository's pr.yml, the cut of this
+        # one, has no gateway_scripts job, and the cut removes tools/publish/)
+        gateway = os.path.isfile(os.path.join(REPO, "tools", "publish", "withheld.yaml"))
         rc, out = self.required("[]", lint_result="failure", archive_names='["zlib"]', archive_facts_result="failure",
                                 rekey_result="failure", corpus_rows="true", corpus_rows_result="failure",
-                                release_window_result="failure", gateway_scripts="true",
-                                gateway_scripts_result="failure")
+                                release_window_result="failure",
+                                **(dict(gateway_scripts="true", gateway_scripts_result="failure") if gateway else {}))
         self.assertEqual(rc, 1, out)
         errors = [line for line in out.splitlines() if line.startswith("::error::")]
         for said in ("lint failed",
@@ -711,9 +720,9 @@ class Jobs(unittest.TestCase):
                      "the re-key guard (job rekey, rule D11) did not pass (failure): its log says why",
                      "the rows check (job corpus_rows) did not pass (failure) for a change that touches "
                      "dev/stream/data/corpus-checks.tsv: its log says why",
-                     "the release-window rule (job release_window) did not pass (failure): its log says why",
+                     "the release-window rule (job release_window) did not pass (failure): its log says why") + ((
                      "the change touches what the gateway's scripts read, and the gateway_scripts job did not pass "
-                     "(failure): its log says why"):
+                     "(failure): its log says why",) if gateway else ()):
             self.assertIn("::error::" + said, errors, out)
 
     def test_after_a_failed_plan_no_verdict_step_after_the_collecting_step_names_a_job_that_only_skipped(self):
@@ -1357,6 +1366,24 @@ class PlanStep(unittest.TestCase):
                 else:
                     self.assertEqual(outputs["archive_legs"], "[]")
                 self.assertTrue([line for line in out.splitlines() if path in line and "every project" in line], out)
+
+    def test_the_base_steps_fetch_in_the_checkout_starts_no_maintenance(self):
+        # the base step's `git worktree add` follows its fetch into head/. On git 2.56.1, maintenance that the fetch
+        # starts prunes .git/worktrees/base, made and not yet locked (control run 49229266096), which failed this
+        # class's test_the_routes_every_gives_archive_every in pr.yml's run 49215737927
+        github = github_of("pull_request", self.commits["base"], self.commits["head"])
+        job = JobRun(self, self.wf, "plan", {"github": github}, tempfile.mkdtemp(dir=self.root),
+                     origin=self.commits["origin"])
+        checkout_head(self, self.wf, job)
+        trace = os.path.join(job.temp, "trace.jsonl")
+        code, _ = job.shell('git -C head fetch --no-tags --depth=1 origin "%s"' % self.commits["base"],
+                            {"GIT_TRACE2_EVENT": trace})
+        self.assertEqual(code, 0, "".join(job.out))
+        with open(trace) as f:
+            events = [json.loads(line) for line in f]
+        self.assertTrue([e for e in events if e["event"] == "start" and "fetch" in e["argv"]], events)
+        self.assertEqual([e["argv"] for e in events if e["event"] == "child_start"
+                          and ({"maintenance", "gc"} & set(e["argv"]))], [])
 
     # Which tools judge (D26)
 

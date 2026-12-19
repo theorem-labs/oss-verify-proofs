@@ -19,6 +19,7 @@ import unittest
 from unittest import mock
 
 from oft import check, facts, fetch, generate, layout, plan, port, rules, schema, symbols, unitmodel, unitpaths, yamlio
+from oft.tests import test_binary_code
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, INTERNAL, NEXT_RECIPE, OWN,
                                OWN_RECIPE, OWN_YAML, PUB_YAML, PUBLIC, REPO, SIB, SIB_YAML, Tree, TreeCopy,
                                add_findings, fork_build, gh_text, gh_value, git_commit, git_repo, later_release,
@@ -167,6 +168,44 @@ def run(fn, *a, **kw):
     buf = io.StringIO()
     rc = fn(*a, out=buf, **kw)
     return rc, buf.getvalue()
+
+
+def live_code_unit(t, assets, words=None, fact=None, binary=None):
+    """zlib/checksum_fuzzer as Check.ready makes it (the release, its fetch, the allowlist), with its first check
+    stops_with: trap and live: code, and its plain and asan builds replaced by riscv64 binaries written here
+    (test_binary_code.elf) of the words of .text (by default test_binary_code.TRAP, a branch to unimp), or of the
+    bytes binary, pinned in harness.yaml, each with the line fact whose one sequence gives the branch the first line
+    of the check's where (fact, when given, maps a build to the text its line fact holds in place of that).  Each
+    symbol fact of the two builds names the new pin, and the pages are rendered again, so the tree also lints with
+    no stale file.  The helper of the tool-check tests here and in test_keys.py, so it asserts with assert and takes
+    no TestCase."""
+    make_release(t, assets)
+    rc, out = run(fetch.fetch, t.root, ["zlib"], source=assets)
+    assert rc == 0, out
+    t.write("toolchain/allowed-axioms.txt", "Corelib.Init.Something.prim\n")
+    yml = "projects/zlib/checksum_fuzzer/harness.yaml"
+    y = t.yaml(yml)
+    c = y["checks"][0]
+    c.update(stops_with="trap", live="code")
+    where, _, rng = c["where"].rpartition(":")
+    line = int(rng.partition("-")[0])
+    bincode = test_binary_code
+    blob = binary or bincode.elf(bincode.TRAP if words is None else words, [(bincode.TEXT, 16)])
+    sha = hashlib.sha256(blob).hexdigest()
+    for b in facts.WITHOUT_UBSAN:
+        rec = y["builds"][b]
+        rec.update(bytes=len(blob), sha256=sha)
+        with open(t.path("projects/zlib/bin/checksum_fuzzer", rec["file"]), "wb") as f:
+            f.write(blob)
+        text = bincode.line_fact(sha, [[((bincode.TEXT, line),), bincode.TEXT + 16]],
+                                 asan=bincode.TEXT + 8 if b == "asan" else None, where=where)
+        t.write(layout.line_fact("zlib", "checksum_fuzzer", b), (fact or {}).get(b, text))
+        symbol_fact = layout.symbol_fact("zlib", "checksum_fuzzer", b)
+        if os.path.exists(t.path(symbol_fact)):
+            t.write(symbol_fact, symbols.HEADER % sha + "\n" + t.read(symbol_fact).partition("\n")[2])
+    t.put_yaml(yml, y)
+    assert t.generate() == 0, t.last_output
+    return c
 
 
 def withdraw_every_statement(t, harness):
@@ -1339,6 +1378,64 @@ class CheckStatements(CheckCase, unittest.TestCase):
                           "run, 0 under theories/\n" % sum(st.rendered() for st in listed), out)
             self.assertNotIn("rocqchk", tl.calls(), "rocqchk runs only when asked")
 
+    def live_code(self, t, **kw):
+        """live_code_unit on t, and the stand-in tools on PATH, each in a folder of its own under this test's (a test
+        may make several units); the check."""
+        c = live_code_unit(t, tempfile.mkdtemp(dir=self.d.name), **kw)
+        os.environ["PATH"] = Tools(tempfile.mkdtemp(dir=self.d.name)).bin + os.pathsep + self.old_path
+        return c
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_the_statements_part_passes_a_live_code_check_the_tool_check_accepts(self):
+        """The tool check runs in the statements part, after the build: each build without UBSan has its verdict line,
+        and the part passes."""
+        with tree() as t:
+            c = self.live_code(t)
+            rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
+            self.assertEqual(rc, 0, out)
+            for b in ("plain", "asan"):
+                self.assertIn("projects/zlib/checksum_fuzzer: live: code checks[0] %s %s: accepted\n" % (c["where"], b),
+                              out)
+            self.assertIn("projects/zlib/checksum_fuzzer: statements compiled, each of the", out)
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_the_statements_part_fails_a_live_code_check_the_tool_check_refuses(self):
+        """No branch to a trap in either build: the statements part fails (exit 1, a verdict, not VOID), naming the
+        check and each build, in a whole check and in a check of the statements part alone."""
+        test = test_binary_code
+        for parts in (None, "statements"):
+            with self.subTest(parts=parts), tree() as t:
+                c = self.live_code(t, words=[test.beq(8), test.NOP, test.NOP, test.RET])
+                rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], **({"parts": parts} if parts else {}))
+                self.assertEqual(rc, 1, out)
+                fail = [line for line in out.splitlines() if line.startswith("FAIL statements: ")]
+                self.assertEqual(len(fail), 1, out)
+                for b in ("plain", "asan"):
+                    verdict = "checks[0] %s %s: refused: no conditional branch" % (c["where"], b)
+                    self.assertIn(verdict, fail[0])
+                    self.assertIn("live: code " + verdict, out)
+                self.assertNotIn("statements compiled", out)
+
+    @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
+    def test_a_malformed_line_fact_or_eh_frame_fails_the_part_with_no_traceback(self):
+        """A line fact that does not parse (the asan one), and an .eh_frame with a 64-bit length (in both builds),
+        fail the part with a verdict line, never a traceback, and the FAIL line gives each refusal's own cause."""
+        test = test_binary_code
+        bad_frame = test.elf(test.TRAP, [], frame=b"\xff\xff\xff\xff" + b"\0" * 12)
+        for kw, builds, cause in (({"fact": {"asan": "not a line fact\n"}}, ["asan"], "line 1: not "),
+                                  ({"binary": bad_frame}, ["plain", "asan"], "64-bit length")):
+            with self.subTest(builds=builds), tree() as t:
+                c = self.live_code(t, **kw)
+                rc, out = run(check.run, t.root, ["zlib/checksum_fuzzer"], parts="statements")
+                self.assertEqual(rc, 1, out)
+                self.assertNotIn("Traceback", out)
+                fail = [line for line in out.splitlines() if line.startswith("FAIL statements: ")]
+                self.assertEqual(len(fail), 1, out)
+                found = re.findall(r"checks\[0\] %s (\S+): refused: ([^;]*)" % re.escape(c["where"]), fail[0])
+                self.assertEqual([b for b, _ in found], builds, fail[0])
+                for _, sentence in found:
+                    self.assertIn(cause, sentence)
+
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_a_statements_v_that_defines_no_statement_harness_yaml_lists_fails(self):
         """It compiles, but it is a check of no statement: the kernel is asked for each one harness.yaml lists."""
@@ -1515,9 +1612,10 @@ class CheckUnits(CheckCase, unittest.TestCase):
 
     @unittest.skipUnless(HAVE_ZSTD, "zstd is not installed")
     def test_check_units_checks_a_unit_in_a_view_without_the_dropped_parts_of_its_build_record(self):
-        """The two parts of a unit's build record that unitpaths.PROOFS_DROP names -- its prose
-        (provenance/PROVENANCE.md) and its licence evidence (provenance/evidence/licence/: the made-from record and
-        the script that writes it) -- are in no key, so check-units.sh mounts neither; the build check reads nothing
+        """The three parts of a unit's build record that unitpaths.PROOFS_DROP names -- its prose
+        (provenance/PROVENANCE.md), its licence evidence (provenance/evidence/licence/: the made-from record and
+        the script that writes it) and the index of its evidence directory (provenance/evidence/MANIFEST
+        and MANIFEST.md) -- are in no key, so check-units.sh mounts none of them; the build check reads nothing
         there and passes without them."""
         with self.prepared("proof") as t:
             tl = self.tools()
@@ -1527,6 +1625,8 @@ class CheckUnits(CheckCase, unittest.TestCase):
             t.write(licence + "/made_from.py", "# the script of record\n")
             t.write(licence + "/left-bare.tsv", "path\treason\nlib/Common.v\tours\n")
             t.write(record + "/PROVENANCE.md", "# Build record\n\nThe rule found 148 such files.\n")
+            t.write(record + "/evidence/MANIFEST", "evidence/licence/made-from.tsv\n")
+            t.write(record + "/evidence/MANIFEST.md", "# Evidence\n\n- licence/made-from.tsv\n")
             t.write(record + "/evidence/mutants/1/notes.md", "a mutant run\n")
             r, calls = self._check_units(t, tl, UNITS="zlib/checksum_fuzzer",
                                          PROOF_UNITS=json.dumps("zlib/checksum_fuzzer"))
@@ -1537,6 +1637,8 @@ class CheckUnits(CheckCase, unittest.TestCase):
                 l for l in calls.splitlines() if "zlib/checksum_fuzzer --parts" in l))]
             self.assertEqual([m for m in mounts if licence in m], [])
             self.assertEqual([m for m in mounts if m.endswith(record + "/PROVENANCE.md")], [])
+            for index in ("MANIFEST", "MANIFEST.md"):
+                self.assertEqual([m for m in mounts if m.endswith(record + "/evidence/" + index)], [], index)
             under = [m for m in mounts if "proofs/zlib/checksum_fuzzer" in m]
             self.assertTrue(under)
             # what is beside a dropped path is mounted, so the check still reads the rest of the proofs folder

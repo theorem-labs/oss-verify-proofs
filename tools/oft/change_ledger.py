@@ -125,6 +125,7 @@ import collections
 import csv
 import datetime
 import json
+import math
 import os
 import re
 import subprocess
@@ -198,6 +199,15 @@ PROVES = re.compile(r"^(?:projects|proofs)/\S+: (proves|refutes) (\S+?)(?: \([^)
                     r"assumptions: \d+ axioms, all allowed$", re.MULTILINE)
 # what `ossv-job fetch` writes for a build-cluster run: its record (exit_code, duration_s) and its log
 CLUSTER_RECORD, CLUSTER_LOG = "result.json", "job.log"
+# THE RECORDS READ BACK of the stream's build cluster (dev/stream/bin/): `ossv-job fetch` copies a run's result.json
+# as the bucket holds it -- that of a run that ended 255 (CLUSTER_FAULT) nested 100,000 deep among them, which
+# json.load answers with RecursionError -- so _cluster_record reads the copy as the build cluster reads a record
+# back, with its bounds. tools/oft cannot load that program, which is no module of it and is not in a release tree,
+# so they are copied from its bucket_record and record_bounded: keep them in step.
+RECORD_DEPTH_MAX = 32
+RECORD_NUMBER_MAX = 1 << 63
+# a code point from U+D800 to U+DFFF: json reads the escape \ud800 as one, which no UTF-8 holds and no output prints
+LONE_SURROGATE = re.compile(r"[\ud800-\udfff]")
 HEX = re.compile(r"0x[0-9a-fA-F]+")
 DEC = re.compile(r"\b\d+\b")
 
@@ -652,15 +662,53 @@ def _cluster(path):
 
 
 def _cluster_record(path):
+    """The record of the build-cluster run's directory PATH (CLUSTER_RECORD, as `ossv-job fetch` copied it), read as
+    the build cluster reads a record back (THE RECORDS READ BACK, above): its bytes decoded as UTF-8 with each invalid
+    byte replaced, as gs_read decodes an object, then parsed. A record that cannot be read, that is not JSON, whatever
+    the parse raised, that is no JSON object, or that record_bounded refuses is a LedgerError."""
     where = os.path.join(path, CLUSTER_RECORD)
     try:
-        with open(where, encoding="utf-8") as f:
-            record = json.load(f)
-    except (OSError, ValueError) as e:
+        with open(where, "rb") as f:
+            text = f.read().decode("utf-8", "replace")
+    except OSError as e:
         raise LedgerError(f"cannot read the build-cluster run's record {where}: {e}") from None
+    try:
+        record = json.loads(text)
+    except ValueError as e:
+        raise LedgerError(f"cannot read the build-cluster run's record {where}: {e}") from None
+    except (RecursionError, OverflowError, TypeError, MemoryError) as e:
+        raise LedgerError(f"cannot read the build-cluster run's record {where}: {type(e).__name__}, as the build cluster "
+                          "reads it: unreadable (THE RECORDS READ BACK)") from None
     if not isinstance(record, dict):
         raise LedgerError(f"the build-cluster run's record {where} is not a JSON object")
+    if not record_bounded(record):
+        raise LedgerError(f"the build-cluster run's record {where} nests deeper than {RECORD_DEPTH_MAX}, or holds a "
+                          "number past 2**63 or a key or a text with a lone surrogate: the build cluster reads it as "
+                          "unreadable (THE RECORDS READ BACK)")
     return record
+
+
+def record_bounded(doc):
+    """Whether DOC, as json.loads gave it, nests at most RECORD_DEPTH_MAX deep, holds no number past RECORD_NUMBER_MAX
+    either way (NaN and Infinity aside), and holds no key or string with a lone surrogate: the build cluster's
+    record_bounded. It walks DOC without recursion, so a record nested deeper than Python's recursion limit is answered
+    too."""
+    todo = [(doc, 1)]
+    while todo:
+        item, depth = todo.pop()
+        if isinstance(item, (dict, list)):
+            if depth > RECORD_DEPTH_MAX:
+                return False
+            # an ASCII text, as most are, holds no surrogate and is not searched
+            if isinstance(item, dict) and any(not key.isascii() and LONE_SURROGATE.search(key) for key in item):
+                return False
+            todo.extend((inner, depth + 1) for inner in (item.values() if isinstance(item, dict) else item))
+        # a lone surrogate in a string; a number past the bound (no comparison holds for NaN, and Infinity is left to
+        # the readers)
+        elif (isinstance(item, str) and not item.isascii() and LONE_SURROGATE.search(item)) or (
+                isinstance(item, (int, float)) and abs(item) > RECORD_NUMBER_MAX and abs(item) != math.inf):
+            return False
+    return True
 
 
 def elapsed(path):

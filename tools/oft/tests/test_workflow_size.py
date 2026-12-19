@@ -242,7 +242,7 @@ class SetGuardScript(EachForm, unittest.TestCase):
     def test_a_tree_of_the_layout_of_4000_passes(self):
         """pr.yml and each file it calls at 64,000 bytes or under, and the other workflow files over 64,000 and
         under 490,000: release-check.yml calls fetch-drafts.yml too, and is in no set for it."""
-        files = {"pr.yml": calling(60000, *CALLED_AT_4000), "review.yml": 139804,
+        files = {"pr.yml": calling(60000, *CALLED_AT_4000), "review.lock.yml": 139804,
                  "release-check.yml": calling(109828, "fetch-drafts.yml")}
         files.update({name: SET_LIMIT for name in CALLED_AT_4000})
         rc, out = run_guard(self.step, files)

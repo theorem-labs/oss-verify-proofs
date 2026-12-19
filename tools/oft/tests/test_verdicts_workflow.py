@@ -363,17 +363,20 @@ class VerdictsWorkflowTest(unittest.TestCase):
         on = self.workflow.get("on")
         self.assertEqual(sorted(on) if isinstance(on, (dict, list)) else [on], ["workflow_dispatch"])
 
-    def test_the_inputs_are_commit_parts_and_request_and_parts_defaults_to_all_unrecorded(self):
+    def test_the_inputs_are_commit_parts_request_and_request_id_and_parts_defaults_to_all_unrecorded(self):
         inputs = (self.workflow["on"]["workflow_dispatch"] or {}).get("inputs") or {}
-        self.assertEqual(sorted(inputs), ["commit", "parts", "request"])
+        self.assertEqual(sorted(inputs), ["commit", "parts", "request", "request_id"])
         self.assertEqual({k: v.get("type") for k, v in inputs.items()}, dict.fromkeys(inputs, "string"))
         self.assertEqual(inputs["parts"].get("default"), "all-unrecorded")
         self.assertEqual([inputs["commit"].get("required"), inputs["request"].get("required")], [True, True])
         # parts is not required: GitHub gives its default when a dispatch leaves it out
         self.assertIs(inputs["parts"].get("required", False), False)
+        # request_id, which only titles the run, is optional and empty unless given
+        self.assertEqual([inputs["request_id"].get(k) for k in ("required", "default")], [False, ""])
 
-    def test_the_run_name_carries_the_request(self):
-        self.assertEqual(self.workflow.get("run-name"), "verdicts ${{ inputs.request }}")
+    def test_the_run_name_carries_the_request_and_the_request_id_after_it(self):
+        self.assertEqual(self.workflow.get("run-name"), "verdicts ${{ inputs.request }}"
+                         "${{ inputs.request_id && format(' · {0}', inputs.request_id) || '' }}")
 
     def test_no_run_text_holds_an_expression(self):
         """Every value reaches a step's shell through env:, never as text of its run: (R1), so no input, output or

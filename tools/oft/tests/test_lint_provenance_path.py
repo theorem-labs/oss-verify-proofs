@@ -490,6 +490,13 @@ class Entries(Trees, unittest.TestCase):
     """The entries of tools/oft/lint-exceptions.yaml of rule provenance-path: path, rule, line and reason."""
 
     FILE = LIB + "Listed.v"
+    # the tests of a rewritten line: LINE, the line of FILE that the base's entry lists; WORDS, LINE with new words
+    # beside the same path; TWO, LINE with a second path, lib/Other.v, which no file holds either; FLEET, a line in the
+    # fleet form `<project>/<harness> lib/...`, in which the word that names the path is the fuzz target alone
+    LINE = copied("lib/Nowhere.v")
+    WORDS = LINE.replace("with its module paths changed", "on a working branch, with its module paths changed")
+    TWO = LINE.replace(" with", " and copied from lib/Other.v with")
+    FLEET = copied("zlib/checksum_fuzzer lib/Nowhere.v", "made")
 
     def entries_tree(self, publish=True):
         """A tree with Old.v and New.v, whose line 3 names a file no file holds, and a control; the base commit: the
@@ -505,6 +512,43 @@ class Entries(Trees, unittest.TestCase):
 
     def entry_findings(self, found):
         return [f for f in found if f.where == lint.EXCEPTIONS]
+
+    def rewritten(self, before, listed, after, now, needed=True):
+        """A tree whose FILE holds the lines before (from line 3), whose line 3 the rule refuses unless needed is
+        False, with the control, and whose entries list the lines listed of FILE, committed as the base; then FILE
+        holds the lines after, and the entries list the lines now.  (the tree, the checkout of the base: pr.yml's
+        pending base, the keywords of a lint against the base as CI's lint job runs it: --pending-base and
+        --changed-only.)"""
+        t = self.tree()
+        t.write(self.FILE, proof(*before))
+        self.control(t)
+        self.assertEqual(self.FILE + ":3" in wheres(judged(t)), needed)   # whether the base needs its entry
+        put_entries(t, *(entry(self.FILE, line) for line in listed))
+        checkout = self.pending_base(t)
+        run = {"changed": [self.FILE, lint.EXCEPTIONS], "pending_base": checkout,
+               "changed_only": git(t.root, "rev-parse", "HEAD")}
+        t.write(self.FILE, proof(*after))
+        put_entries(t, *(entry(self.FILE, line) for line in now))
+        return t, checkout, run
+
+    def assert_new(self, found, line, other=None):
+        """found is the control's finding and one finding of FILE's entry for line as new against the base, which names
+        neither the control nor FILE's entry for the line other."""
+        self.assertEqual(wheres(found), sorted([CONTROL + ":3", lint.EXCEPTIONS]), [str(f) for f in found])
+        msg = self.entry_findings(found)[0].msg
+        self.assertIn("new against the base", msg)
+        self.assertIn("%s (line %r)" % (self.FILE, line), msg)
+        self.assertNotIn(CONTROL, msg)
+        if other is not None:
+            self.assertNotIn(repr(other), msg)
+
+    def unreadable(self, root):
+        """A patch of lint._head_blobs under which git gives no file of the checkout root."""
+        real = lint._head_blobs
+
+        def head_blobs(at, rels, links=True, rev="HEAD"):
+            return ({}, sorted(rels)) if at == root else real(at, rels, links, rev)
+        return mock.patch.object(lint, "_head_blobs", head_blobs)
 
     def test_a_listed_line_gives_none(self):
         t = self.tree()
@@ -523,6 +567,229 @@ class Entries(Trees, unittest.TestCase):
         self.assertIn(LIB + "New.v", found[0].msg)
         self.assertNotIn(LIB + "Old.v", found[0].msg)
         self.assertNotIn(CONTROL, found[0].msg)
+
+    def test_an_entry_that_takes_the_new_words_of_its_line_is_not_new(self):
+        """The change rewrites words of FILE's listed line, beside the same path, and its entry takes the new line in
+        place of the base's.  The lint against the base does not refuse that entry as new: it stands for the base's
+        entry, whose line names the same path.  The rule reads the base's copy of FILE from the base's checkout.  The
+        control: where git cannot give that copy, it matches nothing, and the entry is new."""
+        t, checkout, run = self.rewritten([self.LINE], [self.LINE], [self.WORDS], [self.WORDS])
+        self.assert_only_the_control(judged(t, **run))
+        with self.unreadable(checkout):
+            self.assert_new(judged(t, **run), self.WORDS)
+
+    def test_an_entry_that_keeps_its_paths_at_another_line_is_not_new(self):
+        """The same, with a line added above the rewritten line: where the line stands does not matter."""
+        t, _, run = self.rewritten([self.LINE], [self.LINE], ["(* a line above it *)", self.WORDS], [self.WORDS])
+        self.assert_only_the_control(judged(t, **run))
+
+    def test_an_entry_whose_line_changes_a_path_is_new(self):
+        line = copied("lib/Elsewhere.v")
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_adds_a_path_is_new(self):
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [self.TWO], [self.TWO])
+        self.assert_new(judged(t, **run), self.TWO)
+
+    def test_an_entry_whose_line_drops_a_path_is_new(self):
+        t, _, run = self.rewritten([self.TWO], [self.TWO], [self.LINE], [self.LINE])
+        self.assert_new(judged(t, **run), self.LINE)
+
+    def test_an_entry_whose_line_changes_a_path_with_the_same_word_is_new(self):
+        """The fleet form names its path with two words, of which the rule keeps the fuzz target as the word: a change
+        of the path that keeps that word is a changed path."""
+        line = self.FLEET.replace("lib/Nowhere.v with", "lib/Elsewhere.v on a branch, with")
+        t, _, run = self.rewritten([self.FLEET], [self.FLEET], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_names_its_path_in_another_form_is_not_new(self):
+        """The rewritten line names the same path in the layout's whole form, the file's own proofs folder's
+        `projects/<p>/<h>/proofs/lib/...`, in place of `lib/`: the paths, read as the rule reads them, are the same."""
+        line = self.WORDS.replace("lib/Nowhere.v", LIB + "Nowhere.v")
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line], [line])
+        self.assert_only_the_control(judged(t, **run))
+
+    def test_an_entry_whose_line_names_a_fleet_path_by_its_whole_path_is_not_new(self):
+        """The listed line names lib/Nowhere.v in the fleet form after zlib/checksum_fuzzer, a fuzz target of the tree;
+        the rewrite names the same path by its whole path.  No change outside the lines makes either name more."""
+        line = self.FLEET.replace("made from zlib/checksum_fuzzer lib/Nowhere.v with", "made from %sNowhere.v on a "
+                                  "branch, with" % LIB)
+        t, _, run = self.rewritten([self.FLEET], [self.FLEET], [line], [line])
+        self.assert_only_the_control(judged(t, **run))
+
+    def test_an_entry_whose_line_loses_the_pin_of_its_next_line_is_new(self):
+        """FILE's listed line names lib/A.v, which no file holds, in a comment that closes on the line, and
+        lib/Nowhere.v in one that a pin on the next line exempts, so it names lib/A.v alone.  The change rewrites the
+        line's words and removes the pin: the line names both paths, and its entry is new.  The control: with the pin
+        kept, the new line names lib/A.v alone, and its entry is not new."""
+        before = ["(* copied from lib/A.v *) (* copied from lib/Nowhere.v and", "   at 0123abcd *)"]
+        line = "(* now copied from lib/A.v *) (* copied from lib/Nowhere.v and"
+        t, _, run = self.rewritten(before, [before[0]], [line, "   on a branch *)"], [line])
+        self.assert_new(judged(t, **run), line)
+        t.write(self.FILE, proof(line, before[1]))
+        self.assert_only_the_control(judged(t, **run))
+
+    def test_an_entry_whose_line_brings_in_a_path_behind_the_pin_of_its_next_line_is_new(self):
+        """The change rewrites FILE's listed line, which names lib/Nowhere.v, to a line that names lib/Nowhere.v in a
+        comment that closes on the line and lib/Other.v in one that a pin on the next line exempts.  As the rule reads
+        it, the line names lib/Nowhere.v alone, as the base's does, but its entry is new: a later change that removes
+        the pin, and leaves the entry as it is, would leave lib/Other.v, which no file holds, to the entry."""
+        line = "(* now copied from lib/Nowhere.v *) (* copied from lib/Other.v and"
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line, "   at 0123abcd *)"], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_brings_in_a_path_of_a_fuzz_target_the_tree_lacks_is_new(self):
+        """The change rewrites FILE's listed line and adds `made from acme/fuzz_new lib/Secret.v`, in the fleet form,
+        for acme/fuzz_new, which is no fuzz target of the tree.  As the rule reads it, the line names lib/Nowhere.v
+        alone, as the base's does, but its entry is new: a later change that adds acme/fuzz_new's harness.yaml, and
+        leaves the line and the entry as they are, would leave its lib/Secret.v, which no file holds, to the entry."""
+        line = self.WORDS.replace(" with", " and made from acme/fuzz_new lib/Secret.v with", 1)
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_moves_a_path_from_behind_a_pin_to_behind_a_fuzz_target_is_new(self):
+        """FILE's listed line names lib/Nowhere.v, and acme/new's lib/S.v in a comment that a pin on the next line
+        exempts.  The rewrite drops the pin and names lib/S.v in the fleet form after acme/new, which is no fuzz target
+        of the tree.  Read with no pin, or as the rule reads it, the line names no path that the base's does not, but
+        its entry is new: a later change that adds acme/new's harness.yaml would leave lib/S.v to the entry, which the
+        pin kept from the base's line."""
+        before = ["(* copied from lib/Nowhere.v *) (* copied from projects/acme/new/proofs/lib/S.v and",
+                  "   at 0123abcd *)"]
+        line = "(* now copied from lib/Nowhere.v *) (* made from acme/new lib/S.v *)"
+        t, _, run = self.rewritten(before, [before[0]], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_moves_a_path_from_behind_a_fuzz_target_to_behind_a_pin_is_new(self):
+        """FILE's listed line names lib/Nowhere.v, and lib/S.v in the fleet form after acme/new, which is no fuzz target
+        of the tree.  The rewrite names lib/S.v by its whole path, in a comment that a pin on the next line exempts.
+        With each `<p>/<h>` read as a fuzz target, or as the rule reads it, the line names no path that the base's does
+        not, but its entry is new: a later change that removes the pin would leave lib/S.v to the entry, which no
+        change outside the base's line could bring in without acme/new's harness.yaml."""
+        before = "(* copied from lib/Nowhere.v *) (* made from acme/new lib/S.v *)"
+        line = "(* now copied from lib/Nowhere.v *) (* copied from projects/acme/new/proofs/lib/S.v and"
+        t, _, run = self.rewritten([before], [before], [line, "   at 0123abcd *)"], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_brings_in_a_path_behind_both_a_pin_and_a_fuzz_target_is_new(self):
+        """The rewrite adds `made from acme/new lib/S.v`, acme/new no fuzz target of the tree, in a comment that a pin
+        on the next line exempts.  With no pin, or with each `<p>/<h>` read as a fuzz target, or as the rule reads it,
+        the line names lib/Nowhere.v alone, as the base's does, but its entry is new: a later change that removes the
+        pin and adds acme/new's harness.yaml would leave lib/S.v to the entry."""
+        line = "(* now copied from lib/Nowhere.v *) (* made from acme/new lib/S.v and"
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line, "   at 0123abcd *)"], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_names_a_gated_path_again_behind_a_pin_is_new(self):
+        """FILE's listed line names acme/x's lib/S.v in the fleet form after acme/x, which is no fuzz target of the
+        tree.  The rewrite keeps that and names the same path again by its whole path, in a comment that a pin on the
+        next line exempts.  As the rule reads it, and with each `<p>/<h>` read as a fuzz target, the line names what the
+        base's does, but its entry is new: a later change that removes the pin would leave lib/S.v to the entry, which
+        the base's line names only once acme/x is added."""
+        before = "(* copied from lib/Nowhere.v *) (* made from acme/x lib/S.v *)"
+        line = ("(* now copied from lib/Nowhere.v *) (* made from acme/x lib/S.v and copied from "
+                "projects/acme/x/proofs/lib/S.v")
+        t, _, run = self.rewritten([before], [before], [line, "   at 0123abcd *)"], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_names_a_path_through_another_fuzz_target_is_new(self):
+        """FILE's listed line names acme/fy's lib/S.v in the fleet form; the rewrite names the same path through acme/fx
+        (`acme/fx lib/../../../fy/proofs/lib/S.v`), neither a fuzz target of the tree.  With every `<p>/<h>` read as a
+        fuzz target both lines name the same paths, but the entry is new: a later change that adds acme/fx's
+        harness.yaml alone would leave lib/S.v to the entry, which the base's line names only once acme/fy is added."""
+        before = "(* copied from lib/Nowhere.v *) (* made from acme/fy lib/S.v *)"
+        line = "(* now copied from lib/Nowhere.v *) (* made from acme/fx lib/../../../fy/proofs/lib/S.v *)"
+        t, _, run = self.rewritten([before], [before], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_brings_in_a_path_after_a_fuzz_target_with_an_ending_is_new(self):
+        """The rewrite adds `made from acme/fx, lib/S.v`: the rule strips the comma from acme/fx, which is no fuzz
+        target of the tree, and reads the fleet form.  The entry is new: a later change that adds acme/fx's
+        harness.yaml would leave lib/S.v to the entry."""
+        line = self.WORDS.replace(" with", " and made from acme/fx, lib/S.v with", 1)
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_adds_a_second_fuzz_target_for_its_path_is_new(self):
+        """FILE's listed line names acme/st's lib/W.v in the fleet form; the rewrite keeps that and names the same path
+        again through acme/uv (`acme/uv lib/../../../st/proofs/lib/W.v`), neither a fuzz target of the tree.  The entry
+        is new: a later change that adds acme/uv's harness.yaml alone would leave lib/W.v to the entry, which the base's
+        line names only once acme/st is added."""
+        before = "(* copied from lib/Nowhere.v *) (* made from acme/st lib/W.v *)"
+        line = ("(* now copied from lib/Nowhere.v *) (* made from acme/st lib/W.v and made from acme/uv "
+                "lib/../../../st/proofs/lib/W.v *)")
+        t, _, run = self.rewritten([before], [before], [line], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_puts_its_paths_behind_the_pin_of_its_next_line_is_new(self):
+        """The rewrite leaves its comment open and adds lib/Other.v, with a pin on the next line: the rule judges no
+        path of the line, and its entry clears no finding, but the entry is new: the line names, as the rule reads it,
+        not the base's paths, and a later change that removes the pin would leave lib/Other.v to the entry."""
+        line = "(* now copied from lib/Nowhere.v and copied from lib/Other.v and"
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [line, "   at 0123abcd *)"], [line])
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_moves_its_pin_to_the_next_line_is_new(self):
+        """FILE's listed line pins lib/Nowhere.v on the line itself, so the rule judges no path of it; the rewrite moves
+        the pin to the next line and keeps the comment open, so the rule still judges none.  The entry is new: a later
+        change that removes the next line's pin would leave lib/Nowhere.v to the entry, while no change outside the
+        base's line removes the pin on that line."""
+        before = "(* copied from lib/Nowhere.v at 1234567 *)"
+        line = "(* now copied from lib/Nowhere.v and"
+        t, _, run = self.rewritten([before], [before], [line, "   at 0123abcd *)"], [line], needed=False)
+        self.assert_new(judged(t, **run), line)
+
+    def test_an_entry_whose_line_drops_a_path_that_the_pin_of_its_next_line_hid_is_not_new(self):
+        """FILE's listed line names lib/Nowhere.v, and lib/Other.v in a comment that a pin on the next line exempts.
+        The change rewrites its words and drops lib/Other.v and the pin: the line names lib/Nowhere.v alone, as the
+        base's does as the rule reads it, and it names no path that the base's line does not."""
+        before = ["(* copied from lib/Nowhere.v *) (* copied from lib/Other.v and", "   at 0123abcd *)"]
+        t, _, run = self.rewritten(before, [before[0]], [self.WORDS], [self.WORDS])
+        self.assert_only_the_control(judged(t, **run))
+
+    def test_an_entry_whose_text_names_other_paths_in_a_second_copy_is_new(self):
+        """FILE's listed line names lib/Nowhere.v in a comment that closes on the line and lib/Other.v in one that a pin
+        on the next line exempts.  The change rewrites its words and keeps the pin: the line names lib/Nowhere.v, and
+        its entry is not new.  A second copy of the new line, with no pin on the next line, names both paths, and the
+        entry is new."""
+        before = ["(* copied from lib/Nowhere.v *) (* copied from lib/Other.v and", "   at 0123abcd *)"]
+        line = "(* now copied from lib/Nowhere.v *) (* copied from lib/Other.v and"
+        pinned = [line, before[1]]
+        t, _, run = self.rewritten(before, [before[0]], pinned, [line])
+        self.assert_only_the_control(judged(t, **run))
+        t.write(self.FILE, proof(*pinned, line, "   on a branch *)"))
+        self.assert_new(judged(t, **run), line)
+
+    def test_a_second_new_entry_for_one_base_entry_is_new(self):
+        """The change writes two lines with new words in place of FILE's listed line, each beside the same path, and an
+        entry for each.  Both could stand for the one base entry: the first in the order of lint-exceptions.yaml stands
+        for it, and the second is new, in either order."""
+        other = self.LINE.replace("with its module paths changed", "with its module paths and its names changed")
+        for first, second in ((self.WORDS, other), (other, self.WORDS)):
+            with self.subTest(first=first):
+                t, _, run = self.rewritten([self.LINE], [self.LINE], [self.WORDS, other], [first, second])
+                self.assert_new(judged(t, **run), second, first)
+
+    def test_a_new_entry_beside_its_base_entry_is_new(self):
+        """The change keeps FILE's listed line and its entry, and adds a copy of the line with new words and an entry
+        for it.  The tree still holds the base's entry, so the new entry stands for no base entry, and it is new."""
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [self.LINE, self.WORDS], [self.LINE, self.WORDS])
+        self.assert_new(judged(t, **run), self.WORDS, self.LINE)
+
+    def test_an_entry_that_keeps_its_paths_in_a_left_out_file_is_not_new(self):
+        """The change of test_an_entry_that_takes_the_new_words_of_its_line_is_not_new, committed, in a checkout that
+        leaves FILE out.  The rule reads the tree's copy of FILE from git's objects at HEAD, and the entry is not new.
+        The lint names no --changed-only commit: with one, a change that edits the provenance lines of a left-out file
+        asks for the whole checkout (HeadEdit).  The control: where git cannot give the tree's copy, it matches nothing,
+        and the entry is new."""
+        t, _, run = self.rewritten([self.LINE], [self.LINE], [self.WORDS], [self.WORDS])
+        git_commit(t.root)
+        git(t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/" + self.FILE)
+        self.assertEqual(lint.left_out(t.root), {self.FILE})
+        del run["changed_only"]
+        self.assert_only_the_control(judged(t, **run))
+        with self.unreadable(t.root):
+            self.assert_new(judged(t, **run), self.WORDS)
 
     def test_without_a_base_no_entry_is_new(self):
         t, checkout, line = self.entries_tree()

@@ -29,6 +29,11 @@ stripped file that is not the pinned binary, and a pair whose .text, data object
 `llvm-dwarfdump --debug-line` of the unstripped twin, run in the toolchain image of release.yaml, so neither this
 module nor its tests need LLVM.
 
+The line fact of a build without UBSan (`oft lines`, run_lines) is here too: the sequences of the same line table that
+have a row of one of the fuzz target's own files, matched to its source copy by DWARF md5, which binary_code.py, the
+tool check of a live: code check, reads with the published binary.  The writer reads the twin and the table, and
+refuses a fact binary_code.structure would refuse.
+
 This module is not the checker (keys.NOT_THE_CHECKER): `oft check` never opens it, and facts.Harness.symbols imports
 it only when it is called."""
 import bisect
@@ -40,7 +45,10 @@ import re
 import struct
 import sys
 
-from . import elf, facts, layout, names, yamlio
+from . import binary_code, elf, facts, layout, names, yamlio
+# the checker's decoding of a two's complement field, a jal's displacement and a branch's, with which the tool check
+# of live: code reads the stripped binary: one copy, there
+from .binary_code import b_imm, jal_imm, sx
 
 HEADER = "# oss-fuzz-theorems/symbols/2 sha256=%s"
 # the most bytes a symbol fact may hold: facts.MAX_BYTES, which facts.file_cap gives its path (no row of facts.CAPS
@@ -119,21 +127,6 @@ NORETURN_RUNTIME = (
      "which ends in Die"),
 )
 _NORETURN_RUNTIME = re.compile("|".join("(?:%s)" % pattern for pattern, _why in NORETURN_RUNTIME))
-
-
-def sx(v, bits):
-    """v, a bits-wide two's complement number, as a Python int."""
-    return v - (1 << bits) if v & (1 << (bits - 1)) else v
-
-
-def jal_imm(w):
-    """The displacement of a jal."""
-    return sx(((w >> 31) & 1) << 20 | ((w >> 12) & 0xFF) << 12 | ((w >> 20) & 1) << 11 | ((w >> 21) & 0x3FF) << 1, 21)
-
-
-def b_imm(w):
-    """The displacement of a branch."""
-    return sx(((w >> 31) & 1) << 12 | ((w >> 7) & 1) << 11 | ((w >> 25) & 0x3F) << 5 | ((w >> 8) & 0xF) << 1, 13)
 
 
 def i_imm(w):
@@ -1436,12 +1429,9 @@ def _sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read(unstripped, stripped, lines_text, sha256):
-    """[Sym] of every function and data object of the unstripped twin (elf.Elf.symbols) and every allocated section,
-    by address and then name, its bytes taken from the stripped binary, which must be the one whose sha256 harness.yaml
-    pins, sha256, and whose .text, data objects' bytes and allocated sections must be the twin's (a note aside: each
-    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin.  A function's
-    bytes are those of the executable section that holds it: .text, or another, such as libc++'s __lcxx_override."""
+def _twins(unstripped, stripped, sha256):
+    """(elf.Elf of the unstripped twin, elf.Elf of the stripped binary) for `oft symbols` and `oft lines`: ValueError
+    when the stripped binary is not the one whose sha256 harness.yaml pins, sha256, or its .text is not the twin's."""
     full, bare = elf.Elf(unstripped), elf.Elf(stripped)
     if bare.sha256 != sha256:
         raise ValueError("%s has sha256 %s, but the build's pinned sha256 is %s: it is not the published binary"
@@ -1449,6 +1439,16 @@ def read(unstripped, stripped, lines_text, sha256):
     if (full.text_addr, full.text) != (bare.text_addr, bare.text):
         raise ValueError("%s is not the stripped twin of %s: their .text differs (%d bytes at 0x%x, %d bytes at 0x%x)"
                          % (stripped, unstripped, len(bare.text), bare.text_addr, len(full.text), full.text_addr))
+    return full, bare
+
+
+def read(unstripped, stripped, lines_text, sha256):
+    """[Sym] of every function and data object of the unstripped twin (elf.Elf.symbols) and every allocated section,
+    by address and then name, its bytes taken from the stripped binary, which must be the one whose sha256 harness.yaml
+    pins, sha256, and whose .text, data objects' bytes and allocated sections must be the twin's (a note aside: each
+    link writes its own build-id); lines_text is `llvm-dwarfdump --debug-line` of the unstripped twin.  A function's
+    bytes are those of the executable section that holds it: .text, or another, such as libc++'s __lcxx_override."""
+    full, bare = _twins(unstripped, stripped, sha256)
     table = line_table(lines_text)
     code_of = bare.code()
     out, points = [], {}    # points: the index in out of each function row -> its mask_targets() targets
@@ -1656,24 +1656,36 @@ def defines(tab, path):
     return path in tab.modules or resolve(tab, path)[0] is not None
 
 
+def _published(root, harness, build, fact):
+    """(the statement folder of the fuzz target harness, <project>/<harness>, and the path of the fact of the build,
+    each relative to root; the build's pinned sha256; harness.yaml's data), for `oft symbols` and `oft lines`: fact is
+    layout.symbol_fact or layout.line_fact.  ValueError for a unit with no harness.yaml, or a build its harness.yaml
+    publishes with no sha256."""
+    p, h = layout.split_unit(harness)
+    hdir = layout.statement_dir(p, h)
+    yml = os.path.join(root, hdir, "harness.yaml")
+    if not os.path.isfile(yml):
+        raise ValueError("projects/%s has no harness.yaml" % harness)
+    data = yamlio.load_file(yml) or {}
+    rec = (data.get("builds") or {}).get(build) or {}
+    if rec.get("withheld") or not rec.get("sha256"):
+        raise ValueError("projects/%s/harness.yaml publishes no build %s with a sha256" % (harness, build))
+    return hdir, fact(p, h, build), rec["sha256"], data
+
+
+def _read_text(path):
+    """The text of the file at path (the `llvm-dwarfdump --debug-line` output a command is given)."""
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
 
 def run(root, unstripped, stripped, lines, harness, build, out):
     """`oft symbols`: write the build's symbol fact (layout.symbol_fact) from its unstripped twin, its stripped binary,
     which must be the one harness.yaml pins, and the `llvm-dwarfdump --debug-line` output of the twin; what it did, or
     why it refused, goes to out.  The exit status."""
     try:
-        p, h = layout.split_unit(harness)
-        rel = layout.symbol_fact(p, h, build)
-        yml = os.path.join(root, layout.statement_dir(p, h), "harness.yaml")
-        if not os.path.isfile(yml):
-            raise ValueError("projects/%s has no harness.yaml" % harness)
-        rec = ((yamlio.load_file(yml) or {}).get("builds") or {}).get(build) or {}
-        pin = rec.get("sha256")
-        if rec.get("withheld") or not pin:
-            raise ValueError("projects/%s/harness.yaml publishes no build %s with a sha256" % (harness, build))
-        with open(lines, encoding="utf-8") as f:
-            text = f.read()
-        syms = read(unstripped, stripped, text, pin)
+        _, rel, pin, _ = _published(root, harness, build, layout.symbol_fact)
+        syms = read(unstripped, stripped, _read_text(lines), pin)
         write(os.path.join(root, rel), syms, pin)
     except (OSError, ValueError) as e:
         print("FAIL oft symbols: %s" % e, file=out)
@@ -1681,4 +1693,146 @@ def run(root, unstripped, stripped, lines, harness, build, out):
     count = collections.Counter(s.kind for s in syms)
     print("%s: %d functions, %d data objects, %d sections" % (rel, count["func"], count["object"], count["section"]),
           file=out)
+    return 0
+
+
+# ------------------------------------------------------------------------------------------- the line fact
+
+# the flags column of a row of `llvm-dwarfdump --debug-line`, after address, line, column, file, ISA, discriminator
+# and op index
+_LINE_ROW = re.compile(r"0x([0-9a-f]+) +([0-9]+) +[0-9]+ +([0-9]+) +[0-9]+ +[0-9]+ +[0-9]+ *(.*)$")
+_MD5 = re.compile(r"md5_checksum: ([0-9a-f]{32})$")
+
+
+def own_files(source_dir):
+    """{md5: source/<path>} of each regular file under source_dir, the fuzz target's source copy (layout: the
+    harness's source/); two copies of one md5 are refused, since a row of that md5 would name either."""
+    out = {}
+    for dp, dirs, files in os.walk(source_dir):
+        dirs.sort()
+        for name in sorted(files):
+            path = os.path.join(dp, name)
+            if not os.path.isfile(path) or os.path.islink(path):
+                continue
+            with open(path, "rb") as f:
+                md5 = hashlib.md5(f.read()).hexdigest()
+            rel = "source/" + os.path.relpath(path, source_dir).replace(os.sep, "/")
+            if md5 in out:
+                raise ValueError("%s and %s under source/ have one md5, %s, so a row of it would name either"
+                                 % (out[md5], rel, md5))
+            out[md5] = rel
+    return out
+
+
+def line_sequences(lines_text, own):
+    """[binary_code.Sequence] of each sequence of `llvm-dwarfdump --debug-line` output that has a row of an own file,
+    each row a binary_code.Row whose file and line are an own file's source/<path> and line, or None and None for a
+    row of any other file: a file entry is an own file when its DWARF md5 is a key of own (own_files), whatever its
+    name, and its rows name that copy.  Every row of such a sequence is kept, in the table's order, line-0 rows and
+    rows without is_stmt too, and its end is the address of its end_sequence row.  A table with no md5 (DWARF 4) has no
+    own file."""
+    out, rows, md5s, entry = [], [], {}, None
+    for no, line in enumerate(lines_text.splitlines(), 1):
+        line = line.strip()
+        if line.startswith("debug_line["):
+            if rows:
+                raise ValueError("line %d of the line table: a sequence with no end_sequence row" % no)
+            md5s, entry = {}, None
+            continue
+        m = _LINE_ROW.match(line)
+        if m:
+            address, number, index = int(m.group(1), 16), int(m.group(2)), int(m.group(3))
+            if "end_sequence" in m.group(4).split():
+                if any(r.file is not None for r in rows):
+                    out.append(binary_code.Sequence(rows, address))
+                rows = []
+            else:
+                own_file = own.get(md5s.get(index))
+                rows.append(binary_code.Row(address, own_file, number if own_file else None))
+            continue
+        m = _FILE.match(line)
+        if m:
+            entry = int(m.group(1))
+            continue
+        m = _MD5.match(line)
+        if m and entry is not None:
+            md5s[entry] = m.group(1)
+    if rows:
+        raise ValueError("the line table ends inside a sequence, with no end_sequence row")
+    return out
+
+
+def line_fact_text(sha256, sequences, asan=None):
+    """The text of the line fact (binary_code.parse's format) of the stripped binary of sha256: its sequences
+    ([binary_code.Sequence]), in the order of their first address, and the address of __asan_handle_no_return of an
+    asan build."""
+    lines = [binary_code.HEADER % sha256]
+    if asan is not None:
+        lines.append("%s\t%#x" % (binary_code.ASAN, asan))
+    for s in sorted(sequences, key=lambda s: s.rows[0].address):
+        lines += ["%#x\t%s\t%d" % (r.address, r.file, r.line) if r.file is not None else "%#x\t-\t-" % r.address
+                  for r in s.rows]
+        lines.append("%#x\tend" % s.end)
+    return "\n".join(lines) + "\n"
+
+
+def read_lines(unstripped, stripped, lines_text, sha256, build, source_dir):
+    """(the text of the build's line fact, its sequences, how many kept sequences it leaves out) from its unstripped
+    twin, its stripped binary, which must be the one whose sha256 harness.yaml pins, and `llvm-dwarfdump
+    --debug-line` of the twin (line_sequences, with the own files of source_dir).  ValueError for a stripped binary
+    that is not the pinned one or a twin whose .text is not the binary's (_twins), a table with no own file, an asan
+    twin with no __asan_handle_no_return in its .symtab, and a fact that binary_code.structure refuses against the
+    binary.  A kept sequence whose rows all lie outside the binary's .text is left out: its code is not in the binary,
+    since the linker removed it (OSSV-537 plan, departure 6); one with some of its rows outside is kept, and the
+    structure check refuses it."""
+    full, bare = _twins(unstripped, stripped, sha256)
+    own = own_files(source_dir)
+    sequences = line_sequences(lines_text, own)
+    if not sequences:
+        raise ValueError("the line table has no row of a file whose md5 is that of a copy under source/ (%s): the "
+                         "fuzz target's own files cannot be told" % (", ".join(sorted(own.values())) or "none"))
+    lo, hi = bare.text_addr, bare.text_addr + len(bare.text)
+    kept = [s for s in sequences if any(lo <= r.address < hi for r in s.rows)]
+    asan = None
+    if build == "asan":
+        asan = next((s.address for s in full.symbols() if s.name == binary_code.ASAN), None)
+        if asan is None:
+            raise ValueError("%s has no %s in its .symtab, which an asan line fact gives" % (unstripped, binary_code.ASAN))
+    text = line_fact_text(sha256, kept, asan)
+    try:
+        fact = binary_code.parse(text)
+        code, eh_frame = binary_code.read_elf(bare.data)
+        binary_code.structure(fact, code, binary_code.frame_records(eh_frame.data, eh_frame.address), build)
+    except binary_code.Refused as e:
+        raise ValueError("the line fact would not pass the tool check: %s" % e)
+    return text, kept, len(sequences) - len(kept)
+
+
+def run_lines(root, unstripped, stripped, lines, harness, build, out):
+    """`oft lines`: write the line fact of a build without UBSan (layout.line_fact) from its unstripped twin, its
+    stripped binary, which must be the one harness.yaml pins, and `llvm-dwarfdump --debug-line` of the twin
+    (read_lines); a refusal writes nothing and leaves the fact there was as it is.  A build without UBSan is one of
+    facts.builds_without_ubsan for the harness.yaml: plain or asan, unless its deviation.sanitizer holds undefined.
+    What it did, or why it refused, goes to out.  The exit status."""
+    try:
+        if build not in facts.WITHOUT_UBSAN:
+            raise ValueError("%s is a build with UBSan, whose own checks branch to the same trap instructions: only "
+                             "%s have a line fact" % (build, " and ".join(facts.WITHOUT_UBSAN)))
+        hdir, rel, pin, data = _published(root, harness, build, layout.line_fact)
+        if build not in dict(facts.builds_without_ubsan(data)):
+            raise ValueError("projects/%s/harness.yaml's deviation.sanitizer gives %s %s, so it is a build with UBSan, "
+                             "whose own checks branch to the same trap instructions: it has no line fact"
+                             % (harness, build, data["deviation"]["sanitizer"][build]))
+        source = os.path.join(root, hdir, "source")
+        fact, kept, left_out = read_lines(unstripped, stripped, _read_text(lines), pin, build, source)
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:   # a write cut short leaves the old fact
+            f.write(fact)
+        os.replace(path + ".new", path)
+    except (OSError, ValueError) as e:
+        print("FAIL oft lines: %s" % e, file=out)
+        return 1
+    print("%s: %d sequences, %d rows; %d sequence(s) whose code is not in the binary left out"
+          % (rel, len(kept), sum(len(s.rows) + 1 for s in kept), left_out), file=out)
     return 0

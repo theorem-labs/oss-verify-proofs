@@ -173,7 +173,7 @@ class Records(unittest.TestCase):
                         % self.FIRST_TAIL)
 
     def test_a_port_record_on_a_listed_builder_other_than_the_first_that_is_the_projects_own_passes(self):
-        """rustls's case: a port built the binaries in the second listed builder, the one its project names."""
+        """A port may use the second listed builder if the project names it."""
         self.port_build()
         self.assertEqual(self.records(), [])
         second = self.list_second_builder()

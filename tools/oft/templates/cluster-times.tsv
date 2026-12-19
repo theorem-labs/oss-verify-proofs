@@ -4,7 +4,8 @@
 # CPUs it ran on.  A row is kept whatever its CPUs, but pack.cluster_units decides by a row only when its run had 16
 # CPUs or more, the hosted runner's: a run on fewer can show that 16 finish in time, but not that they do not.
 #   How a row is read.  A unit's index records are out/ossv-index/<class>/n6-unit/<label>.json in the build
-# cluster's bucket (the stream's queue check's BUCKET), for the classes build and build-nosandbox, with
+# cluster's bucket (the stream's queue check's BUCKET), and for a unit the other build cluster ran, in that cluster's
+# runs bucket too (the queue check's INDEX_BUCKETS), for the classes build and build-nosandbox, with
 # <label> as the queue check's unit_label makes it from <project>__<harness>__build.  Each run that a record's
 # `last` or `recent` names is read by its id, the run without its prefix: the seconds are `duration_s` of
 # out/ossv/<id>/result.json and the CPUs are `cpu` of in/ossv/<id>/job.json.  A run is a row only when it passed a

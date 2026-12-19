@@ -5,9 +5,10 @@ of the tree, so a check reads no file of another unit, and no change that the ke
     every part      the statement folder projects/<p>/<h>/, but its README.md and the proofs, counterexamples and
                     findings the per-project layout puts in it (drop); projects/<p>/project.yaml and every
                     projects/<p>/*/harness.yaml (a sibling's that may name a model as its filtered text: filtered)
-    build           the unit's proofs folder, but the prose and the licence evidence of its build record
-                    (PROOFS_DROP), theories/ (for a unit at another model, unitmodel.at_another_model, only its files
-                    that compile at every model and theories/dune: theories_drop),
+    build           the unit's proofs folder, but the prose, the licence evidence and the evidence index
+                    of its build record (PROOFS_DROP), theories/ (for a unit at another model,
+                    unitmodel.at_another_model, only its files that compile at every model and theories/dune:
+                    theories_drop),
                     toolchain/allowed-axioms.txt; of dune-project, the forms
                     that a build of p's harnesses reads (dune_project_forms)
     counterexamples the unit's counterexamples folder
@@ -20,14 +21,23 @@ that keeps the statement theory out of them: the folder's own component leaves i
 its rendering), the unit's build key holds it as a file of its build path (keys._dune_path), and the view holds it,
 since a build reads it.
 
-What a unit's proofs folder holds that neither its build key nor its view does is two parts of its build record, in
-either layout (PROOFS_DROP): its prose, provenance/PROVENANCE.md, and its licence evidence,
-provenance/evidence/licence/.  The OSS Verify lead ruled on 2026-11-05 that a change to either does not invalidate a
-unit's check of record: no rule a check runs and no build opens them (the rules read the record itself,
+What a unit's proofs folder holds that neither its build key nor its view does is three parts of its build record, in
+either layout (PROOFS_DROP): its prose, provenance/PROVENANCE.md; its licence evidence,
+provenance/evidence/licence/; and the index of its evidence directory, provenance/evidence/MANIFEST and
+provenance/evidence/MANIFEST.md.  The OSS Verify lead ruled on 2026-11-05 that a change to the first two does not
+invalidate a unit's check of record: no rule a check runs and no build opens them (the rules read the record itself,
 provenance/PROVENANCE.yaml, which stays keyed, and provenance/recipe/ and provenance/port/; generate.py renders only
 a link to the .md; facts.PROOF_HARNESS_DIRS keeps provenance/ out of the unit's proof directories altogether).
-Before this, pull request 1846, which changed one unit's licence evidence and four lines of its record's prose,
-moved that unit's build key and cost it a 3.9-hour check of record again.
+The index is left out for the same reason: no rule a check runs and no build opens either file (the whole-tree lint
+reads them, as it reads every file of the tree, whatever the keys hold).  And it must go with the licence evidence:
+in most units a script (mk_top_manifest.py) writes both files from every file of evidence/ and its sha256, so a
+licence-only change rewrites them, and keeping them keyed would move the unit's build key anyway and defeat the drop.
+Measured on pull request 2279, licence evidence for libreac/fuzz_scene: its build key moved from a11a2c3154a7 to
+9253403c81ff, differing in proofs alone, and its merge group ran a 2-hour hosted check of record.  Before the ruling,
+pull request 1846, which changed one unit's licence evidence and four lines of its record's prose, moved that unit's
+build key and cost it a 3.9-hour check of record again.  Not every index is generated: in some units a person wrote
+it, or wrote the role of each file into it.  Such an index is left out by its path all the same, since no check
+opens it.  Every other evidence slice stays keyed by its own files.
 
 A view holds three more groups of files.  The first is the binaries that `oft fetch` put in place:
 projects/<p>/bin/<h>/ for build and counterexamples, and projects/<p>/unpatched-bin/<h>/ for findings
@@ -85,13 +95,19 @@ def own(unit, part, unit_layout=layout.NEW):
     return out
 
 
-# What the proofs folder's component leaves out, in either layout: two parts of the build record that no check reads,
-# its prose (PROVENANCE.md) and its licence evidence with the tooling that makes it (made-from.tsv, made_from.py, its
-# tests, left-bare.tsv).  The record itself, PROVENANCE.yaml, which the rules read, stays keyed, and so does
-# everything else under provenance/: recipe/, port/, LICENSES/ and every other kind of evidence.  A name with no "/"
-# is an entry of the component's own folder; one with a "/" is a path under it (keys.Attributes.entries reads the
-# folders it leads through again, so what is beside a dropped path is still keyed).
-PROOFS_DROP = ("provenance/PROVENANCE.md", "provenance/evidence/licence")
+# What the proofs folder's component leaves out, in either layout: three parts of the build record that no rule a
+# check runs and no build opens, its prose (PROVENANCE.md), its licence evidence with the tooling that makes it
+# (made-from.tsv, made_from.py, its tests, left-bare.tsv), and the index of its evidence directory (MANIFEST and
+# MANIFEST.md).  The index goes with the licence evidence it indexes: where a script such as mk_top_manifest.py
+# writes it from every file of evidence/, a licence-only change rewrites it, so keeping it keyed would move the build
+# key anyway and defeat the drop; where a person wrote it, no check opens it either.  Every other evidence slice
+# stays keyed by its own files.  The record itself, PROVENANCE.yaml, which the rules read, stays keyed, and so does
+# everything else under provenance/: recipe/, port/, LICENSES/ and
+# every other kind of evidence.  A name with no "/" is an entry of the component's own folder; one with a "/" is a
+# path under it (keys.Attributes.entries reads the folders it leads through again, so what is beside a dropped path
+# is still keyed).
+PROOFS_DROP = ("provenance/PROVENANCE.md", "provenance/evidence/licence", "provenance/evidence/MANIFEST",
+               "provenance/evidence/MANIFEST.md")
 
 
 def drop(name, unit_layout):

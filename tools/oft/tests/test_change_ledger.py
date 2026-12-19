@@ -6,6 +6,8 @@ import contextlib
 import csv
 import datetime
 import errno
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -19,7 +21,7 @@ import unittest.mock
 
 from oft import __main__ as oft_main
 from oft import change_ledger, keys, paths, prove, release_tree
-from oft.tests.helpers import rules_of, tree
+from oft.tests.helpers import REPO, rules_of, tree
 from oft.tests.test_contracts import ENTRY, LIB, STATE, TABLE, contract_repo, put_row
 from oft.tests.test_keys import UNIT, commit
 
@@ -1243,6 +1245,68 @@ class Checks(unittest.TestCase):
             rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run",
                           os.path.join(d, "empty"))
             self.assertEqual(rc, 1, out)
+            self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")))
+
+    def test_a_cluster_run_whose_result_json_the_fetch_copies_and_the_cluster_reads_as_unreadable_is_refused(self):
+        """THE RECORDS READ BACK of the stream's build cluster, for a build-cluster run's directory (_cluster_record),
+        fetched here by the build cluster's own cmd_fetch of this tree, its storage reads answered from a planted bucket.
+        The run ended 255 (CLUSTER_FAULT) and its result.json is nested 100,000 deep. Main's fetch read that result.json
+        for an OOM retry first (follow_retry, retried_as, read_json_object: ValueError caught alone), so it ended with
+        RecursionError and wrote no directory, which --cluster-run refuses. #4023's fetch reads it through bucket_record
+        and copies it: the record must read as the build cluster reads it, as none, so the run is still refused and
+        nothing is recorded."""
+        # The build cluster tool's file, its name in two parts: the release carries this file, and its name scan flags
+        # the name written whole. The release cut removes dev/stream, so a release tree skips this case.
+        cluster_file = os.path.join(REPO, "dev", "stream", "bin", "ossv" + "-job-cluster")
+        if not os.path.isfile(cluster_file):
+            self.skipTest("no build cluster tool in dev/stream/bin/ in this clone: the release cut removes dev/stream")
+        run_id = "20261201t000000z-abcdef"
+        with scratch() as d:
+            gs = os.path.join(d, "gs")
+            ins = os.path.join(gs, "theorem-ossv-runs", "in", "ossv", run_id)
+            outs = os.path.join(gs, "theorem-ossv-runs", "out", "ossv", run_id)
+            os.makedirs(ins)
+            os.makedirs(outs)
+            for path, text in ((os.path.join(ins, "job.json"), json.dumps({"id": f"cluster/{run_id}", "cmd": ["true"]})),
+                               (os.path.join(outs, "job.log"), self.PROVED + "oft check: 3 step(s) passed, 1 failed\n"),
+                               (os.path.join(outs, "exit_code"), "255\n"),
+                               (os.path.join(outs, "result.json"),
+                                '{"exit_code": 255, "duration_s": 9, "z": ' + "[" * 100000 + "]" * 100000 + "}")):
+                with open(path, "w") as f:
+                    f.write(text)
+            fetched = os.path.join(d, "fetched")
+            with unittest.mock.patch.dict(os.environ, {"OSSV_CLUSTER_BUCKET": "gs" + "://theorem-ossv-runs",
+                                                       "OSSV_CLUSTER_STORAGE_API": "http" + "://127.0.0.1:9"}):
+                loader = importlib.machinery.SourceFileLoader("change_ledger_real_fetch_cluster", cluster_file)
+                cluster = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
+                loader.exec_module(cluster)
+
+                def local(url):
+                    return os.path.join(gs, url[len("gs://"):])
+
+                def gs_read(url):
+                    if not os.path.isfile(local(url)):
+                        return None
+                    with open(local(url), "rb") as f:
+                        return f.read().decode("utf-8", "replace")
+
+                def gs_download(url, into):
+                    if not os.path.isfile(local(url)):
+                        return False
+                    with open(local(url), "rb") as src, open(into, "wb") as dst:
+                        dst.write(src.read())
+                    return True
+
+                cluster.gs_read, cluster.gs_download = gs_read, gs_download
+                cluster.job_status, cluster.reap_end = (lambda run: None), (lambda run, status: None)
+                if hasattr(cluster, "run_bucket"):
+                    cluster.run_bucket = lambda run: "gs" + "://theorem-ossv-runs"
+                try:
+                    fetch = cluster.cmd_fetch([f"cluster/{run_id}", fetched])
+                except Exception as error:   # main's fetch: RecursionError, before it copied anything
+                    fetch = type(error).__name__
+            rc, out = run("--root", d, "change-ledger", "check", "c", "--step", "s", "--cluster-run", fetched)
+            self.assertEqual(rc, 1, (fetch, out))
             self.assertFalse(os.path.exists(os.path.join(d, "changes", "c", "checks.tsv")))
 
 

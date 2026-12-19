@@ -147,7 +147,7 @@
 #                  true here (summary.txt notes it); archive-drafts, when started, is then recorded as passed,
 #                  so that archive_check's `if:` reads it as GitHub would, had it passed
 #   gateway_scripts  never run, as tests, but its FAIL(-) line names the changes that start it (`GitHub starts it: a
-#                  path under projects/model-gateway-binary/, ...`), not the plan's answer; it is then recorded as
+#                  path that pr.yml's reach step lists for it, ...`), not the plan's answer; it is then recorded as
 #                  passed, since no step here reads it: the step of required that reads its result is not rehearsed
 #                  (required/collect alone is)
 #   release_window never run, and recorded as not-run: its verdict rests on whether the tag ossv/release-window
@@ -429,6 +429,9 @@ fi
   if [ "$workflow" = release-check ] || [ -n "$plan_only" ]; then
     git -C "$checkout" config core.sparseCheckout true &&
       printf '/*\n!/proofs/*/*/lib/\n!/projects/*/*/proofs/lib/\n' > "$checkout/.git/info/sparse-checkout"
+  else
+    # Trusted plan steps add sparse inputs; full-mode lint still needs every file.
+    git -C "$checkout" sparse-checkout set --no-cone '/*'
   fi &&
   git -C "$checkout" checkout -q --detach "$commit"
 } >> "$OUT/setup.log" 2>&1 || setup_fail "the checkout of $commit (OUT/setup.log)"
@@ -1168,7 +1171,7 @@ for job in tests whole_tree_lint enroll_publish_tests fetch-drafts draft_ids che
       check_route) not_run "$job" "units=$(answer plan units)" ;;
       private_ids)
         not_run "$job" "a merge queue group that touches a file of the private-commit rule, or the job or its route" ;;
-      gateway_scripts) not_run "$job" "a path under projects/model-gateway-binary/, changes/gateway-proofs/, changes/gateway-premise/ or dev/gateway-model/theories/, a .gitattributes, or the job, changed" ;;
+      gateway_scripts) not_run "$job" "a path that pr.yml's reach step lists for it, a .gitattributes, or the job, changed" ;;
       *) not_run "$job" ;;
     esac
     case $job in

@@ -20,7 +20,10 @@ REPO_URL = "https://github.com/theorem-labs/oss-verify-proofs"
 STOP_WORDS = {"abort": "abort()", "assert": "assert()", "trap": "a trap", "throw": "an uncaught exception",
               "panic": "a panic", "raise": "an uncaught Python exception (status 79)",
               "fail": "t.Fatal, t.Error or t.Fail (status 79)", "print-only": "prints only", "return-only": "returns only"}
-LIVE_WORDS = {True: "confirmed in the binary", False: "compiled out", "unknown": "not confirmed in the binary"}
+LIVE_WORDS = {True: "confirmed in the binary", "code": "confirmed in the binary", False: "compiled out",
+              "unknown": "not confirmed in the binary"}
+# analyses/harness-checks/checks.tsv's column text_in_binary, by live: indexed, so a value with no word here raises
+TEXT_IN_BINARY = {True: "yes", "code": "code", False: "compiled out", "unknown": "not found"}
 KIND_ORDER = {"halts": 0, "agreement": 1, "bound": 2, "decidability": 3, "classifier-total": 4, "classifier-sound": 5,
               "classifier-maybe": 6, "classifier-bound": 7}
 PAIR_ORDER = ["asan", "ubsan", "asan-ubsan"]   # ASan first: the headline pair, as in docs/statements.md
@@ -298,8 +301,30 @@ def _checks_paragraph(h):
         return _t(T, "checks_none", summary=h.data["summary"], who=_who(h), claim=_no_check_claim(h, "  "))
     items = [_t(T, "check_item", letter=chr(ord("a") + i), what=c["what"], stops=_stop(c),
                 live=LIVE_WORDS[c["live"]]) for i, c in enumerate(checks)]
-    live = _t(T, "live_all") if all(c["live"] is True for c in checks) else _t(T, "live_some")
-    return _t(T, "checks_some", summary=h.data["summary"], who=_who(h), items="\n".join(items), live_note=live)
+    return _t(T, "checks_some", summary=h.data["summary"], who=_who(h), items="\n".join(items),
+              live_note=_live_note(T, checks))
+
+
+def _subject(letters):
+    return "%s %s" % ("Check" if len(letters) == 1 else "Checks", render.join_words("(%s)" % x for x in letters))
+
+
+def _live_note(T, checks):
+    """The sentence that says how the checks confirmed in the binary were confirmed, from the `live` value of each
+    check alone: `true`, its assertion text or message found in the binary's bytes, or `code`, a trap check that
+    prints no text, found by its code.  Each kind has a sentence of its own, and a harness with checks of both kinds
+    gets one that names which are which, by their letters: a sentence true of both kinds because it says less would
+    be a weaker statement.  What was found for the `code` checks is written once, in the block code_found, and each
+    sentence about `code` checks takes it as $found."""
+    text = [chr(ord("a") + i) for i, c in enumerate(checks) if c["live"] is True]
+    code = [chr(ord("a") + i) for i, c in enumerate(checks) if c["live"] == "code"]
+    form = "all" if len(text) + len(code) == len(checks) else "some"
+    if not code:
+        return _t(T, "live_%s" % form)
+    found = _t(T, "code_found")
+    if text:
+        return _t(T, "live_%s_mixed" % form, found=found, text=_subject(text), code=_subject(code))
+    return _t(T, "live_%s_code" % form, found=found)
 
 
 # the general sentence for halts statements, which the Python entry of NO_CHECK_HALTS_ANY opens with too
@@ -918,7 +943,7 @@ def _check_summary(ch):
     many of them weak, and how many were confirmed in the binary."""
     if not ch:
         return "none"
-    n_live = sum(1 for x in ch if x["live"] is True)
+    n_live = sum(1 for x in ch if x["live"] in shapes.CONFIRMED)
     n_weak = sum(1 for x in ch if x["strength"] == "weak")
     kinds = sorted({x["kind"] for x in ch})
     parts = [", ".join(kinds)]
@@ -1537,7 +1562,7 @@ def index_files(tree):
         for i, ch in enumerate(h.data["checks"]):
             bound = [s.name for s in h.statements.values() if shapes.binds(ch, s.data, h.data)]
             crow.append([h.project.name, h.name, ch["kind"], ch["strength"], ch["stops_with"],
-                         {True: "yes", False: "compiled out"}.get(ch["live"], "not found"), "halts" if bound else "-",
+                         TEXT_IN_BINARY[ch["live"]], "halts" if bound else "-",
                          ch["where"], ch["what"]])
     out["index/projects.tsv"] = _tsv(["project", "language", "status", "reason", "oss_fuzz_targets", "included",
                                       "api_driver", "binaries", "binaries_withheld", "statements", "open", "proved",

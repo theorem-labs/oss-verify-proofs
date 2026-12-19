@@ -82,6 +82,21 @@ Each check was confirmed in the binary: its assertion text or message is in the 
 @@ live_some
 Only the checks marked "confirmed in the binary" had their assertion text or message found in the binary's bytes; for the others no usable text was found, which does not mean that they are compiled out, and no statement below relies on them.
 
+@@ code_found
+a failed check prints no text, its macro calls a trap instruction in every build, and a branch from the check's lines to a trap instruction was found in the code of each build without UBSan
+
+@@ live_all_code
+Each check was confirmed in the binary by its code: $found.
+
+@@ live_all_mixed
+Each check was confirmed in the binary.  $text: the assertion text or message is in the binary's bytes.  $code: $found.
+
+@@ live_some_code
+Only the checks marked "confirmed in the binary" were confirmed in the binary, by their code: $found.  For the others nothing was found, which does not mean that they are compiled out, and no statement below relies on them.
+
+@@ live_some_mixed
+Only the checks marked "confirmed in the binary" were confirmed in the binary; for the others nothing was found, which does not mean that they are compiled out, and no statement below relies on them.  $text: the assertion text or message is in the binary's bytes.  $code: $found.
+
 @@ section
 (** ** $title *)
 

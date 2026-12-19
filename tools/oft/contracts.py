@@ -185,11 +185,13 @@ def _symbol_id(row, sized):
 # What the harness component leaves out of the statement folder, besides what the build key leaves out (README.md and
 # the proofs, counterexamples and findings): harness.yaml, whose pins name the image (its statement fields reach
 # Statements.v), images/ (the rules that build the image from the pinned binary), symbols/ and Symbols.v (the
-# addresses: each symbol a contract names enters by itself, _symbol_id), and source/ (the fuzz target's source, which
+# addresses: each symbol a contract names enters by itself, _symbol_id), lines/ (each build's line fact, which oft
+# check's statements part reads with binary_code and no Rocq file reads), and source/ (the fuzz target's source, which
 # no Rocq file reads).  A work key leaves the image out on purpose.  Each Rocq file directly in the statement folder
 # but Symbols.v (Statements.v, Images.v, Characterise.v, Distribution.v) is left out too: it enters the key of each
 # contract that requires it by itself (harness/<file>), as a file of the proof library does.
-HARNESS_DROP = ("README.md",) + layout.CHANGE_NAMES + ("harness.yaml", "images", "symbols", "Symbols.v", "source")
+HARNESS_DROP = ("README.md",) + layout.CHANGE_NAMES + ("harness.yaml", "images", "symbols", "lines", "Symbols.v",
+                                                       "source")
 
 # One contract file at one commit: its key (None when unknown), {component: id}, its references (contract_keys),
 # {"<build>:<name>": (build, symbols.Sym)} of each symbol component, and why its key is unknown, or None.
@@ -331,8 +333,8 @@ def contract_keys(repo, unit, ref, base=None):
                         of the proof library: a module of the statement library (names.rocq_harness)
         harness, theories, allowed-axioms, dune-project
                         the proof environment, as the build key holds it (keys.keys), but for what HARNESS_DROP leaves
-                        out of the statement folder: harness.yaml, images/, symbols/, Symbols.v and source/, and the
-                        Rocq files of the statement library, which a contract's key holds only when it requires them
+                        out of the statement folder: harness.yaml, images/, symbols/, lines/, Symbols.v and source/, and
+                        the Rocq files of the statement library, which a contract's key holds only when it requires them
         <build>:<name>  for each function, data object or section the contract or those files name from Symbols.v
                         (Symbols.<Build>.s_<name>, .Size.s_<name>, .Sec.s_<name>, as lint's contract-literals reads a
                         reference), from the symbol fact at ref: _symbol_id, its masked bytes or bytes, and its size

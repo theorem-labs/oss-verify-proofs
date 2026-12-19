@@ -5,16 +5,23 @@
                   no derived file, binary, NUL byte, LFS pointer or link is
                   stored, but where binary data belongs (BINARY_OK, and a
                   classifier program its proof.yaml pins), no old-layout path
-                  lies beside a per-project one (layout.py), and a symbol fact
-                  is named for a build its harness.yaml publishes
+                  lies beside a per-project one (layout.py), a symbol fact
+                  is named for a build its harness.yaml publishes, and a
+                  line fact for one without UBSan
     schema        closed schemas and the rules between facts (schema.py, rules.py),
                   each symbol fact reads whole and is of the binary
-                  harness.yaml pins (check_symbols), a deviation record says
+                  harness.yaml pins, each line fact reads as
+                  binary_code.load reads it and is of the binary harness.yaml
+                  pins (check_binary_facts), a deviation record says
                   what its build record and the TLS scans of its builds say
                   (check_deviation), and each statement's instance is the
                   file its record names, of fewer than 64 MiB, on the path
                   the driver takes with it (check_instances); a project of
-                  shapes.REQUIRED must carry both; each name of a
+                  shapes.REQUIRED must carry both; a live: code trap check's
+                  source copy is a .c file, and the file and the range pass
+                  trap_source_problem's A to E; a live: true trap check's
+                  range calls no bare trap macro, which prints no text
+                  (check_trap_checks); each name of a
                   project's private_harnesses is one that every reader of the
                   held entries can hold and that neither the cut nor the
                   scanners find in the name, path or Rocq module of a kept
@@ -150,7 +157,15 @@
                   one whose line now names only paths the tree holds, and, in
                   a tree that has tools/publish/, one that is new against the
                   base unless a source line that the base lists carries its
-                  line.  A change that deletes or renames a proof file, or
+                  line.  An entry that stands for an entry of the base for
+                  its file that the tree no longer holds is not new: each
+                  line with its text names the paths that each line with the
+                  base entry's text names at the base, wherever the lines
+                  stand, and no later change outside those lines (one that
+                  removes a pin or makes <p>/<h> words fuzz targets) makes
+                  them name a path that the base's lines would not, and a
+                  base entry stands for one new entry at most.
+                  A change that deletes or renames a proof file, or
                   that edits, in one that the --changed-only commit holds, a
                   line that a verdict on another file can read, makes the
                   rule read every proof file, and a change that adds a
@@ -247,8 +262,8 @@ import threading
 import time
 import urllib.parse
 
-from . import (deviation, facts, generate, layout, model, names, nsrename, paths, rocq, rules, schema, shapes, symbols,
-               unitmodel, urls, yamlio)
+from . import (binary_code, deviation, facts, generate, layout, model, names, nsrename, paths, rocq, rules, schema,
+               shapes, symbols, unitmodel, urls, yamlio)
 # paths.py's INTERNAL, under a name of its own: the module's name, a dot and the list's name read as a private host
 # name (PRIVATE_HOST_NAME, its suffix `internal`), and a release carries this file
 from .paths import INTERNAL as PATHS_INTERNAL
@@ -639,6 +654,23 @@ ROCQ_QUALIFIED_LINE = re.compile(r"(?i)^\s*(?:Lemma\s+\w+\s*:\s+|Require\s+Impor
 SYMTAB_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*")
 SYMTAB_BEFORE_KEY = re.compile(r'(?:\(SNode SLeaf| SLeaf\)+) "\Z')
 SYMTAB_AFTER_KEY = re.compile(r'" 0x[0-9a-f]+ (?:SLeaf\)|\(SNode )')
+
+
+# gh-aw's compiled review workflow starts its MCP gateway's container with the option GH_AW_DOCKER_HOST, which maps
+# Docker's own name for the host machine to the host's gateway.  gh-aw writes that text, so lint admits the name in
+# that file alone, in that text alone and as the file writes the line, not in a decoded reading of it: the same text in
+# any other file, any other private host name in that file and the name encoded there are still findings.  The name is
+# written in parts: every rule reads this file.
+GH_AW_LOCK = ".github/workflows/review.lock.yml"
+GH_AW_DOCKER_HOST = ("--add-host ", "host.docker" + ".internal", ":host-gateway")
+
+
+def _gh_aw_docker_host(where, line, match):
+    """Whether a private-host shape is Docker's name for the host machine in the option gh-aw writes in GH_AW_LOCK
+    (GH_AW_DOCKER_HOST)."""
+    before, host, after = GH_AW_DOCKER_HOST
+    return (where == GH_AW_LOCK and match.group() == host and line.endswith(before, 0, match.start())
+            and line.startswith(after, match.end()))
 
 
 def _ordinary_code_name(where, line, match):
@@ -1055,7 +1087,8 @@ def scan_shapes(text, where, source=False, internal=False, email_text=None, inte
                                     no in internal_port_lines and _repository_value(variant, m)))):
                             continue
                     if r is PRIVATE_HOST_NAME and (_ordinary_code_name(where, variant, m) or (
-                            variant is line and no in table_lines and _symbol_table_key(variant, m))):
+                            variant is line and (_gh_aw_docker_host(where, line, m)
+                                                 or no in table_lines and _symbol_table_key(variant, m)))):
                         continue
                     if m.group().lower() not in seen:
                         seen.add(m.group().lower())
@@ -2909,6 +2942,12 @@ def scan_build_file(text, where):
 CONTRACT_FILE = re.compile(layout.PROOF_HARNESS_RE + r"/lib/(?:[UAB]/)?Prog/(?:[^/]+/)*[^/]+_c\.v$")
 # the paths row of a build's symbol fact, whose file name must be a build its harness.yaml publishes
 SYMBOL_FACT = "projects/{project}/{harness}/symbols/*.tsv"
+# the paths row of a build's line fact, whose file name must be a build without UBSan its harness.yaml publishes
+LINE_FACT = "projects/{project}/{harness}/lines/*.tsv"
+# the builds a fact of each of those rows may be named for, of a facts.Harness, and the finding for another name
+FACT_BUILDS = {SYMBOL_FACT: (facts.Harness.builds, "%r is no build %s/%s publishes"),
+               LINE_FACT: (lambda h: facts.builds_without_ubsan(h.data), "%r is no build without UBSan that %s/%s "
+                                                                         "publishes")}
 # A hexadecimal numeral as Rocq lexes one, not the end of an identifier (A_0x132a0): its digits (and _), then a
 # fraction (a `.` and at least one digit, so a sentence's full stop is none) and a binary exponent, each optional:
 # 0x1.32ap16 is 0x132a0 (rocq 9.2, in Q).  Groups: the digits, the fraction's digits, the exponent.  It is an address
@@ -2960,7 +2999,7 @@ def _section_of(value, builds):
 def contract_symbols(tree, rels):
     """{"<project>/<harness>": {build: build_symbols of its symbol fact}} of each fuzz target with a contract file
     among rels, for each of its symbol facts (facts.Harness.symbol_facts), in that order, as generate.symbols_v reads
-    them; None for a fact that does not load, which check_symbols reports, or that oft generate refuses
+    them; None for a fact that does not load, which check_binary_facts reports, or that oft generate refuses
     (rules.symbol_facts).  A fuzz target with no symbol fact is left out."""
     out = {}
     for unit in sorted({layout.unit_of(rel) for rel in rels if CONTRACT_FILE.match(rel)}):
@@ -3050,7 +3089,7 @@ def scan_contract(text, where, builds, *, strip=None):
         if build not in builds:
             msg = "%s has no symbol fact: Symbols.v has no module %s" % (build, module)
         elif builds[build] is None or symbols.defines(builds[build].table, path):
-            continue   # defined, or a fact that does not load: check_symbols or oft generate reports that
+            continue   # defined, or a fact that does not load: check_binary_facts or oft generate reports that
         elif path in builds[build].shared:
             msg = ("%s has no symbol %s: %s names two or more %s of %s, so Symbols.v gives it no identifier"
                    % ((build, path) + builds[build].shared[path] + (build,)))
@@ -3326,18 +3365,15 @@ def index_links(root, among):
 # no class until a change names it; and a release carries them, since release_tree.INTERNAL does not name them.
 # The tests of the three checks, which OSSV-553 adds under tools/oft/tests/, have the class of a paths.TABLE row.
 # And the files of the public repository's review that no paths.TABLE row matches.  The pattern .github/review/** admits
-# each file under .github/review/, at any depth: the review's rules files, among them review.md and review-answer.md;
-# rules.py, the rules that code applies to what the model wrote; trim.py, the fresh reader that trims a text; and the
+# each file under .github/review/, at any depth: the review's rules files, review.md and review-answer.md, and the
 # copies of the skills that the review loads, each with its licence where it has one.  So a new file there needs no
 # change to lint.  Four exact entries admit the files of the gh-aw workflow that runs the review:
 # .github/workflows/review.md, the workflow's source; .github/workflows/review.lock.yml, the workflow that
 # `gh aw compile` writes from it; .github/workflows/issue-reply.yml, the plain workflow that posts a reply to an issue
 # once its text is approved; and .github/aw/actions-lock.json, gh-aw's pins of the actions that the
-# compiled workflow uses.
-# And two workflows: .github/workflows/rescreen.yml, the rescreen pass; and .github/workflows/screen-start.yml, which
-# starts that pass for a pull request from a fork.  All of these are here first, since pr.yml lints a change by its
-# base's rules: so the entries are on main before the files.  An exact entry gives a neighbour no class; and a release
-# carries them, since release_tree.INTERNAL does not name them.
+# compiled workflow uses.  All of these are here first, since pr.yml lints a change by its base's rules: so the entries
+# are on main before the files.  An exact entry gives a neighbour no class; and a release carries them, since
+# release_tree.INTERNAL does not name them.
 # And .github/workflows/workflow-size.yml, which Dispatch issue OSSV-841 adds: a workflow of its own that fails a pull
 # request or a merge queue group in which any workflow file is over 490,000 bytes.  GitHub starts no run of a workflow
 # file over 500 KB, so pr.yml's own guard cannot run once pr.yml is past that, and this small file still starts.  Here
@@ -3393,8 +3429,6 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
                   ".github/workflows/review.lock.yml",
                   ".github/workflows/issue-reply.yml",
                   ".github/aw/actions-lock.json",
-                  ".github/workflows/rescreen.yml",
-                  ".github/workflows/screen-start.yml",
                   ".github/workflows/workflow-size.yml",
                   ".github/scripts/pr/check-build-files.sh",
                   ".github/scripts/pr/lint-left-out.sh",
@@ -3550,13 +3584,26 @@ LINT_ONLY_HAND = (".claude/skills/porting-released-proofs/SKILL.md",
 # .github/workflows/candidate.yml, the workflow that runs the release checks of a pull request into this repository's
 # main (Dispatch issue OSSV-892), which no check opens and no release carries: here first, since pr.yml lints a change
 # by its base's rules, and the cut removes it too.
+# .github/facts-review/, the facts review's fresh reader, trim.py, which runs in the review job of
+# .github/workflows/facts-review.yml with the model credential, and the fixtures of its tests (fixtures/review-trim/):
+# the facts review is internal, so no release carries them, and the cut removes the directory whole.  A paths.TABLE
+# row would re-key every unit, so the one pattern .github/facts-review/** admits each file under the directory here.
 # .github/actions/check-route/action.yml, the internal local action that the pull request of Dispatch issue OSSV-1011
 # adds: it holds the route of the proof checks of a pull request and calls agent-infra's action, which the public
 # repository cannot use.  It is here first, since pr.yml lints a change by its base's rules.  It is named by its exact
 # path, so a neighbour gets no class.  No release carries it, so the cut removes it too.
-# .github/workflows/branch-references.yml, the last entry here, scans every branch and cross-repository pull request
-# head for committed file references to candidate branches of OSSV branch cleanup.  Only
-# this repository runs it, so no release carries it and the cut removes it too.
+# .github/workflows/job-route-admission.yml, the internal workflow that a pull request of Dispatch issue LINUX-2713
+# adds: in a merge queue group whose head commit's message holds its marker, it signs in as the merge queue's own
+# account and runs the base's copy of agent-infra's admission check of the build cluster's Job route for that account
+# (tools/publish/job-route-admission/).  It is here first, since pr.yml lints a change by its base's rules.  It is
+# named by its exact path, so a neighbour gets no class.  No release carries it, so the cut removes it too.
+# .github/workflows/branch-references.yml scans every branch and cross-repository pull request head for committed file
+# references to candidate branches of OSSV branch cleanup.  Only this repository runs it, so no release carries it and
+# the cut removes it too.
+# .legion/, the last entry here: Legion's role files for this repository's work (.legion/roles/<role>.md), which Legion
+# reads from main and gives to each role of an issue here.  They name Dispatch issues and this repository's internal
+# tools, and no release carries them, so the cut removes the directory whole.  It is here first, since pr.yml lints a
+# change by its base's rules.
 # .github/workflows/search-rows.yml, the first entry, publishes the search rows of main's commits with this
 # repository's own account (OSSV-464): only this repository publishes them, so the cut removes it too.
 LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
@@ -3574,8 +3621,10 @@ LINT_ONLY_INTERNAL = (".github/workflows/search-rows.yml",
                       ".github/workflows/rocq-dev.yml", ".github/workflows/dequeued.yml",
                       ".github/workflows/enroll-push.yml", ".github/README.md",
                       ".github/actions/arc-check/action.yml", ".github/actions/arc-check/arc-check.sh",
-                      ".github/workflows/candidate.yml", ".github/actions/check-route/action.yml",
-                      ".github/workflows/branch-references.yml")
+                      ".github/workflows/candidate.yml", ".github/facts-review/**",
+                      ".github/actions/check-route/action.yml",
+                      ".github/workflows/job-route-admission.yml",
+                      ".github/workflows/branch-references.yml", ".legion/**")
 
 
 def classify_path(rel):
@@ -3678,12 +3727,15 @@ def check_paths(tree, files, unread=(), links=None, internal_tree=False, *, jobs
             return out
         if internal_tree:
             out += cluster_word_name(rel)
-        if os.path.basename(rel) == ".gitattributes" and rel != ".gitattributes":
+        if os.path.basename(rel).casefold() == ".gitattributes" and rel != ".gitattributes":
             # It sets how git checks out the files under it, so their bytes on disk, which the text rules read, can
             # differ from their blobs (a working-tree-encoding hides a file's text).  The top one alone is allowed, and
-            # its lines are judged below.
+            # its lines are judged below.  In any case: a case-insensitive file system (macOS, Windows, where
+            # docs/adding-a-proof.md has contributors lint) opens `.GitAttributes` when git asks for `.gitattributes`,
+            # and APFS folds case as Unicode does, so it opens `.gitattributeſ` too, which str.lower keeps apart.
             out.append(Finding("paths", rel, "a .gitattributes below the top of the tree, which changes how the files "
-                               "under it are checked out"))
+                               "under it are checked out" if "/" in rel else "a .gitattributes in another case, which "
+                               "a case-insensitive checkout (macOS, Windows) reads as the top one"))
         m = classify_path(rel)
         if len(m) != 1:
             out.append(Finding("paths", rel, "matches no path pattern" if not m else
@@ -3703,9 +3755,11 @@ def check_paths(tree, files, unread=(), links=None, internal_tree=False, *, jobs
             s = b.get("statement")
             if s is not None and s not in proj.harnesses[h].statements:
                 out.append(Finding("paths", rel, "no statement %r" % s))
-            build = os.path.basename(rel)[:-len(".tsv")] if pat == SYMBOL_FACT else None
-            if build is not None and build not in dict(proj.harnesses[h].builds()):
-                out.append(Finding("paths", rel, "%r is no build %s/%s publishes" % (build, p, h)))
+            if pat in FACT_BUILDS:
+                builds, refusal = FACT_BUILDS[pat]
+                build = os.path.basename(rel)[:-len(".tsv")]
+                if build not in dict(builds(proj.harnesses[h])):
+                    out.append(Finding("paths", rel, refusal % (build, p, h)))
         if pat in PATCH_PATTERNS:
             if p not in entry_files:
                 entry_files[p] = {tree.projects[p].patch_path(e["file"])
@@ -3817,28 +3871,38 @@ def check_proof_folders(tree, projects=None):
     return out
 
 
-def check_symbols(tree, files, projects=None):
-    """schema: a build's symbol fact (`oft symbols`) reads whole, and is of the binary harness.yaml pins for the build:
-    a rebuild that changes the binary leaves the fact stale until `oft symbols` runs again.  Only a fact among files
-    is read, of a fuzz target of projects (None: every project), and symbols.load reads no symbolic link, special
-    file or file over its cap: check_paths reports each."""
+# The facts of a build that are each of its pinned binary, by the method of facts.Harness that lists them, called with
+# the harness: the command that writes one, its loader (the sha256 its header names; facts.BoundedFileError for a file
+# it does not read) and the error that loader refuses a text with
+BINARY_FACTS = ((facts.Harness.symbol_facts, "oft symbols", lambda path: symbols.load(path)[0], ValueError),
+                (facts.Harness.line_facts, "oft lines", lambda path: binary_code.load(path).sha256,
+                 binary_code.Refused))
+
+
+def check_binary_facts(tree, files, projects=None):
+    """schema: a build's symbol fact (`oft symbols`) and its line fact (`oft lines`) each read as their module reads
+    them (symbols.load, binary_code.load), and each is of the binary harness.yaml pins for the build: a rebuild that
+    changes the binary leaves the fact stale until its command runs again.  Only a fact among files is read, of a
+    fuzz target of projects (None: every project), and neither loader reads a symbolic link, a special file or a file
+    over its cap: check_paths reports each."""
     listed = set(files)
     out = []
     for h in _harnesses_of(tree, projects):
-        for build, rec, rel in h.symbol_facts():
-            if rel not in listed:
-                continue
-            try:
-                sha256, _rows = symbols.load(tree.path(rel))
-            except facts.BoundedFileError:
-                continue
-            except ValueError as e:
-                out.append(Finding("schema", rel, str(e)))
-                continue
-            pin = rec.get("sha256")
-            if sha256 != pin:
-                out.append(Finding("schema", rel, "of the binary with sha256 %s, but harness.yaml pins builds.%s.sha256"
-                                   " %s: run oft symbols again for this build" % (sha256, build, pin)))
+        for facts_of, command, load, refused in BINARY_FACTS:
+            for build, rec, rel in facts_of(h):
+                if rel not in listed:
+                    continue
+                try:
+                    sha256 = load(tree.path(rel))
+                except facts.BoundedFileError:
+                    continue
+                except refused as e:
+                    out.append(Finding("schema", rel, str(e)))
+                    continue
+                pin = rec.get("sha256")
+                if sha256 != pin:
+                    out.append(Finding("schema", rel, "of the binary with sha256 %s, but harness.yaml pins builds.%s"
+                                       ".sha256 %s: run %s again for this build" % (sha256, build, pin, command)))
     return out
 
 
@@ -4082,7 +4146,7 @@ def _shared_render(tree):
     generate.render_all gives, which generate.run writes and `generate --check` compares, in UTF-8 with no newline
     translation.  Where generate.run renders nothing for tree, the reason in words instead: the facts have an error,
     there is no release.yaml, a sparse checkout leaves out a proof library (layout.unwritten_libraries), or the
-    render stops (a symbol fact that does not load: rules.symbol_facts, which check_symbols reports)."""
+    render stops (a symbol fact that does not load: rules.symbol_facts, which check_binary_facts reports)."""
     if tree.errors:
         return "the facts have %d error(s)" % len(tree.errors)
     if tree.release is None:
@@ -5915,9 +5979,9 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
     file.
 
     entries: the entries of tools/oft/lint-exceptions.yaml of rule provenance-path, as _run reads them, and
-    base_entries: the set of (path, line) of the entries of the base, the commit of the checkout that --pending-base
-    names (_base_entries), or None where the run has no base (a local lint, the tests job's whole-tree lint), in which
-    case no entry is new.  The rule settles its entries
+    base_entries: the ProvenanceBase of the base, the commit of the checkout that --pending-base names (_base_entries):
+    the (path, line) of its entries, in their order, and that checkout; or None where the run has no base (a local lint,
+    the tests job's whole-tree lint), in which case no entry is new.  The rule settles its entries
     itself, and EXCEPTION_RULES does not name its kind, so apply_exceptions ignores them, and the lint of
     the base, which does not know the kind, passes a pull request that adds the rule and its entries together.  An
     entry has exactly the keys path, rule, line and reason, each a non-empty text; another is a finding on
@@ -5928,12 +5992,27 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
     as the rule reads it) is held, which needs no read of the file; when the run judges the file and the rule refuses a
     line of it with that text in its own fuzz target, but that line passes in a source of the file by its paths, with
     no entry clearing anywhere down the chain (_carried with cleared_by_none); and when it is new against the base, in
-    a tree that has tools/publish/.  A new entry is no finding when its line is carried from a source line that the
-    base already lists: _carried with cleared_in_base, which clears with each entry that the base and the tree both
-    hold, finds a source down the chain whose entry lists the line.  An entry that only the tree holds gives no such
-    leave, so two new files that name each other cannot give each other's new entries leave.  Each such finding says
-    to remove the entry, but the one of a new entry says to fix the line.  No entry makes another entry unneeded, and
-    no verdict reads the rule's verdict on another entry, so the rule judges each entry once.  The searches for the
+    a tree that has tools/publish/.  An entry that the base does not list is not new when it stands for an entry of the
+    base for the same file that the tree no longer holds (followed): each line of the file's first HEADER_LINES lines
+    with the entry's text and no DERIVE_Y, judged or not, names the same paths, as scan_provenance_paths reads them, a
+    pin on the next line included, as each such line of the base's copy of the file with the base entry's text, and
+    there is at least one of each; and no later change outside those lines, one that removes the next line's pin, makes
+    words `<p>/<h>` fuzz targets, or both, can make them name a path that the base's lines, after the same change, would
+    not name (stands_for).  Where the lines stand does not matter.  The new entries take such base entries in their
+    order in entries: each takes the first one, in the base's order, that names its paths and that no earlier one took,
+    so a base entry stands for one new entry at most.  So a change that rewrites only the words of a listed line, and
+    its entry with it, adds no entry, also when it drops a path that a pin on the next line hid, while a changed, added
+    or dropped path, a path added or moved behind a pin on the next line or after a word `<p>/<h>` that is no fuzz
+    target yet, or named through another such word, a line put behind a pin, a pin removed from the next line, or a
+    second copy of the line that names other paths makes the entry new.  The
+    base's copy of a file is read from git's objects at the HEAD of the checkout (_head_blobs), all such files in one
+    call, and only for a new entry that may stand for a base entry; a copy that cannot be read, of the base or of the
+    tree, matches nothing, and the entry stays new.  A new entry is no finding when its line is carried from a source
+    line that the base already lists: _carried with cleared_in_base, which clears with each entry that the base and the
+    tree both hold, finds a source down the chain whose entry lists the line.  An entry that only the tree holds gives
+    no such leave, so two new files that name each other cannot give each other's new entries leave.  Each such finding
+    says to remove the entry, but the one of a new entry says to fix the line.  No entry makes another entry unneeded,
+    and no verdict reads the rule's verdict on another entry, so the rule judges each entry once.  The searches for the
     entries read from git only through settle, as those of the judged lines do.
 
     Each proof file is read as bytes once by the process that judges it (facts.read_bounded, as read_text bounds it), on
@@ -5944,8 +6023,9 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
     refused line is read from disk once for each process, and what _carried finds of its lines is kept for the run
     (memo), also in a run that does not read the source's own lines.  _carried reaches each file once, so the work for
     a refused line is the size of the files that hold it, never the number of chains of sources.  A left-out source is
-    read from git once (settle).  The file of each entry that the run judges is read once, from disk, or from git's
-    objects at HEAD when a sparse checkout leaves it out (all such files in one call).  The findings come back in the
+    read from git once (settle).  The file of each entry that the run judges, and of each new entry that may stand for
+    a base entry, is read once, from disk, or from git's objects at HEAD when a sparse checkout leaves it out (all such
+    files in one call).  The findings come back in the
     order of the files, so they do not depend on jobs.  With jobs None (a run that --jobs does not name: _run), the
     rule chooses the number from the proof files that it reads, as check_held does: default_jobs() for PARALLEL_FILES
     files or more, else 1."""
@@ -6021,6 +6101,48 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
         """provenance_lines of rel on disk (provenance_lines_on_disk)."""
         return provenance_lines_on_disk(rel, tree.path(rel))
 
+    def lines_cleared(numbered, rel, text, known=targets, next_pin=True):
+        """[the named of each line of numbered, provenance_lines of rel, that an entry with text clears]: the lines of
+        its first HEADER_LINES lines with that text and no DERIVE_Y, whether the rule judges them or not, as
+        scan_provenance_paths reads them with the fuzz targets known, and the next line's pin read when next_pin, else
+        each line alone, as if no line followed it: a pin on the line itself stays, since no change outside the line
+        removes it.  [] for None, a copy that cannot be read, so that it matches nothing (followed)."""
+        if numbered is None or DERIVE_Y in text:
+            return []
+        numbers = [number for number, line in numbered.lines.items() if number <= HEADER_LINES and line == text]
+        if not next_pin:
+            return [[n for same in scan_provenance_paths({number: text}, rel, known) for n in same.named]
+                    for number in numbers]
+        named = {same.number: same.named for same in scan_provenance_paths(numbered.lines, rel, known)}
+        return [named.get(number, []) for number in numbers]
+
+    def stands_for(rel, now, line, then, old):
+        """Whether the new entry (rel, line) stands for the base entry (rel, old), now and then the tree's and the
+        base's copies of rel (provenance_lines): each line with its text names the paths that each line with old names
+        as the rule reads them, and no later change outside the lines can make a line with its text name a path that a
+        line with old, after the same change, does not.  Such a change removes the pin on the next line, makes words
+        `<p>/<h>` fuzz targets, or both.  A path needs at most that pin removed and the one word after a verb that it is
+        named through in the fleet form (_provenance_path), and a line names the union of what its words name, so the
+        reading with the next line's pin removed, and each word `<p>/<h>` after a verb on the head's lines alone made a
+        fuzz target, with that pin read and removed, cover every such change; a word of the base's lines alone names
+        more there only.  The words are read from the text, as _named keeps one naming of each path.  The head's lines
+        are held within what each of the base's lines names."""
+        def paths(copy, text, known=targets, next_pin=True):
+            return [frozenset(p for _, p, _ in named) for named in lines_cleared(copy, rel, text, known, next_pin)]
+
+        def within(known, next_pin):
+            return frozenset().union(*paths(now, line, known, next_pin)) <= frozenset.intersection(
+                *paths(then, old, known, next_pin))
+
+        head, base = paths(now, line), paths(then, old)
+        if not head or not base or len(set(head + base)) != 1:
+            return False
+        shaped = _TargetShaped()
+        words = {word for word in (_strip_word(m.group(1)) for m in PROVENANCE_WORDS.finditer(line))
+                 if word in shaped and not word.startswith("lib/") and word not in targets}
+        return within(targets, False) and all(within(targets | {word}, next_pin) for word in sorted(words)
+                                              for next_pin in (True, False))
+
     fetched = {}   # provenance_lines of each left-out file that fetch read from git's objects
     disk = {}   # provenance_lines_on_disk of each file that a search or the entries read, read once
     memo = {}   # what _carried finds of a file from its lines alone, kept for the run
@@ -6056,6 +6178,14 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
             exact[(e["path"], e["line"])] = None
     cleared = frozenset(exact)   # the (path, line) of every entry as it stands
     entry_texts = frozenset(line for _, line in exact)   # the line of every entry
+    # {path: [line]}: for each proof file that held holds, the line of each entry of the base for it that the tree no
+    # longer holds, in the base's order; a new entry of the file can stand for one of them (followed)
+    gone = collections.defaultdict(list)
+    if not cut and base_entries is not None:
+        for path, old in base_entries.listed:
+            if (path, old) not in exact and proof_rocq(path) and (held is INDEX_UNREADABLE or path in held):
+                gone[path].append(old)
+    fresh = [(path, line) for path, line in exact if path in gone and (path, line) not in base_entries.listed]
 
     def cleared_by_any(path, line):
         """Whether an entry clears the line of path: the search for a source line that an entry lists, which the
@@ -6065,7 +6195,7 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
     def cleared_in_base(path, line):
         """Whether an entry clears the line of path, and the base lists that entry too: the search that gives a new
         entry leave."""
-        return (path, line) in cleared and (path, line) in base_entries
+        return (path, line) in cleared and (path, line) in base_entries.listed
 
     def cleared_by_none(path, line):
         """No clearance: the verdict on a judged line, and whether an entry is unneeded.  A file's verdict never depends
@@ -6078,8 +6208,10 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
         return text in entry_texts and DERIVE_Y not in text
 
     def is_new(path, line):
-        """Whether the entry (path, line) is new against the base, in a tree that has tools/publish/."""
-        return not cut and base_entries is not None and (path, line) not in base_entries
+        """Whether the entry (path, line) is new against the base, in a tree that has tools/publish/: the base does not
+        list it, and it stands for no base entry that the tree no longer holds (followed)."""
+        return (not cut and base_entries is not None and (path, line) not in base_entries.listed
+                and (path, line) not in followed)
 
     def judge(rel):
         """(numbered, [(found, wants, inherits)]) of rel.  There is one (found, wants, inherits) for each line of rel
@@ -6184,16 +6316,30 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
             judged.append((rel, lines))
     unneeded = "is carried from a source of its file, where the line passes. Remove the entry"
     # the files of the entries that the run judges, each read once: every entry's when the run reads every proof file
-    # or the change adds one (an added file can be a source from which an entry's line passes), else those in scope.
-    # A left-out file is read from git's objects at HEAD, all of them in one call
+    # or the change adds one (an added file can be a source from which an entry's line passes), else those in scope;
+    # and the file of each new entry that may stand for a base entry (fresh).  A left-out file is read from git's
+    # objects at HEAD, all of them in one call
     judges = every or bool(added)
     entry_files = sorted({path for path, _ in exact if proof_rocq(path) and (judges or path in scope)
                           and layout.unit_of(path) not in taken and (held is INDEX_UNREADABLE or path in held)})
-    left = [path for path in entry_files if path in unread]
+    fresh_files = sorted({path for path, _ in fresh})
+    left = {path for path in entry_files + fresh_files if path in unread}
     if left:
         fetch(left)
     read = reader(set())
     entry_lines = {path: read(path) for path in entry_files}
+    followed = set()   # the entries of fresh that each stand for a base entry of gone (is_new)
+    if fresh:
+        blobs, _ = _head_blobs(base_entries.root, fresh_files, links=False)
+        now = {path: read(path) for path in fresh_files}
+        then = {path: provenance_lines(path, blobs.get(path)) for path in fresh_files}
+        stood_for = set()   # the base entries that an entry of fresh stands for
+        for path, line in fresh:
+            for old in gone[path]:
+                if (path, old) not in stood_for and stands_for(path, now[path], line, then[path], old):
+                    stood_for.add((path, old))
+                    followed.add((path, line))
+                    break
     judged_entries = []   # (path, line, about, why or None) of each judged entry
     # (path, line): (its line passes in a source by its paths, it has leave), each a verdict of search, for each entry
     # whose line the rule refuses in its file
@@ -6243,7 +6389,8 @@ def check_provenance_paths(tree, files, unread, scope, held, deleted, edited, ad
             why = unneeded
         if why is None and is_new(path, line) and not answer(leave):
             why = ("is new against the base: this rule takes a new entry only for a line that is carried from a source "
-                   "line that the base already lists. Fix the line")
+                   "line that the base already lists, or for a line that keeps the paths of a base entry that the tree "
+                   "no longer holds. Fix the line")
         if why is not None:
             out.append(Finding(PROVENANCE_RULE, EXCEPTIONS, "%s %s" % (about, why)))
     return out
@@ -6661,10 +6808,10 @@ def check_held(root, tree, changed, unread=frozenset(), since=None, scope=None, 
     table, dev/stream/data/corpus-checks.tsv), so the rule reads each, whatever the change touches: there are few (10 on
     the real tree, 2026-11-24).
 
-    Left to the cut: a change to what the release holds back (a new hold, a row taken out of
-    tools/publish/public-before-hold.tsv) that makes text already in a kept file the change does not read name what is
-    held.  No such case has been seen (each disclosure that stopped a cut was text a change added to a kept file), and
-    `oft release-tree` still finds it at the cut.
+    Left to the cut: a changed hold can make text in a kept, untouched file name what is held. A new hold or a row
+    removed from tools/publish/public-before-hold.tsv can do this. Adding a fuzz target to a project held whole, or a
+    line to tools/publish/private-harnesses.txt, changes disclosure.needles. The change's own labelled run finds such
+    text through its G7 cut. `oft release-tree` also finds it at the release cut.
 
     The stops of the cut before its search that the rule reports, in the cut's words, and then reads no file: a stray
     file of a proofs folder, a symbolic link where the cut removes, a file it cannot edit line by line, a table,
@@ -7005,6 +7152,1593 @@ def check_fork_build(tree, release=False):
         record, lps, dockerfile, ("rocq.version", version), release))
 
 
+# A bare trap macro's body, as the sentences of trap_source_problem and check_trap_checks write it with its parameter
+# c: a failed check prints no text, and its macro calls a trap instruction in every build (docs/facts.md, "A check").
+BARE_TRAP = "do { if (!(c)) __builtin_trap(); } while (0)"
+# The tokens of C11's translation phase 3 in a source after phase 2 (_spliced), and no others, in the order they are
+# tried: blanks (spaces and tabs only), a line end (a line feed, with any carriage return directly before it), a
+# comment (one space to the preprocessor), a C++ raw string, a string or character literal with its escapes and its
+# prefix, the start of a comment or a literal that does not end, a preprocessing number (a digit, or . and a digit,
+# then letters, digits, _, . and the signs of e+ e- E+ E- p+ p- P+ P-, so 0xe+CHECK is one number; and ' before a
+# letter, a digit or _), a name of ASCII letters, digits and _, a digraph, a punctuator character alone ([ ] ( ) { } .
+# - + & * ~ ! / % < > = ^ | ? : ; , #), and any other character alone (other), which is never skipped.  A literal is
+# one token, and never a name.  Some of these tokens are read only to be refused, as trap_source_problem's
+# allow-list, A1-A13, takes the text (_CSource).
+_C_TOKEN = re.compile(r"""
+    (?P<blank>[ \t]+)
+  | (?P<newline>\r?\n)
+  | (?P<comment>/\*.*?\*/|//[^\n]*)
+  | (?P<raw>(?:u8|[LuU])?R"(?P<delimiter>[^ ()\\\t\v\f\n]{0,16})\(.*?\)(?P=delimiter)")
+  | (?P<literal>(?:u8|[LuU])?(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'))
+  | (?P<open_comment>/\*)
+  | (?P<open_raw>(?:u8|[LuU])?R"[^ ()\\\t\v\f\n]{0,16}\()
+  | (?P<open_literal>(?:u8|[LuU])?["'])
+  | (?P<number>\.?[0-9](?:[eEpP][+-]|'[0-9A-Za-z_]|[0-9A-Za-z_.])*)
+  | (?P<name>[A-Za-z_][A-Za-z0-9_]*)
+  | (?P<digraph>%:%:|%:|<:|:>|<%|%>)
+  | (?P<punct>[\[\](){}.+&*~!/%<>=^|?:;,\#-])
+  | (?P<other>.)""", re.X | re.S)
+# BARE_TRAP's tokens; its one parameter, c, stands for the definition's own
+_BARE_TRAP_TOKENS = [m.group() for m in _C_TOKEN.finditer(BARE_TRAP) if m.lastgroup != "blank"]
+# The names of BARE_TRAP's body but its parameter (do, if, __builtin_trap, while): a parameter of that name replaces
+# it in the body too (B5), and B6 refuses a #define of one (trap_source_problem gives the reason)
+_BARE_TRAP_NAMES = frozenset(x for x in _BARE_TRAP_TOKENS if x.isidentifier()) - {"c"}
+_C_UNCLOSED = {"open_comment": "the comment that opens at line %d does not close",
+               "open_raw": "the raw string that opens at line %d does not close",
+               "open_literal": "the string or character literal that opens at line %d does not close on its line"}
+# The nine trigraphs of translation phase 1, ??x by its x, and the character each stands for
+_TRIGRAPHS = dict(zip("=/'()!<>-", "#\\^[]|{}~"))
+_TRIGRAPH = re.compile(r"\?\?([%s])" % re.escape("".join(_TRIGRAPHS)))
+# A carriage return that no line feed follows (A2)
+_LONE_CARRIAGE_RETURN = re.compile(r"\r(?!\n)")
+# A backslash, then blanks (spaces, tabs, form feeds, vertical tabs), then the line end (A4)
+_BACKSLASH_BLANKS = re.compile(r"\\[ \t\f\v]+(?=\r?\n)")
+# A plain header name after blanks, the operand of an #include that A6d takes: <...> or "..." of one or more ASCII
+# letters, digits and _ - . /, with no // in it (and so no /*, since * is none of them)
+_PLAIN_HEADER = re.compile(r'[ \t]*(?:<%(body)s>|"%(body)s")' % {"body": r"(?:[A-Za-z0-9_.-]|/(?!/))+"})
+# The names A8 refuses anywhere outside comments and literals
+_REFUSED_NAMES = ("_Pragma", "__has_include", "__has_include_next", "__has_embed")
+# The directives the reader reads (A12), each by its name
+_READ_DIRECTIVES = frozenset(("define", "include"))
+# A character of a name, which may not follow a literal directly (A11)
+_NAME_CHARACTER = re.compile(r"[A-Za-z0-9_]")
+_CToken = collections.namedtuple("_CToken", "kind text start end line")
+# A call: the token of its name, the ( that is the next token outside directives, the innermost ( of the code tokens
+# that is open at the name (None at parenthesis depth 0), and the index of its name in the code tokens (_CSource.code)
+_CCall = collections.namedtuple("_CCall", "name paren opener at")
+# Where a call stands among the statements of the code (_statements, for E1-E3).  brace: the innermost { around the
+# call that opens no compound statement (E1's brace rule: a { other than a function's body and a block that starts a
+# statement), or None.  start: None when the call starts its statement, else (what, token), what keeps it from
+# starting one: "first", no token stands before it; "colon", the token before it is a : that ends no label; "token",
+# the token before it is another token (a call inside a ( is refused by E1's paren rule before its start is read).
+# dead: the nearest constant condition that keeps the call from running (E2, _kills), as (the word the sentence
+# names: if, while, for or switch, and its token), or None.  jump: the last jump before the call that leaves its block
+# or a block around it, with no label after it (E3), the keyword or the name of the call, or None.
+_CPlace = collections.namedtuple("_CPlace", "brace start dead jump")
+# What _leading_macros finds for a macro or a function: the line of its #define or of its name, the name token in its
+# replacement or body of another such macro or function that leads there (via) or None, whether via is a "macro" or a
+# "function", and the text of the token it leads to
+_CLead = collections.namedtuple("_CLead", "line via via_what token")
+# A block at the file's scope (_statements, for E4's reading of the range's function): the index of its { and of its }
+_Top = collections.namedtuple("_Top", "open close")
+# A case that starts a statement, while _statements looks for the : that ends its label: the index of the case, how
+# many ? after it no : pairs yet, and how many ( were open at it
+_Case = collections.namedtuple("_Case", "start questions depth")
+# The last ) that _statements saw close a (: its index and that of its (
+_Closed = collections.namedtuple("_Closed", "close open")
+# A do with no braces open in a block (_CBlock.dos): how many ifs the block had at the do (its while takes off the ifs
+# after them), and the index in code of the do
+_OpenDo = collections.namedtuple("_OpenDo", "ifs do")
+# A name of a macro of the file other than a bare trap macro in the body of a do with no braces (_CSource.do_macros):
+# the index in code of the do, and of the name
+_DoMacro = collections.namedtuple("_DoMacro", "do name")
+# The sentence of C4, and of E1's paren rule, for a call inside a ( of the code, given the line of that (
+_INSIDE_PAREN = ("the call stands inside the parenthesis that opens at line %d, so it may be an argument of another "
+                 "macro")
+# The keywords whose head ends in a ) that the statement of their body follows (E1, E2)
+_HEADS = frozenset(("if", "while", "for"))
+# The keywords of C11 (6.4.1): none but default is a label's name before a : (E3), so int : 3; is no label; and
+# keyword_defined, the first #define of one, is what trap_source_problem's keyword rule reads
+_C_KEYWORDS = frozenset((
+    "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+    "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+    "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while", "_Alignas",
+    "_Alignof", "_Atomic", "_Bool", "_Complex", "_Generic", "_Imaginary", "_Noreturn", "_Static_assert",
+    "_Thread_local"))
+# The jump statements, and the functions that do not return, after which the rest of a block does not run (E3)
+_JUMPS = frozenset(("return", "goto", "break", "continue"))
+_NO_RETURN = frozenset(("exit", "_exit", "_Exit", "quick_exit", "longjmp", "siglongjmp", "__builtin_unreachable"))
+# The names that declare a function not to return, which _no_return_functions reads (E3), and the names before a ( in
+# a declaration that declare no function
+_NO_RETURN_MARKS = frozenset(("_Noreturn", "noreturn", "__noreturn__"))
+_ATTRIBUTES = frozenset(("__attribute__", "__attribute", "__declspec"))
+# The keywords that make code conditional or jump, which no macro of a range may hold but the bare trap (E4), with
+# the punctuators ?, && and || (two tokens each) and the names of the functions that do not return (_control_token)
+_CONTROL_NAMES = _JUMPS | frozenset(("if", "else", "while", "for", "do", "switch"))
+# The names whose call ends the process otherwise than through the bare trap macro (D), and the builtins that are a
+# trap instruction themselves
+_ENDING_CALLS = frozenset(("abort", "__builtin_abort", "assert"))
+_TRAP_BUILTINS = frozenset(("__builtin_trap", "__builtin_debugtrap", "__builtin_verbose_trap"))
+# The names a ## may not paste (A13, whose entry in trap_source_problem gives the reason), with every name the file
+# #defines and every name that a ( follows (_paste adds those): the names the reader reads by their spelling,
+# _REFUSED_NAMES (A8), _BARE_TRAP_NAMES (B6), and the names D, E3 and E4 read (_TRAP_BUILTINS, _ENDING_CALLS,
+# _CONTROL_NAMES with _JUMPS, _NO_RETURN, _NO_RETURN_MARKS and _ATTRIBUTES); and defined, a name the preprocessor
+# itself reads by its spelling in an #if or an #elif, as it reads __has_include (A8).  A file the reader accepts holds
+# neither directive (A12), so a pasted defined does nothing in it, and A13 refuses one anyway, which keeps the rule
+# closed.
+_SPELLED_NAMES = (frozenset(_REFUSED_NAMES + ("defined",)) | _BARE_TRAP_NAMES | _TRAP_BUILTINS | _ENDING_CALLS
+                  | _CONTROL_NAMES | _NO_RETURN | _NO_RETURN_MARKS | _ATTRIBUTES)
+
+
+class _CDirective(collections.namedtuple("_CDirective", "line last start tokens")):
+    """A directive: the physical lines of its # and of its end, the offset of its # in the spliced text, and every
+    token of its logical line after the # (comments left out)."""
+    __slots__ = ()
+
+    @property
+    def first(self):
+        """The token after the #, or None in a null directive."""
+        return self.tokens[0] if self.tokens else None
+
+    @property
+    def word(self):
+        """The text of the token after the #: the directive's name, or None in a null directive."""
+        return None if self.first is None else self.first.text
+
+    @property
+    def after(self):
+        """The tokens after the #define's name."""
+        return self.tokens[2:]
+
+    @property
+    def defined_name(self):
+        """The name a #define defines (the token after #define, when it is a name), else None."""
+        if self.word != "define" or len(self.tokens) < 2 or self.tokens[1].kind != "name":
+            return None
+        return self.tokens[1]
+
+
+def _line_of(text, at):
+    """The physical line (1-based) of the offset at in text."""
+    return text.count("\n", 0, at) + 1
+
+
+def _byte_order_mark(text):
+    """A1 (trap_source_problem): the first byte-order mark (U+FEFF), anywhere; else None."""
+    at = text.find("\ufeff")
+    return None if at < 0 else "a byte-order mark (U+FEFF) at line %d" % _line_of(text, at)
+
+
+def _lone_carriage_return(text):
+    """A2 (trap_source_problem): the first carriage return that no line feed follows; else None."""
+    m = _LONE_CARRIAGE_RETURN.search(text)
+    return None if m is None else "a carriage return without a line feed at line %d" % _line_of(text, m.start())
+
+
+def _trigraph(text):
+    """A3 (trap_source_problem): the first trigraph, anywhere (in a comment or a literal too); else None."""
+    m = _TRIGRAPH.search(text)
+    if m is None:
+        return None
+    return ("the trigraph %s at line %d, which a compiler reads as %s or not, by its mode"
+            % (m.group(), _line_of(text, m.start()), _TRIGRAPHS[m.group(1)]))
+
+
+def _backslash_blanks(text):
+    """A4 (trap_source_problem): the first backslash that blanks (spaces, tabs, form feeds, vertical tabs) and the line
+    end follow; else None."""
+    m = _BACKSLASH_BLANKS.search(text)
+    return None if m is None else "a backslash followed by blanks at the end of line %d" % _line_of(text, m.start())
+
+
+def _spliced(text):
+    """Translation phase 2: text with each line that ends in a backslash joined to the next one, the offset in it at
+    which each physical line starts (a line joined to the one before starts where the backslash was), and the
+    physical lines that were joined to the next one.  A carriage return before the line feed is part of the line's
+    end."""
+    physical = text.split("\n")
+    parts, starts, splices, at = [], [], [], 0
+    for i, line in enumerate(physical):
+        starts.append(at)
+        if i + 1 < len(physical):
+            if line.endswith(("\\", "\\\r")):
+                line = line[:line.rindex("\\")]
+                splices.append(i + 1)
+            else:
+                line += "\n"
+        parts.append(line)
+        at += len(line)
+    return "".join(parts), starts, splices
+
+
+def _unclosed(tokens):
+    """A5 (trap_source_problem): the first comment or literal that does not end (_C_UNCLOSED); else None."""
+    t = next((t for t in tokens if t.kind in _C_UNCLOSED), None)
+    return None if t is None else _C_UNCLOSED[t.kind] % t.line
+
+
+def _raw_string(tokens):
+    """A6 (trap_source_problem): the first raw string, of any prefix; else None."""
+    t = next((t for t in tokens if t.kind == "raw"), None)
+    return (None if t is None
+            else "a raw string at line %d, which a compiler reads as one or not, by the language and its mode" % t.line)
+
+
+def _digit_separator(tokens):
+    """A6b (trap_source_problem): the first number that holds a '; else None."""
+    t = next((t for t in tokens if t.kind == "number" and "'" in t.text), None)
+    return None if t is None else ("the number %s at line %d, whose ' a compiler reads as a digit separator or as the "
+                                   "start of a character literal, by the language and its mode" % (t.text, t.line))
+
+
+def _block_comment_in_line_comment(tokens):
+    """A6c (trap_source_problem): the first // comment whose text holds /*; else None."""
+    t = next((t for t in tokens if t.kind == "comment" and t.text.startswith("//") and "/*" in t.text[1:]), None)
+    return (None if t is None
+            else "a // comment that holds /* at line %d, which C90 reads as the start of a block comment" % t.line)
+
+
+def _header_name(s, directives):
+    """A6d (trap_source_problem): the first #include that holds anything but #include, one plain header name
+    (_PLAIN_HEADER) and blanks and comments after it: one whose operand is not such a name, or that holds a token after
+    it; else None.  s: the spliced text of the directives' tokens."""
+    for d in directives:
+        if d.word != "include":
+            continue
+        m = _PLAIN_HEADER.match(s, d.first.end)
+        if m is None:
+            return ('the #include at line %d, whose operand is not one plain header name (<...> or "..." of letters, '
+                    "digits and _ - . /, with no //)" % d.first.line)
+        end = m.end()
+        t = next((t for t in d.tokens if t.start >= end), None)
+        if t is not None:
+            return "the #include at line %d, which holds %s after its header name" % (d.first.line, t.text)
+    return None
+
+
+def _other_character(s, tokens):
+    """A6e (trap_source_problem): the first character outside comments and string and character literals that the
+    reader does not take there (an other token of _C_TOKEN); else None.  s: the spliced text of the tokens."""
+    t = next((t for t in tokens if t.kind == "other"), None)
+    if t is None:
+        return None
+    if t.text != "\\":
+        return "the character U+%04X outside comments and literals at line %d" % (ord(t.text), t.line)
+    if s[t.end:t.end + 1] in ("u", "U", "N"):
+        return "a universal character name \\%s at line %d" % (s[t.end], t.line)
+    return "a backslash outside comments and literals at line %d" % t.line
+
+
+def _digraph(tokens):
+    """A7 (trap_source_problem): the first digraph outside comments and literals (%: %:%: <: :> <% %>); else None."""
+    t = next((t for t in tokens if t.kind == "digraph"), None)
+    return None if t is None else "the digraph %s at line %d" % (t.text, t.line)
+
+
+def _refused_name(tokens):
+    """A8 (trap_source_problem): the first name of _REFUSED_NAMES outside comments and literals, in code or in a
+    directive (a #define's body included); else None."""
+    t = next((t for t in tokens if t.kind == "name" and t.text in _REFUSED_NAMES), None)
+    return None if t is None else "the name %s at line %d" % (t.text, t.line)
+
+
+def _splice_outside_define(splices, directives):
+    """A10 (trap_source_problem): the first line splice (a physical line that ends in a backslash, _spliced) on no line
+    of a #define directive; else None."""
+    defined = {k for d in directives if d.word == "define" for k in range(d.line, d.last + 1)}
+    k = next((k for k in splices if k not in defined), None)
+    return None if k is None else "a line splice outside a #define at line %d" % k
+
+
+def _literal_form(s, tokens):
+    """A11 (trap_source_problem): the first string or character literal with an encoding prefix (L, u, U, u8), or with
+    an ASCII letter, digit or _ directly after it in the spliced text; else None.  s: the spliced text of the tokens."""
+    for t in tokens:
+        if t.kind != "literal":
+            continue
+        # the text before the opening quote, which the closing quote repeats: the literal's prefix
+        prefix = t.text[:t.text.index(t.text[-1])]
+        if prefix:
+            return ("the string or character literal at line %d has the encoding prefix %s: the reader takes only a "
+                    "literal with no prefix" % (t.line, prefix))
+        if _NAME_CHARACTER.match(s, t.end):
+            return ("the string or character literal at line %d is followed directly by %r, which C++ reads as the "
+                    "suffix of one user-defined literal" % (t.line, s[t.end]))
+    return None
+
+
+def _unread_directive(directives):
+    """A12 (trap_source_problem): the first directive that is neither a #define nor an #include (_READ_DIRECTIVES),
+    anywhere in the file: a directive of another name, one whose first token is no name, and a null directive (a #
+    alone on its line); else None."""
+    d = next((d for d in directives if d.word not in _READ_DIRECTIVES), None)
+    if d is None:
+        return None
+    if d.first is None:
+        return "the null directive at line %d, which the reader does not read" % d.line
+    if d.first.kind == "name":
+        return "the #%s directive at line %d, which the reader does not read" % (d.word, d.line)
+    return "the directive at line %d, whose first token %s is no directive name" % (d.line, d.word)
+
+
+def _replacement_list(d):
+    """The replacement list of the #define d (the tokens after its name, or after its parameter list when it is
+    function-like, _function_like) and the names of its parameters: each name of its parameter list, and
+    __VA_ARGS__ and __VA_OPT__, which a variadic macro's arguments replace (in another one gcc reads them as names,
+    with a warning)."""
+    if not _function_like(d):
+        return d.after, frozenset()
+    a = d.after
+    close = next((k for k, t in enumerate(a) if t.text == ")"), len(a))
+    return a[close + 1:], frozenset(t.text for t in a[1:close] if t.kind == "name") | {"__VA_ARGS__", "__VA_OPT__"}
+
+
+def _left_operand(body, k, opener):
+    """The left operand of the ## whose first # is body[k], k > 0: (the index of its first token, its text).  It is
+    the token directly before the ##, but for a group __VA_OPT__ ( ... ) that ends there, which C23 and C++20 take as
+    one operand, as they take a parameter (and gcc 14 runs in C11 and gnu17 too): then the index of __VA_OPT__ and
+    that name.  opener: {the index of each ) of body that closes a (: the index of that (}."""
+    j = opener.get(k - 1)
+    if j is not None and j > 0 and body[j - 1].text == "__VA_OPT__":
+        return j - 1, "__VA_OPT__"
+    return k - 1, body[k - 1].text
+
+
+# The punctuators that begin no longer punctuator, so that a ## after one makes no token the reader reads otherwise
+# (A13): ( ) [ ] { } ; , ~ ?
+_UNJOINED = frozenset("()[]{};,~?")
+# The prefixes of a string or character literal: the encoding prefixes (A11), and R and each of them with R after it,
+# which make a raw string in the GNU modes (A6): a ## after one can make such a literal (A13), as R ## x does under
+# gnu17 with "(a)" for x
+_LITERAL_PREFIXES = frozenset(("L", "u", "U", "u8", "R", "LR", "uR", "UR", "u8R"))
+
+
+def _paste(directives, defines, calls):
+    """A13 (trap_source_problem, which gives the reason): the first ## of a #define's replacement list
+    (_replacement_list) that stands at its start or at its end, or that is the first ## of a paste chain (x ## y, or
+    x ## y ## z) whose left operand (_left_operand) is a parameter of the macro, a punctuator that can begin a longer
+    one (all but _UNJOINED), a number, a literal prefix (_LITERAL_PREFIXES), or a name that is a prefix of (or
+    equal to) one of _SPELLED_NAMES, of a name of defines (those the file #defines) or of a name that a ( follows in the
+    code (the name of each of calls, the calls _CSource._read found, also across a line end or a directive) or inside
+    one directive; or any ## whose right operand is a string or character literal; else None.  A ## is two # tokens with
+    no space between them (#/**/# and # # are none), paired from the left.  The sentence names the line of the ##."""
+    called = {c.name.text for c in calls}.union(t.text for d in directives for t, n in zip(d.tokens, d.tokens[1:])
+                                                if t.kind == "name" and n.text == "(")
+    names = sorted(_SPELLED_NAMES.union(defines, called))
+    macro = "the #define of %s at line %d"   # with the macro's name and the line of the ##
+    for d in directives:
+        if d.defined_name is None:
+            continue
+        body, parameters = _replacement_list(d)
+        pastes, k = [], 0   # the index of the first # of each ## of body
+        while k + 1 < len(body):
+            if body[k].text == body[k + 1].text == "#" and body[k].end == body[k + 1].start:
+                pastes.append(k)
+                k += 2
+            else:
+                k += 1
+        if not pastes:
+            continue
+        opener, opened = {}, []   # {the index of each ) of body that closes a (: the index of that (}, the ( open here
+        for j, t in enumerate(body):
+            if t.text == "(":
+                opened.append(j)
+            elif t.text == ")" and opened:
+                opener[j] = opened.pop()
+        paired = set(pastes)
+        for k in pastes:
+            where = macro % (d.defined_name.text, body[k].line)
+            if k == 0 or k + 2 == len(body):
+                return "the ## at the %s of the replacement list of %s" % ("start" if k == 0 else "end", where)
+            whose = "the ## of %s, whose " % where
+            if body[k + 2].kind == "literal":   # L ## 'a' makes L'a', a literal with a prefix (A11)
+                return whose + "right operand %s is a string or character literal, and a ## with a literal on its " \
+                    "right can make a literal with a prefix" % body[k + 2].text
+            at, left = _left_operand(body, k, opener)
+            if at - 2 in paired:
+                continue   # the ## goes on a chain, whose first ## is judged
+            operand = whose + "left operand %s " % left
+            if left in parameters:
+                return operand + "is a parameter"
+            if body[at].kind == "punct" and left not in _UNJOINED:   # & ## & makes &&, E4's; < ## % makes <%, a {
+                return operand + "is a punctuator, which ## can join into another one"
+            if body[at].kind == "number":   # 0 ## x0 makes the number 0x0, which E2 reads, of a name it does not
+                return operand + "is a number, which ## can join into another one"
+            if left in _LITERAL_PREFIXES:   # u ## x makes u"a" with "a" for x (A11), R ## x a raw string (A6)
+                return operand + "is a literal prefix, which ## can join with a literal"
+            if body[at].kind != "name":
+                continue
+            i = bisect.bisect_left(names, left)   # the first name not before left: it begins with left if one does
+            if i < len(names) and names[i].startswith(left):
+                return operand + "can make a name the reader reads by its spelling"
+    return None
+
+
+class _CSource:
+    """A C or C++ source text as the preprocessor reads a plain one, with no macro expanded and no condition evaluated
+    (trap_source_problem): the tokens of C11's translation phase 3 and no others (_C_TOKEN), each with the physical
+    line it starts on, comments left out; then each logical line whose first token is # is a directive.
+
+    unreadable says why the text is not plain C, '<construct> at line N' of the first rule of trap_source_problem's
+    allow-list, A1-A13, that the text breaks, in that list's order (A6b, A6c, A6d and A6e after A6, and A13 last),
+    each found by a predicate of its own; or None.  The reader is an allow-list: what that list does not take is
+    refused.  The other attributes describe a plain text only.  The tokens stop at the first comment or literal that
+    does not end (A5).  directives: [_CDirective], each directive of the file (each a #define or an #include, A12).
+    defines: {name: [_CDirective]}, every #define of the file.  first_include: the offset of the # of the first
+    #include (_included_above), or None.  unbalanced_directive: the first directive whose own parentheses do not
+    balance (_unbalanced_directive), or None.  unbalanced_code: the ( or ) that keeps the parentheses of the code
+    tokens (on each logical line that is no directive; a comment or a literal is one token, so a ( or ) of its text is
+    none) from balancing, the first ) that closes no ( before it, else the first ( that no ) after it closes; or None.
+    A macro the file does not #define, such as one of a header it includes, may open the ( that such a ) closes
+    (BEGIN, defined there as IGNORE( ), and a call before the ) is then that macro's argument, which it may drop; or it
+    may close such a (.  Either way the file's parentheses count otherwise than a build's (C4).
+    unbalanced_directive_braces and unbalanced_code_braces: the same for the { and } of the directives and of the code
+    tokens (C4).  The braces pair only as the file shows them: a { or } that a header's macro supplies is refused only
+    when the file's braces then do not balance, and a header's #define SKIP } if (0) {, which keeps them balanced, is
+    the facts review's.  code: every code token (each token of a logical line that is no directive, comments left
+    out), in the order of the file.  A plain text also has the indexes _index builds for the checks each call of a
+    range runs (body_name_defined, keyword_defined, starts, next_other, call_lines, code_lines, no_return, closer,
+    places, functions, tops, top_starts, do_macros, do_macro_names), and bare_trap_reasons, leads and control_uses,
+    which _bare_trap_reason, _leading_macros and _control_uses fill."""
+
+    def __init__(self, text):
+        self.directives, self.defines, self._calls, self.code = [], {}, [], []
+        self.first_include = self.unbalanced_directive = self.unbalanced_code = None
+        self.unbalanced_directive_braces = self.unbalanced_code_braces = None
+        self.unreadable = (_byte_order_mark(text) or _lone_carriage_return(text) or _trigraph(text)
+                           or _backslash_blanks(text))
+        if self.unreadable is not None:
+            return
+        s, starts, splices = _spliced(text)
+        tokens = []
+        for m in _C_TOKEN.finditer(s):
+            if m.lastgroup == "blank":
+                continue
+            tokens.append(_CToken(m.lastgroup, m.group(), m.start(), m.end(), bisect.bisect_right(starts, m.start())))
+            if m.lastgroup in _C_UNCLOSED:
+                # A5 refuses the text at this token: a scan from each later opener that does not close would read
+                # to the end of the text again, a time that grows with the square of its length
+                break
+        self.unreadable = _unclosed(tokens)
+        if self.unreadable is not None:
+            return
+        self._read([t for t in tokens if t.kind != "comment"], len(starts))
+        self.unreadable = (_raw_string(tokens) or _digit_separator(tokens) or _block_comment_in_line_comment(tokens)
+                           or _header_name(s, self.directives) or _other_character(s, tokens)
+                           or _digraph(tokens) or _refused_name(tokens)
+                           or _splice_outside_define(splices, self.directives) or _literal_form(s, tokens)
+                           or _unread_directive(self.directives) or _paste(self.directives, self.defines, self._calls))
+        if self.unreadable is None:
+            self._index()
+
+    def _read(self, tokens, end):
+        """Take in the tokens of the text, comments left out, logical line by logical line; end: its last physical
+        line.  A code token that is a name and the next code token, when it is (, make a call; the ( and ) of the
+        code tokens open and close a parenthesis, and a ) that closes none is left alone (the first such ), else the
+        first ( still open at the end, is unbalanced_code).  Each code token goes to code."""
+        lines, logical = [], []   # lines: (the tokens of a logical line, the physical line it ends on)
+        for t in tokens:
+            if t.kind != "newline":
+                logical.append(t)
+            elif logical:
+                lines.append((logical, t.line))
+                logical = []
+        if logical:
+            lines.append((logical, end))
+        # the ( open here, and the last code token when it is a name, with the ( open at it and its index in code
+        parens, name = [], None
+        for logical, last in lines:
+            if logical[0].text == "#":
+                self._directive(logical, last)
+                continue
+            for t in logical:
+                if name is not None and t.text == "(":
+                    self._calls.append(_CCall(name[0], t, name[1], name[2]))
+                name = (t, parens[-1] if parens else None, len(self.code)) if t.kind == "name" else None
+                self.code.append(t)
+                if t.text == "(":
+                    parens.append(t)
+                elif t.text == ")":
+                    if parens:
+                        parens.pop()
+                    elif self.unbalanced_code is None:
+                        self.unbalanced_code = t
+        if self.unbalanced_code is None and parens:
+            self.unbalanced_code = parens[0]
+
+    def _directive(self, logical, last):
+        """Take in a directive, the tokens of its logical line, which ends on the physical line last."""
+        d = _CDirective(logical[0].line, last, logical[0].start, logical[1:])
+        self.directives.append(d)
+        if d.defined_name is not None:
+            self.defines.setdefault(d.defined_name.text, []).append(d)
+        elif d.word == "include" and self.first_include is None:
+            self.first_include = d.start
+
+    def _index(self):
+        """Index a plain text once, so that each check a call of a range runs (B6, C2, C3, C4, D, E1-E4) is a look-up
+        or a binary search, and a file of many calls is read in linear time."""
+        self.unbalanced_directive = _unbalanced_directive(self.directives)
+        self.unbalanced_directive_braces = _unbalanced_directive(self.directives, "{", "}")
+        self.unbalanced_code_braces = _unmatched(self.code, "{", "}")
+        # B6 (trap_source_problem gives the reason): the first #define of a name of BARE_TRAP's body but its parameter
+        # (do, if, while, __builtin_trap)
+        self.body_name_defined = _first_define(self, _BARE_TRAP_NAMES)
+        # the first #define of a C keyword, which _trap_problem refuses (trap_source_problem gives the rule)
+        self.keyword_defined = _first_define(self, _C_KEYWORDS)
+        # the offset of each directive's #, in the order of the file
+        self.starts = [d.start for d in self.directives]
+        # for each index of directives, and its end, the first directive from there on that is no #define of a name
+        self.next_other = [None] * (len(self.directives) + 1)
+        for i in range(len(self.directives) - 1, -1, -1):
+            d = self.directives[i]
+            self.next_other[i] = d if d.defined_name is None else self.next_other[i + 1]
+        # the line of each call's name, in the order of the file
+        self.call_lines = [c.name.line for c in self._calls]
+        # {name: _not_bare_trap's reason}, which _bare_trap_reason fills: each name is judged once
+        self.bare_trap_reasons = {}
+        # {"ends", "control" or "noreturn": _leading_macros's macros of that kind}, which _leading_macros fills
+        self.leads = {}
+        # the line of each code token, in the order of the file (D and E4 read the code tokens of a range)
+        self.code_lines = [t.line for t in self.code]
+        # the names whose call does not return (E3, and E4 in a replacement list): _NO_RETURN and the functions the
+        # file declares not to return
+        self.no_return = _NO_RETURN | _no_return_functions(self)
+        # {index of each ( of code that a ) closes: the index of that )}, {index of each call's name: its _CPlace},
+        # {name of each function the file defines: [(its name token, the bounds of its body in code)]} (D), and
+        # [(index of the {, index of the }) of each block at the file's scope, a function's body among them], in the
+        # order of the file (E4), and [each _DoMacro], in the order of the file (E2)
+        self.closer, self.places, self.functions, self.tops, self.do_macros = _statements(self)
+        self.top_starts = [top.open for top in self.tops]
+        self.do_macro_names = [m.name for m in self.do_macros]
+        # the index in code of each name of a macro that can make a call conditional, which _control_uses fills (E4)
+        self.control_uses = None
+
+    def calls(self, first, last):
+        """The calls (_CCall) whose name stands on one of the physical lines first..last, in the order of the file:
+        each identifier outside directives whose next token outside directives is (; a binary search over their
+        lines (call_lines)."""
+        return self._calls[bisect.bisect_left(self.call_lines, first):bisect.bisect_right(self.call_lines, last)]
+
+    def span(self, first, last):
+        """The indexes in code of the code tokens on the physical lines first..last: a range (lo, hi) found by a
+        binary search over code_lines."""
+        return bisect.bisect_left(self.code_lines, first), bisect.bisect_right(self.code_lines, last)
+
+
+def _function_like(d):
+    """Whether a #define is of a function-like macro: its name followed by ( with no space between."""
+    return bool(d.after) and d.after[0].text == "(" and d.after[0].start == d.defined_name.end
+
+
+def _parameter(d):
+    """The parameter of a function-like #define with exactly one, or None."""
+    a = d.after
+    return a[1].text if len(a) > 2 and a[1].kind == "name" and a[2].text == ")" else None
+
+
+def _bare_trap_parameter(d):
+    """B4: the parameter p of a #define of a function-like macro (_function_like) with exactly one parameter
+    (_parameter) and the body do { if ( ! ( p ) ) __builtin_trap ( ) ; } while ( 0 ), token for token; else None."""
+    p = _parameter(d) if _function_like(d) else None
+    if p is None or [t.text for t in d.after[3:]] != [p if x == "c" else x for x in _BARE_TRAP_TOKENS]:
+        return None
+    return p
+
+
+def _first_define(src, names):
+    """The first #define of the file src of one of names, or None."""
+    return min((d for n in names for d in src.defines.get(n, ())), key=lambda d: d.start, default=None)
+
+
+def _below_definition(src, call):
+    """C1: whether the token of a call's name stands after every #define of that name: a macro is in force from its
+    #define down, and above it the name is whatever the file declared there."""
+    return all(d.defined_name.start < call.start for d in src.defines.get(call.text, ()))
+
+
+def _included_above(src, token):
+    """Whether an #include stands above the token (its # before the token in the file, _CSource.first_include): the
+    file it reads can #define a macro there, above a call the token names."""
+    return src.first_include is not None and src.first_include < token.start
+
+
+def _directive_between(src, d, last):
+    """C2: the first directive after the #define d that starts on a line up to last, but a #define of a name (another
+    name than d's and than those of the bare trap's body: B1 and B6 keep those out); else None.  Directives stand in
+    the order of the file, so it is the first directive after d that is no #define of a name (_CSource.next_other),
+    when that starts on a line up to last."""
+    x = src.next_other[bisect.bisect_right(src.starts, d.start)]
+    return x if x is not None and x.line <= last else None
+
+
+def _directive_in_call(src, call):
+    """C3: the first directive between a call's name and its (, which keeps the preprocessor from reading the two as
+    a call of the macro; else None.  It is the first directive after the call's name (a binary search over
+    _CSource.starts), when it starts before the (."""
+    i = bisect.bisect_right(src.starts, call.name.start)
+    return src.directives[i] if i < len(src.directives) and src.directives[i].start < call.paren.start else None
+
+
+def _unmatched(tokens, opening="(", closing=")"):
+    """The first closing token (a ) by default) of tokens that closes no opening one (a () before it, else the first
+    opening one that no closing one after it closes; None when tokens hold as many of each and no such closing one."""
+    opened = []   # the opening tokens open here
+    for t in tokens:
+        if t.text == opening:
+            opened.append(t)
+        elif t.text == closing:
+            if not opened:
+                return t
+            opened.pop()
+    return opened[0] if opened else None
+
+
+def _unbalanced_directive(directives, opening="(", closing=")"):
+    """C4: the first directive of the file whose own parentheses (or the pair opening and closing, { and } for its
+    braces) do not balance (_unmatched over the tokens after a #define's name, and over every token after the # of
+    another directive); else None.  In a file the reader accepts, whose directives are #defines and #includes (A12)
+    and whose #includes hold no ( ) { or } (A6d), that directive is a #define: one whose expansion leaves a ( open
+    can open a call of another macro whose argument a call after it then is, and one whose braces do not balance
+    makes the file's blocks other than a build's."""
+    return next((d for d in directives
+                 if _unmatched(d.after if d.defined_name is not None else d.tokens, opening, closing) is not None),
+                None)
+
+
+def _no_return_functions(src):
+    """E3 (trap_source_problem, which states the rule, the one declaration form it reads and the forms that are the
+    facts review's): the names of the functions that the file src declares not to return, read in its code tokens in
+    one pass.
+
+    It reads the declaration form <specifiers> name ( ... ), at the file's scope or as a statement of a block (a
+    declaration is the code tokens up to a ;, { or } outside every (), with the mark in the specifiers, in [[ ]] before
+    the name, or in an attribute in the specifiers or after the ) (_Noreturn void die(void);, [[noreturn]] void
+    die(void);, void die(void) __attribute__((noreturn));).  A marked declaration declares each name that a ( outside
+    every ( of it follows, but __attribute__, __attribute and __declspec.
+
+    A mark is _Noreturn, noreturn (the macro of stdnoreturn.h, and the name of __attribute__((noreturn)) and
+    [[noreturn]]), __noreturn__, or the name of a macro the file #defines whose replacement leads to one
+    (_leading_macros, "noreturn", which reads each replacement with _no_return_mark).  It counts outside every ( of the
+    declaration, or inside the ( that an __attribute__, __attribute or __declspec outside every ( opens, and nowhere
+    else, so a parameter named noreturn (int gate(int noreturn)) marks nothing.  A name of _NO_RETURN_MARKS that the
+    file #defines is no mark by itself: it counts only through its own replacement, as any macro of the file does
+    (noreturn void die(void); marks die under #define noreturn _Noreturn, and not under #define noreturn x).  Outside
+    an attribute's (, a name of _NO_RETURN_MARKS that a ( follows is the name of a function, declared or called, and
+    marks nothing (int noreturn(int value), y = noreturn(x)); inside one it is the attribute
+    (__attribute__((noreturn())));  _Noreturn is a keyword (C11 6.4.1) and never a name, so it marks with a ( after it
+    too (void _Noreturn (die)(void), quit(void); marks quit).  A macro of the file that leads to a mark counts with a (
+    after it, as a call of that macro (void die(void) NORETURN(); under #define NORETURN() __attribute__((noreturn))).
+    In a block, where noreturn and __noreturn__ can be ordinary names, a bare one marks nothing: each counts there only
+    inside [[ ]] or an attribute's (, or as a macro of the file that leads to a mark, so the statement noreturn =
+    f(1); declares nothing.  _Noreturn and a macro of the file that leads to a mark count in a block as at the file's
+    scope (a block-scope _Noreturn void die(void); declares die).  A declaration below a call counts too."""
+    code, markers = src.code, {name for _, name in _leading_macros(src, "noreturn")}
+    found, names, marked = set(), [], False
+    depth = 0         # the ( open in the declaration
+    attribute = 0     # 1 while the ( that an __attribute__ or __declspec outside every ( opens is open, else 0
+    square = 0        # the [ open in the declaration
+    brackets = None   # while a [[ is open, the [ open before it; else None
+    blocks = 0        # the { open outside every (: 0 at the file's scope
+    for j, t in enumerate(code):
+        x = t.text
+        if x == "(":
+            if depth == 0 and j and code[j - 1].kind == "name":
+                if code[j - 1].text in _ATTRIBUTES:
+                    attribute = 1
+                else:
+                    names.append(code[j - 1].text)
+            depth += 1
+        elif x == ")":
+            depth = max(depth - 1, 0)
+            if depth < attribute:
+                attribute = 0
+        elif x == "[":
+            if brackets is None and j + 1 < len(code) and code[j + 1].text == "[":
+                brackets = square
+            square += 1
+        elif x == "]":
+            square = max(square - 1, 0)
+            if brackets is not None and square <= brackets:
+                brackets = None
+        elif x in (";", "{", "}") and depth == 0:
+            if marked:
+                found.update(names)
+            names, marked, square, brackets = [], False, 0, None
+            blocks = blocks + 1 if x == "{" else max(blocks - 1, 0) if x == "}" else blocks
+        elif t.kind == "name" and (depth == 0 or attribute) and (
+                x in markers or x in _NO_RETURN_MARKS and x not in src.defines
+                and (attribute or x == "_Noreturn" or not (j + 1 < len(code) and code[j + 1].text == "("))
+                and (not blocks or attribute or brackets is not None or x == "_Noreturn")):
+            marked = True
+    return found
+
+
+# One integer literal, as E2 reads its value: its digits after any 0x or 0b, then any suffix of u and l
+_INTEGER = re.compile(r"(?:0[xX]([0-9A-Fa-f]+)|0[bB]([01]+)|([0-9]+))[uUlL]*")
+
+
+def _integer_zero(t, src):
+    """E2: whether t, an integer literal or the name of an object-like macro that the file #defines once as one
+    integer literal, is 0; None for any other token."""
+    defs = src.defines.get(t.text, ()) if t.kind == "name" else ()
+    if len(defs) == 1 and not _function_like(defs[0]) and len(defs[0].after) == 1:
+        t = defs[0].after[0]
+    m = _INTEGER.fullmatch(t.text) if t.kind == "number" else None
+    return None if m is None else not (m.group(1) or m.group(2) or m.group(3)).strip("0")
+
+
+def _kills(condition, branch, src):
+    """E2 (trap_source_problem, which states the rule and its reason): whether condition, (whether it holds a name the
+    rule does not take, how many tokens, its first token), keeps branch from running: "then" (the body of an if, a
+    while or a for), "else" (the body of an else) or "switch" (the body of a switch), by E2's reading of a constant
+    condition (one integer literal by its value, _integer_zero)."""
+    named, count, first = condition
+    if named or count == 0:
+        return False
+    zero = _integer_zero(first, src) if count == 1 and branch != "switch" else None
+    return True if zero is None else zero == (branch == "then")
+
+
+def _constant_macros(src, object_like):
+    """E2 (trap_source_problem): the names of the constant function-like macros of the file src, those it #defines
+    exactly once whose replacement list holds only numbers, character and string literals, punctuators and names of
+    object-like macros of the file (object_like), and no parameter (_replacement_list).  Each #define is read once."""
+    out = set()
+    for name, defs in src.defines.items():
+        if len(defs) == 1 and _function_like(defs[0]):
+            body, params = _replacement_list(defs[0])
+            if all(t.kind in ("number", "literal", "punct")
+                   or (t.kind == "name" and t.text in object_like and t.text not in params) for t in body):
+                out.add(name)
+    return out
+
+
+class _Tokens:
+    """The tokens of a condition as E2 reads them: whether one is a name other than that of an object-like macro the
+    file #defines or of a call of a constant function-like macro of the file (named), how many there are (a ( inside
+    counts as two), and the first."""
+    __slots__ = ("named", "count", "first")
+
+    def __init__(self):
+        self.named, self.count, self.first = False, 0, None
+
+    def add(self, t, named=False, count=1):
+        if not self.count:
+            self.first = t
+        self.count += count
+        self.named = self.named or named
+
+    def condition(self):
+        return self.named, self.count, self.first
+
+
+class _Group:
+    """A ( open in _statements: its index; the index of its head's keyword (if, while, for, switch) or None; and its
+    tokens (whole), its ;s and the tokens after the first ; and before the second (middle, a for's condition); and
+    whether it is the argument list of a call of a constant function-like macro of the file (constant,
+    _constant_macros), whose names do not reach the ( around it."""
+    __slots__ = ("open", "keyword", "whole", "semicolons", "middle", "constant")
+
+    def __init__(self, open_, keyword, constant=False):
+        self.open, self.keyword, self.constant = open_, keyword, constant
+        self.whole, self.semicolons, self.middle = _Tokens(), 0, _Tokens()
+
+    def name(self):
+        """Take in a name that a block inside this ( holds (in a statement expression, say): it marks the tokens
+        that the name stands among as named."""
+        self.whole.named = True
+        if self.semicolons == 1:
+            self.middle.named = True
+
+
+class _CBlock:
+    """A block open in _statements: the nearest constant condition over it (dead); the index of its last jump (E3);
+    base, how many ( were open at its {; ifs, each if of it that no else pairs yet, as (its keyword, its condition,
+    the nearest constant condition over the if); dos, an _OpenDo for each do with no braces open in it; whether it is
+    the body of a do; for a function's body, its name (function); the index of its { (start, which tops reads for each
+    block at the file's scope); brace, the innermost { of it or of a block around it that opens no compound statement
+    (E1), or None; and group, the _Group of the innermost ( open at its { or at the { of a block around it, so that a
+    name in it reaches that ( (E2), or None."""
+    __slots__ = ("dead", "jump", "base", "ifs", "dos", "do", "function", "start", "brace", "group")
+
+    def __init__(self, dead, jump, base, do=False, function=None, start=None, brace=None, group=None):
+        self.dead, self.jump, self.base, self.do, self.function, self.start = dead, jump, base, do, function, start
+        self.ifs, self.dos, self.brace, self.group = [], [], brace, group
+
+
+def _statements(src):
+    """The index of the statements of the code tokens (_CSource.code) that E1-E4 read, built in one pass over them
+    (trap_source_problem states each rule and its reason): ({index of each ( that a ) closes: the index of that )},
+    {index of the name of each call of a macro the file #defines: its _CPlace}, {name of each function the file
+    defines: [(its name token, the indexes of the first and the last token of its body + 1)]}, [the _Top of each block
+    at the file's scope, in the order of the file], [each _DoMacro, in the order of the file]).
+
+    The pass keeps each ( open (_Group) and each block open (_CBlock): a block is the code between a { and the } that
+    closes it, and the file's scope is one too.  It marks where a statement starts, each label and each { that opens a
+    compound statement as E1 reads them; it gives each call its _CPlace: brace (E1), start (E1), dead, the nearest
+    constant condition over it (E2, _kills; through a head's ), an else, a label, a do or a block), and jump, the last
+    jump before it that leaves its block or a block around it with no label after it (E3).  A ( keeps what its tokens
+    are, those of each ( inside it included, so each token is read once; a name in a block opened inside a ( counts
+    as a name of that ( too (_CBlock.group), and a constant function-like macro's argument list keeps its names to
+    itself (_Group.constant).  Each if waits on its block's list (_CBlock.ifs) for the else that pairs with it (E2),
+    and the while of a do with no braces takes off the list the ifs of the do's body (_CBlock.dos).  A ) or a } that
+    closes nothing is left alone, and the file's scope runs no statement, so a name there (the function a declaration
+    declares) is no jump."""
+    code = src.code
+    object_like = {n for n, ds in src.defines.items() if any(not _function_like(d) for d in ds)}
+    constant = _constant_macros(src, object_like)
+
+    def is_named(k):
+        """E2: whether code[k] is a name other than that of an object-like macro of the file, or of a constant
+        function-like macro of the file that a ( follows (its call)."""
+        x = code[k].text
+        return code[k].kind == "name" and x not in object_like and not (
+            x in constant and k + 1 < len(code) and code[k + 1].text == "(")
+
+    no_return = src.no_return
+    closer, places, functions, tops = {}, {}, {}, []
+    labels = {}   # {index of a : that ends a label: index of the label's first token}
+    # {index of a : after a name of a macro of the file where a label would stand: index of that name}; no label
+    # (E1, E3), but the constant condition over the statement it starts goes on past it (E2), as past a label's
+    colons = {}
+    # [each _DoMacro], in the order of the file (E2, _do_macro)
+    do_macros = []
+    # {index of a ) that ends the head of an if, while or for, or of a switch; or of an else: the nearest constant
+    # condition over the statement after it, as (the word the sentence names, its token)}
+    heads, switches, elses = {}, {}, {}
+    dead = [None] * len(code)   # that of the statement each token starts, through a ), an else or a label
+    parens, blocks = [], [_CBlock(None, None, 0)]
+    case = None   # after a case that starts a statement: its _Case
+    began = False   # whether the token before starts a statement
+    done_do = closed = None   # the index of the } of the last do's block; the _Closed of the last )
+    last_label = -1   # the index of the : of the last label
+
+    def leaves(k, block):
+        """Take the token at k, a jump, as the last that leaves block, unless the block is the file's scope, or the
+        jump is the body of a head or of else or do."""
+        q = code[k - 1].text if k else None
+        if block is not blocks[0] and k - 1 not in heads and q not in ("else", "do"):
+            block.jump = k
+
+    for j, t in enumerate(code):
+        block, x, p = blocks[-1], t.text, j - 1
+        inside = len(parens) > block.base
+        dead[j] = (heads[p] if p in heads else switches[p] if p in switches else elses[p] if p in elses
+                   else dead[labels[p]] if p in labels else dead[colons[p]] if p in colons
+                   else dead[p] if j and code[p].text == "do" else None)
+        begins = j > 0 and not inside and (code[p].text in (";", "{", "}", "else", "do") or p in heads or p in labels)
+        if case is not None and len(parens) == case.depth and x in ("?", ":", ";", "{", "}"):
+            if x == "?":
+                case = case._replace(questions=case.questions + 1)
+            elif x == ":" and case.questions:
+                case = case._replace(questions=case.questions - 1)
+            else:
+                if x == ":":
+                    labels[j], last_label = case.start, j
+                case = None
+        elif (x == ":" and began and code[p].kind == "name" and block.brace is None
+              and (code[p].text not in _C_KEYWORDS or code[p].text == "default")):
+            if code[p].text in src.defines:   # a macro of the file can be any token, enum E among them: no label
+                colons[j] = p
+            else:
+                labels[j], last_label = p, j
+        elif x == "case" and begins and block.brace is None:
+            case = _Case(j, 0, len(parens))
+        if t.kind == "name" and x in _JUMPS:
+            leaves(j, block)
+        elif x == "else" and not inside:
+            keyword, condition, outer = block.ifs.pop() if block.ifs else (None, None, None)
+            elses[j] = (("if", keyword) if keyword is not None and _kills(condition, "else", src) else None) or outer
+        elif x == "do" and not inside and j + 1 < len(code) and code[j + 1].text != "{":
+            block.dos.append(_OpenDo(len(block.ifs), j))   # a do with no braces: its body is one statement
+        elif x == "while" and not inside and block.dos and code[p].text in (";", "}") and done_do != p:
+            # that do's while, after the ; or the } that ends its body (a body that names a macro of the file is
+            # _do_macro's): no else after it pairs with an if of the do's body
+            del block.ifs[block.dos.pop().ifs:]
+        if t.kind == "name" and _other_macro(src, x) and (do := next((b.dos[-1].do for b in reversed(blocks)
+                                                                        if b.dos), None)) is not None:
+            do_macros.append(_DoMacro(do, j))   # the innermost open do, of this block or of a block around it
+        if x == "(":
+            if p >= 0 and code[p].kind == "name":
+                if code[p].text in src.defines:   # a call of a macro of the file, whose place _run_problem reads
+                    # a call inside a ( is E1's paren rule's (_run_problem), so its start here is the token before it
+                    start = (None if began else ("first", None) if p == 0
+                             else ("colon" if code[p - 1].text == ":" else "token", code[p - 1]))
+                    jump = code[block.jump] if block.jump is not None and block.jump > last_label else None
+                    places[p] = _CPlace(block.brace, start, dead[p] or block.dead, jump)
+                if code[p].text in no_return:
+                    leaves(p, block)
+            heading = p >= 0 and (code[p].text in _HEADS or code[p].text == "switch") and done_do != p - 1
+            parens.append(_Group(j, p if heading else None, p >= 0 and code[p].text in constant))
+        elif x == ")" and parens:
+            g = parens.pop()
+            closer[g.open], closed = j, _Closed(j, g.open)
+            if g.keyword is not None:
+                word = code[g.keyword]
+                condition = (g.middle if word.text == "for" and g.semicolons == 2 else g.whole).condition()
+                if word.text == "switch":
+                    switches[j] = (("switch", word) if _kills(condition, "switch", src) else None) or dead[g.keyword]
+                else:
+                    heads[j] = ((word.text, word) if _kills(condition, "then", src) else None) or dead[g.keyword]
+                    if word.text == "if":
+                        block.ifs.append((word, condition, dead[g.keyword]))
+            if len(parens) > block.base:
+                outer = parens[-1]
+                for tokens in (outer.whole,) + ((outer.middle,) if outer.semicolons == 1 else ()):
+                    tokens.add(code[g.open], g.whole.named and not g.constant, 2)
+            elif g.whole.named and not g.constant and block.group is not None:
+                block.group.name()
+        elif x == "{":
+            body = len(blocks) == 1 and closed is not None and closed.close == p   # a function's body
+            function = (code[closed.open - 1] if body and closed.open > 0 and code[closed.open - 1].kind == "name"
+                        else None)
+            do = p >= 0 and code[p].text == "do"
+            compound = begins or p in switches or body
+            blocks.append(_CBlock(dead[j] or block.dead, block.jump, len(parens), do, function, j,
+                                  block.brace if compound else t, parens[-1] if inside else block.group))
+        elif x == "}":
+            if len(blocks) > 1:
+                b = blocks.pop()
+                done_do = j if b.do else done_do
+                if b.function is not None:
+                    functions.setdefault(b.function.text, []).append((b.function, b.start + 1, j))
+                if len(blocks) == 1:
+                    tops.append(_Top(b.start, j))
+        elif inside:
+            g = parens[-1]
+            if x == ";":
+                g.semicolons += 1
+            else:
+                named = is_named(j)
+                g.whole.add(t, named)
+                if g.semicolons == 1:
+                    g.middle.add(t, named)
+        elif block.group is not None and is_named(j):
+            block.group.name()   # a name in a block inside a ( (E2)
+        began = begins
+    return closer, places, functions, tops, do_macros
+
+
+def _not_bare_trap(src, name):
+    """Why name, which a range calls, is no bare trap macro of the file src, as the sentence "the range calls NAME,
+    and <reason>"; None when it is one.  The reader fails closed: name is one only when each of these holds, and the
+    reason is the first that does not, in this order (B): B1 the file #defines it exactly once (every #define counts);
+    B4 it is function-like (its name followed by ( with no space), with exactly one parameter p, and its body is do {
+    if ( ! ( p ) ) __builtin_trap ( ) ; } while ( 0 ), token for token; B5 p is none of the body's other names (do,
+    if, while, __builtin_trap); B6 the file #defines none of those four names, anywhere.  _bare_trap_reason asks it once
+    for each name (its time grows with the #define's length).  A #define of another C keyword is _trap_problem's to
+    judge (trap_source_problem)."""
+    defs = src.defines.get(name, ())
+    macro = "the range calls %s, and " % name
+    if len(defs) != 1:
+        return macro + "%s is defined %d times" % (name, len(defs))
+    d, = defs
+    if (p := _bare_trap_parameter(d)) is None:
+        return macro + "%s is defined otherwise than as %s" % (name, BARE_TRAP)
+    if p in _BARE_TRAP_NAMES:
+        return macro + "%s's parameter %s is also a name of its body, so the macro calls no trap" % (name, p)
+    if (body := src.body_name_defined) is not None:
+        return macro + "the file #defines %s at line %d, a name the bare trap's body uses" % (
+            body.defined_name.text, body.line)
+    return None
+
+
+def _bare_trap_reason(src, name):
+    """_not_bare_trap's reason for name in the plain file src, judged the first time a name is asked and kept in
+    src.bare_trap_reasons."""
+    if name not in src.bare_trap_reasons:
+        src.bare_trap_reasons[name] = _not_bare_trap(src, name)
+    return src.bare_trap_reasons[name]
+
+
+def _other_macro(src, name):
+    """Whether name is a macro the plain file src #defines other than a bare trap macro (_bare_trap_reason)."""
+    return name in src.defines and _bare_trap_reason(src, name) is not None
+
+
+def _call_problem(src, call, last, every_build=True):
+    """Why call, of a bare trap macro of the file src (_not_bare_trap gives None for its name), in a range that ends
+    on line last, is no call that the preprocessor expands as that macro in every build, as the sentence "the range
+    calls NAME at line L, and <reason>"; None when it is one.  The reader fails closed: the call is one only when each
+    of these holds, and the reason is the first that does not, in this order (C): C1 the call's name stands below the
+    macro's #define; C2 no directive stands between the #define and the line last but a #define of another name; C3
+    no directive stands between the call's name and its (; C4 the call stands at parenthesis depth 0 in every build:
+    no ( of the code tokens, counted from the start of the file, is open at it (inside one, it may be another macro's
+    argument, which that macro drops or makes a string of; a do { ... } while (0) stands inside parentheses otherwise
+    only in a GNU statement expression), each directive of the file balances its own parentheses (a #define those
+    after its name), and so do the code tokens of the whole file (a ) that closes no ( of the code closes one that a
+    macro the file does not #define opens, maybe before the call); and each directive balances its own braces, and
+    so do the code tokens of the whole file (a { that a macro opens and a } of the file closes, or the reverse, makes
+    the reader close another block than a build does, so E1 and E3 would read the wrong block).
+
+    every_build=False checks C1 and C3 only, and C1 only where no #include stands above the call's name
+    (_included_above: the file it reads can #define the macro above the call): the call then calls the bare trap macro
+    in some build (calls_bare_trap)."""
+    name = call.name.text
+    d, = src.defines[name]   # one, since the macro is a bare trap macro (B1)
+    at = "the range calls %s at line %d, and " % (name, call.name.line)
+    if not _below_definition(src, call.name) and (every_build or not _included_above(src, call.name)):
+        return at + "the call stands above its #define at line %d, where %s is not yet that macro" % (d.line, name)
+    if every_build and (x := _directive_between(src, d, last)) is not None:
+        return at + "the #%s at line %d stands between its #define at line %d and the end of the range" % (
+            x.word, x.line, d.line)
+    if (x := _directive_in_call(src, call)) is not None:
+        return at + "the #%s at line %d stands between its name and its (" % (x.word, x.line)
+    if not every_build:
+        return None
+    if call.opener is not None:
+        return at + _INSIDE_PAREN % call.opener.line
+    for word, directive, code, opening in (
+            ("parentheses", src.unbalanced_directive, src.unbalanced_code, "("),
+            ("braces", src.unbalanced_directive_braces, src.unbalanced_code_braces, "{")):
+        if (x := directive) is not None:
+            what = "#define of %s" % x.defined_name.text if x.defined_name is not None else "#" + x.word
+            return at + "the %s of the %s at line %d do not balance" % (word, what, x.line)
+        if (x := code) is not None:
+            return at + "the %s of the file do not balance: the %s at line %d %s" % (
+                word, x.text, x.line, "is still open at the end of the file" if x.text == opening
+                else "closes no " + opening)
+    return None
+
+
+def _bare_trap_call(src, first, last):
+    """The name of the first call on the physical lines first..last that calls a bare trap macro in some build (B,
+    _not_bare_trap, then C1 and C3, _call_problem with every_build=False, which skips C1 below an #include), or None;
+    None in a file that is not plain."""
+    if src.unreadable is not None:
+        return None
+    for c in src.calls(first, last):
+        name = c.name.text
+        if _bare_trap_reason(src, name) is None and _call_problem(src, c, last, every_build=False) is None:
+            return name
+    return None
+
+
+def _ending_token(body, k, src, own=None):
+    """D: the text of body[k] when it is a name of _TRAP_BUILTINS or _ENDING_CALLS; else None.  (own, the macro
+    whose replacement body is, is _no_return_mark's.)"""
+    t = body[k]
+    return t.text if t.kind == "name" and (t.text in _TRAP_BUILTINS or t.text in _ENDING_CALLS) else None
+
+
+def _control_token(body, k, src, own=None):
+    """E4: the text of body[k] when it is a keyword of _CONTROL_NAMES or ?, the first of the two tokens of && or ||
+    (two & or two | in a row, with or without a blank between), or the name of a function that does not return, E3's
+    (_CSource.no_return: _NO_RETURN and the functions the file declares not to return); else None.  (own, the macro
+    whose replacement body is, is _no_return_mark's.)"""
+    t = body[k]
+    if (t.kind == "name" and (t.text in _CONTROL_NAMES or t.text in src.no_return)) or t.text == "?":
+        return t.text
+    if t.text in ("&", "|") and k + 1 < len(body) and body[k + 1].text == t.text:
+        return t.text * 2
+    return None
+
+
+def _no_return_mark(body, k, src, own=None):
+    """E3: the text of body[k] when it is a no-return mark in the replacement list body of the macro own (None for
+    another body); else None.  It is one when it is a name of _NO_RETURN_MARKS that the file src does not #define, or
+    that is own itself, since C does not expand a macro's own name again inside its replacement (C11 6.10.3.4p2;
+    #define noreturn __attribute__((noreturn)) leads to a mark).  A name the file #defines otherwise is no mark by
+    itself: _leading_macros follows its replacement, as any macro's.  Such a name after a . or a -> is a member and no
+    mark (#define IS_NR(f) ((f)->noreturn)), and one that a ( follows is a call and no mark (#define CALL_NR(x)
+    noreturn(x)), but for _Noreturn, a keyword and never a name (C11 6.4.1), and for a name after a ( or a , which
+    may stand inside an __attribute__'s parentheses (__attribute__((noreturn())), where noreturn( is the attribute):
+    the reader does not track those parentheses in a replacement list, so it keeps that name as a mark and fails
+    closed."""
+    t = body[k]
+    if t.kind != "name" or t.text not in _NO_RETURN_MARKS or (t.text in src.defines and t.text != own):
+        return None
+    before = body[k - 1].text if k else None
+    if before == "." or (before == ">" and k > 1 and body[k - 2].text == "-" and body[k - 2].end == body[k - 1].start):
+        return None
+    if t.text != "_Noreturn" and before not in ("(", ",") and k + 1 < len(body) and body[k + 1].text == "(":
+        return None
+    return t.text
+
+
+def _leading_macros(src, kind):
+    """The macros of the file src whose replacement leads to a token of kind, "ends" (_ending_token, D), "control"
+    (_control_token, E4) or "noreturn" (_no_return_mark, E3), and for "ends" the functions the file defines
+    (_CSource.functions) whose body leads to one: {("macro" or "function", name): its _CLead}, found once for each
+    kind and kept in src.leads.  A replacement list (_replacement_list) or a body leads to such a token when it holds
+    one, or the name of a macro, or for "ends" of a function, that leads to one.  Nothing leads anywhere through the
+    name of a bare trap macro: for "ends", a call of it ends the process through that macro, never another way, in a
+    range or in a body or replacement list; for "control", that macro is one whole statement, so it makes no other
+    code conditional.  Each replacement list and body is read once, and each is reached once from those that name it
+    (a name is found once, so a chain of names that comes back to itself ends), so the time is linear in the size of
+    the file, however long a chain of names is."""
+    if kind in src.leads:
+        return src.leads[kind]
+    base = {"ends": _ending_token, "control": _control_token, "noreturn": _no_return_mark}[kind]
+    nodes = [("macro", name, d.line, _replacement_list(d)[0]) for name, defs in src.defines.items() for d in defs]
+    if kind == "ends":
+        nodes += [("function", name, t.line, src.code[lo:hi]) for name, defs in src.functions.items()
+                  for t, lo, hi in defs]
+    found, todo = {}, []
+    holders = {}   # {(kind, name): [(a macro or function whose replacement or body holds the name, its line, token)]}
+    for what, name, line, body in nodes:
+        holder = (what, name)
+        if holder in found:
+            continue
+        for k, t in enumerate(body):
+            if (token := base(body, k, src, name if what == "macro" else None)) is not None:
+                found[holder] = _CLead(line, None, None, token)
+                todo.append(holder)
+                break
+            if t.kind != "name":
+                continue
+            if _other_macro(src, t.text):
+                holders.setdefault(("macro", t.text), []).append((holder, line, t))
+            if kind == "ends" and t.text in src.functions:
+                holders.setdefault(("function", t.text), []).append((holder, line, t))
+    while todo:
+        held = todo.pop()
+        for holder, line, t in holders.pop(held, ()):
+            if holder not in found:
+                found[holder] = _CLead(line, t, held[0], found[held].token)
+                todo.append(holder)
+    src.leads[kind] = found
+    return found
+
+
+def _use(t, what, lead, subject="the range"):
+    """The sentence of D or E4 for the token t, the name of a macro or a function (what) of _leading_macros, whose
+    entry is lead (_CLead); subject names where t stands (the range, or for E4 the range's function before it)."""
+    use = "%s also %s %s at line %d, a %s whose %s holds %s (its %s at line %d)" % (
+        subject, "uses" if what == "macro" else "calls", t.text, t.line, what,
+        "replacement" if what == "macro" else "body", lead.token if lead.via is None else lead.via.text,
+        "#define" if what == "macro" else "definition", lead.line)
+    if lead.via is None:
+        return use
+    return use + ", and %s's %s leads to %s" % (
+        lead.via.text, "replacement" if lead.via_what == "macro" else "body", lead.token)
+
+
+def _other_end(src, first, last):
+    """D: why the code tokens on the physical lines first..last of the plain file src (_CSource.span) can end the
+    process otherwise than through a bare trap macro, at the first token in the order of the file that is a name of
+    _TRAP_BUILTINS, a call of a name of _ENDING_CALLS (the name, and ( as the next code token, as _CSource.calls reads a
+    call), the name of a macro the file #defines, other than a bare trap macro, whose replacement leads to one of those
+    names (_leading_macros, "ends", with or without a ( after the name), or a call of a function the file defines
+    whose body leads to one; else None."""
+    code, (lo, hi) = src.code, src.span(first, last)
+    for j in range(lo, hi):
+        t = code[j]
+        if t.kind != "name":
+            continue
+        call = j + 1 < len(code) and code[j + 1].text == "("
+        if t.text in _TRAP_BUILTINS:
+            return "the range also holds %s at line %d" % (t.text, t.line)
+        if t.text in _ENDING_CALLS and call:
+            return "the range also calls %s at line %d" % (t.text, t.line)
+        if _other_macro(src, t.text) and (lead := _leading_macros(src, "ends").get(("macro", t.text))) is not None:
+            return _use(t, "macro", lead)
+        if call and t.text in src.functions and (
+                lead := _leading_macros(src, "ends").get(("function", t.text))) is not None:
+            return _use(t, "function", lead)
+    return None
+
+
+def _control_uses(src):
+    """E4: the index in code of each name, in the order of the file, of a macro the file #defines whose replacement
+    leads to a keyword of _CONTROL_NAMES, ?, && or ||, or the name of a function that does not return (_control_token;
+    _leading_macros, "control"), outside the arguments of a call of a bare trap macro, which are the check's own.  A
+    bare trap macro's name is none of them.  Found in one pass over the code the first time E4 asks, and kept in
+    src.control_uses."""
+    if src.control_uses is None:
+        code, leads, uses, j = src.code, _leading_macros(src, "control"), [], 0
+        while j < len(code):
+            t = code[j]
+            if t.kind == "name" and _other_macro(src, t.text):
+                if ("macro", t.text) in leads:
+                    uses.append(j)
+            elif t.kind == "name" and t.text in src.defines and (end := src.closer.get(j + 1)) is not None:
+                j = end + 1   # past the arguments of a call of a bare trap macro
+                continue
+            j += 1
+        src.control_uses = uses
+    return src.control_uses
+
+
+def _first_in_function(src, indexes, lo, hi):
+    """The place in indexes (indexes in code, in the order of the file) of the first one from lo, the index in code of
+    the first token of a range of the plain file src, or from the { of the block at the file's scope (a function's body)
+    that holds that token when one does (_CSource.tops), to hi, the range's end (lo and hi as _CSource.span gives them),
+    else None.  E2 (_do_macro) and E4 (_control_macro) read a range so, with its function's lines before it.  Two binary
+    searches."""
+    k = bisect.bisect_right(src.top_starts, lo) - 1
+    start = src.tops[k].open + 1 if k >= 0 and src.tops[k].close >= lo else lo
+    i = bisect.bisect_left(indexes, start)
+    return i if i < len(indexes) and indexes[i] < hi else None
+
+
+def _control_macro(src, first, last):
+    """E4: why a macro that the range first..last of the plain file src, or its function before it, names can make a
+    call conditional or end its block, at the first such name (_control_uses) from the start of the range's function
+    to the range's end (_first_in_function); else None.  A use above the range reaches the calls in it: #define BAIL
+    return 0, then BAIL; on the line above CHECK(b); CHECK(x);."""
+    uses = _control_uses(src)
+    lo, hi = src.span(first, last)
+    i = _first_in_function(src, uses, lo, hi)
+    if i is None:
+        return None
+    t = src.code[uses[i]]
+    return _use(t, "macro", _leading_macros(src, "control")[("macro", t.text)],
+                "the range" if uses[i] >= lo else "the range's function, before the range,")
+
+
+def _do_macro(src, first, last):
+    """E2 (trap_source_problem, which gives the reason): the first _DoMacro (_CSource.do_macros) from the start of the
+    range's function to the range's end (_first_in_function), as a sentence; else None."""
+    i = _first_in_function(src, src.do_macro_names, *src.span(first, last))
+    if i is None:
+        return None
+    m = src.do_macros[i]
+    name = src.code[m.name]
+    return ("the do with no braces at line %d names %s, a macro of the file, in its body at line %d, so the reader "
+            "cannot tell where the do's body ends" % (src.code[m.do].line, name.text, name.line))
+
+
+def _run_problem(src, call, calls, first, last):
+    """D, then E4, E1, E2 and E3 (trap_source_problem) for the range first..last of the plain file src, as the sentence
+    "the range calls NAME at line L, and <reason>"; None when each holds.  call: the first call of the range that
+    passes B and C, which D and E4 name; calls: each call of the range that passes B, in the order of the file, which
+    E1, E2 and E3 judge, each rule for every call before the next rule, with their places in the code
+    (_CSource.places).  E1 judges each call in turn: first that no ( of the code is open at it (C4's test,
+    _CCall.opener, with C4's sentence), then that each { around it opens a compound statement (_CPlace.brace), then
+    that it starts its statement."""
+    def at(c):
+        return "the range calls %s at line %d, and " % (c.name.text, c.name.line)
+
+    why = _other_end(src, first, last) or _control_macro(src, first, last)
+    if why is not None:
+        return at(call) + why
+    for c in calls:
+        place = src.places[c.at]
+        if c.opener is not None:   # the paren rule: no call of the macro inside a ( the file shows
+            return at(c) + _INSIDE_PAREN % c.opener.line
+        if place.brace is not None:   # the brace rule: each { around the call opens a compound statement
+            return at(c) + "the call stands inside the { at line %d, which opens no compound statement" % (
+                place.brace.line)
+        if place.start is not None:
+            what, t = place.start
+            return at(c) + "the call does not start its statement: " + (
+                "no token stands before it" if what == "first"
+                else "the : before it at line %d ends no label" % t.line if what == "colon"
+                else "the token %s at line %d stands before it" % (t.text, t.line))
+    if (why := _do_macro(src, first, last)) is not None:
+        return at(calls[0]) + why
+    for c in calls:
+        if (dead := src.places[c.at].dead) is not None:
+            word, t = dead
+            return at(c) + "the call stands under the constant condition of the %s at line %d" % (word, t.line)
+    for c in calls:
+        if (t := src.places[c.at].jump) is not None:
+            return at(c) + ("the call stands after the %s at line %d, in a block that holds both, so the call may "
+                            "never run" % (t.text if t.text in _JUMPS else "call of " + t.text, t.line))
+    return None
+
+
+def _trap_problem(src, first, last):
+    """trap_source_problem of the read file src: A, then the calls of the range of names the file #defines, in the
+    order of the file.  In a file that #defines a C keyword (keyword_defined), a call that passes B (_not_bare_trap)
+    gets the keyword sentence as its B reason and is not judged by C.  When a call passes B and C (_call_problem), the
+    reason of D and E for the first such call (_run_problem), or None; else the C reason of the first call that passes
+    B; else, when no call passes B, the B reason of the first call; else, with no such call, that the range calls no
+    bare trap macro."""
+    if src.unreadable is not None:
+        return "the file cannot be read as plain C: %s" % src.unreadable
+    expansion = macro = None   # the C reason of the first call that passes B, and the B reason of the first call
+    bare, passed = [], None    # each call that passes B, and the first that passes C too
+    for call in src.calls(first, last):
+        name = call.name.text
+        if name not in src.defines:
+            continue
+        why = _bare_trap_reason(src, name)
+        if why is None and (k := src.keyword_defined) is not None:   # trap_source_problem's keyword rule
+            why = "the range calls %s, and the file #defines %s at line %d, a keyword, which the reader reads by its " \
+                  "spelling" % (name, k.defined_name.text, k.line)
+        if why is not None:
+            macro = macro or why
+            continue
+        bare.append(call)
+        if passed is None:
+            why = _call_problem(src, call, last)
+            if why is None:
+                passed = call
+            expansion = expansion or why
+    if passed is not None:
+        return _run_problem(src, passed, bare, first, last)
+    return expansion or macro or "the range calls no macro defined once as %s" % BARE_TRAP
+
+
+def trap_source_problem(text, first, last):
+    """None when the lines first..last (1-based, inclusive) of the C or C++ source text show the source part of the
+    evidence of live: code (docs/facts.md, "A check"), else one sentence that says why not.
+
+    The reader fails closed: it reads a plain source form only, with no macro expanded and no condition evaluated,
+    and refuses a file or a range that holds anything else.  The conditions, in the order they are checked; the first
+    that fails gives the sentence.
+
+    A, the file is plain C (_CSource), else "the file cannot be read as plain C: <construct> at line N".  The reader
+    is an allow-list: it takes the tokens of C11's translation phase 3 and no others (_C_TOKEN: blanks are spaces and
+    tabs, a line ends in a line feed, a name is of ASCII letters, digits and _), each only in the forms the rules
+    below leave, and refuses everything else.  This is the one list of those rules, each with its reason, in the
+    order they are checked (A6b, A6c, A6d and A6e after A6, A13 last); each has a predicate of its own:
+      A1  no byte-order mark, anywhere: gcc skips one at the very start of a file and reads one anywhere else as a
+          character of a name (C11's Annex D takes U+FEFF), so that U+FEFF and CHECK are one name to gcc (outside
+          comments and literals A6e would refuse one too, as an other token; A1 names it, anywhere);
+      A2  no carriage return that no line feed follows (a CR LF line end is one line end): gcc ends a line there,
+          in a // comment too, so what follows is code to gcc and the rest of the comment to the reader (for // x, a
+          lone carriage return and CHECK(x == 1); on one line, gcc -E -std=c11 and -std=gnu17 expand the call);
+      A3  no trigraph, anywhere (in a comment or a literal too): translation phase 1, before any other, replaces it
+          by its character only in a compiler's ISO mode, which the text does not show;
+      A4  no backslash that blanks (spaces, tabs, form feeds, vertical tabs) and the line end follow: gcc and clang
+          join the next line to it, as they join a backslash at the end of a line;
+      A5  no comment or literal that does not end: the reader stops at it, where gcc reads on (it reads a quote that
+          does not close as a character alone, with a warning, and the next line as tokens again);
+      A6  no raw string, of any prefix (one that does not end is A5's): C++ reverts a line splice inside one, and gcc
+          reads R"(...)" in a C file as one in its GNU modes but as the name R and a string in its ISO modes;
+      A6b no number that holds a ': C23 and C++14 read it as a digit separator, C17 and C++11 as the start of a
+          character literal;
+      A6c no // comment whose text holds /*: C90 has no // comments, so it reads // as two slashes and that /* as
+          the start of a block comment;
+      A6d an #include holds #include, then one plain header name, <...> or "..." of one or more letters, digits and
+          _ - . / with no // in it, and nothing else but blanks and comments after it (so no macro name as its
+          operand): a compiler reads a header name as one token, with no comment and no escape in it, so a
+          comment, a quote or a raw string the reader reads in it or after it can hide code (gcc reads #include
+          <x/*y> as the file x/*y, where the reader reads a comment, and #include <.//stddef.h> R"( as that file
+          and, in its GNU modes, a raw string that hides the lines below it, where the reader reads a // comment);
+          the reader's tokens of a plain header name lie inside it and end at its closing > or ", where the
+          compiler's one token ends, so after it the two read the same tokens; and a macro name as the operand
+          stands for another macro's text;
+      A6e outside comments and literals, only ASCII letters, digits and _, spaces, tabs, line ends (a carriage return
+          directly before a line feed included) and the punctuator characters [ ] ( ) { } . - + & * ~ ! / % < > =
+          ^ | ? : ; , #: gcc reads a character above U+007F as part of a name by C11's Annex D (U+00B7, U+200D and
+          the combining marks), a universal character name (\\u, \\U, and gcc 14's named \\N{...}) as that
+          character, and $ as part of a name, so a call the reader sees can be another macro's name to the
+          compiler; it reads a form feed or a vertical tab as a blank; and a backslash is a stray character to it
+          but at the end of a line, where phase 2 takes it (_spliced; A4, A10);
+      A7  no digraph (%: %:%: <: :> <% %>) outside comments and literals: the reader does not read it as the
+          punctuator it is (%:if opens a group);
+      A8  none of the names _Pragma, __has_include, __has_include_next and __has_embed anywhere outside comments and
+          literals, in code or in a directive (a #define's body included): _Pragma makes a pragma of a string
+          literal, in a macro too, and a pragma can end a macro (pop_macro) or do what else the reader does not
+          follow; the other three take a header name, which a compiler reads as one token, so a comment or a quote
+          the reader reads in it can hide code (gcc reads <a/*b> as one header name in __has_include /**/
+          (<a/*b>), and in HI(<a/*b>) under #define HI __has_include);
+      A10 no line splice but on the lines of a #define, the one place where the reader takes one: a splice makes one
+          logical line of two physical ones, so that a name, a comment or a literal runs on over a line the range's
+          physical lines count apart;
+      A11 only a string or character literal with no encoding prefix (L, u, U, u8), whose reading is the language's
+          and its mode's (u8'x' is one character constant in C23 and C++17, and before them the name u8 and 'x'),
+          and with no ASCII letter, digit or _ directly after it, which C++ reads with the literal as one
+          user-defined literal (C++11 [lex.pptoken]: "" _check(x) calls the macro _check, ""_check(x) does not);
+      A12 no directive but #define and #include, anywhere in the file: the null directive, a directive whose first
+          token is no name (a line marker, # 1 "a.c", among them), and #if, #ifdef, #ifndef, #elif, #elifdef,
+          #elifndef, #else, #endif, #undef, #pragma, #line, #error, #warning, #embed, #include_next, #import,
+          #assert and every other directive are refused, since the reader follows only those two and evaluates no
+          condition, and any other can do what it does not follow: a conditional directive makes code depend on a
+          condition, and its branches count their parentheses otherwise than any build; #undef ends a macro; a
+          #pragma can end one too (pop_macro), or do what else the reader does not follow; #line and a line marker
+          give the code after them other lines than the file's; #embed reads a file into the text, and
+          #include_next and #import read one by rules of their own; and #assert makes a predicate that #if tests
+          (B and C rely on a file with no conditional directive and no #undef);
+      A13 no ## at the start or the end of a #define's replacement list, which has no operand on that side (gcc refuses
+          it in a #define it reads), and none that begins a paste chain there (x ## y ## z begins at its first ##) whose
+          left operand is a parameter (__VA_ARGS__ and a __VA_OPT__ group too), which can be anything or nothing (gcc
+          builds _Pragma and __has_include from CAT(_Pra, gma) and CAT(__has_, include) under #define CAT(a, b) a ## b),
+          or a name that is a prefix of one of _SPELLED_NAMES (_Pragma, __has_include, __has_include_next and
+          __has_embed, A8's; the names of BARE_TRAP's body; the names D, E3 and E4 read by their spelling, which their
+          entries below list, with __noreturn__, __attribute and __declspec, which E3 reads (_no_return_functions); and
+          defined, for the reason _SPELLED_NAMES gives), of a name the file #defines, or of a name that a ( follows in
+          the code, also with a line end, a comment or a directive between them, or inside one directive (a function the
+          file defines, declares or calls, whose name D, E3 and E4 read: #define BOOM bo ## om() calls boom, whose body
+          may abort): a pasted name's spelling begins with that operand's, and a rule that reads a name by its spelling
+          (A8, B6, D, E3, E4, the calls a range makes) does not see a pasted one (under #define BAIL re ## turn, BAIL;
+          is a return that E4 would not see); and none whose left operand is a punctuator that can begin a longer one
+          (all but ( ) [ ] { } ; , ~ ?), which ## can join into a punctuator the reader reads otherwise (& ## & makes
+          &&, which E4 reads; < ## % makes the digraph <%, which is {, and : ## > makes :>, which is ], so a #define's
+          braces would not balance as the reader counts them); and none whose left operand is a number, which ## can
+          join with a name into another number (under #define Z() 0 ## x0, if (Z()) holds the constant 0x0, which E2
+          reads, where E2 sees a name it does not judge); and none whose left operand is a literal prefix, L, u, U or
+          u8, or R or one of these with R after it, and no ## whose right operand is a string or character literal,
+          which ## can join with a prefix into a literal that A11 or A6 refuses written out (L ## 'a' makes L'a', u8 ##
+          "a" makes u8"a", and R ## x makes a raw string under gnu17 with "(a)" for x); a punctuator that begins no
+          longer one or a literal as the left operand pastes no such token, and a name that is no such prefix cannot
+          paste one of them.
+    The plain text is read as translation phases 2 and 3 read it: a splice joins the next line, each character
+    keeping its physical line; a comment is a space; a string or character literal (with its escapes) is one token,
+    which never matches a name.  A directive is a logical line whose first token is #.  The reader reads the text as
+    C: for live: code, check_trap_checks gives it only a .c file, which the build compiles as C, and refuses a source
+    copy of any other name unread.
+
+    Then each call in the range of a name the file #defines (a token outside directives that names it, on a line of
+    the range, whose next token outside directives is (), in the order of the file, is judged: B (_not_bare_trap), the
+    name is a bare trap macro (defined exactly once, as a function-like macro with one parameter and BARE_TRAP's body
+    token for token, the parameter none of the body's other names, in a file that #defines none of them, since such a
+    #define changes what that body expands to wherever it stands), and the file #defines no C keyword (_trap_problem:
+    the reader reads each keyword by its spelling, as it reads else in if (c) x; else CHECK(b); under #define else
+    struct S, and calls_bare_trap does not ask it, since a #define of a keyword that B6 does not name changes nothing
+    of what the macro does);
+    then, for a call whose name passes B, C (_call_problem), the preprocessor expands the call as that macro in every
+    build (below its #define, no directive between the #define and the range's end but a #define of another name, no
+    directive between its name and its (, at parenthesis depth 0 in every build, in a file whose directives each balance
+    their ( and ) and their { and }, and so does its code).  When no call passes B and C, the sentence is the C reason
+    of the first call whose name passes B (so DBG(CHECK(x)) is refused for where CHECK's call stands, whatever DBG is);
+    when no call's name passes B, the B reason of the first call; with no such call, that the range calls no bare trap
+    macro.  A name with no #define in the file (a function, or a macro of a header the file includes) is not followed.
+
+    When a call passes B and C, the range must also pass D and E (_run_problem), which read the code tokens (those of
+    the lines that are no directive, comments left out), in this order: D, then E4, E1, E2 and E3.  D reads the
+    range's tokens; E4 reads them and those of the range's function before it, and comes before E1 so that its
+    sentence names the macro, not the token before the call.  Each reason is "the range calls NAME at line L, and
+    <reason>": for D and E4, L is the line of the first call that passes B and C; E1, E2 and E3 judge every call of
+    the range whose name passes B, C or not, in the order of the file, each rule for every call before the next rule,
+    and L is the line of the call that fails (E2's do rule, _do_macro, judges the range, not one call: L is the line of
+    the first call that passes B).  The reason they share: the binary part accepts the range when any conditional branch
+    whose row names one of its lines reaches a trap.  So the range may give the binary no branch to a trap but the
+    macro's, and each call of the macro in it must have a branch of its own: a call that cannot run, or that another
+    macro can make conditional, has none.  The rules are a fixed list: they refuse the forms they name, and they do not
+    prove that each call can run.  They read the file alone, each fails closed, and anything outside them is the facts
+    review's (docs/facts.md, "A check"): any other way the range can end the process (a trap through a header's macro or
+    function, raise, exit) or keep a call from running: a jump under a condition that always holds, or a jump that is a
+    do's body, as in if (1) return; CHECK(b);, while (1) return 1; CHECK(b); and do return 1; while (0); CHECK(b);,
+    whose jump E3 does not count as the body of a head; a loop that never ends (for (;;) ; CHECK(b);); an inner block or
+    a switch whose every path jumps ({ return; } CHECK(b);); a label that no goto names (return; L: CHECK(b);); a call
+    before the first label of a switch body; and a jump inside a statement expression (y = ({ return 0; 1; });
+    CHECK(b);).  Anything a macro of a header or of the compile command supplies (any brace or parenthesis, whether it
+    pairs with a macro's or with the file's, a jump such as return or break, a label, or a redefined C keyword), and a
+    call of a function that does not return but that E3 does not read as declared so (one that loops forever), is the
+    facts review's.  A condition that the compiler folds to false and the reader cannot see (a const variable, an enum
+    constant, sizeof, x && 0) is left to the binary part and to the facts review.  A call that the compiler removes
+    because its condition is always true can never fail, so it makes no false claim.
+      D   the range ends the process only through that macro (_other_end): it holds no name of _TRAP_BUILTINS
+          (__builtin_trap, __builtin_debugtrap, __builtin_verbose_trap), no call of abort, __builtin_abort or assert
+          (the name, and ( as the next code token), no name of a macro the file #defines, other than a bare trap
+          macro, whose replacement leads to one of those names (with or without a ( after the name), and no call of
+          a function the file defines whose body leads to one, through the file's other #defines and functions too
+          (_leading_macros, "ends"; a call of a bare trap macro is never another way, in the range or in a body or
+          replacement list it reads).  Another trap on the range's lines gives the binary a branch to a trap that is not
+          the check's (the CI/CD lane's if (x == 2) __builtin_trap(); beside a call of CHECK).  D reads one call form,
+          name (, and one definition form of a function of the file, <specifiers> name ( ... ) {; a K&R definition, a
+          parenthesised declarator (void (die)(void) { abort(); }), a definition of a function that returns a function
+          pointer, a definition whose name or whole text a macro makes (void NAME(void) { under #define NAME die), a
+          function defined inside another (GNU C's nested functions; D reads the definitions at the file's scope), and a
+          parenthesised callee ((abort)();) are the facts review's.  The sentence names the first such token in the
+          order of the file;
+      E1  each call stands inside no ( that the file shows, in a compound statement, and starts its statement
+          (_statements).  First, no ( of the code tokens is open at it, counted from the start of the file (C4's
+          test, _CCall.opener, for every call, with C4's sentence "the call stands inside the parenthesis that opens at
+          line N, so it may be an argument of another macro").  The macro's replacement is a statement, so a call of
+          it can stand in an expression only inside a GNU statement expression ({ ... }), where a &&, || or ?: around
+          it, or another macro, can keep it from running: each such call is refused.  Second, each { around it, at any
+          depth, opens a compound statement: a function's body (a { at the file's scope after a )) or a block that
+          starts a statement (after ;, {, }, a label's or a case's :, else, do, or the ) of an if's, a while's, a
+          for's or a switch's head); else "the call stands inside the { at line N, which opens no compound
+          statement", naming the innermost such {.  Any other { (an initializer's, a compound literal's, a statement
+          expression's, a struct body's) can stand in an expression whose ( a macro of a header opens (LP { ... } RP
+          under #define LP ( there) or in a clang block ^{ ... }(), and each block inside it keeps it.  Third, the
+          code token before its name is ;, {, }, else, do, a : that ends a label, or the ) that ends the head of an
+          if, while or for.  A label is a name and a :, or a case, its expression and the first : after it outside
+          its ( that no ? pairs with, at the start of a statement in a block that opens a compound statement, and the
+          name is no keyword but default and no macro of the file, which can stand for any tokens (the : of ?:, a
+          bit-field's int : 3 in a struct body, a designator's { y: 1 } and EN : int { A }; under #define EN enum E
+          are none).  Any other token can make the call part of another statement, or the body of a macro
+          the reader does not follow (NEVER CHECK(b); with NEVER from a header);
+      E2  no call stands under a constant condition that keeps it from running (_kills), at any depth below it
+          (directly, through another head, an else, a label or a do, or inside blocks): as the body of an if or its
+          else, a while, a for (its condition is the part between its two ;) or a switch.  An else pairs with the last
+          if of its block that no else pairs yet, and the while of a do ends the do's body (a while after the ; or the }
+          that ends it; a do whose body is not a { } block and names a macro of the file other than a bare trap macro,
+          in the range or its function's lines before it, is refused, since the reader does not expand the macro and
+          cannot tell where the body ends: _do_macro), so an else after a do statement pairs with the if that owns the
+          do (if (1) do if (c) g = 1; while (a); else CHECK(b); is refused).  A condition is constant when its tokens
+          are only numbers, character and string literals, punctuators, names of object-like macros the file #defines,
+          and calls of a function-like macro that the file #defines once whose replacement list holds only such tokens
+          and no parameter (_constant_macros; its arguments are left out, so if (F(b)) under #define F(x) 0 is
+          constant). For an if, a while and a for, one integer literal, alone or as the one token of an object-like
+          macro of the file, decides by its value: 0 stops the body, and another value stops an else; an empty
+          condition, as in for (;;), is not 0 (C11 6.8.5.3); and any other constant condition (!"a", 1 + 1 == 3, 'a',
+          F(1)) stops each branch.  A switch's body stops under any constant condition.  A do's condition is not judged:
+          its body runs at least once, so its condition cannot keep a call in it from running.  A condition that holds
+          any other name (a function-like macro whose replacement holds its parameter or another name among them) is not
+          judged.  The sentence says "constant condition";
+      E3  no call follows, in its block or in a block around it, a jump that leaves that block: a return, goto, break
+          or continue, or a call of exit, _exit, _Exit, quick_exit, longjmp, siglongjmp, __builtin_unreachable or a
+          function the file declares no-return (_no_return_functions: _Noreturn, noreturn, __noreturn__, [[noreturn]],
+          an attribute such as __attribute__((noreturn)), or a macro of the file that leads to one), that is not the
+          body of an if, else, while, for or do (a jump the reader cannot place counts), with no label (as E1 reads
+          one; a case, a default or a named label, whether or not a goto names it) between the jump and the call: E3
+          stops at any label.  A jump inside an inner block leaves only that block.  A call after such a jump may never
+          run.  E3 reads one declaration form, <specifiers> name ( ... ), with the mark in the specifiers, in [[ ]]
+          before it or in an attribute in the specifiers or after its ) (_no_return_functions), and one call form,
+          name (.  Every other declaration form (a parenthesised declarator, a function type from a typedef or typeof,
+          an attribute after the name, a declared name from a macro, a struct body in the specifiers, a pointer declared
+          noreturn, a mark that reaches the declaration only through an argument of a function-like macro, as
+          ATTR(noreturn) void die(void); under #define ATTR(x) __attribute__((x)), and a bare noreturn of stdnoreturn.h
+          or a bare __noreturn__ in a block) and every other call form (a parenthesised callee, a call built in a macro
+          argument) is the facts review's;
+      E4  the range, and the range's function before it (from the { of the block at the file's scope that holds the
+          range's first code token, _CSource.tops), names no macro the file #defines, other than a bare trap macro,
+          whose replacement leads to if, else, while, for, do, switch, return, goto, break, continue, ?, && or ||, or
+          to the name of a function that does not return (exit, _exit, _Exit, quick_exit, longjmp, siglongjmp,
+          __builtin_unreachable or a function the file declares no-return, as E3 names them), through the file's other
+          #defines too (_leading_macros, "control"; never through a bare trap macro), outside the arguments of a call
+          of a bare trap macro (_control_uses).  Such a macro can make a call conditional, or end its block (WHEN(b)
+          CHECK(b); under #define WHEN(c) if (c), DIE; CHECK(b); under #define DIE exit(1), and BAIL; on the line above
+          the range under #define BAIL return 0).  The sentence says "the range's function, before the range," for a
+          use above the range.
+    None when the range passes D and E."""
+    return _trap_problem(_CSource(text), first, last)
+
+
+def calls_bare_trap(text, first, last):
+    """Whether one of the lines first..last (1-based, inclusive) of the C or C++ source text calls a bare trap macro
+    in some build: the file is plain C, as trap_source_problem's allow-list, A1-A13, takes it, and a call on them has
+    B, C1 and C3 (_bare_trap_call; C1 only where no #include stands above the call), whatever else holds (C2, C4, D,
+    E).  False in a file that is not plain.  It reads a file of any name: the .c rule is check_trap_checks' for live:
+    code alone."""
+    return _bare_trap_call(_CSource(text), first, last) is not None
+
+
+def check_trap_checks(tree, unread, projects=None):
+    """schema: a trap check's live says what its source copy shows (docs/facts.md, "A check").
+
+    live: code says that the check prints no text before its trap and was found in the binary by its code, so the
+    file its where names must show the source part of that evidence, as far as a program can read it, and the reader
+    fails closed, in this order: the file is a .c file, which the build compiles as C (a .C, .cc, .cpp or .h file, or
+    any other, is refused unread: "<file> is not a .c file"); then the file and the range pass trap_source_problem's
+    A to E.  A copy that cannot be read whole (not a regular file, or over its cap) shows none of it.  live: true
+    says that the check's text was found in the binary's bytes, so its range may not call a bare trap macro in a plain
+    file, which prints none (calls_bare_trap), in a file of any name.
+
+    rules.py reports a code check with another stops_with, a where whose range names no line (facts.where_range
+    refuses it) or that names no source file, and a source file that is missing, so they are left alone here, as is a
+    file that a sparse checkout leaves out (unread, left_out); but the .c rule needs no read, so it judges a listed
+    source file that is missing or left out too.  Only the fuzz targets of projects are judged (None: every
+    project)."""
+    out = []
+    needs = "checks[%d]: live: code needs a trap macro in its source copy (docs/facts.md, \"A check\"): %s"
+    for h in _harnesses_of(tree, projects):
+        read = {}   # {source copy: its _CSource, or None when it cannot be read whole}
+        where = os.path.join(h.dir, "harness.yaml")
+        for i, c in enumerate(h.data["checks"]):
+            live = c["live"]
+            if c["stops_with"] != "trap" or (live is not True and live != "code"):
+                continue
+            try:
+                f, first, last = facts.where_range(c["where"])
+            except ValueError:
+                continue
+            rel = os.path.join(h.dir, f)
+            if f not in h.data["source"]["files"]:
+                continue
+            if live == "code" and not f.endswith(".c"):
+                out.append(Finding("schema", where, needs % (
+                    i, "%s is not a .c file, and only a file the build compiles as C is read" % f)))
+                continue
+            if rel in unread or not os.path.isfile(tree.path(rel)):
+                continue
+            if rel not in read:
+                text = _text(tree.root, rel)
+                read[rel] = None if text is None else _CSource(text)
+            src = read[rel]
+            if live == "code":
+                problem = ("its source copy could not be read whole" if src is None
+                           else _trap_problem(src, first, last))
+                if problem is not None:
+                    out.append(Finding("schema", where, needs % (i, problem)))
+                continue
+            name = None if src is None else _bare_trap_call(src, first, last)
+            if name is not None:
+                out.append(Finding("schema", where, "checks[%d]: live: true, but the range calls %s, a macro defined "
+                                   "as %s, which prints no text: record live: code with its evidence, or unknown"
+                                   % (i, name, BARE_TRAP)))
+    return out
+
+
 # --------------------------------------------------------------- exceptions
 
 EXCEPTIONS = "tools/oft/lint-exceptions.yaml"
@@ -7159,18 +8893,24 @@ def base_pending_entries(root):
     return _pending_of(_base_exceptions(root))
 
 
+# What _base_entries gives check_provenance_paths of the base: listed, the (path, line) of each entry of rule
+# provenance-path of the base's tools/oft/lint-exceptions.yaml, in the file's order (a dict used as an ordered set), and
+# root, the checkout of the base commit that --pending-base names, whose HEAD gives the base's copy of a proof file.
+ProvenanceBase = collections.namedtuple("ProvenanceBase", "listed root")
+
+
 def _base_entries(changed, pending_base):
     """The base commit's tools/oft/lint-exceptions.yaml in the checkout pending_base (_base_exceptions), read once, for
     a run that judges a change (changed) and names that checkout: (its licence-pending entries, {unit: entry}, for
-    apply_pending; the (path, line) of each of its entries of rule provenance-path, as a set, for
-    check_provenance_paths).  (None, None) for any other run.  Each is empty when that file cannot be read there, so
-    every entry counts as new."""
+    apply_pending; the ProvenanceBase of its entries of rule provenance-path and pending_base, for
+    check_provenance_paths).  (None, None) for any other run.  The entries are none when that file cannot be read
+    there, so every entry counts as new."""
     if changed is None or not pending_base:
         return None, None
     listed = _base_exceptions(pending_base)
-    return _pending_of(listed), {(e.get("path"), e.get("line")) for e in listed
-                                 if isinstance(e, dict) and e.get("rule") == PROVENANCE_RULE
-                                 and isinstance(e.get("path"), str) and isinstance(e.get("line"), str)}
+    return _pending_of(listed), ProvenanceBase(dict.fromkeys(
+        (e["path"], e["line"]) for e in listed if isinstance(e, dict) and e.get("rule") == PROVENANCE_RULE
+        and isinstance(e.get("path"), str) and isinstance(e.get("line"), str)), pending_base)
 
 
 def apply_pending(found, entries, scope=None, today=None, pending=None, base=None, present=None, changed=None,
@@ -8618,7 +10358,7 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         add(None, check_tree_paths(tree, files, unread))
     if per_project:
         by_project(check_proof_folders(tree, sel))
-        by_project(check_symbols(tree, mine, sel))
+        by_project(check_binary_facts(tree, mine, sel))
         by_project(check_deviation(tree, sel))
         by_project(check_instances(tree, sel))
         by_project(check_disclosure(tree, sel))
@@ -8629,6 +10369,7 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         add(None, check_port_none(tree))
     if per_project:
         by_project(check_free_text(tree, sel))
+        by_project(check_trap_checks(tree, mine_unread, sel))
     if cross_part:
         add(None, check_fork_build(tree, release))
     third_party, table_found = load_third_party(root)
@@ -8666,9 +10407,9 @@ def _run(root, changed, pr_kind, base, skeleton, release, changed_only, jobs, pu
         add(None, check_held(root, tree, changed, unread, since, scope, changed_only, jobs))
     if given is None:
         today = utc_today() if today is None else today
-        # the base's lint-exceptions.yaml, read once (_base_entries): its licence-pending entries, and the (path, line)
-        # of its entries of rule provenance-path, for the cross part's provenance-path; each None where the run has no
-        # base
+        # the base's lint-exceptions.yaml, read once (_base_entries): its licence-pending entries, and the
+        # ProvenanceBase of its entries of rule provenance-path and the base's checkout, for the cross part's
+        # provenance-path; each None where the run has no base
         base_entries, base_provenance = _base_entries(changed, pending_base)
         canonical = canonical_paths(scope, unread)
         unread_units = {layout.unit_of(rel) for rel in unread} - {None}

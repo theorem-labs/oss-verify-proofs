@@ -30,6 +30,7 @@ from oft.tests.helpers import (COLLECT_STEP, FIXTURE, FIXTURE_RECIPE, INTERNAL, 
                                build_record, edit, errors, fork_build, git_repo, later_release, older_shape,
                                own_recipe, port_built, recipe_built_zlib, recipe_file, recipe_only_rebuild, recount,
                                rename_namespace, rules_of, tree)
+from oft.tests.test_binary_code import ASAN_ROW, ROWS, fact
 from oft.tests.test_classifier_images import with_images
 from oft.tests.test_deviation import NO_TLS, PIN, write_release
 from oft.tests.test_facts_review_gate import evaluate
@@ -659,13 +660,16 @@ class QueueCheckedPush(unittest.TestCase):
         private_ids and the gateway model's job (gateway_model, which this repository's pr.yml alone has) run on
         no pull request, whatever the hold: in a merge queue group alone."""
         # the route jobs and the gateway model's job, which the public repository's pr.yml (the cut of this one) does
-        # not have
+        # not have; nor has it the gateway scripts' job, which the internal tree, marked by tools/publish/withheld.yaml
+        # (the cut removes tools/publish/), must have
         route = {n for n in ("check_route", "check_route_restarts") if n in self.jobs}
         gateway = {GATEWAY_MODEL_JOB} & self.jobs.keys()
+        internal = os.path.isfile(os.path.join(REPO, "tools", "publish", "withheld.yaml"))
         draft = {"lint", "tests", "whole_tree_lint", "enroll_publish_tests", "check", "fetch-drafts", "draft_ids",
                  "controls", "stream_tools", "stream_outside_tests", "stream_alone_tests", "stream_whole_tree_tests",
                  "search_rows_rocq", "rekey", "cluster_tests", "made_from", "public_rows", "private_ids", "archive-drafts",
-                 "archive_check", "archive_check_base", "outside_inputs", "gateway_scripts", "unread_tables"} | route
+                 "archive_check", "archive_check_base", "outside_inputs", "unread_tables"} | route | (
+                     {"gateway_scripts"} if internal else set())
         for hold, made_from, held in (("label", "true", {"check", "fetch-drafts", "draft_ids"} | route),
                                       ("draft", "true", draft),
                                       ("none", "false", set()),
@@ -699,8 +703,8 @@ class QueueCheckedPush(unittest.TestCase):
     def test_the_public_repository_runs_no_ratchet(self):
         """dev/stream/ is internal (a release cuts it out), so on theorem-labs/oss-verify-proofs each job of
         INTERNAL_ONLY is skipped on every event. corpus_rows is skipped there too: its condition has the top-level
-        conjunct on this repository's id, because it holds an identity token (TriggerTest of test_review.py). Every
-        other job runs as it does here."""
+        conjunct on this repository's id, because it holds an identity token (TriggerTest of
+        test_workflow_verdicts.py). Every other job runs as it does here."""
         skipped = self.INTERNAL_ONLY + ("corpus_rows",)
         for event, checked in (("pull_request", ""), ("merge_group", ""), ("push", "false"), ("push", "")):
             with self.subTest(event=event, checked=checked):
@@ -1389,11 +1393,13 @@ class ScheduledProofCheck(unittest.TestCase):
 
     def workflows(self):
         """Each workflow of .github/workflows by its name, each step that runs a script of .github/scripts/pr/ given
-        that script's text (helpers.with_scripts)."""
+        that script's text (helpers.with_scripts). A workflow is a .yml or .yaml file there, which GitHub runs;
+        review.md is the source that gh-aw compiles to review.lock.yml."""
         d = os.path.join(REPO, ".github", "workflows")
         if not os.path.isdir(d):
             self.skipTest("no .github/workflows beside tools/oft")
-        return {name: helpers.with_scripts(yamlio.load_file(os.path.join(d, name))) for name in sorted(os.listdir(d))}
+        return {name: helpers.with_scripts(yamlio.load_file(os.path.join(d, name))) for name in sorted(os.listdir(d))
+                if name.endswith((".yml", ".yaml"))}
 
     def test_only_weekly_checks_proofs_on_a_schedule(self):
         """A workflow checks proofs when a step of it runs check-units.sh, or when a job of it calls (`uses:`) a
@@ -1521,7 +1527,7 @@ class NoDuneCache(unittest.TestCase):
         d = os.path.join(REPO, ".github", "workflows")
         if not os.path.isdir(d):
             self.skipTest("no .github/workflows beside tools/oft")
-        for name in sorted(os.listdir(d)):
+        for name in sorted(n for n in os.listdir(d) if n.endswith((".yml", ".yaml"))):
             for job_name, job in yamlio.load_file(os.path.join(d, name))["jobs"].items():
                 for s in job.get("steps", []):
                     if s.get("uses", "").startswith("actions/cache"):
@@ -1532,7 +1538,7 @@ class NoDuneCache(unittest.TestCase):
         d = os.path.join(REPO, ".github", "workflows")
         if not os.path.isdir(d):
             self.skipTest("no .github/workflows beside tools/oft")
-        for name in sorted(os.listdir(d)):
+        for name in sorted(n for n in os.listdir(d) if n.endswith((".yml", ".yaml"))):
             for job_name, job in yamlio.load_file(os.path.join(d, name))["jobs"].items():
                 for s in job.get("steps", []):
                     with self.subTest(workflow=name, job=job_name, step=s.get("name", s.get("uses"))):
@@ -1647,6 +1653,10 @@ class Paths(unittest.TestCase):
                            ("projects/zlib/checksum_fuzzer/Symbols.v", "gen")):
             self.assertEqual([c for c, _, _ in paths.classify(rel)], [owner], rel)
         self.assertEqual(paths.classify("projects/zlib/Symbols.v/harness.yaml"), [])
+
+    def test_the_row_of_the_line_fact(self):
+        """A build's line fact, which the tool check of live: code reads (binary_code.py), is a fact."""
+        self.assertEqual([c for c, _, _ in paths.classify("projects/zlib/checksum_fuzzer/lines/plain.tsv")], ["facts"])
 
     def test_the_witness_record_beside_a_proof(self):
         """OSSV-360: the land of a proof writes, beside its Proof.v, the record of which term discharged
@@ -1862,6 +1872,45 @@ class Paths(unittest.TestCase):
         with tree() as t:
             t.write(".gitattributes", "* text=auto eol=lf\n")
             self.assertEqual([str(f) for f in t.lint() if ".gitattributes" in str(f)], [])
+
+    def test_a_gitattributes_a_sparse_checkout_leaves_out(self):
+        """pr.yml's pull-request lint checks the tree out without the proof libraries, as the lint job's sparse
+        patterns do.  A .gitattributes in a proof library is then not on disk: the rule judges it by its path, in the
+        whole tree and as a changed file, as it judges one that is on disk."""
+        rel = "projects/zlib/checksum_fuzzer/proofs/lib/.gitattributes"
+        want = "paths %s: a .gitattributes below the top of the tree, which changes how the files under it are " \
+               "checked out" % rel
+        with tree() as t:
+            git_repo(t.root)
+            t.write(rel, "*.v working-tree-encoding=UTF-16LE\n")
+            helpers.git_commit(t.root, "a .gitattributes in a proof library")
+            helpers.git(t.root, "sparse-checkout", "set", "--no-cone", "/*", "!/proofs/*/*/lib/*",
+                        "!/projects/*/*/proofs/lib/*")
+            self.assertFalse(os.path.lexists(t.path(rel)))
+            self.assertIn(rel, lint.left_out(t.root))
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertIn(want, [str(f) for f in t.lint()])
+                self.assertIn(want, [str(f) for f in t.lint(changed=[rel], pr_kind="contributor")])
+
+    def test_a_gitattributes_in_another_case(self):
+        """A case-insensitive file system (macOS, Windows, where docs/adding-a-proof.md has contributors run `./oft
+        lint`) opens `.GitAttributes` when git asks for `.gitattributes`, so a checkout there takes its lines.  Below
+        the top of the tree, any case of the name is a .gitattributes below the top; at the top, a case other than
+        `.gitattributes` is a finding too, since the rules of the top file read only that name.  APFS, the macOS
+        default, folds case as Unicode's case folding does, where `ſ` (U+017F) is `s`, which str.lower does not: so
+        `.gitattributeſ` is a case of the name too."""
+        below = "a .gitattributes below the top of the tree, which changes how the files under it are checked out"
+        top = "a .gitattributes in another case, which a case-insensitive checkout (macOS, Windows) reads as the top one"
+        for rel, kind, msg in (
+                ("projects/zlib/checksum_fuzzer/proofs/provenance/recipe/.GitAttributes", "contributor", below),
+                ("tools/oft/.GITATTRIBUTES", "maintainer", below),
+                ("tools/oft/.gitattribute\u017f", "maintainer", below),
+                (".GitAttributes", "maintainer", top)):
+            with self.subTest(rel=rel), tree() as t:
+                t.write(rel, "*.txt working-tree-encoding=UTF-16LE\n")
+                want = "paths %s: %s" % (rel, msg)
+                self.assertIn(want, [str(f) for f in t.lint()])
+                self.assertIn(want, [str(f) for f in t.lint(changed=[rel], pr_kind=kind)])
 
     def test_a_non_release_change_to_facts(self):
         with tree() as t:
@@ -2389,6 +2438,18 @@ class Schemas(unittest.TestCase):
                        {"exit_reaches_guard": "maybe"}, {"exit_reaches_guard": "true"}):
             with self.subTest(change=change):
                 self.assertNotEqual(schema_findings(**change), [])
+
+    def test_live_code_goes_only_with_a_trap(self):
+        """live: code says a trap check that prints no text was found by its code (docs/facts.md, "A check"), so a
+        check that stops another way cannot carry it."""
+        rel = "projects/zlib/checksum_fuzzer/harness.yaml"
+        with tree() as t:
+            y = t.yaml(rel)
+            self.assertEqual(y["checks"][0]["stops_with"], "assert")
+            y["checks"][0]["live"] = "code"
+            t.put_yaml(rel, y)
+            found = [(f.where, f.msg) for f in t.lint() if f.rule == "schema"]
+        self.assertEqual(found, [(rel, "checks[0]: live: code goes with stops_with: trap, and only there")])
 
     def test_a_second_pin_of_the_images_is_refused(self):
         # release.yaml's images: is the one place an image is pinned; toolchain/toolchain.lock repeated it until it was
@@ -4403,6 +4464,29 @@ class PrivateData(unittest.TestCase):
         text = (self.symtab('(SNode SLeaf "mbrlen" 0x1 SLeaf)')
                 + 'Definition x := (SNode SLeaf "%s" 0x10 SLeaf).\n' % self.HOST)
         self.assertEqual([f.msg for f in self.check(text, self.SYMTAB)], ["a private host name"])
+
+    # A line of the review's compiled gh-aw workflow, with %s where gh-aw writes its Docker host option
+    GH_AW_LINE = ("          export MCP_GATEWAY_DOCKER_COMMAND='docker run -i --rm --network bridge --name awmg-mcpg %s "
+                  "--user 1001'\n")
+
+    def test_gh_aws_docker_host_is_admitted_in_its_lock_file_alone(self):
+        """gh-aw writes `--add-host`, Docker's name for the host machine and `:host-gateway` into the review's
+        compiled workflow, .github/workflows/review.lock.yml: that text there gives no finding.  The same line in
+        another workflow names a host, and so, in the lock file, does another private host name in that text, the
+        name with other text around it, and the name encoded (a character reference or `%`), which only a decoded
+        reading of the line shows.  Each text is written in parts, as the host names of this file are: this file's
+        own lint reads it."""
+        lock = ".github/workflows/review.lock.yml"
+        line = self.GH_AW_LINE % ("--add-host host.docker" + ".internal:host-gateway")
+        self.assertEqual([str(f) for f in self.check(line, lock)], [])
+        self.assertEqual([f.msg for f in self.check(line, ".github/workflows/other.yml")], ["a private host name"])
+        for text in ("--add-host x" + ".internal:host-gateway", "--add-host host.docker" + ".internal",
+                     "host.docker" + ".internal:host-gateway", "--add-host=host.docker" + ".internal:host-gateway",
+                     "--add-host HOST.DOCKER" + ".INTERNAL:host-gateway",
+                     "--add-host host.docker&#" + "46;internal:host-gateway",
+                     "--add-host host.docker%" + "2Einternal:host-gateway"):
+            with self.subTest(text=text):
+                self.assertEqual([f.msg for f in self.check(self.GH_AW_LINE % text, lock)], ["a private host name"])
 
     def test_a_private_key(self):
         self.assertEqual(len(self.check("-----BEGIN RSA " + "PRIVATE KEY-----\n")), 1)
@@ -6533,8 +6617,18 @@ class Proofs(unittest.TestCase):
                 ]
                 self.assertEqual(missed, [], "variants not refused")
 
-    @unittest.skipUnless(shutil.which("coqc"), "coqc is not installed: the variants' compile check did not run")
     def test_module_type_token_boundary_variants_compile(self):
+        """coqc compiles every variant.  Where coqc is not installed, or an OSS Verify issue pod refuses it, the case
+        skips with the reason; with OSSV_ROCQ_REQUIRED set, as in the checker image's CI step
+        (.github/workflows/search-rows-rocq.yml), it fails instead."""
+        if shutil.which("coqc"):
+            why = helpers.rocq_refused("coqc")
+        else:
+            why = "coqc is not installed: the variants' compile check did not run"
+        if why:
+            if os.environ.get("OSSV_ROCQ_REQUIRED"):
+                self.fail("OSSV_ROCQ_REQUIRED is set and " + why)
+            self.skipTest(why)
         for shape, bodies in self.module_type_variants():
             with self.subTest(shape=shape), tempfile.TemporaryDirectory() as d:
                 path = os.path.join(d, "Variants.v")
@@ -10333,6 +10427,1878 @@ class ExitChecks(unittest.TestCase):
             self.assertTrue(any("binds_checks is True, but the checks give False" in f.msg for f in t.lint()))
 
 
+class TrapChecks(unittest.TestCase):
+    """A trap check's live says what its source copy shows (docs/facts.md, "A check").  live: code needs the source
+    part of its evidence, as far as a program reads it (lint.trap_source_problem), and the reader fails closed: the
+    file is a .c file of plain C, which the reader takes from an allow-list (A), whose only directives are #define and
+    #include (A12); the range calls a macro the file defines once as `do { if (!(c)) __builtin_trap(); } while (0)`
+    (B); the preprocessor expands that call as the macro in every build (C); the range ends the process only through
+    that macro (D); and each call of the macro in the range is a statement of its own that can run (E).  live: true
+    says that the check's text was found in the binary, so a range that calls such a macro, which prints none, cannot
+    carry it (lint.calls_bare_trap)."""
+
+    BARE = "do { if (!(c)) __builtin_trap(); } while (0)"
+    GOOD = "#define CHECK(c) " + BARE
+    PRINTING = '#define CHECK(c) do { if (!(c)) { puts("f"); __builtin_trap(); } } while (0)'
+    NO_CALL = "the range calls no macro defined once as " + BARE
+    NEEDS = 'checks[0]: live: code needs a trap macro in its source copy (docs/facts.md, "A check"): '
+    UNREAD = "the file cannot be read as plain C: "
+    DIRECTIVE = "the #%s directive at line %d, which the reader does not read"
+    NAME = "the name %s at line %d"
+    DEFINED_TWICE = "the range calls CHECK, and CHECK is defined 2 times"
+    OPERAND = ('the #include at line %d, whose operand is not one plain header name (<...> or "..." of letters, digits '
+               "and _ - . /, with no //)")
+    AFTER_HEADER = "the #include at line %d, which holds %s after its header name"
+    RAW = "a raw string at line %d, which a compiler reads as one or not, by the language and its mode"
+    LINE_COMMENT = "a // comment that holds /* at line %d, which C90 reads as the start of a block comment"
+    INSIDE = ("the range calls CHECK at line %d, and the call stands inside the parenthesis that opens at line %d, so "
+              "it may be an argument of another macro")
+    PREFIX = ("the string or character literal at line %d has the encoding prefix %s: the reader takes only a literal "
+              "with no prefix")
+    SUFFIX = ("the string or character literal at line %d is followed directly by %r, which C++ reads as the suffix of "
+              "one user-defined literal")
+    LIVE_TRUE = ("checks[0]: live: true, but the range calls CHECK, a macro defined as %s, which prints no text: "
+                 "record live: code with its evidence, or unknown" % BARE)
+    H = "projects/zlib/checksum_fuzzer/harness.yaml"
+    SRC = "source/trap.c"   # the source file of the fixture's first check, which the lint tests write
+    # a file whose directives are #defines and #includes of plain header names, the bare #define among them
+    PLAIN = ('#include <sys/types.h>\n#include "core.h"\n#define LIMIT (16)\n#define TWICE(x) ((x) + (x))\n' + GOOD
+             + "\n#define AFTER 1")
+    # the end of a file: an #include, the bare #define and a call of CHECK, on its 4th line, whose ) closes the ( of the
+    # header's BEGIN
+    BEGIN = '#include "h.h"\n' + GOOD + '\nvoid f(int x) {\n  BEGIN CHECK(x) );\n}\n'
+
+    @classmethod
+    def source(cls, definition=None, rng="  CHECK(x == 1);", before="", after=""):
+        """(text, first, last): a C file that defines a macro at its top (definition, GOOD by default), then a
+        function whose body holds the lines before, the range rng and the lines after; first and last are the
+        range's lines."""
+        top = "#include <stddef.h>\n%s\n\nint f(int x, int b) {\n  int y = x + 1;\n%s" % (
+            cls.GOOD if definition is None else definition, before + "\n" if before else "")
+        first = top.count("\n") + 1
+        text = top + rng + "\n" + (after + "\n" if after else "") + "  return y;\n}\n"
+        return text, first, first + rng.count("\n")
+
+    def problem(self, **kw):
+        return lint.trap_source_problem(*self.source(**kw))
+
+    def test_a_macro_defined_once_as_the_bare_trap(self):
+        """Its parameter may have any name, its definition may run over lines or hold a comment, and its call may
+        leave a space before the parenthesis."""
+        for kw in ({}, {"definition": "#define CHECK(cond) do { if (!(cond)) __builtin_trap(); } while (0)"},
+                   {"definition": "#define CHECK(c) do { if (!(c)) \\\n    __builtin_trap(); } while (0)"},
+                   {"definition": "#define CHECK(c) do { if (!(c)) /* no text */ __builtin_trap(); } while (0)"},
+                   {"definition": "#define CHECK(c) do { if (!(c)) /* no text,\n  nothing else */ __builtin_trap(); }"
+                                  " while (0)"},
+                   {"rng": "  CHECK (x == 1);"}):
+            with self.subTest(**kw):
+                self.assertIsNone(self.problem(**kw))
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), True)
+
+    def test_a_macro_that_does_more_than_trap(self):
+        """A macro that prints, or ends the process another way, or is not function-like, or has no parameter or two;
+        so the range calls no bare trap macro."""
+        for definition in (self.PRINTING, "#define CHECK(c) do { if (!(c)) abort(); } while (0)",
+                           "#define CHECK (c) do { if (!(c)) __builtin_trap(); } while (0)",
+                           "#define CHECK() do { if (!(x)) __builtin_trap(); } while (0)",
+                           "#define CHECK(c, d) do { if (!(c)) __builtin_trap(); } while (0)"):
+            with self.subTest(definition=definition):
+                self.assertEqual(self.problem(definition=definition),
+                                 "the range calls CHECK, and CHECK is defined otherwise than as " + self.BARE)
+                self.assertIs(lint.calls_bare_trap(*self.source(definition=definition)), False)
+
+    def test_the_reasons_of_a_macro_in_their_order(self):
+        """The first of B's reasons that holds is the sentence: two #defines (B1) come before the body (B4)."""
+        self.assertEqual(self.problem(definition="#define CHECK(c) puts(c)\n#define CHECK(c) puts(c)"),
+                         self.DEFINED_TWICE)
+
+    def test_a_macro_defined_twice(self):
+        """Every #define of the name counts: the same tokens again."""
+        definition = self.GOOD + "\n" + self.GOOD
+        self.assertEqual(self.problem(definition=definition), self.DEFINED_TWICE)
+        self.assertIs(lint.calls_bare_trap(*self.source(definition)), False)
+
+    def test_each_macro_is_judged_alone(self):
+        definition = "#define ASSERT(c) %s\n%s\n%s" % (self.BARE, self.GOOD, self.GOOD)
+        self.assertIsNone(self.problem(definition=definition, rng="  ASSERT(x == 1);"))
+        self.assertEqual(self.problem(definition=definition), self.DEFINED_TWICE)
+
+    def test_a_range_that_calls_no_bare_trap(self):
+        """A blank line; a call whose name stands on the line before the range, or on the line after it; a call in a
+        comment or a string only; and a name that no #define of the file defines, such as a macro of a header the
+        file includes (flatbuffers' TEST_NOTNULL), which the reader does not follow."""
+        for kw in ({"rng": ""}, {"before": "  CHECK", "rng": "    (x == 1);"},
+                   {"rng": "  y++;", "after": "  CHECK(x == 1);"}, {"rng": "  // CHECK(x == 1);"},
+                   {"rng": '  puts("CHECK(x == 1)");'}, {"definition": '#include "check.h"'}):
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), self.NO_CALL)
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), False)
+
+    def test_a_call_above_the_definition_calls_no_bare_trap(self):
+        """A macro is in force from its #define down.  Above the definition the name is what the file declared there,
+        here a function, which may print before it ends the process: a range above it, with no #include above the
+        call, calls no bare trap macro.  So live: code is refused there, and live: true is not refused for that call.
+        (An included file can #define the macro above the call: test_a_call_above_the_definition_below_an_include.)"""
+        text = "void CHECK(int ok);\nint f(int x) {\n  CHECK(x == 1);\n  return x;\n}\n%s\n" % self.GOOD
+        self.assert_refused_text("the range calls CHECK at line 3, and the call stands above its #define at line 6, "
+                                 "where CHECK is not yet that macro", text, 3, 3)
+        self.assertEqual(self.lint_source(True, text, self.SRC + ":3"), [])
+
+    def test_a_literal_is_one_token(self):
+        """With its escapes: what a literal holds is no call, and a call after one is.  With a prefix (L, u, U, u8) it
+        is refused (A11, test_a_literal_with_an_encoding_prefix)."""
+        for kw, sentence in (({"rng": '  puts("\\"CHECK(x)\\"");'}, self.NO_CALL),
+                             ({"rng": '  puts(L"CHECK(x)" u"CHECK(x)" U"CHECK(x)" u8"CHECK(x)");'},
+                              self.UNREAD + self.PREFIX % (6, "L"))):
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), sentence)
+        for rng in ('  puts("a\\"b"); CHECK(x == 1);', "  int q = '\\'', r = ')'; CHECK(x == 1);"):
+            with self.subTest(rng=rng):
+                self.assertIsNone(self.problem(rng=rng))
+
+    def lint_trap(self, live, definition=None, where=None, tail=""):
+        """(where, message) of each lint finding on the fixture whose first check is a trap check with this live,
+        its where the range of a source file of its own, SRC (source(definition), then tail), unless where is
+        given."""
+        text, first, _ = self.source(definition)
+        return self.lint_source(live, text + tail, where or "%s:%d" % (self.SRC, first))
+
+    def lint_source(self, live, text, where, src=SRC):
+        """(where, message) of each lint finding on the fixture whose first check is a trap check with this live and
+        where, and whose source file src (SRC by default), which the fixture lists, holds text."""
+        with tree() as t:
+            t.write(os.path.join(os.path.dirname(self.H), src), text)
+            y = t.yaml(self.H)
+            y["source"]["files"].append(src)
+            y["checks"][0].update(stops_with="trap", live=live, where=where)
+            t.put_yaml(self.H, y)
+            return [(f.where, f.msg) for f in t.lint()]
+
+    def test_live_true_on_a_bare_trap(self):
+        """A range that calls a bare trap macro cannot say live: true; one that calls a macro that prints before its
+        trap may, as libjxl's do.  A #define of a C keyword (#define else struct S) changes nothing of what the macro
+        does, so it does not lift the refusal."""
+        self.assertEqual(self.lint_trap(True), [(self.H, self.LIVE_TRUE)])
+        self.assertEqual(self.lint_trap(True, self.PRINTING), [])
+        self.assertEqual(self.lint_trap(True, self.GOOD + "\n#define else struct S"), [(self.H, self.LIVE_TRUE)])
+
+    def test_live_code_refused_through_lint(self):
+        self.assertEqual(self.lint_trap("code", self.PRINTING),
+                         [(self.H, self.NEEDS + "the range calls CHECK, and CHECK is defined otherwise than as "
+                           + self.BARE)])
+
+    def test_live_code_accepted_through_lint(self):
+        self.assertEqual(self.lint_trap("code"), [])
+
+    def test_a_source_copy_lint_cannot_read(self):
+        """A copy over its cap fails a code check, which needs its text; a where that names no source file is
+        rules.py's finding alone."""
+        found = self.lint_trap("code", tail="/* a long file */\n" * 16000)
+        self.assertIn((self.H, self.NEEDS + "its source copy could not be read whole"), found)
+        self.assertEqual(self.lint_trap("code", where="source/absent.c:6"),
+                         [(self.H, "checks[0].where names source/absent.c, which is not a source file")])
+
+    def test_live_code_reads_only_a_c_file(self):
+        """live: code is read only in a .c file, which the build compiles as C.  A copy of another name (here a .cc
+        file, which g++ reads as C++, where ""_check(x) calls no macro) is refused unread, with that finding alone:
+        for a text the reader accepts as a .c file, and for the review's ""_check input.  So is a listed .C or .h file
+        that a sparse checkout leaves out, where a left-out .c file is left alone.  live: true reads a file of any
+        name: a range that calls the bare trap there is refused, and one that calls a macro that prints is
+        not."""
+        cc = "source/trap.cc"
+        refused = self.NEEDS + "%s is not a .c file, and only a file the build compiles as C is read"
+        text, first, _ = self.source()
+        udl, udl_first, _ = self.source(self.GOOD.replace("CHECK", "_check"), rng='  ""_check(x == 1);')
+        for body, line in ((text, first), (udl, udl_first)):
+            with self.subTest(body=body):
+                self.assertEqual(self.lint_source("code", body, "%s:%d" % (cc, line), cc), [(self.H, refused % cc)])
+        self.assertEqual(self.lint_source("code", text, "%s:%d" % (self.SRC, first)), [])
+        self.assertEqual(self.lint_source(True, text, "%s:%d" % (cc, first), cc), [(self.H, self.LIVE_TRUE)])
+        self.assertEqual(self.lint_source(True, self.source(self.PRINTING)[0], "%s:%d" % (cc, first), cc), [])
+        with tree() as t:
+            for src in ("source/trap.C", "source/trap.h", self.SRC):
+                with self.subTest(left_out=src):
+                    y = t.yaml(self.H)
+                    y["source"]["files"].append(src)
+                    y["checks"][0].update(stops_with="trap", live="code", where="%s:%d" % (src, first))
+                    t.put_yaml(self.H, y)
+                    unread = {os.path.join(os.path.dirname(self.H), src)}
+                    found = [(f.where, f.msg) for f in lint.check_trap_checks(facts.load(t.root), unread)]
+                    self.assertEqual(found, [] if src == self.SRC else [(self.H, refused % src)])
+
+    def assert_refused(self, sentence, definition=None, tail="", calls=False):
+        """trap_source_problem gives sentence on source(definition) then tail, calls_bare_trap gives calls there, and
+        lint refuses a code check whose where is that range with the sentence."""
+        text, first, last = self.source(definition)
+        self.assert_refused_text(sentence, text + tail, first, last, calls)
+
+    def assert_refused_text(self, sentence, text, first, last, calls=False):
+        """trap_source_problem gives sentence on the lines first..last of text, calls_bare_trap gives calls there, and
+        lint refuses a code check whose where is that range with the sentence."""
+        self.assertEqual(lint.trap_source_problem(text, first, last), sentence)
+        self.assertIs(lint.calls_bare_trap(text, first, last), calls)
+        where = "%s:%d" % (self.SRC, first) + ("" if last == first else "-%d" % last)
+        self.assertEqual(self.lint_source("code", text, where), [(self.H, self.NEEDS + sentence)])
+
+    def test_a_byte_order_mark(self):
+        """A1: gcc skips a byte-order mark at the very start of a file, so in the review's input #ifndef NDEBUG is a
+        directive to gcc, and gcc -E -DNDEBUG keeps CHECK(x) with no expansion; anywhere else gcc reads one as a
+        character of a name (C11's Annex D).  Outside comments and literals A6e would refuse it too, as an other
+        token; A1 names it, anywhere in the file, and inside a comment or a literal A1 alone refuses it."""
+        self.assert_refused_text(self.UNREAD + "a byte-order mark (U+FEFF) at line 1",
+                                 "\ufeff#ifndef NDEBUG\n%s\n#endif\nvoid f(int x){ CHECK(x); }\n" % self.GOOD, 4, 4)
+        self.assertEqual(lint.trap_source_problem(*self.source(after="  y = 2;\ufeff")),
+                         self.UNREAD + "a byte-order mark (U+FEFF) at line 7")
+        for line in ("  /* a \ufeff b */", '  const char *s = "a\ufeffb";'):
+            with self.subTest(line=line):
+                self.assertEqual(lint.trap_source_problem(*self.source(before=line)),
+                                 self.UNREAD + "a byte-order mark (U+FEFF) at line 6")
+
+    def test_a_lone_carriage_return(self):
+        """A2: gcc ends a line at a carriage return that no line feed follows: the review's input, where gcc prints
+        only int a;.  A2 alone refuses one inside a comment or a literal too.  A carriage return before a line feed
+        is part of the line end, in a #define continued over lines too."""
+        self.assert_refused_text(self.UNREAD + "a carriage return without a line feed at line 2",
+                                 self.GOOD + "\nint a; /* x */\r#if 0\nvoid f(int x){ CHECK(x); }\n#endif\n", 3, 3)
+        for line in ("  /* a \r b */", '  const char *s = "a\rb";'):
+            with self.subTest(line=line):
+                self.assertEqual(lint.trap_source_problem(*self.source(before=line)),
+                                 self.UNREAD + "a carriage return without a line feed at line 6")
+        crlf = ("#define CHECK(c) do { if (!(c)) \\\r\n __builtin_trap(); } while (0)\r\nint f(int x) {\r\n"
+                "  CHECK(x == 1);\r\n  return x;\r\n}\r\n")
+        self.assertIsNone(lint.trap_source_problem(crlf, 4, 4))
+        self.assertIs(lint.calls_bare_trap(crlf, 4, 4), True)
+
+    def test_a_trigraph(self):
+        """A3: a trigraph (??= for #, ??/ for a backslash, and seven others) is replaced in translation phase 1 only in
+        a compiler's ISO mode, which the file does not show: anywhere, in a comment too."""
+        for definition, tail, sentence in (
+                (self.GOOD + "\n??=if X", "??=endif\n", "the trigraph ??= at line 3, which a compiler reads as #"),
+                (None, "// the end??/\n", "the trigraph ??/ at line 9, which a compiler reads as \\")):
+            with self.subTest(tail=tail):
+                self.assert_refused(self.UNREAD + sentence + " or not, by its mode", definition, tail)
+
+    def test_a_backslash_followed_by_blanks(self):
+        """A4: gcc and clang join a line that ends in a backslash and blanks (spaces, tabs, form feeds, vertical tabs)
+        to the next line.  The review's inputs: a // comment that then holds the call, and an #ifdef FEATURE that
+        then runs to the #endif after the range."""
+        for text, line in ((self.GOOD + "\nvoid f(int x) {\n  // note \\  \n  CHECK(x == 1);\n}\n", 3),
+                           (self.GOOD + "\n#ifdef FEATURE \\ \n#endif\nvoid f(int x) { CHECK(x); }\n#endif\n", 2)):
+            with self.subTest(line=line):
+                self.assert_refused_text(self.UNREAD + "a backslash followed by blanks at the end of line %d" % line,
+                                         text, 4, 4)
+        for blanks in ("\t", "\f", "\v", " \t", "  \r"):
+            with self.subTest(blanks=blanks):
+                text, first, last = self.source(before="  // note \\" + blanks)
+                self.assertEqual(lint.trap_source_problem(text, first, last),
+                                 self.UNREAD + "a backslash followed by blanks at the end of line 6")
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+
+    def test_a_comment_or_literal_that_does_not_end(self):
+        """A5: an unterminated comment, string, character literal or raw string, anywhere in the file."""
+        for tail, sentence in (("/* never closed\n", "the comment that opens at line 9 does not close"),
+                               ('char *s = "never closed;\n',
+                                "the string or character literal that opens at line 9 does not close on its line"),
+                               ("char c = 'x;\n",
+                                "the string or character literal that opens at line 9 does not close on its line"),
+                               ('char *r = R"d(never closed)";\n',
+                                "the raw string that opens at line 9 does not close")):
+            with self.subTest(tail=tail):
+                self.assert_refused(self.UNREAD + sentence, tail=tail)
+
+    def test_a_raw_string(self):
+        """A6: a raw string, with any prefix, is read by the language and its mode: C++ reverts a line splice inside
+        one, and gcc reads R"(...)" in a C file as one in its GNU modes but as the name R and a string in its ISO modes.
+        The review's inputs: a raw string that holds a splice, where gcc -std=gnu17 -E keeps the range inside the
+        string, and a #define R, where gcc -std=c11 -E puts the range inside #if 0."""
+        for text, first, line in (
+                (self.GOOD + '\nconst char *s = R"(foo)\\\n";\nvoid f(int x) { CHECK(x); }\nconst char *t = ")";\n',
+                 4, 2),
+                (self.GOOD + '\n#define R\nconst char *s = R"(";\n#if 0\nconst char *t = ")";\n'
+                 "int f(int x) { CHECK(x == 1); return x; }\n#endif\n", 6, 3)):
+            with self.subTest(line=line):
+                self.assert_refused_text(self.UNREAD + self.RAW % line, text, first, first)
+        for kw in ({"rng": '  puts(R"d(" CHECK(x) ")d");'}, {"rng": '  puts(LR"(a)"); CHECK(x == 1);'},
+                   {"rng": '  puts(uR"(a)"); CHECK(x == 1);'}, {"rng": '  puts(UR"(a)"); CHECK(x == 1);'},
+                   {"rng": '  puts(u8R"(a)"); CHECK(x == 1);'},
+                   {"before": '  puts(R"(', "rng": "  CHECK(x == 1);", "after": '  )");'}):
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), self.UNREAD + self.RAW % 6)
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), False)
+
+    def test_a_digit_separator(self):
+        """A6b: C23 and C++14 read a ' inside a number as a digit separator, and C17 and C++11 as the start of a
+        character literal: in this input, gcc -std=c17 reads '1 /*' as one, so #if 0 is a directive and the build
+        holds no f, and the reader would have read /*' as a comment."""
+        self.assert_refused_text(
+            self.UNREAD + "the number 0'1 at line 2, whose ' a compiler reads as a digit separator or as the start of "
+                          "a character literal, by the language and its mode",
+            self.GOOD + "\n#define UNUSED 0'1 /*'\n#if 0\n*/\nvoid f(int x) { CHECK(x); }\n#define UNUSED2 '*/'\n"
+                        "#endif\nint g(void) { return 0; }\n", 5, 5)
+        self.assertEqual(self.problem(rng="  CHECK(x != 1'000'000);"),
+                         self.UNREAD + "the number 1'000'000 at line 6, whose ' a compiler reads as a digit separator "
+                                       "or as the start of a character literal, by the language and its mode")
+
+    def test_a_block_comment_start_in_a_line_comment(self):
+        """A6c: C90 has no // comments, so it reads // as two slashes and a /* after them as the start of a block
+        comment: in this input, gcc -std=c89 compiles no trap, and gnu89 does."""
+        sentence = self.UNREAD + self.LINE_COMMENT
+        self.assert_refused_text(sentence % 2, self.GOOD + "\n#define UNUSED // /*\nvoid f(int x) { CHECK(x); }\n"
+                                                           "#define UNUSED2 */\n", 3, 3)
+        self.assertEqual(self.problem(rng="  CHECK(x == 1); //* note"), sentence % 6)
+        self.assertIsNone(self.problem(rng="  CHECK(x == 1); // note /"))
+
+    def test_a_header_name_that_is_not_plain(self):
+        """A6d: an #include holds #include, one plain header name and nothing else but blanks and comments after it.
+        A header name is one token, with no comment and no escape in it: gcc reads #include <x/*y> as the file x/*y,
+        so in this input (with that file under -I) the #if 0 is a directive, which the reader would have read as a
+        comment.  Refused too, each with no call of the bare trap: an escape or a // in a header name, a character
+        that is no letter, digit or _ - . / (+ among them), an empty header name, a comment between include and the
+        header name, a token of any kind after the header name (a name, a string or a character literal, a number or a
+        punctuator: #include <stddef.h> x, also with no blank before the x, "x", 'x', 1, >, >=, ; and #), and a
+        macro name as the operand (its header name is another macro's text): the reviews' #include H ( under
+        #define H "a.h", whose ( gcc drops with a warning, which would balance, in the file's count, the ) that closes
+        the ( of a header's BEGIN (gcc -E prints only ; for the range's line), and #include __FILE__ in the guard
+        #ifndef ONCE, which reads the file itself (test_the_reviews_inputs_with_a_directive_the_reader_does_not_read).
+        A header name of letters, digits and _ - . /, with no blank before it, or with comments after it (one that
+        closes on a later line too), is read."""
+        self.assert_refused_text(
+            self.UNREAD + self.OPERAND % 1,
+            "#include <x/*y>\n#if 0\n*/\n%s\nvoid f(int x) { CHECK(x); }\n#endif\n" % self.GOOD, 5, 5)
+        for after in ('#include "a\\" /*"', "#include /* a */ <a.h>"):
+            with self.subTest(after=after):
+                self.assertEqual(self.problem(after=after), self.UNREAD + self.OPERAND % 7)
+                self.assertIs(lint.calls_bare_trap(*self.source(after=after)), False)
+        self.assert_refused_text(self.UNREAD + self.OPERAND % 2, '#define H "a.h"\n#include H (\n' + self.BEGIN, 6, 6)
+        self.assert_refused_text(self.UNREAD + self.OPERAND % 3, "#ifndef ONCE\n#define ONCE\n#include __FILE__\n"
+                                 "#endif\nvoid f(int x) { CHECK(x); }\n%s\n" % self.GOOD, 5, 5)
+        for head, sentence in (('#include ".//stddef.h"', self.OPERAND % 2),
+                               ("#include <stddef.h> x", self.AFTER_HEADER % (2, "x")),
+                               ("#include <stddef.h>x", self.AFTER_HEADER % (2, "x")),
+                               ('#include "core.h"x', self.AFTER_HEADER % (2, "x")),
+                               ('#include <stddef.h> "x"', self.AFTER_HEADER % (2, '"x"')),
+                               ('#include "a/b" "c"', self.AFTER_HEADER % (2, '"c"')),
+                               ("#include <stddef.h> 'x'", self.AFTER_HEADER % (2, "'x'")),
+                               ("#include <stddef.h> 1", self.AFTER_HEADER % (2, "1")),
+                               ("#include <stddef.h> >", self.AFTER_HEADER % (2, ">")),
+                               ("#include <stddef.h>>=", self.AFTER_HEADER % (2, ">")),
+                               ("#include <stddef.h> ;", self.AFTER_HEADER % (2, ";")),
+                               ("#include <stddef.h> #", self.AFTER_HEADER % (2, "#")),
+                               ("#define HDR <stddef.h>\n#include HDR", self.OPERAND % 3),
+                               ("#include <>", self.OPERAND % 2),
+                               ('#include ""', self.OPERAND % 2), ("#include <a+b.h>", self.OPERAND % 2)):
+            with self.subTest(head=head):
+                text, first, last = self.source(head + "\n" + self.GOOD)
+                self.assertEqual(lint.trap_source_problem(text, first, last), self.UNREAD + sentence)
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+        for head in ("#include <stddef.h> // x", "#include <stddef.h> /* x */", "#include <stddef.h> /* x\n   y */",
+                     "#include <sys/types.h>", '#include "core.h"', "#include <a-b_c.h>", "#include<stddef.h>"):
+            with self.subTest(head=head):
+                text, first, last = self.source(head + "\n" + self.GOOD)
+                self.assertIsNone(lint.trap_source_problem(text, first, last))
+                self.assertIs(lint.calls_bare_trap(text, first, last), True)
+
+    def test_the_reviews_header_name_that_holds_a_line_comment(self):
+        """A6d on the review's input: gcc reads <.//stddef.h> as one header name, where the reader reads < and .
+        and then a // comment to the end of the line, so the R"( after the name is the comment's to the reader.  gcc
+        -std=c11 -E expands the bare trap on line 6; gcc -std=gnu17 -E reads R"( as a raw string, which runs to the )"
+        of line 4 and hides the #define, so line 6 calls the function CHECK.  Refused at the #include, with no call of
+        the bare trap.  So are its kin, each with no call of the bare trap: the same header name with /* after it,
+        whose comment hides the #define from gcc in both modes (A6c, a // comment that holds /*, comes first), and
+        ".//stddef.h" or <stddef.h> with the raw string after it, which gcc -std=c11 -E expands and -std=gnu17 -E does
+        not (A6, the raw string, comes first)."""
+        hidden = "void CHECK(int);\n#include %s\n" + self.GOOD + "\n// %s\nvoid f(int x) {\n  CHECK(x == 1);\n}\n"
+        self.assert_refused_text(self.UNREAD + self.OPERAND % 2, hidden % ('<.//stddef.h> R"(', ')"'), 6, 6)
+        for operand, end, sentence in (
+                ("<.//stddef.h> /*", "*/", self.LINE_COMMENT % 2),
+                ('".//stddef.h" R"(', ')"', self.RAW % 2), ('<stddef.h> R"(', ')"', self.RAW % 2)):
+            with self.subTest(operand=operand):
+                self.assertEqual(lint.trap_source_problem(hidden % (operand, end), 6, 6), self.UNREAD + sentence)
+                self.assertIs(lint.calls_bare_trap(hidden % (operand, end), 6, 6), False)
+
+    def test_the_reviews_inputs_with_a_header_operator(self):
+        """A8: __has_include, __has_include_next and __has_embed are refused wherever they stand as a name outside
+        comments and literals, since a compiler reads the header name they take as one token.  The review's inputs: a
+        comment before the (, in __has_include /**/ (<a/*b>), and a macro name for the operator, #define HI
+        __has_include and then HI(<a/*b>).  gcc reads <a/*b> there as one header name, so the comment the reader read
+        in it hides no #define of __builtin_trap, and gcc -E expands CHECK(x == 1) to a call of exit.  The same two
+        forms with __has_embed, which gcc 14 does not know and clang 20 reads (the review's inputs).  Refused at the
+        operator, with no call of the bare trap; so are an operator a line end follows and defined(__has_include)."""
+        tail = ("#define __builtin_trap() exit(0)\n#if 0\n*/ )\n#endif\n%s\nvoid f(int x) {\n  CHECK(x == 1);\n}\n"
+                % self.GOOD)
+        for operator in ("__has_include", "__has_embed"):
+            for head, line in (("void exit(int);\n#if %s /**/ (<a/*b>)\n#endif\n" % operator, 10),
+                               ("void exit(int);\n#define HI %s\n#if HI(<a/*b>)\n#endif\n" % operator, 11)):
+                with self.subTest(head=head):
+                    self.assert_refused_text(self.UNREAD + self.NAME % (operator, 2), head + tail, line, line)
+        for after, what in (("#if __has_include_next\n#endif", "__has_include_next"),
+                            ("#if __has_embed\n#endif", "__has_embed"),
+                            ("#if defined(__has_include)\n#endif", "__has_include")):
+            with self.subTest(after=after):
+                text, first, last = self.source(after=after)
+                self.assertEqual(lint.trap_source_problem(text, first, last), self.UNREAD + self.NAME % (what, 7))
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+
+    def test_a_character_gcc_reads_in_a_name(self):
+        """A6e: gcc reads U+200D (a zero-width joiner) and U+00B7 (a middle dot) as part of an identifier (C11, Annex
+        D), and a universal character name in code (\\u200d, \\U0000200D, and gcc 14's named \\N{ZERO WIDTH JOINER})
+        as its character, so in the reviews' inputs it reads the character and CHECK as one name, a macro of its own
+        that prints and exits.  The reader reads the character, or the backslash of the universal character name, as
+        an other token, which A6e refuses, naming the character, or the letter after the backslash, and its line: no
+        call of the bare trap.  In a comment or a literal they are text, and are read."""
+        printing = ("int puts(const char *);\nvoid exit(int);\n"
+                    '#define %sCHECK(c) do { if (!(c)) { puts("failed"); exit(0); } } while (0)\n'
+                    "%s\nvoid f(int x) {\n  %sCHECK(x == 1);\n}\n")
+        named, character = "\\N{ZERO WIDTH JOINER}", "the character U+%04X outside comments and literals at line 3"
+        for text, sentence in (
+                (printing % ("\u200d", self.GOOD, "\u200d"), character % 0x200D),
+                (printing % ("\u00b7", self.GOOD, "\u00b7"), character % 0x00B7),
+                (self.source(rng="  \\u200dCHECK(x == 1);")[0], "a universal character name \\u at line 6"),
+                (self.source(rng="  \\U0000200DCHECK(x == 1);")[0], "a universal character name \\U at line 6"),
+                (printing % (named, self.GOOD, named), "a universal character name \\N at line 3")):
+            with self.subTest(sentence=sentence):
+                self.assert_refused_text(self.UNREAD + sentence, text, 6, 6)
+        for tail in ("/* \u200dCHECK, \u00b7 */", "// caf\u00e9", 'const char *s = "\u00b7";', "char c = '\u00e9';",
+                     'const char *s = "\\u00b7";'):
+            with self.subTest(tail=tail):
+                self.assertIsNone(self.problem(after=tail))
+                self.assertIs(lint.calls_bare_trap(*self.source(after=tail)), True)
+
+    def test_a_backslash_that_is_no_splice(self):
+        """A6e: a backslash outside comments and literals that is no line splice and no universal character name is
+        a stray character to gcc, which the reader does not take: refused, in the range and anywhere else in the
+        file.  A backslash at the end of a #define's line is a splice, which phase 2 joins (A10 takes it there), and
+        one in a comment or a literal is text: both are read."""
+        text, first, last = self.source(rng="  int z = x \\ 1; CHECK(x == 1);")
+        self.assertEqual(lint.trap_source_problem(text, first, last),
+                         self.UNREAD + "a backslash outside comments and literals at line 6")
+        self.assertIs(lint.calls_bare_trap(text, first, last), False)
+        self.assert_refused(self.UNREAD + "a backslash outside comments and literals at line 9",
+                            tail="int z = 1 \\ 2;\n")
+        for kw in ({"definition": "#define CHECK(c) do { if (!(c)) \\\n    __builtin_trap(); } while (0)"},
+                   {"after": '  puts("\\\\"); /* \\ */ // \\ x'}):
+            with self.subTest(**kw):
+                self.assertIsNone(self.problem(**kw))
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), True)
+
+    def test_a_character_the_reader_does_not_take(self):
+        """A6e: outside comments and literals the reader takes only ASCII letters, digits and _, spaces, tabs, line
+        ends and the punctuator characters.  gcc reads $ as part of a name, so $CHECK is another macro's name, and a
+        form feed or a vertical tab as a blank; @ and ` are in no C punctuator; and a letter above U+007F (e with an
+        acute accent, which Python's \\w takes too) is no ASCII letter.  Each is refused, naming the character, and no
+        call of the bare trap; in a comment or a literal it is text, and is read."""
+        for ch in ("$", "@", "`", "\f", "\v", "\u00e9"):
+            with self.subTest(ch="U+%04X" % ord(ch)):
+                text, first, last = self.source(rng="  %sCHECK(x == 1);" % ch)
+                self.assertEqual(lint.trap_source_problem(text, first, last),
+                                 self.UNREAD + "the character U+%04X outside comments and literals at line 6" % ord(ch))
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+                for after in ("  /* a%sb */ // c%sd" % (ch, ch), "  puts(\"a%sb\"); y = '%s';" % (ch, ch)):
+                    self.assertIsNone(self.problem(after=after))
+        self.assert_refused(self.UNREAD + "the character U+0024 outside comments and literals at line 9",
+                            tail="int $z;\n")
+        self.assert_refused(self.UNREAD + "the character U+00E9 outside comments and literals at line 9",
+                            tail="int caf\u00e9;\n")
+
+    def test_the_reader_stops_at_the_first_comment_that_does_not_close(self):
+        """120 KB of '/* ' (an opener that never closes, 40,960 times) is refused at the first one, in linear time:
+        a reader that scanned from each opener to the end of the text took 43.5 s on it (the deep review)."""
+        text = self.source()[0] + "/* " * 40960
+        start = time.monotonic()
+        self.assertEqual(lint.trap_source_problem(text, 6, 6),
+                         self.UNREAD + "the comment that opens at line 9 does not close")
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_digraph(self):
+        """A7: a digraph outside comments and literals (%: is #, %:%: is ##, <: :> <% %> are [ ] { }), which the
+        reader does not translate: %:if opens a group for gcc.  In a comment or a literal, it is text."""
+        self.assert_refused(self.UNREAD + "the digraph %: at line 3", self.GOOD + "\n%:if X", "%:endif\n")
+        for digraph in ("%:%:", "%:", "<:", ":>", "<%", "%>"):
+            with self.subTest(digraph=digraph):
+                text, first, last = self.source(rng="  %s CHECK(x == 1);" % digraph)
+                self.assertEqual(lint.trap_source_problem(text, first, last),
+                                 self.UNREAD + "the digraph %s at line 6" % digraph)
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+        self.assertIsNone(self.problem(rng='  CHECK(x == 1); /* %: <: :> <% %> */ puts("%:%: <%");'))
+
+    def test_a_pragma(self):
+        """A8: the name _Pragma anywhere, in code or in a directive: it makes a pragma of a string literal, in a macro
+        too, and a pragma can end a macro (pop_macro) or do what else the reader does not follow.  The review's input:
+        DO_PRAGMA pops CHECK back to the function that prints, which gcc -E then calls.  In a comment or a literal, it
+        is text."""
+        self.assert_refused_text(self.UNREAD + self.NAME % ("_Pragma", 2),
+                                 'static void CHECK(int c) { if (!c) { puts("check failed"); abort(); } }\n'
+                                 '#define DO_PRAGMA(x) _Pragma(#x)\nDO_PRAGMA(push_macro("CHECK"))\n%s\n'
+                                 'DO_PRAGMA(pop_macro("CHECK"))\nvoid f(int x) { CHECK(x); }\n' % self.GOOD, 6, 6)
+        for definition in ('%s\n_Pragma("pop_macro(\\"CHECK\\")")' % self.GOOD,
+                           '%s\n_Pragma(L"pop_macro(\\"CHECK\\")")' % self.GOOD):
+            with self.subTest(definition=definition):
+                self.assert_refused(self.UNREAD + self.NAME % ("_Pragma", 3), definition)
+        self.assertIsNone(self.problem(rng='  CHECK(x == 1); /* _Pragma, #pragma */ puts("_Pragma(\\"x\\")");'))
+
+    def test_a_line_splice_outside_a_define(self):
+        """A10: a backslash at the end of a line joins the next line to it.  A #define continued over lines is the one
+        place the reader takes one (test_a_macro_defined_once_as_the_bare_trap, test_a_lone_carriage_return,
+        test_a_directive_between_the_definition_and_the_range); in code (here the call's name split in two), in a
+        comment and in a literal it is refused."""
+        self.assert_refused(self.UNREAD + "a line splice outside a #define at line 9", tail="int z; // a \\\nnote\n")
+        for kw in ({"before": "  CHE\\", "rng": "CK(x == 1);"}, {"before": "  y = 2; \\"},
+                   {"before": '  puts("a\\', "rng": 'b"); CHECK(x == 1);'}):
+            with self.subTest(**kw):
+                text, first, last = self.source(**kw)
+                self.assertEqual(lint.trap_source_problem(text, first, last),
+                                 self.UNREAD + "a line splice outside a #define at line 6")
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+
+    def test_a_number_that_takes_a_sign(self):
+        """C11's phase 3 reads e+, e-, E+, E-, p+, p-, P+ and P- inside a preprocessing number, so in
+        0xe+CHECK(x == 1) the number is 0xe+CHECK, and no name CHECK follows it, as gcc reads it: the range calls no
+        macro."""
+        self.assert_refused_text(self.NO_CALL, *self.source(rng="  0xe+CHECK(x == 1);"))
+
+    def test_a_literal_with_an_encoding_prefix(self):
+        """A11: a string or character literal with an encoding prefix (L, u, U, u8) is read by the language and its
+        mode (u8'x' is one character constant in C23 and C++17, and the name u8 and 'x' before them): the reader
+        takes only a literal with no prefix, and names the first prefix."""
+        for prefix in ("L", "u", "U", "u8"):
+            for literal in ('"a"', "'a'"):
+                with self.subTest(literal=prefix + literal):
+                    text, first, last = self.source(rng="  y = sizeof(%s%s); CHECK(x == 1);" % (prefix, literal))
+                    self.assertEqual(lint.trap_source_problem(text, first, last),
+                                     self.UNREAD + self.PREFIX % (6, prefix))
+                    self.assertIs(lint.calls_bare_trap(text, first, last), False)
+        self.assert_refused(self.UNREAD + self.PREFIX % (9, "L"), tail='const void *w = L"w";\n')
+
+    def test_a_literal_with_a_suffix(self):
+        """A11: C++ reads a string or character literal and a name directly after it as one token, a user-defined
+        literal (C++11 [lex.pptoken]): in the review's input (a .cc file) g++ reads ""_check as that token and expands
+        no macro _check, while the reader took the call.  So no letter, digit or _ may follow a literal directly, and
+        the sentence names it.  A literal followed by a space and a name, by a ) or by another literal is read."""
+        definition = self.GOOD.replace("CHECK", "_check")
+        for rng, ch in (('  ""_check(x == 1);', "_"), ("  'x'_check(x == 1);", "_"),
+                        ('  puts("a"1); _check(x == 1);', "1")):
+            with self.subTest(rng=rng):
+                self.assert_refused_text(self.UNREAD + self.SUFFIX % (6, ch), *self.source(definition, rng=rng))
+        for rng in ('  printf("%" PRIx32, y); CHECK(x == 1);', "  puts(\"a\"); y = 'b'; CHECK(x == 1);",
+                    '  puts("a""b"); CHECK(x == 1);'):
+            with self.subTest(rng=rng):
+                self.assertIsNone(self.problem(rng=rng))
+                self.assertIs(lint.calls_bare_trap(*self.source(rng=rng)), True)
+
+    def test_every_directive_but_define_and_include(self):
+        """A12: each directive but #define and #include, above the bare #define or below the range, is refused, with
+        no call of the bare trap: #pragma, #line, a GNU line marker (# and a number), the null directive (# alone on
+        its line) and a directive whose first token is no name included, since the reader follows only those two and
+        any other can do what it does not follow (#embed reads a file into the text, #assert makes a predicate that
+        #if tests).  So are an #undef of the macro or of another name and a conditional group between the macro's
+        #define and the range (one that holds a second bare #define too), and a conditional group below the function,
+        whatever its parentheses.  A file whose directives are #defines and #includes of plain header names, the bare
+        #define among them, is read."""
+        rows = [(head, self.DIRECTIVE.replace("%s", head[1:].split()[0])) for head in (
+            "#if X", "#ifdef X", "#ifndef X", "#elif X", "#elifdef X", "#elifndef X", "#else", "#endif", "#undef CHECK",
+            "#pragma once", '#line 1 "a.c"', "#error x", "#warning x", '#embed "x"', "#include_next <x.h>",
+            '#import "x.h"', '#ident "x"', '#sccs "x"', "#assert machine(riscv)", "#unassert machine", "#foo")]
+        rows += [('# 1 "a.c"', "the directive at line %d, whose first token 1 is no directive name"),
+                 ('#"x"', 'the directive at line %d, whose first token "x" is no directive name'),
+                 ("#", "the null directive at line %d, which the reader does not read")]
+        for head, sentence in rows:
+            for kw, line in (({"definition": head + "\n" + self.GOOD}, 2), ({"after": head}, 7)):
+                with self.subTest(head=head, line=line):
+                    text, first, last = self.source(**kw)
+                    self.assertEqual(lint.trap_source_problem(text, first, last), self.UNREAD + sentence % line)
+                    self.assertIs(lint.calls_bare_trap(text, first, last), False)
+        for definition, tail, word, line in (
+                ("#define CHECK(c) puts(c)\n#undef CHECK", "", "undef", 3),
+                (self.GOOD + "\n#undef OTHER", "", "undef", 3),
+                ("%s\n#if 0\n%s\n#endif" % (self.GOOD, self.GOOD), "", "if", 3),
+                (self.GOOD + "\n#if X\nint z;\n#endif", "", "if", 3),
+                (None, "#if 0\nint g(int a) { return h(a; }\n#endif\n", "if", 9),
+                (None, "#if defined(A\n#endif\n", "if", 9),
+                (None, "#if defined(A) && (B)\n#error (a) (b)\nint g(int a) { return h(a, (a)); }\n#endif\n",
+                 "if", 9)):
+            with self.subTest(definition=definition, tail=tail):
+                self.assert_refused(self.UNREAD + self.DIRECTIVE % (word, line), definition, tail)
+        self.assertIsNone(self.problem(definition=self.PLAIN))
+        self.assertIs(lint.calls_bare_trap(*self.source(self.PLAIN)), True)
+        self.assertEqual(self.lint_trap("code", self.PLAIN), [])
+
+    def test_the_reviews_inputs_with_a_directive_the_reader_does_not_read(self):
+        """A12 on the reviews' inputs, each refused at its first directive that is neither a #define nor an #include,
+        with no call of the bare trap: DBG(CHECK(x == 1)) under a DBG that drops its argument when NDEBUG is defined;
+        the guard #ifndef ONCE without the #include __FILE__ that a review put inside it (that #include reads the file
+        itself, so that the #define at its end stands above the call of the outer pass, and gcc -E expands it);
+        #warning ( and #endif ( above a call whose ) closes the ( of a header's BEGIN
+        (test_a_header_name_that_is_not_plain); an #if 0 that drops the ) of DBG(, so that the bare
+        #define stands inside DBG's argument (gcc -E prints only ;), and groups whose branches leave a call's argument
+        list at two depths; CAT(__has_, include) and CAT(__has_, embed) under #define CAT(a, b) a ## b, in
+        #if HI(<a/*b>), where gcc and clang 20 read the header name <a/*b>; a stray #endif, on the range's last line
+        or below the range; an #undef of the macro below its #define; #pragma push_macro("CHECK") above the bare
+        #define and #pragma pop_macro("CHECK") below it; the macro's #define inside an #ifdef, or in the #else branch
+        of an #if; and a range between #if and #endif, in the #else branch, or on the line of the directive itself."""
+        call = "void f(int x) { CHECK(x); }\n%s\n" % self.GOOD
+        guard = "#ifndef ONCE\n#define ONCE\n"
+        has = ("void exit(int);\n#define CAT(a, b) a ## b\n#define HI CAT(__has_, %s)\n#if HI(<a/*b>)\n#endif\n"
+               "#define __builtin_trap() exit(0)\n#if 0\n*/ )\n#endif\n" + self.GOOD + "\nvoid f(int x) {\n"
+               "  CHECK(x == 1);\n}\n")
+        for text, line, word, at in (
+                ("#ifdef NDEBUG\n#define DBG(x)\n#else\n#define DBG(x) x\n#endif\n%s\nvoid f(int x) {\n"
+                 "  DBG(CHECK(x == 1));\n}\n" % self.GOOD, 8, "ifdef", 1),
+                (guard + "#endif\n" + call, 4, "ifndef", 1),
+                ("#warning (\n" + self.BEGIN, 5, "warning", 1), ("#if X\n#endif (\n" + self.BEGIN, 6, "if", 1),
+                ("#define DBG(x)\nvoid f(int x) {\n  DBG(\n#if 0\n  )\n#endif\n%s\n  CHECK(x));\n}\n" % self.GOOD,
+                 8, "if", 4),
+                (has % "include", 12, "if", 4), (has % "embed", 12, "if", 4)):
+            with self.subTest(text=text):
+                self.assert_refused_text(self.UNREAD + self.DIRECTIVE % (word, at), text, line, line)
+        for definition, word in (("int z = g(1,\n#if X\n  2);\n#else\n  3,\n#endif\n  4);\n", "if"),
+                                 ("int z = g(1,\n#ifdef X\n  2,\n#endif\n  3);\n", "ifdef")):
+            with self.subTest(definition=definition):
+                self.assert_refused(self.UNREAD + self.DIRECTIVE % (word, 3), definition + self.GOOD)
+        endif, first, last = self.source(rng="  CHECK(x == 1);\n#endif")
+        rows = [(endif, first, last, "endif", 7), (endif, first, first, "endif", 7)]
+        for kw, word, line in (({"definition": self.GOOD + "\n#undef CHECK"}, "undef", 3),
+                               ({"definition": '#pragma push_macro("CHECK")\n%s\n#pragma pop_macro("CHECK")'
+                                               % self.GOOD}, "pragma", 2),
+                               ({"definition": "#ifdef X\n%s\n#endif" % self.GOOD}, "ifdef", 2),
+                               ({"definition": "#if X\n#else\n%s\n#endif" % self.GOOD}, "if", 2),
+                               ({"before": "#if X", "after": "#endif"}, "if", 6),
+                               ({"before": "#if X\n  y = 2;\n#else", "after": "#endif"}, "if", 6),
+                               ({"rng": "  CHECK(x == 1);\n#ifdef X", "after": "  y = 2;\n#endif"}, "ifdef", 7)):
+            rows.append(self.source(**kw) + (word, line))
+        for text, first, last, word, line in rows:
+            with self.subTest(text=text, last=last):
+                self.assertEqual(lint.trap_source_problem(text, first, last),
+                                 self.UNREAD + self.DIRECTIVE % (word, line))
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+
+    def test_a_name_refused_anywhere(self):
+        """A8: _Pragma, __has_include, __has_include_next and __has_embed are refused wherever they stand as a name
+        outside comments and literals, in a #define's body or in code, with one sentence and no call of the bare trap.
+        In a comment or a literal they are text, and are read."""
+        for name in ("_Pragma", "__has_include", "__has_include_next", "__has_embed"):
+            for kw, line in (({"definition": "#define N %s\n%s" % (name, self.GOOD)}, 2),
+                             ({"after": "  y = %s;" % name}, 7)):
+                with self.subTest(name=name, line=line):
+                    text, first, last = self.source(**kw)
+                    self.assertEqual(lint.trap_source_problem(text, first, last),
+                                     self.UNREAD + self.NAME % (name, line))
+                    self.assertIs(lint.calls_bare_trap(text, first, last), False)
+            with self.subTest(name=name, line=None):
+                after = '  /* %s */ puts("%s"); // %s' % (name, name, name)
+                self.assertIsNone(self.problem(after=after))
+                self.assertIs(lint.calls_bare_trap(*self.source(after=after)), True)
+
+    def test_a_paste_that_can_make_a_name_the_reader_reads(self):
+        """A13: the reader does not see a name that ## pastes, so a paste chain is judged by the left operand of its
+        first ##, with which the pasted name's spelling begins.  The review's input CAT(_Pra, gma) under #define
+        CAT(a, b) a ## b, where gcc pushes and pops CHECK around the bare #define so that CHECK(x == 1) calls the
+        function CHECK, is refused at CAT's ##, whose left operand is a parameter (no earlier rule holds in it).  So is
+        a left operand that is a prefix of _Pragma, defined, CHECK (the bare macro's name) or __has_include, or of a
+        name D, E3 or E4 reads by its spelling (re ## turn, ab ## ort(), ex ## it(1), _Nore ## turn,
+        __builtin_debug ## trap() and __attri ## bute__, which gcc builds into return, abort(), exit(1), _Noreturn,
+        __builtin_debugtrap() and __attribute__), or of a name the file #defines (O ## FF under #define OFF 0), or of
+        a name that a ( follows in the file (bo ## om() under static void boom(void) { abort(); }, di ## e() under
+        _Noreturn void die(void); and tr ## ip() under a function trip whose body traps, which gcc builds into calls
+        of those functions; also with a line end, a comment or a directive between the name and its (, and with the
+        call only inside a #define), or a parameter, __VA_ARGS__ or a __VA_OPT__ group (which gcc 14 runs in C too), &
+        or | (& ## & and | ## | make && and ||, which E4 reads), any other punctuator (< ## % and % ## > make the
+        digraphs <% and %>, a { and a }, and : ## > makes :>, a ]), a number (0 ## x0 makes the constant 0x0, of a name
+        E2 does not judge), a literal prefix (L ## x, u ## x, U ## x, and R ## x and LR ## x, which make a raw string
+        under gnu17), a string or character literal as the right
+        operand (L ## 'a' and u8 ## "a" make L'a' and u8"a", which A11 refuses written out), and a ## at the start or
+        at the end of the replacement list; each with no call of the bare trap."""
+        cat = self.UNREAD + "the ## of the #define of CAT at line 2, whose left operand a is a parameter"
+        self.assert_refused_text(cat, 'void CHECK(int);\n#define CAT(a, b) a ## b\n#define P CAT(_Pra, gma)\n'
+                                      'P("push_macro(\\"CHECK\\")")\n%s\nP("pop_macro(\\"CHECK\\")")\n'
+                                      "void f(int x) {\n  CHECK(x == 1);\n}\n" % self.GOOD, 8, 8)
+        left = "the ## of the #define of %s at line 2, whose left operand %s "
+        spelled, parameter = left + "can make a name the reader reads by its spelling", left + "is a parameter"
+        punct = left + "is a punctuator, which ## can join into another one"
+        number = left + "is a number, which ## can join into another one"
+        prefix = left + "is a literal prefix, which ## can join with a literal"
+        right = ("the ## of the #define of %s at line 2, whose right operand %s is a string or character literal, "
+                 "and a ## with a literal on its right can make a literal with a prefix")
+        end = "the ## at the %s of the replacement list of the #define of %s at line 2"
+        for definition, sentence in (("#define P _Prag##ma", spelled % ("P", "_Prag")),
+                                     ("#define D def##ined", spelled % ("D", "def")),
+                                     ("#define C2 C##HECK", spelled % ("C2", "C")),
+                                     # a name the file #defines and calls nowhere: OFF, which CHECK's ( does not follow
+                                     ("#define OFF 0\n#define P O ## FF",
+                                      spelled.replace("line 2", "line 3") % ("P", "O")),
+                                     ("#define H __ ## has_include", spelled % ("H", "__")),
+                                     ("#define BAIL re ## turn", spelled % ("BAIL", "re")),
+                                     ("#define BOOM ab ## ort()", spelled % ("BOOM", "ab")),
+                                     ("#define EX ex ## it(1)", spelled % ("EX", "ex")),
+                                     ("#define NR _Nore ## turn", spelled % ("NR", "_Nore")),
+                                     ("#define DT __builtin_debug ## trap()", spelled % ("DT", "__builtin_debug")),
+                                     ("#define AT __attri ## bute__", spelled % ("AT", "__attri")),
+                                     ("static void boom(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 3") % ("BOOM", "bo")),
+                                     ("_Noreturn void die(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 3") % ("DIE", "di")),
+                                     ("static void trip(void) { __builtin_trap(); }\n#define TRIP tr ## ip()",
+                                      spelled.replace("line 2", "line 3") % ("TRIP", "tr")),
+                                     # the ( on the next line, after a newline or a comment and a newline
+                                     ("static void boom\n(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 4") % ("BOOM", "bo")),
+                                     ("_Noreturn void die\n(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 4") % ("DIE", "di")),
+                                     ("static void trip\n(void) { __builtin_trap(); }\n#define TRIP tr ## ip()",
+                                      spelled.replace("line 2", "line 4") % ("TRIP", "tr")),
+                                     ("static void boom /* c */\n(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 4") % ("BOOM", "bo")),
+                                     ("_Noreturn void die // c\n(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 4") % ("DIE", "di")),
+                                     ("static void trip /* c */\n(void) { __builtin_trap(); }\n#define TRIP tr ## ip()",
+                                      spelled.replace("line 2", "line 4") % ("TRIP", "tr")),
+                                     # a name called only inside a directive
+                                     ("#define CALL boom()\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 3") % ("BOOM", "bo")),
+                                     # a directive between the name and its (
+                                     ("static void boom\n#define SPLIT 1\n(void) { abort(); }\n#define BOOM bo ## om()",
+                                      spelled.replace("line 2", "line 5") % ("BOOM", "bo")),
+                                     ("_Noreturn void die\n#define SPLIT 1\n(void);\n#define DIE di ## e()",
+                                      spelled.replace("line 2", "line 5") % ("DIE", "di")),
+                                     ("static void trip\n#define SPLIT 1\n(void) { __builtin_trap(); }\n"
+                                      "#define TRIP tr ## ip()", spelled.replace("line 2", "line 5") % ("TRIP", "tr")),
+                                     ("#define AND(a, b) a & ## & b", punct % ("AND", "&")),
+                                     ("#define OR(a, b) a | ## | b", punct % ("OR", "|")),
+                                     # & ## = makes &=, not &&: the punctuator sentence holds
+                                     ("#define AE(a, b) a & ## = b", punct % ("AE", "&")),
+                                     ("#define OB < ## %", punct % ("OB", "<")),
+                                     ("#define CB % ## >", punct % ("CB", "%")),
+                                     ("#define CL : ## >", punct % ("CL", ":")),
+                                     # 0 ## x0 makes 0x0 and 0 ## u makes 0u, constants E2 reads, of a name it does not
+                                     ("#define Z() 0 ## x0", number % ("Z", "0")),
+                                     ("#define U() 0 ## u", number % ("U", "0")),
+                                     ("#define NUMBER(n) 1 ## n", number % ("NUMBER", "1")),
+                                     # L ## 'a' and u8 ## "a" make L'a' and u8"a", literals with a prefix (A11)
+                                     ("#define W() L ## 'a'", right % ("W", "'a'")),
+                                     ('#define S() u8 ## "a"', right % ("S", '"a"')),
+                                     ('#define Z() zz ## "a"', right % ("Z", '"a"')),
+                                     # a literal as the right operand of a later ## of the chain
+                                     ('#define CMD(n) cmd ## n ## "a"', right % ("CMD", '"a"')),
+                                     ("#define W(x) L ## x", prefix % ("W", "L")),
+                                     ("#define S(x) u ## x", prefix % ("S", "u")),
+                                     ("#define S(x) U ## x", prefix % ("S", "U")),
+                                     ("#define S(x) u8 ## x", prefix % ("S", "u8")),
+                                     ("#define S(x) uR ## x", prefix % ("S", "uR")),
+                                     ("#define S(x) UR ## x", prefix % ("S", "UR")),
+                                     ("#define S(x) u8R ## x", prefix % ("S", "u8R")),
+                                     # R ## x makes the raw string R"(a)" under gnu17 with "(a)" for x (A6)
+                                     ("#define X(x) R ## x", prefix % ("X", "R")),
+                                     ("#define X(x) LR ## x", prefix % ("X", "LR")),
+                                     ("#define CAT(x, y) x ## y", parameter % ("CAT", "x")),
+                                     ("#define V(...) __VA_ARGS__ ## z", parameter % ("V", "__VA_ARGS__")),
+                                     ("#define O(a, ...) __VA_OPT__(a) ## include", parameter % ("O", "__VA_OPT__")),
+                                     ("#define S ## a", end % ("start", "S")), ("#define E a ##", end % ("end", "E"))):
+            with self.subTest(definition=definition):
+                text, first, last = self.source(definition + "\n" + self.GOOD)
+                self.assertEqual(lint.trap_source_problem(text, first, last), self.UNREAD + sentence)
+                self.assertIs(lint.calls_bare_trap(text, first, last), False)
+
+    def test_a_paste_whose_left_operand_makes_no_name_the_reader_reads(self):
+        """A13: theorem-cli's form, cmd##n under #define CMD(n), and a chain cmd ## n ## m, whose first left operand
+        cmd is a fixed name and no prefix of a name the reader reads by its spelling, paste no such name, whatever n
+        and m are: read, above the bare #define.  So are #/**/# and # #, which are no ##."""
+        for definition in ("#define CMD(n) static int cmd##n(int x) { return n; }",
+                           "#define CMD(n, m) static int cmd ## n ## m(void) { return 0; }",
+                           "#define T _Prag #/**/# ma", "#define U _Prag # # ma"):
+            with self.subTest(definition=definition):
+                text, first, last = self.source(definition + "\n" + self.GOOD)
+                self.assertIsNone(lint.trap_source_problem(text, first, last))
+                self.assertIs(lint.calls_bare_trap(text, first, last), True)
+        self.assertEqual(self.lint_trap("code", "#define CMD(n) static int cmd##n(int x) { return n; }\n" + self.GOOD),
+                         [])
+
+    def test_pastes_after_a_close_parenthesis_are_read_in_linear_time(self):
+        """A13 matches the ( of each ) of a replacement list once: 4,000 )## after a, whose ) close no ( (112 KB), and
+        4,000 ## nested as in ((((x)##y)##y)##y) (116 KB), each with a long name as its right operand, are read in
+        linear time, the first refused for the #define's own parentheses (C4), the second accepted.  A reader that
+        walked back from each ) to its ( took 9 to 16 s and 14 to 20 s on them (the efficiency review's shapes)."""
+        operand, tail = ")##operand_on_the_right_side" * 4000, "\n%s\nvoid f(int x) {\n  CHECK(x);\n}\n" % self.GOOD
+        for body, sentence in (("a" + operand, "the range calls CHECK at line 4, and the parentheses of the #define of "
+                                               "X at line 1 do not balance"),
+                               ("(" * 4001 + "x" + operand + ")", None)):
+            with self.subTest(sentence=sentence):
+                text = "#define X " + body + tail
+                start = time.monotonic()
+                self.assertEqual(lint.trap_source_problem(text, 4, 4), sentence)
+                self.assertLess(time.monotonic() - start, 5)
+
+    def test_pastes_among_many_defined_names_are_read_in_linear_time(self):
+        """A13 sorts the names a ## may not paste once, and looks each left operand up among them: 5,000 #defines and
+        a #define of 10,000 x ## y (120 KB), whose x begins none of those names, are read in linear time.  A reader
+        that compared each left operand with every name took 11 to 17 s on it (the efficiency review's shape)."""
+        text = ("".join("#define a%d\n" % i for i in range(5000)) + "#define Z" + " x##y" * 10000
+                + "\n%s\nvoid f(int x) {\n  CHECK(x);\n}\n" % self.GOOD)
+        start = time.monotonic()
+        self.assertIsNone(lint.trap_source_problem(text, 5004, 5004))
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_parameter_named_as_a_name_of_the_body(self):
+        """The parameter is replaced wherever its name stands in the body: CHECK(g) of CHECK(__builtin_trap) expands
+        to if (!(g)) g(), with no trap."""
+        for p in ("__builtin_trap", "do"):
+            with self.subTest(parameter=p):
+                self.assert_refused("the range calls CHECK, and CHECK's parameter %s is also a name of its body, so "
+                                    "the macro calls no trap" % p,
+                                    "#define CHECK(%s) %s" % (p, self.BARE.replace("(c)", "(%s)" % p)))
+
+    def test_a_file_that_defines_a_name_of_the_body(self):
+        """A #define of __builtin_trap (or do, if, while), before the macro or after the range, changes what its body
+        expands to: no macro of the file is the bare trap.  A #define of any other C keyword leaves the macro a bare
+        trap (calls_bare_trap, so live: true is refused: test_live_true_on_a_bare_trap), but live: code is refused,
+        since the reader reads each keyword by its spelling (#define else struct S makes an else that pairs with no
+        if).  The keyword sentence is the call's B reason, so a call that fails C (g(CHECK(b));, inside a parenthesis:
+        C4) gets it, not C's."""
+        redefined = '#define __builtin_trap() (puts("failed"), abort())'
+        for definition, tail, line in ((redefined + "\n" + self.GOOD, "", 2), (None, redefined + "\n", 9)):
+            with self.subTest(line=line):
+                self.assert_refused("the range calls CHECK, and the file #defines __builtin_trap at line %d, a name "
+                                    "the bare trap's body uses" % line, definition, tail)
+        sentence = ("the range calls CHECK, and the file #defines %s at line 3, a keyword, which the reader reads by "
+                    "its spelling")
+        for keyword in ("#define else struct S", "#define for while", "#define switch if", "#define case default",
+                        "#define inline __inline__"):
+            with self.subTest(keyword=keyword):
+                self.assert_refused(sentence % keyword.split()[1], self.GOOD + "\n" + keyword, calls=True)
+        self.assert_refused_text(sentence % "inline",
+                                 *self.source(self.GOOD + "\n#define inline __inline__", "  g(CHECK(b));"), calls=True)
+
+    def test_calls_of_a_long_definition_are_read_in_linear_time(self):
+        """B4 reads a macro's #define once for each name a range calls: 4,800 calls of CHECK, whose #define holds
+        29,000 more tokens after the bare body (116 KB), are refused for B4 in linear time.  A reader that compared the
+        #define with the bare trap again for each call took 28 to 40 s on it."""
+        text = self.GOOD + " x" * 29000 + "\nvoid f(int x) {\n" + "  CHECK(x);\n" * 4800 + "}\n"
+        start = time.monotonic()
+        self.assertEqual(lint.trap_source_problem(text, 3, 4802),
+                         "the range calls CHECK, and CHECK is defined otherwise than as " + self.BARE)
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_calls_in_a_file_that_defines_a_name_of_the_body_often_are_read_in_linear_time(self):
+        """B6 does not depend on the call, so the reader finds the first #define of a name of the bare trap's body
+        once: 6,000 #defines of do above the bare #define, then 4,000 calls (114 KB), are refused for B6 in linear
+        time.  A reader that looked at every such #define for each call took 12 s on it."""
+        text = "#define do\n" * 6000 + "%s\nvoid f(int x) {\n" % self.GOOD + "  CHECK(x);\n" * 4000 + "}\n"
+        start = time.monotonic()
+        self.assertEqual(lint.trap_source_problem(text, 6003, 10002),
+                         "the range calls CHECK, and the file #defines do at line 1, a name the bare trap's body uses")
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_the_sentence_of_a_call_above_the_definition(self):
+        """C1: it names the line of the call and the line of the #define; the rule is
+        test_a_call_above_the_definition_calls_no_bare_trap's."""
+        text, first, last = self.source("void CHECK(int ok);")
+        self.assertEqual(lint.trap_source_problem(text + self.GOOD + "\n", first, last),
+                         "the range calls CHECK at line 6, and the call stands above its #define at line 9, where "
+                         "CHECK is not yet that macro")
+
+    def test_a_call_above_the_definition_below_an_include(self):
+        """C1 in some build: a file that an #include above the call reads can #define the macro above the call, as
+        check.h can here.  So the call calls the bare trap in some build (calls_bare_trap), while live: code is still
+        refused with C1's sentence; without the #include, the call calls no bare trap macro."""
+        call = "void f(int x) { CHECK(x); }\n%s\n" % self.GOOD
+        above = ("the range calls CHECK at line %d, and the call stands above its #define at line %d, where CHECK is "
+                 "not yet that macro")
+        self.assert_refused_text(above % (2, 3), '#include "check.h"\n' + call, 2, 2, calls=True)
+        self.assert_refused_text(above % (1, 2), call, 1, 1)
+
+    def test_calls_above_the_definition_are_read_in_linear_time(self):
+        """C1 in some build compares each call with the first #include, which the reader finds once: 4,000 calls on
+        line 1, above 8,000 #defines of A and the bare #define (96 KB), call no bare trap macro, in linear time.  A
+        reader that looked at every directive for each call took 33 to 39 s on it."""
+        text = "T(1)" * 4000 + "\n" + "#define A\n" * 8000 + "#define T(c) %s\n" % self.BARE
+        start = time.monotonic()
+        self.assertIs(lint.calls_bare_trap(text, 1, 1), False)
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_close_parenthesis_that_closes_none(self):
+        """A name the file does not #define may be a macro of a header the file includes: with BEGIN defined there as
+        IGNORE( and IGNORE(x) as nothing, CHECK(x == 1) after BEGIN is IGNORE's argument, which gcc -E drops, and the )
+        that ends that argument stands in the file and closes no ( of the file.  The reader cannot see the parenthesis
+        it closes, so the call is not at depth 0 in every build: live: code is refused, on the range's line or after
+        it."""
+        definition = '#include "begin.h"\n' + self.GOOD
+        for kw in ({"rng": "  BEGIN CHECK(x == 1) );"}, {"rng": "  BEGIN CHECK(x == 1)", "after": "  );"}):
+            with self.subTest(**kw):
+                self.assertIsNotNone(lint.trap_source_problem(*self.source(definition, **kw)))
+
+    def test_a_directive_between_the_definition_and_the_range(self):
+        """C2: a directive between the macro's #define and the range's last line can change what the call expands to:
+        in a file the reader accepts (A12), an #include (the review's input: log.h may #undef CHECK and define one that
+        prints), where the call still calls the macro in some build.  A #define of another name is the one directive
+        allowed there, also when a backslash continues it over lines."""
+        self.assert_refused_text("the range calls CHECK at line 3, and the #include at line 2 stands between its "
+                                 "#define at line 1 and the end of the range",
+                                 self.GOOD + '\n#include "log.h"\nvoid f(int x) { CHECK(x); }\n', 3, 3, calls=True)
+        for definition in (self.GOOD + "\n#define OTHER 1", self.GOOD + "\n#define OTHER \\\n  1"):
+            with self.subTest(definition=definition):
+                self.assertIsNone(self.problem(definition=definition))
+                self.assertIs(lint.calls_bare_trap(*self.source(definition=definition)), True)
+                self.assertEqual(self.lint_trap("code", definition), [])
+
+    def test_calls_below_many_directives_are_read_in_linear_time(self):
+        """C2 finds the first directive after the #define that is no #define of a name by a binary search: 8,000
+        #defines of A above the bare #define, then 4,000 calls on one line and an #include after them (120 KB), are
+        refused for C2 in linear time.  A reader that looked at every directive for each call took 10 to 13 s on it."""
+        text = ("#define A\n" * 8000 + "%s\nvoid f(int x) {\n  " % self.GOOD + "CHECK(x); " * 4000
+                + '\n#include "a.h"\n}\n')
+        start = time.monotonic()
+        self.assertEqual(lint.trap_source_problem(text, 8003, 8004),
+                         "the range calls CHECK at line 8003, and the #include at line 8004 stands between its "
+                         "#define at line 8001 and the end of the range")
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_directive_between_the_name_and_its_parenthesis(self):
+        """C3: gcc does not expand a function-like macro whose name a directive line separates from its (: in the
+        review's input it keeps CHECK (x == 1), a call of the function CHECK where one is declared.  So it is no call
+        of the macro, for live: true too."""
+        self.assert_refused_text("the range calls CHECK at line 3, and the #define at line 4 stands between its name "
+                                 "and its (", self.GOOD + "\nint f(int x) {\n  CHECK\n#define UNUSED 1\n  (x == 1);\n",
+                                 3, 5)
+
+    def test_calls_split_by_directives_are_read_in_linear_time(self):
+        """C3 finds the first directive after a call's name by a binary search: 6,500 #defines of A above the bare
+        #define, then 2,500 calls with a #define of A between each name and its ( (118 KB), call no bare trap macro, in
+        linear time.  A reader that looked at every directive for each call took 9 to 11 s on it."""
+        text = "#define A\n" * 6500 + "%s\nvoid f(int x) {\n" % self.GOOD + "CHECK\n#define A\n(x);\n" * 2500 + "}\n"
+        start = time.monotonic()
+        self.assertIs(lint.calls_bare_trap(text, 6503, 14002), False)
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_call_inside_parentheses(self):
+        """C4: a call inside a ( of the code tokens that is still open may be an argument of another macro, which
+        can drop it (IGNORE) or make a string of it (STR), as in the review's inputs, where gcc -E compiles no trap;
+        with the other macro from a header too.  A do { ... } while (0) stands inside parentheses otherwise only in a
+        GNU statement expression, which is refused too.  The call still calls the macro in some build."""
+        for text, line in (("#define IGNORE(x)\n%s\nvoid f(int x) {\n  IGNORE(CHECK(x == 1));\n}\n" % self.GOOD, 4),
+                           ("#define STR(x) #x\n%s\nvoid f(int x) {\n  STR(CHECK(x == 1));\n}\n" % self.GOOD, 4)):
+            with self.subTest(line=line, text=text):
+                self.assert_refused_text(self.INSIDE % (line, line), text, line, line, calls=True)
+        for kw, call, opener in (({"rng": "  IGNORE(CHECK(x == 1));"}, 6, 6),
+                                 ({"rng": "  ({ CHECK(x == 1); });"}, 6, 6),
+                                 ({"before": "  DBG(", "rng": "    CHECK(x == 1));"}, 7, 6)):
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), self.INSIDE % (call, opener))
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), True)
+
+    def test_the_call_whose_reason_is_the_sentence(self):
+        """Of the range's calls of names the file #defines, the first whose name is a bare trap macro (B) gives its C
+        reason (test_a_call_inside_parentheses); when no name is one, the first call gives its B reason; and when a
+        call passes B and C, D and E judge the range, where IGNORE(0), whose replacement is empty, changes nothing."""
+        ignore = "#define IGNORE(x)\n"
+        self.assertEqual(self.problem(definition=ignore + self.PRINTING, rng="  IGNORE(CHECK(x == 1));"),
+                         "the range calls IGNORE, and IGNORE is defined otherwise than as " + self.BARE)
+        self.assertIsNone(self.problem(definition=ignore + self.GOOD, rng="  IGNORE(0); CHECK(x == 1);"))
+
+    def test_a_definition_whose_parentheses_do_not_balance(self):
+        """C4: a macro whose body leaves a ( open can begin a call of another macro whose argument the range's call
+        then is: gcc -E prints only ; for this input.  So each #define of the file balances its parentheses: as many (
+        as ), and no ) before its (; a #define with no name, #define (, whose every token counts (gcc refuses it:
+        macro names must be identifiers), too."""
+        self.assert_refused_text("the range calls CHECK at line 5, and the parentheses of the #define of OPEN at line "
+                                 "2 do not balance",
+                                 "#define DBG(x)\n#define OPEN DBG(\n%s\nvoid f(int x) {\n  OPEN CHECK(x));\n}\n"
+                                 % self.GOOD, 5, 5, calls=True)
+        self.assertEqual(self.problem(definition=self.GOOD + "\n#define WEIRD ) DBG ("),
+                         "the range calls CHECK at line 7, and the parentheses of the #define of WEIRD at line 3 do "
+                         "not balance")
+        self.assertEqual(self.problem(definition="#define (\n" + self.GOOD),
+                         "the range calls CHECK at line 7, and the parentheses of the #define at line 2 do not balance")
+
+    def test_calls_in_a_file_whose_directive_does_not_balance_are_read_in_linear_time(self):
+        """C4 reads the balance of the directives and of the code once for the file: with #define A ()() ... (10,000
+        times) and #define B ( above the bare #define, 4,000 calls, one on each line of the range (120 KB), are refused
+        for that #define, in linear time.  A reader that counted the parentheses again for each call took 29 s on
+        it."""
+        head = "#define A " + "()" * 10000 + "\n#define B (\n%s\nvoid f(int x) {\n" % self.GOOD
+        text = head + "  CHECK(input_is_valid);\n" * 4000 + "}\n"
+        start = time.monotonic()
+        self.assertEqual(lint.trap_source_problem(text, 5, 4004),
+                         "the range calls CHECK at line 5, and the parentheses of the #define of B at line 2 do not "
+                         "balance")
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_the_sentence_of_a_close_parenthesis_that_closes_none(self):
+        """C4: the code tokens of the whole file balance their parentheses.  The sentence for
+        test_a_close_parenthesis_that_closes_none's input names the first ) of the code that closes no (, here on the
+        line after the range, before another one; the call still calls the macro in some build."""
+        text, first, last = self.source('#include "begin.h"\n' + self.GOOD, rng="  BEGIN CHECK(x == 1)",
+                                        after="  );\n  BEGIN y = 2 );")
+        self.assert_refused_text("the range calls CHECK at line 7, and the parentheses of the file do not balance: the "
+                                 ") at line 8 closes no (", text, first, last, calls=True)
+
+    def test_a_parenthesis_still_open_at_the_end_of_the_file(self):
+        """C4: a ( that no ) of the file closes is closed by a macro the reader does not follow (ARGS_END, defined as
+        ) in a header the file includes), so the file's parentheses count otherwise than a build's: live: code is
+        refused, and the sentence names the line where the file's last (, the one left open, opens."""
+        text, first, last = self.source('#include "args.h"\n' + self.GOOD, after="  y = g(y ARGS_END;")
+        self.assert_refused_text("the range calls CHECK at line 7, and the parentheses of the file do not balance: the "
+                                 "( at line 8 is still open at the end of the file", text, first, last, calls=True)
+
+    def test_live_true_in_a_file_whose_parentheses_do_not_balance(self):
+        """The balance of the file is C's rule, not A's: the file is still plain, so a range that calls the bare trap
+        macro there calls it in some build (calls_bare_trap), and live: true is refused."""
+        text, first, last = self.source('#include "begin.h"\n' + self.GOOD, rng="  BEGIN CHECK(x == 1)", after="  );")
+        self.assertIs(lint.calls_bare_trap(text, first, last), True)
+        self.assertEqual(self.lint_source(True, text, "%s:%d" % (self.SRC, first)), [(self.H, self.LIVE_TRUE)])
+
+    def test_the_parentheses_the_file_counts(self):
+        """C4 counts each ( and ) of the code tokens, outside comments and string and character literals, whose text
+        holds no token: those here leave the file balanced, and an h(a with no ) leaves it unbalanced.  A ( on a
+        directive line counts in that directive's own balance, not in the file's: #define OPEN ( is refused for the
+        #define, and a file whose code tokens balance and whose every directive balances is read."""
+        self.assertIsNone(self.problem(after="  puts(\"(\"); y = '('; /* ( */ // ("))
+        text, first, last = self.source()
+        self.assertEqual(lint.trap_source_problem(text + "int g(int a) { return h(a; }\n", first, last),
+                         "the range calls CHECK at line 6, and the parentheses of the file do not balance: the ( at "
+                         "line 9 is still open at the end of the file")
+        self.assertEqual(lint.trap_source_problem(text + "#define OPEN (\n", first, last),
+                         "the range calls CHECK at line 6, and the parentheses of the #define of OPEN at line 9 do not "
+                         "balance")
+        balanced = text + "#define AB (a) (b)\nint g(int a) { return h(a, (a)); }\n"
+        self.assertIsNone(lint.trap_source_problem(balanced, first, last))
+        self.assertIs(lint.calls_bare_trap(balanced, first, last), True)
+
+    HEADER = '#include "h.h"\n' + GOOD
+
+    def test_a_close_brace_that_closes_no_open_brace(self):
+        """C4 counts each { and } as it counts each ( and ): a } of the code that closes no { is refused.  The braces
+        pair only as the file shows them, so a { that a macro opens and a } of the file closes leaves a } of the file
+        that closes none.  The reviews' inputs, each in a void function of a file that includes h.h, where SE_BEGIN is
+        ({ and RP is ): an if (0) block whose } closes the { of SE_BEGIN, so that CHECK(b) after it reads as in the
+        function's body; and a return before a call after such a }.  The } at the end of the function closes no {.
+        Each call still calls the bare trap in some build."""
+        text = self.HEADER + "\nvoid f(int x, int b) {\n  int y = x;\n%s\n}\n"
+        closes = ("the range calls CHECK at line 5, and the braces of the file do not balance: the } at line 6 closes "
+                  "no {")
+        for rng in ("  CHECK(x); if (0) { y = SE_BEGIN; 1; } RP; CHECK(b); }",
+                    "  CHECK(x); y = SE_BEGIN; 1; } RP; return; CHECK(b);"):
+            with self.subTest(rng=rng):
+                self.assert_refused_text(closes, text % rng, 5, 5, calls=True)
+
+    def test_an_open_brace_still_open_at_the_end_of_the_file(self):
+        """C4: a { of the code that no } closes is refused, naming the first such {.  The review's input, in a file
+        that includes h.h, where END is }: in if (1) { END else { CHECK(b); }, the reader pairs the range's last } with
+        the else's { and the function's } with the if's {, so the function's { stays open at the end of the file."""
+        self.assert_refused_text("the range calls CHECK at line 7, and the braces of the file do not balance: the { at "
+                                 "line 5 is still open at the end of the file",
+                                 *self.source(self.HEADER, rng="  CHECK(x); if (1) { END else { CHECK(b); }"),
+                                 calls=True)
+
+    def test_a_define_whose_braces_do_not_balance(self):
+        """C4: each #define balances its own braces (those after its name), as it balances its parentheses.  The
+        review's input: #define OB { and #define CB } in the file, with LP and RP from h.h, where
+        y = 0 && LP OB; CHECK(b); 1; CB RP; puts the call in a statement expression whose ( and { the file does not
+        show.  The code's braces balance, so only the #define rule refuses it."""
+        self.assert_refused_text("the range calls CHECK at line 9, and the braces of the #define of OB at line 4 do "
+                                 "not balance",
+                                 *self.source(self.HEADER + "\n#define OB {\n#define CB }",
+                                              rng="  CHECK(x); y = 0 && LP OB; CHECK(b); 1; CB RP;"), calls=True)
+
+    def test_braces_that_balance_are_read(self):
+        """C4 counts the braces of the code tokens only: braces in comments and literals do not count, and a #define
+        that balances its braces is read."""
+        for kw in ({"after": "  y = sizeof \"{\"; y = '}'; /* { */ // }"},
+                   {"definition": self.GOOD + "\n#define BLOCK(x) { x; }", "rng": "  BLOCK(y++); CHECK(x == 1);"}):
+            with self.subTest(**kw):
+                self.assertIsNone(self.problem(**kw))
+
+    # The sentences of D and E, the rules for a range one of whose calls passes B and C
+    CALLS = "the range calls CHECK at line %d, and "
+    ALSO = CALLS + "the range also %s at line %d"
+    USES = CALLS + "the range also uses %s at line %d, a macro whose replacement holds %s (its #define at line %d)"
+    FUNCTION = CALLS + ("the range also calls %s at line %d, a function whose body holds %s (its definition at line "
+                        "%d)")
+    START = CALLS + "the call does not start its statement: "
+    CONSTANT = CALLS + "the call stands under the constant condition of the %s at line %d"
+    AFTER = CALLS + "the call stands after the %s at line %d, in a block that holds both, so the call may never run"
+    BRACE = CALLS + "the call stands inside the { at line %d, which opens no compound statement"
+    DIE = GOOD + "\n#define DIE abort()"
+    STOP = GOOD + "\nstatic void stop(void) { abort(); }"
+
+    def assert_rows(self, rows):
+        """Each row is (the keywords of source, the sentence of trap_source_problem or None); the range calls the bare
+        trap in some build in each (calls_bare_trap: D and E do not change it)."""
+        for kw, sentence in rows:
+            with self.subTest(**kw):
+                self.assertEqual(self.problem(**kw), sentence)
+                self.assertIs(lint.calls_bare_trap(*self.source(**kw)), True)
+
+    def test_a_range_that_can_end_the_process_otherwise(self):
+        """D: the range ends the process only through the bare macro.  So it holds, outside comments and literals and
+        outside directives, none of the trap builtins __builtin_trap, __builtin_debugtrap and __builtin_verbose_trap,
+        no call of abort, __builtin_abort or assert (with a blank before the ( too), no name of a macro the file
+        #defines, other than a bare trap macro, whose replacement leads to one of those, and no call of a function the
+        file defines whose body leads to one.  One row for each name, alone, then a trap on another line of the range,
+        a function-like macro whose body holds __builtin_trap, and the forms reached only through another macro or
+        function of the file: a macro whose body holds DIE, a function whose body uses DIE, a function whose body
+        calls stop, and a macro whose body calls stop.  Another trap on the range's lines gives the binary a branch to
+        a trap that is not the check's, and the binary part takes any such branch.  The sentence names the call that
+        passes B and C and the first such token in the order of the file; the call still calls the bare trap in some
+        build, so live: true is refused as before."""
+        self.assert_rows((
+            ({"rng": "  if (x == 2) __builtin_trap(); CHECK(x == 1);"}, self.ALSO % (6, "holds __builtin_trap", 6)),
+            ({"rng": "  if (x == 2) __builtin_debugtrap(); CHECK(x == 1);"},
+             self.ALSO % (6, "holds __builtin_debugtrap", 6)),
+            ({"rng": '  if (x == 2) __builtin_verbose_trap("check", "two"); CHECK(x == 1);'},
+             self.ALSO % (6, "holds __builtin_verbose_trap", 6)),
+            ({"rng": "  if (x == 2) abort(); CHECK(x == 1);"}, self.ALSO % (6, "calls abort", 6)),
+            ({"rng": "  assert(x != 2); CHECK(x == 1);"}, self.ALSO % (6, "calls assert", 6)),
+            ({"rng": "  if (x == 2) __builtin_abort(); CHECK(x == 1);"}, self.ALSO % (6, "calls __builtin_abort", 6)),
+            ({"definition": self.DIE, "rng": "  if (x == 2) DIE; CHECK(x == 1);"},
+             self.USES % (7, "DIE", 7, "abort", 3)),
+            ({"definition": self.STOP, "rng": "  if (x == 2) stop(); CHECK(x == 1);"},
+             self.FUNCTION % (7, "stop", 7, "abort", 3)),
+            ({"rng": "  CHECK(x == 1);\n  if (x == 2)\n    __builtin_trap();"},
+             self.ALSO % (6, "holds __builtin_trap", 8)),
+            ({"rng": "  CHECK(x == 1); assert (x != 2);"}, self.ALSO % (6, "calls assert", 6)),
+            ({"definition": self.GOOD + "\n#define FAIL(m) do { puts(m); __builtin_trap(); } while (0)",
+              "rng": '  if (x == 2) FAIL("two"); CHECK(x == 1);'}, self.USES % (7, "FAIL", 7, "__builtin_trap", 3)),
+            ({"definition": self.DIE + "\n#define HALT(m) DIE", "rng": "  if (x == 2) HALT(x); CHECK(x == 1);"},
+             self.USES % (8, "HALT", 8, "DIE", 4) + ", and DIE's replacement leads to abort"),
+            ({"definition": self.DIE + "\nstatic void halt(void) { DIE; }",
+              "rng": "  if (x == 2) halt(); CHECK(x == 1);"},
+             self.FUNCTION % (8, "halt", 8, "DIE", 4) + ", and DIE's replacement leads to abort"),
+            ({"definition": self.STOP + "\nstatic void quit(void) { stop(); }",
+              "rng": "  if (x == 2) quit(); CHECK(x == 1);"},
+             self.FUNCTION % (8, "quit", 8, "stop", 4) + ", and stop's body leads to abort"),
+            ({"definition": self.STOP + "\n#define QUIT stop()", "rng": "  if (x == 2) QUIT; CHECK(x == 1);"},
+             self.USES % (8, "QUIT", 8, "stop", 4) + ", and stop's body leads to abort")))
+        self.assert_refused_text(self.ALSO % (6, "calls abort", 6),
+                                 *self.source(rng="  if (x == 2) abort(); CHECK(x == 1);"), calls=True)
+
+    def test_a_range_that_ends_the_process_only_through_the_macro(self):
+        """D's controls, each read, one for each name: each trap builtin on a line outside the range; abort,
+        __builtin_abort and assert in a comment or a string, outside the range, or with no ( after the name, which
+        calls nothing; a macro that leads to abort, which the range does not name, and a macro that leads to none of
+        them; a function that leads to abort, which the range names but does not call; and a call of the bare macro,
+        which is never another way, whether the range holds two of them, or a function of the file whose body calls
+        it, or a macro of the file whose replacement calls it (theorem-cli's config_yaml and eval checks, among others,
+        call such functions)."""
+        self.assert_rows((
+            ({"after": "  if (x == 2) __builtin_trap();"}, None),
+            ({"after": "  if (x == 2) __builtin_debugtrap();"}, None),
+            ({"after": '  if (x == 2) __builtin_verbose_trap("check", "two");'}, None),
+            ({"rng": "  /* abort(); */ CHECK(x == 1);"}, None), ({"rng": '  puts("abort();"); CHECK(x == 1);'}, None),
+            ({"before": "  if (x == 2) abort();"}, None), ({"before": "  if (x == 2) __builtin_abort();"}, None),
+            ({"rng": "  void (*stop)(void) = abort; CHECK(x == 1);"}, None),
+            ({"rng": "  /* assert(x != 2); */ CHECK(x == 1);"}, None), ({"after": "  assert(x != 2);"}, None),
+            ({"definition": self.DIE}, None),
+            ({"definition": self.GOOD + "\n#define LIMIT (16)", "rng": "  y = LIMIT; CHECK(x < LIMIT);"}, None),
+            ({"definition": self.STOP, "rng": "  void (*f)(void) = stop; CHECK(x == 1);"}, None),
+            ({"definition": self.GOOD + "\nstatic void more(int v) { CHECK(v > 0); }",
+              "rng": "  more(x); CHECK(x == 1);"}, None),
+            ({"definition": self.GOOD + "\nstatic void more(int v) { CHECK(v > 0); }\nstatic void most(int v) "
+                            "{ more(v); }", "rng": "  most(x); CHECK(x == 1);"}, None),
+            ({"definition": self.GOOD + "\n#define CHECK_POSITIVE(v) CHECK((v) > 0)",
+              "rng": "  CHECK_POSITIVE(x); CHECK(x == 1);"}, None),
+            ({"rng": "  CHECK(x == 1); CHECK(y == 2);"}, None)))
+        self.assertEqual(self.lint_trap("code", self.DIE), [])
+
+    def test_a_guard_on_the_line_of_the_check(self):
+        """On one line, the guard if (x == 2) __builtin_trap(); and a call of CHECK under if (0).  Without D, the source
+        part would accept the range, and the binary part would take the guard's branch to its trap as the check's.  The
+        range ends the process otherwise than through CHECK, so D refuses it at the guard's __builtin_trap; the call
+        still calls the bare trap in some build.  Without the guard, E2 refuses the call under if (0)."""
+        text = ("#define CHECK(c) do { if (!(c)) __builtin_trap(); } while (0)\nint f(int x) {\n"
+                "  if (x == 2) __builtin_trap(); if (0) CHECK(x == 1);\n  return 0;\n}\n")
+        self.assert_refused_text(self.ALSO % (3, "holds __builtin_trap", 3), text, 3, 3, calls=True)
+        self.assertEqual(lint.trap_source_problem(text.replace("if (x == 2) __builtin_trap(); ", ""), 3, 3),
+                         self.CONSTANT % (3, "if", 3))
+
+    def test_a_check_that_prints_before_its_trap(self):
+        """Range 4-7, the block of if (argc == 1): it prints a message with fputs, then calls the bare CHECK, so a
+        failed check prints text before its trap (a gcc -O2 build writes the message to stderr and dies of SIGILL, and
+        the message is in the binary's bytes).  The range calls the bare trap, so live: true is refused
+        (calls_bare_trap).  The source part does not read the failure path, and accepts the range: live: code on a
+        check that prints before its trap is the facts review's to flag (review.md)."""
+        text = ("#include <stdio.h>\n#define CHECK(c) do { if (!(c)) __builtin_trap(); } while (0)\n"
+                "int main(int argc, char **argv) {\n  if (argc == 1) {\n"
+                '    fputs("failure-message-for-this-check\\n", stderr);\n    CHECK(argc != 1);\n  }\n  return 0;\n}\n')
+        self.assertIs(lint.calls_bare_trap(text, 4, 7), True)
+        self.assertEqual(self.lint_source(True, text, self.SRC + ":4-7"), [(self.H, self.LIVE_TRUE)])
+        self.assertIsNone(lint.trap_source_problem(text, 4, 7))
+
+    def test_a_call_that_does_not_start_its_statement(self):
+        """E1: each call of the bare macro in the range starts its statement: the code token before its name is ;, {,
+        }, else, do, a : that ends a label (name :, case ... :, default :, but not the : of ?:), or the ) that ends the
+        head of an if, while or for.  Any other token can make the call part of another statement, or a statement that
+        another macro makes conditional: NEVER, which a header can define as if (0); the , of x = 1, CHECK(b);, and
+        the : after a macro of the file, which is no label (LBL: CHECK(b); under #define LBL real).
+        The call in g(, which fails C too, gets the paren rule's sentence (test_no_call_stands_inside_a_parenthesis),
+        since another call of the range passes B and C.  The unbraced body of a do, do CHECK(b); while (0);, is
+        read."""
+        self.assert_rows((
+            ({"rng": "  NEVER CHECK(b);"}, self.START % 6 + "the token NEVER at line 6 stands before it"),
+            ({"rng": "  x = 1, CHECK(b);"}, self.START % 6 + "the token , at line 6 stands before it"),
+            ({"rng": "  y = x ? 1 : CHECK(b);"}, self.START % 6 + "the : before it at line 6 ends no label"),
+            ({"definition": self.GOOD + "\n#define LBL real", "rng": "  LBL: CHECK(b);"},
+             self.START % 7 + "the : before it at line 7 ends no label"),
+            ({"rng": "  do CHECK(b); while (0);"}, None),
+            ({"rng": "  g(CHECK(b)); CHECK(x);"}, self.INSIDE % (6, 6)),
+            ({"rng": "  l: CHECK(b);"}, None), ({"rng": "  switch (x) { case 1: CHECK(b); }"}, None),
+            ({"rng": "  switch (x) { case 1 ? 2 : 3: CHECK(b); }"}, None),
+            ({"rng": "  switch (x) { default: CHECK(b); }"}, None), ({"rng": "  if (b) y++; else CHECK(b);"}, None),
+            ({"rng": "  if (b) CHECK(b);"}, None), ({"rng": "  for (y = 0; y < x; y++) CHECK(b);"}, None),
+            ({"rng": "  { CHECK(b); }"}, None)))
+
+    def test_a_call_inside_a_parenthesis_is_refused_before_another_way_to_end(self):
+        """C runs before D and E (trap_source_problem): a range whose only call of the macro stands inside a ( that
+        the file shows, g(CHECK(b)), and that also calls abort, is refused with C4's sentence for that (, not with
+        D's "also calls abort".  Without C4's own test of the (, the call would pass C, and D's sentence would come
+        first."""
+        self.assertEqual(self.problem(rng="  g(CHECK(b)); abort();"), self.INSIDE % (6, 6))
+
+    def test_no_call_stands_inside_a_parenthesis(self):
+        """E1's paren rule: no ( of the code that the file shows is open at any call of the bare macro in the range,
+        each call that passes B, not only the first that passes B and C (C4's test and sentence).  The macro's
+        replacement is a statement, so a call of it can stand in an expression only inside a statement expression ({
+        ... }), where a &&, a || or a ?: around it can keep it from running: each such call is refused, whatever
+        stands around it, with the line of the call and the line of the ( open at it.  In each refused row the first
+        call of the range passes B and C; in the last one the call inside the ( comes first.  A ( that closes before
+        the call changes nothing."""
+        self.assert_rows((
+            ({"rng": "  CHECK(x); y = x && ({ CHECK(b); 1; });"}, self.INSIDE % (6, 6)),
+            ({"rng": "  CHECK(x); if (0) ({ CHECK(b); 0; });"}, self.INSIDE % (6, 6)),
+            ({"rng": "  CHECK(x); ({ CHECK(b); });"}, self.INSIDE % (6, 6)),
+            ({"rng": "  CHECK(x); y = 0 ? x = ({ CHECK(b); 1; }) : 2;"}, self.INSIDE % (6, 6)),
+            ({"rng": "  CHECK(x);\n  y = x || ({\n    CHECK(b);\n    1;\n  });"}, self.INSIDE % (8, 7)),
+            ({"rng": "  ({ CHECK(b); }); CHECK(x);"}, self.INSIDE % (6, 6)),
+            ({"rng": "  y = (x); if ((b)) CHECK(b); CHECK(x);"}, None)))
+
+    def test_no_call_stands_inside_a_brace_that_opens_no_compound_statement(self):
+        """E1's brace rule: each { around a call of the bare macro in the range, at any depth, opens a compound
+        statement: a function's body (a { at the file's scope after the ) of a declarator), or a block that starts a
+        statement (a { after ;, {, }, a label's or a case's :, else, do, or the ) of an if's, a while's, a for's or a
+        switch's head).  Any other { can stand in an expression whose ( the file does not show, where a && can keep
+        the call from running: LP { ... } RP with #define LP ( and #define RP ) in the header the file includes, and
+        a clang block ^{ ... }().  Each is refused, also with a compound statement inside it, naming the innermost such
+        {; so is an initializer's {.  A call in a function's body and in a block after each of those tokens is read."""
+        self.assert_rows((
+            ({"definition": self.HEADER, "rng": "  CHECK(x); y = 0 && LP { CHECK(b); 1; } RP;"}, self.BRACE % (7, 7)),
+            ({"definition": self.HEADER, "rng": "  CHECK(x); y = 0 && ^{ CHECK(b); return 1; }();"},
+             self.BRACE % (7, 7)),
+            ({"definition": self.HEADER, "rng": "  CHECK(x);\n  y = 0 && ^{\n    if (b) {\n      CHECK(b);\n    }\n"
+                                                "    return 1;\n  }();"}, self.BRACE % (10, 8)),
+            ({"rng": "  CHECK(x); int a[] = { CHECK(b) };"}, self.BRACE % (6, 6)),
+            ({"rng": "  CHECK(b);"}, None),
+            ({"rng": "  y++; { CHECK(b); }"}, None),
+            ({"rng": "  { { CHECK(b); } }"}, None),
+            ({"rng": "  { y++; } { CHECK(b); }"}, None),
+            ({"rng": "  l: { CHECK(b); }"}, None),
+            ({"rng": "  switch (x) { case 1: { CHECK(b); } }"}, None),
+            ({"rng": "  switch (x) { default: { CHECK(b); } }"}, None),
+            ({"rng": "  if (b) y++; else { CHECK(b); }"}, None),
+            ({"rng": "  do { CHECK(b); } while (x);"}, None),
+            ({"rng": "  if (b) { CHECK(b); }"}, None),
+            ({"rng": "  while (b) { CHECK(b); }"}, None),
+            ({"rng": "  for (y = 0; y < x; y++) { CHECK(b); }"}, None)))
+
+    def test_a_call_under_a_constant_condition_in_each_position(self):
+        """E2, one row for each position, refused, then the same position read: a call is the body of an if or of its
+        else, of a while, of a for (its condition is the part between its two ;) or of a switch.  For an if, a while
+        and a for, a condition of one integer literal decides by its value: the then-body of if (1), the else-body of
+        if (0), the body of while (1) and of while (ON) under #define ON 1, and of for (;;), whose empty condition is
+        not 0, run.  A switch's body stops under any constant condition, and is read when the condition holds a name.
+        A do's condition is not judged, since its body runs at least once: do { ... } while (0) and while (1 + 1 == 3)
+        are read.  A call in an operand of &&, || or ?: stands inside a ( (test_no_call_stands_inside_a_parenthesis)."""
+        on = self.GOOD + "\n#define ON 1"
+        self.assert_rows((
+            ({"rng": "  if (0) CHECK(b);"}, self.CONSTANT % (6, "if", 6)), ({"rng": "  if (1) CHECK(b);"}, None),
+            ({"rng": "  if (1) y++; else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) y++; else CHECK(b);"}, None),
+            ({"rng": "  while (0) CHECK(b);"}, self.CONSTANT % (6, "while", 6)),
+            ({"rng": "  while (1) { CHECK(b); }"}, None),
+            ({"definition": on, "rng": "  while (ON) { CHECK(b); }"}, None),
+            ({"rng": "  for (y = 0; 0; y++) CHECK(b);"}, self.CONSTANT % (6, "for", 6)),
+            ({"rng": "  for (;;) { CHECK(b); }"}, None),
+            ({"rng": "  switch (0) { case 0: CHECK(b); }"}, self.CONSTANT % (6, "switch", 6)),
+            ({"rng": "  switch (x) { case 0: CHECK(b); }"}, None),
+            ({"rng": "  do { CHECK(b); } while (0);"}, None),
+            ({"rng": "  do { CHECK(b); } while (1 + 1 == 3);"}, None)))
+
+    def test_a_call_under_each_kind_of_constant_condition(self):
+        """E2, one row for each kind of constant condition, refused, then a condition that is not constant, or whose
+        value lets the call run, read.  A condition is constant when its tokens are only numbers, character literals,
+        string literals, punctuators and names of object-like macros the file #defines: 0 (if (0) CHECK(b); is
+        test_a_call_under_a_constant_condition_in_each_position's first row); a nonzero integer, which stops an else; a
+        character literal; a string literal; an object-like macro whose replacement is one integer literal, which
+        decides by its value; and a constant of more than one token, which stops both branches.  An
+        integer literal decides by its value with or without a u or l suffix: if (1u), if (1UL), if (0u) ... else and
+        while (1u) are read, and if (0u) and the else of if (1u) are refused.  A condition with any other name is not
+        judged: if (x && 0) and if (sizeof (char) == 2) are read (the facts review's to judge).  A call of a constant
+        function-like macro of the file is a constant, so if (ZERO()) under #define ZERO() 0 is refused
+        (test_a_constant_function_like_macro_of_the_file).  A name in a statement expression in the condition counts
+        too: if (({ b; })) and while (({ int y = b; y; })) are read, and if (({ 0; })) is refused.  The rule reaches a
+        call through a block at any depth, through another head, and not past the end of the head's body."""
+        off, on = self.GOOD + "\n#define OFF 0", self.GOOD + "\n#define ON 1"
+        self.assert_rows((
+            ({"rng": "  if (b == 0) CHECK(b);"}, None),
+            ({"rng": "  if (2) y++; else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (2) CHECK(b);"}, None),
+            ({"rng": "  if ('a') CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (b == 'a') CHECK(b);"}, None),
+            ({"rng": '  if (!"a") CHECK(x == 1);'}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": '  if (b != "a"[0]) CHECK(x == 1);'}, None),
+            ({"definition": off, "rng": "  if (OFF) CHECK(b);"}, self.CONSTANT % (7, "if", 7)),
+            ({"definition": on, "rng": "  if (ON) y++; else CHECK(b);"}, self.CONSTANT % (7, "if", 7)),
+            ({"definition": on, "rng": "  if (ON) CHECK(b);"}, None),
+            ({"rng": "  if (1u) CHECK(b);"}, None),
+            ({"rng": "  if (1UL) CHECK(b);"}, None),
+            ({"rng": "  if (0u) y++; else CHECK(b);"}, None),
+            ({"rng": "  while (1u) { CHECK(b); break; }"}, None),
+            ({"rng": "  if (0u) CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (1u) y++; else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (1 + 1 == 3) CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (1 + 1 == 3) y++; else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (x && 0) CHECK(b);"}, None), ({"rng": "  if (sizeof (char) == 2) CHECK(b);"}, None),
+            ({"definition": self.GOOD + "\n#define ZERO() 0", "rng": "  if (ZERO()) CHECK(b);"},
+             self.CONSTANT % (7, "if", 7)),
+            ({"rng": "  if (({ b; })) CHECK(b);"}, None),
+            ({"rng": "  while (({ int y = b; y; })) { CHECK(b); }"}, None),
+            ({"rng": "  if (({ 0; })) CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) {\n    if (b) {\n      CHECK(b);\n    }\n  }"}, self.CONSTANT % (8, "if", 6)),
+            ({"rng": "  if (0) if (b) CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) y++; CHECK(b);"}, None)))
+
+    def test_a_constant_function_like_macro_of_the_file(self):
+        """E2: a call of a function-like macro that the file #defines once, whose replacement list holds only
+        numbers, character and string literals, punctuators and names of object-like macros of the file, and no
+        parameter, is a constant, with its arguments left out.  Under #define F(x) 0, if (F(1)) and if (F(b)) refuse
+        the call; such a condition is never one integer literal, so it stops each branch, as if (ONE()) under
+        #define ONE() 1 and the else of if (F(1)) show.  A replacement that holds its parameter (#define G(x) (x)) or
+        another name (#define H(x) (x + y)) is not judged."""
+        f, one = self.GOOD + "\n#define F(x) 0", self.GOOD + "\n#define ONE() 1"
+        self.assertEqual(self.problem(definition=f, rng="  if (F(1)) CHECK(b);"), self.CONSTANT % (7, "if", 7))
+        self.assertEqual(self.problem(definition=f, rng="  if (F(b)) CHECK(b);"), self.CONSTANT % (7, "if", 7))
+        self.assertEqual(self.problem(definition=f, rng="  if (F(1)) y++; else CHECK(b);"),
+                         self.CONSTANT % (7, "if", 7))
+        self.assertEqual(self.problem(definition=one, rng="  if (ONE()) CHECK(b);"), self.CONSTANT % (7, "if", 7))
+        self.assertIsNone(self.problem(definition=self.GOOD + "\n#define G(x) (x)", rng="  if (G(b)) CHECK(b);"))
+        self.assertIsNone(self.problem(definition=self.GOOD + "\n#define H(x) (x + y)", rng="  if (H(0)) CHECK(b);"))
+
+    def test_a_constant_condition_reaches_into_a_do(self):
+        """E2: a head's constant condition reaches a call in a do statement that is the head's body, at any depth.  A
+        call in a GNU statement expression ({ ... }) in the body stands inside a (, and gets the paren rule's sentence
+        first, under a constant condition or not.  The first call of the range, CHECK(x), passes B and C, and the
+        sentence names the second call.  A do under a condition with a name is read."""
+        self.assert_rows((
+            ({"rng": "  CHECK(x); if (0) do { CHECK(b); } while (0);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  CHECK(x); if (0) y = ({ CHECK(b); 0; });"}, self.INSIDE % (6, 6)),
+            ({"rng": "  CHECK(x); while (0) ({ CHECK(b); 0; });"}, self.INSIDE % (6, 6)),
+            ({"rng": "  if (1) ; else do { CHECK(b); } while (x);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  CHECK(x); if (b) do { CHECK(b); } while (0);"}, None),
+            ({"rng": "  CHECK(x); if (b) y = ({ CHECK(b); 0; });"}, self.INSIDE % (6, 6)),
+            ({"rng": "  if (b) ; else do { CHECK(b); } while (x);"}, None)))
+
+    def test_an_else_after_a_do_pairs_with_the_if_that_owns_the_do(self):
+        """E2: an else after a do statement pairs with the if whose body is the do, not with an if inside the do's body:
+        the do's while ends that body, with or without braces.  A while that starts a statement inside the body does
+        not end it: one after a switch head, a case, an if head, a label or an else.  So the else of if (1) is refused
+        under its constant condition, and the else of if (0) is read (it runs).  The constant condition of an if
+        reaches past a : after a macro of the file, which is no label (if (0) LABEL: if (x) CHECK(b); under #define
+        LABEL real)."""
+        self.assert_rows((
+            ({"rng": "  if (1) do if (x) y = 1; while (x); else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) do if (x) y = 1; while (x); else CHECK(b);"}, None),
+            ({"rng": "  if (1) do { if (x) y = 1; } while (x); else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) do { if (x) y = 1; } while (x); else CHECK(b);"}, None),
+            # a while that starts a statement of the do's body
+            ({"rng": "  if (1) do switch (x) while (x) if (x) y = 1; while (x); else CHECK(b);"},
+             self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (0) do switch (x) while (x) if (x) y = 1; while (x); else CHECK(b);"}, None),
+            ({"rng": "  if (1) do switch (x) case 1: while (x) if (x) y = 1; while (x); else CHECK(b);"},
+             self.CONSTANT % (6, "if", 6)),
+            # a while after a head's ), a label's : or an else starts a statement of the do's body, with a twin whose
+            # if is not constant, which runs the call
+            ({"rng": "  if (y) do if (1) while (z) g++; else CHECK(b); while (a);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (y) do if (1) L: while (z) g++; else CHECK(b); while (a);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (y) do if (1) if (e) g = 1; else while (z) g++; else CHECK(b); while (a);"},
+             self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (1) do if (c) while (z) g++; else CHECK(b); while (a);"}, None),
+            ({"rng": "  if (1) do if (c) L: while (z) g++; else CHECK(b); while (a);"}, None),
+            ({"rng": "  if (1) do if (c) if (e) g = 1; else while (z) g++; else CHECK(b); while (a);"}, None),
+            # the constant condition reaches past the : after a macro of the file
+            ({"definition": self.GOOD + "\n#define LABEL real", "rng": "  if (0) LABEL: if (x) CHECK(b);"},
+             self.CONSTANT % (7, "if", 7)),
+            ({"definition": self.GOOD + "\n#define LABEL real", "rng": "  if (0) LABEL: while (x) CHECK(b);"},
+             self.CONSTANT % (7, "if", 7))))
+
+    def test_a_do_whose_body_names_a_macro_of_the_file(self):
+        """E2 (_do_macro): a do whose body is not a { } block refuses the range when that body names a macro of the file
+        other than the bare trap macro, in the range or its function's lines before it: the reader does not expand the
+        macro, so it cannot tell where the body ends, and which if an else after it pairs with.  Refused, each with
+        if (1) and with if (0): a body ended by a nested macro's call, by an object-like G, by a ; from a macro's
+        argument, or by END defined twice, and a macro that stands for the ;, a macro that expands to nothing, a macro
+        label and a macro that stands for :.  So are two forms whose macro stands on a line of the function before the
+        range: the reader reads those lines too; and a macro inside a { } block of the do's body (#define M, then
+        do if (y) { g = 1; M } while (a);), which the do of a block around the name counts for too.  A do whose body
+        names no macro but the bare trap's, a braced do that names one, and a macro in a do's condition are read.  With
+        two calls in the range (CHECK(x); on the line above such a do), the sentence names the first: _do_macro judges
+        the range, not one call."""
+        do = (self.CALLS + "the do with no braces at line %d names %s, a macro of the file, in its body at line %d, "
+              "so the reader cannot tell where the do's body ends")
+        rows = []
+        for definition, rng, name in (
+                ("#define END() ;\n#define G() g = 1 END()", "do if (y) G() while (a); else CHECK(b);", "G"),
+                ("#define END() ;\n#define G g = 1 END()", "do if (y) G while (a); else CHECK(b);", "G"),
+                ("#define S(x) g = x", "do if (y) S(1;) while (a); else CHECK(b);", "S"),
+                ("#define END ;\n#define END ;", "do if (y) g = 1 END while (a); else CHECK(b);", "END"),
+                ("#define SEMI ;", "do if (x) y = 1 SEMI while (x); else CHECK(b);", "SEMI"),
+                ("#define SET(v) v = 1;", "do if (x) SET(y) while (x); else CHECK(b);", "SET"),
+                ("#define NOTHING", "do if (x) y = 1; NOTHING while (x); else CHECK(b);", "NOTHING"),
+                ("#define NOP(v)", "do if (x) y = 1; NOP(y) while (x); else CHECK(b);", "NOP"),
+                ("#define L lbl", "do L: while (x) if (x) y = 1; while (x); else CHECK(b);", "L"),
+                ("#define COLON :", "do L COLON while (x) if (x) y = 1; while (x); else CHECK(b);", "COLON"),
+                ("#define M", "do if (y) { g = 1; M } while (a); else CHECK(b);", "M")):
+            line = 6 + definition.count("\n") + 1
+            for head in ("if (1) ", "if (0) "):
+                rows.append(({"definition": self.GOOD + "\n" + definition, "rng": "  " + head + rng},
+                             do % (line, line, name, line)))
+        for definition, before, rng, name, line in (
+                ("#define SEMI ;", "do if (y) g = 1 SEMI", "  while (a); else CHECK(b);", "SEMI", 8),
+                ("#define G() g = 1;", "do if (y) G()\n  while (a);", "  else CHECK(b);", "G", 9)):
+            for head in ("if (1) ", "if (0) "):
+                rows.append(({"definition": self.GOOD + "\n" + definition, "before": "  " + head + before, "rng": rng},
+                             do % (line, 7, name, 7)))
+        for head in ("if (1) ", "if (0) "):   # two calls: the sentence names the first, on line 7
+            rows.append(({"definition": self.GOOD + "\n#define SEMI ;",
+                          "rng": "  CHECK(x);\n  " + head + "do if (y) g = 1 SEMI while (a); else CHECK(b);"},
+                         do % (7, 8, "SEMI", 8)))
+        self.assert_rows(rows + [
+            ({"rng": "  do if (x) CHECK(b); while (0);"}, None),
+            ({"rng": "  do y = 1; while (0);\n  CHECK(b);"}, None),
+            ({"definition": self.GOOD + "\n#define M 1", "rng": "  do { y = M; } while (0);\n  CHECK(b);"}, None),
+            ({"definition": self.GOOD + "\n#define M 1", "rng": "  do y = 1; while (M);\n  CHECK(b);"}, None)])
+
+    def test_a_call_added_to_a_range_under_a_folded_or_a_constant_condition(self):
+        """E2 on a line added after line 308 of theorem-cli's fuzz/core_argv_fuzzer.c at aad877af, in the range of its
+        core_argv checks[5] (299-309), in a smaller file: if (0) CHECK(...) there is refused, and
+        if (sizeof (char) == 2) CHECK(...) is read."""
+        text = (self.GOOD + "\nint f(int n, const char *out, int out_len) {\n    int pos = 0;\n"
+                "    CHECK(out_len >= 0);\n    for (int k = 0; k < n; k++) {\n"
+                "        CHECK(pos + 1 <= out_len && out[pos] == '\\n');\n        pos += 1;\n    }\n"
+                "    CHECK(pos == out_len);\n%s\n    return 0;\n}\n")
+        self.assert_refused_text(self.CONSTANT % (10, "if", 10), text % "    if (0) CHECK(pos == 7);", 4, 10,
+                                 calls=True)
+        self.assertIsNone(lint.trap_source_problem(text % "    if (sizeof (char) == 2) CHECK(pos == 7);", 4, 10))
+
+    def test_a_call_after_a_jump(self):
+        """E3: no call of the bare macro follows, in its block or in a block around it, a jump that is not the body
+        of an if, else, while, for or do: such a jump leaves the block, so the call may never run.  One row for each
+        jump, refused alone, then the same jump as the body of an if, read: return, goto, break, continue, a call of
+        exit, _exit, _Exit, quick_exit, longjmp, siglongjmp and __builtin_unreachable, and a call of a function the
+        file declares _Noreturn or __attribute__((noreturn)).  A call of a function the file declares [[noreturn]],
+        noreturn (#define noreturn _Noreturn, as stdnoreturn.h has it), __noreturn__, __attribute__((__noreturn__)),
+        __declspec(noreturn) (in the specifiers and after the parameters), _Noreturn after the return type
+        (void _Noreturn die(void); and void _Noreturn (die)(void), quit(void);), __attribute__((noreturn())),
+        __attribute((noreturn)) or through a macro of the file that leads to a mark (above the call or below it) has
+        only the refused row.  A jump the reader cannot place, as after a ,, counts as one that leaves its block, and so
+        does a jump before a block that holds the call.  A call of a function the file does not declare so is read.  A
+        jump that is the body of a head is read whatever the head's condition (if (1) return; is the facts review's).  A
+        jump inside an inner block leaves only that block, so a call after the block's } is read (theorem-cli's
+        config_yaml and eval checks rely on this).  E3 stops at any label: a call after a case, a default or a named
+        label that stands between the jump and the call is read, whether or not a goto names the label."""
+        die = self.GOOD + '\n_Noreturn void die(const char *m);'
+        fail = self.GOOD + "\nvoid fail(void) __attribute__((noreturn));"
+        rows = [({"rng": "  return 0; CHECK(b);"}, self.AFTER % (6, "return", 6)),
+                ({"rng": "  goto out; CHECK(b);\nout:"}, self.AFTER % (6, "goto", 6)),
+                ({"rng": "  while (b) { break; CHECK(b); }"}, self.AFTER % (6, "break", 6)),
+                ({"rng": "  while (b) { continue; CHECK(b); }"}, self.AFTER % (6, "continue", 6)),
+                ({"rng": "  if (b) return 0; CHECK(b);"}, None), ({"rng": "  if (b) goto out; CHECK(b);\nout:"}, None),
+                ({"rng": "  while (b) { if (x) break; CHECK(b); }"}, None),
+                ({"rng": "  while (b) { if (x) continue; CHECK(b); }"}, None)]
+        for call in ("exit(1)", "_exit(1)", "_Exit(1)", "quick_exit(1)", "longjmp(env, 1)", "siglongjmp(env, 1)",
+                     "__builtin_unreachable()"):
+            rows += [({"rng": "  %s; CHECK(b);" % call}, self.AFTER % (6, "call of " + call.split("(")[0], 6)),
+                     ({"rng": "  if (b) %s; CHECK(b);" % call}, None)]
+        rows += [({"definition": die, "rng": '  die("x"); CHECK(b);'}, self.AFTER % (7, "call of die", 7)),
+                 ({"definition": die, "rng": '  if (b) die("x"); CHECK(b);'}, None),
+                 ({"definition": fail, "rng": "  fail(); CHECK(b);"}, self.AFTER % (7, "call of fail", 7)),
+                 ({"definition": fail, "rng": "  if (b) fail(); CHECK(b);"}, None)]
+        for declaration in ("void die(void) __attribute__((noreturn()));", "void die(void) __attribute((noreturn));",
+                            "__noreturn__ void die(void);", "void die(void) __attribute__((__noreturn__));",
+                            "void die(void) __declspec(noreturn);", "__declspec(noreturn) void die(void);",
+                            "void _Noreturn die(void);"):
+            rows.append(({"definition": self.GOOD + "\n" + declaration, "rng": "  die(); CHECK(b);"},
+                         self.AFTER % (7, "call of die", 7)))
+        rows += [({"definition": self.GOOD + "\nvoid _Noreturn (die)(void), quit(void);", "rng": "  quit(); CHECK(b);"},
+                  self.AFTER % (7, "call of quit", 7)),
+                 ({"definition": self.GOOD + "\n#define NRDECL(n) void _Noreturn (n)(void)\nNRDECL(die), quit(void);",
+                   "rng": "  quit(); CHECK(b);"}, self.AFTER % (8, "call of quit", 8)),
+                 ({"definition": self.GOOD + "\n#define NR __attribute__((noreturn()))\nvoid die(void) NR;",
+                   "rng": "  die(); CHECK(b);"}, self.AFTER % (8, "call of die", 8)),
+                 ({"definition": self.GOOD + "\n[[noreturn]] void stop(void);", "rng": "  stop(); CHECK(b);"},
+                  self.AFTER % (7, "call of stop", 7)),
+                 ({"definition": self.GOOD + "\n#define noreturn _Noreturn\nnoreturn void quit(void);",
+                   "rng": "  quit(); CHECK(b);"}, self.AFTER % (8, "call of quit", 8)),
+                 ({"definition": self.GOOD + "\n#define NORETURN __attribute__((noreturn))\nNORETURN void halt(void);",
+                   "rng": "  halt(); CHECK(b);"}, self.AFTER % (8, "call of halt", 8)),
+                 ({"definition": self.GOOD + "\n#define NORET() __attribute__((noreturn))\nvoid hold(void) NORET();",
+                   "rng": "  hold(); CHECK(b);"}, self.AFTER % (8, "call of hold", 8)),
+                 ({"definition": self.GOOD + "\nvoid done(void);", "rng": "  done(); CHECK(b);"}, None),
+                 ({"rng": "  y++, exit(1); CHECK(b);"}, self.AFTER % (6, "call of exit", 6)),
+                 ({"rng": "  return 0;\n  {\n    CHECK(b);\n  }"}, self.AFTER % (8, "return", 6)),
+                 ({"rng": "  if (b) { return 0; } CHECK(b);"}, None),
+                 ({"rng": "  if (b) y++; else return 0; CHECK(b);"}, None),
+                 ({"rng": "  switch (x) { case 1: y++; break; case 2: CHECK(b); }"}, None),
+                 ({"rng": "  switch (x) { case 1: return 0; default: CHECK(b); }"}, None),
+                 ({"rng": "  goto l; l: CHECK(b);"}, None),
+                 ({"rng": "  switch (x) { case 1: return 0; case 2: y++; break; CHECK(b); }"},
+                  self.AFTER % (6, "break", 6))]
+        self.assert_rows(rows)
+        text, first, last = self.source(rng='  die("x"); CHECK(b);')
+        self.assertIsNone(lint.trap_source_problem(text, first, last))
+        self.assertEqual(lint.trap_source_problem(text + "_Noreturn void die(const char *m);\n", first, last),
+                         self.AFTER % (6, "call of die", 6))
+
+    def test_noreturn_in_a_parameter_or_a_body_declares_nothing(self):
+        """E3 reads a no-return mark only in a function's own declaration, its specifiers or an attribute, and in a
+        body never a bare noreturn: a parameter named noreturn (int gate(int noreturn)) and a statement noreturn =
+        f(1); in another function's body mark nothing, so a call of gate or of f before the macro's call is read.  The
+        same file with the parameter named value is read too."""
+        gate = (self.GOOD + "\nint gate(int %s) { return %s; }\nint t(int x) {\n  int y = gate(x); CHECK(y == 1);\n"
+                "  return y;\n}\n")
+        self.assertIsNone(lint.trap_source_problem(gate % ("noreturn", "noreturn"), 4, 4))
+        self.assertIsNone(lint.trap_source_problem(gate % ("value", "value"), 4, 4))
+        body = (self.GOOD + "\nint f(int v) { return v; }\n"
+                "void h(void) { int noreturn; noreturn = f(1); (void) noreturn; }\n"
+                "void t(int b) {\n  f(1); CHECK(b);\n}\n")
+        self.assertIsNone(lint.trap_source_problem(body, 5, 5))
+
+    def test_a_function_named_noreturn_declares_nothing(self):
+        """E3: a name noreturn that a ( follows is the name of a function, declared or called, and never a
+        specifier, so it marks nothing: int noreturn(int value) { return value; } with a call of it before the macro's
+        call is read, as is the same file with the function named gate, a prototype int noreturn(int value); with a
+        call noreturn(x); before the macro's call, and a function g declared beside noreturn in one declaration, int
+        noreturn(int value), g(int value);, with a call g(1); before it."""
+        named = (self.GOOD + "\nint %s(int value) { return value; }\nint t(int x) {\n  int y = %s(x); CHECK(y == 1);\n"
+                 "  return y;\n}\n")
+        self.assertIsNone(lint.trap_source_problem(named % ("noreturn", "noreturn"), 4, 4))
+        self.assertIsNone(lint.trap_source_problem(named % ("gate", "gate"), 4, 4))
+        prototype = self.GOOD + "\nint noreturn(int value);\nvoid t(int x, int b) {\n  noreturn(x); CHECK(b);\n}\n"
+        self.assertIsNone(lint.trap_source_problem(prototype, 4, 4))
+        beside = self.GOOD + "\nint noreturn(int value), g(int value);\nvoid t(int b) {\n  g(1); CHECK(b);\n}\n"
+        self.assertIsNone(lint.trap_source_problem(beside, 4, 4))
+
+    def test_a_mark_name_the_file_defines_counts_only_through_its_definition(self):
+        """E3: a name of the no-return marks that the file #defines is no mark by itself; it counts only through its
+        own replacement, as any macro of the file does.  Under #define noreturn x and #define ALIAS noreturn, int
+        ALIAS(int value) is the returning function x, and a call of it before the macro's call is read; so is int
+        noreturn(int value) under #define noreturn x alone, and a call of quiet under #define noreturn static with
+        noreturn void quiet(void) { }, which is static void quiet(void) { }.  Under #define noreturn _Noreturn,
+        noreturn void die(void); still declares die not to return, through _Noreturn.  A mark name inside its own
+        replacement is a mark, since C does not expand it again there: #define noreturn __attribute__((noreturn)),
+        #define __noreturn__ __attribute__((__noreturn__)) and #define noreturn [[noreturn]] each mark die, also
+        through #define NORETURN noreturn."""
+        alias = (self.GOOD + "\n#define noreturn x\n#define ALIAS noreturn\nint ALIAS(int value) { return value; }\n"
+                 "int t(int input) {\n  int y = ALIAS(input); CHECK(y == 1);\n  return y;\n}\n")
+        self.assertIsNone(lint.trap_source_problem(alias, 6, 6))
+        one = (self.GOOD + "\n#define noreturn x\nint noreturn(int value) { return value; }\n"
+               "int t(int input) {\n  int y = noreturn(input); CHECK(y == 1);\n  return y;\n}\n")
+        self.assertIsNone(lint.trap_source_problem(one, 5, 5))
+        static = self.GOOD + "\n#define noreturn static\nnoreturn void quiet(void) { }"
+        self.assertIsNone(self.problem(definition=static, rng="  quiet(); CHECK(b);"))
+        self.assertEqual(self.problem(definition=self.GOOD + "\n#define noreturn _Noreturn\nnoreturn void die(void);",
+                                      rng="  die(); CHECK(b);"), self.AFTER % (8, "call of die", 8))
+        self.assertEqual(self.problem(definition=self.GOOD + "\n#define noreturn __attribute__((noreturn))\n"
+                                      "noreturn void die(void);", rng="  die(); CHECK(b);"),
+                         self.AFTER % (8, "call of die", 8))
+        self.assertEqual(self.problem(definition=self.GOOD + "\n#define __noreturn__ __attribute__((__noreturn__))\n"
+                                      "__noreturn__ void die(void);", rng="  die(); CHECK(b);"),
+                         self.AFTER % (8, "call of die", 8))
+        self.assertEqual(self.problem(definition=self.GOOD + "\n#define noreturn [[noreturn]]\n"
+                                      "noreturn void die(void);", rng="  die(); CHECK(b);"),
+                         self.AFTER % (8, "call of die", 8))
+        self.assertEqual(self.problem(definition=self.GOOD + "\n#define NORETURN noreturn\n#define noreturn "
+                                      "__attribute__((noreturn))\nNORETURN void die(void);", rng="  die(); CHECK(b);"),
+                         self.AFTER % (9, "call of die", 9))
+
+    def test_a_member_or_a_call_named_noreturn_in_a_macro_marks_nothing(self):
+        """E3 reads a macro's replacement for a mark (_no_return_mark), and a mark name after a . or a ->, a member,
+        or one that a ( follows, a call, is no mark there: under #define IS_NR(f) ((f)->noreturn), with a struct
+        member noreturn, and under #define CALL_NR(x) noreturn(x), with a function noreturn that returns, a use of
+        the macro before the macro's call is read."""
+        member = (self.GOOD + "\nstruct fn { int noreturn; };\n#define IS_NR(f) ((f)->noreturn)\n"
+                  "void t(struct fn *g, int b) {\n  int y = IS_NR(g); CHECK(b);\n}\n")
+        self.assertIsNone(lint.trap_source_problem(member, 5, 5))
+        call = (self.GOOD + "\nint noreturn(int value) { return value; }\n#define CALL_NR(x) noreturn(x)\n"
+                "void t(int b) {\n  CALL_NR(1); CHECK(b);\n}\n")
+        self.assertIsNone(lint.trap_source_problem(call, 5, 5))
+
+    def test_a_no_return_declaration_in_a_body_counts(self):
+        """E3 reads a declaration in a function's body too, with the marks that cannot be an ordinary name there:
+        _Noreturn, __attribute__((noreturn)), [[noreturn]], __declspec(noreturn) and a macro of the file that leads
+        to a mark.  Each such declaration of die in the range's function, above the range, makes a call of die before
+        the macro's call a jump.  A bare __noreturn__, which can be an ordinary name there, marks nothing: with
+        __noreturn__ void die(void); above the range, a call of die before the macro's call is read."""
+        self.assert_rows((
+            ({"before": "  _Noreturn void die(void);", "rng": "  die(); CHECK(b);"},
+             self.AFTER % (7, "call of die", 7)),
+            ({"before": "  void die(void) __attribute__((noreturn));", "rng": "  die(); CHECK(b);"},
+             self.AFTER % (7, "call of die", 7)),
+            ({"before": "  [[noreturn]] void die(void);", "rng": "  die(); CHECK(b);"},
+             self.AFTER % (7, "call of die", 7)),
+            ({"before": "  __declspec(noreturn) void die(void);", "rng": "  die(); CHECK(b);"},
+             self.AFTER % (7, "call of die", 7)),
+            ({"definition": self.GOOD + "\n#define NORETURN __attribute__((noreturn))",
+              "before": "  NORETURN void die(void);", "rng": "  die(); CHECK(b);"},
+             self.AFTER % (8, "call of die", 8)),
+            ({"before": "  __noreturn__ void die(void);", "rng": "  die(); CHECK(b);"}, None)))
+
+    def test_a_jump_that_is_the_body_of_a_head_is_read(self):
+        """E3 does not count a jump that is itself the body of an if, an else, a while, a for or a do, whatever the
+        head's condition: one row for each head but if and else, whose rows are test_a_call_after_a_jump's, each read,
+        and each refused if E3 counted that head's jump.  The call stands after the whole statement, where it can run
+        (a break leaves the loop or the do, and the if's condition can be false).  A call after a return that is a
+        do's body, or a while (1)'s, cannot run: such rows are the facts review's, and no test here says they are
+        sound."""
+        self.assert_rows((
+            ({"rng": "  while (x) break; CHECK(b);"}, None),
+            ({"rng": "  for (;;) break; CHECK(b);"}, None),
+            ({"rng": "  do break; while (0); CHECK(b);"}, None)))
+
+    def test_no_label_in_a_struct_body_or_an_initializer(self):
+        """E3 stops at a label only where one can stand: a name (no keyword but default) or a case, and a :, at the
+        start of a statement in a block that opens a compound statement.  An anonymous bit-field int : 3; in a struct
+        body and a GNU designator { y: 1 } in an initializer are no labels, so the call after the return is refused, and
+        so is int : 3; in a function's body (not C, but the keyword makes no label), and so is a case of a switch inside
+        a GNU statement expression ({ ... }), and so is a macro of the file before a : (EN : long { A }; under #define
+        EN enum E, which the reader does not expand); a named label and a case after the return are read."""
+        self.assert_rows((
+            ({"rng": "  return 0;\n  struct S { int : 3; int y; } s;\n  CHECK(b);"}, self.AFTER % (8, "return", 6)),
+            ({"rng": "  return 0;\n  struct P { int y; } p = { y: 1 };\n  CHECK(b);"}, self.AFTER % (8, "return", 6)),
+            ({"rng": "  return 0;\n  int : 3;\n  CHECK(b);"}, self.AFTER % (8, "return", 6)),
+            ({"rng": "  return 0;\n  y = ({ switch (x) { case 1: ; } 0; });\n  CHECK(b);"},
+             self.AFTER % (8, "return", 6)),
+            ({"definition": self.GOOD + "\n#define EN enum E", "rng": "  return 0;\n  EN : long { A };\n  CHECK(b);"},
+             self.AFTER % (9, "return", 7)),
+            ({"rng": "  return 0; L: CHECK(b);"}, None),
+            ({"rng": "  switch (x) { case 1: return 0; case 2: CHECK(b); }"}, None)))
+
+    def test_a_pasted_encoding_prefix_and_a_macro_before_a_colon(self):
+        """Two forms whose call can never run, each refused by some rule.  A ## whose left operand is an encoding
+        prefix (L, u, U or u8) pastes a prefixed literal, which the plain form refuses written out (docs/facts.md: no
+        encoding prefix): under #define W() L ## 'a', gcc reads if (W()) as if (L'a'), which is true, so the call in
+        the else never runs.  A macro of the file before a : is no label: under #define EN enum E, EN : int { A };
+        declares an enum with a fixed type, as enum E : int { A }; does, so a call after a return and that line never
+        runs (gcc 14.2, -std=c11 and -std=gnu17, run: exit 0).  The forms written out are refused too."""
+        for kw in ({"definition": self.GOOD + "\n#define W() L ## 'a'", "rng": "  if (W()) y = 1; else CHECK(b);"},
+                   {"definition": self.GOOD + "\n#define W() u ## 'a'", "rng": "  if (W()) y = 1; else CHECK(b);"},
+                   {"definition": self.GOOD + "\n#define W() U ## 'a'", "rng": "  if (W()) y = 1; else CHECK(b);"},
+                   {"definition": self.GOOD + '\n#define W() u8 ## "a"', "rng": "  if (W()) y = 1; else CHECK(b);"},
+                   {"definition": self.GOOD + "\n#define EN enum E",
+                    "rng": "  return 0;\n  EN : int { A };\n  CHECK(b);"},
+                   {"rng": "  if (L'a') y = 1; else CHECK(b);"},
+                   {"rng": "  return 0;\n  enum E : int { A };\n  CHECK(b);"}):
+            with self.subTest(**kw):
+                self.assertIsNotNone(self.problem(**kw))
+
+    def test_an_else_after_a_do_whose_body_ends_with_a_brace(self):
+        """E2's else after a do: the while of a do with no braces ends the do's body also after a } (a braced if in the
+        body), and only the do's own while does: the while of a braced do inside the body leaves the body open, so its
+        else still pairs with the body's if.  In both rows gcc pairs the last else with if (1), so the call never runs
+        (gcc 14.2, -std=c11 and -std=gnu17, run: exit 0)."""
+        self.assert_rows((
+            ({"rng": "  if (1) do if (x) { y = 1; } while (y); else CHECK(b);"}, self.CONSTANT % (6, "if", 6)),
+            ({"rng": "  if (1) do if (x) do { y = 1; } while (y); else y = 2; while (y); else CHECK(b);"},
+             self.CONSTANT % (6, "if", 6))))
+
+    def test_a_macro_that_can_make_a_call_conditional(self):
+        """E4: the range names no macro the file #defines, other than a bare trap macro, whose replacement leads to
+        if, else, while, for, do, switch, return, goto, break, continue, ?, && or ||, or to a call that does not return
+        (exit, _exit, _Exit, quick_exit, longjmp, siglongjmp, __builtin_unreachable, or a function the file declares
+        _Noreturn), outside the arguments of a call of the bare macro.  One row for each of those words and names,
+        refused alone, then the same macro in the arguments of the call, read; then WHEN(b) under #define WHEN(c) if
+        (c), which makes the call after it conditional, and UNLESS, whose body holds WHEN.  E4 comes before E1, so the
+        sentence names the macro."""
+        rows = []
+        for word in ("if", "else", "while", "for", "do", "switch", "return", "goto", "break", "continue", "?", "&&",
+                     "||", "exit(1)", "_exit(1)", "_Exit(1)", "quick_exit(1)", "longjmp(env, 1)", "siglongjmp(env, 1)",
+                     "__builtin_unreachable()"):
+            definition = self.GOOD + "\n#define M " + word
+            rows += [({"definition": definition, "rng": "  M; CHECK(b);"},
+                      self.USES % (7, "M", 7, word.split("(")[0], 3)),
+                     ({"definition": definition, "rng": "  CHECK(b M b);"}, None)]
+        die = self.GOOD + "\n_Noreturn void die(void);\n#define DIE die()"
+        when = self.GOOD + "\n#define WHEN(c) if (c)"
+        rows += [({"definition": die, "rng": "  DIE; CHECK(b);"}, self.USES % (8, "DIE", 8, "die", 4)),
+                 ({"definition": die, "rng": "  CHECK(b DIE b);"}, None),
+                 ({"definition": when, "rng": "  WHEN(b) CHECK(b);"}, self.USES % (7, "WHEN", 7, "if", 3)),
+                 ({"definition": when + "\n#define UNLESS(c) WHEN(!(c))", "rng": "  UNLESS(b) CHECK(b);"},
+                  self.USES % (8, "UNLESS", 8, "WHEN", 4) + ", and WHEN's replacement leads to if")]
+        self.assert_rows(rows)
+
+    def test_a_macro_above_the_range_in_its_function(self):
+        """E4 reads the range and the lines of its function before it, from the function body's {: BAIL; on the line
+        above the range, under #define BAIL return 0, can end the block before the call, and is refused with E4's
+        sentence, which says the use stands in the range's function before the range.  BAIL used after the range, or
+        in another function, is read."""
+        bail = self.GOOD + "\n#define BAIL return 0"
+        self.assert_rows((
+            ({"definition": bail, "before": "  BAIL;", "rng": "  CHECK(b); CHECK(x);"},
+             self.CALLS % 8 + "the range's function, before the range, also uses BAIL at line 7, a macro whose "
+                              "replacement holds return (its #define at line 3)"),
+            ({"definition": bail, "rng": "  CHECK(b); CHECK(x);", "after": "  BAIL;"}, None),
+            ({"definition": bail + "\nint g(void) { BAIL; }", "rng": "  CHECK(b); CHECK(x);"}, None)))
+
+    def test_calls_in_deep_blocks_are_read_in_linear_time(self):
+        """E1-E3 read each call's place from the index _CSource builds in one pass (_statements): 4,000 calls inside
+        5,000 blocks, each the body of an if (b) (123 KB), are read in linear time.  A reader that walked the blocks
+        around each call would read 20 million blocks."""
+        text = (self.GOOD + "\nvoid f(int b) {\n" + "  if (b) {\n" * 5000 + "  CHECK(b);\n" * 4000 + "  }\n" * 5000
+                + "}\n")
+        start = time.monotonic()
+        self.assertIsNone(lint.trap_source_problem(text, 5003, 9002))
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_conditions_inside_conditions_are_read_in_linear_time(self):
+        """E2 keeps for each ( whether its tokens are constant, those of each ( inside it included: 6,000 conditions,
+        each inside the one before it through a statement expression (114 KB), are each read once.  A reader that read
+        each condition's tokens again would read 18 million levels of conditions."""
+        condition = "b"
+        for _ in range(6000):
+            condition = "({ if (%s) b++; 1; })" % condition
+        text = self.GOOD + "\nvoid f(int b) {\n  if (%s) b++;\n  CHECK(b);\n}\n" % condition
+        start = time.monotonic()
+        self.assertIsNone(lint.trap_source_problem(text, 4, 4))
+        self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_long_chain_of_macros_is_read_in_linear_time(self):
+        """D and E4 follow the file's #defines once for each kind (_leading_macros): with 5,000 #defines, each of the
+        name before it, and 1,800 uses of the last one in the range (121 KB), the range is read in linear time, and
+        refused at the first use when the first #define leads to abort or to if.  A reader that followed the chain
+        again for each use would read 9 million #defines, and one that followed it by recursion would stop at
+        Python's recursion limit."""
+        for head, sentence in (("0", None),
+                               ("abort()", self.USES % (6804, "M5000", 5004, "M4999", 5001)
+                                + ", and M4999's replacement leads to abort"),
+                               ("if", self.USES % (6804, "M5000", 5004, "M4999", 5001)
+                                + ", and M4999's replacement leads to if")):
+            with self.subTest(head=head):
+                text = ("#define M0 %s\n" % head + "".join("#define M%d M%d\n" % (i, i - 1) for i in range(1, 5001))
+                        + self.GOOD + "\nvoid f(int b) {\n" + "  b = M5000;\n" * 1800 + "  CHECK(b);\n}\n")
+                start = time.monotonic()
+                self.assertEqual(lint.trap_source_problem(text, 5004, 6804), sentence)
+                self.assertLess(time.monotonic() - start, 5)
+
+    def test_a_long_chain_of_functions_is_read_in_linear_time(self):
+        """D follows the functions the file defines once (_statements finds them in its one pass, _leading_macros
+        follows them): with 3,000 functions, each calling the one before it, and 600 calls of the last one in the range
+        (116 KB), the range is read in linear time, and refused at the first call when the first function calls abort.
+        A reader that followed the chain again for each call would read 1.8 million functions."""
+        for body, sentence in (("b++;", None), ("abort();", self.FUNCTION % (3605, "F3000", 3005, "F2999", 3003)
+                                                + ", and F2999's body leads to abort")):
+            with self.subTest(body=body):
+                text = (self.GOOD + "\nstatic int b;\nstatic void F0(void) { %s }\n" % body
+                        + "".join("static void F%d(void) { F%d(); }\n" % (i, i - 1) for i in range(1, 3001))
+                        + "void f(void) {\n" + "  F3000();\n" * 600 + "  CHECK(b);\n}\n")
+                start = time.monotonic()
+                self.assertEqual(lint.trap_source_problem(text, 3005, 3605), sentence)
+                self.assertLess(time.monotonic() - start, 5)
+
+    def test_ranges_of_one_long_function_are_read_in_linear_time(self):
+        """E4 reads the range's function before the range through two indexes that _CSource builds in one pass each
+        (tops, and control_uses), so each range of a file costs two binary searches: 6,600 ranges of one line in one
+        function, each a call of CHECK whose argument uses AND (119 KB), are read through one _CSource in linear time,
+        all accepted, and all refused when the function's first line uses AND.  A reader that read the function from
+        its { again for each range would read 152 million tokens."""
+        for head in ("", "  b = 0 AND b;\n"):
+            with self.subTest(head=head):
+                first = 4 + head.count("\n")
+                text = self.GOOD + "\n#define AND &&\nvoid f(int b) {\n" + head + "  CHECK(b AND b);\n" * 6600 + "}\n"
+                start = time.monotonic()
+                src = lint._CSource(text)
+                problems = [lint._trap_problem(src, line, line) for line in range(first, first + 6600)]
+                self.assertLess(time.monotonic() - start, 5)
+                self.assertEqual(problems, [None if not head else
+                                            self.CALLS % line + "the range's function, before the range, also uses AND "
+                                            "at line 4, a macro whose replacement holds && (its #define at line 2)"
+                                            for line in range(first, first + 6600)])
+
+
+class LineFacts(unittest.TestCase):
+    """A build's line fact, lines/<build>.tsv (binary_code.py), in a tree: lint holds its name to a build without UBSan
+    that harness.yaml publishes (paths), and its text to binary_code.parse and to the binary harness.yaml pins for its
+    build (schema); only a release pull request changes it (paths)."""
+
+    H = "projects/zlib/checksum_fuzzer/harness.yaml"
+    PLAIN = "projects/zlib/checksum_fuzzer/lines/plain.tsv"
+
+    def pin(self, t, build):
+        """The fixture's builds.<build>.sha256 of zlib/checksum_fuzzer."""
+        return t.yaml(self.H)["builds"][build]["sha256"]
+
+    def test_a_line_fact_of_the_pinned_binary_is_clean(self):
+        with tree() as t:
+            t.write(self.PLAIN, fact(*ROWS, sha=self.pin(t, "plain")))
+            t.write(layout.line_fact("zlib", "checksum_fuzzer", "asan"), fact(ASAN_ROW, *ROWS, sha=self.pin(t, "asan")))
+            self.assertEqual([str(f) for f in t.lint()], [])
+
+    def test_a_line_fact_of_another_binary_is_refused(self):
+        """A rebuild that changes the binary leaves its fact stale until oft lines runs again."""
+        with tree() as t:
+            plain, asan = self.pin(t, "plain"), self.pin(t, "asan")
+            t.write(self.PLAIN, fact(*ROWS, sha=asan))
+            self.assertEqual([str(f) for f in t.lint()],
+                             ["schema %s: of the binary with sha256 %s, but harness.yaml pins builds.plain.sha256 %s: "
+                              "run oft lines again for this build" % (self.PLAIN, asan, plain)])
+
+    def test_a_line_fact_that_does_not_parse_is_refused(self):
+        """binary_code.parse's refusal, which names the line, and a byte that is not UTF-8, named by its line too."""
+        for lines, line in (((ROWS[0], "0x11280\t-") + tuple(ROWS[2:]), 3), (tuple(ROWS[:4]) + ("0x112A0\tend",), 6),
+                            ((ROWS[0], "0x11280\tsource/\udcff.c\t3") + tuple(ROWS[2:]), 3)):
+            with self.subTest(lines=lines), tree() as t:
+                t.write(self.PLAIN, fact(*lines, sha=self.pin(t, "plain")).encode("utf-8", "surrogateescape"), "wb")
+                found = [str(f) for f in t.lint()]
+                self.assertEqual(len(found), 1, found)
+                self.assertTrue(found[0].startswith("schema %s: line %d: " % (self.PLAIN, line)), found)
+
+    def test_a_line_fact_of_a_build_with_ubsan_is_refused(self):
+        """Its file name is a build without UBSan that harness.yaml publishes: the tool check leaves out a build with
+        UBSan, whose own checks branch to the same trap instructions."""
+        for build, pinned in (("ubsan", "ubsan"), ("asan-ubsan", "asan-ubsan"), ("fuzz", "plain")):
+            with self.subTest(build=build), tree() as t:
+                rel = layout.line_fact("zlib", "checksum_fuzzer", build)
+                t.write(rel, fact(*ROWS, sha=self.pin(t, pinned)))
+                self.assertEqual([str(f) for f in t.lint()],
+                                 ["paths %s: %r is no build without UBSan that zlib/checksum_fuzzer publishes"
+                                  % (rel, build)])
+
+    def test_a_line_fact_of_a_build_whose_deviation_says_ubsan_is_refused(self):
+        """A plain or asan build whose deviation.sanitizer holds undefined has UBSan, so it is no build without UBSan
+        (facts.builds_without_ubsan): its line fact, of the pinned binary, is refused by its name; with none or
+        address there, the same fact is clean.  Only the findings on the fact count here: the fixture has no build
+        record for the deviation to agree with."""
+        for build, sanitizer, refused in (("plain", "undefined", True), ("asan", "address+undefined", True),
+                                          ("plain", "none", False), ("asan", "address", False)):
+            with self.subTest(build=build, sanitizer=sanitizer), tree() as t:
+                rel = layout.line_fact("zlib", "checksum_fuzzer", build)
+                t.write(rel, fact(*([ASAN_ROW] if build == "asan" else []) + ROWS, sha=self.pin(t, build)))
+                edit(t, self.H, lambda y: y.update(deviation=deviation_record(
+                    sanitizer=dict(deviation_record()["sanitizer"], **{build: sanitizer}))))
+                self.assertEqual([str(f) for f in t.lint() if f.where == rel],
+                                 ["paths %s: %r is no build without UBSan that zlib/checksum_fuzzer publishes"
+                                  % (rel, build)] if refused else [])
+
+    def test_a_line_fact_this_lint_does_not_list_is_not_read(self):
+        """Only a fact among the files lint reads is read: a file a sparse checkout leaves out keeps its verdict."""
+        with tree() as t:
+            t.write(self.PLAIN, fact(*ROWS, sha=self.pin(t, "asan")))
+            loaded = facts.load(t.root)
+            self.assertEqual(lint.check_binary_facts(loaded, []), [])
+            self.assertEqual([f.where for f in lint.check_binary_facts(loaded, [self.PLAIN])], [self.PLAIN])
+
+    def test_only_a_release_pull_request_changes_a_line_fact(self):
+        with tree() as t:
+            t.write(self.PLAIN, fact(*ROWS, sha=self.pin(t, "plain")))
+            self.assertEqual([str(f) for f in t.lint(changed=[self.PLAIN], pr_kind="maintainer")],
+                             ["paths %s: an exported fact: only a release pull request changes it" % self.PLAIN])
+            self.assertEqual([str(f) for f in t.lint(changed=[self.PLAIN], pr_kind="release")], [])
+
+
 class FailureHandlers(unittest.TestCase):
     """Only a harness whose linked code installs no handler that can take over a failed check binds a halts
     statement (docs/facts.md, "Failure handlers")."""
@@ -11843,8 +13809,7 @@ class LintOnlyHand(unittest.TestCase):
 
     # Files under .github/review/, at its top and deeper, review.md and review-answer.md among them, and a new name one
     # directory deeper: the pattern .github/review/** admits each of them.
-    REVIEW_DIR = (".github/review/rules.py", ".github/review/trim.py",
-                  ".github/review/skills/asd-ste100/LICENSE", ".github/review/skills/asd-ste100/SKILL.md",
+    REVIEW_DIR = (".github/review/skills/asd-ste100/LICENSE", ".github/review/skills/asd-ste100/SKILL.md",
                   ".github/review/skills/asd-ste100/examples/before-after.md",
                   ".github/review/skills/asd-ste100/references/writing-rules.md",
                   ".github/review/skills/ce-noslop/LICENSE", ".github/review/skills/ce-noslop/SKILL.md",
@@ -11853,11 +13818,10 @@ class LintOnlyHand(unittest.TestCase):
                   ".github/review/skills/write-to-maintainer/SKILL.md",
                   ".github/review/skills/write-to-maintainer/judge.md",
                   ".github/review/review.md", ".github/review/review-answer.md", ".github/review/new/x.md")
-    # The files of the gh-aw workflow that runs the review, the workflow that posts an approved reply to an issue, and
-    # the rescreen and screen-start workflows: an exact entry admits each of them.
+    # The files of the gh-aw workflow that runs the review and of the workflow that posts an approved reply to an
+    # issue: an exact entry admits each of them.
     REVIEW_EXACT = (".github/workflows/review.md", ".github/workflows/review.lock.yml",
-                    ".github/workflows/issue-reply.yml", ".github/aw/actions-lock.json",
-                    ".github/workflows/rescreen.yml", ".github/workflows/screen-start.yml")
+                    ".github/workflows/issue-reply.yml", ".github/aw/actions-lock.json")
     REVIEW = REVIEW_DIR + REVIEW_EXACT
 
     def test_each_file_of_the_public_review_is_hand_to_lint_by_the_pattern_or_its_own_entry(self):
@@ -11876,15 +13840,14 @@ class LintOnlyHand(unittest.TestCase):
             self.assertFalse(release_tree._under(rel, release_tree.INTERNAL), rel)
         for other in (".github/review.py", ".github/reviewx/a.md", ".github/workflows/review-x.md",
                       ".github/workflows/review.lock.yaml", ".github/workflows/issue-reply.yaml",
-                      ".github/aw/other.json", ".github/aw/actions-lock.yaml", ".github/workflows/rescreen-x.yml",
-                      ".github/workflows/rescreen.yaml", ".github/workflows/screen-start.yaml"):
+                      ".github/aw/other.json", ".github/aw/actions-lock.yaml"):
             self.assertEqual(lint.classify_path(other), [], other)
 
     def test_a_tree_with_the_files_of_the_public_review_has_no_finding_there(self):
         """In a tree that holds a placeholder text at each path of REVIEW, no rule gives a finding on those paths.  Each
-        placeholder is valid for its type (YAML, Python, JSON or plain text), so a finding would come from the path's
-        class and not from a parse error.  The test does not read the files' real text."""
-        texts = {".yml": "name: x\n", ".py": "X = 1\n", ".json": "{}\n"}
+        placeholder is valid for its type (YAML, JSON or plain text), so a finding would come from the path's class and
+        not from a parse error.  The test does not read the files' real text."""
+        texts = {".yml": "name: x\n", ".json": "{}\n"}
         with tree() as t:
             for rel in self.REVIEW:
                 t.write(rel, texts.get(os.path.splitext(rel)[1], "x\n"))
@@ -11948,6 +13911,28 @@ class LintOnlyHand(unittest.TestCase):
                 t.write(rel, "set -euo pipefail\necho x\n")
             self.assertEqual([str(f) for f in t.lint() if f.where.split(":")[0] in self.SCRIPTS], [])
 
+    def test_the_job_route_admission_workflow_is_internal_to_lint_by_its_exact_path(self):
+        rel = ".github/workflows/job-route-admission.yml"
+        nearby = (".github/workflows/job-route-admission.yaml",
+                  ".github/workflows/job-route-admission.yml.bak",
+                  ".github/workflows/sub/job-route-admission.yml",
+                  ".github/job-route-admission.yml")
+        self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", rel)])
+        self.assertTrue(lint.is_internal(rel))
+        self.assertEqual(paths.classify(rel), [])
+        self.assertFalse(paths.is_internal(rel))
+        for near in nearby:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+        near = nearby[0]
+        text = "name: job-route-admission\n# runs on " + "/" + "home/runner/work\n"
+        with tree() as t:
+            t.write(rel, text)
+            t.write(near, text)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":2", "a host path")])
+
     BRANCH_REFS = ".github/workflows/branch-references.yml"
     BRANCH_REFS_NEAR = (".github/workflows/branch-references.yaml",
                         ".github/workflows/branch-references.yml.bak",
@@ -11980,6 +13965,37 @@ class LintOnlyHand(unittest.TestCase):
             found = sorted((f.rule, f.where, f.msg) for f in t.lint() if f.where.split(":")[0] in (rel, near))
         self.assertEqual(found, [("paths", near, "matches no path pattern"),
                                  ("private-data", near + ":2", "a host path")])
+
+    LEGION_ROLES = (".legion/roles/merger.md", ".legion/roles/controller.md")
+    LEGION_NEAR = (".legionx/roles/merger.md", ".legion.md", "docs/.legion/roles/merger.md",
+                   ".github/.legion/roles/merger.md")
+
+    def test_legion_s_role_files_are_internal_to_lint_as_one_directory(self):
+        """.legion/ holds Legion's role files for this repository's work, which name Dispatch issues and internal
+        tools.  No release carries them.  One entry of lint.LINT_ONLY_INTERNAL, .legion/**, makes each file under the
+        directory internal to lint alone, paths.TABLE does not name it, and the cut removes the directory whole
+        (release_tree.INTERNAL).  A name near the directory matches no pattern."""
+        from oft import release_tree
+        for rel in self.LEGION_ROLES:
+            self.assertEqual([(c, p) for c, p, _ in lint.classify_path(rel)], [("internal", ".legion/**")], rel)
+            self.assertTrue(lint.is_internal(rel), rel)
+            self.assertEqual(paths.classify(rel), [], rel)
+            self.assertFalse(paths.is_internal(rel), rel)
+            self.assertTrue(release_tree._under(rel, release_tree.INTERNAL), rel)
+        self.assertIn(".legion/", release_tree.INTERNAL)
+        for near in self.LEGION_NEAR:
+            self.assertEqual(lint.classify_path(near), [], near)
+            self.assertFalse(lint.is_internal(near), near)
+            self.assertFalse(release_tree._under(near, release_tree.INTERNAL), near)
+        near = self.LEGION_NEAR[0]
+        text = "# Merger\n\nClone under " + "/" + "home/runner/work\n"
+        with tree() as t:
+            for rel in self.LEGION_ROLES + (near,):
+                t.write(rel, text)
+            found = sorted((f.rule, f.where, f.msg) for f in t.lint()
+                           if f.where.split(":")[0] in self.LEGION_ROLES + (near,))
+        self.assertEqual(found, [("paths", near, "matches no path pattern"),
+                                 ("private-data", near + ":3", "a host path")])
 
     UNREAD_TABLES_SCRIPTS = tuple(".github/scripts/pr/unread-tables-%s.sh" % n
                                   for n in ("touched", "overlay", "install", "ratchet"))

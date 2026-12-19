@@ -2,8 +2,7 @@
 files and without them.  This repository's main holds none of those files, so each reader renders them or reads the
 sources.  The public repository's main holds them, as each release renders them, and each reader reads them there.
 The readers: lps-impact's three tables (lps_impact.units_of, proof_units and write_impact read index/harnesses.tsv,
-index/proofs.tsv and index/statements.tsv) and the fuzz targets that review.yml's gather step knows (its lines from
-`# known` to `# end of known`).
+index/proofs.tsv and index/statements.tsv).
 
 FixtureReaders always runs: the fixture tree, rendered once and committed, then committed again without its shared
 files.  The same comparisons on a real checkout, HEAD against B, a commit whose tree holds the committed files, are
@@ -16,14 +15,10 @@ import subprocess
 import tempfile
 import unittest
 
-from oft import facts, lps_impact, paths, release_tree, yamlio
+from oft import facts, lps_impact, paths, release_tree
 from oft.tests import helpers
 from oft.tests.test_records import add_proof
 
-WORKFLOW = os.path.join(helpers.REPO, ".github", "workflows", "review.yml")
-HAVE_WORKFLOW = os.path.exists(WORKFLOW)
-NO_WORKFLOW = "no .github/workflows/review.yml beside tools/oft"
-GATHER = "Gather the pull request or issue"
 INDEX = ("harnesses.tsv", "proofs.tsv", "statements.tsv")
 # The statement the fixture gets a proof of, so that one of its units has a proof.
 PROVED = "zlib/checksum_fuzzer/plain_halts"
@@ -60,28 +55,6 @@ def committed_index(repo, rev, dest):
     return dest
 
 
-def harness_units(root):
-    """<project>/<harness> of each row of index/harnesses.tsv at root (its columns 1 and 2), sorted."""
-    with open(os.path.join(root, "index", "harnesses.tsv"), encoding="utf-8") as f:
-        return sorted({"/".join(line.split("\t")[:2]) for line in f.read().split("\n")[1:] if line.strip()})
-
-
-def known_units(repo):
-    """The fuzz targets that review.yml's gather step knows in the git repository repo, at its HEAD, sorted: the
-    step's own lines from `# known` to `# end of known`, run as GitHub runs a step."""
-    found = [s for s in yamlio.load_file(WORKFLOW)["jobs"]["gather"]["steps"] if s.get("name") == GATHER]
-    assert len(found) == 1, GATHER
-    run = found[0]["run"]
-    script = "set -euo pipefail\n" + run[run.index("# known\n"):run.index("# end of known\n")]
-    with tempfile.TemporaryDirectory(prefix="oft-shared-") as temp:
-        r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], cwd=repo,
-                           env=helpers.child_environment(helpers.NO_HOME, RUNNER_TEMP=temp),
-                           capture_output=True, text=True)
-        assert r.returncode == 0, r.stdout + r.stderr
-        with open(os.path.join(temp, "known"), encoding="utf-8") as f:
-            return sorted(f.read().split())
-
-
 def ignored(gitignore, rels):
     """{rel: whether git ignores it} for each of rels, in a scratch git repository whose one ignore file is a
     .gitignore that holds the bytes gitignore: one `git check-ignore --no-index` of every path, which prints each path
@@ -102,19 +75,13 @@ def ignored(gitignore, rels):
 class AgainstBase:
     """HEAD of the git repository self.repo against B (self.base), whose tree holds the committed index files: each
     reader at HEAD, which holds none, gives the answer B's files give.  lps-impact renders its three tables from
-    HEAD's facts in memory and writes no file; review.yml's gather step lists the fuzz targets from HEAD's tree."""
+    HEAD's facts in memory and writes no file."""
 
     def test_lps_impact_at_head_answers_as_the_files_b_commits(self):
         with tempfile.TemporaryDirectory(prefix="oft-shared-") as b:
             want = lps_answers(committed_index(self.repo, self.base, b))
         self.assertEqual(lps_answers(self.repo), want)
         self.assertFalse(os.path.exists(os.path.join(self.repo, "index", "harnesses.tsv")))
-
-    @unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
-    def test_review_knows_the_fuzz_targets_of_the_harnesses_file_b_commits(self):
-        with tempfile.TemporaryDirectory(prefix="oft-shared-") as b:
-            want = harness_units(committed_index(self.repo, self.base, b))
-        self.assertEqual(known_units(self.repo), want)
 
 
 class FixtureReaders(AgainstBase, unittest.TestCase):
@@ -131,7 +98,6 @@ class FixtureReaders(AgainstBase, unittest.TestCase):
         assert t.generate() == 0, t.last_output
         cls.base = helpers.git_repo(cls.repo)
         cls.rendered = lps_answers(cls.repo)
-        cls.known_rendered = known_units(cls.repo) if HAVE_WORKFLOW else None
         cls.shared = [rel for rel in t.files() if paths.is_shared(rel)]
         for rel in cls.shared:
             os.remove(t.path(rel))
@@ -144,25 +110,6 @@ class FixtureReaders(AgainstBase, unittest.TestCase):
         self.assertIn("index/statements.tsv", self.shared)
         self.assertEqual(lps_answers(self.repo), self.rendered)
         self.assertEqual([rel for rel in self.shared if os.path.exists(os.path.join(self.repo, rel))], [])
-
-    @unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
-    def test_review_knows_the_same_fuzz_targets_with_and_without_the_index_files(self):
-        self.assertEqual(self.known_rendered, self.rendered["all"])
-        self.assertEqual(known_units(self.repo), self.known_rendered)
-
-    @unittest.skipUnless(HAVE_WORKFLOW, NO_WORKFLOW)
-    def test_review_knows_a_fuzz_target_as_the_facts_load_one(self):
-        """facts.load's rule: a harness.yaml in a folder of projects/<project>/ that is not bin/, where
-        projects/<project>/project.yaml is there too."""
-        with tempfile.TemporaryDirectory(prefix="oft-shared-") as d:
-            for rel in ("projects/p/project.yaml", "projects/p/h/harness.yaml", "projects/p/bin/harness.yaml",
-                        "projects/p/h/deeper/harness.yaml", "projects/q/h/harness.yaml", "projects/r/project.yaml",
-                        "proofs/p/g/harness.yaml"):
-                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
-                with open(os.path.join(d, rel), "w", encoding="utf-8") as f:
-                    f.write("{}\n")
-            helpers.git_repo(d)
-            self.assertEqual(known_units(d), ["p/h"])
 
 
 class GitignoreBlock(unittest.TestCase):

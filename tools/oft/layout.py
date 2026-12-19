@@ -51,6 +51,12 @@ def symbol_fact(project, harness, build):
     return "%s/symbols/%s.tsv" % (statement_dir(project, harness), build)
 
 
+def line_fact(project, harness, build):
+    """The line fact of a build without UBSan (`oft lines`, binary_code.py), in the statement folder: the same in both
+    layouts."""
+    return "%s/lines/%s.tsv" % (statement_dir(project, harness), build)
+
+
 def split_unit(unit):
     """(project, harness) of a fuzz target named <project>/<harness>, as a command takes one; ValueError for any other
     text: not two parts, or an empty, `.` or `..` part."""

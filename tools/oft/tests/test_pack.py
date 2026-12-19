@@ -239,10 +239,10 @@ class SweepTimes(unittest.TestCase):
         tools/oft stands alone."""
         if internal_paths():
             # a change of sweep-times.tsv changes these numbers in the same pull request
-            self.assertEqual(len(pack.read_sweep_times()), 171)
-            self.assertEqual(len(rows), 91)
+            self.assertEqual(len(pack.read_sweep_times()), 175)
+            self.assertEqual(len(rows), 95)
             if measured is not None:
-                self.assertEqual(len(measured), 88)
+                self.assertEqual(len(measured), 92)
             return
         with self.subTest("the units of this tree"):
             if not HAVE_PROJECTS:
@@ -261,17 +261,29 @@ class SweepTimes(unittest.TestCase):
         (tree_units)."""
         rows, measured = pack.sweep(), pack.times()
         self.assert_the_units_of_this_tree(rows, measured)
+        readings = pack.read_sweep_times()
+        witnessed = {(u, m, o) for u, _run, m, o in readings}
         for unit, (minutes, outcome) in rows.items():
             self.assertEqual(unit.count("/"), 1, unit)
             self.assertGreater(minutes, 0, unit)
             self.assertIn(outcome, ("finished", "cut"), unit)
-        # the three whose check no run has seen end are floors and no weights, and two of them are over the hosted cap
+            self.assertIn((unit, minutes, outcome), witnessed)
+        for unit, _run, minutes, outcome in readings:
+            selected_minutes, selected_outcome = rows[unit]
+            if outcome == "finished":
+                self.assertEqual(selected_outcome, "finished", unit)
+            if outcome == selected_outcome:
+                self.assertGreaterEqual(selected_minutes, minutes, unit)
+        self.assertEqual(measured, {u: m for u, (m, o) in rows.items() if o == "finished"})
         cut = sorted(u for u, (_m, o) in rows.items() if o == "cut")
-        self.assertEqual(len(cut), 3)
         self.assertEqual([u for u in cut if u in measured], [])
+        # A release drops whole units' readings, so only the internal corpus has these fixed extrema.
+        if not internal_paths():
+            return
+        self.assertEqual(len(cut), 3)
         self.assertEqual(sorted(m for u, (m, _o) in rows.items() if u in cut), [152, 342, 347])
         # the longest readings, which set what one shard cannot go below
-        self.assertEqual(sorted(measured.values())[-3:], [236, 260, 302])
+        self.assertEqual(sorted(measured.values())[-3:], [259, 260, 302])
 
     def test_a_lost_reading_fails_the_counts_of_this_repository(self):
         """The mutant control of assert_the_units_of_this_tree, in this repository's tree (helpers.internal_paths):
@@ -382,9 +394,15 @@ class SweepTimes(unittest.TestCase):
                 "a/finished-at": (240, "finished"), "a/cut-under": (50, "cut"), "a/small": (10, "finished")}
         self.assertEqual(pack.too_long_for_hosted(rows, cap=240), ["a/cut-over", "a/finished-over"])
         self.assertEqual(pack.too_long_for_hosted(rows, cap=400), [])
+        if not internal_paths():
+            swept = pack.sweep()
+            over = pack.too_long_for_hosted(swept)
+            self.assertTrue(all(swept[u][0] > pack.HOSTED_CAP for u in over), over)
+            self.assertTrue(all(m <= pack.HOSTED_CAP for u, (m, _o) in swept.items() if u not in over), over)
+            return
         swept = pack.sweep()
         over = pack.too_long_for_hosted(swept)
-        self.assertEqual(len(over), 4)
+        self.assertEqual(len(over), 5)
         self.assertTrue(all(swept[u][0] > pack.HOSTED_CAP for u in over), over)
 
     def test_the_cluster_checks_are_cluster_runs_with_a_day(self):
@@ -430,8 +448,7 @@ class SweepTimes(unittest.TestCase):
                     pack.cluster_checks(table=corpus_table(self, (("a/b", run, "pass"),)))
 
     def test_every_unit_no_hosted_job_can_check_has_a_cluster_check_to_name(self):
-        """The summary of a skipped unit is only useful when there is a standing check to date; a unit with none
-        is reported in those words, and today none of the four is in that case."""
+        """The summary of a skipped unit is only useful when there is a standing check to date."""
         checks = pack.cluster_checks()
         for unit in pack.too_long_for_hosted(pack.sweep()):
             self.assertIn(unit, checks, unit)

@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from oft import (check, claims, facts, fetch, generate, layout, names, paths, port, rocq, rules, schema, shapes,
-                 symbols, unitmodel, yamlio)
+from oft import (check, claims, facts, fetch, generate, layout, names, paths, port, render, rocq, rules, schema,
+                 shapes, symbols, unitmodel, yamlio)
 from oft.tests import test_classifier_images as ci
 from oft.tests.helpers import (A_CHECKER, A_COMMIT, B_CHECKER, B_COMMIT, DFLT, HERE, NEW_NAMESPACE, OWN, OWN_YAML,
                                PUB_YAML, REPO, SIB, assert_rocq_bound, edit, git, git_repo, name_harness_model,
@@ -402,7 +402,11 @@ class StatementText(unittest.TestCase):
     def test_a_rejects_entry_must_point_into_the_source(self):
         p = "projects/zlib/checksum_fuzzer/harness.yaml"
         for where, msg in (("source/nope.c:1-2", "rejects[0].where names source/nope.c, which is not a source file"),
-                           ("source/checksum_fuzzer.c:9000-9001", "rejects[0].where runs past the end of")):
+                           ("source/checksum_fuzzer.c:9000-9001", "rejects[0].where runs past the end of"),
+                           ("source/checksum_fuzzer.c:0-2", "rejects[0].where's range 0-2 starts at line 0 or after "
+                                                            "its last line, so it names no line"),
+                           ("source/checksum_fuzzer.c:0", "rejects[0].where's range 0 starts at line 0"),
+                           ("source/checksum_fuzzer.c:3-2", "rejects[0].where's range 3-2 starts at line 0 or after")):
             with tree() as t:
                 self.rejecting(t)
                 y = t.yaml(p)
@@ -605,6 +609,197 @@ class StatementText(unittest.TestCase):
                         continue          # docs/ and the hand-written files are not in the fixture
                     self.assertTrue(os.path.exists(os.path.normpath(os.path.join(base, target))),
                                     "%s links to %s" % (rel, target))
+
+
+class LiveCode(unittest.TestCase):
+    """`live: code`: a trap check that prints no text, found in the binary by its code (docs/facts.md, "A check").
+    It counts as confirmed in the binary wherever a `live: true` check counts: its marker, the statements it binds,
+    the project page's checks summary and checks.tsv."""
+
+    H = "projects/zlib/checksum_fuzzer/harness.yaml"
+    S = "projects/zlib/checksum_fuzzer/Statements.v"
+    ALL = (0, 1, 2)   # the fixture's three checks, each stops_with: assert and live: true
+
+    def code(self, t, *which, unknown=()):
+        """Make the fixture's checks numbered which trap checks found by their code (stops_with: trap, live: code),
+        and those numbered unknown live: unknown, then render the tree."""
+        y = t.yaml(self.H)
+        for i in which:
+            y["checks"][i].update(stops_with="trap", live="code")
+        for i in unknown:
+            y["checks"][i]["live"] = "unknown"
+        t.put_yaml(self.H, y)
+        self.assertEqual(t.generate(), 0, t.last_output)
+
+    def test_every_value_of_live_has_a_marker_and_a_column_word(self):
+        values = schema.load_schema("harness")["defs"]["check"]["fields"]["live"]["values"]
+        self.assertEqual(set(values), set(generate.LIVE_WORDS))
+        self.assertEqual(set(values), set(generate.TEXT_IN_BINARY))
+
+    def test_a_code_check_is_marked_as_a_text_check_is(self):
+        self.assertEqual(generate.LIVE_WORDS["code"], "confirmed in the binary")
+        self.assertEqual(generate.LIVE_WORDS[True], "confirmed in the binary")
+        with tree() as t:
+            self.code(t, 0)
+            readme = t.read("projects/zlib/checksum_fuzzer/README.md")
+            s = " ".join(t.read(self.S).split())
+        line = next(x for x in readme.splitlines() if x.startswith("- For every full chunk"))
+        self.assertTrue(line.endswith("): a trap; confirmed in the binary."), line)
+        self.assertIn("(a) For every full chunk the CRC-32 combine law holds. [a trap; confirmed in the binary]", s)
+
+    def test_a_code_check_binds_where_a_true_check_binds(self):
+        with tree() as t:
+            y = t.yaml(self.H)
+            halts = [st for st in y["statements"].values() if st["kind"] == "halts"]
+            self.assertTrue(halts)
+            for st in halts:
+                for c in y["checks"]:
+                    code = shapes.binds(dict(c, live="code", stops_with="trap"), st, y)
+                    self.assertEqual(code, shapes.binds(dict(c, live=True, stops_with="trap"), st, y), st)
+                    self.assertTrue(code, st)
+                    self.assertFalse(shapes.binds(dict(c, live="unknown", stops_with="trap"), st, y), st)
+            self.code(t, *self.ALL)
+            s = t.read(self.S)
+        doc = s[:s.index("Definition plain_halts :")]
+        doc = " ".join(doc[doc.rindex("(**"):].split())
+        self.assertIn("Checks (a), (b) and (c) each end the process when they fail, which this statement excludes, "
+                      "so a proof establishes them", doc)
+
+    def test_the_project_page_counts_code_checks_as_confirmed(self):
+        for which, unknown, words in ((self.ALL, (), "all confirmed in the binary"),
+                                      ((0,), (2,), "2 confirmed in the binary")):
+            with self.subTest(code=which, unknown=unknown), tree() as t:
+                self.code(t, *which, unknown=unknown)
+                row = next(x for x in t.read("projects/zlib/README.md").splitlines()
+                           if x.startswith("| [checksum_fuzzer]"))
+                self.assertIn("| 3 checks (algebraic, differential; %s) |" % words, row)
+
+    def test_the_checks_analysis_writes_code(self):
+        with tree() as t:
+            self.code(t, 0)
+            lines = t.read("analyses/harness-checks/checks.tsv").splitlines()
+        head = lines[0].split("\t")
+        rows = [dict(zip(head, x.split("\t"))) for x in lines[1:]]
+        mine = [r for r in rows if (r["project"], r["harness"]) == ("zlib", "checksum_fuzzer")]
+        self.assertEqual([r["text_in_binary"] for r in mine], ["code", "yes", "yes"])
+        self.assertEqual([r["binds"] for r in mine], ["halts"] * 3)
+
+
+class LiveNote(unittest.TestCase):
+    """WHAT THE HARNESS CHECKS ends with how the checks confirmed in the binary were confirmed, and that sentence
+    comes from each check's `live` alone: `true`, its assertion text or message found in the binary's bytes, or
+    `code`, a trap check that prints no text, found by its code.  Each kind has a sentence of its own, since one true
+    of both because it says less would be a weaker statement, and a harness with checks of both kinds gets one that
+    names which checks are which."""
+
+    H = "projects/zlib/checksum_fuzzer/harness.yaml"
+    S = "projects/zlib/checksum_fuzzer/Statements.v"
+    T = "Statements.v.tmpl"
+    # what was found for a code check: the template's block code_found and the full stop that each sentence puts
+    # after it; ''...'' is how a Rocq comment writes "..."
+    FOUND = ("a failed check prints no text, its macro calls a trap instruction in every build, and a branch from the "
+             "check's lines to a trap instruction was found in the code of each build without UBSan.")
+    TEXT = "Each check was confirmed in the binary: its assertion text or message is in the binary's bytes."
+    CODE = "Each check was confirmed in the binary by its code: " + FOUND
+    MIXED = ("Each check was confirmed in the binary. %s: the assertion text or message is in the binary's bytes. "
+             "%s: " + FOUND)
+    SOME_CODE = ("Only the checks marked ''confirmed in the binary'' were confirmed in the binary, by their code: "
+                 + FOUND + " For the others nothing was found, which does not mean that they are compiled out, and "
+                 "no statement below relies on them.")
+    SOME_MIXED = ("Only the checks marked ''confirmed in the binary'' were confirmed in the binary; for the others "
+                  "nothing was found, which does not mean that they are compiled out, and no statement below relies "
+                  "on them. %s: the assertion text or message is in the binary's bytes. %s: " + FOUND)
+
+    def note(self, edit):
+        """The sentence, whitespace collapsed, in the Statements.v of the fixture harness with `edit` applied to its
+        checks: what WHAT THE HARNESS CHECKS says after the last check's marker."""
+        with tree() as t:
+            y = t.yaml(self.H)
+            edit(y["checks"])
+            t.put_yaml(self.H, y)
+            self.assertEqual(t.generate(), 0, t.last_output)
+            s = t.read(self.S)
+        para = next(p for p in s.split("\n\n") if "WHAT THE HARNESS CHECKS." in p)
+        return " ".join(para[para.rindex("]") + 1:].split())
+
+    @staticmethod
+    def trap(c, by):
+        """Make c a trap check found in the binary by its code (live: code) or, by == "text", by its text."""
+        c["stops_with"] = "trap"
+        c["live"] = "code" if by == "code" else True
+
+    # the harnesses of the cases: edits of the fixture's checks (a), (b) and (c), each stops_with: assert, live: true
+    @classmethod
+    def all_code(cls, cs):
+        for c in cs:
+            cls.trap(c, "code")
+
+    @classmethod
+    def last_code(cls, cs):
+        cls.trap(cs[2], "code")
+
+    @classmethod
+    def some_code(cls, cs):
+        cls.trap(cs[0], "code")
+        cls.trap(cs[1], "code")
+        cs[2]["live"] = "unknown"
+
+    @classmethod
+    def some_mixed(cls, cs):
+        cls.trap(cs[2], "code")
+        cs.append(dict(cs[0], live="unknown"))
+
+    def test_a_harness_with_only_text_checks_keeps_the_text_sentence(self):
+        self.assertEqual(self.note(lambda cs: None), self.TEXT)
+
+    def test_a_trap_check_found_by_its_code_says_what_was_found(self):
+        """It prints no text: the sentence says what was found in its place, and neither that its text is in the
+        bytes nor that each part of its condition is tested."""
+        self.assertEqual(self.note(self.all_code), self.CODE)
+        for claim in ("assertion text or message is in the binary's bytes", "is tested"):
+            self.assertNotIn(claim, self.CODE)
+
+    def test_a_trap_check_with_text_keeps_the_text_sentence(self):
+        """A trap check that prints a line before the trap has its text in the bytes (live: true): a sentence chosen
+        by stops_with would tell this reader that no text was found."""
+        self.assertEqual(self.note(lambda cs: [self.trap(c, "text") for c in cs]), self.TEXT)
+
+    def test_the_sentence_differs_for_true_and_code_alone(self):
+        """Two harnesses alike in every fact but `live` -- the same checks, each stops_with: trap -- say different
+        things."""
+        text = self.note(lambda cs: [self.trap(c, "text") for c in cs])
+        self.assertNotEqual(self.note(self.all_code), text)
+
+    def test_a_harness_with_both_kinds_names_which_checks_are_which(self):
+        def first_code(cs):
+            self.trap(cs[0], "code")
+        for edit, text, code in ((self.last_code, "Checks (a) and (b)", "Check (c)"),
+                                 (first_code, "Checks (b) and (c)", "Check (a)")):
+            with self.subTest(code=code):
+                self.assertEqual(self.note(edit), self.MIXED % (text, code))
+
+    def test_only_some_checks_confirmed_all_of_them_by_code(self):
+        self.assertEqual(self.note(self.some_code), self.SOME_CODE)
+
+    def test_only_some_checks_confirmed_some_of_each(self):
+        """(a) and (b) live: true, (c) live: code, and a fourth check (d) live: unknown."""
+        self.assertEqual(self.note(self.some_mixed), self.SOME_MIXED % ("Checks (a) and (b)", "Check (c)"))
+
+    def test_every_sentence_block_is_reached(self):
+        """Each live_ block of the template is the sentence of one of the harnesses above, or of one whose check (c)
+        is live: unknown, and the template has no other: a block no harness reaches is a sentence no test reads."""
+        def last_unknown(cs):
+            cs[2]["live"] = "unknown"
+        mixed = {"text": "Checks (a) and (b)", "code": "Check (c)"}
+        cases = {"live_all": (lambda cs: None, {}), "live_all_code": (self.all_code, {}),
+                 "live_all_mixed": (self.last_code, mixed), "live_some": (last_unknown, {}),
+                 "live_some_code": (self.some_code, {}), "live_some_mixed": (self.some_mixed, mixed)}
+        self.assertEqual({b for b in render.blocks(self.T) if b.startswith("live_")}, set(cases))
+        found = render.fill(self.T, "code_found")
+        for block, (edit, values) in cases.items():
+            with self.subTest(block=block):
+                want = " ".join(render.rocq_comment_text(render.fill(self.T, block, found=found, **values)).split())
+                self.assertEqual(self.note(edit), want)
 
 
 class Shapes(unittest.TestCase):
@@ -1943,8 +2138,6 @@ UNREAD = {
         "names, with no lib/dune, so no library",
     (".github/workflows/publish.yml", "${{ needs.cut.result != 'success' && 'tools/publish' || '' }}"):
         "tools/publish in cone mode, or no sparse checkout: no library, or each one whole",
-    (".github/workflows/review.yml", 'git sparse-checkout add --stdin < "$RUNNER_TEMP/dirs"'):
-        "the fuzz targets' directories that the step checks, added to the job's cone checkout: " + _WHOLE,
     ("dev/stream/bin/ossv-measure-clone", 'git "${cred[@]}" sparse-checkout add "proofs/$t1" checker-image vendor'):
         "added to the cone of `git clone --sparse`: " + _WHOLE,
     ("dev/stream/bin/ossv-measure-clone", 'git "${cred[@]}" sparse-checkout add "proofs/$t2"'):
